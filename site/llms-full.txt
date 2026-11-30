@@ -102,6 +102,21 @@ Yes. Food workers who prepare, store or handle food must get a California Food H
 ### Can a foreigner form an LLC in Texas?
 Yes. Texas law doesn't restrict who can form or own a business entity, so you don't need to be a US citizen or resident; the organizer only has to be a person capable of entering into a contract. The LLC files Form 205 with the Secretary of State. https://www.placetta.com/guides/answers/can-a-foreigner-form-a-texas-llc.html
 
+### Do I need an FSVP to import food into the US?
+Yes, unless an exemption applies. The FSVP importer is the US owner or consignee of the food at entry, and it keeps a written program verifying each foreign supplier; nothing is filed to start it, and FDA inspects the records. Its DUNS number goes on every entry filed with CBP. Very small importers, and importers of food from certain small suppliers, follow modified requirements. https://www.placetta.com/guides/answers/fsvp-for-food-importers.html
+
+### Do I need a federal permit to import wine, beer or spirits?
+Yes. A business that imports wine, malt beverages or distilled spirits applies to TTB for a Federal Basic Importer's Permit on TTB F 5100.24, through Permits Online, and must keep a staffed business office in the US; without one, you can work through a licensed US importer instead. Each product also needs a label approval (COLA), and CBP collects the federal excise taxes and duties at entry. https://www.placetta.com/guides/answers/federal-permit-to-import-alcohol.html
+
+### How do I get an outdoor dining permit in New York City?
+Apply online to Dining Out NYC, the city's permanent outdoor dining program run by DOT, for seating on the sidewalk, in the roadway or both. The license fee is $1,050 for the four-year term for one of them, or $2,100 for both, plus a yearly revocable consent fee set by your location and the size of the setup. Roadway applications, and some sidewalk ones, go to a public hearing, and you sign a revocable consent agreement before you build. https://www.placetta.com/guides/answers/nyc-outdoor-dining-permit.html
+
+### How do I get a sidewalk cafe permit in Chicago?
+Apply to the Department of Business Affairs and Consumer Protection through the city's permitting web portal. You need a valid Retail Food Establishment or tavern license (and a liquor license to serve alcohol there), a certificate of insurance, a site plan with measurements and a photo of the sidewalk. The cafe stays on the sidewalk with 6 feet left clear for pedestrians, and the permit runs from March 1 through the end of February, renewed every year. https://www.placetta.com/guides/answers/chicago-sidewalk-cafe-permit.html
+
+### Do I need a DBA (fictitious business name) in Los Angeles County?
+Yes if you trade under a name other than your legal name: file a Fictitious Business Name Statement with the Registrar-Recorder/County Clerk, online, in person or by mail. The first filing is $26 for one name and one registrant, plus $5 for each extra name or registrant, and online filing adds a $10.75 service fee. Publication in a Los Angeles County adjudicated newspaper must start within 30 days of filing and run once a week for four weeks. https://www.placetta.com/guides/answers/los-angeles-county-dba.html
+
 ## City guides
 ### Milk tea and bubble tea shops in New York City
 https://www.placetta.com/guides/new-york-city/milk-tea-shop.html

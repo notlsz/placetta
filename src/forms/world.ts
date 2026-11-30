@@ -260,6 +260,12 @@ export const CITIES: City[] = [
   c("ROC", "US", "Rockville", "罗克维尔", ["rockville, md", "rockville, maryland", "rockville md", "罗克维尔", "洛克维尔"], true, "MD"),
   ...([["Detroit", "底特律", "MI"], ["Charlotte", "夏洛特", "NC"], ["Nashville", "纳什维尔", "TN"], ["Salt Lake City", "盐湖城", "UT"]] as const)
     .map(([en, zh, st]) => c("US-" + en.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6), "US", en, zh, [en.toLowerCase(), zh], false, st)),
+  // added in the growth run of 2026-11-30 with the national and state steps until local ones are sourced: St. Louis
+  // (Toastique's first Missouri cafe, downtown at 100 N. Broadway, Nov 21, 2026) and Louisville (Barrio Burrito Bar's
+  // first Kentucky restaurant, Nov 2026; Saraga International Grocery's first Kentucky store, Sep 2026). Both match
+  // only with their state: East St. Louis is in Illinois, and Colorado and Ohio have a Louisville too.
+  c("US-STL", "US", "St. Louis", "圣路易斯", ["st. louis, mo", "st louis, mo", "saint louis, mo", "st. louis, missouri", "st louis, missouri", "saint louis, missouri", "密苏里州圣路易斯"], false, "MO"),
+  c("US-SDF", "US", "Louisville", "路易斯维尔", ["louisville, ky", "louisville, kentucky", "louisville ky", "肯塔基州路易斯维尔"], false, "KY"),
 ];
 
 /** US states beyond NY, CA and TX, by name and postal code. */
