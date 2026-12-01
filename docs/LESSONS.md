@@ -593,3 +593,12 @@ the calendar; proved by building before and after and comparing all 13,083 files
 content, run npm run guides and commit scripts/guides-dates.json (CI fails if it is stale). A file kept inside a
 generated folder (the guides' social card) moves out of it (scripts/guides-og.png). Before untracking a generated
 folder, look for what else is kept in it, and for today's date in what it writes.
+
+## 2026-12-01: one failed download turned CI red and held back the server
+
+What happened: the push that removed the generated files failed CI in the two-account test after 25 seconds: the
+download of PostgREST from GitHub's release host answered 618. The change was fine (5,920 checks pass), but a red CI
+skips the functions deploy, so the server kept the old code until the next green run.
+Rules: a test's own downloads retry (curl --retry 6 --retry-all-errors, scripts/e2e/infra.ts). When CI is red, read the
+failed job's log before the code: the public API serves it without a token
+(/repos/notlsz/placetta/actions/jobs/<id>/logs). A job that fails in seconds failed on setup, not on the change.
