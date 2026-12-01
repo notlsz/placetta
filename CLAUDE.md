@@ -10,6 +10,14 @@ It records what broke in production, why, and the rules that came from it. In sh
 - Any change to the chat or the bot must pass `npm run test:bot` and `npm run test:crash`.
 
 When something breaks in production, add an entry there.
+Every lesson has a row in [docs/LESSONS-TESTS.md](docs/LESSONS-TESTS.md): its property in `npm run test:lessons`,
+its detector in `npm run test:edges`, or why it has neither. Add the row with the lesson.
+
+## What the build makes is not in the repo
+
+`site/guides/` (6,752 pages), `site/stores-check.js`, `site/beam.js` and `dist-single/` are built, never committed.
+Before serving `site/` or running `test:seo` on a fresh checkout: `npm run beam && npm run site:check && npm run guides:build`.
+After changing what a guide says: `npm run guides`, then commit `scripts/guides-dates.json`.
 
 ## Also read
 

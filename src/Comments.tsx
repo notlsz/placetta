@@ -5,7 +5,7 @@ import type { CloudSession } from "./cloud/session";
 import * as api from "./cloud/api";
 import * as capi from "./cloud/collab";
 import {
-  agentComments, assignLocal, handleOf, initials, itemKey, mentionsIn, ODELIA, ODELIA_AT, odeliaAsk, postLocal, resolveLocal, sampleTeam, SAMPLE_PEOPLE, segments, shortName, typing,
+  agentComments, assignLocal, handleOf, itemKey, mentionsIn, ODELIA, ODELIA_AT, odeliaAsk, postLocal, resolveLocal, sampleTeam, SAMPLE_PEOPLE, segments, shortName, typing,
   type Assignment, type Comment, type ItemRef, type LocalTeam, type Notice, type Person,
 } from "./collab";
 import { audit } from "./core";
@@ -388,14 +388,6 @@ export function AssignPicker({ item, title, compact }: { item: ItemRef; title: B
   );
 }
 
-/** Two letters for whoever has an item, for tight places like the review table. */
-export function AssigneeMark({ item }: { item: ItemRef }) {
-  const team = useTeam();
-  const who = team.assigneeOf(item);
-  if (!who) return null;
-  return <span className="asg-i" title={shortName(who)}>{initials(who)}</span>;
-}
-
 /** The Mine filter: everything, or only what's assigned to you. Home and Permits share it. */
 export function MineToggle({ count }: { count: number }) {
   const team = useTeam();
@@ -408,7 +400,4 @@ export function MineToggle({ count }: { count: number }) {
     </div>
   );
 }
-
-/** How many applications and jobs are assigned to this person, among those given. */
-export function mineCount(team: Collab, items: ItemRef[]) { return items.filter(team.isMine).length; }
 export { itemKey };

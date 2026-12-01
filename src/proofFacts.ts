@@ -7,7 +7,6 @@ import { B, type Bi } from "./bi.ts";
    page, so the two never say different things. */
 
 export const PROOF_DAYS = [1, 7, 30] as const;
-export type ProofDays = (typeof PROOF_DAYS)[number];
 
 export const CHANNEL_WORDS: Record<string, Bi> = {
   email: B("By email", "通过邮件"), fax: B("By fax", "通过传真"), mail: B("By certified mail", "通过挂号信"),

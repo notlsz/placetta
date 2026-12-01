@@ -45,7 +45,6 @@ const FL_REPAIR = "https://www.fdacs.gov/Business-Services/Motor-Vehicle-Repair"
 export const FDA_DEVICE = "https://www.fda.gov/medical-devices/how-study-and-market-your-device/device-registration-and-listing";
 export const FDA_DEVICE_WHO = "https://www.fda.gov/medical-devices/device-registration-and-listing/who-must-register-list-and-pay-fee";
 const FDA_DEVICE_WHEN = "https://www.fda.gov/medical-devices/device-registration-and-listing/when-register-and-list";
-export const FDA_MDUFA = "https://www.fda.gov/industry/fda-user-fee-programs/medical-device-user-fee-amendments-mdufa";
 const CA_IGP = "https://www.waterboards.ca.gov/water_issues/programs/stormwater/industrial.html";
 const TX_MSGP = "https://www.tceq.texas.gov/permitting/stormwater/industrial";
 const SCAQMD = "https://www.aqmd.gov/home/permits";

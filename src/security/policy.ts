@@ -79,8 +79,6 @@ export const ROLE_SCOPES: Record<Role, Scope[]> = {
   system: ["read", "plan", "write", "draft", "send", "file", "app_read"],
   viewer: ["read", "app_read"],
 };
-
-export const SIDE_EFFECT: Scope[] = ["send", "file", "pay", "delete", "settings", "app_write"];
 /** The most of each kind of side effect one run may put up. */
 /** The tools that write something a later run reads back as known: memory, business facts and skills. */
 const MEMORY_TOOLS = new Set(["memory_save", "remember", "skill_save"]);

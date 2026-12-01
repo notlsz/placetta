@@ -15,6 +15,8 @@ import { LINES } from "../src/forms/lines";
 import { labelStart, placeOnForm } from "../src/live";
 import { prefill } from "../src/plan/prefill";
 import { B } from "../src/model";
+import ts from "typescript";
+import { deadOverrides } from "./css-order.mjs";
 
 type Level = "error" | "warn";
 type Finding = { detector: string; lesson: string; level: Level; where: string; what: string; fix?: string };
@@ -195,6 +197,38 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
       const last = cmd.split(/;|&&/).pop()!.trim();
       if (/;|&&/.test(cmd) && !/^(NODE_\w+=\S+\s+)*(node|deno|python3?|npx)\b/.test(last)) add("lost-flags", L, "error", file, `"npm run ${m[1]} -- ..." appends the flags after "${cmd.slice(-40)}", not to the program`, "run the program directly, or pass \"$@\" in the script");
     }
+  }
+}
+
+/* 10. A media query's rule written before its base rule (LESSONS 2026-11-01 "a desktop rule that lost to the base rule
+      written after it"). In every stylesheet: a declaration inside a width or height query whose selector sets the
+      same property again later in the file, outside any query, never applies. */
+{
+  const L = "2026-11-01: a desktop rule that lost to the base rule written after it";
+  const sheets = ["site/landing.css", "scripts/guides.css", ...readdirSync("src").filter(f => f.endsWith(".css")).map(f => `src/${f}`), ...readdirSync("site").filter(f => f.endsWith(".css") && f !== "landing.css").map(f => `site/${f}`)];
+  for (const file of sheets) for (const d of deadOverrides(readFileSync(file, "utf8")).dead as { sel: string; prop: string; val: string; media: string; line: number }[])
+    add("override-before-base", L, "error", `${file}:${d.line}`, `${d.sel}{${d.prop}:${d.val}} in ${d.media} never applies: the same selector sets ${d.prop} later, outside any query`, "move the query's rule after the base rule, or delete it (node scripts/css-order.mjs)");
+}
+
+/* 11. Two functions with one name in one scope (LESSONS 2026-11-01 "two functions named sendLead"). In every script the
+       site serves as written: the second declaration silently replaces the first. Read with a parser, so two closures
+       may each have their own frame() or paint(). */
+{
+  const L = "2026-11-01: two functions named sendLead, so every plan request went out twice";
+  const scripts = ["scripts/guides.js", ...readdirSync("site").filter(f => f.endsWith(".js") && !/^(beam|stores-check)\.js$/.test(f)).map(f => `site/${f}`), ...readdirSync("site/help").filter(f => f.endsWith(".js")).map(f => `site/help/${f}`)];
+  for (const file of scripts) {
+    const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+    const scope = (block: ts.Node) => {
+      const seen = new Map<string, number[]>();
+      const each = (n: ts.Node) => {
+        if (ts.isFunctionDeclaration(n) && n.name) seen.set(n.name.text, [...(seen.get(n.name.text) ?? []), sf.getLineAndCharacterOfPosition(n.getStart()).line + 1]);
+        if (ts.isFunctionLike(n) && (n as ts.FunctionLikeDeclaration).body) { scope((n as ts.FunctionLikeDeclaration).body!); return; }
+        ts.forEachChild(n, each);
+      };
+      ts.forEachChild(block, each);
+      for (const [name, lines] of seen) if (lines.length > 1) add("twin-function", L, "error", `${file}:${lines.join(",")}`, `function ${name} is declared ${lines.length} times in one scope; the last one replaces the others`, "keep one, and delete the older version in the same edit");
+    };
+    scope(sf);
   }
 }
 
