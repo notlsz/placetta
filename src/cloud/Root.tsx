@@ -146,6 +146,9 @@ function PlanFirst({ lang, children }: { lang: Lang; children: React.ReactNode }
     onBack={() => { location.href = "/"; }} onNext={() => setOpen(false)} onSkip={() => setOpen(false)} />;
 }
 
+/** Google sign-in can't load in mainland China without a VPN (its pages are blocked there), so its button is left out
+    for browsers on mainland time; email sign-in works there. */
+const mainland = (() => { try { return /^Asia\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch { return false; } })();
 function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; note?: string }) {
   const L = (x: Bi) => x[lang];
   const [hand] = useState(readHandoff);
@@ -280,9 +283,9 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
       {step === "password" && (
         <p className="gate-sub gate-id"><span>{email.trim()}</span><button type="button" className="lnk" onClick={() => { setStep("email"); setErr(""); }}>{L(B("Edit", "修改"))}</button></p>
       )}
-      {step === "email" && (providers.google || providers.azure) && (
+      {step === "email" && ((providers.google && !mainland) || providers.azure) && (
         <div className="gate-sso">
-          {providers.google && <button type="button" className="sbtn line wide sso" disabled={busy} onClick={() => void withProvider("google")}><GoogleMark />{L(B("Continue with Google", "使用 Google 继续"))}</button>}
+          {providers.google && !mainland && <button type="button" className="sbtn line wide sso" disabled={busy} onClick={() => void withProvider("google")}><GoogleMark />{L(B("Continue with Google", "使用 Google 继续"))}</button>}
           {providers.azure && <button type="button" className="sbtn line wide sso" disabled={busy} onClick={() => void withProvider("azure")}><MicrosoftMark />{L(B("Continue with Microsoft", "使用 Microsoft 继续"))}</button>}
           <span className="gate-or">{L(B("or", "或"))}</span>
         </div>

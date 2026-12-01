@@ -521,3 +521,12 @@ Rules: every email link the app sends must land on something src/cloud/api.ts li
 (our own invite email, from supabase/functions/team) or the #access_token fragment. A spent link says so on the
 sign-in screen and points to a code by email. An invite ends on a set-a-password step, so the person can sign in
 again. Test an auth email end to end on a browser that isn't signed in, and on one signed in as someone else.
+
+## 2026-12-01: the testimonial logos were cut off
+
+What happened: the logos over the four customer quotes showed with their tops cut off, worst on phones.
+Why: each logo kept a 22px bottom margin inside a fixed 32px box; centring the 48px it then needed pushed it 8px above
+the card, and on phones the swipe row (an overflow scroller) clips anything above it. The two university wordmarks
+also loaded lazily inside that scroller, so they were 0 wide until swiped to.
+Rules: a fixed-height box owns its spacing; nothing inside it carries a margin that can push it out. Check a row of
+logos with its children's boxes measured against the card (scripts or a quick getBoundingClientRect), at 375 and 1280.
