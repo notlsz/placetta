@@ -15,9 +15,11 @@ its detector in `npm run test:edges`, or why it has neither. Add the row with th
 
 ## What the build makes is not in the repo
 
-`site/guides/` (6,752 pages), `site/stores-check.js`, `site/beam.js` and `dist-single/` are built, never committed.
-Before serving `site/` or running `test:seo` on a fresh checkout: `npm run beam && npm run site:check && npm run guides:build`.
-After changing what a guide says: `npm run guides`, then commit `scripts/guides-dates.json`.
+`site/stores-check.js`, `site/beam.js` and `dist-single/` are built, never committed. Before serving `site/` on a
+fresh checkout: `npm run beam && npm run site:check`.
+The guide pages (`site/guides/`, 6,760 files) are committed, and the deploy rebuilds them too (`npm run guides:build`,
+the same bytes). After changing what a guide says: `npm run guides`, then commit `site/guides` and
+`scripts/guides-dates.json` together.
 
 ## Also read
 

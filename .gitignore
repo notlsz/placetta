@@ -24,9 +24,9 @@ dist-ssr
 *.sln
 *.sw?
 site/beam.js
-# built on every deploy and by CI, never committed: the guide pages (npm run guides, 17 seconds, the same bytes each
-# time; scripts/guides-dates.json keeps their dates), the stores check bundle, and the one-file preview build
-site/guides/
+# built on every deploy and by CI, never committed: the stores check bundle and the one-file preview build.
+# (The guide pages in site/guides are committed again, at the founder's request, 2026-12-01; the deploy still rebuilds
+# them with npm run guides:build, which gives the same bytes.)
 site/stores-check.js
 dist-single/
 leads/
