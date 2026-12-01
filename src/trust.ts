@@ -174,9 +174,6 @@ export function headline(c: TrustView["counts"], lang: "en" | "zh", licensed = f
   if (!c.total) return lang === "zh" ? "暂无可显示的执照或许可" : "No licenses or permits to show yet";
   return lang === "zh" ? `${c.total} 项执照与许可中，${c.good} 项状态良好` : `${c.good} of ${c.total} licenses and permits in good standing`;
 }
-
-/** A link's address. The token is the link's only key: 48 hex characters. */
-export const TRUST_TOKEN = /^[0-9a-f]{48}$/;
 export const trustPath = (token: string) => `/app/trust/${token}`;
 /** The token in this page's address, if it's a status page; "sample" opens the sample workspace's page. */
 export function tokenFromPath(path: string): string | null {

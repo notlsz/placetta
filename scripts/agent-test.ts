@@ -3397,6 +3397,20 @@ replicateTests(ok, eq);
   ok(callNamed(askFirst, "ask_specialist")[0]?.parsed?.asked === true && !askFirst.w.approvals.length, "Ask me first doesn't hold a question for the team on a card");
 }
 
+console.log("\n# A run never ends on no words, whatever stopped the turn (LESSONS 2026-10: probe run 6, every silent run)");
+{
+  // every way the Messages API ends a turn that isn't a tool call: each used to be able to end a run with nothing said
+  for (const stop of ["end_turn", "max_tokens", "stop_sequence", "refusal", "model_context_window_exceeded"]) {
+    const r = await agent({ ws: workspace(), prompt: "Is the seller's permit application complete?", script: [() => ({ content: [], stop_reason: stop }), () => say("It is: every line is filled and it waits for your approval.")] });
+    const last = (r.bodies[1]?.messages as { role: string; content: unknown }[] | undefined)?.at(-1);
+    ok(r.bodies.length === 2 && last?.role === "user" && /You stopped without a reply/.test(String(last.content)), `a turn that ends on ${stop} with no words is sent back once`);
+    ok(/every line is filled/.test(textOf(r)), `...and the reply is what it then said (${stop})`, textOf(r));
+    // silent again after being sent back: one send-back only, and the reply is still words, never a bare "Done."
+    const twice = await agent({ ws: workspace(), prompt: "Is the seller's permit application complete?", script: [() => ({ content: [], stop_reason: stop }), () => ({ content: [], stop_reason: stop }), () => { throw new Error("sent back a second time"); }] });
+    ok(twice.bodies.length === 2 && textOf(twice).trim().length > 20 && !/^done\.?$/i.test(textOf(twice).trim()), `silent twice on ${stop}: no third call, and the reply is a sentence, not "Done."`, textOf(twice));
+  }
+}
+
 console.log("\n# The instant lane: the library's own answer, with no model call (src/instantLane.ts)");
 {
   // a model that must never be called

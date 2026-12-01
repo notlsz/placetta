@@ -5,7 +5,7 @@
    Needs Playwright: set PLAYWRIGHT to its index.mjs if `import("playwright")` can't find it.
    The fonts are the site's own (site/fonts, npm run fonts), served to the page on a local origin; nothing is fetched
    from Google Fonts or anywhere else, and the card waits for the fonts before it is drawn. */
-import { readFileSync } from "node:fs";
+import { readFileSync, copyFileSync } from "node:fs";
 const pw = await import(process.env.PLAYWRIGHT || "playwright");
 const cov = JSON.parse(readFileSync("site/guides/data.json", "utf8")).coverage;
 const mark = readFileSync("site/favicon.svg", "utf8");
@@ -41,6 +41,8 @@ for (const [file, title, sub] of [
   });
   if (missing.length) throw new Error(`og: fonts didn't load: ${missing.join(", ")}`);
   await page.screenshot({ path: file, type: "png" });
+  // the guides' card is kept at scripts/guides-og.png, where npm run guides copies it from (site/guides isn't committed)
+  if (file === "site/guides/og.png") copyFileSync(file, "scripts/guides-og.png");
   console.log("og:", file);
 }
 await browser.close();

@@ -618,15 +618,6 @@ export async function uploadDoc(ws: string, file: File, appId?: string): Promise
   if (error) throw fromPg(error);
   return data as DocRow;
 }
-/** Owners: delete a document, the stored file (through the Storage API, so the object itself goes) and then its row.
-    The database refuses both while an open filing still uses the file. */
-export async function deleteDoc(doc: Pick<DocRow, "id" | "path">) {
-  const rm = await supabase().storage.from("documents").remove([doc.path]);
-  if (rm.error) throw err("delete", rm.error.message);
-  if (!rm.data?.length) throw err("forbidden", "Only an owner can delete this file, and not while a filing uses it.");
-  const { error } = await supabase().from("documents").delete().eq("id", doc.id);
-  if (error) throw fromPg(error);
-}
 export async function listDocs(ws: string): Promise<DocRow[]> {
   const { data, error } = await supabase().from("documents").select("*").eq("workspace_id", ws).order("created_at", { ascending: false });
   if (error) throw fromPg(error);
@@ -1377,11 +1368,6 @@ export async function signatureMine(ws: string): Promise<(import("../esignDisclo
   const { data, error } = await supabase().rpc("signature_mine", { p_ws: ws });
   if (error) { if (error.code === "PGRST202") return null; throw fromPg(error); }
   return (data as (import("../esignDisclosure").AdoptedSignature & { image?: string }) | null) ?? null;
-}
-export async function signatureWithdraw(ws: string): Promise<boolean> {
-  const { data, error } = await supabase().rpc("signature_withdraw", { p_ws: ws, p_why: "withdrawn in Settings" });
-  if (error) throw fromPg(error);
-  return data === true;
 }
 /** One placement of the adopted signature, after the owner's tap on the approval card. Never blocks the filing. */
 export async function signatureStamped(ws: string, o: { signature: string; filing: string; form: string; sha256: string }) {
