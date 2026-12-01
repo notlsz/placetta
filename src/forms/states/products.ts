@@ -43,8 +43,6 @@ const HAND_SANITIZER = /\bhand sanitiz(er|ers|ing)\b|免洗洗手液|洗手液/i
 const MEAT = /\bmeats?\b|\bbeef\b|\bpork\b|\bpoultry\b|\bchicken\b|\bduck\b|\bjerky\b|\bsausages?\b|\bham\b|\bbacon\b|\bluncheon meat\b|肉|香肠|腊肠|腊味|火腿|鸭/i;
 /** Shelf-stable canned, jarred or acidified food (FDA's canning rules). */
 const CANNED = /\bcanned\b|\btinned\b|\bjarred\b|\bpickled?\b|\bpickles\b|\bretort\b|\bshelf-stable\b|\bacidified\b|罐头|罐装|瓶装酱|腌制|泡菜|酱菜|榨菜/i;
-
-export const sellsBedding = (what: string) => BEDDING.test(what || "");
 export const sellsCleaning = (what: string) => CLEANING.test(what || "") || (ANTIMICROBIAL.test(what || "") && !HAND_SANITIZER.test(what || ""));
 
 /** What the words say a business makes, imports or sells, for the product filings: bedding, cleaning products, a

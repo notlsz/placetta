@@ -52,8 +52,6 @@ export function humanErrorHint(code: string, zh: boolean): string {
 
 /** For tests: swap the key, the document and the clock, and forget everything loaded. */
 export function configureHuman(e: Env) { env = e; loading = null; widget = null; ready = null; waiting = []; failures = 0; interactive = false; pending = false; lastCode = ""; }
-/** True while Cloudflare's box is on screen waiting for the person (the sign-in screen says "tick the box below"). */
-export const humanWaiting = () => interactive;
 /** True when a site key is set, so tokens are asked for. */
 export const humanCheckOn = () => !!env.siteKey;
 /** How many times a token couldn't be had (script blocked, Cloudflare unreachable, an error): for the sign-in screen. */

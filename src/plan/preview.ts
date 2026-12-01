@@ -660,9 +660,3 @@ export function libraryAnswer(what: string, where: string, needs: { employees?: 
     also: p.also, have: p.have,
   };
 }
-
-/** One line for the first screen and the plans sheet: "9 permits for Flushing, 4 with a published fee". */
-export function previewLine(p: Pick<PreviewPlan, "apps" | "fees" | "varies">, placeEn: string, placeZh = placeEn): Bi {
-  const n = p.apps.length, known = n - p.varies;
-  return B(`${n} permit${n === 1 ? "" : "s"} for ${placeEn}, in order${known ? `, ${known} with a published fee` : ""}`, `${placeZh}的 ${n} 项许可，已按顺序排好${known ? `，其中 ${known} 项有公布的费用` : ""}`);
-}

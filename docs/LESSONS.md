@@ -556,3 +556,40 @@ the instant lane (src/instantLane.ts): shown in the app at once, kept by a serve
 same words every time, with the agency's page as its source; anything that is work, the business's own status or
 something that happened goes to the model. Judge speed and cost on agent_runs, and say which one a number came from.
 And `tsc -p .` checks nothing here (the root tsconfig only has references): use `npx tsc --noEmit -p tsconfig.app.json`.
+
+## 2026-12-01: a card beside other digits was never hidden
+
+What happened: writing the lessons as properties (scripts/lessons-properties.ts) found that "4242 4242 4242 4242 04 28
+123" came through redact, scrub and the call-transcript filter with the card and its code showing. So did two cards
+side by side. And hiding a text twice ate an EIN that followed a masked card, and hid two EINs side by side one time
+in ten. Nothing in production showed it; the generated cases did, on the first run with a second seed.
+Why: one pattern matched the whole run of digits (card, expiry and code read as one 23-digit number), and that number
+failed the card check, so nothing was hidden. The tests each had one card standing alone in a sentence.
+Rules: look for a card inside a run of digits, in the groups cards are written in, with one rule for the whole run and
+any part of it (src/guard.ts maskCards; the same in _shared/voice_rules.ts). A function that hides things is tested
+for what stands beside the secret, not only the secret alone, and for being applied twice. Test with generated inputs
+and more than one seed: PROP_SEED=1 PROP_N=4000 found in seconds what the fixed cases never would.
+
+## 2026-12-01: 102 phone and desktop rules that never applied
+
+What happened: the lesson of 2026-11-01 (a media query's rule written before its base rule loses) had no detector, and
+the same mistake was in the stylesheets 102 more times: 83 in site/landing.css and 19 in the app's. Each was a phone or
+desktop tweak that had never once applied.
+Why: the stylesheets grow by appending, so a later redesign's base rule lands after an older query for the same
+selector. The lesson was written and trusted to memory.
+Rules: scripts/edge-finder.ts "override-before-base" fails CI on a new one. All 102 were removed, by position
+(node scripts/css-order.mjs --apply), and the computed style of every element was compared before and after on the
+landing pages and the app at eight screen sizes: 42,780 elements, no difference. To make a query's value win, move its
+rule after the base rule. Every lesson has a row in docs/LESSONS-TESTS.md; add the row with the lesson.
+
+## 2026-12-01: half the repository was things the build makes
+
+What happened: 6,760 generated guide pages (964,000 lines, 388 MB), a stale one-file build that still held Odelia's
+full instructions (dist-single, flagged in docs/SECURITY-AUDIT.md), the stores check bundle and three stray images were
+all committed. Every guide change rewrote thousands of files in a commit.
+Rules: what a build makes is not committed. The deploy and CI build the guides (npm run guides:build, 17 seconds),
+pinned to the newest day in scripts/guides-dates.json, so they are the same bytes on every build and never change by
+the calendar; proved by building before and after and comparing all 13,083 files of the site. After changing a guide's
+content, run npm run guides and commit scripts/guides-dates.json (CI fails if it is stale). A file kept inside a
+generated folder (the guides' social card) moves out of it (scripts/guides-og.png). Before untracking a generated
+folder, look for what else is kept in it, and for today's date in what it writes.

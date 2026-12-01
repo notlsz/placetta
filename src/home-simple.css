@@ -209,7 +209,6 @@
   .page.home.simple-home .hm-needs .stack { flex-direction: column; gap: 0; margin: 0; padding: 0; overflow: visible; scroll-snap-type: none; }
   .page.home.simple-home .hm-needs .stack > * { flex: none; }
   .page.home.simple-home .hm-needs .stack .appr, .page.home.simple-home .hm-needs .stack .job.compact { height: auto; padding: 12px 4px; border-radius: 0; background: none; box-shadow: none; }
-  .page.home.simple-home .hm-needs .stack .appr { grid-template-columns: 32px minmax(0, 1fr) auto; }
   .page.home.simple-home .hm-needs .stack .appr .appr-btns, .page.home.simple-home .hm-needs .stack .appr > .pill { grid-column: auto; justify-self: end; margin-left: 0; }
 }
 
@@ -220,8 +219,6 @@
 }
 /* Licenses on a phone: the two actions are quiet links, so the tabs and the list start higher */
 @media (max-width: 640px) {
-  .page.permits > .ph .ph-act { gap: 4px 16px; }
-  .page.permits > .ph .ph-act .pill { height: 32px; padding: 0; background: none; box-shadow: none; color: var(--blue-ink); font-weight: 500; font-size: 14.5px; }
   .page.permits > .ph .ph-act .pill svg { width: 15px; height: 15px; }
 }
 
@@ -312,9 +309,7 @@
   .store-row.plain { flex-wrap: wrap; row-gap: 4px; }
   .store-row.plain .sr-tx { order: 1; flex: 1 1 0; }
   .store-row.plain > svg:last-child { order: 2; }
-  .store-row.plain .sr-when { order: 3; flex: 1 0 100%; padding-left: 42px; margin-top: 0; font-size: 13px; line-height: 18px; color: var(--ink2); }
-  /* Licenses on a phone: the opening date is Home's; the cost line keeps the amount and Breakdown on one line */
-  .page.permits .cost-line.on-page .cl-date { display: none; }
+  .store-row.plain .sr-when { order: 3; flex: 1 0 100%; padding-left: 42px; font-size: 13px; color: var(--ink2); }
 }
 
 /* round 9 */

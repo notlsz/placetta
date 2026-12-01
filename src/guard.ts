@@ -24,24 +24,51 @@ export function secretNumber(label: string, value: string): boolean {
 }
 /* What a replay of Odelia's work may show (src/replay.ts): never a Social Security number or ITIN, a card or bank
    account number, a password or an access key. Everything a replay writes goes through these two. */
-const CARD_ANY = /\b(?:\d[ -]?){13,19}\b/g;
+const CARD_ANY = /(?<!\d)\d(?:[ -]?\d){12,}(?!\d)/g;
+/* A card number beside other digits. One pattern over a whole run of digits takes "4242 4242 4242 4242 04 28 123" (a
+   card, its expiry and its code) as one 23-digit number, which fails the card check, so nothing was hidden: the card
+   and its code both showed (found by scripts/lessons-properties.ts, 2026-12-01; two cards side by side did the same).
+   So a card is looked for inside the run: 13 to 19 digits that pass the card check, in the groups cards are written in
+   (unbroken, fours with a shorter last group, 4 6 5, 4 6 4, 4 4 5, or UnionPay's 6 13). One rule for the whole run and
+   for any part of it, so hiding a text twice changes nothing more. Anything else is left as written: two EINs or two
+   phone numbers side by side, or a tax certificate number ("23-8012345678-9"), are not grouped like a card, and used
+   to be hidden one time in ten when their digits happened to pass the check. */
+const CARD_SHAPES = new Set(["4,6,5", "4,6,4", "4,4,5", "6,13"]);
+const cardGroups = (n: number[]) => n.length === 1 || (n.length >= 4 && n.slice(0, -1).every(x => x === 4) && n[n.length - 1] <= 4) || CARD_SHAPES.has(n.join(","));
+function maskCards(text: string, runs: RegExp, mask: (digits: string) => string): string {
+  return text.replace(runs, (m: string) => {
+    const groups = [...m.matchAll(/\d+/g)].map(g => ({ d: g[0], at: g.index!, end: g.index! + g[0].length }));
+    let out = "", from = 0, i = 0;
+    while (i < groups.length) {
+      let hit = -1;
+      for (let j = groups.length - 1; j >= i && hit < 0; j--) {
+        const part = groups.slice(i, j + 1), d = part.map(g => g.d).join("");
+        if (d.length >= 13 && d.length <= 19 && cardGroups(part.map(g => g.d.length)) && luhn(d)) hit = j;
+      }
+      if (hit < 0) { i++; continue; }
+      out += m.slice(from, groups[i].at) + mask(groups.slice(i, hit + 1).map(g => g.d).join(""));
+      from = groups[hit].end; i = hit + 1;
+    }
+    return out + m.slice(from);
+  });
+}
 // a bank's account or routing number, not a city's or a tax agency's: "SF business account number 1234567" and "sales
 // tax account 102-345" are numbers the owner gives Odelia to put on forms (production probe, 2026-10-30)
-const BANK = /(?<!\b(?:business|tax|city|license|licence|permit|seller'?s?|ban|customer|utility|employer|ui|withholding|unemployment)\s)\b(routing|account|acct)( number| no\.?| #)?\s*[:#]?\s*\d[\d -]{4,30}\d/gi;
+const BANK = /(?<!\b(?:business|tax|city|license|licence|permit|seller'?s?|ban|customer|utility|employer|ui|withholding|unemployment)\s)\b(routing|account|acct)( number| no\.?| #)?\s*[:#]?\s*\d[\d -]{4,30}\d+/gi;
 const IBAN = /\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}\b/g;
 const KEYS = /\b(sk-[A-Za-z0-9_-]{8,}|sk_(live|test)_[A-Za-z0-9]{8,}|rk_(live|test)_[A-Za-z0-9]{8,}|whsec_[A-Za-z0-9]{6,}|re_[A-Za-z0-9]{12,}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}|Bearer\s+[A-Za-z0-9._-]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[A-Z0-9]{16})\b/g;
 const SECRET_WORD = /\b(password|passcode|passwd|pin|secret|api[ _-]?key|token)\b\s*[:=]\s*\S+/gi;
 const SSN_ANY = /(^|[^\d-])\d{3}([- ])\d{2}\2\d{4}(?![\d-])/g;
 /** A line of text with every secret in it masked. */
 export function redact(text: string): string {
-  return String(text ?? "")
+  const hidden = String(text ?? "")
     .replace(KEYS, "[hidden]")
     .replace(SECRET_WORD, (m) => m.replace(/[:=]\s*\S+$/, ": [hidden]"))
     .replace(SSN_ANY, (_m, pre: string) => `${pre}•••-••-••••`)
     .replace(BANK, (_m, word: string) => `${word} [hidden]`)
-    .replace(IBAN, "[hidden]")
-    // a card number passes the Luhn check; a 13-digit tax certificate number ("23-8012345678-9") usually doesn't
-    .replace(CARD_ANY, (m) => { const d = m.replace(/\D/g, ""); return d.length >= 13 && luhn(d) ? "[hidden]" : m; });
+    .replace(IBAN, "[hidden]");
+  // a card number passes the Luhn check; a 13-digit tax certificate number ("23-8012345678-9") usually doesn't
+  return maskCards(hidden, CARD_ANY, () => "[hidden]");
 }
 /** A form line's value, as a replay may show it: masked when the line takes a secret number, or the value is one. */
 export function redactValue(label: string, value: string): string {
@@ -110,13 +137,15 @@ export function injected(text: string, describesTool = false): string | null {
  *  payment card numbers masked to their last four digits, and the invisible characters that can hide words (zero-width
  *  and direction marks, other control characters) taken out. Line breaks and tabs stay. */
 const SSN_ALL = /(^|[^\d-])(\d{3})([- ])(\d{2})\3(\d{4})(?![\d-])/g;
-const CARD = /(?<![\d-])\d(?:[ -]?\d){12,18}(?![\d-])/g;
+// (never starting on the four digits a mask already shows: "•••• 5543 32-2339221" read the last four and the EIN after
+// them as a 13-digit card, so masking a text twice ate the EIN)
+const CARD = /(?<![\d-]|•••• )\d(?:[ -]?\d){12,}(?![\d-])/g;
 const luhn = (digits: string) => { let sum = 0; for (let i = 0; i < digits.length; i++) { let d = Number(digits[digits.length - 1 - i]); if (i % 2) { d *= 2; if (d > 9) d -= 9; } sum += d; } return sum % 10 === 0; };
 export function scrub(text: string): string {
-  return String(text ?? "")
+  const once = String(text ?? "")
     .replace(/[​-‏‪-‮⁠-⁤⁦-⁩﻿]|[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
-    .replace(SSN_ALL, (_m, pre: string, _a: string, sep: string, _b: string, last: string) => `${pre}•••${sep}••${sep}${last}`)
-    .replace(CARD, m => { const d = m.replace(/\D/g, ""); return d.length >= 13 && d.length <= 19 && luhn(d) ? `•••• ${d.slice(-4)}` : m; });
+    .replace(SSN_ALL, (_m, pre: string, _a: string, sep: string, _b: string, last: string) => `${pre}•••${sep}••${sep}${last}`);
+  return maskCards(once, CARD, d => `•••• ${d.slice(-4)}`);
 }
 /** The email addresses in a text, lowercased. Only the characters an address is made of, so Chinese text right before
  *  one ("是我们的承包商，kevin@kbuild.com", with a full-width comma) isn't taken as part of it. */
