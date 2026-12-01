@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { instantLane } from "./instantLane";
 import { ZhButtons } from "./hant";
 import { filingKindOf, IN_PLAN } from "./overage.ts";
 import type { PlanInterval } from "./pricing";
@@ -651,6 +652,13 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     // each application's answers before the run: the ones it changes get their form filled again when it ends
     const answersBefore = new Map(wsRef.current.apps.map(a => [a.id, answersHash(a)]));
     try {
+      // The instant lane (src/instantLane.ts): a question the official forms library answers on its own shows its
+      // answer at once; the server run ends on the same answer without a model call, and that reply is what's kept.
+      if (cloud && !api.PREVIEW && !resumeId && "text" in req && m) {
+        const w0 = wsRef.current, home = ((w0.stores ?? []).find(x => x.stage === "opening") ?? w0.stores?.[0])?.address;
+        const hit = instantLane(req.text, { home });
+        if (hit) onEvent({ type: "draft", text: hit.text[lang] });
+      }
       // In an account the agent works on the server, so it carries on if the app is closed.
       const id = resumeId ?? (cloud && !api.PREVIEW && "text" in req && m ? await api.startRun(cloud.wsId, { prompt: req.text, history: history.current.slice(-12), lang, deep }) : null);
       onServer = !!id;
