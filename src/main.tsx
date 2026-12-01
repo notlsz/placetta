@@ -14,6 +14,10 @@ import { TrustPage } from "./TrustPage";
 import { tokenFromPath } from "./trust";
 import { ProofPage } from "./Proof";
 import { proofTokenFromPath } from "./proofFacts";
+import { loadHant } from "./hant";
+
+// 繁體中文: /hant.js converts what's on screen when the reader picked 繁 (src/hant.tsx)
+loadHant();
 
 // Signed in or not is decided by CloudRoot, which keeps the sign-in screens light; start light there so they never flash dark.
 if (cloudConfigured) document.documentElement.dataset.theme = "light"; else applyTheme(readTheme());

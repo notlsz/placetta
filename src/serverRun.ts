@@ -9,6 +9,7 @@ import type { Workspace } from "./model";
 import { clean, honest, makeTools, messagesModel, official, outOfSteps, rules, runAll, runTool, type Block, type Made, type Role, type Services, type Source, type Tool, type Turn } from "./live";
 import { groupOf, groupsFor, toolLoader } from "./toolIntent";
 import { instantAnswer } from "./plan/instant";
+import { instantLane } from "./instantLane";
 import { addSpan, modelSpan, type Span } from "./trace";
 import { B } from "./bi";
 import { MAIN_BOT, proven, reconcile, settleJobs, STOPPED_HERE, type Job } from "./jobs";
@@ -62,6 +63,8 @@ export type RunState = {
   /** When the run began, so its jobs are settled at the end even across invocations. */
   started?: string;
   rounds: number;
+  /** Answered by the instant lane (src/instantLane.ts): no model call was made. */
+  instant?: boolean;
   text: string;
   lastToolAt: number;
   sources: Source[];
@@ -279,6 +282,8 @@ export async function runRounds(o: {
   sender?: string;
   /** After each round's tools have run: the moment to save. */
   round?: (state: RunState) => Promise<void>;
+  /** The instant lane (src/instantLane.ts). On unless the caller turns it off (evals that measure the model). */
+  instant?: boolean;
   /** The model can search and read official sites (web_search, web_fetch). On unless the caller turns it off. */
   research?: boolean;
   /** Most model calls in one run (default 16). */
@@ -471,6 +476,25 @@ export async function runRounds(o: {
     // the model reads the job's own request, not the command; the run works it the usual way from here
     if (work) { const lastUser = [...st.messages].reverse().find(m => m.role === "user"); if (lastUser) lastUser.content = work; }
     ctl.mode = runMode(o.ws(), st.request ?? "");
+  }
+  /* The instant lane (src/instantLane.ts): a requirement question the official forms library answers on its own ends
+     here, with the agency's page as its source and no model call. Only a fresh turn that asks (never work, never a
+     store's bot, an owner's command or a background check), and only when the library is sure. */
+  if (st.rounds === 0 && o.instant !== false && !cmd && !o.child && !st.waiting && mainRole !== "watch" && st.request) {
+    const w0 = o.ws();
+    const home = ((w0.stores ?? []).find(x => x.stage === "opening") ?? w0.stores?.[0])?.address;
+    const hit = instantLane(st.request, { home, files: o.files?.size ?? 0 });
+    if (hit) {
+      const t0 = Date.now(), at = since();
+      if (hit.sources.length) step({ state: "composing", label: B("Answered from the agency's own page", "根据机构官方页面作答") });
+      st.text = o.lang === "zh" ? hit.text.zh : hit.text.en;
+      st.instant = true;
+      st.messages.push({ role: "assistant", content: st.text });
+      addSpan(st.trace ??= [], { k: "tool", n: "instant_answer", at, ms: Date.now() - t0, r: 0 });
+      o.draft?.(st.text);
+      link();
+      return { reply: { text: [hit.text], approvals: [], ...(hit.sources.length ? { sources: hit.sources } : {}) } };
+    }
   }
   const mode = ctl.mode;
   const childJob = o.child ? (o.ws().jobs ?? []).find(j => j.id === o.child!.job) : undefined;

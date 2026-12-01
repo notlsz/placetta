@@ -3,6 +3,7 @@
    format, the way Claude would. Each scenario checks what the run did to the workspace, what it replied, its steps and
    audit trail, and that errors go back to the model instead of ending the run.
    npm run test:agent */
+import { instantLane } from "../src/instantLane";
 import { pairServerTools } from "../src/serverTools";
 import { entityNeed, homeStateOf } from "../src/entityHome";
 import { answerFits, prefillFromProfile } from "../src/filingPlaybooks/fill";
@@ -158,7 +159,9 @@ type Run = { w: Workspace; reply?: Record<string, unknown>; paused?: RunState; w
 /** One request through runRounds, the code agent-run runs. */
 async function agent(o: { ws: Workspace; prompt?: string; lang?: "en" | "zh"; script: Turn[]; json?: (prompt: string) => unknown; svc?: Services; account?: boolean; until?: number; state?: RunState; files?: Map<string, File>; maxRounds?: number; delay?: number; channel?: Channel; sender?: string; role?: Role;
   runId?: string; child?: { job: string; store: string }; family?: { pending(): Promise<number>; results(): Promise<ChildResult[]> }; notify?: (n: Notice) => void
-  toolLoading?: boolean | "intent"; onTools?: (defs: { name: string; description: string; input_schema: unknown }[]) => void; draft?: (t: string) => void }): Promise<Run> {
+  toolLoading?: boolean | "intent"; onTools?: (defs: { name: string; description: string; input_schema: unknown }[]) => void; draft?: (t: string) => void;
+  /** The instant lane (src/instantLane.ts): off here unless a test asks, since these scripts drive the model's rounds. */
+  instant?: boolean }): Promise<Run> {
   let w = o.ws, i = 0;
   const steps: Step[] = [], bodies: Record<string, unknown>[] = [], roles: (Role | undefined)[] = [];
   const state = o.state ?? startState([], o.prompt ?? "");
@@ -177,7 +180,7 @@ async function agent(o: { ws: Workspace; prompt?: string; lang?: "en" | "zh"; sc
   };
   const out = await runRounds({ state, ws: () => w, apply: p => { w = p(w); }, step: s => { steps.push(s); }, send, lang: o.lang ?? "en", deep: false, account: o.account ?? true,
     svc: o.svc, files: o.files, signal: new AbortController().signal, until: o.until ?? Date.now() + 60_000, maxRounds: o.maxRounds, research: false, channel: o.channel, sender: o.sender, role: o.role,
-    runId: o.runId, child: o.child, family: o.family, notify: o.notify, toolLoading: o.toolLoading, onTools: o.onTools, draft: o.draft });
+    runId: o.runId, child: o.child, family: o.family, notify: o.notify, toolLoading: o.toolLoading, onTools: o.onTools, draft: o.draft, instant: o.instant === true });
   const calls = callsOf(state.messages);
   for (const c of calls) if (c.ok) covered.add(c.name);
   return { w, steps, calls, bodies, roles, state, ...("waiting" in out ? { waiting: out.waiting, reply: out.reply as unknown as Record<string, unknown> } : "reply" in out ? { reply: out.reply as unknown as Record<string, unknown> } : { paused: out.paused }) };
@@ -3392,6 +3395,38 @@ replicateTests(ok, eq);
   ok(callNamed(plan, "ask_specialist")[0]?.ok, "Plan first lets her ask a specialist");
   const askFirst = await agent({ ws: workspace({ controls: { autonomy: "ask" } }), prompt: "x", script: [() => ask(["ask_specialist", { question: "Is a hearing needed?", why: "judgment" }]), () => say("Asked.")] });
   ok(callNamed(askFirst, "ask_specialist")[0]?.parsed?.asked === true && !askFirst.w.approvals.length, "Ask me first doesn't hold a question for the team on a card");
+}
+
+console.log("\n# The instant lane: the library's own answer, with no model call (src/instantLane.ts)");
+{
+  // a model that must never be called
+  const never = [() => { throw new Error("the model was called"); }];
+  const drafts: string[] = [];
+  const r = await agent({ ws: workspace(), prompt: "Do I need an EIN?", script: never, instant: true, draft: t => drafts.push(t) });
+  ok(r.bodies.length === 0, "a requirement question makes no model call");
+  ok(/Internal Revenue Service/.test(textOf(r)) && ((r.reply?.sources as unknown[]) ?? []).length > 0, "the answer names the agency and carries its page as the source", textOf(r));
+  ok(drafts.length === 1 && drafts[0] === textOf(r), "the same words go to the draft the app shows");
+  ok(r.state.instant === true && r.state.rounds === 0, "the run records that it took the instant lane");
+  const again = await agent({ ws: workspace(), prompt: "Do I need an EIN?", script: never, instant: true });
+  ok(textOf(again) === textOf(r), "asked again, the answer is word for word the same");
+  const zh = await agent({ ws: workspace(), prompt: "加州需要销售许可吗？", script: never, instant: true, lang: "zh" });
+  ok(zh.bodies.length === 0 && /[\u4e00-\u9fff]/.test(((zh.reply?.text as { zh: string }[]) ?? [])[0]?.zh ?? ""), "the same in Chinese");
+  // everything else is the model's: work, the business's own status, something that happened, two sentences, an attachment
+  const model = (prompt: string) => instantLane(prompt, { home: "1688 Hostetter Rd, San Jose, CA 95131" });
+  for (const q of ["Prepare the EIN application and tell me what's missing.", "File the seller's permit.", "Do we still need an EIN for our store?",
+    "The city denied the building permit and ABC denied the liquor license. What now?", "I got a notice about the seller's permit. Do I need a new one?",
+    "Do I need an EIN? Also prepare it.", "帮我准备销售许可申请", "我们的销售许可办到哪一步了？", "What can you do about the denial?", "How much is a fireworks permit in San Jose?"])
+    ok(model(q) === null, `the model takes: ${q}`);
+  ok(instantLane("Do I need an EIN?", { files: 1 }) === null, "a question with a file attached goes to the model");
+  ok(instantLane("Do I need a seller's permit in California?") !== null && instantLane("How much is the Chicago retail food license?") !== null && instantLane("When does the San José business tax renew?") !== null,
+    "a permit, a fee and a renewal the library holds are each answered at once");
+  // "What can you do?" and a bare hello: her own description of the job, no model
+  const about = await agent({ ws: workspace(), prompt: "What can u do", script: never, instant: true });
+  ok(about.bodies.length === 0 && /Nothing is filed, paid or sent without you/.test(textOf(about)), "\"What can u do\" is answered at once, with the rule that nothing goes out without you");
+  ok(instantLane("你能做什么？") !== null && instantLane("hi") !== null && instantLane("What can you do about my permit?") === null, "the same in Chinese and for hello; a real question about a permit is the model's");
+  // and it is fast: the whole lane in a few milliseconds, against 9.4 s to first words in production (Nov 2026)
+  const t0 = performance.now(); for (let k = 0; k < 50; k++) instantLane("Do I need a seller's permit in California?"); const each = (performance.now() - t0) / 50;
+  ok(each < 20, `one answer takes ${each.toFixed(2)} ms`);
 }
 
 console.log("\n# Every declared tool is exercised");

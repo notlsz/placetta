@@ -17,7 +17,7 @@ concurrency:
 permissions: { contents: read }
 jobs:
   app:
-    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -94,7 +94,7 @@ jobs:
       - name: No crash and no blank page in a real browser
         run: npm run test:crash
   functions:
-    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -113,7 +113,7 @@ jobs:
       - name: Server function tests
         run: deno test -A supabase/functions
   database:
-    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     services:
       # The same major and minor version as production (Supabase reports Postgres 17.11)
       postgres:
@@ -141,16 +141,23 @@ jobs:
   # account A's records through PostgREST, every RPC, every edge function action and storage, on a throwaway local
   # Postgres with every migration, PostgREST and the real functions; nothing of A's may come back or change
   tenancy:
-    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with: { deno-version: v2.x }
       - name: Two-account test
-        run: PG_BIN=/usr/lib/postgresql/16/bin deno run -A --no-check --no-lock --node-modules-dir=none scripts/tenancy/run.ts
+        # whichever Postgres the runner has (ubuntu-latest became 26.04, without Postgres 16; runners are pinned to 24.04 now)
+        run: |
+          PG_BIN=$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)
+          if [ -z "$PG_BIN" ] || [ ! -x "$PG_BIN/initdb" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq postgresql
+            PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          fi
+          PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/tenancy/run.ts
   # docs/soc2/policies/secure-development.md and vulnerability-management.md
   security:
-    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { fetch-depth: 0 }

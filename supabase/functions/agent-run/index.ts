@@ -72,6 +72,7 @@ import { loadMemory, saveRun, type RunMemory } from "./agent.js";
 import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
+import { instantLane } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
 
 type Workspace = ReturnType<typeof normalizeState>;
@@ -252,6 +253,11 @@ let SECRETS: string[] | null = null;
 const serverSecrets = () => (SECRETS ??= (() => { try { return secretValues(Deno.env.toObject()); } catch { return []; } })());
 
 /** The main loop's role for a run: watch for the monitor's background checks, short for a text, a call or a chat bot, plan otherwise. */
+/** The address a lookup question is about when it names no place: the store being opened, else the first store. */
+const homeOf = (w: Workspace): string | undefined => {
+  const stores = ((w as { stores?: { stage?: string; address?: string }[] }).stores ?? []);
+  return (stores.find((x) => x.stage === "opening") ?? stores[0])?.address;
+};
 const roleOfRun = (run: Run): Role => run.kind === "watch" ? "watch" : run.channel === "sms" || run.channel === "voice" || CHATS.has(run.channel ?? "") ? "short" : "plan";
 
 /**
@@ -855,6 +861,9 @@ export async function work(runId: string, token: string | null, ticket: string |
     }
     const location = cur.meta?.city ? { city: cur.meta.city, region: cur.meta.region } : undefined;
     // memory: read alongside the work on a fresh run (a resumed one reads it when it ends), so it adds no wait
+    // (not for a lookup the instant lane answers, src/instantLane.ts: that run makes no model call at all)
+    const lookup = !state.rounds && !run.parent_run && run.kind === "task" && !!instantLane(run.prompt ?? "", { home: homeOf(cur) });
+    if (lookup) state.recalled = true;
     const recalling = !state.rounds && !state.recalled ? recallFor(run, cur, who) : null;
     const memory = await memP;
     const out = await runRounds({
@@ -902,6 +911,8 @@ export async function work(runId: string, token: string | null, ticket: string |
     });
     clearTimeout(flushT);   // the last write below carries the steps; a late flush would bring the draft back
     // (a run waiting on its stores' bots reads it when it wakes and ends, like a paused one)
+    // (an instant answer, src/instantLane.ts, is a lookup: nothing of the person's to keep, and no wait for the reader)
+    if ((state as { instant?: boolean }).instant) state.recalled = true;
     if (!("paused" in out) && !("waiting" in out) && !state.recalled) {
       const kept = await (recalling ?? recallFor(run, cur, who));
       state.recalled = true;

@@ -62,7 +62,7 @@ export const humanFailures = () => failures;
 const now = () => (env.now ?? Date.now)();
 const doc = () => env.doc ?? (typeof document === "undefined" ? undefined : document);
 const win = () => env.win ?? (typeof window === "undefined" ? undefined : (window as Window & { turnstile?: Widget }));
-const lang = () => { const l = (doc()?.documentElement.lang || "").toLowerCase(); return l.startsWith("zh") ? "zh-cn" : "en"; };
+const lang = () => { const l = (doc()?.documentElement.lang || "").toLowerCase(); return l.startsWith("zh") ? (l.includes("hant") ? "zh-tw" : "zh-cn") : "en"; };
 
 function settle(t: string | null) { const w = waiting; waiting = []; for (const f of w) f(t); }
 

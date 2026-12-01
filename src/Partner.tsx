@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { ZhButtons } from "./hant";
 import { B, type Bi } from "./bi";
 import type { Lang } from "./i18n";
 import { Logo } from "./Logo";
@@ -313,8 +314,8 @@ export function PartnerHome({ lang, setLang, email, onNew, onSignOut }: { lang: 
         <div className="hq-home-r">
           <span className="hq-me">{email}</span>
           <div className="lang" role="group" aria-label="Language">
-            <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
-            <button type="button" aria-pressed={lang === "zh"} onClick={() => setLang("zh")}>中文</button>
+            <button type="button" data-lang="en" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
+            <ZhButtons lang={lang} setLang={setLang} />
           </div>
           <button type="button" className="sbtn quiet" onClick={onSignOut}>{L(B("Sign out", "退出登录"))}</button>
         </div>

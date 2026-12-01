@@ -21,7 +21,7 @@ concurrency:
 permissions: { contents: read }
 jobs:
   find:
-    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     outputs:
       found: ${{ steps.sum.outputs.found }}
@@ -58,7 +58,7 @@ jobs:
   fix:
     needs: find
     if: needs.find.outputs.found != '0' && (github.event_name == 'schedule' || inputs.fix)
-    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 60
     permissions: { contents: write, pull-requests: write, id-token: write }
     steps:
