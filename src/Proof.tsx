@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ZhButtons } from "./hant";
 import type { Bi } from "./bi";
 import { useApp } from "./ctx";
 import type { Application } from "./model";
@@ -182,8 +183,8 @@ export function ProofPage({ token, preview }: { token: string; preview?: PublicP
       <header className="tp-top">
         <span className="tp-brand">{zh ? "快哉 Placetta 申报证明" : "Placetta proof of filing"}</span>
         <div className="tp-lang" role="group" aria-label={zh ? "语言" : "Language"}>
-          <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
-          <button type="button" aria-pressed={lang === "zh"} onClick={() => setLang("zh")}>中文</button>
+          <button type="button" data-lang="en" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
+          <ZhButtons lang={lang} setLang={setLang} />
         </div>
       </header>
       {page === "loading" && <p className="tp-quiet" aria-live="polite">{zh ? "正在载入" : "Loading"}</p>}

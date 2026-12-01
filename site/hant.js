@@ -1,0 +1,164 @@
+/* 繁體中文 (Traditional Chinese) everywhere: the site and the app write their Chinese once, in Simplified, and this turns
+   what's on screen into Traditional, with Taiwan's usual words (OpenCC's cn → twp: 软件 → 軟體, 登录 → 登入), when the reader
+   picks 繁. It works on any page with a language switch: next to every 中文 button it adds a 繁 one (and names the first
+   简), and while the page is in Chinese with 繁 chosen it converts every text node and label, including whatever the page
+   draws later (a MutationObserver). It never touches what people type (inputs, text areas, editable text).
+   The choice is kept in localStorage "placetta-zh-script" ("hant" or "hans"); the language itself stays "zh", so every
+   page's own Chinese logic is unchanged. The dictionary (vendor/opencc-cn2t.js, about 1 MB) loads only when it's needed.
+   The app (src/i18n/hant.ts) does the same, from the same file. */
+(function () {
+  "use strict";
+  if (window.PlacettaHant) return;
+  var KEY = "placetta-zh-script";
+  var read = function () { try { return localStorage.getItem(KEY) === "hant"; } catch (e) { return false; } };
+  var write = function (on) { try { localStorage.setItem(KEY, on ? "hant" : "hans"); } catch (e) { /* storage off */ } };
+  var root = document.documentElement;
+  // a link can choose it: ?script=hant or ?script=hans (the guides' 繁體 / 简体 links), then the address is tidied
+  try {
+    var q = new URLSearchParams(location.search), sc = q.get("script");
+    if (sc === "hant" || sc === "hans") { write(sc === "hant"); q.delete("script"); history.replaceState(history.state, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
+  } catch (e) { /* old browser */ }
+  var isZh = function () { return /^zh/i.test(root.lang || ""); };
+  var conv = null, loading = null, observer = null, busy = false, viaHant = false;
+  var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1, svg: 1 };
+  var ATTRS = ["placeholder", "title", "aria-label", "alt", "aria-description", "data-tip"];
+  var HAN = /[一-鿿]/;
+
+  function load() {
+    if (conv) return Promise.resolve(conv);
+    if (loading) return loading;
+    loading = new Promise(function (ok, no) {
+      var go = function () { try { conv = window.OpenCC.Converter({ from: "cn", to: "twp" }); ok(conv); } catch (e) { no(e); } };
+      if (window.OpenCC) return go();
+      var s = document.createElement("script");
+      s.src = (window.PLACETTA_HANT_BASE || "/") + "vendor/opencc-cn2t.js";
+      s.async = true; s.onload = go; s.onerror = function () { loading = null; no(new Error("the Traditional Chinese dictionary didn't load")); };
+      document.head.appendChild(s);
+    });
+    return loading;
+  }
+  function skip(el) {
+    for (var n = el; n && n !== document.body; n = n.parentNode) {
+      if (n.nodeType !== 1) continue;
+      if (SKIP[n.nodeName] || n.isContentEditable || (n.hasAttribute && n.hasAttribute("data-no-hant"))) return true;
+    }
+    return false;
+  }
+  function text(node) {
+    var v = node.nodeValue;
+    if (!v || !HAN.test(v) || skip(node.parentNode)) return;
+    var t = conv(v);
+    if (t !== v) node.nodeValue = t;
+  }
+  function attrs(el) {
+    // inputs and text areas: their labels (placeholder, title) convert, never what people typed
+    if (el.nodeType !== 1 || el.isContentEditable || (el.parentNode && el.parentNode.nodeType === 1 && skip(el.parentNode)) || (el.hasAttribute && el.hasAttribute("data-no-hant") && el.nodeName !== "BUTTON")) return;
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = el.getAttribute(ATTRS[i]);
+      if (a && HAN.test(a)) { var t = conv(a); if (t !== a) el.setAttribute(ATTRS[i], t); }
+    }
+    if (el.nodeName === "INPUT" && /^(button|submit|reset)$/i.test(el.type) && HAN.test(el.value)) el.value = conv(el.value);
+  }
+  function walk(node) {
+    if (!node) return;
+    if (node.nodeType === 3) { text(node); return; }
+    if (node.nodeType !== 1 && node.nodeType !== 9 && node.nodeType !== 11) return;
+    if (node.nodeType === 1) { attrs(node); if (SKIP[node.nodeName]) return; }
+    var w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null);
+    var n;
+    while ((n = w.nextNode())) { if (n.nodeType === 3) text(n); else attrs(n); }
+  }
+  function title() { if (HAN.test(document.title)) { var t = conv(document.title); if (t !== document.title) document.title = t; } }
+  function start() {
+    if (!conv || observer) return;
+    busy = true; walk(document.body); title(); busy = false;
+    observer = new MutationObserver(function (list) {
+      if (busy) return;
+      busy = true;
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        if (m.type === "characterData") text(m.target);
+        else if (m.type === "attributes") attrs(m.target);
+        else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+      }
+      title();
+      busy = false;
+    });
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS.concat(["value"]) });
+    var t = document.querySelector("title");
+    if (t) observer.observe(t, { childList: true, characterData: true, subtree: true });
+  }
+  function stop() { if (observer) { observer.disconnect(); observer = null; } }
+  function langAttr() {
+    // the page sets lang="zh-CN"; with 繁 on it reads zh-Hant, so screen readers, fonts and search read it right
+    if (read() && isZh() && root.lang !== "zh-Hant") root.lang = "zh-Hant";
+  }
+  function apply() {
+    if (read() && isZh()) { langAttr(); load().then(start, function (e) { console.warn(e && e.message); }); }
+    else stop();
+    mark();
+  }
+
+  /* the switches: a 繁 next to each 中文, and the 中文 one named 简 */
+  var LONG = /^(中文|简体中文|簡體中文)$/;
+  function mark() {
+    var hant = read(), zh = isZh();
+    var zhs = document.querySelectorAll('[data-lang="zh"]:not([data-script])');
+    for (var i = 0; i < zhs.length; i++) {
+      var b = zhs[i];
+      var label = (b.textContent || "").trim();
+      var long = label.length > 2 || /menuitem|option/.test(b.getAttribute("role") || "") || b.closest("[role=menu],[role=listbox],.mslang");
+      if (!b.hasAttribute("data-hant-done")) {
+        b.setAttribute("data-hant-done", "1");
+        b.setAttribute("data-no-hant", "");
+        if (LONG.test(label) || label === "中文") b.textContent = long ? "简体中文" : "简";
+        var t = b.cloneNode(true);
+        t.setAttribute("data-script", "hant");
+        t.removeAttribute("id");
+        t.textContent = long ? "繁體中文" : "繁";
+        t.setAttribute("lang", "zh-Hant");
+        b.setAttribute("lang", "zh-Hans");
+        var wrap = b.parentNode && b.parentNode.nodeName === "LI" ? b.parentNode : null;
+        if (wrap) { var li = wrap.cloneNode(false); li.appendChild(t); wrap.parentNode.insertBefore(li, wrap.nextSibling); }
+        else {
+          var sep = b.nextElementSibling && b.nextElementSibling.nodeName === "SPAN" && /\//.test(b.nextElementSibling.textContent) ? null : (b.previousElementSibling && b.previousElementSibling.nodeName === "SPAN" && /\//.test(b.previousElementSibling.textContent) ? b.previousElementSibling.cloneNode(true) : null);
+          if (sep) { b.parentNode.insertBefore(sep, b.nextSibling); b.parentNode.insertBefore(t, sep.nextSibling); }
+          else b.parentNode.insertBefore(t, b.nextSibling);
+        }
+        b.addEventListener("click", function () { if (viaHant) return; if (read()) { write(false); if (isZh() || observer) location.reload(); } }, true);
+        t.addEventListener("click", function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var was = read() && isZh();
+          write(true);
+          if (was) return;
+          var src = this.__zh;
+          if (isZh()) { apply(); return; }
+          if (src) { viaHant = true; try { src.click(); } finally { viaHant = false; } }
+          setTimeout(apply, 0);
+        });
+        t.__zh = b;
+      }
+    }
+    var all = document.querySelectorAll('[data-lang]');
+    for (var k = 0; k < all.length; k++) {
+      var x = all[k], on;
+      if (x.getAttribute("data-script") === "hant") on = zh && hant;
+      else if (x.getAttribute("data-lang") === "zh") on = zh && !hant;
+      else continue;
+      if (x.hasAttribute("aria-pressed")) x.setAttribute("aria-pressed", String(on));
+      if (x.hasAttribute("aria-checked")) x.setAttribute("aria-checked", String(on));
+      if (x.hasAttribute("aria-selected")) x.setAttribute("aria-selected", String(on));
+      x.classList.toggle("on", on);
+    }
+  }
+
+  window.PlacettaHant = { on: read, set: function (on) { write(on); apply(); }, apply: apply, load: load };
+  // the page switches language by changing <html lang>; follow it (and add switches drawn later, like the app's)
+  new MutationObserver(function () { apply(); }).observe(root, { attributes: true, attributeFilter: ["lang"] });
+  var ready = function () {
+    apply();
+    new MutationObserver(function (l) { for (var i = 0; i < l.length; i++) if (l[i].addedNodes.length) { if (document.querySelector('[data-lang="zh"]:not([data-hant-done]):not([data-script])')) { mark(); } break; } })
+      .observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready); else ready();
+})();

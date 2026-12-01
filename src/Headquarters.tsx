@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ZhButtons } from "./hant";
 import { B, type Bi } from "./bi";
 import { hqBrand, hqLines, hqTotals, type HqLine, type HqRow, type HqStatus, type HqStore } from "./hq";
 import type { Lang } from "./i18n";
@@ -357,8 +358,8 @@ export function HqHome({ lang, setLang, email, rows, onNew, onSignOut }: { lang:
         <div className="hq-home-r">
           <span className="hq-me">{email}</span>
           <div className="lang" role="group" aria-label="Language">
-            <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
-            <button type="button" aria-pressed={lang === "zh"} onClick={() => setLang("zh")}>中文</button>
+            <button type="button" data-lang="en" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
+            <ZhButtons lang={lang} setLang={setLang} />
           </div>
           <button type="button" className="sbtn quiet" onClick={onSignOut}>{b(B("Sign out", "退出登录"))}</button>
         </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ZhButtons } from "./hant";
 import { filingKindOf, IN_PLAN } from "./overage.ts";
 import type { PlanInterval } from "./pricing";
 import { shownCharges, shownLicense } from "./FilingCharge";
@@ -1553,8 +1554,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       <div className="side-bot">
         <a {...navLink("settings")} className={"setb" + (view === "settings" ? " on" : "")} aria-current={view === "settings" ? "page" : undefined} title={slim ? t("nav_settings") : undefined}><I.settings /><span>{t("nav_settings")}</span></a>
         <div className="lang" role="group" aria-label={t("langSwitch")}>
-          <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
-          <button type="button" aria-pressed={lang === "zh"} onClick={() => setLang("zh")}>中文</button>
+          <button type="button" data-lang="en" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
+          <ZhButtons lang={lang} setLang={setLang} />
         </div>
       </div>
     </nav>
