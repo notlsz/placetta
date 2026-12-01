@@ -593,6 +593,9 @@ the calendar; proved by building before and after and comparing all 13,083 files
 content, run npm run guides and commit scripts/guides-dates.json (CI fails if it is stale). A file kept inside a
 generated folder (the guides' social card) moves out of it (scripts/guides-og.png). Before untracking a generated
 folder, look for what else is kept in it, and for today's date in what it writes.
+Later the same day the founder asked for the guide pages back in the repo, and they are committed again (the same
+bytes as before). The deploy still rebuilds them on the pinned day. dist-single, the stores check bundle and the stray
+images stay out.
 
 ## 2026-12-01: one failed download turned CI red and held back the server
 
