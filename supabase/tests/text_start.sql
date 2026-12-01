@@ -59,7 +59,8 @@ begin
   j := public.text_start_peek(tok_a);
   res := res || jsonb_build_object('anyone with the link sees what the plan is for',
     j->>'status' = 'ok' and j->>'what' = 'Milk tea shop' and j->>'place' = 'Flushing, NY' and (j->>'permits')::int = 10 and j->>'phone_last4' = '0199' and not j::text like '%6465550199%');
-  res := res || jsonb_build_object('a forged link shows nothing', public.text_start_peek(left(tok_a, length(tok_a) - 1) || 'Z')->>'status' = 'invalid' and public.text_start_peek(left(tok_a, length(tok_a) - 1) || 'Z')->>'what' is null);
+  -- the forgery changes the last character of the signature; one that already ends in Z gets a Y (it was Z one time in 64)
+  res := res || jsonb_build_object('a forged link shows nothing', public.text_start_peek(left(tok_a, length(tok_a) - 1) || case when right(tok_a, 1) = 'Z' then 'Y' else 'Z' end)->>'status' = 'invalid' and public.text_start_peek(left(tok_a, length(tok_a) - 1) || case when right(tok_a, 1) = 'Z' then 'Y' else 'Z' end)->>'what' is null);
   res := res || jsonb_build_object('an expired link says so', public.text_start_peek(tok_x)->>'status' = 'expired');
   begin perform public.text_start_claim(tok_a, true); ok := false; exception when insufficient_privilege then ok := true; end;
   res := res || jsonb_build_object('signed out, nothing can be claimed', ok);

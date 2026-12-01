@@ -530,3 +530,14 @@ the card, and on phones the swipe row (an overflow scroller) clips anything abov
 also loaded lazily inside that scroller, so they were 0 wide until swiped to.
 Rules: a fixed-height box owns its spacing; nothing inside it carries a margin that can push it out. Check a row of
 logos with its children's boxes measured against the card (scripts or a quick getBoundingClientRect), at 375 and 1280.
+
+## 2026-12-01: CI was red for a month, so no server function shipped
+
+What happened: from Nov 2, every run on main failed, and deploy-functions.yml only deploys after CI passes, so the
+server functions in production stayed at Nov 2's version. Four causes: docs/MARKET_COVERAGE.md wasn't regenerated
+after the San José sign permit moved to the portal; the runner image no longer had Postgres 16 at the fixed path the
+two-account test named; a forged-link test made its forgery by setting the last character to Z, which fails whenever
+the real signature already ends in Z (1 run in 64); and new advisories in the MCP SDK's dependencies.
+Rules: a push to main isn't done until CI is green and the functions deploy ran; check it after every push (the
+public API answers without a token: /repos/notlsz/placetta/actions/runs). A form change runs npm run test:markets.
+CI finds tools on the runner instead of naming a version's path. A test's tampered value must differ from the real one.
