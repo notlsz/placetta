@@ -11,7 +11,7 @@
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
-html[lang="zh-CN"] body{font-family:var(--zh)}
+html[lang^="zh"] body{font-family:var(--zh)}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--gs-ink);outline-offset:2px;border-radius:6px}
@@ -34,8 +34,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wm svg{display:block;width:auto;fill:currentColor}
 .wm .wm-en,.wm .wm-zh{height:22px}
 .wm .wm-zh{display:none}
-html[lang="zh-CN"] .wm .wm-en{display:none}
-html[lang="zh-CN"] .wm .wm-zh{display:block}
+html[lang^="zh"] .wm .wm-en{display:none}
+html[lang^="zh"] .wm .wm-zh{display:block}
 
 /* document */
 article{padding:56px 0 72px}
@@ -49,11 +49,11 @@ h3{margin:24px 0 0;font-weight:500;font-size:17px;line-height:1.35;letter-spacin
 p{margin:12px 0 0;color:var(--ink2)}
 ul{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
 li{position:relative;padding-left:36px;color:var(--ink2)}
-html[lang="zh-CN"] li{padding-left:50px}
+html[lang^="zh"] li{padding-left:50px}
 li b,p b{font-weight:500;color:var(--ink)}
 ul.dot li{padding-left:22px}
 ul.dot li::before{content:"";position:absolute;left:6px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--muted)}
-html[lang="zh-CN"] ul.dot li{padding-left:22px}
+html[lang^="zh"] ul.dot li{padding-left:22px}
 .note{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--gs-ll);color:var(--gs-ink);font-size:15px}
 mark.ph{background:#FFF1CC;color:#7A5410;border-radius:4px;padding:0 4px;font-weight:500}
 .contact{margin-top:12px;display:flex;flex-direction:column;gap:6px;color:var(--ink2)}
@@ -96,7 +96,7 @@ h2 .tag,h3 .tag{margin:0 0 0 6px;vertical-align:2px}
 .sp-h .tag{margin:0}
 .sp-row p{margin:0}
 ol.steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:step;display:flex;flex-direction:column;gap:8px}
-ol.steps li,html[lang="zh-CN"] ol.steps li{counter-increment:step;padding-left:28px}
+ol.steps li,html[lang^="zh"] ol.steps li{counter-increment:step;padding-left:28px}
 ol.steps li::before{content:counter(step) ".";position:absolute;left:0;top:0;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
 .trust a{color:var(--gs-ink)}
 table.subs{width:100%;margin-top:12px;border-collapse:collapse;font-size:14px;line-height:1.45}
