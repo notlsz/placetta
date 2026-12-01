@@ -145,7 +145,7 @@
 
 .house-text { display: block; width: 100%; min-height: 260px; resize: vertical; border: 0; border-radius: 14px; padding: 14px 16px; background: var(--mist); color: var(--ink);
   font: 14.5px/1.6 var(--sans); }
-html[lang="zh-CN"] .house-text { font-family: var(--zh); }
+html[lang^="zh"] .house-text { font-family: var(--zh); }
 .house-text::placeholder { color: var(--ink3); }
 .house-text:focus { outline: 2px solid var(--blue); outline-offset: 0; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .08); }
 .house-text[readonly] { color: var(--ink2); }

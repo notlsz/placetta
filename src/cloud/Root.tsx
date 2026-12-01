@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ZhButtons } from "../hant";
 import App from "../App";
 import { GateBot } from "../Bot";
 import { LegalBody } from "../Legal";
@@ -57,8 +58,8 @@ function Frame({ lang, setLang, children }: { lang: Lang; setLang: (l: Lang) => 
       <header className="gate-top">
         {api.PREVIEW ? <Logo lang={lang} height={18} /> : <a href="/" className="gate-home" aria-label="Placetta home"><Logo lang={lang} height={18} /></a>}
         <div className="lang" role="group" aria-label="Language">
-          <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
-          <button type="button" aria-pressed={lang === "zh"} onClick={() => setLang("zh")}>中文</button>
+          <button type="button" data-lang="en" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
+          <ZhButtons lang={lang} setLang={setLang} />
         </div>
       </header>
       <main className="gate-main">{children}</main>

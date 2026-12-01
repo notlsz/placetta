@@ -47,6 +47,15 @@ const devFonts = (): Plugin => ({
   name: "placetta-dev-fonts",
   apply: "serve",
   configureServer(server) {
+    // /hant.js and its dictionary (vendor/), as the site serves them in production (src/hant.tsx)
+    server.middlewares.use((req, res, next) => {
+      const path = decodeURIComponent((req.url ?? "/").split("?")[0]);
+      if (path !== "/hant.js" && !path.startsWith("/vendor/")) return next();
+      const file = join("site", path);
+      if (path.includes("..") || !existsSync(file) || !statSync(file).isFile()) return next();
+      res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+      res.end(readFileSync(file));
+    });
     server.middlewares.use("/fonts", (req, res, next) => {
       const path = decodeURIComponent((req.url ?? "/").split("?")[0]);
       const file = join("site", "fonts", path);
