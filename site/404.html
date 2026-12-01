@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#A4C8E1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts/fonts.css">
+<script src="/hant.js" defer></script>
 <style>
 :root{
   --surface:#A4C8E1; --shallow:#5F8FBE; --mid:#1F4170; --deep:#0F1B33; --abyss:#0A1428;
@@ -21,7 +22,7 @@
 html,body{margin:0;min-height:100%;overflow-x:clip}
 body{min-height:100dvh;background:linear-gradient(180deg,var(--surface) 0,var(--shallow) 13%,var(--mid) 42%,var(--deep) 74%,var(--abyss) 100%);
   color:var(--foam);font:400 16px/1.45 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;display:flex;flex-direction:column}
-html[lang="zh-CN"] body{font-family:var(--zh)}
+html[lang^="zh"] body{font-family:var(--zh)}
 a{color:inherit}
 pre{margin:0;font-family:var(--mono);white-space:pre}
 

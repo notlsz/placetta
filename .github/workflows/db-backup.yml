@@ -23,7 +23,7 @@ concurrency: { group: db-backup, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
   backup:
-    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 60
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}

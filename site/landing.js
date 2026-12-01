@@ -2749,7 +2749,7 @@ addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.repl
 (function(){
   const art = document.getElementById("xpArt"), more = document.getElementById("xpMore");
   const S = {en: {"xp.all": "Show all", "xp.less": "Show fewer", "cs.plan": "See the plan", "cs.planx": "Hide the plan"}, zh: {"xp.all": "显示全部", "xp.less": "收起", "cs.plan": "查看计划", "cs.planx": "收起计划"}};
-  const t = k => S[document.documentElement.lang === "zh-CN" ? "zh" : "en"][k];
+  const t = k => S[document.documentElement.lang.startsWith("zh") ? "zh" : "en"][k];
   const label = () => {
     if (more) more.textContent = t(art.classList.contains("open") ? "xp.less" : "xp.all");
     document.querySelectorAll(".csplan").forEach(b => { b.textContent = t(b.parentElement.classList.contains("planopen") ? "cs.planx" : "cs.plan"); });
