@@ -540,4 +540,5 @@ two-account test named; a forged-link test made its forgery by setting the last 
 the real signature already ends in Z (1 run in 64); and new advisories in the MCP SDK's dependencies.
 Rules: a push to main isn't done until CI is green and the functions deploy ran; check it after every push (the
 public API answers without a token: /repos/notlsz/placetta/actions/runs). A form change runs npm run test:markets.
-CI finds tools on the runner instead of naming a version's path. A test's tampered value must differ from the real one.
+CI pins its runner image (ubuntu-24.04; ubuntu-latest moved to 26.04, which Playwright 1.56 can't install on) and
+finds tools on the runner instead of naming a version's path. A test's tampered value must differ from the real one.
