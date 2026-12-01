@@ -25,6 +25,12 @@ jobs:
       - run: npm ci
       - name: Types
         run: npx tsc -b
+      # what the deploy builds and the repo doesn't hold: the guide pages, the stores check and the beam bundle. Built
+      # here so every check below reads what production serves, on the pinned day, so it never fails by the calendar
+      - name: Generated site files
+        run: |
+          npm run beam && npm run site:check && npm run guides:build
+          git diff --exit-code scripts/guides-dates.json || { echo "::error::A guide page changed and scripts/guides-dates.json wasn't updated: run npm run guides and commit that file, so the page gets its real date"; exit 1; }
       - name: Plain words in the interface
         run: node scripts/plain-words.mjs
       - run: npm run test:agent
@@ -56,6 +62,9 @@ jobs:
       - run: npm run test:ideas
       # every lesson in docs/LESSONS.md, checked everywhere it could happen again (scripts/edge-finder.ts)
       - run: npm run test:edges
+      # every lesson in docs/LESSONS.md that lives in a pure function, as a property on generated inputs, and the
+      # invariants proved on their whole domain (docs/LESSONS-TESTS.md); run on UTC, Shanghai and New York clocks
+      - run: npm run test:lessons
       - run: npm run test:risk
       - run: npm run test:flow
       - run: npm run test:channels

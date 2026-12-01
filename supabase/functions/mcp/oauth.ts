@@ -15,7 +15,6 @@
 // address a caller names.
 
 export const SCOPES = ["status", "deadlines", "readiness", "plan", "filings"] as const;
-export const ACCESS_SECONDS = 3600;
 /** Registrations and token requests per address per minute. */
 export const PER_IP_OAUTH = 30;
 

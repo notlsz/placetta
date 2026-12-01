@@ -18,7 +18,6 @@ import { B, type Bi } from "./bi";
  * ------------------------------------------------------------------ */
 
 export const DISCLOSURE_VERSION = "2026-11-05";
-export const ESIGN_15_USC_7001 = "https://www.law.cornell.edu/uscode/text/15/7001";
 
 export const DISCLOSURE: { title: Bi; parts: { h: Bi; p: Bi }[] } = {
   title: B("Electronic records and signature disclosure", "电子记录与电子签名披露"),
@@ -52,6 +51,3 @@ export const CONSENTS: { id: "records" | "sign" | "apply"; label: Bi }[] = [
 
 /** The workspace's copy of an adopted signature, as the database recorded it (never the image itself). */
 export type AdoptedSignature = { id: string; user?: string; by: string; title?: string; kind: "typed" | "drawn"; at: string; version: string; demonstrated?: boolean; withdrawnAt?: string };
-
-/** The adopted signature is live: adopted under the current disclosure and not withdrawn. */
-export const signatureLive = (s: AdoptedSignature | undefined | null): s is AdoptedSignature => !!s && !s.withdrawnAt && s.version === DISCLOSURE_VERSION;

@@ -36,8 +36,6 @@ import { LINES } from "./lines";
  *  adopted signature, once (esign), Placetta's named agent signs (agent), or nothing to sign (none). */
 type Row = { s: "none" | "typed" | "drawn" | "wet"; f?: "wet" | "esign" | "agent" | "none"; p?: string; site?: string; open?: boolean; owner?: boolean; src: string; chk: string };
 const ROWS = SIGN as Record<string, Row>;
-/** The signature flag for one form, or null when no verified destination says (it goes the way it did). */
-export const signFlagOf = (formId: string | undefined): Row["f"] | null => (formId && Object.prototype.hasOwnProperty.call(ROWS, formId) ? ROWS[formId].f ?? null : null);
 
 export type Attest = "sworn" | "plain" | "unknown";
 export type SignRule = {

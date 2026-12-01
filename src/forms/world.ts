@@ -512,5 +512,3 @@ export function worldPlaces(place: string): Place {
   if (city) codes.push(city.code);
   return { codes, country, city, known: !!city?.guide };
 }
-
-export const currencyOf = (country?: string) => COUNTRIES.find(x => x.code === country)?.currency ?? "USD";

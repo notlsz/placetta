@@ -441,7 +441,7 @@ em.ok i { width: 6px; height: 6px; border-radius: 50%; background: var(--blue-in
 .ic:hover:not(:disabled) { background: var(--mist2); color: var(--ink); }
 .ic.mic { color: var(--blue-ink); }
 /* on a phone the mic is the easy way in: a bigger target and a bigger icon, no background behind it */
-@media (max-width: 559px) { .c-dock .composer .ic.mic { width: 48px; height: 48px; } .c-dock .composer .ic.mic svg { width: 24px; height: 24px; } .vbar { gap: 8px; } .vbtn { padding: 0 16px; } }
+@media (max-width: 559px) { .c-dock .composer .ic.mic { width: 48px; height: 48px; } .c-dock .composer .ic.mic svg { width: 24px; height: 24px; } }
 .ic:disabled { opacity: .4; }
 .sendb { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: var(--on-ink); transition: background .15s; }
 .sendb:disabled { background: var(--mist2); color: var(--ink3); }
@@ -1061,7 +1061,6 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
   .sheet { width: 100vw; border-radius: 0; }
   .sh-h { padding: 14px 12px 4px 18px; }
   .sh-h h2 { font-size: 25px; }
-  .sh-body { padding: 10px 18px 24px; }
   .sh-f { padding: 12px 12px 12px 18px; }
   .paper dl > div, .kv.data > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .extract dl { grid-template-columns: minmax(0, 1fr); }
@@ -2413,13 +2412,11 @@ div.wl { cursor: default; }
 .hm-panel .plan-card .ctx { margin: 0 0 8px; font-size: 13px; color: var(--ink3); }
 
 @media (max-width: 859px) {
-  .page.home { padding-top: 20px; }
   .hm-top { gap: 12px; }
   .hm-bot { width: 52px; height: 52px; }
   .hm-tx h1 { font-size: 22px; }
   .hm-tx .progress .bar { width: 96px; }
-  .dtn { margin-top: 20px; padding: 20px 18px 18px; border-radius: 20px; }
-  .dtn h2 { font-size: 22px; }
+  .dtn { margin-top: 20px; border-radius: 20px; }
   .dtn-act .pill.dtn-go { width: 100%; justify-content: space-between; }
   .wl span { max-width: 42%; }
   .appr.k-doc { grid-template-columns: 34px minmax(0, 1fr); }

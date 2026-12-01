@@ -40,8 +40,6 @@ export const BHGS_FLYER = "https://bhgs.dca.ca.gov/forms_pubs/19-012_statelicfly
 export const BHGS_LABELS = "https://bhgs.dca.ca.gov/forms_pubs/19-014_furnbedlawflyer.pdf";
 /** 19 CFR part 149 (Importer Security Filing), the April 1, 2025 edition as GovInfo publishes it. */
 export const CFR_149 = "https://www.govinfo.gov/content/pkg/CFR-2025-title19-vol2/pdf/CFR-2025-title19-vol2-part149.pdf";
-/** 19 CFR part 142 (entry), whose section 142.4 requires the bond at entry. */
-export const CFR_142 = "https://www.govinfo.gov/content/pkg/CFR-2025-title19-vol2/pdf/CFR-2025-title19-vol2-part142.pdf";
 export const CPSC_CPC = "https://www.cpsc.gov/Business--Manufacturing/Testing-Certification/Childrens-Product-Certificate-CPC";
 export const CPSC_TRACKING = "https://cpsc.gov/Business--Manufacturing/Business-Education/tracking-label";
 const OH_RULE = "https://codes.ohio.gov/ohio-administrative-code/rule-4101:6-1-03";

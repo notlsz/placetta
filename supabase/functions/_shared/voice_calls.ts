@@ -163,6 +163,3 @@ export function sipToken(ev: { type?: string; data?: { call_id?: string; sip_hea
   const h = (ev.data.sip_headers ?? []).find((x) => String(x.name ?? "").toLowerCase() === "x-placetta-call");
   return h?.value ? { callId: ev.data.call_id, token: h.value } : null;
 }
-
-/** The registry's lines, for staff views and tests. */
-export const agencyLines = () => Object.entries(AGENCY_LINES).map(([key, l]) => ({ key, ...l }));
