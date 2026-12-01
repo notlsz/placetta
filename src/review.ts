@@ -325,13 +325,6 @@ export function itemCounts(g: ReviewGrid): Record<CellStatus, number> {
   return out;
 }
 
-/** Counts per status across the grid's cells, for the filter. */
-export function statusCounts(g: ReviewGrid): Record<CellStatus, number> {
-  const out = { lapsed: 0, missing: 0, expiring: 0, todo: 0, filed: 0, review: 0, approved: 0, none: 0 } as Record<CellStatus, number>;
-  for (const r of g.rows) for (const c of g.columns) out[r.cells[c.key].status]++;
-  return out;
-}
-
 /* ---------------------------- export ---------------------------- */
 
 /* A franchisee names its own stores, and headquarters opens the file in a spreadsheet: anything that would start a

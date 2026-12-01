@@ -38,7 +38,6 @@ export function disclosesFirst(text: string): boolean {
  *  there): California, Florida, Illinois, Maryland, Massachusetts, Montana, New Hampshire, Pennsylvania, Washington,
  *  and for phone calls Connecticut and Nevada. Odelia announces recording on every call anyway; these are why. */
 export const ALL_PARTY_STATES = new Set(["CA", "FL", "IL", "MD", "MA", "MT", "NH", "PA", "WA", "CT", "NV"]);
-export const allPartyState = (state: string | null | undefined) => ALL_PARTY_STATES.has(String(state ?? "").toUpperCase());
 
 /** May a call with this person on the line be recorded? The database's answer (recording_policy_for,
  *  20261105090600_privacy_recording_age.sql): where the business or the person is in California, or nothing says where,
@@ -99,7 +98,27 @@ export function redactForVoice(text: string): string {
     .replace(/\b(SSN|social security( number)?|ITIN|taxpayer id(entification)?( number)?)(\s*(number|no\.?|#|is|:))*\s*\d{9}\b/gi, "$1 [removed]")
     .replace(/(社会安全号|社安号|个人报税号)[^\d]{0,6}\d{9}/g, "$1 [已删除]")
     .replace(/(?<![\d-])\d{2}-(\d{3})(\d{4})(?![\d-])/g, (_m, _a: string, last: string) => `ending in ${last}`)
-    .replace(/(?<!\d)(?:\d[ -]?){13,19}(?!\d)/g, (m) => (luhn(m.replace(/\D/g, "")) ? "[card number removed]" : m));
+    .replace(/(?<!\d)\d(?:[ -]?\d){12,}(?!\d)/g, (m) => cardsOut(m));
+}
+/* A card beside other digits ("4242 4242 4242 4242 04 28 123": a card read out with its expiry and code) is one long
+   run that fails the card check as a whole, so the card is looked for inside it, in the groups cards are written in.
+   The same rule as src/guard.ts maskCards (the app's own hiding), kept in step by scripts/lessons-properties.ts. */
+const CARD_SHAPES = new Set(["4,6,5", "4,6,4", "4,4,5", "6,13"]);
+const cardGroups = (n: number[]) => n.length === 1 || (n.length >= 4 && n.slice(0, -1).every((x) => x === 4) && n[n.length - 1] <= 4) || CARD_SHAPES.has(n.join(","));
+function cardsOut(m: string): string {
+  const groups = [...m.matchAll(/\d+/g)].map((g) => ({ d: g[0], at: g.index!, end: g.index! + g[0].length }));
+  let out = "", from = 0, i = 0;
+  while (i < groups.length) {
+    let hit = -1;
+    for (let j = groups.length - 1; j >= i && hit < 0; j--) {
+      const part = groups.slice(i, j + 1), d = part.map((g) => g.d).join("");
+      if (d.length >= 13 && d.length <= 19 && cardGroups(part.map((g) => g.d.length)) && luhn(d)) hit = j;
+    }
+    if (hit < 0) { i++; continue; }
+    out += m.slice(from, groups[i].at) + "[card number removed]";
+    from = groups[hit].end; i = hit + 1;
+  }
+  return out + m.slice(from);
 }
 
 /* ------------------------------ official numbers, business hours ------------------------------ */

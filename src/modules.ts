@@ -38,7 +38,6 @@ export const MODULES: Module[] = [
 ];
 
 export const moduleById = (id: unknown): Module | undefined => MODULES.find(m => m.id === id);
-export const modulePrice = (id: ModuleId): ModulePrice => MODULE_PRICES[id];
 
 /* ------------------------------------------------------------------ prices, said with their units */
 

@@ -1,0 +1,78 @@
+# Every lesson and the test that holds it
+
+One row for each entry in [LESSONS.md](LESSONS.md), in the same order. A lesson is held by one of:
+
+- **Property**: `npm run test:lessons` (`scripts/lessons-properties.ts`). The rule the fix made, checked on generated
+  inputs from a seed (searched) or on every member of a finite domain (proved for that domain).
+- **Detector**: `npm run test:edges` (`scripts/edge-finder.ts`). The same mistake looked for everywhere it could
+  happen: every form, every migration, every stylesheet, every script.
+- **Suite**: a named check in another CI test.
+- **Browser**: a check that needs a real page (`npm run test:crash`, `node scripts/fit-check.mjs --align`).
+- **None**: the lesson is about how work is done, not about code. Listed with the reason, so it isn't mistaken for a gap.
+
+When you add a lesson, add its row here in the same commit.
+
+| Lesson | Held by | Where |
+|---|---|---|
+| 2026-10: a turn of the bot's head took the app to a white page | Property, Suite, Browser | 5 properties "bot:" (any float, not-a-number and infinity included, through a full turn); `test:bot`; `test:crash` |
+| 2026-10: payments were on with no way for a payment to reach the app | Property, Suite | "stripe: a signed event passes; any changed byte, wrong secret, old stamp or second stamp fails"; `stripe-webhook/handler_test.ts` |
+| 2026-10: the sample contradicted itself and cited the wrong agencies | Property, Detector, Suite | "standing: the greeting's count is the to-do list's count"; detectors `cross-city-link`, `other-agency-link`; `scripts/review-fixes-test.ts` |
+| 2026-10: two portal rehearsals stopped on guards written against the guide's words | Property, Suite | 5 properties "filer:" (the EIN line, script links); `worker/filer/test/guards.test.ts` |
+| 2026-10: the first-run tour came back after Skip | None | The tour now opens only from Settings, so nothing reads the "seen" mark any more. `tourSeen` in `src/Walkthrough.tsx` is kept for the day the tour opens on its own again; test it then with `Storage.prototype.setItem` throwing |
+| Everything on a line shares one center | Browser | `node scripts/fit-check.mjs --align` |
+| 2026-10: twelve pushes went out on a red CI | None | A rule about checking CI after a push. The two causes are in CI now: the filer's type check and `test:seo` |
+| 2026-10: the daily production probe failed for a week and nobody read it | Detector, Suite | detector `compound-line`; `test:forms`; reading the probe is a working rule |
+| 2026-10: a screenshot script "broke" the app by deleting a node React owned | None | A rule for test scripts |
+| 2026-10: the probe's last 18 stops | Property, Detector, Suite | 3 properties "check:" (a street number and a ZIP are never an SSN); detector `compound-line`; `test:flow` twin labels; `test:agent` "Done." |
+| 2026-10: probe run 6 | Suite | `test:agent` "A run never ends on no words" (every stop reason: sent back once, and never a bare "Done."). The retry of a save that times out has no test: it needs a database that times out |
+| 2026-10: a stylesheet edit deleted six unrelated blocks | Detector | `scripts/css-order.mjs --apply` removes a declaration by its own position; the rule itself is a working rule |
+| 2026-10: probe run 7: an account number reached Odelia as "[hidden]" | Property | 9 properties "redact:", "scrub:", "calls:" |
+| 2026-10: probe runs 8 and 9: forms that wouldn't take a right answer | Detector, Suite | detector `stray-line` (label starts); `test:flow`, `test:forms` |
+| 2026-10: every silent run had spent its turn thinking | Suite | `test:agent` "A run never ends on no words", on all five ways a turn can end. Added 2026-12-01: until then nothing tested it |
+| 2026-10: Odelia now learns from her own slips | Suite | `npm run test:learn` |
+| 2026-10-30: a pattern lesson split into one copy per answer | Property, Suite | "lessons: a refusal about printed choices makes one pattern, whatever answer it took"; `test:learn` |
+| 2026-10-30: the probe starved production | None | Capacity rules for the probe (`scripts/probe/run.ts`) |
+| 2026-10-30: copying Muse, and what not to copy | Property, Suite | "ideas: a business with no records gets no offers, and offers never repeat"; `test:ideas` |
+| 2026-10-30: a tilted stamp broke the one-axis rule | Browser | `fit-check --align` |
+| 2026-10-30 (evening): the database stayed slow for hours | Detector | `sub-hourly-cron` |
+| 2026-10-31: a layout choice flip-flopped between review rounds | None | A rule for how a layout choice is settled |
+| 2026-10-31: the free database ran out of CPU | Detector | `sub-hourly-cron`; `.github/workflows/heartbeat.yml` |
+| 2026-10-31: a label that matched no line became a stray line | Detector, Suite | `stray-line` (2,073 labels across 211 forms); `test:flow` "place:" |
+| 2026-10-31: an agency's forms load by script | None | A research rule |
+| 2026-10-31: new research was silently overwritten by older batches | Detector | `text-sorted-batches`, `research-lost`, `research-orphan` |
+| 2026-10-31: the edge case finder, and a lesson nothing checks | This file | Every lesson has a row here |
+| 2026-10-31: flags passed through npm never reached the program | Detector | `lost-flags` |
+| 2026-11-01: a desktop rule that lost to the base rule written after it | Detector | `override-before-base`, in every stylesheet. Found 102 on 2026-12-01; all removed |
+| 2026-11-01: landing photos that looked AI-made and all alike | None | A rule for choosing photos |
+| 2026-11-01: two functions named sendLead | Detector | `twin-function`, read with a parser in every site script |
+| 2026-11-01: Odelia asked for the city and the business right after being told both | Property, Suite | 3 properties "intake:" (every city and every kind of business the first screen offers); `test:flow` "named:" |
+| 2026-11-02: a line under the phone top bar | None | Seen only by eye, zoomed in at 375 |
+| 2026-11-02: Odelia's replies read like a log | None yet | The status-list rule lives inside the `Prose` component (`src/ui.tsx`); it needs a render test. Its calendar note is held by "dates:" |
+| 2026-11-02: the Chinese agency name ran out of the win's stamp | Property | "stamp: an agency name that carries its acronym is stamped with it" (all 1,562 agency names, both languages) |
+| 2026-11-02: "ready to file" opened as High risk, and a test broke on the 1st | Property, Suite | "dates:" (every day for eight years, on three clocks); `test:flow` "ready means ready" |
+| 2026-12-01: invited people couldn't get in | None yet | Needs a browser that isn't signed in. Checked by hand; the next step is a `test:crash` case that opens an invite link |
+| 2026-12-01: the testimonial logos were cut off | Browser | `fit-check --align` |
+| 2026-12-01: CI was red for a month | Suite | `supabase/tests/text_start.sql` (the forgery always differs); runners pinned in every workflow |
+| 2026-12-01: a lookup question cost a 36,000-token model call | Property, Suite | 6 properties "instant:"; `test:agent` "The instant lane" |
+| 2026-12-01: a card beside other digits was never hidden | Property | "redact: a card followed by its expiry, its code, a ZIP, a phone or another card never survives"; "calls: a card never survives in a transcript" |
+
+## Invariants nothing said out loud
+
+Rules the code leaned on with no test. Each is now in `test:lessons`, proved on its whole domain or searched.
+
+| Invariant | Result |
+|---|---|
+| A text message can approve a filing's own card and nothing else (never a payment, a send or a change) | Proved on all 128 combinations of the fields the rule reads |
+| Adding n days and counting the days between gives n back | Proved for every day from 2024 through 2031 and 15 offsets |
+| "In n days" is n days from today, across both clock changes | Proved for 1,601 offsets on UTC, New York and Shanghai clocks |
+| A plan's charge is a whole number of cents and never falls as stores are added | Proved for 0 to 2,000 stores, monthly and yearly |
+| Paying by the year never costs more than twelve months | Proved for 8 store counts |
+| Only the free tier is free; a complex license never costs less than a plain one | Proved for every tier |
+| A model call's cost is never negative and never falls when a token count grows | Searched, 600 cases; junk in the usage never gives a negative or missing cost |
+| Hiding secrets twice changes nothing more | Was false. Fixed (see the last lesson). Searched, 4,000 cases on 13 seeds |
+| A real card number never survives hiding, whatever stands beside it | Was false. Fixed. Searched |
+| Two phone numbers or two EINs side by side are left as written | Was false one time in ten. Fixed. Searched |
+| Every form has both languages, unique ids, unique line ids, and no choice listed twice | Proved on every form in the library |
+| Every form's address is https | False for 4 forms (`lac-plan-check`, `lac-health-permit`, `nv-esd`, `jc-co`). Named in the test so a fifth can't join them; each needs checking in a browser before it is switched |
+| A media query's rule comes after its base rule | Was false 102 times. All removed; no computed style changed on 42,780 elements at eight screen sizes |
+| One function name per scope in a site script | True today. Now a detector |

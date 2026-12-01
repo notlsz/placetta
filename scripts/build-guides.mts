@@ -16,7 +16,12 @@ import { ANSWERS } from "./guides-answers.mts";
 // the site's address and the company entity: one place for every canonical, sitemap and JSON-LD (scripts/seo/config.mjs)
 import { BAIDU_META, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, websiteLd } from "./seo/config.mjs";
 
-const TODAY = process.env.GUIDES_TODAY ?? new Date().toISOString().slice(0, 10);
+// The day the pages are written for. `npm run guides` uses today, and that is the run to commit (it re-dates the pages
+// that changed in scripts/guides-dates.json). The deploy and CI build the pages too (site/guides isn't committed), and
+// they pin the day to the newest one in that file (GUIDES_PIN=1, `npm run guides:build`): the same bytes on every
+// build until someone runs `npm run guides` again, so a deploy never re-dates a page or drops a fact by the calendar.
+const pinned = () => { try { return Object.values(JSON.parse(readFileSync("scripts/guides-dates.json", "utf8")) as Record<string, { d: string }>).map(x => x.d).sort().pop(); } catch { return undefined; } };
+const TODAY = process.env.GUIDES_TODAY ?? (process.env.GUIDES_PIN ? pinned() : undefined) ?? new Date().toISOString().slice(0, 10);
 type L = "en" | "zh";
 type Bi = { en: string; zh: string };
 const B = (en: string, zh: string): Bi => ({ en, zh });
@@ -375,7 +380,9 @@ const write = (path: string, html: string) => {
   const out = masked.split("\u0000ISO").join(d).split("\u0000EN").join(fmtDay(d, "en")).split("\u0000ZH").join(fmtDay(d, "zh")).split(PUBLISHED).join(pub);
   const file = "site" + path.replace(/\/$/, "/index.html"); mkdirSync(file.slice(0, file.lastIndexOf("/")), { recursive: true }); writeFileSync(file, out);
 };
-const keepOg = (() => { try { return readFileSync("site/guides/og.png"); } catch { return null; } })();
+// the guides' social card lives next to this script (scripts/guides-og.png, drawn by scripts/seo/og.mjs): site/guides is
+// built on every deploy and never committed, so nothing can be kept inside it
+const keepOg = (() => { try { return readFileSync("scripts/guides-og.png"); } catch { return null; } })();
 rmSync("site/guides", { recursive: true, force: true });
 
 // facts: what an official page says differs for this kind of business here (src/forms/kinds.ts), each with the day its

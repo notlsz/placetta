@@ -45,9 +45,6 @@ export function accountPage(s: PageState): boolean {
   if (makesAccount(s)) return true;
   return ACCOUNT_HEADS.test([s.title, ...s.headings].join(" "));
 }
-
-/** The page says the account is made and waits on the agency's email ("check your email", "we sent a link"). */
-export const asksForEmail = (s: PageState) => /\b(check your (e-?mail|inbox)|(we|we've|we have) (sent|e-?mailed)|verification (e-?mail|link)|activation (e-?mail|link)|confirm(ation)? (e-?mail|link)|link (has been|was) sent)\b/i.test(`${s.headings.join(" ")}\n${s.text}`);
 /** The page says the code went to a phone (a text or a call), so it's the owner's. */
 export const codeToPhone = (s: PageState) => /\b(text(ed)? (message|you)|sms|sent to (your|the) (phone|mobile|cell)|phone number ending|call(ed)? you|via text)\b/i.test(`${s.headings.join(" ")}\n${s.text}`);
 /** The page's box for a code. */

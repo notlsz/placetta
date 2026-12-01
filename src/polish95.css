@@ -62,7 +62,6 @@
 /* the conversation fades in under Odelia's name as it scrolls, instead of being cut off against it */
 .panel.full .feed { -webkit-mask-image: linear-gradient(transparent 0, #000 18px); mask-image: linear-gradient(transparent 0, #000 18px); }
 /* phone rows: the page's own note above the list says they're from the registry; each row doesn't repeat it */
-@media (max-width: 859px) { .apps-t .c-prev { display: none; } }
 
 /* ---------- Permits table on a laptop: hairline rows on the page, Linear's list, not grey trays ---------- */
 @media (min-width: 860px) {
