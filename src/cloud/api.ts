@@ -129,6 +129,55 @@ type AuditRow = { id: number; client_id: string | null; actor: Audit["actor"] | 
 /* ------------------------------ session ------------------------------ */
 
 export const getSession = async () => (await supabase().auth.getSession()).data.session;
+/** What an email link brought: a session (invite, sign-in link, confirmation), a spent or expired link, or nothing. */
+export type LinkResult = { kind: "none" } | { kind: "session"; type: string } | { kind: "error"; code: string; message: string };
+const LINK_TYPES = ["invite", "magiclink", "signup", "email", "recovery", "email_change"] as const;
+/**
+ * Redeems the sign-in an email link carries, before anything reads the session. The app signs in with PKCE, so the
+ * library only handles ?code= links. Two other shapes arrive too:
+ *  - ?token_hash=…&type=… from our own invite email (supabase/functions/team): redeemed here with verifyOtp;
+ *  - #access_token=…&refresh_token=…&type=… from Supabase's own emails (its invite and admin sign-in links use the
+ *    implicit flow): the library refuses those in PKCE mode and keeps whatever session the browser already had, so the
+ *    invited person was signed out, or stayed signed in as someone else (Nov 2026). Adopted here with setSession.
+ * A link that was already used or has expired comes back as #error_code=otp_expired: reported so the sign-in screen
+ * can say so and offer a code. The link's parameters are removed from the address either way.
+ */
+let linkOnce: Promise<LinkResult> | null = null;
+/** Once per page load: a one-time token can be redeemed only once. */
+export const linkFromUrl = (): Promise<LinkResult> => (linkOnce ??= readLink());
+async function readLink(): Promise<LinkResult> {
+  if (PREVIEW || typeof window === "undefined") return { kind: "none" };
+  const q = new URLSearchParams(location.search);
+  const h = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const strip = (keys: string[]) => {
+    keys.forEach(k => q.delete(k));
+    const rest = keys.some(k => h.has(k)) ? "" : location.hash;
+    history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : "") + rest);
+  };
+  const hashKeys = ["access_token", "refresh_token", "expires_at", "expires_in", "token_type", "type", "provider_token", "provider_refresh_token", "error", "error_code", "error_description", "sb"];
+  const errCode = h.get("error_code") ?? q.get("error_code");
+  if (errCode) {
+    const message = (h.get("error_description") ?? q.get("error_description") ?? "").replace(/\+/g, " ");
+    strip([...hashKeys, "error", "error_code", "error_description"]);
+    return { kind: "error", code: errCode, message };
+  }
+  const th = q.get("token_hash"), tt = q.get("type");
+  if (th && tt && (LINK_TYPES as readonly string[]).includes(tt)) {
+    const { error } = await supabase().auth.verifyOtp({ token_hash: th, type: tt as (typeof LINK_TYPES)[number] });
+    strip(["token_hash", "type"]);
+    if (error) return { kind: "error", code: error.code ?? "otp_expired", message: error.message ?? "" };
+    return { kind: "session", type: tt };
+  }
+  const at = h.get("access_token"), rt = h.get("refresh_token");
+  if (at && rt) {
+    const type = h.get("type") ?? "magiclink";
+    const { error } = await supabase().auth.setSession({ access_token: at, refresh_token: rt });
+    strip(hashKeys);
+    if (error) return { kind: "error", code: error.code ?? "bad_link", message: error.message ?? "" };
+    return { kind: "session", type };
+  }
+  return { kind: "none" };
+}
 export const onAuth = (fn: (s: Session | null, event: string) => void) => supabase().auth.onAuthStateChange((e, s) => fn(s, e)).data.subscription;
 /** The human check's token for a Supabase Auth call (src/cloud/human.ts): nothing when the check is off. */
 const human = async (a: Parameters<typeof humanToken>[0]) => { const captchaToken = await humanToken(a); return captchaToken ? { captchaToken } : {}; };

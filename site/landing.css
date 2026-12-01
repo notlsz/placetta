@@ -4000,3 +4000,9 @@ body main .faqcta .btn,body main .ctab .btn,body main .prbtn,body .hdr .btn{min-
    so a right-click or long-press lands on it, not the image, and the browser offers no "Save image" or "Open in new tab" */
 img,video{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .show-ph{position:relative}.show-ph::after{content:"";position:absolute;inset:0;z-index:1}
+
+/* Dec 1: the testimonial logos were cut off. The logo kept its own 22px bottom margin inside its 32px box, so centring
+   lifted it 8px above the card, and on phones the swipe row (overflow) clipped that off the top. The box now owns the
+   spacing and the logo sits inside it; the logos load at once, so the university wordmarks aren't 0 wide off-screen. */
+body .tq97lb{height:32px;margin-bottom:16px;align-items:center;overflow:visible}
+body .tq97lb .tq97l,body .tq97lb .tq97l[src$=".svg"]{margin:0!important}
