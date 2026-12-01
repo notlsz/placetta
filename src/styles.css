@@ -42,7 +42,7 @@ html { box-sizing: border-box; }
 *, *::before, *::after { box-sizing: inherit; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
 input, select, textarea { max-width: 100%; }
-html[lang="zh-CN"] body { font-family: var(--zh); }
+html[lang^="zh"] body { font-family: var(--zh); }
 button, textarea, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; text-align: inherit; }
 button:disabled { cursor: default; }
@@ -141,7 +141,7 @@ p { text-wrap: pretty; }
 .hero { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .hero-bot { width: 132px; height: 132px; margin-bottom: 18px; }
 .hero h1 { margin: 0; max-width: 17ch; font: 400 46px/1.08 var(--display); letter-spacing: -.038em; }
-html[lang="zh-CN"] .hero h1 { word-break: keep-all; max-width: 13em; letter-spacing: -.02em; }
+html[lang^="zh"] .hero h1 { word-break: keep-all; max-width: 13em; letter-spacing: -.02em; }
 .lede { margin: 16px 0 0; font-size: 18px; line-height: 1.5; color: var(--ink2); }
 .progress { display: inline-flex; align-items: center; gap: 12px; margin-top: 22px; }
 .progress .bar { width: 168px; height: 4px; border-radius: 99px; background: var(--sky); overflow: hidden; }
@@ -1884,7 +1884,7 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .sel { display: inline-block; height: 38px; min-width: 0; max-width: 100%; margin: 0; padding: 0 34px 0 12px; border: 0; border-radius: 12px; background: var(--card) var(--chev) no-repeat right 13px center / 10px 6px;
   box-shadow: 0 0 0 1px rgba(var(--e), .1); font: 400 14px/1.2 var(--sans); color: var(--ink); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   appearance: none; -webkit-appearance: none; cursor: pointer; outline: 0; transition: box-shadow .15s; }
-html[lang="zh-CN"] .sel { font-family: var(--zh); }
+html[lang^="zh"] .sel { font-family: var(--zh); }
 .sel.sm { height: 34px; font-size: 13.5px; }
 .sel.lg { height: 46px; padding-left: 14px; font-size: 15px; }
 .sel:hover:not(:disabled) { box-shadow: 0 0 0 1px rgba(var(--e), .2); }

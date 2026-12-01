@@ -239,6 +239,7 @@ ${FAVICON}
 <link rel="stylesheet" href="/guides/guides.css">
 ${[crumbs, ...o.ld].map(ldTag).join("\n")}
 <script src="/guides/guides.js" defer></script>
+<script src="/hant.js" defer></script>
 </head>
 <body class="pg-${o.kind}">
 <a class="skip" role="link" tabindex="0" data-to="main">${l === "zh" ? "跳到正文" : "Skip to content"}</a>
@@ -249,7 +250,7 @@ ${[crumbs, ...o.ld].map(ldTag).join("\n")}
     <a href="${base(l)}/" data-to="answers">${UI.answers[l]}</a>
     <a href="${base(l)}/" data-to="forms">${UI.forms[l]}</a>
   </nav>
-  <a class="lang" href="${o.alt}" hreflang="${l === "zh" ? "en" : "zh-CN"}">${UI.other[l]}</a>
+  <a class="lang" href="${o.alt}" hreflang="${l === "zh" ? "en" : "zh-CN"}">${UI.other[l]}</a>${l === "zh" ? `<a class="lang" href="?script=hans" lang="zh-Hans" data-no-hant>简体</a><a class="lang" href="?script=hant" lang="zh-Hant" data-no-hant>繁體</a>` : `<a class="lang" href="${o.alt}?script=hant" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>`}
   <a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="nav_cta">${UI.plan[l]}</a>
 </div></header>
 <main id="main">
