@@ -23,14 +23,6 @@ export type StatusTouch = { ref: string; at: number };
 
 const liveAt = (at: unknown, now: number) => typeof at === "number" && now - at <= WINDOW_DAYS * DAY && at <= now + 6e4;
 
-/** The touch to keep: the earlier one while it's inside the window, otherwise the new code (if it's a code at all). */
-export function firstTouch(prev: Touch | null, code: string | null | undefined, now: number): Touch | null {
-  const live = prev && CODE.test(prev.code) && liveAt(prev.at, now) ? prev : null;
-  if (live) return live;
-  const c = (code ?? "").trim().toUpperCase();
-  return CODE.test(c) ? { code: c, at: now } : null;
-}
-
 /** Every partner code this browser came with inside the 90 days, oldest first, each once, at most five; a new code is
  *  added after them. What older versions kept (one touch) reads as a list of one. */
 export function touchesWith(prev: unknown, code: string | null | undefined, now: number): Touch[] {
@@ -65,8 +57,6 @@ const write = (k: string, v: unknown) => { try { if (v == null) localStorage.rem
 
 /** The partner touches this browser holds, inside the 90 days, oldest first. */
 export const readTouches = (now = Date.now()): Touch[] => touchesWith(read<unknown>(REF_KEY), null, now);
-/** The oldest of them. */
-export const readTouch = (now = Date.now()): Touch | null => readTouches(now)[0] ?? null;
 /** A code typed at sign-up, kept like a link's. */
 export function addCode(code: string, now = Date.now()): Touch[] {
   const t = touchesWith(read<unknown>(REF_KEY), code, now);

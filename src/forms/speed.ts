@@ -21,29 +21,6 @@ export function expediteOf(f: OfficialForm | undefined, today: string): Expedite
     .sort((a, b) => (a.hours ?? 1e6) - (b.hours ?? 1e6) || (a.feeUsd ?? 0) - (b.feeUsd ?? 0));
 }
 
-/** The cheapest current tier at or under `hours` of turnaround (e.g. 24 for "by tomorrow"), or null. */
-export function expediteWithin(f: OfficialForm | undefined, hours: number, today: string): Expedite | null {
-  return expediteOf(f, today).filter(x => x.hours != null && x.hours <= hours).sort((a, b) => (a.feeUsd ?? 1e9) - (b.feeUsd ?? 1e9))[0] ?? null;
-}
-
-/** The days a file-by date counts back for this form: the agency's standard processing time when current, else null. */
-export const processingDays = (f: OfficialForm | undefined, today: string): number | null => processingOf(f, today)?.days ?? null;
-
-/** One line for a tier, as the approval card and the plan row show it: "24-hour: $50, within 24 hours". */
-export function expediteLine(x: Expedite): Bi {
-  const fee = x.feeUsd == null ? null : `$${x.feeUsd.toLocaleString("en-US")}`;
-  return B(`${x.label.en}: ${fee ? fee + " extra" : "fee set by the agency"}, ${x.turnaround.en}`, `${x.label.zh}：${fee ? `另付 ${x.feeUsd} 美元` : "费用由机构确定"}，${x.turnaround.zh}`);
-}
-
-/** The approval card's speed block for a filing: the standard time and each current expedite tier, each with its source. */
-export function speedCard(f: OfficialForm | undefined, today: string): { standard: Bi | null; standardSource: string | null; tiers: { line: Bi; feeUsd: number | null; hours: number | null; source: string }[] } {
-  const p = processingOf(f, today);
-  return {
-    standard: p?.standard ?? null, standardSource: p?.source.url ?? null,
-    tiers: expediteOf(f, today).map(x => ({ line: expediteLine(x), feeUsd: x.feeUsd, hours: x.hours, source: x.source.url })),
-  };
-}
-
 /** The approval card's one line about going faster: each current tier, fastest first, as "24-hour $350; same day
  *  $750 (agency fees, on top of the filing fee)". null when the agency offers none that's current. */
 export function fasterLine(f: OfficialForm | undefined, today: string): Bi | null {

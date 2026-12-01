@@ -34,7 +34,6 @@ export type ScopeKind = "workspace" | "brand" | "store" | "market" | "person";
 /** Where a memory applies. workspace has no id; a store or a person has its id; a market is a place code ("ny-nyc"). */
 export type Scope = { kind: ScopeKind; id?: string };
 export const scopeKey = (s: Scope) => `${s.kind}:${s.id ?? ""}`;
-export const WORKSPACE: Scope = { kind: "workspace" };
 
 /** The topic files memory is organized in, each with a one-line description so the right one is pulled in. */
 export type Topic = "company" | "stores" | "markets" | "people" | "preferences" | "rules" | "decisions";

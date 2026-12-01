@@ -1,0 +1,223 @@
+/* Every bug in docs/LESSONS.md that lives in a pure function, as a property: the rule the fix made, checked on
+   thousands of generated inputs instead of the one input that broke. And the invariants the code leans on without
+   saying so, each either PROVED (checked on every member of a finite domain, which is a proof for that domain) or
+   SEARCHED (random inputs from a seed: evidence, and a counterexample when one exists).
+
+   npm run test:lessons             every property, three times: UTC, New York and Shanghai clocks
+   PROP_SEED=7 PROP_N=5000 ...      another seed, more cases
+
+   A failure prints the property, the seed, the case number and the input, so it replays exactly. docs/LESSONS-TESTS.md
+   lists every lesson with its property here, its detector in scripts/edge-finder.ts, or why it has neither.
+   No library: one seeded generator (mulberry32), so a run is the same on every machine. */
+import { __pcScale, __pcFore, __pcRadius, __pcHopSquash } from "./bot-avatars-math.mjs";
+import { safeRadius } from "../src/canvasSafe";
+import { redact, redactValue, scrub, secretNumber } from "../src/guard";
+import { approvedEin, einShaped, inertScriptLink } from "../worker/filer/src/guards.ts";
+import { instantLane } from "../src/instantLane";
+import { groundedAnswer } from "../src/answer";
+import { fixLessons } from "../src/selfLearn";
+import { FORMS } from "../src/forms/registry";
+import { readLine, CITIES, SELLS, KINDS } from "../src/plan/line";
+import { standing } from "../src/feed";
+import { todos } from "../src/doNext";
+import { ideas } from "../src/ideas.ts";
+import { SAMPLE, type Workspace } from "../src/model";
+import { verified } from "../supabase/functions/stripe-webhook/logic.ts";
+import { stampName } from "../src/Approved.tsx";
+import { textApprovable } from "../src/textApprove";
+import { addDays } from "../src/runway";
+import { daysLeft } from "../src/appeals/index";
+import { inDays, daysUntil } from "../src/time";
+import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE } from "../src/pricing";
+import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
+import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
+
+const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
+type R = () => number;
+const mulberry = (a: number): R => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const int = (r: R, lo: number, hi: number) => lo + Math.floor(r() * (hi - lo + 1));
+const pick = <T,>(r: R, xs: readonly T[]): T => xs[Math.floor(r() * xs.length)];
+const digits = (r: R, n: number) => Array.from({ length: n }, () => int(r, 0, 9)).join("");
+const WORDS = ["the", "store", "opens", "at", "noon", "with", "a", "sign", "permit", "for", "tea", "and", "then", "Odelia", "checks", "it", "please", "note", "county", "today"];
+const words = (r: R, n: number) => Array.from({ length: n }, () => pick(r, WORDS)).join(" ");
+/** floats that break animation math: not-a-number, the infinities, both zeros, the largest and smallest, and ordinary ones */
+const float = (r: R) => { const k = r(); return k < 0.04 ? NaN : k < 0.08 ? Infinity : k < 0.12 ? -Infinity : k < 0.15 ? -0 : k < 0.18 ? Number.MAX_VALUE * (r() < 0.5 ? 1 : -1) : k < 0.21 ? Number.MIN_VALUE * (r() < 0.5 ? 1 : -1) : k < 0.6 ? Math.cos(r() * Math.PI * 4) : (r() - 0.5) * 10 ** int(r, 0, 6); };
+
+let passed = 0, failed = 0, cases = 0;
+const proved: string[] = [], searched: string[] = [], broken: string[] = [];
+const show = (x: unknown) => { try { return JSON.stringify(x, (_k, v) => (typeof v === "number" && !Number.isFinite(v) ? String(v) : v))?.slice(0, 400); } catch { return String(x); } };
+/** SEARCHED: n generated inputs. check returns true, or a string saying what was wrong. */
+async function forAll<T>(name: string, gen: (r: R, i: number) => T, check: (x: T) => true | string | Promise<true | string>, n = N) {
+  const r = mulberry(SEED ^ [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7));
+  for (let i = 0; i < n; i++) {
+    const x = gen(r, i); cases++;
+    let res: true | string;
+    try { res = await check(x); } catch (e) { res = "threw " + (e as Error).message; }
+    if (res !== true) { failed++; broken.push(name); console.error(`FAIL  ${name}\n      seed ${SEED}, case ${i}: ${show(x)}\n      ${res}`); return; }
+  }
+  passed++; searched.push(`${name} (${n} cases)`);
+}
+/** PROVED: every member of a finite domain. */
+function forEvery<T>(name: string, all: readonly T[], check: (x: T) => true | string) {
+  let bad = 0;
+  for (const x of all) {
+    cases++;
+    let res: true | string;
+    try { res = check(x); } catch (e) { res = "threw " + (e as Error).message; }
+    if (res !== true) { if (!bad++) console.error(`FAIL  ${name}\n      counterexample: ${show(x)}\n      ${res}`); }
+  }
+  if (bad) { failed++; broken.push(`${name} (${bad} of ${all.length})`); } else { passed++; proved.push(`${name} (all ${all.length})`); }
+}
+const luhnOk = (d: string) => { let s = 0; for (let i = 0; i < d.length; i++) { let v = Number(d[d.length - 1 - i]); if (i % 2) { v *= 2; if (v > 9) v -= 9; } s += v; } return s % 10 === 0; };
+const card = (r: R) => { const n = int(r, 13, 19); let d = String(int(r, 1, 9)) + digits(r, n - 2); for (let c = 0; c < 10; c++) if (luhnOk(d + c)) { d += c; break; } return d; };
+const grouped = (r: R, d: string) => { const sep = pick(r, ["", " ", "-"]); return sep ? d.replace(/(.{4})(?=.)/g, "$1" + sep) : d; };
+const ssn = (r: R) => `${digits(r, 3)}-${digits(r, 2)}-${digits(r, 4)}`;
+
+/* ------------------------------------------------------------------------------------------------------------------
+   The lessons
+   ------------------------------------------------------------------------------------------------------------------ */
+
+// 2026-10: a turn of the bot's head took the app to a white page (a negative ellipse radius)
+await forAll("bot: a scale is 0.2 to 3 whatever comes in", float, v => { const s = __pcScale(v); return (s >= 0.2 && s <= 3) || `__pcScale(${v}) = ${s}`; });
+await forAll("bot: foreshortening is 0.02 to 1 whatever comes in", float, v => { const s = __pcFore(v); return (s >= 0.02 && s <= 1) || `__pcFore(${v}) = ${s}`; });
+await forAll("bot: a radius handed to the canvas is finite and never negative", float, v => { const a = __pcRadius(v), b = safeRadius(v); return (Number.isFinite(a) && a >= 0 && Number.isFinite(b) && b >= 0) || `radius(${v}) = ${a}, ${b}`; });
+await forAll("bot: the lens radius through a full turn of the head never goes negative", r => r() * Math.PI * 8 - Math.PI * 4, t => { const lens = __pcRadius(9.6 * __pcFore(Math.cos(t))), raw = safeRadius(9.6 * Math.cos(t)); return (lens >= 0 && raw >= 0) || `at ${t}: ${lens}, ${raw}`; }, N * 5);
+await forAll("bot: the hop's squash stays in -1 to 1.5 for any phase and air share", r => [float(r), float(r), r() < 0.5, r() < 0.5] as const, ([q, air, w, f]) => { const s = __pcHopSquash(q, air, w, f); return (s >= -1 && s <= 1.5) || `squash = ${s}`; }, N * 3);
+
+// 2026-10: two portal rehearsals stopped on guards written against the guide's words (the EIN line, GenTax's menu links)
+const BIZ_LABELS = ["Business Tax ID (SSN, FEIN, or TIN)", "Federal Employer Identification Number (FEIN)", "EIN", "Employer Identification Number", "Federal Tax ID", "Business Tax ID"];
+const PERSON_LABELS = ["Social Security Number", "SSN", "Owner's SSN or ITIN", "ITIN", "Passport number", "Individual taxpayer number (ITIN)", "SSN or passport"];
+const payload = (label: string, value: string) => ({ fields: [{ label: { en: label, zh: label }, value }] }) as never;
+await forAll("filer: an approved EIN from a business tax ID field is taken, whatever else the label lists", r => [pick(r, BIZ_LABELS), `${digits(r, 2)}-${digits(r, 7)}`] as const, ([l, v]) => approvedEin(payload(l, v)) === v || `${l} / ${v} gave ${approvedEin(payload(l, v))}`);
+await forAll("filer: a number shaped like an SSN or ITIN is never the approved EIN, on any field", r => [pick(r, [...BIZ_LABELS, ...PERSON_LABELS]), pick(r, [ssn(r), digits(r, 9), `${digits(r, 3)} ${digits(r, 2)} ${digits(r, 4)}`])] as const, ([l, v]) => (!einShaped(v) && approvedEin(payload(l, v)) === null) || `${l} / ${v} was taken as an EIN`);
+await forAll("filer: a field that asks only for a person's number never yields an EIN", r => [pick(r, PERSON_LABELS), `${digits(r, 2)}-${digits(r, 7)}`] as const, ([l, v]) => approvedEin(payload(l, v)) === null || `${l} gave ${v}`);
+const ws = (r: R) => " ".repeat(int(r, 0, 2));
+await forAll("filer: an empty script link is a button", r => `${ws(r)}${pick(r, ["javascript", "JavaScript", "JAVASCRIPT"])}:${ws(r)}${pick(r, ["", "void(0)", "void 0", "void (0)"])}${ws(r)}${pick(r, ["", ";"])}${ws(r)}`, h => inertScriptLink(h) || `${show(h)} was refused`);
+await forAll("filer: a script link that runs anything is never a button", r => `javascript:${pick(r, ["alert(1)", "location='https://evil.example'", "fetch('/x')", "void(0);alert(1)", "document.forms[0].submit()", "eval(name)", "window.open('//evil.example')", "a=1", "void(document.cookie)"])}${pick(r, ["", ";", " ; "])}`, h => !inertScriptLink(h) || `${h} would be clicked`);
+
+// 2026-10: the probe's last 18 stops (a street number and a ZIP on a "name, SSN, address" line added up to nine digits)
+await forAll("check: a street number and a ZIP are never read as an SSN", r => `${pick(r, ["Wei Chen", "Li Na", "A. Gómez"])}, ${pick(r, ["owner", "member", "CEO"])}, SSN by hand, ${digits(r, 4).replace(/^0/, "1")} ${pick(r, ["Main", "Elm", "Story", "Mission"])} ${pick(r, ["St", "Rd", "Ave"])}, ${pick(r, ["San Jose CA", "Albany NY", "Austin TX"])} ${digits(r, 5)}`, v => !secretNumber("Name, title, SSN or ITIN, home address", v) || `${v} read as an SSN`);
+await forAll("check: a written SSN is caught on any line", r => [pick(r, ["Phone", "Name", "Notes", "Owner SSN", "Address"]), `${words(r, int(r, 0, 3))} ${ssn(r)} ${words(r, int(r, 0, 2))}`.trim()] as const, ([l, v]) => secretNumber(l, v) || `${v} on "${l}" was let through`);
+await forAll("check: an EIN on a line that also takes an SSN is not a secret", r => `${digits(r, 2)}-${digits(r, 7)}`, v => !secretNumber("SSN, ITIN or EIN", v) || `${v} read as an SSN`);
+
+// 2026-10: probe run 7 (an agency account number reached Odelia as "[hidden]"; real card and bank numbers must still hide)
+await forAll("redact: a real card number never survives, however it is grouped", r => { const d = card(r); return [d, `${words(r, int(r, 0, 4))} ${grouped(r, d)} ${words(r, int(r, 0, 4))}`.trim()] as const; }, ([d, t]) => { const out = redact(t).replace(/\D/g, ""); return !out.includes(d) || `card ${d} still in: ${redact(t)}`; }, N * 2);
+// found by this file, 2026-12-01: a card followed by its expiry, its code, a ZIP or a second card read as one long
+// number that fails the card check, so nothing was hidden
+const four = (d: string) => d.replace(/(.{4})(?=.)/g, "$1 ");
+const after = (r: R) => pick(r, [`${int(r, 1, 12)} ${int(r, 26, 31)}`, digits(r, 3), `${String(int(r, 1, 12)).padStart(2, "0")} ${int(r, 26, 31)} ${digits(r, 3)}`, digits(r, 5), four(card(r)), `${digits(r, 3)} ${digits(r, 3)} ${digits(r, 4)}`]);
+await forAll("redact: a card followed by its expiry, its code, a ZIP, a phone or another card never survives", r => { const d = card(r); return [d, `${words(r, int(r, 0, 3))} ${pick(r, [four(d), d])} ${after(r)} ${words(r, int(r, 0, 2))}`.trim()] as const; }, ([d, t]) => (!redact(t).replace(/\D/g, "").includes(d) && !scrub(t).replace(/\D/g, "").includes(d) && !redactForVoice(t).replace(/\D/g, "").includes(d)) || `card ${d} still in: ${redact(t)} / ${scrub(t)} / ${redactForVoice(t)}`, N * 3);
+await forAll("redact: two phone numbers side by side, or a tax certificate number, are left as written", r => pick(r, [`${digits(r, 3)} ${digits(r, 3)} ${digits(r, 4)} ${digits(r, 3)} ${digits(r, 3)} ${digits(r, 4)}`, `${digits(r, 3)}-${digits(r, 3)}-${digits(r, 4)}, ${digits(r, 3)}-${digits(r, 3)}-${digits(r, 4)}`]).replace(/^0/, "2"), t => { const d = t.replace(/\D/g, ""); return (d.length > 19 ? redact("call " + t) === "call " + t && scrub("call " + t) === "call " + t : true) || `${t} became ${redact("call " + t)}`; });
+await forAll("redact: a written SSN never survives", r => `${words(r, int(r, 1, 4))} ${ssn(r)} ${words(r, int(r, 0, 3))}`, t => !/\d{3}-\d{2}-\d{4}/.test(redact(t)) || redact(t));
+await forAll("redact: an agency's account or certificate number is kept", r => `${pick(r, ["SF business", "sales tax", "city", "license", "permit", "seller's", "employer", "withholding", "UI"])} account number ${digits(r, int(r, 5, 9)).replace(/^0/, "1")}`, t => redact(t) === t || `${t} became ${redact(t)}`);
+await forAll("redact: a bank's account or routing number hides", r => `${pick(r, ["routing", "account", "acct"])}${pick(r, [" number", " no.", " #", ""])}${pick(r, [": ", " "])}${digits(r, int(r, 6, 12)).replace(/^0/, "1")}`, t => /\[hidden\]/.test(redact(`Wire to ${t} by Friday`)) || `${t} was shown: ${redact(`Wire to ${t} by Friday`)}`);
+const mixed = (r: R) => Array.from({ length: int(r, 1, 5) }, () => pick(r, [words(r, int(r, 1, 4)), ssn(r), grouped(r, card(r)), `routing number ${digits(r, 9)}`, `password: ${words(r, 1)}${digits(r, 3)}`, `business account number ${digits(r, 7)}`, `${digits(r, 2)}-${digits(r, 7)}`, `sk_live_${digits(r, 12)}`, "[hidden]", "•••-••-••••"])).join(pick(r, [" ", ", ", ". "]));
+await forAll("calls: a card never survives in a transcript, and hiding twice changes nothing more", r => { const d = card(r); return [d, `${words(r, 2)} ${pick(r, [four(d), d, grouped(r, d)])} ${pick(r, ["", after(r)])} ${words(r, 2)}`] as const; }, ([d, t]) => { const a = redactForVoice(t); return (!a.replace(/\D/g, "").includes(d) && redactForVoice(a) === a) || `${t} became ${a}`; }, N * 2);
+await forAll("redact: hiding twice changes nothing more", mixed, t => redact(redact(t)) === redact(t) || `once: ${redact(t)}\n      twice: ${redact(redact(t))}`, N * 3);
+await forAll("scrub: masking twice changes nothing more, and never adds a digit", mixed, t => { const a = scrub(t); return (scrub(a) === a && a.replace(/\D/g, "").length <= t.replace(/\D/g, "").length) || `once: ${a}\n      twice: ${scrub(a)}`; }, N * 3);
+await forAll("redact: a secret line's value is masked whole", r => [pick(r, ["Owner SSN", "Social Security number", "ITIN"]), pick(r, [ssn(r), digits(r, 9)])] as const, ([l, v]) => !/\d{4}/.test(redactValue(l, v)) || `${l}: ${v} showed as ${redactValue(l, v)}`);
+
+// 2026-10-30: a pattern lesson split into one copy per answer
+const CHOICE_FORMS = FORMS.filter(f => f.fields?.some(x => (x.options?.length ?? 0) >= 2)).slice(0, 40);
+await forAll("lessons: a refusal about printed choices makes one pattern, whatever answer it took", r => { const f = pick(r, CHOICE_FORMS), line = pick(r, f.fields!.filter(x => (x.options?.length ?? 0) >= 2)); return { f, line, a: pick(r, line.options!), b: pick(r, line.options!), bad: words(r, int(r, 1, 3)) }; }, ({ f, line, a, b, bad }) => {
+  const mk = (good: string) => fixLessons([{ tool: "fill_fields", form: f.id, line: line.id, label: line.label.en, reason: "Not one of this line's choices.", bad, good }]).filter(l => l.key === "tool:fill_fields").map(l => l.text.en);
+  const x = mk(a), y = mk(b);
+  return (x.length === 1 && x[0] === y[0]) || `"${a}" gave ${show(x)}; "${b}" gave ${show(y)}`;
+});
+
+// 2026-10: the sample contradicted itself (one count of what needs the owner, everywhere)
+const STATUSES = ["approved", "review", "filing", "ready", "needs", "draft", "waiting", "todo"] as const;
+const today = inDays(0);
+const shaken = (r: R): Workspace => ({ ...SAMPLE, apps: SAMPLE.apps.filter(() => r() > 0.15).map(a => ({ ...a, status: r() < 0.6 ? pick(r, STATUSES) : a.status })), approvals: SAMPLE.approvals.filter(() => r() > 0.3) }) as Workspace;
+await forAll("standing: the greeting's count is the to-do list's count, in both languages", shaken, w => {
+  const n = todos(w, today).length, s = standing(w, today).text;
+  const en = new RegExp(`\\b${n} things? needs? you\\b`).test(s.en), zh = s.zh.includes(`${n} 项需要您处理`);
+  const first = standing(w, today).approvals.every(id => w.approvals.some(a => a.id === id));
+  return (en && zh && first && (n > 0) === !/Nothing needs you/.test(s.en)) || `todos ${n}; said: ${s.en}`;
+});
+
+// 2026-10-30: copying Muse (an idea never invents: no records, no offers; never two of the same)
+await forAll("ideas: a business with no records gets no offers, and offers never repeat", shaken, w => {
+  const empty = ideas({ ...w, apps: [], approvals: [], deadlines: [], docs: [], stores: [], jobs: [] } as Workspace, today), got = ideas(w, today);
+  return (empty.length === 0 && new Set(got.map(i => i.id)).size === got.length && got.every(i => i.title.en && i.title.zh && i.why.en && i.ask.en)) || `empty gave ${empty.length}; ids ${got.map(i => i.id).join(",")}`;
+}, 200);
+
+// 2026-10: payments were on with no way for a payment to reach the app (only Stripe's own signature counts)
+const enc = new TextEncoder();
+const sign = async (secret: string, body: string, t: number) => { const k = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]); return [...new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(`${t}.${body}`)))].map(b => b.toString(16).padStart(2, "0")).join(""); };
+const flip = (r: R, s: string) => { const i = int(r, 0, s.length - 1), c = s[i] === "a" ? "b" : "a"; return s.slice(0, i) + c + s.slice(i + 1); };
+await forAll("stripe: a signed event passes; any changed byte, wrong secret, old stamp or second stamp fails", r => ({ secret: "whsec_" + digits(r, 16), body: JSON.stringify({ id: "evt_" + digits(r, 10), type: pick(r, ["checkout.session.completed", "invoice.paid"]), amount: int(r, 1, 999999) }), t: 1_800_000_000 + int(r, 0, 1e6), r }), async ({ secret, body, t, r }) => {
+  const sig = await sign(secret, body, t), h = `t=${t},v1=${sig}`;
+  if (!(await verified(body, h, secret, t + int(r, -299, 299)))) return "a true signature was refused";
+  if (await verified(body, `t=${t},v1=${flip(r, sig)}`, secret, t)) return "a changed signature passed";
+  if (await verified(flip(r, body), h, secret, t)) return "a changed body passed";
+  if (await verified(body, h, secret + "x", t)) return "a wrong secret passed";
+  if (await verified(body, h, "", t)) return "an empty secret passed";
+  if (await verified(body, h, secret, t + 301 + int(r, 0, 1e5)) || await verified(body, h, secret, t - 301 - int(r, 0, 1e5))) return "a stale stamp passed";
+  if (await verified(body, `t=${t},t=${t + 1},v1=${sig}`, secret, t)) return "two stamps passed";
+  if (await verified(body, `v1=${sig}`, secret, t)) return "no stamp passed";
+  return true;
+}, 300);
+
+// 2026-11-01: Odelia asked for the city and the business right after being told both
+forEvery("intake: every city the first screen offers is read back from a sentence that names it", CITIES.flatMap(c => ["What do I need to open a shop in " + c + "?", "we're opening in " + c, c]), t => readLine(t).place !== "" || `no place read from "${t}"`);
+forEvery("intake: every kind of business the chips offer is read back from a sentence that names it", SELLS.flatMap(s => CITIES.slice(0, 6).map(c => `What do I need to open a ${s.en.toLowerCase()} shop in ${c}?`)), t => { const x = readLine(t); return (x.place !== "" && x.sell !== "") || `read ${show(x)} from "${t}"`; });
+forEvery("intake: every kind the reader knows names a chip", KINDS.map(k => k[1]), k => SELLS.some(s => s.en === k) || `"${k}" is not one of the chips`);
+
+// 2026-11-02: the Chinese agency name ran out of the win's stamp
+const AGENCIES = [...new Set(FORMS.flatMap(f => [f.agency.en, f.agency.zh]))];
+forEvery("stamp: an agency name that carries its acronym is stamped with it, and never with a bracket", AGENCIES, a => { const s = stampName(a), m = /[（(]\s*([A-Z][A-Z0-9&.\- ]{1,9}?)\s*[)）]/.exec(a); return ((!m || s === m[1]) && !/[（(]/.test(s) && s.length > 0) || `"${a}" stamped "${s}"`; });
+
+// 2026-12-01: a lookup question cost a 36,000-token model call (the instant lane, and everything it must leave alone)
+const LOOKUPS = ["Do I need a seller's permit in California?", "How much is a seller's permit in California?", "Do I need a food permit in San Jose?", "How long does a health permit take in Los Angeles?", "Is a business license required in Houston?", "Do I need a sign permit in San Jose?", "What does a liquor license cost in New York?", "Do I need an EIN?", "加州需要销售许可证吗？", "What can you do?", "help", "你能做什么"];
+const HITS = LOOKUPS.filter(q => instantLane(q, { home: "San Jose, CA", today }));
+forEvery("instant: there are lookup questions it answers (so the properties below test something)", [HITS.length], n => n >= 3 || `only ${n} of ${LOOKUPS.length} answered`);
+forEvery("instant: every answer that isn't her own description carries the agency's page, and the library was sure", HITS, q => { const a = instantLane(q, { home: "San Jose, CA", today })!, g = groundedAnswer(q, { home: "San Jose, CA", today }); return (a.sources.length === 0 ? /^(what can|help|你能)/i.test(q) : a.sources.every(s => /^https:\/\//.test(s.url)) && !!g?.sure) || show(a.sources); });
+forEvery("instant: the same question gets the same words", HITS, q => show(instantLane(q, { home: "San Jose, CA", today })) === show(instantLane(q, { home: "San Jose, CA", today })) || "two answers differed");
+const WORK_WORDS = ["file", "prepare", "fill", "submit", "send", "pay", "update", "approve", "go ahead", "do it", "帮我", "提交"], MINE_WORDS = ["my", "our", "status", "so far", "what's next", "我们", "进度"], EVENT_WORDS = ["denied", "rejected", "notice", "appeal", "violation", "expired", "received", "inspector", "被拒", "通知", "罚款"];
+await forAll("instant: a request to do work, the business's own status or something that happened always goes to the model", r => { const q = pick(r, HITS.length ? HITS : LOOKUPS).replace(/[?？]$/, ""), w = pick(r, [...WORK_WORDS, ...MINE_WORDS, ...EVENT_WORDS]); return pick(r, [`${w} ${q}?`, `${q} ${w}?`, `${q}, ${w}?`]); }, q => instantLane(q, { home: "San Jose, CA", today }) === null || `answered "${q}" without the model`, N * 2);
+await forAll("instant: anything attached, long, on two lines or in two sentences goes to the model", r => { const q = pick(r, HITS.length ? HITS : LOOKUPS), k = int(r, 0, 3); return k === 0 ? { q, files: int(r, 1, 5) } : k === 1 ? { q: q + " " + words(r, 60), files: 0 } : k === 2 ? { q: q + "\n" + words(r, 3), files: 0 } : { q: `${words(r, 3)}. ${q}`, files: 0 }; }, ({ q, files }) => instantLane(q, { files, today }) === null || `answered ${show(q)} with ${files} files`);
+await forAll("instant: no text makes it throw", r => pick(r, [words(r, int(r, 0, 30)), digits(r, int(r, 0, 40)), "(".repeat(int(r, 0, 50)), "\u0000￿" + words(r, 2), "?".repeat(int(r, 0, 9)), String.fromCharCode(...Array.from({ length: int(r, 0, 40) }, () => int(r, 0, 0xFFFF)))]), q => { instantLane(q, { today }); return true; }, N * 2);
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Invariants the code leans on without saying so
+   ------------------------------------------------------------------------------------------------------------------ */
+
+// Text approvals: PROVED over every combination of the fields the rule reads. Only a filing's own card, never a payment.
+const KINDS_A = ["file", "pay", "send", "change", "sign", "share", "call", "account"], BOOL = [false, true];
+const LATTICE = KINDS_A.flatMap(kind => BOOL.flatMap(app => BOOL.flatMap(autopilot => BOOL.flatMap(withdrawn => BOOL.map(purchase => ({ id: "x", kind, app: app ? "a1" : undefined, autopilot, withdrawn, purchase: purchase ? "p1" : undefined }))))));
+forEvery("approvals: a text can approve a filing's own card and nothing else", LATTICE, a => textApprovable(a as never) === (a.kind === "file" && !!a.app && !a.autopilot && !a.withdrawn && !a.purchase) || "the rule and the code disagree");
+forEvery("approvals: nothing is approvable from nothing", [undefined], a => textApprovable(a) === false || "an absent card was approvable");
+
+// Calendar math: PROVED for every day from 2024 through 2031 and every offset the product uses.
+const DAYS: string[] = []; for (let t = Date.UTC(2024, 0, 1); t <= Date.UTC(2031, 11, 31); t += 864e5) DAYS.push(new Date(t).toISOString().slice(0, 10));
+forEvery("dates: adding n days and counting the days between give n back, every day for eight years", DAYS, d => { for (const n of [-366, -90, -30, -1, 0, 1, 7, 30, 31, 60, 90, 180, 365, 366, 730]) { const e = addDays(d, n); if (!/^\d{4}-\d{2}-\d{2}$/.test(e) || daysLeft(e, d) !== n) return `${d} + ${n} = ${e}, ${daysLeft(e, d)} days apart`; } return true; });
+forEvery(`dates: "in n days" is n days from today on this clock (${Intl.DateTimeFormat().resolvedOptions().timeZone}), across both clock changes`, Array.from({ length: 1601 }, (_x, i) => i - 800), n => daysUntil(inDays(n)) === n || `inDays(${n}) = ${inDays(n)}, which is ${daysUntil(inDays(n))} days away`);
+forEvery("dates: consecutive days never repeat or skip", Array.from({ length: 1600 }, (_x, i) => i - 800), n => daysLeft(inDays(n + 1), inDays(n)) === 1 || `${inDays(n)} then ${inDays(n + 1)}`);
+
+// Money: PROVED for 0 to 2,000 stores and every tier.
+forEvery("pricing: a plan's charge is a whole number of cents, never under one store's, and never falls as stores are added", Array.from({ length: 2001 }, (_x, i) => i), n => { for (const iv of ["year", "month"] as const) { const a = planChargeUsd(iv, n), b = planChargeUsd(iv, n + 1); if (!(a > 0) || Math.round(a * 100) !== a * 100 || b < a || a < planChargeUsd(iv, 1)) return `${iv} ${n}: ${a} then ${b}`; } return true; });
+forEvery("pricing: paying by the year never costs more than twelve months", [1, 2, 3, 5, 10, 50, 100, 500], n => planChargeUsd("year", n) <= 12 * planChargeUsd("month", n) || `${n} stores`);
+forEvery("pricing: every per-license fee is a real amount, and only the free tier is free", ["license", "complex", "renewal", "free"] as const, t => { const u = tierUsd(t); return (Number.isFinite(u) && u >= 0 && (u === 0) === (t === "free")) || `${t} = ${u}`; });
+forEvery("pricing: a complex license never costs less than a plain one", [0], () => SIMPLE.complexOnApprovalUsd >= SIMPLE.licenseOnApprovalUsd || "complex is cheaper");
+forEvery("pricing: every add-on is a whole number of cents in Stripe", Object.entries(MODULE_PRICES), ([k, p]) => { const c = moduleStripeCents(p); return (Number.isInteger(c) && c > 0) || `${k} = ${c}`; });
+await forAll("cost: a call's cost is finite, never negative, and never falls when any token count grows", r => ({ model: pick(r, ["anthropic:claude-sonnet-5-5", "anthropic:claude-opus-5-5", "anthropic:claude-haiku-5-5", "google:gemini-2.5-flash", "some-unknown-model"]), u: { input_tokens: int(r, 0, 400000), output_tokens: int(r, 0, 60000), cache_read_input_tokens: int(r, 0, 300000), cache_creation_input_tokens: int(r, 0, 100000) }, k: pick(r, ["output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"] as const), more: int(r, 1, 50000) }), ({ model, u, k, more }) => {
+  const at = new Date("2026-12-01T00:00:00Z"), a = costOf(model, u, at), b = costOf(model, { ...u, [k]: u[k] + more }, at);
+  return (Number.isFinite(a) && a >= 0 && b >= a) || `${a} then ${b} with ${more} more ${k}`;
+});
+await forAll("cost: junk in the usage never makes a cost negative or not a number", r => ({ input_tokens: pick(r, [NaN, -5, Infinity, undefined, 12]) as number, output_tokens: pick(r, [NaN, -1, undefined, 40]) as number, cache_read_input_tokens: pick(r, [-9, undefined, 3]) as number }), u => { const c = costOf("anthropic:claude-sonnet-5-5", u, new Date("2026-12-01T00:00:00Z")); return (c >= 0 && !Number.isNaN(c)) || `cost ${c}`; }, 200);
+
+// The library: PROVED over every form it holds.
+forEvery("library: form ids are unique", [FORMS.map(f => f.id)], ids => new Set(ids).size === ids.length || `repeats: ${ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(", ")}`);
+// Four agency addresses are still http, as each was recorded from the agency's own page; https has not been confirmed
+// on them. Named here so a fifth can't join them unseen: check each in a browser, switch it to https, delete its line.
+const HTTP_KNOWN = new Set(["lac-plan-check", "lac-health-permit", "nv-esd", "jc-co"]);
+forEvery("library: every form has its title, agency and filing line in both languages, and an https address (4 known http ones)", FORMS, f => (!!f.title.en && !!f.title.zh && !!f.agency.en && !!f.agency.zh && !!f.how.en && !!f.how.zh && (HTTP_KNOWN.has(f.id) ? /^http:\/\//.test(f.url) : /^https:\/\/[^\s]+$/.test(f.url))) || `${f.id}: ${f.url}`);
+forEvery("library: an official PDF is on https or is one of ours (2 known http ones)", FORMS.filter(f => f.pdf), f => (/^(https:\/\/|\/)/.test(f.pdf!) || HTTP_KNOWN.has(f.id)) || `${f.id}: ${f.pdf}`);
+forEvery("library: a form's lines have unique ids, and a pick-one line never lists a choice twice", FORMS.filter(f => f.fields?.length), f => { const ids = f.fields!.map(x => x.id); if (new Set(ids).size !== ids.length) return `${f.id}: line ${ids.find((x, i) => ids.indexOf(x) !== i)} twice`; const dup = f.fields!.find(x => x.options && new Set(x.options).size !== x.options.length); return !dup || `${f.id}.${dup.id}: a choice twice`; });
+
+console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
+console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
+if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
+console.log(`\ntest:lessons: ${passed} properties held, ${failed} failed, ${cases.toLocaleString("en-US")} cases, clock ${Intl.DateTimeFormat().resolvedOptions().timeZone}`);
+process.exit(failed ? 1 : 0);

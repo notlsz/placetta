@@ -36,11 +36,6 @@ const money = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDi
 export function yearUsd(t: Term): number {
   return (termYearCents(t.tier, t.years) * Math.max(1, Math.floor(t.locations))) / 100;
 }
-/** The term's discount, said: "5% off for a 2-year term". Empty for one year. */
-export function termDiscountLine(years: number): { en: string; zh: string } {
-  const pct = APPROVED.termDiscountPct[years] ?? 0;
-  return pct ? B(`${pct}% off the location price for a ${years}-year term, billed yearly`, `${years} 年期门店价格优惠 ${pct}%，按年计费`) : B("", "");
-}
 
 /** The terms, said before checkout, next to the button that agrees to them (§ 17602(a)(1)). With no tier chosen yet,
  *  both published prices are said. */

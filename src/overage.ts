@@ -21,12 +21,10 @@ type Bi = { en: string; zh: string };
 const B = (en: string, zh: string): Bi => ({ en, zh });
 
 export type FilingKind = "license" | "renewal" | "sales_tax" | "entity" | "amendment" | "other";
-export const FILING_KINDS: FilingKind[] = ["license", "renewal", "sales_tax", "entity", "amendment", "other"];
 /** Always part of the plan: a location's own licenses and their renewals. */
 export const IN_PLAN: FilingKind[] = ["license", "renewal"];
 /** Who does the work: Odelia on her own, or Placetta's team. */
 export type FilingMode = "automated" | "assisted";
-export const FILING_MODES: FilingMode[] = ["automated", "assisted"];
 
 /** How a filing goes, from its verified destination (supabase/functions/file/destinations.ts): automated when Odelia can
  *  send it herself by email, fax or a portal and the agency takes a typed or drawn signature (or the owner sends it

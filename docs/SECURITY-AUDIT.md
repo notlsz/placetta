@@ -195,7 +195,7 @@ flag.
 
 | Severity | Item | Proposed fix |
 | --- | --- | --- |
-| Medium | `dist-single/index.html` is committed and holds the full prompt from before this fix (192 `test:leak` hits). | Rebuild it (`npm run build:single`) and commit, or remove it from git if it isn't published; history keeps the old copy. |
+| Medium | `dist-single/index.html` is committed and holds the full prompt from before this fix (192 `test:leak` hits). | Removed from the repo on 2026-12-01 and ignored (`.gitignore`); it was never published. Git history keeps the old copy. |
 | Medium | The forms registry (about 2.2 MB, 481 forms) ships to every visitor. | Serve the plan preview from `partner-api` `/v1/plan` and ship no registry. |
 | Closed | Website CSP allows inline scripts. | Done: the build moves them to `/js/inline/` and the CSP is `script-src 'self'` (Header scan, 2026-10-22). |
 | Medium | Filer Chromium runs with `--no-sandbox` when `CHROMIUM_PATH` is set. | Keep the sandbox on (see above). |
