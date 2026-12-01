@@ -38,7 +38,61 @@ const menv = (k: string) => Deno.env.get(k);
 
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 
-async function sendInvite(email: string, redirectTo: string | undefined): Promise<"invite" | "sign_in_link" | "not_sent"> {
+/** Who invited them and to what, for the email. */
+type InviteFrom = { workspace: string; by: string };
+
+const esc = (x: string) => x.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
+
+/**
+ * Our own invite email (when Placetta's mail is set up): a link that carries a one-time token_hash the app redeems itself
+ * (verifyOtp in src/cloud/api.ts linkFromUrl). Nothing redeems it on the way, so a mail scanner that opens links can't
+ * use it up, and it works with the app's PKCE sign-in. Supabase's own invite email (the fallback) sends people back with
+ * the session in the address's #fragment, which a PKCE client ignores: that left invited people signed out, or still in
+ * whoever was signed in on that browser, with the link already spent (Nov 2026).
+ */
+async function ownInvite(email: string, redirectTo: string | undefined, from: InviteFrom): Promise<"invite" | "sign_in_link" | null> {
+  if (!systemMailReady(menv)) return null;
+  const home = redirectTo ?? `${appOrigins()[0] ?? "https://www.placetta.com"}/app/`;
+  // new to Placetta: an invite (creates the account); has one: a sign-in link. Either way signing in accepts the invite.
+  let kind: "invite" | "magiclink" = "invite";
+  let r = await admin.auth.admin.generateLink({ type: "invite", email, options: { redirectTo: home } });
+  if (r.error && /already|registered|exists/i.test(r.error.message ?? "")) {
+    kind = "magiclink";
+    r = await admin.auth.admin.generateLink({ type: "magiclink", email, options: { redirectTo: home } });
+  }
+  const hash = r.data?.properties?.hashed_token;
+  if (r.error || !hash) {
+    console.error("invite link failed:", r.error?.status ?? "", (r.error?.message ?? "").slice(0, 160));
+    return null;
+  }
+  const u = new URL(home);
+  u.searchParams.set("token_hash", hash);
+  u.searchParams.set("type", kind);
+  const link = u.toString();
+  const ws = from.workspace || "a Placetta workspace";
+  const by = from.by || "A teammate";
+  const subject = `${by} invited you to ${ws} on Placetta / 邀请您加入快哉工作区`;
+  const text = `${by} invited you to join ${ws} on Placetta.\n\nOpen this link to ${kind === "invite" ? "create your account" : "sign in"} and join:\n${link}\n\n` +
+    `The link works once. If it no longer works, go to ${new URL(home).origin}/app/ and sign in with this email to get a code.\n\n` +
+    `${by} 邀请您加入快哉上的“${ws}”。\n打开此链接即可${kind === "invite" ? "创建账户" : "登录"}并加入：\n${link}\n链接仅可使用一次。如链接失效，请前往 ${new URL(home).origin}/app/，用此邮箱登录获取验证码。\n`;
+  const btn = (label: string) => `<p><a href="${esc(link)}" style="display:inline-block;background:#0f1b33;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600">${label}</a></p>`;
+  const html = `<div style="font:15px/1.55 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#0f1b33;max-width:520px">` +
+    `<p>${esc(by)} invited you to join <b>${esc(ws)}</b> on Placetta.</p>${btn(kind === "invite" ? "Accept the invite" : "Sign in and join")}` +
+    `<p style="color:#5b6577;font-size:13px">The link works once. If it no longer works, go to ${esc(new URL(home).origin)}/app/ and sign in with this email to get a code.</p>` +
+    `<hr style="border:0;border-top:1px solid #eef0f3;margin:20px 0">` +
+    `<p>${esc(by)} 邀请您加入快哉上的“${esc(ws)}”。</p>${btn(kind === "invite" ? "接受邀请" : "登录并加入")}` +
+    `<p style="color:#5b6577;font-size:13px">链接仅可使用一次。如链接失效，请前往 ${esc(new URL(home).origin)}/app/，用此邮箱登录获取验证码。</p></div>`;
+  const sent = await sendEmail(menv, { from: menv("MAIL_FROM") ?? "", to: [email], subject, text, html }, { suppressed: suppressedIn(admin) });
+  if (!sent.ok) {
+    console.error("invite mail failed:", sent.status, sent.detail ?? "");
+    return null;
+  }
+  return kind === "invite" ? "invite" : "sign_in_link";
+}
+
+async function sendInvite(email: string, redirectTo: string | undefined, from: InviteFrom): Promise<"invite" | "sign_in_link" | "not_sent"> {
+  const own = await ownInvite(email, redirectTo, from);
+  if (own) return own;
   const { error } = await admin.auth.admin.inviteUserByEmail(email, redirectTo ? { redirectTo } : undefined);
   if (!error) return "invite";
   if (!/already|registered|exists/i.test(error.message ?? "")) {
@@ -53,6 +107,12 @@ async function sendInvite(email: string, redirectTo: string | undefined): Promis
     return "not_sent";
   }
   return "sign_in_link";
+}
+
+/** The workspace's name and who's inviting, for the invite email. */
+async function inviteFrom(ws: string, user: User): Promise<InviteFrom> {
+  const { data: w } = await admin.from("workspaces").select("name").eq("id", ws).maybeSingle();
+  return { workspace: (w?.name as string | undefined) ?? "", by: user.email ?? "" };
 }
 
 /** A paid plan still running (Stripe would keep charging it): the account can't be deleted until it's canceled. */
@@ -228,7 +288,7 @@ serve(async (req) => {
     // As the signed-in owner or admin, so the database's own checks and audit entry apply.
     const { data: id, error } = await userClient(jwt).rpc("invite_member", { ws, p_email: email, p_role: role });
     if (error) throw new HttpError("bad_request", (error.message ?? "Couldn't invite them.").replace(/^.*?:\s/, ""));
-    const sent = await sendInvite(email, redirectTo);
+    const sent = await sendInvite(email, redirectTo, await inviteFrom(ws, user));
     return ok({ id, sent });
   }
 
@@ -249,7 +309,7 @@ serve(async (req) => {
     if (Date.now() - Date.parse(inv.created_at as string) < 10 * 60_000) throw new HttpError("bad_request", "It was sent a few minutes ago. Try again in 10 minutes.");
     const { error: touchError } = await admin.from("workspace_invites").update({ created_at: new Date().toISOString() }).eq("id", id);
     if (touchError) throw new Error(`invite update failed: ${touchError.code ?? ""}`);
-    return ok({ id, sent: await sendInvite(inv.email as string, redirectTo) });
+    return ok({ id, sent: await sendInvite(inv.email as string, redirectTo, await inviteFrom(ws, user)) });
   }
 
   throw new HttpError("bad_request", "Unknown action. Use invite, resend, remove, ask or notify.");
