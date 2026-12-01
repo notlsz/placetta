@@ -146,7 +146,10 @@ function PlanFirst({ lang, children }: { lang: Lang; children: React.ReactNode }
     onBack={() => { location.href = "/"; }} onNext={() => setOpen(false)} onSkip={() => setOpen(false)} />;
 }
 
-function SignIn({ lang, start }: { lang: Lang; start?: StartPeek | null }) {
+/** Google sign-in can't load in mainland China without a VPN (its pages are blocked there), so its button is left out
+    for browsers on mainland time; email sign-in works there. */
+const mainland = (() => { try { return /^Asia\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch { return false; } })();
+function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; note?: string }) {
   const L = (x: Bi) => x[lang];
   const [hand] = useState(readHandoff);
   const [email, setEmail] = useState(hand?.email ?? "");
@@ -160,7 +163,7 @@ function SignIn({ lang, start }: { lang: Lang; start?: StartPeek | null }) {
   const [agree, setAgree] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState(() => new URLSearchParams(location.search).get("error_description") ?? "");
+  const [err, setErr] = useState(() => note || (new URLSearchParams(location.search).get("error_description") ?? ""));
   const [noAccount, setNoAccount] = useState(false);
   const [providers, setProviders] = useState<api.SignInOptions>({ google: false, azure: false, phone: false, saml: false });
   useEffect(() => {
@@ -214,8 +217,8 @@ function SignIn({ lang, start }: { lang: Lang; start?: StartPeek | null }) {
       // the session change takes it from here
     } catch (e) {
       const x = e as api.ApiError;
-      if (x.code === "bad_login") { setErr(L(B("That password doesn't match, or there's no account for this email yet.", "密码不正确，或该邮箱尚未注册。"))); setNoAccount(true); }
-      else if (x.code === "exists") { setErr(L(B("An account with this email already exists. Sign in instead.", "该邮箱已注册，请直接登录。"))); setMode("signin"); }
+      if (x.code === "bad_login") { setErr(L(B("That password doesn't match, or there's no account for this email yet. Invited by your team and never set a password? Choose Email me a code instead.", "密码不正确，或该邮箱尚未注册。如果您是受邀加入、还没设置过密码，请选择“改用邮箱验证码”。"))); setNoAccount(true); }
+      else if (x.code === "exists") { setErr(L(B("An account with this email already exists. Sign in with your password, or, if you were invited and never set one, choose Email me a code instead.", "该邮箱已注册。请用密码登录；如果您是受邀加入、还没设置过密码，请选择“改用邮箱验证码”。"))); setMode("signin"); }
       else if (x.code === "captcha") setErr(captchaMsg);
       else if (x.code === "weak") setErr(L(B("Pick a stronger password: at least 8 characters, not a common one.", "请设置更安全的密码：至少 8 位，避免常见密码。")));
       else setErr(x.message);
@@ -280,9 +283,9 @@ function SignIn({ lang, start }: { lang: Lang; start?: StartPeek | null }) {
       {step === "password" && (
         <p className="gate-sub gate-id"><span>{email.trim()}</span><button type="button" className="lnk" onClick={() => { setStep("email"); setErr(""); }}>{L(B("Edit", "修改"))}</button></p>
       )}
-      {step === "email" && (providers.google || providers.azure) && (
+      {step === "email" && ((providers.google && !mainland) || providers.azure) && (
         <div className="gate-sso">
-          {providers.google && <button type="button" className="sbtn line wide sso" disabled={busy} onClick={() => void withProvider("google")}><GoogleMark />{L(B("Continue with Google", "使用 Google 继续"))}</button>}
+          {providers.google && !mainland && <button type="button" className="sbtn line wide sso" disabled={busy} onClick={() => void withProvider("google")}><GoogleMark />{L(B("Continue with Google", "使用 Google 继续"))}</button>}
           {providers.azure && <button type="button" className="sbtn line wide sso" disabled={busy} onClick={() => void withProvider("azure")}><MicrosoftMark />{L(B("Continue with Microsoft", "使用 Microsoft 继续"))}</button>}
           <span className="gate-or">{L(B("or", "或"))}</span>
         </div>
@@ -753,7 +756,8 @@ function Onboard({ lang, email, agreedAtSignup = false, onCreated, onCancel }: {
 }
 
 /* After a password reset link: the recovery session is signed in, and the only thing it does first is set a new password. */
-function SetPassword({ lang, onDone, onCancel }: { lang: Lang; onDone: () => void; onCancel: () => void }) {
+/** A new password, after a reset link; or a first one, after an invite link (invited: "Skip for now" instead of signing out). */
+function SetPassword({ lang, onDone, onCancel, invited }: { lang: Lang; onDone: () => void; onCancel: () => void; invited?: boolean }) {
   const L = (x: Bi) => x[lang];
   const [a, setA] = useState("");
   const [b, setB] = useState("");
@@ -781,8 +785,8 @@ function SetPassword({ lang, onDone, onCancel }: { lang: Lang; onDone: () => voi
   return (
     <div className="gate-card">
       <div className="gate-bot"><GateBot /></div>
-      <h1>{L(B("Set a new password.", "设置新密码。"))}</h1>
-      <p className="gate-sub">{L(B("Use it the next time you sign in.", "下次登录时使用新密码。"))}</p>
+      <h1>{invited ? L(B("Welcome. Set a password.", "欢迎加入。请设置密码。")) : L(B("Set a new password.", "设置新密码。"))}</h1>
+      <p className="gate-sub">{invited ? L(B("You're signed in and joining the team. Set a password to sign in next time, or skip and sign in with a code from your email.", "您已登录并将加入团队。设置密码后，下次可直接用密码登录；也可以跳过，以后用邮箱验证码登录。")) : L(B("Use it the next time you sign in.", "下次登录时使用新密码。"))}</p>
       <form onSubmit={e => { e.preventDefault(); void save(); }}>
         <label className="sr" htmlFor="gate-newpw">{L(B("New password", "新密码"))}</label>
         <div className="pwrap">
@@ -792,14 +796,14 @@ function SetPassword({ lang, onDone, onCancel }: { lang: Lang; onDone: () => voi
         <label className="sr" htmlFor="gate-newpw2">{L(B("Type it again", "再次输入"))}</label>
         <input id="gate-newpw2" type={show ? "text" : "password"} autoComplete="new-password" value={b} onChange={e => setB(e.target.value)} placeholder={L(B("Type it again", "再次输入"))} />
         <button type="submit" className="sbtn ink wide" disabled={busy || !a || !b}>{busy ? "…" : L(B("Save and continue", "保存并继续"))}</button>
-        <button type="button" className="sbtn quiet wide" disabled={busy} onClick={onCancel}>{L(B("Cancel and sign out", "取消并退出"))}</button>
+        <button type="button" className="sbtn quiet wide" disabled={busy} onClick={onCancel}>{invited ? L(B("Skip for now", "暂时跳过")) : L(B("Cancel and sign out", "取消并退出"))}</button>
       </form>
       {err && <p className="gate-err" role="alert">{err}</p>}
     </div>
   );
 }
 
-type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "twostep"; factorId: string } | { k: "age" } | { k: "age_refused" } | { k: "sso"; email: string; method: string } | { k: "onboard"; email: string; back?: string; agreed?: boolean } | { k: "claim"; email: string; token: string; peek: StartPeek } | { k: "hq"; email: string; rows: HqRow[] } | { k: "partner"; email: string } | { k: "app"; s: CloudSession } | { k: "error"; msg: string }
+type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welcome" } | { k: "twostep"; factorId: string } | { k: "age" } | { k: "age_refused" } | { k: "sso"; email: string; method: string } | { k: "onboard"; email: string; back?: string; agreed?: boolean } | { k: "claim"; email: string; token: string; peek: StartPeek } | { k: "hq"; email: string; rows: HqRow[] } | { k: "partner"; email: string } | { k: "app"; s: CloudSession } | { k: "error"; msg: string }
   | { k: "mcp"; email: string; req: api.McpAuthRequest; rows: { id: string; name: string }[]; start: string };
 
 export function CloudRoot() {
@@ -819,6 +823,8 @@ export function CloudRoot() {
     }).catch(() => undefined);
   }, [start]);
   const [phase, setPhaseRaw] = useState<Phase>({ k: "loading" });
+  // what a spent or expired email link should tell the sign-in screen
+  const [linkNote, setLinkNote] = useState("");
   const booted = useRef(false);
   // A password reset link signs in with a recovery session: hold everything else until the new password is set.
   const recovering = useRef(false);
@@ -924,8 +930,24 @@ export function CloudRoot() {
     // a partner's link (?ref=) or plan box (?line=): kept before anything else reads the address (src/referral.ts)
     captureRef();
     captureMcpAuth();
-    const boot = () => { if (booted.current) return; booted.current = true; void open(new URLSearchParams(location.search).get("ws") || lastWs.get()); };
-    void api.getSession().then(s => (s ? boot() : setPhase({ k: "signin" })));
+    // An email link (an invite, a sign-in link) is redeemed first, so the session it carries is the one that opens.
+    const link = api.linkFromUrl().catch((): api.LinkResult => ({ kind: "none" }));
+    const boot = () => {
+      if (booted.current) return; booted.current = true;
+      void link.then(r => {
+        // someone who just accepted an invite has no password yet: offer one, then open (their invite is accepted there)
+        if (r.kind === "session" && r.type === "invite") { setPhase({ k: "welcome" }); return; }
+        if (r.kind === "session" && r.type === "recovery") { recovering.current = true; setPhaseRaw({ k: "recover" }); return; }
+        void open(new URLSearchParams(location.search).get("ws") || lastWs.get());
+      });
+    };
+    void link.then(async r => {
+      if (r.kind === "error") setLinkNote(/expired|otp|invalid|not found/i.test(`${r.code} ${r.message}`)
+        ? L(B("That email link was already used or has expired. Enter your email, then choose Email me a code instead, or sign in with your password.", "该邮件链接已被使用或已过期。请输入邮箱，然后选择“改用邮箱验证码”，或用密码登录。"))
+        : r.message || L(B("That email link didn't work. Sign in below.", "该邮件链接无效，请在下方登录。")));
+      const s = await api.getSession();
+      if (s) boot(); else setPhase({ k: "signin" });
+    });
     const sub = api.onAuth((s, event) => {
       if (event === "PASSWORD_RECOVERY" && s) { recovering.current = true; setPhaseRaw({ k: "recover" }); return; }
       if (s) boot(); else { recovering.current = false; booted.current = false; setPhase({ k: "signin" }); }
@@ -948,8 +970,9 @@ export function CloudRoot() {
   return (
     <Frame lang={lang} setLang={setLang}>
       {phase.k === "loading" && <div className="gate-card"><div className="gate-bot"><GateBot busy /></div><p className="gate-sub">{L(B("Opening your workspace…", "正在打开工作区…"))}</p></div>}
-      {phase.k === "signin" && <PlanFirst lang={lang}><SignIn lang={lang} start={start?.peek?.status === "ok" ? start.peek : null} /></PlanFirst>}
+      {phase.k === "signin" && <PlanFirst lang={lang}><SignIn lang={lang} start={start?.peek?.status === "ok" ? start.peek : null} note={linkNote} key={linkNote ? "note" : "plain"} /></PlanFirst>}
       {phase.k === "claim" && <ClaimStart lang={lang} email={phase.email} token={phase.token} peek={phase.peek} onDone={(id, n) => { setStart(null); void open(id, n); }} onSkip={() => { clearStart(); setStart(null); void open(lastWs.get()); }} />}
+      {phase.k === "welcome" && <SetPassword lang={lang} invited onDone={() => void open(lastWs.get())} onCancel={() => void open(lastWs.get())} />}
       {phase.k === "recover" && <SetPassword lang={lang} onDone={recovered} onCancel={() => { recovering.current = false; void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "sso" && (
         <div className="gate-card">

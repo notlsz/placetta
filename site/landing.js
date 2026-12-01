@@ -1605,7 +1605,7 @@ function renderTs(swap){
   const i = L(), g = document.getElementById("tsGrid");
   renderTsTabs(); g.classList.add("tq97g"); g.removeAttribute("role"); g.removeAttribute("aria-labelledby"); g.removeAttribute("tabindex");
   g.innerHTML = TS.map(x => `<figure class="tq97">
-    <span class="tq97lb"><img class="tq97l" src="${x.logo}" alt="${esc(x.alt[i])}" style="--lh:${Math.round(x.lh * .72)}px" loading="lazy" decoding="async" draggable="false"></span>
+    <span class="tq97lb"><img class="tq97l" src="${x.logo}" alt="${esc(x.alt[i])}" style="--lh:${Math.round(x.lh * .72)}px" decoding="async" draggable="false"></span>
     <p class="tq97r"><strong>${x.st[i]}</strong><small>${x.sl[i]}</small></p>
     <blockquote>\u201c${x.q[i]}\u201d</blockquote>
     <figcaption><span class="tsav" aria-hidden="true" style="background-image:url('${x.ph}')"></span><span><b>${x.n}</b><small>${x.rl[i]}</small>${x.mc ? `<small class="tsmc">${x.mc[i]}</small>` : ""}</span></figcaption>

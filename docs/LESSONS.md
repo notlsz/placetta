@@ -507,3 +507,26 @@ Why: the scripted sample set "ready" by hand instead of running the same checks 
 already does: request_filing_approval refuses on preflight errors). The test used a relative date for a calendar rule.
 Rules: "ready" is only ever said after the approval card's own checks pass (scripts/agent-flow-test.ts "ready means
 ready" runs them on every filing the sample calls ready). A test about a calendar month dates its rows inside the month.
+
+## 2026-12-01: invited people couldn't get in
+
+What happened: admin@placetta.com invited two people on Nov 19. Each opened the email and Supabase signed them in, yet
+neither joined the workspace. Opening the link again said it had expired, Create account said the email already had
+an account, and the password sign-in failed: the invite never set a password.
+Why: the app signs in with PKCE, so the auth library only takes a ?code= in the address. Supabase's invite email (and
+its admin sign-in link) sends people back with the session in the #fragment (the implicit flow), which a PKCE client
+refuses, keeping whatever session that browser already had. On a fresh browser the invitee landed signed out, with the
+one-time link already used; on the inviter's phone they landed in the inviter's own account.
+Rules: every email link the app sends must land on something src/cloud/api.ts linkFromUrl redeems: ?token_hash&type
+(our own invite email, from supabase/functions/team) or the #access_token fragment. A spent link says so on the
+sign-in screen and points to a code by email. An invite ends on a set-a-password step, so the person can sign in
+again. Test an auth email end to end on a browser that isn't signed in, and on one signed in as someone else.
+
+## 2026-12-01: the testimonial logos were cut off
+
+What happened: the logos over the four customer quotes showed with their tops cut off, worst on phones.
+Why: each logo kept a 22px bottom margin inside a fixed 32px box; centring the 48px it then needed pushed it 8px above
+the card, and on phones the swipe row (an overflow scroller) clips anything above it. The two university wordmarks
+also loaded lazily inside that scroller, so they were 0 wide until swiped to.
+Rules: a fixed-height box owns its spacing; nothing inside it carries a margin that can push it out. Check a row of
+logos with its children's boxes measured against the card (scripts or a quick getBoundingClientRect), at 375 and 1280.
