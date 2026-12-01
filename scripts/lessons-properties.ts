@@ -31,6 +31,7 @@ import { inDays, daysUntil } from "../src/time";
 import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE } from "../src/pricing";
 import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
+import { firstWorkspace } from "../src/plan/start";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
 type R = () => number;
@@ -178,6 +179,27 @@ const WORK_WORDS = ["file", "prepare", "fill", "submit", "send", "pay", "update"
 await forAll("instant: a request to do work, the business's own status or something that happened always goes to the model", r => { const q = pick(r, HITS.length ? HITS : LOOKUPS).replace(/[?？]$/, ""), w = pick(r, [...WORK_WORDS, ...MINE_WORDS, ...EVENT_WORDS]); return pick(r, [`${w} ${q}?`, `${q} ${w}?`, `${q}, ${w}?`]); }, q => instantLane(q, { home: "San Jose, CA", today }) === null || `answered "${q}" without the model`, N * 2);
 await forAll("instant: anything attached, long, on two lines or in two sentences goes to the model", r => { const q = pick(r, HITS.length ? HITS : LOOKUPS), k = int(r, 0, 3); return k === 0 ? { q, files: int(r, 1, 5) } : k === 1 ? { q: q + " " + words(r, 60), files: 0 } : k === 2 ? { q: q + "\n" + words(r, 3), files: 0 } : { q: `${words(r, 3)}. ${q}`, files: 0 }; }, ({ q, files }) => instantLane(q, { files, today }) === null || `answered ${show(q)} with ${files} files`);
 await forAll("instant: no text makes it throw", r => pick(r, [words(r, int(r, 0, 30)), digits(r, int(r, 0, 40)), "(".repeat(int(r, 0, 50)), "\u0000￿" + words(r, 2), "?".repeat(int(r, 0, 9)), String.fromCharCode(...Array.from({ length: int(r, 0, 40) }, () => int(r, 0, 0xFFFF)))]), q => { instantLane(q, { today }); return true; }, N * 2);
+
+// 2026-12-01: "what's left" took 20 seconds and a model call (the instant status answer, src/ownStatus.ts). PROVED on
+// the workspace a new account starts with, for every city and every kind of business the first screen offers.
+const STARTS = CITIES.flatMap(c => SELLS.map(k => { const [city, state] = c.split(", "); return { c, k: k.en, w: firstWorkspace({ what: k.en, city, state, lang: "en", months: 3 } as never).state }; }));
+const STATUS_QS = ["What do I still need to open?", "What's left?", "When do we open?", "还需要办什么？", "What do I still need to do?", "what's next"];
+forEvery("status: a new account's \"what's left\" is answered at once, with Home's own counts and nothing made up", STARTS, ({ c, k, w }) => {
+  for (const q of STATUS_QS) {
+    const r = instantLane(q, { ws: w, today });
+    if (!r) continue;                                            // handed to the model: allowed, never wrong
+    const t = r.text.en + "\n" + r.text.zh, list = todos(w, today), apps = w.apps.length, done = w.apps.filter(a => a.status === "approved").length;
+    if (r.kind !== "status" || r.sources.length) return `${c} ${k} "${q}": not a status answer`;
+    if (/undefined|NaN|\[object|\bnull\b|\b0 of 0\b/.test(t)) return `${c} ${k} "${q}": junk in the words: ${t.slice(0, 200)}`;
+    if (!/open/i.test(q) && !/开业/.test(q) && !new RegExp(`\\b${done} of ${apps} done\\b`).test(r.text.en)) return `${c} ${k} "${q}": the count isn't ${done} of ${apps}: ${r.text.en.slice(0, 120)}`;
+    if ((list.length > 0) !== /Next for you/.test(r.text.en)) return `${c} ${k} "${q}": the to-do list has ${list.length} but the answer ${/Next for you/.test(r.text.en) ? "names" : "names no"} next step`;
+    if (show(instantLane(q, { ws: w, today })) !== show(r)) return `${c} ${k} "${q}": two answers differed`;
+  }
+  return true;
+});
+forEvery("status: most of those questions are answered at once (so the property above tests something)", [STARTS.flatMap(x => STATUS_QS.map(q => instantLane(q, { ws: x.w, today }))).filter(Boolean).length / (STARTS.length * STATUS_QS.length)], share => share > 0.9 || `only ${(share * 100).toFixed(0)}% answered`);
+await forAll("status: one permit by name, a why, a request to do work or something that happened always goes to the model", r => { const x = pick(r, STARTS), a = pick(r, x.w.apps); return { w: x.w, q: pick(r, [`What's left on the ${a.name.en}?`, `What do I still need for the ${a.name.en.toLowerCase()}?`, `${a.name.zh}还差什么？`, "What's left on the business license?", "Do I still need a seller's permit?", "Why are we still waiting on what's left?", "How do I finish what's left?", "Prepare what's left.", "Go ahead and file what's left", "把圣何塞店的开业日期改到 2027 年 4 月 15 日。", "Move our opening date to April 15.", "Set the opening date to May 1", "Push the opening date back two weeks", "Opening date: June 1", "把开业时间推迟两周", "The city rejected it. What's left?", "I received a notice, what do I still need to do?", `What do I still need to open?\n${words(r, 3)}`]) }; }, ({ w, q }) => instantLane(q, { ws: w, today }) === null || `answered "${q}" without the model`, N * 2);
+forEvery("status: with no workspace, an empty one, or a store nobody has planned, the model takes it", [undefined, { ...STARTS[0].w, apps: [] }, { ...STARTS[0].w, stores: [{ ...STARTS[0].w.stores![0], apps: [] }, { ...STARTS[0].w.stores![0], id: "s2", name: { en: "Second store", zh: "第二家店" }, apps: [] }] }], w => instantLane("What do I still need to open?", { ws: w as never, today }) === null || "answered without the permits to answer from");
 
 /* ------------------------------------------------------------------------------------------------------------------
    Invariants the code leans on without saying so

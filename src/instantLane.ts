@@ -13,11 +13,15 @@
 import type { Bi } from "./bi";
 import { groundedAnswer } from "./answer";
 import type { Cite } from "./sources";
+import type { Workspace } from "./model";
+import { asksOwnStatus, ownStatus } from "./ownStatus";
 
-export type Instant = { text: Bi; sources: Cite[]; forms: string[] };
+/** kind: "about" her own description, "lookup" the library's answer, "status" the business's own standing. texts: the
+ *  answer's paragraphs when it has more than one (text is the same words joined). */
+export type Instant = { text: Bi; sources: Cite[]; forms: string[]; kind: "about" | "lookup" | "status"; texts?: Bi[] };
 
 /** Work, not a question: the model's (prepare, file, fill, send, change something, compare, plan, a job to carry on). */
-const WORK = /\b(file|prepare|fill|submit|apply for|send|email|draft|write|start|set up|register (us|me|the)|renew (it|them|the|our|my)|update|change|add|remove|upload|pay|book|schedule|call|text|compare|plan|map|open (a|another|our|my)|continue|carry on|go ahead|do it|approve)\b|\(job [^)]+\)|^\/|帮我|替我|请(准备|提交|填写|办理|申请|发送|更新|修改|添加|安排|预约)|准备好|去办|提交|填写|申报|续期一下|对比|规划|继续/i;
+const WORK = /\b(file|prepare|fill|submit|apply for|send|email|draft|write|start|set up|register (us|me|the)|renew (it|them|the|our|my)|update|change|add|remove|upload|pay|book|schedule|call|text|compare|plan|map|open (a|another|our|my)|continue|carry on|go ahead|do it|approve|move|push (back|out|up)|postpone|delay|reschedule|set|cancel|delete|switch|mark|make (it|that|the))\b|\(job [^)]+\)|^\/|帮我|替我|改|调整|推迟|提前|延期|取消|删除|添加|新增|设(为|置|成)|请(准备|提交|填写|办理|申请|发送|更新|修改|添加|安排|预约)|准备好|去办|提交|填写|申报|续期一下|对比|规划|继续/i;
 /** About this business's own filings ("my", "our", "status", "where are we"): the workspace's state, which the model reads. */
 const MINE = /\b(my|our|we|us|status|progress|so far|still need|what'?s next|where (are|is|do) (we|things|it))\b|我的|我们|进度|还需要|还差|下一步|办到哪/i;
 
@@ -34,15 +38,54 @@ const ABOUT_SAY: Bi = {
   zh: "我负责办好并维护门店的执照、许可和登记：根据各机构官网梳理每家门店需要办什么，用您的资料填好官方表格，经您批准后提交，跟进机构进度，并跟踪每一次续期。未经您同意，绝不提交、付款或发送。\n\n可以试试“开业还需要办什么？”或“准备下一份申请。”",
 };
 
-/** The library's own answer to a requirement question, or null when the model should take it. */
-export function instantLane(text: string, o: { home?: string; today?: string; files?: number; turns?: number } = {}): Instant | null {
+/* "What do I still need to open?", "When do we open?", "还需要办什么": the most asked question of all, and its answer is
+   already in the workspace. Home shows it; src/ownStatus.ts says it from the same functions (the to-do list, the
+   opening estimate), so the words can't disagree with the screens, and no model is called. Fail closed:
+     - only with the workspace in hand, and only when every store it speaks for has permits mapped (strict);
+     - never a question that names one permit ("what's left on the health permit?"): the general list is a worse
+       answer to that than the model's, which reads that application;
+     - never "why" or "how": those want an explanation, not the standing. */
+const WHY = /\b(why|how come|how do|how can|how should|explain|what happened|what went)\b|为什么|为何|怎么(会|办|回事)|如何/i;
+const GENERIC = new Set(["permit", "permits", "license", "licence", "licenses", "licences", "application", "applications", "registration", "certificate", "business", "city", "county", "state", "department", "public", "general", "store", "retail", "annual", "form", "with", "from", "your", "that", "this", "need", "still", "open", "opening", "when", "what", "have", "does", "will", "left", "next"]);
+const words = (t: string) => t.toLowerCase().split(/[^a-z]+/).filter(x => x.length > 3 && !GENERIC.has(x));
+/** Does the question name one of the business's permits? Words a store's own name or address has don't count ("San
+ *  Jose" is in the store and in "San Jose business tax certificate" alike). */
+const ONE_PERMIT = /\b(permit|licen[cs]e|certificate|registration|application|filing|inspection|plan check|plan review|form|ein|llc|insurance)\b/i;
+function namesPermit(w: Workspace, q: string): boolean {
+  // one permit in the singular ("the business license", "a seller's permit") is a question about that one; "my
+  // permits" and "which licenses" are about all of them
+  if (ONE_PERMIT.test(q)) return true;
+  const place = new Set((w.stores ?? []).flatMap(s => [...words(s.name.en), ...words(s.address ?? "")]));
+  const asked = new Set(words(q));
+  const zhStem = (n: string) => n.replace(/[（(].*$/, "").replace(/(申请|登记|许可证|许可|执照|证书|证)$/, "");
+  return w.apps.some(a => words(a.name.en).some(x => !place.has(x) && asked.has(x)) || (zhStem(a.name.zh).length >= 2 && q.includes(zhStem(a.name.zh))));
+}
+/** It asks: a question mark, or a question's opening word. "把开业日期改到 4 月 15 日。" and "Move our opening date to April 15."
+ *  name the opening date too, and they are orders (the dry evaluation caught the first one being answered with the
+ *  standing, 2026-12-01). */
+const ASKS = /[?？]\s*$|^(what|when|where|which|how (many|much|long|far|soon)|do|does|did|is|are|am|can|could|will|would|should|have|has)\b|吗|呢|什么|哪|几时|多少|何时|多久|还(需要|差|要|有)|剩下/i;
+function statusLane(q: string, w: Workspace, today: string): Instant | null {
+  if (!asksOwnStatus(q) || !ASKS.test(q) || WHY.test(q) || !w.apps?.length || namesPermit(w, q)) return null;
+  let s: ReturnType<typeof ownStatus> = null;
+  try { s = ownStatus(w, q, today, { strict: true }); } catch { return null; }
+  if (!s || !s.text.length) return null;
+  return { kind: "status", text: { en: s.text.map(t => t.en).join("\n\n"), zh: s.text.map(t => t.zh).join("\n\n") }, texts: s.text, sources: [], forms: [] };
+}
+
+/** The library's own answer to a requirement question, the workspace's own answer to "what's left", or null when the
+ *  model should take it. ws: the business's workspace, for the status answer (without it only lookups are answered). */
+export function instantLane(text: string, o: { home?: string; today?: string; files?: number; turns?: number; ws?: Workspace } = {}): Instant | null {
   const q = (text ?? "").trim();
   if (!q || q.length > 220 || /\n/.test(q)) return null;         // one short question
   if ((o.files ?? 0) > 0) return null;                            // something attached is for the model to read
-  if (ABOUT.test(q)) return { text: ABOUT_SAY, sources: [], forms: [] };
-  if (!oneQuestion(q) || WORK.test(q) || MINE.test(q) || EVENT.test(q)) return null;
+  if (ABOUT.test(q)) return { kind: "about", text: ABOUT_SAY, sources: [], forms: [] };
+  if (!oneQuestion(q) || WORK.test(q) || EVENT.test(q)) return null;
+  if (o.ws) { const own = statusLane(q, o.ws, o.today ?? new Date().toISOString().slice(0, 10)); if (own) return own; }
+  // a question about the business's own standing that the status answer left alone (it names one permit, asks why,
+  // or there's no workspace in hand) is the model's, never the library's general answer about that form
+  if (MINE.test(q) || asksOwnStatus(q)) return null;
   let g: ReturnType<typeof groundedAnswer> = null;
   try { g = groundedAnswer(q, { home: o.home, today: o.today }); } catch { return null; }
   if (!g || !g.sure || !g.sources.length) return null;            // sure, and with the agency's page to show for it
-  return { text: g.text, sources: g.sources, forms: g.forms };
+  return { kind: "lookup", text: g.text, sources: g.sources, forms: g.forms };
 }

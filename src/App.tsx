@@ -656,7 +656,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       // answer at once; the server run ends on the same answer without a model call, and that reply is what's kept.
       if (cloud && !api.PREVIEW && !resumeId && "text" in req && m) {
         const w0 = wsRef.current, home = ((w0.stores ?? []).find(x => x.stage === "opening") ?? w0.stores?.[0])?.address;
-        const hit = instantLane(req.text, { home });
+        const hit = instantLane(req.text, { home, ws: w0, today: daysFromNow(0) });
         if (hit) onEvent({ type: "draft", text: hit.text[lang] });
       }
       // In an account the agent works on the server, so it carries on if the app is closed.

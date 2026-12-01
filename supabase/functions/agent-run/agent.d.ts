@@ -199,5 +199,6 @@ export declare const GRADER_SAMPLE_RATE: number;
 // Law watch (src/lawWatch.ts): the weekly check's finding as a candidate for the Placetta team's queue
 export type LawCandidate = { origin: "register" | "sweep" | "odelia"; workspace_id?: string | null; jurisdiction: string; forms: string[]; source_url: string | null; source_label: string | null; title: string; excerpt: string | null; published: string | null; dedupe: string };
 export declare function fromWatch(workspaceId: string, runId: string, said: string, where: string): LawCandidate | null;
-/** The instant lane (src/instantLane.ts): the library's own answer to a lookup question, or null for the model. */
-export declare function instantLane(text: string, o?: { home?: string; today?: string; files?: number }): { text: { en: string; zh: string }; sources: unknown[]; forms: string[] } | null;
+/** The instant lane (src/instantLane.ts): the library's own answer to a lookup question, or the workspace's own
+ *  standing ("what's left", "when do we open") when ws is given, or null for the model. */
+export declare function instantLane(text: string, o?: { home?: string; today?: string; files?: number; ws?: unknown }): { text: { en: string; zh: string }; sources: unknown[]; forms: string[]; kind: "about" | "lookup" | "status" } | null;

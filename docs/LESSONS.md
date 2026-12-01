@@ -593,9 +593,9 @@ the calendar; proved by building before and after and comparing all 13,083 files
 content, run npm run guides and commit scripts/guides-dates.json (CI fails if it is stale). A file kept inside a
 generated folder (the guides' social card) moves out of it (scripts/guides-og.png). Before untracking a generated
 folder, look for what else is kept in it, and for today's date in what it writes.
-Later the same day the founder asked for the guide pages back in the repo, and they are committed again (the same
-bytes as before). The deploy still rebuilds them on the pinned day. dist-single, the stores check bundle and the stray
-images stay out.
+The guide pages went back into the repo for an hour the same day and came out again: the founder's rule is that they
+stay out unless the copy in the repo helps search, and it can't (the deploy builds the pages crawlers read; in six
+weeks they drew 34,183 views, page_stats). Before reversing a deletion, say what the thing does where it is.
 
 ## 2026-12-01: one failed download turned CI red and held back the server
 
@@ -605,3 +605,18 @@ skips the functions deploy, so the server kept the old code until the next green
 Rules: a test's own downloads retry (curl --retry 6 --retry-all-errors, scripts/e2e/infra.ts). When CI is red, read the
 failed job's log before the code: the public API serves it without a token
 (/repos/notlsz/placetta/actions/jobs/<id>/logs). A job that fails in seconds failed on setup, not on the change.
+
+## 2026-12-01: "what's left" took 20 seconds and a model call
+
+What happened: the question owners ask most ("What do I still need to open?", "When do we open?") went to the model
+on a live workspace, about 20 seconds and $0.11, for an answer Home already shows.
+Why: the sample's agent answered it from the workspace (fromWorkspace); the live agent had only an instruction to.
+Rules: the answer lives in one shared module (src/ownStatus.ts), built from the functions Home calls, and the instant
+lane gives it with no model call: about a millisecond, the same words every time. It fails closed: one permit by name,
+a why, work, something that happened, or a store with nothing mapped goes to the model. A question about the
+business's own standing never falls through to the library's general answer about a form. Proved on the workspace a
+new account starts with, for every city and kind of business (test:lessons "status:").
+Before it shipped, the dry evaluation caught "把圣何塞店的开业日期改到 2027 年 4 月 15 日。" (an order to move the
+opening date) being answered with the standing: it names the opening date and no word in it read as work. The status
+answer now needs a question, and moving, setting, delaying and cancelling are work. Run the 60 evaluation cases
+(npm run eval:live -- --dry) before pushing any change to what the instant lane takes.
