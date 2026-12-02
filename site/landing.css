@@ -3986,3 +3986,82 @@ img,video{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:
    spacing and the logo sits inside it; the logos load at once, so the university wordmarks aren't 0 wide off-screen. */
 body .tq97lb{height:32px;margin-bottom:16px;align-items:center;overflow:visible}
 body .tq97lb .tq97l,body .tq97lb .tq97l[src$=".svg"]{margin:0!important}
+
+/* ===== Dec 1: the sample plan, redesigned (founder: "like Anthropic, OpenAI") =====
+   One white card on the page's own ground, not two cards overlapping on grid paper. The plan on the left, the
+   timeline and Odelia's steps in a quiet tinted panel on the right. One ink color carries progress: the timeline's
+   bars go from pale to ink as they're approved, and the status words keep their muted colors. Dates in the body face,
+   not monospace. No grid, no photo, no floating toast, no extra boxes inside the panel. Last in the file on purpose:
+   it settles every earlier layer of this card. */
+html body .vdemo .sample{max-width:1120px!important;width:100%!important;margin:0 auto!important}
+html body #vcard.vcard{height:auto!important;padding:0!important;border:0!important;border-radius:22px!important;clip-path:none!important;overflow:visible!important;
+  background:#fff!important;box-shadow:0 0 0 1px rgba(15,27,51,.07),0 1px 2px rgba(15,27,51,.04),0 48px 96px -48px rgba(15,27,51,.30)!important}
+html body #vcard::before,html body #vcard::after,html body #vcard .vph,html body #vcard .vprog,html body #vcard .vfl{display:none!important}
+html body #vcard .astage{position:relative!important;left:auto!important;right:auto!important;top:auto!important;width:100%!important;transform:none!important;margin:0!important}
+html body #vcard .app::before,html body #vcard .app::after{display:none!important}
+html body #vcard .app{position:relative;width:auto!important;max-width:none!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:28px 28px 28px 32px!important}
+html body #vcard .atop{display:flex;align-items:center;gap:14px;padding:0 64px 0 0!important;margin:0 0 22px!important;border:0!important}
+html body #vcard .alogo{width:40px!important;height:40px!important;border-radius:10px!important}
+html body #vcard .aid b{display:flex;align-items:center;gap:10px;font-size:16px!important;font-weight:600!important;letter-spacing:-.01em;color:var(--ink)}
+html body #vcard .atag{font-size:12px!important;font-weight:500!important;color:var(--ink2)!important;background:#F2F4F7!important;border:0!important;border-radius:6px!important;padding:3px 8px!important}
+html body #vcard .aid small{display:block;margin-top:3px;font-size:13px!important;color:var(--ink2)!important}
+html body #vcard .atabs{display:none!important}
+html body #vcard .abody{display:grid!important;grid-template-columns:minmax(0,1fr);gap:28px!important}
+@media (min-width:900px){html body #vcard .abody{grid-template-columns:minmax(0,1fr) 360px!important;gap:32px!important}}
+html body #vcard .alist{padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body #vcard .aask{display:flex;align-items:center;gap:12px;min-height:50px;margin:0 0 24px!important;padding:6px 6px 6px 18px!important;border-radius:14px!important;
+  background:#F6F7F9!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(15,27,51,.06)!important;font-size:15px!important;color:var(--ink)!important}
+html body #vcard .aask .asend{width:36px!important;height:36px!important;border-radius:10px!important;background:var(--ink)!important}
+html body #vcard .ahead{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px!important}
+html body #vcard .ahead b{font-size:14px!important;font-weight:600!important;color:var(--ink)}
+html body #vcard .ahead em{font-style:normal;font-size:13px!important;color:var(--ink2)!important;font-variant-numeric:tabular-nums}
+html body #vcard .aprog{height:4px!important;border-radius:4px!important;background:#EEF0F4!important;margin:0 0 10px!important;overflow:hidden}
+html body #vcard .aprog i{background:var(--ink)!important;border-radius:4px!important}
+html body #vcard .arow{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;gap:16px;padding:11px 12px!important;margin:0 -12px!important;border-radius:10px!important;background:transparent!important;border:0!important}
+html body #vcard .arow.cur{background:#F6F7F9!important}
+html body #vcard .arow .n{font-size:14.5px!important;font-weight:500!important;color:var(--ink)!important;line-height:1.35}
+html body #vcard .arow .a{margin-top:2px;font-size:12.5px!important;color:var(--ink2)!important;line-height:1.4}
+html body #vcard .arow .adt{font-family:inherit!important;font-size:inherit!important;letter-spacing:0!important;font-variant-numeric:tabular-nums;color:var(--muted,#8A92A3)!important;margin-left:10px}
+html body #vcard .arow .aw{display:none!important}
+html body #vcard .asx{padding:0!important;background:none!important;border:0!important;font-size:13px!important;font-weight:500!important;white-space:nowrap}
+html body #vcard .aside{display:flex!important;flex-direction:column;gap:22px!important;position:relative!important;left:auto!important;top:auto!important;width:auto!important;margin:0!important;
+  padding:24px!important;border-radius:16px!important;border:0!important;background:#F6F7F9!important;box-shadow:none!important}
+@media (max-width:899px){html body #vcard .aside{display:none!important}}
+html body #vcard .proj small{display:block;font-size:12.5px!important;color:var(--ink2)!important}
+html body #vcard .proj strong{display:block;margin:6px 0 4px;font-family:var(--serif);font-weight:300!important;font-size:40px!important;line-height:1;letter-spacing:-.02em;color:var(--ink)}
+html body #vcard .proj em{font-style:normal;font-size:12.5px!important;color:var(--ink2)!important}
+html body #vcard .gantt{position:relative;display:flex;flex-direction:column;gap:7px;padding:30px 0 0!important;background:none!important}
+html body #vcard .gl{position:relative;height:6px!important;border-radius:6px!important;background:rgba(15,27,51,.06)!important}
+html body #vcard .gl i{position:absolute;top:0;bottom:0;border-radius:6px!important;transition:background-color .4s ease}
+html body #vcard .gaxis{display:flex;justify-content:space-between;margin-top:10px;font-size:11.5px;color:var(--muted,#8A92A3);font-variant-numeric:tabular-nums}
+html body #vcard .today{top:22px!important;bottom:22px;width:1px!important;background:rgba(15,27,51,.45)!important}
+html body #vcard .today::before{top:-22px!important;padding:2px 8px!important;border-radius:6px!important;background:var(--ink)!important;color:#fff;font-size:11px!important;font-weight:500;box-shadow:none!important}
+html body #vcard .risk{display:flex;align-items:flex-start;gap:10px;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:13px!important;line-height:1.5;color:var(--ink2)!important}
+html body #vcard .risk svg{flex:none;margin-top:3px}
+html body #vcard .risk svg *{stroke:var(--ink2)}
+html body #vcard .vsteps{padding:20px 0 0!important;border-radius:0!important;background:none!important;box-shadow:none!important;border-top:1px solid rgba(15,27,51,.07)}
+html body #vcard .vstm{padding:22px 0 0!important;margin-top:18px}
+html body #vcard .vsteps li{font-size:13.5px!important;gap:10px!important}
+html body #vcard .vsteps li i{width:15px!important;height:15px!important;border-radius:4px!important}
+html body #vcard .vsteps li.d i{border-color:var(--ink)!important;background-color:var(--ink)!important}
+html body #vcard .vsteps li.w i{border-color:var(--ink2)!important;background:#fff!important}
+html body #vcard .vpk{margin-top:6px;padding:12px 12px 12px 14px!important;border-radius:12px!important;background:#fff!important;box-shadow:0 0 0 1px rgba(15,27,51,.07)!important}
+html body #vcard .vok{border-radius:8px!important;background:var(--ink)!important;padding:7px 12px!important}
+html body #vcard .vsteps.ok .vok{background:none!important;color:#2F7A4C!important;padding:7px 4px!important}
+html body #vcard .vsteps.ok .vok svg{display:block}
+html body #vcard .vsteps.ok .vok svg *{stroke:#2F7A4C!important}
+html body #vcard .vctl{position:absolute!important;top:26px!important;right:24px!important;bottom:auto!important;left:auto!important;z-index:4;display:flex;gap:2px}
+html body #vcard .vctl button{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;border-radius:10px!important;background:transparent!important;color:var(--ink2)!important;border:0!important;box-shadow:none!important}
+html body #vcard .vctl button:hover{background:#F2F4F7!important;color:var(--ink)!important}
+html body #vcard .vctl svg{filter:none!important}
+@media (max-width:767px){
+  html body .vdemo .sample{max-width:none!important}
+  html body #vcard.vcard{border-radius:18px!important}
+  html body #vcard .app{padding:20px 18px 22px!important}
+  html body #vcard .atop{padding-right:76px!important;margin-bottom:18px!important}
+  html body #vcard .vctl{top:18px!important;right:12px!important}
+  html body #vcard .aask{font-size:14.5px!important;margin-bottom:20px!important}
+  html body #vcard .arow .adt{display:block;margin:2px 0 0!important}
+}
+html body #vcard .gaxis,html body #vcard .gaxis span{font-family:inherit!important;letter-spacing:0!important}
+html body #vcard #appRows{display:flex;flex-direction:column;gap:2px}

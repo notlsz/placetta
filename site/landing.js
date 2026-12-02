@@ -479,7 +479,8 @@ function paintSteps(){
     const b = el.querySelector(".vok span"); if (b) b.textContent = t(filed ? "vs.okd" : "f2.ok");
     el.classList.toggle("ok", filed); el.classList.toggle("on", landed); });
 }
-const GC = {q:"#E2E7EE",r:"#E9C47F",d:"#7399C6",b:"#E8B4AA"};
+// one ink, light to dark as a row moves (Dec 1 redesign): queued and waiting pale, in review mid, approved ink
+const GC = {q:"rgba(15,27,51,.10)",r:"#8C9BB3",d:"#1B2B48",b:"rgba(15,27,51,.10)"};
 /* how it works (Oct 18): card 1 shows the sample plan's first rows with their dates and status; card 3 a month of renewals */
 function renderHow(){
   const i = L(), pl = document.getElementById("hwPlan"), cal = document.getElementById("hwCal");
