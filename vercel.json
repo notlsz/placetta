@@ -23,7 +23,7 @@
     },
     {
       "source": "/customers",
-      "destination": "/index.html"
+      "destination": "/customers.html"
     },
     {
       "source": "/pricing",
