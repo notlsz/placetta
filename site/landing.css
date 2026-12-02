@@ -4080,8 +4080,15 @@ body #case .tq97r strong{color:var(--tq-ink)!important}
    shop's sign reads the right way round). No navy wash, blur or color filter over the film; the words keep a soft
    shadow so they read on it. Three checkable facts sit under the form. */
 html body .hero>svg{display:none!important}
-html body .hero .hvid{filter:none!important;opacity:1!important;transform:scaleX(-1)!important}
-html body .hero::before,html body .hero::after{background:none!important;opacity:0!important}
+html body .hero .hvid{filter:none!important;opacity:1!important;transform:scaleX(-1)!important;image-rendering:auto}
+/* (Dec 1, later: "too blurry" and "hard to read") the film is 1600 by 900 at under 1 Mbps, so seen bare it looks soft
+   and the words fight its bright windows. A dark scrim over it, no blur and no color: even over the whole film, and
+   deeper behind the words. Bare film stays bare everywhere else on the page. */
+html body .hero::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none;opacity:1!important;
+  background:linear-gradient(90deg,rgba(6,12,24,.78) 0%,rgba(6,12,24,.62) 38%,rgba(6,12,24,.40) 70%,rgba(6,12,24,.34) 100%)!important}
+html body .hero::before{display:none!important}
+html body .hero .hin{z-index:2}
+@media (max-width:1023px){html body .hero::after{background:rgba(6,12,24,.62)!important}}
 html body .hero h1,html body .hero .hsub,html body .hero .hsubm,html body .hero .hbot p{text-shadow:0 1px 2px rgba(0,0,0,.35),0 2px 24px rgba(0,0,0,.35)!important}
 html body .hero .htr{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 html body .hero .htr li{display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.4;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5),0 2px 16px rgba(0,0,0,.4)}
