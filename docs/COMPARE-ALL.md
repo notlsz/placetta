@@ -426,8 +426,9 @@ On a phone the tea house card is 833px (it was 1,317) and the page 10,190px with
 What code cannot lift, and who can:
 - Proof 6 to 9: measured results from named customers (Anthropic shows "40 hours to 2 minutes" beside a logo). The
   first real filing gives the first number. Founder.
-- Trust 7 to 9: a SOC 2 report, and SSO, SCIM and roles live, not only built (docs/ENTERPRISE.md: "Nothing here is
-  live yet"). Founder setup.
+- Trust 7 to 9: a SOC 2 report (an auditor's, not ours to write), and single sign-on. Checked in production Dec 2:
+  roles, the audit export and SCIM are on; SAML is not (Supabase Free plan; it needs Pro) and neither Google nor
+  Microsoft sign-in is configured. Founder: the plan, and the two OAuth clients.
 - CTA 8 to 9: a real demo booking in place of the mailto. Needs a calendar link.
 - Not added: "partnering with Anthropic" and "partnering with Nvidia". No agreement is on file; the page states only
   what can be shown to a reporter who calls.

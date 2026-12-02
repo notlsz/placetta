@@ -2,7 +2,16 @@
 
 What is built in this repository for enterprise customers, how each piece works, what the founder still has to set up, and what the landing and trust pages may say about each one today. Written 2026-10-22.
 
-**Nothing here is live yet.** Everything below is built and tested in this repository (database tests, function tests, the end-to-end suite), but production runs it only after the founder applies `supabase/migrations/20261022000000_enterprise_access.sql` and deploys the changed functions ([Deploy](#deploy)). Until then the trust page labels for these items are "Rolling out" or "In progress", never "In place".
+**What is live, checked in production on 2026-12-02** (the project's applied migrations, deployed functions and auth
+tables, read through Supabase): the access migration `20261022000000_enterprise_access.sql` is applied, with
+`mcp_oauth`, `webhook_connector` and `workspace_retention`; the `sso`, `scim`, `team` and `mcp` functions are deployed.
+So roles, the audit trail and its export, SCIM's endpoint, domain verification and retention per workspace are on.
+
+**Not on:** SAML single sign-on. The Supabase organization is on the Free plan and SAML needs Pro; no SAML provider is
+registered. Google and Microsoft sign-in: every account in production signs in by email today, so neither provider is
+configured (each needs its own OAuth client, entered by the founder). Until one of them is on, the product has no
+single sign-on to offer, and no page may say it does. This paragraph replaces "Nothing here is live yet" (written
+2026-10-22, before the migrations were applied).
 
 | Item | Built and tested | Founder setup before a customer can use it |
 | --- | --- | --- |
