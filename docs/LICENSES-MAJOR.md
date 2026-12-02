@@ -5,7 +5,7 @@ States, Mexico, South America, European Union, United Kingdom, Canada's most exp
 
 ## What is in
 
-`src/licenses/major.ts`: 14 licenses, 17 sentences. 11 are United States federal licenses, 13 sentences, each quoted from the Code of Federal
+`src/licenses/major.ts`: 20 licenses, 23 sentences. 11 are United States federal licenses, 13 sentences, each quoted from the Code of Federal
 Regulations on ecfr.gov and found there on 2026-12-02. The nightly re-read includes them.
 
 | License | Rule quoted |
@@ -32,8 +32,10 @@ specialist should review a license like this before it is filed.
 
 ## What is not in, said plainly
 
-- **The state layer.** A money transmitter needs a license in each state it serves; a bar needs a state liquor
-  license. None of the state rules, bonds or fees is verified yet.
+- **Most of the state layer.** A money transmitter needs a license in each state it serves. Six states are in, each
+  from its statute or its regulator's page (Florida, Texas, Washington, Minnesota, Nevada, Ohio), and answer only when
+  the question names the state. California's and New York's pages refuse automated readers and need a browser read;
+  the other 42 states are not started. No state's bond, net worth or fee is verified. State liquor licenses: none.
 - **Fees, timelines and net-worth or bond amounts** for every entry: no sentence quoted yet, so none is stated.
 - **The forms line by line** (FinCEN Form 107, FDA's FURLS screens, ATF Form 7). Odelia can prepare from the
   business facts and track; she cannot yet fill these forms the way she fills the 1,028 mapped ones.

@@ -660,6 +660,9 @@ const renderTea = caseUI(TEA, {tabs: "teaTabs", body: "teaBody", logo: "teaLogo"
 function renderBel(anim){ showTea(); renderCases(anim); renderTea(anim); }
 
 /* ============ proof band: claims only behind their PROOF flag; otherwise facts true by construction ============ */
+/* Dec 2: six states' money transmitter licenses are in the library; the card says which part is quoted and which is not */
+Object.assign(T.en, {"by.c2r0": "Florida, Texas and 4 more states", "by.c2r0d": "Quoted", "by.c2r1": "The other 44 states"});
+Object.assign(T.zh, {"by.c2r0": "佛罗里达、得克萨斯等 6 个州", "by.c2r0d": "已引原文", "by.c2r1": "其余 44 个州"});
 /* Dec 2: the hero speaks to Chinese brands going abroad (the founder's reviewer: "the hero speaks to US shop openers
    while you're now selling to Chinese brands going abroad") */
 Object.assign(T.en, {"hero.h1": "Your brand is going abroad.<br><em>Your licenses aren't.</em>", "hero.sub": "Odelia, Placetta's AI agent, finds every license your brand needs to open in a new country, prepares each one in the local language, and files it when you approve. In English and Chinese.", "hero.subm": "Odelia gets every license your brand needs to open abroad. You approve.", "does.h": "Everything else Odelia does.", "trust.cl": "Built on Claude, Anthropic's AI model"});

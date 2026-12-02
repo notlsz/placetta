@@ -17340,13 +17340,73 @@
   "context": "istration: requirements, exemptions, and purpose. ( a) requirement to register. any person who engages in the united states in the business of manufacturing or exporting or temporarily importing defense articles, or furnishing defense services, is required to register with the directorate of defense trade controls under § 122.2. for the purpose of this subchapter, engaging in such a business "
  },
  {
+  "id": "major:us-fl-mt",
+  "read": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0500-0599/0560/Sections/0560.125.html",
+  "quote": "A person may not engage in the business of a money services business or deferred presentment provider in this state unless the person is licensed or registered, or exempted from licensure or registration under this chapter.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2056252c919c330f",
+  "context": "pter f.s. 560.125 560.125 unlicensed or unregistered activity; penalties. — (1) a person may not engage in the business of a money services business or deferred presentment provider in this state unless the person is licensed or registered, or exempted from licensure or registration under this chapter. a deferred presentment transaction conducted by a person not authorized to cond"
+ },
+ {
+  "id": "major:us-tx-mt",
+  "read": "https://www.dob.texas.gov/money-services-businesses",
+  "quote": "A money services business that conducts currency exchange or money transmission activities as defined by Chapter 152 of the Texas Finance Code must be licensed by the Department.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "1e431e7eea4b1288",
+  "context": "nformation breadcrumb money services businesses money services businesses image a money services business that conducts currency exchange or money transmission activities as defined by chapter 152 of the texas finance code must be licensed by the department. however, a licensed money service business (msb) may appoint authorized delegat"
+ },
+ {
+  "id": "major:us-wa-mt",
+  "read": "https://lawfilesext.leg.wa.gov/law/RCW/RCW%20%2019%20%20TITLE/RCW%20%2019%20.230%20%20CHAPTER/RCW%20%2019%20.230%20.030.htm",
+  "quote": "A person may not engage in the business of money transmission, or advertise, solicit, or hold itself out as providing money transmission, unless the person is:",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "1da639d508c24441",
+  "context": "﻿ pdf rcw 19.230.030 money transmitter license required. (1) a person may not engage in the business of money transmission, or advertise, solicit, or hold itself out as providing money transmission, unless the person is: (a) licensed as a money transmitter under this chapter; (b) an authorized deleg"
+ },
+ {
+  "id": "major:us-mn-mt",
+  "read": "https://www.revisor.mn.gov/statutes/cite/53B.36",
+  "quote": "A person is prohibited from engaging in the business of money transmission, or advertising, soliciting, or representing that the person provides money transmission, unless the person is licensed under this chapter.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "f0cb260622c94cda",
+  "context": "ecent history 2023 53b.36 new 2023 c 57 art 3 s 23 53b.36 license required. (a) a person is prohibited from engaging in the business of money transmission, or advertising, soliciting, or representing that the person provides money transmission, unless the person is licensed under this chapter. (b) paragraph (a) does not apply to: (1) a person that is an authorized delegat"
+ },
+ {
+  "id": "major:us-nv-mt",
+  "read": "https://www.leg.state.nv.us/NRS/NRS-671.html",
+  "quote": "A person shall not engage in the business of money transmission or advertise, solicit or hold himself, herself or itself out as providing money transmission unless the person:",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "9a14f67007d68edd",
+  "context": "g licensed or authorized delegate and regardless of location or method used. 1. a person shall not engage in the business of money transmission or advertise, solicit or hold himself, herself or itself out as providing money transmission unless the person: (a) has been issued a license pursuant to this chapter; or (b) is an authorized"
+ },
+ {
+  "id": "major:us-oh-mt",
+  "read": "https://codes.ohio.gov/ohio-revised-code/section-1315.02",
+  "quote": "shall receive, directly or indirectly and by any means, money or its equivalent for transmission from a person located in this state, unless that person receiving the money or its equivalent for transmission is a licensee",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "416c99b7bfbc930c",
+  "context": "rson, regardless of the location of that person, its facilities, or its agents, shall receive, directly or indirectly and by any means, money or its equivalent for transmission from a person located in this state, unless that person receiving the money or its equivalent for transmission is a licensee, an authorized delegate of a licensee that is not itself required to be license"
+ },
+ {
   "id": "major:hk-mso",
   "read": "https://eservices.customs.gov.hk/MSOS/index?request_locale=en",
   "quote": "a person who wishes to operate a remittance and / or money changing service (i.e. money service as defined under the AMLO) is required to apply for a licence from the Commissioner of Customs & Excise (CCE).",
   "checked": "2026-12-02",
   "method": "curl",
   "found": true,
-  "sha256": "28a3d2f2a09f7055",
+  "sha256": "b74722c804637a79",
   "context": "inance, chapter 615 (amlo) came into operation on 1 april 2012. under the amlo, a person who wishes to operate a remittance and / or money changing service (i.e. money service as defined under the amlo) is required to apply for a licence from the commissioner of customs & excise (cce). operating a money service without obtaining a money service operator licence fr"
  },
  {
@@ -17356,7 +17416,7 @@
   "checked": "2026-12-02",
   "method": "curl",
   "found": true,
-  "sha256": "28a3d2f2a09f7055",
+  "sha256": "b74722c804637a79",
   "context": "equired to apply for a licence from the commissioner of customs & excise (cce). operating a money service without obtaining a money service operator licence from the cce is an offence and liable to conviction of a fine of $100,000 and imprisonment for six months. under the amlo, the cce is the relevant authority to regulate money service ope"
  },
  {

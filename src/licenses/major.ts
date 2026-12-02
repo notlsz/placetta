@@ -14,8 +14,12 @@ export type MajorLicense = {
   /** Who needs it, in the source's terms. */
   who: Bi; agency: Bi; url: string; proof: MajorProof;
   more?: { text: Bi; proof: MajorProof }[];
+  /** A US state's own license (two-letter code). It answers only when the question names that state, beside the federal entry. */
+  state?: string;
   /** What this entry does not cover yet, said to the person every time. */
   notYet?: Bi;
+  /** How the source is cited, when it isn't the federal regulation. */
+  cite?: string;
   /** The words a question uses for it. */
   asks: RegExp;
 };
@@ -89,6 +93,38 @@ export const MAJOR: MajorLicense[] = [
     agency: B("Directorate of Defense Trade Controls, U.S. Department of State", "美国国务院国防贸易管制局"), url: ddtc.url,
     proof: { quote: "Any person who engages in the United States in the business of manufacturing or exporting or temporarily importing defense articles, or furnishing defense services, is required to register with the Directorate of Defense Trade Controls", read: ddtc.read },
     asks: /\bITAR\b|defense (article|trade|service)|\bDDTC\b|国防物品|军品出口/i },
+  // The state layer for money transmitters, first read 2026-12-02: six states whose statute or regulator page could be
+  // read and quoted. A state not here is not verified, and the answer says so.
+  { id: "us-fl-mt", country: "US", state: "FL", short: "Florida money transmitter license", name: B("Florida money transmitter license", "佛罗里达州汇款业务牌照"),
+    who: B("Anyone in the business of transmitting money in Florida, on top of the federal registration.", "在佛罗里达州从事汇款业务的任何人，须在联邦注册之外另行取得。"),
+    agency: B("Florida Office of Financial Regulation", "佛罗里达州金融监管办公室"), url: "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0500-0599/0560/Sections/0560.125.html",
+    proof: { quote: "A person may not engage in the business of a money services business or deferred presentment provider in this state unless the person is licensed or registered, or exempted from licensure or registration under this chapter.", read: "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0500-0599/0560/Sections/0560.125.html" }, cite: "Florida Statutes 560.125",
+    asks: /money transmi|money services business|\bMSB\b|remittance|汇款|货币服务|资金转移/i },
+  { id: "us-tx-mt", country: "US", state: "TX", short: "Texas money transmitter license", name: B("Texas money transmitter license", "得克萨斯州汇款业务牌照"),
+    who: B("Anyone in the business of transmitting money in Texas, on top of the federal registration.", "在得克萨斯州从事汇款业务的任何人，须在联邦注册之外另行取得。"),
+    agency: B("Texas Department of Banking", "得克萨斯州银行厅"), url: "https://www.dob.texas.gov/money-services-businesses",
+    proof: { quote: "A money services business that conducts currency exchange or money transmission activities as defined by Chapter 152 of the Texas Finance Code must be licensed by the Department.", read: "https://www.dob.texas.gov/money-services-businesses" }, cite: "Texas Department of Banking",
+    asks: /money transmi|money services business|\bMSB\b|remittance|汇款|货币服务|资金转移/i },
+  { id: "us-wa-mt", country: "US", state: "WA", short: "Washington money transmitter license", name: B("Washington money transmitter license", "华盛顿州汇款业务牌照"),
+    who: B("Anyone in the business of transmitting money in Washington, on top of the federal registration.", "在华盛顿州从事汇款业务的任何人，须在联邦注册之外另行取得。"),
+    agency: B("Washington State Department of Financial Institutions", "华盛顿州金融机构部"), url: "https://lawfilesext.leg.wa.gov/law/RCW/RCW%20%2019%20%20TITLE/RCW%20%2019%20.230%20%20CHAPTER/RCW%20%2019%20.230%20.030.htm",
+    proof: { quote: "A person may not engage in the business of money transmission, or advertise, solicit, or hold itself out as providing money transmission, unless the person is:", read: "https://lawfilesext.leg.wa.gov/law/RCW/RCW%20%2019%20%20TITLE/RCW%20%2019%20.230%20%20CHAPTER/RCW%20%2019%20.230%20.030.htm" }, cite: "RCW 19.230.030",
+    asks: /money transmi|money services business|\bMSB\b|remittance|汇款|货币服务|资金转移/i },
+  { id: "us-mn-mt", country: "US", state: "MN", short: "Minnesota money transmitter license", name: B("Minnesota money transmitter license", "明尼苏达州汇款业务牌照"),
+    who: B("Anyone in the business of transmitting money in Minnesota, on top of the federal registration.", "在明尼苏达州从事汇款业务的任何人，须在联邦注册之外另行取得。"),
+    agency: B("Minnesota Department of Commerce", "明尼苏达州商务部"), url: "https://www.revisor.mn.gov/statutes/cite/53B.36",
+    proof: { quote: "A person is prohibited from engaging in the business of money transmission, or advertising, soliciting, or representing that the person provides money transmission, unless the person is licensed under this chapter.", read: "https://www.revisor.mn.gov/statutes/cite/53B.36" }, cite: "Minnesota Statutes 53B.36",
+    asks: /money transmi|money services business|\bMSB\b|remittance|汇款|货币服务|资金转移/i },
+  { id: "us-nv-mt", country: "US", state: "NV", short: "Nevada money transmitter license", name: B("Nevada money transmitter license", "内华达州汇款业务牌照"),
+    who: B("Anyone in the business of transmitting money in Nevada, on top of the federal registration.", "在内华达州从事汇款业务的任何人，须在联邦注册之外另行取得。"),
+    agency: B("Nevada Financial Institutions Division", "内华达州金融机构处"), url: "https://www.leg.state.nv.us/NRS/NRS-671.html",
+    proof: { quote: "A person shall not engage in the business of money transmission or advertise, solicit or hold himself, herself or itself out as providing money transmission unless the person:", read: "https://www.leg.state.nv.us/NRS/NRS-671.html" }, cite: "NRS 671.040",
+    asks: /money transmi|money services business|\bMSB\b|remittance|汇款|货币服务|资金转移/i },
+  { id: "us-oh-mt", country: "US", state: "OH", short: "Ohio money transmitter license", name: B("Ohio money transmitter license", "俄亥俄州汇款业务牌照"),
+    who: B("Anyone in the business of transmitting money in Ohio, on top of the federal registration.", "在俄亥俄州从事汇款业务的任何人，须在联邦注册之外另行取得。"),
+    agency: B("Ohio Division of Financial Institutions", "俄亥俄州金融机构处"), url: "https://codes.ohio.gov/ohio-revised-code/section-1315.02",
+    proof: { quote: "shall receive, directly or indirectly and by any means, money or its equivalent for transmission from a person located in this state, unless that person receiving the money or its equivalent for transmission is a licensee", read: "https://codes.ohio.gov/ohio-revised-code/section-1315.02" }, cite: "Ohio Revised Code 1315.02",
+    asks: /money transmi|money services business|\bMSB\b|remittance|汇款|货币服务|资金转移/i },
   // Hong Kong, first read 2026-12-02 on the regulators' own pages
   { id: "hk-mso", country: "HK", short: "Money service operator licence", name: B("Money service operator licence (remittance and money changing)", "金钱服务经营者牌照（汇款及货币兑换）"),
     who: B("Anyone who wishes to operate a remittance or money changing service in Hong Kong.", "任何拟在香港经营汇款或货币兑换服务的人。"),
@@ -108,6 +144,10 @@ export const MAJOR: MajorLicense[] = [
     notYet: B("Which of the regulated activity types a business falls under, and the capital each one needs, are not verified here yet.", "某项业务属于哪一类受规管活动，以及各类所需的资本，这里尚未核实。"),
     asks: /\bSFC\b|securities|asset management|fund manage|broker|futures|证监会|证券|资产管理|基金管理|期货/i },
 ];
+
+/** A US state a question names, for the states the library holds. */
+export const MAJOR_STATE: [string, RegExp][] = [["FL", /florida|佛罗里达/i], ["TX", /texas|得克萨斯|德克萨斯|德州/i], ["WA", /washington state|state of washington|\bseattle\b|华盛顿州|西雅图/i],
+  ["MN", /minnesota|明尼苏达/i], ["NV", /nevada|内华达/i], ["OH", /\bohio\b|俄亥俄/i]];
 
 /** A country a question names. A question that names none is read as the business's home, the United States by default. */
 export const MAJOR_PLACE: [string, RegExp][] = [["HK", /hong kong|\bHK\b|香港/i]];
