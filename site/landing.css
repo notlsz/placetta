@@ -3891,3 +3891,8 @@ html body .mbar{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(
 html body .mbar.show{transform:none}
 html body .mbar p{color:var(--ink)}
 html body .mbar .btn{border-radius:14px;min-height:44px}
+
+/* ===== Dec 2: what Odelia does, all of it open (Grok Bot's page shows every capability as a card with the product in
+   it; ours hid four of five behind tabs). One section after another, no tab strip. */
+#how .p95 + .p95{margin-top:72px!important}
+@media (max-width:767px){#how .p95 + .p95{margin-top:48px!important}}
