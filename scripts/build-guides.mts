@@ -127,12 +127,13 @@ const TOPICS: Topic[] = [
   { slug: "renewals", title: (c, l) => (l === "zh" ? `在${c}需要定期续期的证照` : `Renewals and annual filings in ${c}`), dek: B("What renews, and how often, once the business is open.", "开业后哪些证照需要续期、多久一次。"), pick: f => !!f.renews },
 ];
 
-type Place = { slug: string; name: Bi; where: string; country: string; state?: string };
+/** partial: a city whose pages show the filings verified for it, not every local step (City.page in src/forms/world.ts). */
+type Place = { slug: string; name: Bi; where: string; country: string; state?: string; partial?: boolean };
 const PLACES: Place[] = [
   { slug: "new-york-city", name: B("New York City", "纽约市"), where: "Flushing, New York City, NY", country: "US", state: "NY" },
   { slug: "los-angeles", name: B("Los Angeles", "洛杉矶"), where: "Los Angeles, CA", country: "US", state: "CA" },
   { slug: "houston", name: B("Houston", "休斯顿"), where: "Houston, TX", country: "US", state: "TX" },
-  ...CITIES.filter(c => c.guide).map(c => ({ slug: slug(c.en), name: B(c.en, c.zh), where: c.aliases[0] + (c.state ? `, ${c.state}` : ""), country: c.country, ...(c.state ? { state: c.state } : {}) })),
+  ...CITIES.filter(c => c.guide || c.page).map(c => ({ slug: slug(c.en), name: B(c.en, c.zh), where: c.aliases[0] + (c.state ? `, ${c.state}` : ""), country: c.country, ...(c.state ? { state: c.state } : {}), ...(c.guide ? {} : { partial: true }) })),
 ];
 /* US states by postal code, for "where it applies" and the state hubs */
 const US_STATES: Record<string, Bi> = Object.fromEntries(Object.entries({
@@ -476,8 +477,16 @@ function feeLine(forms: OfficialForm[], l: L) {
 }
 const ON_TOP = B("Build-out, insurance and adviser costs are on top.", "装修、保险和顾问费用不在其内。");
 /** The quotable answer at the top of a guide: how many filings, with whom, in what order and what they cost. */
+/** For a city whose pages don't hold every local step (Place.partial): the page says what it lists and what it doesn't. */
+const partialNote = (p: Place, l: L) => !p.partial ? "" : l === "zh"
+  ? `本页列出的是我们已在官方来源核实、适用于${p.name.zh}的申请：${p.country === "US" ? "联邦和州的步骤，以及已核实的本地步骤" : "全国性步骤，以及按全国规定由当地办理的步骤"}。${p.name.zh}当地主管部门可能另有要求，您的计划会按具体地址逐项确认。`
+  : `This page lists the filings we have verified at the source that apply in ${p.name.en}: ${p.country === "US" ? "the federal and state steps, and the local ones we have read" : "the national steps, and the ones local offices run under national rules"}. ${p.name.en}'s own offices can ask for more, and your plan confirms those for your address.`;
+const MORE = (city: string, l: L) => (l === "zh" ? `${city}当地主管部门可能另有要求，您的计划会按具体地址逐项确认。` : `${city}'s own offices can ask for more, and your plan confirms those for your address.`);
 function guideAnswer(g: Guide, l: L) {
   const n = g.forms.length, k = agencyNames(g.forms, l).length, first = t(g.forms[0].title, l), last = t(g.forms[n - 1].title, l), biz = g.biz.name[l], city = g.place.name[l];
+  if (g.place.partial) return l === "zh"
+    ? `在${city}开${biz}，我们已核实 ${n} 项申请，涉及 ${k} 个机构，第一项是${first}，最后一项是${last}。${feeLine(g.forms, l)}${MORE(city, l)}`
+    : `For ${an(biz)} ${biz} in ${city} we have verified ${n} filings with ${plural(k, "agency", "agencies")}, starting with the ${lower1(first)} and ending with the ${lower1(last)}. ${feeLine(g.forms, l)} ${MORE(city, l)}`;
   return l === "zh"
     ? `在${city}开${biz}，需要向 ${k} 个机构办理 ${n} 项申请，第一项是${first}，最后一项是${last}。${feeLine(g.forms, l)}${t(ON_TOP, l)}`
     : `Opening ${an(biz)} ${biz} in ${city} takes ${n} filings with ${plural(k, "agency", "agencies")}, starting with the ${lower1(first)} and ending with the ${lower1(last)}. ${feeLine(g.forms, l)} ${t(ON_TOP, l)}`;
@@ -547,7 +556,9 @@ for (const l of ["en", "zh"] as L[]) {
   for (const g of guides) {
     const biz = g.biz.name[l], city = g.place.name[l];
     const title = l === "zh" ? `在${city}开${biz}需要哪些执照和许可` : `Licenses and permits to open ${an(biz)} ${biz} in ${city}`;
-    const desc = l === "zh" ? `在${city}开${biz}需要办理的 ${g.forms.length} 项执照、许可和登记，按顺序列出机构、办理方式、费用和官方链接。` : `The ${g.forms.length} licenses, permits and registrations ${an(biz)} ${biz} in ${city} files, in order, with the agency, how each is filed, the fee and the official link.`;
+    const desc = g.place.partial
+      ? (l === "zh" ? `在${city}开${biz}，我们已核实的 ${g.forms.length} 项执照、许可和登记，按顺序列出机构、办理方式、费用和官方链接。当地主管部门可能另有要求。` : `The ${g.forms.length} licenses, permits and registrations we have verified for ${an(biz)} ${biz} in ${city}, in order, with the agency, how each is filed, the fee and the official link. Local offices can ask for more.`)
+      : l === "zh" ? `在${city}开${biz}需要办理的 ${g.forms.length} 项执照、许可和登记，按顺序列出机构、办理方式、费用和官方链接。` : `The ${g.forms.length} licenses, permits and registrations ${an(biz)} ${biz} in ${city} files, in order, with the agency, how each is filed, the fee and the official link.`;
     const answer = guideAnswer(g, l), qa = guideFaq(g, l), dupOf = dupGuide.get(g), also = alsoGuide.get(g) ?? [];
     const alsoLine = also.length ? (l === "zh" ? `在${city}，${also.map(x => x.biz.name.zh).join("、")}办理的申请与此完全相同。` : `In ${city}, ${listEn(also.map(x => x.biz.plural.en.toLowerCase()))} file exactly the same filings.`) : "";
     const dupLine = dupOf ? (l === "zh" ? `与<a href="${guidePath(dupOf, l)}">${esc(dupOf.biz.name.zh)}</a>的申请完全相同。` : `The same filings as <a href="${guidePath(dupOf, l)}">${esc(dupOf.biz.plural.en.toLowerCase())}</a>.`) : "";
@@ -556,7 +567,7 @@ for (const l of ["en", "zh"] as L[]) {
     const tps = topicPages.filter(x => x.place === g.place);
     const body = `${hero(title, answer, [...bitsFor(l, g.forms.length), ...guideChecked(g, l)])}
 <div class="cols wrap"><div class="main">
-${glance(g.forms, l, [esc(t(g.biz.note, l)), esc(alsoLine), dupLine].filter(Boolean).join(" "))}
+${glance(g.forms, l, [esc(partialNote(g.place, l)), esc(t(g.biz.note, l)), esc(alsoLine), dupLine].filter(Boolean).join(" "))}
 ${factsSection(g, l)}${steps(g.forms, l)}
 ${faqHtml(l, qa)}
 ${embed(title, g.forms, ORIGIN + guidePath(g, l), l)}
@@ -579,7 +590,7 @@ ${sourcing(l)}
     let lead = `${t(tp.topic.dek, l)} ${l === "zh" ? `${city}共 ${tp.forms.length} 项相关申请。${feeLine(tp.forms, l)}` : `${city} has ${plural(tp.forms.length, "filing", "filings")} on this. ${feeLine(tp.forms, l)}`}`;
     if (tp.topic.slug === "permit-costs") lead = l === "zh" ? `在${city}，${feeLine(tp.forms, l)}${t(ON_TOP, l)}` : `In ${city}, ${feeLine(tp.forms, l).replace(/^./, ch => ch.toLowerCase())} ${t(ON_TOP, l)}`;
     const desc = `${lead} ${l === "zh" ? `共 ${tp.forms.length} 项申请，附官方链接。` : `${tp.forms.length} filings with official links.`}`.slice(0, 300);
-    const body = `${hero(title, lead, [...bitsFor(l, tp.forms.length), ...checkedBit(tp.forms, l)])}
+    const body = `${hero(title, [lead, partialNote(tp.place, l)].filter(Boolean).join(" "), [...bitsFor(l, tp.forms.length), ...checkedBit(tp.forms, l)])}
 <div class="cols wrap"><div class="main">
 ${glance(tp.forms, l, dupLink(tp, l))}
 ${steps(tp.forms, l)}
@@ -598,7 +609,10 @@ ${sourcing(l)}
     const city = p.name[l], gs = guides.filter(x => x.place === p), tps = topicPages.filter(x => x.place === p);
     const title = l === "zh" ? `在${city}开店：执照与许可指南` : `Opening a business in ${city}: licenses and permits`;
     const lo = Math.min(...gs.map(x => x.forms.length)), hi = Math.max(...gs.map(x => x.forms.length));
-    const dek = l === "zh" ? `在${city}开店需要办理 ${lo === hi ? lo : `${lo} 到 ${hi}`} 项申请，视业务而定。这里有 ${gs.length} 类业务的完整申请清单，以及费用、时长、外资、雇佣和续期等 ${tps.length} 个专题。` : `Opening in ${city} takes ${lo === hi ? lo : `${lo} to ${hi}`} filings, depending on the business. Here are the filing lists for ${gs.length} kinds of business, and ${tps.length} topics on costs, timing, foreign owners, hiring and renewals.`;
+    const range = lo === hi ? `${lo}` : l === "zh" ? `${lo} 到 ${hi}` : `${lo} to ${hi}`;
+    const dek = p.partial
+      ? (l === "zh" ? `在${city}开店，我们已核实 ${range} 项申请，视业务而定。这里有 ${gs.length} 类业务的申请清单和 ${tps.length} 个专题。${MORE(city, l)}` : `For ${city} we have verified ${range} filings, depending on the business. Here are the filing lists for ${gs.length} kinds of business and ${tps.length} topics. ${MORE(city, l)}`)
+      : l === "zh" ? `在${city}开店需要办理 ${range} 项申请，视业务而定。这里有 ${gs.length} 类业务的完整申请清单，以及费用、时长、外资、雇佣和续期等 ${tps.length} 个专题。` : `Opening in ${city} takes ${range} filings, depending on the business. Here are the filing lists for ${gs.length} kinds of business, and ${tps.length} topics on costs, timing, foreign owners, hiring and renewals.`;
     const st = stateOf(p);
     const body = `${hero(title, dek, [`${UI.updated[l]} ${day(l)}`, esc(countryName(p.country)[l])])}
 <div class="wrap city-page">
@@ -798,12 +812,12 @@ if (LOGOS.length) { mkdirSync("site/guides/sponsors", { recursive: true }); for 
 
 const data = {
   updated: TODAY, publisher: "Placetta", url: ORIGIN + "/guides/",
-  cities: placesUsed.map(p => ({ city: p.name.en, country: countryName(p.country).en, url: ORIGIN + cityPath(p, "en"),
+  cities: placesUsed.map(p => ({ city: p.name.en, country: countryName(p.country).en, local_steps: p.partial ? "some" : "all we know of", url: ORIGIN + cityPath(p, "en"),
     guides: guides.filter(g => g.place === p).map(g => ({ business: g.biz.plural.en, url: ORIGIN + guidePath(g, "en"), filings: g.forms.map(f => ({ name: f.title.en, agency: f.agency.en, fee: f.fee, currency: f.currency ?? "USD", official_link: f.url })),
       ...(g.facts.length ? { differs: g.facts.map(k => ({ fact: k.text.en, agency: k.agency.en, quote: k.proof.quote, official_link: k.proof.read, read: k.seen })) } : {}) })) })),
   answers: ANSWERS.map(a => ({ question: a.q.en, url: ORIGIN + answerPath(a.slug, "en") })),
   // the counts every page quotes (llms.txt, the About page), so no number is written by hand anywhere
-  coverage: { cities: placesUsed.length, countries: new Set(placesUsed.map(p => p.country)).size, us_cities: placesUsed.filter(p => p.country === "US").length,
+  coverage: { cities: placesUsed.length, cities_with_their_local_steps: placesUsed.filter(p => !p.partial).length, countries: new Set(placesUsed.map(p => p.country)).size, us_cities: placesUsed.filter(p => p.country === "US").length,
     business_kinds: BUSINESSES.length, business_guides: guides.length, topic_pages: topicPages.length, official_forms: FORMS.length, answers: ANSWERS.length,
     indexed_pages: urls.filter(u => !NOINDEX.has(u.path)).length, languages: ["en", "zh-CN"] },
   hubs: {
