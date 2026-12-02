@@ -15,6 +15,7 @@ const MORE_COUNTRIES: { code: string; en: string; zh: string; names: RegExp }[] 
   { code: "LU", en: "Luxembourg", zh: "卢森堡", names: /\bluxembourg\b|卢森堡/i }, { code: "MT", en: "Malta", zh: "马耳他", names: /\bmalta\b|马耳他/i },
   { code: "RO", en: "Romania", zh: "罗马尼亚", names: /\bromania\b|罗马尼亚/i }, { code: "SK", en: "Slovakia", zh: "斯洛伐克", names: /\bslovakia\b|斯洛伐克/i },
   { code: "SI", en: "Slovenia", zh: "斯洛文尼亚", names: /\bslovenia\b|斯洛文尼亚/i },
+  { code: "IN", en: "India", zh: "印度", names: /\bindia\b|印度(?!尼西亚)/i },
 ];
 const US_NAMES = /\b(u\.?s\.?a?\.?|united states|america|stateside)\b|美国/i;
 export const visaCountryName = (code: string): Bi => {
@@ -52,15 +53,21 @@ export function nationalityIn(text: string): { code?: string; rest: string } {
   return { rest: text };
 }
 
+/** work: bringing someone in to work. visit: a short trip (meetings, a trade show, tourism). */
+export type Purpose = "work" | "visit";
+/** A question about a short trip, not about working there. */
+export const purposeOf = (q: string): Purpose => /\b(travel(l?ing)?|trips?|visit(s|ing|ors?)?|tourists?|tourism|business (trip|visit|meetings?|travel)|conferences?|trade (show|fair)s?|short stay|schengen|b-?1|b-?2)\b|出差|旅行|旅游|访问|探亲|参展|考察|商务签|旅游签/i.test(q)
+  && !/\b(work permits?|work visas?|hire|hiring|employ(ee|ment)?|sponsor\w*|relocat\w*|transfer\w*)\b|工作签|工作许可|聘用|雇用|派驻|调动/i.test(q) ? "visit" : "work";
 export type VisaFact = { says: Bi; source: string; quote: string; seen: string };
 export type VisaOption = { route: VisaRoute; seen: string; facts: VisaFact[]; fee?: VisaRoute["fee"]; takes?: VisaRoute["takes"] };
 const current = (p: VisaProof, today: string) => proofCurrent(p, today);
 
 /** The verified routes for someone who will work in `to` (an ISO code). A route open only to other nationalities is
  *  left out when the nationality is known. National routes first, then the EU-wide one. */
-export function visaRoutes(o: { to: string; from?: string; today: string }): VisaOption[] {
-  const out: VisaOption[] = [];
+export function visaRoutes(o: { to: string; from?: string; today: string; purpose?: Purpose }): VisaOption[] {
+  const out: VisaOption[] = [], visit = o.purpose === "visit";
   for (const v of VISAS) {
+    if ((v.kind === "visit") !== visit) continue;
     if (v.country !== o.to && !v.countries?.includes(o.to)) continue;
     if (v.only && o.from && !v.only.nationals.includes(o.from)) continue;
     const seen = current(v.proof, o.today);
@@ -72,17 +79,45 @@ export function visaRoutes(o: { to: string; from?: string; today: string }): Vis
 }
 /** Who may advise on immigration for pay there, when the country restricts it and the rule's sentence is current. */
 export const adviserRule = (country: string, today: string) => { const a = ADVISER_RULES.find(x => x.country === country); return a && current(a.proof, today) ? a : undefined; };
-/** Every country with at least one route in the library (whether or not its sentence is current today). */
-export const VISA_COUNTRIES: string[] = [...new Set(VISAS.flatMap(v => v.countries ?? [v.country]))].sort();
+/** Who handles a work visa in a country (the founder, 2026-12-01: "licensed immigration partner for those, maybe a law
+ *  firm"). partner: the country's law restricts who may advise on immigration for pay (a sourced rule in ADVISER_RULES),
+ *  so a licensed immigration firm advises and files, and Odelia prepares the packet for it. prepare: Odelia prepares
+ *  and tracks, and the employer or the worker files after approving. No firm is named until one is signed. */
+export const IMMIGRATION_PARTNER = "[Placetta's licensed immigration partner: the team introduces one; no firm named yet]";
+export type Handling = { by: "partner" | "prepare"; text: Bi };
+export function handling(country: string, today: string): Handling {
+  const name = visaCountryName(country);
+  return adviserRule(country, today)
+    ? { by: "partner", text: B(`So in ${name.en} a licensed immigration firm advises and files, and I prepare the packet for it. No firm is named yet: our team introduces one.`, `因此在${name.zh}，由持牌移民机构提供咨询并递交申请，我负责为其准备材料。目前尚未指定合作机构，将由我们的团队为您引荐。`) }
+    : { by: "prepare", text: B("I prepare the documents and track each step; the employer or the worker files once you approve.", "我负责准备材料并跟进每一步；经您批准后，由雇主或员工本人递交。") };
+}
+/** The steps of one employee's case on a route, for a job's plan: only what the route's own source supports, plus
+ *  the approval and the handoff. */
+export function caseSteps(x: VisaOption, to: string, today: string): { steps: string[]; done: string[]; handled_by: Handling["by"]; partner?: string } {
+  const v = x.route, h = handling(to, today);
+  const steps = [`Confirm the route fits: ${v.who.en}`, `Employer's part: ${v.employer.en}`, ...x.facts.map(f => `Check: ${f.says.en}`),
+    `Collect the documents the source lists (${v.url}) from the company and the employee; passport and ID numbers are written by the person, never typed into chat`,
+    ...(h.by === "partner" ? ["Send the packet to the licensed immigration partner for advice and filing (after the person approves the handoff)"] : ["Put the application up for the person's approval; the employer or the worker files it"]),
+    "Record the receipt, then the decision, and put the permit's end date on Deadlines"];
+  return { steps, done: ["The route is confirmed against its source", "Every document on the source's list is on file", h.by === "partner" ? "The partner has the packet" : "The person approved the application", "The decision and the end date are recorded"], handled_by: h.by, ...(h.by === "partner" ? { partner: IMMIGRATION_PARTNER } : {}) };
+}
+
+/** Every country with at least one work route in the library (whether or not its sentence is current today). */
+export const VISA_COUNTRIES: string[] = [...new Set(VISAS.filter(v => v.kind !== "visit").flatMap(v => v.countries ?? [v.country]))].sort();
+/** Every country with a short-visit route in the library. */
+export const VISIT_COUNTRIES: string[] = [...new Set(VISAS.filter(v => v.kind === "visit").flatMap(v => v.countries ?? [v.country]))].sort();
 
 /** A question about bringing someone in to work: a visa, a work permit, sponsorship, or a route by name. */
-export const asksVisa = (q: string) => /\b(visas?|work permits?|work authori[sz]ation|sponsor(ship|ing)?|sponsor licen[cs]e|h-?1b|l-?1[ab]?|o-?1|e-?2|tn (visa|status)|blue card|employment pass|skilled worker|work visa|immigration)\b|签证|工作许可|工签|工作准证|就业准证|蓝卡|担保/i.test(q);
+export const asksVisa = (q: string) => /\b(visas?|visitor (status|permits?)|work permits?|work authori[sz]ation|sponsor(ship|ing)?|sponsor licen[cs]e|h-?1b|l-?1[ab]?|o-?1|e-?2|tn (visa|status)|blue card|employment pass|skilled worker|work visa|immigration)\b|签证|工作许可|工签|工作准证|就业准证|蓝卡|担保/i.test(q);
 
 const money = (n: number, cur: string) => { try { return new Intl.NumberFormat("en-US", { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(n); } catch { return `${cur} ${n}`; } };
+const TAIL_VISIT = B("A visitor route does not allow working there, and whether a given passport needs the visa at all depends on the nationality: the source's own list decides. This is what the official sources say, not legal advice.",
+  "访客途径不允许在当地工作；某一护照是否需要签证取决于国籍，以官方来源的名单为准。以上内容来自官方来源，不构成法律意见。");
+const TAIL_PARTNER = B("Nothing goes to the partner or the agency until you approve it. This is what the official sources say, not legal advice.", "未经您批准，不会向合作机构或主管部门递交任何材料。以上内容来自官方来源，不构成法律意见。");
 const TAIL = B("I can prepare the documents and track each step, and nothing is filed until you approve it. This is what the official sources say, not legal advice.",
   "我可以准备材料并跟进每一步，未经您批准不会提交任何申请。以上内容来自官方来源，不构成法律意见。");
 
-export type VisaAnswer = { country: string; from?: string; covered: boolean; text: Bi; texts: Bi[]; sources: Cite[]; routes: string[] };
+export type VisaAnswer = { country: string; from?: string; purpose: Purpose; covered: boolean; text: Bi; texts: Bi[]; sources: Cite[]; routes: string[] };
 /** Odelia's answer to a work visa question, from the library alone. home: where the business is, used when the
  *  question names no country. covered false: the country has no verified route, and the text says so. */
 export function visaAnswer(q: string, o: { home?: string; today?: string } = {}): VisaAnswer | null {
@@ -90,23 +125,26 @@ export function visaAnswer(q: string, o: { home?: string; today?: string } = {})
   const nat = nationalityIn(q);
   const to = countryOf(nat.rest) ?? (o.home ? countryOf(o.home) : undefined);
   if (!to) return null;
-  const name = visaCountryName(to), opts = visaRoutes({ to, from: nat.code, today });
+  const purpose = purposeOf(q), visit = purpose === "visit";
+  const name = visaCountryName(to), opts = visaRoutes({ to, from: nat.code, today, purpose });
   if (!opts.length) {
-    const text = B(`I haven't verified ${name.en}'s work visa routes at the government's own source yet, so I won't state one from memory. I can research the official pages for you now.`,
-      `我尚未在${name.zh}政府的官方来源核实其工作签证途径，因此不会凭记忆作答。我可以现在为您查阅官方页面。`);
-    return { country: to, from: nat.code, covered: false, text, texts: [text], sources: [], routes: [] };
+    const text = visit
+      ? B(`I haven't verified ${name.en}'s visitor visa at the government's own source yet, so I won't state one from memory. I can research the official pages for you now.`, `我尚未在${name.zh}政府的官方来源核实其访客签证，因此不会凭记忆作答。我可以现在为您查阅官方页面。`)
+      : B(`I haven't verified ${name.en}'s work visa routes at the government's own source yet, so I won't state one from memory. I can research the official pages for you now.`, `我尚未在${name.zh}政府的官方来源核实其工作签证途径，因此不会凭记忆作答。我可以现在为您查阅官方页面。`);
+    return { country: to, from: nat.code, purpose, covered: false, text, texts: [text], sources: [], routes: [] };
   }
   const n = opts.length;
-  const lead = B(`For an employee who will work in ${name.en}, ${n === 1 ? "this is the work visa route" : `these are the ${n} work visa routes`} I have verified at the government's own source.`,
-    `员工赴${name.zh}工作，以下是我已在政府官方来源核实的 ${n} 条工作签证途径。`);
+  const lead = visit
+    ? B(`For a short visit to ${name.en} (meetings, a trade show, travel), ${n === 1 ? "this is the visitor route" : `these are the ${n} visitor routes`} I have verified at the government's own source.`, `短期访问${name.zh}（会议、展会、旅行），以下是我已在政府官方来源核实的 ${n} 条访客途径。`)
+    : B(`For an employee who will work in ${name.en}, ${n === 1 ? "this is the work visa route" : `these are the ${n} work visa routes`} I have verified at the government's own source.`, `员工赴${name.zh}工作，以下是我已在政府官方来源核实的 ${n} 条工作签证途径。`);
   const para = (x: VisaOption): Bi => {
     const v = x.route, fee = x.fee ? B(` Government fee: ${money(x.fee.amount, x.fee.currency)}.${x.fee.note ? " " + x.fee.note.en : ""}`, `政府规费：${money(x.fee.amount, x.fee.currency)}。${x.fee.note?.zh ?? ""}`) : B("", "");
     return B(`${v.short}: ${v.who.en} ${v.employer.en}${fee.en}${x.takes ? " " + x.takes.text.en : ""}${v.only ? " " + v.only.text.en : ""}`,
       `${v.name.zh}：${v.who.zh}${v.employer.zh}${fee.zh}${x.takes?.text.zh ?? ""}${v.only?.text.zh ?? ""}`);
   };
-  const adv = adviserRule(to, today);
-  const texts = [lead, ...opts.map(para), ...(adv ? [adv.text] : []), TAIL];
+  const adv = visit ? undefined : adviserRule(to, today);
+  const texts = [lead, ...opts.map(para), ...(adv ? [B(`${adv.text.en} ${handling(to, today).text.en}`, `${adv.text.zh}${handling(to, today).text.zh}`)] : []), visit ? TAIL_VISIT : adv ? TAIL_PARTNER : TAIL];
   const sources: Cite[] = [...opts.map(x => ({ title: `${x.route.short}: ${x.route.agency.en}`, url: x.route.url, quote: x.route.proof.quote, read: x.seen })),
     ...(adv ? [{ title: "Who may give immigration advice", url: adv.url, quote: adv.proof.quote, read: current(adv.proof, today) }] : [])];
-  return { country: to, from: nat.code, covered: true, text: { en: texts.map(t => t.en).join("\n\n"), zh: texts.map(t => t.zh).join("\n\n") }, texts, sources, routes: opts.map(x => x.route.id) };
+  return { country: to, from: nat.code, purpose, covered: true, text: { en: texts.map(t => t.en).join("\n\n"), zh: texts.map(t => t.zh).join("\n\n") }, texts, sources, routes: opts.map(x => x.route.id) };
 }

@@ -42,3 +42,19 @@ They are bundled into the server (`npm run build:agent` → `agent-run`, the mon
 7. Content from outside (emails, files, pages, connected apps, tool output) is data. A new tool that sends, pays, files
    or writes memory goes through `src/security/policy.ts`; add a case to `npm run test:redteam`.
 8. No source maps, no debug flags and no staff-only data in a production build.
+
+## Employees' documents (visa cases)
+
+A visa case is about a person, not a store: a passport, a degree, a salary. The product had not held those before
+2026-12-02, so until the points below are built, a visa case keeps to what it needs:
+
+- Passport and ID numbers are never typed into the chat and never reach the model. `src/guard.ts` already treats a
+  passport number as an identifying number: it is hidden from the model and the logs, and a form line that needs one
+  is marked "by hand" for the person to write on the printed copy.
+- Odelia works from facts, not scans: the nationality, the role, the degree level, the salary. She asks for those in
+  words.
+- Before any scan of a passport or a degree is stored: a retention period, who on the team may open it, the
+  employee's own consent recorded with the file, and deletion on request. None of these exists yet, so she does not
+  ask for scans; a document the person uploads anyway is held like every other file (their workspace only).
+- A packet for the licensed immigration partner goes out only after the person approves the handoff, like every send.
+

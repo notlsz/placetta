@@ -16,9 +16,10 @@ export type VisaRoute = {
   countries?: string[];
   short: string;                 // what people call it: "H-1B", "Skilled Worker"
   name: Bi;
-  kind: "skilled" | "transfer" | "talent" | "treaty";
+  /** visit: a short trip (meetings, a trade show, tourism), not a route to work there. */
+  kind: "skilled" | "transfer" | "talent" | "treaty" | "visit";
   who: Bi;                       // who it fits, in the source's terms
-  employer: Bi;                  // what the employer does
+  employer: Bi;                  // what the employer does; for a visit, how long it runs and what it doesn't allow
   agency: Bi;
   url: string;                   // the official page or law a person can open
   proof: VisaProof;              // the sentence that states the route
@@ -54,6 +55,18 @@ const FR_TALENT = "https://www.service-public.fr/particuliers/vosdroits/F16922";
 const AT_RWR = "https://www.migration.gv.at/en/types-of-immigration/permanent-immigration/skilled-workers-in-shortage-occupations/";
 const EE_WORK = "https://www.politsei.ee/en/instructions/residence-permit-for-employment";
 const ES_WORK = "https://www.exteriores.gob.es/Consulados/londres/en/ServiciosConsulares/Paginas/Consular/Visado-de-trabajo-por-cuenta-ajena.aspx";
+
+const MX_LAW = "https://www.diputados.gob.mx/LeyesBiblio/pdf/LMigra.pdf", BR_LAW = "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13445.htm";
+const AR_LAW = "https://servicios.infoleg.gob.ar/infolegInternet/anexos/90000-94999/92016/texact.htm", CL_TEMP = "https://serviciomigraciones.cl/residencia-temporal/";
+const ZA_VISAS = "https://www.dha.gov.za/index.php/immigration-services/types-of-visas", KE_D = "https://fns.immigration.go.ke/infopack/permits/classD/";
+const JP_LAW = "https://www.japaneselawtranslation.go.jp/en/laws/view/3624", IN_EV = "https://www.cgisf.gov.in/page/employment-visa/";
+const MY_MIDA = "https://www.mida.gov.my/wp-content/uploads/2026/06/Guidelines-EP_1-June-2026.pdf", AU_REGS = "https://www.legislation.gov.au/F1996B03551/latest/text";
+const AU_ACT = "https://www.legislation.gov.au/C1958A00062/latest/text";
+const PE_WORK = "https://www.gob.pe/12877-solicitar-calidad-migratoria-para-trabajador-residente", CH_SEM = "https://www.sem.admin.ch/en/non-eu-efta-nationals";
+const AE_WP = "https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/work-permits", CN_BJ = "https://english.beijing.gov.cn/mostrequested/workpermit/";
+const GB_VISIT = "https://www.gov.uk/standard-visitor", DE_VISIT = "https://www.auswaertiges-amt.de/en/visa-service/buergerservice/faq/-/606848", NL_VISIT = "https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa";
+const NO_VISIT = "https://www.udi.no/en/want-to-apply/visit-and-holiday/", SG_VISIT = "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements";
+const HK_VISIT = "https://www.immd.gov.hk/eng/services/visas/visit-transit/visit-visa-entry-permit.html", CL_TRANS = "https://serviciomigraciones.cl/permanencia-transitoria/";
 
 /** The member states that apply the EU Blue Card directive: every member but Denmark and Ireland (the directive's own recitals). */
 export const BLUE_CARD_STATES = ["AT", "BE", "BG", "HR", "CY", "CZ", "EE", "FI", "FR", "DE", "GR", "HU", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"];
@@ -207,6 +220,169 @@ export const VISAS: VisaRoute[] = [
     agency: B("Norwegian Directorate of Immigration (UDI)", "挪威移民局（UDI）"), url: NO_SKILLED,
     proof: { quote: "If you have completed higher education or have completed vocational training, you can apply for a residence permit as a skilled worker.", read: NO_SKILLED },
     more: [{ text: B("A job offer is normally required.", "通常须已有工作邀约。"), proof: { quote: "You must normally already have received a job offer, or have your own business.", read: NO_SKILLED } }] },
+  /* ---------------------------------------------------------------- the Americas (added 2026-12-02, from each country's law) */
+  { id: "mx-temporary-resident", country: "MX", short: "Temporary resident with a job offer", name: B("Temporary resident with permission to work", "可工作的临时居民"), kind: "skilled",
+    who: B("A foreigner with a job offer in Mexico: a stay of up to four years with permission to work for pay.", "已获墨西哥工作邀约的外国人：可居留最长四年，并可获准有偿工作。"),
+    employer: B("The permission to work rests on the employer's job offer.", "工作许可以雇主的工作邀约为依据。"),
+    agency: B("National Migration Institute (INM), under the Migration Law, article 52", "墨西哥国家移民局（INM），依据《移民法》第 52 条"), url: MX_LAW,
+    proof: { quote: "Autoriza al extranjero para permanecer en el país por un tiempo no mayor a cuatro años, con la posibilidad de obtener un permiso para trabajar a cambio de una remuneración en el país, sujeto a una oferta de empleo", read: MX_LAW } },
+  { id: "br-work-visa", country: "BR", short: "Temporary work visa", name: B("Temporary visa for work", "临时工作签证"), kind: "skilled",
+    who: B("An immigrant coming to work in Brazil, with or without an employment relationship there.", "赴巴西工作的移民，无论是否在当地建立雇佣关系。"),
+    employer: B("A company operating in Brazil makes a formal job offer. The offer is not required when the worker holds a university degree or equivalent.", "须由在巴西经营的企业出具正式工作邀约；持有高等教育学位或同等学历者可免此要求。"),
+    agency: B("Brazil's federal immigration authorities, under the Migration Law (Law 13.445 of 2017), article 14", "巴西联邦移民主管部门，依据《移民法》（2017 年第 13.445 号法律）第 14 条"), url: BR_LAW,
+    proof: { quote: "o visto temporário para trabalho poderá ser concedido ao imigrante que venha exercer atividade laboral, com ou sem vínculo empregatício no Brasil, desde que comprove oferta de trabalho formalizada por pessoa jurídica em atividade no País", read: BR_LAW },
+    more: [{ text: B("No job offer is needed with a university degree or equivalent.", "持有高等教育学位或同等学历者无须工作邀约。"), proof: { quote: "dispensada esta exigência se o imigrante comprovar titulação em curso de ensino superior ou equivalente", read: BR_LAW } }] },
+  { id: "ar-migrant-worker", country: "AR", short: "Migrant worker residence", name: B("Temporary residence as a migrant worker", "移民劳工临时居留"), kind: "skilled",
+    who: B("Someone entering Argentina to do lawful paid work: up to three years, renewable.", "入境阿根廷从事合法有偿工作的人员：最长三年，可延期。"),
+    employer: B("The permit is to work as an employee.", "该许可用于以受雇身份工作。"),
+    agency: B("National Directorate of Migration, under Law 25.871, article 23", "阿根廷国家移民局，依据第 25.871 号法律第 23 条"), url: AR_LAW,
+    proof: { quote: "dedicarse al ejercicio de alguna actividad lícita, remunerada, con autorización para permanecer en el país por un máximo de tres (3) años", read: AR_LAW },
+    more: [{ text: B("It allows work as an employee.", "可以受雇身份工作。"), proof: { quote: "trabajar bajo relación de dependencia", read: AR_LAW } }] },
+  { id: "cl-temporary-residence", country: "CL", short: "Temporary residence", name: B("Temporary residence for lawful paid work", "从事合法有偿活动的临时居留"), kind: "skilled",
+    who: B("A foreigner settling in Chile for a limited time to do lawful paid work: up to two years.", "为从事合法有偿活动而在智利限期居留的外国人：最长两年。"),
+    employer: B("The work in Chile is the basis of the permit.", "该许可以在智利的工作为依据。"),
+    agency: B("National Migration Service (SERMIG)", "智利国家移民局（SERMIG）"), url: CL_TEMP,
+    proof: { quote: "La Residencia Temporal es el permiso otorgado por el Servicio Nacional de Migraciones (SERMIG) a las personas extranjeras que tengan el propósito de establecerse en Chile por un tiempo limitado", read: CL_TEMP },
+    more: [{ text: B("One of its categories is people doing lawful paid work.", "其类别之一为从事合法有偿活动的人员。"), proof: { quote: "Personas que realizan actividades lícitas remuneradas", read: CL_TEMP } }] },
+
+  /* ---------------------------------------------------------------- Africa */
+  { id: "za-general-work", country: "ZA", short: "General Work Visa", name: B("General Work Visa", "普通工作签证"), kind: "skilled",
+    who: B("A worker with a contract of employment in South Africa.", "持有南非雇佣合同的员工。"),
+    employer: B("The visa runs for the length of the employment contract, up to 5 years.", "签证有效期与雇佣合同期限一致，最长 5 年。"),
+    agency: B("Department of Home Affairs", "南非内政部"), url: ZA_VISAS,
+    proof: { quote: "General work visas are valid for the duration of the contract of employment or a period not exceeding 5 years.", read: ZA_VISAS } },
+  { id: "za-critical-skills", country: "ZA", short: "Critical Skills Work Visa", name: B("Critical Skills Work Visa", "关键技能工作签证"), kind: "skilled",
+    who: B("A worker with a skill South Africa lists as critical.", "具备南非认定的关键技能的员工。"),
+    employer: B("Issued for up to five years.", "签发期限最长五年。"),
+    agency: B("Department of Home Affairs", "南非内政部"), url: ZA_VISAS,
+    proof: { quote: "Critical skills work visas are issued for a period not exceeding five years", read: ZA_VISAS } },
+  { id: "za-intra-company", country: "ZA", short: "Intra-company Transfer Work Visa", name: B("Intra-company Transfer Work Visa", "公司内部调动工作签证"), kind: "transfer",
+    who: B("An existing employee of a multinational, transferred from a foreign branch to its South African branch.", "跨国公司从境外分支机构调往南非分支机构的现有员工。"),
+    employer: B("The company transfers the employee between its own branches.", "由公司在其自身分支机构之间调动员工。"),
+    agency: B("Department of Home Affairs", "南非内政部"), url: ZA_VISAS,
+    proof: { quote: "These employees must apply for an intra-company transfer work visa.", read: ZA_VISAS },
+    more: [{ text: B("It is for a transfer from a foreign branch to a South African one.", "适用于从境外分支机构调往南非分支机构。"), proof: { quote: "multinational companies may decide to transfer an existing employee from a foreign branch to a branch in South Africa", read: ZA_VISAS } }] },
+  { id: "ke-class-d", country: "KE", short: "Class D permit", name: B("Work permit Class D (employment)", "D 类工作许可（受雇）"), kind: "skilled",
+    who: B("A person offered a specific job by a specific employer, with skills or qualifications not available in Kenya.", "获特定雇主提供特定职位、且具备肯尼亚当地所缺技能或资质的人员。"),
+    employer: B("The permit names the specific employer and the specific job.", "许可写明特定雇主和特定职位。"),
+    agency: B("Directorate of Immigration Services, Kenya", "肯尼亚移民服务局"), url: KE_D,
+    proof: { quote: "This permit is issued to a person who is offered specific employment by a specific employer", read: KE_D },
+    more: [{ text: B("The skills must not be available in Kenya.", "所需技能须为肯尼亚当地所缺。"), proof: { quote: "who is in possession of skills or qualifications that are not available in Kenya and whose engagement in that employment will be of benefit to Kenya", read: KE_D } }] },
+
+  /* ---------------------------------------------------------------- Asia Pacific */
+  { id: "jp-engineer-humanities", country: "JP", short: "Engineer / Specialist in Humanities / International Services", name: B("Engineer / Specialist in Humanities / International Services status", "“技术·人文知识·国际业务”在留资格"), kind: "skilled",
+    who: B("Work that needs skills or knowledge in the natural sciences or the humanities, or a way of thinking founded on a foreign culture.", "需要自然科学或人文科学领域的技术或知识，或需要以外国文化为基础的思维方式的工作。"),
+    employer: B("The work rests on a contract with a public or private organization in Japan.", "该工作须以与日本公私机构订立的合同为依据。"),
+    agency: B("Immigration Services Agency of Japan, under the Immigration Control and Refugee Recognition Act", "日本出入国在留管理厅，依据《出入国管理及难民认定法》"), url: JP_LAW,
+    proof: { quote: "Activities to engage in duties which require skills or knowledge in the field of physical science, engineering, or other natural science fields, or in the field of jurisprudence, economics, sociology or other humanities fields", read: JP_LAW },
+    more: [{ text: B("It rests on a contract with an organization in Japan.", "须以与日本机构订立的合同为依据。"), proof: { quote: "based on a contract entered into with a public or private organization", read: JP_LAW } }] },
+  { id: "in-employment-visa", country: "IN", short: "Employment visa", name: B("Employment visa", "就业签证"), kind: "skilled",
+    who: B("A highly skilled or qualified professional engaged by a company in India, drawing a gross salary above Rs 16.25 lakh a year.", "受印度企业聘用的高技能或高资质专业人士，税前年薪须超过 162.5 万卢比。"),
+    employer: B("A company or organization in India engages the professional on contract or employment.", "由印度的公司或机构以合同或雇佣方式聘用。"),
+    agency: B("Government of India (as published by the Consulate General of India, San Francisco)", "印度政府（印度驻旧金山总领事馆公布）"), url: IN_EV,
+    proof: { quote: "The applicant should be highly skilled and/or qualified professional, who is being engaged or appointed by a company/ organization/ industry/ undertaking in India on contract or employment basis.", read: IN_EV },
+    more: [{ text: B("The gross salary must be above Rs 16.25 lakh a year.", "税前年薪须超过 162.5 万卢比。"), proof: { quote: "Applicant should draw a gross salary in excess of Rs. 16.25 lakhs per annum.", read: IN_EV } }] },
+  { id: "my-employment-pass-mida", country: "MY", short: "Employment Pass", name: B("Employment Pass for manufacturing and selected services", "就业准证（制造业及指定服务业）"), kind: "skilled",
+    who: B("An expatriate post in manufacturing or a manufacturing-related service in Malaysia.", "马来西亚制造业或与制造业相关服务业的外籍职位。"),
+    employer: B("The company applies to MIDA for the expatriate post.", "由企业向马来西亚投资发展局（MIDA）申请外籍职位。"),
+    agency: B("Malaysian Investment Development Authority (MIDA), with the Immigration Department of Malaysia", "马来西亚投资发展局（MIDA）及马来西亚移民局"), url: MY_MIDA,
+    proof: { quote: "applications for expatriate posts in the manufacturing and manufacturing related", read: MY_MIDA } },
+  { id: "au-skills-in-demand", country: "AU", short: "Skills in Demand visa (subclass 482)", name: B("Skills in Demand visa (subclass 482)", "紧缺技能签证（482 类别）"), kind: "skilled",
+    who: B("A worker an employer nominates for the Skills in Demand visa.", "由雇主提名申请紧缺技能签证的员工。"),
+    employer: B("The employer's nomination has to be approved (Migration Regulations 1994, regulation 2.72); sponsors are approved as standard business sponsors (regulation 2.59).", "雇主的提名须获批准（《1994 年移民条例》第 2.72 条）；担保方须获批为标准商业担保人（第 2.59 条）。"),
+    agency: B("Department of Home Affairs, under the Migration Regulations 1994", "澳大利亚内政部，依据《1994 年移民条例》"), url: AU_REGS,
+    proof: { quote: "Criteria for approval of nomination—Subclass 457 (Temporary Work (Skilled)) visa and Subclass 482 (Skills in Demand) visa", read: AU_REGS },
+    more: [{ text: B("Sponsors are approved as standard business sponsors.", "担保方须获批为标准商业担保人。"), proof: { quote: "Criteria for approval as a standard business sponsor", read: AU_REGS } }] },
+  { id: "pe-worker-resident", country: "PE", short: "Worker resident", name: B("Resident visa for workers (calidad migratoria trabajador residente)", "劳工居留签证（居民劳工身份）"), kind: "skilled",
+    who: B("A foreigner who will do paid work in Peru, as an employee or independently, in the public or private sector.", "将在秘鲁公共或私营部门以受雇或独立方式从事有偿活动的外国人。"),
+    employer: B("It is granted on a work contract, an administrative relationship or a service contract in the country.", "须持有在该国的劳动合同、行政关系或服务合同方可获批。"),
+    agency: B("National Superintendence of Migration (Migraciones)", "秘鲁国家移民局"), url: PE_WORK,
+    proof: { quote: "puedes solicitar una visa de residencia para trabajador que otorga la Superintendencia Nacional de Migraciones", read: PE_WORK },
+    more: [{ text: B("A contract in the country is required.", "须持有在该国的合同。"), proof: { quote: "Esta visa se le otorga a aquellos extranjeros que tengan un contrato de trabajo, relación administrativa o contrato de prestación de servicios en el país.", read: PE_WORK } }] },
+  { id: "ch-third-country", country: "CH", short: "Work permit for non-EU/EFTA nationals", name: B("Work admission for non-EU/EFTA nationals", "非欧盟/欧自联国民的工作准入"), kind: "skilled",
+    who: B("A highly qualified worker from outside the EU and EFTA: a manager, a specialist or another skilled professional.", "来自欧盟和欧自联以外的高素质人才：经理、专家或其他专业技术人员。"),
+    employer: B("As a rule that means a university-level degree and several years of professional experience.", "通常须具备大学或高等院校学位及数年专业工作经验。"),
+    agency: B("State Secretariat for Migration (SEM)", "瑞士国家移民事务秘书处（SEM）"), url: CH_SEM,
+    proof: { quote: "If you come from a non EU/EFTA state and would like to work in Switzerland, you may only do so if you are highly qualified, i.e. if you are a manager, specialist or other skilled professional.", read: CH_SEM } },
+  { id: "ae-work-permit", country: "AE", short: "Work permit (MoHRE)", name: B("Work permit from the Ministry of Human Resources and Emiratisation", "人力资源与本土化部工作许可"), kind: "skilled",
+    who: B("A worker hired by an establishment registered with the ministry; the type of permit depends on the job.", "受雇于在该部登记的企业的员工；许可类型视工作性质而定。"),
+    employer: B("The ministry issues the permit to the establishment, so the employer applies.", "许可由该部签发给企业，因此须由雇主申请。"),
+    agency: B("Ministry of Human Resources and Emiratisation (MoHRE)", "阿联酋人力资源与本土化部（MoHRE）"), url: AE_WP,
+    proof: { quote: "MoHRE has 13 types of work permits. It issues the permits to establishments registered with them, depending on the nature of the job.", read: AE_WP } },
+  { id: "cn-work-permit", country: "CN", short: "Foreigner's work permit and residence permit", name: B("Work permit and residence permit for foreigners", "外国人工作许可与居留许可"), kind: "skilled",
+    who: B("A foreign citizen who will work in China.", "将在中国工作的外国公民。"),
+    employer: B("Work may start only after the work permit and the residence permit for foreigners are both obtained.", "须取得工作许可和外国人居留许可后方可工作。"),
+    agency: B("China's work permit authorities (as published by the Beijing Municipal Government)", "中国外国人工作许可主管部门（北京市人民政府公布）"), url: CN_BJ,
+    proof: { quote: "Foreign citizens who enter China may work within Chinese territory only after obtaining the work permit, as well as the residence permit for foreigners.", read: CN_BJ } },
+
+  /* ---------------------------------------------------------------- short visits: business trips and travel (2026-12-02) */
+  { id: "us-b1-b2", country: "US", short: "B-1 / B-2 visitor", name: B("B-1 business visitor and B-2 visitor for pleasure", "B-1 商务访客与 B-2 旅游访客"), kind: "visit",
+    who: B("A visitor coming for business (B-1) or pleasure (B-2).", "因商务（B-1）或旅游（B-2）来访的人员。"),
+    employer: B("Admission is for not more than one year, with extensions of up to six months each.", "每次入境停留不超过一年，每次延期不超过六个月。"),
+    agency: USCIS, url: CFR_H_PAGE,
+    proof: { quote: "Any B-1 visitor for business or B-2 visitor for pleasure may be admitted for not more than one year and may be granted extensions of temporary stay in increments of not more than six months each", read: CFR_H } },
+  { id: "gb-standard-visitor", country: "GB", short: "Standard Visitor", name: B("Standard Visitor", "标准访客签证"), kind: "visit",
+    who: B("A visit for tourism, business, short study and other permitted activities.", "因旅游、商务、短期学习及其他获准活动来访。"),
+    employer: B("The stay is usually up to 6 months.", "通常可停留最长 6 个月。"),
+    agency: HOME_OFFICE, url: GB_VISIT,
+    proof: { quote: "You can visit the UK as a Standard Visitor for tourism, business, study (courses up to 6 months) and other permitted activities.", read: GB_VISIT },
+    more: [{ text: B("Usually up to 6 months.", "通常最长 6 个月。"), proof: { quote: "You can usually stay in the UK for up to 6 months.", read: GB_VISIT } }] },
+  { id: "de-schengen-visit", country: "DE", short: "Schengen visa (Germany)", name: B("Short-stay Schengen visa for Germany", "德国短期申根签证"), kind: "visit",
+    who: B("A visit to Germany and the Schengen states of up to 90 days.", "赴德国及申根国家不超过 90 天的访问。"),
+    employer: B("The Federal Foreign Office's page says who needs the visa, by nationality.", "是否需要签证因国籍而异，以德国联邦外交部页面为准。"),
+    agency: B("Federal Foreign Office, Germany", "德国联邦外交部"), url: DE_VISIT,
+    proof: { quote: "On the Federal Foreign Office webpage you can find out whether you need a visa for visits to Germany and the Schengen states of up to 90 days.", read: DE_VISIT } },
+  { id: "nl-schengen-visit", country: "NL", short: "Schengen visa (Netherlands)", name: B("Short-stay Schengen visa for the Netherlands", "荷兰短期申根签证"), kind: "visit",
+    who: B("A visit to the Netherlands of up to 90 days.", "赴荷兰不超过 90 天的访问。"),
+    employer: B("The application is made in the country where the traveller lives.", "须在申请人居住国提出申请。"),
+    agency: B("Government of the Netherlands (Netherlands Worldwide)", "荷兰政府（Netherlands Worldwide）"), url: NL_VISIT,
+    proof: { quote: "If you will be visiting the Netherlands for a maximum of 90 days, find out how to apply for a short-stay Schengen visa in your country of residence.", read: NL_VISIT } },
+  { id: "no-visitor", country: "NO", short: "Visitor visa", name: B("Visitor visa", "访客签证"), kind: "visit",
+    who: B("A visitor from outside the EU/EEA: most must apply for a visitor visa.", "来自欧盟/欧洲经济区以外的访客：多数须申请访客签证。"),
+    employer: B("Some nationalities can visit without one.", "部分国籍可免签来访。"),
+    agency: B("Norwegian Directorate of Immigration (UDI)", "挪威移民局（UDI）"), url: NO_VISIT,
+    proof: { quote: "Some people can visit Norway without a visa, but most people from countries outside the EU/EEA must apply for a visitor visa.", read: NO_VISIT } },
+  { id: "sg-entry-visa", country: "SG", short: "Entry visa", name: B("Singapore entry visa", "新加坡入境签证"), kind: "visit",
+    who: B("A traveller whose travel document needs an entry visa for Singapore.", "所持旅行证件须办理新加坡入境签证的旅客。"),
+    employer: B("It is permission to travel to Singapore and seek entry, not an immigration pass.", "该签证为赴新加坡并申请入境的事先许可，并非居留准证。"),
+    agency: B("Immigration & Checkpoints Authority (ICA)", "新加坡移民与关卡局（ICA）"), url: SG_VISIT,
+    proof: { quote: "A Singapore entry visa is a pre-entry permission. It is not an immigration pass.", read: SG_VISIT },
+    more: [{ text: B("Whether one is needed depends on the travel document.", "是否需要签证取决于所持旅行证件。"), proof: { quote: "Check if you need an entry visa based on the travel document you hold", read: SG_VISIT } }] },
+  { id: "hk-visit", country: "HK", short: "Visit visa / entry permit", name: B("Visit visa or entry permit", "访问签证或进入许可"), kind: "visit",
+    who: B("A visitor to Hong Kong: whether a visa is needed depends on nationality and travel document.", "赴港访客：是否需要签证取决于国籍和所持旅行证件。"),
+    employer: B("Working, studying or joining a business there needs a different visa.", "在港工作、就读或经营业务须另办签证。"),
+    agency: B("Immigration Department, Hong Kong SAR", "香港特别行政区入境事务处"), url: HK_VISIT,
+    proof: { quote: "you may not need a visa or entry permit for visit, depending on your nationality / type of travel document you hold", read: HK_VISIT } },
+  { id: "jp-temporary-visitor", country: "JP", short: "Temporary Visitor", name: B("Temporary Visitor status", "“短期滞在”在留资格"), kind: "visit",
+    who: B("A short stay for sightseeing, visiting relatives, lectures or meetings, business liaison and similar activities.", "为观光、探亲、参加讲座或会议、商务联络等活动的短期停留。"),
+    employer: B("It covers the short stay only.", "仅适用于短期停留。"),
+    agency: B("Immigration Services Agency of Japan, under the Immigration Control and Refugee Recognition Act", "日本出入国在留管理厅，依据《出入国管理及难民认定法》"), url: JP_LAW,
+    proof: { quote: "Activities for sightseeing, recreation, sports, visiting relatives, tour of facilities, participating in lectures or meetings, business liaison or other similar activities during a short stay in Japan.", read: JP_LAW } },
+  { id: "mx-visitor", country: "MX", short: "Visitor without permission to work", name: B("Visitor without permission to do paid work", "不得从事有偿活动的访客"), kind: "visit",
+    who: B("A foreigner passing through or staying in Mexico for up to 180 days.", "在墨西哥过境或停留不超过 180 天的外国人。"),
+    employer: B("It carries no permission to do paid work in the country.", "不得在该国从事有偿活动。"),
+    agency: B("National Migration Institute (INM), under the Migration Law, article 52", "墨西哥国家移民局（INM），依据《移民法》第 52 条"), url: MX_LAW,
+    proof: { quote: "Autoriza al extranjero para transitar o permanecer en territorio nacional por un tiempo ininterrumpido no mayor a ciento ochenta días", read: MX_LAW } },
+  { id: "br-visit-visa", country: "BR", short: "Visit visa", name: B("Visit visa", "访问签证"), kind: "visit",
+    who: B("A visitor coming to Brazil for a short stay, with no intention of settling.", "赴巴西短期停留、无意定居的访客。"),
+    employer: B("It is for the short stay only.", "仅适用于短期停留。"),
+    agency: B("Brazil's federal immigration authorities, under the Migration Law (Law 13.445 of 2017), article 13", "巴西联邦移民主管部门，依据《移民法》（2017 年第 13.445 号法律）第 13 条"), url: BR_LAW,
+    proof: { quote: "O visto de visita poderá ser concedido ao visitante que venha ao Brasil para estada de curta duração, sem intenção de estabelecer residência", read: BR_LAW } },
+  { id: "ar-transitory", country: "AR", short: "Transitory resident", name: B("Transitory resident (tourist and other short stays)", "过境居民（旅游及其他短期停留）"), kind: "visit",
+    who: B("A foreigner entering Argentina as a transitory resident; tourist is one of its categories.", "以“过境居民”身份入境阿根廷的外国人，旅游为其类别之一。"),
+    employer: B("The law lists the categories a transitory resident is admitted under.", "法律列明过境居民可获准入境的类别。"),
+    agency: B("National Directorate of Migration, under Law 25.871, article 24", "阿根廷国家移民局，依据第 25.871 号法律第 24 条"), url: AR_LAW,
+    proof: { quote: "podrán ser admitidos en algunas de las siguientes subcategorías", read: AR_LAW } },
+  { id: "cl-transitory-stay", country: "CL", short: "Transitory stay", name: B("Transitory stay (Permanencia Transitoria)", "短期停留许可"), kind: "visit",
+    who: B("A stay in Chile of up to 90 days.", "在智利停留不超过 90 天。"),
+    employer: B("It can be extended once, for up to 90 days more.", "可延期一次，最长再延 90 天。"),
+    agency: B("National Migration Service (SERMIG)", "智利国家移民局（SERMIG）"), url: CL_TRANS,
+    proof: { quote: "Esta autoriza a permanecer por hasta 90 días en el país, plazo que se puede prorrogar hasta por 90 días más una única vez.", read: CL_TRANS } },
+  { id: "za-visitor", country: "ZA", short: "Visitor's visa", name: B("Visitor's visa", "访客签证"), kind: "visit",
+    who: B("An international traveller visiting South Africa for tourism or business, for 90 days or less.", "因旅游或商务访问南非、停留不超过 90 天的国际旅客。"),
+    employer: B("It is for a temporary visit.", "仅适用于临时访问。"),
+    agency: B("Department of Home Affairs", "南非内政部"), url: ZA_VISAS,
+    proof: { quote: "who wish to visit the country on a temporary basis for tourism or business purposes for a period of 90 days or less", read: ZA_VISAS } },
 ];
 
 export const ADVISER_RULES: AdviserRule[] = [
@@ -214,6 +390,8 @@ export const ADVISER_RULES: AdviserRule[] = [
     url: "https://www.gov.uk/find-an-immigration-adviser", proof: { quote: "All immigration advisers must be registered with IAA or be a member of an approved professional body", read: "https://www.gov.uk/find-an-immigration-adviser" } },
   { country: "CA", text: B("In Canada, the law bars advising or representing someone for pay on an immigration application, except for the people the Act names (section 91).", "在加拿大，法律禁止就移民申请有偿提供咨询或代理，法案列明的人员除外（第 91 条）。"),
     url: "https://laws-lois.justice.gc.ca/eng/acts/I-2.5/section-91.html", proof: { quote: "no person shall knowingly, directly or indirectly, represent or advise a person for consideration", read: "https://laws-lois.justice.gc.ca/eng/acts/I-2.5/section-91.html" } },
+  { country: "AU", text: B("In Australia, the Migration Act restricts who may give immigration assistance (section 280).", "在澳大利亚，《移民法》限制可提供移民协助的人员（第 280 条）。"),
+    url: AU_ACT, proof: { quote: "Restrictions on giving of immigration assistance", read: AU_ACT } },
 ];
 
 /** Every sourced sentence in the library, for the nightly re-read. */

@@ -65,6 +65,7 @@ When you add a lesson, add its row here in the same commit.
 | 2026-12-01: Traditional Chinese read as a different translation | Property | "script: Traditional says what Simplified says, in the other characters" (the shipped converter, in the mode site/hant.js names, on 19 words the regions say differently) |
 | 2026-12-01: Düsseldorf was planned as a US address, and 都柏林 as Berlin | Property | 2 properties "place:" (all 698 names of the 205 cities read as their own city; a name typed without its accents too) |
 | 2026-12-01: a third more guide pages and the leak test ran out of memory | Suite | `npm run test:leak` itself, which CI runs on the built site: it now reads the pages one at a time |
+| 2026-12-02: Brazil's law was "not on the page" because the page was read in the wrong alphabet | Property | "re-read: a page keeps its accents in Windows-1252 with none declared, in UTF-8, and in a declared character set" (asks scripts/eval/proof-read.py itself); the visa properties need Brazil's and Argentina's sentences on record as seen |
 
 ## Invariants nothing said out loud
 

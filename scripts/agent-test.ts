@@ -2102,17 +2102,22 @@ async function addresses() {
     const rv = await agent({
       ws: wsV, prompt: "We want to bring our head chef from China to the San Jose store, and a manager to a new shop in Brazil. What visas?",
       script: [
-        () => ask(["visa_options", { country: "San Jose, CA", nationality: "China" }], ["visa_options", { country: "Brazil" }], ["visa_options", { country: "London", nationality: "Canadian" }]),
-        () => say("For San Jose I've listed the verified routes with their sources. Brazil's routes aren't verified yet; I can look them up on the government's own pages."),
+        () => ask(["visa_options", { country: "San Jose, CA", nationality: "China" }], ["visa_options", { country: "Thailand" }], ["visa_options", { country: "London", nationality: "Canadian" }], ["visa_options", { country: "Tokyo", purpose: "visit" }], ["visa_options", { country: "Kenya", purpose: "visit" }]),
+        () => say("For San Jose I've listed the verified routes with their sources. Thailand's routes aren't verified yet; I can look them up on the government's own pages."),
       ],
     });
-    const [us, br, gb] = callNamed(rv, "visa_options");
+    const [us, br, gb, jpVisit, keVisit] = callNamed(rv, "visa_options");
     type R = { id: string; source: string; says: string; seen: string; fee: unknown };
     ok(us.ok && us.parsed?.covered === true && us.parsed.country === "US" && (us.parsed.routes as R[]).some(x => x.id === "us-h1b") && (us.parsed.routes as R[]).every(x => /^https:/.test(x.source) && x.says.length > 20 && /^\d{4}-\d\d-\d\d$/.test(x.seen)),
       "a US city: the verified routes, each with its source, its sentence and the day it was seen", us.out?.slice(0, 200));
     ok(!(us.parsed.routes as R[]).some(x => x.id === "us-tn"), "a route only for Canadians and Mexicans isn't offered to a Chinese national");
     ok(br.ok && br.parsed?.covered === false && !br.parsed.routes && /verified/.test(String(br.parsed.note)) && Array.isArray(br.parsed.countries_verified), "a country with no verified route: covered is false, no routes, and a note to say so", br.out?.slice(0, 200));
     ok(gb.ok && gb.parsed?.country === "GB" && /IAA/.test(String(gb.parsed.who_may_advise?.says)), "the UK: who may give immigration advice comes with its source", gb.out?.slice(0, 200));
+    type C = { case?: { steps: string[]; handled_by: string; partner?: string } };
+    ok((gb.parsed.routes as C[]).every(x => x.case?.handled_by === "partner" && /no firm named yet/.test(String(x.case.partner)) && x.case.steps.some(st => /licensed immigration partner/.test(st))), "the UK restricts who may advise: each case goes to a licensed immigration partner, and no firm is claimed");
+    ok((us.parsed.routes as C[]).every(x => x.case?.handled_by === "prepare" && !x.case.partner && x.case.steps.length >= 4), "where no restriction is on record she prepares, and the employer or the worker files after approval");
+    ok(jpVisit.ok && jpVisit.parsed?.covered === true && jpVisit.parsed.purpose === "visit" && (jpVisit.parsed.routes as (R & C)[]).every(x => x.id === "jp-temporary-visitor" && !x.case), "a short visit gets the visitor route, not the work routes, and no employee case", jpVisit.out?.slice(0, 200));
+    ok(keVisit.ok && keVisit.parsed?.covered === false && keVisit.parsed.purpose === "visit", "a country whose visitor visa isn't verified says so, though its work route is");
     ok(rv.w.apps.length === 0, "looking up visa routes changes nothing in the workspace");
   }
 

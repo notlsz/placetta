@@ -710,3 +710,16 @@ string: over half a gigabyte, more than one string can hold.
 **Rule.** A test that reads generated output reads it one file at a time. When the amount of generated output grows by
 a lot, run the whole CI list before the push, not only the tests about what changed.
 
+## 2026-12-02: Brazil's law was "not on the page" because the page was read in the wrong alphabet
+
+**What happened.** The proof reader said the sentence quoted from Brazil's migration law was not on planalto.gov.br.
+It was there. The page is written in Windows-1252 and declares no character set, the reader assumed UTF-8, and every
+accented letter became a replacement mark, so no quote with an accent could match. The nightly sweep had the same
+flaw for every page not in UTF-8 (it used `Response.text()`, which always reads UTF-8).
+
+**Why.** Both readers decoded with one assumption and no check. Nothing failed loudly: the text just came out wrong.
+
+**Rule.** Read a page in the character set it declares (header, then the page's own tag); with none declared, UTF-8
+only if the bytes are valid UTF-8, otherwise Windows-1252. A "sentence not found" on a page with replacement marks in
+it is a decoding fault, not a finding.
+

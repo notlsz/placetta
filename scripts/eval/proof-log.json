@@ -16482,8 +16482,7 @@
   "checked": "2026-12-01",
   "method": "curl",
   "found": true,
-  "sha256": "f9dda61fbf8b40ba",
-  "context": "ntry national under this directive, an applicant for an eu blue card shall: (a) present a valid work contract or, as provided for in national law, a binding job offer for highly qualified employment for a period of at least 6 months in the member state concerned; (b) for unregulated professions, present documents attesting to relevant highe"
+  "note": "HTTP 202 on 2026-12-01; last seen 2026-12-01"
  },
  {
   "id": "visa:eu-blue-card:more1",
@@ -16492,8 +16491,7 @@
   "checked": "2026-12-01",
   "method": "curl",
   "found": true,
-  "sha256": "f9dda61fbf8b40ba",
-  "context": " protocol no 22 on the position of denmark, annexed to the teu and to the tfeu, denmark is not taking part in the adoption of this directive and is not bound by it or subject to its application. (70) in accordance with articles 1 and 2 and article 4a(1) of protocol no 21 on"
+  "note": "HTTP 202 on 2026-12-01; last seen 2026-12-01"
  },
  {
   "id": "visa:eu-blue-card:more2",
@@ -16502,8 +16500,7 @@
   "checked": "2026-12-01",
   "method": "curl",
   "found": true,
-  "sha256": "f9dda61fbf8b40ba",
-  "context": "o the teu and to the tfeu, and without prejudice to article 4 of that protocol, ireland is not taking part in the adoption of this directive and is not bound by it or subject to its application. (71) directive 2009/50/ec should therefore be repealed, have adopted this direc"
+  "note": "HTTP 202 on 2026-12-01; last seen 2026-12-01"
  },
  {
   "id": "visa:de-blue-card",
@@ -16666,6 +16663,356 @@
   "context": " vocational training, you can apply for a residence permit as a skilled worker. you must normally already have received a job offer, or have your own business. the applicant is a citizen of (fill in) afghanistan albania algeria andorra ang"
  },
  {
+  "id": "visa:mx-temporary-resident",
+  "read": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LMigra.pdf",
+  "quote": "Autoriza al extranjero para permanecer en el país por un tiempo no mayor a cuatro años, con la posibilidad de obtener un permiso para trabajar a cambio de una remuneración en el país, sujeto a una oferta de empleo",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "d23982b6beee3183",
+  "context": " mexicanos haya suscrito algún convenio en la materia. vii. residente temporal. autoriza al extranjero para permanecer en el país por un tiempo no mayor a cuatro años, con la posibilidad de obtener un permiso para trabajar a cambio de una remuneración en el país, sujeto a una oferta de empleo con derecho a entrar y salir del territorio nacional cuantas veces lo desee y c"
+ },
+ {
+  "id": "visa:br-work-visa",
+  "read": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13445.htm",
+  "quote": "o visto temporário para trabalho poderá ser concedido ao imigrante que venha exercer atividade laboral, com ou sem vínculo empregatício no Brasil, desde que comprove oferta de trabalho formalizada por pessoa jurídica em atividade no País",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "4bfef9d509ba3d8b",
+  "context": "e estudo ou de pesquisa. § 5º observadas as hipóteses previstas em regulamento, o visto temporário para trabalho poderá ser concedido ao imigrante que venha exercer atividade laboral, com ou sem vínculo empregatício no brasil, desde que comprove oferta de trabalho formalizada por pessoa jurídica em atividade no país, dispensada esta exigência se o imigrante comprovar titulação em curso de ensin"
+ },
+ {
+  "id": "visa:br-work-visa:more1",
+  "read": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13445.htm",
+  "quote": "dispensada esta exigência se o imigrante comprovar titulação em curso de ensino superior ou equivalente",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "4bfef9d509ba3d8b",
+  "context": "mprove oferta de trabalho formalizada por pessoa jurídica em atividade no país, dispensada esta exigência se o imigrante comprovar titulação em curso de ensino superior ou equivalente. § 6º o visto temporário para férias-trabalho poderá ser concedido ao imigrante"
+ },
+ {
+  "id": "visa:ar-migrant-worker",
+  "read": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/90000-94999/92016/texact.htm",
+  "quote": "dedicarse al ejercicio de alguna actividad lícita, remunerada, con autorización para permanecer en el país por un máximo de tres (3) años",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "5647ca1491955ad0",
+  "context": "as siguientes subcategorías: a) trabajador migrante: quien ingrese al país para dedicarse al ejercicio de alguna actividad lícita, remunerada, con autorización para permanecer en el país por un máximo de tres (3) años, prorrogables, con entradas y salidas múltiples, con permiso para trabajar bajo"
+ },
+ {
+  "id": "visa:ar-migrant-worker:more1",
+  "read": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/90000-94999/92016/texact.htm",
+  "quote": "trabajar bajo relación de dependencia",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "5647ca1491955ad0",
+  "context": "tres (3) años, prorrogables, con entradas y salidas múltiples, con permiso para trabajar bajo relación de dependencia; b) rentista: quien solvente su estadía en el país con recursos propios traídos"
+ },
+ {
+  "id": "visa:cl-temporary-residence",
+  "read": "https://serviciomigraciones.cl/residencia-temporal/",
+  "quote": "La Residencia Temporal es el permiso otorgado por el Servicio Nacional de Migraciones (SERMIG) a las personas extranjeras que tengan el propósito de establecerse en Chile por un tiempo limitado",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "7980a8d8e15372ed",
+  "context": "claración de infracción y cálculo de multa home ¿qué es la residencia temporal? la residencia temporal es el permiso otorgado por el servicio nacional de migraciones (sermig) a las personas extranjeras que tengan el propósito de establecerse en chile por un tiempo limitado, cuya vigencia será hasta de 2 años, salvo la subcategoría de trabajadores de t"
+ },
+ {
+  "id": "visa:cl-temporary-residence:more1",
+  "read": "https://serviciomigraciones.cl/residencia-temporal/",
+  "quote": "Personas que realizan actividades lícitas remuneradas",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "7980a8d8e15372ed",
+  "context": "las siguientes situaciones o subcategorías migratorias: reunificación familiar. personas que realizan actividades lícitas remuneradas. estudiantes de establecimientos reconocidos. trabajadores/as de temporada. per"
+ },
+ {
+  "id": "visa:za-general-work",
+  "read": "https://www.dha.gov.za/index.php/immigration-services/types-of-visas",
+  "quote": "General work visas are valid for the duration of the contract of employment or a period not exceeding 5 years.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ae12e119e4fa5689",
+  "context": "e nearest south african embassy, mission or consulate abroad. general work visa general work visas are valid for the duration of the contract of employment or a period not exceeding 5 years. to apply, you must submit the following documents: application form fully compl"
+ },
+ {
+  "id": "visa:za-critical-skills",
+  "read": "https://www.dha.gov.za/index.php/immigration-services/types-of-visas",
+  "quote": "Critical skills work visas are issued for a period not exceeding five years",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ae12e119e4fa5689",
+  "context": "ts who are employed permanently in various positions. critical skills work visa critical skills work visas are issued for a period not exceeding five years) and to apply one you must submit the following: application form fully complet"
+ },
+ {
+  "id": "visa:za-intra-company",
+  "read": "https://www.dha.gov.za/index.php/immigration-services/types-of-visas",
+  "quote": "These employees must apply for an intra-company transfer work visa.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ae12e119e4fa5689",
+  "context": "ransfer an existing employee from a foreign branch to a branch in south africa. these employees must apply for an intra-company transfer work visa. in such cases, no proof of steps taken to obtain the services of a south africa"
+ },
+ {
+  "id": "visa:za-intra-company:more1",
+  "read": "https://www.dha.gov.za/index.php/immigration-services/types-of-visas",
+  "quote": "multinational companies may decide to transfer an existing employee from a foreign branch to a branch in South Africa",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ae12e119e4fa5689",
+  "context": "submitted with this application. intra-company transfer work visa occasionally, multinational companies may decide to transfer an existing employee from a foreign branch to a branch in south africa. these employees must apply for an intra-company transfer work visa. in such ca"
+ },
+ {
+  "id": "visa:ke-class-d",
+  "read": "https://fns.immigration.go.ke/infopack/permits/classD/",
+  "quote": "This permit is issued to a person who is offered specific employment by a specific employer",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "4329117a7a81b07c",
+  "context": " home anything start page application for permit class d: (employment (kep/d).) this permit is issued to a person who is offered specific employment by a specific employer, the government of kenya or any other person or authority under the control of "
+ },
+ {
+  "id": "visa:ke-class-d:more1",
+  "read": "https://fns.immigration.go.ke/infopack/permits/classD/",
+  "quote": "who is in possession of skills or qualifications that are not available in Kenya and whose engagement in that employment will be of benefit to Kenya",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "4329117a7a81b07c",
+  "context": " some other approved agency (not being an exempted person under section 34 (3), who is in possession of skills or qualifications that are not available in kenya and whose engagement in that employment will be of benefit to kenya. what are the requirements duly filled and signed form 25 - issuance/permit ren"
+ },
+ {
+  "id": "visa:jp-engineer-humanities",
+  "read": "https://www.japaneselawtranslation.go.jp/en/laws/view/3624",
+  "quote": "Activities to engage in duties which require skills or knowledge in the field of physical science, engineering, or other natural science fields, or in the field of jurisprudence, economics, sociology or other humanities fields",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "81de12122b08f0ae",
+  "context": "（一の表の教授の項、芸術の項及び報道の項の下欄に掲げる活動並びにこの表の経営・管理の項から教育の項まで、企業内転勤の項及び興行の項の下欄に掲げる活動を除く。） activities to engage in duties which require skills or knowledge in the field of physical science, engineering, or other natural science fields, or in the field of jurisprudence, economics, sociology or other humanities fields, or to engage in duties which require the ways of thinking or sensitivity found"
+ },
+ {
+  "id": "visa:jp-engineer-humanities:more1",
+  "read": "https://www.japaneselawtranslation.go.jp/en/laws/view/3624",
+  "quote": "based on a contract entered into with a public or private organization",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "81de12122b08f0ae",
+  "context": "sections, \"intra-company transferee\" and \"entertainer\" sections in this table), based on a contract entered into with a public or private organization in japan. 企業内転勤 intra-company transferee 本邦に本店、支店その他の事業所のある公私の機関の外国にある事業所の職員が本邦"
+ },
+ {
+  "id": "visa:in-employment-visa",
+  "read": "https://www.cgisf.gov.in/page/employment-visa/",
+  "quote": "The applicant should be highly skilled and/or qualified professional, who is being engaged or appointed by a company/ organization/ industry/ undertaking in India on contract or employment basis.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "cc657f718ff8b7c3",
+  "context": "ment with ngo's, for those coming to execute projects in power & steel sectors. the applicant should be highly skilled and/or qualified professional, who is being engaged or appointed by a company/ organization/ industry/ undertaking in india on contract or employment basis. applicant must submit proof of his/her employment or contract or engagement by "
+ },
+ {
+  "id": "visa:in-employment-visa:more1",
+  "read": "https://www.cgisf.gov.in/page/employment-visa/",
+  "quote": "Applicant should draw a gross salary in excess of Rs. 16.25 lakhs per annum.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "cc657f718ff8b7c3",
+  "context": "mentary proof of his/her educational qualifications and professional expertise. applicant should draw a gross salary in excess of rs. 16.25 lakhs per annum. pio and spouse/children of an indian citizen/pio/oci cardholder (other than tho"
+ },
+ {
+  "id": "visa:my-employment-pass-mida",
+  "read": "https://www.mida.gov.my/wp-content/uploads/2026/06/Guidelines-EP_1-June-2026.pdf",
+  "quote": "applications for expatriate posts in the manufacturing and manufacturing related",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "21e4fd85b3cfedf5",
+  "context": "uction mida has been mandated by the government in 2003 to evaluate and approve applications for expatriate posts in the manufacturing and manufacturing related services sectors (selected services). mida provides advisory and facilitation t"
+ },
+ {
+  "id": "visa:au-skills-in-demand",
+  "read": "https://www.legislation.gov.au/F1996B03551/latest/text",
+  "quote": "Criteria for approval of nomination—Subclass 457 (Temporary Work (Skilled)) visa and Subclass 482 (Skills in Demand) visa",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "0034be283ae82e9b",
+  "context": ".69 notice of decision collapse division 2.17—nominations 2.70 application 2.72 criteria for approval of nomination—subclass 457 (temporary work (skilled)) visa and subclass 482 (skills in demand) visa 2.72aa labour market testing 2.72a criteria for approval of nomination—subclass"
+ },
+ {
+  "id": "visa:au-skills-in-demand:more1",
+  "read": "https://www.legislation.gov.au/F1996B03551/latest/text",
+  "quote": "Criteria for approval as a standard business sponsor",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "0034be283ae82e9b",
+  "context": "es of sponsor collapse division 2.13—criteria for approval of work sponsor 2.59 criteria for approval as a standard business sponsor 2.60 criterion for approval as a temporary activities sponsor 2.60s additional "
+ },
+ {
+  "id": "visa:us-b1-b2",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "Any B-1 visitor for business or B-2 visitor for pleasure may be admitted for not more than one year and may be granted extensions of temporary stay in increments of not more than six months each",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": " violation of section 241(a)(1)(c)(i) of the act. ( b) visitors — ( 1) general. any b-1 visitor for business or b-2 visitor for pleasure may be admitted for not more than one year and may be granted extensions of temporary stay in increments of not more than six months each, except that alien members of a religious denomination coming temporarily and s"
+ },
+ {
+  "id": "visa:gb-standard-visitor",
+  "read": "https://www.gov.uk/standard-visitor",
+  "quote": "You can visit the UK as a Standard Visitor for tourism, business, study (courses up to 6 months) and other permitted activities.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ea223104a00d3043",
+  "context": "der 18 apply for a standard visitor visa when you can extend your stay overview you can visit the uk as a standard visitor for tourism, business, study (courses up to 6 months) and other permitted activities. you can usually stay in the uk for up to 6 months. you might be able to apply t"
+ },
+ {
+  "id": "visa:gb-standard-visitor:more1",
+  "read": "https://www.gov.uk/standard-visitor",
+  "quote": "You can usually stay in the UK for up to 6 months.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ea223104a00d3043",
+  "context": "urism, business, study (courses up to 6 months) and other permitted activities. you can usually stay in the uk for up to 6 months. you might be able to apply to stay for longer in certain circumstances, for exa"
+ },
+ {
+  "id": "visa:de-schengen-visit",
+  "read": "https://www.auswaertiges-amt.de/en/visa-service/buergerservice/faq/-/606848",
+  "quote": "On the Federal Foreign Office webpage you can find out whether you need a visa for visits to Germany and the Schengen states of up to 90 days.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "71d3721bcb1b0df5",
+  "context": "nce. german missions abroad: countries a to z faq do i need a visa for germany? on the federal foreign office webpage you can find out whether you need a visa for visits to germany and the schengen states of up to 90 days. most non- eu -foreigners wanting to work or study in germany or to stay longer "
+ },
+ {
+  "id": "visa:nl-schengen-visit",
+  "read": "https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa",
+  "quote": "If you will be visiting the Netherlands for a maximum of 90 days, find out how to apply for a short-stay Schengen visa in your country of residence.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "5e159fee6f94064a",
+  "context": "etherlands how to apply for a schengen visa for the netherlands in your country if you will be visiting the netherlands for a maximum of 90 days, find out how to apply for a short-stay schengen visa in your country of residence. afghanistan angola anguilla albania andorra united arab emirates argentina arme"
+ },
+ {
+  "id": "visa:no-visitor",
+  "read": "https://www.udi.no/en/want-to-apply/visit-and-holiday/",
+  "quote": "Some people can visit Norway without a visa, but most people from countries outside the EU/EEA must apply for a visitor visa.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "f261641f4bb9ed56",
+  "context": "nt to apply visits and holidays want to apply want to apply visits and holidays some people can visit norway without a visa, but most people from countries outside the eu/eea must apply for a visitor visa. the applicant is a citizen of (fill in) afghanistan albania algeria andorra ang"
+ },
+ {
+  "id": "visa:sg-entry-visa",
+  "read": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements",
+  "quote": "A Singapore entry visa is a pre-entry permission. It is not an immigration pass.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "c05dc4953bb7f54b",
+  "context": " entry, into singapore. things to keep in mind a visa does not guarantee entry. a singapore entry visa is a pre-entry permission. it is not an immigration pass. ica officers at the checkpoint will determine if you can enter singapore. as a "
+ },
+ {
+  "id": "visa:sg-entry-visa:more1",
+  "read": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements",
+  "quote": "Check if you need an entry visa based on the travel document you hold",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "c05dc4953bb7f54b",
+  "context": "ering singapore visa guidelines information and e-services back visa guidelines check if you need an entry visa based on the travel document you hold and read the entry requirements before travelling to singapore. last updated 25"
+ },
+ {
+  "id": "visa:hk-visit",
+  "read": "https://www.immd.gov.hk/eng/services/visas/visit-transit/visit-visa-entry-permit.html",
+  "quote": "you may not need a visa or entry permit for visit, depending on your nationality / type of travel document you hold",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "d3c9cf74fe1ffae9",
+  "context": "stablish or join in any business or to take up residence in the hksar. however, you may not need a visa or entry permit for visit, depending on your nationality / type of travel document you hold. please read part ii of this chapter. part i no visa or entry permit is require"
+ },
+ {
+  "id": "visa:jp-temporary-visitor",
+  "read": "https://www.japaneselawtranslation.go.jp/en/laws/view/3624",
+  "quote": "Activities for sightseeing, recreation, sports, visiting relatives, tour of facilities, participating in lectures or meetings, business liaison or other similar activities during a short stay in Japan.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "81de12122b08f0ae",
+  "context": " temporary visitor 本邦に短期間滞在して行う観光、保養、スポ―ツ、親族の訪問、見学、講習又は会合への参加、業務連絡その他これらに類似する活動 activities for sightseeing, recreation, sports, visiting relatives, tour of facilities, participating in lectures or meetings, business liaison or other similar activities during a short stay in japan. 備考 法務大臣は、特定技能の項の下欄の法務省令を定めようとするときは、あらかじめ、関係行政機関の長と協議するものとする。 remarks: if the mi"
+ },
+ {
+  "id": "visa:mx-visitor",
+  "read": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LMigra.pdf",
+  "quote": "Autoriza al extranjero para transitar o permanecer en territorio nacional por un tiempo ininterrumpido no mayor a ciento ochenta días",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "d23982b6beee3183",
+  "context": "n lo siguiente: i. visitante sin permiso para realizar actividades remuneradas. autoriza al extranjero para transitar o permanecer en territorio nacional por un tiempo ininterrumpido no mayor a ciento ochenta días, contados a partir de la fecha de entrada, sin permiso para realizar actividade"
+ },
+ {
+  "id": "visa:br-visit-visa",
+  "read": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13445.htm",
+  "quote": "O visto de visita poderá ser concedido ao visitante que venha ao Brasil para estada de curta duração, sem intenção de estabelecer residência",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "4bfef9d509ba3d8b",
+  "context": "mático; iv - oficial; v - de cortesia. subseção iii do visto de visita art. 13. o visto de visita poderá ser concedido ao visitante que venha ao brasil para estada de curta duração, sem intenção de estabelecer residência, nos seguintes casos: i - turismo; ii - negócios; iii - trânsito; iv - atividad"
+ },
+ {
+  "id": "visa:ar-transitory",
+  "read": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/90000-94999/92016/texact.htm",
+  "quote": "podrán ser admitidos en algunas de las siguientes subcategorías",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "5647ca1491955ad0",
+  "context": "iculo 24. — los extranjeros que ingresen al país como \"residentes transitorios\" podrán ser admitidos en algunas de las siguientes subcategorías: a) turistas; b) pasajeros en tránsito; c) tránsito vecinal fronterizo; d) trip"
+ },
+ {
+  "id": "visa:cl-transitory-stay",
+  "read": "https://serviciomigraciones.cl/permanencia-transitoria/",
+  "quote": "Esta autoriza a permanecer por hasta 90 días en el país, plazo que se puede prorrogar hasta por 90 días más una única vez.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "fc193f8914a431c2",
+  "context": "os motivos, por un tiempo limitado, sin intenciones de residir ni establecerse. esta autoriza a permanecer por hasta 90 días en el país, plazo que se puede prorrogar hasta por 90 días más una única vez. la vigencia no podrá exceder el período de validez del pasaporte o documento de"
+ },
+ {
+  "id": "visa:za-visitor",
+  "read": "https://www.dha.gov.za/index.php/immigration-services/types-of-visas",
+  "quote": "who wish to visit the country on a temporary basis for tourism or business purposes for a period of 90 days or less",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ae12e119e4fa5689",
+  "context": "izens of other countries) who have permanent residence outside south africa and who wish to visit the country on a temporary basis for tourism or business purposes for a period of 90 days or less. a visa simply indicates that your application has been reviewed at a south afr"
+ },
+ {
   "id": "visa:adviser:GB",
   "read": "https://www.gov.uk/find-an-immigration-adviser",
   "quote": "All immigration advisers must be registered with IAA or be a member of an approved professional body",
@@ -16684,5 +17031,65 @@
   "found": true,
   "sha256": "ce17c1071312e7f3",
   "context": "ote: representation or advice for consideration 91 (1) subject to this section, no person shall knowingly, directly or indirectly, represent or advise a person for consideration — or offer to do so — in connection with the submission of an expression of int"
+ },
+ {
+  "id": "visa:adviser:AU",
+  "read": "https://www.legislation.gov.au/C1958A00062/latest/text",
+  "quote": "Restrictions on giving of immigration assistance",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "48c65d2a2c26df14",
+  "context": " 279 part viic of the crimes act 1914 to apply to this part collapse division 2—restrictions on giving of immigration assistance and making of immigration representations 280 restrictions on giving of immigra"
+ },
+ {
+  "id": "visa:pe-worker-resident",
+  "read": "https://www.gob.pe/12877-solicitar-calidad-migratoria-para-trabajador-residente",
+  "quote": "puedes solicitar una visa de residencia para trabajador que otorga la Superintendencia Nacional de Migraciones",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "b2d876b6da70f96b",
+  "context": "vas de forma subordinada o independiente para los sectores públicos o privados, puedes solicitar una visa de residencia para trabajador que otorga la superintendencia nacional de migraciones vía virtual. esta visa se le otorga a aquellos extranjeros que tengan un contra"
+ },
+ {
+  "id": "visa:pe-worker-resident:more1",
+  "read": "https://www.gob.pe/12877-solicitar-calidad-migratoria-para-trabajador-residente",
+  "quote": "Esta visa se le otorga a aquellos extranjeros que tengan un contrato de trabajo, relación administrativa o contrato de prestación de servicios en el país.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "b2d876b6da70f96b",
+  "context": " trabajador que otorga la superintendencia nacional de migraciones vía virtual. esta visa se le otorga a aquellos extranjeros que tengan un contrato de trabajo, relación administrativa o contrato de prestación de servicios en el país. condiciones: encontrarte fuera del país para la obtención de la calidad migrato"
+ },
+ {
+  "id": "visa:ch-third-country",
+  "read": "https://www.sem.admin.ch/en/non-eu-efta-nationals",
+  "quote": "If you come from a non EU/EFTA state and would like to work in Switzerland, you may only do so if you are highly qualified, i.e. if you are a manager, specialist or other skilled professional.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "644deb7efa7ccc6f",
+  "context": " sem search search contact media published on 5 july 2026 non-eu/efta nationals if you come from a non eu/efta state and would like to work in switzerland, you may only do so if you are highly qualified, i.e. if you are a manager, specialist or other skilled professional. this means, essentially, that you should have a degree from a university or an "
+ },
+ {
+  "id": "visa:ae-work-permit",
+  "read": "https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/work-permits",
+  "quote": "MoHRE has 13 types of work permits. It issues the permits to establishments registered with them, depending on the nature of the job.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "3904cbf445ff0493",
+  "context": "bs sector of employment working in the private sector work permits work permits mohre has 13 types of work permits. it issues the permits to establishments registered with them, depending on the nature of the job. read about the types of work permits and the process for applying for, renewing"
+ },
+ {
+  "id": "visa:cn-work-permit",
+  "read": "https://english.beijing.gov.cn/mostrequested/workpermit/",
+  "quote": "Foreign citizens who enter China may work within Chinese territory only after obtaining the work permit, as well as the residence permit for foreigners.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "8df79a5fbe2012a4",
+  "context": "work permit for foreigners foreign citizens who enter china may work within chinese territory only after obtaining the work permit, as well as the residence permit for foreigners. foreigners who are exempted from work permit requirement due to special circums"
  }
 ]

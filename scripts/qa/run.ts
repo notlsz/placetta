@@ -25,7 +25,15 @@ async function page(url: string): Promise<{ status: number; text: string }> {
   try {
     const r = await fetch(url, { headers: { "user-agent": "Placetta quality sweep (support@placetta.com)" }, redirect: "follow", signal: AbortSignal.timeout(20000) });
     const type = r.headers.get("content-type") ?? "";
-    return { status: r.status, text: /pdf/i.test(type) ? "%PDF" : await r.text() };
+    if (/pdf/i.test(type)) return { status: r.status, text: "%PDF" };
+    // In the page's own character set: the header's, the page's own declaration, UTF-8 when it is valid UTF-8, and
+    // Windows-1252 otherwise. (Response.text() reads everything as UTF-8, so a law page in ISO-8859-1, planalto.gov.br
+    // or gesetze-im-internet.de, lost every accented letter and its quote with it.)
+    const buf = new Uint8Array(await r.arrayBuffer());
+    const named = /charset=["']?([\w-]+)/i.exec(type)?.[1] ?? /charset=["']?([\w-]+)/i.exec(new TextDecoder("latin1").decode(buf.slice(0, 4000)))?.[1];
+    let text: string;
+    try { text = new TextDecoder(named ?? "utf-8", { fatal: !named }).decode(buf); } catch { text = new TextDecoder("windows-1252").decode(buf); }
+    return { status: r.status, text };
   } catch { return { status: 0, text: "" }; }
 }
 async function pool<T>(items: T[], n: number, f: (x: T) => Promise<void>) {

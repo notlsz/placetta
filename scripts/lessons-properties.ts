@@ -38,7 +38,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, worldPlaces, unaccent } from "../src/forms/world";
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
-import { VISA_COUNTRIES, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, handling, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { proofCurrent } from "../src/plan/ask";
 import { isStat, statRun, statTone } from "../src/statusList";
 
@@ -292,6 +292,16 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   forEvery("script: Traditional says what Simplified says, in the other characters", pairs.map((p, i) => [p[0], p[1], got[i]] as const), ([hans, want, is]) => is === want || `${hans} became ${is}, not ${want} (mode ${mode}${node.status ? ": " + node.stderr.slice(0, 120) : ""})`);
 }
 
+// 2026-12-02: a law page in Windows-1252 that declares no character set (planalto.gov.br) was read as UTF-8, every
+// accented letter became a replacement mark, and its quote was "not on the page". Asks the reader's own decoder.
+{
+  const words = ["visto temporário para trabalho", "autorización para permanecer en el país", "Gewerbeanmeldung für Gaststätten", "plain ascii stays plain"];
+  const py = spawnSync("python3", ["-I", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nw=json.loads(sys.argv[1])\nprint(json.dumps([[m.decode(('<p>'+x+'</p>').encode('cp1252')), m.decode(('<p>'+x+'</p>').encode('utf-8')), m.decode(('<meta charset=\"iso-8859-1\"><p>'+x+'</p>').encode('latin-1'))] for x in w]))", JSON.stringify(words)], { encoding: "utf8" });
+  const got: string[][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a page keeps its accents in Windows-1252 with none declared, in UTF-8, and in a declared character set", words.map((w, i) => [w, got[i] ?? []] as const), ([w, g]) =>
+    (g.length === 3 && g.every(t => t.includes(w))) || `"${w}" came back as ${JSON.stringify(g).slice(0, 160)}${py.status ? " (" + py.stderr.slice(0, 120) + ")" : ""}`);
+}
+
 /* Work visas (src/visas, 2026-12-01). The same rule as the forms library, PROVED on every route and every country:
    nothing is said without its sentence on record, and a country with no verified route is never answered. */
 {
@@ -311,6 +321,14 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   forEvery("visa: a route for other nationals only is left out, and offered to its own", [["CN", false], ["IN", false], ["CA", true], ["MX", true]] as const, ([from, want]) =>
     visaRoutes({ to: "US", from, today: T }).some(x => x.route.id === "us-tn") === want || `TN for ${from} should be ${want}`);
   forEvery("visa: once a route's sentence is older than the proof window it is not named", VISA_COUNTRIES, c => visaRoutes({ to: c, today: "2031-01-01" }).length === 0 || `${c}: a route named on a reading years old`);
+  forEvery("visa: a trip gets visitor routes only, work gets work routes only, and a country without one says so", [...new Set([...VISA_COUNTRIES, ...VISIT_COUNTRIES])], c => {
+    const n = visaCountryName(c).en.replace(/^the /, ""), trip = visaAnswer(`What visa does our buyer need for a business trip to ${n}?`, { today: T }), work = visaAnswer(`What work visa does an employee need in ${n}?`, { today: T });
+    const kinds = (a: typeof trip) => (a?.routes ?? []).map(id => VISAS.find(v => v.id === id)!.kind);
+    return (!!trip && trip.purpose === "visit" && trip.covered === VISIT_COUNTRIES.includes(c) && kinds(trip).every(k => k === "visit")
+      && !!work && work.purpose === "work" && work.covered === VISA_COUNTRIES.includes(c) && kinds(work).every(k => k !== "visit")) || `${n}: a trip and a job got the wrong routes`; });
+  forEvery("visa: where a country restricts immigration advice the case goes to a licensed partner, and no firm is claimed", VISA_COUNTRIES, c => {
+    const restricted = !!adviserRule(c, T), h = handling(c, T);
+    return (h.by === (restricted ? "partner" : "prepare") && (!restricted || /No firm is named yet/.test(h.text.en))) || `${c}: handled by ${h.by}`; });
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
