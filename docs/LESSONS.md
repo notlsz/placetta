@@ -790,3 +790,13 @@ it had returned the expected one every time until now.
 **Rule.** A test of an order checks the order (each item no later than the next), never which of several equal items
 comes first. When a test passes by the order rows happen to sit in, it is already broken.
 
+
+## 2026-12-02: a logo in the trust row turned into a black square
+
+**What happened.** Tor Labs' cat, drawn white on a blue tile, showed as a solid dark square in the customers row.
+
+**Why.** Every logo on the page is inked with `filter: brightness(0)`, which turns every colour black and keeps only
+the alpha. White details inside a mark are colour, not holes, so they went black with the tile.
+
+**Rule.** A logo that goes through the ink filter carries its inner details as transparent cutouts (a mask or an
+even-odd path), never as white fills. Look at each new logo through the filter before it ships.

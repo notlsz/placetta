@@ -448,7 +448,7 @@ const BOOK_URL = { en: "", zh: "" };
 const BOOK_MAIL = { en: "mailto:support@placetta.com?subject=Placetta%20demo", zh: "mailto:support@placetta.com?subject=%E5%BF%AB%E5%93%89%E6%BC%94%E7%A4%BA%EF%BC%88%E4%B8%AD%E6%96%87%EF%BC%89" };
 function applyBook(){ const u = BOOK_URL[lang] || BOOK_URL.en || BOOK_MAIL[lang] || BOOK_MAIL.en, web = /^https:\/\//.test(u);
   document.querySelectorAll("a[data-book]").forEach(a => { a.href = u; if (web) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); } }); }
-function applyAll(){ applyStatic(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
+function applyAll(){ applyStatic(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
 function setLang(l){ if (l === lang) return; if (ONZH && l === "en") { try { localStorage.setItem("placetta-lang", "en"); } catch(e){} location.href = "/" + location.search + location.hash; return; } lang = l; try { localStorage.setItem("placetta-lang", l); } catch(e){} track("language_switch", {to: l}); applyAll(); if (typeof renderMap === "function") renderMap(); if (!document.getElementById("modal").hidden) renderStep(); if (typeof updateResume === "function") updateResume(); }
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); document.getElementById("lMenu").hidden = true; document.getElementById("lBtn").setAttribute("aria-expanded","false"); }));
 document.getElementById("lBtn")?.addEventListener("click", e => { const m = document.getElementById("lMenu"); m.hidden = !m.hidden; e.currentTarget.setAttribute("aria-expanded", String(!m.hidden)); });
@@ -702,6 +702,8 @@ function renderProof(){ ckDays();
   el.innerHTML = items.map(([b, x]) => `<div role="listitem"><b>${esc(b)}</b><span>${x}</span></div>`).join("");
 }
 
+Object.assign(T.en, {"cl.h": "Trusted by teams at", "vw.s": "to get it done, down from 4 months"});
+Object.assign(T.zh, {"cl.h": "这些团队信赖快哉", "vw.s": "全部办完，原本需要 4 个月"});
 Object.assign(T.en, { "htr.aria": "Why owners trust it", "htr.forms": "{n} official forms, re-read on the agencies' pages {d}", "htr.appr": "Nothing filed or paid without your approval", "htr.lang": "Plans and filings in English and Chinese" });
 Object.assign(T.zh, { "htr.aria": "值得信赖的理由", "htr.forms": "{n} 张官方表格，{d}已在政府官网逐一重读", "htr.appr": "未经您批准，不提交、不付款", "htr.lang": "计划与申报中英双语" });
 /* ============ pricing, faq ============ */
@@ -1595,6 +1597,34 @@ const TS_ALL = [
 // PROOF: a quote shows only with PROOF.testimonials on, its own flag on where it has one, and, where the person has a
 // connection to Placetta or its founder (needsMc), that connection written in mc: ["...", "..."] and shown under the name
 const TS = TS_ALL.filter(v => PROOF.testimonials && (!v.flag || PROOF[v.flag]) && (!v.needsMc || v.mc));
+/* trust row (Dec 2): Anthropic's Enterprise page shows one quiet row of customer logos, then one result told by
+   its number. Same here: every logo in ink at one optical size, nothing between them, and VowAPI's result in its words.
+   A logo shows only while PROOF.customerNames is on, and its own flag where it has one. */
+const CL = [
+  {s: "logos/ink/starbucks.png", a: ["Starbucks", "星巴克"], h: 34},
+  {s: "logos/ink/ferrari.png", a: ["Ferrari", "法拉利"], h: 34, flag: "chagee"},
+  {s: "logos/ink/stanford.svg", a: ["Stanford University", "斯坦福大学"], h: 21, flag: "stanford"},
+  {s: "logos/ink/yale.svg", a: ["Yale University", "耶鲁大学"], h: 22},
+  {s: "logos/ink/vowapi.svg", a: ["VowAPI", "VowAPI"], h: 24},
+  {s: "logos/ink/faramir.svg", a: ["Faramir", "Faramir"], h: 22},
+  {s: "logos/ink/belluh.svg", a: ["Belluh", "Belluh"], h: 20},
+  {s: "logos/ink/memry.svg", a: ["Memry", "Memry"], h: 27},
+  {s: "logos/ink/tor-labs.svg", a: ["Tor Labs", "Tor Labs"], h: 21}
+];
+const VW = {logo: "logos/ink/vowapi.svg", alt: "VowAPI", to: ["2 weeks", "2 周"],
+  q: ["Placetta got it done in 2 weeks instead of 4 months.", "原本要 4 个月的事，快哉 2 周就办完了。"],
+  who: "VowAPI", rl: ["AI model gateway", "AI 模型网关"]};
+function renderCl(){
+  const row = document.getElementById("clRow"), g = document.getElementById("clG"), vw = document.getElementById("vwRes");
+  if (!row || !g) return;
+  const on = PROOF.customerNames ? CL.filter(c => !c.flag || PROOF[c.flag]) : [], i = L();
+  row.hidden = !on.length;
+  g.innerHTML = on.map(c => `<li><img src="${c.s}" alt="${esc(c.a[i])}" style="--h:${c.h}px" decoding="async" draggable="false"></li>`).join("");
+  if (!vw) return;
+  vw.hidden = !PROOF.customerNames;
+  vw.innerHTML = `<div class="vw97n"><img src="${VW.logo}" alt="${VW.alt}" decoding="async" draggable="false"><p><strong>${VW.to[i]}</strong></p><small>${esc(T[lang]["vw.s"] || T.en["vw.s"])}</small></div>
+    <div class="vw97q"><blockquote>“${VW.q[i]}”</blockquote><figcaption><b>${VW.who}</b><small>${VW.rl[i]}</small></figcaption></div>`;
+}
 let tsK = 0, tsHold = false, tsVis = true;
 document.addEventListener("click", e => { const b = e.target.closest(".tsx"); if (!b) return; const t2 = document.querySelector(`.tstab[data-ts="${b.dataset.ts}"]`); if (t2) { t2.click(); document.getElementById("tsBar").scrollIntoView({behavior: RM ? "auto" : "smooth", block: "center"}); } });
 function renderTsStrip(){

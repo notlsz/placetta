@@ -3960,3 +3960,32 @@ html body .mbar .btn{border-radius:14px;min-height:44px}
 
 /* ===== Dec 2: three benefits in one row (approve and file, kept current, visas for the people you hire) */
 @media (min-width:1024px){#how95a .feat2{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* trust row (Dec 2): customer logos in one quiet ink row, then VowAPI's result told by its number (Anthropic Enterprise) */
+.cl97{margin:56px 0 0}
+.cl97h{margin:0 0 28px;font-size:14px;line-height:1.4;color:var(--ink2)}
+.cl97g{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;align-items:center;gap:24px}
+.cl97g li{display:flex;align-items:center;height:44px;flex:none}
+.cl97g img{display:block;height:var(--h);width:auto;filter:brightness(0);opacity:.72;-webkit-user-select:none;user-select:none}
+.vw97{margin:40px 0 72px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;padding:44px 48px;border-radius:24px;background:#fff;box-shadow:0 1px 2px rgba(15,27,51,.04),0 24px 60px rgba(15,27,51,.06)}
+.vw97n img{display:block;height:26px;width:auto;filter:brightness(0);opacity:.82;margin:0 0 26px}
+.vw97n p{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;font-family:var(--serif);font-weight:300;letter-spacing:-.02em;line-height:1;color:var(--ink)}
+.vw97n strong{font-size:88px;font-weight:300}
+.vw97n small{display:block;margin-top:14px;font-size:14px;line-height:1.4;color:var(--ink2)}
+.vw97q blockquote{margin:0 0 22px;font-family:var(--serif);font-weight:300;font-size:30px;line-height:1.28;letter-spacing:-.01em;color:var(--ink)}
+.vw97q figcaption b{display:block;font-size:14px;font-weight:500;color:var(--ink)}
+.vw97q figcaption small{display:block;font-size:12.5px;line-height:1.35;color:var(--muted)}
+html[lang^="zh"] .vw97n p,html[lang^="zh"] .vw97q blockquote{font-family:var(--zhserif);font-weight:500;letter-spacing:0}
+html[lang^="zh"] .vw97n strong{font-size:64px}
+html[lang^="zh"] .vw97q blockquote{font-size:26px;line-height:1.45}
+@media (max-width:1099px){.cl97g{gap:16px}.cl97g img{height:calc(var(--h) * .82)}.vw97{gap:36px;padding:36px}.vw97n strong{font-size:72px}.vw97q blockquote{font-size:24px}}
+@media (max-width:767px){
+  .cl97{margin-top:48px}.cl97h{margin-bottom:20px}
+  .cl97g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 16px}
+  .cl97g li{height:40px;justify-content:flex-start}
+  .cl97g img{height:calc(var(--h) * .84);max-width:100%;object-fit:contain;object-position:left center}
+  .vw97{grid-template-columns:minmax(0,1fr);gap:28px;margin:32px 0 48px;padding:28px 24px;border-radius:20px}
+  .vw97n img{height:22px;margin-bottom:20px}
+  .vw97n strong{font-size:64px}
+  .vw97q blockquote{font-size:21px;margin-bottom:18px}
+  html[lang^="zh"] .vw97n strong{font-size:50px}html[lang^="zh"] .vw97q blockquote{font-size:20px}
+}
