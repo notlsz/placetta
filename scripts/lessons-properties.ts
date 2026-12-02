@@ -33,6 +33,9 @@ import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
 import { dollarsInWords, holdsFee, sweepFinding } from "../src/qa/sweep";
+import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
+import { spawnSync } from "node:child_process";
+import { isStat, statRun, statTone } from "../src/statusList";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
 type R = () => number;
@@ -216,6 +219,51 @@ await forAll("sweep: a sentence punctuated, spaced or encoded another way is sti
 forEvery("sweep: a page that gives a plain reader almost nothing is unreachable, never a changed rule", ["", "<html><body><div id=app></div><script>render()</script></body></html>", "<p>Loading</p><script src=/app.js></script>"], t => { const f = sweepFinding({ id: "x", url: "https://example.gov/a", quote: "You must register within 15 days.", checked: "2026-12-01" }, { status: 200, text: t }, "2026-12-01"); return f?.kind === "unreachable" || show(f); });
 forEvery("sweep: a short page with no script that no longer says it is a changed rule", ["The program has ended.", "<p>This license was repealed in 2026.</p>"], t => sweepFinding({ id: "x", url: "https://example.gov/a", quote: "You must register within 15 days.", checked: "2026-12-01" }, { status: 200, text: t }, "2026-12-01")?.kind === "drift" || "not drift");
 await forAll("sweep: a fee with a note beside it is never proposed as a fix on its own", r => ({ fee: int(r, 50, 400), seen: int(r, 50, 400) }), ({ fee, seen }) => { if (fee === seen) return true; const f = sweepFinding({ id: "x", url: "https://example.gov/a", quote: "", checked: "2026-12-01", fee, noted: true }, { status: 200, text: PAD() + `<p>The filing fee is $${seen}.</p>` }, "2026-12-01"); return (f?.kind === "fee" && !f.safe) || show(f); }, 200);
+
+// 2026-12-01: invited people couldn't get in (three shapes of sign-in link; a token must never stay in the address)
+const tok = (r: R) => Array.from({ length: int(r, 20, 60) }, () => pick(r, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_".split(""))).join("");
+const extra = (r: R) => pick(r, ["", "utm_source=email", "lang=zh&ref=team", "next=%2Fapp%2F"]);
+await forAll("link: our invite email's link is redeemed, whatever else the address carries", r => ({ th: tok(r), type: pick(r, LINK_TYPES), x: extra(r), hash: pick(r, ["", "#permits"]) }), ({ th, type, x, hash }) => {
+  const search = "?" + [x, `token_hash=${th}`, `type=${type}`].filter(Boolean).join("&"), p = planLink(search, hash);
+  if (p.do !== "verify" || p.token_hash !== th || p.type !== type) return show(p);
+  const after = withoutLink("/app/", search, hash, p.strip);
+  return (!after.includes(th) && !/token_hash|type=/.test(after) && after === "/app/" + (x ? "?" + x : "") + hash) || `address left as ${after}`;
+});
+await forAll("link: Supabase's own invite and sign-in links (tokens after the #) are adopted, and the tokens leave the address", r => ({ at: tok(r), rt: tok(r), type: pick(r, ["invite", "magiclink", "recovery", ""]), x: extra(r) }), ({ at, rt, type, x }) => {
+  const hash = `#access_token=${at}&expires_in=3600&refresh_token=${rt}&token_type=bearer${type ? `&type=${type}` : ""}`, search = x ? "?" + x : "", p = planLink(search, hash);
+  if (p.do !== "session" || p.access_token !== at || p.refresh_token !== rt || p.type !== (type || "magiclink")) return show(p);
+  const after = withoutLink("/app/", search, hash, p.strip);
+  return (!after.includes(at) && !after.includes(rt) && after === "/app/" + search) || `address left as ${after}`;
+});
+await forAll("link: a used or expired link is reported, never taken as a sign-in, and leaves nothing in the address", r => ({ code: pick(r, ["otp_expired", "access_denied", "bad_jwt"]), where: r() < 0.5, th: tok(r) }), ({ code, where, th }) => {
+  const e = `error=access_denied&error_code=${code}&error_description=Email+link+is+invalid+or+has+expired`, search = where ? `?${e}&token_hash=${th}&type=invite` : "", hash = where ? "" : "#" + e, p = planLink(search, hash);
+  if (p.do !== "error" || p.code !== code || p.message !== "Email link is invalid or has expired") return show(p);
+  const after = withoutLink("/app/", search, hash, p.strip);
+  return !/error|otp_expired/.test(after) || `address left as ${after}`;
+});
+await forAll("link: an address with no link in it is left exactly as it is", r => ({ search: pick(r, ["", "?" + extra(r), "?type=invite", "?token_hash=", "?code=" + tok(r)]).replace(/^\?$/, ""), hash: pick(r, ["", "#permits", "#access_token=" + tok(r), "#type=recovery"]) }), ({ search, hash }) => planLink(search, hash).do === "none" || show(planLink(search, hash)));
+forEvery("link: a type we don't redeem is never sent to verifyOtp", ["sms", "phone_change", "<script>", "INVITE", ""], t => planLink(`?token_hash=abc123&type=${encodeURIComponent(t)}`, "").do === "none" || "it would be redeemed");
+
+// 2026-11-02: Odelia's replies read like a log (three or more "Thing: status" lines are a list; a sentence is not)
+const THINGS = ["Seller's permit", "Health permit", "Sign permit", "Fire inspection", "EIN", "Business tax certificate", "卫生许可", "招牌许可证"], STATES = ["approved", "needs your floor plan", "waits on the building permit", "Odelia is preparing it", "with the agency", "已批准", "需要您的平面图", "等待建筑许可"];
+await forAll("status list: three or more status lines in a row are one list, with exactly those lines", r => ({ before: int(r, 0, 2), n: int(r, 3, 8), after: int(r, 0, 2), r }), ({ before, n, after, r }) => {
+  const lines = [...Array.from({ length: before }, () => `${int(r, 1, 9)} of 10 done, ${int(r, 1, 9)} to go.`), ...Array.from({ length: n }, () => `${pick(r, THINGS)}: ${pick(r, STATES)}`), ...Array.from({ length: after }, () => "Opens around Mar 11, 2027.")];
+  const run = statRun(lines);
+  return (!!run && run[0] === before && run[1] === before + n) || `${show(lines)} gave ${show(run)}`;
+});
+await forAll("status list: one or two status lines, a sentence with a colon, or a web address stay prose", r => pick(r, [[`${pick(r, THINGS)}: ${pick(r, STATES)}`], [`${pick(r, THINGS)}: ${pick(r, STATES)}`, `${pick(r, THINGS)}: ${pick(r, STATES)}`], ["Here is the plan: file the seller's permit first.", "Then: wait for the county.", "Last: open the doors."], ["https://www.cdtfa.ca.gov/services/", "https://www.sanjoseca.gov/", "https://edd.ca.gov/"], ["Note: nothing is filed without you.", "Seller's permit: approved", "Health permit: with the agency"]]), lines => statRun(lines) === null || `${show(lines)} became a list`, 200);
+forEvery("status list: each state gets its own color", [["approved", "ok"], ["2 of 2 cards in", "ok"], ["已批准", "ok"], ["needs your floor plan", "you"], ["ready, waiting for your approval", "you"], ["需要您的平面图", "you"], ["Odelia is preparing it", "work"], ["with the agency", "work"], ["waits on the building permit", "wait"], ["等待建筑许可", "wait"]] as const, ([v, t]) => statTone(v) === t || `${v} is ${statTone(v)}`);
+forEvery("status list: a new account's \"what's left\" answer draws as a list whenever it names three or more permits", STARTS, ({ c, k, w }) => { const r = instantLane("What do I still need to open?", { ws: w, today }); if (!r) return true; const lines = (r.texts ?? [r.text])[0].en.split("\n"), rows = lines.filter(isStat).length; return (rows < 3 || !!statRun(lines)) || `${c} ${k}: ${rows} rows, no list`; });
+
+// 2026-12-01: the re-read dropped 12 rules over a bot wall (a page that answers 200 with "Verifying your browser" is not
+// a page whose sentence is gone). The rule is in Python (scripts/eval/proof-read.py walled), so it is asked there.
+{
+  const cases: [string, boolean][] = [["Radware Page Verifying your browser before proceeding... Incident ID: a7a2dbb4", true], ["", true], ["<html></html>", true], ["Access Denied. You don't have permission to access this page.", true], ["Just a moment...", true],
+    ["The Industrial General Permit regulates industrial storm water discharges. ".repeat(40), false], ["Employers should submit an application as soon as liability has been established. ".repeat(30), false]];
+  const py = spawnSync("python3", ["-I", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([m.walled(t) for t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => c[0])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a bot wall or an empty page is unreadable today, and a real page is read", cases.map((c, i) => [c[0].slice(0, 50), c[1], got[i]] as const), ([t, want, is]) => is === want || `${t}: walled is ${is}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
+}
 
 /* ------------------------------------------------------------------------------------------------------------------
    Invariants the code leans on without saying so

@@ -639,3 +639,17 @@ is the same sentence; a page that draws itself by script is unreachable, never c
 npm run proof:read: it dates every proof still on its page, and a row whose words are gone stops claiming. Read the
 nightly runs: the API serves each job's log without a token.
 
+## 2026-12-01: the re-read dropped 12 rules over a bot wall
+
+What happened: the first full re-read of the proofs marked 32 as gone, and the rows stopped claiming. Seventeen were
+not gone: six pages had answered 200 with a bot wall ("Verifying your browser", 150 characters), three had the
+sentence and a second request found it, and the rest were pages I had just re-quoted. It was live for a few hours.
+Why: scripts/eval/proof-read.py kept a sentence's last-seen day only when the page answered with an error. A wall
+that answers 200 read as "the page no longer says it". The sweep had the same flaw the same day and I fixed it there
+without looking for it here.
+Rules: a page of a few hundred characters, or one that carries a wall's own words, is unreadable today: the
+last-seen day stands and the claim ages out on its own. A sentence that was there last time gets a second request
+before it is called gone. When a flaw is fixed in one reader of the agencies' pages, look for it in the other
+(src/qa/sweep.ts and scripts/eval/proof-read.py judge the same pages). Before committing a re-read, list what it
+dropped and open three of them by hand.
+

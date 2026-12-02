@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SelectHTMLAttributes } from "react";
+import { ST, statRun, statTone as tone } from "./statusList";
 import type React from "react";
 import { createPortal } from "react-dom";
 import type { Application, Doc, Level, Status } from "./model";
@@ -113,13 +114,7 @@ export function Prose({ text, cites }: { text: string; cites?: Cite[] }) {
   // a run of 3+ "Thing: where it stands" lines is a status list, not a paragraph: the name on the left, the state on
   // the right in its color (done, needs you, in progress, waiting), the way Linear and Devin show a checklist's state.
   // A line that ends a sentence (a summary like "2 of 10 done, 7 to go.") stays prose above it.
-  const ST = /^([^:：]{2,70})[:：]\s*(.+?)$/;
-  const isStat = (l: string) => { const m = ST.exec(l); return !!m && !/[.。!?]$/.test(m[2].trim()) && !/^https?$/i.test(m[1]); };
-  const tone = (v: string) => /\b(approved|done|issued|in hand|complete)\b|已批准|已完成|已办好/i.test(v) || /^(\d+) of \1\b/.test(v) ? "ok"
-    : /\b(needs? your|waiting for your|your approval|from you|you need|needs you)\b|等您|需要您/i.test(v) ? "you"
-    : /\b(with the agency|preparing|is preparing|filed|in review|under review|working)\b|机构审核|正在准备|已提交/i.test(v) ? "work"
-    : /\b(waits? on|after|blocked|not started)\b|等待|之后/i.test(v) ? "wait" : "work";
-  const statRun = (lines: string[]) => { let a = 0; while (a < lines.length && !isStat(lines[a])) a++; let z = a; while (z < lines.length && isStat(lines[z])) z++; return z - a >= 3 ? [a, z] as const : null; };
+  // (src/statusList.ts holds the rule, so it is tested without a browser)
   const para = (lines: string[], key: string | number) => <p key={key}>{lines.flatMap((l, j) => (j ? [<br key={"b" + j} />, <Fragment key={j}>{show(l)}</Fragment>] : [<Fragment key={j}>{show(l)}</Fragment>]))}</p>;
   const prose = (x: Block, i: number): ReactNode => {
     if (x.list) return null;

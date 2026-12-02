@@ -47,10 +47,10 @@ When you add a lesson, add its row here in the same commit.
 | 2026-11-01: two functions named sendLead | Detector | `twin-function`, read with a parser in every site script |
 | 2026-11-01: Odelia asked for the city and the business right after being told both | Property, Suite | 3 properties "intake:" (every city and every kind of business the first screen offers); `test:flow` "named:" |
 | 2026-11-02: a line under the phone top bar | None | Seen only by eye, zoomed in at 375 |
-| 2026-11-02: Odelia's replies read like a log | None yet | The status-list rule lives inside the `Prose` component (`src/ui.tsx`); it needs a render test. Its calendar note is held by "dates:" |
+| 2026-11-02: Odelia's replies read like a log | Property | 4 properties "status list:" (src/statusList.ts: three or more status lines are one list; one or two, a sentence or a web address stay prose; each state its color; the instant "what's left" answer draws as a list) |
 | 2026-11-02: the Chinese agency name ran out of the win's stamp | Property | "stamp: an agency name that carries its acronym is stamped with it" (all 1,562 agency names, both languages) |
 | 2026-11-02: "ready to file" opened as High risk, and a test broke on the 1st | Property, Suite | "dates:" (every day for eight years, on three clocks); `test:flow` "ready means ready" |
-| 2026-12-01: invited people couldn't get in | None yet | Needs a browser that isn't signed in. Checked by hand; the next step is a `test:crash` case that opens an invite link |
+| 2026-12-01: invited people couldn't get in | Property | 5 properties "link:" (src/cloud/link.ts: our invite link, Supabase's own, a used or expired one, an address with no link; a token never stays in the address). The sign-in itself still needs a browser that isn't signed in |
 | 2026-12-01: the testimonial logos were cut off | Browser | `fit-check --align` |
 | 2026-12-01: CI was red for a month | Suite | `supabase/tests/text_start.sql` (the forgery always differs); runners pinned in every workflow |
 | 2026-12-01: a lookup question cost a 36,000-token model call | Property, Suite | 6 properties "instant:"; `test:agent` "The instant lane" |
@@ -60,6 +60,7 @@ When you add a lesson, add its row here in the same commit.
 | 2026-12-01: one failed download turned CI red and held back the server | None | The download retries (`scripts/e2e/infra.ts`); reading the failed job's log first is a working rule |
 | 2026-12-01: "what's left" took 20 seconds and a model call | Property, Suite | 4 properties "status:" (every city and kind of business a new account can start with); `test:agent` "The instant lane" |
 | 2026-12-01: the nightly check of the agencies' pages was red for 39 nights | Property, Suite | 5 properties "sweep:" (a fee in words, as two amounts, with a note; a sentence re-punctuated or re-encoded; a page drawn by script); the workflow opens the "Quality sweep" issue |
+| 2026-12-01: the re-read dropped 12 rules over a bot wall | Property | "re-read: a bot wall or an empty page is unreadable today, and a real page is read" (asks scripts/eval/proof-read.py itself) |
 
 ## Invariants nothing said out loud
 
