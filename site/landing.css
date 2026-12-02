@@ -3919,3 +3919,17 @@ html body .mbar .btn{border-radius:14px;min-height:44px}
   .hero .hbot{left:max(40px,calc(50% - 600px));right:max(40px,calc(50% - 600px))}
 }
 @media (min-width:1024px){.ctas.ctas{padding-left:0!important;padding-right:0!important}}
+
+/* ===== Dec 2: shorter on a phone (the founder: "make it shorter on phone. It's too long"). The sample plan keeps its
+   question, Odelia's answer and every license; the walkthrough steps and the comparison stay on larger screens. The two
+   three-card panels show each card's words, and the portal and rule-change panels their words; those product screens
+   stay on larger screens. */
+.sp-note{margin-top:12px}
+@media (max-width:767px){
+  .sps .sp-steps,.sps .sp-cmp{display:none!important}
+  .sps .sp-row{min-height:0;padding-block:8px}
+  #teammate .fcv,#beyond .fcv{display:none}
+  #portal .ptpanel,#monitor .mnstage{display:none}
+  #teammate .fcard,#beyond .fcard{min-height:0;height:auto}
+  #how .p95 + .p95{margin-top:40px!important}
+}
