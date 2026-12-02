@@ -421,7 +421,7 @@ Anthropic's was read as text.
 Copied this pass: Grok Bot's three security cards and Anthropic's control list, as a section before pricing that
 states only what the Trust Center already states (approval, sources, encryption, staff second factor, no training on
 content, AI disclosure on calls) and says plainly there is no SOC 2 report yet. The four customer numbers are one ink.
-On a phone the tea house card is 833px (it was 1,317) and the page about 9,900px (it was 12,627).
+On a phone the tea house card is 833px (it was 1,317) and the page 10,190px with the new section (it was 12,627).
 
 What code cannot lift, and who can:
 - Proof 6 to 9: measured results from named customers (Anthropic shows "40 hours to 2 minutes" beside a logo). The
