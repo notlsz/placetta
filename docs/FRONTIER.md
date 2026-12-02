@@ -58,6 +58,29 @@ read. "Odelia has" means it was found in the code on the same day.
 | Meta Muse Spark 1.3 (evaluation report) | 5.1 to 5.7% of verifiable claims hallucinated; browser injection succeeds 17.5%; "unfinished work reported as complete"; sycophancy 40.5% | One fee in twenty wrong; a job called done that is not | Facts are quoted, not generated; done is the checker's call against the workspace, not the agent's word |
 | Instinct (Velofy paper) | No benchmarks; an email sent without approval; a user shown another person's document; training on user data on by default | Each is disqualifying for filings | Approval on every send; workspaces isolated by the database's row rules; no training on customer content |
 
+## What production says (read 2026-12-02)
+
+The scripted evaluation is a rehearsal. These are the real runs, from the production database.
+
+| | |
+|---|---|
+| Runs ever | 22: 8 tasks people asked for, 14 weekly checks |
+| Finished | 21 of 22. One weekly check failed on Oct 27 in under a second and was not charged |
+| A task | 19 seconds to finish and 13 seconds to the first words, on average; 2.9 tool calls; no tool errors; about $0.11 |
+| A weekly check | About 9 seconds and $0.04 to $0.11, most of it the fee for 3 to 6 web searches |
+| Prompt served from cache on tasks | 75% |
+| Filings sent to an agency | **0** |
+| The filing worker | Last awake Oct 29. It sleeps until a portal filing is queued, and none ever has been |
+
+So the answer to "better at successfully getting licenses" is not another design change. Odelia has never been asked
+to send one. Everything after "prepared" is proven on copies only (`worker/filer/test/dryrun.test.ts`, nightly). The
+next step is `docs/FIRST-REAL-FILING.md`: one real business, one free form on a live portal, the worker stopped at the
+agency's final submit button. Two steps in it are the founder's (the dry-run switch on Render, and signing in to the
+agency's portal). Until that run happens, every claim about filing is a rehearsal.
+
+The slowest real number is 13 seconds to the first words. The instant lane (no model call) is the fix that exists;
+each library added today moves more questions onto it.
+
 ## "100 times better"
 
 Not a number anyone can measure, so it is not claimed. What can be measured, and is: 63 of 63 scenarios pass on the

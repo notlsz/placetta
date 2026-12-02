@@ -94,3 +94,5 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | The specialists' queue is in due-time order | `supabase/tests/specialist.sql`: checks every neighbouring pair, and that the request is in the queue; no longer which tied row is first |
 
 | Ink logos keep their inner details through `brightness(0)` (cut out, not white) | Checked by eye at 375, 768 and 1280 on Dec 2 for the trust row; no detector yet: it would need to rasterise each logo through the filter and compare |
+| A run's record counts the web searches inside a model call | `npm run test:agent`: a call with 4 searches and none of our tools shows 4 searches, 0 tools; no searches records nothing |
+

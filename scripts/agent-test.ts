@@ -60,7 +60,7 @@ import { instantAnswer } from "../src/plan/instant";
 import { checkArgs } from "../src/toolArgs";
 import { defaultShield, secureTools } from "../src/security/secure";
 import { elapsed, fromRow, merge, napper, pollDelay, reveal, startFeed, stepTimes } from "../src/cloud/runFeed";
-import { addSpan, keep, MAX_SPANS, totals, tree, type Span, type TraceFilter } from "../src/trace";
+import { addSpan, keep, MAX_SPANS, modelSpan, searchesIn, totals, tree, type Span, type TraceFilter } from "../src/trace";
 import { readdirSync, readFileSync } from "node:fs";
 import { econTests } from "./econ-test";
 import { edgeTests } from "./edge-test";
@@ -2096,6 +2096,12 @@ async function inspectionBookings() {
 }
 
 async function addresses() {
+  console.log("\n# A run's record says how many web searches the model made (they are the vendor's tool, so they never show as a tool call)");
+  {
+    const sp = modelSpan("watch", 26, 7358, { usage: { input_tokens: 6, cache_read_input_tokens: 34721, cache_creation_input_tokens: 60847, output_tokens: 1079, server_tool_use: { web_search_requests: 4 } }, model: "m", usd: 0.05 });
+    ok(sp.sr === 4 && totals([sp]).searches === 4 && totals([sp]).tools === 0, "a weekly check that searched four times and called none of our tools: 4 searches, 0 tools");
+    ok(modelSpan("plan", 0, 10, { usage: { input_tokens: 5, output_tokens: 5 } }).sr === undefined && searchesIn(undefined) === 0 && searchesIn({ server_tool_use: { web_search_requests: "x" } }) === 0, "no searches: nothing is recorded, and a bad count is zero");
+  }
   console.log("\n# Work visas: visa_options answers from the verified routes, and says when a country isn't verified");
   {
     const wsV = workspace({ stores: [{ id: "st1", name: same("Main St"), address: "1 Main St, San Jose, CA 95112", stage: "opening", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] }] });

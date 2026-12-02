@@ -800,3 +800,18 @@ the alpha. White details inside a mark are colour, not holes, so they went black
 
 **Rule.** A logo that goes through the ink filter carries its inner details as transparent cutouts (a mask or an
 even-odd path), never as white fills. Look at each new logo through the filter before it ships.
+
+## 2026-12-02: "0 tools" on a weekly check read as "she never looked"
+
+**What happened.** Reading production, every weekly rule check showed one model call and no tool calls, and replied
+"No changes." It looked as if she was reporting no changes without checking anything. The bill said otherwise: each
+run had paid for 3 to 6 web searches.
+
+**Why.** Web search runs inside the model call as the vendor's tool. The run's record counts only Placetta's own
+tools, so a search never appeared anywhere a person reading the record would look.
+
+**Rules.**
+- A record of work shows all the work, including what a vendor does inside a call. A model call's span now carries
+  its search count (`sr`), and the totals a `searches` line.
+- Before concluding that an agent skipped a step, check a second record of the same run (here, the cost).
+
