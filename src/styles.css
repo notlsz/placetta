@@ -930,6 +930,9 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .region { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink2); }
 .gate-legal .region { margin: 6px 0 0; }
 .region .menu { min-width: 132px; }
+/* the region flags keep their own colors: in the list at the menu's icon size, and beside the code on the button */
+.region .sel { display: inline-flex; align-items: center; gap: 7px; }
+.region .sel .rg-flag { flex: none; width: 16px; height: 16px; }
 .gate-id { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: -4px; }
 .gate-id span { font-weight: 500; color: var(--ink); }
 .pwrap { position: relative; }

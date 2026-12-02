@@ -62,6 +62,7 @@ When you add a lesson, add its row here in the same commit.
 | 2026-12-01: the nightly check of the agencies' pages was red for 39 nights | Property, Suite | 5 properties "sweep:" (a fee in words, as two amounts, with a note; a sentence re-punctuated or re-encoded; a page drawn by script); the workflow opens the "Quality sweep" issue |
 | 2026-12-01: the re-read dropped 12 rules over a bot wall | Property | "re-read: a bot wall or an empty page is unreadable today, and a real page is read" (asks scripts/eval/proof-read.py itself) |
 | 2026-12-01: the sample plan was restyled three times and still read as a dashboard | None | A rule for how a rejected design is redone. The cleanup half is checked when it is done: no page or script names a removed class, and computed styles outside the section are compared before and after (34,364 elements at eight sizes, no change) |
+| 2026-12-01: Traditional Chinese read as a different translation | Property | "script: Traditional says what Simplified says, in the other characters" (the shipped converter, in the mode site/hant.js names, on 19 words the regions say differently) |
 
 ## Invariants nothing said out loud
 

@@ -671,3 +671,15 @@ older rules meant every round fought the last one.
   computed style changed.
 - A product visual shows one story. Tabs, charts and toasts that the story doesn't need are left out.
 
+## 2026-12-01: Traditional Chinese read as a different translation
+
+**What happened.** With 繁 chosen, the site and the app changed words, not only characters: 软件 became 軟體, 登录 became
+登入, 数据存储于 became 資料儲存於. The founder: "traditional and simplified Chinese use same wording, just different text".
+
+**Why.** `site/hant.js` asked the converter for Taiwan's vocabulary (OpenCC's `twp`) on the idea that it would feel
+more local. Nobody had asked for a second wording, and it meant a sentence approved in Simplified shipped in words
+nobody had read.
+
+**Rule.** One Chinese wording. 繁 is the same words in Traditional characters (OpenCC's `tw`: 軟件, 登錄, 這裡). A
+regional wording is a new translation, and needs the founder's yes and its own review.
+

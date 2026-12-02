@@ -35,6 +35,7 @@ import { firstWorkspace } from "../src/plan/start";
 import { dollarsInWords, holdsFee, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { isStat, statRun, statTone } from "../src/statusList";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
@@ -263,6 +264,18 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   const py = spawnSync("python3", ["-I", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([m.walled(t) for t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => c[0])), encoding: "utf8" });
   const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
   forEvery("re-read: a bot wall or an empty page is unreadable today, and a real page is read", cases.map((c, i) => [c[0].slice(0, 50), c[1], got[i]] as const), ([t, want, is]) => is === want || `${t}: walled is ${is}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
+}
+
+// 2026-12-01: Traditional Chinese used Taiwan's own vocabulary (软件 became 軟體, 登录 became 登入), so 繁 read as a
+// different translation from 简. The founder wants one wording in both scripts. This runs the converter the site ships
+// (site/vendor/opencc-cn2t.js) in the mode site/hant.js names, on words the two regions say differently.
+{
+  const mode = /Converter\(\{ from: "cn", to: "(\w+)" \}\)/.exec(readFileSync("site/hant.js", "utf8"))?.[1] ?? "";
+  const pairs = [["软件", "軟件"], ["登录", "登錄"], ["信息", "信息"], ["视频", "視頻"], ["网络", "網絡"], ["默认", "默認"], ["文件", "文件"], ["在线", "在線"], ["打印", "打印"], ["用户", "用戶"],
+    ["数据存储于", "數據存儲於"], ["鼠标", "鼠標"], ["服务器", "服務器"], ["短信", "短信"], ["通过", "通過"], ["这里", "這裡"], ["为了", "為了"], ["营业执照", "營業執照"], ["卫生许可图纸审查", "衛生許可圖紙審查"]];
+  const node = spawnSync("node", ["-e", `globalThis.window=globalThis;require("./site/vendor/opencc-cn2t.js");const c=(globalThis.OpenCC||module.exports).Converter({from:"cn",to:${JSON.stringify(mode)}});console.log(JSON.stringify(${JSON.stringify(pairs.map(p => p[0]))}.map(c)))`], { encoding: "utf8" });
+  const got: string[] = node.status === 0 ? JSON.parse(node.stdout) : [];
+  forEvery("script: Traditional says what Simplified says, in the other characters", pairs.map((p, i) => [p[0], p[1], got[i]] as const), ([hans, want, is]) => is === want || `${hans} became ${is}, not ${want} (mode ${mode}${node.status ? ": " + node.stderr.slice(0, 120) : ""})`);
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
