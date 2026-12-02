@@ -135,41 +135,43 @@ nav a[aria-current="page"]{color:var(--ink)}
 html[lang^="zh"] .h2{font-family:var(--zhserif);font-weight:500;letter-spacing:0;line-height:1.25}
 .ink{filter:brightness(0);opacity:.78}
 /* hero (Claude's customers page): a full-width band, a moving street above and open sky below, the words stacked in the middle */
-.hero{padding:clamp(28px,4vw,48px) 0 0}
-.hero h1{margin:0 0 20px;font-family:var(--sans);font-size:15px;font-weight:500;color:var(--ink2)}
-.band{position:relative;overflow:hidden;background:#6F86A6}
+.hero{padding:clamp(16px,2.4vw,28px) 0 0}
+.hero h1{margin:0 0 14px;font-family:var(--sans);font-size:15px;font-weight:500;color:var(--ink2)}
+.band{position:relative;overflow:hidden;background:#7F8BB0}
 .band::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.32;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.bg1{position:absolute;left:0;right:0;top:0;height:50%;overflow:hidden;background:#20242c url(/media/hero-poster.jpg) center/cover}
-.bg1 video{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(9px) saturate(.72) contrast(.92) brightness(.86) sepia(.12)}
-.bg1::after{content:"";position:absolute;inset:0;background:rgba(18,22,30,.16)}
-.bg2{position:absolute;left:0;right:0;bottom:0;height:50%;background:#6F86A6 url(/media/customers-sky.jpg) center 22%/cover no-repeat}
-.bin{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:clamp(72px,10vw,128px) 24px clamp(48px,6vw,80px);text-align:center}
+.bg1,.bg2{transition:top .6s,height .6s}
+.bg1{position:absolute;left:0;right:0;top:0;height:var(--seam,50%);overflow:hidden;background:#5b5a58 url(/media/customers-street.jpg) center 35%/cover no-repeat}
+.bg1::after{content:"";position:absolute;inset:0;background:rgba(20,18,16,.14)}
+.bg2{position:absolute;left:0;right:0;bottom:0;top:var(--seam,50%);background:#7F8BB0 url(/media/customers-sky.jpg) center 18%/cover no-repeat}
+.bin{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:clamp(48px,7vh,96px) 24px clamp(36px,5vh,64px);text-align:center}
 .stage{position:relative;width:100%}
 .slide{position:absolute;left:0;right:0;top:0;opacity:0;transition:opacity .6s;pointer-events:none}
 .slide.on{opacity:1;pointer-events:auto}
-.big{display:flex;flex-direction:column;align-items:center;margin:0;font-family:var(--serif);font-weight:300;font-size:clamp(40px,6vw,84px);line-height:1.02;letter-spacing:-.03em;color:#fff;text-shadow:0 1px 24px rgba(10,20,40,.18)}
+.big{display:flex;flex-direction:column;align-items:center;margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(38px,min(5.4vw,7.4vh),78px);line-height:.98;letter-spacing:-.035em;color:#fff;text-shadow:0 1px 18px rgba(10,20,40,.16)}
 .big .w{display:block;opacity:0;transform:translateY(.2em);transition:opacity .5s var(--d),transform .5s var(--d)}
 .slide.on .big .w{opacity:1;transform:none}
-.big .lgl{display:flex;align-items:center;justify-content:center;height:1.08em;margin:.06em 0}
+.big .lgl{display:flex;align-items:center;justify-content:center;height:1.08em;margin:.04em 0}
+.big .nm{font-weight:650;letter-spacing:-.025em}
+html[lang^="zh"] .big .nm{font-weight:700}
 .big .lg{display:inline-flex;align-items:center;height:.86em}
 .big .lg img{height:100%;width:auto;display:block}
 .big .lg img.wh{filter:brightness(0) invert(1)}
 .big .lg.pl svg{height:.8em;width:auto;display:block;fill:#fff;color:#fff}
 html[lang^="zh"] .big{font-family:var(--zhserif);font-weight:500;letter-spacing:0;line-height:1.15}
-.hcta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:clamp(32px,4vw,48px)}
+.hcta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:clamp(24px,3.4vh,40px)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-size:15px;font-weight:500}
 .btn.w{background:#fff;color:var(--ink)}
 .btn.dk{background:#14161A;color:#fff}
 .btn i{font-style:normal;transition:transform .2s}.btn:hover i{transform:translateX(3px)}
 .tl{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:15px}
 .tl i{font-style:normal;transition:transform .2s}.tl:hover i{transform:translateX(3px)}
-.dots{display:flex;justify-content:center;gap:8px;margin-top:28px}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:22px}
 .dots button{position:relative;width:40px;height:3px;padding:0;border:0;border-radius:2px;background:rgba(15,27,51,.18);overflow:hidden}
 .dots button b{position:absolute;inset:0;width:0;background:#14161A}
 .dots button.on b{animation:fill 6s linear forwards}
 .dots button.done b{width:100%}
 @keyframes fill{to{width:100%}}
-@media (prefers-reduced-motion:reduce){.slide,.big .w{transition:none}.dots button.on b{animation:none;width:100%}.bg1 video{display:none}}
+@media (prefers-reduced-motion:reduce){.slide,.big .w{transition:none}.dots button.on b{animation:none;width:100%}}
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:clamp(56px,7vw,96px)}
 .stats div{display:flex;flex-direction:column;gap:10px}
@@ -275,7 +277,7 @@ html[lang^="zh"] .nw h3{font-family:var(--zhserif);font-weight:500;font-size:20p
 <section class="hero">
   <div class="ctr"><h1 data-t="h1">Customer stories</h1></div>
   <div class="band">
-    <div class="bg1" aria-hidden="true"><video autoplay muted loop playsinline disablepictureinpicture preload="metadata" poster="/media/hero-poster.jpg" tabindex="-1"><source src="/media/hero-open.webm" type="video/webm"><source src="/media/hero-open.mp4" type="video/mp4"></video></div>
+    <div class="bg1" aria-hidden="true"></div>
     <div class="bg2" aria-hidden="true"></div>
     <div class="bin">
       <div class="stage" id="stage" aria-live="polite"></div>
@@ -375,9 +377,9 @@ var S = {
   "br.k":"品牌","br.h":"为这样的品牌而生。","br.more":"查看全部 {n} 个","br.less":"收起","story":"故事","case":"案例","readc":"阅读案例","reads":"阅读故事","n":"{n} 个故事","all":"全部"}
 };
 var SLIDES = [
- {l:[["Over 17,000","students","count on"],["超过 17,000","名学生","信赖"]], logo:"/logos/ink/stanford.svg", h:.82, alt:"Stanford", to:"s-stanford"},
- {l:[["Over 15,000","students","count on"],["超过 15,000","名学生","信赖"]], logo:"/logos/ink/yale.svg", h:.9, alt:"Yale", to:"s-yale"},
- {l:[["27 warehouses","in six states","count on"],["六个州的","27 座仓库","信赖"]], logo:"/logos/cases/yeesy.svg", h:1.1, alt:"Yeesy Capital", raw:true, to:"s-yeesy"}
+ {l:[["Over 17,000","students","count","on"],["超过 17,000","名学生","信赖"]], logo:"/logos/ink/stanford.svg", h:.82, alt:"Stanford", nm:["Stanford","斯坦福"], to:"s-stanford"},
+ {l:[["Over 15,000","students","count","on"],["超过 15,000","名学生","信赖"]], logo:"/logos/ink/yale.svg", h:.9, alt:"Yale", nm:["Yale","耶鲁"], to:"s-yale"},
+ {l:[["27 warehouses","in six states","count","on"],["六个州的","27 座仓库","信赖"]], logo:"/logos/cases/yeesy.svg", h:1.1, alt:"Yeesy Capital", nm:["Yeesy Capital","易赛资本"], raw:true, to:"s-yeesy"}
 ];
 var STATS = [["31,000+","businesses served since 2016","2016 年以来服务的企业"],["170+","countries, and all 50 US states","个国家，以及美国全部 50 个州"],["1,028","official forms, matched word for word to each agency's page","份官方表格，与各机构官网逐字核对"]];
 var MQ = [["starbucks.png",34,"Starbucks"],["ferrari.png",34,"Ferrari"],["stanford.svg",22,"Stanford"],["yale.svg",23,"Yale"],["vowapi.svg",25,"VowAPI"],["faramir.svg",23,"Faramir"],["belluh.svg",22,"Belluh"],["memry.svg",28,"Memry"],["tor-labs.svg",22,"Tor Labs"],["halvard.png",23,"Halvard"],["armature.png",22,"Armature"],["vaucanson.png",24,"Vaucanson"],["northfold.png",23,"Northfold"],["keelson.png",23,"Keelson"],["stannard.png",23,"Stannard"],["plinth.png",24,"Plinth"],["cadmus.png",25,"Cadmus"],["lodeline.png",23,"Lodeline"],["ostra.png",23,"Ostra"],["corwin.png",22,"Corwin"],["carillon.png",20,"Carillon"]];
@@ -418,7 +420,7 @@ function slideHTML(s, i){
   var d = 0, w = function(html, cls){ d += 80; return '<span class="w' + (cls ? " " + cls : "") + '" style="--d:' + d + 'ms">' + html + '</span>'; };
   var lg = '<span class="lg"><img class="' + (s.raw ? "raw" : "wh") + '" src="' + s.logo + '" alt="' + esc(s.alt) + '" style="height:' + (s.h * 100) + '%" decoding="async"></span>';
   var lines = s.l[L()].map(function(x){ return w(esc(x)); }).join("");
-  return '<div class="slide' + (i === k ? " on" : "") + '" aria-hidden="' + (i !== k) + '"><p class="big">' + lines + w(lg, "lgl") + w(esc(t("counts"))) + w('<span class="lg pl" role="img" aria-label="' + (lang === "zh" ? "快哉" : "Placetta") + '">' + WM[lang] + '</span>', "lgl") + '</p></div>';
+  return '<div class="slide' + (i === k ? " on" : "") + '" aria-hidden="' + (i !== k) + '"><p class="big">' + lines + w('<b class="nm">' + esc(s.nm[L()]) + '</b>', "lgl") + (lang === "zh" ? w(esc(t("counts"))) : w("counts") + w("on")) + w('<span class="lg pl" role="img" aria-label="' + (lang === "zh" ? "快哉" : "Placetta") + '">' + WM[lang] + '</span>', "lgl") + '</p></div>';
 }
 function renderHero(){
   $("stage").innerHTML = SLIDES.map(slideHTML).join("");
@@ -426,7 +428,8 @@ function renderHero(){
   $("heroLink").href = "#" + SLIDES[k].to; fit();
   $("stats").innerHTML = STATS.map(function(s){ return '<div><b>' + s[0] + '</b><span>' + esc(s[1 + L()]) + '</span></div>'; }).join("");
 }
-function fit(){ var st = $("stage"), h = 0; [].forEach.call(st.children, function(c){ h = Math.max(h, c.offsetHeight); }); st.style.height = h + "px"; }
+function fit(){ var st = $("stage"), h = 0; [].forEach.call(st.children, function(c){ h = Math.max(h, c.offsetHeight); }); st.style.height = h + "px";
+  var on = st.querySelector(".slide.on .lgl"), band = st.closest(".band"); if (on && band) band.style.setProperty("--seam", Math.round(on.getBoundingClientRect().top - band.getBoundingClientRect().top + on.offsetHeight * .12) + "px"); }
 addEventListener("resize", fit);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 addEventListener("load", fit);
