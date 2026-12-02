@@ -620,3 +620,22 @@ Before it shipped, the dry evaluation caught "把圣何塞店的开业日期改�
 opening date) being answered with the standing: it names the opening date and no word in it read as work. The status
 answer now needs a question, and moving, setting, delaying and cancelling are work. Run the 60 evaluation cases
 (npm run eval:live -- --dry) before pushing any change to what the instant lane takes.
+
+## 2026-12-01: the nightly check of the agencies' pages was red for 39 nights, and nobody could read it
+
+What happened: the quality sweep (.github/workflows/quality.yml) failed every night from October 23. Its log said
+"findings: 3 high, 10 medium" and "exit code 1"; the findings themselves were in an artifact that needs a sign-in, and
+the step that opens a pull request failed because the repository doesn't let Actions open one. Run by hand, it held
+one real change (Dallas raised its sign permit fee from $281 to $296), three sentences agencies had reworded or
+moved, and nine false alarms. Both fixes it called "safe" were wrong: Minnesota's $205 is the statute's $185 plus $20
+to file online, and DC's $100 was a walk-in surcharge. It also read only the 181 proofs in one table, of about 1,200
+sourced facts in the library.
+Why: the sweep compared a fee with whatever amounts the form's own page showed near the word "fee", when the fee was
+proved on a fee schedule; it couldn't read a fee in words or as two amounts; and its only signal was a red run.
+Rules: a check that goes red must say what to fix in its own log and open an issue (the "Quality sweep" issue). The
+sweep reads every proof the library holds. A fee holds when the page states it as an amount, in words, or as two of
+its amounts added; a fee with a note is never proposed as a fix unread. A sentence punctuated or encoded another way
+is the same sentence; a page that draws itself by script is unreachable, never changed. After fixing a fact, run
+npm run proof:read: it dates every proof still on its page, and a row whose words are gone stops claiming. Read the
+nightly runs: the API serves each job's log without a token.
+

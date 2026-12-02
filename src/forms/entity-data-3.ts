@@ -51,7 +51,7 @@ const NC_EXP = "https://www.sosnc.gov/manual/register_a_foreign_business/expedit
 const ND_LLC = "https://ndlegis.gov/cencode/t10c32-1.pdf";
 const ND_CORP = "https://ndlegis.gov/cencode/t10c19-1.pdf";
 const ORC_FEES = "https://codes.ohio.gov/ohio-revised-code/section-111.16";
-const OK_FEES = "https://www.sos.ok.gov/business/fees.aspx";
+const OK_FEES = "https://oklahoma.gov/sos/businesses/business-services/fees.html";
 const OR_DBC = "https://sos.oregon.gov/business/documents/business-registry-forms/dbc-articles.pdf";
 const OR_FLLC = "https://sos.oregon.gov/business/Documents/business-registry-forms/fllc-authority.pdf";
 const OR_FBC = "https://sos.oregon.gov/business/Documents/business-registry-forms/fbc-authority.pdf";
@@ -315,14 +315,14 @@ export const LATER_STATES: StateData[] = [
     st: "OK", name: ["Oklahoma", "俄克拉何马州"], agency: ["Oklahoma Secretary of State, Business Services", "俄克拉何马州州务卿商业服务处"],
     site: OK_FEES,
     rows: {
-      "llc-form": { form: "Articles of Organization (Oklahoma LLC)", fee: 100, proof: [OK_FEES, "Articles of Organization - Oklahoma LLC 18 OS 2055 100.00"],
-        report: { name: ["Annual Certificate", "年度证书"], fee: 25, due: ["Every year", "每年"], q: [OK_FEES, "Annual Certificates - Oklahoma/Foreign LLC 18 OS 2055.2 25.00"] } },
+      "llc-form": { form: "Articles of Organization (Oklahoma LLC)", fee: 100, proof: [OK_FEES, "Articles of Organization - Oklahoma LLC 18 OS 2055 $100.00"],
+        report: { name: ["Annual Certificate", "年度证书"], fee: 25, due: ["Every year", "每年"], q: [OK_FEES, "Annual Certificates - Oklahoma/Foreign LLC 18 OS 2055.2 $25.00"] } },
       "corp-form": { form: "Certificate of Incorporation (Oklahoma for-profit corporation)", fee: 50, feeNote: ["At least $50: one tenth of one percent of the authorized capital.", "至少 50 美元：按授权资本的千分之一计算。"],
-        doc: ["Certificate of Incorporation", "公司注册证书"], proof: [OK_FEES, "Certificate of Incorporation - Oklahoma For Profit Corporation 18 OS 1142 Min. 50.00(1/10 of 1%)"] },
-      "llc-qualify": { doc: ["Certificate of Registration", "注册证书"], form: "Certificate of Registration (foreign limited liability company)", fee: 300, proof: [OK_FEES, "Certificate of Registration - LLC 18 OS 2055 300.00"],
-        report: { name: ["Annual Certificate", "年度证书"], fee: 25, due: ["Every year", "每年"], q: [OK_FEES, "Annual Certificates - Oklahoma/Foreign LLC 18 OS 2055.2 25.00"] } },
+        doc: ["Certificate of Incorporation", "公司注册证书"], proof: [OK_FEES, "Certificate of Incorporation - Oklahoma For Profit Corporation 18 OS 1142 Min. $50.00 (1/10 of 1%)"] },
+      "llc-qualify": { doc: ["Certificate of Registration", "注册证书"], form: "Certificate of Registration (foreign limited liability company)", fee: 300, proof: [OK_FEES, "Certificate of Registration - LLC 18 OS 2055 $300.00"],
+        report: { name: ["Annual Certificate", "年度证书"], fee: 25, due: ["Every year", "每年"], q: [OK_FEES, "Annual Certificates - Oklahoma/Foreign LLC 18 OS 2055.2 $25.00"] } },
       "corp-qualify": { doc: ["Certificate of Qualification", "资格证书"], form: "Certificate of Qualification (foreign for-profit corporation)", fee: 300, feeNote: ["At least $300: one tenth of one percent of the capital used in Oklahoma.", "至少 300 美元：按在本州使用资本的千分之一计算。"],
-        proof: [OK_FEES, "Certificate of Qualification - Foreign For Profit Corporation 18 OS 1142 Min. 300.00(1/10 of 1%)"] },
+        proof: [OK_FEES, "Certificate of Qualification - Foreign For Profit Corporation 18 OS 1142 Min. $300.00 (1/10 of 1%)"] },
     },
   },
   {

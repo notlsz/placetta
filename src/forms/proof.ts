@@ -49,7 +49,7 @@ export const PROOF: Record<string, Proof> = {
   "ny-dos-1336": at(NY_LLC, "Organizers form an LLC by filing the Articles of Organization"),
   "ny-dos-pub": at(NY_LLC, "Failure to publish and file the Certificate of Publication with the Department of State within 120 days"),
   "ny-dtf-17": p("https://www.tax.ny.gov/bus/st/register.htm", "If you must register to collect sales tax and need information about how to register, see Tax Bulletin"),
-  "ny-dol-100": p("https://dol.ny.gov/register-unemployment-insurance-0", "You must complete an employer registration form for us to decide if you are liable under the New York State Unemployment Insurance Law."),
+  "ny-dol-100": p("https://dol.ny.gov/register-unemployment-insurance-0", "Liable employers pay into the unemployment fund and must register with us (NYSDOL)."),
   "ny-wcb": p("https://www.wcb.ny.gov/content/main/coverage-requirements.jsp", "Disability and Paid Family Leave benefits coverage is required for sole proprietorships with employees, including part-time employees"),
   "ny-sla-rw": p("https://ht.nyc-business.nyc.gov/nycbusiness/description/restaurant-wine-license", "The State Liquor Authority (SLA) gives this license to restaurants."),
   "nyc-cb-notice": p("https://sla.ny.gov/community-board-faqs", "notify their community board of their intention to apply for a liquor license 30 days before filing an application"),
@@ -64,7 +64,7 @@ export const PROOF: Record<string, Proof> = {
   // the CDTFA's own Publication 73 (read with curl 2026-10-23); was San Francisco's restaurant guide, a city page cited for
   // a state permit on every California store's plan, San José's and LA's included
   "ca-cdtfa": { quote: "You must get a seller’s permit if you:", checked: "2026-10-23", read: CDTFA_PUB73, link: CDTFA_PUB73 },
-  "ca-edd-de1": at("https://edd.ca.gov/en/payroll_taxes/am_i_required_to_register_as_an_employer", "If you operate a business and hire employees or household workers, you must register as an employer within 15 days when:"),
+  "ca-edd-de1": at("https://edd.ca.gov/en/payroll_taxes/step-1-register-as-an-employer/", "You must register as an employer within 15 days if you:"),
   // ca-food-manager and ca-food-handler: proved from the Health and Safety Code on leginfo (src/forms/verify.ts, 2026-10-24),
   // no longer from a Ventura County publication
   "ca-cdph-pfr": p("https://www.cdph.ca.gov/Programs/CEH/DFDCS/Pages/FDBPrograms/FoodSafetyProgram/ProcessedFoodRegistration.aspx", "PFR certificates are also required for general food warehouses."),
@@ -200,7 +200,7 @@ export const PROOF: Record<string, Proof> = {
   "ut-tax": p("https://tax.utah.gov/business/create-manage/tax-info-business/", "Taxpayer Access Point – TAP – Register your business, file and pay taxes, and manage your online account."),
   "ut-ui": p("https://jobs.utah.gov/ui/employer/public/osbr.aspx", "You will be required to setup a user account before you can start the employer registration process."),
   "va-llc": p("https://www.scc.virginia.gov/media/sccvirginiagov-home/business-home/business-faqs/llc-faqs/how-to-guide-form-a-virginia-limited-liability-company.pdf", "This how-to guide will walk you through forming a Virginia Limited Liability Company online in the new Clerk's Information System (CIS)"),
-  "smo-license": p("https://www.cityofsanmateo.org/3323/Starting-a-Business", "Business Tax Applications can be applied for online and are issued by the Finance Department."),
+  "smo-license": p("https://www.cityofsanmateo.org/3323/Starting-a-Business", "Obtain a business license through the city"),
   "smc-plan-check": p("https://www.smchealth.org/food-facility-plan-check-process", "Plans must be received and approved before any construction or remodeling takes place."),
   // the form's page (smchealth.org/my-ehs-online-portal) answered 404 on 2026-10-18; the county's plan review FAQ says when the permit comes
   "smc-health-permit": at("https://www.smchealth.org/sites/main/files/file-attachments/20251104_plan_review_faqs.pdf", "Once your facility passes the final inspection, another invoice will be sent to you for the annual health permit fee."),

@@ -370,10 +370,10 @@
   "level": "state",
   "checked": "page",
   "id": "wa-wsda-processor",
-  "form": "Food Processor License application (WSDA Food Safety Program)",
+  "form": "Food Processing Plant License application (WSDA Food Safety Program)",
   "title": {
-   "en": "Washington food processor license",
-   "zh": "华盛顿州食品加工执照"
+   "en": "Washington food processing plant license",
+   "zh": "华盛顿州食品加工厂执照"
   },
   "agency": {
    "en": "Washington State Department of Agriculture, Food Safety Program",
@@ -398,8 +398,8 @@
   "info": "https://agr.wa.gov/departments/food-safety/food-safety/food-processors",
   "fee": null,
   "feeNote": {
-   "en": "The agency's page doesn't state a fee; it confirms any fee when it takes the filing.",
-   "zh": "该机构页面未注明费用；如有费用，受理时由其确认。"
+   "en": "$92 to $862 a year, by gross annual sales: $92 up to $50,000 in sales, $147 up to $500,000 (the agency's table lists every band).",
+   "zh": "每年 92 至 862 美元，按年销售总额分档：销售额 5 万美元以内 92 美元，50 万美元以内 147 美元（机构页面的表格列出全部档位）。"
   },
   "renews": {
    "en": "Every year; licenses expire June 30.",
@@ -468,10 +468,10 @@
    "zh": "在华盛顿州烹制、包装或重新包装待售食品的场所须持有的州执照。"
   },
   "proof": {
-   "quote": "You need a Food Processor License if your process falls into the following categories",
+   "quote": "You need a Food Processing Plant License when:",
    "checked": "2026-10-28",
    "read": "https://agr.wa.gov/departments/food-safety/food-safety/food-processors",
-   "en": "You need a Food Processor License if you cook, bake, freeze, slice, package or repackage food, among other processes."
+   "en": "You need a Food Processing Plant License when you process food (bake, cook, slice, mix, freeze, dry) or repack it and sell it wholesale."
   }
  },
  {

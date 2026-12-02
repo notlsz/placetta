@@ -27,7 +27,7 @@ export const VERIFY = {
 export const ORG_ID = ORIGIN + "/#organization";
 export const SITE_ID = ORIGIN + "/#website";
 export const DESCRIPTION = "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current.";
-export const DESCRIPTION_ZH = "快哉为进入新市场的企业办理执照、许可和登记，并保持有效。";
+export const DESCRIPTION_ZH = "快哉帮出海的中国品牌办好海外开店所需的每一项执照、许可和登记：美国联邦、州、市三级全覆盖，每条要求都附政府官网原文，并持续保持有效。";
 
 export function orgLd() {
   return {
