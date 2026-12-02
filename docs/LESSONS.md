@@ -778,3 +778,15 @@ noise.
 - A check that fails on main is fixed or its exception is written into the check the same day. A check nobody
   expects to pass stops finding things.
 
+## 2026-12-02: CI went red on a commit that changed one line of a document
+
+**What happened.** The database job failed on "the queue lists the requests, soonest due first". Nothing in the
+commit touched the database.
+
+**Why.** The test asks for five reviews inside one transaction, so all five share one due time, and it then expected
+a particular one of them at the head of the queue. With equal due times the database may return them in any order;
+it had returned the expected one every time until now.
+
+**Rule.** A test of an order checks the order (each item no later than the next), never which of several equal items
+comes first. When a test passes by the order rows happen to sit in, it is already broken.
+

@@ -91,4 +91,5 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | On Home, a row's button is on the row's first line and inside the screen at 375, 768 and 1280 | Measured Dec 2 (icon, title and button centers within 1px; right edges equal). `scripts/fit-check.mjs` flags a control past the screen's edge; no detector yet for "on the first line" |
 | A visa question in the sample is answered from the visa library, or asks which country | Proved for every verified country, work and visit, and for the four job prompts (`visa: the sample's scripted agent...`) |
 | Every page fits its screen at 375, 414, 768, 1024 and 1280 | `scripts/fit-check.mjs`: 0 findings on the partner page, Odelia's pages and the drawer after the Dec 2 fixes (they held 42). The whole run takes about 20 minutes and is not in CI |
+| The specialists' queue is in due-time order | `supabase/tests/specialist.sql`: checks every neighbouring pair, and that the request is in the queue; no longer which tied row is first |
 
