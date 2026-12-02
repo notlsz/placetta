@@ -102,6 +102,42 @@ export function TermsCheck({ id, lang, checked, onChange, onDoc }: { id: string;
   );
 }
 
+/* A drawn flag for each region (founder, 2026-12-01: "give a flag for region icon for each, drawn is also ok"). Asia
+   Pacific has no flag of its own, so it gets a globe on the same flag-shaped tile rather than one country's flag. */
+function RegionFlag({ id }: { id: string }) {
+  const clip = `rf-${id}`;
+  const star = (cx: number, cy: number, r: number, fill = "#fff") => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} fill={fill} />;
+  return (
+    <svg className="rg-flag" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <clipPath id={clip}><rect x="0" y="2" width="16" height="12" rx="2" /></clipPath>
+      <g clipPath={`url(#${clip})`}>
+        {id === "us" && <>
+          <rect x="0" y="2" width="16" height="12" fill="#fff" />
+          {[0, 1, 2, 3, 4, 5, 6].map(i => <rect key={i} x="0" y={2 + i * (24 / 13)} width="16" height={12 / 13} fill="#B22234" />)}
+          <rect x="0" y="2" width="7" height={12 * 7 / 13} fill="#3C3B6E" />
+          {[1.4, 3.5, 5.6].flatMap(x => [3.6, 5.2, 6.8].map(y => star(x, y, .42)))}
+        </>}
+        {id === "eu" && <>
+          <rect x="0" y="2" width="16" height="12" fill="#003399" />
+          {Array.from({ length: 12 }, (_, i) => star(8 + 3.5 * Math.sin(i * Math.PI / 6), 8 - 3.5 * Math.cos(i * Math.PI / 6), .55, "#FFCC00"))}
+        </>}
+        {id === "ap" && <>
+          <rect x="0" y="2" width="16" height="12" fill="#24406F" />
+          <g fill="none" stroke="#fff" strokeWidth=".8"><circle cx="8" cy="8" r="3.8" /><ellipse cx="8" cy="8" rx="1.7" ry="3.8" /><path d="M4.2 8h7.6" /></g>
+        </>}
+        {id === "au" && <>
+          <rect x="0" y="2" width="16" height="12" fill="#012169" />
+          <svg x="0" y="2" width="8" height="6" viewBox="0 0 8 6" preserveAspectRatio="none">
+            <path d="M0 0l8 6M8 0L0 6" stroke="#fff" strokeWidth="1.2" /><path d="M0 0l8 6M8 0L0 6" stroke="#C8102E" strokeWidth=".5" />
+            <path d="M4 0v6M0 3h8" stroke="#fff" strokeWidth="2" /><path d="M4 0v6M0 3h8" stroke="#C8102E" strokeWidth="1.1" />
+          </svg>
+          {star(4, 11.2, .95)}{star(12, 4.4, .6)}{star(14, 6.8, .6)}{star(12, 12, .6)}{star(10.3, 8, .6)}{star(12.9, 9, .35)}
+        </>}
+      </g>
+    </svg>
+  );
+}
+
 /* Region: where the account and its data live. One region today; the others show as not available yet. */
 function RegionPick({ lang }: { lang: Lang }) {
   const L = (x: Bi) => x[lang];
@@ -115,8 +151,8 @@ function RegionPick({ lang }: { lang: Lang }) {
   return (
     <div className="region">
       <span className="rg-k" aria-hidden="true">{L(B("Data stored in", "数据存储于"))}</span>
-      <Menu kind="listbox" label={L(B("Region", "区域"))} buttonClass="sel sm" buttonLabel={`${L(B("Data stored in", "数据存储于"))}: ${L(cur.label)}`} button={cur.code}
-        items={regions.map(r => ({ key: r.id, label: r.code, icon: <I.globe />, picked: r.id === cur.id, disabled: !r.on, title: r.on ? L(r.label) : `${L(r.label)}: ${L(B("not available yet", "暂未开放"))}` }))} />
+      <Menu kind="listbox" label={L(B("Region", "区域"))} buttonClass="sel sm" buttonLabel={`${L(B("Data stored in", "数据存储于"))}: ${L(cur.label)}`} button={<><RegionFlag id={cur.id} />{cur.code}</>}
+        items={regions.map(r => ({ key: r.id, label: r.code, icon: <RegionFlag id={r.id} />, picked: r.id === cur.id, disabled: !r.on, title: r.on ? L(r.label) : `${L(r.label)}: ${L(B("not available yet", "暂未开放"))}` }))} />
     </div>
   );
 }

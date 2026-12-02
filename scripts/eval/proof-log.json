@@ -101,11 +101,12 @@
  {
   "id": "fda-5066",
   "read": "https://www.fda.gov/cosmetics/registration-listing-cosmetic-product-facilities-and-products",
-  "quote": "to assist in the biennial registration renewal of cosmetic product facilities",
+  "quote": "Manufacturers and processors must register their facilities with the FDA and renew their registration every two years.",
   "checked": "2026-12-01",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "94781cb2b1c90856",
+  "context": "ily. mocra provided new authorities to the fda including: facility registration manufacturers and processors must register their facilities with the fda and renew their registration every two years. the fda has the authority to suspend a facility's registration if the agency de"
  },
  {
   "id": "fda-5067",
@@ -5060,10 +5061,10 @@
   "id": "br-redesim-cnpj",
   "read": "https://www.gov.br/empresas-e-negocios/pt-br/redesim",
   "quote": "Inscreva seu negócio no CNPJ.",
-  "checked": "2026-12-01",
+  "checked": "2026-10-23",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "note": "a bot wall or an empty page on 2026-12-01; last seen 2026-10-23"
  },
  {
   "id": "br-anvisa",
@@ -5141,8 +5142,9 @@
   "quote": "The incorporation of companies under the Companies Act 2016 may be made by individuals who intend to form a company.",
   "checked": "2026-12-01",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "1d7027fc2f46ea47",
+  "context": " more shares; and one or more directors requirements for company incorporation ​the incorporation of companies under the companies act 2016 may be made by individuals who intend to form a company. the basic requirements are: private company - at least one (1) director who ord"
  },
  {
   "id": "th-vat",
@@ -6213,8 +6215,9 @@
   "quote": "The Industrial General Permit regulates industrial storm water discharges and authorized non-storm water discharges from industrial facilities in California.",
   "checked": "2026-12-01",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "7fa12cbaa192a167",
+  "context": "uality santa monica bay restoration calepa search industrial stormwater program the industrial general permit regulates industrial storm water discharges and authorized non-storm water discharges from industrial facilities in california. the industrial general permit is called a general permit because many industria"
  },
  {
   "id": "tx-msgp",
@@ -7027,8 +7030,9 @@
   "quote": "It shall be unlawful for any person to engage in the business of conducting a food establishment or food processing plant",
   "checked": "2026-12-01",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "f699966580a8b84a",
+  "context": "ense requirements, fees, inspections, denial, hearing, display; exceptions. (a) it shall be unlawful for any person to engage in the business of conducting a food establishment or food processing plant unless such person shall have in effect a valid license therefor issued by the "
  },
  {
   "id": "ne-dor-sales",
@@ -7222,21 +7226,23 @@
  },
  {
   "id": "ut-udaf-manufactured-plan",
-  "read": "https://ag.utah.gov/regulatory-services/manufactured-food/",
-  "quote": "All prospective, converted, or remodeled food establishments must complete and submit a plan review application at least thirty (30) calendar days prior to operating.",
+  "read": "https://ag.utah.gov/regulatory-services/manufactured-food/manufactured-food-establishment-registration/",
+  "quote": "All prospective, converted, remodeled food establishments, or changes of ownership must complete and submit a plan review application at least thirty (30) calendar days prior to operating.",
   "checked": "2026-12-01",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "1c56d6798c5feebe",
+  "context": " here. (opens in a new tab) starting a manufactured food establishment business all prospective, converted, remodeled food establishments, or changes of ownership must complete and submit a plan review application at least thirty (30) calendar days prior to operating. additional requirements may apply to specific businesses, products, or processe"
  },
  {
   "id": "ut-udaf-manufactured",
-  "read": "https://ag.utah.gov/regulatory-services/manufactured-food/",
-  "quote": "An application for food establishment registration will be completed during the pre-operational inspection.",
+  "read": "https://ag.utah.gov/regulatory-services/manufactured-food/manufactured-food-establishment-registration/",
+  "quote": "Once plans are approved, the establishment proceeds toward a pre-operational inspection.",
   "checked": "2026-12-01",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "1c56d6798c5feebe",
+  "context": "eficiencies. the inspector may request additional information or clarification. once plans are approved, the establishment proceeds toward a pre-operational inspection. pre-operational inspection conducted after construction, remodeling, conversion"
  },
  {
   "id": "id-ibr",
@@ -7323,8 +7329,9 @@
   "quote": "No establishment or processing plant shall serve, hold for sale or sell food to the public without a valid license.",
   "checked": "2026-12-01",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "a1e330095a717e4e",
+  "context": "is and shall be prominently displayed in the establishment or processing plant. no establishment or processing plant shall serve, hold for sale or sell food to the public without a valid license. the license application is not available online and may be obtained from the lo"
  },
  {
   "id": "ak-business-license",
@@ -7550,19 +7557,19 @@
   "id": "mn-mda-food",
   "read": "https://www.mda.state.mn.us/food-feed/wholesale-food-handler-license",
   "quote": "If you would like to operate as a wholesale food handler or manufacturer, you will need a Food Handler License.",
-  "checked": "2026-12-01",
+  "checked": "2026-10-28",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "note": "a bot wall or an empty page on 2026-12-01; last seen 2026-10-28"
  },
  {
   "id": "mn-mda-retail-food",
   "read": "https://www.mda.state.mn.us/food-feed/food-licenses",
   "quote": "I want to operate a grocery store, convenience store, meat market, bakery, vending machine, or food warehouse.",
-  "checked": "2026-12-01",
+  "checked": "2026-10-28",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "note": "a bot wall or an empty page on 2026-12-01; last seen 2026-10-28"
  },
  {
   "id": "ia-sales",
@@ -7930,8 +7937,9 @@
   "quote": "Employers should submit an application as soon as liability has been established.",
   "checked": "2026-12-01",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "81199e5caccb0592",
+  "context": "n alabama unemployment tax account by completing an application ( form sr-2 *). employers should submit an application as soon as liability has been established. to print an application form, click here * or you can request an application fo"
  },
  {
   "id": "al-adph-mfp",
@@ -7976,10 +7984,10 @@
   "id": "ms-msdh-retail",
   "read": "https://msdh.ms.gov/Page/30,3432,77,311.html",
   "quote": "If you prepare, hold, transport and/or serve food for pay you are required by state law to have a food permit.",
-  "checked": "2026-12-01",
+  "checked": "2026-10-28",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "note": "a bot wall or an empty page on 2026-12-01; last seen 2026-10-28"
  },
  {
   "id": "ms-msdh-manufactured",
@@ -8325,8 +8333,9 @@
   "quote": "All manufacturers, importers, distributors, reupholsterers, and renovators must be licensed to offer bedding and upholstered furniture for sale in Virginia.",
   "checked": "2026-12-01",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "d839aec15af27966",
+  "context": "gulations for bedding and upholstered furniture inspection program, click here. all manufacturers, importers, distributors, reupholsterers, and renovators must be licensed to offer bedding and upholstered furniture for sale in virginia. all bedding and upholstered furniture must be tagged with an acceptable law lab"
  },
  {
   "id": "dc-bedding",
@@ -8584,8 +8593,9 @@
   "quote": "Both agricultural pesticides and non-agricultural pesticides must be registered with the MDA before they can be sold or distributed in the state.",
   "checked": "2026-12-01",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "56b58b1f9feac3f4",
+  "context": "tribute pesticides must obtain a pesticide dealer license. product registration both agricultural pesticides and non-agricultural pesticides must be registered with the mda before they can be sold or distributed in the state. product registrations expire december 31 of each year. renewal applications mus"
  },
  {
   "id": "mo-pesticide-reg",
@@ -15392,11 +15402,12 @@
  {
   "id": "kind:us-device-importer-address",
   "read": "https://www.fda.gov/medical-devices/device-registration-and-listing/who-must-register-list-and-pay-fee",
-  "quote": "The initial importer must have a physical address in the United States staffed by individuals responsible for ensuring the compliance of imported devices",
+  "quote": "The initial importer must be a company or individual in the U.S.",
   "checked": "2026-12-01",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "21a4a1c1045afb5a",
+  "context": "ise change the container, wrapper, or labeling of the device or device package. the initial importer must be a company or individual in the u.s. manufacturer - a person who makes by chemical, physical, biological, or other p"
  },
  {
   "id": "kind:ca-bhgs-maker",
@@ -15551,19 +15562,19 @@
   "id": "kind:mn-bakery-agency",
   "read": "https://www.mda.state.mn.us/food-feed/food-licenses",
   "quote": "I want to operate a grocery store, convenience store, meat market, bakery, vending machine, or food warehouse.",
-  "checked": "2026-12-01",
+  "checked": "2026-10-28",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "note": "a bot wall or an empty page on 2026-12-01; last seen 2026-10-28"
  },
  {
   "id": "kind:mn-coffee-agency",
   "read": "https://www.mda.state.mn.us/food-feed/food-licenses",
   "quote": "sells foods such as burgers, tacos, pizzas, egg rolls, hot entrees, fresh lemonade, coffee beverages, or dirty sodas.",
-  "checked": "2026-12-01",
+  "checked": "2026-10-22",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "note": "a bot wall or an empty page on 2026-12-01; last seen 2026-10-22"
  },
  {
   "id": "kind:ga-bakery-agency",

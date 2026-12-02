@@ -335,10 +335,10 @@ export const KIND_FACTS: KindFact[] = [
   {
     id: "us-device-importer-address", kinds: ["device"], where: "US", form: ["fda-device-reg"], level: "federal",
     title: B("A staffed US address for the imported devices", "须有配备人员的美国地址负责进口器械"),
-    text: B("FDA's initial importer has a physical address in the United States with staff responsible for the imported devices' compliance with FDA's rules, and identifies the foreign manufacturers it imports from when it registers.",
-      "FDA 规定首次进口商须在美国有实际地址，并配备负责进口器械符合 FDA 规定的人员；注册时须列明其进口的境外制造商。"),
+    text: B("FDA's initial importer must be a company or individual in the United States, and identifies the foreign manufacturers it imports from when it registers.",
+      "FDA 规定首次进口商须为美国境内的公司或个人；注册时须列明其进口的境外制造商。"),
     agency: B("U.S. Food and Drug Administration", "美国食品药品监督管理局"),
-    proof: P23(FDA_DEVICE_WHO, "The initial importer must have a physical address in the United States staffed by individuals responsible for ensuring the compliance of imported devices"),
+    proof: P23(FDA_DEVICE_WHO, "The initial importer must be a company or individual in the U.S."),
   },
   {
     id: "ca-bhgs-maker", kinds: ["upholstered"], where: "CA", needs: ["manufactures"], about: "license", level: "state",

@@ -34,7 +34,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=9edd4f6f88">
+<link rel="stylesheet" href="/landing.css?v=1c904f75d9">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -168,6 +168,7 @@ body .edge + .vdemo{margin-top:56px!important}
           <p class="hcity" id="hCity" aria-live="polite"></p>
           <p class="hnote" data-i18n="hero.note">Three quick questions, under a minute. Nothing is filed or paid without your approval.</p>
           <p class="stalt"><a href="/app/sample" data-track="hero_sample"><span data-i18n="hero.see">See it working, no signup</span><i aria-hidden="true">→</i></a></p>
+          <ul class="htr" id="hTrust" aria-label="Why owners trust it" data-i18n-aria="htr.aria"></ul>
         </div>
         <a class="hbk" href="/backers" data-sec="backers" id="hBk"></a>
       </div>
@@ -221,42 +222,33 @@ body .edge + .vdemo{margin-top:56px!important}
 </section>
 
 <!-- ======================= PRODUCT DEMO ======================= -->
-<section class="vdemo" aria-label="Product demo">
+<section class="sps" aria-label="Product demo">
   <div class="ctr">
-    <div class="sample" id="sample">
-    <div class="vcard" id="vcard">
-      <img class="vph" src="media/hero-poster.jpg" alt="" aria-hidden="true" decoding="async" draggable="false" loading="lazy">
-      <div class="astage">
-      <div class="app" role="img" aria-label="Sample plan" data-i18n-aria="aria.app">
-        <div class="atop">
-          <span class="alogo hplogo" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ts-qhav"/></svg></span>
-          <div class="aid"><b><span data-i18n="demo.brand">Qinghuan Tea House</span><span class="atag" data-i18n="app.sample">Sample plan</span></b><small data-i18n="app.loc">Tianxin Village, Wuyi Mountains → first US store in San José, CA</small></div>
-        </div>
-        <div class="atabs"><span class="tb on" data-i18n="app.t1">Plan</span><span class="tb" data-i18n="app.t2">Filings</span><span class="tb" data-i18n="app.t3">Documents</span><span class="tb" data-i18n="app.t4">Renewals</span></div>
-        <div class="abody">
-          <div class="alist">
-            <div class="aask" aria-hidden="true"><span class="aaskt"><span id="appAsk"></span><i class="acar"></i></span><span class="asend"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></span></div>
-            <div class="ahead"><b data-i18n="app.reqs">Requirements</b><em id="appCount">3 / 8</em></div>
-            <div class="aprog"><i id="appProg"></i></div>
-            <div id="appRows"></div>
-            <div class="vsteps vstm" id="vStepsM"></div>
+    <div class="sp-stage" id="sample">
+      <div class="sp-win" id="spCard">
+        <div class="sp-app" role="img" aria-label="Sample plan" data-i18n-aria="aria.app">
+          <div class="sp-top">
+            <span class="sp-logo hplogo" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ts-qhav"/></svg></span>
+            <div class="sp-id"><b><span data-i18n="demo.brand">Qinghuan Tea House</span><em data-i18n="app.sample">Sample plan</em></b><small data-i18n="app.loc">Tianxin Village, Wuyi Mountains → first US store in San José, CA</small></div>
           </div>
-          <div class="aside">
-            <div class="proj"><small data-i18n="app.proj">Projected opening</small><strong data-i18n="app.date">Mar 2027</strong><em data-i18n="app.est">Estimate, not a guarantee</em></div>
-            <div class="gantt" id="gantt"></div>
-            <div class="risk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#24406F" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v5M12 18v.5"/></svg><span data-i18n="app.risk">Risk check: review state rules on foreign-owned leases before you sign.</span></div>
-            <div class="vsteps" id="vSteps"></div>
+          <div class="sp-body">
+            <div class="sp-ask"><span id="appAsk"></span><i class="sp-car"></i></div>
+            <div class="sp-rep"><p class="sp-who"><span class="orb"></span><b>Odelia</b></p><p class="sp-say" data-i18n="app.rep">You need 8 licenses and permits, from the state, the county and the city. Here they are in the order to file.</p></div>
+            <div class="sp-plan">
+              <div class="sp-ph"><b data-i18n="app.reqs">Requirements</b><em id="appCount">0 of 8 approved</em></div>
+              <div class="sp-pg"><i id="appProg"></i></div>
+              <div class="sp-rows" id="appRows"></div>
+              <div class="sp-proj"><span><small data-i18n="app.proj">Projected opening</small><em data-i18n="app.est">Estimate, not a guarantee</em></span><strong data-i18n="app.date">Mar 2027</strong></div>
+            </div>
+            <div class="sp-steps" id="vSteps"></div>
+            <div class="sp-cmp"><span data-i18n="app.cmp">Reply to Odelia</span><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></i></div>
           </div>
         </div>
+        <div class="sp-ctl">
+          <button type="button" id="vRestart" aria-label="Restart" data-i18n-aria="aria.restart"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5"/></svg></button>
+          <button type="button" id="vPlay" aria-label="Pause" data-i18n-aria="aria.pause"><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" id="vIcon"><rect x="1" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg></button>
+        </div>
       </div>
-      <div class="vfl vfl1" id="vToast" aria-hidden="true" hidden><span class="orb"></span><div><b id="vToastT"></b><small id="vToastS"></small></div><span class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></div>
-      </div>
-      <div class="vctl">
-        <button type="button" id="vRestart" aria-label="Restart" data-i18n-aria="aria.restart"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5"/></svg></button>
-        <button type="button" id="vPlay" aria-label="Pause" data-i18n-aria="aria.pause"><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" id="vIcon"><rect x="1" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg></button>
-      </div>
-      <div class="vprog"><i id="vBar"></i></div>
-    </div>
     </div>
   </div>
 </section>
@@ -303,7 +295,7 @@ body .edge + .vdemo{margin-top:56px!important}
 <section class="sec rv" data-rv="up" id="case" aria-labelledby="caseH">
   <div class="ctr">
     <div class="sh"><h2 class="h2" id="caseH" data-i18n="proof.h">Brands open sooner with Placetta.</h2><p class="sub" data-i18n="proof.sub">Operators in their own words, and the plans we map for brands like theirs.</p></div>
-    <div class="pfrow" id="pfRow" role="list" aria-label="At a glance" data-i18n-aria="aria.proof" data-forms="1014" data-read="2026-12-01">
+    <div class="pfrow" id="pfRow" role="list" aria-label="At a glance" data-i18n-aria="aria.proof" data-forms="1028" data-read="2026-12-01">
       <div role="listitem"><b>73</b><span>government agencies we handle, across 8 regions</span></div>
       <div role="listitem"><b>50</b><span>US states covered, plus 170+ countries</span></div>
       <div role="listitem"><b>2</b><span>languages for every plan and dashboard: English and Chinese</span></div>
@@ -715,4 +707,4 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=68db988a1d"></script>
+<script defer src="/landing.js?v=c57041255d"></script>
