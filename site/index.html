@@ -34,7 +34,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=6864eae9e1">
+<link rel="stylesheet" href="/landing.css?v=81af046fca">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -246,6 +246,31 @@ body .edge + .vdemo{margin-top:56px!important}
 
 
 
+<!-- ======================= PARTNERS (Dec 2): Anthropic and NVIDIA, each with what it means for a customer ======================= -->
+<section class="sec pt97" id="partners" aria-labelledby="ptH">
+  <div class="ctr">
+    <div class="pt97h">
+      <p class="pt97k" data-i18n="pt97.k">Partners</p>
+      <h2 class="h2" id="ptH" data-i18n="pt97.h">Built with the leaders in AI.</h2>
+      <p class="sub" data-i18n="pt97.sub">Odelia is built on the models and the AI platform the world's largest companies trust with their hardest work.</p>
+    </div>
+    <div class="pt97g" id="ptG" hidden>
+      <article class="pt97c">
+        <div class="pt97l" role="img" aria-label="Anthropic"><img src="logos/backers/anthropic.svg" alt="" decoding="async" draggable="false"><span aria-hidden="true">Anthropic</span></div>
+        <h3 data-i18n="pt97.ah">Odelia thinks with Claude.</h3>
+        <p data-i18n="pt97.ap">Every plan, form and letter Odelia writes is reasoned by Claude, Anthropic's family of models, built for work where a wrong answer is expensive. On a permit, it always is.</p>
+        <a class="pt97a" href="/news/anthropic-ipo/" data-track="partner_anthropic"><span data-i18n="pt97.al">Congratulations to Anthropic on the largest IPO in history</span><i aria-hidden="true">→</i></a>
+      </article>
+      <article class="pt97c">
+        <div class="pt97l"><img class="pt97nv" src="logos/investors/nvidia.png" alt="NVIDIA" decoding="async" draggable="false"></div>
+        <h3 data-i18n="pt97.nh">Built to scale on NVIDIA.</h3>
+        <p data-i18n="pt97.np">Odelia connects to models served on NVIDIA's AI platform, the computing behind much of the world's AI, so she keeps pace as your stores and markets grow.</p>
+        <a class="pt97a" href="https://build.nvidia.com" target="_blank" rel="noopener" data-track="partner_nvidia"><span data-i18n="pt97.nl">NVIDIA's AI platform</span><i aria-hidden="true">→</i></a>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- ======================= FURNITURE: shown on /furniture ======================= -->
 <section class="sec fu" id="furniture" aria-labelledby="fuH">
   <div class="ctr">
@@ -286,8 +311,7 @@ body .edge + .vdemo{margin-top:56px!important}
     <p class="pfchg" id="pfChg"></p>
     <!-- trust row (Dec 2): one quiet line of customer logos, then one result told by its number, the way Anthropic's Enterprise page does it -->
     <div class="cl97" id="clRow" hidden><p class="cl97h" id="clH" data-i18n="cl.h">Trusted by teams at</p><ul class="cl97g" id="clG" aria-labelledby="clH"></ul></div>
-    <div class="cl97 pr97" id="prRow" hidden><p class="cl97h" id="prH" data-i18n="pr.h">In partnership with</p><ul class="cl97g" id="prG" aria-labelledby="prH"></ul></div>
-    <div class="tssec" id="tsSec">
+        <div class="tssec" id="tsSec">
       <h3 class="tsh3" id="tsH" data-i18n="ts.h">Don't just take our word for it.</h3>
       <div class="tsbar" id="tsBar"><div class="tstabs" role="tablist" id="tsTabs" aria-label="Customer stories" data-i18n-aria="ts.tabs"></div></div>
       <div class="tsgrid" id="tsGrid" role="tabpanel" tabindex="0"></div>
@@ -604,4 +628,4 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=1dea34dcb8"></script>
+<script defer src="/landing.js?v=a5937e05d2"></script>

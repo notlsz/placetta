@@ -703,8 +703,8 @@ function renderProof(){ ckDays();
   el.innerHTML = items.map(([b, x]) => `<div role="listitem"><b>${esc(b)}</b><span>${x}</span></div>`).join("");
 }
 
-Object.assign(T.en, {"cl.h": "Trusted by teams at", "pr.h": "In partnership with", "ipo.k": "Partners", "ipo.t": "Congratulations to our partner Anthropic on its IPO"});
-Object.assign(T.zh, {"cl.h": "这些团队信赖快哉", "pr.h": "合作伙伴", "ipo.k": "合作伙伴", "ipo.t": "祝贺我们的合作伙伴 Anthropic 成功上市"});
+Object.assign(T.en, {"cl.h": "Trusted by teams at", "pt97.k": "Partners", "pt97.h": "Built with the leaders in AI.", "pt97.sub": "Odelia is built on the models and the AI platform the world's largest companies trust with their hardest work.", "pt97.ah": "Odelia thinks with Claude.", "pt97.ap": "Every plan, form and letter Odelia writes is reasoned by Claude, Anthropic's family of models, built for work where a wrong answer is expensive. On a permit, it always is.", "pt97.al": "Congratulations to Anthropic on the largest IPO in history", "pt97.nh": "Built to scale on NVIDIA.", "pt97.np": "Odelia connects to models served on NVIDIA's AI platform, the computing behind much of the world's AI, so she keeps pace as your stores and markets grow.", "pt97.nl": "NVIDIA's AI platform", "ipo.k": "Partners", "ipo.t": "Congratulations to our partner Anthropic on its IPO"});
+Object.assign(T.zh, {"cl.h": "这些团队信赖快哉", "pt97.k": "合作伙伴", "pt97.h": "与 AI 领军者携手打造。", "pt97.sub": "Odelia 构建于全球大企业托付最重要工作的模型与 AI 平台之上。", "pt97.ah": "Odelia 用 Claude 思考。", "pt97.ap": "Odelia 写下的每一份计划、每一张表格、每一封信，都由 Anthropic 的 Claude 系列模型推理完成。它专为错一步代价高昂的工作而生，而办许可，每一步都是如此。", "pt97.al": "祝贺 Anthropic 完成史上规模最大的 IPO", "pt97.nh": "依托英伟达，从容扩展。", "pt97.np": "Odelia 可接入英伟达 AI 平台上的模型。英伟达的算力支撑着当今世界大部分的 AI，让 Odelia 随您的门店与市场一同扩展，速度不减。", "pt97.nl": "英伟达 AI 平台", "ipo.k": "合作伙伴", "ipo.t": "祝贺我们的合作伙伴 Anthropic 成功上市"});
 Object.assign(T.en, { "htr.aria": "Why owners trust it", "htr.forms": "{n} official forms, re-read on the agencies' pages {d}", "htr.appr": "Nothing filed or paid without your approval", "htr.lang": "Plans and filings in English and Chinese" });
 Object.assign(T.zh, { "htr.aria": "值得信赖的理由", "htr.forms": "{n} 张官方表格，{d}已在政府官网逐一重读", "htr.appr": "未经您批准，不提交、不付款", "htr.lang": "计划与申报中英双语" });
 /* ============ pricing, faq ============ */
@@ -1602,7 +1602,7 @@ const TS_ALL = [
 // connection to Placetta or its founder (needsMc), that connection written in mc: ["...", "..."] and shown under the name
 const TS = TS_ALL.filter(v => PROOF.testimonials && (!v.flag || PROOF[v.flag]) && (!v.needsMc || v.mc));
 /* trust row (Dec 2): Anthropic's Enterprise page shows one quiet row of customer logos. Same here: every logo in ink at
-   one optical size, nothing between them; the quotes, VowAPI's among them, follow. Our partners get their own line.
+   one optical size, nothing between them; the quotes, VowAPI's among them, follow. Partners have their own section (#partners).
    A logo shows only while PROOF.customerNames is on, and its own flag where it has one. */
 const CL = [
   {s: "logos/ink/starbucks.png", a: ["Starbucks", "星巴克"], h: 34},
@@ -1615,21 +1615,14 @@ const CL = [
   {s: "logos/ink/memry.svg", a: ["Memry", "Memry"], h: 27},
   {s: "logos/ink/tor-labs.svg", a: ["Tor Labs", "Tor Labs"], h: 21}
 ];
-const PR = [
-  {s: "logos/backers/anthropic.svg", a: ["Anthropic", "Anthropic"], h: 19, t: "Anthropic"},
-  {s: "logos/investors/nvidia.png", a: ["NVIDIA", "英伟达"], h: 26}
-];
 function renderCl(){
   const row = document.getElementById("clRow"), g = document.getElementById("clG");
   if (!row || !g) return;
   const on = PROOF.customerNames ? CL.filter(c => !c.flag || PROOF[c.flag]) : [], i = L();
   row.hidden = !on.length;
   g.innerHTML = on.map(c => `<li><img src="${c.s}" alt="${esc(c.a[i])}" style="--h:${c.h}px" decoding="async" draggable="false"></li>`).join("");
-  const pr = document.getElementById("prG");
-  if (pr) pr.innerHTML = PR.filter(() => PROOF.partners).map(c => c.t
-    ? `<li role="img" aria-label="${esc(c.a[i])}"><img src="${c.s}" alt="" style="--h:${c.h}px" decoding="async" draggable="false"><span aria-hidden="true">${c.t}</span></li>`
-    : `<li><img src="${c.s}" alt="${esc(c.a[i])}" style="--h:${c.h}px" decoding="async" draggable="false"></li>`).join("");
-  const prw = document.getElementById("prRow"); if (prw) prw.hidden = !PROOF.partners;
+  const pt = document.getElementById("partners"); if (pt) pt.hidden = !PROOF.partners;
+  const ptg = document.getElementById("ptG"); if (ptg) ptg.hidden = !PROOF.partners;
 }
 let tsK = 0, tsHold = false, tsVis = true;
 document.addEventListener("click", e => { const b = e.target.closest(".tsx"); if (!b) return; const t2 = document.querySelector(`.tstab[data-ts="${b.dataset.ts}"]`); if (t2) { t2.click(); document.getElementById("tsBar").scrollIntoView({behavior: RM ? "auto" : "smooth", block: "center"}); } });

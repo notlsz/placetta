@@ -35,7 +35,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=6864eae9e1">
+<link rel="stylesheet" href="/landing.css?v=81af046fca">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -247,6 +247,31 @@ body .edge + .vdemo{margin-top:56px!important}
 
 
 
+<!-- ======================= PARTNERS (Dec 2): Anthropic and NVIDIA, each with what it means for a customer ======================= -->
+<section class="sec pt97" id="partners" aria-labelledby="ptH">
+  <div class="ctr">
+    <div class="pt97h">
+      <p class="pt97k" data-i18n="pt97.k">合作伙伴</p>
+      <h2 class="h2" id="ptH" data-i18n="pt97.h">与 AI 领军者携手打造。</h2>
+      <p class="sub" data-i18n="pt97.sub">Odelia 构建于全球大企业托付最重要工作的模型与 AI 平台之上。</p>
+    </div>
+    <div class="pt97g" id="ptG" hidden>
+      <article class="pt97c">
+        <div class="pt97l" role="img" aria-label="Anthropic"><img src="logos/backers/anthropic.svg" alt="" decoding="async" draggable="false"><span aria-hidden="true">Anthropic</span></div>
+        <h3 data-i18n="pt97.ah">Odelia 用 Claude 思考。</h3>
+        <p data-i18n="pt97.ap">Odelia 写下的每一份计划、每一张表格、每一封信，都由 Anthropic 的 Claude 系列模型推理完成。它专为错一步代价高昂的工作而生，而办许可，每一步都是如此。</p>
+        <a class="pt97a" href="/news/anthropic-ipo/" data-track="partner_anthropic"><span data-i18n="pt97.al">祝贺 Anthropic 完成史上规模最大的 IPO</span><i aria-hidden="true">→</i></a>
+      </article>
+      <article class="pt97c">
+        <div class="pt97l"><img class="pt97nv" src="logos/investors/nvidia.png" alt="NVIDIA" decoding="async" draggable="false"></div>
+        <h3 data-i18n="pt97.nh">依托英伟达，从容扩展。</h3>
+        <p data-i18n="pt97.np">Odelia 可接入英伟达 AI 平台上的模型。英伟达的算力支撑着当今世界大部分的 AI，让 Odelia 随您的门店与市场一同扩展，速度不减。</p>
+        <a class="pt97a" href="https://build.nvidia.com" target="_blank" rel="noopener" data-track="partner_nvidia"><span data-i18n="pt97.nl">英伟达 AI 平台</span><i aria-hidden="true">→</i></a>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- ======================= FURNITURE: shown on /furniture ======================= -->
 <section class="sec fu" id="furniture" aria-labelledby="fuH">
   <div class="ctr">
@@ -287,8 +312,7 @@ body .edge + .vdemo{margin-top:56px!important}
     <p class="pfchg" id="pfChg"></p>
     <!-- trust row (Dec 2): one quiet line of customer logos, then one result told by its number, the way Anthropic's Enterprise page does it -->
     <div class="cl97" id="clRow" hidden><p class="cl97h" id="clH" data-i18n="cl.h">这些团队信赖快哉</p><ul class="cl97g" id="clG" aria-labelledby="clH"></ul></div>
-    <div class="cl97 pr97" id="prRow" hidden><p class="cl97h" id="prH" data-i18n="pr.h">合作伙伴</p><ul class="cl97g" id="prG" aria-labelledby="prH"></ul></div>
-    <div class="tssec" id="tsSec">
+        <div class="tssec" id="tsSec">
       <h3 class="tsh3" id="tsH" data-i18n="ts.h">别只听我们说。</h3>
       <div class="tsbar" id="tsBar"><div class="tstabs" role="tablist" id="tsTabs" aria-label="客户故事" data-i18n-aria="ts.tabs"></div></div>
       <div class="tsgrid" id="tsGrid" role="tabpanel" tabindex="0"></div>
@@ -605,4 +629,4 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=1dea34dcb8"></script>
+<script defer src="/landing.js?v=a5937e05d2"></script>
