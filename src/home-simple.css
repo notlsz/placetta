@@ -204,12 +204,17 @@
 /* the suggestion chips scroll sideways on a phone: the row fades at its edge instead of cutting a word in half */
 @media (max-width: 640px) { .sugg { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); } }
 
-/* "After that" on a phone: the same list as the desktop, not a sideways carousel half under the Ask bar (Ive, Jobs) */
-@media (max-width: 640px) {
+/* "After that" on a phone: the same list as the desktop, not a sideways carousel half under the Ask bar (Ive, Jobs).
+   Dec 2: a tablet too (641 to 859px still drew the carousel's boxed cards). */
+@media (max-width: 859px) {
   .page.home.simple-home .hm-needs .stack { flex-direction: column; gap: 0; margin: 0; padding: 0; overflow: visible; scroll-snap-type: none; }
   .page.home.simple-home .hm-needs .stack > * { flex: none; }
   .page.home.simple-home .hm-needs .stack .appr, .page.home.simple-home .hm-needs .stack .job.compact { height: auto; padding: 12px 4px; border-radius: 0; background: none; box-shadow: none; }
   .page.home.simple-home .hm-needs .stack .appr .appr-btns, .page.home.simple-home .hm-needs .stack .appr > .pill { grid-column: auto; justify-self: end; margin-left: 0; }
+  /* Dec 2: and on the row's own line. An older phone rule pinned the button to a second row for the carousel; in the list that
+     dropped "Upload" under the row and off the left edge. */
+  .page.home.simple-home .hm-needs .stack .appr { grid-template-rows: none; align-items: start; }
+  .page.home.simple-home .hm-needs .stack .appr > .pill, .page.home.simple-home .hm-needs .stack .appr > .appr-btns { grid-row: auto; align-self: start; margin-top: -12px; }
 }
 
 /* A page's actions sit on its title's line, centered on it (Ive), not between the title and the sentence under it */
@@ -523,8 +528,9 @@
 }
 /* the chat page under its title: no second band of space above the tabs */
 @media (min-width: 641px) { .page.odelia.chat > .ph { padding-bottom: 18px; } }
-/* Home on a phone: the button takes its own width and Later sits beside it, as on a desktop */
-@media (max-width: 640px) {
+/* Home on a phone: the button takes its own width and Later sits beside it, as on a desktop.
+   Dec 2: a tablet too (641 to 859px drew a full-width bar with Later under it). */
+@media (max-width: 859px) {
   .dtn-act { justify-content: flex-start; flex-wrap: nowrap; gap: 16px; }
   .dtn-act .pill.dtn-go { flex: 0 1 auto; width: auto; }
 }
@@ -691,7 +697,7 @@
 @media (max-width: 640px) { .page.stores-page > .ph .ph-tx p.ph-long { display: none; } }
 /* Panel 13 */
 /* phone After that: the icon the height of its text line, so it centers on the line, not 7px under it */
-@media (max-width: 640px) { .page.home.simple-home .hm-needs .stack .appr .appr-ico { height: 20px; align-self: start; } }
+@media (max-width: 859px) { .page.home.simple-home .hm-needs .stack .appr .appr-ico { height: 20px; align-self: start; } }
 /* page actions on the title's center line (Licenses and Stores sat 4 and 6px high) */
 @media (min-width: 641px) { .page.permits > .ph, .page.stores-page > .ph { align-items: center; } .page.permits > .ph .ph-act, .page.stores-page > .ph .ph-act { margin-top: 0; align-self: flex-start; height: 48px; display: flex; align-items: center; } }
 /* the chosen tea ringed in its own accent, not black */
@@ -782,3 +788,21 @@
 /* the page's note ("Sample") sits in the page's own address bar, at its right, never over a field (Nov 2: it covered
    "Submitted" on the receipt) */
 .shot .sh-bar .sh-tag { margin-left: auto; font-size: 11px; color: var(--ink3); white-space: nowrap; }
+
+/* ===== Dec 2: one box on Home (the founder: "make dashboard cleaner, as simple as possible … like OpenAI and
+   Anthropic"). Home had three weights competing: the win card, the next-thing card and two lists with their own
+   descriptions. Now the thing to do next is the only card. Everything else is a line:
+   - the last win is one line with its tick (the agency's stamp and its date stay on the license itself);
+   - what Odelia can take on shows each offer's title; its detail is on the offer when it is opened;
+   - the approval promise is said once, by the composer, not again in the footer. */
+.page.home.simple-home .win { display: flex; align-items: flex-start; gap: 10px; padding: 0; margin: 0 0 18px; border-radius: 0; background: none; box-shadow: none; }
+.page.home.simple-home .win-stamp { flex: none; width: 20px; height: 22px; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; transform: none; animation: none; display: grid; place-items: center; }
+.page.home.simple-home .win-stamp svg { width: 18px; height: 18px; }
+.page.home.simple-home .win-stamp small { display: none; }
+.page.home.simple-home .win-tx { display: block; flex: 1; min-width: 0; padding: 0; font-size: 14.5px; line-height: 22px; color: var(--ink2); }
+.page.home.simple-home .win h2 { display: inline; margin: 0 6px 0 0; font: 600 14.5px/22px var(--sans); color: var(--ink); }
+.page.home.simple-home .win-sub { display: inline; margin: 0 8px 0 0; font-size: 14.5px; line-height: 22px; }
+.page.home.simple-home .win-see { display: inline; margin: 0; padding: 0; min-height: 0; vertical-align: baseline; font-size: 14.5px; line-height: 22px; white-space: nowrap; }
+.simple-home .hm-offers .idea-tx small { display: none; }
+.simple-home .hm-offers .idea { align-items: center; }
+.simple-home > .foot p:first-child:not(:only-child) { display: none; }

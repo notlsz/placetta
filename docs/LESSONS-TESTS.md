@@ -88,3 +88,6 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | Every form's address is https | False for 4 forms (`lac-plan-check`, `lac-health-permit`, `nv-esd`, `jc-co`). Named in the test so a fifth can't join them; each needs checking in a browser before it is switched |
 | A media query's rule comes after its base rule | Was false 102 times. All removed; no computed style changed on 42,780 elements at eight screen sizes |
 | One function name per scope in a site script | True today. Now a detector |
+| On Home, a row's button is on the row's first line and inside the screen at 375, 768 and 1280 | Measured Dec 2 (icon, title and button centers within 1px; right edges equal). `scripts/fit-check.mjs` flags a control past the screen's edge; no detector yet for "on the first line" |
+| A visa question in the sample is answered from the visa library, or asks which country | Proved for every verified country, work and visit, and for the four job prompts (`visa: the sample's scripted agent...`) |
+

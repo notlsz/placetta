@@ -313,3 +313,70 @@ Left out on purpose:
 - Multi-year discounts (Vanta and Drata's 15 to 35%). They lock customers in, the opposite of #4.
 - A "Compliance Score" lead magnet. The free plan preview already is one.
 - More connectors. Closed in code in earlier passes.
+
+## 5. Grok Bot's product page, read 2026-12-02
+
+The founder pasted the page ("Your newest teammate. AI teammates that get work done") and asked: copy the mechanics
+that fit licensing, name its biggest weakness, fill the gap. This is the page's text only; nothing here was tested.
+
+### What the page does, and where Placetta stands
+
+| Mechanic on the page | For licensing | Placetta |
+|---|---|---|
+| "Start with a Bot that knows the job": a gallery of named jobs, each showing the finished work | Don't start from a blank chat | **Copied Dec 2**: "Jobs Odelia knows" on the Work tab, six jobs, each line saying what comes back (`src/Work.tsx` `JOBS`). The two visa jobs are the first place the app names visas |
+| The hero is one message from a Bot that caught something ("battery life moved to 40 hours, the press kit still says 32") | Lead with a catch, not a feature | Have: Home's "Odelia can also take on" comes from the records (`src/ideas.ts`). Home now leads with one line, one card |
+| "Bots take initiative": they suggest what they can take on | Renewals and agency follow-ups start themselves | Have (`src/ideas.ts`, routines, the nightly monitor) |
+| "Every Bot has its own computer. Sign a Bot in once" | Agency portals with no API | Have in code (the agency-website worker); the live worker is the founder's setup step |
+| "Show a Bot how it's done" once | A portal's steps learned by watching | Copied earlier (`worker/filer/src/recorder.ts`) |
+| Before and after with a number ("10 days from invoice to paid" to "30 minutes") | The strongest block on the page | **Not copied**: we have no measured customer before and after, and the proof rule forbids an unmeasured one. First real filing gives the first number |
+| Bots in Slack and Teams, in meetings, handing work to each other | Channels | Partly: text and chat channels in code, not live. Meetings don't fit licensing; the agency phone call is our version and waits on the phone provider keys |
+| Security in three lines: one machine per person, credentials stay with you, approval before it ships | Short enough to read | Have the substance (`docs/SECURITY.md`, the approval rule on every screen); the landing says it in more words |
+
+### Its biggest weakness: it never says where a fact comes from, or what a mistake costs
+
+The page shows a Bot stating that a battery spec changed, an invoice differs from its PO, a CPA is 38% lower. Not one
+of them carries a source, a date it was read, or what happens when the Bot is wrong. Every proof block is xAI's own
+team. No price is on the page. A team gets a growing roster of Bots to manage (Launch, Data, Media, Design, Copy,
+Expense, Invoice, AP, Payment, Quote), which is the opposite of simple. For a license, a wrong fee, a missed deadline
+or the wrong form is a fine or a closed store, so a general agent with no ground truth can attempt a form but can't be
+relied on for it.
+
+| Gap on their page | Placetta's answer | State |
+|---|---|---|
+| No source behind a fact | Every fact carries its sentence and the page it was read on, re-read nightly; older than 90 days, it stops being claimed | Live (1,028 forms, 108 visa sentences) |
+| No stated cost of a mistake | A written guarantee | **Open**: waits on the founder's penalty cap |
+| Proof is their own teams | Named customers with written permission | On file per the founder; the first real filing is still ahead |
+| No price | Published price, charged on approval | Live |
+| A Bot per job to manage | One agent, one list, one thing to do next | Live; Home simplified Dec 2 |
+| Works wherever you sign in, with no notion of who may file | Who may advise or file, per country, sourced | Live for visas in 4 countries; no partner firm signed yet |
+| A general agent answers from what it remembers | In the sample too: a visa question is answered from the library or asks which country | Fixed Dec 2 (the sample used to answer "hiring from another country" with the Fremont shop) |
+
+### How the eight keep it clean, accurate and capable, and what we took
+
+From the research already in this file and docs/COMPETITIVE.md (their public pages and press, not hands-on use).
+
+| Product | How it stays clean | How it stays accurate or safe | How it stays capable | Taken | Their gap |
+|---|---|---|---|---|---|
+| Claude Duet | It messages you first; there's no dashboard to learn | Asks before payments, signing, deletions; passwords hidden from the agent | Its own cloud, email, calendar | One line of what happened, one thing that needs you | Preview and waitlist; can't call or text |
+| Meta Muse | Lives in WhatsApp, no new app | Reliability unreported | Books, fills forms, buys | Channels where the owner already is (in code) | Prompt injection "unresolved" |
+| OpenAI Dots | One agent in the seat, inside ChatGPT | Approval rules the user sets | Own cloud computers, 4,000+ apps | "What she may do without asking" on Work | Texting "coming soon" |
+| Instinct | One call to action, "Text Instinct", no app | No error rates published | Its own phone number; places calls | One primary action per screen | Invite-only; no proof |
+| Claude apps | One box, the answer, sources under it | Cites what it read | A connector directory | The composer as the one input; sources on every fact | No filings, no calendar |
+| OpenAI (ChatGPT) | One box and a short list of starters | Same pattern as above | Agents and apps behind the same box | Starters by the composer; the jobs list | No system of record |
+| Devin | A plan, then a session you can watch | Reports what it did; bills the work | Unattended for hours | "Watch how she did it", a second check before done | Loops on unstated rules |
+| Grok Bot | A gallery of jobs, not a blank chat | Approval before it ships | Own computer, taught by watching | The jobs list; teach mode | No sources, no price, a roster to manage |
+
+The shared pattern: one input, one next action, detail on demand, and a visible stop before anything irreversible.
+None of them shows where a regulated fact came from. That stays Placetta's edge and the thing not to simplify away.
+
+### What changed on the dashboard, Dec 2
+
+- Home has one box. The last win is one line with its tick; the offers show titles only; the approval promise is said
+  once, by the composer.
+- A tablet (641 to 859px) now shows the same list and the same button row as a phone and a desktop. It used to draw a
+  sideways carousel of boxed cards and a full-width bar.
+- On a phone, a row's button sits on the row's first line. It used to fall under the row and off the left edge.
+
+Score for Home against the eight: 9 for clean, 9 for capable (one tap to approve, upload or ask), accuracy unchanged
+by this pass. Not yet at their level: the Work tab's job cards still carry up to seven controls each.
+

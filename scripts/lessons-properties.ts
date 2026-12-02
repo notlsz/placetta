@@ -40,6 +40,7 @@ import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, worldPlaces, unac
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, handling, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { proofCurrent } from "../src/plan/ask";
+import { __plansForRecording } from "../src/agent";
 import { isStat, statRun, statTone } from "../src/statusList";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
@@ -329,6 +330,20 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   forEvery("visa: where a country restricts immigration advice the case goes to a licensed partner, and no firm is claimed", VISA_COUNTRIES, c => {
     const restricted = !!adviserRule(c, T), h = handling(c, T);
     return (h.by === (restricted ? "partner" : "prepare") && (!restricted || /No firm is named yet/.test(h.text.en))) || `${c}: handled by ${h.by}`; });
+  // Dec 2: the sample's scripted agent answered "we're hiring someone from another country" with the Fremont shop
+  // ("another" matched a script about a second store). A visa question is the visa library's, in every wording.
+  const visaAsks = [
+    ...[...new Set([...VISA_COUNTRIES, ...VISIT_COUNTRIES])].flatMap(c => [`Which work visa does a new hire need in ${visaCountryName(c).en}?`, `Which visa for a business trip to ${visaCountryName(c).en}?`]),
+    "We're hiring someone from another country. Ask me where they will work and their nationality, then show the work visa routes from the official sources and start their case.",
+    "A team member is traveling for business. Ask me which country and their nationality, then show the visitor visa route from the official source.",
+    "我们要聘用一位外国员工。先问我工作国家和对方国籍，再按官方来源列出工作签证路径，并开始办理。",
+    "一位同事要出差。先问我去哪个国家和对方国籍，再按官方来源列出访问签证路径。",
+  ];
+  forEvery("visa: the sample's scripted agent answers a visa question from the visa library, or asks which country, never from a store script", visaAsks, q => {
+    const said = (__plansForRecording.plan({ text: q }, { lang: "en", current: SAMPLE }).reply?.text ?? []).map(t => t.en).join(" ");
+    const lib = visaAnswer(q, { today: new Date().toISOString().slice(0, 10) });
+    const named = /^Which /.test(q);
+    return (!/Fremont|seller's permit|Which city/.test(said) && (named ? !!lib && said.includes(lib.texts[0].en) : /Which country/.test(said))) || `${q.slice(0, 60)} -> ${said.slice(0, 80)}`; });
 }
 
 /* ------------------------------------------------------------------------------------------------------------------

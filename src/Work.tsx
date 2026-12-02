@@ -282,10 +282,21 @@ function RoutineRow({ r }: { r: Routine }) {
   );
 }
 
-const STARTERS = [
-  B("Map every permit our next store needs, prepare each one and set the deadlines.", "梳理下一家门店需要的全部许可，逐项准备并设好截止日期。"),
-  B("Get our open store ready for its next health inspection.", "让已开业门店为下一次卫生检查做好准备。"),
-  B("Every Monday, check each filing that's with an agency and tell me only what changed.", "每周一检查在审的每项申请，只告诉我有变化的。"),
+/** Jobs Odelia knows end to end (Grok Bot's "Start with a Bot that knows the job": don't start from a blank chat).
+ *  One agent, not a bot per job. Each line says what comes back; every one stops for a yes before it files, pays or sends. */
+const JOBS: { icon: keyof typeof I; title: Bi; back: Bi; ask: Bi }[] = [
+  { icon: "store", title: B("Open a new store", "开一家新店"), back: B("Every license it needs, each with its fee, its date and the agency page it comes from", "它需要的每项许可，附费用、日期和出处的机构页面"),
+    ask: B("Map every permit our next store needs, prepare each one and set the deadlines.", "梳理下一家门店需要的全部许可，逐项准备并设好截止日期。") },
+  { icon: "renew", title: B("Renew what expires", "办理即将到期的续期"), back: B("Each renewal in the next 90 days, prepared and waiting for your yes", "未来 90 天内的每项续期，备好后等您确认"),
+    ask: B("List every license and certificate that expires in the next 90 days and prepare each renewal for my approval.", "列出未来 90 天内到期的每项许可和证书，逐项准备续期，等我确认。") },
+  { icon: "shield", title: B("Get ready for an inspection", "为检查做好准备"), back: B("What the inspector checks, and what is still missing at the store", "检查员会查什么，门店还缺什么"),
+    ask: B("Get our open store ready for its next health inspection.", "让已开业门店为下一次卫生检查做好准备。") },
+  { icon: "user", title: B("Get a hire their work visa", "为新员工办工作签证"), back: B("The routes that fit, each quoted from the government's own page, then the case step by step", "适用的签证路径，每条都引自政府官方页面，然后逐步办理"),
+    ask: B("We're hiring someone from another country. Ask me where they will work and their nationality, then show the work visa routes from the official sources and start their case.", "我们要聘用一位外国员工。先问我工作国家和对方国籍，再按官方来源列出工作签证路径，并开始办理。") },
+  { icon: "globe", title: B("A visa for a business trip", "商务出行签证"), back: B("What the visit allows, for how long, and the official page to apply on", "这次出行允许做什么、可停留多久，以及申请的官方页面"),
+    ask: B("A team member is traveling for business. Ask me which country and their nationality, then show the visitor visa route from the official source.", "一位同事要出差。先问我去哪个国家和对方国籍，再按官方来源列出访问签证路径。") },
+  { icon: "clock", title: B("Watch the agencies every week", "每周跟进机构进展"), back: B("Every Monday, only what changed on the filings that are with an agency", "每周一，只告诉您在审申请有什么变化"),
+    ask: B("Every Monday, check each filing that's with an agency and tell me only what changed.", "每周一检查在审的每项申请，只告诉我有变化的。") },
 ];
 
 /** The Work tab of Odelia's page (App renders the page shell and the tab strip). */
@@ -298,7 +309,6 @@ export function WorkPage() {
   const chiefs = live_.filter(j => j.children?.length);
   const groups = groupsOf(ws, live_);
   const done = jobs.filter(j => !open(j) && !j.parent);
-  const empty = !jobs.length && !routines.length && !queued.length && !busy;
   return (
     <div className="work tabbed">
       <p className="tab-lede">{zh ? "Odelia 手上的每项工作，按门店分组。每项都可以回看。" : "Every job Odelia is on, by store. Watch back any of them."}</p>
@@ -342,12 +352,18 @@ export function WorkPage() {
           : <p className="quiet">{zh ? "告诉 Odelia 要定期做什么，例如“每周一检查在审的申请”，她会按时在后台完成并告诉您变化。" : "Tell Odelia what to do on a schedule, like \"every Monday, check the filings with agencies\", and she runs it in the background and tells you what changed."}</p>}
       </section>
 
-      {empty && (
-        <section className="sec">
-          <div className="sec-h"><h2>{zh ? "交给 Odelia" : "Hand Odelia a job"}</h2></div>
-          <div className="starters">{STARTERS.map((s, i) => <button key={i} type="button" className="starter" onClick={() => ask(b(s))}><span>{b(s)}</span><I.arrow /></button>)}</div>
-        </section>
-      )}
+      <section className="sec wk-jobs">
+        <div className="sec-h"><h2>{zh ? "Odelia 会办的事" : "Jobs Odelia knows"}</h2></div>
+        <ul className="ideas">
+          {JOBS.map(j => { const Ico = I[j.icon]; return (
+            <li key={j.title.en}><button type="button" className="idea" disabled={busy} onClick={() => ask(b(j.ask))}>
+              <span className="idea-ico" aria-hidden="true"><Ico /></span>
+              <span className="idea-tx"><b>{b(j.title)}</b><small>{b(j.back)}</small></span>
+              <I.chevR />
+            </button></li>
+          ); })}
+        </ul>
+      </section>
 
       {done.length > 0 && (
         <section className="sec">

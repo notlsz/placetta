@@ -31,7 +31,9 @@ So the engine was there. What was missing was verified knowledge, and a way for 
 - A visa case is a job: `visa_options` returns each route's case steps, and she starts one job per employee with
   `set_plan`. There is no separate case object yet.
 - The nightly proof re-read and the nightly sweep include every visa sentence.
-- Tests: 8 properties in `npm run test:lessons` (proved on every route and every country), tool tests in
+- In the app: two of the six "Jobs Odelia knows" on the Work tab (a hire's work visa, a business trip). The sample
+  workspace answers them from the same library.
+- Tests: 9 properties in `npm run test:lessons` (proved on every route and every country), tool tests in
   `npm run test:agent` and `npm run test:extreme`.
 
 ## Who handles a case

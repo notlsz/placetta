@@ -738,3 +738,28 @@ not after it.
   entry, check every figure that reads the log.
 - After any change to `scripts/eval/proof-log.json`, run `npm run seo` and `npm run test:seo` before pushing.
 
+## 2026-12-02: on a phone, "Upload" fell under its row and off the left edge of Home
+
+**What happened.** In "After that" on Home, each row's button dropped to a second line and sat 6px past the left edge
+of the screen. On a tablet (641 to 859px) the same list was still a sideways carousel of boxed cards. Both were live.
+
+**Why.** Three rules written months apart shared one element. The carousel pinned each button to a second grid row
+at 859px and under; a later rule turned the carousel back into a list at 640px and under, and set the button's column
+but not its row. Nobody looked at 768 after the second rule, and at 375 the button was on screen enough to pass.
+
+**Rules.**
+- When a layout is replaced at a breakpoint, undo every property the old layout set on its children, not only the
+  ones that look wrong, and use the same breakpoint the old layout used.
+- A row's action sits on the row's first line at every width: checked at 375, 768 and 1280, not only at the ends.
+
+## 2026-12-02: the sample answered a visa question with a second shop in Fremont
+
+**What happened.** The new "Get a hire their work visa" job asks "We're hiring someone from another country". In the
+sample workspace the reply was about opening a shop in Fremont.
+
+**Why.** The sample's scripted agent picks a reply by the first pattern that matches, and "another" belonged to the
+second-store script. The visa library existed, the instant lane and the model used it, and the sample never asked it.
+
+**Rule.** When a new kind of question gets a library, every answerer reads it: the instant lane, the model's tool and
+the sample's scripts. A question the library owns is matched before any script that matches on a common word.
+
