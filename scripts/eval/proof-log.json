@@ -17356,7 +17356,7 @@
   "checked": "2026-12-02",
   "method": "curl",
   "found": true,
-  "sha256": "ac896295a60be4ca",
+  "sha256": "bd439495bbd8660e",
   "context": "nformation breadcrumb money services businesses money services businesses image a money services business that conducts currency exchange or money transmission activities as defined by chapter 152 of the texas finance code must be licensed by the department. however, a licensed money service business (msb) may appoint authorized delegat"
  },
  {
@@ -17505,7 +17505,7 @@
   "checked": "2026-12-02",
   "method": "curl",
   "found": true,
-  "sha256": "4cf11a28fa1b3400",
+  "sha256": "0f208119bfb69186",
   "context": "ion procedures. after signing the documents required for company incorporation, ipim will immediately forward the documents to the commerce and movable property registry to register the company, and to the financial services bureau to declare the opening of the business. upon completion of the relevant procedures, ipim will give feedback to the inve"
  },
  {
@@ -17515,7 +17515,7 @@
   "checked": "2026-12-02",
   "method": "curl",
   "found": true,
-  "sha256": "4cf11a28fa1b3400",
+  "sha256": "0f208119bfb69186",
   "context": "erally does not restrict access to investment and business operations. however, for some specific commercial activities (such as factories, financial companies, restaurants, clinics), the company must first obtain the corresponding authorisation/permits/licences by the competent authority before they can officially be put into operation. in addition, the import and export activities of goods are subject to prior aut"
  },
  {
@@ -17569,15 +17569,6 @@
   "context": "等特殊需要明令禁止生产经营的食品； （十三）其他不符合法律、法规或者食品安全标准的食品、食品添加剂、食品相关产品。 第三十五条 国家对食品生产经营实行许可制度。从事食品生产、食品销售、餐饮服务，应当依法取得许可。但是，销售食用农产品，不需要取得许可。 县级以上地方人民政府食品药品监督管理部门应当依照《中华人民共和国行政许可法》的规定，审核申请人提交的本法第三十三条第一款"
  },
  {
-  "id": "major:cn-bj-portal",
-  "read": "https://ect.scjgj.beijing.gov.cn/Index",
-  "quote": "企业开办 Business Registration",
-  "checked": "2026-12-02",
-  "method": "browser",
-  "found": true,
-  "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
- },
- {
   "id": "major:cn-sz-portal",
   "read": "https://amr.sz.gov.cn/xxgk/qt/ztlm/jyztdjzc/",
   "quote": "经营主体登记注册(Shenzhen Business Entity Registration Services)",
@@ -17594,7 +17585,7 @@
   "checked": "2026-12-02",
   "method": "browser",
   "found": true,
-  "note": "curl got 000; read in a browser on 2026-12-02"
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
  },
  {
   "id": "major:cn-sh-portal",
@@ -17605,5 +17596,145 @@
   "found": true,
   "sha256": "bd0a98473f6e9ade",
   "context": "anghai online business registration 全环节 · 全类型 · 全天候 开办 establishment 申办经营主体设立登记。您可以\"一站式\"申办营业执照、印章、发票、基本社会保险等开办企业业务，开办企业一个环节、一天办结、零费用。 application for registration of establishment of a market entity. you may enjoy"
+ },
+ {
+  "id": "major:mo-business-tax:more1",
+  "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
+  "quote": "Either a copy of company contract, article of association or the business registration;",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "27f5fef7017e66eb",
+  "context": "tax – m/1 – \"new registration/amendment form\" (must be submitted in duplicate); either a copy of company contract, article of association or the business registration; a copy of the identity document of all shareholders or legal representatives, o"
+ },
+ {
+  "id": "major:mo-business-tax:more2",
+  "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
+  "quote": "In case of failure to declare prior to the commencement of the business, a fine of MOP200 to MOP100,000 will be incurred;",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "27f5fef7017e66eb",
+  "context": "aff or inspectors of any public sectors, administrative authorities. penalties: in case of failure to declare prior to the commencement of the business, a fine of mop200 to mop100,000 will be incurred; in the case of any remaining unpaid taxes accompany with the commencement of th"
+ },
+ {
+  "id": "major:mo-business-tax:more3",
+  "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
+  "quote": "The registration and payment of the Business Tax will not exempt the requirement of administrative license issued from relevant government body;",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "27f5fef7017e66eb",
+  "context": "l only be started running after the settlement and payment of the business tax; the registration and payment of the business tax will not exempt the requirement of administrative license issued from relevant government body; certificate of the payment of business tax is required to be presented when the"
+ },
+ {
+  "id": "major:mo-food-beverage:more1",
+  "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
+  "quote": "Fee for first inspection and issue of license (license system): MOP 6,000",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2e1d92017f2cb57f",
+  "context": "tion\" for download. application by mail: not applicable fees online application fee for first inspection and issue of license (license system): mop 6,000 stamp duty (license system):10% of the fee for inspection and issue of license "
+ },
+ {
+  "id": "major:mo-food-beverage:more2",
+  "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
+  "quote": "the statutory time for approval is 35 working days excluding the construction period.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2e1d92017f2cb57f",
+  "context": "all the required documents that meet the standards within the specified period, the statutory time for approval is 35 working days excluding the construction period. remarks / important notes on application 1. applications are subject to the reg"
+ },
+ {
+  "id": "major:mo-food-beverage:more3",
+  "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
+  "quote": "food and beverage establishments can only be open to the public after issue of the license or registration certificate.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2e1d92017f2cb57f",
+  "context": "e change; 6. in accordance with the stipulation of article 4 of law no. 5/2026, food and beverage establishments can only be open to the public after issue of the license or registration certificate. relevant standards or requirements not applicable progress enquiry and collecti"
+ },
+ {
+  "id": "major:cn-registration:more2",
+  "read": "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm",
+  "quote": "申请办理市场主体登记，应当提交下列材料： （一）申请书； （二）申请人资格文件、自然人身份证明； （三）住所或者主要经营场所相关文件；",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "6bce43590342ff2d",
+  "context": "主体应当按照登记机关公布的经营项目分类标准办理经营范围登记。 第三章 登记规范 第十五条 市场主体实行实名登记。申请人应当配合登记机关核验身份信息。 第十六条 申请办理市场主体登记，应当提交下列材料： （一）申请书； （二）申请人资格文件、自然人身份证明； （三）住所或者主要经营场所相关文件； （四）公司、非公司企业法人、农民专业合作社（联合社）章程或者合伙企业合伙协议； （五）法律、行政法规和国务院市场监督管理部门规定提交的其他材料。 国务院市场监"
+ },
+ {
+  "id": "major:cn-registration:more3",
+  "read": "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm",
+  "quote": "对申请材料齐全、符合法定形式的予以确认并当场登记。不能当场登记的，应当在3个工作日内予以登记",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "6bce43590342ff2d",
+  "context": "介机构代其办理市场主体登记。受委托的自然人或者中介机构代为办理登记事宜应当遵守有关规定，不得提供虚假信息和材料。 第十九条 登记机关应当对申请材料进行形式审查。对申请材料齐全、符合法定形式的予以确认并当场登记。不能当场登记的，应当在3个工作日内予以登记；情形复杂的，经登记机关负责人批准，可以再延长3个工作日。 申请材料不齐全或者不符合法定形式的，登记机关应当一次性告知申请人需要补正的材料。 第二十条 登记申请"
+ },
+ {
+  "id": "major:cn-food-licence:more1",
+  "read": "https://www.gov.cn/gongbao/2023/issue_10606/202307/content_6894763.html",
+  "quote": "申请食品经营许可，应当提交下列材料： （一）食品经营许可申请书； （二）营业执照或者其他主体资格证明文件复印件；",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "a02943f8752b8784",
+  "context": "食品经营管理的，应当具备与其经营规模相适应的食品安全管理能力，建立健全食品安全管理制度，并按照规定配备食品安全管理人员，对其经营管理的食品安全负责。 第十三条 申请食品经营许可，应当提交下列材料： （一）食品经营许可申请书； （二）营业执照或者其他主体资格证明文件复印件； （三）与食品经营相适应的主要设备设施、经营布局、操作流程等文件； （四）食品安全自查、从业人员健康管理、进货查验记录、食品安全事故处置等保证食品安全的规章制度"
+ },
+ {
+  "id": "major:cn-food-licence:more2",
+  "read": "https://www.gov.cn/gongbao/2023/issue_10606/202307/content_6894763.html",
+  "quote": "县级以上地方市场监督管理部门应当自受理申请之日起十个工作日内作出是否准予行政许可的决定。",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "a02943f8752b8784",
+  "context": "场核查。经核查，通过现场整改能够符合条件的，应当允许现场整改；需要通过一定时限整改的，应当明确整改要求和整改时限，并经市场监督管理部门负责人同意。 第二十一条 县级以上地方市场监督管理部门应当自受理申请之日起十个工作日内作出是否准予行政许可的决定。因特殊原因需要延长期限的，经市场监督管理部门负责人批准，可以延长五个工作日，并应当将延长期限的理由告知申请人。鼓励有条件的地方市场监督管理部门优化许可工作流程，"
+ },
+ {
+  "id": "major:cn-food-licence:more3",
+  "read": "https://www.gov.cn/gongbao/2023/issue_10606/202307/content_6894763.html",
+  "quote": "食品经营许可证发证日期为许可决定作出的日期，有效期为五年。",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "a02943f8752b8784",
+  "context": "五个工作日内向申请人颁发食品经营许可证；对不符合条件的，应当作出不予许可的决定，说明理由，并告知申请人依法享有申请行政复议或者提起行政诉讼的权利。 第二十三条 食品经营许可证发证日期为许可决定作出的日期，有效期为五年。 第二十四条 县级以上地方市场监督管理部门认为食品经营许可申请涉及公共利益的重大事项，需要听证的，应当向社会公告并举行听证。 食品经营许可直接涉及申请人与他人之"
+ },
+ {
+  "id": "major:cn-bj-portal",
+  "read": "https://scjgj.beijing.gov.cn/",
+  "quote": "北京市企业服务e窗通平台",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2a59ca903a88b790",
+  "context": " × 电动自行车： 电动自行车目录管理 | 电动自行车目录管理结果公示 | 动产抵押登记 --> 更多>> 广告发布登记 | --> × 广告发布登记 --> 北京市企业服务e窗通平台 北京市市场监管局网上政务服务平台 强制检定计量器具公共服务系统 北京市经营主体登记档案查询服务平台 北京市地方标准信息查询 北京市市场监管局网上监管服务平台 "
+ },
+ {
+  "id": "major:cn-wh-amr",
+  "read": "https://scjgj.wuhan.gov.cn/bsfw/",
+  "quote": "小餐饮经营许可（核发）",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "77ea4d88bae4462d",
+  "context": "-> 质量发展 湖北精品申报 质量基础设施一站式服务平台 武食安 生产许可\">食品 生产许可(核发) 食品经营许可（新办） 食品生产加工小作坊生产许可（新办） 小餐饮经营许可（核发） 药品和 医疗器械 第三类医疗器械经营许可（核发） 麻醉药品、精神药品邮寄许可 麻醉药品、第一类精神药品运输许可 科研和教学用毒性药品购买审批 第二类精神药品零"
+ },
+ {
+  "id": "major:cn-wh-amr:more1",
+  "read": "https://scjgj.wuhan.gov.cn/bsfw/",
+  "quote": "食品经营许可（新办）",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "77ea4d88bae4462d",
+  "context": "认定 技术合同认定 技术合同认定 技术合同认定 --> --> 质量发展 湖北精品申报 质量基础设施一站式服务平台 武食安 生产许可\">食品 生产许可(核发) 食品经营许可（新办） 食品生产加工小作坊生产许可（新办） 小餐饮经营许可（核发） 药品和 医疗器械 第三类医疗器械经营许可（核发） 麻醉药品、精神药品邮寄许可 麻醉药品、第一类精神"
  }
 ]

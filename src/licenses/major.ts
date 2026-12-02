@@ -189,12 +189,18 @@ export const MAJOR: MajorLicense[] = [
     who: B("Every company starting business in Macau declares it to the Financial Services Bureau on Form M/1, 30 days before it starts.", "在澳門開業的每間公司，須於預計開業日前 30 日以 M/1 表格向財政局申報。"),
     agency: B("Financial Services Bureau (DSF)", "財政局"), url: "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
     proof: { quote: "30 days before the expected date of business commencement.", read: "https://www.gov.mo/en/services/ps-1351/ps-1351b/" },
+    more: [{ text: B("What to submit includes a copy of the company contract, the articles of association or the business registration.", "提交材料包括公司合同、章程或商業登記的副本。"), proof: { quote: "Either a copy of company contract, article of association or the business registration;", read: "https://www.gov.mo/en/services/ps-1351/ps-1351b/" } },
+      { text: B("Starting business without declaring it first is fined MOP 200 to MOP 100,000.", "開業前未作申報，罰款澳門元 200 至 100,000。"), proof: { quote: "In case of failure to declare prior to the commencement of the business, a fine of MOP200 to MOP100,000 will be incurred;", read: "https://www.gov.mo/en/services/ps-1351/ps-1351b/" } },
+      { text: B("Registering for business tax does not replace the licence the business's own regulator issues.", "營業稅登記不能代替相關政府部門發出的行政准照。"), proof: { quote: "The registration and payment of the Business Tax will not exempt the requirement of administrative license issued from relevant government body;", read: "https://www.gov.mo/en/services/ps-1351/ps-1351b/" } }],
     asks: /tax|M\/1|register|open|start|營業稅|营业税|開業|开业|稅|税/i },
   { id: "mo-food-beverage", country: "MO", short: "Food and beverage establishment licence", name: B("Food and beverage establishment licence", "飲食場所牌照"),
     who: B("A restaurant, café or bar in Macau, applied for with the Municipal Affairs Bureau (IAM) on its designated form.", "澳門的餐廳、咖啡室或酒吧，以民政總署指定表格向市政署申請。"),
     agency: B("Municipal Affairs Bureau (IAM)", "市政署"), url: "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
     proof: { quote: "License and Registration Certificate of Food and Beverage Establishments First-time Application (Applicable to license system)", read: "https://www.gov.mo/en/services/ps-1142/ps-1142a/" },
-    notYet: B("The fee, the inspection steps and which premises need the licence rather than the registration certificate are not verified here yet.", "費用、檢查步驟，以及哪些處所須領牌照而非登記證明，這裡尚未核實。"),
+    more: [{ text: B("Fee: MOP 6,000 for the first inspection and issue of the licence.", "費用：首次檢查及發出牌照費澳門元 6,000。"), proof: { quote: "Fee for first inspection and issue of license (license system): MOP 6,000", read: "https://www.gov.mo/en/services/ps-1142/ps-1142a/" } },
+      { text: B("How long: 35 working days from a complete application, not counting construction.", "辦理時間：遞交齊全文件後 35 個工作日，不計工程期。"), proof: { quote: "the statutory time for approval is 35 working days excluding the construction period.", read: "https://www.gov.mo/en/services/ps-1142/ps-1142a/" } },
+      { text: B("The place may open to the public only after the licence or registration certificate is issued.", "飲食場所須於發出牌照或登記證明後方可對外開放。"), proof: { quote: "food and beverage establishments can only be open to the public after issue of the license or registration certificate.", read: "https://www.gov.mo/en/services/ps-1142/ps-1142a/" } }],
+    notYet: B("Which premises need the licence and which the simpler registration certificate is not verified here yet.", "哪些處所須領牌照、哪些只須登記證明，這裡尚未核實。"),
     asks: /restaurant|caf[eé]|\bbar\b|food|beverage|drink|餐廳|餐厅|飲食|饮食|咖啡|酒吧/i },
   // Mainland China, first read 2026-12-02 on gov.cn (the State Council's Market Entity Registration Regulations, the
   // Food Safety Law) and Shanghai's own portal
@@ -202,19 +208,27 @@ export const MAJOR: MajorLicense[] = [
     who: B("Every business in mainland China registers before it trades; a company without registration may not do business in its name.", "在中国大陆经营的每个市场主体须先办理登记；未经登记，不得以市场主体名义从事经营活动。"),
     agency: B("Local Administration for Market Regulation", "当地市场监督管理局"), url: "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm",
     proof: { quote: "市场主体应当依照本条例办理登记。未经登记，不得以市场主体名义从事经营活动。", read: "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm" },
-    more: [{ text: B("Trading without it is ordered corrected and the income confiscated.", "未经设立登记从事经营活动的，由登记机关责令改正，没收违法所得。"), proof: { quote: "未经设立登记从事经营活动的，由登记机关责令改正，没收违法所得", read: "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm" } }],
+    more: [{ text: B("Trading without it is ordered corrected and the income confiscated.", "未经设立登记从事经营活动的，由登记机关责令改正，没收违法所得。"), proof: { quote: "未经设立登记从事经营活动的，由登记机关责令改正，没收违法所得", read: "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm" } },
+      { text: B("What to submit includes the application, the applicants' qualification and identity documents, and documents for the address or main place of business.", "提交材料包括：申请书；申请人资格文件、自然人身份证明；住所或者主要经营场所相关文件。"), proof: { quote: "申请办理市场主体登记，应当提交下列材料： （一）申请书； （二）申请人资格文件、自然人身份证明； （三）住所或者主要经营场所相关文件；", read: "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm" } },
+      { text: B("How long: a complete application is registered on the spot; otherwise within 3 working days.", "办理时限：材料齐全、符合法定形式的当场登记；不能当场登记的，3个工作日内予以登记。"), proof: { quote: "对申请材料齐全、符合法定形式的予以确认并当场登记。不能当场登记的，应当在3个工作日内予以登记", read: "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm" } }],
     asks: /regist(?:er|ration)|incorporat|set up|open|start|company|business licen|WFOE|营业执照|營業執照|执照|執照|注册|註冊|开办|開辦|开.{0,4}店|開.{0,4}店|成立公司|设立|設立/i },
   { id: "cn-food-licence", country: "CN", short: "Food business licence", name: B("Food business licence", "食品经营许可证"),
     who: B("Anyone who makes or sells food or runs a restaurant in mainland China.", "在中国大陆从事食品生产、食品销售或餐饮服务的任何人。"),
     agency: B("Local Administration for Market Regulation", "当地市场监督管理局"), url: "https://www.gov.cn/zhengce/2015-04/25/content_2853643.htm",
     proof: { quote: "从事食品生产、食品销售、餐饮服务，应当依法取得许可。", read: "https://www.gov.cn/zhengce/2015-04/25/content_2853643.htm" },
+    // the 2023 Food Business Licensing and Filing Measures (SAMR Order 78), as published in the State Council Gazette
+    more: [{ text: B("What to submit includes the application form and a copy of the business license.", "提交材料包括：食品经营许可申请书；营业执照或者其他主体资格证明文件复印件。"), proof: { quote: "申请食品经营许可，应当提交下列材料： （一）食品经营许可申请书； （二）营业执照或者其他主体资格证明文件复印件；", read: "https://www.gov.cn/gongbao/2023/issue_10606/202307/content_6894763.html" } },
+      { text: B("How long: a decision within 10 working days of acceptance.", "办理时限：自受理申请之日起十个工作日内作出是否准予许可的决定。"), proof: { quote: "县级以上地方市场监督管理部门应当自受理申请之日起十个工作日内作出是否准予行政许可的决定。", read: "https://www.gov.cn/gongbao/2023/issue_10606/202307/content_6894763.html" } },
+      { text: B("The licence is valid for five years from the decision.", "食品经营许可证有效期为五年。"), proof: { quote: "食品经营许可证发证日期为许可决定作出的日期，有效期为五年。", read: "https://www.gov.cn/gongbao/2023/issue_10606/202307/content_6894763.html" } }],
     asks: /restaurant|food|caf[eé]|tea|bakery|milk tea|餐饮|餐飲|餐厅|餐廳|食品|奶茶|茶饮|咖啡|烘焙/i },
-  // Beijing, Shenzhen and Guangdong (which covers Guangzhou): read in a browser on 2026-12-02, so they stop being stated
-  // 90 days after the last browser read. Zhejiang's and Hubei's portals did not load, from here or in a browser.
+  // Beijing and Shenzhen are read by the nightly sweep (Beijing through its bureau's home page). Guangdong (which covers
+  // Guangzhou) was read in a browser on 2026-12-02: the sweep flags it three weeks before it lapses at 90 days.
+  // Zhejiang's portals did not load from here, WebFetch or a browser.
   { id: "cn-bj-portal", country: "CN", state: "CN-BJ", short: "Beijing's e-Window opening portal (e窗通)", name: B("Beijing e-Window platform (e窗通)", "北京市企业服务e窗通平台"),
-    who: B("In Beijing a company is opened, changed and closed on the e-Window platform, which also issues the electronic business license.", "在北京，企业开办、变更、注销均在e窗通平台办理，电子营业执照也在此领取。"),
+    who: B("In Beijing a company is opened on the e-Window platform (e窗通), the business service platform the Administration for Market Regulation's own site points to.", "在北京，企业开办通过北京市市场监督管理局官网指向的北京市企业服务e窗通平台办理。"),
     agency: B("Beijing Administration for Market Regulation", "北京市市场监督管理局"), url: "https://ect.scjgj.beijing.gov.cn/Index",
-    proof: { quote: "企业开办 Business Registration", read: "https://ect.scjgj.beijing.gov.cn/Index" },
+    // 2026-12-02: the platform draws itself by script, so the proof is the bureau's own home page, which links it by name
+    proof: { quote: "北京市企业服务e窗通平台", read: "https://scjgj.beijing.gov.cn/" },
     asks: /regist(?:er|ration)|incorporat|set up|open|start|company|business licen|restaurant|food|营业执照|执照|注册|开办|开.{0,4}店|成立|设立|餐饮|食品/i },
   { id: "cn-sz-portal", country: "CN", state: "CN-SZ", short: "Shenzhen's business entity registration service", name: B("Shenzhen Business Entity Registration Services", "深圳市经营主体登记注册服务"),
     who: B("In Shenzhen a company is opened, changed and closed through the Administration for Market Regulation's registration service, online or at a district service centre.", "在深圳，企业开办、变更、注销通过市场监督管理局的经营主体登记注册服务办理，可网上或到各区政务服务中心办理。"),
@@ -226,6 +240,14 @@ export const MAJOR: MajorLicense[] = [
     agency: B("Guangdong Administration for Market Regulation", "广东省市场监督管理局"), url: "https://www.gdzwfw.gov.cn/",
     proof: { quote: "实现企业开办一表填报、一窗通取。", read: "https://www.gdzwfw.gov.cn/" },
     asks: /regist(?:er|ration)|incorporat|set up|open|start|company|business licen|restaurant|food|营业执照|执照|注册|开办|开.{0,4}店|成立|设立|餐饮|食品/i },
+  // Wuhan, read 2026-12-02 on the Wuhan Administration for Market Regulation's own service page (Hubei's portal, where its
+  // links lead, did not load from here)
+  { id: "cn-wh-amr", country: "CN", state: "CN-WH", short: "Wuhan's registration and food licence services", name: B("Wuhan Administration for Market Regulation services", "武汉市市场监督管理局办事服务"),
+    who: B("In Wuhan the Administration for Market Regulation handles registration, new food business licences, and the small catering licence Hubei issues to small eateries; its links lead to Hubei's government service network.", "在武汉，市场监督管理局办理登记注册、食品经营许可（新办）和小餐饮经营许可（核发），办理入口链接至湖北政务服务网。"),
+    agency: B("Wuhan Administration for Market Regulation", "武汉市市场监督管理局"), url: "https://scjgj.wuhan.gov.cn/bsfw/",
+    proof: { quote: "小餐饮经营许可（核发）", read: "https://scjgj.wuhan.gov.cn/bsfw/" },
+    more: [{ text: B("New food business licences are applied for through the same service list.", "食品经营许可（新办）也在同一办事服务目录中办理。"), proof: { quote: "食品经营许可（新办）", read: "https://scjgj.wuhan.gov.cn/bsfw/" } }],
+    asks: /regist(?:er|ration)|incorporat|set up|open|start|company|business licen|restaurant|food|caf[eé]|tea|营业执照|执照|注册|开办|开.{0,4}店|成立|设立|餐饮|食品|奶茶/i },
   { id: "cn-sh-portal", country: "CN", state: "CN-SH", short: "Shanghai's one-stop opening portal", name: B("Shanghai Online Business Registration (一网通办)", "上海企业登记在线（一网通办）"),
     who: B("In Shanghai the business license, company seal, invoices and social insurance are applied for in one step, in a day, at no fee.", "在上海，营业执照、印章、发票、基本社会保险可一站式申办，一个环节、一天办结、零费用。"),
     agency: B("Shanghai Administration for Market Regulation", "上海市市场监督管理局"), url: "https://yct.sh.gov.cn/portal_yct/",
@@ -235,11 +257,11 @@ export const MAJOR: MajorLicense[] = [
 
 /** A US state a question names, for the states the library holds. */
 export const MAJOR_STATE: [string, RegExp][] = [["FL", /florida|佛罗里达/i], ["TX", /texas|得克萨斯|德克萨斯|德州/i], ["WA", /washington state|state of washington|\bseattle\b|华盛顿州|西雅图/i],
-  ["CN-SH", /shanghai|上海/i], ["CN-BJ", /beijing|北京/i], ["CN-SZ", /shenzhen|深圳/i], ["CN-GD", /guangzhou|guangdong|广州|廣州|广东|廣東/i], ["CA", /california|加利福尼亚|加州/i], ["NY", /new york|纽约/i], ["MN", /minnesota|明尼苏达/i], ["NV", /nevada|内华达/i], ["OH", /\bohio\b|俄亥俄/i]];
+  ["CN-SH", /shanghai|上海/i], ["CN-BJ", /beijing|北京/i], ["CN-SZ", /shenzhen|深圳/i], ["CN-GD", /guangzhou|guangdong|广州|廣州|广东|廣東/i], ["CN-WH", /wuhan|hubei|武汉|武漢|湖北/i], ["CA", /california|加利福尼亚|加州/i], ["NY", /new york|纽约/i], ["MN", /minnesota|明尼苏达/i], ["NV", /nevada|内华达/i], ["OH", /\bohio\b|俄亥俄/i]];
 
 /** A country a question names. A question that names none is read as the business's home, the United States by default. */
 export const MAJOR_PLACE: [string, RegExp][] = [["HK", /hong kong|\bHK\b|香港/i], ["MO", /maca[uo]|澳门|澳門/i],
-  ["CN", /mainland|\bchina\b|\bPRC\b|中国大陆|内地|shanghai|beijing|guangzhou|shenzhen|guangdong|zhejiang|hangzhou|wuhan|hubei|上海|北京|广州|廣州|深圳|广东|廣東|浙江|杭州|武汉|武漢|湖北/i]];
+  ["CN", /mainland|\bchina\b|\bPRC\b|中国大陆|内地|shanghai|beijing|guangzhou|shenzhen|guangdong|zhejiang|hangzhou|ningbo|wuhan|hubei|上海|北京|广州|廣州|深圳|广东|廣東|浙江|杭州|宁波|武汉|武漢|湖北/i]];
 
 /** Every sentence the library rests on, for the nightly re-read. */
 export const MAJOR_SOURCES: { id: string; read: string; quote: string }[] = MAJOR.flatMap(m => [{ id: `major:${m.id}`, ...m.proof }, ...(m.more ?? []).map((x, i) => ({ id: `major:${m.id}:more${i + 1}`, ...x.proof }))]);

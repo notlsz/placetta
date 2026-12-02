@@ -78,8 +78,6 @@ BROWSER_SEEN = {
     "https://www.nysenate.gov/legislation/laws/BNK/641": "2026-12-02",
     # mainland city and province portals (src/licenses/major.ts): drawn by script or closed to automated readers; read in
     # the founder's browser on 2026-12-02
-    "https://ect.scjgj.beijing.gov.cn/Index": "2026-12-02",
-    "https://amr.sz.gov.cn/xxgk/qt/ztlm/jyztdjzc/": "2026-12-02",
     "https://www.gdzwfw.gov.cn/": "2026-12-02",
     # the verification pass (src/forms/verify.ts, PB): the county clerks' fictitious business name pages, the Illinois
     # LLC Act on ilga.gov, and the California Health and Safety Code on leginfo

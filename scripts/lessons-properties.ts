@@ -333,7 +333,7 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     const restricted = !!adviserRule(c, T), h = handling(c, T);
     return (h.by === (restricted ? "partner" : "prepare") && (!restricted || /No firm is named yet/.test(h.text.en))) || `${c}: handled by ${h.by}`; });
   {
-    const IN: Record<string, string> = { US: "", HK: " in Hong Kong", MO: " in Macau", CN: " in mainland China", "CN-SH": " in Shanghai", "CN-BJ": " in Beijing", "CN-SZ": " in Shenzhen", "CN-GD": " in Guangzhou" };
+    const IN: Record<string, string> = { US: "", HK: " in Hong Kong", MO: " in Macau", CN: " in mainland China", "CN-SH": " in Shanghai", "CN-BJ": " in Beijing", "CN-SZ": " in Shenzhen", "CN-GD": " in Guangzhou", "CN-WH": " in Wuhan" };
     const whereOf = (m: (typeof MAJOR)[number]) => m.state ? (m.country === "US" ? ` in ${m.short.replace(/ money transmitter license$/, "")}${m.state === "WA" ? " State" : ""}` : IN[m.state]) : IN[m.country];
     const countryOfQuote = new Map<string, string>(MAJOR.flatMap(m => [[m.proof.quote, m.country] as [string, string], ...(m.more ?? []).map(x => [x.proof.quote, m.country] as [string, string])]));
     const today = new Date().toISOString().slice(0, 10);
@@ -347,11 +347,17 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       return (!!a && !a.text.en.includes(m.short) && !a.sources.some(c => c.quote === m.proof.quote)) || m.id; });
     forEvery("major license: a question about one place (US, Hong Kong, Macau, mainland China) is never answered from another place's law", MAJOR, m => {
       for (const P of ["US", "HK", "MO", "CN"]) {
-        if (P === m.country || (P === "US" && /shanghai|beijing|shenzhen|guangdong|hong kong|maca/i.test(m.short))) continue;
+        if (P === m.country || (P === "US" && /shanghai|beijing|shenzhen|guangdong|wuhan|hong kong|maca/i.test(m.short))) continue;
         const a = majorAnswer(`Do I need a ${m.short}${IN[P]}?`, { today });
         if (a && (a.license.country !== P || a.sources.some(c => countryOfQuote.get(c.quote) !== P))) return `${m.id} asked in ${P}`;
       }
       return true; });
+    // Dec 2: Zhejiang's portals could not be read from anywhere; a Hangzhou question got the national rules as if they
+    // were the whole answer. It now says the local steps aren't stated; Wuhan's own services page could be read.
+    forEvery("major license: a Zhejiang question says its local portal wasn't read; a Wuhan one gets Wuhan's services", ["Open a milk tea shop in Hangzhou", "在杭州开奶茶店需要什么执照？", "Open a restaurant in Ningbo, Zhejiang", "Open a milk tea shop in Wuhan", "在武汉开餐厅要什么执照"], q => {
+      const a = majorAnswer(q, { today }), wh = /wuhan|武汉/i.test(q);
+      return (!!a && a.license.country === "CN" && /Zhejiang's own government service portal/.test(a.text.en) !== wh && /浙江本地/.test(a.text.zh) !== wh
+        && a.sources.some(c => c.quote === "小餐饮经营许可（核发）") === wh) || q; });
     forEvery("major license: a sentence older than the proof window is not stated", MAJOR, m => majorAnswer(`${m.short}${whereOf(m)}`, { today: "2031-01-01" }) === null || m.id);
     // Dec 2: www.gov.mo (and www.gov.kz) failed the government-host check: www. was stripped and the pattern wanted a dot
     // before gov, so a licence Odelia read on Macau's own portal couldn't be saved. Every source the libraries cite counts.

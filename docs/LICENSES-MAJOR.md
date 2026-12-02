@@ -35,8 +35,16 @@ Mainland China, read 2026-12-02: the business licence (the Market Entity Registr
 business before registration) and the food business licence (Food Safety Law article 35), and each city's own way
 in, stated only when the question names the city: Shanghai's one-stop portal (one step, one day, no fee, by its own
 page), Beijing's e-Window (e窗通), Shenzhen's registration service, and Guangdong's one-form service, which covers
-Guangzhou. Beijing's, Shenzhen's and Guangdong's pages were read in a browser, so each stops being stated 90 days
-after that read unless it is read again.
+Guangzhou. Beijing's entry is now proved on the Beijing market regulation bureau's own home page and Shenzhen's page reads
+without a browser, so the nightly sweep re-reads both. Guangdong's portal still opens only in a browser: the sweep
+asks for a new read three weeks before its 90 days run out (src/qa/sweep.ts), so it never lapses unnoticed.
+
+Added the same day, each from the official text: the documents and time limits for the business licence (Market Entity
+Registration Regulations articles 16 and 19: on the spot, or within 3 working days) and the food business licence (the
+2023 Food Business Licensing and Filing Measures: a decision within 10 working days, valid five years); Macau's food
+and beverage licence fee (MOP 6,000), its 35 working days, and that the place may not open before it; Form M/1's
+documents, its MOP 200 to 100,000 fine for opening undeclared, and that it does not replace the trade licence; and
+Wuhan's market regulation services (registration, new food business licences, Hubei's small catering licence).
 
 How Odelia gets one: `license_rules` (src/live.ts) returns each licence that applies with its agency, where to
 apply, the quoted sentence, the day it was seen, and a job: confirm it applies, collect what the agency lists,
@@ -64,10 +72,13 @@ specialist should review a license like this before it is filed.
 - **Hong Kong's other licences** (trust and company service provider, money lender, stored value facility,
   employment agency, travel agent, insurance, restaurant licence): their pages did not load or had no sentence to
   quote on this pass.
-- **Zhejiang (Hangzhou) and Hubei (Wuhan).** Their government service portals (zjzwfw.gov.cn, zwfw.hubei.gov.cn) did
-  not load from the server or a browser on 2026-12-02. A question there gets the national rules only.
-- **Mainland and Macau details**: fees, review times, the documents each agency lists and the industry licences
-  beyond food (ICP, import and export, medical devices, cosmetics). Not quoted yet, so not stated.
+- **Zhejiang (Hangzhou, Ningbo).** Every Zhejiang government site tried (zjzwfw.gov.cn, zjamr.zj.gov.cn,
+  scjg.hangzhou.gov.cn, zj.gov.cn) refused the server, WebFetch and, earlier, a browser. A question there gets the
+  national rules and says plainly that Zhejiang's local steps aren't stated. Hubei's own portal (zwfw.hubei.gov.cn)
+  also refused; Wuhan is covered from the city bureau's page.
+- **Mainland and Macau details still missing**: fees on the mainland (no national text states one), Macau's company
+  registration fee and time, which Macau premises need the licence rather than the registration certificate, and the
+  industry licences beyond food (ICP, import and export, medical devices, cosmetics).
 - **Mexico, South America, the EU, the UK and Canada.** Not started.
 - "Automate the entire flow" is not true for any of these yet. What is true: the rule, who needs it, the agency and
   the source, answered instantly, and a job she prepares and tracks with every step waiting for a yes.

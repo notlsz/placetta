@@ -83,6 +83,12 @@ export function holdsFee(fee: number, text: string): boolean {
 export function sweepFinding(p: Proofed, page: Page, today: string, staleDays = 90): Finding | null {
   // a page that blocks robots (an "Access Denied" or a challenge) is unreachable, never a changed rule
   const blocked = /access denied|request rejected|attention required|verify you are (a )?human|are you a robot|captcha/i.test(page.text.slice(0, 3000)) && page.text.length < 20000;
+  // a sentence only a browser can read (the page refuses this reader) stops being stated staleDays after it was last
+  // seen: three weeks before that, the nightly issue asks a person to read it again, so it never lapses unnoticed
+  const age = daysBetween(p.checked, today), lapses = staleDays - age;
+  if ((!(page.status >= 200 && page.status < 300) || !page.text.trim() || blocked) && age >= staleDays - 21)
+    return { kind: "unreachable", severity: "medium", source: p.url, subject: p.id, repro: `GET ${p.url} answered ${page.status || "nothing"} on ${today}, and the sentence was last seen ${p.checked}: ${lapses > 0 ? `it stops being stated in ${lapses} days` : "it is no longer stated"}.`,
+      fix: `Open ${p.url} in a browser; if the sentence is still there, set its day in BROWSER_SEEN (scripts/eval/proof-read.py) and run npm run proof:read. If it moved, point the proof at the new page.` };
   if (!(page.status >= 200 && page.status < 300) || !page.text.trim() || blocked)
     return { kind: "unreachable", severity: "low", source: p.url, subject: p.id, repro: `GET ${p.url} answered ${page.status || "nothing"} on ${today}.`,
       fix: "Nothing changes: the page is re-read on the next sweep. Two sweeps in a row unreachable: check whether the agency moved the page." };
