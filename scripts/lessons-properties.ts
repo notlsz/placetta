@@ -36,6 +36,7 @@ import { dollarsInWords, holdsFee, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { CITIES as WORLD_CITIES, worldPlaces, unaccent } from "../src/forms/world";
 import { isStat, statRun, statTone } from "../src/statusList";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
@@ -265,6 +266,16 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
   forEvery("re-read: a bot wall or an empty page is unreadable today, and a real page is read", cases.map((c, i) => [c[0].slice(0, 50), c[1], got[i]] as const), ([t, want, is]) => is === want || `${t}: walled is ${is}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
 }
+
+// 2026-12-01: "Düsseldorf", "Kraków", "München" and "Århus" matched no city (the place is read with its accents off, the
+// names weren't), so each was planned as a US address; and 都柏林 (Dublin) read as Berlin, 威尼斯 (Venice) as Nice, because
+// the shorter name sits inside the longer one. PROVED on every name of every city in the library.
+forEvery("place: every name a city goes by is read as that city", WORLD_CITIES.flatMap(c => c.aliases.map(a => [c, a] as const)), ([c, a]) => {
+  const got = worldPlaces(a + (c.state && c.country === "US" && !/,/.test(a) ? ", " + c.state : "")).city;
+  return got?.code === c.code || `${c.en}'s name "${a}" reads as ${got ? got.en : "no city"}`; });
+forEvery("place: a city's name typed without its accents is still that city", WORLD_CITIES.filter(c => /[^\x00-\x7f]/.test(c.en)), c => {
+  const plain = unaccent(c.en), got = worldPlaces(plain + (c.country === "US" && c.state ? ", " + c.state : "")).city;
+  return got?.code === c.code || !c.aliases.some(a => unaccent(a.toLowerCase()) === plain.toLowerCase()) || `${plain} reads as ${got ? got.en : "no city"}`; });
 
 // 2026-12-01: Traditional Chinese used Taiwan's own vocabulary (软件 became 軟體, 登录 became 登入), so 繁 read as a
 // different translation from 简. The founder wants one wording in both scripts. This runs the converter the site ships

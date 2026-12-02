@@ -683,3 +683,30 @@ nobody had read.
 **Rule.** One Chinese wording. 繁 is the same words in Traditional characters (OpenCC's `tw`: 軟件, 登錄, 這裡). A
 regional wording is a new translation, and needs the founder's yes and its own review.
 
+## 2026-12-01: Düsseldorf was planned as a US address, and 都柏林 as Berlin
+
+**What happened.** Building guides for 61 more cities, Düsseldorf's and Kraków's came out as US federal filings (the
+IRS's EIN form, FinCEN's report). A customer who typed either city into the product got the same wrong plan. Checking
+every name of every city found five more that matched nothing (München, Århus, Beyoğlu, Kadıköy, Şişli) and two that
+matched the wrong city: 都柏林 (Dublin) read as Berlin and 威尼斯 (Venice) as Nice.
+
+**Why.** A place is read with its accents removed, but the cities' names were compared with theirs on, so an accented
+name could never match and the place fell through to the default, the United States. And the first city whose name
+appears anywhere in the place won, so a short name inside a longer one (柏林 in 都柏林) took it.
+
+**Rules.**
+- Two strings that are compared go through the same normalizing, on both sides.
+- When names can sit inside each other, the longest match wins.
+- A lookup that falls back to a default (here, the US) is tested on every key it holds, not on examples.
+
+## 2026-12-01: a third more guide pages and the leak test ran out of memory
+
+**What happened.** With 170 cities the build writes 8,944 guide pages. `npm run test:leak` then died with "heap out of
+memory" before checking anything, which would have turned CI red on the push.
+
+**Why.** To learn which prose the site itself shows, the test read every page in `site/` and joined them into one
+string: over half a gigabyte, more than one string can hold.
+
+**Rule.** A test that reads generated output reads it one file at a time. When the amount of generated output grows by
+a lot, run the whole CI list before the push, not only the tests about what changed.
+
