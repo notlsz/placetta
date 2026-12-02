@@ -8,6 +8,7 @@ import { appealById, appealFor, CHANNELS, choices, counselPacket, daysLeft, dead
 import { appealApplication, appealLetter, attorneyHandoff, checkAnswer, datesFor, evidenceFor, hearingScript, mayFile, nextQuestion, OUTCOMES, PARTNER, prepFor, questionsFor, recordOutcome, SAFETY_DAYS, stageOf,
   type AppealCase, type Ctx, type Outcome, type Question } from "./appeals/flow";
 import { priceFacts } from "./pricing";
+import { VISA_COUNTRIES, adviserRule, countryOf, nationalityIn, visaRoutes } from "./visas";
 import { DEFAULT_POLICY, SPEND_CATEGORIES, decide, suggestBudgets, type Budget, type Purchase, type SpendCategory } from "./spend.ts";
 import { canFill } from "./forms/canFill";
 import { addressProblems, checkAddress, formState, RULE_LABEL } from "./forms/addressCheck";
@@ -185,7 +186,7 @@ export const API_MODELS = [{ id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5"
 /** Tools that only look things up. When the model asks for several in one round, they run at the same time; anything
  *  that changes the workspace runs on its own, in the order the model asked, so a lookup after a change sees it. */
 export const READ_ONLY = new Set(["find_official_forms", "network_lessons", "skill_read", "memory_search", "search_past_chats", "check_progress", "address_rules",
-  "inspection_guide", "appeal_options", "city_records", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile"]);
+  "inspection_guide", "appeal_options", "visa_options", "city_records", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile"]);
 /** Every tool the model asked for in one round, results in its order: a run of lookups together, everything else one by one. */
 export const runAll = <R>(uses: Block[], one: (u: Block) => Promise<R>): Promise<R[]> => runAllWith(READ_ONLY, uses, one);
 /** The Messages API tool loop with Odelia's lookups side by side (src/agentCore.ts). */
@@ -315,6 +316,7 @@ Rules:
 - Addresses on an official form: use the company's own address in the country it is applying in. Before filling an address line, read address_rules for that form: it says what the agency accepts on each line (a street address in the state, the store's own premises, any US address, or an address abroad), each confirmed by three official sources. When the business has no address of the kind a line needs (most often a street address in the state for a registered or statutory agent), never put its address abroad there: say what the agency accepts and what to do without such an address (address_rules says), cite the sources, and leave the line empty. fill_fields and request_filing_approval refuse an address that breaks the rule.
 - Never invent the person's facts. If something is missing, leave the field empty (never "TBD", "unknown" or a placeholder, which count as empty) and ask for it at the end; in a drafted document use [brackets].
 - Never invent a license or permit name, form number, agency, fee, processing time, rule or date. Take them from find_official_forms${research ? " or an official page you read and cite" : ""}; anything you couldn't confirm there, call an estimate to confirm with the agency, or leave out.
+- Work visas for employees (hiring someone from abroad, sponsoring, a work permit, a route by name): read visa_options first and answer only from what it returns, with its sources. Where it says a country isn't covered, say its routes aren't verified yet and offer to look them up on the government's own pages; never state a route, fee, quota or processing time from memory. You prepare the documents and track the steps, and nothing is filed until the person approves. You are not a lawyer: when the choice turns on the person's own case, say so, and pass on who may advise on immigration there when the tool names it.
 - A question about this business's own permits, stores, dates or what's waiting ("What permits do I still need for San Jose?", "When do we open?", "What's left?", "还需要哪些许可") is answered from the workspace first: check_progress, its applications, stores and deadlines. Never answer it from find_official_forms alone, and never say you're not sure about permits the workspace already holds.
 - A question about a requirement ("Do I need a seller's permit?", "When does the business tax renew?") is answered from find_official_forms${research ? " or an official page you read" : ""}: say what the agency states, name the agency and give its official link. When neither confirms the answer, say you're not sure and who to ask: the agency that decides it and its official site. Never fill the gap with a guess.
 - After a plan's permits, give what find_official_forms returns beyond the permits the way its ready-made text has them: under "You may also need these" the filings that turn on a condition (each with its form, fee and condition in one line), under "Because you manufacture (or import, or sell), your products may also need labels" the label and product rules, then the store and staff rules and what an agency decides, each line with its numbered source footnote (agency, official link, the page's words and the day read). Labels and product rules are a checklist with where to verify them: never say Placetta certifies a product. For an item an agency decides (Proposition 65, a tariff classification, a wage ordinance), name the agency and the rule, and don't advise. A line whose source isn't confirmed says so.
@@ -1782,6 +1784,27 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (!r) return { form: off.form, covered: false, note: "Placetta hasn't confirmed this form's address rules with three sources yet. Use the company's own address in the country it is applying in; for a registered or statutory agent, a street address in that state. Ask the agency when unsure." };
         return { form: off.form, state: formState(id), read: r.read, lines: Object.entries(r.fields).map(([field, f]) => ({ field, label: off.fields.find(x => x.id === field)?.label.en ?? field, rule: f.rule, accepts: f.what.en, po_box: f.poBox, if_the_business_has_none: f.ifNone.en,
           sources: f.confirmations.map(c => ({ url: c.url, says: c.quote, kind: c.kind })) })) };
+      },
+    },
+    {
+      name: "visa_options",
+      description: "The work visa routes for an employee who will work in a country, from Placetta's visa library: each route's name, who it fits, what the employer does, the government fee and processing time where the source states them, and the government page or law that says so, with the sentence and the day it was last seen there. Use it for any question about hiring someone from abroad, sponsoring an employee, a work permit or a named route (H-1B, L-1, Skilled Worker, EU Blue Card, Employment Pass). Answer only from what it returns. When covered is false the country's routes are not verified yet: say so, and offer to research the government's own pages; never state a route, a fee, a quota or a processing time from memory.",
+      inputSchema: { type: "object", properties: { country: { type: "string", description: "Where the person will work: a country, or a city or address in it" }, nationality: { type: "string", description: "The employee's nationality, when known: a country" } }, required: ["country"] },
+      execute(i) {
+        const place = str(i.country), to = countryOf(place);
+        if (!place.trim()) throw new Error("Say where the employee will work: a country, or a city in it.");
+        mark();
+        if (!to) return { covered: false, note: `Couldn't tell which country "${place}" is in. Ask the person where the employee will work.`, countries_verified: VISA_COUNTRIES };
+        const from = i.nationality ? countryOf(str(i.nationality)) ?? nationalityIn(str(i.nationality)).code : undefined;
+        const today = daysFromNow(0), opts = visaRoutes({ to, from, today }), adv = adviserRule(to, today);
+        if (!opts.length) return { country: to, covered: false, note: "Placetta hasn't verified this country's work visa routes at the government's own source yet. Say that plainly, and offer to research the official pages. Don't state a route, fee or timeline from memory.", countries_verified: VISA_COUNTRIES };
+        return { country: to, covered: true, nationality: from,
+          routes: opts.map(x => ({ id: x.route.id, name: x.route.name.en, known_as: x.route.short, fits: x.route.who.en, employer: x.route.employer.en, agency: x.route.agency.en, source: x.route.url, says: x.route.proof.quote, seen: x.seen,
+            fee: x.fee ? { amount: x.fee.amount, currency: x.fee.currency, note: x.fee.note?.en, says: x.fee.proof.quote } : "not stated in the library", takes: x.takes ? x.takes.text.en : "not stated in the library",
+            only_for: x.route.only?.text.en, facts: x.facts.map(f => ({ fact: f.says.en, says: f.quote, source: f.source, seen: f.seen })),
+            applies_in: x.route.countries ? "every EU member state except Denmark and Ireland; each sets its own salary threshold and runs its own application" : undefined })),
+          who_may_advise: adv ? { rule: adv.text.en, source: adv.url, says: adv.proof.quote } : undefined,
+          note: "These are the routes verified at the source, not every route the country has. You prepare documents and track steps; nothing is filed until the person approves. You are not a lawyer: when the choice between routes turns on the person's own case, say so." };
       },
     },
     {

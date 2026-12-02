@@ -24,7 +24,7 @@ export function sampled(runId: string, rate: number): boolean {
   return ((h >>> 0) % 10000) / 10000 < rate;
 }
 
-const LOOKUPS = new Set(["find_official_forms", "plan_markets", "follow_playbook", "prepare_application", "show_licenses", "check_progress", "address_rules", "inspection_guide", "web_search", "web_fetch"]);
+const LOOKUPS = new Set(["find_official_forms", "plan_markets", "follow_playbook", "prepare_application", "show_licenses", "check_progress", "address_rules", "inspection_guide", "visa_options", "web_search", "web_fetch"]);
 const CLAIMS = /\$\s?\d[\d,]*(\.\d{2})?\b(?!\s*(a|per) (store|month|year))|\b\d+\s*(to|-)\s*\d+\s*(business |working )?(days|weeks)\b|\bform\s+[A-Z]{0,4}-?\d{2,}/i;
 
 export function gradeRun(o: { runId: string; reply: string; calls: GradedCall[]; ws: Workspace; apps: string[]; today: string }): Finding[] {

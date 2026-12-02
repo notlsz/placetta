@@ -2096,6 +2096,26 @@ async function inspectionBookings() {
 }
 
 async function addresses() {
+  console.log("\n# Work visas: visa_options answers from the verified routes, and says when a country isn't verified");
+  {
+    const wsV = workspace({ stores: [{ id: "st1", name: same("Main St"), address: "1 Main St, San Jose, CA 95112", stage: "opening", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] }] });
+    const rv = await agent({
+      ws: wsV, prompt: "We want to bring our head chef from China to the San Jose store, and a manager to a new shop in Brazil. What visas?",
+      script: [
+        () => ask(["visa_options", { country: "San Jose, CA", nationality: "China" }], ["visa_options", { country: "Brazil" }], ["visa_options", { country: "London", nationality: "Canadian" }]),
+        () => say("For San Jose I've listed the verified routes with their sources. Brazil's routes aren't verified yet; I can look them up on the government's own pages."),
+      ],
+    });
+    const [us, br, gb] = callNamed(rv, "visa_options");
+    type R = { id: string; source: string; says: string; seen: string; fee: unknown };
+    ok(us.ok && us.parsed?.covered === true && us.parsed.country === "US" && (us.parsed.routes as R[]).some(x => x.id === "us-h1b") && (us.parsed.routes as R[]).every(x => /^https:/.test(x.source) && x.says.length > 20 && /^\d{4}-\d\d-\d\d$/.test(x.seen)),
+      "a US city: the verified routes, each with its source, its sentence and the day it was seen", us.out?.slice(0, 200));
+    ok(!(us.parsed.routes as R[]).some(x => x.id === "us-tn"), "a route only for Canadians and Mexicans isn't offered to a Chinese national");
+    ok(br.ok && br.parsed?.covered === false && !br.parsed.routes && /verified/.test(String(br.parsed.note)) && Array.isArray(br.parsed.countries_verified), "a country with no verified route: covered is false, no routes, and a note to say so", br.out?.slice(0, 200));
+    ok(gb.ok && gb.parsed?.country === "GB" && /IAA/.test(String(gb.parsed.who_may_advise?.says)), "the UK: who may give immigration advice comes with its source", gb.out?.slice(0, 200));
+    ok(rv.w.apps.length === 0, "looking up visa routes changes nothing in the workspace");
+  }
+
   console.log("\n# Addresses: address_rules, and an address the agency doesn't accept stays off the form");
   const ws = workspace({ stores: [{ id: "st1", name: same("Main St"), address: "1 Main St, Houston, TX 77002", stage: "opening", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] }] });
   const rule = ADDRESS_RULES["tx-205"]?.fields.agent_address;

@@ -36,7 +36,10 @@ import { dollarsInWords, holdsFee, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { CITIES as WORLD_CITIES, worldPlaces, unaccent } from "../src/forms/world";
+import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, worldPlaces, unaccent } from "../src/forms/world";
+import { VISAS, VISA_SOURCES } from "../src/visas/routes";
+import { VISA_COUNTRIES, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
+import { proofCurrent } from "../src/plan/ask";
 import { isStat, statRun, statTone } from "../src/statusList";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
@@ -287,6 +290,27 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   const node = spawnSync("node", ["-e", `globalThis.window=globalThis;require("./site/vendor/opencc-cn2t.js");const c=(globalThis.OpenCC||module.exports).Converter({from:"cn",to:${JSON.stringify(mode)}});console.log(JSON.stringify(${JSON.stringify(pairs.map(p => p[0]))}.map(c)))`], { encoding: "utf8" });
   const got: string[] = node.status === 0 ? JSON.parse(node.stdout) : [];
   forEvery("script: Traditional says what Simplified says, in the other characters", pairs.map((p, i) => [p[0], p[1], got[i]] as const), ([hans, want, is]) => is === want || `${hans} became ${is}, not ${want} (mode ${mode}${node.status ? ": " + node.stderr.slice(0, 120) : ""})`);
+}
+
+/* Work visas (src/visas, 2026-12-01). The same rule as the forms library, PROVED on every route and every country:
+   nothing is said without its sentence on record, and a country with no verified route is never answered. */
+{
+  const T = new Date().toISOString().slice(0, 10), codes = [...new Set(WORLD_COUNTRIES.map(c => c.code))].filter(c => c.length === 2);
+  forEvery("visa: every route has both languages, an https source and its sentence on record as seen", VISAS, v =>
+    (!!v.name.en && !!v.name.zh && !!v.who.en && !!v.who.zh && !!v.employer.en && !!v.employer.zh && /^https:\/\//.test(v.url) && /^https:\/\//.test(v.proof.read) && v.proof.quote.length >= 20
+      && VISA_SOURCES.filter(x => x.id.startsWith(`visa:${v.id}`)).every(x => !!proofCurrent(x, T))) || `${v.id} is missing a language, a source or a current reading`);
+  forEvery("visa: route ids are unique", [VISAS.map(v => v.id)], ids => new Set(ids).size === ids.length || "two routes share an id");
+  forEvery("visa: a country with no verified route is never answered, in words or instantly", codes.filter(c => !VISA_COUNTRIES.includes(c)), c => {
+    const en = WORLD_COUNTRIES.find(x => x.code === c)!.en, q = `What work visa does an employee need in ${en}?`, a = visaAnswer(q, { today: T });
+    return ((!a || (a.covered === false && a.routes.length === 0 && /verified/.test(a.text.en))) && instantLane(q, { today: T }) === null) || `${en}: answered without a verified route`; });
+  forEvery("visa: an answer names only that country's routes, each with its source and the day it was seen", VISA_COUNTRIES, c => {
+    const a = visaAnswer(`What work visa does an employee need in ${visaCountryName(c).en.replace(/^the /, "")}?`, { today: T });
+    if (!a || !a.covered) return `${c}: no answer though a route is on record`;
+    const mine = a.routes.every(id => { const v = VISAS.find(x => x.id === id)!; return v.country === c || !!v.countries?.includes(c); });
+    return (a.country === c && mine && a.sources.length >= a.routes.length && a.sources.every(s => /^https:/.test(s.url) && !!s.quote && !!s.read)) || `${c}: a route from elsewhere, or a source without its sentence`; });
+  forEvery("visa: a route for other nationals only is left out, and offered to its own", [["CN", false], ["IN", false], ["CA", true], ["MX", true]] as const, ([from, want]) =>
+    visaRoutes({ to: "US", from, today: T }).some(x => x.route.id === "us-tn") === want || `TN for ${from} should be ${want}`);
+  forEvery("visa: once a route's sentence is older than the proof window it is not named", VISA_COUNTRIES, c => visaRoutes({ to: c, today: "2031-01-01" }).length === 0 || `${c}: a route named on a reading years old`);
 }
 
 /* ------------------------------------------------------------------------------------------------------------------

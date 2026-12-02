@@ -16134,5 +16134,555 @@
   "found": true,
   "sha256": "4df7e383d56ea765",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "visa:us-h1b",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "A United States employer seeking to classify an alien as an H-1B, H-2A, H-2B, or H-3 temporary employee must file a petition on the form prescribed by USCIS in accordance with the form instructions.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "otional disabilities. ( 2) petitions — ( i) filing of petitions — ( a) general. a united states employer seeking to classify an alien as an h-1b, h-2a, h-2b, or h-3 temporary employee must file a petition on the form prescribed by uscis in accordance with the form instructions. ( b) [reserved] ( c) services or training for more than one employer. if the be"
+ },
+ {
+  "id": "visa:us-h1b:more1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "Specialty occupation means an occupation which requires theoretical and practical application of a body of highly specialized knowledge",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "the conclusions supported by copies or citations of any research material used. specialty occupation means an occupation which requires theoretical and practical application of a body of highly specialized knowledge in fields of human endeavor including, but not limited to, architecture, engine"
+ },
+ {
+  "id": "visa:us-h1b:more2",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "the petitioner must register to file a petition on behalf of a beneficiary",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "ption under section 214(g)(5)(c) of the act (\"h-1b advanced degree exemption\"), the petitioner must register to file a petition on behalf of a beneficiary electronically through the uscis website ( www.uscis.gov). to be eligible to fi"
+ },
+ {
+  "id": "visa:us-h1b:fee",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=106&section=106.2",
+  "quote": "Petition for H-1B Nonimmigrant Worker or H-1B1 Free Trade Nonimmigrant Worker: $780. For small employers and nonprofits: $460.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "454649f0e7a765b2",
+  "context": "orm i-129. for filing a petition or application for a nonimmigrant worker: ( i) petition for h-1b nonimmigrant worker or h-1b1 free trade nonimmigrant worker: $780. for small employers and nonprofits: $460. ( ii) petition for h-2a nonimmigrant worker with 1 to 25 named beneficiaries: $"
+ },
+ {
+  "id": "visa:us-l1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "an alien who within the preceding three years has been employed abroad for one continuous year by a qualifying organization may be admitted temporarily to the United States to be employed by a parent, branch, affiliate, or subsidiary of that employer in a managerial or executive capacity, or in a position requiring specialized knowledge.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "ntracompany transferees — ( i) general. under section 101(a)(15)(l) of the act, an alien who within the preceding three years has been employed abroad for one continuous year by a qualifying organization may be admitted temporarily to the united states to be employed by a parent, branch, affiliate, or subsidiary of that employer in a managerial or executive capacity, or in a position requiring specialized knowledge. an alien transferred to the united states under this nonimmigrant classificatio"
+ },
+ {
+  "id": "visa:us-l1:fee",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=106&section=106.2",
+  "quote": "Petition for L Nonimmigrant Worker: $1,385.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "454649f0e7a765b2",
+  "context": "ly unnamed beneficiaries: $580. for small employers and nonprofits: $460. ( vi) petition for l nonimmigrant worker: $1,385. ( vii) petition for o nonimmigrant worker with 1 to 25 named beneficiaries: $1,"
+ },
+ {
+  "id": "visa:us-o1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "An individual alien who has extraordinary ability in the sciences, arts, education, business, or athletics which has been demonstrated by sustained national or international acclaim and who is coming temporarily to the United States to continue work in the area of extraordinary ability",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "ii) description of classifications. ( a) an o-1 classification applies to: ( 1) an individual alien who has extraordinary ability in the sciences, arts, education, business, or athletics which has been demonstrated by sustained national or international acclaim and who is coming temporarily to the united states to continue work in the area of extraordinary ability; or ( 2) an alien who has a demonstrated record of extraordinary achievement in"
+ },
+ {
+  "id": "visa:us-o1:fee",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=106&section=106.2",
+  "quote": "Petition for O Nonimmigrant Worker with 1 to 25 named beneficiaries: $1,055.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "454649f0e7a765b2",
+  "context": " and nonprofits: $460. ( vi) petition for l nonimmigrant worker: $1,385. ( vii) petition for o nonimmigrant worker with 1 to 25 named beneficiaries: $1,055. ( viii) petition or application for e, h-3, p, q, r, or tn nonimmigrant worker "
+ },
+ {
+  "id": "visa:us-e2-employee",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "an alien employee of a treaty investor, if otherwise admissible, may be classified as E-2 if the employee is in or is coming to the United States to engage in duties of an executive or supervisory character",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "oyee of a treaty trader, if otherwise admissible, may be classified as e-1, and an alien employee of a treaty investor, if otherwise admissible, may be classified as e-2 if the employee is in or is coming to the united states to engage in duties of an executive or supervisory character, or, if employed in a lesser capacity, the employee has special qualifications "
+ },
+ {
+  "id": "visa:us-e2-employee:more1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "An enterprise or organization at least 50 percent owned by persons in the United States having the nationality of the treaty country",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "d states, would be classifiable as a treaty trader or treaty investor; or ( ii) an enterprise or organization at least 50 percent owned by persons in the united states having the nationality of the treaty country and maintaining nonimmigrant treaty trader or treaty investor status or who, if"
+ },
+ {
+  "id": "visa:us-e2-employee:fee",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=106&section=106.2",
+  "quote": "Petition or Application for E, H-3, P, Q, R, or TN Nonimmigrant Worker with 1 to 25 named beneficiaries: $1,015.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "454649f0e7a765b2",
+  "context": "ion for o nonimmigrant worker with 1 to 25 named beneficiaries: $1,055. ( viii) petition or application for e, h-3, p, q, r, or tn nonimmigrant worker with 1 to 25 named beneficiaries: $1,015. ( ix) for small employers and nonprofits as defined in § 106.1(f), the fees in "
+ },
+ {
+  "id": "visa:us-tn",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.6",
+  "quote": "a citizen of Canada or Mexico who seeks temporary entry as a business person to engage in business activities at a professional level may be admitted to the United States",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "d037c8f1a12c7995",
+  "context": "ivities at a professional level. ( a) general. under section 214(e) of the act, a citizen of canada or mexico who seeks temporary entry as a business person to engage in business activities at a professional level may be admitted to the united states in accordance with the agreement between the united states of america, the unit"
+ },
+ {
+  "id": "visa:us-tn:more1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.6",
+  "quote": "A description of the professional activities, including a brief summary of daily job duties, if appropriate, in which the applicant will engage in for the United States employer/entity",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "d037c8f1a12c7995",
+  "context": "f the applicant under appendix 2 to annex 16-a of chapter 16 of the usmca; ( b) a description of the professional activities, including a brief summary of daily job duties, if appropriate, in which the applicant will engage in for the united states employer/entity; ( c) the anticipated length of stay; ( d) the educational qualifications or ap"
+ },
+ {
+  "id": "visa:gb-skilled-worker",
+  "read": "https://www.gov.uk/skilled-worker-visa",
+  "quote": "A Skilled Worker visa allows you to come to or stay in the UK to do an eligible job with an approved employer.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "8c58811159571821",
+  "context": "u change job or employer switch to this visa taking on additional work overview a skilled worker visa allows you to come to or stay in the uk to do an eligible job with an approved employer. this visa has replaced the tier 2 (general) work visa. it also allows you to wo"
+ },
+ {
+  "id": "visa:gb-skilled-worker:more1",
+  "read": "https://www.gov.uk/uk-visa-sponsorship-employers",
+  "quote": "You’ll usually need a sponsor licence to employ someone to work for you from outside the UK.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "3f4b9eff08c029cf",
+  "context": "ficates of sponsorship immigration skills charge your responsibilities overview you'll usually need a sponsor licence to employ someone to work for you from outside the uk. this includes citizens of the eu, iceland, liechtenstein, norway and switzerlan"
+ },
+ {
+  "id": "visa:gb-skilled-worker:more2",
+  "read": "https://www.gov.uk/skilled-worker-visa/how-much-it-costs",
+  "quote": "pay the healthcare surcharge - this is usually £1,035 per year",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "c4bfc5ed71ad8b09",
+  "context": "e - the standard fee ranges from £819 to £1,865 depending on your circumstances pay the healthcare surcharge - this is usually £1,035 per year support yourself when you arrive in the uk - you'll usually need to have at lea"
+ },
+ {
+  "id": "visa:gb-skilled-worker:fee",
+  "read": "https://www.gov.uk/skilled-worker-visa/how-much-it-costs",
+  "quote": "the standard fee ranges from £819 to £1,865 depending on your circumstances",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "c4bfc5ed71ad8b09",
+  "context": "led worker visa, you'll need to have enough money to: pay the application fee - the standard fee ranges from £819 to £1,865 depending on your circumstances pay the healthcare surcharge - this is usually £1,035 per year support yourself"
+ },
+ {
+  "id": "visa:gb-senior-specialist",
+  "read": "https://www.gov.uk/senior-specialist-worker-visa",
+  "quote": "A Senior or Specialist Worker visa allows you to come to or stay in the UK to do an eligible job at your employer’s UK branch.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "26e7339aa84a090b",
+  "context": " visa if your job changes switch to a senior or specialist worker visa overview a senior or specialist worker visa allows you to come to or stay in the uk to do an eligible job at your employer's uk branch. this visa has replaced the intra-company transfer visa, previously the tier 2 ("
+ },
+ {
+  "id": "visa:gb-senior-specialist:more1",
+  "read": "https://www.gov.uk/senior-specialist-worker-visa",
+  "quote": "be paid at least £52,500 per year",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "26e7339aa84a090b",
+  "context": " work you will do in the uk do a job that's on the list of eligible occupations be paid at least £52,500 per year check if you're eligible. how long you can stay you can stay in the uk with a s"
+ },
+ {
+  "id": "visa:ie-critical-skills",
+  "read": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/",
+  "quote": "The Critical Skills Employment Permit is designed to attract highly skilled people into the labour market",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "97ca77ad20c9c8d6",
+  "context": "itical skills employment permit replaces the green card type employment permit. the critical skills employment permit is designed to attract highly skilled people into the labour market with the aim of encouraging them to take up permanent residence in the state. e"
+ },
+ {
+  "id": "visa:ie-critical-skills:more1",
+  "read": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/",
+  "quote": "The prospective employee or the employer can apply for a Critical Skills Employment Permit.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "97ca77ad20c9c8d6",
+  "context": "in employment with the original employer as specified on the employment permit. the prospective employee or the employer can apply for a critical skills employment permit. the employment permit will issue to the prospective employee (a certified copy "
+ },
+ {
+  "id": "visa:ie-critical-skills:more2",
+  "read": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/",
+  "quote": "Occupations with a minimum annual remuneration of €40,904 for a restricted number of strategically important occupations contained in the Critical Skills Occupations List",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "97ca77ad20c9c8d6",
+  "context": "ype of occupation, and proposed remuneration level. the following are eligible: occupations with a minimum annual remuneration of €40,904 for a restricted number of strategically important occupations contained in the critical skills occupations list a relevant degree qualification or higher is required. where the applicant has "
+ },
+ {
+  "id": "visa:ie-critical-skills:more3",
+  "read": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/",
+  "quote": "All occupations with a minimum annual remuneration of over €68,911",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "97ca77ad20c9c8d6",
+  "context": " qualification for registration to practice as a nurse or midwife in the state. all occupations with a minimum annual remuneration of over €68,911, other than those on the ineligible list of occupations for employment permits "
+ },
+ {
+  "id": "visa:ie-critical-skills:fee",
+  "read": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/fees/",
+  "quote": "€1,000 up to 24 month",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "002d57938fd888e3",
+  "context": "ent permit category first application fee renewal fee general employment permit €1,000 up to 24 months and €500 for six months or less €750 for six months or less €1,500 up to 36 mo"
+ },
+ {
+  "id": "visa:ca-work-permit",
+  "read": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-200.html",
+  "quote": "an officer shall issue a work permit to a foreign national if, following an examination, it is established that",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "94b05f7856fe9154",
+  "context": " for a work permit before entering canada, subject to section 87.3 of the act — an officer shall issue a work permit to a foreign national if, following an examination, it is established that (a) the foreign national applied for it in accordance with division 2; (b) the "
+ },
+ {
+  "id": "visa:ca-work-permit:more1",
+  "read": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-200.html",
+  "quote": "has been offered employment, and an officer has made a positive determination under paragraphs 203(1)(a) to (g)",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "94b05f7856fe9154",
+  "context": " relevant information, that the offer is genuine under subsection (5), or (iii) has been offered employment, and an officer has made a positive determination under paragraphs 203(1)(a) to (g); and (d) [repealed, sor/2004-167, s. 56] (e) the requirements of subsections 30"
+ },
+ {
+  "id": "visa:sg-employment-pass",
+  "read": "https://www.mom.gov.sg/passes-and-permits/employment-pass",
+  "quote": "The Employment Pass allows foreign professionals, managers, executives and technicians to work in Singapore. Candidates need to earn at least $5,600 a month.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "b9209d7838b507b3",
+  "context": "s, primary care plan, mymom portal, paying salary, annual leave employment pass the employment pass allows foreign professionals, managers, executives and technicians to work in singapore. candidates need to earn at least $5,600 a month. employers must also demonstrate that they have fairly considered all jobseekers"
+ },
+ {
+  "id": "visa:sg-employment-pass:more1",
+  "read": "https://www.mom.gov.sg/passes-and-permits/employment-pass/apply-for-a-pass",
+  "quote": "You can apply for an Employment Pass online as an employer or appointed employment agent.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9b963c497dfe1d5f",
+  "context": "ed questions recommended links select mymom portal apply for an employment pass you can apply for an employment pass online as an employer or appointed employment agent. how to apply step who does this how long it takes submit an application employe"
+ },
+ {
+  "id": "visa:sg-employment-pass:fee",
+  "read": "https://www.mom.gov.sg/passes-and-permits/employment-pass/apply-for-a-pass",
+  "quote": "Pay the $105 fee by GIRO, Visa, Mastercard or Amex.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9b963c497dfe1d5f",
+  "context": "mation for the past 3 years has been updated before submitting the application. pay the $105 fee by giro, visa, mastercard or amex. learn what to do if the educational institution is not listed on the applicatio"
+ },
+ {
+  "id": "visa:sg-employment-pass:takes",
+  "read": "https://www.mom.gov.sg/passes-and-permits/employment-pass/apply-for-a-pass",
+  "quote": "If you apply online: Processed or given an update within 10 business days.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9b963c497dfe1d5f",
+  "context": " this how long it takes submit an application employer or employment agent (ea) if you apply online: processed or given an update within 10 business days. for overseas company without a singapore-registered company: within 6 weeks for"
+ },
+ {
+  "id": "visa:hk-gep",
+  "read": "https://www.immd.gov.hk/eng/services/visas/GEP.html",
+  "quote": "for employment as professionals under the General Employment Policy",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "e9011f9bfaac955b",
+  "context": "o wish to enter the hong kong special administrative region (hereafter \"hksar\") for employment as professionals under the general employment policy (hereafter \"gep\"). applicants note 1 who possess special skills, knowledge or e"
+ },
+ {
+  "id": "visa:hk-gep:more1",
+  "read": "https://www.immd.gov.hk/eng/services/visas/GEP.html",
+  "quote": "there is a genuine job vacancy;",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "e9011f9bfaac955b",
+  "context": "rience and achievements supported by documentary evidence may also be accepted; there is a genuine job vacancy; the applicant has a confirmed offer of employment and is employed in a job rele"
+ },
+ {
+  "id": "visa:hk-gep:more2",
+  "read": "https://www.immd.gov.hk/eng/services/visas/GEP.html",
+  "quote": "Documents to be uploaded by the employing company",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "e9011f9bfaac955b",
+  "context": "ed by overseas authorities [for overseas chinese holding prc passports only] b. documents to be uploaded by the employing company documents required the company's employment contract with or letter of appointm"
+ },
+ {
+  "id": "visa:hk-gep:takes",
+  "read": "https://www.immd.gov.hk/eng/services/visas/GEP.html",
+  "quote": "it normally takes four weeks upon receipt of all the required documents and the relevant application fee",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "e9011f9bfaac955b",
+  "context": " fiancé/fiancée, etc. processing time for applications submitted under the gep, it normally takes four weeks upon receipt of all the required documents and the relevant application fee. the immigration department (hereafter \"immd\") will not be able to start proces"
+ },
+ {
+  "id": "visa:eu-blue-card",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32021L1883",
+  "quote": "present a valid work contract or, as provided for in national law, a binding job offer for highly qualified employment for a period of at least 6 months in the Member State concerned",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "f9dda61fbf8b40ba",
+  "context": "ntry national under this directive, an applicant for an eu blue card shall: (a) present a valid work contract or, as provided for in national law, a binding job offer for highly qualified employment for a period of at least 6 months in the member state concerned; (b) for unregulated professions, present documents attesting to relevant highe"
+ },
+ {
+  "id": "visa:eu-blue-card:more1",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32021L1883",
+  "quote": "Denmark is not taking part in the adoption of this Directive and is not bound by it or subject to its application.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "f9dda61fbf8b40ba",
+  "context": " protocol no 22 on the position of denmark, annexed to the teu and to the tfeu, denmark is not taking part in the adoption of this directive and is not bound by it or subject to its application. (70) in accordance with articles 1 and 2 and article 4a(1) of protocol no 21 on"
+ },
+ {
+  "id": "visa:eu-blue-card:more2",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32021L1883",
+  "quote": "Ireland is not taking part in the adoption of this Directive and is not bound by it or subject to its application.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "f9dda61fbf8b40ba",
+  "context": "o the teu and to the tfeu, and without prejudice to article 4 of that protocol, ireland is not taking part in the adoption of this directive and is not bound by it or subject to its application. (71) directive 2009/50/ec should therefore be repealed, have adopted this direc"
+ },
+ {
+  "id": "visa:de-blue-card",
+  "read": "https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/BlaueKarteEU/blauekarteeu-node.html",
+  "quote": "The EU Blue Card is a temporary residence permit that is issued for a period of four years as a matter of principle.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "386a46f97c00d896",
+  "context": " at www.make-it-germany.com. competent authorities validity of the eu blue card the eu blue card is a temporary residence permit that is issued for a period of four years as a matter of principle. if the duration of the employment contract is shorter than four years, the eu b"
+ },
+ {
+  "id": "visa:de-blue-card:more1",
+  "read": "https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/BlaueKarteEU/blauekarteeu-node.html",
+  "quote": "an employment contract or binding offer of employment for a period of at least six months is required in all cases",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "386a46f97c00d896",
+  "context": "issued for the duration of the employment contract, plus three months. however, an employment contract or binding offer of employment for a period of at least six months is required in all cases. if the conditions are met, it can be extended. the competent foreign office ca"
+ },
+ {
+  "id": "visa:fr-talent",
+  "read": "https://www.service-public.fr/particuliers/vosdroits/F16922",
+  "quote": "La carte de séjour « talent-salarié qualifié » vous autorise à séjourner en France et vous autorise à exercer une activité professionnelle salariée.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "e4ff4cc3c9377fd7",
+  "context": "nt titre de séjour (vl-ts) mention talent suffit. tout déplier salarié qualifié la carte de séjour « talent-salarié qualifié » vous autorise à séjourner en france et vous autorise à exercer une activité professionnelle salariée. votre employeur n'a pas à demander d'autorisation de travail et est exonéré du "
+ },
+ {
+  "id": "visa:fr-talent:more1",
+  "read": "https://www.service-public.fr/particuliers/vosdroits/F16922",
+  "quote": "Votre employeur n'a pas à demander d'autorisation de travail",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "e4ff4cc3c9377fd7",
+  "context": "ner en france et vous autorise à exercer une activité professionnelle salariée. votre employeur n'a pas à demander d'autorisation de travail et est exonéré du paiement de la taxe pour l'emploi d'un ressortissant étranger"
+ },
+ {
+  "id": "visa:at-rwr-shortage",
+  "read": "https://www.migration.gv.at/en/types-of-immigration/permanent-immigration/skilled-workers-in-shortage-occupations/",
+  "quote": "you reach a minimum of 55 points according to the following list of criteria",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "bef5e73513086ca8",
+  "context": "overpay is customary in the respective company, it must also be granted to you) you reach a minimum of 55 points according to the following list of criteria: eligibility criteria for skilled workers points qualification maximum allowabl"
+ },
+ {
+  "id": "visa:at-rwr-shortage:more1",
+  "read": "https://www.migration.gv.at/en/types-of-immigration/permanent-immigration/skilled-workers-in-shortage-occupations/",
+  "quote": "you are able to provide proof of completed training in a shortage occupation",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "bef5e73513086ca8",
+  "context": "- red card as a skilled worker in a shortage occupation valid for 24 months, if you are able to provide proof of completed training in a shortage occupation under the regulation you have received a binding job offer in austria and the p"
+ },
+ {
+  "id": "visa:at-rwr-shortage:more2",
+  "read": "https://www.migration.gv.at/en/types-of-immigration/permanent-immigration/skilled-workers-in-shortage-occupations/",
+  "quote": "you have received a binding job offer in Austria",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "bef5e73513086ca8",
+  "context": "ovide proof of completed training in a shortage occupation under the regulation you have received a binding job offer in austria and the prospective employer is willing to remunerate you with the minimum pay "
+ },
+ {
+  "id": "visa:at-rwr-shortage:more3",
+  "read": "https://www.migration.gv.at/en/types-of-immigration/permanent-immigration/skilled-workers-in-shortage-occupations/",
+  "quote": "your potential employer can do so with the competent residence authority in Austria",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "bef5e73513086ca8",
+  "context": "on (embassy or consulate) of your home country or your country of residence, or your potential employer can do so with the competent residence authority in austria in lower austria: the office of the lower austrian provincial government in all"
+ },
+ {
+  "id": "visa:ee-residence-employment",
+  "read": "https://www.politsei.ee/en/instructions/residence-permit-for-employment",
+  "quote": "A residence permit for employment is a temporary residence permit issued by the Police and Border Guard Board for working in Estonia.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "b1754aad69506bb0",
+  "context": " for employers for foreign nationals what is a residence permit for employment? a residence permit for employment is a temporary residence permit issued by the police and border guard board for working in estonia. when a residence permit is granted, you will receive a residence permit card. u"
+ },
+ {
+  "id": "visa:ee-residence-employment:more1",
+  "read": "https://www.politsei.ee/en/instructions/residence-permit-for-employment",
+  "quote": "The employer is registered in Estonia.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "b1754aad69506bb0",
+  "context": "ience, health, and the necessary professional skills and knowledge for the job. the employer is registered in estonia. the employer pays you a salary that is at least equal to the average gross sala"
+ },
+ {
+  "id": "visa:ee-residence-employment:more2",
+  "read": "https://www.politsei.ee/en/instructions/residence-permit-for-employment",
+  "quote": "The employer pays you a salary that is at least equal to the average gross salary in Estonia",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "b1754aad69506bb0",
+  "context": "sional skills and knowledge for the job. the employer is registered in estonia. the employer pays you a salary that is at least equal to the average gross salary in estonia (general requirement, subject to exceptions). the employer obtains a permit fro"
+ },
+ {
+  "id": "visa:es-work-visa",
+  "read": "https://www.exteriores.gob.es/Consulados/londres/en/ServiciosConsulares/Paginas/Consular/Visado-de-trabajo-por-cuenta-ajena.aspx",
+  "quote": "The visa application must be submitted within ONE MONTH from the notification to the employer of the authorisation grant.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "2171458bb03ca525",
+  "context": "his form. 4. copy of the autorización de residencia y trabajo por cuenta ajena. the visa application must be submitted within one month from the notification to the employer of the authorisation grant. 5. work contract. a copy of the work contract stamped by the foreign nationals'"
+ },
+ {
+  "id": "visa:dk-pay-limit",
+  "read": "https://www.nyidanmark.dk/en-GB/You-want-to-apply/Work/Pay-limit-scheme",
+  "quote": "If you have been offered a job in Denmark with a high salary, you can apply for a residence and work permit via the Pay Limit Scheme.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "f0d6fd1c69089e6e",
+  "context": " can be up to 3 months processing fee dkk 6,810,- what is the pay limit scheme? if you have been offered a job in denmark with a high salary, you can apply for a residence and work permit via the pay limit scheme. it is not required that you have a specific educational background or that your"
+ },
+ {
+  "id": "visa:dk-pay-limit:more1",
+  "read": "https://www.nyidanmark.dk/en-GB/You-want-to-apply/Work/Pay-limit-scheme",
+  "quote": "You have been offered a job in Denmark with a salary of DKK 552,000 or higher.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "f0d6fd1c69089e6e",
+  "context": "o main content breadcrumb frontpage you want to apply work the pay limit scheme you have been offered a job in denmark with a salary of dkk 552,000 or higher. normal processing time 1 month if further information is needed, the processing"
+ },
+ {
+  "id": "visa:no-skilled-worker",
+  "read": "https://www.udi.no/en/want-to-apply/work-immigration/skilled-workers/",
+  "quote": "If you have completed higher education or have completed vocational training, you can apply for a residence permit as a skilled worker.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "11cbacee98a942b1",
+  "context": "work immigration skilled workers work immigration want to apply skilled workers if you have completed higher education or have completed vocational training, you can apply for a residence permit as a skilled worker. you must normally already have received a job offer, or have your own business."
+ },
+ {
+  "id": "visa:no-skilled-worker:more1",
+  "read": "https://www.udi.no/en/want-to-apply/work-immigration/skilled-workers/",
+  "quote": "You must normally already have received a job offer, or have your own business.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "11cbacee98a942b1",
+  "context": " vocational training, you can apply for a residence permit as a skilled worker. you must normally already have received a job offer, or have your own business. the applicant is a citizen of (fill in) afghanistan albania algeria andorra ang"
+ },
+ {
+  "id": "visa:adviser:GB",
+  "read": "https://www.gov.uk/find-an-immigration-adviser",
+  "quote": "All immigration advisers must be registered with IAA or be a member of an approved professional body",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "446eb96b3db3cc44",
+  "context": "n advice authority ( iaa) adviser finder to find a registered adviser near you. all immigration advisers must be registered with iaa or be a member of an approved professional body. if you want legal help you can find solicitors who give immigration advice thr"
+ },
+ {
+  "id": "visa:adviser:CA",
+  "read": "https://laws-lois.justice.gc.ca/eng/acts/I-2.5/section-91.html",
+  "quote": "no person shall knowingly, directly or indirectly, represent or advise a person for consideration",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ce17c1071312e7f3",
+  "context": "ote: representation or advice for consideration 91 (1) subject to this section, no person shall knowingly, directly or indirectly, represent or advise a person for consideration — or offer to do so — in connection with the submission of an expression of int"
  }
 ]

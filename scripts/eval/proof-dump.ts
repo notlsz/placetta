@@ -1,11 +1,12 @@
-// Every proof the plans can show: the library's forms (src/forms/proof.ts and src/forms/beachhead.ts) and the generic
-// rows' sources (src/plan/preview.ts). `npm run proof:read` dumps them and re-reads each page (scripts/eval/proof-read.py).
+// Every proof the plans can show: the library's forms (src/forms/proof.ts and src/forms/beachhead.ts), the generic
+// rows' sources (src/plan/preview.ts) and the work visa routes (src/visas/routes.ts). `npm run proof:read` dumps them and re-reads each page (scripts/eval/proof-read.py).
 import { FORMS } from "../../src/forms/registry";
 import { GENERIC_SOURCES } from "../../src/plan/preview";
 import { STATE_SOURCES } from "../../src/plan/ask";
 import { KIND_FACTS } from "../../src/forms/kinds";
 import { LIFECYCLE_SOURCES } from "../../src/forms/lifecycle";
 import { speedSources } from "../../src/forms/speed";
+import { VISA_SOURCES } from "../../src/visas/routes";
 const out: { id: string; read: string; quote: string }[] = [];
 for (const f of FORMS) if (f.proof) out.push({ id: f.id, read: f.proof.read, quote: f.proof.quote });
 // the company filings' processing times, expedite tiers, agent rules and reports (src/forms/entities.ts)
@@ -14,5 +15,7 @@ out.push(...speedSources(FORMS));
 for (const k of KIND_FACTS) out.push({ id: `kind:${k.id}`, read: k.proof.read, quote: k.proof.quote });
 // the lifecycle's own sources (src/forms/lifecycle.ts): labels, workplace rules, what an agency decides
 out.push(...LIFECYCLE_SOURCES);
+// work visa routes and who may advise on them (src/visas/routes.ts)
+out.push(...VISA_SOURCES);
 for (const s of [...GENERIC_SOURCES, ...STATE_SOURCES]) out.push({ id: `generic:${s.label}:${s.url}`, read: s.url, quote: s.quote });
 console.log(JSON.stringify(out, null, 1));

@@ -13,6 +13,7 @@ import { applySafeFee, sweepFinding, type Finding, type Proofed } from "../../sr
 import { checkFixture } from "../../src/qa/mutate";
 import { GUARDRAIL } from "../../src/economics";
 import { speedSources } from "../../src/forms/speed";
+import { VISA_SOURCES } from "../../src/visas/routes";
 
 const arg = (k: string) => process.argv.includes(k);
 const num = (k: string, d: number) => { const i = process.argv.indexOf(k); return i >= 0 ? Number(process.argv[i + 1]) || d : d; };
@@ -45,6 +46,8 @@ if (all || arg("--sweep")) {
     ...Object.entries(PROOF).map(([id, p]) => ({ id, url: p.read, quote: p.quote, checked: p.checked })),
     ...FORMS.filter(f => f.proof).map(f => ({ id: f.id, url: f.proof!.read, quote: f.proof!.quote, checked: f.proof!.checked })),
     ...speedSources(FORMS).map(x => ({ id: x.id, url: x.read, quote: x.quote, checked: today })),
+    // the work visa routes (src/visas/routes.ts): a threshold or fee that moved shows here the night it does
+    ...VISA_SOURCES.map(x => ({ id: x.id, url: x.read, quote: x.quote, checked: today })),
   ].filter(once).slice(0, limit);
   // Each form's own page with its published fee, when no quote already states that fee: a fee its own proof or its fee
   // source quotes ("$75;") is checked above, as words on the page they were read from.

@@ -1,0 +1,224 @@
+/* Work visas: the routes an employer uses to bring an employee to a country, each stated by the government's own page
+   or law. Same rule as the forms library: a fact is here only with the sentence that states it and the address it was
+   read at, and `npm run proof:read` re-reads every one (scripts/eval/proof-dump.ts). A route answers only while its
+   own sentence has been seen on its page within the proof window (src/plan/ask.ts, proofCurrent).
+
+   What is not here is not known: a country with no route below gets "not verified yet", never a guess.
+   First read 2026-12-01. United States routes quote the regulations (8 CFR, on ecfr.gov), since USCIS's and the State
+   Department's own pages refuse automated readers and could not be re-read nightly. */
+import { B, type Bi } from "../bi";
+
+export type VisaProof = { quote: string; read: string };
+export type VisaRoute = {
+  id: string;
+  /** Where the person will work: an ISO country code, or "EU" for a route every member state in `countries` applies. */
+  country: string;
+  countries?: string[];
+  short: string;                 // what people call it: "H-1B", "Skilled Worker"
+  name: Bi;
+  kind: "skilled" | "transfer" | "talent" | "treaty";
+  who: Bi;                       // who it fits, in the source's terms
+  employer: Bi;                  // what the employer does
+  agency: Bi;
+  url: string;                   // the official page or law a person can open
+  proof: VisaProof;              // the sentence that states the route
+  more?: { text: Bi; proof: VisaProof }[];   // other sourced facts: a salary floor, a step, how long it runs
+  fee?: { amount: number; currency: string; note?: Bi; proof: VisaProof };
+  takes?: { text: Bi; proof: VisaProof };
+  /** Open only to nationals of these countries. */
+  only?: { nationals: string[]; text: Bi };
+};
+/** Who may give immigration advice or represent someone for pay, where the country's law restricts it. */
+export type AdviserRule = { country: string; text: Bi; url: string; proof: VisaProof };
+
+const CFR_H = "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2";
+const CFR_TN = "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.6";
+const CFR_FEES = "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=106&section=106.2";
+const CFR_H_PAGE = "https://www.ecfr.gov/current/title-8/section-214.2", CFR_TN_PAGE = "https://www.ecfr.gov/current/title-8/section-214.6";
+const USCIS = B("U.S. Citizenship and Immigration Services (USCIS)", "美国公民及移民服务局（USCIS）");
+const I129 = B("The US employer files the petition (Form I-129) with USCIS.", "由美国雇主向 USCIS 提交申请（I-129 表）。");
+
+const GB_SW = "https://www.gov.uk/skilled-worker-visa", GB_SW_COST = "https://www.gov.uk/skilled-worker-visa/how-much-it-costs";
+const GB_SPONSOR = "https://www.gov.uk/uk-visa-sponsorship-employers", GB_SSW = "https://www.gov.uk/senior-specialist-worker-visa";
+const HOME_OFFICE = B("UK Visas and Immigration (Home Office)", "英国签证与移民局（内政部）");
+const IE_CSEP = "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/";
+const IE_FEES = "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/fees/";
+const CA_IRPR = "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-200.html";
+const SG_EP = "https://www.mom.gov.sg/passes-and-permits/employment-pass", SG_APPLY = "https://www.mom.gov.sg/passes-and-permits/employment-pass/apply-for-a-pass";
+const HK_GEP = "https://www.immd.gov.hk/eng/services/visas/GEP.html";
+const DK_PAY = "https://www.nyidanmark.dk/en-GB/You-want-to-apply/Work/Pay-limit-scheme";
+const NO_SKILLED = "https://www.udi.no/en/want-to-apply/work-immigration/skilled-workers/";
+const EU_DIR = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32021L1883";
+const DE_BAMF = "https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/BlaueKarteEU/blauekarteeu-node.html";
+const FR_TALENT = "https://www.service-public.fr/particuliers/vosdroits/F16922";
+const AT_RWR = "https://www.migration.gv.at/en/types-of-immigration/permanent-immigration/skilled-workers-in-shortage-occupations/";
+const EE_WORK = "https://www.politsei.ee/en/instructions/residence-permit-for-employment";
+const ES_WORK = "https://www.exteriores.gob.es/Consulados/londres/en/ServiciosConsulares/Paginas/Consular/Visado-de-trabajo-por-cuenta-ajena.aspx";
+
+/** The member states that apply the EU Blue Card directive: every member but Denmark and Ireland (the directive's own recitals). */
+export const BLUE_CARD_STATES = ["AT", "BE", "BG", "HR", "CY", "CZ", "EE", "FI", "FR", "DE", "GR", "HU", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"];
+
+export const VISAS: VisaRoute[] = [
+  /* ---------------------------------------------------------------- United States */
+  { id: "us-h1b", country: "US", short: "H-1B", name: B("H-1B, specialty occupation", "H-1B 专业职业签证"), kind: "skilled",
+    who: B("A job that needs at least a bachelor's degree in a directly related specialty.", "岗位要求至少持有与其直接相关专业的学士学位。"),
+    employer: B("The US employer files the petition (Form I-129) with USCIS. For a job that counts against the yearly cap, the employer registers first.", "由美国雇主向 USCIS 提交申请（I-129 表）。占用年度名额的岗位，雇主须先完成注册。"),
+    agency: USCIS, url: CFR_H_PAGE,
+    proof: { quote: "A United States employer seeking to classify an alien as an H-1B, H-2A, H-2B, or H-3 temporary employee must file a petition on the form prescribed by USCIS in accordance with the form instructions.", read: CFR_H },
+    more: [
+      { text: B("The job must be a specialty occupation.", "岗位须属于“专业职业”。"), proof: { quote: "Specialty occupation means an occupation which requires theoretical and practical application of a body of highly specialized knowledge", read: CFR_H } },
+      { text: B("Cap-subject petitions need a registration before filing.", "占用名额的申请须在提交前注册。"), proof: { quote: "the petitioner must register to file a petition on behalf of a beneficiary", read: CFR_H } },
+    ],
+    fee: { amount: 780, currency: "USD", note: B("$460 for small employers and nonprofits. Other fees can apply.", "小型雇主和非营利机构为 460 美元。可能另有其他费用。"),
+      proof: { quote: "Petition for H-1B Nonimmigrant Worker or H-1B1 Free Trade Nonimmigrant Worker: $780. For small employers and nonprofits: $460.", read: CFR_FEES } } },
+  { id: "us-l1", country: "US", short: "L-1", name: B("L-1, transfer within the company", "L-1 跨国公司内部调动签证"), kind: "transfer",
+    who: B("Someone who worked for your company abroad for one continuous year in the last three, coming to its US parent, branch, affiliate or subsidiary as a manager, an executive or a specialized-knowledge employee.",
+      "过去三年内在贵公司境外机构连续工作满一年，赴其美国母公司、分公司、关联公司或子公司担任经理、高管或专业知识岗位的员工。"),
+    employer: I129, agency: USCIS, url: CFR_H_PAGE,
+    proof: { quote: "an alien who within the preceding three years has been employed abroad for one continuous year by a qualifying organization may be admitted temporarily to the United States to be employed by a parent, branch, affiliate, or subsidiary of that employer in a managerial or executive capacity, or in a position requiring specialized knowledge.", read: CFR_H },
+    fee: { amount: 1385, currency: "USD", note: B("Other fees can apply.", "可能另有其他费用。"), proof: { quote: "Petition for L Nonimmigrant Worker: $1,385.", read: CFR_FEES } } },
+  { id: "us-o1", country: "US", short: "O-1", name: B("O-1, extraordinary ability", "O-1 杰出人才签证"), kind: "talent",
+    who: B("A person with extraordinary ability in the sciences, arts, education, business or athletics, shown by sustained national or international acclaim.", "在科学、艺术、教育、商业或体育领域具有杰出才能，并享有持续的全国或国际声誉的人士。"),
+    employer: I129, agency: USCIS, url: CFR_H_PAGE,
+    proof: { quote: "An individual alien who has extraordinary ability in the sciences, arts, education, business, or athletics which has been demonstrated by sustained national or international acclaim and who is coming temporarily to the United States to continue work in the area of extraordinary ability", read: CFR_H },
+    fee: { amount: 1055, currency: "USD", note: B("Other fees can apply.", "可能另有其他费用。"), proof: { quote: "Petition for O Nonimmigrant Worker with 1 to 25 named beneficiaries: $1,055.", read: CFR_FEES } } },
+  { id: "us-e2-employee", country: "US", short: "E-2", name: B("E-2, employee of a treaty investor", "E-2 条约投资者雇员签证"), kind: "treaty",
+    who: B("An employee of a treaty investor's company, in an executive or supervisory role or with special qualifications.", "条约投资者企业的雇员，担任高管或主管职务，或具备特殊资质。"),
+    employer: B("Only when the employer is a national of a country that has the treaty with the United States, or a company at least half owned by such nationals.", "仅适用于雇主为与美国订有该条约的国家的国民，或由该国国民持股至少一半的企业。"),
+    agency: USCIS, url: CFR_H_PAGE,
+    proof: { quote: "an alien employee of a treaty investor, if otherwise admissible, may be classified as E-2 if the employee is in or is coming to the United States to engage in duties of an executive or supervisory character", read: CFR_H },
+    more: [{ text: B("The employing company must be at least 50 percent owned by nationals of the treaty country.", "雇主企业须由条约国国民持股至少 50%。"), proof: { quote: "An enterprise or organization at least 50 percent owned by persons in the United States having the nationality of the treaty country", read: CFR_H } }],
+    fee: { amount: 1015, currency: "USD", note: B("When filed with USCIS on Form I-129. Other fees can apply.", "以 I-129 表向 USCIS 提交时的费用。可能另有其他费用。"),
+      proof: { quote: "Petition or Application for E, H-3, P, Q, R, or TN Nonimmigrant Worker with 1 to 25 named beneficiaries: $1,015.", read: CFR_FEES } } },
+  { id: "us-tn", country: "US", short: "TN", name: B("TN, USMCA professional", "TN 美墨加协定专业人士签证"), kind: "treaty",
+    who: B("A citizen of Canada or Mexico in a profession on the USMCA list.", "从事美墨加协定清单所列职业的加拿大或墨西哥公民。"),
+    employer: B("The applicant shows the officer the professional work they will do for the US employer.", "申请人须向官员说明将为美国雇主从事的专业工作。"),
+    agency: USCIS, url: CFR_TN_PAGE,
+    proof: { quote: "a citizen of Canada or Mexico who seeks temporary entry as a business person to engage in business activities at a professional level may be admitted to the United States", read: CFR_TN },
+    more: [{ text: B("The application describes the work for the US employer.", "申请须说明为美国雇主从事的工作。"), proof: { quote: "A description of the professional activities, including a brief summary of daily job duties, if appropriate, in which the applicant will engage in for the United States employer/entity", read: CFR_TN } }],
+    only: { nationals: ["CA", "MX"], text: B("Citizens of Canada and Mexico only.", "仅限加拿大和墨西哥公民。") } },
+
+  /* ---------------------------------------------------------------- United Kingdom */
+  { id: "gb-skilled-worker", country: "GB", short: "Skilled Worker", name: B("Skilled Worker visa", "技术工人签证"), kind: "skilled",
+    who: B("An eligible job with a UK employer the Home Office has approved.", "在内政部批准的英国雇主处从事符合条件的工作。"),
+    employer: B("The employer needs a sponsor licence, and gives the worker a certificate of sponsorship.", "雇主须持有担保许可，并向员工签发担保证明。"),
+    agency: HOME_OFFICE, url: GB_SW,
+    proof: { quote: "A Skilled Worker visa allows you to come to or stay in the UK to do an eligible job with an approved employer.", read: GB_SW },
+    more: [
+      { text: B("The employer usually needs a sponsor licence.", "雇主通常需要担保许可。"), proof: { quote: "You’ll usually need a sponsor licence to employ someone to work for you from outside the UK.", read: GB_SPONSOR } },
+      { text: B("The healthcare surcharge is usually £1,035 a year.", "医疗附加费通常为每年 1,035 英镑。"), proof: { quote: "pay the healthcare surcharge - this is usually £1,035 per year", read: GB_SW_COST } },
+    ],
+    fee: { amount: 819, currency: "GBP", note: B("From £819 to £1,865 depending on the circumstances.", "视情况为 819 至 1,865 英镑。"), proof: { quote: "the standard fee ranges from £819 to £1,865 depending on your circumstances", read: GB_SW_COST } } },
+  { id: "gb-senior-specialist", country: "GB", short: "Senior or Specialist Worker", name: B("Senior or Specialist Worker visa (Global Business Mobility)", "高级或专业员工签证（全球商务流动）"), kind: "transfer",
+    who: B("An employee of your company abroad, coming to do an eligible job at its UK branch.", "贵公司境外机构的员工，赴其英国分支机构从事符合条件的工作。"),
+    employer: B("The UK branch sponsors the worker.", "由英国分支机构担保。"),
+    agency: HOME_OFFICE, url: GB_SSW,
+    proof: { quote: "A Senior or Specialist Worker visa allows you to come to or stay in the UK to do an eligible job at your employer’s UK branch.", read: GB_SSW },
+    more: [{ text: B("The salary must be at least £52,500 a year.", "年薪至少 52,500 英镑。"), proof: { quote: "be paid at least £52,500 per year", read: GB_SSW } }] },
+
+  /* ---------------------------------------------------------------- Ireland, Canada */
+  { id: "ie-critical-skills", country: "IE", short: "Critical Skills Employment Permit", name: B("Critical Skills Employment Permit", "关键技能就业许可"), kind: "skilled",
+    who: B("Highly skilled roles: an occupation on the Critical Skills list paying at least €40,904 with a relevant degree, or most occupations paying over €68,911.", "高技能岗位：关键技能职业清单内、年薪至少 40,904 欧元并持有相关学位的职业，或年薪超过 68,911 欧元的多数职业。"),
+    employer: B("The employer or the prospective employee can apply.", "雇主或拟聘员工均可申请。"),
+    agency: B("Department of Enterprise, Tourism and Employment", "爱尔兰企业、旅游和就业部"), url: IE_CSEP,
+    proof: { quote: "The Critical Skills Employment Permit is designed to attract highly skilled people into the labour market", read: IE_CSEP },
+    more: [
+      { text: B("Either the employee or the employer can apply.", "员工或雇主均可申请。"), proof: { quote: "The prospective employee or the employer can apply for a Critical Skills Employment Permit.", read: IE_CSEP } },
+      { text: B("Listed occupations: at least €40,904 a year.", "清单内职业：年薪至少 40,904 欧元。"), proof: { quote: "Occupations with a minimum annual remuneration of €40,904 for a restricted number of strategically important occupations contained in the Critical Skills Occupations List", read: IE_CSEP } },
+      { text: B("Other occupations: over €68,911 a year.", "其他职业：年薪超过 68,911 欧元。"), proof: { quote: "All occupations with a minimum annual remuneration of over €68,911", read: IE_CSEP } },
+    ],
+    fee: { amount: 1000, currency: "EUR", note: B("For a permit of up to 24 months.", "许可期限不超过 24 个月。"), proof: { quote: "€1,000 up to 24 month", read: IE_FEES } } },
+  { id: "ca-work-permit", country: "CA", short: "Work permit", name: B("Employer-specific work permit", "雇主指定工作许可"), kind: "skilled",
+    who: B("A foreign worker with a job offer in Canada.", "已获加拿大工作邀约的外籍员工。"),
+    employer: B("For most offers, an officer must first make a positive determination on the job offer (section 203 of the regulations).", "多数情况下，须先由官员对该工作邀约作出肯定认定（条例第 203 条）。"),
+    agency: B("Immigration, Refugees and Citizenship Canada (IRCC)", "加拿大移民、难民及公民部（IRCC）"), url: CA_IRPR,
+    proof: { quote: "an officer shall issue a work permit to a foreign national if, following an examination, it is established that", read: CA_IRPR },
+    more: [{ text: B("A job offer needs a positive determination under section 203.", "工作邀约须依第 203 条获得肯定认定。"), proof: { quote: "has been offered employment, and an officer has made a positive determination under paragraphs 203(1)(a) to (g)", read: CA_IRPR } }] },
+
+  /* ---------------------------------------------------------------- Asia */
+  { id: "sg-employment-pass", country: "SG", short: "Employment Pass", name: B("Employment Pass", "就业准证（EP）"), kind: "skilled",
+    who: B("Foreign professionals, managers, executives and technicians earning at least S$5,600 a month.", "月薪至少 5,600 新元的外籍专业人士、经理、高管和技术人员。"),
+    employer: B("The employer, or an employment agent it appoints, applies online.", "由雇主或其委托的职业中介在线申请。"),
+    agency: B("Ministry of Manpower (MOM)", "新加坡人力部（MOM）"), url: SG_EP,
+    proof: { quote: "The Employment Pass allows foreign professionals, managers, executives and technicians to work in Singapore. Candidates need to earn at least $5,600 a month.", read: SG_EP },
+    more: [{ text: B("The employer or its agent applies.", "由雇主或其中介申请。"), proof: { quote: "You can apply for an Employment Pass online as an employer or appointed employment agent.", read: SG_APPLY } }],
+    fee: { amount: 105, currency: "SGD", note: B("For the application. Issuing each pass costs S$225.", "申请费。每张准证签发费为 225 新元。"), proof: { quote: "Pay the $105 fee by GIRO, Visa, Mastercard or Amex.", read: SG_APPLY } },
+    takes: { text: B("An online application is processed or updated within 10 business days.", "在线申请在 10 个工作日内处理或更新进度。"), proof: { quote: "If you apply online: Processed or given an update within 10 business days.", read: SG_APPLY } } },
+  { id: "hk-gep", country: "HK", short: "General Employment Policy", name: B("General Employment Policy (GEP)", "一般就业政策（GEP）"), kind: "skilled",
+    who: B("Professionals entering Hong Kong for employment, where there is a genuine job vacancy.", "来港就业的专业人士，且确有职位空缺。"),
+    employer: B("The employing company uploads its own documents with the application, including the employment contract.", "聘用公司须随申请上传其文件，包括雇佣合约。"),
+    agency: B("Immigration Department, Hong Kong SAR", "香港特别行政区入境事务处"), url: HK_GEP,
+    proof: { quote: "for employment as professionals under the General Employment Policy", read: HK_GEP },
+    more: [{ text: B("There must be a genuine job vacancy.", "须确有职位空缺。"), proof: { quote: "there is a genuine job vacancy;", read: HK_GEP } },
+      { text: B("The employing company uploads documents of its own.", "聘用公司须上传其文件。"), proof: { quote: "Documents to be uploaded by the employing company", read: HK_GEP } }],
+    takes: { text: B("Normally four weeks once every document and the fee are in.", "材料和费用齐备后，通常需要四周。"), proof: { quote: "it normally takes four weeks upon receipt of all the required documents and the relevant application fee", read: HK_GEP } } },
+
+  /* ---------------------------------------------------------------- Europe */
+  { id: "eu-blue-card", country: "EU", countries: BLUE_CARD_STATES, short: "EU Blue Card", name: B("EU Blue Card (highly qualified employment)", "欧盟蓝卡（高素质人才就业）"), kind: "skilled",
+    who: B("A highly qualified worker from outside the EU with a work contract or binding job offer of at least 6 months in the member state.", "来自欧盟以外的高素质人才，持有在该成员国至少 6 个月的劳动合同或有约束力的工作邀约。"),
+    employer: B("The employer provides the contract or binding offer; each member state sets its own salary threshold and runs its own application.", "雇主提供劳动合同或有约束力的工作邀约；薪资门槛和申请流程由各成员国自行规定。"),
+    agency: B("The member state's immigration authority, under Directive (EU) 2021/1883", "各成员国移民主管部门，依据欧盟第 2021/1883 号指令"), url: EU_DIR,
+    proof: { quote: "present a valid work contract or, as provided for in national law, a binding job offer for highly qualified employment for a period of at least 6 months in the Member State concerned", read: EU_DIR },
+    more: [
+      { text: B("Denmark does not apply it.", "丹麦不适用。"), proof: { quote: "Denmark is not taking part in the adoption of this Directive and is not bound by it or subject to its application.", read: EU_DIR } },
+      { text: B("Ireland does not apply it.", "爱尔兰不适用。"), proof: { quote: "Ireland is not taking part in the adoption of this Directive and is not bound by it or subject to its application.", read: EU_DIR } },
+    ] },
+  { id: "de-blue-card", country: "DE", short: "EU Blue Card (Germany)", name: B("EU Blue Card in Germany", "德国欧盟蓝卡"), kind: "skilled",
+    who: B("University graduates, and workers with specific professional experience, from outside the EU.", "来自欧盟以外的大学毕业生，以及具备特定职业经验的人员。"),
+    employer: B("The employer provides a contract or binding offer of at least six months.", "雇主提供至少六个月的劳动合同或有约束力的工作邀约。"),
+    agency: B("Federal Office for Migration and Refugees (BAMF) and the local foreigners authority", "德国联邦移民和难民局（BAMF）及当地外国人管理局"), url: DE_BAMF,
+    proof: { quote: "The EU Blue Card is a temporary residence permit that is issued for a period of four years as a matter of principle.", read: DE_BAMF },
+    more: [{ text: B("A contract or binding offer of at least six months is required.", "须有至少六个月的劳动合同或有约束力的工作邀约。"), proof: { quote: "an employment contract or binding offer of employment for a period of at least six months is required in all cases", read: DE_BAMF } }] },
+  { id: "fr-talent", country: "FR", short: "Talent", name: B("Talent residence card (qualified employee)", "“人才”居留证（合格雇员）"), kind: "skilled",
+    who: B("A non-European employee coming to work in France for more than three months.", "赴法国工作超过三个月的非欧洲籍雇员。"),
+    employer: B("The employer does not apply for a separate work permit.", "雇主无须另行申请工作许可。"),
+    agency: B("The préfecture, or the French consulate abroad", "省政府，或境外的法国领事馆"), url: FR_TALENT,
+    proof: { quote: "La carte de séjour « talent-salarié qualifié » vous autorise à séjourner en France et vous autorise à exercer une activité professionnelle salariée.", read: FR_TALENT },
+    more: [{ text: B("No separate work permit from the employer.", "雇主无须另办工作许可。"), proof: { quote: "Votre employeur n'a pas à demander d'autorisation de travail", read: FR_TALENT } }] },
+  { id: "at-rwr-shortage", country: "AT", short: "Red-White-Red Card", name: B("Red-White-Red Card for skilled workers in shortage occupations", "红白红卡（紧缺职业技术工人）"), kind: "skilled",
+    who: B("A worker from outside the EU trained in a shortage occupation who reaches at least 55 points.", "来自欧盟以外、接受过紧缺职业培训并达到至少 55 分的员工。"),
+    employer: B("A binding job offer in Austria is required. The worker files at the Austrian embassy or consulate, or the employer files with the residence authority in Austria.", "须持有奥地利有约束力的工作邀约。员工可向奥地利使领馆递交，或由雇主向奥地利居留主管部门递交。"),
+    agency: B("Austrian residence authority, with the Public Employment Service (AMS)", "奥地利居留主管部门及公共就业服务局（AMS）"), url: AT_RWR,
+    proof: { quote: "you reach a minimum of 55 points according to the following list of criteria", read: AT_RWR },
+    more: [{ text: B("Training in a shortage occupation is required.", "须受过紧缺职业的培训。"), proof: { quote: "you are able to provide proof of completed training in a shortage occupation", read: AT_RWR } },
+      { text: B("A binding job offer in Austria is required.", "须持有奥地利有约束力的工作邀约。"), proof: { quote: "you have received a binding job offer in Austria", read: AT_RWR } },
+      { text: B("The employer can file in Austria.", "雇主可在奥地利递交。"), proof: { quote: "your potential employer can do so with the competent residence authority in Austria", read: AT_RWR } }] },
+  { id: "ee-residence-employment", country: "EE", short: "Residence permit for employment", name: B("Residence permit for employment", "就业居留许可"), kind: "skilled",
+    who: B("A foreign worker taking up a job in Estonia.", "赴爱沙尼亚就业的外籍员工。"),
+    employer: B("The employer must be registered in Estonia and, as a general rule, pay at least the average gross salary.", "雇主须在爱沙尼亚注册，且一般须支付不低于平均税前工资的薪酬。"),
+    agency: B("Police and Border Guard Board", "爱沙尼亚警察与边防局"), url: EE_WORK,
+    proof: { quote: "A residence permit for employment is a temporary residence permit issued by the Police and Border Guard Board for working in Estonia.", read: EE_WORK },
+    more: [{ text: B("The employer is registered in Estonia.", "雇主须在爱沙尼亚注册。"), proof: { quote: "The employer is registered in Estonia.", read: EE_WORK } },
+      { text: B("The salary is at least the average gross salary, as a general rule.", "薪酬一般不低于平均税前工资。"), proof: { quote: "The employer pays you a salary that is at least equal to the average gross salary in Estonia", read: EE_WORK } }] },
+  { id: "es-work-visa", country: "ES", short: "Residence and work visa", name: B("Residence and employment work visa", "居留与受雇工作签证"), kind: "skilled",
+    who: B("A worker whose employer in Spain has been granted the residence and work authorisation.", "其西班牙雇主已获批居留与工作许可的员工。"),
+    employer: B("The employer in Spain obtains the authorisation first; the worker then has one month to apply for the visa.", "西班牙雇主须先取得许可；员工随后须在一个月内申请签证。"),
+    agency: B("Spain's consulates (Ministry of Foreign Affairs)", "西班牙各领事馆（外交部）"), url: ES_WORK,
+    proof: { quote: "The visa application must be submitted within ONE MONTH from the notification to the employer of the authorisation grant.", read: ES_WORK } },
+  { id: "dk-pay-limit", country: "DK", short: "Pay Limit Scheme", name: B("Pay Limit Scheme", "薪资额度计划"), kind: "skilled",
+    who: B("Someone offered a job in Denmark with a salary of DKK 552,000 or higher.", "获得丹麦工作邀约且年薪不低于 552,000 丹麦克朗的人员。"),
+    employer: B("The job offer must carry that salary.", "工作邀约须达到该薪资水平。"),
+    agency: B("Danish Agency for International Recruitment and Integration (SIRI)", "丹麦国际招聘与融合署（SIRI）"), url: DK_PAY,
+    proof: { quote: "If you have been offered a job in Denmark with a high salary, you can apply for a residence and work permit via the Pay Limit Scheme.", read: DK_PAY },
+    more: [{ text: B("The salary must be DKK 552,000 or higher.", "年薪须不低于 552,000 丹麦克朗。"), proof: { quote: "You have been offered a job in Denmark with a salary of DKK 552,000 or higher.", read: DK_PAY } }] },
+  { id: "no-skilled-worker", country: "NO", short: "Skilled worker", name: B("Residence permit for skilled workers", "技术工人居留许可"), kind: "skilled",
+    who: B("Someone with completed higher education or vocational training, normally with a job offer.", "已完成高等教育或职业培训的人员，通常须已有工作邀约。"),
+    employer: B("A job offer is normally needed before applying.", "申请前通常须已有工作邀约。"),
+    agency: B("Norwegian Directorate of Immigration (UDI)", "挪威移民局（UDI）"), url: NO_SKILLED,
+    proof: { quote: "If you have completed higher education or have completed vocational training, you can apply for a residence permit as a skilled worker.", read: NO_SKILLED },
+    more: [{ text: B("A job offer is normally required.", "通常须已有工作邀约。"), proof: { quote: "You must normally already have received a job offer, or have your own business.", read: NO_SKILLED } }] },
+];
+
+export const ADVISER_RULES: AdviserRule[] = [
+  { country: "GB", text: B("In the UK, an immigration adviser must be registered with the Immigration Advice Authority or belong to an approved professional body.", "在英国，移民顾问须在移民咨询管理局（IAA）注册，或隶属于获认可的专业机构。"),
+    url: "https://www.gov.uk/find-an-immigration-adviser", proof: { quote: "All immigration advisers must be registered with IAA or be a member of an approved professional body", read: "https://www.gov.uk/find-an-immigration-adviser" } },
+  { country: "CA", text: B("In Canada, the law bars advising or representing someone for pay on an immigration application, except for the people the Act names (section 91).", "在加拿大，法律禁止就移民申请有偿提供咨询或代理，法案列明的人员除外（第 91 条）。"),
+    url: "https://laws-lois.justice.gc.ca/eng/acts/I-2.5/section-91.html", proof: { quote: "no person shall knowingly, directly or indirectly, represent or advise a person for consideration", read: "https://laws-lois.justice.gc.ca/eng/acts/I-2.5/section-91.html" } },
+];
+
+/** Every sourced sentence in the library, for the nightly re-read. */
+export const VISA_SOURCES: { id: string; read: string; quote: string }[] = [
+  ...VISAS.flatMap(v => [{ id: `visa:${v.id}`, ...v.proof }, ...(v.more ?? []).map((m, i) => ({ id: `visa:${v.id}:more${i + 1}`, ...m.proof })),
+    ...(v.fee ? [{ id: `visa:${v.id}:fee`, ...v.fee.proof }] : []), ...(v.takes ? [{ id: `visa:${v.id}:takes`, ...v.takes.proof }] : [])]),
+  ...ADVISER_RULES.map(a => ({ id: `visa:adviser:${a.country}`, ...a.proof })),
+];
