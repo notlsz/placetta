@@ -846,3 +846,20 @@ and never fed it.
 - A country's bare second-level government domain (gov.mo, gob.mx, gouv.fr, go.jp) counts, with or without www.
 - Every library of official sources feeds the agency-host registry when it is added. A property checks that every
   page any library cites passes the check.
+
+## 2026-12-02: the note above the headline slid under the header on every laptop
+
+**What happened.** The Anthropic note added above the landing headline was invisible on a laptop. At 1280x800 it sat
+59px behind the floating header, and the headline touched the header's edge. It was wrong at every size up to
+1536x864 and right only on a tall monitor.
+
+**Why.** The hero's text was pinned to the hero's bottom edge inside a hero of fixed height, so anything added to the
+stack made it grow upward, under the header. The change was checked at 375, 768 and 1280 wide, but only in a tall
+window, where it fit. Width was tested; height never was.
+
+**Rules.**
+- The hero is laid out in flow on a laptop: its height comes from its content plus the header's clearance, so the
+  stack can only push the hero taller, never slide under the header.
+- Anything added to the hero is checked at laptop heights too (1280x720, 1280x800, 1366x768, 1440x900), in English
+  and Chinese: `npm run test:hero`, with the site served.
+
