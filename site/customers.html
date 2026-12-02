@@ -137,12 +137,13 @@ html[lang^="zh"] .h2{font-family:var(--zhserif);font-weight:500;letter-spacing:0
 /* hero (Claude's customers page): a full-width band, a moving street above and open sky below, the words stacked in the middle */
 .hero{padding:clamp(28px,4vw,48px) 0 0}
 .hero h1{margin:0 0 20px;font-family:var(--sans);font-size:15px;font-weight:500;color:var(--ink2)}
-.band{position:relative;overflow:hidden;margin:0 clamp(0px,1.6vw,24px);border-radius:clamp(0px,1.6vw,24px);background:#7E97B8}
+.band{position:relative;overflow:hidden;background:#6F86A6}
+.band::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.32;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .bg1{position:absolute;left:0;right:0;top:0;height:50%;overflow:hidden;background:#20242c url(/media/hero-poster.jpg) center/cover}
-.bg1 video{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(7px) saturate(.85) brightness(.82)}
-.bg2{position:absolute;left:0;right:0;bottom:0;height:50%;background:#7E97B8}
-.bg2::after{content:"";position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.bin{position:relative;display:flex;flex-direction:column;align-items:center;padding:clamp(56px,8vw,104px) 24px clamp(40px,5vw,64px);text-align:center}
+.bg1 video{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(9px) saturate(.72) contrast(.92) brightness(.86) sepia(.12)}
+.bg1::after{content:"";position:absolute;inset:0;background:rgba(18,22,30,.16)}
+.bg2{position:absolute;left:0;right:0;bottom:0;height:50%;background:#6F86A6 url(/media/customers-sky.jpg) center 22%/cover no-repeat}
+.bin{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:clamp(72px,10vw,128px) 24px clamp(48px,6vw,80px);text-align:center}
 .stage{position:relative;width:100%}
 .slide{position:absolute;left:0;right:0;top:0;opacity:0;transition:opacity .6s;pointer-events:none}
 .slide.on{opacity:1;pointer-events:auto}
@@ -163,8 +164,8 @@ html[lang^="zh"] .big{font-family:var(--zhserif);font-weight:500;letter-spacing:
 .tl{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:15px}
 .tl i{font-style:normal;transition:transform .2s}.tl:hover i{transform:translateX(3px)}
 .dots{display:flex;justify-content:center;gap:8px;margin-top:28px}
-.dots button{position:relative;width:40px;height:3px;padding:0;border:0;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
-.dots button b{position:absolute;inset:0;width:0;background:#fff}
+.dots button{position:relative;width:40px;height:3px;padding:0;border:0;border-radius:2px;background:rgba(15,27,51,.18);overflow:hidden}
+.dots button b{position:absolute;inset:0;width:0;background:#14161A}
 .dots button.on b{animation:fill 6s linear forwards}
 .dots button.done b{width:100%}
 @keyframes fill{to{width:100%}}
