@@ -4025,3 +4025,17 @@ html[lang^="zh"] .pt97c h3{font-family:var(--zhserif);font-weight:500;font-size:
 @media (max-width:767px){.pt97l img.pt97gg{height:28px}}
 /* partner headings break after "with" on every card, so the three read as one row */
 @media (min-width:1024px),(max-width:767px){html:not([lang^="zh"]) .pt97c h3{max-width:8.6em;text-wrap:wrap}}
+
+/* Odelia's crew: Odelia (the cloud, with her cheeks and smile) among the bots each store gets, one row of flat shapes in
+   solid colours (bot-avatars' own outlines), each a little tilted and lifted. Motion is transform only: a slow bob,
+   staggered, and a blink; still under reduced motion. */
+.cr .cr-h{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;max-width:640px;margin:0 auto 8px}
+.cr-row{list-style:none;margin:0 auto;padding:24px 0 44px;display:flex;justify-content:center;align-items:center;gap:clamp(4px,1.4vw,18px);max-width:1080px}
+.cr-b{flex:0 0 auto;width:clamp(40px,9vw,112px);transform:translateY(var(--y)) rotate(var(--t))}
+.cr-b svg{display:block;width:100%;height:auto;overflow:visible;animation:cr-bob 5.2s ease-in-out var(--d) infinite}
+.cr-o{width:clamp(52px,11.5vw,142px)}
+.cr-eyes{transform-box:fill-box;transform-origin:center;animation:cr-blink 6.2s ease-in-out calc(var(--d) * 2.3) infinite}
+@keyframes cr-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes cr-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
+@media (max-width:640px){.cr-row{gap:6px;padding:16px 0 24px}.cr-b{width:calc((100vw - 72px) / 5.8);transform:translateY(calc(var(--y) * .5)) rotate(var(--t))}.cr-o{width:calc((100vw - 72px) / 4.4)}.cr-b:nth-child(1),.cr-b:nth-child(4),.cr-b:nth-child(6),.cr-b:nth-child(7){display:none}}
+@media (prefers-reduced-motion:reduce){.cr-b svg,.cr-eyes{animation:none}}
