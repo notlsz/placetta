@@ -639,3 +639,74 @@ is the same sentence; a page that draws itself by script is unreachable, never c
 npm run proof:read: it dates every proof still on its page, and a row whose words are gone stops claiming. Read the
 nightly runs: the API serves each job's log without a token.
 
+## 2026-12-01: the re-read dropped 12 rules over a bot wall
+
+What happened: the first full re-read of the proofs marked 32 as gone, and the rows stopped claiming. Seventeen were
+not gone: six pages had answered 200 with a bot wall ("Verifying your browser", 150 characters), three had the
+sentence and a second request found it, and the rest were pages I had just re-quoted. It was live for a few hours.
+Why: scripts/eval/proof-read.py kept a sentence's last-seen day only when the page answered with an error. A wall
+that answers 200 read as "the page no longer says it". The sweep had the same flaw the same day and I fixed it there
+without looking for it here.
+Rules: a page of a few hundred characters, or one that carries a wall's own words, is unreadable today: the
+last-seen day stands and the claim ages out on its own. A sentence that was there last time gets a second request
+before it is called gone. When a flaw is fixed in one reader of the agencies' pages, look for it in the other
+(src/qa/sweep.ts and scripts/eval/proof-read.py judge the same pages). Before committing a re-read, list what it
+dropped and open three of them by hand.
+
+## 2026-12-01: the sample plan was restyled three times and still read as a dashboard
+
+**What happened.** The landing page's sample plan was a dashboard in a card: tabs, a task list, a timeline chart, a risk
+note, a toast. Two rounds of restyling changed its colors and borders and kept its parts, and the founder rejected both.
+Each round also added a block of `html body #vcard … !important` rules on top of five older layers for the same classes.
+
+**Why.** The complaint was about what the visual is, not how it is painted. Anthropic and OpenAI show a product as one
+window on a tinted stage with a conversation in it; ours showed every feature at once. And styling by out-shouting
+older rules meant every round fought the last one.
+
+**Rules.**
+- When a design is rejected twice, change its structure, not its paint: ask what the visual is for (here: "you ask,
+  Odelia answers with a plan, you approve one thing") and draw only that.
+- A rebuilt section gets its own class names and one block of plain rules. Then remove the old section's rules in the
+  same commit (255 rules here), after checking no page or script still names their classes and that no other element's
+  computed style changed.
+- A product visual shows one story. Tabs, charts and toasts that the story doesn't need are left out.
+
+## 2026-12-01: Traditional Chinese read as a different translation
+
+**What happened.** With 繁 chosen, the site and the app changed words, not only characters: 软件 became 軟體, 登录 became
+登入, 数据存储于 became 資料儲存於. The founder: "traditional and simplified Chinese use same wording, just different text".
+
+**Why.** `site/hant.js` asked the converter for Taiwan's vocabulary (OpenCC's `twp`) on the idea that it would feel
+more local. Nobody had asked for a second wording, and it meant a sentence approved in Simplified shipped in words
+nobody had read.
+
+**Rule.** One Chinese wording. 繁 is the same words in Traditional characters (OpenCC's `tw`: 軟件, 登錄, 這裡). A
+regional wording is a new translation, and needs the founder's yes and its own review.
+
+## 2026-12-01: Düsseldorf was planned as a US address, and 都柏林 as Berlin
+
+**What happened.** Building guides for 61 more cities, Düsseldorf's and Kraków's came out as US federal filings (the
+IRS's EIN form, FinCEN's report). A customer who typed either city into the product got the same wrong plan. Checking
+every name of every city found five more that matched nothing (München, Århus, Beyoğlu, Kadıköy, Şişli) and two that
+matched the wrong city: 都柏林 (Dublin) read as Berlin and 威尼斯 (Venice) as Nice.
+
+**Why.** A place is read with its accents removed, but the cities' names were compared with theirs on, so an accented
+name could never match and the place fell through to the default, the United States. And the first city whose name
+appears anywhere in the place won, so a short name inside a longer one (柏林 in 都柏林) took it.
+
+**Rules.**
+- Two strings that are compared go through the same normalizing, on both sides.
+- When names can sit inside each other, the longest match wins.
+- A lookup that falls back to a default (here, the US) is tested on every key it holds, not on examples.
+
+## 2026-12-01: a third more guide pages and the leak test ran out of memory
+
+**What happened.** With 170 cities the build writes 8,944 guide pages. `npm run test:leak` then died with "heap out of
+memory" before checking anything, which would have turned CI red on the push.
+
+**Why.** To learn which prose the site itself shows, the test read every page in `site/` and joined them into one
+string: over half a gigabyte, more than one string can hold.
+
+**Rule.** A test that reads generated output reads it one file at a time. When the amount of generated output grows by
+a lot, run the whole CI list before the push, not only the tests about what changed.
+

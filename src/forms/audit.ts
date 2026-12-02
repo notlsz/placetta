@@ -71,7 +71,7 @@ export const FIXES: Fix[] = [
   ...([
     ["ca-ftb-3522", "https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html", "Every LLC that is doing business or organized in California must pay an annual tax of $800.", "confirms the $800 the registry stated"],
     ["tx-304", "https://www.sos.state.tx.us/corp/instructions/304.shtml", "The filing fee for an application for registration for a limited liability company is $750.", "confirms the $750 the registry stated"],
-    ["fda-5066", "https://www.fda.gov/cosmetics/registration-listing-cosmetic-product-facilities-and-products", "to assist in the biennial registration renewal of cosmetic product facilities", "confirms the two-year renewal"],
+    ["fda-5066", "https://www.fda.gov/cosmetics/registration-listing-cosmetic-product-facilities-and-products", "Manufacturers and processors must register their facilities with the FDA and renew their registration every two years.", "confirms the two-year renewal"],
     ["fda-5067", "https://www.fda.gov/cosmetics/registration-listing-cosmetic-product-facilities-and-products", "A responsible person must list each marketed cosmetic product with the FDA, including product ingredients, and provide any updates annually.", "confirms the yearly update"],
     ["nyc-crt", "https://www.nyc.gov/site/finance/business/business-commercial-rent-tax-crt.page", "This tax is charged to tenants who occupy or use a property for commercial activity in Manhattan, south of 96th Street.", "states the area"],
     ["mn-cfpm", "https://www.health.state.mn.us/communities/environment/food/cfpm/require.html", "All food establishments are required to employ a Certified Food Protection Manager (CFPM),", "states the requirement"],

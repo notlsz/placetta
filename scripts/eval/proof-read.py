@@ -15,7 +15,7 @@ that day.
 The checks file is what keeps the app's claims current: for each (page, quote) found, the day it was last seen. A plan
 row claims a requirement only while its quote was seen within the last 90 days (src/plan/ask.ts); after that, or when a
 re-read no longer finds it, the row abstains and names who to ask. Run this at least monthly."""
-import datetime, hashlib, html, json, os, re, subprocess, sys, tempfile
+import datetime, hashlib, html, json, os, re, subprocess, sys, tempfile, time
 
 WEBFETCH = set("""sj-business-tax sj-building-ti sj-fire-systems sj-sign sj-building-final scc-plan-check
 ac-health-permit oak-zoning oak-business-tax ma-dua ma-food-manager ma-allergen ma-tax nyc-cb-notice ny-dos-1336 ny-dos-pub
@@ -103,6 +103,16 @@ def text_of(url, ua=UA):
     return html.unescape(s), "200"
 
 
+WALL = re.compile(r"verifying your browser|radware|perfdrive|access denied|request rejected|attention required|just a moment|are you a robot|captcha|enable javascript|incident id", re.I)
+
+
+def walled(text):
+    """A page that answered 200 with a bot wall or an empty shell: a few hundred characters, or a wall's own words on a
+    short page. On 2026-12-01 these were read as "the sentence is gone" and 12 rules stopped claiming over a wall."""
+    t = re.sub(r"\s+", " ", text or "").strip()
+    return len(t) < 1500 or (len(t) < 6000 and bool(WALL.search(t)))
+
+
 def norm(s):
     s = s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"').replace(" ", " ")
     s = re.sub(r"\s+", " ", s)
@@ -121,7 +131,7 @@ def main():
         before = {(e["read"], e["quote"]): e for e in json.load(open(out_path))}
     except (OSError, ValueError):
         before = {}
-    cache, log, bad = {}, [], []
+    cache, log, bad, retried = {}, [], [], set()
     for p in proofs:
         url = p["read"]
         if url not in cache:
@@ -130,6 +140,14 @@ def main():
                 if cache[url][1] == "200":
                     break
         text, status = cache[url]
+        was = before.get((url, p["quote"]), {})
+        # a sentence that was there last time and isn't now gets one more read before it is called gone: a page now and
+        # then answers with a wall, or half a page, and the next request gets the real one
+        if was.get("found") and (text is None or norm(p["quote"]) not in norm(text)) and url not in retried:
+            retried.add(url); time.sleep(3)
+            again = text_of(url, "curl/8.5.0" if text is not None and walled(text) else UA)
+            if again[0] is not None and norm(p["quote"]) in norm(again[0]):
+                cache[url] = again; text, status = again
         entry = {"id": p["id"], "read": url, "quote": p["quote"], "checked": today}
         if text is not None and norm(p["quote"]) in norm(text):
             n = norm(text); k = n.index(norm(p["quote"]))
@@ -141,11 +159,11 @@ def main():
             prev = before.get((url, p["quote"]), {})
             on = WEBFETCH_SEEN.get(url) or (prev.get("checked", "2026-10-18") if prev.get("method") == "webfetch" else "2026-10-18")
             entry.update(checked=on, method="webfetch", found=True, note=f"curl got {status if text is None else 'the page without the sentence'}; read with WebFetch on {on}")
-        elif text is None and before.get((url, p["quote"]), {}).get("found"):
+        elif (text is None or walled(text)) and before.get((url, p["quote"]), {}).get("found"):
             # the page couldn't be read today (a bot wall, a timeout): that is not evidence the sentence is gone, so the
             # day it was last seen stands, and the claim ages out MAX_PROOF_AGE days after it unless a read finds it again
             prev = before[(url, p["quote"])]
-            entry.update(checked=prev["checked"], method=prev["method"], found=True, note=f"HTTP {status} on {today}; last seen {prev['checked']}")
+            entry.update(checked=prev["checked"], method=prev["method"], found=True, note=f"{'HTTP ' + status if text is None else 'a bot wall or an empty page'} on {today}; last seen {prev['checked']}")
         else:
             entry.update(method="curl", found=False, note=f"HTTP {status}" if text is None else "sentence not on the fetched page")
             bad.append(p["id"])

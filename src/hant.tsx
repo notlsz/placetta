@@ -1,5 +1,5 @@
 /* 繁體中文 in the app. The app writes its Chinese once, in Simplified; /hant.js (site/hant.js, shared with the website)
-   turns what's on screen into Traditional with Taiwan's usual words when the reader picks 繁, and keeps converting
+   turns what's on screen into Traditional when the reader picks 繁 (the same words in the other script, no regional vocabulary), and keeps converting
    whatever React draws next. The language stays "zh" everywhere in the app; only the script differs. */
 import { useState } from "react";
 import type { Lang } from "./i18n";
