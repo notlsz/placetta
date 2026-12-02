@@ -383,7 +383,9 @@ var S = {
 };
 var SLIDES = [
  {l:[["Over 17,000","students","count","on"],["超过 17,000","名学生","信赖"]], nm:["Stanford","斯坦福"], to:"s-stanford", ph:"/media/customers-street.jpg", pp:"center 35%", sky:"/media/customers-sky.jpg", sp:"center 18%", c1:"#5b5a58", c2:"#7F8BB0"},
- {l:[["27 warehouses","in six states","count","on"],["六个州的","27 座仓库","信赖"]], nm:["Yeesy Capital","易赛资本"], to:"s-yeesy", ph:"/media/customers-warehouse.jpg", pp:"center 50%", sky:"/media/customers-grass.jpg", sp:"center 55%", c1:"#5f5a50", c2:"#6c7252"}
+ {l:[["27 warehouses","in six states","count","on"],["六个州的","27 座仓库","信赖"]], nm:["Yeesy Capital","易赛资本"], to:"s-yeesy", ph:"/media/customers-warehouse.jpg", pp:"center 50%", sky:"/media/customers-grass.jpg", sp:"center 55%", c1:"#5f5a50", c2:"#6c7252"},
+ {l:[["3,000,000","couples","depend","on"],["3,000,000 对","情侣","信赖"]], tl:["depends","on"], nm:["Belluh","Belluh"], to:"stories", ph:"/media/customers-couple.jpg", pp:"center 40%", sky:"/media/customers-sea.jpg", sp:"center 50%", c1:"#66665e", c2:"#4f6a80"},
+ {l:[["8,000+","businesses","depend","on"],["超过 8,000 家","企业","信赖"]], tl:["depends","on"], nm:["Faramir","Faramir"], to:"stories", ph:"/media/customers-office.jpg", pp:"center 45%", sky:"/media/customers-ridge.jpg", sp:"center 88%", c1:"#6a6c72", c2:"#6f6558"}
 ];
 var STATS = [["31,000+","businesses served since 2016","2016 年以来服务的企业"],["170+","countries, and all 50 US states","个国家，以及美国全部 50 个州"],["1,028","official forms, matched word for word to each agency's page","份官方表格，与各机构官网逐字核对"]];
 var MQ = [["starbucks.png",34,"Starbucks"],["ferrari.png",34,"Ferrari"],["stanford.svg",22,"Stanford"],["yale.svg",23,"Yale"],["vowapi.svg",25,"VowAPI"],["faramir.svg",23,"Faramir"],["belluh.svg",22,"Belluh"],["memry.svg",28,"Memry"],["tor-labs.svg",22,"Tor Labs"],["halvard.png",23,"Halvard"],["armature.png",22,"Armature"],["vaucanson.png",24,"Vaucanson"],["northfold.png",23,"Northfold"],["keelson.png",23,"Keelson"],["stannard.png",23,"Stannard"],["plinth.png",24,"Plinth"],["cadmus.png",25,"Cadmus"],["lodeline.png",23,"Lodeline"],["ostra.png",23,"Ostra"],["corwin.png",22,"Corwin"],["carillon.png",20,"Carillon"]];
@@ -426,9 +428,9 @@ function panelHTML(s, i){
   var pic = function(src, pos){ return '<div class="drift"><div class="pic" style="background-image:url(' + src + ');background-position:' + pos + '"></div></div>'; };
   return '<div class="panel' + (i < k ? " gone" : "") + (i === k ? " in" : "") + '" data-p="' + i + '" aria-hidden="true" style="z-index:' + (SLIDES.length - i) + ';--c1:' + s.c1 + ';--c2:' + s.c2 + '">' +
     '<div class="bg1">' + pic(s.ph, s.pp) + '</div><div class="bg2">' + pic(s.sky, s.sp) + '</div>' +
-    '<div class="lock"><p class="big">' + lines + w('<b class="nm">' + esc(s.nm[L()]) + '</b>', "lgl") + (lang === "zh" ? w(esc(t("counts"))) : w("counts") + w("on")) + w('<span class="lg pl">' + WM[lang] + '</span>', "lgl") + '</p></div></div>';
+    '<div class="lock"><p class="big">' + lines + w('<b class="nm">' + esc(s.nm[L()]) + '</b>', "lgl") + (lang === "zh" ? w(esc(t("counts"))) : (s.tl || ["counts", "on"]).map(function(x){ return w(x); }).join("")) + w('<span class="lg pl">' + WM[lang] + '</span>', "lgl") + '</p></div></div>';
 }
-function srLine(s){ var i = L(), me = i ? "快哉" : "Placetta"; return i ? s.l[1].join("") + s.nm[1] + "。" + s.nm[1] + t("counts") + me + "。" : s.l[0].join(" ") + " " + s.nm[0] + ". " + s.nm[0] + " counts on " + me + "."; }
+function srLine(s){ var i = L(), me = i ? "快哉" : "Placetta"; return i ? s.l[1].join("") + s.nm[1] + "。" + s.nm[1] + t("counts") + me + "。" : s.l[0].join(" ") + " " + s.nm[0] + ". " + s.nm[0] + " " + (s.tl || ["counts", "on"]).join(" ") + " " + me + "."; }
 function renderHero(){
   var band = $("band"); band.classList.add("still");
   $("srs").innerHTML = SLIDES.map(function(s){ return '<p class="sr">' + esc(srLine(s)) + '</p>'; }).join("");
