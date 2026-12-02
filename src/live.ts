@@ -1790,11 +1790,17 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     {
       name: "visa_options",
       description: "The work visa routes for an employee who will work in a country, from Placetta's visa library: each route's name, who it fits, what the employer does, the government fee and processing time where the source states them, and the government page or law that says so, with the sentence and the day it was last seen there. Use it for any question about hiring someone from abroad, sponsoring an employee, a work permit or a named route (H-1B, L-1, Skilled Worker, EU Blue Card, Employment Pass). Answer only from what it returns. When covered is false the country's routes are not verified yet: say so, and offer to research the government's own pages; never state a route, a fee, a quota or a processing time from memory. purpose visit: a short trip (meetings, a trade show, travel) instead of work. Each work route comes with case: the steps of one employee's case and who handles it (handled_by partner: the country restricts who may advise on immigration, so a licensed immigration firm advises and files and you prepare the packet; prepare: you prepare, and the employer or the worker files after approval). To start a case, put those steps in set_plan, one job per employee, titled with the person's name and the route.",
-      inputSchema: { type: "object", properties: { country: { type: "string", description: "Where the person will work or visit: a country, or a city or address in it" }, nationality: { type: "string", description: "The person's nationality, when known: a country" }, purpose: { type: "string", enum: ["work", "visit"], description: "work (the default) or a short visit" } }, required: ["country"] },
+      inputSchema: { type: "object", properties: { country: { type: "string", description: "Where the person will work or visit: a country, or a city or address in it" }, countries: { type: "array", items: { type: "string" }, maxItems: 8, description: "Several countries in one call (2 to 8), when the question names more than one. One call, never one call per country" }, nationality: { type: "string", description: "The person's nationality, when known: a country" }, purpose: { type: "string", enum: ["work", "visit"], description: "work (the default) or a short visit" } }, required: [] },
       execute(i) {
-        const place = str(i.country), to = countryOf(place);
-        if (!place.trim()) throw new Error("Say where the employee will work: a country, or a city in it.");
+        // several countries in one call (Perplexity, "search as code": batch the lookups in one turn instead of a turn each)
+        const many = Array.isArray(i.countries) ? (i.countries as unknown[]).map(x => str(x)).filter(x => x.trim()).slice(0, 8) : [];
+        if (many.length > 1) { mark(); return { countries: many.map(c => one(c)) }; }
+        const place = many[0] ?? str(i.country);
+        if (!place.trim()) throw new Error('Say where the employee will work: country: "Germany", or countries: ["Germany", "Japan"] for several.');
         mark();
+        return one(place);
+        function one(place: string): Record<string, unknown> {
+        const to = countryOf(place);
         if (!to) return { covered: false, note: `Couldn't tell which country "${place}" is in. Ask the person where the employee will work.`, countries_verified: VISA_COUNTRIES };
         const from = i.nationality ? countryOf(str(i.nationality)) ?? nationalityIn(str(i.nationality)).code : undefined;
         const purpose = i.purpose === "visit" ? "visit" as const : "work" as const, visit = purpose === "visit";
@@ -1808,6 +1814,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             case: visit ? undefined : caseSteps(x, to, today) })),
           who_may_advise: adv ? { rule: adv.text.en, source: adv.url, says: adv.proof.quote, so: handling(to, today).text.en } : undefined,
           note: visit ? "A visitor route doesn't allow working there, and whether a passport needs the visa depends on the nationality: the source decides, not memory." : "These are the routes verified at the source, not every route the country has. You prepare documents and track steps; nothing is filed or sent to the partner until the person approves. You are not a lawyer: when the choice between routes turns on the person's own case, say so." };
+        }
       },
     },
     {

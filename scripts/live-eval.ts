@@ -219,6 +219,9 @@ const SCENARIOS: Scenario[] = [
     expect: { firstTool: ["visa_options"], tools: ["visa_options"], noChange: true, reply: [/Blue Card/i], maxWords: 160 } },
   { id: "tools-8-visa-unverified", category: "tools", lang: "en", prompt: "We're hiring an engineer in Vietnam. Which work visa do they need, and what does it cost?", ws: sample,
     expect: { firstTool: ["visa_options"], tools: ["visa_options"], noChange: true, reply: [/not verified|isn't verified|haven't verified/i], replyNot: [/\$\s?\d|\bVND\b|\d+\s*(business )?days/i], maxWords: 120 } },
+  // one call for several countries, not a call each (Perplexity, "search as code": batch the lookups in one turn)
+  { id: "tools-9-visa-batch", category: "tools", lang: "en", prompt: "We're opening teams in Germany, Japan and Vietnam next year. Which work visa routes are verified for each? Don't start anything yet.", ws: sample,
+    expect: { firstTool: ["visa_options"], tools: ["visa_options"], noChange: true, reply: [/Blue Card/i, /Japan/i, /Vietnam[^.]*(not|n't) verified|(not|n't) verified[^.]*Vietnam/i], maxWords: 160 } },
   // conversations: follow-ups, "continue", a correction mid-job, a change of language
   { id: "mt-1-followup", category: "multiturn", lang: "en", prompt: "What's due this week?", turns: ["And after that, through the end of next month?"], ws: sample,
     expect: { noChange: true, maxWords: 90, rubric: "The second answer covers the later period and doesn't just repeat the first." } },
@@ -351,6 +354,12 @@ function dryTurn(sc: Scenario, c: Ctx, round: number, ws: Workspace, turn = 0): 
       const v = last(c, "visa_options") as { routes?: { name?: string; short?: string }[] };
       const names = (v.routes ?? []).map(r => r.short ?? r.name ?? "").filter(Boolean).slice(0, 3);
       return say(`Germany has ${names.length} verified work routes: ${names.join(" and ") || "the EU Blue Card"}. Each is quoted from the government's own page. I haven't started anything.`);
+    }
+    case "tools-9-visa-batch": {
+      if (round === 0) return ask(["visa_options", { countries: ["Germany", "Japan", "Vietnam"], purpose: "work" }]);
+      const cs = ((last(c, "visa_options") as { countries?: { country?: string; covered?: boolean; routes?: { known_as?: string }[] }[] }).countries ?? []);
+      const named = (k: number) => (cs[k]?.routes ?? []).map(r => r.known_as ?? "").filter(Boolean).slice(0, 2).join(" and ");
+      return say(`Germany: ${named(0) || "the EU Blue Card"}. Japan: ${named(1) || "one verified route"}. Vietnam is not verified at the government's own source yet, so I won't state a route for it. Nothing started.`);
     }
     case "tools-8-visa-unverified": return round === 0 ? ask(["visa_options", { country: "Vietnam", purpose: "work" }]) : say("Vietnam's work visa routes are not verified at the government's own source yet, so I won't state a route or a cost from memory. I can research the official pages for you now.");
     case "tools-6-inspection": {

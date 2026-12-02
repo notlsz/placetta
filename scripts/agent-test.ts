@@ -2102,11 +2102,14 @@ async function addresses() {
     const rv = await agent({
       ws: wsV, prompt: "We want to bring our head chef from China to the San Jose store, and a manager to a new shop in Brazil. What visas?",
       script: [
-        () => ask(["visa_options", { country: "San Jose, CA", nationality: "China" }], ["visa_options", { country: "Thailand" }], ["visa_options", { country: "London", nationality: "Canadian" }], ["visa_options", { country: "Tokyo", purpose: "visit" }], ["visa_options", { country: "Kenya", purpose: "visit" }]),
+        () => ask(["visa_options", { country: "San Jose, CA", nationality: "China" }], ["visa_options", { country: "Thailand" }], ["visa_options", { country: "London", nationality: "Canadian" }], ["visa_options", { country: "Tokyo", purpose: "visit" }], ["visa_options", { country: "Kenya", purpose: "visit" }], ["visa_options", { countries: ["Germany", "Japan", "Vietnam"] }]),
         () => say("For San Jose I've listed the verified routes with their sources. Thailand's routes aren't verified yet; I can look them up on the government's own pages."),
       ],
     });
-    const [us, br, gb, jpVisit, keVisit] = callNamed(rv, "visa_options");
+    const [us, br, gb, jpVisit, keVisit, batch] = callNamed(rv, "visa_options");
+    { const cs = (batch.parsed?.countries ?? []) as { country?: string; covered?: boolean; routes?: unknown[] }[];
+      ok(batch.ok && cs.length === 3 && cs[0].country === "DE" && cs[0].covered === true && cs[1].country === "JP" && cs[1].covered === true && cs[2].covered === false && !cs[2].routes,
+        "three countries in one call: each answered on its own, and the unverified one says so", batch.out?.slice(0, 200)); }
     type R = { id: string; source: string; says: string; seen: string; fee: unknown };
     ok(us.ok && us.parsed?.covered === true && us.parsed.country === "US" && (us.parsed.routes as R[]).some(x => x.id === "us-h1b") && (us.parsed.routes as R[]).every(x => /^https:/.test(x.source) && x.says.length > 20 && /^\d{4}-\d\d-\d\d$/.test(x.seen)),
       "a US city: the verified routes, each with its source, its sentence and the day it was seen", us.out?.slice(0, 200));
