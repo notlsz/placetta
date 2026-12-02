@@ -170,9 +170,9 @@ html[lang^="zh"] .tsr strong{letter-spacing:0}
 .ds:last-child{border-bottom:0;padding-bottom:0}
 .ds b{font-weight:400;font-size:28px;line-height:1;letter-spacing:-.28px}
 .cbig{justify-content:space-between}
-.ctile .cmpn{display:block;font-family:var(--serif);font-weight:500;font-size:44px;line-height:1;letter-spacing:-.02em;color:var(--ink);margin:2px 0 6px}
+.ctile .cmpn{display:block;font-family:var(--serif);font-weight:300;font-size:44px;line-height:1;letter-spacing:-.02em;color:var(--ink);margin:2px 0 6px}
 .cbn{display:flex;flex-direction:column;gap:14px;padding:8px 0 24px}
-.cbn b{font-family:var(--serif);font-weight:500;font-size:64px;line-height:.95;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.cbn b{font-family:var(--serif);font-weight:300;font-size:64px;line-height:.95;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
 @media (min-width:1024px){.cbn b{font-size:84px}}
 .cbn span{font-size:16px;line-height:1.4;color:var(--ink2);max-width:300px}
 .ds span{font-size:14px;line-height:1.2;letter-spacing:-.14px}
@@ -791,7 +791,7 @@ html[lang^="zh"] .qh{letter-spacing:0}
 /* ===== v78 monitor: value first, one featured alert, a quiet side column ===== */
 .mnkpi{display:flex;flex-wrap:wrap;align-items:center;gap:10px 48px;margin:0 2px 20px}
 .mnkpi div{display:flex;align-items:baseline;gap:10px;min-width:0}
-.mnkpi strong{flex:none;font-family:var(--serif);font-weight:500;font-size:52px;line-height:.9;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.mnkpi strong{flex:none;font-family:var(--serif);font-weight:300;font-size:52px;line-height:.9;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
 .mnlive{display:inline-flex;align-items:center;gap:8px;margin-left:auto;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.75);font-size:12.5px;color:var(--ink2);white-space:nowrap}
 .mnlive i{width:7px;height:7px;border-radius:50%;background:#3E9B5C;box-shadow:0 0 0 0 rgba(62,155,92,.5)}
 @media (prefers-reduced-motion:no-preference){.mnlive i{animation:mnlv 2s ease-out infinite}}
@@ -1091,7 +1091,7 @@ html[lang^="zh"] .plan .pv{letter-spacing:0}
 .panchor{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:14px;padding:22px 24px;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,27,51,.04)}
 @media (min-width:768px){.panchor{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:28px;padding:26px 32px}}
 .panl{font-size:13px;color:var(--muted)}
-.panv{margin-top:4px;font-family:var(--serif);font-weight:500;font-size:40px;line-height:1;letter-spacing:-.02em}
+.panv{margin-top:4px;font-family:var(--serif);font-weight:300;font-size:40px;line-height:1;letter-spacing:-.02em}
 .pan1 .panv{color:#9C3A2E}.pan2 .panv{color:var(--gs-ink)}
 .pans{margin-top:6px;font-size:13.5px;line-height:1.45;color:var(--ink2)}
 .panvs{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--faint)}
@@ -1398,7 +1398,7 @@ html[lang="en"] .ox .cnq p,html[lang="en"] .cnq.ox p{font-family:inherit;font-si
 
 /* ---------- display type: a light editorial serif for headlines and big numbers (extraordinary.com's move),
    over the quiet sans for everything you read ---------- */
-.hero h1,.h2,.t28,.ctas .ctah,.ctas p.ctah,.pst b,.ds b,.ox .ds b,.ds.ox b{font-family:var(--serif);font-weight:500;font-optical-sizing:auto}
+.hero h1,.h2,.t28,.ctas .ctah,.ctas p.ctah,.pst b,.ds b,.ox .ds b,.ds.ox b{font-family:var(--serif);font-weight:300;font-optical-sizing:auto}
 .hero h1{font-size:44px;line-height:1.0;letter-spacing:-.02em;text-shadow:0 2px 24px rgba(10,23,48,.35)}
 @media (min-width:1024px){.hero h1{font-size:76px;letter-spacing:-.025em;line-height:.98}}
 @media (min-width:1024px) and (max-height:800px){.hero h1{font-size:60px}}
@@ -1422,7 +1422,7 @@ html[lang^="zh"] .ctas .ctah{line-height:1.25}
 html[lang^="zh"] .hero h1,html[lang^="zh"] .h2,html[lang^="zh"] .t28,html[lang^="zh"] .ctas .ctah{font-family:var(--zhserif);font-weight:500;letter-spacing:.01em}
 .hsub{font-size:16px}
 .ox .ds b span,.ds.ox b span,.ds b .cnt{font-size:inherit;letter-spacing:inherit;line-height:inherit}
-html[lang="en"] .fslogan{font-family:var(--serif);font-weight:500;font-size:26px;letter-spacing:-.01em}
+html[lang="en"] .fslogan{font-family:var(--serif);font-weight:300;font-size:26px;letter-spacing:-.01em}
 @media (min-width:1024px){.hsub{font-size:19px;line-height:1.45;max-width:520px;margin-top:-8px}}
 #experts{margin-top:112px}
 @media (min-width:1024px){#experts{margin-top:184px}}
@@ -1533,7 +1533,7 @@ html[lang^="zh"] .xpc li{letter-spacing:0}
 .xpmore:hover{color:var(--ink)}
 .xpcat{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:10px}
 html[lang^="zh"] .xpcat{letter-spacing:.04em}
-.xpflow{font-family:var(--serif);font-weight:500;font-size:24px;line-height:1.75;letter-spacing:-.01em;color:var(--ink)}
+.xpflow{font-family:var(--serif);font-weight:300;font-size:24px;line-height:1.75;letter-spacing:-.01em;color:var(--ink)}
 html[lang^="zh"] .xpflow{font-family:var(--zhserif);font-weight:400}
 .xpn{transition:color .25s}
 .xps{color:var(--faint);margin:0 .3em;font-weight:300}
@@ -1557,7 +1557,7 @@ html[lang^="zh"] .xpflow{font-family:var(--zhserif);font-weight:400}
 #agencies .agi li:nth-child(7n+1){grid-column:span 2}
 #agencies .agi li:hover{transform:translateY(-3px);filter:saturate(1.08)}
 #agencies .agi .agh{flex-direction:column-reverse;align-items:flex-start;gap:12px}
-#agencies .agi .agh b{font-family:var(--serif);font-weight:500;font-size:38px;line-height:.98;letter-spacing:-.02em;overflow-wrap:break-word;word-break:normal;max-width:100%}
+#agencies .agi .agh b{font-family:var(--serif);font-weight:300;font-size:38px;line-height:.98;letter-spacing:-.02em;overflow-wrap:break-word;word-break:normal;max-width:100%}
 #agencies .agi li:nth-child(7n+1) .agh b{font-size:56px}
 #agencies .agi small{font-size:13px;line-height:1.3;margin-top:auto}
 #agencies .agi span{font-size:12px}
@@ -2007,7 +2007,7 @@ html[lang^="zh"] .inpm li.inpmh{letter-spacing:.02em}
 .pfrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px;margin:4px 0 40px}
 @media (min-width:1024px){.pfrow{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin:8px 0 56px}}
 .pfrow div{display:flex;flex-direction:column;gap:8px;min-width:0}
-.pfrow b{font-family:var(--serif);font-weight:500;font-size:40px;line-height:1;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.pfrow b{font-family:var(--serif);font-weight:300;font-size:40px;line-height:1;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
 @media (min-width:1024px){.pfrow b{font-size:56px}}
 html[lang^="zh"] .pfrow b{font-family:var(--zhserif);font-weight:400}
 .pfrow span{max-width:230px;font-size:13.5px;line-height:1.4;color:var(--ink2)}
@@ -2175,7 +2175,7 @@ body #agencies .agi .agk-f .agt,body #agencies .agk-f .agt{color:#1F3F6B!importa
 @media (min-width:1024px){.prcard{padding:40px 44px}}
 .prone{margin-bottom:18px;font-size:14px;font-weight:500;color:var(--ink2)}
 .prv{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
-.prv b{font-family:var(--serif);font-weight:500;font-size:76px;line-height:.95;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.prv b{font-family:var(--serif);font-weight:300;font-size:76px;line-height:.95;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
 @media (min-width:1024px){.prv b{font-size:104px}}
 html[lang^="zh"] .prv b{font-family:var(--serif);letter-spacing:-.02em}
 .prv span{font-size:17px;line-height:1.3;color:var(--ink2)}
@@ -2242,14 +2242,14 @@ html[lang^="zh"] .princ{letter-spacing:.2em}
 /* customer stories, Alven style (from 601282ab): a heading, one tab per person (name, then role and company), and the chosen
    story leading with the job Placetta took off them in serif, their quote under it, and one result over the portrait */
 #case .tssec{margin-top:72px}
-#case .tsh3{margin:0 0 20px;font-family:var(--serif);font-weight:500;font-optical-sizing:auto;font-size:30px;line-height:1.1;letter-spacing:-.018em;color:var(--ink);text-wrap:balance}
+#case .tsh3{margin:0 0 20px;font-family:var(--serif);font-weight:300;font-optical-sizing:auto;font-size:30px;line-height:1.1;letter-spacing:-.018em;color:var(--ink);text-wrap:balance}
 @media (min-width:1024px){#case .tssec{margin-top:96px}#case .tsh3{font-size:44px;letter-spacing:-.022em;margin-bottom:28px}}
 html[lang^="zh"] #case .tsh3{font-family:var(--zhserif);font-weight:500;letter-spacing:.01em}
 #case .tsbar,#case .tsbar.tsbar{justify-content:flex-start;margin:0 0 16px}
 #case #tsTabs .tstab{min-width:0;max-width:240px}
 #case #tsTabs .tstab span{white-space:nowrap}
 #case #tsGrid:focus-visible,#case #tsTabs .tstab:focus-visible{outline:2px solid var(--gs-d);outline-offset:2px}
-#case .tsx .tspain{margin:0;font-family:var(--serif);font-weight:500;font-optical-sizing:auto;font-size:28px;line-height:1.12;letter-spacing:-.018em;color:var(--ink);text-wrap:balance}
+#case .tsx .tspain{margin:0;font-family:var(--serif);font-weight:300;font-optical-sizing:auto;font-size:28px;line-height:1.12;letter-spacing:-.018em;color:var(--ink);text-wrap:balance}
 html[lang^="zh"] #case .tsx .tspain{font-family:var(--zhserif);font-weight:500;letter-spacing:.01em;line-height:1.3}
 #case .tsx .tspain+.tsq{font-size:18px;line-height:1.45;letter-spacing:-.1px;color:var(--ink2)}
 @media (min-width:1024px){#case .tsx .tspain{font-size:44px;letter-spacing:-.022em}#case .tsx .tspain+.tsq{font-size:20px}}
@@ -2326,7 +2326,7 @@ body .jbf .jbchip{color:var(--ink2)}
 @media (min-width:1024px){.bkg.bkt{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 40px}}
 .bkg.bkt li{display:block;min-height:0;padding:12px 0 14px;border-radius:0;background:none;border:0;text-align:left}
 .bkg.bkt li:hover{background:none}
-.bkg.bkt span{font-family:var(--serif);font-weight:500;font-size:20px;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
+.bkg.bkt span{font-family:var(--serif);font-weight:300;font-size:20px;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
 @media (min-width:1024px){.bkg.bkt li{padding:20px 0 22px}.bkg.bkt span{font-size:26px}}
 html[lang^="zh"] .bkg.bkt span{font-family:var(--zhserif);font-weight:400}
 .bknote{margin-top:24px;font-size:12.5px;line-height:1.45;color:var(--muted);max-width:720px}
@@ -2409,7 +2409,7 @@ html[lang^="zh"] .belrows.st2 .sk{letter-spacing:.02em}
 .nproof .npc:first-child{border-left:0}
 .nproof img{display:block;height:40px;width:150px;object-fit:contain;filter:grayscale(1);opacity:.8}
 .nproof .npw{margin:0;height:40px;display:flex;align-items:center;font-family:var(--serif);font-size:20px;letter-spacing:-.01em;color:#5B6475}
-.nproof b{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.05;letter-spacing:-.02em;color:var(--ink,#0F1B33)}
+.nproof b{font-family:var(--serif);font-weight:300;font-size:34px;line-height:1.05;letter-spacing:-.02em;color:var(--ink,#0F1B33)}
 .nproof span{font-size:13.5px;line-height:1.4;color:var(--muted,#6B7280);max-width:220px}
 @media (max-width:639px){.nproof .npi{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:28px}.nproof .npc{border-left:0;padding:0}.nproof b{font-size:30px}}
 /* hero buttons and the before and after section, from the Oct 17 redesign */
@@ -2512,7 +2512,7 @@ html[lang^="zh"] .belrows.st2 .sk{letter-spacing:.02em}
 .sc95g{display:grid;gap:40px}
 @media (min-width:1024px){.sc95g{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
 @media (min-width:1024px){.sc95r{grid-column:span 2}}
-.sc95h{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.04;letter-spacing:-.9px;color:var(--ink);max-width:361px}
+.sc95h{font-family:var(--serif);font-weight:300;font-size:34px;line-height:1.04;letter-spacing:-.9px;color:var(--ink);max-width:361px}
 @media (min-width:1024px){.sc95h{font-size:40px;letter-spacing:-1.2px}}
 html[lang^="zh"] .sc95h{font-family:var(--zhserif);letter-spacing:0;line-height:1.2}
 .sc95h span{display:block}
@@ -2523,7 +2523,7 @@ html[lang^="zh"] .sc95h{font-family:var(--zhserif);letter-spacing:0;line-height:
 .sc95b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .sc95b>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:132px;padding:24px 16px;text-align:center;border-left:1px solid rgba(15,27,51,.08)}
 .sc95b>div:first-child{border-left:0}
-.sc95b b{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1.1;letter-spacing:-.4px;color:rgba(15,27,51,.62)}
+.sc95b b{font-family:var(--serif);font-weight:300;font-size:22px;line-height:1.1;letter-spacing:-.4px;color:rgba(15,27,51,.62)}
 @media (min-width:1024px){.sc95b b{font-size:26px}}
 html[lang^="zh"] .sc95b b{font-family:var(--zhserif);letter-spacing:0;font-size:20px}
 .sc95b small{font-size:12px;line-height:1.3;color:var(--muted);letter-spacing:.2px}
@@ -2887,7 +2887,7 @@ html[lang^="zh"] .sc95b b{font-family:var(--zhserif);letter-spacing:0;font-size:
 .c96x{grid-column:3/5;align-self:stretch;padding:18px 20px;border-radius:14px;background:var(--card)}
 .c96o{grid-column:3/5;padding:0 20px}
 .c96calc small{font-size:14px;line-height:1.35;color:var(--ink2)}
-.c96calc b{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.08;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.c96calc b{font-family:var(--serif);font-weight:300;font-size:34px;line-height:1.08;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
 .c96x b{color:var(--ink2)}
 html[lang^="zh"] .c96calc b{font-family:var(--zhserif);font-weight:500;font-size:26px;letter-spacing:0}
 .c96calc span{font-size:13px;line-height:1.45;color:var(--muted)}
@@ -2923,7 +2923,7 @@ html[lang^="zh"] .c96calc b{font-family:var(--zhserif);font-weight:500;font-size
 .c96note{margin:0;font-size:13px;line-height:1.5;color:var(--ink2)}
 .c96vout{display:flex;flex-direction:column;padding:32px 36px;background:var(--gs-ll)}
 .c96lede{margin:0;font-size:17px;line-height:1.4;color:var(--ink2)}
-.c96big{display:block;margin-top:6px;font-family:var(--serif);font-weight:500;font-size:72px;line-height:1;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.c96big{display:block;margin-top:6px;font-family:var(--serif);font-weight:300;font-size:72px;line-height:1;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
 .c96big small{font-family:inherit;font-size:22px;letter-spacing:0;color:var(--ink2);margin-left:8px}
 html[lang^="zh"] .c96big{font-family:var(--zhserif);font-weight:500;font-size:56px;letter-spacing:0}
 .c96pay{align-self:flex-start;margin-top:14px;padding:5px 12px;border-radius:8px;background:#fff;font-size:14px;font-weight:500;color:var(--gs-ink)}
@@ -2945,7 +2945,7 @@ html[lang^="zh"] .c96big{font-family:var(--zhserif);font-weight:500;font-size:56
 .c96ch p.us{background:var(--gs-ll)}
 .c96ch p.sv{background:var(--ink)}
 .c96ch small{font-size:14px;line-height:1.35;color:var(--ink2)}
-.c96ch b{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.1;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.c96ch b{font-family:var(--serif);font-weight:300;font-size:34px;line-height:1.1;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
 html[lang^="zh"] .c96ch b{font-family:var(--zhserif);font-weight:500;font-size:26px;letter-spacing:0}
 .c96ch span{font-size:13px;line-height:1.45;color:var(--ink2)}
 .c96ch p.sv small,.c96ch p.sv span{color:#C9D3E3}
@@ -3207,7 +3207,7 @@ html[lang^="zh"] .c96ch b{font-family:var(--zhserif);font-weight:500;font-size:2
 .c98 td.us small{color:rgba(255,255,255,.68)}
 .c98 .r1 td:not(.us) .c98x{margin-top:12px}
 .c98 .r1 td.us .c98c{margin-top:17px}
-.c98 .r1 td b{font-family:var(--serif);font-size:28px;line-height:1.1;font-weight:500;letter-spacing:-.02em}
+.c98 .r1 td b{font-family:var(--serif);font-size:28px;line-height:1.1;font-weight:300;letter-spacing:-.02em}
 .c98 .r1 td.us b{font-family:var(--sans);font-size:16px;line-height:1.2;font-weight:500;letter-spacing:-.1px;color:rgba(255,255,255,.82)}
 .c98 .r1 td.us b em{font-style:normal;font-family:var(--serif);font-size:clamp(40px,3.9vw,56px);line-height:1;font-weight:400;letter-spacing:-.03em;color:#fff;margin-right:4px;white-space:nowrap}
 .c98 .r1 td.us .c98c{width:22px;height:22px}
@@ -3331,7 +3331,7 @@ body #case .tsh3{margin-bottom:20px}
 /* every card's logo in one 32px slot, centred in it: the marks, the numbers under them and every row below line up across the cards */
 .tq97lb{display:flex;align-items:center;height:32px;flex:none}.tq97lb .tq97l{align-self:center}
 .tq97r{margin:0;display:flex;flex-direction:column;gap:2px}
-.tq97r strong{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.05;letter-spacing:-.02em;color:var(--ink)}
+.tq97r strong{font-family:var(--serif);font-weight:300;font-size:34px;line-height:1.05;letter-spacing:-.02em;color:var(--ink)}
 html[lang^="zh"] .tq97r strong{font-family:var(--zhserif);font-weight:500;font-size:28px}
 .tq97r small{font-size:13px;line-height:1.4;color:var(--ink2)}
 .tq97 blockquote{margin:0;flex:1;font-size:15px;line-height:1.5;color:var(--ink)}
@@ -3776,7 +3776,7 @@ body .tq97lb .tq97l,body .tq97lb .tq97l[src$=".svg"]{margin:0!important}
 .sp-proj{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:14px;padding-top:18px;border-top:1px solid rgba(15,27,51,.08)}
 .sp-proj small{display:block;font-size:14px;font-weight:600;line-height:1.4;color:var(--ink)}
 .sp-proj em{display:block;margin-top:1px;font-style:normal;font-size:12.5px;line-height:1.4;color:var(--ink2)}
-.sp-proj strong{font-family:var(--serif);font-weight:500;font-size:32px;line-height:1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.sp-proj strong{font-family:var(--serif);font-weight:300;font-size:32px;line-height:1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
 .sp-steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
 .sp-steps li{display:flex;align-items:center;gap:10px;font-size:13.5px;line-height:1.4;color:var(--muted);transition:color .3s ease}
 .sp-steps li i{flex:none;width:14px;height:14px;background:center/contain no-repeat}
@@ -3899,14 +3899,8 @@ html body .mbar .btn{border-radius:14px;min-height:44px}
 
 /* ===== Dec 2: the page on one grid, one typeface, one stage colour (the founder: "use theirs", after Grok Bot's
    page; light mode kept). 1200px of content with 40px margins on a desktop, the hero's words on the same left edge as
-   every section, sans headings at one weight, and every product stage the same flat tone. */
-:root{--serif:var(--sans)}
-.hero h1,.h2,.ctah,.tsh3{font-weight:500}
-.ctah,.tsh3{letter-spacing:-.028em}
-@media (min-width:1024px){.h2{letter-spacing:-.028em}}
-@media (min-width:768px){.hero h1{letter-spacing:-.028em}}
-.hero h1 em,.h2 em,.ctah em{font-style:normal;font-weight:500}
-html[lang^="zh"] .hero h1,html[lang^="zh"] .h2,html[lang^="zh"] .ctah{letter-spacing:0}
+   every section, and every product stage the same flat tone. The typeface is the earlier one, the serif at 300
+   (the founder: "use font from earlier not new font"). */
 @media (min-width:1024px){
   .ctr,.ox .ctr,.ctr.ox{max-width:1280px;padding-inline:40px}
   .hdr{width:min(calc(100vw - 80px),1200px)}
@@ -3915,9 +3909,6 @@ html[lang^="zh"] .hero h1,html[lang^="zh"] .h2,html[lang^="zh"] .ctah{letter-spa
 }
 .sp-stage,.fcv,.ptpanel,.mnstage{background:#EDEFF3!important}
 #case .pfrow{display:none}
-.edge-h,.tsh3,.t28,.ctah,.ctah .l1,.ctah .l2,.fslogan{font-weight:500!important;letter-spacing:-.028em}
-html[lang^="zh"] .edge-h,html[lang^="zh"] .tsh3,html[lang^="zh"] .t28,html[lang^="zh"] .ctah .l1,html[lang^="zh"] .ctah .l2{letter-spacing:0}
-.edge b,.edge-row b,#edge b{font-weight:500!important}
 @media (min-width:1024px){
   .ctas>div{max-width:1280px;margin-inline:auto;padding-inline:40px;text-align:left;align-items:flex-start}
   .ctas .ctah{text-align:left;margin-inline:0}
@@ -3928,6 +3919,3 @@ html[lang^="zh"] .edge-h,html[lang^="zh"] .tsh3,html[lang^="zh"] .t28,html[lang^
   .hero .hbot{left:max(40px,calc(50% - 600px));right:max(40px,calc(50% - 600px))}
 }
 @media (min-width:1024px){.ctas.ctas{padding-left:0!important;padding-right:0!important}}
-/* Dec 2: the sans headline is wider than the serif it replaced, and on a phone it wrapped to four lines. Sized so each
-   sentence keeps its own line down to 360px (English); Chinese keeps its size. */
-@media (max-width:767px){html:not([lang^="zh"]) .hero h1{font-size:min(8.6vw,36px)!important;line-height:1.08!important}}

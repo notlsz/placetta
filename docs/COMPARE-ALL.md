@@ -398,10 +398,11 @@ typeface at one weight, 1200px of content, every section on the same left edge, 
 (heading, one line, the product). Ours had serif headings at weight 300, the hero's words 56px right of every other
 section, three stage colours, two rows of big numbers, and four of five capability panels behind tabs.
 
-Changed: sans headings at 500; 1200px content with 40px margins, the hero, brand row, nav bar and closing section on
+Changed: 1200px content with 40px margins, the hero, brand row, nav bar and closing section on
 that edge; one stage colour; the second numbers row hidden; the tabs opened; a new panel, "More than permits", with a
 card each for visas, the licenses that take a specialist, and suppliers, each showing what is verified and what isn't.
-Kept from ours: the problem first, the photo hero with the plan form, the customers, the price.
+The sans headings shipped for an hour and came back out the same day (the founder: "use font from earlier not new
+font"): the serif at 300 stays. Kept from ours: the problem first, the photo hero with the plan form, the customers, the price.
 
 Not done: the "Watch Odelia" video's beige frame is in the video file itself and needs a re-render; the page is about
 10,300px on a desktop, longer than theirs (9,000px).
