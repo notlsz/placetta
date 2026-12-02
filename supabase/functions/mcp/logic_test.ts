@@ -62,13 +62,13 @@ const call = (name: string, args: Record<string, unknown>, id = 1) => ({ jsonrpc
 const json = async (r: Response) => await r.json() as { result?: Record<string, unknown>; error?: { code: number; message: string; data?: unknown } };
 const structured = async (r: Response) => (await json(r)).result as { structuredContent: Record<string, unknown>; isError: boolean; content: { text: string }[] };
 
-Deno.test("Placetta's own MCP client connects (initialize, 2025-11-25), lists the eight read-only tools and reads its workspace", async () => {
+Deno.test("Placetta's own MCP client connects (initialize, 2025-11-25), lists the ten read-only tools and reads its workspace", async () => {
   const s = server();
   const c = new McpClient({ url: s.URL_, net: s.net, token: () => Promise.resolve(KEY_A) });
   await c.connect();
   assertEquals([c.protocol, c.session, c.stateless, (c.serverInfo as { name: string }).name], ["2025-11-25", null, false, "placetta"]);
   const tools = await c.listTools();
-  assertEquals(tools.map((t) => t.name), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "status_timeline", "store_readiness", "upcoming_deadlines"]);
+  assertEquals(tools.map((t) => t.name), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "regulated_license", "status_timeline", "store_readiness", "upcoming_deadlines", "visa_routes"]);
   assert(tools.every((t) => t.read_only), "every tool is annotated read only");
   const r = await c.callTool("compliance_status", {});
   assert(!r.is_error && /Flushing, Main St/.test(r.text) && /Upload the landlord's consent/.test(r.text) && !/Oakland/.test(r.text), r.text);
@@ -126,7 +126,7 @@ Deno.test("cross-tenant: workspace A's token never reads workspace B, whatever t
 Deno.test("scopes, argument checks, rate limits, origins, and every call audited", async () => {
   const s = server();
   const list = await json(await s.post({ jsonrpc: "2.0", id: 1, method: "tools/list" }, auth(KEY_PLAN)));
-  assertEquals((list.result!.tools as { name: string }[]).map((t) => t.name), ["plan_preview"]);
+  assertEquals((list.result!.tools as { name: string }[]).map((t) => t.name), ["plan_preview", "regulated_license", "visa_routes"]);
   const denied = await json(await s.post(call("filing_status", {}), auth(KEY_PLAN)));
   assert(denied.error?.code === -32602 && /scope/.test(denied.error.message), JSON.stringify(denied));
   const bad = await structured(await s.post(call("upcoming_deadlines", { days: "30" }), auth(KEY_A)));

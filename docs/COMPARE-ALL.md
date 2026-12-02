@@ -378,5 +378,16 @@ None of them shows where a regulated fact came from. That stays Placetta's edge 
 - On a phone, a row's button sits on the row's first line. It used to fall under the row and off the left edge.
 
 Score for Home against the eight: 9 for clean, 9 for capable (one tap to approve, upload or ask), accuracy unchanged
-by this pass. Not yet at their level: the Work tab's job cards still carry up to seven controls each.
+by this pass. The Work tab's job cards were next: at rest a card now shows the step it is on, what it needs and the
+one button that moves it; the other steps, stop, ask a person, how she checks, who has it, comments and the replay open
+with Details (seven controls down to two).
+
+### AI agents as customers (Dec 2)
+
+The founder: "allow AI agents like Instinct, Anthropic, Perplexity, OpenAI and Grok Bot to use our platform?" They
+already can: Placetta runs its own MCP server with OAuth (`supabase/functions/mcp`, `docs/MCP_SERVER.md`), and
+`site/llms.txt`, `agents.txt`, `openapi.json` and `.well-known/mcp.json` tell an agent where it is. Added Dec 2: two
+tools any connected agent can call, `visa_routes` and `regulated_license`, both answered from the sourced libraries (10
+tools, all read-only). Not done, and the founder's step: submitting the listing to Claude's connector directory and
+as a ChatGPT app (`docs/mcp/DIRECTORIES.md`). No agent can file, pay or send through it; those stay with the owner's yes.
 

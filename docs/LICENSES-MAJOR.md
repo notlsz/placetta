@@ -38,11 +38,19 @@ specialist should review a license like this before it is filed.
 - "Automate the entire flow" is not true for any of these yet. What is true: the rule, who needs it, the agency and
   the source, answered instantly, and a job she prepares and tracks with every step waiting for a yes.
 
+## Suppliers and buyers
+
+Not a library: there is no official list of the world's suppliers to quote. In an account with research on, Odelia
+searches the web and returns a short list, each with the company's own website and what she could not confirm, and
+drafts the first inquiry for approval (`src/live.ts`, the rule that starts "Suppliers, vendors"). She names only
+companies whose page she opened in that turn. The sample workspace has no web and names none. Untested against live
+searches: the first real runs need reading.
+
 ## America.gov
 
 Read in a browser on 2026-12-02 (it refuses automated readers). It answers questions from official federal, state
-and local sites, free, with no sign-in. Its home page shows no API or terms for programmatic use, so Placetta does not
-call it from the product. Use today: research by hand in the browser. Sending a customer's general government question
+and local sites, free, with no sign-in. Its terms forbid automated tools and there is no API for outside developers, so Placetta does not
+call it from the product. Its content is public domain, so what is read there by hand can go into the library. Use today: research by hand in the browser. Sending a customer's general government question
 there (a passport, Medicare) is a product decision still open.
 
 ## Adding one

@@ -8,6 +8,8 @@ import { readiness } from "./stores.ts";
 import { previewPlan, stateOf } from "./plan/preview";
 import { normalizeState } from "./core";
 import { appealById, daysLeft, NOT_A_LAW_FIRM, ROUTE_NAME } from "./appeals/index";
+import { countryOf, visaAnswer } from "./visas";
+import { MAJOR, majorAnswer } from "./licenses";
 
 export type Scope = "status" | "deadlines" | "readiness" | "plan" | "filings";
 export const SCOPES: Scope[] = ["status", "deadlines", "readiness", "plan", "filings"];
@@ -30,6 +32,8 @@ const OUT: Record<string, unknown> = {
   upcoming_deadlines: obj({ as_of: { type: "string" }, days: { type: "integer" }, total: { type: "integer" }, deadlines: arr, next_cursor: { type: "string" } }),
   store_readiness: obj({ as_of: { type: "string" }, stores: arr }),
   plan_preview: obj({ business: { type: "string" }, place: { type: "string" }, total_known_fees_usd: { type: "number" }, fees_that_vary: { type: "boolean" }, permits_with_fees_that_vary: { type: "integer" }, permits: arr, note: { type: "string" } }),
+  visa_routes: obj({ country: { type: "string" }, purpose: { type: "string" }, covered: { type: "boolean" }, routes: arr, answer: { type: "string" }, sources: arr, note: { type: "string" } }),
+  regulated_license: obj({ covered: { type: "boolean" }, license: { type: "string" }, agency: { type: "string" }, answer: { type: "string" }, not_covered_yet: { type: "string" }, sources: arr, known: arr, note: { type: "string" } }),
   filing_status: obj({ as_of: { type: "string" }, which: { type: "string" }, total: { type: "integer" }, filings: arr, next_cursor: { type: "string" } }),
   status_timeline: obj({ as_of: { type: "string" }, total: { type: "integer" }, filings: arr, next_cursor: { type: "string" } }),
   appeals: obj({ as_of: { type: "string" }, total: { type: "integer" }, appeals: arr, note: { type: "string" } }),
@@ -50,6 +54,12 @@ export const TOOLS = [
   { name: "plan_preview", scope: "plan" as Scope, title: "Permit plan preview",
     description: "The licenses and permits a kind of business usually needs in a US city, from Placetta's registry of official sources: agency, level, fees and typical time, each with its source. A preview to check against the agency, not legal advice.",
     inputSchema: { type: "object", properties: { business: { type: "string", maxLength: 120, description: "What the business is, e.g. 'bubble tea shop'" }, place: { type: "string", maxLength: 120, description: "City and state, e.g. 'Flushing, NY'" }, opening: { type: "string", description: "Planned opening date, YYYY-MM-DD (optional)" }, lang }, required: ["business", "place"], additionalProperties: false } },
+  { name: "visa_routes", scope: "plan" as Scope, title: "Visa routes for an employee or a trip",
+    description: "The work visa routes (purpose work) or visitor routes (purpose visit) for a country, from Placetta's library: each route is stated by a sentence quoted from the government's own page or law and re-read nightly. A country that isn't verified says so; nothing is stated from memory. What the official sources say, not legal advice.",
+    inputSchema: { type: "object", properties: { country: { type: "string", maxLength: 80, description: "Where the person will work or travel, e.g. 'Germany'" }, nationality: { type: "string", maxLength: 80, description: "Their nationality, e.g. 'Indian' (optional)" }, purpose: { type: "string", enum: ["work", "visit"] }, lang }, required: ["country"], additionalProperties: false } },
+  { name: "regulated_license", scope: "plan" as Scope, title: "High-cost regulated licenses",
+    description: "Whether a business needs a high-cost regulated license in the United States (a money transmitter, an FDA drug, device or food registration, DEA, firearms, alcohol, tobacco, defense trade), from Placetta's library: who needs it, the agency, the sentence from the Code of Federal Regulations, and what the entry does not cover yet (state licenses, product approvals). Not legal advice.",
+    inputSchema: { type: "object", properties: { question: { type: "string", maxLength: 200, description: "What the business does or the license asked about, e.g. 'money transmitter' or 'import wine'" }, lang }, required: ["question"], additionalProperties: false } },
   { name: "filing_status", scope: "filings" as Scope, title: "Filing status",
     description: "The filings Placetta's team submits for the business: status (requested, in progress, submitted, accepted, needs info, rejected), confirmation numbers and dates. open: only filings not yet decided (default); all: every filing.",
     inputSchema: { type: "object", properties: { which: { type: "string", enum: ["open", "all"] }, store_id: store, cursor, lang }, additionalProperties: false } },
@@ -120,6 +130,23 @@ export function runMcpTool(name: string, args: Record<string, unknown>, ctx: { w
   const w = normalizeState(ctx.workspace.name, (ctx.workspace.state ?? {}) as Partial<Workspace>);
   const today = ctx.today.slice(0, 10);
 
+  if (name === "visa_routes") {
+    const country = String(args.country ?? "").trim().slice(0, 80), nat = String(args.nationality ?? "").trim().slice(0, 80);
+    if (!country) throw new ToolError("country is required.");
+    const visit = args.purpose === "visit";
+    const v = visaAnswer(`${visit ? "Which visa for a business trip to" : "Which work visa to work in"} ${country}${nat ? ` for someone from ${nat}` : ""}?`, { today });
+    const note = L === "zh" ? "以上为官方来源的内容，并非法律意见。" : "What the official sources say. Not legal advice.";
+    if (!v || countryOf(country) !== v.country) return { country, purpose: visit ? "visit" : "work", covered: false, routes: [], answer: L === "zh" ? `尚未在政府官方来源核实“${country}”，因此不作陈述。` : `"${country}" isn't verified at a government source yet, so nothing is stated.`, sources: [], note };
+    return { country: v.country, purpose: v.purpose, covered: v.covered, routes: v.routes.map(id => ({ id })), answer: v.text[L], sources: v.sources.map(c => ({ title: c.title, url: c.url, quote: c.quote, read: c.read })), note };
+  }
+  if (name === "regulated_license") {
+    const q = String(args.question ?? "").trim().slice(0, 200);
+    if (!q) throw new ToolError("question is required.");
+    const m = majorAnswer(q, { today });
+    const known = MAJOR.map(x => ({ license: x.short, agency: x.agency.en })), note = L === "zh" ? "以上为法规原文的内容，并非法律意见。" : "What the regulation says. Not legal advice.";
+    if (!m) return { covered: false, answer: L === "zh" ? "这项牌照尚未在官方来源核实，因此不作陈述。" : "That license isn't verified at an official source yet, so nothing is stated.", sources: [], known, note };
+    return { covered: true, license: m.license.short, agency: t(m.license.agency), answer: m.text[L], not_covered_yet: m.license.notYet ? t(m.license.notYet) : "", sources: m.sources.map(c => ({ title: c.title, url: c.url, quote: c.quote, read: c.read })), known, note };
+  }
   if (name === "plan_preview") {
     const business = String(args.business ?? "").trim().slice(0, 120), place = String(args.place ?? "").trim().slice(0, 120);
     if (!business || !place) throw new ToolError("business and place are required.");

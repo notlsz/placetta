@@ -763,3 +763,18 @@ second-store script. The visa library existed, the instant lane and the model us
 **Rule.** When a new kind of question gets a library, every answerer reads it: the instant lane, the model's tool and
 the sample's scripts. A question the library owns is matched before any script that matches on a common word.
 
+## 2026-12-02: I called 42 fit findings "not mine" without reading them
+
+**What happened.** The fit check reported 42 findings after the Home change. I looked at the last six lines of its
+output, saw the review table, and reported them as someone else's. Read properly, none was in the review table: the
+chat's avatar was clipped by 2px at every width, the partner page's table made a phone scroll sideways, and the
+drawer's tab strip (meant to scroll) wasn't on the check's list of strips that may.
+
+**Why.** I read a tail of the output, not the findings file, and a check that had been failing for a while read as
+noise.
+
+**Rules.**
+- A failing check is read from its findings file, grouped by element, before anything is said about it.
+- A check that fails on main is fixed or its exception is written into the check the same day. A check nobody
+  expects to pass stops finding things.
+

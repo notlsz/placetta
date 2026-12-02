@@ -367,7 +367,7 @@
 .page.permits .apps-t .c-name > small:not(.c-team) { text-wrap: pretty; }
 /* Odelia's cloud on her first line, not a line of its own: the first line of her answer starts after it */
 .page.odelia .answer { padding-left: 36px; }
-.page.odelia .answer > .ans-bot { position: absolute; left: -2px; top: -2px; margin: 0; }
+.page.odelia .answer > .ans-bot { position: absolute; left: 0; top: -2px; margin: 0; } /* Dec 2: was left -2px, which the feed clipped by 2px */
 .settings .set-col > .sg:first-child + .sg { margin-top: 48px; }
 
 /* round 13: the approval reads like the agency's stamp, white with the seal in Placetta blue; Licenses' table shares
@@ -806,3 +806,8 @@
 .simple-home .hm-offers .idea-tx small { display: none; }
 .simple-home .hm-offers .idea { align-items: center; }
 .simple-home > .foot p:first-child:not(:only-child) { display: none; }
+
+/* ===== Dec 2: the Work tab's job card at rest: the step it is on, the one button, and Details for the rest. */
+.job .job-more { align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 13.5px; color: var(--ink3); cursor: pointer; }
+.job .job-more:hover { color: var(--ink); }
+.job.rest .job-steps { margin-bottom: 0; }

@@ -190,7 +190,7 @@ Deno.test("an MCP client signs in with OAuth and reads everything a Placetta wor
 
     type Tool = { name: string; annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean }; outputSchema?: unknown };
     const tools = (await client.listTools()).tools as Tool[];
-    assertEquals(tools.map((t) => t.name).sort(), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "status_timeline", "store_readiness", "upcoming_deadlines"]);
+    assertEquals(tools.map((t) => t.name).sort(), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "regulated_license", "status_timeline", "store_readiness", "upcoming_deadlines", "visa_routes"]);
     assert(tools.every((t) => t.annotations?.readOnlyHint === true && t.annotations?.destructiveHint === false && !!t.outputSchema), "every tool is read only, with an output schema");
     const call = async (name: string, args: Record<string, unknown> = {}) => {
       const r = await client.callTool({ name, arguments: args });
@@ -202,6 +202,12 @@ Deno.test("an MCP client signs in with OAuth and reads everything a Placetta wor
     assertEquals((await call("upcoming_deadlines", { days: 60 })).total, 1);
     assert(((await call("store_readiness", { store_id: "sanjose" })).stores as unknown[]).length === 1);
     assert(((await call("plan_preview", { business: "bubble tea shop", place: "Flushing, NY" })).permits as unknown[]).length > 0);
+    const visa = await call("visa_routes", { country: "Germany", purpose: "work" });
+    assert(visa.covered === true && (visa.sources as { quote: string }[]).every((x) => !!x.quote), "a verified country answers with quoted sources");
+    assertEquals((await call("visa_routes", { country: "Atlantis" })).covered, false, "an unverified country says so");
+    const lic = await call("regulated_license", { question: "money transmitter" });
+    assert(lic.covered === true && /state/i.test(String(lic.not_covered_yet)), "the federal step, and what it leaves out");
+    assertEquals((await call("regulated_license", { question: "a lemonade stand" })).covered, false);
     assertEquals(((await call("filing_status", { which: "all" })).filings as { confirmation_number: string }[])[0].confirmation_number, "PA-2026-1188");
     const tl = await call("status_timeline", { application_id: "health" });
     const ev = (tl.filings as { events: { kind: string; source: string; confidence?: number }[] }[])[0].events;

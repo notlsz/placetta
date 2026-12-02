@@ -21,7 +21,7 @@ submission is the step that lists Placetta; the Verified label is a separate, la
 | ChatGPT redirect: `https://chatgpt.com/connector_platform_oauth_redirect` with RFC 9207 `iss` | Apps SDK auth | `authorization_response_iss_parameter_supported: true`, `iss` on every response |
 | `resource` parameter honored | Apps SDK auth | Checked at authorize and bound to the code |
 | Token endpoint takes `application/x-www-form-urlencoded`; `invalid_grant` for a dead refresh token | Claude authentication | Yes, tested |
-| Every tool has `title` and `readOnlyHint` or `destructiveHint` | Claude submission | All 8: `title`, `readOnlyHint: true`, `destructiveHint: false` |
+| Every tool has `title` and `readOnlyHint` or `destructiveHint` | Claude submission | All 10: `title`, `readOnlyHint: true`, `destructiveHint: false` |
 | Structured output that matches each tool's `outputSchema` | MCP spec (tools, structured content); the official SDK client checks it | Every tool, checked by `inspector_test.ts` (it caught `plan_preview` returning a count for a boolean, fixed 2026-10-23) |
 | Per-tool `securitySchemes` | Apps SDK auth | `oauth2` with the tool's own scope |
 | Run every tool yourself, "either through MCP Inspector or as a custom connector in Claude" | Claude submission, step 8 | Locally: MCP Inspector CLI 2.10.0 and the SDK 1.32.1 client against the handler (2026-10-23). **Founder:** again against the deployed address, then in Claude as a custom connector |
