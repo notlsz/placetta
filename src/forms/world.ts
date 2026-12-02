@@ -11,7 +11,10 @@ import { MEXICO_FORMS } from "./mexico";
    own requirements live and saves what it learns as a skill. */
 
 export type Country = { code: string; en: string; zh: string; currency: string; names: RegExp };
-export type City = { code: string; country: string; state?: string; en: string; zh: string; aliases: string[]; guide?: boolean };
+/** guide: the library holds the city's own local steps, so a plan there counts as covered. page: the city has guide
+    pages built from the filings verified for it (national, state and any local ones the library holds) without that
+    claim; the pages say so, and a plan there still names whom Odelia confirms the rest with. */
+export type City = { code: string; country: string; state?: string; en: string; zh: string; aliases: string[]; guide?: boolean; page?: boolean };
 
 export const COUNTRIES: Country[] = [
   { code: "US", en: "United States", zh: "美国", currency: "USD", names: /united states|\busa\b|\bu\.s\.|美国/i },
@@ -268,6 +271,23 @@ export const CITIES: City[] = [
     .map(([en, zh, st]) => c("US-" + en.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6), "US", en, zh, [en.toLowerCase(), zh], false, st)),
 ];
 
+/* The cities with guide pages though the library doesn't hold every local step (City.page, 2026-12-01). Each has at
+   least three filings verified at the source that apply there. Left out on purpose: Edinburgh and Glasgow (the UK
+   steps here are England's: planning and fire law differ in Scotland), The Hague and Utrecht (the Dutch municipal
+   steps are written for Amsterdam and Rotterdam), Mecca and Medina (foreign ownership there has rules of its own). */
+const PAGE_CODES = new Set([
+  // China: the national steps, filed with each city's own market regulation, tax and fire offices
+  "CN-XIAMEN", "CN-QINGDA", "CN-DALIAN", "CN-CHANGS", "CN-ZHENGZ", "CN-SHENYA", "CN-HEFEI", "CN-FUZHOU", "CN-KUNMIN", "CN-NINGBO", "CN-DONGGU", "CN-FOSHAN", "CN-JINAN", "CN-HARBIN", "CN-CHANGC",
+  "CN-NANNIN", "CN-GUIYAN", "CN-NANCHA", "CN-SHIJIA", "CN-TAIYUA", "CN-WUXI", "CN-ZHUHAI", "CN-SANYA", "CN-HAIKOU", "CN-URUMQI", "CN-LANZHO", "CN-HOHHOT", "CN-WENZHO", "CN-YIWU", "CN-QUANZH",
+  // Europe: the national steps and the ones each council, mairie or comune runs under national rules
+  "GB-BIRMIN", "GB-LIVERP", "FR-MARSEI", "FR-NICEFR", "IT-NAPLES", "IT-TURIN", "IT-FLOREN", "IT-VENICE", "DE-COLOGN", "DE-STUTTG", "DE-DSSELD", "ES-VALENC", "ES-SEVILL", "BE-ANTWER", "PT-PORTO", "PL-KRAKW",
+  // Mexico and Turkey: the federal steps, and the state's where the library has them
+  "MX-TLC", "TR-IZMIR",
+  // United States: federal and state steps, with the city's or county's own where src/forms/beachhead.ts has them
+  "FRE", "TOR", "GLN", "SGB", "SMO", "SUG", "DUL", "HEN", "QCY", "US-SALTLA", "US-DETROI", "US-NASHVI", "US-CHARLO",
+]);
+for (const x of CITIES) if (!x.guide && PAGE_CODES.has(x.code)) x.page = true;
+
 /** US states beyond NY, CA and TX, by name and postal code. */
 export const STATES: { code: string; en: string; zh: string; names: RegExp }[] = [
   { code: "IL", en: "Illinois", zh: "伊利诺伊州", names: /illinois|,\s*il\b|伊利诺伊/i },
@@ -483,12 +503,16 @@ export const WORLD_FORMS: OfficialForm[] = [
 /* ------------------------------------------------------------------ where it is */
 
 export type Place = { codes: string[]; country?: Country; city?: City; known: boolean };
-const has = (text: string, alias: string) => /[a-z]/.test(alias) ? new RegExp(`(^|[^a-z])${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`, "i").test(text) : text.includes(alias);
+const HAS = new Map<string, RegExp | null>();
+const has = (text: string, alias: string) => { let re = HAS.get(alias); if (re === undefined) { re = /[a-z]/.test(alias) ? new RegExp(`(^|[^a-z])${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`, "i") : null; HAS.set(alias, re); } return re ? re.test(text) : text.includes(alias); };
 
 /** The countries, states and cities in a place, as the codes the steps use. known: a city with its own local steps. */
 /** Accents dropped, so "San José" and "Querétaro" match the library's "san jose" and "queretaro" (Chinese is unchanged). */
-export const unaccent = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+/** A place with its accents removed, and the letters that don't decompose folded too (ı, ø, ł, ß, æ), so "Kadıköy" and "kadikoy" read alike. */
+export const unaccent = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l").replace(/ß/g, "ss").replace(/[æÆ]/g, "ae");
 const US_STATE_CODE = /,\s*(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.?(\s+\d{5}(-\d{4})?)?\s*$/;
+const PLAIN = new Map<City, string[]>();
+const plainAliases = (x: City) => { let a = PLAIN.get(x); if (!a) { a = x.aliases.map(y => unaccent(y.toLowerCase())); PLAIN.set(x, a); } return a; };
 export function worldPlaces(place: string): Place {
   const where = unaccent(place);
   // a city's name is read from the place, not the street line ("2140 Dallas Pkwy, Plano, TX" is Plano)
@@ -501,7 +525,11 @@ export function worldPlaces(place: string): Place {
   const parts = w.split(",").map(s => s.trim()), named = parts.length >= 2 ? parts[parts.length - 2] : "";
   const lastSt = /^([a-z]{2})(\s+\d{5}(-\d{4})?)?$/.exec(parts[parts.length - 1] ?? "")?.[1]?.toUpperCase();
   // where two cities share a name (Guadalajara in Mexico and in Spain), the one whose country the place names wins
-  const hits = CITIES.filter(x => (!usState || x.country === "US") && x.aliases.some(a => has(w, a.toLowerCase())));
+  // A city's names are compared the way the place is read: accents off. (Until 2026-12-01 "Düsseldorf", "Kraków",
+  // "München" and "Århus" matched nothing and were planned as US addresses.) Where one name sits inside another
+  // (柏林 in 都柏林, 尼斯 in 威尼斯), the longest name that matches wins; ties keep the list's order.
+  const reach = (x: City) => { let n = 0; for (const a of plainAliases(x)) if (a.length > n && has(w, a)) n = a.length; return n; };
+  const hits = CITIES.filter(x => !usState || x.country === "US").map(x => [x, reach(x)] as const).filter(h => h[1] > 0).sort((a, b) => b[1] - a[1]).map(h => h[0]);
   const city = (named ? CITIES.find(x => x.country === "US" && x.en.toLowerCase() === named && (!lastSt || x.state === lastSt)) : undefined)
     ?? hits.find(x => x.country !== "US" && COUNTRIES.find(k => k.code === x.country)!.names.test(w)) ?? hits[0];
   const country = COUNTRIES.find(x => x.code === city?.country) ?? (usState ? undefined : COUNTRIES.find(x => x.code !== "US" && x.names.test(w)));

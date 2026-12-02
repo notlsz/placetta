@@ -8,6 +8,7 @@ import type { LicenseQuote, RejectionReason, SIMPLE, SimpleItem } from "../prici
 import { readSSE } from "../../supabase/functions/_shared/stream.ts";
 import { tempChat } from "../odeliaMemory/tempChat";
 import { humanToken, isCaptchaError } from "./human";
+import { planLink, withoutLink } from "./link";
 import type { Pushed } from "./runFeed";
 
 /* ------------------------------------------------------------------ *
@@ -131,7 +132,6 @@ type AuditRow = { id: number; client_id: string | null; actor: Audit["actor"] | 
 export const getSession = async () => (await supabase().auth.getSession()).data.session;
 /** What an email link brought: a session (invite, sign-in link, confirmation), a spent or expired link, or nothing. */
 export type LinkResult = { kind: "none" } | { kind: "session"; type: string } | { kind: "error"; code: string; message: string };
-const LINK_TYPES = ["invite", "magiclink", "signup", "email", "recovery", "email_change"] as const;
 /**
  * Redeems the sign-in an email link carries, before anything reads the session. The app signs in with PKCE, so the
  * library only handles ?code= links. Two other shapes arrive too:
@@ -147,36 +147,20 @@ let linkOnce: Promise<LinkResult> | null = null;
 export const linkFromUrl = (): Promise<LinkResult> => (linkOnce ??= readLink());
 async function readLink(): Promise<LinkResult> {
   if (PREVIEW || typeof window === "undefined") return { kind: "none" };
-  const q = new URLSearchParams(location.search);
-  const h = new URLSearchParams(location.hash.replace(/^#/, ""));
-  const strip = (keys: string[]) => {
-    keys.forEach(k => q.delete(k));
-    const rest = keys.some(k => h.has(k)) ? "" : location.hash;
-    history.replaceState(null, "", location.pathname + (q.toString() ? `?${q}` : "") + rest);
-  };
-  const hashKeys = ["access_token", "refresh_token", "expires_at", "expires_in", "token_type", "type", "provider_token", "provider_refresh_token", "error", "error_code", "error_description", "sb"];
-  const errCode = h.get("error_code") ?? q.get("error_code");
-  if (errCode) {
-    const message = (h.get("error_description") ?? q.get("error_description") ?? "").replace(/\+/g, " ");
-    strip([...hashKeys, "error", "error_code", "error_description"]);
-    return { kind: "error", code: errCode, message };
-  }
-  const th = q.get("token_hash"), tt = q.get("type");
-  if (th && tt && (LINK_TYPES as readonly string[]).includes(tt)) {
-    const { error } = await supabase().auth.verifyOtp({ token_hash: th, type: tt as (typeof LINK_TYPES)[number] });
-    strip(["token_hash", "type"]);
+  const plan = planLink(location.search, location.hash);   // src/cloud/link.ts: every shape a link can take
+  if (plan.do === "none") return { kind: "none" };
+  const strip = () => history.replaceState(null, "", withoutLink(location.pathname, location.search, location.hash, plan.strip));
+  if (plan.do === "error") { strip(); return { kind: "error", code: plan.code, message: plan.message }; }
+  if (plan.do === "verify") {
+    const { error } = await supabase().auth.verifyOtp({ token_hash: plan.token_hash, type: plan.type });
+    strip();
     if (error) return { kind: "error", code: error.code ?? "otp_expired", message: error.message ?? "" };
-    return { kind: "session", type: tt };
+    return { kind: "session", type: plan.type };
   }
-  const at = h.get("access_token"), rt = h.get("refresh_token");
-  if (at && rt) {
-    const type = h.get("type") ?? "magiclink";
-    const { error } = await supabase().auth.setSession({ access_token: at, refresh_token: rt });
-    strip(hashKeys);
-    if (error) return { kind: "error", code: error.code ?? "bad_link", message: error.message ?? "" };
-    return { kind: "session", type };
-  }
-  return { kind: "none" };
+  const { error } = await supabase().auth.setSession({ access_token: plan.access_token, refresh_token: plan.refresh_token });
+  strip();
+  if (error) return { kind: "error", code: error.code ?? "bad_link", message: error.message ?? "" };
+  return { kind: "session", type: plan.type };
 }
 export const onAuth = (fn: (s: Session | null, event: string) => void) => supabase().auth.onAuthStateChange((e, s) => fn(s, e)).data.subscription;
 /** The human check's token for a Supabase Auth call (src/cloud/human.ts): nothing when the check is off. */
