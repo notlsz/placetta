@@ -1,6 +1,7 @@
 /* 繁體中文 (Traditional Chinese) everywhere: the site and the app write their Chinese once, in Simplified, and this turns
-   what's on screen into Traditional, with Taiwan's usual words (OpenCC's cn → twp: 软件 → 軟體, 登录 → 登入), when the reader
-   picks 繁. It works on any page with a language switch: next to every 中文 button it adds a 繁 one (and names the first
+   what's on screen into Traditional when the reader picks 繁: the same words, character for character, in the forms
+   Traditional readers use (OpenCC's cn → tw: 软件 → 軟件, 这里 → 這裡). Not Taiwan's own vocabulary (twp turned 软件 into
+   軟體 and 登录 into 登入): the founder wants one wording in both scripts (2026-12-01). It works on any page with a language switch: next to every 中文 button it adds a 繁 one (and names the first
    简), and while the page is in Chinese with 繁 chosen it converts every text node and label, including whatever the page
    draws later (a MutationObserver). It never touches what people type (inputs, text areas, editable text).
    The choice is kept in localStorage "placetta-zh-script" ("hant" or "hans"); the language itself stays "zh", so every
@@ -28,7 +29,7 @@
     if (conv) return Promise.resolve(conv);
     if (loading) return loading;
     loading = new Promise(function (ok, no) {
-      var go = function () { try { conv = window.OpenCC.Converter({ from: "cn", to: "twp" }); ok(conv); } catch (e) { no(e); } };
+      var go = function () { try { conv = window.OpenCC.Converter({ from: "cn", to: "tw" }); ok(conv); } catch (e) { no(e); } };
       if (window.OpenCC) return go();
       var s = document.createElement("script");
       s.src = (window.PLACETTA_HANT_BASE || "/") + "vendor/opencc-cn2t.js";

@@ -738,7 +738,7 @@
   },
   "url": "https://ag.utah.gov/wp-content/uploads/PRA102-UDAF-Form-Rev-07_2026.pdf",
   "pdf": "https://ag.utah.gov/wp-content/uploads/PRA102-UDAF-Form-Rev-07_2026.pdf",
-  "info": "https://ag.utah.gov/regulatory-services/manufactured-food/",
+  "info": "https://ag.utah.gov/regulatory-services/manufactured-food/manufactured-food-establishment-registration/",
   "fee": null,
   "feeNote": {
    "en": "$250 to $1,250, by the facility's square footage (Form PRA 102).",
@@ -831,9 +831,9 @@
    "zh": "犹他州在食品加工厂或食品仓库登记前对其布局进行的审查。"
   },
   "proof": {
-   "quote": "All prospective, converted, or remodeled food establishments must complete and submit a plan review application at least thirty (30) calendar days prior to operating.",
+   "quote": "All prospective, converted, remodeled food establishments, or changes of ownership must complete and submit a plan review application at least thirty (30) calendar days prior to operating.",
    "checked": "2026-10-28",
-   "read": "https://ag.utah.gov/regulatory-services/manufactured-food/"
+   "read": "https://ag.utah.gov/regulatory-services/manufactured-food/manufactured-food-establishment-registration/"
   }
  },
  {
@@ -859,11 +859,11 @@
   "method": "in_person",
   "order": 76,
   "how": {
-   "en": "UDAF completes the food establishment registration with you at the pre-operational inspection, after the plans are approved; every plan review and registration fee is paid before it's issued. Restaurants are permitted by the local health department instead.",
-   "zh": "图纸获批后，犹他州农业与食品厅在开业前检查时与您一起完成食品经营场所登记；所有图纸审查费和登记费须在发证前缴清。餐厅改由当地卫生部门发证。"
+   "en": "After UDAF approves the plans, its inspector checks the finished facility against them at a pre-operational inspection before you open; the plan review fee is paid first. Restaurants are permitted by the local health department instead.",
+   "zh": "图纸获犹他州农业与食品厅批准后，检查员会在开业前检查中核对建成的场所是否与图纸一致；图纸审查费须先缴清。餐厅改由当地卫生部门发证。"
   },
   "url": "https://ag.utah.gov/applications-and-payments/applications-for-new-licenses-permits-and-registrations/",
-  "info": "https://ag.utah.gov/regulatory-services/manufactured-food/",
+  "info": "https://ag.utah.gov/regulatory-services/manufactured-food/manufactured-food-establishment-registration/",
   "fee": null,
   "feeNote": {
    "en": "The agency's page doesn't state a fee; it confirms any fee when it takes the filing.",
@@ -941,9 +941,9 @@
    "zh": "在犹他州生产、分销或储存供应其他企业的食品的场所须办理的州登记。"
   },
   "proof": {
-   "quote": "An application for food establishment registration will be completed during the pre-operational inspection.",
+   "quote": "Once plans are approved, the establishment proceeds toward a pre-operational inspection.",
    "checked": "2026-10-28",
-   "read": "https://ag.utah.gov/regulatory-services/manufactured-food/"
+   "read": "https://ag.utah.gov/regulatory-services/manufactured-food/manufactured-food-establishment-registration/"
   }
  },
  {
