@@ -72,6 +72,10 @@ BROWSER_SEEN = {
     "https://www.immigration.govt.nz/visas/visitor-visa/": "2026-12-02",
     "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600": "2026-12-02",
     "https://www.iaa.govt.nz/for-migrants/who-can-give-advice/": "2026-12-02",
+    # money transmitter statutes (src/licenses/major.ts): both sites refuse automated readers; read in the founder's
+    # browser on 2026-12-02
+    "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=FIN&sectionNum=2030": "2026-12-02",
+    "https://www.nysenate.gov/legislation/laws/BNK/641": "2026-12-02",
     # the verification pass (src/forms/verify.ts, PB): the county clerks' fictitious business name pages, the Illinois
     # LLC Act on ilga.gov, and the California Health and Safety Code on leginfo
     "https://www.lavote.gov/home/county-clerk/fictitious-business-names/general-info": "2026-10-24",

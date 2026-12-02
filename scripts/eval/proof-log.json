@@ -17356,7 +17356,7 @@
   "checked": "2026-12-02",
   "method": "curl",
   "found": true,
-  "sha256": "1e431e7eea4b1288",
+  "sha256": "d0863e0e4c3737f1",
   "context": "nformation breadcrumb money services businesses money services businesses image a money services business that conducts currency exchange or money transmission activities as defined by chapter 152 of the texas finance code must be licensed by the department. however, a licensed money service business (msb) may appoint authorized delegat"
  },
  {
@@ -17398,6 +17398,25 @@
   "found": true,
   "sha256": "416c99b7bfbc930c",
   "context": "rson, regardless of the location of that person, its facilities, or its agents, shall receive, directly or indirectly and by any means, money or its equivalent for transmission from a person located in this state, unless that person receiving the money or its equivalent for transmission is a licensee, an authorized delegate of a licensee that is not itself required to be license"
+ },
+ {
+  "id": "major:us-ca-mt",
+  "read": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=FIN&sectionNum=2030",
+  "quote": "A person shall not engage in the business of money transmission in this state, or advertise, solicit, or hold itself out as providing money transmission in this state, unless the person is licensed or exempt from licensure under this division or is an agent of a person licensed or exempt from licensure under this division.",
+  "checked": "2026-12-02",
+  "method": "browser",
+  "found": true,
+  "note": "curl got 403; read in a browser on 2026-12-02"
+ },
+ {
+  "id": "major:us-ny-mt",
+  "read": "https://www.nysenate.gov/legislation/laws/BNK/641",
+  "quote": "No person shall engage in the business of selling or issuing checks, or engage in the business of receiving money for transmission or transmitting the same, without a license therefor obtained from the superintendent as provided in this article",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "499651f96cd8e17f",
+  "context": "il section 641 license banking (bnk) chapter 2, article 13-b § 641. license. 1. no person shall engage in the business of selling or issuing checks, or engage in the business of receiving money for transmission or transmitting the same, without a license therefor obtained from the superintendent as provided in this article, nor shall any person engage in such business as an agent, except as an agent o"
  },
  {
   "id": "major:hk-mso",

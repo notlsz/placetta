@@ -125,6 +125,18 @@ export const MAJOR: MajorLicense[] = [
     agency: B("Ohio Division of Financial Institutions", "俄亥俄州金融机构处"), url: "https://codes.ohio.gov/ohio-revised-code/section-1315.02",
     proof: { quote: "shall receive, directly or indirectly and by any means, money or its equivalent for transmission from a person located in this state, unless that person receiving the money or its equivalent for transmission is a licensee", read: "https://codes.ohio.gov/ohio-revised-code/section-1315.02" }, cite: "Ohio Revised Code 1315.02",
     asks: /money transmi|money services business|\bMSB\b|remittance|汇款|货币服务|资金转移/i },
+  // California was read in a browser (leginfo refuses automated readers), so the nightly re-read cannot see it and it
+  // stops being stated 90 days after the last browser read. New York's page answers the nightly reader.
+  { id: "us-ca-mt", country: "US", state: "CA", short: "California money transmitter license", name: B("California money transmitter license", "加利福尼亚州汇款业务牌照"),
+    who: B("Anyone in the business of transmitting money in California, on top of the federal registration.", "在加利福尼亚州从事汇款业务的任何人，须在联邦注册之外另行取得。"),
+    agency: B("California Department of Financial Protection and Innovation", "加利福尼亚州金融保护与创新部"), url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=FIN&sectionNum=2030",
+    proof: { quote: "A person shall not engage in the business of money transmission in this state, or advertise, solicit, or hold itself out as providing money transmission in this state, unless the person is licensed or exempt from licensure under this division or is an agent of a person licensed or exempt from licensure under this division.", read: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=FIN&sectionNum=2030" }, cite: "California Financial Code 2030",
+    asks: /money transmi|money services business|\bMSB\b|remittance|汇款|货币服务|资金转移/i },
+  { id: "us-ny-mt", country: "US", state: "NY", short: "New York money transmitter license", name: B("New York money transmitter license", "纽约州汇款业务牌照"),
+    who: B("Anyone in the business of receiving money for transmission or transmitting it in New York, on top of the federal registration.", "在纽约州从事收款代汇或汇款业务的任何人，须在联邦注册之外另行取得。"),
+    agency: B("New York State Department of Financial Services", "纽约州金融服务部"), url: "https://www.nysenate.gov/legislation/laws/BNK/641",
+    proof: { quote: "No person shall engage in the business of selling or issuing checks, or engage in the business of receiving money for transmission or transmitting the same, without a license therefor obtained from the superintendent as provided in this article", read: "https://www.nysenate.gov/legislation/laws/BNK/641" }, cite: "New York Banking Law 641",
+    asks: /money transmi|money services business|\bMSB\b|remittance|汇款|货币服务|资金转移/i },
   // Hong Kong, first read 2026-12-02 on the regulators' own pages
   { id: "hk-mso", country: "HK", short: "Money service operator licence", name: B("Money service operator licence (remittance and money changing)", "金钱服务经营者牌照（汇款及货币兑换）"),
     who: B("Anyone who wishes to operate a remittance or money changing service in Hong Kong.", "任何拟在香港经营汇款或货币兑换服务的人。"),
@@ -147,7 +159,7 @@ export const MAJOR: MajorLicense[] = [
 
 /** A US state a question names, for the states the library holds. */
 export const MAJOR_STATE: [string, RegExp][] = [["FL", /florida|佛罗里达/i], ["TX", /texas|得克萨斯|德克萨斯|德州/i], ["WA", /washington state|state of washington|\bseattle\b|华盛顿州|西雅图/i],
-  ["MN", /minnesota|明尼苏达/i], ["NV", /nevada|内华达/i], ["OH", /\bohio\b|俄亥俄/i]];
+  ["CA", /california|加利福尼亚|加州/i], ["NY", /new york|纽约/i], ["MN", /minnesota|明尼苏达/i], ["NV", /nevada|内华达/i], ["OH", /\bohio\b|俄亥俄/i]];
 
 /** A country a question names. A question that names none is read as the business's home, the United States by default. */
 export const MAJOR_PLACE: [string, RegExp][] = [["HK", /hong kong|\bHK\b|香港/i]];
