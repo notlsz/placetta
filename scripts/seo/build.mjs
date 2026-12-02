@@ -113,12 +113,15 @@ function fillDiv(html, open, inner) {
   const s0 = at + open.length; return html.slice(0, s0) + inner + html.slice(closeOf(html, "div", s0));
 }
 /** Forms whose own requirement sentence was found on the official page (one log row per form: an id with no colon). */
+/** The latest day a license fact was read at its source. The visa library's sentences (ids "visa:…") are read on their
+ *  own days and don't move this date: the page says when the forms were last re-read, so it counts only them. */
+function lastFormRead(log) { return log.filter(r => !String(r.id).startsWith("visa:")).map(r => r.checked || "").sort().pop() || ""; }
 function provenForms(log) { return new Set(log.filter(r => r.found !== false && r.checked && !String(r.id).includes(":")).map(r => r.id)).size; }
 { // the proof band reads its form count and latest read day from the proof log, so the number on the page is the number on file
   const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8"));
   // forms, not facts: the log also holds each form's fee line, timeline and report ("id:fee", "kind:..."), and until
   // 2026-12-01 they were counted as forms, so the page said 1,302 forms when the library held 1,104
-  const forms = provenForms(log), day = log.map(r => r.checked || "").sort().pop() || "";
+  const forms = provenForms(log), day = lastFormRead(log);
   landing = landing.replace(/<div class="pfrow" id="pfRow"[^>]*>/, tag => setAttr(setAttr(tag, "data-forms", String(forms)), "data-read", day));
 }
 const en = k => T.en[k];
@@ -285,7 +288,7 @@ for (const [file, path, name] of SIMPLE) {
 const data = JSON.parse(readFileSync("site/guides/data.json", "utf8")), cov = data.coverage;
 const proofLog = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8"));
 const proven = provenForms(proofLog);
-const lastProof = proofLog.map(r => r.checked || "").sort().pop();
+const lastProof = lastFormRead(proofLog);
 const shellSrc = readFileSync("site/trust.html", "utf8");
 const shellHead = shellSrc.slice(0, shellSrc.indexOf('<main class="lw">')), shellFoot = shellSrc.slice(shellSrc.indexOf("</main>"));
 const faqA = (re, l) => { const f = FAQ.find(x => re.test(x[0][0])); return f ? f[1][l] : ""; };

@@ -723,3 +723,18 @@ flaw for every page not in UTF-8 (it used `Response.text()`, which always reads 
 only if the bytes are valid UTF-8, otherwise Windows-1252. A "sentence not found" on a page with replacement marks in
 it is a decoding fault, not a finding.
 
+## 2026-12-02: a visa reading moved the date the site gives for its forms, and CI went red
+
+**What happened.** A push that added visa sources turned CI red: three pages were "out of sync with npm run seo".
+The landing page's "forms last re-read" date is taken from the proof log, and the new visa readings carried a later
+day, so the generated pages wanted to say the forms were re-read on a day they were not.
+
+**Why.** The date was "the latest day anything in the log was read", which was the same thing as "the latest day a
+form was read" only while the log held nothing but forms. And I ran the page build before the last change to the log,
+not after it.
+
+**Rules.**
+- A number or date shown to visitors is computed from exactly the things it names. When a log gains a new kind of
+  entry, check every figure that reads the log.
+- After any change to `scripts/eval/proof-log.json`, run `npm run seo` and `npm run test:seo` before pushing.
+
