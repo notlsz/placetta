@@ -679,7 +679,17 @@ const CHANGES = [
   { d: "2026-12-01", url: "https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Signs.aspx", src: ["City of Dallas", "达拉斯市政府"],
     en: "Dallas raised its sign permit fee from $281 to $296. We corrected it the same day.", zh: "达拉斯把招牌许可费从 281 美元调到了 296 美元，我们当天已更正。" },
 ];
+/* the hero's three facts (Dec 1): each one checkable on the page it links to, the forms count and its day read from
+   the same proof log as the numbers further down (scripts/seo/build.mjs writes them on #pfRow) */
+function renderHeroTrust(){
+  const el = document.getElementById("hTrust"), pf = document.getElementById("pfRow"); if (!el) return;
+  const n = pf && +pf.dataset.forms ? Number(pf.dataset.forms).toLocaleString("en-US") : "", d = pf ? pfDay(pf.dataset.read) : "";
+  const ck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+  const items = [n && [t("htr.forms").replace("{n}", n).replace("{d}", d), "/editorial"], [t("htr.appr"), "/trust"], [t("htr.lang"), null]].filter(Boolean);
+  el.innerHTML = items.map(([x, href]) => `<li>${ck}${href ? `<a href="${href}">${esc(x)}</a>` : `<span>${esc(x)}</span>`}</li>`).join("");
+}
 function renderProof(){
+  renderHeroTrust();
   const chg = document.getElementById("pfChg"), c = CHANGES[0];
   if (chg && c) chg.innerHTML = `${esc(L() ? `${pfDay(c.d)}重读：` : `Re-read ${pfDay(c.d)}: `)}${esc(L() ? c.zh : c.en)} <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.src[L() ? 1 : 0])}</a>`;
   const el = document.getElementById("pfRow"); if (!el) return;
@@ -697,6 +707,8 @@ function renderProof(){
   el.innerHTML = items.map(([b, x]) => `<div role="listitem"><b>${esc(b)}</b><span>${x}</span></div>`).join("");
 }
 
+Object.assign(T.en, { "htr.aria": "Why owners trust it", "htr.forms": "{n} official forms, re-read on the agencies' pages {d}", "htr.appr": "Nothing filed or paid without your approval", "htr.lang": "Plans and filings in English and Chinese" });
+Object.assign(T.zh, { "htr.aria": "值得信赖的理由", "htr.forms": "{n} 张官方表格，{d}已在政府官网逐一重读", "htr.appr": "未经您批准，不提交、不付款", "htr.lang": "计划与申报中英双语" });
 /* ============ pricing, faq ============ */
 let PR_INT = "year";
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#prInt [data-int]"); if (!b || b.dataset.int === PR_INT) return; PR_INT = b.dataset.int; renderPrice(); });

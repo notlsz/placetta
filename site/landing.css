@@ -4075,3 +4075,21 @@ body #case .tq97:nth-child(4n+2){--tq-ink:var(--gs-d)}     /* brand blue */
 body #case .tq97:nth-child(4n+3){--tq-ink:var(--navy)}     /* brand navy */
 body #case .tq97:nth-child(4n+4){--tq-ink:var(--gs)}       /* brand sky blue */
 body #case .tq97r strong{color:var(--tq-ink)!important}
+
+/* ===== Dec 1: the hero film as it is (founder: "get rid of the filter, the video looks nicer", and flip it so the
+   shop's sign reads the right way round). No navy wash, blur or color filter over the film; the words keep a soft
+   shadow so they read on it. Three checkable facts sit under the form. */
+html body .hero>svg{display:none!important}
+html body .hero .hvid{filter:none!important;opacity:1!important;transform:scaleX(-1)!important}
+html body .hero::before,html body .hero::after{background:none!important;opacity:0!important}
+html body .hero h1,html body .hero .hsub,html body .hero .hsubm,html body .hero .hbot p{text-shadow:0 1px 2px rgba(0,0,0,.35),0 2px 24px rgba(0,0,0,.35)!important}
+html body .hero .htr{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+html body .hero .htr li{display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.4;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5),0 2px 16px rgba(0,0,0,.4)}
+html body .hero .htr svg{flex:none;color:#7FE0A8;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+html body .hero .htr a{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
+html body .hero .htr a:hover{text-decoration-color:#fff}
+@media (max-width:1023px){html body .hero .htr{align-items:center}html body .hero .htr li{font-size:13.5px}}
+html body .hero .hsub,html body .hero .hsubm{text-shadow:0 1px 2px rgba(0,0,0,.6),0 2px 18px rgba(0,0,0,.55),0 0 42px rgba(0,0,0,.35)!important}
+@media (max-width:767px){html body .hero .htr li:not(:nth-child(2)){display:none}html body .hero .htr{margin-top:0}}
+@media (min-width:768px) and (max-width:1023px){html body .hero .htr{align-items:flex-start}}
+html body .hero h1{text-shadow:0 1px 3px rgba(0,0,0,.5),0 4px 30px rgba(0,0,0,.45),0 0 60px rgba(0,0,0,.3)!important}
