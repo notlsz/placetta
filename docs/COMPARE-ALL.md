@@ -407,3 +407,28 @@ font"): the serif at 300 stays. Kept from ours: the problem first, the photo her
 Not done: the "Watch Odelia" video's beige frame is in the video file itself and needs a re-render; the page is about
 10,300px on a desktop, longer than theirs (9,000px).
 
+### Scored against Anthropic's enterprise page and Grok Bot's product page (Dec 2)
+
+C = clear in 5 seconds, P = proof, S = product shown, CTA, Tr = trust. Ours and Grok Bot's were seen on screen;
+Anthropic's was read as text.
+
+| Page | C | P | S | CTA | Tr | Avg |
+|---|---:|---:|---:|---:|---:|---:|
+| Anthropic, Claude enterprise | 7 | 10 | 7 | 8 | 10 | 8.4 |
+| Placetta, after this pass | 9 | 6 | 9 | 8 | 7 | 7.8 |
+| Grok Bot, product page | 8 | 4 | 10 | 7 | 6 | 7.0 |
+
+Copied this pass: Grok Bot's three security cards and Anthropic's control list, as a section before pricing that
+states only what the Trust Center already states (approval, sources, encryption, staff second factor, no training on
+content, AI disclosure on calls) and says plainly there is no SOC 2 report yet. The four customer numbers are one ink.
+On a phone the tea house card is 833px (it was 1,317) and the page about 9,900px (it was 12,627).
+
+What code cannot lift, and who can:
+- Proof 6 to 9: measured results from named customers (Anthropic shows "40 hours to 2 minutes" beside a logo). The
+  first real filing gives the first number. Founder.
+- Trust 7 to 9: a SOC 2 report, and SSO, SCIM and roles live, not only built (docs/ENTERPRISE.md: "Nothing here is
+  live yet"). Founder setup.
+- CTA 8 to 9: a real demo booking in place of the mailto. Needs a calendar link.
+- Not added: "partnering with Anthropic" and "partnering with Nvidia". No agreement is on file; the page states only
+  what can be shown to a reporter who calls.
+

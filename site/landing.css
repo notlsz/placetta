@@ -3927,9 +3927,19 @@ html body .mbar .btn{border-radius:14px;min-height:44px}
 .sp-note{margin-top:12px}
 @media (max-width:767px){
   .sps .sp-steps,.sps .sp-cmp{display:none!important}
-  .sps .sp-row{min-height:0;padding-block:8px}
+  .sps .sp-row{min-height:0;padding-block:6px}
+  .sps .sp-rn small,.sps .sp-rs small,.sps .sp-id small{display:none}
+  .sps .sp-stage{padding:14px 10px}
+  .sps .sp-plan{padding-block:12px}
+  .sps .sp-rep{margin-block:8px}
+  .sps{padding-block:28px 36px}
   #teammate .fcv,#beyond .fcv{display:none}
   #portal .ptpanel,#monitor .mnstage{display:none}
   #teammate .fcard,#beyond .fcard{min-height:0;height:auto}
   #how .p95 + .p95{margin-top:40px!important}
 }
+
+/* ===== Dec 2: one ink for the four customer numbers (they were four colours), and the security section's note. */
+#case .tq97 .tq97r strong{color:var(--ink)!important}
+#security .fnote a{color:var(--gs-d);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:767px){#security .fcv{display:none}#security .fcard{min-height:0;height:auto}}
