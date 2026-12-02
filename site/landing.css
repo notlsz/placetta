@@ -4018,3 +4018,10 @@ html[lang^="zh"] .pt97c h3{font-family:var(--zhserif);font-weight:500;font-size:
   .pt97l{margin-bottom:0}
   .pt97c h3{align-self:end}
 }
+/* three partners (Dec 2): three equal cards on a laptop, stacked below it */
+.pt97l img.pt97gg{height:36px;margin-top:6px}
+@media (min-width:1024px){.pt97g{grid-template-columns:repeat(3,minmax(0,1fr))}.pt97c{padding:40px 36px 32px;min-height:420px}.pt97c h3{font-size:34px}html[lang^="zh"] .pt97c h3{font-size:30px}.pt97l img{height:26px}.pt97l img.pt97nv{height:36px}.pt97l img.pt97gg{height:32px}.pt97l span{font-size:26px}}
+@media (min-width:768px) and (max-width:1023px){.pt97g{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px}.pt97c{display:flex;grid-row:auto;min-height:0}.pt97l{margin-bottom:0}.pt97c h3{margin-top:56px;align-self:auto}}
+@media (max-width:767px){.pt97l img.pt97gg{height:28px}}
+/* partner headings break after "with" on every card, so the three read as one row */
+@media (min-width:1024px),(max-width:767px){html:not([lang^="zh"]) .pt97c h3{max-width:8.6em;text-wrap:wrap}}
