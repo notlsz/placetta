@@ -1,0 +1,95 @@
+/* The high-cost regulated licenses: the ones that take months and a specialist (a money transmitter, an FDA
+   registration, a firearms or alcohol permit). Same rule as the forms and visa libraries: a license is here only with
+   the sentence that states it and the address it was read at, and the nightly re-read checks every one
+   (scripts/eval/proof-dump.ts). What is not here is not known, and the answer says so.
+
+   First read 2026-12-02: the United States' federal layer, quoted from the Code of Federal Regulations on ecfr.gov.
+   The state layer (a money transmitter license in each state, a liquor license) is not in yet; each entry says what
+   it leaves out in `notYet`. */
+import { B, type Bi } from "../bi";
+
+export type MajorProof = { quote: string; read: string };
+export type MajorLicense = {
+  id: string; country: string; short: string; name: Bi;
+  /** Who needs it, in the source's terms. */
+  who: Bi; agency: Bi; url: string; proof: MajorProof;
+  more?: { text: Bi; proof: MajorProof }[];
+  /** What this entry does not cover yet, said to the person every time. */
+  notYet?: Bi;
+  /** The words a question uses for it. */
+  asks: RegExp;
+};
+
+const R = "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current";
+const cfr = (title: number, part: number, section: string) => ({ read: `${R}/title-${title}?part=${part}&section=${section}`, url: `https://www.ecfr.gov/current/title-${title}/section-${section}` });
+const FDA = B("U.S. Food and Drug Administration (FDA)", "美国食品药品监督管理局（FDA）");
+const TTB = B("Alcohol and Tobacco Tax and Trade Bureau (TTB)", "美国酒精和烟草税务贸易局（TTB）");
+
+const msb = cfr(31, 1022, "1022.380"), drug = cfr(21, 207, "207.17"), device = cfr(21, 807, "807.20"), food = cfr(21, 1, "1.225"), dea = cfr(21, 1301, "1301.11"),
+  ffl = cfr(27, 478, "478.41"), imp = cfr(27, 1, "1.20"), dsp = cfr(27, 19, "19.71"), brew = cfr(27, 25, "25.61"), tob = cfr(27, 40, "40.61"), ddtc = cfr(22, 122, "122.1");
+
+export const MAJOR: MajorLicense[] = [
+  { id: "us-msb", country: "US", short: "FinCEN MSB registration", name: B("Money services business registration (money transmitter, federal)", "货币服务企业注册（汇款业务，联邦层面）"),
+    who: B("A money services business, which includes a money transmitter, registers with FinCEN.", "货币服务企业（包括汇款机构）须向 FinCEN 注册。"),
+    agency: B("Financial Crimes Enforcement Network (FinCEN)", "美国金融犯罪执法网络（FinCEN）"), url: msb.url,
+    proof: { quote: "A money services business must be registered by filing such form as FinCEN may specify with FinCEN", read: msb.read },
+    more: [
+      { text: B("It is renewed for each registration period.", "每个注册期都须续期。"), proof: { quote: "A money services business must be registered for the initial registration period and each renewal period.", read: msb.read } },
+      { text: B("A change in ownership or more agents means registering again within 180 days.", "所有权变更或代理人增加后，须在 180 天内重新注册。"), proof: { quote: "The registration form must be filed not later than 180 days after such change in ownership, transfer of voting power or equity interests, or increase in agents.", read: msb.read } },
+    ],
+    notYet: B("Each state also licenses money transmitters under its own law. Those state licenses, their bonds and their fees are not verified here yet.", "各州还依本州法律对汇款业务发放牌照。各州牌照及其保证金和费用，这里尚未核实。"),
+    asks: /money transmi|money services business|\bMSB\b|remittance|fincen|汇款|货币服务|资金转移/i },
+  { id: "us-fda-drug", country: "US", short: "FDA drug establishment registration", name: B("Drug establishment registration", "药品生产场所注册"),
+    who: B("Manufacturers, repackers, relabelers and salvagers register each establishment, in the US or abroad, whose drugs are sold in or imported into the US.", "生产、分装、重新贴标和回收药品的企业，须为每个场所注册；产品销往或进口至美国的境外场所同样适用。"),
+    agency: FDA, url: drug.url,
+    proof: { quote: "all manufacturers, repackers, relabelers, and salvagers must register each domestic establishment that manufactures, repacks, relabels, or salvages a drug", read: drug.read },
+    notYet: B("Approval of the drug itself (an NDA, an ANDA, an OTC monograph) is a separate matter and is not covered here.", "药品本身的审批（NDA、ANDA、OTC 专论）另行办理，这里不涉及。"),
+    asks: /\bdrug (establishment|registration|manufactur)|pharmaceutical|fda.{0,20}drug|药品.{0,6}(注册|生产)|制药/i },
+  { id: "us-fda-device", country: "US", short: "FDA device registration and listing", name: B("Medical device establishment registration and listing", "医疗器械企业注册与产品列名"),
+    who: B("The owner or operator of an establishment that makes or processes a device for human use registers and lists its devices.", "生产或加工人用医疗器械的场所，其所有人或经营者须注册并列名产品。"),
+    agency: FDA, url: device.url,
+    proof: { quote: "who is engaged in the manufacture, preparation, propagation, compounding, assembly, or processing of a device intended for human use shall register and submit listing information for those devices in commercial distribution", read: device.read },
+    notYet: B("Clearance or approval of the device (a 510(k), a PMA) is separate and is not covered here.", "器械本身的上市许可（510(k)、PMA）另行办理，这里不涉及。"),
+    asks: /medical device|device (registration|listing|establishment)|510\(k\)|医疗器械/i },
+  { id: "us-fda-food", country: "US", short: "FDA food facility registration", name: B("Food facility registration", "食品设施注册"),
+    who: B("The owner, operator or agent in charge of a facility that makes, packs or holds food registers it.", "生产、包装或存放食品的设施，其所有人、经营者或负责人须注册。"),
+    agency: FDA, url: food.url,
+    proof: { quote: "If you are an owner, operator, or agent in charge of a domestic facility, you must register your facility whether or not the food from the facility enters interstate commerce.", read: food.read },
+    asks: /food facility registration|fda.{0,20}(food|registration)|\bfda\b|食品设施注册|FDA/i },
+  { id: "us-dea", country: "US", short: "DEA registration", name: B("Controlled substances registration", "管制药品注册"),
+    who: B("Anyone who manufactures, distributes, dispenses, imports or exports a controlled substance.", "生产、分销、调配、进口或出口管制药品的任何人。"),
+    agency: B("Drug Enforcement Administration (DEA)", "美国缉毒局（DEA）"), url: dea.url,
+    proof: { quote: "Every person who manufactures, distributes, dispenses, imports, or exports any controlled substance or who proposes to engage in the manufacture, distribution, dispensing, importation or exportation of any controlled substance shall obtain a registration", read: dea.read },
+    asks: /controlled substance|\bDEA\b|管制药品|管制物质/i },
+  { id: "us-ffl", country: "US", short: "Federal firearms license", name: B("Federal firearms license", "联邦枪支许可证"),
+    who: B("An importer or manufacturer of firearms or ammunition, or a dealer in firearms, before starting the business.", "枪支弹药的进口商、制造商或枪支经销商，须在开业前取得。"),
+    agency: B("Bureau of Alcohol, Tobacco, Firearms and Explosives (ATF)", "美国烟酒枪炮及爆炸物管理局（ATF）"), url: ffl.url,
+    proof: { quote: "Each person intending to engage in business as an importer or manufacturer of firearms or ammunition, or a dealer in firearms shall, before commencing such business, obtain the license required by this subpart", read: ffl.read },
+    asks: /firearm|\bFFL\b|ammunition|gun (shop|store|dealer)|枪支|弹药/i },
+  { id: "us-ttb-importer", country: "US", short: "TTB importer's basic permit", name: B("Basic permit to import alcohol", "酒类进口基本许可证"),
+    who: B("Anyone in the business of importing distilled spirits, wine or malt beverages into the US.", "从事向美国进口蒸馏酒、葡萄酒或麦芽饮料业务的任何人。"),
+    agency: TTB, url: imp.url,
+    proof: { quote: "No person, except pursuant to a basic permit issued under the Act, shall: ( a ) Engage in the business of importing into the United States distilled spirits, wine, or malt beverages", read: imp.read },
+    notYet: B("A state liquor license is separate and is not verified here yet.", "各州的酒类牌照另行办理，这里尚未核实。"),
+    asks: /import.{0,30}(alcohol|wine|spirits|beer|liquor|baijiu|sake)|(alcohol|wine|spirits|liquor).{0,30}import|basic permit|进口.{0,8}(酒|白酒|葡萄酒)|酒类进口/i },
+  { id: "us-ttb-dsp", country: "US", short: "Distilled spirits plant", name: B("Distilled spirits plant registration and permit", "蒸馏酒厂注册与许可"),
+    who: B("Anyone setting up a distilled spirits plant.", "设立蒸馏酒厂的任何人。"), agency: TTB, url: dsp.url,
+    proof: { quote: "In order to establish a distilled spirits plant, a person must register the plant with TTB and obtain an operating permit and/or a basic permit.", read: dsp.read },
+    asks: /distiller|distilled spirits plant|蒸馏酒厂|酿酒厂/i },
+  { id: "us-ttb-brewer", country: "US", short: "Brewer's Notice", name: B("Brewer's Notice (Form 5130.10)", "啤酒厂通知（5130.10 表）"),
+    who: B("Anyone starting business as a brewer, before the first brew.", "开办啤酒厂的任何人，须在开工前办理。"), agency: TTB, url: brew.url,
+    proof: { quote: "Each person must, before commencing business as a brewer, give notice on Form 5130.10.", read: brew.read },
+    asks: /brewer|brewery|啤酒厂|精酿/i },
+  { id: "us-ttb-tobacco", country: "US", short: "Tobacco manufacturer's permit", name: B("Permit to manufacture tobacco products", "烟草制品生产许可证"),
+    who: B("Every person who manufactures tobacco products.", "生产烟草制品的任何人。"), agency: TTB, url: tob.url,
+    proof: { quote: "every person who manufactures tobacco products must qualify for, and obtain, a permit as a manufacturer of tobacco products in accordance with the provisions of this part", read: tob.read },
+    asks: /tobacco|cigar|cigarette|烟草|卷烟|雪茄/i },
+  { id: "us-ddtc", country: "US", short: "DDTC registration", name: B("Defense trade registration (ITAR)", "国防贸易注册（ITAR）"),
+    who: B("Anyone in the US in the business of manufacturing, exporting or temporarily importing defense articles, or furnishing defense services.", "在美国从事国防物品制造、出口或临时进口，或提供国防服务的任何人。"),
+    agency: B("Directorate of Defense Trade Controls, U.S. Department of State", "美国国务院国防贸易管制局"), url: ddtc.url,
+    proof: { quote: "Any person who engages in the United States in the business of manufacturing or exporting or temporarily importing defense articles, or furnishing defense services, is required to register with the Directorate of Defense Trade Controls", read: ddtc.read },
+    asks: /\bITAR\b|defense (article|trade|service)|\bDDTC\b|国防物品|军品出口/i },
+];
+
+/** Every sentence the library rests on, for the nightly re-read. */
+export const MAJOR_SOURCES: { id: string; read: string; quote: string }[] = MAJOR.flatMap(m => [{ id: `major:${m.id}`, ...m.proof }, ...(m.more ?? []).map((x, i) => ({ id: `major:${m.id}:more${i + 1}`, ...x.proof }))]);

@@ -25,6 +25,7 @@ import { compareTable, daysSay, feesSay, openDoes, priceSay, readReplicateAsk, r
 export * from "./core";
 import { setApp, setCheck, addCheck, setField, addApp, addDoc, audit, dropApproval, addApproval, addTask, dropTask, addDeadline, dropDeadline, dropNudge, setFact, readyToFile, blockersSay, type P, type Step, type Request, type Reply, type Context, type AgentBackend } from "./core";
 import { asksVisa, countryOf, nationalityIn, purposeOf, visaAnswer, VISA_COUNTRIES, VISIT_COUNTRIES } from "./visas";
+import { majorAnswer } from "./licenses";
 let seq = 0;
 const all = (...fs: P[]): P => w => fs.reduce((acc, f) => f(acc), w);
 
@@ -601,6 +602,7 @@ const SCRIPTS: { match: { test(q: string): boolean }; plan: (ctx: Context, text:
   { match: /^run the playbook|^按手册/i, plan: runPlaybook },
   // a visa question is answered from the visa library, never from a script about stores ("another country" used to match "another" shop)
   { match: { test: asksVisa }, plan: (_ctx, text) => visa(text) },
+  { match: { test: (q: string) => !!majorAnswer(q) }, plan: (_ctx, text) => ({ steps: [S("searching", "Reading the regulation", "查阅法规原文")], reply: { text: majorAnswer(text)!.texts } }) },
   { match: /\b(what'?s|what is|anything|what'?s coming) due\b|\bdue (this|next) (week|month)\b|\bupcoming deadlines?\b|(本周|这周|下周|最近)[^。？?]{0,6}到期|有什么到期/i, plan: due },
   { match: /statement|biennial|llc-12|信息声明|申报/i, plan: prepareSoi },
   { match: /changed|county plan check|rule|notice|变化|规定|通知/i, plan: ruleChange },
@@ -883,7 +885,7 @@ function plan(req: Request, ctx: Context): Plan {
   if ("upload" in req) return upload(req.upload, ctx);
   if ("match" in req) return match(req.match.what, req.match.where);
   // the scripted jobs that start with their own words first, then a question about a requirement, then the rest
-  const own = SCRIPTS.slice(0, 7).find(s => s.match.test(req.text)) ?? PROMISES.find(s => s.match.test(req.text));
+  const own = SCRIPTS.slice(0, 8).find(s => s.match.test(req.text)) ?? PROMISES.find(s => s.match.test(req.text));
   if (own) return own.plan(ctx, req.text);
   // a question about this business's own permits, stores and dates: the workspace answers it before the forms library
   return fromWorkspace(ctx, req.text) ?? question(ctx, req.text) ?? SCRIPTS.find(s => s.match.test(req.text))?.plan(ctx, req.text) ?? named(req.text) ?? FALLBACK();

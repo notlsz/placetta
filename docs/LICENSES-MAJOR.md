@@ -1,0 +1,51 @@
+# High-cost regulated licenses
+
+Started 2026-12-02. The founder: "can we help with getting money transmitter license, FDA, other top 100 of the United
+States, Mexico, South America, European Union, United Kingdom, Canada's most expensive licenses."
+
+## What is in
+
+`src/licenses/major.ts`: 11 United States federal licenses, 13 sentences, each quoted from the Code of Federal
+Regulations on ecfr.gov and found there on 2026-12-02. The nightly re-read includes them.
+
+| License | Rule quoted |
+|---|---|
+| Money services business registration (money transmitter, federal) | 31 CFR 1022.380 |
+| FDA drug establishment registration | 21 CFR 207.17 |
+| FDA medical device registration and listing | 21 CFR 807.20 |
+| FDA food facility registration | 21 CFR 1.225 |
+| DEA controlled substances registration | 21 CFR 1301.11 |
+| Federal firearms license | 27 CFR 478.41 |
+| TTB basic permit to import alcohol | 27 CFR 1.20 |
+| Distilled spirits plant | 27 CFR 19.71 |
+| Brewer's Notice | 27 CFR 25.61 |
+| Tobacco manufacturer's permit | 27 CFR 40.61 |
+| Defense trade registration (ITAR) | 22 CFR 122.1 |
+
+A plain question ("Do I need a money transmitter license?") is answered from the library with no model call
+(`src/instantLane.ts`), in the sample workspace too. Each answer says what the entry leaves out and that a licensed
+specialist should review a license like this before it is filed.
+
+## What is not in, said plainly
+
+- **The state layer.** A money transmitter needs a license in each state it serves; a bar needs a state liquor
+  license. None of the state rules, bonds or fees is verified yet.
+- **Fees, timelines and net-worth or bond amounts** for every entry: no sentence quoted yet, so none is stated.
+- **The forms line by line** (FinCEN Form 107, FDA's FURLS screens, ATF Form 7). Odelia can prepare from the
+  business facts and track; she cannot yet fill these forms the way she fills the 1,028 mapped ones.
+- **Product approvals** (a drug's NDA, a device's 510(k)): a different job from registering the establishment.
+- **Mexico, South America, the EU, the UK, Canada, Hong Kong, Macau and mainland China.** Not started.
+- "Automate the entire flow" is not true for any of these yet. What is true: the rule, who needs it, the agency and
+  the source, answered instantly, and a job she prepares and tracks with every step waiting for a yes.
+
+## America.gov
+
+Read in a browser on 2026-12-02 (it refuses automated readers). It answers questions from official federal, state
+and local sites, free, with no sign-in. Its home page shows no API or terms for programmatic use, so Placetta does not
+call it from the product. Use today: research by hand in the browser. Sending a customer's general government question
+there (a passport, Medicare) is a product decision still open.
+
+## Adding one
+
+Same steps as `docs/VISAS.md`: the official page or law, the exact sentence, the reader, then `npm run test:lessons`
+(two "major license:" properties).

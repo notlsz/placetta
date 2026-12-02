@@ -17208,5 +17208,135 @@
   "method": "browser",
   "found": true,
   "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
+ },
+ {
+  "id": "major:us-msb",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-31?part=1022&section=1022.380",
+  "quote": "A money services business must be registered by filing such form as FinCEN may specify with FinCEN",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "d9591dbd658abc01",
+  "context": "e facts and circumstances. ( b) registration procedures — ( 1) in general. ( i) a money services business must be registered by filing such form as fincen may specify with fincen (or such other location as the form may specify). the information required by 3"
+ },
+ {
+  "id": "major:us-msb:more1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-31?part=1022&section=1022.380",
+  "quote": "A money services business must be registered for the initial registration period and each renewal period.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "d9591dbd658abc01",
+  "context": "he period specified in § 1010.430(d) of this chapter. ( 2) registration period. a money services business must be registered for the initial registration period and each renewal period. the initial registration period is the two-calendar-year period beginning with "
+ },
+ {
+  "id": "major:us-msb:more2",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-31?part=1022&section=1022.380",
+  "quote": "The registration form must be filed not later than 180 days after such change in ownership, transfer of voting power or equity interests, or increase in agents.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "d9591dbd658abc01",
+  "context": "n period, the money services business must be re-registered under this section. the registration form must be filed not later than 180 days after such change in ownership, transfer of voting power or equity interests, or increase in agents. the calendar year in which the change, transfer, or increase occurs is treated "
+ },
+ {
+  "id": "major:us-fda-drug",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=207&section=207.17",
+  "quote": "all manufacturers, repackers, relabelers, and salvagers must register each domestic establishment that manufactures, repacks, relabels, or salvages a drug",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "b7127e3ef471543c",
+  "context": " under section 510(g) of the federal food, drug, and cosmetic act or this part, all manufacturers, repackers, relabelers, and salvagers must register each domestic establishment that manufactures, repacks, relabels, or salvages a drug, or an animal feed bearing or containing a new animal drug, and each foreign es"
+ },
+ {
+  "id": "major:us-fda-device",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=807&section=807.20",
+  "quote": "who is engaged in the manufacture, preparation, propagation, compounding, assembly, or processing of a device intended for human use shall register and submit listing information for those devices in commercial distribution",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "3d2fa3572fd91d3e",
+  "context": "on 510(g) of the federal food, drug, and cosmetic act or subpart d of this part who is engaged in the manufacture, preparation, propagation, compounding, assembly, or processing of a device intended for human use shall register and submit listing information for those devices in commercial distribution, except that registration and listing information may be submitted by the paren"
+ },
+ {
+  "id": "major:us-fda-food",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.225",
+  "quote": "If you are an owner, operator, or agent in charge of a domestic facility, you must register your facility whether or not the food from the facility enters interstate commerce.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "d394731ec96230e2",
+  "context": "ates, unless your facility qualifies for one of the exemptions in § 1.226. ( b) if you are an owner, operator, or agent in charge of a domestic facility, you must register your facility whether or not the food from the facility enters interstate commerce. ( c) if you are the owner, operator, or agent in charge of a facility, you may "
+ },
+ {
+  "id": "major:us-dea",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1301&section=1301.11",
+  "quote": "Every person who manufactures, distributes, dispenses, imports, or exports any controlled substance or who proposes to engage in the manufacture, distribution, dispensing, importation or exportation of any controlled substance shall obtain a registration",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "77a9c5a199a5eceb",
+  "context": "f modification of registration authorizing activity as an online pharmacy. ( a) every person who manufactures, distributes, dispenses, imports, or exports any controlled substance or who proposes to engage in the manufacture, distribution, dispensing, importation or exportation of any controlled substance shall obtain a registration unless exempted by law or pursuant to §§ 1301.22 through 1301.26. except as pro"
+ },
+ {
+  "id": "major:us-ffl",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-27?part=478&section=478.41",
+  "quote": "Each person intending to engage in business as an importer or manufacturer of firearms or ammunition, or a dealer in firearms shall, before commencing such business, obtain the license required by this subpart",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "a8d59216c7a5d510",
+  "context": ", jan. 24, 2003, and atf-11f, 73 fr 57240, oct. 2, 2008. § 478.41 general. ( a) each person intending to engage in business as an importer or manufacturer of firearms or ammunition, or a dealer in firearms shall, before commencing such business, obtain the license required by this subpart for the business to be operated. each person who desires to obtain a license as"
+ },
+ {
+  "id": "major:us-ttb-importer",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-27?part=1&section=1.20",
+  "quote": "No person, except pursuant to a basic permit issued under the Act, shall: ( a ) Engage in the business of importing into the United States distilled spirits, wine, or malt beverages",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "855c8c389d8e40ab",
+  "context": "f part 1 appear by t.d. atf-416, 64 fr 49985, sept. 15, 1999. § 1.20 importers. no person, except pursuant to a basic permit issued under the act, shall: ( a) engage in the business of importing into the united states distilled spirits, wine, or malt beverages; or ( b) while so engaged, sell, offer or deliver for sale, contract to sell, o"
+ },
+ {
+  "id": "major:us-ttb-dsp",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-27?part=19&section=19.71",
+  "quote": "In order to establish a distilled spirits plant, a person must register the plant with TTB and obtain an operating permit and/or a basic permit.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "15b26fee5557f342",
+  "context": "essor of distilled spirits on the bonded premises of a distilled spirits plant. in order to establish a distilled spirits plant, a person must register the plant with ttb and obtain an operating permit and/or a basic permit. this subpart covers the requirements for registering a plant and obtaining an o"
+ },
+ {
+  "id": "major:us-ttb-brewer",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-27?part=25&section=25.61",
+  "quote": "Each person must, before commencing business as a brewer, give notice on Form 5130.10.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "a14d27102655b322",
+  "context": "ing all documents made part of that notice. ( b) brewer's notice, form 5130.10. each person must, before commencing business as a brewer, give notice on form 5130.10. each person continuing business as a brewer as provided in § 25.71 must give no"
+ },
+ {
+  "id": "major:us-ttb-tobacco",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-27?part=40&section=40.61",
+  "quote": "every person who manufactures tobacco products must qualify for, and obtain, a permit as a manufacturer of tobacco products in accordance with the provisions of this part",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "694bd4bd8e673c34",
+  "context": "n. ( a) general. except as otherwise provided in paragraph (b) of this section, every person who manufactures tobacco products must qualify for, and obtain, a permit as a manufacturer of tobacco products in accordance with the provisions of this part. ( b) exceptions. the following persons are not considered to be engaged in the"
+ },
+ {
+  "id": "major:us-ddtc",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-22?part=122&section=122.1",
+  "quote": "Any person who engages in the United States in the business of manufacturing or exporting or temporarily importing defense articles, or furnishing defense services, is required to register with the Directorate of Defense Trade Controls",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "8bc0286278ef2dcb",
+  "context": "istration: requirements, exemptions, and purpose. ( a) requirement to register. any person who engages in the united states in the business of manufacturing or exporting or temporarily importing defense articles, or furnishing defense services, is required to register with the directorate of defense trade controls under § 122.2. for the purpose of this subchapter, engaging in such a business "
  }
 ]

@@ -16,6 +16,7 @@ import type { Cite } from "./sources";
 import type { Workspace } from "./model";
 import { asksOwnStatus, ownStatus } from "./ownStatus";
 import { asksVisa, visaAnswer } from "./visas";
+import { asksMajor, majorAnswer } from "./licenses";
 
 /** kind: "about" her own description, "lookup" the library's answer, "status" the business's own standing. texts: the
  *  answer's paragraphs when it has more than one (text is the same words joined). */
@@ -83,6 +84,13 @@ export function instantLane(text: string, o: { home?: string; today?: string; fi
   if ((o.files ?? 0) > 0) return null;                            // something attached is for the model to read
   if (ABOUT.test(q)) return { kind: "about", text: ABOUT_SAY, sources: [], forms: [] };
   if (!oneQuestion(q) || WORK.test(q) || EVENT.test(q)) return null;
+  // A plain question about a high-cost regulated license (a money transmitter, an FDA registration): its sentence from
+  // the regulation, and what the library doesn't cover yet (src/licenses). Not a visa question that happens to name one.
+  if (asksMajor(q) && !asksVisa(q) && ASKS.test(q) && !MINE.test(q) && !asksOwnStatus(q) && !/\b(left|why|status)\b|还差|还需要|为什么|进度|怎么了/i.test(q)) {
+    let m: ReturnType<typeof majorAnswer> = null;
+    try { m = majorAnswer(q, { today: o.today }); } catch { return null; }
+    if (m) return { kind: "lookup", text: m.text, texts: m.texts, sources: m.sources, forms: [] };
+  }
   // A plain "which visa" question: the verified routes for that country, from the visa library alone (src/visas).
   // Anything with a condition in it (a denial, a family, a change of status), or a country with no verified route, is
   // the model's, which reads visa_options and says what isn't verified.

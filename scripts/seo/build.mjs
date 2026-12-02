@@ -115,7 +115,7 @@ function fillDiv(html, open, inner) {
 /** Forms whose own requirement sentence was found on the official page (one log row per form: an id with no colon). */
 /** The latest day a license fact was read at its source. The visa library's sentences (ids "visa:…") are read on their
  *  own days and don't move this date: the page says when the forms were last re-read, so it counts only them. */
-function lastFormRead(log) { return log.filter(r => !String(r.id).startsWith("visa:")).map(r => r.checked || "").sort().pop() || ""; }
+function lastFormRead(log) { return log.filter(r => !/^(visa|major):/.test(String(r.id))).map(r => r.checked || "").sort().pop() || ""; }
 function provenForms(log) { return new Set(log.filter(r => r.found !== false && r.checked && !String(r.id).includes(":")).map(r => r.id)).size; }
 { // the proof band reads its form count and latest read day from the proof log, so the number on the page is the number on file
   const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8"));

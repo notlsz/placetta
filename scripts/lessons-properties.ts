@@ -41,6 +41,7 @@ import { VISAS, VISA_SOURCES } from "../src/visas/routes";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, handling, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { proofCurrent } from "../src/plan/ask";
 import { __plansForRecording } from "../src/agent";
+import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
 import { isStat, statRun, statTone } from "../src/statusList";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
@@ -330,6 +331,11 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   forEvery("visa: where a country restricts immigration advice the case goes to a licensed partner, and no firm is claimed", VISA_COUNTRIES, c => {
     const restricted = !!adviserRule(c, T), h = handling(c, T);
     return (h.by === (restricted ? "partner" : "prepare") && (!restricted || /No firm is named yet/.test(h.text.en))) || `${c}: handled by ${h.by}`; });
+  forEvery("major license: every one is stated by a sentence seen at its source, in both languages, and says what it leaves out", MAJOR, m => {
+    const a = majorAnswer(`Do I need a ${m.short}?`, { today: new Date().toISOString().slice(0, 10) }) ?? majorAnswer(m.name.en, { today: new Date().toISOString().slice(0, 10) });
+    return (!!MAJOR_SOURCES.find(x => x.id === `major:${m.id}`) && /^https:\/\/www\.ecfr\.gov\//.test(m.proof.read) && !!m.name.zh && !!m.who.zh && m.asks.test(m.short)
+      && !!a && a.sources.every(c => !!c.quote && !!c.read) && (!m.notYet || a.text.en.includes(m.notYet.en)) && /not a lawyer/.test(a.text.en)) || m.id; });
+  forEvery("major license: a sentence older than the proof window is not stated", MAJOR, m => majorAnswer(m.short, { today: "2031-01-01" }) === null || m.id);
   // Dec 2: the sample's scripted agent answered "we're hiring someone from another country" with the Fremont shop
   // ("another" matched a script about a second store). A visa question is the visa library's, in every wording.
   const visaAsks = [
