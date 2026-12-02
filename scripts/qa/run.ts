@@ -12,6 +12,7 @@ import { FORMS } from "../../src/forms/registry";
 import { applySafeFee, sweepFinding, type Finding, type Proofed } from "../../src/qa/sweep";
 import { checkFixture } from "../../src/qa/mutate";
 import { GUARDRAIL } from "../../src/economics";
+import { speedSources } from "../../src/forms/speed";
 
 const arg = (k: string) => process.argv.includes(k);
 const num = (k: string, d: number) => { const i = process.argv.indexOf(k); return i >= 0 ? Number(process.argv[i + 1]) || d : d; };
@@ -34,9 +35,21 @@ async function pool<T>(items: T[], n: number, f: (x: T) => Promise<void>) {
 if (all || arg("--sweep")) {
   const limit = num("--limit", 100000);
   // each proof against the page it was read from (PDFs are only checked to be there: their words aren't parsed here)
-  const proofs: Proofed[] = Object.entries(PROOF).map(([id, p]) => ({ id, url: p.read, quote: p.quote, checked: p.checked })).slice(0, limit);
-  // each form's own page with its published fee
-  const fees: Proofed[] = FORMS.filter(f => f.fee != null && f.fee > 0 && /^https:\/\//.test(f.info) && (f.currency ?? "USD") === "USD").map(f => ({ id: f.id, url: f.info, quote: "", checked: today, fee: f.fee })).slice(0, limit);
+  // Every proof the library holds, not only the table in src/forms/proof.ts: a form's own proof (the ones written beside
+  // the form, and an entity filing's fee line), and every other fact with a source (how long it takes, an expedite
+  // tier, a report and its fee, who may be the agent). Until 2026-12-01 only the table was swept, so a fee proved on
+  // a fee schedule was compared with whatever amounts the form's own page happened to show.
+  const seen = new Set<string>();
+  const once = (x: Proofed) => { const k = `${x.url}\n${x.quote}`; if (seen.has(k) || !/^https?:\/\//.test(x.url)) return false; seen.add(k); return true; };
+  const proofs: Proofed[] = [
+    ...Object.entries(PROOF).map(([id, p]) => ({ id, url: p.read, quote: p.quote, checked: p.checked })),
+    ...FORMS.filter(f => f.proof).map(f => ({ id: f.id, url: f.proof!.read, quote: f.proof!.quote, checked: f.proof!.checked })),
+    ...speedSources(FORMS).map(x => ({ id: x.id, url: x.read, quote: x.quote, checked: today })),
+  ].filter(once).slice(0, limit);
+  // Each form's own page with its published fee, when no quote already states that fee: a fee its own proof or its fee
+  // source quotes ("$75;") is checked above, as words on the page they were read from.
+  const quoted = (f: (typeof FORMS)[number]) => [f.proof?.quote, f.entity?.feeSource?.quote].some(q => q && new RegExp(`\\$\\s?${String(f.fee).replace(".", "\\.")}(?![\\d])`).test(q.replace(/,/g, "")));
+  const fees: Proofed[] = FORMS.filter(f => f.fee != null && f.fee > 0 && /^https:\/\//.test(f.info) && (f.currency ?? "USD") === "USD" && !quoted(f)).map(f => ({ id: f.id, url: f.info, quote: "", checked: today, fee: f.fee, noted: !!f.feeNote || !!f.entity?.feeSource })).slice(0, limit);
   const cache = new Map<string, Promise<{ status: number; text: string }>>();
   const get = (u: string) => { if (!cache.has(u)) cache.set(u, page(u)); return cache.get(u)!; };
   await pool([...proofs, ...fees], 6, async p => {
@@ -80,6 +93,9 @@ if (arg("--fix")) {
 writeFileSync("qa-findings.json", JSON.stringify({ date: today, findings }, null, 2) + "\n");
 const by = (s: string) => findings.filter(f => f.severity === s).length;
 console.log(`findings: ${by("high")} high, ${by("medium")} medium, ${by("low")} low`);
+// what to fix, in the log itself: the artifact needs a sign-in, the log doesn't, and a red run nobody can read is a
+// run nobody reads (39 nights, docs/LESSONS.md 2026-12-01)
+for (const f of findings.filter(x => x.severity !== "low")) console.log(`${f.severity.toUpperCase()} ${f.kind} ${f.subject}: ${f.repro}`);
 const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (url && key && findings.length) {
   for (let i = 0; i < findings.length; i += 400) {

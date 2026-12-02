@@ -11,7 +11,7 @@ on:
 concurrency:
   group: quality
   cancel-in-progress: false
-permissions: { contents: write, pull-requests: write }
+permissions: { contents: write, pull-requests: write, issues: write }
 jobs:
   quality:
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
@@ -42,7 +42,21 @@ jobs:
           git add src/forms
           git commit -m "Registry: fees changed on the agencies' own pages (nightly sweep)"
           git push origin "$branch"
-          gh pr create --draft --title "Registry fees from the nightly sweep" --body "Each change is a fee the form's own cited page now shows (qa-findings.json in the run's artifact lists the page and the day it was read). Review against the page before merging; nothing deploys until a person merges."
+          gh pr create --draft --title "Registry fees from the nightly sweep" --body "Each change is a fee the form's own cited page now shows (qa-findings.json in the run's artifact lists the page and the day it was read). Review against the page before merging; nothing deploys until a person merges." || echo "::warning::The fixes are on the branch $branch, but this repository doesn't let Actions open pull requests (Settings, Actions, General, Workflow permissions). Open it by hand."
+      # One open issue tracks the sweep, so a red night is read: opened or updated with what to fix (the same lines the
+      # log prints), closed when a night has no high finding. For 39 nights this job was red and said only "exit code 1".
+      - name: The "Quality sweep" issue
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}", RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }
+        run: |
+          [ -f qa-findings.json ] || exit 0
+          body=$(node -e 'const f=require("./qa-findings.json").findings.filter(x=>x.severity!=="low");console.log(f.length?f.map(x=>"- **"+x.severity+"** "+x.subject+": "+x.repro+"\n  "+x.fix).join("\n").slice(0,60000):"")')
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "Quality sweep in:title" --json number -q '.[0].number' || true)
+          if [ -z "$body" ]; then [ -n "$n" ] && gh issue close "$n" -R "$GITHUB_REPOSITORY" -c "Nothing to fix tonight: $RUN_URL"; exit 0; fi
+          body="What last night's re-read of the agencies' pages found ($RUN_URL). Fix each in the library with the new quote, page and date, then run npm run proof:read.
+
+          $body"
+          if [ -n "$n" ]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" -b "$body"; else gh issue create -R "$GITHUB_REPOSITORY" -t "Quality sweep: facts to re-read" -b "$body"; fi
       - name: Fail on a high finding
         if: steps.qa.outcome == 'failure'
         run: exit 1
