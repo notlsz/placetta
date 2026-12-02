@@ -3858,3 +3858,28 @@ html body .hero .hsub,html body .hero .hsubm{text-shadow:0 1px 2px rgba(0,0,0,.6
 @media (max-width:767px){html body .hero .htr li:not(:nth-child(2)){display:none}html body .hero .htr{margin-top:0}}
 @media (min-width:768px) and (max-width:1023px){html body .hero .htr{align-items:flex-start}}
 html body .hero h1{text-shadow:0 1px 3px rgba(0,0,0,.5),0 4px 30px rgba(0,0,0,.45),0 0 60px rgba(0,0,0,.3)!important}
+
+/* ===== Dec 1: liquid glass on the top bar and the hero's form (founder: "use liquid glass") =====
+   Clear glass: what is behind shows through, blurred and richer in color, with a bright rim along the top edge, a
+   faint glow inside and one soft shadow under it. No gradients. Over the film the glass is clear; over the page the
+   bar carries enough white for the ink to read on whatever scrolls beneath. (This replaces the solid bar of Nov:
+   "nothing behind shows through".) Corners are concentric: the bar's 18px and the form's 20px hold 12px and 14px
+   buttons at a 6px inset. */
+html body .hdr{background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;backdrop-filter:blur(22px) saturate(180%)!important;
+  border:1px solid rgba(255,255,255,.32)!important;border-radius:18px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.10),inset 0 0 18px rgba(255,255,255,.06),0 10px 30px -14px rgba(6,12,24,.45)!important}
+html body .hdr.light{background:rgba(255,255,255,.62)!important;border-color:rgba(255,255,255,.78)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(15,27,51,.04),0 0 0 1px rgba(15,27,51,.05),0 12px 32px -16px rgba(15,27,51,.30)!important}
+.menu-open .hdr.hdr.light{background:rgba(255,255,255,.98)!important}
+.menu-open .hdr.hdr:not(.light){background:rgba(15,27,51,.92)!important}
+html body .hdr .btn,html body .hdr .login{border-radius:12px}
+html body .hero .starter,html body .hero .starter:focus-within{background:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;backdrop-filter:blur(22px) saturate(180%)!important;
+  border:1px solid rgba(255,255,255,.36)!important;border-radius:20px!important;padding:6px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 20px rgba(255,255,255,.07),0 14px 36px -16px rgba(6,12,24,.5)!important}
+html body .hero .starter:focus-within{border-color:rgba(255,255,255,.72)!important}
+html body .hero .starter .btn,html body .hero .starter input{border-radius:14px!important}
+/* the "see it working" button beside the form on desktop is the same glass, so the two read as a pair */
+@media (min-width:1024px){html body .hero .stalt a{background:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;backdrop-filter:blur(22px) saturate(180%)!important;
+  border:1px solid rgba(255,255,255,.36)!important;border-radius:20px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 20px rgba(255,255,255,.07),0 14px 36px -16px rgba(6,12,24,.5)!important}
+  html body .hero .stalt a:hover{background:rgba(255,255,255,.22)!important}}

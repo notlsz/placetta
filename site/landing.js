@@ -662,7 +662,8 @@ function renderHeroTrust(){
   const el = document.getElementById("hTrust"), pf = document.getElementById("pfRow"); if (!el) return;
   const n = pf && +pf.dataset.forms ? Number(pf.dataset.forms).toLocaleString("en-US") : "", d = pf ? pfDay(pf.dataset.read) : "";
   const ck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
-  const items = [n && [t("htr.forms").replace("{n}", n).replace("{d}", d), "/editorial"], [t("htr.appr"), "/trust"], [t("htr.lang"), null]].filter(Boolean);
+  // the forms line is plain text (the founder, 2026-12-01: "make this not clickable")
+  const items = [n && [t("htr.forms").replace("{n}", n).replace("{d}", d), null], [t("htr.appr"), "/trust"], [t("htr.lang"), null]].filter(Boolean);
   el.innerHTML = items.map(([x, href]) => `<li>${ck}${href ? `<a href="${href}">${esc(x)}</a>` : `<span>${esc(x)}</span>`}</li>`).join("");
 }
 function renderProof(){
