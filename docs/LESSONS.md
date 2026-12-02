@@ -829,3 +829,20 @@ their names matched.
 **Rules.**
 - A word that has a verb and a noun is matched as both (`regist(?:er|ration)`), and every library entry is asked by
   its own short name in a property, so an entry that can't be reached fails before it ships.
+
+## 2026-12-02: Macau's own portal didn't count as a government site
+
+**What happened.** Testing the new licence playbooks, a licence read on `www.gov.kz` was refused as "not the
+government's site". So was `www.gov.mo`, Macau's portal, which the licence library already cites. Twenty-four more
+pages the libraries cite (Hong Kong's SFC, Germany's BAMF, France's service-public.fr, Austria's gv.at, Switzerland's
+admin.ch) failed the same check, so a filing link, an agency email or a distilled lesson pointing there was treated
+as unofficial.
+
+**Why.** The host check strips `www.` and then wanted a dot before `gov`, so a bare `gov.mo` never matched. And the
+list of known agency hosts was built from the US forms library only; the licence and visa libraries were added later
+and never fed it.
+
+**Rules.**
+- A country's bare second-level government domain (gov.mo, gob.mx, gouv.fr, go.jp) counts, with or without www.
+- Every library of official sources feeds the agency-host registry when it is added. A property checks that every
+  page any library cites passes the check.

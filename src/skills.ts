@@ -82,7 +82,7 @@ export const activeSkills = (w: Workspace) => allSkills(w).filter(s => s.on);
 
 /** The index the agent sees: one line a skill, like Claude's skill list. */
 export function skillIndex(w: Workspace): string {
-  return activeSkills(w).map(s => `- ${s.id}: ${s.name.en}. ${s.description.en}${s.uses ? ` (used ${s.uses}x)` : ""}${s.done?.length ? `, ${s.done.length} done checks` : ""}${s.files?.length ? `, ${s.files.length} files in its toolbox` : ""}${s.interviewed ? ", from the owner's own answers" : ""}`).join("\n");
+  return activeSkills(w).filter(s => s.kind !== "rule").map(s => `- ${s.id}: ${s.name.en}. ${s.description.en}${s.uses ? ` (used ${s.uses}x)` : ""}${s.done?.length ? `, ${s.done.length} done checks` : ""}${s.files?.length ? `, ${s.files.length} files in its toolbox` : ""}${s.interviewed ? ", from the owner's own answers" : ""}`).join("\n");
 }
 
 export const skillFor = (w: Workspace, key: string) => (w.skills ?? []).find(s => s.key === key && s.on);
@@ -148,3 +148,20 @@ export function learnForm(w: Workspace, a: Application, form: string, agency: Bi
     body, fills, uses: (old?.uses ?? 0) + 1, firstSteps: old?.firstSteps ?? steps, lastSteps: steps,
   })(w);
 }
+
+/** The rules Odelia made from her own mistakes. Every run reads all of them, newest first: a rule is a sentence or two,
+ *  and a rule that is only found when it seems relevant is a rule that gets missed. */
+export function rulesBrief(w: Workspace): string {
+  return (w.skills ?? []).filter(s => s.kind === "rule" && s.on).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 40)
+    .map(s => `- ${s.body.replace(/\s+/g, " ").slice(0, 300)}${s.applies && s.applies !== "all" ? ` (for ${s.applies})` : ""}`).join("\n");
+}
+
+const words = (s: string) => ` ${String(s ?? "").toLowerCase().normalize("NFKC").replace(/[^a-z0-9\u4e00-\u9fff]+/g, " ").trim()} `;
+/** The licences she researched here before for a place the question names: any part of the saved place ("Almaty,
+ *  Kazakhstan") found whole in the question. */
+export function savedLicenses(w: Workspace, q: string): Skill[] {
+  const t = words(q);
+  return (w.skills ?? []).filter(s => s.kind === "license" && s.on && !!s.place
+    && String(s.place).split(/[,，、/]/).map(p => words(p).trim()).some(p => (p.length >= 3 || /[\u4e00-\u9fff]{2}/.test(p)) && t.includes(` ${p} `))).slice(0, 6);
+}
+

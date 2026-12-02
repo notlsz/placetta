@@ -17,6 +17,7 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
+import { agencyUrlOk } from "../src/security/registry";
 import { readLine, CITIES, SELLS, KINDS } from "../src/plan/line";
 import { standing } from "../src/feed";
 import { todos } from "../src/doNext";
@@ -352,6 +353,10 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       }
       return true; });
     forEvery("major license: a sentence older than the proof window is not stated", MAJOR, m => majorAnswer(`${m.short}${whereOf(m)}`, { today: "2031-01-01" }) === null || m.id);
+    // Dec 2: www.gov.mo (and www.gov.kz) failed the government-host check: www. was stripped and the pattern wanted a dot
+    // before gov, so a licence Odelia read on Macau's own portal couldn't be saved. Every source the libraries cite counts.
+    forEvery("agency hosts: every page the licence and visa libraries cite counts as an agency's", [...MAJOR_SOURCES, ...VISA_SOURCES], x => agencyUrlOk(x.read) || x.read);
+    forEvery("agency hosts: a country's bare gov, gob or gouv domain counts, with or without www", ["gov.mo", "gov.kz", "gob.mx", "gouv.fr", "go.jp", "gov.hk"], d => (agencyUrlOk(`https://www.${d}/x`) && agencyUrlOk(`https://${d}/x`) && !agencyUrlOk(`https://not${d}/x`)) || d);
   }
   // Dec 2: the sample's scripted agent answered "we're hiring someone from another country" with the Fremont shop
   // ("another" matched a script about a second store). A visa question is the visa library's, in every wording.

@@ -97,3 +97,5 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | A run's record counts the web searches inside a model call | `npm run test:agent`: a call with 4 searches and none of our tools shows 4 searches, 0 tools; no searches records nothing |
 
 | A library entry answers when asked by its own name, in its own place | `npm run test:lessons`: "major license: every one is stated by a sentence seen at its source, in both languages, in its own place" asks each of the 35 entries by its short name |
+| A country's bare gov domain counts, and every library source is an agency host | `npm run test:lessons`: "agency hosts: every page the licence and visa libraries cite counts as an agency's" and "a country's bare gov, gob or gouv domain counts, with or without www" |
+| A researched licence comes back, and a mistake becomes a rule every run reads | `npm run test:agent`: "She learns": a licence saved with its government source returns from license_rules next time; a rule needs its mistake, is refused if it reads like instructions, and is in every later prompt |
