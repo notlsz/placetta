@@ -1594,7 +1594,7 @@ const TS_ALL = [
   {logo: "logos/ink/yale.svg", lh: 34, alt: ["Yale University", "耶鲁大学"], n: "Jean", co: ["Yale", "耶鲁大学"], ph: "media/people/jean.jpg", big: "media/people/jean-l.jpg", rl: ["Yale University", "耶鲁大学"],
    q: ["I expected our approval to take 3 months. Placetta got it done in 4 weeks. They\u2019re the fastest company I\u2019ve worked with.", "我原以为我们的审批要 3 个月，快哉 4 周就办下来了。他们是我合作过速度最快的公司。"],
    st: ["4 weeks", "4 周"], sl: ["instead of the 3 months expected", "原本预计需要 3 个月"]},
-  {logo: "logos/ink/vowapi.svg", lh: 30, alt: ["VowAPI", "VowAPI"], n: "VowAPI", co: ["VowAPI", "VowAPI"], rl: ["AI model gateway", "AI 模型网关"],
+  {logo: "logos/ink/vowapi.svg", lh: 30, alt: ["VowAPI", "VowAPI"], n: "Timothée", co: ["VowAPI", "VowAPI"], rl: ["CEO, VowAPI", "VowAPI 首席执行官"], role: ["CEO", "首席执行官"],
    q: ["Placetta got it done in 2 weeks instead of 4 months.", "原本要 4 个月的事，快哉 2 周就办完了。"],
    st: ["2 weeks", "2 周"], sl: ["instead of 4 months", "原本需要 4 个月"]},
 ];

@@ -213,6 +213,16 @@ html[lang^="zh"] .sg .card h3{font-family:var(--zhserif);font-weight:500;letter-
 .sg .card .res span{font-size:14px;color:var(--ink2)}
 .sg .card:target{box-shadow:0 0 0 2px var(--ink),0 18px 48px rgba(15,27,51,.08)}
 .cnt{margin:16px 0 0;font-size:14px;color:var(--muted)}
+/* brands: Legora's customer grid, every logo in ink at one optical size */
+.br{list-style:none;margin:40px 0 0;padding:12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-radius:20px;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(15,27,51,.04),0 18px 48px rgba(15,27,51,.05)}
+.br li{display:flex;align-items:center;justify-content:center;height:112px;padding:0 20px}
+.br li span{display:flex;align-items:center;gap:8px;min-width:0}
+.br img{display:block;height:calc(var(--h) * .8);width:auto;max-width:100%;object-fit:contain;filter:brightness(0);opacity:.72}
+.br img.inv{filter:invert(1) grayscale(1)}
+.br em{font-style:normal;font-size:15px;font-weight:600;color:#000;opacity:.72;white-space:nowrap}
+.brm{display:block;margin:24px auto 0;height:44px;padding:0 22px;border:1px solid rgba(15,27,51,.14);border-radius:999px;background:transparent;font-size:14px;color:var(--ink)}
+@media (max-width:1023px){.br{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:767px){.br{grid-template-columns:repeat(2,minmax(0,1fr))}.br li{height:84px;padding:0 12px}.br img{height:calc(var(--h) * .62)}.br em{font-size:13px}}
 /* in the news */
 .nw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}
 .nw a{display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:20px;background:#EDEFF3;text-decoration:none;color:inherit}
@@ -277,6 +287,13 @@ html[lang^="zh"] .nw h3{font-family:var(--zhserif);font-weight:500;font-size:20p
   <div class="sg" id="sg"></div>
 </div></section>
 
+<section class="sec" id="brands"><div class="ctr">
+  <p class="kick" data-t="br.k">Brands</p>
+  <h2 class="h2" data-t="br.h">Built for brands like these.</h2>
+  <ul class="br" id="br"></ul>
+  <button type="button" class="brm" id="brMore"></button>
+</div></section>
+
 <section class="sec"><div class="ctr">
   <p class="kick" data-t="nw.k">In the news</p>
   <h2 class="h2" data-t="nw.h">Brands going abroad, right now.</h2>
@@ -325,13 +342,13 @@ var S = {
   "sg.k":"Customer stories","sg.h":"Browse every story.","sg.p":"Restaurants, schools, AI companies, warehouses and factories. Filter by what you are opening.",
   "nw.k":"In the news","nw.h":"Brands going abroad, right now.","nw.p":"Recent firsts from brands in the markets we serve, as the press reported them.",
   "end.h":"Count on Odelia.","end.p":"Hear it from the teams who open on time. Then see what your next market needs.","end.s":"See a sample plan",
-  "story":"Story","case":"Case study","readc":"Read the case study","reads":"Read the story","n":"{n} stories","all":"All"},
+  "br.k":"Brands","br.h":"Built for brands like these.","br.more":"Show all {n}","br.less":"Show fewer","story":"Story","case":"Case study","readc":"Read the case study","reads":"Read the story","n":"{n} stories","all":"All"},
  zh: {"h1":"客户故事","cta":"获取开店计划","read":"阅读故事","trusted":"这些团队信赖快哉","counts":"信赖",
   "fq.k":"客户原话","fq.h":"如期开业的团队。","imp.k":"客户反馈的成果","imp.h":"每一次开业，都省下数月时间。",
   "sg.k":"客户故事","sg.h":"浏览全部故事。","sg.p":"餐厅、高校、AI 公司、仓储与工厂。按您要开的业务筛选。",
   "nw.k":"新闻动态","nw.h":"正在出海的品牌。","nw.p":"我们所服务市场中的品牌近期的“首店”，以媒体报道为准。",
   "end.h":"把开业交给 Odelia。","end.p":"听听如期开业的团队怎么说，再看看您的下一个市场需要什么。","end.s":"查看示例方案",
-  "story":"故事","case":"案例","readc":"阅读案例","reads":"阅读故事","n":"{n} 个故事","all":"全部"}
+  "br.k":"品牌","br.h":"为这样的品牌而生。","br.more":"查看全部 {n} 个","br.less":"收起","story":"故事","case":"案例","readc":"阅读案例","reads":"阅读故事","n":"{n} 个故事","all":"全部"}
 };
 var SLIDES = [
  {big:["27 warehouses in six states.","六个州的 27 座仓库。"], logo:"/logos/cases/yeesy.svg", h:1, alt:"Yeesy Capital", ink:false, to:"s-yeesy"},
@@ -346,7 +363,7 @@ var Q = {
  jackie:{logo:"/logos/ink/ferrari.png",h:36,co:"Ferrari",n:"Jackie",rl:["Owner, Ferrari dealer","法拉利经销商店主"],ph:"/media/people/jackie.jpg",q:["Placetta got our approvals through 5 months sooner than we planned.","快哉让我们的审批比计划提前 5 个月完成。"]},
  stefan:{logo:"/logos/ink/stanford.svg",h:26,co:"Stanford",n:"Stefan",rl:["Stanford University","斯坦福大学"],ph:"/media/people/stefan.jpg",q:["We had 9 permits and filings to get through. Placetta mapped the order, filed every one, and we had all our approvals in 4 months.","我们有 9 项许可和申报要办。快哉理清了先后顺序，逐项提交，4 个月内我们拿到了全部批准。"]},
  jean:{logo:"/logos/ink/yale.svg",h:28,co:"Yale",n:"Jean",rl:["Yale University","耶鲁大学"],ph:"/media/people/jean.jpg",q:["I expected our approval to take 3 months. Placetta got it done in 4 weeks. They’re the fastest company I’ve worked with.","我原以为我们的审批要 3 个月，快哉 4 周就办下来了。他们是我合作过速度最快的公司。"]},
- vowapi:{logo:"/logos/ink/vowapi.svg",h:28,co:"VowAPI",n:"VowAPI",rl:["AI model gateway","AI 模型网关"],q:["Placetta got it done in 2 weeks instead of 4 months.","原本要 4 个月的事，快哉 2 周就办完了。"]}
+ vowapi:{logo:"/logos/ink/vowapi.svg",h:28,co:"VowAPI",n:"Timothée",rl:["CEO, VowAPI","VowAPI 首席执行官"],q:["Placetta got it done in 2 weeks instead of 4 months.","原本要 4 个月的事，快哉 2 周就办完了。"]}
 };
 var IMP = [["5 months","saved in approval time","审批时间节省","A Ferrari dealer","法拉利经销商"],["4 weeks","instead of the 3 months expected","原本预计需要 3 个月","Yale University","耶鲁大学"],["2 weeks","instead of 4 months","原本需要 4 个月","VowAPI","VowAPI"]];
 var CAT = [["all"],["food","Restaurants and retail","餐饮与零售"],["edu","Universities","高校"],["tech","Technology","科技"],["ind","Warehouses and factories","仓储与工厂"]];
@@ -361,6 +378,8 @@ var STORIES = [
  {id:"s-yeesy",c:"ind",fmt:"case",logo:"/logos/cases/yeesy.svg",h:44,co:"Yeesy Capital",t:["What Yeesy Capital needs to open 27 US warehouses in six states, a $240 million build.","易赛资本在美国六个州开设 27 座仓库所需的每一项要求，总投资 2.4 亿美元。"],sub:["Fulfillment warehouses","仓储履约"],href:"/more.html#studies"},
  {id:"s-qiaomu",c:"ind",fmt:"case",logo:"/logos/cases/qiaomu.svg",h:26,co:"Qiaomu Foods",t:["What Qiaomu Foods needs to open its first US factory, a $38 million plant in Ontario, California.","乔木食品在美国开设首家工厂所需的每一项要求：加州安大略市 3,800 万美元的工厂。"],sub:["Bubble tea ingredient maker","奶茶原料生产商"],href:"/more.html#studies"}
 ];
+var BR = [["Chatime", "/logos/chatime.png", 27, null], ["Tous les Jours", "/logos/tous-les-jours.png", 22, null], ["bb.q Chicken", "/logos/bbq-chicken.png", 23, null], ["Paris Baguette", "/logos/paris-baguette.png", 16, null], ["Molly Tea", "/logos/molly-tea.png", 28, null], ["Chagee", "/logos/chagee.png", 32, null], ["Tiger Sugar", "/logos/tiger-sugar.png", 54, null], ["Gong Cha", "/logos/gong-cha.png", 54, null], ["Happy Lamb Hot Pot", "/logos/happy-lamb.png", 30, ["Happy Lamb", "快乐小羊"]], ["Gyu-Kaku", "/logos/gyu-kaku.png", 54, null], ["Luckin Coffee", "/logos/luckin-coffee.png", 31, null], ["Mixue", "/logos/mixue.png", 35, null], ["Jollibee", "/logos/jollibee.png", 54, null], ["Tim Hortons", "/logos/tim-hortons.png", 26, null], ["Pollo Campero", "/logos/pollo-campero.png", 37, null], ["Bafang Yunji", "/logos/bafang.png", 29, null], ["Naisnow", "/logos/naisnow.png", 60, null], ["Zhu Guang Yu Hot Pot", "/logos/zhu-guangyu.png", 29, null], ["LINLEE", "/logos/linlee.png", 38, null], ["Tastien", "/logos/tastien.png", 27, null], ["Juewei", "/logos/juewei.png", 35, null], ["Kuafu Fried Skewers", "/logos/kuafu.png", 29, null], ["Zhengxin Chicken", "/logos/zhengxin.png", 54, null], ["Auntea Jenny", "/logos/auntea-jenny.png", 29, null], ["Guming", "/logos/guming.png", 35, null], ["Wallace", "/logos/wallace.png", 54, null], ["Cotti Coffee", "/logos/cotti.png", 21, null], ["Zhangliang Malatang", "/logos/zhangliang.png", 26, null], ["Yang Guofu Malatang", "/logos/yang-guofu.png", 33, null], ["Yang's Braised Chicken Rice", "/logos/yang-mingyu.png", 30, null], ["Tantanxiang", "/logos/tantanxiang.png", 54, null], ["Yi Dian Dian", "/logos/yi-dian-dian.png", 44, null], ["Five Guys", "/logos/five-guys.png", 28, null], ["Chili's", "/logos/chilis.png", 44, null], ["Wingstop", "/logos/wingstop.png", 35, null], ["McDonald's", "/logos/mcdonalds.png", 54, null], ["Wendy's", "/logos/wendys.png", 36, null], ["Popeyes", "/logos/popeyes.png", 54, null], ["Chick-fil-A", "/logos/chick-fil-a.png", 40, null], ["Burger King", "/logos/burger-king.png", 54, null], ["Jersey Mike's", "/logos/jersey-mikes.png", 26, null], ["Pieology", "/logos/pieology.png", 33, null], ["Applebee's", "/logos/applebees.png", 39, null], ["7 Brew Coffee", "/logos/7-brew.png", 54, null], ["Subway", "/logos/subway.png", 27, null], ["Domino's", "/logos/dominos.png", 27, null], ["KFC", "/logos/kfc.png", 56, null], ["Dunkin'", "/logos/dunkin.png", 26, null], ["Starbucks", "/logos/starbucks.png", 54, null], ["Costa Coffee", "/logos/costa-coffee.png", 37, null], ["Dutch Bros Coffee", "/logos/dutch-bros.png", 34, null], ["Yogurtland", "/logos/yogurtland.png", 32, null], ["Pizza Hut", "/logos/pizza-hut.png", 54, null], ["Miniso", "/logos/miniso.png", 54, null], ["Hertz", "/logos/hertz.png", 36, null], ["Planet Fitness", "/logos/planet-fitness.png", 54, null], ["The UPS Store", "/logos/ups-store.png", 23, null], ["Ligne Roset", "/logos/ligne-roset.png", 31, null], ["Natuzzi", "/logos/natuzzi.png", 25, null], ["Roche Bobois", "/logos/roche-bobois.png", 52, null], ["BoConcept", "/logos/boconcept.png", 27, null], ["Oppein Home", "/logos/oppein.png", 29, null], ["Gautier", "/logos/gautier.png", 25, null], ["Calligaris", "/logos/calligaris.png", 27, null], ["Schmidt", "/logos/schmidt.png", 28, null], ["KUKA Home", "/logos/kuka.png", 38, null], ["Quanu", "/logos/quanu.png", 24, null], ["QM Qumei", "/logos/qumei.png", 54, null], ["Crunch Fitness", "/logos/crunch-fitness.png", 48, null, 1], ["Gold's Gym", "/logos/golds-gym.png", 30, ["Gold's Gym", "Gold's Gym"]], ["Meiyijia", "/logos/meiyijia.png", 37, null], ["Yonny", "/logos/yonny.png", 35, null], ["7-Eleven", "/logos/7-eleven.png", 54, null], ["Lawson", "/logos/lawson.png", 23, null], ["FamilyMart", "/logos/familymart.png", 23, null]];
+var brOpen = false;
 var NEWS = [
  {logo:"/logos/ink/chagee.png",h:26,t:["CHAGEE opens its first store in Brunei, its eighth market in Asia Pacific.","霸王茶姬在文莱开出首店，进入亚太第八个市场。"],d:["November 17, 2026","2026年11月17日"],src:"Vietnam Investment Review",url:"https://vir.com.vn/chagee-enters-brunei-expanding-presence-to-eight-asia-pacific-markets-165372.html"},
  {logo:"/logos/ink/chagee.png",h:26,t:["CHAGEE opened its first South Korea store in May and reached 11 stores within six months.","霸王茶姬 5 月在韩国开出首店，半年内增至 11 家。"],d:["2026","2026年"],src:"Business Post",url:"https://businesspost.ng/?p=218730"},
@@ -406,6 +425,9 @@ function renderBody(){
       return '<figure class="card" id="' + s.id + '"><span class="lgb"><img class="ink" src="' + x.logo + '" alt="' + esc(x.co) + '" style="--h:' + x.h + 'px" decoding="async"></span><p class="fmt">' + t("story") + '</p><p class="res"><b>' + esc(s.res[0].replace("months", i ? "个月" : "months").replace("weeks", i ? "周" : "weeks").replace("filings", i ? "项申报" : "filings")) + '</b><span>' + esc(i ? s.res[2] : s.res[1]) + '</span></p><h3>“' + esc(x.q[i]) + '”</h3><figcaption class="who">' + (x.ph ? '<span class="av" style="background-image:url(' + "'" + x.ph + "'" + ')"></span>' : "") + '<span><b>' + esc(x.n) + '</b><small>' + esc(x.rl[i]) + '</small></span></figcaption></figure>'; }
     return '<a class="card" id="' + s.id + '" href="' + s.href + '"><span class="lgb"><img class="' + (s.ink ? "ink" : "") + '" src="' + s.logo + '" alt="' + esc(s.co) + '" style="--h:' + s.h + 'px" decoding="async"></span><p class="fmt">' + t("case") + '</p><h3>' + esc(s.t[i]) + '</h3><span class="who"><span><b>' + esc(s.co) + '</b><small>' + esc(s.sub[i]) + '</small></span></span><span class="more"><span>' + t("readc") + '</span><i aria-hidden="true">→</i></span></a>';
   }).join("");
+  var bl = brOpen ? BR : BR.slice(0, 30);
+  $("br").innerHTML = bl.map(function(b){ return '<li><span' + (b[3] ? ' class="lbl"' : '') + '><img' + (b[4] ? ' class="inv"' : '') + ' src="' + b[1] + '" alt="' + (b[3] ? "" : esc(b[0])) + '" style="--h:' + b[2] + 'px" decoding="async" draggable="false">' + (b[3] ? '<em>' + esc(b[3][i]) + '</em>' : '') + '</span></li>'; }).join("");
+  $("brMore").textContent = brOpen ? t("br.less") : t("br.more").replace("{n}", BR.length);
   $("nw").innerHTML = NEWS.map(function(n){ return '<a href="' + n.url + '" target="_blank" rel="noopener"><span class="lgb"><img class="ink" src="' + n.logo + '" alt="" style="--h:' + n.h + 'px" decoding="async"></span><h3>' + esc(n.t[i]) + '</h3><span class="src"><span>' + esc(n.src) + '</span><span>' + esc(n.d[i]) + '</span></span></a>'; }).join("");
 }
 var NAV = {"/how-it-works":["How it works","运作方式"],"/customers":["Customers","客户案例"],"/pricing":["Pricing","价格"],"/#top":["Get my plan","获取开店计划"]};
@@ -421,7 +443,8 @@ function set(l){
 document.addEventListener("click", function(e){
   var b = e.target.closest(".lang [data-lang]"); if (b) { try { localStorage.setItem("placetta-lang", b.dataset.lang); } catch(x){} set(b.dataset.lang); return; }
   var d = e.target.closest("#dots button"); if (d) { go([].indexOf.call(d.parentNode.children, d)); return; }
-  var c = e.target.closest("#tabs [data-c]"); if (c) { cat = c.dataset.c; renderBody(); }
+  var c = e.target.closest("#tabs [data-c]"); if (c) { cat = c.dataset.c; renderBody(); return; }
+  if (e.target.closest("#brMore")) { brOpen = !brOpen; renderBody(); }
 });
 document.addEventListener("visibilitychange", arm);
 var l0 = "en"; try { l0 = localStorage.getItem("placetta-lang") === "zh" ? "zh" : "en"; } catch(x){}
