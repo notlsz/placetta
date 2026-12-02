@@ -73,7 +73,9 @@ async function postgrestBin(): Promise<string> {
   await Deno.mkdir(`${dir}/dl`, { recursive: true });
   const url = `https://github.com/PostgREST/postgrest/releases/download/${PGRST_VERSION}/postgrest-${PGRST_VERSION}-linux-static-x86-64.tar.xz`;
   console.log(`  downloading PostgREST ${PGRST_VERSION}`);
-  await run("curl", ["-fsSL", "-o", `${dir}/dl/postgrest.tar.xz`, url]);
+  // retried: GitHub's release host answered 618 once (CI, 2026-12-01) and the whole two-account test failed in 25
+  // seconds on a download, with CI red and the functions deploy skipped behind it
+  await run("curl", ["-fsSL", "--retry", "6", "--retry-all-errors", "--retry-delay", "5", "--connect-timeout", "20", "-o", `${dir}/dl/postgrest.tar.xz`, url]);
   await run("tar", ["-xJf", `${dir}/dl/postgrest.tar.xz`, "-C", `${dir}/dl`]);
   await Deno.rename(`${dir}/dl/postgrest`, bin);
   await Deno.remove(`${dir}/dl`, { recursive: true });
