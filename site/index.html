@@ -34,7 +34,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=0025f6053c">
+<link rel="stylesheet" href="/landing.css?v=46443db389">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -212,8 +212,9 @@ body .edge + .vdemo{margin-top:56px!important}
 
 
 <!-- ======================= PRODUCT DEMO ======================= -->
-<section class="sps" aria-label="Product demo">
+<section class="sps" aria-labelledby="spsH">
   <div class="ctr">
+    <div class="sh sph99"><h2 class="h2" id="spsH" data-i18n="lp99.demo">See Odelia plan an opening.</h2></div>
     <div class="sp-stage" id="sample">
       <div class="sp-win" id="spCard">
         <div class="sp-app" role="img" aria-label="Sample plan" data-i18n-aria="aria.app">
@@ -448,6 +449,16 @@ body .edge + .vdemo{margin-top:56px!important}
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span data-i18n="price.i6">English and Chinese, for your whole team</span></li>
         </ul>
       </div>
+      <div class="prtr99" aria-labelledby="prtrH">
+        <p class="prone" id="prtrH" data-i18n="htr.aria">Why owners trust it</p>
+        <ul class="prtl99">
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><div><b data-i18n="htr.appr">Nothing filed or paid without your approval</b><small data-i18n="trust.in">Licensed people step in wherever the law requires them.</small></div></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><div><b data-i18n="trl.vault">Logins in an encrypted vault</b><small data-i18n="tr97.encs">Encrypted in transit and at rest. Your filings and documents are always yours.</small></div></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><div><b data-i18n="tr97.acc">Two-step sign-in and audit logs</b><small data-i18n="tr97.accs">For your whole team, with every action on the record, exportable as CSV.</small></div></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><div><b data-i18n="tr97.soc">Your data, your rights</b><small data-i18n="tr97.socs">What we keep, who processes it, and how to export or delete it, on our Trust Center.</small></div></li>
+        </ul>
+        <a class="prtc99" href="/trust" data-track="price_trust_card"><span data-i18n="trl.tc">Trust Center</span><i aria-hidden="true">→</i></a>
+      </div>
     </div>
     <div class="sh c96h"><h2 class="h2" id="priceH" data-i18n="c96.h">Start making money sooner. <em>For less than an expediter.</em></h2><p class="sub" data-i18n="c96.sub">Every opening needs the same licenses. What changes is the cost, who files them and who keeps them current.</p></div>
     <a class="cmp-link" href="/more.html#cmp" data-i18n="cmp.link">Compare with an attorney and a permit expediter</a>
@@ -525,6 +536,7 @@ body .edge + .vdemo{margin-top:56px!important}
         <input id="st-final" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="Where are you opening? e.g. Los Angeles">
         <button type="submit" class="btn b-ink" data-i18n="st.btn">Get my plan</button>
       </form>
+      <a class="btn b-out ctbk99" href="mailto:support@placetta.com?subject=Placetta%20demo" data-book data-track="final_demo" data-i18n="hero.demo">Book a demo</a>
       <p class="stnote"><span data-i18n="st.note">$149 a store a month billed yearly, or $179 month to month, cancel anytime. New licenses $149, charged when approved. Turned down because of a mistake on our side, you pay nothing. Your plan preview is free.</span></p>
       
     </div>
@@ -643,4 +655,4 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=3d73593d81"></script>
+<script defer src="/landing.js?v=f3b09a3196"></script>

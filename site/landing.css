@@ -4039,3 +4039,40 @@ html[lang^="zh"] .pt97c h3{font-family:var(--zhserif);font-weight:500;font-size:
 @keyframes cr-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
 @media (max-width:640px){.cr-row{gap:6px;padding:16px 0 24px}.cr-b{width:calc((100vw - 72px) / 5.8);transform:translateY(calc(var(--y) * .5)) rotate(var(--t))}.cr-o{width:calc((100vw - 72px) / 4.4)}.cr-b:nth-child(1),.cr-b:nth-child(4),.cr-b:nth-child(6),.cr-b:nth-child(7){display:none}}
 @media (prefers-reduced-motion:reduce){.cr-b svg,.cr-eyes{animation:none}}
+/* landing review (Dec 2): scored against anthropic.com and grok.com/product/bot */
+/* the hero is laid out in flow on a laptop, so the note above the headline can never ride up under the header */
+@media (min-width:1024px){
+  .hero{height:auto!important;min-height:max(620px,calc(100svh - 150px))!important}
+  .hero .hin{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;transform:none!important;margin-inline:auto;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;min-height:max(620px,calc(100svh - 150px));padding:118px 0 clamp(40px,9.6vh,104px)}
+  .hero .hl{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin-left:max(40px,calc(50% - 600px))}
+  .hero .hbot{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:18px max(40px,calc(50% - 600px)) 0}
+}
+/* the demo says what it is */
+.sph99{margin-bottom:24px}
+@media (min-width:1024px){.sph99{margin-bottom:32px}}
+/* each source card ends the same way: the source, then the day it was read */
+.ck97 .ckmeta{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:flex-start;gap:4px;margin-top:auto}
+/* why owners trust it, beside the price: two cards of one size */
+.prtr99{min-width:0;display:flex;flex-direction:column;border-radius:20px;background:#EDEFF3;padding:26px 22px}
+.prtl99{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:22px}
+.prtl99 li{display:flex;align-items:flex-start;gap:12px}
+.prtl99 svg{flex:none;width:16px;height:16px;margin-top:4px;color:var(--gs-d,#1f7a4d)}
+.prtl99 b{display:block;font-weight:500;font-size:17px;line-height:1.35;color:var(--ink)}
+.prtl99 small{display:block;margin-top:4px;font-size:15px;line-height:1.5;color:var(--ink2)}
+.prtc99{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:28px;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none}
+.prtc99 i{font-style:normal;transition:transform .2s}
+.prtc99:hover i{transform:translateX(3px)}
+@media (max-width:1023px){.prrow{gap:16px!important}}
+@media (min-width:1024px){
+  .prrow{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important;align-items:stretch!important}
+  .prtr99{padding:40px 44px}
+  .prtl99{gap:26px;margin-top:28px}
+}
+/* the closing call to action offers both ways in, on one line */
+.ctbk99{align-self:center}
+@media (min-width:1024px){
+  .ctas .stwrap.light{display:grid!important;grid-template-columns:480px max-content;column-gap:12px;row-gap:14px;align-items:center;justify-content:start;width:auto!important;max-width:none!important}
+  .ctas .stwrap.light .starter{margin:0!important}
+  .ctas .stwrap.light .stnote{grid-column:1;justify-content:flex-start;text-align:left;margin:0}
+  .ctas .ctbk99{align-self:center;height:52px;padding-inline:22px}
+}

@@ -35,7 +35,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=0025f6053c">
+<link rel="stylesheet" href="/landing.css?v=46443db389">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -213,8 +213,9 @@ body .edge + .vdemo{margin-top:56px!important}
 
 
 <!-- ======================= PRODUCT DEMO ======================= -->
-<section class="sps" aria-label="Product demo">
+<section class="sps" aria-labelledby="spsH">
   <div class="ctr">
+    <div class="sh sph99"><h2 class="h2" id="spsH" data-i18n="lp99.demo">看 Odelia 规划一次开店。</h2></div>
     <div class="sp-stage" id="sample">
       <div class="sp-win" id="spCard">
         <div class="sp-app" role="img" aria-label="示例开店计划" data-i18n-aria="aria.app">
@@ -449,6 +450,16 @@ body .edge + .vdemo{margin-top:56px!important}
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span data-i18n="price.i6">中英文双语，全团队可用</span></li>
         </ul>
       </div>
+      <div class="prtr99" aria-labelledby="prtrH">
+        <p class="prone" id="prtrH" data-i18n="htr.aria">值得信赖的理由</p>
+        <ul class="prtl99">
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><div><b data-i18n="htr.appr">未经您批准，不提交、不付款</b><small data-i18n="trust.in">凡是法律要求持牌专业人士办理的环节，都由他们负责。</small></div></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><div><b data-i18n="trl.vault">登录信息加密保管</b><small data-i18n="tr97.encs">传输和存储全程加密。您的申报和文件始终归您所有。</small></div></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><div><b data-i18n="tr97.acc">两步验证登录与审计日志</b><small data-i18n="tr97.accs">适用于整个团队，每个操作都有记录，可导出为 CSV。</small></div></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><div><b data-i18n="tr97.soc">您的数据，您的权利</b><small data-i18n="tr97.socs">我们保存什么、由谁处理、如何导出或删除，都写在信任中心。</small></div></li>
+        </ul>
+        <a class="prtc99" href="/trust" data-track="price_trust_card"><span data-i18n="trl.tc">信任中心</span><i aria-hidden="true">→</i></a>
+      </div>
     </div>
     <div class="sh c96h"><h2 class="h2" id="priceH" data-i18n="c96.h">更快开始赚钱。<em>花得比找代办公司还少。</em></h2><p class="sub" data-i18n="c96.sub">每次开店需要的执照都一样。不同的是费用、由谁提交，以及由谁持续跟进。</p></div>
     <a class="cmp-link" href="/more.html#cmp" data-i18n="cmp.link">对比律师和许可代办</a>
@@ -526,6 +537,7 @@ body .edge + .vdemo{margin-top:56px!important}
         <input id="st-final" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="您要在哪里开店？例如：洛杉矶">
         <button type="submit" class="btn b-ink" data-i18n="st.btn">获取计划</button>
       </form>
+      <a class="btn b-out ctbk99" href="mailto:support@placetta.com?subject=Placetta%20demo" data-book data-track="final_demo" data-i18n="hero.demo">预约演示</a>
       <p class="stnote"><span data-i18n="st.note">门店方案每家门店每月 149 美元（按年计费），或按月 179 美元，可随时取消。新执照每项 149 美元，获批时收取；如因我们的失误被退回，您无需付费。计划预览免费。</span></p>
       
     </div>
@@ -644,4 +656,4 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=3d73593d81"></script>
+<script defer src="/landing.js?v=f3b09a3196"></script>
