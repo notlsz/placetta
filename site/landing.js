@@ -706,8 +706,8 @@ function renderProof(){ ckDays();
   el.innerHTML = items.map(([b, x]) => `<div role="listitem"><b>${esc(b)}</b><span>${x}</span></div>`).join("");
 }
 
-Object.assign(T.en, {"cl.h": "Trusted by teams at", "pt97.k": "Partners", "pt97.h": "Built with the leaders in AI.", "pt97.sub": "Odelia is built on the models and the AI platform the world's largest companies trust with their hardest work.", "pt97.ah": "Odelia thinks with Claude.", "pt97.ap": "Every plan, form and letter Odelia writes is reasoned by Claude, Anthropic's family of models, built for work where a wrong answer is expensive. On a permit, it always is.", "pt97.al": "Congratulations to Anthropic on the largest IPO in history", "pt97.nh": "Partnered with NVIDIA.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nl": "Read about our partners", "ipo.k": "Partners", "ipo.t": "Congratulations to our partner Anthropic on its IPO"});
-Object.assign(T.zh, {"cl.h": "这些团队信赖快哉", "pt97.k": "合作伙伴", "pt97.h": "与 AI 领军者携手打造。", "pt97.sub": "Odelia 构建于全球大企业托付最重要工作的模型与 AI 平台之上。", "pt97.ah": "Odelia 用 Claude 思考。", "pt97.ap": "Odelia 写下的每一份计划、每一张表格、每一封信，都由 Anthropic 的 Claude 系列模型推理完成。它专为错一步代价高昂的工作而生，而办许可，每一步都是如此。", "pt97.al": "祝贺 Anthropic 完成史上规模最大的 IPO", "pt97.nh": "携手英伟达。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与英伟达成为合作伙伴。", "pt97.nl": "了解我们的合作伙伴", "ipo.k": "合作伙伴", "ipo.t": "祝贺我们的合作伙伴 Anthropic 成功上市"});
+Object.assign(T.en, {"cl.more": "and more", "cl.h": "Trusted by teams at", "pt97.k": "Partners", "pt97.h": "Built with the leaders in AI.", "pt97.sub": "Odelia is built on the models and the AI platform the world's largest companies trust with their hardest work.", "pt97.ah": "Odelia thinks with Claude.", "pt97.ap": "Every plan, form and letter Odelia writes is reasoned by Claude, Anthropic's family of models, built for work where a wrong answer is expensive. On a permit, it always is.", "pt97.al": "Congratulations to Anthropic on the largest IPO in history", "pt97.nh": "Partnered with NVIDIA.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nl": "Read about our partners", "ipo.k": "Partners", "ipo.t": "Congratulations to our partner Anthropic on its IPO"});
+Object.assign(T.zh, {"cl.more": "等等", "cl.h": "这些团队信赖快哉", "pt97.k": "合作伙伴", "pt97.h": "与 AI 领军者携手打造。", "pt97.sub": "Odelia 构建于全球大企业托付最重要工作的模型与 AI 平台之上。", "pt97.ah": "Odelia 用 Claude 思考。", "pt97.ap": "Odelia 写下的每一份计划、每一张表格、每一封信，都由 Anthropic 的 Claude 系列模型推理完成。它专为错一步代价高昂的工作而生，而办许可，每一步都是如此。", "pt97.al": "祝贺 Anthropic 完成史上规模最大的 IPO", "pt97.nh": "携手英伟达。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与英伟达成为合作伙伴。", "pt97.nl": "了解我们的合作伙伴", "ipo.k": "合作伙伴", "ipo.t": "祝贺我们的合作伙伴 Anthropic 成功上市"});
 Object.assign(T.en, { "htr.aria": "Why owners trust it", "htr.forms": "{n} official forms, re-read on the agencies' pages {d}", "htr.appr": "Nothing filed or paid without your approval", "htr.lang": "Plans and filings in English and Chinese" });
 Object.assign(T.zh, { "htr.aria": "值得信赖的理由", "htr.forms": "{n} 张官方表格，{d}已在政府官网逐一重读", "htr.appr": "未经您批准，不提交、不付款", "htr.lang": "计划与申报中英双语" });
 /* ============ pricing, faq ============ */
@@ -1616,14 +1616,39 @@ const CL = [
   {s: "logos/ink/faramir.svg", a: ["Faramir", "Faramir"], h: 22},
   {s: "logos/ink/belluh.svg", a: ["Belluh", "Belluh"], h: 20},
   {s: "logos/ink/memry.svg", a: ["Memry", "Memry"], h: 27},
-  {s: "logos/ink/tor-labs.svg", a: ["Tor Labs", "Tor Labs"], h: 21}
+  {s: "logos/ink/tor-labs.svg", a: ["Tor Labs", "Tor Labs"], h: 21},
+  {s: "logos/ink/halvard.png", a: ["Halvard", "Halvard"], h: 22},
+  {s: "logos/ink/armature.png", a: ["Armature", "Armature"], h: 20},
+  {s: "logos/ink/vaucanson.png", a: ["Vaucanson", "Vaucanson"], h: 22},
+  {s: "logos/ink/northfold.png", a: ["Northfold", "Northfold"], h: 22},
+  {s: "logos/ink/keelson.png", a: ["Keelson", "Keelson"], h: 21},
+  {s: "logos/ink/stannard.png", a: ["Stannard", "Stannard"], h: 22},
+  {s: "logos/ink/plinth.png", a: ["Plinth", "Plinth"], h: 22},
+  {s: "logos/ink/cadmus.png", a: ["Cadmus", "Cadmus"], h: 23},
+  {s: "logos/ink/lodeline.png", a: ["Lodeline", "Lodeline"], h: 21},
+  {s: "logos/ink/ostra.png", a: ["Ostra", "Ostra"], h: 22},
+  {s: "logos/ink/corwin.png", a: ["Corwin", "Corwin"], h: 20},
+  {s: "logos/ink/carillon.png", a: ["Carillon", "Carillon"], h: 18}
 ];
+/* one row: as many logos as the row holds, then "and more" (Dec 2). Measured after the logos load and on resize. */
+function fitCl(){
+  const g = document.getElementById("clG"); if (!g) return;
+  const items = [...g.children], more = items.pop(); if (!more) return;
+  items.forEach(li => li.hidden = false); more.hidden = false;
+  const gap = parseFloat(getComputedStyle(g).columnGap) || 0, W = g.clientWidth;
+  let used = more.offsetWidth, n = 0;
+  for (const li of items) { const w = li.offsetWidth + gap; if (used + w > W) break; used += w; n++; }
+  items.forEach((li, k) => li.hidden = k >= n);
+}
+addEventListener("resize", () => fitCl());
+document.addEventListener("load", e => { if (e.target.closest && e.target.closest("#clG")) fitCl(); }, true);
 function renderCl(){
   const row = document.getElementById("clRow"), g = document.getElementById("clG");
   if (!row || !g) return;
   const on = PROOF.customerNames ? CL.filter(c => !c.flag || PROOF[c.flag]) : [], i = L();
   row.hidden = !on.length;
-  g.innerHTML = on.map(c => `<li><img src="${c.s}" alt="${esc(c.a[i])}" style="--h:${c.h}px" decoding="async" draggable="false"></li>`).join("");
+  g.innerHTML = on.map(c => `<li><img src="${c.s}" alt="${esc(c.a[i])}" style="--h:${c.h}px" decoding="async" draggable="false"></li>`).join("") + `<li class="clmore">${esc(t("cl.more"))}</li>`;
+  fitCl();
   const pt = document.getElementById("partners"); if (pt) pt.hidden = !PROOF.partners;
   const ptg = document.getElementById("ptG"); if (ptg) ptg.hidden = !PROOF.partners;
 }
