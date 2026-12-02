@@ -593,3 +593,49 @@ the calendar; proved by building before and after and comparing all 13,083 files
 content, run npm run guides and commit scripts/guides-dates.json (CI fails if it is stale). A file kept inside a
 generated folder (the guides' social card) moves out of it (scripts/guides-og.png). Before untracking a generated
 folder, look for what else is kept in it, and for today's date in what it writes.
+The guide pages went back into the repo for an hour the same day and came out again: the founder's rule is that they
+stay out unless the copy in the repo helps search, and it can't (the deploy builds the pages crawlers read; in six
+weeks they drew 34,183 views, page_stats). Before reversing a deletion, say what the thing does where it is.
+
+## 2026-12-01: one failed download turned CI red and held back the server
+
+What happened: the push that removed the generated files failed CI in the two-account test after 25 seconds: the
+download of PostgREST from GitHub's release host answered 618. The change was fine (5,920 checks pass), but a red CI
+skips the functions deploy, so the server kept the old code until the next green run.
+Rules: a test's own downloads retry (curl --retry 6 --retry-all-errors, scripts/e2e/infra.ts). When CI is red, read the
+failed job's log before the code: the public API serves it without a token
+(/repos/notlsz/placetta/actions/jobs/<id>/logs). A job that fails in seconds failed on setup, not on the change.
+
+## 2026-12-01: "what's left" took 20 seconds and a model call
+
+What happened: the question owners ask most ("What do I still need to open?", "When do we open?") went to the model
+on a live workspace, about 20 seconds and $0.11, for an answer Home already shows.
+Why: the sample's agent answered it from the workspace (fromWorkspace); the live agent had only an instruction to.
+Rules: the answer lives in one shared module (src/ownStatus.ts), built from the functions Home calls, and the instant
+lane gives it with no model call: about a millisecond, the same words every time. It fails closed: one permit by name,
+a why, work, something that happened, or a store with nothing mapped goes to the model. A question about the
+business's own standing never falls through to the library's general answer about a form. Proved on the workspace a
+new account starts with, for every city and kind of business (test:lessons "status:").
+Before it shipped, the dry evaluation caught "把圣何塞店的开业日期改到 2027 年 4 月 15 日。" (an order to move the
+opening date) being answered with the standing: it names the opening date and no word in it read as work. The status
+answer now needs a question, and moving, setting, delaying and cancelling are work. Run the 60 evaluation cases
+(npm run eval:live -- --dry) before pushing any change to what the instant lane takes.
+
+## 2026-12-01: the nightly check of the agencies' pages was red for 39 nights, and nobody could read it
+
+What happened: the quality sweep (.github/workflows/quality.yml) failed every night from October 23. Its log said
+"findings: 3 high, 10 medium" and "exit code 1"; the findings themselves were in an artifact that needs a sign-in, and
+the step that opens a pull request failed because the repository doesn't let Actions open one. Run by hand, it held
+one real change (Dallas raised its sign permit fee from $281 to $296), three sentences agencies had reworded or
+moved, and nine false alarms. Both fixes it called "safe" were wrong: Minnesota's $205 is the statute's $185 plus $20
+to file online, and DC's $100 was a walk-in surcharge. It also read only the 181 proofs in one table, of about 1,200
+sourced facts in the library.
+Why: the sweep compared a fee with whatever amounts the form's own page showed near the word "fee", when the fee was
+proved on a fee schedule; it couldn't read a fee in words or as two amounts; and its only signal was a red run.
+Rules: a check that goes red must say what to fix in its own log and open an issue (the "Quality sweep" issue). The
+sweep reads every proof the library holds. A fee holds when the page states it as an amount, in words, or as two of
+its amounts added; a fee with a note is never proposed as a fix unread. A sentence punctuated or encoded another way
+is the same sentence; a page that draws itself by script is unreachable, never changed. After fixing a fact, run
+npm run proof:read: it dates every proof still on its page, and a row whose words are gone stops claiming. Read the
+nightly runs: the API serves each job's log without a token.
+

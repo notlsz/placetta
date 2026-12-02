@@ -3434,6 +3434,21 @@ console.log("\n# The instant lane: the library's own answer, with no model call 
   ok(instantLane("Do I need an EIN?", { files: 1 }) === null, "a question with a file attached goes to the model");
   ok(instantLane("Do I need a seller's permit in California?") !== null && instantLane("How much is the Chicago retail food license?") !== null && instantLane("When does the San José business tax renew?") !== null,
     "a permit, a fee and a renewal the library holds are each answered at once");
+  // "What do I still need?" and "When do we open?": the workspace's own standing (src/ownStatus.ts, the functions Home
+  // shows), with no model call. One permit by name, a why, or anything that happened is still the model's.
+  {
+    const w = firstWorkspaceFor({ what: "Bubble tea", city: "San Jose", state: "CA", lang: "en", months: 3 }).state;
+    const left = await agent({ ws: w, prompt: "What do I still need to open?", script: never, instant: true });
+    ok(left.bodies.length === 0 && new RegExp(`0 of ${w.apps.length} done, ${w.apps.length} to go`).test(textOf(left)), "\"What do I still need to open?\" is answered from the workspace with no model call, with the count Home shows", textOf(left).slice(0, 200));
+    ok(left.state.instant === true && w.apps.filter(a => a.status !== "approved").every(a => textOf(left).includes(a.name.en)), "...and names every permit still to get");
+    const when = await agent({ ws: w, prompt: "When do we open?", script: never, instant: true });
+    ok(when.bodies.length === 0 && /opens around [A-Z][a-z]{2} \d+, \d{4}/.test(textOf(when)), "\"When do we open?\" gives the opening estimate at once", textOf(when).slice(0, 160));
+    const zh = await agent({ ws: w, prompt: "还需要办什么？", script: never, instant: true, lang: "zh" });
+    ok(zh.bodies.length === 0 && new RegExp(`${w.apps.length} 项中已办好 0 项`).test(((zh.reply?.text as { zh: string }[]) ?? []).map(t => t.zh).join("\n")), "the same in Chinese");
+    for (const q of ["What's left on the health permit?", "Why is the seller's permit still waiting?", "What do I still need to file?", "What do I still need to open in Austin?", "Prepare what's left.", "The plan check was rejected. What's left?", "What do I still need to open? Also start the EIN."])
+      ok(instantLane(q, { ws: w }) === null, `the model takes: ${q}`);
+    ok(instantLane("What do I still need to open?", { ws: { ...w, apps: [] } }) === null && instantLane("What do I still need to open?") === null, "with no permits mapped, or no workspace in hand, the model takes it");
+  }
   // "What can you do?" and a bare hello: her own description of the job, no model
   const about = await agent({ ws: workspace(), prompt: "What can u do", script: never, instant: true });
   ok(about.bodies.length === 0 && /Nothing is filed, paid or sent without you/.test(textOf(about)), "\"What can u do\" is answered at once, with the rule that nothing goes out without you");

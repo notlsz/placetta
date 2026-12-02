@@ -112,9 +112,13 @@ function fillDiv(html, open, inner) {
   const at = html.indexOf(open); if (at < 0) return html;
   const s0 = at + open.length; return html.slice(0, s0) + inner + html.slice(closeOf(html, "div", s0));
 }
+/** Forms whose own requirement sentence was found on the official page (one log row per form: an id with no colon). */
+function provenForms(log) { return new Set(log.filter(r => r.found !== false && r.checked && !String(r.id).includes(":")).map(r => r.id)).size; }
 { // the proof band reads its form count and latest read day from the proof log, so the number on the page is the number on file
   const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8"));
-  const forms = new Set(log.filter(r => r.found !== false && r.checked).map(r => r.id)).size, day = log.map(r => r.checked || "").sort().pop() || "";
+  // forms, not facts: the log also holds each form's fee line, timeline and report ("id:fee", "kind:..."), and until
+  // 2026-12-01 they were counted as forms, so the page said 1,302 forms when the library held 1,104
+  const forms = provenForms(log), day = log.map(r => r.checked || "").sort().pop() || "";
   landing = landing.replace(/<div class="pfrow" id="pfRow"[^>]*>/, tag => setAttr(setAttr(tag, "data-forms", String(forms)), "data-read", day));
 }
 const en = k => T.en[k];
@@ -145,7 +149,7 @@ function offers() {
   return o;
 }
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">`;
-const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：进入新市场所需的执照、许可和登记" };
+const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
 {
   const d = dated("/", landing);
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/#faq", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][0]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][0]) } })) };
@@ -280,7 +284,7 @@ for (const [file, path, name] of SIMPLE) {
 /* ------------------------------------------------------------ About and the editorial policy, from published facts */
 const data = JSON.parse(readFileSync("site/guides/data.json", "utf8")), cov = data.coverage;
 const proofLog = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8"));
-const proven = new Set(proofLog.filter(r => r.found !== false && r.checked).map(r => r.id)).size;
+const proven = provenForms(proofLog);
 const lastProof = proofLog.map(r => r.checked || "").sort().pop();
 const shellSrc = readFileSync("site/trust.html", "utf8");
 const shellHead = shellSrc.slice(0, shellSrc.indexOf('<main class="lw">')), shellFoot = shellSrc.slice(shellSrc.indexOf("</main>"));

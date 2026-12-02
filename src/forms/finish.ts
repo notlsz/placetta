@@ -865,7 +865,7 @@ export const FINISH_FIXES: Fix[] = [
     "Fee confirmed: the Franklin County Auditor's licensing page states the $50 filing fee."), fee: 50 },
   { ...P("dal-fire-hood", DAL_FIRE_FEES, "Commercial Cooking Fire-Extinguishing System $250", undefined,
     "Fee confirmed: Dallas Fire-Rescue's Schedule of Permit Fees (2024) lists the permit at $250."), fee: 250 },
-  { id: "dal-sign", fee: 281, feeNote: { en: "$281 for a premise sign in the city's permit fee schedule (effective May 1, 2024), which also lists a $281 sign plan review fee.", zh: "市政府收费表（2024 年 5 月 1 日起生效）列明场所招牌许可费 281 美元，另有招牌图纸审查费 281 美元。" },
+  { id: "dal-sign", fee: 296, feeNote: { en: "$296 for a sign attached to the building or a new face on an existing sign; $577 for a new freestanding sign (the city's sign page, read December 1, 2026; it was $281 before).", zh: "附着于建筑的招牌或更换现有招牌面板 296 美元；新建独立式招牌 577 美元（市政府招牌页面，2026 年 12 月 1 日读取；此前为 281 美元）。" },
     why: `Fee corrected: the $296 the registry stated isn't on any city page; the city's permit fee schedule (${DAL_DSD_FEES}) lists "Signs - Premise $281".` },
   { ...P("ca-llc-5", CA_FEES, "Application to Register a Foreign Limited Liability Company (Form LLC-5)", undefined,
     "Fee confirmed: the Secretary of State's Business Entities Fee Schedule lists Form LLC-5 at $70.00."), fee: 70 },

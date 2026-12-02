@@ -3858,6 +3858,13 @@ body #faq .faqcta{background:#fff;box-shadow:var(--sh-1);border-radius:var(--r-m
 body #case .pfrow{gap:28px 32px!important;border:0!important;margin-bottom:72px!important;align-items:start}
 body #case .pfrow>div{padding:0!important;border:0!important}
 body #case .pfrow b{line-height:1!important;height:1em}
+/* what the last re-read changed: one quiet line under the numbers, its source a plain underlined link */
+body #case .pfrow:has(+ .pfchg:not(:empty)){margin-bottom:24px!important}
+.pfchg{margin:0 0 72px;max-width:880px;font-size:15px;line-height:1.5;color:var(--ink2)}
+.pfchg a{white-space:nowrap}
+.pfchg:empty{display:none}
+.pfchg a,.pfrow span a{color:inherit;text-decoration:underline;text-decoration-color:var(--bd2);text-underline-offset:3px}
+.pfchg a:hover,.pfrow span a:hover{color:var(--ink);text-decoration-color:currentColor}
 /* testimonials: four quotes, no card, no lines inside */
 body .tq97g{gap:40px!important}
 body .tq97{padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;transform:none!important}
