@@ -2036,7 +2036,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       async execute(i) {
         const amount = Math.round(Number(i.amount) * 100) / 100, payee = str(i.payee, 160), why = str(i.why, 300);
         const category = String(i.category) as SpendCategory;
-        if (!SPEND_CATEGORIES.some(c => c.id === category)) throw new Error("Unknown category.");
+        if (!SPEND_CATEGORIES.some(c => c.id === category)) throw new Error(`Unknown category "${String(i.category).slice(0, 40)}". Use one of: ${SPEND_CATEGORIES.map(c => c.id).join(", ")}.`);
         if (!(amount > 0) || !payee || !why) throw new Error("payee, a positive amount and why are required.");
         const url = str(i.payee_url, 400); if (url && !/^https:\/\//i.test(url)) throw new Error("payee_url must be an https address.");
         const app = i.application_id ? findApp(i.application_id).id : undefined, store = i.store_id ? findStore(i.store_id).id : undefined;
