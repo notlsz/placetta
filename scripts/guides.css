@@ -153,11 +153,13 @@ html[lang^="zh"] .cta h2{letter-spacing:0;line-height:1.3}
 .block{padding-top:64px}
 .sec{font:400 clamp(30px,3.4vw,44px)/1.1 var(--serif);letter-spacing:-.035em;margin:0 0 28px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
-.tabs button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border:0;border-radius:999px;background:transparent;box-shadow:none;font:500 14.5px/1 var(--sans);color:var(--ink2);cursor:pointer}
+/* Each region is its own chip, so the row can wrap onto as many lines as the screen needs. (Until 2026-12-01 the
+   chips sat in one rounded track, which turned into a blob the moment they wrapped.) */
+.tabs button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border:0;border-radius:999px;background:#ECEBE8;box-shadow:none;font:500 14.5px/1 var(--sans);color:var(--ink2);cursor:pointer;white-space:nowrap;transition:background-color .15s,color .15s}
+.tabs button:hover{color:var(--ink)}
 .tabs button span{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
-.tabs button[aria-selected="true"]{background:var(--white);color:var(--ink);box-shadow:0 1px 2px rgba(26,24,22,.08)}
-.tabs{padding:4px;border-radius:999px;background:#ECEBE8;display:inline-flex}
-.tabs button[aria-selected="true"] span{color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--white)}
+.tabs button[aria-selected="true"] span{color:rgba(255,255,255,.7)}
 body:not(.tabbed) .tabs{display:none}
 .tabbed .panel.off{display:none}
 .searching .panel.off{display:block}
