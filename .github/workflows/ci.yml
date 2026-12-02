@@ -65,6 +65,8 @@ jobs:
       # every lesson in docs/LESSONS.md that lives in a pure function, as a property on generated inputs, and the
       # invariants proved on their whole domain (docs/LESSONS-TESTS.md); run on UTC, Shanghai and New York clocks
       - run: npm run test:lessons
+      # permissions, budgets, payments and the tool registries over their whole finite domain (scripts/invariants.ts)
+      - run: npm run test:invariants
       - run: npm run test:risk
       - run: npm run test:flow
       - run: npm run test:channels

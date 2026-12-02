@@ -57,7 +57,7 @@ When you add a lesson, add its row here in the same commit.
 | 2026-12-01: a card beside other digits was never hidden | Property | "redact: a card followed by its expiry, its code, a ZIP, a phone or another card never survives"; "calls: a card never survives in a transcript" |
 | 2026-12-01: 102 phone and desktop rules that never applied | Detector | `override-before-base` |
 | 2026-12-01: half the repository was things the build makes | Suite | CI builds the guides on the pinned day and fails if `scripts/guides-dates.json` is stale; `test:seo` reads the built pages |
-| 2026-12-01: one failed download turned CI red and held back the server | None | The download retries (`scripts/e2e/infra.ts`); reading the failed job's log first is a working rule |
+| 2026-12-01: one failed download turned CI red and held back the server | Detector | `npm run test:invariants`: "every download the end-to-end setup makes retries on any error"; reading the failed job's log first is a working rule |
 | 2026-12-01: "what's left" took 20 seconds and a model call | Property, Suite | 4 properties "status:" (every city and kind of business a new account can start with); `test:agent` "The instant lane" |
 | 2026-12-01: the nightly check of the agencies' pages was red for 39 nights | Property, Suite | 5 properties "sweep:" (a fee in words, as two amounts, with a note; a sentence re-punctuated or re-encoded; a page drawn by script); the workflow opens the "Quality sweep" issue |
 | 2026-12-01: the re-read dropped 12 rules over a bot wall | Property | "re-read: a bot wall or an empty page is unreadable today, and a real page is read" (asks scripts/eval/proof-read.py itself) |
@@ -101,3 +101,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | A researched licence comes back, and a mistake becomes a rule every run reads | `npm run test:agent`: "She learns": a licence saved with its government source returns from license_rules next time; a rule needs its mistake, is refused if it reads like instructions, and is in every later prompt |
 | A Zhejiang question says its local portal wasn't read; a Wuhan one gets Wuhan's services | `npm run test:lessons`: "major license: a Zhejiang question says its local portal wasn't read; a Wuhan one gets Wuhan's services" |
 | A sentence only a browser can read is flagged three weeks before it lapses | `npm run test:agent` (edge tests): an unreachable page last seen 82 days ago is a medium finding naming the days left; a fresh one stays low |
+| Permissions, budgets, payments and tool registries hold over every tool, role, taint and budget state | `npm run test:invariants` (scripts/invariants.ts): checked over the whole finite domain, 8,500+ cases, in CI |

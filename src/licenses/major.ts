@@ -211,7 +211,7 @@ export const MAJOR: MajorLicense[] = [
     more: [{ text: B("Trading without it is ordered corrected and the income confiscated.", "未经设立登记从事经营活动的，由登记机关责令改正，没收违法所得。"), proof: { quote: "未经设立登记从事经营活动的，由登记机关责令改正，没收违法所得", read: "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm" } },
       { text: B("What to submit includes the application, the applicants' qualification and identity documents, and documents for the address or main place of business.", "提交材料包括：申请书；申请人资格文件、自然人身份证明；住所或者主要经营场所相关文件。"), proof: { quote: "申请办理市场主体登记，应当提交下列材料： （一）申请书； （二）申请人资格文件、自然人身份证明； （三）住所或者主要经营场所相关文件；", read: "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm" } },
       { text: B("How long: a complete application is registered on the spot; otherwise within 3 working days.", "办理时限：材料齐全、符合法定形式的当场登记；不能当场登记的，3个工作日内予以登记。"), proof: { quote: "对申请材料齐全、符合法定形式的予以确认并当场登记。不能当场登记的，应当在3个工作日内予以登记", read: "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm" } }],
-    asks: /regist(?:er|ration)|incorporat|set up|open|start|company|business licen|WFOE|营业执照|營業執照|执照|執照|注册|註冊|开办|開辦|开.{0,4}店|開.{0,4}店|成立公司|设立|設立/i },
+    asks: /regist(?:er|ration)|incorporat|set up|open|start|company|business licen|WFOE|营业执照|營業執照|执照|執照|注册|註冊|开办|開辦|开.{0,4}店|開.{0,4}店|成立公司|开.{0,3}公司|開.{0,3}公司|设立|設立/i },
   { id: "cn-food-licence", country: "CN", short: "Food business licence", name: B("Food business licence", "食品经营许可证"),
     who: B("Anyone who makes or sells food or runs a restaurant in mainland China.", "在中国大陆从事食品生产、食品销售或餐饮服务的任何人。"),
     agency: B("Local Administration for Market Regulation", "当地市场监督管理局"), url: "https://www.gov.cn/zhengce/2015-04/25/content_2853643.htm",

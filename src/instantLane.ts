@@ -17,6 +17,7 @@ import type { Workspace } from "./model";
 import { asksOwnStatus, ownStatus } from "./ownStatus";
 import { asksVisa, visaAnswer } from "./visas";
 import { asksMajor, majorAnswer } from "./licenses";
+import { MAJOR_PLACE } from "./licenses/major";
 
 /** kind: "about" her own description, "lookup" the library's answer, "status" the business's own standing. texts: the
  *  answer's paragraphs when it has more than one (text is the same words joined). */
@@ -83,7 +84,11 @@ export function instantLane(text: string, o: { home?: string; today?: string; fi
   if (!q || q.length > 220 || /\n/.test(q)) return null;         // one short question
   if ((o.files ?? 0) > 0) return null;                            // something attached is for the model to read
   if (ABOUT.test(q)) return { kind: "about", text: ABOUT_SAY, sources: [], forms: [] };
-  if (!oneQuestion(q) || WORK.test(q) || EVENT.test(q)) return null;
+  // "Do I need a licence to open a milk tea shop in Shenzhen?" names opening a shop, which in a US city is a plan for the
+  // model to build; abroad it is a licence question the library answers in a millisecond instead of about 13 seconds.
+  // Only "open a" is let through: "prepare", "file" or "apply for" still go to the model, which does the work.
+  const abroad = MAJOR_PLACE.some(([, re]) => re.test(q)) && /licen[cs]e|permit|regist|\bneed\b|执照|執照|牌照|许可|許可|登记|登記|需要什么|需要甚麼|要什么|要甚麼/i.test(q);
+  if (!oneQuestion(q) || EVENT.test(q) || WORK.test(abroad ? q.replace(/\bopen (a|another)\b/gi, "") : q)) return null;
   // A plain question about a high-cost regulated license (a money transmitter, an FDA registration): its sentence from
   // the regulation, and what the library doesn't cover yet (src/licenses). Not a visa question that happens to name one.
   if (asksMajor(q) && !asksVisa(q) && ASKS.test(q) && !MINE.test(q) && !asksOwnStatus(q) && !/\b(left|why|status)\b|还差|还需要|为什么|进度|怎么了/i.test(q)) {

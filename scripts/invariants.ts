@@ -1,0 +1,86 @@
+/* Implicit invariants, checked over their whole finite domain: every tool Odelia has, every role, every taint state and
+ * every run budget. Each one either holds for every case (a proof by exhaustion over that domain) or prints its
+ * counterexamples. Over infinite domains (amounts) the boundaries are checked exactly and a random search runs around
+ * them. npm run test:invariants. */
+import { readFileSync } from "node:fs";
+import { AMOUNT_CAP, ROLE_SCOPES, RUN_AMOUNT_CAP, RUN_BUDGET, TOOL_SCOPES, decideCall, newRunPolicy, roleMay, scopeOf, type Role, type RunPolicy, type Scope } from "../src/security/policy";
+import { READ_ONLY } from "../src/live";
+import { ACTIONS } from "../src/autonomy";
+import { LOAD_TOOLS } from "../src/toolIntent";
+import { MAJOR_SOURCES } from "../src/licenses/major";
+import { VISA_SOURCES } from "../src/visas/routes";
+import { proofCurrent } from "../src/plan/ask";
+
+const src = (p: string) => readFileSync(p, "utf8");   // run from the repo root
+/** Odelia's tools, as live.ts and her memory declare them (the model sees exactly these names). */
+const TOOLS = [...new Set([...["src/live.ts", "src/odeliaMemory/context.ts"].flatMap(f => [...src(f).matchAll(/^\s{4,8}name: "([a-z_]+)",$/gm)].map(m => m[1])), LOAD_TOOLS])];
+const ROLES = Object.keys(ROLE_SCOPES) as Role[];
+const SIDE: Scope[] = ["pay", "file", "delete", "settings", "app_write"];
+let failed = 0, cases = 0;
+function holds(name: string, domain: number, bad: string[]) {
+  cases += domain;
+  if (bad.length) { failed++; console.log(`FAIL  ${name}\n      ${bad.length} of ${domain} cases: ${bad.slice(0, 8).join("; ")}`); }
+  else console.log(`ok    ${name} (all ${domain} cases)`);
+}
+const policy = (role: Role, o: Partial<RunPolicy> = {}): RunPolicy => ({ ...newRunPolicy({ id: "u1", role }, { ws: "w1" }), ...o });
+
+if (TOOLS.length < 40) { console.log(`FAIL  found only ${TOOLS.length} tools in src/live.ts: the pattern no longer matches`); process.exit(1); }
+
+holds("every tool Odelia has declares a permission scope", TOOLS.length, TOOLS.filter(t => !scopeOf(t)));
+holds("every declared scope belongs to a tool Odelia has (no stale grants)", Object.keys(TOOL_SCOPES).length,
+  Object.keys(TOOL_SCOPES).filter(t => !TOOLS.includes(t) && !["web_search", "web_fetch"].includes(t)));
+holds("a tool marked read-only never has a scope that changes anything", READ_ONLY.size,
+  [...READ_ONLY].filter(t => !["read", "plan", "app_read"].includes(scopeOf(t) ?? "")).map(t => `${t}: ${scopeOf(t)}`));
+holds("every tool an owner can allow or block in Settings exists", Object.values(ACTIONS).flatMap(a => a.tools).length,
+  Object.values(ACTIONS).flatMap(a => a.tools).filter(t => !TOOLS.includes(t)));
+for (const [file, re] of [["src/replay.ts", /^ {2}([a-z_]+): B\(/gm], ["src/serverRun.ts", /^ {2}([a-z_]+): "[A-Z]/gm]] as const) {
+  const names = [...src(file).matchAll(re)].map(m => m[1]);
+  holds(`every tool ${file} names exists`, names.length, names.filter(t => !TOOLS.includes(t) && !["web_search", "web_fetch"].includes(t)));
+}
+
+// decideCall over every tool x role x taint x budget state
+{
+  const bad: string[] = []; let n = 0;
+  for (const tool of TOOLS) for (const role of ROLES) for (const taint of ["none", "flagged", "quarantined"] as const) for (const full of [false, true]) {
+    const s = scopeOf(tool); if (!s) continue;
+    const used: Partial<Record<Scope, number>> = full ? { [s]: RUN_BUDGET[s] ?? 0 } : {};
+    const d = decideCall(policy(role, { taint, used } as Partial<RunPolicy>), tool, s === "pay" ? { amount: 10 } : {});
+    n++;
+    if (d.allow && !roleMay(role, s)) bad.push(`${role} ran ${tool} (${s})`);
+    if (d.allow && taint !== "none" && SIDE.includes(s)) bad.push(`${tool} (${s}) ran in a ${taint} run as ${role}`);
+    if (d.allow && full && RUN_BUDGET[s] !== undefined) bad.push(`${tool} ran past the ${s} budget as ${role}`);
+    if (d.allow && role === "viewer" && s !== "read" && s !== "app_read") bad.push(`viewer ran ${tool} (${s})`);
+  }
+  holds("no call runs without its role's permission, past its budget, or with side effects after injected content", n, bad);
+}
+
+// every sentence the licence and visa libraries hold is stated today: one the re-read can't vouch for is silently left
+// out of every answer, which looks like a gap in the law rather than a gap in Placetta
+{
+  const today = new Date().toISOString().slice(0, 10), all = [...MAJOR_SOURCES, ...VISA_SOURCES];
+  // a warning, not a failure: a lapsed page must not hold back an unrelated deploy (the nightly sweep asks for it first)
+  const lapsed = all.filter(x => !proofCurrent({ read: x.read, quote: x.quote }, today)).map(x => x.id);
+  cases += all.length;
+  console.log(lapsed.length ? `WARN  ${lapsed.length} library sentences are past their re-read and not stated: ${lapsed.join("; ")}` : `ok    every sentence in the licence and visa libraries is current today (all ${all.length} cases)`);
+}
+
+// Dec 1: one failed download turned CI red and held back the server. Every download the end-to-end setup makes retries.
+{
+  const calls = [...src("scripts/e2e/infra.ts").matchAll(/run\("curl", \[([^\]]*)\]/g)].map(m => m[1]).filter(a => /"-o"|"-O"/.test(a));
+  holds("every download the end-to-end setup makes retries on any error", calls.length, calls.filter(a => !/"--retry"/.test(a) || !/"--retry-all-errors"/.test(a)).map(a => a.slice(0, 80)));
+}
+
+// payments: exact boundaries, then a random search around them
+{
+  const owner = () => policy("owner");
+  const pay = TOOLS.find(t => scopeOf(t) === "pay")!;
+  const amounts = [-1, 0, 0.001, 1, AMOUNT_CAP - 0.01, AMOUNT_CAP, AMOUNT_CAP + 0.01, Infinity, NaN, ...Array.from({ length: 4000 }, () => Math.round(Math.random() * AMOUNT_CAP * 2 * 100) / 100)];
+  const bad = amounts.filter(a => { const d = decideCall(owner(), pay, { amount: a }); return d.allow !== (a > 0 && Number.isFinite(a) && a <= AMOUNT_CAP); }).map(a => `$${a}`);
+  holds(`${pay}: a purchase runs exactly when 0 < amount <= $${AMOUNT_CAP}`, amounts.length, bad);
+  const spent = [0, RUN_AMOUNT_CAP - 10, RUN_AMOUNT_CAP - 9.99, RUN_AMOUNT_CAP, ...Array.from({ length: 2000 }, () => Math.round(Math.random() * RUN_AMOUNT_CAP * 100) / 100)];
+  const bad2 = spent.filter(sp => { const d = decideCall(policy("owner", { spent: sp } as Partial<RunPolicy>), pay, { amount: 10 }); return d.allow !== (sp + 10 <= RUN_AMOUNT_CAP); }).map(sp => `spent $${sp}`);
+  holds(`${pay}: a run's purchases never pass $${RUN_AMOUNT_CAP}`, spent.length, bad2);
+}
+
+console.log(`\ninvariants: ${failed ? `${failed} failed` : "all held"}, ${cases.toLocaleString("en-US")} cases`);
+process.exit(failed ? 1 : 0);

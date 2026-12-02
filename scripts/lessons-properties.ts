@@ -358,6 +358,12 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       const a = majorAnswer(q, { today }), wh = /wuhan|武汉/i.test(q);
       return (!!a && a.license.country === "CN" && /Zhejiang's own government service portal/.test(a.text.en) !== wh && /浙江本地/.test(a.text.zh) !== wh
         && a.sources.some(c => c.quote === "小餐饮经营许可（核发）") === wh) || q; });
+    // Dec 2: "Do I need a licence to open a milk tea shop in Shenzhen?" waited about 13 seconds for the model because
+    // "open a" read as a job; abroad it is a licence question the library answers at once. Orders still go to the model.
+    forEvery("instant lane: a licence question about opening abroad is answered from the library, an order abroad or a US opening is not", [
+      ["Do I need a license to open a milk tea shop in Shenzhen?", true], ["What do I need to open a bakery in Hong Kong?", true], ["在上海开公司需要什么？", true], ["澳门开餐厅要什么牌照？", true],
+      ["Can you prepare the application for a Hong Kong liquor licence?", false], ["File the Shenzhen food licence for us", false], ["Do I need a license to open a milk tea shop in Flushing?", false], ["Open a restaurant in Macau and apply for the licence.", false],
+    ] as [string, boolean][], ([q, fast]) => (!!instantLane(q, { today }) === fast) || q);
     forEvery("major license: a sentence older than the proof window is not stated", MAJOR, m => majorAnswer(`${m.short}${whereOf(m)}`, { today: "2031-01-01" }) === null || m.id);
     // Dec 2: www.gov.mo (and www.gov.kz) failed the government-host check: www. was stripped and the pattern wanted a dot
     // before gov, so a licence Odelia read on Macau's own portal couldn't be saved. Every source the libraries cite counts.
