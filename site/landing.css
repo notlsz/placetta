@@ -3928,3 +3928,6 @@ html[lang^="zh"] .edge-h,html[lang^="zh"] .tsh3,html[lang^="zh"] .t28,html[lang^
   .hero .hbot{left:max(40px,calc(50% - 600px));right:max(40px,calc(50% - 600px))}
 }
 @media (min-width:1024px){.ctas.ctas{padding-left:0!important;padding-right:0!important}}
+/* Dec 2: the sans headline is wider than the serif it replaced, and on a phone it wrapped to four lines. Sized so each
+   sentence keeps its own line down to 360px (English); Chinese keeps its size. */
+@media (max-width:767px){html:not([lang^="zh"]) .hero h1{font-size:min(8.6vw,36px)!important;line-height:1.08!important}}
