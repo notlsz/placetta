@@ -15,7 +15,9 @@ its detector in `npm run test:edges`, or why it has neither. Add the row with th
 
 ## What the build makes is not in the repo
 
-`site/guides/` (6,760 files), `site/stores-check.js`, `site/beam.js` and `dist-single/` are built, never committed.
+`site/guides/` (6,760 files), `site/stores-check.js`, `site/beam.js`, `dist-single/` and Odelia's server copy (the five
+bundles `npm run build:agent` writes under `supabase/functions/`) are built, never committed. Run `npm run build:agent`
+before the deno tests, `test:e2e` or `test:qa` on a fresh checkout (the last two do it themselves).
 The deploy builds the guides (`npm run guides:build`, the same bytes every time), so the live pages don't depend on a
 copy in the repo. Before serving `site/` or running `test:seo` on a fresh checkout:
 `npm run beam && npm run site:check && npm run guides:build`.

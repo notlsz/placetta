@@ -3,7 +3,7 @@
 // scripts/eval/city-sites.py, never typed by hand: the domain registered to that city or county and named for it. The last
 // field is 1 when its home page was fetched on 2026-10-21 and names the place, 0 when the site refused an automated request
 // (the registry entry is then the proof). A place not listed gets USA.gov's local governments directory (src/plan/ask.ts).
-export const CITY_SITES_READ = "2026-10-21";
+// (read 2026-10-21)
 export const CITY_SITES: Record<string, [domain: string, org: string, pageRead: 0 | 1]> = {
   "agoura hills|CA": ["agourahillscity.gov", "City of Agoura Hills", 0],
   "alameda|CA": ["alamedaca.gov", "City of Alameda", 1],

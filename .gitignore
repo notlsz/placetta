@@ -41,3 +41,10 @@ scan-results/
 # a lockfile a local `deno test` run leaves at the root; the repo pins nothing through it
 /deno.lock
 align-out/
+# Odelia's server copy, built by npm run build:agent before CI tests and before every deploy (deploy-functions.yml).
+# 15 MB of generated JavaScript that every commit used to rewrite in full; the source is in src/.
+supabase/functions/_shared/opening.js
+supabase/functions/_shared/start.js
+supabase/functions/agent-run/agent.js
+supabase/functions/mcp/tools.js
+supabase/functions/partner-api/plan.js
