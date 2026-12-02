@@ -433,3 +433,14 @@ What code cannot lift, and who can:
 - Not added: "partnering with Anthropic" and "partnering with Nvidia". No agreement is on file; the page states only
   what can be shown to a reporter who calls.
 
+### The page cut to its spine (Dec 2)
+
+A reviewer the founder quoted: no real customer proof, soft stats, a long text-heavy page, and a hero that speaks to
+US shop openers while the product sells to Chinese brands going abroad. Done: the hero says "Your brand is going
+abroad. Your licenses aren't."; the page is hero, demo, customers with "Check any fact yourself" (three sourced
+sentences with the day each was last found), three benefits, price, questions, one button (6,023px on a desktop, from
+11,518px); the other panels, the video, the advisers and the security cards moved to /more.html. "Built on Claude,
+Anthropic's AI model" is on the trust line, as a fact. Not done, on purpose: Anthropic and Nvidia as partners, and
+VowAPI as a customer or a result. None has a record behind it (no agreement on file; no VowAPI workspace or filing in
+production).
+

@@ -123,6 +123,12 @@ function provenForms(log) { return new Set(log.filter(r => r.found !== false && 
   // 2026-12-01 they were counted as forms, so the page said 1,302 forms when the library held 1,104
   const forms = provenForms(log), day = lastFormRead(log);
   landing = landing.replace(/<div class="pfrow" id="pfRow"[^>]*>/, tag => setAttr(setAttr(tag, "data-forms", String(forms)), "data-read", day));
+  // "Check it yourself": each card names a proof id; it shows the last day that sentence was found at its source, and a
+  // card whose sentence the log hasn't found is left out of the page rather than shown with no date
+  landing = landing.replace(/<figure class="ck97" data-proof="([^"]+)"[^>]*>[\s\S]*?<\/figure>/g, (fig, id) => {
+    const seen = log.filter(r => r.id === id && r.found !== false).map(r => r.checked || "").sort().pop();
+    return seen ? fig.replace(/<figure class="ck97" data-proof="[^"]+"[^>]*>/, t => setAttr(t, "data-read", seen)) : "";
+  });
 }
 const en = k => T.en[k];
 {
