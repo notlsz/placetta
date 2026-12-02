@@ -64,12 +64,21 @@ const MY_MIDA = "https://www.mida.gov.my/wp-content/uploads/2026/06/Guidelines-E
 const AU_ACT = "https://www.legislation.gov.au/C1958A00062/latest/text";
 const PE_WORK = "https://www.gob.pe/12877-solicitar-calidad-migratoria-para-trabajador-residente", CH_SEM = "https://www.sem.admin.ch/en/non-eu-efta-nationals";
 const AE_WP = "https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/work-permits", CN_BJ = "https://english.beijing.gov.cn/mostrequested/workpermit/";
+const NZ_AEWV = "https://www.immigration.govt.nz/visas/accredited-employer-work-visa/", NZ_VISITOR = "https://www.immigration.govt.nz/visas/visitor-visa/";
+const EU_VISA_CODE = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009R0810-20240628", EU_SCHENGEN = "https://eur-lex.europa.eu/EN/legal-content/glossary/schengen-agreement-and-convention.html";
+const CA_179 = "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-179.html", IN_EVISA = "https://indianvisaonline.gov.in/evisa/tvoa.html";
+const AU_600 = "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600", NZ_IAA = "https://www.iaa.govt.nz/for-migrants/who-can-give-advice/";
 const GB_VISIT = "https://www.gov.uk/standard-visitor", DE_VISIT = "https://www.auswaertiges-amt.de/en/visa-service/buergerservice/faq/-/606848", NL_VISIT = "https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa";
 const NO_VISIT = "https://www.udi.no/en/want-to-apply/visit-and-holiday/", SG_VISIT = "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements";
 const HK_VISIT = "https://www.immd.gov.hk/eng/services/visas/visit-transit/visit-visa-entry-permit.html", CL_TRANS = "https://serviciomigraciones.cl/permanencia-transitoria/";
 
 /** The member states that apply the EU Blue Card directive: every member but Denmark and Ireland (the directive's own recitals). */
 export const BLUE_CARD_STATES = ["AT", "BE", "BG", "HR", "CY", "CZ", "EE", "FI", "FR", "DE", "GR", "HU", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"];
+
+/** Where the short-stay Schengen visa applies, among the countries here: the EU states but Ireland and Cyprus (the EU's
+ *  own glossary: Ireland keeps its own visa policy, and border controls with Cyprus are not yet abolished), and
+ *  Denmark, Norway and Switzerland. */
+export const SCHENGEN_STATES = [...BLUE_CARD_STATES.filter(c => c !== "CY"), "DK", "NO", "CH"];
 
 export const VISAS: VisaRoute[] = [
   /* ---------------------------------------------------------------- United States */
@@ -315,6 +324,12 @@ export const VISAS: VisaRoute[] = [
     agency: B("China's work permit authorities (as published by the Beijing Municipal Government)", "中国外国人工作许可主管部门（北京市人民政府公布）"), url: CN_BJ,
     proof: { quote: "Foreign citizens who enter China may work within Chinese territory only after obtaining the work permit, as well as the residence permit for foreigners.", read: CN_BJ } },
 
+  { id: "nz-aewv", country: "NZ", short: "Accredited Employer Work Visa", name: B("Accredited Employer Work Visa (AEWV)", "认证雇主工作签证（AEWV）"), kind: "skilled",
+    who: B("A worker with a job offer from an employer accredited for this visa.", "已获该签证认证雇主工作邀约的员工。"),
+    employer: B("The employer must be accredited, and sends the worker the link to the online application.", "雇主须已获认证，并向员工发送在线申请链接。"),
+    agency: B("Immigration New Zealand", "新西兰移民局"), url: NZ_AEWV,
+    proof: { quote: "Apply for this visa if you have a job offer from an Accredited Employer Work Visa (AEWV) accredited employer. The employer must send you a link to the online application form.", read: NZ_AEWV } },
+
   /* ---------------------------------------------------------------- short visits: business trips and travel (2026-12-02) */
   { id: "us-b1-b2", country: "US", short: "B-1 / B-2 visitor", name: B("B-1 business visitor and B-2 visitor for pleasure", "B-1 商务访客与 B-2 旅游访客"), kind: "visit",
     who: B("A visitor coming for business (B-1) or pleasure (B-2).", "因商务（B-1）或旅游（B-2）来访的人员。"),
@@ -383,6 +398,38 @@ export const VISAS: VisaRoute[] = [
     employer: B("It is for a temporary visit.", "仅适用于临时访问。"),
     agency: B("Department of Home Affairs", "南非内政部"), url: ZA_VISAS,
     proof: { quote: "who wish to visit the country on a temporary basis for tourism or business purposes for a period of 90 days or less", read: ZA_VISAS } },
+  { id: "eu-schengen-visa", country: "EU", countries: SCHENGEN_STATES, short: "Schengen visa", name: B("Short-stay Schengen visa", "短期申根签证"), kind: "visit",
+    who: B("A stay in the Schengen countries of no more than 90 days in any 180-day period.", "在申根国家停留，任何 180 天内不超过 90 天。"),
+    employer: B("Ireland keeps its own visa policy, and Cyprus is not yet fully in.", "爱尔兰实行本国签证政策，塞浦路斯尚未完全加入。"),
+    agency: B("The consulate of the country that is the main destination, under the EU Visa Code (Regulation (EC) No 810/2009)", "主要目的地国的领事机构，依据《欧盟签证法典》（第 810/2009 号条例）"), url: EU_VISA_CODE,
+    proof: { quote: "This Regulation establishes the procedures and conditions for issuing visas for intended stays on the territory of the Member States not exceeding 90 days in any 180-day period.", read: EU_VISA_CODE },
+    more: [
+      { text: B("Thirty European countries are part of Schengen: 26 of the 27 EU states, and Iceland, Liechtenstein, Norway and Switzerland.", "申根区共 30 个欧洲国家：27 个欧盟成员国中的 26 个，以及冰岛、列支敦士登、挪威和瑞士。"), proof: { quote: "Today 30 European countries, including 26 of the 27 Member States and the four European Free Trade", read: EU_SCHENGEN } },
+      { text: B("Ireland keeps its own visa and border policies.", "爱尔兰实行本国的签证和边境政策。"), proof: { quote: "It therefore maintains its own visa and border policies.", read: EU_SCHENGEN } },
+      { text: B("Border controls with Cyprus have not yet been abolished.", "与塞浦路斯之间的边境管制尚未取消。"), proof: { quote: "has not yet abolished border controls with Cyprus", read: EU_SCHENGEN } },
+    ],
+    fee: { amount: 90, currency: "EUR", note: B("Children from 6 to under 12 pay EUR 45.", "6 岁至未满 12 岁儿童为 45 欧元。"), proof: { quote: "Applicants shall pay a visa fee of EUR 90.", read: EU_VISA_CODE } } },
+  { id: "ca-visitor", country: "CA", short: "Temporary resident visa", name: B("Temporary resident visa (visitor visa)", "临时居民签证（访客签证）"), kind: "visit",
+    who: B("A foreign national visiting Canada temporarily.", "临时访问加拿大的外国人。"),
+    employer: B("An officer issues it after an examination, when the regulation's conditions are met.", "经审查符合条例规定的条件后，由官员签发。"),
+    agency: B("Immigration, Refugees and Citizenship Canada (IRCC)", "加拿大移民、难民及公民部（IRCC）"), url: CA_179,
+    proof: { quote: "An officer shall issue a temporary resident visa to a foreign national if, following an examination, it is established that the foreign national", read: CA_179 } },
+  { id: "in-evisa", country: "IN", short: "e-Visa", name: B("e-Visa (e-Tourist and e-Business)", "电子签证（旅游与商务）"), kind: "visit",
+    who: B("A traveller whose sole objective is recreation, sightseeing, a casual visit or a similar short stay; business trips use the e-Business category.", "以休闲、观光、探访等短期停留为唯一目的的旅客；商务出行适用电子商务签证类别。"),
+    employer: B("It has 9 categories, e-Tourist and e-Business among them.", "共分 9 个类别，包括电子旅游签证和电子商务签证。"),
+    agency: B("Government of India, e-Visa", "印度政府电子签证"), url: IN_EVISA,
+    proof: { quote: "e-Visa has 9 sub-categories viz. e-Tourist Visa", read: IN_EVISA },
+    more: [{ text: B("The tourist category is for recreation, sightseeing and casual visits.", "旅游类别适用于休闲、观光和探访。"), proof: { quote: "International travellers whose sole objective for visiting India is recreation, sight seeing", read: IN_EVISA } }] },
+  { id: "au-visitor-600", country: "AU", short: "Visitor visa (subclass 600)", name: B("Visitor visa (subclass 600)", "访客签证（600 类别）"), kind: "visit",
+    who: B("Tourists, business visitors and people visiting family.", "游客、商务访客及探亲人员。"),
+    employer: B("It is granted for 3, 6 or 12 months.", "有效期为 3、6 或 12 个月。"),
+    agency: B("Department of Home Affairs, Australia", "澳大利亚内政部"), url: AU_600,
+    proof: { quote: "For tourists, business visitors or to visit family for 3, 6 or 12 months", read: AU_600 } },
+  { id: "nz-visitor", country: "NZ", short: "Visitor Visa", name: B("Visitor Visa", "访客签证"), kind: "visit",
+    who: B("A traveller on a passport from a country whose citizens must apply for a Visitor Visa.", "所持护照的签发国公民须申请访客签证的旅客。"),
+    employer: B("The stay is up to 6 or 9 months. Working is not allowed.", "可停留最长 6 个月或 9 个月，不得工作。"),
+    agency: B("Immigration New Zealand", "新西兰移民局"), url: NZ_VISITOR,
+    proof: { quote: "People travelling on a passport from some countries must apply for a Visitor Visa to visit New Zealand. You can stay for up to either 6 months or 9 months. You cannot work, but you can study for up to 3 months.", read: NZ_VISITOR } },
 ];
 
 export const ADVISER_RULES: AdviserRule[] = [
@@ -392,6 +439,8 @@ export const ADVISER_RULES: AdviserRule[] = [
     url: "https://laws-lois.justice.gc.ca/eng/acts/I-2.5/section-91.html", proof: { quote: "no person shall knowingly, directly or indirectly, represent or advise a person for consideration", read: "https://laws-lois.justice.gc.ca/eng/acts/I-2.5/section-91.html" } },
   { country: "AU", text: B("In Australia, the Migration Act restricts who may give immigration assistance (section 280).", "在澳大利亚，《移民法》限制可提供移民协助的人员（第 280 条）。"),
     url: AU_ACT, proof: { quote: "Restrictions on giving of immigration assistance", read: AU_ACT } },
+  { country: "NZ", text: B("In New Zealand, anyone who gives immigration advice must by law be licensed by the Immigration Advisers Authority, unless exempt.", "在新西兰，依法提供移民咨询者须持有移民顾问管理局颁发的执照，获豁免者除外。"),
+    url: NZ_IAA, proof: { quote: "By law, any person that gives you immigration advice about New Zealand must be licensed by the Immigration Advisers Authority, unless they are exempt.", read: NZ_IAA } },
 ];
 
 /** Every sourced sentence in the library, for the nightly re-read. */

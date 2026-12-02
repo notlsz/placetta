@@ -18,9 +18,9 @@ So the engine was there. What was missing was verified knowledge, and a way for 
 
 ## What is in (2026-12-02)
 
-- `src/visas/routes.ts`: the routes, each with the sentence that states it and where it was read. 91 sourced
-  sentences, all found at the source by the proof reader. Work routes for 47 countries, short-visit routes for 13,
-  and 3 rules on who may advise.
+- `src/visas/routes.ts`: the routes, each with the sentence that states it and where it was read. 108 sourced
+  sentences, all found at the source. Work routes for 48 countries, short-visit routes for 41, and 4 rules on who
+  may advise.
 - `src/visas/index.ts`: `visaRoutes` (the verified routes for a country and a purpose, work or visit, filtered by
   nationality where a route is only for some), `visaAnswer` (her answer in words, both languages), `handling` (who
   handles a case there), `caseSteps` (one employee's case as a job's steps).
@@ -40,14 +40,14 @@ The founder, 2026-12-01: a licensed immigration partner, maybe a law firm, where
 
 | Where | Handled by | Why |
 |---|---|---|
-| United Kingdom, Canada, Australia | A licensed immigration firm advises and files; Odelia prepares the packet | Each restricts who may advise on immigration (sourced in `ADVISER_RULES`) |
+| United Kingdom, Canada, Australia, New Zealand | A licensed immigration firm advises and files; Odelia prepares the packet | Each restricts who may advise on immigration (sourced in `ADVISER_RULES`) |
 | Everywhere else in the library | Odelia prepares and tracks; the employer or the worker files after approval | No restriction on record |
 
 No firm is signed, and the product says so: "No firm is named yet: our team introduces one." Signing one is the
-founder's step. New Zealand restricts advice too, and has no route in the library yet. The United States rule on who
+founder's step. The United States rule on who
 may represent someone before USCIS is not in the library yet; until it is, US cases are prepared, not advised.
 
-## Work routes verified: 47 countries
+## Work routes verified: 48 countries
 
 | Region | Countries | Source |
 |---|---|---|
@@ -55,30 +55,42 @@ may represent someone before USCIS is not in the library yet; until it is, US ca
 | South America | Brazil, Argentina, Chile | Lei 13.445 (planalto.gov.br); Ley 25.871 (infoleg.gob.ar); serviciomigraciones.cl |
 | Europe | United Kingdom, Ireland, Denmark, Norway, and the 25 EU states that apply the EU Blue Card, with Germany's, France's, Austria's, Estonia's and Spain's own routes | gov.uk, enterprise.gov.ie, nyidanmark.dk, udi.no, Directive (EU) 2021/1883, bamf.de, service-public.fr, migration.gv.at, politsei.ee, exteriores.gob.es |
 | Africa | South Africa (general, critical skills, intra-company), Kenya (Class D) | dha.gov.za; fns.immigration.go.ke |
-| Australia | Skills in Demand visa (subclass 482) | Migration Regulations 1994 on legislation.gov.au |
+| Australia and New Zealand | Skills in Demand visa (subclass 482); Accredited Employer Work Visa | Migration Regulations 1994 on legislation.gov.au; immigration.govt.nz (read in a browser) |
 | Asia Pacific | Singapore, Hong Kong, Japan, India, Malaysia (manufacturing and selected services) | mom.gov.sg, immd.gov.hk, japaneselawtranslation.go.jp, cgisf.gov.in, mida.gov.my |
 
 For 20 of the 25 EU states the library holds the EU-wide rule only: each state's own salary threshold and
 application are not in yet, and the answer says so. Australia's route quotes the regulation's own headings, since
 the department's pages are drawn by script.
 
-## Short visits verified: 13 countries
+## Short visits verified: 41 countries
 
-United States (B-1 / B-2), United Kingdom (Standard Visitor), Germany and the Netherlands (short-stay Schengen
-visa), Norway, Singapore, Hong Kong, Japan (Temporary Visitor), Mexico, Brazil, Argentina, Chile, South Africa.
+| Where | Route | Source |
+|---|---|---|
+| 27 Schengen countries (every EU state here but Ireland and Cyprus, plus Denmark, Norway and Switzerland) | Short-stay Schengen visa: 90 days in any 180, EUR 90 | EU Visa Code (Regulation (EC) No 810/2009) and the EU's glossary on eur-lex.europa.eu; Germany, the Netherlands and Norway also from their own pages |
+| United States, Canada, Mexico | B-1 / B-2; temporary resident visa; visitor without permission to work | 8 CFR; IRPR s. 179; Ley de Migración |
+| Brazil, Argentina, Chile | Visit visa; transitory resident; transitory stay | Each country's law or migration service |
+| United Kingdom | Standard Visitor | gov.uk |
+| South Africa | Visitor's visa | dha.gov.za |
+| Australia, New Zealand | Visitor visa (subclass 600); Visitor Visa | immi.homeaffairs.gov.au, immigration.govt.nz (read in a browser) |
+| Singapore, Hong Kong, Japan, India | Entry visa; visit visa; Temporary Visitor; e-Visa | ica.gov.sg, immd.gov.hk, Japan's immigration act, indianvisaonline.gov.in |
+
+Every country lets visitors in on some route, a visa or visa-free entry. The seven work countries without one here
+(Ireland, Cyprus, Kenya, Malaysia, Peru, China, the UAE) are missing because their page could not be read or has no
+sentence to quote yet, not because they have no visitor visa.
 
 A visitor route says what the trip allows and for how long. Whether a given passport needs the visa at all depends
 on nationality; that list is not in the library, and the answer says the source decides.
 
 ## Not verified yet, and why
 
-- Work: 123 of the 170. Visits: the other 34 countries that have a work route, and everything beyond.
-- The EU's law site (eur-lex.europa.eu) answered on 2026-12-01 and refused every request on 2026-12-02. The Blue
-  Card sentences were seen there and keep their date; the Schengen visa code could not be read, which is why only
-  Germany and the Netherlands have a short-visit route among the Schengen states.
-- Could not be read from here (bot wall, script-drawn page or timeout): New Zealand, Switzerland, Sweden, Finland,
-  the Netherlands' IND, South Korea, China, the UAE, Saudi Arabia, Thailand, Vietnam, Indonesia, the Philippines,
-  Colombia, Peru, Nigeria, Ghana, Egypt, Morocco, Israel. Each needs another official source or a browser read.
+- Work: 122 of the 170. Visits: 7 of the countries that have a work route, and everything beyond.
+- Four sources are drawn by script and were read in a browser on the founder's computer (New Zealand's two pages, its
+  advisers authority, Australia's visitor page). The nightly re-read cannot see them, so their facts stop being
+  claimed 90 days after the last browser read unless someone reads them again.
+- Behind a bot check even in a browser (not solved, by rule): Ireland's immigration site, Colombia's foreign ministry.
+- Could not be read from here, or read but with nothing to quote: Sweden, Finland, the Netherlands' IND, South Korea,
+  Saudi Arabia, Thailand, Vietnam, Indonesia, the Philippines,
+  Colombia, Nigeria, Ghana, Egypt, Morocco, Israel. Each needs another official source or a browser read.
 - The United States' own agency pages (uscis.gov, travel.state.gov, dol.gov) refuse automated readers, which is why
   the US routes quote the regulations. Processing times and the H-1B cap count live only on those pages.
 

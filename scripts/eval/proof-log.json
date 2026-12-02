@@ -17091,5 +17091,122 @@
   "found": true,
   "sha256": "8df79a5fbe2012a4",
   "context": "work permit for foreigners foreign citizens who enter china may work within chinese territory only after obtaining the work permit, as well as the residence permit for foreigners. foreigners who are exempted from work permit requirement due to special circums"
+ },
+ {
+  "id": "visa:nz-aewv",
+  "read": "https://www.immigration.govt.nz/visas/accredited-employer-work-visa/",
+  "quote": "Apply for this visa if you have a job offer from an Accredited Employer Work Visa (AEWV) accredited employer. The employer must send you a link to the online application form.",
+  "checked": "2026-12-02",
+  "method": "browser",
+  "found": true,
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
+ },
+ {
+  "id": "visa:eu-schengen-visa",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009R0810-20240628",
+  "quote": "This Regulation establishes the procedures and conditions for issuing visas for intended stays on the territory of the Member States not exceeding 90 days in any 180-day period.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2c84fb429fbcbf67",
+  "context": "sas (visa code) title i general provisions article 1 objective and scope ▼m5 1. this regulation establishes the procedures and conditions for issuing visas for intended stays on the territory of the member states not exceeding 90 days in any 180-day period. ▼b 2. the provisions of this regulation shall apply to any third-country nation"
+ },
+ {
+  "id": "visa:eu-schengen-visa:more1",
+  "read": "https://eur-lex.europa.eu/EN/legal-content/glossary/schengen-agreement-and-convention.html",
+  "quote": "Today 30 European countries, including 26 of the 27 Member States and the four European Free Trade",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "0b48a96ebdf4bb9d",
+  "context": "ternal frontiers, in which the free movement of persons is ensured' an eu goal. today 30 european countries, including 26 of the 27 member states and the four european free trade association countries – iceland, liechtenstein, norway and switzerland – are pa"
+ },
+ {
+  "id": "visa:eu-schengen-visa:more2",
+  "read": "https://eur-lex.europa.eu/EN/legal-content/glossary/schengen-agreement-and-convention.html",
+  "quote": "It therefore maintains its own visa and border policies.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "0b48a96ebdf4bb9d",
+  "context": "tionally allowed, under the schengen protocol, not to apply the schengen rules. it therefore maintains its own visa and border policies. however, given the benefits of schengen cooperation, ireland has requested to p"
+ },
+ {
+  "id": "visa:eu-schengen-visa:more3",
+  "read": "https://eur-lex.europa.eu/EN/legal-content/glossary/schengen-agreement-and-convention.html",
+  "quote": "has not yet abolished border controls with Cyprus",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "0b48a96ebdf4bb9d",
+  "context": "n closer cooperation under schengen. however, the council of the european union has not yet abolished border controls with cyprus, and its full integration is currently in progress. ireland, on the other hand,"
+ },
+ {
+  "id": "visa:eu-schengen-visa:fee",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009R0810-20240628",
+  "quote": "Applicants shall pay a visa fee of EUR 90.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2c84fb429fbcbf67",
+  "context": "om the requirement to hold travel medical insurance. article 16 visa fee ▼m7 1. applicants shall pay a visa fee of eur 90. 2. children from the age of six years and below the age of 12 years shall pay a"
+ },
+ {
+  "id": "visa:ca-visitor",
+  "read": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-179.html",
+  "quote": "An officer shall issue a temporary resident visa to a foreign national if, following an examination, it is established that the foreign national",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "aa8341790ceca2f9",
+  "context": "previous versions go to full page table of contents marginal note: issuance 179 an officer shall issue a temporary resident visa to a foreign national if, following an examination, it is established that the foreign national (a) has applied in accordance with these regulations for a temporary resident v"
+ },
+ {
+  "id": "visa:in-evisa",
+  "read": "https://indianvisaonline.gov.in/evisa/tvoa.html",
+  "quote": "e-Visa has 9 sub-categories viz. e-Tourist Visa",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "bc73538b51b1c4a5",
+  "context": "her than passport. close × general instructions advisory for canadian nationals e-visa has 9 sub-categories viz. e-tourist visa(for 30 days/01 year/ 05 years), e-business visa, e-medical visa, e-student visa"
+ },
+ {
+  "id": "visa:in-evisa:more1",
+  "read": "https://indianvisaonline.gov.in/evisa/tvoa.html",
+  "quote": "International travellers whose sole objective for visiting India is recreation, sight seeing",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "bc73538b51b1c4a5",
+  "context": "71. vatican city-holy see 172. venezuela 173. vietnam 174. zambia 175. zimbabwe international travellers whose sole objective for visiting india is recreation, sight seeing,casual visit to meet friends and relatives, attending a short term yoga program"
+ },
+ {
+  "id": "visa:au-visitor-600",
+  "read": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600",
+  "quote": "For tourists, business visitors or to visit family for 3, 6 or 12 months",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "61af2d70ecc9f0b9",
+  "context": "sa entitlement verification online (vevo) my tourist refund scheme (trs) ​ \" /> for tourists, business visitors or to visit family for 3, 6 or 12 months</p> \" /> pop-up content starts need a hand? × --> cancel pop-up content ends cl"
+ },
+ {
+  "id": "visa:nz-visitor",
+  "read": "https://www.immigration.govt.nz/visas/visitor-visa/",
+  "quote": "People travelling on a passport from some countries must apply for a Visitor Visa to visit New Zealand. You can stay for up to either 6 months or 9 months. You cannot work, but you can study for up to 3 months.",
+  "checked": "2026-12-02",
+  "method": "browser",
+  "found": true,
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
+ },
+ {
+  "id": "visa:adviser:NZ",
+  "read": "https://www.iaa.govt.nz/for-migrants/who-can-give-advice/",
+  "quote": "By law, any person that gives you immigration advice about New Zealand must be licensed by the Immigration Advisers Authority, unless they are exempt.",
+  "checked": "2026-12-02",
+  "method": "browser",
+  "found": true,
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
  }
 ]
