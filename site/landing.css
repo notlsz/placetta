@@ -4065,3 +4065,15 @@ html body #vcard .vctl svg{filter:none!important}
 }
 html body #vcard .gaxis,html body #vcard .gaxis span{font-family:inherit!important;letter-spacing:0!important}
 html body #vcard #appRows{display:flex;flex-direction:column;gap:2px}
+
+/* Dec 1: the customer stories in color again (founder: "green and blue etc"). Each card a soft solid tint, its number
+   in the deeper shade of the same hue; no gradients, every card the same height, the quote and the person in ink. */
+body #case .tq97g{gap:20px!important;align-items:stretch}
+body #case .tq97{--tq-bg:#E8F2EA;--tq-ink:#1F6B43;padding:24px 24px 22px!important;border-radius:18px!important;background:var(--tq-bg)!important;box-shadow:none!important;display:flex;flex-direction:column;height:100%}
+body #case .tq97:nth-child(4n+2){--tq-bg:#E6EFF6;--tq-ink:#1F4F7A}
+body #case .tq97:nth-child(4n+3){--tq-bg:#F6EFE3;--tq-ink:#8A5A1A}
+body #case .tq97:nth-child(4n+4){--tq-bg:#EEEBF6;--tq-ink:#4B3F86}
+body #case .tq97r strong{color:var(--tq-ink)!important}
+body #case .tq97r small{color:color-mix(in srgb,var(--tq-ink) 72%,#5A6272)!important}
+body #case .tq97 figcaption{margin-top:auto!important;padding-top:18px!important}
+@media (max-width:639px){body #case .tq97g{gap:12px!important;align-items:stretch!important}body #case .tq97{padding:20px!important;height:auto!important;align-self:stretch!important}}
