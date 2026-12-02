@@ -61,6 +61,7 @@ When you add a lesson, add its row here in the same commit.
 | 2026-12-01: "what's left" took 20 seconds and a model call | Property, Suite | 4 properties "status:" (every city and kind of business a new account can start with); `test:agent` "The instant lane" |
 | 2026-12-01: the nightly check of the agencies' pages was red for 39 nights | Property, Suite | 5 properties "sweep:" (a fee in words, as two amounts, with a note; a sentence re-punctuated or re-encoded; a page drawn by script); the workflow opens the "Quality sweep" issue |
 | 2026-12-01: the re-read dropped 12 rules over a bot wall | Property | "re-read: a bot wall or an empty page is unreadable today, and a real page is read" (asks scripts/eval/proof-read.py itself) |
+| 2026-12-01: the sample plan was restyled three times and still read as a dashboard | None | A rule for how a rejected design is redone. The cleanup half is checked when it is done: no page or script names a removed class, and computed styles outside the section are compared before and after (34,364 elements at eight sizes, no change) |
 
 ## Invariants nothing said out loud
 

@@ -653,3 +653,21 @@ before it is called gone. When a flaw is fixed in one reader of the agencies' pa
 (src/qa/sweep.ts and scripts/eval/proof-read.py judge the same pages). Before committing a re-read, list what it
 dropped and open three of them by hand.
 
+## 2026-12-01: the sample plan was restyled three times and still read as a dashboard
+
+**What happened.** The landing page's sample plan was a dashboard in a card: tabs, a task list, a timeline chart, a risk
+note, a toast. Two rounds of restyling changed its colors and borders and kept its parts, and the founder rejected both.
+Each round also added a block of `html body #vcard … !important` rules on top of five older layers for the same classes.
+
+**Why.** The complaint was about what the visual is, not how it is painted. Anthropic and OpenAI show a product as one
+window on a tinted stage with a conversation in it; ours showed every feature at once. And styling by out-shouting
+older rules meant every round fought the last one.
+
+**Rules.**
+- When a design is rejected twice, change its structure, not its paint: ask what the visual is for (here: "you ask,
+  Odelia answers with a plan, you approve one thing") and draw only that.
+- A rebuilt section gets its own class names and one block of plain rules. Then remove the old section's rules in the
+  same commit (255 rules here), after checking no page or script still names their classes and that no other element's
+  computed style changed.
+- A product visual shows one story. Tabs, charts and toasts that the story doesn't need are left out.
+
