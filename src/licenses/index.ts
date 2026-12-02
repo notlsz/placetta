@@ -3,14 +3,15 @@
 import { B, type Bi } from "../bi";
 import { proofCurrent } from "../plan/ask";
 import type { Cite } from "../sources";
-import { MAJOR, type MajorLicense } from "./major";
+import { MAJOR, MAJOR_PLACE, type MajorLicense } from "./major";
 
 export { MAJOR, MAJOR_SOURCES } from "./major";
 export type MajorAnswer = { license: MajorLicense; text: Bi; texts: Bi[]; sources: Cite[] };
 
 /** The licenses a question names, most specific first (the FDA's general word matches last). */
 export function majorIn(q: string): MajorLicense[] {
-  const hits = MAJOR.filter(m => m.asks.test(q));
+  const place = MAJOR_PLACE.find(([, re]) => re.test(q))?.[0] ?? "US";
+  const hits = MAJOR.filter(m => m.country === place && m.asks.test(q));
   const specific = hits.filter(m => m.id !== "us-fda-food");
   return specific.length ? specific : hits;
 }

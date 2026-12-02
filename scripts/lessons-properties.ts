@@ -332,10 +332,12 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     const restricted = !!adviserRule(c, T), h = handling(c, T);
     return (h.by === (restricted ? "partner" : "prepare") && (!restricted || /No firm is named yet/.test(h.text.en))) || `${c}: handled by ${h.by}`; });
   forEvery("major license: every one is stated by a sentence seen at its source, in both languages, and says what it leaves out", MAJOR, m => {
-    const a = majorAnswer(`Do I need a ${m.short}?`, { today: new Date().toISOString().slice(0, 10) }) ?? majorAnswer(m.name.en, { today: new Date().toISOString().slice(0, 10) });
-    return (!!MAJOR_SOURCES.find(x => x.id === `major:${m.id}`) && /^https:\/\/www\.ecfr\.gov\//.test(m.proof.read) && !!m.name.zh && !!m.who.zh && m.asks.test(m.short)
-      && !!a && a.sources.every(c => !!c.quote && !!c.read) && (!m.notYet || a.text.en.includes(m.notYet.en)) && /not a lawyer/.test(a.text.en)) || m.id; });
-  forEvery("major license: a sentence older than the proof window is not stated", MAJOR, m => majorAnswer(m.short, { today: "2031-01-01" }) === null || m.id);
+    const where = m.country === "HK" ? " in Hong Kong" : "";
+    const a = majorAnswer(`Do I need a ${m.short}${where}?`, { today: new Date().toISOString().slice(0, 10) });
+    return (!!MAJOR_SOURCES.find(x => x.id === `major:${m.id}`) && /^https:\/\//.test(m.proof.read) && !!m.name.zh && !!m.who.zh && m.asks.test(m.short)
+      && !!a && a.sources.every(c => !!c.quote && !!c.read) && (!m.notYet || a.text.en.includes(m.notYet.en)) && a.license.id === m.id && /not a lawyer/.test(a.text.en)) || m.id; });
+  forEvery("major license: a question that names Hong Kong never gets a United States answer, and the reverse", MAJOR, m => { const a = majorAnswer(`Do I need a licence for ${m.short} ${m.country === "HK" ? "" : "in Hong Kong"}?`); return !a || a.license.country === (m.country === "HK" ? "US" : "HK") || m.id; });
+  forEvery("major license: a sentence older than the proof window is not stated", MAJOR, m => majorAnswer(m.short + (m.country === "HK" ? " Hong Kong" : ""), { today: "2031-01-01" }) === null || m.id);
   // Dec 2: the sample's scripted agent answered "we're hiring someone from another country" with the Fremont shop
   // ("another" matched a script about a second store). A visa question is the visa library's, in every wording.
   const visaAsks = [

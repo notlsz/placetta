@@ -89,7 +89,28 @@ export const MAJOR: MajorLicense[] = [
     agency: B("Directorate of Defense Trade Controls, U.S. Department of State", "美国国务院国防贸易管制局"), url: ddtc.url,
     proof: { quote: "Any person who engages in the United States in the business of manufacturing or exporting or temporarily importing defense articles, or furnishing defense services, is required to register with the Directorate of Defense Trade Controls", read: ddtc.read },
     asks: /\bITAR\b|defense (article|trade|service)|\bDDTC\b|国防物品|军品出口/i },
+  // Hong Kong, first read 2026-12-02 on the regulators' own pages
+  { id: "hk-mso", country: "HK", short: "Money service operator licence", name: B("Money service operator licence (remittance and money changing)", "金钱服务经营者牌照（汇款及货币兑换）"),
+    who: B("Anyone who wishes to operate a remittance or money changing service in Hong Kong.", "任何拟在香港经营汇款或货币兑换服务的人。"),
+    agency: B("Customs and Excise Department, Hong Kong", "香港海关"), url: "https://eservices.customs.gov.hk/MSOS/index?request_locale=en",
+    proof: { quote: "a person who wishes to operate a remittance and / or money changing service (i.e. money service as defined under the AMLO) is required to apply for a licence from the Commissioner of Customs & Excise (CCE).", read: "https://eservices.customs.gov.hk/MSOS/index?request_locale=en" },
+    more: [{ text: B("Operating without the licence is an offence: a fine of HK$100,000 and six months' imprisonment.", "无牌经营属犯罪：可处罚款港币 10 万元及监禁 6 个月。"), proof: { quote: "Operating a money service without obtaining a money service operator licence from the CCE is an offence and liable to conviction of a fine of $100,000 and imprisonment for six months.", read: "https://eservices.customs.gov.hk/MSOS/index?request_locale=en" } }],
+    asks: /money (service|chang)|remittance|money transmi|\bMSO\b|汇款|找换|货币兑换|金钱服务/i },
+  { id: "hk-vatp", country: "HK", short: "Virtual asset trading platform licence", name: B("Virtual asset trading platform licence", "虚拟资产交易平台牌照"),
+    who: B("A centralised virtual asset trading platform that does business in Hong Kong or actively markets to Hong Kong investors.", "在香港经营业务或向香港投资者积极推广服务的中心化虚拟资产交易平台。"),
+    agency: B("Securities and Futures Commission (SFC)", "香港证券及期货事务监察委员会（证监会）"), url: "https://www.sfc.hk/en/Welcome-to-the-Fintech-Contact-Point/Virtual-assets/Virtual-asset-trading-platforms-operators",
+    proof: { quote: "centralised virtual asset trading platforms carrying on their businesses in Hong Kong, or actively marketing their services to Hong Kong investors, are required to be licensed and regulated by the SFC.", read: "https://www.sfc.hk/en/Welcome-to-the-Fintech-Contact-Point/Virtual-assets/Virtual-asset-trading-platforms-operators" },
+    asks: /virtual asset|crypto|digital asset|exchange platform|虚拟资产|加密货币|数字资产/i },
+  { id: "hk-sfc", country: "HK", short: "SFC licence for a regulated activity", name: B("SFC licence (securities, futures, advising, asset management)", "证监会牌照（证券、期货、提供意见、资产管理）"),
+    who: B("A corporation that is not an authorized financial institution and carries on a business in a regulated activity in Hong Kong.", "并非认可财务机构、在香港经营受规管活动业务的法团。"),
+    agency: B("Securities and Futures Commission (SFC)", "香港证券及期货事务监察委员会（证监会）"), url: "https://www.sfc.hk/en/Regulatory-functions/Intermediaries/Licensing/Do-you-need-a-licence-or-registration",
+    proof: { quote: "you need a licence if you are not an authorized financial institution and: you are a corporation carrying on a business in a regulated activity in Hong Kong", read: "https://www.sfc.hk/en/Regulatory-functions/Intermediaries/Licensing/Do-you-need-a-licence-or-registration" },
+    notYet: B("Which of the regulated activity types a business falls under, and the capital each one needs, are not verified here yet.", "某项业务属于哪一类受规管活动，以及各类所需的资本，这里尚未核实。"),
+    asks: /\bSFC\b|securities|asset management|fund manage|broker|futures|证监会|证券|资产管理|基金管理|期货/i },
 ];
+
+/** A country a question names. A question that names none is read as the business's home, the United States by default. */
+export const MAJOR_PLACE: [string, RegExp][] = [["HK", /hong kong|\bHK\b|香港/i]];
 
 /** Every sentence the library rests on, for the nightly re-read. */
 export const MAJOR_SOURCES: { id: string; read: string; quote: string }[] = MAJOR.flatMap(m => [{ id: `major:${m.id}`, ...m.proof }, ...(m.more ?? []).map((x, i) => ({ id: `major:${m.id}:more${i + 1}`, ...x.proof }))]);

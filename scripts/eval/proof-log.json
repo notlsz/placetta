@@ -17338,5 +17338,45 @@
   "found": true,
   "sha256": "8bc0286278ef2dcb",
   "context": "istration: requirements, exemptions, and purpose. ( a) requirement to register. any person who engages in the united states in the business of manufacturing or exporting or temporarily importing defense articles, or furnishing defense services, is required to register with the directorate of defense trade controls under § 122.2. for the purpose of this subchapter, engaging in such a business "
+ },
+ {
+  "id": "major:hk-mso",
+  "read": "https://eservices.customs.gov.hk/MSOS/index?request_locale=en",
+  "quote": "a person who wishes to operate a remittance and / or money changing service (i.e. money service as defined under the AMLO) is required to apply for a licence from the Commissioner of Customs & Excise (CCE).",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "28a3d2f2a09f7055",
+  "context": "inance, chapter 615 (amlo) came into operation on 1 april 2012. under the amlo, a person who wishes to operate a remittance and / or money changing service (i.e. money service as defined under the amlo) is required to apply for a licence from the commissioner of customs & excise (cce). operating a money service without obtaining a money service operator licence fr"
+ },
+ {
+  "id": "major:hk-mso:more1",
+  "read": "https://eservices.customs.gov.hk/MSOS/index?request_locale=en",
+  "quote": "Operating a money service without obtaining a money service operator licence from the CCE is an offence and liable to conviction of a fine of $100,000 and imprisonment for six months.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "28a3d2f2a09f7055",
+  "context": "equired to apply for a licence from the commissioner of customs & excise (cce). operating a money service without obtaining a money service operator licence from the cce is an offence and liable to conviction of a fine of $100,000 and imprisonment for six months. under the amlo, the cce is the relevant authority to regulate money service ope"
+ },
+ {
+  "id": "major:hk-vatp",
+  "read": "https://www.sfc.hk/en/Welcome-to-the-Fintech-Contact-Point/Virtual-assets/Virtual-asset-trading-platforms-operators",
+  "quote": "centralised virtual asset trading platforms carrying on their businesses in Hong Kong, or actively marketing their services to Hong Kong investors, are required to be licensed and regulated by the SFC.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "7daef4ac1f6a6f1a",
+  "context": "i-money laundering and counter-terrorist financing ordinance (cap. 615) (amlo), centralised virtual asset trading platforms carrying on their businesses in hong kong, or actively marketing their services to hong kong investors, are required to be licensed and regulated by the sfc. sfo regime amlo regime type of licence type 1 regulated activity (dealing in se"
+ },
+ {
+  "id": "major:hk-sfc",
+  "read": "https://www.sfc.hk/en/Regulatory-functions/Intermediaries/Licensing/Do-you-need-a-licence-or-registration",
+  "quote": "you need a licence if you are not an authorized financial institution and: you are a corporation carrying on a business in a regulated activity in Hong Kong",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "e72d121143ae292b",
+  "context": "lable at http://www.elegislation.gov.hk. general requirements broadly speaking, you need a licence if you are not an authorized financial institution and: you are a corporation carrying on a business in a regulated activity in hong kong ( section 114(1) and (2) of the sfo); you are a corporation actively marketing,"
  }
 ]

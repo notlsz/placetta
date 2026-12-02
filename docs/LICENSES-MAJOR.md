@@ -5,7 +5,7 @@ States, Mexico, South America, European Union, United Kingdom, Canada's most exp
 
 ## What is in
 
-`src/licenses/major.ts`: 11 United States federal licenses, 13 sentences, each quoted from the Code of Federal
+`src/licenses/major.ts`: 14 licenses, 17 sentences. 11 are United States federal licenses, 13 sentences, each quoted from the Code of Federal
 Regulations on ecfr.gov and found there on 2026-12-02. The nightly re-read includes them.
 
 | License | Rule quoted |
@@ -22,6 +22,10 @@ Regulations on ecfr.gov and found there on 2026-12-02. The nightly re-read inclu
 | Tobacco manufacturer's permit | 27 CFR 40.61 |
 | Defense trade registration (ITAR) | 22 CFR 122.1 |
 
+Hong Kong, read 2026-12-02 on the regulators' own pages (4 sentences): the money service operator licence (Customs
+and Excise), the virtual asset trading platform licence and the licence for a regulated activity (both SFC). A
+question that names Hong Kong gets Hong Kong's answer only.
+
 A plain question ("Do I need a money transmitter license?") is answered from the library with no model call
 (`src/instantLane.ts`), in the sample workspace too. Each answer says what the entry leaves out and that a licensed
 specialist should review a license like this before it is filed.
@@ -34,7 +38,9 @@ specialist should review a license like this before it is filed.
 - **The forms line by line** (FinCEN Form 107, FDA's FURLS screens, ATF Form 7). Odelia can prepare from the
   business facts and track; she cannot yet fill these forms the way she fills the 1,028 mapped ones.
 - **Product approvals** (a drug's NDA, a device's 510(k)): a different job from registering the establishment.
-- **Mexico, South America, the EU, the UK, Canada, Hong Kong, Macau and mainland China.** Not started.
+- **Hong Kong's other licences** (trust and company service provider, money lender, stored value facility, liquor,
+  employment agency, travel agent, insurance): their pages did not load or had no sentence to quote on this pass.
+- **Mexico, South America, the EU, the UK, Canada, Macau and mainland China's provinces and cities.** Not started.
 - "Automate the entire flow" is not true for any of these yet. What is true: the rule, who needs it, the agency and
   the source, answered instantly, and a job she prepares and tracks with every step waiting for a yes.
 
