@@ -4002,7 +4002,7 @@ html body .mbar .btn{border-radius:14px;min-height:44px}
 .pt97l span{font-size:30px;line-height:1;font-weight:600;letter-spacing:-.02em}
 .pt97c h3{margin:96px 0 16px;font-family:var(--serif);font-weight:300;font-size:40px;line-height:1.1;letter-spacing:-.02em;color:#fff;text-wrap:balance}
 .pt97c p{margin:0 0 32px;max-width:460px;font-size:16px;line-height:1.55;color:rgba(255,255,255,.72)}
-.pt97a{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;padding-top:20px;border-top:1px solid rgba(255,255,255,.14);width:100%;color:#fff;text-decoration:none;font-size:15px}
+.pt97a{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;width:100%;font-weight:500;color:#fff;text-decoration:none;font-size:15px}
 .pt97a span{flex:1 1 auto}
 .pt97a i{font-style:normal;flex:none;transition:transform .2s}
 .pt97a:hover i{transform:translateX(3px)}

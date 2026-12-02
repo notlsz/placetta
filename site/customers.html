@@ -140,11 +140,13 @@ html[lang^="zh"] .h2{font-family:var(--zhserif);font-weight:500;letter-spacing:0
 .stage{position:relative}
 .slide{position:absolute;inset:0 0 auto 0;opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s;pointer-events:none}
 .slide.on{opacity:1;transform:none;pointer-events:auto}
-.big{margin:0;font-family:var(--serif);font-weight:300;font-size:clamp(44px,7.6vw,112px);line-height:1;letter-spacing:-.035em;color:var(--ink);text-wrap:balance}
-.big2{display:flex;align-items:center;flex-wrap:wrap;gap:.28em .34em;margin:clamp(14px,2vw,22px) 0 0;font-family:var(--serif);font-weight:300;font-size:clamp(30px,4.4vw,64px);line-height:1.1;letter-spacing:-.03em;color:var(--ink2)}
-.big2 .lg{display:inline-flex;align-items:center;height:.86em}
-.big2 .lg img{height:100%;width:auto;display:block}
-.big2 .lg svg{height:.78em;width:auto;display:block;fill:var(--ink);color:var(--ink)}
+.big{margin:0;font-family:var(--serif);font-weight:300;font-size:clamp(40px,6.4vw,96px);line-height:1.06;letter-spacing:-.035em;color:var(--ink);text-wrap:balance}
+.big2{margin-top:.12em;color:var(--ink2)}
+.big .w{display:inline-block;opacity:0;transform:translateY(.18em);transition:opacity .5s var(--d),transform .5s var(--d)}
+.slide.on .big .w{opacity:1;transform:none}
+.big .lg{display:inline-flex;align-items:center;height:.78em;vertical-align:-.04em}
+.big .lg img{height:100%;width:auto;display:block}
+.big .lg.pl svg{height:.86em;width:auto;display:block;fill:var(--ink);color:var(--ink)}
 html[lang^="zh"] .big,html[lang^="zh"] .big2{font-family:var(--zhserif);font-weight:500;letter-spacing:0}
 .hcta{display:flex;align-items:center;flex-wrap:wrap;gap:12px 28px;margin-top:clamp(32px,4vw,48px)}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-size:15px;font-weight:500}
@@ -157,7 +159,7 @@ html[lang^="zh"] .big,html[lang^="zh"] .big2{font-family:var(--zhserif);font-wei
 .dots button.on b{animation:fill 6s linear forwards}
 .dots button.done b{width:100%}
 @keyframes fill{to{width:100%}}
-@media (prefers-reduced-motion:reduce){.slide{transition:none}.dots button.on b{animation:none;width:100%}}
+@media (prefers-reduced-motion:reduce){.slide,.big .w{transition:none}.dots button.on b{animation:none;width:100%}}
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:clamp(72px,9vw,120px)}
 .stats div{display:flex;flex-direction:column;gap:10px}
@@ -184,10 +186,10 @@ html[lang^="zh"] .card blockquote{font-family:var(--zhserif);font-weight:500;let
 .who .av{width:40px;height:40px;border-radius:50%;background:#C9DAEE center/cover no-repeat;flex:none}
 .who b{display:block;font-size:14px;font-weight:500;color:var(--ink)}
 .who small{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
-.card .more{display:flex;align-items:center;justify-content:space-between;margin-top:24px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--ink)}
+.card .more{display:flex;align-items:center;justify-content:space-between;margin-top:24px;font-size:14px;font-weight:500;color:var(--ink)}
 /* impact */
 .imp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
-.imp div{display:flex;flex-direction:column;gap:10px;padding-top:24px;border-top:1px solid rgba(15,27,51,.12)}
+.imp div{display:flex;flex-direction:column;gap:10px}
 .imp b{font-family:var(--serif);font-weight:300;font-size:clamp(48px,6vw,80px);line-height:1;letter-spacing:-.035em;color:var(--ink)}
 .imp span{font-size:15px;line-height:1.45;color:var(--ink2);max-width:320px}
 .imp small{font-size:13px;color:var(--muted)}
@@ -218,6 +220,7 @@ html[lang^="zh"] .sg .card h3{font-family:var(--zhserif);font-weight:500;letter-
 .br li{display:flex;align-items:center;justify-content:center;height:112px;padding:0 20px}
 .br li span{display:flex;align-items:center;gap:8px;min-width:0}
 .br img{display:block;height:calc(var(--h) * .8);width:auto;max-width:100%;object-fit:contain;filter:brightness(0);opacity:.72}
+.br .txt{font-size:22px;font-weight:700;letter-spacing:-.02em;color:#000;opacity:.72}
 .br img.inv{filter:invert(1) grayscale(1)}
 .br em{font-style:normal;font-size:15px;font-weight:600;color:#000;opacity:.72;white-space:nowrap}
 .brm{display:block;margin:24px auto 0;height:44px;padding:0 22px;border:1px solid rgba(15,27,51,.14);border-radius:999px;background:transparent;font-size:14px;color:var(--ink)}
@@ -351,10 +354,9 @@ var S = {
   "br.k":"品牌","br.h":"为这样的品牌而生。","br.more":"查看全部 {n} 个","br.less":"收起","story":"故事","case":"案例","readc":"阅读案例","reads":"阅读故事","n":"{n} 个故事","all":"全部"}
 };
 var SLIDES = [
- {big:["27 warehouses in six states.","六个州的 27 座仓库。"], logo:"/logos/cases/yeesy.svg", h:1, alt:"Yeesy Capital", ink:false, to:"s-yeesy"},
- {big:["9 filings, approved in 4 months.","9 项申报，4 个月内全部获批。"], logo:"/logos/ink/stanford.svg", h:.8, alt:"Stanford", ink:true, to:"s-stanford"},
- {big:["2 weeks instead of 4 months.","原本 4 个月，2 周办完。"], logo:"/logos/ink/vowapi.svg", h:.92, alt:"VowAPI", ink:true, to:"s-vowapi"},
- {big:["5 months saved in approval time.","审批时间节省 5 个月。"], logo:"/logos/ink/ferrari.png", h:1.15, alt:"Ferrari", ink:true, to:"s-ferrari"}
+ {big:["Over 17,000 students count on","超过 17,000 名学生信赖"], logo:"/logos/ink/stanford.svg", h:.82, alt:"Stanford", to:"s-stanford"},
+ {big:["Over 15,000 students count on","超过 15,000 名学生信赖"], logo:"/logos/ink/yale.svg", h:.86, alt:"Yale", to:"s-yale"},
+ {big:["27 warehouses in six states count on","六个州的 27 座仓库信赖"], logo:"/logos/cases/yeesy.svg", h:1, alt:"Yeesy Capital", raw:true, to:"s-yeesy"}
 ];
 var STATS = [["31,000+","businesses served since 2016","2016 年以来服务的企业"],["170+","countries, and all 50 US states","个国家，以及美国全部 50 个州"],["1,028","official forms, matched word for word to each agency's page","份官方表格，与各机构官网逐字核对"]];
 var MQ = [["starbucks.png",34,"Starbucks"],["ferrari.png",34,"Ferrari"],["stanford.svg",22,"Stanford"],["yale.svg",23,"Yale"],["vowapi.svg",25,"VowAPI"],["faramir.svg",23,"Faramir"],["belluh.svg",22,"Belluh"],["memry.svg",28,"Memry"],["tor-labs.svg",22,"Tor Labs"]];
@@ -370,7 +372,7 @@ var CAT = [["all"],["food","Restaurants and retail","餐饮与零售"],["edu","U
 var STORIES = [
  {id:"s-starbucks",c:"food",q:"richard",res:["3 filings","handled end to end","全程代办 3 项申报"]},
  {id:"s-ferrari",c:"food",q:"jackie",res:["5 months","saved in approval time","节省的审批时间"]},
- {id:"s-wakimasu",c:"food",fmt:"case",logo:"/logos/cases/wakimasu.svg",h:48,ink:true,co:"Wakimasu",t:["What Wakimasu needs to open in New York: 10 requirements, from the plant in Japan to the dining room.","Wakimasu 在纽约开业所需的 10 项要求，从日本工厂到餐厅。"],sub:["Japanese wagyu restaurant, New York","纽约日本和牛餐厅"],href:"/more.html#studies"},
+ {id:"s-wakimasu",c:"food",fmt:"case",logo:"/logos/cases/wakimasu.svg",h:48,ink:true,co:"Wakimasu",who:"Asahi",whr:["Owner, Wakimasu","Wakimasu 店主"],t:["What Wakimasu needs to open in New York: 10 requirements, from the plant in Japan to the dining room.","Wakimasu 在纽约开业所需的 10 项要求，从日本工厂到餐厅。"],sub:["Japanese wagyu restaurant, New York","纽约日本和牛餐厅"],href:"/more.html#studies"},
  {id:"s-stanford",c:"edu",q:"stefan",res:["9 filings","approved in 4 months","4 个月内全部获批"]},
  {id:"s-yale",c:"edu",q:"jean",res:["4 weeks","instead of the 3 months expected","原本预计需要 3 个月"]},
  {id:"s-vowapi",c:"tech",q:"vowapi",res:["2 weeks","instead of 4 months","原本需要 4 个月"]},
@@ -378,7 +380,7 @@ var STORIES = [
  {id:"s-yeesy",c:"ind",fmt:"case",logo:"/logos/cases/yeesy.svg",h:44,co:"Yeesy Capital",t:["What Yeesy Capital needs to open 27 US warehouses in six states, a $240 million build.","易赛资本在美国六个州开设 27 座仓库所需的每一项要求，总投资 2.4 亿美元。"],sub:["Fulfillment warehouses","仓储履约"],href:"/more.html#studies"},
  {id:"s-qiaomu",c:"ind",fmt:"case",logo:"/logos/cases/qiaomu.svg",h:26,co:"Qiaomu Foods",t:["What Qiaomu Foods needs to open its first US factory, a $38 million plant in Ontario, California.","乔木食品在美国开设首家工厂所需的每一项要求：加州安大略市 3,800 万美元的工厂。"],sub:["Bubble tea ingredient maker","奶茶原料生产商"],href:"/more.html#studies"}
 ];
-var BR = [["Chatime", "/logos/chatime.png", 27, null], ["Tous les Jours", "/logos/tous-les-jours.png", 22, null], ["bb.q Chicken", "/logos/bbq-chicken.png", 23, null], ["Paris Baguette", "/logos/paris-baguette.png", 16, null], ["Molly Tea", "/logos/molly-tea.png", 28, null], ["Chagee", "/logos/chagee.png", 32, null], ["Tiger Sugar", "/logos/tiger-sugar.png", 54, null], ["Gong Cha", "/logos/gong-cha.png", 54, null], ["Happy Lamb Hot Pot", "/logos/happy-lamb.png", 30, ["Happy Lamb", "快乐小羊"]], ["Gyu-Kaku", "/logos/gyu-kaku.png", 54, null], ["Luckin Coffee", "/logos/luckin-coffee.png", 31, null], ["Mixue", "/logos/mixue.png", 35, null], ["Jollibee", "/logos/jollibee.png", 54, null], ["Tim Hortons", "/logos/tim-hortons.png", 26, null], ["Pollo Campero", "/logos/pollo-campero.png", 37, null], ["Bafang Yunji", "/logos/bafang.png", 29, null], ["Naisnow", "/logos/naisnow.png", 60, null], ["Zhu Guang Yu Hot Pot", "/logos/zhu-guangyu.png", 29, null], ["LINLEE", "/logos/linlee.png", 38, null], ["Tastien", "/logos/tastien.png", 27, null], ["Juewei", "/logos/juewei.png", 35, null], ["Kuafu Fried Skewers", "/logos/kuafu.png", 29, null], ["Zhengxin Chicken", "/logos/zhengxin.png", 54, null], ["Auntea Jenny", "/logos/auntea-jenny.png", 29, null], ["Guming", "/logos/guming.png", 35, null], ["Wallace", "/logos/wallace.png", 54, null], ["Cotti Coffee", "/logos/cotti.png", 21, null], ["Zhangliang Malatang", "/logos/zhangliang.png", 26, null], ["Yang Guofu Malatang", "/logos/yang-guofu.png", 33, null], ["Yang's Braised Chicken Rice", "/logos/yang-mingyu.png", 30, null], ["Tantanxiang", "/logos/tantanxiang.png", 54, null], ["Yi Dian Dian", "/logos/yi-dian-dian.png", 44, null], ["Five Guys", "/logos/five-guys.png", 28, null], ["Chili's", "/logos/chilis.png", 44, null], ["Wingstop", "/logos/wingstop.png", 35, null], ["McDonald's", "/logos/mcdonalds.png", 54, null], ["Wendy's", "/logos/wendys.png", 36, null], ["Popeyes", "/logos/popeyes.png", 54, null], ["Chick-fil-A", "/logos/chick-fil-a.png", 40, null], ["Burger King", "/logos/burger-king.png", 54, null], ["Jersey Mike's", "/logos/jersey-mikes.png", 26, null], ["Pieology", "/logos/pieology.png", 33, null], ["Applebee's", "/logos/applebees.png", 39, null], ["7 Brew Coffee", "/logos/7-brew.png", 54, null], ["Subway", "/logos/subway.png", 27, null], ["Domino's", "/logos/dominos.png", 27, null], ["KFC", "/logos/kfc.png", 56, null], ["Dunkin'", "/logos/dunkin.png", 26, null], ["Starbucks", "/logos/starbucks.png", 54, null], ["Costa Coffee", "/logos/costa-coffee.png", 37, null], ["Dutch Bros Coffee", "/logos/dutch-bros.png", 34, null], ["Yogurtland", "/logos/yogurtland.png", 32, null], ["Pizza Hut", "/logos/pizza-hut.png", 54, null], ["Miniso", "/logos/miniso.png", 54, null], ["Hertz", "/logos/hertz.png", 36, null], ["Planet Fitness", "/logos/planet-fitness.png", 54, null], ["The UPS Store", "/logos/ups-store.png", 23, null], ["Ligne Roset", "/logos/ligne-roset.png", 31, null], ["Natuzzi", "/logos/natuzzi.png", 25, null], ["Roche Bobois", "/logos/roche-bobois.png", 52, null], ["BoConcept", "/logos/boconcept.png", 27, null], ["Oppein Home", "/logos/oppein.png", 29, null], ["Gautier", "/logos/gautier.png", 25, null], ["Calligaris", "/logos/calligaris.png", 27, null], ["Schmidt", "/logos/schmidt.png", 28, null], ["KUKA Home", "/logos/kuka.png", 38, null], ["Quanu", "/logos/quanu.png", 24, null], ["QM Qumei", "/logos/qumei.png", 54, null], ["Crunch Fitness", "/logos/crunch-fitness.png", 48, null, 1], ["Gold's Gym", "/logos/golds-gym.png", 30, ["Gold's Gym", "Gold's Gym"]], ["Meiyijia", "/logos/meiyijia.png", 37, null], ["Yonny", "/logos/yonny.png", 35, null], ["7-Eleven", "/logos/7-eleven.png", 54, null], ["Lawson", "/logos/lawson.png", 23, null], ["FamilyMart", "/logos/familymart.png", 23, null]];
+var BR = [["DJI", "/logos/brands/dji.svg", 30, null], ["Unitree", null, 0, ["Unitree", "宇树科技"]], ["Xiaomi", "/logos/brands/xiaomi.svg", 30, ["Xiaomi", "小米"]], ["Insta360", "/logos/brands/insta360.svg", 30, ["Insta360", "影石"]], ["Bambu Lab", "/logos/brands/bambulab.svg", 30, ["Bambu Lab", "拓竹科技"]], ["Ecovacs", "/logos/brands/ecovacs.svg", 30, ["Ecovacs", "科沃斯"]], ["Chatime", "/logos/chatime.png", 27, null], ["Tous les Jours", "/logos/tous-les-jours.png", 22, null], ["bb.q Chicken", "/logos/bbq-chicken.png", 23, null], ["Paris Baguette", "/logos/paris-baguette.png", 16, null], ["Molly Tea", "/logos/molly-tea.png", 28, null], ["Chagee", "/logos/chagee.png", 32, null], ["Tiger Sugar", "/logos/tiger-sugar.png", 54, null], ["Gong Cha", "/logos/gong-cha.png", 54, null], ["Happy Lamb Hot Pot", "/logos/happy-lamb.png", 30, ["Happy Lamb", "快乐小羊"]], ["Gyu-Kaku", "/logos/gyu-kaku.png", 54, null], ["Luckin Coffee", "/logos/luckin-coffee.png", 31, null], ["Mixue", "/logos/mixue.png", 35, null], ["Jollibee", "/logos/jollibee.png", 54, null], ["Tim Hortons", "/logos/tim-hortons.png", 26, null], ["Pollo Campero", "/logos/pollo-campero.png", 37, null], ["Bafang Yunji", "/logos/bafang.png", 29, null], ["Naisnow", "/logos/naisnow.png", 60, null], ["Zhu Guang Yu Hot Pot", "/logos/zhu-guangyu.png", 29, null], ["LINLEE", "/logos/linlee.png", 38, null], ["Tastien", "/logos/tastien.png", 27, null], ["Juewei", "/logos/juewei.png", 35, null], ["Kuafu Fried Skewers", "/logos/kuafu.png", 29, null], ["Zhengxin Chicken", "/logos/zhengxin.png", 54, null], ["Auntea Jenny", "/logos/auntea-jenny.png", 29, null], ["Guming", "/logos/guming.png", 35, null], ["Wallace", "/logos/wallace.png", 54, null], ["Cotti Coffee", "/logos/cotti.png", 21, null], ["Zhangliang Malatang", "/logos/zhangliang.png", 26, null], ["Yang Guofu Malatang", "/logos/yang-guofu.png", 33, null], ["Yang's Braised Chicken Rice", "/logos/yang-mingyu.png", 30, null], ["Tantanxiang", "/logos/tantanxiang.png", 54, null], ["Yi Dian Dian", "/logos/yi-dian-dian.png", 44, null], ["Five Guys", "/logos/five-guys.png", 28, null], ["Chili's", "/logos/chilis.png", 44, null], ["Wingstop", "/logos/wingstop.png", 35, null], ["McDonald's", "/logos/mcdonalds.png", 54, null], ["Wendy's", "/logos/wendys.png", 36, null], ["Popeyes", "/logos/popeyes.png", 54, null], ["Chick-fil-A", "/logos/chick-fil-a.png", 40, null], ["Burger King", "/logos/burger-king.png", 54, null], ["Jersey Mike's", "/logos/jersey-mikes.png", 26, null], ["Pieology", "/logos/pieology.png", 33, null], ["Applebee's", "/logos/applebees.png", 39, null], ["7 Brew Coffee", "/logos/7-brew.png", 54, null], ["Subway", "/logos/subway.png", 27, null], ["Domino's", "/logos/dominos.png", 27, null], ["KFC", "/logos/kfc.png", 56, null], ["Dunkin'", "/logos/dunkin.png", 26, null], ["Starbucks", "/logos/starbucks.png", 54, null], ["Costa Coffee", "/logos/costa-coffee.png", 37, null], ["Dutch Bros Coffee", "/logos/dutch-bros.png", 34, null], ["Yogurtland", "/logos/yogurtland.png", 32, null], ["Pizza Hut", "/logos/pizza-hut.png", 54, null], ["Miniso", "/logos/miniso.png", 54, null], ["Hertz", "/logos/hertz.png", 36, null], ["Planet Fitness", "/logos/planet-fitness.png", 54, null], ["The UPS Store", "/logos/ups-store.png", 23, null], ["Ligne Roset", "/logos/ligne-roset.png", 31, null], ["Natuzzi", "/logos/natuzzi.png", 25, null], ["Roche Bobois", "/logos/roche-bobois.png", 52, null], ["BoConcept", "/logos/boconcept.png", 27, null], ["Oppein Home", "/logos/oppein.png", 29, null], ["Gautier", "/logos/gautier.png", 25, null], ["Calligaris", "/logos/calligaris.png", 27, null], ["Schmidt", "/logos/schmidt.png", 28, null], ["KUKA Home", "/logos/kuka.png", 38, null], ["Quanu", "/logos/quanu.png", 24, null], ["QM Qumei", "/logos/qumei.png", 54, null], ["Crunch Fitness", "/logos/crunch-fitness.png", 48, null, 1], ["Gold's Gym", "/logos/golds-gym.png", 30, ["Gold's Gym", "Gold's Gym"]], ["Meiyijia", "/logos/meiyijia.png", 37, null], ["Yonny", "/logos/yonny.png", 35, null], ["7-Eleven", "/logos/7-eleven.png", 54, null], ["Lawson", "/logos/lawson.png", 23, null], ["FamilyMart", "/logos/familymart.png", 23, null]];
 var brOpen = false;
 var NEWS = [
  {logo:"/logos/ink/chagee.png",h:26,t:["CHAGEE opens its first store in Brunei, its eighth market in Asia Pacific.","霸王茶姬在文莱开出首店，进入亚太第八个市场。"],d:["November 17, 2026","2026年11月17日"],src:"Vietnam Investment Review",url:"https://vir.com.vn/chagee-enters-brunei-expanding-presence-to-eight-asia-pacific-markets-165372.html"},
@@ -392,8 +394,10 @@ function t(x){ return (S[lang] || S.en)[x] || S.en[x] || ""; }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function $(id){ return document.getElementById(id); }
 function slideHTML(s, i){
-  var lg = '<span class="lg"><img class="' + (s.ink ? "ink" : "") + '" src="' + s.logo + '" alt="' + esc(s.alt) + '" style="height:' + (s.h * 100) + '%" decoding="async"></span>';
-  return '<div class="slide' + (i === k ? " on" : "") + '" aria-hidden="' + (i !== k) + '"><p class="big">' + esc(s.big[L()]) + '</p><p class="big2">' + lg + '<span>' + t("counts") + '</span><span class="lg">' + WM[lang] + '</span></p></div>';
+  var lg = '<span class="lg"><img class="' + (s.raw ? "" : "ink") + '" src="' + s.logo + '" alt="' + esc(s.alt) + '" style="height:' + (s.h * 100) + '%" decoding="async"></span>';
+  var parts = lang === "zh" ? [s.big[1]] : s.big[0].split(" ");
+  var words = parts.map(function(w, n){ return '<span class="w" style="--d:' + (n * 70) + 'ms">' + esc(w) + '</span>'; }).join(" ");
+  return '<div class="slide' + (i === k ? " on" : "") + '" aria-hidden="' + (i !== k) + '"><p class="big">' + words + ' <span class="w" style="--d:' + (parts.length * 70) + 'ms">' + lg + '</span></p><p class="big big2"><span class="w" style="--d:520ms">' + lg + '</span> <span class="w" style="--d:600ms">' + t("counts") + '</span> <span class="w" style="--d:680ms"><span class="lg pl">' + WM[lang] + '</span></span></p></div>';
 }
 function renderHero(){
   $("stage").innerHTML = SLIDES.map(slideHTML).join("");
@@ -403,6 +407,9 @@ function renderHero(){
 }
 function fit(){ var st = $("stage"), h = 0; [].forEach.call(st.children, function(c){ h = Math.max(h, c.offsetHeight); }); st.style.height = h + "px"; }
 addEventListener("resize", fit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+addEventListener("load", fit);
+document.addEventListener("load", function(e){ if (e.target.closest && e.target.closest("#stage")) fit(); }, true);
 function go(i){ k = (i + SLIDES.length) % SLIDES.length; renderHero(); arm(); }
 function arm(){ clearTimeout(timer); if (!RM && !document.hidden) timer = setTimeout(function(){ go(k + 1); }, 6000); }
 function quoteCard(key, extra){
@@ -423,10 +430,10 @@ function renderBody(){
   $("sg").innerHTML = list.map(function(s){
     if (s.q) { var x = Q[s.q];
       return '<figure class="card" id="' + s.id + '"><span class="lgb"><img class="ink" src="' + x.logo + '" alt="' + esc(x.co) + '" style="--h:' + x.h + 'px" decoding="async"></span><p class="fmt">' + t("story") + '</p><p class="res"><b>' + esc(s.res[0].replace("months", i ? "个月" : "months").replace("weeks", i ? "周" : "weeks").replace("filings", i ? "项申报" : "filings")) + '</b><span>' + esc(i ? s.res[2] : s.res[1]) + '</span></p><h3>“' + esc(x.q[i]) + '”</h3><figcaption class="who">' + (x.ph ? '<span class="av" style="background-image:url(' + "'" + x.ph + "'" + ')"></span>' : "") + '<span><b>' + esc(x.n) + '</b><small>' + esc(x.rl[i]) + '</small></span></figcaption></figure>'; }
-    return '<a class="card" id="' + s.id + '" href="' + s.href + '"><span class="lgb"><img class="' + (s.ink ? "ink" : "") + '" src="' + s.logo + '" alt="' + esc(s.co) + '" style="--h:' + s.h + 'px" decoding="async"></span><p class="fmt">' + t("case") + '</p><h3>' + esc(s.t[i]) + '</h3><span class="who"><span><b>' + esc(s.co) + '</b><small>' + esc(s.sub[i]) + '</small></span></span><span class="more"><span>' + t("readc") + '</span><i aria-hidden="true">→</i></span></a>';
+    return '<a class="card" id="' + s.id + '" href="' + s.href + '"><span class="lgb"><img class="' + (s.ink ? "ink" : "") + '" src="' + s.logo + '" alt="' + esc(s.co) + '" style="--h:' + s.h + 'px" decoding="async"></span><p class="fmt">' + t("case") + '</p><h3>' + esc(s.t[i]) + '</h3><span class="who"><span><b>' + esc(s.who || s.co) + '</b><small>' + esc(s.whr ? s.whr[i] : s.sub[i]) + '</small></span></span><span class="more"><span>' + t("readc") + '</span><i aria-hidden="true">→</i></span></a>';
   }).join("");
   var bl = brOpen ? BR : BR.slice(0, 30);
-  $("br").innerHTML = bl.map(function(b){ return '<li><span' + (b[3] ? ' class="lbl"' : '') + '><img' + (b[4] ? ' class="inv"' : '') + ' src="' + b[1] + '" alt="' + (b[3] ? "" : esc(b[0])) + '" style="--h:' + b[2] + 'px" decoding="async" draggable="false">' + (b[3] ? '<em>' + esc(b[3][i]) + '</em>' : '') + '</span></li>'; }).join("");
+  $("br").innerHTML = bl.map(function(b){ if (!b[1]) return '<li><span class="txt">' + esc(b[3][i]) + '</span></li>'; return '<li><span' + (b[3] ? ' class="lbl"' : '') + '><img' + (b[4] ? ' class="inv"' : '') + ' src="' + b[1] + '" alt="' + (b[3] ? "" : esc(b[0])) + '" style="--h:' + b[2] + 'px" decoding="async" draggable="false">' + (b[3] ? '<em>' + esc(b[3][i]) + '</em>' : '') + '</span></li>'; }).join("");
   $("brMore").textContent = brOpen ? t("br.less") : t("br.more").replace("{n}", BR.length);
   $("nw").innerHTML = NEWS.map(function(n){ return '<a href="' + n.url + '" target="_blank" rel="noopener"><span class="lgb"><img class="ink" src="' + n.logo + '" alt="" style="--h:' + n.h + 'px" decoding="async"></span><h3>' + esc(n.t[i]) + '</h3><span class="src"><span>' + esc(n.src) + '</span><span>' + esc(n.d[i]) + '</span></span></a>'; }).join("");
 }
