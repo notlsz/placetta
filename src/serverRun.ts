@@ -10,6 +10,7 @@ import { clean, honest, makeTools, messagesModel, official, outOfSteps, rules, r
 import { groupOf, groupsFor, toolLoader } from "./toolIntent";
 import { instantAnswer } from "./plan/instant";
 import { instantLane } from "./instantLane";
+import { daysFromNow } from "./time";
 import { addSpan, modelSpan, type Span } from "./trace";
 import { B } from "./bi";
 import { MAIN_BOT, proven, reconcile, settleJobs, STOPPED_HERE, type Job } from "./jobs";
@@ -478,22 +479,24 @@ export async function runRounds(o: {
     ctl.mode = runMode(o.ws(), st.request ?? "");
   }
   /* The instant lane (src/instantLane.ts): a requirement question the official forms library answers on its own ends
-     here, with the agency's page as its source and no model call. Only a fresh turn that asks (never work, never a
+     here, with the agency's page as its source and no model call. So does "what's left" and "when do we open": the
+     workspace's own standing, from the functions Home shows (src/ownStatus.ts). Only a fresh turn that asks (never work, never a
      store's bot, an owner's command or a background check), and only when the library is sure. */
   if (st.rounds === 0 && o.instant !== false && !cmd && !o.child && !st.waiting && mainRole !== "watch" && st.request) {
     const w0 = o.ws();
     const home = ((w0.stores ?? []).find(x => x.stage === "opening") ?? w0.stores?.[0])?.address;
-    const hit = instantLane(st.request, { home, files: o.files?.size ?? 0 });
+    const hit = instantLane(st.request, { home, files: o.files?.size ?? 0, ws: w0, today: daysFromNow(0) });
     if (hit) {
       const t0 = Date.now(), at = since();
       if (hit.sources.length) step({ state: "composing", label: B("Answered from the agency's own page", "根据机构官方页面作答") });
+      else if (hit.kind === "status") step({ state: "composing", label: B("Read from your permits and stores", "读取自您的许可和门店") });
       st.text = o.lang === "zh" ? hit.text.zh : hit.text.en;
       st.instant = true;
       st.messages.push({ role: "assistant", content: st.text });
       addSpan(st.trace ??= [], { k: "tool", n: "instant_answer", at, ms: Date.now() - t0, r: 0 });
       o.draft?.(st.text);
       link();
-      return { reply: { text: [hit.text], approvals: [], ...(hit.sources.length ? { sources: hit.sources } : {}) } };
+      return { reply: { text: hit.texts ?? [hit.text], approvals: [], ...(hit.sources.length ? { sources: hit.sources } : {}) } };
     }
   }
   const mode = ctl.mode;

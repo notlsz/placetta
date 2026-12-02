@@ -21,15 +21,26 @@ export type Finding = {
   /** a fix that is safe to propose as a code change on its own */
   safe?: { file: "registry"; form: string; field: "fee"; from: number | null; to: number; cite: string };
 };
-export type Proofed = { id: string; url: string; quote: string; checked: string; fee?: number | null };
+/** noted: the registry explains the fee (a note), so a different amount on the page is never a fix to make unread. */
+export type Proofed = { id: string; url: string; quote: string; checked: string; fee?: number | null; noted?: boolean };
 export type Page = { status: number; text: string };
 
+const ENTITIES: Record<string, string> = { ndash: "-", mdash: "-", minus: "-", hellip: "...", sect: "§", para: "¶", euro: "€", pound: "£", cent: "¢", copy: "©", reg: "®", trade: "™", deg: "°", middot: "·", bull: "•", laquo: "«", raquo: "»", lt: "<", gt: ">", sbquo: "'", bdquo: "\"", prime: "'", times: "×", frac12: "½", shy: "", zwnj: "", zwj: "", ensp: " ", emsp: " ", thinsp: " ",
+  aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú", yacute: "ý", agrave: "à", egrave: "è", igrave: "ì", ograve: "ò", ugrave: "ù", acirc: "â", ecirc: "ê", icirc: "î", ocirc: "ô", ucirc: "û", auml: "ä", euml: "ë", iuml: "ï", ouml: "ö", uuml: "ü", aring: "å", atilde: "ã", otilde: "õ", ntilde: "ñ", ccedil: "ç", szlig: "ß", oslash: "ø", aelig: "æ", oelig: "œ",
+  Aacute: "Á", Eacute: "É", Iacute: "Í", Oacute: "Ó", Uacute: "Ú", Agrave: "À", Egrave: "È", Acirc: "Â", Ecirc: "Ê", Auml: "Ä", Ouml: "Ö", Uuml: "Ü", Aring: "Å", Ntilde: "Ñ", Ccedil: "Ç", Oslash: "Ø" };
+/** A text down to its letters, digits and dollar signs, accents off: what is left when two renderings of one sentence
+ *  differ only in punctuation, spacing or how a letter was encoded. */
+export const squeeze = (s: string) => pageWords(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}$]+/gu, "");
 /** The words of a page as people read them: tags out, entities decoded, spaces and quotes made plain. */
 export function pageWords(html: string): string {
   return String(html ?? "")
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/&quot;|&#34;/g, "\"").replace(/&#39;|&apos;|&rsquo;|&lsquo;/g, "'").replace(/&ldquo;|&rdquo;/g, "\"")
-    .replace(/[‘’]/g, "'").replace(/[“”]/g, "\"").replace(/[–—]/g, "-")
+    // every other entity a page may write a letter or a dash as: &#8211; &#x2013; &ndash; &eacute; &auml; &sect;
+    .replace(/&#x([0-9a-f]{1,6});/gi, (_m, h: string) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d{1,7});/g, (_m, d: string) => String.fromCodePoint(Number(d)))
+    .replace(/&([a-z]+);/gi, (m, n: string) => ENTITIES[n] ?? ENTITIES[n.toLowerCase()] ?? m)
+    .replace(/[\u00a0\u2007\u202f]/g, " ").replace(/[\u00ad\u200b\u200c\u200d\ufeff]/g, "")
+    .replace(/[‘’‚′]/g, "'").replace(/[“”„″]/g, "\"").replace(/[‐‑‒–—−]/g, "-")
     .replace(/\s+/g, " ").trim().toLowerCase();
 }
 const norm = (s: string) => pageWords(s).replace(/[.,;:]+$/, "");
@@ -45,6 +56,29 @@ export function feesOnPage(text: string): number[] {
   return [...out];
 }
 
+const ONES = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+/** A whole number of dollars as statutes write it: "twenty", "one hundred fifty", "two hundred and five". */
+export function dollarsInWords(n: number): string[] {
+  if (!Number.isInteger(n) || n <= 0 || n >= 10000) return [];
+  const under100 = (x: number) => x < 20 ? ONES[x] : TENS[Math.floor(x / 10)] + (x % 10 ? "-" + ONES[x % 10] : "");
+  const th = Math.floor(n / 1000), h = Math.floor((n % 1000) / 100), r = n % 100;
+  const head = [th ? `${ONES[th]} thousand` : "", h ? `${ONES[h]} hundred` : ""].filter(Boolean).join(" ");
+  const forms = r ? [[head, under100(r)].filter(Boolean).join(" "), ...(head ? [`${head} and ${under100(r)}`] : [])] : [head];
+  return [...new Set(forms.flatMap(f => [f, f.replace(/-/g, " ")]))].map(f => `${f} dollars`);
+}
+/** Does the page still hold this fee? As an amount anywhere on it, in words (a statute's "twenty dollars"), or as two
+ *  of its amounts added (a $35 filing fee and $35 for the agent; $24 and a $0.60 card fee; $185 and $20 to file
+ *  online). Each of these read as "the fee changed" for 39 nights (docs/LESSONS.md, 2026-12-01). */
+export function holdsFee(fee: number, text: string): boolean {
+  const words = pageWords(text);
+  const amounts = [...new Set([...words.matchAll(/\$\s?([\d,]+(?:\.\d{1,2})?)/g)].map(m => Number(m[1].replace(/,/g, ""))).filter(n => Number.isFinite(n) && n > 0))];
+  if (amounts.includes(fee)) return true;
+  if (dollarsInWords(fee).some(w => words.includes(w))) return true;
+  const cents = Math.round(fee * 100), set = new Set(amounts.map(a => Math.round(a * 100)));
+  return amounts.length <= 600 && amounts.some(a => { const rest = cents - Math.round(a * 100); return rest > 0 && set.has(rest); });
+}
+
 /** One rule against its page today. null: it holds, and was read recently enough. */
 export function sweepFinding(p: Proofed, page: Page, today: string, staleDays = 90): Finding | null {
   // a page that blocks robots (an "Access Denied" or a challenge) is unreachable, never a changed rule
@@ -56,17 +90,25 @@ export function sweepFinding(p: Proofed, page: Page, today: string, staleDays = 
   if (quote && !words.includes(quote)) {
     // a quote cut off mid-sentence still holds when its first two thirds are there
     const head = quote.slice(0, Math.max(30, Math.floor(quote.length * 2 / 3)));
-    if (!words.includes(head)) return { kind: "drift", severity: "high", source: p.url, subject: p.id,
+    // the same sentence punctuated, spaced or encoded another way is still the sentence
+    const tight = squeeze(page.text), q = squeeze(p.quote);
+    if (!words.includes(head) && !(q.length >= 20 && tight.includes(q.slice(0, Math.max(20, Math.floor(q.length * 2 / 3))))))
+    // a page that hands a plain reader almost nothing and carries scripts draws itself in the browser: it can't be
+    // judged from here, so it is unreachable, not changed. Medium, so the nightly issue lists it for a person to open.
+    // (A short page with no script that no longer says it, "The program has ended.", is a changed rule.)
+    if (words.length < 1200 && /<script[\s>]/i.test(page.text)) return { kind: "unreachable", severity: "medium", source: p.url, subject: p.id, repro: `GET ${p.url} gave ${words.length} characters of words on ${today}: the page draws itself by script.`,
+      fix: "Read it in a browser. If a plain reader will never see it, point the proof at a page that states the rule in its HTML." };
+    else return { kind: "drift", severity: "high", source: p.url, subject: p.id,
       repro: `The words Placetta quotes for ${p.id} ("${p.quote.slice(0, 120)}") are not on ${p.url} as read ${today}.`,
       fix: `Re-read ${p.url}: if the requirement changed, update ${p.id} in the registry (form, fee, time, lines) with a new quote and date; if the page only moved, point the proof at the new page.` };
   }
   if (p.fee != null && p.fee > 0) {
     const fees = feesOnPage(page.text);
     // the registry's amount anywhere on the page still holds it (a convenience fee near the word "fee" isn't the fee)
-    const anywhere = [...pageWords(page.text).matchAll(/\$\s?([\d,]+(?:\.\d{2})?)/g)].map(m => Number(m[1].replace(/,/g, "")));
-    if (fees.length && !fees.includes(p.fee) && !anywhere.includes(p.fee)) {
-      // safe only when there is one candidate, in the same range as the old fee (a fee rarely more than triples or halves)
-      const only = fees.length === 1 && fees[0] >= p.fee / 2 && fees[0] <= p.fee * 3 ? fees[0] : null;
+    if (fees.length && !fees.includes(p.fee) && !holdsFee(p.fee, page.text)) {
+      // safe only when there is one candidate, in the same range as the old fee (a fee rarely more than triples or
+      // halves), and the registry says nothing more about the fee: a fee with a note ("$20 less by mail") is two amounts
+      const only = !p.noted && fees.length === 1 && fees[0] >= p.fee / 2 && fees[0] <= p.fee * 3 ? fees[0] : null;
       return { kind: "fee", severity: "medium", source: p.url, subject: p.id,
         repro: `${p.id}'s fee is $${p.fee} in the registry; ${p.url} shows ${fees.map(f => `$${f}`).join(", ")} near the word "fee" on ${today}.`,
         fix: only != null ? `Change ${p.id}'s fee from $${p.fee} to $${only}, citing ${p.url} read ${today}.` : `Read ${p.url} and set ${p.id}'s fee from it; it shows more than one amount.`,
