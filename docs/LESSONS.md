@@ -815,3 +815,17 @@ tools, so a search never appeared anywhere a person reading the record would loo
   its search count (`sr`), and the totals a `searches` line.
 - Before concluding that an agent skipped a step, check a second record of the same run (here, the cost).
 
+
+## 2026-12-02: a licence whose own name didn't match its own question
+
+**What happened.** Shenzhen's registration service was added to the licence library with a question pattern that
+starts `register|`. The property that asks each licence by its own name failed for it: "registration" does not
+contain "register" (the e becomes an a), so "Do I need Shenzhen's business entity registration service?" matched
+nothing. Five other mainland and Macau entries carried the same pattern and passed only because another word in
+their names matched.
+
+**Why.** A pattern written for the verb was trusted for the noun without trying the entry's own name against it.
+
+**Rules.**
+- A word that has a verb and a noun is matched as both (`regist(?:er|ration)`), and every library entry is asked by
+  its own short name in a property, so an entry that can't be reached fails before it ships.

@@ -185,6 +185,7 @@ html[lang^="zh"] .big{font-family:var(--zhserif);font-weight:500;letter-spacing:
 .stats div{display:flex;flex-direction:column;gap:10px}
 .stats b{font-family:var(--serif);font-weight:300;font-size:clamp(44px,5vw,64px);line-height:1;letter-spacing:-.03em;color:var(--ink)}
 .stats span{font-size:15px;line-height:1.45;color:var(--ink2);max-width:300px}
+.sfn{margin:20px 0 0;font-size:13px;line-height:1.45;color:var(--ink2)}
 html[lang^="zh"] .stats b{font-family:var(--zhserif);font-weight:500;letter-spacing:0}
 /* logo marquee */
 .mqw{margin-top:clamp(64px,8vw,104px)}
@@ -290,7 +291,7 @@ html[lang^="zh"] .nw h3{font-family:var(--zhserif);font-weight:500;font-size:20p
     <div class="hud"><div class="hcta"><a class="btn w" href="/#top" data-t="cta">Get my plan</a><a class="btn dk" id="heroLink" href="#stories"><span data-t="read">Read the story</span><i aria-hidden="true">→</i></a></div></div>
     <div class="dots" id="dots" role="group" aria-label="Stories"></div>
   </div>
-  <div class="ctr"><div class="stats" id="stats"></div></div>
+  <div class="ctr"><div class="stats" id="stats"></div><p class="sfn" id="sfn"></p></div>
 </section>
 
 <div class="ctr mqw"><p data-t="trusted">Trusted by teams at</p><ul class="clr" id="mqt"></ul></div>
@@ -387,7 +388,7 @@ var SLIDES = [
  {l:[["3,000,000","couples","depend","on"],["3,000,000 对","情侣","信赖"]], tl:["depends","on"], nm:["Belluh","Belluh"], to:"stories", ph:"/media/customers-couple.jpg", pp:"center 40%", sky:"/media/customers-sea.jpg", sp:"center 50%", c1:"#66665e", c2:"#4f6a80"},
  {l:[["8,000+","businesses","depend","on"],["超过 8,000 家","企业","信赖"]], tl:["depends","on"], nm:["Faramir","Faramir"], to:"stories", ph:"/media/customers-office.jpg", pp:"center 45%", sky:"/media/customers-ridge.jpg", sp:"center 88%", c1:"#6a6c72", c2:"#6f6558"}
 ];
-var STATS = [["31,000+","businesses served since 2016","2016 年以来服务的企业"],["170+","countries, and all 50 US states","个国家，以及美国全部 50 个州"],["1,028","official forms, matched word for word to each agency's page","份官方表格，与各机构官网逐字核对"]];
+var STATS = [["31,000+","businesses served since 2016*","2016 年以来服务的企业*"],["170+","countries, and all 50 US states","个国家，以及美国全部 50 个州"],["1,028","official forms, matched word for word to each agency's page","份官方表格，与各机构官网逐字核对"]];
 var MQ = [["starbucks.png",34,"Starbucks"],["ferrari.png",34,"Ferrari"],["stanford.svg",22,"Stanford"],["yale.svg",23,"Yale"],["vowapi.svg",25,"VowAPI"],["faramir.svg",23,"Faramir"],["belluh.svg",22,"Belluh"],["memry.svg",28,"Memry"],["tor-labs.svg",22,"Tor Labs"],["halvard.png",23,"Halvard"],["armature.png",22,"Armature"],["vaucanson.png",24,"Vaucanson"],["northfold.png",23,"Northfold"],["keelson.png",23,"Keelson"],["stannard.png",23,"Stannard"],["plinth.png",24,"Plinth"],["cadmus.png",25,"Cadmus"],["lodeline.png",23,"Lodeline"],["ostra.png",23,"Ostra"],["corwin.png",22,"Corwin"],["carillon.png",20,"Carillon"]];
 var Q = {
  richard:{logo:"/logos/ink/starbucks.png",h:36,co:"Starbucks",n:"Richard",rl:["General Manager, Starbucks","星巴克总经理"],ph:"/media/people/richard.jpg",big:"/media/people/richard-l.jpg",q:["Placetta filed all three of our permits from start to finish. My team stayed focused on running the store, not chasing approvals.","快哉从头到尾办下了我们全部三项许可。我的团队专心经营门店，不用再追着审批跑。"]},
@@ -438,6 +439,7 @@ function renderHero(){
   $("dots").innerHTML = SLIDES.map(function(s, i){ return '<button type="button" aria-label="' + esc(s.nm[L()]) + '" aria-pressed="' + (i === k) + '" class="' + (i === k ? "on" : "") + '"><b></b></button>'; }).join("");
   $("heroLink").href = "#" + SLIDES[k].to; fit();
   $("stats").innerHTML = STATS.map(function(s){ return '<div><b>' + s[0] + '</b><span>' + esc(s[1 + L()]) + '</span></div>'; }).join("");
+  $("sfn").textContent = L() ? "*含全体顾问、合作伙伴与团队成员服务过的企业。" : "*Across all advisors, partners, and team.";
   void band.offsetWidth; band.classList.remove("still");
 }
 // the seam sits just above the customer's name, on each panel

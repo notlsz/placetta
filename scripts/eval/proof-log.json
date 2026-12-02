@@ -17356,7 +17356,7 @@
   "checked": "2026-12-02",
   "method": "curl",
   "found": true,
-  "sha256": "d0863e0e4c3737f1",
+  "sha256": "ac896295a60be4ca",
   "context": "nformation breadcrumb money services businesses money services businesses image a money services business that conducts currency exchange or money transmission activities as defined by chapter 152 of the texas finance code must be licensed by the department. however, a licensed money service business (msb) may appoint authorized delegat"
  },
  {
@@ -17457,5 +17457,153 @@
   "found": true,
   "sha256": "e72d121143ae292b",
   "context": "lable at http://www.elegislation.gov.hk. general requirements broadly speaking, you need a licence if you are not an authorized financial institution and: you are a corporation carrying on a business in a regulated activity in hong kong ( section 114(1) and (2) of the sfo); you are a corporation actively marketing,"
+ },
+ {
+  "id": "major:hk-food-factory",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A food factory licence must be obtained from DFEH for the food business which involves the preparation of food for sale for human consumption off the premises",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "how to apply for a factory canteen licence \" respectively. food factory licence a food factory licence must be obtained from dfeh for the food business which involves the preparation of food for sale for human consumption off the premises, but does not include a frozen confection factory, a milk factory or any busine"
+ },
+ {
+  "id": "major:hk-bakery",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A bakery licence must be obtained from DFEH for the food business which involves the baking of bread and other bakery products for sale at any premises in the territory before commencement of such business.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "nce \" and \" how to apply for restaurant licences \" respectively. bakery licence a bakery licence must be obtained from dfeh for the food business which involves the baking of bread and other bakery products for sale at any premises in the territory before commencement of such business. to apply for a bakery licence, the applicant should submit an application form "
+ },
+ {
+  "id": "major:hk-liquor",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "To sell liquor, a licence is required from the Liquor Licensing Board.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "orking day if all the essential licensing requirements are met. liquor licences to sell liquor, a licence is required from the liquor licensing board. staff from fehd provide executive and secretarial support to the board. licence"
+ },
+ {
+  "id": "major:hk-dutiable",
+  "read": "https://www.info.gov.hk/info/howto/dutiable-e.htm",
+  "quote": "Any person who imports, exports, stores or manufactures dutiable commodities is required to possess a relevant licence; otherwise he will be prosecuted, and the maximum penalty is a fine of $1,000,000 and imprisonment for two years.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "42c0c08735f0716b",
+  "context": "which the full duty prescribed by law has not been paid. who requires a licence any person who imports, exports, stores or manufactures dutiable commodities is required to possess a relevant licence; otherwise he will be prosecuted, and the maximum penalty is a fine of $1,000,000 and imprisonment for two years. classification of dutiable commodities licences licences come in three types: ("
+ },
+ {
+  "id": "major:mo-company",
+  "read": "https://www.ipim.gov.mo/en/investment-promotion/business-information/q-a/",
+  "quote": "IPIM will immediately forward the documents to the Commerce and Movable Property Registry to register the company, and to the Financial Services Bureau to declare the opening of the business.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "4cf11a28fa1b3400",
+  "context": "ion procedures. after signing the documents required for company incorporation, ipim will immediately forward the documents to the commerce and movable property registry to register the company, and to the financial services bureau to declare the opening of the business. upon completion of the relevant procedures, ipim will give feedback to the inve"
+ },
+ {
+  "id": "major:mo-company:more1",
+  "read": "https://www.ipim.gov.mo/en/investment-promotion/business-information/q-a/",
+  "quote": "for some specific commercial activities (such as factories, financial companies, restaurants, clinics), the company must first obtain the corresponding authorisation/permits/licences by the competent authority before they can officially be put into operation.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "4cf11a28fa1b3400",
+  "context": "erally does not restrict access to investment and business operations. however, for some specific commercial activities (such as factories, financial companies, restaurants, clinics), the company must first obtain the corresponding authorisation/permits/licences by the competent authority before they can officially be put into operation. in addition, the import and export activities of goods are subject to prior aut"
+ },
+ {
+  "id": "major:mo-business-tax",
+  "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
+  "quote": "30 days before the expected date of business commencement.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "27f5fef7017e66eb",
+  "context": "o holds identity document without signature shall apply in person. time needed： 30 days before the expected date of business commencement. service location and office hours application location： the \"finanças\" building"
+ },
+ {
+  "id": "major:mo-food-beverage",
+  "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
+  "quote": "License and Registration Certificate of Food and Beverage Establishments First-time Application (Applicable to license system)",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2e1d92017f2cb57f",
+  "context": "eds forms download macao sar government portal about government public services license and registration certificate of food and beverage establishments first-time application (applicable to license system) license and registration certificate of food and beverage establishments first-"
+ },
+ {
+  "id": "major:cn-registration",
+  "read": "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm",
+  "quote": "市场主体应当依照本条例办理登记。未经登记，不得以市场主体名义从事经营活动。",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "6bce43590342ff2d",
+  "context": "业及其分支机构； （三）农民专业合作社（联合社）及其分支机构； （四）个体工商户； （五）外国公司分支机构； （六）法律、行政法规规定的其他市场主体。 第三条 市场主体应当依照本条例办理登记。未经登记，不得以市场主体名义从事经营活动。法律、行政法规规定无需办理登记的除外。 市场主体登记包括设立登记、变更登记和注销登记。 第四条 市场主体登记管理应当遵循依法合规、规范统一、公开透明、便捷高效的"
+ },
+ {
+  "id": "major:cn-registration:more1",
+  "read": "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm",
+  "quote": "未经设立登记从事经营活动的，由登记机关责令改正，没收违法所得",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "6bce43590342ff2d",
+  "context": "二条 登记机关或者其上级机关认定撤销市场主体登记决定错误的，可以撤销该决定，恢复原登记状态，并通过国家企业信用信息公示系统公示。 第五章 法律责任 第四十三条 未经设立登记从事经营活动的，由登记机关责令改正，没收违法所得；拒不改正的，处1万元以上10万元以下的罚款；情节严重的，依法责令关闭停业，并处10万元以上50万元以下的罚款。 第四十四条 提交虚假材料或者采取其他欺诈手段隐"
+ },
+ {
+  "id": "major:cn-food-licence",
+  "read": "https://www.gov.cn/zhengce/2015-04/25/content_2853643.htm",
+  "quote": "从事食品生产、食品销售、餐饮服务，应当依法取得许可。",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "b8cca5a890973e7e",
+  "context": "等特殊需要明令禁止生产经营的食品； （十三）其他不符合法律、法规或者食品安全标准的食品、食品添加剂、食品相关产品。 第三十五条 国家对食品生产经营实行许可制度。从事食品生产、食品销售、餐饮服务，应当依法取得许可。但是，销售食用农产品，不需要取得许可。 县级以上地方人民政府食品药品监督管理部门应当依照《中华人民共和国行政许可法》的规定，审核申请人提交的本法第三十三条第一款"
+ },
+ {
+  "id": "major:cn-bj-portal",
+  "read": "https://ect.scjgj.beijing.gov.cn/Index",
+  "quote": "企业开办 Business Registration",
+  "checked": "2026-12-02",
+  "method": "browser",
+  "found": true,
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
+ },
+ {
+  "id": "major:cn-sz-portal",
+  "read": "https://amr.sz.gov.cn/xxgk/qt/ztlm/jyztdjzc/",
+  "quote": "经营主体登记注册(Shenzhen Business Entity Registration Services)",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "0bf65b0efe01a109",
+  "context": "经营主体登记注册(shenzhen business entity registration services)-深圳市市场监督管理局 请选择 开办业务办理 × 企业及其分支机构 个体工商户 外国（地区）企业常驻代表机构 外国（地区）企业在中国境内从事生产经营活动 请选择"
+ },
+ {
+  "id": "major:cn-gd-portal",
+  "read": "https://www.gdzwfw.gov.cn/",
+  "quote": "实现企业开办一表填报、一窗通取。",
+  "checked": "2026-12-02",
+  "method": "browser",
+  "found": true,
+  "note": "curl got 000; read in a browser on 2026-12-02"
+ },
+ {
+  "id": "major:cn-sh-portal",
+  "read": "https://yct.sh.gov.cn/portal_yct/",
+  "quote": "您可以“一站式”申办营业执照、印章、发票、基本社会保险等开办企业业务，开办企业一个环节、一天办结、零费用。",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "bd0a98473f6e9ade",
+  "context": "anghai online business registration 全环节 · 全类型 · 全天候 开办 establishment 申办经营主体设立登记。您可以\"一站式\"申办营业执照、印章、发票、基本社会保险等开办企业业务，开办企业一个环节、一天办结、零费用。 application for registration of establishment of a market entity. you may enjoy"
  }
 ]

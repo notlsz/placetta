@@ -9,6 +9,7 @@ import { appealApplication, appealLetter, attorneyHandoff, checkAnswer, datesFor
   type AppealCase, type Ctx, type Outcome, type Question } from "./appeals/flow";
 import { priceFacts } from "./pricing";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, caseSteps, countryOf, handling, nationalityIn, visaRoutes } from "./visas";
+import { LICENSE_PLACES, licenseSteps, majorIn } from "./licenses";
 import { DEFAULT_POLICY, SPEND_CATEGORIES, decide, suggestBudgets, type Budget, type Purchase, type SpendCategory } from "./spend.ts";
 import { canFill } from "./forms/canFill";
 import { addressProblems, checkAddress, formState, RULE_LABEL } from "./forms/addressCheck";
@@ -186,7 +187,7 @@ export const API_MODELS = [{ id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5"
 /** Tools that only look things up. When the model asks for several in one round, they run at the same time; anything
  *  that changes the workspace runs on its own, in the order the model asked, so a lookup after a change sees it. */
 export const READ_ONLY = new Set(["find_official_forms", "network_lessons", "skill_read", "memory_search", "search_past_chats", "check_progress", "address_rules",
-  "inspection_guide", "appeal_options", "visa_options", "city_records", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile"]);
+  "inspection_guide", "appeal_options", "visa_options", "license_rules", "city_records", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile"]);
 /** Every tool the model asked for in one round, results in its order: a run of lookups together, everything else one by one. */
 export const runAll = <R>(uses: Block[], one: (u: Block) => Promise<R>): Promise<R[]> => runAllWith(READ_ONLY, uses, one);
 /** The Messages API tool loop with Odelia's lookups side by side (src/agentCore.ts). */
@@ -316,6 +317,7 @@ Rules:
 - Addresses on an official form: use the company's own address in the country it is applying in. Before filling an address line, read address_rules for that form: it says what the agency accepts on each line (a street address in the state, the store's own premises, any US address, or an address abroad), each confirmed by three official sources. When the business has no address of the kind a line needs (most often a street address in the state for a registered or statutory agent), never put its address abroad there: say what the agency accepts and what to do without such an address (address_rules says), cite the sources, and leave the line empty. fill_fields and request_filing_approval refuse an address that breaks the rule.
 - Never invent the person's facts. If something is missing, leave the field empty (never "TBD", "unknown" or a placeholder, which count as empty) and ask for it at the end; in a drafted document use [brackets].
 - Never invent a license or permit name, form number, agency, fee, processing time, rule or date. Take them from find_official_forms${research ? " or an official page you read and cite" : ""}; anything you couldn't confirm there, call an estimate to confirm with the agency, or leave out.
+- High-cost or regulated licences (a money transmitter, FDA, DEA, firearms, alcohol, tobacco, defense trade) and any licence in Hong Kong, Macau or mainland China (a business licence in Shanghai, a restaurant in Shenzhen, a liquor licence in Hong Kong): read license_rules first and answer only from what it returns, with its sources. Where it says a licence or place isn't covered, say it isn't verified yet and offer to research the agency's own pages; never name a licence, agency, fee or timeline for these from memory. To get one, start a job per licence with set_plan from its case steps; you prepare and track, the owner approves, and the owner or a local agent submits it.
 - Visas (hiring someone from abroad, sponsoring, a work permit, a route by name; or a business trip or travel, with purpose visit): read visa_options first and answer only from what it returns, with its sources. Where it says a country isn't covered, say its routes aren't verified yet and offer to look them up on the government's own pages; never state a route, fee, quota or processing time from memory. You prepare the documents and track the steps, and nothing is filed until the person approves. You are not a lawyer: when the choice turns on the person's own case, say so, and pass on who may advise on immigration there when the tool names it.
 - A question about this business's own permits, stores, dates or what's waiting ("What permits do I still need for San Jose?", "When do we open?", "What's left?", "还需要哪些许可") is answered from the workspace first: check_progress, its applications, stores and deadlines. Never answer it from find_official_forms alone, and never say you're not sure about permits the workspace already holds.
 - A question about a requirement ("Do I need a seller's permit?", "When does the business tax renew?") is answered from find_official_forms${research ? " or an official page you read" : ""}: say what the agency states, name the agency and give its official link. When neither confirms the answer, say you're not sure and who to ask: the agency that decides it and its official site. Never fill the gap with a guess.
@@ -1815,6 +1817,22 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           who_may_advise: adv ? { rule: adv.text.en, source: adv.url, says: adv.proof.quote, so: handling(to, today).text.en } : undefined,
           note: visit ? "A visitor route doesn't allow working there, and whether a passport needs the visa depends on the nationality: the source decides, not memory." : "These are the routes verified at the source, not every route the country has. You prepare documents and track steps; nothing is filed or sent to the partner until the person approves. You are not a lawyer: when the choice between routes turns on the person's own case, say so." };
         }
+      },
+    },
+    {
+      name: "license_rules",
+      description: "Licences from Placetta's licence library, each stated by a sentence quoted from the agency's own page or the law, with the day it was last seen: high-cost US licences (a money transmitter federally and in 8 states, FDA drug, device and food registration, DEA, firearms, alcohol, tobacco, defense trade) and licences in Hong Kong, Macau and mainland China (the business licence, the food business licence, Shanghai's, Beijing's, Shenzhen's and Guangdong's opening portals, Hong Kong's liquor, food factory, bakery and dutiable commodities licences, Macau's company registration, business tax and food and beverage licence). Each comes with the steps to get it as a job. Read it before answering about any of these, and answer only from what it returns.",
+      inputSchema: { type: "object", properties: { question: { type: "string", description: "What the business does and what it needs, in the person's words, e.g. 'open a milk tea shop' or 'sell wine'" }, place: { type: "string", description: "Where: a country, state, region or city, e.g. 'Shenzhen', 'Hong Kong', 'Texas'" } }, required: ["question"] },
+      execute(i) {
+        const q = `${str(i.question)} ${str(i.place)}`.trim();
+        if (!str(i.question).trim()) throw new Error('Say what the business needs a licence for: question: "open a restaurant", place: "Macau".');
+        mark();
+        const today = daysFromNow(0), hits = majorIn(q).filter(m => proofCurrent(m.proof, today));
+        if (!hits.length) return { covered: false, note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the US forms library, or offer to research the agency's own pages. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
+        return { covered: true, place: hits[0].country, licenses: hits.map(m => ({ id: m.id, name: m.name.en, name_zh: m.name.zh, where: m.state ?? m.country, who_needs_it: m.who.en, agency: m.agency.en, apply_at: m.url, says: m.proof.quote, seen: proofCurrent(m.proof, today),
+            facts: (m.more ?? []).filter(x => proofCurrent(x.proof, today)).map(x => ({ fact: x.text.en, says: x.proof.quote, source: x.proof.read })),
+            not_covered_yet: m.notYet?.en, case: licenseSteps(m) })),
+          note: "These are the licences verified at their source for this question, not every licence the place may require. To get one, start a job per licence with set_plan using its case steps and done list. You prepare and track; nothing is submitted without the owner's approval, and the owner or a local agent submits it. Not legal advice." };
       },
     },
     {

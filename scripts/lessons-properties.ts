@@ -331,16 +331,28 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   forEvery("visa: where a country restricts immigration advice the case goes to a licensed partner, and no firm is claimed", VISA_COUNTRIES, c => {
     const restricted = !!adviserRule(c, T), h = handling(c, T);
     return (h.by === (restricted ? "partner" : "prepare") && (!restricted || /No firm is named yet/.test(h.text.en))) || `${c}: handled by ${h.by}`; });
-  forEvery("major license: every one is stated by a sentence seen at its source, in both languages, and says what it leaves out", MAJOR, m => {
-    const where = m.country === "HK" ? " in Hong Kong" : m.state ? ` in ${m.short.replace(/ money transmitter license$/, "")}${m.state === "WA" ? " State" : ""}` : "";
-    const a = majorAnswer(`Do I need a ${m.short}${where}?`, { today: new Date().toISOString().slice(0, 10) });
-    return (!!MAJOR_SOURCES.find(x => x.id === `major:${m.id}`) && /^https:\/\//.test(m.proof.read) && !!m.name.zh && !!m.who.zh && m.asks.test(m.short)
-      && !!a && a.sources.every(c => !!c.quote && !!c.read) && (!m.notYet || a.text.en.includes(m.notYet.en)) && (m.state ? a.license.id === "us-msb" && a.sources.some(c => c.quote === m.proof.quote) && a.text.en.includes(m.short) : a.license.id === m.id) && /not a lawyer/.test(a.text.en)) || m.id; });
-  forEvery("major license: a state's license is stated only when the question names that state", MAJOR.filter(m => m.state), m => {
-    const a = majorAnswer("Do I need a money transmitter license?", { today: new Date().toISOString().slice(0, 10) });
-    return (!!a && !a.text.en.includes(m.short) && !a.sources.some(c => c.quote === m.proof.quote)) || m.id; });
-  forEvery("major license: a question that names Hong Kong never gets a United States answer, and the reverse", MAJOR, m => { const a = majorAnswer(`Do I need a licence for ${m.short} ${m.country === "HK" ? "" : "in Hong Kong"}?`); return !a || a.license.country === (m.country === "HK" ? "US" : "HK") || m.id; });
-  forEvery("major license: a sentence older than the proof window is not stated", MAJOR, m => majorAnswer(m.short + (m.country === "HK" ? " Hong Kong" : ""), { today: "2031-01-01" }) === null || m.id);
+  {
+    const IN: Record<string, string> = { US: "", HK: " in Hong Kong", MO: " in Macau", CN: " in mainland China", "CN-SH": " in Shanghai", "CN-BJ": " in Beijing", "CN-SZ": " in Shenzhen", "CN-GD": " in Guangzhou" };
+    const whereOf = (m: (typeof MAJOR)[number]) => m.state ? (m.country === "US" ? ` in ${m.short.replace(/ money transmitter license$/, "")}${m.state === "WA" ? " State" : ""}` : IN[m.state]) : IN[m.country];
+    const countryOfQuote = new Map<string, string>(MAJOR.flatMap(m => [[m.proof.quote, m.country] as [string, string], ...(m.more ?? []).map(x => [x.proof.quote, m.country] as [string, string])]));
+    const today = new Date().toISOString().slice(0, 10);
+    forEvery("major license: every one is stated by a sentence seen at its source, in both languages, in its own place, and says what it leaves out", MAJOR, m => {
+      const a = majorAnswer(`Do I need a ${m.short}${whereOf(m)}?`, { today });
+      return (!!MAJOR_SOURCES.find(x => x.id === `major:${m.id}`) && /^https:\/\//.test(m.proof.read) && !!m.name.zh && !!m.who.zh && m.asks.test(m.short)
+        && !!a && a.license.country === m.country && !!a.text.zh && a.sources.every(c => !!c.quote && !!c.read) && a.sources.some(c => c.quote === m.proof.quote)
+        && (a.license.id !== m.id || !m.notYet || a.text.en.includes(m.notYet.en)) && /not a lawyer/.test(a.text.en)) || m.id; });
+    forEvery("major license: a state's or a city's entry is stated only when the question names that state or city", MAJOR.filter(m => m.state), m => {
+      const a = majorAnswer(m.country === "US" ? "Do I need a money transmitter license?" : "Do I need a business licence to open a shop in mainland China?", { today });
+      return (!!a && !a.text.en.includes(m.short) && !a.sources.some(c => c.quote === m.proof.quote)) || m.id; });
+    forEvery("major license: a question about one place (US, Hong Kong, Macau, mainland China) is never answered from another place's law", MAJOR, m => {
+      for (const P of ["US", "HK", "MO", "CN"]) {
+        if (P === m.country || (P === "US" && /shanghai|beijing|shenzhen|guangdong|hong kong|maca/i.test(m.short))) continue;
+        const a = majorAnswer(`Do I need a ${m.short}${IN[P]}?`, { today });
+        if (a && (a.license.country !== P || a.sources.some(c => countryOfQuote.get(c.quote) !== P))) return `${m.id} asked in ${P}`;
+      }
+      return true; });
+    forEvery("major license: a sentence older than the proof window is not stated", MAJOR, m => majorAnswer(`${m.short}${whereOf(m)}`, { today: "2031-01-01" }) === null || m.id);
+  }
   // Dec 2: the sample's scripted agent answered "we're hiring someone from another country" with the Fremont shop
   // ("another" matched a script about a second store). A visa question is the visa library's, in every wording.
   const visaAsks = [

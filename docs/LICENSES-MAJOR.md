@@ -24,7 +24,27 @@ Regulations on ecfr.gov and found there on 2026-12-02. The nightly re-read inclu
 
 Hong Kong, read 2026-12-02 on the regulators' own pages (4 sentences): the money service operator licence (Customs
 and Excise), the virtual asset trading platform licence and the licence for a regulated activity (both SFC). A
-question that names Hong Kong gets Hong Kong's answer only.
+question that names Hong Kong gets Hong Kong's answer only. Added the same day from FEHD's guide and GovHK: the
+liquor licence, the food factory licence, the bakery licence, and the dutiable commodities licence (Customs).
+
+Macau, read 2026-12-02: company registration (IPIM's Q&A, which also says restaurants and factories need their own
+licence), business tax registration on Form M/1 at least 30 days before opening (gov.mo), and IAM's food and
+beverage establishment licence (its steps and fees are not quoted yet, and it says so).
+
+Mainland China, read 2026-12-02: the business licence (the Market Entity Registration Regulations, gov.cn: no
+business before registration) and the food business licence (Food Safety Law article 35), and each city's own way
+in, stated only when the question names the city: Shanghai's one-stop portal (one step, one day, no fee, by its own
+page), Beijing's e-Window (e窗通), Shenzhen's registration service, and Guangdong's one-form service, which covers
+Guangzhou. Beijing's, Shenzhen's and Guangdong's pages were read in a browser, so each stops being stated 90 days
+after that read unless it is read again.
+
+How Odelia gets one: `license_rules` (src/live.ts) returns each licence that applies with its agency, where to
+apply, the quoted sentence, the day it was seen, and a job: confirm it applies, collect what the agency lists,
+prepare in the agency's language (Chinese on the mainland, Chinese or Portuguese in Macau, English or Chinese in
+Hong Kong), the owner approves, the owner or a local agent submits, and the receipt, decision and renewal are
+recorded. She starts one job per licence with set_plan. Placetta has no filing connection to any of these agencies,
+so she never says she filed. A place not in the library comes back `covered: false` with the places that are, and
+she says so rather than answering from memory. The same library answers `regulated_license` on the MCP server.
 
 A plain question ("Do I need a money transmitter license?") is answered from the library with no model call
 (`src/instantLane.ts`), in the sample workspace too. Each answer says what the entry leaves out and that a licensed
@@ -41,9 +61,14 @@ specialist should review a license like this before it is filed.
 - **The forms line by line** (FinCEN Form 107, FDA's FURLS screens, ATF Form 7). Odelia can prepare from the
   business facts and track; she cannot yet fill these forms the way she fills the 1,028 mapped ones.
 - **Product approvals** (a drug's NDA, a device's 510(k)): a different job from registering the establishment.
-- **Hong Kong's other licences** (trust and company service provider, money lender, stored value facility, liquor,
-  employment agency, travel agent, insurance): their pages did not load or had no sentence to quote on this pass.
-- **Mexico, South America, the EU, the UK, Canada, Macau and mainland China's provinces and cities.** Not started.
+- **Hong Kong's other licences** (trust and company service provider, money lender, stored value facility,
+  employment agency, travel agent, insurance, restaurant licence): their pages did not load or had no sentence to
+  quote on this pass.
+- **Zhejiang (Hangzhou) and Hubei (Wuhan).** Their government service portals (zjzwfw.gov.cn, zwfw.hubei.gov.cn) did
+  not load from the server or a browser on 2026-12-02. A question there gets the national rules only.
+- **Mainland and Macau details**: fees, review times, the documents each agency lists and the industry licences
+  beyond food (ICP, import and export, medical devices, cosmetics). Not quoted yet, so not stated.
+- **Mexico, South America, the EU, the UK and Canada.** Not started.
 - "Automate the entire flow" is not true for any of these yet. What is true: the rule, who needs it, the agency and
   the source, answered instantly, and a job she prepares and tracks with every step waiting for a yes.
 

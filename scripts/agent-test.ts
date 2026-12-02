@@ -1633,7 +1633,7 @@ function promptConsistency() {
       const unknown = words.filter(x => !names.has(x) && !props.has(x) && !allowed.has(x));
       eq(unknown, [], `${label}, research ${research ? "on" : "off"}: every tool the prompt names exists`);
     }
-    ok(tools.length <= 52, `${label}: ${tools.length} tools fit under the server's cap of 52`);
+    ok(tools.length <= 64, `${label}: ${tools.length} tools fit under the server's cap of 64`);
   }
   const full = makeTools(() => workspace(), () => undefined, () => undefined, made, "en", () => 0, true, { model, files: new Map(), svc: account().svc, signal: new AbortController().signal });
   const all = new Set([...full.map(t => t.name), ...full.flatMap(t => Object.keys(t.inputSchema.properties))]);
@@ -2128,6 +2128,32 @@ async function addresses() {
     ok(jpVisit.ok && jpVisit.parsed?.covered === true && jpVisit.parsed.purpose === "visit" && (jpVisit.parsed.routes as (R & C)[]).every(x => x.id === "jp-temporary-visitor" && !x.case), "a short visit gets the visitor route, not the work routes, and no employee case", jpVisit.out?.slice(0, 200));
     ok(keVisit.ok && keVisit.parsed?.covered === false && keVisit.parsed.purpose === "visit", "a country whose visitor visa isn't verified says so, though its work route is");
     ok(rv.w.apps.length === 0, "looking up visa routes changes nothing in the workspace");
+  }
+
+  console.log("\n# Licences in Hong Kong, Macau and mainland China: license_rules answers from the verified library, each licence a job");
+  {
+    const wsL = workspace({ stores: [{ id: "st1", name: same("Main St"), address: "1 Main St, San Jose, CA 95112", stage: "opening", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] }] });
+    const rl = await agent({
+      ws: wsL, prompt: "We're opening milk tea shops in Shenzhen and Macau, selling wine in Hong Kong, and a money transmitter in Texas. What licences?",
+      script: [
+        () => ask(["license_rules", { question: "open a milk tea shop", place: "Shenzhen" }], ["license_rules", { question: "open a restaurant", place: "Macau" }], ["license_rules", { question: "sell wine at our bar", place: "Hong Kong" }],
+          ["license_rules", { question: "money transmitter", place: "Texas" }], ["license_rules", { question: "open a restaurant", place: "Kazakhstan" }], ["license_rules", { question: "" }]),
+        () => say("Shenzhen needs a business licence and a food business licence; each has its source. Kazakhstan isn't verified yet."),
+      ],
+    });
+    const [sz, mo, hk, tx, kz, empty] = callNamed(rl, "license_rules");
+    type Lc = { id: string; agency: string; apply_at: string; says: string; seen: string; case: { steps: string[]; done: string[]; handled_by: string } };
+    const ls = (x: typeof sz) => (x.parsed?.licenses ?? []) as Lc[];
+    ok(sz.ok && sz.parsed?.covered === true && ["cn-registration", "cn-food-licence", "cn-sz-portal"].every(id => ls(sz).some(l => l.id === id)) && !ls(sz).some(l => /^(us|hk|mo)-|cn-sh-/.test(l.id)),
+      "a milk tea shop in Shenzhen: the business licence, the food business licence and Shenzhen's own registration service, nothing from another place", sz.out?.slice(0, 300));
+    ok(ls(sz).every(l => /^https:/.test(l.apply_at) && l.says.length > 10 && /^\d{4}-\d\d-\d\d$/.test(l.seen) && l.case.steps.length === 6 && l.case.steps.some(st => /Chinese/.test(st)) && l.case.steps.some(st => /approval/.test(st)) && l.case.done.length >= 3),
+      "each licence comes with where to apply, the sentence, the day it was seen, and a job: six steps in Chinese, the owner's approval, and a done list");
+    ok(mo.ok && ["mo-company", "mo-business-tax", "mo-food-beverage"].every(id => ls(mo).some(l => l.id === id)) && ls(mo).every(l => l.case.steps.some(st => /Portuguese/.test(st))), "a restaurant in Macau: company registration, business tax and the food and beverage licence, prepared in Chinese or Portuguese", mo.out?.slice(0, 300));
+    ok(hk.ok && ls(hk).some(l => l.id === "hk-liquor") && ls(hk).every(l => l.id.startsWith("hk-")), "selling wine in Hong Kong: the liquor licence, from Hong Kong's law only", hk.out?.slice(0, 300));
+    ok(tx.ok && ls(tx).some(l => l.id === "us-msb") && ls(tx).some(l => l.id === "us-tx-mt"), "a money transmitter in Texas: the federal registration and Texas's licence");
+    ok(kz.ok && kz.parsed?.covered === false && !kz.parsed.licenses && /memory/.test(String(kz.parsed.note)) && Array.isArray(kz.parsed.places_covered) && kz.parsed.places_covered.includes("CN:CN-SZ"), "a place not in the library: covered is false, nothing stated, and the places it does cover", kz.out?.slice(0, 200));
+    ok(!empty.ok && /question/i.test(String(empty.out)), "an empty question gets an error that says what to send", String(empty.out).slice(0, 200));
+    ok(rl.w.apps.length === 0, "reading the licence rules changes nothing in the workspace");
   }
 
   console.log("\n# Addresses: address_rules, and an address the agency doesn't accept stays off the form");

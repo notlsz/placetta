@@ -96,3 +96,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | Ink logos keep their inner details through `brightness(0)` (cut out, not white) | Checked by eye at 375, 768 and 1280 on Dec 2 for the trust row; no detector yet: it would need to rasterise each logo through the filter and compare |
 | A run's record counts the web searches inside a model call | `npm run test:agent`: a call with 4 searches and none of our tools shows 4 searches, 0 tools; no searches records nothing |
 
+| A library entry answers when asked by its own name, in its own place | `npm run test:lessons`: "major license: every one is stated by a sentence seen at its source, in both languages, in its own place" asks each of the 35 entries by its short name |
