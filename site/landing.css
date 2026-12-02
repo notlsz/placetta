@@ -3963,15 +3963,17 @@ html body .mbar .btn{border-radius:14px;min-height:44px}
 /* trust row (Dec 2): customer logos in one quiet ink row, then VowAPI's result told by its number (Anthropic Enterprise) */
 .cl97{margin:56px 0 0}
 .cl97h{margin:0 0 28px;font-size:14px;line-height:1.4;color:var(--ink2)}
-.cl97g{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;align-items:center;gap:24px}
+.cl97g{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;align-items:center;gap:24px;overflow:hidden}
+.cl97g li[hidden]{display:none}
+.cl97g li.clmore{font-size:15px;font-weight:500;color:var(--ink2);white-space:nowrap}
 .cl97g li{display:flex;align-items:center;height:44px;flex:none}
 .cl97g img{display:block;height:var(--h);width:auto;filter:brightness(0);opacity:.72;-webkit-user-select:none;user-select:none}
 @media (max-width:1099px){.cl97g{gap:16px}.cl97g img{height:calc(var(--h) * .82)}}
 @media (max-width:767px){
   .cl97{margin-top:48px}.cl97h{margin-bottom:20px}
-  .cl97g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 16px}
-  .cl97g li{height:40px;justify-content:flex-start}
-  .cl97g img{height:calc(var(--h) * .84);max-width:100%;object-fit:contain;object-position:left center}
+  .cl97g{gap:20px}
+  .cl97g li{height:40px}
+  .cl97g img{height:calc(var(--h) * .8)}
 }
 /* five quotes: one row on a laptop, a swipe row below it */
 @media (min-width:1024px){.tq97g{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:32px!important}}
