@@ -48,6 +48,7 @@ import { factSource, kindSource, placeSource, remember } from "./suggestions";
 /* The incumbents' deliverables, filled (docs/COMPETITIVE.md, "The incumbents"): the license report and the renewal runway */
 import { ReportButton } from "./LicenseReport";
 import { RenewalRunway } from "./RenewalRunway";
+import { runway } from "./runway";
 import { DoneScreen } from "./DoneScreen";
 
 /** What the Mine filter keeps: an application or job assigned to this person, or a job about one that is. */
@@ -530,6 +531,9 @@ export function Overview() {
       {CLASSIC_HOME && !firstRun && (landing || n > 0) && <OpeningCard inline landing={landing} est={est} n={n} approved={approved} agency={agency} />}
       {CLASSIC_HOME && !firstRun && <Brief renewals={renewalsSoon} replies={replies} withAgency={withAgency.length} />}
 
+      {/* straight under the one thing to do: the four things an owner comes here to start */}
+      {!CLASSIC_HOME && <HomeStart />}
+
       {rest.length > 0 && (
         <section className="sec hm-needs">
           <div className="sec-h">
@@ -695,6 +699,39 @@ function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need
 }
 
 /** Ideas to ask Odelia, the way Muse's Ideas and Instinct's example tasks show what an agent can do: one tap asks. */
+/** The four things an owner comes here to start, each one tap from Home. Renewals, a visa and a trademark go to Odelia
+ *  as a task in the owner's own words: she asks the two or three things she needs, prepares it and puts it up for
+ *  approval. A new license opens Find licenses, where what and where are the only two questions. */
+function HomeStart() {
+  const { b, lang, ask, busy, go, ws } = useApp();
+  const zh = lang === "zh";
+  const due = useMemo(() => runway(ws, nowIso().slice(0, 10)).length, [ws]);
+  const items: { k: string; icon: ReactNode; label: Bi; sub: Bi; run: () => void }[] = [
+    { k: "renew", icon: <I.renew />, label: B("Renew", "续期"), sub: due ? B(`${due} due in 90 days`, `90 天内 ${due} 项到期`) : B("Nothing due in 90 days", "90 天内没有到期"),
+      run: () => ask(b(B("Renew everything that's due. List each license and certificate that renews in the next 90 days, prepare each renewal, and put them up for my approval.",
+        "把到期的都续上。列出未来 90 天内到期的每项执照和证书，准备好每项续期，交给我批准。"))) },
+    { k: "new", icon: <I.plus />, label: B("New license", "新执照"), sub: B("Say what and where", "说明办什么、在哪办"), run: () => go("find") },
+    { k: "visa", icon: <I.globe />, label: B("Get a visa", "办签证"), sub: B("For you or a hire", "为您或新员工"),
+      run: () => ask(b(B("I need a visa. Ask me who it's for, their nationality and where they're going, then show me the routes and what each one needs, and start the application.",
+        "我需要办理签证。请先问我为谁办理、对方的国籍和目的地，然后列出可行的途径和各自需要的材料，并开始准备申请。"))) },
+    { k: "tm", icon: <I.shield />, label: B("Trademark", "注册商标"), sub: B("Your name or logo", "名称或标志"),
+      run: () => ask(b(B("Register a trademark for my business. Ask me the name or logo and which countries, check whether it's free to register, then prepare the application for my approval.",
+        "为我的企业注册商标。请先问我名称或标志以及要注册的国家，查一下是否可以注册，然后准备好申请交给我批准。"))) },
+  ];
+  return (
+    <section className="sec hm-start" aria-label={zh ? "开始办理" : "Start something"}>
+      <div className="hm-start-g">
+        {items.map(x => (
+          <button key={x.k} type="button" disabled={busy && x.k !== "new"} onClick={x.run}>
+            <span className="hm-start-t">{x.icon}<b>{b(x.label)}</b></span>
+            <small>{b(x.sub)}</small>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function HomeIdeas() {
   const { b, lang, ask, busy, ws } = useApp();
   // what she can take on, from the records (src/ideas.ts); the plain questions only when there's nothing to offer

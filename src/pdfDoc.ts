@@ -51,8 +51,13 @@ export class Paper {
   private pages: PDFPage[] = [];
   private widths = new Map<PDFFont, Map<string, number>>();
 
-  private constructor(readonly doc: PDFDocument, private helv: PDFFont, private helvB: PDFFont, private latin: Set<number>,
-    private extra: Map<number, PDFFont>, private onPage?: (p: Paper) => void, private display?: { font: PDFFont; has: Set<number> }) {}
+  readonly doc: PDFDocument;
+  private helv: PDFFont; private helvB: PDFFont; private latin: Set<number>; private extra: Map<number, PDFFont>;
+  private onPage?: (p: Paper) => void; private display?: { font: PDFFont; has: Set<number> };
+
+  private constructor(doc: PDFDocument, helv: PDFFont, helvB: PDFFont, latin: Set<number>, extra: Map<number, PDFFont>, onPage?: (p: Paper) => void, display?: { font: PDFFont; has: Set<number> }) {
+    this.doc = doc; this.helv = helv; this.helvB = helvB; this.latin = latin; this.extra = extra; this.onPage = onPage; this.display = display;
+  }
 
   /** Start a document. `text` is every string that will be drawn (so the right font slices are loaded before the
    *  first line is measured). */
