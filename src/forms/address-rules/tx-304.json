@@ -14,8 +14,8 @@
         "zh": "如实填写总部地址，在中国或其他境外地区均可。"
       },
       "confirmations": [
-        { "url": "https://www.sos.state.tx.us/corp/forms/304_boc.pdf", "kind": "form", "quote": "It is organized under the laws of: (set forth state or foreign country)" },
-        { "url": "https://www.sos.state.tx.us/corp/instructions/304.shtml", "kind": "instructions", "quote": "Provide the street or mailing address of the principal office of the foreign entity." },
+        { "url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/304_boc_1.pdf", "kind": "form", "quote": "It is organized under the laws of: (set forth state or foreign country)" },
+        { "url": "https://www.sos.texas.gov/business/form-304-instructions", "kind": "instructions", "quote": "Provide the street or mailing address of the principal office of the foreign entity." },
         { "url": "https://tcss.legis.texas.gov/resources/BO/htm/BO.9.htm", "kind": "statute", "quote": "(8) the address of the principal office of the foreign filing entity;" }
       ]
     },
@@ -31,8 +31,8 @@
         "zh": "聘请德州注册代理人（德州居民个人或获准在德州经营的公司），填写其办公地址。"
       },
       "confirmations": [
-        { "url": "https://www.sos.state.tx.us/corp/forms/304_boc.pdf", "kind": "form", "quote": "9C. The business address of the registered agent and the registered office address is:" },
-        { "url": "https://www.sos.state.tx.us/corp/instructions/304.shtml", "kind": "instructions", "quote": "The registered office address must be located at a street address where service of process may be personally served on the entity’s registered agent" },
+        { "url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/304_boc_1.pdf", "kind": "form", "quote": "9C. The business address of the registered agent and the registered office address is:" },
+        { "url": "https://www.sos.texas.gov/business/form-304-instructions", "kind": "instructions", "quote": "The registered office address must be located at a street address where service of process may be personally served on the entity’s registered agent" },
         { "url": "https://tcss.legis.texas.gov/resources/BO/htm/BO.5.htm", "kind": "statute", "quote": "Each filing entity and each foreign filing entity shall designate and continuously maintain in this state:" }
       ]
     },
@@ -48,8 +48,8 @@
         "zh": "填写每个人自己的办公地址；为保护隐私，州务卿建议用办公地址或邮政信箱而不是住址。若某人只有境外地址，Placetta 会先向州务卿办公室确认，再填入国家栏。"
       },
       "confirmations": [
-        { "url": "https://www.sos.state.tx.us/corp/forms/304_boc.pdf", "kind": "form", "quote": "Organization Name Street or Mailing Address City State Country Zip Code" },
-        { "url": "https://www.sos.state.tx.us/corp/instructions/304.shtml", "kind": "instructions", "quote": "use a business or post office box address rather than a residence address if privacy concerns are an issue." },
+        { "url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/304_boc_1.pdf", "kind": "form", "quote": "Organization Name Street or Mailing Address City State Country Zip Code" },
+        { "url": "https://www.sos.texas.gov/business/form-304-instructions", "kind": "instructions", "quote": "use a business or post office box address rather than a residence address if privacy concerns are an issue." },
         { "url": "https://tcss.legis.texas.gov/resources/BO/htm/BO.9.htm", "kind": "statute", "quote": "(10) the name and address of each of the entity's governing persons; and" }
       ]
     }

@@ -3,6 +3,7 @@
 // importer", "sells online") or that can't matter for this kind of business (a restaurant doesn't manufacture products,
 // a dresser brand isn't asked about upholstery once it said "dressers") is skipped. Pure: the first screen
 // (src/cloud/Root.tsx) asks them and passes the answers to the instant plan (src/plan/start.ts, src/plan/preview.ts).
+import { simp } from "../zhFold";
 import { B, type Bi } from "../bi";
 import { isFurniture } from "../forms/furniture";
 import { productNeeds, sellsCleaning } from "../forms/states/products";
@@ -30,6 +31,7 @@ const Q: Record<IntakeKey, { q: Bi; hint: Bi }> = {
 
 /** What the words already say, so the question isn't asked: "importer" answers imports, "online" answers online. */
 export function intakeFromWords(what: string): Intake {
+  what = simp(what);
   const out: Intake = {};
   if (imports(what)) out.imports = true;
   if (sellsOnline(what)) out.online = true;
@@ -46,6 +48,7 @@ export function intakeFromWords(what: string): Intake {
  *  the company itself was formed in another country, so it is a foreign company (foreignEntity), not a foreign-owned US
  *  one, and who owns it isn't asked. */
 export function intakeQuestions(what: string, o: { formedAbroad?: boolean } = {}): IntakeQuestion[] {
+  what = simp(what);
   const segment = segmentOf(what), known = intakeFromWords(what);
   const food = dealsInFood(what, segment), furniture = isFurniture(what), cosmetics = !furniture && sellsCosmetics(what);
   const restaurant = segment === "restaurant";

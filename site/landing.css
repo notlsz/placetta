@@ -4210,3 +4210,5 @@ body .hero.l10 .hin{padding-bottom:calc(76.8px + var(--ov))!important}
 html body:has(.hero.l10) main>#how.sps{margin-top:calc(-1 * var(--ov))!important;padding-top:0!important;position:relative;z-index:3}
 body:has(.hero.l10) .sps .sph99{margin:0!important;height:0;overflow:hidden}
 body:has(.hero.l10) .sps .sp-win{box-shadow:0 1px 2px rgba(15,27,51,.06),0 28px 72px rgba(10,23,48,.22)!important;border:0!important}
+/* land10c: the partner cards carry less empty space between the logo and the line */
+@media (min-width:1024px){body:has(.hero.l10) .pt97c{min-height:0!important}body:has(.hero.l10) .pt97c h3{margin-top:64px!important}}

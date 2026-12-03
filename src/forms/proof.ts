@@ -105,8 +105,8 @@ export const PROOF: Record<string, Proof> = {
   "oak-business-tax": at("https://www.oaklandca.gov/Business/For-Business-Owners/Starting-Your-Business", "need to file a Business Tax Certificate and pay an annual tax."),
 
   /* Texas */
-  "tx-205": p("https://www.sos.state.tx.us/corp/instructions/205.shtml", "Title 1, chapter 3, subchapter A of the BOC governs the formation of an LLC"),
-  "tx-503": p("https://www.sos.state.tx.us/corp/instructions/503.shtml", "a separate assumed name certificate must be filed for each assumed name."),
+  "tx-205": p("https://www.sos.texas.gov/business/form-205-instructions", "Title 1, chapter 3, subchapter A of the BOC governs the formation of an LLC"),
+  "tx-503": p("https://www.sos.texas.gov/business/form-503-instructions", "a separate assumed name certificate must be filed for each assumed name."),
   "tx-ap201": p("https://comptroller.texas.gov/taxes/permit/", "You will need to apply using form AP-201, Texas Application (PDF) ."),
   "tx-twc": p("https://www.twc.texas.gov/services/register-tax", "register with the Texas Workforce Commission (TWC) within 10 days of becoming liable."),
   "tx-food-manager": p("https://www.dshs.texas.gov/food-managers", "The food manager certification is obtained by passing a DSHS or ANSI-CFP approved food manager certification examination."),

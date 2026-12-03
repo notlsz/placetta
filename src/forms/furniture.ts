@@ -37,6 +37,8 @@ export const EPA_TSCA = "https://www.epa.gov/node/155807";
 export const CPSC_CSU = "https://www.cpsc.gov/Business--Manufacturing/Business-Education/Business-Guidance/Clothing-Storage-Units";
 export const BHGS_IMPORTER = "https://bhgs.dca.ca.gov/forms_pubs/app_importer.pdf";
 export const BHGS_FLYER = "https://bhgs.dca.ca.gov/forms_pubs/19-012_statelicflyer.pdf";
+/** The Bureau's page for home furnishings licensees: when a license renews (read 2026-12-03). */
+export const BHGS_LICENSEES = "https://bhgs.dca.ca.gov/licensee/hf.html";
 export const BHGS_LABELS = "https://bhgs.dca.ca.gov/forms_pubs/19-014_furnbedlawflyer.pdf";
 /** 19 CFR part 149 (Importer Security Filing), the April 1, 2025 edition as GovInfo publishes it. */
 export const CFR_149 = "https://www.govinfo.gov/content/pkg/CFR-2025-title19-vol2/pdf/CFR-2025-title19-vol2-part149.pdf";
@@ -165,6 +167,8 @@ export const FURNITURE_FORMS: OfficialForm[] = [
     agency: B("California Bureau of Household Goods and Services", "加州家居用品与服务局（BHGS）"), level: "state", where: "CA", segments: ["retail"], needs: { upholstered: true }, unless: ["imports"], method: "pdf_mail", order: 45,
     how: B("Applied for with the Bureau before the store opens, one license for each location. A business holding an importer's license doesn't need it.", "门店开业前向该局申请，每个地点一张执照。持有进口商执照的企业无需办理。"),
     url: BHGS_FLYER, info: BHGS_FLYER, fee: null, checked: "page",
+    renews: B("Every 2 years.", "每 2 年。"),
+    renewsProof: { quote: "You must renew your license every two years on or before your license expiration date.", read: BHGS_LICENSEES, checked: "2026-12-03" },
     plain: B("The state license for a store selling upholstered furniture in California.", "在加州销售软体家具的门店所需的州执照。"),
     fields: [], proof: P("Furniture Retailer—A store operation selling upholstered furniture.", BHGS_FLYER),
   },

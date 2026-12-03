@@ -14,8 +14,8 @@
         "zh": "聘请德州注册代理人（德州居民个人或获准在德州经营的公司，不能是本 LLC 自己），填写其办公地址。"
       },
       "confirmations": [
-        { "url": "https://www.sos.state.tx.us/corp/forms/205_boc.pdf", "kind": "form", "quote": "C. The business address of the registered agent and the registered office address is:" },
-        { "url": "https://www.sos.state.tx.us/corp/instructions/205.shtml", "kind": "instructions", "quote": "The registered office address must be located at a street address where service of process may be personally served on the entity’s registered agent" },
+        { "url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/205_boc_1.pdf", "kind": "form", "quote": "C. The business address of the registered agent and the registered office address is:" },
+        { "url": "https://www.sos.texas.gov/business/form-205-instructions", "kind": "instructions", "quote": "The registered office address must be located at a street address where service of process may be personally served on the entity’s registered agent" },
         { "url": "https://tcss.legis.texas.gov/resources/BO/htm/BO.5.htm", "kind": "statute", "quote": "Each filing entity and each foreign filing entity shall designate and continuously maintain in this state:" },
         { "url": "https://tcss.legis.texas.gov/resources/BO/htm/BO.5.htm", "kind": "statute", "quote": "may not be solely a mailbox service or a telephone answering service." }
       ]
@@ -32,8 +32,8 @@
         "zh": "填写每个人自己的办公地址（可避免住址被公开）。若某人只有境外地址，Placetta 会先向德州州务卿办公室确认，再填入表格的国家栏。"
       },
       "confirmations": [
-        { "url": "https://www.sos.state.tx.us/corp/forms/205_boc.pdf", "kind": "form", "quote": "Street or Mailing Address City State Country Zip Code" },
-        { "url": "https://www.sos.state.tx.us/corp/instructions/205.shtml", "kind": "instructions", "quote": "An address is always required for each governing person." },
+        { "url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/205_boc_1.pdf", "kind": "form", "quote": "Street or Mailing Address City State Country Zip Code" },
+        { "url": "https://www.sos.texas.gov/business/form-205-instructions", "kind": "instructions", "quote": "An address is always required for each governing person." },
         { "url": "https://tcss.legis.texas.gov/resources/BO/htm/BO.3.htm", "kind": "statute", "quote": "if the limited liability company initially has managers, the name and address of each initial manager of the limited liability company" }
       ]
     },
@@ -49,8 +49,8 @@
         "zh": "填写公司能稳定收信的美国地址（可用邮政信箱）。若只有境外地址，Placetta 会先向州审计长或州务卿办公室确认。"
       },
       "confirmations": [
-        { "url": "https://www.sos.state.tx.us/corp/forms/205_boc.pdf", "kind": "form", "quote": "(Provide the mailing address to which state franchise tax correspondence should be sent.)" },
-        { "url": "https://www.sos.state.tx.us/corp/instructions/205.shtml", "kind": "instructions", "quote": "The initial mailing address may be a post office box or street address." },
+        { "url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/205_boc_1.pdf", "kind": "form", "quote": "(Provide the mailing address to which state franchise tax correspondence should be sent.)" },
+        { "url": "https://www.sos.texas.gov/business/form-205-instructions", "kind": "instructions", "quote": "The initial mailing address may be a post office box or street address." },
         { "url": "https://tcss.legis.texas.gov/resources/BO/htm/BO.3.htm", "kind": "statute", "quote": "(6) the initial mailing address of the filing entity;" }
       ]
     },
@@ -66,8 +66,8 @@
         "zh": "若组建人有美国办公地址就用它；若只有境外地址，Placetta 会先向德州州务卿办公室确认再填写。"
       },
       "confirmations": [
-        { "url": "https://www.sos.state.tx.us/corp/instructions/205.shtml", "kind": "instructions", "quote": "There are no residency requirements for an organizer." },
-        { "url": "https://www.sos.state.tx.us/corp/forms/205_boc.pdf", "kind": "form", "quote": "The name and address of the organizer:" }
+        { "url": "https://www.sos.texas.gov/business/form-205-instructions", "kind": "instructions", "quote": "There are no residency requirements for an organizer." },
+        { "url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/205_boc_1.pdf", "kind": "form", "quote": "The name and address of the organizer:" }
       ]
     }
   },

@@ -576,3 +576,50 @@ Not built, and said to the founder:
 - **Countries smaller than the outline** (Hong Kong, Macau, Singapore) glide to the right place but have no shape to tap.
 
 Score against the ask: look 9 (seen at 375 and 1280), ease 9, honesty of data 9.5, completeness 6.
+
+### Every page in one hand (Dec 3, the fine pass)
+
+The founder: "make each page in the dashboard look exceptionally nice like Anthropic and OpenAI". Each page was seen
+before and after at 1280 and 375, in English and Chinese, light and dark: Home, Licenses (all four tabs), Find
+licenses, Stores and a store, Odelia (chat, Work, Playbooks, Updates), Settings, Headquarters, a license's sheet and
+the approval. `fit-check --align` found nothing on Home, Licenses, Stores or Odelia.
+
+One stylesheet, loaded last (src/fine.css), and five rules:
+
+| Rule | Copied from | What changed |
+|---|---|---|
+| One warm ground | Anthropic's ivory paper; the license report already used it | Page, sidebar and fills move from blue-grey to ivory; the blue wash at the top of Home is gone |
+| A serif for what a page says first | Anthropic's headlines; the landing page's own Newsreader | Page titles, the one step on Home, a store's name, a sheet's title, the large numbers. Chinese keeps the sans |
+| Hairlines, not slabs | OpenAI's and Anthropic's cards | Documents, jobs, the review table, a store's readiness and the map sit on white with one fine line |
+| One filled button | Both | Only the main action is ink; every other button is an outline or a word; counts are numbers, not chips |
+| Numbers stand alone | OpenAI's stat rows | Headquarters' four totals and Find licenses' three steps lose their tiles |
+
+The dark theme keeps its own values, and the accent colour a customer picks still drives every blue.
+Second pass, same day, on what held the first one back: Find licenses and Headquarters now sit in the same column as
+every other page (title at the same x at 1024, 1280 and 1440); between 641 and 859 wide, Licenses no longer centres
+its title over a left button or keeps its list on a grey slab; a license's sheet has its checklist back (see LESSONS,
+"One class name, two components").
+
+Score for look: 9.2 (was about 7.5: sound layout, but cold fills, grey slabs and five kinds of button). What holds it
+under 9.5: By store and Headquarters are still a dense grid of cells, right for a franchisor checking 30 licenses and
+heavy for an owner with two stores; and the customer's photos and logo appear nowhere, so every workspace looks alike.
+
+### The dashboard, composition (Dec 3, third pass)
+
+The founder on the fine pass: "these screens all look like shit". The pass had changed paint, not composition. What
+Claude's and ChatGPT's own screens do, and what was copied:
+
+| Theirs | Ours before | Ours now |
+|---|---|---|
+| One centred greeting in a light serif, then the one thing to act on | Six kinds of small text above the step: greeting, status, count, opening date, a bar, an approval | Odelia's face, "Good morning, Mei." and one grey line. Then the step |
+| Nothing else large on the screen | The step's title, the count line and the page all bold | One headline a screen; page titles a light 34px serif |
+| Standing facts sit small and low | Opening date, licence count and what Odelia is on sat above the step | One bar of the licences, the opening date and what she is on, low, beside her composer |
+| No capitals as labels, no arrows on buttons | NEEDS YOU, ODELIA IS ON IT; "Review and approve →" | Sentence-case group names; no arrows |
+| One filled button | Find licenses and Upload both filled | Find licenses is an outline; the page's own action is the filled one |
+| A list is rows | Documents was a two-column grid of boxes; Stores opened with five headline numbers | Documents is one list; the five counts are one quiet line |
+
+Home's column now matches the composer's edges at every width. Checked at 375, 768, 1280 and 1440, English and
+Chinese, light and dark; `fit-check` and `fit-check --align` find nothing.
+
+Score for look: Home 9.5, Licenses, Stores, Odelia and Settings 9, By store and Headquarters 8 (still a grid of
+cells). What is left: those two tables, and the customer's own logo and photos, which appear nowhere.

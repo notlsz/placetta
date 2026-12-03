@@ -993,6 +993,15 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           return { approval_requested: false, why: "Not ready: nothing is filed with an empty field or a missing document.", empty_fields: bl.empty.map(x => x.en), missing_documents: bl.missing.map(x => x.en),
             do_next: "Fill what you can with fill_fields. Ask the person for the rest in one short list. Write letters with draft_document; ask them to upload the other documents. Then call this again." };
         }
+        // A filing the agency takes only in person is the owner's own step (src/firstRun.ts whoFiles says so on the first
+        // screen): she fills it, and no card goes up saying Placetta sends it. Found 2026-12-03 on the walk's first Hong
+        // Kong account: the restaurant licence, applied for at FEHD, was put up as "Approve & file".
+        if ((a.official ? formById(a.official) : undefined)?.method === "in_person") {
+          apply(w => setApp(a.id, { status: "needs", next: L(`Filled in. You hand it in yourself at ${a.agency.en}; tell Odelia once you have`, `已填好。请您本人到${a.agency.zh}递交，递交后告诉 Odelia`) })({ ...w, approvals: w.approvals.filter(x => !(x.app === a.id && x.kind === "file")) }));
+          made.apps.add(a.id); mark();
+          return { approval_requested: false, in_person: true, why: `${a.agency.en} takes this one in person, so it is the owner's own step: nothing is put up for approval and Placetta sends nothing.`,
+            do_next: "Tell the person it is filled in and where they hand it in (the agency's own page has the counter and hours). When they say it is handed in, or decided, record that; never say Placetta filed it." };
+        }
         // what needs no one's judgement is fixed before anyone sees it (src/risk.ts autoFixes): an EIN without its dash, a
         // state spelled out, stray spaces, the legal name in its registered spelling. Each fixed line says so.
         const fixes = autoFixes(get(), a);
