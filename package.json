@@ -46,6 +46,7 @@
     "test:crash": "node scripts/crash-smoke.mjs",
     "test:abroad": "node scripts/abroad-walk.mjs",
     "test:next-path": "esbuild scripts/next-path-test.ts --bundle --platform=node --format=esm --outfile=.next-path-test.mjs --log-level=error && node .next-path-test.mjs; s=$?; rm -f .next-path-test.mjs; exit $s",
+    "test:start": "esbuild scripts/start-test.ts --bundle --platform=node --format=esm --outfile=.start-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .start-test.mjs; s=$?; rm -f .start-test.mjs; exit $s",
     "test:documents": "esbuild scripts/documents-test.ts --bundle --platform=node --format=esm --outfile=.documents-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --external:pdfjs-dist --log-level=error && node .documents-test.mjs; s=$?; rm -f .documents-test.mjs; exit $s",
     "test:incumbents": "esbuild scripts/incumbents-test.ts --bundle --platform=node --format=esm --outfile=.incumbents-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .incumbents-test.mjs; s=$?; rm -f .incumbents-test.mjs; exit $s",
     "test:speech": "esbuild scripts/speech-test.ts --bundle --platform=node --format=esm --outfile=.speech-test.mjs --log-level=error && node .speech-test.mjs; s=$?; rm -f .speech-test.mjs; exit $s",

@@ -30,6 +30,7 @@ import { MIDWEST_FORMS } from "./states/midwest";
 import { applyEntities, buildState, sElection } from "./entities";
 import { ENTITY_STATES } from "./entity-data";
 import { MIDATLANTIC_FORMS } from "./states/midatlantic";
+import { VISA_FORMS } from "./visa";
 import { PLAINS_FORMS } from "./states/plains";
 import { NEWENGLAND_FORMS, applyNewEngland } from "./states/newengland";
 import { SOUTH_FORMS } from "./states/south";
@@ -758,6 +759,7 @@ export const FORMS: OfficialForm[] = [
 FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...HKMO_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS);
 // each region's state filings (src/forms/states), one line each
 FORMS.push(...MIDATLANTIC_FORMS);
+FORMS.push(...VISA_FORMS);   // the agency's own form for a visa route (src/forms/visa.ts): reference only, opened by picking a visa
 FORMS.push(...PLAINS_FORMS);
 FORMS.push(...WEST_FORMS);
 FORMS.push(...MIDWEST_FORMS);

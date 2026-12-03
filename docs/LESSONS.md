@@ -1449,6 +1449,36 @@ with it (headings, calls to action, word count and height, pulled from the page,
 cut a section that answers an objection to make a page shorter. The landing now answers in the hero from the guides'
 own files, and `npm run test:seo` holds the plan window, the ready plans and the commitments on both pages.
 
+## 2026-12-03: No file could be read on Business facts, and a file named in Chinese could not be uploaded
+
+**What happened.** The founder dropped `Placetta-客户介绍-v101.pdf` on Business facts and was told it had "no words I
+could read (a scan or a photo). Add it under Documents". Under Documents the upload failed with a toast that read
+"Invalid key: <workspace id>/<uuid>/Placetta-客户介绍-v101.pdf". Three separate faults:
+
+1. `pdfText` (src/forms/render.ts) closed the document with `doc.destroy()`. pdf.js 6 has no such call (a document is
+   closed through its loading task), so it threw after the words had been read, on every PDF. The page caught the
+   error and called every PDF a scan.
+2. A Chinese PDF that names a standard character map (reportlab, older Office and WPS, many government forms) has no
+   words for pdf.js without the map files, and the build shipped none.
+3. Supabase Storage takes ASCII only in a key. `safeName` kept Chinese characters on purpose, in the browser and in
+   three server functions (chat, email and text attachments), so any file named in Chinese was refused.
+
+**Why.** A `catch {}` turned a broken reader into a friendly sentence, so nothing looked broken; the only tests of
+`pdfText` ran pdf.js directly in Node, never the function, and never in a browser. The e2e storage took any key, so a
+key the real bucket refuses passed every test. And nobody had uploaded a file with a Chinese name, in a product built
+for Chinese brands.
+
+**Rules.**
+- A `catch` that changes what the person is told logs what it caught. "It's a scan" is a claim; make it only when
+  the reader ran and found nothing.
+- A name a person typed or a file carried never goes into a storage key, a URL path or a header as it is. One
+  function makes the key (`src/storageKey.ts`); the name people see stays in the row.
+- A stand-in for a service refuses what the service refuses (the e2e bucket now applies Storage's key rule).
+- Every place a file comes in is tested with a file named and written in Chinese, in a real browser
+  (`npm run test:crash` drops one on Business facts).
+- When a page can't do something with what the person gave it, it does the next thing itself (the file goes to
+  Documents) and says so. It never sends the person to another screen to do it.
+
 ## 2026-12-03: Rules nobody had written down, and the three that were false
 
 **What happened.** Asked to find the implicit invariants, I wrote down what the library assumes about itself and
@@ -1505,4 +1535,22 @@ packer works on `.json`. A generated file was edited by hand because nothing com
 **Rule.** A size budget reports the room left on every build, and warns before the line. Data goes in a `.json` file;
 a `.ts` file beside it gives it a type. A generated file is changed at its source, and CI compares the two
 (`python3 scripts/build-lines.py --check`). Now: agent.js is 3.68 MB.
+## 2026-12-04: the four starts on Home opened a chat
+
+**What happened.** Renew, Get a visa and Trademark on Home each sent Odelia a paragraph and opened the chat panel,
+where she asked who it was for and where. The founder: "nobody wants to talk to another chatgpt people are using you
+because you act".
+
+**Why.** They were built as shortcuts to a prompt. A prompt was the fastest thing to ship, and it made the person do
+the work a form already knows how to ask: three questions typed into a chat before anything existed.
+
+**Rules.**
+- A start is a pick, not a prompt. What decides which document it is gets asked as choices on one sheet; the moment the
+  person picks, the application exists on the agency's own form (`src/start.ts`, no model call) and opens on the lines
+  still to give.
+- She fills first and asks second: every line the records answer is filled with where it came from; a usual answer
+  nobody gave is filled and marked to confirm; only what's left is asked, on the form, not in a chat.
+- An identity number is never asked for on screen: those lines say "By hand" and the person writes them on the copy
+  they sign.
+
 

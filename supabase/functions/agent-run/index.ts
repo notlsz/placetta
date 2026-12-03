@@ -75,6 +75,7 @@ import { fromWatch } from "./agent.js";
 import { instantLane } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
+import { storageName } from "../../../src/storageKey.ts";
 
 type Workspace = ReturnType<typeof normalizeState>;
 type Patch = (w: Workspace) => Workspace;
@@ -274,7 +275,8 @@ async function repeated(ws: string, key: string, channel: string): Promise<strin
 
 /* ------------------------------ the account's hands ------------------------------ */
 
-const safeName = (n: string) => n.replace(/[^\w.\-一-鿿]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 120) || "document";
+// a storage key takes ASCII only ("Invalid key" otherwise): one rule for every upload, src/storageKey.ts
+const safeName = storageName;
 
 /** Who asked from outside the app, as a change card shows it: the number they texted or called from, the address they
  *  emailed from, or for Slack, Lark and WeChat the member's sign-in email (chat-events matched the sender to them: by
