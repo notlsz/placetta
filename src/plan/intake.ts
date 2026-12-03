@@ -18,6 +18,14 @@ export type IntakeQuestion = { key: IntakeKey; q: Bi; hint: Bi };
 const UPHOLSTERY_NAMED = /\bupholster(y|ed)\b|\bsofas?\b|\bcouch(es)?\b|\bsectionals?\b|\brecliners?\b|\bloveseats?\b|\barmchairs?\b|沙发|软体/i;
 const CASE_GOODS_ONLY = /\bdressers?\b|\barmoires?\b|\bwardrobes?\b|chests? of drawers|\bcase[- ]?goods\b|\bcabinets?\b|\bbookcases?\b|\bdesks?\b|\bnightstands?\b|衣柜|斗柜/i;
 
+/* A business that sells a service done for the customer (a nail salon, a barber, a gym, a laundromat): it has no
+   products to make, import, sell online or test for children, so those four questions can't change its plan and aren't
+   asked (2026-12-03, first principles: a question is asked only when its answer can change the plan). It is not a
+   service-only business once the words name goods ("salon and beauty supply", "its own product line"). */
+const SERVICE = /\b(nail|hair|beauty) (salon|studio|bar)\b|\bsalon\b|\bbarber(shop)?\b|\bspa\b|\bmassage\b|\blash(es)? (studio|bar)\b|\bwax(ing)? (studio|bar)\b|\btattoo\b|\blaundromat\b|\bdry clean(er|ers|ing)\b|\bgym\b|\bfitness (studio|center|centre)\b|\byoga\b|\bpilates\b|\btutoring\b|\bday ?care\b|\bcar wash\b|\b(auto|phone|shoe|watch) repair\b|美甲|美发|理发|发廊|美容院|按摩|足疗|水疗|洗衣店|干洗|健身|瑜伽|补习|培训班|托儿|纹身|洗车|维修店/i;
+const NAMES_GOODS = /\b(suppl(y|ies)|retail|wholesale|products?|product line|brand|boutique|e-?commerce|online (store|shop)|merch(andise)?)\b|用品|批发|零售|电商|自有品牌|产品/i;
+export const sellsServiceOnly = (what: string) => SERVICE.test(what) && !NAMES_GOODS.test(what);
+
 const Q: Record<IntakeKey, { q: Bi; hint: Bi }> = {
   employees: { q: B("Will you have employees?", "您会雇用员工吗？"), hint: B("Employer registration, workers' comp, new hire reports and posters.", "涉及雇主登记、工伤保险、新员工报告和法定告示。") },
   manufactures: { q: B("Do you make what you sell?", "您销售的产品是自己生产的吗？"), hint: B("Makers get the label and facility rules for their products.", "生产商须遵守产品标签和设施方面的规定。") },
@@ -53,13 +61,15 @@ export function intakeQuestions(what: string, o: { formedAbroad?: boolean } = {}
   const food = dealsInFood(what, segment), furniture = isFurniture(what), cosmetics = !furniture && sellsCosmetics(what);
   const restaurant = segment === "restaurant";
   const ask: IntakeKey[] = ["employees"];
-  // a restaurant, a tea shop or a coffee shop cooks and serves: it doesn't manufacture products, import them or sell them online
-  if (!restaurant) ask.push("manufactures", "imports");
+  const service = sellsServiceOnly(what);
+  // a restaurant, a tea shop or a coffee shop cooks and serves: it doesn't manufacture products, import them or sell them online;
+  // nor does a business that sells a service
+  if (!restaurant && !service) ask.push("manufactures", "imports");
   // only furniture has upholstery, and a brand that named only case goods ("dressers") has none to ask about
   if (furniture && !(CASE_GOODS_ONLY.test(what) && !UPHOLSTERY_NAMED.test(what))) ask.push("upholstered");
   // children's products are goods: not food, not cosmetics
-  if (!restaurant && !food && !cosmetics) ask.push("children");
-  if (!restaurant) ask.push("online");
+  if (!restaurant && !service && !food && !cosmetics) ask.push("children");
+  if (!restaurant && !service) ask.push("online");
   // detergent and cleaning products: whether any claims to kill germs decides EPA's and every state's pesticide registration
   if (sellsCleaning(what)) ask.push("antimicrobial");
   // who owns the US company: an owner outside the US with 25% or more means Form 5472 every year

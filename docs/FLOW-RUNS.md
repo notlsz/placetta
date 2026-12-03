@@ -61,6 +61,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-03: sign-up asks less. Its last screen skips any of the three answers it already has (typed on the first screen, pasted or read from a document) and shows them as chips; a business that sells a service (salon, barber, gym, laundromat) gets two yes-or-no questions instead of six. Every process, its steps and its floor: docs/STEPS.md. `test:abroad` 24 of 24.
 - 2026-12-03 (founder: "figure out bypass and test each"): the first screen sits behind sign-in, so nobody had typed
   a line into it. The way past is the preview build. `npm run test:abroad` signs up 24 times (four places, two
   languages, three widths) and reads Home and Licenses: 24 of 24. Three things only a browser showed, fixed: the

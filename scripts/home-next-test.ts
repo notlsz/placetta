@@ -4,6 +4,8 @@
    on the owner. npm run test:home: built with Vite (the app's own resolver: src/stores.ts and src/Stores.tsx sit side by
    side, which esbuild's lookup mixes up) for Node, then run. */
 import { readFileSync, readdirSync } from "node:fs";
+import { nextOpen } from "../src/cloud/MoreStep";
+import { intakeQuestions } from "../src/plan/intake";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppCtx } from "../src/ctx";
@@ -125,11 +127,30 @@ function cssNameTests(ok: Ok) {
   ok(hits.length === 0, "no component sheet lays out a bare class styles.css lays out", hits);
 }
 
+/* As few steps as the facts allow (2026-12-03). A question is asked only when its answer isn't here yet and can change
+   the plan: sign-up's last screen skips what the first screen, a paste or a document already gave; a business that
+   sells a service isn't asked about products. docs/STEPS.md has every process and its floor. */
+function stepsTests(ok: Ok) {
+  console.log("\n# Steps: nothing is asked twice, and nothing is asked that can't change the plan");
+  const none = { legal: "", owner: "", address: "" }, three = ["legal", "owner", "address"] as const;
+  ok(nextOpen(three, none, 0) === 0, "with nothing known, sign-up's last screen starts at the legal name");
+  ok(nextOpen(three, { legal: "Lucky Leaf Tea LLC", owner: "", address: "1 N First St, San Jose, CA" }, 0) === 1, "with the name and the address already given, only the owner is asked", nextOpen(three, { legal: "x", owner: "", address: "y" }, 0));
+  ok(nextOpen(three, { legal: "Lucky Leaf Tea LLC", owner: "Mei Chen", address: "" }, 2) === 2 && nextOpen(three, { legal: "a", owner: "b", address: "c" }, 0) === -1, "when every answer is here, none is asked: one press fills the application");
+  ok(nextOpen(["owner", "address"], { legal: "", owner: "", address: "" }, 0) === 0, "a company not formed yet is never asked its legal name");
+  const keys = (w: string) => intakeQuestions(w).map(q => q.key);
+  for (const w of ["nail salon", "barbershop", "gym", "美甲店", "laundromat"]) ok(keys(w).join() === "employees,foreignOwned", `${w}: two questions, none about products`, keys(w));
+  ok(keys("hair salon and beauty supply store").includes("imports") && keys("nail salon with its own product line").includes("manufactures"), "a salon that names goods is still asked about them");
+  for (const w of ["milk tea shop", "restaurant", "coffee shop", "奶茶店"]) ok(keys(w).length <= 2, `${w}: at most two questions`, keys(w));
+  ok(keys("furniture store").includes("upholstered") && keys("furniture store").includes("children"), "a shop that sells goods is still asked what its plan turns on");
+  ok(!keys("toy store").includes("children") && keys("toy store").includes("imports"), "what the words already say (a toy store sells to children) isn't asked");
+}
+
 let fails = 0;
 const ok: Ok = (cond, m, extra) => { if (cond) console.log("ok  ", m); else { console.error("FAIL", m, extra === undefined ? "" : JSON.stringify(extra).slice(0, 400)); fails++; } };
 homeNextTests(ok);
 licensesTests(ok);
 cssNameTests(ok);
+stepsTests(ok);
 intakeParseTests(ok);
 firstRunTests(ok);
 nowTests(ok, render);
