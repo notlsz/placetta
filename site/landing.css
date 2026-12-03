@@ -4105,3 +4105,12 @@ html[lang^="zh"] .cm-n{font-family:var(--zhserif)}
 .cr-b.joy .cr-joy{opacity:1}
 .cr-b.joy .cr-eyes{opacity:0}
 .cr-eyes{transition:opacity .12s}
+/* pricing (Dec 2, later): the promises have their own section just above ("What you can hold us to"), so the trust card
+   beside the price is gone. On a laptop the headline sits beside the price card instead of over an empty half. */
+@media (min-width:1024px){
+  body #pricing>.ctr{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:start}
+  body #pricing .c96h{grid-column:1;grid-row:1;margin-bottom:20px;max-width:none;order:0}
+  body #pricing .cmp-link{grid-column:1;grid-row:2;justify-self:start;order:0}
+  body #pricing .prrow{grid-column:2;grid-row:1 / span 3;grid-template-columns:minmax(0,1fr)!important;order:0;width:auto;max-width:none;margin:0}
+}
+
