@@ -23,7 +23,8 @@ Deno.test("only government hosts, https, no credentials or ports", () => {
   assert(allowed("https://www.irs.gov/pub/irs-pdf/fss4.pdf"));
   assertEquals(allowed("http://www.irs.gov/x.pdf")?.protocol, "https:");
   assert(allowed("https://sfplanning.org/x.pdf"));
-  assert(allowed("https://www.sos.state.tx.us/corp/forms/205_boc.pdf"));
+  assert(allowed("https://www.sos.texas.gov/sites/default/files/form-library/documents/205_boc_1.pdf"));
+  assert(allowed("https://webservices.sos.state.tx.us/termsandconditions/tac.html"));   // a state agency still on state.XX.us
   assert(!allowed("https://evil.com/irs.gov.pdf"));
   assert(!allowed("https://irs.gov.evil.com/x.pdf"));
   assert(!allowed("https://user:pw@www.irs.gov/x.pdf"));

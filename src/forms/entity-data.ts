@@ -24,7 +24,7 @@ const NY_FEES = "https://dos.ny.gov/fee-schedules";
 const NY_BIEN = "https://dos.ny.gov/biennial-statements-business-corporations-and-limited-liability-companies";
 
 /* ------------------------------------------------------------------ Texas */
-const TX_EXP = "https://www.sos.state.tx.us/express.shtml";
+const TX_EXP = "https://www.sos.texas.gov/business/fee-schedule/texas-express";
 
 /* ------------------------------------------------------------------ Florida */
 const FL_FEES = "https://dos.fl.gov/sunbiz/forms/fees/";
@@ -169,12 +169,12 @@ export const ENTITY_STATES: StateData[] = [
   },
   {
     st: "TX", name: ["Texas", "德州"], agency: ["Texas Secretary of State", "德州州务卿"],
-    site: "https://www.sos.state.tx.us/corp/forms_boc.shtml", portal: "https://www.sos.state.tx.us/corp/sosda/index.shtml",
+    site: "https://www.sos.texas.gov/resource-hub/document-library", portal: "https://webservices.sos.state.tx.us/termsandconditions/tac.html",
     x: [["same", 750, [TX_EXP, "Filings received by 12:00 p.m. are processed by close of business the same day. $750 per document"], ["Online through SOSPortal or in person in Austin", "通过 SOSPortal 在线或在奥斯汀现场申请"]],
       ["next", 500, [TX_EXP, "Filings received by 12:00 p.m. are processed by close of business the next business day. $500 per document"]],
       { label: ["Standard expedited", "标准加急"], turn: ["typically within 2 to 3 business days", "通常 2 至 3 个工作日"], hours: 72, fee: 50,
-        q: [TX_EXP, "Filings are processed before regular submissions, typically within 2-3 business days. $50 per document"] }],
-    agent: ["https://www.sos.state.tx.us/corp/instructions/205.shtml", "A person designated as the registered agent of an entity must have consented, either in a written or electronic form,"],
+        q: [TX_EXP, "typically within 2-3 business days. $50 per document"] }],
+    agent: ["https://www.sos.texas.gov/business/form-205-instructions", "A person designated as the registered agent of an entity must have consented, either in a written or electronic form,"],
     report: {
       llc: { name: ["Franchise Tax Report and Public Information Report", "特许经营税报告及公开信息报告"], fee: null, due: ["By May 15 each year", "每年 5 月 15 日前"],
         q: ["https://comptroller.texas.gov/taxes/franchise/", "The annual franchise tax report is due May 15."] },
@@ -182,12 +182,12 @@ export const ENTITY_STATES: StateData[] = [
         q: ["https://comptroller.texas.gov/taxes/franchise/", "The annual franchise tax report is due May 15."] },
     },
     rows: {
-      "llc-form": { id: "tx-205", fee: 300, proof: ["https://www.sos.state.tx.us/corp/instructions/205.shtml", "The filing fee for a certificate of formation for an LLC is $300."] },
-      "corp-form": { doc: ["Certificate of Formation", "成立证书"], form: "Form 201, Certificate of Formation (for-profit corporation)", fee: 300, url: "https://www.sos.state.tx.us/corp/forms/201_boc.pdf",
-        proof: ["https://www.sos.state.tx.us/corp/instructions/201.shtml", "The filing fee for a Certificate of Formation for a for-profit corporation is $300."] },
-      "llc-qualify": { id: "tx-304", fee: 750, proof: ["https://www.sos.state.tx.us/corp/instructions/304.shtml", "The filing fee for an application for registration for a limited liability company is $750."] },
-      "corp-qualify": { doc: ["Application for Registration", "注册申请"], form: "Form 301, Application for Registration of a Foreign For-Profit Corporation", fee: 750, url: "https://www.sos.state.tx.us/corp/forms/301_boc.pdf",
-        proof: ["https://www.sos.state.tx.us/corp/instructions/301.shtml", "The filing fee for an application for registration for a for-profit corporation is $750."] },
+      "llc-form": { id: "tx-205", fee: 300, proof: ["https://www.sos.texas.gov/business/form-205-instructions", "The filing fee for a certificate of formation for an LLC is $300."] },
+      "corp-form": { doc: ["Certificate of Formation", "成立证书"], form: "Form 201, Certificate of Formation (for-profit corporation)", fee: 300, url: "https://www.sos.texas.gov/sites/default/files/form-library/documents/201_boc_1.pdf",
+        proof: ["https://www.sos.texas.gov/business/form-201-instructions", "The filing fee for a Certificate of Formation for a for-profit corporation is $300."] },
+      "llc-qualify": { id: "tx-304", fee: 750, proof: ["https://www.sos.texas.gov/business/form-304-instructions", "The filing fee for an application for registration for a limited liability company is $750."] },
+      "corp-qualify": { doc: ["Application for Registration", "注册申请"], form: "Form 301, Application for Registration of a Foreign For-Profit Corporation", fee: 750, url: "https://www.sos.texas.gov/sites/default/files/form-library/documents/301_boc_2.pdf",
+        proof: ["https://www.sos.texas.gov/business/form-301-instructions", "The filing fee for an application for registration for a for-profit corporation is $750."] },
     },
   },
   {

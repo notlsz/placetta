@@ -67,6 +67,9 @@ When you add a lesson, add its row here in the same commit.
 | 2026-12-01: a third more guide pages and the leak test ran out of memory | Suite | `npm run test:leak` itself, which CI runs on the built site: it now reads the pages one at a time |
 | 2026-12-02: Brazil's law was "not on the page" because the page was read in the wrong alphabet | Property | "re-read: a page keeps its accents in Windows-1252 with none declared, in UTF-8, and in a declared character set" (asks scripts/eval/proof-read.py itself); the visa properties need Brazil's and Argentina's sentences on record as seen |
 | 2026-12-02: a visa reading moved the date the site gives for its forms, and CI went red | Suite | `test:seo` "every page is in sync with npm run seo" (it caught this one); the date now reads only license facts (`lastFormRead` in scripts/seo/build.mjs) |
+| 2026-12-03 (night): a site's own "not found" or "moved" page, answered with 200, is the page not being read, in both readers | Property | "re-read: a site's own not-found page is unreadable today in both readers, and a real page that mentions 404 or a move is read" (asks scripts/eval/proof-read.py and src/qa/sweep.ts the same seven pages: Texas's redirect page, Thailand's 404, Form 404's own instructions, an Atlanta phone number) |
+| 2026-12-03 (night): the Texas filings cite the Secretary of State's new site, each sentence read there | Suite | `npm run test:accuracy` and `npm run test:eval` (every proof is in the read log, found, from the address the registry cites); `deno test supabase/functions/file/moved_test.ts` (each route cites the agency's page, checked this round); the nightly re-read itself |
+| 2026-12-03 (night): what a test writes is never tracked (`__pycache__/`) | None | A rule about the repository, kept by `.gitignore`. `git status` after the suites is the check |
 
 ## Invariants nothing said out loud
 
@@ -124,4 +127,9 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | The type check that decides a push is CI's own (`npx tsc -b`) | None beyond CI's "Types" step: it is the detector. The rule is about which command is run before pushing |
 | Under the bar with the gaps named: fix them in the same pass, don't ask | None: about how work is done. The home and licenses checks it led to are in `npm run test:home` ("one step on screen", "your turn first") |
 | "Who may represent" is not "who may file": quote the agency on self-filing | None: about how a claim is checked. The visa desk it unblocked is held by `npm run test:home` (every Job says what waits for a yes) |
+<<<<<<< HEAD
+| A renewal rule read on an agency's page carries the sentence that states it, and stays only while that sentence is seen there | `npm run test:lessons`: "renewal rule: one read on the agency's page carries its sentence, seen at its source within the proof window, and can be watched"; the nightly re-read (`renews:` rows) |
+
+=======
 | A component's stylesheet never lays out a bare class that styles.css already lays out | `npm run test:home` ("no component sheet lays out a bare class styles.css lays out"; it failed on `.ck`, `.ts-qr`, `.ts-form` and `.q-row` before the fix) |
+>>>>>>> origin/main
