@@ -17736,5 +17736,205 @@
   "found": true,
   "sha256": "77ea4d88bae4462d",
   "context": "认定 技术合同认定 技术合同认定 技术合同认定 --> --> 质量发展 湖北精品申报 质量基础设施一站式服务平台 武食安 生产许可\">食品 生产许可(核发) 食品经营许可（新办） 食品生产加工小作坊生产许可（新办） 小餐饮经营许可（核发） 药品和 医疗器械 第三类医疗器械经营许可（核发） 麻醉药品、精神药品邮寄许可 麻醉药品、第一类精神"
+ },
+ {
+  "id": "major:us-trademark",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-37?part=2&section=2.11",
+  "quote": "An applicant, registrant, or party to a proceeding whose domicile is not located within the United States or its territories must be represented by an attorney",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "edb9a06b8589547f",
+  "context": "pear at 68 fr 14337, mar. 25, 2003. § 2.11 requirement for representation. ( a) an applicant, registrant, or party to a proceeding whose domicile is not located within the united states or its territories must be represented by an attorney, as defined in § 11.1 of this chapter, who is qualified to practice under § 11."
+ },
+ {
+  "id": "major:us-trademark:more1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-37?part=2&section=2.6",
+  "quote": "For filing an application electronically, per class $350.00",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2117628ab2f3f137",
+  "context": "plication having a receipt date that is before february 18, 2025 $500.00 ( iii) for filing an application electronically, per class $350.00 ( iv) additional fee under § 2.22(b), per class $100.00 ( v) additional fee und"
+ },
+ {
+  "id": "major:us-incorporation",
+  "read": "https://www.sba.gov/business-guide/launch-your-business/register-your-business",
+  "quote": "you’ll probably need to register with any state where you conduct business activities",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "8117adb821564353",
+  "context": "ed liability company (llc), corporation, partnership, or nonprofit corporation, you'll probably need to register with any state where you conduct business activities. typically, you're considered to be conducting business activities in a state w"
+ },
+ {
+  "id": "major:us-incorporation:more1",
+  "read": "https://www.sba.gov/business-guide/launch-your-business/register-your-business",
+  "quote": "you’ll need a registered agent in your state before you file",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "8117adb821564353",
+  "context": "if your business is an llc, corporation, partnership, or nonprofit corporation, you'll need a registered agent in your state before you file. a registered agent receives official papers and legal documents on behalf of y"
+ },
+ {
+  "id": "major:us-de-incorporation",
+  "read": "https://corplaw.delaware.gov/forming-delaware-corporation/",
+  "quote": "Delaware law requires every legal entity to maintain a registered agent",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "b5d4eb5b0dccd28d",
+  "context": "e division accept names that contain offensive words. select a registered agent delaware law requires every legal entity to maintain a registered agent —a person or business available during regular delaware business hours to recei"
+ },
+ {
+  "id": "major:us-de-incorporation:more1",
+  "read": "https://corplaw.delaware.gov/forming-delaware-corporation/",
+  "quote": "Finally, file a Certificate of Incorporation.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "b5d4eb5b0dccd28d",
+  "context": ": choose a company name and entity type. select and contact a registered agent. finally, file a certificate of incorporation. the division of corporations offers professional customer service and expedited"
+ },
+ {
+  "id": "major:hk-company",
+  "read": "https://www.cr.gov.hk/en/faq/local-company/incorporation.htm",
+  "quote": "The application fee for incorporation of a local company having a share capital is HK$1,545.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "f5baf5f40e4097cf",
+  "context": "on fees are as follows: applicable for application delivered in electronic form the application fee for incorporation of a local company having a share capital is hk$1,545. if your application is unsuccessful, you can apply for a refund of the registra"
+ },
+ {
+  "id": "major:hk-trademark",
+  "read": "https://www.ipd.gov.hk/en/trade-marks/apply-for-a-trade-mark/how-to-apply-to-register-a-trade-mark/index.html",
+  "quote": "HK$2,000 to apply to register a trade mark in one class of goods or services; and HK$1,000 for each additional class of goods or services.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "759b43bb8aacf60c",
+  "context": "on deficiencies and irregularities of trade mark applications. application fees hk$2,000 to apply to register a trade mark in one class of goods or services; and hk$1,000 for each additional class of goods or services. payment can be made by octopus, cash, fps or cheque (payable to \"the government"
+ },
+ {
+  "id": "major:hk-trademark:more1",
+  "read": "https://www.ipd.gov.hk/en/trade-marks/apply-for-a-trade-mark/application-process/index.html",
+  "quote": "the whole application process can take as little as 6 months from receipt of application to registration.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "3bfc0abb740bf3e0",
+  "context": "re no deficiencies in the application and no objections to the trade mark, then the whole application process can take as little as 6 months from receipt of application to registration. --> expand all collapse all application process 1 application upon receipt of y"
+ },
+ {
+  "id": "major:mo-trademark",
+  "read": "https://www.gov.mo/en/services/ps-1314/ps-1314a/",
+  "quote": "if the applicant (individual or body corporate) is not a Macao SAR resident or establishment, the form should be signed by an appointed agent",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "990e7d6a40899e2a",
+  "context": "pplication may be made on behalf of an individual or a body corporate. however, if the applicant (individual or body corporate) is not a macao sar resident or establishment, the form should be signed by an appointed agent; after signing the form, recognized signature can be made at the service locati"
+ },
+ {
+  "id": "major:mo-trademark:more1",
+  "read": "https://www.gov.mo/en/services/ps-1314/ps-1314a/",
+  "quote": "Application for registration: 1 000 patacas",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "990e7d6a40899e2a",
+  "context": "y regulation\"). do you support agency services do you support dropshipping cost application for registration: 1 000 patacas opposition: 800 patacas declaration of forfeiture: 800 patacas rectification: 1"
+ },
+ {
+  "id": "major:mo-trademark:more2",
+  "read": "https://www.gov.mo/en/services/ps-1314/ps-1314a/",
+  "quote": "within 8 working days upon the application",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "990e7d6a40899e2a",
+  "context": "ception center of the economic and technological development bureau (2nd floor) within 8 working days upon the application. payment methods can be found on the \" administrative services – payment method"
+ },
+ {
+  "id": "major:cn-trademark",
+  "read": "https://www.gov.cn/zhuanti/2013-08/30/content_2624426.htm",
+  "quote": "外国人或者外国企业在中国申请商标注册和办理其他商标事宜的，应当委托依法设立的商标代理机构办理。",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "3f7b544376f7c666",
+  "context": "国签订的协议或者共同参加的国际条约办理，或者按对等原则办理。 第十八条 申请商标注册或者办理其他商标事宜，可以自行办理，也可以委托依法设立的商标代理机构办理。 外国人或者外国企业在中国申请商标注册和办理其他商标事宜的，应当委托依法设立的商标代理机构办理。 第十九条 商标代理机构应当遵循诚实信用原则，遵守法律、行政法规，按照被代理人的委托办理商标注册申请或者其他商标事宜；对在代理过程中知悉的被代理人的商业秘密，负"
+ },
+ {
+  "id": "major:cn-trademark:more1",
+  "read": "https://www.cnipa.gov.cn/art/2026/6/26/art_3685_206939.html",
+  "quote": "本法自2027年1月1日起施行",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "098d41c6385eddbe",
+  "context": "五条 违反本法规定，构成犯罪的，依法追究刑事责任。 第九章 附 则 第八十六条 申请商标注册和办理其他商标事宜的，应当缴纳费用，具体收费标准另定。 第八十七条 本法自2027年1月1日起施行。 本法施行前已经注册的商标继续有效。 end--> end-->"
+ },
+ {
+  "id": "major:cn-trademark:more2",
+  "read": "https://www.cnipa.gov.cn/art/2026/6/26/art_3685_206939.html",
+  "quote": "在中国没有经常居所或者营业所的外国人、外国企业或者外国其他组织在中国申请商标注册和办理其他商标事宜的，应当委托依法设立的商标代理机构办理",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "098d41c6385eddbe",
+  "context": "理。 第十一条 外国人、外国企业或者外国其他组织在中国申请商标注册的，应当按其所属国和中华人民共和国签订的协议或者共同参加的国际条约办理，或者按对等原则办理。 在中国没有经常居所或者营业所的外国人、外国企业或者外国其他组织在中国申请商标注册和办理其他商标事宜的，应当委托依法设立的商标代理机构办理。 第十二条 商标国际注册遵循中华人民共和国缔结或者参加的有关国际条约确立的制度，具体办法由国务院规定。 第十三条 国务院商标管理部门加强信息化、智能化商标公共"
+ },
+ {
+  "id": "major:gb-trademark",
+  "read": "https://www.gov.uk/how-to-register-a-trade-mark/apply",
+  "quote": "Registering a trade mark costs at least £205.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "aecca60a2135de16",
+  "context": "ust renew your trade mark every 10 years for it to stay in force. what it costs registering a trade mark costs at least £205. it will usually cost more depending on your circumstances, for example how many"
+ },
+ {
+  "id": "major:gb-company",
+  "read": "https://www.gov.uk/limited-company-formation/register-your-company",
+  "quote": "It costs £100 and can be paid by debit or credit card.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "54ef23c60e07c78a",
+  "context": " the company legally exists and shows the company number and date of formation. it costs £100 and can be paid by debit or credit card. your company is usually registered within 24 hours. you can also use this servi"
+ },
+ {
+  "id": "major:gb-company:more1",
+  "read": "https://www.gov.uk/limited-company-formation/register-your-company",
+  "quote": "Your company is usually registered within 24 hours.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "54ef23c60e07c78a",
+  "context": "r and date of formation. it costs £100 and can be paid by debit or credit card. your company is usually registered within 24 hours. you can also use this service to: register for paye to tell hmrc you're employi"
+ },
+ {
+  "id": "major:ca-trademark",
+  "read": "https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en/trademarks/fees-trademarks",
+  "quote": "For the first class of goods or services to which the application relates 2026 fee: $491.06",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "6d0446f5e8960401",
+  "context": "ark, if the application and the fee are submitted online through cipo's website for the first class of goods or services to which the application relates 2026 fee: $491.06 2027 fee: $499.41 for each additional class of goods or services to which the a"
+ },
+ {
+  "id": "major:ca-incorporation",
+  "read": "https://ised-isde.canada.ca/site/corporations-canada/en/services-fees-and-processing-times",
+  "quote": "It will cost $200 and will take 1 day.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "7e582d1f472ebea2",
+  "context": "orporations business corporations online (if you are a registered intermediary) it will cost $200 and will take 1 day. add $100 for express service in 4 hours. how to file: go to online filing centr"
  }
 ]

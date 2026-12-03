@@ -49,4 +49,5 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-03: trademark (37 CFR 2.11: a business domiciled abroad must have a US-licensed attorney; USD 350 a class online) and company formation (SBA: with a state; Delaware needs a registered agent) added to the licence library. Other states' forms, fees and times are not verified.
 - 2026-11-01: file created from the 2026-11 research. Facts marked † are unverified; check before quoting.

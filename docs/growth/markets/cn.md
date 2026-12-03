@@ -49,4 +49,5 @@ Out: Chinese brands opening in the US, Canada, Australia, UK, Singapore, Malaysi
 
 ## Log
 
+- 2026-12-03: trademark entry added from the Trademark Law (a foreign person or company must use a trademark agency). Found on CNIPA: a revised Trademark Law, published 2026-06-26, in force 2027-01-01; the agency rule moves to Article 11 and covers foreigners with no residence or place of business in China. The entry quotes both; switch its main sentence on 2027-01-01 (docs/LEGAL-CHANGES.md).
 - 2026-11-01: file created from the 2026-11 research. Facts marked † are unverified; check before quoting.

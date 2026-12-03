@@ -8,13 +8,17 @@ import { MAJOR, MAJOR_PLACE, MAJOR_STATE, type MajorLicense } from "./major";
 export { MAJOR, MAJOR_SOURCES } from "./major";
 export type MajorAnswer = { license: MajorLicense; text: Bi; texts: Bi[]; sources: Cite[] };
 
+const TRADEMARK = /trade ?marks?|brand regist|商标|商標|品牌备案|品牌備案/i;
 /** The licenses a question names, most specific first (the FDA's general word matches last). */
 export function majorIn(q: string): MajorLicense[] {
   const place = MAJOR_PLACE.find(([, re]) => re.test(q))?.[0] ?? "US";
   const state = MAJOR_STATE.find(([, re]) => re.test(q))?.[0];
   const hits = MAJOR.filter(m => m.country === place && m.asks.test(q) && (!m.state || m.state === state));
-  const specific = hits.filter(m => m.id !== "us-fda-food");
-  return specific.length ? specific : hits;
+  // a trademark question is answered by the trademark entry alone: "register" and 注册 also name a company, which it isn't
+  if (TRADEMARK.test(q)) return hits.filter(m => m.id.endsWith("-trademark"));
+  const rest = hits.filter(m => !m.id.endsWith("-trademark"));
+  const specific = rest.filter(m => m.id !== "us-fda-food");
+  return specific.length ? specific : rest;
 }
 export const asksMajor = (q: string) => majorIn(q).length > 0;
 
@@ -58,7 +62,7 @@ export function majorAnswer(q: string, o: { today?: string } = {}): MajorAnswer 
 /** The places the library holds licences for, by country and, in the United States and mainland China, by state or city. */
 export const LICENSE_PLACES: string[] = [...new Set(MAJOR.map(m => m.state ? `${m.country}:${m.state}` : m.country))].sort();
 
-const LANG_OF: Record<string, string> = { CN: "Chinese", MO: "Chinese or Portuguese", HK: "English or Chinese", US: "English" };
+const LANG_OF: Record<string, string> = { CN: "Chinese", MO: "Chinese or Portuguese", HK: "English or Chinese", US: "English" , GB: "English", CA: "English or French"};
 /** One licence as a job: what Odelia does at each step, and the done list the checker holds her to. She prepares and
  *  tracks; the owner approves; the application goes to the agency from the owner or a local agent, because Placetta
  *  has no filing connection to these agencies yet. */

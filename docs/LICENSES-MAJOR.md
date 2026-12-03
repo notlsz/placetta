@@ -58,6 +58,25 @@ A plain question ("Do I need a money transmitter license?") is answered from the
 (`src/instantLane.ts`), in the sample workspace too. Each answer says what the entry leaves out and that a licensed
 specialist should review a license like this before it is filed.
 
+## Trademarks and forming a company (added 2026-12-03)
+
+Each line is stated by a sentence read on the office's own page that day (`scripts/eval/proof-log.json`, `major:` rows).
+Odelia prepares the application and tracks it; the owner, or the local attorney or agent the office requires, submits it.
+Placetta has no filing connection to any of these offices.
+
+| Place | Trademark | Forming a company |
+|---|---|---|
+| United States | USPTO: a business domiciled abroad must be represented by a US-licensed attorney (37 CFR 2.11); $350 a class online (37 CFR 2.6) | With a state, not the federal government (SBA); Delaware: a registered agent, then the Certificate of Incorporation. Other states not verified |
+| Mainland China | CNIPA: a foreign person or company must use a trademark agency (Trademark Law, Art. 18; from 2027-01-01 the revised law, Art. 11). Fee and time not verified | Already in (`cn-registration`, the city portals) |
+| Hong Kong | IPD: HK$2,000 for one class, HK$1,000 each further class; as little as 6 months | Companies Registry: HK$1,545 online for a company with a share capital, before the business registration fee and levy |
+| Macau | DSEDT: an applicant not resident or established in Macau applies through an appointed agent; 1,000 patacas | Already in (`mo-company`) |
+| United Kingdom | IPO: "at least £205" | Companies House: £100 online, usually within 24 hours |
+| Canada | CIPO: CAD 491.06 for the first class online in 2026 (499.41 in 2027) | Corporations Canada: CAD 200 online, 1 day (federal only) |
+
+Not read: the EU (EUIPO refused the request and EUR-Lex returned an empty page), Singapore, Australia, Mexico, Brazil,
+Malaysia, the UAE, Saudi Arabia, Spain, France, Japan and Korea. A question that names one of them gets no answer from
+the library, where before it was answered with the United States' rule (lesson of 2026-12-03).
+
 ## What is not in, said plainly
 
 - **Most of the state layer.** A money transmitter needs a license in each state it serves. Eight states are in, each

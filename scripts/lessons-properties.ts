@@ -333,7 +333,7 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     const restricted = !!adviserRule(c, T), h = handling(c, T);
     return (h.by === (restricted ? "partner" : "prepare") && (!restricted || /No firm is named yet/.test(h.text.en))) || `${c}: handled by ${h.by}`; });
   {
-    const IN: Record<string, string> = { US: "", HK: " in Hong Kong", MO: " in Macau", CN: " in mainland China", "CN-SH": " in Shanghai", "CN-BJ": " in Beijing", "CN-SZ": " in Shenzhen", "CN-GD": " in Guangzhou", "CN-WH": " in Wuhan" };
+    const IN: Record<string, string> = { US: "", HK: " in Hong Kong", MO: " in Macau", CN: " in mainland China", "CN-SH": " in Shanghai", "CN-BJ": " in Beijing", "CN-SZ": " in Shenzhen", "CN-GD": " in Guangzhou", "CN-WH": " in Wuhan", GB: " in the UK", CA: " in Canada" };
     const whereOf = (m: (typeof MAJOR)[number]) => m.state ? (m.country === "US" ? ` in ${m.short.replace(/ money transmitter license$/, "")}${m.state === "WA" ? " State" : ""}` : IN[m.state]) : IN[m.country];
     const countryOfQuote = new Map<string, string>(MAJOR.flatMap(m => [[m.proof.quote, m.country] as [string, string], ...(m.more ?? []).map(x => [x.proof.quote, m.country] as [string, string])]));
     const today = new Date().toISOString().slice(0, 10);
@@ -347,11 +347,21 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       return (!!a && !a.text.en.includes(m.short) && !a.sources.some(c => c.quote === m.proof.quote)) || m.id; });
     forEvery("major license: a question about one place (US, Hong Kong, Macau, mainland China) is never answered from another place's law", MAJOR, m => {
       for (const P of ["US", "HK", "MO", "CN"]) {
-        if (P === m.country || (P === "US" && /shanghai|beijing|shenzhen|guangdong|wuhan|hong kong|maca/i.test(m.short))) continue;
+        if (P === m.country || (P === "US" && /shanghai|beijing|shenzhen|guangdong|wuhan|hong kong|maca|\buk\b/i.test(m.short))) continue;
         const a = majorAnswer(`Do I need a ${m.short}${IN[P]}?`, { today });
         if (a && (a.license.country !== P || a.sources.some(c => countryOfQuote.get(c.quote) !== P))) return `${m.id} asked in ${P}`;
       }
       return true; });
+    // Dec 3: "register a trademark in the EU" was answered with the United States' rules, because a question that named no
+    // held place fell back to the US; and "注册香港商标" was answered with company registration, because 注册 names both.
+    forEvery("major license: a place that is named and not held is never answered from another place's law", ["the EU", "Europe", "France", "Spain", "Germany", "Singapore", "Australia", "Mexico", "Brazil", "Malaysia", "Dubai", "Saudi Arabia", "Japan", "Korea", "欧盟", "新加坡", "日本"], place =>
+      ["register a trademark", "incorporate a company", "get a money transmitter license", "注册商标", "注册公司"].every(w => majorAnswer(`How do I ${w} in ${place}?`, { today }) === null) || place);
+    forEvery("major license: a trademark question is answered by the trademark entry alone, a company question never by it", MAJOR.filter(m => m.id.endsWith("-trademark")), m => {
+      const a = majorAnswer(`How do I register a trademark${whereOf(m)}?`, { today }), z = majorAnswer(`注册商标${whereOf(m)}`, { today }), c = majorAnswer(`How do I register a company${whereOf(m)}?`, { today });
+      return (!!a && a.license.id === m.id && a.sources.every(s => countryOfQuote.get(s.quote) === m.country) && !/company (registration|incorporation)/i.test(a.text.en.split("\n")[0])
+        && !!z && z.license.id === m.id && (!c || !c.license.id.endsWith("-trademark"))) || m.id; });
+    forEvery("major license: New Mexico is a US state, Mexico is a country not held", ["Do I need a money transmitter license"], q =>
+      (majorAnswer(`${q} in New Mexico?`, { today })?.license.country === "US" && majorAnswer(`${q} in Mexico?`, { today }) === null) || q);
     // Dec 2: Zhejiang's portals could not be read from anywhere; a Hangzhou question got the national rules as if they
     // were the whole answer. It now says the local steps aren't stated; Wuhan's own services page could be read.
     forEvery("major license: a Zhejiang question says its local portal wasn't read; a Wuhan one gets Wuhan's services", ["Open a milk tea shop in Hangzhou", "在杭州开奶茶店需要什么执照？", "Open a restaurant in Ningbo, Zhejiang", "Open a milk tea shop in Wuhan", "在武汉开餐厅要什么执照"], q => {

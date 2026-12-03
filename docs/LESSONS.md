@@ -1022,3 +1022,20 @@ run is also the trigger for a deploy, so cancelling one cancels a release.
 - After a push to main, the run list is read until "Deploy server functions" says success for a commit at or after
   yours. Skipped is not deployed.
 
+
+## 2026-12-03: a question about a country the library doesn't hold was answered with US law
+
+**What happened.** Adding trademarks and company formation, "register a trademark in the EU" came back with the
+United States' attorney rule, and "注册香港商标要多少钱" came back with Hong Kong company registration. Two entries'
+extra lines also rested on a sentence that didn't carry the fact (a fee beside a quote about a deadline).
+
+**Why.** A question that named no held place was read as the United States, and only four places were known by name, so
+every other country fell through to it. "Register" and 注册 name a company and a trademark alike, and the words
+decided, not the subject. And the check that a quote exists on its page says nothing about whether it states the claim.
+
+**Rules.**
+- A place that is named and not held is named in `MAJOR_PLACE` with no entries, so the answer is "not covered yet",
+  never another country's rule. Add the country there before, or with, its first entry.
+- A trademark question is answered by trademark entries alone, and a company question never by one.
+- One fact, one sentence: each line an entry states has the quote that states that fact. A fee is not proved by a
+  sentence about something else on the same page.
