@@ -12,7 +12,7 @@ import { useCost } from "./CostToOpen";
 const ICON: Record<IdeaIcon, () => ReactNode> = { renew: I.renew, person: I.user, fast: I.fast, fee: I.card, store: I.store, margin: I.margin };
 
 export function IdeasList({ max, compact }: { max?: number; compact?: boolean }) {
-  const { b, lang, ws, ask, go, busy } = useApp();
+  const { b, lang, ws, ask, busy } = useApp();
   const unpublished = useCost().unpublished;
   const list = useMemo(() => ideas(ws, nowIso().slice(0, 10), { unpublished }), [ws, unpublished]);
   const rows = max ? list.slice(0, max) : list;
@@ -23,7 +23,7 @@ export function IdeasList({ max, compact }: { max?: number; compact?: boolean })
         const Icon = ICON[x.icon];
         return (
           <li key={x.id}>
-            <button type="button" className="idea" disabled={busy} onClick={() => { go("odelia"); ask(b(x.ask)); }}>
+            <button type="button" className="idea" disabled={busy} onClick={() => ask(b(x.ask))}>
               <span className="idea-ico" aria-hidden="true"><Icon /></span>
               <span className="idea-tx"><b>{b(x.title)}</b>{!compact && <small>{b(x.why)}</small>}</span>
               <I.chevR />

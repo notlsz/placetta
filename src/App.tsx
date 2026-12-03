@@ -13,6 +13,7 @@ import { openLocations } from "./replicate";
 import { emptyBook } from "./memory";
 import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
 import { AgentPanel } from "./AgentPanel";
+import { OdeliaHere } from "./OdeliaHere";
 import { Composer } from "./Composer";
 import { AgentBot } from "./Bot";
 import { HOLD_MINUTES, startHold } from "./hold";
@@ -212,6 +213,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   // Odelia's chat as a page of its own: the panel isn't shown beside or over it, the page is the panel
   const chatPage = view === "odelia" && (sub ?? "chat") === "chat";
   const dock = wide && panelOpen && !chatPage;
+  /* Dec 3 (founder: "make the talking with Odelia not always take place in the chatbox"): what you ask from a page is
+     answered on that page, over its composer (src/OdeliaHere.tsx), and the chat only opens when you open it. A turn
+     started while neither the chat page nor the panel is showing is marked here; the chat still keeps it in its history. */
+  const hereRef = useRef(false);
+  hereRef.current = !panelOpen && !chatPage;
   const [drawer, setDrawer] = useState<{ id: string; tab: Tab; edit: boolean; v?: number } | null>(null);
   const [modal, setModal] = useState<string | null>(null);
   const [legal, setLegal] = useState<string | null>(null);
@@ -230,6 +236,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   // Nov 2: a phone has one chat, the Odelia page. Asking from anywhere else goes there, so she never answers in a
   // second sheet with its own header (the way Poke and iMessage keep one thread)
   useEffect(() => { if (phone && panelOpen && !chatPage) { setPanelOpen(false); go("odelia"); } }, [phone, panelOpen, chatPage, go]);
+  // "Open in chat" on an answer shown in place: the chat page on a phone, the panel beside the page elsewhere
+  const openChat = useCallback(() => { if (phone) go("odelia"); else setPanelOpen(true); }, [phone, go]);
   // Back and Forward move between pages and tabs; a Settings address also picks its category.
   useEffect(() => {
     const on = () => {
@@ -483,9 +491,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   useEffect(() => { modelRef.current = model; }, [model]);
 
   const pushTurn = useCallback((shown: string | null, reply: Reply) => {
-    setFeed(f => [...f, ...(shown ? [{ id: nid(), kind: "user" as const, text: shown }] : []), { id: nid(), kind: "turn" as const, at: nowIso(), steps: [], active: -1, reply }]);
-    if (!panelRef.current) say(reply.text.map(x => x[lang]).join(" ").split(/(?<=[.!?])\s+|(?<=[。！？])/)[0]);
-  }, [lang, say]);
+    setFeed(f => [...f, ...(shown ? [{ id: nid(), kind: "user" as const, text: shown }] : []), { id: nid(), kind: "turn" as const, at: nowIso(), steps: [], active: -1, reply, ...(hereRef.current ? { here: true } : {}) }]);
+  }, []);
 
   /* From a text about several approvals: everything waiting, in the panel, approvable with one tap. */
   useEffect(() => {
@@ -493,7 +500,6 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     readyLink.current = false;
     const ids = view_.approvals.map(a => a.id);
     if (!ids.length) { say(lang === "zh" ? "这些批准已经处理过了。" : "Those approvals are already taken care of."); return; }
-    setPanelOpen(true);
     pushTurn(null, { text: [B(`${ids.length} item${ids.length === 1 ? " is" : "s are"} waiting for you. Everything that passed every check can go with one tap.`, `有 ${ids.length} 项等您处理。通过全部核对的可以一键批准。`)], approvals: ids });
   }, [view_.approvals, pushTurn, say, lang]);
 
@@ -614,7 +620,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     busyRef.current = true; setBusy(true);
     unlockAudio(); tts.stop();
     const aid = nid(), t0 = performance.now();
-    setFeed(f => [...f, ...(shown ? [{ id: nid(), kind: "user" as const, text: shown }] : []), { id: aid, kind: "turn", at: nowIso(), steps: [], active: 0 }]);
+    setFeed(f => [...f, ...(shown ? [{ id: nid(), kind: "user" as const, text: shown }] : []), { id: aid, kind: "turn", at: nowIso(), steps: [], active: 0, ...(hereRef.current ? { here: true } : {}) }]);
     if ("text" in req) setAsked(a => [...a, req.text]);
     if ("upload" in req) setUploading({ app: req.upload.app, item: req.upload.item });
     if ("match" in req) { setMatching(true); setView("find"); setSub(undefined); }
@@ -714,7 +720,6 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     abort.current = null;
     busyRef.current = false; setBusy(false); setStep(null); setUploading(null); setMatching(false);
     if ((voice || voiceOn) && said) tts.speak(said, speakTag(lang));
-    else if (said && !panelRef.current) say(said.split(/(?<=[.!?])\s+|(?<=[。！？])/)[0]);
   }, [lang, tts, say, t, deep, cloud, plan, voiceOn, services, follow, recallAfter, me, fillForms]);
 
   /* Outside a run (the person typing in the sheet, the answers filled at sign-up, a document read in, a fact confirmed):
@@ -740,7 +745,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     if (linked) {
       void api.pastRun(cloud.wsId, linked).then(r => {
         try { const u = new URL(location.href); u.searchParams.delete("run"); window.history.replaceState(null, "", u.pathname + u.search + u.hash); } catch { /* keep the address */ }
-        if (r?.reply) { pushTurn(r.prompt, r.reply); setPanelOpen(true); }
+        if (r?.reply) pushTurn(r.prompt, r.reply);
       }, () => undefined);
       return;
     }
@@ -748,9 +753,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       // a request split across stores, still waiting on them: Work shows each store as it moves
       for (const r of rs) if (r.status === "waiting") watchFamily(r.id);
       const live = rs.find(r => r.status === "running");
-      if (live) { setPanelOpen(true); void run({ text: live.prompt }, live.prompt, false, live.id); return; }
+      if (live) { void run({ text: live.prompt }, live.prompt, false, live.id); return; }
       const missed = rs.find(r => r.status === "done" && r.reply && (!r.seen_at || Date.parse(r.updated_at) - Date.parse(r.seen_at) > 20_000));
-      if (missed?.reply) { pushTurn(missed.prompt, missed.reply); setPanelOpen(true); void api.pollRun(missed.id).catch(() => undefined); }
+      if (missed?.reply) { pushTurn(missed.prompt, missed.reply); void api.pollRun(missed.id).catch(() => undefined); }
     }, () => undefined);
   }, [cloud, run, pushTurn, watchFamily]);
 
@@ -762,7 +767,6 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     const app = connectAsk(q);
     if (app) { openIntegrations(go, app); say(lang === "zh" ? `已为您找到 ${app}。点“连接”即可。` : `Here's ${app}. Tap Connect.`); return; }
     if (cloud && plan === "none") { setPlans("start"); return; }
-    setPanelOpen(true);
     if (busyRef.current) {
       // In an account she starts it now, beside the job she's on (up to three at once); otherwise it waits its turn.
       if (cloud && !api.PREVIEW && modelRef.current) { void alongsideRef.current(q); return; }
@@ -784,7 +788,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     }
     if (!id) return;
     const tid = nid();
-    setFeed(f => [...f, { id: nid(), kind: "user" as const, text: q }, { id: tid, kind: "turn", at: nowIso(), steps: [], active: 0 }]);
+    setFeed(f => [...f, { id: nid(), kind: "user" as const, text: q }, { id: tid, kind: "turn", at: nowIso(), steps: [], active: 0, ...(hereRef.current ? { here: true } : {}) }]);
     setSideJobs(n => n + 1);
     const upd = (f: (m: Turn) => Partial<Turn>) => setFeed(ms => ms.map(m => (m.id === tid && m.kind === "turn" ? { ...m, ...f(m) } : m)));
     const t0 = performance.now();
@@ -1016,15 +1020,15 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       const viaServer = !!cloud && !api.PREVIEW && !!modelRef.current;
       if (a.change.op === "plan") {
         const job = a.change.job;
-        if (viaServer) { setPanelOpen(true); void run({ text: "/go " + job }, shown); return; }
+        if (viaServer) { void run({ text: "/go " + job }, shown); return; }
         setWs(approvePlan(job, cloud?.me.email));
         const j = (w.jobs ?? []).find(x => x.id === job);
         if (j) setAfterPlan(workPrompt(j, lang));
         return;
       }
-      if (viaServer) { setPanelOpen(true); void run({ text: "/apply " + a.id }, shown); return; }
+      if (viaServer) { void run({ text: "/apply " + a.id }, shown); return; }
       const r = localRef.current && await localRef.current.applyHeldHere(a.id, { get: () => wsRef.current, apply: setWs, lang, model: modelRef.current, svc: services, files: kept.current, account: !!cloud });
-      if (r) { setPanelOpen(true); pushTurn(shown, { text: [r.text], undo: r.undo }); }
+      if (r) pushTurn(shown, { text: [r.text], undo: r.undo });
       return;
     }
     /* A business rule wants two owners on this one (src/businessRules.ts): the first owner's approval is recorded and it
@@ -1115,7 +1119,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         }
         shownLicense.delete(a.id);
         const line = await fileOne(a, sig);
-        if (line) { setPanelOpen(true); pushTurn(shown, { text: [line], filed: [a.app] }); }
+        if (line) pushTurn(shown, { text: [line], filed: [a.app] });
         return;
       }
       if (plan !== "monthly") { hold(id); setPlans("file"); return; }
@@ -1129,7 +1133,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         shownCharges.delete(a.id);
       }
       const line = await fileOne(a, sig);
-      if (line) { setPanelOpen(true); pushTurn(shown, { text: [line], filed: a.app ? [a.app] : undefined }); }
+      if (line) pushTurn(shown, { text: [line], filed: a.app ? [a.app] : undefined });
       return;
     }
     if (a.kind === "send") {
@@ -1183,7 +1187,6 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     // on the simple model each filing is approved on its own, at its own price
     if (billing?.price_model === "simple") { say(lang === "zh" ? "每份申报单独批准，并显示各自的价格。先从这一份开始。" : "Each filing is approved on its own, with its own price. Starting with this one."); return approve(ok[0].id); }
     if (plan !== "monthly") { hold(ok[0].id); setPlans("file"); return; }
-    setPanelOpen(true);
     const filed: string[] = [];
     for (const a of ok) { if (await fileOne(a) && a.app) filed.push(a.app); }
     if (filed.length) pushTurn(shown, { text: [B(`Approved ${filed.length === 2 ? "both" : `all ${filed.length}`}. I'm filing each one now; every step and what the agency sends back shows below, live.`, `已批准 ${filed.length} 项。我正在逐一提交，每一步和机构的回执都会实时显示在下方。`)], filed });
@@ -1372,7 +1375,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     dropKey: () => { setModel(null); setApiName(""); try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_MODEL); } catch { /* storage blocked */ } },
     go, sub,
     ask, queued, unqueue,
-    run: (req, shown) => { if ("text" in req) setPanelOpen(true); void run(req, shown); },
+    run: (req, shown) => { void run(req, shown); },
     openApp: (id, tab, edit) => { const a = wsRef.current.apps.find(x => x.id === id); setDrawer({ id, tab: tab ?? (a && a.status === "ready" ? "form" : a?.preview ? "fees" : "check"), edit: !!edit }); },
     openForm: (id, v) => setDrawer({ id, tab: "form", edit: false, v }),
     filledPdf: async (id, n) => {
@@ -1611,7 +1614,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
             </section>
           )}
           <main className={"content" + (view === "overview" ? " wash" : "") + (chatPage ? " chatpage" : "")} ref={main}>{page}</main>
-          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><Composer variant="dock" tts={tts} asked={asked} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className="pn-never dock-never"><I.lock />{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}</p>}</div>}
+          {!panelOpen && !chatPage && view === "settings" && <div className="dockbar here-only"><OdeliaHere feed={feed} onOpenChat={openChat} reply /></div>}
+          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><OdeliaHere feed={feed} onOpenChat={openChat} /><Composer variant="dock" tts={tts} asked={asked} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className="pn-never dock-never"><I.lock />{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}</p>}</div>}
           {toast && <div className="toast" role="status">{toast}</div>}
           {phone && (
             <nav className="tabbar" aria-label={t("nav_more")}>

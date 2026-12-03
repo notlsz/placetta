@@ -88,6 +88,10 @@ async function check(browser, screen) {
   await blank("on load");
   // the first-run walkthrough, if it shows, is set aside
   for (let i = 0; i < 3; i++) { const s = page.getByRole("button", { name: /^(Skip|Skip tour|跳过)$/ }).first(); if (await s.isVisible().catch(() => false)) { await s.click(); await page.waitForTimeout(300); } else break; }
+  // Dec 3: an ask from a page is answered on that page now (src/OdeliaHere.tsx), so the chat is opened first: this test
+  // is about the chat's thread of live bots, and each message has to stay on screen to be checked at the end
+  const toChat = page.locator('a[href$="/app/odelia"]').first();
+  if (await toChat.isVisible().catch(() => false)) { await toChat.click(); await page.waitForTimeout(800); }
   const box = page.getByPlaceholder(/Ask Odelia/).first();
   await box.waitFor({ state: "visible", timeout: 10000 });
   let poked = 0, canvases = 0;
