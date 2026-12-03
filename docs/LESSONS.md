@@ -1231,3 +1231,55 @@ which rewrites its cache.
 - What a test or a build writes is never tracked: `__pycache__/` is ignored and the three files are out of the repo.
 - After the suites, `git status` shows only what was meant. Anything else is found and explained before the commit.
 
+## 2026-12-03: nobody could start an account in Hong Kong, and Macau was Missouri
+
+**What happened.** The founder: "make it also work in hong kong, macau, shenzhen, shanghai". The licence library had
+answered questions about all four since the day before, and the plan engine held Hong Kong's and the mainland's
+forms. But the first screen and a first text read a place only when it ended in a US state: "Hong Kong", "上海" and
+"在深圳开奶茶店" were asked for a state or not read at all. "Macau, MO" was read, as a town in Missouri: a milk tea shop
+there was planned with an EIN, Missouri's sales tax license and Missouri's unemployment account. Macau had no plan of
+its own to give even when asked correctly.
+
+**Why.** Three stores of knowledge about a place (the library that answers, the registry that plans, the reader that
+starts an account) were each extended on their own, and "works in Hong Kong" was said after testing only the first.
+The walk had ten accounts, all in the United States, so nothing ever started one abroad. And Macau's ISO code is a US
+state's: the plan engine had the comment "neither code is a US state's" beside Hong Kong and Australia, and no check.
+
+**Rules.**
+- A place works when an account can start there from the words a person types and every licence in its plan reaches
+  the decision or is named as the owner's own step. The walk holds an account in every place said to work
+  (`scripts/sector-accounts-test.ts`), made from its line by sign-up's own reader.
+- A place's code is never one that already means another place. Macau is `MAC` in the registry; "Macau, MO" is Macau.
+- A plan abroad holds only that place's licences: the walk and the property fail on a US form in it, or none at all.
+- A name can be a place or a cuisine. It is a place only where the line says the business is there ("in Hong Kong",
+  "在上海", "奶茶店，香港"); "Hong Kong style cafe" and "上海菜馆" are not, and a US city in the same line wins.
+
+## 2026-12-03: a 火鍋店 had no food licence, because it was written in Traditional characters
+
+**What happened.** With Hong Kong and Macau reading at sign-up, a hot pot restaurant typed as 火鍋店 got a plan with
+business registration and nothing else, and 麵包店 the same. 火锅店 and 面包店 got the food licence.
+
+**Why.** Every reader of what a business is (the first screen's kinds, the segment, "deals in food", the intake) is a
+list of Simplified words. The two places that write Traditional were the two just added.
+
+**Rules.**
+- Text is folded to Simplified before it is matched against Simplified words (`src/zhFold.ts`), in every reader, and
+  never where it is shown: the person's own words stay as typed.
+- When a place is added, its plan is checked in the script its people write, not only in the one the code is in.
+
+## 2026-12-03: a licence handed in at a counter was put up as "Approve & file"
+
+**What happened.** The walk's first Hong Kong account put the restaurant licence, which FEHD takes in person, in front
+of the owner as an approval card whose steps said Placetta would send it. The first screen had already told the same
+owner that licence was their own step.
+
+**Why.** "Who files it" was decided in one place (`src/firstRun.ts`) and the approval tool never asked. No in-person
+form happened to sit in any of the ten US accounts, so the walk's rule for the owner's own steps had only ever met
+certificates and insurance.
+
+**Rules.**
+- `request_filing_approval` asks the same question the first screen answers: a form the agency takes in person is
+  filled in and left with the owner, with where to hand it in, and no card goes up.
+- A rule in the walk that no account exercises is not held. When an account is added, read which of the walk's
+  branches it is the first to reach.
+

@@ -6,7 +6,7 @@ import { B, same, type Bi } from "../bi";
 import { normalizeState } from "../core";
 import type { Store, Workspace } from "../model";
 import { nowIso } from "../time";
-import { NYC, STATES, ZH_CITIES } from "./line";
+import { ABROAD, NYC, STATES, ZH_CITIES } from "./line";
 import { FROM_SIGNUP, parseAddress, prefill, type Prefilled } from "./prefill";
 import { companyHome, FOREIGN_OWNED_LABEL, previewPlan, type PreviewPlan } from "./preview";
 import { intakeAnswers, type Intake } from "./intake";
@@ -36,7 +36,8 @@ export function firstWorkspace(o: FirstInput): First {
   const { what, city, state, lang } = o;
   const now = o.now ?? new Date();
   // no name yet is fine: one is made from the line, and it can be renamed any time
-  const brand = o.brand?.trim() || (lang === "zh" ? `${city}${what}` : `${what} in ${city}`);
+  // a place abroad carries its Chinese name ("澳门奶茶店", not "Macau奶茶店")
+  const brand = o.brand?.trim() || (lang === "zh" ? `${ABROAD.find(a => a.city === city && a.state === state)?.name ?? city}${what}` : `${what} in ${city}`);
   const legal = o.notFormed ? "" : (o.legal ?? "").trim();
   const owner = (o.owner ?? "").trim(), addressText = (o.address ?? "").trim();
   const st = STATES.find(s => s[0] === state)?.[1] ?? state, nyc = state === "NY" && NYC.test(city);
