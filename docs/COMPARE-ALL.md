@@ -603,3 +603,23 @@ its title over a left button or keeps its list on a grey slab; a license's sheet
 Score for look: 9.2 (was about 7.5: sound layout, but cold fills, grey slabs and five kinds of button). What holds it
 under 9.5: By store and Headquarters are still a dense grid of cells, right for a franchisor checking 30 licenses and
 heavy for an owner with two stores; and the customer's photos and logo appear nowhere, so every workspace looks alike.
+
+### The dashboard, composition (Dec 3, third pass)
+
+The founder on the fine pass: "these screens all look like shit". The pass had changed paint, not composition. What
+Claude's and ChatGPT's own screens do, and what was copied:
+
+| Theirs | Ours before | Ours now |
+|---|---|---|
+| One centred greeting in a light serif, then the one thing to act on | Six kinds of small text above the step: greeting, status, count, opening date, a bar, an approval | Odelia's face, "Good morning, Mei." and one grey line. Then the step |
+| Nothing else large on the screen | The step's title, the count line and the page all bold | One headline a screen; page titles a light 34px serif |
+| Standing facts sit small and low | Opening date, licence count and what Odelia is on sat above the step | One bar of the licences, the opening date and what she is on, low, beside her composer |
+| No capitals as labels, no arrows on buttons | NEEDS YOU, ODELIA IS ON IT; "Review and approve →" | Sentence-case group names; no arrows |
+| One filled button | Find licenses and Upload both filled | Find licenses is an outline; the page's own action is the filled one |
+| A list is rows | Documents was a two-column grid of boxes; Stores opened with five headline numbers | Documents is one list; the five counts are one quiet line |
+
+Home's column now matches the composer's edges at every width. Checked at 375, 768, 1280 and 1440, English and
+Chinese, light and dark; `fit-check` and `fit-check --align` find nothing.
+
+Score for look: Home 9.5, Licenses, Stores, Odelia and Settings 9, By store and Headquarters 8 (still a grid of
+cells). What is left: those two tables, and the customer's own logo and photos, which appear nowhere.

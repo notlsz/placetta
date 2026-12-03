@@ -19,7 +19,9 @@ const still = () => typeof matchMedia === "function" && matchMedia("(prefers-red
 const hovers = () => typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches;
 const SHOWN = 6;
 
-export function HomeNow({ hi, now }: { hi: string; now: Now }) {
+/* `part` splits the line in two for the simple Home (Dec 3): "hi" is her face and the greeting, the page's headline;
+   "now" is what she is doing, a quiet line under the one step. Without it the two sit on one line, as before. */
+export function HomeNow({ hi, now, part }: { hi: string; now: Now; part?: "hi" | "now" }) {
   const { b, lang, go, openApp } = useApp();
   const zh = lang === "zh";
   const [open, setOpen] = useState<false | "hover" | "pin">(false);
@@ -50,15 +52,16 @@ export function HomeNow({ hi, now }: { hi: string; now: Now }) {
   const openItem = (it: NowItem) => { setOpen(false); if (it.app) openApp(it.app, "progress"); else go("odelia", "work"); };
   const shown = now.items.slice(0, SHOWN), more = now.items.length - shown.length;
 
+  if (part === "now" && !cur) return null;
   return (
-    <div className={"hm-hi hm-now s-" + (cur?.state ?? "idle")} ref={box} onMouseEnter={enter} onMouseLeave={leave}>
-      <span className="hm-hi-bot" aria-hidden="true">
-        <AgentBot size={32} busy={cur?.state === "working"} task={cur?.state === "working" ? cur.task : undefined}
+    <div className={"hm-hi hm-now s-" + (cur?.state ?? "idle") + (part ? " part-" + part : "")} ref={box} onMouseEnter={part === "hi" ? undefined : enter} onMouseLeave={part === "hi" ? undefined : leave}>
+      {part !== "now" && <span className="hm-hi-bot" aria-hidden="true">
+        <AgentBot size={part === "hi" ? 48 : 32} busy={cur?.state === "working"} task={cur?.state === "working" ? cur.task : undefined}
           wait={cur?.state === "you" ? "you" : cur?.state === "agency" ? "agency" : undefined} gaze={[0, 2.4]} interactive={false} />
-      </span>
+      </span>}
       <span className="hm-hi-tx">
-        <span className="hm-hi-hello">{hi}</span>
-        {cur && (
+        {part !== "now" && <span className="hm-hi-hello">{hi}</span>}
+        {part !== "hi" && cur && (
           <button type="button" className="hm-now-b" aria-expanded={!!open} aria-controls="hm-now-list"
             aria-label={`${b(NOW_WORD[cur.state])}: ${b(cur.line)}`} onClick={() => setOpen(o => (o === "pin" ? false : "pin"))}>
             <b>{b(NOW_WORD[cur.state])}</b>
@@ -67,7 +70,7 @@ export function HomeNow({ hi, now }: { hi: string; now: Now }) {
           </button>
         )}
       </span>
-      {open && cur && (
+      {part !== "hi" && open && cur && (
         <div id="hm-now-list" className="hm-now-pop" role="group" aria-label={zh ? "Odelia 正在做的事" : "What Odelia is doing now"}>
           <ul>
             {shown.map((it, i) => (

@@ -993,6 +993,26 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           return { approval_requested: false, why: "Not ready: nothing is filed with an empty field or a missing document.", empty_fields: bl.empty.map(x => x.en), missing_documents: bl.missing.map(x => x.en),
             do_next: "Fill what you can with fill_fields. Ask the person for the rest in one short list. Write letters with draft_document; ask them to upload the other documents. Then call this again." };
         }
+        // A filing the agency takes only in person is the owner's own step (src/firstRun.ts whoFiles says so on the first
+        // screen): she fills it, and no card goes up saying Placetta sends it. Found 2026-12-03 on the walk's first Hong
+        // Kong account: the restaurant licence, applied for at FEHD, was put up as "Approve & file".
+        // The same holds for a record the business keeps itself (method "none": nothing is filed, as Hong Kong's significant
+        // controllers register) and for cover bought from an insurer: whoFiles calls both "you" (found the same day, on
+        // the Hong Kong account with the full library).
+        const om = (a.official ? formById(a.official) : undefined)?.method;
+        if (om === "none" || om === "insurer") {
+          const next = om === "none" ? L("Kept by the business, not filed: tell Odelia once it is set up", "由企业自行备存，无须递交：备好后告诉 Odelia") : L("Bought from an insurer, not filed: tell Odelia once the policy is in place", "向保险公司购买，无须递交：保单生效后告诉 Odelia");
+          apply(w => setApp(a.id, { status: "needs", next })({ ...w, approvals: w.approvals.filter(x => !(x.app === a.id && x.kind === "file")) }));
+          made.apps.add(a.id); mark();
+          return { approval_requested: false, owners_step: om, why: om === "none" ? "Nothing is filed with an agency for this one: the business keeps it itself. Nothing is put up for approval and Placetta sends nothing." : "This is cover bought from an insurer, not a filing: nothing is put up for approval and Placetta sends nothing.",
+            do_next: "Tell the person what to set up and where (the agency's own page says how). When they say it is done, record that; never say Placetta filed it." };
+        }
+        if (om === "in_person") {
+          apply(w => setApp(a.id, { status: "needs", next: L(`Filled in. You hand it in yourself at ${a.agency.en}; tell Odelia once you have`, `已填好。请您本人到${a.agency.zh}递交，递交后告诉 Odelia`) })({ ...w, approvals: w.approvals.filter(x => !(x.app === a.id && x.kind === "file")) }));
+          made.apps.add(a.id); mark();
+          return { approval_requested: false, in_person: true, why: `${a.agency.en} takes this one in person, so it is the owner's own step: nothing is put up for approval and Placetta sends nothing.`,
+            do_next: "Tell the person it is filled in and where they hand it in (the agency's own page has the counter and hours). When they say it is handed in, or decided, record that; never say Placetta filed it." };
+        }
         // what needs no one's judgement is fixed before anyone sees it (src/risk.ts autoFixes): an EIN without its dash, a
         // state spelled out, stray spaces, the legal name in its registered spelling. Each fixed line says so.
         const fixes = autoFixes(get(), a);

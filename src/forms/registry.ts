@@ -22,6 +22,8 @@ import { SECTOR_FORMS } from "./sectors";
 import { WEST_FORMS } from "./states/west";
 import { EXPANSION_FIXES, EXPANSION_FORMS } from "./expansion";
 import { HKMO_FORMS } from "./hkmo";
+import { MACAU_FORMS } from "./macau";
+import { simp } from "../zhFold";
 import { VERIFY_BLOCKED, VERIFY_FIXES, VERIFY_FORMS, VERIFY_REFERENCE } from "./verify";
 import { NATIONS_FIXES, NATIONS_FORMS } from "./nations";
 import { MIDWEST_FORMS } from "./states/midwest";
@@ -752,7 +754,7 @@ export const FORMS: OfficialForm[] = [
   },
 ];
 
-FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...EXPANSION_FORMS, ...HKMO_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS);
+FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...HKMO_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS);
 // each region's state filings (src/forms/states), one line each
 FORMS.push(...MIDATLANTIC_FORMS);
 FORMS.push(...PLAINS_FORMS);
@@ -853,7 +855,7 @@ export const formById = (id: string) => FORMS.find(f => f.id === id);
 
 /** What kind of business it is, from what it sells. */
 export function segmentOf(text: string): Segment {
-  const t = text.toLowerCase();
+  const t = simp(text.toLowerCase());
   if (/warehouse|3pl|fulfil|logistic|freight|仓|物流|货代/.test(t)) return "warehouse";
   // furniture before food: a "coffee table", a "bar stool", a "kitchen cabinet" or "teak" isn't a food business. A
   // showroom or store is retail; a brand that only imports is a seller; a furniture warehouse took the warehouse path above

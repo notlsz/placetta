@@ -23,6 +23,8 @@ function whoFiles(a: Pick<Application, "abstain" | "yours" | "specialist" | "off
   return r === "email" || r === "fax" || r === "mail" || r === "faxSigned" || r === "emailSigned" ? "odelia" : r === "portal" ? "online" : "prepares";
 }
 import { finishWork, scheduleRenewals, stampFilings } from "../src/finish";
+import { readStart } from "../src/plan/line";
+import { worldPlaces } from "../src/forms/world";
 import { setCheck } from "../src/core";
 import type { Workspace } from "../src/model";
 
@@ -37,7 +39,15 @@ const ACCOUNTS = [
   { sector: "Import warehouse", what: "Import warehouse", city: "Houston", state: "TX", zip: "77002" },
   { sector: "Nail salon", what: "Nail salon", city: "Los Angeles", state: "CA", zip: "90012" },
   { sector: "Grocery", what: "Asian grocery store", city: "Flushing", state: "NY", zip: "11354" },
-];
+  // Hong Kong, Macau, Shenzhen and Shanghai (the founder, 2026-12-03: "make it also work in hong kong, macau, shenzhen,
+  // shanghai"). Each is made from the line a person would type or text, read by the same reader sign-up uses
+  // (src/plan/line.ts readStart), in English, Simplified and Traditional Chinese, so the walk fails if the place stops
+  // being read or is planned as somewhere else. The company isn't formed yet, so its registration is in the plan too.
+  { sector: "Hong Kong restaurant", line: "Opening a restaurant in Hong Kong", what: "Restaurant", city: "Hong Kong", state: "Hong Kong SAR", zip: "", street: "1 Nathan Road, Kowloon", country: "HK" },
+  { sector: "Macau milk tea", line: "在澳門開奶茶店", what: "奶茶店", city: "Macau", state: "Macau SAR", zip: "", street: "1 Avenida da Praia Grande", country: "MAC" },
+  { sector: "Shenzhen milk tea", line: "在深圳开奶茶店", what: "奶茶店", city: "Shenzhen", state: "China", zip: "", street: "深南大道 1 号, Futian", country: "CN" },
+  { sector: "Shanghai restaurant", line: "Restaurant in Shanghai", what: "Restaurant", city: "Shanghai", state: "China", zip: "", street: "1 Nanjing West Road, Jing'an", country: "CN" },
+] as { sector: string; what: string; city: string; state: string; zip: string; line?: string; street?: string; country?: string }[];
 
 const plausible = (label: string) =>
   // a Social Security number is never kept: a line that asks for one among other things says the signer writes it
@@ -59,8 +69,18 @@ const rows: string[] = [];
 const norule = new Set<string>();
 
 for (const c of ACCOUNTS) {
-  const first = firstWorkspace({ what: c.what, city: c.city, state: c.state, lang: "en", legal: `${c.sector} Test LLC`, owner: "Mei Chen", address: `1 Main St, ${c.city}, ${c.state} ${c.zip}`, months: 3 });
+  // an account abroad starts from its line, as sign-up and a first text do
+  const read = c.line ? readStart(c.line) : null;
+  if (c.line) ok(read?.what === c.what && read.city === c.city && read.state === c.state, `${c.sector}: "${c.line}" reads as ${c.what} in ${c.city}, ${c.state}`, read);
+  const first = c.line
+    ? firstWorkspace({ what: read?.what ?? c.what, city: read?.city ?? c.city, state: read?.state ?? c.state, lang: read?.lang ?? "en", notFormed: true, owner: "Mei Chen", address: `${c.street}, ${c.city}`, months: 3 })
+    : firstWorkspace({ what: c.what, city: c.city, state: c.state, lang: "en", legal: `${c.sector} Test LLC`, owner: "Mei Chen", address: `1 Main St, ${c.city}, ${c.state} ${c.zip}`, months: 3 });
   let w: Workspace = first.state;
+  if (c.country) {
+    // every licence is that place's own: no US form, no other country's, and the place is the one the line named
+    const foreign = w.apps.filter(a => { const wh = a.official ? formById(a.official)?.where ?? "" : ""; return !a.official || !(wh === c.country || wh.startsWith(c.country + "-")); });
+    ok(worldPlaces(`${c.city}, ${c.state}`).country?.code === c.country && foreign.length === 0, `${c.sector}: the plan is ${c.city}'s own (${w.apps.length} licences, none from another place)`, foreign.map(a => a.official ?? a.name.en));
+  }
   const made: Made = { apps: new Set(), approvals: [], memory: [], skills: [], files: [], lastToolAt: 0 };
   const x = { model: {} as X["model"], files: new Map(), signal: new AbortController().signal } as X;
   const tools = makeTools(() => w, p => { w = p(w); }, () => undefined, made, "en", () => 0, false, x);
