@@ -157,7 +157,8 @@ function CiteMark({ n, c }: { n: number; c?: Cite }) {
 
 /** Alven-style file card: a type tile, the name, size and where it came from, and a download button.
  *  extra: something beside the download button (Documents puts the file's comments there). */
-export function FileCard({ d, compact, extra }: { d: Doc; compact?: boolean; extra?: ReactNode }) {
+/** name: what stands where the file's name does (Documents puts its rename box there). */
+export function FileCard({ d, compact, extra, name }: { d: Doc; compact?: boolean; extra?: ReactNode; name?: ReactNode }) {
   const { b, t, lang, download, ws } = useApp();
   const app = d.app ? ws.apps.find(a => a.id === d.app) : undefined;
   const ext = d.name.split(".").pop()?.toUpperCase() ?? "FILE";
@@ -165,7 +166,7 @@ export function FileCard({ d, compact, extra }: { d: Doc; compact?: boolean; ext
     <div className={"file" + (compact ? " compact" : "") + (extra ? " has-extra" : "")}>
       <span className={"ftile ft-" + d.kind} aria-hidden="true">{ext.slice(0, 4)}</span>
       <span className="fmeta">
-        <b title={d.name}>{d.name}</b>
+        {name ?? <b title={d.name}>{d.name}</b>}
         <span><em>{bytes(d.size)}</em><em>{b(d.tag)}</em>{!compact && <em>{fmtAgo(d.at, lang)}</em>}</span>
         {!compact && app && <span className="fapp">{b(app.name)}</span>}
       </span>

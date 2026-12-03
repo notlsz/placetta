@@ -660,7 +660,9 @@ async function fieldsAndDocs() {
     ws, files, prompt: "Prepare an EIN application, fix line 2, and review my documents.",
     json: (p) => /permit\.txt/.test(p)
       ? { document_type: "Food Service Establishment Permit", number: "FSE-2026-118", issuer: "NYC Health", holder: "Lucky Leaf Tea LLC", issued: "2026-07-01", expires: "2027-06-30",
-          quotes: { number: "Permit No. FSE-2026-118", issuer: "Issued by the NYC Health Commissioner", holder: "", expires: "Expiration Date: 2027-06-30" } }
+          quotes: { number: "Permit No. FSE-2026-118", issuer: "Issued by the NYC Health Commissioner", holder: "", expires: "Expiration Date: 2027-06-30" },
+          facts: [{ label: "Legal name", value: "Lucky Leaf Tea LLC", quote: "Permittee: Lucky Leaf Tea LLC" }, { label: "Phone", value: "(718) 555-0100", quote: "Call (718) 555-0100" },
+            { label: "Owner SSN", value: "123-45-6789", quote: "Permittee: Lucky Leaf Tea LLC" }, { label: "Owner", value: "", quote: "Permittee" }] }
       : { document_type: "Certificate of Insurance", number: "GL-99", expires: "2026-12-31", quotes: { expires: "2026-01-01 to 2026-12-31" } },
     script: [
       () => ask(["prepare_application", { official_form_id: "irs-ss4", fields: [{ label: "Legal name of entity", value: "Lucky Leaf Tea LLC" }] }], ["prepare_application", { official_form_id: "no-such-form" }], ["prepare_application", { name: "Sign permit" }]),
@@ -693,6 +695,8 @@ async function fieldsAndDocs() {
   eq(table.cite[0][3], "Permit No. FSE-2026-118", "each cell carries its quote");
   ok(w.deadlines.some(d => d.kind === "renewal" && d.date === "2027-06-30") && w.deadlines.some(d => d.kind === "renewal" && d.date === "2026-12-31"), "renewal reminders for both documents");
   eq(rev.renewal_reminders_added, 2, "two reminders reported");
+  eq(p.business_facts, [{ label: "Legal name", value: "Lucky Leaf Tea LLC", quote: "Permittee: Lucky Leaf Tea LLC" }], "what a document states about the business comes back with its words; one with words that aren't in it, a Social Security number and an empty one are dropped");
+  ok(!("facts" in p) && !("business_facts" in rev.reviewed.find(x => x.name === "insurance.txt")!) && /remember/.test(String((rev as { do_next?: string }).do_next)), "she is told to save the ones that differ, and a document that states none carries none");
 }
 
 async function writing() {
