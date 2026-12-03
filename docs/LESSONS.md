@@ -1465,3 +1465,44 @@ does not run goes red in silence.
 **Rule.** When a rule is stated anywhere (a comment, a doc, the site), it gets a line in `scripts/invariants.ts` that
 checks every member. A test compares against the data's own newest day, never a date typed into the test.
 
+## 2026-12-03: the lead agent's folder was git-ignored, and a household slipped past the check
+
+**What happened.** Building the customer-finding agent (src/leadgen, src/Leads.tsx), four things were wrong before
+anything shipped, each found by a test or by looking:
+
+1. I put the module in `src/leads/`. `.gitignore` has `leads/` (the sales lead sheets), so git never saw the folder.
+   Type-check and every test passed locally; the push would have gone out without the files and broken the build.
+   I caught it because `git status` listed one changed file when I had written three.
+2. The check that keeps private people out of Leads refused "Homeowners at 12 Elm" and let through "People who just
+   bought a home in Pasadena", the founder's own example of what a furniture store wants. The end-to-end run in
+   `test:agent` used that phrase and the lead was saved. Widened, the check then refused "Chen Family Dental".
+3. Two trades each had an adjacent kind with the id `real-estate-agents` and different words. The label shown on a
+   furniture store's lead was the contractor trade's ("Real estate agents and home inspectors"). Seen in a screenshot.
+4. The instructions named `due_today`, a field, in the form of a tool name; `test:agent` reads every such word in the
+   prompt as a tool and failed.
+
+**Why.** 1: I chose a folder name without checking what the repo ignores. 2: I wrote the list of words from the cases
+I thought of, not from the sentence the founder had actually used, and then over-corrected without testing real
+business names. 3: ids were unique within a trade and looked up across trades. 4: I wrote the prompt after the tests.
+
+**Rule.** After creating any new file or folder, `git status` must list it before the next step. A guard on what may
+be saved is tested with the user's own words for the forbidden thing, and with real names that only look like it. A
+key looked up in one table is unique in that table, and a test says so. A prompt names fields in plain words.
+
+## 2026-12-03: Odelia's server copy was 7 KB from the size that fails a deploy, and nobody knew
+
+**What happened.** The lead agent added 55 KB to `agent-run/agent.js` and `npm run build:agent` failed: 4.05 MB against
+a 4 MB budget. Before my change it had been at 3.993 MB. The other session's merge the same hour added 13 KB more.
+Three things were inside that didn't need to be: the whole sample workspace (62 KB, kept alive by two sample lists
+that read it at load), my own map as a `.ts` object, and `src/forms/lines.ts`, 460 KB of generated data written as a
+TypeScript object, which the build's packer for data files never sees. Moving the lines to `lines.json` showed a
+second problem: the nightly task had fixed three Texas forms by editing `lines.ts` directly, so the research folder
+no longer made the committed file, and the next run of the generator would have undone the fix.
+
+**Why.** The budget check only spoke when it failed. Data was written where it was convenient (a `.ts` file), and the
+packer works on `.json`. A generated file was edited by hand because nothing compared it with its source.
+
+**Rule.** A size budget reports the room left on every build, and warns before the line. Data goes in a `.json` file;
+a `.ts` file beside it gives it a type. A generated file is changed at its source, and CI compares the two
+(`python3 scripts/build-lines.py --check`). Now: agent.js is 3.68 MB.
+

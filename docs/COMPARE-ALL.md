@@ -679,3 +679,25 @@ pass's last paragraph, plus the customer's own logo and photos, which still appe
 Scores against theirs: every screen 9.5 by the rules this file set out (one headline, one filled action, dot-and-word
 status, two-line rows, one axis, lists not grids). Not yet done, and outside those rules: a side-by-side capture of
 their screens to check the scores against, and the customer's own logo and photos.
+
+### Finding customers (Dec 3)
+
+The founder's brief: an agent in Odelia that finds leads for a customer's business through its adjacent industries (a
+furniture store through new home sales, agents, builders, remodelers, designers), judged on one number, purchases.
+
+What the others do, as their own pages state it (read Dec 3):
+
+| | What it does | What we took |
+|---|---|---|
+| Lindy (lindy.ai/blog/automate-lead-generation) | Researches prospects, applies the buyer's criteria, prepares outreach, updates the CRM. Says to start with a person reviewing outgoing messages, and to set follow-up stop rules for replies, opt-outs and bookings. Suggests tracking positive replies and qualified meetings | The order of work; a draft a person approves; follow-ups that stop on a reply or an opt-out |
+| Clay (clay.com/signals; not on the founder's list, the reference for signals) | A signal (a job change, funding, a product launch, a change on a website) is what makes an account worth acting on now, and firing one can queue a drafted email | Every lead carries the fact that makes it worth a message today, and the page it is on |
+
+What neither states, and we built: the adjacent trades (who meets your buyer before you do, per kind of business, with
+the offer that makes each act), and a score in sales, with the next search reordered by the kind of lead that has
+actually sold. Lindy's page measures replies and meetings; the founder's measure is purchases, so Won asks for the
+amount and nothing else counts as the result.
+
+Score, honestly: the method and the records 8.5 (it runs end to end in tests and in the page; the map covers thirteen
+kinds of business). Proven in use 2: no real business has found a lead with it, and no sale has been recorded. That
+number moves only with real use.
+

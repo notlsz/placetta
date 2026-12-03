@@ -64,6 +64,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-03 (founder: "build an ai agent ... adjacent industries ... only metric is purchases"): Odelia finds
+  customers. The flow: `find_customers` (who meets this business's buyer first, ordered by what has sold), search and
+  open each business's own page, `save_leads` (a business, the fact, its page), `draft_message` with `lead_id` (waits
+  for the owner), follow-ups on dates, `update_lead` to won with the amount. `npm run test:leads` walks it (190
+  checks) and the nightly walk runs it. Limits: she finds leads with web search, so a search she can't run (an account
+  with research off) returns the plan and no leads; city permit lists are read through search, not a direct feed yet;
+  nothing proves it in use until a real business records a sale.
+- 2026-12-03: form lines are data now (`src/forms/lines.json`, typed by `lines.ts`). To change what a form asks or
+  where it goes: edit `research/lines/b*.json`, run `python3 scripts/build-lines.py`, commit both. CI fails when they
+  differ. The three Texas forms fixed by hand on the last nightly run are now in the research (b4.json).
 - 2026-12-03: sign-up asks less. Its last screen skips any of the three answers it already has (typed on the first screen, pasted or read from a document) and shows them as chips; a business that sells a service (salon, barber, gym, laundromat) gets two yes-or-no questions instead of six. Every process, its steps and its floor: docs/STEPS.md. `test:abroad` 24 of 24.
 - 2026-12-03 (founder: "visas for all countries worldwide, licenses across all jurisdictions, ... wuhan"): measured
   first. 151 countries were planned as the United States, 200 could not start an account, a visa question about 138

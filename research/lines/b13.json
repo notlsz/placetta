@@ -43,7 +43,7 @@
       "evidence": "All new CO applications are processed through the Jersey City Permit Portal.",
       "source": "https://www.jerseycitynj.gov/cityhall/HousingAndDevelopment/businesses"
     },
-    "notes": "The city page links the portal as http://jcnj.org/permitportal (a redirect; the host did not resolve from our sandbox, so the final portal host is unconfirmed). The CO track depends on the case: Change of Use (Zoning Review with F100/F110 and NJDCA form, then a Change of Use construction application, then the CO), Continued CO (Certificate-CCO, needs applicant contact info + UCC 270; if a CO already exists, email constructioncode@jcnj.org for a $50 'Non-CO letter' to add your name), or New CO after new construction/tenant fit-out. F270 is a 2011 state form; the portal may ask its own questions in addition. No CO fee amount was shown on the page."
+    "notes": "The city page links the portal as https://jcnj.org/permitportal (a redirect; the host did not resolve from our sandbox, so the final portal host is unconfirmed). The CO track depends on the case: Change of Use (Zoning Review with F100/F110 and NJDCA form, then a Change of Use construction application, then the CO), Continued CO (Certificate-CCO, needs applicant contact info + UCC 270; if a CO already exists, email constructioncode@jcnj.org for a $50 'Non-CO letter' to add your name), or New CO after new construction/tenant fit-out. F270 is a 2011 state form; the portal may ask its own questions in addition. No CO fee amount was shown on the page."
   },
   "jc-food-license": {
     "status": "page_only",
@@ -295,7 +295,7 @@
       "evidence": "Once submitted on the permitting portal, all physical applications and zoning approved plans (one set) need to be submitted in person to the Construction Office located at 1 Jackson Square.",
       "source": "https://www.jerseycitynj.gov/cityhall/HousingAndDevelopment/businesses"
     },
-    "notes": "Two-step submission: portal first, then the paper F100 jacket, technical sections and one plan set in person at the Construction Office, City Hall Annex, One Jackson Square (364 MLK Drive), Jersey City NJ 07305 (permit counter Mon-Fri 9:00-3:00; (201) 547-5055). The paper forms carry signature lines (Owner or Agent 'Certification in lieu of oath'); the page does not say whether ink is required. The division has up to 20 business days to review and issue. Applicant completes Sections I, II, III (optional), IV, VI and VII; Section V fee summary is office use. The F100 revisions are 2007-2014 state forms. Portal link http://jcnj.org/permitportal is a redirect we could not resolve."
+    "notes": "Two-step submission: portal first, then the paper F100 jacket, technical sections and one plan set in person at the Construction Office, City Hall Annex, One Jackson Square (364 MLK Drive), Jersey City NJ 07305 (permit counter Mon-Fri 9:00-3:00; (201) 547-5055). The paper forms carry signature lines (Owner or Agent 'Certification in lieu of oath'); the page does not say whether ink is required. The division has up to 20 business days to review and issue. Applicant completes Sections I, II, III (optional), IV, VI and VII; Section V fee summary is office use. The F100 revisions are 2007-2014 state forms. Portal link https://jcnj.org/permitportal is a redirect we could not resolve."
   },
   "nyc-tobacco-dealer": {
     "status": "page_only",

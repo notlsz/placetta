@@ -302,6 +302,8 @@ const JOBS: { icon: keyof typeof I; title: Bi; back: Bi; ask: Bi }[] = [
     ask: B("We're hiring someone from another country. Ask me where they will work and their nationality, then show the work visa routes from the official sources and start their case.", "我们要聘用一位外国员工。先问我工作国家和对方国籍，再按官方来源列出工作签证路径，并开始办理。") },
   { icon: "globe", title: B("A visa for a business trip", "商务出行签证"), back: B("What the visit allows, for how long, and the official page to apply on", "这次出行允许做什么、可停留多久，以及申请的官方页面"),
     ask: B("A team member is traveling for business. Ask me which country and their nationality, then show the visitor visa route from the official source.", "一位同事要出差。先问我去哪个国家和对方国籍，再按官方来源列出访问签证路径。") },
+  { icon: "find", title: B("Find customers who are about to buy", "寻找即将下单的客户"), back: B("The businesses that meet your buyer first, each with a reason to write this week, and the first message drafted", "最先接触到您顾客的商家，每家附上本周值得联系的理由，并起草好第一封消息"),
+    ask: B("Find customers for my business. Work out who meets my buyer right before they buy, find the best ten with the reason each is worth a message now, save them to Leads and draft the first messages for my approval.", "为我的业务寻找客户。先梳理谁在顾客下单前最先接触到他们，找出最值得联系的十家并说明现在联系的理由，保存到客户线索，并起草第一封消息等我批准。") },
   { icon: "find", title: B("Find suppliers or buyers", "寻找供应商或买家"), back: B("A short list in any country, each with its own website and what I could not confirm", "任意国家的一份短名单，每家附其官网，并说明我未能确认的内容"),
     ask: B("Find suppliers for my business. Ask me what I need and in which country, then give me a short list with each company's own website, and draft the first inquiry for my approval.", "为我的业务寻找供应商。先问我需要什么、在哪个国家，再给出一份短名单，附每家公司的官网，并起草第一封询价信等我确认。") },
   { icon: "clock", title: B("Watch the agencies every week", "每周跟进机构进展"), back: B("Every Monday, only what changed on the filings that are with an agency", "每周一，只告诉您在审申请有什么变化"),
@@ -327,6 +329,8 @@ export function WorkPage() {
         <button type="button" className="lnk" onClick={() => openSettings(go, "approvals")}>{zh ? "她不用问就能做的事" : "What she may do without asking"}<I.chevR /></button>
         {/* Nov 2: Ideas left the tabs; it opens from here */}
         <button type="button" className="lnk" onClick={() => go("odelia", "ideas")}>{zh ? "她给门店的建议" : "Her ideas for your stores"}<I.chevR /></button>
+        {/* Dec 3: the customers she found, and which became sales (src/Leads.tsx) */}
+        <button type="button" className="lnk" onClick={() => go("odelia", "leads")}>{zh ? "她找到的客户" : "Customers she found"}<I.chevR /></button>
       </nav>
 
       {busy && live && <p className="work-now"><I.spark /><span>{zh ? "正在做：" : "Working now: "}{b(live.label)}…</span></p>}
