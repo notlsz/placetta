@@ -7,9 +7,9 @@ import { LANES } from "./runway";
    with real text and links, in English, Chinese, or both. A download, not the browser's print dialog: it works on a
    phone, inside another app's browser, and gives the same pages to everyone. Loaded only when someone asks for it. */
 
-const INK = hex("#0E1116"), INK2 = hex("#4A5360"), INK3 = hex("#8A93A0"), LINE = hex("#E6E8EC"), FAINT = hex("#EDEFF3");
-const TONE: Record<Tone, Rgb> = { ok: hex("#1F8A4C"), mv: hex("#4D73A3"), need: hex("#A86F14"), td: hex("#B4BAC4") };
-const LINK = hex("#3B5F8E");
+// the paper's palette, as on screen (src/report.css): near-black ink on white, warm greys, soft badges
+const INK = hex("#141413"), INK2 = hex("#5E5D59"), INK3 = hex("#87867F"), LINE = hex("#E8E6DC");
+const TONE: Record<Tone, Rgb> = { ok: hex("#3D5A27"), mv: hex("#2C5282"), need: hex("#9C4221"), td: hex("#87867F") };
 
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 
@@ -43,101 +43,88 @@ export async function reportPdf(r: Report, lang: ReportLang, files?: FontFiles):
     return h;
   };
   const tall = (x: Bi | undefined, o: { w: number; size: number; bold?: boolean; lh?: number; max?: number }) => two(x).reduce((s, t, i) => s + p.height(t, { ...o, ...(i ? { bold: false, size: o.size * 0.92 } : {}) }), 0);
-  /** A section's label and rule. `keep` is the room its first row needs, so a label is never left alone at the foot of a page. */
-  const section = (label: Bi, n?: number, keep = 70) => {
-    p.y += 30;
+  /** A section's heading. `keep` is the room its first row needs, so a heading is never left alone at the foot of a page. */
+  const section = (label: Bi, n?: number, keep = 80) => {
+    p.y += 34;
     p.need(keep);
-    const t = one(label).toUpperCase();
-    p.text(t, { x: x0, y: p.y, w: w - 40, size: 8, bold: true, color: INK3 });
-    if (n !== undefined) p.text(String(n), { x: x0 + p.width(t, 8, true) + 8, y: p.y, w: 40, size: 8, color: INK3 });
-    p.y += 15; p.rule(x0, p.y, w, LINE); p.y += 12;
+    const t = two(label)[0] ?? "";
+    p.text(t, { x: x0, y: p.y, w: w - 60, size: 19, bold: true, serif: true, color: INK });
+    const tw = p.width(t, 19, true, true);
+    const zhPart = two(label)[1];
+    if (zhPart) p.text(zhPart, { x: x0 + tw + 8, y: p.y + 7, w: 120, size: 10, color: INK2 });
+    if (n !== undefined) p.text(String(n), { x: x0 + tw + 8 + (zhPart ? p.width(zhPart, 10) + 8 : 0), y: p.y + 8, w: 40, size: 9.5, color: INK3 });
+    p.y += 32;
   };
 
   // the head
   p.text("Placetta", { x: x0, y: p.y - 2, w: 200, size: 14, bold: true, serif: true, color: INK });
   p.text(title, { x: x0, y: p.y, w, size: 9.5, color: INK3, align: "right" });
-  p.y += 54;
-  p.y += draw(r.business, { x: x0, y: p.y, w, size: 34, bold: true, serif: true, color: INK, lh: 39 });
-  p.y += 20;
+  p.y += 58;
+  p.y += draw(r.business, { x: x0, y: p.y, w, size: 40, bold: true, serif: true, color: INK, lh: 44 });
+  p.y += 14;
+  // where and when, on one line
   const meta: [Bi, string][] = [[L("Location", "门店"), one(r.scope)], ...(r.address ? [[L("Address", "地址"), r.address] as [Bi, string]] : []), [L("As of", "截至"), reportDay(r.asOf, lang)]];
-  const mW = (w - gap * (meta.length - 1)) / meta.length;
-  let mh = 0;
-  meta.forEach(([k, v], i) => {
-    const mx = x0 + i * (mW + gap);
-    p.text(one(k).toUpperCase(), { x: mx, y: p.y, w: mW, size: 7.5, bold: true, color: INK3 });
-    mh = Math.max(mh, 13 + p.text(v, { x: mx, y: p.y + 13, w: mW, size: 10.5, color: INK, lh: 14.5, max: 3 }));
-  });
-  p.y += mh + 26;
+  let mx = x0, my = p.y;
+  for (const [k, v] of meta) {
+    const kw = p.width(one(k), 10.5) + 6, vw = Math.min(p.width(v, 10.5), w - kw);
+    if (mx > x0 && mx + kw + vw > x0 + w) { mx = x0; my += 16; }
+    p.text(one(k), { x: mx, y: my, w: kw, size: 10.5, color: INK3 });
+    const vh = p.text(v, { x: mx + kw, y: my, w: w - (mx - x0) - kw, size: 10.5, color: INK, lh: 15 });
+    mx += kw + vw + 26; if (vh > 16) { mx = x0; my += vh; }
+  }
+  p.y = my + 34;
 
-  // the answer: four numbers on one line, a bar for them, and the money and renewals in a sentence
-  const sW = w / stats.length;
-  let sh = 0;
-  stats.forEach(([n, label, tone], i) => {
-    const sx = x0 + i * sW;
-    p.text(String(n), { x: sx, y: p.y, w: sW - 10, size: 32, bold: true, serif: true, color: INK });
-    if (tone) p.dot(sx + 3.2, p.y + 48.4, 3.2, TONE[tone]);
-    sh = Math.max(sh, 41 + draw(label, { x: sx + (tone ? 11 : 0), y: p.y + 42, w: sW - 20, size: 9.5, color: INK2, lh: 13 }));
-  });
-  p.y += sh + 14;
+  // the answer in one serif line, then the three counts
+  p.y += draw(B(`${r.counts.approved} of ${r.counts.total} approved.`, `${r.counts.total} 项中已批准 ${r.counts.approved} 项。`), { x: x0, y: p.y, w, size: 24, bold: true, serif: true, color: INK, lh: 29 });
+  p.y += 8;
+  let cx = x0;
+  for (const [n, label, tone] of stats.slice(1)) {
+    const t = one(B(`${n} ${label.en.toLowerCase()}`, `${label.zh} ${n}`));
+    p.dot(cx + 3, p.y + 6.8, 3, tone === "td" ? hex("#C8C6BC") : TONE[tone!]);
+    p.text(t, { x: cx + 11, y: p.y, w: 200, size: 10.5, color: INK2 });
+    cx += 11 + p.width(t, 10.5) + 22;
+  }
+  p.y += 26;
   if (r.counts.total > 0) {
     const parts: [number, Tone][] = [[r.counts.approved, "ok"], [r.counts.moving, "mv"], [r.counts.toDo, "td"]];
     const live = parts.filter(([n]) => n > 0), free = w - 3 * (live.length - 1);
     let bx = x0;
-    for (const [n, tone] of live) { const bw = Math.max(5, free * n / r.counts.total); p.bar(bx, p.y, bw, 5, tone === "td" ? FAINT : TONE[tone]); bx += bw + 3; }
-    p.y += 19;
+    for (const [n, tone] of live) { const bw = Math.max(6, free * n / r.counts.total); p.bar(bx, p.y, bw, 3.5, tone === "td" ? hex("#E3E1D7") : TONE[tone]); bx += bw + 3; }
+    p.y += 18;
   }
-  for (const s of reportLede(r)) p.y += draw(s, { x: x0, y: p.y, w, size: 10.5, color: INK2, lh: 15.5 });
+  for (const s of reportLede(r)) p.y += draw(s, { x: x0, y: p.y, w, size: 12, color: INK2, lh: 17.5 });
 
   // one row a license: what it is and who issues it, the fee, where it stands
   const row = (x: ReportRow) => {
-    const tag = x.critical ? L("Sets the opening date", "决定开业日期") : undefined;
-    const sub: Bi = B(`${x.agency.en}${x.form ? `, ${x.form.en}` : ""}`, `${x.agency.zh || x.agency.en}${x.form ? `，${x.form.zh || x.form.en}` : ""}`);
-    const renew: Bi | undefined = x.nextRenewal ? B(`Renews ${reportDay(x.nextRenewal, "en")}`, `续期 ${reportDay(x.nextRenewal, "zh")}`)
-      : x.renews ? B(`Renewal: ${x.renews.en.charAt(0).toLowerCase()}${x.renews.en.slice(1)}`, `续期：${x.renews.zh || x.renews.en}`) : undefined;
-    const conf: Bi | undefined = x.approved?.confirmation ? B(`Confirmation ${x.approved.confirmation}`, `确认号 ${x.approved.confirmation}`) : undefined;
-    const need: Bi | undefined = x.missing.length ? B(`${x.missing.length} answer${x.missing.length === 1 ? "" : "s"} still needed from you`, `还需要您提供 ${x.missing.length} 项信息`) : undefined;
-    const quote = x.proof === "quoted" && x.source?.quote ? `“${x.source.quote}”` : "";
-    const open: Bi | undefined = x.proof === "open" ? B(`Not confirmed on an official page yet. Ask ${x.agency.en}.`, `尚未在官方页面核实，请向${x.agency.zh || x.agency.en}确认。`) : undefined;
-    const src = x.source?.url, srcLabel = src ? host(src) : "", read = x.proof === "quoted" && x.source?.checked ? one(B(`read ${reportDay(x.source.checked, "en")}`, `核对于 ${reportDay(x.source.checked, "zh")}`)) : "";
-    const mh = tall(x.name, { w: mainW, size: 10.5, bold: true, lh: 14.5 }) + (tag ? tall(tag, { w: mainW, size: 8.5, lh: 12.5 }) : 0) + 2 + tall(sub, { w: mainW, size: 9, lh: 13 })
-      + [renew, conf].reduce((s, b) => s + (b ? tall(b, { w: mainW, size: 9, lh: 13 }) : 0), 0) + (need ? 2 + tall(need, { w: mainW, size: 9, lh: 13 }) : 0)
-      + (quote ? 4 + p.height(quote, { w: mainW, size: 8.5, lh: 12.5, max: 4 }) : 0) + (src || open ? 3 + (src ? 12.5 : 0) + (open ? tall(open, { w: mainW, size: 8.5, lh: 12.5 }) : 0) : 0);
-    const h = Math.max(mh, tall(x.fee, { w: feeW, size: 10, lh: 14.5 }), tall(STATUS_SHORT[x.status], { w: stW - 12, size: 9.5, lh: 14.5 }));
-    p.need(h + 6);
+    const note: Bi | undefined = x.missing.length ? B(`${x.missing.length} answer${x.missing.length === 1 ? "" : "s"} needed from you`, `还需要您提供 ${x.missing.length} 项信息`)
+      : x.proof === "open" ? B(`Not yet confirmed on an official page. Ask ${x.agency.en}.`, `尚未在官方页面核实，请向${x.agency.zh || x.agency.en}确认。`)
+      : x.critical && x.status !== "approved" ? B("Sets the opening date", "决定开业日期")
+      : x.nextRenewal ? B(`Renews ${reportDay(x.nextRenewal, "en")}`, `${reportDay(x.nextRenewal, "zh")}续期`)
+      : x.approved?.confirmation ? B(`Confirmation ${x.approved.confirmation}`, `确认号 ${x.approved.confirmation}`) : undefined;
+    const warn = x.missing.length > 0 || x.proof === "open";
+    const src = x.source?.url;
+    const h = Math.max(tall(x.name, { w: mainW, size: 11, bold: true, lh: 15 }) + 2 + tall(x.agency, { w: mainW, size: 9.5, lh: 13.5 }) + (note ? tall(note, { w: mainW, size: 9, lh: 13 }) : 0),
+      tall(x.fee, { w: feeW, size: 10.5, lh: 15 }), tall(STATUS_SHORT[x.status], { w: stW - 12, size: 10.5, lh: 15 }));
+    p.need(h + 18);
     const top = p.y;
     let y = top;
-    y += draw(x.name, { x: x0, y, w: mainW, size: 10.5, bold: true, color: INK, lh: 14.5 });
-    if (tag) y += draw(tag, { x: x0, y, w: mainW, size: 8.5, color: LINK, lh: 12.5 });
-    y += 2;
-    y += draw(sub, { x: x0, y, w: mainW, size: 9, color: INK2, lh: 13 });
-    for (const b of [renew, conf]) if (b) y += draw(b, { x: x0, y, w: mainW, size: 9, color: INK2, lh: 13 });
-    if (need) y += 2 + draw(need, { x: x0, y, w: mainW, size: 9, color: TONE.need, lh: 13 });
-    if (quote) y += 4 + p.text(quote, { x: x0, y: y + 4, w: mainW, size: 8.5, color: INK2, lh: 12.5, max: 4 });
-    if (src || open) {
-      y += 3;
-      if (src) {
-        p.text(srcLabel, { x: x0, y, w: mainW * 0.6, size: 8.5, color: LINK, lh: 12.5, max: 1, link: src });
-        if (read) p.text(read, { x: x0 + Math.min(p.width(srcLabel, 8.5), mainW * 0.6) + 10, y, w: mainW * 0.4 - 10, size: 8.5, color: INK3, lh: 12.5, max: 1 });
-        y += 12.5;
-      }
-      if (open) y += draw(open, { x: x0, y, w: mainW, size: 8.5, color: TONE.need, lh: 12.5 });
-    }
-    draw(x.fee, { x: feeX, y: top + 0.5, w: feeW, size: 10, color: INK, lh: 14.5, align: "right" });
-    p.dot(stX + 3, top + 7.6, 3, TONE[toneOf(x.status)]);
-    draw(STATUS_SHORT[x.status], { x: stX + 12, y: top + 0.8, w: stW - 12, size: 9.5, color: INK, lh: 14.5 });
-    p.y = top + h + 15;
+    y += draw(x.name, { x: x0, y, w: mainW, size: 11, bold: true, color: INK, lh: 15 }) + 2;
+    const ah = tall(x.agency, { w: mainW, size: 9.5, lh: 13.5 });
+    draw(x.agency, { x: x0, y, w: mainW, size: 9.5, color: INK2, lh: 13.5 });
+    if (src) p.link(x0, y, mainW, ah, src);
+    y += ah;
+    if (note) draw(note, { x: x0, y, w: mainW, size: 9, color: warn ? TONE.need : INK3, lh: 13 });
+    draw(x.fee, { x: feeX, y: top + 0.3, w: feeW, size: 10.5, color: INK, lh: 15, align: "right" });
+    const tone = toneOf(x.status);
+    p.dot(stX + 3, top + 7.2, 3, tone === "td" ? hex("#C8C6BC") : TONE[tone]);
+    draw(STATUS_SHORT[x.status], { x: stX + 12, y: top + 0.3, w: stW - 12, size: 10.5, color: INK, lh: 15 });
+    p.y = top + h + 18;
   };
-  levels.forEach((g, i) => {
-    section(LEVEL_WORDS[g.l], g.rows.length, both ? 190 : 130);
-    if (i === 0) {
-      // the columns, named once
-      p.text(one(L("License", "执照")), { x: x0, y: p.y - 2, w: mainW, size: 8, color: INK3 });
-      p.text(one(L("Agency fee", "机构费用")), { x: feeX, y: p.y - 2, w: feeW, size: 8, color: INK3, align: "right" });
-      p.text(one(L("Status", "状态")), { x: stX, y: p.y - 2, w: stW, size: 8, color: INK3 });
-      p.y += 18;
-    }
+  levels.forEach(g => {
+    section(LEVEL_WORDS[g.l], g.rows.length, both ? 150 : 110);
+    p.rule(x0, p.y - 8, w, LINE, 0.6); p.y += 10;
     g.rows.forEach(row);
-    p.y -= 15;
+    p.y -= 18;
   });
 
   if (held.length) {

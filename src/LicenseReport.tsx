@@ -19,7 +19,6 @@ import "./report.css";
 
 const LANGS: { k: ReportLang; l: string }[] = [{ k: "en", l: "English" }, { k: "zh", l: "中文" }, { k: "both", l: "EN + 中文" }];
 const LEVELS = ["federal", "state", "county", "city"] as const;
-const lower = (b: Bi): Bi => B(b.en.charAt(0).toLowerCase() + b.en.slice(1), b.zh);
 
 function day(iso: string | undefined, lang: ReportLang): string {
   if (!iso) return "";
@@ -94,9 +93,6 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
   };
   const byLevel = LEVELS.map(l => ({ l, rows: r.rows.filter(x => x.level === l && x.status !== "held") })).filter(g => g.rows.length);
   const held = r.rows.filter(x => x.status === "held");
-  const stats: { n: number; label: Bi; tone?: "ok" | "mv" | "td" }[] = [
-    { n: r.counts.total, label: B("Licenses and permits", "执照与许可") }, { n: r.counts.approved, label: B("Approved", "已批准"), tone: "ok" },
-    { n: r.counts.moving, label: B("Filed", "已提交"), tone: "mv" }, { n: r.counts.toDo, label: B("To do", "待办"), tone: "td" }];
   const notes = [...REPORT_NOTES];
   if (r.unconfirmed > 0) notes.splice(1, 0, B(`${r.unconfirmed} of these aren't confirmed on an official page yet: each says who to ask.`, `其中 ${r.unconfirmed} 项尚未在官方页面核实，各行已注明应向谁确认。`));
   return createPortal(
@@ -131,9 +127,12 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
         </header>
 
         <section className="lr-sum" aria-label={zh ? "概要" : "Summary"}>
-          <div className="lr-stats">
-            {stats.map((s, i) => <div key={i} className="lr-stat"><b>{s.n}</b><span>{s.tone && <i className={"lr-dot " + s.tone} aria-hidden="true" />}<span><W lang={lang} x={s.label} /></span></span></div>)}
-          </div>
+          <p className="lr-big"><W lang={lang} x={B(`${r.counts.approved} of ${r.counts.total} approved.`, `${r.counts.total} 项中已批准 ${r.counts.approved} 项。`)} /></p>
+          <p className="lr-counts">
+            <span><i className="lr-dot ok" aria-hidden="true" /><W lang={lang} x={B(`${r.counts.approved} approved`, `已批准 ${r.counts.approved}`)} /></span>
+            <span><i className="lr-dot mv" aria-hidden="true" /><W lang={lang} x={B(`${r.counts.moving} filed`, `已提交 ${r.counts.moving}`)} /></span>
+            <span><i className="lr-dot td" aria-hidden="true" /><W lang={lang} x={B(`${r.counts.toDo} to do`, `待办 ${r.counts.toDo}`)} /></span>
+          </p>
           {r.counts.total > 0 && (
             <div className="lr-prog" aria-hidden="true">
               {r.counts.approved > 0 && <i className="ok" style={{ flexGrow: r.counts.approved }} />}{r.counts.moving > 0 && <i className="mv" style={{ flexGrow: r.counts.moving }} />}{r.counts.toDo > 0 && <i className="td" style={{ flexGrow: r.counts.toDo }} />}
@@ -142,10 +141,10 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
           <p className="lr-lede">{reportLede(r).map((x, i) => <span key={i}><W lang={lang} x={x} /> </span>)}</p>
         </section>
 
-        {byLevel.map((g, i) => (
+        {byLevel.map(g => (
           <section key={g.l} className="lr-lv">
             <h2><W lang={lang} x={LEVEL_WORDS[g.l]} /><span>{g.rows.length}</span></h2>
-            {i === 0 && <div className="lr-cols" aria-hidden="true"><span><W lang={lang} x={B("License", "执照")} /></span><span><W lang={lang} x={B("Agency fee", "机构费用")} /></span><span><W lang={lang} x={B("Status", "状态")} /></span></div>}
+
             <div className="lr-list">{g.rows.map(x => <Row key={x.id} x={x} lang={lang} />)}</div>
           </section>
         ))}
@@ -167,7 +166,7 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
 
         <section className="lr-lv lr-rw">
           <h2><W lang={lang} x={B("Renewals in the next 90 days", "未来 90 天的续期")} /><span>{r.renewals.length}</span></h2>
-          {r.renewals.length === 0 ? <p className="lr-none"><W lang={lang} x={B("Nothing renews in the next 90 days.", "未来 90 天没有需要续期的项目。")} /></p> : LANES.map(ln => {
+          {r.renewals.length === 0 ? <p className="lr-none"><W lang={lang} x={B("Nothing renews in the next 90 days.", "未来 90 天没有需要续期的项目。")} /></p> : <div className="lr-lanes">{LANES.map(ln => {
             const items = r.renewals.filter(x => x.lane === ln.lane);
             if (!items.length) return null;
             return (
@@ -185,7 +184,7 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
                 ))}
               </div>
             );
-          })}
+          })}</div>}
         </section>
 
         <footer className="lr-foot">
@@ -198,25 +197,21 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
 }
 
 function Row({ x, lang }: { x: ReportRow; lang: ReportLang }) {
-  const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
   const src = x.source?.url;
+  const agency = <W lang={lang} x={x.agency} />;
+  // one quiet line under the name: what's still needed, else what sets the date, else when it renews
+  const note: Bi | undefined = x.missing.length ? B(`${x.missing.length} answer${x.missing.length === 1 ? "" : "s"} needed from you`, `还需要您提供 ${x.missing.length} 项信息`)
+    : x.proof === "open" ? B(`Not yet confirmed on an official page. Ask ${x.agency.en}.`, `尚未在官方页面核实，请向${x.agency.zh || x.agency.en}确认。`)
+    : x.critical && x.status !== "approved" ? B("Sets the opening date", "决定开业日期")
+    : x.nextRenewal ? B(`Renews ${day(x.nextRenewal, "en")}`, `${day(x.nextRenewal, "zh")}续期`)
+    : x.approved?.confirmation ? B(`Confirmation ${x.approved.confirmation}`, `确认号 ${x.approved.confirmation}`) : undefined;
+  const warn = x.missing.length > 0 || x.proof === "open";
   return (
     <article className={"lr-row lrs-" + x.status}>
       <div className="lr-main">
         <h3><W lang={lang} x={x.name} /></h3>
-        {x.critical && <p className="lr-tag"><W lang={lang} x={B("Sets the opening date", "决定开业日期")} /></p>}
-        <p className="lr-sub">
-          <span><W lang={lang} x={B(`${x.agency.en}${x.form ? `, ${x.form.en}` : ""}`, `${x.agency.zh || x.agency.en}${x.form ? `，${x.form.zh || x.form.en}` : ""}`)} /></span>
-          {x.nextRenewal ? <span><W lang={lang} x={B("Renews", "续期")} /> {day(x.nextRenewal, lang)}</span> : x.renews && <span><W lang={lang} x={B("Renewal:", "续期：")} /> <W lang={lang} x={lower(x.renews)} /></span>}
-          {x.approved?.confirmation && <span><W lang={lang} x={B("Confirmation", "确认号")} /> {x.approved.confirmation}</span>}
-        </p>
-        {x.missing.length > 0 && <p className="lr-need"><W lang={lang} x={B(`${x.missing.length} answer${x.missing.length === 1 ? "" : "s"} still needed from you`, `还需要您提供 ${x.missing.length} 项信息`)} /></p>}
-        {x.proof === "quoted" && x.source?.quote && <q className="lr-q">{x.source.quote}</q>}
-        <p className="lr-srcl">
-          {src ? <a className="lr-a" href={src} target="_blank" rel="noopener noreferrer">{host(src)}</a> : null}
-          {x.proof === "quoted" && x.source?.checked && <span><W lang={lang} x={B("read", "核对于")} /> {day(x.source.checked, lang)}</span>}
-          {x.proof === "open" && <span className="lr-open"><W lang={lang} x={B(`Not confirmed on an official page yet. Ask ${x.agency.en}.`, `尚未在官方页面核实，请向${x.agency.zh || x.agency.en}确认。`)} /></span>}
-        </p>
+        <p className="lr-sub">{src ? <a className="lr-a" href={src} target="_blank" rel="noopener noreferrer">{agency}</a> : agency}</p>
+        {note && <p className={"lr-note" + (warn ? " warn" : "")}><W lang={lang} x={note} /></p>}
       </div>
       <span className="lr-fee"><W lang={lang} x={x.fee} /></span>
       <span className="lr-st" title={STATE_WORDS[x.status].en}><i className={"lr-dot " + toneOf(x.status)} aria-hidden="true" /><span><W lang={lang} x={STATUS_SHORT[x.status]} /></span></span>

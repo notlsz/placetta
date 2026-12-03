@@ -733,10 +733,7 @@ function HomeStart() {
     <section className="sec hm-start" aria-label={zh ? "开始办理" : "Start something"}>
       <div className="hm-start-g">
         {items.map(x => (
-          <button key={x.k} type="button" disabled={busy && x.k !== "new"} onClick={x.run}>
-            <span className="hm-start-t">{x.icon}<b>{b(x.label)}</b></span>
-            <small>{b(x.sub)}</small>
-          </button>
+          <button key={x.k} type="button" disabled={busy && x.k !== "new"} onClick={x.run} title={b(x.sub)}>{x.icon}<span>{b(x.label)}</span></button>
         ))}
       </div>
     </section>

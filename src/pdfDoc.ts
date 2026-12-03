@@ -205,6 +205,13 @@ export class Paper {
     this.rect(x + r, y, w - h, h, color); this.dot(x + r, y + r, r, color); this.dot(x + w - r, y + r, r, color);
   }
 
+  /** A box with round corners: filled, outlined, or both (a stat card, a status badge). */
+  box(x: number, y: number, w: number, h: number, r: number, o: { fill?: Rgb; stroke?: Rgb; weight?: number }) {
+    const k = Math.min(r, w / 2, h / 2);
+    const d = `M ${k} 0 H ${w - k} A ${k} ${k} 0 0 1 ${w} ${k} V ${h - k} A ${k} ${k} 0 0 1 ${w - k} ${h} H ${k} A ${k} ${k} 0 0 1 0 ${h - k} V ${k} A ${k} ${k} 0 0 1 ${k} 0 Z`;
+    this.page.drawSvgPath(d, { x, y: this.H - y, ...(o.fill ? { color: ink(o.fill) } : {}), ...(o.stroke ? { borderColor: ink(o.stroke), borderWidth: o.weight ?? 0.75 } : {}) });
+  }
+
   /** A clickable area that opens a URL. */
   link(x: number, y: number, w: number, h: number, url: string) {
     if (!/^https?:\/\//i.test(url)) return;
