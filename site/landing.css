@@ -4233,3 +4233,38 @@ html[lang^="zh"] .cs10 b{font-family:var(--zhserif);font-weight:500;letter-spaci
 /* land10d: a person's photo is centred on their two lines, not hung from the top */
 body:has(.hero.l10) #tsGrid figcaption{align-items:center!important}
 body:has(.hero.l10) #tsGrid figcaption .tsav{margin-top:0!important}
+/* land10e (Dec 3): a second look at every section at full size.
+   1 the sample plan's chat no longer ends in an empty column: once all 8 rows are approved Odelia closes the plan */
+.sp-fin{opacity:0!important;transform:translateY(8px)!important;transition:opacity .4s ease,transform .4s ease}
+.sp-win.all .sp-fin{opacity:1!important;transform:none!important}
+@media (min-width:900px){
+  .sp-body{grid-template-rows:auto auto auto 1fr auto!important}
+  .sp-body .sp-fin{grid-column:1;grid-row:4;align-self:start}
+  .sp-body .sp-cmp{grid-row:5}
+  .sp-body .sp-plan{grid-row:1/span 5}
+}
+@media (max-width:767px){.sps .sp-fin{display:none!important}}
+/* 2 the hero's words sit on a calmer left half: the lit sign in the video no longer reads through the paragraph */
+body .hero.l10::after{background:linear-gradient(90deg,rgba(6,12,24,.84) 0%,rgba(6,12,24,.82) 54%,rgba(6,12,24,.44) 76%,rgba(6,12,24,.3) 100%)!important}
+/* 3 one rhythm between sections on a desktop, and the two wide gaps brought down to it */
+@media (min-width:1024px){
+  html body:has(.hero.l10) main>section[id]:not(#top):not(#how){margin-top:104px!important}
+  html body:has(.hero.l10) main>#how.sps{padding-bottom:32px!important}
+  body:has(.hero.l10) main>section.ctas{margin-top:32px!important}
+}
+/* 4 pricing: the words sit level with the middle of the price card, not above an empty half */
+/* 5 the closing form is the hero's form: same corner */
+body:has(.hero.l10) .ctas .starter{border-radius:20px!important}
+body:has(.hero.l10) .ctas .starter button{border-radius:14px!important}
+/* 4 pricing: the words sit level with the middle of the price card, not above an empty half */
+@media (min-width:1024px){
+  body:has(.hero.l10) #pricing>.ctr{grid-template-rows:1fr auto 1fr!important}
+  body:has(.hero.l10) #pricing .c96h{align-self:end!important}
+}
+/* 6 tablets (768 to 1023): there the hero pins its words and brand row to its lower edge, so both step up by the
+   window's climb. Before this the window covered the brand logos at these widths (scripts/hero-check.mjs holds it). */
+@media (min-width:768px) and (max-width:1023px){
+  body:has(.hero.l10){--ov:40px}
+  body .hero.l10 .hbot{bottom:calc(28px + var(--ov) + 12px)!important}
+  body .hero.l10 .hl{bottom:calc(150px + var(--ov) + 12px)!important}
+}

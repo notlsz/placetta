@@ -542,6 +542,7 @@ function paintApp(){
     const p = document.getElementById("ap"+k); if (p && p.dataset.s !== s){ p.dataset.s = s; p.className = "sp-sx "+s; p.textContent = t("st."+s); } });
   document.getElementById("appCount").textContent = lang === "zh" ? `${t("app.done")} ${done}/8` : `${done} of 8 ${t("app.done")}`;
   document.getElementById("appProg").style.width = (done / PLAN.length * 100) + "%";
+  if (card) card.classList.toggle("all", done === PLAN.length);   // land10e: Odelia closes the plan once every row is approved
   paintSteps();
 }
 function vLoop(ts){
@@ -2383,6 +2384,8 @@ addEventListener("resize", fitTable);
 // land10d: each partner card says what the partner does, once; the shared second sentence is gone
 Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people."});
 Object.assign(T.zh, {"pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。"});
+Object.assign(T.en, {"app.fin": "All 8 are approved. Your projected opening is March 2027. I track every renewal from here."});
+Object.assign(T.zh, {"app.fin": "8 项全部获批。预计 2027 年 3 月开业。此后的每一次续期，都由我来跟进。"});
 applyAll(); fitTable(); bindCounters(); setPlay(vPlaying); onScroll(); requestAnimationFrame(vLoop); updateResume(); startScene(); renderMap();
 (function signedIn(){
   // Someone already signed in to the app on this site sees "Open app" instead of "Log in".

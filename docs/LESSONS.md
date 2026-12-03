@@ -1336,3 +1336,16 @@ from a still screenshot.
 **Rule.** A rebuild keeps the founder's signature pieces (hero video, brand marquee, partners section) unless he says
 to drop one; improve around them, and name them as kept in the summary. Before saying what a part of the page does or
 doesn't do, open it in a browser and watch it. `npm run test:seo` holds the three keeps on both landing pages.
+
+## 2026-12-03: the sample plan's window covered the brand logos on tablets
+
+**What happened.** To put the product on the first screen I pulled the sample plan's window up into the hero's lower
+edge. It was right on laptops and phones. Between 768 and 1023 wide the window sat on top of the brand logos, and the
+preview went to the founder that way.
+
+**Why.** The hero has a third layout at those widths: its words and brand row are pinned to its lower edge, not
+stacked. I looked at the first screen at 1280, 1440, 1920 and 375, and at 768 only as a shrunken full-page strip.
+
+**Rule.** Anything that moves into or out of the hero is measured, not eyeballed, at every width in
+`scripts/hero-check.mjs`, tablets included; the check now fails when the window comes within 12px of the hero's last
+line. A first-screen change gets a first-screen screenshot at 768 too, at full size.
