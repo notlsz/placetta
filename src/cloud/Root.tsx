@@ -64,10 +64,6 @@ function Frame({ lang, setLang, children }: { lang: Lang; setLang: (l: Lang) => 
         </div>
       </header>
       <main className="gate-main">{children}</main>
-      <footer className="gate-foot">
-        {LEGAL.filter(x => x.id !== "ai").map(x => <button key={x.id} type="button" onClick={() => setDoc(x.id)}>{x.title[lang]}</button>)}
-        <a href="mailto:support@placetta.com">support@placetta.com</a>
-      </footer>
       {d && (
         <div className="scrim" onMouseDown={e => { if (e.target === e.currentTarget) setDoc(null); }}>
           <div className="modal wide" role="dialog" aria-modal="true" aria-label={d.title[lang]}>
@@ -401,9 +397,7 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
           <a href={HELP_URL} target={api.PREVIEW ? "_blank" : undefined} rel="noopener">{L(B("Need help signing in?", "登录遇到问题？"))}</a>
         </div>
       )}
-      {api.PREVIEW && <p className="gate-preview">{step === "phonecode" ? L(B("No text is sent here. The code is 123456.", "这里不会发送短信，验证码是 123456。")) : step === "code"
-        ? L(B("No email is sent here. The code is 123456.", "这里不会发送邮件，验证码是 123456。"))
-        : L(B("Accounts here are kept in this browser. Any email and password work; an @placetta.com email signs you in as the Placetta filing team.", "这里的账户保存在此浏览器中。任意邮箱和密码都可以；使用 @placetta.com 邮箱会以快哉申报团队身份登录。"))}</p>}
+      {api.PREVIEW && (step === "phonecode" || step === "code") && <p className="gate-preview">{step === "phonecode" ? L(B("No text is sent here. The code is 123456.", "这里不会发送短信，验证码是 123456。")) : L(B("No email is sent here. The code is 123456.", "这里不会发送邮件，验证码是 123456。"))}</p>}
     </div>
   );
 }
@@ -583,7 +577,7 @@ function Onboard({ lang, email, agreedAtSignup = false, note, onCreated, onCance
     const city = parsed?.city ?? placeNow.replace(/,.*$/, "").trim();
     const state = parsed?.state ?? f.state;
     if (!what) { setErr(L(B("Say what you're opening, like \"milk tea shop\" or \"packaging factory\".", "请说明您要开办什么业务，例如“奶茶店”或“包装工厂”。"))); return null; }
-    if (!city || !state) { setErr(L(B("Add the city and state, like Flushing, NY.", "请填写城市和州，例如 Flushing, NY。"))); return null; }
+    if (!city || !state) { setErr(L(B("Add the city and state, like Flushing, NY, or the city and country, like Paris, France.", "请填写城市和州，例如 Flushing, NY；或城市和国家，例如 法国巴黎。"))); return null; }
     if (!agree) { setErr(L(B("Check the box to agree to the Terms of Service and Privacy Policy.", "请勾选同意《服务条款》和隐私政策。"))); return null; }
     return { city, state };
   };

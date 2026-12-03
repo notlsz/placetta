@@ -274,6 +274,41 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   check(`${html.length} pages that use the fonts link /fonts/fonts.css`, !unlinked.length, unlinked.slice(0, 10).join(", "));
 });
 
+// The page's own plan (2026-12-03): the hero box answers on the page from site/guides/plan/. The landing pages carry
+// the window it fills, the ready plans and the four commitments, and every city the list names has its file, with
+// both languages on every filing and a guide answer for every kind it offers.
+group("the landing answers on the page, from the guides' own files", () => {
+  for (const f of ["site/index.html", "site/zh.html"]) {
+    const h = read(f);
+    check(`${f}: the visitor's plan window`, h.includes('id="mnApp"') && h.includes('id="mnBody"'));
+    check(`${f}: ready plans`, h.includes('id="ready"') && h.includes('id="rdG"'));
+    check(`${f}: the four commitments`, h.includes('id="commitments"'));
+  }
+  const idx = JSON.parse(read("site/guides/plan/index.json"));
+  check("plan/index.json lists the cities, the kinds and at least three ready plans", idx.cities.length >= 100 && idx.kinds.length >= 12 && idx.ready.length >= 3, `${idx.cities.length} cities, ${idx.kinds.length} kinds, ${idx.ready.length} ready`);
+  let bad = [];
+  for (const c of idx.cities) {
+    let d; try { d = JSON.parse(read(`site/guides/plan/${c[0]}.json`)); } catch { bad.push(`${c[0]}: no file`); continue; }
+    if (!Array.isArray(d.f) || d.f.some(r => r.length !== 6 || r.some(x => typeof x !== "string" || !x))) bad.push(`${c[0]}: a filing lacks a name, an agency or a fee in one language`);
+    for (const [k, g] of Object.entries(d.g)) if (!g.a?.[0] || !g.a?.[1] || !g.f?.length || g.f.some(n => !d.f[n]) || !idx.kinds.some(x => x[0] === k)) bad.push(`${c[0]}/${k}`);
+    if (c[4].some(n => !d.g[idx.kinds[n]?.[0]])) bad.push(`${c[0]}: the list offers a kind its file lacks`);
+  }
+  check("every city's plan file is whole, in both languages", !bad.length, bad.slice(0, 5).join("; "));
+  check("every ready plan exists", idx.ready.every(r => idx.cities.some(c => c[0] === r[0]) && idx.kinds.some(k => k[0] === r[1])));
+});
+
+// The founder's keeps (2026-12-03): a rebuild that dropped the hero video, the brand marquee and the partners section was
+// rejected. Both landing pages carry all three, and the sample plan is the first thing after the hero.
+group("the landing keeps its video hero, brand marquee and partners section", () => {
+  for (const f of ["site/index.html", "site/zh.html"]) {
+    const h = read(f);
+    check(`${f}: hero video`, h.includes('id="hVid"'));
+    check(`${f}: brand marquee`, h.includes('id="mqt"'));
+    check(`${f}: partners section`, h.includes('id="partners"'));
+    check(`${f}: the sample plan comes right after the hero`, h.indexOf('id="spCard"') > 0 && h.indexOf('id="spCard"') < h.indexOf('id="crew"'));
+  }
+});
+
 // People's photos can't be saved, dragged, copied or opened in a new tab (founder, 2026-11-01 and 2026-12-02): on the
 // landing page and the customers page they are never <img> elements, and each page stops the menu and the drag.
 group("people's photos can't be saved or opened", () => {

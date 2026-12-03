@@ -7,6 +7,7 @@ import type { ModuleQuote } from "../modules.ts";
 import type { LicenseQuote, RejectionReason, SIMPLE, SimpleItem } from "../pricing.ts";
 import { readSSE } from "../../supabase/functions/_shared/stream.ts";
 import { tempChat } from "../odeliaMemory/tempChat";
+import { storageName } from "../storageKey";
 import { humanToken, isCaptchaError } from "./human";
 import { planLink, withoutLink } from "./link";
 import type { Pushed } from "./runFeed";
@@ -613,11 +614,18 @@ export async function licenseSeen(filingId: string): Promise<void> {
 
 /* ------------------------------ documents ------------------------------ */
 
-const safeName = (n: string) => n.replace(/[^\w.\- ()一-鿿]+/g, "_").slice(-120) || "file";
+/** What a person reads when the storage refuses a file: never its raw answer, which names the key (the workspace's id
+ *  and the path) and says nothing they can act on. The raw answer goes to the console for whoever is debugging. */
+const uploadFailed = (name: string, raw: string): ApiError => {
+  console.warn("upload failed:", raw);
+  const big = /too large|exceed|maximum allowed size|payload/i.test(raw), short = name.length > 60 ? name.slice(0, 57) + "..." : name;
+  return big ? err("upload", `${short} is too large to upload. Send a smaller copy.`, `${short} 文件过大，无法上传。请换一个较小的版本。`)
+    : err("upload", `Couldn't upload ${short}. Try again.`, `${short} 上传失败，请重试。`);
+};
 export async function uploadDoc(ws: string, file: File, appId?: string): Promise<DocRow> {
-  const path = `${ws}/${crypto.randomUUID()}/${safeName(file.name)}`;
+  const path = `${ws}/${crypto.randomUUID()}/${storageName(file.name)}`;
   const up = await supabase().storage.from("documents").upload(path, file, { contentType: file.type || undefined, upsert: false });
-  if (up.error) throw err("upload", up.error.message);
+  if (up.error) throw uploadFailed(file.name, up.error.message);
   const { data, error } = await supabase().from("documents").insert({ workspace_id: ws, app_id: appId ?? null, name: file.name.slice(0, 200), path, size: file.size, mime: file.type || null, source: "customer" }).select("*").single();
   if (error) throw fromPg(error);
   return data as DocRow;
@@ -856,7 +864,7 @@ export async function answerPerson(id: string, reply: string) {
 export const teamFiling = (ws: string, filingId: string, action: "team_approve" | "take_over") => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action });
 /** Upload the filled official form for a filing before it's approved, so its path can go in the frozen payload. */
 export async function uploadForm(ws: string, appId: string, name: string, bytes: Blob): Promise<string> {
-  const path = `${ws}/filings/${appId}-${Date.now()}-${name.replace(/[^\w.-]+/g, "_")}`;
+  const path = `${ws}/filings/${appId}-${Date.now()}-${storageName(name)}`;
   const up = await supabase().storage.from("documents").upload(path, bytes, { contentType: "application/pdf", upsert: false });
   if (up.error) throw err("upload_failed", "Couldn't save the filled form. Try again.");
   const { error } = await supabase().from("documents").insert({ workspace_id: ws, app_id: appId, name, path, size: bytes.size, mime: "application/pdf", source: "agent" });
@@ -1265,9 +1273,9 @@ export async function addTeamMinutes(id: string, minutes: number): Promise<{ min
   return data as { minutes: number; budget: number; tier: string; over: boolean };
 }
 export async function uploadReceipt(f: QueueRow, file: File): Promise<string> {
-  const path = `${f.workspace_id}/receipts/${f.id}/${safeName(file.name)}`;
+  const path = `${f.workspace_id}/receipts/${f.id}/${storageName(file.name)}`;
   const up = await supabase().storage.from("documents").upload(path, file, { upsert: true, contentType: file.type || undefined });
-  if (up.error) throw err("upload", up.error.message);
+  if (up.error) throw uploadFailed(file.name, up.error.message);
   const { error } = await supabase().from("documents").insert({ workspace_id: f.workspace_id, app_id: f.app_id, filing_id: f.id, name: file.name.slice(0, 200), path, size: file.size, mime: file.type || null, source: "agency" });
   if (error && !/duplicate/i.test(error.message)) throw fromPg(error);
   await updateFiling(f.id, { receipt_path: path });
