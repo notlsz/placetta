@@ -1297,6 +1297,10 @@ them and left what each page shows first, and how many things compete with it, e
 ours. Change the composition (what is first, what is removed, what moves low) before the paint. Score from the
 screenshot beside theirs, never from the diff.
 
+Same day, again: after the composition pass I scored Home 9.5 and the rest 9. Asked to score against Anthropic and
+OpenAI, the honest numbers were 7.5 overall and 6 for By store. I had scored against where the pages started. A score
+is always against theirs, screen by screen, with what holds each one back written beside it.
+
 ## 2026-12-03: a register the business keeps was put up as "Approve & file"
 
 **What happened.** With the full Hong Kong library in, the walk's Hong Kong restaurant failed: "Keep a significant

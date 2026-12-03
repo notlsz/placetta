@@ -49,7 +49,7 @@ function homeNextTests(ok: Ok) {
     ok(count(h, /data-do-next=/g) === 1 && !h.includes("hm-calm"), `${lang}: one "Do this next" card, no calm state`);
     ok(h.includes(lang === "en" ? "Do this next" : "下一步"), `${lang}: the card is labeled`);
     // one thing at a time (Dec 3): no list after the card, only a line with how many are left and that Odelia does the rest
-    ok(!h.includes("hm-needs") && count(h, /class="hm-after"/g) === 1 && h.includes(lang === "en" ? "Odelia is doing everything else." : "其余的事 Odelia 都在办。"), `${lang}: one step on screen, the rest counted in one line`);
+    ok(!h.includes("hm-needs") && count(h, /class="hm-after"/g) === 1 && h.includes(lang === "en" ? "one at a time." : "一次一步。") && h.includes("hm-now-b"), `${lang}: one step on screen, the rest counted in one line, and what Odelia is on shown beside it`);
     ok(!h.includes("hm-ideas"), `${lang}: no ideas competing with the one step`);
     ok(!/[·•]/.test(words(h)), `${lang}: no bullet or dot separators`);
     ok(!/(^|[^\d.,:$])0\d/.test(words(h)), `${lang}: no leading zeros`);

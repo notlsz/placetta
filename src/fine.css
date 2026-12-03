@@ -223,3 +223,84 @@ dl.wm-stats dt { font-size: 14.5px; line-height: 22px; color: var(--ink2); white
 /* a filled button says what it does; it needs no arrow, and it is never taller than the line it ends */
 .pill.ink > i:has(svg) { display: none; }
 .job .pill.ink, .panel .job .pill.ink.sm { height: 40px; padding: 0 18px; font-size: 14.5px; font-weight: 500; }
+
+
+/* ==================================================================================================================
+   Part three. Scored honestly against Claude's and ChatGPT's own screens the pages came to 7.5, not 9. Three things
+   separated every one of them from theirs, and this part removes each:
+     1. black is for the page's one action. A chosen filter, a chosen country, a job's button in a list of jobs are
+        quiet: a soft fill or an outline
+     2. a status is a dot and a word. No filled pills, no tinted blocks
+     3. a row is two lines
+   and Home has one axis: everything on it is centred.
+   ================================================================================================================== */
+
+/* ---- 1. black for the one action ---- */
+.rv-chip[aria-pressed="true"] { background: rgba(var(--e), .07); color: var(--ink); box-shadow: none; }
+div.wm-places > button[aria-pressed="true"] { background: rgba(var(--e), .07); color: var(--ink); box-shadow: none; }
+div.wm-places > button[aria-pressed="true"] em { color: var(--ink3); }
+.page.odelia :is(.job, .pb, .kid) .sbtn.ink, .page.odelia .wl .sbtn.ink { background: var(--card); box-shadow: var(--hair); color: var(--ink); }
+.page.odelia :is(.job, .pb, .kid) .sbtn.ink:hover:not(:disabled) { background: var(--mist); }
+/* a switch is the outline family: paper track, one fine line, the chosen side a soft fill */
+.seg, .seg.sm, nav.seg { background: var(--card); box-shadow: var(--hair); }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"], .seg a[aria-selected="true"], .seg a[aria-current="page"] { background: rgba(var(--e), .07); color: var(--ink); box-shadow: none; }
+
+/* ---- 2. a status is a dot and a word ---- */
+:is(.job-s, .kid-s), :is(.job-s, .kid-s):is(.waiting, .running, .done, .stopped, .away, .queued) {
+  display: inline-flex; align-items: center; gap: 7px; padding: 0; border-radius: 0; background: none; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--ink2);
+}
+:is(.job-s, .kid-s)::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+:is(.job-s, .kid-s).waiting::before { background: var(--warm-dot, #B8791F); }
+:is(.job-s, .kid-s):is(.done, .stopped, .queued)::before { background: rgba(var(--e), .28); }
+.job-need, .job-need.away { margin: 10px 0 0; padding: 0; border-radius: 0; background: none; color: var(--ink2); }
+.job-need b { font-weight: 500; }
+/* By store and Headquarters: a cell is a status and a name on paper; its tick box appears when you reach for it */
+.rv-c .rv-cell, .rv-c:is(.s-approved, .s-missing, .s-expiring, .s-lapsed) .rv-cell { background: none; box-shadow: none; }
+.rv-c .rv-cell:hover, .rv-c .rv-cell:focus-visible { background: rgba(var(--e), .04); }
+@media (hover: hover) {
+  .rv-t .rv-foot .rv-pick, .rv-t thead input[type="checkbox"], .rv-t .rv-sname > input { opacity: 0; transition: opacity .12s; }
+  .rv-t :is(td, th):hover :is(.rv-pick, input[type="checkbox"]), .rv-t input:is(:checked, :focus-visible), .rv:has(input:checked) .rv-t input { opacity: 1; }
+}
+.rv-r :is(.rv-s, th) { box-shadow: none; }
+
+/* ---- 3. a row is two lines ---- */
+@media (min-width: 860px) {
+  /* Licenses: who has it sits on the agency's line, at its end */
+  .page.permits .apps-t .tr.row .c-name { grid-template-columns: auto 1fr; column-gap: 14px; }
+  .page.permits .apps-t .tr.row .c-name > b { grid-column: 1 / -1; }
+  .page.permits .apps-t .tr.row .c-name > small:not(.c-team) { grid-column: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .page.permits .apps-t .tr.row .c-name > .c-team { grid-column: 2; grid-row: 2; align-self: center; justify-self: start; margin: 0; flex-wrap: nowrap; white-space: nowrap; }
+}
+/* Documents: name, then size, kind, age and the license it belongs to, on one line; the kind tag is a word, not a tile */
+.page.permits .files.grid > .file .fmeta { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: baseline; }
+.page.permits .files.grid > .file .fmeta > b { grid-column: 1 / -1; font-weight: 500; }
+.page.permits .files.grid > .file .fmeta > .fapp { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink3); }
+.page.permits .files.grid > .file .ftile { width: 36px; height: 36px; border-radius: 0; background: none; box-shadow: none; font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--ink3); }
+@media (max-width: 640px) { .page.permits .files.grid > .file .fmeta { display: flex; } }
+/* Stores: a store is its name and one line about it; what is due shows at the row's end */
+.store-rows .store-row .sr-tx > .sr-step { display: none; }
+/* Playbooks: a menu of jobs, one a row, not a grid of cards */
+.pb-jobs .pb-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.page.odelia .pb-jobs .pb-list > li.pb.job { padding: 14px 0; border-radius: 0; background: none; box-shadow: none; }
+.pb-jobs .pb.job .job-back { display: none; }
+.pb-jobs .pb.job .pb-d { margin: 2px 0 0; max-width: 62ch; }
+.pb-jobs .pb.job .pb-m { margin: 2px 0 0; padding: 0; }
+
+/* ---- Home: one axis ---- */
+.page.home.simple-home > .dtn { align-items: center; text-align: center; }
+@media (min-width: 641px) { .page.home.simple-home > .dtn { padding: 36px 32px 32px; } }
+.page.home.simple-home > .dtn .dtn-act { justify-content: center; }
+.page.home.simple-home .hm-segs, .page.home.simple-home .hm-goal-bar { align-self: center; width: min(360px, 100%); }
+.page.home.simple-home .hm-goal { text-align: center; color: var(--ink3); }
+.page.home.simple-home > .win { justify-content: center; text-align: center; }
+.page.home.simple-home > .win .win-tx { flex: 0 1 auto; display: block; }
+.page.home.simple-home > .hm-hi.part-now { justify-content: center; }
+.page.home.simple-home > .part-now .hm-hi-tx { flex: 0 1 auto; justify-content: center; }
+.page.home.simple-home > .part-now .hm-now-pop { left: 0; right: 0; margin-inline: auto; text-align: left; }
+
+/* on a phone a switch with four choices would stack into a box: there each choice is its own chip, and they wrap */
+@media (max-width: 640px) {
+  .tab-bar > .seg { gap: 6px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .tab-bar > .seg button { box-shadow: var(--hair); background: var(--card); }
+  .tab-bar > .seg button[aria-pressed="true"], .tab-bar > .seg button[aria-selected="true"] { background: rgba(var(--e), .07); box-shadow: none; }
+}
