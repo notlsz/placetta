@@ -57,4 +57,5 @@ In: mainland brands stepping out, foreign brands stepping into the Greater Bay A
 
 ## Log
 
+- 2026-12-03: an account can now start in Hong Kong from the first screen or a first text ("Opening a restaurant in Hong Kong", "我想在香港開火鍋店"), and the nightly walk holds one. The plan is the three steps the registry already had (incorporation, business registration, the restaurant licence); the restaurant licence is handed in at FEHD by the owner. Still out of the plan: the food factory, bakery and liquor licences the licence library quotes (docs/FLOW-RUNS.md, open work).
 - 2026-12-03: file created for the founder's build-out (REVENUE.md section 5.4). Facts marked † are unverified.

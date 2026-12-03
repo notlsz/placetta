@@ -559,6 +559,9 @@ export function Overview() {
         </p>
       )}
 
+      {/* what Odelia is doing right now: one quiet line under the one step, never above it */}
+      {!CLASSIC_HOME && <HomeNow hi="" now={now} part="now" />}
+
       {/* under the one thing to do: the four things an owner comes here to start */}
       {!CLASSIC_HOME && <HomeStart />}
 
@@ -698,7 +701,7 @@ function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need
   return (
     <header className="hm-hello">
       {/* her greeting, and beside it what she is doing right now (src/HomeNow.tsx) */}
-      <HomeNow hi={hi} now={now} />
+      <HomeNow hi={hi} now={now} part="hi" />
       <h1>{head}{split && <em>{b(split)}</em>}</h1>
       <p className="hm-goal">{sub}</p>
       {/* one mark per license (Paul Smith): approved ones in seal blue, the ones with the agency breathing, the rest
@@ -1311,7 +1314,7 @@ export function FindLicenses({ result, live }: { result: { what: string; where: 
   const examples: [string, string][] = lang === "zh" ? [["奶茶店", "加州圣何塞"], ["奶茶店", "加州弗里蒙特"], ["美发店", "加州奥克兰"]] : [["Milk tea shop", "San Jose, CA"], ["Milk tea shop", "Fremont, CA"], ["Hair salon", "Oakland, CA"]];
   const isFremont = !!result && /fremont|弗里蒙特/i.test(result.where);
   return (
-    <div className="page">
+    <div className="page find">
       <a className="back" href={hrefOf("permits")} onClick={e => { if (!plainClick(e)) return; e.preventDefault(); nav("permits"); }}><I.chevR />{t("nav_apps")}</a>
       <PageHead title={t("nav_find")} sub={t("fd_sub")} />
       <form className="matcher" onSubmit={e => { e.preventDefault(); go(); }}>

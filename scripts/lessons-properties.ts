@@ -19,7 +19,8 @@ import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
 import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
-import { readLine, CITIES, SELLS, KINDS } from "../src/plan/line";
+import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
+import { simp } from "../src/zhFold";
 import { standing } from "../src/feed";
 import { todos } from "../src/doNext";
 import { ideas } from "../src/ideas.ts";
@@ -411,6 +412,38 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       const p = f.renewsProof!, c = renewalCycle(f.renews?.en), zh = renewalCycle(f.renews?.zh);
       return (!!f.renews?.en && !!f.renews.zh && agencyUrlOk(p.read) && /^https:\/\//.test(p.read) && p.quote.trim().split(/\s+/).length < 25 && /^\d{4}-\d{2}-\d{2}$/.test(p.checked)
         && !!proofCurrent(p, today) && JSON.stringify(c) === JSON.stringify(zh)) || `${f.id}: its renewal sentence isn't current at ${p.read}, or the two languages give different cycles`; });
+    // Dec 3: "make it also work in hong kong, macau, shenzhen, shanghai". Sign-up read a place only when it ended in a US
+    // state, so the four could not start an account, "Macau, MO" was planned as a town in Missouri, and a 火鍋店 written
+    // in Traditional characters was a shop with no food licence. Each place reads in English, Simplified and
+    // Traditional, alone or in a line, and every licence in its plan is that place's own; a cuisine is not a place.
+    {
+      const PLACES: [string, string, string, string[], string[]][] = [
+        ["Hong Kong", "Hong Kong SAR", "HK", ["Hong Kong", "hong kong", "Kowloon, Hong Kong", "香港", "香港九龙", "九龍"], ["Opening a restaurant in Hong Kong", "milk tea shop in Kowloon, Hong Kong", "我想在香港開火鍋店", "在香港开奶茶店", "奶茶店，香港"]],
+        ["Macau", "Macau SAR", "MAC", ["Macau", "Macao", "Macau, MO", "Macau SAR", "Taipa, Macau", "澳门", "澳門"], ["Milk tea shop in Macau", "Bakery in Macau, MO", "在澳門開奶茶店", "在澳门开餐厅", "餐廳，澳門"]],
+        ["Shenzhen", "China", "CN", ["Shenzhen", "Shenzhen, Guangdong", "Nanshan, Shenzhen", "Shenzhen, China", "深圳", "深圳市"], ["Coffee shop in Shenzhen", "在深圳开奶茶店", "我想在深圳开餐厅", "Restaurant in Shenzhen, China"]],
+        ["Shanghai", "China", "CN", ["Shanghai", "Shanghai, China", "Jing'an, Shanghai", "上海", "上海市"], ["Restaurant in Shanghai", "在上海开火锅店", "我想在上海开一家奶茶店", "Bakery in Shanghai, China"]],
+      ];
+      const own = (city: string, state: string, code: string, what: string) => {
+        const apps = firstWorkspace({ what, city, state, lang: "en", notFormed: true, months: 3 }).state.apps;
+        const other = apps.filter(a => { const wh = a.official ? FORMS.find(f => f.id === a.official)?.where ?? "" : ""; return !a.official || !(wh === code || wh.startsWith(code + "-")); });
+        return apps.length >= 3 && other.length === 0 && worldPlaces(`${city}, ${state}`).country?.code === code ? "" : `${apps.length} licences, not its own: ${other.map(a => a.official ?? a.name.en).join(", ")}`;
+      };
+      forEvery("sign-up abroad: Hong Kong, Macau, Shenzhen and Shanghai read as a place in English, Simplified and Traditional, and the plan is that place's own", PLACES.flatMap(([city, state, code, names]) => names.map(n => [n, city, state, code] as const)), ([n, city, state, code]) => {
+        const p = parsePlace(n), bad = p ? own(p.city, p.state, code, "Restaurant") : "not read";
+        return (p?.city === city && p.state === state && !bad) || `${n}: ${JSON.stringify(p)} ${bad}`; });
+      forEvery("sign-up abroad: a line that says the business is in one of the four starts an account there, with a food licence for a food business", PLACES.flatMap(([city, state, code, , lines]) => lines.map(l => [l, city, state, code] as const)), ([l, city, state, code]) => {
+        const r = readStart(l), bad = r ? own(r.city, r.state, code, r.what) : "not read";
+        const food = r ? firstWorkspace({ what: r.what, city: r.city, state: r.state, lang: r.lang, months: 3 }).state.apps.some(a => /food|restaurant|食|餐/i.test(a.name.en + a.name.zh)) : false;
+        return (r?.city === city && r.state === state && !!r.whereZh && !bad && food) || `${l}: ${JSON.stringify(r)} ${bad}${food ? "" : " (no food licence)"}`; });
+      forEvery("sign-up abroad: a cuisine or a US town is not one of the four (Hong Kong style cafe, 上海菜馆, Shanghai, WV, St. Louis, MO)",
+        [["Hong Kong style cafe in Flushing, NY", "Flushing, NY"], ["Shanghai dumpling restaurant in Houston TX", "Houston, TX"], ["Shanghai noodle shop in Dayton, OH", "Dayton, OH"], ["上海菜馆，纽约法拉盛", "Flushing, NY"], ["港式茶餐厅，洛杉矶", "Los Angeles, CA"],
+          ["Hong Kong style cafe", null], ["上海菜馆", null], ["a Shanghai dumpling shop", null], ["Milk tea shop in Macon, MO", "Macon, MO"], ["Bakery in St. Louis, MO", "St. Louis, MO"], ["Restaurant in Shanghai, WV", "Shanghai, WV"]] as [string, string | null][], ([l, want]) => {
+          const r = readStart(l), p = parsePlace(l);
+          return ((r?.where ?? null) === want && (want !== null || p === null)) || `${l}: read as ${r?.where ?? "nothing"}${p ? `, as a place ${p.city}, ${p.state}` : ""}`; });
+      forEvery("sign-up abroad: a business written in Traditional characters is the same business as in Simplified", [["火鍋店", "火锅店"], ["麵包店", "面包店"], ["餐廳", "餐厅"], ["茶飲店", "茶饮店"], ["進口食品", "进口食品"], ["傢俱店", "家具店"], ["倉庫", "仓库"], ["奶茶店", "奶茶店"]] as const, ([t, sm]) => {
+        const ids = (what: string) => firstWorkspace({ what, city: "Hong Kong", state: "Hong Kong SAR", lang: "zh", months: 3 }).state.apps.map(a => a.official).join(",");
+        return (simp(t) === sm && simp(sm) === sm && ids(t) === ids(sm)) || `${t}: ${simp(t)} gets ${ids(t)}, ${sm} gets ${ids(sm)}`; });
+    }
     forEvery("agency hosts: a country's bare gov, gob or gouv domain counts, with or without www", ["gov.mo", "gov.kz", "gob.mx", "gouv.fr", "go.jp", "gov.hk"], d => (agencyUrlOk(`https://www.${d}/x`) && agencyUrlOk(`https://${d}/x`) && !agencyUrlOk(`https://not${d}/x`)) || d);
   }
   // Dec 2: the sample's scripted agent answered "we're hiring someone from another country" with the Fremont shop

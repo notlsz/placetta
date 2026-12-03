@@ -16,6 +16,8 @@ export type Country = { code: string; en: string; zh: string; currency: string; 
     claim; the pages say so, and a plan there still names whom Odelia confirms the rest with. */
 export type City = { code: string; country: string; state?: string; en: string; zh: string; aliases: string[]; guide?: boolean; page?: boolean };
 
+/** Macau as people write it: Macau, Macao, 澳门, 澳門. */
+export const MACAU = /\bmaca[uo]\b|澳门|澳門/i;
 export const COUNTRIES: Country[] = [
   { code: "US", en: "United States", zh: "美国", currency: "USD", names: /united states|\busa\b|\bu\.s\.|美国/i },
   { code: "CN", en: "China", zh: "中国", currency: "CNY", names: /\bchina\b|\bprc\b|中国|大陆|内地/i },
@@ -70,6 +72,9 @@ export const COUNTRIES: Country[] = [
   { code: "MA", en: "Morocco", zh: "摩洛哥", currency: "MAD", names: /\bmorocco\b|\bmaroc\b|摩洛哥/i },
   // added for the expansion cities of 2026-10-23 (src/forms/expansion.ts): neither code is a US state's
   { code: "HK", en: "Hong Kong", zh: "中国香港", currency: "HKD", names: /\bhong kong\b|香港/i },
+  // Macau (src/forms/macau.ts, 2026-12-03). Its ISO code is MO, which is Missouri's here, so its code is the three-letter
+  // one: a shop in Macau was planned with Missouri's sales tax license until then.
+  { code: "MAC", en: "Macau", zh: "中国澳门", currency: "MOP", names: MACAU },
   { code: "AU", en: "Australia", zh: "澳大利亚", currency: "AUD", names: /\baustralia\b|澳大利亚|澳洲/i },
   { code: "NZ", en: "New Zealand", zh: "新西兰", currency: "NZD", names: /new zealand|新西兰/i },
   { code: "JP", en: "Japan", zh: "日本", currency: "JPY", names: /\bjapan\b|日本/i },
@@ -120,6 +125,7 @@ export const CITIES: City[] = [
   c("KE-NBO", "KE", "Nairobi", "内罗毕", ["nairobi", "内罗毕"], true),
   /* Hong Kong and Australia (src/forms/expansion.ts): each Australian city's state is its code ("AU-NSW", "AU-VIC") */
   c("HK-HKG", "HK", "Hong Kong", "香港", ["hong kong", "香港", "kowloon", "九龙", "tsim sha tsui", "尖沙咀", "causeway bay", "铜锣湾"]),
+  c("MAC-MAC", "MAC", "Macau", "澳门", ["macau", "macao", "澳门", "澳門", "taipa", "氹仔", "cotai", "路氹", "coloane", "路环", "路環"], false),
   c("AU-SYD", "AU", "Sydney", "悉尼", ["sydney, nsw", "sydney, new south wales", "sydney, australia", "sydney nsw", "sydney", "悉尼"], true, "AU-NSW"),
   c("AU-MEL", "AU", "Melbourne", "墨尔本", ["melbourne, vic", "melbourne, victoria", "melbourne, australia", "melbourne vic", "melbourne", "墨尔本"], true, "AU-VIC"),
   c("NZ-AKL", "NZ", "Auckland", "奥克兰", ["auckland", "奥克兰"]),
@@ -514,7 +520,8 @@ export function worldPlaces(place: string): Place {
   // an address that names a US state is in the US, so a city abroad that shares its name (Alexandria, VA) doesn't match
   // (any state's postal code after a comma counts: "Florence-Firestone, CA" is in Los Angeles County, not Italy, and
   // "West Jordan, UT" is in Utah, not Jordan)
-  const usState = STATES.some(s => s.names.test(where)) || US_STATE_CODE.test(where) || /,\s*(ca|tx|ny)\.?(\s+\d{5}(-\d{4})?)?\s*$|\b(california|texas)\b/i.test(where);
+  // "Macau, MO" is Macau: MO is its own code, and no US state's city carries its name
+  const usState = MACAU.test(where) ? false : STATES.some(s => s.names.test(where)) || US_STATE_CODE.test(where) || /,\s*(ca|tx|ny)\.?(\s+\d{5}(-\d{4})?)?\s*$|\b(california|texas)\b/i.test(where);
   // a full US address names its city second to last ("…, Arcadia, CA 91007"): that city first, then any alias
   const parts = w.split(",").map(s => s.trim()), named = parts.length >= 2 ? parts[parts.length - 2] : "";
   const lastSt = /^([a-z]{2})(\s+\d{5}(-\d{4})?)?$/.exec(parts[parts.length - 1] ?? "")?.[1]?.toUpperCase();
@@ -531,7 +538,7 @@ export function worldPlaces(place: string): Place {
   if (country) codes.push(country.code);
   if (country && EU_MEMBERS.includes(country.code)) codes.push("EU");
   if (city?.state) codes.push(city.state);
-  for (const s of STATES) if (s.names.test(where) && !codes.includes(s.code)) codes.push(s.code);
+  for (const s of STATES) if (s.names.test(where) && !codes.includes(s.code) && !(s.code === "MO" && country?.code === "MAC")) codes.push(s.code);
   if (city) codes.push(city.code);
   return { codes, country, city, known: !!city?.guide };
 }
