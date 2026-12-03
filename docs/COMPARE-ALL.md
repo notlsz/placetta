@@ -534,13 +534,14 @@ What all five agree on, so it's demand and not taste:
 
 Where Placetta already stands: 2, 3 and 4 are built (approvals, SendHold, the separate checker, the audit trail);
 6 is built per store. Copied on Dec 3: **1, as Jobs** (src/roles.ts, shown on Odelia's Playbooks tab): Opening manager,
-Renewals manager, Inspection prep, Staff certificates, Agency mail desk, Fees and receipts. Each says what comes back
+Renewals manager, Inspection prep, Staff certificates, Agency mail desk, Visa desk, Fees and receipts. Each says what comes back
 and what waits for the owner's yes, and starts in one tap. Listed only because Odelia does them today.
 
 Not copied, and why:
 
-- **Visa desk, Lead finder, Rollout manager as Jobs.** Visas need the partner attorney (docs/growth/REVENUE.md 4.1);
-  the lead finder sells Placetta itself and isn't a customer's job; the rollout lives on Headquarters already.
+- **Lead finder, Rollout manager as Jobs.** The lead finder sells Placetta itself and isn't a customer's job; the
+  rollout lives on Headquarters already. (The visa desk was left out at first on the belief that US visas need an
+  attorney. They don't: the employer or worker files, docs/VISAS.md. It is the seventh Job since the same day.)
 - **Learn by demonstration.** "Teach Odelia a job" interviews the owner instead; watching a screen needs the cloud
   computer in the owner's hands, which isn't live.
 - **5, proof.** No customer has a time-to-done yet. The first approved filing is the number to publish.

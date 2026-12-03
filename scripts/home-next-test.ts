@@ -96,7 +96,7 @@ function licensesTests(ok: Ok) {
     ok(count(h, /class="tr row/g) === SAMPLE_WS.apps.length, `${lang}: every license is on the one list`, count(h, /class="tr row/g));
     ok(!h.includes(S.nav_filed[lang] + "<") && renderP("filed", lang) === h, `${lang}: no Filed tab; its old address opens the same list`);
   }
-  ok(ROLES.length >= 6 && new Set(ROLES.map(r => r.id)).size === ROLES.length, "six jobs, each its own");
+  ok(ROLES.length >= 7 && new Set(ROLES.map(r => r.id)).size === ROLES.length, "seven jobs, each its own");
   for (const r of ROLES) for (const lang of ["en", "zh"] as Lang[]) {
     const all = [r.name, r.does, r.back, r.asks, r.prompt].map(x => x[lang]);
     ok(all.every(x => x.trim().length > 3) && !all.some(x => /[·•—]/.test(x)), `${r.id} ${lang}: every line is written, with no dot separators or em dashes`);

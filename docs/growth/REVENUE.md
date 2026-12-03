@@ -66,9 +66,15 @@ Three roles. Each region in section 5 says which applies.
 Where a licensed profession must prepare, sign or file, Placetta partners: Odelia prepares the file, the professional
 reviews and signs for a per-filing fee. Examples with sources:
 
-- **US immigration**: only attorneys, accredited representatives and a few others may represent people before DHS
-  ([8 CFR 292.1](https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-292/section-292.1)). Every work and
-  travel visa Placetta sells in the US goes through a partner attorney.
+- **US immigration**: no attorney is needed to file. USCIS: "You may prepare and file your application or petition
+  with USCIS yourself" ([USCIS Q&A](https://webarchive.library.unt.edu/eot2008/20090508194953/http://www.uscis.gov/files/article/UPI_15oct08.pdf)),
+  and "You can always represent yourself before USCIS" ([USCIS brochure](https://uscis.gov/sites/default/files/document/brochures/UPIL%20Brochure_English.pdf)).
+  What is reserved is representing someone else: only attorneys and accredited representatives may do that
+  ([8 CFR 292.1](https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-292/section-292.1)). So Odelia
+  prepares the petition from the company's own facts, and the employer or the worker signs and files it as themselves.
+  Placetta never enters an appearance for a customer (no Form G-28). An attorney is an option the customer can add
+  for a hard case (a denial, a change of status), not a gate. Corrected 2026-12-03: this file first said every US visa
+  goes through a partner attorney, which the founder, who has filed his own, pointed out is wrong.
 - **Hong Kong**: acting as company secretary or providing company services as a business needs a TCSP licence; without
   one the fine is up to HK$100,000 and 6 months' prison ([Companies Registry](https://www.tcsp.cr.gov.hk/tcspls/portal/pamph/40/eng/TCSP_P2-e.pdf)).
   Practising CPA firms are exempt ([CR](https://www.cr.gov.hk/en/publications/docs/speech20181130_02-e.pdf)).
@@ -123,13 +129,13 @@ Miami and Orlando for liquor.
 | California liquor (type 47 etc.) | Priority general licences are capped by county and drawn by lottery | Application fee $19,840 (2026) ([ABC](https://www.abc.ca.gov/licensing/license-fees/application-fee-schedules)) |
 | Florida quota liquor | One new licence per 7,500 new county residents; 52 in the 2025 drawing ([Jimerson](https://www.jimersonfirm.com/blog/2025/09/floridas-2025-quota-license-lottery-opportunities-and-obligations-for-retailers/)) | Resale listings from about $195,000 to $630,000 ([BizBuySell](https://m.bizbuysell.com/florida/liquor-stores-for-sale/2/)); $10,750 fee on a new quota licence ([DBPR](https://www2.myfloridalicense.com/annual-quota-alcoholic-beverage-drawing/)) |
 | New York liquor (SLA) | Processing can run up to 36 weeks ([NYS LAP](https://ogs.ny.gov/system/files/documents/2024/10/nys-lap-2024_sla.pdf)) | Temporary permits take about 30 days and last 90 ([SLA](https://sla.ny.gov/get-license)) |
-| Work and travel visas | Required by every foreign brand's staff | Attorney or accredited representative required (section 4.1) |
+| Work and travel visas | Required by every foreign brand's staff | The employer or worker files; Odelia prepares (section 4.1) |
 
 **Gate**: anyone may file in most places; NYC DOB filing representatives and SF permit consultants register
-(markets/us.md). Visas through partner attorneys only.
+(markets/us.md). Visas: the employer or the worker files, Odelia prepares; no attorney required.
 
 **Partners**: permit expediters ($2,000 to $7,500 a restaurant today, markets/us.md) as channel and white-label
-customers; immigration boutiques as required signers; liquor licence brokers (Florida's resale market) and MTL
+customers; immigration boutiques as an optional add-on for hard cases; liquor licence brokers (Florida's resale market) and MTL
 consultants as channel.
 
 **Referrers**: franchisors, landlords, SelectUSA, state investment offices (markets/us.md), POS companies †.
@@ -270,7 +276,7 @@ company, plus service fees ([Kaizen CPA](https://www.kaizencpa.com/download/chin
 ## 6. What to do first (next 30 days)
 
 1. Price the per-store subscription in the US and test it on the next five customers (engine 1).
-2. Sign one partner of each kind: an immigration attorney (US visas), a TCSP or CPA firm (Hong Kong), a 代理记账 firm in
+2. Sign one partner of each kind: a licensed immigration firm for the UK, Canada, Australia and New Zealand (docs/VISAS.md), a TCSP or CPA firm (Hong Kong), a 代理记账 firm in
    Guangzhou or Shenzhen, a Macau notary.
 3. Offer the white-label Odelia to one flat-fee licensing firm in NYC.
 4. Ship the money-licence pages: US money transmitter, California and Florida liquor, Brazil payment institution, EU
@@ -279,6 +285,8 @@ company, plus service fees ([Kaizen CPA](https://www.kaizencpa.com/download/chin
 
 ## Log
 
+- 2026-12-03 (later): US visas corrected: no attorney is needed to file; the employer or worker files and Odelia
+  prepares. Lesson in docs/LESSONS.md.
 - 2026-12-03: file created. Research covered US liquor and money transmitter licences, EU passporting, Brazil payment
   institution rules, Hong Kong MSO, TCSP, restaurant and liquor licensing, Macau F&B and company formation, mainland
   food licensing, bookkeeping licensing, the telecom pilot and foreign-firm volumes by region. Score 8/10: sources are

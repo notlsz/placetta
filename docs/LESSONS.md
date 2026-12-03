@@ -1157,3 +1157,14 @@ He had to send the same request again with "keep going until it reaches a 9".
 **Rule.** When the score is under the bar and I can name what holds it back, fix those things in the same pass. Ask only
 when the fix changes a marketing claim, costs money, or can't be undone.
 
+## 2026-12-03: I told the founder US visas need an attorney. They don't
+
+**What happened.** I left a visa desk out of Odelia's Jobs and wrote in the revenue playbook that every US visa goes
+through a partner attorney, citing 8 CFR 292.1. The founder, who files his own, said that's wrong.
+
+**Why.** The rule I cited is about who may represent someone else before the agency. I read it as a rule about who may
+file. USCIS says in plain words that anyone may prepare and file their own petition.
+
+**Rule.** Before writing that a filing needs a licensed person, find the agency's own sentence on who may file for
+themselves. "Who may represent" and "who may file" are two questions; answer the second one, and quote it.
+
