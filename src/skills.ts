@@ -73,7 +73,7 @@ export const BUILTIN: Skill[] = [
 3. Sort the leads: first, agreements signed but not open (they need licenses now); second, operators with three or more open stores; third, the head office's development or franchise lead.
 4. A filing's lists are as of its fiscal year end, so say that some stores may have opened since.
 5. For each lead, draft_message a first email (English, and Chinese where the owner's name or the brand suggests it) that offers a free license plan for their exact address, names the price, and ends with the sender's address and a way to opt out. Email first; do not text a mobile number that has not opted in. Each message waits for approval.
-6. draft_document the lead list (brand, franchisee, stores, where, contact, source filing) so the owner can track who was contacted.`),
+6. save_leads every one (the filing's own address as its source, the signing or the store count as why now) so the owner tracks who was contacted on Work, Leads. Only when the owner asks for a file, draft_document the list too.`),
   P("agency-letters", B("Write to an agency", "致函政府机构"), B("Drafts letters, narratives and statements an agency asks for, in the agency's language, ready to approve and send.", "起草机构要求的信函、说明和声明，使用该机构的语言，待批准后发送。"),
     `1. Write in the agency's language (English for US agencies, Chinese for Chinese agencies, the local language elsewhere) with a translation for the person if it differs.
 2. Use the application's facts and cite the requirement it answers.

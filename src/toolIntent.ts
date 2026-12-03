@@ -7,7 +7,7 @@
 
 import type { Tool } from "./live";
 
-export type Group = "stores" | "inspections" | "documents" | "mail" | "routines" | "spending";
+export type Group = "stores" | "inspections" | "documents" | "mail" | "routines" | "spending" | "leads";
 export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegExp }> = {
   stores: {
     tools: ["add_store", "update_store", "remove_store", "replicate_store", "split_job", "plan_markets", "connected_locations", "company_profile"],
@@ -39,6 +39,12 @@ export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegE
     tools: ["request_purchase", "set_budgets", "get_income", "get_sales", "get_staff"],
     about: "buy something, spending budgets, income, sales and staff from the connected books and POS",
     words: /\b(buy|purchase|pay(ment)?|spend\w*|budgets?|income|sales|revenue|profit|staff|employees?|payroll|quickbooks|square|toast|pos)\b|购买|付款|支付|预算|收入|销售|营业额|员工|工资/i,
+  },
+  // src/leads.ts: finding customers through the events that make them buy and the industries next door
+  leads: {
+    tools: ["lead_playbook", "save_leads"],
+    about: "find customers, leads, buyers, resellers, franchisees or referral partners for the business, and keep the lead list",
+    words: /\b(leads?|prospects?|customers?|clients?|buyers?|resellers?|distributors?|franchisees?|referrals?|partners?|outreach|cold (e-?mail|call)\w*|sell (to|more)|who (should|can|do) (i|we) sell|grow (my|our) (sales|business)|more (sales|business|orders))\b|客户|线索|买家|获客|拓客|经销商|渠道|合作方|转介绍|找生意|订单/i,
   },
 };
 const IN_GROUP = new Map<string, Group>(Object.entries(GROUPS).flatMap(([g, x]) => x.tools.map(t => [t, g as Group] as const)));

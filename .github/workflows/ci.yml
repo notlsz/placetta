@@ -37,6 +37,8 @@ jobs:
       - name: Plain words in the interface
         run: node scripts/plain-words.mjs
       - run: npm run test:agent
+      # finding customers (src/leads.ts): the map, what a lead must have, both tools against a workspace
+      - run: npm run test:leads
       # the agent loop against a scripted model that misbehaves on purpose: approvals, made-up ids, planted
       # instructions, SSNs, remote channels, limits, racing runs, Chinese, every tool, model failover
       - run: npm run test:extreme

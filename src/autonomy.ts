@@ -34,7 +34,7 @@ export type Autonomy = "ask" | "usual" | "auto" | "plan" | "autopilot";
  *  Hands-off plus filing under the standing authorization). */
 export const handsOff = (m: Autonomy | undefined) => m === "auto" || m === "autopilot";
 /** What she does, as an owner thinks of it. A rule names one of these and, optionally, who or what it's about. */
-export type ActionKind = "contact" | "applications" | "filing" | "deadlines" | "calendar" | "stores" | "facts" | "documents" | "purchases" | "routines" | "playbooks" | "memory" | "settings" | "apps";
+export type ActionKind = "contact" | "applications" | "filing" | "deadlines" | "calendar" | "stores" | "facts" | "documents" | "purchases" | "routines" | "playbooks" | "leads" | "memory" | "settings" | "apps";
 export type OwnerRule = { id: string; kind: "allow" | "deny"; action: ActionKind; target?: string; label: Bi; at: string; by?: string; used?: number; last?: string };
 export type PlanState = { job: string; state: "waiting" | "approved"; at: string; by?: string };
 /** A change Odelia wanted to make under Ask me first: the tool, what she passed it, and what it does in plain words. */
@@ -73,7 +73,7 @@ export const DIAL: Autonomy[] = ["usual", "auto", "autopilot"];
 
 /** Reading and looking things up: never changes the workspace. */
 const READ = new Set(["find_official_forms", "plan_markets", "network_lessons", "skill_read", "memory_search", "search_past_chats", "show_licenses", "city_records", "check_progress",
-  "address_rules", "inspection_guide", "appeal_options", "visa_options", "license_rules", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "connected_locations", "company_profile"]);
+  "address_rules", "inspection_guide", "appeal_options", "visa_options", "license_rules", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "connected_locations", "company_profile", "lead_playbook"]);
 /** Her own plan and notes for a job, and handing a job's parts to the stores' bots (split_job): each store's bot then
  *  works under these same controls, so under Ask me first its changes wait on its own card. */
 const PLANNING = new Set(["set_plan", "hand_off", "split_job", "ask_specialist"]);
@@ -104,6 +104,8 @@ export const ACTIONS: Record<ActionKind, { label: Bi; tools: string[]; allowable
   purchases: { label: B("Ask to buy something", "申请购买"), tools: ["request_purchase", "set_budgets"], allowable: false },
   routines: { label: B("Set up routines", "设置例行任务"), tools: ["schedule_routine", "cancel_routine"], allowable: true },
   playbooks: { label: B("Save playbooks", "保存手册"), tools: ["skill_save"], allowable: true },
+  // src/leads.ts: adds businesses she found on the web to the lead list. It contacts no one; a message is "contact".
+  leads: { label: B("Save leads she finds", "保存找到的线索"), tools: ["save_leads"], allowable: true },
   memory: { label: B("Remember things about you", "记住关于您的信息"), tools: ["memory_save"], allowable: true },
   settings: { label: B("Change your settings", "修改您的设置"), tools: ["change_setting"], allowable: true },
   // every connected app's tool (named mcp__app__tool): a Never rule can stop one app or all of them. Never allowed ahead:
@@ -239,6 +241,8 @@ export function describeCall(tool: string, input: Record<string, unknown>, w: Wo
     case "schedule_routine": return B(`Repeat ${str(input.every, 10) || "a job"}: ${str(input.title, 100)}`, `定期执行：${str(input.title, 100)}`);
     case "cancel_routine": { const r = (w.routines ?? []).find(x => x.id === str(input.routine_id)); return B(`${input.pause === true ? "Pause" : "Stop"} the routine ${r?.title.en ?? ""}`.trim(), `${input.pause === true ? "暂停" : "停止"}例行任务${r?.title.zh ?? ""}`); }
     case "skill_save": return B(`Save a playbook: ${str(input.name, 80)}`, `保存手册：${str(input.name, 80)}`);
+    case "save_leads": { const n = arr(input.leads).length, first = str((arr(input.leads)[0] as Record<string, unknown> | undefined)?.name, 60);
+      return n === 1 ? B(`Save a lead: ${first}`, `保存线索：${first}`) : B(`Save ${n} leads: ${first} and ${n - 1} more`, `保存 ${n} 条线索：${first} 等`); }
     case "memory_save": return B(`Remember about you: ${str(input.fact, 140)}`, `记住关于您的信息：${str(input.fact, 140)}`);
     case "change_setting": return B(`Change ${str(input.setting, 30)} to ${str(input.value, 40)}`, `将 ${str(input.setting, 30)} 改为 ${str(input.value, 40)}`);
     case "import_file": return B(`Bring a file from your drive into Documents${an ? ` for the ${an.en}` : ""}`, `从网盘导入文件到文件${an ? `（${an.zh}）` : ""}`);

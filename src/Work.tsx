@@ -11,7 +11,8 @@ import { PREVIEW } from "./cloud/api";
 import { toolbox } from "./jobs";
 import { hasReplay } from "./replay";
 import { AgentBot, StoreBot } from "./Bot";
-import type { Approval, Store, Workspace } from "./model";
+import type { Approval, Lead, Store, Workspace } from "./model";
+import { draftAsk, nextStatus, STATUS_WORDS } from "./leads";
 import { AskPerson, jobContext } from "./AskPerson";
 import { AssignPicker, CommentsButton } from "./Comments";
 
@@ -289,6 +290,35 @@ function RoutineRow({ r }: { r: Routine }) {
   );
 }
 
+const LEAD_ORDER: Record<Lead["status"], number> = { replied: 0, new: 1, drafted: 2, contacted: 3, won: 4, no: 5 };
+const hostOf = (u: string) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.hostname.replace(/^www\./, "") : ""; } catch { return ""; } };
+const FIND_MORE = B("Find more customers for my business like the ones on my lead list, through the events and neighbor industries that worked. Skip the ones already there.", "按之前有效的事件和相邻行业，再为我的业务找一批客户，跳过名单上已有的。");
+
+/** One lead Odelia found (src/leads.ts): who, why now and the page that says so; a draft is one tap, and it waits for a yes. */
+function LeadRow({ l }: { l: Lead }) {
+  const { b, lang, editWs, ask, busy } = useApp();
+  const zh = lang === "zh", host = hostOf(l.source), next = nextStatus(l.status);
+  const set = (f: (x: Lead) => Lead | null) => editWs(w => ({ ...w, leads: (w.leads ?? []).flatMap(x => (x.id === l.id ? (f(x) ? [f(x)!] : []) : [x])) }));
+  const about = [l.what, l.place].filter(Boolean).join(zh ? "，" : ", ");
+  const open = l.status !== "won" && l.status !== "no";
+  return (
+    <li className="row rt-row ld-row">
+      <span className="lr-tx">
+        <span className="ld-name"><b>{l.name}</b><em>{b(STATUS_WORDS[l.status])}</em></span>
+        <small>{about ? about + (zh ? "，" : ", ") : ""}{zh ? `${fmtDay(l.found, lang)} 找到` : `found ${fmtDay(l.found, lang)}`}</small>
+        <small className="ld-why">{l.why}{host && <> <a href={l.source} target="_blank" rel="noreferrer">{host}<I.ext /></a></>}</small>
+      </span>
+      {/* the step that changes sits first, so the two that never change line up down the list */}
+      <span className="rt-act">
+        {next && <button type="button" className="lnk" onClick={() => set(x => ({ ...x, status: next }))}>{zh ? `标为${STATUS_WORDS[next].zh}` : `Mark ${STATUS_WORDS[next].en.toLowerCase()}`}</button>}
+        {open && <button type="button" className="lnk" disabled={busy} onClick={() => { if (l.status === "new") set(x => ({ ...x, status: "drafted" })); ask(b(draftAsk(l))); }}>{zh ? "起草信息" : "Draft a message"}</button>}
+        {open ? <button type="button" className="lnk quiet" onClick={() => set(x => ({ ...x, status: "no" }))}>{zh ? "暂不考虑" : "Not now"}</button>
+          : <button type="button" className="lnk quiet" onClick={() => set(() => null)}>{zh ? "删除" : "Remove"}</button>}
+      </span>
+    </li>
+  );
+}
+
 /** Jobs Odelia knows end to end (Grok Bot's "Start with a Bot that knows the job": don't start from a blank chat).
  *  One agent, not a bot per job. Each line says what comes back; every one stops for a yes before it files, pays or sends. */
 const JOBS: { icon: keyof typeof I; title: Bi; back: Bi; ask: Bi }[] = [
@@ -302,6 +332,8 @@ const JOBS: { icon: keyof typeof I; title: Bi; back: Bi; ask: Bi }[] = [
     ask: B("We're hiring someone from another country. Ask me where they will work and their nationality, then show the work visa routes from the official sources and start their case.", "我们要聘用一位外国员工。先问我工作国家和对方国籍，再按官方来源列出工作签证路径，并开始办理。") },
   { icon: "globe", title: B("A visa for a business trip", "商务出行签证"), back: B("What the visit allows, for how long, and the official page to apply on", "这次出行允许做什么、可停留多久，以及申请的官方页面"),
     ask: B("A team member is traveling for business. Ask me which country and their nationality, then show the visitor visa route from the official source.", "一位同事要出差。先问我去哪个国家和对方国籍，再按官方来源列出访问签证路径。") },
+  { icon: "user", title: B("Find customers", "寻找客户"), back: B("Businesses with a reason to buy now, found through the industries next door, each with the page it came from", "眼下有理由购买的企业，从相邻行业找到，每家附出处页面"),
+    ask: B("Find customers for my business. Ask me what I sell, who buys it and where if you don't know, then look where my buyers show up first and save each lead with its source. Draft a first message to the best three for my approval.", "为我的业务寻找客户。如果还不清楚，先问我卖什么、谁会买、在哪里；然后去买家最先出现的地方找，把每条线索连同出处保存下来，并为最好的三家起草第一封信息，等我确认。") },
   { icon: "find", title: B("Find suppliers or buyers", "寻找供应商或买家"), back: B("A short list in any country, each with its own website and what I could not confirm", "任意国家的一份短名单，每家附其官网，并说明我未能确认的内容"),
     ask: B("Find suppliers for my business. Ask me what I need and in which country, then give me a short list with each company's own website, and draft the first inquiry for my approval.", "为我的业务寻找供应商。先问我需要什么、在哪个国家，再给出一份短名单，附每家公司的官网，并起草第一封询价信等我确认。") },
   { icon: "clock", title: B("Watch the agencies every week", "每周跟进机构进展"), back: B("Every Monday, only what changed on the filings that are with an agency", "每周一，只告诉您在审申请有什么变化"),
@@ -312,8 +344,10 @@ const JOBS: { icon: keyof typeof I; title: Bi; back: Bi; ask: Bi }[] = [
 export function WorkPage() {
   const { b, lang, ws, busy, live, ask, queued, unqueue, go } = useApp();
   const [showDone, setShowDone] = useState(false);
+  const [allLeads, setAllLeads] = useState(false);
   const zh = lang === "zh";
   const jobs = ws.jobs ?? [], routines = ws.routines ?? [];
+  const leads = [...(ws.leads ?? [])].sort((x, y) => LEAD_ORDER[x.status] - LEAD_ORDER[y.status] || y.found.localeCompare(x.found));
   const live_ = jobs.filter(open);
   const chiefs = live_.filter(j => j.children?.length);
   const groups = groupsOf(ws, live_);
@@ -352,6 +386,14 @@ export function WorkPage() {
               </li>
             ))}
           </ol>
+        </section>
+      )}
+
+      {leads.length > 0 && (
+        <section className="sec">
+          <div className="sec-h"><h2>{zh ? "线索" : "Leads"}<em>{leads.length}</em></h2><button type="button" className="lnk" disabled={busy} onClick={() => ask(b(FIND_MORE))}>{zh ? "再找一批" : "Find more"}</button></div>
+          <ul className="tray">{(allLeads ? leads : leads.slice(0, 8)).map(l => <LeadRow key={l.id} l={l} />)}</ul>
+          {leads.length > 8 && <button type="button" className="lnk ld-all" onClick={() => setAllLeads(v => !v)} aria-expanded={allLeads}>{allLeads ? (zh ? "收起" : "Show fewer") : zh ? `显示全部 ${leads.length} 条` : `Show all ${leads.length}`}</button>}
         </section>
       )}
 

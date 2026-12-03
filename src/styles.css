@@ -1723,6 +1723,16 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .rt-row .lr-tx b { font-weight: 500; font-size: 14.5px; }
 .rt-row .lr-tx small { font-size: 12.5px; color: var(--ink3); }
 .rt-act { display: flex; gap: 14px; font-size: 13px; }
+/* a lead (src/Work.tsx LeadRow): the name and where it stands on one baseline, the reason and its source under it;
+   the actions end at the row's right edge, on its axis */
+.ld-row .ld-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.ld-row .ld-name em { flex: none; font-style: normal; font-size: 12.5px; color: var(--ink3); }
+.ld-row .rt-act { flex: none; align-items: center; justify-content: flex-end; white-space: nowrap; }
+.ld-row .ld-why { overflow-wrap: anywhere; }
+.ld-row .ld-why a { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.ld-row .ld-why a svg { width: 12px; height: 12px; }
+.ld-all { margin-top: 10px; font-size: 13px; }
+@media (max-width: 720px) { .ld-row { flex-wrap: wrap; row-gap: 8px; } .ld-row .lr-tx { flex-basis: 100%; } .ld-row .rt-act { flex: 1 1 100%; justify-content: flex-start; flex-wrap: wrap; row-gap: 6px; } }
 .lnk.quiet { color: var(--ink3); }
 .starters { display: flex; flex-direction: column; gap: 8px; }
 .starter { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--mist); color: var(--ink); font: inherit; font-size: 14.5px; cursor: pointer; }

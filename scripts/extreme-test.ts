@@ -808,6 +808,8 @@ async function toolMatrix() {
         ["cancel_routine", { routine_id: c.out("schedule_routine").routine_id, pause: true }], bad("cancel_routine", { routine_id: "nope" }),
         ["show_licenses", { business: "milk tea shop", location: "Houston, TX", licenses: [{ name: "Food Dealer's Permit", agency: "Houston Health Department", level: "city" }] }], bad("show_licenses", { business: "x", location: "y", licenses: [] }),
         ["city_records", { address: "1500 Main St, Dallas, TX 75201" }], bad("city_records", {}),
+        ["lead_playbook", { what_they_sell: "sofas and dining sets, a furniture store", what_they_want: "customers", place: "San Jose, CA" }], bad("lead_playbook", { what_they_sell: "" }),
+        ["save_leads", { leads: [{ name: "Bay Home Builders", why_now: "Opened sales at a 48-home community on 2026-11-12", source_url: "https://bayhomebuilders.example/communities" }] }], bad("save_leads", { leads: [] }),
         ["check_progress", {}], bad("check_progress", { store_id: "nowhere" }),
         ["draft_document", { title: "Landlord consent", content: "Dear landlord,\n\nPlease sign the enclosed consent for our permit.\n\nThank you.", application_id: "a1", checklist_item: "c0" }], bad("draft_document", { title: "Short", content: "too short" }),
         ["review_documents", { documents: ["permit.txt"] }], bad("review_documents", { documents: ["ghost.pdf"] }),

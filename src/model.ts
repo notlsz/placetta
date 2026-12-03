@@ -228,8 +228,18 @@ export type TradeItem = {
   name: Bi; what?: Bi; place: string; to?: string; status?: Bi; eta?: string; ref?: string; progress?: number;
 };
 
+/** A business worth contacting, found by Odelia on the web (src/leads.ts): who, why now, and the page that says so.
+ *  Always a business or a person in their role at one, never a private individual. `via`: the neighbor industry or the
+ *  record it was found through. `reach`: how the business itself asks to be reached, as its page states it. */
+export type Lead = {
+  id: string; name: string; kind: "customer" | "partner" | "supplier";
+  what?: string; place?: string; why: string; via?: string; source: string; reach?: string;
+  status: "new" | "drafted" | "contacted" | "replied" | "won" | "no"; found: string; note?: string;
+};
+
 export type Workspace = {
   trade?: TradeItem[];
+  leads?: Lead[];                          // customers and partners Odelia found, each with its source (Work, Leads)
   business: Bi;
   goal: Bi;
   locations: Location[];

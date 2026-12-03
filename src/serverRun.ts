@@ -173,7 +173,7 @@ export function familyReport(w: Workspace, parents: string[], res: ChildResult[]
 /** Plain SMS only reads and drafts: these tools, and no other. */
 const PLAIN_SMS_MAY = new Set([
   "find_official_forms", "plan_markets", "network_lessons", "skill_read", "memory_search", "search_past_chats", "show_licenses", "city_records", "check_progress",
-  "address_rules", "inspection_guide", "appeal_options", "visa_options", "license_rules", "search_email", "read_email", "find_files", "get_income", "review_documents",
+  "address_rules", "inspection_guide", "appeal_options", "visa_options", "license_rules", "search_email", "read_email", "find_files", "get_income", "review_documents", "lead_playbook",
   "draft_message", "send_email", "draft_document",
   // plans new locations and puts up one card; the stores open only when an owner approves it in the app
   "replicate_store",
@@ -209,7 +209,7 @@ type Patch = (w: Workspace) => Workspace;
 /**
  * The same rules on the workspace itself, whichever tool made the change (form skills learned while filing, a playbook's
  * toolbox growing, a removal folded into another change): a remote run leaves memory, skills, routines, existing
- * stores and existing deadlines as they were, and the business's own facts and name too (its Context facts, name, goal
+ * stores, existing deadlines and existing leads as they were, and the business's own facts and name too (its Context facts, name, goal
  * and the entity and city it was set up with): those change only through a change card an owner confirms in the app.
  * Plain SMS changes nothing but its drafts: approvals, documents and the audit trail.
  */
@@ -224,7 +224,9 @@ export function guardPatch(o: { channel?: Channel; plainSms?: boolean }, p: Patc
       const old = (w.stores ?? []).find(x => x.id === s.id);
       return old ? { ...s, name: old.name, address: old.address, plannedOpen: old.plannedOpen, stage: old.stage } : s;
     }), ...kept] : undefined;
-    return { ...n, deadlines, ...(stores ? { stores } : {}), memories: w.memories, skills: w.skills, routines: w.routines,
+    // leads (src/leads.ts): a remote run may add ones it found; the ones already there stay exactly as they were
+    const leads = n.leads || w.leads ? [...(n.leads ?? []).filter(l => !(w.leads ?? []).some(x => x.id === l.id)), ...(w.leads ?? [])] : undefined;
+    return { ...n, deadlines, ...(stores ? { stores } : {}), ...(leads ? { leads } : {}), memories: w.memories, skills: w.skills, routines: w.routines,
       business: w.business, goal: w.goal, facts: w.facts, meta: w.meta };
   };
 }

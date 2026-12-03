@@ -570,6 +570,36 @@ async function firstWin() {
   eq(filledName(fp.apps.find(a => a.id === fp.win!.app)!), B("EIN application (Form SS-4)", "雇主识别号（EIN）申请（Form SS-4）"), "the plans sheet names the filled form the way a person knows it");
 }
 
+/** Finding customers (src/leads.ts): the map first, then only businesses with a page and a reason are kept, and no one is contacted. */
+async function leads() {
+  console.log("\n# Finding customers: lead_playbook, save_leads");
+  const ws = workspace({ business: B("Casa Linden Furniture LLC", "林登家居有限公司"), goal: B("Sell more sofas in San Jose", "在圣何塞卖出更多沙发") });
+  const builder = { name: "Bay Home Builders", kind: "partner", what: "home builder, 3 communities", place: "San Jose, CA", why_now: "Opened sales at a 48-home community on 2026-11-12", source_url: "https://bayhomebuilders.example/communities", via: "home builders" };
+  const r = await agent({
+    ws, prompt: "Find customers for my furniture store in San Jose.",
+    script: [
+      () => ask(["lead_playbook", { what_they_sell: "sofas and dining sets, a furniture store", what_they_want: "customers", place: "San Jose, CA" }]),
+      () => ask(["save_leads", { leads: [builder, { name: "Jane Doe", why_now: "Bought a home on Oak Street in November", source_url: "https://county.example/deeds", private_person: true }, { name: "From Memory Inc", why_now: "They probably need furniture soon", source_url: "I remember them" }] }]),
+      () => say("I found one so far: Bay Home Builders opened sales at a 48-home community on November 12. Want me to draft a first message?"),
+    ],
+  });
+  const map = callNamed(r, "lead_playbook")[0].parsed!;
+  ok(map.covered === true && /Interior designers/.test(JSON.stringify(map)) && /Home builders/.test(JSON.stringify(map)), "lead_playbook sends a furniture store to its neighbors: builders, agents, designers");
+  ok(/never a private individual/i.test(JSON.stringify(map.rules)), "the rules come with the map");
+  const saved = callNamed(r, "save_leads")[0].parsed!;
+  eq(saved.saved, 1, "save_leads keeps the business with a page and a reason");
+  eq((saved.refused as { name: string }[]).map(x => x.name), ["Jane Doe", "From Memory Inc"], "a private person and a company with no page behind it are refused, with what to fix");
+  eq((r.w.leads ?? []).map(l => [l.name, l.kind, l.status, l.source]), [["Bay Home Builders", "partner", "new", builder.source_url]], "the list holds the lead with its source");
+  eq(r.w.approvals.length, 0, "saving a lead contacts no one: nothing waits to be sent");
+  ok(r.w.audit.some(a => a.action.en === "Saved a lead"), "the save is in the audit trail");
+  const sys = rules(r.w, "en", true, true, [], true), off = rules(r.w, "en", true, false, [], true);
+  ok(/lead_playbook/.test(sys) && /never a private person/.test(sys) && /You never contact a lead yourself/.test(sys), "her instructions: the map first, businesses only, never contact");
+  ok(/name no company and save no lead/.test(off), "without research she gives the map and names no company");
+  ok(/leads_found/.test(sys) && /Bay Home Builders/.test(sys), "the next run sees who is already on the list");
+  // under Ask me first, a save waits like any other change
+  ok(!READ_ONLY.has("save_leads") && READ_ONLY.has("lead_playbook"), "the map runs beside other lookups; the save runs on its own");
+}
+
 async function progress() {
   console.log("\n# What's next: check_progress, search_email, read_email");
   const { svc } = account({ filings: [{ app_id: "a-filed", status: "submitted", confirmation_number: "PA-2291", submitted_at: "2026-10-01T10:00:00Z", updated_at: "2026-10-05T10:00:00Z", note: null, payment_url: null }] });
@@ -3051,6 +3081,7 @@ await recallActs();
 await speed();
 monthly();
 await progress();
+await leads();
 await remote();
 await stores();
 await spending();
