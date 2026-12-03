@@ -34,6 +34,7 @@ import {
 import { deliverNotices, noticeDb, outboxText } from "../_shared/notices.ts";
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
+import { receiptDb, sendReceipts } from "../_shared/signing_receipt.ts";
 const menv = (k: string) => Deno.env.get(k);
 
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -278,6 +279,19 @@ serve(async (req) => {
   }
 
   if (body.action === "ask") return await askPerson(ws, user, jwt, body);
+
+  // An owner just signed Autopilot on, or turned it off (the database wrote the signing record in that same call): email
+  // the record and its seal to the signer and every owner now. The daily monitor sends any this call didn't.
+  if (body.action === "signing_receipt") {
+    await requireAccess(ws, user, jwt, "member");
+    if (!systemMailReady(menv)) return ok({ sent: 0, failed: 0, mail: "off" });
+    const from = menv("MAIL_FROM") ?? "";
+    const r = await sendReceipts(receiptDb(admin), async (to, subject, text, html) => {
+      const res = await sendEmail(menv, { from, to: [to], subject, text, html }, { suppressed: suppressedIn(admin) });
+      return { ok: res.ok, detail: res.ok ? `accepted${res.id ? ` ${res.id}` : ""}` : `${res.status ?? ""} ${res.detail ?? ""}`.trim() };
+    }, { app: appOrigins()[0] ?? "", ws, limit: 12 });
+    return ok(r);
+  }
 
   await requireAccess(ws, user, jwt, "admin");
   const redirectTo = allowedReturn(body.return_url, appOrigins()) ?? undefined;

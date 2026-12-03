@@ -190,8 +190,80 @@ export function reportCsv(r: Report, lang: ReportLang): string {
   return "﻿" + [head, ...lines].map(l => l.map(q).join(",")).join("\r\n");
 }
 
+/** The status in two or three words, so it fits its column on one line, and its color: done, moving, waiting on the
+ *  owner, or not started. */
+export const STATUS_SHORT: Record<Status | "held", Bi> = {
+  approved: B("Approved", "已批准"), held: B("On file", "已持有"), review: B("With the agency", "机构审核中"), filing: B("Being filed", "正在提交"),
+  ready: B("Ready to approve", "待您批准"), needs: B("Needs you", "需要您"), draft: B("In progress", "准备中"), waiting: B("Waiting", "等待中"), todo: B("Not started", "未开始"),
+};
+export type Tone = "ok" | "mv" | "need" | "td";
+export const toneOf = (s: Status | "held"): Tone => s === "approved" || s === "held" ? "ok" : s === "review" || s === "filing" || s === "ready" ? "mv" : s === "needs" ? "need" : "td";
+
+/** The report as a workbook (src/xlsx.ts): a summary, every license with every field, and the renewals. Amounts are
+ *  numbers, dates are dates, and each official page is a link. */
+export function reportSheets(r: Report, lang: ReportLang): import("./xlsx").Sheet[] {
+  const h = (en: string, zh: string) => say(B(en, zh), lang);
+  const day = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}/.test(d) ? { v: d.slice(0, 10), kind: "date" as const } : d ?? "");
+  const feeNote = (x: ReportRow) => x.feeOpen ? (x.feeKnown ? h("Plus what the agency sets", "另加机构核定的部分") : h("Set by the agency", "由机构核定")) : x.status === "held" ? "" : x.feeKnown ? "" : h("No agency fee", "无机构费用");
+  const licenses: import("./xlsx").Sheet = {
+    name: h("Licenses", "执照与许可"),
+    cols: [[h("Level", "层级"), 11], [h("License or permit", "执照或许可"), 38], [h("Agency", "机构"), 36], [h("Form", "表格"), 24], [h("Status", "状态"), 22], [h("Agency fee", "机构费用"), 13],
+      [h("Fee note", "费用说明"), 24], [h("Who files it", "由谁办理"), 40], [h("How it's filed", "办理方式"), 40], [h("Where it's filed", "办理地址"), 34], [h("Usually takes", "通常需要"), 18], [h("Renews", "续期"), 22],
+      [h("Next renewal", "下次续期"), 14], [h("Expires", "到期"), 14], [h("Approved on", "批准日期"), 14], [h("Confirmation", "确认号"), 18], [h("Still needed", "仍需提供"), 44], [h("Official page", "官方页面"), 34],
+      [h("The agency's words", "机构原文"), 60], [h("Read on", "核对日期"), 14], [h("Confirmed on an official page", "已在官方页面核实"), 22]].map(([title, width]) => ({ title: title as string, width: width as number })),
+    rows: r.rows.map(x => [x.status === "held" ? h("On file", "已持有") : say(LEVEL_WORDS[x.level], lang), { v: say(x.name, lang), kind: "bold" as const }, say(x.agency, lang), say(x.form, lang), say(STATE_WORDS[x.status], lang),
+      x.feeKnown ? { v: x.feeKnown, kind: "money" as const } : "", feeNote(x), say(x.who, lang), say(x.how, lang), x.fileAt ? { v: x.fileAt, link: x.fileAt } : "", say(x.takes, lang), say(x.renews, lang),
+      day(x.nextRenewal), day(x.expires), day(x.approved?.on), x.approved?.confirmation ?? "", x.missing.map(m => say(m, lang)).join("; "), x.source?.url ? { v: x.source.url, link: x.source.url } : "",
+      x.source?.quote ?? "", day(x.source?.checked), x.proof === "quoted" ? h("Yes, quoted", "是，有原文") : x.proof === "linked" ? h("Linked, not quoted", "有链接，无原文") : h("No", "否")]),
+  };
+  const renewals: import("./xlsx").Sheet = {
+    name: h("Renewals", "续期"),
+    cols: [[h("Date", "日期"), 14], [h("Days from today", "距今天数"), 14], [h("License or certificate", "执照或证书"), 38], [h("Who holds it", "持有人"), 28], [h("Agency", "机构"), 36], [h("What happens next", "下一步"), 60]]
+      .map(([title, width]) => ({ title: title as string, width: width as number })),
+    rows: r.renewals.map(x => [day(x.date), x.days, { v: say(x.name, lang), kind: "bold" as const }, say(x.holder, lang), say(x.agency, lang), say(x.next, lang)]),
+  };
+  const money = (n: number) => ({ v: n, kind: "money" as const });
+  const summary: import("./xlsx").Sheet = {
+    name: h("Summary", "概要"), plain: true, cols: [{ title: "", width: 34 }, { title: "", width: 46 }],
+    rows: [[{ v: say(r.business, lang), kind: "bold" }], [h("License and permit report", "执照与许可报告")], [],
+      [h("Location", "门店"), say(r.scope, lang)], ...(r.address ? [[h("Address", "地址"), r.address]] : []), [h("As of", "截至"), day(r.asOf)], [],
+      [h("Licenses and permits", "执照与许可"), r.counts.total], [h("Approved or on file", "已批准或已持有"), r.counts.approved], [h("With the agency or ready to file", "已提交或待提交"), r.counts.moving], [h("To do", "待办"), r.counts.toDo], [],
+      [h(`Agency fees still to pay (${r.fees.currency})`, `待缴机构费用（${r.fees.currency}）`), money(r.fees.known)], [h("Fees the agency sets", "由机构核定的费用项"), r.fees.open], [h("Renewals in the next 90 days", "未来 90 天的续期"), r.renewals.length],
+      [h("Not confirmed on an official page", "尚未在官方页面核实"), r.unconfirmed], [],
+      [{ v: h("Placetta isn't a law firm and this isn't legal advice. Requirements come from each agency's published rules, as read on the dates shown.", "快哉不是律师事务所，本报告不构成法律意见。各项要求来自机构公开发布的规定，以所示日期核对为准。"), kind: "wrap" }]],
+  };
+  return [summary, licenses, renewals];
+}
+
+/* Words the screen (src/LicenseReport.tsx) and the PDF (src/reportPdf.ts) both show. */
+
+export function reportDay(iso: string | undefined, lang: ReportLang): string {
+  if (!iso) return "";
+  const d = new Date(iso.slice(0, 10) + "T12:00:00");
+  if (Number.isNaN(d.getTime())) return iso;
+  const en = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const zh = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+  return lang === "zh" ? zh : lang === "both" ? `${en} / ${zh}` : en;
+}
+
+/** The report's words, shared with the screen: the summary sentence about money and renewals. */
+export function reportLede(r: Report): Bi[] {
+  const fee = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: r.fees.currency, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+  return [
+    r.fees.known || r.fees.open
+      ? B(`${fee(r.fees.known)} in agency fees still to pay${r.fees.open ? `, plus ${r.fees.open} the agency sets` : ""}.`, `尚需缴纳机构费用 ${fee(r.fees.known)}${r.fees.open ? `，另有 ${r.fees.open} 项由机构核定` : ""}。`)
+      : B("No agency fees left to pay.", "没有待缴的机构费用。"),
+    r.renewals.length ? B(`${r.renewals.length} renew${r.renewals.length === 1 ? "s" : ""} in the next 90 days.`, `未来 90 天有 ${r.renewals.length} 项续期。`) : B("Nothing renews in the next 90 days.", "未来 90 天没有续期。"),
+  ];
+}
+export const REPORT_NOTES: Bi[] = [
+  B("Each license links the agency's own page. A quoted line is the agency's words, with the day Placetta read them. The spreadsheet has every field.", "每项执照都附机构官方页面链接。引用的文字为机构原文，并注明快哉核对的日期。表格版包含全部字段。"),
+  B("Placetta isn't a law firm and this isn't legal advice: requirements come from each agency's published rules, as read on the dates shown. Agency fees are the amounts the agency publishes and are paid to the agency. Nothing is filed, paid or sent without your approval.",
+    "快哉不是律师事务所，本报告不构成法律意见：各项要求来自机构公开发布的规定，以所示日期核对为准。机构费用以机构公布的金额为准，由您直接支付给机构。未经您批准，不会提交、付款或发送任何内容。"),
+];
+
 /** The file name: the business, the scope and the day. */
-export function reportName(r: Report, ext: "csv" | "pdf"): string {
+export function reportName(r: Report, ext: "csv" | "pdf" | "xlsx"): string {
   const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
   return [slug(r.business.en) || "business", slug(r.scope.en), "licenses", r.asOf].filter(Boolean).join("-") + "." + ext;
 }

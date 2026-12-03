@@ -438,11 +438,15 @@ export async function acceptTerms(version: string, ws?: string): Promise<TermsSt
 /* Autopilot (20261103090000_autopilot.sql, src/autopilot.ts): an owner signs the standing authorization once, with the
    version of the Filing Authorization they read; the database records the time, IP and browser, keeps the adopted
    signature in the vault, and returns the workspace's copy. Revoking is one call. */
-type GrantRow = { id: string; by: string; title?: string; at: string; expires: string; ip?: string; version: string; scope: { stores: string[]; agencies: string[]; forms: string[] }; capFiling: number | string; capMonth: number | string; sig: "typed" | "drawn"; revokedAt?: string };
+type GrantRow = { id: string; by: string; title?: string; at: string; expires: string; ip?: string; version: string; scope: { stores: string[]; agencies: string[]; forms: string[] }; capFiling: number | string; capMonth: number | string; sig: "typed" | "drawn"; revokedAt?: string; record?: string; seal?: string };
 const grantOf = (r: GrantRow) => ({ ...r, capFiling: Number(r.capFiling), capMonth: Number(r.capMonth) });
-export async function autopilotGrant(ws: string, o: { name: string; title?: string; agree: boolean; version: string; scope: { stores: string[]; agencies: string[]; forms: string[] }; capFiling: number; capMonth: number; sig: "typed" | "drawn"; drawn?: string }) {
-  const { data, error } = await supabase().rpc("autopilot_grant", { p_ws: ws, p_name: o.name, p_title: o.title ?? null, p_agree: o.agree, p_version: o.version, p_scope: o.scope,
-    p_cap_filing: o.capFiling, p_cap_month: o.capMonth, p_sig_kind: o.sig, p_signature: o.sig === "drawn" ? o.drawn ?? null : null });
+export async function autopilotGrant(ws: string, o: { name: string; title?: string; agree: boolean; version: string; scope: { stores: string[]; agencies: string[]; forms: string[] }; capFiling: number; capMonth: number; sig: "typed" | "drawn"; drawn?: string; evidence?: Record<string, unknown> }) {
+  const args = { p_ws: ws, p_name: o.name, p_title: o.title ?? null, p_agree: o.agree, p_version: o.version, p_scope: o.scope,
+    p_cap_filing: o.capFiling, p_cap_month: o.capMonth, p_sig_kind: o.sig, p_signature: o.sig === "drawn" ? o.drawn ?? null : null };
+  // what the signing sheet saw (src/signingRecord.ts) goes on the signing record; a database that hasn't had the
+  // signing-records migration yet doesn't know the argument, and signs without it
+  let { data, error } = await supabase().rpc("autopilot_grant", { ...args, p_evidence: o.evidence ?? null });
+  if (error && (error.code === "PGRST202" || /could not find the function/i.test(error.message ?? ""))) ({ data, error } = await supabase().rpc("autopilot_grant", args));
   if (error) {
     if (/terms_version/.test(error.message ?? "")) throw err("terms_version", "The Filing Authorization was just updated. Reload to read the current version.");
     const m = /autopilot_\w+:\s*(.+)$/.exec(error.message ?? "");
@@ -456,6 +460,20 @@ export async function autopilotRevoke(ws: string): Promise<{ revoked: boolean; s
   if (error) throw fromPg(error);
   return data as { revoked: boolean; stopped: number };
 }
+/* The signing record (src/signingRecord.ts, migration 20261203090000): every record of one grant (the signing, each
+   emailed copy, turning it off), whether it still matches its seal, and the email that sends the copy. */
+export async function signingRecords(ws: string, grant: string): Promise<import("../signingRecord").SigningRecord[]> {
+  const { data, error } = await supabase().from("signing_records").select("*").eq("workspace_id", ws).eq("grant_id", grant).order("seq", { ascending: true });
+  if (error) throw fromPg(error);
+  return (data ?? []) as import("../signingRecord").SigningRecord[];
+}
+export async function signingVerify(id: string): Promise<import("../signingRecord").Verified> {
+  const { data, error } = await supabase().rpc("signing_record_verify", { p_id: id });
+  if (error) throw fromPg(error);
+  return data as import("../signingRecord").Verified;
+}
+/** Email the record and its seal to the signer and every owner, now (the daily monitor sends any this misses). */
+export const signingReceipt = (ws: string) => fn<{ sent: number; failed: number }>("team", { action: "signing_receipt", workspace_id: ws });
 /** Replicate a store (src/replicate.ts): the owner's one approval, kept as a record (migration 20261105091500). */
 export async function recordReplication(ws: string, source: string, places: string[]): Promise<string> {
   const { data, error } = await supabase().rpc("store_replication_record", { p_ws: ws, p_source: source, p_places: places });
