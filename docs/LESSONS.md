@@ -1039,3 +1039,21 @@ decided, not the subject. And the check that a quote exists on its page says not
 - A trademark question is answered by trademark entries alone, and a company question never by one.
 - One fact, one sentence: each line an entry states has the quote that states that fact. A fee is not proved by a
   sentence about something else on the same page.
+
+## 2026-12-03: a Hong Kong trade mark was asked for a US tax ID, and could never be approved
+
+**What happened.** Every licence in the library was run from the question to the renewal date for the first time
+(47 licences, 19 places). The first stage after the answer failed for every place outside the United States: the
+application made for a Hong Kong trade mark started with "Federal tax ID (EIN)" and "Entity type and state formed",
+and nothing can be put up for approval with an empty line.
+
+**Why.** The library answered the question and the application tool made the application, and nothing carried the
+place from one to the other. The tool decided "abroad" from a currency the model had to remember to pass. Each tool
+had its own tests; no test walked a licence through both.
+
+**Rules.**
+- `license_rules` hands back `prepare_with` for each licence, and `prepare_application` takes that `license_id`: the
+  name, agency, page and currency come from the library entry, never from what the model remembers.
+- Every licence in the library is walked through every stage in `npm run test:agent` ("Every licence in the library,
+  start to end"): found, prepared with its place's lines, planned, approved, sent, decided, renewal on Deadlines, job
+  closed with its report. A new entry is in that walk the moment it is in the library.

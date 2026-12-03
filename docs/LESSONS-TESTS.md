@@ -116,3 +116,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | A named country the library doesn't hold is never answered from another country's law; New Mexico is not Mexico | Properties in `npm run test:lessons` ("a place that is named and not held", "New Mexico is a US state") |
 | A trademark question gets the trademark entry alone; a company question never gets one | Property in `npm run test:lessons` ("a trademark question is answered by the trademark entry alone") |
 | Each stated line has the sentence that states it | None: a person reads the quote against the line when an entry is added. The nightly re-read checks only that the quote is still on its page |
+| Every licence in the library runs from the question to the renewal date, with its own place's lines | `npm run test:agent`, "Every licence in the library, start to end" (every entry, eight stages) |
