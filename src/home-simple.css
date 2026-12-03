@@ -881,16 +881,12 @@
 .page.permits > .ph .ph-act .pill:last-child:hover:not(:disabled) { background: var(--ink); opacity: .88; }
 @media (max-width: 640px) { .page.permits > .ph .ph-act .pill { flex: 1 1 0; justify-content: center; } }
 
-/* ---- Home: four things to start, each one tap (HomeStart in src/pages.tsx). Four tiles the same size on one line; two
-   by two on a phone. The icon sits on the label's line, centered with it. ---- */
-.hm-start { margin-top: 14px; }
-.hm-start-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.hm-start-g > button { display: flex; flex-direction: column; justify-content: flex-start; gap: 3px; min-height: 0; padding: 14px 16px; border: 0; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px rgba(var(--e), .1); font: inherit; text-align: left; color: var(--ink); cursor: pointer; transition: box-shadow .15s, background .15s; }
-.hm-start-g > button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px rgba(var(--e), .24); }
+/* ---- Home: four things to start, each one tap (HomeStart in src/pages.tsx): one quiet row of pills, no boxes. ---- */
+.hm-start { margin-top: 18px; }
+.hm-start-g { display: flex; flex-wrap: wrap; gap: 8px; }
+.hm-start-g > button { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 13px; border: 0; border-radius: 999px; background: var(--mist); font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; transition: background .15s; }
+.hm-start-g > button:hover:not(:disabled) { background: var(--mist2); }
 .hm-start-g > button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .hm-start-g > button:disabled { opacity: .5; cursor: default; }
-.hm-start-t { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.hm-start-t svg { flex: none; width: 17px; height: 17px; color: var(--blue-ink); }
-.hm-start-t b { min-width: 0; font-size: 14.5px; font-weight: 600; line-height: 20px; letter-spacing: -.005em; }
-.hm-start-g small { font-size: 12.5px; line-height: 17px; color: var(--ink3); }
-@media (max-width: 860px) { .hm-start-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hm-start-g > button svg { flex: none; width: 16px; height: 16px; color: var(--ink2); }
+@media (max-width: 640px) { .hm-start-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .hm-start-g > button { justify-content: center; } }
