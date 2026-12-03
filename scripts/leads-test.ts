@@ -128,6 +128,35 @@ eq(stageOf(L("lead-1"), ws), "contacted", "approved by the owner: contacted");
 eq(nextOf(L("lead-1"), ws)?.date, "2026-12-06", "the follow-up is dated three days on");
 eq(leadStats(ws).reached, 1, "it counts as reached");
 ok(leadsDue(ws, "2026-12-05").every(d => d.lead.id !== "lead-1") && leadsDue(ws, "2026-12-06").some(d => d.lead.id === "lead-1"), "it is due on that day, not before");
+// the list is still there after the workspace is saved and loaded (every server run loads it this way)
+eq(normalizeState("Harbor Home", JSON.parse(JSON.stringify(ws))).leads?.map(l => l.id), ws.leads?.map(l => l.id), "the leads survive a save and a load");
+// no answer: three follow-ups, on day 3, 7 and 14, each a draft the owner approves; then the lead rests
+{ let w = ws; const at = (d: string) => `${d}T15:00:00.000Z`;
+  const followUp = (k: number, on: string) => {
+    w = { ...w, approvals: [...w.approvals, { id: `ap-f${k}`, kind: "send" as const, title: same("Follow-up"), does: [], action: same("Approve & send") }] };
+    w = (moveLead(w, "lead-1", { approval: `ap-f${k}` }, at(on)) as { ws: Workspace }).ws;
+    const waiting = stageOf(w.leads!.find(l => l.id === "lead-1")!, w);
+    w = dropApproval(`ap-f${k}`)(w);
+    return waiting; };
+  const one = () => w.leads!.find(l => l.id === "lead-1")!;
+  eq(followUp(1, "2026-12-06"), "drafted", "a follow-up is a draft waiting for the owner, like the first message");
+  eq([stageOf(one(), w), one().followUps, nextOf(one(), w)?.date], ["contacted", 1, "2026-12-10"], "after the first follow-up (day 3) the second is due four days on (day 7)");
+  ok(leadsDue(w, "2026-12-09").every(d => d.lead.id !== "lead-1"), "and it is not due again the next morning");
+  followUp(2, "2026-12-10");
+  eq([one().followUps, nextOf(one(), w)?.date, nextOf(one(), w)?.what.en], [2, "2026-12-17", "Last follow-up: one line, and say it is the last"], "the third is due seven days on (day 14), and it is the last");
+  followUp(3, "2026-12-17");
+  eq([one().followUps, nextOf(one(), w)], [3, undefined], "after three follow-ups the lead rests: nothing more is due");
+  ok(leadsDue(w, "2027-06-01").every(d => d.lead.id !== "lead-1") && stageOf(one(), w) === "contacted" && leadStats(w).reached === 1, "it is never due again, and still counts once as reached");
+  const back = (moveLead(w, "lead-1", { stage: "replied" }, at("2026-12-20")) as { ws: Workspace }).ws.leads!.find(l => l.id === "lead-1")!;
+  ok(back.followUps === undefined && back.next?.date === "2026-12-21", "a late answer starts it again: answer the next day");
+  // the owner reached out themselves: the same three follow-ups
+  let h: Workspace = { ...ws, approvals: [], closed: [], leads: [{ ...ws.leads![0], id: "lead-9", stage: "found", approval: undefined, reached: undefined }] };
+  h = (moveLead(h, "lead-9", { stage: "contacted" }, at("2026-12-03")) as { ws: Workspace }).ws;
+  for (const [k, on] of [[1, "2026-12-06"], [2, "2026-12-10"], [3, "2026-12-17"]] as [number, string][]) {
+    h = { ...h, approvals: [{ id: `ap-h${k}`, kind: "send" as const, title: same("Follow-up"), does: [], action: same("Approve & send") }] };
+    h = dropApproval(`ap-h${k}`)((moveLead(h, "lead-9", { approval: `ap-h${k}` }, at(on)) as { ws: Workspace }).ws); }
+  const nine = h.leads!.find(l => l.id === "lead-9")!;
+  ok(nine.followUps === 3 && nextOf(nine, h) === undefined, "a lead the owner wrote to themselves gets the same three, then rests"); }
 // a draft taken back is not a contact
 { let w2: Workspace = { ...ws, closed: ws.closed.map(a => ({ ...a, withdrawn: { at: NOW, why: same("changed") } })) };
   eq(stageOf(w2.leads![0], w2), "found", "a draft that was taken back was never sent"); w2 = w2; }

@@ -57,6 +57,8 @@ export type Lead = {
   next?: { date: string; what: Bi };
   won?: { value: number; at: string };
   lost?: string;
+  /** follow-ups drafted since the first message went out with no answer: after three (day 3, 7 and 14) the lead rests */
+  followUps?: number;
   /** they asked not to be written to: no message is ever drafted to them again, and the row is kept so they aren't found twice */
   optedOut?: boolean;
   note?: string;
@@ -152,6 +154,14 @@ export function wasReached(l: Lead, ws: Pick<Workspace, "approvals" | "closed">)
   return !!done && !done.withdrawn;
 }
 
+/** With no answer, a lead is followed up three times: 3 days after the first message, 4 days after that and 7 after
+ *  that (day 3, 7 and 14). Indexed by how many follow-ups were drafted so far. After the third it rests: nothing more
+ *  is due, so nobody is written to every few days for ever. */
+export const FOLLOW_GAPS = [3, 4, 7];
+const LAST_FOLLOW = B("Last follow-up: one line, and say it is the last", "最后一次跟进：一句话，并说明这是最后一次");
+const followStep = (done: number, from: string): { date: string; what: Bi } | undefined =>
+  done >= FOLLOW_GAPS.length ? undefined : { date: day(from, FOLLOW_GAPS[done]), what: done === FOLLOW_GAPS.length - 1 ? LAST_FOLLOW : FOLLOW.contacted!.what };
+
 const FOLLOW: Partial<Record<LeadStage, { days: number; what: Bi }>> = {
   contacted: { days: 3, what: B("Follow up: one short line and the offer again", "跟进：一句话，再提一次优惠") },
   replied: { days: 1, what: B("Answer and send a price", "回复并报价") },
@@ -162,7 +172,7 @@ const FOLLOW: Partial<Record<LeadStage, { days: number; what: Bi }>> = {
 export function nextOf(l: Lead, ws: Pick<Workspace, "approvals" | "closed">): { date: string; what: Bi } | undefined {
   const s = stageOf(l, ws);
   if (s === "won" || s === "lost" || s === "drafted") return undefined;
-  if (s === "contacted" && l.stage === "drafted") return { date: day(l.moved, FOLLOW.contacted!.days), what: FOLLOW.contacted!.what };
+  if (s === "contacted" && l.stage === "drafted") return followStep(l.followUps ?? 0, l.moved);
   return l.next;
 }
 
@@ -191,11 +201,17 @@ export function moveLead(ws: Workspace, id: string, m: Move, now: string): { ws:
     ...(m.note ? { note: text(m.note, 300) } : {}),
     ...(m.person ? { person: text(m.person, 120) } : {}),
     ...(m.contact ? { contact: text(m.contact, 160), contact_source: httpsUrl(m.contact_source) } : {}) };
+  // a message drafted to a lead who was already written to and hasn't answered is a follow-up: it is counted, and the
+  // next one is dated from it (or none, after the third)
+  const follow = !!m.approval && wasReached(l, ws) && (stageOf(l, ws) === "contacted");
+  if (follow) { next.followUps = (l.followUps ?? 0) + 1; next.moved = now; }
+  else if (stage !== l.stage && stage !== "contacted" && stage !== "drafted") delete next.followUps;   // an answer, a quote, a sale or a no: the count starts over
   delete next.next; if (stage !== "won") delete next.won; if (stage !== "lost") delete next.lost;
   if (!next.reached && (REACHED_ON.includes(stage) || wasReached(l, ws))) next.reached = now;
   if (stage === "won") next.won = { value: Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : l.won?.value ?? l.value ?? 0, at: stage !== l.stage ? now : l.won?.at ?? now };
   else if (stage === "lost") { if (text(m.lost, 200)) next.lost = text(m.lost, 200); if (m.optedOut || OPT_OUT.test(text(m.lost, 200))) next.optedOut = true; }
   else if (/^\d{4}-\d{2}-\d{2}$/.test(nextDate)) next.next = { date: nextDate, what: f?.what ?? l.next?.what ?? B("Follow up", "跟进") };
+  else if (follow) { const step = followStep(next.followUps!, now); if (step) next.next = step; }
   else if (f && stage !== l.stage) next.next = { date: day(now, f.days), what: f.what };
   else if (l.next && stage === l.stage) next.next = l.next;
   else if (stage === "found") next.next = { date: day(now), what: B("Draft the first message", "起草第一封消息") };

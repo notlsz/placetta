@@ -1507,3 +1507,33 @@ packer works on `.json`. A generated file was edited by hand because nothing com
 **Rule.** A size budget reports the room left on every build, and warns before the line. Data goes in a `.json` file;
 a `.ts` file beside it gives it a type. A generated file is changed at its source, and CI compares the two
 (`python3 scripts/build-lines.py --check`). Now: agent.js is 3.68 MB.
+
+## 2026-12-03: the lead list vanished on the next load, the first note was always refused, and a follow-up never stopped being due
+
+**What happened.** The lead finder shipped that afternoon with 192 checks passing. A second session, building the same
+thing from the same brief, found on rebasing that it was already live, and read it instead of adding another. Three
+things were wrong, each shown by a check that fails on the code as it shipped:
+
+1. `Workspace.leads` was not named in `normalizeState` (`src/core.ts`). The server loads every run's workspace through
+   it, and the browser's session does too, so the list was dropped at the start of the next run and the workspace was
+   saved back without it. Leads lasted until the next request.
+2. Her instructions, `save_leads` and the buttons in Leads all asked for "find them, save them and draft the first
+   messages" in one request. In production the contact comes off a page she fetched, and a message never goes to an
+   address that came only from outside in the same request (`src/security/policy.ts`, recipients). Every one of those
+   drafts would have been refused. The run in `test:agent` never fetched a page, so the address was never marked.
+3. A follow-up was dated three days after the first message and nothing counted the follow-ups. Once one was sent,
+   the lead was due again at once, on a date already past, and stayed due every day. She would have written to the
+   same business again and again.
+
+**Why.** 1: a new optional field compiles and tests clean without being in the one list that decides what is kept. 2:
+the flow was tested with the model's turns scripted but without what a real run reads on the way, so the gate that
+only fires on read content never fired. 3: the first follow-up was tested; the second was not.
+
+**Rules.**
+- A new workspace field is named in `normalizeState` in the same change, with a test that saves and loads it.
+- A flow that ends in a message is tested with the page it reads in the run: put the fetched page in the scripted
+  turn, then draft. Design inside the send gate; never around it.
+- Anything that repeats is tested to its end: the second time, the last time, and the day after the last.
+- Before building what the founder asked for, fetch `main` and look for it. He hands the same brief to more than one
+  session.
+

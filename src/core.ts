@@ -177,6 +177,8 @@ export function normalizeState(name: string, s: Partial<Workspace>): Workspace {
     deadlines: s.deadlines ?? [], nudges: s.nudges ?? [], approvals: s.approvals ?? [], closed: s.closed ?? [], audit: [],
     facts: s.facts ?? [], running: s.running ?? [], connections: s.connections ?? [], stores: s.stores, meta: s.meta, memories: s.memories, chats: s.chats, skills: s.skills, skillsAuto: s.skillsAuto, spend: s.spend, jobs: s.jobs, routines: s.routines,
     firstPlan: s.firstPlan, entities: s.entities, runs: s.runs, controls: s.controls, undo: s.undo, ...(s.runLog ? { runLog: s.runLog } : {}), ...(s.agentMemory ? { agentMemory: s.agentMemory } : {}), ...(s.bookings ? { bookings: s.bookings } : {}), ...(s.appeals ? { appeals: s.appeals } : {}), ...(s.declined ? { declined: s.declined } : {}),
+    // every field a workspace keeps is named here: one that isn't is dropped on the next load, with no error (leads were, 2026-12-03)
+    ...(s.leads ? { leads: s.leads } : {}),
   };
 }
 /** What's saved: everything but the audit trail (that has its own table) and payment cards (made from the filings). */

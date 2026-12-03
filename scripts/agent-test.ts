@@ -3662,6 +3662,28 @@ console.log("\n# Finding customers: the plan, the leads with their sources, a dr
     () => say("Recorded: Marlowe Interiors, $4,650. That is 1 sale from 1 contacted."),
     () => say("Recorded: Marlowe Interiors, $4,650."),
   ] });
+  // in production the contact comes off a page she fetched, and a message never goes to an address that came only from
+  // outside in the same request: the draft is refused there, and goes up after the owner's yes (2026-12-03: the first
+  // version asked for both in one request, and the scripted test never fetched a page, so nothing showed it)
+  const page = { type: "web_fetch_tool_result", tool_use_id: "srv1", content: { type: "web_fetch_result", url: "https://ternhomes.example/contact", content: { type: "document", source: { type: "text", media_type: "text/plain", data: "Tern Homes. 42 homes opening in spring. Trade and supplier enquiries: purchasing@ternhomes.example" } } } };
+  const tern = { name: "Tern Homes Purchasing", kind: "home-builders", why: "Opening a 42-home community in spring", source: "https://ternhomes.example/communities", contact: "purchasing@ternhomes.example", contact_source: "https://ternhomes.example/contact", website: "https://ternhomes.example" };
+  const note = { to: "purchasing@ternhomes.example", message: "Hello, I saw the 42 homes opening in spring. We furnish model homes in a week, at trade prices. Would a quote for one model help? Harbor Home, 100 Main St, Los Angeles. Reply stop and I won't write again." };
+  const found = await agent({ ws: start, prompt: "Find customers for our furniture store", script: [
+    () => { const t = ask(["save_leads", { leads: [tern] }]); return { ...t, content: [page as never, ...t.content] }; },
+    c => ask(["draft_message", { ...note, lead_id: (c.out("save_leads").saved as { id: string }[])[0].id }]),
+    () => say("I saved Tern Homes. Say yes and I'll draft the first note for your approval."),
+    () => say("I saved Tern Homes. Say yes and I'll draft the first note for your approval."),
+  ] });
+  const refusedDraft = callNamed(found, "draft_message")[0];
+  ok(!refusedDraft.ok && /read from outside/.test(refusedDraft.out) && found.w.approvals.length === start.approvals.length, "in the request that read the page, a note to the address on it is refused: nothing waits to be sent");
+  ok(found.w.leads?.length === 1 && found.w.leads[0].stage === "found" && found.w.leads[0].next?.date === daysFromNow(0), "the lead is saved all the same, and its first message is due today");
+  ok(/don't draft to them/.test(rules(found.w, "en", true, true, [], true)) && /Don't draft to these in this request/.test(String(callNamed(found, "save_leads")[0].parsed?.next)), "so she is told to offer the drafts, not to try them");
+  const yes = await agent({ ws: found.w, prompt: "Yes, draft it", script: [
+    () => ask(["draft_message", { ...note, lead_id: found.w.leads![0].id }]),
+    () => say("The first note to Tern Homes is ready for your approval."),
+    () => say("The first note to Tern Homes is ready for your approval."),
+  ] });
+  ok(callNamed(yes, "draft_message")[0].ok && yes.w.leads![0].approval === callNamed(yes, "draft_message")[0].parsed?.approval_id && yes.w.approvals.some(a => a.kind === "send"), "after the owner's yes the note goes up for approval, tied to its lead");
   const won = callNamed(r2, "update_lead")[0];
   ok(won.ok && r2.w.leads![0].stage === "won" && r2.w.leads![0].won?.value === 4650 && !!r2.w.leads![0].reached, "the sale is on the lead, with what it was worth");
 }
