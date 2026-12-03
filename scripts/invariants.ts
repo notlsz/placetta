@@ -70,6 +70,15 @@ for (const [file, re] of [["src/replay.ts", /^ {2}([a-z_]+): B\(/gm], ["src/serv
   holds("every download the end-to-end setup makes retries on any error", calls.length, calls.filter(a => !/"--retry"/.test(a) || !/"--retry-all-errors"/.test(a)).map(a => a.slice(0, 80)));
 }
 
+// Dec 3: the server copy stopped being committed, and the two-account job, which loads every server function, had no
+// build step: CI went red. Every job that runs the server functions or loads them builds the server copy first.
+{
+  const jobs = src(".github/workflows/ci.yml").split(/\n  (?=[a-z][\w-]*:\n)/).slice(1);
+  const loads = jobs.filter(j => /deno (test|check|run)[^\n]*(supabase\/functions|scripts\/(tenancy|e2e))|for f in supabase\/functions/.test(j));
+  holds("every CI job that runs the server functions builds their server copy first", loads.length,
+    loads.filter(j => { const b = j.indexOf("npm run build:agent"), d = j.search(/deno (test|check|run)|for f in supabase\/functions/); return b < 0 || b > d; }).map(j => j.split(":")[0]));
+}
+
 // payments: exact boundaries, then a random search around them
 {
   const owner = () => policy("owner");

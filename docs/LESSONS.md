@@ -863,3 +863,18 @@ window, where it fit. Width was tested; height never was.
 - Anything added to the hero is checked at laptop heights too (1280x720, 1280x800, 1366x768, 1440x900), in English
   and Chinese: `npm run test:hero`, with the site served.
 
+
+## 2026-12-03: the server copy left the repo and one CI job went red
+
+**What happened.** The five server bundles `npm run build:agent` writes stopped being committed. The functions job and
+the deploy already rebuilt them, but the two-account test (the tenancy job) loads every server function through the
+gateway, and agent-run imports `agent.js`: "Module not found", and CI went red on main.
+
+**Why.** Before removing a built file from the repo, the jobs that use it were found by searching for `deno test` and
+`build:agent`. The tenancy job runs `deno run scripts/tenancy/run.ts`, which loads the functions indirectly, so the
+search missed it.
+
+**Rules.**
+- Before a build output leaves the repo, find every reader of it by what it loads (here, every job that runs or
+  imports the server functions), not by the command names you expect.
+- `npm run test:invariants` checks that every CI job that runs or loads the server functions builds them first.
