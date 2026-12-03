@@ -4076,3 +4076,9 @@ html[lang^="zh"] .pt97c h3{font-family:var(--zhserif);font-weight:500;font-size:
   .ctas .stwrap.light .stnote{grid-column:1;justify-content:flex-start;text-align:left;margin:0}
   .ctas .ctbk99{align-self:center;height:52px;padding-inline:22px}
 }
+/* trust and clarity pass (Dec 2): the block of checkable facts has its headline, and the correction we made sits with it */
+body #case #checkIt .tsh3{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;margin:0 0 4px;font-size:30px}
+@media (min-width:1024px){body #case #checkIt .tsh3{font-size:36px}}
+#checkIt .pfchg{margin:12px 0 0}
+.st99{margin-top:28px}
+
