@@ -4,6 +4,7 @@
 // person presses Start, so the first screen already shows the plan. Each row is marked preview; Odelia verifies it
 // against the agency's current source when the plan starts (src/live.ts), keeping the ids.
 // Pure functions: Root.tsx writes the result into the new workspace; the tests call it directly.
+import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
 import { formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
@@ -344,6 +345,8 @@ export function ownedAbroadFact(facts: { label: { en: string }; value: { en: str
 const CORP_WORDS = /\b(c|s)[- ]?corp(oration)?\b|\bcorporation\b|\bincorporated\b|[CS] ?型公司|股份有限公司/i;
 
 export function previewPlan(what: string, where: string, opening?: string, o: PreviewOptions = {}): PreviewPlan {
+  // what it is, read in Simplified (src/zhFold.ts): a 火鍋店 is a 火锅店. Only for matching; nothing here shows these words.
+  what = simp(what);
   const today = o.today ?? daysFromNow(0);
   const segment = segmentOf(what);
   const food = dealsInFood(what, segment);

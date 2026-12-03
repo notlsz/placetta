@@ -1,0 +1,34 @@
+/* The Asia Pacific icon (founder, 2026-12-03: "create custom icon like airbnb for asia pacific", then "delete the
+   stand"). The region has no flag of its own, so it gets an object drawn the way Airbnb draws its icons: a soft, glossy
+   globe lit from the top left, sitting on its own shadow, turned to the region.
+
+   The coastlines are real: Natural Earth's 110m land (the world-atlas package), simplified, projected orthographically
+   with the globe turned to 125°E 2°N and tipped 8°, specks and Antarctica left out. The land is raised a hair above the
+   sea (the same shape again, darker, offset down and right); the sea catches a little bounced light at the bottom.
+   Drawn on a 64 grid so it holds at 16px and at 300. */
+export function ApacGlobe({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <defs>
+      <radialGradient id="ap-sea" cx="35%" cy="27%" r="82%"><stop offset="0" stopColor="#A8E6FF"/><stop offset=".3" stopColor="#55BDFB"/><stop offset=".72" stopColor="#2A86EC"/><stop offset="1" stopColor="#1A5BC9"/></radialGradient>
+      <linearGradient id="ap-land" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stopColor="#C9F48A"/><stop offset=".5" stopColor="#83D85C"/><stop offset="1" stopColor="#46B653"/></linearGradient>
+      <radialGradient id="ap-shade" cx="34%" cy="26%" r="84%"><stop offset=".5" stopColor="#0A2A6E" stopOpacity="0"/><stop offset=".85" stopColor="#0A2A6E" stopOpacity=".22"/><stop offset="1" stopColor="#061C52" stopOpacity=".48"/></radialGradient>
+      <radialGradient id="ap-bounce" cx="62%" cy="100%" r="60%"><stop offset="0" stopColor="#8FE0FF" stopOpacity=".5"/><stop offset="1" stopColor="#9FE7FF" stopOpacity="0"/></radialGradient>
+      <radialGradient id="ap-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#fff" stopOpacity=".75"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></radialGradient>
+      <radialGradient id="ap-floor" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#0E2350" stopOpacity=".26"/><stop offset="1" stopColor="#0E2350" stopOpacity="0"/></radialGradient>
+      <path id="ap-l" d="M5.5,33.5L5.6,34.3L6.2,38.8L6,38.7L5.6,37.3L5.4,36.4L5.1,34.6L5.3,33.9L5.4,32.8ZM39.4,39L40,39.7L40,41.5L40.9,42.2L40.9,43.1L41.8,44.5L41.6,45.7L40.7,47L40.1,47.5L38.7,49L37.2,49.4L35.3,48.8L35.2,48.1L34.2,47.6L34.9,46.8L34,47.4L33.5,46.5L32.4,45.9L30.3,45.9L29.2,46.4L27.7,46.2L27,46.5L25.8,46L26.2,45.3L25.6,43.5L25.3,41.9L25.7,40.8L28.7,40.3L29.9,39L31.9,38.1L32.4,38.6L33.6,37.7L34.6,37.6L34.6,37.2L36.6,38L35.7,39L37.1,40.4L37.8,40.5L38.4,39.5L38.7,38.3L39.2,37.6ZM36.1,32.6L36.6,33.7L38,33.1L40.7,34.5L42.1,37.2L42.9,37.8L41.6,37.6L40.5,36.3L39.4,36.9L38.4,36.3L37.2,36.2L37.8,35.8L37.6,34.8L35.7,33.7L34.4,32.3L35.3,32.1ZM32.1,30.8L31.6,31.2L29.6,31L30.6,33.9L30.2,33.8L29.4,32.5L29.3,33.8L28.8,33.6L28.7,32.4L30,30.6L31.5,31ZM22.6,32.9L21.2,31.9L19.9,28.8L18.8,27.1L19.7,27.1L20.8,28.8L22.1,30L22.4,31.2L22.9,31.6ZM28.6,30.1L28.3,31.3L27.8,31.6L27.4,32.8L26.1,32.1L24.7,31.8L24.4,30.6L24.8,29.5L25.5,29.6L28.6,27.6L29.5,28.5L28.4,29.4ZM40.2,15.6L40,16.4L38.8,16.5L38.3,16.9L38,16.4L36.4,16.4L36.8,16.8L36.4,17.5L35.7,16.6L37.1,15.9L38.2,16L39.6,15.1L39.8,14L40.2,14L40.4,14.9ZM14.7,9.9L13.4,11.1L13.3,11.4L13.7,11.5L14.3,10.8L14.9,10.2L15.1,10.2L15.5,9.4L16,8.9L16.5,8.8L17.1,8.4L17,8.3L16.1,8.6L15.7,8.9ZM9.4,14.8L8.2,16.8L7.4,18.2L6.9,19.4L6.5,21.1L6.2,22L7.2,21.5L6.2,23.8L5.5,25.6L5,26.7L4.7,28L4.6,29.8L4.6,31.9L4.8,33.8L4.9,34.7L4.9,35.1L5,35.8L5,35.8L4.8,34.8L4.7,33.9L4.6,32.9L4.5,32L4.5,31L4.5,30L4.5,29.1L4.6,28.1L4.7,27.2L4.8,26.2L5,25.3L5.2,24.3L5.4,23.4L5.7,22.5L6,21.6L6.3,20.7L6.7,19.8L7.1,18.9L7.5,18L7.9,17.2L8.4,16.4L8.9,15.5ZM10.7,13.1L10.7,13.1L12.2,11.5L12.5,11.1L12.4,11.2L12.4,11.2L13.1,10.6L13.8,9.9L14.2,9.5L14.3,9.4L14,9.8L14.3,9.7L14.7,9.3L15.5,8.5L16.4,8L16.1,8.1L15.6,8.4L15.2,8.7L15.8,8.3L15.9,8.2L15.9,8.2L16.6,7.7L17.5,7.2L18.3,6.7L19.1,6.2L20,5.8L20.8,5.4L21.7,5L22.6,4.6L23.5,4.3L24.5,4.1L25.4,3.8L26.3,3.6L26.6,3.5L26.4,3.6L25.8,3.7L25.4,3.9L24.8,4L24.4,4.1L24.8,4L23.7,4.3L23.4,4.4L24,4.2L23.8,4.3L24.2,4.2L24.9,4.1L25.7,3.8L25.6,3.9L24.9,4.1L25.4,4L26.2,3.9L25.9,4L26.6,4L26.4,4.1L27.1,3.9L27.2,4L27,4.3L27.3,4.2L28.1,3.9L29.1,3.7L29.2,3.8L28.7,3.9L27.8,4.2L27.7,4.3L26.7,4.6L26.7,4.6L27.6,4.4L28.8,3.9L29.7,3.9L29.7,4L30.3,3.8L31,3.9L31.4,3.8L32.2,3.8L32.5,3.9L33.1,3.9L33.4,3.8L34.2,4L34.3,4.2L33.6,4.3L34.1,4.5L34.4,4.5L34.8,4.6L35.4,4.7L35.4,4.6L36.1,4.8L36.1,5L36.5,5.2L36.7,5.1L37.8,5.3L37.8,5.1L39.1,5.3L39.8,5.7L40.6,5.7L41.2,6.1L42,6.1L42.5,6.4L42.2,6.1L43.3,6.3L43.5,6.4L43.5,6.4L44.7,6.9L45,7L45.5,7.2L45.5,7.3L45.8,7.6L45.2,7.3L44.6,7.2L44.9,7.4L44.9,7.4L44.7,7.5L45.4,7.9L45,8.2L45,8.7L44.6,8.4L44.3,8.6L43.8,8.5L43.8,9L44.2,9.2L44.5,10L44.2,10.1L43.9,11.1L42.9,9.7L42.8,9L43.1,8.9L43.5,8.2L43.3,7.8L43,8.3L42.6,7.9L42.2,7.9L41.9,8.3L42.2,8.5L41.5,8.5L41.4,8.3L39.4,8.2L37.8,9.2L38.7,9.6L39.1,9.5L39.6,9.9L39.5,11.4L37.9,13L37,12.9L35.3,14L35.9,15.2L35.7,15.9L34.6,16L34.7,14.7L34.1,14.4L34.1,13.7L32.8,13.9L33.2,13.2L31.5,13.8L32.7,14.8L31.8,15.4L32.6,16.8L32.6,17.6L30.7,19.7L29.4,20.3L27,20.6L26.1,20.3L24.6,21.3L25.6,23.2L25.4,24.9L23.3,26L23.4,25.4L22.5,24.2L21.6,23.5L20.9,25L21.2,26.3L22.2,27.7L22,29.4L21.2,28.5L20.8,26.2L20.3,25.7L20.8,24.3L20.8,21.7L20,22.1L19.5,21.9L19.9,20.9L19.5,18.7L18.9,19.1L17.7,19L16.7,19.8L14.5,21.1L13.6,23.6L12.6,24.6L12.4,24.1L12.5,20.7L13.2,18.3L12.6,18.4L12.7,17.7L12.6,16.3L11.5,16.2L10.9,15.8L11.2,15.2L10.7,15.4L10.7,14.8L11.2,13.9L10.9,13.9L10.3,14.8L9.7,16.3L10,16.4L10.9,15.5L10.6,16.1L10.5,17.3L9.5,18.6L8.7,19.3L8.1,19.6L7.9,19.9L7.2,20.5L6.5,21L7.2,19.1L8.1,17.1L8.4,16.6L9.8,14.3L9.9,14.2L9.9,14.2L10.5,13.4ZM49,8.9L48.9,8.8L48.6,8.6L48.9,8.9L49.1,9.1L48.6,8.7L49,9.1L49.2,9.2L50,10.1L49.9,10.6L49.8,10.1L49.5,9.6L49,9.2L49.1,9.4L48.3,9L47.5,8.4L47,8L47,7.8L46.6,7.6L46.5,7.6L45.8,7.3L45.7,7.1L46,7.2L45.1,6.7L44.4,6.2L44.1,6L44.6,6.1L44.9,6.2L44.8,6.2L45.1,6.3L45.1,6.3L45.9,6.8L46.7,7.3L47.5,7.8L48.3,8.4Z"/>
+      <clipPath id="ap-ball"><circle cx="32" cy="30.5" r="27.5"/></clipPath>
+      </defs>
+      <ellipse cx="32" cy="60.8" rx="19" ry="3" fill="url(#ap-floor)"/>
+      <circle cx="32" cy="30.5" r="27.5" fill="url(#ap-sea)"/>
+      <circle cx="32" cy="30.5" r="27.5" fill="url(#ap-bounce)"/>
+      <g clipPath="url(#ap-ball)">
+      <use href="#ap-l" transform="translate(.6 .9)" fill="#2C9150" stroke="#2C9150" strokeWidth="1.2" strokeLinejoin="round"/>
+      <use href="#ap-l" fill="url(#ap-land)" stroke="url(#ap-land)" strokeWidth="1.2" strokeLinejoin="round"/>
+      <circle cx="32" cy="30.5" r="27.5" fill="url(#ap-shade)"/>
+      </g>
+      <ellipse cx="21.5" cy="15.5" rx="12" ry="7.4" fill="url(#ap-glow)" transform="rotate(-33 21.5 15.5)"/>
+      <ellipse cx="19.4" cy="13.2" rx="4.4" ry="2" fill="#fff" opacity=".9" transform="rotate(-36 19.4 13.2)"/>
+    </svg>
+  );
+}

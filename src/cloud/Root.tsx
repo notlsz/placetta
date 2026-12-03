@@ -11,6 +11,7 @@ import { placeSource } from "../suggestions";
 import { B, type Bi } from "../model";
 import type { Lang } from "../i18n";
 import * as api from "./api";
+import { ApacGlobe } from "./ApacGlobe";
 import { humanErrorCode, humanErrorHint, prepareHuman } from "./human";
 import { normalize, type CloudSession } from "./session";
 import { consumeHandoff, readHandoff } from "./handoff";
@@ -102,9 +103,10 @@ export function TermsCheck({ id, lang, checked, onChange, onDoc }: { id: string;
   );
 }
 
-/* A drawn flag for each region (founder, 2026-12-01: "give a flag for region icon for each, drawn is also ok"). Asia
-   Pacific has no flag of its own, so it gets a globe on the same flag-shaped tile rather than one country's flag. */
+/* A drawn flag for each region (founder, 2026-12-01: "give a flag for region icon for each, drawn is also ok"). */
 function RegionFlag({ id }: { id: string }) {
+  // Asia Pacific has no flag of its own: it gets its own icon, a small desk globe turned to the region
+  if (id === "ap") return <ApacGlobe className="rg-flag rg-globe" />;
   const clip = `rf-${id}`;
   const star = (cx: number, cy: number, r: number, fill = "#fff") => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} fill={fill} />;
   return (
@@ -120,10 +122,6 @@ function RegionFlag({ id }: { id: string }) {
         {id === "eu" && <>
           <rect x="0" y="2" width="16" height="12" fill="#003399" />
           {Array.from({ length: 12 }, (_, i) => star(8 + 3.5 * Math.sin(i * Math.PI / 6), 8 - 3.5 * Math.cos(i * Math.PI / 6), .55, "#FFCC00"))}
-        </>}
-        {id === "ap" && <>
-          <rect x="0" y="2" width="16" height="12" fill="#24406F" />
-          <g fill="none" stroke="#fff" strokeWidth=".8"><circle cx="8" cy="8" r="3.8" /><ellipse cx="8" cy="8" rx="1.7" ry="3.8" /><path d="M4.2 8h7.6" /></g>
         </>}
         {id === "au" && <>
           <rect x="0" y="2" width="16" height="12" fill="#012169" />
