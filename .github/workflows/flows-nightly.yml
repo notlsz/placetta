@@ -1,0 +1,49 @@
+# Odelia's flows, walked every night without anyone asking: ten test accounts made the way sign-up makes one, each
+# plan taken to the agency's decision (npm run test:sectors); every licence in the licence library from the question to
+# the renewal date (npm run test:agent); every lesson's property (npm run test:lessons); Home as people see it.
+# Nothing here touches production or an agency: the accounts live in the run. A failure opens (or updates) the
+# "Nightly flow walk failing" issue with the stage that stopped; a pass closes it. The scheduled fixing task reads
+# that issue first (docs/FLOW-RUNS.md).
+# Every action is pinned to a full commit SHA (the tag it was taken from is in the comment).
+name: Flow walk
+on:
+  schedule:
+    - cron: "43 7 * * *"   # 07:43 UTC daily (US night)
+  workflow_dispatch:
+concurrency:
+  group: flows-nightly
+  cancel-in-progress: false
+permissions: { contents: read, issues: write }
+jobs:
+  walk:
+    runs-on: ubuntu-24.04
+    defaults: { run: { shell: bash } }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: Nightly flow walk failing
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Walk every flow
+        id: walk
+        run: |
+          set -o pipefail
+          fail=0
+          for t in test:sectors test:agent test:lessons test:home; do
+            echo "== npm run $t" | tee -a walk.log
+            npm run -s "$t" 2>&1 | tail -60 | tee -a walk.log || fail=1
+          done
+          exit $fail
+      - name: Open or update the issue
+        if: failure()
+        run: |
+          { echo "The nightly walk stopped on $(date -u +%F), commit ${GITHUB_SHA::9}. The lines that failed:"; echo; echo '```'; grep -E "^(FAIL|==)|failed|stage failures" walk.log | cut -c1-600 | head -60; echo '```'; echo; echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > body.md
+          n=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file body.md; else gh issue create --title "$TITLE" --body-file body.md; fi
+      - name: Close the issue on a pass
+        if: success()
+        run: |
+          n=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue close "$n" --comment "The walk passed on $(date -u +%F), commit ${GITHUB_SHA::9}."; fi

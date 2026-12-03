@@ -60,6 +60,9 @@ export function renewalCycle(text: string | undefined): Cycle | null {
   if (m) return term(num(m[1]));
   m = new RegExp(`^valid (?:for )?${N} years?(?: from the (?:exam|issue) date)?$`).exec(s);
   if (m) return term(num(m[1]));
+  // "Expires two years from the date it is issued." (California's barbering and cosmetology establishment license)
+  m = new RegExp(`^expires ${N} years? from the date (?:it is issued|of issue|of issuance)$`).exec(s);
+  if (m) return term(num(m[1]));
 
   // a date the agency fixes each year, said after "every year"
   if (!/^every year\b/.test(s)) return null;

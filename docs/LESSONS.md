@@ -1073,3 +1073,19 @@ prefill and the check were written apart and never run against each other on a w
   five digits alone (`src/smart.ts`, the zip rule; `scripts/smart-test.ts`).
 - Whole plans are walked, not single forms: `npm run test:sectors` makes ten accounts the way sign-up does and takes
   every licence she can take to approval, a confirmation and the decision. A new sector or city gets an account there.
+
+## 2026-12-03: an approved licence with nothing watching its expiry
+
+**What happened.** In the ten sector accounts, 69 licences reached the agency's approval and 7 got a renewal date.
+Most of the rest are one-time registrations, but 5 had a renewal rule the app couldn't date ("due on the 15th of the
+month your business started", "valid up to 10 years", "renewal fee $40"), and for those nothing was put anywhere: the
+licence would have lapsed with nobody told.
+
+**Why.** The rule "never make up a date" was kept by doing nothing. Not knowing the date was treated like there being
+no date.
+
+**Rules.**
+- When the agency says a licence renews and the date can't be counted from the approval, Odelia asks once for the
+  date printed on it (`src/finish.ts` scheduleRenewals, the `renew-date-` nudge). No date is invented and none is dropped.
+- `npm run test:sectors` fails if an approved licence that renews has neither a renewal on Deadlines nor that ask, and
+  prints every approved licence whose form has no renewal rule, as the list to read next.

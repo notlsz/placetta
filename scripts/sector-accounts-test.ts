@@ -55,6 +55,8 @@ const ok = (cond: unknown, m: string, extra?: unknown) => { if (cond) console.lo
 const run = async (fn: (i: Record<string, unknown>) => unknown, i: Record<string, unknown>) => { try { return { r: await fn(i) as Record<string, unknown> }; } catch (e) { return { err: (e as Error).message }; } };
 const NOW = "2026-12-03T12:00:00Z";
 const rows: string[] = [];
+/** Approved licences whose form carries no renewal rule at all: one-time registrations, and gaps in the registry to read. */
+const norule = new Set<string>();
 
 for (const c of ACCOUNTS) {
   const first = firstWorkspace({ what: c.what, city: c.city, state: c.state, lang: "en", legal: `${c.sector} Test LLC`, owner: "Mei Chen", address: `1 Main St, ${c.city}, ${c.state} ${c.zip}`, months: 3 });
@@ -66,7 +68,7 @@ for (const c of ACCOUNTS) {
   const tag = `${c.sector} (${c.what}, ${c.city}, ${c.state})`;
   ok(w.apps.length >= 3, `${tag}: sign-up makes an account with a plan of ${w.apps.length} licences`, w.apps.length);
 
-  const n = { plan: w.apps.length, odelia: 0, online: 0, prepares: 0, you: 0, confirm: 0, approval: 0, decided: 0, renewal: 0 };
+  const n = { plan: w.apps.length, odelia: 0, online: 0, prepares: 0, you: 0, confirm: 0, approval: 0, decided: 0, renewal: 0, asked: 0 };
   const stuck: string[] = [];
   for (const a0 of [...w.apps]) {
     const who = whoFiles(a0); n[who]++;
@@ -95,12 +97,16 @@ for (const c of ACCOUNTS) {
     if (done.filed?.status === "accepted" && done.filed.confirmation && done.filed.decided === "2026-12-20") n.decided++; else stuck.push(`${a0.name.en}: the decision isn't on the record`);
     w = scheduleRenewals(w, "2026-12-21");
     if (w.deadlines.some(d => d.kind === "renewal" && d.app === a0.id)) n.renewal++;
+    else if (w.nudges.some(x => x.id === `renew-date-${a0.id}`)) n.asked++;
+    else if (done.renews?.en && !/not expire|need to be renewed/i.test(done.renews.en)) stuck.push(`${a0.name.en}: it renews ("${done.renews.en}") and nothing watches its expiry`);
+    else if (!done.renews?.en) norule.add(a0.name.en);
   }
   const hers = n.odelia + n.online + n.prepares;
   ok(stuck.length === 0, `${tag}: every licence she can take reaches approval, a confirmation and the agency's decision (${n.decided} of ${hers})`, stuck.slice(0, 6));
   const prog = (await run(T("check_progress"), {})).r as { counts?: Record<string, number> } | undefined;
   ok(prog?.counts?.done === n.decided, `${tag}: progress counts the ${n.decided} approved`, prog?.counts);
-  rows.push(`${c.sector.padEnd(26)} ${String(n.plan).padStart(4)}  files ${String(n.odelia).padStart(2)}  online ${String(n.online).padStart(2)}  prepares ${String(n.prepares).padStart(2)}  yours ${String(n.you).padStart(2)}  unverified ${String(n.confirm).padStart(2)}  approved ${String(n.decided).padStart(2)}/${String(hers).padEnd(2)}  renewals ${n.renewal}`);
+  rows.push(`${c.sector.padEnd(26)} ${String(n.plan).padStart(4)}  files ${String(n.odelia).padStart(2)}  online ${String(n.online).padStart(2)}  prepares ${String(n.prepares).padStart(2)}  yours ${String(n.you).padStart(2)}  unverified ${String(n.confirm).padStart(2)}  approved ${String(n.decided).padStart(2)}/${String(hers).padEnd(2)}  renewals ${n.renewal}  asked for the date ${n.asked}`);
 }
 console.log("\nsector                     plan  who takes each licence                                        to the decision  on Deadlines\n" + rows.join("\n"));
+console.log(`\nNo renewal rule on the form (${norule.size}): one-time registrations and permits, or a rule not read yet:\n  ` + [...norule].sort().join("\n  "));
 if (fails) { console.error(`\n${fails} failed`); process.exit(1); } else console.log("\nall passed");

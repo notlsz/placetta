@@ -118,3 +118,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | Each stated line has the sentence that states it | None: a person reads the quote against the line when an entry is added. The nightly re-read checks only that the quote is still on its page |
 | Every licence in the library runs from the question to the renewal date, with its own place's lines | `npm run test:agent`, "Every licence in the library, start to end" (every entry, eight stages) |
 | A whole plan made by sign-up reaches approval and the decision for every licence Odelia can take; what she fills passes her own check | `npm run test:sectors` (ten accounts, one per sector, in CI) and the zip cases in `npm run test:smart` |
+| An approved licence that renews always has a renewal on Deadlines or an ask for the date on it | `npm run test:sectors` ("it renews and nothing watches its expiry" fails the account) |
