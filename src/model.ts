@@ -78,6 +78,7 @@ export type Application = {
   versions?: FormVersion[];  // the agency's own form, filled, each time its answers changed (src/forms/versions.ts); newest last
   filed?: Filed;             // its latest filing as the filings table has it (src/finish.ts stampFilings): the proof a job waits on
   expedite?: string;         // the agency's expedite option the owner chose (src/forms/expedite.ts expediteOptions id); absent: standard
+  renewalOf?: string;        // the application this one renews (src/start.ts startRenewals): last time's answers carried over
 };
 
 /** A line that changed between two filled copies of a form. */

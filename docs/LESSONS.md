@@ -1507,3 +1507,20 @@ packer works on `.json`. A generated file was edited by hand because nothing com
 **Rule.** A size budget reports the room left on every build, and warns before the line. Data goes in a `.json` file;
 a `.ts` file beside it gives it a type. A generated file is changed at its source, and CI compares the two
 (`python3 scripts/build-lines.py --check`). Now: agent.js is 3.68 MB.
+## 2026-12-04: the four starts on Home opened a chat
+
+**What happened.** Renew, Get a visa and Trademark on Home each sent Odelia a paragraph and opened the chat panel,
+where she asked who it was for and where. The founder: "nobody wants to talk to another chatgpt people are using you
+because you act".
+
+**Why.** They were built as shortcuts to a prompt. A prompt was the fastest thing to ship, and it made the person do
+the work a form already knows how to ask: three questions typed into a chat before anything existed.
+
+**Rules.**
+- A start is a pick, not a prompt. What decides which document it is gets asked as choices on one sheet; the moment the
+  person picks, the application exists on the agency's own form (`src/start.ts`, no model call) and opens on the lines
+  still to give.
+- She fills first and asks second: every line the records answer is filled with where it came from; a usual answer
+  nobody gave is filled and marked to confirm; only what's left is asked, on the form, not in a chat.
+- An identity number is never asked for on screen: those lines say "By hand" and the person writes them on the copy
+  they sign.

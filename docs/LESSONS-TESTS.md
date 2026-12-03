@@ -151,3 +151,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | New files show in `git status` before the next step | None: about how work is done. CI fails on a missing import, which is the late version of this check |
 | The server bundle reports the room left under its budget, and data lives in `.json` so the build packs it | `npm run build:agent` (fails over 4 MB, warns over 3.9 MB with the KB left); CI runs it before the deno tests |
 | A generated data file is changed at its source: `lines.json` is what `research/lines` makes | CI: `python3 scripts/build-lines.py --check` (it failed on tx-205, tx-304 and tx-503 before the research was brought up to the committed data) |
+| A start is a pick, not a prompt: a visa, a trademark or a renewal becomes an application on the agency's own form, filled from the records with no model call, estimates marked to confirm, identity numbers by hand | `npm run test:start` (89 checks, in CI) |

@@ -74,6 +74,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - 2026-12-03: form lines are data now (`src/forms/lines.json`, typed by `lines.ts`). To change what a form asks or
   where it goes: edit `research/lines/b*.json`, run `python3 scripts/build-lines.py`, commit both. CI fails when they
   differ. The three Texas forms fixed by hand on the last nightly run are now in the research (b4.json).
+- 2026-12-04 (founder: "pulling up the exact document and starting to fill it after users tell her they want one ...
+  nobody wants to talk to another chatgpt"): the four starts on Home no longer open a chat. Get a visa, Trademark and
+  Renew each open a pick (`src/StartSheet.tsx`); the application exists the moment the person chooses, on the agency's
+  own form, filled from the records by `src/start.ts` with no model call, and opens on the lines still to give. Form
+  I-129 is in the library line by line (`src/forms/visa.ts`, Parts 1 to 5 read from USCIS's own copy) for H-1B, L-1 and
+  O-1. `npm run test:start` (89 checks) walks every work route in the library. Not done by this: the classification
+  supplements to I-129 (H, L, O and P) are a document Placetta prepares, not lines in the library yet; routes outside
+  those three open with the employer's lines and the route's official page, not the country's own form; nothing
+  fills USCIS's PDF itself yet.
 - 2026-12-03: sign-up asks less. Its last screen skips any of the three answers it already has (typed on the first screen, pasted or read from a document) and shows them as chips; a business that sells a service (salon, barber, gym, laundromat) gets two yes-or-no questions instead of six. Every process, its steps and its floor: docs/STEPS.md. `test:abroad` 24 of 24.
 - 2026-12-03 (founder: "visas for all countries worldwide, licenses across all jurisdictions, ... wuhan"): measured
   first. 151 countries were planned as the United States, 200 could not start an account, a visa question about 138
