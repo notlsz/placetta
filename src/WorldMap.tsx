@@ -245,12 +245,15 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
       )}
       </div>
 
-      <p className="wm-foot">
-        {unplaced > 0 && <span>{zh ? `${unplaced} 个网点的地址还无法在图上定位。` : `${unplaced} ${unplaced === 1 ? "location has" : "locations have"} an address the map can't place yet.`} </span>}
+      {unplaced > 0 && <p className="wm-foot"><span>{zh ? `${unplaced} 个网点的地址还无法在图上定位。` : `${unplaced} ${unplaced === 1 ? "location has" : "locations have"} an address the map can't place yet.`} </span></p>}
+      {/* where the layers come from: one word under the map, the sentences a tap away (Dec 3) */}
+      <details className="wm-foot wm-srcs">
+        <summary><span>{zh ? "地图仅供了解情况，不构成建议。" : "The map is for orientation, not advice."}</span><u>{zh ? "来源" : "Sources"}</u></summary>
+        <p>
         {on.embargo && <span>{zh ? "禁运：" : "Embargoes: "}<a href={EMBARGO.url} target="_blank" rel="noopener noreferrer">OFAC</a>{zh ? `（美国的全面制裁，${day(EMBARGO.read)} 读取）。` : ` (comprehensive United States programs, read ${day(EMBARGO.read)}). `}</span>}
         {on.conflict && <span>{zh ? "战争：" : "Wars: "}<a href={CONFLICTS.url} target="_blank" rel="noopener noreferrer">{zh ? "美国外交关系协会全球冲突追踪器" : "CFR Global Conflict Tracker"}</a>{zh ? `（${day(CONFLICTS.read)} 读取）。` : ` (read ${day(CONFLICTS.read)}). `}</span>}
-        <span>{zh ? "地图仅供了解情况，不构成建议。" : "The map is for orientation, not advice."}</span>
-      </p>
+        </p>
+      </details>
     </section>
   );
 }

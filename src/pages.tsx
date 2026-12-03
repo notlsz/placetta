@@ -553,8 +553,8 @@ export function Overview() {
         <p className="hm-after" data-after={rest.length}>
           <I.check />
           <span>{rest.length > 0
-            ? (zh ? `之后还有 ${rest.length} 步，一次一步。其余的事 Odelia 都在办。` : `${rest.length} more after this, one at a time. Odelia is doing everything else.`)
-            : (zh ? "这是最后一步。其余的事 Odelia 都在办。" : "This is the last one. Odelia is doing everything else.")}
+            ? (zh ? `之后还有 ${rest.length} 步，一次一步。` : `${rest.length} more after this, one at a time.`)
+            : (zh ? "这是最后一步。" : "This is the last one.")}
             {rest.length > 0 && <>{" "}<button type="button" className="lnk quiet" onClick={() => go("permits")}>{zh ? "查看全部" : "See the full list"}</button></>}</span>
         </p>
       )}
@@ -1045,7 +1045,9 @@ export function Deadlines() {
   const { t, b, ws, lang, ask, openApp, busy } = useApp();
   // the opening is the one the store card shows, worked out from the permits (src/smart.ts withOpenings)
   const ev = useEvidence();
-  const list = calendar(ws, daysFromNow(0), ev).sort((x, y) => x.date.localeCompare(y.date));
+  // a renewal the runway above already shows, with who acts and its button, is not listed a second time below (Dec 3)
+  const above = useMemo(() => new Set(runway(ws, daysFromNow(0)).map(x => x.id)), [ws]);
+  const list = calendar(ws, daysFromNow(0), ev).filter(d => !above.has(d.id)).sort((x, y) => x.date.localeCompare(y.date));
   const months = useMemo(() => {
     const m = new Map<string, typeof list>();
     for (const d of list) { const k = d.date.slice(0, 7); m.set(k, [...(m.get(k) ?? []), d]); }

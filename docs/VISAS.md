@@ -59,7 +59,30 @@ other: Odelia prepares from the company's own facts, the employer or the worker 
 Placetta never enters an appearance (no Form G-28). She states routes only from the library, as before. The visa desk
 is one of her Jobs (src/roles.ts).
 
-## Work routes verified: 48 countries
+## Every country is understood, and none is a dead end (2026-12-03)
+
+The founder: "make getting visas work for all countries worldwide ... Hong Kong, Macau, Shenzhen, Shanghai, Wuhan."
+
+Two things were wrong, and both are fixed.
+
+1. **A country the library didn't name was answered as another country.** "A work visa for Kazakhstan" or "hire in
+   Taiwan" found no place in its words, fell back to where the business is, and came back with the United States'
+   routes. `src/visas/countries.ts` now names every country (193 UN members, Taiwan, Kosovo, Palestine, the Vatican,
+   Hong Kong and Macau) in English and Chinese, so a question about one is understood as that country. "A Hong Kong
+   resident to work in Shanghai" reads Hong Kong as who the person is and Shanghai as where they will work.
+2. **A country with no verified route stopped at "not verified yet".** It still says that first. Then, when she has
+   web research, she reads that government's own pages on the spot, quotes the sentence and links it, says she read
+   it today and that it isn't in the nightly re-read, and runs the case as a job (`openCase` in `src/visas/index.ts`):
+   find the route at the source, read what the employer must do and who may file, collect, approval, the employer or
+   the worker files, track. Without research she names the authority to ask. Nothing is stated from memory either way.
+
+So every country works at one of two levels: **verified** (50 for work, 43 for visits: answered instantly, re-read
+nightly) or **read live** (everything else: slower, quoted and linked, not re-read). What decides which is this file's
+tables. A route for other people is no longer offered: Hong Kong, Macau and Taiwan residents in the mainland get "no
+employment permit since 2018", not the foreigners' work permit; a Mainland resident going to Hong Kong gets the ASMTP,
+not the GEP, whose own page excludes them.
+
+## Work routes verified: 50 countries
 
 | Region | Countries | Source |
 |---|---|---|
@@ -68,13 +91,13 @@ is one of her Jobs (src/roles.ts).
 | Europe | United Kingdom, Ireland, Denmark, Norway, and the 25 EU states that apply the EU Blue Card, with Germany's, France's, Austria's, Estonia's and Spain's own routes | gov.uk, enterprise.gov.ie, nyidanmark.dk, udi.no, Directive (EU) 2021/1883, bamf.de, service-public.fr, migration.gv.at, politsei.ee, exteriores.gob.es |
 | Africa | South Africa (general, critical skills, intra-company), Kenya (Class D) | dha.gov.za; fns.immigration.go.ke |
 | Australia and New Zealand | Skills in Demand visa (subclass 482); Accredited Employer Work Visa | Migration Regulations 1994 on legislation.gov.au; immigration.govt.nz (read in a browser) |
-| Asia Pacific | Singapore, Hong Kong, Japan, India, Malaysia (manufacturing and selected services) | mom.gov.sg, immd.gov.hk, japaneselawtranslation.go.jp, cgisf.gov.in, mida.gov.my |
+| Asia Pacific | Singapore, Hong Kong (GEP, and the ASMTP for Mainland residents), Macau (specialized and non-specialized non-resident workers), mainland China (work permit; none for Hong Kong, Macau and Taiwan residents), Taiwan, Japan, India, Malaysia (manufacturing and selected services) | mom.gov.sg, immd.gov.hk, gov.mo (Labour Affairs Bureau), gov.cn, law.moj.gov.tw, japaneselawtranslation.go.jp, cgisf.gov.in, mida.gov.my |
 
 For 20 of the 25 EU states the library holds the EU-wide rule only: each state's own salary threshold and
 application are not in yet, and the answer says so. Australia's route quotes the regulation's own headings, since
 the department's pages are drawn by script.
 
-## Short visits verified: 41 countries
+## Short visits verified: 43 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -85,9 +108,10 @@ the department's pages are drawn by script.
 | South Africa | Visitor's visa | dha.gov.za |
 | Australia, New Zealand | Visitor visa (subclass 600); Visitor Visa | immi.homeaffairs.gov.au, immigration.govt.nz (read in a browser) |
 | Singapore, Hong Kong, Japan, India | Entry visa; visit visa; Temporary Visitor; e-Visa | ica.gov.sg, immd.gov.hk, Japan's immigration act, indianvisaonline.gov.in |
+| Macau, mainland China | Visa or entry permit on arrival; M visa (business and trade) and L visa (tourism) | gov.mo (Public Security Police Force); the State Council's Regulations on the Administration of the Entry and Exit of Foreigners on gov.cn |
 
 Every country lets visitors in on some route, a visa or visa-free entry. The seven work countries without one here
-(Ireland, Cyprus, Kenya, Malaysia, Peru, China, the UAE) are missing because their page could not be read or has no
+(Ireland, Cyprus, Kenya, Malaysia, Peru, Taiwan, the UAE) are missing because their page could not be read or has no
 sentence to quote yet, not because they have no visitor visa.
 
 A visitor route says what the trip allows and for how long. Whether a given passport needs the visa at all depends
@@ -95,7 +119,9 @@ on nationality; that list is not in the library, and the answer says the source 
 
 ## Not verified yet, and why
 
-- Work: 122 of the 170. Visits: 7 of the countries that have a work route, and everything beyond.
+- Work: 120 of the 170. Visits: 7 of the countries that have a work route, and everything beyond.
+- A Hong Kong, Macau or Taiwan resident's short trip to the mainland (the home-visit permit) is not in the library; the
+  answer says the visitor route isn't verified for them.
 - Four sources are drawn by script and were read in a browser on the founder's computer (New Zealand's two pages, its
   advisers authority, Australia's visitor page). The nightly re-read cannot see them, so their facts stop being
   claimed 90 days after the last browser read unless someone reads them again.

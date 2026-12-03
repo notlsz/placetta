@@ -56,6 +56,8 @@ const usTail = (v: string, a: (typeof ABROAD)[number]) => {
 };
 // what may stand beside the name in a place: a district before it, its region after it, never a sentence
 const ZH_BESIDE = /^(?:中国|中國|广东省?|廣東省?|特别行政区|特別行政區|市|在|[\s,，.·]|香港|九龙|九龍|澳门|澳門|氹仔|路环|路環|南山区?|福田区?|罗湖区?|宝安区?|龙岗区?|前海|浦东(?:新区)?|静安区?|黄浦区?|徐汇区?|闵行区?|长宁区?)*$/;
+/** A place as it is shown: "Hong Kong SAR", not "Hong Kong, Hong Kong SAR" (a city that is its own region is said once). */
+export const placeLabel = (place: string) => { const m = /^(.+?),\s*(.+)$/.exec(place); return m && m[2].startsWith(m[1]) ? m[2] : place; };
 /** A place, as typed in the place box or named after "in": "Hong Kong", "Kowloon, Hong Kong", "Shenzhen, Guangdong",
  *  "Macau SAR", "上海市", "澳門". Not a sentence that happens to hold the name ("a Shanghai dumpling shop"). */
 export function abroadPlace(v: string): (typeof ABROAD)[number] | null {
@@ -128,7 +130,11 @@ export function readLine(t: string): { place: string; sell: string; open: boolea
 
 /** The first screen's reading of what the business is, in the person's own words: the line up to "in" or the first
  *  comma, without "a", "an", "my" or "our" ("Hot pot restaurant", "奶茶店"). */
-export const ownWords = (line: string) => line.replace(/\s+(in|at)\s+.*$/i, "").replace(/[，,].*$/, "").replace(/^(a|an|my|our)\s+/i, "").trim();
+export const ownWords = (line: string): string =>
+  // read the way a first text is, when the line says both what and where: "在澳門開奶茶店" is 奶茶店 and "Opening a
+  // restaurant in Hong Kong" is Restaurant. (Seen 2026-12-03 in a real browser: the workspace was named
+  // "澳门在澳門開奶茶店", the whole line after the city.)
+  readStart(line)?.what ?? line.replace(/\s+(in|at)\s+.*$/i, "").replace(/[，,].*$/, "").replace(/^(a|an|my|our)\s+/i, "").trim();
 
 /* ------------------------------------------------------------------ a first text from someone new */
 

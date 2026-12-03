@@ -43,7 +43,8 @@ import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, worldPlaces, unac
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
 import { catalog, groupDocs, purposeOf, titleOf, versionOf, type CatalogBy } from "../src/docGroups";
 import type { Doc } from "../src/model";
-import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, handling, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
+import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
 import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
@@ -341,6 +342,21 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     (!!v.name.en && !!v.name.zh && !!v.who.en && !!v.who.zh && !!v.employer.en && !!v.employer.zh && /^https:\/\//.test(v.url) && /^https:\/\//.test(v.proof.read) && v.proof.quote.length >= 20
       && VISA_SOURCES.filter(x => x.id.startsWith(`visa:${v.id}`)).every(x => !!proofCurrent(x, T))) || `${v.id} is missing a language, a source or a current reading`);
   forEvery("visa: route ids are unique", [VISAS.map(v => v.id)], ids => new Set(ids).size === ids.length || "two routes share an id");
+  // 2026-12-03: "a work visa for Kazakhstan" found no country in its words, fell back to where the business is, and
+  // was answered with the United States' routes. Every country is now named (src/visas/countries.ts).
+  forEvery("visa: every country a person can name is understood as itself, in both languages, never as the business's own", ALL_COUNTRIES.filter(c => c.code !== "GE" && c.code !== "US"), c => {
+    const en = visaAnswer(`work visa for an engineer in ${c.en}`, { home: "San Jose, CA", today: T }), plain = /^[\u4e00-\u9fff]+$/.test(c.zh);
+    const zh = plain ? visaAnswer(`我想为一名工程师办理${c.zh}的工作签证`, { home: "San Jose, CA", today: T }) : null;
+    return (en?.country === c.code && (!plain || zh?.country === c.code)) || `${c.en}: read as ${en?.country} (en) and ${zh?.country} (zh), not ${c.code}`;
+  });
+  forEvery("visa: a country with no verified route still gets a case, and its first step is to find the route at the government's own page", ALL_COUNTRIES.filter(c => !VISA_COUNTRIES.includes(c.code)).map(c => c.code), c => {
+    const oc = openCase(c, "work");
+    return (oc.steps.length >= 5 && /government's own page/.test(oc.steps[0]) && /government's own pages only/.test(oc.how) && !/H-1B|Blue Card|Employment Pass/.test(oc.steps.join(" "))) || `${c}: the open case is missing its first step or states a route`;
+  });
+  forEvery("visa: Hong Kong, Macau and Taiwan residents in the mainland are not sent to the foreigners' work permit, and a mainland resident in Hong Kong is not sent to the GEP", [["HK", "CN", "cn-hk-mo-tw", "cn-work-permit"], ["MAC", "CN", "cn-hk-mo-tw", "cn-work-permit"], ["TW", "CN", "cn-hk-mo-tw", "cn-work-permit"], ["CN", "HK", "hk-asmtp", "hk-gep"], ["US", "CN", "cn-work-permit", "cn-hk-mo-tw"]] as const, ([from, to, want, never]) => {
+    const ids = visaRoutes({ to, from, today: T }).map(x => x.route.id);
+    return (ids.includes(want) && !ids.includes(never)) || `${from} in ${to}: got ${ids.join(", ")}`;
+  });
   forEvery("visa: a country with no verified route is never answered, in words or instantly", codes.filter(c => !VISA_COUNTRIES.includes(c)), c => {
     const en = WORLD_COUNTRIES.find(x => x.code === c)!.en, q = `What work visa does an employee need in ${en}?`, a = visaAnswer(q, { today: T });
     return ((!a || (a.covered === false && a.routes.length === 0 && /verified/.test(a.text.en))) && instantLane(q, { today: T }) === null) || `${en}: answered without a verified route`; });
