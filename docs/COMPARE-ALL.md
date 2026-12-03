@@ -444,3 +444,35 @@ Anthropic's AI model" is on the trust line, as a fact. Not done, on purpose: Ant
 VowAPI as a customer or a result. None has a record behind it (no agreement on file; no VowAPI workspace or filing in
 production).
 
+
+### The workspace dashboard, scored against Grok Bot, Claude Duet, OpenAI Dots and Meta Muse (Dec 3)
+
+Ours was seen on screen at 375, 768 and 1280: the sample workspace (Moonleaf Tea) and a new signed-in workspace on
+the stand-in backend, which is the state all three real workspaces are in (1 store, 0 filings). `fit-check --align`
+found nothing on Home. Theirs were read, not used: xAI's own design article for Grok Bot
+([grok.com](https://grok.com/news/designing-grok-bot)), MacStories on Dots
+([first look](https://www.macstories.net/stories/openais-dots-a-first-look/)), Android Authority on Muse
+([one week later](https://www.androidauthority.com/meta-muse-one-week-later-hands-on-3718233/)) and Techbytes on Duet
+([hands-on](https://techbytes.app/posts/claudes-duet-agent-is-a-little-neurotic-and-surprisingly-helpful/)).
+
+| | Clear in 5 s | One next action | Live status | Checking her work | Approval | Phone | Craft | Proven in use | Average |
+|---|---|---|---|---|---|---|---|---|---|
+| Placetta | 9 | 9 | 7 | 9 | 9 | 7 | 8 | 2 | **7.5** |
+| Claude Duet | 9 | 9 | 6 | 7 | 9 | 9 | 9 | 5 | **7.9** |
+| Grok Bot | 7 | 6 | 9 | 8 | 8 | 7 | 9 | 6 | **7.5** |
+| OpenAI Dots | 6 | 6 | 7 | 7 | 8 | 8 | 8 | 8 | **7.3** |
+| Meta Muse | 6 | 5 | 8 | 5 | 7 | 9 | 8 | 8 | **7.0** |
+
+Without the last column ours is 8.3, beside Duet's 8.3 and Grok Bot's 7.7.
+
+Where ours leads: one headline with the count, one card with one button, the opening date and a bar for the licences,
+a source behind every fact, and search (Dots has none in its thread). Where it trails:
+
+- **Proven in use (2).** Every real dashboard reads "0 of 15 licenses approved". Nothing on it has happened to a customer.
+- **Live status (7).** Grok Bot's avatar has six states and shows its current action on hover; Muse's types on a laptop
+  while it works. Home says what Odelia is on in one static line, and the avatar only moves while a run is open.
+- **Phone (7).** The composer, the approval line and the tab bar hold about a fifth of a 780px screen, and the card's
+  title runs to four lines on a new workspace. Duet approves with a swipe; ours is a tap on a button near the fold.
+- **Craft (8).** The card's title is set larger than the page's headline, so two lines compete for first place. On a
+  desktop the upload rows drop the licence they belong to ("Add construction drawings", for which permit?), though a
+  tablet shows it.
