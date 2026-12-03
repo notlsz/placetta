@@ -73,6 +73,7 @@ When you add a lesson, add its row here in the same commit.
 | 2026-12-03: nobody could start an account in Hong Kong, and Macau was Missouri | Property, Suite | 3 properties "sign-up abroad:" (each of the four as a place and in a line, in English, Simplified and Traditional; every licence its own place's; a cuisine or a US town is not one of them) and `npm run test:sectors` (an account in each, made from its line, to the decision) |
 | 2026-12-03: a 火鍋店 had no food licence, because it was written in Traditional characters | Property | "sign-up abroad: a business written in Traditional characters is the same business as in Simplified", and the Traditional lines in the two properties above |
 | 2026-12-03: a licence handed in at a counter was put up as "Approve & file" | Suite | `npm run test:sectors`: "the owner's own step was put up for filing" fails the account (Hong Kong's restaurant licence and Macau's company registration and Form M/1 are the in-person forms in the walk) |
+| 2026-12-03: "it works" in four places, and nobody had typed a line into the first screen | Browser | `npm run test:abroad` (nightly, `.github/workflows/flows-nightly.yml`): 24 sign-ups in the preview build; fails on a state box, a US filing, the place said twice, a workspace named with the whole line, or a first application that is handed in in person |
 
 ## Invariants nothing said out loud
 

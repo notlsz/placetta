@@ -6,7 +6,9 @@ Two things run every night:
 1. **The walk** (`.github/workflows/flows-nightly.yml`, 07:43 UTC): fourteen test accounts made the way sign-up makes
    one (ten sectors in the United States; one each in Hong Kong, Macau, Shenzhen and Shanghai, made from the line a
    person types, in English, Simplified and Traditional Chinese), each plan taken to the agency's decision
-   (`npm run test:sectors`); every licence in the library from the question to
+   (`npm run test:sectors`); sign-up itself in a real browser for those four places, typed into the first screen at
+   375, 768 and 1280 in English and Chinese, on to Home and Licenses (`npm run test:abroad`, on the preview build:
+   the whole app with its backend in the browser, so sign-in needs no real account and nothing reaches production); every licence in the library from the question to
    the renewal date (`npm run test:agent`); every lesson's property; Home as people see it. A failure opens the issue
    "Nightly flow walk failing"; a pass closes it.
 2. **The fixing task** (a scheduled Claude task on this repository, nightly): it pulls main, runs the same walk and the
@@ -59,6 +61,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-03 (founder: "figure out bypass and test each"): the first screen sits behind sign-in, so nobody had typed
+  a line into it. The way past is the preview build. `npm run test:abroad` signs up 24 times (four places, two
+  languages, three widths) and reads Home and Licenses: 24 of 24. Three things only a browser showed, fixed: the
+  workspace was named with the whole line ("澳门在澳門開奶茶店"); Home's first application in Macau was one handed in at a
+  counter; the plan said "Hong Kong, Hong Kong SAR". The nightly walk runs it.
 - 2026-12-03 (founder: "make it also work in hong kong, macau, shenzhen, shanghai"): the walk now holds an account in
   each, made from its line. What stopped: sign-up read a place only when it ended in a US state, so none of the four
   could start, and "Macau, MO" was planned as Missouri; Macau had no plan at all; a 火鍋店 in Traditional characters got
