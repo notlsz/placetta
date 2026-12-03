@@ -485,6 +485,9 @@ export function patchFetch(local: (u: URL) => boolean) {
     // The app's own site: agent-run fetches the agencies' PDFs from APP_ORIGINS/app/forms/ (sitePdf), the SS-4 and CBP
     // 5106 included since they left agent.js. The site serves public/forms/ there, so the stand-in does too.
     if (u.hostname === "app.placetta.test" && req.method === "GET") return siteForm(u.pathname);
+    // The monitor's law watch reads the Federal Register's RSS (src/lawWatch.ts): an empty feed here, so it reads
+    // nothing and queues nothing, and the run still proves that nothing else leaves the sandbox.
+    if (u.hostname === "www.federalregister.gov" && req.method === "GET") return new Response('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Federal Register</title></channel></rss>', { status: 200, headers: { "content-type": "application/rss+xml" } });
     blockedHosts.push(u.host);
     throw new TypeError(`e2e: outbound network to ${u.host} is blocked`);
   };

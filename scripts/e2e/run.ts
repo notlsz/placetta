@@ -279,7 +279,8 @@ try {
     check("three model calls: check_progress, add_deadline, the answer", calls.length === 3, calls.map((c) => c.round));
     const progress = calls[1]?.payload.messages.at(-1).content.find((b: { type: string }) => b.type === "tool_result");
     check("check_progress really ran and saw the applications", progress && !progress.is_error && /app-dohmh/.test(JSON.stringify(progress.content)) && /waiting_on/.test(JSON.stringify(progress.content)), progress);
-    check("the model was offered the workspace tools and research", calls[0] && ["check_progress", "add_deadline", "request_filing_approval"].every((t) => calls[0].payload.tools.some((x: { name: string }) => x.name === t)) && calls[0].payload.tools.some((x: { type?: string }) => x.type?.startsWith("web_search")) && calls[0].beta === "web-fetch-2025-09-10");
+    check("the model was offered the workspace tools and research", calls[0] && ["check_progress", "add_deadline", "request_filing_approval"].every((t) => calls[0].payload.tools.some((x: { name: string }) => x.name === t)) && calls[0].payload.tools.some((x: { type?: string }) => x.type?.startsWith("web_search")) && String(calls[0].beta ?? "").split(",").includes("web-fetch-2025-09-10"),
+      { beta: calls[0]?.beta, model: calls[0]?.payload.model, serverTools: calls[0]?.payload.tools?.filter((x: { type?: string }) => x.type).map((x: { type?: string }) => x.type), tools: calls[0]?.payload.tools?.length });
     const st = await wsState();
     check("add_deadline saved the reminder to the workspace", st.deadlines.some((d) => d.title.en === "Renew the sign permit" && d.date === day(45)), st.deadlines);
     const audit = await sql`select actor, actor_id, action from public.audit_log where workspace_id = ${ws} and actor = 'agent'`;
@@ -1930,10 +1931,58 @@ try {
     check("a viewer can't change it", (edit.data?.length ?? 0) === 0 && (await sql`select name from public.workspaces where id = ${ws}`)[0].name !== "Changed by a viewer", edit);
     const run = await call("agent-run", { action: "start", workspace_id: ws, prompt: "Where do things stand?", lang: "en" }, { jwt: viewer.jwt });
     check("a viewer can't start Odelia", run.status === 403 && /view this workspace/.test(run.data?.error?.message ?? ""), run);
+    const markInvite = recorded.length;
     const vInvite = await call("team", { action: "invite", workspace_id: ws, email: "x@goldenox.example", role: "member" }, { jwt: viewer.jwt });
     check("a viewer can't invite", vInvite.status === 403, vInvite);
     const aInvite = await call("team", { action: "invite", workspace_id: ws, email: "new.analyst@goldenox.example", role: "viewer" }, { jwt: admin.jwt });
     check("an admin invites a viewer through the team function", aInvite.status === 200 && aInvite.data?.id, aInvite);
+    // The invite end to end: Placetta's own email, a one-time link the app redeems, and joining on sign-in.
+    const invited = "new.analyst@goldenox.example";
+    const invMail = emails(markInvite).filter((e) => (e.body.to ?? []).includes(invited));
+    const invLink = gw.authLinks.find((l) => l.email === invited);
+    const invHref = /https:\/\/[^\s"<]+token_hash=[0-9a-f]+[^\s"<]*/.exec(String(invMail[0]?.body.text ?? ""))?.[0] ?? "";
+    const invUrl = invHref ? new URL(invHref) : null;
+    check("the invite is Placetta's own email, once, to the person invited, and says who invited them to what",
+      aInvite.data?.sent === "invite" && invMail.length === 1 && String(invMail[0].body.subject).includes(admin.email) && /Golden Ox/.test(String(invMail[0].body.subject)) && /创建账户/.test(String(invMail[0].body.text)), { sent: aInvite.data?.sent, mails: invMail.map((e) => e.body.subject) });
+    check("its link opens the app with a one-time token the app redeems itself: nothing on the way can spend it",
+      !!invLink && invUrl?.origin === APP && invUrl.pathname === "/app/" && invUrl.searchParams.get("token_hash") === invLink.hash && invUrl.searchParams.get("type") === "invite" && !invHref.includes("/auth/v1/verify") && String(invMail[0]?.body.html ?? "").includes(invLink.hash), { invHref, invLink });
+    check("Supabase's own invite email is not sent as well", !gw.authMail.some((m: { email: string }) => m.email === invited), gw.authMail.filter((m: { email: string }) => m.email === invited));
+    const analyst: Who = { id: invLink?.userId ?? "", email: invited, jwt: "" };
+    check("the account exists and is not in the workspace until they sign in", !!analyst.id && await roleOf(analyst.id) === undefined, analyst);
+    await sql`update auth.users set email_confirmed_at = now(), last_sign_in_at = now() where id = ${analyst.id}`;   // what redeeming the link does
+    analyst.jwt = await userJwt(analyst);
+    const joined = await rpc("accept_invites", {}, analyst.jwt);
+    check("signing in joins them, with the role they were invited to", joined.status < 300 && joined.data === 1 && await roleOf(analyst.id) === "viewer", joined);
+    const theirs = await rpc("my_workspaces", {}, analyst.jwt);
+    check("and they see the workspace as a viewer", theirs.status === 200 && theirs.data?.some((w: { id: string; role: string }) => w.id === ws && w.role === "viewer"), theirs);
+    check("the invite is used up: signing in again joins nothing new", (await rpc("accept_invites", {}, analyst.jwt)).data === 0 && (await sql`select accepted_at from public.workspace_invites where id = ${aInvite.data?.id}`)[0]?.accepted_at != null);
+    // someone who already has a Placetta account gets a sign-in link, not an account
+    const old: Who = { id: await mkUser("old.hand@goldenox.example", {}), email: "old.hand@goldenox.example", jwt: "" };
+    const markOld = recorded.length;
+    const oInvite = await call("team", { action: "invite", workspace_id: ws, email: old.email, role: "member" }, { jwt: admin.jwt });
+    const oMail = emails(markOld).filter((e) => (e.body.to ?? []).includes(old.email));
+    const oLink = gw.authLinks.find((l) => l.email === old.email);
+    check("someone with an account is sent a sign-in link that joins them", oInvite.status === 200 && oInvite.data?.sent === "sign_in_link" && oLink?.type === "magiclink" && oLink.userId === old.id && oMail.length === 1 && String(oMail[0].body.text).includes(`token_hash=${oLink.hash}`) && String(oMail[0].body.text).includes("type=magiclink"), { oInvite, oLink });
+    old.jwt = await userJwt(old);
+    check("and signing in joins them as a member", (await rpc("accept_invites", {}, old.jwt)).data === 1 && await roleOf(old.id) === "member");
+    const soon = await call("team", { action: "resend", workspace_id: ws, id: oInvite.data?.id }, { jwt: admin.jwt });
+    check("an accepted invite can't be resent", soon.status === 404, soon);
+    // resent on its 13th day: the new email must carry a fresh one-time link and the invite must live 14 more days
+    const lateEmail = "late.joiner@goldenox.example";
+    const lInvite = await call("team", { action: "invite", workspace_id: ws, email: lateEmail, role: "member" }, { jwt: admin.jwt });
+    const quick = await call("team", { action: "resend", workspace_id: ws, id: lInvite.data?.id }, { jwt: admin.jwt });
+    check("an invite just sent can't be resent for 10 minutes", lInvite.status === 200 && quick.status === 400 && /10 minutes/.test(quick.data?.error?.message ?? ""), quick);
+    await sql`update public.workspace_invites set created_at = now() - interval '13 days', expires_at = now() + interval '1 day' where id = ${lInvite.data?.id}`;
+    const markLate = recorded.length, linksBefore = gw.authLinks.length;
+    const resent = await call("team", { action: "resend", workspace_id: ws, id: lInvite.data?.id }, { jwt: admin.jwt });
+    const lMail = emails(markLate).filter((e) => (e.body.to ?? []).includes(lateEmail));
+    const lLink = gw.authLinks.slice(linksBefore).find((l) => l.email === lateEmail);
+    check("resending emails a fresh one-time link", resent.status === 200 && lMail.length === 1 && !!lLink && String(lMail[0].body.text).includes(`token_hash=${lLink.hash}`), { resent, mails: lMail.length, lLink });
+    const [lRow] = await sql`select expires_at > now() + interval '13 days' as fresh from public.workspace_invites where id = ${lInvite.data?.id}`;
+    check("and the invite is good for 14 more days, so opening it next week still joins them", lRow?.fresh === true, lRow);
+    await sql`update public.workspace_invites set expires_at = now() - interval '1 minute' where id = ${lInvite.data?.id}`;
+    const gone = await call("team", { action: "resend", workspace_id: ws, id: lInvite.data?.id }, { jwt: admin.jwt });
+    check("an expired invite says to invite them again", gone.status === 404 && /Invite them again/.test(gone.data?.error?.message ?? ""), gone);
     const aOwner = await call("team", { action: "invite", workspace_id: ws, email: "boss@goldenox.example", role: "owner" }, { jwt: admin.jwt });
     check("an admin can't invite an owner", aOwner.status === 400 && /owner/i.test(aOwner.data?.error?.message ?? ""), aOwner);
     const demote = await rpc("set_member_role", { ws, p_user: owner.id, p_role: "member" }, admin.jwt);

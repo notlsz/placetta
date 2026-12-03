@@ -49,4 +49,5 @@ In: Chinese, Korean, US brands; out: UK brands to the Gulf. Referrers: London la
 
 ## Log
 
+- 2026-12-03: Odelia answers UK trade mark and company registration from GOV.UK (trade mark "at least £205"; company £100 online, usually within 24 hours). She prepares; the owner or an agent submits. Not verified: the address-for-service rule for a business abroad, director identity checks.
 - 2026-11-01: file created from the 2026-11 research. Facts marked † are unverified; check before quoting.

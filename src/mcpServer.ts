@@ -8,6 +8,9 @@ import { readiness } from "./stores.ts";
 import { previewPlan, stateOf } from "./plan/preview";
 import { normalizeState } from "./core";
 import { appealById, daysLeft, NOT_A_LAW_FIRM, ROUTE_NAME } from "./appeals/index";
+import { countryOf, visaAnswer } from "./visas";
+import { MAJOR, majorAnswer } from "./licenses";
+import { PUBLISHED_PRICES, PRICE_SUMMARY } from "./publishedPrices";
 
 export type Scope = "status" | "deadlines" | "readiness" | "plan" | "filings";
 export const SCOPES: Scope[] = ["status", "deadlines", "readiness", "plan", "filings"];
@@ -30,12 +33,24 @@ const OUT: Record<string, unknown> = {
   upcoming_deadlines: obj({ as_of: { type: "string" }, days: { type: "integer" }, total: { type: "integer" }, deadlines: arr, next_cursor: { type: "string" } }),
   store_readiness: obj({ as_of: { type: "string" }, stores: arr }),
   plan_preview: obj({ business: { type: "string" }, place: { type: "string" }, total_known_fees_usd: { type: "number" }, fees_that_vary: { type: "boolean" }, permits_with_fees_that_vary: { type: "integer" }, permits: arr, note: { type: "string" } }),
+  visa_routes: obj({ country: { type: "string" }, purpose: { type: "string" }, covered: { type: "boolean" }, routes: arr, answer: { type: "string" }, sources: arr, note: { type: "string" } }),
+  regulated_license: obj({ covered: { type: "boolean" }, license: { type: "string" }, agency: { type: "string" }, answer: { type: "string" }, not_covered_yet: { type: "string" }, sources: arr, known: arr, note: { type: "string" } }),
+  pricing: obj({ currency: { type: "string" }, prices: arr, summary: { type: "string" }, free_to_start: { type: "boolean" }, source: { type: "string" }, note: { type: "string" } }),
+  start_plan: obj({ start_url: { type: "string" }, business: { type: "string" }, place: { type: "string" }, permits: { type: "integer" }, known_agency_fees_usd: { type: "number" }, free_to_start: { type: "boolean" }, a_person_must: { type: "string" }, what_happens_next: { type: "array", items: { type: "string" } }, prices: { type: "string" }, note: { type: "string" } }),
   filing_status: obj({ as_of: { type: "string" }, which: { type: "string" }, total: { type: "integer" }, filings: arr, next_cursor: { type: "string" } }),
   status_timeline: obj({ as_of: { type: "string" }, total: { type: "integer" }, filings: arr, next_cursor: { type: "string" } }),
   appeals: obj({ as_of: { type: "string" }, total: { type: "integer" }, appeals: arr, note: { type: "string" } }),
   inspections: obj({ as_of: { type: "string" }, total: { type: "integer" }, inspections: arr }),
 };
 const app_id = { type: "string", maxLength: 120, description: "An application's id from compliance_status or filing_status. Leave out for every one." };
+
+/** Tools that read no workspace: the registry (permits, visas, regulated licenses), the published prices and the start
+ *  link. Anyone may call them without a token; every other tool needs the customer's sign-in. This is how an AI agent
+ *  that has never heard of Placetta finds out what a business needs, what it costs, and where its person starts. */
+export const PUBLIC_TOOLS: ReadonlySet<string> = new Set(["plan_preview", "visa_routes", "regulated_license", "pricing", "start_plan"]);
+/** Where a person starts: the app, with the line they would have typed. */
+export const START_ORIGIN = "https://www.placetta.com";
+const PARTNER_CODE = /^[A-Z2-9]{8}$/;
 
 export const TOOLS = [
   { name: "compliance_status", scope: "status" as Scope, title: "Compliance status by store",
@@ -50,6 +65,18 @@ export const TOOLS = [
   { name: "plan_preview", scope: "plan" as Scope, title: "Permit plan preview",
     description: "The licenses and permits a kind of business usually needs in a US city, from Placetta's registry of official sources: agency, level, fees and typical time, each with its source. A preview to check against the agency, not legal advice.",
     inputSchema: { type: "object", properties: { business: { type: "string", maxLength: 120, description: "What the business is, e.g. 'bubble tea shop'" }, place: { type: "string", maxLength: 120, description: "City and state, e.g. 'Flushing, NY'" }, opening: { type: "string", description: "Planned opening date, YYYY-MM-DD (optional)" }, lang }, required: ["business", "place"], additionalProperties: false } },
+  { name: "visa_routes", scope: "plan" as Scope, title: "Visa routes for an employee or a trip",
+    description: "The work visa routes (purpose work) or visitor routes (purpose visit) for a country, from Placetta's library: each route is stated by a sentence quoted from the government's own page or law and re-read nightly. A country that isn't verified says so; nothing is stated from memory. What the official sources say, not legal advice.",
+    inputSchema: { type: "object", properties: { country: { type: "string", maxLength: 80, description: "Where the person will work or travel, e.g. 'Germany'" }, nationality: { type: "string", maxLength: 80, description: "Their nationality, e.g. 'Indian' (optional)" }, purpose: { type: "string", enum: ["work", "visit"] }, lang }, required: ["country"], additionalProperties: false } },
+  { name: "regulated_license", scope: "plan" as Scope, title: "High-cost regulated licenses",
+    description: "Whether a business needs a regulated license, from Placetta's library: high-cost US licenses (a money transmitter federally and in 8 states, FDA drug, device or food registration, DEA, firearms, alcohol, tobacco, defense trade) and licenses in Hong Kong, Macau and mainland China (business registration, the food business licence, the Shanghai, Beijing, Shenzhen and Guangdong opening portals, Wuhan's registration and food licence services, Hong Kong liquor, food factory, bakery and dutiable commodities licences, Macau company registration, business tax and food and beverage licence). Each states who needs it, the agency and the sentence quoted from the agency's page or the law, and what the entry does not cover yet. Name the place in the question. Not legal advice.",
+    inputSchema: { type: "object", properties: { question: { type: "string", maxLength: 200, description: "What the business does or the license asked about, and where, e.g. 'money transmitter in Texas' or 'milk tea shop in Shenzhen'" }, lang }, required: ["question"], additionalProperties: false } },
+  { name: "pricing", scope: "plan" as Scope, title: "Placetta's prices",
+    description: "What Placetta costs, exactly as its website publishes it: the store plan, each new license (charged only when the agency approves it), renewals outside the plan, and the free plan preview. Use it to tell a person what they would pay before giving them a start link. Needs no sign-in.",
+    inputSchema: { type: "object", properties: { lang }, additionalProperties: false } },
+  { name: "start_plan", scope: "plan" as Scope, title: "Start with Placetta",
+    description: "A link for the person to open, to start with Placetta for one business in one US city. The tool creates nothing and contacts no one: the person signs up themselves (free, no card), their permit plan is ready in their own workspace, Odelia prepares each application, and nothing is filed or charged without their approval. Give the person the link; never open it or sign up for them. Needs no sign-in.",
+    inputSchema: { type: "object", properties: { business: { type: "string", maxLength: 120, description: "What the business is, e.g. 'bubble tea shop'" }, place: { type: "string", maxLength: 120, description: "City and state, e.g. 'Flushing, NY'" }, partner_code: { type: "string", maxLength: 8, description: "A Placetta partner's 8-character code, if the person came through a partner (optional)" }, lang }, required: ["business", "place"], additionalProperties: false } },
   { name: "filing_status", scope: "filings" as Scope, title: "Filing status",
     description: "The filings Placetta's team submits for the business: status (requested, in progress, submitted, accepted, needs info, rejected), confirmation numbers and dates. open: only filings not yet decided (default); all: every filing.",
     inputSchema: { type: "object", properties: { which: { type: "string", enum: ["open", "all"] }, store_id: store, cursor, lang }, additionalProperties: false } },
@@ -64,7 +91,10 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { store_id: store, lang }, additionalProperties: false } },
 // securitySchemes: ChatGPT apps read it per tool to show the sign-in and the scope asked for
 // (https://developers.openai.com/apps-sdk/build/auth); every tool needs the OAuth scope of its own name
-].map(t => ({ ...t, outputSchema: OUT[t.name], annotations: { ...READ, title: t.title }, securitySchemes: [{ type: "oauth2" as const, scopes: [t.scope] }] }));
+// A public tool (PUBLIC_TOOLS) answers from Placetta's registry and price list alone, so it also says "noauth": an
+// assistant calls it before anyone signs in (Claude's lazy authentication, ChatGPT's mixed auth).
+].map(t => ({ ...t, outputSchema: OUT[t.name], annotations: { ...READ, title: t.title },
+  securitySchemes: [...(PUBLIC_TOOLS.has(t.name) ? [{ type: "noauth" as const }] : []), { type: "oauth2" as const, scopes: [t.scope] }] }));
 
 /** A tool or resource error the caller can fix. code is stable for clients (Stripe and Linear style): not_found,
  *  invalid_arguments, invalid_cursor. */
@@ -120,6 +150,23 @@ export function runMcpTool(name: string, args: Record<string, unknown>, ctx: { w
   const w = normalizeState(ctx.workspace.name, (ctx.workspace.state ?? {}) as Partial<Workspace>);
   const today = ctx.today.slice(0, 10);
 
+  if (name === "visa_routes") {
+    const country = String(args.country ?? "").trim().slice(0, 80), nat = String(args.nationality ?? "").trim().slice(0, 80);
+    if (!country) throw new ToolError("country is required.");
+    const visit = args.purpose === "visit";
+    const v = visaAnswer(`${visit ? "Which visa for a business trip to" : "Which work visa to work in"} ${country}${nat ? ` for someone from ${nat}` : ""}?`, { today });
+    const note = L === "zh" ? "以上为官方来源的内容，并非法律意见。" : "What the official sources say. Not legal advice.";
+    if (!v || countryOf(country) !== v.country) return { country, purpose: visit ? "visit" : "work", covered: false, routes: [], answer: L === "zh" ? `尚未在政府官方来源核实“${country}”，因此不作陈述。` : `"${country}" isn't verified at a government source yet, so nothing is stated.`, sources: [], note };
+    return { country: v.country, purpose: v.purpose, covered: v.covered, routes: v.routes.map(id => ({ id })), answer: v.text[L], sources: v.sources.map(c => ({ title: c.title, url: c.url, quote: c.quote, read: c.read })), note };
+  }
+  if (name === "regulated_license") {
+    const q = String(args.question ?? "").trim().slice(0, 200);
+    if (!q) throw new ToolError("question is required.");
+    const m = majorAnswer(q, { today });
+    const known = MAJOR.map(x => ({ license: x.short, agency: x.agency.en })), note = L === "zh" ? "以上为法规原文的内容，并非法律意见。" : "What the regulation says. Not legal advice.";
+    if (!m) return { covered: false, answer: L === "zh" ? "这项牌照尚未在官方来源核实，因此不作陈述。" : "That license isn't verified at an official source yet, so nothing is stated.", sources: [], known, note };
+    return { covered: true, license: m.license.short, agency: t(m.license.agency), answer: m.text[L], not_covered_yet: m.license.notYet ? t(m.license.notYet) : "", sources: m.sources.map(c => ({ title: c.title, url: c.url, quote: c.quote, read: c.read })), known, note };
+  }
   if (name === "plan_preview") {
     const business = String(args.business ?? "").trim().slice(0, 120), place = String(args.place ?? "").trim().slice(0, 120);
     if (!business || !place) throw new ToolError("business and place are required.");
@@ -130,6 +177,36 @@ export function runMcpTool(name: string, args: Record<string, unknown>, ctx: { w
       business, place, total_known_fees_usd: p.fees, fees_that_vary: p.varies > 0, permits_with_fees_that_vary: p.varies,
       permits: p.apps.map(a => ({ name: t(a.name), agency: t(a.agency), level: a.level, fees: a.fees.map(f => ({ label: t(f.label), usd: f.tbd ? null : f.amount })), typical_time: t(a.est), source: a.source })),
       note: L === "zh" ? "这是根据官方来源整理的预览，请以机构的要求为准，并非法律意见。" : "A preview from official sources; check it against the agency. Not legal advice.",
+    };
+  }
+
+  if (name === "pricing") {
+    const i = L === "zh" ? 1 : 0;
+    return {
+      currency: "USD",
+      prices: PUBLISHED_PRICES.map(x => ({ name: x.name[i], price: x.price[i], terms: x.terms[i], note: x.note[i] })),
+      summary: PRICE_SUMMARY[i], free_to_start: true, source: `${START_ORIGIN}/#pricing`,
+      note: L === "zh" ? "以上为快哉官网公布的价格。机构收取的规费另计，见 plan_preview。" : "Placetta's published prices. Agency fees are separate and paid to the agency; plan_preview lists them.",
+    };
+  }
+  if (name === "start_plan") {
+    const business = String(args.business ?? "").trim().slice(0, 120), place = String(args.place ?? "").trim().slice(0, 120);
+    if (!business || !place) throw new ToolError("business and place are required.");
+    if (!stateOf(place)) throw new ToolError(`Couldn't tell the US state from "${place}". Give a city and state, e.g. "Flushing, NY".`);
+    const code = String(args.partner_code ?? "").trim().toUpperCase();
+    if (code && !PARTNER_CODE.test(code)) throw new ToolError("partner_code is 8 characters (letters and the digits 2 to 9). Leave it out if you don't have one.");
+    const p = previewPlan(business, place, undefined, { today });
+    const u = new URL("/app/", START_ORIGIN);
+    if (code) u.searchParams.set("ref", code);
+    u.searchParams.set("line", `${business} in ${place}`.slice(0, 140));
+    return {
+      start_url: u.toString(), business, place, permits: p.apps.length, known_agency_fees_usd: p.fees, free_to_start: true,
+      a_person_must: L === "zh" ? "由本人打开链接并注册；智能体不能代为注册、签署或批准。" : "Open the link and sign up themselves. An agent can't sign up, sign or approve for them.",
+      what_happens_next: L === "zh"
+        ? ["本人打开链接并注册，免费，无需绑卡。", "这家店的许可计划已在其工作区中，按办理顺序排列。", "Odelia 根据其资料准备每一份申请。", "未经本人批准，不会提交任何申请，也不会收取任何费用。"]
+        : ["The person opens the link and signs up. Free, no card.", "The permit plan for this business is in their workspace, in filing order.", "Odelia prepares each application from their documents.", "Nothing is filed and nothing is charged without their approval."],
+      prices: PRICE_SUMMARY[L === "zh" ? 1 : 0],
+      note: L === "zh" ? "计划来自官方来源，提交前会向机构逐项核实。并非法律意见。" : "The plan comes from official sources and each item is confirmed with the agency before filing. Not legal advice.",
     };
   }
 

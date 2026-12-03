@@ -85,7 +85,7 @@ const webPageLd = ({ path, title, desc, type = "WebPage", d, extra = {} }) => ({
   inLanguage: "en", isPartOf: { "@id": SITE_ID }, publisher: PUB, about: { "@id": ORG_ID }, ...(d ? { datePublished: d.p, dateModified: d.d } : {}), ...extra });
 
 /* ------------------------------------------------------------ the landing page */
-const LANDING = "site/index.html", LANDING_JS = "site/landing.js", LANDING_CSS = "site/landing.css";
+const LANDING = "site/index.html", LANDING_JS = "site/landing.js", LANDING_CSS = "site/landing.css", CREW_JS = "site/crew.js";
 let landing = read(LANDING);
 // the page's script and stylesheet are files of their own (land9, Oct 29), shared by /, /zh and /more.html
 const landingJs = read(LANDING_JS);
@@ -93,7 +93,7 @@ const { T, FAQ, TIERS } = landingData(landingJs);
 /** The page's own script and stylesheet, each linked with a version from its content, so a deploy never pairs a page with
  *  an old copy of either. */
 const assetV = f => createHash("sha256").update(read(f)).digest("hex").slice(0, 10);
-const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/src="\/landing\.js(\?v=[0-9a-f]+)?"/, `src="/landing.js?v=${assetV(LANDING_JS)}"`);
+const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/src="\/landing\.js(\?v=[0-9a-f]+)?"/, `src="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/src="\/crew\.js(\?v=[0-9a-f]+)?"/, `src="/crew.js?v=${assetV(CREW_JS)}"`);
 /** The copy the script sets (data-i18n, aria labels, placeholders), written into html[lo, hi) in one language. */
 function fillCopy(html, lo, hi, get) {
   const ok = k => typeof get(k) === "string";
@@ -113,13 +113,22 @@ function fillDiv(html, open, inner) {
   const s0 = at + open.length; return html.slice(0, s0) + inner + html.slice(closeOf(html, "div", s0));
 }
 /** Forms whose own requirement sentence was found on the official page (one log row per form: an id with no colon). */
+/** The latest day a license fact was read at its source. The visa library's sentences (ids "visa:…") are read on their
+ *  own days and don't move this date: the page says when the forms were last re-read, so it counts only them. */
+function lastFormRead(log) { return log.filter(r => !/^(visa|major):/.test(String(r.id))).map(r => r.checked || "").sort().pop() || ""; }
 function provenForms(log) { return new Set(log.filter(r => r.found !== false && r.checked && !String(r.id).includes(":")).map(r => r.id)).size; }
 { // the proof band reads its form count and latest read day from the proof log, so the number on the page is the number on file
   const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8"));
   // forms, not facts: the log also holds each form's fee line, timeline and report ("id:fee", "kind:..."), and until
   // 2026-12-01 they were counted as forms, so the page said 1,302 forms when the library held 1,104
-  const forms = provenForms(log), day = log.map(r => r.checked || "").sort().pop() || "";
+  const forms = provenForms(log), day = lastFormRead(log);
   landing = landing.replace(/<div class="pfrow" id="pfRow"[^>]*>/, tag => setAttr(setAttr(tag, "data-forms", String(forms)), "data-read", day));
+  // "Check it yourself": each card names a proof id; it shows the last day that sentence was found at its source, and a
+  // card whose sentence the log hasn't found is left out of the page rather than shown with no date
+  landing = landing.replace(/<figure class="ck97" data-proof="([^"]+)"[^>]*>[\s\S]*?<\/figure>/g, (fig, id) => {
+    const seen = log.filter(r => r.id === id && r.found !== false).map(r => r.checked || "").sort().pop();
+    return seen ? fig.replace(/<figure class="ck97" data-proof="[^"]+"[^>]*>/, t => setAttr(t, "data-read", seen)) : "";
+  });
 }
 const en = k => T.en[k];
 {
@@ -285,7 +294,7 @@ for (const [file, path, name] of SIMPLE) {
 const data = JSON.parse(readFileSync("site/guides/data.json", "utf8")), cov = data.coverage;
 const proofLog = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8"));
 const proven = provenForms(proofLog);
-const lastProof = proofLog.map(r => r.checked || "").sort().pop();
+const lastProof = lastFormRead(proofLog);
 const shellSrc = readFileSync("site/trust.html", "utf8");
 const shellHead = shellSrc.slice(0, shellSrc.indexOf('<main class="lw">')), shellFoot = shellSrc.slice(shellSrc.indexOf("</main>"));
 const faqA = (re, l) => { const f = FAQ.find(x => re.test(x[0][0])); return f ? f[1][l] : ""; };
@@ -438,7 +447,7 @@ infoPage({
 });
 
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html"];
+const PAGES = ["/", "/zh", "/customers", "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html"];
 const pagesXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map(p => `<url><loc>${ORIGIN}${p}</loc><lastmod>${NEXT[p]?.d ?? TODAY}</lastmod></url>`).join("\n")}\n</urlset>\n`;
 put("site/sitemaps/pages.xml", pagesXml);
 const maps = [...new Set(["pages.xml", ...readdirSync("site/sitemaps").filter(f => f.endsWith(".xml"))])].sort();
@@ -472,10 +481,10 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 
 ## For agents
 Every page has a Markdown copy at the same address ending in .md: [${ORIGIN}/index.md](${ORIGIN}/index.md), [a city guide](${ORIGIN}/guides/new-york-city/milk-tea-shop.md), [a help article](${ORIGIN}/help/essentials/sign-in/index.md).
-- [What agents may read and use](${ORIGIN}/agents.txt): the public pages, the plan preview and the MCP server; not the signed-in app (/app/)
+- [What agents may read and use](${ORIGIN}/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](${ORIGIN}/feed.xml) (Atom; [RSS](${ORIGIN}/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](${ORIGIN}/openapi.json)
-- [Placetta's MCP server](${ORIGIN}/.well-known/mcp/server-card.json): a customer's own stores, read only, with a workspace token
+- [Placetta's MCP server](${ORIGIN}/.well-known/mcp/server-card.json): at ${ORIGIN}/mcp. No sign-in for permit plans, visa routes, regulated licenses, prices and a start link for the person; a customer's own stores are read only and ask them to sign in
 
 ## Pricing
 ${TIERS.map(x => `- ${x.l[0]}: ${x.v[0]}${x.u[0]}. ${x.ps[0]}. ${x.n[0]}`.replace(/\.\./g, ".")).join("\n")}
@@ -504,6 +513,14 @@ ${helpLinks.join("\n")}
 - [How Placetta's AI works](${ORIGIN}/ai.html)
 - [Privacy Policy](${ORIGIN}/privacy.html)
 - [Terms of Service](${ORIGIN}/terms.html)
+`);
+/* The published prices, for the MCP server's `pricing` tool (src/mcpServer.ts), so an AI agent quotes exactly what the
+   landing page shows. Written from the same TIERS and the first FAQ answer; never edited by hand. */
+put("src/publishedPrices.ts", `/* Generated by \`npm run seo\` from the landing page's price table (site/landing.js, TIERS and the first FAQ answer).
+   Don't edit: change the landing page, then run \`npm run seo\`. Read by the MCP server's pricing tool (src/mcpServer.ts). */
+export type PublishedPrice = { name: [string, string]; price: [string, string]; terms: [string, string]; note: [string, string] };
+export const PUBLISHED_PRICES: PublishedPrice[] = ${JSON.stringify(TIERS.map(x => ({ name: x.l, price: [0, 1].map(i => `${x.v[i]}${x.u[i]}`), terms: x.ps, note: x.n })), null, 2)};
+export const PRICE_SUMMARY: [string, string] = ${JSON.stringify([0, 1].map(i => strip(FAQ[0][1][i]).replace(/ See pricing$/, "").replace(/\s*查看价格$/, "")))};
 `);
 put(DATES_FILE, JSON.stringify(Object.fromEntries(Object.entries({ ...NEXT }).sort()), null, 0).replace(/},"/g, '},\n"') + "\n");
 

@@ -67,6 +67,18 @@ WEBFETCH_SEEN = {
 # pages that refused curl and WebFetch alike (a 403, a Cloudflare wall, a page built in script), read by a person in a
 # real browser and the sentence copied as it appears there, by day
 BROWSER_SEEN = {
+    # work visas and visits (src/visas/routes.ts): pages drawn by script, read in the founder's browser on 2026-12-02
+    "https://www.immigration.govt.nz/visas/accredited-employer-work-visa/": "2026-12-02",
+    "https://www.immigration.govt.nz/visas/visitor-visa/": "2026-12-02",
+    "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600": "2026-12-02",
+    "https://www.iaa.govt.nz/for-migrants/who-can-give-advice/": "2026-12-02",
+    # money transmitter statutes (src/licenses/major.ts): both sites refuse automated readers; read in the founder's
+    # browser on 2026-12-02
+    "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=FIN&sectionNum=2030": "2026-12-02",
+    "https://www.nysenate.gov/legislation/laws/BNK/641": "2026-12-02",
+    # mainland city and province portals (src/licenses/major.ts): drawn by script or closed to automated readers; read in
+    # the founder's browser on 2026-12-02
+    "https://www.gdzwfw.gov.cn/": "2026-12-02",
     # the verification pass (src/forms/verify.ts, PB): the county clerks' fictitious business name pages, the Illinois
     # LLC Act on ilga.gov, and the California Health and Safety Code on leginfo
     "https://www.lavote.gov/home/county-clerk/fictitious-business-names/general-info": "2026-10-24",
@@ -76,6 +88,17 @@ BROWSER_SEEN = {
     "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=113947.1": "2026-10-24",
 }
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36"
+
+
+def decode(data):
+    """A page's bytes as text, in its own character set (see the note in text_of)."""
+    m = re.search(rb"charset=[\"']?([A-Za-z0-9_-]+)", data[:4000])
+    try:
+        return data.decode(m.group(1).decode(), errors="replace") if m else data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
+    except LookupError:
+        return data.decode("utf-8", errors="replace")
 
 
 def text_of(url, ua=UA):
@@ -92,12 +115,10 @@ def text_of(url, ua=UA):
         # across columns when laid out, so a quote is found in either)
         out = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True).stdout + "\n\f\n" + subprocess.run(["pdftotext", pdf, "-"], capture_output=True, text=True).stdout; os.unlink(pdf)
         return out, "200"
-    # the page's own charset when it declares one (gesetze-im-internet.de serves ISO-8859-1), else UTF-8
-    m = re.search(rb"charset=[\"']?([A-Za-z0-9_-]+)", data[:4000])
-    try:
-        s = data.decode(m.group(1).decode() if m else "utf-8", errors="replace")
-    except LookupError:
-        s = data.decode("utf-8", errors="replace")
+    # the page's own charset when it declares one (gesetze-im-internet.de serves ISO-8859-1); else UTF-8 when the bytes
+    # are valid UTF-8, and Windows-1252 when they aren't (planalto.gov.br declares none and serves it: read as UTF-8,
+    # every accented letter of Brazil's migration law became a replacement mark and its quote was "not on the page")
+    s = decode(data)
     s = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", s)
     s = re.sub(r"<[^>]+>", " ", s)
     return html.unescape(s), "200"

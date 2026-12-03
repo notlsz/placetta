@@ -51,6 +51,7 @@ import { agencyLetter, faxEvent, kitLetter, kitSendAt, lobAddress, lobEvent, lob
 import { pingWorker } from "./wake.ts";
 import { feeAuthority, type Authority } from "../_shared/issuing.ts";
 import { client as stripeClient } from "../_shared/stripe_catalog.ts";
+import { appOriginsSetting } from "../_shared/public_url.ts";
 
 const env = () => envFrom((k) => Deno.env.get(k));
 /** The portal worker's heartbeat (20261102090000_filer_heartbeat.sql), read at most every 30 seconds. Null when the
@@ -130,7 +131,7 @@ async function alertTeam(f: Filing, kind: string, title: string) {
   const to = (staff ?? []).map((s) => s.email as string).filter(Boolean);
   if (!to.length) return;
   const { data: w } = await admin.from("workspaces").select("name").eq("id", f.workspace_id).maybeSingle();
-  const app = (Deno.env.get("APP_ORIGINS") ?? "").split(",").map((x) => x.trim()).filter(Boolean)[0] ?? "";
+  const app = appOriginsSetting((k) => Deno.env.get(k)).split(",").filter(Boolean)[0] ?? "";
   const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
   const what = f.title?.en ?? "A filing", who = (w?.name as string | undefined) ?? "a customer";
   const subject = kind === "destination_stale" ? `Team task: ${title}` : `New for the team: ${what} (${who})`;

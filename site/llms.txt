@@ -22,10 +22,10 @@ Free license guides: 170 cities in 29 countries (54 in the US), 24 kinds of busi
 
 ## For agents
 Every page has a Markdown copy at the same address ending in .md: [https://www.placetta.com/index.md](https://www.placetta.com/index.md), [a city guide](https://www.placetta.com/guides/new-york-city/milk-tea-shop.md), [a help article](https://www.placetta.com/help/essentials/sign-in/index.md).
-- [What agents may read and use](https://www.placetta.com/agents.txt): the public pages, the plan preview and the MCP server; not the signed-in app (/app/)
+- [What agents may read and use](https://www.placetta.com/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](https://www.placetta.com/feed.xml) (Atom; [RSS](https://www.placetta.com/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](https://www.placetta.com/openapi.json)
-- [Placetta's MCP server](https://www.placetta.com/.well-known/mcp/server-card.json): a customer's own stores, read only, with a workspace token
+- [Placetta's MCP server](https://www.placetta.com/.well-known/mcp/server-card.json): at https://www.placetta.com/mcp. No sign-in for permit plans, visa routes, regulated licenses, prices and a start link for the person; a customer's own stores are read only and ask them to sign in
 
 ## Pricing
 - Store plan: $149/store a month. Billed yearly. For every store, open or opening, kept current.

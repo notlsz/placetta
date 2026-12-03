@@ -1839,6 +1839,8 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .onb .more-box > label { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500; }
 .sbtn.big { height: 48px; padding: 0 30px; font-size: 16px; }
 .onb-who { margin: 14px 0 0; font-size: 12.5px; color: var(--ink3); text-align: center; }
+/* an invite that lapsed: said once, above the question, in ink (not an error: nothing they did was wrong) */
+.onb-note { color: var(--ink); }
 /* the second screen: three optional answers, each with a quiet hint under it */
 .onb .q .onb-hint { margin-top: -2px; font-size: 12.5px; font-weight: 400; line-height: 1.4; color: var(--ink3); }
 .onb-pair { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -2468,6 +2470,16 @@ div.wl { cursor: default; }
 .fact-imp-act small { font-size: 13px; color: var(--ink3); }
 .fact-imp-act .chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; font-size: 13px; }
 .fact-imp-act .chip svg { width: 14px; height: 14px; }
+.fact-imp.over textarea { box-shadow: 0 0 0 2px var(--blue-ink); }
+.fact-imp-act .lnk, .fact-chg .lnk { min-height: 36px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--blue-ink); cursor: pointer; }
+.fact-chg { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; }
+.fact-chg li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: start; padding: 10px 0; }
+.fact-chg .fc-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; line-height: 20px; }
+.fact-chg .fc-tx b { font-weight: 500; color: var(--ink2); font-size: 13px; }
+.fact-chg .fc-tx > span { color: var(--ink); overflow-wrap: anywhere; }
+.fact-chg .fc-tx s { color: var(--ink3); margin-right: 8px; }
+.fact-chg .fc-tx small { font-size: 12.5px; line-height: 18px; color: var(--ink3); overflow-wrap: anywhere; }
+.fact-chg .lnk { margin-top: -8px; line-height: 20px; }
 
 /* ============================================================================================================
    Home, calm (Superhuman's quiet, Linear's restraint): at most three things on the first screen, the "Do this next"

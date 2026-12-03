@@ -59,6 +59,7 @@ import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
 // @deno-types="../_shared/opening.d.ts"
 import type { ChaseLog, Move } from "../_shared/opening.js";
+import { appOriginsSetting } from "../_shared/public_url.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -66,7 +67,7 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 // a provider is set up (Amazon SES, Resend or Postmark; _shared/email.ts) and MAIL_FROM names the sender
 const MAIL_ON = systemMailReady((k) => Deno.env.get(k)) ? "on" : "";
 const FROM = Deno.env.get("MAIL_FROM") ?? "";
-const APP = ((Deno.env.get("APP_ORIGINS") ?? "").split(",")[0] ?? "").trim().replace(/\/+$/, "");
+const APP = (appOriginsSetting((k) => Deno.env.get(k)).split(",")[0] ?? "").trim().replace(/\/+$/, "");
 const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const MAX_WATCHES = Number(Deno.env.get("WEEKLY_CHECKS_PER_DAY") ?? "40");
 

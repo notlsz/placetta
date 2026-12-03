@@ -875,8 +875,6 @@ export const CHANNELS: Record<AppealId, Channel> = Object.fromEntries(APPEALS.ma
   if (["ca_abc_appeals_board", "tx_tabc_rehearing", "tx_tabc_court_appeal", "ny_sla_disapproval"].includes(a.id)) return [a.id, { method: "counsel", how }];
   return [a.id, { method: "as_letter_says", how }];
 })) as Record<AppealId, Channel>;
-/** The OATH online hearing, as OATH's own guide prints it. */
-export const OATH_SOURCE = OATH_WHAT;
 
 /** Every source a playbook's claims rest on, numbered once, the rule's own first. */
 export function sourcesOf(ap: Appeal): { n: number; url: string }[] {

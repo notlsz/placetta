@@ -281,7 +281,11 @@ export type AlsoLine = { id: string; group: "also" | "labels" | "workplace" | "d
 export type SkillSource = "placetta" | "auto" | "you";
 export type Skill = {
   id: string; name: Bi; description: Bi; body: string; source: SkillSource; on: boolean;
-  kind: "form" | "place" | "workflow" | "custom";
+  kind: "form" | "place" | "workflow" | "custom" | "license" | "rule";
+  place?: string;                          // license skills: where the licence applies, as she researched it
+  sources?: { url: string; quote: string; read: string }[]; // license skills: the agency's own pages and their sentences
+  mistake?: string;                        // rule skills: what went wrong, and why, in general terms
+  applies?: string;                        // rule skills: "all", or the agency, form or licence it is about
   key?: string;                            // form:<official form id> or place:<city code>
   fills?: { line: string; from: string }[]; // form skills: each line and where its value came from (never the value)
   uses: number; created: string; updated: string; lastSteps?: number; firstSteps?: number;

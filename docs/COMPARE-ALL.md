@@ -313,3 +313,176 @@ Left out on purpose:
 - Multi-year discounts (Vanta and Drata's 15 to 35%). They lock customers in, the opposite of #4.
 - A "Compliance Score" lead magnet. The free plan preview already is one.
 - More connectors. Closed in code in earlier passes.
+
+## 5. Grok Bot's product page, read 2026-12-02
+
+The founder pasted the page ("Your newest teammate. AI teammates that get work done") and asked: copy the mechanics
+that fit licensing, name its biggest weakness, fill the gap. This is the page's text only; nothing here was tested.
+
+### What the page does, and where Placetta stands
+
+| Mechanic on the page | For licensing | Placetta |
+|---|---|---|
+| "Start with a Bot that knows the job": a gallery of named jobs, each showing the finished work | Don't start from a blank chat | **Copied Dec 2**: "Jobs Odelia knows" on the Work tab, six jobs, each line saying what comes back (`src/Work.tsx` `JOBS`). The two visa jobs are the first place the app names visas |
+| The hero is one message from a Bot that caught something ("battery life moved to 40 hours, the press kit still says 32") | Lead with a catch, not a feature | Have: Home's "Odelia can also take on" comes from the records (`src/ideas.ts`). Home now leads with one line, one card |
+| "Bots take initiative": they suggest what they can take on | Renewals and agency follow-ups start themselves | Have (`src/ideas.ts`, routines, the nightly monitor) |
+| "Every Bot has its own computer. Sign a Bot in once" | Agency portals with no API | Have in code (the agency-website worker); the live worker is the founder's setup step |
+| "Show a Bot how it's done" once | A portal's steps learned by watching | Copied earlier (`worker/filer/src/recorder.ts`) |
+| Before and after with a number ("10 days from invoice to paid" to "30 minutes") | The strongest block on the page | **Not copied**: we have no measured customer before and after, and the proof rule forbids an unmeasured one. First real filing gives the first number |
+| Bots in Slack and Teams, in meetings, handing work to each other | Channels | Partly: text and chat channels in code, not live. Meetings don't fit licensing; the agency phone call is our version and waits on the phone provider keys |
+| Security in three lines: one machine per person, credentials stay with you, approval before it ships | Short enough to read | Have the substance (`docs/SECURITY.md`, the approval rule on every screen); the landing says it in more words |
+
+### Its biggest weakness: it never says where a fact comes from, or what a mistake costs
+
+The page shows a Bot stating that a battery spec changed, an invoice differs from its PO, a CPA is 38% lower. Not one
+of them carries a source, a date it was read, or what happens when the Bot is wrong. Every proof block is xAI's own
+team. No price is on the page. A team gets a growing roster of Bots to manage (Launch, Data, Media, Design, Copy,
+Expense, Invoice, AP, Payment, Quote), which is the opposite of simple. For a license, a wrong fee, a missed deadline
+or the wrong form is a fine or a closed store, so a general agent with no ground truth can attempt a form but can't be
+relied on for it.
+
+| Gap on their page | Placetta's answer | State |
+|---|---|---|
+| No source behind a fact | Every fact carries its sentence and the page it was read on, re-read nightly; older than 90 days, it stops being claimed | Live (1,028 forms, 108 visa sentences) |
+| No stated cost of a mistake | A written guarantee | **Open**: waits on the founder's penalty cap |
+| Proof is their own teams | Named customers with written permission | On file per the founder; the first real filing is still ahead |
+| No price | Published price, charged on approval | Live |
+| A Bot per job to manage | One agent, one list, one thing to do next | Live; Home simplified Dec 2 |
+| Works wherever you sign in, with no notion of who may file | Who may advise or file, per country, sourced | Live for visas in 4 countries; no partner firm signed yet |
+| A general agent answers from what it remembers | In the sample too: a visa question is answered from the library or asks which country | Fixed Dec 2 (the sample used to answer "hiring from another country" with the Fremont shop) |
+
+### How the eight keep it clean, accurate and capable, and what we took
+
+From the research already in this file and docs/COMPETITIVE.md (their public pages and press, not hands-on use).
+
+| Product | How it stays clean | How it stays accurate or safe | How it stays capable | Taken | Their gap |
+|---|---|---|---|---|---|
+| Claude Duet | It messages you first; there's no dashboard to learn | Asks before payments, signing, deletions; passwords hidden from the agent | Its own cloud, email, calendar | One line of what happened, one thing that needs you | Preview and waitlist; can't call or text |
+| Meta Muse | Lives in WhatsApp, no new app | Reliability unreported | Books, fills forms, buys | Channels where the owner already is (in code) | Prompt injection "unresolved" |
+| OpenAI Dots | One agent in the seat, inside ChatGPT | Approval rules the user sets | Own cloud computers, 4,000+ apps | "What she may do without asking" on Work | Texting "coming soon" |
+| Instinct | One call to action, "Text Instinct", no app | No error rates published | Its own phone number; places calls | One primary action per screen | Invite-only; no proof |
+| Claude apps | One box, the answer, sources under it | Cites what it read | A connector directory | The composer as the one input; sources on every fact | No filings, no calendar |
+| OpenAI (ChatGPT) | One box and a short list of starters | Same pattern as above | Agents and apps behind the same box | Starters by the composer; the jobs list | No system of record |
+| Devin | A plan, then a session you can watch | Reports what it did; bills the work | Unattended for hours | "Watch how she did it", a second check before done | Loops on unstated rules |
+| Grok Bot | A gallery of jobs, not a blank chat | Approval before it ships | Own computer, taught by watching | The jobs list; teach mode | No sources, no price, a roster to manage |
+
+The shared pattern: one input, one next action, detail on demand, and a visible stop before anything irreversible.
+None of them shows where a regulated fact came from. That stays Placetta's edge and the thing not to simplify away.
+
+### What changed on the dashboard, Dec 2
+
+- Home has one box. The last win is one line with its tick; the offers show titles only; the approval promise is said
+  once, by the composer.
+- A tablet (641 to 859px) now shows the same list and the same button row as a phone and a desktop. It used to draw a
+  sideways carousel of boxed cards and a full-width bar.
+- On a phone, a row's button sits on the row's first line. It used to fall under the row and off the left edge.
+
+Score for Home against the eight: 9 for clean, 9 for capable (one tap to approve, upload or ask), accuracy unchanged
+by this pass. The Work tab's job cards were next: at rest a card now shows the step it is on, what it needs and the
+one button that moves it; the other steps, stop, ask a person, how she checks, who has it, comments and the replay open
+with Details (seven controls down to two).
+
+### AI agents as customers (Dec 2)
+
+The founder: "allow AI agents like Instinct, Anthropic, Perplexity, OpenAI and Grok Bot to use our platform?" They
+already can: Placetta runs its own MCP server with OAuth (`supabase/functions/mcp`, `docs/MCP_SERVER.md`), and
+`site/llms.txt`, `agents.txt`, `openapi.json` and `.well-known/mcp.json` tell an agent where it is. Added Dec 2: two
+tools any connected agent can call, `visa_routes` and `regulated_license`, both answered from the sourced libraries (10
+tools, all read-only). Not done, and the founder's step: submitting the listing to Claude's connector directory and
+as a ChatGPT app (`docs/mcp/DIRECTORIES.md`). No agent can file, pay or send through it; those stay with the owner's yes.
+
+### The landing page on their grid (Dec 2)
+
+The founder, after seeing Grok Bot's page beside ours: "use theirs", light mode kept. Measured on their page: one
+typeface at one weight, 1200px of content, every section on the same left edge, and the same block each time
+(heading, one line, the product). Ours had serif headings at weight 300, the hero's words 56px right of every other
+section, three stage colours, two rows of big numbers, and four of five capability panels behind tabs.
+
+Changed: 1200px content with 40px margins, the hero, brand row, nav bar and closing section on
+that edge; one stage colour; the second numbers row hidden; the tabs opened; a new panel, "More than permits", with a
+card each for visas, the licenses that take a specialist, and suppliers, each showing what is verified and what isn't.
+The sans headings shipped for an hour and came back out the same day (the founder: "use font from earlier not new
+font"): the serif at 300 stays. Kept from ours: the problem first, the photo hero with the plan form, the customers, the price.
+
+Not done: the "Watch Odelia" video's beige frame is in the video file itself and needs a re-render; the page is about
+10,300px on a desktop, longer than theirs (9,000px).
+
+### Scored against Anthropic's enterprise page and Grok Bot's product page (Dec 2)
+
+C = clear in 5 seconds, P = proof, S = product shown, CTA, Tr = trust. Ours and Grok Bot's were seen on screen;
+Anthropic's was read as text.
+
+| Page | C | P | S | CTA | Tr | Avg |
+|---|---:|---:|---:|---:|---:|---:|
+| Anthropic, Claude enterprise | 7 | 10 | 7 | 8 | 10 | 8.4 |
+| Placetta, after this pass | 9 | 6 | 9 | 8 | 7 | 7.8 |
+| Grok Bot, product page | 8 | 4 | 10 | 7 | 6 | 7.0 |
+
+Copied this pass: Grok Bot's three security cards and Anthropic's control list, as a section before pricing that
+states only what the Trust Center already states (approval, sources, encryption, staff second factor, no training on
+content, AI disclosure on calls) and says plainly there is no SOC 2 report yet. The four customer numbers are one ink.
+On a phone the tea house card is 833px (it was 1,317) and the page 10,190px with the new section (it was 12,627).
+
+What code cannot lift, and who can:
+- Proof 6 to 9: measured results from named customers (Anthropic shows "40 hours to 2 minutes" beside a logo). The
+  first real filing gives the first number. Founder.
+- Trust 7 to 9: a SOC 2 report (an auditor's, not ours to write), and single sign-on. Checked in production Dec 2:
+  roles, the audit export and SCIM are on; SAML is not (Supabase Free plan; it needs Pro) and neither Google nor
+  Microsoft sign-in is configured. Founder: the plan, and the two OAuth clients.
+- CTA 8 to 9: a real demo booking in place of the mailto. Needs a calendar link.
+- Not added: "partnering with Anthropic" and "partnering with Nvidia". No agreement is on file; the page states only
+  what can be shown to a reporter who calls.
+
+### The page cut to its spine (Dec 2)
+
+A reviewer the founder quoted: no real customer proof, soft stats, a long text-heavy page, and a hero that speaks to
+US shop openers while the product sells to Chinese brands going abroad. Done: the hero says "Your brand is going
+abroad. Your licenses aren't."; the page is hero, demo, customers with "Check any fact yourself" (three sourced
+sentences with the day each was last found), three benefits, price, questions, one button (6,023px on a desktop, from
+11,518px); the other panels, the video, the advisers and the security cards moved to /more.html. "Built on Claude,
+Anthropic's AI model" is on the trust line, as a fact. Not done, on purpose: Anthropic and Nvidia as partners, and
+VowAPI as a customer or a result. None has a record behind it (no agreement on file; no VowAPI workspace or filing in
+production).
+
+
+### The workspace dashboard, scored against Grok Bot, Claude Duet, OpenAI Dots and Meta Muse (Dec 3)
+
+Ours was seen on screen at 375, 768 and 1280: the sample workspace (Moonleaf Tea) and a new signed-in workspace on
+the stand-in backend, which is the state all three real workspaces are in (1 store, 0 filings). `fit-check --align`
+found nothing on Home. Theirs were read, not used: xAI's own design article for Grok Bot
+([grok.com](https://grok.com/news/designing-grok-bot)), MacStories on Dots
+([first look](https://www.macstories.net/stories/openais-dots-a-first-look/)), Android Authority on Muse
+([one week later](https://www.androidauthority.com/meta-muse-one-week-later-hands-on-3718233/)) and Techbytes on Duet
+([hands-on](https://techbytes.app/posts/claudes-duet-agent-is-a-little-neurotic-and-surprisingly-helpful/)).
+
+| | Clear in 5 s | One next action | Live status | Checking her work | Approval | Phone | Craft | Proven in use | Average |
+|---|---|---|---|---|---|---|---|---|---|
+| Placetta | 9 | 9 | 9 (was 7) | 9 | 9 | 7 | 8 | 2 | **7.8** |
+| Claude Duet | 9 | 9 | 6 | 7 | 9 | 9 | 9 | 5 | **7.9** |
+| Grok Bot | 7 | 6 | 9 | 8 | 8 | 7 | 9 | 6 | **7.5** |
+| OpenAI Dots | 6 | 6 | 7 | 7 | 8 | 8 | 8 | 8 | **7.3** |
+| Meta Muse | 6 | 5 | 8 | 5 | 7 | 9 | 8 | 8 | **7.0** |
+
+Without the last column ours is 8.6 (8.3 before the live first line), beside Duet's 8.3 and Grok Bot's 7.7.
+
+Where ours leads: one headline with the count, one card with one button, the opening date and a bar for the licences,
+a source behind every fact, and search (Dots has none in its thread). Where it trails:
+
+- **Proven in use (2).** Every real dashboard reads "0 of 15 licenses approved". Nothing on it has happened to a customer.
+- **Live status (7).** Grok Bot's avatar has six states and shows its current action on hover; Muse's types on a laptop
+  while it works. Home says what Odelia is on in one static line, and the avatar only moves while a run is open.
+- **Phone (7).** The composer, the approval line and the tab bar hold about a fifth of a 780px screen, and the card's
+  title runs to four lines on a new workspace. Duet approves with a swipe; ours is a tap on a button near the fold.
+- **Craft (8).** The card's title is set larger than the page's headline, so two lines compete for first place. On a
+  desktop the upload rows drop the licence they belong to ("Add construction drawings", for which permit?), though a
+  tablet shows it.
+
+**Live status, 7 to 9 (Dec 3).** Home's first line is now Odelia's state and the thing she is on (`src/now.ts`,
+`src/HomeNow.tsx`): working, waiting on you, with the agency, or only the greeting when nothing is open. Copied from
+Grok Bot: the state reads on the avatar (she is dressed for the step, looks up at you when she has stopped for your
+yes, waits and glances aside when the agency has it) and pointing at the line, tabbing to it or tapping it opens
+everything she has open, each with its step and when it last moved. Copied from Muse: she is visibly at work, on the
+first screen, at every width. When she is on several things the line takes turns every 5 seconds and her outfit
+changes with it; nothing below moves. The old line under the list ("Odelia is working on 5 things") is gone. Not
+copied: watching her computer from Home (it stays in Work, behind Details), and a new workspace still reads only the
+greeting, because nothing has happened in it yet.
