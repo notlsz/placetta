@@ -47,6 +47,7 @@ jobs:
       - run: npm run test:map
       # ten test accounts, one per sector, made by sign-up; every licence in each plan taken to the agency's decision
       - run: npm run test:sectors
+      - run: npm run test:leads
       # the human check on sign-in: a fresh single-use Turnstile token on every Supabase Auth call, none while it's off
       - run: npm run test:human
       # what talking leaves in the message box (um and uh out, everything else as said) and what voice notes cost

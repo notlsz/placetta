@@ -1377,3 +1377,27 @@ stacked. I looked at the first screen at 1280, 1440, 1920 and 375, and at 768 on
 **Rule.** Anything that moves into or out of the hero is measured, not eyeballed, at every width in
 `scripts/hero-check.mjs`, tablets included; the check now fails when the window comes within 12px of the hero's last
 line. A first-screen change gets a first-screen screenshot at 768 too, at full size.
+
+## 2026-12-03: the lead agent's folder was git-ignored, and a household slipped past the check
+
+**What happened.** Building the customer-finding agent (src/leadgen, src/Leads.tsx), four things were wrong before
+anything shipped, each found by a test or by looking:
+
+1. I put the module in `src/leads/`. `.gitignore` has `leads/` (the sales lead sheets), so git never saw the folder.
+   Type-check and every test passed locally; the push would have gone out without the files and broken the build.
+   I caught it because `git status` listed one changed file when I had written three.
+2. The check that keeps private people out of Leads refused "Homeowners at 12 Elm" and let through "People who just
+   bought a home in Pasadena", the founder's own example of what a furniture store wants. The end-to-end run in
+   `test:agent` used that phrase and the lead was saved. Widened, the check then refused "Chen Family Dental".
+3. Two trades each had an adjacent kind with the id `real-estate-agents` and different words. The label shown on a
+   furniture store's lead was the contractor trade's ("Real estate agents and home inspectors"). Seen in a screenshot.
+4. The instructions named `due_today`, a field, in the form of a tool name; `test:agent` reads every such word in the
+   prompt as a tool and failed.
+
+**Why.** 1: I chose a folder name without checking what the repo ignores. 2: I wrote the list of words from the cases
+I thought of, not from the sentence the founder had actually used, and then over-corrected without testing real
+business names. 3: ids were unique within a trade and looked up across trades. 4: I wrote the prompt after the tests.
+
+**Rule.** After creating any new file or folder, `git status` must list it before the next step. A guard on what may
+be saved is tested with the user's own words for the forbidden thing, and with real names that only look like it. A
+key looked up in one table is unique in that table, and a test says so. A prompt names fields in plain words.

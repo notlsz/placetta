@@ -61,6 +61,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-03 (founder: "build an ai agent ... adjacent industries ... only metric is purchases"): Odelia finds
+  customers. The flow: `find_customers` (who meets this business's buyer first, ordered by what has sold), search and
+  open each business's own page, `save_leads` (a business, the fact, its page), `draft_message` with `lead_id` (waits
+  for the owner), follow-ups on dates, `update_lead` to won with the amount. `npm run test:leads` walks it (190
+  checks) and the nightly walk runs it. Limits: she finds leads with web search, so a search she can't run (an account
+  with research off) returns the plan and no leads; city permit lists are read through search, not a direct feed yet;
+  nothing proves it in use until a real business records a sale.
 - 2026-12-03 (founder: "figure out bypass and test each"): the first screen sits behind sign-in, so nobody had typed
   a line into it. The way past is the preview build. `npm run test:abroad` signs up 24 times (four places, two
   languages, three widths) and reads Home and Licenses: 24 of 24. Three things only a browser showed, fixed: the
