@@ -2663,3 +2663,62 @@ div.wl { cursor: default; }
 .phone .content.wash { background: radial-gradient(1100px 560px at 50% -228px, #E1E9F4 0%, rgba(225, 238, 252, .55) 42%, rgba(var(--w), 0) 74%) no-repeat, var(--bg); background-attachment: scroll; }
 :root[data-theme="dark"] .phone .mbar:has(~ .content.wash) { background: radial-gradient(1100px 560px at 50% -180px, rgba(70, 104, 150, .26) 0%, rgba(70, 104, 150, .08) 45%, rgba(var(--w), 0) 74%) no-repeat, var(--bg); }
 :root[data-theme="dark"] .phone .content.wash { background: radial-gradient(1100px 560px at 50% -228px, rgba(70, 104, 150, .26) 0%, rgba(70, 104, 150, .08) 45%, rgba(var(--w), 0) 74%) no-repeat, var(--bg); background-attachment: scroll; }
+
+/* ===== Dec 3: liquid glass in sign-in and onboarding (founder: "make onboard also use liquid glass wherever is
+   smart") =====
+   The landing's light glass (site/landing.css, Dec 1) on the parts that float, or that the page scrolls beneath: the
+   top bar, the fields you type in, the choice chips, the region menu, and the plan's action bar, which now stays in
+   reach under a long list. No gradients. Corners are concentric: an 18px bar holds a 12px control at a 6px inset, a 20px bar a 14px
+   button. Scoped to .gate.lg (src/cloud/Root.tsx), so the partner and headquarters pages keep their own top bar. */
+.gate.lg {
+  --lg-fill: rgba(255, 255, 255, .76); --lg-fill-2: rgba(255, 255, 255, .62); --lg-edge: rgba(255, 255, 255, .82);
+  --lg-blur: blur(28px) saturate(180%);
+  --lg-rim: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(15, 27, 51, .04);
+  --lg-ring: 0 0 0 1px rgba(15, 27, 51, .07);
+  --lg-drop: 0 12px 32px -16px rgba(15, 27, 51, .30);
+  --lg-well: rgba(15, 27, 51, .06);
+}
+:root[data-theme="dark"] .gate.lg {
+  --lg-fill: rgba(30, 36, 46, .62); --lg-fill-2: rgba(30, 36, 46, .5); --lg-edge: rgba(255, 255, 255, .14);
+  --lg-rim: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(0, 0, 0, .2);
+  --lg-ring: 0 0 0 1px rgba(255, 255, 255, .06);
+  --lg-drop: 0 14px 36px -16px rgba(0, 0, 0, .7);
+  --lg-well: rgba(255, 255, 255, .08);
+}
+/* the top bar: a floating capsule the page scrolls under */
+.gate.lg .gate-top { position: sticky; top: 12px; z-index: 30; box-sizing: border-box; width: min(calc(100% - 24px), 1200px); min-height: 48px; margin: 12px auto 0; padding: 6px 6px 6px 16px; border: 1px solid var(--lg-edge); border-radius: 18px; background: var(--lg-fill); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), var(--lg-ring), var(--lg-drop); }
+:root[data-theme="dark"] .gate.lg .gate-top { color: var(--ink); }
+.gate.lg .gate-top .gate-home { display: inline-flex; align-items: center; }
+.gate.lg .gate-top .lang { align-items: center; padding: 3px; border-radius: 12px; background: var(--lg-well); }
+.gate.lg .gate-top .lang button { min-height: 28px; padding: 0 10px; border-radius: 9px; }
+.gate.lg .gate-top .lang button[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 2px rgba(var(--e), .1); }
+/* fields: clear glass with a bright top rim; the focus ring is the same blue as everywhere else */
+.gate.lg .gate-card input:not([type="checkbox"]):not([type="radio"]), .gate.lg .onb-paste textarea { background: var(--lg-fill); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), 0 0 0 1px rgba(var(--e), .1), 0 10px 28px -20px rgba(15, 27, 51, .32); }
+.gate.lg .gate-card input:not([type="checkbox"]):not([type="radio"]):focus, .gate.lg .onb-paste textarea:focus { box-shadow: var(--lg-rim), 0 0 0 1.5px var(--blue), 0 0 0 4px rgba(115, 153, 198, .2); }
+.gate.lg .onb input.onb-line { border-radius: 20px; box-shadow: var(--lg-rim), 0 0 0 1px rgba(var(--e), .1), 0 16px 36px -18px rgba(15, 27, 51, .34); }
+.gate.lg .onb input.onb-line:focus { box-shadow: var(--lg-rim), 0 0 0 1.5px var(--blue), 0 0 0 4px rgba(115, 153, 198, .2), 0 16px 36px -18px rgba(15, 27, 51, .34); }
+/* choice chips (the examples under the field, yes and no): the same glass, a chosen one stays solid ink */
+.gate.lg .chip:not([aria-checked="true"]) { background: var(--lg-fill-2); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), 0 0 0 1px rgba(var(--e), .12); }
+.gate.lg .chip:not([aria-checked="true"]):hover { background: var(--lg-fill); box-shadow: var(--lg-rim), 0 0 0 1px rgba(var(--e), .28); }
+/* the plan's action bar: a floating capsule that stays in reach while the list of licenses scrolls beneath it */
+.gate.lg .pv-act, .gate.lg .pv-act.stick { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 20; margin-inline: 0; padding: 6px 6px 6px 20px; border: 1px solid var(--lg-edge); border-radius: 20px; background: var(--lg-fill); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), var(--lg-ring), 0 14px 36px -14px rgba(15, 27, 51, .34); }
+.gate.lg .pv-act .sbtn.big { border-radius: 14px; }
+@media (max-width: 600px) {
+  .gate.lg .gate-top { top: 8px; width: calc(100% - 16px); margin-top: 8px; padding-left: 14px; }
+  /* on a phone the capsule is two rows, not three: the button, then Back and the plan link on one line under it */
+  .gate.lg .pv-act, .gate.lg .pv-act.stick { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; gap: 0 12px; padding: 6px; }
+  .gate.lg .pv-go { display: contents; }
+  .gate.lg .pv-act .sbtn.big { grid-column: 1 / -1; grid-row: 1; }
+  .gate.lg .pv-act .pv-link { grid-row: 2; height: 40px; padding-inline: 12px; align-self: center; }
+  .gate.lg .pv-act.stick .pv-go .pv-link { grid-column: 1 / -1; justify-self: center; }
+}
+/* Dec 3, later the same day (founder: "make those text containers liquid glass"): the panels of text are glass too. The
+   terms box, the filing authorization note, the optional-details box and the paste-a-document box lose their grey and
+   blue fills for the same clear glass as the bar: bright top rim, hairline ring, one soft shadow. No tint, so ink
+   stays the darkest thing on the panel. */
+.gate.lg .onb-legal, .gate.lg .gate-card form .terms-check, .gate.lg .onb .more-box, .gate.lg .onb-import, .gate.lg .gate-preview { border: 1px solid var(--lg-edge); background: var(--lg-fill-2); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), var(--lg-ring), 0 14px 34px -22px rgba(15, 27, 51, .34); }
+.gate.lg .onb-legal, .gate.lg .onb .more-box, .gate.lg .onb-import { border-radius: 18px; }
+.gate.lg .gate-preview { color: var(--ink2); }
+/* where the browser can't blur, or the person asked for less transparency, the glass turns solid so ink stays readable */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .gate.lg { --lg-fill: rgba(255, 255, 255, .96); --lg-fill-2: rgba(255, 255, 255, .96); } :root[data-theme="dark"] .gate.lg { --lg-fill: rgba(22, 26, 33, .96); --lg-fill-2: rgba(22, 26, 33, .96); } }
+@media (prefers-reduced-transparency: reduce) { .gate.lg { --lg-fill: var(--card); --lg-fill-2: var(--card); --lg-blur: none; } }

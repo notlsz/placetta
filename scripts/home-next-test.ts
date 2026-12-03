@@ -3,6 +3,7 @@
    English and Chinese, and the order Odelia picks in (src/doNext.ts): a date, then blocking the opening, then waiting
    on the owner. npm run test:home: built with Vite (the app's own resolver: src/stores.ts and src/Stores.tsx sit side by
    side, which esbuild's lookup mixes up) for Node, then run. */
+import { readFileSync, readdirSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppCtx } from "../src/ctx";
@@ -104,10 +105,31 @@ function licensesTests(ok: Ok) {
   }
 }
 
+/* One class name, one component (Dec 3). The store checks' stylesheet styled a bare `.ck`, the same name the license
+   sheet's checklist uses, and pushed every checklist label to the right edge. A stylesheet a component imports may
+   not lay out a bare class that styles.css already lays out; it scopes the rule to its own parent. */
+function cssNameTests(ok: Ok) {
+  console.log("\n# Stylesheets: a component's sheet never re-lays-out a class the base sheet owns");
+  const dir = new URL("../src/", import.meta.url);
+  const mainSrc = readFileSync(new URL("main.tsx", dir), "utf8");
+  const global = [...mainSrc.matchAll(/import "\.\/([\w-]+\.css)"/g)].map(m => m[1]);
+  const bare = (f: string) => {
+    const css = readFileSync(new URL(f, dir), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), out = new Map<string, string>();
+    for (const m of css.matchAll(/(?<=^|\})\s*\.([\w-]+)\s*\{([^}]*)\}/g)) out.set(m[1], (out.get(m[1]) ?? "") + m[2]);
+    return out;
+  };
+  const base = bare("styles.css"), hits: string[] = [];
+  for (const f of readdirSync(dir).filter(x => x.endsWith(".css") && !global.includes(x)))
+    for (const [k, v] of bare(f)) if (/display\s*:/.test(v) && /display\s*:/.test(base.get(k) ?? "")) hits.push(`${f} .${k}`);
+  ok(global.includes("styles.css") && base.size > 100, "the base sheet was read", base.size);
+  ok(hits.length === 0, "no component sheet lays out a bare class styles.css lays out", hits);
+}
+
 let fails = 0;
 const ok: Ok = (cond, m, extra) => { if (cond) console.log("ok  ", m); else { console.error("FAIL", m, extra === undefined ? "" : JSON.stringify(extra).slice(0, 400)); fails++; } };
 homeNextTests(ok);
 licensesTests(ok);
+cssNameTests(ok);
 intakeParseTests(ok);
 firstRunTests(ok);
 nowTests(ok, render);
