@@ -1377,3 +1377,22 @@ stacked. I looked at the first screen at 1280, 1440, 1920 and 375, and at 768 on
 **Rule.** Anything that moves into or out of the hero is measured, not eyeballed, at every width in
 `scripts/hero-check.mjs`, tablets included; the check now fails when the window comes within 12px of the hero's last
 line. A first-screen change gets a first-screen screenshot at 768 too, at full size.
+
+## 2026-12-03: I scored the landing page on how it looks, and cut what sells
+
+**What happened.** Asked to bring the landing page up to Grok Bot's and Anthropic's, I scored design (hero, polish,
+length) and called it a 9.2. The founder asked whether it converts. It didn't: the hero box led to a three-step form,
+the visitor never met Odelia, and to get the page shorter I had cut the four commitments, the section that answers a
+buyer's fear. I had also told him Grok Bot's page was short. It is 9,100px and 1,600 words, longer than ours; I had
+judged it from its first three screens.
+
+**Why.** I compared against how the other pages look, which is what a screenshot shows, and took Anthropic's company
+homepage as the model for length. A product page that sells does a different job: Grok Bot's shows the agent doing the
+buyer's work six times, gives ready-made starting points, answers the security question, and puts the product in the
+visitor's hands as the first action.
+
+**Rule.** Score a page that sells on selling, in this order: what the first action gives the visitor, whether they see
+the agent do their own job, whether their fear is answered, how they start. Read the whole of a page before comparing
+with it (headings, calls to action, word count and height, pulled from the page, not from the first screens). Never
+cut a section that answers an objection to make a page shorter. The landing now answers in the hero from the guides'
+own files, and `npm run test:seo` holds the plan window, the ready plans and the commitments on both pages.
