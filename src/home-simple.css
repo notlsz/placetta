@@ -243,7 +243,10 @@
 }
 
 /* the sidebar's labels share one x (Ive): Odelia's cloud sits in the same 16px box as the other icons, drawn past it */
-.side .nav :is(button, a) > span.nav-bot { width: 16px; overflow: visible; }
+/* Odelia is 22px in a 16px slot (the slot keeps the labels in one column). The grid's own track grew to 22px and hung
+   off the slot's right edge, so she sat 3px right of the other icons and off-center in the collapsed panel's tile:
+   center the track on the slot. */
+.side .nav :is(button, a) > span.nav-bot { width: 16px; overflow: visible; justify-content: center; }
 .side .nav :is(button, a) > svg:first-child { width: 16px; flex: none; }
 
 /* Home's greeting is Odelia's (Chesky): her cloud beside it. The bar is one blue in two strengths, done and with the
