@@ -623,3 +623,24 @@ Chinese, light and dark; `fit-check` and `fit-check --align` find nothing.
 
 Score for look: Home 9.5, Licenses, Stores, Odelia and Settings 9, By store and Headquarters 8 (still a grid of
 cells). What is left: those two tables, and the customer's own logo and photos, which appear nowhere.
+
+### The dashboard, scored against theirs (Dec 3, fourth pass)
+
+Asked to score each screen against Claude's and ChatGPT's own, the third pass came to 7.5 overall, not 9. Three things
+separated every screen from theirs; each is now a rule in src/fine.css, part three:
+
+| Theirs | Ours before | Ours now |
+|---|---|---|
+| Black fill for the one action | A chosen filter, a chosen country and every job's button were black too | Chosen things are a soft fill; a job's button in a list is an outline |
+| A status is a dot and a word | Blue, amber and grey filled pills; an amber block for "Needs" | Dot and word everywhere; "Needs" is a line of text |
+| A row is two lines | Licenses, Documents and Stores rows ran three | Two: who has it sits at the end of the agency's line |
+| One axis a screen | Home: centred step, left-aligned status lines | Everything on Home is centred |
+| A list is rows | Playbooks was a grid of cards | A menu of jobs, one a row |
+| Controls from one family | A grey switch beside outline buttons | The switch is the outline family; on a phone its choices are chips |
+| A table at rest is text | By store, Headquarters: a tick box and a tinted tile in every cell | Text on paper; tick boxes appear on hover, focus, or once one is ticked |
+
+Scores now, each against theirs: Home 9, Odelia chat 9, Settings 9, Licenses 9, Documents 9, Stores 8.5, Dates 8.5,
+Work 8.5, Playbooks 8.5, By store 8, Headquarters 8. None is 9.5 yet. What each needs is no longer paint:
+Stores, the map's sources moved off the page face; Dates, the two renewal lanes folded into the one timeline; Work, a
+job inside a store inside a list flattened to one level; By store and Headquarters, the filters cut from seven
+controls on two rows to one row, which means deciding which of them a franchisor can lose.

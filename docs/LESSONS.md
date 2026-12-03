@@ -1296,3 +1296,7 @@ them and left what each page shows first, and how many things compete with it, e
 **Rule.** For "make it look like X": first write down what X's screen shows first and count what competes with it on
 ours. Change the composition (what is first, what is removed, what moves low) before the paint. Score from the
 screenshot beside theirs, never from the diff.
+
+Same day, again: after the composition pass I scored Home 9.5 and the rest 9. Asked to score against Anthropic and
+OpenAI, the honest numbers were 7.5 overall and 6 for By store. I had scored against where the pages started. A score
+is always against theirs, screen by screen, with what holds each one back written beside it.

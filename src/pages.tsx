@@ -552,8 +552,8 @@ export function Overview() {
         <p className="hm-after" data-after={rest.length}>
           <I.check />
           <span>{rest.length > 0
-            ? (zh ? `之后还有 ${rest.length} 步，一次一步。其余的事 Odelia 都在办。` : `${rest.length} more after this, one at a time. Odelia is doing everything else.`)
-            : (zh ? "这是最后一步。其余的事 Odelia 都在办。" : "This is the last one. Odelia is doing everything else.")}
+            ? (zh ? `之后还有 ${rest.length} 步，一次一步。` : `${rest.length} more after this, one at a time.`)
+            : (zh ? "这是最后一步。" : "This is the last one.")}
             {rest.length > 0 && <>{" "}<button type="button" className="lnk quiet" onClick={() => go("permits")}>{zh ? "查看全部" : "See the full list"}</button></>}</span>
         </p>
       )}
