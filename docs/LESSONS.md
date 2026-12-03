@@ -1351,6 +1351,33 @@ question with no place apart from a question with a place the library couldn't r
 **Rule.** A fallback applies only when the input truly lacks the thing, never when the thing was there and couldn't
 be read. Name the whole domain (every country, not the ones we cover), and test with members we don't cover.
 
+## 2026-12-03: I cut the hero video, the brand marquee and the partners section to raise a score
+
+**What happened.** Asked to bring the landing page up to Anthropic's and Grok Bot's level, I rebuilt it on a light hero
+and removed the video, the "Built for brands like" marquee and the partner cards. The founder asked for all three back.
+I had also told him the store characters don't move; they do (site/crew.js), and I hadn't looked.
+
+**Why.** I scored the page against other companies' pages and treated everything they don't have as something to cut.
+The video, the marquee and the partners section are choices he made, not leftovers. And I described part of the page
+from a still screenshot.
+
+**Rule.** A rebuild keeps the founder's signature pieces (hero video, brand marquee, partners section) unless he says
+to drop one; improve around them, and name them as kept in the summary. Before saying what a part of the page does or
+doesn't do, open it in a browser and watch it. `npm run test:seo` holds the three keeps on both landing pages.
+
+## 2026-12-03: the sample plan's window covered the brand logos on tablets
+
+**What happened.** To put the product on the first screen I pulled the sample plan's window up into the hero's lower
+edge. It was right on laptops and phones. Between 768 and 1023 wide the window sat on top of the brand logos, and the
+preview went to the founder that way.
+
+**Why.** The hero has a third layout at those widths: its words and brand row are pinned to its lower edge, not
+stacked. I looked at the first screen at 1280, 1440, 1920 and 375, and at 768 only as a shrunken full-page strip.
+
+**Rule.** Anything that moves into or out of the hero is measured, not eyeballed, at every width in
+`scripts/hero-check.mjs`, tablets included; the check now fails when the window comes within 12px of the hero's last
+line. A first-screen change gets a first-screen screenshot at 768 too, at full size.
+
 ## 2026-12-03: a restaurant in Reykjavik was given an IRS employer number
 
 **What happened.** Asked to make visas and licences work in every country, I measured before building: for each of
