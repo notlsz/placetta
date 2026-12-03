@@ -1,3 +1,4 @@
+import { publicFunctionsUrl } from "../_shared/public_url.ts";
 // integrations: connect and use the customer's mail, calendar, files, books, point of sale (Square, Toast), team
 // chats (Slack, Lark, WeChat) and any app's own MCP server (mcp.ts).
 // POST {workspace_id, action, ...}. Members of the workspace; owners only to connect, disconnect, send mail or read sales
@@ -71,9 +72,9 @@ import {
 } from "./mailbox.ts";
 
 /** access: the caller's role in the workspace ("owner" or "member"), or "" for finish, which checks it itself. */
-// The addresses people see and paste (a calendar link, a bot's events address): Placetta's own when PUBLIC_FUNCTIONS_URL
-// is set (https://www.placetta.com, where vercel.json sends each path to its function), else the function's own.
-const PUBLIC_FN = (Deno.env.get("PUBLIC_FUNCTIONS_URL") ?? "").replace(/\/+$/, "") || `${SUPABASE_URL}/functions/v1`;
+// The addresses people see and paste (a calendar link, a bot's events address): Placetta's own site
+// on production (_shared/public_url.ts), the functions' own address elsewhere.
+const PUBLIC_FN = publicFunctionsUrl((k) => Deno.env.get(k));
 type Ctx = { user: User; jwt: string; ws: string; body: Record<string, unknown>; access: string };
 
 /** Open a connected account to read what it holds: an owner, or the member who connected it. */
