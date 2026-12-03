@@ -67,6 +67,9 @@ When you add a lesson, add its row here in the same commit.
 | 2026-12-01: a third more guide pages and the leak test ran out of memory | Suite | `npm run test:leak` itself, which CI runs on the built site: it now reads the pages one at a time |
 | 2026-12-02: Brazil's law was "not on the page" because the page was read in the wrong alphabet | Property | "re-read: a page keeps its accents in Windows-1252 with none declared, in UTF-8, and in a declared character set" (asks scripts/eval/proof-read.py itself); the visa properties need Brazil's and Argentina's sentences on record as seen |
 | 2026-12-02: a visa reading moved the date the site gives for its forms, and CI went red | Suite | `test:seo` "every page is in sync with npm run seo" (it caught this one); the date now reads only license facts (`lastFormRead` in scripts/seo/build.mjs) |
+| 2026-12-03 (night): a site's own "not found" or "moved" page, answered with 200, is the page not being read, in both readers | Property | "re-read: a site's own not-found page is unreadable today in both readers, and a real page that mentions 404 or a move is read" (asks scripts/eval/proof-read.py and src/qa/sweep.ts the same seven pages: Texas's redirect page, Thailand's 404, Form 404's own instructions, an Atlanta phone number) |
+| 2026-12-03 (night): the Texas filings cite the Secretary of State's new site, each sentence read there | Suite | `npm run test:accuracy` and `npm run test:eval` (every proof is in the read log, found, from the address the registry cites); `deno test supabase/functions/file/moved_test.ts` (each route cites the agency's page, checked this round); the nightly re-read itself |
+| 2026-12-03 (night): what a test writes is never tracked (`__pycache__/`) | None | A rule about the repository, kept by `.gitignore`. `git status` after the suites is the check |
 
 ## Invariants nothing said out loud
 
@@ -122,3 +125,5 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | A download button gives a file a reader can open: the report as a PDF with real text, links and Chinese, and as an .xlsx with numbers, dates and links | `npm run test:documents` ("License report: PDF", "License report: spreadsheet", "PDF engine") |
 | Signing Autopilot writes a sealed record nobody can change, that outlives the workspace and the account, and is emailed to the signer and every owner | `supabase/tests/signing_records.sql` (47 checks, in CI's database tests), `npm run test:e2e` scenario g5, `_shared/signing_receipt_test.ts`, and `npm run test:documents` ("Signing record": the words shown are the words kept) |
 | The type check that decides a push is CI's own (`npx tsc -b`) | None beyond CI's "Types" step: it is the detector. The rule is about which command is run before pushing |
+| A renewal rule read on an agency's page carries the sentence that states it, and stays only while that sentence is seen there | `npm run test:lessons`: "renewal rule: one read on the agency's page carries its sentence, seen at its source within the proof window, and can be watched"; the nightly re-read (`renews:` rows) |
+

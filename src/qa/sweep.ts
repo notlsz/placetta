@@ -79,6 +79,16 @@ export function holdsFee(fee: number, text: string): boolean {
   return amounts.length <= 600 && amounts.some(a => { const rest = cents - Math.round(a * 100); return rest > 0 && set.has(rest); });
 }
 
+/** A site's own "not found" page answered with 200: "404 Error", "Page not found", "The page you're looking for may
+ *  have moved" (the Texas Secretary of State's whole old site, 2026-12-03). Short, and it says so where a page names
+ *  itself, so a real page about Form 404 or a (404) phone number is still read. The same rule as not_found in
+ *  scripts/eval/proof-read.py: the two readers judge the same pages. */
+const NOT_FOUND = /(?:^|[^\w$.])404(?!\w)[^.]{0,40}(?:error|not found|ข้อผิดพลาด)|(?:error|not found)[^.]{0,40}(?<![\w$.])404(?!\w)|page not found|page (?:you(?:'re| are| were)? (?:looking for|requested|trying to reach) )?(?:may have |has |was |could |can)?(?:moved|been moved|been removed|not be found|n[o']t be found|no longer exists?)/i;
+export function notFoundPage(html: string): boolean {
+  const t = pageWords(html);
+  return t.length < 6000 && (NOT_FOUND.test(t.slice(0, 300)) || NOT_FOUND.test(t.length > 3500 ? t.slice(-3500) : t));
+}
+
 /** One rule against its page today. null: it holds, and was read recently enough. */
 export function sweepFinding(p: Proofed, page: Page, today: string, staleDays = 90): Finding | null {
   // a page that blocks robots (an "Access Denied" or a challenge) is unreachable, never a changed rule
@@ -93,6 +103,11 @@ export function sweepFinding(p: Proofed, page: Page, today: string, staleDays = 
     return { kind: "unreachable", severity: "low", source: p.url, subject: p.id, repro: `GET ${p.url} answered ${page.status || "nothing"} on ${today}.`,
       fix: "Nothing changes: the page is re-read on the next sweep. Two sweeps in a row unreachable: check whether the agency moved the page." };
   const words = pageWords(page.text), quote = norm(p.quote);
+  // the agency took the page down or moved it and its site answers 200 with its own "not found" page: the sentence was
+  // not read today, which is not the rule changing. Medium, so the nightly issue sends someone to find the new address.
+  if (quote && !words.includes(quote) && notFoundPage(page.text))
+    return { kind: "unreachable", severity: "medium", source: p.url, subject: p.id, repro: `GET ${p.url} answered with the site's own "not found" page on ${today}; the sentence was last seen ${p.checked}${lapses > 0 ? ` and stops being stated in ${lapses} days` : " and is no longer stated"}.`,
+      fix: `Find where the agency moved ${p.url} (its site map, its search, its document library), read the sentence there and point ${p.id}'s proof, links and filing route at the new address. If the agency no longer says it anywhere, let the rule stop being stated.` };
   if (quote && !words.includes(quote)) {
     // a quote cut off mid-sentence still holds when its first two thirds are there
     const head = quote.slice(0, Math.max(30, Math.floor(quote.length * 2 / 3)));

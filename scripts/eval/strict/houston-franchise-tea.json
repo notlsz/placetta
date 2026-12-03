@@ -34,7 +34,7 @@
       "required": false,
       "verified": true,
       "fee": null,
-      "source": "https://www.sos.state.tx.us/corp/instructions/503.shtml",
+      "source": "https://www.sos.texas.gov/business/form-503-instructions",
       "quote": "a separate assumed name certificate must be filed for each assumed name.",
       "read": "2026-10-21",
       "match": "\\btx-503\\b|assumed name",
