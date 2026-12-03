@@ -4113,4 +4113,12 @@ html[lang^="zh"] .cm-n{font-family:var(--zhserif)}
   body #pricing .cmp-link{grid-column:1;grid-row:2;justify-self:start;order:0}
   body #pricing .prrow{grid-column:2;grid-row:1 / span 3;grid-template-columns:minmax(0,1fr)!important;order:0;width:auto;max-width:none;margin:0}
 }
+/* clarity and motion pass (Dec 2, night): card groups arrive one card after another (site/landing.js adds .sg9 only to
+   groups below the fold, and takes it off once they are in) */
+.sg9>*{transition:opacity .5s cubic-bezier(.25,1,.5,1),transform .5s cubic-bezier(.25,1,.5,1)}
+.sg9:not(.in)>*{opacity:0;transform:translateY(20px) scale(.98)}
+.sg9>*:nth-child(2){transition-delay:.08s}.sg9>*:nth-child(3){transition-delay:.16s}.sg9>*:nth-child(4){transition-delay:.24s}.sg9>*:nth-child(5){transition-delay:.32s}
+/* a partner card's arrow answers the pointer, as the other cards' arrows do */
+.pt97a i{transition:transform .2s}
+.pt97c:hover .pt97a i{transform:translateX(3px)}
 

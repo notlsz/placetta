@@ -556,7 +556,7 @@ function vLoop(ts){
    certificate of occupancy. A passive scroll listener reads it only while the IntersectionObserver below says the card
    is on screen; nothing else on the page moves with the scroll. */
 function vScrollTarget(){ const c = document.getElementById("spCard"); if (!c) return; const r = c.getBoundingClientRect(), H = innerHeight;
-  vTarget = Math.min(1, Math.max(0, (H * .75 - (r.top + r.height / 2)) / (H * .5))) * DUR; }
+  vTarget = Math.min(1, Math.max(0, (H * .8 - r.top) / (H * .68))) * DUR; }
 addEventListener("scroll", () => { if (vVisible && vMode === "scroll") vScrollTarget(); }, {passive: true});
 function setPlay(p){ vPlaying = p; const ic = document.getElementById("vIcon"), b = document.getElementById("vPlay"); if (!ic || !b) return;
   ic.innerHTML = p ? '<rect x="1" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/>' : '<path d="M2 1.2v11.6a.8.8 0 0 0 1.2.7l9-5.8a.8.8 0 0 0 0-1.4l-9-5.8A.8.8 0 0 0 2 1.2z"/>';
@@ -718,7 +718,7 @@ function renderHeroTrust(){
   const n = pf && +pf.dataset.forms ? Number(pf.dataset.forms).toLocaleString("en-US") : "", d = pf ? pfDay(pf.dataset.read) : "";
   const ck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
   // the forms line is plain text (the founder, 2026-12-01: "make this not clickable")
-  const items = [n && [t("htr.forms").replace("{n}", n).replace("{d}", d), null], [t("htr.appr"), "/trust"], [t("htr.lang"), null]].filter(Boolean);
+  const items = [n && [t("htr.forms").replace("{n}", n).replace("{d}", d), null], [t("htr.appr"), "/trust"]].filter(Boolean);
   el.innerHTML = items.map(([x, href]) => `<li>${ck}${href ? `<a href="${href}">${esc(x)}</a>` : `<span>${esc(x)}</span>`}</li>`).join("");
 }
 function renderProof(){ ckDays();
@@ -758,7 +758,7 @@ function renderPrice(){ const i = L();
   const tierHtml = p => `<div class="plan${p.hl ? " pfeat" : ""}"><p class="pl"><span>${p.l[i]}</span>${p.tag ? `<span class="ptag">${p.tag[i]}</span>` : ""}</p><p class="pv">${p.v[i]}<small>${p.u[i]}</small></p><p class="pps">${p.ps[i]}</p><p class="pn">${p.n[i]}</p><ul class="plist">${p.f.map(f => `<li>${CHECK}<p>${f[i]}</p></li>`).join("")}</ul><div class="pcta">${p.mail ? `<a class="btn b-out" href="mailto:support@placetta.com?subject=Odelia%20for%20franchisors" data-track="price_scale">${p.cta[i]}</a>` : `<button type="button" class="btn ${p.hl ? "b-ink" : "b-out"}" data-open="pricing">${p.cta[i]}</button>`}${p.hl ? `<small>${t("price.risk")}</small>` : ""}</div></div>`;
   if (document.getElementById("tiers2")) document.getElementById("tiers2").innerHTML = TIERS.slice(0, 2).map(tierHtml).join("");
   const tg = document.getElementById("tiers"); if (tg) tg.innerHTML = TIERS.slice(2).map(tierHtml).join(""); }
-let fOpen = 0;
+let fOpen = -1;   // every question starts closed: the price is the section right above, and four questions read at a glance
 function renderFaq(){
   if (!document.getElementById("faqList")) return;
   const i = L();
@@ -2876,4 +2876,16 @@ addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.repl
   });
   label();
   document.querySelectorAll("[data-lang]").forEach(x => x.addEventListener("click", () => setTimeout(label, 0)));
+})();
+/* Card groups arrive one card after another as each group scrolls in (Grok Bot's entry pop-in: about 420 ms, staggered).
+   Only groups below the fold when the page loads wait; the class comes off once they are in, so nothing lingers on hover. */
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const o = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const g = e.target; o.unobserve(g); g.classList.add("in"); setTimeout(() => g.classList.remove("sg9", "in"), 1400);
+  }), { rootMargin: "0px 0px -12% 0px" });
+  document.querySelectorAll(".pt97g, .cm-g, .ck97g, #how .feat, #tsGrid").forEach(g => {
+    if (g.getBoundingClientRect().top > innerHeight) { g.classList.add("sg9"); o.observe(g); }
+  });
 })();
