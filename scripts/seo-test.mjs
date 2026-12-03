@@ -274,6 +274,17 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   check(`${html.length} pages that use the fonts link /fonts/fonts.css`, !unlinked.length, unlinked.slice(0, 10).join(", "));
 });
 
+// People's photos can't be saved, dragged, copied or opened in a new tab (founder, 2026-11-01 and 2026-12-02): on the
+// landing page and the customers page they are never <img> elements, and each page stops the menu and the drag.
+group("people's photos can't be saved or opened", () => {
+  const landing = read("site/landing.js"), customers = read("site/customers.html");
+  const asImg = t => [...t.matchAll(/<img[^>]*>/g)].filter(m => /media\/people|x\.ph|r\.big|\.ph\b/.test(m[0])).map(m => m[0].slice(0, 80));
+  check("landing: no person's photo is an <img>", !asImg(landing).length, asImg(landing).join(" | "));
+  check("customers: no person's photo is an <img>", !asImg(customers).length, asImg(customers).join(" | "));
+  check("landing stops the menu and the drag on photos", /addEventListener\("contextmenu"/.test(landing) && /addEventListener\("dragstart"/.test(landing) && /-webkit-touch-callout:none/.test(read("site/landing.css")));
+  check("customers stops the menu and the drag on photos", /\["contextmenu", "dragstart"\]/.test(customers) && /\.who \.av,\.bt \.ph,\.band \.pic\{pointer-events:none[^}]*-webkit-touch-callout:none/.test(customers));
+});
+
 for (const r of results) console.log("  " + r);
 console.log(`\ntest:seo: ${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

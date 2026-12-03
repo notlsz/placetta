@@ -992,3 +992,18 @@ seconds. One screenshot per width looked fine; it showed in a measurement taken 
 - Text that changes by itself keeps its box: one row, an ellipsis when it is long, never a wrap that changes the height.
 - Anything on a timer is checked across several turns: measure the element under it each time and require the same
   position (`h1` top over 4 turns at 375, 768 and 1280).
+
+## 2026-12-03: the customers page's photos of people could be saved; the landing page's couldn't
+
+**What happened.** The founder asked on Nov 1 that the landing page's photos can't be saved, dragged, copied or
+opened in a new tab, and it was done there. The customers page was built later with the same portraits and none of
+it: a right click or a long press on a person's photo gave the browser's menu.
+
+**Why.** The rule lived in one page's script and styles. A new page that reused the photos didn't inherit it, and
+nothing checked for it.
+
+**Rules.**
+- A person's photo is never an `<img>` on the site: it is a background, with no pointer events and no touch callout,
+  and its page stops the menu and the drag on the block around it.
+- A rule the founder gives for one page holds for every page that shows the same thing. `npm run test:seo` checks
+  the landing page and the customers page; a new page with people's photos gets added to that check.

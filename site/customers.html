@@ -210,6 +210,12 @@ html[lang^="zh"] .stats b{font-family:var(--zhserif);font-weight:500;letter-spac
 html[lang^="zh"] .card blockquote{font-family:var(--zhserif);font-weight:500;letter-spacing:0;font-size:20px;line-height:1.55}
 .who{display:flex;align-items:center;gap:12px}
 .who .av{width:40px;height:40px;border-radius:50%;background:#C9DAEE center/cover no-repeat;flex:none}
+/* People's photos can't be saved, dragged out, copied or opened in a new tab (founder, 2026-12-02; the landing page
+   has had this since 2026-11-01). They are backgrounds, so the browser has no image menu for them; a pointer never
+   lands on them, a long press on a phone shows no sheet, and the script at the foot stops the menu and the drag on
+   the blocks around them. This stops the browser's own menus and gestures; a screenshot can still take them. */
+.who .av,.bt .ph,.band .pic{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+.who,.bt,.band{-webkit-touch-callout:none}
 .who b{display:block;font-size:14px;font-weight:500;color:var(--ink)}
 .who small{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
 .card .more{display:flex;align-items:center;justify-content:space-between;margin-top:24px;font-size:14px;font-weight:500;color:var(--ink)}
@@ -420,6 +426,11 @@ var lang = "en", k = 0, timer = null, cat = "all";
 var RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function L(){ return lang === "zh" ? 1 : 0; }
 function t(x){ return (S[lang] || S.en)[x] || S.en[x] || ""; }
+/* no menu, no drag and no copy on a person's photo or the block that holds it (see the styles above) */
+(function(){ var held = function(t){ return t instanceof Element && t.closest(".av,.ph,.pic,.who,.bt,.band"); };
+  ["contextmenu", "dragstart"].forEach(function(ev){ document.addEventListener(ev, function(e){ if (held(e.target)) e.preventDefault(); }); });
+  document.addEventListener("copy", function(e){ if (e.target instanceof Element && e.target.closest(".av,.ph,.pic")) e.preventDefault(); });
+})();
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function $(id){ return document.getElementById(id); }
 function panelHTML(s, i){
