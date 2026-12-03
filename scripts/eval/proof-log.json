@@ -6251,36 +6251,6 @@
   "context": "cy (calepa) oversees the implementation of the hmbp program at the state level. certified unified program agencies (cupas), and participating agencies (pas), implement the program at the local level and are responsible for enforcement and administration in their respective juri"
  },
  {
-  "id": "hk-cr-incorporate",
-  "read": "https://www.cr.gov.hk/en/faq/local-company/incorporation.htm",
-  "quote": "The application documents include: Incorporation Form - Form NNC1 (for company limited by shares)",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "f5baf5f40e4097cf",
-  "context": " copy form to the shroff on the 14th floor of the queensway government offices. the application documents include: incorporation form - form nnc1 (for company limited by shares) or form nnc1g (for company not limited by shares); a copy of the company's arti"
- },
- {
-  "id": "hk-ird-br",
-  "read": "https://www.ird.gov.hk/eng/pdf/pam17.pdf",
-  "quote": "every person carrying on business in Hong Kong must register his business with the Business Registration Office of the Inland Revenue Department.",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "c78644801deefa99",
-  "context": " registration ordinance (cap. 310) (\"bro\"), other than those exempt businesses, every person carrying on business in hong kong must register his business with the business registration office of the inland revenue department. scope \"business\" means any form of trade, commerce, craftsmanship, profession, "
- },
- {
-  "id": "hk-fehd-restaurant",
-  "read": "https://www.fehd.gov.hk/english/licensing/guide.html",
-  "quote": "General Restaurant Licence and Provisional General Restaurant Licence",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "a0c70cb99f4a3b15",
-  "context": "cluding general restaurant, light refreshment restaurant and marine restaurant) general restaurant licence and provisional general restaurant licence how to apply for restaurant licences how to apply for restaurant licences (quic"
- },
- {
   "id": "au-asic-company",
   "read": "https://ablis.business.gov.au/service/ag/register-a-company/67",
   "quote": "If you decide to adopt a company as your business structure, you must register it with the Australian Company Register,",
@@ -17927,5 +17897,865 @@
   "found": true,
   "sha256": "4df7e383d56ea765",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "hk-cr-incorporate",
+  "read": "https://www.cr.gov.hk/en/faq/local-company/incorporation.htm",
+  "quote": "The application documents include: Incorporation Form - Form NNC1 (for company limited by shares)",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "f5baf5f40e4097cf",
+  "context": " copy form to the shroff on the 14th floor of the queensway government offices. the application documents include: incorporation form - form nnc1 (for company limited by shares) or form nnc1g (for company not limited by shares); a copy of the company's arti"
+ },
+ {
+  "id": "hk-ird-br",
+  "read": "https://www.ird.gov.hk/eng/pdf/pam17.pdf",
+  "quote": "every person carrying on business in Hong Kong must register his business with the Business Registration Office of the Inland Revenue Department.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "c78644801deefa99",
+  "context": " registration ordinance (cap. 310) (\"bro\"), other than those exempt businesses, every person carrying on business in hong kong must register his business with the business registration office of the inland revenue department. scope \"business\" means any form of trade, commerce, craftsmanship, profession, "
+ },
+ {
+  "id": "hk-fehd-restaurant",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "a general restaurant licence permits the licensee to use any kind of cooking methods to prepare and sell food for consumption on the premises",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "older of a licence under the hawker regulation (cap.132ai). in this connection, a general restaurant licence permits the licensee to use any kind of cooking methods to prepare and sell food for consumption on the premises while a light refreshment restaurant licence allows the licensee to prepare foo"
+ },
+ {
+  "id": "hk-fehd-light-refreshment-restaurant",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "a light refreshment restaurant licence allows the licensee to prepare food by using simple cooking methods like boiling, stewing, steaming, braising",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": " cooking methods to prepare and sell food for consumption on the premises while a light refreshment restaurant licence allows the licensee to prepare food by using simple cooking methods like boiling, stewing, steaming, braising, simple frying (excluding deep frying and stir frying) which shall not generate"
+ },
+ {
+  "id": "hk-fehd-provisional-licence",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A provisional licence is valid for six months, during which time the licensee has to complete all outstanding requirements",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "hat have satisfied all essential health, building and fire safety requirements. a provisional licence is valid for six months, during which time the licensee has to complete all outstanding requirements for the issue of a full licence. a licence applicant can obtain a provisional l"
+ },
+ {
+  "id": "hk-fehd-marine-restaurant",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/A_Guide_to_Marine_Restaurant.pdf",
+  "quote": "Restaurant business operating on board vessel including ferry requires a marine restaurant licence.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "ab4d3ec694ad0db6",
+  "context": "m which there is carried on any food business and \"premises\" includes a vessel. restaurant business operating on board vessel including ferry requires a marine restaurant licence. the director of food and environmental hygiene is the \"licensing authority\" of "
+ },
+ {
+  "id": "hk-fehd-outside-seating",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/OSA_Guide.pdf",
+  "quote": "When a restaurant licensee/licence applicant wishes to use an OSA outside the restaurant premises for alfresco dining, he/she is required to obtain approval",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "aee90fae168f048a",
+  "context": "nd area underneath or partially covered by projecting structures in appendix a. when a restaurant licensee/licence applicant wishes to use an osa outside the restaurant premises for alfresco dining, he/she is required to obtain approval from the director of food and environmental hygiene before commencement. main c"
+ },
+ {
+  "id": "hk-fehd-bakery",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A bakery licence must be obtained from DFEH for the food business which involves the baking of bread and other bakery products for sale",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "nce \" and \" how to apply for restaurant licences \" respectively. bakery licence a bakery licence must be obtained from dfeh for the food business which involves the baking of bread and other bakery products for sale at any premises in the territory before commencement of such business. to apply"
+ },
+ {
+  "id": "hk-fehd-food-factory",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A food factory licence must be obtained from DFEH for the food business which involves the preparation of food for sale for human consumption",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "how to apply for a factory canteen licence \" respectively. food factory licence a food factory licence must be obtained from dfeh for the food business which involves the preparation of food for sale for human consumption off the premises, but does not include a frozen confection factory, a milk fact"
+ },
+ {
+  "id": "hk-fehd-factory-canteen",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A factory canteen licence must be obtained from DFEH for the food business in a factory building which involves the sale or supply of meals",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "e column with heading \" application for food licence \". factory canteen licence a factory canteen licence must be obtained from dfeh for the food business in a factory building which involves the sale or supply of meals or unbottled non-alcoholic drinks other than chinese herb tea for consumption o"
+ },
+ {
+  "id": "hk-fehd-frozen-confection-factory",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "The manufacture of soft ice cream from pre-prepared mixture in a dispensing machine for direct retail also requires a frozen confection factory licence.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "of any frozen confection in the territory before commencement of such business. the manufacture of soft ice cream from pre-prepared mixture in a dispensing machine for direct retail also requires a frozen confection factory licence. however, if the manufacture of frozen confections is carried out in a restauran"
+ },
+ {
+  "id": "hk-fehd-milk-factory",
+  "read": "https://www.fehd.gov.hk/english/faq/licence/what_types_of_licences.html",
+  "quote": "A Milk Factory Licence is required for any business in pasteurizing, manufacturing and packaging of reconstituted milk drinks.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "b82309701f045de0",
+  "context": "w the licensee to prepare milk and / or frozen confections inside the premises. a milk factory licence is required for any business in pasteurizing, manufacturing and packaging of reconstituted milk drinks. a frozen confection factory licence is required for the manufacture of ice crea"
+ },
+ {
+  "id": "hk-fehd-fresh-provision-shop",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A fresh provision shop licence must be obtained from DFEH for the food business which involves the sale of fresh, chilled or frozen beef",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "nce (to be issued in the name of a corporation) \". fresh provision shop licence a fresh provision shop licence must be obtained from dfeh for the food business which involves the sale of fresh, chilled or frozen beef, mutton, pork, reptiles (including live reptiles), fish (including live fish) o"
+ },
+ {
+  "id": "hk-fehd-siu-mei-lo-mei-shop",
+  "read": "https://www.fehd.gov.hk/english/faq/licence/what_types_of_licences.html",
+  "quote": "A Siu Mei and Lo Mei Shop Licence should be obtained to run the food business.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "b82309701f045de0",
+  "context": "nvolves the retail sale of siu mei and lo mei at any premises in the territory? a siu mei and lo mei shop licence should be obtained to run the food business. can siu mei and lo mei be prepared by the licensee at the licensed siu mei and "
+ },
+ {
+  "id": "hk-fehd-composite-food-shop",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A composite food shop licence covers the sale and preparation for sale of various specified types of simple or ready-to-eat foods",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "r a siu mei and lo mei shop licence \" respectively. composite food shop licence a composite food shop licence covers the sale and preparation for sale of various specified types of simple or ready-to-eat foods that do not involve complicated preparation. under food business regulation (ca"
+ },
+ {
+  "id": "hk-fehd-cold-store",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "cold store licence must be obtained from DFEH for the food business which involves the storage of articles of food under refrigeration in any warehouse",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": " \" and \" how to apply for a bakery licence \" respectively. cold store licence a cold store licence must be obtained from dfeh for the food business which involves the storage of articles of food under refrigeration in any warehouse in the territory before commencement of such business. to apply for a cold stor"
+ },
+ {
+  "id": "hk-fehd-temporary-food-factory",
+  "read": "https://www.fehd.gov.hk/english/faq/licence/what_types_of_licences.html",
+  "quote": "A Temporary Food Factory Licence of short duration should be obtained to run the food business.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "b82309701f045de0",
+  "context": "ption off the premises in conjunction with a public function of short duration? a temporary food factory licence of short duration should be obtained to run the food business. the validity period of a temporary food factory licence will not exceed 7 days."
+ },
+ {
+  "id": "hk-fehd-rfp-non-bottled-drinks",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "intends to sell non-bottled drinks, frozen confections, milk, shell fish (hairy crab) or other restricted foods at any premises must obtain a permit",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "4b5c6adaa0f81b70",
+  "context": "neral in accordance with the food business regulation, cap 132x, any person who intends to sell non-bottled drinks, frozen confections, milk, shell fish (hairy crab) or other restricted foods at any premises must obtain a permit relevant to the type of the proposed business before commencement of such busin"
+ },
+ {
+  "id": "hk-fehd-rfp-frozen-confections",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "FEHD also issues permits for the sale of restricted foods, such as non-bottled drinks, frozen confections, milk and milk beverages, cut fruit, Chinese herb tea",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "d to obtain licences from the food and environmental hygiene department (fehd). fehd also issues permits for the sale of restricted foods, such as non-bottled drinks, frozen confections, milk and milk beverages, cut fruit, chinese herb tea, leung fan, sushi, sashimi, oysters to be eaten in raw state, meat to be eaten "
+ },
+ {
+  "id": "hk-fehd-rfp-milk",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "milk permit is not required for the sale in sealed containers of sterilized milk or sterilized milk beverage which have been approved by the DFEH.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "ture of soft ice cream from the soft ice cream machine is also required. milk a milk permit is not required for the sale in sealed containers of sterilized milk or sterilized milk beverage which have been approved by the dfeh. online sale of restricted foods all restricted foods for sale or offered for sa"
+ },
+ {
+  "id": "hk-fehd-rfp-cut-fruit",
+  "read": "https://www.fehd.gov.hk/english/faq/licence/what_types_of_licences.html",
+  "quote": "Relevant restricted food permit(s) should be obtained for sale of the food items such as non-bottled drinks, frozen confections, milk and milk beverages, cut fruit",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "b82309701f045de0",
+  "context": "le of restricted foods specified in schedule 2 to the food business regulation? relevant restricted food permit(s) should be obtained for sale of the food items such as non-bottled drinks, frozen confections, milk and milk beverages, cut fruit, chinese herb tea, leung fan, sushi, sashimi, oysters to be eaten in raw state,"
+ },
+ {
+  "id": "hk-fehd-rfp-sushi-sashimi",
+  "read": "https://www.fehd.gov.hk/english/faq/licence/what_types_of_licences.html",
+  "quote": "lawful sources are allowed to be sold inside the premises which have been issued with Sushi Permit and Sashimi Permit.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "b82309701f045de0",
+  "context": "only prepackaged sushi / sashimi supplied from licensed food factories or other lawful sources are allowed to be sold inside the premises which have been issued with sushi permit and sashimi permit. manufacture of sushi and sashimi inside the aforesaid premises requires a separ"
+ },
+ {
+  "id": "hk-fehd-rfp-raw-oysters-meat",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "oyster to be eaten in raw state and meat to be eaten in raw state require relevant food permits",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "4b5c6adaa0f81b70",
+  "context": " sold by means of vending machine, sushi, sashimi, leung fan, fish, shell fish, oyster to be eaten in raw state and meat to be eaten in raw state require relevant food permits. 1 application procedure restricted foods permit application should be made by "
+ },
+ {
+  "id": "hk-fehd-rfp-live-seafood",
+  "read": "https://www.fehd.gov.hk/english/faq/licence/what_types_of_licences.html",
+  "quote": "oysters to be eaten in raw state, meat to be eaten in raw state, live fish, shell fish",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "b82309701f045de0",
+  "context": "ilk and milk beverages, cut fruit, chinese herb tea, leung fan, sushi, sashimi, oysters to be eaten in raw state, meat to be eaten in raw state, live fish, shell fish and food sold by means of a vending machine. what kind of drinks could be sold "
+ },
+ {
+  "id": "hk-fehd-rfp-vending-machine",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "if non-bottled drinks are sold by a coin-operated automatic vending machine, a permit for such machine shall have to be applied for separately.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "ks sold from a manual dispensing machine also belong to this category. however, if non-bottled drinks are sold by a coin-operated automatic vending machine, a permit for such machine shall have to be applied for separately. frozen confections if a machine for the manufacture of soft ice cream is instal"
+ },
+ {
+  "id": "hk-fehd-composite-restricted-foods-permit",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "Applicant may also choose to apply for a Composite Restricted Foods Permit.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "m account, each type of restricted food should be covered by a separate permit. applicant may also choose to apply for a composite restricted foods permit. to apply for a restricted food permit relevant to the proposed food business, t"
+ },
+ {
+  "id": "hk-fehd-online-restricted-food-permit",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "All restricted foods for sale or offered for sale on website or online platform account shall be pre-prepared, pre-packaged and supplied by approved suppliers.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": " beverage which have been approved by the dfeh. online sale of restricted foods all restricted foods for sale or offered for sale on website or online platform account shall be pre-prepared, pre-packaged and supplied by approved suppliers. no storage, handling (such as cutting up, slicing, packing or wrapping, etc.) o"
+ },
+ {
+  "id": "hk-fehd-karaoke-permit",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "To apply for a karaoke establishment permit, the applicant should submit an application form FEHB 175 to FEHD for necessary action.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": " from fehd's website at https://www.fehd.gov.hk/english/forms/licence_180.html. to apply for a karaoke establishment permit, the applicant should submit an application form fehb 175 to fehd for necessary action. for details of application for a karaoke establishment permit, please make refe"
+ },
+ {
+  "id": "hk-fehd-public-entertainment-licence",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A place of public entertainment licence must be obtained from DFEH for keeping or using (a) so much of any place, building, erection or structure",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": " application for other trade licences \". places of public entertainment licence a place of public entertainment licence must be obtained from dfeh for keeping or using (a) so much of any place, building, erection or structure, whether temporary or permanent, capable of accommodating the public; and (b) a"
+ },
+ {
+  "id": "hk-llb-liquor-licence",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A liquor licence must be obtained from the Liquor Licensing Board (LLB) for the business which involves sale of liquor for consumption on the premises",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "theatres) \" respectively. liquor licence and club liquor licence liquor licence a liquor licence must be obtained from the liquor licensing board (llb) for the business which involves sale of liquor for consumption on the premises which are issued with a restaurant licence by dfeh before commencement of such "
+ },
+ {
+  "id": "hk-llb-club-liquor-licence",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A club liquor licence must be obtained from the Liquor Licensing Board for the business which involves supply of liquor in any premises",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": " for liquor licence and club liquor licence \" respectively. club liquor licence a club liquor licence must be obtained from the liquor licensing board for the business which involves supply of liquor in any premises used by a club for the purpose of the club before commencement of such business"
+ },
+ {
+  "id": "hk-ced-dutiable-import-export-licence",
+  "read": "https://www.customs.gov.hk/en/service-enforcement-information/trade-facilitation/dutiable-commodities/about-licences/index.html",
+  "quote": "Any persons who import, export, manufacture or store any dutiable commodities are required to have relevant licences issued by the Department.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "e289c720e1442e7f",
+  "context": "hong kong customs and excise department - about licences who requires a licence any persons who import, export, manufacture or store any dutiable commodities are required to have relevant licences issued by the department. types and fees type annual fee i. import and export - import and export licence"
+ },
+ {
+  "id": "hk-ced-licensed-warehouse-licence",
+  "read": "https://www.customs.gov.hk/hcms/filemanager/en/share/pdf/User_Guidebook_for_Dutiable_Commodities_en.pdf",
+  "quote": "A person who imports, exports, stores or manufactures dutiable commodities must possess a valid licence as appropriate",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "65ac6554f44a5e7a",
+  "context": "t produced is insufficient or inaccurate. 4. licence 4.1 types of licence 4.1.1 a person who imports, exports, stores or manufactures dutiable commodities must possess a valid licence as appropriate: • import and export licence; • warehouse licence (general bonded warehouse lic"
+ },
+ {
+  "id": "hk-cfs-food-importer-registration",
+  "read": "https://www.cfs.gov.hk/english/whatsnew/whatsnew_fstr/files/FSO_Guide_to_Application_e.pdf",
+  "quote": "requires any person who carries on a food importation or food distribution business to register with the Director of Food and Environmental Hygiene",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "ce43b29724641dd0",
+  "context": "rdinance) was published in the gazette on 8 april 2011. part 2 of the ordinance requires any person who carries on a food importation or food distribution business to register with the director of food and environmental hygiene (dfeh). the registration scheme is an important component of the food tracing m"
+ },
+ {
+  "id": "hk-cfs-meat-poultry-import-licence",
+  "read": "https://www.cfs.gov.hk/english/import/import_icfsg_07.html",
+  "quote": "The import of frozen meat, chilled meat, frozen poultry or chilled poultry requires an import licence under the Import and Export Ordinance (Cap. 60).",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "da37e9a7f77d6921",
+  "context": "at, frozen poultry and chilled poultry into hong kong. statutory requirement 2. the import of frozen meat, chilled meat, frozen poultry or chilled poultry requires an import licence under the import and export ordinance (cap. 60). the food and environmental hygiene department is the designated authority to is"
+ },
+ {
+  "id": "hk-fsd-fire-safety-certificate",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/A_Guide_to_Restaurant.PDF",
+  "quote": "the Licensing Authority will not issue any licence until the applicant has complied with, among others, all requirements imposed by the Director of Fire Services",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "047394b00b25ce2a",
+  "context": "re services department the role of the director of fire services 92. currently, the licensing authority will not issue any licence until the applicant has complied with, among others, all requirements imposed by the director of fire services (\"d of fs\"). the proof of compliance with the fire safety requirements (\"fsr\") "
+ },
+ {
+  "id": "hk-bd-building-safety-ubw",
+  "read": "https://www.bd.gov.hk/en/safety-inspection/licensing-advisory-services/index.html",
+  "quote": "The Buildings Department (BD) advises licensing authorities from building safety point of view on the suitability of premises in terms of structural safety",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "36a4df6506f1c901",
+  "context": "acebook share on whatsapp share by email copy link role of buildings department the buildings department (bd) advises licensing authorities from building safety point of view on the suitability of premises in terms of structural safety, fire resisting construction, means of escape and access for firefighting and r"
+ },
+ {
+  "id": "hk-fehd-hygiene-manager-supervisor",
+  "read": "https://www.fehd.gov.hk/english/events/hmhs_scheme/index.html",
+  "quote": "Under the Scheme, all large food establishments and food establishments producing high risk food are required to appoint an HM and an HS",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "c0441a8ef914e791",
+  "context": " manager (hm) and hygiene supervisor (hs) scheme (the scheme). the requirements under the scheme, all large food establishments and food establishments producing high risk food are required to appoint an hm and an hs; and all other food establishments are required to appoint an hm or an hs. the "
+ },
+ {
+  "id": "hk-epd-water-discharge-licence",
+  "read": "https://www.epd.gov.hk/epd/english/greenrestaurant/law/law.html",
+  "quote": "a Discharge Licence from the EPD should be obtained for discharge of commercial waste water in any Water Control Zones.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "33367bd549d42ae5",
+  "context": "dinance (cap. 358) except for domestic sewage discharging into communal sewers, a discharge licence from the epd should be obtained for discharge of commercial waste water in any water control zones. the epd will process any licence application and stipulate conditions in the li"
+ },
+ {
+  "id": "hk-non-hk-company-registration",
+  "read": "https://www.cr.gov.hk/en/services/register-company.htm",
+  "quote": "It must apply for registration as a registered non-Hong Kong company within one month after",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "909800af4de6addf",
+  "context": "rated outside hong kong which has established a place of business in hong kong. it must apply for registration as a registered non-hong kong company within one month after (i) the establishment of a place of business in hong kong or (ii) the revocatio"
+ },
+ {
+  "id": "hk-annual-return-nar1",
+  "read": "https://www.cr.gov.hk/en/compliance/annual-return/private-company.htm",
+  "quote": "A local private company must in respect of every year deliver its annual return to the Registrar of Companies for registration within 42 days",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "b3597f91d6368da0",
+  "context": "ompany secretary, etc. as at the made up date of the return. 2 when to deliver? a local private company must in respect of every year deliver its annual return to the registrar of companies for registration within 42 days after the anniversary of the date of the company's incorporation in that year ("
+ },
+ {
+  "id": "hk-annual-return-nn3",
+  "read": "https://www.cr.gov.hk/en/compliance/annual-return/non-hk-company.htm",
+  "quote": "You should deliver in every year an annual return in the specified form",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "8601bdc8bdac6ab8",
+  "context": "kong company the detail of this page collapse all expand all 1 what to deliver? you should deliver in every year an annual return in the specified form ( form nn3) which contains the particulars of the company such as the office in"
+ },
+ {
+  "id": "hk-significant-controllers-register",
+  "read": "https://www.cr.gov.hk/en/scr/faq.htm",
+  "quote": "maintain a significant controllers register to be accessible by law enforcement officers upon demand.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "8a0ce78c0ec513f8",
+  "context": "ain a person / persons who has / have significant control over the company; and maintain a significant controllers register to be accessible by law enforcement officers upon demand. please also see q28. 2 my company is a registered non-hong kong company under p"
+ },
+ {
+  "id": "hk-profits-tax-return",
+  "read": "https://www.ird.gov.hk/eng/tax/noc.htm",
+  "quote": "shall inform the Commissioner in writing that he is so chargeable not later than 4 months after the end of the basis period",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "050eb6607c2e8370",
+  "context": "e ordinance provides that a person chargeable to tax for any year of assessment shall inform the commissioner in writing that he is so chargeable not later than 4 months after the end of the basis period for that year of assessment unless he has already been required to furnish a ta"
+ },
+ {
+  "id": "hk-employer-return-bir56a",
+  "read": "https://www.ird.gov.hk/eng/tax/ere_obl.htm",
+  "quote": "When you received an Employer's Return (BIR56A), you must complete it and lodge with IRD within 1 month even if",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "a6ebd7e03eb6a704",
+  "context": "tax purposes back to top reporting remuneration paid to an employee general (1) when you received an employer's return (bir56a), you must complete it and lodge with ird within 1 month even if you do not hire any employee (please tick the box \"no\" in the bir56a), the busi"
+ },
+ {
+  "id": "hk-ir56e-new-employee",
+  "read": "https://www.ird.gov.hk/eng/tax/ere_obl.htm",
+  "quote": "within 3 months of employing a person if you anticipate that the employee is likely to be chargeable to Salaries Tax.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "a6ebd7e03eb6a704",
+  "context": "ou have to file one copy of ir56e or via electronic filing of employer's return within 3 months of employing a person if you anticipate that the employee is likely to be chargeable to salaries tax. see example 1 on termination of his service (or death) you have to file one cop"
+ },
+ {
+  "id": "hk-ir56f-ir56g-departing-employee",
+  "read": "https://www.ird.gov.hk/eng/tax/ere_obl.htm",
+  "quote": "one month before the date of termination of his employment.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "a6ebd7e03eb6a704",
+  "context": "ou have to file one copy of ir56f or via electronic filing of employer's return one month before the date of termination of his employment. see example 2 on his leaving hong kong for good or for a substantial period of "
+ },
+ {
+  "id": "hk-mpf-enrolment",
+  "read": "https://www.mpfa.org.hk/en/mpf-system/enrolment-and-termination/employers-enrolment-for-employees",
+  "quote": "in an MPF scheme within the first 60 days of their employment.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "166fa74e0d45ec9b",
+  "context": "aged 18 to 64 who have been employed for a continuous period of 60 days or more in an mpf scheme within the first 60 days of their employment. the 60-day period, starting from the first day of employment, is counted by cal"
+ },
+ {
+  "id": "hk-employees-compensation-insurance",
+  "read": "https://www.labour.gov.hk/eng/faq/cap282a_whole.htm",
+  "quote": "no employer shall employ any employee in any employment unless there is in force a policy of insurance",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "53a77b106674350a",
+  "context": "rance policies for all employees? a1. according to section 40 of the ordinance, no employer shall employ any employee in any employment unless there is in force a policy of insurance to cover his liabilities under the laws (including the common law) for injuries"
+ },
+ {
+  "id": "hk-import-export-declaration",
+  "read": "https://www.info.gov.hk/gia/general/201603/22/P201603220385.htm",
+  "quote": "relating to such an article within 14 days after the importation or exportation of the article.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "f49505648e73ce51",
+  "context": "ner of customs and excise an accurate and complete import or export declaration relating to such an article within 14 days after the importation or exportation of the article. any person who lodges a trade declaration with inaccurate information, once con"
+ },
+ {
+  "id": "hk-signboard-minor-works",
+  "read": "https://www.bd.gov.hk/doc/en/resources/pamphlets-and-videos/MWCS_signboard_e.pdf",
+  "quote": "is required to appoint prescribed registered contractors (PRC) to carry out all minor works.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "e87f49cccded74e7",
+  "context": "n, whether the owner/occupant or his/her agent (for example the design company) is required to appoint prescribed registered contractors (prc) to carry out all minor works. if the works involve class i minor works, prescribed building professionals (pb"
+ },
+ {
+  "id": "hk-fire-service-installations-annual",
+  "read": "https://www.hkfsd.gov.hk/eng/source/Annual_Inspection_of_BFSI_or_Equipment_eng.pdf",
+  "quote": "shall have such fire service installation or equipment inspected by a Registered Fire Service Installation Contractor",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "49934993e8d04a54",
+  "context": "f any fire service installation or equipment which is installed in any premises shall have such fire service installation or equipment inspected by a registered fire service installation contractor at least once in every 12 months. therefore, it is imperative for you to commis"
+ },
+ {
+  "id": "hk-trade-mark",
+  "read": "https://www.ipd.gov.hk/en/trade-marks/apply-for-a-trade-mark/how-to-apply-to-register-a-trade-mark/index.html",
+  "quote": "You may also submit your application electronically through IPD e-filing system.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "759b43bb8aacf60c",
+  "context": "\" by post or in person. opening hours: 9:00 a.m. - 5:45 p.m. (monday to friday) you may also submit your application electronically through ipd e-filing system. for details, please visit efiling.ipd.gov.hk. important reminder: applicants an"
+ },
+ {
+  "id": "hk-massage-establishment",
+  "read": "https://www.police.gov.hk/info/doc/licensing/general/en/gls_mel_Guideline(e).pdf",
+  "quote": "Anyone who on any occasion operates or assists in the operation of a massage establishment without a valid licence",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "e9aadc4c0d50a284",
+  "context": "cence was granted in any manner contrary to the public interest. 7. penalty 7.1 anyone who on any occasion operates or assists in the operation of a massage establishment without a valid licence commits an offence and is liable:- (rev. 08/ 2021) 8 (a) on first conviction to"
+ },
+ {
+  "id": "hk-money-lender",
+  "read": "https://www.cr.gov.hk/en/services/money-lenders/application/licence-renewal.htm",
+  "quote": "A money lender's licence is valid for 12 months.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "cec2f4e28dec0102",
+  "context": "ette and two newspapers, namely, \"the standard\" and \"hong kong economic times\". a money lender's licence is valid for 12 months. application for renewal of a licence should be made within 3 months prior to th"
+ },
+ {
+  "id": "hk-employment-agency",
+  "read": "https://www.labour.gov.hk/eng/form/ee/EA-LD184S.pdf",
+  "quote": "An applicant should NOT commence employment agency activities before the employment agency licence is issued.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "9987d6ce717afc78",
+  "context": "************************************************* notes requiring attention (a) an applicant should not commence employment agency activities before the employment agency licence is issued. any person in contravention is liable on conviction to a maximum fine of $350,0"
+ },
+ {
+  "id": "hk-hotel-guesthouse",
+  "read": "https://www.hadla.gov.hk/en/licensing_matters/hotels/faq.php",
+  "quote": "the premises should apply for a hotel or guesthouse licence",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "c473cc6754907676",
+  "context": "y premises falls within the meaning of hotel or guesthouse under the ordinance, the premises should apply for a hotel or guesthouse licence unless all accommodation in the premises is exclusively provided on the basis o"
+ },
+ {
+  "id": "mac-company-registration",
+  "read": "https://www.gov.mo/pt/servicos/ps-1060/ps-1060b/",
+  "quote": "no prazo de 15 dias a contar da data da constituição da sociedade",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "0bb066e3b37ea7b8",
+  "context": " tempo os administradores e o secretário, quando exista, têm legitimidade para, no prazo de 15 dias a contar da data da constituição da sociedade, pedir o registo de empresário comercial, pessoa colectiva; findo este prazo qu"
+ },
+ {
+  "id": "mac-ipim-one-stop",
+  "read": "https://www.ipim.gov.mo/en/investment-promotion/investors-one-stop-service/handle-company-registration-procedures",
+  "quote": "IPIM’s Investor’s One Stop Service may assist investors to accomplish the above procedures.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "db0894913f76b20e",
+  "context": "andum and articles of association 6. payment of the industrial tax (form m 7) ＊ ipim's investor's one stop service may assist investors to accomplish the above procedures. commerce and investment promotion institute mission of ipim procurement informa"
+ },
+ {
+  "id": "mac-business-tax-registration",
+  "read": "https://www.dsf.gov.mo/en/tax/tax_introduction/business_tax",
+  "quote": "at least 30 days prior to the anticipated commencement date of the business",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "2adbc6a1b423ed23",
+  "context": "ss tax form - new registration/amendment\" (form m/1) in duplicate to the bureau at least 30 days prior to the anticipated commencement date of the business (link). change of information – taxpayers are required to report the following "
+ },
+ {
+  "id": "mac-business-tax-annual",
+  "read": "https://www.dsf.gov.mo/en/tax/tax_introduction/business_tax",
+  "quote": "Generally, each industry is taxed at an annual rate of MOP 300, while commercial banks are taxed at MOP 80,000 per year.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "2adbc6a1b423ed23",
+  "context": "s tax regulations, a fixed tax amount is determined by industry classification. generally, each industry is taxed at an annual rate of mop 300, while commercial banks are taxed at mop 80,000 per year. an additional 5% stamp duty on payment voucher is also levied. responsibilities"
+ },
+ {
+  "id": "mac-profits-tax-group-b",
+  "read": "https://www.dsf.gov.mo/zh-hant/tax/tax_introduction/profits_tax_b",
+  "quote": "須於每年的一至三月遞交「所得補充稅B組M/1收益申報書」",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "7ffb7ef862d51ce2",
+  "context": "然人或法人，不論其居所或住所在何處，在澳門特別行政區所取得由《所得補充稅規章》第三條所指的經營工商業活動的總收益為課徵對象。 所得補充稅b組納稅人的責任與義務 須於每年的一至三月遞交「所得補充稅b組m/1收益申報書」； 每一營業稅檔案、即使相關年度沒有營運，亦須遞交「所得補充稅b組m/1收益申報書」； 「所得補充稅b組m/1收益申報書」內之所有金額，應以澳門元申報，並以元為"
+ },
+ {
+  "id": "mac-profits-tax-group-a",
+  "read": "https://www.dsf.gov.mo/en/tax/tax_introduction/profits_tax_a",
+  "quote": "Any type of company with a capital of no less than MOP 1 million;",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "4efc22c76a608567",
+  "context": "mited partnership; ultimate parent entities of multinational enterprise groups; any type of company with a capital of no less than mop 1 million; any type of company with an average taxable profit of no less than mop 1 millio"
+ },
+ {
+  "id": "mac-salaries-tax-withholding",
+  "read": "https://www.dsf.gov.mo/en/tax/tax_introduction/salaries_tax",
+  "quote": "Employers are responsible for withholding the appropriate tax from employees whose income exceeds the tax exemption amount.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "889298d670e6123c",
+  "context": "ination of employment declaration\" (form m/2a) must be submitted to the bureau; employers are responsible for withholding the appropriate tax from employees whose income exceeds the tax exemption amount. this withheld tax must be remitted to the bureau in january, april, july, and o"
+ },
+ {
+  "id": "mac-salaries-tax-m3m4",
+  "read": "https://www.dsf.gov.mo/en/tax/tax_introduction/salaries_tax",
+  "quote": "In January and February of each year, employers must submit the “Salaries Tax - Employee or Casual Worker List”",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "889298d670e6123c",
+  "context": "must be remitted to the bureau in january, april, july, and october each year.; in january and february of each year, employers must submit the \"salaries tax - employee or casual worker list\" (form m3/m4) to declare all earnings of their employees for the previous year. "
+ },
+ {
+  "id": "mac-stamp-duty",
+  "read": "https://www.dsf.gov.mo/en/tax/tax_introduction/stamp_duty",
+  "quote": "all documents and actions listed in the “List of Taxable Items” annex",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "e0f2f655ebed8cb3",
+  "context": "otection loading... brief introduction in accordance with relevant regulations, all documents and actions listed in the \"list of taxable items\" annex of the stamp duty regulations are subject to stamp duty. main services stamp du"
+ },
+ {
+  "id": "mac-salaries-tax-m2",
+  "read": "https://www.dsf.gov.mo/en/tax/tax_introduction/salaries_tax",
+  "quote": "Within 15 days of hiring any new employee, the “Salaries Tax – Registration Declaration” (Form M/2)",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "889298d670e6123c",
+  "context": "led to higher tax exemption amounts. responsibilities and obligations employer: within 15 days of hiring any new employee, the \"salaries tax – registration declaration\" (form m/2) must be submitted to the bureau for the relevant employee; by the end of the mo"
+ },
+ {
+  "id": "mac-fss-employer-registration",
+  "read": "https://www.fss.gov.mo/en/social/social-mandatory",
+  "quote": "must register with the Social Security Fund within the contribution month immediately following the commencement",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "32b2caeadb4e6541",
+  "context": "tion all employers who establish an employment relationship with another person must register with the social security fund within the contribution month immediately following the commencement of the employment relationship to fulfil their contribution obligations. failur"
+ },
+ {
+  "id": "mac-fss-contributions",
+  "read": "https://www.fss.gov.mo/en/social/social-mandatory",
+  "quote": "Contributions shall be payable quarterly, in January, April, July and October, covering the preceding quarter.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "32b2caeadb4e6541",
+  "context": "butions from the employee's wages. payment of contributions long-term employee: contributions shall be payable quarterly, in january, april, july and october, covering the preceding quarter. employees under fixed term labour contracts: contributions shall be payable wit"
+ },
+ {
+  "id": "mac-dsal-nrw-nonspecialised",
+  "read": "https://www.gov.mo/en/services/ps-1400/ps-1400a/",
+  "quote": "Application for Employment of Non-Specialized Non-Resident Workers",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "e5554b65a02a1aee",
+  "context": "ps-1400 application for employment of non-specialized non-resident workers – importation – macao sar government portal skip navigation you are using an ou"
+ },
+ {
+  "id": "mac-dsal-nrw-specialised",
+  "read": "https://www.gov.mo/en/services/ps-1399/ps-1399a/",
+  "quote": "Application for Employment of Specialized Non-Resident Workers",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "8fd24eff4535db32",
+  "context": "ps-1399 application for employment of specialized non-resident workers – importation – macao sar government portal skip navigation you are using an ou"
+ },
+ {
+  "id": "mac-nrw-card",
+  "read": "https://www.gov.mo/en/services/ps-1477/ps-1477a/",
+  "quote": "Licensed employment agency appointed by the employer;",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "6857388aca4d612f",
+  "context": "'s card\" can be made by any one of the following persons or entities: employer; licensed employment agency appointed by the employer; (remark 1.) legal representative of persons listed in points (1). (remark 2.) d"
+ },
+ {
+  "id": "mac-nrw-employment-fee",
+  "read": "https://www.fss.gov.mo/en/sites/outax",
+  "quote": "Employers are required to pay an employment fee for each non-resident worker they effectively hired.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "5e024e103f9c18b6",
+  "context": "aw for the employment of non-resident workers came into force on 26 april 2010. employers are required to pay an employment fee for each non-resident worker they effectively hired. amount of employment fee an employment fee of 200 patacas per month for each no"
+ },
+ {
+  "id": "mac-controlled-trade-registration",
+  "read": "https://www.gov.mo/en/services/ps-1318/ps-1318a/",
+  "quote": "The registration must be completed prior to the importation or exportation of controlled goods",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "af9d5a7833d95514",
+  "context": "t of the signatory if signed by a designated third party. processing time limit the registration must be completed prior to the importation or exportation of controlled goods, or goods subject to special regimes, sanitary quarantine or for which applicat"
+ },
+ {
+  "id": "mac-dsedt-import-licence",
+  "read": "https://www.gov.mo/en/services/ps-1320/ps-1320a/",
+  "quote": "Free of charge, but a fee of MOP70 is charged for each copy of the relevant CITES certificate.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "b9a42def655c80c2",
+  "context": "5, 3/f, taipa office hours: monday to friday, 9:00 – 18:00 (no lunch break) fee free of charge, but a fee of mop70 is charged for each copy of the relevant cites certificate. processing time within 2 working days notes: under normal circumstances, the pe"
+ },
+ {
+  "id": "mac-iam-food-import",
+  "read": "https://www.gov.mo/en/services/ps-1102/ps-1102a/",
+  "quote": "at least one working day before the import of goods",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "9a55ea5f9e63bedb",
+  "context": "the procedure is required to be processed at the municipal affairs bureau (iam) at least one working day before the import of goods. cost application fee: 1. exemption of application fee. 2. to carry out sanitar"
+ },
+ {
+  "id": "mac-fnb-licence",
+  "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
+  "quote": "Individual units with usable area exceeding 120 square metres;",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "06176c8f87d8659d",
+  "context": "license system – scope of application (involving any of the following items) 1. individual units with usable area exceeding 120 square metres; 2. the establishment requires execution of construction works with high risks. "
+ },
+ {
+  "id": "mac-fnb-registration",
+  "read": "https://www.gov.mo/en/services/ps-1142/ps-1142b/",
+  "quote": "Individual units with usable area of 120 square metres or below",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "a1a88958ac9657fd",
+  "context": " procedure and required documents i. registration system – scope of application individual units with usable area of 120 square metres or below, and the construction works do not belong to the construction types of any of t"
+ },
+ {
+  "id": "mac-takeaway-registration",
+  "read": "https://www.gov.mo/en/services/ps-2124/ps-2124a/",
+  "quote": "an establishment of takeaway activities is only allowed to be open to the public after being granted the registration certificate",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "fd5e0b5b53d56857",
+  "context": "ce with the stipulation of article 11 of administrative regulation no. 30/2021, an establishment of takeaway activities is only allowed to be open to the public after being granted the registration certificate; the registration certificates issued are non-transferable; the formalities con"
+ },
+ {
+  "id": "mac-fresh-food-retail-registration",
+  "read": "https://www.gov.mo/en/services/ps-2169/ps-2169a/",
+  "quote": "is only allowed to be open to the public after being granted the registration certificate",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "aba9914bb63f6bd4",
+  "context": "inistrative regulation no. 1/2024, retail establishments of fresh and live food is only allowed to be open to the public after being granted the registration certificate; issued registration certificates are non-transferrable; the formalities can on"
+ },
+ {
+  "id": "mac-dsscu-simple-works",
+  "read": "https://www.gov.mo/zh-hans/services/ps-1781/ps-1781a/",
+  "quote": "应在预计开始施工日提前十个工作天递交「非家居更改、保养及维修工程预先通知」",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "c331353a2ff87074",
+  "context": "一至週四，上午9时至下午5时45分 週五，上午9时至下午5时30分 星期六、日及公众假期休息 费用 免任何税项。 审批所需时间 约10个工作日 备注／申请须知 应在预计开始施工日提前十个工作天递交「非家居更改、保养及维修工程预先通知」（以下简称为「通知」）； \"通知\"经盖有本局专用印章后，须张贴于工程地点的单位入口当眼处，才可开展有关的工程； 本\"通知\"适用于实用面积不超过120平方米的非住"
+ },
+ {
+  "id": "mac-dsscu-alteration-works",
+  "read": "https://www.gov.mo/zh-hans/services/ps-1778/ps-1778k/",
+  "quote": "商社通“更改工程发给准照/工程预先通知”服务",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "efb09df79b7447ca",
+  "context": "往土地工务局办理 倘属于市政署/药物监督管理局/旅游局/教育及青年发展局一站式发牌场所则前往市政署/药物监督管理局/旅游局/教育及青年发展局办理 网上申请 – 商社通\"更改工程发给准照/工程预先通知\"服务 透过『澳门公共服务一户通』登入土地工务局网站www.dsscu.gov.mo办理（只适用于已在2026年6月30日或之前于\"更改工程发给准照业务电子平台\"提交"
+ },
+ {
+  "id": "mac-dst-bar-in-hotel",
+  "read": "https://www.gov.mo/pt/servicos/ps-1646/ps-1646a/",
+  "quote": "Os bares a instalar em prédio urbano construído destinado a fins de actividade hoteleira",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "c2b0c19cde370dae",
+  "context": "enciamento como fazer 1. licenciamento em regime de agência única destinatário: os bares a instalar em prédio urbano construído destinado a fins de actividade hoteleira ou em estabelecimento da indústria hoteleira licenciado que se instala em prédi"
+ },
+ {
+  "id": "mac-signboard-licence",
+  "read": "https://www.gov.mo/en/services/ps-1131/ps-1131a/",
+  "quote": "If the license fee exceeds MOP 50, the stamp duty is equivalent to 10% of the license fee.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "89fb3c4febae61ff",
+  "context": "and stamp duty for year 2026 are exempted. form fee: not applicable stamp duty: if the license fee exceeds mop 50, the stamp duty is equivalent to 10% of the license fee. note: as stipulated by clause (1) and (3) of article 17 of law no. 13/2025, the"
+ },
+ {
+  "id": "mac-outdoor-cafe",
+  "read": "https://www.gov.mo/en/services/ps-1150/",
+  "quote": "Issuing the License for Outdoor Cafes to business operators that need to occupy public places",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "039d8d9000e59046",
+  "context": "ormation renewal replacement cancellation service introduction service details: issuing the license for outdoor cafes to business operators that need to occupy public places as a part of restaurants, food and beverage establishments, or same type of est"
+ },
+ {
+  "id": "mac-pharmacy-licence",
+  "read": "https://www.gov.mo/en/services/ps-1560/",
+  "quote": "anyone who intends to open a pharmacy must file an application to",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "ff5f5216c69d428a",
+  "context": "duction according to article 18 of decree-law no. 58/90/m dated 19th september, anyone who intends to open a pharmacy must file an application to and obtain prior authorization from pharmaceutical administration bureau. servi"
  }
 ]

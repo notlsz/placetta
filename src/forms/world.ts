@@ -70,6 +70,8 @@ export const COUNTRIES: Country[] = [
   { code: "MA", en: "Morocco", zh: "摩洛哥", currency: "MAD", names: /\bmorocco\b|\bmaroc\b|摩洛哥/i },
   // added for the expansion cities of 2026-10-23 (src/forms/expansion.ts): neither code is a US state's
   { code: "HK", en: "Hong Kong", zh: "中国香港", currency: "HKD", names: /\bhong kong\b|香港/i },
+  // Macau's code is also Missouri's ("MO"): kept apart by currency (MOP), as Canada and California are (2026-12-03)
+  { code: "MO", en: "Macau", zh: "中国澳门", currency: "MOP", names: /\bmaca[uo]\b|澳门|澳門/i },
   { code: "AU", en: "Australia", zh: "澳大利亚", currency: "AUD", names: /\baustralia\b|澳大利亚|澳洲/i },
   { code: "NZ", en: "New Zealand", zh: "新西兰", currency: "NZD", names: /new zealand|新西兰/i },
   { code: "JP", en: "Japan", zh: "日本", currency: "JPY", names: /\bjapan\b|日本/i },
@@ -119,6 +121,7 @@ export const CITIES: City[] = [
   c("NG-LOS", "NG", "Lagos", "拉各斯", ["lagos, nigeria", "ikeja", "victoria island, lagos", "lekki", "拉各斯"], false),
   c("KE-NBO", "KE", "Nairobi", "内罗毕", ["nairobi", "内罗毕"], true),
   /* Hong Kong and Australia (src/forms/expansion.ts): each Australian city's state is its code ("AU-NSW", "AU-VIC") */
+  c("MO-MFM", "MO", "Macau", "澳门", ["macau", "macao", "澳门", "澳門", "taipa", "氹仔", "cotai", "路氹"]),
   c("HK-HKG", "HK", "Hong Kong", "香港", ["hong kong", "香港", "kowloon", "九龙", "tsim sha tsui", "尖沙咀", "causeway bay", "铜锣湾"]),
   c("AU-SYD", "AU", "Sydney", "悉尼", ["sydney, nsw", "sydney, new south wales", "sydney, australia", "sydney nsw", "sydney", "悉尼"], true, "AU-NSW"),
   c("AU-MEL", "AU", "Melbourne", "墨尔本", ["melbourne, vic", "melbourne, victoria", "melbourne, australia", "melbourne vic", "melbourne", "墨尔本"], true, "AU-VIC"),

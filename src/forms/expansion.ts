@@ -20,7 +20,6 @@ const STORES: Segment[] = ["restaurant", "retail"];
 /* ------------------------------------------------------------------ Hong Kong */
 const HK_BR = "https://www.ird.gov.hk/eng/pdf/pam17.pdf";
 const HK_CR = "https://www.cr.gov.hk/en/faq/local-company/incorporation.htm";
-const HK_FEHD = "https://www.fehd.gov.hk/english/licensing/guide.html";
 
 /* ------------------------------------------------------------------ Australia */
 const AU_COMPANY = "https://ablis.business.gov.au/service/ag/register-a-company/67";
@@ -57,11 +56,7 @@ export const EXPANSION_FORMS: OfficialForm[] = [
     how: ["Every business carried on in Hong Kong registers with the Business Registration Office; a company incorporated locally applies with its incorporation form, and the certificate is displayed at the place of business.", "在香港经营的每项业务须向商业登记署登记；本地注册成立的公司随注册成立表格一并申请，登记证须在营业地点展示。"],
     url: HK_BR, renews: ["Renewed before the current certificate expires.", "须在现有登记证到期前续期。"],
     proof: [HK_BR, "every person carrying on business in Hong Kong must register his business with the Business Registration Office of the Inland Revenue Department."] }),
-  X({ id: "hk-fehd-restaurant", where: "HK", level: "city", segs: ["restaurant"], needs: { food: true }, method: "in_person", order: 75, cur: "HKD",
-    form: "General Restaurant Licence (and Provisional General Restaurant Licence)", title: ["Restaurant licence", "食肆牌照"],
-    agency: ["Food and Environmental Hygiene Department (FEHD)", "食物环境卫生署（食环署）"],
-    how: ["Applied for with the FEHD with a layout plan of the premises; a provisional licence lets a restaurant open while the full licence's conditions are completed. A light refreshment restaurant licence covers a narrower menu.", "向食环署申请，附处所平面图；暂准牌照可让餐厅在完成正式牌照条件期间先行营业。小食食肆牌照适用于较有限的菜单。"],
-    url: HK_FEHD, proof: [HK_FEHD, "General Restaurant Licence and Provisional General Restaurant Licence"] }),
+  // the restaurant licence moved to src/forms/hkmo.ts with Hong Kong's other food licences (2026-12-03)
 
   X({ id: "au-asic-company", where: "AU", level: "federal", needs: { newEntity: true }, method: "online", order: 10, cur: "AUD",
     form: "Company registration (Form 201)", title: ["Company registration with ASIC", "向澳大利亚证券和投资委员会（ASIC）注册公司"],
