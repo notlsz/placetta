@@ -8,6 +8,7 @@ then the doc.
 | File | What it holds | Change it when |
 |---|---|---|
 | [PLAYBOOK.md](PLAYBOOK.md) | The strategy: the answer, the scoring model, the waves, the operating system, kill rules | The strategy changes |
+| [REVENUE.md](REVENUE.md) | How Placetta makes money; profit and volume levers; law firms and licensing agencies; region by region | Pricing, partners or a revenue engine changes |
 | [MARKETS.md](MARKETS.md) | All 100 markets in one table: wave, score, incumbent, who may file, status | A market moves wave or status |
 | [markets/](markets/) | One file per market we work on: incumbent, gate, channel, payment, moves, log | Anything is learned about that market |
 | [markets/_TEMPLATE.md](markets/_TEMPLATE.md) | The shape every market file follows | Never without updating every market file |

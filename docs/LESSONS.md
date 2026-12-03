@@ -1145,6 +1145,29 @@ check says nothing about CI.
   that seem related.
 - After a push, read `gh run list` until CI is green and "Deploy server functions" says success; a failed CI means
   the server side is still the old one, whatever the site shows.
+## 2026-12-03: I stopped at 8.5 and asked, when the bar is 9.5
+
+**What happened.** The founder asked for a dashboard that gives the customer one thing to do at a time. I changed Home,
+scored it 8.5, named what held it back (five tabs on Licenses, a More group in the sidebar) and asked whether to go on.
+He had to send the same request again with "keep going until it reaches a 9".
+
+**Why.** I treated the next step as a decision for him. The standing workflow already answers it: run the loop until
+9.5, and do the work a task needs without asking.
+
+**Rule.** When the score is under the bar and I can name what holds it back, fix those things in the same pass. Ask only
+when the fix changes a marketing claim, costs money, or can't be undone.
+
+## 2026-12-03: I told the founder US visas need an attorney. They don't
+
+**What happened.** I left a visa desk out of Odelia's Jobs and wrote in the revenue playbook that every US visa goes
+through a partner attorney, citing 8 CFR 292.1. The founder, who files his own, said that's wrong.
+
+**Why.** The rule I cited is about who may represent someone else before the agency. I read it as a rule about who may
+file. USCIS says in plain words that anyone may prepare and file their own petition.
+
+**Rule.** Before writing that a filing needs a licensed person, find the agency's own sentence on who may file for
+themselves. "Who may represent" and "who may file" are two questions; answer the second one, and quote it.
+
 
 ## 2026-12-03 (night): Texas moved its website, and every Texas link led to a page that said "Redirect"
 

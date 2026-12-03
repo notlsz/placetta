@@ -29,7 +29,8 @@ manager), apostille and translation, and capital or sector gates are. Those are 
 | 15 | South Korea | 3 | 법무사 reserved; foreign directors can't e-sign | 법무사, law firms | Licensed profession only | [asia-pacific-middle-east-2026-11.md](research/asia-pacific-middle-east-2026-11.md) |
 | 16 | Germany | 3 | $74bn FDI; notary monopoly on formation | Notar + Steuerberater | Notary required | [americas-europe-africa-2026-11.md](research/americas-europe-africa-2026-11.md) |
 | 17 | India | 3 | Greenfield ~$74bn; CA/CS must certify SPiCe+ | CA/CS firms | Professional declaration on the form | [asia-pacific-middle-east-2026-11.md](research/asia-pacific-middle-east-2026-11.md) |
-| 18 | Hong Kong | 3 | $116bn FDI; resident company secretary required | Licensed TCSPs | TCSP licence to act as secretary | [asia-pacific-middle-east-2026-11.md](research/asia-pacific-middle-east-2026-11.md) |
+| 18 | [Hong Kong](markets/hk.md) | 3 | $116bn FDI; resident company secretary required | Licensed TCSPs | TCSP licence to act as secretary | [asia-pacific-middle-east-2026-11.md](research/asia-pacific-middle-east-2026-11.md) |
+| 105 | [Macau](markets/mo.md) | 3 | Hengqin next door holds over 8,000 Macao-funded firms; IAM one-stop F&B licensing | Lawyers, notaries† | Notary for company formation | [REVENUE.md](REVENUE.md) |
 | 19 | Indonesia | 3 | Notary drafts the deed; capital gates | Notaris + consultants | Notary required | [asia-pacific-middle-east-2026-11.md](research/asia-pacific-middle-east-2026-11.md) |
 | 20 | Vietnam | 3 | 2–4 months; Chinese supply-chain corridor | Law and consulting firms $1,500–3,000 | Partner firm | [asia-pacific-middle-east-2026-11.md](research/asia-pacific-middle-east-2026-11.md) |
 | 21 | Thailand | 3 | 49% foreign cap in restricted activities | Lawyers, incorporation services | Partner firm | [asia-pacific-middle-east-2026-11.md](research/asia-pacific-middle-east-2026-11.md) |
