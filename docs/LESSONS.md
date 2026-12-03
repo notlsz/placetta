@@ -962,3 +962,20 @@ followed where a person is sent next.
   reads `APP_ORIGINS` directly.
 - After any change of address, follow one redirect a person would take (a bad-state sign-in return) and read where
   it lands, before calling the move done.
+
+## 2026-12-02: the function tests passed here and failed in CI, so nothing deployed
+
+**What happened.** The change that opened five MCP tools to agents without a token was pushed with every test green
+locally. CI's "Server function tests" failed on two type errors in `mcp/inspector_test.ts`, so "Deploy server
+functions" was skipped and the live server kept answering 401 to every agent until the next push.
+
+**Why.** The tests were run here with `--no-check`, a flag picked up from an earlier quick run. CI runs
+`deno test -A supabase/functions`, which type-checks every test file first. A test that only runs is not the test CI
+runs.
+
+**Rules.**
+- Before pushing a change under `supabase/functions/`, run `npm run test:functions`: the same command as CI, with the
+  type check. `--no-check` is for a quick look while writing, never for the run that decides a push.
+- After a push that should deploy, look at the run: a skipped deploy means the change is not live, whatever the tests
+  said. Then call the live address the way its client does.
+

@@ -180,7 +180,8 @@ Deno.test("an MCP client signs in with OAuth and reads everything a Placetta wor
     assert(!open.isError && ((open.structuredContent as { permits: unknown[] }).permits.length > 0), "a public tool answers with no sign-in");
     const link = await c1.callTool({ name: "start_plan", arguments: { business: "bubble tea shop", place: "Flushing, NY" } });
     assert(String((link.structuredContent as { start_url: string }).start_url).startsWith("https://www.placetta.com/app/?line="), "and gives the person a link to start");
-    assert(!s.info, "nothing was registered and no one was asked to sign in for that");
+    const registered = () => !!s.info;   // asked through a function, so the check below doesn't narrow s.info away
+    assert(!registered(), "nothing was registered and no one was asked to sign in for that");
     let stopped = false;
     try { await c1.callTool({ name: "compliance_status", arguments: {} }); } catch (e) { stopped = e instanceof UnauthorizedError; }
     assert(stopped, "the client stops for the person to sign in");
