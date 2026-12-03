@@ -25,6 +25,9 @@ After changing what a guide says: `npm run guides`, then commit `scripts/guides-
 
 ## Also read
 
+- [docs/FLOW-RUNS.md](docs/FLOW-RUNS.md): the nightly walk of every flow and the task that fixes what it finds; its
+  limits, its open work and its log. Read it before working on a flow, and log there when you fix one.
+
 - [docs/growth/README.md](docs/growth/README.md): the growth playbook and one file per market. Read it before any work on
   a country, a city, market pricing, market landing copy or partners, and log what you learn in that market's file.
 

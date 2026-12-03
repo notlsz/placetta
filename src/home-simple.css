@@ -855,3 +855,66 @@
   .hm-now-pop li b:empty { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hm-now-line, .hm-now-pop { animation: none; } }
+
+/* ---- Licenses, in the report's hand (src/report.css): where a license stands is a dot and plain words, not a tinted
+   pill, and each level is a small label over one rule. The page and the paper it prints now read as one thing. ---- */
+.page.permits .apps-t .tr.row .c-st .st, .page.permits .apps-t .tr.row .c-st .st.st-draft {
+  height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; gap: 8px; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ink); }
+.page.permits .apps-t .tr.row .c-st .st::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #B4BAC4; animation: none; }
+.page.permits .apps-t .tr.row .c-st .st-approved::before { background: #1F8A4C; }
+.page.permits .apps-t .tr.row .c-st .st-review::before, .page.permits .apps-t .tr.row .c-st .st-filing::before, .page.permits .apps-t .tr.row .c-st .st-ready::before { background: var(--blue-ink); }
+.page.permits .apps-t .tr.row .c-st .st-needs::before { background: var(--warm); }
+.page.permits .apps-t .tr.row .c-st .st-draft::before { background: var(--blue); }
+.page.permits .apps-t .tr.row .c-st .st-seal { display: none; }
+.page.permits .apps-t .tg-h { margin: 0 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink3); }
+.page.permits .apps-t .tg-h span { font-weight: 500; letter-spacing: 0; }
+.page.permits .apps-t .tgroup + .tgroup { margin-top: 30px; }
+.page.permits .apps-t .c-fee { font-variant-numeric: tabular-nums; }
+.page.permits .apps-t .tr.th + .tgroup { margin-top: 12px; }
+/* between a phone and a laptop the rows sit in a tray, which already groups them: no rule as well */
+@media (min-width: 641px) and (max-width: 859px) { .page.permits .apps-t .tg-h { padding-bottom: 0; border-bottom: 0; margin-bottom: 10px; } }
+/* the page's two actions are buttons, the main one solid: a quiet outline for the report, ink for finding a license */
+.page.permits > .ph .ph-act { gap: 8px; }
+.page.permits > .ph .ph-act .pill { height: 36px; padding: 0 15px 0 12px; gap: 7px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px rgba(var(--e), .14); color: var(--ink); font-size: 14px; font-weight: 500; }
+.page.permits > .ph .ph-act .pill:hover:not(:disabled) { background: var(--mist); }
+.page.permits > .ph .ph-act .pill:last-child { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+.page.permits > .ph .ph-act .pill:last-child:hover:not(:disabled) { background: var(--ink); opacity: .88; }
+@media (max-width: 640px) { .page.permits > .ph .ph-act .pill { flex: 1 1 0; justify-content: center; } }
+
+/* ---- Home: four things to start, each one tap (HomeStart in src/pages.tsx): one quiet row of pills, no boxes. ---- */
+.hm-start { margin-top: 18px; }
+.hm-start-g { display: flex; flex-wrap: wrap; gap: 8px; }
+.hm-start-g > button { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 13px; border: 0; border-radius: 999px; background: var(--mist); font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; transition: background .15s; }
+.hm-start-g > button:hover:not(:disabled) { background: var(--mist2); }
+.hm-start-g > button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.hm-start-g > button:disabled { opacity: .5; cursor: default; }
+.hm-start-g > button svg { flex: none; width: 16px; height: 16px; color: var(--ink2); }
+@media (max-width: 640px) { .hm-start-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .hm-start-g > button { justify-content: center; } }
+/* One thing at a time (Dec 3): under the one step, a single quiet line says how many are left and that Odelia does the
+   rest. Icon, words and link share one center line. */
+.hm-after { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; padding: 0 4px; font-size: 14px; line-height: 20px; color: var(--ink2); }
+/* a line that can wrap: the icon sits on the first line's center (20px line, 16px icon) */
+.hm-after > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--ink3); }
+.hm-after > span { flex: 1; min-width: 0; }
+.hm-after .lnk { font-size: 14px; line-height: 20px; vertical-align: baseline; }
+
+/* One focal point (Dec 3): with a step on the page, the step's title is the biggest line; the headline above it steps
+   down so two lines don't compete for first place. With nothing to do, the headline keeps its size. */
+.page.home.simple-home.has-next .hm-hello h1 { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
+.page.home.simple-home.has-next .hm-hello h1 em { font-size: .8em; }
+.page.home.simple-home.has-next .hm-goal { margin-top: 6px; }
+/* a phone's Home: the card says "once you approve", so the promise line under the composer gives its room to the step */
+.shell.phone .content.wash ~ .dockbar .dock-never { display: none; }
+/* Licenses: the cost and the report sit under the list, on one line */
+.pm-bar.pm-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+/* your turn reads first: its heading in ink, the others quiet */
+.apps-t .tgroup.who-you .tg-h { color: var(--ink); font-weight: 600; }
+/* Jobs (src/roles.ts): cards the same size in a row; the name and its Start button share one center line; the line that
+   says what waits for your yes sits at the foot of every card */
+.pb-jobs { margin-top: 18px; }
+.pb.job { display: flex; flex-direction: column; }
+.pb.job .pb-h { align-items: center; }
+.pb.job .job-back { margin: 6px 0 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+.pb.job .pb-m { margin-top: auto; padding-top: 12px; }
+/* where the world map will be while it loads (src/Stores.tsx): the same box, so the list under it doesn't jump */
+.wm-wait { aspect-ratio: 1000 / 446; margin: 126px 0 32px; border-radius: 20px; background: var(--mist); }

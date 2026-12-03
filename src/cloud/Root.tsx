@@ -54,7 +54,7 @@ function Frame({ lang, setLang, children }: { lang: Lang; setLang: (l: Lang) => 
     return () => window.removeEventListener("placetta:doc", on);
   }, []);
   return (
-    <div className="gate">
+    <div className="gate lg">
       <header className="gate-top">
         {api.PREVIEW ? <Logo lang={lang} height={18} /> : <a href="/" className="gate-home" aria-label="Placetta home"><Logo lang={lang} height={18} /></a>}
         <div className="lang" role="group" aria-label="Language">

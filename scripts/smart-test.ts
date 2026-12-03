@@ -97,6 +97,12 @@ const f = (label: string, value: string) => ({ id: label, label: same(label), va
   ok(!p7.errors.length && !p7.warnings.length, "an EIN in an SSN-or-EIN line, a full city line, a foreign address", p7);
   const combo2 = app("a7", { fields: [f("City, state, and ZIP code", "Flushing, NY")] });
   ok(preflight(ws({ apps: [combo2] }), fileAp("a7"), TODAY).warnings.length === 1, "a US city line with no ZIP is worth a look");
+  // Dec 3: "Project address (San Jose, CA) and ZIP code", prefilled with the whole address, was refused as not 5 digits
+  const addr = app("a8", { fields: [f("Project Identification: Project address (San Jose, CA) and ZIP code", "1 Main St, San Jose, CA 95112")] });
+  const p8 = preflight(ws({ apps: [addr] }), fileAp("a8"), TODAY);
+  ok(!p8.errors.length && !p8.warnings.length, "an address-and-ZIP line holds the whole address", p8);
+  ok(preflight(ws({ apps: [app("a9", { fields: [f("Project address and ZIP code", "1 Main St, San Jose, CA")] })] }), fileAp("a9"), TODAY).warnings.length === 1, "an address-and-ZIP line with no ZIP is worth a look");
+  ok(preflight(ws({ apps: [app("a10", { fields: [f("ZIP code", "1 Main St 95112")] })] }), fileAp("a10"), TODAY).errors.length === 1, "a ZIP-only line still takes only a ZIP");
 
   // the fee against the agency's published one, and the same form already filed for the same store
   const nycFse = app("a4", { official: "nyc-dohmh-fse", fees: [{ label: same("Fee"), amount: 1 }], fields: [f("Seating", "40")] });

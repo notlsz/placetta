@@ -1039,3 +1039,195 @@ decided, not the subject. And the check that a quote exists on its page says not
 - A trademark question is answered by trademark entries alone, and a company question never by one.
 - One fact, one sentence: each line an entry states has the quote that states that fact. A fee is not proved by a
   sentence about something else on the same page.
+
+## 2026-12-03: a Hong Kong trade mark was asked for a US tax ID, and could never be approved
+
+**What happened.** Every licence in the library was run from the question to the renewal date for the first time
+(47 licences, 19 places). The first stage after the answer failed for every place outside the United States: the
+application made for a Hong Kong trade mark started with "Federal tax ID (EIN)" and "Entity type and state formed",
+and nothing can be put up for approval with an empty line.
+
+**Why.** The library answered the question and the application tool made the application, and nothing carried the
+place from one to the other. The tool decided "abroad" from a currency the model had to remember to pass. Each tool
+had its own tests; no test walked a licence through both.
+
+**Rules.**
+- `license_rules` hands back `prepare_with` for each licence, and `prepare_application` takes that `license_id`: the
+  name, agency, page and currency come from the library entry, never from what the model remembers.
+- Every licence in the library is walked through every stage in `npm run test:agent` ("Every licence in the library,
+  start to end"): found, prepared with its place's lines, planned, approved, sent, decided, renewal on Deadlines, job
+  closed with its report. A new entry is in that walk the moment it is in the library.
+
+## 2026-12-03: Odelia's own check refused the address Odelia had filled in
+
+**What happened.** Ten test accounts were made through sign-up, one per sector, and every licence in each plan was
+taken to the agency's decision. One stopped: the San José build-out permit's line "Project address (San Jose, CA) and
+ZIP code", filled from the sign-up address, was refused by the check before approval as "a ZIP code is 5 digits". No
+milk tea shop in San José could have put that permit up for approval.
+
+**Why.** The check took any label with "ZIP" in it for a ZIP-only line unless it also said "city" or "state". The
+prefill and the check were written apart and never run against each other on a whole plan.
+
+**Rules.**
+- A line that asks for an address and a ZIP holds the whole address; only a line that asks for the ZIP alone takes
+  five digits alone (`src/smart.ts`, the zip rule; `scripts/smart-test.ts`).
+- Whole plans are walked, not single forms: `npm run test:sectors` makes ten accounts the way sign-up does and takes
+  every licence she can take to approval, a confirmation and the decision. A new sector or city gets an account there.
+
+## 2026-12-03: an approved licence with nothing watching its expiry
+
+**What happened.** In the ten sector accounts, 69 licences reached the agency's approval and 7 got a renewal date.
+Most of the rest are one-time registrations, but 5 had a renewal rule the app couldn't date ("due on the 15th of the
+month your business started", "valid up to 10 years", "renewal fee $40"), and for those nothing was put anywhere: the
+licence would have lapsed with nobody told.
+
+**Why.** The rule "never make up a date" was kept by doing nothing. Not knowing the date was treated like there being
+no date.
+
+**Rules.**
+- When the agency says a licence renews and the date can't be counted from the approval, Odelia asks once for the
+  date printed on it (`src/finish.ts` scheduleRenewals, the `renew-date-` nudge). No date is invented and none is dropped.
+- `npm run test:sectors` fails if an approved licence that renews has neither a renewal on Deadlines nor that ask, and
+  prints every approved licence whose form has no renewal rule, as the list to read next.
+## 2026-12-03: "Save as PDF" opened a print dialog, and "Spreadsheet" was a CSV
+
+**What happened.** The license report's two buttons promised files. "Save as PDF" called the browser's print dialog,
+which leaves the person to find "Save as PDF" in it, does nothing inside another app's browser, and on a phone opens a
+share sheet. "Spreadsheet" downloaded a CSV, which Excel opens with every date as text and no header to filter by. The
+founder reported both as not working as intended, and the report as looking bad.
+
+**Why.** Printing was the cheap way to get Chinese into a PDF, and a CSV the cheap way to a "spreadsheet". Neither was
+ever opened the way a customer would open it: nothing clicked the buttons and looked at what came down.
+
+**Rules.**
+- A button that says download gives a file. The report is drawn as a PDF in the browser (`src/reportPdf.ts` on
+  `src/pdfDoc.ts`: real text, links, Chinese from the site's own font slices) and written as an .xlsx workbook
+  (`src/xlsx.ts`: numbers, dates, links, a frozen filtered header). The print dialog is only the fallback when the
+  Chinese font can't be fetched, never a PDF with holes in it.
+- Every file Placetta makes is opened by a test the way a reader opens it: `npm run test:documents` reads the PDF's
+  text and links back out with pdf.js, unzips the workbook and checks its parts, in English, Chinese and both.
+- The screen and the file are one design: the same words (`reportLede`, `REPORT_NOTES`, `STATUS_SHORT` in
+  `src/report.ts`) and the same layout, so a change to one is a change to both.
+
+## 2026-12-03: an Autopilot signature we could not have proved
+
+**What happened.** The founder asked what Placetta would show if a customer said "I never turned that on". The grant
+row held the name, time, IP and browser, but any server code could edit it, deleting the workspace deleted it, nothing
+recorded the sentence the owner agreed to or the steps they took, and the customer had nothing in their own inbox.
+
+**Why.** The grant was built as a permission (what may Odelia file), not as evidence (what can be shown later). The
+two have different lifetimes: a permission ends when it's revoked or the workspace goes; evidence has to outlive both.
+
+**Rules.**
+- Anything a customer signs writes a signing record in the same transaction (`signing_records`, migration
+  20261203090000): the account and its verified email, how they were signed in, the database's time, IP and browser,
+  the exact sentence in the language they read it in, what they authorized, each step their screen reported, and a
+  seal chained to the record before it. No update, delete or truncate, for anyone; no foreign keys, so it outlives the
+  workspace and the account.
+- The signer and every owner get the record and its seal by email at once (`_shared/signing_receipt.ts`), and each send
+  is itself on the record. A copy outside Placetta is what makes the seal mean something.
+- The words a person agrees to are written once (`AUTOPILOT_STATEMENT` in `src/autopilot.ts`) and the database keeps
+  the same words; `npm run test:documents` fails if they drift.
+
+## 2026-12-03: the types passed here and failed in CI, so the signing record didn't deploy
+
+**What happened.** The push that added signing records and the new report failed CI's "Types" step in under a minute
+(`src/pdfDoc.ts`: constructor parameter properties, which `erasableSyntaxOnly` forbids). The site deployed; the
+database migration and the server functions did not, because they deploy only after CI passes.
+
+**Why.** The types were checked here with `npx tsc --noEmit -p .`, which reads a different config from CI's
+`npx tsc -b`. It is the same mistake as running the function tests with `--no-check` (above): a check that isn't CI's
+check says nothing about CI.
+
+**Rules.**
+- The type check that decides a push is `npx tsc -b`, CI's own command. No other invocation counts.
+- Before a push that touches more than copy, run every command in `.github/workflows/ci.yml`'s app job, not the ones
+  that seem related.
+- After a push, read `gh run list` until CI is green and "Deploy server functions" says success; a failed CI means
+  the server side is still the old one, whatever the site shows.
+## 2026-12-03: I stopped at 8.5 and asked, when the bar is 9.5
+
+**What happened.** The founder asked for a dashboard that gives the customer one thing to do at a time. I changed Home,
+scored it 8.5, named what held it back (five tabs on Licenses, a More group in the sidebar) and asked whether to go on.
+He had to send the same request again with "keep going until it reaches a 9".
+
+**Why.** I treated the next step as a decision for him. The standing workflow already answers it: run the loop until
+9.5, and do the work a task needs without asking.
+
+**Rule.** When the score is under the bar and I can name what holds it back, fix those things in the same pass. Ask only
+when the fix changes a marketing claim, costs money, or can't be undone.
+
+## 2026-12-03: I told the founder US visas need an attorney. They don't
+
+**What happened.** I left a visa desk out of Odelia's Jobs and wrote in the revenue playbook that every US visa goes
+through a partner attorney, citing 8 CFR 292.1. The founder, who files his own, said that's wrong.
+
+**Why.** The rule I cited is about who may represent someone else before the agency. I read it as a rule about who may
+file. USCIS says in plain words that anyone may prepare and file their own petition.
+
+**Rule.** Before writing that a filing needs a licensed person, find the agency's own sentence on who may file for
+themselves. "Who may represent" and "who may file" are two questions; answer the second one, and quote it.
+
+
+## 2026-12-03: One class name, two components: a license's checklist was laid out by the store checks' stylesheet
+
+**What happened.** On a license's sheet, every checklist label and its Upload button sat against the right edge with a
+blue bar down the left. The store checks' stylesheet (trust.css) styled a bare `.ck`; the checklist had used `.ck`
+since the first version. The same sheet's bare `.ts-qr`, `.ts-form`, `.q-row` and `.q-list` reached the two-step
+sign-in setup, the operators' queue and Odelia's Work list. I found it by looking at the sheet while restyling it; no
+test saw it, because each component is right on its own.
+
+**Why.** Short class names, written in a sheet that loads with the app, with nothing checking that a name was free.
+
+**Rule.** A stylesheet a component imports scopes its rules to its own parent (`.ck-list .ck`, `.ts-body .q-row`). It
+never lays out a bare class that styles.css already lays out. Before adding a short class name, grep for it.
+
+## 2026-12-03 (night): Texas moved its website, and every Texas link led to a page that said "Redirect"
+
+**What happened.** The nightly re-read reported 24 Texas sentences "not on the fetched page": the LLC and corporation
+formation and registration fees, the registered agent rule, the three expedite tiers, the assumed name rule. The
+Secretary of State had moved from www.sos.state.tx.us to www.sos.texas.gov, and every old address, pages and PDFs
+alike, answered 200 with one page: "We recently updated our website. The page you're looking for may have moved."
+So the "official form" and "agency page" links on five Texas filings (Forms 201, 205, 301, 304, 503) opened that
+page for customers, and the filing routes cited pages that no longer said anything. Form 304's PDF link had been
+dead longer: it pointed at an address on the new host that never existed.
+
+The same night Thailand's Revenue Department answered its VAT page with its own "404" page, also with a 200.
+
+**Why it got through.** Both readers of the agencies' pages (`scripts/eval/proof-read.py` and `src/qa/sweep.ts`)
+knew two kinds of page that isn't the page: an HTTP error and a bot wall. A site's own "not found" or "moved" page
+answered with 200 was neither, so it read as "the page no longer says it". Had tonight's log been committed as it
+stood, 24 true rules would have stopped being stated, exactly as on 2026-12-01 with the bot walls. And nothing
+looked at the links at all between re-reads: a form's PDF address was only ever checked when its proof was.
+
+**What was done.** Every sentence was found again, word for word, on the new site (`/business/form-NNN-instructions`,
+`/business/fee-schedule/texas-express`), the current forms in its document library (all "Revised 09/26", the same
+fields as the copy Placetta fills), and the signature rule in its FAQ library in new words ("You do not need a wet
+ink signature ... We also accept documents signed online."). The registry, the entity data, the address rules, the
+filing routes and the evaluation sets now cite the new addresses, each read on 2026-12-03. The portal's entry page
+(webservices.sos.state.tx.us) did not move.
+
+**Rules.**
+- A site's own "not found" or "moved" page is the page not being read, whatever status it answers with. Both readers
+  now know it (`not_found` in proof-read.py, `notFoundPage` in sweep.ts): the sentence keeps its last-seen day, and the
+  re-read prints those pages on a line of their own, "answered with a not-found page (find where each moved)".
+- That line is work for the same night: find the page at its new address, read the sentence there, and move the
+  proof, the links and the filing route together. A moved page is never left to age out.
+- When one address on an agency's site is dead, list every address the product cites on that host and try each. Tonight
+  the re-read named 6 pages; 15 were dead, cited in 69 places: the five PDFs and four pages that carry no proof too.
+- Before committing a re-read, list what it dropped and open three by hand (the rule of 2026-12-01). It is what
+  showed these were a move and not 24 changed rules.
+
+## 2026-12-03 (night): the tests rewrote a file the repo tracks
+
+**What happened.** `npm run test:lessons` left `scripts/eval/__pycache__/proof-read.cpython-313.pyc` modified after
+every run, so a careful `git add -A` would have committed a compiled cache, and a careless reader of `git status`
+would have taken it for their own change.
+
+**Why.** Three Python caches were committed once, and the property that asks proof-read.py a question imports it,
+which rewrites its cache.
+
+**Rules.**
+- What a test or a build writes is never tracked: `__pycache__/` is ignored and the three files are out of the repo.
+- After the suites, `git status` shows only what was meant. Anything else is found and explained before the commit.
+
