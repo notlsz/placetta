@@ -279,7 +279,8 @@ try {
     check("three model calls: check_progress, add_deadline, the answer", calls.length === 3, calls.map((c) => c.round));
     const progress = calls[1]?.payload.messages.at(-1).content.find((b: { type: string }) => b.type === "tool_result");
     check("check_progress really ran and saw the applications", progress && !progress.is_error && /app-dohmh/.test(JSON.stringify(progress.content)) && /waiting_on/.test(JSON.stringify(progress.content)), progress);
-    check("the model was offered the workspace tools and research", calls[0] && ["check_progress", "add_deadline", "request_filing_approval"].every((t) => calls[0].payload.tools.some((x: { name: string }) => x.name === t)) && calls[0].payload.tools.some((x: { type?: string }) => x.type?.startsWith("web_search")) && calls[0].beta === "web-fetch-2025-09-10");
+    check("the model was offered the workspace tools and research", calls[0] && ["check_progress", "add_deadline", "request_filing_approval"].every((t) => calls[0].payload.tools.some((x: { name: string }) => x.name === t)) && calls[0].payload.tools.some((x: { type?: string }) => x.type?.startsWith("web_search")) && String(calls[0].beta ?? "").split(",").includes("web-fetch-2025-09-10"),
+      { beta: calls[0]?.beta, model: calls[0]?.payload.model, serverTools: calls[0]?.payload.tools?.filter((x: { type?: string }) => x.type).map((x: { type?: string }) => x.type), tools: calls[0]?.payload.tools?.length });
     const st = await wsState();
     check("add_deadline saved the reminder to the workspace", st.deadlines.some((d) => d.title.en === "Renew the sign permit" && d.date === day(45)), st.deadlines);
     const audit = await sql`select actor, actor_id, action from public.audit_log where workspace_id = ${ws} and actor = 'agent'`;

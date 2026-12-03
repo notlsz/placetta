@@ -890,3 +890,21 @@ search missed it.
 **Rules.**
 - A handler attached to the whole document checks that its element exists on this page before touching it.
 - Interactive work on the landing is checked in a real browser with page errors captured, clicks included.
+
+## 2026-12-02: the end-to-end test was red on main and nobody saw it
+
+**What happened.** `npm run test:e2e` failed 3 of 412 checks on main. Nothing was broken in the product. One check
+wanted the model call's beta header to equal `web-fetch-2025-09-10` exactly, and the header had grown a second value
+when the advisor was added. Two more failed because the monitor's law watch now reads the Federal Register and the
+test's sandbox had no stand-in for that host, so it counted as a request leaving the sandbox.
+
+**Why.** Each change shipped with its own tests green, and the end-to-end run was not part of what ran before the
+push. A check that pins a whole header breaks the day the header gains a value.
+
+**Rules.**
+- A check asks for the value it needs among a header's values, never for the whole header.
+- A change that makes a function call a new outside host adds that host's stand-in to `scripts/e2e/stubs.ts` in the
+  same change.
+- A change to anything under `supabase/functions/` runs `npm run test:e2e` before it is pushed. A failed check says
+  what it saw, so the next reader does not have to add the print.
+
