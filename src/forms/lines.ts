@@ -1986,8 +1986,8 @@ export const LINES: Record<string, Lines> = {
   "seen": "Form 304 (Revised 09/26)",
   "read": "2026-10-13",
   "sources": [
-   "https://www.sos.texas.gov/corp/forms/304_boc.pdf",
-   "https://www.sos.state.tx.us/corp/filingandothergeneralfaqs.shtml"
+   "https://www.sos.texas.gov/sites/default/files/form-library/documents/304_boc_1.pdf",
+   "https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature"
   ],
   "fields": [
    {
@@ -2110,8 +2110,8 @@ export const LINES: Record<string, Lines> = {
     "zip": "78711-3697"
    },
    "signature": "drawn",
-   "evidence": "A wet ink signature is not required. Copies and electronically signed documents are accepted.",
-   "source": "https://www.sos.state.tx.us/corp/filingandothergeneralfaqs.shtml"
+   "evidence": "You do not need a wet ink signature. That means a signature signed by hand with a pen. We accept copies. We also accept documents signed online.",
+   "source": "https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature"
   },
   "notes": "Fee $750. Online through SOSPortal; hand delivery to 400 W. 15th Street, Austin, TX 78701. Late fees may apply if business began earlier."
  },
@@ -2120,7 +2120,7 @@ export const LINES: Record<string, Lines> = {
   "seen": "Form 503 (Revised 09/26)",
   "read": "2026-10-13",
   "sources": [
-   "https://www.sos.texas.gov/corp/forms/503_boc.pdf"
+   "https://www.sos.texas.gov/sites/default/files/form-library/documents/503_boc_1.pdf"
   ],
   "fields": [
    {
@@ -2224,8 +2224,8 @@ export const LINES: Record<string, Lines> = {
     "zip": "78711-3697"
    },
    "signature": "drawn",
-   "evidence": "A wet ink signature is not required. Copies and electronically signed documents are accepted.",
-   "source": "https://www.sos.state.tx.us/corp/filingandothergeneralfaqs.shtml"
+   "evidence": "You do not need a wet ink signature. That means a signature signed by hand with a pen. We accept copies. We also accept documents signed online.",
+   "source": "https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature"
   },
   "notes": "Fee $25."
  },
@@ -2234,7 +2234,7 @@ export const LINES: Record<string, Lines> = {
   "seen": "Form 205 (Revised 09/26)",
   "read": "2026-10-13",
   "sources": [
-   "https://www.sos.state.tx.us/corp/forms/205_boc.pdf"
+   "https://www.sos.texas.gov/sites/default/files/form-library/documents/205_boc_1.pdf"
   ],
   "fields": [
    {
@@ -2321,8 +2321,8 @@ export const LINES: Record<string, Lines> = {
     "zip": "78711-3697"
    },
    "signature": "drawn",
-   "evidence": "A wet ink signature is not required. Copies and electronically signed documents are accepted.",
-   "source": "https://www.sos.state.tx.us/corp/filingandothergeneralfaqs.shtml"
+   "evidence": "You do not need a wet ink signature. That means a signature signed by hand with a pen. We accept copies. We also accept documents signed online.",
+   "source": "https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature"
   },
   "notes": "Fee $300."
  },

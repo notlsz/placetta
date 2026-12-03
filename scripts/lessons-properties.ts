@@ -17,6 +17,7 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
+import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, CITIES, SELLS, KINDS } from "../src/plan/line";
 import { standing } from "../src/feed";
@@ -33,7 +34,7 @@ import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE } from
 import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
-import { dollarsInWords, holdsFee, sweepFinding } from "../src/qa/sweep";
+import { dollarsInWords, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -275,6 +276,30 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   forEvery("re-read: a bot wall or an empty page is unreadable today, and a real page is read", cases.map((c, i) => [c[0].slice(0, 50), c[1], got[i]] as const), ([t, want, is]) => is === want || `${t}: walled is ${is}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
 }
 
+// 2026-12-03: the Texas Secretary of State moved its site and every old address answered 200 with one "Redirect" page
+// ("The page you're looking for may have moved"); Thailand's Revenue Department answered 200 with "404". Both were read
+// as "the sentence is gone". A site's own not-found page is not read, in both readers; a real page that mentions 404
+// (Texas Form 404, an Atlanta phone number, a $404 fee) is.
+{
+  const MENU = "Business Elections Notary Rules and Meetings Document library FAQ library Contact News Careers ".repeat(12);
+  const cases: [string, boolean][] = [
+    [`Redirect | Texas SOS website Skip to main content ${MENU} We recently updated our website. The page you're looking for may have moved. You will be redirected to the homepage in 10 seconds.`, true],
+    [`404 ข้อผิดพลาด | กรมสรรพากร - The Revenue Department (rd.go.th) ${MENU} 404 ข้อผิดพลาด`, true],
+    [`Page not found | City of Example ${MENU} Sorry, the page you requested could not be found.`, true],
+    [`Error 404 ${MENU} The page you are looking for no longer exists.`, true],
+    [`Form 404 instructions | Texas SOS website ${MENU} Form 404: Certificate of Amendment. The filing fee for a certificate of amendment is $150. ${"An entity may amend its certificate of formation. ".repeat(20)}`, false],
+    [`Office of Revenue | Atlanta ${MENU} Call (404) 330-6270. A business that has moved to a new address files a change of location. The fee is $404.`, false],
+    [`Form 205 instructions ${"The filing fee for a certificate of formation for an LLC is $300. ".repeat(120)} Page not found is what the old address says.`, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([[m.not_found(t), m.walled(t)] for t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => c[0])), encoding: "utf8" });
+  const got: [boolean, boolean][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a site's own not-found page is unreadable today in both readers, and a real page that mentions 404 or a move is read", cases.map((c, i) => [c[0], c[1], got[i]] as const), ([t, want, is]) => {
+    const proof = { id: "x", url: "https://example.gov/a", quote: "The filing fee for a certificate of formation for an LLC is $300.", checked: "2026-12-01" };
+    const f = sweepFinding(proof, { status: 200, text: `<html><title>${t.split(" | ")[0]}</title><body><p>${t}</p></body></html>` }, "2026-12-03");
+    const sweepOk = want ? f?.kind === "unreachable" && f.severity === "medium" : t.includes(proof.quote) ? f === null : f?.kind === "drift";
+    return (!!is && is[0] === want && (!want || is[1]) && notFoundPage(t) === want && sweepOk) || `${t.slice(0, 40)}: proof-read says ${JSON.stringify(is)}, the sweep's rule ${notFoundPage(t)}, its finding ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
 // 2026-12-01: "Düsseldorf", "Kraków", "München" and "Århus" matched no city (the place is read with its accents off, the
 // names weren't), so each was planned as a US address; and 都柏林 (Dublin) read as Berlin, 威尼斯 (Venice) as Nice, because
 // the shorter name sits inside the longer one. PROVED on every name of every city in the library.
@@ -380,6 +405,12 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     // Dec 2: www.gov.mo (and www.gov.kz) failed the government-host check: www. was stripped and the pattern wanted a dot
     // before gov, so a licence Odelia read on Macau's own portal couldn't be saved. Every source the libraries cite counts.
     forEvery("agency hosts: every page the licence and visa libraries cite counts as an agency's", [...MAJOR_SOURCES, ...VISA_SOURCES], x => agencyUrlOk(x.read) || x.read);
+    // Dec 3: a renewal rule added from an agency's page carries the sentence that states it, and stays only while that
+    // sentence is still seen there (the nightly re-read, `renews:` rows). A rule without its sentence is not kept.
+    forEvery("renewal rule: one read on the agency's page carries its sentence, seen at its source within the proof window, and can be watched", FORMS.filter(f => f.renewsProof), f => {
+      const p = f.renewsProof!, c = renewalCycle(f.renews?.en), zh = renewalCycle(f.renews?.zh);
+      return (!!f.renews?.en && !!f.renews.zh && agencyUrlOk(p.read) && /^https:\/\//.test(p.read) && p.quote.trim().split(/\s+/).length < 25 && /^\d{4}-\d{2}-\d{2}$/.test(p.checked)
+        && !!proofCurrent(p, today) && JSON.stringify(c) === JSON.stringify(zh)) || `${f.id}: its renewal sentence isn't current at ${p.read}, or the two languages give different cycles`; });
     forEvery("agency hosts: a country's bare gov, gob or gouv domain counts, with or without www", ["gov.mo", "gov.kz", "gob.mx", "gouv.fr", "go.jp", "gov.hk"], d => (agencyUrlOk(`https://www.${d}/x`) && agencyUrlOk(`https://${d}/x`) && !agencyUrlOk(`https://not${d}/x`)) || d);
   }
   // Dec 2: the sample's scripted agent answered "we're hiring someone from another country" with the Fremont shop

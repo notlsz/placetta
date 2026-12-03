@@ -1182,6 +1182,55 @@ test saw it, because each component is right on its own.
 **Rule.** A stylesheet a component imports scopes its rules to its own parent (`.ck-list .ck`, `.ts-body .q-row`). It
 never lays out a bare class that styles.css already lays out. Before adding a short class name, grep for it.
 
+## 2026-12-03 (night): Texas moved its website, and every Texas link led to a page that said "Redirect"
+
+**What happened.** The nightly re-read reported 24 Texas sentences "not on the fetched page": the LLC and corporation
+formation and registration fees, the registered agent rule, the three expedite tiers, the assumed name rule. The
+Secretary of State had moved from www.sos.state.tx.us to www.sos.texas.gov, and every old address, pages and PDFs
+alike, answered 200 with one page: "We recently updated our website. The page you're looking for may have moved."
+So the "official form" and "agency page" links on five Texas filings (Forms 201, 205, 301, 304, 503) opened that
+page for customers, and the filing routes cited pages that no longer said anything. Form 304's PDF link had been
+dead longer: it pointed at an address on the new host that never existed.
+
+The same night Thailand's Revenue Department answered its VAT page with its own "404" page, also with a 200.
+
+**Why it got through.** Both readers of the agencies' pages (`scripts/eval/proof-read.py` and `src/qa/sweep.ts`)
+knew two kinds of page that isn't the page: an HTTP error and a bot wall. A site's own "not found" or "moved" page
+answered with 200 was neither, so it read as "the page no longer says it". Had tonight's log been committed as it
+stood, 24 true rules would have stopped being stated, exactly as on 2026-12-01 with the bot walls. And nothing
+looked at the links at all between re-reads: a form's PDF address was only ever checked when its proof was.
+
+**What was done.** Every sentence was found again, word for word, on the new site (`/business/form-NNN-instructions`,
+`/business/fee-schedule/texas-express`), the current forms in its document library (all "Revised 09/26", the same
+fields as the copy Placetta fills), and the signature rule in its FAQ library in new words ("You do not need a wet
+ink signature ... We also accept documents signed online."). The registry, the entity data, the address rules, the
+filing routes and the evaluation sets now cite the new addresses, each read on 2026-12-03. The portal's entry page
+(webservices.sos.state.tx.us) did not move.
+
+**Rules.**
+- A site's own "not found" or "moved" page is the page not being read, whatever status it answers with. Both readers
+  now know it (`not_found` in proof-read.py, `notFoundPage` in sweep.ts): the sentence keeps its last-seen day, and the
+  re-read prints those pages on a line of their own, "answered with a not-found page (find where each moved)".
+- That line is work for the same night: find the page at its new address, read the sentence there, and move the
+  proof, the links and the filing route together. A moved page is never left to age out.
+- When one address on an agency's site is dead, list every address the product cites on that host and try each. Tonight
+  the re-read named 6 pages; 15 were dead, cited in 69 places: the five PDFs and four pages that carry no proof too.
+- Before committing a re-read, list what it dropped and open three by hand (the rule of 2026-12-01). It is what
+  showed these were a move and not 24 changed rules.
+
+## 2026-12-03 (night): the tests rewrote a file the repo tracks
+
+**What happened.** `npm run test:lessons` left `scripts/eval/__pycache__/proof-read.cpython-313.pyc` modified after
+every run, so a careful `git add -A` would have committed a compiled cache, and a careless reader of `git status`
+would have taken it for their own change.
+
+**Why.** Three Python caches were committed once, and the property that asks proof-read.py a question imports it,
+which rewrites its cache.
+
+**Rules.**
+- What a test or a build writes is never tracked: `__pycache__/` is ignored and the three files are out of the repo.
+- After the suites, `git status` shows only what was meant. Anything else is found and explained before the commit.
+
 ## 2026-12-03: one form filled four times showed as four files
 
 **What happened.** Documents listed "Form SS-4, filled, version 4.pdf", then versions 3, 2 and 1 as four more cards,
