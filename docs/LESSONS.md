@@ -1169,6 +1169,19 @@ file. USCIS says in plain words that anyone may prepare and file their own petit
 themselves. "Who may represent" and "who may file" are two questions; answer the second one, and quote it.
 
 
+## 2026-12-03: One class name, two components: a license's checklist was laid out by the store checks' stylesheet
+
+**What happened.** On a license's sheet, every checklist label and its Upload button sat against the right edge with a
+blue bar down the left. The store checks' stylesheet (trust.css) styled a bare `.ck`; the checklist had used `.ck`
+since the first version. The same sheet's bare `.ts-qr`, `.ts-form`, `.q-row` and `.q-list` reached the two-step
+sign-in setup, the operators' queue and Odelia's Work list. I found it by looking at the sheet while restyling it; no
+test saw it, because each component is right on its own.
+
+**Why.** Short class names, written in a sheet that loads with the app, with nothing checking that a name was free.
+
+**Rule.** A stylesheet a component imports scopes its rules to its own parent (`.ck-list .ck`, `.ts-body .q-row`). It
+never lays out a bare class that styles.css already lays out. Before adding a short class name, grep for it.
+
 ## 2026-12-03 (night): Texas moved its website, and every Texas link led to a page that said "Redirect"
 
 **What happened.** The nightly re-read reported 24 Texas sentences "not on the fetched page": the LLC and corporation

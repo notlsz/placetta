@@ -25,7 +25,7 @@
 .wm-layers .l-conflict i { background: none; box-shadow: inset 0 0 0 1.5px #C4623A; }
 
 .wm-body { display: grid; }
-.wm-frame { grid-area: 1 / 1; position: relative; border-radius: 20px; background: var(--mist); overflow: hidden; }
+.wm-frame { grid-area: 1 / 1; position: relative; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
 .wm-frame svg { display: block; width: 100%; height: auto; }
 .wm-world { transform-origin: 0 0; transition: transform .9s cubic-bezier(.22, .7, .2, 1); }
 .wm-dot.d-land { fill: var(--ink3); fill-opacity: .5; }

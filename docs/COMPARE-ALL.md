@@ -576,3 +576,25 @@ Not built, and said to the founder:
 - **Countries smaller than the outline** (Hong Kong, Macau, Singapore) glide to the right place but have no shape to tap.
 
 Score against the ask: look 9 (seen at 375 and 1280), ease 9, honesty of data 9.5, completeness 6.
+
+### Every page in one hand (Dec 3, the fine pass)
+
+The founder: "make each page in the dashboard look exceptionally nice like Anthropic and OpenAI". Each page was seen
+before and after at 1280 and 375, in English and Chinese, light and dark: Home, Licenses (all four tabs), Find
+licenses, Stores and a store, Odelia (chat, Work, Playbooks, Updates), Settings, Headquarters, a license's sheet and
+the approval. `fit-check --align` found nothing on Home, Licenses, Stores or Odelia.
+
+One stylesheet, loaded last (src/fine.css), and five rules:
+
+| Rule | Copied from | What changed |
+|---|---|---|
+| One warm ground | Anthropic's ivory paper; the license report already used it | Page, sidebar and fills move from blue-grey to ivory; the blue wash at the top of Home is gone |
+| A serif for what a page says first | Anthropic's headlines; the landing page's own Newsreader | Page titles, the one step on Home, a store's name, a sheet's title, the large numbers. Chinese keeps the sans |
+| Hairlines, not slabs | OpenAI's and Anthropic's cards | Documents, jobs, the review table, a store's readiness and the map sit on white with one fine line |
+| One filled button | Both | Only the main action is ink; every other button is an outline or a word; counts are numbers, not chips |
+| Numbers stand alone | OpenAI's stat rows | Headquarters' four totals and Find licenses' three steps lose their tiles |
+
+The dark theme keeps its own values, and the accent colour a customer picks still drives every blue.
+Score for look: 9 (was about 7.5: sound layout, but cold fills, grey slabs and five kinds of button). What holds it
+under 9.5: Find licenses and Headquarters start 64px further left than the other pages, and the By store table is
+still dense.
