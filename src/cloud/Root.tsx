@@ -21,7 +21,7 @@ import { HqHome } from "../Headquarters";
 import { applyTheme, readTheme } from "../hooks";
 import type { HqRow } from "../hq";
 import { firstPlanClock } from "../plan/prefill";
-import { ownWords, parsePlace, readLine, SELLS, STATES, streetIn, zipIn } from "../plan/line";
+import { ownWords, parsePlace, placeLabel, readLine, SELLS, STATES, streetIn, zipIn } from "../plan/line";
 import { firstWorkspace } from "../plan/start";
 import { MoreStep } from "./MoreStep";
 import { PlanBuild } from "./PlanBuild";
@@ -746,7 +746,7 @@ function Onboard({ lang, email, agreedAtSignup = false, note, onCreated, onCance
         {line.trim() && (
           <p className="onb-read" aria-live="polite">
             {what ? <span><I.check />{what}</span> : <span className="miss">{L(B("What kind of business?", "什么类型的业务？"))}</span>}
-            {parsed || (placeNow && f.state) ? <span><I.check />{placeNow}{!parsed && f.state ? `, ${f.state}` : ""}</span> : <span className="miss">{L(B("Which city and state?", "哪个城市和州？"))}</span>}
+            {parsed || (placeNow && f.state) ? <span><I.check />{placeLabel(placeNow)}{!parsed && f.state ? `, ${f.state}` : ""}</span> : <span className="miss">{L(B("Which city and state?", "哪个城市和州？"))}</span>}
             {streetNow && <span><I.check />{streetNow}</span>}
             {whenNow === 3 && <span><I.check />{L(B("Already open", "已开业"))}</span>}
           </p>

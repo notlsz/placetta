@@ -73,6 +73,7 @@ When you add a lesson, add its row here in the same commit.
 | 2026-12-03: nobody could start an account in Hong Kong, and Macau was Missouri | Property, Suite | 3 properties "sign-up abroad:" (each of the four as a place and in a line, in English, Simplified and Traditional; every licence its own place's; a cuisine or a US town is not one of them) and `npm run test:sectors` (an account in each, made from its line, to the decision) |
 | 2026-12-03: a 火鍋店 had no food licence, because it was written in Traditional characters | Property | "sign-up abroad: a business written in Traditional characters is the same business as in Simplified", and the Traditional lines in the two properties above |
 | 2026-12-03: a licence handed in at a counter was put up as "Approve & file" | Suite | `npm run test:sectors`: "the owner's own step was put up for filing" fails the account (Hong Kong's restaurant licence and Macau's company registration and Form M/1 are the in-person forms in the walk) |
+| 2026-12-03: "it works" in four places, and nobody had typed a line into the first screen | Browser | `npm run test:abroad` (nightly, `.github/workflows/flows-nightly.yml`): 24 sign-ups in the preview build; fails on a state box, a US filing, the place said twice, a workspace named with the whole line, or a first application that is handed in in person |
 
 ## Invariants nothing said out loud
 
@@ -130,9 +131,8 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | The type check that decides a push is CI's own (`npx tsc -b`) | None beyond CI's "Types" step: it is the detector. The rule is about which command is run before pushing |
 | Under the bar with the gaps named: fix them in the same pass, don't ask | None: about how work is done. The home and licenses checks it led to are in `npm run test:home` ("one step on screen", "your turn first") |
 | "Who may represent" is not "who may file": quote the agency on self-filing | None: about how a claim is checked. The visa desk it unblocked is held by `npm run test:home` (every Job says what waits for a yes) |
-<<<<<<< HEAD
 | A renewal rule read on an agency's page carries the sentence that states it, and stays only while that sentence is seen there | `npm run test:lessons`: "renewal rule: one read on the agency's page carries its sentence, seen at its source within the proof window, and can be watched"; the nightly re-read (`renews:` rows) |
-
-=======
 | A component's stylesheet never lays out a bare class that styles.css already lays out | `npm run test:home` ("no component sheet lays out a bare class styles.css lays out"; it failed on `.ck`, `.ts-qr`, `.ts-form` and `.q-row` before the fix) |
->>>>>>> origin/main
+| A redesign changes composition before paint, and is scored from the screenshot | `npm run test:home` ("greeting, then the one step, then what she is on", "one filled button on Home") holds Home's order; the rest is how the work is judged |
+| One push to `main` per pass; none to a side branch; read Vercel's status after | None: about how work is shipped. CI cannot see Vercel's build count |
+| A named country is understood as itself, never as the business's own; an uncovered one still gets a case | `npm run test:lessons` ("visa: every country a person can name is understood as itself", "a country with no verified route still gets a case", "Hong Kong, Macau and Taiwan residents in the mainland are not sent to the foreigners' work permit") |

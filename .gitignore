@@ -50,3 +50,5 @@ supabase/functions/mcp/tools.js
 supabase/functions/partner-api/plan.js
 # Python caches: written whenever a test asks scripts/eval/proof-read.py a question; never committed
 __pycache__/
+# npm run test:abroad screenshots
+abroad-out/
