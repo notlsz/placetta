@@ -7,7 +7,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppCtx } from "../src/ctx";
 import { CollabCtx } from "../src/Comments";
-import { Overview } from "../src/pages";
+import { Overview, Permits } from "../src/pages";
+import { ROLES } from "../src/roles";
 import { S, fmt, type Lang } from "../src/i18n";
 import { SAMPLE_WS } from "../src/sample";
 import { doNext, nextRenewal, todos } from "../src/doNext";
@@ -45,7 +46,10 @@ function homeNextTests(ok: Ok) {
     const h = render(SAMPLE_WS, lang);
     ok(count(h, PRIMARY) === 1, `${lang}: the sample shows exactly one primary "Do this next" button`, count(h, PRIMARY));
     ok(count(h, /data-do-next=/g) === 1 && !h.includes("hm-calm"), `${lang}: one "Do this next" card, no calm state`);
-    ok(h.includes(lang === "en" ? "Do this next" : "下一步") && h.includes(lang === "en" ? "After that" : "接下来"), `${lang}: the card and Waiting on you are labeled`);
+    ok(h.includes(lang === "en" ? "Do this next" : "下一步"), `${lang}: the card is labeled`);
+    // one thing at a time (Dec 3): no list after the card, only a line with how many are left and that Odelia does the rest
+    ok(!h.includes("hm-needs") && count(h, /class="hm-after"/g) === 1 && h.includes(lang === "en" ? "Odelia is doing everything else." : "其余的事 Odelia 都在办。"), `${lang}: one step on screen, the rest counted in one line`);
+    ok(!h.includes("hm-ideas"), `${lang}: no ideas competing with the one step`);
     ok(!/[·•]/.test(words(h)), `${lang}: no bullet or dot separators`);
     ok(!/(^|[^\d.,:$])0\d/.test(words(h)), `${lang}: no leading zeros`);
   }
@@ -75,9 +79,35 @@ function homeNextTests(ok: Ok) {
   ok(nextRenewal(calm, today)?.id === "dl-marco", "the next renewal is the soonest one from today", nextRenewal(calm, today)?.id);
 }
 
+/* Licenses: one list, grouped by whose turn it is (Dec 3). The owner never has to know whether a license is "open" or
+   "filed"; their own come first. And Odelia's ready-made jobs each say what waits for a yes. */
+function licensesTests(ok: Ok) {
+  console.log("\n# Licenses: one list by whose turn it is; Jobs");
+  const renderP = (tab: string, lang: Lang) => {
+    const ctx = new Proxy({ lang, ws: SAMPLE_WS, busy: false, live: null, mode: "demo", queued: [], updates: [], cloud: null, uploading: null,
+      t: (k: keyof typeof S, v?: Record<string, string | number>) => (v ? fmt(S[k][lang], v) : S[k][lang]), b: (x: { en: string; zh: string }) => x[lang],
+    } as Record<string, unknown>, { get: (o, k: string) => (k in o ? o[k] : noop) });
+    return renderToStaticMarkup(createElement(AppCtx.Provider, { value: ctx as never }, createElement(CollabCtx.Provider, { value: team as never }, createElement(Permits, { tab: tab as never }))));
+  };
+  for (const lang of ["en", "zh"] as Lang[]) {
+    const h = renderP("todo", lang);
+    const you = h.indexOf("who-you"), od = h.indexOf("who-odelia"), ag = h.indexOf("who-agency"), ap = h.indexOf("who-approved");
+    ok(you > 0 && you < od && od < ag && ag < ap, `${lang}: your turn first, then Odelia, the agency, approved`, [you, od, ag, ap]);
+    ok(count(h, /class="tr row/g) === SAMPLE_WS.apps.length, `${lang}: every license is on the one list`, count(h, /class="tr row/g));
+    ok(!h.includes(S.nav_filed[lang] + "<") && renderP("filed", lang) === h, `${lang}: no Filed tab; its old address opens the same list`);
+  }
+  ok(ROLES.length >= 7 && new Set(ROLES.map(r => r.id)).size === ROLES.length, "seven jobs, each its own");
+  for (const r of ROLES) for (const lang of ["en", "zh"] as Lang[]) {
+    const all = [r.name, r.does, r.back, r.asks, r.prompt].map(x => x[lang]);
+    ok(all.every(x => x.trim().length > 3) && !all.some(x => /[·•—]/.test(x)), `${r.id} ${lang}: every line is written, with no dot separators or em dashes`);
+    ok(lang === "zh" ? /先问您/.test(r.asks.zh) : /^Asks before/.test(r.asks.en), `${r.id} ${lang}: says what waits for the owner's yes`);
+  }
+}
+
 let fails = 0;
 const ok: Ok = (cond, m, extra) => { if (cond) console.log("ok  ", m); else { console.error("FAIL", m, extra === undefined ? "" : JSON.stringify(extra).slice(0, 400)); fails++; } };
 homeNextTests(ok);
+licensesTests(ok);
 intakeParseTests(ok);
 firstRunTests(ok);
 nowTests(ok, render);

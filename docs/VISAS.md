@@ -49,6 +49,16 @@ No firm is signed, and the product says so: "No firm is named yet: our team intr
 founder's step. The United States rule on who
 may represent someone before USCIS is not in the library yet; until it is, US cases are prepared, not advised.
 
+**United States, settled 2026-12-03.** The founder: "it doesn't need an attorney, I filed visas all the time myself."
+He is right. USCIS: "You may prepare and file your application or petition with USCIS yourself"
+([Q&A](https://webarchive.library.unt.edu/eot2008/20090508194953/http://www.uscis.gov/files/article/UPI_15oct08.pdf))
+and "You can always represent yourself before USCIS"
+([brochure](https://uscis.gov/sites/default/files/document/brochures/UPIL%20Brochure_English.pdf)). What is reserved to
+attorneys and accredited representatives is representing someone else (8 CFR 292.1). So a US case runs like every
+other: Odelia prepares from the company's own facts, the employer or the worker signs and files as themselves, and
+Placetta never enters an appearance (no Form G-28). She states routes only from the library, as before. The visa desk
+is one of her Jobs (src/roles.ts).
+
 ## Work routes verified: 48 countries
 
 | Region | Countries | Source |
