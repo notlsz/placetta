@@ -1336,3 +1336,17 @@ build, so every pass cost two, on top of the builds another session was triggeri
 branch. Fix-ups that are not needed live (docs, a table's blank line) wait for the next pass's push. After a push,
 read the Vercel status as well as CI; "failure" with a rate limit means the site is still the previous commit, so
 say so and retry after the window.
+
+## 2026-12-03: A country she didn't know was answered as the country the business is in
+
+**What happened.** Asked for "a work visa for an engineer in Kazakhstan" by a business in San Jose, the visa library
+answered with the H-1B, the L-1 and the rest of the United States' routes. The same for Taiwan. The library only knew
+the names of countries it had filings or routes for; any other name was no place at all, so the question "named no
+country" and fell back to the business's own. I found it by asking the library ten questions before changing it.
+
+**Why.** The fallback was written for a question with no place in it ("which visa do I need?"). Nothing told a
+question with no place apart from a question with a place the library couldn't read. The property that guarded this
+("a country with no verified route is never answered") only tried countries the library already knew.
+
+**Rule.** A fallback applies only when the input truly lacks the thing, never when the thing was there and couldn't
+be read. Name the whole domain (every country, not the ones we cover), and test with members we don't cover.
