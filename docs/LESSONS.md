@@ -1444,3 +1444,20 @@ business names. 3: ids were unique within a trade and looked up across trades. 4
 **Rule.** After creating any new file or folder, `git status` must list it before the next step. A guard on what may
 be saved is tested with the user's own words for the forbidden thing, and with real names that only look like it. A
 key looked up in one table is unique in that table, and a test says so. A prompt names fields in plain words.
+
+## 2026-12-03: Odelia's server copy was 7 KB from the size that fails a deploy, and nobody knew
+
+**What happened.** The lead agent added 55 KB to `agent-run/agent.js` and `npm run build:agent` failed: 4.05 MB against
+a 4 MB budget. Before my change it had been at 3.993 MB. The other session's merge the same hour added 13 KB more.
+Three things were inside that didn't need to be: the whole sample workspace (62 KB, kept alive by two sample lists
+that read it at load), my own map as a `.ts` object, and `src/forms/lines.ts`, 460 KB of generated data written as a
+TypeScript object, which the build's packer for data files never sees. Moving the lines to `lines.json` showed a
+second problem: the nightly task had fixed three Texas forms by editing `lines.ts` directly, so the research folder
+no longer made the committed file, and the next run of the generator would have undone the fix.
+
+**Why.** The budget check only spoke when it failed. Data was written where it was convenient (a `.ts` file), and the
+packer works on `.json`. A generated file was edited by hand because nothing compared it with its source.
+
+**Rule.** A size budget reports the room left on every build, and warns before the line. Data goes in a `.json` file;
+a `.ts` file beside it gives it a type. A generated file is changed at its source, and CI compares the two
+(`python3 scripts/build-lines.py --check`). Now: agent.js is 3.68 MB.

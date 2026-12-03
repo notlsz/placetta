@@ -144,3 +144,5 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | A lead counts as contacted only once the owner approved the message; one who says stop is never drafted to again | `npm run test:leads` ("she can't mark it contacted before the owner approves", "once the owner approves, the lead is contacted", "no message is drafted to them again") |
 | An id looked up across the adjacent-business map is one entry | `npm run test:leads` ("an id shared by two trades is the same entry") |
 | New files show in `git status` before the next step | None: about how work is done. CI fails on a missing import, which is the late version of this check |
+| The server bundle reports the room left under its budget, and data lives in `.json` so the build packs it | `npm run build:agent` (fails over 4 MB, warns over 3.9 MB with the KB left); CI runs it before the deno tests |
+| A generated data file is changed at its source: `lines.json` is what `research/lines` makes | CI: `python3 scripts/build-lines.py --check` (it failed on tx-205, tx-304 and tx-503 before the research was brought up to the committed data) |

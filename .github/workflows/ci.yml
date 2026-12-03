@@ -66,6 +66,7 @@ jobs:
       - run: npm run test:plan
       # every form Placetta fills on the agency's own PDF: filled with test answers, then read back line by line
       - run: npm run test:forms
+      - run: python3 scripts/build-lines.py --check
       - run: npm run test:smart
       - run: npm run test:learn
       - run: npm run test:ideas
