@@ -6389,6 +6389,36 @@
   "context": " of public health offices duties of public health offices public health centers the public health centers license business facilities such as restaurants, food stores, and manufacturers; supervise and provide instructional guidance for these facilities; and hold se"
  },
  {
+  "id": "mac-company",
+  "read": "https://www.ipim.gov.mo/en/investment-promotion/business-information/q-a/",
+  "quote": "IPIM will immediately forward the documents to the Commerce and Movable Property Registry to register the company",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "c721eb442c7414ed",
+  "context": "ion procedures. after signing the documents required for company incorporation, ipim will immediately forward the documents to the commerce and movable property registry to register the company, and to the financial services bureau to declare the opening of the business. u"
+ },
+ {
+  "id": "mac-business-tax",
+  "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
+  "quote": "Business shall only be started running after the settlement and payment of the Business Tax;",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "22ec4237127dd7d2",
+  "context": "rocessing please refer to the fsb's performance pledge. remark / guidance notes business shall only be started running after the settlement and payment of the business tax; the registration and payment of the business tax will not exempt the requiremen"
+ },
+ {
+  "id": "mac-food-beverage",
+  "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
+  "quote": "food and beverage establishments can only be open to the public after issue of the license or registration certificate.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "06176c8f87d8659d",
+  "context": "e change; 6. in accordance with the stipulation of article 4 of law no. 5/2026, food and beverage establishments can only be open to the public after issue of the license or registration certificate. relevant standards or requirements not applicable progress enquiry and collecti"
+ },
+ {
   "id": "lv-building",
   "read": "https://www.lasvegasnevada.gov/Business/Permits-Licenses/Building-Permits",
   "quote": "Only a Nevada licensed contractor may obtain a building permit for commercial construction.",

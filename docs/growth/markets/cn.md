@@ -49,6 +49,7 @@ Out: Chinese brands opening in the US, Canada, Australia, UK, Singapore, Malaysi
 
 ## Log
 
+- 2026-12-03: an account can now start in Shenzhen and Shanghai from the first screen or a first text ("在深圳开奶茶店", "Restaurant in Shanghai"), and the nightly walk holds one in each: six steps apiece, the national ones and the city's own portal, all prepared by Odelia and submitted by the owner or a local agent. Other mainland cities still need the place typed where the plan engine reads it; only these two start from the first screen.
 - 2026-12-03: scope change asked by the founder: build out inbound openings inside Guangdong, Shenzhen, Guangzhou, Shanghai, Zhejiang, Wuhan and Hubei (REVENUE.md 5.6). This reverses "selling openings inside China is out of scope" for those regions, partner-only: Odelia prepares in Chinese, a licensed mainland firm (代理记账, law firm) signs and submits. Placetta itself likely needs a mainland entity and ICP filing before serving customers there †. Volumes: Guangdong 36,000 new foreign firms in 2025, Shanghai 6,300+.
 - 2026-12-03: trademark entry added from the Trademark Law (a foreign person or company must use a trademark agency). Found on CNIPA: a revised Trademark Law, published 2026-06-26, in force 2027-01-01; the agency rule moves to Article 11 and covers foreigners with no residence or place of business in China. The entry quotes both; switch its main sentence on 2027-01-01 (docs/LEGAL-CHANGES.md).
 - 2026-11-01: file created from the 2026-11 research. Facts marked † are unverified; check before quoting.
