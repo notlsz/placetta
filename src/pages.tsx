@@ -49,6 +49,8 @@ import { factSource, kindSource, placeSource, remember } from "./suggestions";
 import { ReportButton } from "./LicenseReport";
 import { RenewalRunway } from "./RenewalRunway";
 import { runway } from "./runway";
+import { renewable } from "./start";
+import { StartSheet, type StartKind } from "./StartSheet";
 import { DoneScreen } from "./DoneScreen";
 
 /** What the Mine filter keeps: an application or job assigned to this person, or a job about one that is. */
@@ -717,28 +719,25 @@ function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need
  *  as a task in the owner's own words: she asks the two or three things she needs, prepares it and puts it up for
  *  approval. A new license opens Find licenses, where what and where are the only two questions. */
 function HomeStart() {
-  const { b, lang, ask, busy, go, ws } = useApp();
+  const { b, lang, go, ws } = useApp();
   const zh = lang === "zh";
-  const due = useMemo(() => runway(ws, nowIso().slice(0, 10)).length, [ws]);
+  const [open, setOpen] = useState<StartKind | null>(null);
+  const due = useMemo(() => renewable(ws, nowIso().slice(0, 10)).length, [ws]);
+  // each opens a pick, not a chat (src/StartSheet.tsx): the application is there the moment the person chooses
   const items: { k: string; icon: ReactNode; label: Bi; sub: Bi; run: () => void }[] = [
-    { k: "renew", icon: <I.renew />, label: B("Renew", "续期"), sub: due ? B(`${due} due in 90 days`, `90 天内 ${due} 项到期`) : B("Nothing due in 90 days", "90 天内没有到期"),
-      run: () => ask(b(B("Renew everything that's due. List each license and certificate that renews in the next 90 days, prepare each renewal, and put them up for my approval.",
-        "把到期的都续上。列出未来 90 天内到期的每项执照和证书，准备好每项续期，交给我批准。"))) },
+    { k: "renew", icon: <I.renew />, label: B("Renew", "续期"), sub: due ? B(`${due} due in 90 days`, `90 天内 ${due} 项到期`) : B("Nothing due in 90 days", "90 天内没有到期"), run: () => setOpen("renew") },
     { k: "new", icon: <I.plus />, label: B("New license", "新执照"), sub: B("Say what and where", "说明办什么、在哪办"), run: () => go("find") },
-    { k: "visa", icon: <I.globe />, label: B("Get a visa", "办签证"), sub: B("For you or a hire", "为您或新员工"),
-      run: () => ask(b(B("I need a visa. Ask me who it's for, their nationality and where they're going, then show me the routes and what each one needs, and start the application.",
-        "我需要办理签证。请先问我为谁办理、对方的国籍和目的地，然后列出可行的途径和各自需要的材料，并开始准备申请。"))) },
-    { k: "tm", icon: <I.shield />, label: B("Trademark", "注册商标"), sub: B("Your name or logo", "名称或标志"),
-      run: () => ask(b(B("Register a trademark for my business. Ask me the name or logo and which countries, check whether it's free to register, then prepare the application for my approval.",
-        "为我的企业注册商标。请先问我名称或标志以及要注册的国家，查一下是否可以注册，然后准备好申请交给我批准。"))) },
+    { k: "visa", icon: <I.globe />, label: B("Get a visa", "办签证"), sub: B("Pick the type", "选择类型"), run: () => setOpen("visa") },
+    { k: "tm", icon: <I.shield />, label: B("Trademark", "注册商标"), sub: B("Your name or logo", "名称或标志"), run: () => setOpen("tm") },
   ];
   return (
     <section className="sec hm-start" aria-label={zh ? "开始办理" : "Start something"}>
       <div className="hm-start-g">
         {items.map(x => (
-          <button key={x.k} type="button" disabled={busy && x.k !== "new"} onClick={x.run} title={b(x.sub)}>{x.icon}<span>{b(x.label)}</span></button>
+          <button key={x.k} type="button" onClick={x.run} title={b(x.sub)}>{x.icon}<span>{b(x.label)}</span></button>
         ))}
       </div>
+      {open && <StartSheet kind={open} onClose={() => setOpen(null)} />}
     </section>
   );
 }
@@ -1183,7 +1182,7 @@ function FactRow({ f }: { f: Fact }) {
  *  It reads as soon as something lands (no button), shows each change as old to new with the words it came from, and
  *  one tap applies them all. Read in the browser (src/intakeParse.ts): nothing pasted here is sent anywhere. */
 function FactImport() {
-  const { b, lang, ws, editFact } = useApp();
+  const { b, lang, ws, editFact, upload } = useApp();
   const zh = lang === "zh";
   const [text, setText] = useState("");
   const [note, setNote] = useState<Bi | null>(null);
@@ -1195,16 +1194,21 @@ function FactImport() {
   // a link to a Google Doc has no words in it: its text has to be pasted, since the doc is private to its owner
   const docLink = /^\s*https?:\/\/docs\.google\.com\/\S+\s*$/.test(text);
   const files = async (fs: File[]) => {
-    let all = "", blank = 0;
+    let all = "";
+    const unread: File[] = [];
     for (const f of fs) {
       try {
-        if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) { const { pdfText } = await import("./forms/render"); const tx = await pdfText(new Uint8Array(await f.arrayBuffer())); if (tx.trim()) all += tx + "\n"; else blank++; }
+        if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) { const { pdfText } = await import("./forms/render"); const tx = await pdfText(new Uint8Array(await f.arrayBuffer())); if (tx.trim()) all += tx + "\n"; else unread.push(f); }
         else if (/^text\//.test(f.type) || /\.(txt|eml|md|csv)$/i.test(f.name)) all += (await f.text()) + "\n";
-        else blank++;
-      } catch { blank++; }
+        else unread.push(f);
+      } catch (e) { console.warn("Business facts: couldn't read", f.name, e); unread.push(f); }   // never silent: "a scan or a photo" once hid a reader that had failed
     }
     if (all.trim()) setText(all.trim());
-    setNote(blank ? B(all.trim() ? "One file had no words I could read here (a scan or a photo)." : "No words I could read in that file (a scan or a photo). Add it under Documents and Odelia reads it.", all.trim() ? "有一个文件没有可读取的文字（扫描件或照片）。" : "该文件没有可读取的文字（扫描件或照片）。请添加到“文件”，Odelia 会读取。") : null);
+    // A file with no words to read here (a scan, a photo) is never handed back: it goes to Documents itself, where
+    // Odelia reads it. Before 2026-12-03 the note told the person to go and add it there.
+    if (unread.length) upload("", "", unread);
+    setNote(unread.length ? B(unread.length > 1 ? `${unread.length} files had no words I could read here (scans or photos), so they are going to Documents, where Odelia reads them.` : "No words I could read in that file here (a scan or a photo), so it is going to Documents, where Odelia reads it.",
+      unread.length > 1 ? `有 ${unread.length} 个文件在这里读不出文字（扫描件或照片），已转存到“文件”，由 Odelia 读取。` : "这个文件在这里读不出文字（扫描件或照片），已转存到“文件”，由 Odelia 读取。") : null);
   };
   // paste anywhere on the page, not only in the box
   useEffect(() => {
@@ -1230,10 +1234,10 @@ function FactImport() {
       <textarea rows={2} value={text} onChange={e => { setNote(null); setText(e.target.value); }}
         onPaste={e => { const fs = Array.from(e.clipboardData.files); if (fs.length) { e.preventDefault(); void files(fs); } }}
         placeholder={zh ? "粘贴邮件、政府来函或 Google 文档的文字，或把 PDF 拖到这里" : "Paste an email, a government letter or a Google Doc's text, or drop a PDF here"} aria-label={zh ? "粘贴或拖入资料" : "Paste or drop anything"} />
-      <input ref={pick} type="file" hidden multiple accept="application/pdf,text/plain,.eml,.txt" onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; void files(fs); }} />
+      <input ref={pick} type="file" hidden multiple accept="application/pdf,text/plain,.eml,.txt,image/*" onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; void files(fs); }} />
       <div className="fact-imp-act">
         {offers.length > 1 && <button type="button" className="pill primary sm" onClick={applyAll}>{zh ? `更新这 ${offers.length} 项` : `Update all ${offers.length}`}</button>}
-        {!offers.length && <button type="button" className="lnk" onClick={() => pick.current?.click()}>{zh ? "选择 PDF" : "Choose a PDF"}</button>}
+        {!offers.length && <button type="button" className="lnk" onClick={() => pick.current?.click()}>{zh ? "选择文件" : "Choose a file"}</button>}
         {docLink ? <small>{zh ? "这是一个链接，里面没有文字。请打开文档，全选并复制，再粘贴到这里。" : "That's a link, with no words in it. Open the doc, select all, copy, and paste its text here."}</small>
           : note ? <small>{b(note)}</small>
           : got && !offers.length ? <small>{zh ? "没有可更新的内容。" : "Nothing new to update."}</small>

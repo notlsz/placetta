@@ -99,6 +99,10 @@ group("IndexNow key and a real 404", () => {
   check("404.html exists and is noindex", /<meta name="robots" content="noindex/.test(nf));
   const v = JSON.parse(read("vercel.json"));
   check("no catch-all rewrite turns missing pages into 200s", !(v.rewrites ?? []).some(r => /^\/(\(\.\*\)|:path\*|\*)$/.test(r.source)), (v.rewrites ?? []).map(r => r.source));
+  // 2026-12-03: 60 of the day's 100 Vercel builds were previews of side branches, and a fix for a broken upload waited
+  // behind them. Only main builds; a branch whose name has a slash is matched by "**" (docs/LESSONS.md).
+  const de = v.git?.deploymentEnabled ?? {};
+  check("only main is built by Vercel: every other branch is off", de["*"] === false && de["**"] === false && de.main === true && Object.entries(de).every(([k, on]) => k === "main" || on === false), de);
   check("help articles are real files, not only a rewrite", readdirSync("site/help").some(f => statSync("site/help/" + f).isDirectory()));
 });
 

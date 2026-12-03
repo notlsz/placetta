@@ -37,9 +37,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   English section answered "404" on 2026-12-03, last seen 2026-12-01). Answering 404 since 2026-12-01 and last seen
   in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
   PDF, Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
-- `npm run test:accuracy` is red on main (6 checks: the fail-closed sweep on `arc-building`, the two "120 days on"
-  checks, the aged-out seller's permit answer, the FDA renewal answer, 4 proof rows) and no CI job runs it. It was red
-  before this run and is not in the walk. Fix it, then put it in CI so it can't go red unseen again.
+- `npm run test:accuracy`: the 6 red checks are fixed (2026-12-03) and 38 hold. It still exits 1 on 14 "below target" lines of the gold cases (the employer-registration and MoCRA lines read on a newer address than the case names; Paris's two EU deforestation facts missing), so it is not in CI yet. Clear those, then add it.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
 - Every country works; about 140 are not verified (docs/WORLD.md). Widening the walk now also means: take a country
@@ -73,6 +71,25 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   doesn't, "bar" as alcohol, and governments' own domain namespaces. Not done: a live research case (no model or
   web research here), Hong Kong's food factory licence as its own row (the plan can't tell a takeaway counter from a
   cafe), official hosts for governments with no namespace (Iceland, Liechtenstein, Andorra).
+- 2026-12-03 (founder: "build an ai agent ... adjacent industries ... only metric is purchases"): Odelia finds
+  customers. The flow: `find_customers` (who meets this business's buyer first, ordered by what has sold), search and
+  open each business's own page, `save_leads` (a business, the fact, its page), `draft_message` with `lead_id` (waits
+  for the owner), follow-ups on dates, `update_lead` to won with the amount. `npm run test:leads` walks it (190
+  checks) and the nightly walk runs it. Limits: she finds leads with web search, so a search she can't run (an account
+  with research off) returns the plan and no leads; city permit lists are read through search, not a direct feed yet;
+  nothing proves it in use until a real business records a sale.
+- 2026-12-03: form lines are data now (`src/forms/lines.json`, typed by `lines.ts`). To change what a form asks or
+  where it goes: edit `research/lines/b*.json`, run `python3 scripts/build-lines.py`, commit both. CI fails when they
+  differ. The three Texas forms fixed by hand on the last nightly run are now in the research (b4.json).
+- 2026-12-04 (founder: "pulling up the exact document and starting to fill it after users tell her they want one ...
+  nobody wants to talk to another chatgpt"): the four starts on Home no longer open a chat. Get a visa, Trademark and
+  Renew each open a pick (`src/StartSheet.tsx`); the application exists the moment the person chooses, on the agency's
+  own form, filled from the records by `src/start.ts` with no model call, and opens on the lines still to give. Form
+  I-129 is in the library line by line (`src/forms/visa.ts`, Parts 1 to 5 read from USCIS's own copy) for H-1B, L-1 and
+  O-1. `npm run test:start` (89 checks) walks every work route in the library. Not done by this: the classification
+  supplements to I-129 (H, L, O and P) are a document Placetta prepares, not lines in the library yet; routes outside
+  those three open with the employer's lines and the route's official page, not the country's own form; nothing
+  fills USCIS's PDF itself yet.
 - 2026-12-03: sign-up asks less. Its last screen skips any of the three answers it already has (typed on the first screen, pasted or read from a document) and shows them as chips; a business that sells a service (salon, barber, gym, laundromat) gets two yes-or-no questions instead of six. Every process, its steps and its floor: docs/STEPS.md. `test:abroad` 24 of 24.
 - 2026-12-03 (founder: "visas for all countries worldwide, licenses across all jurisdictions, ... wuhan"): measured
   first. 151 countries were planned as the United States, 200 could not start an account, a visa question about 138
@@ -104,3 +121,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - 2026-12-03: first walk. 69 of 69 licences Odelia can take reached the decision. Fixed: applications abroad given US
   lines; San José's build-out permit address refused by her own check; no renewal watch when the agency's rule can't
   be dated (she asks for the date on the licence).
+- 2026-12-03: asking Odelia from a page. Every button that handed her work (and the dock's composer) opened the chat, on a
+  phone by leaving the page. Now she answers on the page you asked from, in a card over its composer
+  (src/OdeliaHere.tsx); the chat opens only from its own link or "Open in chat", and still keeps the whole thread.
+  fit-check's sign-in brought up to today's onboarding (age check, yes-or-no questions, Go to my plan), which had
+  been skipping every signed-in state; test:crash opens the chat first, since that is what it tests.

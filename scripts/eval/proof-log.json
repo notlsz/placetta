@@ -5203,12 +5203,12 @@
  {
   "id": "za-vat",
   "read": "https://www.sars.gov.za/types-of-tax/value-added-tax/register-for-vat/",
-  "quote": "compulsory for a person to register for VAT if the value of taxable supplies made or to be made, is in excess of R2.3 million",
+  "quote": "register for VAT if the value of taxable supplies made or to be made, is in excess of R2.3 million",
   "checked": "2026-12-03",
   "method": "curl",
   "found": true,
   "sha256": "2f4b718ef90bb47a",
-  "context": " be made does not exceed r120 000 in any consecutive period of 12 months. it is compulsory for a person to register for vat if the value of taxable supplies made or to be made, is in excess of r2.3 million in any consecutive 12 month period. voluntary registration is possible under ce"
+  "context": "20 000 in any consecutive period of 12 months. it is compulsory for a person to register for vat if the value of taxable supplies made or to be made, is in excess of r2.3 million in any consecutive 12 month period. voluntary registration is possible under ce"
  },
  {
   "id": "at-finanzamt",
@@ -6353,12 +6353,12 @@
  {
   "id": "nz-company",
   "read": "https://companies-register.companiesoffice.govt.nz/help-centre/starting-a-company/incorporating-a-company/",
-  "quote": "Before you start an application to incorporate a New Zealand company with the Companies Office, you must create an online account and reserve a company name",
+  "quote": "you must create an online account and reserve a company name",
   "checked": "2026-12-03",
   "method": "curl",
   "found": true,
   "sha256": "de4c296b2f855a23",
-  "context": "pany incorporating a company registering your company with the companies office before you start an application to incorporate a new zealand company with the companies office, you must create an online account and reserve a company name. timeframe for completing your incorporation once you have reserved a company n"
+  "context": " an application to incorporate a new zealand company with the companies office, you must create an online account and reserve a company name. timeframe for completing your incorporation once you have reserved a company n"
  },
  {
   "id": "nz-gst",
@@ -7298,12 +7298,12 @@
  {
   "id": "ut-udaf-manufactured-plan",
   "read": "https://ag.utah.gov/regulatory-services/manufactured-food/manufactured-food-establishment-registration/",
-  "quote": "All prospective, converted, remodeled food establishments, or changes of ownership must complete and submit a plan review application at least thirty (30) calendar days prior to operating.",
+  "quote": "must complete and submit a plan review application at least thirty (30) calendar days prior to operating.",
   "checked": "2026-12-03",
   "method": "curl",
   "found": true,
-  "sha256": "1c56d6798c5feebe",
-  "context": " here. (opens in a new tab) starting a manufactured food establishment business all prospective, converted, remodeled food establishments, or changes of ownership must complete and submit a plan review application at least thirty (30) calendar days prior to operating. additional requirements may apply to specific businesses, products, or processe"
+  "sha256": "41ed4369f951ae1b",
+  "context": " prospective, converted, remodeled food establishments, or changes of ownership must complete and submit a plan review application at least thirty (30) calendar days prior to operating. additional requirements may apply to specific businesses, products, or processe"
  },
  {
   "id": "ut-udaf-manufactured",
@@ -10409,6 +10409,16 @@
   "found": true,
   "sha256": "daa39a0f33d3a982",
   "context": "ration*/continuance/domestication.......................................$100.00 certificate of authority........................................................................................$150.00 reinstatement for tax*........................................................."
+ },
+ {
+  "id": "renews:fda-ffr",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.230",
+  "quote": "during the period beginning on October 1 and ending on December 31 of each even-numbered year",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca78df8832f8428d",
+  "context": "ion renewal containing the information required under § 1.232 every other year, during the period beginning on october 1 and ending on december 31 of each even-numbered year. you may authorize an individual to renew a facility's registration on your beh"
  },
  {
   "id": "renews:ca-bhgs-retail",
@@ -17369,6 +17379,16 @@
   "found": true,
   "sha256": "d394731ec96230e2",
   "context": "ates, unless your facility qualifies for one of the exemptions in § 1.226. ( b) if you are an owner, operator, or agent in charge of a domestic facility, you must register your facility whether or not the food from the facility enters interstate commerce. ( c) if you are the owner, operator, or agent in charge of a facility, you may "
+ },
+ {
+  "id": "major:us-fda-food:more1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.230",
+  "quote": "during the period beginning on October 1 and ending on December 31 of each even-numbered year",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca78df8832f8428d",
+  "context": "ion renewal containing the information required under § 1.232 every other year, during the period beginning on october 1 and ending on december 31 of each even-numbered year. you may authorize an individual to renew a facility's registration on your beh"
  },
  {
   "id": "major:us-dea",

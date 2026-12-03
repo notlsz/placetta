@@ -7,7 +7,7 @@
 
 import type { Tool } from "./live";
 
-export type Group = "stores" | "inspections" | "documents" | "mail" | "routines" | "spending";
+export type Group = "stores" | "inspections" | "documents" | "mail" | "routines" | "spending" | "customers";
 export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegExp }> = {
   stores: {
     tools: ["add_store", "update_store", "remove_store", "replicate_store", "split_job", "plan_markets", "connected_locations", "company_profile"],
@@ -39,6 +39,12 @@ export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegE
     tools: ["request_purchase", "set_budgets", "get_income", "get_sales", "get_staff"],
     about: "buy something, spending budgets, income, sales and staff from the connected books and POS",
     words: /\b(buy|purchase|pay(ment)?|spend\w*|budgets?|income|sales|revenue|profit|staff|employees?|payroll|quickbooks|square|toast|pos)\b|购买|付款|支付|预算|收入|销售|营业额|员工|工资/i,
+  },
+  // finding customers for the business (src/leadgen): the plan, the saved leads and what each turned into
+  customers: {
+    tools: ["find_customers", "save_leads", "update_lead"],
+    about: "find customers for the business: who meets its buyer first, the leads saved, and which became sales",
+    words: /\b(leads?|customers?|clients?|prospects?|buyers?|sales|sell(ing)? (more|to)|more (business|orders)|referr\w*|partners?|outreach|wholesale accounts?|grow(th|ing)? (the|my|our) business)\b|线索|客户|客源|获客|拓客|销售|买家|订单|转介绍|合作伙伴/i,
   },
 };
 const IN_GROUP = new Map<string, Group>(Object.entries(GROUPS).flatMap(([g, x]) => x.tools.map(t => [t, g as Group] as const)));

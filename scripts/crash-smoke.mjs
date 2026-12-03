@@ -88,6 +88,10 @@ async function check(browser, screen) {
   await blank("on load");
   // the first-run walkthrough, if it shows, is set aside
   for (let i = 0; i < 3; i++) { const s = page.getByRole("button", { name: /^(Skip|Skip tour|跳过)$/ }).first(); if (await s.isVisible().catch(() => false)) { await s.click(); await page.waitForTimeout(300); } else break; }
+  // Dec 3: an ask from a page is answered on that page now (src/OdeliaHere.tsx), so the chat is opened first: this test
+  // is about the chat's thread of live bots, and each message has to stay on screen to be checked at the end
+  const toChat = page.locator('a[href$="/app/odelia"]').first();
+  if (await toChat.isVisible().catch(() => false)) { await toChat.click(); await page.waitForTimeout(800); }
   const box = page.getByPlaceholder(/Ask Odelia/).first();
   await box.waitFor({ state: "visible", timeout: 10000 });
   let poked = 0, canvases = 0;
@@ -113,6 +117,30 @@ async function check(browser, screen) {
   return { problems, poked, canvases };
 }
 
+/* Business facts reads a PDF (2026-12-03). The reader threw on every PDF once it had read it (a call pdf.js no longer
+   has), the page caught it and said "a scan or a photo", and no test opened a PDF in a browser. This drops a real one:
+   a Chinese letter that names a standard character map, the kind that also needs the maps the build ships. */
+async function facts(browser, viewport) {
+  const problems = [];
+  const ctx = await browser.newContext({ viewport, locale: "en-US" });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  await page.goto(BASE);
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "settings/facts"); dispatchEvent(new PopStateEvent("popstate")); });
+  const input = page.locator(".fact-imp input[type=file]");
+  await input.waitFor({ state: "attached", timeout: 10000 }).catch(() => problems.push("Business facts has no file box"));
+  if (!problems.length) {
+    await input.setInputFiles(join(ROOT, "scripts/fixtures/cjk-standard-cmap.pdf"));
+    const read = await page.waitForFunction(() => /Legal name: Qingchuan Tea LLC/.test(document.querySelector(".fact-imp textarea")?.value ?? ""), null, { timeout: 15000 }).then(() => true, () => false);
+    const got = await page.evaluate(() => ({ text: document.querySelector(".fact-imp textarea")?.value ?? "", note: document.querySelector(".fact-imp-act small")?.textContent ?? "" }));
+    if (!read) problems.push(`the PDF's words were not read (the page said: "${got.note}")`);
+    else if (!got.text.includes("快哉客户介绍")) problems.push("the PDF's English was read but not its Chinese (the character maps didn't load)");
+  }
+  await ctx.close();
+  return problems;
+}
+
 const browser = await chromium.launch();
 let failed = 0;
 for (let run = 1; run <= RUNS; run++) {
@@ -122,6 +150,11 @@ for (let run = 1; run <= RUNS; run++) {
     if (!ok) failed++;
     console.log(`${RUNS > 1 ? `run ${run}  ` : ""}${ok ? "ok  " : "FAIL"}  ${s.name}: ${r.canvases} canvas, ${r.poked} pokes${ok ? "" : "\n      " + [...new Set(r.problems)].slice(0, 8).join("\n      ")}`);
   }
+}
+for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
+  const problems = await facts(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Business facts reads a PDF, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 await browser.close();
 console.log(failed ? `\ntest:crash FAILED (${failed})` : "\ntest:crash: no error and no blank page");

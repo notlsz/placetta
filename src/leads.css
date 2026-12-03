@@ -1,0 +1,71 @@
+/* Leads (src/Leads.tsx): sales first, then what to do today, then every lead with its reason and its source. Plain text
+   on the page: no tiles, no rules between rows, the stage choice on each row's first line. */
+
+.leads-page { display: flex; flex-direction: column; min-width: 0; max-width: 860px; }
+.ld-sub { margin: 4px 0 20px; max-width: 62ch; font-size: 15px; line-height: 23px; color: var(--ink2); }
+.ld-h { margin: 28px 0 8px; font-family: var(--serif); font-size: 20px; line-height: 26px; font-weight: 500; color: var(--ink); text-wrap: balance; }
+.ld-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.ld-head .lnk { display: inline-flex; align-items: center; gap: 4px; margin-top: 28px; font-size: 13.5px; white-space: nowrap; }
+.ld-head .lnk svg { width: 12px; height: 12px; }
+.ld-fine { margin: 20px 0 0; font-size: 13px; line-height: 19px; color: var(--ink3); }
+
+/* the score: numbers and their words on one baseline, the sales first and largest */
+.ld-score { list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px; margin: 4px 0 0; padding: 0; }
+.ld-score li { display: inline-flex; align-items: baseline; gap: 7px; min-width: 0; font-size: 14px; line-height: 34px; color: var(--ink2); }
+.ld-score b { font-size: 17px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ld-score .won b { font-family: var(--serif); font-size: 28px; font-weight: 500; }
+
+/* what to do today */
+.ld-due { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ld-due li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 6px 0; }
+.ld-due-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ld-due-tx b { font-size: 15px; font-weight: 500; line-height: 21px; overflow-wrap: anywhere; }
+.ld-due-tx small { font-size: 13.5px; line-height: 19px; color: var(--ink2); }
+.ld-due .pill { flex: none; }
+
+/* every lead */
+.ld-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ld { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; align-items: start; padding: 12px 0; }
+.ld-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ld-main p { margin: 0; }
+.ld-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 34px; }
+.ld-name b { font-size: 15px; font-weight: 500; line-height: 34px; overflow-wrap: anywhere; }
+.ld-name b a { color: inherit; text-decoration: none; }
+.ld-name b a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.ld-name span { font-size: 13px; color: var(--ink3); }
+.ld-why { max-width: 66ch; font-size: 14px; line-height: 21px; color: var(--ink2); overflow-wrap: anywhere; }
+.ld-why a { margin-left: 4px; font-size: 13px; color: var(--blue-ink); text-decoration: none; white-space: nowrap; }
+.ld-why a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ld-contact { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13.5px; line-height: 20px; color: var(--ink2); }
+.ld-contact .sel-all { user-select: all; overflow-wrap: anywhere; }
+.ld-won { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+.ld-lost { font-size: 13.5px; color: var(--ink3); }
+.ld-side { display: flex; align-items: center; min-height: 34px; }
+.ld-closed { font-size: 13px; color: var(--ink3); white-space: nowrap; }
+.ld.s-lost .ld-name b, .ld.s-lost .ld-why { color: var(--ink3); }
+.ld-win { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 6px; }
+.ld-win label { font-size: 13.5px; color: var(--ink2); }
+.ld-win input { width: 120px; height: 34px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .12); font: inherit; font-size: 14px; color: var(--ink); }
+.ld-win input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.leads-page > .lnk.more { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 13.5px; }
+.leads-page > .lnk.more svg { width: 12px; height: 12px; }
+
+/* before the first lead: who meets the buyer first */
+.ld-buyer { display: flex; flex-direction: column; gap: 2px; margin: 0 0 6px; font-size: 14px; line-height: 21px; color: var(--ink2); }
+.ld-plan { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.ld-plan li { display: flex; flex-direction: column; gap: 2px; max-width: 66ch; }
+.ld-plan b { font-size: 15px; font-weight: 500; line-height: 22px; }
+.ld-plan span { font-size: 14px; line-height: 21px; color: var(--ink2); }
+.ld-plan small { font-size: 13.5px; line-height: 20px; color: var(--ink3); }
+.ld-go { align-self: flex-start; margin-top: 24px; }
+
+@media (max-width: 640px) {
+  .ld-score { gap: 0 20px; }
+  .ld-score .won { flex-basis: 100%; }
+  .ld { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .ld-side { min-height: 0; }
+  .ld-due li { align-items: flex-start; flex-direction: column; gap: 8px; padding: 10px 0; }
+  .ld-head .lnk { margin-top: 0; }
+  .ld-head { align-items: center; margin-top: 28px; }
+  .ld-head .ld-h { margin-top: 0; }
+}

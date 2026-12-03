@@ -8,6 +8,7 @@ import type { Cite } from "../sources";
 import { ADVISER_RULES, VISAS, type VisaProof, type VisaRoute } from "./routes";
 import { WORLD_COUNTRIES } from "./countries";
 import { anyCountry } from "../geo/allCountries";
+import { I129_ID } from "../forms/visa";
 
 /** Countries the forms library doesn't name (it has no filings there yet) but a visa route here covers. */
 const MORE_COUNTRIES: { code: string; en: string; zh: string; names: RegExp }[] = [
@@ -120,7 +121,10 @@ export function handling(country: string, today: string): Handling {
  *  the approval and the handoff. */
 export function caseSteps(x: VisaOption, to: string, today: string): { steps: string[]; done: string[]; handled_by: Handling["by"]; partner?: string } {
   const v = x.route, h = handling(to, today);
-  const steps = [`Confirm the route fits: ${v.who.en}`, `Employer's part: ${v.employer.en}`, ...x.facts.map(f => `Check: ${f.says.en}`),
+  // the route's own document is in the forms library line by line: she opens it and fills it before she says anything
+  // (the founder, 2026-12-03: "pulling up the exact document and starting to fill it after users tell her they want one")
+  const onForm = /^us-(h1b|l1|o1)$/.test(v.id) ? [`Prepare it now, before asking anything: prepare_application with official_form_id "${I129_ID}" (Form I-129). It fills from the business's records; then ask only for the lines still empty, all at once, and for the passport page and the job offer to read the rest from. Identity numbers are "By hand"`] : [];
+  const steps = [...onForm, `Confirm the route fits: ${v.who.en}`, `Employer's part: ${v.employer.en}`, ...x.facts.map(f => `Check: ${f.says.en}`),
     `Collect the documents the source lists (${v.url}) from the company and the employee; passport and ID numbers are written by the person, never typed into chat`,
     ...(h.by === "partner" ? ["Send the packet to the licensed immigration partner for advice and filing (after the person approves the handoff)"] : ["Put the application up for the person's approval; the employer or the worker files it"]),
     "Record the receipt, then the decision, and put the permit's end date on Deadlines"];

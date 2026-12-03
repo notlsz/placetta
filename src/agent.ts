@@ -607,7 +607,7 @@ const SCRIPTS: { match: { test(q: string): boolean }; plan: (ctx: Context, text:
     B("What do you need, and in which country? For example: tapioca pearls in Taiwan, or paper cups in Vietnam.", "您需要什么？在哪个国家？例如：台湾的珍珠粉圆，或越南的纸杯。"),
     B("In your account I search the web and give you a short list, each with the company's own website and what I couldn't confirm. This sample workspace has no web search, so I won't name a company here.", "在您的账户中，我会联网搜索并给出一份短名单，每家附其官网，并说明我未能确认的内容。此示例空间不能联网，所以这里不会列出任何公司。"),
   ] } }) },
-  { match: { test: (q: string) => !!majorAnswer(q) }, plan: (_ctx, text) => ({ steps: [S("searching", "Reading the regulation", "查阅法规原文")], reply: { text: majorAnswer(text)!.texts } }) },
+  { match: { test: (q: string) => !!majorAnswer(q) }, plan: (_ctx, text) => ({ steps: [S("searching", "Reading the regulation", "查阅法规原文")], reply: (() => { const m = majorAnswer(text)!; return { text: m.texts, sources: m.sources }; })() }) },
   { match: /\b(what'?s|what is|anything|what'?s coming) due\b|\bdue (this|next) (week|month)\b|\bupcoming deadlines?\b|(本周|这周|下周|最近)[^。？?]{0,6}到期|有什么到期/i, plan: due },
   { match: /statement|biennial|llc-12|信息声明|申报/i, plan: prepareSoi },
   { match: /changed|county plan check|rule|notice|变化|规定|通知/i, plan: ruleChange },
@@ -624,7 +624,8 @@ function visa(text: string): Plan {
   const v = named ? visaAnswer(text, { today: nowIso().slice(0, 10) }) : null;
   if (v) return {
     steps: [S("searching", "Reading the government's own page", "查阅政府官方页面"), S("composing", "Writing what it says", "写出其中的规定")],
-    reply: { text: v.texts },
+    // the sentences it rests on travel with the answer (2026-12-03: the sample's answer stated them and dropped the sources)
+    reply: { text: v.texts, sources: v.sources },
   };
   const visit = purposeOf(text) === "visit";
   return {

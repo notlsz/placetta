@@ -1,0 +1,1515 @@
+{
+ "trades": [
+  {
+   "id": "furniture",
+   "name": {
+    "en": "Furniture and home furnishings",
+    "zh": "家具与家居"
+   },
+   "buyer": {
+    "en": "Households moving in or remodelling, and businesses furnishing a space",
+    "zh": "搬家或装修的家庭，以及要布置空间的商家"
+   },
+   "moment": {
+    "en": "The weeks after a home closes, a build finishes or a lease is signed",
+    "zh": "房屋过户、工程完工或租约签订后的几周"
+   },
+   "adjacent": [
+    "interior-designers",
+    "home-builders",
+    "remodelers",
+    "real-estate-agents",
+    "home-stagers",
+    "short-term-rentals",
+    "apartments",
+    "movers"
+   ],
+   "signals": [
+    "building-permits",
+    "lease-up",
+    "new-business"
+   ]
+  },
+  {
+   "id": "restaurant",
+   "name": {
+    "en": "Restaurant",
+    "zh": "餐厅"
+   },
+   "buyer": {
+    "en": "Diners nearby, and anyone ordering for a group",
+    "zh": "附近的食客，以及为团体订餐的人"
+   },
+   "moment": {
+    "en": "A team lunch, a banquet, an event, or the first week in a new neighbourhood",
+    "zh": "团队午餐、宴请、活动，或刚搬到附近的第一周"
+   },
+   "adjacent": [
+    "offices",
+    "event-planners",
+    "associations",
+    "hotels",
+    "tour-operators",
+    "apartments"
+   ],
+   "signals": [
+    "events",
+    "lease-up",
+    "new-business"
+   ]
+  },
+  {
+   "id": "hot-pot",
+   "name": {
+    "en": "Hot pot",
+    "zh": "火锅"
+   },
+   "buyer": {
+    "en": "Groups: friends, teams and families at one table",
+    "zh": "成群的客人：朋友、团队和家庭围一桌"
+   },
+   "moment": {
+    "en": "A birthday, a team dinner, a welcome or a farewell",
+    "zh": "生日、团建、迎新或送别"
+   },
+   "adjacent": [
+    "associations",
+    "offices",
+    "tour-operators",
+    "hotels",
+    "entertainment"
+   ],
+   "signals": [
+    "events",
+    "lease-up"
+   ]
+  },
+  {
+   "id": "milk-tea",
+   "name": {
+    "en": "Milk tea and drinks",
+    "zh": "奶茶与饮品"
+   },
+   "buyer": {
+    "en": "Students and workers nearby, and anyone ordering for an event",
+    "zh": "附近的学生和上班族，以及为活动订饮品的人"
+   },
+   "moment": {
+    "en": "After school, the afternoon break, a club event or a fundraiser",
+    "zh": "放学后、下午茶、社团活动或筹款日"
+   },
+   "adjacent": [
+    "student-groups",
+    "tutoring",
+    "offices",
+    "event-planners",
+    "schools"
+   ],
+   "signals": [
+    "events",
+    "lease-up"
+   ]
+  },
+  {
+   "id": "bakery",
+   "name": {
+    "en": "Bakery and cafe",
+    "zh": "烘焙与咖啡"
+   },
+   "buyer": {
+    "en": "Walk-in customers, anyone ordering a cake for a date, and businesses that resell",
+    "zh": "到店顾客、为某个日子订蛋糕的人，以及转售的商家"
+   },
+   "moment": {
+    "en": "A wedding, a birthday, a meeting, or a cafe's daily order",
+    "zh": "婚礼、生日、会议，或咖啡店的每日订货"
+   },
+   "adjacent": [
+    "cafes-grocers",
+    "wedding-venues",
+    "event-planners",
+    "offices",
+    "schools",
+    "hotels"
+   ],
+   "signals": [
+    "restaurant-openings",
+    "events"
+   ]
+  },
+  {
+   "id": "salon",
+   "name": {
+    "en": "Salon and beauty",
+    "zh": "美容美甲"
+   },
+   "buyer": {
+    "en": "People nearby, before a date that matters",
+    "zh": "附近的顾客，尤其在重要日子之前"
+   },
+   "moment": {
+    "en": "A wedding, a prom, a holiday, a trip, or a new job",
+    "zh": "婚礼、毕业舞会、节日、旅行或新工作"
+   },
+   "adjacent": [
+    "bridal",
+    "other-salons",
+    "hotels",
+    "apartments",
+    "employers"
+   ],
+   "signals": [
+    "events",
+    "lease-up"
+   ]
+  },
+  {
+   "id": "grocery",
+   "name": {
+    "en": "Grocery and market",
+    "zh": "超市与生鲜"
+   },
+   "buyer": {
+    "en": "Households nearby, and kitchens that buy every week",
+    "zh": "附近的家庭，以及每周采购的后厨"
+   },
+   "moment": {
+    "en": "The weekly shop, a holiday table, or a kitchen's standing order",
+    "zh": "每周采买、节日备菜，或后厨的固定订单"
+   },
+   "adjacent": [
+    "kitchens",
+    "meal-programs",
+    "associations",
+    "apartments",
+    "offices"
+   ],
+   "signals": [
+    "restaurant-openings",
+    "lease-up",
+    "events"
+   ]
+  },
+  {
+   "id": "toys-gifts",
+   "name": {
+    "en": "Toys, gifts and lifestyle retail",
+    "zh": "玩具、礼品与生活方式零售"
+   },
+   "buyer": {
+    "en": "Parents and gift buyers, and anyone buying for a room of children",
+    "zh": "家长和送礼的人，以及为整班孩子采购的人"
+   },
+   "moment": {
+    "en": "A birthday, a holiday, the start of a school term",
+    "zh": "生日、节日、开学"
+   },
+   "adjacent": [
+    "schools",
+    "party-venues",
+    "pediatric",
+    "stockists",
+    "corporate-gifting",
+    "creators"
+   ],
+   "signals": [
+    "events",
+    "new-business"
+   ]
+  },
+  {
+   "id": "wholesale",
+   "name": {
+    "en": "Import, wholesale and distribution",
+    "zh": "进口、批发与分销"
+   },
+   "buyer": {
+    "en": "Shops and kitchens that reorder",
+    "zh": "会反复补货的店铺和后厨"
+   },
+   "moment": {
+    "en": "The weeks before a store or restaurant opens, and every reorder after",
+    "zh": "门店或餐厅开业前的几周，以及之后的每次补货"
+   },
+   "adjacent": [
+    "openings",
+    "franchise-operators",
+    "equipment-dealers",
+    "commercial-brokers",
+    "stockists"
+   ],
+   "signals": [
+    "restaurant-openings",
+    "new-business",
+    "building-permits"
+   ]
+  },
+  {
+   "id": "ecommerce",
+   "name": {
+    "en": "Online store and consumer brand",
+    "zh": "网店与消费品牌"
+   },
+   "buyer": {
+    "en": "Shoppers online, and businesses that buy in bulk or resell",
+    "zh": "线上顾客，以及批量采购或转售的商家"
+   },
+   "moment": {
+    "en": "A gift season, a creator's recommendation, or a shop's reorder",
+    "zh": "送礼季、博主推荐，或店铺补货"
+   },
+   "adjacent": [
+    "stockists",
+    "creators",
+    "corporate-gifting",
+    "complementary-brands",
+    "subscription-boxes"
+   ],
+   "signals": [
+    "events"
+   ]
+  },
+  {
+   "id": "contractor",
+   "name": {
+    "en": "Contractor and home services",
+    "zh": "承包与家庭服务"
+   },
+   "buyer": {
+    "en": "Owners and managers of buildings that need work",
+    "zh": "需要施工的房屋业主和物业管理方"
+   },
+   "moment": {
+    "en": "A sale, a failed inspection, a new tenant, or damage",
+    "zh": "房屋交易、检查未通过、新租户入驻，或发生损坏"
+   },
+   "adjacent": [
+    "property-managers",
+    "general-contractors",
+    "agents-inspectors",
+    "designers-architects"
+   ],
+   "signals": [
+    "building-permits",
+    "lease-up",
+    "new-business"
+   ]
+  },
+  {
+   "id": "services",
+   "name": {
+    "en": "Services to other businesses",
+    "zh": "面向企业的服务"
+   },
+   "buyer": {
+    "en": "Businesses at a moment of change",
+    "zh": "正处在变化节点的企业"
+   },
+   "moment": {
+    "en": "A new company, a new location, a new hire in charge, or a new rule",
+    "zh": "新公司、新门店、新负责人上任，或新规出台"
+   },
+   "adjacent": [
+    "advisors",
+    "coworking",
+    "new-companies"
+   ],
+   "signals": [
+    "new-business",
+    "building-permits"
+   ]
+  }
+ ],
+ "general": {
+  "id": "general",
+  "name": {
+   "en": "Any business",
+   "zh": "任何业务"
+  },
+  "buyer": {
+   "en": "Whoever pays you today",
+   "zh": "今天付钱给您的人"
+  },
+  "moment": {
+   "en": "The event that comes right before they need you",
+   "zh": "他们需要您之前刚发生的那件事"
+  },
+  "adjacent": [
+   "before-you",
+   "bulk-buyers",
+   "stockists"
+  ],
+  "signals": [
+   "new-business",
+   "lease-up",
+   "events"
+  ]
+ },
+ "kinds": {
+  "interior-designers": {
+   "role": "partner",
+   "heat": 3,
+   "name": {
+    "en": "Interior designers",
+    "zh": "室内设计师"
+   },
+   "why": {
+    "en": "They choose the furniture for every project, and they have several open at once",
+    "zh": "每个项目的家具都由他们挑，而且同时有好几个项目"
+   },
+   "offer": {
+    "en": "A trade account: a designer price, samples, and someone who answers them the same day",
+    "zh": "设计师账户：设计师价、样品，以及当天回复的专人"
+   },
+   "find": {
+    "en": "Designers' own sites, and the member directories of the designers' and kitchen and bath associations",
+    "zh": "设计师官网，以及室内设计协会、厨卫协会的会员名录"
+   },
+   "search": [
+    "interior designer {city}",
+    "ASID {city} chapter find a designer",
+    "NKBA {city} chapter members"
+   ]
+  },
+  "home-builders": {
+   "role": "buyer",
+   "heat": 3,
+   "name": {
+    "en": "Home builders",
+    "zh": "住宅建筑商"
+   },
+   "why": {
+    "en": "They furnish model homes and can offer every buyer a move-in package",
+    "zh": "他们要布置样板房，还能给每位购房者提供入住套餐"
+   },
+   "offer": {
+    "en": "Model home furnishing at a contract price, and a move-in package their buyers get at closing",
+    "zh": "按合约价布置样板房，以及购房者过户时可享的入住套餐"
+   },
+   "find": {
+    "en": "Builders' own sites and the local home builders association's member list",
+    "zh": "建筑商官网和本地住宅建筑商协会的会员名录"
+   },
+   "search": [
+    "home builders {city} new communities",
+    "{city} home builders association members"
+   ]
+  },
+  "remodelers": {
+   "role": "partner",
+   "heat": 3,
+   "name": {
+    "en": "Remodelling and renovation contractors",
+    "zh": "装修和翻新承包商"
+   },
+   "why": {
+    "en": "A finished remodel is an empty room, and the owner asks the contractor where to buy",
+    "zh": "装修完就是一间空房，业主会问承包商去哪里买"
+   },
+   "offer": {
+    "en": "A referral fee or a client discount in their name, and delivery timed to their finish date",
+    "zh": "介绍费或以他们名义给客户的折扣，并按完工日期送货"
+   },
+   "find": {
+    "en": "The state contractor licence lookup and the contractors named on recent building permits",
+    "zh": "州承包商执照查询，以及近期建筑许可上列明的承包商"
+   },
+   "search": [
+    "home remodeling contractor {city}",
+    "{city} building permits issued open data residential alteration"
+   ]
+  },
+  "real-estate-agents": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Real estate agents and brokerages",
+    "zh": "房地产经纪人和经纪公司"
+   },
+   "why": {
+    "en": "They know every closing date before anyone else, and they give a closing gift",
+    "zh": "他们最早知道每个过户日期，而且会送过户礼"
+   },
+   "offer": {
+    "en": "A closing gift card in the agent's name, and a staging price for their listings",
+    "zh": "以经纪人名义赠送的过户礼品卡，以及房源布置的优惠价"
+   },
+   "find": {
+    "en": "Brokerage sites' agent pages and the local Realtor association's directory",
+    "zh": "经纪公司官网的经纪人页面和本地房地产经纪人协会名录"
+   },
+   "search": [
+    "real estate brokerage {city} agents",
+    "{city} association of realtors find a realtor"
+   ]
+  },
+  "home-stagers": {
+   "role": "buyer",
+   "heat": 2,
+   "name": {
+    "en": "Home stagers",
+    "zh": "房屋布置公司"
+   },
+   "why": {
+    "en": "They buy and replace furniture all year for the homes they stage",
+    "zh": "他们全年为所布置的房屋购买和更换家具"
+   },
+   "offer": {
+    "en": "A stager account with volume pricing and fast delivery",
+    "zh": "布置公司账户：批量价和快速送货"
+   },
+   "find": {
+    "en": "Stagers' own sites and the staging association's directory",
+    "zh": "布置公司官网和行业协会名录"
+   },
+   "search": [
+    "home staging company {city}"
+   ]
+  },
+  "short-term-rentals": {
+   "role": "buyer",
+   "heat": 2,
+   "name": {
+    "en": "Short-term rental and corporate housing operators",
+    "zh": "短租和企业住宿运营方"
+   },
+   "why": {
+    "en": "Every new unit is furnished from nothing, and they add units through the year",
+    "zh": "每套新房源都要从零布置，而且全年都在增加"
+   },
+   "offer": {
+    "en": "A whole-unit package at one price, delivered and set up in a day",
+    "zh": "整套一口价，一天内送货并安装到位"
+   },
+   "find": {
+    "en": "Property management companies that list furnished rentals on their own sites",
+    "zh": "在官网展示带家具房源的物业管理公司"
+   },
+   "search": [
+    "furnished rental management company {city}",
+    "corporate housing {city}"
+   ]
+  },
+  "apartments": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Apartment communities and property managers",
+    "zh": "公寓社区和物业管理公司"
+   },
+   "why": {
+    "en": "They welcome every new resident and are asked where to go on day one",
+    "zh": "他们迎接每一位新住户，入住第一天就会被问到去哪里买"
+   },
+   "offer": {
+    "en": "A resident offer for the welcome packet and one event in the lobby",
+    "zh": "放进入住礼包的住户优惠，以及在大堂办一次活动"
+   },
+   "find": {
+    "en": "The leasing offices of buildings near you, especially ones that just opened",
+    "zh": "附近楼盘的招租办公室，尤其是刚开盘的"
+   },
+   "search": [
+    "new apartments now leasing {city}",
+    "apartment community {city} leasing office",
+    "property management company {city}"
+   ]
+  },
+  "movers": {
+   "role": "partner",
+   "heat": 1,
+   "name": {
+    "en": "Moving companies",
+    "zh": "搬家公司"
+   },
+   "why": {
+    "en": "They are in the home on the day the buyer sees what is missing",
+    "zh": "顾客发现缺什么的那天，他们就在现场"
+   },
+   "offer": {
+    "en": "A card their crews leave behind, with a fee for each sale it brings",
+    "zh": "由搬家工人留下的优惠卡，每成交一单付介绍费"
+   },
+   "find": {
+    "en": "Movers' own sites and the state's licensed mover list",
+    "zh": "搬家公司官网和州政府的持牌搬家公司名单"
+   },
+   "search": [
+    "moving company {city} licensed"
+   ]
+  },
+  "offices": {
+   "role": "buyer",
+   "heat": 3,
+   "name": {
+    "en": "Offices and employers nearby",
+    "zh": "附近的公司和办公室"
+   },
+   "why": {
+    "en": "One office manager orders for a whole team, again and again",
+    "zh": "一位行政负责整个团队的订单，而且会反复下单"
+   },
+   "offer": {
+    "en": "A team order with one invoice, a set menu or bundle, and a standing weekly or monthly slot",
+    "zh": "团体订单、一张发票、固定套餐，并可约定每周或每月固定送达"
+   },
+   "find": {
+    "en": "The companies in the buildings around you (their own sites, the building's tenant list, the chamber of commerce directory)",
+    "zh": "周边楼宇里的公司（公司官网、楼宇租户名录、商会名录）"
+   },
+   "search": [
+    "companies headquartered in {city} office",
+    "{city} chamber of commerce member directory",
+    "office building tenants {city}"
+   ]
+  },
+  "event-planners": {
+   "role": "partner",
+   "heat": 3,
+   "name": {
+    "en": "Event and wedding planners",
+    "zh": "活动与婚礼策划"
+   },
+   "why": {
+    "en": "They choose the vendors for every event they run, and they run events every week",
+    "zh": "每场活动的供应商都由他们挑选，而他们每周都有活动"
+   },
+   "offer": {
+    "en": "A planner rate, a tasting or sample for them, and a promise to answer the same day",
+    "zh": "给策划方的专属价、一次试吃或样品，并承诺当天回复"
+   },
+   "find": {
+    "en": "Planners' own sites, wedding venue preferred-vendor pages, the local chapter of a planners' association",
+    "zh": "策划公司官网、婚礼场地的推荐供应商页面、本地策划协会"
+   },
+   "search": [
+    "event planner {city}",
+    "wedding planner {city}",
+    "{city} wedding venue preferred vendors"
+   ]
+  },
+  "associations": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Community, alumni and student associations",
+    "zh": "同乡会、校友会和学生会"
+   },
+   "why": {
+    "en": "They hold dinners, galas and welcome events and need a place and a caterer each time",
+    "zh": "他们办聚餐、年会和迎新，每次都要找场地和餐饮"
+   },
+   "offer": {
+    "en": "A group menu with a price per head, a private room, and a member offer",
+    "zh": "按人头定价的团餐、包间，以及会员优惠"
+   },
+   "find": {
+    "en": "The associations' own pages and university student-organisation directories",
+    "zh": "各协会的官网和高校学生组织名录"
+   },
+   "search": [
+    "{city} Chinese association",
+    "{city} university student organizations directory",
+    "{city} alumni association chapter"
+   ]
+  },
+  "hotels": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Hotels and their front desks",
+    "zh": "酒店及前台"
+   },
+   "why": {
+    "en": "Guests ask the front desk where to go, every day",
+    "zh": "住客每天都会问前台去哪里"
+   },
+   "offer": {
+    "en": "A guest offer the desk can hand out, and a visit so the staff have tried it",
+    "zh": "前台可以直接发的住客优惠，并请员工先来体验一次"
+   },
+   "find": {
+    "en": "Hotels within a short walk or drive (their own sites list the general manager or sales contact)",
+    "zh": "步行或短途车程内的酒店（官网通常列出总经理或销售联系人）"
+   },
+   "search": [
+    "hotels near {city} downtown",
+    "boutique hotel {city}"
+   ]
+  },
+  "tour-operators": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Tour operators and travel agencies",
+    "zh": "旅行社和地接社"
+   },
+   "why": {
+    "en": "They book meals and stops for whole groups, months ahead",
+    "zh": "他们为整团预订用餐和行程，而且提前几个月"
+   },
+   "offer": {
+    "en": "A group rate, a fixed menu, coach parking, and a commission they can count on",
+    "zh": "团体价、固定菜单、大巴停车，以及稳定的佣金"
+   },
+   "find": {
+    "en": "Operators' own sites and the visitors bureau's member list",
+    "zh": "旅行社官网和旅游局的成员名录"
+   },
+   "search": [
+    "tour operator {city} group tours",
+    "{city} convention and visitors bureau members"
+   ]
+  },
+  "entertainment": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Karaoke, cinemas and venues nearby",
+    "zh": "附近的 KTV、影院和场馆"
+   },
+   "why": {
+    "en": "Their guests eat before or after, as a group",
+    "zh": "他们的客人会成群地在之前或之后吃饭"
+   },
+   "offer": {
+    "en": "A two-way offer: their ticket gets a dish here, your receipt gets a discount there",
+    "zh": "双向优惠：凭对方票据送一道菜，凭您的小票在对方享折扣"
+   },
+   "find": {
+    "en": "The venues within a few blocks, on their own sites",
+    "zh": "几个街区内的场馆，见其官网"
+   },
+   "search": [
+    "karaoke {city}",
+    "entertainment venue {city}"
+   ]
+  },
+  "student-groups": {
+   "role": "buyer",
+   "heat": 3,
+   "name": {
+    "en": "Student clubs and associations",
+    "zh": "学生社团和学生会"
+   },
+   "why": {
+    "en": "They order for meetings and events every week of term",
+    "zh": "学期中每周的例会和活动都要订饮品"
+   },
+   "offer": {
+    "en": "A club order price, delivery to campus, and a fundraiser night with a share of sales",
+    "zh": "社团团购价、送到校园，以及筹款夜的销售分成"
+   },
+   "find": {
+    "en": "The university's student-organisation directory",
+    "zh": "高校的学生组织名录"
+   },
+   "search": [
+    "{city} university student organizations directory",
+    "{city} Chinese students and scholars association"
+   ]
+  },
+  "tutoring": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Tutoring centres, studios and gyms nearby",
+    "zh": "附近的补习班、才艺班和健身房"
+   },
+   "why": {
+    "en": "Parents and members wait outside for an hour, several times a week",
+    "zh": "家长和会员每周好几次要在外面等一小时"
+   },
+   "offer": {
+    "en": "A card at their front desk, and a drink for their staff",
+    "zh": "放在对方前台的优惠卡，并请对方员工喝一杯"
+   },
+   "find": {
+    "en": "The centres on your block and the next, on their own sites",
+    "zh": "本街区及相邻街区的机构，见其官网"
+   },
+   "search": [
+    "tutoring center {city}",
+    "after school program {city}",
+    "dance studio {city}"
+   ]
+  },
+  "schools": {
+   "role": "buyer",
+   "heat": 2,
+   "name": {
+    "en": "Schools, daycares and after-school programs",
+    "zh": "学校、托儿所和课后班"
+   },
+   "why": {
+    "en": "They buy for a room of children at a time and run fundraisers and events all year",
+    "zh": "他们一次为整班孩子采购，全年还有筹款和活动"
+   },
+   "offer": {
+    "en": "A school rate, an invoice they can pay by purchase order, and a share of sales on a fundraiser day",
+    "zh": "学校专属价、可凭采购单付款的发票，以及筹款日的销售分成"
+   },
+   "find": {
+    "en": "The state's childcare licence lookup, the school district's directory, parent-teacher associations",
+    "zh": "州政府托儿机构执照查询、学区名录、家长教师协会"
+   },
+   "search": [
+    "{city} licensed child care centers list",
+    "{city} school district schools directory",
+    "after school program {city}"
+   ]
+  },
+  "cafes-grocers": {
+   "role": "buyer",
+   "heat": 3,
+   "name": {
+    "en": "Cafes, restaurants and grocers that don't bake",
+    "zh": "不自己烘焙的咖啡店、餐厅和超市"
+   },
+   "why": {
+    "en": "They need bread and pastry every morning: one account is an order every day",
+    "zh": "他们每天早上都要面包和糕点：一个客户就是每天一单"
+   },
+   "offer": {
+    "en": "A wholesale list, a week of samples, and delivery before they open",
+    "zh": "批发价目表、一周试样，以及开门前送达"
+   },
+   "find": {
+    "en": "The cafes and grocers near you, and ones about to open",
+    "zh": "附近的咖啡店和超市，以及即将开业的店"
+   },
+   "search": [
+    "coffee shop {city}",
+    "specialty grocery {city}",
+    "restaurant opening soon {city}"
+   ]
+  },
+  "wedding-venues": {
+   "role": "partner",
+   "heat": 3,
+   "name": {
+    "en": "Wedding venues, florists and photographers",
+    "zh": "婚礼场地、花店和摄影师"
+   },
+   "why": {
+    "en": "A couple books them months before they order the cake",
+    "zh": "新人在订蛋糕前几个月就先订了他们"
+   },
+   "offer": {
+    "en": "A place on their preferred-vendor list, a tasting for their team, and a fee for each booking",
+    "zh": "进入对方推荐供应商名单、为对方团队办一次试吃，每单付介绍费"
+   },
+   "find": {
+    "en": "Venues' preferred-vendor pages and the vendors' own sites",
+    "zh": "场地的推荐供应商页面和各供应商官网"
+   },
+   "search": [
+    "wedding venue {city} preferred vendors",
+    "wedding florist {city}",
+    "wedding photographer {city}"
+   ]
+  },
+  "bridal": {
+   "role": "partner",
+   "heat": 3,
+   "name": {
+    "en": "Bridal shops and wedding planners",
+    "zh": "婚纱店和婚礼策划"
+   },
+   "why": {
+    "en": "They meet the whole wedding party months before the day",
+    "zh": "他们在婚礼前几个月就见到整个伴娘团"
+   },
+   "offer": {
+    "en": "A bridal party package at a group price, and a fee for each booking",
+    "zh": "伴娘团套餐团体价，每成一单付介绍费"
+   },
+   "find": {
+    "en": "Bridal shops' and planners' own sites",
+    "zh": "婚纱店和策划公司的官网"
+   },
+   "search": [
+    "bridal shop {city}",
+    "wedding planner {city}"
+   ]
+  },
+  "other-salons": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Salons and studios that don't offer what you do",
+    "zh": "不提供您这类服务的沙龙和工作室"
+   },
+   "why": {
+    "en": "Their clients ask them who to go to for the rest",
+    "zh": "他们的客人会问其余的项目该找谁"
+   },
+   "offer": {
+    "en": "A two-way referral: each sends the other's clients with a first-visit offer",
+    "zh": "双向介绍：互相推荐客人，首次到店有优惠"
+   },
+   "find": {
+    "en": "Hair salons, barbers, lash and brow studios and gyms near you",
+    "zh": "附近的美发店、理发店、美睫美眉工作室和健身房"
+   },
+   "search": [
+    "hair salon {city}",
+    "lash studio {city}",
+    "yoga studio {city}"
+   ]
+  },
+  "employers": {
+   "role": "buyer",
+   "heat": 2,
+   "name": {
+    "en": "Employers who give staff gift cards",
+    "zh": "给员工发礼品卡的雇主"
+   },
+   "why": {
+    "en": "A holiday or thank-you order is dozens of first visits at once",
+    "zh": "一笔节日或答谢订单，就是几十位新客首次到店"
+   },
+   "offer": {
+    "en": "Gift cards in bulk at a set price, with their note on each",
+    "zh": "批量礼品卡统一价，每张附上对方的留言"
+   },
+   "find": {
+    "en": "People teams at employers within a short drive",
+    "zh": "短途车程内各雇主的人事团队"
+   },
+   "search": [
+    "largest employers in {city}"
+   ]
+  },
+  "kitchens": {
+   "role": "buyer",
+   "heat": 3,
+   "name": {
+    "en": "Restaurants, caterers and food trucks",
+    "zh": "餐厅、餐饮承办商和餐车"
+   },
+   "why": {
+    "en": "They run out mid-week and need it the same day",
+    "zh": "他们周中会断货，而且当天就要"
+   },
+   "offer": {
+    "en": "A restaurant account: case prices, an invoice, and a pickup or drop the same day",
+    "zh": "餐饮账户：整箱价、发票，当天自提或送达"
+   },
+   "find": {
+    "en": "The restaurants within a short drive, and ones about to open",
+    "zh": "短途车程内的餐厅，以及即将开业的店"
+   },
+   "search": [
+    "restaurant {city}",
+    "catering company {city}",
+    "restaurant opening soon {city}"
+   ]
+  },
+  "meal-programs": {
+   "role": "buyer",
+   "heat": 2,
+   "name": {
+    "en": "Daycares, senior centres and temples that cook",
+    "zh": "自己做饭的托儿所、长者中心和寺庙教堂"
+   },
+   "why": {
+    "en": "They cook for dozens every day on a fixed budget",
+    "zh": "他们每天按固定预算为几十人做饭"
+   },
+   "offer": {
+    "en": "A weekly standing order at a set price, delivered",
+    "zh": "每周固定订单、固定价格并送货上门"
+   },
+   "find": {
+    "en": "The state's childcare licence lookup, the county's senior services list, the organisations' own pages",
+    "zh": "州托儿机构执照查询、县长者服务名单、各机构官网"
+   },
+   "search": [
+    "{city} senior center meals",
+    "{city} licensed child care centers list",
+    "{city} temple church community kitchen"
+   ]
+  },
+  "party-venues": {
+   "role": "partner",
+   "heat": 3,
+   "name": {
+    "en": "Birthday venues and party planners",
+    "zh": "生日派对场地和派对策划"
+   },
+   "why": {
+    "en": "Every booking is a party that needs favours and a gift",
+    "zh": "每个预订都是一场需要伴手礼和礼物的派对"
+   },
+   "offer": {
+    "en": "Party favour packs at a set price per child, delivered to the venue",
+    "zh": "按每位孩子定价的伴手礼包，直接送到场地"
+   },
+   "find": {
+    "en": "Play spaces, trampoline parks and party planners, on their own sites",
+    "zh": "游乐空间、蹦床公园和派对策划公司的官网"
+   },
+   "search": [
+    "kids birthday party venue {city}",
+    "children's party planner {city}"
+   ]
+  },
+  "pediatric": {
+   "role": "buyer",
+   "heat": 2,
+   "name": {
+    "en": "Pediatric and dental offices",
+    "zh": "儿科和儿童牙科诊所"
+   },
+   "why": {
+    "en": "They hand a small prize to every child, every day",
+    "zh": "他们每天给每个孩子发一份小奖品"
+   },
+   "offer": {
+    "en": "A prize box refilled every month at one price",
+    "zh": "每月补货的奖品箱，统一价"
+   },
+   "find": {
+    "en": "The practices' own sites",
+    "zh": "诊所官网"
+   },
+   "search": [
+    "pediatric dentist {city}",
+    "pediatrician office {city}"
+   ]
+  },
+  "stockists": {
+   "role": "buyer",
+   "heat": 3,
+   "name": {
+    "en": "Shops that sell to the same buyer",
+    "zh": "面向同一类顾客的店铺"
+   },
+   "why": {
+    "en": "A boutique that already has your buyer walking in can reorder from you every month",
+    "zh": "已有同类顾客进店的精品店，可以每月向您补货"
+   },
+   "offer": {
+    "en": "A wholesale price list, a low first order, and an exchange on what doesn't sell",
+    "zh": "批发价目表、较低的首单门槛，以及滞销可换货"
+   },
+   "find": {
+    "en": "Independent shops' own sites, and the stockist pages of brands that sit next to yours",
+    "zh": "独立店铺的官网，以及与您相邻品牌的经销门店页面"
+   },
+   "search": [
+    "independent {what} boutique {city}",
+    "{what} stockists",
+    "gift shop {city}"
+   ]
+  },
+  "corporate-gifting": {
+   "role": "buyer",
+   "heat": 2,
+   "name": {
+    "en": "Companies that buy gifts in bulk",
+    "zh": "批量采购礼品的公司"
+   },
+   "why": {
+    "en": "One order for staff or clients is a hundred sales at once",
+    "zh": "一笔员工或客户礼品订单，相当于一次卖出上百件"
+   },
+   "offer": {
+    "en": "A bulk price, their logo on the card, and delivery to one address or many",
+    "zh": "批量价、卡片印上对方标识，可送到一个或多个地址"
+   },
+   "find": {
+    "en": "People and office teams at local employers, and corporate gifting companies who source from brands",
+    "zh": "本地雇主的人事和行政团队，以及向品牌采购的企业礼品公司"
+   },
+   "search": [
+    "corporate gifting company {city}",
+    "largest employers in {city}"
+   ]
+  },
+  "creators": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Creators and newsletters your buyer already follows",
+    "zh": "目标顾客已经关注的博主和通讯"
+   },
+   "why": {
+    "en": "Their audience already trusts them on exactly this",
+    "zh": "他们的受众在这类东西上本来就信任他们"
+   },
+   "offer": {
+    "en": "A commission on each sale with their own code, and the product in their hands first",
+    "zh": "每单按专属折扣码分成，并先把产品寄给他们"
+   },
+   "find": {
+    "en": "The creator's own page, where they list a business email for partnerships",
+    "zh": "博主自己的主页，上面列有商务合作邮箱"
+   },
+   "search": [
+    "{what} review blog",
+    "{what} newsletter",
+    "{what} creator business inquiries"
+   ]
+  },
+  "openings": {
+   "role": "buyer",
+   "heat": 3,
+   "name": {
+    "en": "Stores and restaurants about to open",
+    "zh": "即将开业的门店和餐厅"
+   },
+   "why": {
+    "en": "They are choosing every supplier right now, and they keep the ones they start with",
+    "zh": "他们正在挑选每一家供应商，而且通常会一直用下去"
+   },
+   "offer": {
+    "en": "An opening order: the starter list, a first-order price, and delivery on their date",
+    "zh": "开业订单：起步清单、首单价，按对方日期送货"
+   },
+   "find": {
+    "en": "Pending liquor licences, new business licences and the health department's plan review list",
+    "zh": "酒牌申请公示、新发营业执照和卫生部门的图纸审查名单"
+   },
+   "search": [
+    "{city} pending liquor license applications",
+    "{city} new business licenses issued this month",
+    "opening soon {city}"
+   ]
+  },
+  "franchise-operators": {
+   "role": "buyer",
+   "heat": 3,
+   "name": {
+    "en": "Franchise operators with several stores",
+    "zh": "拥有多家门店的加盟商"
+   },
+   "why": {
+    "en": "One buyer decides for every store they run, and their filings list them",
+    "zh": "一位采购为名下所有门店做决定，而公开备案文件会列出他们"
+   },
+   "offer": {
+    "en": "One price list across all their stores, and one invoice",
+    "zh": "所有门店统一价目表，一张发票"
+   },
+   "find": {
+    "en": "A brand's franchise disclosure filing on a state's public site (see the franchise leads playbook)",
+    "zh": "品牌在州政府公开网站上的特许经营披露文件（见加盟商线索手册）"
+   },
+   "search": [
+    "franchise disclosure document franchisee list {what}"
+   ]
+  },
+  "equipment-dealers": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Equipment dealers, fit-out contractors and point-of-sale resellers",
+    "zh": "设备经销商、装修承包商和收银系统代理"
+   },
+   "why": {
+    "en": "They are inside the space months before it opens",
+    "zh": "他们在开业前几个月就已经进场"
+   },
+   "offer": {
+    "en": "A referral fee, and your starter list in their handover pack",
+    "zh": "介绍费，并把您的起步清单放进对方的交付资料"
+   },
+   "find": {
+    "en": "Dealers' own sites, and the contractors named on commercial building permits",
+    "zh": "经销商官网，以及商业建筑许可上列明的承包商"
+   },
+   "search": [
+    "restaurant equipment dealer {city}",
+    "commercial tenant improvement contractor {city}"
+   ]
+  },
+  "commercial-brokers": {
+   "role": "partner",
+   "heat": 1,
+   "name": {
+    "en": "Commercial real estate brokers",
+    "zh": "商业地产经纪人"
+   },
+   "why": {
+    "en": "They know who signed a lease before the sign goes up",
+    "zh": "招牌还没挂，他们就知道谁签了租约"
+   },
+   "offer": {
+    "en": "A fee for each new account, and a welcome offer they can give their tenant",
+    "zh": "每开一个新客户付介绍费，并提供对方可送给租户的开业优惠"
+   },
+   "find": {
+    "en": "Brokerage sites' retail and restaurant leasing teams",
+    "zh": "经纪公司官网的零售和餐饮租赁团队"
+   },
+   "search": [
+    "retail leasing broker {city}",
+    "restaurant space for lease broker {city}"
+   ]
+  },
+  "complementary-brands": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Brands with the same buyer and a different product",
+    "zh": "顾客相同、产品不同的品牌"
+   },
+   "why": {
+    "en": "Their list is your buyer, already paying for something next to yours",
+    "zh": "他们的客户名单就是您的顾客，而且已经在为相邻的产品付费"
+   },
+   "offer": {
+    "en": "A swap: each puts the other's offer in one email and in the parcel",
+    "zh": "互换推广：双方各在一封邮件和包裹里放对方的优惠"
+   },
+   "find": {
+    "en": "The brands your customers also buy, on their own sites (a partnerships or wholesale contact)",
+    "zh": "您的顾客同时购买的品牌，见其官网的合作或批发联系方式"
+   },
+   "search": [
+    "{what} brand partnerships contact",
+    "brands like {what}"
+   ]
+  },
+  "subscription-boxes": {
+   "role": "buyer",
+   "heat": 2,
+   "name": {
+    "en": "Subscription boxes and gift box companies",
+    "zh": "订阅盒和礼盒公司"
+   },
+   "why": {
+    "en": "One placement is thousands of units and a new customer in every box",
+    "zh": "入选一次就是几千件，而且每个盒子都是一位新顾客"
+   },
+   "offer": {
+    "en": "A box price at volume, and an insert that brings the customer back to your store",
+    "zh": "批量供货价，并附一张把顾客带回您店铺的卡片"
+   },
+   "find": {
+    "en": "Box companies' own sites, which list how brands apply",
+    "zh": "订阅盒公司官网，上面写明品牌如何申请"
+   },
+   "search": [
+    "{what} subscription box brand submissions",
+    "gift box company wholesale brands"
+   ]
+  },
+  "property-managers": {
+   "role": "buyer",
+   "heat": 3,
+   "name": {
+    "en": "Property managers",
+    "zh": "物业管理公司"
+   },
+   "why": {
+    "en": "They hire for every building they run, all year",
+    "zh": "他们全年为所管理的每栋楼找施工方"
+   },
+   "offer": {
+    "en": "A place on their vendor list: proof of licence and insurance, set rates, and a same-day answer",
+    "zh": "进入对方供应商名单：执照和保险证明、固定报价、当天回复"
+   },
+   "find": {
+    "en": "Management companies' own sites, which often have a vendor application",
+    "zh": "物业公司官网，通常设有供应商申请入口"
+   },
+   "search": [
+    "property management company {city} vendor application"
+   ]
+  },
+  "general-contractors": {
+   "role": "buyer",
+   "heat": 3,
+   "name": {
+    "en": "General contractors with open permits",
+    "zh": "手上有在建许可的总承包商"
+   },
+   "why": {
+    "en": "A permit just issued means they are hiring trades for that job now",
+    "zh": "许可刚发下来，说明他们正在为该项目找分包"
+   },
+   "offer": {
+    "en": "A bid within a day for the job on the permit",
+    "zh": "针对许可上的项目，一天内给出报价"
+   },
+   "find": {
+    "en": "The city's building permit open data, which names the contractor",
+    "zh": "市政府的建筑许可公开数据，其中列明承包商"
+   },
+   "search": [
+    "{city} building permits issued open data",
+    "general contractor {city}"
+   ]
+  },
+  "agents-inspectors": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Real estate agents and home inspectors",
+    "zh": "房地产经纪人和验房师"
+   },
+   "why": {
+    "en": "Every sale has a repair list with a deadline",
+    "zh": "每笔交易都有一份带期限的维修清单"
+   },
+   "offer": {
+    "en": "A quote within a day for anything on an inspection report, done before closing",
+    "zh": "对验房报告上的任何项目一天内报价，并在过户前完工"
+   },
+   "find": {
+    "en": "Brokerage sites' agent pages and the state's home inspector licence lookup",
+    "zh": "经纪公司官网的经纪人页面和州验房师执照查询"
+   },
+   "search": [
+    "real estate brokerage {city} agents",
+    "licensed home inspector {city}"
+   ]
+  },
+  "designers-architects": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Architects and interior designers",
+    "zh": "建筑师和室内设计师"
+   },
+   "why": {
+    "en": "They recommend who builds what they draw",
+    "zh": "他们画的图由谁来施工，他们说了算"
+   },
+   "offer": {
+    "en": "Photos of finished work to their standard, and a firm price from their drawings",
+    "zh": "符合对方标准的完工照片，并按图纸给出确定报价"
+   },
+   "find": {
+    "en": "Firms' own sites and the architects' and designers' association directories",
+    "zh": "事务所官网，以及建筑师和设计师协会名录"
+   },
+   "search": [
+    "architect firm {city} residential",
+    "interior designer {city}"
+   ]
+  },
+  "advisors": {
+   "role": "partner",
+   "heat": 3,
+   "name": {
+    "en": "Accountants, lawyers and bankers who serve the same clients",
+    "zh": "服务同一批客户的会计师、律师和银行客户经理"
+   },
+   "why": {
+    "en": "A client asks them first, before they ever search",
+    "zh": "客户在上网搜索之前会先问他们"
+   },
+   "offer": {
+    "en": "A two-way referral with a fee, and one page that says exactly who you are right for",
+    "zh": "双向有偿介绍，并附一页说明您最适合哪类客户"
+   },
+   "find": {
+    "en": "Firms' own sites and the state's licence lookups",
+    "zh": "事务所官网和州政府的执照查询"
+   },
+   "search": [
+    "small business accountant {city}",
+    "business attorney {city}",
+    "small business banker {city}"
+   ]
+  },
+  "coworking": {
+   "role": "partner",
+   "heat": 2,
+   "name": {
+    "en": "Coworking spaces and business associations",
+    "zh": "共享办公空间和商业协会"
+   },
+   "why": {
+    "en": "New companies arrive there every month",
+    "zh": "每个月都有新公司入驻"
+   },
+   "offer": {
+    "en": "A member offer and one free session for their members",
+    "zh": "会员优惠，并为对方会员办一场免费讲座"
+   },
+   "find": {
+    "en": "Spaces' own sites and the chamber of commerce",
+    "zh": "共享空间官网和商会"
+   },
+   "search": [
+    "coworking space {city}",
+    "{city} chamber of commerce member directory"
+   ]
+  },
+  "new-companies": {
+   "role": "buyer",
+   "heat": 3,
+   "name": {
+    "en": "Companies that just formed, opened or hired",
+    "zh": "刚成立、刚开业或刚招人的公司"
+   },
+   "why": {
+    "en": "They are choosing every provider now",
+    "zh": "他们正在挑选每一家服务商"
+   },
+   "offer": {
+    "en": "A fixed first engagement with a price and a date",
+    "zh": "一项明码标价、有交付日期的首单服务"
+   },
+   "find": {
+    "en": "The state's company register, new business licences, companies' own hiring pages",
+    "zh": "州公司登记处、新发营业执照、公司自己的招聘页面"
+   },
+   "search": [
+    "{city} new business licenses issued this month",
+    "opening soon {city}"
+   ]
+  },
+  "before-you": {
+   "role": "partner",
+   "heat": 3,
+   "name": {
+    "en": "Whoever your buyer hires right before you",
+    "zh": "顾客在找您之前刚雇的人"
+   },
+   "why": {
+    "en": "They finish their job on the day yours begins",
+    "zh": "他们完工的那天，正是您开始的那天"
+   },
+   "offer": {
+    "en": "A referral fee or a client offer in their name",
+    "zh": "介绍费，或以他们名义给客户的优惠"
+   },
+   "find": {
+    "en": "Ask your last five customers who they hired just before you, then find businesses like those",
+    "zh": "问问最近五位顾客在找您之前雇了谁，再去找同类商家"
+   },
+   "search": [
+    "{what} {city}"
+   ]
+  },
+  "bulk-buyers": {
+   "role": "buyer",
+   "heat": 2,
+   "name": {
+    "en": "Businesses that would buy what you sell in bulk",
+    "zh": "会批量购买您产品的企业"
+   },
+   "why": {
+    "en": "One of them is worth many walk-in customers",
+    "zh": "一家这样的客户抵得上许多散客"
+   },
+   "offer": {
+    "en": "A price for volume, an invoice, and delivery",
+    "zh": "批量价、发票和送货"
+   },
+   "find": {
+    "en": "Companies' own sites and the chamber of commerce directory",
+    "zh": "公司官网和商会名录"
+   },
+   "search": [
+    "{city} chamber of commerce member directory",
+    "largest employers in {city}"
+   ]
+  }
+ },
+ "signals": {
+  "building-permits": {
+   "heat": 3,
+   "what": {
+    "en": "A building or remodel permit just issued",
+    "zh": "新发的建筑或装修许可"
+   },
+   "means": {
+    "en": "The contractor named on the permit is buying for that job now",
+    "zh": "许可上列明的承包商正在为这个项目采购"
+   },
+   "find": {
+    "en": "The city's building permit open data, which names the contractor",
+    "zh": "市政府的建筑许可公开数据，其中列明承包商"
+   },
+   "search": [
+    "{city} building permits issued open data",
+    "{city} building permit search contractor"
+   ]
+  },
+  "lease-up": {
+   "heat": 2,
+   "what": {
+    "en": "A new residential building opening for leasing or sale",
+    "zh": "新住宅楼盘开始招租或开售"
+   },
+   "means": {
+    "en": "Hundreds of households arrive within months, and the leasing office meets each one",
+    "zh": "几个月内会搬来几百户，招租办公室会接触每一户"
+   },
+   "find": {
+    "en": "The developer's and the building's own sites, local real-estate news",
+    "zh": "开发商和楼盘官网、本地房地产新闻"
+   },
+   "search": [
+    "new apartment building opening {city}",
+    "new construction homes community {city}"
+   ]
+  },
+  "new-business": {
+   "heat": 3,
+   "what": {
+    "en": "A new business licence or a new opening nearby",
+    "zh": "附近新发的营业执照或新店开业"
+   },
+   "means": {
+    "en": "A business that is opening is buying everything at once",
+    "zh": "正在开业的商家什么都要一次买齐"
+   },
+   "find": {
+    "en": "The city's new business licence list, the state's company register, local news of openings",
+    "zh": "市政府的新发营业执照名单、州公司登记处、本地开业新闻"
+   },
+   "search": [
+    "{city} new business licenses issued this month",
+    "opening soon {city}",
+    "{city} new businesses open data"
+   ]
+  },
+  "events": {
+   "heat": 2,
+   "what": {
+    "en": "A conference, festival or season on the calendar",
+    "zh": "日历上的会议、节庆或旺季"
+   },
+   "means": {
+    "en": "Organisers book vendors weeks ahead, and the date does not move",
+    "zh": "主办方提前数周敲定供应商，日期不会变"
+   },
+   "find": {
+    "en": "The convention centre's calendar, the city's event permits, the visitors bureau",
+    "zh": "会展中心日程、市政府活动许可、旅游局"
+   },
+   "search": [
+    "{city} convention center event calendar",
+    "{city} festivals this season"
+   ]
+  },
+  "restaurant-openings": {
+   "heat": 3,
+   "what": {
+    "en": "A restaurant about to open",
+    "zh": "即将开业的餐厅"
+   },
+   "means": {
+    "en": "A food permit or liquor licence application comes weeks before the first order",
+    "zh": "食品许可或酒牌申请，比第一张订单早几周"
+   },
+   "find": {
+    "en": "The state's pending liquor licence notices, the health department's plan review list, local food news",
+    "zh": "州政府的酒牌申请公示、卫生部门的图纸审查名单、本地餐饮新闻"
+   },
+   "search": [
+    "{city} pending liquor license applications",
+    "restaurant opening soon {city}",
+    "{city} health department plan check new food facilities"
+   ]
+  }
+ }
+}
