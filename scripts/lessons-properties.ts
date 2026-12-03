@@ -39,7 +39,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, worldPlaces, unaccent } from "../src/forms/world";
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
-import { groupDocs, titleOf, versionOf } from "../src/docGroups";
+import { catalog, groupDocs, purposeOf, titleOf, versionOf, type CatalogBy } from "../src/docGroups";
 import type { Doc } from "../src/model";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, handling, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { proofCurrent } from "../src/plan/ask";
@@ -456,7 +456,22 @@ await forAll("documents: every file is shown once, a filled form under its newes
   }
   return true;
 });
-forEvery("documents: a file's name reads as words, a filled form by its form", [["Form SS-4, filled, version 4.pdf", "ein", "Form SS-4"], ["sign-permit-application.pdf", undefined, "Sign permit application"], ["ein-confirmation-cp575.pdf", "ein", "EIN confirmation CP575"], ["My lease (signed).pdf", undefined, "My lease (signed)"], ["Form SS-4, filled, version 2.pdf", undefined, "Form SS-4, filled, version 2"]] as const, ([name, app, want]) => titleOf({ name, app }) === want || `${name}: ${titleOf({ name, app })}`);
+forEvery("documents: a file's name reads as words, a filled form by its form", [["Form SS-4, filled, version 4.pdf", "ein", "Form SS-4"], ["sign-permit-application.pdf", undefined, "Sign permit application"], ["ein-confirmation-cp575.pdf", "ein", "EIN confirmation CP575"], ["My lease (signed).pdf", undefined, "My lease (signed)"], ["menu.pdf", undefined, "Menu"], ["iPhone scan.pdf", undefined, "iPhone scan"], ["Form SS-4, filled, version 2.pdf", undefined, "Form SS-4, filled, version 2"]] as const, ([name, app, want]) => titleOf({ name, app }) === want || `${name}: ${titleOf({ name, app })}`);
+
+forEvery("documents: on every shelving (purpose, agency, store, none) each document sits on exactly one shelf, and no shelf is empty", ["purpose", "agency", "store", "none"] as CatalogBy[], by => {
+  const g = groupDocs(SAMPLE.docs), shelves = catalog(g, by, SAMPLE.apps, SAMPLE.stores);
+  const ids = shelves.flatMap(s => s.groups.map(x => x.head.id)).sort();
+  if (ids.join() !== g.map(x => x.head.id).sort().join()) return `${by}: a document is missing or on two shelves`;
+  return !shelves.some(s => !s.groups.length) || `${by}: an empty shelf`;
+});
+forEvery("documents: what a sample document is for", [["d-ein", "company"], ["d-seller", "company"], ["d-btc", "company"], ["d-signapp", "building"], ["d-fh1", "food"], ["d-lease", "property"], ["d-art", "company"]] as const, ([id, want]) => {
+  const d = SAMPLE.docs.find(x => x.id === id)!, got = purposeOf(d, SAMPLE.apps.find(a => a.id === d.app)).key;
+  return got === want || `${d.name}: ${got}, not ${want}`;
+});
+forEvery("documents: an employer registration is about staff, the employer identification number is about the company", [["Employer registration (DE 1)", "California EDD", "people"], ["Employer Identification Number", "Internal Revenue Service", "company"], ["Liquor license", "California ABC", "alcohol"]] as const, ([name, agency, want]) => {
+  const got = purposeOf({ id: "x", name: "x.pdf", kind: "pdf", size: 1, by: "agent", at: "2026-12-01", app: "a", tag: { en: "", zh: "" } }, { name: { en: name, zh: name }, agency: { en: agency, zh: agency } } as never).key;
+  return got === want || `${name}: ${got}`;
+});
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));

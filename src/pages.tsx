@@ -8,8 +8,8 @@ import type { Approval, Application, Deadline, Fact, FactGroup, Level, LicenseHi
 import { daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, fmtMonth, fmtStamp, money, nowIso } from "./time";
 import { ideas as ideasOf } from "./ideas";
 import { IdeasList } from "./Ideas";
-import { groupDocs } from "./docGroups";
-import { FileCard, Footer, I, Modal, Pill, StatusChip, feeText, feeTotal } from "./ui";
+import { catalog, catalogChoices, groupDocs, type CatalogBy } from "./docGroups";
+import { FileCard, Footer, I, Menu, Modal, Pill, StatusChip, feeText, feeTotal } from "./ui";
 import { isOpeningMilestone, withOpenings, workspaceEstimate, type Evidence } from "./smart";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
 import { choices } from "./expedite";
@@ -921,15 +921,30 @@ function PermitTable({ rows: list, empty }: { rows: Application[]; empty: string
 
 /* -------------------------------- documents -------------------------------- */
 
-/** The Documents tab of Permits. */
+/** How Documents is sorted, remembered in this browser (a convenience: it starts by purpose without it). */
+const SHELF_KEY = "placetta.docs.by";
+const savedShelf = (): CatalogBy => { try { const v = localStorage.getItem(SHELF_KEY); return v === "agency" || v === "store" || v === "none" ? v : "purpose"; } catch { return "purpose"; } };
+const SHELF_BY: Record<CatalogBy, { en: string; zh: string }> = {
+  purpose: { en: "What it's for", zh: "按用途" }, agency: { en: "Agency", zh: "按机构" }, store: { en: "Store", zh: "按门店" }, none: { en: "Newest first", zh: "按时间" },
+};
+
+/** The Documents tab of Permits: every document once (its earlier versions behind it), on shelves by what it's for, its
+ *  agency or its store (src/docGroups.ts), with nobody sorting them. */
 export function Documents() {
-  const { t, b, ws, upload, busy, ask, mode } = useApp();
+  const { t, b, ws, upload, busy, ask, mode, lang } = useApp();
+  const zh = lang === "zh";
   const [f, setF] = useState<"all" | "you" | "agent" | "agency">("all");
+  const [by0, setBy] = useState<CatalogBy>(savedShelf);
   const input = useRef<HTMLInputElement>(null);
   // one entry per document: a filled form's earlier versions sit in its version history, not beside it (src/docGroups.ts)
   const all = groupDocs(ws.docs);
   const docs = all.filter(g => f === "all" || g.head.by === f);
+  const choices = catalogChoices(all, ws.apps, ws.stores);
+  const by = choices.includes(by0) ? by0 : "purpose";
+  const shelves = catalog(docs, by, ws.apps, ws.stores);
+  const pickBy = (v: CatalogBy) => { setBy(v); try { localStorage.setItem(SHELF_KEY, v); } catch { /* remembered for this visit only */ } };
   const chips: { k: typeof f; l: Key }[] = [{ k: "all", l: "f_all" }, { k: "you", l: "f_you" }, { k: "agent", l: "f_agent" }, { k: "agency", l: "f_agency" }];
+  const card = ({ head: d, older }: (typeof docs)[number]) => <FileCard key={d.id} d={d} older={older} extra={<><CommentsButton item={{ kind: "doc", id: d.id }} title={{ en: d.name, zh: d.name }} /><SignButton d={d} /></>} />;
   return (
     <div className="tabbed">
       <div className="tab-bar">
@@ -937,12 +952,25 @@ export function Documents() {
           {chips.map(c => <button key={c.k} type="button" aria-pressed={f === c.k} onClick={() => setF(c.k)}>{t(c.l)}<span>{c.k === "all" ? all.length : all.filter(g => g.head.by === c.k).length}</span></button>)}
         </div>
         <div className="tab-act">
+          {all.length > 1 && (
+            <Menu kind="listbox" className="shelf-by" buttonClass="sel shelf-by-b" label={zh ? "文件分组方式" : "Group documents by"}
+              buttonLabel={(zh ? "分组：" : "Group by: ") + (zh ? SHELF_BY[by].zh : SHELF_BY[by].en)}
+              button={<><span className="shelf-by-k">{zh ? "分组" : "Group"}</span><span>{zh ? SHELF_BY[by].zh : SHELF_BY[by].en}</span></>}
+              items={choices.map(c => ({ key: c, label: zh ? SHELF_BY[c].zh : SHELF_BY[c].en, picked: c === by, onPick: () => pickBy(c) }))} />
+          )}
           {mode !== "demo" && ws.docs.some(d => d.by !== "agent") && <Pill kind="quiet" disabled={busy} onClick={() => ask(b(B("Review my documents: list each license, permit and certificate with its number and expiry, and set up renewal reminders.", "审阅我的文件：列出每项执照、许可和证书的编号与到期日，并设置续期提醒。")))}>{b(B("Review with Placetta", "让快哉审阅"))}</Pill>}
           <button type="button" className="pill ink" disabled={busy} onClick={() => input.current?.click()}><I.upload />{t("upload")}</button>
           <input ref={input} type="file" multiple hidden onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; if (fs.length) upload("", "", fs); }} />
         </div>
       </div>
-      {docs.length ? <div className="files grid">{docs.map(({ head: d, older }) => <FileCard key={d.id} d={d} older={older} extra={<><CommentsButton item={{ kind: "doc", id: d.id }} title={{ en: d.name, zh: d.name }} /><SignButton d={d} /></>} />)}</div> : <p className="quiet tab-empty">{t("empty")}</p>}
+      {!docs.length ? <p className="quiet tab-empty">{t("empty")}</p>
+        : by === "none" ? <div className="files grid">{docs.map(card)}</div>
+        : <div className="shelves">{shelves.map(s => (
+            <section key={s.key} className="shelf" aria-label={b(s.label)}>
+              <h3 className="shelf-h">{b(s.label)}<em>{s.groups.length}</em></h3>
+              <div className="files grid">{s.groups.map(card)}</div>
+            </section>
+          ))}</div>}
     </div>
   );
 }

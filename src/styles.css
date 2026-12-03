@@ -311,6 +311,14 @@ button.fver:hover, button.fver[aria-expanded="true"] { background: var(--mist2);
 .file.compact .fmeta b { font-size: 14px; }
 .file.compact .fdl { width: 32px; height: 32px; }
 .files.grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+/* Documents on shelves (src/docGroups.ts catalog): a quiet heading with its count, then the cards */
+.shelves { display: flex; flex-direction: column; gap: 26px; }
+.shelf-h { display: flex; align-items: center; gap: 8px; margin: 0 0 10px 2px; font-size: 13px; font-weight: 600; letter-spacing: .01em; color: var(--ink2); }
+.shelf-h em { font-style: normal; font-size: 12px; font-weight: 500; color: var(--ink3); font-variant-numeric: tabular-nums; }
+/* the shared field (.sel), with its label in grey before the choice */
+.sel.shelf-by-b { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+.shelf-by-b .shelf-by-k { color: var(--ink3); }
+.shelf-by .menu { min-width: 180px; }
 
 /* an application as an artifact */
 .artifact { display: grid; grid-template-columns: 40px minmax(0, 1fr) 14px; align-items: center; gap: 12px; width: 100%; padding: 10px 14px 10px 10px; border-radius: 16px; background: var(--mist); transition: background .15s; }
