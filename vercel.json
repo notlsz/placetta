@@ -7,6 +7,17 @@
   "rewrites": [
     {
       "source": "/mcp",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/html.*"
+        }
+      ],
+      "destination": "/assistants.html"
+    },
+    {
+      "source": "/mcp",
       "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp"
     },
     {
