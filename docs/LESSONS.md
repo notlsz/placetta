@@ -1057,3 +1057,19 @@ had its own tests; no test walked a licence through both.
 - Every licence in the library is walked through every stage in `npm run test:agent` ("Every licence in the library,
   start to end"): found, prepared with its place's lines, planned, approved, sent, decided, renewal on Deadlines, job
   closed with its report. A new entry is in that walk the moment it is in the library.
+
+## 2026-12-03: Odelia's own check refused the address Odelia had filled in
+
+**What happened.** Ten test accounts were made through sign-up, one per sector, and every licence in each plan was
+taken to the agency's decision. One stopped: the San José build-out permit's line "Project address (San Jose, CA) and
+ZIP code", filled from the sign-up address, was refused by the check before approval as "a ZIP code is 5 digits". No
+milk tea shop in San José could have put that permit up for approval.
+
+**Why.** The check took any label with "ZIP" in it for a ZIP-only line unless it also said "city" or "state". The
+prefill and the check were written apart and never run against each other on a whole plan.
+
+**Rules.**
+- A line that asks for an address and a ZIP holds the whole address; only a line that asks for the ZIP alone takes
+  five digits alone (`src/smart.ts`, the zip rule; `scripts/smart-test.ts`).
+- Whole plans are walked, not single forms: `npm run test:sectors` makes ten accounts the way sign-up does and takes
+  every licence she can take to approval, a confirmation and the decision. A new sector or city gets an account there.

@@ -117,3 +117,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | A trademark question gets the trademark entry alone; a company question never gets one | Property in `npm run test:lessons` ("a trademark question is answered by the trademark entry alone") |
 | Each stated line has the sentence that states it | None: a person reads the quote against the line when an entry is added. The nightly re-read checks only that the quote is still on its page |
 | Every licence in the library runs from the question to the renewal date, with its own place's lines | `npm run test:agent`, "Every licence in the library, start to end" (every entry, eight stages) |
+| A whole plan made by sign-up reaches approval and the decision for every licence Odelia can take; what she fills passes her own check | `npm run test:sectors` (ten accounts, one per sector, in CI) and the zip cases in `npm run test:smart` |
