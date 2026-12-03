@@ -59,6 +59,9 @@ export const MAJOR: MajorLicense[] = [
     who: B("The owner, operator or agent in charge of a facility that makes, packs or holds food registers it.", "生产、包装或存放食品的设施，其所有人、经营者或负责人须注册。"),
     agency: FDA, url: food.url,
     proof: { quote: "If you are an owner, operator, or agent in charge of a domestic facility, you must register your facility whether or not the food from the facility enters interstate commerce.", read: food.read },
+    // 21 CFR 1.230(b), read 2026-12-03: when it renews (the accuracy harness asks, and the answer had stopped saying)
+    more: [{ text: B("It renews every other year, between October 1 and December 31 of each even-numbered year.", "每两年续期一次，在偶数年的 10 月 1 日至 12 月 31 日期间办理。"),
+      proof: { quote: "during the period beginning on October 1 and ending on December 31 of each even-numbered year", read: "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.230" } }],
     asks: /food facility registration|fda.{0,20}(food|registration)|\bfda\b|食品设施注册|FDA/i },
   { id: "us-dea", country: "US", short: "DEA registration", name: B("Controlled substances registration", "管制药品注册"),
     who: B("Anyone who manufactures, distributes, dispenses, imports or exports a controlled substance.", "生产、分销、调配、进口或出口管制药品的任何人。"),

@@ -64,10 +64,6 @@ function Frame({ lang, setLang, children }: { lang: Lang; setLang: (l: Lang) => 
         </div>
       </header>
       <main className="gate-main">{children}</main>
-      <footer className="gate-foot">
-        {LEGAL.filter(x => x.id !== "ai").map(x => <button key={x.id} type="button" onClick={() => setDoc(x.id)}>{x.title[lang]}</button>)}
-        <a href="mailto:support@placetta.com">support@placetta.com</a>
-      </footer>
       {d && (
         <div className="scrim" onMouseDown={e => { if (e.target === e.currentTarget) setDoc(null); }}>
           <div className="modal wide" role="dialog" aria-modal="true" aria-label={d.title[lang]}>
@@ -401,9 +397,7 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
           <a href={HELP_URL} target={api.PREVIEW ? "_blank" : undefined} rel="noopener">{L(B("Need help signing in?", "登录遇到问题？"))}</a>
         </div>
       )}
-      {api.PREVIEW && <p className="gate-preview">{step === "phonecode" ? L(B("No text is sent here. The code is 123456.", "这里不会发送短信，验证码是 123456。")) : step === "code"
-        ? L(B("No email is sent here. The code is 123456.", "这里不会发送邮件，验证码是 123456。"))
-        : L(B("Accounts here are kept in this browser. Any email and password work; an @placetta.com email signs you in as the Placetta filing team.", "这里的账户保存在此浏览器中。任意邮箱和密码都可以；使用 @placetta.com 邮箱会以快哉申报团队身份登录。"))}</p>}
+      {api.PREVIEW && (step === "phonecode" || step === "code") && <p className="gate-preview">{step === "phonecode" ? L(B("No text is sent here. The code is 123456.", "这里不会发送短信，验证码是 123456。")) : L(B("No email is sent here. The code is 123456.", "这里不会发送邮件，验证码是 123456。"))}</p>}
     </div>
   );
 }

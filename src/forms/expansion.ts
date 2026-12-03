@@ -94,7 +94,7 @@ export const EXPANSION_FORMS: OfficialForm[] = [
     agency: ["New Zealand Companies Office", "新西兰公司注册处（Companies Office）"],
     how: ["Incorporated online with the Companies Office: the filer creates an online account, reserves the company's name, then applies to incorporate. The same application can register the company for GST and an IRD number.", "在公司注册处在线办理：申请人先开设在线账户并预留公司名称，再申请注册成立。同一申请可一并登记 GST 并取得税务局（IRD）编号。"],
     url: NZ_COMPANY, plain: ["Forms the New Zealand company; its number goes on every other filing.", "设立新西兰公司，公司编号会用在其他所有申请上。"],
-    proof: [NZ_COMPANY, "Before you start an application to incorporate a New Zealand company with the Companies Office, you must create an online account and reserve a company name"] }),
+    proof: [NZ_COMPANY, "you must create an online account and reserve a company name"] }),
   X({ id: "nz-gst", where: "NZ", level: "federal", method: "online", order: 21, cur: "NZD",
     form: "GST registration", title: ["GST registration", "商品及服务税（GST）登记"],
     agency: ["Inland Revenue (Te Tari Taake)", "新西兰税务局（Inland Revenue）"],
