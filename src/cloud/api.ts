@@ -343,6 +343,8 @@ export async function myWorkspaces(): Promise<WorkspaceRow[]> {
 }
 /** Join every workspace this email was invited to, or that its company's identity provider provisioned (SCIM).
     Returns how many. */
+/** This account was created by a team invite (Supabase stamps invited_at on it). */
+export const wasInvited = async (): Promise<boolean> => !!((await getSession())?.user as { invited_at?: string } | undefined)?.invited_at;
 export async function acceptInvites(): Promise<number> {
   const { data, error } = await supabase().rpc("accept_invites");
   if (error) { if (error.code === "PGRST202") return 0; throw fromPg(error); }

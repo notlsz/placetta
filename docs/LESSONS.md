@@ -922,3 +922,22 @@ a settings page gets pasted into a browser first.
 - Any address the app shows a person is opened the way a person would open it (a browser, Accept: text/html) before
   it is called working, as well as the way its real client calls it.
 - An address meant for a machine answers a browser with a page that says what it is for and what to do with it.
+
+## 2026-12-02: a resent invite still ran out on the first one's date
+
+**What happened.** Checking invites end to end (after "invited people couldn't get in") found two gaps nobody had hit
+yet. Resending an invite sent a fresh link but left the invite's own 14 days running from the first send, so an invite
+resent on day 13 signed the person in and joined them to nothing a day later. And anyone whose invite had run out or
+been withdrawn landed on "What are you opening, and where?" with no word about the team they came for.
+
+**Why.** The invite has two clocks, the email link's and the invite row's, and resend reset one. The join on sign-in
+returns a count, and a count of 0 was treated as "nothing to say". No test followed an invite past the email: the
+server's join and the browser's sign-in were each checked alone, on a signed-in browser.
+
+**Rules.**
+- Anything that sends an invite again renews everything that can expire with it, in the same write.
+- A join that finds nothing for someone who came by invite tells them why and what to do next.
+- An auth email is tested in three parts that meet: the email and its link (`npm run test:e2e`, g3), the server's join
+  (same run), and a browser that isn't signed in opening each shape of link against the built app
+  (`npm run test:invite`). The test's stand-in for the auth server creates what the real one creates (an invited
+  account gets its email identity), or the join it guards can't pass.
