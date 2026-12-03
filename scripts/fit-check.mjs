@@ -587,15 +587,23 @@ async function signIn(p) {
     await p.getByText("Email me a code instead").click(); await p.waitForTimeout(700);
     await p.fill("#gate-code", "123456"); await p.click("button[type=submit]"); await p.waitForTimeout(2500);
   }
+  // the age check (src/cloud/AgeGate.tsx), when it shows
+  if (await p.locator('input[type="date"]').count()) { await p.fill('input[type="date"]', "1990-01-01"); await p.click("button[type=submit]"); await p.waitForTimeout(2500); }
   if (await p.locator("#onb-line").count()) {
-    await p.fill("#onb-line", "Milk tea shop in San Jose, CA"); await p.locator("#onb-agree").check();
+    await p.fill("#onb-line", "Milk tea shop in San Jose, CA"); if (await p.locator("#onb-agree").count()) await p.locator("#onb-agree").check();
     await p.click("button[type=submit]"); await p.waitForTimeout(700);
     // the second screen: the three optional answers that fill the first application (src/plan/prefill.ts)
     if (await p.locator("#onb-legal").count()) {
       await p.fill("#onb-legal", "Lucky Leaf Tea LLC"); await p.fill("#onb-owner", "Mei Chen"); await p.fill("#onb-address", "1 N First St, San Jose, CA 95113");
       await p.click("button[type=submit]");
     }
-    await p.waitForTimeout(3500);
+    await p.waitForTimeout(1500);
+    // the yes-or-no questions (Dec 2026 onboarding): "Not sure" to each, then the plan preview's "Go to my plan"
+    for (let i = 0; i < 6; i++) { const ns = p.locator(".onb-act3 .sbtn.line").filter({ visible: true }); if (!(await ns.count())) break; await ns.first().click(); await p.waitForTimeout(700); }
+    await p.locator('[data-plan-build="done"]').waitFor({ timeout: 15000 }).catch(() => {});
+    const goPlan = p.locator("[data-plan-skip]");
+    if (await goPlan.count()) { await goPlan.first().click(); await p.waitForTimeout(4000); }
+    await p.waitForTimeout(1500);
   }
 }
 
@@ -636,8 +644,11 @@ const STATES = [
     await p.evaluate(() => { try { localStorage.removeItem("placetta-side-more"); } catch { /* blocked */ } }).catch(() => {});
     await open(p, ""); return click(p, ".moreb[aria-expanded=false]");
   } },
-  // the chat beside the work: ask from the dock on Home, the panel opens (docked on a desktop, a sheet on a phone)
-  { name: "odelia-panel", go: async p => { await open(p, "stores"); const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false; await box.fill("What's due this week?"); await box.press("Enter"); await p.waitForTimeout(1500); return true; } },
+  // an ask from a page is answered on that page, in the card over its composer (src/OdeliaHere.tsx, Dec 3): working, then answered
+  { name: "odelia-here-working", go: async p => { await open(p, "permits"); const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false; await box.fill("What's due this week?"); await box.press("Enter"); await p.waitForTimeout(400); return true; } },
+  { name: "odelia-here", go: async p => { await open(p, "permits"); const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false; await box.fill("What's due this week?"); await box.press("Enter"); await p.locator(".here-done").waitFor({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(400); return true; } },
+  // the chat beside the work, opened from the card's Open in chat (docked on a desktop, the chat page on a phone)
+  { name: "odelia-panel", go: async p => { await open(p, "permits"); const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false; await box.fill("What's due this week?"); await box.press("Enter"); await p.locator(".here-done").waitFor({ timeout: 15000 }).catch(() => {}); const o = p.getByRole("button", { name: "Open in chat" }).first(); if (await o.count()) await o.click(); await p.waitForTimeout(1200); return true; } },
   { name: "odelia-chat-typed", go: async p => {
     await open(p, "odelia");
     const box = p.locator(".panel textarea").filter({ visible: true }).first();

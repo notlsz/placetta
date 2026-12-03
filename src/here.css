@@ -1,0 +1,62 @@
+/* Odelia, where you asked (src/OdeliaHere.tsx, Dec 3). Her answer sits over the page's composer, the width of it, in the
+   same light glass as the sign-in's floating bar: one line while she works, the answer card when she's done. Imported
+   last so the fine pass's tokens (ivory, hairlines) are already set. No gradients, no dots between words. */
+.here {
+  pointer-events: auto; box-sizing: border-box; width: min(820px, calc(100% - 80px)); margin: 0 0 10px;
+  border: 1px solid rgba(255, 255, 255, .82); border-radius: 20px;
+  background: rgba(255, 255, 255, .8); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 0 0 1px var(--line), 0 18px 40px -22px rgba(20, 20, 19, .32);
+  animation: here-in .22s cubic-bezier(.2, .8, .2, 1);
+}
+:root[data-theme="dark"] .here { border-color: rgba(255, 255, 255, .12); background: rgba(30, 36, 46, .72); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 0 1px var(--line), 0 18px 40px -20px rgba(0, 0, 0, .7); }
+@keyframes here-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .here { animation: none; } }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .here { background: var(--card); } }
+@media (min-width: 860px) { .dockbar .here { width: min(820px, calc(100% - 80px)); } }
+@media (max-width: 640px) { .dockbar .here { width: calc(100% - 24px); } }
+/* a page with no composer (Settings): the card alone, fixed at the bottom */
+.dockbar.here-only { pointer-events: none; }
+.dockbar.here-only::before { display: none; }
+
+/* working: one line */
+.here-live { display: flex; flex-direction: column; }
+.here-line { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 6px 6px 6px 8px; }
+.here-tap { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px 0 4px; border: 0; border-radius: 14px; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.here-tap:hover { background: rgba(var(--e), .04); }
+.here-bot { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; }
+.here-now { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 8px; overflow: hidden; white-space: nowrap; }
+.here-now b { font-weight: 560; font-size: 14.5px; }
+.here-now small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; color: var(--ink2); }
+.here-time { flex: none; font-size: 13px; color: var(--ink3, var(--ink2)); font-variant-numeric: tabular-nums; }
+.here-chev { flex: none; display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; color: var(--ink2); transition: transform .15s; }
+.here-chev.up { transform: rotate(180deg); }
+.here-steps { list-style: none; margin: 0; padding: 0 16px 12px 22px; display: grid; gap: 6px; max-height: 32vh; overflow: auto; }
+.here-steps li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--ink2); }
+.here-steps li .hs-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; color: var(--blue); }
+.here-steps li .hs-mark svg { width: 14px; height: 14px; }
+.here-steps li.now { color: var(--ink); }
+.here-steps li.now .hs-mark { border-radius: 50%; border: 1.5px solid var(--line); border-top-color: var(--ink); width: 12px; height: 12px; margin: 0 2px; animation: hs-spin .9s linear infinite; }
+@keyframes hs-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .here-steps li.now .hs-mark { animation: none; } }
+
+/* answered: the card */
+.here-done { display: flex; flex-direction: column; max-height: min(58vh, 560px); background: rgba(255, 255, 255, .93); }
+:root[data-theme="dark"] .here-done { background: rgba(30, 36, 46, .9); }
+.here-h { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 6px 6px 18px; }
+.here-asked { flex: 1; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; color: var(--ink2); }
+.here-h .lnk, .here-line .lnk { flex: none; display: inline-flex; align-items: center; height: 36px; padding: 0 8px; font-size: 13.5px; white-space: nowrap; }
+.here-h .icbtn, .here-line .icbtn { flex: none; width: 36px; height: 36px; }
+.here-body { min-height: 0; overflow: auto; padding: 0 18px 14px; overscroll-behavior: contain; }
+.here-body .turn > .work-hd { display: none; }
+.here-body .answer { margin: 0; }
+.here-reply { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-top: 1px solid var(--line); }
+.here-reply input { flex: 1; min-width: 0; height: 40px; border: 0; background: none; font: inherit; font-size: 15px; color: var(--ink); outline: none; }
+.here-send { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 12px; background: var(--ink); color: var(--card); cursor: pointer; }
+.here-send:disabled { opacity: .35; cursor: default; }
+@media (max-width: 640px) {
+  .here-done { max-height: min(62vh, 560px); }
+  .here-time { display: none; }
+  .here-line .lnk { padding: 0 6px; }
+}
+/* "Details" under her answer starts on the answer's own left edge, here and in the panel (it sat 6px left of the text) */
+.here-body .answer .t-foot, .panel .answer .t-foot { margin-left: 0; }
