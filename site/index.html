@@ -34,7 +34,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=b555523334">
+<link rel="stylesheet" href="/landing.css?v=3928ae931f">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -163,7 +163,7 @@ body .edge + .vdemo{margin-top:56px!important}
         <div class="stwrap hst">
           <form class="starter" data-src="hero" method="post" novalidate>
             <label class="sr" for="st-hero" data-i18n="st.label">Where are you opening?</label>
-            <input id="st-hero" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="Where are you opening? e.g. Los Angeles">
+            <input id="st-hero" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="What are you opening, and where?">
             <button type="submit" class="btn b-white" data-i18n="cta.plan">Get my plan</button>
           </form>
           <p class="hcity" id="hCity" aria-live="polite"></p>
@@ -235,6 +235,10 @@ body .edge + .vdemo{margin-top:56px!important}
             <div class="sp-cmp"><span data-i18n="app.cmp">Reply to Odelia</span><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></i></div>
           </div>
         </div>
+        <div class="sp-app mn-app" id="mnApp" hidden>
+          <div class="sp-top"><span class="orb" aria-hidden="true"></span><div class="sp-id"><b id="mnTitle"></b><small id="mnSub"></small></div></div>
+          <div class="mn-body" id="mnBody"></div>
+        </div>
         <div class="sp-ctl">
           <button type="button" id="vRestart" aria-label="Restart" data-i18n-aria="aria.restart"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5"/></svg></button>
           <button type="button" id="vPlay" aria-label="Pause" data-i18n-aria="aria.pause"><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" id="vIcon"><rect x="1" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg></button>
@@ -242,6 +246,15 @@ body .edge + .vdemo{margin-top:56px!important}
       </div>
     </div>
   <p class="fnote sp-note" data-i18n="feat.note">Product screens show sample data.</p>
+  <p class="fnote sp-note" id="mnNote" hidden></p>
+  </div>
+</section>
+
+<!-- ======================= READY PLANS (Dec 3): a plan that already knows the business, opened in the window above ======================= -->
+<section class="sec rd" id="ready" aria-labelledby="rdH" hidden>
+  <div class="ctr">
+    <div class="sh"><h2 class="h2" id="rdH" data-i18n="rd.h">Start with a plan that knows your business.</h2><p class="sub" data-i18n="rd.sub">Each one lists what that business files in that city, from the agencies' own pages. Open one, or type yours at the top.</p></div>
+    <div class="rd-g" id="rdG"></div>
   </div>
 </section>
 
@@ -333,6 +346,19 @@ body .edge + .vdemo{margin-top:56px!important}
 
 
 
+
+<!-- ======================= COMMITMENTS ======================= -->
+<section class="sec cm rv" data-rv="up" id="commitments" aria-labelledby="cmH">
+  <div class="ctr">
+    <div class="sh"><p class="cm-k" data-i18n="cm.k">Our commitments</p><h2 class="h2" id="cmH" data-i18n="cm.h">What you can hold us to.</h2><p class="sub" data-i18n="cm.sub">Four promises, each one you can check.</p></div>
+    <div class="cm-g">
+      <article class="cm-c"><span class="cm-n" aria-hidden="true">1</span><h3 data-i18n="cm.1h">Every rule has a source.</h3><p data-i18n="cm.1p">Odelia states a requirement only with the agency's own sentence and page, re-read every night. When she can't confirm one, she tells you who to ask.</p><a href="#checkIt" data-track="commit_1"><span data-i18n="cm.1l">See three sources</span><i aria-hidden="true">→</i></a></article>
+      <article class="cm-c"><span class="cm-n" aria-hidden="true">2</span><h3 data-i18n="cm.2h">You approve every filing.</h3><p data-i18n="cm.2p">Nothing is filed, paid or sent until you say yes, and every action is on a record your team can export.</p><a href="/trust" data-track="commit_2"><span data-i18n="cm.2l">How approvals work</span><i aria-hidden="true">→</i></a></article>
+      <article class="cm-c"><span class="cm-n" aria-hidden="true">3</span><h3 data-i18n="cm.3h">Our mistake, our cost.</h3><p data-i18n="cm.3p">If a license is turned down because of a mistake on our side, you pay nothing for it.</p><a href="#pricing" data-track="commit_3"><span data-i18n="cm.3l">See pricing</span><i aria-hidden="true">→</i></a></article>
+      <article class="cm-c"><span class="cm-n" aria-hidden="true">4</span><h3 data-i18n="cm.4h">Security, stated plainly.</h3><p data-i18n="cm.4p">Two-step sign-in, encryption in transit and at rest, and audit logs. We hold no security certification yet, and our Trust Center says so.</p><a href="/trust" data-track="commit_4"><span data-i18n="cm.4l">Trust Center</span><i aria-hidden="true">→</i></a></article>
+    </div>
+  </div>
+</section>
 
 <!-- ======================= PARTNERS (Dec 2): Anthropic and NVIDIA, each with what it means for a customer ======================= -->
 <section class="sec pt97 rv" data-rv="up" id="partners" aria-labelledby="ptH">
@@ -463,7 +489,7 @@ body .edge + .vdemo{margin-top:56px!important}
     <div class="stwrap light">
       <form class="starter" data-src="final" method="post" novalidate>
         <label class="sr" for="st-final" data-i18n="st.label">Where are you opening?</label>
-        <input id="st-final" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="Where are you opening? e.g. Los Angeles">
+        <input id="st-final" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="What are you opening, and where?">
         <button type="submit" class="btn b-ink" data-i18n="st.btn">Get my plan</button>
       </form>
       <a class="btn b-out ctbk99" href="mailto:support@placetta.com?subject=Placetta%20demo" data-book data-track="final_demo" data-i18n="hero.demo">Book a demo</a>
@@ -586,5 +612,5 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=814f2ba700"></script>
+<script defer src="/landing.js?v=f436e560b2"></script>
 <script defer src="/crew.js?v=1c18bc7a24"></script>
