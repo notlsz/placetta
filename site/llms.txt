@@ -129,6 +129,11 @@ Every page has a Markdown copy at the same address ending in .md: [https://www.p
 - [Does a single-member LLC with no employees need an EIN?](https://www.placetta.com/guides/answers/does-a-single-member-llc-need-an-ein.html)
 - [Do restaurant workers in California need a food handler card?](https://www.placetta.com/guides/answers/california-food-handler-card.html)
 - [Can a foreigner form an LLC in Texas?](https://www.placetta.com/guides/answers/can-a-foreigner-form-a-texas-llc.html)
+- [Do restaurant workers in Texas need a food handler card?](https://www.placetta.com/guides/answers/texas-food-handler-card.html)
+- [Does a restaurant in Texas need a certified food manager?](https://www.placetta.com/guides/answers/texas-certified-food-manager.html)
+- [How much does a beer and wine license cost for a restaurant in New York City?](https://www.placetta.com/guides/answers/nyc-beer-and-wine-license-cost.html)
+- [Do I need a business tax registration certificate in Los Angeles?](https://www.placetta.com/guides/answers/los-angeles-business-tax-registration-certificate.html)
+- [When does a new business have to register with the California EDD?](https://www.placetta.com/guides/answers/california-edd-employer-registration.html)
 
 ## Cities
 - [New York City, United States](https://www.placetta.com/guides/new-york-city/)
