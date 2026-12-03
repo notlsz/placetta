@@ -1491,9 +1491,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   void waitingJobs;
   const wsSub = cloud ? (billing?.free && !billing.subscription_status ? b(B("Early access", "抢先体验")) : plan === "monthly" ? b(PLAN_LABEL[billing?.subscription_plan ?? ""] ?? B("Monthly plan", "月度方案")) : plan === "entry" ? b(B("Entry plan", "开店计划")) : b(B("No plan yet", "尚未开通"))) : t("sampleWs");
   const current = (v: View) => view === v || (v === "permits" && view === "find");
-  /* One thing at a time (Dec 3): a business with one store doesn't need a Stores page in the way; it comes back with the
-     second store, or while you're on it. Home, Licenses and Odelia stay. */
-  const nav = NAV.filter(n => n.v !== "stores" || (view_.stores ?? []).length > 1 || view_.locations.length > 1 || view === "stores");
+  /* Stores is a place for every business again (Dec 3, later the same day): it holds the world map, which a business
+     with one store opens on its own country. */
+  const nav = NAV;
   /* The bell: unread updates, always in reach (the sidebar's top on a desktop, the top bar on a phone). */
   const bell = (
     <a {...navLink("odelia", "updates")} className="bellb" aria-label={unread ? (lang === "zh" ? `${unread} 条新动态` : `${unread} new update${unread === 1 ? "" : "s"}`) : t("nav_updates")} title={t("nav_updates")}>

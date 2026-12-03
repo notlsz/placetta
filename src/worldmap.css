@@ -1,0 +1,111 @@
+/* The world map (src/WorldMap.tsx), drawn the way Anthropic and OpenAI draw: the page's own light ground, land as a
+   quiet field of dots, one blue for what is the business's, ink for what it buys and ships, type in the app's own face.
+   Solid colours only; every label on a row shares one centre line; markers keep a 44px target. */
+.wm { margin: 8px 0 32px; }
+
+/* one row of plain numbers: the size of the business at a glance */
+.wm-stats { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 0 0 20px; }
+.wm-stats > div { display: flex; flex-direction: column-reverse; }
+.wm-stats dd { margin: 0; font-family: var(--display); font-size: 32px; font-weight: 600; line-height: 38px; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.wm-stats dt { font-size: 13px; line-height: 18px; color: var(--ink2); }
+
+.wm-top { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.wm-places, .wm-layers { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wm-places button, .wm-layers button { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border: 0; border-radius: 99px; background: none; font: inherit; font-size: 13.5px; line-height: 1; color: var(--ink2); cursor: pointer; }
+.wm-places button { box-shadow: inset 0 0 0 1px rgba(var(--e), .1); }
+.wm-places button:hover, .wm-layers button:hover { color: var(--ink); }
+.wm-places button[aria-pressed="true"] { background: var(--ink); box-shadow: none; color: #fff; }
+.wm-places em { font-style: normal; font-size: 12px; opacity: .65; }
+.wm-layers button { padding: 0 8px; }
+.wm-layers button[aria-pressed="false"] { color: var(--ink3); }
+.wm-layers button[aria-pressed="false"] i { opacity: .3; }
+.wm-layers i { flex: none; width: 8px; height: 8px; border-radius: 99px; background: var(--blue-deep); }
+.wm-layers .l-trade i { border-radius: 1.5px; background: var(--ink); }
+.wm-layers .l-embargo i { background: #C9939C; }
+.wm-layers .l-conflict i { background: none; box-shadow: inset 0 0 0 1.5px #C4623A; }
+
+.wm-body { display: grid; }
+.wm-frame { grid-area: 1 / 1; position: relative; border-radius: 20px; background: #F6F7F9; overflow: hidden; }
+.wm-frame svg { display: block; width: 100%; height: auto; }
+.wm-world { transform-origin: 0 0; transition: transform .9s cubic-bezier(.22, .7, .2, 1); }
+.wm-dot.d-land { fill: #C9CED6; }
+.wm-dot.d-hover { fill: #8E97A4; }
+.wm-dot.d-mine { fill: var(--blue-deep); }
+.wm-dot.d-emb { fill: #C9939C; }
+/* a country takes the pointer over its whole shape, not only on its dots */
+.wm-c { fill: url(#wm-land); stroke: none; pointer-events: all; cursor: pointer; }
+.wm-c:hover { fill: url(#wm-hover); }
+.wm-c.mine, .wm-c.mine:hover { fill: url(#wm-mine); }
+.wm-c.emb, .wm-c.emb:hover { fill: url(#wm-emb); }
+.wm-route { fill: none; stroke: var(--ink); stroke-width: 1; stroke-opacity: .32; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.wm-route.live { stroke-opacity: .55; animation: wm-flow 2.4s linear infinite; }
+@keyframes wm-flow { to { stroke-dashoffset: -12; } }
+
+/* markers: a 44px target with the mark at its centre; they move with the drawing */
+.wm-m { position: absolute; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; cursor: pointer; transition: left .9s cubic-bezier(.22, .7, .2, 1), top .9s cubic-bezier(.22, .7, .2, 1); }
+.wm-m i { display: block; box-sizing: border-box; width: 12px; height: 12px; border-radius: 99px; transition: transform .15s; }
+.wm-m:hover i { transform: scale(1.25); }
+.wm-m:focus-visible { outline: 2px solid var(--blue-ink); outline-offset: -10px; border-radius: 99px; }
+/* an open store is a solid blue dot ringed in white; one still opening is the same dot, hollow */
+.wm-m.m-store { z-index: 4; }
+.wm-m.m-store i { background: var(--blue-deep); box-shadow: 0 0 0 2.5px #fff, 0 1px 4px 2px rgba(var(--e), .12); }
+.wm-m.m-store.opening i { background: #fff; border: 3px solid var(--blue-deep); }
+.wm-m.on i { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--ink); }
+.wm-m b, .wm-m span { position: absolute; left: 33px; top: 50%; transform: translateY(-50%); padding: 3px 7px; border-radius: 7px; background: rgba(255, 255, 255, .92); white-space: nowrap; font-size: 12.5px; font-weight: 600; line-height: 16px; color: var(--ink); pointer-events: none; }
+.wm-m b { font-variant-numeric: tabular-nums; }
+.wm-m b + span { left: 58px; }
+/* what the business buys and ships is ink: a small square for a supplier, a ring for a customer, a diamond for goods on the way */
+.wm-m.m-supplier i { width: 8px; height: 8px; border-radius: 1.5px; background: var(--ink); box-shadow: 0 0 0 2px #fff; }
+.wm-m.m-customer i { width: 10px; height: 10px; background: #fff; border: 2px solid var(--ink); }
+.wm-m.m-ship { z-index: 3; }
+.wm-m.m-ship i { width: 9px; height: 9px; border-radius: 1.5px; background: var(--ink); transform: rotate(45deg); box-shadow: 0 0 0 2px #fff; }
+.wm-m.m-ship:hover i { transform: rotate(45deg) scale(1.25); }
+.wm-m.m-conflict { z-index: 1; }
+.wm-m.m-conflict i { width: 12px; height: 12px; background: rgba(255, 255, 255, .7); border: 1.5px solid #C4623A; }
+.wm-m.m-conflict.on i { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ink); }
+
+.wm-card { grid-area: 1 / 1; z-index: 5; justify-self: end; align-self: start; position: relative; box-sizing: border-box; width: min(304px, calc(100% - 32px)); margin: 16px; padding: 16px 18px 18px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .06), 0 12px 32px -8px rgba(var(--e), .16); color: var(--ink); }
+.wm-card.left { justify-self: start; }
+.wm-card h3 { margin: 2px 30px 0 0; font-family: var(--display); font-size: 17px; font-weight: 600; line-height: 23px; letter-spacing: -.01em; }
+.wm-card p { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--ink2); }
+.wm-card .wm-k { margin: 0 30px 0 0; font-size: 12.5px; line-height: 18px; color: var(--ink3); }
+.wm-card .k-war { color: #A9512E; }
+.wm-card .k-emb { color: #9A4A58; }
+.wm-card .wm-ref { font-size: 13px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.wm-card .wm-src { margin-top: 10px; font-size: 12.5px; line-height: 18px; color: var(--ink3); }
+.wm-card a { display: inline-flex; align-items: center; gap: 4px; }
+.wm-card a:hover { text-decoration: underline; }
+.wm-x { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--ink3); cursor: pointer; }
+.wm-x:hover { color: var(--ink); background: rgba(var(--e), .05); }
+.wm-x svg { width: 15px; height: 15px; }
+.wm-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
+.wm-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wm-list li > span { display: grid; gap: 1px; min-width: 0; }
+.wm-list b { font-size: 15px; font-weight: 600; line-height: 21px; }
+.wm-list small { font-size: 13px; line-height: 18px; color: var(--ink2); }
+.wm-go { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 34px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--ink); font: inherit; font-size: 13.5px; font-weight: 500; line-height: 1; color: #fff; cursor: pointer; }
+.wm-go:hover:not(:disabled) { background: var(--ink-hover); }
+.wm-go:disabled { opacity: .45; cursor: default; }
+.wm-go.wide { width: 100%; margin-top: 14px; height: 40px; }
+.wm-go svg { width: 13px; height: 13px; }
+
+.wm-foot { margin: 12px 2px 0; font-size: 12px; line-height: 18px; color: var(--ink3); }
+.wm-foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+@media (max-width: 699px) {
+  /* a phone: the numbers in one row, the layers in one row, the card under the map and clear of the composer */
+  .wm-stats { gap: 6px; margin-bottom: 16px; }
+  .wm-stats > div { flex: 1 1 52px; min-width: 0; }
+  .wm-stats dd { font-size: 24px; line-height: 30px; }
+  .wm-stats dt { font-size: 11.5px; line-height: 16px; white-space: nowrap; }
+  .wm-top { gap: 6px; }
+  .wm-layers { flex-wrap: nowrap; gap: 2px; margin-left: -5px; }
+  .wm-layers button { padding: 0 5px; font-size: 12px; gap: 4px; white-space: nowrap; }
+  .wm-frame { border-radius: 16px; }
+  .wm-card { grid-area: 2 / 1; justify-self: stretch; width: auto; margin: 10px 0 0; scroll-margin-bottom: 170px; }
+  .wm-card.left { justify-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm-world, .wm-m, .wm-m i { transition: none; }
+  .wm-route.live { animation: none; }
+}

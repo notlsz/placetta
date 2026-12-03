@@ -546,3 +546,32 @@ Not copied, and why:
 - **5, proof.** No customer has a time-to-done yet. The first approved filing is the number to publish.
 - **Admin controls for a chain** (role-based access, a spend limit per group, usage by store): the next thing an
   enterprise buyer will ask for, by Anthropic's and OpenAI's order of shipping. Not built.
+
+### The world map on Stores (Dec 3)
+
+The founder asked for a world and country map of every location, with shipments, producers, customers, wars, embargoes
+and tariffs on it, "like running a business empire", and then, on seeing the first dark version: "design this map like
+Anthropic and OpenAI". Built in src/WorldMap.tsx (loaded only on Stores), src/geo/places.ts and src/geo/world.ts.
+
+| What | How it's drawn | Where it comes from |
+|---|---|---|
+| Locations | A solid blue dot (open) or a hollow one (opening); same city, one marker with a count; the business's countries in blue dots | The workspace's stores, placed by address |
+| Supply chain | Ink: a square for a supplier, a ring for a customer, a diamond on a dashed route for goods on the way | The workspace's own records (model.ts `TradeItem`). The sample has made-up ones, marked as sample |
+| Embargoes | The country in rose dots; its card names the programme | OFAC's comprehensive programmes (Cuba, Iran, North Korea), read 2026-12-03 |
+| Wars | A small ring; its card gives the tracker's name, type and status | CFR Global Conflict Tracker's interstate and civil wars, read 2026-12-03 |
+
+Copied from Anthropic and OpenAI: the page's own light ground, land as a quiet field of dots, one brand colour, one row
+of plain numbers above, the app's own typeface, no glow and no readouts. One tap does everything: a country chip or a
+country glides there, a marker opens its card, the card stands on the side away from its marker. A business in one
+country opens on that country.
+
+Not built, and said to the founder:
+
+- **Tariffs.** United States country rates changed several times in 2025 and 2026 and no single official table was
+  read in full, so the map draws none rather than a stale one.
+- **Live tracking.** A ship is drawn where the record says it is. Real positions need a carrier or AIS feed.
+- **Entering suppliers, customers and shipments.** There is no screen or Odelia tool for it yet, so only the sample
+  shows the layer.
+- **Countries smaller than the outline** (Hong Kong, Macau, Singapore) glide to the right place but have no shape to tap.
+
+Score against the ask: look 9 (seen at 375 and 1280), ease 9, honesty of data 9.5, completeness 6.

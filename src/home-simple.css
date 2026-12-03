@@ -882,3 +882,5 @@
 .pb.job .pb-h { align-items: center; }
 .pb.job .job-back { margin: 6px 0 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
 .pb.job .pb-m { margin-top: auto; padding-top: 12px; }
+/* where the world map will be while it loads (src/Stores.tsx): the same box, so the list under it doesn't jump */
+.wm-wait { aspect-ratio: 1000 / 446; margin: 126px 0 32px; border-radius: 20px; background: #F6F7F9; }
