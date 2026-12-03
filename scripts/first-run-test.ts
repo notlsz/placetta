@@ -73,7 +73,7 @@ export function firstRunTests(ok: Ok) {
       ok(w.includes(headLine(f)[lang]) && (!splitLine(f) || w.includes(splitLine(f)![lang])), `${name} ${lang}: Home leads with the count and who does the paperwork`);
       ok(!f.opening || count(text(h), new RegExp(fmtDay(f.opening, lang, true).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) === 1, `${name} ${lang}: the opening date, once`);
       ok(count(h, PRIMARY) === 1, `${name} ${lang}: exactly one primary button`, count(h, PRIMARY));
-      ok(h.includes("hm-odelia"), `${name} ${lang}: what Odelia is doing, one line`);
+      ok(h.includes("hm-odelia") || h.includes("hm-now-b"), `${name} ${lang}: what Odelia is doing, one line`);
       ok(!h.includes("hm-calm"), `${name} ${lang}: never "You're all set" on a plan with nothing filed`);
       ok(!/[·•]/.test(w) && !/(^|[^\d.,:$])0\d/.test(w), `${name} ${lang}: no dot separators, no leading zeros`);
       ok(!/saved|节省/i.test(w), `${name} ${lang}: no savings claimed`);

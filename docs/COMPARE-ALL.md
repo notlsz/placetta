@@ -457,13 +457,13 @@ found nothing on Home. Theirs were read, not used: xAI's own design article for 
 
 | | Clear in 5 s | One next action | Live status | Checking her work | Approval | Phone | Craft | Proven in use | Average |
 |---|---|---|---|---|---|---|---|---|---|
-| Placetta | 9 | 9 | 7 | 9 | 9 | 7 | 8 | 2 | **7.5** |
+| Placetta | 9 | 9 | 9 (was 7) | 9 | 9 | 7 | 8 | 2 | **7.8** |
 | Claude Duet | 9 | 9 | 6 | 7 | 9 | 9 | 9 | 5 | **7.9** |
 | Grok Bot | 7 | 6 | 9 | 8 | 8 | 7 | 9 | 6 | **7.5** |
 | OpenAI Dots | 6 | 6 | 7 | 7 | 8 | 8 | 8 | 8 | **7.3** |
 | Meta Muse | 6 | 5 | 8 | 5 | 7 | 9 | 8 | 8 | **7.0** |
 
-Without the last column ours is 8.3, beside Duet's 8.3 and Grok Bot's 7.7.
+Without the last column ours is 8.6 (8.3 before the live first line), beside Duet's 8.3 and Grok Bot's 7.7.
 
 Where ours leads: one headline with the count, one card with one button, the opening date and a bar for the licences,
 a source behind every fact, and search (Dots has none in its thread). Where it trails:
@@ -476,3 +476,13 @@ a source behind every fact, and search (Dots has none in its thread). Where it t
 - **Craft (8).** The card's title is set larger than the page's headline, so two lines compete for first place. On a
   desktop the upload rows drop the licence they belong to ("Add construction drawings", for which permit?), though a
   tablet shows it.
+
+**Live status, 7 to 9 (Dec 3).** Home's first line is now Odelia's state and the thing she is on (`src/now.ts`,
+`src/HomeNow.tsx`): working, waiting on you, with the agency, or only the greeting when nothing is open. Copied from
+Grok Bot: the state reads on the avatar (she is dressed for the step, looks up at you when she has stopped for your
+yes, waits and glances aside when the agency has it) and pointing at the line, tabbing to it or tapping it opens
+everything she has open, each with its step and when it last moved. Copied from Muse: she is visibly at work, on the
+first screen, at every width. When she is on several things the line takes turns every 5 seconds and her outfit
+changes with it; nothing below moves. The old line under the list ("Odelia is working on 5 things") is gone. Not
+copied: watching her computer from Home (it stays in Work, behind Details), and a new workspace still reads only the
+greeting, because nothing has happened in it yet.

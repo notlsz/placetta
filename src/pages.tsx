@@ -1,4 +1,6 @@
 import { ApprovedMoment } from "./Approved";
+import { HomeNow } from "./HomeNow";
+import { odeliaNow, type Now } from "./now";
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ThinkingOrb } from "thinking-orbs";
 import { useApp, type PermitsTab, type View } from "./ctx";
@@ -501,10 +503,16 @@ export function Overview() {
   if (landing && !filed && !firstRun) say.push(zh ? `预计 ${fmtDay(landing, lang, true)} 前后开业` : `Opening around ${fmtDay(landing, lang, true)}`);
   const status = say.join(zh ? "，" : ". ");
   const mineCtl = teamOf(team) && CLASSIC_HOME ? <MineToggle count={mineN} /> : null;
+  /* what she is doing right now, for the first line (src/now.ts): the same lists the Work tab draws */
+  const now = odeliaNow({
+    busy, live, tasks: ws.running, chiefs, jobs: running, queued: queued.length,
+    agency: withAgency.map(a => { const d = decision(a.id); return { id: a.id, name: a.name, by: d ? B(`Decision expected ${fmtDay(d.date, "en")}`, `预计 ${fmtDay(d.date, "zh")} 出结果`) : undefined }; }),
+    needs: { n: ordered.length, first: top ? headline(top) : undefined },
+  });
 
   return (
     <div className={"page home" + (CLASSIC_HOME ? "" : " simple-home")}>
-      {CLASSIC_HOME ? firstRun && <FirstRunHead /> : <HomeHello need={ordered.length} firstRun={firstRun} landing={landing} n={n} approved={approved} agency={agency} />}
+      {CLASSIC_HOME ? firstRun && <FirstRunHead /> : <HomeHello need={ordered.length} firstRun={firstRun} landing={landing} n={n} approved={approved} agency={agency} now={now} />}
       <DoneScreen />
       {!CLASSIC_HOME && <ApprovedMoment />}
       {top ? <DoNextCard x={top} n={ordered.length} docs={docAt} title={biz} onLater={() => setLater(l => [...l.filter(k => k !== top.key), top.key])} /> : firstRun && !mine ? <FirstAction title={biz} /> : (
@@ -541,11 +549,12 @@ export function Overview() {
 
       {!CLASSIC_HOME && (
         <>
-          <button type="button" className="hm-odelia" onClick={() => go("odelia", working ? "work" : undefined)}>
+          {/* with something open, the first line says it (HomeNow); with nothing open, this is the way to her */}
+          {now.state === "idle" && <button type="button" className="hm-odelia" onClick={() => go("odelia", working ? "work" : undefined)}>
             <span className="hm-odelia-bot" aria-hidden="true"><AgentBot size={32} busy={busy} task={busy ? live?.state : undefined} gaze={[0, 2.4]} interactive={false} /></span>
             <span className="hm-odelia-tx">{workN > 0 ? (zh ? `Odelia 正在处理 ${workN} 件事` : `Odelia is working on ${workN} thing${workN === 1 ? "" : "s"}`) : busy && live ? `${b(taskVerb(live.state))}…` : zh ? "Odelia 随时待命" : "Odelia is ready when you are"}</span>
             <I.chevR />
-          </button>
+          </button>}
           <HomeIdeas />
         </>
       )}
@@ -656,7 +665,7 @@ export function Overview() {
 
 /** The top of the simple Home, said the way Muse and Instinct talk: a greeting, how many things need you (or, in the
  *  first run, how many licenses there are and who does them), and the goal with its progress in one quiet line. */
-function HomeHello({ need, firstRun, landing, n, approved, agency }: { need: number; firstRun: boolean; landing: string | null; n: number; approved: number; agency: number }) {
+function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need: number; firstRun: boolean; landing: string | null; n: number; approved: number; agency: number; now: Now }) {
   const { b, lang, ws } = useApp();
   const f = useFirstRun();
   const zh = lang === "zh";
@@ -672,7 +681,8 @@ function HomeHello({ need, firstRun, landing, n, approved, agency }: { need: num
     (zh ? `${n} 项执照已办好 ${approved} 项` : `${approved} of ${n} license${n === 1 ? "" : "s"} approved`) + (agency ? (zh ? `，${agency} 项在机构审批中` : `, ${agency} with the agency`) : "")].filter(Boolean).join(zh ? "，" : ". ") + (zh ? "。" : ".");
   return (
     <header className="hm-hello">
-      <p className="hm-hi"><span className="hm-hi-bot" aria-hidden="true"><AgentBot size={28} gaze={[0, 2.4]} interactive={false} /></span>{hi}</p>
+      {/* her greeting, and beside it what she is doing right now (src/HomeNow.tsx) */}
+      <HomeNow hi={hi} now={now} />
       <h1>{head}{split && <em>{b(split)}</em>}</h1>
       <p className="hm-goal">{sub}</p>
       {/* one mark per license (Paul Smith): approved ones in seal blue, the ones with the agency breathing, the rest

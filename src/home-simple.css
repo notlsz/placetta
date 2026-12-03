@@ -814,3 +814,44 @@
 .job .job-more { align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 13.5px; color: var(--ink3); cursor: pointer; }
 .job .job-more:hover { color: var(--ink); }
 .job.rest .job-steps { margin-bottom: 0; }
+
+/* Home's first line is live (src/HomeNow.tsx): Odelia's greeting, then the state she is in and the thing she is on.
+   The cloud sits on the first line's middle; on a phone the status wraps under the greeting, on the same left edge.
+   The state is a word in one of three inks (working blue, waiting on you amber, with the agency grey), never a dot
+   or a pill. The list it opens is one white card: state, the thing and its step, when it last moved. */
+.hm-hi.hm-now { position: relative; align-items: flex-start; gap: 10px; line-height: 24px; }
+.hm-now .hm-hi-bot { width: 32px; height: 32px; margin: -4px 0; }
+/* one row from a tablet up: a longer line ends in an ellipsis and never drops under the greeting, so nothing below
+   moves when the line changes */
+.hm-hi-tx { display: flex; flex: 1 1 auto; flex-wrap: nowrap; align-items: baseline; column-gap: 14px; min-width: 0; }
+.hm-hi-hello { flex: none; }
+.hm-now-b { display: inline-flex; flex: 0 1 auto; align-items: baseline; gap: 8px; min-width: 0; max-width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; line-height: 24px; text-align: left; color: var(--ink2); cursor: pointer; border-radius: 6px; }
+.hm-now-b:focus-visible { outline: 2px solid var(--blue-ink); outline-offset: 3px; }
+.hm-now-b > b { flex: none; font-weight: 600; font-size: 13px; letter-spacing: .01em; color: var(--blue-ink); }
+.s-you .hm-now-b > b { color: #9A5B00; }
+.s-agency .hm-now-b > b { color: var(--ink2); }
+.hm-now-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: hm-now-in .42s cubic-bezier(.2, .7, .3, 1) both; }
+.hm-now-b:hover .hm-now-line, .hm-now-b[aria-expanded="true"] .hm-now-line { color: var(--ink); }
+.hm-now-b > i { flex: none; font-style: normal; font-size: 13px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+@keyframes hm-now-in { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+
+.hm-now-pop { position: absolute; z-index: 30; top: calc(100% + 2px); left: 0; width: min(560px, 100%); padding: 8px; border-radius: 16px; background: var(--card, #fff); box-shadow: 0 1px 2px rgba(16, 32, 64, .06), 0 12px 40px rgba(16, 32, 64, .14); animation: hm-now-pop .18s ease-out both; }
+@keyframes hm-now-pop { from { opacity: 0; translate: 0 -4px; } to { opacity: 1; translate: 0 0; } }
+.hm-now-pop ul { list-style: none; margin: 0; padding: 0; }
+.hm-now-pop li > button { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px; background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; }
+.hm-now-pop li > button:hover, .hm-now-pop li > button:focus-visible { background: rgba(var(--e), .045); outline: 0; }
+.hm-now-pop li b { font-weight: 600; font-size: 12.5px; color: var(--blue-ink); }
+.hm-now-pop li b.w-you { color: #9A5B00; }
+.hm-now-pop li b.w-agency { color: var(--ink2); }
+.hm-now-what { display: flex; flex-direction: column; min-width: 0; font-size: 14.5px; line-height: 1.4; }
+.hm-now-what em { font-style: normal; font-size: 13px; color: var(--ink3); }
+.hm-now-pop time { font-size: 12.5px; color: var(--ink3); white-space: nowrap; }
+.hm-now-pop > .lnk.more { margin: 4px 12px 8px; }
+@media (max-width: 640px) {
+  .hm-hi-tx { flex-direction: column; align-items: flex-start; }
+  .hm-now-b { width: 100%; }
+  .hm-now-pop li > button { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .hm-now-pop li b { grid-column: 1 / -1; }
+  .hm-now-pop li b:empty { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hm-now-line, .hm-now-pop { animation: none; } }

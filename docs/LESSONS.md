@@ -979,3 +979,16 @@ runs.
 - After a push that should deploy, look at the run: a skipped deploy means the change is not live, whatever the tests
   said. Then call the live address the way its client does.
 
+
+## 2026-12-03: a line that changes on a timer moved the page under it
+
+**What happened.** Home's new first line takes turns between the things Odelia is on. On a tablet a short line sat
+beside the greeting and a long one dropped under it, so the headline and the card below jumped down and back every 5
+seconds. One screenshot per width looked fine; it showed in a measurement taken after the line had changed.
+
+**Why.** The row was allowed to wrap, and the check looked at one moment of something that changes.
+
+**Rules.**
+- Text that changes by itself keeps its box: one row, an ellipsis when it is long, never a wrap that changes the height.
+- Anything on a timer is checked across several turns: measure the element under it each time and require the same
+  position (`h1` top over 4 turns at 375, 768 and 1280).
