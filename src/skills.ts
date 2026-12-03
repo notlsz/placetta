@@ -67,6 +67,13 @@ export const BUILTIN: Skill[] = [
 4. draft_document the report in English and in the headquarters' language, and draft_message it to headquarters for approval.
 5. Name the stores that are all current first. Owners compare, and the list moves the stragglers.
 6. Franchisees share with headquarters in Settings, Headquarters: HQ then sees every linked franchisee's stores live in its Headquarters view and gets this summary by email each Monday. Share only store status, never documents, logins or chats.`),
+  P("find-franchise-leads", B("Find franchisees who are about to open", "寻找即将开店的加盟商"), B("For a business that sells to franchise operators (Placetta's own sales included): reads a brand's public franchise disclosure filing, lists the franchisees who signed but have not opened and the operators with three or more stores, and drafts a first message to each for approval. Nothing is sent without a yes.", "面向向加盟商销售的企业（包括快哉自己的销售）：读取品牌公开的特许经营披露文件，列出已签约未开业的加盟商和经营三家以上门店的运营方，并为每位起草第一封信，待批准后发送。"),
+    `1. Ask which brands, or use the ones named. For each, search the web for its franchise disclosure document (FDD) on a state's public filing site: Minnesota's CARDS (cards.web.commerce.state.mn.us, franchise registrations) and Wisconsin's DFI list every registered brand's filing, free.
+2. Open the latest FDD. Read Item 2 (the franchisor's officers), Item 20 (outlet tables) and the exhibits that list franchisees. Take only what the filing prints: the franchisee, the city, the phone or email, how many stores. Never guess a name or a contact.
+3. Sort the leads: first, agreements signed but not open (they need licenses now); second, operators with three or more open stores; third, the head office's development or franchise lead.
+4. A filing's lists are as of its fiscal year end, so say that some stores may have opened since.
+5. For each lead, draft_message a first email (English, and Chinese where the owner's name or the brand suggests it) that offers a free license plan for their exact address, names the price, and ends with the sender's address and a way to opt out. Email first; do not text a mobile number that has not opted in. Each message waits for approval.
+6. draft_document the lead list (brand, franchisee, stores, where, contact, source filing) so the owner can track who was contacted.`),
   P("agency-letters", B("Write to an agency", "致函政府机构"), B("Drafts letters, narratives and statements an agency asks for, in the agency's language, ready to approve and send.", "起草机构要求的信函、说明和声明，使用该机构的语言，待批准后发送。"),
     `1. Write in the agency's language (English for US agencies, Chinese for Chinese agencies, the local language elsewhere) with a translation for the person if it differs.
 2. Use the application's facts and cite the requirement it answers.
@@ -82,7 +89,7 @@ export const activeSkills = (w: Workspace) => allSkills(w).filter(s => s.on);
 
 /** The index the agent sees: one line a skill, like Claude's skill list. */
 export function skillIndex(w: Workspace): string {
-  return activeSkills(w).map(s => `- ${s.id}: ${s.name.en}. ${s.description.en}${s.uses ? ` (used ${s.uses}x)` : ""}${s.done?.length ? `, ${s.done.length} done checks` : ""}${s.files?.length ? `, ${s.files.length} files in its toolbox` : ""}${s.interviewed ? ", from the owner's own answers" : ""}`).join("\n");
+  return activeSkills(w).filter(s => s.kind !== "rule").map(s => `- ${s.id}: ${s.name.en}. ${s.description.en}${s.uses ? ` (used ${s.uses}x)` : ""}${s.done?.length ? `, ${s.done.length} done checks` : ""}${s.files?.length ? `, ${s.files.length} files in its toolbox` : ""}${s.interviewed ? ", from the owner's own answers" : ""}`).join("\n");
 }
 
 export const skillFor = (w: Workspace, key: string) => (w.skills ?? []).find(s => s.key === key && s.on);
@@ -148,3 +155,20 @@ export function learnForm(w: Workspace, a: Application, form: string, agency: Bi
     body, fills, uses: (old?.uses ?? 0) + 1, firstSteps: old?.firstSteps ?? steps, lastSteps: steps,
   })(w);
 }
+
+/** The rules Odelia made from her own mistakes. Every run reads all of them, newest first: a rule is a sentence or two,
+ *  and a rule that is only found when it seems relevant is a rule that gets missed. */
+export function rulesBrief(w: Workspace): string {
+  return (w.skills ?? []).filter(s => s.kind === "rule" && s.on).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 40)
+    .map(s => `- ${s.body.replace(/\s+/g, " ").slice(0, 300)}${s.applies && s.applies !== "all" ? ` (for ${s.applies})` : ""}`).join("\n");
+}
+
+const words = (s: string) => ` ${String(s ?? "").toLowerCase().normalize("NFKC").replace(/[^a-z0-9\u4e00-\u9fff]+/g, " ").trim()} `;
+/** The licences she researched here before for a place the question names: any part of the saved place ("Almaty,
+ *  Kazakhstan") found whole in the question. */
+export function savedLicenses(w: Workspace, q: string): Skill[] {
+  const t = words(q);
+  return (w.skills ?? []).filter(s => s.kind === "license" && s.on && !!s.place
+    && String(s.place).split(/[,，、/]/).map(p => words(p).trim()).some(p => (p.length >= 3 || /[\u4e00-\u9fff]{2}/.test(p)) && t.includes(` ${p} `))).slice(0, 6);
+}
+

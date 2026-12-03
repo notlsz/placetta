@@ -220,7 +220,16 @@ export type Store = {
   replica?: { source: string; at: string; reused: string[]; sqft?: string };
 };
 
+/** A place or a movement in the business's supply chain, for the world map (src/WorldMap.tsx): who makes its goods, who
+ *  buys them, and what is on the way. `place` and `to` are addresses as written; the map finds the point (src/geo/places.ts).
+ *  A shipment's `progress` (0 to 1) is how far along its route the record says it is; with none, no ship is drawn. */
+export type TradeItem = {
+  id: string; kind: "supplier" | "customer" | "shipment";
+  name: Bi; what?: Bi; place: string; to?: string; status?: Bi; eta?: string; ref?: string; progress?: number;
+};
+
 export type Workspace = {
+  trade?: TradeItem[];
   business: Bi;
   goal: Bi;
   locations: Location[];
@@ -281,7 +290,11 @@ export type AlsoLine = { id: string; group: "also" | "labels" | "workplace" | "d
 export type SkillSource = "placetta" | "auto" | "you";
 export type Skill = {
   id: string; name: Bi; description: Bi; body: string; source: SkillSource; on: boolean;
-  kind: "form" | "place" | "workflow" | "custom";
+  kind: "form" | "place" | "workflow" | "custom" | "license" | "rule";
+  place?: string;                          // license skills: where the licence applies, as she researched it
+  sources?: { url: string; quote: string; read: string }[]; // license skills: the agency's own pages and their sentences
+  mistake?: string;                        // rule skills: what went wrong, and why, in general terms
+  applies?: string;                        // rule skills: "all", or the agency, form or licence it is about
   key?: string;                            // form:<official form id> or place:<city code>
   fills?: { line: string; from: string }[]; // form skills: each line and where its value came from (never the value)
   uses: number; created: string; updated: string; lastSteps?: number; firstSteps?: number;
@@ -605,6 +618,14 @@ export const SAMPLE: Workspace = {
     { id: "dl-wages", date: inDays(27), kind: "due", app: "edd", title: B("First payroll: employer registration must be filed first", "首次发薪：须先完成雇主登记"), agency: B("California EDD", "加州就业发展局"), ask: B("File what's ready", "提交已就绪的申请"), prompt: B("File everything that's ready", "把能提交的都提交") },
     { id: "dl-plan", date: inDays(38), kind: "estimate", app: "plancheck", title: B("Plan check decision, if it's filed this week", "如本周提交，图纸审查预计出结果"), agency: DEH },
     { id: "dl-btcr", date: inDays(363), kind: "renewal", app: "btc", title: B("Business Tax Certificate renewal", "营业税证书续期"), agency: SJ },
+  ],
+  // the sample's supply chain, made up like the rest of it, so the map shows what a business with one looks like
+  trade: [
+    { id: "t-tea", kind: "supplier", name: B("Wuyi Tea Co-op", "武夷茶叶合作社"), what: B("Oolong and black tea", "乌龙茶和红茶"), place: "Fuzhou, China (sample)" },
+    { id: "t-pearl", kind: "supplier", name: B("Sun Pearl Foods", "日珠食品"), what: B("Tapioca pearls", "珍珠粉圆"), place: "Taichung, Taiwan (sample)" },
+    { id: "t-cups", kind: "supplier", name: B("Dongguan Cup Works", "东莞杯业"), what: B("Cups, lids and straws", "杯子、杯盖和吸管"), place: "Dongguan, China (sample)" },
+    { id: "t-ship1", kind: "shipment", name: B("Tea, 1 container", "茶叶，1 个集装箱"), place: "Xiamen, China (sample)", to: "Port of Oakland, CA (sample)", status: B("At sea", "海上运输中"), eta: inDays(9), ref: "MLTU 482913 0", progress: 0.62 },
+    { id: "t-ship2", kind: "shipment", name: B("Cups and lids, 2 pallets", "杯子和杯盖，2 个托盘"), place: "Shenzhen, China (sample)", to: "New York, NY (sample)", status: B("Booked, leaves in 4 days", "已订舱，4 天后出发"), eta: inDays(31), progress: 0 },
   ],
   nudges: [
     { id: "n-soi", tone: "warn", text: B("Your LLC Statement of Information is due in 21 days. I can draft it from what I already know.", "您的有限责任公司信息声明将在 21 天后到期。我可以根据已有资料起草。"), ask: B("Draft it", "起草"), prompt: B("Prepare the Statement of Information", "准备信息声明") },

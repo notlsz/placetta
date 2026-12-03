@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Connect Placetta to Claude or ChatGPT · Placetta</title>
+<meta name="description" content="This address is for AI assistants. Add it to Claude or ChatGPT as a custom connector to ask about your stores' licenses, deadlines and filings.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://www.placetta.com/assistants.html">
+<meta property="og:title" content="Connect Placetta to Claude or ChatGPT">
+<meta property="og:description" content="Add Placetta to your AI assistant to ask about your stores' licenses, deadlines and filings.">
+<meta property="og:image" content="https://www.placetta.com/media/og-home.png">
+<meta property="og:url" content="https://www.placetta.com/assistants.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F4F5F7">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Connect Placetta to Claude or ChatGPT","url":"https://www.placetta.com/assistants.html"}</script>
+<style>
+:root{--bg:#F4F5F7;--white:#fff;--ink:#0F1B33;--ink2:#5B6378;--serif:"Newsreader","Source Serif 4",Georgia,serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--zh:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:640px;margin:0 auto;padding:clamp(40px,9vh,96px) max(20px,env(safe-area-inset-left,0px)) 64px}
+.brand{display:inline-block;margin-bottom:40px;font-weight:600;font-size:18px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+h1{margin:0 0 12px;font-family:var(--serif);font-weight:300;font-size:clamp(32px,6vw,44px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.sub{margin:0 0 28px;color:var(--ink2);font-size:17px}
+.addr{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 18px;border-radius:14px;background:var(--white)}
+.addr code{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font:500 15px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.addr button{flex:none;height:36px;padding:0 16px;border:0;border-radius:10px;background:var(--ink);color:#fff;font:500 14px/1 var(--sans);cursor:pointer}
+h2{margin:36px 0 10px;font-size:17px;font-weight:600}
+ol{margin:0;padding-left:22px;color:var(--ink2)}
+ol li{margin:6px 0}
+p{margin:0 0 12px;color:var(--ink2)}
+a{color:var(--ink)}
+.zh{margin-top:36px;font-family:var(--zh)}
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="/">placetta</a>
+  <h1>This address is for your AI assistant.</h1>
+  <p class="sub">Add it to Claude or ChatGPT, sign in to Placetta, and ask about your stores: what's due, what's filed, what's still needed. It only reads, and only the workspace you choose.</p>
+  <div class="addr"><code id="u">https://www.placetta.com/mcp</code><button type="button" id="c">Copy</button></div>
+
+  <h2>In Claude</h2>
+  <ol><li>Open Settings, then Connectors.</li><li>Choose Add custom connector and paste the address.</li><li>Sign in to Placetta and pick the workspace and what Claude may read.</li></ol>
+
+  <h2>In ChatGPT</h2>
+  <ol><li>Open Settings, then Connectors (or Apps).</li><li>Add a custom connector and paste the address.</li><li>Sign in to Placetta and pick the workspace and what ChatGPT may read.</li></ol>
+
+  <h2>Not a customer yet?</h2>
+  <p>Your assistant can still use this address. Without signing in it can look up the permits a business needs in a US city, each with the agency's own page and fee, and Placetta's prices, then give you a link to start. <a href="/">See what Placetta does</a>, or <a href="/app/">sign in</a>. You can disconnect an assistant at any time in Settings, Connections.</p>
+
+  <p class="zh" lang="zh-CN">这个地址供 AI 助手使用。在 Claude 或 ChatGPT 的设置中添加自定义连接器，粘贴上面的地址并登录快哉，即可询问门店的到期事项、已申报和待办内容。助手只能读取，且仅限您选择的工作区。还不是客户？无需登录，助手也能查询在美国某个城市开店所需的许可（附机构官网与规费）和快哉的价格，并给您一个开始使用的链接。</p>
+</main>
+<script>
+document.getElementById("c").addEventListener("click", function () {
+  var b = this, t = document.getElementById("u").textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = "Copied"; }, function () {
+    var r = document.createRange(); r.selectNodeContents(document.getElementById("u")); var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  });
+  setTimeout(function () { b.textContent = "Copy"; }, 1600);
+});
+</script>
+</body>
+</html>

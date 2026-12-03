@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+/* Invite links, in a real browser that isn't signed in (docs/LESSONS.md, "invited people couldn't get in").
+   The lesson's properties prove the address is read right (src/cloud/link.ts); the end-to-end test proves the email
+   and the join on the server (scripts/e2e/run.ts, g3). This is the part between: the built app, opened at each shape
+   of link, must sign the invited person in, take the token out of the address, offer a password, then ask the server
+   to join them before it reads their workspaces. A used link must land on sign-in and say so.
+
+   Build and serve first (the backend is answered here, so the address only has to be one nothing listens on):
+     VITE_SUPABASE_URL=http://127.0.0.1:54999 VITE_SUPABASE_KEY=sb_publishable_test npx vite build --outDir /tmp/invite-app/app
+     (cd /tmp/invite-app && python3 -m http.server 4933)
+   Then: npm run test:invite            (APP=http://localhost:4933/app/ by default)
+   Playwright: set PLAYWRIGHT to its index.mjs if `import("playwright")` can't find it; CHROME to a browser to use. */
+
+const APP = (process.env.APP || "http://localhost:4933/app/").replace(/\/?$/, "/");
+const API = (process.env.API || "http://127.0.0.1:54999").replace(/\/$/, "");
+const { chromium } = await import(process.env.PLAYWRIGHT || "playwright");
+
+const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
+const jwt = (sub, email) => `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub, email, aud: "authenticated", role: "authenticated", aal: "aal1", amr: [{ method: "otp", timestamp: 1 }], session_id: sub, exp: Math.floor(Date.now() / 1000) + 3600 })}.sig`;
+const person = (id, email) => ({ id, aud: "authenticated", role: "authenticated", email, email_confirmed_at: "2026-12-01T00:00:00Z", app_metadata: { provider: "email", providers: ["email"] }, user_metadata: {}, identities: [], factors: [], created_at: "2026-12-01T00:00:00Z" });
+const session = u => ({ access_token: jwt(u.id, u.email), refresh_token: "refresh-" + u.id, token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: u });
+const INVITEE = { ...person("11111111-1111-4111-8111-111111111111", "invitee@example.com"), invited_at: "2026-12-01T00:00:00Z" };
+const INVITER = person("22222222-2222-4222-8222-222222222222", "owner@example.com");
+const WS = "33333333-3333-4333-8333-333333333333";
+
+let failed = 0;
+const check = (name, ok, detail) => { console.log(`  ${ok ? "pass" : "FAIL"}  ${name}${ok || detail === undefined ? "" : "  " + JSON.stringify(detail)}`); if (!ok) failed++; };
+
+/** A fresh browser profile with the backend answered here. `calls` is every request to it, in order. */
+async function open(browser, url, { before, lapsed } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: Number(process.env.W || 1280), height: 800 }, locale: "en-US" });
+  const page = await ctx.newPage();
+  const calls = [], errors = [];
+  let joined = false;
+  page.on("pageerror", e => errors.push(String(e)));
+  await ctx.route(API + "/**", async route => {
+    const req = route.request(), u = new URL(req.url()), path = u.pathname;
+    const body = (() => { try { return req.postDataJSON() ?? {}; } catch { return {}; } })();
+    const who = (() => { try { return JSON.parse(Buffer.from((req.headers().authorization ?? "").split(".")[1] ?? "", "base64url").toString()); } catch { return null; } })();
+    calls.push({ method: req.method(), path, body, sub: who?.sub ?? null });
+    const json = (data, status = 200) => route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(data) });
+    if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } });
+    if (path === "/auth/v1/verify") return body.token_hash === "good-token" ? json(session(INVITEE)) : json({ code: 403, error_code: "otp_expired", msg: "Email link is invalid or has expired" }, 403);
+    if (path === "/auth/v1/user") return json(who?.sub === INVITER.id ? INVITER : INVITEE);
+    if (path === "/auth/v1/token") return json(session(who?.sub === INVITER.id ? INVITER : INVITEE));
+    if (path.startsWith("/auth/v1/")) return json({});
+    if (path === "/rest/v1/rpc/accept_invites") { joined = !lapsed; return json(lapsed ? 0 : 1); }
+    if (path === "/rest/v1/rpc/my_workspaces") return json(joined ? [{ id: WS, name: "Golden Bowl", state: {}, authorized_at: null, created_at: "2026-12-01T00:00:00Z", role: "viewer" }] : []);
+    if (path === "/rest/v1/rpc/age_status") return json({ confirmed: true, at: "2026-12-01T00:00:00Z" });
+    if (path === "/rest/v1/rpc/sso_for_email") return json({ required: false });
+    if (path === "/rest/v1/rpc/whoami") return json({ id: who?.sub ?? INVITEE.id, email: who?.email ?? INVITEE.email, staff: false, staff_email: false });
+    if (path.startsWith("/rest/v1/rpc/")) return json(null);
+    if (path.startsWith("/rest/v1/")) return json([]);
+    return json({});
+  });
+  if (before) await before(page);
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  return { ctx, page, calls, errors };
+}
+const settle = (page, fn, ms = 15000) => page.waitForFunction(fn, null, { timeout: ms }).then(() => true, () => false);
+const text = page => page.evaluate(() => document.body.innerText);
+
+const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}) });
+try {
+  /* 1. our own invite email: ?token_hash=…&type=invite */
+  console.log("our invite email (?token_hash)");
+  {
+    const { ctx, page, calls, errors } = await open(browser, `${APP}?token_hash=good-token&type=invite`);
+    const shown = await settle(page, () => document.querySelectorAll("input[type=password]").length >= 2);
+    const verify = calls.filter(c => c.path === "/auth/v1/verify");
+    check("the token is redeemed once, as an invite", verify.length === 1 && verify[0].body.token_hash === "good-token" && verify[0].body.type === "invite", verify);
+    check("the invited person lands on the set-a-password step, signed in", shown, (await text(page)).slice(0, 200));
+    check("the token is gone from the address", !/token_hash|good-token|type=invite/.test(page.url()), page.url());
+    check("nothing has joined them yet (the password step comes first)", !calls.some(c => c.path.endsWith("/accept_invites")));
+    // skip the password: the second button of the step ("Not now")
+    const skipped = await page.evaluate(() => { const b = [...document.querySelectorAll("button")].find(x => /not now|skip|later/i.test(x.textContent ?? "")); b?.click(); return !!b; });
+    check("the password can be skipped", skipped, await text(page));
+    await settle(page, () => !document.querySelector("input[type=password]"));
+    await page.waitForTimeout(1500);
+    const i = calls.findIndex(c => c.path.endsWith("/accept_invites")), w = calls.findIndex(c => c.path.endsWith("/my_workspaces"));
+    check("the app asks the server to join them", i >= 0 && calls[i].sub === INVITEE.id, calls.filter(c => c.path.includes("/rpc/")).map(c => c.path.split("/").pop()));
+    check("and only then reads their workspaces", i >= 0 && w > i, { accept: i, workspaces: w });
+    const t = await text(page);
+    check("they aren't asked to set up a new workspace", !/Set up your workspace|What are you opening|创建工作区/i.test(t), t.slice(0, 240));
+    check("no error on the page", errors.length === 0, errors.slice(0, 2));
+    await ctx.close();
+  }
+
+  /* 2. Supabase's own invite email: #access_token=…&refresh_token=…&type=invite */
+  console.log("Supabase's own invite email (#access_token)");
+  {
+    const s = session(INVITEE);
+    const { ctx, page, calls } = await open(browser, `${APP}#access_token=${s.access_token}&expires_in=3600&refresh_token=${s.refresh_token}&token_type=bearer&type=invite`);
+    const shown = await settle(page, () => document.querySelectorAll("input[type=password]").length >= 2);
+    check("the session in the address is adopted", shown, (await text(page)).slice(0, 200));
+    check("without redeeming anything", !calls.some(c => c.path === "/auth/v1/verify"));
+    check("the tokens are gone from the address", !/access_token|refresh_token/.test(page.url()), page.url());
+    await ctx.close();
+  }
+
+  /* 3. the inviter opens the invitee's link on their own browser: the invitee's session wins */
+  console.log("an invite link opened where someone else is signed in");
+  {
+    const key = `sb-${new URL(API).hostname.split(".")[0]}-auth-token`;
+    const { ctx, page, calls } = await open(browser, `${APP}?token_hash=good-token&type=invite`, { before: async p => { await p.addInitScript(([k, v]) => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem(k, v); sessionStorage.setItem("seeded", "1"); } }, [key, JSON.stringify(session(INVITER))]); } });
+    await settle(page, () => document.querySelectorAll("input[type=password]").length >= 2);
+    const stored = await page.evaluate(k => localStorage.getItem(k) ?? "", key);
+    check("the invited person is the one signed in", stored.includes(INVITEE.id) && !stored.includes(INVITER.id), stored.slice(0, 120));
+    check("nothing was read as the other person after the link", !calls.slice(calls.findIndex(c => c.path === "/auth/v1/verify") + 1).some(c => c.sub === INVITER.id && c.path.startsWith("/rest/")));
+    await ctx.close();
+  }
+
+  /* 4. a link that was already used: sign-in, with a way forward */
+  console.log("a used or expired link");
+  for (const [name, url] of [["Supabase's (#error_code)", `${APP}#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired`], ["ours (?token_hash, refused)", `${APP}?token_hash=spent-token&type=invite`]]) {
+    const { ctx, page } = await open(browser, url);
+    const said = await settle(page, () => /already used or has expired/i.test(document.body.innerText));
+    const t = await text(page);
+    check(`${name}: the sign-in screen says the link is spent`, said, t.slice(0, 240));
+    check(`${name}: and offers a code by email`, /code/i.test(t) && !!(await page.$("input[type=email]")), t.slice(0, 240));
+    check(`${name}: the address is clean`, !/error_code|token_hash/.test(page.url()), page.url());
+    await ctx.close();
+  }
+
+  /* 5. the invite ran out or was withdrawn before they opened it: they're told, not dropped on a blank setup */
+  console.log("an invite that lapsed before they signed in");
+  {
+    const s = session(INVITEE);
+    const { ctx, page, calls, errors } = await open(browser, `${APP}#access_token=${s.access_token}&expires_in=3600&refresh_token=${s.refresh_token}&token_type=bearer&type=magiclink`, { lapsed: true });
+    const said = await settle(page, () => /invite has expired or was withdrawn/i.test(document.body.innerText));
+    const t = await text(page);
+    check("they're told the invite lapsed and what to do", said && /send it again/i.test(t), t.slice(0, 300));
+    check("and can still set up a workspace of their own", /What are you opening/i.test(t), t.slice(0, 300));
+    check("the join was tried first", calls.some(c => c.path.endsWith("/accept_invites")));
+    check("no error on the page", errors.length === 0, errors.slice(0, 2));
+    await page.screenshot({ path: process.env.SHOT || "/tmp/invite-lapsed.png" });
+    await ctx.close();
+  }
+} finally { await browser.close(); }
+console.log(failed ? `\n${failed} check(s) failed.` : "\nAll invite link checks passed.");
+process.exit(failed ? 1 : 0);

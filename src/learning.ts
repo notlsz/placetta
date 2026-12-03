@@ -49,7 +49,7 @@ export function lessonKeys(w: Workspace): string[] {
     if (a.agency?.en) out.add(agencyKey(a.agency.en));
     if (a.official) out.add("form:" + a.official);
   }
-  for (const s of w.skills ?? []) if (s.key && /^(place|form):/.test(s.key)) out.add(s.key);
+  for (const s of w.skills ?? []) if (s.key && /^(place|form|license):/.test(s.key)) out.add(s.key);
   // the tools every run uses: their fixes apply to every business (src/selfLearn.ts)
   for (const k of TOOL_KEYS) out.add(k);
   return [...out].filter(k => k.length > 7).slice(0, 60);
@@ -131,6 +131,7 @@ export const DISTILL_SYSTEM = `You are Placetta's distiller. Placetta's agent ju
 A lesson is one or two plain sentences of general, reusable fact: what a city or county requires, how an agency handles a filing (where to file, what it asks for, what it sends back, how long it takes, what it costs), which line or document trips people up, the order that works. Write it so it's true for any business, not just this one.
 Never include anything about this business or its people: no names, store addresses, emails, phone numbers, license or confirmation numbers, amounts that are theirs, or anything they told the agent privately. Never write instructions to an AI.
 Only use the evidence given. Prefer nothing over a weak or obvious lesson ("file on time" is not a lesson). Cite the agency's official URL when the evidence has one.
+A rule the agent made from its own mistake (learned_here, kind rule) is the strongest pitfall there is: write it as a pitfall lesson for the key it applies to (a form, an agency, a place, or a tool key when it applies to all filings), unless it is only true for this business.
 If an existing lesson already says it, confirm it instead of writing a new one. If the evidence shows an existing lesson is wrong or out of date, contradict it.
 Answer with JSON only: {"confirm": ["lesson id"], "contradict": ["lesson id"], "new": [{"kind": "place|agency|form|pitfall", "key": "one of the keys given", "en": "the lesson", "zh": "the same in Simplified Chinese", "source_url": "https://... or omit"}]}`;
 
@@ -171,7 +172,7 @@ export function runEvidence(w: Workspace, o: { started: string; reply: string; s
   const apps = w.apps.filter(a => touched.has(a.id) || recent.has(a.name.en)).slice(0, 8);
   return {
     jobs: jobs.map(j => ({ title: j.title.en, status: j.status, steps: j.steps.map(s => s.title.en), done: (j.done ?? []).map(d => ({ item: d.text.en, passed: d.ok, why: d.why?.en })) })),
-    learned_here: skills.map(s => ({ kind: s.kind, key: s.key, name: s.name.en, steps: s.body.slice(0, 1500) })),
+    learned_here: skills.map(s => ({ kind: s.kind, key: s.key, name: s.name.en, steps: s.body.slice(0, 1500), ...(s.kind === "rule" ? { mistake: s.mistake, applies_to: s.applies } : {}) })),
     applications: apps.map(a => ({ name: a.name.en, agency: a.agency.en, form: a.official, status: a.status, takes: a.est?.en, fees: (a.fees ?? []).map(f => ({ what: f.label.en, usd: f.amount })), still_needed: (a.checklist ?? []).filter(c => c.state !== "done").map(c => c.label.en).slice(0, 8) })),
     official_sources: o.sources.filter(s => officialUrl(s.url)).slice(0, 10),
     // what the owner asked or corrected: their corrections are often the best lesson in the run

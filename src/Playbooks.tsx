@@ -7,6 +7,7 @@ import { allSkills } from "./skills";
 import { fmtDay } from "./time";
 import { I } from "./ui";
 import type { Skill } from "./model";
+import { ROLES } from "./roles";
 
 /* Playbooks: how Odelia runs each kind of job, in the open. Each one is a harness any agent can wear: the steps, what
    done means (a separate checker holds her to it), and the files she reuses instead of rebuilding. Run one in a tap, or
@@ -23,7 +24,7 @@ function Card({ s }: { s: Skill }) {
   const zh = lang === "zh";
   const files = (s.files ?? []).map(id => ws.docs.find(d => d.id === id || d.name === id)).filter((d): d is NonNullable<typeof d> => !!d);
   const steps = s.body.split(/\n/).map(l => l.trim()).filter(l => /^\d+[.)]/.test(l)).length;
-  const origin = s.interviewed ? B("From your answers", "根据您的回答") : s.source === "placetta" ? B("From Placetta", "快哉内置") : s.source === "you" ? B("Written by you", "您编写的") : B("Learned while working", "工作中学会的");
+  const origin = s.kind === "rule" ? B("Rule from a mistake", "从错误中学到的规则") : s.kind === "license" ? B(`Licence researched${s.place ? `: ${s.place}` : ""}`, `已研究的执照${s.place ? `：${s.place}` : ""}`) : s.interviewed ? B("From your answers", "根据您的回答") : s.source === "placetta" ? B("From Placetta", "快哉内置") : s.source === "you" ? B("Written by you", "您编写的") : B("Learned while working", "工作中学会的");
   return (
     <li className={"pb" + (s.on ? "" : " off")}>
       <div className="pb-h">
@@ -129,6 +130,23 @@ export function PlaybooksPage() {
   return (
     <div className="playbooks tabbed">
       <p className="tab-lede">{zh ? "Odelia 做每类工作的方法：步骤、怎样算完成（由独立检查核对），以及她会重复使用的文件。运行一本，或回答她几个问题，教她一项新工作。" : "How Odelia runs each kind of job: the steps, what done means (a separate reviewer holds her to it), and the files she reuses. Run one, or teach her a new job by answering a few questions."}</p>
+      {/* Jobs: her ready-made roles, one tap to start (src/roles.ts) */}
+      <section className="sec pb-jobs" aria-label={zh ? "岗位" : "Jobs"}>
+        <div className="sec-h"><h2>{zh ? "Odelia 可以担任的岗位" : "Jobs Odelia can take"}<em>{ROLES.length}</em></h2></div>
+        <ul className="pb-list">
+          {ROLES.map(r => (
+            <li key={r.id} className="pb job">
+              <div className="pb-h">
+                <span className="pb-t"><b>{b(r.name)}</b></span>
+                <button type="button" className="sbtn line" onClick={() => ask(b(r.prompt))}><I.play />{zh ? "开始" : "Start"}</button>
+              </div>
+              <p className="pb-d">{b(r.does)}</p>
+              <p className="job-back">{b(r.back)}</p>
+              <p className="pb-m"><span><I.lock />{b(r.asks)}</span></p>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section className="pb-teach">
         <div><b>{zh ? "教 Odelia 一项工作" : "Teach Odelia a job"}</b><p>{zh ? "她会问您几个问题，直到不需要您也能完成，再把您的回答写成手册。" : "She asks you questions until she could run it without you, then turns your answers into a playbook."}</p></div>
         <button type="button" className="sbtn ink" onClick={() => ask(b(TEACH))}><I.spark />{zh ? "开始" : "Start"}</button>

@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "./ctx";
 import { B, type Bi } from "./bi";
 import * as api from "./cloud/api";
-import { AUTOPILOT_MONTHS, autopilotPlan, defaultScope, grantOf, grantState, monthUsed, NEED_LABEL, putGrant, revokeGrant, type AutopilotGrant, type AutopilotScope, type PlanRow } from "./autopilot";
+import { AUTOPILOT_AUTHORIZES, AUTOPILOT_MONTHS, AUTOPILOT_STATEMENT, autopilotPlan, defaultScope, grantOf, grantState, monthUsed, NEED_LABEL, putGrant, revokeGrant, type AutopilotGrant, type AutopilotScope, type PlanRow } from "./autopilot";
+import { device, recordFileName, recordText, sha256Text, stamp, type SigningTrail } from "./signingRecord";
+import { saveFile } from "./files";
 import { formById } from "./forms/registry";
-import { UPDATED } from "./legal";
+import { LEGAL, UPDATED } from "./legal";
 import { nowIso } from "./time";
 import { Guard } from "./SafeBoundary";
 import { SetSheet } from "./SetUI";
@@ -86,6 +88,8 @@ export function AutopilotSign({ onClose }: { onClose: () => void }) {
   const [png, setPng] = useState<string | null>(null);
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
+  // what this sheet saw happen, for the signing record (src/signingRecord.ts): each step and its time
+  const trail = useRef<{ opened_at: string; box_ticked_at?: string; name_typed_at?: string; signature_drawn_at?: string; box_changes: number; opened_document?: boolean }>({ opened_at: stamp(), box_changes: 0 });
   const now = nowIso();
   const expires = new Date(Date.parse(now) + AUTOPILOT_MONTHS * 30.44 * 864e5).toISOString();
   const draft: AutopilotGrant = { id: "draft", by: name.trim() || "you", at: now, expires, version: UPDATED, scope, capFiling: Number(capFiling) || 0, capMonth: Number(capMonth) || 0, sig };
@@ -96,13 +100,23 @@ export function AutopilotSign({ onClose }: { onClose: () => void }) {
   const toggle = (k: keyof AutopilotScope, v: string) => setScope(s => ({ ...s, [k]: s[k].includes(v) ? s[k].filter(x => x !== v) : [...s[k], v] }));
   const capsOk = Number(capFiling) >= 0 && Number(capMonth) >= Number(capFiling) && Number(capFiling) <= 10000 && Number(capMonth) <= 50000 && capFiling !== "" && capMonth !== "";
   const ready = agree && name.trim().length >= 2 && capsOk && scope.stores.length > 0 && scope.agencies.length > 0 && scope.forms.length > 0 && (sig === "typed" || !!png) && !busy;
-  const sign = async () => {
+  const signLabel = zh ? "签署并开启" : "Sign and turn on";
+  const sign = async (byPerson?: boolean) => {
     if (!ready) return;
     setBusy(true);
     try {
+      const t = trail.current, doc = LEGAL.find(d => d.id === "authorization")?.body[zh ? "zh" : "en"];
+      const evidence: SigningTrail = {
+        lang, ...t, pressed_at: stamp(), ...(byPerson === undefined ? {} : { pressed_by_person: byPerson }),
+        statement_shown: b(AUTOPILOT_STATEMENT), authorization_shown: b(AUTOPILOT_AUTHORIZES), button: signLabel,
+        document_sha256: doc ? await sha256Text(doc) : undefined, ...device(),
+        stores: scope.stores.map(x => b(storeName(x))), agencies: scope.agencies.map(x => (zh ? agencyZh(x) : x)), filings: scope.forms.map(x => b(formName(x))),
+      };
       const g: AutopilotGrant = cloud
-        ? await api.autopilotGrant(cloud.wsId, { name: name.trim(), title: title.trim() || undefined, agree, version: UPDATED, scope, capFiling: Number(capFiling), capMonth: Number(capMonth), sig, drawn: png ?? undefined })
+        ? await api.autopilotGrant(cloud.wsId, { name: name.trim(), title: title.trim() || undefined, agree, version: UPDATED, scope, capFiling: Number(capFiling), capMonth: Number(capMonth), sig, drawn: png ?? undefined, evidence })
         : { ...draft, id: "ap-" + Date.now().toString(36), by: name.trim(), ...(title.trim() ? { title: title.trim() } : {}) };
+      // the record and its seal go to the signer and every owner by email now (the daily monitor sends any this misses)
+      if (cloud) void api.signingReceipt(cloud.wsId).catch(() => undefined);
       editWs(putGrant(g));
       say(zh ? `自动驾驶已开启，有效至 ${g.expires.slice(0, 10)}。可随时一键关闭。` : `Autopilot is on until ${g.expires.slice(0, 10)}. Turn it off any time, in one tap.`);
       onClose();
@@ -113,8 +127,8 @@ export function AutopilotSign({ onClose }: { onClose: () => void }) {
   };
   return (
     <SetSheet title={zh ? "开启自动驾驶" : "Turn on Autopilot"} sub={zh ? "签署一次，Odelia 就在您设定的范围内自行提交，无需每次都问您。" : "Sign once and Odelia files within the limits you set, without asking you each time."} onClose={onClose} className="ap-sheet">
-      <form className="sst-form" onSubmit={e => { e.preventDefault(); void sign(); }}>
-        <p className="sg-note">{zh ? "您授权快哉代表您的企业，准备并提交下方范围内的申报，每项都会先通过全部自动核对。法律要求由您本人签署的声明、需要手写签名的表格和机构网站上的付款，仍由您完成。" : "You authorize Placetta to prepare and submit, for your business, the filings in the scope below, each only after it passes every automated check. Declarations the law makes yours, forms that need a handwritten signature, and payments on an agency's site stay with you."}</p>
+      <form className="sst-form" onSubmit={e => { e.preventDefault(); void sign(e.nativeEvent.isTrusted); }}>
+        <p className="sg-note">{b(AUTOPILOT_AUTHORIZES)}</p>
 
         <fieldset className="ap-scope"><legend>{zh ? "门店" : "Stores"}</legend>
           {all.stores.map(s => <label key={s} className="check"><input type="checkbox" checked={scope.stores.includes(s)} onChange={() => toggle("stores", s)} /><span>{b(storeName(s))}</span></label>)}
@@ -136,19 +150,19 @@ export function AutopilotSign({ onClose }: { onClose: () => void }) {
 
         <AutopilotPlanList rows={rows} />
 
-        <label className="sst-field"><span>{zh ? "您的全名（作为签名）" : "Your full name (your signature)"}</span><SuggestInput lang={lang} value={name} onValue={v => setName(v.slice(0, 120))} source={nameSrc} /></label>
+        <label className="sst-field"><span>{zh ? "您的全名（作为签名）" : "Your full name (your signature)"}</span><SuggestInput lang={lang} value={name} onValue={v => { trail.current.name_typed_at = stamp(); setName(v.slice(0, 120)); }} source={nameSrc} /></label>
         <label className="sst-field"><span>{zh ? "职务（可选）" : "Title (optional)"}</span><SuggestInput lang={lang} value={title} onValue={v => setTitle(v.slice(0, 120))} source={titleSrc} placeholder={zh ? "例如：管理成员" : "e.g. Managing Member"} /></label>
         <div className="ap-sig" role="radiogroup" aria-label={zh ? "签名方式" : "Signature"}>
           <label className="check"><input type="radio" name="ap-sig" checked={sig === "typed"} onChange={() => setSig("typed")} /><span>{zh ? "以打字姓名作为签名" : "Use my typed name as my signature"}</span></label>
           <label className="check"><input type="radio" name="ap-sig" checked={sig === "drawn"} onChange={() => setSig("drawn")} /><span>{zh ? "手写签名" : "Draw my signature"}</span></label>
         </div>
-        {sig === "drawn" && <Guard quiet><DrawPad onChange={setPng} /></Guard>}
+        {sig === "drawn" && <Guard quiet><DrawPad onChange={v => { if (v) trail.current.signature_drawn_at = stamp(); setPng(v); }} /></Guard>}
         <p className="sg-fine">{zh ? "您的签名加密保存在保险库中。快哉只会在机构接受电子签名、且签名不构成宣誓声明的表格上使用它；其余表格仍会请您本人签署。" : "Your signature is kept encrypted in the vault. Placetta places it only on a form whose agency takes an electronic signature and whose signature declares nothing under oath; every other form still asks you to sign it yourself."}</p>
-        <label className="check ap-agree"><input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
-          <span>{zh ? "我已阅读并同意《申报授权书》中的“自动驾驶”部分，并有权代表本企业签署。" : "I've read and agree to the Autopilot section of the Filing Authorization, and I have authority to sign for this business."} <a href="/authorization#autopilot" target="_blank" rel="noopener">{zh ? "阅读全文" : "Read it"}</a></span></label>
+        <label className="check ap-agree"><input type="checkbox" checked={agree} onChange={e => { const t = trail.current; t.box_changes++; t.box_ticked_at = e.target.checked ? stamp() : undefined; setAgree(e.target.checked); }} />
+          <span>{b(AUTOPILOT_STATEMENT)} <a href="/authorization#autopilot" target="_blank" rel="noopener" onClick={() => { trail.current.opened_document = true; }}>{zh ? "阅读全文" : "Read it"}</a></span></label>
         <div className="sst-act">
           <button type="button" className="sbtn quiet" onClick={onClose}>{zh ? "取消" : "Cancel"}</button>
-          <button type="submit" className="sbtn ink" disabled={!ready}>{busy ? (zh ? "正在签署…" : "Signing…") : (zh ? "签署并开启" : "Sign and turn on")}</button>
+          <button type="submit" className="sbtn ink" disabled={!ready}>{busy ? (zh ? "正在签署…" : "Signing…") : signLabel}</button>
         </div>
       </form>
     </SetSheet>
@@ -170,16 +184,46 @@ export function AutopilotStatus({ owner, onSign }: { owner: boolean; onSign: () 
     setBusy(true);
     try {
       const r = cloud ? await api.autopilotRevoke(cloud.wsId) : { revoked: true, stopped: 0 };
+      if (cloud) void api.signingReceipt(cloud.wsId).catch(() => undefined);
       editWs(revokeGrant(nowIso()));
       say(zh ? `自动驾驶已关闭${r.stopped ? `，${r.stopped} 项尚未发出的申报已停止` : ""}。之后每项申报都会先问您。` : `Autopilot is off${r.stopped ? `; ${r.stopped} filing${r.stopped === 1 ? "" : "s"} not yet sent stopped` : ""}. Odelia asks you before each filing again.`);
     } catch (e) { say((e as api.ApiError).message); } finally { setBusy(false); }
   };
+  // the signing record (src/signingRecord.ts): proof of who signed, when, from where and what, to keep
+  const [saving, setSaving] = useState(false);
+  const download = async () => {
+    if (!cloud || !g?.id || saving) return;
+    setSaving(true);
+    try {
+      const all = await api.signingRecords(cloud.wsId, g.id);
+      const first = all.find(r => r.kind === "autopilot_signed");
+      if (!first) { say(zh ? "这份授权还没有签署记录。" : "This authorization has no signing record yet."); return; }
+      const check = await api.signingVerify(first.id).catch(() => null);
+      let res: Awaited<ReturnType<typeof saveFile>>;
+      try {
+        const { recordPdf } = await import("./signingPdf");
+        res = await saveFile(recordFileName(first, "pdf"), new Blob([await recordPdf(all, check, zh) as BlobPart], { type: "application/pdf" }));
+      } catch (e) {
+        // the PDF's Chinese font couldn't be fetched here: the same record as text, never a PDF with holes in it
+        if ((e as Error)?.name !== "PdfFontsUnavailable") throw e;
+        res = await saveFile(recordFileName(first, "txt"), new Blob([recordText(all, check, zh)], { type: "text/plain;charset=utf-8" }));
+      }
+      if (res === "unavailable") say(zh ? "这里无法下载文件。" : "Downloads aren't available here.");
+    } catch (e) { say((zh && (e as api.ApiError).message_zh) || (e as api.ApiError).message || (zh ? "未能下载，请重试。" : "It didn't download. Try again.")); } finally { setSaving(false); }
+  };
+  const record = cloud && g?.record ? (
+    <p className="ap-rec">
+      <span>{zh ? `签署记录 ${g.record.slice(0, 8).toUpperCase()}，已封存，无法更改或删除。副本已发送到所有者的邮箱。` : `Signing record ${g.record.slice(0, 8).toUpperCase()}, sealed: it can't be changed or deleted. A copy went to each owner's email.`}</span>
+      <button type="button" className="sbtn quiet" disabled={saving} onClick={() => void download()}>{saving ? (zh ? "正在准备…" : "Preparing…") : (zh ? "下载签署记录" : "Download the record")}</button>
+    </p>
+  ) : null;
   if (state !== "live") {
     return (
       <div className="ap-box">
         <p>{state === "expired" ? (zh ? `您的自动驾驶授权已于 ${g!.expires.slice(0, 10)} 到期。` : `Your Autopilot authorization expired on ${g!.expires.slice(0, 10)}.`)
           : state === "revoked" ? (zh ? `自动驾驶已于 ${g!.revokedAt!.slice(0, 10)} 关闭。` : `Autopilot was turned off on ${g!.revokedAt!.slice(0, 10)}.`)
           : (zh ? "签署一次授权后，通过全部核对的申报会自动提交，无需每次批准。" : "Sign one authorization and every filing that passes every check goes without your approval each time.")}</p>
+        {owner && record}
         {owner && <button type="button" className="sbtn line" onClick={onSign}>{state === "none" ? (zh ? "签署并开启" : "Sign and turn on") : (zh ? "重新签署" : "Sign again")}</button>}
       </div>
     );
@@ -190,6 +234,7 @@ export function AutopilotStatus({ owner, onSign }: { owner: boolean; onSign: () 
       <p><b>{zh ? `${g!.by} 于 ${g!.at.slice(0, 10)} 签署，有效至 ${g!.expires.slice(0, 10)}。` : `Signed by ${g!.by} on ${g!.at.slice(0, 10)}, until ${g!.expires.slice(0, 10)}.`}</b>
         {" "}{zh ? `${g!.scope.stores.length} 家门店、${g!.scope.agencies.length} 个机构、${g!.scope.forms.length} 类申报；每项最多 ${money(g!.capFiling)}，每月最多 ${money(g!.capMonth)}（本月已用 ${money(used)}）。` : `${g!.scope.stores.length} store${g!.scope.stores.length === 1 ? "" : "s"}, ${g!.scope.agencies.length} agenc${g!.scope.agencies.length === 1 ? "y" : "ies"}, ${g!.scope.forms.length} filing type${g!.scope.forms.length === 1 ? "" : "s"}; up to ${money(g!.capFiling)} a filing and ${money(g!.capMonth)} a month (${money(used)} used this month).`}
         {g!.ip ? (zh ? ` 签署时的 IP：${g!.ip}。` : ` Signed from ${g!.ip}.`) : ""}</p>
+      {owner && record}
       <AutopilotPlanList rows={rows} />
       {owner && <div className="sg-act"><button type="button" className="sbtn line warm" disabled={busy} onClick={() => void off()}>{zh ? "关闭自动驾驶" : "Turn off Autopilot"}</button></div>}
     </div>

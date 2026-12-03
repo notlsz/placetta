@@ -343,6 +343,8 @@ export async function myWorkspaces(): Promise<WorkspaceRow[]> {
 }
 /** Join every workspace this email was invited to, or that its company's identity provider provisioned (SCIM).
     Returns how many. */
+/** This account was created by a team invite (Supabase stamps invited_at on it). */
+export const wasInvited = async (): Promise<boolean> => !!((await getSession())?.user as { invited_at?: string } | undefined)?.invited_at;
 export async function acceptInvites(): Promise<number> {
   const { data, error } = await supabase().rpc("accept_invites");
   if (error) { if (error.code === "PGRST202") return 0; throw fromPg(error); }
@@ -436,11 +438,15 @@ export async function acceptTerms(version: string, ws?: string): Promise<TermsSt
 /* Autopilot (20261103090000_autopilot.sql, src/autopilot.ts): an owner signs the standing authorization once, with the
    version of the Filing Authorization they read; the database records the time, IP and browser, keeps the adopted
    signature in the vault, and returns the workspace's copy. Revoking is one call. */
-type GrantRow = { id: string; by: string; title?: string; at: string; expires: string; ip?: string; version: string; scope: { stores: string[]; agencies: string[]; forms: string[] }; capFiling: number | string; capMonth: number | string; sig: "typed" | "drawn"; revokedAt?: string };
+type GrantRow = { id: string; by: string; title?: string; at: string; expires: string; ip?: string; version: string; scope: { stores: string[]; agencies: string[]; forms: string[] }; capFiling: number | string; capMonth: number | string; sig: "typed" | "drawn"; revokedAt?: string; record?: string; seal?: string };
 const grantOf = (r: GrantRow) => ({ ...r, capFiling: Number(r.capFiling), capMonth: Number(r.capMonth) });
-export async function autopilotGrant(ws: string, o: { name: string; title?: string; agree: boolean; version: string; scope: { stores: string[]; agencies: string[]; forms: string[] }; capFiling: number; capMonth: number; sig: "typed" | "drawn"; drawn?: string }) {
-  const { data, error } = await supabase().rpc("autopilot_grant", { p_ws: ws, p_name: o.name, p_title: o.title ?? null, p_agree: o.agree, p_version: o.version, p_scope: o.scope,
-    p_cap_filing: o.capFiling, p_cap_month: o.capMonth, p_sig_kind: o.sig, p_signature: o.sig === "drawn" ? o.drawn ?? null : null });
+export async function autopilotGrant(ws: string, o: { name: string; title?: string; agree: boolean; version: string; scope: { stores: string[]; agencies: string[]; forms: string[] }; capFiling: number; capMonth: number; sig: "typed" | "drawn"; drawn?: string; evidence?: Record<string, unknown> }) {
+  const args = { p_ws: ws, p_name: o.name, p_title: o.title ?? null, p_agree: o.agree, p_version: o.version, p_scope: o.scope,
+    p_cap_filing: o.capFiling, p_cap_month: o.capMonth, p_sig_kind: o.sig, p_signature: o.sig === "drawn" ? o.drawn ?? null : null };
+  // what the signing sheet saw (src/signingRecord.ts) goes on the signing record; a database that hasn't had the
+  // signing-records migration yet doesn't know the argument, and signs without it
+  let { data, error } = await supabase().rpc("autopilot_grant", { ...args, p_evidence: o.evidence ?? null });
+  if (error && (error.code === "PGRST202" || /could not find the function/i.test(error.message ?? ""))) ({ data, error } = await supabase().rpc("autopilot_grant", args));
   if (error) {
     if (/terms_version/.test(error.message ?? "")) throw err("terms_version", "The Filing Authorization was just updated. Reload to read the current version.");
     const m = /autopilot_\w+:\s*(.+)$/.exec(error.message ?? "");
@@ -454,6 +460,20 @@ export async function autopilotRevoke(ws: string): Promise<{ revoked: boolean; s
   if (error) throw fromPg(error);
   return data as { revoked: boolean; stopped: number };
 }
+/* The signing record (src/signingRecord.ts, migration 20261203090000): every record of one grant (the signing, each
+   emailed copy, turning it off), whether it still matches its seal, and the email that sends the copy. */
+export async function signingRecords(ws: string, grant: string): Promise<import("../signingRecord").SigningRecord[]> {
+  const { data, error } = await supabase().from("signing_records").select("*").eq("workspace_id", ws).eq("grant_id", grant).order("seq", { ascending: true });
+  if (error) throw fromPg(error);
+  return (data ?? []) as import("../signingRecord").SigningRecord[];
+}
+export async function signingVerify(id: string): Promise<import("../signingRecord").Verified> {
+  const { data, error } = await supabase().rpc("signing_record_verify", { p_id: id });
+  if (error) throw fromPg(error);
+  return data as import("../signingRecord").Verified;
+}
+/** Email the record and its seal to the signer and every owner, now (the daily monitor sends any this misses). */
+export const signingReceipt = (ws: string) => fn<{ sent: number; failed: number }>("team", { action: "signing_receipt", workspace_id: ws });
 /** Replicate a store (src/replicate.ts): the owner's one approval, kept as a record (migration 20261105091500). */
 export async function recordReplication(ws: string, source: string, places: string[]): Promise<string> {
   const { data, error } = await supabase().rpc("store_replication_record", { p_ws: ws, p_source: source, p_places: places });
@@ -896,11 +916,15 @@ export const retentionSet = (ws: string, days: number | null) => rpcData<{ run_d
 export const mcpTokenList = (ws: string) => rpcData<McpToken[]>("mcp_token_list", { ws });
 export const mcpTokenRevoke = (id: string) => rpcVoid("mcp_token_revoke", { p_id: id });
 /** The MCP server's address. */
-export const mcpUrl = () => `${URL_.replace(/\/+$/, "")}/functions/v1/mcp`;
+/** An address a person sees or pastes somewhere (an assistant's connector, a calendar, an identity provider, a shared
+ *  proof): Placetta's own on placetta.com, where vercel.json sends each path to its server function; the function's
+ *  own address anywhere else (a preview, local development). The server names the same ones (PUBLIC_FUNCTIONS_URL). */
+const pub = (path: string) => (typeof location !== "undefined" && /(^|\.)placetta\.com$/.test(location.hostname) ? "https://www.placetta.com" : `${URL_.replace(/\/+$/, "")}/functions/v1`) + "/" + path;
+export const mcpUrl = () => pub("mcp");
 /** A shared proof link's document, through the proof function (supabase/functions/proof): a 5-minute signed address. */
-export const proofDocUrl = (token: string, doc: string) => `${URL_.replace(/\/+$/, "")}/functions/v1/proof?t=${encodeURIComponent(token)}&d=${encodeURIComponent(doc)}`;
+export const proofDocUrl = (token: string, doc: string) => `${pub("proof")}?t=${encodeURIComponent(token)}&d=${encodeURIComponent(doc)}`;
 /** SCIM's base URL for the identity provider. */
-export const scimUrl = () => `${URL_.replace(/\/+$/, "")}/functions/v1/scim/v2`;
+export const scimUrl = () => pub("scim/v2");
 
 export type AuditExportRow = {
   id: number; created_at: string; actor: string; actor_email: string | null; action_en: string; action_zh: string | null;
@@ -1113,7 +1137,7 @@ export async function listIntegrations(ws: string): Promise<Integration[]> {
 }
 export const integration = <T>(ws: string, action: string, body: Record<string, unknown> = {}) => fn<T>("integrations", { workspace_id: ws, action, ...body });
 /** The server address WeChat's Message push points at for this workspace (chat-events checks every request). */
-export const wechatServerUrl = (ws: string) => `${URL_.replace(/\/+$/, "")}/functions/v1/chat-events/wechat/${ws}`;
+export const wechatServerUrl = (ws: string) => pub(`chat-events/wechat/${ws}`);
 /** Link my WeChat: whether I'm linked, a code to send the workspace's WeChat account, or unlink. */
 export const wechatLinkStatus = (ws: string) => integration<WechatLink>(ws, "wechat_link_status");
 export const wechatLinkCode = (ws: string) => integration<{ code: string; expires_at: string; account: string | null }>(ws, "wechat_link");

@@ -93,6 +93,10 @@ export function edgeTests(ok: Ok, eq: Eq) {
   eq([priceOf("gemini:gemini-3.8-flash", 0, new Date("2026-12-31T12:00:00Z")).in, priceOf("gemini:gemini-3.8-flash", 0, new Date("2027-01-02T12:00:00Z")).in], [0.75, 1.5], "a vendor's price change on a date applies from that day");
   ok(sweepFinding({ id: "x", url: "https://agency.example/page", quote: "must register", checked: "2026-01-01" }, { status: 503, text: "" }, TODAY)?.kind === "unreachable",
     "agency site down: the sweeper records it as unreachable, not as a changed rule, and changes nothing");
+  { const near = sweepFinding({ id: "major:cn-gd-portal", url: "https://agency.example/page", quote: "must register", checked: "2026-08-01" }, { status: 0, text: "" }, TODAY),
+      fresh = sweepFinding({ id: "major:cn-gd-portal", url: "https://agency.example/page", quote: "must register", checked: "2026-10-20" }, { status: 0, text: "" }, TODAY);
+    ok(near?.severity === "medium" && /stops being stated in 8 days/.test(near.repro) && /BROWSER_SEEN/.test(near.fix) && fresh?.severity === "low",
+      "a page only a browser can read: three weeks before its sentence lapses, the nightly issue asks a person to read it again; a fresh one stays quiet", near?.repro); }
   ok(sweepFinding({ id: "x", url: "https://agency.example/page", quote: "must register", checked: "2026-01-01" }, { status: 200, text: "You must register before opening." }, TODAY)?.kind === "stale",
     "stale cached rule: a proof read more than 90 days ago is re-read and, when the words still hold, flagged only as due for its date");
   ok(sweepFinding({ id: "x", url: "https://agency.example/page", quote: "must register", checked: "2026-10-01" }, { status: 200, text: "The program has ended." }, TODAY)?.kind === "drift",

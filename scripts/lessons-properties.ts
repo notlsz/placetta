@@ -17,6 +17,8 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
+import { renewalCycle } from "../src/renewal";
+import { agencyUrlOk } from "../src/security/registry";
 import { readLine, CITIES, SELLS, KINDS } from "../src/plan/line";
 import { standing } from "../src/feed";
 import { todos } from "../src/doNext";
@@ -32,11 +34,16 @@ import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE } from
 import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
-import { dollarsInWords, holdsFee, sweepFinding } from "../src/qa/sweep";
+import { dollarsInWords, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { CITIES as WORLD_CITIES, worldPlaces, unaccent } from "../src/forms/world";
+import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, worldPlaces, unaccent } from "../src/forms/world";
+import { VISAS, VISA_SOURCES } from "../src/visas/routes";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, handling, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
+import { proofCurrent } from "../src/plan/ask";
+import { __plansForRecording } from "../src/agent";
+import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
 import { isStat, statRun, statTone } from "../src/statusList";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
@@ -267,6 +274,30 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   forEvery("re-read: a bot wall or an empty page is unreadable today, and a real page is read", cases.map((c, i) => [c[0].slice(0, 50), c[1], got[i]] as const), ([t, want, is]) => is === want || `${t}: walled is ${is}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
 }
 
+// 2026-12-03: the Texas Secretary of State moved its site and every old address answered 200 with one "Redirect" page
+// ("The page you're looking for may have moved"); Thailand's Revenue Department answered 200 with "404". Both were read
+// as "the sentence is gone". A site's own not-found page is not read, in both readers; a real page that mentions 404
+// (Texas Form 404, an Atlanta phone number, a $404 fee) is.
+{
+  const MENU = "Business Elections Notary Rules and Meetings Document library FAQ library Contact News Careers ".repeat(12);
+  const cases: [string, boolean][] = [
+    [`Redirect | Texas SOS website Skip to main content ${MENU} We recently updated our website. The page you're looking for may have moved. You will be redirected to the homepage in 10 seconds.`, true],
+    [`404 ข้อผิดพลาด | กรมสรรพากร - The Revenue Department (rd.go.th) ${MENU} 404 ข้อผิดพลาด`, true],
+    [`Page not found | City of Example ${MENU} Sorry, the page you requested could not be found.`, true],
+    [`Error 404 ${MENU} The page you are looking for no longer exists.`, true],
+    [`Form 404 instructions | Texas SOS website ${MENU} Form 404: Certificate of Amendment. The filing fee for a certificate of amendment is $150. ${"An entity may amend its certificate of formation. ".repeat(20)}`, false],
+    [`Office of Revenue | Atlanta ${MENU} Call (404) 330-6270. A business that has moved to a new address files a change of location. The fee is $404.`, false],
+    [`Form 205 instructions ${"The filing fee for a certificate of formation for an LLC is $300. ".repeat(120)} Page not found is what the old address says.`, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([[m.not_found(t), m.walled(t)] for t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => c[0])), encoding: "utf8" });
+  const got: [boolean, boolean][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a site's own not-found page is unreadable today in both readers, and a real page that mentions 404 or a move is read", cases.map((c, i) => [c[0], c[1], got[i]] as const), ([t, want, is]) => {
+    const proof = { id: "x", url: "https://example.gov/a", quote: "The filing fee for a certificate of formation for an LLC is $300.", checked: "2026-12-01" };
+    const f = sweepFinding(proof, { status: 200, text: `<html><title>${t.split(" | ")[0]}</title><body><p>${t}</p></body></html>` }, "2026-12-03");
+    const sweepOk = want ? f?.kind === "unreachable" && f.severity === "medium" : t.includes(proof.quote) ? f === null : f?.kind === "drift";
+    return (!!is && is[0] === want && (!want || is[1]) && notFoundPage(t) === want && sweepOk) || `${t.slice(0, 40)}: proof-read says ${JSON.stringify(is)}, the sweep's rule ${notFoundPage(t)}, its finding ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
 // 2026-12-01: "Düsseldorf", "Kraków", "München" and "Århus" matched no city (the place is read with its accents off, the
 // names weren't), so each was planned as a US address; and 都柏林 (Dublin) read as Berlin, 威尼斯 (Venice) as Nice, because
 // the shorter name sits inside the longer one. PROVED on every name of every city in the library.
@@ -287,6 +318,113 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   const node = spawnSync("node", ["-e", `globalThis.window=globalThis;require("./site/vendor/opencc-cn2t.js");const c=(globalThis.OpenCC||module.exports).Converter({from:"cn",to:${JSON.stringify(mode)}});console.log(JSON.stringify(${JSON.stringify(pairs.map(p => p[0]))}.map(c)))`], { encoding: "utf8" });
   const got: string[] = node.status === 0 ? JSON.parse(node.stdout) : [];
   forEvery("script: Traditional says what Simplified says, in the other characters", pairs.map((p, i) => [p[0], p[1], got[i]] as const), ([hans, want, is]) => is === want || `${hans} became ${is}, not ${want} (mode ${mode}${node.status ? ": " + node.stderr.slice(0, 120) : ""})`);
+}
+
+// 2026-12-02: a law page in Windows-1252 that declares no character set (planalto.gov.br) was read as UTF-8, every
+// accented letter became a replacement mark, and its quote was "not on the page". Asks the reader's own decoder.
+{
+  const words = ["visto temporário para trabalho", "autorización para permanecer en el país", "Gewerbeanmeldung für Gaststätten", "plain ascii stays plain"];
+  const py = spawnSync("python3", ["-I", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nw=json.loads(sys.argv[1])\nprint(json.dumps([[m.decode(('<p>'+x+'</p>').encode('cp1252')), m.decode(('<p>'+x+'</p>').encode('utf-8')), m.decode(('<meta charset=\"iso-8859-1\"><p>'+x+'</p>').encode('latin-1'))] for x in w]))", JSON.stringify(words)], { encoding: "utf8" });
+  const got: string[][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a page keeps its accents in Windows-1252 with none declared, in UTF-8, and in a declared character set", words.map((w, i) => [w, got[i] ?? []] as const), ([w, g]) =>
+    (g.length === 3 && g.every(t => t.includes(w))) || `"${w}" came back as ${JSON.stringify(g).slice(0, 160)}${py.status ? " (" + py.stderr.slice(0, 120) + ")" : ""}`);
+}
+
+/* Work visas (src/visas, 2026-12-01). The same rule as the forms library, PROVED on every route and every country:
+   nothing is said without its sentence on record, and a country with no verified route is never answered. */
+{
+  const T = new Date().toISOString().slice(0, 10), codes = [...new Set(WORLD_COUNTRIES.map(c => c.code))].filter(c => c.length === 2);
+  forEvery("visa: every route has both languages, an https source and its sentence on record as seen", VISAS, v =>
+    (!!v.name.en && !!v.name.zh && !!v.who.en && !!v.who.zh && !!v.employer.en && !!v.employer.zh && /^https:\/\//.test(v.url) && /^https:\/\//.test(v.proof.read) && v.proof.quote.length >= 20
+      && VISA_SOURCES.filter(x => x.id.startsWith(`visa:${v.id}`)).every(x => !!proofCurrent(x, T))) || `${v.id} is missing a language, a source or a current reading`);
+  forEvery("visa: route ids are unique", [VISAS.map(v => v.id)], ids => new Set(ids).size === ids.length || "two routes share an id");
+  forEvery("visa: a country with no verified route is never answered, in words or instantly", codes.filter(c => !VISA_COUNTRIES.includes(c)), c => {
+    const en = WORLD_COUNTRIES.find(x => x.code === c)!.en, q = `What work visa does an employee need in ${en}?`, a = visaAnswer(q, { today: T });
+    return ((!a || (a.covered === false && a.routes.length === 0 && /verified/.test(a.text.en))) && instantLane(q, { today: T }) === null) || `${en}: answered without a verified route`; });
+  forEvery("visa: an answer names only that country's routes, each with its source and the day it was seen", VISA_COUNTRIES, c => {
+    const a = visaAnswer(`What work visa does an employee need in ${visaCountryName(c).en.replace(/^the /, "")}?`, { today: T });
+    if (!a || !a.covered) return `${c}: no answer though a route is on record`;
+    const mine = a.routes.every(id => { const v = VISAS.find(x => x.id === id)!; return v.country === c || !!v.countries?.includes(c); });
+    return (a.country === c && mine && a.sources.length >= a.routes.length && a.sources.every(s => /^https:/.test(s.url) && !!s.quote && !!s.read)) || `${c}: a route from elsewhere, or a source without its sentence`; });
+  forEvery("visa: a route for other nationals only is left out, and offered to its own", [["CN", false], ["IN", false], ["CA", true], ["MX", true]] as const, ([from, want]) =>
+    visaRoutes({ to: "US", from, today: T }).some(x => x.route.id === "us-tn") === want || `TN for ${from} should be ${want}`);
+  forEvery("visa: once a route's sentence is older than the proof window it is not named", VISA_COUNTRIES, c => visaRoutes({ to: c, today: "2031-01-01" }).length === 0 || `${c}: a route named on a reading years old`);
+  forEvery("visa: a trip gets visitor routes only, work gets work routes only, and a country without one says so", [...new Set([...VISA_COUNTRIES, ...VISIT_COUNTRIES])], c => {
+    const n = visaCountryName(c).en.replace(/^the /, ""), trip = visaAnswer(`What visa does our buyer need for a business trip to ${n}?`, { today: T }), work = visaAnswer(`What work visa does an employee need in ${n}?`, { today: T });
+    const kinds = (a: typeof trip) => (a?.routes ?? []).map(id => VISAS.find(v => v.id === id)!.kind);
+    return (!!trip && trip.purpose === "visit" && trip.covered === VISIT_COUNTRIES.includes(c) && kinds(trip).every(k => k === "visit")
+      && !!work && work.purpose === "work" && work.covered === VISA_COUNTRIES.includes(c) && kinds(work).every(k => k !== "visit")) || `${n}: a trip and a job got the wrong routes`; });
+  forEvery("visa: where a country restricts immigration advice the case goes to a licensed partner, and no firm is claimed", VISA_COUNTRIES, c => {
+    const restricted = !!adviserRule(c, T), h = handling(c, T);
+    return (h.by === (restricted ? "partner" : "prepare") && (!restricted || /No firm is named yet/.test(h.text.en))) || `${c}: handled by ${h.by}`; });
+  {
+    const IN: Record<string, string> = { US: "", HK: " in Hong Kong", MO: " in Macau", CN: " in mainland China", "CN-SH": " in Shanghai", "CN-BJ": " in Beijing", "CN-SZ": " in Shenzhen", "CN-GD": " in Guangzhou", "CN-WH": " in Wuhan", GB: " in the UK", CA: " in Canada" };
+    const whereOf = (m: (typeof MAJOR)[number]) => m.state ? (m.country === "US" ? ` in ${m.short.replace(/ money transmitter license$/, "")}${m.state === "WA" ? " State" : ""}` : IN[m.state]) : IN[m.country];
+    const countryOfQuote = new Map<string, string>(MAJOR.flatMap(m => [[m.proof.quote, m.country] as [string, string], ...(m.more ?? []).map(x => [x.proof.quote, m.country] as [string, string])]));
+    const today = new Date().toISOString().slice(0, 10);
+    forEvery("major license: every one is stated by a sentence seen at its source, in both languages, in its own place, and says what it leaves out", MAJOR, m => {
+      const a = majorAnswer(`Do I need a ${m.short}${whereOf(m)}?`, { today });
+      return (!!MAJOR_SOURCES.find(x => x.id === `major:${m.id}`) && /^https:\/\//.test(m.proof.read) && !!m.name.zh && !!m.who.zh && m.asks.test(m.short)
+        && !!a && a.license.country === m.country && !!a.text.zh && a.sources.every(c => !!c.quote && !!c.read) && a.sources.some(c => c.quote === m.proof.quote)
+        && (a.license.id !== m.id || !m.notYet || a.text.en.includes(m.notYet.en)) && /not a lawyer/.test(a.text.en)) || m.id; });
+    forEvery("major license: a state's or a city's entry is stated only when the question names that state or city", MAJOR.filter(m => m.state), m => {
+      const a = majorAnswer(m.country === "US" ? "Do I need a money transmitter license?" : "Do I need a business licence to open a shop in mainland China?", { today });
+      return (!!a && !a.text.en.includes(m.short) && !a.sources.some(c => c.quote === m.proof.quote)) || m.id; });
+    forEvery("major license: a question about one place (US, Hong Kong, Macau, mainland China) is never answered from another place's law", MAJOR, m => {
+      for (const P of ["US", "HK", "MO", "CN"]) {
+        if (P === m.country || (P === "US" && /shanghai|beijing|shenzhen|guangdong|wuhan|hong kong|maca|\buk\b/i.test(m.short))) continue;
+        const a = majorAnswer(`Do I need a ${m.short}${IN[P]}?`, { today });
+        if (a && (a.license.country !== P || a.sources.some(c => countryOfQuote.get(c.quote) !== P))) return `${m.id} asked in ${P}`;
+      }
+      return true; });
+    // Dec 3: "register a trademark in the EU" was answered with the United States' rules, because a question that named no
+    // held place fell back to the US; and "注册香港商标" was answered with company registration, because 注册 names both.
+    forEvery("major license: a place that is named and not held is never answered from another place's law", ["the EU", "Europe", "France", "Spain", "Germany", "Singapore", "Australia", "Mexico", "Brazil", "Malaysia", "Dubai", "Saudi Arabia", "Japan", "Korea", "欧盟", "新加坡", "日本"], place =>
+      ["register a trademark", "incorporate a company", "get a money transmitter license", "注册商标", "注册公司"].every(w => majorAnswer(`How do I ${w} in ${place}?`, { today }) === null) || place);
+    forEvery("major license: a trademark question is answered by the trademark entry alone, a company question never by it", MAJOR.filter(m => m.id.endsWith("-trademark")), m => {
+      const a = majorAnswer(`How do I register a trademark${whereOf(m)}?`, { today }), z = majorAnswer(`注册商标${whereOf(m)}`, { today }), c = majorAnswer(`How do I register a company${whereOf(m)}?`, { today });
+      return (!!a && a.license.id === m.id && a.sources.every(s => countryOfQuote.get(s.quote) === m.country) && !/company (registration|incorporation)/i.test(a.text.en.split("\n")[0])
+        && !!z && z.license.id === m.id && (!c || !c.license.id.endsWith("-trademark"))) || m.id; });
+    forEvery("major license: New Mexico is a US state, Mexico is a country not held", ["Do I need a money transmitter license"], q =>
+      (majorAnswer(`${q} in New Mexico?`, { today })?.license.country === "US" && majorAnswer(`${q} in Mexico?`, { today }) === null) || q);
+    // Dec 2: Zhejiang's portals could not be read from anywhere; a Hangzhou question got the national rules as if they
+    // were the whole answer. It now says the local steps aren't stated; Wuhan's own services page could be read.
+    forEvery("major license: a Zhejiang question says its local portal wasn't read; a Wuhan one gets Wuhan's services", ["Open a milk tea shop in Hangzhou", "在杭州开奶茶店需要什么执照？", "Open a restaurant in Ningbo, Zhejiang", "Open a milk tea shop in Wuhan", "在武汉开餐厅要什么执照"], q => {
+      const a = majorAnswer(q, { today }), wh = /wuhan|武汉/i.test(q);
+      return (!!a && a.license.country === "CN" && /Zhejiang's own government service portal/.test(a.text.en) !== wh && /浙江本地/.test(a.text.zh) !== wh
+        && a.sources.some(c => c.quote === "小餐饮经营许可（核发）") === wh) || q; });
+    // Dec 2: "Do I need a licence to open a milk tea shop in Shenzhen?" waited about 13 seconds for the model because
+    // "open a" read as a job; abroad it is a licence question the library answers at once. Orders still go to the model.
+    forEvery("instant lane: a licence question about opening abroad is answered from the library, an order abroad or a US opening is not", [
+      ["Do I need a license to open a milk tea shop in Shenzhen?", true], ["What do I need to open a bakery in Hong Kong?", true], ["在上海开公司需要什么？", true], ["澳门开餐厅要什么牌照？", true],
+      ["Can you prepare the application for a Hong Kong liquor licence?", false], ["File the Shenzhen food licence for us", false], ["Do I need a license to open a milk tea shop in Flushing?", false], ["Open a restaurant in Macau and apply for the licence.", false],
+    ] as [string, boolean][], ([q, fast]) => (!!instantLane(q, { today }) === fast) || q);
+    forEvery("major license: a sentence older than the proof window is not stated", MAJOR, m => majorAnswer(`${m.short}${whereOf(m)}`, { today: "2031-01-01" }) === null || m.id);
+    // Dec 2: www.gov.mo (and www.gov.kz) failed the government-host check: www. was stripped and the pattern wanted a dot
+    // before gov, so a licence Odelia read on Macau's own portal couldn't be saved. Every source the libraries cite counts.
+    forEvery("agency hosts: every page the licence and visa libraries cite counts as an agency's", [...MAJOR_SOURCES, ...VISA_SOURCES], x => agencyUrlOk(x.read) || x.read);
+    // Dec 3: a renewal rule added from an agency's page carries the sentence that states it, and stays only while that
+    // sentence is still seen there (the nightly re-read, `renews:` rows). A rule without its sentence is not kept.
+    forEvery("renewal rule: one read on the agency's page carries its sentence, seen at its source within the proof window, and can be watched", FORMS.filter(f => f.renewsProof), f => {
+      const p = f.renewsProof!, c = renewalCycle(f.renews?.en), zh = renewalCycle(f.renews?.zh);
+      return (!!f.renews?.en && !!f.renews.zh && agencyUrlOk(p.read) && /^https:\/\//.test(p.read) && p.quote.trim().split(/\s+/).length < 25 && /^\d{4}-\d{2}-\d{2}$/.test(p.checked)
+        && !!proofCurrent(p, today) && JSON.stringify(c) === JSON.stringify(zh)) || `${f.id}: its renewal sentence isn't current at ${p.read}, or the two languages give different cycles`; });
+    forEvery("agency hosts: a country's bare gov, gob or gouv domain counts, with or without www", ["gov.mo", "gov.kz", "gob.mx", "gouv.fr", "go.jp", "gov.hk"], d => (agencyUrlOk(`https://www.${d}/x`) && agencyUrlOk(`https://${d}/x`) && !agencyUrlOk(`https://not${d}/x`)) || d);
+  }
+  // Dec 2: the sample's scripted agent answered "we're hiring someone from another country" with the Fremont shop
+  // ("another" matched a script about a second store). A visa question is the visa library's, in every wording.
+  const visaAsks = [
+    ...[...new Set([...VISA_COUNTRIES, ...VISIT_COUNTRIES])].flatMap(c => [`Which work visa does a new hire need in ${visaCountryName(c).en}?`, `Which visa for a business trip to ${visaCountryName(c).en}?`]),
+    "We're hiring someone from another country. Ask me where they will work and their nationality, then show the work visa routes from the official sources and start their case.",
+    "A team member is traveling for business. Ask me which country and their nationality, then show the visitor visa route from the official source.",
+    "我们要聘用一位外国员工。先问我工作国家和对方国籍，再按官方来源列出工作签证路径，并开始办理。",
+    "一位同事要出差。先问我去哪个国家和对方国籍，再按官方来源列出访问签证路径。",
+  ];
+  forEvery("visa: the sample's scripted agent answers a visa question from the visa library, or asks which country, never from a store script", visaAsks, q => {
+    const said = (__plansForRecording.plan({ text: q }, { lang: "en", current: SAMPLE }).reply?.text ?? []).map(t => t.en).join(" ");
+    const lib = visaAnswer(q, { today: new Date().toISOString().slice(0, 10) });
+    const named = /^Which /.test(q);
+    return (!/Fremont|seller's permit|Which city/.test(said) && (named ? !!lib && said.includes(lib.texts[0].en) : /Which country/.test(said))) || `${q.slice(0, 60)} -> ${said.slice(0, 80)}`; });
 }
 
 /* ------------------------------------------------------------------------------------------------------------------

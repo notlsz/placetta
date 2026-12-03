@@ -10,6 +10,7 @@
 // Webhooks are signed with Ed25519: telnyx-signature-ed25519 over `${telnyx-timestamp}|${raw body}`.
 
 import { zdrAllows } from "./zdr.ts";
+import { appOriginsSetting } from "./public_url.ts";
 
 export type Lang = "en" | "zh";
 export type Env = (k: string) => string | undefined;
@@ -424,7 +425,7 @@ export const BLOCKED_BY_STOP = "40300";
 
 /* ------------------------------ links and words ------------------------------ */
 
-export const appOrigin = (env: Env) => ((env("APP_ORIGINS") ?? "").split(",")[0] ?? "").trim().replace(/\/+$/, "");
+export const appOrigin = (env: Env) => (appOriginsSetting(env).split(",")[0] ?? "");
 /** The app, opened on a workspace, and on one approval when given (the app shows that approval's card), or on "ready":
  *  everything waiting, in Odelia's panel, where whatever passed every check is approved with one tap. */
 export function appLink(origin: string, ws?: string | null, approval?: string | null): string {

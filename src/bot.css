@@ -70,6 +70,17 @@
 @keyframes cs-ground-idle { 0%, 50%, 100% { scale: 1 1; opacity: 1; } 25% { scale: .93 .93; opacity: .8; } 58%, 82% { scale: .97 .97; opacity: .9; } }
 .cloud-svg.idle .cs-look { animation: cs-look 9s ease-in-out infinite; }
 /* thinking: still, eyes closed, a slow deep breath and a slight sway */
+/* Between working and idle (Home's first line, src/HomeNow.tsx). Stopped for the owner: she looks up at you, and every
+   few seconds lifts and leans as if about to speak. With the agency: she waits, breathing slowly, and keeps glancing
+   the way the answer will come from. Fixed keyframes, nothing computed; still under reduced motion (the rule below),
+   where the upward look stays as the pose. */
+.cloud-svg.ask .cs-squash { animation: cs-breathe 3.6s ease-in-out infinite; }
+.cloud-svg.ask .cs-hop { animation: cs-ask 4.8s ease-in-out infinite; }
+.cloud-svg.ask .cs-look { translate: 0 -2.2px; }
+@keyframes cs-ask { 0%, 60%, 100% { translate: 0 0; rotate: 0deg; } 68% { translate: 0 -5px; rotate: -5deg; } 76% { translate: 0 0; rotate: 0deg; } 84% { translate: 0 -3px; rotate: 4deg; } 92% { translate: 0 0; rotate: 0deg; } }
+.cloud-svg.away .cs-squash { animation: cs-breathe-deep 4.6s ease-in-out infinite; }
+.cloud-svg.away .cs-look { animation: cs-away 6.4s ease-in-out infinite; }
+@keyframes cs-away { 0%, 16%, 92%, 100% { translate: 0 0; } 28%, 80% { translate: 3px -.6px; } }
 .cloud-svg.calm .cs-squash { animation: cs-breathe-deep 4.6s ease-in-out infinite; }
 .cloud-svg.calm .cs-hop { animation: cs-sway 9.2s ease-in-out infinite; }
 /* busy, the eyes rest toward the work (--lx, --ly), easing over when the step changes; searching sweeps them */

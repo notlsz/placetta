@@ -212,18 +212,23 @@ export const DEST: Record<string, Dest> = {
     source: "https://dos.ny.gov/certificate-publication-domestic-limited-liability-company-0",
   },
   // Texas's online filing is now SOSPortal (webservices.sos.state.tx.us), which replaced SOSDirect: each form's
-  // instructions (read 2026-10-24) say "For faster processing submit your filing through SOSPortal ... You will be
+  // instructions say "For faster processing submit your filing through SOSPortal ... You will be
   // prompted to enter all required information through the online filing screens", with "Payments ... by ACH or credit
-  // card" and "Mail filings to: P.O. Box 13697, Austin, TX 78711-3697". The options page: SOSPortal lets you "file
-  // business formation documents". Its sign-in is the owner's own SOSPortal account; Placetta never creates one.
+  // card" and "Mail filings to: P.O. Box 13697, Austin, TX 78711-3697". Its sign-in is the owner's own SOSPortal
+  // account; Placetta never creates one.
+  // 2026-12-03: the Secretary of State moved to sos.texas.gov and every www.sos.state.tx.us address (pages and PDFs
+  // alike) now lands on one "Redirect" page. The instructions are at /business/form-NNN-instructions with the same
+  // sentences, the forms in the document library, the signature rule in the FAQ library ("You do not need a wet ink
+  // signature ... We also accept documents signed online."). The portal's entry page did not move; its button and the
+  // new site's SOSPortal link both open texas-sos.appiancloud.us, behind a sign-in nobody here may make.
   "tx-205": {
     mail: { name: "Secretary of State, Corporations Section", line1: "P.O. Box 13697", city: "Austin", state: "TX", zip: "78711-3697" },
     portal: "webservices.sos.state.tx.us", portalUrl: "https://webservices.sos.state.tx.us/termsandconditions/tac.html",
-    signature: "drawn",                               // "A wet ink signature is not required. Copies and electronically signed documents are accepted."
+    signature: "drawn",                               // "You do not need a wet ink signature. That means a signature signed by hand with a pen. We accept copies. We also accept documents signed online."
     payment: "with_filing",                           // $300: on SOSPortal by ACH or card, or a check with a mailed form
-    checked: "2026-10-24",
-    source: "https://www.sos.state.tx.us/corp/instructions/205.shtml",
-    also: ["https://www.sos.state.tx.us/corp/filingandothergeneralfaqs.shtml", "https://www.sos.state.tx.us/corp/options.shtml"],
+    checked: "2026-12-03",
+    source: "https://www.sos.texas.gov/business/form-205-instructions",
+    also: ["https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature", "https://www.sos.texas.gov/business/start-a-texas-business"],
   },
   "tx-304": {
     mail: { name: "Secretary of State, Corporations Section", line1: "P.O. Box 13697", city: "Austin", state: "TX", zip: "78711-3697" },
@@ -233,17 +238,18 @@ export const DEST: Record<string, Dest> = {
     // playbook first (worker/filer/src/playbooks.ts), so 304 waits for it.
     signature: "drawn",
     payment: "with_filing",
-    checked: "2026-10-13",
-    source: "https://www.sos.state.tx.us/corp/filingandothergeneralfaqs.shtml",
+    checked: "2026-12-03",
+    source: "https://www.sos.texas.gov/business/form-304-instructions",
+    also: ["https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature"],
   },
   "tx-503": {
     mail: { name: "Secretary of State, Corporations Section", line1: "P.O. Box 13697", city: "Austin", state: "TX", zip: "78711-3697" },
     portal: "webservices.sos.state.tx.us", portalUrl: "https://webservices.sos.state.tx.us/termsandconditions/tac.html",   // SOSPortal (see tx-205)
     signature: "drawn",
     payment: "with_filing",                           // "The filing fee for an assumed name certificate is $25"
-    checked: "2026-10-24",
-    source: "https://www.sos.state.tx.us/corp/instructions/503.shtml",
-    also: ["https://www.sos.state.tx.us/corp/filingandothergeneralfaqs.shtml"],
+    checked: "2026-12-03",
+    source: "https://www.sos.texas.gov/business/form-503-instructions",
+    also: ["https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature"],
   },
   // Austin Public Health's page (2026-10-18) now sends City of Austin plan reviews to Development Services and takes the
   // pre-opening inspection and the operational permit online at My Health Department ("Log in to your account. Select:
@@ -925,14 +931,14 @@ export const DEST: Record<string, Dest> = {
   "tx-corp-form": {
     mail: { name: "Secretary of State, Corporations Section", line1: "P.O. Box 13697", city: "Austin", state: "TX", zip: "78711-3697" },
     signature: "drawn", payment: "with_filing",
-    checked: "2026-10-27", source: "https://www.sos.state.tx.us/corp/instructions/201.shtml",
-    also: ["https://www.sos.state.tx.us/corp/filingandothergeneralfaqs.shtml"],
+    checked: "2026-12-03", source: "https://www.sos.texas.gov/business/form-201-instructions",
+    also: ["https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature"],
   },
   "tx-corp-qualify": {
     mail: { name: "Secretary of State, Corporations Section", line1: "P.O. Box 13697", city: "Austin", state: "TX", zip: "78711-3697" },
     signature: "drawn", payment: "with_filing",
-    checked: "2026-10-27", source: "https://www.sos.state.tx.us/corp/instructions/301.shtml",
-    also: ["https://www.sos.state.tx.us/corp/filingandothergeneralfaqs.shtml"],
+    checked: "2026-12-03", source: "https://www.sos.texas.gov/business/form-301-instructions",
+    also: ["https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature"],
   },
   // Delaware: "mail in your completed request to our office. The mailing address is Division of Corporations - John G.
   // Townsend Building – 401 Federal Street – Suite 4 – Dover, DE 19901. All filing fees must be paid upon submission"

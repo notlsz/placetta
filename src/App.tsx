@@ -113,6 +113,10 @@ const MORE_ALL: { id: string; v: View; sub?: string; k: Key; Icon: () => React.R
 /* Less is more (Rams): the sidebar's More keeps the three an owner reaches for, Documents, Deadlines and Business
    facts. Work, Playbooks, Find and Activity are a tab or a button away where they live, and ⌘K finds every one. */
 const CLASSIC_MORE = false as boolean;
+/* Dec 3 ("the customer shouldn't have to think where should I go"): the desktop sidebar is the places and nothing else.
+   Documents and Dates are tabs of Licenses, Business facts is in Settings, and Search (⌘K) finds every page. The More
+   group stays in the phone's menu, where it is a plain list, and comes back on a desktop with SIDE_MORE. */
+const SIDE_MORE = false as boolean;
 const MORE = CLASSIC_MORE ? MORE_ALL : MORE_ALL.filter(m => ["documents", "deadlines", "facts"].includes(m.id));
 const atMore = (m: (typeof MORE)[number], view: View, sub?: string) => view === m.v && (!m.sub || sub === m.sub);
 const PERMITS_TABS = TABS.permits as readonly PermitsTab[], ODELIA_TABS = TABS.odelia as readonly OdeliaTab[];
@@ -1487,6 +1491,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   void waitingJobs;
   const wsSub = cloud ? (billing?.free && !billing.subscription_status ? b(B("Early access", "抢先体验")) : plan === "monthly" ? b(PLAN_LABEL[billing?.subscription_plan ?? ""] ?? B("Monthly plan", "月度方案")) : plan === "entry" ? b(B("Entry plan", "开店计划")) : b(B("No plan yet", "尚未开通"))) : t("sampleWs");
   const current = (v: View) => view === v || (v === "permits" && view === "find");
+  /* Stores is a place for every business again (Dec 3, later the same day): it holds the world map, which a business
+     with one store opens on its own country. */
+  const nav = NAV;
   /* The bell: unread updates, always in reach (the sidebar's top on a desktop, the top bar on a phone). */
   const bell = (
     <a {...navLink("odelia", "updates")} className="bellb" aria-label={unread ? (lang === "zh" ? `${unread} 条新动态` : `${unread} new update${unread === 1 ? "" : "s"}`) : t("nav_updates")} title={t("nav_updates")}>
@@ -1527,21 +1534,21 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       )}
       {!phone && (
         <ul className="nav">
-          {NAV.map(n => (
+          {nav.map(n => (
             <li key={n.v}><a {...navLink(n.v)} aria-current={current(n.v) ? "page" : undefined} title={slim ? t(n.k) : undefined}>
               {n.v === "odelia" ? <span className="nav-bot" aria-hidden="true"><AgentBot size={22} busy={busy} task={busy ? step?.state : undefined} interactive={false} /></span> : <n.Icon />}
               <span>{t(n.k)}</span>{badge[n.v] && !current(n.v) ? <em>{badge[n.v]}</em> : null}
             </a></li>
           ))}
-          <li><button type="button" className="moreb" onClick={() => setMoreOpen(v => !v)} aria-expanded={moreOpen} title={slim ? t("nav_more") : undefined}>
+          {SIDE_MORE && <li><button type="button" className="moreb" onClick={() => setMoreOpen(v => !v)} aria-expanded={moreOpen} title={slim ? t("nav_more") : undefined}>
             <span className="more-chev" aria-hidden="true"><I.chevR /></span><span>{t("nav_more")}</span>
-          </button></li>
-          {moreOpen && moreRows}
+          </button></li>}
+          {SIDE_MORE && moreOpen && moreRows}
         </ul>
       )}
       <ul className="nav">
         <li><button type="button" className="cmdk-open" onClick={() => setCmdk(true)} title={lang === "zh" ? "搜索，或直接交给 Odelia" : "Search, or hand Odelia a job"}><I.find /><span>{lang === "zh" ? "搜索" : "Search"}</span><kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}</kbd></button></li>
-        {canHq && (moreOpen || phone) && <li><a {...navLink("hq")} aria-current={view === "hq" ? "page" : undefined} title={slim ? t("nav_hq") : undefined}><I.hq /><span>{t("nav_hq")}</span></a></li>}
+        {canHq && (moreOpen || phone || !SIDE_MORE) && <li><a {...navLink("hq")} aria-current={view === "hq" ? "page" : undefined} title={slim ? t("nav_hq") : undefined}><I.hq /><span>{t("nav_hq")}</span></a></li>}
         {!!partnerMe && <li><a {...navLink("partner")} aria-current={view === "partner" ? "page" : undefined} title={slim ? b(B("Partner", "合作伙伴")) : undefined}><I.user /><span>{b(B("Partner", "合作伙伴"))}</span></a></li>}
         {(cloud?.me.staff || cloud?.me.staff_email) && <li><a {...navLink("queue")} aria-current={view === "queue" ? "page" : undefined} title={slim ? t("nav_queue") : undefined}><I.queue /><span>{t("nav_queue")}</span></a></li>}
       </ul>
@@ -1598,11 +1605,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
             </section>
           )}
           <main className={"content" + (view === "overview" ? " wash" : "") + (chatPage ? " chatpage" : "")} ref={main}>{page}</main>
-          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><Composer variant="dock" tts={tts} asked={asked} showLive={view !== "overview" && view !== "find"} starters={view === "overview"} />{<p className="pn-never dock-never"><I.lock />{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}</p>}</div>}
+          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><Composer variant="dock" tts={tts} asked={asked} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className="pn-never dock-never"><I.lock />{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}</p>}</div>}
           {toast && <div className="toast" role="status">{toast}</div>}
           {phone && (
             <nav className="tabbar" aria-label={t("nav_more")}>
-              {NAV.map(n => (
+              {nav.map(n => (
                 <a key={n.v} {...navLink(n.v)} aria-current={current(n.v) ? "page" : undefined}>
                   {n.v === "odelia" ? <span className="nav-bot" aria-hidden="true"><AgentBot size={24} busy={busy} task={busy ? step?.state : undefined} interactive={false} /></span> : <n.Icon />}
                   {/* the count sits level with the label, in the label's grey, as on the desktop list (panel 3) */}

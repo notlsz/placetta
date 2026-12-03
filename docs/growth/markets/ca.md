@@ -49,4 +49,5 @@ In: the same Chinese F&B brands after the US, plus US franchisors going north. R
 
 ## Log
 
+- 2026-12-03: Odelia answers Canadian trademark (CIPO, CAD 491.06 for the first class online in 2026) and federal incorporation (Corporations Canada, CAD 200 online, 1 day) from their own pages. Provincial registration and the director residency rule are not verified.
 - 2026-11-01: file created from the 2026-11 research. Facts marked † are unverified; check before quoting.

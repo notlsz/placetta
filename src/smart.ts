@@ -105,7 +105,9 @@ const RULES: Rule[] = [
     } },
   { kind: "zip", test: /\bzip\b|postal code/i, check: (v, c) =>
       // "City, state, and ZIP code" holds all three: the ZIP has to be in there somewhere (a foreign address may have none)
-      /city|state/i.test(c.label) ? (/\b\d{5}(-\d{4})?\b/.test(v) || /foreign/i.test(c.label) && !/\b[A-Z]{2}\b/.test(v) ? null : warn(B(c.label, c.label), B("No ZIP code in it.", "其中没有邮编。")))
+      // so does "Project address and ZIP code": Odelia's own prefill of that line (the whole address from sign-up) was
+      // refused as "not 5 digits", and a San José build-out permit could never be put up for approval (found 2026-12-03)
+      /city|state|address|street|location/i.test(c.label) ? (/\b\d{5}(-\d{4})?\b/.test(v) || /foreign/i.test(c.label) && !/\b[A-Z]{2}\b/.test(v) ? null : warn(B(c.label, c.label), B("No ZIP code in it.", "其中没有邮编。")))
       : /^\d{5}(-\d{4})?$/.test(v.trim()) ? null : err(B(c.label, c.label), B("A ZIP code is 5 digits (or ZIP+4).", "邮编为 5 位数字（或 ZIP+4）。")) },
   { kind: "state", test: /^state$|^state of (formation|incorporation|organization)$/i, check: (v, c) =>
       US_STATES.includes(v.trim().toUpperCase()) || STATE_NAMES.test(v.trim()) ? null : warn(B(c.label, c.label), B("Not a US state as written. Check the spelling or use the two-letter code.", "不是规范的美国州名。请检查拼写或使用两字母代码。")) },

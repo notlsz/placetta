@@ -46,10 +46,10 @@
 .tp-full span { font-size: 13.5px; color: var(--ink2); }
 .tp-ver { color: var(--ink3); }
 .tp-lock h1 { font: 500 22px/1.25 var(--display); margin: 0 0 4px; }
-.ts-qr { display: grid; gap: 8px; justify-items: start; }
+.ts-body .ts-qr { display: grid; gap: 8px; justify-items: start; }
 .ts-qr-img { width: 168px; height: 168px; padding: 8px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
 .ts-qr-img svg { width: 100%; height: 100%; display: block; }
-.ts-form input[type="password"], .ts-body .ts-field input[type="password"] { width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 14.5px; color: var(--ink); }
+.ts-body .ts-form input[type="password"], .ts-body .ts-field input[type="password"] { width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 14.5px; color: var(--ink); }
 .ts-pw { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .ts-pw input { flex: 1 1 160px; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 14px; color: var(--ink); }
 @media (max-width: 560px) {
@@ -61,9 +61,9 @@
 .ts-body { display: grid; gap: 18px; }
 .ts-sec h3 { font: 500 15px/1.3 var(--display); margin: 0 0 8px; }
 .ts-sec > p { margin: 0 0 10px; color: var(--ink2); font-size: 14px; }
-.ts-form { display: grid; gap: 10px; padding: 16px; border-radius: 18px; background: var(--mist); }
-.ts-form label.ts-field { display: grid; gap: 4px; font-size: 13px; color: var(--ink2); }
-.ts-form input[type="text"], .ts-form select, .q-in textarea, .q-in select { padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 14.5px; color: var(--ink); }
+.ts-body .ts-form { display: grid; gap: 10px; padding: 16px; border-radius: 18px; background: var(--mist); }
+.ts-body .ts-form label.ts-field { display: grid; gap: 4px; font-size: 13px; color: var(--ink2); }
+.ts-body .ts-form input[type="text"], .ts-body .ts-form select, .q-in textarea, .q-in select { padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 14.5px; color: var(--ink); }
 .ts-switch { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
 .ts-switch input { margin-top: 3px; }
 .ts-switch small { display: block; color: var(--ink2); font-size: 12.5px; }
@@ -88,22 +88,22 @@
 .ck-filter button { padding: 6px 12px; border-radius: 999px; background: var(--mist); font-size: 13px; color: var(--ink2); }
 .ck-filter button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 .ck-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.ck { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 11px 14px; border-radius: 14px; background: var(--card2); box-shadow: inset 3px 0 0 var(--blue); }
-.ck.warn { box-shadow: inset 3px 0 0 var(--warm-dot); }
-.ck.fail { box-shadow: inset 3px 0 0 var(--warm); background: var(--warm-soft); }
+.ck-list .ck { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 11px 14px; border-radius: 14px; background: var(--card2); box-shadow: inset 3px 0 0 var(--blue); }
+.ck-list .ck.warn { box-shadow: inset 3px 0 0 var(--warm-dot); }
+.ck-list .ck.fail { box-shadow: inset 3px 0 0 var(--warm); background: var(--warm-soft); }
 .ck-tx { display: grid; gap: 2px; min-width: 0; }
 .ck-tx small { color: var(--ink2); }
 .ck-tag { font-size: 12px; color: var(--ink3); }
-.ck .pill { flex: none; }
+.ck-list .ck .pill { flex: none; }
 
 .q-in { display: grid; gap: 10px; }
 .q-in textarea { min-height: 150px; font: 14px/1.5 var(--sans); }
-.q-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.q-row { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--card2); box-shadow: inset 3px 0 0 var(--blue); }
-.q-row.confirm { box-shadow: inset 3px 0 0 var(--warm-dot); }
-.q-row.open, .q-row.withheld { box-shadow: inset 3px 0 0 var(--sky); background: var(--mist); }
-.q-row .q-q { color: var(--ink2); font-size: 13.5px; }
-.q-row small { color: var(--ink3); }
+.ts-body .q-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ts-body .q-row { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--card2); box-shadow: inset 3px 0 0 var(--blue); }
+.ts-body .q-row.confirm { box-shadow: inset 3px 0 0 var(--warm-dot); }
+.ts-body .q-row.open, .ts-body .q-row.withheld { box-shadow: inset 3px 0 0 var(--sky); background: var(--mist); }
+.ts-body .q-row .q-q { color: var(--ink2); font-size: 13.5px; }
+.ts-body .q-row small { color: var(--ink3); }
 .q-acts { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* inside the app's sheets: fields stacked, checkboxes their own size, lists without the sheet's numbering */

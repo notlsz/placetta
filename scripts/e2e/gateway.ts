@@ -15,6 +15,8 @@ type Handler = (req: Request) => Response | Promise<Response>;
 export const handlers = new Map<string, Handler>();
 export const fnErrors: string[] = [];
 export const authMail: { kind: "invite" | "otp"; email: string; redirectTo?: string }[] = [];
+/** One-time links the functions asked GoTrue to make (admin generateLink), for the app to redeem with verifyOtp. */
+export const authLinks: { type: "invite" | "magiclink"; email: string; userId: string; hash: string; redirectTo?: string }[] = [];
 export const fnCalls: { name: string; status: number; ms: number }[] = [];
 
 /* ------------------------------ background work ------------------------------ */
@@ -127,6 +129,28 @@ async function auth(sql: Sql, req: Request, path: string): Promise<Response> {
     await sql`insert into auth.users (id, aud, role, email, created_at, updated_at, raw_app_meta_data, raw_user_meta_data) values (${id}, 'authenticated', 'authenticated', ${b.email}, now(), now(), ${sql.json({ provider: "email" })}, ${sql.json(b.data ?? {})})`;
     authMail.push({ kind: "invite", email: b.email, redirectTo: new URL(req.url).searchParams.get("redirect_to") ?? undefined });
     return Response.json(await userJson(sql, id));
+  }
+  // admin generateLink: the link's one-time token_hash and no email (the team function sends its own invite with it).
+  // An invite makes the account and refuses an email that has one; a magiclink needs the account to exist. As GoTrue does.
+  if (path === "/admin/generate_link" && req.method === "POST") {
+    const g = await req.json();
+    const type = g.type === "magiclink" ? "magiclink" : g.type === "invite" ? "invite" : null;
+    if (!type || !g.email) return authErr(400, "validation_failed", "generate_link needs a type and an email");
+    let [u] = await sql`select id from auth.users where lower(email) = lower(${g.email}) and deleted_at is null`;
+    if (type === "invite") {
+      if (u) return authErr(422, "email_exists", "A user with this email address has already been registered");
+      const id = crypto.randomUUID();
+      await sql`insert into auth.users (id, aud, role, email, created_at, updated_at, raw_app_meta_data, raw_user_meta_data) values (${id}, 'authenticated', 'authenticated', ${g.email}, now(), now(), ${sql.json({ provider: "email" })}, ${sql.json(g.data ?? {})})`;
+      // GoTrue gives an invited account its email identity when it creates it; accept_invites needs one (email_proven)
+      await sql`insert into auth.identities (user_id, provider) values (${id}, 'email')`;
+      u = { id };
+    } else if (!u) return authErr(404, "user_not_found", "User with this email not found");
+    const hash = [...crypto.getRandomValues(new Uint8Array(28))].map((x) => x.toString(16).padStart(2, "0")).join("");
+    const redirectTo = g.redirect_to ?? new URL(req.url).searchParams.get("redirect_to") ?? undefined;
+    authLinks.push({ type, email: g.email, userId: u.id, hash, redirectTo });
+    const origin = new URL(req.url).origin;
+    return Response.json({ action_link: `${origin}/auth/v1/verify?token=${hash}&type=${type}${redirectTo ? `&redirect_to=${encodeURIComponent(redirectTo)}` : ""}`,
+      email_otp: "000000", hashed_token: hash, redirect_to: redirectTo ?? "", verification_type: type, ...(await userJson(sql, u.id)) });
   }
   const m = /^\/admin\/users\/([0-9a-f-]{36})(\/factors)?$/.exec(path);
   if (m && req.method === "GET") {

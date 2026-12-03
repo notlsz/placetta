@@ -67,6 +67,18 @@ WEBFETCH_SEEN = {
 # pages that refused curl and WebFetch alike (a 403, a Cloudflare wall, a page built in script), read by a person in a
 # real browser and the sentence copied as it appears there, by day
 BROWSER_SEEN = {
+    # work visas and visits (src/visas/routes.ts): pages drawn by script, read in the founder's browser on 2026-12-02
+    "https://www.immigration.govt.nz/visas/accredited-employer-work-visa/": "2026-12-02",
+    "https://www.immigration.govt.nz/visas/visitor-visa/": "2026-12-02",
+    "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600": "2026-12-02",
+    "https://www.iaa.govt.nz/for-migrants/who-can-give-advice/": "2026-12-02",
+    # money transmitter statutes (src/licenses/major.ts): both sites refuse automated readers; read in the founder's
+    # browser on 2026-12-02
+    "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=FIN&sectionNum=2030": "2026-12-02",
+    "https://www.nysenate.gov/legislation/laws/BNK/641": "2026-12-02",
+    # mainland city and province portals (src/licenses/major.ts): drawn by script or closed to automated readers; read in
+    # the founder's browser on 2026-12-02
+    "https://www.gdzwfw.gov.cn/": "2026-12-02",
     # the verification pass (src/forms/verify.ts, PB): the county clerks' fictitious business name pages, the Illinois
     # LLC Act on ilga.gov, and the California Health and Safety Code on leginfo
     "https://www.lavote.gov/home/county-clerk/fictitious-business-names/general-info": "2026-10-24",
@@ -75,7 +87,19 @@ BROWSER_SEEN = {
     "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=113948": "2026-10-24",
     "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=113947.1": "2026-10-24",
 }
+NOT_FOUND_NOTE = "the site's own not-found page"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36"
+
+
+def decode(data):
+    """A page's bytes as text, in its own character set (see the note in text_of)."""
+    m = re.search(rb"charset=[\"']?([A-Za-z0-9_-]+)", data[:4000])
+    try:
+        return data.decode(m.group(1).decode(), errors="replace") if m else data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
+    except LookupError:
+        return data.decode("utf-8", errors="replace")
 
 
 def text_of(url, ua=UA):
@@ -92,12 +116,10 @@ def text_of(url, ua=UA):
         # across columns when laid out, so a quote is found in either)
         out = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True).stdout + "\n\f\n" + subprocess.run(["pdftotext", pdf, "-"], capture_output=True, text=True).stdout; os.unlink(pdf)
         return out, "200"
-    # the page's own charset when it declares one (gesetze-im-internet.de serves ISO-8859-1), else UTF-8
-    m = re.search(rb"charset=[\"']?([A-Za-z0-9_-]+)", data[:4000])
-    try:
-        s = data.decode(m.group(1).decode() if m else "utf-8", errors="replace")
-    except LookupError:
-        s = data.decode("utf-8", errors="replace")
+    # the page's own charset when it declares one (gesetze-im-internet.de serves ISO-8859-1); else UTF-8 when the bytes
+    # are valid UTF-8, and Windows-1252 when they aren't (planalto.gov.br declares none and serves it: read as UTF-8,
+    # every accented letter of Brazil's migration law became a replacement mark and its quote was "not on the page")
+    s = decode(data)
     s = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", s)
     s = re.sub(r"<[^>]+>", " ", s)
     return html.unescape(s), "200"
@@ -106,11 +128,28 @@ def text_of(url, ua=UA):
 WALL = re.compile(r"verifying your browser|radware|perfdrive|access denied|request rejected|attention required|just a moment|are you a robot|captcha|enable javascript|incident id", re.I)
 
 
+# a site's own "not found" page, answered with 200: "404 Error", "Page not found", "The page you're looking for may have
+# moved" (the Texas Secretary of State's whole old site on 2026-12-03), Thailand's "404 ข้อผิดพลาด". Looked for where a
+# page names itself (its title and first heading), so a real page about Form 404 or a (404) phone number is still read.
+NOT_FOUND = re.compile(r"(?:^|[^\w$.])404(?!\w)[^.]{0,40}(?:error|not found|ข้อผิดพลาด)|(?:error|not found)[^.]{0,40}(?<![\w$.])404(?!\w)|page not found|"
+                       r"page (?:you(?:'re| are| were)? (?:looking for|requested|trying to reach) )?(?:may have |has |was |could |can)?(?:moved|been moved|been removed|not be found|n[o']t be found|no longer exists?)", re.I)
+
+
+def not_found(text):
+    """A short page that calls itself not found or moved, in its title, its first heading or the lines under it."""
+    t = re.sub(r"\s+", " ", text or "").strip().replace("\u2019", "'")
+    if len(t) >= 6000:
+        return False
+    # the title, then the first words after the site's menu: a not-found page says so in one of the two
+    return bool(NOT_FOUND.search(t[:300]) or NOT_FOUND.search(t[-3500:] if len(t) > 3500 else t))
+
+
 def walled(text):
-    """A page that answered 200 with a bot wall or an empty shell: a few hundred characters, or a wall's own words on a
-    short page. On 2026-12-01 these were read as "the sentence is gone" and 12 rules stopped claiming over a wall."""
+    """A page that answered 200 with a bot wall, an empty shell or the site's own "not found" page: a few hundred
+    characters, or a wall's own words on a short page. On 2026-12-01 these were read as "the sentence is gone" and 12
+    rules stopped claiming over a wall; on 2026-12-03 a not-found page was read the same way (36 sentences)."""
     t = re.sub(r"\s+", " ", text or "").strip()
-    return len(t) < 1500 or (len(t) < 6000 and bool(WALL.search(t)))
+    return len(t) < 1500 or (len(t) < 6000 and bool(WALL.search(t))) or not_found(text)
 
 
 def norm(s):
@@ -163,7 +202,7 @@ def main():
             # the page couldn't be read today (a bot wall, a timeout): that is not evidence the sentence is gone, so the
             # day it was last seen stands, and the claim ages out MAX_PROOF_AGE days after it unless a read finds it again
             prev = before[(url, p["quote"])]
-            entry.update(checked=prev["checked"], method=prev["method"], found=True, note=f"{'HTTP ' + status if text is None else 'a bot wall or an empty page'} on {today}; last seen {prev['checked']}")
+            entry.update(checked=prev["checked"], method=prev["method"], found=True, note=f"{'HTTP ' + status if text is None else NOT_FOUND_NOTE if not_found(text) else 'a bot wall or an empty page'} on {today}; last seen {prev['checked']}")
         else:
             entry.update(method="curl", found=False, note=f"HTTP {status}" if text is None else "sentence not on the fetched page")
             bad.append(p["id"])
@@ -176,8 +215,13 @@ def main():
             checks[k] = max(checks.get(k, ""), e["checked"])
     json.dump(dict(sorted(checks.items())), open(checks_path, "w"), indent=0, ensure_ascii=False)
     carried = [e["id"] for e in log if "last seen" in e.get("note", "")]
+    moved = [e["id"] for e in log if "last seen" in e.get("note", "") and (e["note"].startswith(NOT_FOUND_NOTE) or e["note"].startswith("HTTP 404") or e["note"].startswith("HTTP 410"))]
     print(f"{len(log)} proofs: {sum(1 for e in log if e['method'] == 'curl' and e['found']) - len(carried)} found today with curl, {sum(1 for e in log if e['method'] == 'webfetch')} read with WebFetch, {sum(1 for e in log if e['method'] == 'browser')} read in a browser, "
           f"{len(carried)} unreadable today (last-seen day kept: {carried}), {len(bad)} not found: {bad}")
+    if moved:
+        # not a wall and not an outage: the agency took the page down or moved it. Each is to be found at its new address
+        # (and its sentence read there) before its last-seen day runs out.
+        print(f"{len(moved)} of the unreadable answered with a not-found page (find where each moved): {moved}")
 
 
 if __name__ == "__main__":

@@ -63,17 +63,20 @@ export type CloudProps = {
   look?: [number, number];
   /** sweep the eyes side to side (searching) */
   scan?: boolean;
+  /** not working, and not idle either: stopped for the owner ("you": she looks up at you and lifts a little now and
+   *  then, about to speak), or the agency has it ("agency": she waits calmly, glancing the way the answer comes from) */
+  wait?: "you" | "agency";
   label?: string;
 };
 
-export function CloudSvg({ size, busy, wear, still, shut, focus, done, look, scan, label }: CloudProps) {
+export function CloudSvg({ size, busy, wear, still, shut, focus, done, look, scan, wait, label }: CloudProps) {
   const id = "cs" + useId().replace(/[^a-zA-Z0-9]/g, "");
   // each cloud blinks on its own beat, somewhere between 4 and 7 seconds
   const [blink] = useState(() => 4 + Math.random() * 3);
   const u = (n: number) => `url(#${id}${n})`;
   // lines stay at least about 0.9px wide however small the cloud (1.1px for the simplified small face)
   const tiny = size < 30, small = size < 40, px = 100 / size, line = (w: number) => Math.max(w, (tiny ? 1.1 : 0.9) * px);
-  const mode = done ? "done" : busy && still ? "calm" : busy && focus ? "focus" : busy ? "hop" : "idle";
+  const mode = done ? "done" : busy && still ? "calm" : busy && focus ? "focus" : busy ? "hop" : wait === "you" ? "ask" : wait === "agency" ? "away" : "idle";
   const outfit = useSwap(wear);
   // the big open smile while hopping, as the canvas does; the small one while idle, thinking or at a prop
   const mouth = busy && !still && !focus && !done ? SMILE.busy : SMILE.idle;

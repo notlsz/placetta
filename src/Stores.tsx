@@ -1,5 +1,6 @@
 import { inspectionsFor } from "./inspections/forStore";
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Guard } from "./SafeBoundary";
 import { openSettings } from "./Settings";
 import { useApp } from "./ctx";
 import { B, type Cert, type Store, type Workspace } from "./model";
@@ -25,6 +26,10 @@ import { ChecksSheet, CheckList } from "./Checks";
 import { QuestionnaireSheet } from "./Questionnaire";
 import { checksFor, tally } from "./controls";
 import { ReplicaFacts, ReplicateSheet } from "./ReplicateStore";
+
+/* The world map loads only when the Stores page shows it (the outline of the world is 100 KB), inside a quiet boundary:
+   if it can't draw, the list below is the page (docs/LESSONS.md, every visual that isn't ours to break sits in one). */
+const WorldMap = lazy(() => import("./WorldMap"));
 
 /* Stores: every store inspection-ready every day. A score per store, today's logs, staff certificates, schedules,
    a mock inspection, and the three numbers that show the value: opened on time, stayed open, no fines. Each store has
@@ -591,6 +596,7 @@ export function Stores() {
       {sheet === "q" && <QuestionnaireSheet onClose={() => setSheet(null)} />}
       {sheet === "replicate" && <ReplicateSheet onClose={() => setSheet(null)} />}
       <ReplicaFacts />
+      {stores.length > 0 && <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} /></Suspense></Guard>}
       {!CLASSIC_STORES && stores.length > 0 ? (<>
         <div className="store-rows">{stores.map(x => <StoreRow key={x.id} s={x} onOpen={() => setOpen(x.id)} />)}</div>
         {/* Odelia's one line under the stores (Paul Smith): the next thing a growing owner does, one tap to start it */}

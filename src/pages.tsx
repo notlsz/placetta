@@ -1,4 +1,6 @@
 import { ApprovedMoment } from "./Approved";
+import { HomeNow } from "./HomeNow";
+import { odeliaNow, type Now } from "./now";
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ThinkingOrb } from "thinking-orbs";
 import { useApp, type PermitsTab, type View } from "./ctx";
@@ -46,6 +48,7 @@ import { factSource, kindSource, placeSource, remember } from "./suggestions";
 /* The incumbents' deliverables, filled (docs/COMPETITIVE.md, "The incumbents"): the license report and the renewal runway */
 import { ReportButton } from "./LicenseReport";
 import { RenewalRunway } from "./RenewalRunway";
+import { runway } from "./runway";
 import { DoneScreen } from "./DoneScreen";
 
 /** What the Mine filter keeps: an application or job assigned to this person, or a job about one that is. */
@@ -501,10 +504,16 @@ export function Overview() {
   if (landing && !filed && !firstRun) say.push(zh ? `预计 ${fmtDay(landing, lang, true)} 前后开业` : `Opening around ${fmtDay(landing, lang, true)}`);
   const status = say.join(zh ? "，" : ". ");
   const mineCtl = teamOf(team) && CLASSIC_HOME ? <MineToggle count={mineN} /> : null;
+  /* what she is doing right now, for the first line (src/now.ts): the same lists the Work tab draws */
+  const now = odeliaNow({
+    busy, live, tasks: ws.running, chiefs, jobs: running, queued: queued.length,
+    agency: withAgency.map(a => { const d = decision(a.id); return { id: a.id, name: a.name, by: d ? B(`Decision expected ${fmtDay(d.date, "en")}`, `预计 ${fmtDay(d.date, "zh")} 出结果`) : undefined }; }),
+    needs: { n: ordered.length, first: top ? headline(top) : undefined },
+  });
 
   return (
-    <div className={"page home" + (CLASSIC_HOME ? "" : " simple-home")}>
-      {CLASSIC_HOME ? firstRun && <FirstRunHead /> : <HomeHello need={ordered.length} firstRun={firstRun} landing={landing} n={n} approved={approved} agency={agency} />}
+    <div className={"page home" + (CLASSIC_HOME ? "" : " simple-home") + (top ? " has-next" : "")}>
+      {CLASSIC_HOME ? firstRun && <FirstRunHead /> : <HomeHello need={ordered.length} firstRun={firstRun} landing={landing} n={n} approved={approved} agency={agency} now={now} />}
       <DoneScreen />
       {!CLASSIC_HOME && <ApprovedMoment />}
       {top ? <DoNextCard x={top} n={ordered.length} docs={docAt} title={biz} onLater={() => setLater(l => [...l.filter(k => k !== top.key), top.key])} /> : firstRun && !mine ? <FirstAction title={biz} /> : (
@@ -522,10 +531,13 @@ export function Overview() {
       {CLASSIC_HOME && !firstRun && (landing || n > 0) && <OpeningCard inline landing={landing} est={est} n={n} approved={approved} agency={agency} />}
       {CLASSIC_HOME && !firstRun && <Brief renewals={renewalsSoon} replies={replies} withAgency={withAgency.length} />}
 
-      {rest.length > 0 && (
+      {/* one thing at a time (Dec 3, the founder: "only give them one thing to do at a time"): the classic Home lists what
+          comes after the card; the simple Home says only how many are left, that they come one by one, and that Odelia
+          does the rest. The full list stays a tap away on Licenses. */}
+      {CLASSIC_HOME && rest.length > 0 && (
         <section className="sec hm-needs">
           <div className="sec-h">
-            <h2>{CLASSIC_HOME ? <>{zh ? "等您处理" : "Waiting on you"}<em>{ordered.length}</em></> : zh ? "接下来" : "After that"}</h2>
+            <h2>{zh ? "等您处理" : "Waiting on you"}<em>{ordered.length}</em></h2>
             {mineCtl}
           </div>
           {all && !mine && <BatchApprove />}
@@ -536,17 +548,29 @@ export function Overview() {
           </div>
         </section>
       )}
+      {!CLASSIC_HOME && top && (
+        <p className="hm-after" data-after={rest.length}>
+          <I.check />
+          <span>{rest.length > 0
+            ? (zh ? `之后还有 ${rest.length} 步，一次一步。其余的事 Odelia 都在办。` : `${rest.length} more after this, one at a time. Odelia is doing everything else.`)
+            : (zh ? "这是最后一步。其余的事 Odelia 都在办。" : "This is the last one. Odelia is doing everything else.")}
+            {rest.length > 0 && <>{" "}<button type="button" className="lnk quiet" onClick={() => go("permits")}>{zh ? "查看全部" : "See the full list"}</button></>}</span>
+        </p>
+      )}
+
+      {/* under the one thing to do: the four things an owner comes here to start */}
+      {!CLASSIC_HOME && <HomeStart />}
 
       {CLASSIC_HOME && firstRun && <FirstRunMore />}
 
       {!CLASSIC_HOME && (
         <>
-          <button type="button" className="hm-odelia" onClick={() => go("odelia", working ? "work" : undefined)}>
+          {/* with something open, the first line says it (HomeNow); with nothing open, this is the way to her */}
+          {now.state === "idle" && <button type="button" className="hm-odelia" onClick={() => go("odelia", working ? "work" : undefined)}>
             <span className="hm-odelia-bot" aria-hidden="true"><AgentBot size={32} busy={busy} task={busy ? live?.state : undefined} gaze={[0, 2.4]} interactive={false} /></span>
             <span className="hm-odelia-tx">{workN > 0 ? (zh ? `Odelia 正在处理 ${workN} 件事` : `Odelia is working on ${workN} thing${workN === 1 ? "" : "s"}`) : busy && live ? `${b(taskVerb(live.state))}…` : zh ? "Odelia 随时待命" : "Odelia is ready when you are"}</span>
             <I.chevR />
-          </button>
-          <HomeIdeas />
+          </button>}
         </>
       )}
       {CLASSIC_HOME && <>
@@ -656,7 +680,7 @@ export function Overview() {
 
 /** The top of the simple Home, said the way Muse and Instinct talk: a greeting, how many things need you (or, in the
  *  first run, how many licenses there are and who does them), and the goal with its progress in one quiet line. */
-function HomeHello({ need, firstRun, landing, n, approved, agency }: { need: number; firstRun: boolean; landing: string | null; n: number; approved: number; agency: number }) {
+function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need: number; firstRun: boolean; landing: string | null; n: number; approved: number; agency: number; now: Now }) {
   const { b, lang, ws } = useApp();
   const f = useFirstRun();
   const zh = lang === "zh";
@@ -666,13 +690,14 @@ function HomeHello({ need, firstRun, landing, n, approved, agency }: { need: num
   const first = (me?.name ?? "").trim().split(/\s+/)[0];
   const biz = first || b(ws.business);
   const hi = zh ? `${hr < 12 ? "早上好" : hr < 18 ? "下午好" : "晚上好"}${biz ? `，${biz}` : ""}。` : `${hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"}${biz ? `, ${biz}` : ""}.`;
-  const head = firstRun ? b(headLine(f)) : need ? (zh ? `有 ${need} 件事需要您。` : `${need} thing${need === 1 ? " needs" : "s need"} you.`) : zh ? "今天没有需要您处理的事。" : "Nothing needs you today.";
+  const head = firstRun ? b(headLine(f)) : need ? (zh ? (need === 1 ? "有 1 件事需要您。" : `有 ${need} 件事需要您，先做这一件。`) : need === 1 ? "1 thing needs you." : `${need} things need you. Start with this one.`) : zh ? "今天没有需要您处理的事。" : "Nothing needs you today.";
   const split = firstRun ? splitLine(f) : null;
   const sub = [landing ? (zh ? `预计 ${fmtDay(landing, lang, true)} 前后开业` : `Opening around ${fmtDay(landing, lang, true)}`) : "",
     (zh ? `${n} 项执照已办好 ${approved} 项` : `${approved} of ${n} license${n === 1 ? "" : "s"} approved`) + (agency ? (zh ? `，${agency} 项在机构审批中` : `, ${agency} with the agency`) : "")].filter(Boolean).join(zh ? "，" : ". ") + (zh ? "。" : ".");
   return (
     <header className="hm-hello">
-      <p className="hm-hi"><span className="hm-hi-bot" aria-hidden="true"><AgentBot size={28} gaze={[0, 2.4]} interactive={false} /></span>{hi}</p>
+      {/* her greeting, and beside it what she is doing right now (src/HomeNow.tsx) */}
+      <HomeNow hi={hi} now={now} />
       <h1>{head}{split && <em>{b(split)}</em>}</h1>
       <p className="hm-goal">{sub}</p>
       {/* one mark per license (Paul Smith): approved ones in seal blue, the ones with the agency breathing, the rest
@@ -685,7 +710,37 @@ function HomeHello({ need, firstRun, landing, n, approved, agency }: { need: num
 }
 
 /** Ideas to ask Odelia, the way Muse's Ideas and Instinct's example tasks show what an agent can do: one tap asks. */
-function HomeIdeas() {
+/** The four things an owner comes here to start, each one tap from Home. Renewals, a visa and a trademark go to Odelia
+ *  as a task in the owner's own words: she asks the two or three things she needs, prepares it and puts it up for
+ *  approval. A new license opens Find licenses, where what and where are the only two questions. */
+function HomeStart() {
+  const { b, lang, ask, busy, go, ws } = useApp();
+  const zh = lang === "zh";
+  const due = useMemo(() => runway(ws, nowIso().slice(0, 10)).length, [ws]);
+  const items: { k: string; icon: ReactNode; label: Bi; sub: Bi; run: () => void }[] = [
+    { k: "renew", icon: <I.renew />, label: B("Renew", "续期"), sub: due ? B(`${due} due in 90 days`, `90 天内 ${due} 项到期`) : B("Nothing due in 90 days", "90 天内没有到期"),
+      run: () => ask(b(B("Renew everything that's due. List each license and certificate that renews in the next 90 days, prepare each renewal, and put them up for my approval.",
+        "把到期的都续上。列出未来 90 天内到期的每项执照和证书，准备好每项续期，交给我批准。"))) },
+    { k: "new", icon: <I.plus />, label: B("New license", "新执照"), sub: B("Say what and where", "说明办什么、在哪办"), run: () => go("find") },
+    { k: "visa", icon: <I.globe />, label: B("Get a visa", "办签证"), sub: B("For you or a hire", "为您或新员工"),
+      run: () => ask(b(B("I need a visa. Ask me who it's for, their nationality and where they're going, then show me the routes and what each one needs, and start the application.",
+        "我需要办理签证。请先问我为谁办理、对方的国籍和目的地，然后列出可行的途径和各自需要的材料，并开始准备申请。"))) },
+    { k: "tm", icon: <I.shield />, label: B("Trademark", "注册商标"), sub: B("Your name or logo", "名称或标志"),
+      run: () => ask(b(B("Register a trademark for my business. Ask me the name or logo and which countries, check whether it's free to register, then prepare the application for my approval.",
+        "为我的企业注册商标。请先问我名称或标志以及要注册的国家，查一下是否可以注册，然后准备好申请交给我批准。"))) },
+  ];
+  return (
+    <section className="sec hm-start" aria-label={zh ? "开始办理" : "Start something"}>
+      <div className="hm-start-g">
+        {items.map(x => (
+          <button key={x.k} type="button" disabled={busy && x.k !== "new"} onClick={x.run} title={b(x.sub)}>{x.icon}<span>{b(x.label)}</span></button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function HomeIdeas() {
   const { b, lang, ask, busy, ws } = useApp();
   // what she can take on, from the records (src/ideas.ts); the plain questions only when there's nothing to offer
   const offers = useMemo(() => ideasOf(ws, nowIso().slice(0, 10)), [ws]);
@@ -817,43 +872,44 @@ export function Permits({ tab: asked }: { tab: PermitsTab }) {
   const team = useTeam();
   /* Team review: a workspace with two or more stores gets the review table, stores against permits */
   const review = hasReview(ws.stores);
-  const tab: PermitsTab = asked === "review" && !review ? "todo" : asked;
+  /* One list (Dec 3, "the customer shouldn't have to think where should I go"): Open and Filed were two tabs asking the
+     owner to know which state a license is in. Now every license is on one list, grouped by who has it: you, Odelia, the
+     agency, not started, approved. The old /permits/filed address opens the same list. */
+  const tab: PermitsTab = (asked === "review" && !review) || asked === "filed" ? "todo" : asked;
   const mine = team.mine && teamOf(team);
   const keep = (a: Application) => !mine || mineApp(team, a.id);
-  const todo = ws.apps.filter(a => !FILED.includes(a.status) && keep(a)), filed = ws.apps.filter(a => FILED.includes(a.status) && keep(a));
+  const all = ws.apps.filter(keep);
   const soon = ws.deadlines.filter(d => { const k = daysUntil(d.date); return k >= 0 && k <= 30; }).length;
-  const tabs = [
-    { id: "todo", label: t("nav_todo"), count: todo.length }, { id: "filed", label: t("nav_filed"), count: filed.length },
-    ...(review ? [{ id: "review", label: lang === "zh" ? "按门店" : "By store" }] : []),
-    { id: "documents", label: t("nav_docs"), count: ws.docs.length }, { id: "deadlines", label: t("nav_deadlines"), count: soon },
-  ];
   const zh = lang === "zh";
+  const tabs = [
+    { id: "todo", label: zh ? "全部执照" : "All licenses", count: all.length },
+    ...(review ? [{ id: "review", label: zh ? "按门店" : "By store" }] : []),
+    { id: "documents", label: t("nav_docs"), count: ws.docs.length }, { id: "deadlines", label: zh ? "日期" : "Dates", count: soon },
+  ];
   const short = tab === "documents" ? (zh ? "您上传的、快哉准备的、机构发回的文件。" : "What you uploaded, what Placetta prepared, what agencies sent.")
     : tab === "deadlines" ? (zh ? "每个重要日期，按先后排列。" : "Every date that matters, in order.")
     : tab === "review" ? (zh ? "每家门店的每项许可。" : "Every permit at every store.")
-    : t("apps_sub_s");
+    : zh ? "每项执照，以及现在轮到谁。" : "Every license, and whose turn it is.";
   return (
     <div className="page permits">
       <PageHead title={t("nav_apps")} sub={short} short={short}>
-        {ws.apps.length > 0 && <ReportButton />}
         <button type="button" className="pill quiet" onClick={() => go("find")}><I.find />{t("nav_find")}</button>
       </PageHead>
-      {/* the tabs and the Everything/Mine filter on one row (Jobs): one fewer row of controls before the first license */}
       <div className="pm-tabrow">
         <Tabs view="permits" tabs={tabs} current={tab} />
-        {(tab === "todo" || tab === "filed") && teamOf(team) && (
+        {tab === "todo" && teamOf(team) && (
           <div className="mine-row">
-            <MineToggle count={ws.apps.filter(a => mineApp(team, a.id) && (tab === "todo" ? !FILED.includes(a.status) : FILED.includes(a.status))).length} />
+            <MineToggle count={ws.apps.filter(a => mineApp(team, a.id)).length} />
           </div>
         )}
       </div>
-      {(tab === "todo" || tab === "filed") && (
-        <div className="pm-bar">
+      {tab === "todo" && <PermitTable rows={all} who empty={mine ? (zh ? "没有分配给您的执照。" : "No license is assigned to you.") : t("empty")} />}
+      {tab === "todo" && all.length > 0 && (
+        <div className="pm-bar pm-foot">
           <CostLine page />
+          <ReportButton />
         </div>
       )}
-      {tab === "todo" && <PermitTable rows={todo} empty={mine ? (lang === "zh" ? "没有分配给您的待办许可。" : "Nothing to do is assigned to you.") : t("allClear")} />}
-      {tab === "filed" && <PermitTable rows={filed} empty={t("empty")} />}
       {tab === "review" && <PermitsReview />}
       {tab === "documents" && <Documents />}
       {tab === "deadlines" && <Deadlines />}
@@ -861,7 +917,17 @@ export function Permits({ tab: asked }: { tab: PermitsTab }) {
   );
 }
 
-function PermitTable({ rows: list, empty }: { rows: Application[]; empty: string }) {
+/** Whose turn a license is, in the order an owner cares: theirs first, then Odelia's, the agency's, what hasn't started,
+ *  and what's approved. */
+const WHO: { id: string; label: Bi; has: Status[] }[] = [
+  { id: "you", label: B("Needs you", "需要您处理"), has: ["needs", "ready"] },
+  { id: "odelia", label: B("Odelia is on it", "Odelia 正在办理"), has: ["draft"] },
+  { id: "agency", label: B("With the agency", "机构审核中"), has: ["review", "filing"] },
+  { id: "later", label: B("Not started yet", "尚未开始"), has: ["waiting", "todo"] },
+  { id: "approved", label: B("Approved", "已批准"), has: ["approved"] },
+];
+
+function PermitTable({ rows: list, empty, who }: { rows: Application[]; empty: string; who?: boolean }) {
   const { t, b, lang, openApp } = useApp();
   if (!list.length) return <p className="quiet tab-empty">{empty}</p>;
   return (
@@ -869,12 +935,12 @@ function PermitTable({ rows: list, empty }: { rows: Application[]; empty: string
       {list.some(isPreview) && <p className="prev-note"><I.spark />{t("hm_preview")}</p>}
       <div className="table apps-t" role="table">
         <div className="tr th" role="row"><span>{t("th_app")}</span><span>{t("th_status")}</span><span>{t("th_fee")}</span><span>{t("th_takes")}</span><span>{t("th_next")}</span></div>
-        {LEVELS.map(l => {
-          const rows = list.filter(a => a.level === l);
+        {(who ? WHO.map(g => ({ id: g.id, label: b(g.label), rows: list.filter(a => g.has.includes(a.status)) })) : LEVELS.map(l => ({ id: l as string, label: t(("lv_" + l) as Key), rows: list.filter(a => a.level === l) }))).map(g => {
+          const l = g.id, rows = g.rows;
           if (!rows.length) return null;
           return (
-            <div key={l} role="rowgroup" className="tgroup">
-              <p className="tg-h">{t(("lv_" + l) as Key)}<span>{rows.length}</span></p>
+            <div key={l} role="rowgroup" className={"tgroup" + (who ? " who-" + l : "")}>
+              <p className="tg-h">{g.label}<span>{rows.length}</span></p>
               <div className="tray">
                 {rows.map(a => {
                   return (
@@ -1108,21 +1174,76 @@ function FactRow({ f }: { f: Fact }) {
 /** Update the facts by pasting instead of typing (Stripe Atlas and Mercury prefill): an email signature, the website or
  *  an EIN letter's text, read here (src/intakeParse.ts); each value found is a chip to tap, with the words it came from.
  *  A document goes to Documents instead, where Odelia reads it with its quotes. */
+/** Update the facts from anything pasted or dropped: an email, a government letter, a Google Doc's text, a PDF.
+ *  It reads as soon as something lands (no button), shows each change as old to new with the words it came from, and
+ *  one tap applies them all. Read in the browser (src/intakeParse.ts): nothing pasted here is sent anywhere. */
 function FactImport() {
   const { b, lang, ws, editFact } = useApp();
   const zh = lang === "zh";
   const [text, setText] = useState("");
-  const [got, setGot] = useState<Read | null>(null);
+  const [note, setNote] = useState<Bi | null>(null);
+  const [over, setOver] = useState(false);
+  const pick = useRef<HTMLInputElement>(null);
+  const got = useMemo(() => (text.trim() ? readPasted(text) : null), [text]);
   const MAP: [keyof Read, RegExp][] = [["legal", /^legal name$/i], ["owner", /^owner$/i], ["address", /^(storefront|address|store address)$/i], ["ein", /^ein$/i], ["website", /^website$/i], ["phone", /^phone$/i]];
   const offers = got ? MAP.map(([k, re]) => ({ k, f: ws.facts.find(x => re.test(x.label.en) && !x.locked), v: got[k] })).filter(o => o.f && o.v && b(o.f.value) !== o.v.value) : [];
+  // a link to a Google Doc has no words in it: its text has to be pasted, since the doc is private to its owner
+  const docLink = /^\s*https?:\/\/docs\.google\.com\/\S+\s*$/.test(text);
+  const files = async (fs: File[]) => {
+    let all = "", blank = 0;
+    for (const f of fs) {
+      try {
+        if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) { const { pdfText } = await import("./forms/render"); const tx = await pdfText(new Uint8Array(await f.arrayBuffer())); if (tx.trim()) all += tx + "\n"; else blank++; }
+        else if (/^text\//.test(f.type) || /\.(txt|eml|md|csv)$/i.test(f.name)) all += (await f.text()) + "\n";
+        else blank++;
+      } catch { blank++; }
+    }
+    if (all.trim()) setText(all.trim());
+    setNote(blank ? B(all.trim() ? "One file had no words I could read here (a scan or a photo)." : "No words I could read in that file (a scan or a photo). Add it under Documents and Odelia reads it.", all.trim() ? "有一个文件没有可读取的文字（扫描件或照片）。" : "该文件没有可读取的文字（扫描件或照片）。请添加到“文件”，Odelia 会读取。") : null);
+  };
+  // paste anywhere on the page, not only in the box
+  useEffect(() => {
+    const on = (e: ClipboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.closest("input, textarea, [contenteditable]"))) return;
+      const fs = Array.from(e.clipboardData?.files ?? []);
+      if (fs.length) { e.preventDefault(); void files(fs); return; }
+      const tx = e.clipboardData?.getData("text/plain") ?? "";
+      if (tx.trim()) { e.preventDefault(); setNote(null); setText(tx); }
+    };
+    document.addEventListener("paste", on);
+    return () => document.removeEventListener("paste", on);
+  }, []);
+  const apply = (o: (typeof offers)[number]) => editFact(o.f!.id, o.v!.value);
+  const applyAll = () => { const n = offers.length; offers.forEach(apply); setText(""); setNote(B(`Updated ${n} facts.`, `已更新 ${n} 项资料。`)); };
+  // an EIN is shown the way the page shows it everywhere else: its last four digits
+  const shown = (k: keyof Read, v: string) => (k === "ein" ? v.replace(/\d(?=(?:\D*\d){4})/g, "•") : v);
   return (
-    <div className="fact-imp">
-      <textarea rows={2} value={text} onChange={e => setText(e.target.value)} placeholder={zh ? "粘贴邮件签名、网站或 EIN 函内容来更新资料" : "Paste an email signature, website or EIN letter to update these"} aria-label={zh ? "粘贴资料" : "Paste anything"} />
+    <div className={"fact-imp" + (over ? " over" : "")}
+      onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+      onDrop={e => { e.preventDefault(); setOver(false); void files(Array.from(e.dataTransfer.files)); }}>
+      <textarea rows={2} value={text} onChange={e => { setNote(null); setText(e.target.value); }}
+        onPaste={e => { const fs = Array.from(e.clipboardData.files); if (fs.length) { e.preventDefault(); void files(fs); } }}
+        placeholder={zh ? "粘贴邮件、政府来函或 Google 文档的文字，或把 PDF 拖到这里" : "Paste an email, a government letter or a Google Doc's text, or drop a PDF here"} aria-label={zh ? "粘贴或拖入资料" : "Paste or drop anything"} />
+      <input ref={pick} type="file" hidden multiple accept="application/pdf,text/plain,.eml,.txt" onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; void files(fs); }} />
       <div className="fact-imp-act">
-        <button type="button" className="pill quiet sm" disabled={!text.trim()} onClick={() => setGot(readPasted(text))}>{zh ? "读取" : "Read it"}</button>
-        {got && !offers.length && <small>{zh ? "没有可更新的内容。" : "Nothing new to update."}</small>}
-        {offers.map(o => <button key={o.k} type="button" className="chip" title={o.v!.quote} onClick={() => { editFact(o.f!.id, o.v!.value); setGot(g => (g ? { ...g, [o.k]: undefined } : g)); }}><I.plus />{b(o.f!.label)}{zh ? "：" : ": "}{o.v!.value}</button>)}
+        {offers.length > 1 && <button type="button" className="pill primary sm" onClick={applyAll}>{zh ? `更新这 ${offers.length} 项` : `Update all ${offers.length}`}</button>}
+        {!offers.length && <button type="button" className="lnk" onClick={() => pick.current?.click()}>{zh ? "选择 PDF" : "Choose a PDF"}</button>}
+        {docLink ? <small>{zh ? "这是一个链接，里面没有文字。请打开文档，全选并复制，再粘贴到这里。" : "That's a link, with no words in it. Open the doc, select all, copy, and paste its text here."}</small>
+          : note ? <small>{b(note)}</small>
+          : got && !offers.length ? <small>{zh ? "没有可更新的内容。" : "Nothing new to update."}</small>
+          : !got ? <small>{zh ? "在您的浏览器中读取，不会发送到任何地方。" : "Read in your browser. Nothing you paste is sent anywhere."}</small> : null}
       </div>
+      {offers.length > 0 && (
+        <ul className="fact-chg" aria-label={zh ? "可更新的资料" : "What would change"}>
+          {offers.map(o => (
+            <li key={o.k}>
+              <span className="fc-tx"><b>{b(o.f!.label)}</b><span><s>{b(o.f!.value)}</s>{shown(o.k, o.v!.value)}</span><small>{zh ? "来自：" : "From: "}{o.k === "ein" ? o.v!.quote.replace(o.v!.value, shown(o.k, o.v!.value)) : o.v!.quote}</small></span>
+              <button type="button" className="lnk" onClick={() => apply(o)}>{zh ? "更新" : "Update"}</button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

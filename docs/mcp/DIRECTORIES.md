@@ -21,7 +21,7 @@ submission is the step that lists Placetta; the Verified label is a separate, la
 | ChatGPT redirect: `https://chatgpt.com/connector_platform_oauth_redirect` with RFC 9207 `iss` | Apps SDK auth | `authorization_response_iss_parameter_supported: true`, `iss` on every response |
 | `resource` parameter honored | Apps SDK auth | Checked at authorize and bound to the code |
 | Token endpoint takes `application/x-www-form-urlencoded`; `invalid_grant` for a dead refresh token | Claude authentication | Yes, tested |
-| Every tool has `title` and `readOnlyHint` or `destructiveHint` | Claude submission | All 8: `title`, `readOnlyHint: true`, `destructiveHint: false` |
+| Every tool has `title` and `readOnlyHint` or `destructiveHint` | Claude submission | All 10: `title`, `readOnlyHint: true`, `destructiveHint: false` |
 | Structured output that matches each tool's `outputSchema` | MCP spec (tools, structured content); the official SDK client checks it | Every tool, checked by `inspector_test.ts` (it caught `plan_preview` returning a count for a boolean, fixed 2026-10-23) |
 | Per-tool `securitySchemes` | Apps SDK auth | `oauth2` with the tool's own scope |
 | Run every tool yourself, "either through MCP Inspector or as a custom connector in Claude" | Claude submission, step 8 | Locally: MCP Inspector CLI 2.10.0 and the SDK 1.32.1 client against the handler (2026-10-23). **Founder:** again against the deployed address, then in Claude as a custom connector |
@@ -33,8 +33,11 @@ submission is the step that lists Placetta; the Verified label is a separate, la
 
 1. **Connection:** one URL for everyone, `https://<ref>.supabase.co/functions/v1/mcp` (or `MCP_PUBLIC_URL` if it moves to
    a placetta.com address). Not "users connect to different URLs": the workspace comes from the sign-in, not the address.
-2. **Tools:** synced from the server: 8 tools, all read only (`compliance_status`, `upcoming_deadlines`,
-   `store_readiness`, `plan_preview`, `filing_status`, `status_timeline`, `appeals`, `inspections`), 5 prompts
+2. **Tools:** synced from the server: 12 tools, all read only (`compliance_status`, `upcoming_deadlines`,
+   `store_readiness`, `plan_preview`, `visa_routes`, `regulated_license`, `pricing`, `start_plan`, `filing_status`,
+   `status_timeline`, `appeals`, `inspections`). Five need no sign-in (`plan_preview`, `visa_routes`,
+   `regulated_license`, `pricing`, `start_plan`): the server uses lazy authentication, so the person signs in only
+   when a tool reads their own stores. 5 prompts
    (`renewal_checklist`, `weekly_brief`, `opening_readiness`, `appeal_deadlines`, `inspection_prep`), 5 resources and
    3 resource templates. Nothing flagged: every tool has a title and annotations.
 3. **Listing:**

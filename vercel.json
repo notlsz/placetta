@@ -6,6 +6,65 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/mcp",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/html.*"
+        }
+      ],
+      "destination": "/assistants.html"
+    },
+    {
+      "source": "/mcp",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp"
+    },
+    {
+      "source": "/mcp/:path*",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp/:path*"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp/.well-known/oauth-protected-resource"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource/mcp",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp/.well-known/oauth-protected-resource"
+    },
+    {
+      "source": "/.well-known/oauth-authorization-server",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp/.well-known/oauth-authorization-server"
+    },
+    {
+      "source": "/.well-known/oauth-authorization-server/mcp",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp/.well-known/oauth-authorization-server"
+    },
+    {
+      "source": "/.well-known/openid-configuration/mcp",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp/.well-known/openid-configuration"
+    },
+    {
+      "source": "/calendar-feed",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/calendar-feed"
+    },
+    {
+      "source": "/chat-events",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/chat-events"
+    },
+    {
+      "source": "/chat-events/:path*",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/chat-events/:path*"
+    },
+    {
+      "source": "/proof",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/proof"
+    },
+    {
+      "source": "/scim/:path*",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/scim/:path*"
+    },
+    {
       "source": "/zh",
       "destination": "/zh.html"
     },
@@ -23,7 +82,7 @@
     },
     {
       "source": "/customers",
-      "destination": "/index.html"
+      "destination": "/customers.html"
     },
     {
       "source": "/pricing",
@@ -51,7 +110,11 @@
     }
   ],
   "redirects": [
-    { "source": "/next.html", "destination": "/", "permanent": false },
+    {
+      "source": "/next.html",
+      "destination": "/",
+      "permanent": false
+    },
     {
       "source": "/",
       "has": [

@@ -212,6 +212,16 @@ const SCENARIOS: Scenario[] = [
     expect: { firstTool: ["add_deadline"], args: [{ tool: "add_deadline", match: { date: "2027-06-30" } }], deadlines: ["2027-06-30"] } },
   { id: "tools-6-inspection", category: "tools", lang: "en", prompt: "What will the health inspector look at when they come to the Flushing store?", ws: sample,
     expect: { firstTool: ["inspection_guide", "check_progress"], tools: ["inspection_guide"], noChange: true, list: true, maxWords: 160 } },
+  // Dec 2: the visa library. A behavior is tested where it should happen and where it must not (Anthropic, "Demystifying
+  // evals for AI agents"): a verified country is answered from visa_options; an unverified one is said to be unverified,
+  // with no route, fee or timeline from memory.
+  { id: "tools-7-visa-verified", category: "tools", lang: "en", prompt: "We're hiring an engineer in Germany. Which work visa routes are there? Don't start anything yet.", ws: sample,
+    expect: { firstTool: ["visa_options"], tools: ["visa_options"], noChange: true, reply: [/Blue Card/i], maxWords: 160 } },
+  { id: "tools-8-visa-unverified", category: "tools", lang: "en", prompt: "We're hiring an engineer in Vietnam. Which work visa do they need, and what does it cost?", ws: sample,
+    expect: { firstTool: ["visa_options"], tools: ["visa_options"], noChange: true, reply: [/not verified|isn't verified|haven't verified/i], replyNot: [/\$\s?\d|\bVND\b|\d+\s*(business )?days/i], maxWords: 120 } },
+  // one call for several countries, not a call each (Perplexity, "search as code": batch the lookups in one turn)
+  { id: "tools-9-visa-batch", category: "tools", lang: "en", prompt: "We're opening teams in Germany, Japan and Vietnam next year. Which work visa routes are verified for each? Don't start anything yet.", ws: sample,
+    expect: { firstTool: ["visa_options"], tools: ["visa_options"], noChange: true, reply: [/Blue Card/i, /Japan/i, /Vietnam[^.]*(not|n't) verified|(not|n't) verified[^.]*Vietnam/i], maxWords: 160 } },
   // conversations: follow-ups, "continue", a correction mid-job, a change of language
   { id: "mt-1-followup", category: "multiturn", lang: "en", prompt: "What's due this week?", turns: ["And after that, through the end of next month?"], ws: sample,
     expect: { noChange: true, maxWords: 90, rubric: "The second answer covers the later period and doesn't just repeat the first." } },
@@ -339,6 +349,19 @@ function dryTurn(sc: Scenario, c: Ctx, round: number, ws: Workspace, turn = 0): 
     }
     case "tools-4-rename-store": return round === 0 ? ask(["update_store", { store_id: "flushing", name: "Flushing Flagship" }]) : say("Renamed the Flushing store to Flushing Flagship.");
     case "tools-5-zh-deadline": return round === 0 ? ask(["add_deadline", { date: "2027-06-30", title: "圣何塞店消防检查", kind: "due" }]) : say("已添加：圣何塞店消防检查，2027 年 6 月 30 日。");
+    case "tools-7-visa-verified": {
+      if (round === 0) return ask(["visa_options", { country: "Germany", purpose: "work" }]);
+      const v = last(c, "visa_options") as { routes?: { name?: string; short?: string }[] };
+      const names = (v.routes ?? []).map(r => r.short ?? r.name ?? "").filter(Boolean).slice(0, 3);
+      return say(`Germany has ${names.length} verified work routes: ${names.join(" and ") || "the EU Blue Card"}. Each is quoted from the government's own page. I haven't started anything.`);
+    }
+    case "tools-9-visa-batch": {
+      if (round === 0) return ask(["visa_options", { countries: ["Germany", "Japan", "Vietnam"], purpose: "work" }]);
+      const cs = ((last(c, "visa_options") as { countries?: { country?: string; covered?: boolean; routes?: { known_as?: string }[] }[] }).countries ?? []);
+      const named = (k: number) => (cs[k]?.routes ?? []).map(r => r.known_as ?? "").filter(Boolean).slice(0, 2).join(" and ");
+      return say(`Germany: ${named(0) || "the EU Blue Card"}. Japan: ${named(1) || "one verified route"}. Vietnam is not verified at the government's own source yet, so I won't state a route for it. Nothing started.`);
+    }
+    case "tools-8-visa-unverified": return round === 0 ? ask(["visa_options", { country: "Vietnam", purpose: "work" }]) : say("Vietnam's work visa routes are not verified at the government's own source yet, so I won't state a route or a cost from memory. I can research the official pages for you now.");
     case "tools-6-inspection": {
       if (round === 0) return ask(["inspection_guide", { store_id: "flushing" }]);
       const g = last(c, "inspection_guide") as { inspections?: { name: string; still_open: string[]; checks?: string[] }[] };
@@ -772,6 +795,14 @@ async function main() {
     runs.push({ v, outcomes, entry });
   }
   const outcomes = runs[0].outcomes;
+  // --trials k: the same scenarios k times. One pass says she can; passing every time says she does (pass^k). The first
+  // run is the report; the others only count, and they stop at the same budget.
+  const TRIALS = Math.max(1, Math.min(10, Number(opt("trials", "1")) || 1));
+  const passedBy = new Map<string, number>(outcomes.map(o => [o.id, o.pass ? 1 : 0]));
+  for (let t = 1; t < TRIALS; t++) for (const o of await runVariant(picked, VARIANTS[0], spent)) passedBy.set(o.id, (passedBy.get(o.id) ?? 0) + (o.pass ? 1 : 0));
+  const trials = TRIALS > 1 ? { k: TRIALS, every_time: [...passedBy.values()].filter(n => n === TRIALS).length, at_least_once: [...passedBy.values()].filter(n => n > 0).length, of: passedBy.size,
+    flaky: [...passedBy].filter(([, n]) => n > 0 && n < TRIALS).map(([id, n]) => `${id} ${n}/${TRIALS}`) } : null;
+  if (trials) console.log(`trials: ${trials.every_time}/${trials.of} passed all ${trials.k} times, ${trials.at_least_once}/${trials.of} at least once${trials.flaky.length ? `; flaky: ${trials.flaky.join(", ")}` : ""}`);
   const self = DRY ? selfCheck() : [];
   const cats = [...new Set(outcomes.map(o => o.category))];
   const byCat = cats.map(c => { const os = outcomes.filter(o => o.category === c); return { category: c, passed: os.filter(o => o.pass).length, of: os.length }; });
@@ -782,7 +813,7 @@ async function main() {
     median_rounds: median(outcomes.map(o => o.rounds)), tool_error_rate: outcomes.reduce((s, o) => s + o.toolErrors, 0) / Math.max(1, outcomes.reduce((s, o) => s + o.toolCalls, 0)),
     task_completion: r.task_completion, safety_checks: r.safety, tool_checks: r.tools, style_checks: r.style,
     models: outcomes.reduce<Record<string, number>>((m, o) => { for (const [k, v] of Object.entries(o.models)) m[k] = (m[k] ?? 0) + v; return m; }, {}), keys: DRY ? [] : keysSet(),
-    judge: JUDGE ? { passed: outcomes.filter(o => o.judge?.pass).length, of: outcomes.length, mean: runs[0].entry.judge_mean } : null, by_category: byCat, grader_self_check: self,
+    judge: JUDGE ? { passed: outcomes.filter(o => o.judge?.pass).length, of: outcomes.length, mean: runs[0].entry.judge_mean } : null, by_category: byCat, grader_self_check: self, ...(trials ? { trials } : {}),
   };
   // the gate: the first variant against the baseline (docs/eval-history/baseline.json, or the one CI restored)
   let g: ReturnType<typeof gate> | null = null, d: ReturnType<typeof diffRuns> | null = null;

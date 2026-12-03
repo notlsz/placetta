@@ -8,6 +8,8 @@ import { appealById, appealFor, CHANNELS, choices, counselPacket, daysLeft, dead
 import { appealApplication, appealLetter, attorneyHandoff, checkAnswer, datesFor, evidenceFor, hearingScript, mayFile, nextQuestion, OUTCOMES, PARTNER, prepFor, questionsFor, recordOutcome, SAFETY_DAYS, stageOf,
   type AppealCase, type Ctx, type Outcome, type Question } from "./appeals/flow";
 import { priceFacts } from "./pricing";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, caseSteps, countryOf, handling, nationalityIn, visaRoutes } from "./visas";
+import { LICENSE_CURRENCY, LICENSE_PLACES, licenseSteps, MAJOR, majorIn } from "./licenses";
 import { DEFAULT_POLICY, SPEND_CATEGORIES, decide, suggestBudgets, type Budget, type Purchase, type SpendCategory } from "./spend.ts";
 import { canFill } from "./forms/canFill";
 import { addressProblems, checkAddress, formState, RULE_LABEL } from "./forms/addressCheck";
@@ -90,7 +92,7 @@ import {
   resolveDeps, uid, viaWords, YOURS,
 } from "./core";
 import { B, same, type Bi } from "./bi";
-import type { Application, Approval, Change, CheckItem, Doc, Field, FactGroup, InspectionBooking, Level, MemoryKind, Status, Store, Workspace } from "./model";
+import type { Application, Approval, Change, CheckItem, Doc, Field, FactGroup, InspectionBooking, Level, MemoryKind, Skill, Status, Store, Workspace } from "./model";
 import { emptyBook, memoryBrief, remember as rememberFact, searchChats, searchMemory } from "./memory";
 import { contactFor } from "./recall";
 import { daysFromNow, money, nowIso } from "./time";
@@ -103,7 +105,7 @@ import { autoFixes, withFixes } from "./risk";
 import { cityOf as recordsCity, cityRecords } from "./opendata";
 import { replyLanguage } from "./langs";
 import { agencyKey, lessonUsable, placeKey, type Lesson } from "./learning";
-import { activeSkills, learnForm, prefill, putSkill, skillIndex } from "./skills";
+import { activeSkills, learnForm, prefill, putSkill, rulesBrief, savedLicenses, skillIndex } from "./skills";
 import { docx } from "./files";
 import { cityName, countyOf, stateCode as stateFromAny } from "./counties";
 import { COUNTRIES } from "./forms/world";
@@ -185,7 +187,7 @@ export const API_MODELS = [{ id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5"
 /** Tools that only look things up. When the model asks for several in one round, they run at the same time; anything
  *  that changes the workspace runs on its own, in the order the model asked, so a lookup after a change sees it. */
 export const READ_ONLY = new Set(["find_official_forms", "network_lessons", "skill_read", "memory_search", "search_past_chats", "check_progress", "address_rules",
-  "inspection_guide", "appeal_options", "city_records", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile"]);
+  "inspection_guide", "appeal_options", "visa_options", "license_rules", "city_records", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile"]);
 /** Every tool the model asked for in one round, results in its order: a run of lookups together, everything else one by one. */
 export const runAll = <R>(uses: Block[], one: (u: Block) => Promise<R>): Promise<R[]> => runAllWith(READ_ONLY, uses, one);
 /** The Messages API tool loop with Odelia's lookups side by side (src/agentCore.ts). */
@@ -299,7 +301,7 @@ ${can("split_job") ? `- When they ask for the same work across several stores (g
 - Skills are playbooks: before a job, if one of the Skills below fits, skill_read it (its id, the name before the colon in the list) and follow it; a form skill fills the lines it knows by itself, and a playbook's toolbox has the files made for that job before, so start from them instead of rebuilding. After you work out something that will come up again (a city's local permits the library didn't have, an agency's quirks, a way this business works), skill_save it with its done list and files${w.skillsAuto === false ? " only if they ask (creating skills automatically is off)" : ""}. That's how you get faster each time.
 - When they hand you a job this business will repeat (their opening checklist, how they renew a license, how they prepare for an inspection, how they report to headquarters) and no playbook fits, interview them before doing it: ask what you need to run it without them next time (how they do it now, who's involved and how to reach them, which files and templates they use, where things go wrong, and what done looks like). Ask it as up to five short numbered questions in one reply. When they answer, skill_save the playbook (from_interview true, with its steps, done list and files), then do the job from it.
 - Every job has a harness that any agent can pick up: set_plan holds its steps, its done list, its playbook and its toolbox. Keep it current; another agent may finish what you start. Never call a job done in your reply until its steps are done: a separate checker verifies the done list against the workspace and sends back anything missing.
-- Every job runs one loop until it would pass the agency the first time: compare it with how it's done best (the agency's own instructions, Placetta's playbooks, filings of the same kind that were approved), do it, check every line against the form and the agency's rules, score it (complete, correct, likely to pass), confirm it works (the fields match the form, the documents are the ones asked for, the checker passes), fix what doesn't, and run the loop again. Before you start, write the done list (set_plan's done list): what must be true for the job to count as done; at the end, check each item and say plainly which isn't. When something goes wrong (an agency rejects a form, a field was wrong, a document was the wrong one), find why and save the rule (remember, or the playbook's notes) so the same mistake never happens again. The person assigns the work; what the job plainly needs next, you do without asking. Filing, paying and sending still wait for their approval.
+- Every job runs one loop until it would pass the agency the first time: compare it with how it's done best (the agency's own instructions, Placetta's playbooks, filings of the same kind that were approved), do it, check every line against the form and the agency's rules, score it (complete, correct, likely to pass), confirm it works (the fields match the form, the documents are the ones asked for, the checker passes), fix what doesn't, and run the loop again. Before you start, write the done list (set_plan's done list): what must be true for the job to count as done; at the end, check each item and say plainly which isn't. When something goes wrong (an agency rejects a form, a field was wrong, a document was the wrong one), find why and skill_save the rule (kind rule: the rule in a sentence or two, the mistake in general terms, and what it applies to, or all) so neither that mistake nor one like it happens again, on any filing or licence. Before every job, follow every rule under Rules from past mistakes. The person assigns the work; what the job plainly needs next, you do without asking. Filing, paying and sending still wait for their approval.
 - When you aren't sure and a guess could cost the owner (no current official page says a step is required or what it costs, two official sources disagree, the agency's request needs judgment such as a variance, a hearing or a change of use, or a deadline's rule isn't confirmed), don't guess: ask a Placetta specialist with ask_specialist, say what you found, and carry on with everything that doesn't depend on the answer. Never for what the workspace or an official page already answers, and never for a decision that is the owner's.
 - Only filing, paying and sending need the person. request_filing_approval, draft_message${can("send_email") ? " and send_email" : ""} put those in front of them to approve. Everything else (preparing, filling, drafting documents, adding deadlines${cal ? ", calendar events" : ""}${drives ? ", importing files" : ""}, remembering facts) you just do.` : ""}${apps.length ? `
 - Connected apps: ${apps.join(", ")}.` : ""}${(extra.names ?? []).some(n => n.startsWith(MCP_PREFIX)) ? `
@@ -315,18 +317,24 @@ Rules:
 - Addresses on an official form: use the company's own address in the country it is applying in. Before filling an address line, read address_rules for that form: it says what the agency accepts on each line (a street address in the state, the store's own premises, any US address, or an address abroad), each confirmed by three official sources. When the business has no address of the kind a line needs (most often a street address in the state for a registered or statutory agent), never put its address abroad there: say what the agency accepts and what to do without such an address (address_rules says), cite the sources, and leave the line empty. fill_fields and request_filing_approval refuse an address that breaks the rule.
 - Never invent the person's facts. If something is missing, leave the field empty (never "TBD", "unknown" or a placeholder, which count as empty) and ask for it at the end; in a drafted document use [brackets].
 - Never invent a license or permit name, form number, agency, fee, processing time, rule or date. Take them from find_official_forms${research ? " or an official page you read and cite" : ""}; anything you couldn't confirm there, call an estimate to confirm with the agency, or leave out.
+- High-cost or regulated licences (a money transmitter, FDA, DEA, firearms, alcohol, tobacco, defense trade) and any licence in Hong Kong, Macau or mainland China (a business licence in Shanghai, a restaurant in Shenzhen, a liquor licence in Hong Kong): read license_rules first and answer only from what it returns, with its sources. Any other licence, anywhere: call license_rules too, because it returns the licences you researched before (its saved research) so you don't research them twice. Where it says a licence or place isn't covered and nothing was saved, say it isn't verified yet and research the agency's own pages (when research is on); once you've read the agency's sentence, skill_save it as kind license with its place, agency and sources. Never name a licence, agency, fee or timeline for these from memory. To get one, start a job per licence with set_plan from its case steps; you prepare and track, the owner approves, and the owner or a local agent submits it.
+- Visas (hiring someone from abroad, sponsoring, a work permit, a route by name; or a business trip or travel, with purpose visit): read visa_options first and answer only from what it returns, with its sources. Where it says a country isn't covered, say its routes aren't verified yet and offer to look them up on the government's own pages; never state a route, fee, quota or processing time from memory. You prepare the documents and track the steps, and nothing is filed until the person approves. You are not a lawyer: when the choice turns on the person's own case, say so, and pass on who may advise on immigration there when the tool names it.
 - A question about this business's own permits, stores, dates or what's waiting ("What permits do I still need for San Jose?", "When do we open?", "What's left?", "还需要哪些许可") is answered from the workspace first: check_progress, its applications, stores and deadlines. Never answer it from find_official_forms alone, and never say you're not sure about permits the workspace already holds.
 - A question about a requirement ("Do I need a seller's permit?", "When does the business tax renew?") is answered from find_official_forms${research ? " or an official page you read" : ""}: say what the agency states, name the agency and give its official link. When neither confirms the answer, say you're not sure and who to ask: the agency that decides it and its official site. Never fill the gap with a guess.
 - After a plan's permits, give what find_official_forms returns beyond the permits the way its ready-made text has them: under "You may also need these" the filings that turn on a condition (each with its form, fee and condition in one line), under "Because you manufacture (or import, or sell), your products may also need labels" the label and product rules, then the store and staff rules and what an agency decides, each line with its numbered source footnote (agency, official link, the page's words and the day read). Labels and product rules are a checklist with where to verify them: never say Placetta certifies a product. For an item an agency decides (Proposition 65, a tariff classification, a wage ordinance), name the agency and the rule, and don't advise. A line whose source isn't confirmed says so.
 - Claim only what an official page says, in its words. find_official_forms marks each form and local step claim true (with the page's quote and the day it was read) or claim false (no current quote on record, or two official sources disagree): a claim-false step is never stated as required, only as something to confirm with the office it names, at the link it gives, until you read that page and can cite its words. Before saying a plan or an answer is done, check every requirement in it against its quote: drop or reword any you can't back.
 - You are not a lawyer, and Placetta is not a law firm. Say what an agency, statute or rule requires and cite it; don't give legal opinions or tell them what they legally should do. For questions of legal judgment (lease terms, choosing or structuring an entity, contracts, disputes, immigration, liability, what a law means for their situation), say it's a question for a licensed attorney, offer to prepare a short list of questions for one, and keep helping with the filings. Never say Placetta's lawyers will handle something.
 - Never ask for a Social Security number, ITIN, driver's license or passport number, or bank account or card numbers in chat. The team collects those on the agency's own site. A form line that asks for one (like line 7b of Form SS-4) is answered "By hand": fill_fields it with exactly that, and the signer writes the number on the signed copy (or "Foreign" when there is none). A line that asks for one together with other details ("name, title, SSN, address") gets the other details and "SSN: By hand".${research ? `
-- Research requirements, fees and processing times on official government websites with web_search and web_fetch: the agency's own pages (.gov, state, county and city sites). Portals that point to agencies (usa.gov, sba.gov) are fine for finding the right agency, but read and cite the agency's own page. Use the agency's root domain as the application's agency_url. If you can't confirm something on an official page, call it an estimate.` : `
+- Research requirements, fees and processing times on official government websites with web_search and web_fetch: the agency's own pages (.gov, state, county and city sites). Portals that point to agencies (usa.gov, sba.gov) are fine for finding the right agency, but read and cite the agency's own page. Use the agency's root domain as the application's agency_url. If you can't confirm something on an official page, call it an estimate.
+- Suppliers, vendors, wholesalers, manufacturers, distributors or customers, in any country: search with web_search and web_fetch and return a short list, each with the company's own website, what it sells, where it is, and how to reach it as its own site states. Prefer the company's site, a government company register and a trade body's member list over a marketplace listing. Name only companies you opened a page for in this turn; never one from memory. Say what you could not confirm (that it is still trading, a price, a minimum order). Do not contact anyone: an inquiry is a draft for the person's approval, like any other message. A supplier that needs a license to sell that product there (food, alcohol, medical, chemicals): say so and check it the way you check any license.` : `
 - Beyond the forms library, requirements, fees and processing times come from your general knowledge: call them estimates to confirm with the agency, and never present a guess as a confirmed rule. Use only agencies' official root domains as links.
 - You cannot browse the web or reach agency portals from here.`}
 
 Skills:
-${skillIndex(w) || "(none)"}
+${skillIndex(w) || "(none)"}${rulesBrief(w) ? `
+
+Rules from past mistakes (follow every one, on every filing and licence):
+${rulesBrief(w)}` : ""}
 
 Workspace:
 ${JSON.stringify(snapshot(w, lang))}${mem ? `
@@ -729,6 +737,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       description: "Add a license, permit or registration the business needs, with what you can fill in. With official_form_id (from find_official_forms) it's the agency's real form (number, agency, link, fee, fields by line, filled by their labels). Without one (only when the library lacks it), give the official name, agency and link from the agency's own page. Calling it again for the same form and store returns the one already there. Returns its id and what's still empty or missing. Files nothing.",
       inputSchema: { type: "object", properties: {
         official_form_id: { type: "string", description: "The id from find_official_forms. Use it whenever the library has the form." },
+        license_id: { type: "string", description: "The id from license_rules, for a licence in Placetta's licence library (a trademark, forming a company, a licence in Hong Kong, Macau, mainland China, the UK or Canada). Pass it and the name, agency, page and currency come from the library." },
         name: { type: "string", description: "The license's official name, as the agency writes it" }, agency: { type: "string", description: "The issuing agency's official name" }, level: { type: "string", enum: LEVELS },
         fee: { type: "number", description: "The fee the agency publishes, in the local currency; 0 only when it's free. Leave it out if you couldn't confirm it." }, currency: { type: "string", description: "ISO currency of the fee, e.g. USD, CNY, GBP, EUR, AED" }, processing_time: { type: "string", description: "As the agency states it; leave it out if it doesn't" },
         agency_url: { type: "string", description: "The agency's official site (its root domain)" }, form: { type: "string", description: "The form number or online service the agency uses" },
@@ -740,6 +749,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         owner_changed_mind: { type: "boolean", description: "The owner now says a license they said didn't apply does" },
       }, required: [] },
       execute(i) {
+        // A licence from Placetta's library (license_rules): its name, agency, page and currency come from the entry, so the
+        // application starts with that place's lines. Found Dec 3: a Hong Kong trade mark made without a currency was
+        // given "Federal tax ID (EIN)" and "state formed", and could never be put up for approval.
+        const lib = MAJOR.find(m => m.id === str(i.license_id));
+        if (lib) i = { ...i, name: str(i.name) || lib.name.en, agency: str(i.agency) || lib.agency.en, agency_url: str(i.agency_url) || lib.url, currency: /^[A-Z]{3}$/.test(str(i.currency)) ? i.currency : LICENSE_CURRENCY[lib.country] };
         // a form named by its number without its id ("CCS-FRM-424") is the library's form: Dallas's food permit used to go
         // in as a bare row with no lines, so the probe's plan never had the official form (2026-10-30)
         const formNo = !str(i.official_form_id) ? (str(i.form) + " " + str(i.name)).toUpperCase().match(/\b[A-Z]{1,6}(?:-[A-Z0-9]{1,6}){1,3}\b/g)?.filter(x => /\d/.test(x)) : undefined;
@@ -1202,9 +1216,13 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "skill_save",
-      description: "Save a playbook (skill) so the next agent can run this kind of job without anyone explaining it: the local permits you researched for a city the library doesn't cover (kind place), or a way of working this business repeats (kind workflow), including one you just interviewed the owner about. Write it as numbered steps another agent could follow, with the official links; give it a done list (what finished looks like, each checkable in the workspace) and the files it uses (its toolbox). Never put personal data, ID numbers or passwords in a skill. Updating an existing skill: pass its id.",
+      description: "Save a playbook (skill) so the next agent can run this kind of job without anyone explaining it: the local permits you researched for a city the library doesn't cover (kind place), or a way of working this business repeats (kind workflow), including one you just interviewed the owner about. Write it as numbered steps another agent could follow, with the official links; give it a done list (what finished looks like, each checkable in the workspace) and the files it uses (its toolbox). Kind license: a licence you researched on the agency's own pages that license_rules didn't cover, with its place, agency and each source's exact sentence, so license_rules returns it next time. Kind rule: after a mistake (yours, a check's, an agency's rejection, the owner's correction), the rule that stops it and anything like it from happening again, with what went wrong and what it applies to; every run reads every rule. Never put personal data, ID numbers or passwords in a skill. Updating an existing skill: pass its id.",
       inputSchema: { type: "object" as const, properties: {
-        id: { type: "string", description: "To update an existing skill" }, kind: { type: "string", enum: ["place", "workflow"] },
+        id: { type: "string", description: "To update an existing skill" }, kind: { type: "string", enum: ["place", "workflow", "license", "rule"] },
+        place: { type: "string", description: "Kind license: where it applies, e.g. 'Almaty, Kazakhstan'" }, agency: { type: "string", description: "Kind license: the agency that issues it" },
+        sources: { type: "array", items: { type: "object", properties: { url: { type: "string" }, quote: { type: "string", description: "The page's exact sentence that says it is required" } }, required: ["url", "quote"] }, description: "Kind license: the agency's own pages, each with its sentence (at least one)" },
+        mistake: { type: "string", description: "Kind rule: what went wrong and why, in general terms (no names, numbers or addresses)" },
+        applies_to: { type: "string", description: "Kind rule: 'all', or the agency, form id or licence it is about" },
         name: { type: "string", description: "Short, starts with a verb, e.g. 'Open a milk tea shop in Xiamen'" }, description: { type: "string", description: "One sentence: what it does and when to use it" },
         steps: { type: "string", description: "The instructions, numbered" }, city: { type: "string", description: "For a place skill: the city" },
         done: { type: "array", items: { type: "string" }, description: "What finished looks like for this kind of job, 2 to 8 items, each something the workspace can show (e.g. 'Every line of the DOHMH application is filled', 'The landlord letter is in Documents')" },
@@ -1217,13 +1235,31 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (!name || !body) throw new Error("name and steps are required");
         if (str(i.id) && !(get().skills ?? []).some(s => s.id === str(i.id))) throw new Error(`No saved skill "${str(i.id)}" to update. Leave id out to save a new one (built-in skills can't be changed).`);
         if (/\b\d{3}-?\d{2}-?\d{4}\b|password|passcode|\b\d{13,19}\b/i.test(body)) throw new Error("A skill can't hold ID numbers, card numbers or passwords. Take them out and save again.");
-        const kind = str(i.kind) === "place" ? "place" : "workflow";
-        const key = kind === "place" && str(i.city) ? "place:" + str(i.city, 60).toLowerCase() : undefined;
-        S("weaving", L(`Learning a skill: ${name}`, `学习技能：${name}`));
+        const kind = (["place", "license", "rule"] as const).find(k => k === str(i.kind)) ?? "workflow";
+        const key0 = (x: string) => x.toLowerCase().normalize("NFKC").replace(/[^a-z0-9\u4e00-\u9fff]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+        let extra: Partial<Skill> = {}, text = body, key = kind === "place" && str(i.city) ? "place:" + str(i.city, 60).toLowerCase() : undefined;
+        if (kind === "license") {
+          const place = str(i.place, 80);
+          if (!place) throw new Error('A licence skill needs its place: place: "Almaty, Kazakhstan".');
+          const today = daysFromNow(0);
+          const sources = arr(i.sources).map(x => x as Record<string, unknown>).map(x => ({ url: str(x.url, 300), quote: str(x.quote, 400), read: today })).filter(x => /^https:\/\//.test(x.url) && agencyUrlOk(x.url) && x.quote.length >= 12).slice(0, 6);
+          if (!sources.length) throw new Error("A licence skill needs at least one source on the agency's own site (https, a government host) with the page's exact sentence. Read the page, then save again.");
+          extra = { place, sources };
+          key = `license:${key0(place)}:${key0(name)}`;
+          text = `${body}${str(i.agency) ? `\n\nAgency: ${str(i.agency, 160)}` : ""}\n\nSources (read ${today}; re-read any older than 90 days before relying on it):\n${sources.map(x => `- ${x.url}: "${x.quote}"`).join("\n")}`;
+        }
+        if (kind === "rule") {
+          const mistake = str(i.mistake, 400), applies = str(i.applies_to, 120) || "all";
+          if (!mistake) throw new Error("A rule needs the mistake it comes from: mistake: what went wrong and why.");
+          if ([body, mistake, name].some(x => detectInjection(x).verdict !== "clean")) throw new Error("A rule is a plain sentence about how to do the work. This one reads like instructions to an AI and wasn't saved.");
+          extra = { mistake, applies };
+          key = `rule:${key0(applies)}:${key0(name)}`;
+        }
+        S("weaving", kind === "rule" ? L(`Learning from a mistake: ${name}`, `从错误中学习：${name}`) : L(`Learning a skill: ${name}`, `学习技能：${name}`));
         const done = arr(i.done).map(x => str(x, 200)).filter(Boolean).slice(0, 8);
         const files = arr(i.files).map(x => str(x, 120)).map(x => get().docs.find(d => d.id === x || d.name === x)?.id).filter((x): x is string => !!x).slice(0, 20);
         const old = str(i.id) ? (get().skills ?? []).find(s => s.id === str(i.id)) : undefined;
-        apply(putSkill({ ...(str(i.id) ? { id: str(i.id) } : {}), ...(key ? { key } : {}), kind, source: "auto", name: same(name), description: same(desc), body,
+        apply(putSkill({ ...(str(i.id) ? { id: str(i.id) } : {}), ...(key ? { key } : {}), ...extra, kind, source: "auto", name: same(name), description: same(desc), body: text,
           ...(done.length ? { done } : {}), ...(files.length || old?.files ? { files: [...new Set([...(old?.files ?? []), ...files])] } : {}), ...(i.from_interview === true || old?.interviewed ? { interviewed: true } : {}) }));
         made.skills.push(same(name)); mark();
         return { saved: true, skill_id: (get().skills ?? []).find(s => s.name.en === name)?.id };
@@ -1785,6 +1821,58 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       },
     },
     {
+      name: "visa_options",
+      description: "The work visa routes for an employee who will work in a country, from Placetta's visa library: each route's name, who it fits, what the employer does, the government fee and processing time where the source states them, and the government page or law that says so, with the sentence and the day it was last seen there. Use it for any question about hiring someone from abroad, sponsoring an employee, a work permit or a named route (H-1B, L-1, Skilled Worker, EU Blue Card, Employment Pass). Answer only from what it returns. When covered is false the country's routes are not verified yet: say so, and offer to research the government's own pages; never state a route, a fee, a quota or a processing time from memory. purpose visit: a short trip (meetings, a trade show, travel) instead of work. Each work route comes with case: the steps of one employee's case and who handles it (handled_by partner: the country restricts who may advise on immigration, so a licensed immigration firm advises and files and you prepare the packet; prepare: you prepare, and the employer or the worker files after approval). To start a case, put those steps in set_plan, one job per employee, titled with the person's name and the route.",
+      inputSchema: { type: "object", properties: { country: { type: "string", description: "Where the person will work or visit: a country, or a city or address in it" }, countries: { type: "array", items: { type: "string" }, maxItems: 8, description: "Several countries in one call (2 to 8), when the question names more than one. One call, never one call per country" }, nationality: { type: "string", description: "The person's nationality, when known: a country" }, purpose: { type: "string", enum: ["work", "visit"], description: "work (the default) or a short visit" } }, required: [] },
+      execute(i) {
+        // several countries in one call (Perplexity, "search as code": batch the lookups in one turn instead of a turn each)
+        const many = Array.isArray(i.countries) ? (i.countries as unknown[]).map(x => str(x)).filter(x => x.trim()).slice(0, 8) : [];
+        if (many.length > 1) { mark(); return { countries: many.map(c => one(c)) }; }
+        const place = many[0] ?? str(i.country);
+        if (!place.trim()) throw new Error('Say where the employee will work: country: "Germany", or countries: ["Germany", "Japan"] for several.');
+        mark();
+        return one(place);
+        function one(place: string): Record<string, unknown> {
+        const to = countryOf(place);
+        if (!to) return { covered: false, note: `Couldn't tell which country "${place}" is in. Ask the person where the employee will work.`, countries_verified: VISA_COUNTRIES };
+        const from = i.nationality ? countryOf(str(i.nationality)) ?? nationalityIn(str(i.nationality)).code : undefined;
+        const purpose = i.purpose === "visit" ? "visit" as const : "work" as const, visit = purpose === "visit";
+        const today = daysFromNow(0), opts = visaRoutes({ to, from, today, purpose }), adv = visit ? undefined : adviserRule(to, today);
+        if (!opts.length) return { country: to, purpose, covered: false, note: `Placetta hasn't verified this country's ${visit ? "visitor visa" : "work visa routes"} at the government's own source yet. Say that plainly, and offer to research the official pages. Don't state a route, fee or timeline from memory.`, countries_verified: visit ? VISIT_COUNTRIES : VISA_COUNTRIES };
+        return { country: to, purpose, covered: true, nationality: from,
+          routes: opts.map(x => ({ id: x.route.id, name: x.route.name.en, known_as: x.route.short, fits: x.route.who.en, employer: x.route.employer.en, agency: x.route.agency.en, source: x.route.url, says: x.route.proof.quote, seen: x.seen,
+            fee: x.fee ? { amount: x.fee.amount, currency: x.fee.currency, note: x.fee.note?.en, says: x.fee.proof.quote } : "not stated in the library", takes: x.takes ? x.takes.text.en : "not stated in the library",
+            only_for: x.route.only?.text.en, facts: x.facts.map(f => ({ fact: f.says.en, says: f.quote, source: f.source, seen: f.seen })),
+            applies_in: x.route.countries ? "every EU member state except Denmark and Ireland; each sets its own salary threshold and runs its own application" : undefined,
+            case: visit ? undefined : caseSteps(x, to, today) })),
+          who_may_advise: adv ? { rule: adv.text.en, source: adv.url, says: adv.proof.quote, so: handling(to, today).text.en } : undefined,
+          note: visit ? "A visitor route doesn't allow working there, and whether a passport needs the visa depends on the nationality: the source decides, not memory." : "These are the routes verified at the source, not every route the country has. You prepare documents and track steps; nothing is filed or sent to the partner until the person approves. You are not a lawyer: when the choice between routes turns on the person's own case, say so." };
+        }
+      },
+    },
+    {
+      name: "license_rules",
+      description: "Licences from Placetta's licence library, each stated by a sentence quoted from the agency's own page or the law, with the day it was last seen: high-cost US licences (a money transmitter federally and in 8 states, FDA drug, device and food registration, DEA, firearms, alcohol, tobacco, defense trade) and licences in Hong Kong, Macau and mainland China (the business licence, the food business licence, Shanghai's, Beijing's, Shenzhen's and Guangdong's opening portals, Wuhan's registration and food licence services, Hong Kong's liquor, food factory, bakery and dutiable commodities licences, Macau's company registration, business tax and food and beverage licence); trademark registration in the US, mainland China, Hong Kong, Macau, the UK and Canada, including where a business abroad must apply through a local attorney or agent; and forming a company in the US (state registration, Delaware), Hong Kong, the UK and Canada (federal). A country named and not held (the EU, Singapore, Japan and others) returns nothing: say it isn't covered yet, never another country's rule. Each comes with the steps to get it as a job; to track one, call prepare_application with its prepare_with. Read it before answering about any of these, and answer only from what it returns.",
+      inputSchema: { type: "object", properties: { question: { type: "string", description: "What the business does and what it needs, in the person's words, e.g. 'open a milk tea shop' or 'sell wine'" }, place: { type: "string", description: "Where: a country, state, region or city, e.g. 'Shenzhen', 'Hong Kong', 'Texas'" } }, required: ["question"] },
+      execute(i) {
+        const q = `${str(i.question)} ${str(i.place)}`.trim();
+        if (!str(i.question).trim()) throw new Error('Say what the business needs a licence for: question: "open a restaurant", place: "Macau".');
+        mark();
+        const today = daysFromNow(0), hits = majorIn(q).filter(m => proofCurrent(m.proof, today));
+        const old = (d: string) => Date.parse(today) - Date.parse(d) > 90 * 864e5;
+        const saved = savedLicenses(get(), q).map(sk => ({ skill_id: sk.id, name: sk.name.en, place: sk.place, steps: sk.body, done: sk.done, saved_on: sk.updated.slice(0, 10),
+          sources: (sk.sources ?? []).map(x => ({ url: x.url, says: x.quote, read: x.read, reread_first: old(x.read) })) }));
+        const savedNote = "saved_research is what you researched here before on the agencies' own pages: follow its steps instead of researching again, re-read any source marked reread_first before relying on it, and say it comes from your research of that page, not Placetta's verified library.";
+        if (!hits.length && saved.length) return { covered: false, saved_research: saved, note: savedNote, places_covered: LICENSE_PLACES };
+        if (!hits.length) return { covered: false, note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the US forms library, or research the agency's own pages and then skill_save what you found (kind license, with the place, the agency and each page's sentence) so this returns it next time. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
+        return { covered: true, place: hits[0].country, licenses: hits.map(m => ({ id: m.id, name: m.name.en, name_zh: m.name.zh, where: m.state ?? m.country, currency: LICENSE_CURRENCY[m.country], prepare_with: { license_id: m.id }, who_needs_it: m.who.en, agency: m.agency.en, apply_at: m.url, says: m.proof.quote, seen: proofCurrent(m.proof, today),
+            facts: (m.more ?? []).filter(x => proofCurrent(x.proof, today)).map(x => ({ fact: x.text.en, says: x.proof.quote, source: x.proof.read })),
+            not_covered_yet: m.notYet?.en, case: licenseSteps(m) })),
+          ...(saved.length ? { saved_research: saved } : {}),
+          note: (saved.length ? savedNote + " " : "") + "These are the licences verified at their source for this question, not every licence the place may require. To get one, start a job per licence with set_plan using its case steps and done list. You prepare and track; nothing is submitted without the owner's approval, and the owner or a local agent submits it. Not legal advice." };
+      },
+    },
+    {
       name: "inspection_guide",
       description: "The inspections a store has to pass in its city (health, building, fire, and the routine health inspection after opening), how to book each one, its fee and scoring, and the inspector's own checklist with what this store has ticked as ready. From the agencies' own pages. Use it to walk the person through passing, item by item, starting with what's still open.",
       inputSchema: { type: "object", properties: { store_id: { type: "string" } }, required: ["store_id"] },
@@ -2010,7 +2098,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       async execute(i) {
         const amount = Math.round(Number(i.amount) * 100) / 100, payee = str(i.payee, 160), why = str(i.why, 300);
         const category = String(i.category) as SpendCategory;
-        if (!SPEND_CATEGORIES.some(c => c.id === category)) throw new Error("Unknown category.");
+        if (!SPEND_CATEGORIES.some(c => c.id === category)) throw new Error(`Unknown category "${String(i.category).slice(0, 40)}". Use one of: ${SPEND_CATEGORIES.map(c => c.id).join(", ")}.`);
         if (!(amount > 0) || !payee || !why) throw new Error("payee, a positive amount and why are required.");
         const url = str(i.payee_url, 400); if (url && !/^https:\/\//i.test(url)) throw new Error("payee_url must be an https address.");
         const app = i.application_id ? findApp(i.application_id).id : undefined, store = i.store_id ? findStore(i.store_id).id : undefined;
