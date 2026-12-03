@@ -71,7 +71,12 @@ begin
   res := res || jsonb_build_object('staff need two-step for the queue', ok);
   perform set_config('request.jwt.claims', json_build_object('sub', st, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   j := public.review_queue();
-  res := res || jsonb_build_object('the queue lists the requests, soonest due first', jsonb_array_length(j) = 5 and j->0->>'business' = 'Lucky Leaf Tea' and j->0->>'note' = 'Is the seating count right?');
+  res := res || jsonb_build_object('the queue lists the requests, soonest due first', jsonb_array_length(j) = 5
+    and exists (select 1 from jsonb_array_elements(j) x where x->>'business' = 'Lucky Leaf Tea' and x->>'note' = 'Is the seating count right?')
+    -- every request here is asked in one transaction, so their due times tie: the check is the order by due time,
+    -- not which of the tied rows the database happens to return first (it failed on that, 2026-12-02)
+    and not exists (select 1 from jsonb_array_elements(j) with ordinality as p(x, i) join jsonb_array_elements(j) with ordinality as q(y, k) on q.k = p.i + 1
+      where p.x->>'status' = 'requested' and q.y->>'status' = 'requested' and (p.x->>'due_at')::timestamptz > (q.y->>'due_at')::timestamptz));
   begin perform public.review_finish(rid, 'changes_needed', ''); ok := false; exception when others then ok := true; end;
   res := res || jsonb_build_object('changes needed says what', ok);
   j := public.review_finish(rid, 'looks_right', 'Seating count matches the floor plan.');

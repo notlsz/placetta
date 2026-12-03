@@ -185,10 +185,11 @@ function Aura() {
 /**
  * Odelia. `task` dresses her for the step and hands her its prop; `gaze` is where the work sits beside her (x right,
  * y down, in her face's units, about 3 a clear glance), so her eyes, and on the large canvas her head, turn to it
- * while she works. When a job finishes she gives one happy bounce with her eyes closed in a smile; while idle, now and
+ * while she works. `wait` is the small cloud between working and idle: stopped for the owner, or the agency has it
+ * (CloudSvg). When a job finishes she gives one happy bounce with her eyes closed in a smile; while idle, now and
  * then, she tips her head to one side and holds it a beat (her signature tilt).
  */
-export function AgentBot({ size, busy, label = "Odelia", interactive = true, task, gaze }: { size: number; busy?: boolean; label?: string; interactive?: boolean; task?: OrbState; gaze?: [number, number] }) {
+export function AgentBot({ size, busy, label = "Odelia", interactive = true, task, gaze, wait }: { size: number; busy?: boolean; label?: string; interactive?: boolean; task?: OrbState; gaze?: [number, number]; wait?: "you" | "agency" }) {
   const k = busy && task ? TASKS[task] : undefined;
   const done = useDone(busy);
   const look = k?.look ?? (busy ? gaze : undefined);
@@ -202,7 +203,7 @@ export function AgentBot({ size, busy, label = "Odelia", interactive = true, tas
   const pc = [k?.wear ?? "cloud", busy && k?.open && !done ? "open" : "", k?.shut ? "shut" : "", done ? "done" : ""].join(" ").replace(/ +/g, " ").trim();
   const s = { "--s": `${size}px` } as CSSProperties;
   let bot: ReactNode;
-  const vector = (lbl?: string) => <CloudSvg size={size} busy={busy} wear={k?.wear} open={k?.open} still={k?.still} focus={k?.focus} shut={k?.shut} done={done} look={look} scan={task === "searching"} label={lbl} />;
+  const vector = (lbl?: string) => <CloudSvg size={size} busy={busy} wear={k?.wear} open={k?.open} still={k?.still} focus={k?.focus} shut={k?.shut} done={done} look={look} scan={task === "searching"} wait={busy ? undefined : wait} label={lbl} />;
   if (size < SMALL) bot = vector(label);
   else if (touch) bot = <Still size={size} name={done ? "done" : busy && task ? task : "idle"} prop={prop} label={label} />;
   else {

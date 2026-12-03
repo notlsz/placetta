@@ -22,6 +22,10 @@ export const SERVER_INFO = { name: "placetta", title: "Placetta", version: "1.0.
 const INSTRUCTIONS = "Placetta tracks a business's licenses, permits, filings, appeals, inspections and compliance deadlines per store. Every tool only reads, and only this token's workspace. Start with compliance_status for the store ids; status_timeline shows how each filing has moved, appeals the deadlines to contest a denial, inspections what is booked. Dates are YYYY-MM-DD. Lists longer than 50 come in pages: pass next_cursor back as cursor.";
 /** Calls per token per minute, and requests per address per minute before a token is checked. */
 export const PER_TOKEN = 60, PER_IP = 120;
+/** Public tool calls a day from one address with no token. An assistant's own servers call for many people from a few
+ *  addresses, so this is a ceiling against a runaway loop, not a quota for one person. */
+export const ANON_PER_DAY = 3000;
+const INSTRUCTIONS_ANON = "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Without signing in you can call: plan_preview (the permits a kind of business needs in a US city, each with its official source and fee), visa_routes, regulated_license, pricing (Placetta's published prices) and start_plan (a link the person opens to start: free, no card, nothing filed or charged without their approval). Give the person the start link; never sign up, sign or approve for them. Every other tool reads a customer's own stores and asks them to sign in to Placetta. These are previews from official sources to check against the agency, not legal advice.";
 
 export type Token = { token_id: string; prefix: string; workspace_id: string; scopes: Scope[]; actor_id: string; role: "owner" | "admin" };
 export type Audit = { workspace_id: string; actor_id: string; actor_role: string; tool: string; input_hash: string; decision: "allow" | "deny" | "error"; code: string; reason?: string };
@@ -44,6 +48,11 @@ export type Deps = {
   x: McpExtras;
   /** OAuth sign-in (oauth.ts): metadata, registration, authorize and token. Without it only pasted tokens work. */
   oauth?: OAuthDeps;
+  /** Tools anyone may call with no token (src/mcpServer.ts, PUBLIC_TOOLS): they read the registry and the price list,
+   *  never a workspace. Without it every call needs a token, as before. */
+  public?: ReadonlySet<string>;
+  /** One line per call made without a token (no workspace to audit it in): which tool, and whether it ran. */
+  usage?(tool: string, decision: Audit["decision"]): void;
 };
 
 const enc = new TextEncoder();
@@ -82,14 +91,16 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
   const tail = new URL(req.url).pathname.split("/").filter(Boolean).pop() ?? "";
   const raw = TOKEN.test(bearer) ? bearer : TOKEN.test(tail) ? tail : "";
   const tok = raw ? await d.auth(await sha256(raw)) : null;
-  if (!tok) {
-    // with OAuth on, the 401 points at the protected resource metadata, which starts sign-in in Claude and ChatGPT
-    const challenge = d.oauth ? wwwAuthenticate(d.oauth.base, !!(bearer || TOKEN.test(tail)))
-      : `Bearer realm="placetta", error="invalid_token", error_description="Make a token in Placetta, Settings, AI assistants"`;
-    return reply({ status: 401, headers: { "WWW-Authenticate": challenge },
-      body: rpcError(null, -32001, "Placetta needs a valid workspace token. Make one in Settings, AI assistants; a revoked token, or one whose maker is no longer an owner or admin, stops working.", { code: "unauthorized" }) });
-  }
-  if (!(await d.limit(`mcp:${tok.token_id}`, PER_TOKEN, 60))) {
+  const presented = !!(bearer || TOKEN.test(tail));
+  // with OAuth on, the 401 points at the protected resource metadata, which starts sign-in in Claude and ChatGPT
+  const signIn = (asked: boolean) => reply({ status: 401,
+    headers: { "WWW-Authenticate": d.oauth ? wwwAuthenticate(d.oauth.base, asked) : `Bearer realm="placetta", error="invalid_token", error_description="Make a token in Placetta, Settings, AI assistants"` },
+    body: rpcError(null, -32001, "Placetta needs a valid workspace token. Make one in Settings, AI assistants; a revoked token, or one whose maker is no longer an owner or admin, stops working.", { code: "unauthorized" }) });
+  // A token that doesn't work is never read as "no token": the assistant must learn its sign-in ended. With no token
+  // at all, the public tools answer (lazy authentication); everything else asks for sign-in below.
+  const anon = !tok && !presented && !!d.public;
+  if (!tok && !anon) return signIn(presented);
+  if (tok && !(await d.limit(`mcp:${tok.token_id}`, PER_TOKEN, 60))) {
     await d.audit({ workspace_id: tok.workspace_id, actor_id: tok.actor_id, actor_role: tok.role, tool: "mcp:rate_limit", input_hash: await sha256(""), decision: "deny", code: `mcp:${tok.prefix}`, reason: "rate limited" }).catch(() => undefined);
     return reply({ status: 429, headers: { "Retry-After": "60" }, body: rpcError(null, -32000, `At most ${PER_TOKEN} calls a minute for each token. Try again in a minute.`, { code: "rate_limited", retry_after_s: 60 }) });
   }
@@ -122,10 +133,13 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
     return reply({ status: 400, body: rpcError(id, -32020, "The Mcp-Method or Mcp-Name header doesn't match the request body.") });
   }
 
-  const tools = d.tools.filter((t) => tok.scopes.includes(t.scope)).sort((a, b) => a.name.localeCompare(b.name));
+  // Without a token every tool is listed, so a call to one that needs the person's stores can start their sign-in.
+  // With one: the tools its scopes allow, and the public ones.
+  const tools = d.tools.filter((t) => !tok || tok.scopes.includes(t.scope) || d.public?.has(t.name)).sort((a, b) => a.name.localeCompare(b.name));
+  const scopes = tok ? tok.scopes : [];
   const done = (result: Record<string, unknown>) => reply({ status: 200, body: { jsonrpc: "2.0", id, result: stateless ? { resultType: "complete", ...result, _meta: { ...(result._meta as object ?? {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } : result } });
   const log = async (tool: string, args: unknown, decision: Audit["decision"], reason?: string) =>
-    d.audit({ workspace_id: tok.workspace_id, actor_id: tok.actor_id, actor_role: tok.role, tool: `mcp:${tool}`.slice(0, 120), input_hash: await sha256(stable(args)), decision, code: `mcp:${tok.prefix}`, ...(reason ? { reason: reason.slice(0, 400) } : {}) }).catch(() => undefined);
+    !tok ? d.usage?.(tool.slice(0, 60), decision) : d.audit({ workspace_id: tok.workspace_id, actor_id: tok.actor_id, actor_role: tok.role, tool: `mcp:${tool}`.slice(0, 120), input_hash: await sha256(stable(args)), decision, code: `mcp:${tok.prefix}`, ...(reason ? { reason: reason.slice(0, 400) } : {}) }).catch(() => undefined);
   const capabilities = { tools: { listChanged: false }, resources: { subscribe: false, listChanged: false }, prompts: { listChanged: false } };
   const cache = stateless ? { ttlMs: 300_000, cacheScope: "private" } : {};
   const toolError = (code: string, text: string) => done({ content: [{ type: "text", text }], structuredContent: { error: { code, message: text } }, isError: true });
@@ -133,6 +147,8 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
   const paged = <T,>(list: T[]): { items: T[]; next?: string } | null => { try { return d.x.page(list, params.cursor); } catch { return null; } };
   const badCursor = () => reply({ status: 200, body: rpcError(id, -32602, "That cursor isn't one this server gave out. Start again without a cursor.", { code: "invalid_cursor" }) });
   const ctx = async (needFilings: boolean, needEvents = false) => {
+    // no token: no workspace. The public tools read none (src/mcpServer.ts).
+    if (!tok) return { workspace: { name: "", state: {} }, filings: [], events: [], today: d.today() };
     const ws = await d.workspace(tok.workspace_id);
     if (!ws) return null;
     const [filings, events] = await Promise.all([needFilings || needEvents ? d.filings(tok.workspace_id) : [], needEvents && d.events ? d.events(tok.workspace_id) : []]);
@@ -143,11 +159,11 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
   if (method === "initialize") {
     const asked = typeof params.protocolVersion === "string" ? params.protocolVersion : "";
     await log("initialize", {}, "allow");
-    return done({ protocolVersion: LEGACY.includes(asked) ? asked : LEGACY[0], capabilities, serverInfo: SERVER_INFO, instructions: INSTRUCTIONS });
+    return done({ protocolVersion: LEGACY.includes(asked) ? asked : LEGACY[0], capabilities, serverInfo: SERVER_INFO, instructions: tok ? INSTRUCTIONS : INSTRUCTIONS_ANON });
   }
   if (method === "server/discover") {
     await log("server/discover", {}, "allow");
-    return done({ supportedVersions: SUPPORTED, capabilities, serverInfo: SERVER_INFO, instructions: INSTRUCTIONS });
+    return done({ supportedVersions: SUPPORTED, capabilities, serverInfo: SERVER_INFO, instructions: tok ? INSTRUCTIONS : INSTRUCTIONS_ANON });
   }
   if (method === "ping") return done({});
   if (method === "tools/list") {
@@ -156,8 +172,14 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
     await log("tools/list", {}, "allow");
     return done({ tools: p.items, ...(p.next ? { nextCursor: p.next } : {}), ...cache });
   }
+  // Resources and prompts are a customer's own data: none are listed before sign-in, and reading one asks for it.
+  if (!tok && (method === "resources/read" || method === "prompts/get")) { await log(method, {}, "deny"); return signIn(true); }
+  if (!tok && (method === "resources/templates/list" || method === "resources/list" || method === "prompts/list")) {
+    await log(method, {}, "allow");
+    return done({ [method === "prompts/list" ? "prompts" : method === "resources/list" ? "resources" : "resourceTemplates"]: [], ...cache });
+  }
   if (method === "resources/templates/list") {
-    const p = paged(d.x.RESOURCE_TEMPLATES.filter((t) => tok.scopes.includes(t.scope)).map(({ scope: _s, ...t }) => t));
+    const p = paged(d.x.RESOURCE_TEMPLATES.filter((t) => scopes.includes(t.scope)).map(({ scope: _s, ...t }) => t));
     if (!p) return badCursor();
     await log("resources/templates/list", {}, "allow");
     return done({ resourceTemplates: p.items, ...(p.next ? { nextCursor: p.next } : {}), ...cache });
@@ -165,7 +187,7 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
   if (method === "resources/list") {
     const c = await ctx(false);
     if (!c) return gone();
-    const p = paged(d.x.listResources(c).filter((r) => tok.scopes.includes(r.scope)).map(({ scope: _s, ...r }) => r));
+    const p = paged(d.x.listResources(c).filter((r) => scopes.includes(r.scope)).map(({ scope: _s, ...r }) => r));
     if (!p) return badCursor();
     await log("resources/list", {}, "allow");
     return done({ resources: p.items, ...(p.next ? { nextCursor: p.next } : {}), ...cache });
@@ -176,7 +198,7 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
       await log("resources/read", { uri: name }, "deny", "not found");
       return reply({ status: 200, body: rpcError(id, -32002, `No resource at ${name.slice(0, 80) || "(no uri)"}. resources/list has the addresses.`, { code: "not_found", uri: name.slice(0, 200) }) });
     }
-    if (!tok.scopes.includes(scope)) {
+    if (!scopes.includes(scope)) {
       await log("resources/read", { uri: name }, "deny", "scope");
       return reply({ status: 200, body: rpcError(id, -32602, `This token doesn't have the ${scope} scope this resource needs.`, { code: "scope_missing", scope }) });
     }
@@ -194,7 +216,7 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
     }
   }
   if (method === "prompts/list") {
-    const p = paged(d.x.PROMPTS.filter((x) => x.scopes.every((s) => tok.scopes.includes(s))).map(({ scopes: _s, ...x }) => x));
+    const p = paged(d.x.PROMPTS.filter((x) => x.scopes.every((s) => scopes.includes(s))).map(({ scopes: _s, ...x }) => x));
     if (!p) return badCursor();
     await log("prompts/list", {}, "allow");
     return done({ prompts: p.items, ...(p.next ? { nextCursor: p.next } : {}), ...cache });
@@ -202,7 +224,7 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
   if (method === "prompts/get") {
     const args = (params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments) ? params.arguments : {}) as Record<string, unknown>;
     const pr = d.x.PROMPTS.find((x) => x.name === name);
-    if (!pr || !pr.scopes.every((s) => tok.scopes.includes(s))) {
+    if (!pr || !pr.scopes.every((s) => scopes.includes(s))) {
       const why = pr ? `This token doesn't have the scopes ${name} needs (${pr.scopes.join(", ")}).` : `No prompt named ${name.slice(0, 60)}.`;
       await log(`prompt:${name || "unknown"}`, args, "deny", why);
       return reply({ status: 200, body: rpcError(id, -32602, why, { code: pr ? "scope_missing" : "not_found" }) });
@@ -223,6 +245,13 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
   if (method === "tools/call") {
     const args = (params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments) ? params.arguments : {}) as Record<string, unknown>;
     const tool = tools.find((t) => t.name === name);
+    // No token and a tool that reads the person's stores: the HTTP 401 is what makes Claude and ChatGPT show their
+    // sign-in and call again. A 200 with an error inside would only be read out as text.
+    if (!tok && tool && !d.public?.has(tool.name)) { await log(name, args, "deny"); return signIn(true); }
+    if (!tok && tool && !(await d.limit(`mcp-anon-day:${ip}`, ANON_PER_DAY, 86_400))) {
+      await log(name, args, "deny");
+      return reply({ status: 429, headers: { "Retry-After": "3600" }, body: rpcError(id, -32000, "Too many calls from this address today. Sign in to Placetta for your own limit, or try again later.", { code: "rate_limited", retry_after_s: 3600 }) });
+    }
     if (!tool) {
       const why = d.tools.some((t) => t.name === name) ? `This token doesn't have the scope for ${name}.` : `No tool named ${name.slice(0, 60)}.`;
       await log(name || "unknown", args, "deny", why);

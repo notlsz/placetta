@@ -15,13 +15,18 @@ its detector in `npm run test:edges`, or why it has neither. Add the row with th
 
 ## What the build makes is not in the repo
 
-`site/guides/` (6,760 files), `site/stores-check.js`, `site/beam.js` and `dist-single/` are built, never committed.
+`site/guides/` (6,760 files), `site/stores-check.js`, `site/beam.js`, `dist-single/` and Odelia's server copy (the five
+bundles `npm run build:agent` writes under `supabase/functions/`) are built, never committed. Run `npm run build:agent`
+before the deno tests, `test:e2e` or `test:qa` on a fresh checkout (the last two do it themselves).
 The deploy builds the guides (`npm run guides:build`, the same bytes every time), so the live pages don't depend on a
 copy in the repo. Before serving `site/` or running `test:seo` on a fresh checkout:
 `npm run beam && npm run site:check && npm run guides:build`.
 After changing what a guide says: `npm run guides`, then commit `scripts/guides-dates.json`.
 
 ## Also read
+
+- [docs/FLOW-RUNS.md](docs/FLOW-RUNS.md): the nightly walk of every flow and the task that fixes what it finds; its
+  limits, its open work and its log. Read it before working on a flow, and log there when you fix one.
 
 - [docs/growth/README.md](docs/growth/README.md): the growth playbook and one file per market. Read it before any work on
   a country, a city, market pricing, market landing copy or partners, and log what you learn in that market's file.

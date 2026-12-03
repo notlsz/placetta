@@ -14,8 +14,8 @@
         "zh": "如实填写总部地址，境外亦可；应与公司在德州登记的主要办事处地址一致。"
       },
       "confirmations": [
-        { "url": "https://www.sos.state.tx.us/corp/forms/503_boc.pdf", "kind": "form", "quote": "6. The entity’s principal office address is: Street or Mailing Address City State Country Postal or Zip Code" },
-        { "url": "https://www.sos.state.tx.us/corp/instructions/503.shtml", "kind": "instructions", "quote": "Provide the street or mailing address of entity’s principal office." },
+        { "url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/503_boc_1.pdf", "kind": "form", "quote": "6. The entity’s principal office address is: Street or Mailing Address City State Country Postal or Zip Code" },
+        { "url": "https://www.sos.texas.gov/business/form-503-instructions", "kind": "instructions", "quote": "Provide the street or mailing address of entity’s principal office." },
         { "url": "https://tcss.legis.texas.gov/resources/BC/htm/BC.71.htm", "kind": "statute", "quote": "the street or mailing address of the registrant's principal office in this state or outside this state, as applicable" }
       ]
     }

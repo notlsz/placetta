@@ -1,4 +1,6 @@
 import { FORMS } from "../forms/registry";
+import { MAJOR } from "../licenses/major";
+import { VISA_SOURCES } from "../visas/routes";
 
 /* ------------------------------------------------------------------ *
  * The official agency registry, as hosts: where a filing, a message to an
@@ -18,7 +20,7 @@ export const hostOf = (url: string): string => {
  *  Placetta knows is the agency's own. */
 /** .us alone isn't a government's: anyone can register one. Only the locality names under a state's code are
  *  (ci.sanjose.ca.us, co.santa-clara.ca.us, state.ca.us). */
-export const governmentHost = (h: string) => /\.(gov|mil)$/i.test(h) || /\.[a-z]{2}\.us$/i.test(h) || /\.(gov|gob|gouv|govt|go|gc)\.[a-z]{2}$/i.test(h) || /(^|\.)(gov\.uk|gov\.cn|gc\.ca|canada\.ca|europa\.eu)$/i.test(h)
+export const governmentHost = (h: string) => /\.(gov|mil)$/i.test(h) || /\.[a-z]{2}\.us$/i.test(h) || /(^|\.)(gov|gob|gouv|govt|go|gc)\.[a-z]{2}$/i.test(h) || /(^|\.)(gov\.uk|gov\.cn|gc\.ca|canada\.ca|europa\.eu)$/i.test(h)
   || /(^|\.)(sccgov\.org|acgov\.org|sfgov\.org|nyc\.gov|lacounty\.gov|houstontx\.gov|sanjoseca\.gov)$/i.test(h);
 
 let HOSTS: Set<string> | null = null;
@@ -27,6 +29,8 @@ export function agencyHosts(): Set<string> {
   if (HOSTS) return HOSTS;
   const out = new Set<string>();
   for (const f of FORMS) for (const u of [f.url, f.info, (f as { pdf?: string }).pdf]) { const h = u ? hostOf(u) : ""; if (h) out.add(h); }
+  // the licence and visa libraries' sources: regulators and ministries whose domains no pattern knows (sfc.hk, bamf.de)
+  for (const u of [...MAJOR.flatMap(m => [m.url, m.proof.read, ...(m.more ?? []).map(x => x.proof.read)]), ...VISA_SOURCES.map(v => v.read)]) { const h = hostOf(u); if (h) out.add(h); }
   return (HOSTS = out);
 }
 

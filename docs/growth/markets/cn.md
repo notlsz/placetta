@@ -9,7 +9,7 @@ Inside China: 代办 agencies bundled with 代理记账 bookkeeping; a foreign-o
 
 ## The gate
 
-All filings in Chinese; a China-based representative files under an apostilled power of attorney. Selling openings inside China to foreigners is out of scope (Airbnb and Uber precedents).
+All filings in Chinese; a China-based representative files under an apostilled power of attorney. Inbound openings inside Guangdong, Shanghai, Zhejiang and Hubei are now in scope, partner-only (founder, 2026-12-03; REVENUE.md 5.6): a licensed mainland firm signs and submits. Placetta does not compete head-on with local platforms (Airbnb and Uber precedents).
 
 ## How a business opens here
 
@@ -49,4 +49,6 @@ Out: Chinese brands opening in the US, Canada, Australia, UK, Singapore, Malaysi
 
 ## Log
 
+- 2026-12-03: scope change asked by the founder: build out inbound openings inside Guangdong, Shenzhen, Guangzhou, Shanghai, Zhejiang, Wuhan and Hubei (REVENUE.md 5.6). This reverses "selling openings inside China is out of scope" for those regions, partner-only: Odelia prepares in Chinese, a licensed mainland firm (代理记账, law firm) signs and submits. Placetta itself likely needs a mainland entity and ICP filing before serving customers there †. Volumes: Guangdong 36,000 new foreign firms in 2025, Shanghai 6,300+.
+- 2026-12-03: trademark entry added from the Trademark Law (a foreign person or company must use a trademark agency). Found on CNIPA: a revised Trademark Law, published 2026-06-26, in force 2027-01-01; the agency rule moves to Article 11 and covers foreigners with no residence or place of business in China. The entry quotes both; switch its main sentence on 2027-01-01 (docs/LEGAL-CHANGES.md).
 - 2026-11-01: file created from the 2026-11 research. Facts marked † are unverified; check before quoting.

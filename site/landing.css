@@ -3858,3 +3858,267 @@ html body .hero .hsub,html body .hero .hsubm{text-shadow:0 1px 2px rgba(0,0,0,.6
 @media (max-width:767px){html body .hero .htr li:not(:nth-child(2)){display:none}html body .hero .htr{margin-top:0}}
 @media (min-width:768px) and (max-width:1023px){html body .hero .htr{align-items:flex-start}}
 html body .hero h1{text-shadow:0 1px 3px rgba(0,0,0,.5),0 4px 30px rgba(0,0,0,.45),0 0 60px rgba(0,0,0,.3)!important}
+
+/* ===== Dec 1: liquid glass on the top bar and the hero's form (founder: "use liquid glass") =====
+   Clear glass: what is behind shows through, blurred and richer in color, with a bright rim along the top edge, a
+   faint glow inside and one soft shadow under it. No gradients. Over the film the glass is clear; over the page the
+   bar carries enough white for the ink to read on whatever scrolls beneath. (This replaces the solid bar of Nov:
+   "nothing behind shows through".) Corners are concentric: the bar's 18px and the form's 20px hold 12px and 14px
+   buttons at a 6px inset. */
+html body .hdr{background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;backdrop-filter:blur(22px) saturate(180%)!important;
+  border:1px solid rgba(255,255,255,.32)!important;border-radius:18px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.10),inset 0 0 18px rgba(255,255,255,.06),0 10px 30px -14px rgba(6,12,24,.45)!important}
+html body .hdr.light{background:rgba(255,255,255,.76)!important;-webkit-backdrop-filter:blur(28px) saturate(180%)!important;backdrop-filter:blur(28px) saturate(180%)!important;border-color:rgba(255,255,255,.82)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(15,27,51,.04),0 0 0 1px rgba(15,27,51,.05),0 12px 32px -16px rgba(15,27,51,.30)!important}
+.menu-open .hdr.hdr.light{background:rgba(255,255,255,.98)!important}
+.menu-open .hdr.hdr:not(.light){background:rgba(15,27,51,.92)!important}
+html body .hdr .btn,html body .hdr .login{border-radius:12px}
+html body .hero .starter,html body .hero .starter:focus-within{background:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;backdrop-filter:blur(22px) saturate(180%)!important;
+  border:1px solid rgba(255,255,255,.36)!important;border-radius:20px!important;padding:6px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 20px rgba(255,255,255,.07),0 14px 36px -16px rgba(6,12,24,.5)!important}
+html body .hero .starter:focus-within{border-color:rgba(255,255,255,.72)!important}
+html body .hero .starter .btn,html body .hero .starter input{border-radius:14px!important}
+/* the "see it working" button beside the form on desktop is the same glass, so the two read as a pair */
+@media (min-width:1024px){html body .hero .stalt a{background:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;backdrop-filter:blur(22px) saturate(180%)!important;
+  border:1px solid rgba(255,255,255,.36)!important;border-radius:20px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 20px rgba(255,255,255,.07),0 14px 36px -16px rgba(6,12,24,.5)!important}
+  html body .hero .stalt a:hover{background:rgba(255,255,255,.22)!important}}
+/* the phone's bottom bar is the same liquid glass (founder, marking it: "liquid glass"): a floating capsule instead of
+   an edge-to-edge white strip, its button concentric with it */
+html body .mbar{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px 6px 6px 16px;
+  border:1px solid rgba(255,255,255,.82);border-radius:20px;background:rgba(255,255,255,.76);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(15,27,51,.04),0 0 0 1px rgba(15,27,51,.05),0 14px 36px -14px rgba(15,27,51,.34);transform:translateY(calc(100% + 32px))}
+html body .mbar.show{transform:none}
+html body .mbar p{color:var(--ink)}
+html body .mbar .btn{border-radius:14px;min-height:44px}
+
+/* ===== Dec 2: what Odelia does, all of it open (Grok Bot's page shows every capability as a card with the product in
+   it; ours hid four of five behind tabs). One section after another, no tab strip. */
+#how .p95 + .p95{margin-top:72px!important}
+@media (max-width:767px){#how .p95 + .p95{margin-top:48px!important}}
+
+/* ===== Dec 2: the page on one grid, one typeface, one stage colour (the founder: "use theirs", after Grok Bot's
+   page; light mode kept). 1200px of content with 40px margins on a desktop, the hero's words on the same left edge as
+   every section, and every product stage the same flat tone. The typeface is the earlier one, the serif at 300
+   (the founder: "use font from earlier not new font"). */
+@media (min-width:1024px){
+  .ctr,.ox .ctr,.ctr.ox{max-width:1280px;padding-inline:40px}
+  .hdr{width:min(calc(100vw - 80px),1200px)}
+  .hl{left:max(40px,calc(50% - 600px))}
+  .invr,#invR.invr{max-width:1200px}
+}
+.sp-stage,.fcv,.ptpanel,.mnstage{background:#EDEFF3!important}
+#case .pfrow{display:none}
+@media (min-width:1024px){
+  .ctas>div{max-width:1280px;margin-inline:auto;padding-inline:40px;text-align:left;align-items:flex-start}
+  .ctas .ctah{text-align:left;margin-inline:0}
+  .ctas .stwrap,.ctas .fqr,.ctas .stalt,.ctas p{margin-inline:0;justify-content:flex-start;text-align:left}
+}
+@media (min-width:1024px){
+  .ctas{padding-inline:0;align-items:stretch}
+  .hero .hbot{left:max(40px,calc(50% - 600px));right:max(40px,calc(50% - 600px))}
+}
+@media (min-width:1024px){.ctas.ctas{padding-left:0!important;padding-right:0!important}}
+
+/* ===== Dec 2: shorter on a phone (the founder: "make it shorter on phone. It's too long"). The sample plan keeps its
+   question, Odelia's answer and every license; the walkthrough steps and the comparison stay on larger screens. The two
+   three-card panels show each card's words, and the portal and rule-change panels their words; those product screens
+   stay on larger screens. */
+.sp-note{margin-top:12px}
+@media (max-width:767px){
+  .sps .sp-steps,.sps .sp-cmp{display:none!important}
+  .sps .sp-row{min-height:0;padding-block:6px}
+  .sps .sp-rn small,.sps .sp-rs small,.sps .sp-id small{display:none}
+  .sps .sp-stage{padding:14px 10px}
+  .sps .sp-plan{padding-block:12px}
+  .sps .sp-rep{margin-block:8px}
+  .sps{padding-block:28px 36px}
+  #teammate .fcv,#beyond .fcv{display:none}
+  #portal .ptpanel,#monitor .mnstage{display:none}
+  #teammate .fcard,#beyond .fcard{min-height:0;height:auto}
+  #how .p95 + .p95{margin-top:40px!important}
+}
+
+/* ===== Dec 2: one ink for the four customer numbers (they were four colours), and the security section's note. */
+#case .tq97 .tq97r strong{color:var(--ink)!important}
+#security .fnote a{color:var(--gs-d);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:767px){#security .fcv{display:none}#security .fcard{min-height:0;height:auto}}
+
+/* ===== Dec 2: "Check any fact yourself": three sourced sentences anyone can open (proof that can be checked, the one
+   thing Grok Bot's and Anthropic's pages don't show). Quotes stay in the source's own words. */
+.ck97w{margin-top:72px;display:flex;flex-direction:column;gap:12px}
+.ck97w .sub{max-width:640px}
+.ck97g{display:grid;grid-template-columns:1fr;gap:16px;margin-top:12px}
+@media (min-width:900px){.ck97g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ck97{margin:0;display:flex;flex-direction:column;gap:14px;padding:24px;border-radius:20px;background:#EDEFF3}
+.ck97 figcaption{font-size:13px;line-height:18px;font-weight:500;color:var(--ink2)}
+.ck97 blockquote{margin:0;flex:1;font-family:var(--serif);font-weight:300;font-size:21px;line-height:1.35;letter-spacing:-.01em;color:var(--ink)}
+.ck97 .ckmeta{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;font-size:13px;line-height:18px}
+.ck97 .ckmeta a{color:var(--gs-d);text-decoration:underline;text-underline-offset:3px}
+.ck97 .ckday{color:var(--ink3)}
+@media (max-width:767px){.ck97w{margin-top:48px}.ck97{padding:20px}.ck97 blockquote{font-size:19px}}
+
+/* ===== Dec 2: three benefits in one row (approve and file, kept current, visas for the people you hire) */
+@media (min-width:1024px){#how95a .feat2{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* trust row (Dec 2): customer logos in one quiet ink row, then VowAPI's result told by its number (Anthropic Enterprise) */
+.cl97{margin:56px 0 0}
+.cl97h{margin:0 0 28px;font-size:14px;line-height:1.4;color:var(--ink2)}
+.cl97g{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;align-items:center;gap:24px;overflow:hidden}
+.cl97g li[hidden]{display:none}
+.cl97g li.clmore{font-size:15px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.cl97g li{display:flex;align-items:center;height:44px;flex:none}
+.cl97g img{display:block;height:var(--h);width:auto;filter:brightness(0);opacity:.72;-webkit-user-select:none;user-select:none}
+@media (max-width:1099px){.cl97g{gap:16px}.cl97g img{height:calc(var(--h) * .82)}}
+@media (max-width:767px){
+  .cl97{margin-top:48px}.cl97h{margin-bottom:20px}
+  .cl97g{gap:20px}
+  .cl97g li{height:40px}
+  .cl97g img{height:calc(var(--h) * .8)}
+}
+/* five quotes: one row on a laptop, a swipe row below it */
+@media (min-width:1024px){.tq97g{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:32px!important}}
+@media (min-width:640px) and (max-width:1023px){.tq97g{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:32px!important}.tq97g::-webkit-scrollbar{display:none}.tq97g .tq97{flex:0 0 44%!important;scroll-snap-align:start}}
+/* the IPO note: a quiet pill above the headline, the way Anthropic and OpenAI flag news */
+.ipo97{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;max-width:100%;margin:0 0 22px;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:#fff;text-decoration:none;font-size:14px;line-height:1.3}
+.ipo97 span{flex:none;padding:3px 9px;border-radius:999px;background:#fff;color:var(--ink);font-size:12px;font-weight:500}
+.ipo97 b{font-weight:450;min-width:0}
+.ipo97 i{font-style:normal;flex:none;transition:transform .2s}
+.ipo97:hover i{transform:translateX(3px)}
+@media (max-width:767px){.ipo97{font-size:13px;margin-bottom:16px}}
+/* five quotes side by side: each card's logo, number, quote and name share a row track, so the names line up
+   even when one role runs to two lines */
+@media (min-width:1024px){
+  .tq97g{grid-template-rows:auto auto 1fr auto}
+  .tq97g .tq97{display:grid!important;grid-row:span 4;grid-template-rows:subgrid;gap:0}
+  .tq97g .tq97 figcaption{align-items:flex-start;align-self:start}
+  .tq97g .tq97 figcaption .tsav{margin-top:1px}
+}
+/* partners (Dec 2): two equal ink cards, each partner's mark large, what it means for a customer, and one link */
+.pt97h{display:flex;flex-direction:column;gap:14px;max-width:780px;margin-bottom:40px}
+.pt97k{margin:0;font-size:14px;color:var(--ink2)}
+.pt97g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.pt97c{display:flex;flex-direction:column;gap:0;min-height:440px;margin:0;padding:44px 44px 36px;border-radius:24px;background:#0F1B33;color:#fff}
+.pt97l{display:flex;align-items:center;gap:12px;height:40px;margin-bottom:auto}
+.pt97l img{display:block;height:30px;width:auto;filter:brightness(0) invert(1);-webkit-user-select:none;user-select:none}
+.pt97l img.pt97nv{height:40px}
+.pt97l span{font-size:30px;line-height:1;font-weight:600;letter-spacing:-.02em}
+.pt97c h3{margin:96px 0 16px;font-family:var(--serif);font-weight:300;font-size:40px;line-height:1.1;letter-spacing:-.02em;color:#fff;text-wrap:balance}
+.pt97c p{margin:0 0 32px;max-width:460px;font-size:16px;line-height:1.55;color:rgba(255,255,255,.72)}
+.pt97a{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;width:100%;font-weight:500;color:#fff;text-decoration:none;font-size:15px}
+.pt97a span{flex:1 1 auto}
+.pt97a i{font-style:normal;flex:none;transition:transform .2s}
+.pt97a:hover i{transform:translateX(3px)}
+html[lang^="zh"] .pt97c h3{font-family:var(--zhserif);font-weight:500;font-size:34px;letter-spacing:0;line-height:1.3}
+@media (max-width:1023px){.pt97c{min-height:400px;padding:36px 32px 28px}.pt97c h3{font-size:34px;margin-top:72px}}
+@media (max-width:767px){.pt97g{grid-template-columns:minmax(0,1fr);gap:14px}.pt97h{margin-bottom:28px}.pt97c{min-height:0;padding:28px 24px 22px;border-radius:20px}.pt97l{height:32px}.pt97l img{height:24px}.pt97l img.pt97nv{height:32px}.pt97l span{font-size:24px}.pt97c h3{margin-top:48px;font-size:30px}html[lang^="zh"] .pt97c h3{font-size:28px}.pt97c p{margin-bottom:24px}}
+/* the two partner cards share row tracks, so their marks, headlines and links sit on the same lines */
+@media (min-width:768px){
+  .pt97g{grid-template-rows:auto 1fr auto auto auto}
+  .pt97c{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:0}
+  .pt97l{margin-bottom:0}
+  .pt97c h3{align-self:end}
+}
+/* three partners (Dec 2): three equal cards on a laptop, stacked below it */
+.pt97l img.pt97gg{height:36px;margin-top:6px}
+@media (min-width:1024px){.pt97g{grid-template-columns:repeat(3,minmax(0,1fr))}.pt97c{padding:40px 36px 32px;min-height:420px}.pt97c h3{font-size:34px}html[lang^="zh"] .pt97c h3{font-size:30px}.pt97l img{height:26px}.pt97l img.pt97nv{height:36px}.pt97l img.pt97gg{height:32px}.pt97l span{font-size:26px}}
+@media (min-width:768px) and (max-width:1023px){.pt97g{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px}.pt97c{display:flex;grid-row:auto;min-height:0}.pt97l{margin-bottom:0}.pt97c h3{margin-top:56px;align-self:auto}}
+@media (max-width:767px){.pt97l img.pt97gg{height:28px}}
+/* partner headings break after "with" on every card, so the three read as one row */
+@media (min-width:1024px),(max-width:767px){html:not([lang^="zh"]) .pt97c h3{max-width:8.6em;text-wrap:wrap}}
+
+/* Odelia's crew: Odelia (the cloud, with her cheeks and smile) among the bots each store gets, one row of flat shapes in
+   solid colours (bot-avatars' own outlines), each a little tilted and lifted. Motion is transform only: a slow bob,
+   staggered, and a blink; still under reduced motion. */
+.cr .cr-h{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;max-width:640px;margin:0 auto 8px}
+.cr-row{list-style:none;margin:0 auto;padding:24px 0 44px;display:flex;justify-content:center;align-items:center;--g:clamp(2px,.6vw,8px);gap:var(--g);max-width:1180px}
+.cr-b{flex:0 0 auto;width:calc((min(100vw, 1180px) - 64px - 17 * var(--g)) / 18.7);transform:translateY(var(--y)) rotate(var(--t))}
+.cr-b svg{display:block;width:100%;height:auto;overflow:visible;animation:cr-bob 5.2s ease-in-out var(--d) infinite}
+.cr-o{width:calc((min(100vw, 1180px) - 64px - 17 * var(--g)) / 18.7 * 1.6)}
+.cr-eyes{transform-box:fill-box;transform-origin:center;animation:cr-blink 6.2s ease-in-out calc(var(--d) * 2.3) infinite}
+@keyframes cr-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes cr-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
+@media (max-width:640px){.cr-row{gap:6px;padding:16px 0 24px}.cr-b{width:calc((100vw - 72px) / 5.8);transform:translateY(calc(var(--y) * .5)) rotate(var(--t))}.cr-o{width:calc((100vw - 72px) / 4.4)}.cr-b{display:none}.cr-b:nth-child(4),.cr-b:nth-child(8),.cr-b:nth-child(9),.cr-b:nth-child(10),.cr-b:nth-child(13){display:block}}
+@media (prefers-reduced-motion:reduce){.cr-b svg,.cr-eyes{animation:none}}
+/* landing review (Dec 2): scored against anthropic.com and grok.com/product/bot */
+/* the hero is laid out in flow on a laptop, so the note above the headline can never ride up under the header */
+@media (min-width:1024px){
+  .hero{height:auto!important;min-height:max(620px,calc(100svh - 150px))!important}
+  .hero .hin{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;transform:none!important;margin-inline:auto;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;min-height:max(620px,calc(100svh - 150px));padding:118px 0 clamp(40px,9.6vh,104px)}
+  .hero .hl{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin-left:max(40px,calc(50% - 600px))}
+  .hero .hbot{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:18px max(40px,calc(50% - 600px)) 0}
+}
+/* the demo says what it is */
+.sph99{margin-bottom:24px}
+@media (min-width:1024px){.sph99{margin-bottom:32px}}
+/* each source card ends the same way: the source, then the day it was read */
+.ck97 .ckmeta{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:flex-start;gap:4px;margin-top:auto}
+/* why owners trust it, beside the price: two cards of one size */
+.prtr99{min-width:0;display:flex;flex-direction:column;border-radius:20px;background:#EDEFF3;padding:26px 22px}
+.prtl99{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:22px}
+.prtl99 li{display:flex;align-items:flex-start;gap:12px}
+.prtl99 svg{flex:none;width:16px;height:16px;margin-top:4px;color:var(--gs-d,#1f7a4d)}
+.prtl99 b{display:block;font-weight:500;font-size:17px;line-height:1.35;color:var(--ink)}
+.prtl99 small{display:block;margin-top:4px;font-size:15px;line-height:1.5;color:var(--ink2)}
+.prtc99{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:28px;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none}
+.prtc99 i{font-style:normal;transition:transform .2s}
+.prtc99:hover i{transform:translateX(3px)}
+@media (max-width:1023px){.prrow{gap:16px!important}}
+@media (min-width:1024px){
+  .prrow{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important;align-items:stretch!important}
+  .prtr99{padding:40px 44px}
+  .prtl99{gap:26px;margin-top:28px}
+}
+/* the closing call to action offers both ways in, on one line */
+.ctbk99{align-self:center}
+@media (min-width:1024px){
+  .ctas .stwrap.light{display:grid!important;grid-template-columns:480px max-content;column-gap:12px;row-gap:14px;align-items:center;justify-content:start;width:auto!important;max-width:none!important}
+  .ctas .stwrap.light .starter{margin:0!important}
+  .ctas .stwrap.light .stnote{grid-column:1;justify-content:flex-start;text-align:left;margin:0}
+  .ctas .ctbk99{align-self:center;height:52px;padding-inline:22px}
+}
+/* trust and clarity pass (Dec 2): the block of checkable facts has its headline, and the correction we made sits with it */
+body #case #checkIt .tsh3{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;margin:0 0 4px;font-size:30px}
+@media (min-width:1024px){body #case #checkIt .tsh3{font-size:36px}}
+#checkIt .pfchg{margin:12px 0 0}
+.st99{margin-top:28px}
+
+
+/* Our commitments: four promises, each with where to check it. Light cards of one size, the links on one line, no icons. */
+.cm .sh{max-width:720px}
+.cm-k{margin:0;font-size:14px;color:var(--ink2)}
+.cm-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.cm-c{display:flex;flex-direction:column;gap:12px;min-width:0;margin:0;padding:28px 26px 24px;border-radius:20px;background:var(--white)}
+.cm-n{font-family:var(--serif);font-weight:300;font-size:34px;line-height:1;color:var(--ink);margin-bottom:28px}
+.cm-c h3{margin:0;font-size:19px;line-height:1.3;font-weight:600;color:var(--ink);text-wrap:balance}
+.cm-c p{margin:0 0 8px;font-size:15px;line-height:1.55;color:var(--ink2)}
+.cm-c a{margin-top:auto;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none}
+.cm-c a i{font-style:normal;transition:transform .2s}.cm-c a:hover i{transform:translateX(3px)}
+html[lang^="zh"] .cm-n{font-family:var(--zhserif)}
+@media (max-width:1023px){.cm-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.cm-g{grid-template-columns:minmax(0,1fr)}.cm-n{margin-bottom:12px}}
+/* the crew row, alive (site/crew.js): the script drives every motion, so the CSS bob and blink stand down */
+.cr-js .cr-b svg,.cr-js .cr-eyes{animation:none}
+.cr-js:not(.cr-in) .cr-b{opacity:0}
+.cr-js .cr-b{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cr-b svg{transform-origin:50% 88%}
+.cr-joy{opacity:0;transition:opacity .12s}
+.cr-b.joy .cr-joy{opacity:1}
+.cr-b.joy .cr-eyes{opacity:0}
+.cr-eyes{transition:opacity .12s}
+/* pricing (Dec 2, later): the promises have their own section just above ("What you can hold us to"), so the trust card
+   beside the price is gone. On a laptop the headline sits beside the price card instead of over an empty half. */
+@media (min-width:1024px){
+  body #pricing>.ctr{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:start}
+  body #pricing .c96h{grid-column:1;grid-row:1;margin-bottom:20px;max-width:none;order:0}
+  body #pricing .cmp-link{grid-column:1;grid-row:2;justify-self:start;order:0}
+  body #pricing .prrow{grid-column:2;grid-row:1 / span 3;grid-template-columns:minmax(0,1fr)!important;order:0;width:auto;max-width:none;margin:0}
+}
+/* clarity and motion pass (Dec 2, night): card groups arrive one card after another (site/landing.js adds .sg9 only to
+   groups below the fold, and takes it off once they are in) */
+.sg9>*{transition:opacity .5s cubic-bezier(.25,1,.5,1),transform .5s cubic-bezier(.25,1,.5,1)}
+.sg9:not(.in)>*{opacity:0;transform:translateY(20px) scale(.98)}
+.sg9>*:nth-child(2){transition-delay:.08s}.sg9>*:nth-child(3){transition-delay:.16s}.sg9>*:nth-child(4){transition-delay:.24s}.sg9>*:nth-child(5){transition-delay:.32s}
+/* a partner card's arrow answers the pointer, as the other cards' arrows do */
+.pt97a i{transition:transform .2s}
+.pt97c:hover .pt97a i{transform:translateX(3px)}
+

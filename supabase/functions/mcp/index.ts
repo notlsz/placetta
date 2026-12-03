@@ -1,3 +1,4 @@
+import { appOriginsSetting, publicFunctionsUrl } from "../_shared/public_url.ts";
 // mcp: Placetta's own MCP server, read only, for Claude, ChatGPT and any other MCP client. The protocol and the rules
 // are in logic.ts; the tools are src/mcpServer.ts, bundled into tools.js by `npm run build:agent`. This file wires in the
 // database with the service role: every call is checked against its token first (mcp_token_auth), reads only that
@@ -6,12 +7,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { type Audit, type Deps, handle, type Token } from "./logic.ts";
 // @ts-types="./tools.d.ts"
-import { checkArgs, getPrompt, listResources, page, PROMPTS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type EventRow, type FilingRow } from "./tools.js";
+import { checkArgs, getPrompt, listResources, page, PROMPTS, PUBLIC_TOOLS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type EventRow, type FilingRow } from "./tools.js";
 
 const URL_ = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 // browser clients allowed besides the app's own origins (servers send no Origin and aren't affected)
-const origins = [...(Deno.env.get("APP_ORIGINS") ?? "").split(","), ...(Deno.env.get("MCP_ALLOWED_ORIGINS") ?? "").split(","), "https://claude.ai", "https://chatgpt.com"]
+const origins = [...appOriginsSetting((k) => Deno.env.get(k)).split(","), ...(Deno.env.get("MCP_ALLOWED_ORIGINS") ?? "").split(","), "https://claude.ai", "https://chatgpt.com"]
   .map((x) => x.trim()).filter(Boolean);
 
 const deps: Deps = {
@@ -48,6 +49,10 @@ const deps: Deps = {
     if (error) console.error("mcp audit", error.code ?? "");
   },
   tools: TOOLS,
+  // The registry tools, the prices and the start link answer with no token (logic.ts, "anon"): how an AI agent that
+  // isn't a customer's finds Placetta useful. Counted in the function's log, one line a call, with nothing about who.
+  public: PUBLIC_TOOLS,
+  usage: (tool, decision) => console.log(`mcp anon ${decision} ${tool}`),
   run: runMcpTool,
   isToolError: (e) => e instanceof ToolError,
   check: checkArgs,
@@ -58,8 +63,8 @@ const deps: Deps = {
   // MCP_PUBLIC_URL: the address people add (the resource and issuer), when it isn't the function's own.
   // MCP_CONSENT_URL: the app page that asks the person, when it isn't <first APP_ORIGINS>/app/.
   oauth: {
-    base: (Deno.env.get("MCP_PUBLIC_URL") ?? `${URL_}/functions/v1/mcp`).replace(/\/+$/, ""),
-    consent: Deno.env.get("MCP_CONSENT_URL") ?? `${(Deno.env.get("APP_ORIGINS") ?? "").split(",")[0].trim().replace(/\/+$/, "")}/app/`,
+    base: (Deno.env.get("MCP_PUBLIC_URL") ?? `${publicFunctionsUrl((k) => Deno.env.get(k))}/mcp`).replace(/\/+$/, ""),
+    consent: Deno.env.get("MCP_CONSENT_URL") ?? `${appOriginsSetting((k) => Deno.env.get(k)).split(",")[0]}/app/`,
     async limit(key, max, windowSeconds) {
       const { data, error } = await admin.rpc("rate_hit", { p_key: key, p_limit: max, p_window_seconds: windowSeconds });
       if (error) { console.error("rate_hit", error.code ?? ""); return false; }

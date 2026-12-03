@@ -67,7 +67,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT || "playwright").catch(
   import("/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"));
 
 /* Boxes that are meant to scroll sideways: they stay inside the screen and their content scrolls within them. */
-const SIDEWAYS_OK = [".set-nav", ".ptabs", ".gt-scroll", ".sugg", ".tscroll", "[data-hscroll]", "input", "textarea", "select", "pre"].join(",");
+const SIDEWAYS_OK = [".set-nav", ".ptabs", ".sh-h .seg.tabs", ".gt-scroll", ".sugg", ".tscroll", "[data-hscroll]", "input", "textarea", "select", "pre"].join(",");
 
 /* -------------------------------- what's checked, in the page -------------------------------- */
 function check(SIDEWAYS_OK) {
@@ -659,7 +659,7 @@ const STATES = [
     return false;
   } },
   { name: "playbooks-open", go: async p => { await open(p, "odelia/playbooks"); return click(p, ".pb-tog"); } },
-  { name: "work-open", go: async p => { await open(p, "odelia/work"); const a = await click(p, ".hz-tog"); const b = await click(p, ".sec-h.tog"); return a || b; } },
+  { name: "work-open", go: async p => { await open(p, "odelia/work"); for (const t of await p.locator(".job-more").all()) await t.click().catch(() => {}); const a = await click(p, ".hz-tog"); const b = await click(p, ".sec-h.tog"); return a || b; } },
   { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store"); } },
   { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
   { name: "stores-plan-many", go: async p => { await open(p, "stores"); await p.locator(".st-more .pill").first().click().catch(() => {}); return clickText(p, "Plan many stores"); } },

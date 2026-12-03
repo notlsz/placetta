@@ -35,8 +35,8 @@ const bodyOf = h => { const i = h.search(/<body\b/i); return (i >= 0 ? h.slice(i
 const metaOf = (h, attr, name) => (h.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`)) ?? [])[1];
 const linkOf = (h, rel) => (h.match(new RegExp(`<link rel="${rel}" href="([^"]*)"`)) ?? [])[1];
 const lds = h => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]);
-const fileFor = url => { const p = new URL(url).pathname; const map = { "/trust": "/trust.html", "/zh": "/zh.html" }; const q = map[p] ?? p; return "site" + (q.endsWith("/") ? q + "index.html" : q); };
-const urlFor = file => ORIGIN + file.slice(4).replace(/index\.html$/, "").replace(/^\/trust\.html$/, "/trust").replace(/^\/zh\.html$/, "/zh");
+const fileFor = url => { const p = new URL(url).pathname; const map = { "/trust": "/trust.html", "/customers": "/customers.html", "/zh": "/zh.html" }; const q = map[p] ?? p; return "site" + (q.endsWith("/") ? q + "index.html" : q); };
+const urlFor = file => ORIGIN + file.slice(4).replace(/index\.html$/, "").replace(/^\/trust\.html$/, "/trust").replace(/^\/customers\.html$/, "/customers").replace(/^\/zh\.html$/, "/zh");
 const DATE = /^\d{4}-\d\d-\d\d(T[\d:.]+(Z|[+-]\d\d:\d\d)?)?$/;
 const today = new Date().toISOString().slice(0, 10);
 
@@ -82,6 +82,11 @@ group("llms.txt and llms-full.txt match the real coverage", () => {
   const off = links.filter(u => !u.startsWith(ORIGIN + "/")), missing = links.filter(u => u.startsWith(ORIGIN) && !/\.(txt|json)$/.test(u) && !/\/(feed|rss)\.xml$/.test(u) && !existsSync(fileFor(u.replace(/\.md$/, ".html"))));   // .md copies and the feeds are made at build (scripts/agent-ready.mjs) from pages that must exist
   check("llms.txt links are on the origin", !off.length, off.slice(0, 3));
   check("llms.txt links all resolve", !missing.length, missing.slice(0, 3));
+  // What an AI agent is told Placetta costs (the MCP server's pricing tool) is the landing page's own price table.
+  const prices = read("src/publishedPrices.ts"), tiers = [...read("site/landing.js").matchAll(/\{l:\["([^"]+)","[^"]+"\],v:\["([^"]+)","[^"]+"\],u:\["([^"]*)",/g)].map(m => [m[1], m[2] + m[3]]);
+  check("the landing page's price table was read", tiers.length >= 4 && tiers.some(x => x[1] === "Free"), JSON.stringify(tiers));
+  check("the prices agents are told are the landing page's, row for row", tiers.every(([name, price]) => prices.includes(JSON.stringify(name)) && prices.includes(JSON.stringify(price))) && (prices.match(/"name": \[/g) || []).length === tiers.length, JSON.stringify(tiers));
+  check("llms.txt and agents.txt say which MCP tools need no sign-in", /No sign-in for permit plans/.test(t) && /start_plan/.test(read("site/agents.txt")) && /"required": false/.test(read("site/.well-known/mcp/server-card.json")));
   check("llms.txt links About, editorial policy and pricing", t.includes("/about.html") && t.includes("/editorial.html") && t.includes("## Pricing"));
   check("llms-full.txt has the guides", full.split("\n### ").length > 100);
 });
@@ -267,6 +272,17 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   const html = files.filter(f => f.endsWith(".html") && /font-family:[^;"]*(Inter|Noto|Newsreader|Plex)/.test(read(f)));
   const unlinked = [...html, "index.html"].filter(f => !read(f).includes('href="/fonts/fonts.css"'));
   check(`${html.length} pages that use the fonts link /fonts/fonts.css`, !unlinked.length, unlinked.slice(0, 10).join(", "));
+});
+
+// People's photos can't be saved, dragged, copied or opened in a new tab (founder, 2026-11-01 and 2026-12-02): on the
+// landing page and the customers page they are never <img> elements, and each page stops the menu and the drag.
+group("people's photos can't be saved or opened", () => {
+  const landing = read("site/landing.js"), customers = read("site/customers.html");
+  const asImg = t => [...t.matchAll(/<img[^>]*>/g)].filter(m => /media\/people|x\.ph|r\.big|\.ph\b/.test(m[0])).map(m => m[0].slice(0, 80));
+  check("landing: no person's photo is an <img>", !asImg(landing).length, asImg(landing).join(" | "));
+  check("customers: no person's photo is an <img>", !asImg(customers).length, asImg(customers).join(" | "));
+  check("landing stops the menu and the drag on photos", /addEventListener\("contextmenu"/.test(landing) && /addEventListener\("dragstart"/.test(landing) && /-webkit-touch-callout:none/.test(read("site/landing.css")));
+  check("customers stops the menu and the drag on photos", /\["contextmenu", "dragstart"\]/.test(customers) && /\.who \.av,\.bt \.ph,\.band \.pic\{pointer-events:none[^}]*-webkit-touch-callout:none/.test(customers));
 });
 
 for (const r of results) console.log("  " + r);

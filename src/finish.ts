@@ -73,13 +73,27 @@ const lower = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^[A-Z][a-z]+ [A-Z]/.tes
 /** The renewal on Deadlines for an application approved by the agency, when the agency publishes a cycle and the
  *  approval day is on record: one per approval, never in the past, never twice. The monitor starts the renewal 60 days
  *  out (supabase/functions/monitor renewalJobs). */
+/** The agency's own words for "this one never renews". */
+const NO_EXPIRY = /not expire|never expires|need to be renewed|永久|不需要续/i;
 export function scheduleRenewals<W extends Workspace>(w: W, today: string): W {
   let n: W = w;
   for (const a of w.apps) {
     const decided = a.filed?.status === "accepted" ? a.filed.decided : undefined;
     if (!decided) continue;
     const c = renewalCycle(a.renews?.en) ?? renewalCycle(a.renews?.zh);
-    if (!c) continue;
+    if (!c) {
+      // The agency says it renews, but the date hangs on something only the licence shows (the month the business
+      // started, a term the owner chose, "valid up to 10 years"). No date is made up: she asks for the one printed on
+      // it, once, so an approved licence never ends with nothing watching its expiry (found 2026-12-03: 5 of 69).
+      const says = (a.renews?.en ?? "").trim(), id = `renew-date-${a.id}`;
+      if (!says || NO_EXPIRY.test(says) || n.nudges.some(x => x.id === id) || n.deadlines.some(d => d.kind === "renewal" && d.app === a.id && d.date > decided)) continue;
+      const zh = (a.renews?.zh || says).trim();
+      n = { ...n, nudges: [...n.nudges, { id, tone: "info" as const,
+        text: B(`Your ${lower(a.name.en)} is approved. It renews, and the date is on the licence itself (${a.agency.en}: "${says.replace(/[.。]+$/, "")}").`, `${a.name.zh}已获批。它需要续期，具体日期印在执照上（${a.agency.zh}：“${zh.replace(/[.。]+$/, "")}”）。`),
+        ask: B("Tell Odelia the expiry date", "告诉 Odelia 到期日"),
+        prompt: B(`The ${lower(a.name.en)} was approved on ${decided}. Put its renewal on Deadlines. The expiry date printed on it is: `, `${a.name.zh}已于 ${decided} 获批。请把续期加入截止日期。执照上印的到期日是：`) }] };
+      continue;
+    }
     const date = nextRenewal(decided, c);
     // a renewal the instant plan projected from the target opening gives way to the one counted from the approval
     const projected = (d: Deadline) => d.id.startsWith(PROJECTED_RENEWAL) && d.app === a.id;

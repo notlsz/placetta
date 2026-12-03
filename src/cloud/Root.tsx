@@ -54,7 +54,7 @@ function Frame({ lang, setLang, children }: { lang: Lang; setLang: (l: Lang) => 
     return () => window.removeEventListener("placetta:doc", on);
   }, []);
   return (
-    <div className="gate">
+    <div className="gate lg">
       <header className="gate-top">
         {api.PREVIEW ? <Logo lang={lang} height={18} /> : <a href="/" className="gate-home" aria-label="Placetta home"><Logo lang={lang} height={18} /></a>}
         <div className="lang" role="group" aria-label="Language">
@@ -189,6 +189,9 @@ const mainland = (() => { try { return /^Asia\/(Shanghai|Chongqing|Chungking|Har
 function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; note?: string }) {
   const L = (x: Bi) => x[lang];
   const [hand] = useState(readHandoff);
+  // the line someone arrived with (a partner's plan box, or a link an AI assistant gave them: ?line=): say their plan
+  // is waiting, so the sign-in screen isn't the first thing that forgets what they came for
+  const [came] = useState(() => (hand ? "" : embedLine()));
   const [email, setEmail] = useState(hand?.email ?? "");
   const [step, setStep] = useState<"email" | "password" | "code" | "confirm" | "phone" | "phonecode" | "reset">("email");
   const [cc, setCc] = useState("+1");
@@ -301,7 +304,8 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
     : step === "reset" ? L(B("Check your email.", "请查收邮件。"))
     : step === "password" ? (mode === "create" ? L(B("Create your password.", "设置密码。")) : L(B("Enter your password.", "输入密码。")))
     : start ? L(B("Your plan from Odelia is one step away.", "Odelia 发给您的计划只差一步。"))
-    : hand ? L(B("Save your license plan.", "保存您的执照计划。")) : L(B("Sign in to Placetta.", "登录快哉。"));
+    : hand ? L(B("Save your license plan.", "保存您的执照计划。"))
+    : came ? L(B("Your permit plan is one step away.", "您的许可计划只差一步。")) : L(B("Sign in to Placetta.", "登录快哉。"));
   const startPlace = start ? (lang === "zh" ? start.place_zh || start.place : start.place) : "";
   const sub = step === "phone" ? L(B("Log in or sign up with your phone number. No password needed.", "用手机号登录或注册，无需密码。"))
     : step === "phonecode" ? L(B(`We texted a 6-digit code to ${cc} ${phone}.`, `6 位验证码已发送至 ${cc} ${phone}。`))
@@ -311,6 +315,7 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
     : step === "password" ? null
     : start ? L(B(`Sign in or create an account to open it: ${start.permits ?? 0} permits for ${start.what} in ${startPlace}, in order.`, `登录或创建账户即可打开：${startPlace}${start.what}需要的 ${start.permits ?? 0} 项许可，已按顺序排好。`))
     : hand ? L(B("Confirm your email to keep it. Odelia starts on your first application right after.", "确认邮箱即可保存。随后 Odelia 就开始填写第一份申请。"))
+    : came ? L(B(`Sign in or create an account to open it: ${came}. Free, no card.`, `登录或创建账户即可打开：${came}。免费，无需绑卡。`))
     : L(B("New or invited? Sign in with your work email.", "新用户或受邀成员，请用工作邮箱登录。"));
   return (
     <div className="gate-card">
@@ -533,7 +538,7 @@ const EXAMPLES: Bi[] = [
    and the street are read from the words (src/plan/line.ts, the same reading a first text to Odelia gets); anything
    missing is asked right there, one field at a time. Someone who ticked the Terms when they created their account isn't
    asked again. */
-function Onboard({ lang, email, agreedAtSignup = false, onCreated, onCancel }: { lang: Lang; email: string; agreedAtSignup?: boolean; onCreated: (id: string) => void; onCancel?: () => void }) {
+function Onboard({ lang, email, agreedAtSignup = false, note, onCreated, onCancel }: { lang: Lang; email: string; agreedAtSignup?: boolean; note?: string; onCreated: (id: string) => void; onCancel?: () => void }) {
   const L = (x: Bi) => x[lang];
   // answers from the website's questionnaire, if they came that way; otherwise a draft from an earlier visit
   const [hand] = useState(readHandoff);
@@ -725,6 +730,7 @@ function Onboard({ lang, email, agreedAtSignup = false, onCreated, onCancel }: {
   return (
     <div className="gate-card wide">
       <OnbProgress lang={lang} step={1} />
+      {note && <p className="gate-sub onb-note" role="status">{note}</p>}
       <h1>{L(B("What are you opening, and where?", "您要开办什么业务？开在哪里？"))}</h1>
       <p className="gate-sub">{L(B("One line, with the street if you have it. Your plan for that address appears right away: every license, in order, with fees and timelines.", "一句话就够，有街道地址更好。该地址的计划立刻出现：全部执照按顺序列出，附费用和时间。"))}</p>
       <form className="onb" onSubmit={e => { e.preventDefault(); toMore(); }}>
@@ -840,7 +846,7 @@ function SetPassword({ lang, onDone, onCancel, invited }: { lang: Lang; onDone: 
   );
 }
 
-type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welcome" } | { k: "twostep"; factorId: string } | { k: "age" } | { k: "age_refused" } | { k: "sso"; email: string; method: string } | { k: "onboard"; email: string; back?: string; agreed?: boolean } | { k: "claim"; email: string; token: string; peek: StartPeek } | { k: "hq"; email: string; rows: HqRow[] } | { k: "partner"; email: string } | { k: "app"; s: CloudSession } | { k: "error"; msg: string }
+type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welcome" } | { k: "twostep"; factorId: string } | { k: "age" } | { k: "age_refused" } | { k: "sso"; email: string; method: string } | { k: "onboard"; email: string; note?: string; back?: string; agreed?: boolean } | { k: "claim"; email: string; token: string; peek: StartPeek } | { k: "hq"; email: string; rows: HqRow[] } | { k: "partner"; email: string } | { k: "app"; s: CloudSession } | { k: "error"; msg: string }
   | { k: "mcp"; email: string; req: api.McpAuthRequest; rows: { id: string; name: string }[]; start: string };
 
 export function CloudRoot() {
@@ -913,7 +919,11 @@ export function CloudRoot() {
       if (!row) {
         // a partner (or someone opening /app/partner to become one) with no workspace of their own gets the partner page
         const partner = hq.length ? null : await partnerMe().catch(() => null);
-        setPhase(hq.length ? { k: "hq", email: me.email, rows: hq } : partner || /\/partner\/?$/.test(location.pathname) ? { k: "partner", email: me.email } : { k: "onboard", email: me.email, agreed: agreed === UPDATED });
+        // Someone who came by invite and joined nothing: the invite ran out (14 days) or was withdrawn. Without this
+        // line they land on "What are you opening?" with no word about the team they expected (Dec 2026).
+        const lapsed = !joined && (await api.wasInvited().catch(() => false))
+          ? L(B("Your team invite has expired or was withdrawn. Ask the person who invited you to send it again. Or set up a workspace of your own below.", "您的团队邀请已过期或被撤回，请让邀请人重新发送。您也可以在下方创建自己的工作区。")) : undefined;
+        setPhase(hq.length ? { k: "hq", email: me.email, rows: hq } : partner || /\/partner\/?$/.test(location.pathname) ? { k: "partner", email: me.email } : { k: "onboard", email: me.email, agreed: agreed === UPDATED, note: lapsed });
         return;
       }
       // an AI assistant signing in to Placetta (src/cloud/McpConsent.tsx): the person decides, then goes back to it
@@ -1028,7 +1038,7 @@ export function CloudRoot() {
       {phase.k === "age_refused" && <AgeRefused lang={lang} onBack={() => setPhase({ k: "signin" })} />}
       {phase.k === "twostep" && <TwoStepCode lang={lang} factorId={phase.factorId} onDone={() => void open(lastWs.get())} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "mcp" && <McpConsent lang={lang} email={phase.email} req={phase.req} rows={phase.rows} start={phase.start} onDone={() => void open(phase.start)} />}
-      {phase.k === "onboard" && <Onboard lang={lang} email={phase.email} agreedAtSignup={!!phase.agreed} onCreated={id => void open(id)} onCancel={phase.back !== undefined ? () => void open(phase.back!) : undefined} />}
+      {phase.k === "onboard" && <Onboard lang={lang} email={phase.email} agreedAtSignup={!!phase.agreed} note={phase.note} onCreated={id => void open(id)} onCancel={phase.back !== undefined ? () => void open(phase.back!) : undefined} />}
       {phase.k === "error" && <div className="gate-card"><h1>{L(B("Something went wrong.", "出了点问题。"))}</h1><p className="gate-sub">{phase.msg}</p><button type="button" className="sbtn ink" onClick={() => void open(lastWs.get())}>{L(B("Try again", "重试"))}</button></div>}
     </Frame>
   );

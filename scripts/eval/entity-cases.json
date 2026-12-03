@@ -33,7 +33,7 @@
     "options": {},
     "expect": { "official": "tx-205", "fee": 300, "agency": "Texas Secretary of State", "tiers": ["Same day", "Next day", "Standard expedited"] },
     "mustNot": ["tx-corp-form", "tx-304", "tx-corp-qualify"],
-    "source": "https://www.sos.state.tx.us/corp/instructions/205.shtml"
+    "source": "https://www.sos.texas.gov/business/form-205-instructions"
   },
   {
     "id": "fl-llc",

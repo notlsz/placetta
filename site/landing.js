@@ -37,6 +37,7 @@ const PROOF = {
   chagee: true,         // Jackie's (Ferrari) quote and "5 months saved". Evidence: CHAGEE's written permission, and the filing and approval dates that show the 5 months
   stanford: true,       // Stefan's quote, "9 filings" and "approved in 4 months". Evidence: his signed release and the approval records
   wakimasu: true,       // Wakimasu named as a case study with its logo. Evidence: Wakimasu's written permission and the engagement on file
+  partners: true,       // Partners section: Anthropic, NVIDIA and Google, and the IPO note. Evidence: the partnership agreements, and each company's OK to show its logo
   monthsSooner: true    // "Open months sooner" and "Brands open sooner". Evidence: before and after timelines from real openings, enough to show it is typical
 };
 // counted from the agency list on this page (AGG), so the number is true by construction
@@ -103,6 +104,23 @@ en:{
  "brand":"Placetta",
  "cost.s1b":"3 to 6 months", "cost.s1s":"The typical permit phase for a new restaurant", "cost.s2b":"8 months instead of 2", "cost.s2s":"One Sacramento restaurant's wait, at an estimated cost of $1M", "cost.s3s":"New state and local laws passed every year", "cost.s3src":"Source: Gusto", "cost.cap":"in rent paid before your first sale, waiting on {m} months of permits",
  "calc.l":"Your monthly rent", "calc.r":"Rent paid with zero revenue", "calc.mo":"months", "calc.n":"Rent alone, before payroll, build-out and lost sales.",
+ "cm.k":"Our commitments",
+ "cm.h":"What you can hold us to.",
+ "cm.sub":"Four promises, each one you can check.",
+ "cm.1h":"Every rule has a source.",
+ "cm.1p":"Odelia states a requirement only with the agency's own sentence and page, re-read every night. When she can\'t confirm one, she tells you who to ask.",
+ "cm.1l":"See three sources",
+ "cm.2h":"You approve every filing.",
+ "cm.2p":"Nothing is filed, paid or sent until you say yes, and every action is on a record your team can export.",
+ "cm.2l":"How approvals work",
+ "cm.3h":"Our mistake, our cost.",
+ "cm.3p":"If a license is turned down because of a mistake on our side, you pay nothing for it.",
+ "cm.3l":"See pricing",
+ "cm.4h":"Security, stated plainly.",
+ "cm.4p":"Two-step sign-in, encryption in transit and at rest, and audit logs. We hold no security certification yet, and our Trust Center says so.",
+ "cm.4l":"Trust Center",
+ "crew.h":"One Odelia for every store.",
+ "crew.sub":"Open in five cities and each store gets its own Odelia, working that city's rules. You see all of them in one place.",
  "how.h":"Mapped by Odelia. Filed by Odelia.",
  "lm.plan":"Plan", "lm.wallet":"Renewal calendar",
  "st.label":"Where are you opening?", "st.ph":"Where are you opening? e.g. Los Angeles", "st.btn":"Get my plan",
@@ -186,6 +204,23 @@ zh:{
  "brand":"快哉",
  "cost.s1b":"3 至 6 个月", "cost.s1s":"新餐厅常见的许可审批周期", "cost.s2b":"8 个月，而非 2 个月", "cost.s2s":"萨克拉门托一家餐厅的等待，预估损失约 100 万美元", "cost.s3s":"美国每年新通过的州和地方法律", "cost.s3src":"来源：Gusto", "cost.cap":"开业前白付的房租：许可审批拖了 {m} 个月",
  "calc.l":"您的月租金", "calc.r":"无收入期间支付的房租", "calc.mo":"个月", "calc.n":"仅计房租，不含人工、装修和销售损失。",
+ "cm.k":"我们的承诺",
+ "cm.h":"您可以拿来检验我们的四件事。",
+ "cm.sub":"四项承诺，每一项都可以核实。",
+ "cm.1h":"每条要求，都有出处。",
+ "cm.1p":"Odelia 陈述任何要求，都附上机构官网的原文和页面，每晚重新核对。无法确认的，她会告诉您该向谁咨询。",
+ "cm.1l":"查看三条出处",
+ "cm.2h":"每份申报，都由您批准。",
+ "cm.2p":"在您同意之前，不申报、不付款、不发送；每一步都有记录，您的团队可以导出。",
+ "cm.2l":"了解审批流程",
+ "cm.3h":"我们的错，我们承担。",
+ "cm.3p":"因我方失误导致执照被驳回的，这一项您无需付费。",
+ "cm.3l":"查看价格",
+ "cm.4h":"安全，如实说明。",
+ "cm.4p":"两步验证登录、传输与存储加密、审计日志。我们目前尚未取得任何安全认证，信任中心也如实写明。",
+ "cm.4l":"信任中心",
+ "crew.h":"每家店，都有一个 Odelia。",
+ "crew.sub":"在五个城市开店，每家店都有自己的 Odelia，按当地的规定办事。所有门店，一处可见。",
  "how.h":"由 Odelia 梳理，由 Odelia 申报。",
  "lm.plan":"开店计划", "lm.wallet":"续期日历",
  "st.label":"您要在哪里开店？", "st.ph":"您要在哪里开店？例如：洛杉矶", "st.btn":"获取计划",
@@ -251,6 +286,17 @@ Object.assign(T["zh"], {"c96.vlede": "每提前一周开业，对您值", "c96.v
 Object.assign(T["en"], {"c96.you": "For your store in {city}", "c96.youv": "{n} licenses, Placetta {usd}", "c96.yous": "{a} at $149 and {b} at $999, from Placetta's own plan for a restaurant in {city}. Agency fees at cost.", "c96.none": "Your free plan preview counts every license and prices each one", "c96.nones": "Placetta's plan for {city} is mapped when you start, and each license shows its price before you approve it.", "c96.outs": "{s} × $149 × 12 months, plus {l} licenses from $149", "c96.outc": "{s} stores × $149 × 12 months. With 10 or more stores, new licenses are included.", "c96.outx": "{s} × $149 × 12 months, plus {a} licenses at $149 and {b} at $999", "c96.st1": "1 store", "c96.stn": "{n} stores", "c96.from": "From {usd}"});
 Object.assign(T["zh"], {"c96.you": "您在 {city} 的门店", "c96.youv": "{n} 项执照，快哉 {usd}", "c96.yous": "{a} 项每项 149 美元，{b} 项每项 999 美元，依据快哉为 {city} 一家餐厅制定的计划。机构规费按实际金额。", "c96.none": "免费计划预览会列出每一项执照并逐项报价", "c96.nones": "开始后，快哉会为 {city} 梳理完整计划，每项执照在您批准前显示价格。", "c96.outs": "{s} × 149 美元 × 12 个月，另加 {l} 项执照，每项 149 美元起", "c96.outc": "{s} 家门店 × 149 美元 × 12 个月。门店达 10 家及以上，新执照全部包含。", "c96.outx": "{s} × 149 美元 × 12 个月，另加 {a} 项执照每项 149 美元、{b} 项每项 999 美元", "c96.st1": "1 家门店", "c96.stn": "{n} 家门店", "c96.from": "{usd}起"});
 Object.assign(T.en, {"h95.t5": "Tracks rule changes"});
+/* Dec 2: "Check any fact yourself" (proof anyone can open) and the security contact */
+Object.assign(T.en, {"ck.h": "Check any fact yourself.", "ck.sub": "Every requirement Odelia states carries the sentence that says so and the page it came from. Here are three, from three countries. Open the source and read it.", "ck.a1": "Money transmitter, United States", "ck.a2": "Work visa, United Kingdom", "ck.a3": "Money service, Hong Kong", "ck.s1": "31 CFR 1022.380, eCFR", "ck.s2": "GOV.UK", "ck.s3": "Customs and Excise Department", "sx.note": "We don't have a SOC 2 report yet. Everyone who processes your information is listed in the <a href=\"/trust\">Trust Center</a>. Report a security issue to security@placetta.com."});
+Object.assign(T.zh, {"ck.h": "每项事实，您都可以自己核对。", "ck.sub": "Odelia 陈述的每项要求，都附有原文和出处页面。这里有三条，来自三个国家。打开出处读一读。", "ck.a1": "汇款业务，美国", "ck.a2": "工作签证，英国", "ck.a3": "金钱服务，香港", "ck.s1": "31 CFR 1022.380，eCFR", "ck.s2": "英国政府网 GOV.UK", "ck.s3": "香港海关", "sx.note": "我们目前还没有 SOC 2 报告。处理您资料的每一方都列在<a href=\"/trust\">信任中心</a>。发现安全问题，请发邮件至 security@placetta.com。"});
+/* Dec 2: the security section (Grok Bot's three cards; only what the Trust Center already states) */
+Object.assign(T.en, {"sx.c3r5":"Roles for your team","sx.c3r5d":"Owner, admin, member, viewer"});
+Object.assign(T.zh, {"sx.c3r5":"团队角色","sx.c3r5d":"负责人、管理员、成员、只读"});
+Object.assign(T.en, {"sx.h": "Your name is on every filing.<br><em>So nothing leaves without it.</em>", "sx.sub": "A wrong fee or a missed date is a fine or a closed store. Odelia works inside limits you can see and check.", "sx.c1h": "Approval before it's filed", "sx.c1p": "Nothing is filed, paid or sent for your business without an owner's approval in the app.", "sx.c1t": "Waiting for you", "sx.c1r1": "File the plan check", "sx.c1r2": "Pay the sign permit fee", "sx.c1r3": "Text staff about their cards", "sx.c1w": "Needs your yes", "sx.c1d": "Approved by you", "sx.c1x": "Every action on the record", "sx.c1xs": "An audit trail you can export", "sx.c2h": "Every fact with its source", "sx.c2p": "Each requirement carries the sentence that states it and the page it was read on, re-read every night.", "sx.c2t": "Where this came from", "sx.c2from": "8 CFR 214.2, ecfr.gov", "sx.c2q": "\"A United States employer seeking to classify an alien as an H-1B, H-2A, H-2B, or H-3 temporary employee must file a petition\"", "sx.c2r1": "Older than 90 days", "sx.c2r1d": "No longer stated", "sx.c2x": "Not verified means she says so", "sx.c2xs": "Never a guess from memory", "sx.c3h": "Your information stays yours", "sx.c3p": "Encrypted in transit and at rest. Not used to train AI models, and never sold.", "sx.c3t": "Data controls", "sx.c3r1": "Encrypted in transit and at rest", "sx.c3r2": "Staff sign in with a second factor", "sx.c3r3": "Your content used to train AI", "sx.c3r4": "Odelia on a phone call", "sx.c3r4d": "Says she is an AI", "sx.on": "On", "sx.never": "Never", "sx.note": "We don't have a SOC 2 report yet. Everyone who processes your information is listed in the <a href=\"/trust\">Trust Center</a>. Report a security issue to security@placetta.com."});
+Object.assign(T.zh, {"sx.h": "每一份申请都署您的名。<br><em>所以没有您的同意，什么都不会发出。</em>", "sx.sub": "费用写错或错过日期，换来的是罚款或停业。Odelia 在您看得见、查得到的边界内工作。", "sx.c1h": "提交前先经您批准", "sx.c1p": "未经负责人在应用内批准，不会为您的企业提交、付款或发送任何内容。", "sx.c1t": "等待您处理", "sx.c1r1": "提交图纸审查", "sx.c1r2": "支付招牌许可费", "sx.c1r3": "给员工发证件提醒", "sx.c1w": "需要您同意", "sx.c1d": "您已批准", "sx.c1x": "每个操作都有记录", "sx.c1xs": "审计记录可导出", "sx.c2h": "每项事实都有出处", "sx.c2p": "每项要求都附有原文和读取它的页面，并且每晚重新核对。", "sx.c2t": "出处", "sx.c2from": "8 CFR 214.2，ecfr.gov", "sx.c2q": "“美国雇主如需将外籍人士归类为 H-1B、H-2A、H-2B 或 H-3 临时雇员，必须提交申请”（原文为英文）", "sx.c2r1": "超过 90 天未核对", "sx.c2r1d": "不再陈述", "sx.c2x": "没核实的，她会直说", "sx.c2xs": "绝不凭记忆猜测", "sx.c3h": "您的资料始终属于您", "sx.c3p": "传输和存储全程加密。不用于训练 AI 模型，也绝不出售。", "sx.c3t": "数据控制", "sx.c3r1": "传输和存储全程加密", "sx.c3r2": "员工登录需二次验证", "sx.c3r3": "用您的内容训练 AI", "sx.c3r4": "Odelia 打电话时", "sx.c3r4d": "会说明自己是 AI", "sx.on": "已开启", "sx.never": "绝不", "sx.note": "我们目前还没有 SOC 2 报告。处理您资料的每一方都列在<a href=\"/trust\">信任中心</a>。发现安全问题，请发邮件至 security@placetta.com。"});
+/* Dec 2: visas, the licenses that take a specialist, and suppliers, as cards with the product in them */
+Object.assign(T.en, {"by.h": "More than permits.", "by.sub": "Visas for the people you hire, the licenses that take a specialist, and the suppliers you buy from. One rule for all of it: a fact comes with the sentence that states it, or Odelia says it isn't verified.", "by.c1h": "Visas for the people you hire", "by.c1p": "Work and visitor routes, each quoted from the government's own page. A country that isn't verified says so.", "by.c1t": "Work visa routes", "by.c1w": "Germany", "by.c1r1": "EU Blue Card (Germany)", "by.c1r1d": "bamf.de", "by.c1r2": "EU Blue Card (EU rule)", "by.c1r2d": "Directive 2021/1883", "by.c1r3": "Who may advise", "by.c1r3d": "Checked per country", "by.c1x": "Every route with its sentence", "by.c1xs": "Re-read at the source every night", "by.c2h": "Licenses that take a specialist", "by.c2p": "Money transmitter, FDA, alcohol, firearms: who needs it, and the rule that says so.", "by.c2t": "Do I need a money transmitter license?", "by.c2from": "31 CFR 1022.380, ecfr.gov", "by.c2q": "\"A money services business must be registered by filing such form as FinCEN may specify with FinCEN\"", "by.c2r1": "Each state's own license", "by.c2r1d": "Not verified yet", "by.c2x": "She says what she hasn't checked", "by.c2xs": "And never fills the gap from memory", "by.c3h": "Suppliers and buyers, in any country", "by.c3p": "A short list, each with the company's own website. Nothing is sent without your yes.", "by.c3t": "Paper cups, Vietnam", "by.sample": "Sample", "by.c3r1": "The company's own website", "by.c3r1d": "Opened", "by.c3r2": "Still trading", "by.c3r2d": "Not confirmed", "by.c3r3": "Minimum order", "by.c3r3d": "Not confirmed", "by.c3x": "First inquiry drafted", "by.c3xs": "Waiting for your approval"});
+Object.assign(T.zh, {"by.h": "不止于许可证。", "by.sub": "为您聘用的人办签证，办理需要专业人士的牌照，寻找您的供应商。只有一条规则：每项事实都附有出处原文，否则 Odelia 会说明尚未核实。", "by.c1h": "为您聘用的人办签证", "by.c1p": "工作签证与访问签证途径，每条都引自政府官方页面。尚未核实的国家会直接说明。", "by.c1t": "工作签证途径", "by.c1w": "德国", "by.c1r1": "欧盟蓝卡（德国）", "by.c1r1d": "bamf.de", "by.c1r2": "欧盟蓝卡（欧盟规则）", "by.c1r2d": "第 2021/1883 号指令", "by.c1r3": "谁可以提供咨询", "by.c1r3d": "逐国核查", "by.c1x": "每条途径都附原文", "by.c1xs": "每晚在出处重新核对", "by.c2h": "需要专业人士的牌照", "by.c2p": "汇款、FDA、酒类、枪支：谁需要办理，以及规定出自哪一条。", "by.c2t": "我需要汇款牌照吗？", "by.c2from": "31 CFR 1022.380，ecfr.gov", "by.c2q": "“货币服务企业须按 FinCEN 指定的表格向 FinCEN 注册”（原文为英文）", "by.c2r1": "各州自己的牌照", "by.c2r1d": "尚未核实", "by.c2x": "没查过的，她会直说", "by.c2xs": "绝不凭记忆填补空白", "by.c3h": "任意国家的供应商和买家", "by.c3p": "一份短名单，每家附其官网。未经您同意，不会发出任何内容。", "by.c3t": "纸杯，越南", "by.sample": "示例", "by.c3r1": "公司官网", "by.c3r1d": "已打开", "by.c3r2": "是否仍在经营", "by.c3r2d": "未确认", "by.c3r3": "最低起订量", "by.c3r3d": "未确认", "by.c3x": "已起草第一封询价信", "by.c3xs": "等待您的批准"});
 Object.assign(T.zh, {"h95.t5": "追踪规则变化"});
 Object.assign(T.en, {"g95.all": "Show all {n}", "g95.less": "Show fewer", "ag95.all": "Show all {n} regions", "calc95.open": "Try it with your rent", "calc95.less": "Hide the calculator"});
 Object.assign(T.zh, {"g95.all": "显示全部 {n} 项", "g95.less": "收起", "ag95.all": "显示全部 {n} 个地区", "calc95.open": "用您的租金算一算", "calc95.less": "收起计算器"});
@@ -437,7 +483,7 @@ const BOOK_URL = { en: "", zh: "" };
 const BOOK_MAIL = { en: "mailto:support@placetta.com?subject=Placetta%20demo", zh: "mailto:support@placetta.com?subject=%E5%BF%AB%E5%93%89%E6%BC%94%E7%A4%BA%EF%BC%88%E4%B8%AD%E6%96%87%EF%BC%89" };
 function applyBook(){ const u = BOOK_URL[lang] || BOOK_URL.en || BOOK_MAIL[lang] || BOOK_MAIL.en, web = /^https:\/\//.test(u);
   document.querySelectorAll("a[data-book]").forEach(a => { a.href = u; if (web) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); } }); }
-function applyAll(){ applyStatic(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
+function applyAll(){ applyStatic(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
 function setLang(l){ if (l === lang) return; if (ONZH && l === "en") { try { localStorage.setItem("placetta-lang", "en"); } catch(e){} location.href = "/" + location.search + location.hash; return; } lang = l; try { localStorage.setItem("placetta-lang", l); } catch(e){} track("language_switch", {to: l}); applyAll(); if (typeof renderMap === "function") renderMap(); if (!document.getElementById("modal").hidden) renderStep(); if (typeof updateResume === "function") updateResume(); }
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); document.getElementById("lMenu").hidden = true; document.getElementById("lBtn").setAttribute("aria-expanded","false"); }));
 document.getElementById("lBtn")?.addEventListener("click", e => { const m = document.getElementById("lMenu"); m.hidden = !m.hidden; e.currentTarget.setAttribute("aria-expanded", String(!m.hidden)); });
@@ -510,7 +556,7 @@ function vLoop(ts){
    certificate of occupancy. A passive scroll listener reads it only while the IntersectionObserver below says the card
    is on screen; nothing else on the page moves with the scroll. */
 function vScrollTarget(){ const c = document.getElementById("spCard"); if (!c) return; const r = c.getBoundingClientRect(), H = innerHeight;
-  vTarget = Math.min(1, Math.max(0, (H * .75 - (r.top + r.height / 2)) / (H * .5))) * DUR; }
+  vTarget = Math.min(1, Math.max(0, (H * .8 - r.top) / (H * .68))) * DUR; }
 addEventListener("scroll", () => { if (vVisible && vMode === "scroll") vScrollTarget(); }, {passive: true});
 function setPlay(p){ vPlaying = p; const ic = document.getElementById("vIcon"), b = document.getElementById("vPlay"); if (!ic || !b) return;
   ic.innerHTML = p ? '<rect x="1" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/>' : '<path d="M2 1.2v11.6a.8.8 0 0 0 1.2.7l9-5.8a.8.8 0 0 0 0-1.4l-9-5.8A.8.8 0 0 0 2 1.2z"/>';
@@ -648,6 +694,15 @@ const renderTea = caseUI(TEA, {tabs: "teaTabs", body: "teaBody", logo: "teaLogo"
 function renderBel(anim){ showTea(); renderCases(anim); renderTea(anim); }
 
 /* ============ proof band: claims only behind their PROOF flag; otherwise facts true by construction ============ */
+/* Dec 2: six states' money transmitter licenses are in the library; the card says which part is quoted and which is not */
+Object.assign(T.en, {"by.c2r0": "California, New York and 6 more states", "by.c2r0d": "Quoted", "by.c2r1": "The other 42 states"});
+Object.assign(T.zh, {"by.c2r0": "加州、纽约等 8 个州", "by.c2r0d": "已引原文", "by.c2r1": "其余 42 个州"});
+/* Dec 2: the hero speaks to Chinese brands going abroad (the founder's reviewer: "the hero speaks to US shop openers
+   while you're now selling to Chinese brands going abroad") */
+Object.assign(T.en, {"hero.h1": "Your brand is going abroad.<br><em>Your licenses aren't.</em>", "hero.sub": "Odelia, Placetta's AI agent, finds every license your brand needs to open in a new country, prepares each one in the local language, and files it when you approve. In English and Chinese.", "hero.subm": "Odelia gets every license your brand needs to open abroad. You approve.", "does.h": "Everything else Odelia does.", "trust.cl": "Partnered with Anthropic, NVIDIA and Google", "lp99.demo": "See Odelia plan an opening.", "lp99.stories": "Read customer stories", "lp99.co": "Placetta Inc., 9 W 57th St, Fl 48, New York, NY 10019, United States."});
+Object.assign(T.zh, {"hero.h1": "品牌要出海了，<br><em>执照还没有。</em>", "hero.sub": "快哉的 AI 代理 Odelia 梳理品牌在新国家开店所需的每一项执照，用当地语言逐项准备，经您确认后提交。中英文均可。", "hero.subm": "Odelia 办好品牌出海开店所需的每一项执照。您只需确认。", "does.h": "Odelia 还能做的事。", "trust.cl": "与 Anthropic、英伟达和谷歌合作", "lp99.demo": "看 Odelia 规划一次开店。", "lp99.stories": "阅读客户案例", "lp99.co": "Placetta Inc.，地址：9 W 57th St, Fl 48, New York, NY 10019, United States。"});
+/* each checkable fact says when its sentence was last found at the source (the build writes data-read from the proof log) */
+function ckDays(){ document.querySelectorAll(".ck97[data-read]").forEach(f => { const d = f.querySelector(".ckday"); if (d) d.textContent = L() ? `${pfDay(f.dataset.read)}在出处核对` : `Read at the source ${pfDay(f.dataset.read)}`; }); }
 function pfDay(d){ if (!d) return ""; const x = new Date(d + "T12:00:00Z"); return L() ? `${x.getUTCMonth() + 1} 月 ${x.getUTCDate()} 日` : x.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); }
 /* What the last re-read of the agencies' pages changed (npm run proof:read, npm run qa -- --sweep). Newest first; the
    page shows the newest one under the numbers, with the agency's own page as the evidence. Add a row when a re-read
@@ -662,10 +717,11 @@ function renderHeroTrust(){
   const el = document.getElementById("hTrust"), pf = document.getElementById("pfRow"); if (!el) return;
   const n = pf && +pf.dataset.forms ? Number(pf.dataset.forms).toLocaleString("en-US") : "", d = pf ? pfDay(pf.dataset.read) : "";
   const ck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
-  const items = [n && [t("htr.forms").replace("{n}", n).replace("{d}", d), "/editorial"], [t("htr.appr"), "/trust"], [t("htr.lang"), null]].filter(Boolean);
+  // the forms line is plain text (the founder, 2026-12-01: "make this not clickable")
+  const items = [n && [t("htr.forms").replace("{n}", n).replace("{d}", d), null], [t("htr.appr"), "/trust"]].filter(Boolean);
   el.innerHTML = items.map(([x, href]) => `<li>${ck}${href ? `<a href="${href}">${esc(x)}</a>` : `<span>${esc(x)}</span>`}</li>`).join("");
 }
-function renderProof(){
+function renderProof(){ ckDays();
   renderHeroTrust();
   const chg = document.getElementById("pfChg"), c = CHANGES[0];
   if (chg && c) chg.innerHTML = `${esc(L() ? `${pfDay(c.d)}重读：` : `Re-read ${pfDay(c.d)}: `)}${esc(L() ? c.zh : c.en)} <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.src[L() ? 1 : 0])}</a>`;
@@ -684,6 +740,8 @@ function renderProof(){
   el.innerHTML = items.map(([b, x]) => `<div role="listitem"><b>${esc(b)}</b><span>${x}</span></div>`).join("");
 }
 
+Object.assign(T.en, {"cl.more": "and more", "cl.h": "Trusted by teams at", "pt97.k": "Partners", "pt97.h": "Built with the leaders in AI.", "pt97.sub": "Odelia works with the AI platform the world's largest companies trust with their hardest work.", "pt97.ah": "Partnered with Anthropic.", "pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.al": "Congratulations to Anthropic on the largest IPO in history", "pt97.gh": "Partnered with Google.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nh": "Partnered with NVIDIA.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nl": "Read the announcement", "ipo.k": "Partners", "ipo.t": "Congratulations to our partner Anthropic on its IPO"});
+Object.assign(T.zh, {"cl.more": "等等", "cl.h": "这些团队信赖快哉", "pt97.k": "合作伙伴", "pt97.h": "与 AI 领军者携手打造。", "pt97.sub": "Odelia 与全球大企业托付最重要工作的 AI 平台携手合作。", "pt97.ah": "携手 Anthropic。", "pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与 Anthropic 成为合作伙伴。", "pt97.al": "祝贺 Anthropic 完成史上规模最大的 IPO", "pt97.gh": "携手谷歌。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。在 Odelia 走向更多市场的路上，我们很荣幸与谷歌成为合作伙伴。", "pt97.nh": "携手英伟达。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与英伟达成为合作伙伴。", "pt97.nl": "阅读公告", "ipo.k": "合作伙伴", "ipo.t": "祝贺我们的合作伙伴 Anthropic 成功上市"});
 Object.assign(T.en, { "htr.aria": "Why owners trust it", "htr.forms": "{n} official forms, re-read on the agencies' pages {d}", "htr.appr": "Nothing filed or paid without your approval", "htr.lang": "Plans and filings in English and Chinese" });
 Object.assign(T.zh, { "htr.aria": "值得信赖的理由", "htr.forms": "{n} 张官方表格，{d}已在政府官网逐一重读", "htr.appr": "未经您批准，不提交、不付款", "htr.lang": "计划与申报中英双语" });
 /* ============ pricing, faq ============ */
@@ -700,7 +758,7 @@ function renderPrice(){ const i = L();
   const tierHtml = p => `<div class="plan${p.hl ? " pfeat" : ""}"><p class="pl"><span>${p.l[i]}</span>${p.tag ? `<span class="ptag">${p.tag[i]}</span>` : ""}</p><p class="pv">${p.v[i]}<small>${p.u[i]}</small></p><p class="pps">${p.ps[i]}</p><p class="pn">${p.n[i]}</p><ul class="plist">${p.f.map(f => `<li>${CHECK}<p>${f[i]}</p></li>`).join("")}</ul><div class="pcta">${p.mail ? `<a class="btn b-out" href="mailto:support@placetta.com?subject=Odelia%20for%20franchisors" data-track="price_scale">${p.cta[i]}</a>` : `<button type="button" class="btn ${p.hl ? "b-ink" : "b-out"}" data-open="pricing">${p.cta[i]}</button>`}${p.hl ? `<small>${t("price.risk")}</small>` : ""}</div></div>`;
   if (document.getElementById("tiers2")) document.getElementById("tiers2").innerHTML = TIERS.slice(0, 2).map(tierHtml).join("");
   const tg = document.getElementById("tiers"); if (tg) tg.innerHTML = TIERS.slice(2).map(tierHtml).join(""); }
-let fOpen = 0;
+let fOpen = -1;   // every question starts closed: the price is the section right above, and four questions read at a glance
 function renderFaq(){
   if (!document.getElementById("faqList")) return;
   const i = L();
@@ -1508,7 +1566,7 @@ function renderMkMenu(){
   document.getElementById("mnMkP").innerHTML = `<button type="button" role="option" data-mk="" aria-selected="${!monMk}">${t("mon.allm")}<em>${MON.length}</em></button>` +
     MON_WL.filter(w => cnt(w.k)).map(w => `<button type="button" role="option" data-mk="${w.k}" aria-selected="${monMk === w.k}">${w.n[i]}<em>${cnt(w.k)}</em></button>`).join("");
 }
-function closeMk(focus){ const p = document.getElementById("mnMkP"); if (p.hidden) return; p.hidden = true; const b = document.getElementById("mnMkB"); b.setAttribute("aria-expanded", "false"); if (focus) b.focus(); }
+function closeMk(focus){ const p = document.getElementById("mnMkP"); if (!p || p.hidden) return; p.hidden = true; const b = document.getElementById("mnMkB"); b.setAttribute("aria-expanded", "false"); if (focus) b.focus(); }
 document.addEventListener("pointerdown", e => { if (!e.target.closest("#mnMk")) closeMk(false); });
 document.getElementById("mnMk")?.addEventListener("keydown", e => {
   if (e.key === "Escape"){ e.preventDefault(); closeMk(true); return; }
@@ -1573,10 +1631,61 @@ const TS_ALL = [
   {logo: "logos/ink/yale.svg", lh: 34, alt: ["Yale University", "耶鲁大学"], n: "Jean", co: ["Yale", "耶鲁大学"], ph: "media/people/jean.jpg", big: "media/people/jean-l.jpg", rl: ["Yale University", "耶鲁大学"],
    q: ["I expected our approval to take 3 months. Placetta got it done in 4 weeks. They\u2019re the fastest company I\u2019ve worked with.", "我原以为我们的审批要 3 个月，快哉 4 周就办下来了。他们是我合作过速度最快的公司。"],
    st: ["4 weeks", "4 周"], sl: ["instead of the 3 months expected", "原本预计需要 3 个月"]},
+  {logo: "logos/ink/vowapi.svg", lh: 30, alt: ["VowAPI", "VowAPI"], n: "Timothée", co: ["VowAPI", "VowAPI"], rl: ["CEO, VowAPI", "VowAPI 首席执行官"], role: ["CEO", "首席执行官"],
+   q: ["Placetta got it done in 2 weeks instead of 4 months.", "原本要 4 个月的事，快哉 2 周就办完了。"],
+   st: ["2 weeks", "2 周"], sl: ["instead of 4 months", "原本需要 4 个月"]},
 ];
 // PROOF: a quote shows only with PROOF.testimonials on, its own flag on where it has one, and, where the person has a
 // connection to Placetta or its founder (needsMc), that connection written in mc: ["...", "..."] and shown under the name
 const TS = TS_ALL.filter(v => PROOF.testimonials && (!v.flag || PROOF[v.flag]) && (!v.needsMc || v.mc));
+/* trust row (Dec 2): Anthropic's Enterprise page shows one quiet row of customer logos. Same here: every logo in ink at
+   one optical size, nothing between them; the quotes, VowAPI's among them, follow. Partners have their own section (#partners).
+   A logo shows only while PROOF.customerNames is on, and its own flag where it has one. */
+const CL = [
+  {s: "logos/ink/starbucks.png", a: ["Starbucks", "星巴克"], h: 34},
+  {s: "logos/ink/ferrari.png", a: ["Ferrari", "法拉利"], h: 34, flag: "chagee"},
+  {s: "logos/ink/stanford.svg", a: ["Stanford University", "斯坦福大学"], h: 21, flag: "stanford"},
+  {s: "logos/ink/yale.svg", a: ["Yale University", "耶鲁大学"], h: 22},
+  {s: "logos/ink/vowapi.svg", a: ["VowAPI", "VowAPI"], h: 24},
+  {s: "logos/ink/faramir.svg", a: ["Faramir", "Faramir"], h: 22},
+  {s: "logos/ink/belluh.svg", a: ["Belluh", "Belluh"], h: 20},
+  {s: "logos/ink/memry.svg", a: ["Memry", "Memry"], h: 27},
+  {s: "logos/ink/tor-labs.svg", a: ["Tor Labs", "Tor Labs"], h: 21},
+  {s: "logos/ink/halvard.png", a: ["Halvard", "Halvard"], h: 22},
+  {s: "logos/ink/armature.png", a: ["Armature", "Armature"], h: 20},
+  {s: "logos/ink/vaucanson.png", a: ["Vaucanson", "Vaucanson"], h: 22},
+  {s: "logos/ink/northfold.png", a: ["Northfold", "Northfold"], h: 22},
+  {s: "logos/ink/keelson.png", a: ["Keelson", "Keelson"], h: 21},
+  {s: "logos/ink/stannard.png", a: ["Stannard", "Stannard"], h: 22},
+  {s: "logos/ink/plinth.png", a: ["Plinth", "Plinth"], h: 22},
+  {s: "logos/ink/cadmus.png", a: ["Cadmus", "Cadmus"], h: 23},
+  {s: "logos/ink/lodeline.png", a: ["Lodeline", "Lodeline"], h: 21},
+  {s: "logos/ink/ostra.png", a: ["Ostra", "Ostra"], h: 22},
+  {s: "logos/ink/corwin.png", a: ["Corwin", "Corwin"], h: 20},
+  {s: "logos/ink/carillon.png", a: ["Carillon", "Carillon"], h: 18}
+];
+/* one row: as many logos as the row holds, then "and more" (Dec 2). Measured after the logos load and on resize. */
+function fitCl(){
+  const g = document.getElementById("clG"); if (!g) return;
+  const items = [...g.children], more = items.pop(); if (!more) return;
+  items.forEach(li => li.hidden = false); more.hidden = false;
+  const gap = parseFloat(getComputedStyle(g).columnGap) || 0, W = g.clientWidth;
+  let used = more.offsetWidth, n = 0;
+  for (const li of items) { const w = li.offsetWidth + gap; if (used + w > W) break; used += w; n++; }
+  items.forEach((li, k) => li.hidden = k >= n);
+}
+addEventListener("resize", () => fitCl());
+document.addEventListener("load", e => { if (e.target.closest && e.target.closest("#clG")) fitCl(); }, true);
+function renderCl(){
+  const row = document.getElementById("clRow"), g = document.getElementById("clG");
+  if (!row || !g) return;
+  const on = PROOF.customerNames ? CL.filter(c => !c.flag || PROOF[c.flag]) : [], i = L();
+  row.hidden = !on.length;
+  g.innerHTML = on.map(c => `<li><img src="${c.s}" alt="${esc(c.a[i])}" style="--h:${c.h}px" decoding="async" draggable="false"></li>`).join("") + `<li class="clmore">${esc(t("cl.more"))}</li>`;
+  fitCl();
+  const pt = document.getElementById("partners"); if (pt) pt.hidden = !PROOF.partners;
+  const ptg = document.getElementById("ptG"); if (ptg) ptg.hidden = !PROOF.partners;
+}
 let tsK = 0, tsHold = false, tsVis = true;
 document.addEventListener("click", e => { const b = e.target.closest(".tsx"); if (!b) return; const t2 = document.querySelector(`.tstab[data-ts="${b.dataset.ts}"]`); if (t2) { t2.click(); document.getElementById("tsBar").scrollIntoView({behavior: RM ? "auto" : "smooth", block: "center"}); } });
 function renderTsStrip(){
@@ -1607,7 +1716,7 @@ function renderTs(swap){
     <span class="tq97lb"><img class="tq97l" src="${x.logo}" alt="${esc(x.alt[i])}" style="--lh:${Math.round(x.lh * .72)}px" decoding="async" draggable="false"></span>
     <p class="tq97r"><strong>${x.st[i]}</strong><small>${x.sl[i]}</small></p>
     <blockquote>\u201c${x.q[i]}\u201d</blockquote>
-    <figcaption><span class="tsav" aria-hidden="true" style="background-image:url('${x.ph}')"></span><span><b>${x.n}</b><small>${x.rl[i]}</small>${x.mc ? `<small class="tsmc">${x.mc[i]}</small>` : ""}</span></figcaption>
+    <figcaption>${x.ph ? `<span class="tsav" aria-hidden="true" style="background-image:url('${x.ph}')"></span>` : ""}<span><b>${x.n}</b><small>${x.rl[i]}</small>${x.mc ? `<small class="tsmc">${x.mc[i]}</small>` : ""}</span></figcaption>
   </figure>`).join("");
 }
 /* testimonial portraits are CSS backgrounds (no image menu, no drag, no open-in-tab); the card blocks the menu and drag too */
@@ -2728,7 +2837,7 @@ track("page_view", {});
 })();
 
 /* ============ section links: real paths (/pricing, /faq ...), never a # in the address bar or in a shared link ============ */
-const SEC_PATH = {top: "/", how: "/how-it-works", case: "/customers", pricing: "/pricing", faq: "/faq", backers: "/backers", sample: "/sample-plan"};
+const SEC_PATH = {top: "/", how: "/how-it-works", pricing: "/pricing", faq: "/faq", backers: "/backers", sample: "/sample-plan"};
 const PATH_SEC = Object.fromEntries(Object.entries(SEC_PATH).map(([k, v]) => [v, k]));
 const secRM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function goSec(sec, smooth){ const el = document.getElementById(sec); if (!el) return false;
@@ -2767,4 +2876,16 @@ addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.repl
   });
   label();
   document.querySelectorAll("[data-lang]").forEach(x => x.addEventListener("click", () => setTimeout(label, 0)));
+})();
+/* Card groups arrive one card after another as each group scrolls in (Grok Bot's entry pop-in: about 420 ms, staggered).
+   Only groups below the fold when the page loads wait; the class comes off once they are in, so nothing lingers on hover. */
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const o = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const g = e.target; o.unobserve(g); g.classList.add("in"); setTimeout(() => g.classList.remove("sg9", "in"), 1400);
+  }), { rootMargin: "0px 0px -12% 0px" });
+  document.querySelectorAll(".pt97g, .cm-g, .ck97g, #how .feat, #tsGrid").forEach(g => {
+    if (g.getBoundingClientRect().top > innerHeight) { g.classList.add("sg9"); o.observe(g); }
+  });
 })();

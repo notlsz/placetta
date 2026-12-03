@@ -34,6 +34,7 @@ import {
 import { deliverNotices, noticeDb, outboxText } from "../_shared/notices.ts";
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
+import { receiptDb, sendReceipts } from "../_shared/signing_receipt.ts";
 const menv = (k: string) => Deno.env.get(k);
 
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -279,6 +280,19 @@ serve(async (req) => {
 
   if (body.action === "ask") return await askPerson(ws, user, jwt, body);
 
+  // An owner just signed Autopilot on, or turned it off (the database wrote the signing record in that same call): email
+  // the record and its seal to the signer and every owner now. The daily monitor sends any this call didn't.
+  if (body.action === "signing_receipt") {
+    await requireAccess(ws, user, jwt, "member");
+    if (!systemMailReady(menv)) return ok({ sent: 0, failed: 0, mail: "off" });
+    const from = menv("MAIL_FROM") ?? "";
+    const r = await sendReceipts(receiptDb(admin), async (to, subject, text, html) => {
+      const res = await sendEmail(menv, { from, to: [to], subject, text, html }, { suppressed: suppressedIn(admin) });
+      return { ok: res.ok, detail: res.ok ? `accepted${res.id ? ` ${res.id}` : ""}` : `${res.status ?? ""} ${res.detail ?? ""}`.trim() };
+    }, { app: appOrigins()[0] ?? "", ws, limit: 12 });
+    return ok(r);
+  }
+
   await requireAccess(ws, user, jwt, "admin");
   const redirectTo = allowedReturn(body.return_url, appOrigins()) ?? undefined;
 
@@ -307,7 +321,9 @@ serve(async (req) => {
     if (!inv) throw new HttpError("not_found", "That invite is gone. Invite them again.");
     // One email per invite every 10 minutes, so resend can't be used to flood an inbox.
     if (Date.now() - Date.parse(inv.created_at as string) < 10 * 60_000) throw new HttpError("bad_request", "It was sent a few minutes ago. Try again in 10 minutes.");
-    const { error: touchError } = await admin.from("workspace_invites").update({ created_at: new Date().toISOString() }).eq("id", id);
+    // A resent invite gets its full 14 days again: the new email's link signs them in whenever they open it, and
+    // without this an invite resent on day 13 let them in and joined them to nothing a day later (Dec 2026).
+    const { error: touchError } = await admin.from("workspace_invites").update({ created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 14 * 86_400_000).toISOString() }).eq("id", id);
     if (touchError) throw new Error(`invite update failed: ${touchError.code ?? ""}`);
     return ok({ id, sent: await sendInvite(inv.email as string, redirectTo, await inviteFrom(ws, user)) });
   }

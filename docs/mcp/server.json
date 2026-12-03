@@ -2,17 +2,17 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.placetta/placetta",
   "title": "Placetta",
-  "description": "Read-only license status, deadlines, filing timelines, appeals and inspections for your stores.",
-  "version": "1.3.0",
+  "description": "Permit plans for a US city, visa routes, regulated licenses and Placetta's prices with no sign-in; read-only license status, deadlines and filings for your own stores once you sign in.",
+  "version": "1.4.0",
   "websiteUrl": "https://www.placetta.com",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp",
+      "url": "https://www.placetta.com/mcp",
       "headers": [
         {
           "name": "Authorization",
-          "description": "Optional. Clients with OAuth sign in to Placetta instead; others send Bearer plc_mcp_... (make a token in Placetta, Settings, AI assistants)",
+          "description": "Optional. Five tools need nothing. For a customer's own stores, clients with OAuth sign in to Placetta; others send Bearer plc_mcp_... (make a token in Placetta, Settings, AI assistants)",
           "isRequired": false,
           "isSecret": true
         }

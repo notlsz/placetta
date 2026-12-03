@@ -1,0 +1,180 @@
+/* npm run test:documents: the files Placetta makes itself, held to what a person opening them expects.
+
+   - The PDF engine (src/pdfDoc.ts): real text, links, Chinese from the site's own font slices, pages that turn.
+   - The license report as a PDF (src/reportPdf.ts) and as a workbook (src/xlsx.ts, src/report.ts reportSheets).
+   - The Autopilot signing record as a PDF (src/signingPdf.ts), and that the sentence the app shows beside the box is
+     the sentence the database keeps on the record (migration 20261203090000_signing_records.sql). */
+
+import fs from "node:fs";
+import { unzipSync, strFromU8 } from "fflate";
+import { PDFDocument } from "pdf-lib";
+import { SAMPLE } from "../src/model";
+import type { Workspace } from "../src/model";
+import { buildReport, reportName, reportSheets } from "../src/report";
+import { reportPdf } from "../src/reportPdf";
+import { Paper, PdfFontsUnavailable } from "../src/pdfDoc";
+import { colName, dateSerial, xlsx } from "../src/xlsx";
+import { recordPdf } from "../src/signingPdf";
+import { recordSections, recordText, type SigningRecord } from "../src/signingRecord";
+import { AUTOPILOT_AUTHORIZES, AUTOPILOT_STATEMENT } from "../src/autopilot";
+
+let failed = 0, passed = 0;
+const ok = (cond: unknown, what: string, got?: unknown) => { if (cond) passed++; else { failed++; console.error("  FAIL " + what, got === undefined ? "" : JSON.stringify(got)?.slice(0, 400)); } };
+const section = (s: string) => console.log("\n" + s);
+const files = async (n: string) => new Uint8Array(fs.readFileSync("site/fonts/pdf/" + n));
+const OUT = process.env.DOC_OUT;   // set it to keep the files and look at them
+const keep = (name: string, bytes: Uint8Array) => { if (OUT) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(`${OUT}/${name}`, bytes); } };
+/** The text a reader could select: every string a page's content stream shows, decoded through pdf.js. */
+async function pdfText(bytes: Uint8Array): Promise<{ text: string; pages: number; links: string[] }> {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const doc = await pdfjs.getDocument({ data: bytes.slice(), useSystemFonts: false, disableFontFace: true, verbosity: 0 }).promise;
+  let text = ""; const links: string[] = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const page = await doc.getPage(i);
+    text += (await page.getTextContent()).items.map(x => ("str" in x ? x.str : "")).join(" ") + "\n";
+    for (const a of await page.getAnnotations()) if (a.url) links.push(a.url);
+  }
+  return { text: text.replace(/\s+/g, " "), pages: doc.numPages, links };
+}
+const squash = (s: string) => s.replace(/\s+/g, "");
+const TODAY = "2026-12-03";
+const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+
+/* ------------------------------- the engine ------------------------------- */
+section("PDF engine");
+{
+  const ZH = "快哉填写并在您批准后提交，机构费用由您直接支付。未经您批准，不会提交、付款或发送任何内容。";
+  const p = await Paper.open({ title: "T", text: "Hello 你好 圣何塞市 執照 Tōkyō → done 第行" + ZH, files });
+  const lines = p.lines("The quick brown fox jumps over the lazy dog and keeps running until the line has to turn", 10, 120);
+  ok(lines.length > 2 && lines.every(l => l.w <= 120.01), "Latin text wraps inside its width", lines.map(l => l.w));
+  const zh = p.lines(ZH, 10, 100);
+  ok(zh.length > 2 && zh.every(l => l.w <= 110), "Chinese wraps character by character", zh.map(l => l.w));
+  ok(zh.every(l => !/^[，。、；：！？]/.test(l.segs[0]?.t ?? "")), "a line never starts with closing punctuation", zh.map(l => l.segs[0]?.t));
+  const long = p.lines("ab12".repeat(40), 9, 150);
+  ok(long.length > 1 && long.every(l => l.w <= 150.01), "a word wider than the line (a seal, a URL) is split", long.length);
+  ok(p.lines("one  two", 10, 500)[0].segs.map(s => s.t).join("") === "one two", "runs of spaces collapse");
+  ok(p.width("你好", 10) > 15 && p.width("→", 10) > 0 && p.width("ō", 10) > 0, "Chinese, an arrow and a macron all have a font");
+  p.text("Open the agency's page", { x: 56, y: 100, w: 300, size: 10, link: "https://www.irs.gov/ein" });
+  p.text("javascript", { x: 56, y: 120, w: 300, size: 10, link: "javascript:alert(1)" });
+  for (let i = 0; i < 80; i++) { p.need(20); p.text(`Row ${i} 第 ${i} 行`, { x: 56, y: p.y, w: 300, size: 10 }); p.y += 20; }
+  const bytes = await p.save((pp, n, of) => pp.text(`${n} / ${of}`, { x: 56, y: pp.H - 40, w: 500, size: 8, align: "right" }));
+  const t = await pdfText(bytes);
+  ok(t.pages >= 3 && p.pageCount === t.pages, "the page turns when the text reaches the bottom", t.pages);
+  ok(t.text.includes("Row 79") && squash(t.text).includes("第79行") && t.text.includes(`1 / ${t.pages}`), "every row is there as text, Chinese too, with page numbers");
+  ok(t.links.length === 1 && t.links[0] === "https://www.irs.gov/ein", "a link opens its https address, and nothing else is ever a link", t.links);
+  let threw: unknown = null;
+  // a character whose slice nothing above has loaded
+  try { await Paper.open({ title: "T", text: "齉龘", files: async n => { if (n !== "index.json") throw new Error("offline"); return files(n); } }); } catch (e) { threw = e; }
+  ok(threw instanceof PdfFontsUnavailable, "when the Chinese font can't be fetched it says so, never a page with holes", String(threw));
+  const plain = await Paper.open({ title: "T", text: "Only English here", files: async () => { throw new Error("should not fetch"); } });
+  ok((await plain.save()).length > 500, "an English document fetches no font at all");
+}
+
+/* ------------------------------- the license report ------------------------------- */
+section("License report: PDF");
+const ws: Workspace = clone(SAMPLE);
+const r = buildReport(ws, TODAY);
+for (const lang of ["en", "zh", "both"] as const) {
+  const bytes = await reportPdf(r, lang, files);
+  keep(`report-${lang}.pdf`, bytes);
+  const t = await pdfText(bytes), flat = squash(t.text);
+  ok(bytes.length < 400_000, `${lang}: a small file`, bytes.length);
+  const names = r.rows.map(x => (lang === "zh" ? x.name.zh || x.name.en : x.name.en));
+  ok(names.every(n => flat.includes(squash(n))), `${lang}: every license is named`, names.filter(n => !flat.includes(squash(n))));
+  if (lang === "both") ok(r.rows.every(x => !x.name.zh || flat.includes(squash(x.name.zh))), "both: and in Chinese beside the English");
+  const withSrc = r.rows.filter(x => x.source?.url && /^https?:/.test(x.source.url));
+  const href = (u: string) => { try { return new URL(u).href; } catch { return u; } };
+  ok(withSrc.length > 0 && withSrc.every(x => t.links.map(href).includes(href(x.source!.url))), `${lang}: every official page is a link that opens`, withSrc.filter(x => !t.links.map(href).includes(href(x.source!.url))).map(x => x.source!.url));
+  ok(new RegExp(`1 / ${t.pages}`).test(t.text) && t.pages >= 1, `${lang}: pages are numbered`, t.pages);
+  ok(!/\bundefined\b|\bNaN\b|\[object/.test(t.text), `${lang}: nothing unformatted leaks onto the page`);
+  ok(flat.includes(String(r.counts.total)) && flat.includes(squash(lang === "zh" ? "已批准" : "Approved")), `${lang}: the counts lead`);
+  const meta = await PDFDocument.load(bytes);
+  ok((meta.getTitle() ?? "").includes(lang === "zh" ? r.business.zh : r.business.en) && meta.getAuthor() === "Placetta", `${lang}: the file says what it is`, meta.getTitle());
+}
+{
+  // a store with many licenses runs to more pages, and no row is cut in half (a row is drawn whole or on the next page)
+  const big: Workspace = clone(SAMPLE);
+  big.apps = Array.from({ length: 9 }, (_, i) => big.apps.map(a => ({ ...a, id: `${a.id}-${i}`, name: { en: `${a.name.en} ${i + 1}`, zh: `${a.name.zh} ${i + 1}` } }))).flat();
+  for (const s of big.stores ?? []) s.apps = [];
+  const rb = buildReport(big, TODAY), t = await pdfText(await reportPdf(rb, "en", files));
+  ok(t.pages >= 4 && rb.rows.every(x => squash(t.text).includes(squash(x.name.en))), "a long report turns pages and keeps every row", { pages: t.pages, rows: rb.rows.length });
+  const none: Workspace = { ...clone(SAMPLE), apps: [], deadlines: [], stores: [] };
+  const t0 = await pdfText(await reportPdf(buildReport(none, TODAY), "en", files));
+  ok(t0.pages === 1 && /Nothing renews in the next 90 days/.test(t0.text), "an empty business still gets a clean page");
+}
+
+section("License report: spreadsheet");
+{
+  ok(colName(0) === "A" && colName(25) === "Z" && colName(26) === "AA" && colName(51) === "AZ" && colName(52) === "BA", "column letters");
+  ok(dateSerial("1900-03-01") === 61 && dateSerial("2026-12-03") === 46359 && dateSerial("nope") === null, "dates are spreadsheet dates", dateSerial("2026-12-03"));
+  for (const lang of ["en", "zh", "both"] as const) {
+    const sheets = reportSheets(r, lang), bytes = xlsx(sheets, { title: "Report", created: "2026-12-03T00:00:00Z" });
+    keep(`report-${lang}.xlsx`, bytes);
+    const z = unzipSync(bytes), has = (f: string) => f in z, read = (f: string) => strFromU8(z[f]);
+    ok(bytes[0] === 0x50 && bytes[1] === 0x4b && ["[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/_rels/workbook.xml.rels", "xl/styles.xml", "xl/worksheets/sheet1.xml", "xl/worksheets/sheet2.xml", "xl/worksheets/sheet3.xml"].every(has),
+      `${lang}: a real .xlsx with its three sheets`, Object.keys(z));
+    const wb = read("xl/workbook.xml"), s2 = read("xl/worksheets/sheet2.xml");
+    ok((wb.match(/<sheet /g) ?? []).length === 3 && wb.includes(lang === "zh" ? 'name="概要"' : 'name="Summary'), `${lang}: the sheets are named`, wb.slice(0, 300));
+    ok((s2.match(/<row /g) ?? []).length === r.rows.length + 1, `${lang}: one row a license under the header`, (s2.match(/<row /g) ?? []).length);
+    ok(s2.includes('<pane ySplit="1"') && s2.includes("<autoFilter"), `${lang}: the header stays put and every column filters`);
+    const paid = r.rows.find(x => x.feeKnown > 0)!;
+    ok(new RegExp(`s="3"><v>${paid.feeKnown}</v>`).test(s2), `${lang}: a fee is a number that adds up, not text`, paid.feeKnown);
+    ok(/s="4"><v>4\d{4}<\/v>/.test(s2) || !r.rows.some(x => x.nextRenewal || x.expires || x.approved?.on || x.source?.checked), `${lang}: a date is a date`);
+    const rels = has("xl/worksheets/_rels/sheet2.xml.rels") ? read("xl/worksheets/_rels/sheet2.xml.rels") : "";
+    const src = r.rows.find(x => x.source?.url)!;
+    ok(rels.includes(`Target="${src.source!.url.replace(/&/g, "&amp;")}"`) && rels.includes('TargetMode="External"') && s2.includes("<hyperlinks>"), `${lang}: the official page is a link`);
+    for (const f of Object.keys(z).filter(k => /\.(xml|rels)$/.test(k))) {
+      const x = read(f);
+      // well formed enough for Excel: every tag closes, no bare ampersand or control character
+      const open = (x.match(/<[A-Za-z][^>]*[^/]>|<[A-Za-z]>/g) ?? []).filter(t => !t.startsWith("<?")).length, close = (x.match(/<\/[^>]+>/g) ?? []).length;
+      ok(open === close && !/&(?!amp;|lt;|gt;|quot;|#)/.test(x) && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(x), `${lang}: ${f} is well formed`, { open, close });
+    }
+    if (lang !== "en") ok(s2.includes(r.rows[0].name.zh), `${lang}: Chinese is in it`);
+  }
+  const odd = xlsx([{ name: "A/B: [x]*?", cols: [{ title: "T & <t>", width: 10 }], rows: [["a & b <c> \"d\" \u0001", { v: "x", link: "javascript:alert(1)" }, { v: "=1+1" }, null, undefined, ""]] }, { name: "a/b: [x]*?", cols: [], rows: [] }]);
+  const zo = unzipSync(odd), wbo = strFromU8(zo["xl/workbook.xml"]), so = strFromU8(zo["xl/worksheets/sheet1.xml"]);
+  ok(/name="A B   x[^"]*"/.test(wbo) && (wbo.match(/name="/g) ?? []).length === 2 && new Set(wbo.match(/name="[^"]*"/g)!.map(s => s.toLowerCase())).size === 2, "sheet names are made legal and unique", wbo);
+  ok(so.includes("a &amp; b &lt;c&gt; &quot;d&quot; ") && !so.includes("\u0001") && !("xl/worksheets/_rels/sheet1.xml.rels" in zo), "text is escaped, and only an https address becomes a link");
+  ok(so.includes('t="inlineStr"><is><t xml:space="preserve">=1+1</t>'), "a cell that starts with = is text, never a formula");
+  ok(reportName(r, "xlsx").endsWith(`-licenses-${TODAY}.xlsx`) && reportName(r, "pdf").endsWith(".pdf"), "the file names say what, whose and when", reportName(r, "xlsx"));
+}
+
+/* ------------------------------- the signing record ------------------------------- */
+section("Signing record");
+{
+  const sql = fs.readFileSync("supabase/migrations/20261203090000_signing_records.sql", "utf8").replace(/''/g, "'");
+  ok(sql.includes(`'${AUTOPILOT_STATEMENT.en}'`) && sql.includes(`'${AUTOPILOT_STATEMENT.zh}'`), "the sentence beside the box is the sentence the database keeps, in both languages");
+  ok(sql.includes(`'${AUTOPILOT_AUTHORIZES.en}'`) && sql.includes(`'${AUTOPILOT_AUTHORIZES.zh}'`), "and so is what the sheet says they authorize");
+  const sheet = fs.readFileSync("src/AutopilotSettings.tsx", "utf8");
+  ok(sheet.includes("{b(AUTOPILOT_STATEMENT)}") && sheet.includes("{b(AUTOPILOT_AUTHORIZES)}") && !sheet.includes("I've read and agree"), "the sheet shows those words from the one place they're written");
+  const s: SigningRecord = { id: "7d0b1c1e-52aa-4c1b-9d55-3f2a8a1b77c1", kind: "autopilot_signed", workspace_id: "w", business: "Moonleaf Tea 月叶茶", grant_id: "g", user_id: "u", email: "mei@moonleaf.com",
+    email_verified_at: "2026-11-20T18:02:11.000000Z", signer_name: "Mei Lin 林美", signer_title: "Managing Member", at: "2026-12-03T05:01:30.123456Z", ip: "198.51.100.7", user_agent: "Mozilla/5.0 (Macintosh) Chrome/131",
+    document: "Placetta Filing Authorization, Autopilot section (placetta.com/authorization#autopilot)", version: "2026-10-29", statement: AUTOPILOT_STATEMENT.en, prev_seal: "9f".repeat(32), seal: "ab12".repeat(16),
+    account: { role: "owner", signed_in_by: [{ method: "otp" }], last_sign_in_at: "2026-12-03T04:40:00.000000Z" },
+    terms: { authorization: AUTOPILOT_AUTHORIZES.en, scope: { stores: ["s1"], agencies: ["City of San José"], forms: ["sj-sign"] }, cap_per_filing: 500, cap_monthly: 2000, expires_at: "2027-12-03T05:01:30.000000Z" },
+    signature: { kind: "typed", sha256: "cd".repeat(32) },
+    client: { lang: "en", opened_at: "2026-12-03T04:58:02.000Z", box_ticked_at: "2026-12-03T05:01:10.000Z", pressed_at: "2026-12-03T05:01:29.800Z", pressed_by_person: true, box_changes: 1, button: "Sign and turn on", stores: ["Moonleaf Tea, San José"], filings: ["Sign permit"] } };
+  const all: SigningRecord[] = [s, { ...s, id: "r2", kind: "receipt_sent", at: "2026-12-03T05:01:33.000000Z", terms: { delivered: true }, client: {} },
+    { ...s, id: "r3", kind: "autopilot_revoked", email: "jun@moonleaf.com", signer_name: null, at: "2026-12-20T17:11:03.000000Z", ip: "203.0.113.9", terms: { why: "revoked in Settings" }, client: {} }];
+  const check = { found: true, intact: true, chained: true };
+  const sec = recordSections(all, check, false), get = (k: string) => sec.flatMap(x => x.rows).find(x => x.k.en === k)?.v ?? "";
+  ok(get("Name") === "Mei Lin 林美, Managing Member" && get("Account email").startsWith("mei@moonleaf.com (verified Nov 20, 2026") && get("Role in the business") === "Owner" && get("IP address") === "198.51.100.7", "who signed, on which verified account, as an owner, from where");
+  ok(get("Signed in with") === "a one-time code sent to their email" && get("Signed at") === "Dec 3, 2026, 05:01:30 UTC", "how they were signed in, and the database's time in UTC", get("Signed at"));
+  ok(get("The box they ticked") === AUTOPILOT_STATEMENT.en && get("Version") === "2026-10-29" && get("Agency fee caps") === "$500 a filing, $2,000 a month", "what they agreed to and the caps");
+  ok(get("Stores") === "Moonleaf Tea, San José" && get("Agencies") === "City of San José", "the names they saw, or the scope's own when the screen sent none");
+  ok(get("Ticked the box").startsWith("Dec 3, 2026, 05:01:10") && get('Pressed "Sign and turn on"').endsWith("by a person (not a script)"), "each step with its time, and that a person pressed Sign");
+  ok(get("Copy emailed to").startsWith("mei@moonleaf.com") && get("Turned off").startsWith("jun@moonleaf.com") && get("Turned off").includes("203.0.113.9"), "what followed: the emailed copy, and who turned it off");
+  ok(get("Seal (SHA-256)") === s.seal && get("Checked just now").startsWith("The record matches its seal"), "the seal, checked");
+  ok(recordSections(all, { found: true, intact: false, chained: true }, false).flatMap(x => x.rows).some(x => x.v.startsWith("The record does not match its seal")), "a record that no longer matches its seal says so");
+  ok(recordText(all, check, true).includes("封印") && recordText(all, check, false).includes(s.seal), "the same record as plain text, when a PDF can't be made");
+  for (const zh of [false, true]) {
+    const bytes = await recordPdf(all, check, zh, files);
+    keep(`signing-record-${zh ? "zh" : "en"}.pdf`, bytes);
+    const t = await pdfText(bytes), flat = squash(t.text);
+    ok(flat.includes(s.seal) && flat.includes(s.id) && flat.includes(squash("Mei Lin 林美")) && flat.includes("198.51.100.7") && flat.includes(squash(AUTOPILOT_STATEMENT.en)), `${zh ? "zh" : "en"}: the PDF carries the signer, the IP, the sentence, the record and its seal`);
+    ok(flat.includes(zh ? "签署记录" : "Signingrecord") && new RegExp(`1 / ${t.pages}`).test(t.text), `${zh ? "zh" : "en"}: titled and numbered`);
+  }
+}
+
+console.log(`\n${passed} passed, ${failed} failed`);
+if (failed) process.exit(1);

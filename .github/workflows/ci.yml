@@ -11,9 +11,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+# On main a run is never cancelled by the next push: server functions deploy only after this run passes
+# (deploy-functions.yml), and with several pushes within its 8 minutes a cancelled run meant a skipped deploy, twice on
+# 2026-12-02. A newer push waits its turn instead; on a pull request the newest commit still replaces the older run.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions: { contents: read }
 jobs:
   app:
@@ -39,6 +42,11 @@ jobs:
       - run: npm run test:extreme
       # the plush bot's animation math through its extremes: no negative scale or radius ever reaches the canvas
       - run: npm run test:bot
+      # Home as people see it: one next step, the first run, and the live first line (src/now.ts)
+      - run: npm run test:home
+      - run: npm run test:map
+      # ten test accounts, one per sector, made by sign-up; every licence in each plan taken to the agency's decision
+      - run: npm run test:sectors
       # the human check on sign-in: a fresh single-use Turnstile token on every Supabase Auth call, none while it's off
       - run: npm run test:human
       # what talking leaves in the message box (um and uh out, everything else as said) and what voice notes cost
@@ -64,7 +72,10 @@ jobs:
       - run: npm run test:edges
       # every lesson in docs/LESSONS.md that lives in a pure function, as a property on generated inputs, and the
       # invariants proved on their whole domain (docs/LESSONS-TESTS.md); run on UTC, Shanghai and New York clocks
+      - run: npm run test:documents
       - run: npm run test:lessons
+      # permissions, budgets, payments and the tool registries over their whole finite domain (scripts/invariants.ts)
+      - run: npm run test:invariants
       - run: npm run test:risk
       - run: npm run test:flow
       - run: npm run test:channels
@@ -153,6 +164,11 @@ jobs:
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # the test loads every server function, and agent-run imports the server copy npm run build:agent writes
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:agent
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with: { deno-version: v2.x }
       - name: Two-account test

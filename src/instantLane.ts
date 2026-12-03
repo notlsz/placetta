@@ -15,6 +15,9 @@ import { groundedAnswer } from "./answer";
 import type { Cite } from "./sources";
 import type { Workspace } from "./model";
 import { asksOwnStatus, ownStatus } from "./ownStatus";
+import { asksVisa, visaAnswer } from "./visas";
+import { asksMajor, majorAnswer } from "./licenses";
+import { MAJOR_PLACE } from "./licenses/major";
 
 /** kind: "about" her own description, "lookup" the library's answer, "status" the business's own standing. texts: the
  *  answer's paragraphs when it has more than one (text is the same words joined). */
@@ -64,6 +67,8 @@ function namesPermit(w: Workspace, q: string): boolean {
  *  name the opening date too, and they are orders (the dry evaluation caught the first one being answered with the
  *  standing, 2026-12-01). */
 const ASKS = /[?？]\s*$|^(what|when|where|which|how (many|much|long|far|soon)|do|does|did|is|are|am|can|could|will|would|should|have|has)\b|吗|呢|什么|哪|几时|多少|何时|多久|还(需要|差|要|有)|剩下/i;
+/** A visa question the list of routes doesn't answer: it turns on the person's own case. */
+const VISA_NUANCE = /\b(if|but|without|although|eligible|eligibility|qualif\w*|denied|refus\w*|expir\w*|chang\w*|switch\w*|transfer\w*|extend\w*|renew\w*|spouse|wife|husband|child(ren)?|family|dependents?|green card|permanent|citizenship|overstay\w*|status)\b|如果|但是|没有|是否符合|被拒|过期|转|延期|续签|配偶|家属|子女|绿卡|永居|入籍/i;
 function statusLane(q: string, w: Workspace, today: string): Instant | null {
   if (!asksOwnStatus(q) || !ASKS.test(q) || WHY.test(q) || !w.apps?.length || namesPermit(w, q)) return null;
   let s: ReturnType<typeof ownStatus> = null;
@@ -79,7 +84,28 @@ export function instantLane(text: string, o: { home?: string; today?: string; fi
   if (!q || q.length > 220 || /\n/.test(q)) return null;         // one short question
   if ((o.files ?? 0) > 0) return null;                            // something attached is for the model to read
   if (ABOUT.test(q)) return { kind: "about", text: ABOUT_SAY, sources: [], forms: [] };
-  if (!oneQuestion(q) || WORK.test(q) || EVENT.test(q)) return null;
+  // "Do I need a licence to open a milk tea shop in Shenzhen?" names opening a shop, which in a US city is a plan for the
+  // model to build; abroad it is a licence question the library answers in a millisecond instead of about 13 seconds.
+  // Only "open a" is let through: "prepare", "file" or "apply for" still go to the model, which does the work.
+  const abroad = MAJOR_PLACE.some(([, re]) => re.test(q)) && /licen[cs]e|permit|regist|\bneed\b|执照|執照|牌照|许可|許可|登记|登記|需要什么|需要甚麼|要什么|要甚麼/i.test(q);
+  if (!oneQuestion(q) || EVENT.test(q) || WORK.test(abroad ? q.replace(/\bopen (a|another)\b/gi, "") : q)) return null;
+  // A plain question about a high-cost regulated license (a money transmitter, an FDA registration): its sentence from
+  // the regulation, and what the library doesn't cover yet (src/licenses). Not a visa question that happens to name one.
+  if (asksMajor(q) && !asksVisa(q) && ASKS.test(q) && !MINE.test(q) && !asksOwnStatus(q) && !/\b(left|why|status)\b|还差|还需要|为什么|进度|怎么了/i.test(q)) {
+    let m: ReturnType<typeof majorAnswer> = null;
+    try { m = majorAnswer(q, { today: o.today }); } catch { return null; }
+    if (m) return { kind: "lookup", text: m.text, texts: m.texts, sources: m.sources, forms: [] };
+  }
+  // A plain "which visa" question: the verified routes for that country, from the visa library alone (src/visas).
+  // Anything with a condition in it (a denial, a family, a change of status), or a country with no verified route, is
+  // the model's, which reads visa_options and says what isn't verified.
+  if (asksVisa(q)) {
+    if (!ASKS.test(q) || VISA_NUANCE.test(q)) return null;
+    let v: ReturnType<typeof visaAnswer> = null;
+    try { v = visaAnswer(q, { home: o.home, today: o.today }); } catch { return null; }
+    if (!v || !v.covered || !v.sources.length) return null;
+    return { kind: "lookup", text: v.text, texts: v.texts, sources: v.sources, forms: [] };
+  }
   if (o.ws) { const own = statusLane(q, o.ws, o.today ?? new Date().toISOString().slice(0, 10)); if (own) return own; }
   // a question about the business's own standing that the status answer left alone (it names one permit, asks why,
   // or there's no workspace in hand) is the model's, never the library's general answer about that form

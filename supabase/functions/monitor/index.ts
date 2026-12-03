@@ -45,6 +45,7 @@ import { canConverse } from "../_shared/llm.ts";
 import { mayEmail, reachOf, wantsTexts } from "../_shared/reach.ts";
 import { updateChannel } from "../_shared/deliver.ts";
 import { deliverNotices, noticeDb, outboxText } from "../_shared/notices.ts";
+import { receiptDb, sendReceipts } from "../_shared/signing_receipt.ts";
 import { stageAlert, stageUpdates, type StageFiling, type StageUpdate } from "./stage.ts";
 import { goodNews, ownerWorthy } from "./quiet.ts";
 import { inspectionWork, PREP } from "./inspections.ts";
@@ -59,6 +60,7 @@ import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
 // @deno-types="../_shared/opening.d.ts"
 import type { ChaseLog, Move } from "../_shared/opening.js";
+import { appOriginsSetting } from "../_shared/public_url.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -66,7 +68,7 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 // a provider is set up (Amazon SES, Resend or Postmark; _shared/email.ts) and MAIL_FROM names the sender
 const MAIL_ON = systemMailReady((k) => Deno.env.get(k)) ? "on" : "";
 const FROM = Deno.env.get("MAIL_FROM") ?? "";
-const APP = ((Deno.env.get("APP_ORIGINS") ?? "").split(",")[0] ?? "").trim().replace(/\/+$/, "");
+const APP = (appOriginsSetting((k) => Deno.env.get(k)).split(",")[0] ?? "").trim().replace(/\/+$/, "");
 const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const MAX_WATCHES = Number(Deno.env.get("WEEKLY_CHECKS_PER_DAY") ?? "40");
 
@@ -1220,6 +1222,13 @@ Deno.serve(async (req) => {
   // the reminders set for today, each by the person's own channel.
   const mentions = await deliverNotices(noticeDb(admin), { mail: (to, subject, text, html) => (MAIL_ON && FROM ? sendMail([to], subject, text, html) : Promise.resolve(false)), text: outboxText(admin) },
     { app: APP, today, limit: 500 }).catch((e) => { console.error("mention notices", String(e).slice(0, 160)); return null; });
+
+  // Signing records (_shared/signing_receipt.ts): any Autopilot signing or turning-off whose record hasn't reached the
+  // signer and every owner by email yet (the app sends them at once; this catches a closed tab or a mail outage).
+  if (MAIL_ON && FROM) {
+    await sendReceipts(receiptDb(admin), async (to, subject, text, html) => ({ ok: await sendMail([to], subject, text, html) }), { app: APP, limit: 40 })
+      .catch((e) => console.error("signing receipts", String(e).slice(0, 160)));
+  }
 
   await admin.from("app_settings").update({ monitor_last_run: started.toISOString() }).eq("id", true);
   return json(200, { ok: true, mention_notices: mentions, self_filing: sweep ? { requeued: sweep.requeued, refreshed: sweep.refreshed, worker_wake: sweep.wake ?? null, fell_back: sweep.fell_back ?? 0 } : null, workspaces: byWs.size, created: created.length, emailed, team_alerts: team, hq_reports: hqSent, renewal_notices: renewalNotices, email: !!(MAIL_ON && FROM), weekly_checks: watches, phone_notices: phoned, team_chats: chats, odelia_jobs: jobs, settled, resumed, chases_sent: initiativeSent, agency_asks: answered, status_checks: status, carry: carried, ai_alerts: aiAlerts, ai_throttled: throttled, business_rules: ruled, billing_ok: billingOk, law_watch: law });

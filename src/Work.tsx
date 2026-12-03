@@ -56,8 +56,13 @@ export function PlanCard({ job, compact, actions, approve }: { job: Job; compact
   const zh = lang === "zh";
   const state = awayWait(job) ? awayLabel(job) : job.status === "waiting" ? B("Needs you", "需要您") : job.status === "done" ? B("Done", "已完成") : job.status === "stopped" ? B("Stopped", "已停止") : job.status === "queued" ? B("Waiting its turn", "排队中") : B("In progress", "进行中");
   const parent = job.parent ? (ws.jobs ?? []).find(j => j.id === job.parent) : undefined;
+  // The Work tab's card at rest (Dec 2): the step it is on and the one button that moves it. Everything else (the other
+  // steps, stop, ask a person, how she checks, who has it, comments, the replay) opens with Details. A compact card
+  // (Home, chat) is unchanged.
+  const [more, setMore] = useState(false);
+  const full = compact || more;
   return (
-    <section className={"job " + job.status + (compact ? " compact" : "")} aria-label={b(job.title)}>
+    <section className={"job " + job.status + (compact ? " compact" : "") + (!full ? " rest" : "")} aria-label={b(job.title)}>
       <header>
         <span className="job-t"><b>{b(job.title)}</b><small>{zh ? `${p.done}/${p.all} 步，${fmtAgo(job.updated, lang)}更新` : `${p.done} of ${p.all} steps, updated ${fmtAgo(job.updated, lang).replace(/^Just/, "just")}`}</small></span>
         <em className={"job-s " + (awayWait(job) ? "away" : job.status)}>{b(state)}</em>
@@ -66,23 +71,24 @@ export function PlanCard({ job, compact, actions, approve }: { job: Job; compact
       {/* one segment a step, the same bar as Home and Stores (panels 3 and 7) */}
       <span className="job-bar segs" aria-hidden="true">{Array.from({ length: Math.max(p.all, 1) }, (_, i) => <i key={i} className={i < p.done ? "done" : ""} />)}</span>
       <ol className="job-steps">
-        {job.steps.map((s, i) => (
+        {job.steps.map((s, i) => (!full && i !== next && next >= 0 ? null :
           <li key={i} className={s.done ? "done" : i === next && job.status !== "stopped" ? "now" : ""}>
             <span className="tick" aria-hidden="true">{s.done ? <I.check /> : <em>{i + 1}</em>}</span>
             <span>{b(s.title)}</span>
-          </li>
-        ))}
+          </li>)
+        )}
       </ol>
       {job.status === "waiting" && job.waiting && !approve && <p className={"job-need" + (awayWait(job) ? " away" : "")}><b>{awayWait(job) ? (zh ? "进度：" : "Where it is: ") : zh ? "需要：" : "Needs: "}</b>{b(job.waiting)}</p>}
       {job.status === "done" && <DoneReport job={job} compact={compact} />}
-      {(!compact || actions) && <JobActions job={job} />}
-      {(needsYou(job) || (job.checked && job.checked.passed < job.checked.of && !awayWait(job))) && <AskPerson context={() => jobContext(job)} />}
-      <Harness job={job} compact={compact} />
+      {(!compact || actions) && <JobActions job={job} rest={!full} />}
+      {full && (needsYou(job) || (job.checked && job.checked.passed < job.checked.of && !awayWait(job))) && <AskPerson context={() => jobContext(job)} />}
+      {full && <Harness job={job} compact={compact} />}
       {approve && <PlanApprove a={approve} />}
-      {!compact && job.apps?.length ? (
+      {!compact && <button type="button" className="lnk job-more" aria-expanded={more} onClick={() => setMore(v => !v)}>{more ? (zh ? "收起" : "Less") : (zh ? "详情" : "Details")}</button>}
+      {!compact && more && job.apps?.length ? (
         <p className="job-apps">{job.apps.map(id => { const a = ws.apps.find(x => x.id === id); return a ? <button key={id} type="button" className="lnk" onClick={() => openApp(id)}>{b(a.name)}</button> : null; })}</p>
       ) : null}
-      {(!compact || hasReplay(ws, job)) && <div className="job-foot"><WatchLink job={job} />
+      {(compact ? hasReplay(ws, job) : more) && <div className="job-foot"><WatchLink job={job} />
         {/* Team review: who has this job, and its comments */}
         {!compact && <span className="job-team"><AssignPicker item={{ kind: "job", id: job.id }} title={job.title} compact /><CommentsButton item={{ kind: "job", id: job.id }} title={job.title} label /></span>}</div>}
     </section>
@@ -170,7 +176,8 @@ function groupsOf(ws: Workspace, jobs: Job[]) {
 
 /** The one thing that moves this job forward now: your upload, your approval, or Odelia carrying on. Nothing here
  *  ticks a step by hand; steps tick when the workspace shows the work (src/jobs.ts, reconcile). */
-export function JobActions({ job }: { job: Job }) {
+/** rest: the card is at rest, so only the button that moves the job shows; Stop opens with Details. */
+export function JobActions({ job, rest }: { job: Job; rest?: boolean }) {
   const { lang, ws, busy, ask, upload, openApproval, openApp, stopJob, cloud } = useApp();
   const zh = lang === "zh";
   const pick = useRef<HTMLInputElement>(null);
@@ -205,7 +212,7 @@ export function JobActions({ job }: { job: Job }) {
         : <button type="button" className="sbtn ink" disabled={busy} onClick={() => ask(continuePrompt(job, lang))}>
           <I.spark />{busy ? (zh ? "Odelia 正在工作" : "Odelia is working") : zh ? "让 Odelia 继续" : "Have Odelia carry on"}
         </button>)}
-      <button type="button" className="lnk quiet" onClick={stop}>{zh ? "停止这项工作" : "Stop this job"}</button>
+      {!rest && <button type="button" className="lnk quiet" onClick={stop}>{zh ? "停止这项工作" : "Stop this job"}</button>}
     </div>
   );
 }
@@ -282,10 +289,23 @@ function RoutineRow({ r }: { r: Routine }) {
   );
 }
 
-const STARTERS = [
-  B("Map every permit our next store needs, prepare each one and set the deadlines.", "梳理下一家门店需要的全部许可，逐项准备并设好截止日期。"),
-  B("Get our open store ready for its next health inspection.", "让已开业门店为下一次卫生检查做好准备。"),
-  B("Every Monday, check each filing that's with an agency and tell me only what changed.", "每周一检查在审的每项申请，只告诉我有变化的。"),
+/** Jobs Odelia knows end to end (Grok Bot's "Start with a Bot that knows the job": don't start from a blank chat).
+ *  One agent, not a bot per job. Each line says what comes back; every one stops for a yes before it files, pays or sends. */
+const JOBS: { icon: keyof typeof I; title: Bi; back: Bi; ask: Bi }[] = [
+  { icon: "store", title: B("Open a new store", "开一家新店"), back: B("Every license it needs, each with its fee, its date and the agency page it comes from", "它需要的每项许可，附费用、日期和出处的机构页面"),
+    ask: B("Map every permit our next store needs, prepare each one and set the deadlines.", "梳理下一家门店需要的全部许可，逐项准备并设好截止日期。") },
+  { icon: "renew", title: B("Renew what expires", "办理即将到期的续期"), back: B("Each renewal in the next 90 days, prepared and waiting for your yes", "未来 90 天内的每项续期，备好后等您确认"),
+    ask: B("List every license and certificate that expires in the next 90 days and prepare each renewal for my approval.", "列出未来 90 天内到期的每项许可和证书，逐项准备续期，等我确认。") },
+  { icon: "shield", title: B("Get ready for an inspection", "为检查做好准备"), back: B("What the inspector checks, and what is still missing at the store", "检查员会查什么，门店还缺什么"),
+    ask: B("Get our open store ready for its next health inspection.", "让已开业门店为下一次卫生检查做好准备。") },
+  { icon: "user", title: B("Get a hire their work visa", "为新员工办工作签证"), back: B("The routes that fit, each quoted from the government's own page, then the case step by step", "适用的签证路径，每条都引自政府官方页面，然后逐步办理"),
+    ask: B("We're hiring someone from another country. Ask me where they will work and their nationality, then show the work visa routes from the official sources and start their case.", "我们要聘用一位外国员工。先问我工作国家和对方国籍，再按官方来源列出工作签证路径，并开始办理。") },
+  { icon: "globe", title: B("A visa for a business trip", "商务出行签证"), back: B("What the visit allows, for how long, and the official page to apply on", "这次出行允许做什么、可停留多久，以及申请的官方页面"),
+    ask: B("A team member is traveling for business. Ask me which country and their nationality, then show the visitor visa route from the official source.", "一位同事要出差。先问我去哪个国家和对方国籍，再按官方来源列出访问签证路径。") },
+  { icon: "find", title: B("Find suppliers or buyers", "寻找供应商或买家"), back: B("A short list in any country, each with its own website and what I could not confirm", "任意国家的一份短名单，每家附其官网，并说明我未能确认的内容"),
+    ask: B("Find suppliers for my business. Ask me what I need and in which country, then give me a short list with each company's own website, and draft the first inquiry for my approval.", "为我的业务寻找供应商。先问我需要什么、在哪个国家，再给出一份短名单，附每家公司的官网，并起草第一封询价信等我确认。") },
+  { icon: "clock", title: B("Watch the agencies every week", "每周跟进机构进展"), back: B("Every Monday, only what changed on the filings that are with an agency", "每周一，只告诉您在审申请有什么变化"),
+    ask: B("Every Monday, check each filing that's with an agency and tell me only what changed.", "每周一检查在审的每项申请，只告诉我有变化的。") },
 ];
 
 /** The Work tab of Odelia's page (App renders the page shell and the tab strip). */
@@ -298,7 +318,6 @@ export function WorkPage() {
   const chiefs = live_.filter(j => j.children?.length);
   const groups = groupsOf(ws, live_);
   const done = jobs.filter(j => !open(j) && !j.parent);
-  const empty = !jobs.length && !routines.length && !queued.length && !busy;
   return (
     <div className="work tabbed">
       <p className="tab-lede">{zh ? "Odelia 手上的每项工作，按门店分组。每项都可以回看。" : "Every job Odelia is on, by store. Watch back any of them."}</p>
@@ -342,12 +361,18 @@ export function WorkPage() {
           : <p className="quiet">{zh ? "告诉 Odelia 要定期做什么，例如“每周一检查在审的申请”，她会按时在后台完成并告诉您变化。" : "Tell Odelia what to do on a schedule, like \"every Monday, check the filings with agencies\", and she runs it in the background and tells you what changed."}</p>}
       </section>
 
-      {empty && (
-        <section className="sec">
-          <div className="sec-h"><h2>{zh ? "交给 Odelia" : "Hand Odelia a job"}</h2></div>
-          <div className="starters">{STARTERS.map((s, i) => <button key={i} type="button" className="starter" onClick={() => ask(b(s))}><span>{b(s)}</span><I.arrow /></button>)}</div>
-        </section>
-      )}
+      <section className="sec wk-jobs">
+        <div className="sec-h"><h2>{zh ? "Odelia 会办的事" : "Jobs Odelia knows"}</h2></div>
+        <ul className="ideas">
+          {JOBS.map(j => { const Ico = I[j.icon]; return (
+            <li key={j.title.en}><button type="button" className="idea" disabled={busy} onClick={() => ask(b(j.ask))}>
+              <span className="idea-ico" aria-hidden="true"><Ico /></span>
+              <span className="idea-tx"><b>{b(j.title)}</b><small>{b(j.back)}</small></span>
+              <I.chevR />
+            </button></li>
+          ); })}
+        </ul>
+      </section>
 
       {done.length > 0 && (
         <section className="sec">
