@@ -2069,6 +2069,74 @@ try {
     check("SCIM entries are the identity provider's", (exp.data ?? []).some((r: { actor: string; action_en: string }) => r.actor === "idp" && r.action_en === "Deactivated by your identity provider"));
   });
 
+  /* ---------------- g5. the Autopilot signing record ---------------- */
+  // Signing Autopilot through the real API writes the sealed record (migration 20261203090000_signing_records): the
+  // owner reads it, nobody changes it, its copy is emailed at once, an older page still signs, and turning it off is
+  // recorded too.
+  await scenario("g5. the Autopilot signing record", async () => {
+    const [{ v: ver }] = await sql`select public.current_terms_version() v`;
+    const helper: Who = { id: await mkUser("sam@goldenox.example", {}), email: "sam@goldenox.example", jwt: "" };
+    helper.jwt = await userJwt(helper);
+    await sql`insert into public.workspace_members (workspace_id, user_id, role) values (${ws}, ${helper.id}, 'member') on conflict do nothing`;
+    const scope = { stores: ["business"], agencies: ["NYC Department of Health"], forms: ["e2e-form"] };
+    const args = { p_ws: ws, p_name: "Mei Chen", p_title: "Owner", p_agree: true, p_version: ver, p_scope: scope, p_cap_filing: 100, p_cap_month: 500, p_sig_kind: "typed", p_signature: null };
+    const ev = { lang: "en", opened_at: "2026-12-03T05:00:01.000Z", box_ticked_at: "2026-12-03T05:01:10.000Z", pressed_at: "2026-12-03T05:01:30.000Z", pressed_by_person: true, box_changes: 1,
+      stores: ["The business itself"], junk: "not kept" };
+    const before = (await sql`select count(*)::int n from public.signing_records where workspace_id = ${ws}`)[0].n;
+    const refused = await rpc("autopilot_grant", { ...args, p_agree: false, p_evidence: ev }, owner.jwt);
+    check("an unticked box signs nothing", refused.status >= 400 && (await sql`select count(*)::int n from public.signing_records where workspace_id = ${ws}`)[0].n === before, refused);
+    const notOwner = await rpc("autopilot_grant", { ...args, p_evidence: ev }, helper.jwt);
+    check("a member who isn't an owner can't sign", notOwner.status >= 400, notOwner);
+
+    const markSign = recorded.length;
+    const g = await rpc("autopilot_grant", { ...args, p_evidence: ev }, owner.jwt);
+    check("signing returns the grant with its record and seal", g.status === 200 && !!g.data?.record && /^[0-9a-f]{64}$/.test(g.data?.seal ?? ""), g);
+    const rid = g.data?.record as string;
+    const mine = await rest(`signing_records?id=eq.${rid}&select=*`, { jwt: owner.jwt });
+    const r = mine.data?.[0];
+    check("the owner reads it: the account, the name typed, the sentence agreed to, the version, the scope and caps",
+      r?.kind === "autopilot_signed" && r.user_id === owner.id && r.email === owner.email.toLowerCase() && r.signer_name === "Mei Chen" && /authority to sign for this business/.test(r.statement ?? "")
+        && r.version === ver && r.terms?.scope?.forms?.[0] === "e2e-form" && Number(r.terms?.cap_monthly) === 500 && /Z$/.test(r.at ?? ""), mine);
+    check("with each step the screen reported, and nothing the app doesn't send", r?.client?.box_ticked_at === ev.box_ticked_at && r.client.pressed_by_person === true && !("junk" in r.client), r?.client);
+    const peek = await rest(`signing_records?workspace_id=eq.${ws}&select=id`, { jwt: helper.jwt });
+    check("a member who isn't an owner doesn't read it", peek.status === 200 && (peek.data?.length ?? 0) === 0, peek);
+    const edit = await rest(`signing_records?id=eq.${rid}`, { method: "PATCH", jwt: owner.jwt, body: { signer_name: "Someone Else" }, prefer: "return=representation" });
+    const del = await rest(`signing_records?id=eq.${rid}`, { method: "DELETE", jwt: owner.jwt, prefer: "return=representation" });
+    const [still] = await sql`select signer_name, seal from public.signing_records where id = ${rid}`;
+    check("the owner can't change or delete it through the API", edit.status >= 400 && del.status >= 400 && still?.signer_name === "Mei Chen" && still.seal === g.data?.seal, { edit, del });
+    const forged = await rest("signing_records", { method: "POST", jwt: owner.jwt, body: { id: crypto.randomUUID(), kind: "autopilot_signed", workspace_id: ws, at: "x", seal: "0".repeat(64) } });
+    check("or write one", forged.status >= 400, forged);
+    const v = await rpc("signing_record_verify", { p_id: rid }, owner.jwt);
+    check("it matches its seal and its place in the chain", v.status === 200 && v.data?.intact === true && v.data?.chained === true, v);
+    const vOther = await rpc("signing_record_verify", { p_id: rid }, helper.jwt);
+    check("a member can't check a record that isn't theirs to read", vOther.status >= 400, vOther);
+
+    // the copy by email, at once
+    const sent = await call("team", { action: "signing_receipt", workspace_id: ws }, { jwt: owner.jwt });
+    const mail = emails(markSign).filter((e) => (e.body.to ?? []).includes(owner.email) && /Autopilot is on/.test(String(e.body.subject)));
+    check("the record and its seal are emailed to the owner at once", sent.status === 200 && mail.length === 1 && String(mail[0].body.text).includes(g.data?.seal) && String(mail[0].body.text).includes("Mei Chen")
+      && /If you did not sign this/.test(String(mail[0].body.text)), { sent, n: mail.length });
+    const [rc] = await sql`select email, terms from public.signing_records where kind = 'receipt_sent' and ref = ${rid} and email = ${owner.email.toLowerCase()}`;
+    check("and the send is itself on the record", rc?.terms?.delivered === true && rc.terms.of_seal === g.data?.seal, rc);
+    const markAgain = recorded.length;
+    await call("team", { action: "signing_receipt", workspace_id: ws }, { jwt: owner.jwt });
+    check("asking again doesn't send it twice", emails(markAgain).filter((e) => (e.body.to ?? []).includes(owner.email) && /Autopilot is on/.test(String(e.body.subject))).length === 0);
+
+    // a page loaded before the change calls with ten arguments
+    const old = await rpc("autopilot_grant", args, owner.jwt);
+    const [oldRec] = old.data?.record ? await sql`select kind, client, statement from public.signing_records where id = ${old.data.record}` : [];
+    check("an older page still signs, and gets a record", old.status === 200 && oldRec?.kind === "autopilot_signed" && Object.keys(oldRec.client ?? {}).length === 0 && !!oldRec.statement, old);
+
+    // turning it off
+    const off = await rpc("autopilot_revoke", { p_ws: ws, p_why: "revoked in Settings" }, owner.jwt);
+    const [offRec] = await sql`select user_id, email, terms from public.signing_records where workspace_id = ${ws} and kind = 'autopilot_revoked' order by seq desc limit 1`;
+    check("turning it off is recorded: who and why", off.status === 200 && off.data?.revoked === true && offRec?.user_id === owner.id && offRec.terms?.why === "revoked in Settings", { off, offRec });
+    const [{ c: chain }] = await sql`select public.signing_chain_check() c`;
+    check("the whole chain checks out", chain?.broken?.length === 0 && chain.records >= 4, chain);
+    const [{ autonomy }] = await sql`select state -> 'controls' ->> 'autonomy' autonomy from public.workspaces where id = ${ws}`;
+    check("and the workspace is back to asking each time", autonomy !== "autopilot", autonomy);
+  });
+
   await scenario("h. account deletion", async () => {
     const r1 = await call("team", { action: "delete_account", confirm: "DELETE" }, { jwt: owner.jwt });
     check("refused while a paid plan is running", r1.status === 409 && r1.data?.error?.code === "subscription_active", r1);

@@ -1074,6 +1074,77 @@ prefill and the check were written apart and never run against each other on a w
 - Whole plans are walked, not single forms: `npm run test:sectors` makes ten accounts the way sign-up does and takes
   every licence she can take to approval, a confirmation and the decision. A new sector or city gets an account there.
 
+## 2026-12-03: an approved licence with nothing watching its expiry
+
+**What happened.** In the ten sector accounts, 69 licences reached the agency's approval and 7 got a renewal date.
+Most of the rest are one-time registrations, but 5 had a renewal rule the app couldn't date ("due on the 15th of the
+month your business started", "valid up to 10 years", "renewal fee $40"), and for those nothing was put anywhere: the
+licence would have lapsed with nobody told.
+
+**Why.** The rule "never make up a date" was kept by doing nothing. Not knowing the date was treated like there being
+no date.
+
+**Rules.**
+- When the agency says a licence renews and the date can't be counted from the approval, Odelia asks once for the
+  date printed on it (`src/finish.ts` scheduleRenewals, the `renew-date-` nudge). No date is invented and none is dropped.
+- `npm run test:sectors` fails if an approved licence that renews has neither a renewal on Deadlines nor that ask, and
+  prints every approved licence whose form has no renewal rule, as the list to read next.
+## 2026-12-03: "Save as PDF" opened a print dialog, and "Spreadsheet" was a CSV
+
+**What happened.** The license report's two buttons promised files. "Save as PDF" called the browser's print dialog,
+which leaves the person to find "Save as PDF" in it, does nothing inside another app's browser, and on a phone opens a
+share sheet. "Spreadsheet" downloaded a CSV, which Excel opens with every date as text and no header to filter by. The
+founder reported both as not working as intended, and the report as looking bad.
+
+**Why.** Printing was the cheap way to get Chinese into a PDF, and a CSV the cheap way to a "spreadsheet". Neither was
+ever opened the way a customer would open it: nothing clicked the buttons and looked at what came down.
+
+**Rules.**
+- A button that says download gives a file. The report is drawn as a PDF in the browser (`src/reportPdf.ts` on
+  `src/pdfDoc.ts`: real text, links, Chinese from the site's own font slices) and written as an .xlsx workbook
+  (`src/xlsx.ts`: numbers, dates, links, a frozen filtered header). The print dialog is only the fallback when the
+  Chinese font can't be fetched, never a PDF with holes in it.
+- Every file Placetta makes is opened by a test the way a reader opens it: `npm run test:documents` reads the PDF's
+  text and links back out with pdf.js, unzips the workbook and checks its parts, in English, Chinese and both.
+- The screen and the file are one design: the same words (`reportLede`, `REPORT_NOTES`, `STATUS_SHORT` in
+  `src/report.ts`) and the same layout, so a change to one is a change to both.
+
+## 2026-12-03: an Autopilot signature we could not have proved
+
+**What happened.** The founder asked what Placetta would show if a customer said "I never turned that on". The grant
+row held the name, time, IP and browser, but any server code could edit it, deleting the workspace deleted it, nothing
+recorded the sentence the owner agreed to or the steps they took, and the customer had nothing in their own inbox.
+
+**Why.** The grant was built as a permission (what may Odelia file), not as evidence (what can be shown later). The
+two have different lifetimes: a permission ends when it's revoked or the workspace goes; evidence has to outlive both.
+
+**Rules.**
+- Anything a customer signs writes a signing record in the same transaction (`signing_records`, migration
+  20261203090000): the account and its verified email, how they were signed in, the database's time, IP and browser,
+  the exact sentence in the language they read it in, what they authorized, each step their screen reported, and a
+  seal chained to the record before it. No update, delete or truncate, for anyone; no foreign keys, so it outlives the
+  workspace and the account.
+- The signer and every owner get the record and its seal by email at once (`_shared/signing_receipt.ts`), and each send
+  is itself on the record. A copy outside Placetta is what makes the seal mean something.
+- The words a person agrees to are written once (`AUTOPILOT_STATEMENT` in `src/autopilot.ts`) and the database keeps
+  the same words; `npm run test:documents` fails if they drift.
+
+## 2026-12-03: the types passed here and failed in CI, so the signing record didn't deploy
+
+**What happened.** The push that added signing records and the new report failed CI's "Types" step in under a minute
+(`src/pdfDoc.ts`: constructor parameter properties, which `erasableSyntaxOnly` forbids). The site deployed; the
+database migration and the server functions did not, because they deploy only after CI passes.
+
+**Why.** The types were checked here with `npx tsc --noEmit -p .`, which reads a different config from CI's
+`npx tsc -b`. It is the same mistake as running the function tests with `--no-check` (above): a check that isn't CI's
+check says nothing about CI.
+
+**Rules.**
+- The type check that decides a push is `npx tsc -b`, CI's own command. No other invocation counts.
+- Before a push that touches more than copy, run every command in `.github/workflows/ci.yml`'s app job, not the ones
+  that seem related.
+- After a push, read `gh run list` until CI is green and "Deploy server functions" says success; a failed CI means
+  the server side is still the old one, whatever the site shows.
 ## 2026-12-03: I stopped at 8.5 and asked, when the bar is 9.5
 
 **What happened.** The founder asked for a dashboard that gives the customer one thing to do at a time. I changed Home,

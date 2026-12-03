@@ -46,7 +46,18 @@ export type AutopilotScope = { stores: string[]; agencies: string[]; forms: stri
 export type AutopilotGrant = {
   id: string; by: string; title?: string; at: string; expires: string; ip?: string; version: string;
   scope: AutopilotScope; capFiling: number; capMonth: number; sig: "typed" | "drawn"; revokedAt?: string;
+  /** the signing record the database wrote with the grant (src/signingRecord.ts), and its seal */
+  record?: string; seal?: string;
 };
+/** The sentence beside the box an owner ticks to sign. The database keeps the same words on the signing record
+ *  (autopilot_statement in migration 20261203090000): change both together (npm run test:documents checks). */
+export const AUTOPILOT_STATEMENT: Bi = B(
+  "I've read and agree to the Autopilot section of the Filing Authorization, and I have authority to sign for this business.",
+  "我已阅读并同意《申报授权书》中的“自动驾驶”部分，并有权代表本企业签署。");
+/** What the sheet says the owner authorizes, above the scope (autopilot_authorization_text in the same migration). */
+export const AUTOPILOT_AUTHORIZES: Bi = B(
+  "You authorize Placetta to prepare and submit, for your business, the filings in the scope below, each only after it passes every automated check. Declarations the law makes yours, forms that need a handwritten signature, and payments on an agency's site stay with you.",
+  "您授权快哉代表您的企业，准备并提交下方范围内的申报，每项都会先通过全部自动核对。法律要求由您本人签署的声明、需要手写签名的表格和机构网站上的付款，仍由您完成。");
 /** Filings made under Autopilot this month, for the monthly cap the app shows (the database counts its own). */
 export type AutopilotUse = { app: string; fee: number; at: string; grant: string };
 
