@@ -36,7 +36,7 @@ const { UnauthorizedError } = await import(`${SDK}/client/auth.js`) as { Unautho
 import { type Deps, handle, sha256, type Token } from "./logic.ts";
 import { type Grant, s256 } from "./oauth.ts";
 // @ts-types="./tools.d.ts"
-import { checkArgs, getPrompt, listResources, page, PROMPTS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS } from "./tools.js";
+import { checkArgs, getPrompt, listResources, page, PROMPTS, PUBLIC_TOOLS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS } from "./tools.js";
 
 const WS = "11111111-1111-4111-8111-111111111111", OTHER = "22222222-2222-4222-8222-222222222222", OWNER = "33333333-3333-4333-8333-333333333333";
 const STATE = {
@@ -116,7 +116,7 @@ function serve(db: ReturnType<typeof database>) {
       { filing_id: FILING, at: "2026-10-20T12:00:00Z", kind: "agency", status: "in_review", title: { en: "The agency's lookup shows it under review" }, source: "agency_page", confidence: 0.9, url: "https://a810-dobnow.nyc.gov/" },
     ] : []; },
     async audit(a) { db.audit.push({ tool: a.tool, decision: a.decision }); },
-    tools: TOOLS, run: runMcpTool, isToolError: (e) => e instanceof ToolError, check: checkArgs, today: () => "2026-10-23", origins: [],
+    tools: TOOLS, public: PUBLIC_TOOLS, run: runMcpTool, isToolError: (e) => e instanceof ToolError, check: checkArgs, today: () => "2026-10-23", origins: [],
     x: { page, RESOURCE_TEMPLATES, listResources, resourceScope, readResource, PROMPTS, getPrompt },
     get oauth() { return { base, consent: "https://app.placetta.test/app/", limit: () => Promise.resolve(true), register: db.register, client: db.client, exchange: db.exchange, refresh: db.refresh }; },
   };
@@ -157,19 +157,32 @@ function provider(db: ReturnType<typeof database>, redirect: string) {
 Deno.test("an MCP client signs in with OAuth and reads everything a Placetta workspace offers (official SDK, real HTTP)", async () => {
   const db = database(), srv = serve(db);
   try {
-    // 1. no token: 401, pointing at the protected resource metadata
-    const bare = await fetch(srv.base, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "x", version: "1" } } }) });
+    // 1. no token: the server answers (lazy authentication); a tool that reads the person's stores is a 401 pointing
+    //    at the protected resource metadata
+    const raw = (body: unknown) => fetch(srv.base, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" }, body: JSON.stringify(body) });
+    const hello = await raw({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "t", version: "1" } } });
+    await hello.body?.cancel();
+    assertEquals(hello.status, 200);
+    const bare = await raw({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "compliance_status", arguments: {} } });
     await bare.body?.cancel();
     assertEquals(bare.status, 401);
     assert(new RegExp(`resource_metadata="${srv.base}/.well-known/oauth-protected-resource"`).test(bare.headers.get("www-authenticate") ?? ""), bare.headers.get("www-authenticate") ?? "");
 
-    // 2 to 4. the SDK discovers, registers and starts sign-in; it stops at the redirect, as a real client does
+    // 2 to 4. the SDK connects and uses the public tools with no sign-in; the first tool that needs the person's
+    //    stores makes it discover, register and start sign-in, where it stops at the redirect, as a real client does
     const redirect = "http://127.0.0.1:33418/callback";
     const { p, s } = provider(db, redirect);
     const first = new StreamableHTTPClientTransport(new URL(srv.base), { authProvider: p });
     const c1 = new Client({ name: "inspector-test", version: "1.0.0" });
+    await c1.connect(first);
+    assertEquals((await c1.listTools()).tools.length, 12, "every tool is listed before sign-in");
+    const open = await c1.callTool({ name: "plan_preview", arguments: { business: "bubble tea shop", place: "Flushing, NY" } });
+    assert(!open.isError && ((open.structuredContent as { permits: unknown[] }).permits.length > 0), "a public tool answers with no sign-in");
+    const link = await c1.callTool({ name: "start_plan", arguments: { business: "bubble tea shop", place: "Flushing, NY" } });
+    assert(String((link.structuredContent as { start_url: string }).start_url).startsWith("https://www.placetta.com/app/?line="), "and gives the person a link to start");
+    assert(!s.info, "nothing was registered and no one was asked to sign in for that");
     let stopped = false;
-    try { await c1.connect(first); } catch (e) { stopped = e instanceof UnauthorizedError; }
+    try { await c1.callTool({ name: "compliance_status", arguments: {} }); } catch (e) { stopped = e instanceof UnauthorizedError; }
     assert(stopped, "the client stops for the person to sign in");
     assert(String(s.info?.client_id ?? "").startsWith("mcpc_"), "it registered itself (RFC 7591)");
     assertEquals([s.consent!.redirect_uri, s.consent!.resource.replace(/\/+$/, ""), s.consent!.iss], [redirect, srv.base, srv.base], "a loopback redirect, the resource bound, and the issuer");
@@ -190,7 +203,7 @@ Deno.test("an MCP client signs in with OAuth and reads everything a Placetta wor
 
     type Tool = { name: string; annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean }; outputSchema?: unknown };
     const tools = (await client.listTools()).tools as Tool[];
-    assertEquals(tools.map((t) => t.name).sort(), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "regulated_license", "status_timeline", "store_readiness", "upcoming_deadlines", "visa_routes"]);
+    assertEquals(tools.map((t) => t.name).sort(), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "pricing", "regulated_license", "start_plan", "status_timeline", "store_readiness", "upcoming_deadlines", "visa_routes"]);
     assert(tools.every((t) => t.annotations?.readOnlyHint === true && t.annotations?.destructiveHint === false && !!t.outputSchema), "every tool is read only, with an output schema");
     const call = async (name: string, args: Record<string, unknown> = {}) => {
       const r = await client.callTool({ name, arguments: args });

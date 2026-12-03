@@ -33,8 +33,11 @@ submission is the step that lists Placetta; the Verified label is a separate, la
 
 1. **Connection:** one URL for everyone, `https://<ref>.supabase.co/functions/v1/mcp` (or `MCP_PUBLIC_URL` if it moves to
    a placetta.com address). Not "users connect to different URLs": the workspace comes from the sign-in, not the address.
-2. **Tools:** synced from the server: 8 tools, all read only (`compliance_status`, `upcoming_deadlines`,
-   `store_readiness`, `plan_preview`, `filing_status`, `status_timeline`, `appeals`, `inspections`), 5 prompts
+2. **Tools:** synced from the server: 12 tools, all read only (`compliance_status`, `upcoming_deadlines`,
+   `store_readiness`, `plan_preview`, `visa_routes`, `regulated_license`, `pricing`, `start_plan`, `filing_status`,
+   `status_timeline`, `appeals`, `inspections`). Five need no sign-in (`plan_preview`, `visa_routes`,
+   `regulated_license`, `pricing`, `start_plan`): the server uses lazy authentication, so the person signs in only
+   when a tool reads their own stores. 5 prompts
    (`renewal_checklist`, `weekly_brief`, `opening_readiness`, `appeal_deadlines`, `inspection_prep`), 5 resources and
    3 resource templates. Nothing flagged: every tool has a title and annotations.
 3. **Listing:**

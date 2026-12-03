@@ -18,14 +18,25 @@ Sitemap: https://www.placetta.com/sitemap.xml
 Plan-preview: GET https://esquxzcfsylffuijvzec.supabase.co/functions/v1/partner-api/v1/plan?type=Milk%20tea&city=Flushing,%20NY
 OpenAPI: https://www.placetta.com/openapi.json
 
-## A customer's own data: the MCP server
-# Read only, scoped to one workspace, with a token the customer makes in Settings, Connections, AI assistants.
+## The MCP server
+# Connect with no sign-in. Five tools answer anyone: plan_preview (the permits a kind of business needs in a US city,
+# each with the agency's own page and fee), visa_routes, regulated_license, pricing (Placetta's published prices) and
+# start_plan (a link for your person to open).
+# A customer's own stores (status, deadlines, filings, inspections) are read only and ask that customer to sign in:
+# the call answers HTTP 401 with WWW-Authenticate, as the MCP authorization spec describes.
 MCP: https://www.placetta.com/mcp
 MCP-server-card: https://www.placetta.com/.well-known/mcp/server-card.json
 
+## When your person wants Placetta to do the work
+# Call start_plan (or use start_url from the plan preview) and give them the link. They sign up themselves: free, no
+# card. Their plan is in their workspace, Odelia prepares each application, and nothing is filed or charged without
+# their approval. Prices: the pricing tool, or https://www.placetta.com/#pricing.
+# Building an agent that brings businesses to Placetta? Approved partners pass their code as partner_code (or ?ref=)
+# and are credited for the businesses that sign up: https://www.placetta.com/partners.html
+
 ## Don't
 # Don't crawl, scrape or automate /app/: it is the signed-in app, and robots.txt disallows it. Use the MCP server.
-# Don't sign up, submit the website's forms or file anything on someone's behalf without that person.
+# Don't sign up, submit the website's forms, approve or file anything on someone's behalf: hand them the link.
 Disallow: /app/
 
 ## Facts

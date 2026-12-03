@@ -1,13 +1,13 @@
 {
   "version": "1.0",
-  "description": "Placetta's MCP server: read-only compliance status, deadlines, store readiness, permit plans and filings for a customer's own stores. It needs a workspace token; there is no anonymous access.",
+  "description": "Placetta's MCP server. Without signing in: permit plans for a US city, visa routes, regulated licenses, Placetta's prices and a start link for the person. Signed in: read-only compliance status, deadlines, store readiness and filings for a customer's own stores.",
   "servers": [
     {
       "name": "com.placetta/placetta",
       "title": "Placetta",
       "transport": "streamable-http",
       "url": "https://www.placetta.com/mcp",
-      "authentication": { "type": "bearer", "required": true, "tokenPrefix": "plc_mcp_" },
+      "authentication": { "type": "oauth2", "required": false, "publicTools": ["plan_preview", "visa_routes", "regulated_license", "pricing", "start_plan"], "bearerTokenPrefix": "plc_mcp_" },
       "serverCard": "https://www.placetta.com/.well-known/mcp/server-card.json"
     }
   ],

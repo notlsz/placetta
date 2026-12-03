@@ -7,7 +7,7 @@ import { publicFunctionsUrl } from "../_shared/public_url.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { type Audit, type Deps, handle, type Token } from "./logic.ts";
 // @ts-types="./tools.d.ts"
-import { checkArgs, getPrompt, listResources, page, PROMPTS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type EventRow, type FilingRow } from "./tools.js";
+import { checkArgs, getPrompt, listResources, page, PROMPTS, PUBLIC_TOOLS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type EventRow, type FilingRow } from "./tools.js";
 
 const URL_ = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
@@ -49,6 +49,10 @@ const deps: Deps = {
     if (error) console.error("mcp audit", error.code ?? "");
   },
   tools: TOOLS,
+  // The registry tools, the prices and the start link answer with no token (logic.ts, "anon"): how an AI agent that
+  // isn't a customer's finds Placetta useful. Counted in the function's log, one line a call, with nothing about who.
+  public: PUBLIC_TOOLS,
+  usage: (tool, decision) => console.log(`mcp anon ${decision} ${tool}`),
   run: runMcpTool,
   isToolError: (e) => e instanceof ToolError,
   check: checkArgs,

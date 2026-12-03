@@ -19,6 +19,8 @@ export type McpExtras = {
   getPrompt(name: string, args: Record<string, unknown>, ctx: McpCtx): { description: string; messages: unknown[] };
 };
 export declare const TOOLS: McpToolDef[];
+/** Tools anyone may call without a token: they read Placetta's registry and price list, never a workspace. */
+export declare const PUBLIC_TOOLS: ReadonlySet<string>;
 export declare const SCOPES: Scope[];
 export declare class ToolError extends Error { code: string; constructor(message: string, code?: string) }
 export declare function runMcpTool(name: string, args: Record<string, unknown>, ctx: McpCtx): unknown;

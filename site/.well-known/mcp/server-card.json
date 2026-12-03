@@ -3,22 +3,26 @@
   "protocolVersion": "2026-07-28",
   "supportedProtocolVersions": ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"],
   "serverInfo": { "name": "placetta", "title": "Placetta", "version": "1.0.0" },
-  "description": "Read-only compliance status, deadlines, store readiness, permit plans and filings for your stores, in English and Chinese.",
+  "description": "Without signing in: the permits a business needs in a US city (each with its official source and fee), visa routes, regulated licenses, Placetta's prices, and a link for the person to start. Signed in: read-only compliance status, deadlines, store readiness and filings for the customer's own stores. English and Chinese.",
   "websiteUrl": "https://www.placetta.com/",
   "documentationUrl": "https://www.placetta.com/help/",
   "iconUrl": "https://www.placetta.com/icon-512.png",
   "transport": { "type": "streamable-http", "url": "https://www.placetta.com/mcp" },
   "authentication": {
-    "required": true,
-    "schemes": ["bearer"],
-    "description": "A workspace token (plc_mcp_...), made by an owner or admin in Placetta, Settings, Connections, AI assistants. Read only, scoped to one workspace, revocable."
+    "required": false,
+    "schemes": ["none", "oauth2", "bearer"],
+    "description": "No sign-in for plan_preview, visa_routes, regulated_license, pricing and start_plan. Every other tool reads a customer's own stores: calling one without a token answers HTTP 401 with WWW-Authenticate (OAuth 2.1, PKCE), or send a workspace token (plc_mcp_...) made by an owner or admin in Placetta, Settings, Connections, AI assistants. Read only, scoped to one workspace, revocable."
   },
   "capabilities": { "tools": { "listChanged": false }, "resources": { "subscribe": false, "listChanged": false }, "prompts": { "listChanged": false } },
   "tools": [
     { "name": "compliance_status", "title": "Compliance status", "description": "Each store's licenses and permits by status, with the open items and their next step.", "annotations": { "readOnlyHint": true } },
     { "name": "upcoming_deadlines", "title": "Upcoming deadlines", "description": "Deadlines in the next 1 to 365 days (default 60), soonest first.", "annotations": { "readOnlyHint": true } },
     { "name": "store_readiness", "title": "Store readiness", "description": "Ready-to-open or inspection-ready score per store, with its parts.", "annotations": { "readOnlyHint": true } },
-    { "name": "plan_preview", "title": "Plan preview", "description": "The permits a kind of business needs in a US city, from Placetta's registry, each with its source.", "annotations": { "readOnlyHint": true } },
+    { "name": "plan_preview", "title": "Plan preview", "description": "The permits a kind of business needs in a US city, from Placetta's registry, each with its source. No sign-in.", "annotations": { "readOnlyHint": true } },
+    { "name": "visa_routes", "title": "Visa routes", "description": "Work or visitor visa routes for a country, each quoted from the government's own page. No sign-in.", "annotations": { "readOnlyHint": true } },
+    { "name": "regulated_license", "title": "Regulated licenses", "description": "Whether a business needs a high-cost regulated license, quoted from the regulation. No sign-in.", "annotations": { "readOnlyHint": true } },
+    { "name": "pricing", "title": "Placetta's prices", "description": "Placetta's published prices, as on its website. No sign-in.", "annotations": { "readOnlyHint": true } },
+    { "name": "start_plan", "title": "Start with Placetta", "description": "A link the person opens to start: free, no card, nothing filed or charged without their approval. Creates nothing. No sign-in.", "annotations": { "readOnlyHint": true } },
     { "name": "filing_status", "title": "Filing status", "description": "Filings the team submits: status, confirmation number, dates.", "annotations": { "readOnlyHint": true } }
   ],
   "prompts": [

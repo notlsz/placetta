@@ -82,6 +82,11 @@ group("llms.txt and llms-full.txt match the real coverage", () => {
   const off = links.filter(u => !u.startsWith(ORIGIN + "/")), missing = links.filter(u => u.startsWith(ORIGIN) && !/\.(txt|json)$/.test(u) && !/\/(feed|rss)\.xml$/.test(u) && !existsSync(fileFor(u.replace(/\.md$/, ".html"))));   // .md copies and the feeds are made at build (scripts/agent-ready.mjs) from pages that must exist
   check("llms.txt links are on the origin", !off.length, off.slice(0, 3));
   check("llms.txt links all resolve", !missing.length, missing.slice(0, 3));
+  // What an AI agent is told Placetta costs (the MCP server's pricing tool) is the landing page's own price table.
+  const prices = read("src/publishedPrices.ts"), tiers = [...read("site/landing.js").matchAll(/\{l:\["([^"]+)","[^"]+"\],v:\["([^"]+)","[^"]+"\],u:\["([^"]*)",/g)].map(m => [m[1], m[2] + m[3]]);
+  check("the landing page's price table was read", tiers.length >= 4 && tiers.some(x => x[1] === "Free"), JSON.stringify(tiers));
+  check("the prices agents are told are the landing page's, row for row", tiers.every(([name, price]) => prices.includes(JSON.stringify(name)) && prices.includes(JSON.stringify(price))) && (prices.match(/"name": \[/g) || []).length === tiers.length, JSON.stringify(tiers));
+  check("llms.txt and agents.txt say which MCP tools need no sign-in", /No sign-in for permit plans/.test(t) && /start_plan/.test(read("site/agents.txt")) && /"required": false/.test(read("site/.well-known/mcp/server-card.json")));
   check("llms.txt links About, editorial policy and pricing", t.includes("/about.html") && t.includes("/editorial.html") && t.includes("## Pricing"));
   check("llms-full.txt has the guides", full.split("\n### ").length > 100);
 });

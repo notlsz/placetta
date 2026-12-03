@@ -189,6 +189,9 @@ const mainland = (() => { try { return /^Asia\/(Shanghai|Chongqing|Chungking|Har
 function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; note?: string }) {
   const L = (x: Bi) => x[lang];
   const [hand] = useState(readHandoff);
+  // the line someone arrived with (a partner's plan box, or a link an AI assistant gave them: ?line=): say their plan
+  // is waiting, so the sign-in screen isn't the first thing that forgets what they came for
+  const [came] = useState(() => (hand ? "" : embedLine()));
   const [email, setEmail] = useState(hand?.email ?? "");
   const [step, setStep] = useState<"email" | "password" | "code" | "confirm" | "phone" | "phonecode" | "reset">("email");
   const [cc, setCc] = useState("+1");
@@ -301,7 +304,8 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
     : step === "reset" ? L(B("Check your email.", "请查收邮件。"))
     : step === "password" ? (mode === "create" ? L(B("Create your password.", "设置密码。")) : L(B("Enter your password.", "输入密码。")))
     : start ? L(B("Your plan from Odelia is one step away.", "Odelia 发给您的计划只差一步。"))
-    : hand ? L(B("Save your license plan.", "保存您的执照计划。")) : L(B("Sign in to Placetta.", "登录快哉。"));
+    : hand ? L(B("Save your license plan.", "保存您的执照计划。"))
+    : came ? L(B("Your permit plan is one step away.", "您的许可计划只差一步。")) : L(B("Sign in to Placetta.", "登录快哉。"));
   const startPlace = start ? (lang === "zh" ? start.place_zh || start.place : start.place) : "";
   const sub = step === "phone" ? L(B("Log in or sign up with your phone number. No password needed.", "用手机号登录或注册，无需密码。"))
     : step === "phonecode" ? L(B(`We texted a 6-digit code to ${cc} ${phone}.`, `6 位验证码已发送至 ${cc} ${phone}。`))
@@ -311,6 +315,7 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
     : step === "password" ? null
     : start ? L(B(`Sign in or create an account to open it: ${start.permits ?? 0} permits for ${start.what} in ${startPlace}, in order.`, `登录或创建账户即可打开：${startPlace}${start.what}需要的 ${start.permits ?? 0} 项许可，已按顺序排好。`))
     : hand ? L(B("Confirm your email to keep it. Odelia starts on your first application right after.", "确认邮箱即可保存。随后 Odelia 就开始填写第一份申请。"))
+    : came ? L(B(`Sign in or create an account to open it: ${came}. Free, no card.`, `登录或创建账户即可打开：${came}。免费，无需绑卡。`))
     : L(B("New or invited? Sign in with your work email.", "新用户或受邀成员，请用工作邮箱登录。"));
   return (
     <div className="gate-card">
