@@ -1300,3 +1300,17 @@ screenshot beside theirs, never from the diff.
 Same day, again: after the composition pass I scored Home 9.5 and the rest 9. Asked to score against Anthropic and
 OpenAI, the honest numbers were 7.5 overall and 6 for By store. I had scored against where the pages started. A score
 is always against theirs, screen by screen, with what holds each one back written beside it.
+
+## 2026-12-03: Too many pushes in a day, and Vercel stopped deploying
+
+**What happened.** The sixth dashboard pass passed CI and never went live: Vercel answered "Deployment rate limited,
+retry in 24 hours". Through the day I had pushed each pass to `main` and, every time, to the branch
+`home/one-step-at-a-time` as well. Each push to `main` is a production build and each push to the branch is a preview
+build, so every pass cost two, on top of the builds another session was triggering.
+
+**Why.** I treated a push as free. On the plan the project is on, builds per day are counted.
+
+**Rule.** One push to `main` per finished pass, after the checks, and no second push of the same commit to a side
+branch. Fix-ups that are not needed live (docs, a table's blank line) wait for the next pass's push. After a push,
+read the Vercel status as well as CI; "failure" with a rate limit means the site is still the previous commit, so
+say so and retry after the window.
