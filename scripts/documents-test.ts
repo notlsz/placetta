@@ -176,5 +176,50 @@ section("Signing record");
   }
 }
 
+/* Uploads (2026-12-03): a file named in Chinese could not be uploaded to Documents ("Invalid key"), and a Chinese
+   PDF dropped on Business facts was read as having no words. Two causes, each held here. */
+section("uploads: a file's name never reaches the storage key as anything but ASCII");
+{
+  const { storageName } = await import("../src/storageKey");
+  // Supabase Storage's own rule for a key (storage-api, isValidKey): ASCII word characters and these marks only
+  const supabaseTakes = (k: string) => /^(\w|\/|!|-|\.|\*|'|\(|\)| |&|\$|@|=|;|:|\+|,|\?)*$/.test(k) && !/[^\x00-\x7f]/.test(k);
+  const names = ["Placetta-客户介绍-v101.pdf", "营业执照.pdf", "合同.pdf", "報告（最終版）.PDF", "résumé final.pdf", "Lease (signed) v2.pdf", "Form SS-4, filled, version 4.pdf", "😀.png", "ملف.pdf", "領収書　２０２６.jpeg",
+    "noext", ".hidden", "", "   ", "a/b\\c.pdf", "../../etc/passwd", "x".repeat(400) + ".pdf", "файл.docx", "name.with.dots.tar.gz", "weird.ext!@#", "tab\tname\n.pdf"];
+  const bad = names.filter(n => { const k = storageName(n); return !/^[A-Za-z0-9._-]+$/.test(k) || !supabaseTakes(`ws/uuid/${k}`) || !k.length || k.length > 100 || /^[._-]/.test(k) || k.includes(".."); });
+  ok(!bad.length, "every name becomes a key the storage takes: ASCII letters, digits, dot, dash and underscore, 1 to 100 long", bad.map(n => [n, storageName(n)]));
+  const k = storageName("Placetta-客户介绍-v101.pdf");
+  ok(/^Placetta-.*v101.*\.pdf$/.test(k), "the name from the founder's phone keeps its ASCII and its extension", k);
+  ok(storageName("lease.pdf") === "lease.pdf" && storageName("Form_SS-4.v2.PDF") === "Form_SS-4.v2.pdf", "a plain ASCII name is kept as it is, extension lowered");
+  ok(storageName("营业执照.pdf") !== storageName("合同.pdf") && storageName("合同.pdf") === storageName("合同.pdf"), "two Chinese names are two keys, and the same name is the same key", [storageName("营业执照.pdf"), storageName("合同.pdf")]);
+  ok(storageName("résumé.pdf").startsWith("resume") && storageName("报告.docx").endsWith(".docx") && storageName("😀.png").endsWith(".png"), "accents are folded, and the extension survives a name with no ASCII in it");
+  // no upload anywhere builds its key with a rule of its own that lets Chinese through (the old safeName did, on purpose)
+  const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === "node_modules" ? [] : walk(`${d}/${e.name}`)) : /\.(ts|tsx)$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  const uploaders = [...walk("src"), ...walk("supabase/functions")].filter(f => /\.storage\s*\.from\([^)]*\)\s*\.upload\(/.test(fs.readFileSync(f, "utf8")));
+  const loose = uploaders.filter(f => /一-鿿|\\u3400-\\u9fff|\\p\{L\}|\\p\{Script/.test(fs.readFileSync(f, "utf8").split("\n").filter(l => /path\b|safeName|safeFileName|storageName/.test(l) && /replace\(/.test(l)).join("\n")));
+  ok(uploaders.length >= 6 && !loose.length, "no file that uploads keeps non-ASCII characters in a key", loose);
+  const api = fs.readFileSync("src/cloud/api.ts", "utf8");
+  ok(!/throw err\("upload", up\.error\.message\)/.test(api) && /uploadFailed\(file\.name, up\.error\.message\)/.test(api), "a refused upload is told in plain words, never as the storage's raw answer with the key in it");
+}
+section("uploads: a Chinese PDF that names a standard character map is read");
+{
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const bytes = new Uint8Array(fs.readFileSync("scripts/fixtures/cjk-standard-cmap.pdf")), root = "node_modules/pdfjs-dist/";
+  const read = async (cmaps: boolean) => { const doc = await pdfjs.getDocument({ data: bytes.slice(), verbosity: 0, isEvalSupported: false, standardFontDataUrl: root + "standard_fonts/", ...(cmaps ? { cMapUrl: root + "cmaps/", cMapPacked: true } : {}) }).promise;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const c = await (await doc.getPage(1)).getTextContent(); return c.items.map((i: any) => i.str ?? "").join(" "); };
+  const without = await read(false), withMaps = await read(true);
+  ok(!/[一-鿿]/.test(without), "the fixture is the failing kind: without the maps pdf.js finds no Chinese in it", without);
+  ok(withMaps.includes("快哉客户介绍") && withMaps.includes("加州洛杉矶") && withMaps.includes("EIN: 12-3456789"), "with the maps, its Chinese and its English are both read", withMaps);
+  const render = fs.readFileSync("src/forms/render.ts", "utf8"), vite = fs.readFileSync("vite.config.ts", "utf8");
+  // pdf.js 6 closes a document through its loading task; the document itself has no destroy(), and calling it threw
+  const task = pdfjs.getDocument({ data: bytes.slice(), verbosity: 0 }), opened = await task.promise;
+  ok(typeof (opened as { destroy?: unknown }).destroy !== "function" ? !/void doc\.destroy\(/.test(render) && (render.match(/task\.destroy\?\.\(\)/g) ?? []).length === 2 : true, "the reader closes a PDF the way this pdf.js closes one (never doc.destroy(), which it doesn't have)");
+  await task.destroy();
+  ok(/cMapUrl: BASE \+ "cmaps\/"/.test(render) && /cMapPacked: true/.test(render) && (render.match(/getDocument\(\{ data: bytes\.slice\(\), \.\.\.OPEN \}\)/g) ?? []).length === 2, "the app opens every PDF with the maps");
+  ok(/\["wasm", "standard_fonts", "cmaps"\]/.test(vite) && fs.existsSync(root + "cmaps/UniGB-UCS2-H.bcmap") && fs.existsSync(root + "cmaps/Adobe-GB1-UCS2.bcmap"), "the build ships the maps next to the app");
+  const pages = fs.readFileSync("src/pages.tsx", "utf8");
+  ok(/if \(unread\.length\) upload\("", "", unread\);/.test(pages) && !/Add it under Documents/.test(pages), "a file Business facts can't read goes to Documents itself; the person is never told to take it there");
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

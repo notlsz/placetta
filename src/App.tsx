@@ -59,6 +59,8 @@ import { preflight } from "./smart";
 import type { RiskFlags } from "./risk";
 import { I, Menu, Modal } from "./ui";
 import { IdeasPage } from "./Ideas";
+import { LeadsPage } from "./Leads";
+import { leadsDue } from "./leadgen/leads";
 import * as api from "./cloud/api";
 import { fromRow, merge, napper, pollDelay, startFeed, type Pushed } from "./cloud/runFeed";
 import { DEFAULT_POLICY, decide, type Purchase } from "./spend.ts";
@@ -1458,6 +1460,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const waitingJobs = (view_.jobs ?? []).filter(j => j.status === "waiting" && !j.children?.length).length + queued.length;
   const permitsTab: PermitsTab = PERMITS_TABS.includes(sub as PermitsTab) ? (sub as PermitsTab) : "todo";
   const odeliaTab: OdeliaTab = ODELIA_TABS.includes(sub as OdeliaTab) ? (sub as OdeliaTab) : "chat";
+  const leadsDueN = view_.leads?.length ? leadsDue(view_, daysFromNow(0)).length : 0;
   const odelia = (
     <div className={"page odelia" + (odeliaTab === "chat" ? " chat" : "")}>
       {/* the title on every tab, chat too, so the page's top edge doesn't jump between pages (panels 4 to 6); a phone hides it on chat */}
@@ -1466,6 +1469,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         // Nov 2: two tabs, as Poke and Lindy keep a conversation and the work. Updates open from the bell (the sidebar's
         // top on a desktop, the top bar on a phone), Ideas and Playbooks from Work; each tab shows only while you're on it
         { id: "chat", label: t("nav_chat") }, { id: "work", label: t("nav_work"), count: waitingJobs },
+        // Leads once she has found one (the number: what is due today), or while you're on it
+        ...(odeliaTab === "leads" || view_.leads?.length ? [{ id: "leads", label: t("nav_leads"), count: leadsDueN }] : []),
         ...(odeliaTab === "ideas" ? [{ id: "ideas", label: t("nav_ideas") }] : []),
         ...(odeliaTab === "playbooks" ? [{ id: "playbooks", label: t("nav_playbooks") }] : []),
         ...(odeliaTab === "updates" ? [{ id: "updates", label: t("nav_updates"), count: unread }] : []),
@@ -1475,6 +1480,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       {odeliaTab === "playbooks" && <PlaybooksPage />}
       {odeliaTab === "updates" && <UpdatesPage />}
       {odeliaTab === "ideas" && <IdeasPage />}
+      {odeliaTab === "leads" && <LeadsPage />}
     </div>
   );
   const page = {

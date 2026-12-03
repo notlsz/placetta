@@ -3,9 +3,10 @@
 The founder, 2026-12-03: "make it so she is able to work on her own to test and fix flows on her own without me asking".
 Two things run every night:
 
-1. **The walk** (`.github/workflows/flows-nightly.yml`, 07:43 UTC): fourteen test accounts made the way sign-up makes
-   one (ten sectors in the United States; one each in Hong Kong, Macau, Shenzhen and Shanghai, made from the line a
-   person types, in English, Simplified and Traditional Chinese), each plan taken to the agency's decision
+1. **The walk** (`.github/workflows/flows-nightly.yml`, 07:43 UTC): seventeen test accounts made the way sign-up makes
+   one (ten sectors in the United States; one each in Hong Kong, Macau, Shenzhen, Shanghai and Wuhan, and in two
+   countries the registry holds nothing for, Iceland and South Korea, made from the line a person types, in English,
+   Simplified and Traditional Chinese), each plan taken to the agency's decision
    (`npm run test:sectors`); sign-up itself in a real browser for those four places, typed into the first screen at
    375, 768 and 1280 in English and Chinese, on to Home and Licenses (`npm run test:abroad`, on the preview build:
    the whole app with its backend in the browser, so sign-in needs no real account and nothing reaches production); every licence in the library from the question to
@@ -36,11 +37,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   English section answered "404" on 2026-12-03, last seen 2026-12-01). Answering 404 since 2026-12-01 and last seen
   in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
   PDF, Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
-- `npm run test:accuracy` is red on main (6 checks: the fail-closed sweep on `arc-building`, the two "120 days on"
-  checks, the aged-out seller's permit answer, the FDA renewal answer, 4 proof rows) and no CI job runs it. It was red
-  before this run and is not in the walk. Fix it, then put it in CI so it can't go red unseen again.
+- `npm run test:accuracy`: the 6 red checks are fixed (2026-12-03) and 38 hold. It still exits 1 on 14 "below target" lines of the gold cases (the employer-registration and MoCRA lines read on a newer address than the case names; Paris's two EU deforestation facts missing), so it is not in CI yet. Clear those, then add it.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
+- Every country works; about 140 are not verified (docs/WORLD.md). Widening the walk now also means: take a country
+  from the unclaimed four steps to its own forms, each read at its office (company, tax, the local licence, food), and
+  a country's work or visitor visa from the research job to a verified route. One a run, the ones customers open in
+  first (docs/growth/MARKETS.md). Also open: a bare Latin city abroad isn't read without its country.
 - Hong Kong, Macau, Shenzhen and Shanghai (in the walk since 2026-12-03), what the plans there still leave out:
   Hong Kong's plan has one food licence, the restaurant licence, for every food business (a takeaway counter needs a
   food factory licence and a bakery a bakery licence: both sentences are in the licence library, neither is in the
@@ -61,6 +64,34 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-03 (founder: "build an ai agent ... adjacent industries ... only metric is purchases"): Odelia finds
+  customers. The flow: `find_customers` (who meets this business's buyer first, ordered by what has sold), search and
+  open each business's own page, `save_leads` (a business, the fact, its page), `draft_message` with `lead_id` (waits
+  for the owner), follow-ups on dates, `update_lead` to won with the amount. `npm run test:leads` walks it (190
+  checks) and the nightly walk runs it. Limits: she finds leads with web search, so a search she can't run (an account
+  with research off) returns the plan and no leads; city permit lists are read through search, not a direct feed yet;
+  nothing proves it in use until a real business records a sale.
+- 2026-12-03: form lines are data now (`src/forms/lines.json`, typed by `lines.ts`). To change what a form asks or
+  where it goes: edit `research/lines/b*.json`, run `python3 scripts/build-lines.py`, commit both. CI fails when they
+  differ. The three Texas forms fixed by hand on the last nightly run are now in the research (b4.json).
+- 2026-12-04 (founder: "pulling up the exact document and starting to fill it after users tell her they want one ...
+  nobody wants to talk to another chatgpt"): the four starts on Home no longer open a chat. Get a visa, Trademark and
+  Renew each open a pick (`src/StartSheet.tsx`); the application exists the moment the person chooses, on the agency's
+  own form, filled from the records by `src/start.ts` with no model call, and opens on the lines still to give. Form
+  I-129 is in the library line by line (`src/forms/visa.ts`, Parts 1 to 5 read from USCIS's own copy) for H-1B, L-1 and
+  O-1. `npm run test:start` (89 checks) walks every work route in the library. Not done by this: the classification
+  supplements to I-129 (H, L, O and P) are a document Placetta prepares, not lines in the library yet; routes outside
+  those three open with the employer's lines and the route's official page, not the country's own form; nothing
+  fills USCIS's PDF itself yet.
+- 2026-12-03: sign-up asks less. Its last screen skips any of the three answers it already has (typed on the first screen, pasted or read from a document) and shows them as chips; a business that sells a service (salon, barber, gym, laundromat) gets two yes-or-no questions instead of six. Every process, its steps and its floor: docs/STEPS.md. `test:abroad` 24 of 24.
+- 2026-12-03 (founder: "visas for all countries worldwide, licenses across all jurisdictions, ... wuhan"): measured
+  first. 151 countries were planned as the United States, 200 could not start an account, a visa question about 138
+  came back "couldn't tell which country". Fixed at the root: every country is read, plans as itself with no US
+  filing, and a visa or licence anywhere is a job that starts at that government's own page. Not verified by this:
+  the 140 countries the registry holds nothing for (their steps claim nothing). Wuhan, Iceland and South Korea joined
+  the walk and the browser sign-ups (36 of 36). docs/WORLD.md. Another session answered the same request the same
+  afternoon (the visa library's country list and its job for an unverified country, 15 new sentences): merged, its
+  visa code kept, the two country lists made one. Pushed once, after the checks (Vercel's daily builds are counted).
 - 2026-12-03 (founder: "figure out bypass and test each"): the first screen sits behind sign-in, so nobody had typed
   a line into it. The way past is the preview build. `npm run test:abroad` signs up 24 times (four places, two
   languages, three widths) and reads Home and Licenses: 24 of 24. Three things only a browser showed, fixed: the

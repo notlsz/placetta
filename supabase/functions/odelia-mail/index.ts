@@ -30,6 +30,7 @@ import { wsTagOf } from "../_shared/carry.ts";
 import { agencyMail } from "./agency.ts";
 import { inboxTokenOf } from "../_shared/agent_inbox.ts";
 import { inboxRow } from "../_shared/agent_inbox_in.ts";
+import { storageName } from "../../../src/storageKey.ts";
 
 const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const admin = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false, autoRefreshToken: false } });
@@ -195,7 +196,7 @@ async function chaseReply(m: InMail, token: string): Promise<Record<string, unkn
   const ws = c.workspace_id, at = new Date().toISOString(), day = at.slice(0, 10), who = c.to_name ?? m.from;
   const saved: { id: string; name: string; path: string; size: number; mime: string }[] = [];
   for (const f of files) {
-    const path = `${ws}/email/${crypto.randomUUID()}/${f.name.replace(/\s+/g, "-").replace(/[^\w.\-\u3400-\u9fff]+/g, "_").slice(0, 120)}`;
+    const path = `${ws}/email/${crypto.randomUUID()}/${storageName(f.name)}`;
     const up = await admin.storage.from("documents").upload(path, new Blob([f.bytes as BlobPart], { type: f.mime }), { contentType: f.mime, upsert: false });
     if (up.error) continue;
     const { error } = await admin.from("documents").insert({ workspace_id: ws, app_id: c.app_id, name: f.name, path, size: f.bytes.length, mime: f.mime, source: "agent", uploaded_by: null });

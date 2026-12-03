@@ -51,6 +51,10 @@ export function renewalCycle(text: string | undefined): Cycle | null {
   if (m) { const n = num(m[1]); return n >= 2 && n <= 10 ? fixed(m[2], m[3], { years: n }) : null; }
   m = new RegExp(`^renew between ${MON} (\\d{1,2}) and ${MON} (\\d{1,2}) of every (even|odd)-numbered year$`).exec(s);
   if (m) return fixed(m[3], m[4], { parity: m[5] as "even" | "odd", opens: { month: MONTHS.indexOf(m[1].slice(0, 3)) + 1, day: Number(m[2]) } });
+  // the same rule as written in Chinese ("每逢偶数年 10 月 1 日至 12 月 31 日续期"): until 2026-12-03 only the English line
+  // was read, so a Chinese reader's renewal had no date
+  m = /^每逢(偶|奇)数年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日至\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日续期[。.]?$/.exec(s);
+  if (m) return { month: Number(m[4]), day: Number(m[5]), parity: m[1] === "偶" ? "even" : "odd", opens: { month: Number(m[2]), day: Number(m[3]) } };
 
   // a term from the approval, with words that only say so ("from the issue date", "with 4 hours of continuing education")
   if (/^(?:every year|every 12 months)(?:,? (?:one year )?from the (?:issue|first registration) date| from the date of issue|, through [a-z ]+|; renew online before it expires)?(?:[.;] the renewal notice comes \d+ days before)?$/.test(s)) return { months: 12 };

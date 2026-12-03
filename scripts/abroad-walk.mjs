@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* npm run test:abroad: sign-up in Hong Kong, Macau, Shenzhen and Shanghai, in a real browser.
+/* npm run test:abroad: sign-up in Hong Kong, Macau, Shenzhen, Shanghai and Wuhan, and in two countries the registry
+   holds nothing for, in a real browser.
 
    Why: on 2026-12-03 the four were made to work (docs/LESSONS.md, "nobody could start an account in Hong Kong, and
    Macau was Missouri") and checked by the walk's accounts, which call sign-up's own code. Nobody had typed the line
@@ -47,6 +48,12 @@ const CASES = [
   { place: "Shenzhen", lang: "zh", line: "在深圳开奶茶店", has: ["营业执照", "食品经营许可证", "深圳"], at: /深圳/ },
   { place: "Shanghai", lang: "en", line: "Restaurant in Shanghai", has: ["Company registration and business license", "Food business license", "Shanghai's one-stop portal"], at: /Shanghai/ },
   { place: "Shanghai", lang: "zh", line: "在上海开火锅店", has: ["营业执照", "食品经营许可证", "上海"], at: /上海/ },
+  { place: "Wuhan", lang: "en", line: "Coffee shop in Wuhan", has: ["Company registration and business license", "Food business license", "Wuhan's one-stop portal"], at: /Wuhan/ },
+  { place: "Wuhan", lang: "zh", line: "我想在武汉开火锅店", has: ["营业执照", "食品经营许可证", "武汉"], at: /武汉/ },
+  // two countries the registry holds nothing for, standing for the rest of the world: the plan names the steps there,
+  // claims none of them, and is never the United States' (until 2026-12-03 it was, with an IRS employer number)
+  { place: "Iceland", lang: "en", line: "Restaurant in Reykjavik, Iceland", has: ["Company or business registration", "Tax registration", "Food business licence or registration"], at: /Reykjavik|Iceland/, unread: true },
+  { place: "South Korea", lang: "zh", line: "在韩国首尔开奶茶店", has: ["公司或商业登记", "税务登记", "食品经营许可或登记"], at: /首尔|韩国|Seoul/, unread: true },
 ].filter(c => !ONLY || c.line.includes(ONLY) || c.place.includes(ONLY));
 const WIDTHS = [375, 768, 1280];
 /** Nothing from the United States belongs in a plan abroad. */
@@ -124,7 +131,9 @@ async function runCase(c, width) {
     for (let i = 0; i < 10 && !(await p.locator("#onb-legal").count()) && !(await p.locator("main.content h1").count()); i++) {
       if (await p.locator("#onb-q").count()) { await p.locator(".onb-act3 .sbtn.line").click(); await p.waitForTimeout(250); }
       else if (await p.locator("[data-plan-next]").count()) { await shot("2-plan"); await wide("the plan as it builds");
-        if (/Hong Kong, Hong Kong|Macau, Macau/.test(await p.locator("body").innerText())) problems.push("the plan says the place twice"); await p.locator("[data-plan-next]").click(); await p.waitForTimeout(250); }
+        if (/Hong Kong, Hong Kong|Macau, Macau/.test(await p.locator("body").innerText())) problems.push("the plan says the place twice");
+        // a plan in which nothing is confirmed states no opening date and offers confirming, not filling
+        if (c.unread && /Opening [A-Z][a-z]{2} \d|预计开业|In about \d+ weeks|约 \d+ 周|Fill my first application|填写第一份申请/.test(await p.locator("body").innerText())) problems.push("a plan with nothing confirmed states an opening date or offers to fill an application"); await p.locator("[data-plan-next]").click(); await p.waitForTimeout(250); }
       else await p.waitForTimeout(400);
     }
     if (await p.locator("#onb-legal").count()) { await p.locator(".onb-skipall").click().catch(() => p.click("form.onb button[type=submit]")); }
@@ -138,6 +147,7 @@ async function runCase(c, width) {
     // the first application Home offers is one Odelia takes, never one handed in at a counter
     const firstApp = /(?:Fill your first application: |填写您的第一份申请：)([^\n]+)/.exec(home)?.[1] ?? "";
     if (IN_PERSON.test(firstApp)) problems.push(`Home's first application is an in-person step: "${firstApp}"`);
+    if (c.unread && (firstApp || /Opening around|前后开业/.test(home) || !/Confirm your first step|核实您的第一步/.test(home))) problems.push("Home offers to fill an application, or states an opening date, for a plan with nothing confirmed");
     await p.goto(BASE + "permits");
     await appear("main.content h1", 15000);
     await p.waitForTimeout(800);

@@ -10,6 +10,10 @@ import { LOAD_TOOLS } from "../src/toolIntent";
 import { MAJOR_SOURCES } from "../src/licenses/major";
 import { VISA_SOURCES } from "../src/visas/routes";
 import { proofCurrent } from "../src/plan/ask";
+import { FORMS, formsFor, placesOf } from "../src/forms/registry";
+import { CITIES, COUNTRIES } from "../src/forms/world";
+import { VISAS } from "../src/visas/routes";
+import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 
 const src = (p: string) => readFileSync(p, "utf8");   // run from the repo root
 /** Odelia's tools, as live.ts and her memory declare them (the model sees exactly these names). */
@@ -96,6 +100,44 @@ for (const [file, re] of [["src/replay.ts", /^ {2}([a-z_]+): B\(/gm], ["src/serv
   const spent = [0, RUN_AMOUNT_CAP - 10, RUN_AMOUNT_CAP - 9.99, RUN_AMOUNT_CAP, ...Array.from({ length: 2000 }, () => Math.round(Math.random() * RUN_AMOUNT_CAP * 100) / 100)];
   const bad2 = spent.filter(sp => { const d = decideCall(policy("owner", { spent: sp } as Partial<RunPolicy>), pay, { amount: 10 }); return d.allow !== (sp + 10 <= RUN_AMOUNT_CAP); }).map(sp => `spent $${sp}`);
   holds(`${pay}: a run's purchases never pass $${RUN_AMOUNT_CAP}`, spent.length, bad2);
+}
+
+
+/* ---- The library itself (2026-12-03). Each of these was assumed and never written down; each is now checked over
+   every form, every city and every visa route. Two were false when first run: three proofs ran to 25, 26 and 27
+   words while the site says "under 25", and two filing addresses were http where the agency serves https. ---- */
+{
+  const words = (q: string) => q.trim().split(/\s+/).length, latin = (q: string) => !/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(q);
+  const today = new Date().toISOString().slice(0, 10), proved = FORMS.filter(f => f.proof);
+  const ids = FORMS.map(f => f.id);
+  holds("every form has its own id", ids.length, ids.filter((x, i) => ids.indexOf(x) !== i));
+  holds("every form has a title and an agency in both languages", FORMS.length, FORMS.filter(f => !f.title.en || !f.title.zh || !f.agency.en || !f.agency.zh).map(f => f.id));
+  // Los Angeles County's public health site answers on http only (https sends the reader back to http): the one host excused
+  const HTTP_ONLY = /^http:\/\/publichealth\.lacounty\.gov\//;
+  holds("every filing address and every source is https, unless the agency serves none", FORMS.length, FORMS.filter(f => (!/^https:\/\//.test(f.url) && !HTTP_ONLY.test(f.url)) || (f.proof && !/^https:\/\//.test(f.proof.read))).map(f => f.id));
+  holds("a proof in a language written in words is under 25 of them, as the site says", proved.filter(f => latin(f.proof!.quote)).length, proved.filter(f => latin(f.proof!.quote) && words(f.proof!.quote) >= 25).map(f => `${f.id} (${words(f.proof!.quote)})`));
+  // found 2026-12-03: two city building permits quoted Los Angeles County's page and linked the city's own
+  holds("a form cites the page its sentence was read on", proved.length, proved.filter(f => f.info && f.info !== f.proof!.read).map(f => f.id));
+  holds("a fee is unknown (null) or zero or more", FORMS.length, FORMS.filter(f => f.fee !== null && !(typeof f.fee === "number" && f.fee >= 0)).map(f => f.id));
+  holds("every proof was read on a real day, none in the future", proved.length, proved.filter(f => !/^\d{4}-\d\d-\d\d$/.test(f.proof!.checked ?? "") || f.proof!.checked! > today).map(f => `${f.id} ${f.proof!.checked}`));
+  holds("every city belongs to a country the library names", CITIES.length, CITIES.filter(c => !COUNTRIES.some(k => k.code === c.country)).map(c => c.en));
+  const codes = CITIES.map(c => c.code);
+  holds("every city has its own code", codes.length, codes.filter((x, i) => codes.indexOf(x) !== i));
+  const addr = (c: typeof CITIES[number]) => c.country === "US" ? `${c.en.replace(/,.*$/, "")}, ${c.state}` : `${c.en}, ${COUNTRIES.find(k => k.code === c.country)!.en}`;
+  holds("a city's name and country lead to that city", CITIES.length, CITIES.filter(c => !placesOf(addr(c)).includes(c.code)).map(c => c.en));
+  // Illinois and Israel are both "IL", California and Canada both "CA": the codes collide and the plans must not
+  const NEEDS = { food: true, employees: true, buildout: true, signage: true, newEntity: true, alcohol: true };
+  holds("no city's plan holds a form priced in another country's currency", CITIES.length, CITIES.filter(c => {
+    const want = c.country === "US" ? "USD" : COUNTRIES.find(k => k.code === c.country)!.currency;
+    return formsFor({ segment: "restaurant", where: addr(c), needs: NEEDS }).some(f => (f.currency ?? "USD") !== want && !(c.country !== "US" && f.currency === "EUR"));
+  }).map(c => c.en));
+  // one name, two cities: 奥克兰 is both Auckland and Oakland, and reads as Auckland. Known; a second pair fails here.
+  const names = new Map<string, Set<string>>();
+  for (const c of CITIES) for (const n of [c.en, c.zh, ...c.aliases]) names.set(n.toLowerCase(), (names.get(n.toLowerCase()) ?? new Set()).add(c.code));
+  holds("no two cities answer to one name, but for 奥克兰", names.size, [...names].filter(([n, v]) => v.size > 1 && n !== "奥克兰").map(([n, v]) => `${n}: ${[...v].join("/")}`));
+  holds("every visa route is for a country a person can name", VISAS.length, VISAS.filter(v => v.country !== "EU" && !ALL_COUNTRIES.some(c => c.code === v.country)).map(v => `${v.id} ${v.country}`));
+  const vids = VISAS.map(v => v.id);
+  holds("a route open only to some people names them, and is never also closed to them", VISAS.length, VISAS.filter(v => (v.only && !v.only.nationals.length) || (v.only && v.notFor && v.only.nationals.some(n => v.notFor!.includes(n)))).map(v => v.id).concat(vids.filter((x, i) => vids.indexOf(x) !== i)));
 }
 
 console.log(`\ninvariants: ${failed ? `${failed} failed` : "all held"}, ${cases.toLocaleString("en-US")} cases`);
