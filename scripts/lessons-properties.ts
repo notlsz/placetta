@@ -497,6 +497,13 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const iso = (x?: string) => (x === "MAC" ? "MO" : x);
         const a = iso(countryNamed(n)?.code), b = iso(countryOf(n));
         return (a === iso(code) && b === iso(code)) || `${n}: the place reader says ${a}, the visa library ${b}, it is ${code}`; });
+      // Dec 3 (late): checking the research job against real government sites. What she reads has to be savable: a host under a
+      // government's own namespace counts; an agent's, a law firm's or an encyclopedia's never does.
+      forEvery("world: a government's own namespace counts as the agency's site, anywhere; a visa service, a law firm and a wiki never do",
+        [["immigration.go.kr", true], ["www.gov.kz", true], ["immigration.gov.tw", true], ["dgip.gov.pk", true], ["www.gov.il", true], ["mup.gov.rs", true], ["sem.admin.ch", true], ["www.bmeia.gv.at", true], ["oesterreich.gv.at", true], ["www.gub.uy", true],
+          ["dofi.ibz.fgov.be", true], ["www.bamf.bund.de", true], ["www.gov.scot", true], ["gov.bc.ca", true], ["immigration-quebec.gouv.qc.ca", true], ["migracion.gob.pa", true], ["immigration.go.tz", true], ["gouv.mc", true], ["www.gov.mo", true], ["immi.homeaffairs.gov.au", true],
+          ["visahq.com", false], ["fragomen.com", false], ["en.wikipedia.org", false], ["gov.kz.example.com", false], ["gv.at.evil.net", false], ["admin.ch.co", false], ["mygov.com", false], ["gov-visa.org", false], ["bund.de.info", false]] as [string, boolean][],
+        ([h, want]) => agencyUrlOk(`https://${h}/page`) === want || `${h}: ${!want}`);
       forEvery("world: a licence anywhere the library doesn't hold is a research job that names the place and starts at the agency's own page", WORLD, c => {
         const k = licenseResearchCase(`open a restaurant in ${c.code === "GE" ? "Tbilisi, Georgia" : c.en}`);
         return (k.place === c.en && k.steps[0].includes(c.en) && /government site only/i.test(k.steps[0]) && k.steps.some(x => /skill_save/.test(x)) && k.steps.some(x => /owner's approval/.test(x)) && k.rules.some(x => /never fall back/.test(x))) || `${c.code}: ${k.place}`; });

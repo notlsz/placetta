@@ -213,11 +213,15 @@ const TAX_FORMS = new Set(["md-cra", "hi-bb1", "ut-tax", "ny-dtf-17", "ca-cdtfa"
 const EMPLOYER_FORMS = new Set(["md-cra", "hi-ui", "ut-ui", "ny-dol-100", "ca-edd-de1", "tx-twc", "az-tpt", "wa-bls", "nj-formation",
   "nj-reg", "pa-tax", "fl-dor", "co-ui", "ma-dua", "il-ides", "nv-esd", "dc-does", "va-vec", "mn-ui", "oh-ui", "or-payroll", "ga-dol"]);
 /** What it is says it sells alcohol: "restaurant serving beer and wine", "wine bar", "酒吧" (not "no alcohol"). */
-const ALCOHOL = /\b(beer|wine|liquor|alcohol(ic)?|spirits|cocktails?|sake|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar)\b|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒/i;
+// a bar sells alcohol ("Bar in Hong Kong" had no liquor licence until 2026-12-03); a juice bar, a nail bar or a bar
+// stool doesn't
+const ALCOHOL = /\b(beer|wine|liquor|alcohol(ic)?|spirits|cocktails?|sake|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar)\b|(?<!\b(?:salad|juice|nail|sushi|coffee|milk|snack|oxygen|brow|lash|tea|espresso|smoothie|raw|candy|dessert|noodle|protein|granola|energy|chocolate|soap|sand|handle|side|tool|light|sound|crow)\s)\bbars?\b(?!\s+(?:stools?|tables?|carts?|code|exam|association|soap|chart|graph))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒/i;
 const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i;
 export const sellsAlcohol = (what: string) => ALCOHOL.test(what) && !NO_ALCOHOL.test(what);
 /** What it is says it sells food from a vehicle or cart: "food truck", "taco truck", "餐车". */
 export const mobileFood = (what: string) => /\b(food trucks?|food carts?|mobile food|catering trucks?|taco trucks?|ice cream trucks?|food trailers?)\b|餐车|流动餐|流动摊/i.test(what);
+/** What it is says it bakes bread, cakes or pastry for sale. */
+export const bakes = (what: string) => /\bbaker(y|ies)\b|\bbak(es?|ing)\b|\bbread\b|\bpastr(y|ies)\b|\bcakes?\b|\bpatisserie\b|烘焙|面包|蛋糕|饼店|西饼|糕点/i.test(what);
 /** What it is says it imports what it sells. */
 export const imports = (what: string) => /\bimport(s|er|ers|ing)?\b|进口|跨境/i.test(what);
 /** What it is says it puts tables outside: "café with a terrace", "outdoor seating", "露台". */
@@ -360,7 +364,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !mobile, buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
+  const needs = { food, employees, signage: o.signage ?? !mobile, buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F

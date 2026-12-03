@@ -49,6 +49,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   bedding?: boolean; cleaning?: boolean; antimicrobial?: boolean; meat?: boolean; canned?: boolean;   // what it makes, imports or sells (src/forms/states/products.ts)
   salon?: boolean; autoRepair?: boolean; devices?: boolean; manufactures?: boolean; office?: boolean;   // the landing page's sectors (src/forms/sectors.ts)
   terrace?: boolean;
+  bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
   corp?: boolean };   // foreignOwned: a US company (formed in a US state) that a person or company outside the US owns 25% or more of (Form 5472; foreignEntity is a company formed abroad)   // corp: the company is (or will be) a corporation, not an LLC (src/forms/entities.ts)   // terrace: tables and chairs outside on the street (a pavement licence, a terrasse, a Sondernutzung)   // furniture: wood goods, upholstered furniture, clothing storage units (src/forms/furniture.ts)   // reference: listed in the library and answers, never added to a plan
 
 export type SignSpot = { page: number; x: number; y: number; w: number; h: number; date?: { x: number; y: number; size: number } };

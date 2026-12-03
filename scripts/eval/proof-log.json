@@ -6281,6 +6281,26 @@
   "context": "cluding general restaurant, light refreshment restaurant and marine restaurant) general restaurant licence and provisional general restaurant licence how to apply for restaurant licences how to apply for restaurant licences (quic"
  },
  {
+  "id": "hk-fehd-bakery",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A bakery licence must be obtained from DFEH for the food business which involves the baking of bread and other bakery products",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "nce \" and \" how to apply for restaurant licences \" respectively. bakery licence a bakery licence must be obtained from dfeh for the food business which involves the baking of bread and other bakery products for sale at any premises in the territory before commencement of such business."
+ },
+ {
+  "id": "hk-llb-liquor",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "To sell liquor, a licence is required from the Liquor Licensing Board.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "orking day if all the essential licensing requirements are met. liquor licences to sell liquor, a licence is required from the liquor licensing board. staff from fehd provide executive and secretarial support to the board. licence"
+ },
+ {
   "id": "au-asic-company",
   "read": "https://ablis.business.gov.au/service/ag/register-a-company/67",
   "quote": "If you decide to adopt a company as your business structure, you must register it with the Australian Company Register,",
@@ -6410,13 +6430,43 @@
  },
  {
   "id": "mac-food-beverage",
-  "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
-  "quote": "food and beverage establishments can only be open to the public after issue of the license or registration certificate.",
+  "read": "https://www.gov.mo/en/services/ps-1142/",
+  "quote": "provides the public with the services of food and beverages to be consumed on site",
   "checked": "2026-12-03",
   "method": "curl",
   "found": true,
-  "sha256": "06176c8f87d8659d",
-  "context": "e change; 6. in accordance with the stipulation of article 4 of law no. 5/2026, food and beverage establishments can only be open to the public after issue of the license or registration certificate. relevant standards or requirements not applicable progress enquiry and collecti"
+  "sha256": "0e547d0e0ba66f16",
+  "context": "ge establishment: an establishment that, regardless of the name, form and size, provides the public with the services of food and beverages to be consumed on site for direct or indirect remuneration. target group of service: individuals that "
+ },
+ {
+  "id": "hk-mpf-enrol",
+  "read": "https://www.mpfa.org.hk/en/mpf-system/enrolment-and-termination/employers-enrolment-for-employees",
+  "quote": "employers are required to enrol both their full-time and part-time employees",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "166fa74e0d45ec9b",
+  "context": "oyees expand all close all 60-day enrolment deadline except for exempt persons, employers are required to enrol both their full-time and part-time employees aged 18 to 64 who have been employed for a continuous period of 60 days or more"
+ },
+ {
+  "id": "hk-ec-insurance",
+  "read": "https://www.labour.gov.hk/eng/public/ecd/pco360.pdf",
+  "quote": "unless there is in force a policy of insurance to cover his liabilities",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "da215a7dd80651fc",
+  "context": "on 40 of the ordinance, no employer shall employ any employee in any employment unless there is in force a policy of insurance to cover his liabilities under the laws (including the common law) for injuries at work in respect of al"
+ },
+ {
+  "id": "mac-fss-employer",
+  "read": "https://www.fss.gov.mo/en/social/social-contribut",
+  "quote": "All employers who establish an employment relationship with another person must register",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "8fd9ef83b1901451",
+  "context": "nrolled in the retirement and survivors' pensions scheme. employer registration all employers who establish an employment relationship with another person must register with the social security fund within the contribution month immediately followi"
  },
  {
   "id": "lv-building",
@@ -16403,6 +16453,16 @@
   "context": "ed by overseas authorities [for overseas chinese holding prc passports only] b. documents to be uploaded by the employing company documents required the company's employment contract with or letter of appointm"
  },
  {
+  "id": "visa:hk-gep:more3",
+  "read": "https://www.immd.gov.hk/eng/services/visas/GEP.html",
+  "quote": "This entry arrangement does not apply to:",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "e9011f9bfaac955b",
+  "context": "y to come to work under the gep. the gep is quota-free and non-sector specific. this entry arrangement does not apply to: chinese residents of the mainland note 2; and nationals of afghanistan, cuba an"
+ },
+ {
   "id": "visa:hk-gep:takes",
   "read": "https://www.immd.gov.hk/eng/services/visas/GEP.html",
   "quote": "it normally takes four weeks upon receipt of all the required documents and the relevant application fee",
@@ -17099,6 +17159,116 @@
   "method": "browser",
   "found": true,
   "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
+ },
+ {
+  "id": "visa:hk-asmtp",
+  "read": "https://www.immd.gov.hk/eng/services/visas/ASMTP.html",
+  "quote": "may apply to come to work under the ASMTP",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "d25cf923fc2f12f6",
+  "context": "lls, knowledge or experience of value to and not readily available in the hksar may apply to come to work under the asmtp. the asmtp is quota-free and non-sector specific. note 1: non-local students (r"
+ },
+ {
+  "id": "visa:hk-asmtp:more1",
+  "read": "https://www.immd.gov.hk/eng/services/visas/ASMTP.html",
+  "quote": "The ASMTP is quota-free and non-sector specific.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "d25cf923fc2f12f6",
+  "context": "d not readily available in the hksar may apply to come to work under the asmtp. the asmtp is quota-free and non-sector specific. note 1: non-local students (referring to persons entering the hksar for the pur"
+ },
+ {
+  "id": "visa:cn-hk-mo-tw",
+  "read": "https://www.gov.cn/zhengce/2018-08/30/content_5317707.htm",
+  "quote": "港澳台人员在内地（大陆）就业不再需要办理《台港澳人员就业证》",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "b1e29410bf00b957",
+  "context": "居民在内地就业管理规定》（劳动和社会保障部令第26号）予以废止。同时，同步印发《关于香港澳门台湾居民在内地（大陆）就业有关事项的通知》（以下简称《通知》），明确港澳台人员在内地（大陆）就业不再需要办理《台港澳人员就业证》，并对取消许可后港澳台人员在内地（大陆）就业的有关事项作出规定。 问：港澳台人员在内地就业不再需要《台港澳人员就业证》从何日起正式施行？已经发放的《台港澳人员就"
+ },
+ {
+  "id": "visa:mac-specialized",
+  "read": "https://www.gov.mo/en/services/ps-1399/",
+  "quote": "Employment permit application for importation, renewal or transfer of specialized non-resident workers",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "026c2492487f2e37",
+  "context": "workers applications overview importation renewal transfer service introduction employment permit application for importation, renewal or transfer of specialized non-resident workers: individuals with tertiary education or highly skilled or with professional exp"
+ },
+ {
+  "id": "visa:mac-specialized:more1",
+  "read": "https://www.gov.mo/en/services/ps-1399/",
+  "quote": "Employers unsuccessful in hiring suitable or sufficient local employees.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "026c2492487f2e37",
+  "context": "res high degree of expertise. service recipients and application qualifications employers unsuccessful in hiring suitable or sufficient local employees. inquiry channels entity and subunit in charge: labour affairs bureau – non-resi"
+ },
+ {
+  "id": "visa:mac-non-specialized",
+  "read": "https://www.gov.mo/en/services/ps-1400/",
+  "quote": "Employment permit application for importation or renewal of non-specialized non-resident workers",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "ece4d28810515bcb",
+  "context": "resident workers applications overview importation renewal service introduction employment permit application for importation or renewal of non-specialized non-resident workers: individuals who do not meet the requirements for specialized non-resident work"
+ },
+ {
+  "id": "visa:mac-non-specialized:more1",
+  "read": "https://www.gov.mo/en/services/ps-1400/",
+  "quote": "Employers unsuccessful in hiring suitable or sufficient local employees.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "ece4d28810515bcb",
+  "context": "rs nor provide domestic work. service recipients and application qualifications employers unsuccessful in hiring suitable or sufficient local employees. inquiry channels entity and subunit in charge: labour affairs bureau – non-resi"
+ },
+ {
+  "id": "visa:mac-visit",
+  "read": "https://www.gov.mo/en/services/ps-1474/ps-1474b/",
+  "quote": "Visitors who are not exempted from a visa and entry permit are required to:",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "ddfd2d611f866786",
+  "context": "ho intend to stay for more than twenty-one days should have at least mop20,000; visitors who are not exempted from a visa and entry permit are required to: apply for an \"entry permit\" (aka \"visa-upon-arrival\") at any of the border chec"
+ },
+ {
+  "id": "visa:cn-visit",
+  "read": "https://www.gov.cn/zwgk/2013-07/22/content_2452453.htm",
+  "quote": "M字签证，发给入境进行商业贸易活动的人员。",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "47dbc815bc8d6c5b",
+  "context": "闻机构的外国常驻记者；j2字签证，发给入境进行短期采访报道的外国记者。 （六）l字签证，发给入境旅游的人员；以团体形式入境旅游的，可以签发团体l字签证。 （七）m字签证，发给入境进行商业贸易活动的人员。 （八）q1字签证，发给因家庭团聚申请入境居留的中国公民的家庭成员和具有中国永久居留资格的外国人的家庭成员，以及因寄养等原因申请入境居留的人员；q2字签证，发给"
+ },
+ {
+  "id": "visa:cn-visit:more1",
+  "read": "https://www.gov.cn/zwgk/2013-07/22/content_2452453.htm",
+  "quote": "L字签证，发给入境旅游的人员",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "47dbc815bc8d6c5b",
+  "context": "员。 （四）g字签证，发给经中国过境的人员。 （五）j1字签证，发给外国常驻中国新闻机构的外国常驻记者；j2字签证，发给入境进行短期采访报道的外国记者。 （六）l字签证，发给入境旅游的人员；以团体形式入境旅游的，可以签发团体l字签证。 （七）m字签证，发给入境进行商业贸易活动的人员。 （八）q1字签证，发给因家庭团聚申请入境居留的中国公民的家庭成"
+ },
+ {
+  "id": "visa:tw-employment-permit",
+  "read": "https://law.moj.gov.tw/ENG/LawClass/LawAll.aspx?pcode=N0090001",
+  "quote": "is contingent upon obtaining an employment permit through the required application process",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "7bb345f7132a761a",
+  "context": "y exempted in this act, employing a foreign worker within the republic of china is contingent upon obtaining an employment permit through the required application process. article 44 it is prohibited to facilitate or allow foreign workers to stay and"
  },
  {
   "id": "visa:adviser:GB",
@@ -17957,155 +18127,5 @@
   "found": true,
   "sha256": "4df7e383d56ea765",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
- },
- {
-  "id": "visa:hk-asmtp",
-  "read": "https://www.immd.gov.hk/eng/services/visas/ASMTP.html",
-  "quote": "may apply to come to work under the ASMTP",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "d25cf923fc2f12f6",
-  "context": "lls, knowledge or experience of value to and not readily available in the hksar may apply to come to work under the asmtp. the asmtp is quota-free and non-sector specific. note 1: non-local students (r"
- },
- {
-  "id": "visa:hk-asmtp:more1",
-  "read": "https://www.immd.gov.hk/eng/services/visas/ASMTP.html",
-  "quote": "The ASMTP is quota-free and non-sector specific.",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "d25cf923fc2f12f6",
-  "context": "d not readily available in the hksar may apply to come to work under the asmtp. the asmtp is quota-free and non-sector specific. note 1: non-local students (referring to persons entering the hksar for the pur"
- },
- {
-  "id": "visa:mac-specialized",
-  "read": "https://www.gov.mo/en/services/ps-1399/",
-  "quote": "Employment permit application for importation, renewal or transfer of specialized non-resident workers",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "026c2492487f2e37",
-  "context": "workers applications overview importation renewal transfer service introduction employment permit application for importation, renewal or transfer of specialized non-resident workers: individuals with tertiary education or highly skilled or with professional exp"
- },
- {
-  "id": "visa:mac-specialized:more1",
-  "read": "https://www.gov.mo/en/services/ps-1399/",
-  "quote": "Employers unsuccessful in hiring suitable or sufficient local employees.",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "026c2492487f2e37",
-  "context": "res high degree of expertise. service recipients and application qualifications employers unsuccessful in hiring suitable or sufficient local employees. inquiry channels entity and subunit in charge: labour affairs bureau – non-resi"
- },
- {
-  "id": "visa:mac-non-specialized",
-  "read": "https://www.gov.mo/en/services/ps-1400/",
-  "quote": "Employment permit application for importation or renewal of non-specialized non-resident workers",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "ece4d28810515bcb",
-  "context": "resident workers applications overview importation renewal service introduction employment permit application for importation or renewal of non-specialized non-resident workers: individuals who do not meet the requirements for specialized non-resident work"
- },
- {
-  "id": "visa:mac-non-specialized:more1",
-  "read": "https://www.gov.mo/en/services/ps-1400/",
-  "quote": "Employers unsuccessful in hiring suitable or sufficient local employees.",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "ece4d28810515bcb",
-  "context": "rs nor provide domestic work. service recipients and application qualifications employers unsuccessful in hiring suitable or sufficient local employees. inquiry channels entity and subunit in charge: labour affairs bureau – non-resi"
- },
- {
-  "id": "visa:mac-visit",
-  "read": "https://www.gov.mo/en/services/ps-1474/ps-1474b/",
-  "quote": "Visitors who are not exempted from a visa and entry permit are required to:",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "ddfd2d611f866786",
-  "context": "ho intend to stay for more than twenty-one days should have at least mop20,000; visitors who are not exempted from a visa and entry permit are required to: apply for an \"entry permit\" (aka \"visa-upon-arrival\") at any of the border chec"
- },
- {
-  "id": "visa:cn-visit",
-  "read": "https://www.gov.cn/zwgk/2013-07/22/content_2452453.htm",
-  "quote": "M字签证，发给入境进行商业贸易活动的人员。",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "47dbc815bc8d6c5b",
-  "context": "闻机构的外国常驻记者；j2字签证，发给入境进行短期采访报道的外国记者。 （六）l字签证，发给入境旅游的人员；以团体形式入境旅游的，可以签发团体l字签证。 （七）m字签证，发给入境进行商业贸易活动的人员。 （八）q1字签证，发给因家庭团聚申请入境居留的中国公民的家庭成员和具有中国永久居留资格的外国人的家庭成员，以及因寄养等原因申请入境居留的人员；q2字签证，发给"
- },
- {
-  "id": "visa:cn-visit:more1",
-  "read": "https://www.gov.cn/zwgk/2013-07/22/content_2452453.htm",
-  "quote": "L字签证，发给入境旅游的人员",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "47dbc815bc8d6c5b",
-  "context": "员。 （四）g字签证，发给经中国过境的人员。 （五）j1字签证，发给外国常驻中国新闻机构的外国常驻记者；j2字签证，发给入境进行短期采访报道的外国记者。 （六）l字签证，发给入境旅游的人员；以团体形式入境旅游的，可以签发团体l字签证。 （七）m字签证，发给入境进行商业贸易活动的人员。 （八）q1字签证，发给因家庭团聚申请入境居留的中国公民的家庭成"
- },
- {
-  "id": "hk-mpf-enrol",
-  "read": "https://www.mpfa.org.hk/en/mpf-system/enrolment-and-termination/employers-enrolment-for-employees",
-  "quote": "employers are required to enrol both their full-time and part-time employees",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "166fa74e0d45ec9b",
-  "context": "oyees expand all close all 60-day enrolment deadline except for exempt persons, employers are required to enrol both their full-time and part-time employees aged 18 to 64 who have been employed for a continuous period of 60 days or more"
- },
- {
-  "id": "hk-ec-insurance",
-  "read": "https://www.labour.gov.hk/eng/public/ecd/pco360.pdf",
-  "quote": "unless there is in force a policy of insurance to cover his liabilities",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "da215a7dd80651fc",
-  "context": "on 40 of the ordinance, no employer shall employ any employee in any employment unless there is in force a policy of insurance to cover his liabilities under the laws (including the common law) for injuries at work in respect of al"
- },
- {
-  "id": "mac-fss-employer",
-  "read": "https://www.fss.gov.mo/en/social/social-contribut",
-  "quote": "All employers who establish an employment relationship with another person must register",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "8fd9ef83b1901451",
-  "context": "nrolled in the retirement and survivors' pensions scheme. employer registration all employers who establish an employment relationship with another person must register with the social security fund within the contribution month immediately followi"
- },
- {
-  "id": "visa:hk-gep:more3",
-  "read": "https://www.immd.gov.hk/eng/services/visas/GEP.html",
-  "quote": "This entry arrangement does not apply to:",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "e9011f9bfaac955b",
-  "context": "y to come to work under the gep. the gep is quota-free and non-sector specific. this entry arrangement does not apply to: chinese residents of the mainland note 2; and nationals of afghanistan, cuba an"
- },
- {
-  "id": "visa:cn-hk-mo-tw",
-  "read": "https://www.gov.cn/zhengce/2018-08/30/content_5317707.htm",
-  "quote": "港澳台人员在内地（大陆）就业不再需要办理《台港澳人员就业证》",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "b1e29410bf00b957",
-  "context": "居民在内地就业管理规定》（劳动和社会保障部令第26号）予以废止。同时，同步印发《关于香港澳门台湾居民在内地（大陆）就业有关事项的通知》（以下简称《通知》），明确港澳台人员在内地（大陆）就业不再需要办理《台港澳人员就业证》，并对取消许可后港澳台人员在内地（大陆）就业的有关事项作出规定。 问：港澳台人员在内地就业不再需要《台港澳人员就业证》从何日起正式施行？已经发放的《台港澳人员就"
- },
- {
-  "id": "visa:tw-employment-permit",
-  "read": "https://law.moj.gov.tw/ENG/LawClass/LawAll.aspx?pcode=N0090001",
-  "quote": "is contingent upon obtaining an employment permit through the required application process",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "7bb345f7132a761a",
-  "context": "y exempted in this act, employing a foreign worker within the republic of china is contingent upon obtaining an employment permit through the required application process. article 44 it is prohibited to facilitate or allow foreign workers to stay and"
  }
 ]

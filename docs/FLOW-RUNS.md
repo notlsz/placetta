@@ -46,13 +46,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   from the unclaimed four steps to its own forms, each read at its office (company, tax, the local licence, food), and
   a country's work or visitor visa from the research job to a verified route. One a run, the ones customers open in
   first (docs/growth/MARKETS.md). Also open: a bare Latin city abroad isn't read without its country.
-- Hong Kong, Macau, Shenzhen and Shanghai (in the walk since 2026-12-03), what the plans there still leave out:
-  Hong Kong's plan has one food licence, the restaurant licence, for every food business (a takeaway counter needs a
-  food factory licence and a bakery a bakery licence: both sentences are in the licence library, neither is in the
-  plan), and no liquor licence. Macau's plan is three steps (company, Form M/1, the food and beverage licence);
-  not read: the Social Security Fund's employer registration, signage, the registration system's fee for a small food
-  place, the licence's term. None of the four has a renewal rule read for its food licence beyond the mainland's five
-  years. Other cities abroad still can't start an account from the first screen: only these four are read.
+- Hong Kong, Macau, Shenzhen, Shanghai and Wuhan, what the plans there still leave out (2026-12-03): Hong Kong's
+  food factory licence for a place that only sells to take away is named in the restaurant licence's row, not as its
+  own row (ask at sign-up whether customers eat in); Macau's registration-system fee and its licence's term; a
+  renewal rule for any of the food licences beyond the mainland's five years; fees for Hong Kong's incorporation and
+  business registration (the licence library quotes them, the plan doesn't carry them). Governments with no domain
+  namespace of their own (Iceland's utl.is, Liechtenstein's llv.li, Andorra's govern.ad, Kazakhstan's egov.kz): add
+  each host to the agency registry from a page that is already official, so research there can be saved.
 - Renewal rules that can't be dated from the approval (San José's business tax, Irvine's business license, a Texas
   assumed name, a $40 renewal with no date): Odelia now asks for the date printed on the licence.
 
@@ -66,6 +66,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-03 (founder: "keep checking do each well"): the five places re-walked (all pass), then read row by row
+  against the agencies' pages, every drawer opened in a browser (38 sign-ups), and the research job's rules tried on
+  real government sites. Six things fixed (docs/LESSONS.md, 2026-12-03, late): Hong Kong's bakery and liquor licences,
+  whom Macau's food licence covers, whom the mainland fire check covers, the drawer saying Odelia files what she
+  doesn't, "bar" as alcohol, and governments' own domain namespaces. Not done: a live research case (no model or
+  web research here), Hong Kong's food factory licence as its own row (the plan can't tell a takeaway counter from a
+  cafe), official hosts for governments with no namespace (Iceland, Liechtenstein, Andorra).
 - 2026-12-03: sign-up asks less. Its last screen skips any of the three answers it already has (typed on the first screen, pasted or read from a document) and shows them as chips; a business that sells a service (salon, barber, gym, laundromat) gets two yes-or-no questions instead of six. Every process, its steps and its floor: docs/STEPS.md. `test:abroad` 24 of 24.
 - 2026-12-03 (founder: "visas for all countries worldwide, licenses across all jurisdictions, ... wuhan"): measured
   first. 151 countries were planned as the United States, 200 could not start an account, a visa question about 138

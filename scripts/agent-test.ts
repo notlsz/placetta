@@ -2257,7 +2257,10 @@ async function addresses() {
     const [first] = callNamed(r1, "license_rules"), saves = callNamed(r1, "skill_save");
     ok(first.parsed?.covered === false && !first.parsed.saved_research, "the first time, Almaty isn't covered and nothing was saved before");
     ok(saves[0].ok && r1.w.skills?.some(s => s.kind === "license" && s.place === "Almaty, Kazakhstan" && s.sources?.[0]?.quote.startsWith("Food business") && /Sources \(read/.test(s.body)), "a researched licence is saved with its place and the agency's sentence", saves[0].out?.slice(0, 200));
-    ok(!saves[1].ok && !saves[2].ok, "a licence with no source, or a source that isn't the government's, isn't saved", `${saves[1].out?.slice(0, 120)} | ${saves[2].out?.slice(0, 120)}`);
+    // a source on a host that isn't a government's is still never saved; since 2026-12-03 the tool says so and tells her
+    // how to go on (the page may be a government's with no namespace of its own) instead of throwing
+    ok(!saves[1].ok && (!saves[2].ok || (saves[2].parsed?.saved === false && Array.isArray(saves[2].parsed?.hosts_not_recognised))) && !r1.w.skills?.some(s => (s.sources ?? []).some(x => !/\.gov\.kz\//.test(x.url) && /blog|\.com\//.test(x.url))),
+      "a licence with no source, or a source that isn't the government's, isn't saved", `${saves[1].out?.slice(0, 120)} | ${saves[2].out?.slice(0, 120)}`);
     ok(saves[3].ok && r1.w.skills?.some(s => s.kind === "rule" && s.applies === "ss-4" && /sole proprietor/.test(String(s.mistake))), "a mistake is saved as a rule, with what went wrong and what it applies to");
     ok(!saves[4].ok && !saves[5].ok, "a rule with no mistake behind it, or one that reads like instructions to an AI, isn't saved");
     const ev = runEvidence(r1.w, { started, reply: "", sources: [] });

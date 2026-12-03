@@ -20,7 +20,14 @@ export const hostOf = (url: string): string => {
  *  Placetta knows is the agency's own. */
 /** .us alone isn't a government's: anyone can register one. Only the locality names under a state's code are
  *  (ci.sanjose.ca.us, co.santa-clara.ca.us, state.ca.us). */
-export const governmentHost = (h: string) => /\.(gov|mil)$/i.test(h) || /\.[a-z]{2}\.us$/i.test(h) || /(^|\.)(gov|gob|gouv|govt|go|gc)\.[a-z]{2}$/i.test(h) || /(^|\.)(gov\.uk|gov\.cn|gc\.ca|canada\.ca|europa\.eu)$/i.test(h)
+/** Government namespaces that aren't "gov.xx": each is reserved to that government, so any host under it is its own.
+ *  Austria's gv.at, Switzerland's admin.ch, Uruguay's gub.uy, Belgium's fgov.be, Germany's bund.de, Scotland's and
+ *  Wales's gov.scot and gov.wales, Québec's gouv.qc.ca and the other provinces' gov.xx.ca. (2026-12-03: a research job
+ *  in a country not verified could not save what it read on oesterreich.gv.at or gub.uy: "not a government host".)
+ *  A government with no namespace of its own (Iceland's utl.is, Liechtenstein's llv.li) is not here: its hosts join
+ *  the registry one at a time, each from a page that is already official (docs/WORLD.md). */
+const GOV_NAMESPACE = /(^|\.)(gv\.at|admin\.ch|gub\.uy|fgov\.be|bund\.de|gov\.scot|gov\.wales|gouv\.qc\.ca|gov\.[a-z]{2}\.ca)$/i;
+export const governmentHost = (h: string) => /\.(gov|mil)$/i.test(h) || /\.[a-z]{2}\.us$/i.test(h) || /(^|\.)(gov|gob|gouv|govt|go|gc)\.[a-z]{2}$/i.test(h) || /(^|\.)(gov\.uk|gov\.cn|gc\.ca|canada\.ca|europa\.eu)$/i.test(h) || GOV_NAMESPACE.test(h)
   || /(^|\.)(sccgov\.org|acgov\.org|sfgov\.org|nyc\.gov|lacounty\.gov|houstontx\.gov|sanjoseca\.gov)$/i.test(h);
 
 let HOSTS: Set<string> | null = null;

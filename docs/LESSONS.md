@@ -1420,3 +1420,34 @@ the agent do their own job, whether their fear is answered, how they start. Read
 with it (headings, calls to action, word count and height, pulled from the page, not from the first screens). Never
 cut a section that answers an objection to make a page shorter. The landing now answers in the hero from the guides'
 own files, and `npm run test:seo` holds the plan window, the ready plans and the commitments on both pages.
+
+## 2026-12-03 (late): "it works" in five places, checked row by row, was wrong in six ways
+
+**What happened.** The founder: "keep checking do each well". The walk and the browser sign-ups were green in Hong
+Kong, Macau, Shenzhen, Shanghai and Wuhan. Reading each plan row against its agency's page, opening every licence's
+drawer in a browser, and trying the research job's rule on real government sites found:
+
+- A Hong Kong bakery was given the restaurant licence (FEHD licenses a bakery on its own), and a bar no liquor licence.
+- Macau's food licence was put on any food business; the page says it is for food "to be consumed on site".
+- The mainland's fire check was said to apply to "shops and restaurants open to the public"; the law on the page it
+  cites lists who: hotels, restaurants, shopping malls, markets, stations, entertainment venues.
+- Every licence's drawer said "Odelia fills and files it", with a "Fill and file" button, a company registration
+  handed in at a counter in Macau included. The first screen had said, of the same row, that it was the owner's.
+- "Bar" was not read as selling alcohol anywhere, the United States included.
+- A research job could not save what it read on a government's own site unless the site was under gov.xx:
+  Austria's gv.at, Switzerland's admin.ch, Uruguay's gub.uy were "not a government host", and the job stopped there.
+
+**Why.** Green meant "the flow runs", and I reported it as "it works". Nothing compared a row's words with its page's
+after the day it was written, nothing looked inside a drawer, and the research job had only ever been checked for
+having steps, never for whether its last step could succeed.
+
+**Rules.**
+- After a place passes the walk, read its plan for each kind of business it serves (a restaurant, a counter, a bakery,
+  a bar, a shop, an importer) against the agency's page: who the page says needs it, in its words. A licence named
+  for the wrong kind of business is worse than one not named.
+- What a row says about who files it comes from one place (`whoFiles`), on the plan, on Home, in the drawer and on
+  the approval card. `npm run test:abroad` opens every drawer and fails on "files it" abroad.
+- A scope is quoted, not paraphrased up: "public gathering places" is not "shops open to the public".
+- A job is checked to its last step. If a step can fail on a rule of ours (a host we don't recognise), the step says
+  what happens then; it never just stops.
+
