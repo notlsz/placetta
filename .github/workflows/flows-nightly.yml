@@ -1,6 +1,8 @@
 # Odelia's flows, walked every night without anyone asking: ten test accounts made the way sign-up makes one, each
 # plan taken to the agency's decision (npm run test:sectors); every licence in the licence library from the question to
 # the renewal date (npm run test:agent); every lesson's property (npm run test:lessons); Home as people see it.
+# And sign-up itself in a real browser, in Hong Kong, Macau, Shenzhen and Shanghai, at three widths and two languages
+# (npm run test:abroad, on the preview build whose backend lives in the browser).
 # Nothing here touches production or an agency: the accounts live in the run. A failure opens (or updates) the
 # "Nightly flow walk failing" issue with the stage that stopped; a pass closes it. The scheduled fixing task reads
 # that issue first (docs/FLOW-RUNS.md).
@@ -26,12 +28,18 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # the browser for the sign-ups abroad (npm run test:abroad): the filer's Playwright and its Chromium, as CI's
+      # crash test uses
+      - name: A browser for the sign-up walk
+        run: |
+          npm ci --prefix worker/filer
+          cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium
       - name: Walk every flow
         id: walk
         run: |
           set -o pipefail
           fail=0
-          for t in test:sectors test:agent test:lessons test:home; do
+          for t in test:sectors test:agent test:lessons test:home test:abroad; do
             echo "== npm run $t" | tee -a walk.log
             npm run -s "$t" 2>&1 | tail -60 | tee -a walk.log || fail=1
           done

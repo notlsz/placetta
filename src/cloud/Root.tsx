@@ -11,6 +11,7 @@ import { placeSource } from "../suggestions";
 import { B, type Bi } from "../model";
 import type { Lang } from "../i18n";
 import * as api from "./api";
+import { ApacGlobe } from "./ApacGlobe";
 import { humanErrorCode, humanErrorHint, prepareHuman } from "./human";
 import { normalize, type CloudSession } from "./session";
 import { consumeHandoff, readHandoff } from "./handoff";
@@ -20,7 +21,7 @@ import { HqHome } from "../Headquarters";
 import { applyTheme, readTheme } from "../hooks";
 import type { HqRow } from "../hq";
 import { firstPlanClock } from "../plan/prefill";
-import { ownWords, parsePlace, readLine, SELLS, STATES, streetIn, zipIn } from "../plan/line";
+import { ownWords, parsePlace, placeLabel, readLine, SELLS, STATES, streetIn, zipIn } from "../plan/line";
 import { firstWorkspace } from "../plan/start";
 import { MoreStep } from "./MoreStep";
 import { PlanBuild } from "./PlanBuild";
@@ -102,9 +103,10 @@ export function TermsCheck({ id, lang, checked, onChange, onDoc }: { id: string;
   );
 }
 
-/* A drawn flag for each region (founder, 2026-12-01: "give a flag for region icon for each, drawn is also ok"). Asia
-   Pacific has no flag of its own, so it gets a globe on the same flag-shaped tile rather than one country's flag. */
+/* A drawn flag for each region (founder, 2026-12-01: "give a flag for region icon for each, drawn is also ok"). */
 function RegionFlag({ id }: { id: string }) {
+  // Asia Pacific has no flag of its own: it gets its own icon, a small desk globe turned to the region
+  if (id === "ap") return <ApacGlobe className="rg-flag rg-globe" />;
   const clip = `rf-${id}`;
   const star = (cx: number, cy: number, r: number, fill = "#fff") => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} fill={fill} />;
   return (
@@ -120,10 +122,6 @@ function RegionFlag({ id }: { id: string }) {
         {id === "eu" && <>
           <rect x="0" y="2" width="16" height="12" fill="#003399" />
           {Array.from({ length: 12 }, (_, i) => star(8 + 3.5 * Math.sin(i * Math.PI / 6), 8 - 3.5 * Math.cos(i * Math.PI / 6), .55, "#FFCC00"))}
-        </>}
-        {id === "ap" && <>
-          <rect x="0" y="2" width="16" height="12" fill="#24406F" />
-          <g fill="none" stroke="#fff" strokeWidth=".8"><circle cx="8" cy="8" r="3.8" /><ellipse cx="8" cy="8" rx="1.7" ry="3.8" /><path d="M4.2 8h7.6" /></g>
         </>}
         {id === "au" && <>
           <rect x="0" y="2" width="16" height="12" fill="#012169" />
@@ -748,7 +746,7 @@ function Onboard({ lang, email, agreedAtSignup = false, note, onCreated, onCance
         {line.trim() && (
           <p className="onb-read" aria-live="polite">
             {what ? <span><I.check />{what}</span> : <span className="miss">{L(B("What kind of business?", "什么类型的业务？"))}</span>}
-            {parsed || (placeNow && f.state) ? <span><I.check />{placeNow}{!parsed && f.state ? `, ${f.state}` : ""}</span> : <span className="miss">{L(B("Which city and state?", "哪个城市和州？"))}</span>}
+            {parsed || (placeNow && f.state) ? <span><I.check />{placeLabel(placeNow)}{!parsed && f.state ? `, ${f.state}` : ""}</span> : <span className="miss">{L(B("Which city and state?", "哪个城市和州？"))}</span>}
             {streetNow && <span><I.check />{streetNow}</span>}
             {whenNow === 3 && <span><I.check />{L(B("Already open", "已开业"))}</span>}
           </p>

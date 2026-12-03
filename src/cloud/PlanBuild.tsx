@@ -8,7 +8,7 @@ import { canFileLine, firstRunFacts, restLine, whoFiles, type Who } from "../fir
 import { untilSay } from "../FirstRun";
 import { estimateSay } from "../smart";
 import { HingeLine } from "../OpeningEstimate";
-import { ZH_CITIES } from "../plan/line";
+import { placeLabel, ZH_CITIES } from "../plan/line";
 import "../firstrun.css";
 
 /* Right after what and where: Odelia builds the plan in front of the owner (Devin's first session: give it the task,
@@ -66,7 +66,7 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
   // when, said once: "Opening Feb 13, 2027" up top, how far off and its likely range in the quiet line under the list
   const when = f.opening ? (zh ? `${fmtDay(f.opening, lang, true)}开业，${b(untilSay(f.opening))}${range ? `，${range}` : ""}。` : `${b(untilSay(f.opening)).replace(/^./, c => c.toUpperCase())}${range ? `, ${range}` : ""}. `) : "";
   // the city as the owner reads it: 洛杉矶, not Los Angeles, CA
-  const at = zh ? ZH_CITIES.find(([, en]) => en === place)?.[2] ?? place : place;
+  const at = zh ? ZH_CITIES.find(([, en]) => en === place)?.[2] ?? placeLabel(place) : placeLabel(place);
   return (
     <div className="gate-card wide pv" data-plan-build={done ? "done" : "building"}>
       {done ? (

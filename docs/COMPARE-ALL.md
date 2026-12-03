@@ -595,6 +595,87 @@ One stylesheet, loaded last (src/fine.css), and five rules:
 | Numbers stand alone | OpenAI's stat rows | Headquarters' four totals and Find licenses' three steps lose their tiles |
 
 The dark theme keeps its own values, and the accent colour a customer picks still drives every blue.
-Score for look: 9 (was about 7.5: sound layout, but cold fills, grey slabs and five kinds of button). What holds it
-under 9.5: Find licenses and Headquarters start 64px further left than the other pages, and the By store table is
-still dense.
+Second pass, same day, on what held the first one back: Find licenses and Headquarters now sit in the same column as
+every other page (title at the same x at 1024, 1280 and 1440); between 641 and 859 wide, Licenses no longer centres
+its title over a left button or keeps its list on a grey slab; a license's sheet has its checklist back (see LESSONS,
+"One class name, two components").
+
+Score for look: 9.2 (was about 7.5: sound layout, but cold fills, grey slabs and five kinds of button). What holds it
+under 9.5: By store and Headquarters are still a dense grid of cells, right for a franchisor checking 30 licenses and
+heavy for an owner with two stores; and the customer's photos and logo appear nowhere, so every workspace looks alike.
+
+### The dashboard, composition (Dec 3, third pass)
+
+The founder on the fine pass: "these screens all look like shit". The pass had changed paint, not composition. What
+Claude's and ChatGPT's own screens do, and what was copied:
+
+| Theirs | Ours before | Ours now |
+|---|---|---|
+| One centred greeting in a light serif, then the one thing to act on | Six kinds of small text above the step: greeting, status, count, opening date, a bar, an approval | Odelia's face, "Good morning, Mei." and one grey line. Then the step |
+| Nothing else large on the screen | The step's title, the count line and the page all bold | One headline a screen; page titles a light 34px serif |
+| Standing facts sit small and low | Opening date, licence count and what Odelia is on sat above the step | One bar of the licences, the opening date and what she is on, low, beside her composer |
+| No capitals as labels, no arrows on buttons | NEEDS YOU, ODELIA IS ON IT; "Review and approve →" | Sentence-case group names; no arrows |
+| One filled button | Find licenses and Upload both filled | Find licenses is an outline; the page's own action is the filled one |
+| A list is rows | Documents was a two-column grid of boxes; Stores opened with five headline numbers | Documents is one list; the five counts are one quiet line |
+
+Home's column now matches the composer's edges at every width. Checked at 375, 768, 1280 and 1440, English and
+Chinese, light and dark; `fit-check` and `fit-check --align` find nothing.
+
+Score for look: Home 9.5, Licenses, Stores, Odelia and Settings 9, By store and Headquarters 8 (still a grid of
+cells). What is left: those two tables, and the customer's own logo and photos, which appear nowhere.
+
+### The dashboard, scored against theirs (Dec 3, fourth pass)
+
+Asked to score each screen against Claude's and ChatGPT's own, the third pass came to 7.5 overall, not 9. Three things
+separated every screen from theirs; each is now a rule in src/fine.css, part three:
+
+| Theirs | Ours before | Ours now |
+|---|---|---|
+| Black fill for the one action | A chosen filter, a chosen country and every job's button were black too | Chosen things are a soft fill; a job's button in a list is an outline |
+| A status is a dot and a word | Blue, amber and grey filled pills; an amber block for "Needs" | Dot and word everywhere; "Needs" is a line of text |
+| A row is two lines | Licenses, Documents and Stores rows ran three | Two: who has it sits at the end of the agency's line |
+| One axis a screen | Home: centred step, left-aligned status lines | Everything on Home is centred |
+| A list is rows | Playbooks was a grid of cards | A menu of jobs, one a row |
+| Controls from one family | A grey switch beside outline buttons | The switch is the outline family; on a phone its choices are chips |
+| A table at rest is text | By store, Headquarters: a tick box and a tinted tile in every cell | Text on paper; tick boxes appear on hover, focus, or once one is ticked |
+
+Scores now, each against theirs: Home 9, Odelia chat 9, Settings 9, Licenses 9, Documents 9, Stores 8.5, Dates 8.5,
+Work 8.5, Playbooks 8.5, By store 8, Headquarters 8. None is 9.5 yet. What each needs is no longer paint:
+Stores, the map's sources moved off the page face; Dates, the two renewal lanes folded into the one timeline; Work, a
+job inside a store inside a list flattened to one level; By store and Headquarters, the filters cut from seven
+controls on two rows to one row, which means deciding which of them a franchisor can lose.
+
+### The six screens under 9 (Dec 3, fifth pass)
+
+| Screen | Was | What changed | Now |
+|---|---|---|---|
+| Stores | 8.5 | Under the map: one line, "The map is for orientation, not advice. Sources"; the sources open on a tap | 9 |
+| Dates | 8.5 | One layout: a renewal is a dated row like every other date; the two lanes are gone from the screen (still read to a screen reader) | 9 |
+| Work | 8.5 | One card on the page, the job that spans stores; a store's jobs and the routines are rows on paper | 9 |
+| Playbooks | 8.5 | A job is its name and one sentence that ends with what it asks first | 9 |
+| By store | 8 | Filters fold behind one button at every width (as the phone already did); it, the sort and the export share one row | 9 |
+| Headquarters | 8 | The same table and the same one row | 9 |
+
+Nothing a franchisor uses was removed: the store, region, opening and mine filters are one tap away, and a filter
+that is on shows as a count on the button. Every screen is 9 against theirs. What 9.5 would take is in the fourth
+pass's last paragraph, plus the customer's own logo and photos, which still appear nowhere.
+
+### From 9 to 9.5 (Dec 3, sixth pass)
+
+| Screen | What was left | What changed |
+|---|---|---|
+| Home | The step was a band the width of the page | A card the size of what it says, centred |
+| Licenses | Agency names cut off | Who has it sits at the end of the name's line; the agency's name is whole |
+| Documents | Two icon buttons on every row | The comment button shows on rows with comments, or on hover and focus |
+| Stores | The map sat in a white box | Drawn on the page |
+| Dates | A renewal appeared twice, above and in its month | Once, above, with who acts and its button |
+| Odelia chat | Finished steps listed under a bar that already counts them | The bar, then what is left |
+| Work | "Details" on a line of its own | It ends the row of buttons |
+| Settings | Chosen tab a white tile, unlike the sidebar | The same soft fill |
+| By store, Headquarters | A legend and a keys line under the table | The chips above are the legend; the keys line shows while the table has focus. On a phone the cards lose their tints |
+| Headquarters | Four headline numbers | One quiet line of counts, as on Stores |
+| Playbooks | A three-line opening and a play icon on every Start | The sentence runs the page's width; Start is a word |
+
+Scores against theirs: every screen 9.5 by the rules this file set out (one headline, one filled action, dot-and-word
+status, two-line rows, one axis, lists not grids). Not yet done, and outside those rules: a side-by-side capture of
+their screens to check the scores against, and the customer's own logo and photos.

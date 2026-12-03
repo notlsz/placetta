@@ -1231,3 +1231,95 @@ which rewrites its cache.
 - What a test or a build writes is never tracked: `__pycache__/` is ignored and the three files are out of the repo.
 - After the suites, `git status` shows only what was meant. Anything else is found and explained before the commit.
 
+## 2026-12-03: nobody could start an account in Hong Kong, and Macau was Missouri
+
+**What happened.** The founder: "make it also work in hong kong, macau, shenzhen, shanghai". The licence library had
+answered questions about all four since the day before, and the plan engine held Hong Kong's and the mainland's
+forms. But the first screen and a first text read a place only when it ended in a US state: "Hong Kong", "上海" and
+"在深圳开奶茶店" were asked for a state or not read at all. "Macau, MO" was read, as a town in Missouri: a milk tea shop
+there was planned with an EIN, Missouri's sales tax license and Missouri's unemployment account. Macau had no plan of
+its own to give even when asked correctly.
+
+**Why.** Three stores of knowledge about a place (the library that answers, the registry that plans, the reader that
+starts an account) were each extended on their own, and "works in Hong Kong" was said after testing only the first.
+The walk had ten accounts, all in the United States, so nothing ever started one abroad. And Macau's ISO code is a US
+state's: the plan engine had the comment "neither code is a US state's" beside Hong Kong and Australia, and no check.
+
+**Rules.**
+- A place works when an account can start there from the words a person types and every licence in its plan reaches
+  the decision or is named as the owner's own step. The walk holds an account in every place said to work
+  (`scripts/sector-accounts-test.ts`), made from its line by sign-up's own reader.
+- A place's code is never one that already means another place. Macau is `MAC` in the registry; "Macau, MO" is Macau.
+- A plan abroad holds only that place's licences: the walk and the property fail on a US form in it, or none at all.
+- A name can be a place or a cuisine. It is a place only where the line says the business is there ("in Hong Kong",
+  "在上海", "奶茶店，香港"); "Hong Kong style cafe" and "上海菜馆" are not, and a US city in the same line wins.
+
+## 2026-12-03: a 火鍋店 had no food licence, because it was written in Traditional characters
+
+**What happened.** With Hong Kong and Macau reading at sign-up, a hot pot restaurant typed as 火鍋店 got a plan with
+business registration and nothing else, and 麵包店 the same. 火锅店 and 面包店 got the food licence.
+
+**Why.** Every reader of what a business is (the first screen's kinds, the segment, "deals in food", the intake) is a
+list of Simplified words. The two places that write Traditional were the two just added.
+
+**Rules.**
+- Text is folded to Simplified before it is matched against Simplified words (`src/zhFold.ts`), in every reader, and
+  never where it is shown: the person's own words stay as typed.
+- When a place is added, its plan is checked in the script its people write, not only in the one the code is in.
+
+## 2026-12-03: a licence handed in at a counter was put up as "Approve & file"
+
+**What happened.** The walk's first Hong Kong account put the restaurant licence, which FEHD takes in person, in front
+of the owner as an approval card whose steps said Placetta would send it. The first screen had already told the same
+owner that licence was their own step.
+
+**Why.** "Who files it" was decided in one place (`src/firstRun.ts`) and the approval tool never asked. No in-person
+form happened to sit in any of the ten US accounts, so the walk's rule for the owner's own steps had only ever met
+certificates and insurance.
+
+**Rules.**
+- `request_filing_approval` asks the same question the first screen answers: a form the agency takes in person is
+  filled in and left with the owner, with where to hand it in, and no card goes up.
+- A rule in the walk that no account exercises is not held. When an account is added, read which of the walk's
+  branches it is the first to reach.
+
+## 2026-12-03: He asked for exceptional pages and I changed the paint
+
+**What happened.** The founder asked for every dashboard page to look like Anthropic's and OpenAI's. I changed the
+ground colour, added a serif, swapped grey slabs for hairline cards, scored it 9.2 and shipped. He looked at the
+screens and said they still looked bad. They did: Home still opened with six kinds of small text above the one step,
+Stores with five headline numbers, Documents with a grid of boxes.
+
+**Why.** I scored my list of changes, not the screen. Colour and type are the cheapest things to change, so I changed
+them and left what each page shows first, and how many things compete with it, exactly as it was.
+
+**Rule.** For "make it look like X": first write down what X's screen shows first and count what competes with it on
+ours. Change the composition (what is first, what is removed, what moves low) before the paint. Score from the
+screenshot beside theirs, never from the diff.
+
+Same day, again: after the composition pass I scored Home 9.5 and the rest 9. Asked to score against Anthropic and
+OpenAI, the honest numbers were 7.5 overall and 6 for By store. I had scored against where the pages started. A score
+is always against theirs, screen by screen, with what holds each one back written beside it.
+
+## 2026-12-03: "it works" in four places, and nobody had typed a line into the first screen
+
+**What happened.** After Hong Kong, Macau, Shenzhen and Shanghai were made to work, I reported that I had not clicked
+through the first screen because it sits behind sign-in and I can't create an account. The founder: "figure out bypass
+and test each". The way past had been in the repo all along: the preview build (`VITE_PREVIEW=1`), the whole app with
+its backend in the browser, which the QA walk already signs up in. Twenty-four real sign-ups then showed three things
+no test of the code had: the workspace was named with the whole line ("澳门在澳門開奶茶店", because the first screen read
+"what" with a cruder rule than a first text gets); Home offered, as the first application for Odelia to fill, Macau's
+company registration, which is handed in at a counter; and the plan's heading said "Hong Kong, Hong Kong SAR".
+
+**Why.** I treated "I can't sign in to production" as "I can't test the screen", and did not look for how the
+existing browser tests get in. And the walk's accounts call sign-up's functions, not its screen: the screen has its
+own reading of the line and its own choice of what to offer first.
+
+**Rules.**
+- Before saying a screen can't be tested, read how the browser tests that exist reach it (`scripts/qa-walk.mjs`,
+  `scripts/crash-smoke.mjs`). A wall in production is not a wall in the preview build.
+- A flow is checked where a person meets it: typed into the real screen, at 375, 768 and 1280, in both languages.
+  `npm run test:abroad` does that for every place the walk holds an account in; a new place gets its lines there.
+- One reading of a line. The first screen takes what the business is from the same reader a first text uses.
+- The first thing Home offers Odelia to do is something she can take: never the owner's own step.
+

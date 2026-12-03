@@ -932,7 +932,9 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .region .menu { min-width: 132px; }
 /* the region flags keep their own colors: in the list at the menu's icon size, and beside the code on the button */
 .region .sel { display: inline-flex; align-items: center; gap: 7px; }
-.region .sel .rg-flag { flex: none; width: 16px; height: 16px; }
+.region .sel .rg-flag, .region .menu > * > .rg-flag { flex: none; width: 18px; height: 18px; }
+/* the Asia Pacific globe is round, not a flag: a touch larger so it reads the same size as the flags beside it */
+.region .sel .rg-globe, .region .menu > * > .rg-globe { width: 20px; height: 20px; margin: -1px; }
 .gate-id { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: -4px; }
 .gate-id span { font-weight: 500; color: var(--ink); }
 .pwrap { position: relative; }
@@ -2686,6 +2688,34 @@ div.wl { cursor: default; }
 .gate.lg .onb-legal, .gate.lg .gate-card form .terms-check, .gate.lg .onb .more-box, .gate.lg .onb-import, .gate.lg .gate-preview { border: 1px solid var(--lg-edge); background: var(--lg-fill-2); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), var(--lg-ring), 0 14px 34px -22px rgba(15, 27, 51, .34); }
 .gate.lg .onb-legal, .gate.lg .onb .more-box, .gate.lg .onb-import { border-radius: 18px; }
 .gate.lg .gate-preview { color: var(--ink2); }
+/* Dec 3, to a 9 (founder: "make it 9"). Three things the first pass missed:
+   1. Glass needs something behind it. On bare paper the panels read as white cards. A single field of the brand blue,
+      solid and heavily blurred, sits behind the top of every sign-in and onboarding screen, so the bar, the field and
+      the panels visibly frost it. One colour, no gradient stops (the founder dislikes two-colour gradients).
+   2. Match the dashboard's hand (src/fine.css, the same day): ivory ground, a serif for the page's title, hairlines not
+      slabs. The text panels keep the glass but drop the drop shadow: a fine rim and a hairline, nothing that lifts.
+      Only what floats (the top bar, the plan's action bar) casts a shadow.
+   3. Light that moves. A soft sheen crosses the top bar's rim as the page scrolls (a scroll-driven animation); where
+      the browser lacks scroll timelines, or the person asked for reduced motion, the rim simply stays lit. */
+.gate.lg { position: relative; isolation: isolate; overflow-x: clip; background: var(--bg); }
+.gate.lg::before { content: ""; position: absolute; z-index: -1; left: 50%; top: -40px; width: min(560px, 100vw); height: 260px; transform: translateX(-50%); border-radius: 50%; background: var(--blue); opacity: .34; filter: blur(96px); pointer-events: none; }
+/* a fine grain over the field breaks up the banding a wide blur draws on an 8-bit screen; only over the top, where the field is */
+.gate.lg::after { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 520px; pointer-events: none; opacity: .5; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+:root[data-theme="dark"] .gate.lg::before { opacity: .22; }
+html:not([lang^="zh"]) .gate.lg :is(.gate-card h1, .onb h1) { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; }
+.gate.lg .onb-legal, .gate.lg .gate-card form .terms-check, .gate.lg .onb .more-box, .gate.lg .onb-import, .gate.lg .gate-preview { box-shadow: var(--lg-rim), 0 0 0 1px var(--line); }
+.gate.lg .gate-card input:not([type="checkbox"]):not([type="radio"]), .gate.lg .onb-paste textarea { box-shadow: var(--lg-rim), 0 0 0 1px var(--line); }
+.gate.lg .onb input.onb-line { box-shadow: var(--lg-rim), 0 0 0 1px var(--line), 0 16px 36px -22px rgba(20, 20, 19, .22); }
+.gate.lg .chip:not([aria-checked="true"]) { box-shadow: var(--lg-rim), 0 0 0 1px var(--line); }
+.gate.lg .gate-top { overflow: hidden; }
+.gate.lg .gate-top::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%) no-repeat; background-size: 220% 100%; background-position: 100% 0; opacity: .7; mix-blend-mode: soft-light; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .gate.lg .gate-top::after { animation: lg-sheen linear both; animation-timeline: scroll(root block); animation-range: 0 600px; }
+    @keyframes lg-sheen { from { background-position: 100% 0; } to { background-position: -20% 0; } }
+  }
+}
+:root[data-theme="dark"] .gate.lg .gate-top::after { opacity: .35; }
 /* where the browser can't blur, or the person asked for less transparency, the glass turns solid so ink stays readable */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .gate.lg { --lg-fill: rgba(255, 255, 255, .96); --lg-fill-2: rgba(255, 255, 255, .96); } :root[data-theme="dark"] .gate.lg { --lg-fill: rgba(22, 26, 33, .96); --lg-fill-2: rgba(22, 26, 33, .96); } }
 @media (prefers-reduced-transparency: reduce) { .gate.lg { --lg-fill: var(--card); --lg-fill-2: var(--card); --lg-blur: none; } }

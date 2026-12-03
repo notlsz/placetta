@@ -3,8 +3,12 @@
 The founder, 2026-12-03: "make it so she is able to work on her own to test and fix flows on her own without me asking".
 Two things run every night:
 
-1. **The walk** (`.github/workflows/flows-nightly.yml`, 07:43 UTC): ten test accounts made the way sign-up makes one,
-   each plan taken to the agency's decision (`npm run test:sectors`); every licence in the library from the question to
+1. **The walk** (`.github/workflows/flows-nightly.yml`, 07:43 UTC): fourteen test accounts made the way sign-up makes
+   one (ten sectors in the United States; one each in Hong Kong, Macau, Shenzhen and Shanghai, made from the line a
+   person types, in English, Simplified and Traditional Chinese), each plan taken to the agency's decision
+   (`npm run test:sectors`); sign-up itself in a real browser for those four places, typed into the first screen at
+   375, 768 and 1280 in English and Chinese, on to Home and Licenses (`npm run test:abroad`, on the preview build:
+   the whole app with its backend in the browser, so sign-in needs no real account and nothing reaches production); every licence in the library from the question to
    the renewal date (`npm run test:agent`); every lesson's property; Home as people see it. A failure opens the issue
    "Nightly flow walk failing"; a pass closes it.
 2. **The fixing task** (a scheduled Claude task on this repository, nightly): it pulls main, runs the same walk and the
@@ -37,6 +41,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   before this run and is not in the walk. Fix it, then put it in CI so it can't go red unseen again.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
+- Hong Kong, Macau, Shenzhen and Shanghai (in the walk since 2026-12-03), what the plans there still leave out:
+  Hong Kong's plan has one food licence, the restaurant licence, for every food business (a takeaway counter needs a
+  food factory licence and a bakery a bakery licence: both sentences are in the licence library, neither is in the
+  plan), and no liquor licence. Macau's plan is three steps (company, Form M/1, the food and beverage licence);
+  not read: the Social Security Fund's employer registration, signage, the registration system's fee for a small food
+  place, the licence's term. None of the four has a renewal rule read for its food licence beyond the mainland's five
+  years. Other cities abroad still can't start an account from the first screen: only these four are read.
 - Renewal rules that can't be dated from the approval (San José's business tax, Irvine's business license, a Texas
   assumed name, a $40 renewal with no date): Odelia now asks for the date printed on the licence.
 
@@ -50,6 +61,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-03 (founder: "figure out bypass and test each"): the first screen sits behind sign-in, so nobody had typed
+  a line into it. The way past is the preview build. `npm run test:abroad` signs up 24 times (four places, two
+  languages, three widths) and reads Home and Licenses: 24 of 24. Three things only a browser showed, fixed: the
+  workspace was named with the whole line ("澳门在澳門開奶茶店"); Home's first application in Macau was one handed in at a
+  counter; the plan said "Hong Kong, Hong Kong SAR". The nightly walk runs it.
+- 2026-12-03 (founder: "make it also work in hong kong, macau, shenzhen, shanghai"): the walk now holds an account in
+  each, made from its line. What stopped: sign-up read a place only when it ended in a US state, so none of the four
+  could start, and "Macau, MO" was planned as Missouri; Macau had no plan at all; a 火鍋店 in Traditional characters got
+  no food licence; Hong Kong's in-person restaurant licence was put up as "Approve & file". Fixed, each with its
+  lesson and property. Macau's three steps were read on gov.mo and IPIM that day. 15 of 15 licences Odelia can take in
+  the four reach the decision (Hong Kong 2 of its 3, Macau 1 of 3, Shenzhen 6, Shanghai 6); the other three are handed
+  in in person and stay the owner's own step.
 - 2026-12-03 (night): the seven suites passed (69 of 69 licences to the decision). The re-read of 1,804 sentences
   found the Texas Secretary of State had moved its whole site: 15 addresses on five filings (Forms 201, 205, 301, 304,
   503), cited in 69 places, led to a "Redirect" page. Fixed: every sentence found again on sos.texas.gov and the links, proofs, address

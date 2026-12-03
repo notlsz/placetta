@@ -44,6 +44,11 @@ export function nowTests(ok: Ok, render: (ws: Workspace, lang: Lang) => string) 
     const h = render(SAMPLE_WS, lang);
     ok(h.includes("hm-now s-working") && h.includes("hm-now-b") && h.includes(NOW_WORD.working[lang]) && !h.includes("hm-odelia"), `${lang}: the sample's first line says she is working, and the old line below is gone`);
     ok(/hm-now-b[^>]*aria-expanded="false"/.test(h) && !h.includes("hm-now-pop"), `${lang}: the list is closed until asked for`);
+    // one headline a screen (Dec 3): the greeting comes before the one step, what she is on comes after it, and the
+    // step carries a single filled button
+    const hi = h.indexOf("part-hi"), step = h.indexOf('class="dtn"'), on = h.indexOf("part-now");
+    ok(hi > 0 && hi < step && step < on, `${lang}: greeting, then the one step, then what she is on`, [hi, step, on]);
+    ok((h.match(/class="pill ink/g) ?? []).length === 1, `${lang}: one filled button on Home`, (h.match(/class="pill ink/g) ?? []).length);
     const stopped = render({ ...SAMPLE_WS, running: [], jobs: [], apps: SAMPLE_WS.apps.map(a => (a.status === "review" || a.status === "filing" ? { ...a, status: "ready" } : a)) as Workspace["apps"] }, lang);
     ok(stopped.includes("hm-now s-you") && stopped.includes(NOW_WORD.you[lang]) && /cloud-svg ask/.test(stopped), `${lang}: with nothing running and approvals open, she is waiting on you and looks up`);
     const quiet = render({ ...SAMPLE_WS, running: [], jobs: [], approvals: [], apps: SAMPLE_WS.apps.map(a => ({ ...a, status: "approved", checklist: a.checklist.map(c => ({ ...c, state: "have" })) })) as Workspace["apps"] }, lang);
