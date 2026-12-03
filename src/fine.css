@@ -304,3 +304,122 @@ div.wm-places > button[aria-pressed="true"] em { color: var(--ink3); }
   .tab-bar > .seg button { box-shadow: var(--hair); background: var(--card); }
   .tab-bar > .seg button[aria-pressed="true"], .tab-bar > .seg button[aria-selected="true"] { background: rgba(var(--e), .07); box-shadow: none; }
 }
+
+
+/* ==================================================================================================================
+   Part four: the six screens still under 9 (Stores, Dates, Work, Playbooks, By store, Headquarters).
+   ================================================================================================================== */
+
+/* Stores: under the map, one line. Where the layers come from opens on a tap */
+details.wm-srcs > summary { display: flex; flex-wrap: wrap; gap: 0 8px; list-style: none; cursor: pointer; }
+details.wm-srcs > summary::-webkit-details-marker { display: none; }
+details.wm-srcs > summary u { text-underline-offset: 2px; color: var(--ink2); }
+details.wm-srcs > summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+details.wm-srcs > p { margin: 4px 0 0; }
+
+/* Dates: one layout. A renewal is a row like every other date: the day, what it is and who acts, how soon, a button */
+.rw { margin: 0 0 40px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.rw-h h2 { font-size: 16px; font-weight: 600; }
+.rw-h p { max-width: 68ch; margin-top: 4px; font-size: 13.5px; }
+.rw .rw-lanes { display: block; margin-top: 10px; }
+.rw .rw-lane { display: block; }
+.rw .rw-lane ul { display: block; }
+.rw .rw-lane li { display: grid; grid-template-columns: 50px minmax(0, 1fr) 6.5rem 10rem; align-items: center; column-gap: 16px; padding: 10px 0; border-radius: 0; background: none; box-shadow: none; }
+.rw .rw-act { display: contents; }
+.rw .rw-act > em { grid-column: 1; grid-row: 1; font-size: 13.5px; font-weight: 600; line-height: 18px; color: var(--ink); }
+.rw .ln-30 .rw-act > em, .rw .ln-lapsed .rw-act > em { color: var(--warm); }
+.rw .rw-tx { grid-column: 2; grid-row: 1; min-width: 0; }
+.rw .rw-tx b { font-size: 15px; font-weight: 500; }
+.rw .rw-tx small, .rw .rw-tx p { display: inline; margin: 0; font-size: 13px; line-height: 20px; color: var(--ink3); }
+.rw .rw-tx small::after { content: ". "; }
+.rw .rw-act > small { grid-column: 3; grid-row: 1; justify-self: end; font-size: 13.5px; color: var(--ink2); white-space: nowrap; }
+.rw .rw-act > .pill { grid-column: 4; grid-row: 1; justify-self: end; margin: 0; }
+@media (max-width: 859px) {
+  .rw .rw-lane li { grid-template-columns: 50px minmax(0, 1fr) auto; }
+  .rw .rw-act > small { grid-column: 3; }
+  .rw .rw-act > .pill { grid-column: 2 / -1; grid-row: 2; justify-self: start; margin-top: 8px; }
+}
+
+/* Playbooks: a job is its name and one sentence; what it asks first is the end of that sentence */
+.page.odelia .pb-jobs .pb.job .pb-d, .page.odelia .pb-jobs .pb.job .pb-m { display: inline; margin: 0; padding: 0; font-size: 14px; line-height: 22px; color: var(--ink2); }
+.page.odelia .pb-jobs .pb.job .pb-m svg { display: none; }
+.page.odelia .pb-jobs .pb.job .pb-d::after { content: " "; }
+.page.odelia .pb-jobs .pb.job { display: block; max-width: none; }
+.page.odelia .pb-jobs .pb.job .pb-h { margin-bottom: 2px; }
+
+/* By store, Headquarters: the filters fold behind one button; it, the sort and the export share one row */
+.rv-bar { flex-wrap: wrap; }
+.rv-bar > .rv-filters { order: 3; flex: 1 0 100%; padding-top: 4px; }
+.rv-ftog { box-shadow: var(--hair); background: var(--card); }
+.rv-ftog[aria-expanded="true"], .rv-ftog.on { background: rgba(var(--e), .07); box-shadow: none; }
+.rv-ftog > span { background: none; padding: 0; color: var(--ink3); }
+
+/* Work: one card on the page, the job that spans stores. A store's own jobs and the routines are rows on paper, told
+   apart by space; "Details" sits at the end of the row of buttons, not on a line of its own */
+.page.odelia .work .bot-group > .job { margin: 0; padding: 18px 0 22px; border-radius: 0; background: none; box-shadow: none; }
+.page.odelia .work .bot-group > .job + .job { box-shadow: inset 0 1px 0 var(--line); }
+.page.odelia .work .sec > ul.tray { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.page.odelia .work .sec > ul.tray > li { padding-inline: 0; }
+@media (max-width: 640px) {
+  /* a renewal on a phone: the day and how soon on one line, then what it is, then its button */
+  .rw .rw-lane li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; align-items: baseline; }
+  .rw .rw-act > em { grid-column: 1; grid-row: 1; }
+  .rw .rw-act > small { grid-column: 2; grid-row: 1; }
+  .rw .rw-tx { grid-column: 1 / -1; grid-row: 2; }
+  .rw .rw-act > .pill { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 8px; }
+}
+
+
+/* ==================================================================================================================
+   Part five: from 9 to 9.5. What was left on each screen, one by one.
+   ================================================================================================================== */
+
+/* Home: the step is an object the size of what it says, not a band the width of the page */
+@media (min-width: 860px) { .page.home.simple-home > .dtn { align-self: center; width: min(620px, 100%); } }
+
+/* Licenses: who has it sits at the end of the name's line, so the agency's name is whole */
+@media (min-width: 860px) {
+  .page.permits .apps-t .tr.row .c-name > b { grid-column: 1; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .page.permits .apps-t .tr.row .c-name > .c-team { grid-column: 2; grid-row: 1; }
+  .page.permits .apps-t .tr.row .c-name > small:not(.c-team) { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Documents: a row's comment button shows when the row has comments, or when you reach for the row */
+@media (hover: hover) {
+  .page.permits .files.grid > .file .cmt-btn:not(.has) { opacity: 0; transition: opacity .12s; }
+  .page.permits .files.grid > .file:is(:hover, :focus-within) .cmt-btn { opacity: 1; }
+}
+
+/* Stores: the map is drawn on the page, not in a box */
+div.wm-frame { background: none; box-shadow: none; border-radius: 0; }
+
+/* Odelia: in a job's card the finished steps are the bar; the list is what is left. Settings' chosen tab matches the sidebar's */
+.panel .job .job-steps > li.done { display: none; }
+.settings .set-tab[aria-current="page"]::after { background: rgba(var(--e), .06); box-shadow: none; }
+
+/* Work: "Details" ends the row of buttons */
+.page.odelia .work .bot-group > .job { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+.page.odelia .work .bot-group > .job > * { flex: 1 0 100%; }
+.page.odelia .work .bot-group > .job > .job-act { flex: 1 1 0; min-width: 0; }
+.page.odelia .work .bot-group > .job > .job-more { flex: none; margin: 12px 0 0 auto; }
+
+/* By store, Headquarters: the chips above the table are its legend; the keys line shows while the table has focus.
+   On a phone a store's licenses are text on its card, like the table's cells */
+.rv-foot-row .rv-legend { display: none; }
+.rv-foot-row .rv-keys { visibility: hidden; }
+.rv:has(.rv-t :focus-visible) .rv-foot-row .rv-keys { visibility: visible; }
+.rv-item, .rv-item:is(.s-approved, .s-missing, .s-expiring) { background: none; }
+.rv-card { background: var(--card); box-shadow: var(--hair); }
+.side :is(button, a)[aria-current="page"], .side .side-bot :is(button, a)[aria-current="page"] { background: rgba(var(--e), .06); box-shadow: none; }
+
+/* Headquarters: its four counts read like Stores' counts, one quiet line, not four headlines */
+dl.hq-tot { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0 0 28px; }
+dl.hq-tot > div { flex-direction: row; align-items: baseline; gap: 6px; }
+dl.hq-tot dd, html:not([lang^="zh"]) dl.hq-tot dd { order: 1; font-family: inherit; font-size: 14.5px; line-height: 22px; font-weight: 600; letter-spacing: 0; }
+dl.hq-tot dt { order: 2; font-size: 14.5px; line-height: 22px; color: var(--ink2); white-space: nowrap; }
+dl.hq-tot small { order: 3; font-size: 13px; line-height: 22px; color: var(--ink3); white-space: nowrap; }
+dl.hq-tot small::before { content: "("; } dl.hq-tot small::after { content: ")"; }
+
+/* Odelia's Work and Playbooks: the opening sentence runs the width of the page; Start is a word, not a play button */
+.page.odelia .tab-lede { max-width: none; }
+.page.odelia .pb-jobs .pb.job .sbtn svg { display: none; }

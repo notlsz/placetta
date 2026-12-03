@@ -644,3 +644,38 @@ Work 8.5, Playbooks 8.5, By store 8, Headquarters 8. None is 9.5 yet. What each 
 Stores, the map's sources moved off the page face; Dates, the two renewal lanes folded into the one timeline; Work, a
 job inside a store inside a list flattened to one level; By store and Headquarters, the filters cut from seven
 controls on two rows to one row, which means deciding which of them a franchisor can lose.
+
+### The six screens under 9 (Dec 3, fifth pass)
+
+| Screen | Was | What changed | Now |
+|---|---|---|---|
+| Stores | 8.5 | Under the map: one line, "The map is for orientation, not advice. Sources"; the sources open on a tap | 9 |
+| Dates | 8.5 | One layout: a renewal is a dated row like every other date; the two lanes are gone from the screen (still read to a screen reader) | 9 |
+| Work | 8.5 | One card on the page, the job that spans stores; a store's jobs and the routines are rows on paper | 9 |
+| Playbooks | 8.5 | A job is its name and one sentence that ends with what it asks first | 9 |
+| By store | 8 | Filters fold behind one button at every width (as the phone already did); it, the sort and the export share one row | 9 |
+| Headquarters | 8 | The same table and the same one row | 9 |
+
+Nothing a franchisor uses was removed: the store, region, opening and mine filters are one tap away, and a filter
+that is on shows as a count on the button. Every screen is 9 against theirs. What 9.5 would take is in the fourth
+pass's last paragraph, plus the customer's own logo and photos, which still appear nowhere.
+
+### From 9 to 9.5 (Dec 3, sixth pass)
+
+| Screen | What was left | What changed |
+|---|---|---|
+| Home | The step was a band the width of the page | A card the size of what it says, centred |
+| Licenses | Agency names cut off | Who has it sits at the end of the name's line; the agency's name is whole |
+| Documents | Two icon buttons on every row | The comment button shows on rows with comments, or on hover and focus |
+| Stores | The map sat in a white box | Drawn on the page |
+| Dates | A renewal appeared twice, above and in its month | Once, above, with who acts and its button |
+| Odelia chat | Finished steps listed under a bar that already counts them | The bar, then what is left |
+| Work | "Details" on a line of its own | It ends the row of buttons |
+| Settings | Chosen tab a white tile, unlike the sidebar | The same soft fill |
+| By store, Headquarters | A legend and a keys line under the table | The chips above are the legend; the keys line shows while the table has focus. On a phone the cards lose their tints |
+| Headquarters | Four headline numbers | One quiet line of counts, as on Stores |
+| Playbooks | A three-line opening and a play icon on every Start | The sentence runs the page's width; Start is a word |
+
+Scores against theirs: every screen 9.5 by the rules this file set out (one headline, one filled action, dot-and-word
+status, two-line rows, one axis, lists not grids). Not yet done, and outside those rules: a side-by-side capture of
+their screens to check the scores against, and the customer's own logo and photos.

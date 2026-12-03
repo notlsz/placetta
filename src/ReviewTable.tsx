@@ -351,14 +351,15 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
       </div>
 
       <div className="rv-bar">
-        {/* on a phone the filters fold behind one button, so the stores start near the top */}
-        {phone && (
+        {/* the filters fold behind one button at every width (Dec 3): the table starts one row down, and a
+            filter that is on shows as a count on the button */}
+        {(
           <button type="button" className={"sbtn quiet rv-ftog" + (active ? " on" : "")} aria-expanded={showFilters} onClick={() => setShowFilters(v => !v)}>
             <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
             {zh ? "筛选" : "Filters"}{active > 0 && <span>{active}</span>}
           </button>
         )}
-        {(!phone || showFilters) && <div className="rv-filters">
+        {showFilters && <div className="rv-filters">
           <Select sz="sm" value={store} onChange={e => setStore(e.target.value)} aria-label={zh ? "门店" : "Store"}>
             <option value="all">{zh ? `全部门店（${grid.rows.length}）` : `All stores (${grid.rows.length})`}</option>
             {grid.rows.map(r => <option key={r.store.key} value={r.store.key}>{hq && r.store.franchisee ? `${r.store.franchisee}: ${b(r.store.name)}` : b(r.store.name)}</option>)}
