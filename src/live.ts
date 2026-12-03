@@ -8,6 +8,7 @@ import { appealById, appealFor, CHANNELS, choices, counselPacket, daysLeft, dead
 import { appealApplication, appealLetter, attorneyHandoff, checkAnswer, datesFor, evidenceFor, hearingScript, mayFile, nextQuestion, OUTCOMES, PARTNER, prepFor, questionsFor, recordOutcome, SAFETY_DAYS, stageOf,
   type AppealCase, type Ctx, type Outcome, type Question } from "./appeals/flow";
 import { priceFacts } from "./pricing";
+import { licenseResearchCase } from "./licenses/research";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, caseSteps, countryOf, handling, nationalityIn, openCase, visaCountryName, visaRoutes } from "./visas";
 import { LICENSE_CURRENCY, LICENSE_PLACES, licenseSteps, MAJOR, majorIn } from "./licenses";
 import { DEFAULT_POLICY, SPEND_CATEGORIES, decide, suggestBudgets, type Budget, type Purchase, type SpendCategory } from "./spend.ts";
@@ -1873,7 +1874,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           sources: (sk.sources ?? []).map(x => ({ url: x.url, says: x.quote, read: x.read, reread_first: old(x.read) })) }));
         const savedNote = "saved_research is what you researched here before on the agencies' own pages: follow its steps instead of researching again, re-read any source marked reread_first before relying on it, and say it comes from your research of that page, not Placetta's verified library.";
         if (!hits.length && saved.length) return { covered: false, saved_research: saved, note: savedNote, places_covered: LICENSE_PLACES };
-        if (!hits.length) return { covered: false, note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the US forms library, or research the agency's own pages and then skill_save what you found (kind license, with the place, the agency and each page's sentence) so this returns it next time. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
+        if (!hits.length) return { covered: false, research_case: licenseResearchCase(q), note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the forms library, or take it as a job from research_case: read the agency's own pages, then skill_save what you found (kind license, with the place, the agency and each page's sentence) so this returns it next time. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
         return { covered: true, place: hits[0].country, licenses: hits.map(m => ({ id: m.id, name: m.name.en, name_zh: m.name.zh, where: m.state ?? m.country, currency: LICENSE_CURRENCY[m.country], prepare_with: { license_id: m.id }, who_needs_it: m.who.en, agency: m.agency.en, apply_at: m.url, says: m.proof.quote, seen: proofCurrent(m.proof, today),
             facts: (m.more ?? []).filter(x => proofCurrent(x.proof, today)).map(x => ({ fact: x.text.en, says: x.proof.quote, source: x.proof.read })),
             not_covered_yet: m.notYet?.en, case: licenseSteps(m) })),

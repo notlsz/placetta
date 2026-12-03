@@ -398,7 +398,7 @@ function Fees({ a }: { a: Application }) {
       <dl className="card kv">
         <div><dt>{t("th_takes")}</dt><dd>{b(a.est)}</dd></div>
         {a.renews && <div><dt>{t("k_renewal")}</dt><dd>{b(a.renews)}</dd></div>}
-        <div><dt>{t("source")}</dt><dd><a href={a.source.url} target="_blank" rel="noopener noreferrer">{a.source.label}<I.ext /></a></dd></div>
+        {a.source.url && <div><dt>{t("source")}</dt><dd><a href={a.source.url} target="_blank" rel="noopener noreferrer">{a.source.label}<I.ext /></a></dd></div>}
         {a.source.quote && <div><dt>{t("src_quote")}</dt><dd className="src-q">“{a.source.quote}”</dd></div>}
         {a.source.quoteEn && <div><dt>{t("src_quote_en")}</dt><dd className="src-q">“{a.source.quoteEn}”</dd></div>}
         {a.specialist && <div><dt>{t("specialist")}</dt><dd>{b(a.specialist)}</dd></div>}

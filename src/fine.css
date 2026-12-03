@@ -423,3 +423,7 @@ dl.hq-tot small::before { content: "("; } dl.hq-tot small::after { content: ")";
 /* Odelia's Work and Playbooks: the opening sentence runs the width of the page; Start is a word, not a play button */
 .page.odelia .tab-lede { max-width: none; }
 .page.odelia .pb-jobs .pb.job .sbtn svg { display: none; }
+
+/* sign-up's last screen: the answers already here, shown beside the one still asked (src/cloud/MoreStep.tsx) */
+.onb-have { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 13.5px; line-height: 20px; color: var(--ink2); }
+.onb-have .chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; max-width: 100%; padding: 0 12px; overflow: hidden; font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
