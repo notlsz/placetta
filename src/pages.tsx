@@ -1280,7 +1280,7 @@ export function FindLicenses({ result, live }: { result: { what: string; where: 
   const examples: [string, string][] = lang === "zh" ? [["奶茶店", "加州圣何塞"], ["奶茶店", "加州弗里蒙特"], ["美发店", "加州奥克兰"]] : [["Milk tea shop", "San Jose, CA"], ["Milk tea shop", "Fremont, CA"], ["Hair salon", "Oakland, CA"]];
   const isFremont = !!result && /fremont|弗里蒙特/i.test(result.where);
   return (
-    <div className="page">
+    <div className="page find">
       <a className="back" href={hrefOf("permits")} onClick={e => { if (!plainClick(e)) return; e.preventDefault(); nav("permits"); }}><I.chevR />{t("nav_apps")}</a>
       <PageHead title={t("nav_find")} sub={t("fd_sub")} />
       <form className="matcher" onSubmit={e => { e.preventDefault(); go(); }}>
