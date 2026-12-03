@@ -95,7 +95,11 @@ export function FirstRunHead() {
 export function FirstAction({ title }: { title: string }) {
   const { b, lang, busy, ask, ws } = useApp();
   const zh = lang === "zh";
-  const app = ws.apps.find(a => a.status !== "approved" && whoFiles(a) === "odelia") ?? ws.apps.find(a => a.status !== "approved");
+  // one she files, else one she prepares for the owner to send; a step that is the owner's own (a counter visit, a
+  // certificate) or not confirmed yet comes last. Seen 2026-12-03 in a real browser: Macau's first application was
+  // the company registration, which is handed in in person.
+  const open = ws.apps.filter(a => a.status !== "approved");
+  const app = open.find(a => whoFiles(a) === "odelia") ?? open.find(a => whoFiles(a) === "online" || whoFiles(a) === "prepares") ?? open[0];
   if (!app) return null;
   const go = () => ask(b(B(`Fill the ${app.name.en} from my business facts, put it up for my approval, and tell me what you still need from me.`, `用我的资料填写${app.name.zh}，提交给我批准，并告诉我还需要我提供什么。`)));
   return (

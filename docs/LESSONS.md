@@ -1296,3 +1296,57 @@ them and left what each page shows first, and how many things compete with it, e
 **Rule.** For "make it look like X": first write down what X's screen shows first and count what competes with it on
 ours. Change the composition (what is first, what is removed, what moves low) before the paint. Score from the
 screenshot beside theirs, never from the diff.
+
+Same day, again: after the composition pass I scored Home 9.5 and the rest 9. Asked to score against Anthropic and
+OpenAI, the honest numbers were 7.5 overall and 6 for By store. I had scored against where the pages started. A score
+is always against theirs, screen by screen, with what holds each one back written beside it.
+
+## 2026-12-03: "it works" in four places, and nobody had typed a line into the first screen
+
+**What happened.** After Hong Kong, Macau, Shenzhen and Shanghai were made to work, I reported that I had not clicked
+through the first screen because it sits behind sign-in and I can't create an account. The founder: "figure out bypass
+and test each". The way past had been in the repo all along: the preview build (`VITE_PREVIEW=1`), the whole app with
+its backend in the browser, which the QA walk already signs up in. Twenty-four real sign-ups then showed three things
+no test of the code had: the workspace was named with the whole line ("澳门在澳門開奶茶店", because the first screen read
+"what" with a cruder rule than a first text gets); Home offered, as the first application for Odelia to fill, Macau's
+company registration, which is handed in at a counter; and the plan's heading said "Hong Kong, Hong Kong SAR".
+
+**Why.** I treated "I can't sign in to production" as "I can't test the screen", and did not look for how the
+existing browser tests get in. And the walk's accounts call sign-up's functions, not its screen: the screen has its
+own reading of the line and its own choice of what to offer first.
+
+**Rules.**
+- Before saying a screen can't be tested, read how the browser tests that exist reach it (`scripts/qa-walk.mjs`,
+  `scripts/crash-smoke.mjs`). A wall in production is not a wall in the preview build.
+- A flow is checked where a person meets it: typed into the real screen, at 375, 768 and 1280, in both languages.
+  `npm run test:abroad` does that for every place the walk holds an account in; a new place gets its lines there.
+- One reading of a line. The first screen takes what the business is from the same reader a first text uses.
+- The first thing Home offers Odelia to do is something she can take: never the owner's own step.
+
+## 2026-12-03: Too many pushes in a day, and Vercel stopped deploying
+
+**What happened.** The sixth dashboard pass passed CI and never went live: Vercel answered "Deployment rate limited,
+retry in 24 hours". Through the day I had pushed each pass to `main` and, every time, to the branch
+`home/one-step-at-a-time` as well. Each push to `main` is a production build and each push to the branch is a preview
+build, so every pass cost two, on top of the builds another session was triggering.
+
+**Why.** I treated a push as free. On the plan the project is on, builds per day are counted.
+
+**Rule.** One push to `main` per finished pass, after the checks, and no second push of the same commit to a side
+branch. Fix-ups that are not needed live (docs, a table's blank line) wait for the next pass's push. After a push,
+read the Vercel status as well as CI; "failure" with a rate limit means the site is still the previous commit, so
+say so and retry after the window.
+
+## 2026-12-03: A country she didn't know was answered as the country the business is in
+
+**What happened.** Asked for "a work visa for an engineer in Kazakhstan" by a business in San Jose, the visa library
+answered with the H-1B, the L-1 and the rest of the United States' routes. The same for Taiwan. The library only knew
+the names of countries it had filings or routes for; any other name was no place at all, so the question "named no
+country" and fell back to the business's own. I found it by asking the library ten questions before changing it.
+
+**Why.** The fallback was written for a question with no place in it ("which visa do I need?"). Nothing told a
+question with no place apart from a question with a place the library couldn't read. The property that guarded this
+("a country with no verified route is never answered") only tried countries the library already knew.
+
+**Rule.** A fallback applies only when the input truly lacks the thing, never when the thing was there and couldn't
+be read. Name the whole domain (every country, not the ones we cover), and test with members we don't cover.
