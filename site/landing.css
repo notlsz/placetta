@@ -4076,3 +4076,17 @@ html[lang^="zh"] .pt97c h3{font-family:var(--zhserif);font-weight:500;font-size:
   .ctas .stwrap.light .stnote{grid-column:1;justify-content:flex-start;text-align:left;margin:0}
   .ctas .ctbk99{align-self:center;height:52px;padding-inline:22px}
 }
+
+/* Our commitments: four promises, each with where to check it. Light cards of one size, the links on one line, no icons. */
+.cm .sh{max-width:720px}
+.cm-k{margin:0;font-size:14px;color:var(--ink2)}
+.cm-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.cm-c{display:flex;flex-direction:column;gap:12px;min-width:0;margin:0;padding:28px 26px 24px;border-radius:20px;background:var(--white)}
+.cm-n{font-family:var(--serif);font-weight:300;font-size:34px;line-height:1;color:var(--ink);margin-bottom:28px}
+.cm-c h3{margin:0;font-size:19px;line-height:1.3;font-weight:600;color:var(--ink);text-wrap:balance}
+.cm-c p{margin:0 0 8px;font-size:15px;line-height:1.55;color:var(--ink2)}
+.cm-c a{margin-top:auto;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none}
+.cm-c a i{font-style:normal;transition:transform .2s}.cm-c a:hover i{transform:translateX(3px)}
+html[lang^="zh"] .cm-n{font-family:var(--zhserif)}
+@media (max-width:1023px){.cm-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.cm-g{grid-template-columns:minmax(0,1fr)}.cm-n{margin-bottom:12px}}
