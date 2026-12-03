@@ -35,7 +35,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=b555523334">
+<link rel="stylesheet" href="/landing.css?v=3928ae931f">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -164,7 +164,7 @@ body .edge + .vdemo{margin-top:56px!important}
         <div class="stwrap hst">
           <form class="starter" data-src="hero" method="post" novalidate>
             <label class="sr" for="st-hero" data-i18n="st.label">您要在哪里开店？</label>
-            <input id="st-hero" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="您要在哪里开店？例如：洛杉矶">
+            <input id="st-hero" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="您要开什么店？开在哪里？">
             <button type="submit" class="btn b-white" data-i18n="cta.plan">获取我的计划</button>
           </form>
           <p class="hcity" id="hCity" aria-live="polite"></p>
@@ -236,6 +236,10 @@ body .edge + .vdemo{margin-top:56px!important}
             <div class="sp-cmp"><span data-i18n="app.cmp">回复 Odelia</span><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></i></div>
           </div>
         </div>
+        <div class="sp-app mn-app" id="mnApp" hidden>
+          <div class="sp-top"><span class="orb" aria-hidden="true"></span><div class="sp-id"><b id="mnTitle"></b><small id="mnSub"></small></div></div>
+          <div class="mn-body" id="mnBody"></div>
+        </div>
         <div class="sp-ctl">
           <button type="button" id="vRestart" aria-label="重播" data-i18n-aria="aria.restart"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5"/></svg></button>
           <button type="button" id="vPlay" aria-label="暂停" data-i18n-aria="aria.pause"><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" id="vIcon"><rect x="1" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg></button>
@@ -243,6 +247,15 @@ body .edge + .vdemo{margin-top:56px!important}
       </div>
     </div>
   <p class="fnote sp-note" data-i18n="feat.note">产品界面中的数据均为示例。</p>
+  <p class="fnote sp-note" id="mnNote" hidden></p>
+  </div>
+</section>
+
+<!-- ======================= READY PLANS (Dec 3): a plan that already knows the business, opened in the window above ======================= -->
+<section class="sec rd" id="ready" aria-labelledby="rdH" hidden>
+  <div class="ctr">
+    <div class="sh"><h2 class="h2" id="rdH" data-i18n="rd.h">从一份懂您行业的计划开始。</h2><p class="sub" data-i18n="rd.sub">每份计划列出该行业在该城市需要办理的申请，均来自各机构官网。打开一份，或在页面顶部输入您的业务。</p></div>
+    <div class="rd-g" id="rdG"></div>
   </div>
 </section>
 
@@ -334,6 +347,19 @@ body .edge + .vdemo{margin-top:56px!important}
 
 
 
+
+<!-- ======================= COMMITMENTS ======================= -->
+<section class="sec cm rv" data-rv="up" id="commitments" aria-labelledby="cmH">
+  <div class="ctr">
+    <div class="sh"><p class="cm-k" data-i18n="cm.k">我们的承诺</p><h2 class="h2" id="cmH" data-i18n="cm.h">您可以拿来检验我们的四件事。</h2><p class="sub" data-i18n="cm.sub">四项承诺，每一项都可以核实。</p></div>
+    <div class="cm-g">
+      <article class="cm-c"><span class="cm-n" aria-hidden="true">1</span><h3 data-i18n="cm.1h">每条要求，都有出处。</h3><p data-i18n="cm.1p">Odelia 陈述任何要求，都附上机构官网的原文和页面，每晚重新核对。无法确认的，她会告诉您该向谁咨询。</p><a href="#checkIt" data-track="commit_1"><span data-i18n="cm.1l">查看三条出处</span><i aria-hidden="true">→</i></a></article>
+      <article class="cm-c"><span class="cm-n" aria-hidden="true">2</span><h3 data-i18n="cm.2h">每份申报，都由您批准。</h3><p data-i18n="cm.2p">在您同意之前，不申报、不付款、不发送；每一步都有记录，您的团队可以导出。</p><a href="/trust" data-track="commit_2"><span data-i18n="cm.2l">了解审批流程</span><i aria-hidden="true">→</i></a></article>
+      <article class="cm-c"><span class="cm-n" aria-hidden="true">3</span><h3 data-i18n="cm.3h">我们的错，我们承担。</h3><p data-i18n="cm.3p">因我方失误导致执照被驳回的，这一项您无需付费。</p><a href="#pricing" data-track="commit_3"><span data-i18n="cm.3l">查看价格</span><i aria-hidden="true">→</i></a></article>
+      <article class="cm-c"><span class="cm-n" aria-hidden="true">4</span><h3 data-i18n="cm.4h">安全，如实说明。</h3><p data-i18n="cm.4p">两步验证登录、传输与存储加密、审计日志。我们目前尚未取得任何安全认证，信任中心也如实写明。</p><a href="/trust" data-track="commit_4"><span data-i18n="cm.4l">信任中心</span><i aria-hidden="true">→</i></a></article>
+    </div>
+  </div>
+</section>
 
 <!-- ======================= PARTNERS (Dec 2): Anthropic and NVIDIA, each with what it means for a customer ======================= -->
 <section class="sec pt97 rv" data-rv="up" id="partners" aria-labelledby="ptH">
@@ -464,7 +490,7 @@ body .edge + .vdemo{margin-top:56px!important}
     <div class="stwrap light">
       <form class="starter" data-src="final" method="post" novalidate>
         <label class="sr" for="st-final" data-i18n="st.label">您要在哪里开店？</label>
-        <input id="st-final" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="您要在哪里开店？例如：洛杉矶">
+        <input id="st-final" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="您要开什么店？开在哪里？">
         <button type="submit" class="btn b-ink" data-i18n="st.btn">获取计划</button>
       </form>
       <a class="btn b-out ctbk99" href="mailto:support@placetta.com?subject=Placetta%20demo" data-book data-track="final_demo" data-i18n="hero.demo">预约演示</a>
@@ -587,5 +613,5 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=814f2ba700"></script>
+<script defer src="/landing.js?v=f436e560b2"></script>
 <script defer src="/crew.js?v=1c18bc7a24"></script>

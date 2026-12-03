@@ -1231,6 +1231,34 @@ which rewrites its cache.
 - What a test or a build writes is never tracked: `__pycache__/` is ignored and the three files are out of the repo.
 - After the suites, `git status` shows only what was meant. Anything else is found and explained before the commit.
 
+## 2026-12-03: a register the business keeps was put up as "Approve & file"
+
+**What happened.** With the full Hong Kong library in, the walk's Hong Kong restaurant failed: "Keep a significant
+controllers register" got an approval card, as if Placetta would file it. Nothing is filed: the company keeps the
+register itself.
+
+**Why.** The first screen (`whoFiles`, src/firstRun.ts) counts three methods as the owner's own step: `in_person`,
+`insurer` and `none`. The filing tool refused only `in_person`, the one the earlier account had shown. The two lists
+were kept apart, so fixing one left the other.
+
+**Rule.** What the first screen calls the owner's step and what `request_filing_approval` refuses are the same set of
+methods. A method added to one is added to the other, and the walk holds an account with each.
+
+## 2026-12-03: 80 entries passed every npm test and failed three CI jobs
+
+**What happened.** The Hong Kong and Macau library passed the test suites run here, then failed CI three ways. The
+agent's server copy was 4.05 MB, over the 4 MB budget, and `docs/FILING_COVERAGE.md` was out of date.
+
+**Why.** I ran the npm suites and not the two build steps CI runs on the same change, `npm run build:agent` (it
+checks the budget) and `node scripts/filing-coverage.mjs --check`. Main was already within 52 KB of the budget, so
+any large data file written as TypeScript tips it over.
+
+**Rules.**
+- A change to the forms library runs `npm run build:agent` and `node scripts/filing-coverage.mjs --check` before the
+  push, as CI does.
+- A large table of entries is data in a JSON file (the states', `hkmo.json`): the server build gzips JSON, so it costs
+  about a third as much as the same entries in TypeScript.
+
 ## 2026-12-03: nobody could start an account in Hong Kong, and Macau was Missouri
 
 **What happened.** The founder: "make it also work in hong kong, macau, shenzhen, shanghai". The licence library had
@@ -1402,30 +1430,22 @@ visa tool's, sign-up's) each kept their own shorter list.
 - A name inside a name is the longer one, across lists too: 罗马 is Rome and 罗马尼亚 is Romania; "Guinea" is not Papua
   New Guinea. And a test's own pattern obeys it: `/EIN/i` matched "Liechtenstein".
 
-## 2026-12-03: a register the business keeps was put up as "Approve & file"
+## 2026-12-03: I scored the landing page on how it looks, and cut what sells
 
-**What happened.** With the full Hong Kong library in, the walk's Hong Kong restaurant failed: "Keep a significant
-controllers register" got an approval card, as if Placetta would file it. Nothing is filed: the company keeps the
-register itself.
+**What happened.** Asked to bring the landing page up to Grok Bot's and Anthropic's, I scored design (hero, polish,
+length) and called it a 9.2. The founder asked whether it converts. It didn't: the hero box led to a three-step form,
+the visitor never met Odelia, and to get the page shorter I had cut the four commitments, the section that answers a
+buyer's fear. I had also told him Grok Bot's page was short. It is 9,100px and 1,600 words, longer than ours; I had
+judged it from its first three screens.
 
-**Why.** The first screen (`whoFiles`, src/firstRun.ts) counts three methods as the owner's own step: `in_person`,
-`insurer` and `none`. The filing tool refused only `in_person`, the one the earlier account had shown. The two lists
-were kept apart, so fixing one left the other.
+**Why.** I compared against how the other pages look, which is what a screenshot shows, and took Anthropic's company
+homepage as the model for length. A product page that sells does a different job: Grok Bot's shows the agent doing the
+buyer's work six times, gives ready-made starting points, answers the security question, and puts the product in the
+visitor's hands as the first action.
 
-**Rule.** What the first screen calls the owner's step and what `request_filing_approval` refuses are the same set of
-methods. A method added to one is added to the other, and the walk holds an account with each.
+**Rule.** Score a page that sells on selling, in this order: what the first action gives the visitor, whether they see
+the agent do their own job, whether their fear is answered, how they start. Read the whole of a page before comparing
+with it (headings, calls to action, word count and height, pulled from the page, not from the first screens). Never
+cut a section that answers an objection to make a page shorter. The landing now answers in the hero from the guides'
+own files, and `npm run test:seo` holds the plan window, the ready plans and the commitments on both pages.
 
-## 2026-12-03: 80 entries passed every npm test and failed three CI jobs
-
-**What happened.** The Hong Kong and Macau library passed the test suites run here, then failed CI three ways. The
-agent's server copy was 4.05 MB, over the 4 MB budget, and `docs/FILING_COVERAGE.md` was out of date.
-
-**Why.** I ran the npm suites and not the two build steps CI runs on the same change, `npm run build:agent` (it
-checks the budget) and `node scripts/filing-coverage.mjs --check`. Main was already within 52 KB of the budget, so
-any large data file written as TypeScript tips it over.
-
-**Rules.**
-- A change to the forms library runs `npm run build:agent` and `node scripts/filing-coverage.mjs --check` before the
-  push, as CI does.
-- A large table of entries is data in a JSON file (the states', `hkmo.json`): the server build gzips JSON, so it costs
-  about a third as much as the same entries in TypeScript.
