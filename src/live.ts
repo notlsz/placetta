@@ -9,7 +9,7 @@ import { appealApplication, appealLetter, attorneyHandoff, checkAnswer, datesFor
   type AppealCase, type Ctx, type Outcome, type Question } from "./appeals/flow";
 import { priceFacts } from "./pricing";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, caseSteps, countryOf, handling, nationalityIn, visaRoutes } from "./visas";
-import { LICENSE_PLACES, licenseSteps, majorIn } from "./licenses";
+import { LICENSE_CURRENCY, LICENSE_PLACES, licenseSteps, MAJOR, majorIn } from "./licenses";
 import { DEFAULT_POLICY, SPEND_CATEGORIES, decide, suggestBudgets, type Budget, type Purchase, type SpendCategory } from "./spend.ts";
 import { canFill } from "./forms/canFill";
 import { addressProblems, checkAddress, formState, RULE_LABEL } from "./forms/addressCheck";
@@ -737,6 +737,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       description: "Add a license, permit or registration the business needs, with what you can fill in. With official_form_id (from find_official_forms) it's the agency's real form (number, agency, link, fee, fields by line, filled by their labels). Without one (only when the library lacks it), give the official name, agency and link from the agency's own page. Calling it again for the same form and store returns the one already there. Returns its id and what's still empty or missing. Files nothing.",
       inputSchema: { type: "object", properties: {
         official_form_id: { type: "string", description: "The id from find_official_forms. Use it whenever the library has the form." },
+        license_id: { type: "string", description: "The id from license_rules, for a licence in Placetta's licence library (a trademark, forming a company, a licence in Hong Kong, Macau, mainland China, the UK or Canada). Pass it and the name, agency, page and currency come from the library." },
         name: { type: "string", description: "The license's official name, as the agency writes it" }, agency: { type: "string", description: "The issuing agency's official name" }, level: { type: "string", enum: LEVELS },
         fee: { type: "number", description: "The fee the agency publishes, in the local currency; 0 only when it's free. Leave it out if you couldn't confirm it." }, currency: { type: "string", description: "ISO currency of the fee, e.g. USD, CNY, GBP, EUR, AED" }, processing_time: { type: "string", description: "As the agency states it; leave it out if it doesn't" },
         agency_url: { type: "string", description: "The agency's official site (its root domain)" }, form: { type: "string", description: "The form number or online service the agency uses" },
@@ -748,6 +749,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         owner_changed_mind: { type: "boolean", description: "The owner now says a license they said didn't apply does" },
       }, required: [] },
       execute(i) {
+        // A licence from Placetta's library (license_rules): its name, agency, page and currency come from the entry, so the
+        // application starts with that place's lines. Found Dec 3: a Hong Kong trade mark made without a currency was
+        // given "Federal tax ID (EIN)" and "state formed", and could never be put up for approval.
+        const lib = MAJOR.find(m => m.id === str(i.license_id));
+        if (lib) i = { ...i, name: str(i.name) || lib.name.en, agency: str(i.agency) || lib.agency.en, agency_url: str(i.agency_url) || lib.url, currency: /^[A-Z]{3}$/.test(str(i.currency)) ? i.currency : LICENSE_CURRENCY[lib.country] };
         // a form named by its number without its id ("CCS-FRM-424") is the library's form: Dallas's food permit used to go
         // in as a bare row with no lines, so the probe's plan never had the official form (2026-10-30)
         const formNo = !str(i.official_form_id) ? (str(i.form) + " " + str(i.name)).toUpperCase().match(/\b[A-Z]{1,6}(?:-[A-Z0-9]{1,6}){1,3}\b/g)?.filter(x => /\d/.test(x)) : undefined;
@@ -1846,7 +1852,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "license_rules",
-      description: "Licences from Placetta's licence library, each stated by a sentence quoted from the agency's own page or the law, with the day it was last seen: high-cost US licences (a money transmitter federally and in 8 states, FDA drug, device and food registration, DEA, firearms, alcohol, tobacco, defense trade) and licences in Hong Kong, Macau and mainland China (the business licence, the food business licence, Shanghai's, Beijing's, Shenzhen's and Guangdong's opening portals, Wuhan's registration and food licence services, Hong Kong's liquor, food factory, bakery and dutiable commodities licences, Macau's company registration, business tax and food and beverage licence); trademark registration in the US, mainland China, Hong Kong, Macau, the UK and Canada, including where a business abroad must apply through a local attorney or agent; and forming a company in the US (state registration, Delaware), Hong Kong, the UK and Canada (federal). A country named and not held (the EU, Singapore, Japan and others) returns nothing: say it isn't covered yet, never another country's rule. Each comes with the steps to get it as a job. Read it before answering about any of these, and answer only from what it returns.",
+      description: "Licences from Placetta's licence library, each stated by a sentence quoted from the agency's own page or the law, with the day it was last seen: high-cost US licences (a money transmitter federally and in 8 states, FDA drug, device and food registration, DEA, firearms, alcohol, tobacco, defense trade) and licences in Hong Kong, Macau and mainland China (the business licence, the food business licence, Shanghai's, Beijing's, Shenzhen's and Guangdong's opening portals, Wuhan's registration and food licence services, Hong Kong's liquor, food factory, bakery and dutiable commodities licences, Macau's company registration, business tax and food and beverage licence); trademark registration in the US, mainland China, Hong Kong, Macau, the UK and Canada, including where a business abroad must apply through a local attorney or agent; and forming a company in the US (state registration, Delaware), Hong Kong, the UK and Canada (federal). A country named and not held (the EU, Singapore, Japan and others) returns nothing: say it isn't covered yet, never another country's rule. Each comes with the steps to get it as a job; to track one, call prepare_application with its prepare_with. Read it before answering about any of these, and answer only from what it returns.",
       inputSchema: { type: "object", properties: { question: { type: "string", description: "What the business does and what it needs, in the person's words, e.g. 'open a milk tea shop' or 'sell wine'" }, place: { type: "string", description: "Where: a country, state, region or city, e.g. 'Shenzhen', 'Hong Kong', 'Texas'" } }, required: ["question"] },
       execute(i) {
         const q = `${str(i.question)} ${str(i.place)}`.trim();
@@ -1859,7 +1865,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const savedNote = "saved_research is what you researched here before on the agencies' own pages: follow its steps instead of researching again, re-read any source marked reread_first before relying on it, and say it comes from your research of that page, not Placetta's verified library.";
         if (!hits.length && saved.length) return { covered: false, saved_research: saved, note: savedNote, places_covered: LICENSE_PLACES };
         if (!hits.length) return { covered: false, note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the US forms library, or research the agency's own pages and then skill_save what you found (kind license, with the place, the agency and each page's sentence) so this returns it next time. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
-        return { covered: true, place: hits[0].country, licenses: hits.map(m => ({ id: m.id, name: m.name.en, name_zh: m.name.zh, where: m.state ?? m.country, who_needs_it: m.who.en, agency: m.agency.en, apply_at: m.url, says: m.proof.quote, seen: proofCurrent(m.proof, today),
+        return { covered: true, place: hits[0].country, licenses: hits.map(m => ({ id: m.id, name: m.name.en, name_zh: m.name.zh, where: m.state ?? m.country, currency: LICENSE_CURRENCY[m.country], prepare_with: { license_id: m.id }, who_needs_it: m.who.en, agency: m.agency.en, apply_at: m.url, says: m.proof.quote, seen: proofCurrent(m.proof, today),
             facts: (m.more ?? []).filter(x => proofCurrent(x.proof, today)).map(x => ({ fact: x.text.en, says: x.proof.quote, source: x.proof.read })),
             not_covered_yet: m.notYet?.en, case: licenseSteps(m) })),
           ...(saved.length ? { saved_research: saved } : {}),

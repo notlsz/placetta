@@ -1,0 +1,60 @@
+# Hong Kong (HK)
+
+Wave: 3 partner-only. Score: to be set (see PLAYBOOK.md section 2). Status: not started. Owner: founder. Last reviewed: 2026-12-03.
+Research: [asia-pacific-middle-east-2026-11.md](../research/asia-pacific-middle-east-2026-11.md), [REVENUE.md](../REVENUE.md) section 5.4.
+
+## Who we beat
+
+Licensed trust or company service providers (TCSPs) acting as company secretary, plus licensing consultants for
+restaurant and liquor licences. Fees †.
+
+## The gate
+
+Carrying on a trust or company service business without a TCSP licence: fine up to HK$100,000 and 6 months' prison
+([Companies Registry](https://www.tcsp.cr.gov.hk/tcspls/portal/pamph/40/eng/TCSP_P2-e.pdf)). Practising CPA firms are
+exempt ([CR](https://www.cr.gov.hk/en/publications/docs/speech20181130_02-e.pdf)). A resident company secretary is
+required (research file). Money service without a Customs licence: fine up to HK$1,000,000 and 2 years
+([C&ED](https://www.customs.gov.hk/en/service-enforcement-information/anti-money-laundering/msos/index.html)).
+
+## How a business opens here
+
+Company: CR e-Services about an hour, HK$1,545 plus HK$2,350 business registration (research file). Restaurant: FEHD
+provisional then full licence; private professionals may certify a general restaurant licence since 1 Feb 2024, about
+two weeks faster ([EEB](https://www.eeb.gov.hk/food/download/committees/acfeh/doc/2024/paper20240430_02.pdf)). Liquor:
+Liquor Licensing Board, average 37 to 43 days in 2014 to 2016 ([LegCo](https://www.legco.gov.hk/yr16-17/english/panels/fseh/papers/fseh20170711cb2-1809-6-e.pdf)).
+
+## Channel, payment, language
+
+WhatsApp; FPS, AlipayHK, PayMe (research file). Traditional Chinese and English.
+
+## Corridors
+
+In: mainland brands stepping out, foreign brands stepping into the Greater Bay Area. Referrers: InvestHK.
+
+## Three moves
+
+1. Partner with a TCSP licensee or practising CPA firm as signer; Odelia prepares.
+2. Restaurant registry first (FEHD, liquor, Fire Services), using the professional certification route.
+3. Money licences (MSO; SVF and VATP †) as custom-priced work with a partner law firm.
+
+## Partners
+
+| Role | Name | Terms | Status |
+| --- | --- | --- | --- |
+| Licensed signer | | | not found |
+| Counter runner | | | not found |
+| Referrer | | | not found |
+
+## Metrics
+
+| Metric | Bar to graduate | Now |
+| --- | --- | --- |
+| Plans previewed a month | 300 | |
+| Plan to paid | 8% | |
+| Approved first try | 85% | |
+| Days to approval vs incumbent | 2x faster | |
+| Net revenue retention | 110% | |
+
+## Log
+
+- 2026-12-03: file created for the founder's build-out (REVENUE.md section 5.4). Facts marked † are unverified.

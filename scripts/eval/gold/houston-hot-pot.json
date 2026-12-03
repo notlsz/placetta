@@ -17,7 +17,7 @@
       "required": true,
       "verified": true,
       "fee": 300,
-      "source": "https://www.sos.state.tx.us/corp/instructions/205.shtml",
+      "source": "https://www.sos.texas.gov/business/form-205-instructions",
       "match": "certificate of formation|tx-205",
       "agencyMatch": "texas secretary of state"
     },
@@ -99,7 +99,7 @@
       "required": false,
       "verified": false,
       "fee": null,
-      "source": "https://www.sos.state.tx.us/corp/instructions/205.shtml",
+      "source": "https://www.sos.texas.gov/business/form-205-instructions",
       "match": "assumed name",
       "agencyMatch": "secretary of state",
       "condition": "Only when trading under a name other than the legal name."

@@ -73,6 +73,9 @@ export type OfficialForm = {
   takesDays?: number | null;   // the days a file-by date counts back, when the time came from research (null: none)
   takesSource?: string;       // the agency page that states that time, and when we read it
   renews?: Bi;
+  /** The sentence on the agency's own page that states the renewal rule, the page it was read on and the day
+      (re-read nightly with the other proofs: scripts/eval/proof-dump.ts, `renews:` rows). */
+  renewsProof?: { quote: string; read: string; checked: string };
   fields: FormField[];        // as printed on the form or asked by the portal
   attach?: Bi[];
   foreign?: Bi;               // what's different for a China-based owner
@@ -658,20 +661,20 @@ export const FORMS: OfficialForm[] = [
     id: "tx-205", form: "Form 205", title: B("Certificate of Formation (Texas LLC)", "成立证书（德州 LLC）"),
     agency: B("Texas Secretary of State", "德州州务卿"), level: "state", where: "TX", segments: ALL, needs: { newEntity: true }, method: "online", order: 12,
     how: B("Filed online in SOSDirect, or by mail or fax.", "通过 SOSDirect 在线提交，也可邮寄或传真。"),
-    url: "https://www.sos.state.tx.us/corp/forms/205_boc.pdf", pdf: "https://www.sos.state.tx.us/corp/forms/205_boc.pdf", info: "https://www.sos.state.tx.us/corp/instructions/205.shtml", takes: B("No standard time published; paid expedited service typically takes 2 to 3 business days.", "未公布标准处理时间；付费加急服务通常需 2 至 3 个工作日。"), takesSource: "https://www.sos.state.tx.us/express.shtml (2026-10-09)", fee: 300, checked: "page",
+    url: "https://www.sos.texas.gov/sites/default/files/form-library/documents/205_boc_1.pdf", pdf: "https://www.sos.texas.gov/sites/default/files/form-library/documents/205_boc_1.pdf", info: "https://www.sos.texas.gov/business/form-205-instructions", takes: B("No standard time published; paid expedited service typically takes 2 to 3 business days.", "未公布标准处理时间；付费加急服务通常需 2 至 3 个工作日。"), takesSource: "https://www.sos.texas.gov/business/fee-schedule/texas-express (2026-12-03)", fee: 300, checked: "page",
     fields: [F("name", "Article 1", "Entity name", "实体名称"), F("agent", "Article 2", "Registered agent and Texas registered office", "注册代理人与德州注册办公室"), F("gov", "Article 3", "Governing authority: managers or members, with names and addresses", "管理方式：经理或成员，及其姓名地址"), F("purpose", "Article 4", "Purpose", "经营目的"), F("organizer", "Organizer", "Organizer name and address", "组织人姓名与地址")],
   },
   {
     id: "tx-304", form: "Form 304", title: B("Application for Registration of a Foreign LLC", "外州/外国 LLC 注册申请"),
     agency: B("Texas Secretary of State", "德州州务卿"), level: "state", where: "TX", segments: ALL, needs: { foreignEntity: true }, method: "online", order: 12,
     how: B("Filed in SOSDirect with a certificate of existence from the home jurisdiction.", "通过 SOSDirect 提交，并附注册地出具的存续证明。"),
-    url: "https://www.sos.texas.gov/corp/forms/304_boc.pdf", pdf: "https://www.sos.texas.gov/corp/forms/304_boc.pdf", info: "https://www.sos.state.tx.us/corp/instructions/304.shtml", takes: B("No standard time published; paid expedited service typically takes 2 to 3 business days.", "未公布标准处理时间；付费加急服务通常需 2 至 3 个工作日。"), takesSource: "https://www.sos.state.tx.us/express.shtml (2026-10-09)", fee: 750, checked: "page", fields: [],
+    url: "https://www.sos.texas.gov/sites/default/files/form-library/documents/304_boc_1.pdf", pdf: "https://www.sos.texas.gov/sites/default/files/form-library/documents/304_boc_1.pdf", info: "https://www.sos.texas.gov/business/form-304-instructions", takes: B("No standard time published; paid expedited service typically takes 2 to 3 business days.", "未公布标准处理时间；付费加急服务通常需 2 至 3 个工作日。"), takesSource: "https://www.sos.texas.gov/business/fee-schedule/texas-express (2026-12-03)", fee: 750, checked: "page", fields: [],
   },
   {
     id: "tx-503", form: "Form 503", title: B("Assumed Name Certificate (DBA)", "假定名称证书（DBA）"),
     agency: B("Texas Secretary of State", "德州州务卿"), level: "state", where: "TX", segments: ALL, method: "online", order: 14,
     how: B("Filed when the store trades under a name other than the legal name.", "门店使用与法定名称不同的名称经营时提交。"),
-    url: "https://www.sos.state.tx.us/corp/forms/503_boc.pdf", pdf: "https://www.sos.state.tx.us/corp/forms/503_boc.pdf", info: "https://www.sos.state.tx.us/corp/instructions/503.shtml", takes: B("No standard time published; paid expedited service typically takes 2 to 3 business days.", "未公布标准处理时间；付费加急服务通常需 2 至 3 个工作日。"), takesSource: "https://www.sos.state.tx.us/express.shtml (2026-10-09)", fee: 25, renews: B("Valid up to 10 years.", "最长有效 10 年。"), checked: "page", fields: [],
+    url: "https://www.sos.texas.gov/sites/default/files/form-library/documents/503_boc_1.pdf", pdf: "https://www.sos.texas.gov/sites/default/files/form-library/documents/503_boc_1.pdf", info: "https://www.sos.texas.gov/business/form-503-instructions", takes: B("No standard time published; paid expedited service typically takes 2 to 3 business days.", "未公布标准处理时间；付费加急服务通常需 2 至 3 个工作日。"), takesSource: "https://www.sos.texas.gov/business/fee-schedule/texas-express (2026-12-03)", fee: 25, renews: B("Valid up to 10 years.", "最长有效 10 年。"), checked: "page", fields: [],
   },
   {
     id: "tx-ap201", form: "AP-201", title: B("Texas Sales and Use Tax Permit Application", "德州销售与使用税许可证申请"),

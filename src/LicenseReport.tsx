@@ -2,25 +2,23 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useApp } from "./ctx";
 import { B, type Bi } from "./bi";
-import { buildReport, LEVEL_WORDS, reportCsv, reportName, STATE_WORDS, type ReportLang, type ReportRow } from "./report";
+import { buildReport, LEVEL_WORDS, REPORT_NOTES, reportLede, reportName, reportSheets, STATE_WORDS, STATUS_SHORT, toneOf, type ReportLang, type ReportRow } from "./report";
 import { LANES } from "./runway";
 import { saveFile } from "./files";
 import { daysFromNow } from "./time";
 import { I, Select } from "./ui";
 import "./report.css";
 
-/* The license report (src/report.ts), opened from Permits: one location's licenses and permits as a document to keep,
-   print or send to a landlord, a franchisor or a lender. English, Chinese, or both side by side. "Save as PDF" prints
-   the paper alone (the app is hidden in print while the report is open); "Spreadsheet" is every field as CSV. */
+/* The license report (src/report.ts), opened from Licenses: one location's licenses and permits as a document to keep
+   or send to a landlord, a franchisor or a lender. English, Chinese, or both side by side.
+
+   Both downloads are real files, made here in the browser, so they work on a phone and inside another app's browser,
+   where a print dialog doesn't: "Download PDF" is the same paper drawn as a PDF (src/reportPdf.ts), and "Spreadsheet"
+   is an .xlsx workbook with every field (src/xlsx.ts). If the PDF's Chinese font can't be fetched, the browser's own
+   print dialog is the fallback (the app is hidden in print while the report is open), never a PDF with holes in it. */
 
 const LANGS: { k: ReportLang; l: string }[] = [{ k: "en", l: "English" }, { k: "zh", l: "中文" }, { k: "both", l: "EN + 中文" }];
 const LEVELS = ["federal", "state", "county", "city"] as const;
-/** The status in two or three words, so it fits its column on one line. */
-const SHORT: Record<string, Bi> = {
-  approved: B("Approved", "已批准"), held: B("On file", "已持有"), review: B("With the agency", "机构审核中"), filing: B("Being filed", "正在提交"),
-  ready: B("Ready to approve", "待您批准"), needs: B("Needs you", "需要您"), draft: B("In progress", "准备中"), waiting: B("Waiting", "等待中"), todo: B("Not started", "未开始"),
-};
-const lower = (b: Bi): Bi => B(b.en.charAt(0).toLowerCase() + b.en.slice(1), b.zh);
 
 function day(iso: string | undefined, lang: ReportLang): string {
   if (!iso) return "";
@@ -54,6 +52,7 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
   const stores = ws.stores ?? [];
   const [store, setStore] = useState<string>(first ?? "");
   const [lang, setLang] = useState<ReportLang>(appLang);
+  const [busy, setBusy] = useState<"" | "pdf" | "xlsx">("");
   const today = daysFromNow(0);
   const r = useMemo(() => buildReport(ws, today, { store: store || undefined }), [ws, today, store]);
   const box = useRef<HTMLDivElement>(null);
@@ -66,18 +65,36 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
     window.addEventListener("keydown", k);
     return () => { document.body.classList.remove("lr-open"); window.removeEventListener("keydown", k); prev?.focus?.(); };
   }, [onClose]);
-  const pdf = () => {
+  const told = (res: "saved" | "declined" | "unavailable") => { if (res === "unavailable") say(zh ? "这里无法下载文件。" : "Downloads aren't available here."); };
+  const print = () => {
     const was = document.title;
     document.title = reportName(r, "pdf").replace(/\.pdf$/, "");
     try { window.print(); } finally { setTimeout(() => { document.title = was; }, 400); }
   };
-  const csv = async () => {
-    const res = await saveFile(reportName(r, "csv"), new Blob([reportCsv(r, lang)], { type: "text/csv;charset=utf-8" }));
-    if (res === "unavailable") say(zh ? "这里无法下载文件。" : "Downloads aren't available here.");
+  const pdf = async () => {
+    if (busy) return;
+    setBusy("pdf");
+    try {
+      const { reportPdf } = await import("./reportPdf");
+      told(await saveFile(reportName(r, "pdf"), new Blob([await reportPdf(r, lang) as BlobPart], { type: "application/pdf" })));
+    } catch (e) {
+      if ((e as Error)?.name === "PdfFontsUnavailable") print();
+      else say(zh ? "未能生成 PDF，请重试。" : "The PDF didn't come out. Try again.");
+    } finally { setBusy(""); }
+  };
+  const sheet = async () => {
+    if (busy) return;
+    setBusy("xlsx");
+    try {
+      const { xlsx } = await import("./xlsx");
+      const bytes = xlsx(reportSheets(r, lang), { title: `${r.business.en}: license and permit report` });
+      told(await saveFile(reportName(r, "xlsx"), new Blob([bytes as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })));
+    } catch { say(zh ? "未能生成表格，请重试。" : "The spreadsheet didn't come out. Try again."); } finally { setBusy(""); }
   };
   const byLevel = LEVELS.map(l => ({ l, rows: r.rows.filter(x => x.level === l && x.status !== "held") })).filter(g => g.rows.length);
   const held = r.rows.filter(x => x.status === "held");
-  const fee = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: r.fees.currency, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+  const notes = [...REPORT_NOTES];
+  if (r.unconfirmed > 0) notes.splice(1, 0, B(`${r.unconfirmed} of these aren't confirmed on an official page yet: each says who to ask.`, `其中 ${r.unconfirmed} 项尚未在官方页面核实，各行已注明应向谁确认。`));
   return createPortal(
     <div className="lr-root" role="dialog" aria-modal="true" aria-label={zh ? "许可报告" : "License report"} ref={box} tabIndex={-1}>
       <div className="lr-bar">
@@ -93,38 +110,41 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
             {LANGS.map(x => <button key={x.k} type="button" aria-pressed={lang === x.k} onClick={() => setLang(x.k)}>{x.l}</button>)}
           </div>
           <span className="lr-gap" />
-          <button type="button" className="pill quiet sm" onClick={csv}><I.download />{zh ? "表格" : "Spreadsheet"}</button>
-          <button type="button" className="pill ink sm lr-pdf" onClick={pdf}>{zh ? "存为 PDF" : "Save as PDF"}<i><I.download /></i></button>
+          <button type="button" className="pill quiet sm lr-dl" onClick={() => void sheet()} disabled={!!busy} aria-busy={busy === "xlsx"}><I.download />{busy === "xlsx" ? (zh ? "正在生成…" : "Preparing…") : (zh ? "下载表格" : "Spreadsheet")}</button>
+          <button type="button" className="pill ink sm lr-dl lr-pdf" onClick={() => void pdf()} disabled={!!busy} aria-busy={busy === "pdf"}><I.download />{busy === "pdf" ? (zh ? "正在生成…" : "Preparing…") : (zh ? "下载 PDF" : "Download PDF")}</button>
           <button type="button" className="icbtn close" onClick={onClose} aria-label={zh ? "关闭" : "Close"}><I.x /></button>
         </div>
       </div>
       <article className={"lr-paper" + (lang === "both" ? " lr-both" : "")} lang={lang === "zh" ? "zh-CN" : "en"}>
         <header className="lr-head">
+          <p className="lr-brand"><b>Placetta</b><span><W lang={lang} x={B("License and permit report", "执照与许可报告")} /></span></p>
           <h1><W lang={lang} x={r.business} /></h1>
-          <p className="lr-meta"><W lang={lang} x={B("License and permit report", "执照与许可报告")} /><span><W lang={lang} x={r.scope} /></span>{r.address && <span>{r.address}</span>}<span><W lang={lang} x={B("As of", "截至")} /> {day(r.asOf, lang)}</span></p>
+          <dl className="lr-meta">
+            <div><dt><W lang={lang} x={B("Location", "门店")} /></dt><dd><W lang={lang} x={r.scope} /></dd></div>
+            {r.address && <div><dt><W lang={lang} x={B("Address", "地址")} /></dt><dd>{r.address}</dd></div>}
+            <div><dt><W lang={lang} x={B("As of", "截至")} /></dt><dd>{day(r.asOf, lang)}</dd></div>
+          </dl>
         </header>
 
         <section className="lr-sum" aria-label={zh ? "概要" : "Summary"}>
-          <p className="lr-big">
-            <W lang={lang} x={B(`${r.counts.total} licenses and permits.`, `共 ${r.counts.total} 项执照与许可。`)} />{" "}
-            <span className="lr-k ok"><W lang={lang} x={B(`${r.counts.approved} approved`, `已批准 ${r.counts.approved} 项`)} /></span>
-            <span className="lr-k mv"><W lang={lang} x={B(`${r.counts.moving} filed`, `已提交 ${r.counts.moving} 项`)} /></span>
-            <span className="lr-k td"><W lang={lang} x={B(`${r.counts.toDo} to do`, `待办 ${r.counts.toDo} 项`)} /></span>
+          <p className="lr-big"><W lang={lang} x={B(`${r.counts.approved} of ${r.counts.total} approved.`, `${r.counts.total} 项中已批准 ${r.counts.approved} 项。`)} /></p>
+          <p className="lr-counts">
+            <span><i className="lr-dot ok" aria-hidden="true" /><W lang={lang} x={B(`${r.counts.approved} approved`, `已批准 ${r.counts.approved}`)} /></span>
+            <span><i className="lr-dot mv" aria-hidden="true" /><W lang={lang} x={B(`${r.counts.moving} filed`, `已提交 ${r.counts.moving}`)} /></span>
+            <span><i className="lr-dot td" aria-hidden="true" /><W lang={lang} x={B(`${r.counts.toDo} to do`, `待办 ${r.counts.toDo}`)} /></span>
           </p>
-          <div className="lr-prog" aria-hidden="true">
-            {r.counts.approved > 0 && <i className="ok" style={{ flexGrow: r.counts.approved }} />}{r.counts.moving > 0 && <i className="mv" style={{ flexGrow: r.counts.moving }} />}{r.counts.toDo > 0 && <i className="td" style={{ flexGrow: r.counts.toDo }} />}
-          </div>
-          <p className="lr-lede">
-            <W lang={lang} x={r.fees.known || r.fees.open
-              ? B(`${fee(r.fees.known)} in agency fees still to pay${r.fees.open ? `, plus ${r.fees.open} the agency sets` : ""}.`, `尚需缴纳机构费用 ${fee(r.fees.known)}${r.fees.open ? `，另有 ${r.fees.open} 项由机构核定` : ""}。`)
-              : B("No agency fees left to pay.", "没有待缴的机构费用。")} />{" "}
-            <W lang={lang} x={r.renewals.length ? B(`${r.renewals.length} renew${r.renewals.length === 1 ? "s" : ""} in the next 90 days.`, `未来 90 天有 ${r.renewals.length} 项续期。`) : B("Nothing renews in the next 90 days.", "未来 90 天没有续期。")} />
-          </p>
+          {r.counts.total > 0 && (
+            <div className="lr-prog" aria-hidden="true">
+              {r.counts.approved > 0 && <i className="ok" style={{ flexGrow: r.counts.approved }} />}{r.counts.moving > 0 && <i className="mv" style={{ flexGrow: r.counts.moving }} />}{r.counts.toDo > 0 && <i className="td" style={{ flexGrow: r.counts.toDo }} />}
+            </div>
+          )}
+          <p className="lr-lede">{reportLede(r).map((x, i) => <span key={i}><W lang={lang} x={x} /> </span>)}</p>
         </section>
 
         {byLevel.map(g => (
           <section key={g.l} className="lr-lv">
             <h2><W lang={lang} x={LEVEL_WORDS[g.l]} /><span>{g.rows.length}</span></h2>
+
             <div className="lr-list">{g.rows.map(x => <Row key={x.id} x={x} lang={lang} />)}</div>
           </section>
         ))}
@@ -146,7 +166,7 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
 
         <section className="lr-lv lr-rw">
           <h2><W lang={lang} x={B("Renewals in the next 90 days", "未来 90 天的续期")} /><span>{r.renewals.length}</span></h2>
-          {r.renewals.length === 0 ? <p className="lr-none"><W lang={lang} x={B("Nothing renews in the next 90 days.", "未来 90 天没有需要续期的项目。")} /></p> : LANES.map(ln => {
+          {r.renewals.length === 0 ? <p className="lr-none"><W lang={lang} x={B("Nothing renews in the next 90 days.", "未来 90 天没有需要续期的项目。")} /></p> : <div className="lr-lanes">{LANES.map(ln => {
             const items = r.renewals.filter(x => x.lane === ln.lane);
             if (!items.length) return null;
             return (
@@ -164,15 +184,11 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
                 ))}
               </div>
             );
-          })}
+          })}</div>}
         </section>
 
         <footer className="lr-foot">
-          <p><W lang={lang} x={B("Each row links the agency's own page; a quoted line shows the day Placetta read it. The spreadsheet has every field.", "每一行都附机构官方页面链接；引用原文的行注明快哉核对的日期。表格版包含全部字段。")} />{r.unconfirmed > 0 && <> <W lang={lang} x={B(`${r.unconfirmed} not confirmed on an official page yet.`, `${r.unconfirmed} 项尚未在官方页面核实。`)} /></>}</p>
-          <p><W lang={lang} x={B(
-            "Placetta isn't a law firm and this isn't legal advice: requirements come from each agency's published rules, as read on the dates shown. Agency fees are the amounts the agency publishes and are paid to the agency. Nothing is filed, paid or sent without your approval.",
-            "快哉不是律师事务所，本报告不构成法律意见：各项要求来自机构公开发布的规定，以所示日期核对为准。机构费用以机构公布的金额为准，由您直接支付给机构。未经您批准，不会提交、付款或发送任何内容。")} /></p>
-          <p className="lr-fmeta"><W lang={lang} x={r.business} /> <span>{day(r.asOf, lang)}</span></p>
+          {notes.map((n, i) => <p key={i}><W lang={lang} x={n} /></p>)}
         </footer>
       </article>
     </div>,
@@ -181,27 +197,24 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
 }
 
 function Row({ x, lang }: { x: ReportRow; lang: ReportLang }) {
-  const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
   const src = x.source?.url;
+  const agency = <W lang={lang} x={x.agency} />;
+  // one quiet line under the name: what's still needed, else what sets the date, else when it renews
+  const note: Bi | undefined = x.missing.length ? B(`${x.missing.length} answer${x.missing.length === 1 ? "" : "s"} needed from you`, `还需要您提供 ${x.missing.length} 项信息`)
+    : x.proof === "open" ? B(`Not yet confirmed on an official page. Ask ${x.agency.en}.`, `尚未在官方页面核实，请向${x.agency.zh || x.agency.en}确认。`)
+    : x.critical && x.status !== "approved" ? B("Sets the opening date", "决定开业日期")
+    : x.nextRenewal ? B(`Renews ${day(x.nextRenewal, "en")}`, `${day(x.nextRenewal, "zh")}续期`)
+    : x.approved?.confirmation ? B(`Confirmation ${x.approved.confirmation}`, `确认号 ${x.approved.confirmation}`) : undefined;
+  const warn = x.missing.length > 0 || x.proof === "open";
   return (
     <article className={"lr-row lrs-" + x.status}>
       <div className="lr-main">
-        <h3><W lang={lang} x={x.name} />{x.critical && <em className="lr-tag"><W lang={lang} x={B("Sets the opening date", "决定开业日期")} /></em>}</h3>
-        <p className="lr-sub">
-          <span><W lang={lang} x={x.agency} />{x.form && <>, <W lang={lang} x={x.form} /></>}</span>
-          {x.nextRenewal ? <span><W lang={lang} x={B("Renews", "续期")} /> {day(x.nextRenewal, lang)}</span> : x.renews && <span><W lang={lang} x={B("Renewal:", "续期：")} /> <W lang={lang} x={lower(x.renews)} /></span>}
-          {x.approved?.confirmation && <span><W lang={lang} x={B("Confirmation", "确认号")} /> {x.approved.confirmation}</span>}
-        </p>
-        {x.missing.length > 0 && <p className="lr-need"><W lang={lang} x={B(`${x.missing.length} answer${x.missing.length === 1 ? "" : "s"} still needed from you`, `还需要您提供 ${x.missing.length} 项信息`)} /></p>}
-        {x.proof === "quoted" && x.source?.quote && <q className="lr-q">{x.source.quote}</q>}
-        <p className="lr-srcl">
-          {src ? <a className="lr-a" href={src} target="_blank" rel="noopener noreferrer">{x.source?.label || host(src)}</a> : null}
-          {x.proof === "quoted" && x.source?.checked && <span><W lang={lang} x={B("read", "核对于")} /> {day(x.source.checked, lang)}</span>}
-          {x.proof === "open" && <span className="lr-open"><W lang={lang} x={B(`Not confirmed on an official page yet. Ask ${x.agency.en}.`, `尚未在官方页面核实，请向${x.agency.zh}确认。`)} /></span>}
-        </p>
+        <h3><W lang={lang} x={x.name} /></h3>
+        <p className="lr-sub">{src ? <a className="lr-a" href={src} target="_blank" rel="noopener noreferrer">{agency}</a> : agency}</p>
+        {note && <p className={"lr-note" + (warn ? " warn" : "")}><W lang={lang} x={note} /></p>}
       </div>
       <span className="lr-fee"><W lang={lang} x={x.fee} /></span>
-      <span className="lr-st" title={STATE_WORDS[x.status].en}><W lang={lang} x={SHORT[x.status] ?? STATE_WORDS[x.status]} /></span>
+      <span className="lr-st" title={STATE_WORDS[x.status].en}><i className={"lr-dot " + toneOf(x.status)} aria-hidden="true" /><span><W lang={lang} x={STATUS_SHORT[x.status]} /></span></span>
     </article>
   );
 }

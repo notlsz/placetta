@@ -49,4 +49,5 @@ In: $77bn FDI 2025; US and Chinese brands into São Paulo. Referrers: shopping-c
 
 ## Log
 
+- 2026-12-03: revenue build-out (REVENUE.md 5.3). Since Sept 2025 every payment institution needs Banco Central authorisation before starting (Res. BCB 494/2025); a money licence for Odelia plus a partner law firm. Per-store price to test: R$299 to R$499 a month.
 - 2026-11-01: file created from the 2026-11 research. Facts marked † are unverified; check before quoting.

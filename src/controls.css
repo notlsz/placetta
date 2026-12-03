@@ -99,6 +99,10 @@
 .ap-box > p { margin: 0; }
 .ap-box > p b { font-weight: 600; color: var(--ink); }
 .ap-box .sbtn { align-self: flex-start; }
+/* the signing record: what it is, and its download, on one line */
+.ap-box > p.ap-rec { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.ap-rec > span { flex: 1 1 260px; min-width: 0; }
+.ap-box .ap-rec .sbtn { align-self: center; flex: none; }
 .ap-plan h3 { margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
 .ap-rows { list-style: none; margin: 0; padding: 0; }
 .ap-rows li { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; }

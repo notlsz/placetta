@@ -49,6 +49,7 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-03: revenue build-out (REVENUE.md 5.1). Money licences sourced: money transmitter (49 states plus DC), California priority general liquor ($19,840 application fee, 2026), Florida quota liquor (resale about $195k to $630k), New York SLA (up to 36 weeks). Visas: the employer or worker files and Odelia prepares; only representing someone else is reserved to attorneys (8 CFR 292.1), corrected the same day. Prices to test, not findings.
 - 2026-12-03: trademark (37 CFR 2.11: a business domiciled abroad must have a US-licensed attorney; USD 350 a class online) and company formation (SBA: with a state; Delaware needs a registered agent) added to the licence library. Other states' forms, fees and times are not verified.
 - 2026-11-16: weekly growth run (growth/2026-11-16). Five answers: NY LLC publication, out-of-state LLC doing business in
   California (FTB 2025 thresholds $757,070 sales, $75,707 property or payroll: https://www.ftb.ca.gov/file/business/doing-business-in-california.html),

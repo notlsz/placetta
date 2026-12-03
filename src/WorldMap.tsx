@@ -1,0 +1,256 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { geoInterpolate, geoNaturalEarth1, geoPath, type GeoPermissibleObjects } from "d3-geo";
+import { feature } from "topojson-client";
+import type { Feature, FeatureCollection, Geometry } from "geojson";
+import atlas from "world-atlas/countries-110m.json";
+import { useApp } from "./ctx";
+import { I } from "./ui";
+import { fmtDay } from "./time";
+import type { Store, TradeItem } from "./model";
+import { BOX, COUNTRIES, cluster, locate, type Point } from "./geo/places";
+import { CONFLICTS, EMBARGO } from "./geo/world";
+import "./worldmap.css";
+
+/* The world map: every location of the business on one screen. Asked for on Dec 3 ("see all their locations and click
+   on each one… make running a business feel like running an empire"), then, the same night, "design this map like
+   Anthropic and OpenAI". So it is quiet: the page's own light ground, the land as a field of dots, the business's
+   countries in the brand blue, ink for everything it buys and ships, one row of plain numbers above. No dark wall, no
+   glow, no monospace readouts; the only motion is the glide to a country and the dashes of a shipment under way.
+
+   What it draws, and where each thing comes from:
+   - Stores: the workspace's own, placed by address (src/geo/places.ts). Same city, one marker with a count.
+   - Supply chain: suppliers, customers and shipments from the workspace's records (model.ts TradeItem). A workspace with
+     none has no such layer; nothing is invented to fill it.
+   - Embargoes and wars: public lists, each with its source and the day it was read (src/geo/world.ts).
+
+   How it works: one projection of the whole world, drawn once. A country is opened by moving and scaling that drawing
+   (a CSS transform, so it glides); markers are HTML buttons laid over it at the same point, which keeps them a constant
+   size, reachable by keyboard and 44px on a phone. No dragging and no wheel zoom: you pick a country, or the world.
+
+   It's a default export so the Stores page loads it only when it's shown (the outline of the world is 100 KB). */
+
+const W = 1000;
+const land = (feature(atlas as never, (atlas as unknown as { objects: { countries: never } }).objects.countries) as unknown as FeatureCollection<Geometry, { name: string }>).features;
+/* Centred on the Pacific (155°E): Placetta's customers trade across it, and a map centred on Greenwich cuts every
+   Asia to America route in two at the edge. The seam runs down the mid-Atlantic at 25°W. The frame is cut at 84°N and
+   60°S: nobody opens a store in Antarctica, and without it the land is a fifth larger. */
+const proj = geoNaturalEarth1().rotate([-155, 0]).fitExtent([[8, 8], [W - 8, 512]], { type: "Sphere" });
+{ const top = proj([155, 84])![1], [tx, ty] = proj.translate(); proj.translate([tx, ty - top + 8]); }
+const H = Math.round(proj([155, -60])![1] + 8);
+const path = geoPath(proj);
+const SHAPES = land.map(f => ({ id: String(f.id ?? ""), name: f.properties.name, d: path(f as GeoPermissibleObjects) ?? "", f }));
+const NUM2CC = Object.fromEntries(Object.entries(COUNTRIES).map(([cc, c]) => [c.num, cc]));
+const xy = (p: { lat: number; lng: number }) => proj([p.lng, p.lat]) ?? [0, 0];
+
+type View = { k: number; x: number; y: number };
+const WORLD: View = { k: 1, x: 0, y: 0 };
+/** The move and scale that puts a box of the drawing in the middle of the frame, with room around it. */
+function fit(x0: number, y0: number, x1: number, y1: number): View {
+  const k = Math.max(1, Math.min(14, 0.82 / Math.max((x1 - x0) / W, (y1 - y0) / H)));
+  return { k, x: W / 2 - k * (x0 + x1) / 2, y: H / 2 - k * (y0 + y1) / 2 };
+}
+function viewOf(cc: string, shapeId?: string): View {
+  const box = BOX[cc];
+  if (box) { const [a, b] = xy({ lng: box[0], lat: box[3] }), [c, d] = xy({ lng: box[2], lat: box[1] }); return fit(a, b, c, d); }
+  const s = SHAPES.find(x => x.id === (shapeId ?? COUNTRIES[cc]?.num));
+  if (!s) return WORLD;
+  const [[a, b], [c, d]] = path.bounds(s.f as Feature);
+  return fit(a, b, c, d);
+}
+/** A route between two points as the great circle a ship or plane roughly follows, and the point a share of the way along. */
+function arc(from: Point, to: Point) {
+  const at = geoInterpolate([from.lng, from.lat], [to.lng, to.lat]);
+  const pts = Array.from({ length: 41 }, (_, i) => proj(at(i / 40)) ?? [0, 0]);
+  // a route across the date line is cut where it would otherwise run back across the whole map
+  let d = "";
+  pts.forEach((p, i) => { d += (i === 0 || Math.abs(p[0] - pts[i - 1][0]) > W / 2 ? "M" : "L") + p[0].toFixed(1) + " " + p[1].toFixed(1); });
+  return { d, point: (t: number) => { const [lng, lat] = at(Math.max(0, Math.min(1, t))); return { lat, lng }; } };
+}
+
+type Sel =
+  | { kind: "stores"; at: Point; stores: Store[] }
+  | { kind: "trade"; at: Point; item: TradeItem }
+  | { kind: "conflict"; id: string }
+  | { kind: "country"; cc?: string; name: string };
+type Layer = "stores" | "trade" | "embargo" | "conflict";
+
+export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void }) {
+  const { ws, b, lang, ask, busy } = useApp();
+  const zh = lang === "zh";
+  const stores = ws.stores ?? [], trade = ws.trade ?? [];
+
+  const placed = useMemo(() => stores.map(s => ({ s, at: locate(s.address) })).filter((x): x is { s: Store; at: Point } => !!x.at), [stores]);
+  const unplaced = stores.length - placed.length;
+  const marks = useMemo(() => cluster(placed), [placed]);
+  const tradeAt = useMemo(() => trade.map(t => ({ t, at: locate(t.place), to: t.to ? locate(t.to) : null })).filter((x): x is { t: TradeItem; at: Point; to: Point | null } => !!x.at), [trade]);
+  const routes = useMemo(() => tradeAt.filter(x => x.t.kind === "shipment" && x.to).map(x => ({ ...x, arc: arc(x.at, x.to!) })), [tradeAt]);
+  const countries = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const p of placed) n.set(p.at.cc, (n.get(p.at.cc) ?? 0) + 1);
+    return [...n.entries()].sort((a, b) => b[1] - a[1]);
+  }, [placed]);
+  const mine = useMemo(() => new Set(countries.map(([cc]) => COUNTRIES[cc]?.num)), [countries]);
+  const embargoed = useMemo(() => new Map(EMBARGO.countries.map(c => [COUNTRIES[c.cc]?.num, c])), []);
+
+  // a business in one country opens on that country; in several, on the world
+  const home = countries.length === 1 ? countries[0][0] : null;
+  const [at, setAt] = useState<string | null>(home);
+  const [view, setView] = useState<View>(() => (home ? viewOf(home) : WORLD));
+  const [sel, setSel] = useState<Sel | null>(null);
+  const [on, setOn] = useState<Record<Layer, boolean>>({ stores: true, trade: true, embargo: true, conflict: true });
+  /* a dot is the same size on every screen: the drawing is 1000 units wide whatever the frame's width, so the pattern
+     is scaled by units per pixel (and back by the zoom) */
+  const frame = useRef<HTMLDivElement>(null), card = useRef<HTMLElement>(null);
+  const [unit, setUnit] = useState(1.2);
+  useEffect(() => {
+    const el = frame.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => { const w = el.clientWidth; if (w > 0) setUnit(W / w); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  // on a phone the card opens under the map: bring it into view
+  useEffect(() => { if (sel && card.current && window.matchMedia?.("(max-width: 699px)").matches) card.current.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [sel]);
+  useEffect(() => { if (!sel) return; const key = (e: KeyboardEvent) => { if (e.key === "Escape") setSel(null); }; document.addEventListener("keydown", key); return () => document.removeEventListener("keydown", key); }, [sel]);
+
+  const world = () => { setAt(null); setView(WORLD); setSel(null); };
+  const open = (cc: string | undefined, name: string, shapeId?: string) => {
+    setAt(cc ?? name); setView(cc ? viewOf(cc, shapeId) : viewOf("", shapeId));
+    const here = cc ? marks.filter(m => m.at.cc === cc) : [];
+    // one place there: its card; several: the markers are the next tap, so nothing covers them; none: the country's card
+    setSel(here.length === 1 ? { kind: "stores", at: here[0].at, stores: here[0].items.map(x => x.s) } : here.length ? null : { kind: "country", cc, name });
+  };
+  // where a point of the drawing sits in the frame now, as a share of it (markers are laid over the drawing)
+  const spot = (p: { lat: number; lng: number }) => { const [x, y] = xy(p); return { left: `${((x * view.k + view.x) / W) * 100}%`, top: `${((y * view.k + view.y) / H) * 100}%` }; };
+  const inFrame = (p: { lat: number; lng: number }) => { const [x, y] = xy(p); const fx = x * view.k + view.x, fy = y * view.k + view.y; return fx > 4 && fx < W - 4 && fy > 4 && fy < H - 4; };
+  const cname = (cc: string | undefined, fallback: string) => (cc && COUNTRIES[cc] ? b(COUNTRIES[cc].name) : fallback);
+  /** "in the United States", "in Japan": English names that take "the" */
+  const inEn = (name: string) => (/^(United|Netherlands|Philippines|Bahamas|Dominican|Czech|Central African|Democratic|Republic)/.test(name) ? "the " : "") + name;
+  // the card stands on the side away from what it describes, so it never covers the marker it's about
+  const cardLeft = !!sel && "at" in sel && (xy(sel.at)[0] * view.k + view.x) / W > 0.52;
+
+  const openN = stores.filter(s => s.stage === "open").length, openingN = stores.length - openN;
+  const shipN = trade.filter(t => t.kind === "shipment").length, supN = trade.filter(t => t.kind === "supplier").length, custN = trade.filter(t => t.kind === "customer").length;
+  const stats = [
+    { n: stores.length, l: zh ? "网点" : stores.length === 1 ? "Location" : "Locations" }, { n: countries.length, l: zh ? "国家" : countries.length === 1 ? "Country" : "Countries" },
+    { n: openingN, l: zh ? "筹备中" : "Opening" }, { n: supN, l: zh ? "供应商" : supN === 1 ? "Supplier" : "Suppliers" },
+    { n: custN, l: zh ? "客户" : custN === 1 ? "Customer" : "Customers" }, { n: shipN, l: zh ? "在途货物" : shipN === 1 ? "Shipment" : "Shipments" },
+  ].filter(x => x.n > 0);
+
+  const layers: { id: Layer; label: string; n?: number; show: boolean }[] = [
+    { id: "stores", label: zh ? "网点" : "Locations", n: stores.length, show: true },
+    { id: "trade", label: zh ? "供应链" : "Supply chain", n: trade.length, show: trade.length > 0 },
+    { id: "embargo", label: zh ? "禁运" : "Embargoes", show: true },
+    { id: "conflict", label: zh ? "战争" : "Wars", show: true },
+  ];
+  const conflict = sel?.kind === "conflict" ? CONFLICTS.items.find(c => c.id === sel.id) : undefined;
+  const selEmbargo = sel?.kind === "country" && sel.cc ? EMBARGO.countries.find(c => c.cc === sel.cc) : undefined;
+  const day = (iso: string) => fmtDay(iso, lang, true);
+
+  return (
+    <section className="wm" aria-label={zh ? "世界地图" : "World map"}>
+      <dl className="wm-stats">{stats.map(x => <div key={x.l}><dt>{x.l}</dt><dd>{x.n}</dd></div>)}</dl>
+      <div className="wm-top">
+        <div className="wm-places" role="group" aria-label={zh ? "切换国家" : "Switch country"}>
+          <button type="button" aria-pressed={!at} onClick={world}>{zh ? "全球" : "World"}</button>
+          {countries.map(([cc, n]) => <button key={cc} type="button" aria-pressed={at === cc} onClick={() => open(cc, cname(cc, cc))}>{cname(cc, cc)}<em>{n}</em></button>)}
+        </div>
+        <div className="wm-layers" role="group" aria-label={zh ? "图层" : "Layers"}>
+          {layers.filter(l => l.show).map(l => <button key={l.id} type="button" className={"l-" + l.id} aria-pressed={on[l.id]} onClick={() => setOn(o => ({ ...o, [l.id]: !o[l.id] }))}><i aria-hidden="true" />{l.label}</button>)}
+        </div>
+      </div>
+
+      <div className="wm-body">
+      <div className="wm-frame" ref={frame}>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={zh ? "世界地图，标有您的网点" : "Map of the world with your locations"}>
+          {/* the land is a field of dots; the pattern is scaled back by the zoom so a dot is the same size at every scale */}
+          <defs>
+            {(["land", "mine", "emb", "hover"] as const).map(id => (
+              <pattern key={id} id={"wm-" + id} width={5.2} height={5.2} patternUnits="userSpaceOnUse" patternTransform={`scale(${unit / view.k})`}>
+                <circle cx={2.6} cy={2.6} r={id === "land" ? 1.15 : 1.35} className={"wm-dot d-" + id} />
+              </pattern>
+            ))}
+          </defs>
+          <g className="wm-world" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
+            {SHAPES.map(s => {
+              const cc = NUM2CC[s.id], emb = on.embargo && embargoed.has(s.id);
+              return <path key={s.id + s.name} d={s.d} className={"wm-c" + (on.stores && mine.has(s.id) ? " mine" : "") + (emb ? " emb" : "") + (at && (at === cc || at === s.name) ? " at" : "")}
+                onClick={() => open(cc, s.name, s.id)}><title>{cname(cc, s.name)}</title></path>;
+            })}
+            {on.trade && routes.map(r => <path key={r.t.id} className={"wm-route" + (r.t.progress ? " live" : "")} d={r.arc.d} />)}
+          </g>
+        </svg>
+
+        {/* markers: HTML over the drawing, so they keep their size and take a tap or a tab */}
+        {on.conflict && CONFLICTS.items.filter(inFrame).map(c => (
+          <button key={c.id} type="button" className={"wm-m m-conflict" + (sel?.kind === "conflict" && sel.id === c.id ? " on" : "")} style={spot(c)} onClick={() => setSel({ kind: "conflict", id: c.id })} aria-label={b(c.name)}><i aria-hidden="true" /></button>
+        ))}
+        {on.trade && tradeAt.filter(x => x.t.kind !== "shipment" && inFrame(x.at)).map(x => (
+          <button key={x.t.id} type="button" className={"wm-m m-" + x.t.kind + (sel?.kind === "trade" && sel.item.id === x.t.id ? " on" : "")} style={spot(x.at)} onClick={() => setSel({ kind: "trade", at: x.at, item: x.t })} aria-label={b(x.t.name)}><i aria-hidden="true" /></button>
+        ))}
+        {on.trade && routes.map(r => { const p = r.arc.point(r.t.progress ?? 0); return inFrame(p) && (
+          <button key={r.t.id} type="button" className={"wm-m m-ship" + (sel?.kind === "trade" && sel.item.id === r.t.id ? " on" : "")} style={spot(p)} onClick={() => setSel({ kind: "trade", at: { ...p, cc: "" }, item: r.t })} aria-label={b(r.t.name)}><i aria-hidden="true" /></button>
+        ); })}
+        {on.stores && marks.filter(m => inFrame(m.at)).map(m => {
+          const opening = m.items.some(x => x.s.stage !== "open"), label = m.items.length === 1 ? b(m.items[0].s.name) : `${m.at.city ?? cname(m.at.cc, "")}: ${m.items.length}`;
+          return (
+            <button key={`${m.at.lat},${m.at.lng}`} type="button" className={"wm-m m-store" + (opening ? " opening" : "") + (sel?.kind === "stores" && sel.at === m.at ? " on" : "")} style={spot(m.at)}
+              onClick={() => setSel({ kind: "stores", at: m.at, stores: m.items.map(x => x.s) })} aria-label={label}>
+              <i aria-hidden="true" />{m.items.length > 1 && <b>{m.items.length}</b>}{view.k > 2.2 && <span>{m.at.city ?? label}</span>}
+            </button>
+          );
+        })}
+
+
+      </div>
+      {sel && (
+        <aside ref={card} className={"wm-card" + (cardLeft ? " left" : "")} aria-live="polite">
+          <button type="button" className="wm-x" onClick={() => setSel(null)} aria-label={zh ? "关闭" : "Close"}><I.x /></button>
+          {sel.kind === "stores" && <>
+            <p className="wm-k">{sel.at.city ?? cname(sel.at.cc, "")}</p>
+            <ul className="wm-list">{sel.stores.map(s => (
+              <li key={s.id}>
+                <span><b>{b(s.name)}</b><small>{s.stage === "open" ? (zh ? "已开业" : "Open") : s.projectedOpen || s.plannedOpen ? (zh ? `筹备中，预计 ${day(s.projectedOpen ?? s.plannedOpen!)}` : `Opening ${day(s.projectedOpen ?? s.plannedOpen!)}`) : zh ? "筹备中" : "Opening"}</small></span>
+                <button type="button" className="wm-go" onClick={() => onOpen(s.id)}>{zh ? "查看" : "View"}<I.chevR /></button>
+              </li>
+            ))}</ul>
+          </>}
+          {sel.kind === "trade" && <>
+            <p className="wm-k">{sel.item.kind === "supplier" ? (zh ? "供应商" : "Supplier") : sel.item.kind === "customer" ? (zh ? "客户" : "Customer") : zh ? "在途货物" : "Shipment"}</p>
+            <h3>{b(sel.item.name)}</h3>
+            {sel.item.what && <p>{b(sel.item.what)}</p>}
+            <p className="wm-d">{sel.item.to ? `${sel.item.place.replace(/\s*\(sample\)/, "")} → ${sel.item.to.replace(/\s*\(sample\)/, "")}` : sel.item.place.replace(/\s*\(sample\)/, "")}</p>
+            {sel.item.status && <p className="wm-d">{b(sel.item.status)}{sel.item.eta ? (zh ? `，预计 ${day(sel.item.eta)} 到` : `. Arrives about ${day(sel.item.eta)}`) : ""}</p>}
+            {sel.item.ref && <p className="wm-ref">{sel.item.ref}</p>}
+          </>}
+          {conflict && <>
+            <p className="wm-k k-war">{b(conflict.type)}</p>
+            <h3>{b(conflict.name)}</h3>
+            <p className="wm-d">{zh ? `追踪器标注的状态：${b(conflict.status)}` : `Status on the tracker: ${b(conflict.status)}`}</p>
+            <p className="wm-src"><a href={CONFLICTS.url} target="_blank" rel="noopener noreferrer">{CONFLICTS.source}<I.ext /></a>{zh ? `，${day(CONFLICTS.read)} 读取` : `, read ${day(CONFLICTS.read)}`}</p>
+          </>}
+          {sel.kind === "country" && <>
+            <p className="wm-k">{zh ? "国家或地区" : "Country"}</p>
+            <h3>{cname(sel.cc, sel.name)}</h3>
+            {selEmbargo ? <>
+              <p className="wm-d k-emb">{b(selEmbargo.program)}</p>
+              <p className="wm-d">{zh ? "快哉不服务这个市场。" : "Placetta doesn't serve this market."}</p>
+              <p className="wm-src"><a href={EMBARGO.url} target="_blank" rel="noopener noreferrer">{EMBARGO.source}<I.ext /></a>{zh ? `，${day(EMBARGO.read)} 读取` : `, read ${day(EMBARGO.read)}`}</p>
+            </> : <>
+              <p className="wm-d">{(() => { const n = sel.cc ? countries.find(c => c[0] === sel.cc)?.[1] ?? 0 : 0; return n ? (zh ? `您在这里有 ${n} 个网点。点一个标记查看。` : `You have ${n} locations here. Pick a marker to see one.`) : zh ? "您在这里还没有网点。" : "You have no locations here yet."; })()}</p>
+              <button type="button" className="wm-go wide" disabled={busy} onClick={() => ask(zh ? `在${cname(sel.cc, sel.name)}开一家店需要什么？列出执照、谁可以代为提交，以及大概要多久。` : `What would it take to open a location in ${inEn(cname(sel.cc, sel.name))}? List the licenses, who may file them, and about how long it takes.`)}>{zh ? "在这里开店需要什么" : "What it takes to open here"}<I.chevR /></button>
+            </>}
+          </>}
+        </aside>
+      )}
+      </div>
+
+      <p className="wm-foot">
+        {unplaced > 0 && <span>{zh ? `${unplaced} 个网点的地址还无法在图上定位。` : `${unplaced} ${unplaced === 1 ? "location has" : "locations have"} an address the map can't place yet.`} </span>}
+        {on.embargo && <span>{zh ? "禁运：" : "Embargoes: "}<a href={EMBARGO.url} target="_blank" rel="noopener noreferrer">OFAC</a>{zh ? `（美国的全面制裁，${day(EMBARGO.read)} 读取）。` : ` (comprehensive United States programs, read ${day(EMBARGO.read)}). `}</span>}
+        {on.conflict && <span>{zh ? "战争：" : "Wars: "}<a href={CONFLICTS.url} target="_blank" rel="noopener noreferrer">{zh ? "美国外交关系协会全球冲突追踪器" : "CFR Global Conflict Tracker"}</a>{zh ? `（${day(CONFLICTS.read)} 读取）。` : ` (read ${day(CONFLICTS.read)}). `}</span>}
+        <span>{zh ? "地图仅供了解情况，不构成建议。" : "The map is for orientation, not advice."}</span>
+      </p>
+    </section>
+  );
+}

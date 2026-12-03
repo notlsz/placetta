@@ -62,6 +62,9 @@ export function majorAnswer(q: string, o: { today?: string } = {}): MajorAnswer 
 /** The places the library holds licences for, by country and, in the United States and mainland China, by state or city. */
 export const LICENSE_PLACES: string[] = [...new Set(MAJOR.map(m => m.state ? `${m.country}:${m.state}` : m.country))].sort();
 
+/** The currency each place's offices charge in: an application made from a library entry carries it, so the lines it
+ *  starts with are that place's (a Hong Kong trade mark never asks for a US tax ID). */
+export const LICENSE_CURRENCY: Record<string, string> = { US: "USD", HK: "HKD", MO: "MOP", CN: "CNY", GB: "GBP", CA: "CAD" };
 const LANG_OF: Record<string, string> = { CN: "Chinese", MO: "Chinese or Portuguese", HK: "English or Chinese", US: "English" , GB: "English", CA: "English or French"};
 /** One licence as a job: what Odelia does at each step, and the done list the checker holds her to. She prepares and
  *  tracks; the owner approves; the application goes to the agency from the owner or a local agent, because Placetta

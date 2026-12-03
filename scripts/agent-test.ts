@@ -44,6 +44,7 @@ import { B, same } from "../src/bi";
 import { AUDIT_EXPORT_HEADER, auditExportCsv, csvCell, type AuditExportRow } from "../src/files";
 import type { Application, Workspace } from "../src/model";
 import { continuePrompt, nextAction, reconcile, settleJobs, STOPPED_HERE, type Job } from "../src/jobs";
+import { MAJOR as MAJOR_ALL } from "../src/licenses";
 import { finishWork, nextRenewal, receiptName, renewalCycle, reportLines, resumable, scheduleRenewals, stampFilings } from "../src/finish";
 import { BOOKING, bookingWay } from "../src/inspections/booking";
 import { INSPECTIONS } from "../src/inspections";
@@ -2154,6 +2155,85 @@ async function addresses() {
     ok(kz.ok && kz.parsed?.covered === false && !kz.parsed.licenses && /memory/.test(String(kz.parsed.note)) && Array.isArray(kz.parsed.places_covered) && kz.parsed.places_covered.includes("CN:CN-SZ"), "a place not in the library: covered is false, nothing stated, and the places it does cover", kz.out?.slice(0, 200));
     ok(!empty.ok && /question/i.test(String(empty.out)), "an empty question gets an error that says what to send", String(empty.out).slice(0, 200));
     ok(rl.w.apps.length === 0, "reading the licence rules changes nothing in the workspace");
+  }
+
+  console.log("\n# Every licence in the library, start to end: found, prepared, approved, sent, decided, renewal tracked");
+  {
+    const PLACE: Record<string, string> = { US: "", HK: "Hong Kong", MO: "Macau", CN: "mainland China", GB: "the UK", CA: "Canada" };
+    const STATE: Record<string, string> = { FL: "Florida", TX: "Texas", WA: "Washington State", MN: "Minnesota", NV: "Nevada", OH: "Ohio", CA: "California", NY: "New York", DE: "Delaware",
+      "CN-SH": "Shanghai", "CN-BJ": "Beijing", "CN-SZ": "Shenzhen", "CN-GD": "Guangzhou", "CN-WH": "Wuhan" };
+    const value = (label: string) => /e-?mail/i.test(label) ? "owner@luckyleaf.com" : /phone/i.test(label) ? "718-555-0100" : /date/i.test(label) ? "2027-03-01" : /address/i.test(label) ? "136-20 Roosevelt Ave, Flushing, NY 11354"
+      : /EIN|tax ID/i.test(label) ? "12-3456789" : /entity/i.test(label) ? "Limited liability company, New York" : /tax or registration number/i.test(label) ? "Not issued yet" : "Milk tea shop";
+    type Lc = { id: string; agency: string; apply_at: string; currency: string; prepare_with: { license_id: string }; case: { steps: string[]; done: string[] } };
+    const failed: string[] = [];
+    const stage = (m: { id: string }, name: string, cond: unknown, detail?: unknown) => { if (!cond) failed.push(`${m.id}: ${name}${detail === undefined ? "" : " " + JSON.stringify(detail).slice(0, 260)}`); };
+    for (const m of MAJOR_ALL) {
+      const place = m.state ? STATE[m.state] : PLACE[m.country];
+      stage(m, "the test knows its place", place !== undefined, m.state ?? m.country);
+      let lic: Lc | undefined, appId = "", jobId = "";
+      // 1 to 4: found in the library, made an application with that place's lines, filled, planned, put up for approval
+      const r = await agent({ ws: workspace({}), prompt: `We need this: ${m.short}${place ? " in " + place : ""}.`, script: [
+        () => ask(["license_rules", { question: m.short, place }]),
+        c => { lic = ((c.out("license_rules").licenses ?? []) as Lc[]).find(x => x.id === m.id);
+          return lic ? ask(["prepare_application", { ...lic.prepare_with, next_step: lic.case.steps[1] }]) : say("Not in the library."); },
+        c => { const o = c.out("prepare_application"); appId = String(o.application_id);
+          return ask(["fill_fields", { application_id: appId, fields: ((o.empty_fields ?? []) as string[]).map(label => ({ label, value: value(label), source: "You told me" })) }],
+            ["set_plan", { title: `Get the ${m.short}`, steps: lic!.case.steps.map(title => ({ title })), done: lic!.case.done, application_ids: [appId] }]); },
+        c => { jobId = String(c.out("set_plan").job_id); return ask(["request_filing_approval", { application_id: appId }], ["check_progress", {}]); },
+        // she ticks what she did and says how the workspace will prove the rest: the owner's yes, then the agency having it
+        c => { const S = lic!.case.steps, apId = String(c.out("request_filing_approval").approval_id ?? "");
+          return ask(["set_plan", { job_id: jobId, title: `Get the ${m.short}`, status: "waiting", waiting_on: "Your approval of the application",
+            steps: [{ title: S[0], done: true }, { title: S[1], done: true }, { title: S[2], done: true }, { title: S[3], proof: { approved_id: apId } }, { title: S[4], proof: { filed_id: appId } }, { title: S[5] }] }]); },
+        () => say("It's ready for your approval."), () => say("It's ready for your approval."),
+      ] });
+      stage(m, "1 found: the library returns it for its own place", !!lic && lic.currency === ({ US: "USD", HK: "HKD", MO: "MOP", CN: "CNY", GB: "GBP", CA: "CAD" } as Record<string, string>)[m.country]);
+      if (!lic) continue;
+      const app = r.w.apps.find(a => a.id === appId), labels = (app?.fields ?? []).map(f => f.label.en).join(" | ");
+      stage(m, "2 prepared: an application under the library's name and agency, with that place's lines", !!app && app.name.en === m.name.en && app.agency?.en === m.agency.en
+        && (m.country === "US" ? /Federal tax ID \(EIN\)/.test(labels) : !/EIN|state formed/i.test(labels) && /Local tax or registration number/.test(labels)), { labels, agency: app?.agency?.en });
+      const card = r.w.approvals.find(a => a.app === appId), prog = callNamed(r, "check_progress")[0]?.parsed as { counts?: Record<string, number>; applications?: { id: string; waiting_on?: string }[] } | undefined;
+      stage(m, "3 planned: a job of six steps tied to the application", (r.w.jobs ?? []).some(j => j.id === jobId && j.steps.length === 6 && (j.apps ?? []).includes(appId)));
+      stage(m, "4 up for approval: every line filled, one card, and progress says it waits on the person", callNamed(r, "request_filing_approval")[0]?.parsed?.approval_requested !== false && !!card
+        && prog?.applications?.find(a => a.id === appId)?.waiting_on === "you", { out: callNamed(r, "request_filing_approval")[0]?.out?.slice(0, 200), waiting: prog?.applications?.find(a => a.id === appId)?.waiting_on });
+      if (!card) continue;
+      const NOW8 = "2026-12-03T12:00:00Z", at = (w: Workspace) => finishWork(w, NOW8), jobOf = (w: Workspace) => (w.jobs ?? []).find(j => j.id === jobId)!;
+      const w4 = at(r.w);
+      stage(m, "4 tracked: the job waits on you", jobOf(w4).status === "waiting" && jobOf(w4).on === "you", jobOf(w4));
+      // 5 the owner approves: with Placetta's team, never done; the approval step ticks itself from the record
+      const done = (w: Workspace) => jobOf(w).steps.map(x => (x.done ? 1 : 0)).join("");
+      const w5 = at({ ...r.w, approvals: r.w.approvals.filter(a => a.id !== card.id), closed: [...(r.w.closed ?? []), card] });
+      stage(m, "5 approved: with Placetta's team, not done, the approval step ticked", jobOf(w5).status === "waiting" && jobOf(w5).on === "team" && !jobOf(w5).report && done(w5) === "111100", { on: jobOf(w5).on, status: jobOf(w5).status, done: done(w5) });
+      // 6 sent: the agency has it, with a confirmation number and a receipt on the application; that step ticks itself
+      const sent = { app_id: appId, status: "submitted", confirmation_number: "CN-" + m.id, receipt_path: `${appId}/receipt.pdf`, submitted_at: "2026-12-03T10:00:00Z", channel: "portal" };
+      const w6 = at(stampFilings({ ...r.w, approvals: [], closed: [card] }, [sent]));
+      stage(m, "6 sent: the confirmation and receipt are on the application, the filed step ticked, the job not done", w6.apps.find(a => a.id === appId)?.filed?.confirmation === "CN-" + m.id && !!w6.apps.find(a => a.id === appId)?.filed?.receipt
+        && done(w6) === "111110" && jobOf(w6).status !== "done", { filed: w6.apps.find(a => a.id === appId)?.filed, job: jobOf(w6).status, on: jobOf(w6).on, done: done(w6) });
+      // 7 decided: the agency approves; the file function writes the status (supabase/functions/file), the record carries the day
+      const w7 = at(stampFilings({ ...r.w, approvals: [], closed: [card], apps: r.w.apps.map(a => (a.id === appId ? { ...a, status: "approved" as const } : a)) }, [{ ...sent, status: "accepted", decided_at: "2026-12-20T00:00:00Z" }]));
+      stage(m, "7 decided: approved on the record with its day", w7.apps.find(a => a.id === appId)?.filed?.status === "accepted" && w7.apps.find(a => a.id === appId)?.filed?.decided === "2026-12-20", w7.apps.find(a => a.id === appId)?.filed);
+      // 8 recorded and tracked: the renewal date from the agency's letter goes on Deadlines against this application, the
+      //   last step is ticked, the checker passes the done list, and the job closes with its report
+      // the separate checker's verdict on the done list, taken here from the record itself and never assumed: the source
+      // still current, nothing empty or missing on the application, the owner's approval closed, the decision on file
+      const a7 = w7.apps.find(a => a.id === appId)!, verdict = [
+        { ok: (callNamed(r, "license_rules")[0]?.parsed?.licenses as { id: string; seen: string }[]).some(x => x.id === m.id && /^\d{4}-\d\d-\d\d$/.test(x.seen)), why: "its sentence was seen at the source" },
+        { ok: a7.fields.every(f => f.value.trim() !== "") && a7.checklist.every(c => c.state !== "missing"), why: "no empty line, no missing document" },
+        { ok: (w7.closed ?? []).some(c => c.id === card.id) && !w7.approvals.some(c => c.id === card.id), why: "the approval is closed" },
+        { ok: a7.filed?.status === "accepted" && !!a7.filed.decided, why: "the decision is on the application; the renewal goes on Deadlines in this turn" }];
+      const r8 = await agent({ ws: w7, prompt: "The licence came. It expires December 20, 2027.", json: t => (/You are checking this job/.test(t) ? { items: verdict } : {}), script: [
+        () => ask(["add_deadline", { date: "2027-12-20", title: `Renew the ${m.short}`, agency: m.agency.en, kind: "renewal", application_id: appId }],
+          ["set_plan", { job_id: jobId, title: `Get the ${m.short}`, status: "done", steps: lic!.case.steps.map(title => ({ title, done: true })) }], ["check_progress", {}]),
+        () => say("Recorded. I'll start the renewal in time."),
+        // the checker may send the done list back once; she answers from the record
+        () => say("The licence is approved, the confirmation and receipt are on the application, and the renewal is on Deadlines."), () => say("Done."),
+      ] });
+      const w8 = at(r8.w), j8 = jobOf(w8), p8 = callNamed(r8, "check_progress")[0]?.parsed as { counts?: Record<string, number> } | undefined;
+      stage(m, "8 renewal on Deadlines against the application, progress counts it done", r8.w.deadlines.some(d => d.kind === "renewal" && d.app === appId && d.date === "2027-12-20") && p8?.counts?.done === 1, { deadlines: r8.w.deadlines.filter(d => d.app === appId).length, counts: p8?.counts });
+      stage(m, "8 closed: the job is done and proven, and its report carries the confirmation, the receipt and the decision", j8.status === "done" && proven(j8) && j8.report?.filed[0]?.confirmation === "CN-" + m.id && !!j8.report.filed[0].receipt && j8.report.filed[0].stage === "issued",
+        { status: j8.status, on: j8.on, report: j8.report, done: (j8.done ?? []).map(d => d.ok) });
+    }
+    ok(failed.length === 0, `all ${MAJOR_ALL.length} licences in ${new Set(MAJOR_ALL.map(m => m.state ?? m.country)).size} places pass every stage`, failed.slice(0, 12));
+    if (failed.length) console.log(`  ${failed.length} stage failures:\n  ` + failed.slice(0, 40).join("\n  "));
   }
 
   console.log("\n# She learns: a licence she researched comes back next time, and a mistake becomes a rule every run reads");
