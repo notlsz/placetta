@@ -35,7 +35,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=bf130f1e8d">
+<link rel="stylesheet" href="/landing.css?v=834bab4807">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -301,7 +301,12 @@ body .edge + .vdemo{margin-top:56px!important}
       <h3 class="tsh3" id="tsH" data-i18n="ts.h">别只听我们说。</h3>
       <div class="tsbar" id="tsBar"><div class="tstabs" role="tablist" id="tsTabs" aria-label="客户故事" data-i18n-aria="ts.tabs"></div></div>
       <div class="tsgrid" id="tsGrid" role="tabpanel" tabindex="0"></div>
-      <a class="howtry st99" href="/customers" data-track="case_stories"><span data-i18n="lp99.stories">阅读客户案例</span><span aria-hidden="true">→</span></a>
+      <ul class="cs10" id="cs10">
+        <li class="cs10k"><p data-i18n="cs10.k">我们梳理过的方案</p><a class="howtry st99" href="/customers" data-track="case_stories"><span data-i18n="lp99.stories">阅读客户案例</span><span aria-hidden="true">→</span></a></li>
+        <li data-flag="wakimasu"><a href="/more.html#studies" data-track="case_wakimasu"><b data-i18n="cs10.w">Wakimasu 和牛</b><span data-i18n="cs10.ws">10 项要求，从日本工厂到纽约餐厅</span></a></li>
+        <li data-flag="customerNames"><a href="/more.html#studies" data-track="case_yeesy"><b data-i18n="cs10.y">易赛资本</b><span data-i18n="cs10.ys">在美国六个州开设 27 座仓库，总投资 2.4 亿美元</span></a></li>
+        <li data-flag="customerNames"><a href="/more.html#studies" data-track="case_qiaomu"><b data-i18n="cs10.q">乔木食品</b><span data-i18n="cs10.qs">首家美国工厂，位于加州安大略市，投资 3,800 万美元</span></a></li>
+      </ul>
     </div>
     <div class="ck97w" id="checkIt">
       <h3 class="tsh3" data-i18n="ck.h">每项事实，您都可以自己核对。</h3>
@@ -341,19 +346,19 @@ body .edge + .vdemo{margin-top:56px!important}
       <article class="pt97c">
         <div class="pt97l" role="img" aria-label="Anthropic"><img src="logos/backers/anthropic.svg" alt="" decoding="async" draggable="false"><span aria-hidden="true">Anthropic</span></div>
         <h3 data-i18n="pt97.ah">携手 Anthropic。</h3>
-        <p data-i18n="pt97.ap">Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与 Anthropic 成为合作伙伴。</p>
+        <p data-i18n="pt97.ap">Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。</p>
         <a class="pt97a" href="/news/anthropic-ipo/" data-track="partner_anthropic"><span data-i18n="pt97.al">祝贺 Anthropic 完成史上规模最大的 IPO</span><i aria-hidden="true">→</i></a>
       </article>
       <article class="pt97c">
         <div class="pt97l"><img class="pt97nv" src="logos/investors/nvidia.png" alt="NVIDIA" decoding="async" draggable="false"></div>
         <h3 data-i18n="pt97.nh">携手英伟达。</h3>
-        <p data-i18n="pt97.np">英伟达的算力支撑着当今世界大部分的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与英伟达成为合作伙伴。</p>
+        <p data-i18n="pt97.np">英伟达的算力支撑着当今世界大部分的 AI。</p>
         <a class="pt97a" href="/news/nvidia/" data-track="partner_nvidia"><span data-i18n="pt97.nl">阅读公告</span><i aria-hidden="true">→</i></a>
       </article>
       <article class="pt97c">
         <div class="pt97l"><img class="pt97gg" src="logos/brands/google-word.svg" alt="Google" decoding="async" draggable="false"></div>
         <h3 data-i18n="pt97.gh">携手谷歌。</h3>
-        <p data-i18n="pt97.gp">谷歌的 AI 与云服务，支撑着数十亿人使用的产品。在 Odelia 走向更多市场的路上，我们很荣幸与谷歌成为合作伙伴。</p>
+        <p data-i18n="pt97.gp">谷歌的 AI 与云服务，支撑着数十亿人使用的产品。</p>
         <a class="pt97a" href="/news/google/" data-track="partner_google"><span data-i18n="pt97.nl">阅读公告</span><i aria-hidden="true">→</i></a>
       </article>
     </div>
@@ -581,5 +586,5 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=e2c2864413"></script>
+<script defer src="/landing.js?v=ce20dcf35b"></script>
 <script defer src="/crew.js?v=1c18bc7a24"></script>
