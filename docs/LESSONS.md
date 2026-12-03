@@ -908,3 +908,17 @@ push. A check that pins a whole header breaks the day the header gains a value.
 - A change to anything under `supabase/functions/` runs `npm run test:e2e` before it is pushed. A failed check says
   what it saw, so the next reader does not have to add the print.
 
+
+## 2026-12-03: "it works" for an address nobody could open
+
+**What happened.** The assistant address was moved to www.placetta.com/mcp and reported as working after its sign-in
+details and an unsigned call were checked with a command-line client. The founder opened it in a browser and got a
+blank page: the endpoint answers a browser's GET with an empty 405.
+
+**Why.** It was tested the way an assistant calls it, never the way a person meets it. An address shown to people on
+a settings page gets pasted into a browser first.
+
+**Rules.**
+- Any address the app shows a person is opened the way a person would open it (a browser, Accept: text/html) before
+  it is called working, as well as the way its real client calls it.
+- An address meant for a machine answers a browser with a page that says what it is for and what to do with it.
