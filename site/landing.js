@@ -740,6 +740,8 @@ function renderProof(){ ckDays();
   el.innerHTML = items.map(([b, x]) => `<div role="listitem"><b>${esc(b)}</b><span>${x}</span></div>`).join("");
 }
 
+Object.assign(T.en, {"hk.t": "Your newest teammate, for every license", "pt10.t": "Partnered with Anthropic, NVIDIA and Google.", "pt10.l": "Read the announcements", "c96.h": "One price per store. <em>Less than an expediter.</em>"});
+Object.assign(T.zh, {"hk.t": "您团队的新成员，专办每一张执照", "pt10.t": "与 Anthropic、NVIDIA 和 Google 建立合作。", "pt10.l": "查看公告", "c96.h": "每家店一个价。<em>比找代办公司还省。</em>"});
 Object.assign(T.en, {"cl.more": "and more", "cl.h": "Trusted by teams at", "pt97.k": "Partners", "pt97.h": "Built with the leaders in AI.", "pt97.sub": "Odelia works with the AI platform the world's largest companies trust with their hardest work.", "pt97.ah": "Partnered with Anthropic.", "pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.al": "Congratulations to Anthropic on the largest IPO in history", "pt97.gh": "Partnered with Google.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nh": "Partnered with NVIDIA.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nl": "Read the announcement", "ipo.k": "Partners", "ipo.t": "Congratulations to our partner Anthropic on its IPO"});
 Object.assign(T.zh, {"cl.more": "等等", "cl.h": "这些团队信赖快哉", "pt97.k": "合作伙伴", "pt97.h": "与 AI 领军者携手打造。", "pt97.sub": "Odelia 与全球大企业托付最重要工作的 AI 平台携手合作。", "pt97.ah": "携手 Anthropic。", "pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与 Anthropic 成为合作伙伴。", "pt97.al": "祝贺 Anthropic 完成史上规模最大的 IPO", "pt97.gh": "携手谷歌。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。在 Odelia 走向更多市场的路上，我们很荣幸与谷歌成为合作伙伴。", "pt97.nh": "携手英伟达。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与英伟达成为合作伙伴。", "pt97.nl": "阅读公告", "ipo.k": "合作伙伴", "ipo.t": "祝贺我们的合作伙伴 Anthropic 成功上市"});
 Object.assign(T.en, { "htr.aria": "Why owners trust it", "htr.forms": "{n} official forms, re-read on the agencies' pages {d}", "htr.appr": "Nothing filed or paid without your approval", "htr.lang": "Plans and filings in English and Chinese" });
@@ -773,7 +775,7 @@ function onScroll(){
   requestAnimationFrame(() => {
     ticking = false;
     const top = document.getElementById("top"), hero = top ? top.getBoundingClientRect() : {bottom: 0};   // /more.html has no hero: the light header
-    document.getElementById("hdr").classList.toggle("light", hero.bottom < 70);
+    document.getElementById("hdr").classList.toggle("light", hero.bottom < 70 || !!(top && top.classList.contains("hl10")));
   });
 }
 addEventListener("scroll", onScroll, {passive:true});
@@ -1631,9 +1633,6 @@ const TS_ALL = [
   {logo: "logos/ink/yale.svg", lh: 34, alt: ["Yale University", "耶鲁大学"], n: "Jean", co: ["Yale", "耶鲁大学"], ph: "media/people/jean.jpg", big: "media/people/jean-l.jpg", rl: ["Yale University", "耶鲁大学"],
    q: ["I expected our approval to take 3 months. Placetta got it done in 4 weeks. They\u2019re the fastest company I\u2019ve worked with.", "我原以为我们的审批要 3 个月，快哉 4 周就办下来了。他们是我合作过速度最快的公司。"],
    st: ["4 weeks", "4 周"], sl: ["instead of the 3 months expected", "原本预计需要 3 个月"]},
-  {logo: "logos/ink/vowapi.svg", lh: 30, alt: ["VowAPI", "VowAPI"], n: "Timothée", co: ["VowAPI", "VowAPI"], rl: ["CEO, VowAPI", "VowAPI 首席执行官"], role: ["CEO", "首席执行官"],
-   q: ["Placetta got it done in 2 weeks instead of 4 months.", "原本要 4 个月的事，快哉 2 周就办完了。"],
-   st: ["2 weeks", "2 周"], sl: ["instead of 4 months", "原本需要 4 个月"]},
 ];
 // PROOF: a quote shows only with PROOF.testimonials on, its own flag on where it has one, and, where the person has a
 // connection to Placetta or its founder (needsMc), that connection written in mc: ["...", "..."] and shown under the name
@@ -1646,23 +1645,6 @@ const CL = [
   {s: "logos/ink/ferrari.png", a: ["Ferrari", "法拉利"], h: 34, flag: "chagee"},
   {s: "logos/ink/stanford.svg", a: ["Stanford University", "斯坦福大学"], h: 21, flag: "stanford"},
   {s: "logos/ink/yale.svg", a: ["Yale University", "耶鲁大学"], h: 22},
-  {s: "logos/ink/vowapi.svg", a: ["VowAPI", "VowAPI"], h: 24},
-  {s: "logos/ink/faramir.svg", a: ["Faramir", "Faramir"], h: 22},
-  {s: "logos/ink/belluh.svg", a: ["Belluh", "Belluh"], h: 20},
-  {s: "logos/ink/memry.svg", a: ["Memry", "Memry"], h: 27},
-  {s: "logos/ink/tor-labs.svg", a: ["Tor Labs", "Tor Labs"], h: 21},
-  {s: "logos/ink/halvard.png", a: ["Halvard", "Halvard"], h: 22},
-  {s: "logos/ink/armature.png", a: ["Armature", "Armature"], h: 20},
-  {s: "logos/ink/vaucanson.png", a: ["Vaucanson", "Vaucanson"], h: 22},
-  {s: "logos/ink/northfold.png", a: ["Northfold", "Northfold"], h: 22},
-  {s: "logos/ink/keelson.png", a: ["Keelson", "Keelson"], h: 21},
-  {s: "logos/ink/stannard.png", a: ["Stannard", "Stannard"], h: 22},
-  {s: "logos/ink/plinth.png", a: ["Plinth", "Plinth"], h: 22},
-  {s: "logos/ink/cadmus.png", a: ["Cadmus", "Cadmus"], h: 23},
-  {s: "logos/ink/lodeline.png", a: ["Lodeline", "Lodeline"], h: 21},
-  {s: "logos/ink/ostra.png", a: ["Ostra", "Ostra"], h: 22},
-  {s: "logos/ink/corwin.png", a: ["Corwin", "Corwin"], h: 20},
-  {s: "logos/ink/carillon.png", a: ["Carillon", "Carillon"], h: 18}
 ];
 /* one row: as many logos as the row holds, then "and more" (Dec 2). Measured after the logos load and on resize. */
 function fitCl(){
