@@ -8,7 +8,7 @@ import { canFileLine, firstRunFacts, restLine, whoFiles, type Who } from "../fir
 import { untilSay } from "../FirstRun";
 import { estimateSay } from "../smart";
 import { HingeLine } from "../OpeningEstimate";
-import { placeLabel, ZH_CITIES } from "../plan/line";
+import { placeLabel, zhPlace } from "../plan/line";
 import "../firstrun.css";
 
 /* Right after what and where: Odelia builds the plan in front of the owner (Devin's first session: give it the task,
@@ -59,6 +59,9 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
   };
   const can = canFileLine(f), rest = restLine(f);
   const n = apps.length;
+  // a plan with nothing confirmed yet (a country the registry doesn't hold): no opening date is drawn from it, and the
+  // next step is confirming, not filling
+  const unread = n > 0 && apps.every(a => whoFiles(a) === "confirm");
   // the steps that form the company: they leave the plan once a legal name says it's formed (src/plan/preview.ts)
   const forming = apps.filter(a => { const o = a.official ? formById(a.official) : undefined; return !!o && formsEntity(o); }).length;
   const range = f.opening && f.range && (f.range.fast !== f.opening || f.range.slow !== f.opening)
@@ -66,7 +69,7 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
   // when, said once: "Opening Feb 13, 2027" up top, how far off and its likely range in the quiet line under the list
   const when = f.opening ? (zh ? `${fmtDay(f.opening, lang, true)}开业，${b(untilSay(f.opening))}${range ? `，${range}` : ""}。` : `${b(untilSay(f.opening)).replace(/^./, c => c.toUpperCase())}${range ? `, ${range}` : ""}. `) : "";
   // the city as the owner reads it: 洛杉矶, not Los Angeles, CA
-  const at = zh ? ZH_CITIES.find(([, en]) => en === place)?.[2] ?? placeLabel(place) : placeLabel(place);
+  const at = zh ? zhPlace(place) ?? placeLabel(place) : placeLabel(place);
   return (
     <div className="gate-card wide pv" data-plan-build={done ? "done" : "building"}>
       {done ? (
@@ -105,10 +108,11 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
             <button type="button" className="pv-link" disabled={busy} onClick={onBack}>{zh ? "返回" : "Back"}</button>
             <span className="pv-go">
               <button type="button" className="pv-link" disabled={busy} onClick={onSkip} data-plan-skip="">{visitor ? (zh ? "已有账户，登录" : "I have an account") : zh ? "先看计划" : "Go to my plan"}</button>
-              <button type="button" className="sbtn ink big" disabled={busy} onClick={onNext} data-plan-next="" autoFocus={!visitor}>{busy ? "…" : visitor ? (zh ? "保存计划，免费" : "Save my plan, free") : zh ? "填写第一份申请" : "Fill my first application"}</button>
+              <button type="button" className="sbtn ink big" disabled={busy} onClick={onNext} data-plan-next="" autoFocus={!visitor}>{busy ? "…" : visitor ? (zh ? "保存计划，免费" : "Save my plan, free") : unread ? (zh ? "让 Odelia 逐项核实" : "Have Odelia confirm them") : zh ? "填写第一份申请" : "Fill my first application"}</button>
             </span>
           </div>
           <p className="pv-hint">{visitor ? (zh ? "保存后，Odelia 会填好第一份申请，等您批准。不经您同意，不提交、不付款。" : "Save it and Odelia fills your first application for you to approve. Nothing is filed or paid without you.")
+            : unread ? (zh ? "回答 3 个问题，Odelia 就开始查阅每个机构的官方页面，逐项核实要求。" : "3 answers, then Odelia reads each agency's own page and confirms what it asks for.")
             : zh ? "回答 3 个问题，Odelia 就能填好第一份申请，等您批准。" : "3 answers and Odelia fills your first application, ready for you to approve."}
             {!visitor && forming > 0 && (zh ? `公司已经注册？告诉她法定名称，注册公司的 ${forming} 项就会从计划中去掉。` : ` Company already formed? Give its legal name and the ${forming} formation step${forming === 1 ? "" : "s"} drop${forming === 1 ? "s" : ""} off.`)}</p>
         </>

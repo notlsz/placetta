@@ -7,6 +7,7 @@ import { proofCurrent } from "../plan/ask";
 import type { Cite } from "../sources";
 import { ADVISER_RULES, VISAS, type VisaProof, type VisaRoute } from "./routes";
 import { WORLD_COUNTRIES } from "./countries";
+import { anyCountry } from "../geo/allCountries";
 
 /** Countries the forms library doesn't name (it has no filings there yet) but a visa route here covers. */
 const MORE_COUNTRIES: { code: string; en: string; zh: string; names: RegExp }[] = [
@@ -23,7 +24,9 @@ const LONGER = WORLD_COUNTRIES.findIndex(c => c.code === "MK") + 1;
 const US_NAMES = /\b(u\.?s\.?a?\.?|united states|america|stateside)\b|美国/i;
 export const visaCountryName = (code: string): Bi => {
   if (code === "US") return B("the United States", "美国");
-  const c = COUNTRIES.find(x => x.code === code) ?? MORE_COUNTRIES.find(x => x.code === code) ?? WORLD_COUNTRIES.find(x => x.code === code);
+  const w = WORLD_COUNTRIES.find(x => x.code === code), any = anyCountry(code === "MAC" ? "MO" : code);
+  // the world list writes some Chinese names as patterns ("(?<!内)蒙古国?", "印度(?!尼西亚|洋)"): the name shown is the plain one
+  const c = COUNTRIES.find(x => x.code === code) ?? MORE_COUNTRIES.find(x => x.code === code) ?? (w ? { ...w, zh: /[?()|\\]/.test(w.zh) ? any?.zh ?? w.zh.replace(/\(\?[<!=]+[^)]*\)|[?]/g, "") : w.zh } : any);
   if (!c) return B(code, code);
   return B(/^(United Kingdom|Netherlands|Philippines|United Arab Emirates|Bahamas|Maldives|Gambia|Seychelles|Comoros|Solomon Islands|Marshall Islands|Dominican Republic|Central African Republic|Democratic Republic of the Congo|Republic of the Congo)$/.test(c.en) ? `the ${c.en}` : c.en, c.zh);
 };

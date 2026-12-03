@@ -21,6 +21,8 @@ import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
 import { simp } from "../src/zhFold";
+import { allCountries, countryNamed } from "../src/geo/allCountries";
+import { licenseResearchCase } from "../src/licenses/research";
 import { standing } from "../src/feed";
 import { todos } from "../src/doNext";
 import { ideas } from "../src/ideas.ts";
@@ -39,9 +41,9 @@ import { dollarsInWords, holdsFee, notFoundPage, sweepFinding } from "../src/qa/
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, worldPlaces, unaccent } from "../src/forms/world";
+import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent } from "../src/forms/world";
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
-import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
 import { __plansForRecording } from "../src/agent";
@@ -454,6 +456,56 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           ["Hong Kong style cafe", null], ["上海菜馆", null], ["a Shanghai dumpling shop", null], ["Milk tea shop in Macon, MO", "Macon, MO"], ["Bakery in St. Louis, MO", "St. Louis, MO"], ["Restaurant in Shanghai, WV", "Shanghai, WV"]] as [string, string | null][], ([l, want]) => {
           const r = readStart(l), p = parsePlace(l);
           return ((r?.where ?? null) === want && (want !== null || p === null)) || `${l}: read as ${r?.where ?? "nothing"}${p ? `, as a place ${p.city}, ${p.state}` : ""}`; });
+      // Dec 3: "make getting visas work for all countries worldwide, the licenses ... across all jurisdictions". Measured
+      // first: 151 countries were planned as the United States (a restaurant in Reykjavik got an IRS employer number),
+      // 200 could not start an account, and a visa question about 138 came back "couldn't tell which country". Every
+      // country now reads, plans as itself and can be worked; none is given another country's law.
+      const WORLD = allCountries().filter(c => c.code !== "US");
+      forEvery("world: every country starts an account from its name, in English and Chinese, and its plan holds no US filing", WORLD, c => {
+        const en = parsePlace(c.en), viaCity = parsePlace(`Old Town, ${c.en}`), line = readStart(`Restaurant in ${c.en}`), zh = c.code === "GE" || !/[\u3400-\u9fff]/.test(c.zh) ? true : !!parsePlace(c.zh);
+        // Georgia alone is the US state: the country reads by its cities
+        const p = c.code === "GE" ? parsePlace("Tbilisi, Georgia") : en ?? viaCity;
+        if (!p || (c.code !== "GE" && (!viaCity || !line)) || !zh) return `${c.code} ${c.en}: not read (name ${!!en}, city ${!!viaCity}, line ${!!line}, Chinese ${zh})`;
+        const apps = firstWorkspace({ what: "Restaurant", city: p.city, state: p.state, lang: "en", notFormed: true, months: 3 }).state.apps;
+        const us = apps.filter(a => { const f = a.official ? FORMS.find(x => x.id === a.official) : undefined; return f ? f.where === "US" || (!f.currency || f.currency === "USD") && !["EC", "SV", "PA", "FM", "MH", "PW", "TL"].includes(c.code) : /\bEIN\b|Internal Revenue|[Uu]nemployment insurance|Secretary of State|your state/.test(a.name.en + " " + a.agency.en); });
+        const there = worldPlaces(`${p.city}, ${p.state}`).country?.code;
+        return (apps.length >= 2 && us.length === 0 && (there === c.code || (c.code === "MO" && there === "MAC")) && (!notHeld(c.code) || apps.some(a => /food|restaurant|食|餐/i.test(a.name.en + a.name.zh))))
+          || `${c.code} ${c.en}: ${apps.length} rows, read as ${there}, US rows: ${us.map(a => a.official ?? a.name.en).join(", ")}`; });
+      forEvery("world: a country the registry holds nothing for gets steps that claim nothing: no form, no fee, no time, each naming who Odelia confirms with there", WORLD.filter(c => notHeld(c.code) && c.code !== "MO" && !EU_MEMBERS.includes(c.code)), c => {
+        const p = c.code === "GE" ? parsePlace("Tbilisi, Georgia")! : parsePlace(`Old Town, ${c.en}`)!;
+        const apps = firstWorkspace({ what: "Restaurant", city: p.city, state: p.state, lang: "en", notFormed: true, months: 3 }).state.apps;
+        const bad = apps.filter(a => !a.abstain || a.official || a.fees.some(f => f.amount || !f.tbd) || !!a.source.quote || !/We'll confirm with/.test(a.name.en) || !a.name.zh || (a.currency ?? "USD") !== c.currency && c.currency !== "USD");
+        return (apps.length === 4 && bad.length === 0 && apps.filter(a => a.name.en.includes(c.en)).length >= 2) || `${c.code}: ${apps.length} rows; claimed: ${bad.map(a => a.name.en).join(" | ")}`; });
+      forEvery("world: a visa in any country is answered from its verified routes or taken as a research job on that government's own pages, never from another country's", WORLD, c => {
+        // Macau is MAC in the visa and forms libraries (MO is Missouri in the registry)
+        const to = countryOf(c.code === "GE" ? "Tbilisi, Georgia" : c.en), me = c.code === "MO" ? "MAC" : c.code;
+        if (to !== me) return `${c.en} read as ${to}`;
+        for (const purpose of ["work", "visit"] as const) {
+          const routes = visaRoutes({ to, today, purpose });
+          if (routes.some(x => !(x.route.countries ?? [x.route.country]).includes(me))) return `${c.code}: a ${purpose} route of another country`;
+          const a = visaAnswer(purpose === "work" ? `Which work visa does an employee need to work in ${c.code === "GE" ? "Tbilisi, Georgia" : c.en}?` : `Do I need a visa for a business trip to ${c.code === "GE" ? "Tbilisi, Georgia" : c.en}?`, { today });
+          if (!a || a.country !== me || a.covered !== routes.length > 0) return `${c.code} ${purpose}: answered as ${a?.country}, covered ${a?.covered}, routes ${routes.length}`;
+          if (!routes.length) {
+            const k = openCase(to, purpose);
+            if (!(a.sources.length === 0 && a.routes.length === 0 && a.text.en.includes(visaCountryName(to).en) && !!a.text.zh && !/[?()|\\]/.test(visaCountryName(to).zh) && k.steps.length >= 5 && k.steps[0].includes(visaCountryName(to).en) && /government's own page/i.test(k.steps[0]) && k.done.length >= 4)) return `${c.code} ${purpose}: no job on the government's own pages, or its name is not a name (${visaCountryName(to).zh})`;
+          }
+        }
+        return true; });
+      // two sessions answered the same request the same afternoon, each with its own list of every country. One list
+      // now takes in the other (src/geo/allCountries.ts reads src/visas/countries.ts), and they are held to agree.
+      forEvery("world: the visa library's list of countries and the place reader's name the same country for every name either knows", [...ALL_COUNTRIES.filter(c => c.code !== "US" && c.code !== "GE").flatMap(c => [[c.en, c.code], [visaCountryName(c.code).zh, c.code]] as [string, string][]), ...WORLD.filter(c => c.code !== "GE").flatMap(c => [[c.en, c.code], [c.zh, c.code]] as [string, string][])], ([n, code]) => {
+        const iso = (x?: string) => (x === "MAC" ? "MO" : x);
+        const a = iso(countryNamed(n)?.code), b = iso(countryOf(n));
+        return (a === iso(code) && b === iso(code)) || `${n}: the place reader says ${a}, the visa library ${b}, it is ${code}`; });
+      forEvery("world: a licence anywhere the library doesn't hold is a research job that names the place and starts at the agency's own page", WORLD, c => {
+        const k = licenseResearchCase(`open a restaurant in ${c.code === "GE" ? "Tbilisi, Georgia" : c.en}`);
+        return (k.place === c.en && k.steps[0].includes(c.en) && /government site only/i.test(k.steps[0]) && k.steps.some(x => /skill_save/.test(x)) && k.steps.some(x => /owner's approval/.test(x)) && k.rules.some(x => /never fall back/.test(x))) || `${c.code}: ${k.place}`; });
+      forEvery("world: a country's name inside another's, a cuisine, or a US town that shares a country's name is not that country",
+        [["Papua New Guinea", "PG"], ["Guinea-Bissau", "GW"], ["Equatorial Guinea", "GQ"], ["Guinea", "GN"], ["South Sudan", "SS"], ["Sudan", "SD"], ["Nigeria", "NG"], ["Niger", "NE"], ["Dominican Republic", "DO"], ["Dominica", "DM"], ["印度尼西亚", "ID"], ["印度", "IN"], ["Indiana", undefined],
+          ["Lebanon, PA", undefined], ["Peru, IN", undefined], ["Cuba, MO", undefined], ["West Jordan, UT", undefined], ["Atlanta, Georgia", undefined], ["Tbilisi, Georgia", "GE"], ["Paris, TX", undefined], ["Paris, France", "FR"], ["New Mexico", undefined], ["Romania", "RO"], ["Oman", "OM"]] as [string, string | undefined][], ([t, want]) => {
+          const got = worldPlaces(t).country?.code; return ((got === "US" ? undefined : got) === want) || `${t}: ${got}`; });
+      forEvery("world: a cuisine or a name in a business is not where it is", ["Thai restaurant", "Turkey sandwich shop", "Chad's Bakery", "韩国料理店", "日本料理", "Indian restaurant in Austin, TX", "French bakery in Flushing, NY", "意大利餐厅，洛杉矶"], l => {
+        const r = readStart(l); return (!r || /, [A-Z]{2}$/.test(r.where)) || `${l}: read as ${r.where}`; });
       forEvery("sign-up abroad: a business written in Traditional characters is the same business as in Simplified", [["火鍋店", "火锅店"], ["麵包店", "面包店"], ["餐廳", "餐厅"], ["茶飲店", "茶饮店"], ["進口食品", "进口食品"], ["傢俱店", "家具店"], ["倉庫", "仓库"], ["奶茶店", "奶茶店"]] as const, ([t, sm]) => {
         const ids = (what: string) => firstWorkspace({ what, city: "Hong Kong", state: "Hong Kong SAR", lang: "zh", months: 3 }).state.apps.map(a => a.official).join(",");
         return (simp(t) === sm && simp(sm) === sm && ids(t) === ids(sm)) || `${t}: ${simp(t)} gets ${ids(t)}, ${sm} gets ${ids(sm)}`; });
