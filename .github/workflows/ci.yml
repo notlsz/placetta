@@ -11,9 +11,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+# On main a run is never cancelled by the next push: server functions deploy only after this run passes
+# (deploy-functions.yml), and with several pushes within its 8 minutes a cancelled run meant a skipped deploy, twice on
+# 2026-12-02. A newer push waits its turn instead; on a pull request the newest commit still replaces the older run.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions: { contents: read }
 jobs:
   app:

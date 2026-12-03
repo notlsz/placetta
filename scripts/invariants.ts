@@ -78,6 +78,13 @@ for (const [file, re] of [["src/replay.ts", /^ {2}([a-z_]+): B\(/gm], ["src/serv
   holds("every CI job that runs the server functions builds their server copy first", loads.length,
     loads.filter(j => { const b = j.indexOf("npm run build:agent"), d = j.search(/deno (test|check|run)|for f in supabase\/functions/); return b < 0 || b > d; }).map(j => j.split(":")[0]));
 }
+// A run of CI on main is what triggers the server deploy: cancelling it for a newer push skips a release (2026-12-02).
+{
+  const ci = src(".github/workflows/ci.yml"), deploy = src(".github/workflows/deploy-functions.yml");
+  const rule = /\ncancel-in-progress:|\n  cancel-in-progress: ([^\n]+)/.exec(ci)?.[1] ?? "";
+  holds("CI never cancels a run on the branch that deploys", 1,
+    /workflow_run/.test(deploy) && /github\.ref != 'refs\/heads\/main'/.test(rule) ? [] : [`cancel-in-progress: ${rule || "(not set per branch)"}`]);
+}
 
 // payments: exact boundaries, then a random search around them
 {

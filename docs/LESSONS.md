@@ -1007,3 +1007,18 @@ nothing checked for it.
   and its page stops the menu and the drag on the block around it.
 - A rule the founder gives for one page holds for every page that shows the same thing. `npm run test:seo` checks
   the landing page and the customers page; a new page with people's photos gets added to that check.
+
+## 2026-12-02: two pushes inside eight minutes, and the server never deployed
+
+**What happened.** Server functions deploy only after CI passes on main. CI cancelled a running check whenever a newer
+push arrived, and with several sessions pushing, runs were cancelled before they finished. "Deploy server functions"
+was skipped twice in one evening while main moved on; the fix that was "pushed" was not live.
+
+**Why.** `cancel-in-progress: true` suits a pull request, where only the newest commit matters. On main every finished
+run is also the trigger for a deploy, so cancelling one cancels a release.
+
+**Rules.**
+- A workflow whose success triggers a deploy never cancels its own runs on the branch that deploys.
+- After a push to main, the run list is read until "Deploy server functions" says success for a commit at or after
+  yours. Skipped is not deployed.
+
