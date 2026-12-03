@@ -3634,6 +3634,38 @@ console.log("\n# The instant lane: the library's own answer, with no model call 
   ok(each < 20, `one answer takes ${each.toFixed(2)} ms`);
 }
 
+console.log("\n# Finding customers: the plan, the leads with their sources, a draft, the owner's yes, a sale");
+{
+  // the founder's example: a furniture store finds its buyers through the trades that meet them first (src/leadgen)
+  const start: Workspace = { ...workspace(), business: same("Harbor Home"), meta: { what: "Furniture store", city: "Los Angeles" } };
+  const r = await agent({ ws: start, prompt: "Find customers for our furniture store", script: [
+    () => ask(["find_customers", {}]),
+    c => { const adj = c.out("find_customers").adjacent as { kind: string }[];
+      return ask(["save_leads", { leads: [
+        { name: "Marlowe Interiors", kind: adj.find(a => a.kind === "interior-designers")!.kind, why: "Portfolio shows three whole-home projects finished this autumn", source: "https://marloweinteriors.example/portfolio", contact: "studio@marloweinteriors.example", contact_source: "https://marloweinteriors.example/contact", where: "Pasadena, CA" },
+        { name: "Tern Homes", kind: "home-builders", why: "Opening a 42-home community in spring", source: "https://ternhomes.example/communities" },
+        { name: "People who just bought a home in Pasadena", why: "Closed last month", source: "https://county.example/records" }] }]); },
+    c => ask(["draft_message", { to: "studio@marloweinteriors.example", lead_id: (c.out("save_leads").saved as { id: string }[])[0].id, title: "First note to Marlowe Interiors",
+      message: "Hello, I saw the three whole-home projects in your portfolio. We keep a trade account for designers: 20% off and samples the same week. Would a price list help? Harbor Home, 100 Main St, Los Angeles. Reply stop and I won't write again." }]),
+    () => say("I saved 2 leads and drafted the first note to Marlowe Interiors for your approval. A list of home buyers isn't something I keep: the designers and builders who serve them are."),
+    () => say("I saved 2 leads and drafted the first note to Marlowe Interiors for your approval."),
+  ] });
+  const plan = callNamed(r, "find_customers")[0], saved = callNamed(r, "save_leads")[0], draft = callNamed(r, "draft_message")[0];
+  ok(plan.ok && (plan.parsed?.adjacent as { kind: string }[]).some(a => a.kind === "real-estate-agents"), "the plan names the adjacent trades");
+  ok(saved.ok && (saved.parsed?.saved as unknown[]).length === 2 && /private person or household/.test((saved.parsed?.refused as string[])[0]), "two businesses saved; the list of home buyers refused");
+  ok(draft.ok && r.w.approvals.some(a => a.id === draft.parsed?.approval_id && a.kind === "send"), "the first note waits for approval: nothing was sent");
+  ok(r.w.leads?.length === 2 && r.w.leads[0].approval === draft.parsed?.approval_id && r.w.leads.every(l => /^https:/.test(l.source)), "each lead keeps its source, and the draft is tied to its lead");
+  // the owner approves the note; later they say it sold
+  const approved = dropApproval(String(draft.parsed?.approval_id))(r.w);
+  const r2 = await agent({ ws: approved, prompt: "Marlowe Interiors placed an order, $4,650", script: [
+    c => ask(["update_lead", { lead_id: "lead-1", stage: "won", value: 4650 }]),
+    () => say("Recorded: Marlowe Interiors, $4,650. That is 1 sale from 1 contacted."),
+    () => say("Recorded: Marlowe Interiors, $4,650."),
+  ] });
+  const won = callNamed(r2, "update_lead")[0];
+  ok(won.ok && r2.w.leads![0].stage === "won" && r2.w.leads![0].won?.value === 4650 && !!r2.w.leads![0].reached, "the sale is on the lead, with what it was worth");
+}
+
 console.log("\n# Every declared tool is exercised");
 const missed = declared.filter(n => !covered.has(n));
 eq(missed, [], `all ${declared.length} tools ran successfully at least once`);

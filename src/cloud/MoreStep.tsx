@@ -22,6 +22,12 @@ const Q: Record<Key, { q: Bi; hint: Bi; ph: string; auto: string; id: string }> 
   address: { q: B("Where is the store?", "门店地址在哪里？"), hint: B("Street, city, state and ZIP code.", "街道、城市、州和邮编。"), ph: "", auto: "street-address", id: "onb-address" },
 };
 
+/** The next question from `from` on whose answer isn't here yet, or -1 when every answer is. */
+export function nextOpen(keys: readonly ("legal" | "owner" | "address")[], more: { legal: string; owner: string; address: string }, from: number): number {
+  for (let n = Math.max(0, from); n < keys.length; n++) if (!more[keys[n]].trim()) return n;
+  return -1;
+}
+
 export function MoreStep({ lang, more, setMore, found, setFound, files, setFiles, busy, err, email, placeholder, onBack, onSkip, onDone }: {
   lang: Lang; more: More; setMore: (m: More) => void; found: Read; setFound: (r: Read) => void; files: File[]; setFiles: (f: File[]) => void;
   busy: boolean; err: string; email: string; placeholder: string; onBack: () => void; onSkip: () => void; onDone: () => void;
@@ -29,7 +35,9 @@ export function MoreStep({ lang, more, setMore, found, setFound, files, setFiles
   const L = (x: Bi) => x[lang];
   const zh = lang === "zh";
   const keys: Key[] = more.notFormed ? ["owner", "address"] : ["legal", "owner", "address"];
-  const [i, setI] = useState(0);
+  // first principles (2026-12-03): a question is asked only when its answer isn't here yet. What the first screen
+  // already had (the company's name, a street in the line) or a paste or a document supplied is shown, not asked again.
+  const [i, setI] = useState(() => Math.max(0, nextOpen(keys, more, 0)));
   const [left, setLeft] = useState<Partial<Record<Key, "find" | "skip">>>({});
   const [editing, setEditing] = useState(false);
   const [paste, setPaste] = useState("");
@@ -45,7 +53,7 @@ export function MoreStep({ lang, more, setMore, found, setFound, files, setFiles
     setFound(all);
     setMore({ ...more, legal: more.legal || (more.notFormed ? "" : all.legal?.value ?? ""), owner: more.owner || all.owner?.value || "", address: more.address || all.address?.value || "" });
     const n = (["legal", "owner", "address", "ein", "website", "phone"] as const).filter(x => r[x]).length;
-    setReading(n ? (zh ? `读到 ${n} 项，请逐一确认。` : `Found ${n}. Confirm each below.`) : (zh ? "没读到可用的信息。可以直接回答下面的问题。" : "Nothing to use in that. Answer below instead."));
+    setReading(n ? (zh ? `读到 ${n} 项，已填在下面，点按可改。` : `Found ${n} and filled them in below. Tap one to change it.`) : (zh ? "没读到可用的信息。可以直接回答下面的问题。" : "Nothing to use in that. Answer below instead."));
   };
   const drop = async (fs: File[]) => {
     if (!fs.length) return;
@@ -63,8 +71,12 @@ export function MoreStep({ lang, more, setMore, found, setFound, files, setFiles
   const next = (how?: "find" | "skip") => {
     setLeft(l => { const n = { ...l }; if (how) n[k] = how; else delete n[k]; return n; });
     setEditing(false);
-    if (i + 1 < keys.length) setI(i + 1); else onDone();
+    const to = nextOpen(keys, more, i + 1);
+    if (to >= 0) setI(to); else onDone();
   };
+  /** Answers already here that this screen isn't asking for: shown, each a tap away from changing. */
+  const have = keys.map((x, n) => ({ x, n })).filter(({ x, n }) => n !== Math.min(i, keys.length - 1) && more[x].trim());
+  const last = nextOpen(keys, more, i + 1) < 0;
   const filled = keys.filter(x => more[x].trim() || left[x]).length;
   return (
     <div className="gate-card wide onb-more">
@@ -105,12 +117,18 @@ export function MoreStep({ lang, more, setMore, found, setFound, files, setFiles
             </div>
           )}
           <small className="onb-hint">{L(Q[k].hint)}</small>
+          {have.length > 0 && (
+            <p className="onb-have">
+              <span>{zh ? "已有：" : "Already have:"}</span>
+              {have.map(({ x, n }) => <button key={x} type="button" className="chip on" onClick={() => { setI(n); setEditing(true); }} aria-label={zh ? `${more[x]}，点按修改` : `${more[x]}, tap to change`}><I.check />{more[x]}</button>)}
+            </p>
+          )}
         </div>
         <div className="onb-act onb-act3">
           <button type="button" className="sbtn quiet" disabled={busy} onClick={() => (i > 0 ? (setI(i - 1), setEditing(false)) : onBack())}>{zh ? "返回" : "Back"}</button>
           <button type="button" className="sbtn line" disabled={busy} onClick={() => next("find")}>{zh ? "帮我找" : "Find it for me"}</button>
           <button type="button" className="sbtn line onb-skip" disabled={busy} onClick={() => next("skip")}>{zh ? "跳过" : "Skip"}</button>
-          <button type="submit" className="sbtn ink big" disabled={busy}>{busy ? "…" : i + 1 < keys.length ? (zh ? "下一题" : "Next") : (zh ? "填好申请" : "Fill my application")}</button>
+          <button type="submit" className="sbtn ink big" disabled={busy}>{busy ? "…" : !last ? (zh ? "下一题" : "Next") : (zh ? "填好申请" : "Fill my application")}</button>
         </div>
         <button type="button" className="lnk more onb-skipall" disabled={busy} onClick={onSkip}>{zh ? "全部跳过，先看计划" : "Skip all, show my plan"}</button>
       </form>

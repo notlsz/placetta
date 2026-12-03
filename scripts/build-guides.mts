@@ -828,6 +828,26 @@ const data = {
 };
 writeFileSync("site/guides/data.json", JSON.stringify(data));
 
+/* The landing page's own plan (site/landing.js, "land11"): a visitor types a city and a business and Odelia answers on
+   the page. One small file per city, in both languages, from the same forms and sentences the guides print, so the
+   page never states a filing, an agency or a fee the guide doesn't. plan/index.json is the list it matches against. */
+mkdirSync("site/guides/plan", { recursive: true });
+const PLAN_ALIASES: Record<string, string[]> = { "new-york-city": ["nyc", "new york", "manhattan", "brooklyn", "queens", "flushing", "法拉盛", "纽约"], "los-angeles": ["la", "l.a.", "hollywood"], "houston": [] };
+const planCost = (forms: OfficialForm[], l: L) => { const c = costOf(forms); return [c.fixed.length ? money(c.total, c.cur) : "", c.varies.length, c.free.length]; };
+for (const p of placesUsed) {
+  const gs = guides.filter(g => g.place === p), table: OfficialForm[] = [];
+  const at = (f: OfficialForm) => { let i = table.indexOf(f); if (i < 0) i = table.push(f) - 1; return i; };
+  const kinds = Object.fromEntries(gs.map(g => [g.biz.slug, { a: [guideAnswer(g, "en"), guideAnswer(g, "zh")], f: g.forms.map(at), k: agencyNames(g.forms, "en").length, c: planCost(g.forms, "en"), u: [guidePath(g, "en"), guidePath(g, "zh")] }]));
+  writeFileSync(`site/guides/plan/${p.slug}.json`, JSON.stringify({ n: [p.name.en, p.name.zh], d: TODAY, partial: !!p.partial,
+    f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh")]), g: kinds }));
+}
+// ready plans the landing page offers by name: the first of each pair that exists
+const PLAN_READY: [string, string][] = [["los-angeles", "milk-tea-shop"], ["new-york-city", "restaurant"], ["houston", "hot-pot-restaurant"], ["san-francisco", "tech-office"], ["los-angeles", "furniture-showroom"], ["new-york-city", "nail-salon"], ["houston", "warehouse-3pl"], ["seattle", "coffee-shop"]];
+writeFileSync("site/guides/plan/index.json", JSON.stringify({ d: TODAY,
+  cities: placesUsed.map(p => [p.slug, p.name.en, p.name.zh, [...new Set([...(CITIES.find(c => slug(c.en) === p.slug)?.aliases ?? []), ...(PLAN_ALIASES[p.slug] ?? [])].map(a => a.toLowerCase()))], guides.filter(g => g.place === p).map(g => BUSINESSES.indexOf(g.biz)), countryName(p.country).en, countryName(p.country).zh]),
+  kinds: BUSINESSES.map(b => [b.slug, b.name.en, b.name.zh, b.sector]),
+  ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) }));
+
 const indexed = (g: Guide) => !dupGuide.has(g);
 writeFileSync("site/llms-full.txt", `# Placetta license guides (full text)
 

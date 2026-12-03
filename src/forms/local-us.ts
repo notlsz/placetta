@@ -877,7 +877,7 @@ export const LOCAL_US: OfficialForm[] = [
     id: "nv-esd", form: "Unemployment insurance employer registration", title: B("Unemployment insurance employer account", "失业保险雇主账户"),
     agency: B("Nevada Department of Employment, Training and Rehabilitation, Employment Security Division", "内华达州就业、培训与康复部就业保障处"), level: "state", where: "NV", segments: [R, T, S, W], needs: { employees: true }, method: "online", order: 60,
     how: B("Employers open their unemployment insurance account with DETR's Employment Security Division, whose Registration Unit handles Nevada business registration; DETR shares the details with the Department of Taxation. The account is then managed in the Employer Self-Service portal.", "雇主向 DETR 就业保障处开立失业保险账户，由其登记科办理内华达企业登记；DETR 会将资料转给税务局。之后在雇主自助服务门户管理账户。"),
-    url: "http://nui.nv.gov/ess", info: "https://tax.nv.gov/faqs/register-a-business/",
+    url: "https://nui.nv.gov/ess", info: "https://tax.nv.gov/faqs/register-a-business/",
     fee: null, feeNote: NO_FEE, checked: "page", fields: [],
   },
   {
@@ -1227,7 +1227,7 @@ export const LOCAL_US: OfficialForm[] = [
     id: "jc-co", form: "Certificate of Occupancy (Jersey City Permit Portal)", title: B("Jersey City Certificate of Occupancy", "泽西市占用证"),
     agency: B("City of Jersey City, Department of Housing, Economic Development and Commerce", "泽西市住房、经济发展与商务局"), level: "city", where: "JC", segments: [R, T, W], method: "portal", order: 62,
     how: B("Needed to operate legally, and for new construction, major renovations or a change in the building's use. Apply through the Jersey City Permit Portal after any construction permits and inspections; open violations on the property block it.", "合法经营须持有，新建、大规模装修或改变建筑用途时也须办理。完成所需施工许可和检查后通过泽西市许可门户申请；物业存在未结违规时无法签发。"),
-    url: "http://jcnj.org/permitportal", info: "https://www.jerseycitynj.gov/cityhall/HousingAndDevelopment/businesses",
+    url: "https://jcnj.org/permitportal", info: "https://www.jerseycitynj.gov/cityhall/HousingAndDevelopment/businesses",
     fee: null, checked: "page", fields: [],
   },
   {

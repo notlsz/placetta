@@ -66,14 +66,14 @@ const devFonts = (): Plugin => ({
   },
 });
 
-/** pdf.js's image decoders and standard fonts, next to the app (pdfjs/), for drawing the filled forms' pages
+/** pdf.js's image decoders, standard fonts and character maps, next to the app (pdfjs/), for drawing the filled forms' pages
  *  (src/forms/render.ts). Without them a form still draws, minus the odd scanned image. Not in the one-file build. */
 const pdfjsAssets = (): Plugin => ({
   name: "placetta-pdfjs-assets",
   apply: "build",
   generateBundle() {
     const root = "node_modules/pdfjs-dist/";
-    for (const dir of ["wasm", "standard_fonts"]) {
+    for (const dir of ["wasm", "standard_fonts", "cmaps"]) {   // cmaps: Chinese, Japanese and Korean PDFs that name a standard character map (src/forms/render.ts)
       if (!existsSync(root + dir)) continue;
       for (const f of readdirSync(root + dir)) {
         if (/^quickjs/.test(f)) continue;   // the PDF scripting engine: never used here

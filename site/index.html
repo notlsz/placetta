@@ -34,7 +34,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=cdd0e2a37c">
+<link rel="stylesheet" href="/landing.css?v=3928ae931f">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -144,7 +144,7 @@ body .edge + .vdemo{margin-top:56px!important}
 
 <main>
 <!-- ======================= HERO ======================= -->
-<section class="hero" id="top">
+<section class="hero l10" id="top">
   <video class="hvid" id="hVid" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noremoteplayback" draggable="false" preload="auto" poster="media/hero-poster.jpg" aria-hidden="true" tabindex="-1"><source src="media/hero-open-m.mp4" type="video/mp4" media="(max-width:767px)"><source src="media/hero-open-m.webm" type="video/webm" media="(max-width:767px)"><source src="media/hero-open.mp4" type="video/mp4"><source src="media/hero-open.webm" type="video/webm"></video>
   <svg viewBox="0 0 1512 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <rect width="1512" height="900" fill="#5D86B3" opacity=".07"/>
@@ -156,14 +156,14 @@ body .edge + .vdemo{margin-top:56px!important}
   <div class="hin">
     <div class="hl">
       <div class="hstack">
-        <a class="ipo97" href="/news/anthropic-ipo/" data-track="ipo_note"><span data-i18n="ipo.k">Partners</span><b data-i18n="ipo.t">Congratulations to our partner Anthropic on its IPO</b><i aria-hidden="true">→</i></a>
+        <p class="hk10"><b>Odelia</b><span data-i18n="hk.t">Your newest teammate, for every license</span></p>
         <h1 data-i18n="hero.h1">Your brand is going abroad.<br><em>Your licenses aren't.</em></h1>
         <p class="hsub" data-i18n="hero.sub">Odelia, Placetta's AI agent, finds every license your brand needs to open in a new country, prepares each one in the local language, and files it when you approve. In English and Chinese.</p>
         <p class="hsubm" data-i18n="hero.subm">Odelia gets every license your brand needs to open abroad. You approve.</p>
         <div class="stwrap hst">
           <form class="starter" data-src="hero" method="post" novalidate>
             <label class="sr" for="st-hero" data-i18n="st.label">Where are you opening?</label>
-            <input id="st-hero" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="Where are you opening? e.g. Los Angeles">
+            <input id="st-hero" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="What are you opening, and where?">
             <button type="submit" class="btn b-white" data-i18n="cta.plan">Get my plan</button>
           </form>
           <p class="hcity" id="hCity" aria-live="polite"></p>
@@ -171,7 +171,6 @@ body .edge + .vdemo{margin-top:56px!important}
           <p class="stalt"><a href="/app/sample" data-track="hero_sample"><span data-i18n="hero.see">See it working, no signup</span><i aria-hidden="true">→</i></a></p>
           <ul class="htr" id="hTrust" aria-label="Why owners trust it" data-i18n-aria="htr.aria"></ul>
         </div>
-        <a class="hbk" href="/backers" data-sec="backers" id="hBk"></a>
       </div>
     </div>
     <div class="hbot"><p data-i18n="brands.l">Built for brands like</p><div class="mq" aria-label="Brands" data-i18n-aria="aria.brands"><div class="mqt" id="mqt"></div></div></div>
@@ -212,9 +211,9 @@ body .edge + .vdemo{margin-top:56px!important}
 
 
 <!-- ======================= PRODUCT DEMO ======================= -->
-<section class="sps" aria-labelledby="spsH">
+<section class="sps" id="how" aria-labelledby="spsH">
   <div class="ctr">
-    <div class="sh sph99"><h2 class="h2" id="spsH" data-i18n="lp99.demo">See Odelia plan an opening.</h2></div>
+    <div class="sh sph99"><h2 class="h2 sr" id="spsH" data-i18n="lp99.demo">See Odelia plan an opening.</h2></div>
     <div class="sp-stage" id="sample">
       <div class="sp-win" id="spCard">
         <div class="sp-app" role="img" aria-label="Sample plan" data-i18n-aria="aria.app">
@@ -232,8 +231,13 @@ body .edge + .vdemo{margin-top:56px!important}
               <div class="sp-proj"><span><small data-i18n="app.proj">Projected opening</small><em data-i18n="app.est">Estimate, not a guarantee</em></span><strong data-i18n="app.date">Mar 2027</strong></div>
             </div>
             <div class="sp-steps" id="vSteps"></div>
+            <div class="sp-rep sp-fin"><p class="sp-who"><span class="orb"></span><b>Odelia</b></p><p class="sp-say" data-i18n="app.fin">All 8 are approved. Your projected opening is March 2027. I track every renewal from here.</p></div>
             <div class="sp-cmp"><span data-i18n="app.cmp">Reply to Odelia</span><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></i></div>
           </div>
+        </div>
+        <div class="sp-app mn-app" id="mnApp" hidden>
+          <div class="sp-top"><span class="orb" aria-hidden="true"></span><div class="sp-id"><b id="mnTitle"></b><small id="mnSub"></small></div></div>
+          <div class="mn-body" id="mnBody"></div>
         </div>
         <div class="sp-ctl">
           <button type="button" id="vRestart" aria-label="Restart" data-i18n-aria="aria.restart"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5"/></svg></button>
@@ -242,81 +246,15 @@ body .edge + .vdemo{margin-top:56px!important}
       </div>
     </div>
   <p class="fnote sp-note" data-i18n="feat.note">Product screens show sample data.</p>
+  <p class="fnote sp-note" id="mnNote" hidden></p>
   </div>
 </section>
 
-<!-- ======================= HOW IT WORKS: map, approve and file, keep current ======================= -->
-<section class="sec rv" data-rv="up" id="how" aria-labelledby="howH">
+<!-- ======================= READY PLANS (Dec 3): a plan that already knows the business, opened in the window above ======================= -->
+<section class="sec rd" id="ready" aria-labelledby="rdH" hidden>
   <div class="ctr">
-    <div class="sh"><h2 class="h2" id="howH" data-i18n="how.h">Mapped by Odelia. Filed by Odelia.</h2><p class="sub" data-i18n="how.sub">Odelia, Placetta's AI agent, finds every license, permit and registration your business needs and prepares each application. You approve, and it's filed, tracked and renewed.</p><a class="howtry" href="/app/" data-track="how_try_agent"><span data-i18n="how.try">Try it on your store</span><span aria-hidden="true">→</span></a></div>
-    <div class="p95" id="how95a"><div class="feat feat2">
-      <article class="fcard">
-        <div class="fct"><h3 data-i18n="f2.h">You approve. Odelia files.</h3><p data-i18n="f2.p">Nothing is filed until you say so. Odelia submits each approved application, and our team steps in when an agency needs a person.</p></div>
-        <div class="fcv">
-          <div class="fui">
-            <div class="fmsg" data-st data-ms="500"><span class="orb"></span><div><small data-i18n="f2.from">Odelia, Placetta agent</small><p data-i18n="f2.m">The health permit packet for Santa Clara County is ready for your review.</p></div></div>
-            <div class="ffile" data-st data-ms="900"><span class="fi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D0574A" stroke-width="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span><span><b data-i18n="itl.f1">Plan-check packet</b><small data-i18n="itl.m1">14-page PDF</small></span></div>
-            <div class="fbtns" data-st data-ms="700"><span class="fbtn on" data-st data-fx="press" data-ms="1000"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span data-i18n="f2.ok">Approve</span></span><span class="fbtn" data-i18n="f2.ch">Request changes</span></div>
-          </div>
-          <div class="ftoast" data-st data-ms="800"><span class="tick"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span><b data-i18n="f2.t">Filed by Odelia</b><small data-i18n="f2.ts">Santa Clara County, just now</small></span></div>
-        </div>
-      </article>
-      <article class="fcard">
-        <div class="fct"><h3 data-i18n="f3.h">Kept current after you open</h3><p data-i18n="f3.p">Renewal dates, inspections and rule changes, tracked for every location.</p></div>
-        <div class="fcv">
-          <div class="fui">
-            <div class="fhd"><b data-i18n="lm.wallet">Renewal calendar</b><span data-i18n="hw.wals">San José, CA</span></div>
-            <div class="hwcal" id="hwCal" aria-hidden="true"></div>
-            <div class="fcrow" data-st data-ms="450"><i class="dot a"></i><span class="nm" data-i18n="f3.r1">Health permit</span><span class="pill p-r" data-i18n="f3.r1d">Due in 30 days</span></div>
-            <div class="fcrow" data-st data-ms="450"><i class="dot"></i><span class="nm" data-i18n="f3.r2">Business tax certificate</span><span class="dt" data-i18n="f3.r2d">Renews Jan 2027</span></div>
-            <div class="fcrow" data-st data-ms="450"><i class="dot"></i><span class="nm" data-i18n="f3.r3">Fire inspection</span><span class="dt" data-i18n="f3.r3d">Due Jun 2027</span></div>
-            <div class="fcrow" data-st data-ms="450"><i class="dot r"></i><span class="nm" data-i18n="f3.r4">New city rule on menu labels</span><span class="pill p-b" data-i18n="f3.r4d">Action needed</span></div>
-          </div>
-          <div class="ftoast" data-st data-ms="900"><span class="orb"></span><span><b data-i18n="f3.t">Health permit renewal filed</b><small data-i18n="f3.ts">Santa Clara County DEH, just now</small></span></div>
-        </div>
-      </article>
-          <article class="fcard">
-        <div class="fct"><h3 data-i18n="by.c1h">Visas for the people you hire</h3><p data-i18n="by.c1p">Work and visitor routes, each quoted from the government's own page. A country that isn't verified says so.</p></div>
-        <div class="fcv">
-          <div class="fui">
-            <div class="fhd"><b data-i18n="by.c1t">Work visa routes</b><span data-i18n="by.c1w">Germany</span></div>
-            <div class="fcrow" data-st data-ms="450"><i class="dot"></i><span class="nm" data-i18n="by.c1r1">EU Blue Card (Germany)</span><span class="dt" data-i18n="by.c1r1d">bamf.de</span></div>
-            <div class="fcrow" data-st data-ms="450"><i class="dot"></i><span class="nm" data-i18n="by.c1r2">EU Blue Card (EU rule)</span><span class="dt" data-i18n="by.c1r2d">Directive 2021/1883</span></div>
-            <div class="fcrow" data-st data-ms="450"><i class="dot a"></i><span class="nm" data-i18n="by.c1r3">Who may advise</span><span class="dt" data-i18n="by.c1r3d">Checked per country</span></div>
-          </div>
-          <div class="ftoast" data-st data-ms="900"><span class="orb"></span><span><b data-i18n="by.c1x">Every route with its sentence</b><small data-i18n="by.c1xs">Re-read at the source every night</small></span></div>
-        </div>
-      </article>
-    </div>
-    <p class="fnote" data-i18n="feat.note">Product screens show sample data.</p>
-    </div>
-    
-    
-    
-    <div class="ox p95" id="itl" role="tabpanel" aria-labelledby="h95t3" hidden>
-    <div class="irow">
-      <div class="il"><h3 class="t28 p95h" data-i18n="itl.h">Odelia asks before every filing, and remembers your answer</h3></div>
-      <div class="ir">
-        <div class="icard"><div class="icol">
-          <div class="ipop" style="width:100%"><div class="bub"><div><span class="orb av"></span><div class="bc"><p data-i18n="itl.a1">Health permit packet for Santa Clara County is ready. Submit it?</p>
-            <div class="bfile"><div class="fl"><div class="fi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D0574A" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div><div><b data-i18n="itl.f1">Plan-check packet</b><small data-i18n="itl.m1">14-page PDF</small></div></div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9AA1AE" stroke-width="2"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg></div></div></div></div></div>
-          <svg class="ipop" style="animation-delay:500ms" width="16" height="29" viewBox="0 0 16 29" aria-hidden="true"><path d="M8 0v29" stroke="#D3D9E3"/><circle cx="8" cy="14.5" r="7" fill="#3F9A62"/><path d="M5 14.6l2 2 4-4.2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
-          <div class="ipop" style="width:100%;animation-delay:1000ms"><div class="bub"><div><span class="av you" data-i18n="you.init">HP</span><div class="bc"><p data-i18n="itl.u1">Yes, submit it 👍</p></div></div></div></div>
-          <div class="ipop itlw" style="animation-delay:1500ms"><div class="bub"><div><span class="orb av"></span><div class="bc"><p data-i18n="itl.a2">Submitted. I'll book the inspection when the county opens a slot.</p></div></div></div>
-            <div class="ichip" style="--sd:3040ms"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA1AE" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span data-i18n="itl.saved">Saved to your playbook</span></div></div>
-        </div></div>
-        <div class="icard"><div class="icol">
-          <div class="ipop" style="width:100%;animation-delay:250ms"><div class="bub"><div><span class="orb av"></span><div class="bc"><p data-i18n="itl.b1">The sign permit needs your landlord's authorization. Send the request to them?</p>
-            <div class="bfile"><div class="fl"><div class="fi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3B6FD9" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><div><b data-i18n="itl.f2">Landlord letter</b><small data-i18n="itl.m2">1-page doc</small></div></div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9AA1AE" stroke-width="2"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg></div></div></div></div></div>
-          <svg class="ipop" style="animation-delay:750ms" width="17" height="30" viewBox="0 0 17 30" aria-hidden="true"><path d="M8.5 0v30" stroke="#D3D9E3"/><circle cx="8.5" cy="15" r="7" fill="#D0574A"/><path d="M6 12.5l5 5M11 12.5l-5 5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <div class="ipop" style="width:100%;animation-delay:1250ms"><div class="bub"><div><span class="av you" data-i18n="you.init">HP</span><div class="bc"><p data-i18n="itl.u2">No, send landlord requests to me first. I'll forward them.</p></div></div></div></div>
-          <div class="ipop itlw" style="animation-delay:1750ms"><div class="bub"><div><span class="orb av"></span><div class="bc"><p data-i18n="itl.b2">Got it. Landlord requests go to you first, at every location.</p></div></div></div>
-            <div class="ichip" style="--sd:3290ms"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA1AE" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span data-i18n="itl.saved">Saved to your playbook</span></div></div>
-        </div></div>
-      </div>
-    </div>
-      </div>
-    
+    <div class="sh"><h2 class="h2" id="rdH" data-i18n="rd.h">Start with a plan that knows your business.</h2><p class="sub" data-i18n="rd.sub">Each one lists what that business files in that city, from the agencies' own pages. Open one, or type yours at the top.</p></div>
+    <div class="rd-g" id="rdG"></div>
   </div>
 </section>
 
@@ -364,7 +302,7 @@ body .edge + .vdemo{margin-top:56px!important}
 <section class="sec rv" data-rv="up" id="case" aria-labelledby="caseH">
   <div class="ctr">
     <div class="sh"><h2 class="h2" id="caseH" data-i18n="proof.h">Brands open sooner with Placetta.</h2><p class="sub" data-i18n="proof.sub">Operators in their own words, and the plans we map for brands like theirs.</p></div>
-    <div class="pfrow" id="pfRow" role="list" aria-label="At a glance" data-i18n-aria="aria.proof" data-forms="1034" data-read="2026-12-03">
+    <div class="pfrow" id="pfRow" hidden role="list" aria-label="At a glance" data-i18n-aria="aria.proof" data-forms="1034" data-read="2026-12-03">
       <div role="listitem"><b>73</b><span>government agencies we handle, across 8 regions</span></div>
       <div role="listitem"><b>50</b><span>US states covered, plus 170+ countries</span></div>
       <div role="listitem"><b>2</b><span>languages for every plan and dashboard: English and Chinese</span></div>
@@ -376,7 +314,12 @@ body .edge + .vdemo{margin-top:56px!important}
       <h3 class="tsh3" id="tsH" data-i18n="ts.h">Don't just take our word for it.</h3>
       <div class="tsbar" id="tsBar"><div class="tstabs" role="tablist" id="tsTabs" aria-label="Customer stories" data-i18n-aria="ts.tabs"></div></div>
       <div class="tsgrid" id="tsGrid" role="tabpanel" tabindex="0"></div>
-      <a class="howtry st99" href="/customers" data-track="case_stories"><span data-i18n="lp99.stories">Read customer stories</span><span aria-hidden="true">→</span></a>
+      <ul class="cs10" id="cs10">
+        <li class="cs10k"><p data-i18n="cs10.k">Plans we have mapped</p><a class="howtry st99" href="/customers" data-track="case_stories"><span data-i18n="lp99.stories">Read customer stories</span><span aria-hidden="true">→</span></a></li>
+        <li data-flag="wakimasu"><a href="/more.html#studies" data-track="case_wakimasu"><b data-i18n="cs10.w">Wakimasu Wagyu</b><span data-i18n="cs10.ws">10 requirements, from the plant in Japan to a New York dining room</span></a></li>
+        <li data-flag="customerNames"><a href="/more.html#studies" data-track="case_yeesy"><b data-i18n="cs10.y">Yeesy Capital</b><span data-i18n="cs10.ys">27 US warehouses in six states, a $240 million build</span></a></li>
+        <li data-flag="customerNames"><a href="/more.html#studies" data-track="case_qiaomu"><b data-i18n="cs10.q">Qiaomu Foods</b><span data-i18n="cs10.qs">First US factory, a $38 million plant in Ontario, California</span></a></li>
+      </ul>
     </div>
     <div class="ck97w" id="checkIt">
       <h3 class="tsh3" data-i18n="ck.h">Check any fact yourself.</h3>
@@ -409,7 +352,7 @@ body .edge + .vdemo{margin-top:56px!important}
   <div class="ctr">
     <div class="sh"><p class="cm-k" data-i18n="cm.k">Our commitments</p><h2 class="h2" id="cmH" data-i18n="cm.h">What you can hold us to.</h2><p class="sub" data-i18n="cm.sub">Four promises, each one you can check.</p></div>
     <div class="cm-g">
-      <article class="cm-c"><span class="cm-n" aria-hidden="true">1</span><h3 data-i18n="cm.1h">Every rule has a source.</h3><p data-i18n="cm.1p">Odelia states a requirement only with the agency's own sentence and page, re-read every night. When she can't confirm one, she tells you who to ask.</p><a href="#case" data-track="commit_1"><span data-i18n="cm.1l">See three sources</span><i aria-hidden="true">→</i></a></article>
+      <article class="cm-c"><span class="cm-n" aria-hidden="true">1</span><h3 data-i18n="cm.1h">Every rule has a source.</h3><p data-i18n="cm.1p">Odelia states a requirement only with the agency's own sentence and page, re-read every night. When she can't confirm one, she tells you who to ask.</p><a href="#checkIt" data-track="commit_1"><span data-i18n="cm.1l">See three sources</span><i aria-hidden="true">→</i></a></article>
       <article class="cm-c"><span class="cm-n" aria-hidden="true">2</span><h3 data-i18n="cm.2h">You approve every filing.</h3><p data-i18n="cm.2p">Nothing is filed, paid or sent until you say yes, and every action is on a record your team can export.</p><a href="/trust" data-track="commit_2"><span data-i18n="cm.2l">How approvals work</span><i aria-hidden="true">→</i></a></article>
       <article class="cm-c"><span class="cm-n" aria-hidden="true">3</span><h3 data-i18n="cm.3h">Our mistake, our cost.</h3><p data-i18n="cm.3p">If a license is turned down because of a mistake on our side, you pay nothing for it.</p><a href="#pricing" data-track="commit_3"><span data-i18n="cm.3l">See pricing</span><i aria-hidden="true">→</i></a></article>
       <article class="cm-c"><span class="cm-n" aria-hidden="true">4</span><h3 data-i18n="cm.4h">Security, stated plainly.</h3><p data-i18n="cm.4p">Two-step sign-in, encryption in transit and at rest, and audit logs. We hold no security certification yet, and our Trust Center says so.</p><a href="/trust" data-track="commit_4"><span data-i18n="cm.4l">Trust Center</span><i aria-hidden="true">→</i></a></article>
@@ -429,19 +372,19 @@ body .edge + .vdemo{margin-top:56px!important}
       <article class="pt97c">
         <div class="pt97l" role="img" aria-label="Anthropic"><img src="logos/backers/anthropic.svg" alt="" decoding="async" draggable="false"><span aria-hidden="true">Anthropic</span></div>
         <h3 data-i18n="pt97.ah">Partnered with Anthropic.</h3>
-        <p data-i18n="pt97.ap">Anthropic builds AI that is safe, reliable and made for work that has to be right. We are proud to count them as a partner as Odelia reaches more markets.</p>
+        <p data-i18n="pt97.ap">Anthropic builds AI that is safe, reliable and made for work that has to be right.</p>
         <a class="pt97a" href="/news/anthropic-ipo/" data-track="partner_anthropic"><span data-i18n="pt97.al">Congratulations to Anthropic on the largest IPO in history</span><i aria-hidden="true">→</i></a>
       </article>
       <article class="pt97c">
         <div class="pt97l"><img class="pt97nv" src="logos/investors/nvidia.png" alt="NVIDIA" decoding="async" draggable="false"></div>
         <h3 data-i18n="pt97.nh">Partnered with NVIDIA.</h3>
-        <p data-i18n="pt97.np">NVIDIA's computing powers much of the AI the world runs on. We are proud to count them as a partner as Odelia reaches more markets.</p>
+        <p data-i18n="pt97.np">NVIDIA's computing powers much of the AI the world runs on.</p>
         <a class="pt97a" href="/news/nvidia/" data-track="partner_nvidia"><span data-i18n="pt97.nl">Read the announcement</span><i aria-hidden="true">→</i></a>
       </article>
       <article class="pt97c">
         <div class="pt97l"><img class="pt97gg" src="logos/brands/google-word.svg" alt="Google" decoding="async" draggable="false"></div>
         <h3 data-i18n="pt97.gh">Partnered with Google.</h3>
-        <p data-i18n="pt97.gp">Google's AI and cloud run behind products used by billions of people. We are proud to count them as a partner as Odelia reaches more markets.</p>
+        <p data-i18n="pt97.gp">Google's AI and cloud run behind products used by billions of people.</p>
         <a class="pt97a" href="/news/google/" data-track="partner_google"><span data-i18n="pt97.nl">Read the announcement</span><i aria-hidden="true">→</i></a>
       </article>
     </div>
@@ -473,7 +416,7 @@ body .edge + .vdemo{margin-top:56px!important}
         </ul>
       </div>
     </div>
-    <div class="sh c96h"><h2 class="h2" id="priceH" data-i18n="c96.h">Start making money sooner. <em>For less than an expediter.</em></h2><p class="sub" data-i18n="c96.sub">Every opening needs the same licenses. What changes is the cost, who files them and who keeps them current.</p></div>
+    <div class="sh c96h"><h2 class="h2" id="priceH" data-i18n="c96.h">One price per store. <em>Less than an expediter.</em></h2><p class="sub" data-i18n="c96.sub">Every opening needs the same licenses. What changes is the cost, who files them and who keeps them current.</p></div>
     <a class="cmp-link" href="/more.html#cmp" data-i18n="cmp.link">Compare with an attorney and a permit expediter</a>
       <div class="cmp96" id="cmp">
       <div class="c98w">
@@ -546,11 +489,11 @@ body .edge + .vdemo{margin-top:56px!important}
     <div class="stwrap light">
       <form class="starter" data-src="final" method="post" novalidate>
         <label class="sr" for="st-final" data-i18n="st.label">Where are you opening?</label>
-        <input id="st-final" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="Where are you opening? e.g. Los Angeles">
+        <input id="st-final" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="What are you opening, and where?">
         <button type="submit" class="btn b-ink" data-i18n="st.btn">Get my plan</button>
       </form>
       <a class="btn b-out ctbk99" href="mailto:support@placetta.com?subject=Placetta%20demo" data-book data-track="final_demo" data-i18n="hero.demo">Book a demo</a>
-      <p class="stnote"><span data-i18n="st.note">$149 a store a month billed yearly, or $179 month to month, cancel anytime. New licenses $149, charged when approved. Turned down because of a mistake on our side, you pay nothing. Your plan preview is free.</span></p>
+      <p class="stnote"><span data-i18n="st.note">$149 a store a month. Nothing is filed or paid without your approval.</span></p>
       
     </div>
     <div class="fqr" id="fqr" hidden><img id="fqrImg" alt="" width="88" height="88"><p data-i18n="fqr.t">Prefer WeChat? Scan to add Placetta.</p></div>
@@ -669,5 +612,5 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=a67727b2a6"></script>
+<script defer src="/landing.js?v=f436e560b2"></script>
 <script defer src="/crew.js?v=1c18bc7a24"></script>

@@ -8,6 +8,7 @@
 //   gone        a quote the last re-read didn't find on its page claims nothing
 //   conflict    two official sources naming different offices for the permit to open: both abstain, neither is picked
 //   answers     a written answer from a form whose quote is stale says "I'm not sure" and who to ask
+import CHECKS from "../../src/forms/proofChecks.json";
 import { readFileSync } from "node:fs";
 import { FORMS, formsFor, segmentOf, type OfficialForm } from "../../src/forms/registry";
 import { furnitureNeeds } from "../../src/forms/furniture";
@@ -26,6 +27,10 @@ const STATES = ["AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA"
 const STORES: { what: string; entity?: string }[] = [{ what: "Restaurant" }, { what: "Bubble tea shop" }, { what: "Bakery" }, { what: "Coffee shop" }, { what: "Clothing store" }, { what: "Franchised milk tea shop", entity: "existing" },
   // furniture (src/forms/furniture.ts): a showroom takes the retail path, an importer the seller path, a warehouse its own
   { what: "Furniture showroom" }, { what: "Upholstered furniture brand importing sofas" }, { what: "Furniture warehouse" }];
+/* "Stale" is measured from the last day any quote was seen, not from the harness's fixed day: once the nightly re-read
+   moved past that day, "120 days on" from it was no longer stale and three checks went red for a reason that wasn't
+   in the product (2026-12-03). */
+const newest = (today: string) => { const last = Object.values(CHECKS as Record<string, string>).sort().at(-1) ?? today; return last > today ? last : today; };
 const addDays = (iso: string, n: number) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 /** Every US place the library names: the county table's cities and towns, the world table's US cities, a town per state. */
@@ -71,7 +76,7 @@ export function failClosedChecks(today: string) {
 
   // stale: the day after every quote ages out, a San José milk tea shop's plan claims nothing at all
   {
-    const later = addDays(today, MAX_PROOF_AGE + 30);
+    const later = addDays(newest(today), MAX_PROOF_AGE + 30);
     const p = previewPlan("Milk tea shop", "San Jose, CA", "2027-08-01", { today: later });
     check(`stale: ${MAX_PROOF_AGE + 30} days on with no re-read, every row of a San José plan abstains (${p.apps.length} rows) and none sets a file-by date`,
       p.apps.length > 0 && p.apps.every(a => a.abstain) && !p.deadlines.some(d => d.kind === "due"), p.apps.filter(a => !a.abstain).map(a => a.official ?? a.id));
@@ -101,7 +106,7 @@ export function failClosedChecks(today: string) {
   }
   // answers: a stale quote means "I'm not sure", naming the agency and its page
   {
-    const r = groundedAnswer("Do I need a seller's permit in California?", { today: addDays(today, MAX_PROOF_AGE + 30) });
+    const r = groundedAnswer("Do I need a seller's permit in California?", { today: addDays(newest(today), MAX_PROOF_AGE + 30) });
     check("answers: with CDTFA's quote aged out, \"Do I need a seller's permit in California?\" is answered \"I'm not sure\", naming CDTFA and its page",
       !!r && !r.sure && /I'm not sure/.test(r.text.en) && /California Department of Tax and Fee Administration/.test(r.text.en) && r.sources.some(s => /cdtfa\.ca\.gov/.test(s.url)), r);
   }

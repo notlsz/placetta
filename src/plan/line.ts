@@ -2,9 +2,11 @@
 // city and state, and whether it's already open are read from the words alone, with no model, the same way in both
 // places a business can start: the app's first screen (src/cloud/Root.tsx) and a first text to Odelia by SMS,
 // iMessage, WhatsApp or WeChat (supabase/functions/_shared/start.js, bundled from src/server/start-entry.ts).
-// Pure functions and lists (one import: the Traditional-to-Simplified fold, forty lines), so the server bundle stays
-// small and the tests call them directly.
+// Pure functions and lists; the tests call them directly. A place abroad is read with the plan engine's own reader of
+// places (src/forms/world.ts) and the list of every country (src/geo/allCountries.ts), so the two can never disagree.
 import { simp } from "../zhFold";
+import { worldPlaces, unaccent } from "../forms/world";
+import { cityAlias, cityAliasIn, countryNamed, isCountryName } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
 export const STATES: [string, string][] = [["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"], ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"], ["DC", "District of Columbia"], ["FL", "Florida"], ["GA", "Georgia"], ["HI", "Hawaii"], ["ID", "Idaho"], ["IL", "Illinois"], ["IN", "Indiana"], ["IA", "Iowa"], ["KS", "Kansas"], ["KY", "Kentucky"], ["LA", "Louisiana"], ["ME", "Maine"], ["MD", "Maryland"], ["MA", "Massachusetts"], ["MI", "Michigan"], ["MN", "Minnesota"], ["MS", "Mississippi"], ["MO", "Missouri"], ["MT", "Montana"], ["NE", "Nebraska"], ["NV", "Nevada"], ["NH", "New Hampshire"], ["NJ", "New Jersey"], ["NM", "New Mexico"], ["NY", "New York"], ["NC", "North Carolina"], ["ND", "North Dakota"], ["OH", "Ohio"], ["OK", "Oklahoma"], ["OR", "Oregon"], ["PA", "Pennsylvania"], ["RI", "Rhode Island"], ["SC", "South Carolina"], ["SD", "South Dakota"], ["TN", "Tennessee"], ["TX", "Texas"], ["UT", "Utah"], ["VT", "Vermont"], ["VA", "Virginia"], ["WA", "Washington"], ["WV", "West Virginia"], ["WI", "Wisconsin"], ["WY", "Wyoming"]];
@@ -56,6 +58,8 @@ const usTail = (v: string, a: (typeof ABROAD)[number]) => {
 };
 // what may stand beside the name in a place: a district before it, its region after it, never a sentence
 const ZH_BESIDE = /^(?:中国|中國|广东省?|廣東省?|特别行政区|特別行政區|市|在|[\s,，.·]|香港|九龙|九龍|澳门|澳門|氹仔|路环|路環|南山区?|福田区?|罗湖区?|宝安区?|龙岗区?|前海|浦东(?:新区)?|静安区?|黄浦区?|徐汇区?|闵行区?|长宁区?)*$/;
+/** A place in Chinese, as the plan names it: 纽约法拉盛, 香港, 武汉, 冰岛. undefined when it has no Chinese name here. */
+export const zhPlace = (place: string): string | undefined => ZH_CITIES.find(([, en]) => en === place)?.[2] ?? (/,\s*[A-Z]{2}$/.test(place) ? undefined : farPlace(place)?.name);
 /** A place as it is shown: "Hong Kong SAR", not "Hong Kong, Hong Kong SAR" (a city that is its own region is said once). */
 export const placeLabel = (place: string) => { const m = /^(.+?),\s*(.+)$/.exec(place); return m && m[2].startsWith(m[1]) ? m[2] : place; };
 /** A place, as typed in the place box or named after "in": "Hong Kong", "Kowloon, Hong Kong", "Shenzhen, Guangdong",
@@ -92,10 +96,74 @@ export const KINDS: [RegExp, string][] = [
   [/restaurant|hot ?pot|noodle|dumpling|bbq|kitchen|餐厅|火锅|面馆|饭店|饺子|烧烤|餐馆/i, "Restaurant"], [/grocery|supermarket|market|超市|生鲜/i, "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
   [/warehouse|3pl|fulfil|仓库|物流/i, "Warehouse or 3PL"], [/retail|boutique|store|shop|零售|门店|商店/i, "Retail"]];
 
+/* ------------------------------------------------------------------ any place abroad */
+
+/** A place abroad as sign-up keeps it: the city, what stands where a US state would (the country's name; never a US
+ *  state's), the place in Chinese, and the words of the line that named it. */
+export type Far = { city: string; state: string; name: string; said?: string };
+/** Latin-written cities read without their country: only where the name can't be a town in the United States (the
+ *  mainland's, Hong Kong's, Macau's and Taiwan's, in pinyin). "Paris" alone may be Texas; "Paris, France" is not. */
+const BARE_CITY_OK = new Set(["CN", "HK", "MAC", "TW"]);
+const ZH_ADMIN = /^(?:[省市区區县縣州郡都府道]|特别行政区|特別行政區|共和国|共和國|王国|王國|中国|中國|[\s,，.·])*$/;
+const titled = (x: string) => x.replace(/(^|[\s-])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
+/** A place anywhere outside the United States, as typed in the place box or named after "in": "Reykjavik, Iceland",
+ *  "Seoul, South Korea", "Japan", "Wuhan", "武汉", "韩国首尔", "法国巴黎". Read by the plan engine's own reader, so what
+ *  starts an account here is what the plan is made for. Not a sentence, and never a place that ends in a US state. */
+export function farPlace(v: string): Far | null {
+  const four = abroadPlace(v);
+  if (four) return { city: four.city, state: four.state, name: four.name };
+  const s = (v ?? "").trim().replace(/[.。]+$/, "");
+  if (!s || s.length > 90) return null;
+  const parts = s.split(/[,，]/).map(x => x.trim()).filter(Boolean);
+  if (!parts.length || parts.length > 3) return null;
+  const cjk = CJK.test(s);
+  if (!cjk && !parts.every(x => /^[\p{L} .'’&()-]+$/u.test(x) && x.split(/\s+/).length <= 5)) return null;
+  if (cjk && s.replace(/[\s,，]/g, "").length > 14) return null;
+  const p = worldPlaces(s), k = p.country;
+  if (!k || k.code === "US") return null;
+  const state = k.code === "CN" ? "China" : k.code === "HK" ? "Hong Kong SAR" : k.code === "MAC" ? "Macau SAR" : k.en;
+  const named = !!countryNamed(s) || k.names.test(unaccent(s));
+  if (cjk) {
+    // what is left once the country's and the city's own names are out: nothing, an administrative word (市, 省), or,
+    // with the country named, a short city name the registry doesn't know (首尔 in 韩国首尔). A business word is neither.
+    let rest = s.replace(new RegExp(k.names.source, "gi"), "");
+    for (const a of p.city?.aliases ?? []) if (/[^\x00-\x7f]/.test(a)) rest = rest.split(a).join("");
+    rest = rest.replace(/[\s,，]/g, "");
+    if (ZH_ADMIN.test(rest)) return p.city || named ? { city: p.city?.en ?? cityAliasIn(s) ?? k.en, state, name: p.city?.zh ?? k.zh } : null;
+    if (!named || p.city || rest.length > 5 || KINDS.some(([re]) => re.test(simp(rest))) || BUSINESS.test(simp(rest)) || /[开開店铺舖馆館厅廳]/.test(rest)) return null;
+    return { city: rest.replace(/[市]$/, ""), state, name: `${k.zh}${rest}` };
+  }
+  // in Latin letters, between commas: one part is the country itself ("Iceland"), or one of its city names here
+  // ("Tbilisi", "Dubai"), or a city the registry knows written without its country where that can't be a US town
+  const same = (a: string, b: string) => unaccent(a).toLowerCase() === unaccent(b).toLowerCase();
+  const countryPart = parts.find(isCountryName), aliasPart = parts.find(x => !!cityAlias(x));
+  const knownPart = p.city ? parts.find(x => same(x, p.city!.en) || p.city!.aliases.some(a => same(a, x))) : undefined;
+  if (countryPart || aliasPart) {
+    const other = parts.find(x => x !== countryPart && !isCountryName(x));
+    return { city: p.city?.en ?? (aliasPart ? cityAlias(aliasPart)! : other ? titled(other) : k.en), state, name: p.city?.zh ?? k.zh };
+  }
+  if (p.city && knownPart && BARE_CITY_OK.has(k.code)) return { city: p.city.en, state, name: p.city.zh };
+  return null;
+}
+/** The place abroad a whole line says the business is in: what follows "in", "at" or "near", or the last parts of an
+ *  address; in Chinese, what stands between 在 and 开, before 开 at the start, or after the last comma. A name that is
+ *  only part of what the business is ("Thai restaurant", "Japan-style curry", 韩国料理) is not where it is. */
+export function farIn(t: string): Far | null {
+  const four = abroadIn(t);
+  if (four) return { city: four.city, state: four.state, name: four.name };
+  const tries: string[] = [];
+  const zh = /(?:在|位于|位於)\s*([^开開，,。]{1,14}?)\s*(?:开|開|经营|經營|[，,]|$)/.exec(t) ?? /^([^开開，,。在]{1,14}?)(?:开|開)/.exec(t) ?? /[，,]\s*([^，,。]{1,14})$/.exec(t);
+  if (zh && CJK.test(zh[1])) tries.push(zh[1]);
+  const en = /\b(?:in|at|near)\s+([^?!]+?)\s*$/i.exec(t);
+  if (en) { tries.push(en[1]); const ps = en[1].split(","); if (ps.length > 2) tries.push(ps.slice(-2).join(","), ps.slice(-1)[0]); }
+  for (const x of tries) { const far = farPlace(x.trim()); if (far) return { ...far, said: x.trim() }; }
+  return null;
+}
+
 /** "Flushing, NY" or "Flushing, New York": the city and its two-letter state. One of the places abroad (ABROAD) reads on
  *  its own: "Hong Kong", "澳門", "Shenzhen, Guangdong". */
 export function parsePlace(v: string): { city: string; state: string } | null {
-  const far = abroadPlace(v);
+  const far = farPlace(v);
   if (far) return { city: far.city, state: far.state };
   const m = /^\s*([^,]+?)\s*,\s*([A-Za-z .]+?)\s*$/.exec(v);
   if (!m) return null;
@@ -114,7 +182,7 @@ export const zipIn = (t: string) => /\b(\d{5})(?:-\d{4})?\s*$/.exec(t.trim())?.[
 
 /** What a line says: the city and state ("Flushing, NY", or the words as typed after "in"), what it sells (one of the
  *  chips' English names, or "" when it names none) and whether it's already open. */
-export function readLine(t: string): { place: string; sell: string; open: boolean } {
+export function readLine(t: string): { place: string; sell: string; open: boolean; said?: string; placeZh?: string } {
   const low = t.toLowerCase();
   // a place abroad is read last and only where the line says the business is there (abroadIn): 上海菜馆 is a cuisine
   let place = ZH_CITIES.find(([re, en]) => !ABROAD_PLACES.has(en) && re.test(t))?.[1] ?? "";
@@ -123,9 +191,10 @@ export function readLine(t: string): { place: string; sell: string; open: boolea
   // a full address: "at 12 Elm St, Dayton, OH 45402" names the city and state in its last two parts
   if (!place) { const m = /,\s*([A-Za-z .'-]+,\s*[A-Za-z .]+?)(?:\s+\d{5}(?:-\d{4})?)?\s*$/.exec(t); if (m && parsePlace(m[1])) place = m[1].trim(); }
   // a place abroad, last: "Shanghai noodle shop in Dayton, OH" and "港式茶餐厅，纽约法拉盛" are in the United States
-  if (!place) { const far = abroadIn(t); if (far) place = `${far.city}, ${far.state}`; }
+  let said: string | undefined, placeZh: string | undefined;
+  if (!place) { const far = farIn(t); if (far) { place = `${far.city}, ${far.state}`; said = far.said; placeZh = far.name; } }
   const sell = KINDS.find(([re]) => re.test(simp(t)))?.[1] ?? "";
-  return { place, sell, open: /already open|we'?re open|已开业|已经开业|已营业/i.test(t) };
+  return { place, sell, open: /already open|we'?re open|已开业|已经开业|已营业/i.test(t), ...(said ? { said } : {}), ...(placeZh ? { placeZh } : {}) };
 }
 
 /** The first screen's reading of what the business is, in the person's own words: the line up to "in" or the first
@@ -172,8 +241,10 @@ function tidy(text: string): string | null {
 
 /** The business in a line, in their words when those read as one: everything but the place, the lead-in ("I'm
  *  opening a") and the article. null when what's left doesn't name a business. */
-function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: string } | null, sell: string): string | null {
+function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: string } | null, sell: string, said?: string): string | null {
   let what = lang === "en" && place ? t.replace(/\s+(in|at|near|around)\s+.*$/i, "") : t;
+  // the words that named a place abroad (韩国首尔 in 在韩国首尔开奶茶店) are the place, not the business
+  if (said && lang === "zh") what = what.split(said).join(" ");
   if (place) {
     // the city and state wherever they are ("Flushing NY milk tea shop"); a state's two letters only in capitals, so
     // "in", "or" and "me" stay words
@@ -213,9 +284,9 @@ export function readStart(text: string): StartLine | null {
   const r = readLine(t);
   const place = parsePlace(r.place);
   if (!place) return null;
-  const what = businessOf(t, lang, place, r.sell);
+  const what = businessOf(t, lang, place, r.sell, r.said);
   if (!what) return null;
-  return { what, where: `${place.city}, ${place.state}`, city: place.city, state: place.state, whereZh: ZH_CITIES.find(([, en]) => en === r.place || en === `${place.city}, ${place.state}`)?.[2],
+  return { what, where: `${place.city}, ${place.state}`, city: place.city, state: place.state, whereZh: zhPlace(`${place.city}, ${place.state}`) ?? ZH_CITIES.find(([, en]) => en === r.place)?.[2] ?? r.placeZh,
     sell: r.sell, open: r.open, lang };
 }
 
@@ -227,6 +298,6 @@ export function readPart(text: string): { what?: string; where?: string } {
   const lang: "en" | "zh" = CJK.test(t) ? "zh" : "en";
   const r = readLine(t);
   const place = parsePlace(r.place) ?? parsePlace(t);
-  const what = businessOf(t, lang, place, r.sell);
+  const what = businessOf(t, lang, place, r.sell, r.said);
   return { ...(what ? { what } : {}), ...(place ? { where: `${place.city}, ${place.state}` } : {}) };
 }

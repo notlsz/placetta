@@ -16,14 +16,20 @@ async function pdfjs() {
   })();
   return lib;
 }
-/** Where the build put pdf.js's image decoders and standard fonts. */
+/** Where the build put pdf.js's image decoders, standard fonts and character maps. */
 const BASE = (import.meta.env?.MODE === "single" ? "" : (import.meta.env?.BASE_URL ?? "/")) + "pdfjs/";
+/** What every PDF is opened with. The character maps (cmaps/) are what turn a Chinese, Japanese or Korean PDF's
+ *  codes into characters when the file names a standard map instead of carrying its own (reportlab, older Office and
+ *  WPS exports, many government forms). Without them pdf.js reads such a file as having no words at all, and a
+ *  Chinese letter dropped on Business facts was called "a scan or a photo" (2026-12-03). When the folder can't be
+ *  reached (the one-file build, offline) a PDF still opens, minus those characters, as before. */
+const OPEN = { isEvalSupported: false, wasmUrl: BASE + "wasm/", standardFontDataUrl: BASE + "standard_fonts/", cMapUrl: BASE + "cmaps/", cMapPacked: true };
 
 /** The words on the first pages of a PDF, for reading business facts out of a document dropped at sign-up
  *  (src/intakeParse.ts). Nothing leaves the browser. */
 export async function pdfText(bytes: Uint8Array, pages = 4): Promise<string> {
   const m = await pdfjs();
-  const doc = await m.getDocument({ data: bytes.slice(), isEvalSupported: false, wasmUrl: BASE + "wasm/", standardFontDataUrl: BASE + "standard_fonts/" }).promise;
+  const task = m.getDocument({ data: bytes.slice(), ...OPEN }), doc = await task.promise;
   const out: string[] = [];
   try {
     for (let n = 1; n <= Math.min(pages, doc.numPages); n++) {
@@ -31,7 +37,9 @@ export async function pdfText(bytes: Uint8Array, pages = 4): Promise<string> {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       out.push(c.items.map((i: any) => (i.str ?? "") + (i.hasEOL ? "\n" : " ")).join(""));
     }
-  } finally { void doc.destroy(); }
+  // The loading task is what closes a document. `doc.destroy()` is gone from pdf.js 6: calling it threw here, after the
+  // words had been read, so every PDF dropped on Business facts came back as "no words" (2026-12-03).
+  } finally { void Promise.resolve(task.destroy?.()).catch(() => undefined); }
   return out.join("\n");
 }
 
@@ -42,7 +50,7 @@ export type Picture = { url: string; w: number; h: number };
  *  soon as it's drawn (onPage), and a close-up of the marked lines on the first page that has any. */
 export async function renderPdf(bytes: Uint8Array, o: { width: number; marks?: Mark[]; onPage?: (p: Picture, n: number) => void; onCloseUp?: (p: Picture) => void }): Promise<void> {
   const m = await pdfjs();
-  const task = m.getDocument({ data: bytes.slice(), isEvalSupported: false, wasmUrl: BASE + "wasm/", standardFontDataUrl: BASE + "standard_fonts/" });
+  const task = m.getDocument({ data: bytes.slice(), ...OPEN });
   const doc = await task.promise;
   const dpr = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
   const marked = o.marks?.length ? o.marks[0].page : -1;
