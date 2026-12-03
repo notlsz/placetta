@@ -1309,3 +1309,18 @@ were kept apart, so fixing one left the other.
 
 **Rule.** What the first screen calls the owner's step and what `request_filing_approval` refuses are the same set of
 methods. A method added to one is added to the other, and the walk holds an account with each.
+
+## 2026-12-03: 80 entries passed every npm test and failed three CI jobs
+
+**What happened.** The Hong Kong and Macau library passed the test suites run here, then failed CI three ways. The
+agent's server copy was 4.05 MB, over the 4 MB budget, and `docs/FILING_COVERAGE.md` was out of date.
+
+**Why.** I ran the npm suites and not the two build steps CI runs on the same change, `npm run build:agent` (it
+checks the budget) and `node scripts/filing-coverage.mjs --check`. Main was already within 52 KB of the budget, so
+any large data file written as TypeScript tips it over.
+
+**Rules.**
+- A change to the forms library runs `npm run build:agent` and `node scripts/filing-coverage.mjs --check` before the
+  push, as CI does.
+- A large table of entries is data in a JSON file (the states', `hkmo.json`): the server build gzips JSON, so it costs
+  about a third as much as the same entries in TypeScript.
