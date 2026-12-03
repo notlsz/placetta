@@ -1576,3 +1576,23 @@ having steps, never for whether its last step could succeed.
 - A job is checked to its last step. If a step can fail on a rule of ours (a host we don't recognise), the step says
   what happens then; it never just stops.
 
+## 2026-12-03: the phone's first screen had a desktop's scrim, a label off its column and a quiet box
+
+**What happened.** The founder sent a phone screenshot of the landing page: "now its shit", make it convert like
+grokbot.com. Four things were wrong on the phone and one everywhere. The label ("ODELIA", then its line) sat left of a
+centred column. The scrim was the desktop's, dark on the left and clear on the right, under words that are centred on
+a phone, so the sentence ran across the lit shop sign in the video. 130px of empty dark sat between the brand row and
+the product. The ready plans were seven screens of tall cards. And on every width the box, the page's one action, was
+frosted glass: the quietest thing on the screen. Then my own fix broke something: the new row of ready plans pushed the
+hero's first line under the header on a 900x700 tablet, the exact fault of 2026-12-02. `scripts/hero-check.mjs` caught
+it before it left my machine.
+
+**Why.** Each pass on the hero had been judged on a laptop first and a phone as a narrower laptop. A scrim was written
+once, for words on the left. Alignment was measured inside rows, never against the column's own middle. And the box
+was styled to match the header's glass instead of being the one thing a visitor must find.
+
+**Rule.** A scrim belongs to a layout: words on the left get a side scrim, centred words an even one, and each
+breakpoint that moves the words gets its own. On a phone every line of a centred hero shares the screen's middle,
+measured. The page's one action is the highest-contrast thing on its screen. A list a visitor picks from is rows on a
+phone, not cards. `scripts/hero-check.mjs` now fails on an off-centre line, on a box that isn't a white field with a
+dark 44px button, and still on anything under the header.

@@ -701,3 +701,27 @@ Score, honestly: the method and the records 8.5 (it runs end to end in tests and
 kinds of business). Proven in use 2: no real business has found a lead with it, and no sale has been recorded. That
 number moves only with real use.
 
+### The first screen, against Grok Bot's (Dec 3, after the founder's phone screenshot)
+
+Their page, read whole on Dec 3 (grokbot.com goes to grok.com/product/bot; about 1,500 words, twelve sections): a
+label ("Grok Bot"), a line ("Your newest teammate"), a headline, one sentence, one filled button ("Download") and one
+outlined ("Get a demo"), then the product. The same filled button is in the header on every screen. Further down: the
+agent shown working in eight sections, three before-and-after numbers, a catalogue of ready Bots ("Start with a Bot
+that knows the job"), security in three lines, and a close with two ways to start.
+
+Ours had the same parts in the first screen and executed them badly on a phone (docs/LESSONS.md, same date).
+
+Copied this pass: one filled action that is the brightest thing on the screen (the box is a white field with a dark
+button, as their Download is the one solid button); their catalogue of ready starts, moved up into the first screen
+as three one-tap chips under the box, so a visitor gets a plan without typing. Kept: the video, the brand row, the
+partners section, every claim as written.
+
+Measured, both pages, eight sizes from 375x667 to 1920x1080: every hero line on the column's middle on phones, every
+row on one y, one left edge on desktop, the product visible under the brand row on every laptop, no sideways scroll.
+The phone page is 9,694px (it was 10,799): ready plans are rows (851px, from 1,547), commitments 933 (from 1,263),
+partners 1,092 (from 1,195).
+
+Score, first screen only, on a phone: execution 6 before, 9 now. Conversion is not scored: there is no measurement
+of visits to plans opened yet, and a number without one would be a guess. The events to read are `hero_ready_open`,
+`ready_plan_open` and the hero form's submit against visits.
+
