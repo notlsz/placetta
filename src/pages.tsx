@@ -1014,7 +1014,9 @@ export function Deadlines() {
   const { t, b, ws, lang, ask, openApp, busy } = useApp();
   // the opening is the one the store card shows, worked out from the permits (src/smart.ts withOpenings)
   const ev = useEvidence();
-  const list = calendar(ws, daysFromNow(0), ev).sort((x, y) => x.date.localeCompare(y.date));
+  // a renewal the runway above already shows, with who acts and its button, is not listed a second time below (Dec 3)
+  const above = useMemo(() => new Set(runway(ws, daysFromNow(0)).map(x => x.id)), [ws]);
+  const list = calendar(ws, daysFromNow(0), ev).filter(d => !above.has(d.id)).sort((x, y) => x.date.localeCompare(y.date));
   const months = useMemo(() => {
     const m = new Map<string, typeof list>();
     for (const d of list) { const k = d.date.slice(0, 7); m.set(k, [...(m.get(k) ?? []), d]); }
