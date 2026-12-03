@@ -133,7 +133,7 @@ import { oneBusinessDay, UNSURE, UNSURE_IDS, withSpecialist, type UnsureWhy } fr
 import { defaultShield, secureTools, type Shield } from "./security/secure";
 import { UNTRUSTED_RULE, wrapUntrusted } from "./security/untrusted";
 import { detectInjection } from "./security/detect";
-import { agencyUrlOk } from "./security/registry";
+import { agencyUrlOk, hostOf } from "./security/registry";
 import { sanitizeOutput } from "./security/output";
 import { mcpReads } from "./mcp";
 
@@ -1344,7 +1344,14 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           if (!place) throw new Error('A licence skill needs its place: place: "Almaty, Kazakhstan".');
           const today = daysFromNow(0);
           const sources = arr(i.sources).map(x => x as Record<string, unknown>).map(x => ({ url: str(x.url, 300), quote: str(x.quote, 400), read: today })).filter(x => /^https:\/\//.test(x.url) && agencyUrlOk(x.url) && x.quote.length >= 12).slice(0, 6);
-          if (!sources.length) throw new Error("A licence skill needs at least one source on the agency's own site (https, a government host) with the page's exact sentence. Read the page, then save again.");
+          if (!sources.length) {
+            // A page was read, but on a host Placetta doesn't know as a government's (some governments have no namespace
+            // of their own: Iceland's utl.is). Not saved, and not a dead end: she says what she read and where, and goes on.
+            const unknown = [...new Set(arr(i.sources).map(x => hostOf(str((x as Record<string, unknown>).url))).filter(h => h && !agencyUrlOk("https://" + h)))].slice(0, 6);
+            if (unknown.length) { mark(); return { saved: false, hosts_not_recognised: unknown, why: "Placetta saves research only from hosts it knows are a government's own, and it doesn't know these.",
+              do_next: "If the page is the government's own (its ministry or agency, not an agent, a law firm or a visa service), carry on with the job without saving: tell the person what the page says, with its sentence and link, and say the site isn't in Placetta's list of government sites yet. If you aren't sure it is the government's, say so and find the page on a site that is. Never present it as verified by Placetta." }; }
+            throw new Error("A licence skill needs at least one source on the agency's own site (https, a government host) with the page's exact sentence. Read the page, then save again.");
+          }
           extra = { place, sources };
           key = `license:${key0(place)}:${key0(name)}`;
           text = `${body}${str(i.agency) ? `\n\nAgency: ${str(i.agency, 160)}` : ""}\n\nSources (read ${today}; re-read any older than 90 days before relying on it):\n${sources.map(x => `- ${x.url}: "${x.quote}"`).join("\n")}`;

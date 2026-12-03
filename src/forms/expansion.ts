@@ -20,6 +20,13 @@ const STORES: Segment[] = ["restaurant", "retail"];
 /* ------------------------------------------------------------------ Hong Kong */
 const HK_BR = "https://www.ird.gov.hk/eng/pdf/pam17.pdf";
 const HK_CR = "https://www.cr.gov.hk/en/faq/local-company/incorporation.htm";
+const HK_FEHD = "https://www.fehd.gov.hk/english/licensing/guide.html";
+/** FEHD's guide to which food licence a business needs, and the Liquor Licensing Board's note on applying online
+ *  (both read 2026-12-03; the two requirement sentences are the licence library's, src/licenses/major.ts). */
+const HK_FEHD_TYPES = "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html";
+const READ_HK_FOOD = "2026-12-03";
+/** An entry read on 2026-12-03. */
+const H = (o: EuEntry): OfficialForm => { const f = E(o); if (f.proof) f.proof.checked = READ_HK_FOOD; return f; };
 
 /* ------------------------------------------------------------------ Australia */
 const AU_COMPANY = "https://ablis.business.gov.au/service/ag/register-a-company/67";
@@ -56,7 +63,26 @@ export const EXPANSION_FORMS: OfficialForm[] = [
     how: ["Every business carried on in Hong Kong registers with the Business Registration Office; a company incorporated locally applies with its incorporation form, and the certificate is displayed at the place of business.", "在香港经营的每项业务须向商业登记署登记；本地注册成立的公司随注册成立表格一并申请，登记证须在营业地点展示。"],
     url: HK_BR, renews: ["Renewed before the current certificate expires.", "须在现有登记证到期前续期。"],
     proof: [HK_BR, "every person carrying on business in Hong Kong must register his business with the Business Registration Office of the Inland Revenue Department."] }),
-  // the restaurant licence moved to src/forms/hkmo.ts with Hong Kong's other food licences (2026-12-03)
+  // 2026-12-03: a bakery was given the restaurant licence, and a bar no liquor licence. FEHD's guide: "A restaurant
+  // licence must be obtained ... for the food business which involves the sale of meals or unbottled non-alcoholic
+  // drinks ... for consumption on the premises"; a bakery licence "for the food business which involves the baking of
+  // bread and other bakery products for sale"; a food factory licence for "the preparation of food for sale for human
+  // consumption off the premises"; and "To sell liquor, a licence is required from the Liquor Licensing Board."
+  X({ id: "hk-fehd-restaurant", where: "HK", level: "city", segs: ["restaurant"], needs: { food: true }, unless: ["bakes"], method: "in_person", order: 75, cur: "HKD",
+    form: "General Restaurant Licence (and Provisional General Restaurant Licence)", title: ["Restaurant licence", "食肆牌照"],
+    agency: ["Food and Environmental Hygiene Department (FEHD)", "食物环境卫生署（食环署）"],
+    how: ["For food and drinks served to be consumed on the premises. Applied for with the FEHD on form FEHB 94 with a layout plan; a provisional licence lets a restaurant open while the full licence's conditions are completed, and a light refreshment restaurant licence covers simpler cooking. A place that only prepares food to take away comes under a food factory licence instead.", "适用于供顾客在处所内食用的食物和饮品。以 FEHB 94 表格向食环署申请，附处所平面图；暂准牌照可让餐厅在完成正式牌照条件期间先行营业，小食食肆牌照适用于较简单的烹调。只制作外卖食物的处所则须领取食物制造厂牌照。"],
+    url: HK_FEHD, proof: [HK_FEHD, "General Restaurant Licence and Provisional General Restaurant Licence"] }),
+  H({ id: "hk-fehd-bakery", where: "HK", level: "city", segs: ["restaurant"], needs: { food: true, bakes: true }, method: "in_person", order: 75, cur: "HKD",
+    form: "Bakery Licence (application form FEHB 94)", title: ["Bakery licence", "烘制面包饼食店牌照"],
+    agency: ["Food and Environmental Hygiene Department (FEHD)", "食物环境卫生署（食环署）"],
+    how: ["For baking bread and other bakery products for sale, obtained before the business starts; applied for with the FEHD on form FEHB 94. Serving food or drinks to eat in needs a restaurant licence as well.", "适用于烘制面包及其他烘焙食品出售，须在开业前取得；以 FEHB 94 表格向食环署申请。如同时供顾客在店内饮食，还须领取食肆牌照。"],
+    url: HK_FEHD, info: HK_FEHD_TYPES, proof: [HK_FEHD_TYPES, "A bakery licence must be obtained from DFEH for the food business which involves the baking of bread and other bakery products"] }),
+  H({ id: "hk-llb-liquor", where: "HK", level: "city", segs: ["restaurant"], needs: { alcohol: true }, method: "online", order: 80, cur: "HKD",
+    form: "Application for New Issue of a Liquor Licence (FEHB 106)", title: ["Liquor licence", "酒牌"],
+    agency: ["Liquor Licensing Board (supported by FEHD)", "酒牌局（由食环署提供支援）"],
+    how: ["Applied for on the Online Licence Services site (www.licensing.gov.hk) with the applicant's own account, or prepared there, printed, signed and handed in or posted to the Liquor Licensing Office within 30 days.", "在“牌照网上服务”网站（www.licensing.gov.hk）以申请人本人的账户申请；也可在该网站填好后打印签署，于 30 日内亲身或邮寄交回酒牌办事处。"],
+    url: HK_FEHD, info: HK_FEHD_TYPES, proof: [HK_FEHD_TYPES, "To sell liquor, a licence is required from the Liquor Licensing Board."] }),
 
   X({ id: "au-asic-company", where: "AU", level: "federal", needs: { newEntity: true }, method: "online", order: 10, cur: "AUD",
     form: "Company registration (Form 201)", title: ["Company registration with ASIC", "向澳大利亚证券和投资委员会（ASIC）注册公司"],
