@@ -56,4 +56,5 @@ Hengqin cooperation zone.
 
 ## Log
 
+- 2026-12-03: Macau has a plan. Until today "Macau, MO" was planned as Missouri and Macau lived only in the licence library. Three steps, each quoted from the page read that day: company registration through IPIM's one-stop service ([IPIM](https://www.ipim.gov.mo/en/investment-promotion/business-information/q-a/)), business tax on Form M/1, in person or by an authorized person, 30 days before opening ([DSF](https://www.gov.mo/en/services/ps-1351/ps-1351b/)), and the food and beverage establishment licence, online on the Business & Associations Platform with the owner's Macao One Account, MOP 6,000 plus MOP 600 stamp duty under the licence system, 35 working days ([IAM](https://www.gov.mo/en/services/ps-1142/ps-1142a/)). Two of the three are the owner's own steps (in person). The nightly walk holds an account ("在澳門開奶茶店").
 - 2026-12-03: file created for the founder's build-out (REVENUE.md section 5.5). Facts marked † are unverified.
