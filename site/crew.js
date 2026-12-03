@@ -1,9 +1,9 @@
 /* The crew row: Odelia and her store bots come alive the way a row of characters should.
    When the row scrolls into view they pop in one after another (opacity and a 0.72 scale, 0.46 s each, 70 ms apart).
-   Then each one lives on its own clock: a calm beat, then a mood (a happy hop with squash and stretch, a curious tilt,
-   a surprised jump, a playful wiggle, a proud stretch, an excited double hop), then calm again, each bot starting at a
+   Then each one lives on its own clock, after Grok Bot's row: a calm beat, then a mood (leaning to look with its eyes
+   rounded, stepping back and forward, a happy bounce with its eyes closed in arcs, a small rock), then calm again, each starting at a
    different point of its list and running a little faster or slower than its neighbours. They blink at random, their
-   eyes follow the pointer, and a click or a tap makes that one jump and spin for joy while its neighbours look round.
+   eyes follow the pointer, and a click or a tap gives that one happy eyes and a bounce while its neighbours look round.
    Everything moves with transforms only (the Web Animations API), only while the row is on screen and the tab is
    visible; under reduced motion they simply appear. No library, no canvas. */
 (() => {
@@ -32,62 +32,61 @@
   };
 
   /* Moods, each a set of keyframes on the body (individual transform properties, so the row's own tilt and lift stay). */
+  /* Moods, after Grok Bot's row: the bodies lean and rock (never tip over), step back and forward in depth, bob a little,
+     and the faces do most of the acting: eyes slide to look, round into dots, close into happy arcs. Individual transform
+     properties, so each character's own tilt and lift stay. */
+  const lean = (p, deg, ms, extra = {}) => p.body.animate(
+    [{ rotate: "0deg", ...extra.from }, { rotate: `${deg}deg`, offset: .3, ...extra.mid }, { rotate: `${deg * .85}deg`, offset: .72, ...extra.mid }, { rotate: "0deg", ...extra.from }],
+    { duration: ms, easing: "cubic-bezier(.45,0,.25,1)" });
   const MOODS = {
     idle: p => p.body.animate(
-      [{ scale: "1 1", translate: "0 0" }, { scale: "1.025 .975", translate: "0 1.5%" }, { scale: "1 1", translate: "0 0" }],
+      [{ scale: "1 1", rotate: "0deg" }, { scale: "1.03 .97", rotate: "-5deg", translate: "0 2%" }, { scale: "1 1", rotate: "0deg" }],
       { duration: 2000, easing: "ease-in-out" }),
     happy: p => {
-      joy(p, 1100);
+      joy(p, 1500);
       return p.body.animate([
-        { scale: "1 1", translate: "0 0", offset: 0 },
-        { scale: "1.14 .84", translate: "0 4%", offset: .16 },
-        { scale: ".9 1.12", translate: "0 -26%", offset: .42, easing: "cubic-bezier(.33,0,.67,1)" },
-        { scale: "1.12 .88", translate: "0 3%", offset: .66 },
-        { scale: ".97 1.03", translate: "0 0", offset: .82 },
-        { scale: "1 1", translate: "0 0", offset: 1 },
-      ], { duration: 900, easing: "ease-out" });
+        { translate: "0 0", scale: "1 1", rotate: "0deg" },
+        { translate: "0 2%", scale: "1.06 .94", rotate: "0deg", offset: .15 },
+        { translate: "0 -7%", scale: ".97 1.04", rotate: "12deg", offset: .38 },
+        { translate: "0 0", scale: "1.03 .97", rotate: "10deg", offset: .62 },
+        { translate: "0 0", scale: "1 1", rotate: "0deg" },
+      ], { duration: 1500, easing: "ease-in-out" });
     },
     curious: p => {
-      eyeShift(p, 5, 1500);
-      return p.body.animate(
-        [{ rotate: "0deg" }, { rotate: "-11deg", offset: .25 }, { rotate: "-9deg", offset: .7 }, { rotate: "0deg" }],
-        { duration: 1700, easing: "cubic-bezier(.45,0,.2,1)" });
+      eyeShift(p, -7, 1600); eyeDot(p, 1600);
+      return lean(p, -17, 1600);
     },
     surprised: p => {
-      eyeScale(p, 1.35, 700);
-      return p.body.animate([
-        { translate: "0 0", scale: "1 1" },
-        { translate: "0 -12%", scale: ".94 1.08", offset: .25, easing: "ease-out" },
-        { translate: "0 0", scale: "1.06 .95", offset: .6 },
-        { translate: "0 0", scale: "1 1" },
-      ], { duration: 800 });
+      eyeDot(p, 900, 1.2);
+      return p.body.animate([{ scale: "1 1" }, { scale: "1.07 1.07", offset: .2, easing: "ease-out" }, { scale: "1.04 1.04", offset: .6 }, { scale: "1 1" }], { duration: 900 });
     },
-    playful: p => p.body.animate(
-      [{ rotate: "0deg" }, { rotate: "-9deg" }, { rotate: "8deg" }, { rotate: "-6deg" }, { rotate: "4deg" }, { rotate: "0deg" }],
-      { duration: 1000, easing: "ease-in-out" }),
+    playful: p => {
+      eyeShift(p, 6, 1800);
+      return p.body.animate([{ rotate: "0deg" }, { rotate: "-15deg" }, { rotate: "14deg" }, { rotate: "0deg" }], { duration: 1800, easing: "ease-in-out" });
+    },
     proud: p => {
-      joy(p, 1400);
-      return p.body.animate(
-        [{ scale: "1 1" }, { scale: ".95 1.09", offset: .3 }, { scale: ".96 1.08", offset: .75 }, { scale: "1 1" }],
-        { duration: 1500, easing: "cubic-bezier(.34,1.3,.64,1)" });
+      joy(p, 1700);
+      return p.body.animate([{ scale: "1 1" }, { scale: ".78 .78", offset: .3 }, { scale: "1.04 1.04", offset: .65 }, { scale: "1 1" }], { duration: 1700, easing: "cubic-bezier(.45,0,.25,1)" });
     },
     excited: p => {
       joy(p, 1300);
-      const hop = [
-        { translate: "0 0", scale: "1 1" }, { translate: "0 -16%", scale: ".94 1.07" }, { translate: "0 0", scale: "1.08 .93" },
-      ];
-      return p.body.animate([...hop, ...hop.slice(1), { translate: "0 0", scale: "1 1" }], { duration: 1000, easing: "ease-in-out" });
+      const hop = [{ translate: "0 0", scale: "1 1" }, { translate: "0 -9%", scale: ".97 1.04" }, { translate: "0 0", scale: "1.04 .96" }];
+      return p.body.animate([...hop, ...hop.slice(1), { translate: "0 0", scale: "1 1" }], { duration: 1100, easing: "ease-in-out" });
     },
-    celebrate: p => {
-      joy(p, 1400);
+    // a click or a tap plays Grok Bot's happy turn at once: the eyes close into arcs and slide across the face as the
+    // body turns one way and then the other (a skew and a lean stand in for the turn in depth), with a small bounce
+    pressed: p => {
+      joy(p, 1500);
+      p.look?.animate([{ translate: "0 0" }, { translate: "-7px -3px", offset: .25 }, { translate: "-6px -3px", offset: .45 }, { translate: "6px -2px", offset: .7 }, { translate: "0 0" }],
+        { duration: 1500, easing: "cubic-bezier(.45,0,.25,1)", composite: "add" });
       return p.body.animate([
-        { translate: "0 0", rotate: "0deg", scale: "1 1", offset: 0 },
-        { translate: "0 5%", rotate: "0deg", scale: "1.15 .85", offset: .14 },
-        { translate: "0 -34%", rotate: "-180deg", scale: ".92 1.1", offset: .45 },
-        { translate: "0 -18%", rotate: "-330deg", scale: "1 1", offset: .62 },
-        { translate: "0 3%", rotate: "-360deg", scale: "1.12 .88", offset: .8 },
-        { translate: "0 0", rotate: "-360deg", scale: "1 1", offset: 1 },
-      ], { duration: 1100, easing: "ease-out" });
+        { transform: "skewX(0deg)", translate: "0 0", scale: "1 1", rotate: "0deg" },
+        { transform: "skewX(0deg)", translate: "0 3%", scale: "1.08 .92", rotate: "0deg", offset: .1 },
+        { transform: "skewX(7deg)", translate: "0 -8%", scale: ".96 1.05", rotate: "-13deg", offset: .28 },
+        { transform: "skewX(6deg)", translate: "0 0", scale: "1.03 .97", rotate: "-11deg", offset: .46 },
+        { transform: "skewX(-6deg)", translate: "0 -3%", scale: "1 1", rotate: "10deg", offset: .72 },
+        { transform: "skewX(0deg)", translate: "0 0", scale: "1 1", rotate: "0deg" },
+      ], { duration: 1500, easing: "cubic-bezier(.45,0,.25,1)" });
     },
   };
 
@@ -95,6 +94,12 @@
     if (!p.eyes) return;
     p.eyeAnim?.cancel();
     p.eyeAnim = p.eyes.animate([{ scale: "1" }, { scale: `${k}`, offset: .2 }, { scale: `${k}`, offset: .7 }, { scale: "1" }], { duration: ms, easing: "ease-out" });
+  }
+  /* pills round into dots: looking hard at something */
+  function eyeDot(p, ms, k = 1) {
+    if (!p.eyes) return;
+    p.eyeAnim?.cancel();
+    p.eyeAnim = p.eyes.animate([{ scale: "1 1" }, { scale: `${k} ${.55 * k}`, offset: .2 }, { scale: `${k} ${.55 * k}`, offset: .75 }, { scale: "1 1" }], { duration: ms, easing: "ease-in-out" });
   }
   function eyeShift(p, dx, ms) {
     if (!p.look) return;
@@ -157,22 +162,21 @@
   io.observe(row);
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (shown) start(); });
 
-  /* A click or tap: that one celebrates, its neighbours turn and look surprised. */
+  /* A click or tap: that one is pleased, its neighbours turn and look. */
   row.addEventListener("click", e => {
     const li = e.target.closest(".cr-b");
     if (!li || still) return;
     const i = bots.indexOf(li), p = parts[i];
     p.moving?.cancel();
-    p.moving = MOODS.celebrate(p);
+    p.moving = MOODS.pressed(p);
     // the nearest one shown on each side (a phone shows five of the thirteen)
     const near = d => { for (let j = i + d; j >= 0 && j < parts.length; j += d) if (parts[j].li.offsetParent) return j; return -1; };
     for (const j of [near(-1), near(1)]) {
       const n = parts[j];
       if (!n) continue;
       setTimeout(() => {
-        if (n.moving?.playState === "running") return;
-        eyeShift(n, j < i ? 5 : -5, 1100);
-        n.moving = MOODS.surprised(n);
+        eyeShift(n, j < i ? 7 : -7, 1400);
+        eyeDot(n, 1400);
       }, 140);
     }
   });
