@@ -2401,7 +2401,7 @@ Object.assign(T.en, {"st.ph": "What are you opening, and where?", "st.phs": "Bus
   "mn.doneW": "Saved. We will message you on WeChat at {c} with your plan.",
   "mn.note": "Filings and fees come from each agency's own page. Your plan confirms each one for your address.", "mn.guide": "Read the full guide", "mn.back": "Back to the sample plan",
   "rd.h": "Start with a plan that knows your business.", "rd.sub": "Each one lists what that business files in that city, from the agencies' own pages. Open one, or type yours at the top.",
-  "rd.n": "{n} filings with {k} agencies", "rd.f": "About {f} in fixed government fees", "rd.fv": "Fees are set by the space", "rd.go": "Open this plan"});
+  "rd.n": "{n} filings with {k} agencies", "rd.f": "About {f} in fixed government fees", "rd.fv": "Fees are set by the space", "rd.go": "Open this plan", "hx.l": "Or open one", "hx.aria": "Ready plans"});
 Object.assign(T.zh, {"st.ph": "您要开什么店？开在哪里？", "st.phs": "业务和城市",
   "mn.title": "在{c}开{k}", "mn.sub": "您的计划，依据各机构官网，{d}已核对", "mn.reqs": "需要办理的申请", "mn.count": "共 {n} 项",
   "mn.more": "另有 {n} 项，按顺序列在您的计划里", "mn.fees": "固定金额的政府规费", "mn.feesn": "另有 {n} 项按场所或业务计算", "mn.feesv": "按场所计算",
@@ -2413,7 +2413,7 @@ Object.assign(T.zh, {"st.ph": "您要开什么店？开在哪里？", "st.phs": 
   "mn.doneW": "已保存。我们会通过微信 {c} 把计划发给您。",
   "mn.note": "申请和费用均来自各机构官网。您的计划会按具体地址逐项确认。", "mn.guide": "阅读完整指南", "mn.back": "返回示例计划",
   "rd.h": "从一份懂您行业的计划开始。", "rd.sub": "每份计划列出该行业在该城市需要办理的申请，均来自各机构官网。打开一份，或在页面顶部输入您的业务。",
-  "rd.n": "{k} 个机构，{n} 项申请", "rd.f": "固定金额的政府规费约 {f}", "rd.fv": "费用按场所计算", "rd.go": "打开这份计划"});
+  "rd.n": "{k} 个机构，{n} 项申请", "rd.f": "固定金额的政府规费约 {f}", "rd.fv": "费用按场所计算", "rd.go": "打开这份计划", "hx.l": "或直接打开", "hx.aria": "现成计划"});
 // the words people use for each kind of business the guides cover; the longest match wins
 const MN_SYN = {"milk-tea-shop": ["milk tea", "bubble tea", "boba", "tea shop", "tea house", "teahouse", "tea store", "奶茶", "茶饮", "茶馆", "茶舍", "茶店"],
   "coffee-shop": ["coffee", "cafe", "espresso", "咖啡"], "restaurant": ["restaurant", "diner", "eatery", "bistro", "noodle", "餐厅", "餐馆", "饭店", "餐饮", "面馆"],
@@ -2545,7 +2545,19 @@ function mnReady(){
   g.innerHTML = items.map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
     return `<a class="rd-c" href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}"><b>${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</b><span>${mnFill("rd.n", {n: r[2], k: r[3]})}</span><span>${r[4] ? mnFill("rd.f", {f: esc(r[4])}) : t("rd.fv")}</span><i>${t("rd.go")}<span aria-hidden="true">→</span></i></a>`; }).join("");
   sec.hidden = false;
+  // land12: the first three, as one-tap chips under the hero's box, so a visitor gets a plan without typing
+  const hx = document.getElementById("hx"), hr = document.getElementById("hxR");
+  if (hx && hr) {
+    hr.innerHTML = items.slice(0, 3).map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
+      return `<a href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}">${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</a>`; }).join("");
+    hr.setAttribute("aria-label", t("hx.aria")); hx.hidden = !hr.children.length;
+  }
 }
+document.getElementById("hxR")?.addEventListener("click", e => {
+  const a = e.target.closest("a[data-rc]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault(); track("hero_ready_open", {city: a.dataset.rc, kind: a.dataset.rk});
+  mnOpen("", "hero_ready", [a.dataset.rc, a.dataset.rk]).then(ok => { if (!ok) location.href = a.href; });
+});
 document.getElementById("rdG")?.addEventListener("click", e => {
   const a = e.target.closest("a[data-rc]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   e.preventDefault(); track("ready_plan_open", {city: a.dataset.rc, kind: a.dataset.rk});
