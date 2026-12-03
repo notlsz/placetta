@@ -1524,3 +1524,24 @@ the work a form already knows how to ask: three questions typed into a chat befo
   nobody gave is filled and marked to confirm; only what's left is asked, on the form, not in a chat.
 - An identity number is never asked for on screen: those lines say "By hand" and the person writes them on the copy
   they sign.
+
+## 2026-12-03: A fix for a broken upload passed every check and did not go live
+
+**What happened.** The founder could not upload a file from his phone. The fix was pushed to `main` once, after the
+checks, and Vercel answered "Deployment rate limited, retry in 24 hours". The account builds 100 times in any 24
+hours, previews included. That day 60 of the 100 were previews of side branches (`docs-versions`, `hk-macau`,
+`odelia/find-customers`, `growth/2026-11-09`), each one built again on every "Merge main".
+
+**Why.** The rule from that morning ("no push to a side branch") was a sentence, and work that lives on a branch for
+days has to push it. A rule that depends on every session remembering it is not a rule. Nothing made a branch push
+free, so the urgent build queued behind sixty nobody looked at.
+
+**Rules.**
+- Only `main` is built. `vercel.json` turns every other branch off (`git.deploymentEnabled`: `*` and `**` false,
+  `main` true; `**` is there because `*` does not match a name with a slash). `npm run test:seo` fails if a branch is
+  turned back on. A branch picks this up the next time it merges `main`.
+- To look at a branch, build it here and open it locally (`npm run build`, then serve `dist/`). A preview is not the
+  way to look.
+- "Rate limited" says 24 hours and means until the oldest build of the last 24 hours ages out: the same day's
+  earlier block cleared in 36 minutes. Read the status again within the hour before telling anyone to wait a day.
+- When a rule is broken a second time, stop restating it and make the thing it forbids cost nothing or fail a check.
