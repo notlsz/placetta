@@ -2,6 +2,7 @@
 // The MCP deploy only uploads files inside a function's own folder, so this file is copied into
 // integrations/, oauth-callback/, logins/, team/, spend/, file/, forms/ and sso/. Keep the copies identical.
 import { createClient, type SupabaseClient, type User } from "npm:@supabase/supabase-js@2.117.2";
+import { appOriginsSetting } from "../_shared/public_url.ts";
 
 export const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -327,7 +328,7 @@ export async function verifyState(raw: string | null): Promise<OAuthState | "inv
 
 /** Origins from APP_ORIGINS (comma separated), normalized. */
 export function appOrigins(): string[] {
-  return (Deno.env.get("APP_ORIGINS") ?? "")
+  return appOriginsSetting((k) => Deno.env.get(k))
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean)

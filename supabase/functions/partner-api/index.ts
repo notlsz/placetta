@@ -6,10 +6,11 @@ import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { handle, type Deps, type PlanRow, type ReferralRow } from "./logic.ts";
 // @ts-types="./plan.d.ts"
 import { previewPlan, stateOf } from "./plan.js";
+import { appOriginsSetting } from "../_shared/public_url.ts";
 
 const URL_ = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-const origin = (Deno.env.get("APP_ORIGINS") ?? "").split(",").map((x) => x.trim()).filter(Boolean)[0] ?? "https://placetta.com";
+const origin = appOriginsSetting((k) => Deno.env.get(k)).split(",").filter(Boolean)[0] ?? "https://placetta.com";
 
 const deps: Deps = {
   async auth(hash) {

@@ -941,3 +941,24 @@ server's join and the browser's sign-in were each checked alone, on a signed-in 
   (same run), and a browser that isn't signed in opening each shape of link against the built app
   (`npm run test:invite`). The test's stand-in for the auth server creates what the real one creates (an invited
   account gets its email identity), or the join it guards can't pass.
+
+## 2026-12-03: the app moved to placetta.com, the server still returned people to the old address
+
+**What happened.** Asked to prove the connectors with real accounts, a sign-in return with a bad state was sent to
+production and came back pointing at `placetta.vercel.app`. `APP_ORIGINS` still began with the old address. So an
+assistant's sign-in went to the consent screen by way of a redirect, the links in Odelia's emails named vercel.app,
+and a return from www.placetta.com (after connecting a mailbox, say) was not a known origin, so the person was
+dropped on the homepage instead of back in Settings. Nobody had seen it because nobody had connected anything.
+The same pass found main red: a test's types broke in another session's commit, which would have held every
+server deploy.
+
+**Why.** The address people use changed in vercel.json and in the app, but one server setting that names the app's
+address was never re-read from outside. Every earlier check called the function the way a machine does and never
+followed where a person is sent next.
+
+**Rules.**
+- On the production project the functions read the app's origins through `appOriginsSetting`
+  (`supabase/functions/_shared/public_url.ts`): Placetta's own origins are always allowed and come first. No function
+  reads `APP_ORIGINS` directly.
+- After any change of address, follow one redirect a person would take (a bad-state sign-in return) and read where
+  it lands, before calling the move done.

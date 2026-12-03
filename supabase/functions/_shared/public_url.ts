@@ -11,3 +11,16 @@ export function publicFunctionsUrl(env: (k: string) => string | undefined): stri
   const own = (env("SUPABASE_URL") ?? "").replace(/\/+$/, "");
   return own.includes(`//${PRODUCTION_REF}.`) ? "https://www.placetta.com" : `${own}/functions/v1`;
 }
+
+// APP_ORIGINS as every function should read it: the app's origins, the first being where links and returns go.
+// Production's app is www.placetta.com. On Dec 2 the setting still began with placetta.vercel.app, so an assistant's
+// sign-in, a connected mailbox's return and the links in Odelia's emails all went to the old address, and a return
+// from www.placetta.com was not recognised and dropped the person on the homepage. So on the production project
+// Placetta's own two origins are always allowed and come first, unless the setting itself names one of them first;
+// whatever else it lists stays allowed after them. Any other project reads the setting as written.
+export function appOriginsSetting(env: (k: string) => string | undefined): string {
+  const set = (env("APP_ORIGINS") ?? "").split(",").map((s) => s.trim().replace(/\/+$/, "")).filter(Boolean);
+  if (!(env("SUPABASE_URL") ?? "").includes(`//${PRODUCTION_REF}.`)) return set.join(",");
+  const ours = (o: string) => o === "https://www.placetta.com" || o === "https://placetta.com";
+  return [...new Set([...set.filter(ours), "https://www.placetta.com", "https://placetta.com", ...set.filter((o) => !ours(o))])].join(",");
+}

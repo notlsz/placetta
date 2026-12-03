@@ -175,7 +175,7 @@ Deno.test("an MCP client signs in with OAuth and reads everything a Placetta wor
     const first = new StreamableHTTPClientTransport(new URL(srv.base), { authProvider: p });
     const c1 = new Client({ name: "inspector-test", version: "1.0.0" });
     await c1.connect(first);
-    assertEquals((await c1.listTools()).tools.length, 12, "every tool is listed before sign-in");
+    assertEquals((await c1.listTools()).tools!.length, 12, "every tool is listed before sign-in");
     const open = await c1.callTool({ name: "plan_preview", arguments: { business: "bubble tea shop", place: "Flushing, NY" } });
     assert(!open.isError && ((open.structuredContent as { permits: unknown[] }).permits.length > 0), "a public tool answers with no sign-in");
     const link = await c1.callTool({ name: "start_plan", arguments: { business: "bubble tea shop", place: "Flushing, NY" } });
@@ -184,7 +184,7 @@ Deno.test("an MCP client signs in with OAuth and reads everything a Placetta wor
     let stopped = false;
     try { await c1.callTool({ name: "compliance_status", arguments: {} }); } catch (e) { stopped = e instanceof UnauthorizedError; }
     assert(stopped, "the client stops for the person to sign in");
-    assert(String(s.info?.client_id ?? "").startsWith("mcpc_"), "it registered itself (RFC 7591)");
+    assert(String((s.info as { client_id?: string } | undefined)?.client_id ?? "").startsWith("mcpc_"), "it registered itself (RFC 7591)");
     assertEquals([s.consent!.redirect_uri, s.consent!.resource.replace(/\/+$/, ""), s.consent!.iss], [redirect, srv.base, srv.base], "a loopback redirect, the resource bound, and the issuer");
     assert(/^[A-Za-z0-9_-]{43}$/.test(s.consent!.code_challenge) && s.consent!.code_challenge === await s256(s.verifier!), "PKCE S256 over the client's own verifier");
     assertEquals(s.consent!.scope.split(" ").sort(), ["deadlines", "filings", "plan", "readiness", "status"], "every scope asked for");

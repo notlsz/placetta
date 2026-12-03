@@ -74,6 +74,7 @@ import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
 import { instantLane } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
+import { appOriginsSetting } from "../_shared/public_url.ts";
 
 type Workspace = ReturnType<typeof normalizeState>;
 type Patch = (w: Workspace) => Workspace;
@@ -1280,7 +1281,7 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
     if (!mayEmail(w, o.user_id)) { if (wantsTexts(w, o.user_id)) texts.push(o.user_id); continue; }
     const { data } = await admin.auth.admin.getUserById(o.user_id); if (data?.user?.email && data.user.email_confirmed_at) emails.push(data.user.email);
   }
-  const app = (env("APP_ORIGINS").split(",")[0] ?? "").trim().replace(/\/+$/, "");
+  const app = appOriginsSetting((k) => Deno.env.get(k)).split(",")[0] ?? "";
   await sendMail(emails, title.en, `${said}${waiting ? `\n\n${waiting} item${waiting === 1 ? "" : "s"} waiting for your approval.` : ""}${app ? `\n\nOpen Placetta: ${app}/app/` : ""}\n`);
   await textInstead(run, texts, title, { en: said, zh }).catch((e) => console.error("text instead", String(e).slice(0, 120)));
   await queueApprovalTexts(run, reply.approvals ?? [], texters, w).catch((e) => console.error("approval texts", String(e).slice(0, 120)));
