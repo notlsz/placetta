@@ -86,6 +86,10 @@ BROWSER_SEEN = {
     "https://www.ilga.gov/Documents/legislation/ilcs/documents/080501800K45-5.htm": "2026-10-24",
     "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=113948": "2026-10-24",
     "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=113947.1": "2026-10-24",
+    # Hong Kong's Travel Industry Authority (src/forms/hkmo.json): its pages build their text in script; rendered in a
+    # headless Chromium (Playwright) on 2026-12-03 and the sentence found in the page's text
+    "https://www.tia.org.hk/en/licensing/travel-agents.html": "2026-12-03",
+    "https://www.tia.org.hk/en/licensing/travel-agents/application-for-licence-and-business-permit.html": "2026-12-03",
 }
 NOT_FOUND_NOTE = "the site's own not-found page"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36"

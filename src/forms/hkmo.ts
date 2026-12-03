@@ -1,9 +1,19 @@
 // Hong Kong and Macau (Macau's ids start mac-: Missouri's are mo-): every licence, permit, registration and recurring government filing a shop or restaurant
 // business meets there, each quoted from the government's own page (Dec 3, 2026, the founder's ask: "for hk and macau
 // make it work for every license/permit/gov filing and agency"). Read 2026-12-03 and checked with curl
-// (scripts/eval/proof-read.py): every quote below was found word for word on its page that day; an item whose page
-// couldn't be read (the Trade and Industry Department's and the Travel Industry Authority's pages build their text in
-// script; two Macau service pages answered 404) was left out rather than stated.
+// (scripts/eval/proof-read.py): every quote was found word for word on its page that day. The Travel Industry
+// Authority's pages build their text in script, so they were rendered in a headless browser (BROWSER_SEEN there). The
+// Trade and Industry Department's own site walls off automated readers: its strategic commodities licence is quoted
+// from Customs' page; its textiles, origin and rice registrations, the Insurance Authority's licences (Cloudflare) and
+// Macau's work-accident insurance (the law's page didn't answer) were left out rather than stated.
+//
+// Second pass the same day, for every agency a business meets: EMSD, EPD, FSD, the Labour Department, the Pharmacy and
+// Poisons Board, the Chinese Medicine Council, the Department of Health, SWD, EDB, AFCD, the Estate Agents Authority,
+// the Travel Industry Authority, the Communications Authority, Transport, Marine, Police, Customs and the Office of the
+// Licensing Authority in Hong Kong; IAM, DSEDT, DST, DSF, ISAF, SSM, AMCM, Customs, DSAL, CPSP, DSEDJ, IAS, CB, DSPDP,
+// CTT, DSSCU, DSPA and the registry in Macau (many Macau services are published only in Chinese: their quotes carry an
+// English translation). A filing a change sets off (a new director, a move, a branch, closing) is `reference` too:
+// Odelia takes it as a job when it happens.
 //
 // What a plan gets: the filings every such business makes (company, business registration, tax returns, employer
 // filings) and the ones its facts call for (food, alcohol, imports, signage, a fit-out, outdoor seating). The licences
