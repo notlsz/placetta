@@ -51,16 +51,11 @@ export class Paper {
   private pages: PDFPage[] = [];
   private widths = new Map<PDFFont, Map<string, number>>();
 
-  // fields set in the constructor rather than as parameter properties, which this build's erasableSyntaxOnly refuses
   readonly doc: PDFDocument;
-  private helv: PDFFont;
-  private helvB: PDFFont;
-  private latin: Set<number>;
-  private extra: Map<number, PDFFont>;
-  private onPage?: (p: Paper) => void;
-  private display?: { font: PDFFont; has: Set<number> };
-  private constructor(doc: PDFDocument, helv: PDFFont, helvB: PDFFont, latin: Set<number>,
-    extra: Map<number, PDFFont>, onPage?: (p: Paper) => void, display?: { font: PDFFont; has: Set<number> }) {
+  private helv: PDFFont; private helvB: PDFFont; private latin: Set<number>; private extra: Map<number, PDFFont>;
+  private onPage?: (p: Paper) => void; private display?: { font: PDFFont; has: Set<number> };
+
+  private constructor(doc: PDFDocument, helv: PDFFont, helvB: PDFFont, latin: Set<number>, extra: Map<number, PDFFont>, onPage?: (p: Paper) => void, display?: { font: PDFFont; has: Set<number> }) {
     this.doc = doc; this.helv = helv; this.helvB = helvB; this.latin = latin; this.extra = extra; this.onPage = onPage; this.display = display;
   }
 

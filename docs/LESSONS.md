@@ -1129,6 +1129,23 @@ two have different lifetimes: a permission ends when it's revoked or the workspa
 - The words a person agrees to are written once (`AUTOPILOT_STATEMENT` in `src/autopilot.ts`) and the database keeps
   the same words; `npm run test:documents` fails if they drift.
 
+## 2026-12-03: the types passed here and failed in CI, so the signing record didn't deploy
+
+**What happened.** The push that added signing records and the new report failed CI's "Types" step in under a minute
+(`src/pdfDoc.ts`: constructor parameter properties, which `erasableSyntaxOnly` forbids). The site deployed; the
+database migration and the server functions did not, because they deploy only after CI passes.
+
+**Why.** The types were checked here with `npx tsc --noEmit -p .`, which reads a different config from CI's
+`npx tsc -b`. It is the same mistake as running the function tests with `--no-check` (above): a check that isn't CI's
+check says nothing about CI.
+
+**Rules.**
+- The type check that decides a push is `npx tsc -b`, CI's own command. No other invocation counts.
+- Before a push that touches more than copy, run every command in `.github/workflows/ci.yml`'s app job, not the ones
+  that seem related.
+- After a push, read `gh run list` until CI is green and "Deploy server functions" says success; a failed CI means
+  the server side is still the old one, whatever the site shows.
+
 ## 2026-12-03: one form filled four times showed as four files
 
 **What happened.** Documents listed "Form SS-4, filled, version 4.pdf", then versions 3, 2 and 1 as four more cards,
