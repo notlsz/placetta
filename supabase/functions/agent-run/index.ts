@@ -74,6 +74,7 @@ import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
 import { instantLane } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
+import { appOriginsSetting } from "../_shared/public_url.ts";
 
 type Workspace = ReturnType<typeof normalizeState>;
 type Patch = (w: Workspace) => Workspace;
@@ -109,9 +110,9 @@ const RENEW_MS = 30_000;
 /** Tries to save the agent's changes onto a workspace that others keep changing, before the save fails. */
 const SAVE_TRIES = 8;
 const FETCH_BETA = "web-fetch-2025-09-10";
-/** Placetta's own tools fit under it with room to spare (49 since appeal_case, 2026-10-23); scripts/agent-test.ts
+/** Placetta's own tools fit under it with room to spare (53 since license_rules, 2026-12-02); scripts/agent-test.ts
  *  fails before a new tool would be dropped silently. */
-const MAX_TOOLS = 52;
+const MAX_TOOLS = 64;
 /** Some vendor with a key may take a customer's conversation (../_shared/llm.ts). The old list of key names left out
  *  Cerebras, and counted a Gemini key without GEMINI_PAID, which may never see a conversation, so runs started and
  *  every call failed. */
@@ -1280,7 +1281,7 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
     if (!mayEmail(w, o.user_id)) { if (wantsTexts(w, o.user_id)) texts.push(o.user_id); continue; }
     const { data } = await admin.auth.admin.getUserById(o.user_id); if (data?.user?.email && data.user.email_confirmed_at) emails.push(data.user.email);
   }
-  const app = (env("APP_ORIGINS").split(",")[0] ?? "").trim().replace(/\/+$/, "");
+  const app = appOriginsSetting((k) => Deno.env.get(k)).split(",")[0] ?? "";
   await sendMail(emails, title.en, `${said}${waiting ? `\n\n${waiting} item${waiting === 1 ? "" : "s"} waiting for your approval.` : ""}${app ? `\n\nOpen Placetta: ${app}/app/` : ""}\n`);
   await textInstead(run, texts, title, { en: said, zh }).catch((e) => console.error("text instead", String(e).slice(0, 120)));
   await queueApprovalTexts(run, reply.approvals ?? [], texters, w).catch((e) => console.error("approval texts", String(e).slice(0, 120)));

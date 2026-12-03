@@ -1,14 +1,30 @@
 # Placetta's MCP server
 
 Customers ask their own assistant (Claude, ChatGPT, Claude Code, Cursor or any MCP client) about their stores. The
-server is `supabase/functions/mcp`, read only.
+server is `supabase/functions/mcp`, read only. Its address is `https://www.placetta.com/mcp`.
+
+**No sign-in for five tools (added 2026-12-02): how Placetta sells to AI agents.** An agent that has never heard of
+Placetta connects with no token, lists every tool, and calls `plan_preview`, `visa_routes`, `regulated_license`,
+`pricing` and `start_plan`. They read the registry and the published price list, never a workspace. `start_plan`
+returns a link (`https://www.placetta.com/app/?line=…`, with `&ref=` for a partner's code) that the person opens to
+sign up; the tool creates nothing. Any other tool without a token is HTTP `401` with `WWW-Authenticate`, which is what
+makes Claude show its Connect card and ChatGPT its sign-in, then call again
+([lazy authentication](https://claude.com/docs/connectors/building/lazy-authentication)). A token that doesn't work is
+still a `401` on every call. Before sign-in no resources or prompts are listed. Limits with no token: 120 requests a
+minute and 3,000 tool calls a day per address (an assistant's servers call for many people from few addresses). Calls
+with no token have no workspace to audit them in; each is one line in the function's log (`mcp anon allow start_plan`).
+Tests: `logic_test.ts` ("no token"), and `inspector_test.ts` runs the official SDK client through it.
 
 | Tool | Scope | Answers |
 |---|---|---|
 | `compliance_status` | status | Each store's licenses and permits by status, with the open items and their next step |
 | `upcoming_deadlines` | deadlines | Deadlines in the next 1 to 365 days (default 60), soonest first |
 | `store_readiness` | readiness | Ready-to-open or inspection-ready score per store, with its parts |
-| `plan_preview` | plan | The permits a kind of business needs in a US city, from the registry, each with its source |
+| `plan_preview` | plan, or none | The permits a kind of business needs in a US city, from the registry, each with its source |
+| `pricing` | plan, or none | Placetta's published prices, from the landing page's own table (`src/publishedPrices.ts`, written by `npm run seo`) |
+| `start_plan` | plan, or none | A link for the person to open to start with Placetta for one business in one city; creates nothing |
+| `visa_routes` | plan, or none | Work or visitor visa routes for a country, each quoted from the government's own page; an unverified country says so |
+| `regulated_license` | plan, or none | The US federal high-cost licenses (money transmitter, FDA, DEA, firearms, alcohol, tobacco, defense trade), each quoted from the CFR, with what isn't covered yet |
 | `filing_status` | filings | Filings the team submits: status, confirmation number, dates |
 | `status_timeline` | filings | Each filing's timeline, newest first: status changes, what the agency's own lookup showed, escalations, appeal deadlines and inspections, each with its source and confidence (`filing_events`) |
 | `appeals` | filings | Denials being appealed: the route, the last day and the safer file-by date, days left, stage, hearing, outcome, and whether an attorney is advised |
@@ -33,7 +49,7 @@ reads.
 MCP TypeScript SDK client (1.32.1, the library the MCP Inspector is built on) over real HTTP against the handler on a
 local port, with an in-memory database holding the migration's rules. It gets the 401, reads both metadata documents,
 registers with a loopback redirect, signs in with PKCE S256 and the resource bound, trades the code (twice: refused),
-then calls all 8 tools (the client checks each answer against its `outputSchema`), lists and reads the resources, gets
+then calls all 10 tools (the client checks each answer against its `outputSchema`), lists and reads the resources, gets
 the prompts, and rotates the refresh token (the old one again: refused). The MCP Inspector CLI 2.10.0 was also run
 against the same handler for tools, resources, templates and prompts (2026-10-23). Neither has run against the deployed
 address yet: that is a founder step.

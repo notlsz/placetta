@@ -1004,12 +1004,12 @@ flow("odelia-work", ["sample", "preview"], async w => {
     await w.expect(await p.getByText(new RegExp(w.L("Across your stores", "跨门店的工作"))).count(), "no chief-of-staff row (Across your stores) on Work");
     await w.expect(await p.getByText(new RegExp(w.L("This store's bot", "这家店的助手"))).count(), "no store group with its bot on Work");
   }
-  for (const t of await p.locator("main .hz-tog, main .sec-h.tog").all()) { await t.click().catch(() => {}); await p.waitForTimeout(200); }
+  for (const t of await p.locator("main .job-more[aria-expanded=false], main .hz-tog, main .sec-h.tog").all()) { await t.click().catch(() => {}); await p.waitForTimeout(200); }
   await w.look("work opened up");
   if (await w.tap(p.locator("main .lnk.watch").first(), { optional: true })) await replay(w);
   for (const name of [w.L("Run now", "立即运行"), w.L("Pause", "暂停"), w.L("Use a sample file", "使用示例文件"), w.L("Review and approve", "审核并批准"), w.L("Stop this job", "停止这项工作"), w.L("Stop it at every store", "在所有门店停止")]) {
     await w.go("odelia/work");
-    for (const t of await p.locator("main .hz-tog, main .sec-h.tog").all()) await t.click().catch(() => {});
+    for (const t of await p.locator("main .job-more[aria-expanded=false], main .hz-tog, main .sec-h.tog").all()) await t.click().catch(() => {});
     if (await w.tap(new RegExp("^" + name), { optional: true, wait: 600 })) { await w.look(`work: ${name}`); await w.close(); await w.idle(); await w.look(`work: ${name} done`); }
   }
 });

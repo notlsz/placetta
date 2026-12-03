@@ -1,4 +1,6 @@
 import { ApprovedMoment } from "./Approved";
+import { HomeNow } from "./HomeNow";
+import { odeliaNow, type Now } from "./now";
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ThinkingOrb } from "thinking-orbs";
 import { useApp, type PermitsTab, type View } from "./ctx";
@@ -501,10 +503,16 @@ export function Overview() {
   if (landing && !filed && !firstRun) say.push(zh ? `预计 ${fmtDay(landing, lang, true)} 前后开业` : `Opening around ${fmtDay(landing, lang, true)}`);
   const status = say.join(zh ? "，" : ". ");
   const mineCtl = teamOf(team) && CLASSIC_HOME ? <MineToggle count={mineN} /> : null;
+  /* what she is doing right now, for the first line (src/now.ts): the same lists the Work tab draws */
+  const now = odeliaNow({
+    busy, live, tasks: ws.running, chiefs, jobs: running, queued: queued.length,
+    agency: withAgency.map(a => { const d = decision(a.id); return { id: a.id, name: a.name, by: d ? B(`Decision expected ${fmtDay(d.date, "en")}`, `预计 ${fmtDay(d.date, "zh")} 出结果`) : undefined }; }),
+    needs: { n: ordered.length, first: top ? headline(top) : undefined },
+  });
 
   return (
     <div className={"page home" + (CLASSIC_HOME ? "" : " simple-home")}>
-      {CLASSIC_HOME ? firstRun && <FirstRunHead /> : <HomeHello need={ordered.length} firstRun={firstRun} landing={landing} n={n} approved={approved} agency={agency} />}
+      {CLASSIC_HOME ? firstRun && <FirstRunHead /> : <HomeHello need={ordered.length} firstRun={firstRun} landing={landing} n={n} approved={approved} agency={agency} now={now} />}
       <DoneScreen />
       {!CLASSIC_HOME && <ApprovedMoment />}
       {top ? <DoNextCard x={top} n={ordered.length} docs={docAt} title={biz} onLater={() => setLater(l => [...l.filter(k => k !== top.key), top.key])} /> : firstRun && !mine ? <FirstAction title={biz} /> : (
@@ -541,11 +549,12 @@ export function Overview() {
 
       {!CLASSIC_HOME && (
         <>
-          <button type="button" className="hm-odelia" onClick={() => go("odelia", working ? "work" : undefined)}>
+          {/* with something open, the first line says it (HomeNow); with nothing open, this is the way to her */}
+          {now.state === "idle" && <button type="button" className="hm-odelia" onClick={() => go("odelia", working ? "work" : undefined)}>
             <span className="hm-odelia-bot" aria-hidden="true"><AgentBot size={32} busy={busy} task={busy ? live?.state : undefined} gaze={[0, 2.4]} interactive={false} /></span>
             <span className="hm-odelia-tx">{workN > 0 ? (zh ? `Odelia 正在处理 ${workN} 件事` : `Odelia is working on ${workN} thing${workN === 1 ? "" : "s"}`) : busy && live ? `${b(taskVerb(live.state))}…` : zh ? "Odelia 随时待命" : "Odelia is ready when you are"}</span>
             <I.chevR />
-          </button>
+          </button>}
           <HomeIdeas />
         </>
       )}
@@ -656,7 +665,7 @@ export function Overview() {
 
 /** The top of the simple Home, said the way Muse and Instinct talk: a greeting, how many things need you (or, in the
  *  first run, how many licenses there are and who does them), and the goal with its progress in one quiet line. */
-function HomeHello({ need, firstRun, landing, n, approved, agency }: { need: number; firstRun: boolean; landing: string | null; n: number; approved: number; agency: number }) {
+function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need: number; firstRun: boolean; landing: string | null; n: number; approved: number; agency: number; now: Now }) {
   const { b, lang, ws } = useApp();
   const f = useFirstRun();
   const zh = lang === "zh";
@@ -672,7 +681,8 @@ function HomeHello({ need, firstRun, landing, n, approved, agency }: { need: num
     (zh ? `${n} 项执照已办好 ${approved} 项` : `${approved} of ${n} license${n === 1 ? "" : "s"} approved`) + (agency ? (zh ? `，${agency} 项在机构审批中` : `, ${agency} with the agency`) : "")].filter(Boolean).join(zh ? "，" : ". ") + (zh ? "。" : ".");
   return (
     <header className="hm-hello">
-      <p className="hm-hi"><span className="hm-hi-bot" aria-hidden="true"><AgentBot size={28} gaze={[0, 2.4]} interactive={false} /></span>{hi}</p>
+      {/* her greeting, and beside it what she is doing right now (src/HomeNow.tsx) */}
+      <HomeNow hi={hi} now={now} />
       <h1>{head}{split && <em>{b(split)}</em>}</h1>
       <p className="hm-goal">{sub}</p>
       {/* one mark per license (Paul Smith): approved ones in seal blue, the ones with the agency breathing, the rest
@@ -1108,21 +1118,76 @@ function FactRow({ f }: { f: Fact }) {
 /** Update the facts by pasting instead of typing (Stripe Atlas and Mercury prefill): an email signature, the website or
  *  an EIN letter's text, read here (src/intakeParse.ts); each value found is a chip to tap, with the words it came from.
  *  A document goes to Documents instead, where Odelia reads it with its quotes. */
+/** Update the facts from anything pasted or dropped: an email, a government letter, a Google Doc's text, a PDF.
+ *  It reads as soon as something lands (no button), shows each change as old to new with the words it came from, and
+ *  one tap applies them all. Read in the browser (src/intakeParse.ts): nothing pasted here is sent anywhere. */
 function FactImport() {
   const { b, lang, ws, editFact } = useApp();
   const zh = lang === "zh";
   const [text, setText] = useState("");
-  const [got, setGot] = useState<Read | null>(null);
+  const [note, setNote] = useState<Bi | null>(null);
+  const [over, setOver] = useState(false);
+  const pick = useRef<HTMLInputElement>(null);
+  const got = useMemo(() => (text.trim() ? readPasted(text) : null), [text]);
   const MAP: [keyof Read, RegExp][] = [["legal", /^legal name$/i], ["owner", /^owner$/i], ["address", /^(storefront|address|store address)$/i], ["ein", /^ein$/i], ["website", /^website$/i], ["phone", /^phone$/i]];
   const offers = got ? MAP.map(([k, re]) => ({ k, f: ws.facts.find(x => re.test(x.label.en) && !x.locked), v: got[k] })).filter(o => o.f && o.v && b(o.f.value) !== o.v.value) : [];
+  // a link to a Google Doc has no words in it: its text has to be pasted, since the doc is private to its owner
+  const docLink = /^\s*https?:\/\/docs\.google\.com\/\S+\s*$/.test(text);
+  const files = async (fs: File[]) => {
+    let all = "", blank = 0;
+    for (const f of fs) {
+      try {
+        if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) { const { pdfText } = await import("./forms/render"); const tx = await pdfText(new Uint8Array(await f.arrayBuffer())); if (tx.trim()) all += tx + "\n"; else blank++; }
+        else if (/^text\//.test(f.type) || /\.(txt|eml|md|csv)$/i.test(f.name)) all += (await f.text()) + "\n";
+        else blank++;
+      } catch { blank++; }
+    }
+    if (all.trim()) setText(all.trim());
+    setNote(blank ? B(all.trim() ? "One file had no words I could read here (a scan or a photo)." : "No words I could read in that file (a scan or a photo). Add it under Documents and Odelia reads it.", all.trim() ? "有一个文件没有可读取的文字（扫描件或照片）。" : "该文件没有可读取的文字（扫描件或照片）。请添加到“文件”，Odelia 会读取。") : null);
+  };
+  // paste anywhere on the page, not only in the box
+  useEffect(() => {
+    const on = (e: ClipboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.closest("input, textarea, [contenteditable]"))) return;
+      const fs = Array.from(e.clipboardData?.files ?? []);
+      if (fs.length) { e.preventDefault(); void files(fs); return; }
+      const tx = e.clipboardData?.getData("text/plain") ?? "";
+      if (tx.trim()) { e.preventDefault(); setNote(null); setText(tx); }
+    };
+    document.addEventListener("paste", on);
+    return () => document.removeEventListener("paste", on);
+  }, []);
+  const apply = (o: (typeof offers)[number]) => editFact(o.f!.id, o.v!.value);
+  const applyAll = () => { const n = offers.length; offers.forEach(apply); setText(""); setNote(B(`Updated ${n} facts.`, `已更新 ${n} 项资料。`)); };
+  // an EIN is shown the way the page shows it everywhere else: its last four digits
+  const shown = (k: keyof Read, v: string) => (k === "ein" ? v.replace(/\d(?=(?:\D*\d){4})/g, "•") : v);
   return (
-    <div className="fact-imp">
-      <textarea rows={2} value={text} onChange={e => setText(e.target.value)} placeholder={zh ? "粘贴邮件签名、网站或 EIN 函内容来更新资料" : "Paste an email signature, website or EIN letter to update these"} aria-label={zh ? "粘贴资料" : "Paste anything"} />
+    <div className={"fact-imp" + (over ? " over" : "")}
+      onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+      onDrop={e => { e.preventDefault(); setOver(false); void files(Array.from(e.dataTransfer.files)); }}>
+      <textarea rows={2} value={text} onChange={e => { setNote(null); setText(e.target.value); }}
+        onPaste={e => { const fs = Array.from(e.clipboardData.files); if (fs.length) { e.preventDefault(); void files(fs); } }}
+        placeholder={zh ? "粘贴邮件、政府来函或 Google 文档的文字，或把 PDF 拖到这里" : "Paste an email, a government letter or a Google Doc's text, or drop a PDF here"} aria-label={zh ? "粘贴或拖入资料" : "Paste or drop anything"} />
+      <input ref={pick} type="file" hidden multiple accept="application/pdf,text/plain,.eml,.txt" onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; void files(fs); }} />
       <div className="fact-imp-act">
-        <button type="button" className="pill quiet sm" disabled={!text.trim()} onClick={() => setGot(readPasted(text))}>{zh ? "读取" : "Read it"}</button>
-        {got && !offers.length && <small>{zh ? "没有可更新的内容。" : "Nothing new to update."}</small>}
-        {offers.map(o => <button key={o.k} type="button" className="chip" title={o.v!.quote} onClick={() => { editFact(o.f!.id, o.v!.value); setGot(g => (g ? { ...g, [o.k]: undefined } : g)); }}><I.plus />{b(o.f!.label)}{zh ? "：" : ": "}{o.v!.value}</button>)}
+        {offers.length > 1 && <button type="button" className="pill primary sm" onClick={applyAll}>{zh ? `更新这 ${offers.length} 项` : `Update all ${offers.length}`}</button>}
+        {!offers.length && <button type="button" className="lnk" onClick={() => pick.current?.click()}>{zh ? "选择 PDF" : "Choose a PDF"}</button>}
+        {docLink ? <small>{zh ? "这是一个链接，里面没有文字。请打开文档，全选并复制，再粘贴到这里。" : "That's a link, with no words in it. Open the doc, select all, copy, and paste its text here."}</small>
+          : note ? <small>{b(note)}</small>
+          : got && !offers.length ? <small>{zh ? "没有可更新的内容。" : "Nothing new to update."}</small>
+          : !got ? <small>{zh ? "在您的浏览器中读取，不会发送到任何地方。" : "Read in your browser. Nothing you paste is sent anywhere."}</small> : null}
       </div>
+      {offers.length > 0 && (
+        <ul className="fact-chg" aria-label={zh ? "可更新的资料" : "What would change"}>
+          {offers.map(o => (
+            <li key={o.k}>
+              <span className="fc-tx"><b>{b(o.f!.label)}</b><span><s>{b(o.f!.value)}</s>{shown(o.k, o.v!.value)}</span><small>{zh ? "来自：" : "From: "}{o.k === "ein" ? o.v!.quote.replace(o.v!.value, shown(o.k, o.v!.value)) : o.v!.quote}</small></span>
+              <button type="button" className="lnk" onClick={() => apply(o)}>{zh ? "更新" : "Update"}</button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

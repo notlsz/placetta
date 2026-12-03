@@ -15,6 +15,7 @@ import { daysFromNow } from "../src/time";
 import type { Workspace } from "../src/model";
 import { intakeParseTests } from "./intake-parse-test";
 import { firstRunTests } from "./first-run-test";
+import { nowTests } from "./now-test";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
 const noop = () => undefined;
@@ -79,4 +80,5 @@ const ok: Ok = (cond, m, extra) => { if (cond) console.log("ok  ", m); else { co
 homeNextTests(ok);
 intakeParseTests(ok);
 firstRunTests(ok);
+nowTests(ok, render);
 if (fails) { console.error(`\n${fails} failed`); process.exit(1); } else console.log("\nall passed");

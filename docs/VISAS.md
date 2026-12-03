@@ -1,0 +1,113 @@
+# Work visas for employees
+
+Started 2026-12-01. The founder: "make her also work in getting employees their visas. All licenses and visas
+worldwide, in every country, maybe the top 170 countries."
+
+## What Odelia could already do, and what a visa needs
+
+| A visa case needs | What Odelia had | Gap |
+|---|---|---|
+| Know which route fits (H-1B or L-1, Skilled Worker or a transfer) | The forms library answers "what do I need" for licenses, from the agencies' own pages | No visa routes in any library |
+| Facts that stay true (fees and thresholds change every year) | Every fact carries its sentence and source, re-read nightly; a fact older than 90 days stops being claimed | Visa facts were not in the re-read |
+| Prepare the packet from the company's documents | `draft_document`, `review_documents`, `fill_fields`, the company profile, files | No visa forms mapped line by line yet |
+| Track deadlines (a cap season, a permit's end date) | `add_deadline`, renewals, routines | Nothing visa-specific |
+| Nothing goes out without a yes | Filing, paying and sending wait for approval | Same rule applies |
+| Know when a licensed person must act | Appeals already hand off to counsel where the law requires it | Who may advise on immigration, per country |
+
+So the engine was there. What was missing was verified knowledge, and a way for her to use it.
+
+## What is in (2026-12-02)
+
+- `src/visas/routes.ts`: the routes, each with the sentence that states it and where it was read. 108 sourced
+  sentences, all found at the source. Work routes for 48 countries, short-visit routes for 41, and 4 rules on who
+  may advise.
+- `src/visas/index.ts`: `visaRoutes` (the verified routes for a country and a purpose, work or visit, filtered by
+  nationality where a route is only for some), `visaAnswer` (her answer in words, both languages), `handling` (who
+  handles a case there), `caseSteps` (one employee's case as a job's steps).
+- The instant lane answers a plain "which visa" question with no model call. A question that turns on the person's
+  case (a denial, a family, a change of status) goes to the model.
+- The tool `visa_options` (purpose work or visit), and one rule in her instructions: answer only from it, say when a
+  country isn't verified, never state a route, fee, quota or timeline from memory, and she is not a lawyer.
+- A visa case is a job: `visa_options` returns each route's case steps, and she starts one job per employee with
+  `set_plan`. There is no separate case object yet.
+- The nightly proof re-read and the nightly sweep include every visa sentence.
+- In the app: two of the six "Jobs Odelia knows" on the Work tab (a hire's work visa, a business trip). The sample
+  workspace answers them from the same library.
+- Tests: 9 properties in `npm run test:lessons` (proved on every route and every country), tool tests in
+  `npm run test:agent` and `npm run test:extreme`.
+
+## Who handles a case
+
+The founder, 2026-12-01: a licensed immigration partner, maybe a law firm, where the country restricts advice.
+
+| Where | Handled by | Why |
+|---|---|---|
+| United Kingdom, Canada, Australia, New Zealand | A licensed immigration firm advises and files; Odelia prepares the packet | Each restricts who may advise on immigration (sourced in `ADVISER_RULES`) |
+| Everywhere else in the library | Odelia prepares and tracks; the employer or the worker files after approval | No restriction on record |
+
+No firm is signed, and the product says so: "No firm is named yet: our team introduces one." Signing one is the
+founder's step. The United States rule on who
+may represent someone before USCIS is not in the library yet; until it is, US cases are prepared, not advised.
+
+## Work routes verified: 48 countries
+
+| Region | Countries | Source |
+|---|---|---|
+| North America | United States (H-1B, L-1, O-1, E-2 employee, TN), Canada, Mexico | 8 CFR on ecfr.gov; laws-lois.justice.gc.ca; Ley de Migración (diputados.gob.mx) |
+| South America | Brazil, Argentina, Chile | Lei 13.445 (planalto.gov.br); Ley 25.871 (infoleg.gob.ar); serviciomigraciones.cl |
+| Europe | United Kingdom, Ireland, Denmark, Norway, and the 25 EU states that apply the EU Blue Card, with Germany's, France's, Austria's, Estonia's and Spain's own routes | gov.uk, enterprise.gov.ie, nyidanmark.dk, udi.no, Directive (EU) 2021/1883, bamf.de, service-public.fr, migration.gv.at, politsei.ee, exteriores.gob.es |
+| Africa | South Africa (general, critical skills, intra-company), Kenya (Class D) | dha.gov.za; fns.immigration.go.ke |
+| Australia and New Zealand | Skills in Demand visa (subclass 482); Accredited Employer Work Visa | Migration Regulations 1994 on legislation.gov.au; immigration.govt.nz (read in a browser) |
+| Asia Pacific | Singapore, Hong Kong, Japan, India, Malaysia (manufacturing and selected services) | mom.gov.sg, immd.gov.hk, japaneselawtranslation.go.jp, cgisf.gov.in, mida.gov.my |
+
+For 20 of the 25 EU states the library holds the EU-wide rule only: each state's own salary threshold and
+application are not in yet, and the answer says so. Australia's route quotes the regulation's own headings, since
+the department's pages are drawn by script.
+
+## Short visits verified: 41 countries
+
+| Where | Route | Source |
+|---|---|---|
+| 27 Schengen countries (every EU state here but Ireland and Cyprus, plus Denmark, Norway and Switzerland) | Short-stay Schengen visa: 90 days in any 180, EUR 90 | EU Visa Code (Regulation (EC) No 810/2009) and the EU's glossary on eur-lex.europa.eu; Germany, the Netherlands and Norway also from their own pages |
+| United States, Canada, Mexico | B-1 / B-2; temporary resident visa; visitor without permission to work | 8 CFR; IRPR s. 179; Ley de Migración |
+| Brazil, Argentina, Chile | Visit visa; transitory resident; transitory stay | Each country's law or migration service |
+| United Kingdom | Standard Visitor | gov.uk |
+| South Africa | Visitor's visa | dha.gov.za |
+| Australia, New Zealand | Visitor visa (subclass 600); Visitor Visa | immi.homeaffairs.gov.au, immigration.govt.nz (read in a browser) |
+| Singapore, Hong Kong, Japan, India | Entry visa; visit visa; Temporary Visitor; e-Visa | ica.gov.sg, immd.gov.hk, Japan's immigration act, indianvisaonline.gov.in |
+
+Every country lets visitors in on some route, a visa or visa-free entry. The seven work countries without one here
+(Ireland, Cyprus, Kenya, Malaysia, Peru, China, the UAE) are missing because their page could not be read or has no
+sentence to quote yet, not because they have no visitor visa.
+
+A visitor route says what the trip allows and for how long. Whether a given passport needs the visa at all depends
+on nationality; that list is not in the library, and the answer says the source decides.
+
+## Not verified yet, and why
+
+- Work: 122 of the 170. Visits: 7 of the countries that have a work route, and everything beyond.
+- Four sources are drawn by script and were read in a browser on the founder's computer (New Zealand's two pages, its
+  advisers authority, Australia's visitor page). The nightly re-read cannot see them, so their facts stop being
+  claimed 90 days after the last browser read unless someone reads them again.
+- Behind a bot check even in a browser (not solved, by rule): Ireland's immigration site, Colombia's foreign ministry.
+- Could not be read from here, or read but with nothing to quote: Sweden, Finland, the Netherlands' IND, South Korea,
+  Saudi Arabia, Thailand, Vietnam, Indonesia, the Philippines,
+  Colombia, Nigeria, Ghana, Egypt, Morocco, Israel. Each needs another official source or a browser read.
+- The United States' own agency pages (uscis.gov, travel.state.gov, dol.gov) refuse automated readers, which is why
+  the US routes quote the regulations. Processing times and the H-1B cap count live only on those pages.
+
+## What a visa case still needs before Odelia files one
+
+1. The forms themselves, line by line (I-129 and its supplements first), the way the license forms are mapped.
+2. A signed immigration partner for the United Kingdom, Canada and Australia.
+3. The nationality lists for visits (who needs a visa and who doesn't).
+4. Scans of an employee's passport or degree are not stored yet: see "Employees' documents" in `docs/SECURITY.md`.
+
+## Adding a country
+
+1. Find the government's own page or law for the employer-sponsored route. Not a law firm's summary.
+2. Add the route to `src/visas/routes.ts` with the exact sentence (`proof.quote`) and the address (`proof.read`).
+   State only what a quoted sentence supports; put a fee or a threshold in only with its own sentence.
+3. Dump the proofs and run the reader on them; merge what it found into `scripts/eval/proof-log.json` and
+   `src/forms/proofChecks.json` (or run `npm run proof:read`, which re-reads everything).
+4. `npm run test:lessons`: the eight "visa:" properties must hold.

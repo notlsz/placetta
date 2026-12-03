@@ -3,9 +3,9 @@
 // protocol revisions, the token, scopes, rate limits, the audit of every call, and one workspace's token never reading
 // another's.
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
-import { type Audit, type Deps, handle, PER_TOKEN, sha256, STATELESS, type Token } from "./logic.ts";
+import { ANON_PER_DAY, type Audit, type Deps, handle, PER_TOKEN, sha256, STATELESS, type Token } from "./logic.ts";
 // @ts-types="./tools.d.ts"
-import { checkArgs, getPrompt, listResources, page, PROMPTS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type FilingRow } from "./tools.js";
+import { checkArgs, getPrompt, listResources, page, PROMPTS, PUBLIC_TOOLS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type FilingRow } from "./tools.js";
 import { McpClient, type Net } from "../_shared/mcp.ts";
 
 const A = "11111111-1111-1111-1111-111111111111", B = "22222222-2222-2222-2222-222222222222";
@@ -32,9 +32,9 @@ const filingsOf: Record<string, FilingRow[]> = {
   [B]: [{ app_id: "b1", title: B2("Health permit B"), agency: null, status: "submitted", confirmation_number: "B-SECRET", submitted_at: "2026-10-01", decided_at: null, updated_at: "2026-10-01" }],
 };
 
-function server(o: { limited?: boolean } = {}) {
+function server(o: { limited?: boolean; open?: boolean; dayLimit?: boolean } = {}) {
   const tokens = new Map<string, Token>();
-  const audits: Audit[] = [], reads: string[] = [];
+  const audits: Audit[] = [], reads: string[] = [], usage: string[] = [], limits: string[] = [];
   const ready = (async () => {
     tokens.set(await sha256(KEY_A), { token_id: "t-a", prefix: "aaaaaaaa", workspace_id: A, scopes: ["status", "deadlines", "readiness", "plan", "filings"], actor_id: "u-a", role: "owner" });
     tokens.set(await sha256(KEY_B), { token_id: "t-b", prefix: "bbbbbbbb", workspace_id: B, scopes: ["status", "deadlines", "readiness", "plan", "filings"], actor_id: "u-b", role: "admin" });
@@ -43,32 +43,35 @@ function server(o: { limited?: boolean } = {}) {
   })();
   const deps: Deps = {
     auth: async (h) => { await ready; return tokens.get(h) ?? null; },
-    limit: () => Promise.resolve(!o.limited),
+    limit: (key, max, secs) => { limits.push(`${key}:${max}:${secs}`); return Promise.resolve(!o.limited && !(o.dayLimit && key.startsWith("mcp-anon-day:"))); },
     workspace: (id) => { reads.push(`ws:${id}`); return Promise.resolve(id === A ? { name: "Lucky Leaf", state: stateA } : id === B ? { name: "Quiet Noodle", state: stateB } : null); },
     filings: (id) => { reads.push(`filings:${id}`); return Promise.resolve(filingsOf[id] ?? []); },
     audit: (a) => { audits.push(a); return Promise.resolve(); },
     tools: TOOLS, run: runMcpTool, isToolError: (e) => e instanceof ToolError, check: checkArgs,
     today: () => "2026-10-22", origins: ["https://claude.ai"],
     x: { page, RESOURCE_TEMPLATES, listResources, resourceScope, readResource, PROMPTS, getPrompt },
+    // open: as deployed, the public tools answer with no token; OAuth on, so a protected call's 401 names where to sign in
+    ...(o.open ? { public: PUBLIC_TOOLS, usage: (tool: string, decision: string) => { usage.push(`${decision} ${tool}`); },
+      oauth: { base: "https://www.placetta.com/mcp", consent: "https://www.placetta.com/app/", limit: () => Promise.resolve(true), register: () => Promise.resolve(null), client: () => Promise.resolve(null), exchange: () => Promise.resolve({ error: "invalid_grant" }), refresh: () => Promise.resolve({ error: "invalid_grant" }) } as Deps["oauth"] } : {}),
   };
   const URL_ = "https://ref.fake.test/functions/v1/mcp";
   const net: Net = { resolve: () => Promise.resolve(["93.184.216.34"]), fetch: (input, init) => handle(new Request(String(input), init), deps) };
   const post = (body: unknown, headers: Record<string, string> = {}, url = URL_) =>
     handle(new Request(url, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) }), deps);
-  return { deps, audits, reads, URL_, net, post };
+  return { deps, audits, reads, usage, limits, URL_, net, post };
 }
 const auth = (k: string) => ({ Authorization: `Bearer ${k}` });
 const call = (name: string, args: Record<string, unknown>, id = 1) => ({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } });
 const json = async (r: Response) => await r.json() as { result?: Record<string, unknown>; error?: { code: number; message: string; data?: unknown } };
 const structured = async (r: Response) => (await json(r)).result as { structuredContent: Record<string, unknown>; isError: boolean; content: { text: string }[] };
 
-Deno.test("Placetta's own MCP client connects (initialize, 2025-11-25), lists the eight read-only tools and reads its workspace", async () => {
+Deno.test("Placetta's own MCP client connects (initialize, 2025-11-25), lists the twelve read-only tools and reads its workspace", async () => {
   const s = server();
   const c = new McpClient({ url: s.URL_, net: s.net, token: () => Promise.resolve(KEY_A) });
   await c.connect();
   assertEquals([c.protocol, c.session, c.stateless, (c.serverInfo as { name: string }).name], ["2025-11-25", null, false, "placetta"]);
   const tools = await c.listTools();
-  assertEquals(tools.map((t) => t.name), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "status_timeline", "store_readiness", "upcoming_deadlines"]);
+  assertEquals(tools.map((t) => t.name), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "pricing", "regulated_license", "start_plan", "status_timeline", "store_readiness", "upcoming_deadlines", "visa_routes"]);
   assert(tools.every((t) => t.read_only), "every tool is annotated read only");
   const r = await c.callTool("compliance_status", {});
   assert(!r.is_error && /Flushing, Main St/.test(r.text) && /Upload the landlord's consent/.test(r.text) && !/Oakland/.test(r.text), r.text);
@@ -126,7 +129,7 @@ Deno.test("cross-tenant: workspace A's token never reads workspace B, whatever t
 Deno.test("scopes, argument checks, rate limits, origins, and every call audited", async () => {
   const s = server();
   const list = await json(await s.post({ jsonrpc: "2.0", id: 1, method: "tools/list" }, auth(KEY_PLAN)));
-  assertEquals((list.result!.tools as { name: string }[]).map((t) => t.name), ["plan_preview"]);
+  assertEquals((list.result!.tools as { name: string }[]).map((t) => t.name), ["plan_preview", "pricing", "regulated_license", "start_plan", "visa_routes"]);
   const denied = await json(await s.post(call("filing_status", {}), auth(KEY_PLAN)));
   assert(denied.error?.code === -32602 && /scope/.test(denied.error.message), JSON.stringify(denied));
   const bad = await structured(await s.post(call("upcoming_deadlines", { days: "30" }), auth(KEY_A)));
@@ -221,4 +224,65 @@ Deno.test("pagination and error shapes: opaque cursors, an invalid cursor is -32
   assertEquals((nf.structuredContent.error as { code: string }).code, "not_found");
   const scope = await json(await s.post(call("filing_status", {}), auth(KEY_PLAN)));
   assertEquals((scope.error!.data as { code: string }).code, "scope_missing");
+});
+
+Deno.test("no token (lazy authentication): an agent connects, lists every tool, calls the public ones, and a store tool asks for sign-in with a 401", async () => {
+  const s = server({ open: true });
+  const init = await s.post({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "an agent", version: "1" } } });
+  assertEquals(init.status, 200);
+  assert(/Without signing in/.test(String((await json(init)).result!.instructions)), "the instructions say what works before sign-in");
+  const list = await json(await s.post({ jsonrpc: "2.0", id: 2, method: "tools/list" }));
+  const tools = list.result!.tools as { name: string; securitySchemes: { type: string }[] }[];
+  assertEquals(tools.length, 12, "every tool is listed, so calling a protected one can start sign-in");
+  for (const t of tools) assertEquals(t.securitySchemes.map((x) => x.type), PUBLIC_TOOLS.has(t.name) ? ["noauth", "oauth2"] : ["oauth2"], t.name);
+  assertEquals([...PUBLIC_TOOLS].sort(), ["plan_preview", "pricing", "regulated_license", "start_plan", "visa_routes"]);
+
+  const plan = await structured(await s.post(call("plan_preview", { business: "bubble tea shop", place: "Flushing, NY" })));
+  assert(!plan.isError && (plan.structuredContent.permits as unknown[]).length > 3, JSON.stringify(plan.structuredContent).slice(0, 200));
+  const prices = await structured(await s.post(call("pricing", {})));
+  const rows = prices.structuredContent.prices as { name: string; price: string }[];
+  assert(rows.some((r) => r.name === "Plan preview" && r.price === "Free") && rows.some((r) => /^\$\d+\/license, when approved$/.test(r.price)), JSON.stringify(rows));
+  assert(/在|元/.test(JSON.stringify((await structured(await s.post(call("pricing", { lang: "zh" })))).structuredContent.prices)), "prices in Chinese too");
+  const start = await structured(await s.post(call("start_plan", { business: "bubble tea shop", place: "Flushing, NY", partner_code: "abcd2345" })));
+  const u = new URL(String(start.structuredContent.start_url));
+  assertEquals([u.origin, u.pathname, u.searchParams.get("line"), u.searchParams.get("ref")], ["https://www.placetta.com", "/app/", "bubble tea shop in Flushing, NY", "ABCD2345"]);
+  assert(start.structuredContent.free_to_start === true && /sign up themselves/.test(String(start.structuredContent.a_person_must)));
+  const badCode = await structured(await s.post(call("start_plan", { business: "cafe", place: "Austin, TX", partner_code: "x" })));
+  assert(badCode.isError && /partner_code/.test(badCode.content[0].text));
+  const nowhere = await structured(await s.post(call("start_plan", { business: "cafe", place: "somewhere" })));
+  assert(nowhere.isError && /city and state/.test(nowhere.content[0].text));
+
+  // a customer's own data: the HTTP status itself is 401 with where to sign in, never a 200 with an error inside
+  for (const body of [call("compliance_status", {}), call("filing_status", {}), { jsonrpc: "2.0", id: 9, method: "resources/read", params: { uri: "placetta://status" } }, { jsonrpc: "2.0", id: 9, method: "prompts/get", params: { name: "weekly_brief" } }]) {
+    const r = await s.post(body);
+    const h = r.headers.get("www-authenticate") ?? "";
+    assert(r.status === 401 && /^Bearer /.test(h) && /resource_metadata="https:\/\/www\.placetta\.com\//.test(h) && /scope="/.test(h), `${r.status} ${h}`);
+  }
+  for (const m of ["resources/list", "resources/templates/list", "prompts/list"]) {
+    const r = await json(await s.post({ jsonrpc: "2.0", id: 3, method: m }));
+    assertEquals(Object.values(r.result!).filter(Array.isArray), [[]], `${m} lists nothing before sign-in`);
+  }
+  const unknown = await json(await s.post(call("delete_everything", {})));
+  assertEquals((unknown.error!.data as { code: string }).code, "unknown_tool");
+
+  assertEquals([s.reads, s.audits], [[], []], "no workspace is read and nothing is written to anyone's audit trail");
+  assert(s.usage.includes("allow plan_preview") && s.usage.includes("allow start_plan") && s.usage.includes("deny compliance_status"), s.usage.join(", "));
+  assert(s.limits.includes(`mcp-anon-day:unknown:${ANON_PER_DAY}:86400`), "public calls count against the address's day");
+});
+
+Deno.test("no token: a token that doesn't work is still a 401, a signed-in call is unchanged, and the day's ceiling holds", async () => {
+  const s = server({ open: true });
+  for (const h of [auth("nope"), auth(KEY_GONE)]) {
+    const r = await s.post(call("plan_preview", { business: "cafe", place: "Austin, TX" }), h);
+    assert(r.status === 401 && /invalid_token/.test(r.headers.get("www-authenticate") ?? ""), "a dead token is never treated as no token");
+  }
+  const mine = await structured(await s.post(call("compliance_status", {}), auth(KEY_A)));
+  assert(!mine.isError && mine.structuredContent.business === "Lucky Leaf Tea LLC");
+  // a token without the plan scope still has the public tools, like anyone
+  s.deps.auth = async (h) => (h === await sha256(KEY_PLAN) ? { token_id: "t-s", prefix: "cccccccc", workspace_id: A, scopes: ["status"], actor_id: "u-a", role: "owner" } : null);
+  assert(!(await structured(await s.post(call("pricing", {}), auth(KEY_PLAN)))).isError);
+  const capped = server({ open: true, dayLimit: true });
+  const r = await capped.post(call("plan_preview", { business: "cafe", place: "Austin, TX" }));
+  assertEquals([r.status, ((await r.json()).error.data as { code: string }).code], [429, "rate_limited"]);
+  assertEquals((await capped.post({ jsonrpc: "2.0", id: 1, method: "tools/list" })).status, 200, "listing isn't a tool call");
 });

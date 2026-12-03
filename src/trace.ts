@@ -12,6 +12,9 @@ export type Span = {
   /** Milliseconds from the run's start, and how long it took. */
   at: number; ms: number;
   model?: string; in?: number; out?: number; read?: number; write?: number; usd?: number;
+  /** Web searches the model ran inside this call. They are the vendor's tool, not one of ours, so they never show as a
+   *  tool span; without this a weekly check that searched four times read as "0 tools" (found in production, 2026-12-02). */
+  sr?: number;
   ok?: boolean;
   /** The round of the run's loop it belongs to (0: before the first round, e.g. reading documents). The tree hangs
    *  each round's tool calls under its model call, as the OpenAI Agents SDK nests function spans under the agent's. */
@@ -28,7 +31,12 @@ export function addSpan(list: Span[], s: Span): Span[] {
 export function modelSpan(role: string, at: number, ms: number, data: { usage?: unknown; model?: unknown; usd?: unknown }, ok = true): Span {
   const u = cacheUse(data.usage as Record<string, unknown> | undefined);
   return { k: "model", n: role, at, ms, ...(typeof data.model === "string" ? { model: data.model.slice(0, 60) } : {}), in: u.input, out: u.output, read: u.read, write: u.write,
-    ...(typeof data.usd === "number" && Number.isFinite(data.usd) ? { usd: Math.round(data.usd * 1e6) / 1e6 } : {}), ...(ok ? {} : { ok: false }) };
+    ...(typeof data.usd === "number" && Number.isFinite(data.usd) ? { usd: Math.round(data.usd * 1e6) / 1e6 } : {}), ...(searchesIn(data.usage) ? { sr: searchesIn(data.usage) } : {}), ...(ok ? {} : { ok: false }) };
+}
+/** How many web searches a model call's usage reports (Anthropic: usage.server_tool_use.web_search_requests). */
+export function searchesIn(usage: unknown): number {
+  const n = Number((usage as { server_tool_use?: { web_search_requests?: unknown } } | undefined)?.server_tool_use?.web_search_requests);
+  return Number.isFinite(n) && n > 0 ? Math.min(Math.round(n), 99) : 0;
 }
 
 /** The totals the trace page shows above the spans. hit: the share of prompt tokens served from the cache. */
@@ -38,7 +46,7 @@ export function totals(spans: Span[]) {
   const prompt = sum(m, s => s.in) + sum(m, s => s.read) + sum(m, s => s.write);
   const end = spans.reduce((a, s) => Math.max(a, s.at + s.ms), 0);
   return {
-    calls: m.length, tools: t.length, tool_errors: t.filter(s => s.ok === false).length,
+    calls: m.length, tools: t.length, searches: sum(m, s => s.sr), tool_errors: t.filter(s => s.ok === false).length,
     model_ms: sum(m, s => s.ms), tool_ms: sum(t, s => s.ms), wall_ms: end,
     in: sum(m, s => s.in), out: sum(m, s => s.out), read: sum(m, s => s.read), write: sum(m, s => s.write),
     usd: Math.round(sum(m, s => s.usd) * 1e6) / 1e6, hit: prompt ? Math.round((1000 * sum(m, s => s.read)) / prompt) / 10 : null,

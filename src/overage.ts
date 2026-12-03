@@ -69,8 +69,6 @@ export function filingKindOf(a: { id: string; name?: { en: string } }): FilingKi
 export const allowanceOf = (locations: number) => Math.max(0, Math.floor(locations)) * APPROVED.includedAutomatedPerLocationMonth;
 const usd = (cents: number) => "$" + (cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
 
-/** The approved assisted price, in cents (what STRIPE_PRICE_FILING_ASSISTED must be). */
-export const ASSISTED_CENTS = APPROVED.assistedFilingUsd * 100;
 
 /** What one more filing of this kind costs this month, said before anything happens. */
 export function quoteFiling(kind: FilingKind, m: Month, mode: FilingMode = "automated"): Quote {

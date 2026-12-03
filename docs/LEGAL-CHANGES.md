@@ -212,3 +212,11 @@ sharing, disclaimers, limitation of liability, indemnity, arbitration, changes a
 the one failure is on main already: `site/index.html`, `zh.html` and `editorial.html` differ from
 `scripts/seo/dates.json`, which isn't committed by rule). The live Supabase project was not touched and nothing was
 deployed.
+
+## Watch: China's revised Trademark Law, in force 2027-01-01 (found 2026-12-03)
+
+CNIPA published the revised Trademark Law on 2026-06-26 (https://www.cnipa.gov.cn/art/2026/6/26/art_3685_206939.html);
+Article 87: "本法自2027年1月1日起施行". The rule that a foreign applicant must use a trademark agency moves from Article 18 to
+Article 11 and now reads for a foreign person, company or other organization "在中国没有经常居所或者营业所". `cn-trademark`
+(`src/licenses/major.ts`) quotes the law in force today as its main sentence and the revised law as two further lines.
+On or after 2027-01-01: make the Article 11 sentence the main one, cite Article 11, and drop the 2013 text.

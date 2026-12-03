@@ -13,6 +13,9 @@ import { applySafeFee, sweepFinding, type Finding, type Proofed } from "../../sr
 import { checkFixture } from "../../src/qa/mutate";
 import { GUARDRAIL } from "../../src/economics";
 import { speedSources } from "../../src/forms/speed";
+import { VISA_SOURCES } from "../../src/visas/routes";
+import { MAJOR_SOURCES } from "../../src/licenses/major";
+import CHECKS from "../../src/forms/proofChecks.json";
 
 const arg = (k: string) => process.argv.includes(k);
 const num = (k: string, d: number) => { const i = process.argv.indexOf(k); return i >= 0 ? Number(process.argv[i + 1]) || d : d; };
@@ -24,13 +27,24 @@ async function page(url: string): Promise<{ status: number; text: string }> {
   try {
     const r = await fetch(url, { headers: { "user-agent": "Placetta quality sweep (support@placetta.com)" }, redirect: "follow", signal: AbortSignal.timeout(20000) });
     const type = r.headers.get("content-type") ?? "";
-    return { status: r.status, text: /pdf/i.test(type) ? "%PDF" : await r.text() };
+    if (/pdf/i.test(type)) return { status: r.status, text: "%PDF" };
+    // In the page's own character set: the header's, the page's own declaration, UTF-8 when it is valid UTF-8, and
+    // Windows-1252 otherwise. (Response.text() reads everything as UTF-8, so a law page in ISO-8859-1, planalto.gov.br
+    // or gesetze-im-internet.de, lost every accented letter and its quote with it.)
+    const buf = new Uint8Array(await r.arrayBuffer());
+    const named = /charset=["']?([\w-]+)/i.exec(type)?.[1] ?? /charset=["']?([\w-]+)/i.exec(new TextDecoder("latin1").decode(buf.slice(0, 4000)))?.[1];
+    let text: string;
+    try { text = new TextDecoder(named ?? "utf-8", { fatal: !named }).decode(buf); } catch { text = new TextDecoder("windows-1252").decode(buf); }
+    return { status: r.status, text };
   } catch { return { status: 0, text: "" }; }
 }
 async function pool<T>(items: T[], n: number, f: (x: T) => Promise<void>) {
   let i = 0;
   await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) await f(items[i++]); }));
 }
+
+const SEEN = CHECKS as Record<string, string>;
+const lastSeen = (url: string, quote: string) => SEEN[`${url}\n${quote}`] ?? today;
 
 if (all || arg("--sweep")) {
   const limit = num("--limit", 100000);
@@ -45,6 +59,10 @@ if (all || arg("--sweep")) {
     ...Object.entries(PROOF).map(([id, p]) => ({ id, url: p.read, quote: p.quote, checked: p.checked })),
     ...FORMS.filter(f => f.proof).map(f => ({ id: f.id, url: f.proof!.read, quote: f.proof!.quote, checked: f.proof!.checked })),
     ...speedSources(FORMS).map(x => ({ id: x.id, url: x.read, quote: x.quote, checked: today })),
+    // the work visa routes (src/visas/routes.ts): a threshold or fee that moved shows here the night it does
+    // checked: the day the proof log last saw the sentence, so a page only a browser can read is flagged before it lapses
+    ...VISA_SOURCES.map(x => ({ id: x.id, url: x.read, quote: x.quote, checked: lastSeen(x.read, x.quote) })),
+    ...MAJOR_SOURCES.map(x => ({ id: x.id, url: x.read, quote: x.quote, checked: lastSeen(x.read, x.quote) })),
   ].filter(once).slice(0, limit);
   // Each form's own page with its published fee, when no quote already states that fee: a fee its own proof or its fee
   // source quotes ("$75;") is checked above, as words on the page they were read from.

@@ -251,13 +251,13 @@ function Dashboard({ lang, me, sample }: { lang: Lang; me: pa.PartnerMe; sample:
       <p className="pt-sub">{L(B(`${terms.plan_pct}% of what each referred business pays for its plan and ${terms.fee_pct}% of its license fees, for its first ${terms.months} months. Worked out from billing every day and recorded here; paid by bank transfer after each month closes. Nothing is paid automatically.`,
           `每家推荐商家前 ${terms.months} 个月方案费用的 ${terms.plan_pct}% 和执照服务费的 ${terms.fee_pct}%。每天根据账单计算并记录在此；每月结束后通过银行转账支付，不会自动付款。`))}</p>
       {dash && dash.months.length > 0 && (
-        <table className="pt-months">
+        <div className="tscroll" data-hscroll><table className="pt-months">
           <thead><tr><th>{L(B("Month", "月份"))}</th><th>{L(B("Paying businesses", "付费商家"))}</th><th>{L(B("Plans", "方案"))}</th><th>{L(B("License fees", "执照服务费"))}</th><th>{L(B("Your commission", "您的佣金"))}</th></tr></thead>
           <tbody>{dash.months.map(m => (
             <tr key={m.month}><td>{zh ? `${m.month.slice(0, 4)} 年 ${Number(m.month.slice(5, 7))} 月` : new Date(m.month + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric" })}{!m.closed && <small>{L(B(" so far", "（进行中）"))}</small>}</td>
               <td>{m.paying}</td><td>{usd(m.share_usd)}</td><td>{usd(m.fee_usd ?? 0)}</td><td>{usd(m.total_usd ?? m.share_usd)}</td></tr>
           ))}</tbody>
-        </table>
+        </table></div>
       )}
       {dash && dash.payouts.length > 0 && (
         <ul className="pt-pay">{dash.payouts.map((p, i) => <li key={i}><span>{zh ? `${fmtDay(p.paid_on, lang, true)} 已付` : `Paid ${fmtDay(p.paid_on, lang, true)}`}{p.reference ? (zh ? `，${p.reference}` : `, ${p.reference}`) : ""}</span><b>{usd(p.amount_usd)}</b></li>)}</ul>

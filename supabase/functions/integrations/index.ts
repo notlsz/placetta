@@ -1,3 +1,4 @@
+import { publicFunctionsUrl } from "../_shared/public_url.ts";
 // integrations: connect and use the customer's mail, calendar, files, books, point of sale (Square, Toast), team
 // chats (Slack, Lark, WeChat) and any app's own MCP server (mcp.ts).
 // POST {workspace_id, action, ...}. Members of the workspace; owners only to connect, disconnect, send mail or read sales
@@ -71,6 +72,9 @@ import {
 } from "./mailbox.ts";
 
 /** access: the caller's role in the workspace ("owner" or "member"), or "" for finish, which checks it itself. */
+// The addresses people see and paste (a calendar link, a bot's events address): Placetta's own site
+// on production (_shared/public_url.ts), the functions' own address elsewhere.
+const PUBLIC_FN = publicFunctionsUrl((k) => Deno.env.get(k));
 type Ctx = { user: User; jwt: string; ws: string; body: Record<string, unknown>; access: string };
 
 /** Open a connected account to read what it holds: an owner, or the member who connected it. */
@@ -1086,9 +1090,9 @@ const BOT_KINDS_SAY = "kind must be slack_bot, lark_bot, wechat_bot, teams_bot o
 /** Where the bot's events go. WeChat's and Telegram's addresses are paths, so their own query strings can't collide
  *  with ours. */
 const eventsUrl = (ws: string, kind: BotKind) =>
-  kind === "wechat_bot" ? `${SUPABASE_URL}/functions/v1/chat-events/wechat/${ws}`
-  : kind === "telegram_bot" ? `${SUPABASE_URL}/functions/v1/chat-events/telegram/${ws}`
-  : `${SUPABASE_URL}/functions/v1/chat-events?${kind === "slack_bot" ? "slack" : kind === "lark_bot" ? "lark" : "teams"}=${ws}`;
+  kind === "wechat_bot" ? `${PUBLIC_FN}/chat-events/wechat/${ws}`
+  : kind === "telegram_bot" ? `${PUBLIC_FN}/chat-events/telegram/${ws}`
+  : `${PUBLIC_FN}/chat-events?${kind === "slack_bot" ? "slack" : kind === "lark_bot" ? "lark" : "teams"}=${ws}`;
 /** The addresses Placetta calls WeChat from, when they're fixed (WECHAT_EGRESS_IPS, with WECHAT_API_BASE pointing at a
  *  relay on those addresses): what the account's API IP whitelist needs. Empty when calls go straight to WeChat. */
 const egressIps = () => (Deno.env.get("WECHAT_EGRESS_IPS") ?? "").split(/[\s,]+/).filter((ip) => /^[0-9a-fA-F.:]{3,45}$/.test(ip)).slice(0, 10);
@@ -1594,7 +1598,7 @@ const feedUrl: Action = async (c) => {
       object: { en: "Calendar feed", zh: "日历订阅" },
     });
   }
-  return ok({ url: `${SUPABASE_URL}/functions/v1/calendar-feed?t=${enc(data)}` });
+  return ok({ url: `${PUBLIC_FN}/calendar-feed?t=${enc(data)}` });
 };
 
 // ------------------------------------------------------------------ store locations, the company's profile, e-signature

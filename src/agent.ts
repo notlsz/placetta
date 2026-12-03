@@ -24,6 +24,8 @@ import { compareTable, daysSay, feesSay, openDoes, priceSay, readReplicateAsk, r
 
 export * from "./core";
 import { setApp, setCheck, addCheck, setField, addApp, addDoc, audit, dropApproval, addApproval, addTask, dropTask, addDeadline, dropDeadline, dropNudge, setFact, readyToFile, blockersSay, type P, type Step, type Request, type Reply, type Context, type AgentBackend } from "./core";
+import { asksVisa, countryOf, nationalityIn, purposeOf, visaAnswer, VISA_COUNTRIES, VISIT_COUNTRIES } from "./visas";
+import { majorAnswer } from "./licenses";
 let seq = 0;
 const all = (...fs: P[]): P => w => fs.reduce((acc, f) => f(acc), w);
 
@@ -592,12 +594,20 @@ const PROMISES: { match: RegExp; plan: (ctx: Context, text: string) => Plan }[] 
   { match: /^(?!.*[?？]\s*$)(?:.*\bmap\b.*\b(licen[cs]es?|permits?)\b|.*\b(every|all)\b.*\b(licen[cs]es?|permits?)\b.*\b(i|we)\s+need\b|.*梳理.*(执照|许可)|.*需要的(全部|所有)(执照|许可))/i, plan: mapLicenses },
 ];
 
-const SCRIPTS: { match: RegExp; plan: (ctx: Context, text: string) => Plan }[] = [
+const SCRIPTS: { match: { test(q: string): boolean }; plan: (ctx: Context, text: string) => Plan }[] = [
   { match: /^prepare these applications|^准备这些申请/i, plan: preparePicked },
   { match: /asked you in a comment on|的评论中请你处理/i, plan: fromComment },
   { match: /^carry on with the job|^继续这项工作/i, plan: carryOn },
   { match: /^interview me|teach (odelia|you) a job|就一项我想交给你|教 ?odelia/i, plan: interview },
   { match: /^run the playbook|^按手册/i, plan: runPlaybook },
+  // a visa question is answered from the visa library, never from a script about stores ("another country" used to match "another" shop)
+  { match: { test: asksVisa }, plan: (_ctx, text) => visa(text) },
+  // the sample has no web: it says so and asks what to look for, and never names a company
+  { match: /\b(suppliers?|vendors?|wholesalers?|manufacturers?|distributors?|buyers?)\b|供应商|批发商|厂家|经销商|买家/i, plan: () => ({ steps: [S("composing", "Asking what to look for", "询问要找什么")], reply: { text: [
+    B("What do you need, and in which country? For example: tapioca pearls in Taiwan, or paper cups in Vietnam.", "您需要什么？在哪个国家？例如：台湾的珍珠粉圆，或越南的纸杯。"),
+    B("In your account I search the web and give you a short list, each with the company's own website and what I couldn't confirm. This sample workspace has no web search, so I won't name a company here.", "在您的账户中，我会联网搜索并给出一份短名单，每家附其官网，并说明我未能确认的内容。此示例空间不能联网，所以这里不会列出任何公司。"),
+  ] } }) },
+  { match: { test: (q: string) => !!majorAnswer(q) }, plan: (_ctx, text) => ({ steps: [S("searching", "Reading the regulation", "查阅法规原文")], reply: { text: majorAnswer(text)!.texts } }) },
   { match: /\b(what'?s|what is|anything|what'?s coming) due\b|\bdue (this|next) (week|month)\b|\bupcoming deadlines?\b|(本周|这周|下周|最近)[^。？?]{0,6}到期|有什么到期/i, plan: due },
   { match: /statement|biennial|llc-12|信息声明|申报/i, plan: prepareSoi },
   { match: /changed|county plan check|rule|notice|变化|规定|通知/i, plan: ruleChange },
@@ -606,6 +616,27 @@ const SCRIPTS: { match: RegExp; plan: (ctx: Context, text: string) => Plan }[] =
   { match: /block|opening|critical|delay|阻|拖|开业|延误/i, plan: blocking },
   { match: /file|submit|ready|apply|提交|就绪/i, plan: fileReady },
 ];
+
+/** A visa question in the sample: the library's own answer when the question names the country, and a question back
+ *  when it doesn't. Nothing here is written by hand: a route, a fee or a rule comes only from src/visas. */
+function visa(text: string): Plan {
+  const named = !!countryOf(nationalityIn(text).rest);
+  const v = named ? visaAnswer(text, { today: nowIso().slice(0, 10) }) : null;
+  if (v) return {
+    steps: [S("searching", "Reading the government's own page", "查阅政府官方页面"), S("composing", "Writing what it says", "写出其中的规定")],
+    reply: { text: v.texts },
+  };
+  const visit = purposeOf(text) === "visit";
+  return {
+    steps: [S("searching", "Checking which countries I have verified", "查看已核实的国家")],
+    reply: { text: [
+      visit ? B("Which country is the trip to, and which passport does the traveler hold?", "这次出行去哪个国家？出行人持哪国护照？")
+        : B("Which country will they work in, and which passport do they hold?", "对方将在哪个国家工作？持哪国护照？"),
+      B(`I answer only from each government's own page: work routes are verified for ${VISA_COUNTRIES.length} countries and short visits for ${VISIT_COUNTRIES.length}. Where a country isn't verified yet, I say so and don't guess.`,
+        `我只依据各国政府的官方页面作答：已核实 ${VISA_COUNTRIES.length} 个国家的工作签证途径和 ${VISIT_COUNTRIES.length} 个国家的短期访问途径。尚未核实的国家，我会直接说明，不会猜测。`),
+    ] },
+  };
+}
 
 const FALLBACK = (): Plan => ({
   steps: [S("searching", "Looking up the rules that apply", "查找适用的法规"), S("composing", "Writing a reply", "撰写回复")],
@@ -859,7 +890,7 @@ function plan(req: Request, ctx: Context): Plan {
   if ("upload" in req) return upload(req.upload, ctx);
   if ("match" in req) return match(req.match.what, req.match.where);
   // the scripted jobs that start with their own words first, then a question about a requirement, then the rest
-  const own = SCRIPTS.slice(0, 6).find(s => s.match.test(req.text)) ?? PROMISES.find(s => s.match.test(req.text));
+  const own = SCRIPTS.slice(0, 9).find(s => s.match.test(req.text)) ?? PROMISES.find(s => s.match.test(req.text));
   if (own) return own.plan(ctx, req.text);
   // a question about this business's own permits, stores and dates: the workspace answers it before the forms library
   return fromWorkspace(ctx, req.text) ?? question(ctx, req.text) ?? SCRIPTS.find(s => s.match.test(req.text))?.plan(ctx, req.text) ?? named(req.text) ?? FALLBACK();

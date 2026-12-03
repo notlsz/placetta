@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useApp } from "./ctx";
-import { B, type Application, type Bi, type Workspace } from "./model";
+import { type Application, type Workspace } from "./model";
 import { I } from "./ui";
 import * as api from "./cloud/api";
 import { requestReview, reviewsFor, type ReviewRow } from "./cloud/opsApi";
@@ -105,4 +105,3 @@ export function AskSpecialist({ app }: { app: Application }) {
   );
 }
 
-export const REVIEW_KINDS: Record<string, Bi> = { two_key: B("Two-key approval", "双人审核"), requested: B("Requested review", "应要求审核") };

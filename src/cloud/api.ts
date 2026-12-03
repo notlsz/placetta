@@ -343,6 +343,8 @@ export async function myWorkspaces(): Promise<WorkspaceRow[]> {
 }
 /** Join every workspace this email was invited to, or that its company's identity provider provisioned (SCIM).
     Returns how many. */
+/** This account was created by a team invite (Supabase stamps invited_at on it). */
+export const wasInvited = async (): Promise<boolean> => !!((await getSession())?.user as { invited_at?: string } | undefined)?.invited_at;
 export async function acceptInvites(): Promise<number> {
   const { data, error } = await supabase().rpc("accept_invites");
   if (error) { if (error.code === "PGRST202") return 0; throw fromPg(error); }
@@ -896,11 +898,15 @@ export const retentionSet = (ws: string, days: number | null) => rpcData<{ run_d
 export const mcpTokenList = (ws: string) => rpcData<McpToken[]>("mcp_token_list", { ws });
 export const mcpTokenRevoke = (id: string) => rpcVoid("mcp_token_revoke", { p_id: id });
 /** The MCP server's address. */
-export const mcpUrl = () => `${URL_.replace(/\/+$/, "")}/functions/v1/mcp`;
+/** An address a person sees or pastes somewhere (an assistant's connector, a calendar, an identity provider, a shared
+ *  proof): Placetta's own on placetta.com, where vercel.json sends each path to its server function; the function's
+ *  own address anywhere else (a preview, local development). The server names the same ones (PUBLIC_FUNCTIONS_URL). */
+const pub = (path: string) => (typeof location !== "undefined" && /(^|\.)placetta\.com$/.test(location.hostname) ? "https://www.placetta.com" : `${URL_.replace(/\/+$/, "")}/functions/v1`) + "/" + path;
+export const mcpUrl = () => pub("mcp");
 /** A shared proof link's document, through the proof function (supabase/functions/proof): a 5-minute signed address. */
-export const proofDocUrl = (token: string, doc: string) => `${URL_.replace(/\/+$/, "")}/functions/v1/proof?t=${encodeURIComponent(token)}&d=${encodeURIComponent(doc)}`;
+export const proofDocUrl = (token: string, doc: string) => `${pub("proof")}?t=${encodeURIComponent(token)}&d=${encodeURIComponent(doc)}`;
 /** SCIM's base URL for the identity provider. */
-export const scimUrl = () => `${URL_.replace(/\/+$/, "")}/functions/v1/scim/v2`;
+export const scimUrl = () => pub("scim/v2");
 
 export type AuditExportRow = {
   id: number; created_at: string; actor: string; actor_email: string | null; action_en: string; action_zh: string | null;
@@ -1113,7 +1119,7 @@ export async function listIntegrations(ws: string): Promise<Integration[]> {
 }
 export const integration = <T>(ws: string, action: string, body: Record<string, unknown> = {}) => fn<T>("integrations", { workspace_id: ws, action, ...body });
 /** The server address WeChat's Message push points at for this workspace (chat-events checks every request). */
-export const wechatServerUrl = (ws: string) => `${URL_.replace(/\/+$/, "")}/functions/v1/chat-events/wechat/${ws}`;
+export const wechatServerUrl = (ws: string) => pub(`chat-events/wechat/${ws}`);
 /** Link my WeChat: whether I'm linked, a code to send the workspace's WeChat account, or unlink. */
 export const wechatLinkStatus = (ws: string) => integration<WechatLink>(ws, "wechat_link_status");
 export const wechatLinkCode = (ws: string) => integration<{ code: string; expires_at: string; account: string | null }>(ws, "wechat_link");

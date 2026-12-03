@@ -710,3 +710,332 @@ string: over half a gigabyte, more than one string can hold.
 **Rule.** A test that reads generated output reads it one file at a time. When the amount of generated output grows by
 a lot, run the whole CI list before the push, not only the tests about what changed.
 
+## 2026-12-02: Brazil's law was "not on the page" because the page was read in the wrong alphabet
+
+**What happened.** The proof reader said the sentence quoted from Brazil's migration law was not on planalto.gov.br.
+It was there. The page is written in Windows-1252 and declares no character set, the reader assumed UTF-8, and every
+accented letter became a replacement mark, so no quote with an accent could match. The nightly sweep had the same
+flaw for every page not in UTF-8 (it used `Response.text()`, which always reads UTF-8).
+
+**Why.** Both readers decoded with one assumption and no check. Nothing failed loudly: the text just came out wrong.
+
+**Rule.** Read a page in the character set it declares (header, then the page's own tag); with none declared, UTF-8
+only if the bytes are valid UTF-8, otherwise Windows-1252. A "sentence not found" on a page with replacement marks in
+it is a decoding fault, not a finding.
+
+## 2026-12-02: a visa reading moved the date the site gives for its forms, and CI went red
+
+**What happened.** A push that added visa sources turned CI red: three pages were "out of sync with npm run seo".
+The landing page's "forms last re-read" date is taken from the proof log, and the new visa readings carried a later
+day, so the generated pages wanted to say the forms were re-read on a day they were not.
+
+**Why.** The date was "the latest day anything in the log was read", which was the same thing as "the latest day a
+form was read" only while the log held nothing but forms. And I ran the page build before the last change to the log,
+not after it.
+
+**Rules.**
+- A number or date shown to visitors is computed from exactly the things it names. When a log gains a new kind of
+  entry, check every figure that reads the log.
+- After any change to `scripts/eval/proof-log.json`, run `npm run seo` and `npm run test:seo` before pushing.
+
+## 2026-12-02: on a phone, "Upload" fell under its row and off the left edge of Home
+
+**What happened.** In "After that" on Home, each row's button dropped to a second line and sat 6px past the left edge
+of the screen. On a tablet (641 to 859px) the same list was still a sideways carousel of boxed cards. Both were live.
+
+**Why.** Three rules written months apart shared one element. The carousel pinned each button to a second grid row
+at 859px and under; a later rule turned the carousel back into a list at 640px and under, and set the button's column
+but not its row. Nobody looked at 768 after the second rule, and at 375 the button was on screen enough to pass.
+
+**Rules.**
+- When a layout is replaced at a breakpoint, undo every property the old layout set on its children, not only the
+  ones that look wrong, and use the same breakpoint the old layout used.
+- A row's action sits on the row's first line at every width: checked at 375, 768 and 1280, not only at the ends.
+
+## 2026-12-02: the sample answered a visa question with a second shop in Fremont
+
+**What happened.** The new "Get a hire their work visa" job asks "We're hiring someone from another country". In the
+sample workspace the reply was about opening a shop in Fremont.
+
+**Why.** The sample's scripted agent picks a reply by the first pattern that matches, and "another" belonged to the
+second-store script. The visa library existed, the instant lane and the model used it, and the sample never asked it.
+
+**Rule.** When a new kind of question gets a library, every answerer reads it: the instant lane, the model's tool and
+the sample's scripts. A question the library owns is matched before any script that matches on a common word.
+
+## 2026-12-02: I called 42 fit findings "not mine" without reading them
+
+**What happened.** The fit check reported 42 findings after the Home change. I looked at the last six lines of its
+output, saw the review table, and reported them as someone else's. Read properly, none was in the review table: the
+chat's avatar was clipped by 2px at every width, the partner page's table made a phone scroll sideways, and the
+drawer's tab strip (meant to scroll) wasn't on the check's list of strips that may.
+
+**Why.** I read a tail of the output, not the findings file, and a check that had been failing for a while read as
+noise.
+
+**Rules.**
+- A failing check is read from its findings file, grouped by element, before anything is said about it.
+- A check that fails on main is fixed or its exception is written into the check the same day. A check nobody
+  expects to pass stops finding things.
+
+## 2026-12-02: CI went red on a commit that changed one line of a document
+
+**What happened.** The database job failed on "the queue lists the requests, soonest due first". Nothing in the
+commit touched the database.
+
+**Why.** The test asks for five reviews inside one transaction, so all five share one due time, and it then expected
+a particular one of them at the head of the queue. With equal due times the database may return them in any order;
+it had returned the expected one every time until now.
+
+**Rule.** A test of an order checks the order (each item no later than the next), never which of several equal items
+comes first. When a test passes by the order rows happen to sit in, it is already broken.
+
+
+## 2026-12-02: a logo in the trust row turned into a black square
+
+**What happened.** Tor Labs' cat, drawn white on a blue tile, showed as a solid dark square in the customers row.
+
+**Why.** Every logo on the page is inked with `filter: brightness(0)`, which turns every colour black and keeps only
+the alpha. White details inside a mark are colour, not holes, so they went black with the tile.
+
+**Rule.** A logo that goes through the ink filter carries its inner details as transparent cutouts (a mask or an
+even-odd path), never as white fills. Look at each new logo through the filter before it ships.
+
+## 2026-12-02: "0 tools" on a weekly check read as "she never looked"
+
+**What happened.** Reading production, every weekly rule check showed one model call and no tool calls, and replied
+"No changes." It looked as if she was reporting no changes without checking anything. The bill said otherwise: each
+run had paid for 3 to 6 web searches.
+
+**Why.** Web search runs inside the model call as the vendor's tool. The run's record counts only Placetta's own
+tools, so a search never appeared anywhere a person reading the record would look.
+
+**Rules.**
+- A record of work shows all the work, including what a vendor does inside a call. A model call's span now carries
+  its search count (`sr`), and the totals a `searches` line.
+- Before concluding that an agent skipped a step, check a second record of the same run (here, the cost).
+
+
+## 2026-12-02: a licence whose own name didn't match its own question
+
+**What happened.** Shenzhen's registration service was added to the licence library with a question pattern that
+starts `register|`. The property that asks each licence by its own name failed for it: "registration" does not
+contain "register" (the e becomes an a), so "Do I need Shenzhen's business entity registration service?" matched
+nothing. Five other mainland and Macau entries carried the same pattern and passed only because another word in
+their names matched.
+
+**Why.** A pattern written for the verb was trusted for the noun without trying the entry's own name against it.
+
+**Rules.**
+- A word that has a verb and a noun is matched as both (`regist(?:er|ration)`), and every library entry is asked by
+  its own short name in a property, so an entry that can't be reached fails before it ships.
+
+## 2026-12-02: Macau's own portal didn't count as a government site
+
+**What happened.** Testing the new licence playbooks, a licence read on `www.gov.kz` was refused as "not the
+government's site". So was `www.gov.mo`, Macau's portal, which the licence library already cites. Twenty-four more
+pages the libraries cite (Hong Kong's SFC, Germany's BAMF, France's service-public.fr, Austria's gv.at, Switzerland's
+admin.ch) failed the same check, so a filing link, an agency email or a distilled lesson pointing there was treated
+as unofficial.
+
+**Why.** The host check strips `www.` and then wanted a dot before `gov`, so a bare `gov.mo` never matched. And the
+list of known agency hosts was built from the US forms library only; the licence and visa libraries were added later
+and never fed it.
+
+**Rules.**
+- A country's bare second-level government domain (gov.mo, gob.mx, gouv.fr, go.jp) counts, with or without www.
+- Every library of official sources feeds the agency-host registry when it is added. A property checks that every
+  page any library cites passes the check.
+
+## 2026-12-02: the note above the headline slid under the header on every laptop
+
+**What happened.** The Anthropic note added above the landing headline was invisible on a laptop. At 1280x800 it sat
+59px behind the floating header, and the headline touched the header's edge. It was wrong at every size up to
+1536x864 and right only on a tall monitor.
+
+**Why.** The hero's text was pinned to the hero's bottom edge inside a hero of fixed height, so anything added to the
+stack made it grow upward, under the header. The change was checked at 375, 768 and 1280 wide, but only in a tall
+window, where it fit. Width was tested; height never was.
+
+**Rules.**
+- The hero is laid out in flow on a laptop: its height comes from its content plus the header's clearance, so the
+  stack can only push the hero taller, never slide under the header.
+- Anything added to the hero is checked at laptop heights too (1280x720, 1280x800, 1366x768, 1440x900), in English
+  and Chinese: `npm run test:hero`, with the site served.
+
+
+## 2026-12-03: the server copy left the repo and one CI job went red
+
+**What happened.** The five server bundles `npm run build:agent` writes stopped being committed. The functions job and
+the deploy already rebuilt them, but the two-account test (the tenancy job) loads every server function through the
+gateway, and agent-run imports `agent.js`: "Module not found", and CI went red on main.
+
+**Why.** Before removing a built file from the repo, the jobs that use it were found by searching for `deno test` and
+`build:agent`. The tenancy job runs `deno run scripts/tenancy/run.ts`, which loads the functions indirectly, so the
+search missed it.
+
+**Rules.**
+- Before a build output leaves the repo, find every reader of it by what it loads (here, every job that runs or
+  imports the server functions), not by the command names you expect.
+- `npm run test:invariants` checks that every CI job that runs or loads the server functions builds them first.
+
+## 2026-12-03: every click on the landing page threw an error
+
+**What happened.** Filming the crew row's click animation, the browser logged "Cannot read properties of null (reading
+'hidden')" on every click anywhere on the landing page. The page-wide pointerdown handler closes the markets menu
+(`closeMk`), and that menu lives only on the more page, so on the landing page it read a missing element.
+
+**Why.** One script serves several pages, and a handler written for one page's element ran on all of them.
+
+**Rules.**
+- A handler attached to the whole document checks that its element exists on this page before touching it.
+- Interactive work on the landing is checked in a real browser with page errors captured, clicks included.
+
+## 2026-12-02: the end-to-end test was red on main and nobody saw it
+
+**What happened.** `npm run test:e2e` failed 3 of 412 checks on main. Nothing was broken in the product. One check
+wanted the model call's beta header to equal `web-fetch-2025-09-10` exactly, and the header had grown a second value
+when the advisor was added. Two more failed because the monitor's law watch now reads the Federal Register and the
+test's sandbox had no stand-in for that host, so it counted as a request leaving the sandbox.
+
+**Why.** Each change shipped with its own tests green, and the end-to-end run was not part of what ran before the
+push. A check that pins a whole header breaks the day the header gains a value.
+
+**Rules.**
+- A check asks for the value it needs among a header's values, never for the whole header.
+- A change that makes a function call a new outside host adds that host's stand-in to `scripts/e2e/stubs.ts` in the
+  same change.
+- A change to anything under `supabase/functions/` runs `npm run test:e2e` before it is pushed. A failed check says
+  what it saw, so the next reader does not have to add the print.
+
+
+## 2026-12-03: "it works" for an address nobody could open
+
+**What happened.** The assistant address was moved to www.placetta.com/mcp and reported as working after its sign-in
+details and an unsigned call were checked with a command-line client. The founder opened it in a browser and got a
+blank page: the endpoint answers a browser's GET with an empty 405.
+
+**Why.** It was tested the way an assistant calls it, never the way a person meets it. An address shown to people on
+a settings page gets pasted into a browser first.
+
+**Rules.**
+- Any address the app shows a person is opened the way a person would open it (a browser, Accept: text/html) before
+  it is called working, as well as the way its real client calls it.
+- An address meant for a machine answers a browser with a page that says what it is for and what to do with it.
+
+## 2026-12-02: a resent invite still ran out on the first one's date
+
+**What happened.** Checking invites end to end (after "invited people couldn't get in") found two gaps nobody had hit
+yet. Resending an invite sent a fresh link but left the invite's own 14 days running from the first send, so an invite
+resent on day 13 signed the person in and joined them to nothing a day later. And anyone whose invite had run out or
+been withdrawn landed on "What are you opening, and where?" with no word about the team they came for.
+
+**Why.** The invite has two clocks, the email link's and the invite row's, and resend reset one. The join on sign-in
+returns a count, and a count of 0 was treated as "nothing to say". No test followed an invite past the email: the
+server's join and the browser's sign-in were each checked alone, on a signed-in browser.
+
+**Rules.**
+- Anything that sends an invite again renews everything that can expire with it, in the same write.
+- A join that finds nothing for someone who came by invite tells them why and what to do next.
+- An auth email is tested in three parts that meet: the email and its link (`npm run test:e2e`, g3), the server's join
+  (same run), and a browser that isn't signed in opening each shape of link against the built app
+  (`npm run test:invite`). The test's stand-in for the auth server creates what the real one creates (an invited
+  account gets its email identity), or the join it guards can't pass.
+
+## 2026-12-03: the app moved to placetta.com, the server still returned people to the old address
+
+**What happened.** Asked to prove the connectors with real accounts, a sign-in return with a bad state was sent to
+production and came back pointing at `placetta.vercel.app`. `APP_ORIGINS` still began with the old address. So an
+assistant's sign-in went to the consent screen by way of a redirect, the links in Odelia's emails named vercel.app,
+and a return from www.placetta.com (after connecting a mailbox, say) was not a known origin, so the person was
+dropped on the homepage instead of back in Settings. Nobody had seen it because nobody had connected anything.
+The same pass found main red: a test's types broke in another session's commit, which would have held every
+server deploy.
+
+**Why.** The address people use changed in vercel.json and in the app, but one server setting that names the app's
+address was never re-read from outside. Every earlier check called the function the way a machine does and never
+followed where a person is sent next.
+
+**Rules.**
+- On the production project the functions read the app's origins through `appOriginsSetting`
+  (`supabase/functions/_shared/public_url.ts`): Placetta's own origins are always allowed and come first. No function
+  reads `APP_ORIGINS` directly.
+- After any change of address, follow one redirect a person would take (a bad-state sign-in return) and read where
+  it lands, before calling the move done.
+
+## 2026-12-02: the function tests passed here and failed in CI, so nothing deployed
+
+**What happened.** The change that opened five MCP tools to agents without a token was pushed with every test green
+locally. CI's "Server function tests" failed on two type errors in `mcp/inspector_test.ts`, so "Deploy server
+functions" was skipped and the live server kept answering 401 to every agent until the next push.
+
+**Why.** The tests were run here with `--no-check`, a flag picked up from an earlier quick run. CI runs
+`deno test -A supabase/functions`, which type-checks every test file first. A test that only runs is not the test CI
+runs.
+
+**Rules.**
+- Before pushing a change under `supabase/functions/`, run `npm run test:functions`: the same command as CI, with the
+  type check. `--no-check` is for a quick look while writing, never for the run that decides a push.
+- After a push that should deploy, look at the run: a skipped deploy means the change is not live, whatever the tests
+  said. Then call the live address the way its client does.
+
+
+## 2026-12-03: a line that changes on a timer moved the page under it
+
+**What happened.** Home's new first line takes turns between the things Odelia is on. On a tablet a short line sat
+beside the greeting and a long one dropped under it, so the headline and the card below jumped down and back every 5
+seconds. One screenshot per width looked fine; it showed in a measurement taken after the line had changed.
+
+**Why.** The row was allowed to wrap, and the check looked at one moment of something that changes.
+
+**Rules.**
+- Text that changes by itself keeps its box: one row, an ellipsis when it is long, never a wrap that changes the height.
+- Anything on a timer is checked across several turns: measure the element under it each time and require the same
+  position (`h1` top over 4 turns at 375, 768 and 1280).
+
+## 2026-12-03: the customers page's photos of people could be saved; the landing page's couldn't
+
+**What happened.** The founder asked on Nov 1 that the landing page's photos can't be saved, dragged, copied or
+opened in a new tab, and it was done there. The customers page was built later with the same portraits and none of
+it: a right click or a long press on a person's photo gave the browser's menu.
+
+**Why.** The rule lived in one page's script and styles. A new page that reused the photos didn't inherit it, and
+nothing checked for it.
+
+**Rules.**
+- A person's photo is never an `<img>` on the site: it is a background, with no pointer events and no touch callout,
+  and its page stops the menu and the drag on the block around it.
+- A rule the founder gives for one page holds for every page that shows the same thing. `npm run test:seo` checks
+  the landing page and the customers page; a new page with people's photos gets added to that check.
+
+## 2026-12-02: two pushes inside eight minutes, and the server never deployed
+
+**What happened.** Server functions deploy only after CI passes on main. CI cancelled a running check whenever a newer
+push arrived, and with several sessions pushing, runs were cancelled before they finished. "Deploy server functions"
+was skipped twice in one evening while main moved on; the fix that was "pushed" was not live.
+
+**Why.** `cancel-in-progress: true` suits a pull request, where only the newest commit matters. On main every finished
+run is also the trigger for a deploy, so cancelling one cancels a release.
+
+**Rules.**
+- A workflow whose success triggers a deploy never cancels its own runs on the branch that deploys.
+- After a push to main, the run list is read until "Deploy server functions" says success for a commit at or after
+  yours. Skipped is not deployed.
+
+
+## 2026-12-03: a question about a country the library doesn't hold was answered with US law
+
+**What happened.** Adding trademarks and company formation, "register a trademark in the EU" came back with the
+United States' attorney rule, and "注册香港商标要多少钱" came back with Hong Kong company registration. Two entries'
+extra lines also rested on a sentence that didn't carry the fact (a fee beside a quote about a deadline).
+
+**Why.** A question that named no held place was read as the United States, and only four places were known by name, so
+every other country fell through to it. "Register" and 注册 name a company and a trademark alike, and the words
+decided, not the subject. And the check that a quote exists on its page says nothing about whether it states the claim.
+
+**Rules.**
+- A place that is named and not held is named in `MAJOR_PLACE` with no entries, so the answer is "not covered yet",
+  never another country's rule. Add the country there before, or with, its first entry.
+- A trademark question is answered by trademark entries alone, and a company question never by one.
+- One fact, one sentence: each line an entry states has the quote that states that fact. A fee is not proved by a
+  sentence about something else on the same page.

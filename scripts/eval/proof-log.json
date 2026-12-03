@@ -16134,5 +16134,1807 @@
   "found": true,
   "sha256": "4df7e383d56ea765",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "visa:us-h1b",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "A United States employer seeking to classify an alien as an H-1B, H-2A, H-2B, or H-3 temporary employee must file a petition on the form prescribed by USCIS in accordance with the form instructions.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "otional disabilities. ( 2) petitions — ( i) filing of petitions — ( a) general. a united states employer seeking to classify an alien as an h-1b, h-2a, h-2b, or h-3 temporary employee must file a petition on the form prescribed by uscis in accordance with the form instructions. ( b) [reserved] ( c) services or training for more than one employer. if the be"
+ },
+ {
+  "id": "visa:us-h1b:more1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "Specialty occupation means an occupation which requires theoretical and practical application of a body of highly specialized knowledge",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "the conclusions supported by copies or citations of any research material used. specialty occupation means an occupation which requires theoretical and practical application of a body of highly specialized knowledge in fields of human endeavor including, but not limited to, architecture, engine"
+ },
+ {
+  "id": "visa:us-h1b:more2",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "the petitioner must register to file a petition on behalf of a beneficiary",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "ption under section 214(g)(5)(c) of the act (\"h-1b advanced degree exemption\"), the petitioner must register to file a petition on behalf of a beneficiary electronically through the uscis website ( www.uscis.gov). to be eligible to fi"
+ },
+ {
+  "id": "visa:us-h1b:fee",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=106&section=106.2",
+  "quote": "Petition for H-1B Nonimmigrant Worker or H-1B1 Free Trade Nonimmigrant Worker: $780. For small employers and nonprofits: $460.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "454649f0e7a765b2",
+  "context": "orm i-129. for filing a petition or application for a nonimmigrant worker: ( i) petition for h-1b nonimmigrant worker or h-1b1 free trade nonimmigrant worker: $780. for small employers and nonprofits: $460. ( ii) petition for h-2a nonimmigrant worker with 1 to 25 named beneficiaries: $"
+ },
+ {
+  "id": "visa:us-l1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "an alien who within the preceding three years has been employed abroad for one continuous year by a qualifying organization may be admitted temporarily to the United States to be employed by a parent, branch, affiliate, or subsidiary of that employer in a managerial or executive capacity, or in a position requiring specialized knowledge.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "ntracompany transferees — ( i) general. under section 101(a)(15)(l) of the act, an alien who within the preceding three years has been employed abroad for one continuous year by a qualifying organization may be admitted temporarily to the united states to be employed by a parent, branch, affiliate, or subsidiary of that employer in a managerial or executive capacity, or in a position requiring specialized knowledge. an alien transferred to the united states under this nonimmigrant classificatio"
+ },
+ {
+  "id": "visa:us-l1:fee",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=106&section=106.2",
+  "quote": "Petition for L Nonimmigrant Worker: $1,385.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "454649f0e7a765b2",
+  "context": "ly unnamed beneficiaries: $580. for small employers and nonprofits: $460. ( vi) petition for l nonimmigrant worker: $1,385. ( vii) petition for o nonimmigrant worker with 1 to 25 named beneficiaries: $1,"
+ },
+ {
+  "id": "visa:us-o1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "An individual alien who has extraordinary ability in the sciences, arts, education, business, or athletics which has been demonstrated by sustained national or international acclaim and who is coming temporarily to the United States to continue work in the area of extraordinary ability",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "ii) description of classifications. ( a) an o-1 classification applies to: ( 1) an individual alien who has extraordinary ability in the sciences, arts, education, business, or athletics which has been demonstrated by sustained national or international acclaim and who is coming temporarily to the united states to continue work in the area of extraordinary ability; or ( 2) an alien who has a demonstrated record of extraordinary achievement in"
+ },
+ {
+  "id": "visa:us-o1:fee",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=106&section=106.2",
+  "quote": "Petition for O Nonimmigrant Worker with 1 to 25 named beneficiaries: $1,055.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "454649f0e7a765b2",
+  "context": " and nonprofits: $460. ( vi) petition for l nonimmigrant worker: $1,385. ( vii) petition for o nonimmigrant worker with 1 to 25 named beneficiaries: $1,055. ( viii) petition or application for e, h-3, p, q, r, or tn nonimmigrant worker "
+ },
+ {
+  "id": "visa:us-e2-employee",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "an alien employee of a treaty investor, if otherwise admissible, may be classified as E-2 if the employee is in or is coming to the United States to engage in duties of an executive or supervisory character",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "oyee of a treaty trader, if otherwise admissible, may be classified as e-1, and an alien employee of a treaty investor, if otherwise admissible, may be classified as e-2 if the employee is in or is coming to the united states to engage in duties of an executive or supervisory character, or, if employed in a lesser capacity, the employee has special qualifications "
+ },
+ {
+  "id": "visa:us-e2-employee:more1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "An enterprise or organization at least 50 percent owned by persons in the United States having the nationality of the treaty country",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": "d states, would be classifiable as a treaty trader or treaty investor; or ( ii) an enterprise or organization at least 50 percent owned by persons in the united states having the nationality of the treaty country and maintaining nonimmigrant treaty trader or treaty investor status or who, if"
+ },
+ {
+  "id": "visa:us-e2-employee:fee",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=106&section=106.2",
+  "quote": "Petition or Application for E, H-3, P, Q, R, or TN Nonimmigrant Worker with 1 to 25 named beneficiaries: $1,015.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "454649f0e7a765b2",
+  "context": "ion for o nonimmigrant worker with 1 to 25 named beneficiaries: $1,055. ( viii) petition or application for e, h-3, p, q, r, or tn nonimmigrant worker with 1 to 25 named beneficiaries: $1,015. ( ix) for small employers and nonprofits as defined in § 106.1(f), the fees in "
+ },
+ {
+  "id": "visa:us-tn",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.6",
+  "quote": "a citizen of Canada or Mexico who seeks temporary entry as a business person to engage in business activities at a professional level may be admitted to the United States",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "d037c8f1a12c7995",
+  "context": "ivities at a professional level. ( a) general. under section 214(e) of the act, a citizen of canada or mexico who seeks temporary entry as a business person to engage in business activities at a professional level may be admitted to the united states in accordance with the agreement between the united states of america, the unit"
+ },
+ {
+  "id": "visa:us-tn:more1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.6",
+  "quote": "A description of the professional activities, including a brief summary of daily job duties, if appropriate, in which the applicant will engage in for the United States employer/entity",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "d037c8f1a12c7995",
+  "context": "f the applicant under appendix 2 to annex 16-a of chapter 16 of the usmca; ( b) a description of the professional activities, including a brief summary of daily job duties, if appropriate, in which the applicant will engage in for the united states employer/entity; ( c) the anticipated length of stay; ( d) the educational qualifications or ap"
+ },
+ {
+  "id": "visa:gb-skilled-worker",
+  "read": "https://www.gov.uk/skilled-worker-visa",
+  "quote": "A Skilled Worker visa allows you to come to or stay in the UK to do an eligible job with an approved employer.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "8c58811159571821",
+  "context": "u change job or employer switch to this visa taking on additional work overview a skilled worker visa allows you to come to or stay in the uk to do an eligible job with an approved employer. this visa has replaced the tier 2 (general) work visa. it also allows you to wo"
+ },
+ {
+  "id": "visa:gb-skilled-worker:more1",
+  "read": "https://www.gov.uk/uk-visa-sponsorship-employers",
+  "quote": "You’ll usually need a sponsor licence to employ someone to work for you from outside the UK.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "3f4b9eff08c029cf",
+  "context": "ficates of sponsorship immigration skills charge your responsibilities overview you'll usually need a sponsor licence to employ someone to work for you from outside the uk. this includes citizens of the eu, iceland, liechtenstein, norway and switzerlan"
+ },
+ {
+  "id": "visa:gb-skilled-worker:more2",
+  "read": "https://www.gov.uk/skilled-worker-visa/how-much-it-costs",
+  "quote": "pay the healthcare surcharge - this is usually £1,035 per year",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "c4bfc5ed71ad8b09",
+  "context": "e - the standard fee ranges from £819 to £1,865 depending on your circumstances pay the healthcare surcharge - this is usually £1,035 per year support yourself when you arrive in the uk - you'll usually need to have at lea"
+ },
+ {
+  "id": "visa:gb-skilled-worker:fee",
+  "read": "https://www.gov.uk/skilled-worker-visa/how-much-it-costs",
+  "quote": "the standard fee ranges from £819 to £1,865 depending on your circumstances",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "c4bfc5ed71ad8b09",
+  "context": "led worker visa, you'll need to have enough money to: pay the application fee - the standard fee ranges from £819 to £1,865 depending on your circumstances pay the healthcare surcharge - this is usually £1,035 per year support yourself"
+ },
+ {
+  "id": "visa:gb-senior-specialist",
+  "read": "https://www.gov.uk/senior-specialist-worker-visa",
+  "quote": "A Senior or Specialist Worker visa allows you to come to or stay in the UK to do an eligible job at your employer’s UK branch.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "26e7339aa84a090b",
+  "context": " visa if your job changes switch to a senior or specialist worker visa overview a senior or specialist worker visa allows you to come to or stay in the uk to do an eligible job at your employer's uk branch. this visa has replaced the intra-company transfer visa, previously the tier 2 ("
+ },
+ {
+  "id": "visa:gb-senior-specialist:more1",
+  "read": "https://www.gov.uk/senior-specialist-worker-visa",
+  "quote": "be paid at least £52,500 per year",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "26e7339aa84a090b",
+  "context": " work you will do in the uk do a job that's on the list of eligible occupations be paid at least £52,500 per year check if you're eligible. how long you can stay you can stay in the uk with a s"
+ },
+ {
+  "id": "visa:ie-critical-skills",
+  "read": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/",
+  "quote": "The Critical Skills Employment Permit is designed to attract highly skilled people into the labour market",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "97ca77ad20c9c8d6",
+  "context": "itical skills employment permit replaces the green card type employment permit. the critical skills employment permit is designed to attract highly skilled people into the labour market with the aim of encouraging them to take up permanent residence in the state. e"
+ },
+ {
+  "id": "visa:ie-critical-skills:more1",
+  "read": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/",
+  "quote": "The prospective employee or the employer can apply for a Critical Skills Employment Permit.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "97ca77ad20c9c8d6",
+  "context": "in employment with the original employer as specified on the employment permit. the prospective employee or the employer can apply for a critical skills employment permit. the employment permit will issue to the prospective employee (a certified copy "
+ },
+ {
+  "id": "visa:ie-critical-skills:more2",
+  "read": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/",
+  "quote": "Occupations with a minimum annual remuneration of €40,904 for a restricted number of strategically important occupations contained in the Critical Skills Occupations List",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "97ca77ad20c9c8d6",
+  "context": "ype of occupation, and proposed remuneration level. the following are eligible: occupations with a minimum annual remuneration of €40,904 for a restricted number of strategically important occupations contained in the critical skills occupations list a relevant degree qualification or higher is required. where the applicant has "
+ },
+ {
+  "id": "visa:ie-critical-skills:more3",
+  "read": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/",
+  "quote": "All occupations with a minimum annual remuneration of over €68,911",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "97ca77ad20c9c8d6",
+  "context": " qualification for registration to practice as a nurse or midwife in the state. all occupations with a minimum annual remuneration of over €68,911, other than those on the ineligible list of occupations for employment permits "
+ },
+ {
+  "id": "visa:ie-critical-skills:fee",
+  "read": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/fees/",
+  "quote": "€1,000 up to 24 month",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "002d57938fd888e3",
+  "context": "ent permit category first application fee renewal fee general employment permit €1,000 up to 24 months and €500 for six months or less €750 for six months or less €1,500 up to 36 mo"
+ },
+ {
+  "id": "visa:ca-work-permit",
+  "read": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-200.html",
+  "quote": "an officer shall issue a work permit to a foreign national if, following an examination, it is established that",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "94b05f7856fe9154",
+  "context": " for a work permit before entering canada, subject to section 87.3 of the act — an officer shall issue a work permit to a foreign national if, following an examination, it is established that (a) the foreign national applied for it in accordance with division 2; (b) the "
+ },
+ {
+  "id": "visa:ca-work-permit:more1",
+  "read": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-200.html",
+  "quote": "has been offered employment, and an officer has made a positive determination under paragraphs 203(1)(a) to (g)",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "94b05f7856fe9154",
+  "context": " relevant information, that the offer is genuine under subsection (5), or (iii) has been offered employment, and an officer has made a positive determination under paragraphs 203(1)(a) to (g); and (d) [repealed, sor/2004-167, s. 56] (e) the requirements of subsections 30"
+ },
+ {
+  "id": "visa:sg-employment-pass",
+  "read": "https://www.mom.gov.sg/passes-and-permits/employment-pass",
+  "quote": "The Employment Pass allows foreign professionals, managers, executives and technicians to work in Singapore. Candidates need to earn at least $5,600 a month.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "b9209d7838b507b3",
+  "context": "s, primary care plan, mymom portal, paying salary, annual leave employment pass the employment pass allows foreign professionals, managers, executives and technicians to work in singapore. candidates need to earn at least $5,600 a month. employers must also demonstrate that they have fairly considered all jobseekers"
+ },
+ {
+  "id": "visa:sg-employment-pass:more1",
+  "read": "https://www.mom.gov.sg/passes-and-permits/employment-pass/apply-for-a-pass",
+  "quote": "You can apply for an Employment Pass online as an employer or appointed employment agent.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9b963c497dfe1d5f",
+  "context": "ed questions recommended links select mymom portal apply for an employment pass you can apply for an employment pass online as an employer or appointed employment agent. how to apply step who does this how long it takes submit an application employe"
+ },
+ {
+  "id": "visa:sg-employment-pass:fee",
+  "read": "https://www.mom.gov.sg/passes-and-permits/employment-pass/apply-for-a-pass",
+  "quote": "Pay the $105 fee by GIRO, Visa, Mastercard or Amex.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9b963c497dfe1d5f",
+  "context": "mation for the past 3 years has been updated before submitting the application. pay the $105 fee by giro, visa, mastercard or amex. learn what to do if the educational institution is not listed on the applicatio"
+ },
+ {
+  "id": "visa:sg-employment-pass:takes",
+  "read": "https://www.mom.gov.sg/passes-and-permits/employment-pass/apply-for-a-pass",
+  "quote": "If you apply online: Processed or given an update within 10 business days.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9b963c497dfe1d5f",
+  "context": " this how long it takes submit an application employer or employment agent (ea) if you apply online: processed or given an update within 10 business days. for overseas company without a singapore-registered company: within 6 weeks for"
+ },
+ {
+  "id": "visa:hk-gep",
+  "read": "https://www.immd.gov.hk/eng/services/visas/GEP.html",
+  "quote": "for employment as professionals under the General Employment Policy",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "e9011f9bfaac955b",
+  "context": "o wish to enter the hong kong special administrative region (hereafter \"hksar\") for employment as professionals under the general employment policy (hereafter \"gep\"). applicants note 1 who possess special skills, knowledge or e"
+ },
+ {
+  "id": "visa:hk-gep:more1",
+  "read": "https://www.immd.gov.hk/eng/services/visas/GEP.html",
+  "quote": "there is a genuine job vacancy;",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "e9011f9bfaac955b",
+  "context": "rience and achievements supported by documentary evidence may also be accepted; there is a genuine job vacancy; the applicant has a confirmed offer of employment and is employed in a job rele"
+ },
+ {
+  "id": "visa:hk-gep:more2",
+  "read": "https://www.immd.gov.hk/eng/services/visas/GEP.html",
+  "quote": "Documents to be uploaded by the employing company",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "e9011f9bfaac955b",
+  "context": "ed by overseas authorities [for overseas chinese holding prc passports only] b. documents to be uploaded by the employing company documents required the company's employment contract with or letter of appointm"
+ },
+ {
+  "id": "visa:hk-gep:takes",
+  "read": "https://www.immd.gov.hk/eng/services/visas/GEP.html",
+  "quote": "it normally takes four weeks upon receipt of all the required documents and the relevant application fee",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "e9011f9bfaac955b",
+  "context": " fiancé/fiancée, etc. processing time for applications submitted under the gep, it normally takes four weeks upon receipt of all the required documents and the relevant application fee. the immigration department (hereafter \"immd\") will not be able to start proces"
+ },
+ {
+  "id": "visa:eu-blue-card",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32021L1883",
+  "quote": "present a valid work contract or, as provided for in national law, a binding job offer for highly qualified employment for a period of at least 6 months in the Member State concerned",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "note": "HTTP 202 on 2026-12-01; last seen 2026-12-01"
+ },
+ {
+  "id": "visa:eu-blue-card:more1",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32021L1883",
+  "quote": "Denmark is not taking part in the adoption of this Directive and is not bound by it or subject to its application.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "note": "HTTP 202 on 2026-12-01; last seen 2026-12-01"
+ },
+ {
+  "id": "visa:eu-blue-card:more2",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32021L1883",
+  "quote": "Ireland is not taking part in the adoption of this Directive and is not bound by it or subject to its application.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "note": "HTTP 202 on 2026-12-01; last seen 2026-12-01"
+ },
+ {
+  "id": "visa:de-blue-card",
+  "read": "https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/BlaueKarteEU/blauekarteeu-node.html",
+  "quote": "The EU Blue Card is a temporary residence permit that is issued for a period of four years as a matter of principle.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "386a46f97c00d896",
+  "context": " at www.make-it-germany.com. competent authorities validity of the eu blue card the eu blue card is a temporary residence permit that is issued for a period of four years as a matter of principle. if the duration of the employment contract is shorter than four years, the eu b"
+ },
+ {
+  "id": "visa:de-blue-card:more1",
+  "read": "https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/BlaueKarteEU/blauekarteeu-node.html",
+  "quote": "an employment contract or binding offer of employment for a period of at least six months is required in all cases",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "386a46f97c00d896",
+  "context": "issued for the duration of the employment contract, plus three months. however, an employment contract or binding offer of employment for a period of at least six months is required in all cases. if the conditions are met, it can be extended. the competent foreign office ca"
+ },
+ {
+  "id": "visa:fr-talent",
+  "read": "https://www.service-public.fr/particuliers/vosdroits/F16922",
+  "quote": "La carte de séjour « talent-salarié qualifié » vous autorise à séjourner en France et vous autorise à exercer une activité professionnelle salariée.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "e4ff4cc3c9377fd7",
+  "context": "nt titre de séjour (vl-ts) mention talent suffit. tout déplier salarié qualifié la carte de séjour « talent-salarié qualifié » vous autorise à séjourner en france et vous autorise à exercer une activité professionnelle salariée. votre employeur n'a pas à demander d'autorisation de travail et est exonéré du "
+ },
+ {
+  "id": "visa:fr-talent:more1",
+  "read": "https://www.service-public.fr/particuliers/vosdroits/F16922",
+  "quote": "Votre employeur n'a pas à demander d'autorisation de travail",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "e4ff4cc3c9377fd7",
+  "context": "ner en france et vous autorise à exercer une activité professionnelle salariée. votre employeur n'a pas à demander d'autorisation de travail et est exonéré du paiement de la taxe pour l'emploi d'un ressortissant étranger"
+ },
+ {
+  "id": "visa:at-rwr-shortage",
+  "read": "https://www.migration.gv.at/en/types-of-immigration/permanent-immigration/skilled-workers-in-shortage-occupations/",
+  "quote": "you reach a minimum of 55 points according to the following list of criteria",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "bef5e73513086ca8",
+  "context": "overpay is customary in the respective company, it must also be granted to you) you reach a minimum of 55 points according to the following list of criteria: eligibility criteria for skilled workers points qualification maximum allowabl"
+ },
+ {
+  "id": "visa:at-rwr-shortage:more1",
+  "read": "https://www.migration.gv.at/en/types-of-immigration/permanent-immigration/skilled-workers-in-shortage-occupations/",
+  "quote": "you are able to provide proof of completed training in a shortage occupation",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "bef5e73513086ca8",
+  "context": "- red card as a skilled worker in a shortage occupation valid for 24 months, if you are able to provide proof of completed training in a shortage occupation under the regulation you have received a binding job offer in austria and the p"
+ },
+ {
+  "id": "visa:at-rwr-shortage:more2",
+  "read": "https://www.migration.gv.at/en/types-of-immigration/permanent-immigration/skilled-workers-in-shortage-occupations/",
+  "quote": "you have received a binding job offer in Austria",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "bef5e73513086ca8",
+  "context": "ovide proof of completed training in a shortage occupation under the regulation you have received a binding job offer in austria and the prospective employer is willing to remunerate you with the minimum pay "
+ },
+ {
+  "id": "visa:at-rwr-shortage:more3",
+  "read": "https://www.migration.gv.at/en/types-of-immigration/permanent-immigration/skilled-workers-in-shortage-occupations/",
+  "quote": "your potential employer can do so with the competent residence authority in Austria",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "bef5e73513086ca8",
+  "context": "on (embassy or consulate) of your home country or your country of residence, or your potential employer can do so with the competent residence authority in austria in lower austria: the office of the lower austrian provincial government in all"
+ },
+ {
+  "id": "visa:ee-residence-employment",
+  "read": "https://www.politsei.ee/en/instructions/residence-permit-for-employment",
+  "quote": "A residence permit for employment is a temporary residence permit issued by the Police and Border Guard Board for working in Estonia.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "b1754aad69506bb0",
+  "context": " for employers for foreign nationals what is a residence permit for employment? a residence permit for employment is a temporary residence permit issued by the police and border guard board for working in estonia. when a residence permit is granted, you will receive a residence permit card. u"
+ },
+ {
+  "id": "visa:ee-residence-employment:more1",
+  "read": "https://www.politsei.ee/en/instructions/residence-permit-for-employment",
+  "quote": "The employer is registered in Estonia.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "b1754aad69506bb0",
+  "context": "ience, health, and the necessary professional skills and knowledge for the job. the employer is registered in estonia. the employer pays you a salary that is at least equal to the average gross sala"
+ },
+ {
+  "id": "visa:ee-residence-employment:more2",
+  "read": "https://www.politsei.ee/en/instructions/residence-permit-for-employment",
+  "quote": "The employer pays you a salary that is at least equal to the average gross salary in Estonia",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "b1754aad69506bb0",
+  "context": "sional skills and knowledge for the job. the employer is registered in estonia. the employer pays you a salary that is at least equal to the average gross salary in estonia (general requirement, subject to exceptions). the employer obtains a permit fro"
+ },
+ {
+  "id": "visa:es-work-visa",
+  "read": "https://www.exteriores.gob.es/Consulados/londres/en/ServiciosConsulares/Paginas/Consular/Visado-de-trabajo-por-cuenta-ajena.aspx",
+  "quote": "The visa application must be submitted within ONE MONTH from the notification to the employer of the authorisation grant.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "2171458bb03ca525",
+  "context": "his form. 4. copy of the autorización de residencia y trabajo por cuenta ajena. the visa application must be submitted within one month from the notification to the employer of the authorisation grant. 5. work contract. a copy of the work contract stamped by the foreign nationals'"
+ },
+ {
+  "id": "visa:dk-pay-limit",
+  "read": "https://www.nyidanmark.dk/en-GB/You-want-to-apply/Work/Pay-limit-scheme",
+  "quote": "If you have been offered a job in Denmark with a high salary, you can apply for a residence and work permit via the Pay Limit Scheme.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "f0d6fd1c69089e6e",
+  "context": " can be up to 3 months processing fee dkk 6,810,- what is the pay limit scheme? if you have been offered a job in denmark with a high salary, you can apply for a residence and work permit via the pay limit scheme. it is not required that you have a specific educational background or that your"
+ },
+ {
+  "id": "visa:dk-pay-limit:more1",
+  "read": "https://www.nyidanmark.dk/en-GB/You-want-to-apply/Work/Pay-limit-scheme",
+  "quote": "You have been offered a job in Denmark with a salary of DKK 552,000 or higher.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "f0d6fd1c69089e6e",
+  "context": "o main content breadcrumb frontpage you want to apply work the pay limit scheme you have been offered a job in denmark with a salary of dkk 552,000 or higher. normal processing time 1 month if further information is needed, the processing"
+ },
+ {
+  "id": "visa:no-skilled-worker",
+  "read": "https://www.udi.no/en/want-to-apply/work-immigration/skilled-workers/",
+  "quote": "If you have completed higher education or have completed vocational training, you can apply for a residence permit as a skilled worker.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "11cbacee98a942b1",
+  "context": "work immigration skilled workers work immigration want to apply skilled workers if you have completed higher education or have completed vocational training, you can apply for a residence permit as a skilled worker. you must normally already have received a job offer, or have your own business."
+ },
+ {
+  "id": "visa:no-skilled-worker:more1",
+  "read": "https://www.udi.no/en/want-to-apply/work-immigration/skilled-workers/",
+  "quote": "You must normally already have received a job offer, or have your own business.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "11cbacee98a942b1",
+  "context": " vocational training, you can apply for a residence permit as a skilled worker. you must normally already have received a job offer, or have your own business. the applicant is a citizen of (fill in) afghanistan albania algeria andorra ang"
+ },
+ {
+  "id": "visa:mx-temporary-resident",
+  "read": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LMigra.pdf",
+  "quote": "Autoriza al extranjero para permanecer en el país por un tiempo no mayor a cuatro años, con la posibilidad de obtener un permiso para trabajar a cambio de una remuneración en el país, sujeto a una oferta de empleo",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "d23982b6beee3183",
+  "context": " mexicanos haya suscrito algún convenio en la materia. vii. residente temporal. autoriza al extranjero para permanecer en el país por un tiempo no mayor a cuatro años, con la posibilidad de obtener un permiso para trabajar a cambio de una remuneración en el país, sujeto a una oferta de empleo con derecho a entrar y salir del territorio nacional cuantas veces lo desee y c"
+ },
+ {
+  "id": "visa:br-work-visa",
+  "read": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13445.htm",
+  "quote": "o visto temporário para trabalho poderá ser concedido ao imigrante que venha exercer atividade laboral, com ou sem vínculo empregatício no Brasil, desde que comprove oferta de trabalho formalizada por pessoa jurídica em atividade no País",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "4bfef9d509ba3d8b",
+  "context": "e estudo ou de pesquisa. § 5º observadas as hipóteses previstas em regulamento, o visto temporário para trabalho poderá ser concedido ao imigrante que venha exercer atividade laboral, com ou sem vínculo empregatício no brasil, desde que comprove oferta de trabalho formalizada por pessoa jurídica em atividade no país, dispensada esta exigência se o imigrante comprovar titulação em curso de ensin"
+ },
+ {
+  "id": "visa:br-work-visa:more1",
+  "read": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13445.htm",
+  "quote": "dispensada esta exigência se o imigrante comprovar titulação em curso de ensino superior ou equivalente",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "4bfef9d509ba3d8b",
+  "context": "mprove oferta de trabalho formalizada por pessoa jurídica em atividade no país, dispensada esta exigência se o imigrante comprovar titulação em curso de ensino superior ou equivalente. § 6º o visto temporário para férias-trabalho poderá ser concedido ao imigrante"
+ },
+ {
+  "id": "visa:ar-migrant-worker",
+  "read": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/90000-94999/92016/texact.htm",
+  "quote": "dedicarse al ejercicio de alguna actividad lícita, remunerada, con autorización para permanecer en el país por un máximo de tres (3) años",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "5647ca1491955ad0",
+  "context": "as siguientes subcategorías: a) trabajador migrante: quien ingrese al país para dedicarse al ejercicio de alguna actividad lícita, remunerada, con autorización para permanecer en el país por un máximo de tres (3) años, prorrogables, con entradas y salidas múltiples, con permiso para trabajar bajo"
+ },
+ {
+  "id": "visa:ar-migrant-worker:more1",
+  "read": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/90000-94999/92016/texact.htm",
+  "quote": "trabajar bajo relación de dependencia",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "5647ca1491955ad0",
+  "context": "tres (3) años, prorrogables, con entradas y salidas múltiples, con permiso para trabajar bajo relación de dependencia; b) rentista: quien solvente su estadía en el país con recursos propios traídos"
+ },
+ {
+  "id": "visa:cl-temporary-residence",
+  "read": "https://serviciomigraciones.cl/residencia-temporal/",
+  "quote": "La Residencia Temporal es el permiso otorgado por el Servicio Nacional de Migraciones (SERMIG) a las personas extranjeras que tengan el propósito de establecerse en Chile por un tiempo limitado",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "7980a8d8e15372ed",
+  "context": "claración de infracción y cálculo de multa home ¿qué es la residencia temporal? la residencia temporal es el permiso otorgado por el servicio nacional de migraciones (sermig) a las personas extranjeras que tengan el propósito de establecerse en chile por un tiempo limitado, cuya vigencia será hasta de 2 años, salvo la subcategoría de trabajadores de t"
+ },
+ {
+  "id": "visa:cl-temporary-residence:more1",
+  "read": "https://serviciomigraciones.cl/residencia-temporal/",
+  "quote": "Personas que realizan actividades lícitas remuneradas",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "7980a8d8e15372ed",
+  "context": "las siguientes situaciones o subcategorías migratorias: reunificación familiar. personas que realizan actividades lícitas remuneradas. estudiantes de establecimientos reconocidos. trabajadores/as de temporada. per"
+ },
+ {
+  "id": "visa:za-general-work",
+  "read": "https://www.dha.gov.za/index.php/immigration-services/types-of-visas",
+  "quote": "General work visas are valid for the duration of the contract of employment or a period not exceeding 5 years.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ae12e119e4fa5689",
+  "context": "e nearest south african embassy, mission or consulate abroad. general work visa general work visas are valid for the duration of the contract of employment or a period not exceeding 5 years. to apply, you must submit the following documents: application form fully compl"
+ },
+ {
+  "id": "visa:za-critical-skills",
+  "read": "https://www.dha.gov.za/index.php/immigration-services/types-of-visas",
+  "quote": "Critical skills work visas are issued for a period not exceeding five years",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ae12e119e4fa5689",
+  "context": "ts who are employed permanently in various positions. critical skills work visa critical skills work visas are issued for a period not exceeding five years) and to apply one you must submit the following: application form fully complet"
+ },
+ {
+  "id": "visa:za-intra-company",
+  "read": "https://www.dha.gov.za/index.php/immigration-services/types-of-visas",
+  "quote": "These employees must apply for an intra-company transfer work visa.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ae12e119e4fa5689",
+  "context": "ransfer an existing employee from a foreign branch to a branch in south africa. these employees must apply for an intra-company transfer work visa. in such cases, no proof of steps taken to obtain the services of a south africa"
+ },
+ {
+  "id": "visa:za-intra-company:more1",
+  "read": "https://www.dha.gov.za/index.php/immigration-services/types-of-visas",
+  "quote": "multinational companies may decide to transfer an existing employee from a foreign branch to a branch in South Africa",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ae12e119e4fa5689",
+  "context": "submitted with this application. intra-company transfer work visa occasionally, multinational companies may decide to transfer an existing employee from a foreign branch to a branch in south africa. these employees must apply for an intra-company transfer work visa. in such ca"
+ },
+ {
+  "id": "visa:ke-class-d",
+  "read": "https://fns.immigration.go.ke/infopack/permits/classD/",
+  "quote": "This permit is issued to a person who is offered specific employment by a specific employer",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "4329117a7a81b07c",
+  "context": " home anything start page application for permit class d: (employment (kep/d).) this permit is issued to a person who is offered specific employment by a specific employer, the government of kenya or any other person or authority under the control of "
+ },
+ {
+  "id": "visa:ke-class-d:more1",
+  "read": "https://fns.immigration.go.ke/infopack/permits/classD/",
+  "quote": "who is in possession of skills or qualifications that are not available in Kenya and whose engagement in that employment will be of benefit to Kenya",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "4329117a7a81b07c",
+  "context": " some other approved agency (not being an exempted person under section 34 (3), who is in possession of skills or qualifications that are not available in kenya and whose engagement in that employment will be of benefit to kenya. what are the requirements duly filled and signed form 25 - issuance/permit ren"
+ },
+ {
+  "id": "visa:jp-engineer-humanities",
+  "read": "https://www.japaneselawtranslation.go.jp/en/laws/view/3624",
+  "quote": "Activities to engage in duties which require skills or knowledge in the field of physical science, engineering, or other natural science fields, or in the field of jurisprudence, economics, sociology or other humanities fields",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "81de12122b08f0ae",
+  "context": "（一の表の教授の項、芸術の項及び報道の項の下欄に掲げる活動並びにこの表の経営・管理の項から教育の項まで、企業内転勤の項及び興行の項の下欄に掲げる活動を除く。） activities to engage in duties which require skills or knowledge in the field of physical science, engineering, or other natural science fields, or in the field of jurisprudence, economics, sociology or other humanities fields, or to engage in duties which require the ways of thinking or sensitivity found"
+ },
+ {
+  "id": "visa:jp-engineer-humanities:more1",
+  "read": "https://www.japaneselawtranslation.go.jp/en/laws/view/3624",
+  "quote": "based on a contract entered into with a public or private organization",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "81de12122b08f0ae",
+  "context": "sections, \"intra-company transferee\" and \"entertainer\" sections in this table), based on a contract entered into with a public or private organization in japan. 企業内転勤 intra-company transferee 本邦に本店、支店その他の事業所のある公私の機関の外国にある事業所の職員が本邦"
+ },
+ {
+  "id": "visa:in-employment-visa",
+  "read": "https://www.cgisf.gov.in/page/employment-visa/",
+  "quote": "The applicant should be highly skilled and/or qualified professional, who is being engaged or appointed by a company/ organization/ industry/ undertaking in India on contract or employment basis.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "cc657f718ff8b7c3",
+  "context": "ment with ngo's, for those coming to execute projects in power & steel sectors. the applicant should be highly skilled and/or qualified professional, who is being engaged or appointed by a company/ organization/ industry/ undertaking in india on contract or employment basis. applicant must submit proof of his/her employment or contract or engagement by "
+ },
+ {
+  "id": "visa:in-employment-visa:more1",
+  "read": "https://www.cgisf.gov.in/page/employment-visa/",
+  "quote": "Applicant should draw a gross salary in excess of Rs. 16.25 lakhs per annum.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "cc657f718ff8b7c3",
+  "context": "mentary proof of his/her educational qualifications and professional expertise. applicant should draw a gross salary in excess of rs. 16.25 lakhs per annum. pio and spouse/children of an indian citizen/pio/oci cardholder (other than tho"
+ },
+ {
+  "id": "visa:my-employment-pass-mida",
+  "read": "https://www.mida.gov.my/wp-content/uploads/2026/06/Guidelines-EP_1-June-2026.pdf",
+  "quote": "applications for expatriate posts in the manufacturing and manufacturing related",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "21e4fd85b3cfedf5",
+  "context": "uction mida has been mandated by the government in 2003 to evaluate and approve applications for expatriate posts in the manufacturing and manufacturing related services sectors (selected services). mida provides advisory and facilitation t"
+ },
+ {
+  "id": "visa:au-skills-in-demand",
+  "read": "https://www.legislation.gov.au/F1996B03551/latest/text",
+  "quote": "Criteria for approval of nomination—Subclass 457 (Temporary Work (Skilled)) visa and Subclass 482 (Skills in Demand) visa",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "0034be283ae82e9b",
+  "context": ".69 notice of decision collapse division 2.17—nominations 2.70 application 2.72 criteria for approval of nomination—subclass 457 (temporary work (skilled)) visa and subclass 482 (skills in demand) visa 2.72aa labour market testing 2.72a criteria for approval of nomination—subclass"
+ },
+ {
+  "id": "visa:au-skills-in-demand:more1",
+  "read": "https://www.legislation.gov.au/F1996B03551/latest/text",
+  "quote": "Criteria for approval as a standard business sponsor",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "0034be283ae82e9b",
+  "context": "es of sponsor collapse division 2.13—criteria for approval of work sponsor 2.59 criteria for approval as a standard business sponsor 2.60 criterion for approval as a temporary activities sponsor 2.60s additional "
+ },
+ {
+  "id": "visa:us-b1-b2",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-8?part=214&section=214.2",
+  "quote": "Any B-1 visitor for business or B-2 visitor for pleasure may be admitted for not more than one year and may be granted extensions of temporary stay in increments of not more than six months each",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd906c5ef7fb5cbf",
+  "context": " violation of section 241(a)(1)(c)(i) of the act. ( b) visitors — ( 1) general. any b-1 visitor for business or b-2 visitor for pleasure may be admitted for not more than one year and may be granted extensions of temporary stay in increments of not more than six months each, except that alien members of a religious denomination coming temporarily and s"
+ },
+ {
+  "id": "visa:gb-standard-visitor",
+  "read": "https://www.gov.uk/standard-visitor",
+  "quote": "You can visit the UK as a Standard Visitor for tourism, business, study (courses up to 6 months) and other permitted activities.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ea223104a00d3043",
+  "context": "der 18 apply for a standard visitor visa when you can extend your stay overview you can visit the uk as a standard visitor for tourism, business, study (courses up to 6 months) and other permitted activities. you can usually stay in the uk for up to 6 months. you might be able to apply t"
+ },
+ {
+  "id": "visa:gb-standard-visitor:more1",
+  "read": "https://www.gov.uk/standard-visitor",
+  "quote": "You can usually stay in the UK for up to 6 months.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ea223104a00d3043",
+  "context": "urism, business, study (courses up to 6 months) and other permitted activities. you can usually stay in the uk for up to 6 months. you might be able to apply to stay for longer in certain circumstances, for exa"
+ },
+ {
+  "id": "visa:de-schengen-visit",
+  "read": "https://www.auswaertiges-amt.de/en/visa-service/buergerservice/faq/-/606848",
+  "quote": "On the Federal Foreign Office webpage you can find out whether you need a visa for visits to Germany and the Schengen states of up to 90 days.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "71d3721bcb1b0df5",
+  "context": "nce. german missions abroad: countries a to z faq do i need a visa for germany? on the federal foreign office webpage you can find out whether you need a visa for visits to germany and the schengen states of up to 90 days. most non- eu -foreigners wanting to work or study in germany or to stay longer "
+ },
+ {
+  "id": "visa:nl-schengen-visit",
+  "read": "https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa",
+  "quote": "If you will be visiting the Netherlands for a maximum of 90 days, find out how to apply for a short-stay Schengen visa in your country of residence.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "5e159fee6f94064a",
+  "context": "etherlands how to apply for a schengen visa for the netherlands in your country if you will be visiting the netherlands for a maximum of 90 days, find out how to apply for a short-stay schengen visa in your country of residence. afghanistan angola anguilla albania andorra united arab emirates argentina arme"
+ },
+ {
+  "id": "visa:no-visitor",
+  "read": "https://www.udi.no/en/want-to-apply/visit-and-holiday/",
+  "quote": "Some people can visit Norway without a visa, but most people from countries outside the EU/EEA must apply for a visitor visa.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "f261641f4bb9ed56",
+  "context": "nt to apply visits and holidays want to apply want to apply visits and holidays some people can visit norway without a visa, but most people from countries outside the eu/eea must apply for a visitor visa. the applicant is a citizen of (fill in) afghanistan albania algeria andorra ang"
+ },
+ {
+  "id": "visa:sg-entry-visa",
+  "read": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements",
+  "quote": "A Singapore entry visa is a pre-entry permission. It is not an immigration pass.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "c05dc4953bb7f54b",
+  "context": " entry, into singapore. things to keep in mind a visa does not guarantee entry. a singapore entry visa is a pre-entry permission. it is not an immigration pass. ica officers at the checkpoint will determine if you can enter singapore. as a "
+ },
+ {
+  "id": "visa:sg-entry-visa:more1",
+  "read": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements",
+  "quote": "Check if you need an entry visa based on the travel document you hold",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "c05dc4953bb7f54b",
+  "context": "ering singapore visa guidelines information and e-services back visa guidelines check if you need an entry visa based on the travel document you hold and read the entry requirements before travelling to singapore. last updated 25"
+ },
+ {
+  "id": "visa:hk-visit",
+  "read": "https://www.immd.gov.hk/eng/services/visas/visit-transit/visit-visa-entry-permit.html",
+  "quote": "you may not need a visa or entry permit for visit, depending on your nationality / type of travel document you hold",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "d3c9cf74fe1ffae9",
+  "context": "stablish or join in any business or to take up residence in the hksar. however, you may not need a visa or entry permit for visit, depending on your nationality / type of travel document you hold. please read part ii of this chapter. part i no visa or entry permit is require"
+ },
+ {
+  "id": "visa:jp-temporary-visitor",
+  "read": "https://www.japaneselawtranslation.go.jp/en/laws/view/3624",
+  "quote": "Activities for sightseeing, recreation, sports, visiting relatives, tour of facilities, participating in lectures or meetings, business liaison or other similar activities during a short stay in Japan.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "81de12122b08f0ae",
+  "context": " temporary visitor 本邦に短期間滞在して行う観光、保養、スポ―ツ、親族の訪問、見学、講習又は会合への参加、業務連絡その他これらに類似する活動 activities for sightseeing, recreation, sports, visiting relatives, tour of facilities, participating in lectures or meetings, business liaison or other similar activities during a short stay in japan. 備考 法務大臣は、特定技能の項の下欄の法務省令を定めようとするときは、あらかじめ、関係行政機関の長と協議するものとする。 remarks: if the mi"
+ },
+ {
+  "id": "visa:mx-visitor",
+  "read": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LMigra.pdf",
+  "quote": "Autoriza al extranjero para transitar o permanecer en territorio nacional por un tiempo ininterrumpido no mayor a ciento ochenta días",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "d23982b6beee3183",
+  "context": "n lo siguiente: i. visitante sin permiso para realizar actividades remuneradas. autoriza al extranjero para transitar o permanecer en territorio nacional por un tiempo ininterrumpido no mayor a ciento ochenta días, contados a partir de la fecha de entrada, sin permiso para realizar actividade"
+ },
+ {
+  "id": "visa:br-visit-visa",
+  "read": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13445.htm",
+  "quote": "O visto de visita poderá ser concedido ao visitante que venha ao Brasil para estada de curta duração, sem intenção de estabelecer residência",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "4bfef9d509ba3d8b",
+  "context": "mático; iv - oficial; v - de cortesia. subseção iii do visto de visita art. 13. o visto de visita poderá ser concedido ao visitante que venha ao brasil para estada de curta duração, sem intenção de estabelecer residência, nos seguintes casos: i - turismo; ii - negócios; iii - trânsito; iv - atividad"
+ },
+ {
+  "id": "visa:ar-transitory",
+  "read": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/90000-94999/92016/texact.htm",
+  "quote": "podrán ser admitidos en algunas de las siguientes subcategorías",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "5647ca1491955ad0",
+  "context": "iculo 24. — los extranjeros que ingresen al país como \"residentes transitorios\" podrán ser admitidos en algunas de las siguientes subcategorías: a) turistas; b) pasajeros en tránsito; c) tránsito vecinal fronterizo; d) trip"
+ },
+ {
+  "id": "visa:cl-transitory-stay",
+  "read": "https://serviciomigraciones.cl/permanencia-transitoria/",
+  "quote": "Esta autoriza a permanecer por hasta 90 días en el país, plazo que se puede prorrogar hasta por 90 días más una única vez.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "fc193f8914a431c2",
+  "context": "os motivos, por un tiempo limitado, sin intenciones de residir ni establecerse. esta autoriza a permanecer por hasta 90 días en el país, plazo que se puede prorrogar hasta por 90 días más una única vez. la vigencia no podrá exceder el período de validez del pasaporte o documento de"
+ },
+ {
+  "id": "visa:za-visitor",
+  "read": "https://www.dha.gov.za/index.php/immigration-services/types-of-visas",
+  "quote": "who wish to visit the country on a temporary basis for tourism or business purposes for a period of 90 days or less",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ae12e119e4fa5689",
+  "context": "izens of other countries) who have permanent residence outside south africa and who wish to visit the country on a temporary basis for tourism or business purposes for a period of 90 days or less. a visa simply indicates that your application has been reviewed at a south afr"
+ },
+ {
+  "id": "visa:adviser:GB",
+  "read": "https://www.gov.uk/find-an-immigration-adviser",
+  "quote": "All immigration advisers must be registered with IAA or be a member of an approved professional body",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "446eb96b3db3cc44",
+  "context": "n advice authority ( iaa) adviser finder to find a registered adviser near you. all immigration advisers must be registered with iaa or be a member of an approved professional body. if you want legal help you can find solicitors who give immigration advice thr"
+ },
+ {
+  "id": "visa:adviser:CA",
+  "read": "https://laws-lois.justice.gc.ca/eng/acts/I-2.5/section-91.html",
+  "quote": "no person shall knowingly, directly or indirectly, represent or advise a person for consideration",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "ce17c1071312e7f3",
+  "context": "ote: representation or advice for consideration 91 (1) subject to this section, no person shall knowingly, directly or indirectly, represent or advise a person for consideration — or offer to do so — in connection with the submission of an expression of int"
+ },
+ {
+  "id": "visa:adviser:AU",
+  "read": "https://www.legislation.gov.au/C1958A00062/latest/text",
+  "quote": "Restrictions on giving of immigration assistance",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "48c65d2a2c26df14",
+  "context": " 279 part viic of the crimes act 1914 to apply to this part collapse division 2—restrictions on giving of immigration assistance and making of immigration representations 280 restrictions on giving of immigra"
+ },
+ {
+  "id": "visa:pe-worker-resident",
+  "read": "https://www.gob.pe/12877-solicitar-calidad-migratoria-para-trabajador-residente",
+  "quote": "puedes solicitar una visa de residencia para trabajador que otorga la Superintendencia Nacional de Migraciones",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "b2d876b6da70f96b",
+  "context": "vas de forma subordinada o independiente para los sectores públicos o privados, puedes solicitar una visa de residencia para trabajador que otorga la superintendencia nacional de migraciones vía virtual. esta visa se le otorga a aquellos extranjeros que tengan un contra"
+ },
+ {
+  "id": "visa:pe-worker-resident:more1",
+  "read": "https://www.gob.pe/12877-solicitar-calidad-migratoria-para-trabajador-residente",
+  "quote": "Esta visa se le otorga a aquellos extranjeros que tengan un contrato de trabajo, relación administrativa o contrato de prestación de servicios en el país.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "b2d876b6da70f96b",
+  "context": " trabajador que otorga la superintendencia nacional de migraciones vía virtual. esta visa se le otorga a aquellos extranjeros que tengan un contrato de trabajo, relación administrativa o contrato de prestación de servicios en el país. condiciones: encontrarte fuera del país para la obtención de la calidad migrato"
+ },
+ {
+  "id": "visa:ch-third-country",
+  "read": "https://www.sem.admin.ch/en/non-eu-efta-nationals",
+  "quote": "If you come from a non EU/EFTA state and would like to work in Switzerland, you may only do so if you are highly qualified, i.e. if you are a manager, specialist or other skilled professional.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "644deb7efa7ccc6f",
+  "context": " sem search search contact media published on 5 july 2026 non-eu/efta nationals if you come from a non eu/efta state and would like to work in switzerland, you may only do so if you are highly qualified, i.e. if you are a manager, specialist or other skilled professional. this means, essentially, that you should have a degree from a university or an "
+ },
+ {
+  "id": "visa:ae-work-permit",
+  "read": "https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/work-permits",
+  "quote": "MoHRE has 13 types of work permits. It issues the permits to establishments registered with them, depending on the nature of the job.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "3904cbf445ff0493",
+  "context": "bs sector of employment working in the private sector work permits work permits mohre has 13 types of work permits. it issues the permits to establishments registered with them, depending on the nature of the job. read about the types of work permits and the process for applying for, renewing"
+ },
+ {
+  "id": "visa:cn-work-permit",
+  "read": "https://english.beijing.gov.cn/mostrequested/workpermit/",
+  "quote": "Foreign citizens who enter China may work within Chinese territory only after obtaining the work permit, as well as the residence permit for foreigners.",
+  "checked": "2026-12-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "8df79a5fbe2012a4",
+  "context": "work permit for foreigners foreign citizens who enter china may work within chinese territory only after obtaining the work permit, as well as the residence permit for foreigners. foreigners who are exempted from work permit requirement due to special circums"
+ },
+ {
+  "id": "visa:nz-aewv",
+  "read": "https://www.immigration.govt.nz/visas/accredited-employer-work-visa/",
+  "quote": "Apply for this visa if you have a job offer from an Accredited Employer Work Visa (AEWV) accredited employer. The employer must send you a link to the online application form.",
+  "checked": "2026-12-02",
+  "method": "browser",
+  "found": true,
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
+ },
+ {
+  "id": "visa:eu-schengen-visa",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009R0810-20240628",
+  "quote": "This Regulation establishes the procedures and conditions for issuing visas for intended stays on the territory of the Member States not exceeding 90 days in any 180-day period.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2c84fb429fbcbf67",
+  "context": "sas (visa code) title i general provisions article 1 objective and scope ▼m5 1. this regulation establishes the procedures and conditions for issuing visas for intended stays on the territory of the member states not exceeding 90 days in any 180-day period. ▼b 2. the provisions of this regulation shall apply to any third-country nation"
+ },
+ {
+  "id": "visa:eu-schengen-visa:more1",
+  "read": "https://eur-lex.europa.eu/EN/legal-content/glossary/schengen-agreement-and-convention.html",
+  "quote": "Today 30 European countries, including 26 of the 27 Member States and the four European Free Trade",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "0b48a96ebdf4bb9d",
+  "context": "ternal frontiers, in which the free movement of persons is ensured' an eu goal. today 30 european countries, including 26 of the 27 member states and the four european free trade association countries – iceland, liechtenstein, norway and switzerland – are pa"
+ },
+ {
+  "id": "visa:eu-schengen-visa:more2",
+  "read": "https://eur-lex.europa.eu/EN/legal-content/glossary/schengen-agreement-and-convention.html",
+  "quote": "It therefore maintains its own visa and border policies.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "0b48a96ebdf4bb9d",
+  "context": "tionally allowed, under the schengen protocol, not to apply the schengen rules. it therefore maintains its own visa and border policies. however, given the benefits of schengen cooperation, ireland has requested to p"
+ },
+ {
+  "id": "visa:eu-schengen-visa:more3",
+  "read": "https://eur-lex.europa.eu/EN/legal-content/glossary/schengen-agreement-and-convention.html",
+  "quote": "has not yet abolished border controls with Cyprus",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "0b48a96ebdf4bb9d",
+  "context": "n closer cooperation under schengen. however, the council of the european union has not yet abolished border controls with cyprus, and its full integration is currently in progress. ireland, on the other hand,"
+ },
+ {
+  "id": "visa:eu-schengen-visa:fee",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009R0810-20240628",
+  "quote": "Applicants shall pay a visa fee of EUR 90.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2c84fb429fbcbf67",
+  "context": "om the requirement to hold travel medical insurance. article 16 visa fee ▼m7 1. applicants shall pay a visa fee of eur 90. 2. children from the age of six years and below the age of 12 years shall pay a"
+ },
+ {
+  "id": "visa:ca-visitor",
+  "read": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-179.html",
+  "quote": "An officer shall issue a temporary resident visa to a foreign national if, following an examination, it is established that the foreign national",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "aa8341790ceca2f9",
+  "context": "previous versions go to full page table of contents marginal note: issuance 179 an officer shall issue a temporary resident visa to a foreign national if, following an examination, it is established that the foreign national (a) has applied in accordance with these regulations for a temporary resident v"
+ },
+ {
+  "id": "visa:in-evisa",
+  "read": "https://indianvisaonline.gov.in/evisa/tvoa.html",
+  "quote": "e-Visa has 9 sub-categories viz. e-Tourist Visa",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "bc73538b51b1c4a5",
+  "context": "her than passport. close × general instructions advisory for canadian nationals e-visa has 9 sub-categories viz. e-tourist visa(for 30 days/01 year/ 05 years), e-business visa, e-medical visa, e-student visa"
+ },
+ {
+  "id": "visa:in-evisa:more1",
+  "read": "https://indianvisaonline.gov.in/evisa/tvoa.html",
+  "quote": "International travellers whose sole objective for visiting India is recreation, sight seeing",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "bc73538b51b1c4a5",
+  "context": "71. vatican city-holy see 172. venezuela 173. vietnam 174. zambia 175. zimbabwe international travellers whose sole objective for visiting india is recreation, sight seeing,casual visit to meet friends and relatives, attending a short term yoga program"
+ },
+ {
+  "id": "visa:au-visitor-600",
+  "read": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600",
+  "quote": "For tourists, business visitors or to visit family for 3, 6 or 12 months",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "61af2d70ecc9f0b9",
+  "context": "sa entitlement verification online (vevo) my tourist refund scheme (trs) ​ \" /> for tourists, business visitors or to visit family for 3, 6 or 12 months</p> \" /> pop-up content starts need a hand? × --> cancel pop-up content ends cl"
+ },
+ {
+  "id": "visa:nz-visitor",
+  "read": "https://www.immigration.govt.nz/visas/visitor-visa/",
+  "quote": "People travelling on a passport from some countries must apply for a Visitor Visa to visit New Zealand. You can stay for up to either 6 months or 9 months. You cannot work, but you can study for up to 3 months.",
+  "checked": "2026-12-02",
+  "method": "browser",
+  "found": true,
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
+ },
+ {
+  "id": "visa:adviser:NZ",
+  "read": "https://www.iaa.govt.nz/for-migrants/who-can-give-advice/",
+  "quote": "By law, any person that gives you immigration advice about New Zealand must be licensed by the Immigration Advisers Authority, unless they are exempt.",
+  "checked": "2026-12-02",
+  "method": "browser",
+  "found": true,
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
+ },
+ {
+  "id": "major:us-msb",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-31?part=1022&section=1022.380",
+  "quote": "A money services business must be registered by filing such form as FinCEN may specify with FinCEN",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "d9591dbd658abc01",
+  "context": "e facts and circumstances. ( b) registration procedures — ( 1) in general. ( i) a money services business must be registered by filing such form as fincen may specify with fincen (or such other location as the form may specify). the information required by 3"
+ },
+ {
+  "id": "major:us-msb:more1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-31?part=1022&section=1022.380",
+  "quote": "A money services business must be registered for the initial registration period and each renewal period.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "d9591dbd658abc01",
+  "context": "he period specified in § 1010.430(d) of this chapter. ( 2) registration period. a money services business must be registered for the initial registration period and each renewal period. the initial registration period is the two-calendar-year period beginning with "
+ },
+ {
+  "id": "major:us-msb:more2",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-31?part=1022&section=1022.380",
+  "quote": "The registration form must be filed not later than 180 days after such change in ownership, transfer of voting power or equity interests, or increase in agents.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "d9591dbd658abc01",
+  "context": "n period, the money services business must be re-registered under this section. the registration form must be filed not later than 180 days after such change in ownership, transfer of voting power or equity interests, or increase in agents. the calendar year in which the change, transfer, or increase occurs is treated "
+ },
+ {
+  "id": "major:us-fda-drug",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=207&section=207.17",
+  "quote": "all manufacturers, repackers, relabelers, and salvagers must register each domestic establishment that manufactures, repacks, relabels, or salvages a drug",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "b7127e3ef471543c",
+  "context": " under section 510(g) of the federal food, drug, and cosmetic act or this part, all manufacturers, repackers, relabelers, and salvagers must register each domestic establishment that manufactures, repacks, relabels, or salvages a drug, or an animal feed bearing or containing a new animal drug, and each foreign es"
+ },
+ {
+  "id": "major:us-fda-device",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=807&section=807.20",
+  "quote": "who is engaged in the manufacture, preparation, propagation, compounding, assembly, or processing of a device intended for human use shall register and submit listing information for those devices in commercial distribution",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "3d2fa3572fd91d3e",
+  "context": "on 510(g) of the federal food, drug, and cosmetic act or subpart d of this part who is engaged in the manufacture, preparation, propagation, compounding, assembly, or processing of a device intended for human use shall register and submit listing information for those devices in commercial distribution, except that registration and listing information may be submitted by the paren"
+ },
+ {
+  "id": "major:us-fda-food",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.225",
+  "quote": "If you are an owner, operator, or agent in charge of a domestic facility, you must register your facility whether or not the food from the facility enters interstate commerce.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "d394731ec96230e2",
+  "context": "ates, unless your facility qualifies for one of the exemptions in § 1.226. ( b) if you are an owner, operator, or agent in charge of a domestic facility, you must register your facility whether or not the food from the facility enters interstate commerce. ( c) if you are the owner, operator, or agent in charge of a facility, you may "
+ },
+ {
+  "id": "major:us-dea",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1301&section=1301.11",
+  "quote": "Every person who manufactures, distributes, dispenses, imports, or exports any controlled substance or who proposes to engage in the manufacture, distribution, dispensing, importation or exportation of any controlled substance shall obtain a registration",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "77a9c5a199a5eceb",
+  "context": "f modification of registration authorizing activity as an online pharmacy. ( a) every person who manufactures, distributes, dispenses, imports, or exports any controlled substance or who proposes to engage in the manufacture, distribution, dispensing, importation or exportation of any controlled substance shall obtain a registration unless exempted by law or pursuant to §§ 1301.22 through 1301.26. except as pro"
+ },
+ {
+  "id": "major:us-ffl",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-27?part=478&section=478.41",
+  "quote": "Each person intending to engage in business as an importer or manufacturer of firearms or ammunition, or a dealer in firearms shall, before commencing such business, obtain the license required by this subpart",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "a8d59216c7a5d510",
+  "context": ", jan. 24, 2003, and atf-11f, 73 fr 57240, oct. 2, 2008. § 478.41 general. ( a) each person intending to engage in business as an importer or manufacturer of firearms or ammunition, or a dealer in firearms shall, before commencing such business, obtain the license required by this subpart for the business to be operated. each person who desires to obtain a license as"
+ },
+ {
+  "id": "major:us-ttb-importer",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-27?part=1&section=1.20",
+  "quote": "No person, except pursuant to a basic permit issued under the Act, shall: ( a ) Engage in the business of importing into the United States distilled spirits, wine, or malt beverages",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "855c8c389d8e40ab",
+  "context": "f part 1 appear by t.d. atf-416, 64 fr 49985, sept. 15, 1999. § 1.20 importers. no person, except pursuant to a basic permit issued under the act, shall: ( a) engage in the business of importing into the united states distilled spirits, wine, or malt beverages; or ( b) while so engaged, sell, offer or deliver for sale, contract to sell, o"
+ },
+ {
+  "id": "major:us-ttb-dsp",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-27?part=19&section=19.71",
+  "quote": "In order to establish a distilled spirits plant, a person must register the plant with TTB and obtain an operating permit and/or a basic permit.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "15b26fee5557f342",
+  "context": "essor of distilled spirits on the bonded premises of a distilled spirits plant. in order to establish a distilled spirits plant, a person must register the plant with ttb and obtain an operating permit and/or a basic permit. this subpart covers the requirements for registering a plant and obtaining an o"
+ },
+ {
+  "id": "major:us-ttb-brewer",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-27?part=25&section=25.61",
+  "quote": "Each person must, before commencing business as a brewer, give notice on Form 5130.10.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "a14d27102655b322",
+  "context": "ing all documents made part of that notice. ( b) brewer's notice, form 5130.10. each person must, before commencing business as a brewer, give notice on form 5130.10. each person continuing business as a brewer as provided in § 25.71 must give no"
+ },
+ {
+  "id": "major:us-ttb-tobacco",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-27?part=40&section=40.61",
+  "quote": "every person who manufactures tobacco products must qualify for, and obtain, a permit as a manufacturer of tobacco products in accordance with the provisions of this part",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "694bd4bd8e673c34",
+  "context": "n. ( a) general. except as otherwise provided in paragraph (b) of this section, every person who manufactures tobacco products must qualify for, and obtain, a permit as a manufacturer of tobacco products in accordance with the provisions of this part. ( b) exceptions. the following persons are not considered to be engaged in the"
+ },
+ {
+  "id": "major:us-ddtc",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-22?part=122&section=122.1",
+  "quote": "Any person who engages in the United States in the business of manufacturing or exporting or temporarily importing defense articles, or furnishing defense services, is required to register with the Directorate of Defense Trade Controls",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "8bc0286278ef2dcb",
+  "context": "istration: requirements, exemptions, and purpose. ( a) requirement to register. any person who engages in the united states in the business of manufacturing or exporting or temporarily importing defense articles, or furnishing defense services, is required to register with the directorate of defense trade controls under § 122.2. for the purpose of this subchapter, engaging in such a business "
+ },
+ {
+  "id": "major:us-fl-mt",
+  "read": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0500-0599/0560/Sections/0560.125.html",
+  "quote": "A person may not engage in the business of a money services business or deferred presentment provider in this state unless the person is licensed or registered, or exempted from licensure or registration under this chapter.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2056252c919c330f",
+  "context": "pter f.s. 560.125 560.125 unlicensed or unregistered activity; penalties. — (1) a person may not engage in the business of a money services business or deferred presentment provider in this state unless the person is licensed or registered, or exempted from licensure or registration under this chapter. a deferred presentment transaction conducted by a person not authorized to cond"
+ },
+ {
+  "id": "major:us-tx-mt",
+  "read": "https://www.dob.texas.gov/money-services-businesses",
+  "quote": "A money services business that conducts currency exchange or money transmission activities as defined by Chapter 152 of the Texas Finance Code must be licensed by the Department.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "bd439495bbd8660e",
+  "context": "nformation breadcrumb money services businesses money services businesses image a money services business that conducts currency exchange or money transmission activities as defined by chapter 152 of the texas finance code must be licensed by the department. however, a licensed money service business (msb) may appoint authorized delegat"
+ },
+ {
+  "id": "major:us-wa-mt",
+  "read": "https://lawfilesext.leg.wa.gov/law/RCW/RCW%20%2019%20%20TITLE/RCW%20%2019%20.230%20%20CHAPTER/RCW%20%2019%20.230%20.030.htm",
+  "quote": "A person may not engage in the business of money transmission, or advertise, solicit, or hold itself out as providing money transmission, unless the person is:",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "1da639d508c24441",
+  "context": "﻿ pdf rcw 19.230.030 money transmitter license required. (1) a person may not engage in the business of money transmission, or advertise, solicit, or hold itself out as providing money transmission, unless the person is: (a) licensed as a money transmitter under this chapter; (b) an authorized deleg"
+ },
+ {
+  "id": "major:us-mn-mt",
+  "read": "https://www.revisor.mn.gov/statutes/cite/53B.36",
+  "quote": "A person is prohibited from engaging in the business of money transmission, or advertising, soliciting, or representing that the person provides money transmission, unless the person is licensed under this chapter.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "f0cb260622c94cda",
+  "context": "ecent history 2023 53b.36 new 2023 c 57 art 3 s 23 53b.36 license required. (a) a person is prohibited from engaging in the business of money transmission, or advertising, soliciting, or representing that the person provides money transmission, unless the person is licensed under this chapter. (b) paragraph (a) does not apply to: (1) a person that is an authorized delegat"
+ },
+ {
+  "id": "major:us-nv-mt",
+  "read": "https://www.leg.state.nv.us/NRS/NRS-671.html",
+  "quote": "A person shall not engage in the business of money transmission or advertise, solicit or hold himself, herself or itself out as providing money transmission unless the person:",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "9a14f67007d68edd",
+  "context": "g licensed or authorized delegate and regardless of location or method used. 1. a person shall not engage in the business of money transmission or advertise, solicit or hold himself, herself or itself out as providing money transmission unless the person: (a) has been issued a license pursuant to this chapter; or (b) is an authorized"
+ },
+ {
+  "id": "major:us-oh-mt",
+  "read": "https://codes.ohio.gov/ohio-revised-code/section-1315.02",
+  "quote": "shall receive, directly or indirectly and by any means, money or its equivalent for transmission from a person located in this state, unless that person receiving the money or its equivalent for transmission is a licensee",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "416c99b7bfbc930c",
+  "context": "rson, regardless of the location of that person, its facilities, or its agents, shall receive, directly or indirectly and by any means, money or its equivalent for transmission from a person located in this state, unless that person receiving the money or its equivalent for transmission is a licensee, an authorized delegate of a licensee that is not itself required to be license"
+ },
+ {
+  "id": "major:us-ca-mt",
+  "read": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=FIN&sectionNum=2030",
+  "quote": "A person shall not engage in the business of money transmission in this state, or advertise, solicit, or hold itself out as providing money transmission in this state, unless the person is licensed or exempt from licensure under this division or is an agent of a person licensed or exempt from licensure under this division.",
+  "checked": "2026-12-02",
+  "method": "browser",
+  "found": true,
+  "note": "curl got 403; read in a browser on 2026-12-02"
+ },
+ {
+  "id": "major:us-ny-mt",
+  "read": "https://www.nysenate.gov/legislation/laws/BNK/641",
+  "quote": "No person shall engage in the business of selling or issuing checks, or engage in the business of receiving money for transmission or transmitting the same, without a license therefor obtained from the superintendent as provided in this article",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "499651f96cd8e17f",
+  "context": "il section 641 license banking (bnk) chapter 2, article 13-b § 641. license. 1. no person shall engage in the business of selling or issuing checks, or engage in the business of receiving money for transmission or transmitting the same, without a license therefor obtained from the superintendent as provided in this article, nor shall any person engage in such business as an agent, except as an agent o"
+ },
+ {
+  "id": "major:hk-mso",
+  "read": "https://eservices.customs.gov.hk/MSOS/index?request_locale=en",
+  "quote": "a person who wishes to operate a remittance and / or money changing service (i.e. money service as defined under the AMLO) is required to apply for a licence from the Commissioner of Customs & Excise (CCE).",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "b74722c804637a79",
+  "context": "inance, chapter 615 (amlo) came into operation on 1 april 2012. under the amlo, a person who wishes to operate a remittance and / or money changing service (i.e. money service as defined under the amlo) is required to apply for a licence from the commissioner of customs & excise (cce). operating a money service without obtaining a money service operator licence fr"
+ },
+ {
+  "id": "major:hk-mso:more1",
+  "read": "https://eservices.customs.gov.hk/MSOS/index?request_locale=en",
+  "quote": "Operating a money service without obtaining a money service operator licence from the CCE is an offence and liable to conviction of a fine of $100,000 and imprisonment for six months.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "b74722c804637a79",
+  "context": "equired to apply for a licence from the commissioner of customs & excise (cce). operating a money service without obtaining a money service operator licence from the cce is an offence and liable to conviction of a fine of $100,000 and imprisonment for six months. under the amlo, the cce is the relevant authority to regulate money service ope"
+ },
+ {
+  "id": "major:hk-vatp",
+  "read": "https://www.sfc.hk/en/Welcome-to-the-Fintech-Contact-Point/Virtual-assets/Virtual-asset-trading-platforms-operators",
+  "quote": "centralised virtual asset trading platforms carrying on their businesses in Hong Kong, or actively marketing their services to Hong Kong investors, are required to be licensed and regulated by the SFC.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "7daef4ac1f6a6f1a",
+  "context": "i-money laundering and counter-terrorist financing ordinance (cap. 615) (amlo), centralised virtual asset trading platforms carrying on their businesses in hong kong, or actively marketing their services to hong kong investors, are required to be licensed and regulated by the sfc. sfo regime amlo regime type of licence type 1 regulated activity (dealing in se"
+ },
+ {
+  "id": "major:hk-sfc",
+  "read": "https://www.sfc.hk/en/Regulatory-functions/Intermediaries/Licensing/Do-you-need-a-licence-or-registration",
+  "quote": "you need a licence if you are not an authorized financial institution and: you are a corporation carrying on a business in a regulated activity in Hong Kong",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "e72d121143ae292b",
+  "context": "lable at http://www.elegislation.gov.hk. general requirements broadly speaking, you need a licence if you are not an authorized financial institution and: you are a corporation carrying on a business in a regulated activity in hong kong ( section 114(1) and (2) of the sfo); you are a corporation actively marketing,"
+ },
+ {
+  "id": "major:hk-food-factory",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A food factory licence must be obtained from DFEH for the food business which involves the preparation of food for sale for human consumption off the premises",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "how to apply for a factory canteen licence \" respectively. food factory licence a food factory licence must be obtained from dfeh for the food business which involves the preparation of food for sale for human consumption off the premises, but does not include a frozen confection factory, a milk factory or any busine"
+ },
+ {
+  "id": "major:hk-bakery",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "A bakery licence must be obtained from DFEH for the food business which involves the baking of bread and other bakery products for sale at any premises in the territory before commencement of such business.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "nce \" and \" how to apply for restaurant licences \" respectively. bakery licence a bakery licence must be obtained from dfeh for the food business which involves the baking of bread and other bakery products for sale at any premises in the territory before commencement of such business. to apply for a bakery licence, the applicant should submit an application form "
+ },
+ {
+  "id": "major:hk-liquor",
+  "read": "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html",
+  "quote": "To sell liquor, a licence is required from the Liquor Licensing Board.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "15cf0be698628859",
+  "context": "orking day if all the essential licensing requirements are met. liquor licences to sell liquor, a licence is required from the liquor licensing board. staff from fehd provide executive and secretarial support to the board. licence"
+ },
+ {
+  "id": "major:hk-dutiable",
+  "read": "https://www.info.gov.hk/info/howto/dutiable-e.htm",
+  "quote": "Any person who imports, exports, stores or manufactures dutiable commodities is required to possess a relevant licence; otherwise he will be prosecuted, and the maximum penalty is a fine of $1,000,000 and imprisonment for two years.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "42c0c08735f0716b",
+  "context": "which the full duty prescribed by law has not been paid. who requires a licence any person who imports, exports, stores or manufactures dutiable commodities is required to possess a relevant licence; otherwise he will be prosecuted, and the maximum penalty is a fine of $1,000,000 and imprisonment for two years. classification of dutiable commodities licences licences come in three types: ("
+ },
+ {
+  "id": "major:mo-company",
+  "read": "https://www.ipim.gov.mo/en/investment-promotion/business-information/q-a/",
+  "quote": "IPIM will immediately forward the documents to the Commerce and Movable Property Registry to register the company, and to the Financial Services Bureau to declare the opening of the business.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "0f208119bfb69186",
+  "context": "ion procedures. after signing the documents required for company incorporation, ipim will immediately forward the documents to the commerce and movable property registry to register the company, and to the financial services bureau to declare the opening of the business. upon completion of the relevant procedures, ipim will give feedback to the inve"
+ },
+ {
+  "id": "major:mo-company:more1",
+  "read": "https://www.ipim.gov.mo/en/investment-promotion/business-information/q-a/",
+  "quote": "for some specific commercial activities (such as factories, financial companies, restaurants, clinics), the company must first obtain the corresponding authorisation/permits/licences by the competent authority before they can officially be put into operation.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "0f208119bfb69186",
+  "context": "erally does not restrict access to investment and business operations. however, for some specific commercial activities (such as factories, financial companies, restaurants, clinics), the company must first obtain the corresponding authorisation/permits/licences by the competent authority before they can officially be put into operation. in addition, the import and export activities of goods are subject to prior aut"
+ },
+ {
+  "id": "major:mo-business-tax",
+  "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
+  "quote": "30 days before the expected date of business commencement.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "27f5fef7017e66eb",
+  "context": "o holds identity document without signature shall apply in person. time needed： 30 days before the expected date of business commencement. service location and office hours application location： the \"finanças\" building"
+ },
+ {
+  "id": "major:mo-food-beverage",
+  "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
+  "quote": "License and Registration Certificate of Food and Beverage Establishments First-time Application (Applicable to license system)",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2e1d92017f2cb57f",
+  "context": "eds forms download macao sar government portal about government public services license and registration certificate of food and beverage establishments first-time application (applicable to license system) license and registration certificate of food and beverage establishments first-"
+ },
+ {
+  "id": "major:cn-registration",
+  "read": "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm",
+  "quote": "市场主体应当依照本条例办理登记。未经登记，不得以市场主体名义从事经营活动。",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "6bce43590342ff2d",
+  "context": "业及其分支机构； （三）农民专业合作社（联合社）及其分支机构； （四）个体工商户； （五）外国公司分支机构； （六）法律、行政法规规定的其他市场主体。 第三条 市场主体应当依照本条例办理登记。未经登记，不得以市场主体名义从事经营活动。法律、行政法规规定无需办理登记的除外。 市场主体登记包括设立登记、变更登记和注销登记。 第四条 市场主体登记管理应当遵循依法合规、规范统一、公开透明、便捷高效的"
+ },
+ {
+  "id": "major:cn-registration:more1",
+  "read": "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm",
+  "quote": "未经设立登记从事经营活动的，由登记机关责令改正，没收违法所得",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "6bce43590342ff2d",
+  "context": "二条 登记机关或者其上级机关认定撤销市场主体登记决定错误的，可以撤销该决定，恢复原登记状态，并通过国家企业信用信息公示系统公示。 第五章 法律责任 第四十三条 未经设立登记从事经营活动的，由登记机关责令改正，没收违法所得；拒不改正的，处1万元以上10万元以下的罚款；情节严重的，依法责令关闭停业，并处10万元以上50万元以下的罚款。 第四十四条 提交虚假材料或者采取其他欺诈手段隐"
+ },
+ {
+  "id": "major:cn-food-licence",
+  "read": "https://www.gov.cn/zhengce/2015-04/25/content_2853643.htm",
+  "quote": "从事食品生产、食品销售、餐饮服务，应当依法取得许可。",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "b8cca5a890973e7e",
+  "context": "等特殊需要明令禁止生产经营的食品； （十三）其他不符合法律、法规或者食品安全标准的食品、食品添加剂、食品相关产品。 第三十五条 国家对食品生产经营实行许可制度。从事食品生产、食品销售、餐饮服务，应当依法取得许可。但是，销售食用农产品，不需要取得许可。 县级以上地方人民政府食品药品监督管理部门应当依照《中华人民共和国行政许可法》的规定，审核申请人提交的本法第三十三条第一款"
+ },
+ {
+  "id": "major:cn-sz-portal",
+  "read": "https://amr.sz.gov.cn/xxgk/qt/ztlm/jyztdjzc/",
+  "quote": "经营主体登记注册(Shenzhen Business Entity Registration Services)",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "0bf65b0efe01a109",
+  "context": "经营主体登记注册(shenzhen business entity registration services)-深圳市市场监督管理局 请选择 开办业务办理 × 企业及其分支机构 个体工商户 外国（地区）企业常驻代表机构 外国（地区）企业在中国境内从事生产经营活动 请选择"
+ },
+ {
+  "id": "major:cn-gd-portal",
+  "read": "https://www.gdzwfw.gov.cn/",
+  "quote": "实现企业开办一表填报、一窗通取。",
+  "checked": "2026-12-02",
+  "method": "browser",
+  "found": true,
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
+ },
+ {
+  "id": "major:cn-sh-portal",
+  "read": "https://yct.sh.gov.cn/portal_yct/",
+  "quote": "您可以“一站式”申办营业执照、印章、发票、基本社会保险等开办企业业务，开办企业一个环节、一天办结、零费用。",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "bd0a98473f6e9ade",
+  "context": "anghai online business registration 全环节 · 全类型 · 全天候 开办 establishment 申办经营主体设立登记。您可以\"一站式\"申办营业执照、印章、发票、基本社会保险等开办企业业务，开办企业一个环节、一天办结、零费用。 application for registration of establishment of a market entity. you may enjoy"
+ },
+ {
+  "id": "major:mo-business-tax:more1",
+  "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
+  "quote": "Either a copy of company contract, article of association or the business registration;",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "27f5fef7017e66eb",
+  "context": "tax – m/1 – \"new registration/amendment form\" (must be submitted in duplicate); either a copy of company contract, article of association or the business registration; a copy of the identity document of all shareholders or legal representatives, o"
+ },
+ {
+  "id": "major:mo-business-tax:more2",
+  "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
+  "quote": "In case of failure to declare prior to the commencement of the business, a fine of MOP200 to MOP100,000 will be incurred;",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "27f5fef7017e66eb",
+  "context": "aff or inspectors of any public sectors, administrative authorities. penalties: in case of failure to declare prior to the commencement of the business, a fine of mop200 to mop100,000 will be incurred; in the case of any remaining unpaid taxes accompany with the commencement of th"
+ },
+ {
+  "id": "major:mo-business-tax:more3",
+  "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
+  "quote": "The registration and payment of the Business Tax will not exempt the requirement of administrative license issued from relevant government body;",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "27f5fef7017e66eb",
+  "context": "l only be started running after the settlement and payment of the business tax; the registration and payment of the business tax will not exempt the requirement of administrative license issued from relevant government body; certificate of the payment of business tax is required to be presented when the"
+ },
+ {
+  "id": "major:mo-food-beverage:more1",
+  "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
+  "quote": "Fee for first inspection and issue of license (license system): MOP 6,000",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2e1d92017f2cb57f",
+  "context": "tion\" for download. application by mail: not applicable fees online application fee for first inspection and issue of license (license system): mop 6,000 stamp duty (license system):10% of the fee for inspection and issue of license "
+ },
+ {
+  "id": "major:mo-food-beverage:more2",
+  "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
+  "quote": "the statutory time for approval is 35 working days excluding the construction period.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2e1d92017f2cb57f",
+  "context": "all the required documents that meet the standards within the specified period, the statutory time for approval is 35 working days excluding the construction period. remarks / important notes on application 1. applications are subject to the reg"
+ },
+ {
+  "id": "major:mo-food-beverage:more3",
+  "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
+  "quote": "food and beverage establishments can only be open to the public after issue of the license or registration certificate.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2e1d92017f2cb57f",
+  "context": "e change; 6. in accordance with the stipulation of article 4 of law no. 5/2026, food and beverage establishments can only be open to the public after issue of the license or registration certificate. relevant standards or requirements not applicable progress enquiry and collecti"
+ },
+ {
+  "id": "major:cn-registration:more2",
+  "read": "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm",
+  "quote": "申请办理市场主体登记，应当提交下列材料： （一）申请书； （二）申请人资格文件、自然人身份证明； （三）住所或者主要经营场所相关文件；",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "6bce43590342ff2d",
+  "context": "主体应当按照登记机关公布的经营项目分类标准办理经营范围登记。 第三章 登记规范 第十五条 市场主体实行实名登记。申请人应当配合登记机关核验身份信息。 第十六条 申请办理市场主体登记，应当提交下列材料： （一）申请书； （二）申请人资格文件、自然人身份证明； （三）住所或者主要经营场所相关文件； （四）公司、非公司企业法人、农民专业合作社（联合社）章程或者合伙企业合伙协议； （五）法律、行政法规和国务院市场监督管理部门规定提交的其他材料。 国务院市场监"
+ },
+ {
+  "id": "major:cn-registration:more3",
+  "read": "https://www.gov.cn/zhengce/content/2021-08/24/content_5632964.htm",
+  "quote": "对申请材料齐全、符合法定形式的予以确认并当场登记。不能当场登记的，应当在3个工作日内予以登记",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "6bce43590342ff2d",
+  "context": "介机构代其办理市场主体登记。受委托的自然人或者中介机构代为办理登记事宜应当遵守有关规定，不得提供虚假信息和材料。 第十九条 登记机关应当对申请材料进行形式审查。对申请材料齐全、符合法定形式的予以确认并当场登记。不能当场登记的，应当在3个工作日内予以登记；情形复杂的，经登记机关负责人批准，可以再延长3个工作日。 申请材料不齐全或者不符合法定形式的，登记机关应当一次性告知申请人需要补正的材料。 第二十条 登记申请"
+ },
+ {
+  "id": "major:cn-food-licence:more1",
+  "read": "https://www.gov.cn/gongbao/2023/issue_10606/202307/content_6894763.html",
+  "quote": "申请食品经营许可，应当提交下列材料： （一）食品经营许可申请书； （二）营业执照或者其他主体资格证明文件复印件；",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "a02943f8752b8784",
+  "context": "食品经营管理的，应当具备与其经营规模相适应的食品安全管理能力，建立健全食品安全管理制度，并按照规定配备食品安全管理人员，对其经营管理的食品安全负责。 第十三条 申请食品经营许可，应当提交下列材料： （一）食品经营许可申请书； （二）营业执照或者其他主体资格证明文件复印件； （三）与食品经营相适应的主要设备设施、经营布局、操作流程等文件； （四）食品安全自查、从业人员健康管理、进货查验记录、食品安全事故处置等保证食品安全的规章制度"
+ },
+ {
+  "id": "major:cn-food-licence:more2",
+  "read": "https://www.gov.cn/gongbao/2023/issue_10606/202307/content_6894763.html",
+  "quote": "县级以上地方市场监督管理部门应当自受理申请之日起十个工作日内作出是否准予行政许可的决定。",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "a02943f8752b8784",
+  "context": "场核查。经核查，通过现场整改能够符合条件的，应当允许现场整改；需要通过一定时限整改的，应当明确整改要求和整改时限，并经市场监督管理部门负责人同意。 第二十一条 县级以上地方市场监督管理部门应当自受理申请之日起十个工作日内作出是否准予行政许可的决定。因特殊原因需要延长期限的，经市场监督管理部门负责人批准，可以延长五个工作日，并应当将延长期限的理由告知申请人。鼓励有条件的地方市场监督管理部门优化许可工作流程，"
+ },
+ {
+  "id": "major:cn-food-licence:more3",
+  "read": "https://www.gov.cn/gongbao/2023/issue_10606/202307/content_6894763.html",
+  "quote": "食品经营许可证发证日期为许可决定作出的日期，有效期为五年。",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "a02943f8752b8784",
+  "context": "五个工作日内向申请人颁发食品经营许可证；对不符合条件的，应当作出不予许可的决定，说明理由，并告知申请人依法享有申请行政复议或者提起行政诉讼的权利。 第二十三条 食品经营许可证发证日期为许可决定作出的日期，有效期为五年。 第二十四条 县级以上地方市场监督管理部门认为食品经营许可申请涉及公共利益的重大事项，需要听证的，应当向社会公告并举行听证。 食品经营许可直接涉及申请人与他人之"
+ },
+ {
+  "id": "major:cn-bj-portal",
+  "read": "https://scjgj.beijing.gov.cn/",
+  "quote": "北京市企业服务e窗通平台",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2a59ca903a88b790",
+  "context": " × 电动自行车： 电动自行车目录管理 | 电动自行车目录管理结果公示 | 动产抵押登记 --> 更多>> 广告发布登记 | --> × 广告发布登记 --> 北京市企业服务e窗通平台 北京市市场监管局网上政务服务平台 强制检定计量器具公共服务系统 北京市经营主体登记档案查询服务平台 北京市地方标准信息查询 北京市市场监管局网上监管服务平台 "
+ },
+ {
+  "id": "major:cn-wh-amr",
+  "read": "https://scjgj.wuhan.gov.cn/bsfw/",
+  "quote": "小餐饮经营许可（核发）",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "77ea4d88bae4462d",
+  "context": "-> 质量发展 湖北精品申报 质量基础设施一站式服务平台 武食安 生产许可\">食品 生产许可(核发) 食品经营许可（新办） 食品生产加工小作坊生产许可（新办） 小餐饮经营许可（核发） 药品和 医疗器械 第三类医疗器械经营许可（核发） 麻醉药品、精神药品邮寄许可 麻醉药品、第一类精神药品运输许可 科研和教学用毒性药品购买审批 第二类精神药品零"
+ },
+ {
+  "id": "major:cn-wh-amr:more1",
+  "read": "https://scjgj.wuhan.gov.cn/bsfw/",
+  "quote": "食品经营许可（新办）",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "77ea4d88bae4462d",
+  "context": "认定 技术合同认定 技术合同认定 技术合同认定 --> --> 质量发展 湖北精品申报 质量基础设施一站式服务平台 武食安 生产许可\">食品 生产许可(核发) 食品经营许可（新办） 食品生产加工小作坊生产许可（新办） 小餐饮经营许可（核发） 药品和 医疗器械 第三类医疗器械经营许可（核发） 麻醉药品、精神药品邮寄许可 麻醉药品、第一类精神"
+ },
+ {
+  "id": "major:us-trademark",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-37?part=2&section=2.11",
+  "quote": "An applicant, registrant, or party to a proceeding whose domicile is not located within the United States or its territories must be represented by an attorney",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "edb9a06b8589547f",
+  "context": "pear at 68 fr 14337, mar. 25, 2003. § 2.11 requirement for representation. ( a) an applicant, registrant, or party to a proceeding whose domicile is not located within the united states or its territories must be represented by an attorney, as defined in § 11.1 of this chapter, who is qualified to practice under § 11."
+ },
+ {
+  "id": "major:us-trademark:more1",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-37?part=2&section=2.6",
+  "quote": "For filing an application electronically, per class $350.00",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "2117628ab2f3f137",
+  "context": "plication having a receipt date that is before february 18, 2025 $500.00 ( iii) for filing an application electronically, per class $350.00 ( iv) additional fee under § 2.22(b), per class $100.00 ( v) additional fee und"
+ },
+ {
+  "id": "major:us-incorporation",
+  "read": "https://www.sba.gov/business-guide/launch-your-business/register-your-business",
+  "quote": "you’ll probably need to register with any state where you conduct business activities",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "8117adb821564353",
+  "context": "ed liability company (llc), corporation, partnership, or nonprofit corporation, you'll probably need to register with any state where you conduct business activities. typically, you're considered to be conducting business activities in a state w"
+ },
+ {
+  "id": "major:us-incorporation:more1",
+  "read": "https://www.sba.gov/business-guide/launch-your-business/register-your-business",
+  "quote": "you’ll need a registered agent in your state before you file",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "8117adb821564353",
+  "context": "if your business is an llc, corporation, partnership, or nonprofit corporation, you'll need a registered agent in your state before you file. a registered agent receives official papers and legal documents on behalf of y"
+ },
+ {
+  "id": "major:us-de-incorporation",
+  "read": "https://corplaw.delaware.gov/forming-delaware-corporation/",
+  "quote": "Delaware law requires every legal entity to maintain a registered agent",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "b5d4eb5b0dccd28d",
+  "context": "e division accept names that contain offensive words. select a registered agent delaware law requires every legal entity to maintain a registered agent —a person or business available during regular delaware business hours to recei"
+ },
+ {
+  "id": "major:us-de-incorporation:more1",
+  "read": "https://corplaw.delaware.gov/forming-delaware-corporation/",
+  "quote": "Finally, file a Certificate of Incorporation.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "b5d4eb5b0dccd28d",
+  "context": ": choose a company name and entity type. select and contact a registered agent. finally, file a certificate of incorporation. the division of corporations offers professional customer service and expedited"
+ },
+ {
+  "id": "major:hk-company",
+  "read": "https://www.cr.gov.hk/en/faq/local-company/incorporation.htm",
+  "quote": "The application fee for incorporation of a local company having a share capital is HK$1,545.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "f5baf5f40e4097cf",
+  "context": "on fees are as follows: applicable for application delivered in electronic form the application fee for incorporation of a local company having a share capital is hk$1,545. if your application is unsuccessful, you can apply for a refund of the registra"
+ },
+ {
+  "id": "major:hk-trademark",
+  "read": "https://www.ipd.gov.hk/en/trade-marks/apply-for-a-trade-mark/how-to-apply-to-register-a-trade-mark/index.html",
+  "quote": "HK$2,000 to apply to register a trade mark in one class of goods or services; and HK$1,000 for each additional class of goods or services.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "759b43bb8aacf60c",
+  "context": "on deficiencies and irregularities of trade mark applications. application fees hk$2,000 to apply to register a trade mark in one class of goods or services; and hk$1,000 for each additional class of goods or services. payment can be made by octopus, cash, fps or cheque (payable to \"the government"
+ },
+ {
+  "id": "major:hk-trademark:more1",
+  "read": "https://www.ipd.gov.hk/en/trade-marks/apply-for-a-trade-mark/application-process/index.html",
+  "quote": "the whole application process can take as little as 6 months from receipt of application to registration.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "3bfc0abb740bf3e0",
+  "context": "re no deficiencies in the application and no objections to the trade mark, then the whole application process can take as little as 6 months from receipt of application to registration. --> expand all collapse all application process 1 application upon receipt of y"
+ },
+ {
+  "id": "major:mo-trademark",
+  "read": "https://www.gov.mo/en/services/ps-1314/ps-1314a/",
+  "quote": "if the applicant (individual or body corporate) is not a Macao SAR resident or establishment, the form should be signed by an appointed agent",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "990e7d6a40899e2a",
+  "context": "pplication may be made on behalf of an individual or a body corporate. however, if the applicant (individual or body corporate) is not a macao sar resident or establishment, the form should be signed by an appointed agent; after signing the form, recognized signature can be made at the service locati"
+ },
+ {
+  "id": "major:mo-trademark:more1",
+  "read": "https://www.gov.mo/en/services/ps-1314/ps-1314a/",
+  "quote": "Application for registration: 1 000 patacas",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "990e7d6a40899e2a",
+  "context": "y regulation\"). do you support agency services do you support dropshipping cost application for registration: 1 000 patacas opposition: 800 patacas declaration of forfeiture: 800 patacas rectification: 1"
+ },
+ {
+  "id": "major:mo-trademark:more2",
+  "read": "https://www.gov.mo/en/services/ps-1314/ps-1314a/",
+  "quote": "within 8 working days upon the application",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "990e7d6a40899e2a",
+  "context": "ception center of the economic and technological development bureau (2nd floor) within 8 working days upon the application. payment methods can be found on the \" administrative services – payment method"
+ },
+ {
+  "id": "major:cn-trademark",
+  "read": "https://www.gov.cn/zhuanti/2013-08/30/content_2624426.htm",
+  "quote": "外国人或者外国企业在中国申请商标注册和办理其他商标事宜的，应当委托依法设立的商标代理机构办理。",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "3f7b544376f7c666",
+  "context": "国签订的协议或者共同参加的国际条约办理，或者按对等原则办理。 第十八条 申请商标注册或者办理其他商标事宜，可以自行办理，也可以委托依法设立的商标代理机构办理。 外国人或者外国企业在中国申请商标注册和办理其他商标事宜的，应当委托依法设立的商标代理机构办理。 第十九条 商标代理机构应当遵循诚实信用原则，遵守法律、行政法规，按照被代理人的委托办理商标注册申请或者其他商标事宜；对在代理过程中知悉的被代理人的商业秘密，负"
+ },
+ {
+  "id": "major:cn-trademark:more1",
+  "read": "https://www.cnipa.gov.cn/art/2026/6/26/art_3685_206939.html",
+  "quote": "本法自2027年1月1日起施行",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "098d41c6385eddbe",
+  "context": "五条 违反本法规定，构成犯罪的，依法追究刑事责任。 第九章 附 则 第八十六条 申请商标注册和办理其他商标事宜的，应当缴纳费用，具体收费标准另定。 第八十七条 本法自2027年1月1日起施行。 本法施行前已经注册的商标继续有效。 end--> end-->"
+ },
+ {
+  "id": "major:cn-trademark:more2",
+  "read": "https://www.cnipa.gov.cn/art/2026/6/26/art_3685_206939.html",
+  "quote": "在中国没有经常居所或者营业所的外国人、外国企业或者外国其他组织在中国申请商标注册和办理其他商标事宜的，应当委托依法设立的商标代理机构办理",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "098d41c6385eddbe",
+  "context": "理。 第十一条 外国人、外国企业或者外国其他组织在中国申请商标注册的，应当按其所属国和中华人民共和国签订的协议或者共同参加的国际条约办理，或者按对等原则办理。 在中国没有经常居所或者营业所的外国人、外国企业或者外国其他组织在中国申请商标注册和办理其他商标事宜的，应当委托依法设立的商标代理机构办理。 第十二条 商标国际注册遵循中华人民共和国缔结或者参加的有关国际条约确立的制度，具体办法由国务院规定。 第十三条 国务院商标管理部门加强信息化、智能化商标公共"
+ },
+ {
+  "id": "major:gb-trademark",
+  "read": "https://www.gov.uk/how-to-register-a-trade-mark/apply",
+  "quote": "Registering a trade mark costs at least £205.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "aecca60a2135de16",
+  "context": "ust renew your trade mark every 10 years for it to stay in force. what it costs registering a trade mark costs at least £205. it will usually cost more depending on your circumstances, for example how many"
+ },
+ {
+  "id": "major:gb-company",
+  "read": "https://www.gov.uk/limited-company-formation/register-your-company",
+  "quote": "It costs £100 and can be paid by debit or credit card.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "54ef23c60e07c78a",
+  "context": " the company legally exists and shows the company number and date of formation. it costs £100 and can be paid by debit or credit card. your company is usually registered within 24 hours. you can also use this servi"
+ },
+ {
+  "id": "major:gb-company:more1",
+  "read": "https://www.gov.uk/limited-company-formation/register-your-company",
+  "quote": "Your company is usually registered within 24 hours.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "54ef23c60e07c78a",
+  "context": "r and date of formation. it costs £100 and can be paid by debit or credit card. your company is usually registered within 24 hours. you can also use this service to: register for paye to tell hmrc you're employi"
+ },
+ {
+  "id": "major:ca-trademark",
+  "read": "https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en/trademarks/fees-trademarks",
+  "quote": "For the first class of goods or services to which the application relates 2026 fee: $491.06",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "6d0446f5e8960401",
+  "context": "ark, if the application and the fee are submitted online through cipo's website for the first class of goods or services to which the application relates 2026 fee: $491.06 2027 fee: $499.41 for each additional class of goods or services to which the a"
+ },
+ {
+  "id": "major:ca-incorporation",
+  "read": "https://ised-isde.canada.ca/site/corporations-canada/en/services-fees-and-processing-times",
+  "quote": "It will cost $200 and will take 1 day.",
+  "checked": "2026-12-02",
+  "method": "curl",
+  "found": true,
+  "sha256": "7e582d1f472ebea2",
+  "context": "orporations business corporations online (if you are a registered intermediary) it will cost $200 and will take 1 day. add $100 for express service in 4 hours. how to file: go to online filing centr"
  }
 ]
