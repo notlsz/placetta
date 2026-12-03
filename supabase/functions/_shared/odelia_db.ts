@@ -5,6 +5,7 @@ import { BLOCKED_BY_STOP, type Channel, type Env, type Lang, randomCode, sendSms
 import { routeFor, takesIMessage } from "./deliver.ts";
 import { WA_WINDOW_CLOSED, waTemplate, waTemplateReady, waText, waWindowOpen, whatsappReady } from "./whatsapp.ts";
 import { LINQ_LINE_RESTRICTED, LINQ_OPTED_OUT, LINQ_TEXT_FIRST, linqLines, linqReady, linqSend, pickLine } from "./linq.ts";
+import { storageName } from "../../../src/storageKey.ts";
 
 export type Link = {
   user_id: string; number: string; verified_at: string | null; texts_on: boolean; calls_on: boolean; quiet_start: string; quiet_end: string;
@@ -175,7 +176,7 @@ export async function storeDocs(admin: SupabaseClient, ws: string, uid: string, 
   for (const f of files.slice(0, 5)) {
     if (!DOC_TYPES[f.mime] || !f.bytes.length || f.bytes.length > DOC_MAX) continue;
     try {
-      const path = `${ws}/${o.folder}/${crypto.randomUUID()}/${f.name.replace(/\s+/g, "-").replace(/[^\w.\-\u3400-\u9fff]+/g, "_").slice(0, 120)}`;
+      const path = `${ws}/${o.folder}/${crypto.randomUUID()}/${storageName(f.name)}`;
       const up = await admin.storage.from("documents").upload(path, new Blob([f.bytes as BlobPart], { type: f.mime }), { contentType: f.mime, upsert: false });
       if (up.error) continue;
       const { error } = await admin.from("documents").insert({ workspace_id: ws, name: f.name, path, size: f.bytes.length, mime: f.mime, source: "customer", uploaded_by: uid });

@@ -207,6 +207,9 @@ async function storage(req: Request, path: string): Promise<Response> {
   if ((m = /^\/object\/(?:authenticated\/)?([^/]+)\/(.+)$/.exec(path))) {
     const key = `${m[1]}/${decodeURIComponent(m[2])}`;
     if (req.method === "POST" || req.method === "PUT") {
+      // Supabase Storage's own rule for a key (storage-api, isValidKey): ASCII only. The real bucket answered "Invalid
+      // key" to a file named in Chinese while this one took anything, so no test could see it (2026-12-03).
+      if (!/^(\w|\/|!|-|\.|\*|'|\(|\)| |&|\$|@|=|;|:|\+|,|\?)*$/.test(key) || /[^\x00-\x7f]/.test(key)) return Response.json({ statusCode: "400", error: "InvalidKey", message: `Invalid key: ${decodeURIComponent(m[2])}` }, { status: 400 });
       if (files.has(key) && req.headers.get("x-upsert") !== "true") return Response.json({ statusCode: "409", error: "Duplicate", message: "The resource already exists" }, { status: 400 });
       let bytes = new Uint8Array(await req.arrayBuffer()), type = req.headers.get("content-type") ?? "application/octet-stream";
       if (type.startsWith("multipart/form-data")) {

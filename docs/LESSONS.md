@@ -1421,6 +1421,36 @@ with it (headings, calls to action, word count and height, pulled from the page,
 cut a section that answers an objection to make a page shorter. The landing now answers in the hero from the guides'
 own files, and `npm run test:seo` holds the plan window, the ready plans and the commitments on both pages.
 
+## 2026-12-03: No file could be read on Business facts, and a file named in Chinese could not be uploaded
+
+**What happened.** The founder dropped `Placetta-客户介绍-v101.pdf` on Business facts and was told it had "no words I
+could read (a scan or a photo). Add it under Documents". Under Documents the upload failed with a toast that read
+"Invalid key: <workspace id>/<uuid>/Placetta-客户介绍-v101.pdf". Three separate faults:
+
+1. `pdfText` (src/forms/render.ts) closed the document with `doc.destroy()`. pdf.js 6 has no such call (a document is
+   closed through its loading task), so it threw after the words had been read, on every PDF. The page caught the
+   error and called every PDF a scan.
+2. A Chinese PDF that names a standard character map (reportlab, older Office and WPS, many government forms) has no
+   words for pdf.js without the map files, and the build shipped none.
+3. Supabase Storage takes ASCII only in a key. `safeName` kept Chinese characters on purpose, in the browser and in
+   three server functions (chat, email and text attachments), so any file named in Chinese was refused.
+
+**Why.** A `catch {}` turned a broken reader into a friendly sentence, so nothing looked broken; the only tests of
+`pdfText` ran pdf.js directly in Node, never the function, and never in a browser. The e2e storage took any key, so a
+key the real bucket refuses passed every test. And nobody had uploaded a file with a Chinese name, in a product built
+for Chinese brands.
+
+**Rules.**
+- A `catch` that changes what the person is told logs what it caught. "It's a scan" is a claim; make it only when
+  the reader ran and found nothing.
+- A name a person typed or a file carried never goes into a storage key, a URL path or a header as it is. One
+  function makes the key (`src/storageKey.ts`); the name people see stays in the row.
+- A stand-in for a service refuses what the service refuses (the e2e bucket now applies Storage's key rule).
+- Every place a file comes in is tested with a file named and written in Chinese, in a real browser
+  (`npm run test:crash` drops one on Business facts).
+- When a page can't do something with what the person gave it, it does the next thing itself (the file goes to
+  Documents) and says so. It never sends the person to another screen to do it.
+
 ## 2026-12-03: Rules nobody had written down, and the three that were false
 
 **What happened.** Asked to find the implicit invariants, I wrote down what the library assumes about itself and
