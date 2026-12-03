@@ -26,7 +26,8 @@ export function RenewalRunway() {
           if (!xs.length) return null;
           return (
             <div key={String(ln.lane)} className={"rw-lane ln-" + ln.lane}>
-              <h3>{b(ln.label)}<span>{xs.length}</span></h3>
+              {/* said to a screen reader; on screen every renewal is a dated row, so the lane is the date itself */}
+              <h3 className="vh">{b(ln.label)}<span>{xs.length}</span></h3>
               <ul>
                 {xs.map(x => (
                   <li key={x.id}>
