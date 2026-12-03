@@ -1323,6 +1323,34 @@ own reading of the line and its own choice of what to offer first.
 - One reading of a line. The first screen takes what the business is from the same reader a first text uses.
 - The first thing Home offers Odelia to do is something she can take: never the owner's own step.
 
+## 2026-12-03: Too many pushes in a day, and Vercel stopped deploying
+
+**What happened.** The sixth dashboard pass passed CI and never went live: Vercel answered "Deployment rate limited,
+retry in 24 hours". Through the day I had pushed each pass to `main` and, every time, to the branch
+`home/one-step-at-a-time` as well. Each push to `main` is a production build and each push to the branch is a preview
+build, so every pass cost two, on top of the builds another session was triggering.
+
+**Why.** I treated a push as free. On the plan the project is on, builds per day are counted.
+
+**Rule.** One push to `main` per finished pass, after the checks, and no second push of the same commit to a side
+branch. Fix-ups that are not needed live (docs, a table's blank line) wait for the next pass's push. After a push,
+read the Vercel status as well as CI; "failure" with a rate limit means the site is still the previous commit, so
+say so and retry after the window.
+
+## 2026-12-03: A country she didn't know was answered as the country the business is in
+
+**What happened.** Asked for "a work visa for an engineer in Kazakhstan" by a business in San Jose, the visa library
+answered with the H-1B, the L-1 and the rest of the United States' routes. The same for Taiwan. The library only knew
+the names of countries it had filings or routes for; any other name was no place at all, so the question "named no
+country" and fell back to the business's own. I found it by asking the library ten questions before changing it.
+
+**Why.** The fallback was written for a question with no place in it ("which visa do I need?"). Nothing told a
+question with no place apart from a question with a place the library couldn't read. The property that guarded this
+("a country with no verified route is never answered") only tried countries the library already knew.
+
+**Rule.** A fallback applies only when the input truly lacks the thing, never when the thing was there and couldn't
+be read. Name the whole domain (every country, not the ones we cover), and test with members we don't cover.
+
 ## 2026-12-03: a register the business keeps was put up as "Approve & file"
 
 **What happened.** With the full Hong Kong library in, the walk's Hong Kong restaurant failed: "Keep a significant

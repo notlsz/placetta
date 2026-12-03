@@ -57,5 +57,6 @@ In: mainland brands stepping out, foreign brands stepping into the Greater Bay A
 
 ## Log
 
+- 2026-12-03: Odelia's side for Hong Kong. Visas: the ASMTP is in for Mainland residents ([immd.gov.hk](https://www.immd.gov.hk/eng/services/visas/ASMTP.html)), and the GEP is no longer offered to them (its own page excludes them). Licences: the employer's two steps are in the registry, MPF enrolment ([mpfa.org.hk](https://www.mpfa.org.hk/en/mpf-system/enrolment-and-termination/employers-enrolment-for-employees)) and employees' compensation insurance ([Labour Department](https://www.labour.gov.hk/eng/public/ecd/pco360.pdf)). Still missing from a Hong Kong plan: signboard and building works, the liquor licence. See docs/VISAS.md and docs/COVERAGE.md.
 - 2026-12-03: an account can now start in Hong Kong from the first screen or a first text ("Opening a restaurant in Hong Kong", "我想在香港開火鍋店"), and the nightly walk holds one. The plan is the three steps the registry already had (incorporation, business registration, the restaurant licence); the restaurant licence is handed in at FEHD by the owner. Still out of the plan: the food factory, bakery and liquor licences the licence library quotes (docs/FLOW-RUNS.md, open work).
 - 2026-12-03: file created for the founder's build-out (REVENUE.md section 5.4). Facts marked † are unverified.

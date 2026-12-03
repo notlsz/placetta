@@ -6,6 +6,7 @@ import { COUNTRIES, worldPlaces } from "../forms/world";
 import { proofCurrent } from "../plan/ask";
 import type { Cite } from "../sources";
 import { ADVISER_RULES, VISAS, type VisaProof, type VisaRoute } from "./routes";
+import { WORLD_COUNTRIES } from "./countries";
 
 /** Countries the forms library doesn't name (it has no filings there yet) but a visa route here covers. */
 const MORE_COUNTRIES: { code: string; en: string; zh: string; names: RegExp }[] = [
@@ -17,12 +18,14 @@ const MORE_COUNTRIES: { code: string; en: string; zh: string; names: RegExp }[] 
   { code: "SI", en: "Slovenia", zh: "斯洛文尼亚", names: /\bslovenia\b|斯洛文尼亚/i },
   { code: "IN", en: "India", zh: "印度", names: /\bindia\b|印度(?!尼西亚)/i },
 ];
+/** How many entries at the head of WORLD_COUNTRIES are the longer names (through North Macedonia). */
+const LONGER = WORLD_COUNTRIES.findIndex(c => c.code === "MK") + 1;
 const US_NAMES = /\b(u\.?s\.?a?\.?|united states|america|stateside)\b|美国/i;
 export const visaCountryName = (code: string): Bi => {
   if (code === "US") return B("the United States", "美国");
-  const c = COUNTRIES.find(x => x.code === code) ?? MORE_COUNTRIES.find(x => x.code === code);
+  const c = COUNTRIES.find(x => x.code === code) ?? MORE_COUNTRIES.find(x => x.code === code) ?? WORLD_COUNTRIES.find(x => x.code === code);
   if (!c) return B(code, code);
-  return B(/^(United Kingdom|Netherlands|Philippines|United Arab Emirates)$/.test(c.en) ? `the ${c.en}` : c.en, c.zh);
+  return B(/^(United Kingdom|Netherlands|Philippines|United Arab Emirates|Bahamas|Maldives|Gambia|Seychelles|Comoros|Solomon Islands|Marshall Islands|Dominican Republic|Central African Republic|Democratic Republic of the Congo|Republic of the Congo)$/.test(c.en) ? `the ${c.en}` : c.en, c.zh);
 };
 
 /** The country a place is in: a country's name, one of the library's cities, or a US address. */
@@ -31,10 +34,17 @@ export function countryOf(place: string): string | undefined {
   if (!t) return undefined;
   const extra = MORE_COUNTRIES.find(c => c.names.test(t));
   if (extra) return extra.code;
+  // a name that holds another country's name ("North Korea", "South Sudan") is read before the shorter one
+  const longer = WORLD_COUNTRIES.slice(0, LONGER).find(c => c.names.test(t));
+  if (longer) return longer.code;
   const p = worldPlaces(t);
   if (p.country) return p.country.code;
   if (p.city) return p.city.country;
-  if (US_NAMES.test(t) || p.codes.length) return "US";   // a US state's name or postal code is a US place
+  if (US_NAMES.test(t)) return "US";
+  // every other country a person can name (src/visas/countries.ts): understood as itself, never as the business's own
+  const named = WORLD_COUNTRIES.find(c => c.names.test(t));
+  if (named) return named.code;
+  if (p.codes.length) return "US";                        // a US state's name or postal code is a US place
   return undefined;
 }
 
@@ -45,8 +55,19 @@ const DEMONYMS: [RegExp, string][] = [
   [/\bsingaporean\b|新加坡(籍|公民|人)/i, "SG"], [/\bgerman\b|德国(籍|公民|人)/i, "DE"], [/\bfrench\b|法国(籍|公民|人)/i, "FR"], [/\bamerican\b|美国(籍|公民|人)/i, "US"],
   [/\bbrazilian\b|巴西(籍|公民|人)/i, "BR"], [/\bfilipin[oa]\b|菲律宾(籍|公民|人)/i, "PH"], [/\bvietnamese\b|越南(籍|公民|人)/i, "VN"], [/\bmalaysian\b|马来西亚(籍|公民|人)/i, "MY"],
 ];
+/** Residents of Hong Kong, Macau, Taiwan and the mainland, as people write them. */
+const RESIDENTS: [RegExp, string][] = [
+  [/\bhong\s*kong(?:er|\s+(?:permanent\s+)?residents?|\s+(?:id|passport)\s+holders?)\b|香港(永久性?)?(居民|人|籍|身份证持有人)|港人/i, "HK"],
+  [/\bmaca[uo]\s+(?:permanent\s+)?residents?\b|澳[门門](永久性?)?(居民|人)/i, "MAC"],
+  [/\btaiwan(?:ese|\s+residents?)\b|台[湾灣](居民|人|籍|同胞)/i, "TW"],
+  [/\bmainland(?:er|\s+(?:chinese|residents?|engineers?|employees?|workers?|talents?|staff|professionals?|hires?|candidates?|graduates?|chefs?|cooks?|managers?))\b|(内地|大陆)(居民|人|员工|人才)/i, "CN"],
+];
 /** The nationality a question names, and the question with those words taken out (what's left names where they'll work). */
 export function nationalityIn(text: string): { code?: string; rest: string } {
+  // "a Hong Kong resident to work in Shanghai": the place before "resident" is who they are, not where they will work
+  for (const [re, code] of RESIDENTS) if (re.test(text)) return { code, rest: text.replace(re, " ") };
+  const res = /\b([A-Z][A-Za-z .'-]{2,30}?)\s+(?:permanent\s+)?(?:residents?|citizens?|nationals?|passport(?:\s+holders?)?)\b/.exec(text);
+  if (res) { const code = countryOf(res[1]); if (code) return { code, rest: text.replace(res[0], " ") }; }
   for (const [re, code] of DEMONYMS) if (re.test(text)) return { code, rest: text.replace(re, " ") };
   const m = /\b(?:from|citizens? of|nationals? of|passport from)\s+([A-Za-z][A-Za-z .'-]{2,30}?)(?=\s+(?:to|who|and|for|in|at|working|work)\b|[,.?!]|$)/i.exec(text) ?? /来自([一-鿿]{2,6}?)(?:的|，|,|$)/.exec(text);
   if (m) { const code = countryOf(m[1]); if (code) return { code, rest: text.replace(m[0], " ") }; }
@@ -70,6 +91,7 @@ export function visaRoutes(o: { to: string; from?: string; today: string; purpos
     if ((v.kind === "visit") !== visit) continue;
     if (v.country !== o.to && !v.countries?.includes(o.to)) continue;
     if (v.only && o.from && !v.only.nationals.includes(o.from)) continue;
+    if (v.notFor && o.from && v.notFor.includes(o.from)) continue;
     const seen = current(v.proof, o.today);
     if (!seen) continue;                                            // its own sentence isn't current: say nothing of it
     const facts = (v.more ?? []).flatMap(m => { const d = current(m.proof, o.today); return d ? [{ says: m.text, source: m.proof.read, quote: m.proof.quote, seen: d }] : []; });
@@ -100,6 +122,24 @@ export function caseSteps(x: VisaOption, to: string, today: string): { steps: st
     ...(h.by === "partner" ? ["Send the packet to the licensed immigration partner for advice and filing (after the person approves the handoff)"] : ["Put the application up for the person's approval; the employer or the worker files it"]),
     "Record the receipt, then the decision, and put the permit's end date on Deadlines"];
   return { steps, done: ["The route is confirmed against its source", "Every document on the source's list is on file", h.by === "partner" ? "The partner has the packet" : "The person approved the application", "The decision and the end date are recorded"], handled_by: h.by, ...(h.by === "partner" ? { partner: IMMIGRATION_PARTNER } : {}) };
+}
+
+/** A case in a country the library holds no verified route for (2026-12-03). She does not stop there: she reads the
+ *  government's own pages now, quotes what they say, and runs the case as a job like any other. Nothing here states a
+ *  route; the first step is to find one at the source. */
+export function openCase(to: string, purpose: Purpose): { steps: string[]; done: string[]; handled_by: "prepare"; how: string } {
+  const name = visaCountryName(to).en, visit = purpose === "visit";
+  return {
+    how: `Placetta's library has no verified ${visit ? "visitor" : "work"} route for ${name} yet. When this session has web research tools, look it up now on the government's own pages only (the immigration authority, the labour or interior ministry, the foreign ministry, or the law on the official legislation site), never a law firm's or an agency's summary. Quote the sentence that states the route and link the page. Say plainly that you read it today and that it is not yet in the library's nightly re-read. Without research tools, or if no official page can be read, say so and name the authority to ask; state nothing from memory.`,
+    steps: [`Find the ${visit ? "visitor" : "work"} route for ${name} on the government's own page and quote the sentence that states it, with its link`,
+      visit ? "Check on that source whether this passport needs the visa at all" : "Read on that source what the employer must do first (a permit, a sponsorship, a quota, a labour test) and who files",
+      "Check on that source whether only a licensed person may advise or file there; if so, say it and offer a licensed partner (no firm is named yet)",
+      "Collect the documents that source lists from the company and the employee; passport and ID numbers are written by the person, never typed into chat",
+      "Put the application up for the person's approval; the employer or the worker files it",
+      "Record the receipt, then the decision, and put the permit's end date on Deadlines"],
+    done: ["The route is quoted from a government page, with its link and today's date", "Every document on the source's list is on file", "The person approved the application", "The decision and the end date are recorded"],
+    handled_by: "prepare",
+  };
 }
 
 /** Every country with at least one work route in the library (whether or not its sentence is current today). */
