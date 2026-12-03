@@ -131,6 +131,5 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | Under the bar with the gaps named: fix them in the same pass, don't ask | None: about how work is done. The home and licenses checks it led to are in `npm run test:home` ("one step on screen", "your turn first") |
 | "Who may represent" is not "who may file": quote the agency on self-filing | None: about how a claim is checked. The visa desk it unblocked is held by `npm run test:home` (every Job says what waits for a yes) |
 | A renewal rule read on an agency's page carries the sentence that states it, and stays only while that sentence is seen there | `npm run test:lessons`: "renewal rule: one read on the agency's page carries its sentence, seen at its source within the proof window, and can be watched"; the nightly re-read (`renews:` rows) |
-
 | A component's stylesheet never lays out a bare class that styles.css already lays out | `npm run test:home` ("no component sheet lays out a bare class styles.css lays out"; it failed on `.ck`, `.ts-qr`, `.ts-form` and `.q-row` before the fix) |
 | A redesign changes composition before paint, and is scored from the screenshot | `npm run test:home` ("greeting, then the one step, then what she is on", "one filled button on Home") holds Home's order; the rest is how the work is judged |
