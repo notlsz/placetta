@@ -50,8 +50,10 @@ export function LeadsPage() {
   };
   const saveWon = (l: Lead) => { const v = Number(worth.replace(/[^\d.]/g, "")); if (!(v > 0)) return; move(l, "won", v); setWinning(null); setWorth(""); };
 
-  const find = B("Find customers for my business. Work out who meets my buyer right before they buy, find the best ten with the reason each is worth a message now, save them to Leads and draft the first messages for my approval.",
-    "为我的业务寻找客户。先梳理谁在顾客下单前最先接触到他们，找出最值得联系的十家并说明现在联系的理由，保存到客户线索，并起草第一封消息等我批准。");
+  // the first messages are drafted on the next tap (Do today): an address she read on a page in the same request
+  // can't be written to yet (src/security/policy.ts, recipients), so asking for both at once got every draft refused
+  const find = B("Find customers for my business. Work out who meets my buyer right before they buy, find the best ten with the reason each is worth a message now, save them to Leads and tell me which three to write to first.",
+    "为我的业务寻找客户。先梳理谁在顾客下单前最先接触到他们，找出最值得联系的十家并说明现在联系的理由，保存到客户线索，并告诉我最该先联系哪三家。");
 
   if (!rows.length) {
     return (
@@ -105,7 +107,7 @@ export function LeadsPage() {
 
       <div className="ld-head">
         <h2 className="ld-h">{zh ? "全部线索" : "All leads"}</h2>
-        <button type="button" className="lnk" disabled={busy} onClick={() => hand(B("Find ten more customers for my business, starting with the kind of lead that has sold best so far. Save them to Leads and draft the first messages for my approval.", "再为我的业务找十个客户，先从目前成交最好的那一类开始。保存到客户线索，并起草第一封消息等我批准。"))}>{zh ? "再找十条" : "Find ten more"}<I.chevR /></button>
+        <button type="button" className="lnk" disabled={busy} onClick={() => hand(B("Find ten more customers for my business, starting with the kind of lead that has sold best so far. Save them to Leads and tell me which three to write to first.", "再为我的业务找十个客户，先从目前成交最好的那一类开始。保存到客户线索，并告诉我最该先联系哪三家。"))}>{zh ? "再找十条" : "Find ten more"}<I.chevR /></button>
       </div>
       <ul className="ld-list">
         {shown.map(({ lead: l, stage }) => (
