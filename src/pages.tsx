@@ -530,10 +530,13 @@ export function Overview() {
       {CLASSIC_HOME && !firstRun && (landing || n > 0) && <OpeningCard inline landing={landing} est={est} n={n} approved={approved} agency={agency} />}
       {CLASSIC_HOME && !firstRun && <Brief renewals={renewalsSoon} replies={replies} withAgency={withAgency.length} />}
 
-      {rest.length > 0 && (
+      {/* one thing at a time (Dec 3, the founder: "only give them one thing to do at a time"): the classic Home lists what
+          comes after the card; the simple Home says only how many are left, that they come one by one, and that Odelia
+          does the rest. The full list stays a tap away on Licenses. */}
+      {CLASSIC_HOME && rest.length > 0 && (
         <section className="sec hm-needs">
           <div className="sec-h">
-            <h2>{CLASSIC_HOME ? <>{zh ? "等您处理" : "Waiting on you"}<em>{ordered.length}</em></> : zh ? "接下来" : "After that"}</h2>
+            <h2>{zh ? "等您处理" : "Waiting on you"}<em>{ordered.length}</em></h2>
             {mineCtl}
           </div>
           {all && !mine && <BatchApprove />}
@@ -543,6 +546,15 @@ export function Overview() {
           {rest.length > 3 && <button type="button" className="lnk more" onClick={() => setAll(!all)}>{all ? (zh ? "收起" : "Show fewer") : (zh ? `查看全部 ${rest.length} 项` : `See all ${rest.length}`)}</button>}
           </div>
         </section>
+      )}
+      {!CLASSIC_HOME && top && (
+        <p className="hm-after" data-after={rest.length}>
+          <I.check />
+          <span>{rest.length > 0
+            ? (zh ? `之后还有 ${rest.length} 步，一次一步。其余的事 Odelia 都在办。` : `${rest.length} more after this, one at a time. Odelia is doing everything else.`)
+            : (zh ? "这是最后一步。其余的事 Odelia 都在办。" : "This is the last one. Odelia is doing everything else.")}
+            {rest.length > 0 && <>{" "}<button type="button" className="lnk quiet" onClick={() => go("permits")}>{zh ? "查看全部" : "See the full list"}</button></>}</span>
+        </p>
       )}
 
       {CLASSIC_HOME && firstRun && <FirstRunMore />}
@@ -555,7 +567,6 @@ export function Overview() {
             <span className="hm-odelia-tx">{workN > 0 ? (zh ? `Odelia 正在处理 ${workN} 件事` : `Odelia is working on ${workN} thing${workN === 1 ? "" : "s"}`) : busy && live ? `${b(taskVerb(live.state))}…` : zh ? "Odelia 随时待命" : "Odelia is ready when you are"}</span>
             <I.chevR />
           </button>}
-          <HomeIdeas />
         </>
       )}
       {CLASSIC_HOME && <>
@@ -675,7 +686,7 @@ function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need
   const first = (me?.name ?? "").trim().split(/\s+/)[0];
   const biz = first || b(ws.business);
   const hi = zh ? `${hr < 12 ? "早上好" : hr < 18 ? "下午好" : "晚上好"}${biz ? `，${biz}` : ""}。` : `${hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"}${biz ? `, ${biz}` : ""}.`;
-  const head = firstRun ? b(headLine(f)) : need ? (zh ? `有 ${need} 件事需要您。` : `${need} thing${need === 1 ? " needs" : "s need"} you.`) : zh ? "今天没有需要您处理的事。" : "Nothing needs you today.";
+  const head = firstRun ? b(headLine(f)) : need ? (zh ? (need === 1 ? "有 1 件事需要您。" : `有 ${need} 件事需要您，先做这一件。`) : need === 1 ? "1 thing needs you." : `${need} things need you. Start with this one.`) : zh ? "今天没有需要您处理的事。" : "Nothing needs you today.";
   const split = firstRun ? splitLine(f) : null;
   const sub = [landing ? (zh ? `预计 ${fmtDay(landing, lang, true)} 前后开业` : `Opening around ${fmtDay(landing, lang, true)}`) : "",
     (zh ? `${n} 项执照已办好 ${approved} 项` : `${approved} of ${n} license${n === 1 ? "" : "s"} approved`) + (agency ? (zh ? `，${agency} 项在机构审批中` : `, ${agency} with the agency`) : "")].filter(Boolean).join(zh ? "，" : ". ") + (zh ? "。" : ".");
@@ -695,7 +706,7 @@ function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need
 }
 
 /** Ideas to ask Odelia, the way Muse's Ideas and Instinct's example tasks show what an agent can do: one tap asks. */
-function HomeIdeas() {
+export function HomeIdeas() {
   const { b, lang, ask, busy, ws } = useApp();
   // what she can take on, from the records (src/ideas.ts); the plain questions only when there's nothing to offer
   const offers = useMemo(() => ideasOf(ws, nowIso().slice(0, 10)), [ws]);

@@ -855,3 +855,11 @@
   .hm-now-pop li b:empty { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hm-now-line, .hm-now-pop { animation: none; } }
+
+/* One thing at a time (Dec 3): under the one step, a single quiet line says how many are left and that Odelia does the
+   rest. Icon, words and link share one center line. */
+.hm-after { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; padding: 0 4px; font-size: 14px; line-height: 20px; color: var(--ink2); }
+/* a line that can wrap: the icon sits on the first line's center (20px line, 16px icon) */
+.hm-after > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--ink3); }
+.hm-after > span { flex: 1; min-width: 0; }
+.hm-after .lnk { font-size: 14px; line-height: 20px; vertical-align: baseline; }

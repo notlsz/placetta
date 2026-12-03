@@ -45,7 +45,10 @@ function homeNextTests(ok: Ok) {
     const h = render(SAMPLE_WS, lang);
     ok(count(h, PRIMARY) === 1, `${lang}: the sample shows exactly one primary "Do this next" button`, count(h, PRIMARY));
     ok(count(h, /data-do-next=/g) === 1 && !h.includes("hm-calm"), `${lang}: one "Do this next" card, no calm state`);
-    ok(h.includes(lang === "en" ? "Do this next" : "下一步") && h.includes(lang === "en" ? "After that" : "接下来"), `${lang}: the card and Waiting on you are labeled`);
+    ok(h.includes(lang === "en" ? "Do this next" : "下一步"), `${lang}: the card is labeled`);
+    // one thing at a time (Dec 3): no list after the card, only a line with how many are left and that Odelia does the rest
+    ok(!h.includes("hm-needs") && count(h, /class="hm-after"/g) === 1 && h.includes(lang === "en" ? "Odelia is doing everything else." : "其余的事 Odelia 都在办。"), `${lang}: one step on screen, the rest counted in one line`);
+    ok(!h.includes("hm-ideas"), `${lang}: no ideas competing with the one step`);
     ok(!/[·•]/.test(words(h)), `${lang}: no bullet or dot separators`);
     ok(!/(^|[^\d.,:$])0\d/.test(words(h)), `${lang}: no leading zeros`);
   }
