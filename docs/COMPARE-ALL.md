@@ -486,3 +486,63 @@ first screen, at every width. When she is on several things the line takes turns
 changes with it; nothing below moves. The old line under the list ("Odelia is working on 5 things") is gone. Not
 copied: watching her computer from Home (it stays in Work, behind Details), and a new workspace still reads only the
 greeting, because nothing has happened in it yet.
+
+### The dashboard, one step at a time (Dec 3, second pass)
+
+The founder: "the customer shouldn't have to think where should I go, what is xyz; only give them one thing to do at a
+time", then "keep going until it reaches a 9 like Anthropic and OpenAI and Grok Bot". Seen on screen at 375, 768 and
+1280 in English and Chinese; `fit-check --align` found nothing on Home or on any Licenses tab.
+
+| Change | Copied from | Where |
+|---|---|---|
+| Home shows one step: the card, then one line ("4 more after this, one at a time. Odelia is doing everything else.") | Duet messages one thing at a time; Instinct has one call to action | src/pages.tsx Overview |
+| The step's title is the biggest line; the headline above it steps down | Craft note above: two lines competed | src/home-simple.css `.has-next` |
+| No list of later steps, no ideas row, no starter chips on Home | Superhuman's and Instinct's short page | src/pages.tsx, src/App.tsx |
+| Licenses is one list grouped by whose turn it is (you, Odelia, the agency, not started, approved); Open and Filed are no longer two tabs | Grok Bot's states on each Bot (Working, Idle, Scheduled, Solved) | src/pages.tsx Permits, WHO |
+| The sidebar is the places only: Home, Licenses, Stores (two stores or more), Odelia, Search; no More group on a desktop | Muse's five, Grok Bot's list | src/App.tsx SIDE_MORE |
+| A phone's Home gives the promise line's room to the step | Phone note above | src/home-simple.css |
+
+Rescored, without "Proven in use" (still 2: no real customer has filed): Clear in 5 s 9.5, One next action 9.5, Live
+status 9, Checking her work 9, Approval 9, Phone 8, Craft 9. Average **9.0** (was 8.6), beside Duet's 8.3 and Grok
+Bot's 7.7 on the same columns. What holds it under 9.5: approval is still a tap into a sheet (Duet swipes), and a new
+workspace's card title can run to three lines on a phone.
+
+## 6. Roles: how each one designs its agents, and what that says enterprises buy (Dec 3)
+
+Read on 2026-12-03: [grok.com/product/bot](https://grok.com/product/bot), [alven.ai](https://alven.ai/),
+[OpenAI's Dots announcement](https://openai.com/index/introducing-dots/), reporting on Claude Duet and Cowork
+([TechRepublic](https://www.techrepublic.com/article/news-anthropic-claude-duet-ai-agent-business-automation/),
+[9to5Mac](https://9to5mac.com/?p=1047443)) and on Instinct ([Sacra](https://sacra.com/c/instinct/)). Vendor numbers
+are their own claims.
+
+| Who | The roles they ship | How a role is designed | What it tells us enterprises pay for |
+|---|---|---|---|
+| Grok Bot | Marketplace: Sales Outbound, Talent Scout, Paid Media, Expense Manager, Bug Reproduction, Chief of Staff. Scenes: Support, Invoice, AP, Payment, Quote, Weekly Reporting | Named for the job, not a persona. A state on every Bot (Working, Thinking, Idle, Scheduled, Solved). Its own cloud computer; the owner signs in, the Bot never holds passwords. The owner picks which actions need a yes (send, spend, delete, publish). Shown once, repeats. Hands work to other Bots in view of the team | Back-office paperwork with a check in it (invoice against PO), anything with a renewal or a follow-up, weekly reporting, outbound. Its three proof numbers are all time-to-done or handled-without-a-person |
+| OpenAI Dots | One dot per person; specialist dots in a limited enterprise preview. Internal tests named procurement, invoice processing, email marketing, customer support, commercial contracting | A specialist has its own identity and credentials and a defined responsibility. A separate Auto-review checks planned actions and the agent can't change it. Governance through the admin tools the company already has (Agent 365) | Governance first: identity, permissions, review the agent can't switch off. Admin-enabled, off by default |
+| Anthropic (Cowork, Duet) | Plug-ins per function (finance, engineering, design, legal); Duet as a "chief of staff" with a morning brief | Asks before sending, paying, signing or deleting. Enterprise controls shipped before scale: role-based access, group spend limits, usage analytics | Spend limits and access controls are bought before autonomy; most enterprises still keep agents in advisory roles |
+| Alven | One "AI employee" covering leasing, maintenance, delinquency, asset management, move-out, compliance, accounting | Added as a user inside the system of record (AppFolio). Reached by Telegram, Outlook, chat, email, phone. Approval on money and contractors. $10 a unit a month | A vertical employee priced per unit of the customer's business, proven with the customer's own numbers (hours saved, vacancy days) |
+| Instinct | No roles: one assistant you text | One call to action; its own phone and computer; people behind it ("Concierge") | Nothing for enterprises yet: no DPA, no admin, personal use only |
+
+What all five agree on, so it's demand and not taste:
+
+1. A role is named for the job a company would otherwise hire for, and returns finished work.
+2. The risky verbs wait for a yes: send, pay, sign, delete, file.
+3. The agent has its own identity and the owner's credentials stay with the owner.
+4. Every step is visible to the team, and a second check exists that the agent can't turn off.
+5. Proof is time-to-done and share handled without a person, in the customer's own numbers.
+6. Price follows a unit of the customer's business (a seat, a property unit), with usage capped.
+
+Where Placetta already stands: 2, 3 and 4 are built (approvals, SendHold, the separate checker, the audit trail);
+6 is built per store. Copied on Dec 3: **1, as Jobs** (src/roles.ts, shown on Odelia's Playbooks tab): Opening manager,
+Renewals manager, Inspection prep, Staff certificates, Agency mail desk, Fees and receipts. Each says what comes back
+and what waits for the owner's yes, and starts in one tap. Listed only because Odelia does them today.
+
+Not copied, and why:
+
+- **Visa desk, Lead finder, Rollout manager as Jobs.** Visas need the partner attorney (docs/growth/REVENUE.md 4.1);
+  the lead finder sells Placetta itself and isn't a customer's job; the rollout lives on Headquarters already.
+- **Learn by demonstration.** "Teach Odelia a job" interviews the owner instead; watching a screen needs the cloud
+  computer in the owner's hands, which isn't live.
+- **5, proof.** No customer has a time-to-done yet. The first approved filing is the number to publish.
+- **Admin controls for a chain** (role-based access, a spend limit per group, usage by store): the next thing an
+  enterprise buyer will ask for, by Anthropic's and OpenAI's order of shipping. Not built.

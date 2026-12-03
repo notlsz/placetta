@@ -113,6 +113,10 @@ const MORE_ALL: { id: string; v: View; sub?: string; k: Key; Icon: () => React.R
 /* Less is more (Rams): the sidebar's More keeps the three an owner reaches for, Documents, Deadlines and Business
    facts. Work, Playbooks, Find and Activity are a tab or a button away where they live, and ⌘K finds every one. */
 const CLASSIC_MORE = false as boolean;
+/* Dec 3 ("the customer shouldn't have to think where should I go"): the desktop sidebar is the places and nothing else.
+   Documents and Dates are tabs of Licenses, Business facts is in Settings, and Search (⌘K) finds every page. The More
+   group stays in the phone's menu, where it is a plain list, and comes back on a desktop with SIDE_MORE. */
+const SIDE_MORE = false as boolean;
 const MORE = CLASSIC_MORE ? MORE_ALL : MORE_ALL.filter(m => ["documents", "deadlines", "facts"].includes(m.id));
 const atMore = (m: (typeof MORE)[number], view: View, sub?: string) => view === m.v && (!m.sub || sub === m.sub);
 const PERMITS_TABS = TABS.permits as readonly PermitsTab[], ODELIA_TABS = TABS.odelia as readonly OdeliaTab[];
@@ -1536,15 +1540,15 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
               <span>{t(n.k)}</span>{badge[n.v] && !current(n.v) ? <em>{badge[n.v]}</em> : null}
             </a></li>
           ))}
-          <li><button type="button" className="moreb" onClick={() => setMoreOpen(v => !v)} aria-expanded={moreOpen} title={slim ? t("nav_more") : undefined}>
+          {SIDE_MORE && <li><button type="button" className="moreb" onClick={() => setMoreOpen(v => !v)} aria-expanded={moreOpen} title={slim ? t("nav_more") : undefined}>
             <span className="more-chev" aria-hidden="true"><I.chevR /></span><span>{t("nav_more")}</span>
-          </button></li>
-          {moreOpen && moreRows}
+          </button></li>}
+          {SIDE_MORE && moreOpen && moreRows}
         </ul>
       )}
       <ul className="nav">
         <li><button type="button" className="cmdk-open" onClick={() => setCmdk(true)} title={lang === "zh" ? "搜索，或直接交给 Odelia" : "Search, or hand Odelia a job"}><I.find /><span>{lang === "zh" ? "搜索" : "Search"}</span><kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}</kbd></button></li>
-        {canHq && (moreOpen || phone) && <li><a {...navLink("hq")} aria-current={view === "hq" ? "page" : undefined} title={slim ? t("nav_hq") : undefined}><I.hq /><span>{t("nav_hq")}</span></a></li>}
+        {canHq && (moreOpen || phone || !SIDE_MORE) && <li><a {...navLink("hq")} aria-current={view === "hq" ? "page" : undefined} title={slim ? t("nav_hq") : undefined}><I.hq /><span>{t("nav_hq")}</span></a></li>}
         {!!partnerMe && <li><a {...navLink("partner")} aria-current={view === "partner" ? "page" : undefined} title={slim ? b(B("Partner", "合作伙伴")) : undefined}><I.user /><span>{b(B("Partner", "合作伙伴"))}</span></a></li>}
         {(cloud?.me.staff || cloud?.me.staff_email) && <li><a {...navLink("queue")} aria-current={view === "queue" ? "page" : undefined} title={slim ? t("nav_queue") : undefined}><I.queue /><span>{t("nav_queue")}</span></a></li>}
       </ul>

@@ -1073,3 +1073,16 @@ prefill and the check were written apart and never run against each other on a w
   five digits alone (`src/smart.ts`, the zip rule; `scripts/smart-test.ts`).
 - Whole plans are walked, not single forms: `npm run test:sectors` makes ten accounts the way sign-up does and takes
   every licence she can take to approval, a confirmation and the decision. A new sector or city gets an account there.
+
+## 2026-12-03: I stopped at 8.5 and asked, when the bar is 9.5
+
+**What happened.** The founder asked for a dashboard that gives the customer one thing to do at a time. I changed Home,
+scored it 8.5, named what held it back (five tabs on Licenses, a More group in the sidebar) and asked whether to go on.
+He had to send the same request again with "keep going until it reaches a 9".
+
+**Why.** I treated the next step as a decision for him. The standing workflow already answers it: run the loop until
+9.5, and do the work a task needs without asking.
+
+**Rule.** When the score is under the bar and I can name what holds it back, fix those things in the same pass. Ask only
+when the fix changes a marketing claim, costs money, or can't be undone.
+

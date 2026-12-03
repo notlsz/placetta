@@ -511,7 +511,7 @@ export function Overview() {
   });
 
   return (
-    <div className={"page home" + (CLASSIC_HOME ? "" : " simple-home")}>
+    <div className={"page home" + (CLASSIC_HOME ? "" : " simple-home") + (top ? " has-next" : "")}>
       {CLASSIC_HOME ? firstRun && <FirstRunHead /> : <HomeHello need={ordered.length} firstRun={firstRun} landing={landing} n={n} approved={approved} agency={agency} now={now} />}
       <DoneScreen />
       {!CLASSIC_HOME && <ApprovedMoment />}
@@ -838,43 +838,44 @@ export function Permits({ tab: asked }: { tab: PermitsTab }) {
   const team = useTeam();
   /* Team review: a workspace with two or more stores gets the review table, stores against permits */
   const review = hasReview(ws.stores);
-  const tab: PermitsTab = asked === "review" && !review ? "todo" : asked;
+  /* One list (Dec 3, "the customer shouldn't have to think where should I go"): Open and Filed were two tabs asking the
+     owner to know which state a license is in. Now every license is on one list, grouped by who has it: you, Odelia, the
+     agency, not started, approved. The old /permits/filed address opens the same list. */
+  const tab: PermitsTab = (asked === "review" && !review) || asked === "filed" ? "todo" : asked;
   const mine = team.mine && teamOf(team);
   const keep = (a: Application) => !mine || mineApp(team, a.id);
-  const todo = ws.apps.filter(a => !FILED.includes(a.status) && keep(a)), filed = ws.apps.filter(a => FILED.includes(a.status) && keep(a));
+  const all = ws.apps.filter(keep);
   const soon = ws.deadlines.filter(d => { const k = daysUntil(d.date); return k >= 0 && k <= 30; }).length;
-  const tabs = [
-    { id: "todo", label: t("nav_todo"), count: todo.length }, { id: "filed", label: t("nav_filed"), count: filed.length },
-    ...(review ? [{ id: "review", label: lang === "zh" ? "按门店" : "By store" }] : []),
-    { id: "documents", label: t("nav_docs"), count: ws.docs.length }, { id: "deadlines", label: t("nav_deadlines"), count: soon },
-  ];
   const zh = lang === "zh";
+  const tabs = [
+    { id: "todo", label: zh ? "全部执照" : "All licenses", count: all.length },
+    ...(review ? [{ id: "review", label: zh ? "按门店" : "By store" }] : []),
+    { id: "documents", label: t("nav_docs"), count: ws.docs.length }, { id: "deadlines", label: zh ? "日期" : "Dates", count: soon },
+  ];
   const short = tab === "documents" ? (zh ? "您上传的、快哉准备的、机构发回的文件。" : "What you uploaded, what Placetta prepared, what agencies sent.")
     : tab === "deadlines" ? (zh ? "每个重要日期，按先后排列。" : "Every date that matters, in order.")
     : tab === "review" ? (zh ? "每家门店的每项许可。" : "Every permit at every store.")
-    : t("apps_sub_s");
+    : zh ? "每项执照，以及现在轮到谁。" : "Every license, and whose turn it is.";
   return (
     <div className="page permits">
       <PageHead title={t("nav_apps")} sub={short} short={short}>
-        {ws.apps.length > 0 && <ReportButton />}
         <button type="button" className="pill quiet" onClick={() => go("find")}><I.find />{t("nav_find")}</button>
       </PageHead>
-      {/* the tabs and the Everything/Mine filter on one row (Jobs): one fewer row of controls before the first license */}
       <div className="pm-tabrow">
         <Tabs view="permits" tabs={tabs} current={tab} />
-        {(tab === "todo" || tab === "filed") && teamOf(team) && (
+        {tab === "todo" && teamOf(team) && (
           <div className="mine-row">
-            <MineToggle count={ws.apps.filter(a => mineApp(team, a.id) && (tab === "todo" ? !FILED.includes(a.status) : FILED.includes(a.status))).length} />
+            <MineToggle count={ws.apps.filter(a => mineApp(team, a.id)).length} />
           </div>
         )}
       </div>
-      {(tab === "todo" || tab === "filed") && (
-        <div className="pm-bar">
+      {tab === "todo" && <PermitTable rows={all} who empty={mine ? (zh ? "没有分配给您的执照。" : "No license is assigned to you.") : t("empty")} />}
+      {tab === "todo" && all.length > 0 && (
+        <div className="pm-bar pm-foot">
           <CostLine page />
+          <ReportButton />
         </div>
       )}
-      {tab === "todo" && <PermitTable rows={todo} empty={mine ? (lang === "zh" ? "没有分配给您的待办许可。" : "Nothing to do is assigned to you.") : t("allClear")} />}
-      {tab === "filed" && <PermitTable rows={filed} empty={t("empty")} />}
       {tab === "review" && <PermitsReview />}
       {tab === "documents" && <Documents />}
       {tab === "deadlines" && <Deadlines />}
@@ -882,7 +883,17 @@ export function Permits({ tab: asked }: { tab: PermitsTab }) {
   );
 }
 
-function PermitTable({ rows: list, empty }: { rows: Application[]; empty: string }) {
+/** Whose turn a license is, in the order an owner cares: theirs first, then Odelia's, the agency's, what hasn't started,
+ *  and what's approved. */
+const WHO: { id: string; label: Bi; has: Status[] }[] = [
+  { id: "you", label: B("Needs you", "需要您处理"), has: ["needs", "ready"] },
+  { id: "odelia", label: B("Odelia is on it", "Odelia 正在办理"), has: ["draft"] },
+  { id: "agency", label: B("With the agency", "机构审核中"), has: ["review", "filing"] },
+  { id: "later", label: B("Not started yet", "尚未开始"), has: ["waiting", "todo"] },
+  { id: "approved", label: B("Approved", "已批准"), has: ["approved"] },
+];
+
+function PermitTable({ rows: list, empty, who }: { rows: Application[]; empty: string; who?: boolean }) {
   const { t, b, lang, openApp } = useApp();
   if (!list.length) return <p className="quiet tab-empty">{empty}</p>;
   return (
@@ -890,12 +901,12 @@ function PermitTable({ rows: list, empty }: { rows: Application[]; empty: string
       {list.some(isPreview) && <p className="prev-note"><I.spark />{t("hm_preview")}</p>}
       <div className="table apps-t" role="table">
         <div className="tr th" role="row"><span>{t("th_app")}</span><span>{t("th_status")}</span><span>{t("th_fee")}</span><span>{t("th_takes")}</span><span>{t("th_next")}</span></div>
-        {LEVELS.map(l => {
-          const rows = list.filter(a => a.level === l);
+        {(who ? WHO.map(g => ({ id: g.id, label: b(g.label), rows: list.filter(a => g.has.includes(a.status)) })) : LEVELS.map(l => ({ id: l as string, label: t(("lv_" + l) as Key), rows: list.filter(a => a.level === l) }))).map(g => {
+          const l = g.id, rows = g.rows;
           if (!rows.length) return null;
           return (
-            <div key={l} role="rowgroup" className="tgroup">
-              <p className="tg-h">{t(("lv_" + l) as Key)}<span>{rows.length}</span></p>
+            <div key={l} role="rowgroup" className={"tgroup" + (who ? " who-" + l : "")}>
+              <p className="tg-h">{g.label}<span>{rows.length}</span></p>
               <div className="tray">
                 {rows.map(a => {
                   return (
