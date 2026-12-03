@@ -72,12 +72,14 @@ export function firstRunFacts(ws: Workspace, today: string, ev: Evidence = {}): 
     const lic = checksFor(ws, today, { store: store.id }).filter(c => c.area === "license");
     ready = { score: readiness(store, ws).score, issued: mine.filter(a => a.status === "approved").length, total: mine.length, failing: lic.filter(c => c.state !== "pass") };
   }
+  const unread = who.length > 0 && who.every(x => x === "confirm");
   const fp = ws.firstPlan;
   const approval = fp?.win ? ws.approvals.find(a => a.app === fp.win) : undefined;
   const app = approval ? ws.apps.find(a => a.id === approval.app) : undefined;
   return {
     permits: ws.apps.length, odelia: who.filter(w => w === "odelia").length, online: who.filter(w => w === "online").length, prepares: who.filter(w => w === "prepares").length, you: who.filter(w => w === "you").length, confirm: who.filter(w => w === "confirm").length,
-    agencyUSD: cost.agencyUSD, published: cost.published, unpublished: cost.unpublished, opening: open?.date ?? null, range: open?.path?.range ?? null, hinge: open?.path?.hinge ?? [], ready,
+    agencyUSD: cost.agencyUSD, published: cost.published, unpublished: cost.unpublished, // no opening date is drawn from a plan in which nothing is confirmed yet: every time in it would be a guess
+    opening: unread ? null : open?.date ?? null, range: unread ? null : open?.path?.range ?? null, hinge: unread ? [] : open?.path?.hinge ?? [], ready,
     filled: fp?.filled ?? 0, first: approval && app ? { approval, app } : null, ms: fp?.ms ?? null,
   };
 }

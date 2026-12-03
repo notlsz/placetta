@@ -1378,6 +1378,49 @@ stacked. I looked at the first screen at 1280, 1440, 1920 and 375, and at 768 on
 `scripts/hero-check.mjs`, tablets included; the check now fails when the window comes within 12px of the hero's last
 line. A first-screen change gets a first-screen screenshot at 768 too, at full size.
 
+## 2026-12-03: a restaurant in Reykjavik was given an IRS employer number
+
+**What happened.** Asked to make visas and licences work in every country, I measured before building: for each of
+203 countries, what sign-up reads, what plan it makes, what a visa question gets. 151 countries were planned as the
+United States (an EIN, a state unemployment account, "your state"), 200 could not start an account at all, and a visa
+question about 138 came back "couldn't tell which country". Macau as Missouri, found that morning, was one case of it.
+
+**Why.** The place reader knew the 76 countries the registry had forms for, and everything else fell to its default,
+the United States. The lesson of 2026-12-01 ("a lookup that falls back to a default is tested on every key it holds")
+was applied to the keys it held. The ones it didn't hold were the bug. And two more readers of a country's name (the
+visa tool's, sign-up's) each kept their own shorter list.
+
+**Rules.**
+- "Which country" is answered from the list of every country (`src/geo/allCountries.ts`), by every reader. Whether
+  Placetta holds anything there is a second question, asked after.
+- A default is tested on what it does not hold: every country, not every key. `npm run test:lessons`, six properties
+  "world:", run each of the 203.
+- Not knowing a country's rules is said as not knowing: steps that claim nothing and name who is asked, no fee, no
+  time, no opening date, and a job that begins with reading the agency's own page. Never another country's rules.
+- Before building for "everywhere", measure everywhere. The table in docs/WORLD.md is the measurement; it found the
+  size of the problem in four minutes.
+- A name inside a name is the longer one, across lists too: 罗马 is Rome and 罗马尼亚 is Romania; "Guinea" is not Papua
+  New Guinea. And a test's own pattern obeys it: `/EIN/i` matched "Liechtenstein".
+
+## 2026-12-03: I scored the landing page on how it looks, and cut what sells
+
+**What happened.** Asked to bring the landing page up to Grok Bot's and Anthropic's, I scored design (hero, polish,
+length) and called it a 9.2. The founder asked whether it converts. It didn't: the hero box led to a three-step form,
+the visitor never met Odelia, and to get the page shorter I had cut the four commitments, the section that answers a
+buyer's fear. I had also told him Grok Bot's page was short. It is 9,100px and 1,600 words, longer than ours; I had
+judged it from its first three screens.
+
+**Why.** I compared against how the other pages look, which is what a screenshot shows, and took Anthropic's company
+homepage as the model for length. A product page that sells does a different job: Grok Bot's shows the agent doing the
+buyer's work six times, gives ready-made starting points, answers the security question, and puts the product in the
+visitor's hands as the first action.
+
+**Rule.** Score a page that sells on selling, in this order: what the first action gives the visitor, whether they see
+the agent do their own job, whether their fear is answered, how they start. Read the whole of a page before comparing
+with it (headings, calls to action, word count and height, pulled from the page, not from the first screens). Never
+cut a section that answers an objection to make a page shorter. The landing now answers in the hero from the guides'
+own files, and `npm run test:seo` holds the plan window, the ready plans and the commitments on both pages.
+
 ## 2026-12-03: the lead agent's folder was git-ignored, and a household slipped past the check
 
 **What happened.** Building the customer-finding agent (src/leadgen, src/Leads.tsx), four things were wrong before
