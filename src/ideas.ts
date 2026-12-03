@@ -4,6 +4,7 @@ import { runway } from "./runway.ts";
 import { choices } from "./expedite.ts";
 import { costToOpen } from "./cost.ts";
 import { fmtDay } from "./time.ts";
+import { leadsDue, leadStats } from "./leadgen/leads.ts";
 
 /* What Odelia can take on next, each with the reason from the business's own records (Muse's "Ideas": "I can follow up
    on your airline refund. I found an email from the airline confirming..."). The difference from a to-do: a to-do is
@@ -11,7 +12,8 @@ import { fmtDay } from "./time.ts";
    and one tap hands it to her. Every reason is a fact the workspace holds (a date, a count, the agency's own option);
    when the records don't support an idea it isn't offered, and no number is estimated here.
 
-   Ranked by what it protects: a license that lapses, then the opening date, then money, then growth. Pure, so the app,
+   Ranked by what it protects: a license that lapses, then a sale that is waiting on an answer, then the opening date,
+   then money, then growth. Pure, so the app,
    Home and the tests all show the same list. */
 
 export type IdeaIcon = "renew" | "person" | "fast" | "fee" | "store" | "margin";
@@ -65,6 +67,20 @@ export function ideas(w: Workspace, today: string, o: { unpublished?: number } =
       ask: B(`Ask for ${fast.label.en} on the ${a.name.en}, and tell me what it does to the opening date.`, `为${a.name.zh}申请${fast.label.zh}，并告诉我对开业日的影响。`),
     });
     break;   // one: the earliest on the path
+  }
+
+  // 2b. sales: leads she saved that are due a message today (src/leadgen/leads.ts). An answer owed is the closest
+  //     thing to money in the workspace, so it ranks above everything but a lapsing license.
+  const due = leadsDue(w, today);
+  if (due.length) {
+    const first = due[0], n = due.length, st = leadStats(w);
+    out.push({
+      id: "leads:due", icon: "person", rank: 15,
+      title: B(n === 1 ? `I can follow up with ${first.lead.name} today` : `I can follow up with ${n} leads today`, n === 1 ? `我今天可以跟进 ${first.lead.name}` : `我今天可以跟进 ${n} 条线索`),
+      why: B(`${first.lead.name}: ${lower(first.what.en)}.${n > 1 ? ` ${n - 1} more ${n - 1 === 1 ? "is" : "are"} due.` : ""}${st.won ? ` ${st.won} of ${st.reached} contacted so far became ${st.won === 1 ? "a sale" : "sales"}.` : ""}`,
+        `${first.lead.name}：${first.what.zh}。${n > 1 ? `另有 ${n - 1} 条到期。` : ""}${st.won ? `目前联系过的 ${st.reached} 家里有 ${st.won} 家成交。` : ""}`),
+      ask: B(`Do today's leads: for each one that is due, draft the next message for my approval, starting with any that replied.`, `处理今天到期的线索：为每条起草下一封消息等我批准，先处理已回复的。`),
+    });
   }
 
   // 3. money: fees the agencies haven't published, so the cost to open is exact

@@ -1377,3 +1377,150 @@ stacked. I looked at the first screen at 1280, 1440, 1920 and 375, and at 768 on
 **Rule.** Anything that moves into or out of the hero is measured, not eyeballed, at every width in
 `scripts/hero-check.mjs`, tablets included; the check now fails when the window comes within 12px of the hero's last
 line. A first-screen change gets a first-screen screenshot at 768 too, at full size.
+
+## 2026-12-03: a restaurant in Reykjavik was given an IRS employer number
+
+**What happened.** Asked to make visas and licences work in every country, I measured before building: for each of
+203 countries, what sign-up reads, what plan it makes, what a visa question gets. 151 countries were planned as the
+United States (an EIN, a state unemployment account, "your state"), 200 could not start an account at all, and a visa
+question about 138 came back "couldn't tell which country". Macau as Missouri, found that morning, was one case of it.
+
+**Why.** The place reader knew the 76 countries the registry had forms for, and everything else fell to its default,
+the United States. The lesson of 2026-12-01 ("a lookup that falls back to a default is tested on every key it holds")
+was applied to the keys it held. The ones it didn't hold were the bug. And two more readers of a country's name (the
+visa tool's, sign-up's) each kept their own shorter list.
+
+**Rules.**
+- "Which country" is answered from the list of every country (`src/geo/allCountries.ts`), by every reader. Whether
+  Placetta holds anything there is a second question, asked after.
+- A default is tested on what it does not hold: every country, not every key. `npm run test:lessons`, six properties
+  "world:", run each of the 203.
+- Not knowing a country's rules is said as not knowing: steps that claim nothing and name who is asked, no fee, no
+  time, no opening date, and a job that begins with reading the agency's own page. Never another country's rules.
+- Before building for "everywhere", measure everywhere. The table in docs/WORLD.md is the measurement; it found the
+  size of the problem in four minutes.
+- A name inside a name is the longer one, across lists too: 罗马 is Rome and 罗马尼亚 is Romania; "Guinea" is not Papua
+  New Guinea. And a test's own pattern obeys it: `/EIN/i` matched "Liechtenstein".
+
+## 2026-12-03: I scored the landing page on how it looks, and cut what sells
+
+**What happened.** Asked to bring the landing page up to Grok Bot's and Anthropic's, I scored design (hero, polish,
+length) and called it a 9.2. The founder asked whether it converts. It didn't: the hero box led to a three-step form,
+the visitor never met Odelia, and to get the page shorter I had cut the four commitments, the section that answers a
+buyer's fear. I had also told him Grok Bot's page was short. It is 9,100px and 1,600 words, longer than ours; I had
+judged it from its first three screens.
+
+**Why.** I compared against how the other pages look, which is what a screenshot shows, and took Anthropic's company
+homepage as the model for length. A product page that sells does a different job: Grok Bot's shows the agent doing the
+buyer's work six times, gives ready-made starting points, answers the security question, and puts the product in the
+visitor's hands as the first action.
+
+**Rule.** Score a page that sells on selling, in this order: what the first action gives the visitor, whether they see
+the agent do their own job, whether their fear is answered, how they start. Read the whole of a page before comparing
+with it (headings, calls to action, word count and height, pulled from the page, not from the first screens). Never
+cut a section that answers an objection to make a page shorter. The landing now answers in the hero from the guides'
+own files, and `npm run test:seo` holds the plan window, the ready plans and the commitments on both pages.
+
+## 2026-12-03: No file could be read on Business facts, and a file named in Chinese could not be uploaded
+
+**What happened.** The founder dropped `Placetta-客户介绍-v101.pdf` on Business facts and was told it had "no words I
+could read (a scan or a photo). Add it under Documents". Under Documents the upload failed with a toast that read
+"Invalid key: <workspace id>/<uuid>/Placetta-客户介绍-v101.pdf". Three separate faults:
+
+1. `pdfText` (src/forms/render.ts) closed the document with `doc.destroy()`. pdf.js 6 has no such call (a document is
+   closed through its loading task), so it threw after the words had been read, on every PDF. The page caught the
+   error and called every PDF a scan.
+2. A Chinese PDF that names a standard character map (reportlab, older Office and WPS, many government forms) has no
+   words for pdf.js without the map files, and the build shipped none.
+3. Supabase Storage takes ASCII only in a key. `safeName` kept Chinese characters on purpose, in the browser and in
+   three server functions (chat, email and text attachments), so any file named in Chinese was refused.
+
+**Why.** A `catch {}` turned a broken reader into a friendly sentence, so nothing looked broken; the only tests of
+`pdfText` ran pdf.js directly in Node, never the function, and never in a browser. The e2e storage took any key, so a
+key the real bucket refuses passed every test. And nobody had uploaded a file with a Chinese name, in a product built
+for Chinese brands.
+
+**Rules.**
+- A `catch` that changes what the person is told logs what it caught. "It's a scan" is a claim; make it only when
+  the reader ran and found nothing.
+- A name a person typed or a file carried never goes into a storage key, a URL path or a header as it is. One
+  function makes the key (`src/storageKey.ts`); the name people see stays in the row.
+- A stand-in for a service refuses what the service refuses (the e2e bucket now applies Storage's key rule).
+- Every place a file comes in is tested with a file named and written in Chinese, in a real browser
+  (`npm run test:crash` drops one on Business facts).
+- When a page can't do something with what the person gave it, it does the next thing itself (the file goes to
+  Documents) and says so. It never sends the person to another screen to do it.
+
+## 2026-12-03: Rules nobody had written down, and the three that were false
+
+**What happened.** Asked to find the implicit invariants, I wrote down what the library assumes about itself and
+checked each over every form, city and visa route. Most held. Three did not: three proofs ran to 25, 26 and 27 words
+while the site says "under 25"; two city building permits (Arcadia, Alhambra) quoted Los Angeles County's page and
+linked the city's own, so the source shown was not where the sentence was; two filing addresses were http where the
+agency serves https. Separately, `test:accuracy` had six red checks nobody saw because no CI job runs it: three were
+the harness's own fixed "today" falling behind the nightly re-read, one was the sample's answers dropping their
+sources, one a renewal date the answer had stopped stating.
+
+**Why.** A rule that lives in a comment or on a web page ("under 25 words") is a claim, not a check. A suite that CI
+does not run goes red in silence.
+
+**Rule.** When a rule is stated anywhere (a comment, a doc, the site), it gets a line in `scripts/invariants.ts` that
+checks every member. A test compares against the data's own newest day, never a date typed into the test.
+
+## 2026-12-03: the lead agent's folder was git-ignored, and a household slipped past the check
+
+**What happened.** Building the customer-finding agent (src/leadgen, src/Leads.tsx), four things were wrong before
+anything shipped, each found by a test or by looking:
+
+1. I put the module in `src/leads/`. `.gitignore` has `leads/` (the sales lead sheets), so git never saw the folder.
+   Type-check and every test passed locally; the push would have gone out without the files and broken the build.
+   I caught it because `git status` listed one changed file when I had written three.
+2. The check that keeps private people out of Leads refused "Homeowners at 12 Elm" and let through "People who just
+   bought a home in Pasadena", the founder's own example of what a furniture store wants. The end-to-end run in
+   `test:agent` used that phrase and the lead was saved. Widened, the check then refused "Chen Family Dental".
+3. Two trades each had an adjacent kind with the id `real-estate-agents` and different words. The label shown on a
+   furniture store's lead was the contractor trade's ("Real estate agents and home inspectors"). Seen in a screenshot.
+4. The instructions named `due_today`, a field, in the form of a tool name; `test:agent` reads every such word in the
+   prompt as a tool and failed.
+
+**Why.** 1: I chose a folder name without checking what the repo ignores. 2: I wrote the list of words from the cases
+I thought of, not from the sentence the founder had actually used, and then over-corrected without testing real
+business names. 3: ids were unique within a trade and looked up across trades. 4: I wrote the prompt after the tests.
+
+**Rule.** After creating any new file or folder, `git status` must list it before the next step. A guard on what may
+be saved is tested with the user's own words for the forbidden thing, and with real names that only look like it. A
+key looked up in one table is unique in that table, and a test says so. A prompt names fields in plain words.
+
+## 2026-12-03: Odelia's server copy was 7 KB from the size that fails a deploy, and nobody knew
+
+**What happened.** The lead agent added 55 KB to `agent-run/agent.js` and `npm run build:agent` failed: 4.05 MB against
+a 4 MB budget. Before my change it had been at 3.993 MB. The other session's merge the same hour added 13 KB more.
+Three things were inside that didn't need to be: the whole sample workspace (62 KB, kept alive by two sample lists
+that read it at load), my own map as a `.ts` object, and `src/forms/lines.ts`, 460 KB of generated data written as a
+TypeScript object, which the build's packer for data files never sees. Moving the lines to `lines.json` showed a
+second problem: the nightly task had fixed three Texas forms by editing `lines.ts` directly, so the research folder
+no longer made the committed file, and the next run of the generator would have undone the fix.
+
+**Why.** The budget check only spoke when it failed. Data was written where it was convenient (a `.ts` file), and the
+packer works on `.json`. A generated file was edited by hand because nothing compared it with its source.
+
+**Rule.** A size budget reports the room left on every build, and warns before the line. Data goes in a `.json` file;
+a `.ts` file beside it gives it a type. A generated file is changed at its source, and CI compares the two
+(`python3 scripts/build-lines.py --check`). Now: agent.js is 3.68 MB.
+## 2026-12-04: the four starts on Home opened a chat
+
+**What happened.** Renew, Get a visa and Trademark on Home each sent Odelia a paragraph and opened the chat panel,
+where she asked who it was for and where. The founder: "nobody wants to talk to another chatgpt people are using you
+because you act".
+
+**Why.** They were built as shortcuts to a prompt. A prompt was the fastest thing to ship, and it made the person do
+the work a form already knows how to ask: three questions typed into a chat before anything existed.
+
+**Rules.**
+- A start is a pick, not a prompt. What decides which document it is gets asked as choices on one sheet; the moment the
+  person picks, the application exists on the agency's own form (`src/start.ts`, no model call) and opens on the lines
+  still to give.
+- She fills first and asks second: every line the records answer is filled with where it came from; a usual answer
+  nobody gave is filled and marked to confirm; only what's left is asked, on the form, not in a chat.
+- An identity number is never asked for on screen: those lines say "By hand" and the person writes them on the copy
+  they sign.

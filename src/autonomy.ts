@@ -34,7 +34,7 @@ export type Autonomy = "ask" | "usual" | "auto" | "plan" | "autopilot";
  *  Hands-off plus filing under the standing authorization). */
 export const handsOff = (m: Autonomy | undefined) => m === "auto" || m === "autopilot";
 /** What she does, as an owner thinks of it. A rule names one of these and, optionally, who or what it's about. */
-export type ActionKind = "contact" | "applications" | "filing" | "deadlines" | "calendar" | "stores" | "facts" | "documents" | "purchases" | "routines" | "playbooks" | "memory" | "settings" | "apps";
+export type ActionKind = "contact" | "applications" | "filing" | "deadlines" | "calendar" | "stores" | "facts" | "documents" | "purchases" | "routines" | "playbooks" | "memory" | "settings" | "leads" | "apps";
 export type OwnerRule = { id: string; kind: "allow" | "deny"; action: ActionKind; target?: string; label: Bi; at: string; by?: string; used?: number; last?: string };
 export type PlanState = { job: string; state: "waiting" | "approved"; at: string; by?: string };
 /** A change Odelia wanted to make under Ask me first: the tool, what she passed it, and what it does in plain words. */
@@ -73,7 +73,7 @@ export const DIAL: Autonomy[] = ["usual", "auto", "autopilot"];
 
 /** Reading and looking things up: never changes the workspace. */
 const READ = new Set(["find_official_forms", "plan_markets", "network_lessons", "skill_read", "memory_search", "search_past_chats", "show_licenses", "city_records", "check_progress",
-  "address_rules", "inspection_guide", "appeal_options", "visa_options", "license_rules", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "connected_locations", "company_profile"]);
+  "address_rules", "inspection_guide", "appeal_options", "visa_options", "license_rules", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "connected_locations", "company_profile", "find_customers"]);
 /** Her own plan and notes for a job, and handing a job's parts to the stores' bots (split_job): each store's bot then
  *  works under these same controls, so under Ask me first its changes wait on its own card. */
 const PLANNING = new Set(["set_plan", "hand_off", "split_job", "ask_specialist"]);
@@ -106,6 +106,8 @@ export const ACTIONS: Record<ActionKind, { label: Bi; tools: string[]; allowable
   playbooks: { label: B("Save playbooks", "保存手册"), tools: ["skill_save"], allowable: true },
   memory: { label: B("Remember things about you", "记住关于您的信息"), tools: ["memory_save"], allowable: true },
   settings: { label: B("Change your settings", "修改您的设置"), tools: ["change_setting"], allowable: true },
+  // src/leadgen: saving a business she found and moving it along. A message to a lead is still Contact people.
+  leads: { label: B("Save and update leads", "保存和更新线索"), tools: ["save_leads", "update_lead"], allowable: true },
   // every connected app's tool (named mcp__app__tool): a Never rule can stop one app or all of them. Never allowed ahead:
   // what an outside app's action costs or sends isn't something Placetta can see.
   apps: { label: B("Use connected apps", "使用已连接的应用"), tools: [], allowable: false },
@@ -230,6 +232,8 @@ export function describeCall(tool: string, input: Record<string, unknown>, w: Wo
     case "prepare_application": { const nm = off ? off.title : same(str(input.name, 120) || "an application"); return B(`Prepare the ${nm.en}`, `准备${nm.zh}`); }
     case "fill_fields": return B(`Fill ${n} line${n === 1 ? "" : "s"} on the ${an?.en ?? "application"}`, `填写${an?.zh ?? "申请"}的 ${n} 项`);
     case "update_application": return B(`Update the ${an?.en ?? "application"}${str(input.status) ? ` to ${str(input.status)}` : ""}`, `更新${an?.zh ?? "申请"}`);
+    case "save_leads": { const k = arr(input.leads).length; return B(`Save ${k} lead${k === 1 ? "" : "s"}: ${arr(input.leads).slice(0, 3).map(l => str((l as Record<string, unknown>)?.name, 60)).filter(Boolean).join(", ")}`, `保存 ${k} 条线索：${arr(input.leads).slice(0, 3).map(l => str((l as Record<string, unknown>)?.name, 60)).filter(Boolean).join("、")}`); }
+    case "update_lead": { const l = (w.leads ?? []).find(x => x.id === str(input.lead_id)); const nm = l?.name ?? str(input.lead_id, 40); return str(input.stage) === "won" ? B(`Record a sale from ${nm}`, `记录来自 ${nm} 的成交`) : B(`Update the lead ${nm}${str(input.stage) ? ` to ${str(input.stage)}` : ""}`, `更新线索 ${nm}`); }
     case "add_deadline": return B(`Add a deadline: ${str(input.title, 120)}, ${str(input.date, 10)}`, `添加截止日期：${str(input.title, 120)}，${str(input.date, 10)}`);
     case "edit_deadline": { const d = w.deadlines.find(x => x.id === str(input.deadline_id)); const t = d?.title ?? same(str(input.deadline_id)); return input.remove === true ? B(`Remove the deadline: ${t.en}`, `删除截止日期：${t.zh}`) : B(`Change the deadline: ${t.en}`, `修改截止日期：${t.zh}`); }
     case "remember": return B(`Save to business facts: ${str(input.label, 80)}: ${str(input.value, 120)}`, `存入企业资料：${str(input.label, 80)}：${str(input.value, 120)}`);

@@ -31,6 +31,9 @@ After changing what a guide says: `npm run guides`, then commit `scripts/guides-
 - [docs/growth/README.md](docs/growth/README.md): the growth playbook and one file per market. Read it before any work on
   a country, a city, market pricing, market landing copy or partners, and log what you learn in that market's file.
 
+- [docs/WORLD.md](docs/WORLD.md): what works in every country and what is verified in which. Read it before saying a
+  place "works", and before touching how a place is read (`src/geo/allCountries.ts`, `worldPlaces`, `src/plan/line.ts`).
+
 - [docs/SECURITY.md](docs/SECURITY.md): what must never ship to the browser.
 
 ## How every task runs (the founder's standing workflow, 2026-10-30)

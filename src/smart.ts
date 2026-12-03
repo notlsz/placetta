@@ -427,6 +427,9 @@ export function workspaceOpening(w: Workspace, today: string, ev: Evidence = {})
 export function workspaceEstimate(w: Workspace, today: string, ev: Evidence = {}): { date: string; store?: Store; path?: OpeningPath } | null {
   const o = workspaceOpening(w, today, ev);
   if (!o) return null;
+  // nothing confirmed yet (a country the registry doesn't hold): no date is counted from steps nobody has read
+  const mine = o.store ? w.apps.filter(a => (o.store!.apps ?? []).includes(a.id)) : w.apps;
+  if (mine.length && mine.every(a => a.abstain)) return null;
   return o.store ? { ...o, path: openingPath(o.store, w, today, ev) } : o;
 }
 

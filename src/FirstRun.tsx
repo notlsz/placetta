@@ -101,6 +101,23 @@ export function FirstAction({ title }: { title: string }) {
   const open = ws.apps.filter(a => a.status !== "approved");
   const app = open.find(a => whoFiles(a) === "odelia") ?? open.find(a => whoFiles(a) === "online" || whoFiles(a) === "prepares") ?? open[0];
   if (!app) return null;
+  // nothing in the plan is confirmed yet (a country the registry doesn't hold): the first thing she does is read the
+  // agency's own page, not fill a form nobody has seen. The step is named without its "We'll confirm with" tail.
+  if (whoFiles(app) === "confirm") {
+    const step = B(app.name.en.replace(/:\s*We'll confirm with .*$/, ""), app.name.zh.replace(/：我们会向.*核实$/, ""));
+    const confirm = () => ask(b(B(`Confirm the first step of my plan, ${step.en.toLowerCase()}: find ${app.agency.en}'s own official page, tell me what it requires with the sentence and the link, then prepare it for my approval.`, `核实我计划的第一步“${step.zh}”：找到${app.agency.zh}的官方页面，告诉我它的要求并附上原文和链接，再准备好提交给我批准。`)));
+    return (
+      <section className="dtn" data-do-next="first" aria-labelledby="dtn-h">
+        <h1 className="vh">{title}</h1>
+        <p className="dtn-k">{zh ? "下一步" : "Do this next"}</p>
+        <h2 id="dtn-h">{zh ? `核实您的第一步：${step.zh}` : `Confirm your first step: ${step.en}`}</h2>
+        <p className="dtn-why">{zh ? "快哉的登记库还没有收录这里的要求。Odelia 会查阅机构的官方页面，把原文和链接给您，再准备申请。未经您批准，不会提交。" : "Placetta's registry doesn't hold this place's requirements yet. Odelia reads the agency's own page, shows you its words and the link, then prepares the application. Nothing is filed until you approve."}</p>
+        <div className="dtn-act">
+          <button type="button" className="pill ink dtn-go" disabled={busy} onClick={confirm}><span>{zh ? "让 Odelia 核实" : "Have Odelia confirm it"}</span><i aria-hidden="true"><I.arrow /></i></button>
+        </div>
+      </section>
+    );
+  }
   const go = () => ask(b(B(`Fill the ${app.name.en} from my business facts, put it up for my approval, and tell me what you still need from me.`, `用我的资料填写${app.name.zh}，提交给我批准，并告诉我还需要我提供什么。`)));
   return (
     <section className="dtn" data-do-next="first" aria-labelledby="dtn-h">
