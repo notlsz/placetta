@@ -2635,8 +2635,7 @@ div.wl { cursor: default; }
    smart") =====
    The landing's light glass (site/landing.css, Dec 1) on the parts that float, or that the page scrolls beneath: the
    top bar, the fields you type in, the choice chips, the region menu, and the plan's action bar, which now stays in
-   reach under a long list. Panels of plain text stay flat: glass over a white page with nothing behind it is only a
-   grey card. No gradients. Corners are concentric: an 18px bar holds a 12px control at a 6px inset, a 20px bar a 14px
+   reach under a long list. No gradients. Corners are concentric: an 18px bar holds a 12px control at a 6px inset, a 20px bar a 14px
    button. Scoped to .gate.lg (src/cloud/Root.tsx), so the partner and headquarters pages keep their own top bar. */
 .gate.lg {
   --lg-fill: rgba(255, 255, 255, .76); --lg-fill-2: rgba(255, 255, 255, .62); --lg-edge: rgba(255, 255, 255, .82);
@@ -2680,6 +2679,13 @@ div.wl { cursor: default; }
   .gate.lg .pv-act .pv-link { grid-row: 2; height: 40px; padding-inline: 12px; align-self: center; }
   .gate.lg .pv-act.stick .pv-go .pv-link { grid-column: 1 / -1; justify-self: center; }
 }
+/* Dec 3, later the same day (founder: "make those text containers liquid glass"): the panels of text are glass too. The
+   terms box, the filing authorization note, the optional-details box and the paste-a-document box lose their grey and
+   blue fills for the same clear glass as the bar: bright top rim, hairline ring, one soft shadow. No tint, so ink
+   stays the darkest thing on the panel. */
+.gate.lg .onb-legal, .gate.lg .gate-card form .terms-check, .gate.lg .onb .more-box, .gate.lg .onb-import, .gate.lg .gate-preview { border: 1px solid var(--lg-edge); background: var(--lg-fill-2); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), var(--lg-ring), 0 14px 34px -22px rgba(15, 27, 51, .34); }
+.gate.lg .onb-legal, .gate.lg .onb .more-box, .gate.lg .onb-import { border-radius: 18px; }
+.gate.lg .gate-preview { color: var(--ink2); }
 /* where the browser can't blur, or the person asked for less transparency, the glass turns solid so ink stays readable */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .gate.lg { --lg-fill: rgba(255, 255, 255, .96); --lg-fill-2: rgba(255, 255, 255, .96); } :root[data-theme="dark"] .gate.lg { --lg-fill: rgba(22, 26, 33, .96); --lg-fill-2: rgba(22, 26, 33, .96); } }
 @media (prefers-reduced-transparency: reduce) { .gate.lg { --lg-fill: var(--card); --lg-fill-2: var(--card); --lg-blur: none; } }
