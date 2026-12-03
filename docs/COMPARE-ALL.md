@@ -595,6 +595,11 @@ One stylesheet, loaded last (src/fine.css), and five rules:
 | Numbers stand alone | OpenAI's stat rows | Headquarters' four totals and Find licenses' three steps lose their tiles |
 
 The dark theme keeps its own values, and the accent colour a customer picks still drives every blue.
-Score for look: 9 (was about 7.5: sound layout, but cold fills, grey slabs and five kinds of button). What holds it
-under 9.5: Find licenses and Headquarters start 64px further left than the other pages, and the By store table is
-still dense.
+Second pass, same day, on what held the first one back: Find licenses and Headquarters now sit in the same column as
+every other page (title at the same x at 1024, 1280 and 1440); between 641 and 859 wide, Licenses no longer centres
+its title over a left button or keeps its list on a grey slab; a license's sheet has its checklist back (see LESSONS,
+"One class name, two components").
+
+Score for look: 9.2 (was about 7.5: sound layout, but cold fills, grey slabs and five kinds of button). What holds it
+under 9.5: By store and Headquarters are still a dense grid of cells, right for a franchisor checking 30 licenses and
+heavy for an owner with two stores; and the customer's photos and logo appear nowhere, so every workspace looks alike.
