@@ -933,7 +933,7 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 /* the region flags keep their own colors: in the list at the menu's icon size, and beside the code on the button */
 .region .sel { display: inline-flex; align-items: center; gap: 7px; }
 .region .sel .rg-flag, .region .menu > * > .rg-flag { flex: none; width: 18px; height: 18px; }
-/* the Asia Pacific globe is an object, not a flag: it fills its square, so it gets a touch more room */
+/* the Asia Pacific globe is round, not a flag: a touch larger so it reads the same size as the flags beside it */
 .region .sel .rg-globe, .region .menu > * > .rg-globe { width: 20px; height: 20px; margin: -1px; }
 .gate-id { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: -4px; }
 .gate-id span { font-weight: 500; color: var(--ink); }
