@@ -1524,3 +1524,55 @@ the work a form already knows how to ask: three questions typed into a chat befo
   nobody gave is filled and marked to confirm; only what's left is asked, on the form, not in a chat.
 - An identity number is never asked for on screen: those lines say "By hand" and the person writes them on the copy
   they sign.
+
+## 2026-12-03: A fix for a broken upload passed every check and did not go live
+
+**What happened.** The founder could not upload a file from his phone. The fix was pushed to `main` once, after the
+checks, and Vercel answered "Deployment rate limited, retry in 24 hours". The account builds 100 times in any 24
+hours, previews included. That day 60 of the 100 were previews of side branches (`docs-versions`, `hk-macau`,
+`odelia/find-customers`, `growth/2026-11-09`), each one built again on every "Merge main".
+
+**Why.** The rule from that morning ("no push to a side branch") was a sentence, and work that lives on a branch for
+days has to push it. A rule that depends on every session remembering it is not a rule. Nothing made a branch push
+free, so the urgent build queued behind sixty nobody looked at.
+
+**Rules.**
+- Only `main` is built. `vercel.json` turns every other branch off (`git.deploymentEnabled`: `*` and `**` false,
+  `main` true; `**` is there because `*` does not match a name with a slash). `npm run test:seo` fails if a branch is
+  turned back on. A branch picks this up the next time it merges `main`.
+- To look at a branch, build it here and open it locally (`npm run build`, then serve `dist/`). A preview is not the
+  way to look.
+- "Rate limited" says 24 hours and means until the oldest build of the last 24 hours ages out: the same day's
+  earlier block cleared in 36 minutes. Read the status again within the hour before telling anyone to wait a day.
+- When a rule is broken a second time, stop restating it and make the thing it forbids cost nothing or fail a check.
+
+## 2026-12-03 (late): "it works" in five places, checked row by row, was wrong in six ways
+
+**What happened.** The founder: "keep checking do each well". The walk and the browser sign-ups were green in Hong
+Kong, Macau, Shenzhen, Shanghai and Wuhan. Reading each plan row against its agency's page, opening every licence's
+drawer in a browser, and trying the research job's rule on real government sites found:
+
+- A Hong Kong bakery was given the restaurant licence (FEHD licenses a bakery on its own), and a bar no liquor licence.
+- Macau's food licence was put on any food business; the page says it is for food "to be consumed on site".
+- The mainland's fire check was said to apply to "shops and restaurants open to the public"; the law on the page it
+  cites lists who: hotels, restaurants, shopping malls, markets, stations, entertainment venues.
+- Every licence's drawer said "Odelia fills and files it", with a "Fill and file" button, a company registration
+  handed in at a counter in Macau included. The first screen had said, of the same row, that it was the owner's.
+- "Bar" was not read as selling alcohol anywhere, the United States included.
+- A research job could not save what it read on a government's own site unless the site was under gov.xx:
+  Austria's gv.at, Switzerland's admin.ch, Uruguay's gub.uy were "not a government host", and the job stopped there.
+
+**Why.** Green meant "the flow runs", and I reported it as "it works". Nothing compared a row's words with its page's
+after the day it was written, nothing looked inside a drawer, and the research job had only ever been checked for
+having steps, never for whether its last step could succeed.
+
+**Rules.**
+- After a place passes the walk, read its plan for each kind of business it serves (a restaurant, a counter, a bakery,
+  a bar, a shop, an importer) against the agency's page: who the page says needs it, in its words. A licence named
+  for the wrong kind of business is worse than one not named.
+- What a row says about who files it comes from one place (`whoFiles`), on the plan, on Home, in the drawer and on
+  the approval card. `npm run test:abroad` opens every drawer and fails on "files it" abroad.
+- A scope is quoted, not paraphrased up: "public gathering places" is not "shops open to the public".
+- A job is checked to its last step. If a step can fail on a rule of ours (a host we don't recognise), the step says
+  what happens then; it never just stops.
+

@@ -5,7 +5,9 @@ import { headline, todos } from "./doNext";
 
 /* The agent panel's feed: what you said, each run with its steps and reply, and memories it committed. */
 
-export type Turn = { id: number; kind: "turn"; at: string; steps: Step[]; active: number; reply?: Reply; ms?: number; draft?: string };
+/** here: asked from a page, not from the chat; it shows on that page, over the composer, and stays in the chat's history
+ *  (src/OdeliaHere.tsx). */
+export type Turn = { id: number; kind: "turn"; at: string; steps: Step[]; active: number; reply?: Reply; ms?: number; draft?: string; here?: boolean };
 export type FeedItem =
   | { id: number; kind: "user"; text: string }
   | Turn
