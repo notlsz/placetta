@@ -53,7 +53,7 @@ const CASES = [
   // two countries the registry holds nothing for, standing for the rest of the world: the plan names the steps there,
   // claims none of them, and is never the United States' (until 2026-12-03 it was, with an IRS employer number)
   { place: "Iceland", lang: "en", line: "Restaurant in Reykjavik, Iceland", has: ["Company or business registration", "Tax registration", "Food business licence or registration"], at: /Reykjavik|Iceland/, unread: true },
-  { place: "South Korea", lang: "zh", line: "在韩国首尔开奶茶店", has: ["公司或商业登记", "税务登记", "食品经营许可或登记"], at: /首尔|韩国/, unread: true },
+  { place: "South Korea", lang: "zh", line: "在韩国首尔开奶茶店", has: ["公司或商业登记", "税务登记", "食品经营许可或登记"], at: /首尔|韩国|Seoul/, unread: true },
 ].filter(c => !ONLY || c.line.includes(ONLY) || c.place.includes(ONLY));
 const WIDTHS = [375, 768, 1280];
 /** Nothing from the United States belongs in a plan abroad. */

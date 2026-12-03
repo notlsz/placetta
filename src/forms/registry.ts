@@ -22,6 +22,7 @@ import { SECTOR_FORMS } from "./sectors";
 import { WEST_FORMS } from "./states/west";
 import { EXPANSION_FIXES, EXPANSION_FORMS } from "./expansion";
 import { MACAU_FORMS } from "./macau";
+import { HKMO_FORMS } from "./hkmo";
 import { simp } from "../zhFold";
 import { VERIFY_BLOCKED, VERIFY_FIXES, VERIFY_FORMS, VERIFY_REFERENCE } from "./verify";
 import { NATIONS_FIXES, NATIONS_FORMS } from "./nations";
@@ -753,7 +754,7 @@ export const FORMS: OfficialForm[] = [
   },
 ];
 
-FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS);
+FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...HKMO_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS);
 // each region's state filings (src/forms/states), one line each
 FORMS.push(...MIDATLANTIC_FORMS);
 FORMS.push(...PLAINS_FORMS);

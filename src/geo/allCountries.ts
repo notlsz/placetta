@@ -9,6 +9,8 @@
    Traditional Chinese), so nothing is typed twice, plus the everyday names CLDR doesn't use ("Ivory Coast",
    "Czech Republic", "DR Congo"). Currency codes are ISO 4217. */
 
+import { WORLD_COUNTRIES } from "../visas/countries";
+
 export type AnyCountry = { code: string; en: string; zh: string; currency: string; names: RegExp };
 
 /** ISO 3166-1 alpha-2, with its ISO 4217 currency. The United States is not here: it is the reader's own default. */
@@ -41,7 +43,9 @@ const ALSO: Record<string, string[]> = {
 };
 /** The names above that are a city, not the country: they place a text in the country, and they are its city. */
 const CITY_ALIASES: Record<string, string> = { tbilisi: "Tbilisi", batumi: "Batumi", kutaisi: "Kutaisi", dubai: "Dubai", "abu dhabi": "Abu Dhabi", kinshasa: "Kinshasa", brazzaville: "Brazzaville", taipei: "Taipei", amman: "Amman",
-  beirut: "Beirut", kowloon: "Kowloon", "台北": "Taipei", "迪拜": "Dubai", "第比利斯": "Tbilisi", "九龙": "Kowloon", "九龍": "Kowloon" };
+  beirut: "Beirut", kowloon: "Kowloon", "台北": "Taipei", "迪拜": "Dubai", "第比利斯": "Tbilisi", "九龙": "Kowloon", "九龍": "Kowloon",
+  // the cities the visa library's list names a country by (src/visas/countries.ts)
+  seoul: "Seoul", "首尔": "Seoul", kaohsiung: "Kaohsiung", "高雄": "Kaohsiung", "阿布扎比": "Abu Dhabi" };
 /** The city a name stands for when it is one of a country's city names here ("Tbilisi", 台北); undefined otherwise. */
 export const cityAlias = (name: string): string | undefined => CITY_ALIASES[plain(name ?? "").trim()];
 /** The city names in a text, longest first (for a Chinese place written without spaces: 台湾台北). */
@@ -55,11 +59,12 @@ const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const dn = (locale: string) => { try { return new Intl.DisplayNames([locale], { type: "region" }); } catch { return null; } };
 
-let built: { all: AnyCountry[]; names: [string, AnyCountry, RegExp | null][]; any: RegExp } | null = null;
+let built: { all: AnyCountry[]; names: [string, AnyCountry, RegExp | null][]; extra: [AnyCountry, RegExp][]; any: RegExp } | null = null;
 function build() {
   if (built) return built;
   const en = dn("en"), hans = dn("zh-Hans"), hant = dn("zh-Hant");
   const all: AnyCountry[] = [], names: [string, AnyCountry, RegExp | null][] = [];
+  const extra: [AnyCountry, RegExp][] = [];
   for (const [code, currency] of LIST) {
     const iso = code === "XK" ? undefined : code;
     const cldr = (d: Intl.DisplayNames | null) => { try { return (iso && d?.of(iso)) || ""; } catch { return ""; } };
@@ -69,16 +74,20 @@ function build() {
     const zh = (ALSO[code] ?? []).find(a => /[㐀-鿿]/.test(a)) ?? (zs || shown);
     const set = new Set<string>([shown, e, e.replace(/\s*\(.*\)$/, ""), e.replace(/ & /g, " and "), zs, zt, ...(ALSO[code] ?? [])].map(plain).filter(x => x && x !== plain(code) && !NOT_BARE.has(x)));
     const latin = [...set].filter(x => /[a-z]/.test(x)).sort((a, b) => b.length - a.length), cjk = [...set].filter(x => !/[a-z]/.test(x)).sort((a, b) => b.length - a.length);
+    // the visa library's own way of writing this country (src/visas/countries.ts, typed by hand the same afternoon:
+    // "Seoul", 刚果金, and what a name must not sit inside, 印度洋, 阿曼达): taken in whole, so the two never disagree
+    const theirs = WORLD_COUNTRIES.find(x => x.code === code || (code === "MO" && x.code === "MAC"))?.names.source;
     const c: AnyCountry = { code, en: shown, zh, currency,
-      names: new RegExp([latin.length ? `(?<![a-z])(?:${latin.map(esc).join("|")})(?![a-z])` : "", ...cjk.map(esc)].filter(Boolean).join("|") || "(?!)", "i") };
+      names: new RegExp([theirs ?? "", latin.length ? `(?<![a-z])(?:${latin.map(esc).join("|")})(?![a-z])` : "", ...cjk.map(esc)].filter(Boolean).join("|") || "(?!)", "i") };
     all.push(c);
     for (const n of set) names.push([n, c, /[a-z]/.test(n) ? new RegExp(`(?<![a-z])${esc(n)}(?![a-z])`) : null]);
+    if (theirs) extra.push([c, new RegExp(theirs, "i")]);
   }
   // the longest name first: "papua new guinea" before "guinea", "south sudan" before "sudan", 多米尼加共和国 before 多米尼加
   names.sort((a, b) => b[0].length - a[0].length);
   // one test for "names any country at all", so a US address costs one match
   const any = new RegExp(all.map(c => c.names.source).join("|"), "i");
-  return (built = { all, names, any });
+  return (built = { all, names, extra, any });
 }
 
 /** Every country but the United States. */
@@ -87,11 +96,17 @@ export const anyCountry = (code: string): AnyCountry | undefined => build().all.
 /** The country a text names, by the longest name in it ("Papua New Guinea" is not Guinea; 印度尼西亚 is not 印度).
  *  A Latin name is a whole word; a text is read with its accents off. undefined when it names none. */
 export function countryNamed(text: string): AnyCountry | undefined {
-  // New Mexico is a US state, 新墨西哥 too: the one state whose name holds a country's
-  const t = plain(text ?? "").replace(/new mexico|新墨西哥/g, " ");
+  // New Mexico is a US state, Inner Mongolia a region of China, the Indian Ocean an ocean: names that hold a country's
+  const t = plain(text ?? "").replace(/new mexico|新墨西哥|inner mongolia|内蒙古|indian ocean|印度洋/g, " ");
   if (!t.trim()) return undefined;
   const b = build();
   if (!b.any.test(t)) return undefined;
-  for (const [n, c, re] of b.names) if (re ? re.test(t) : t.includes(n)) return c;
+  // the longest name wins; a name only the visa library's pattern knows ("Seoul") comes after
+  for (const [n, c, re] of b.names) if (re ? re.test(t) : t.includes(n)) {
+    // 中国香港, "Macau, China": the region named beside the country is the place
+    if (c.code === "CN") { const region = b.all.find(x => (x.code === "HK" || x.code === "MO" || x.code === "TW") && x.names.test(t)); if (region) return region; }
+    return c;
+  }
+  for (const [c, re] of b.extra) if (re.test(t)) return c;
   return undefined;
 }

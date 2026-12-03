@@ -21,7 +21,7 @@ import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
 import { simp } from "../src/zhFold";
-import { allCountries } from "../src/geo/allCountries";
+import { allCountries, countryNamed } from "../src/geo/allCountries";
 import { licenseResearchCase } from "../src/licenses/research";
 import { standing } from "../src/feed";
 import { todos } from "../src/doNext";
@@ -43,7 +43,8 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent } from "../src/forms/world";
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
-import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, researchCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
+import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
 import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
@@ -341,6 +342,21 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     (!!v.name.en && !!v.name.zh && !!v.who.en && !!v.who.zh && !!v.employer.en && !!v.employer.zh && /^https:\/\//.test(v.url) && /^https:\/\//.test(v.proof.read) && v.proof.quote.length >= 20
       && VISA_SOURCES.filter(x => x.id.startsWith(`visa:${v.id}`)).every(x => !!proofCurrent(x, T))) || `${v.id} is missing a language, a source or a current reading`);
   forEvery("visa: route ids are unique", [VISAS.map(v => v.id)], ids => new Set(ids).size === ids.length || "two routes share an id");
+  // 2026-12-03: "a work visa for Kazakhstan" found no country in its words, fell back to where the business is, and
+  // was answered with the United States' routes. Every country is now named (src/visas/countries.ts).
+  forEvery("visa: every country a person can name is understood as itself, in both languages, never as the business's own", ALL_COUNTRIES.filter(c => c.code !== "GE" && c.code !== "US"), c => {
+    const en = visaAnswer(`work visa for an engineer in ${c.en}`, { home: "San Jose, CA", today: T }), plain = /^[\u4e00-\u9fff]+$/.test(c.zh);
+    const zh = plain ? visaAnswer(`我想为一名工程师办理${c.zh}的工作签证`, { home: "San Jose, CA", today: T }) : null;
+    return (en?.country === c.code && (!plain || zh?.country === c.code)) || `${c.en}: read as ${en?.country} (en) and ${zh?.country} (zh), not ${c.code}`;
+  });
+  forEvery("visa: a country with no verified route still gets a case, and its first step is to find the route at the government's own page", ALL_COUNTRIES.filter(c => !VISA_COUNTRIES.includes(c.code)).map(c => c.code), c => {
+    const oc = openCase(c, "work");
+    return (oc.steps.length >= 5 && /government's own page/.test(oc.steps[0]) && /government's own pages only/.test(oc.how) && !/H-1B|Blue Card|Employment Pass/.test(oc.steps.join(" "))) || `${c}: the open case is missing its first step or states a route`;
+  });
+  forEvery("visa: Hong Kong, Macau and Taiwan residents in the mainland are not sent to the foreigners' work permit, and a mainland resident in Hong Kong is not sent to the GEP", [["HK", "CN", "cn-hk-mo-tw", "cn-work-permit"], ["MAC", "CN", "cn-hk-mo-tw", "cn-work-permit"], ["TW", "CN", "cn-hk-mo-tw", "cn-work-permit"], ["CN", "HK", "hk-asmtp", "hk-gep"], ["US", "CN", "cn-work-permit", "cn-hk-mo-tw"]] as const, ([from, to, want, never]) => {
+    const ids = visaRoutes({ to, from, today: T }).map(x => x.route.id);
+    return (ids.includes(want) && !ids.includes(never)) || `${from} in ${to}: got ${ids.join(", ")}`;
+  });
   forEvery("visa: a country with no verified route is never answered, in words or instantly", codes.filter(c => !VISA_COUNTRIES.includes(c)), c => {
     const en = WORLD_COUNTRIES.find(x => x.code === c)!.en, q = `What work visa does an employee need in ${en}?`, a = visaAnswer(q, { today: T });
     return ((!a || (a.covered === false && a.routes.length === 0 && /verified/.test(a.text.en))) && instantLane(q, { today: T }) === null) || `${en}: answered without a verified route`; });
@@ -461,19 +477,26 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const bad = apps.filter(a => !a.abstain || a.official || a.fees.some(f => f.amount || !f.tbd) || !!a.source.quote || !/We'll confirm with/.test(a.name.en) || !a.name.zh || (a.currency ?? "USD") !== c.currency && c.currency !== "USD");
         return (apps.length === 4 && bad.length === 0 && apps.filter(a => a.name.en.includes(c.en)).length >= 2) || `${c.code}: ${apps.length} rows; claimed: ${bad.map(a => a.name.en).join(" | ")}`; });
       forEvery("world: a visa in any country is answered from its verified routes or taken as a research job on that government's own pages, never from another country's", WORLD, c => {
-        const to = countryOf(c.code === "GE" ? "Tbilisi, Georgia" : c.en);
-        if (to !== c.code) return `${c.en} read as ${to}`;
+        // Macau is MAC in the visa and forms libraries (MO is Missouri in the registry)
+        const to = countryOf(c.code === "GE" ? "Tbilisi, Georgia" : c.en), me = c.code === "MO" ? "MAC" : c.code;
+        if (to !== me) return `${c.en} read as ${to}`;
         for (const purpose of ["work", "visit"] as const) {
           const routes = visaRoutes({ to, today, purpose });
-          if (routes.some(x => !(x.route.countries ?? [x.route.country]).includes(c.code))) return `${c.code}: a ${purpose} route of another country`;
+          if (routes.some(x => !(x.route.countries ?? [x.route.country]).includes(me))) return `${c.code}: a ${purpose} route of another country`;
           const a = visaAnswer(purpose === "work" ? `Which work visa does an employee need to work in ${c.code === "GE" ? "Tbilisi, Georgia" : c.en}?` : `Do I need a visa for a business trip to ${c.code === "GE" ? "Tbilisi, Georgia" : c.en}?`, { today });
-          if (!a || a.country !== c.code || a.covered !== routes.length > 0) return `${c.code} ${purpose}: answered as ${a?.country}, covered ${a?.covered}, routes ${routes.length}`;
+          if (!a || a.country !== me || a.covered !== routes.length > 0) return `${c.code} ${purpose}: answered as ${a?.country}, covered ${a?.covered}, routes ${routes.length}`;
           if (!routes.length) {
-            const k = researchCase(to, purpose);
-            if (!(a.sources.length === 0 && a.routes.length === 0 && a.text.en.includes(visaCountryName(to).en) && !!a.text.zh && /take it as a job/.test(a.text.en) && k.steps.length >= 6 && k.steps[0].includes(visaCountryName(to).en) && /government site only/i.test(k.steps[0]) && k.done.length >= 4)) return `${c.code} ${purpose}: no research job`;
+            const k = openCase(to, purpose);
+            if (!(a.sources.length === 0 && a.routes.length === 0 && a.text.en.includes(visaCountryName(to).en) && !!a.text.zh && !/[?()|\\]/.test(visaCountryName(to).zh) && k.steps.length >= 5 && k.steps[0].includes(visaCountryName(to).en) && /government's own page/i.test(k.steps[0]) && k.done.length >= 4)) return `${c.code} ${purpose}: no job on the government's own pages, or its name is not a name (${visaCountryName(to).zh})`;
           }
         }
         return true; });
+      // two sessions answered the same request the same afternoon, each with its own list of every country. One list
+      // now takes in the other (src/geo/allCountries.ts reads src/visas/countries.ts), and they are held to agree.
+      forEvery("world: the visa library's list of countries and the place reader's name the same country for every name either knows", [...ALL_COUNTRIES.filter(c => c.code !== "US" && c.code !== "GE").flatMap(c => [[c.en, c.code], [visaCountryName(c.code).zh, c.code]] as [string, string][]), ...WORLD.filter(c => c.code !== "GE").flatMap(c => [[c.en, c.code], [c.zh, c.code]] as [string, string][])], ([n, code]) => {
+        const iso = (x?: string) => (x === "MAC" ? "MO" : x);
+        const a = iso(countryNamed(n)?.code), b = iso(countryOf(n));
+        return (a === iso(code) && b === iso(code)) || `${n}: the place reader says ${a}, the visa library ${b}, it is ${code}`; });
       forEvery("world: a licence anywhere the library doesn't hold is a research job that names the place and starts at the agency's own page", WORLD, c => {
         const k = licenseResearchCase(`open a restaurant in ${c.code === "GE" ? "Tbilisi, Georgia" : c.en}`);
         return (k.place === c.en && k.steps[0].includes(c.en) && /government site only/i.test(k.steps[0]) && k.steps.some(x => /skill_save/.test(x)) && k.steps.some(x => /owner's approval/.test(x)) && k.rules.some(x => /never fall back/.test(x))) || `${c.code}: ${k.place}`; });

@@ -71,7 +71,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   came back "couldn't tell which country". Fixed at the root: every country is read, plans as itself with no US
   filing, and a visa or licence anywhere is a job that starts at that government's own page. Not verified by this:
   the 140 countries the registry holds nothing for (their steps claim nothing). Wuhan, Iceland and South Korea joined
-  the walk and the browser sign-ups (36 of 36). docs/WORLD.md.
+  the walk and the browser sign-ups (36 of 36). docs/WORLD.md. Another session answered the same request the same
+  afternoon (the visa library's country list and its job for an unverified country, 15 new sentences): merged, its
+  visa code kept, the two country lists made one. Pushed once, after the checks (Vercel's daily builds are counted).
 - 2026-12-03 (founder: "figure out bypass and test each"): the first screen sits behind sign-in, so nobody had typed
   a line into it. The way past is the preview build. `npm run test:abroad` signs up 24 times (four places, two
   languages, three widths) and reads Home and Licenses: 24 of 24. Three things only a browser showed, fixed: the
