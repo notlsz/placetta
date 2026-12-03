@@ -85,7 +85,10 @@ export function replicateTests(ok: Ok, eq: Eq) {
   ok(!tor.apps.some(a => a.official === "irs-ss4" || /^(tx|ca-cdtfa|ca-edd)/.test(a.official ?? "")), "no US filing is new for Toronto");
   ok(kinds(tor, "not_needed").some(x => /employer identification/i.test(x.name.en)), "the US EIN isn't needed there");
   const lagos = planTarget(w, src, "Lagos, Nigeria", { today: TODAY });
-  ok(lagos.coverage === "none" && /not covered yet/i.test(COVERAGE_SAY[lagos.coverage].en) && !lagos.apps.length, "a place the registry doesn't hold says \"not covered yet\", and invents no steps");
+  // 2026-12-03: a place not held now gets rows that name who to ask (as the "not covered yet" line has always said they
+  // do); the rule is unchanged: none of them claims a form, a fee or a time, and none is a US filing
+  ok(lagos.coverage === "none" && /not covered yet/i.test(COVERAGE_SAY[lagos.coverage].en) && lagos.apps.every(a => a.abstain && !a.official && a.fees.every(f => f.tbd && !f.amount)) && !lagos.apps.some(a => /\bEIN\b|Internal Revenue|[Uu]nemployment/.test(a.name.en + a.agency.en)),
+    "a place the registry doesn't hold says \"not covered yet\", and invents no steps: every row only names who to ask", lagos.apps.map(a => a.name.en));
 
   console.log("\n# The same state: the company's California registration covers Fremont");
   const edd = kinds(fre, "covered").find(x => x.ref === "sj-ca-edd-de1");

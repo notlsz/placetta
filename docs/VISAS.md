@@ -36,6 +36,14 @@ So the engine was there. What was missing was verified knowledge, and a way for 
 - Tests: 9 properties in `npm run test:lessons` (proved on every route and every country), tool tests in
   `npm run test:agent` and `npm run test:extreme`.
 
+## Every other country (2026-12-03)
+
+A visa in a country the library hasn't verified is no longer left at "not covered". `visa_options` knows every country
+by name (`src/geo/allCountries.ts`; before, 138 came back "couldn't tell which country") and returns a research case
+(`researchCase`): find that government's own immigration page, quote the route, who may file, the fee and the time,
+tell the person what the pages say and don't, save it, then prepare for approval. Nothing about the country is stated
+before it is read, and never from another site. What she saved comes back the next time. docs/WORLD.md has the rest.
+
 ## Who handles a case
 
 The founder, 2026-12-01: a licensed immigration partner, maybe a law firm, where the country restricts advice.

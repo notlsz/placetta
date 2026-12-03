@@ -3,9 +3,10 @@
 The founder, 2026-12-03: "make it so she is able to work on her own to test and fix flows on her own without me asking".
 Two things run every night:
 
-1. **The walk** (`.github/workflows/flows-nightly.yml`, 07:43 UTC): fourteen test accounts made the way sign-up makes
-   one (ten sectors in the United States; one each in Hong Kong, Macau, Shenzhen and Shanghai, made from the line a
-   person types, in English, Simplified and Traditional Chinese), each plan taken to the agency's decision
+1. **The walk** (`.github/workflows/flows-nightly.yml`, 07:43 UTC): seventeen test accounts made the way sign-up makes
+   one (ten sectors in the United States; one each in Hong Kong, Macau, Shenzhen, Shanghai and Wuhan, and in two
+   countries the registry holds nothing for, Iceland and South Korea, made from the line a person types, in English,
+   Simplified and Traditional Chinese), each plan taken to the agency's decision
    (`npm run test:sectors`); sign-up itself in a real browser for those four places, typed into the first screen at
    375, 768 and 1280 in English and Chinese, on to Home and Licenses (`npm run test:abroad`, on the preview build:
    the whole app with its backend in the browser, so sign-in needs no real account and nothing reaches production); every licence in the library from the question to
@@ -41,6 +42,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   before this run and is not in the walk. Fix it, then put it in CI so it can't go red unseen again.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
+- Every country works; about 140 are not verified (docs/WORLD.md). Widening the walk now also means: take a country
+  from the unclaimed four steps to its own forms, each read at its office (company, tax, the local licence, food), and
+  a country's work or visitor visa from the research job to a verified route. One a run, the ones customers open in
+  first (docs/growth/MARKETS.md). Also open: a bare Latin city abroad isn't read without its country.
 - Hong Kong, Macau, Shenzhen and Shanghai (in the walk since 2026-12-03), what the plans there still leave out:
   Hong Kong's plan has one food licence, the restaurant licence, for every food business (a takeaway counter needs a
   food factory licence and a bakery a bakery licence: both sentences are in the licence library, neither is in the
@@ -61,6 +66,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-03 (founder: "visas for all countries worldwide, licenses across all jurisdictions, ... wuhan"): measured
+  first. 151 countries were planned as the United States, 200 could not start an account, a visa question about 138
+  came back "couldn't tell which country". Fixed at the root: every country is read, plans as itself with no US
+  filing, and a visa or licence anywhere is a job that starts at that government's own page. Not verified by this:
+  the 140 countries the registry holds nothing for (their steps claim nothing). Wuhan, Iceland and South Korea joined
+  the walk and the browser sign-ups (36 of 36). docs/WORLD.md.
 - 2026-12-03 (founder: "figure out bypass and test each"): the first screen sits behind sign-in, so nobody had typed
   a line into it. The way past is the preview build. `npm run test:abroad` signs up 24 times (four places, two
   languages, three widths) and reads Home and Licenses: 24 of 24. Three things only a browser showed, fixed: the

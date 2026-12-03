@@ -1,0 +1,68 @@
+# Every country: what works, and what is verified
+
+The founder, 2026-12-03: "make getting visas work for all countries worldwide, the licenses applications and acquiring
+licenses work for odelia across all jurisdictions, countries, cities, states, agencies worldwide, hong kong, macau,
+shenzhen, shanghai, wuhan."
+
+Two different things, kept apart on purpose:
+
+- **Works**: a person in that country can start an account from the words they type, gets a plan that is that
+  country's and no other's, and Odelia can run each licence or visa as a job to the agency's decision.
+- **Verified**: Placetta holds the agency's own sentence for the requirement, read at its source and re-read nightly.
+
+Since 2026-12-03 the first is true of every country. The second is true of the ones listed below, and it grows one
+reading at a time. Nothing is ever stated for a place from another place's law, or from memory.
+
+## Measured on 2026-12-03, before and after
+
+| For each of 203 countries and territories | Before | After |
+|---|---|---|
+| Sign-up reads the place ("Restaurant in Reykjavik, Iceland", 在韩国首尔开奶茶店) | 2 | 203 |
+| The plan held a US filing (an IRS employer number, a state unemployment account) | 151 | 0 |
+| A visa question knew which country was meant | 65 | 203 |
+| A visa could be taken as a job | 48 work, 41 visit | 203, both |
+| A licence could be taken as a job | every place, by research | the same, now with the job's steps handed to her |
+
+## What a country gets
+
+| The registry or library holds | Sign-up | The plan | A licence | A visa |
+|---|---|---|---|---|
+| Its forms (62 countries, the EU's common rules among them) | reads | its own forms, each quoted or else unclaimed | prepared, approved, sent or handed to the owner | verified routes where held |
+| Nothing yet (about 140) | reads | the steps a shop goes through there (company, tax, the local licence, food), each naming who Odelia confirms with and claiming no form, fee or time; no opening date | a research job: the agency's own page first, its sentence quoted and saved, then prepared for approval | a research job on that government's own immigration pages |
+
+Verified today: work visa routes for 48 countries and visitor routes for 41 (`src/visas/routes.ts`, docs/VISAS.md);
+the licence library for the United States, Hong Kong, Macau, mainland China, the United Kingdom and Canada
+(docs/LICENSES-MAJOR.md); the forms registry for 62 countries (`src/forms`). Everything else is the second row.
+
+## How it is built
+
+- `src/geo/allCountries.ts`: every country's name as people write it (the runtime's own names in English, Simplified
+  and Traditional Chinese, plus the everyday ones) and its currency. It claims nothing about any country's rules.
+- `src/forms/world.ts` `worldPlaces`: a place abroad is that country even when the registry holds nothing there. A
+  country's code never passes for a US state's (India is IN and so is Indiana); a US state named in the place wins.
+- `src/plan/line.ts` `farPlace`, `farIn`: sign-up reads a place with the plan engine's own reader, so what starts an
+  account is what the plan is made for. A cuisine is not a place ("Thai restaurant", 韩国料理店).
+- `src/plan/preview.ts`: the unclaimed steps for a country not held. `src/smart.ts`: no opening date from a plan in
+  which nothing is confirmed.
+- `src/visas/index.ts` `researchCase`, `src/licenses/research.ts` `licenseResearchCase`: the job for a country or a
+  licence not verified. Its first steps are the reading; what she reads she saves (`skill_save`, kind license), and
+  the tools return it the next time.
+
+## What it does not do
+
+- It does not make Odelia right about a country she has not read. In a workspace without web research she says the
+  country isn't verified and offers the job; she never answers from memory.
+- No filing connection to any agency abroad: she prepares, the owner approves, and the owner or a local agent or
+  adviser submits. Where a country reserves filing to a licensed professional, the job says so once the page is read.
+- A bare city in Latin letters outside Greater China is not read without its country ("Paris" may be Texas): the
+  first screen asks for the city and country.
+- "Georgia" alone is the US state; the country reads by its cities ("Tbilisi, Georgia") or its Chinese name.
+- The 140 countries' unclaimed steps are the same four everywhere. Which office, form, fee and time is exactly what
+  is not known until she reads it.
+
+## Adding a country properly
+
+Read the office's own page, quote the sentence, add the form (`src/forms`), the licence (`src/licenses/major.ts`) or
+the visa route (`src/visas/routes.ts`), run `npm run proof:read`, and give the place an account in the walk
+(`scripts/sector-accounts-test.ts`) and a line in the browser walk (`scripts/abroad-walk.mjs`). The nightly run adds
+one a night (docs/FLOW-RUNS.md).

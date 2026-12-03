@@ -6,6 +6,7 @@ import { COUNTRIES, worldPlaces } from "../forms/world";
 import { proofCurrent } from "../plan/ask";
 import type { Cite } from "../sources";
 import { ADVISER_RULES, VISAS, type VisaProof, type VisaRoute } from "./routes";
+import { anyCountry } from "../geo/allCountries";
 
 /** Countries the forms library doesn't name (it has no filings there yet) but a visa route here covers. */
 const MORE_COUNTRIES: { code: string; en: string; zh: string; names: RegExp }[] = [
@@ -20,7 +21,7 @@ const MORE_COUNTRIES: { code: string; en: string; zh: string; names: RegExp }[] 
 const US_NAMES = /\b(u\.?s\.?a?\.?|united states|america|stateside)\b|美国/i;
 export const visaCountryName = (code: string): Bi => {
   if (code === "US") return B("the United States", "美国");
-  const c = COUNTRIES.find(x => x.code === code) ?? MORE_COUNTRIES.find(x => x.code === code);
+  const c = COUNTRIES.find(x => x.code === code) ?? MORE_COUNTRIES.find(x => x.code === code) ?? anyCountry(code);
   if (!c) return B(code, code);
   return B(/^(United Kingdom|Netherlands|Philippines|United Arab Emirates)$/.test(c.en) ? `the ${c.en}` : c.en, c.zh);
 };
@@ -32,7 +33,8 @@ export function countryOf(place: string): string | undefined {
   const extra = MORE_COUNTRIES.find(c => c.names.test(t));
   if (extra) return extra.code;
   const p = worldPlaces(t);
-  if (p.country) return p.country.code;
+  // Macau is MAC in the forms registry (MO is Missouri there); a visa is asked about by its ISO code
+  if (p.country) return p.country.code === "MAC" ? "MO" : p.country.code;
   if (p.city) return p.city.country;
   if (US_NAMES.test(t) || p.codes.length) return "US";   // a US state's name or postal code is a US place
   return undefined;
@@ -91,6 +93,29 @@ export function handling(country: string, today: string): Handling {
     ? { by: "partner", text: B(`So in ${name.en} a licensed immigration firm advises and files, and I prepare the packet for it. No firm is named yet: our team introduces one.`, `因此在${name.zh}，由持牌移民机构提供咨询并递交申请，我负责为其准备材料。目前尚未指定合作机构，将由我们的团队为您引荐。`) }
     : { by: "prepare", text: B("I prepare the documents and track each step; the employer or the worker files once you approve.", "我负责准备材料并跟进每一步；经您批准后，由雇主或员工本人递交。") };
 }
+/** A country whose routes Placetta hasn't verified: the case as a job all the same, so it isn't left at "not covered".
+ *  Its first steps are the reading itself, on the government's own pages, and nothing is stated before it is read. The
+ *  library holds 48 countries' work routes; a person can be hired in any of the rest too (docs/WORLD.md). */
+export function researchCase(to: string, purpose: Purpose): { steps: string[]; done: string[]; handled_by: "prepare"; rules: string[] } {
+  const name = visaCountryName(to).en, visit = purpose === "visit";
+  return {
+    steps: [
+      `Find ${name}'s own immigration authority (its ministry or department for immigration, interior, labour or foreign affairs) and open its official page for ${visit ? "visitor or business visas" : "work visas and work permits"}. A government site only: not a law firm's, an agent's or a visa service's page`,
+      visit ? "Read which visitor route fits the trip and the traveller's nationality, and whether that passport needs a visa at all; copy the sentence that says so, with the page's address and today's date"
+        : "Read which work route fits the job and the employee's nationality, and what the employer must do first (a sponsor licence, a labour market test, a quota); copy the sentence that says so, with the page's address and today's date",
+      "Read on the same site who may apply and file (the employer, the worker, or only a licensed adviser or lawyer), the government fee and the stated processing time; quote each or say the page doesn't state it",
+      "Tell the person what the pages say, each point with its sentence and link, and what they don't say; state nothing the pages don't",
+      "Save what was read with skill_save (kind license, place: the country, name starting \"Visa\", each source with its sentence) so the next case starts from it",
+      "Collect the documents the page lists from the company and the employee; passport and ID numbers are written by the person, never typed into chat",
+      visit ? "Put the application up for the person's approval; the traveller files it" : "Put the application up for the person's approval; the employer or the worker files it, or a licensed adviser where the page says only one may",
+      "Record the receipt, then the decision, and put the permit's or visa's end date on Deadlines",
+    ],
+    done: ["The route is quoted from the government's own page, with its address and the day it was read", "Who may file is quoted, or said to be unstated", "Every document on the page's list is on file", "The person approved the application", "The decision and the end date are recorded"],
+    handled_by: "prepare",
+    rules: ["Nothing about this country's visas is stated from memory: a route, a fee, a quota or a time is said only with the sentence read today", "If the government's site can't be read (a wall, no page in a language you can quote), say so and stop: never fall back on another site", "You are not a lawyer; when the choice turns on the person's own case, say so"],
+  };
+}
+
 /** The steps of one employee's case on a route, for a job's plan: only what the route's own source supports, plus
  *  the approval and the handoff. */
 export function caseSteps(x: VisaOption, to: string, today: string): { steps: string[]; done: string[]; handled_by: Handling["by"]; partner?: string } {
@@ -129,8 +154,8 @@ export function visaAnswer(q: string, o: { home?: string; today?: string } = {})
   const name = visaCountryName(to), opts = visaRoutes({ to, from: nat.code, today, purpose });
   if (!opts.length) {
     const text = visit
-      ? B(`I haven't verified ${name.en}'s visitor visa at the government's own source yet, so I won't state one from memory. I can research the official pages for you now.`, `我尚未在${name.zh}政府的官方来源核实其访客签证，因此不会凭记忆作答。我可以现在为您查阅官方页面。`)
-      : B(`I haven't verified ${name.en}'s work visa routes at the government's own source yet, so I won't state one from memory. I can research the official pages for you now.`, `我尚未在${name.zh}政府的官方来源核实其工作签证途径，因此不会凭记忆作答。我可以现在为您查阅官方页面。`);
+      ? B(`${name.en}'s visitor visa isn't in Placetta's verified library yet, so I won't state one from memory. I can take it as a job: I read ${name.en}'s own immigration pages, quote what they say about the visa, who may apply, the fee and the time, then prepare the application for your approval.`, `${name.zh}的访客签证尚未收入快哉已核实的资料库，因此我不会凭记忆作答。我可以把它作为一项任务来办：查阅${name.zh}移民主管部门的官方页面，逐条引用其关于签证、申请人、费用和时间的原文，再准备申请材料供您批准。`)
+      : B(`${name.en}'s work visa routes aren't in Placetta's verified library yet, so I won't state one from memory. I can take it as a job: I read ${name.en}'s own immigration pages, quote what they say about the route, who may file, the fee and the time, then prepare the application for your approval.`, `${name.zh}的工作签证途径尚未收入快哉已核实的资料库，因此我不会凭记忆作答。我可以把它作为一项任务来办：查阅${name.zh}移民主管部门的官方页面，逐条引用其关于途径、递交人、费用和时间的原文，再准备申请材料供您批准。`);
     return { country: to, from: nat.code, purpose, covered: false, text, texts: [text], sources: [], routes: [] };
   }
   const n = opts.length;
