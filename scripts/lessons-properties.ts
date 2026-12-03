@@ -39,6 +39,8 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, worldPlaces, unaccent } from "../src/forms/world";
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
+import { groupDocs, titleOf, versionOf } from "../src/docGroups";
+import type { Doc } from "../src/model";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, handling, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { proofCurrent } from "../src/plan/ask";
 import { __plansForRecording } from "../src/agent";
@@ -432,6 +434,29 @@ const HTTP_KNOWN = new Set(["lac-plan-check", "lac-health-permit", "nv-esd", "jc
 forEvery("library: every form has its title, agency and filing line in both languages, and an https address (4 known http ones)", FORMS, f => (!!f.title.en && !!f.title.zh && !!f.agency.en && !!f.agency.zh && !!f.how.en && !!f.how.zh && (HTTP_KNOWN.has(f.id) ? /^http:\/\//.test(f.url) : /^https:\/\/[^\s]+$/.test(f.url))) || `${f.id}: ${f.url}`);
 forEvery("library: an official PDF is on https or is one of ours (2 known http ones)", FORMS.filter(f => f.pdf), f => (/^(https:\/\/|\/)/.test(f.pdf!) || HTTP_KNOWN.has(f.id)) || `${f.id}: ${f.pdf}`);
 forEvery("library: a form's lines have unique ids, and a pick-one line never lists a choice twice", FORMS.filter(f => f.fields?.length), f => { const ids = f.fields!.map(x => x.id); if (new Set(ids).size !== ids.length) return `${f.id}: line ${ids.find((x, i) => ids.indexOf(x) !== i)} twice`; const dup = f.fields!.find(x => x.options && new Set(x.options).size !== x.options.length); return !dup || `${f.id}.${dup.id}: a choice twice`; });
+
+// Documents: one entry per document, its earlier versions behind it (Dec 3, 2026: four copies of one SS-4 side by side).
+await forAll("documents: every file is shown once, a filled form under its newest version, and no form shows twice for one application", r => {
+  const n = int(r, 0, 14), docs: Doc[] = [];
+  for (let i = 0; i < n; i++) {
+    const form = pick(r, ["Form SS-4", "Form LLC-12", "DE 1", "none"]), app = pick(r, ["ein", "seller", "edd", undefined]);
+    const name = form === "none" ? pick(r, ["lease.pdf", "menu.pdf", "sign-drawing.pdf"]) : `${form}, filled, version ${int(r, 1, 6)}.pdf`;
+    docs.push({ id: `d${i}`, name, kind: "pdf", size: 1000, by: "agent", at: `2026-11-${String(int(r, 1, 28)).padStart(2, "0")}T00:00:00Z`, app, tag: { en: "x", zh: "x" } });
+  }
+  return docs;
+}, docs => {
+  const g = groupDocs(docs), seen = g.flatMap(x => [x.head, ...x.older]).map(d => d.id).sort();
+  if (seen.join() !== docs.map(d => d.id).sort().join()) return "a file is missing or shown twice";
+  const keys = g.filter(x => versionOf(x.head)).map(x => `${x.head.app}|${titleOf(x.head).toLowerCase()}`);
+  if (new Set(keys).size !== keys.length) return "one form shows twice for one application";
+  for (const x of g) {
+    const h = versionOf(x.head);
+    if (!h && x.older.length) return `${x.head.name} has versions but isn't a filled form`;
+    if (x.older.some(o => versionOf(o)!.n > h!.n || o.app !== x.head.app)) return `${x.head.name} isn't the newest version`;
+  }
+  return true;
+});
+forEvery("documents: a file's name reads as words, a filled form by its form", [["Form SS-4, filled, version 4.pdf", "ein", "Form SS-4"], ["sign-permit-application.pdf", undefined, "Sign permit application"], ["ein-confirmation-cp575.pdf", "ein", "EIN confirmation CP575"], ["My lease (signed).pdf", undefined, "My lease (signed)"], ["Form SS-4, filled, version 2.pdf", undefined, "Form SS-4, filled, version 2"]] as const, ([name, app, want]) => titleOf({ name, app }) === want || `${name}: ${titleOf({ name, app })}`);
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));

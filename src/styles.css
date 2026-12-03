@@ -268,24 +268,49 @@ div.tr.row[role="row"] { cursor: pointer; }
 @keyframes pulse { 50% { opacity: .35; } }
 .lvl { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12.5px; color: var(--ink2); background: var(--mist2); white-space: nowrap; }
 
-/* file cards (Alven) */
-.files { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.file { display: grid; grid-template-columns: 44px minmax(0, 1fr) 36px; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: var(--mist); min-width: 0; }
-.ftile { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; font-size: 10px; font-weight: 600; letter-spacing: .02em; background: var(--card); color: var(--blue-ink); box-shadow: 0 1px 2px rgba(var(--e), .06); }
-.ft-xlsx, .ft-csv { color: #2F7F96; }
-.ft-zip, .ft-jpg { color: var(--ink2); }
-.fmeta { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
-.fmeta b { font-weight: 500; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fmeta > span { display: flex; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--ink3); white-space: nowrap; overflow: hidden; }
-.fmeta > span em { font-style: normal; }
-.fmeta > span em + em::before { content: ""; display: inline-block; width: 1px; height: 10px; margin: 0 8px; background: rgba(var(--e), .12); vertical-align: -1px; }
-.fmeta .fapp { font-size: 12.5px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fdl { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--ink2); transition: background .15s; }
-.fdl:hover { background: var(--card); color: var(--ink); }
-.file.compact { grid-template-columns: 36px minmax(0, 1fr) 32px; gap: 10px; padding: 8px; border-radius: 14px; }
-.file.compact .ftile { width: 36px; height: 36px; border-radius: 9px; font-size: 9px; }
+/* file cards: a white card on a hairline, a page-shaped tile in the file's colour, the name people read (a filled form by
+   its form, src/docGroups.ts), whose it is, then its size and age; actions on the right, a filled form's versions
+   behind one button (Dec 3, 2026: the grey cards with "Filled form, earlier version" four times over read as clutter) */
+.files { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.file { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 10px 12px 14px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(var(--e), .03); min-width: 0; transition: box-shadow .18s; }
+.file:hover { box-shadow: 0 0 0 1px rgba(var(--e), .11), 0 8px 22px -14px rgba(30, 50, 90, .28); }
+.ftile { --tone: #4D73A3; position: relative; display: flex; align-items: flex-end; justify-content: center; width: 40px; height: 48px; padding-bottom: 7px; border-radius: 7px; background: color-mix(in srgb, var(--tone) 11%, var(--card)); color: var(--tone); font-size: 9.5px; font-weight: 700; letter-spacing: .05em; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.ftile::before { content: ""; position: absolute; top: 0; right: 0; width: 12px; height: 12px; border-bottom-left-radius: 4px; background: color-mix(in srgb, var(--tone) 30%, var(--card)); }
+.ftile::after { content: ""; position: absolute; top: 13px; left: 8px; width: 15px; height: 2px; border-radius: 1px; background: currentColor; opacity: .3; box-shadow: 0 5px 0 currentColor, 0 10px 0 currentColor; }
+.ftile > span { position: relative; }
+.ft-pdf { --tone: #C2493F; }
+.ft-xlsx, .ft-csv { --tone: #2E8559; }
+.ft-docx { --tone: #3D6FB6; }
+.ft-jpg { --tone: #8559BF; }
+.ft-zip { --tone: #6B7480; }
+.fmeta { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.35; }
+.fmeta b { font-weight: 600; font-size: 14.5px; letter-spacing: -.005em; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fmeta .fsub { font-size: 13px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fmeta .finfo { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.fmeta .finfo em { font-style: normal; white-space: nowrap; }
+.fmeta .finfo em + em::before { content: "·"; margin: 0 6px; color: rgba(var(--e), .25); }
+.fbtns { display: flex; align-items: center; gap: 2px; }
+.fver { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px 0 8px; margin-right: 4px; border-radius: 999px; background: var(--mist); color: var(--ink2); font-size: 12px; font-weight: 500; white-space: nowrap; transition: background .15s, color .15s; }
+.fver svg:first-child { width: 13px; height: 13px; }
+button.fver:hover, button.fver[aria-expanded="true"] { background: var(--mist2); color: var(--ink); }
+.fver-wrap .menu { min-width: 230px; }
+.fver .fv-s { display: none; }
+/* a narrow card (a phone, a reply in the chat) keeps the name's room: the button says "v4" */
+.file.compact .fver .fv-l { display: none; } .file.compact .fver .fv-s { display: inline; } .file.compact .fver { padding: 0 7px; gap: 4px; }
+@media (max-width: 600px) { .fver .fv-l { display: none; } .fver .fv-s { display: inline; } .fver { padding: 0 7px; gap: 4px; margin-right: 0; } }
+.fver-row { display: flex; flex-direction: column; gap: 1px; }
+.fver-row b { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+.fver-row b em { padding: 1px 7px; border-radius: 999px; background: var(--sky-wash); color: var(--blue-ink); font-size: 11px; font-style: normal; font-weight: 500; }
+.fver-row small { font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.fdl { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--ink2); transition: background .15s, color .15s; }
+.fdl:hover { background: var(--mist); color: var(--ink); }
+.file.compact { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 11px; padding: 9px 8px 9px 11px; border-radius: 14px; }
+.file.compact .ftile { width: 32px; height: 40px; padding-bottom: 5px; font-size: 8px; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.file.compact .ftile::before { width: 10px; height: 10px; }
+.file.compact .ftile::after { top: 11px; left: 7px; width: 12px; box-shadow: 0 4px 0 currentColor, 0 8px 0 currentColor; }
+.file.compact .fmeta b { font-size: 14px; }
 .file.compact .fdl { width: 32px; height: 32px; }
-.files.grid { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.files.grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 
 /* an application as an artifact */
 .artifact { display: grid; grid-template-columns: 40px minmax(0, 1fr) 14px; align-items: center; gap: 12px; width: 100%; padding: 10px 14px 10px 10px; border-radius: 16px; background: var(--mist); transition: background .15s; }

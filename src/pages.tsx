@@ -8,6 +8,7 @@ import type { Approval, Application, Deadline, Fact, FactGroup, Level, LicenseHi
 import { daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, fmtMonth, fmtStamp, money, nowIso } from "./time";
 import { ideas as ideasOf } from "./ideas";
 import { IdeasList } from "./Ideas";
+import { groupDocs } from "./docGroups";
 import { FileCard, Footer, I, Modal, Pill, StatusChip, feeText, feeTotal } from "./ui";
 import { isOpeningMilestone, withOpenings, workspaceEstimate, type Evidence } from "./smart";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
@@ -835,7 +836,7 @@ export function Permits({ tab: asked }: { tab: PermitsTab }) {
   const tabs = [
     { id: "todo", label: t("nav_todo"), count: todo.length }, { id: "filed", label: t("nav_filed"), count: filed.length },
     ...(review ? [{ id: "review", label: lang === "zh" ? "按门店" : "By store" }] : []),
-    { id: "documents", label: t("nav_docs"), count: ws.docs.length }, { id: "deadlines", label: t("nav_deadlines"), count: soon },
+    { id: "documents", label: t("nav_docs"), count: groupDocs(ws.docs).length }, { id: "deadlines", label: t("nav_deadlines"), count: soon },
   ];
   const zh = lang === "zh";
   const short = tab === "documents" ? (zh ? "您上传的、快哉准备的、机构发回的文件。" : "What you uploaded, what Placetta prepared, what agencies sent.")
@@ -925,13 +926,15 @@ export function Documents() {
   const { t, b, ws, upload, busy, ask, mode } = useApp();
   const [f, setF] = useState<"all" | "you" | "agent" | "agency">("all");
   const input = useRef<HTMLInputElement>(null);
-  const docs = ws.docs.filter(d => f === "all" || d.by === f);
+  // one entry per document: a filled form's earlier versions sit in its version history, not beside it (src/docGroups.ts)
+  const all = groupDocs(ws.docs);
+  const docs = all.filter(g => f === "all" || g.head.by === f);
   const chips: { k: typeof f; l: Key }[] = [{ k: "all", l: "f_all" }, { k: "you", l: "f_you" }, { k: "agent", l: "f_agent" }, { k: "agency", l: "f_agency" }];
   return (
     <div className="tabbed">
       <div className="tab-bar">
         <div className="seg" role="group">
-          {chips.map(c => <button key={c.k} type="button" aria-pressed={f === c.k} onClick={() => setF(c.k)}>{t(c.l)}<span>{c.k === "all" ? ws.docs.length : ws.docs.filter(d => d.by === c.k).length}</span></button>)}
+          {chips.map(c => <button key={c.k} type="button" aria-pressed={f === c.k} onClick={() => setF(c.k)}>{t(c.l)}<span>{c.k === "all" ? all.length : all.filter(g => g.head.by === c.k).length}</span></button>)}
         </div>
         <div className="tab-act">
           {mode !== "demo" && ws.docs.some(d => d.by !== "agent") && <Pill kind="quiet" disabled={busy} onClick={() => ask(b(B("Review my documents: list each license, permit and certificate with its number and expiry, and set up renewal reminders.", "审阅我的文件：列出每项执照、许可和证书的编号与到期日，并设置续期提醒。")))}>{b(B("Review with Placetta", "让快哉审阅"))}</Pill>}
@@ -939,7 +942,7 @@ export function Documents() {
           <input ref={input} type="file" multiple hidden onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; if (fs.length) upload("", "", fs); }} />
         </div>
       </div>
-      {docs.length ? <div className="files grid">{docs.map(d => <FileCard key={d.id} d={d} extra={<><CommentsButton item={{ kind: "doc", id: d.id }} title={{ en: d.name, zh: d.name }} /><SignButton d={d} /></>} />)}</div> : <p className="quiet tab-empty">{t("empty")}</p>}
+      {docs.length ? <div className="files grid">{docs.map(({ head: d, older }) => <FileCard key={d.id} d={d} older={older} extra={<><CommentsButton item={{ kind: "doc", id: d.id }} title={{ en: d.name, zh: d.name }} /><SignButton d={d} /></>} />)}</div> : <p className="quiet tab-empty">{t("empty")}</p>}
     </div>
   );
 }

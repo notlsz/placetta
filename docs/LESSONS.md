@@ -1089,3 +1089,20 @@ no date.
   date printed on it (`src/finish.ts` scheduleRenewals, the `renew-date-` nudge). No date is invented and none is dropped.
 - `npm run test:sectors` fails if an approved licence that renews has neither a renewal on Deadlines nor that ask, and
   prints every approved licence whose form has no renewal rule, as the list to read next.
+
+## 2026-12-03: one form filled four times showed as four files
+
+**What happened.** Documents listed "Form SS-4, filled, version 4.pdf", then versions 3, 2 and 1 as four more cards,
+each labelled "Filled form, earlier version". The founder: show the best, latest copy, with the older ones in its
+version history, not side by side. The cards themselves (grey boxes, a file name with dashes, a long tag) read as
+clutter.
+
+**Why.** Each new fill was kept as its own file (`src/forms/versions.ts`), and Documents drew every file it held. No
+one looked at an account where a form had been filled more than once.
+
+**Rules.**
+- A file made again is a new version of one document, not a new document. Documents shows one card per document: its
+  newest version, with a "Version 4" button that lists the earlier ones (`src/docGroups.ts`, `FileCard`'s `older`).
+  Counts count documents, not copies.
+- A card says what the file is in words (the form's name, or the file name with its dashes as spaces), whose it is
+  and its size and age; nothing internal ("Filled form, earlier version").
