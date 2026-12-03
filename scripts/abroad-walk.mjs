@@ -42,6 +42,9 @@ const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
 const CASES = [
   { place: "Hong Kong", lang: "en", line: "Opening a restaurant in Hong Kong", has: ["Business registration with the Inland Revenue Department", "Restaurant licence"], at: /Hong Kong/ },
   { place: "Hong Kong", lang: "zh", line: "我想在香港開火鍋店", has: ["商业登记", "食肆牌照"], at: /香港/ },
+  // the licence follows the kind of business (2026-12-03: a bakery was given the restaurant licence, a bar no liquor licence)
+  { place: "Hong Kong", lang: "en", line: "Bakery in Hong Kong", has: ["Bakery licence"], hasNot: ["Restaurant licence"], at: /Hong Kong/, widths: [375] },
+  { place: "Hong Kong", lang: "zh", line: "在香港開酒吧", has: ["食肆牌照", "酒牌"], at: /香港/, widths: [1280] },
   { place: "Macau", lang: "en", line: "Milk tea shop in Macau", has: ["Business tax registration (Form M/1)", "Food and beverage establishment licence"], at: /Macau/ },
   { place: "Macau", lang: "zh", line: "在澳門開奶茶店", has: ["营业税开业申报", "饮食场所牌照"], at: /澳门/ },
   { place: "Shenzhen", lang: "en", line: "Coffee shop in Shenzhen", has: ["Company registration and business license", "Food business license", "Shenzhen's one-stop portal"], at: /Shenzhen/ },
@@ -104,7 +107,7 @@ async function runCase(c, width) {
   const appear = (sel, ms = 15000) => p.locator(sel).first().waitFor({ timeout: ms }).then(() => true, () => false);
   const shot = name => p.screenshot({ path: join(OUT, `${tag}-${name}.png`), fullPage: true }).catch(() => {});
   const wide = async where => { const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if (over > 1) problems.push(`${where} is ${over}px wider than the screen`); };
-  const deadline = new Promise((_, no) => setTimeout(() => no(new Error("not done after two minutes")), 120000));
+  const deadline = new Promise((_, no) => setTimeout(() => no(new Error("not done after three minutes")), 180000));
   try { await Promise.race([deadline, (async () => {
     await p.goto(BASE);
     await appear("#gate-email, #onb-line, main.content");
@@ -154,18 +157,45 @@ async function runCase(c, width) {
     await shot("4-licenses"); await wide("Licenses");
     const text = await p.locator("main").innerText();
     for (const h of c.has) if (!text.includes(h)) problems.push(`Licenses doesn't name "${h}"`);
+    for (const h of c.hasNot ?? []) if (text.includes(h)) problems.push(`Licenses names "${h}", which this kind of business doesn't need`);
     const us = NOT_HERE.exec(home + "\n" + text);
     if (us) problems.push(`a US filing in the plan: "${us[0]}"`);
     if (/undefined|NaN|\[object Object\]/.test(text)) problems.push("Licenses shows undefined, NaN or [object Object]");
     if (!(await p.locator("#root").innerText()).trim()) problems.push("a blank page");
+    // every licence opens: its drawer names an agency, links a government page with the sentence read there (a plan with
+    // nothing confirmed links nothing and says so), asks for no US line, and fits the screen
+    const rowSel = "main .apps-t .tr.row, main button.row.arow";
+    const nRows = await p.locator(rowSel).filter({ visible: true }).count();
+    if (!nRows) problems.push("Licenses has no rows to open");
+    for (let k = 0; k < nRows; k++) {
+      const row = p.locator(rowSel).filter({ visible: true }).nth(k);
+      const name = ((await row.innerText().catch(() => "")).split("\n")[0] || `row ${k + 1}`).slice(0, 60);
+      await row.scrollIntoViewIfNeeded().catch(() => {});
+      await row.click().catch(() => {});
+      const dlg = p.locator("[role=dialog]").filter({ visible: true }).first();
+      if (!(await dlg.waitFor({ timeout: 6000 }).then(() => true, () => false))) { problems.push(`"${name}" didn't open`); continue; }
+      await p.waitForTimeout(350);
+      const d = await dlg.innerText();
+      if (k === 0) { await shot("5-drawer"); await wide("a licence's drawer"); }
+      if (/undefined|NaN|\[object Object\]/.test(d)) problems.push(`"${name}": its drawer shows undefined, NaN or [object Object]`);
+      const usLine = /\bEIN\b|Federal tax ID|State of formation|Social Security (?:number|no\b)|\bSSN\b|ZIP code|联邦税号|成立州/.exec(d);
+      if (usLine) problems.push(`"${name}": its drawer asks for a US line ("${usLine[0]}")`);
+      // nothing abroad is filed by Odelia (no filing connection to these agencies): no drawer says she files it
+      if (/fills and files it|Fill and file|填写并提交|填写和提交由 Odelia 完成|fills it and files it|填好表格并提交。/.test(d)) problems.push(`"${name}": its drawer says Odelia files it`);
+      const links = await dlg.locator("a[href^=http]").evaluateAll(as => as.map(a => a.href));
+      const gov = links.filter(h => /\.gov(\.[a-z]{2})?\/|\.gov(\.[a-z]{2})?$|gov\.hk|gov\.mo|gov\.cn|\.org\.hk/.test(h));
+      if (c.unread ? links.some(h => !/placetta/.test(h)) : !gov.length) problems.push(c.unread ? `"${name}": a plan with nothing confirmed links a page (${links[0]})` : `"${name}": its drawer links no government page`);
+      await p.keyboard.press("Escape"); await p.waitForTimeout(250);
+      if (await dlg.isVisible().catch(() => false)) { await p.locator("[role=dialog] button[aria-label]").first().click().catch(() => {}); await p.waitForTimeout(250); }
+    }
   })()]);
   } catch (e) { problems.push((e.message || String(e)).split("\n")[0].slice(0, 200)); await shot("x-stopped"); }
   await ctx.close().catch(() => {});
-  return { order: CASES.indexOf(c) * 10 + WIDTHS.indexOf(width), bad: problems.length > 0,
+  return { order: CASES.indexOf(c) * 10 + WIDTHS.indexOf(width) + 1, bad: problems.length > 0,
     row: `${problems.length ? "FAIL" : "ok  "} ${c.place.padEnd(10)} ${c.lang}  ${String(width).padStart(4)}  ${c.line}${problems.length ? "\n       " + [...new Set(problems)].join("\n       ") : ""}` };
 }
 // several at once (each is its own browser context, with its own account): 24 sign-ups in about four minutes
-const todo = CASES.flatMap(c => WIDTHS.map(width => [c, width]));
+const todo = CASES.flatMap(c => (c.widths ?? WIDTHS).map(width => [c, width]));
 const done = [];
 await Promise.all(Array.from({ length: Math.min(JOBS, todo.length) }, async () => {
   for (let job = todo.shift(); job; job = todo.shift()) done.push(await runCase(job[0], job[1]));
