@@ -114,3 +114,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - 2026-12-03: first walk. 69 of 69 licences Odelia can take reached the decision. Fixed: applications abroad given US
   lines; San José's build-out permit address refused by her own check; no renewal watch when the agency's rule can't
   be dated (she asks for the date on the licence).
+- 2026-12-03: asking Odelia from a page. Every button that handed her work (and the dock's composer) opened the chat, on a
+  phone by leaving the page. Now she answers on the page you asked from, in a card over its composer
+  (src/OdeliaHere.tsx); the chat opens only from its own link or "Open in chat", and still keeps the whole thread.
+  fit-check's sign-in brought up to today's onboarding (age check, yes-or-no questions, Go to my plan), which had
+  been skipping every signed-in state; test:crash opens the chat first, since that is what it tests.
