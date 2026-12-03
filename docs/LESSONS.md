@@ -1402,3 +1402,19 @@ visa tool's, sign-up's) each kept their own shorter list.
 - A name inside a name is the longer one, across lists too: 罗马 is Rome and 罗马尼亚 is Romania; "Guinea" is not Papua
   New Guinea. And a test's own pattern obeys it: `/EIN/i` matched "Liechtenstein".
 
+
+## 2026-12-03: Rules nobody had written down, and the three that were false
+
+**What happened.** Asked to find the implicit invariants, I wrote down what the library assumes about itself and
+checked each over every form, city and visa route. Most held. Three did not: three proofs ran to 25, 26 and 27 words
+while the site says "under 25"; two city building permits (Arcadia, Alhambra) quoted Los Angeles County's page and
+linked the city's own, so the source shown was not where the sentence was; two filing addresses were http where the
+agency serves https. Separately, `test:accuracy` had six red checks nobody saw because no CI job runs it: three were
+the harness's own fixed "today" falling behind the nightly re-read, one was the sample's answers dropping their
+sources, one a renewal date the answer had stopped stating.
+
+**Why.** A rule that lives in a comment or on a web page ("under 25 words") is a claim, not a check. A suite that CI
+does not run goes red in silence.
+
+**Rule.** When a rule is stated anywhere (a comment, a doc, the site), it gets a line in `scripts/invariants.ts` that
+checks every member. A test compares against the data's own newest day, never a date typed into the test.
