@@ -58,7 +58,7 @@ const deps: Deps = {
   // MCP_PUBLIC_URL: the address people add (the resource and issuer), when it isn't the function's own.
   // MCP_CONSENT_URL: the app page that asks the person, when it isn't <first APP_ORIGINS>/app/.
   oauth: {
-    base: (Deno.env.get("MCP_PUBLIC_URL") ?? `${URL_}/functions/v1/mcp`).replace(/\/+$/, ""),
+    base: (Deno.env.get("MCP_PUBLIC_URL") ?? (Deno.env.get("PUBLIC_FUNCTIONS_URL") ? `${Deno.env.get("PUBLIC_FUNCTIONS_URL")!.replace(/\/+$/, "")}/mcp` : `${URL_}/functions/v1/mcp`)).replace(/\/+$/, ""),
     consent: Deno.env.get("MCP_CONSENT_URL") ?? `${(Deno.env.get("APP_ORIGINS") ?? "").split(",")[0].trim().replace(/\/+$/, "")}/app/`,
     async limit(key, max, windowSeconds) {
       const { data, error } = await admin.rpc("rate_hit", { p_key: key, p_limit: max, p_window_seconds: windowSeconds });

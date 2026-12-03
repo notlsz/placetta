@@ -7,7 +7,7 @@
   "websiteUrl": "https://www.placetta.com/",
   "documentationUrl": "https://www.placetta.com/help/",
   "iconUrl": "https://www.placetta.com/icon-512.png",
-  "transport": { "type": "streamable-http", "url": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp" },
+  "transport": { "type": "streamable-http", "url": "https://www.placetta.com/mcp" },
   "authentication": {
     "required": true,
     "schemes": ["bearer"],

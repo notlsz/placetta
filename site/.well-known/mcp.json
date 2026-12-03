@@ -6,7 +6,7 @@
       "name": "com.placetta/placetta",
       "title": "Placetta",
       "transport": "streamable-http",
-      "url": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp",
+      "url": "https://www.placetta.com/mcp",
       "authentication": { "type": "bearer", "required": true, "tokenPrefix": "plc_mcp_" },
       "serverCard": "https://www.placetta.com/.well-known/mcp/server-card.json"
     }

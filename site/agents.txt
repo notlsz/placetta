@@ -20,7 +20,7 @@ OpenAPI: https://www.placetta.com/openapi.json
 
 ## A customer's own data: the MCP server
 # Read only, scoped to one workspace, with a token the customer makes in Settings, Connections, AI assistants.
-MCP: https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp
+MCP: https://www.placetta.com/mcp
 MCP-server-card: https://www.placetta.com/.well-known/mcp/server-card.json
 
 ## Don't
