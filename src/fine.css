@@ -43,17 +43,15 @@
 :root[data-theme="dark"] .dockbar::before { background: linear-gradient(rgba(14, 17, 22, 0), var(--bg) 50%); }
 
 /* 2. the serif: a page's title, the one step, the calm line, the large numbers */
-html:not([lang^="zh"]) :is(.ph h1, .page.home > .dtn h2, .hm-calm h2, .set h1, .settings h1, .wm-stats dd, .wm-card h3) {
-  font-family: var(--serif); font-weight: 500; letter-spacing: -.02em;
+html:not([lang^="zh"]) :is(.ph h1, .page.home > .dtn h2, .hm-calm h2, .set h1, .settings h1, .wm-card h3) {
+  font-family: var(--serif); font-weight: 400; letter-spacing: -.015em;
 }
-html:not([lang^="zh"]) .ph h1 { font-size: 42px; line-height: 1.08; font-variation-settings: "opsz" 48; }
-html:not([lang^="zh"]) .page.home > .dtn h2 { font-size: 36px; line-height: 1.12; font-variation-settings: "opsz" 40; }
-html:not([lang^="zh"]) .wm-stats dd { font-size: 36px; font-weight: 400; }
+html:not([lang^="zh"]) .ph h1 { font-size: 34px; line-height: 40px; font-variation-settings: "opsz" 40; }
+html:not([lang^="zh"]) .page.home > .dtn h2 { font-size: 28px; line-height: 34px; font-variation-settings: "opsz" 32; }
 .ph .ph-long, .ph .ph-short, .ph p { color: var(--ink2); }
 @media (max-width: 699px) {
-  html:not([lang^="zh"]) .ph h1 { font-size: 34px; }
-  html:not([lang^="zh"]) .page.home > .dtn h2 { font-size: 28px; }
-  html:not([lang^="zh"]) .wm-stats dd { font-size: 28px; }
+  html:not([lang^="zh"]) .ph h1 { font-size: 30px; line-height: 36px; }
+  html:not([lang^="zh"]) .page.home > .dtn h2 { font-size: 24px; line-height: 30px; }
 }
 
 /* 3. hairlines, not slabs: what was a grey block is a white card with one fine line */
@@ -128,3 +126,100 @@ html:not([lang^="zh"]) :is(.sd-head h1, .m-h h2, .sh-h h2) { font-family: var(--
   .page.permits .apps-t .tray { background: none; box-shadow: none; padding-inline: 0; }
   .page.permits .apps-t .tray .tr.row { padding-inline: 0; }
 }
+
+
+/* ==================================================================================================================
+   Part two, the same day. The founder saw part one and said it still looked bad. He was right: it changed the paint
+   and left the composition. This part changes what each page shows first, and removes what competed with it.
+
+   The rules, from Claude's and ChatGPT's own screens:
+     one headline a screen, in a light serif; nothing else is large
+     no capitals as labels, no arrows on buttons, no icon in front of a sentence
+     what must be read sits in the middle; what merely stands (dates, counts, what she is on) sits low and small
+     a list is a list: rows on paper, not a grid of boxes
+   ================================================================================================================== */
+
+/* ---- Home: her face, a greeting, the one step. The standing facts sit low, beside her composer. ---- */
+.page.home.simple-home { display: flex; flex-direction: column; align-items: stretch; max-width: 900px; min-height: 100%; padding-top: 32px; }
+.page.home.simple-home > * { order: 4; }
+.page.home.simple-home > .hm-hello { display: contents; }
+.page.home.simple-home > .foot { display: none; }
+
+.page.home.simple-home .hm-hi.part-hi { order: 1; flex-direction: column; align-items: center; gap: 18px; margin: auto 0 0; line-height: 1; }
+.page.home.simple-home .part-hi .hm-hi-bot { width: 48px; height: 48px; margin: 0; }
+.page.home.simple-home .part-hi .hm-hi-tx { flex: none; justify-content: center; }
+.page.home.simple-home .part-hi .hm-hi-hello { font-family: var(--serif); font-size: 40px; line-height: 46px; font-weight: 400; letter-spacing: -.02em; font-variation-settings: "opsz" 48; color: var(--ink); text-align: center; text-wrap: balance; }
+html[lang^="zh"] .page.home.simple-home .part-hi .hm-hi-hello { font-family: inherit; font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: 0; }
+.page.home.simple-home:is(.has-next, .home) .hm-hello h1 { order: 2; margin: 8px 0 0; font-family: inherit; font-size: 17px; line-height: 26px; font-weight: 400; letter-spacing: 0; color: var(--ink2); text-align: center; }
+.page.home.simple-home:is(.has-next, .home) .hm-hello h1 em { font-size: 15px; line-height: 22px; font-weight: 400; color: var(--ink3); }
+
+.page.home.simple-home > .dtn { margin-top: 32px; padding: 28px 32px; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(var(--e), .04), 0 14px 36px -18px rgba(var(--e), .16); }
+.page.home.simple-home > .dtn .dtn-k:not(:has(span)) { display: none; }
+.page.home.simple-home > .dtn h2 { margin: 0; }
+html[lang^="zh"] .page.home.simple-home > .dtn h2 { font-size: 24px; line-height: 32px; font-weight: 600; }
+.page.home.simple-home > .dtn .dtn-why { margin: 8px 0 0; font-size: 15.5px; line-height: 24px; color: var(--ink2); }
+.page.home.simple-home > .dtn .dtn-act { min-height: 0; margin: 24px 0 0; padding: 0; gap: 18px; align-items: center; }
+.page.home .dtn .dtn-act .pill.dtn-go, .pill.dtn-go { height: 44px; padding: 0 22px; font-size: 15px; font-weight: 500; }
+.pill.dtn-go > i { display: none; }
+
+/* an approval that just landed is a standing fact too: it joins the low lines, it doesn't sit on the step */
+.page.home.simple-home > .win { order: 8; gap: 8px; margin: 2px 0 0; padding: 0; background: none; }
+.page.home.simple-home > .win :is(h2, .win-sub, .win-see) { font-size: 13.5px; line-height: 20px; }
+.page.home.simple-home > .win h2 { font-weight: 500; }
+.page.home.simple-home > .win :is(.win-stamp, .win-sub) { display: none; }
+.page.home.simple-home > .hm-after { order: 5; justify-content: center; margin: 14px 0 0; padding: 0; font-size: 13.5px; line-height: 20px; color: var(--ink3); text-align: center; }
+.page.home.simple-home > .hm-after > svg { display: none; }
+.page.home.simple-home > .hm-after > span { flex: 0 1 auto; }
+.page.home.simple-home > .hm-after .lnk { font-size: 13.5px; color: var(--ink2); text-decoration: underline; text-decoration-color: rgba(var(--e), .25); text-underline-offset: 3px; }
+
+.page.home.simple-home > .hm-start { order: 6; margin: 28px 0 auto; padding-bottom: 40px; }
+.page.home.simple-home .hm-start-g { justify-content: center; }
+.page.home.simple-home .hm-start-g > button { height: 34px; padding: 0 14px 0 11px; font-size: 13.5px; font-weight: 400; color: var(--ink2); }
+.page.home.simple-home .hm-start-g > button svg { width: 15px; height: 15px; color: var(--ink3); }
+
+.page.home.simple-home .hm-segs, .page.home.simple-home .hm-goal-bar { order: 7; width: 100%; max-width: none; margin: 0; }
+.page.home.simple-home .hm-segs i { height: 3px; border-radius: 2px; }
+.page.home.simple-home .hm-goal { order: 8; margin: 12px 0 0; font-size: 13.5px; line-height: 20px; color: var(--ink2); }
+.page.home.simple-home > .hm-hi.part-now { order: 9; margin: 2px 0 0; font-size: 13.5px; line-height: 20px; }
+.page.home.simple-home > .part-now .hm-now-b > b { font-size: 13.5px; font-weight: 500; letter-spacing: 0; }
+.page.home.simple-home > .part-now .hm-now-pop { top: auto; bottom: calc(100% + 8px); }
+@media (max-width: 640px) {
+  .page.home.simple-home { padding-top: 12px; }
+  .page.home.simple-home .part-hi .hm-hi-hello { font-size: 30px; line-height: 36px; }
+  .page.home.simple-home > .dtn { margin-top: 24px; padding: 22px; }
+  .page.home.simple-home > .hm-start { padding-bottom: 28px; }
+}
+
+/* ---- every page: one light headline, quiet chrome ---- */
+.nav :is(button, a)[aria-current="page"] { background: rgba(var(--e), .06); box-shadow: none; }
+.ptabs a[aria-selected="true"]::after, .hm-tabs button[aria-selected="true"]::after { height: 1.5px; background: var(--ink); }
+/* Find licenses is a way in, not the page's one action: an outline, so a filled button (Upload, Approve) stays alone */
+.page.permits > .ph .ph-act .pill, .page.permits > .ph .ph-act .pill:last-child { height: 36px; padding: 0 14px; background: var(--card); box-shadow: var(--hair); color: var(--ink); font-size: 14px; font-weight: 500; opacity: 1; }
+.page.permits > .ph .ph-act .pill:hover:not(:disabled), .page.permits > .ph .ph-act .pill:last-child:hover:not(:disabled) { background: var(--mist); opacity: 1; }
+.page.permits .apps-t .tr.row .c-st .st, .page.permits .apps-t .tr.row .c-st .st.st-draft { font-weight: 400; }
+.page.permits .apps-t .tr.row .c-name > b { font-weight: 500; }
+
+/* group names are words, not signage */
+.page.permits .apps-t .tg-h, .apps-t .tgroup.who-you .tg-h { padding-bottom: 6px; border-bottom: 0; font-size: 13.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.page.permits .apps-t .tgroup:not(.who-you) .tg-h { color: var(--ink2); }
+.page.permits .apps-t .tg-h span { font-weight: 400; color: var(--ink3); }
+:is(.rw-lane h3, .rep-g h4, .rv-groups th, .hz-body h3, .cmdk-g, .pb-body h3, .nl-forms h3, .wb-diff-h, .wb-h3) { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 12.5px; }
+
+/* Stores: the counts are a sentence's worth of fact, not five headlines */
+dl.wm-stats { gap: 6px 24px; margin: 0 0 18px; }
+dl.wm-stats > div { flex: 0 0 auto; flex-direction: row-reverse; align-items: baseline; gap: 6px; }
+dl.wm-stats dd, html:not([lang^="zh"]) dl.wm-stats dd { font-family: inherit; font-size: 14.5px; line-height: 22px; font-weight: 600; letter-spacing: 0; }
+dl.wm-stats dt { font-size: 14.5px; line-height: 22px; color: var(--ink2); white-space: nowrap; }
+@media (max-width: 640px) { dl.wm-stats { gap: 4px 16px; } dl.wm-stats dd, html:not([lang^="zh"]) dl.wm-stats dd, dl.wm-stats dt { font-size: 13.5px; line-height: 20px; } }
+
+/* Documents: a list of files, one a row, on the page */
+.page.permits .files.grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.page.permits .files.grid > .file { margin-inline: -10px; border-radius: 12px; background: none; box-shadow: none; }
+.page.permits .files.grid > .file:hover { background: rgba(var(--e), .035); }
+
+/* Dates: each row's button ends on the page's right edge; "In 5 days" keeps its own column */
+@media (min-width: 860px) { .tray > .row.tl .tl-act > .pill { justify-self: end; } }
+
+/* a filled button says what it does; it needs no arrow, and it is never taller than the line it ends */
+.pill.ink > i:has(svg) { display: none; }
+.job .pill.ink, .panel .job .pill.ink.sm { height: 40px; padding: 0 18px; font-size: 14.5px; font-weight: 500; }

@@ -1231,3 +1231,17 @@ which rewrites its cache.
 - What a test or a build writes is never tracked: `__pycache__/` is ignored and the three files are out of the repo.
 - After the suites, `git status` shows only what was meant. Anything else is found and explained before the commit.
 
+
+## 2026-12-03: He asked for exceptional pages and I changed the paint
+
+**What happened.** The founder asked for every dashboard page to look like Anthropic's and OpenAI's. I changed the
+ground colour, added a serif, swapped grey slabs for hairline cards, scored it 9.2 and shipped. He looked at the
+screens and said they still looked bad. They did: Home still opened with six kinds of small text above the one step,
+Stores with five headline numbers, Documents with a grid of boxes.
+
+**Why.** I scored my list of changes, not the screen. Colour and type are the cheapest things to change, so I changed
+them and left what each page shows first, and how many things compete with it, exactly as it was.
+
+**Rule.** For "make it look like X": first write down what X's screen shows first and count what competes with it on
+ours. Change the composition (what is first, what is removed, what moves low) before the paint. Score from the
+screenshot beside theirs, never from the diff.

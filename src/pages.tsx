@@ -558,6 +558,9 @@ export function Overview() {
         </p>
       )}
 
+      {/* what Odelia is doing right now: one quiet line under the one step, never above it */}
+      {!CLASSIC_HOME && <HomeNow hi="" now={now} part="now" />}
+
       {/* under the one thing to do: the four things an owner comes here to start */}
       {!CLASSIC_HOME && <HomeStart />}
 
@@ -697,7 +700,7 @@ function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need
   return (
     <header className="hm-hello">
       {/* her greeting, and beside it what she is doing right now (src/HomeNow.tsx) */}
-      <HomeNow hi={hi} now={now} />
+      <HomeNow hi={hi} now={now} part="hi" />
       <h1>{head}{split && <em>{b(split)}</em>}</h1>
       <p className="hm-goal">{sub}</p>
       {/* one mark per license (Paul Smith): approved ones in seal blue, the ones with the agency breathing, the rest
