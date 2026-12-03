@@ -65,7 +65,10 @@ export async function answerChecks(): Promise<Check[]> {
   }
   {
     const r = await ask("When does the FDA food facility registration renew?");
-    check("FDA food facility registration renewal: October 1 to December 31 of even-numbered years", /even-numbered year/.test(said(r)) && cites(r, "fda-ffr"), r);
+    // answered from the licence library since 2026-12 (src/licenses/major.ts): its sources are FDA's page and the regulation
+    // that states the renewal (21 CFR 1.230), not the registry form's address the check used to demand
+    check("FDA food facility registration renewal: October 1 to December 31 of even-numbered years, cited to FDA or the regulation",
+      /even-numbered year/.test(said(r)) && !!r.sources?.some(s => /(^|\.)(fda|ecfr)\.gov\//.test(s.url.replace(/^https:\/\/(www\.)?/, ""))) && r.sources!.every(s => official(s.url)), r);
   }
   {
     const r = await ask("How long does a Texas sales tax permit take?");

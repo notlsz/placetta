@@ -37,9 +37,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   English section answered "404" on 2026-12-03, last seen 2026-12-01). Answering 404 since 2026-12-01 and last seen
   in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
   PDF, Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
-- `npm run test:accuracy` is red on main (6 checks: the fail-closed sweep on `arc-building`, the two "120 days on"
-  checks, the aged-out seller's permit answer, the FDA renewal answer, 4 proof rows) and no CI job runs it. It was red
-  before this run and is not in the walk. Fix it, then put it in CI so it can't go red unseen again.
+- `npm run test:accuracy`: the 6 red checks are fixed (2026-12-03) and 38 hold. It still exits 1 on 14 "below target" lines of the gold cases (the employer-registration and MoCRA lines read on a newer address than the case names; Paris's two EU deforestation facts missing), so it is not in CI yet. Clear those, then add it.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
 - Every country works; about 140 are not verified (docs/WORLD.md). Widening the walk now also means: take a country
