@@ -4096,3 +4096,12 @@ body #case #checkIt .tsh3{position:static;width:auto;height:auto;overflow:visibl
 html[lang^="zh"] .cm-n{font-family:var(--zhserif)}
 @media (max-width:1023px){.cm-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.cm-g{grid-template-columns:minmax(0,1fr)}.cm-n{margin-bottom:12px}}
+/* the crew row, alive (site/crew.js): the script drives every motion, so the CSS bob and blink stand down */
+.cr-js .cr-b svg,.cr-js .cr-eyes{animation:none}
+.cr-js:not(.cr-in) .cr-b{opacity:0}
+.cr-js .cr-b{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cr-b svg{transform-origin:50% 88%}
+.cr-joy{opacity:0;transition:opacity .12s}
+.cr-b.joy .cr-joy{opacity:1}
+.cr-b.joy .cr-eyes{opacity:0}
+.cr-eyes{transition:opacity .12s}

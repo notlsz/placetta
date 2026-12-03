@@ -85,7 +85,7 @@ const webPageLd = ({ path, title, desc, type = "WebPage", d, extra = {} }) => ({
   inLanguage: "en", isPartOf: { "@id": SITE_ID }, publisher: PUB, about: { "@id": ORG_ID }, ...(d ? { datePublished: d.p, dateModified: d.d } : {}), ...extra });
 
 /* ------------------------------------------------------------ the landing page */
-const LANDING = "site/index.html", LANDING_JS = "site/landing.js", LANDING_CSS = "site/landing.css";
+const LANDING = "site/index.html", LANDING_JS = "site/landing.js", LANDING_CSS = "site/landing.css", CREW_JS = "site/crew.js";
 let landing = read(LANDING);
 // the page's script and stylesheet are files of their own (land9, Oct 29), shared by /, /zh and /more.html
 const landingJs = read(LANDING_JS);
@@ -93,7 +93,7 @@ const { T, FAQ, TIERS } = landingData(landingJs);
 /** The page's own script and stylesheet, each linked with a version from its content, so a deploy never pairs a page with
  *  an old copy of either. */
 const assetV = f => createHash("sha256").update(read(f)).digest("hex").slice(0, 10);
-const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/src="\/landing\.js(\?v=[0-9a-f]+)?"/, `src="/landing.js?v=${assetV(LANDING_JS)}"`);
+const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/src="\/landing\.js(\?v=[0-9a-f]+)?"/, `src="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/src="\/crew\.js(\?v=[0-9a-f]+)?"/, `src="/crew.js?v=${assetV(CREW_JS)}"`);
 /** The copy the script sets (data-i18n, aria labels, placeholders), written into html[lo, hi) in one language. */
 function fillCopy(html, lo, hi, get) {
   const ok = k => typeof get(k) === "string";

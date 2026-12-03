@@ -1566,7 +1566,7 @@ function renderMkMenu(){
   document.getElementById("mnMkP").innerHTML = `<button type="button" role="option" data-mk="" aria-selected="${!monMk}">${t("mon.allm")}<em>${MON.length}</em></button>` +
     MON_WL.filter(w => cnt(w.k)).map(w => `<button type="button" role="option" data-mk="${w.k}" aria-selected="${monMk === w.k}">${w.n[i]}<em>${cnt(w.k)}</em></button>`).join("");
 }
-function closeMk(focus){ const p = document.getElementById("mnMkP"); if (p.hidden) return; p.hidden = true; const b = document.getElementById("mnMkB"); b.setAttribute("aria-expanded", "false"); if (focus) b.focus(); }
+function closeMk(focus){ const p = document.getElementById("mnMkP"); if (!p || p.hidden) return; p.hidden = true; const b = document.getElementById("mnMkB"); b.setAttribute("aria-expanded", "false"); if (focus) b.focus(); }
 document.addEventListener("pointerdown", e => { if (!e.target.closest("#mnMk")) closeMk(false); });
 document.getElementById("mnMk")?.addEventListener("keydown", e => {
   if (e.key === "Escape"){ e.preventDefault(); closeMk(true); return; }

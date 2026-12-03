@@ -878,3 +878,15 @@ search missed it.
 - Before a build output leaves the repo, find every reader of it by what it loads (here, every job that runs or
   imports the server functions), not by the command names you expect.
 - `npm run test:invariants` checks that every CI job that runs or loads the server functions builds them first.
+
+## 2026-12-03: every click on the landing page threw an error
+
+**What happened.** Filming the crew row's click animation, the browser logged "Cannot read properties of null (reading
+'hidden')" on every click anywhere on the landing page. The page-wide pointerdown handler closes the markets menu
+(`closeMk`), and that menu lives only on the more page, so on the landing page it read a missing element.
+
+**Why.** One script serves several pages, and a handler written for one page's element ran on all of them.
+
+**Rules.**
+- A handler attached to the whole document checks that its element exists on this page before touching it.
+- Interactive work on the landing is checked in a real browser with page errors captured, clicks included.
