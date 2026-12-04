@@ -54,4 +54,19 @@ export const VISA_DEST: Record<string, Dest> = {
     source: "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles" },
   "visa-in-evisa": { ...base, portal: "indianvisaonline.gov.in", portalUrl: "https://indianvisaonline.gov.in/evisa/tvoa.html", account: "unknown",
     source: "https://indianvisaonline.gov.in/evisa/tvoa.html" },
+  // Seen past the start page (2026-12-04): the application form's own data lists the 65 nationalities, the visa kinds,
+  // the 110 border points and its steps (personal, visit, documents, contacts and employment, marital status and
+  // relatives, additional information, photos, summary); no CAPTCHA in its markup. It is filed from a personal account,
+  // and the applicant consents to the processing of their data: a declaration that stays theirs.
+  "visa-ru-evisa": { ...base, portal: "evisa.kdmid.ru", portalUrl: "https://evisa.kdmid.ru/", account: "individual",
+    source: "https://evisa.kdmid.ru/Home/Instruction" },
+  // "Apply Online ... Pay the Fee ... Download & Print" (the national immigration service's own portal)
+  "visa-mz-evisa": { ...base, portal: "evisa.gov.mz", alsoOn: ["www.evisa.gov.mz"], portalUrl: "https://evisa.gov.mz/", account: "unknown",
+    source: "https://evisa.gov.mz/" },
+  // "apply for a visa prior to departure through the official evisa portal (evisa.gov.mw)"
+  "visa-mw-evisa": { ...base, portal: "www.evisa.gov.mw", alsoOn: ["evisa.gov.mw"], portalUrl: "https://www.evisa.gov.mw/", account: "unknown",
+    source: "https://www.evisa.gov.mw/" },
+  // the Ministry of Interior's e-visa site; an application starts with registering
+  "visa-iq-evisa": { ...base, portal: "evisa.iq", alsoOn: ["www.evisa.iq"], portalUrl: "https://evisa.iq/", account: "individual",
+    source: "https://evisa.iq/" },
 };

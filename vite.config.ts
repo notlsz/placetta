@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineConfig, type Plugin } from "vite";
+import type { Plugin as PostcssPlugin } from "postcss";
 import react from "@vitejs/plugin-react";
 import { viteSingleFile } from "vite-plugin-singlefile";
 
@@ -108,6 +109,19 @@ const serverOnly = (local: boolean): Plugin => ({
   },
 });
 
+/** Safari on a phone: a height in vh is the screen with its toolbar hidden, so 100vh reaches under the toolbar that is
+ *  showing, and a menu set to 60vh runs off the bottom (scripts/phone-check.mjs, Dec 4). Every height, min-height and
+ *  max-height written in vh gets a twin in dvh right after it: what shows now. A browser without dvh keeps the first. */
+export const dvhTwin = (): PostcssPlugin => ({
+  postcssPlugin: "placetta-dvh",
+  Declaration(d) {
+    if (!/^(min-|max-)?height$/.test(d.prop) || !/\d(\.\d+)?vh\b/.test(d.value)) return;
+    const next = d.next();
+    if (next?.type === "decl" && next.prop === d.prop && /\ddvh\b/.test(next.value)) return;
+    d.cloneAfter({ value: d.value.replace(/(\d(?:\.\d+)?)vh\b/g, "$1dvh") });
+  },
+});
+
 // `npm run build`: the whole site for production. The website at /, the app at /app/ (one origin, so the
 //   website's "Get my plan" answers carry straight into the app).
 // `npm run build:single`: the app inlined into one HTML file (the shareable preview and the sample demo).
@@ -120,7 +134,8 @@ export default defineConfig(({ mode, command }) => {
   const local = command === "serve" || process.env.PLACETTA_LOCAL_AGENT === "1";
   const define = { __LOCAL_AGENT__: JSON.stringify(local), __PLACETTA_PUBLIC_BUNDLE__: JSON.stringify(!local) };
   const guard = serverOnly(define.__LOCAL_AGENT__ === "true");
+  const css = { postcss: { plugins: [dvhTwin()] } };
   return mode === "single"
-    ? { define, plugins: [react(), viteSingleFile(), guard], build: { outDir: "dist-single" } }
-    : { define, base: "/app/", plugins: [react(), website(), pdfjsAssets(), devFonts(), guard], build: { outDir: "dist/app", emptyOutDir: true, sourcemap: false } };
+    ? { define, css, plugins: [react(), viteSingleFile(), guard], build: { outDir: "dist-single" } }
+    : { define, css, base: "/app/", plugins: [react(), website(), pdfjsAssets(), devFonts(), guard], build: { outDir: "dist/app", emptyOutDir: true, sourcemap: false } };
 });

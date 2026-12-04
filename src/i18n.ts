@@ -82,6 +82,7 @@ export const S = {
   s_filing: B("With our team", "快哉团队办理中"),
   s_ready: B("Ready to file", "可以提交"),
   s_needs: B("Needs you", "需要您处理"),
+  s_denied: B("Denied", "已驳回"),
   s_draft: B("Preparing", "准备中"),
   s_waiting: B("Waiting", "等待中"),
   s_todo: B("Not started", "未开始"),

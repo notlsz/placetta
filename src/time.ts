@@ -39,6 +39,18 @@ export const fmtAgo = (iso: string, lang: Lang) => {
   const d = Math.round(h / 24);
   return lang === "zh" ? `${d} 天前` : d === 1 ? "Yesterday" : `${d} days ago`;
 };
+/** The day a timestamp falls on, as a list of notifications names it (iOS, and the history in Claude's and ChatGPT's
+ *  apps): Today, Yesterday, the weekday within the last week, then the date. Local time. */
+export const dayGroup = (iso: string, lang: Lang, now = new Date()) => {
+  const d = new Date(iso), n = Math.round((startOfDay(now).getTime() - startOfDay(d).getTime()) / DAY);
+  if (n <= 0) return lang === "zh" ? "今天" : "Today";
+  if (n === 1) return lang === "zh" ? "昨天" : "Yesterday";
+  if (n < 7) return lang === "zh" ? "周" + "日一二三四五六"[d.getDay()] : d.toLocaleDateString("en-US", { weekday: "long" });
+  const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return fmtDay(day, lang, d.getFullYear() !== now.getFullYear());
+};
+/** The time of day, for a row under a day's name: 9:41 AM, 上午9:41. */
+export const fmtClock = (iso: string, lang: Lang) => new Date(iso).toLocaleTimeString(lang === "zh" ? "zh-CN" : "en-US", { hour: "numeric", minute: "2-digit" });
 export const fmtIn = (n: number, lang: Lang) => {
   if (lang === "zh") return n === 0 ? "今天" : n === 1 ? "明天" : n < 0 ? `已过期 ${-n} 天` : `${n} 天后`;
   return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n < 0 ? `${-n} days late` : `In ${n} days`;
@@ -50,3 +62,7 @@ export const money = (n: number, currency = "USD") => {
   try { return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n); } catch { return `${n.toLocaleString("en-US")} ${currency}`; }
 };
 export const bytes = (n: number) => (n >= 1_000_000 ? (n / 1_000_000).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1000)) + " KB");
+
+/** A date's tone on the severity scale (src/severity.css): past is an alert, a week or less a hazard, a month or less a
+ *  warning, later nothing. A leading space, so it joins a class list. */
+export const sevOf = (days: number) => (days < 0 ? " sev-alert" : days <= 7 ? " sev-haz" : days <= 30 ? " sev-warn" : "");

@@ -87,6 +87,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   opens the app (`deno test supabase/functions/monitor`, "the morning email takes them straight to where each thing
   is answered"). Limits: rows already written stay in the database and are folded in the app, not deleted (deleting
   the 46 old ones waits on the founder).
+- 2026-12-04 (founder: "make it 9.5 for both like anthropic and openai", Updates and the phone): on a touch screen a
+  message that passed every check is swiped right to approve and left to set aside (copied from Duet), with Undo where
+  it was for 8 seconds; an approval in its undo window leaves "waiting on you" and counts down at the top; the list
+  reads by day. `npm run test:touch`.
 ### 2026-12-04: where Odelia's steps go, from 30 days of production runs
 
 Read from `agent_runs` (25 task runs, 13 watch runs): a task takes 3.25 model rounds on average, each about 5.5
@@ -109,7 +113,13 @@ Open:
   providencia.cl (a Chilean municipality). Each needs its agency's page read and the domain added with that source,
   not from memory.
 - `prepare_application` then `fill_fields` is two rounds on most filings. The second round carries estimates and
-  answers from documents; what the records answer is already filled by the first.
+  answers from documents; what the records answer is already filled by the first. Narrowed the same night:
+  `prepare_application` and `fill_fields` take `request_approval` (src/oneRound.ts), so the last fill puts a complete
+  filing up for approval in its own call, through `request_filing_approval`'s checks and the owner's controls (it wraps
+  the gated tools; on the server the channel's rules are passed in). A plan of four filings went from five model
+  rounds to four in `npm run test:agent` ("One round"). Where `find_official_forms` lists a form's lines (three forms
+  or fewer), prepare, fill and the request are one call. Still open: a whole plan lists line counts, not lines, so
+  prepare and fill stay two rounds there.
 
 - 2026-12-03, later (founder: "go on"): the ten foreign pages that had been reworded were read again and re-quoted
   (France's EORI page moved off the customs home page; Italy, Spain, the Netherlands, Saudi Arabia, Gothenburg,

@@ -6,7 +6,7 @@ import { ThinkingOrb } from "thinking-orbs";
 import { useApp, type PermitsTab, type Sending, type View } from "./ctx";
 import { baseName, extOf } from "./upload";
 import type { Approval, Application, Deadline, Doc, Fact, FactGroup, Level, LicenseHit, Status } from "./model";
-import { bytes, daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, fmtMonth, fmtStamp, money, nowIso } from "./time";
+import { bytes, dayGroup, daysFromNow, daysUntil, fmtAgo, fmtClock, fmtDay, fmtIn, fmtMonth, fmtStamp, money, nowIso, sevOf } from "./time";
 import { ideas as ideasOf } from "./ideas";
 import { IdeasList } from "./Ideas";
 import { catalog, catalogChoices, groupDocs, type CatalogBy } from "./docGroups";
@@ -20,7 +20,9 @@ import { useEvidence } from "./evidence";
 import { approvalRoute, planSplit, planSplitLine } from "./approvalRoute";
 import { oneTap } from "./today";
 import { addRule, allowOptions, handsOff } from "./autonomy";
-import { audit, setAside } from "./core";
+import { audit, restoreAside, setAside } from "./core";
+import { Swipe } from "./Swipe";
+import { useHolds } from "./hold";
 import { firstPlanClock, secondsSay } from "./plan/prefill";
 import type { Key } from "./i18n";
 import { AgentBot, TaskBot, Working } from "./Bot";
@@ -217,7 +219,7 @@ function AppRow({ a }: { a: Application }) {
     <Working on={a.status === "draft"} size="line">
       <button type="button" className={"row arow" + (a.critical ? " crit" : "")} onClick={() => openApp(a.id)}>
         <span className="arow-n"><b>{b(a.name)}</b><small>{a.next ? b(a.next) : b(a.agency)}</small>{(() => { const c = choices(a); if (!c.length) return null; const on = c.find(x => x.id === (a.expedite ?? null)) ?? c[0]; const alt = c.find(x => x.id !== on.id)!; return <small className="arow-x" data-expedite={a.expedite ?? "standard"}>{lang === "zh" ? `${b(on.label)}：${b(on.time)}。可选 ${b(alt.label)}：${b(alt.time)}，${b(alt.fee)}` : `${b(on.label)}: ${b(on.time)}. ${a.expedite ? "Or" : "Or pay for"} ${b(alt.label)}: ${b(alt.time)}, ${b(alt.fee)}`}</small>; })()}</span>
-        <StatusChip s={a.status} />
+        <StatusChip s={a.status} a={a} />
       </button>
     </Working>
   );
@@ -314,10 +316,11 @@ function TodoButton({ x, big }: { x: Todo; big?: boolean }) {
 
 /** Why it's first, in one short line: its date, that the opening waits on it, or what happens once you act. Nothing
  *  that repeats the button. */
-function whyLine(x: Todo, lang: "en" | "zh", t: (k: Key) => string): string {
+function whyLine(x: Todo, lang: "en" | "zh", t: (k: Key) => string): ReactNode {
   const zh = lang === "zh";
   const parts: string[] = [];
-  if (x.due && x.days != null) parts.push(x.days < 0 ? (zh ? `已过期 ${-x.days} 天。` : `${-x.days} day${x.days === -1 ? "" : "s"} late.`) : zh ? `${fmtIn(x.days, lang)}到期。` : `Due ${fmtIn(x.days, lang).toLowerCase()}.`);
+  // the date leads, in its tone (src/severity.css): late is an alert, a week or less a hazard, a month a warning
+  const due = x.due && x.days != null ? (x.days < 0 ? (zh ? `已过期 ${-x.days} 天。` : `${-x.days} day${x.days === -1 ? "" : "s"} late.`) : zh ? `${fmtIn(x.days, lang)}到期。` : `Due ${fmtIn(x.days, lang).toLowerCase()}.`) : "";
   if (x.blocks) parts.push(zh ? "开业日期取决于它。" : "Your opening waits on this.");
   if (x.kind === "approval") {
     const a = x.a, fee = a.kind === "pay" ? a.fee ?? 0 : x.app && a.kind === "file" ? feeTotal(x.app) : 0;
@@ -334,7 +337,8 @@ function whyLine(x: Todo, lang: "en" | "zh", t: (k: Key) => string): string {
   } else if (x.kind === "doc") {
     if (!x.blocks) parts.push(zh ? `用于${x.app.name.zh}。` : `For the ${x.app.name.en.charAt(0).toLowerCase() + x.app.name.en.slice(1)}.`);
   } else if (x.job.waiting) parts.push(zh ? x.job.waiting.zh : x.job.waiting.en);
-  return parts.join(zh ? "" : " ");
+  const rest = parts.join(zh ? "" : " ");
+  return due ? <><span className={"dtn-due" + sevOf(x.days!)}>{due}</span>{rest ? (zh ? "" : " ") + rest : ""}</> : rest;
 }
 
 /** A phone (the bottom tab bar's width): the "Do this next" card fills the first screen there. Safe without a window. */
@@ -786,7 +790,7 @@ function HomeNext({ next }: { next: Application[] }) {
               <span className="hs-n"><b>{b(a.name)}</b><small>{b(a.agency)}</small></span>
               <span className="hn-next" title={a.next ? b(a.next) : undefined}>{a.next ? firstSentence(b(a.next)) : ""}</span>
               <span className="hn-fee">{feeText(a, t)}</span>
-              <StatusChip s={a.status} />
+              <StatusChip s={a.status} a={a} />
             </button>
           </li>
         ))}
@@ -938,6 +942,14 @@ const WHO: { id: string; label: Bi; has: Status[] }[] = [
 
 function PermitTable({ rows: list, empty, who }: { rows: Application[]; empty: string; who?: boolean }) {
   const { t, b, lang, openApp } = useApp();
+  /* the next step as one sentence; when the agency said no, the status already says "Denied", so the line says what
+     to do about it ("Appeal or fix and file again") instead of repeating the no */
+  const nextLine = (a: Application) => {
+    const n = a.next ? b(a.next) : "";
+    if (a.filed?.status !== "rejected" || !/denied|rejected|turned down|驳回|拒绝|拒絕|退回/i.test(firstSentence(n))) return n ? firstSentence(n) : "";
+    const rest = n.replace(/^[^.。：:]*(?:[.。]\s*|[：:])/, "").trim();
+    return firstSentence(rest || n);
+  };
   if (!list.length) return <p className="quiet tab-empty">{empty}</p>;
   return (
     <>
@@ -962,14 +974,14 @@ function PermitTable({ rows: list, empty, who }: { rows: Application[]; empty: s
                         {a.source.url && <a className="c-src" href={a.source.url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
                           title={a.source.quote ? `“${a.source.quote}”${a.source.checked ? ` (${t("src_checked")} ${a.source.checked})` : ""}` : t("source")}>{a.source.label}<I.ext /></a>}
                         <TeamLine id={a.id} /></span>
-                      <span className="c-st"><StatusChip s={a.status} />{a.critical && <small className="c-crit-st">{lang === "zh" ? "决定开业日" : "Sets opening date"}</small>}</span>
+                      <span className="c-st"><StatusChip s={a.status} a={a} />{a.critical && <small className="c-crit-st">{lang === "zh" ? "决定开业日" : "Sets opening date"}</small>}</span>
                       {/* one phrase for one thing (Dec 4): where the agency sets the fee by size, risk or sales, the cell says so, as the sheet and the phone row do; "Not published" read as a gap in our data, and often the schedule is published */}
                       <span className={"c-fee" + (!feeTotal(a) ? " tbd" : "")}>{feeText(a, t)}</span>
                       {/* one line a cell: the first sentence, a whole phrase ("Fax: about 4 business days"); all of it on hover and in the sheet */}
                       <span className="c-est" title={b(a.est)}>{firstSentence(b(a.est))}</span>
-                      <span className="c-next" title={a.next ? b(a.next) : undefined}>{a.next ? firstSentence(b(a.next)) : ""}</span>
+                      <span className="c-next" title={a.next ? b(a.next) : undefined}>{nextLine(a)}</span>
                       {/* a phone reads the fee and the next step as one sentence */}
-                      <span className="c-mob">{[feeText(a, t), a.next ? firstSentence(b(a.next)) : ""].filter(Boolean).map(x => x.replace(/[.。]\s*$/, "")).join(lang === "zh" ? "。" : ". ") + (lang === "zh" ? "。" : ".")}</span>
+                      <span className="c-mob">{[feeText(a, t), nextLine(a)].filter(Boolean).map(x => x.replace(/[.。]\s*$/, "")).join(lang === "zh" ? "。" : ". ") + (lang === "zh" ? "。" : ".")}</span>
                     </div>
                     </Working>
                   );
@@ -1154,7 +1166,7 @@ export function Deadlines() {
               const n = daysUntil(d.date);
               const day = new Date(d.date + "T12:00:00");
               return (
-                <li key={d.id} className={"row tl k-" + d.kind}>
+                <li key={d.id} className={"row tl k-" + d.kind + (d.kind === "due" || d.kind === "renewal" ? sevOf(n) : "")}>
                   <span className="tl-date"><b>{day.getDate()}</b><small>{day.toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US", { weekday: "short" })}</small></span>
                   <span className="tl-body">
                     <b>{b(d.title)}</b>
@@ -1204,6 +1216,25 @@ const ACT_WORD: Record<string, { en: string; zh: string }> = {
 
 /** Updates as rows: each one opens the permit or hands it to Odelia. Home shows the latest few; the Updates tab, all. */
 function UpdateList({ items }: { items: import("./model").UpdateItem[] }) {
+  const { lang } = useApp();
+  // under the day's name, as notifications are listed on a phone: Today, Yesterday, the weekday, then the date. One day
+  // alone needs no name
+  const days: { name: string; items: typeof items }[] = [];
+  for (const u of items) { const name = dayGroup(u.at, lang); const last = days[days.length - 1]; if (last?.name === name) last.items.push(u); else days.push({ name, items: [u] }); }
+  if (days.length < 2) return <UpdateRows items={items} />;
+  return (
+    <div className="upd-days">
+      {days.map((d, i) => (
+        <section key={d.name + i} className="upd-day" aria-label={d.name}>
+          <h3 className="upd-dh">{d.name}</h3>
+          <UpdateRows items={d.items} clock={i > 0 || d.name !== dayGroup(new Date().toISOString(), lang)} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function UpdateRows({ items, clock }: { items: import("./model").UpdateItem[]; clock?: boolean }) {
   const { b, lang, openApp, ask, ws, cloud } = useApp();
   const canUndo = !!cloud && (cloud.owner || cloud.admin);
   return (
@@ -1216,7 +1247,7 @@ function UpdateList({ items }: { items: import("./model").UpdateItem[] }) {
             <div className="upd-tx">
               <p className="upd-t">{b(u.title)}</p>
               {u.body && <p className="upd-b">{b(u.body)}</p>}
-              <p className="upd-m"><span>{b(k.label)}</span><span>{fmtAgo(u.at, lang)}</span>{u.times && u.times > 1 && <span>{lang === "zh" ? `共 ${u.times} 次` : `${u.times} times`}</span>}{!u.read && <em>{b(B("New", "新"))}</em>}</p>
+              <p className="upd-m"><span>{b(k.label)}</span><span>{clock ? fmtClock(u.at, lang) : fmtAgo(u.at, lang)}</span>{u.times && u.times > 1 && <span>{lang === "zh" ? `共 ${u.times} 次` : `${u.times} times`}</span>}{!u.read && <em>{b(B("New", "新"))}</em>}</p>
             </div>
             <div className="upd-act">
               {app && <button type="button" className="sbtn quiet" onClick={() => openApp(app.id, u.kind === "mention" ? "comments" : undefined)}>{b(B("Open", "打开"))}</button>}
@@ -1244,41 +1275,61 @@ function UpdateList({ items }: { items: import("./model").UpdateItem[] }) {
 function NeedsNow() {
   const { b, lang, ws, busy, approve, openApproval, editWs, cloud, go } = useApp();
   const [going, setGoing] = useState(false);
+  // just set aside: shown where they were, with Undo, for 8 seconds (a skip by swipe is as easy to take back as to make)
+  const [asides, setAsides] = useState<Approval[]>([]);
+  const holds = useHolds();
   const zh = lang === "zh", owner = !cloud || cloud.owner;
   const today = new Date().toISOString().slice(0, 10);
-  const waiting = ws.approvals.filter(a => !a.auto);
-  if (!waiting.length) return null;
+  // approved and in its undo window: it waits at the top of Updates with its countdown and Undo (HeldSends), not here
+  // as if still unanswered
+  const waiting = ws.approvals.filter(a => !a.auto && !holds.some(h => h.ids.includes(a.id)));
+  if (!waiting.length && !asides.length) return null;
   const tap = new Set(oneTap(ws, today, { account: !!cloud, filings: !cloud || cloud.plan === "monthly" }).ids);
   const clean = waiting.filter(a => tap.has(a.id));
   const all = async () => { setGoing(true); try { for (const a of clean) await approve(a.id); } finally { setGoing(false); } };
   const always = async (a: Approval) => { const o = allowOptions(a, ws)[0]; if (!o) return; editWs(addRule({ kind: "allow", action: o.action, target: o.target }, cloud?.email)); await approve(a.id); };
   // Skip: set aside, never sent, and kept as such (a lead stays uncontacted, Odelia doesn't count it as asked)
-  const skip = (a: Approval) => editWs(w => audit("you", B("Set it aside: not needed", "已搁置：不需要"), a.title)(setAside(a.id, B("Not needed", "不需要"))(w)));
+  const skip = (a: Approval) => {
+    editWs(w => audit("you", B("Set it aside: not needed", "已搁置：不需要"), a.title)(setAside(a.id, B("Not needed", "不需要"))(w)));
+    setAsides(x => [a, ...x.filter(y => y.id !== a.id)]);
+    window.setTimeout(() => setAsides(x => x.filter(y => y.id !== a.id)), 8000);
+  };
+  const back = (a: Approval) => { editWs(w => audit("you", B("Put it back", "已放回"), a.title)(restoreAside(a.id)(w))); setAsides(x => x.filter(y => y.id !== a.id)); };
   const sends = waiting.filter(a => a.kind === "send").length;
   return (
     <section className="nn" aria-label={zh ? "等您处理" : "Waiting on you"}>
       <header className="nn-h">
-        <h2>{zh ? `${waiting.length} 项等您处理` : waiting.length === 1 ? "1 thing is waiting on you" : `${waiting.length} things are waiting on you`}</h2>
+        <h2>{!waiting.length ? (zh ? "没有等您处理的事项" : "Nothing is waiting on you") : zh ? `${waiting.length} 项等您处理` : waiting.length === 1 ? "1 thing is waiting on you" : `${waiting.length} things are waiting on you`}</h2>
         {clean.length > 1 && <Pill kind="ink" sm disabled={busy || going} onClick={() => void all()}>{zh ? (clean.length === waiting.length ? "全部批准" : `批准 ${clean.length} 项`) : clean.length === 2 && waiting.length === 2 ? "Approve both" : `Approve ${clean.length}`}</Pill>}
       </header>
       <ul className="nn-l">
+        {asides.map(a => (
+          <li key={"aside-" + a.id} className="nn-undo" role="status">
+            <span>{zh ? "已搁置：" : "Set aside: "}{b(a.title)}</span>
+            <button type="button" className="lnk" onClick={() => back(a)}>{zh ? "撤销" : "Undo"}</button>
+          </li>
+        ))}
         {waiting.map(a => {
           if (!tap.has(a.id) || a.kind !== "send") return <li key={a.id}><NeedRow a={a} compact /></li>;
           const to = a.data?.find(f => f.id === "to")?.value, rule = owner ? allowOptions(a, ws)[0] : undefined;
           return (
-            <li key={a.id} className="nn-r">
+            <li key={a.id} className="nn-sw">
+            <Swipe right={{ label: zh ? "批准" : "Approve", go: () => void approve(a.id) }} left={{ label: zh ? "跳过" : "Skip", go: () => skip(a) }}>
+            <div className="nn-r">
               <span className="nn-tx"><button type="button" className="nn-t" onClick={() => openApproval(a.id)}>{b(a.title)}</button><small>{[to && (zh ? `发给 ${to}` : `To ${to}`), zh ? "无费用" : "No fee", zh ? "已通过全部核对" : "Passed every check"].filter(Boolean).join(zh ? "，" : ", ")}</small></span>
               <span className="nn-act">
                 <button type="button" className="lnk" disabled={busy || going} onClick={() => skip(a)}>{zh ? "不需要" : "Skip"}</button>
                 {rule && <button type="button" className="lnk" disabled={busy || going} title={b(rule.label)} onClick={() => void always(a)}>{zh ? "始终批准" : "Always approve"}</button>}
                 <Pill sm disabled={busy || going} onClick={() => void approve(a.id)}>{zh ? "批准" : "Approve"}</Pill>
               </span>
+            </div>
+            </Swipe>
             </li>
           );
         })}
       </ul>
       <p className="nn-f">
-        <span>{zh ? "您批准之前，不会提交、付款或发送任何内容。批准后的短暂时间内仍可撤销。" : "Nothing is filed, paid or sent until you approve. You can undo for a few minutes after."}</span>
+        <span>{clean.some(a => a.kind === "send") && <span className="nn-swipe">{zh ? "向右滑动批准，向左滑动跳过。" : "Swipe right to approve, left to skip. "}</span>}{zh ? "您批准之前，不会提交、付款或发送任何内容。批准后的短暂时间内仍可撤销。" : "Nothing is filed, paid or sent until you approve. You can undo for a few minutes after."}</span>
         {owner && sends > 0 && !handsOff(ws.controls?.autonomy) && <button type="button" className="lnk" onClick={() => go("settings", "autonomy")}>{zh ? "少问我一些" : "Ask me less"}<I.chevR /></button>}
       </p>
     </section>
