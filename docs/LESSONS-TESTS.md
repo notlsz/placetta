@@ -167,3 +167,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | A conversation sent to the model never has a tool call without its result, or a result without its call | `npm run test:agent` (the four `pairServerTools` checks on the agent's own tools; in CI) |
 | The sales playbook quotes the prices the code charges | `npm run test:lessons` ("sales playbook": 9 prices present, 5 old ones gone; in CI) |
 | A re-sourced proof takes its gold cases with it | `npm run test:accuracy` and `npm run test:registry`, in the nightly walk since 2026-12-03 |
+| A product screen shown for a language is in that language, and both sets exist | `npm run test:seo` (the product section on both pages, eight files, each named for its language); which set a page shows is looked at in a browser, since a file name can't say what a picture says |

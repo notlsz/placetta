@@ -1726,3 +1726,19 @@ with no call (`src/serverTools.ts` `pairOwnTools`). A document people quote pric
 (`npm run test:lessons`, "sales playbook"). When a proof is re-sourced, its gold cases are re-read the same day. Read
 the production logs for errors before saying something works: the first fault here was only in the logs.
 
+
+## 2026-12-04: the Chinese product screens were English, and a selector lost to the layer above it
+
+**What happened.** Building the landing's four product screens, I captured a "Chinese" set by storing the language
+before the sample app loaded. The sample workspace ignores the stored language, so all four were English. Then, with
+real Chinese captures in place, the Chinese page still showed the English ones: the rule hiding the other language's
+image was weaker than the layer's own `img{display:block}`. Both were caught by opening the Chinese page and reading
+it, before the push. The hero check also caught the product window sitting 4px under the brand row.
+
+**Why.** I trusted a setting to have taken effect because nothing failed, and a rule to apply because it was written.
+
+**Rules.**
+- A screen captured for a language is read before it is used: its words are in that language, or it is not that
+  language's screen. Switch the app with its own control, not with storage.
+- In the landing's layered stylesheet, a rule that hides something is checked in the browser on the page it is for;
+  `npm run test:seo` holds that each page names eight screens and every file exists, and the picture itself is looked at.
