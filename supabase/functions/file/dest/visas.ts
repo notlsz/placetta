@@ -105,4 +105,7 @@ export const VISA_DEST: Record<string, Dest> = {
   // the Liberia Immigration Service's own portal: account, form, card payment (USD 102.5), then a QR approval
   "visa-lr-voa": { ...base, portal: "visaonarrival.lis.gov.lr", portalUrl: "https://visaonarrival.lis.gov.lr/", account: "individual",
     source: "https://visaonarrival.lis.gov.lr/" },
+  // Benin's e-Visa, run and hosted by its Ministry of the Interior (legal notice); no account: email and passport, then 3-D Secure card or mobile money
+  "visa-bj-evisa": { ...base, portal: "evisa.bj", portalUrl: "https://evisa.bj/", noLogin: true,
+    source: "https://evisa.bj/legal-notice" },
 };
