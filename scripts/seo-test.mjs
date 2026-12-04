@@ -344,6 +344,30 @@ group("the landing wears the Harvey layer: near-black ink, the proof in equal ce
   check("the proof is four equal cells, the plans three", /#case #tsGrid\{display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/.test(layer) && /#ready \.rd-g\{display:grid!important;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/.test(layer));
 });
 
+// Grok Bot's page (2026-12-03, land15). The founder: "make landing page look exceptional like grokbot.com ours look
+// shit especially the blank bento containers", "stop using too many bentos, only bare minimum", and of the copy:
+// "sell the dream to the buyer". One dark ground from top to bottom, a container only where it holds something, the
+// product window full from its first paint, and a headline about where the brand ends up.
+group("the landing is Grok Bot's: one dark ground, no blank box, and the hero sells the dream", () => {
+  const css = read("site/landing.css"), js = read("site/landing.js"), at = css.indexOf("land15 (2026-12-03)"), layer = css.slice(at);
+  check("the layer is the last one in the stylesheet", at > css.indexOf("land14 (2026-12-04)") && layer.length > 2500);
+  check("one ground: the page, every section and the footer are the same near-black, with white words", /html\.hv\{[^}]*--bg:#131211;[^}]*--ink:#FFFFFF;/.test(layer) && /html\.hv body main>section,html\.hv body footer\{background:#131211!important/.test(layer));
+  const white = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /background:(#fff|#FFF|#FFFFFF|#FAFAF9|#F2F1EF)!important/.test(m[2]) && !/btn|sp-cmp i|starter/.test(m[1])).map(m => m[1].trim().slice(0, 60));
+  check("no white card is put back on the dark ground", !white.length, white.join(" | "));
+  const drawn = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /border(-top|-bottom)?:1px solid|box-shadow:[^;]*inset 0 0 0 1px|box-shadow:0 1px 0/.test(m[2])).map(m => m[1].trim().slice(0, 60));
+  check("the layer draws no rule", !drawn.length, drawn.join(" | "));
+  check("a customer and a source stand on the ground with no card; the window, a ready plan and a partner are the containers", /#case figure\.tq97,html\.hv body #case figure\.ck97\{background:#181716!important;box-shadow:none!important;border:0!important/.test(layer) && /\.sp-win\{background:#181716!important/.test(layer) && /\.pt97c \.pt97l\{min-height:0!important/.test(layer));
+  const paint = js.slice(js.indexOf("function paintApp(){"), js.indexOf("function vLoop("));
+  check("the product window is never blank: the question is asked and every license is on it from the first paint", /const n = ask\.length;/.test(paint) && /card\.classList\.add\("asked", "go"\)/.test(paint) && /row\.classList\.remove\("pre"\)/.test(paint) && !/classList\.toggle\("typing"/.test(paint));
+  for (const [f, h1, close] of [["site/index.html", "Your brand, open<br><em>in every city you dream of.</em>", "Your next city is waiting."], ["site/zh.html", "把品牌开到<br><em>您想去的每一座城市。</em>", "下一座城市在等您。"]]) {
+    const h = read(f);
+    check(`${f}: the headline is where the brand ends up, and the close is the next city`, h.includes(`<h1 data-i18n="hero.h1">${h1}</h1>`) && h.includes(close));
+    check(`${f}: the hero still has its video, the brands and the box`, /class="hvid"/.test(h) && /class="starter"/.test(h) && /id="partners"/.test(h));
+  }
+  const hero = /"hero\.h1": "Your brand, open[^}]*\}/.exec(js)?.[0] ?? "";
+  check("the dream promises no date and no count", hero.length > 0 && !/\b(guarantee|in \d+ (days|weeks)|on time|by [A-Z][a-z]+ \d)/i.test(hero));
+});
+
 // The first screen's one action (2026-12-03, land12): the box is a white field with a dark button on every width, the
 // ready plans sit under it as one-tap chips filled from the same list as the cards, and a phone's hero is one centred
 // column on an even scrim. scripts/hero-check.mjs measures the same in a browser.

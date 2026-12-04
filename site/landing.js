@@ -542,13 +542,15 @@ function paintApp(){
   if (!document.getElementById("appRows")) return;
   let done = 0;
   const ask = t("app.ask"), it = vt + INTRO, el = document.getElementById("appAsk"), card = document.getElementById("spCard");
-  const n = vt >= 0 || vt < -INTRO ? ask.length : Math.min(ask.length, Math.round(ask.length * it / TYPE));
+  // land15: the window is never blank. The question is already asked and all eight licenses are on it from the first
+  // paint; what moves is each license's status. (It used to type the question into an empty white box first.)
+  const n = ask.length;
   if (el){ if (el.textContent.length !== n || el.textContent !== ask.slice(0, n)) el.textContent = ask.slice(0, n);
-    el.parentNode.classList.toggle("typing", vt < 0 && it < TYPE + .4); }
+    el.parentNode.classList.remove("typing"); }
   // asked: the question has its first letter; go: Odelia answers and the plan opens; the rows then land one by one
-  if (card){ card.classList.toggle("asked", n > 0); card.classList.toggle("go", vt >= 0 || it >= TYPE + .1); }
+  if (card){ card.classList.add("asked", "go"); }
   PLAN.forEach((r,k) => { const row = document.getElementById("ar"+k); if (!row) return; const s = status(r, vt); if (s === "d") done++;
-    row.classList.toggle("pre", !(vt >= 0 || it >= TYPE + .15 + k * .09)); row.classList.toggle("cur", s === "r");
+    row.classList.remove("pre"); row.classList.toggle("cur", s === "r");
     const p = document.getElementById("ap"+k); if (p && p.dataset.s !== s){ p.dataset.s = s; p.className = "sp-sx "+s; p.textContent = t("st."+s); } });
   document.getElementById("appCount").textContent = lang === "zh" ? `${t("app.done")} ${done}/8` : `${done} of 8 ${t("app.done")}`;
   document.getElementById("appProg").style.width = (done / PLAN.length * 100) + "%";
@@ -810,7 +812,7 @@ if (io && !RM) document.querySelectorAll(".rv").forEach(el => { if (el.getBoundi
 // the finished plan is the still frame; the first time it scrolls into view (motion allowed) it plays from the typed line
 // land10c: on the landing the sample plan rises out of the hero, so the question types itself as soon as its top strip shows
 const V_START = document.querySelector(".hero.l10") ? .08 : .3;
-new IntersectionObserver(es => es.forEach(e => { vVisible = e.isIntersecting; if (vVisible && !vSeen.v && e.intersectionRatio >= V_START){ vSeen.v = true; if (vMode === "wait"){ vt = -INTRO; vMode = "intro"; paintApp(); } } if (vVisible && vMode === "scroll") vScrollTarget(); }), {threshold: [0, V_START]}).observe(document.getElementById("spCard"));
+new IntersectionObserver(es => es.forEach(e => { vVisible = e.isIntersecting; if (vVisible && !vSeen.v && e.intersectionRatio >= V_START){ vSeen.v = true; if (vMode === "wait"){ vt = 0; vMode = "scroll"; vScrollTarget(); paintApp(); } } if (vVisible && vMode === "scroll") vScrollTarget(); }), {threshold: [0, V_START]}).observe(document.getElementById("spCard"));
 
 /* ============ sample-plan links ============ */
 document.addEventListener("click", e => { if (e.target.closest('a[data-sec="sample"]')) { track("sample_plan_click", {}); vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); } });
@@ -2583,6 +2585,13 @@ Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and 
 Object.assign(T.zh, {"pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。"});
 Object.assign(T.en, {"app.fin": "All 8 are approved. Your projected opening is March 2027. I track every renewal from here."});
 Object.assign(T.zh, {"app.fin": "8 项全部获批。预计 2027 年 3 月开业。此后的每一次续期，都由我来跟进。"});
+/* land15 (2026-12-03, the founder: "you should sell the dream to the buyer. buyers buy because they believe in the dream"):
+   the hero leads with where the brand ends up, open in the cities its owner pictures, and Odelia is how. Nothing here
+   promises a date or a count: every country works (docs/WORLD.md), and she files only on approval. */
+Object.assign(T.en, {"hero.h1": "Your brand, open<br><em>in every city you dream of.</em>", "hero.sub": "Pick the city. Odelia, Placetta's AI agent, finds every license it takes to open there, prepares each one in the local language, and files it when you approve. In English and Chinese.", "hero.subm": "Pick the city. Odelia gets every license it takes to open there. You approve.", "lp99.demo": "Watch a store go from an idea to open."});
+Object.assign(T.en, {"final.h": "<span class=\"l1\">Your next city is waiting.</span><span class=\"l2\">Hire Odelia.</span>"});
+Object.assign(T.zh, {"final.h": "<span class=\"l1\">下一座城市在等您。</span><span class=\"l2\">让 Odelia 加入您的团队。</span>"});
+Object.assign(T.zh, {"hero.h1": "把品牌开到<br><em>您想去的每一座城市。</em>", "hero.sub": "选好城市，快哉的 AI 代理 Odelia 梳理在当地开店所需的每一项执照，用当地语言逐项准备，经您确认后提交。中英文均可。", "hero.subm": "选好城市，Odelia 办好在当地开店所需的每一项执照。您只需确认。", "lp99.demo": "看一家门店从想法走到开业。"});
 applyAll(); fitTable(); bindCounters(); setPlay(vPlaying); onScroll(); requestAnimationFrame(vLoop); updateResume(); startScene(); renderMap();
 (function signedIn(){
   // Someone already signed in to the app on this site sees "Open app" instead of "Log in".

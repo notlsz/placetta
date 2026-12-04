@@ -1727,6 +1727,54 @@ with no call (`src/serverTools.ts` `pairOwnTools`). A document people quote pric
 the production logs for errors before saying something works: the first fault here was only in the logs.
 
 
+## 2026-12-03: The sample's status page was a picture of a feature
+
+**What happened.** The founder pasted the Status pages sheet from the sample, every label of it, and wrote "make all
+these work". In the sample the sheet had a store, who it's for, seven choices, four lengths, a password, and then one
+grey line: "the sample doesn't make real links". Nothing on it did anything. A prospect opening the sample, or the
+founder showing it to a landlord, met a form that ended in a refusal.
+
+**Why.** "It needs a server" was treated as the end of the thought. Most of what a status page does needs none: what
+shows, how long it lasts and its password can travel in the link itself, and the browser can keep the rest.
+
+**What it does now.** The sample makes a link and its QR code (`src/sampleTrust.ts`). The link opens a real page on
+any phone, with the choices made, behind its password, until its end date. In the same browser it does the rest: it
+counts its opens, follows a change at once, takes a password on or off, stops when revoked, and a viewer's request for
+documents lands in the owner's sheet. The sheet says in one line that it shows the sample store.
+
+**Rules.**
+- The sample is the product with sample data, not a brochure of it. A control shown in the sample works there. If a
+  step truly can't happen without an account, the control isn't shown; a line saying "sign in to use this" under a
+  full form is never the answer.
+- Before writing "needs a server", list what each part needs. What can ride in a link or live in the browser, does.
+- `npm run test:crash` walks the whole loop in the sample at 1280 and 375: make a link, wrong password, right
+  password, the page's language, a request, the owner sees it, a change shows, revoke, gone.
+
+## 2026-12-03: Three landing pages in one day, and what the fourth kept
+
+**What happened.** The landing was rebuilt to Anthropic's look, then Harvey's and Abridge's, each on request. Then:
+"make landing page look exceptional like grokbot.com ours look shit especially the blank bento containers", and of the
+copy, "you should sell the dream to the buyer. buyers buy because they believe in the dream". The page had a product
+window that typed a question into an empty white box for seconds before anything showed, white cards with a line of
+text at the top and one at the bottom, and a headline about a problem ("Your licenses aren't").
+
+**Why.** Each pass copied a look and added containers to hold it. Grok Bot's page (read that day: one near-black
+ground, 1,633 words, eighteen panels) has no empty box: every container is full of the product doing finished work,
+and where there is nothing to show there is no box.
+
+**What it is now (land15, on top of the same day's land14, which put the product inside the first screen).** One dark ground from the hero to the footer. The product window is full from its first
+paint: the question asked, all eight licenses listed, and scrolling moves each from queued to approved. Customers and
+sources stand on the ground with no card. The headline is where the brand ends up ("Your brand, open in every city you
+dream of"), and the close is the next city. The video, the brand marquee and the partners are kept.
+
+**Rules.**
+- A container is drawn only around something that fills it. An animation's first frame is a full frame: never a box
+  that is empty until it plays. `npm run test:seo` fails if the window can paint blank again.
+- The headline sells where the buyer ends up; the proof and the commitments answer the fear below it. A dream line
+  promises no date and no number that isn't on the page (`npm run test:seo`, "the dream promises no date").
+- When the look changes again, change the ground and the type in one layer and take containers out. Don't add a
+  fourth set of cards.
+
 ## 2026-12-04: the Chinese product screens were English, and a selector lost to the layer above it
 
 **What happened.** Building the landing's four product screens, I captured a "Chinese" set by storing the language

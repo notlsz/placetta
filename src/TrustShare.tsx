@@ -6,7 +6,8 @@ import { daysFromNow } from "./time";
 import { saveFile } from "./files";
 import { qrSvg } from "./qr";
 import * as tapi from "./cloud/trustApi";
-import { DAYS_CHOICES, headline, requestPrompt, SHOW_DEFAULT, SHOW_KEYS, SHOW_WORDS, trustPath, trustSnapshot, trustView, type TrustShow } from "./trust";
+import * as sampleTrust from "./sampleTrust";
+import { DAYS_CHOICES, requestPrompt, SHOW_DEFAULT, SHOW_KEYS, SHOW_WORDS, trustPath, trustSnapshot, trustView, type TrustShow } from "./trust";
 import { TrustPage } from "./TrustPage";
 import "./trust.css";
 
@@ -63,12 +64,12 @@ function LinkQr({ url, store, zh }: { url: string; store: string; zh: boolean })
   );
 }
 
-function PasswordEdit({ link, zh, onDone }: { link: tapi.TrustLink; zh: boolean; onDone: (msg: string) => void }) {
+function PasswordEdit({ link, zh, onDone, set }: { link: tapi.TrustLink; zh: boolean; onDone: (msg: string) => void; set: (id: string, password: string) => Promise<boolean> }) {
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
   const go = async (v: string) => {
     setBusy(true);
-    try { await tapi.trustPassword(link.id, v); setPw(""); onDone(v ? (zh ? "已设置密码" : "Password set") : (zh ? "已取消密码" : "Password taken off")); }
+    try { await set(link.id, v); setPw(""); onDone(v ? (zh ? "已设置密码" : "Password set") : (zh ? "已取消密码" : "Password taken off")); }
     catch (e) { onDone((e as Error).message); }
     setBusy(false);
   };
@@ -96,27 +97,36 @@ export function TrustShare({ onClose, store: first }: { onClose: () => void; sto
   const [made, setMade] = useState<{ url: string; prefix: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const live = !!cloud;
-  const owner = !!cloud?.owner;
+  // With an account the links live on the server. In the sample they live in this browser and work the same way
+  // (src/sampleTrust.ts): the same calls, so nothing below asks which one it is talking to.
+  const T = cloud ? tapi : sampleTrust;
+  const wsId = cloud?.wsId ?? "sample";
+  const owner = cloud ? !!cloud.owner : true;
   const today = daysFromNow(0);
   const snap = useMemo(() => (store ? trustSnapshot(ws, store, today) : null), [ws, store, today]);
   const view = useMemo(() => (snap ? trustView(snap, show, today) : null), [snap, show, today]);
 
   const load = useCallback(async () => {
-    if (!cloud) return;
     try {
-      setLinks(await tapi.trustList(cloud.wsId));
-      if (cloud.owner) setReqs(await tapi.trustRequests(cloud.wsId));
+      setLinks(await T.trustList(wsId));
+      if (owner) setReqs(await T.trustRequests(wsId));
     } catch { setLinks([]); }
-  }, [cloud]);
+  }, [T, wsId, owner]);
   useEffect(() => { void load(); }, [load]);
+  // in the sample a request arrives from another tab of this browser: read again when the sheet comes back into view
+  useEffect(() => {
+    if (cloud) return;
+    const on = () => void load();
+    window.addEventListener("focus", on); window.addEventListener("storage", on);
+    return () => { window.removeEventListener("focus", on); window.removeEventListener("storage", on); };
+  }, [cloud, load]);
 
   const create = async () => {
-    if (!cloud || !snap) return;
+    if (!snap) return;
     if (password && password.length < 6) { setErr(zh ? "密码至少 6 位。" : "A password is 6 characters or more."); return; }
     setBusy(true); setErr("");
     try {
-      const r = await tapi.trustCreate(cloud.wsId, store, label.trim(), show, days, snap, password);
+      const r = await T.trustCreate(wsId, store, label.trim(), show, days, snap, password);
       setMade({ url: origin() + trustPath(r.token), prefix: r.prefix });
       try { window.dispatchEvent(new Event("placetta:trust")); } catch { /* fine */ }
       setLabel(""); setPassword("");
@@ -168,15 +178,14 @@ export function TrustShare({ onClose, store: first }: { onClose: () => void; sto
               <input type="password" minLength={6} maxLength={72} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder={zh ? "不设密码，任何持有链接的人都能打开" : "Without one, anyone with the link can open it"} />
             </label>
             {err && <p className="tp-err" role="alert">{err}</p>}
-            {live
-              ? <div className="ts-acts"><button type="button" className="pill ink sm" disabled={!owner || busy || !snap} onClick={create}>{busy ? (zh ? "正在生成" : "Making the link") : (zh ? "生成链接和二维码" : "Make the link and QR code")}</button>
-                  {!owner && <small>{zh ? "只有所有者可以共享状态页。" : "Only an owner can share a status page."}</small>}</div>
-              : <small>{zh ? "示例中不生成真实链接。登录后即可共享；下方预览就是对方看到的样子。" : "The sample doesn't make real links. Sign in to share one; the preview below is exactly what they'd see."}</small>}
+            <div className="ts-acts"><button type="button" className="pill ink sm" disabled={!owner || busy || !snap} onClick={create}>{busy ? (zh ? "正在生成" : "Making the link") : (zh ? "生成链接和二维码" : "Make the link and QR code")}</button>
+              {!owner && <small>{zh ? "只有所有者可以共享状态页。" : "Only an owner can share a status page."}</small>}</div>
+            {!cloud && <small>{zh ? "这是示例：链接打开的是示例门店的状态页，您的选择都会生效。登录后，链接显示的就是您自己的门店。" : "This is the sample: the link opens the sample store's page, with every choice you make here. With an account it shows your own store."}</small>}
           </div>
         </section>
       )}
 
-      {live && mine.length > 0 && (
+      {mine.length > 0 && (
         <section className="ts-sec">
           <h3>{zh ? "已共享的链接" : "Links you've shared"}</h3>
           <p>{zh ? "只统计打开次数，不记录是谁打开的。" : "Only how many times each was opened is counted, never who opened it."}</p>
@@ -197,11 +206,11 @@ export function TrustShare({ onClose, store: first }: { onClose: () => void; sto
                   {on && owner && (
                     <details>
                       <summary>{zh ? "显示内容与密码" : "What it shows, and its password"}</summary>
-                      <Switches show={l.show} onChange={async s => { try { await tapi.trustUpdate(l.id, s); await load(); say(zh ? "已更新，页面立即生效" : "Updated. The page follows now"); } catch (e) { say((e as Error).message); } }} />
-                      <PasswordEdit link={l} zh={zh} onDone={async m => { say(m); await load(); }} />
+                      <Switches show={l.show} onChange={async s => { try { await T.trustUpdate(l.id, s); await load(); say(zh ? "已更新，页面立即生效" : "Updated. The page follows now"); } catch (e) { say((e as Error).message); } }} />
+                      <PasswordEdit link={l} zh={zh} set={T.trustPassword} onDone={async m => { say(m); await load(); }} />
                     </details>
                   )}
-                  {on && owner && <div className="ts-acts"><button type="button" className="pill quiet sm" onClick={async () => { try { await tapi.trustRevoke(l.id); await load(); say(zh ? "已撤销，链接立即失效" : "Revoked. The link stops working now"); } catch (e) { say((e as Error).message); } }}>{zh ? "撤销" : "Revoke"}</button></div>}
+                  {on && owner && <div className="ts-acts"><button type="button" className="pill quiet sm" onClick={async () => { try { await T.trustRevoke(l.id); await load(); say(zh ? "已撤销，链接立即失效" : "Revoked. The link stops working now"); } catch (e) { say((e as Error).message); } }}>{zh ? "撤销" : "Revoke"}</button></div>}
                 </li>
               );
             })}
@@ -209,7 +218,7 @@ export function TrustShare({ onClose, store: first }: { onClose: () => void; sto
         </section>
       )}
 
-      {live && owner && reqs.filter(r => r.status === "open").length > 0 && (
+      {owner && reqs.filter(r => r.status === "open").length > 0 && (
         <section className="ts-sec">
           <h3>{zh ? "文件申请" : "Document requests"}</h3>
           <p>{zh ? "页面不会自动发送任何文件。由您决定发送或拒绝。" : "Nothing is sent on its own. You decide to send or decline."}</p>
@@ -220,9 +229,9 @@ export function TrustShare({ onClose, store: first }: { onClose: () => void; sto
               <div className="ts-acts">
                 <button type="button" className="pill ink sm" onClick={async () => {
                   ask(requestPrompt(r, stores.find(s => s.id === mine.find(l => l.id === r.link_id)?.store_id)?.name, lang));
-                  await tapi.trustRequestClose(r.id, "sent").catch(() => undefined); await load();
+                  await T.trustRequestClose(r.id, "sent").catch(() => undefined); await load();
                 }}>{zh ? "让 Odelia 准备回复" : "Have Odelia prepare the reply"}</button>
-                <button type="button" className="pill quiet sm" onClick={async () => { await tapi.trustRequestClose(r.id, "declined").catch(() => undefined); await load(); }}>{zh ? "拒绝" : "Decline"}</button>
+                <button type="button" className="pill quiet sm" onClick={async () => { await T.trustRequestClose(r.id, "declined").catch(() => undefined); await load(); }}>{zh ? "拒绝" : "Decline"}</button>
               </div>
             </div>
           ))}
@@ -232,7 +241,6 @@ export function TrustShare({ onClose, store: first }: { onClose: () => void; sto
       {view && (
         <section className="ts-sec">
           <h3>{zh ? "对方看到的样子" : "What they'll see"}</h3>
-          <p>{headline(view.counts, lang, view.licensed)}</p>
           <div className="ts-preview"><TrustPage token={`sample-${store}`} lang={lang} preview={{ status: "ok", snapshot_at: new Date().toISOString(), expires_at: days ? new Date(Date.now() + days * 864e5).toISOString() : null, ...view }} /></div>
         </section>
       )}

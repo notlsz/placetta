@@ -4743,3 +4743,57 @@ html.hv body #does .ft-note{margin-top:16px;color:var(--muted)}
   html.hv body #does .ft-s img{width:140%;max-width:none;height:auto;object-fit:initial}
   html.hv body #does .ft-c:first-child .ft-s img{margin-left:-28%}
 }
+
+/* ======================= land15 (2026-12-03): Grok Bot's page. One dark ground, no blank box =======================
+   The founder: "make landing page look exceptional like grokbot.com ours look shit especially the blank bento
+   containers", and "stop using too many bentos. Only bare minimum".
+   What Grok Bot's page does (grok.com/product/bot, read 2026-12-03): one warm near-black ground from the first
+   screen to the last, white words, and every container is full of the product doing finished work. It has no empty
+   box, and where there is nothing to show there is no box at all.
+   So: the page is one dark ground (their #131211); the bands that alternated light and dark are gone; a container
+   stays only where it holds something (the product window, a ready plan, a customer's number), on their #181716 with
+   no border; everything else is words on the ground. The product window is filled from its first paint
+   (site/landing.js, land15). Kept, as always: the hero video, the brand marquee, the partners. No rule is drawn.
+   Scoped to html.hv, after land14 (the product inside the first screen), whose layout it keeps. */
+html.hv{
+  --bg:#131211; --card:#181716; --offbg:#131211; --chip:#201F1D; --line:#2B2927;
+  --ink:#FFFFFF; --ink2:#B9B6AF; --muted:#8C8982; --faint:#6B6862;
+  --soft:rgba(255,255,255,.06); --bd:rgba(255,255,255,.08);
+  --gs:#B9B6AF; --gs-d:#E9E7E3; --gs-ink:#E9E7E3; --gs-l:#2B2927; --gs-ll:#201F1D;
+  --hv-dark:#131211;
+  color-scheme:dark;
+}
+html.hv body{background:#131211;color:#fff}
+html.hv body main>section,html.hv body footer{background:#131211!important;color:#fff}
+html.hv body .hwrap:has(.hdr.light){background:rgba(19,18,17,.86)}
+html.hv body #hdr.light .logo,html.hv body #hdr.light nav a,html.hv body #hdr.light .lgt,html.hv body #hdr.light .lgt button,html.hv body #hdr.light .login,html.hv body #hdr.light .mnb,html.hv body #hdr.light .wm-en,html.hv body #hdr.light .wm-zh,html.hv body #hdr.light .seal{color:#fff!important}
+html.hv body #hdr.light .btn.b-white{background:#fff!important;color:#131211!important}
+html.hv body #hdr.light .login:hover{background:rgba(255,255,255,.1)!important}
+/* the product window sits on the ground like Grok's: dark, its panels one step lighter, full from the first paint */
+html.hv body .sp-win{background:#181716!important;box-shadow:none!important;border:0!important;border-radius:28px!important}
+html.hv body .sp-win .sp-app{background:none!important}
+html.hv body .sp-win .sp-ask{background:#2B2927!important;color:#fff!important}
+html.hv body .sp-win .sp-plan,html.hv body .sp-win .sp-pk,html.hv body .sp-win .sp-cmp{background:#201F1D!important;box-shadow:none!important;border:0!important}
+html.hv body .sp-win .sp-logo{background:#201F1D!important}
+html.hv body .sp-win .sp-cmp i{background:#fff!important;color:#131211!important}
+html.hv body .sp-stage{background:none!important;padding-block:0!important}
+/* a container only where it holds something, on Grok's #181716, never a white card on the dark ground */
+html.hv body #case figure.tq97,html.hv body #case figure.ck97{background:#181716!important;box-shadow:none!important;border:0!important;border-radius:20px!important}
+html.hv body #ready .rd-c i>span{background:#2B2927!important;color:#fff!important}
+html.hv body #ready .rd-c{background:#181716!important;border-radius:20px!important}
+html.hv body #pricing .btn.b-ink{background:#fff!important;color:#131211!important}
+html.hv body form.starter input{color:#131211!important}
+html.hv body .sp-win .sp-logo{background:#F2EDE4!important}
+/* a status reads on the dark window: the greens and the blue are their light tones */
+html.hv body .sp-win .sp-sx.d,html.hv body .sp-win .sp-ok,html.hv body .sp-win .sp-ok span{color:#9AD7A0!important}
+html.hv body .sp-win .sp-st svg,html.hv body .sp-win .sp-steps svg{color:#9AD7A0!important;stroke:#9AD7A0}
+/* a customer's mark is drawn in the ground's own white, like the brands on the hero */
+html.hv body #case .tq97 img.tq97l{filter:brightness(0) invert(1)!important;opacity:.92!important}
+/* less air between the hero and the product, and after it: the window is the page's second screen, not an island */
+html.hv body #how.sps{padding-top:72px!important;padding-bottom:40px!important}
+html.hv body #how .sp-note{margin-top:20px!important}
+
+/* a partner's card holds its mark, one line and its link, with no empty band between the mark and the words */
+html.hv body .pt97c{background:#181716!important;border-radius:20px!important;min-height:0!important}
+html.hv body .pt97c .pt97l{min-height:0!important;height:auto!important;margin:0 0 28px!important}
+html.hv body .pt97c h3{margin-top:0!important}
