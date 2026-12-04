@@ -163,3 +163,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   once; never an ID number. test:asks runs on her real replies from the test account. Two real-model eval cases
   (asks-1-fields, asks-2-fields-zh) grade that she uses ask_owner and writes no list; they wait on a model key in the
   repository's secrets (the Eval workflow skips every run without one).
+- 2026-12-03: three asks from the founder. The Find page's "What you get" list lost the rule over each item. A visa
+  started from Home is for Work or for Travel (the library's visitor routes, with the trip's own lines and papers).
+  Every dropdown is Placetta's own picker (src/Picker.tsx), not the operating system's menu: the house menu in glass,
+  a check on the chosen row, a search line when there are more than 8 choices, a sheet on a phone. fit-check:
+  visa-travel, picker-open; a list inside the picker's phone sheet is the sheet's, like ⌘K's.

@@ -1,3 +1,4 @@
+import { Select } from "./ui";
 import { useMemo, useState } from "react";
 import { useApp } from "./ctx";
 import { SetSheet } from "./SetUI";
@@ -33,7 +34,7 @@ export function QuestionnaireSheet({ onClose, store: first }: { onClose: () => v
       <div className="q-in">
         {stores.length > 1 && (
           <label className="ts-field">{zh ? "回答哪家门店" : "For which store"}
-            <select value={store} onChange={e => { setStore(e.target.value); setRows(null); }}>{stores.map(s => <option key={s.id} value={s.id}>{b(s.name)}</option>)}</select>
+            <Select value={store} onChange={e => { setStore(e.target.value); setRows(null); }}>{stores.map(s => <option key={s.id} value={s.id}>{b(s.name)}</option>)}</Select>
           </label>
         )}
         <label className="ts-field">{zh ? "问题（每行一个，或带编号）" : "Questions (one a line, or numbered)"}

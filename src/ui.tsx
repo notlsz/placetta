@@ -1,3 +1,4 @@
+import { Picker } from "./Picker";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SelectHTMLAttributes } from "react";
 import { ST, statRun, statTone as tone } from "./statusList";
 import type React from "react";
@@ -244,8 +245,9 @@ export function Footer({ full }: { full?: boolean }) {
 
 /** Every dropdown field: the shared box (.sel) with one chevron, at the height of the text fields beside it.
     sz "sm" sits in a row of 34px buttons, "lg" beside the 46px fields of sign-in and onboarding. */
-export function Select({ sz, className, ...p }: SelectHTMLAttributes<HTMLSelectElement> & { sz?: "sm" | "lg" }) {
-  return <select {...p} className={"sel" + (sz ? " " + sz : "") + (className ? " " + className : "")} />;
+export function Select(p: SelectHTMLAttributes<HTMLSelectElement> & { sz?: "sm" | "lg" }) {
+  // the field and its menu are Placetta's own picker, not the operating system's (src/Picker.tsx, Dec 3)
+  return <Picker {...p} />;
 }
 
 export type MenuItem = { key: string; label: ReactNode; icon?: ReactNode; picked?: boolean; disabled?: boolean; title?: string; href?: string; onPick?: () => void };

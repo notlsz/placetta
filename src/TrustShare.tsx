@@ -1,3 +1,4 @@
+import { Select } from "./ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "./ctx";
 import { SetSheet } from "./SetUI";
@@ -134,7 +135,7 @@ export function TrustShare({ onClose, store: first }: { onClose: () => void; sto
         : "When a landlord, franchisor, insurer, inspector or lender asks whether your licenses are in order, send a link or put its QR code in the window. It shows status and expiry, never documents, tax IDs or anyone's name, and you can revoke it any time."}>
       {stores.length > 1 && (
         <label className="ts-field">{zh ? "门店" : "Store"}
-          <select value={store} onChange={e => { setStore(e.target.value); setMade(null); }}>{stores.map(s => <option key={s.id} value={s.id}>{b(s.name)}</option>)}</select>
+          <Select value={store} onChange={e => { setStore(e.target.value); setMade(null); }}>{stores.map(s => <option key={s.id} value={s.id}>{b(s.name)}</option>)}</Select>
         </label>
       )}
       {!stores.length && <p>{zh ? "先添加一家门店，才能共享它的状态页。" : "Add a store first; a status page is for one store."}</p>}

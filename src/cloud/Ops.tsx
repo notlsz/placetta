@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useApp } from "../ctx";
 import { B, type Bi } from "../model";
 import { fmtAgo, money } from "../time";
-import { I, Pill } from "../ui";
+import { I, Pill, Select } from "../ui";
 import * as api from "./api";
 import { openSettings } from "../Settings";
 import { CompanyMetrics } from "../Metrics";
@@ -203,11 +203,11 @@ function Detail({ f, me, onChange }: { f: api.QueueRow; me: string; onChange: ()
         <form className="q-form" onSubmit={e => { e.preventDefault(); const r = rejectionReasonOf(reason); if (!r) { say(lang === "zh" ? "请选择退回原因" : "Choose why it was returned"); return; } if (!rnote.trim()) { say(lang === "zh" ? "请写一句说明（客户可见）" : "Add a note (the customer sees it)"); return; }
           void act({ status: "rejected", note: rnote.trim(), rejection_reason: r.id, rejection_note: rnote.trim() }, r.ours ? (lang === "zh" ? "已标记为我们的失误：不收费，已付款项将退还" : "Marked our fault: no charge, anything paid is refunded") : (lang === "zh" ? "已标记：将收取执照费用" : "Marked: the license price is charged")); }}>
           <b>{lang === "zh" ? "被机构退回" : "Agency returned it"}</b>
-          <select value={reason} onChange={e => setReason(e.target.value)} aria-label={lang === "zh" ? "退回原因" : "Why"}>
+          <Select value={reason} onChange={e => setReason(e.target.value)} aria-label={lang === "zh" ? "退回原因" : "Why"}>
             <option value="">{lang === "zh" ? "选择原因" : "Choose why"}</option>
             <optgroup label={lang === "zh" ? "快哉的失误：不收费，退还已付款项" : "Placetta's fault: no charge, refund anything paid"}>{REJECTION_REASONS.filter(r => r.ours).map(r => <option key={r.id} value={r.id}>{lang === "zh" ? r.label.zh : r.label.en}</option>)}</optgroup>
             <optgroup label={lang === "zh" ? "非快哉的失误：收取执照费用" : "Not Placetta's fault: the license price is charged"}>{REJECTION_REASONS.filter(r => !r.ours).map(r => <option key={r.id} value={r.id}>{lang === "zh" ? r.label.zh : r.label.en}</option>)}</optgroup>
-          </select>
+          </Select>
           <input value={rnote} onChange={e => setRnote(e.target.value)} placeholder={lang === "zh" ? "说明（客户可见）" : "Note (the customer sees it)"} aria-label={lang === "zh" ? "说明" : "Note"} />
           <Pill sm kind="quiet">{lang === "zh" ? "标记退回" : "Mark returned"}</Pill>
         </form>
@@ -233,10 +233,10 @@ function RejectionFix({ f, act }: { f: api.QueueRow; act: (patch: Parameters<typ
     <span className="q-reject">
       <span>{cur ? `${zh ? cur.label.zh : cur.label.en}${cur.ours ? (zh ? "（我们的失误，不收费）" : " (our fault, no charge)") : (zh ? "（已收取执照费用）" : " (license price charged)")}` : (zh ? "尚未标记原因：在标记前不会收费" : "No reason marked yet: nothing is charged until it is")}</span>
       {open && <span>{zh ? "客户提出异议：" : "The owner disputes it: "}{r?.dispute?.note ?? (zh ? "（未附说明）" : "(no note)")}</span>}
-      <select value={pick} onChange={e => setPick(e.target.value)} aria-label={zh ? "更改原因" : "Change the reason"}>
+      <Select value={pick} onChange={e => setPick(e.target.value)} aria-label={zh ? "更改原因" : "Change the reason"}>
         <option value="">{zh ? "更改原因" : "Change the reason"}</option>
         {REJECTION_REASONS.map(x => <option key={x.id} value={x.id}>{(x.ours ? (zh ? "我们的失误：" : "Our fault: ") : (zh ? "非我们的失误：" : "Not ours: ")) + (zh ? x.label.zh : x.label.en)}</option>)}
-      </select>
+      </Select>
       <button type="button" className="more" disabled={!pick || pick === r?.reason} onClick={() => { const x = rejectionReasonOf(pick); if (x) void act({ rejection_reason: x.id }, x.ours ? (zh ? "已改为我们的失误：将退款" : "Changed to our fault: refunded") : (zh ? "已更改原因" : "Reason changed")).then(() => setN(k => k + 1)); }}>{zh ? "保存" : "Save"}</button>
     </span>
   );

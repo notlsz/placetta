@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./ctx";
 import { B, type Approval, type Bi, type Store } from "./model";
 import { addApproval } from "./core";
-import { I, Pill } from "./ui";
+import { I, Pill, Select } from "./ui";
 import { inDays } from "./time";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
 import { COVERAGE_SAY, compareTable, missingFacts, openDoes, parseTargets, priceSay, replicate, setLocationFacts, type LocationFacts, type ReplicaKind, type TargetPlan } from "./replicate";
@@ -103,9 +103,9 @@ export function ReplicateSheet({ onClose, source: first }: { onClose: () => void
       <div className="rep-in">
         <label>
           <span>{zh ? "复制哪家门店" : "Store to copy"}</span>
-          <select value={source} onChange={e => setSource(e.target.value)}>
+          <Select value={source} onChange={e => setSource(e.target.value)}>
             {stores.map(s => <option key={s.id} value={s.id}>{b(s.name)}</option>)}
-          </select>
+          </Select>
         </label>
         <label>
           <span>{zh ? "新地点" : "New places"}</span>
