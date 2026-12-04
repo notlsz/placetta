@@ -25,6 +25,10 @@ const visit = (v: V): VisaRoute => {
 const more = (en: string, zh: string, quote: string, read: string) => ({ text: B(en, zh) as Bi, proof: { quote, read } });
 
 /* ------------------------------------------------------------------ sources */
+const ZW_HOME = "https://www.zimimmigration.gov.zw/", ZW_B = "https://www.zimimmigration.gov.zw/?p=7186";
+const GH_VISAS = "https://www.gis.gov.gh/visas/";
+const BD_MRV = "https://visa.gov.bd/";
+const PE_TOURIST = "https://www.gob.pe/36240-solicitar-visa-de-turista-para-ingresar-al-peru?child=112920";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -329,6 +333,31 @@ export const WORLD_VISAS: VisaRoute[] = [
     employer: ["Valid 30 days, single or multiple entry.", "有效期 30 天，单次或多次入境。"],
     agency: ["Ministry of Interior, Directorate of Civil Status, Passports and Residence, Iraq", "伊拉克内政部民事、护照与居留局"], url: IQ_EVISA,
     proof: { quote: "التأشيرة الإلكترونية تتيح لك دخول العراق دون الحاجة إلى زيارة سفارة أو قنصلية صالحة لمدة 30 يوماً", read: IQ_EVISA } }),
+  visit({ id: "zw-visa", country: "ZW", short: "Visa (on arrival for Category B, or e-Visa)", name: ["Zimbabwe visa, on arrival or online", "津巴布韦签证（落地签或电子签证）"],
+    who: ["Category B nationals, China among them, may get the visa at the port of entry; Category C nationals apply online before travelling.", "B 类国家公民（含中国）可在入境口岸办理签证；C 类国家公民须出行前在线申请。"],
+    employer: ["The fee is paid at the border or online; the government encourages applying on its e-Visa portal first.", "费用在口岸或网上支付；政府建议先通过电子签证门户申请。"],
+    agency: ["Department of Immigration, Ministry of Home Affairs, Zimbabwe", "津巴布韦内政部移民局"], url: ZW_B,
+    proof: { quote: "The countries listed below require a visa to enter Zimbabwe. However the visa from these country’s nationals may also be obtained at the port of entry after payment of the corresponding visa fee.", read: ZW_B },
+    more: [more("China is in Category B.", "中国属于 B 类。", "Belarus Burundi China Denmark", ZW_B),
+      more("Apply online at www.evisa.gov.zw.", "在 www.evisa.gov.zw 在线申请。", "(visa application available online: www.evisa.gov.zw )", ZW_B),
+      more("Category C nationals must have the visa before travelling.", "C 类国家公民须在出行前取得签证。", "These countries nationals are required to apply for visa online and obtain a visa prior to travelling.", ZW_HOME)] }),
+  visit({ id: "gh-visa", country: "GH", short: "Visa from a mission (6 months to 5 years)", name: ["Ghana visa from a diplomatic mission", "加纳驻外使领馆签证"],
+    who: ["A traveller whose passport needs a visa for Ghana (ECOWAS citizens and some others don't).", "所持护照需要加纳签证的旅客（西共体国家公民等除外）。"],
+    employer: ["Single or multiple journeys, valid six months to five years. An officer may grant a visa on arrival or an emergency entry visa, on conditions.", "单次或多次入境，有效期六个月至五年。移民官可视情况签发落地签或紧急入境签证。"],
+    agency: ["Ghana Immigration Service", "加纳移民局"], url: GH_VISAS,
+    proof: { quote: "Visas issued in any of Ghana’s 56 Diplomatic Missions abroad cover single or multiple journeys for periods between six months to five years.", read: GH_VISAS },
+    more: [more("A visa on arrival or an emergency entry visa may be granted.", "可签发落地签证或紧急入境签证。", "Where a person appears before an Immigration officer and does not have a visa, an Emergency Entry Visa (EEV) or Visa on Arrival may be granted, subject to conditions as prescribed in the Regulations", GH_VISAS)] }),
+  visit({ id: "bd-visa", country: "BD", short: "Visa (online MRV application)", name: ["Bangladesh visa, applied for on the online MRV portal", "孟加拉国签证（在线 MRV 申请）"],
+    who: ["A traveller who needs a visa for Bangladesh, a visa on arrival, or a No Visa Required endorsement.", "需要孟加拉国签证、落地签或免签（NVR）签注的旅客。"],
+    employer: ["Filled in and submitted online, then printed and taken to the mission with the passport.", "在线填写提交后打印，连同护照递交驻外使领馆。"],
+    agency: ["Department of Immigration and Passports, Bangladesh", "孟加拉国移民与护照局"], url: BD_MRV,
+    proof: { quote: "Currently the service allows submission of applications for NEW VISA, EXTENSION OF VISA, NO VISA REQUIRED(NVR) and ON ARRIVAL VISA(OAV).", read: BD_MRV },
+    more: [more("Step 1 is the online form.", "第一步是在线表格。", "Step 1: Fill up and submit the Online Visa Application Form", BD_MRV)] }),
+  visit({ id: "pe-tourist", country: "PE", short: "Tourist visa (up to 183 days)", name: ["Peru tourist visa", "秘鲁旅游签证"],
+    who: ["A traveller whose passport needs a visa for Peru, applying at a Peruvian consulate.", "所持护照需要秘鲁签证、在秘鲁领事馆申请的旅客。"],
+    employer: ["Up to 183 days, one visit or several within 12 months of issue, not extendable. Tourism only; work needs a work visa.", "最长 183 天，可在签发后 12 个月内一次或多次停留，不可延期。仅限旅游；工作须办理工作签证。"],
+    agency: ["Ministry of Foreign Affairs of Peru (its consulates)", "秘鲁外交部（驻外领事馆）"], url: PE_TOURIST,
+    proof: { quote: "El plazo máximo de permanencia con este visado es de hasta 183 días calendario sin posibilidad de prórroga", read: PE_TOURIST } }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

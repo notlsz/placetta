@@ -2175,7 +2175,7 @@ async function addresses() {
     const rv = await agent({
       ws: wsV, prompt: "We want to bring our head chef from China to the San Jose store, and a manager to a new shop in Brazil. What visas?",
       script: [
-        () => ask(["visa_options", { country: "San Jose, CA", nationality: "China" }], ["visa_options", { country: "Bolivia" }], ["visa_options", { country: "London", nationality: "Canadian" }], ["visa_options", { country: "Tokyo", purpose: "visit" }], ["visa_options", { country: "Peru", purpose: "visit" }], ["visa_options", { countries: ["Germany", "Japan", "Mongolia"] }]),
+        () => ask(["visa_options", { country: "San Jose, CA", nationality: "China" }], ["visa_options", { country: "Bolivia" }], ["visa_options", { country: "London", nationality: "Canadian" }], ["visa_options", { country: "Tokyo", purpose: "visit" }], ["visa_options", { country: "Ireland", purpose: "visit" }], ["visa_options", { countries: ["Germany", "Japan", "Mongolia"] }]),
         () => say("For San Jose I've listed the verified routes with their sources. Bolivia's routes aren't verified yet; I can look them up on the government's own pages."),
       ],
     });
