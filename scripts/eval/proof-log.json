@@ -22410,5 +22410,45 @@
   "found": true,
   "sha256": "17cd99146ce9f684",
   "context": "a extensions for lawful visitors business and work visa processing requirements valid passport (minimum 6 months validity) completed visa application form supporting documents depending on visa type res"
+ },
+ {
+  "id": "visa:nr-visa",
+  "read": "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx",
+  "quote": "For all visa applications including for visiting media personnel, an email request to enter Naoero should be sent to Naoero Immigration.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "65c07d6a1148b400",
+  "context": "ols home | about naoero > visiting naoero > visa requirements visa requirements for all visa applications including for visiting media personnel, an email request to enter naoero should be sent to naoero immigration. email to be sent to the acting director of immigration, darlene dabana, darlene"
+ },
+ {
+  "id": "visa:nr-visa:more1",
+  "read": "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx",
+  "quote": "Required documents for visa application: A completed visa application form, scanned copy of passport/details page, letter from employer stating reason for trip",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "65c07d6a1148b400",
+  "context": " the acting director of immigration, darlene dabana, darlenenauruimmi@gmail.com required documents for visa application: a completed visa application form, scanned copy of passport/details page, letter from employer stating reason for trip, and for media visa applications the payment of the aud$8000 media visa applica"
+ },
+ {
+  "id": "visa:nr-visa:more2",
+  "read": "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx",
+  "quote": "for media visa applications the payment of the AUD$8000 media visa application fee",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "65c07d6a1148b400",
+  "context": "opy of passport/details page, letter from employer stating reason for trip, and for media visa applications the payment of the aud$8000 media visa application fee. the media visa application fee is non-refundable should your application be un"
+ },
+ {
+  "id": "visa:nr-visa:more3",
+  "read": "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx",
+  "quote": "immigration officials at the airport will take your passport upon arrival for processing at the office and will be returned later in the day or the following morning",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "65c07d6a1148b400",
+  "context": "fee is non-refundable should your application be unsuccessful. please note that immigration officials at the airport will take your passport upon arrival for processing at the office and will be returned later in the day or the following morning. extra information can be found on the fact sheet. (click to visit fact sheet p"
  }
 ]
