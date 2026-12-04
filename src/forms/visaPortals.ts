@@ -91,6 +91,10 @@ const ROWS: Row[] = [
     portal: "https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarVisa.xhtml", info: "https://cancilleria.gov.co/node/18628", plain: ["Colombia's online visa application, here for the tourist visitor visa.", "哥伦比亚在线签证申请，此处为旅游访客签证。"] },
   { route: "ss-evisa", where: "SS", cur: "SSP", form: "South Sudan e-Visa", title: ["South Sudan e-Visa application", "南苏丹电子签证申请"], agency: ["Directorate of Civil Registry, Nationality, Passports and Immigration, South Sudan", "南苏丹民事登记、国籍、护照与移民局"],
     portal: "https://evisa.gov.ss/", info: "https://evisa.gov.ss/", plain: ["South Sudan's online visa, issued within 72 hours.", "南苏丹在线签证，72 小时内签发。"], business: true },
+  { route: "sb-visitor", where: "SB", cur: "SBD", form: "Solomon Islands eVisa", title: ["Solomon Islands eVisa application", "所罗门群岛电子签证申请"], agency: ["Immigration Division, Solomon Islands", "所罗门群岛移民局"],
+    portal: "https://immigration.sig.gov.sb/evisa/account/login", info: "https://immigration.gov.sb/visiting/", plain: ["The Solomon Islands' online visa: a three-month visitor permit.", "所罗门群岛在线签证：三个月访客许可。"] },
+  { route: "bi-entry-visa", where: "BI", cur: "BIF", form: "Burundi visa application (online)", title: ["Burundi entry visa application", "布隆迪入境签证申请"], agency: ["Commissariat Général des Migrations, Burundi National Police", "布隆迪国家警察移民总署"],
+    portal: "https://migration.gov.bi/Apply/step1/2", info: "https://migration.gov.bi/Services", plain: ["Burundi's online visa: form, payment and a certificate shown at entry.", "布隆迪在线签证：填表、付费，入境时出示证明。"], business: true },
 ];
 
 /** The route a portal form applies for, by route id. */

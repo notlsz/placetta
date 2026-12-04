@@ -21640,5 +21640,145 @@
   "found": true,
   "sha256": "616da5e24f876b01",
   "context": "ine pay for your visa application fees using a credit/debit card. get your visa download your e-visa pdf from anywhere within 72 hours fast-tracked entry a speedy entry process the new e-visa system guarantees fast"
+ },
+ {
+  "id": "visa:bz-entry-visa",
+  "read": "https://immigration.gov.bz/visa/visa-who-qualify/",
+  "quote": "Chile NO 90 days China YES Colombia NO 30 days",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8ab3cd34be2296e4",
+  "context": "anada no cape verde yes cayman islands no central african republic yes chad yes chile no 90 days china yes colombia no 30 days commonwealth of independent states yes comoros yes congo yes congo, the democra"
+ },
+ {
+  "id": "visa:bz-entry-visa:more1",
+  "read": "https://immigration.gov.bz/visa/visa-who-qualify/",
+  "quote": "Exemption for Belize Entry Visa for visits not exceeding 30 days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8ab3cd34be2296e4",
+  "context": "types how to apply visa fees visa forms do you need a visa to travel to belize? exemption for belize entry visa for visits not exceeding 30 days. if you hold a valid multiple entry visa or permanent residence card from the un"
+ },
+ {
+  "id": "visa:bz-entry-visa:more2",
+  "read": "https://immigration.gov.bz/visa/visa-who-qualify/",
+  "quote": "If you hold a valid multiple entry Schengen visa",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8ab3cd34be2296e4",
+  "context": "tiple entry visa or permanent residence card from the united states of america. if you hold a valid multiple entry schengen visa if you hold a valid multiple entry visa or permanent residence card from canada"
+ },
+ {
+  "id": "visa:bz-entry-visa:more3",
+  "read": "https://immigration.gov.bz/visa/visa-fees/",
+  "quote": "Single entry visas are valid for 6 months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "860e2499b99e8c13",
+  "context": "ons who hold a visitor visa issued by the united states. single entry visa fees single entry visas are valid for 6 months. nationality visa type fee nationals from the people's republic of china single "
+ },
+ {
+  "id": "visa:bz-entry-visa:more4",
+  "read": "https://immigration.gov.bz/visa/visa-fees/",
+  "quote": "All other Nationals Single Entry $200.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "860e2499b99e8c13",
+  "context": "nepal, thailand and burma bangladesh, pakistan & sri lanka single entry $750.00 all other nationals single entry $200.00 multiple entry visa fees multiple entry visas are valid for 12 months. you may "
+ },
+ {
+  "id": "visa:bz-entry-visa:fee",
+  "read": "https://immigration.gov.bz/visa/visa-fees/",
+  "quote": "Nationals from the People’s Republic of China Single Entry $3,000.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "860e2499b99e8c13",
+  "context": " visa fees single entry visas are valid for 6 months. nationality visa type fee nationals from the people's republic of china single entry $3,000.00 nationals from india, nepal, thailand and burma bangladesh, pakistan & sri lank"
+ },
+ {
+  "id": "visa:cv-ease",
+  "read": "https://www.ease.gov.cv/",
+  "quote": "As of January 1, 2026, nationals of the following countries ( see list ) will be required to obtain an entry visa for the national territory and for transit or airport stopovers prior to their arrival in Cabo Verde",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e53b6ca58b819f1d",
+  "context": "ra o efeito, contacte a embaixada de cabo verde mais próxima da sua residência. as of january 1, 2026, nationals of the following countries ( see list) will be required to obtain an entry visa for the national territory and for transit or airport stopovers prior to their arrival in cabo verde, under penalty of refusal of entry, transit, or stopover. for this purpose, ple"
+ },
+ {
+  "id": "visa:cv-ease:more1",
+  "read": "https://www.ease.gov.cv/",
+  "quote": "Travellers Pre-registration",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e53b6ca58b819f1d",
+  "context": "e efficace, automatique et sécurisé pour les voyageurs pré-registo de viajantes travellers pre-registration agências de viagens travel agencies do you have any questions regarding your re"
+ },
+ {
+  "id": "visa:sb-visitor",
+  "read": "https://immigration.gov.sb/visiting/",
+  "quote": "Visitor Tourist Entry permit for 3 months stay, visa valid for 3 months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "0f442528419d8927",
+  "context": "evisa login visiting visa find the right visa for your visit to solomon islands visitor tourist entry permit for 3 months stay, visa valid for 3 months. 3 months (single entry) – visa valid for 3 months. read more visiting relatives"
+ },
+ {
+  "id": "visa:sb-visitor:more1",
+  "read": "https://immigration.gov.sb/visiting/",
+  "quote": "3 months (single entry) – visa valid for 3 months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "0f442528419d8927",
+  "context": "slands visitor tourist entry permit for 3 months stay, visa valid for 3 months. 3 months (single entry) – visa valid for 3 months. read more visiting relatives entry permit for 3 months stay, visiting family me"
+ },
+ {
+  "id": "visa:bi-entry-visa",
+  "read": "https://migration.gov.bi/Services",
+  "quote": "À votre arrivée au CGM, vous présenterez votre certificat de demande de visa au point d'entrée.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "55e38b651913b07d",
+  "context": "ficat de demande de visa en cliquant sur le lien envoyé à votre adresse e-mail. à votre arrivée au cgm, vous présenterez votre certificat de demande de visa au point d'entrée. types de visa octroyés visa d'établissement visa d'établissement ordinaire docu"
+ },
+ {
+  "id": "visa:bi-entry-visa:more1",
+  "read": "https://migration.gov.bi/Services",
+  "quote": "Remplir le formulaire de demande de visa de séjour en fournissant toutes les informations requises.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "55e38b651913b07d",
+  "context": "cription --> plainte mon compte demande de visa en 3 étapes formulaire en ligne remplir le formulaire de demande de visa de séjour en fournissant toutes les informations requises. paiement des frais effectuez le paiement en ligne des frais de visa. après avoi"
+ },
+ {
+  "id": "visa:bi-entry-visa:more2",
+  "read": "https://migration.gov.bi/Services",
+  "quote": "Effectuez le paiement en ligne des frais de visa.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "55e38b651913b07d",
+  "context": "a de séjour en fournissant toutes les informations requises. paiement des frais effectuez le paiement en ligne des frais de visa. après avoir effectué le paiement, vous recevrez une notification de confirmatio"
+ },
+ {
+  "id": "visa:bi-entry-visa:fee",
+  "read": "https://migration.gov.bi/Services",
+  "quote": "Tarif: 90 USD pour 1 mois Tarif: 180 USD pour 2 mois Tarif: 270 USD pour 3 mois",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "55e38b651913b07d",
+  "context": "anisation et le gouvernement du burundi ou autre document faire une demande --> tarif: 90 usd pour 1 mois tarif: 180 usd pour 2 mois tarif: 270 usd pour 3 mois validité: 1 à 3 mois visa d'entrée eac documents exigés: pour les citoyens des "
  }
 ]
