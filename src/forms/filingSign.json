@@ -351,6 +351,7 @@
 "va-vec": {"s":"wet","f":"wet","p":"none","site":"www.business.tax.virginia.gov","src":"https://vec.virginia.gov/tax-filing-registration","chk":"2026-10-18"},
 "visa-ag-evisa": {"s":"typed","f":"esign","p":"portal","site":"evisa.immigration.gov.ag","src":"https://immigration.gov.ag/visa-services/","chk":"2026-12-04"},
 "visa-bd-visa": {"s":"typed","f":"esign","p":"portal","site":"visa.gov.bd","src":"https://visa.gov.bd/","chk":"2026-12-04"},
+"visa-bf-short-stay": {"s":"typed","f":"esign","p":"portal","site":"applicant.visaburkina.bf","src":"https://www.visaburkina.bf/contacts/","chk":"2026-12-04"},
 "visa-bi-entry-visa": {"s":"typed","f":"esign","p":"portal","site":"migration.gov.bi","src":"https://migration.gov.bi/Services","chk":"2026-12-04"},
 "visa-bj-evisa": {"s":"typed","f":"esign","p":"portal","site":"evisa.bj","open":true,"src":"https://evisa.bj/legal-notice","chk":"2026-12-04"},
 "visa-co-v-tourism": {"s":"typed","f":"esign","p":"portal","site":"tramitesmre.cancilleria.gov.co","src":"https://cancilleria.gov.co/node/18628","chk":"2026-12-04"},
