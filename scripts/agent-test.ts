@@ -699,6 +699,35 @@ async function fieldsAndDocs() {
   ok(!("facts" in p) && !("business_facts" in rev.reviewed.find(x => x.name === "insurance.txt")!) && /remember/.test(String((rev as { do_next?: string }).do_next)), "she is told to save the ones that differ, and a document that states none carries none");
 }
 
+/* ask_owner (Dec 3): what only the owner can give comes back as fields under the reply (src/AskFields.tsx), never as a
+   paragraph; an ID number is never asked for; a pick needs its options; an upload is tied to a real checklist item. */
+async function askOwner() {
+  console.log("\n# ask_owner: questions as fields under the reply");
+  const ws = workspace({ apps: [app("a1", "needs", { checklist: [{ id: "c0", label: same("Lease"), state: "missing" }], fields: [{ id: "a", label: same("Business name"), value: "" }] })] });
+  const r = await agent({
+    ws, prompt: "Fill the health permit",
+    script: [
+      () => ask(["ask_owner", { questions: [
+        { label: "LLC legal name", kind: "text", hint: "e.g. Lucky Leaf Tea LLC", app: "a1" },
+        { label: "Will you sell beer?", kind: "yesno" },
+        { label: "Seats", kind: "number" },
+        { label: "Opening date", kind: "date" },
+        { label: "Who runs the store?", kind: "choice", options: ["You", "A manager"] },
+        { label: "Lease", kind: "file", app: "a1", item: "c0" },
+      ] }], ["ask_owner", { questions: [{ label: "Responsible party SSN", kind: "text" }] }], ["ask_owner", { questions: [{ label: "Hours", kind: "choice", options: ["Day"] }] }], ["ask_owner", { questions: [] }]),
+      () => say("6 answers and the health permit goes up for your approval."),
+    ],
+  });
+  const calls = callNamed(r, "ask_owner");
+  ok(calls[0].ok, "ask_owner takes six questions of every kind");
+  const asks = r.reply?.asks as { label: string; kind: string; options?: string[]; app?: string; item?: string }[];
+  eq(asks?.map(q => q.kind), ["text", "yesno", "number", "date", "choice", "file"], "the reply carries each question as a field, in order");
+  ok(asks?.[5].app === "a1" && asks?.[5].item === "c0", "an upload goes to the application's own checklist item");
+  ok(!calls[1].ok && /ID number/.test(calls[1].out), "an SSN is never asked for");
+  ok(!calls[2].ok && /fewer than two options/.test(calls[2].out), "a pick needs at least two options");
+  ok(!calls[3].ok, "no questions is an error");
+}
+
 async function writing() {
   console.log("\n# draft_document, draft_message, send_email, add_calendar_event, find_files, import_file, get_income");
   const { svc, stored, integrations } = account();
@@ -3072,6 +3101,7 @@ await inspectionBookings();
 await planStaysTrue();
 await memoryAcrossSessions();
 await fieldsAndDocs();
+await askOwner();
 await writing();
 await pointOfSale();
 await placesAndCompany();

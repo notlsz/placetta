@@ -126,3 +126,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (src/OdeliaHere.tsx); the chat opens only from its own link or "Open in chat", and still keeps the whole thread.
   fit-check's sign-in brought up to today's onboarding (age check, yes-or-no questions, Go to my plan), which had
   been skipping every signed-in state; test:crash opens the chat first, since that is what it tests.
+- 2026-12-03: what Odelia needs from the owner. She wrote it as a paragraph ("What I need from you: ...") that the owner
+  answered by typing. Now her ask_owner tool (src/live.ts) puts each item up as a field under her answer
+  (src/AskFields.tsx): text, Yes or No, a pick, a date, a number, or an upload onto the application's checklist item;
+  one button sends every answer as one message. Never an ID number; outside the app (text, call, email) she asks in
+  words. The sample agent asks the same way and puts the answers on the form. fit-check: odelia-asks.
