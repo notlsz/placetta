@@ -1915,6 +1915,10 @@ people ask for the same thing: by typing it.
   one licence that is due. A question, a condition, a second request or anything the sheet would have asked about goes
   to Odelia. Speed never rides on a guess: what nobody said is filled as the usual answer and marked to confirm.
 - `npm run test:start` holds both sides: five requests that start, fourteen that must not.
+- The lane is the same on the server as in the app, or a message by WhatsApp is slower than a tap for no reason:
+  `runAgent` (src/serverRun.ts) tries `typedStart` on a fresh turn, behind the channel's own permission to prepare an
+  application and through the same guards as a tool's change. `npm run test:agent` ("The start lane") holds that the
+  model is never called and that a question still reaches it.
 
 ## 2026-12-04: two approvals made 44 notices in 22 days, and none could be answered where it was read
 
