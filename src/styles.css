@@ -2506,6 +2506,11 @@ div.wl { cursor: default; }
 .fact-imp-act .chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; font-size: 13px; }
 .fact-imp-act .chip svg { width: 14px; height: 14px; }
 .fact-imp.over textarea { box-shadow: 0 0 0 2px var(--blue-ink); }
+/* a file read here stands as its name, where the box was: never as a wall of its text (2026-12-03) */
+.fi-file { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0; padding: 6px 6px 6px 14px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .1); }
+.fi-file > svg { flex: none; width: 18px; height: 18px; color: var(--ink3); }
+.fi-file > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; font-size: 15px; }
+.fact-imp.over .fi-file { box-shadow: 0 0 0 2px var(--blue-ink); }
 .fact-imp-act .lnk, .fact-chg .lnk { min-height: 36px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--blue-ink); cursor: pointer; }
 .fact-chg { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; }
 .fact-chg li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: start; padding: 10px 0; }

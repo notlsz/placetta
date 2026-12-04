@@ -27,14 +27,20 @@ for (const path of pages) for (const [w, h] of SIZES) {
     const box = s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; };
     // the first thing in the hero's stack that is on screen: the note when there is one, else the headline
     const first = [...document.querySelectorAll(".hero .hstack > *")].find(e => e.getClientRects().length);
-    return { hdr: box("#hdr"), top: first ? Math.round(first.getBoundingClientRect().top) : null, brands: box(".hero .hbot"), hero: box(".hero"),
+    // 2026-12-03 (land12): on a phone the hero is one centred column, so every line shares the screen's middle; and the
+    // box, the page's one action, is a white field with a dark button a thumb can hit, at every width
+    const mid = e => { const b = e.getBoundingClientRect(); return b.left + b.width / 2; };
+    const off = innerWidth < 768 ? [".hero .hk10", ".hero h1", ".hero .hsubm", ".hero .starter", ".hero .stalt a", ".hero .htr"].filter(s => { const e = document.querySelector(s); return e && e.getClientRects().length && Math.abs(mid(e) - innerWidth / 2) > 1.5; }) : [];
+    const st = document.querySelector(".hero .starter"), bt = st && st.querySelector("button");
+    const boxOk = !st || (getComputedStyle(st).backgroundColor === "rgb(255, 255, 255)" && getComputedStyle(bt).color === "rgb(255, 255, 255)" && bt.getBoundingClientRect().height >= 44);
+    return { off, boxOk, hdr: box("#hdr"), top: first ? Math.round(first.getBoundingClientRect().top) : null, brands: box(".hero .hbot"), hero: box(".hero"),
       win: box(".sp-win"), low: Math.max(0, ...[".hero .hbot", "#mqt", "#hTrust", ".hero .hst", ".hero .stalt"].map(s => (box(s) || [0, 0])[1])) };
   });
   const gap = r.top - r.hdr[1], inside = !r.brands || r.brands[1] <= r.hero[1];
   const clear = !r.win || r.win[0] - r.low >= 12;
-  const ok = gap >= 12 && inside && clear;
+  const ok = gap >= 12 && inside && clear && !r.off.length && r.boxOk;
   if (!ok) bad++;
-  console.log(`${ok ? "ok  " : "FAIL"} ${path} ${w}x${h}: ${gap}px between the header and the hero's first line${inside ? "" : ", brand row outside the hero"}${clear ? "" : `, the sample plan covers the hero's last line by ${r.low - r.win[0]}px`}`);
+  console.log(`${ok ? "ok  " : "FAIL"} ${path} ${w}x${h}: ${gap}px between the header and the hero's first line${inside ? "" : ", brand row outside the hero"}${r.off.length ? `, off centre: ${r.off.join(" ")}` : ""}${r.boxOk ? "" : ", the box is not a white field with a dark 44px button"}${clear ? "" : `, the sample plan covers the hero's last line by ${r.low - r.win[0]}px`}`);
   await page.close();
 }
 await browser.close();

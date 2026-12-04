@@ -159,8 +159,9 @@ function CiteMark({ n, c }: { n: number; c?: Cite }) {
 /** Alven-style file card: a type tile, the name, size and where it came from, and a download button.
  *  extra: something beside the download button (Documents puts the file's comments there). */
 /** A file: what it is, whose it is, and its size and age, with download (and, for a filled form, its earlier versions
- *  behind a "Version 4" button, src/docGroups.ts). */
-export function FileCard({ d, compact, extra, older }: { d: Doc; compact?: boolean; extra?: ReactNode; older?: Doc[] }) {
+ *  behind a "Version 4" button, src/docGroups.ts). name: what stands where the file's name does (Documents puts its
+ *  rename box there). */
+export function FileCard({ d, compact, extra, older, name }: { d: Doc; compact?: boolean; extra?: ReactNode; older?: Doc[]; name?: ReactNode }) {
   const { b, t, lang, download, ws, openForm } = useApp();
   const zh = lang === "zh";
   const app = d.app ? ws.apps.find(a => a.id === d.app) : undefined;
@@ -190,7 +191,8 @@ export function FileCard({ d, compact, extra, older }: { d: Doc; compact?: boole
     <div className={"file" + (compact ? " compact" : "") + (extra ? " has-extra" : "")}>
       <span className={"ftile ft-" + d.kind} aria-hidden="true"><span>{ext}</span></span>
       <span className="fmeta">
-        <b title={d.name}>{titleOf(d)}</b>
+        {/* a file the business uploaded keeps the name they gave it (they can rename it); one Placetta made reads as words */}
+        {name ?? <b title={d.name}>{d.by === "you" ? d.name : titleOf(d)}</b>}
         <span className="fsub">{withApp ? b(app!.name) : kindLine}</span>
         <span className="finfo">
           {meta.map((m, i) => <em key={i}>{m}</em>)}

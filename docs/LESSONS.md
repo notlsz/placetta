@@ -1437,3 +1437,225 @@ the agent do their own job, whether their fear is answered, how they start. Read
 with it (headings, calls to action, word count and height, pulled from the page, not from the first screens). Never
 cut a section that answers an objection to make a page shorter. The landing now answers in the hero from the guides'
 own files, and `npm run test:seo` holds the plan window, the ready plans and the commitments on both pages.
+
+## 2026-12-03: No file could be read on Business facts, and a file named in Chinese could not be uploaded
+
+**What happened.** The founder dropped `Placetta-客户介绍-v101.pdf` on Business facts and was told it had "no words I
+could read (a scan or a photo). Add it under Documents". Under Documents the upload failed with a toast that read
+"Invalid key: <workspace id>/<uuid>/Placetta-客户介绍-v101.pdf". Three separate faults:
+
+1. `pdfText` (src/forms/render.ts) closed the document with `doc.destroy()`. pdf.js 6 has no such call (a document is
+   closed through its loading task), so it threw after the words had been read, on every PDF. The page caught the
+   error and called every PDF a scan.
+2. A Chinese PDF that names a standard character map (reportlab, older Office and WPS, many government forms) has no
+   words for pdf.js without the map files, and the build shipped none.
+3. Supabase Storage takes ASCII only in a key. `safeName` kept Chinese characters on purpose, in the browser and in
+   three server functions (chat, email and text attachments), so any file named in Chinese was refused.
+
+**Why.** A `catch {}` turned a broken reader into a friendly sentence, so nothing looked broken; the only tests of
+`pdfText` ran pdf.js directly in Node, never the function, and never in a browser. The e2e storage took any key, so a
+key the real bucket refuses passed every test. And nobody had uploaded a file with a Chinese name, in a product built
+for Chinese brands.
+
+**Rules.**
+- A `catch` that changes what the person is told logs what it caught. "It's a scan" is a claim; make it only when
+  the reader ran and found nothing.
+- A name a person typed or a file carried never goes into a storage key, a URL path or a header as it is. One
+  function makes the key (`src/storageKey.ts`); the name people see stays in the row.
+- A stand-in for a service refuses what the service refuses (the e2e bucket now applies Storage's key rule).
+- Every place a file comes in is tested with a file named and written in Chinese, in a real browser
+  (`npm run test:crash` drops one on Business facts).
+- When a page can't do something with what the person gave it, it does the next thing itself (the file goes to
+  Documents) and says so. It never sends the person to another screen to do it.
+
+## 2026-12-03: Rules nobody had written down, and the three that were false
+
+**What happened.** Asked to find the implicit invariants, I wrote down what the library assumes about itself and
+checked each over every form, city and visa route. Most held. Three did not: three proofs ran to 25, 26 and 27 words
+while the site says "under 25"; two city building permits (Arcadia, Alhambra) quoted Los Angeles County's page and
+linked the city's own, so the source shown was not where the sentence was; two filing addresses were http where the
+agency serves https. Separately, `test:accuracy` had six red checks nobody saw because no CI job runs it: three were
+the harness's own fixed "today" falling behind the nightly re-read, one was the sample's answers dropping their
+sources, one a renewal date the answer had stopped stating.
+
+**Why.** A rule that lives in a comment or on a web page ("under 25 words") is a claim, not a check. A suite that CI
+does not run goes red in silence.
+
+**Rule.** When a rule is stated anywhere (a comment, a doc, the site), it gets a line in `scripts/invariants.ts` that
+checks every member. A test compares against the data's own newest day, never a date typed into the test.
+
+## 2026-12-03: the lead agent's folder was git-ignored, and a household slipped past the check
+
+**What happened.** Building the customer-finding agent (src/leadgen, src/Leads.tsx), four things were wrong before
+anything shipped, each found by a test or by looking:
+
+1. I put the module in `src/leads/`. `.gitignore` has `leads/` (the sales lead sheets), so git never saw the folder.
+   Type-check and every test passed locally; the push would have gone out without the files and broken the build.
+   I caught it because `git status` listed one changed file when I had written three.
+2. The check that keeps private people out of Leads refused "Homeowners at 12 Elm" and let through "People who just
+   bought a home in Pasadena", the founder's own example of what a furniture store wants. The end-to-end run in
+   `test:agent` used that phrase and the lead was saved. Widened, the check then refused "Chen Family Dental".
+3. Two trades each had an adjacent kind with the id `real-estate-agents` and different words. The label shown on a
+   furniture store's lead was the contractor trade's ("Real estate agents and home inspectors"). Seen in a screenshot.
+4. The instructions named `due_today`, a field, in the form of a tool name; `test:agent` reads every such word in the
+   prompt as a tool and failed.
+
+**Why.** 1: I chose a folder name without checking what the repo ignores. 2: I wrote the list of words from the cases
+I thought of, not from the sentence the founder had actually used, and then over-corrected without testing real
+business names. 3: ids were unique within a trade and looked up across trades. 4: I wrote the prompt after the tests.
+
+**Rule.** After creating any new file or folder, `git status` must list it before the next step. A guard on what may
+be saved is tested with the user's own words for the forbidden thing, and with real names that only look like it. A
+key looked up in one table is unique in that table, and a test says so. A prompt names fields in plain words.
+
+## 2026-12-03: Odelia's server copy was 7 KB from the size that fails a deploy, and nobody knew
+
+**What happened.** The lead agent added 55 KB to `agent-run/agent.js` and `npm run build:agent` failed: 4.05 MB against
+a 4 MB budget. Before my change it had been at 3.993 MB. The other session's merge the same hour added 13 KB more.
+Three things were inside that didn't need to be: the whole sample workspace (62 KB, kept alive by two sample lists
+that read it at load), my own map as a `.ts` object, and `src/forms/lines.ts`, 460 KB of generated data written as a
+TypeScript object, which the build's packer for data files never sees. Moving the lines to `lines.json` showed a
+second problem: the nightly task had fixed three Texas forms by editing `lines.ts` directly, so the research folder
+no longer made the committed file, and the next run of the generator would have undone the fix.
+
+**Why.** The budget check only spoke when it failed. Data was written where it was convenient (a `.ts` file), and the
+packer works on `.json`. A generated file was edited by hand because nothing compared it with its source.
+
+**Rule.** A size budget reports the room left on every build, and warns before the line. Data goes in a `.json` file;
+a `.ts` file beside it gives it a type. A generated file is changed at its source, and CI compares the two
+(`python3 scripts/build-lines.py --check`). Now: agent.js is 3.68 MB.
+## 2026-12-04: the four starts on Home opened a chat
+
+**What happened.** Renew, Get a visa and Trademark on Home each sent Odelia a paragraph and opened the chat panel,
+where she asked who it was for and where. The founder: "nobody wants to talk to another chatgpt people are using you
+because you act".
+
+**Why.** They were built as shortcuts to a prompt. A prompt was the fastest thing to ship, and it made the person do
+the work a form already knows how to ask: three questions typed into a chat before anything existed.
+
+**Rules.**
+- A start is a pick, not a prompt. What decides which document it is gets asked as choices on one sheet; the moment the
+  person picks, the application exists on the agency's own form (`src/start.ts`, no model call) and opens on the lines
+  still to give.
+- She fills first and asks second: every line the records answer is filled with where it came from; a usual answer
+  nobody gave is filled and marked to confirm; only what's left is asked, on the form, not in a chat.
+- An identity number is never asked for on screen: those lines say "By hand" and the person writes them on the copy
+  they sign.
+
+## 2026-12-03: A fix for a broken upload passed every check and did not go live
+
+**What happened.** The founder could not upload a file from his phone. The fix was pushed to `main` once, after the
+checks, and Vercel answered "Deployment rate limited, retry in 24 hours". The account builds 100 times in any 24
+hours, previews included. That day 60 of the 100 were previews of side branches (`docs-versions`, `hk-macau`,
+`odelia/find-customers`, `growth/2026-11-09`), each one built again on every "Merge main".
+
+**Why.** The rule from that morning ("no push to a side branch") was a sentence, and work that lives on a branch for
+days has to push it. A rule that depends on every session remembering it is not a rule. Nothing made a branch push
+free, so the urgent build queued behind sixty nobody looked at.
+
+**Rules.**
+- Only `main` is built. `vercel.json` turns every other branch off (`git.deploymentEnabled`: `*` and `**` false,
+  `main` true; `**` is there because `*` does not match a name with a slash). `npm run test:seo` fails if a branch is
+  turned back on. A branch picks this up the next time it merges `main`.
+- To look at a branch, build it here and open it locally (`npm run build`, then serve `dist/`). A preview is not the
+  way to look.
+- "Rate limited" says 24 hours and means until the oldest build of the last 24 hours ages out: the same day's
+  earlier block cleared in 36 minutes. Read the status again within the hour before telling anyone to wait a day.
+- When a rule is broken a second time, stop restating it and make the thing it forbids cost nothing or fail a check.
+
+## 2026-12-03: The upload was fixed for one file, and the founder asked for the other 99 parts
+
+**What happened.** That afternoon's fix made one Chinese-named PDF upload and one PDF read. The founder's answer was
+"make the 2 work 100x better" and "allow rename any language too". He was right: I had fixed the two faults in his
+screenshots and left the two screens as they were. Reading them the way a person uses them turned up eight more:
+
+1. Several files were sent one after another inside one `try`. The first refusal dropped every file behind it, and
+   nothing said so.
+2. The storage bucket takes a list of kinds and 50 MB. The app knew neither, so a .zip or an .eml was sent, refused,
+   and answered with "try again", which could never work.
+3. A file the phone gave no type for (some Android pickers, AirDrop) was sent as nothing and refused.
+4. An iPhone photo arrived as HEIC, was stored, and nothing downstream could read it.
+5. Nothing showed while a file went. On a phone connection a 5 MB PDF looked like a dead button.
+6. Upload was greyed out whenever Odelia was working.
+7. Business facts read English shapes only (a name ending in LLC, a US street). A Chinese introduction of the
+   business read as "nothing new", and its whole text was poured into a two-line box.
+8. A file's name was the phone's ("IMG_4471.jpg") for good: nobody could rename one.
+
+And after a file landed, nothing happened until the person found a button and asked Odelia to read it.
+
+**Why.** I treated the screenshots as the task. A report of "it doesn't work" names the first wall the person hit,
+not the last one on the road. The fix has to be checked by walking the whole road as they would: several files, a
+wrong kind, no type, a photo, a slow line, another language, and then "now what does it do with my file?".
+
+**What it does now.** One place decides what happens to a picked file (`src/upload.ts`): the type it is stored as, why
+it can't be kept (said before anything is sent, on the file's own card), an iPhone photo as a JPEG where the browser
+can open it. Every file goes on its own, three at a time, with a card that shows it going and Try again when the line
+dropped. Documents takes a drop or a paste. A file the business uploaded can be renamed in any language: the
+database has one narrow door for it (`rename_document`), which changes the name and nothing else and leaves a line in
+the audit trail. Business facts reads lines by their labels in English and Chinese and any fact on the page by its own
+name, shows a file as its name with what it would change, and records the file as the fact's source. Odelia reads
+what was added without being asked, and `review_documents` gives her the facts a document states with their words.
+
+**Rules.**
+- A bug report is the first wall, not the task. After the fix, walk the screen as the person would with ten different
+  inputs (many files, a wrong kind, no type, a photo, a slow line, three scripts) before saying it works.
+- Any limit the server keeps (kinds, size, who may write), the app knows too, from one list, and says before sending.
+  `npm run test:documents` fails when the app's list of kinds and the bucket's differ.
+- A batch is never inside one `try`. Each item succeeds or fails by itself and says so on its own row.
+- "Try again" is only said when trying again can work.
+- A page that takes a file does something with it. When it can't, the next step is one tap on the same page.
+- A reader that knows one language is a bug in a product sold in two. Each reader has a case in each language the
+  app speaks (`npm run test:home`, "Business facts: a line that names what it holds").
+- A table users may not update gets a narrow function for the one thing they may change, with its own database test
+  (`supabase/tests/rename_document.sql`), never a wider grant.
+
+## 2026-12-03 (late): "it works" in five places, checked row by row, was wrong in six ways
+
+**What happened.** The founder: "keep checking do each well". The walk and the browser sign-ups were green in Hong
+Kong, Macau, Shenzhen, Shanghai and Wuhan. Reading each plan row against its agency's page, opening every licence's
+drawer in a browser, and trying the research job's rule on real government sites found:
+
+- A Hong Kong bakery was given the restaurant licence (FEHD licenses a bakery on its own), and a bar no liquor licence.
+- Macau's food licence was put on any food business; the page says it is for food "to be consumed on site".
+- The mainland's fire check was said to apply to "shops and restaurants open to the public"; the law on the page it
+  cites lists who: hotels, restaurants, shopping malls, markets, stations, entertainment venues.
+- Every licence's drawer said "Odelia fills and files it", with a "Fill and file" button, a company registration
+  handed in at a counter in Macau included. The first screen had said, of the same row, that it was the owner's.
+- "Bar" was not read as selling alcohol anywhere, the United States included.
+- A research job could not save what it read on a government's own site unless the site was under gov.xx:
+  Austria's gv.at, Switzerland's admin.ch, Uruguay's gub.uy were "not a government host", and the job stopped there.
+
+**Why.** Green meant "the flow runs", and I reported it as "it works". Nothing compared a row's words with its page's
+after the day it was written, nothing looked inside a drawer, and the research job had only ever been checked for
+having steps, never for whether its last step could succeed.
+
+**Rules.**
+- After a place passes the walk, read its plan for each kind of business it serves (a restaurant, a counter, a bakery,
+  a bar, a shop, an importer) against the agency's page: who the page says needs it, in its words. A licence named
+  for the wrong kind of business is worse than one not named.
+- What a row says about who files it comes from one place (`whoFiles`), on the plan, on Home, in the drawer and on
+  the approval card. `npm run test:abroad` opens every drawer and fails on "files it" abroad.
+- A scope is quoted, not paraphrased up: "public gathering places" is not "shops open to the public".
+- A job is checked to its last step. If a step can fail on a rule of ours (a host we don't recognise), the step says
+  what happens then; it never just stops.
+
+## 2026-12-03: the phone's first screen had a desktop's scrim, a label off its column and a quiet box
+
+**What happened.** The founder sent a phone screenshot of the landing page: "now its shit", make it convert like
+grokbot.com. Four things were wrong on the phone and one everywhere. The label ("ODELIA", then its line) sat left of a
+centred column. The scrim was the desktop's, dark on the left and clear on the right, under words that are centred on
+a phone, so the sentence ran across the lit shop sign in the video. 130px of empty dark sat between the brand row and
+the product. The ready plans were seven screens of tall cards. And on every width the box, the page's one action, was
+frosted glass: the quietest thing on the screen. Then my own fix broke something: the new row of ready plans pushed the
+hero's first line under the header on a 900x700 tablet, the exact fault of 2026-12-02. `scripts/hero-check.mjs` caught
+it before it left my machine.
+
+**Why.** Each pass on the hero had been judged on a laptop first and a phone as a narrower laptop. A scrim was written
+once, for words on the left. Alignment was measured inside rows, never against the column's own middle. And the box
+was styled to match the header's glass instead of being the one thing a visitor must find.
+
+**Rule.** A scrim belongs to a layout: words on the left get a side scrim, centred words an even one, and each
+breakpoint that moves the words gets its own. On a phone every line of a centred hero shares the screen's middle,
+measured. The page's one action is the highest-contrast thing on its screen. A list a visitor picks from is rows on a
+phone, not cards. `scripts/hero-check.mjs` now fails on an off-centre line, on a box that isn't a white field with a
+dark 44px button, and still on anything under the header.

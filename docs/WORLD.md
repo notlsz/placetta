@@ -62,6 +62,16 @@ the licence library for the United States, Hong Kong, Macau, mainland China, the
 - The 140 countries' unclaimed steps are the same four everywhere. Which office, form, fee and time is exactly what
   is not known until she reads it.
 
+## Which sites count as a government's (2026-12-03)
+
+What Odelia reads in a research job is saved only from a government's own host (`src/security/registry.ts`): gov.xx,
+gob.xx, gouv.xx, go.xx and the like, the namespaces a government reserves for itself (Austria's gv.at, Switzerland's
+admin.ch, Uruguay's gub.uy, Belgium's fgov.be, Germany's bund.de, gov.scot, gov.wales, Québec's gouv.qc.ca, the
+Canadian provinces' gov.xx.ca), and every host the libraries cite. Some governments have no namespace (Iceland's
+utl.is and island.is, Liechtenstein's llv.li, Andorra's govern.ad, Kazakhstan's egov.kz): there the job goes on, she
+tells the person what the page says with its link and that the site isn't on Placetta's list yet, and nothing is
+saved. Those hosts are added one at a time, each from a page that is already official.
+
 ## Adding a country properly
 
 Read the office's own page, quote the sentence, add the form (`src/forms`), the licence (`src/licenses/major.ts`) or

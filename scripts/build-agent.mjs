@@ -88,4 +88,7 @@ import { statSync } from "node:fs";
 for (const f of ["agent-run/agent.js", "_shared/opening.js", "_shared/start.js", "partner-api/plan.js", "mcp/tools.js"]) {
   const n = statSync(`supabase/functions/${f}`).size;
   if (n > 4_000_000) { console.error(`${f} is ${(n / 1e6).toFixed(2)} MB: over the 4 MB budget, the deploy would fail`); process.exit(1); }
+  // say how close it is every time, so the change that would cross the line is seen one change early (Dec 3: agent.js
+  // sat 7 KB under the budget and the next feature's 55 KB broke the build)
+  if (n > 3_900_000) console.warn(`${f} is ${(n / 1e6).toFixed(2)} MB: ${Math.round((4_000_000 - n) / 1000)} KB left of the 4 MB budget. Data goes in a .json file (packed here), not in a .ts file.`);
 }

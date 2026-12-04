@@ -344,6 +344,10 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     (!!v.name.en && !!v.name.zh && !!v.who.en && !!v.who.zh && !!v.employer.en && !!v.employer.zh && /^https:\/\//.test(v.url) && /^https:\/\//.test(v.proof.read) && v.proof.quote.length >= 20
       && VISA_SOURCES.filter(x => x.id.startsWith(`visa:${v.id}`)).every(x => !!proofCurrent(x, T))) || `${v.id} is missing a language, a source or a current reading`);
   forEvery("visa: route ids are unique", [VISAS.map(v => v.id)], ids => new Set(ids).size === ids.length || "two routes share an id");
+  // 2026-12-03 (night): a compiled Python file was tracked, and a test run changed it under a rebase. The rule lived
+  // only in .gitignore; this reads what git tracks.
+  { const tracked = spawnSync("git", ["ls-files"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).stdout?.split("\n").filter(Boolean) ?? [];
+    forEvery("repo: nothing a test writes is tracked (no __pycache__, no .pyc, no bundled .mjs test)", [tracked], fs => { const bad = fs.filter(f => /__pycache__|\.pyc$|^\.[a-z-]+-test\.mjs$/.test(f)); return !bad.length || `tracked: ${bad.slice(0, 5).join(", ")}`; }); }
   // 2026-12-03: "a work visa for Kazakhstan" found no country in its words, fell back to where the business is, and
   // was answered with the United States' routes. Every country is now named (src/visas/countries.ts).
   forEvery("visa: every country a person can name is understood as itself, in both languages, never as the business's own", ALL_COUNTRIES.filter(c => c.code !== "GE" && c.code !== "US"), c => {
@@ -499,6 +503,13 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const iso = (x?: string) => (x === "MAC" ? "MO" : x);
         const a = iso(countryNamed(n)?.code), b = iso(countryOf(n));
         return (a === iso(code) && b === iso(code)) || `${n}: the place reader says ${a}, the visa library ${b}, it is ${code}`; });
+      // Dec 3 (late): checking the research job against real government sites. What she reads has to be savable: a host under a
+      // government's own namespace counts; an agent's, a law firm's or an encyclopedia's never does.
+      forEvery("world: a government's own namespace counts as the agency's site, anywhere; a visa service, a law firm and a wiki never do",
+        [["immigration.go.kr", true], ["www.gov.kz", true], ["immigration.gov.tw", true], ["dgip.gov.pk", true], ["www.gov.il", true], ["mup.gov.rs", true], ["sem.admin.ch", true], ["www.bmeia.gv.at", true], ["oesterreich.gv.at", true], ["www.gub.uy", true],
+          ["dofi.ibz.fgov.be", true], ["www.bamf.bund.de", true], ["www.gov.scot", true], ["gov.bc.ca", true], ["immigration-quebec.gouv.qc.ca", true], ["migracion.gob.pa", true], ["immigration.go.tz", true], ["gouv.mc", true], ["www.gov.mo", true], ["immi.homeaffairs.gov.au", true],
+          ["visahq.com", false], ["fragomen.com", false], ["en.wikipedia.org", false], ["gov.kz.example.com", false], ["gv.at.evil.net", false], ["admin.ch.co", false], ["mygov.com", false], ["gov-visa.org", false], ["bund.de.info", false]] as [string, boolean][],
+        ([h, want]) => agencyUrlOk(`https://${h}/page`) === want || `${h}: ${!want}`);
       forEvery("world: a licence anywhere the library doesn't hold is a research job that names the place and starts at the agency's own page", WORLD, c => {
         const k = licenseResearchCase(`open a restaurant in ${c.code === "GE" ? "Tbilisi, Georgia" : c.en}`);
         return (k.place === c.en && k.steps[0].includes(c.en) && /government site only/i.test(k.steps[0]) && k.steps.some(x => /skill_save/.test(x)) && k.steps.some(x => /owner's approval/.test(x)) && k.rules.some(x => /never fall back/.test(x))) || `${c.code}: ${k.place}`; });
@@ -560,10 +571,10 @@ await forAll("cost: junk in the usage never makes a cost negative or not a numbe
 
 // The library: PROVED over every form it holds.
 forEvery("library: form ids are unique", [FORMS.map(f => f.id)], ids => new Set(ids).size === ids.length || `repeats: ${ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(", ")}`);
-// Four agency addresses are still http, as each was recorded from the agency's own page; https has not been confirmed
-// on them. Named here so a fifth can't join them unseen: check each in a browser, switch it to https, delete its line.
-const HTTP_KNOWN = new Set(["lac-plan-check", "lac-health-permit", "nv-esd", "jc-co"]);
-forEvery("library: every form has its title, agency and filing line in both languages, and an https address (4 known http ones)", FORMS, f => (!!f.title.en && !!f.title.zh && !!f.agency.en && !!f.agency.zh && !!f.how.en && !!f.how.zh && (HTTP_KNOWN.has(f.id) ? /^http:\/\//.test(f.url) : /^https:\/\/[^\s]+$/.test(f.url))) || `${f.id}: ${f.url}`);
+// Two agency addresses are still http: Los Angeles County's public health site sends https back to http. Each was checked on 2026-12-03.
+// Named here so a third can't join them unseen: check it, switch it to https, delete its line.
+const HTTP_KNOWN = new Set(["lac-plan-check", "lac-health-permit"]);   // Los Angeles County's site answers on http only; the other two were switched to https on 2026-12-03
+forEvery("library: every form has its title, agency and filing line in both languages, and an https address (2 known http ones)", FORMS, f => (!!f.title.en && !!f.title.zh && !!f.agency.en && !!f.agency.zh && !!f.how.en && !!f.how.zh && (HTTP_KNOWN.has(f.id) ? /^http:\/\//.test(f.url) : /^https:\/\/[^\s]+$/.test(f.url))) || `${f.id}: ${f.url}`);
 forEvery("library: an official PDF is on https or is one of ours (2 known http ones)", FORMS.filter(f => f.pdf), f => (/^(https:\/\/|\/)/.test(f.pdf!) || HTTP_KNOWN.has(f.id)) || `${f.id}: ${f.pdf}`);
 forEvery("library: a form's lines have unique ids, and a pick-one line never lists a choice twice", FORMS.filter(f => f.fields?.length), f => { const ids = f.fields!.map(x => x.id); if (new Set(ids).size !== ids.length) return `${f.id}: line ${ids.find((x, i) => ids.indexOf(x) !== i)} twice`; const dup = f.fields!.find(x => x.options && new Set(x.options).size !== x.options.length); return !dup || `${f.id}.${dup.id}: a choice twice`; });
 

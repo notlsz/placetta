@@ -273,7 +273,7 @@ function useSmooth(text: string | undefined): string {
 }
 
 /** One run: a quiet log of the steps, then the answer and whatever it produced. */
-function TurnView({ m, last, latest, speaking, onSay, asked, onAskPerson, poke }: {
+export function TurnView({ m, last, latest, speaking, onSay, asked, onAskPerson, poke }: {
   m: Turn; last: boolean; latest: boolean; speaking: string | null; onSay: (text: string) => void; asked: string; onAskPerson: () => void; poke?: Poke;
 }) {
   const { b, t, lang, ws, busy, run, go, cloud, openReplay } = useApp();

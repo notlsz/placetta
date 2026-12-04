@@ -12,7 +12,7 @@
   "destination": {"email": "sales.applications@cpa.texas.gov", "fax": "+15129360010", "signature": "unknown", "evidence": "Paper AP-201 is required if you are a sole owner, partner, officer or director without a Social Security number: email it to sales.applications@cpa.texas.gov or fax it to 512-936-0010.", "source": "https://comptroller.texas.gov/taxes/permit/"},
   "notes": "Chinese owners without an SSN must use the paper AP-201 by email or fax; everyone else applies online in eSystems. No fee stated; allow 2 to 3 weeks."},
  "tx-304": {"status": "mapped", "form_seen": "Form 304 (Revised 09/26)", "read_on": "2026-10-13",
-  "sources": [{"url": "https://www.sos.texas.gov/corp/forms/304_boc.pdf", "what": "official PDF"}, {"url": "https://www.sos.state.tx.us/corp/filingandothergeneralfaqs.shtml", "what": "filing FAQ"}],
+  "sources": [{"url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/304_boc_1.pdf", "what": "official PDF"}, {"url": "https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature", "what": "filing FAQ"}],
   "fields": [
    {"id": "name", "line": "1", "en": "Name of the entity, as in its formation document", "zh": "实体名称（与组建文件一致）"},
    {"id": "name_alt", "line": "2A", "en": "Name with 'LLC' or 'LC' added for use in Texas, if the home name lacks it", "zh": "如原名称不含 LLC/LC，在德州使用的加注名称"},
@@ -29,10 +29,10 @@
    {"id": "signer", "line": "Execution", "en": "Authorized person's printed name and date", "zh": "授权签署人姓名及日期"}
   ],
   "attach": [],
-  "destination": {"mail": {"name": "Secretary of State, Corporations Section", "line1": "P.O. Box 13697", "city": "Austin", "state": "TX", "zip": "78711-3697"}, "signature": "drawn", "evidence": "A wet ink signature is not required. Copies and electronically signed documents are accepted.", "source": "https://www.sos.state.tx.us/corp/filingandothergeneralfaqs.shtml"},
+  "destination": {"mail": {"name": "Secretary of State, Corporations Section", "line1": "P.O. Box 13697", "city": "Austin", "state": "TX", "zip": "78711-3697"}, "signature": "drawn", "evidence": "You do not need a wet ink signature. That means a signature signed by hand with a pen. We accept copies. We also accept documents signed online.", "source": "https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature"},
   "notes": "Fee $750. Online through SOSPortal; hand delivery to 400 W. 15th Street, Austin, TX 78701. Late fees may apply if business began earlier."},
  "tx-503": {"status": "mapped", "form_seen": "Form 503 (Revised 09/26)", "read_on": "2026-10-13",
-  "sources": [{"url": "https://www.sos.texas.gov/corp/forms/503_boc.pdf", "what": "official PDF"}],
+  "sources": [{"url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/503_boc_1.pdf", "what": "official PDF"}],
   "fields": [
    {"id": "assumed_name", "line": "1", "en": "Assumed name", "zh": "假定名称（营业名称）"},
    {"id": "legal_name", "line": "2", "en": "Legal name of the filing entity", "zh": "申报实体法定名称"},
@@ -45,10 +45,10 @@
    {"id": "signer", "line": "Execution", "en": "Authorized person's name and date", "zh": "授权签署人姓名及日期"}
   ],
   "attach": [],
-  "destination": {"mail": {"name": "Secretary of State, Corporations Section", "line1": "P.O. Box 13697", "city": "Austin", "state": "TX", "zip": "78711-3697"}, "signature": "drawn", "evidence": "A wet ink signature is not required. Copies and electronically signed documents are accepted.", "source": "https://www.sos.state.tx.us/corp/filingandothergeneralfaqs.shtml"},
+  "destination": {"mail": {"name": "Secretary of State, Corporations Section", "line1": "P.O. Box 13697", "city": "Austin", "state": "TX", "zip": "78711-3697"}, "signature": "drawn", "evidence": "You do not need a wet ink signature. That means a signature signed by hand with a pen. We accept copies. We also accept documents signed online.", "source": "https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature"},
   "notes": "Fee $25."},
  "tx-205": {"status": "mapped", "form_seen": "Form 205 (Revised 09/26)", "read_on": "2026-10-13",
-  "sources": [{"url": "https://www.sos.state.tx.us/corp/forms/205_boc.pdf", "what": "official PDF"}],
+  "sources": [{"url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/205_boc_1.pdf", "what": "official PDF"}],
   "fields": [
    {"id": "name", "line": "1", "en": "Entity name", "zh": "实体名称"},
    {"id": "agent", "line": "2A/2B", "en": "Registered agent: an organization, or an individual Texas resident", "zh": "注册代理人：机构或德州居民个人"},
@@ -60,7 +60,7 @@
    {"id": "effectiveness", "line": "Effectiveness", "en": "When the filing takes effect", "zh": "生效时间", "options": ["When filed", "Later date (within 90 days)", "Future event"]}
   ],
   "attach": [],
-  "destination": {"mail": {"name": "Secretary of State, Corporations Section", "line1": "P.O. Box 13697", "city": "Austin", "state": "TX", "zip": "78711-3697"}, "signature": "drawn", "evidence": "A wet ink signature is not required. Copies and electronically signed documents are accepted.", "source": "https://www.sos.state.tx.us/corp/filingandothergeneralfaqs.shtml"},
+  "destination": {"mail": {"name": "Secretary of State, Corporations Section", "line1": "P.O. Box 13697", "city": "Austin", "state": "TX", "zip": "78711-3697"}, "signature": "drawn", "evidence": "You do not need a wet ink signature. That means a signature signed by hand with a pen. We accept copies. We also accept documents signed online.", "source": "https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature"},
   "notes": "Fee $300."},
  "tx-twc": {"status": "page_only", "form_seen": "Unemployment Tax Registration (UTR, online)", "read_on": "2026-10-13",
   "sources": [{"url": "https://www.twc.texas.gov/services/register-tax", "what": "registration page"}],

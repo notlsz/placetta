@@ -4328,3 +4328,89 @@ html[lang^="zh"] .rd-c b{font-family:var(--zhserif);font-weight:500;letter-spaci
 .mn-app .sp-rep,.mn-app .sp-ask,.mn-app .sp-plan{grid-row:auto;grid-column:auto}
 @media (min-width:900px){.mn-app .mn-plan{grid-column:2;grid-row:1/span 2}.mn-app .mn-c2{align-self:start;padding-bottom:12px}.mn-body{grid-template-rows:auto 1fr}}
 .rd-g{grid-auto-rows:1fr}
+/* land12 (Dec 3): the founder, with a phone screenshot: "fix landing page mobile and desktop, make it convert like
+   grokbot.com". Their first screen is a label, a line, a headline, one sentence and one filled button, then the product.
+   Ours had the same parts and four faults on a phone: the label sat left of a centred column, the scrim was a desktop
+   one (dark on the left, clear on the right) under centred words, the box was glass on a lit shopfront, and 130px of
+   empty dark sat between the brand row and the product. And one on every width: the box, the page's one action, was
+   the quietest thing on the screen. */
+/* 1 the box is the brightest thing in the hero: white, with the one dark button. Same field as the closing section */
+html body .hero.l10 .starter{background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(6,12,24,.25),0 22px 48px -20px rgba(6,12,24,.7)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .hero.l10 .starter input{color:var(--ink)!important;caret-color:var(--ink);-webkit-text-fill-color:currentColor}
+html body .hero.l10 .starter input::placeholder{color:#5E6779!important;opacity:1;-webkit-text-fill-color:#5E6779}
+html body .hero.l10 .starter button{background:var(--ink)!important;color:#fff!important;font-weight:600!important;box-shadow:none!important}
+html body .hero.l10 .starter button:hover{background:#1B2A4A!important}
+html body .hero.l10 .starter:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,.55),0 22px 48px -20px rgba(6,12,24,.7)!important}
+/* 2 ready plans under the box: one tap instead of typing (Grok Bot's "start with a Bot that knows the job", moved to
+   the first screen). Filled by landing.js from the same list as the cards further down. */
+.hx{display:flex;align-items:center;gap:8px;margin:0;min-width:0;font-size:14px;line-height:20px;color:rgba(255,255,255,.78)}
+.hx[hidden]{display:none!important}
+.hx>span:first-child{flex:none;white-space:nowrap}
+.hx-r{display:flex;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hx-r::-webkit-scrollbar{display:none}
+.hx a{flex:none;display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:#fff;font-size:14px;line-height:1;text-decoration:none;white-space:nowrap;transition:background-color .15s}
+.hx a:hover{background:rgba(255,255,255,.24)}
+.hx a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* 3 the italic line starts on the first line's edge: an italic capital leans away from it */
+@media (min-width:768px){html:not([lang^="zh"]) body .hero.l10 h1 em{margin-left:-.085em}}
+@media (min-width:1024px){
+  /* the words' half stays calm to the end of the longest line */
+  body .hero.l10::after{background:linear-gradient(90deg,rgba(6,12,24,.88) 0%,rgba(6,12,24,.86) 58%,rgba(6,12,24,.5) 80%,rgba(6,12,24,.34) 100%)!important}
+  html body .hero.l10 .starter{width:560px!important;max-width:100%;height:60px!important;padding:6px 6px 6px 8px!important}
+  html body .hero.l10 .starter input{height:48px!important;font-size:17px!important;padding:0 12px!important}
+  html body .hero.l10 .starter button{height:48px!important;padding:0 22px!important;font-size:16px!important}
+  html body .hero.l10 .stalt a{height:60px!important}
+  html body .hero.l10 .hx{flex-basis:100%;order:3}
+  /* the two assurances share a line, so the product still shows under the brand row on a laptop */
+  html body .hero.l10 .htr{order:4;flex-basis:100%;flex-direction:row!important;flex-wrap:wrap;gap:6px 28px!important;margin-top:0!important}
+  html body .hero.l10 .hbot{margin-top:14px!important}
+}
+@media (min-width:768px) and (max-width:1023px){
+  body .hero.l10::after{background:linear-gradient(180deg,rgba(6,12,24,.5) 0%,rgba(6,12,24,.62) 34%,rgba(6,12,24,.84) 62%,rgba(6,12,24,.9) 100%)!important}
+  html body .hero.l10 .starter{height:60px!important}
+  html body .hero.l10 .starter input{height:48px!important;font-size:17px!important;padding:0 12px!important}
+  html body .hero.l10 .starter button{height:48px!important;padding:0 22px!important;font-size:16px!important}
+  html body .hero.l10 .starter{padding:6px 6px 6px 8px!important}
+  /* the three ready plans fit the screen, which is wider than the box above them */
+  html body .hero.l10 .hx{width:calc(100vw - 48px);max-width:none}
+  /* tablets pin the words to the hero's lower edge, so a new row pushes the first line up toward the header: the two
+     assurances share a line to pay for it, and a short window goes without the row (scripts/hero-check.mjs, 900x700) */
+  html body .hero.l10 .htr{flex-direction:row!important;flex-wrap:wrap;gap:6px 24px!important;width:calc(100vw - 48px)}
+}
+@media (min-width:768px) and (max-width:1023px) and (max-height:759px){html body .hero.l10 .hx{display:none!important}}
+@media (max-width:767px){
+  /* centred words want an even scrim, darker where the words are and under the brand row */
+  body .hero.l10::after{background:linear-gradient(180deg,rgba(6,12,24,.78) 0%,rgba(6,12,24,.74) 30%,rgba(6,12,24,.8) 62%,rgba(6,12,24,.96) 100%)!important}
+  html body .hero.l10 .hk10{align-self:center;width:auto;gap:4px}
+  html body .hero.l10 h1{text-wrap:balance}
+  html body .hero.l10 .hsubm{text-wrap:balance}
+  html body .hero.l10 .stwrap{gap:10px!important;margin-top:10px!important}
+  html body .hero.l10 .starter button{border-radius:14px!important}
+  /* the row runs to the screen's edges, so the cut chip reads as "there are more" */
+  html body .hero.l10 .hx{display:block}
+  html body .hero.l10 .hx-r{margin-inline:-24px;padding-inline:24px;scroll-padding-inline:24px}
+  html body .hero.l10 .hx>span:first-child{display:none}
+  html body .hero.l10 .stalt a{height:36px!important}
+  html body .hero.l10 .htr a{text-decoration-color:rgba(255,255,255,.4)!important;text-underline-offset:4px}
+  /* the product follows the brand row: no empty band between them */
+  body .hero.l10 .hin{padding-top:112px!important;padding-bottom:calc(30px + var(--ov))!important}
+  html body .hero.l10 .hbot{margin-top:18px!important}
+  /* ready plans: a row each, the whole list in one screen (they were seven screens of cards) */
+  .rd-g{gap:10px!important}
+  .rd-c{display:grid!important;grid-template-columns:minmax(0,1fr) 20px;column-gap:12px;row-gap:2px;align-items:center;padding:16px 16px 16px 18px!important;border-radius:16px!important}
+  .rd-c b{grid-column:1;margin:0!important;font-size:19px!important;line-height:25px!important}
+  .rd-c>span{grid-column:1;font-size:14px!important;line-height:20px!important}
+  .rd-c i{grid-column:2;grid-row:1/span 3;margin:0!important;padding:0!important;font-size:0!important;gap:0!important;justify-self:end}
+  .rd-c i span{font-size:17px;line-height:20px}
+  /* the four commitments: the number beside its promise, not above it */
+  .cm-g{gap:10px!important}
+  .cm-c{display:grid!important;grid-template-columns:28px minmax(0,1fr);column-gap:12px;row-gap:8px;padding:20px 20px 18px!important;border-radius:16px!important}
+  .cm-n{grid-row:1;grid-column:1;margin:0!important;font-size:26px!important;line-height:25px!important}
+  .cm-c h3{grid-column:2;font-size:18px!important;line-height:25px!important}
+  .cm-c p{grid-column:2;margin:0!important}
+  .cm-c a{grid-column:2;margin-top:4px!important}
+  /* partners: the same three cards, without the tall gap under each logo */
+  html body .pt97c{padding:24px 22px 20px!important}
+  html body .pt97c h3{margin-top:28px!important;font-size:28px!important}
+  html body .pt97c p{margin-bottom:20px!important}
+}

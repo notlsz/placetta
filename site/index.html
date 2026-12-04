@@ -34,7 +34,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=3928ae931f">
+<link rel="stylesheet" href="/landing.css?v=fd31d5e17f">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -166,6 +166,7 @@ body .edge + .vdemo{margin-top:56px!important}
             <input id="st-hero" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="What are you opening, and where?">
             <button type="submit" class="btn b-white" data-i18n="cta.plan">Get my plan</button>
           </form>
+          <p class="hx" id="hx" hidden><span data-i18n="hx.l">Or open one</span><span class="hx-r" id="hxR"></span></p>
           <p class="hcity" id="hCity" aria-live="polite"></p>
           <p class="hnote" data-i18n="hero.note">Three quick questions, under a minute. Nothing is filed or paid without your approval.</p>
           <p class="stalt"><a href="/app/sample" data-track="hero_sample"><span data-i18n="hero.see">See it working, no signup</span><i aria-hidden="true">→</i></a></p>
@@ -302,7 +303,7 @@ body .edge + .vdemo{margin-top:56px!important}
 <section class="sec rv" data-rv="up" id="case" aria-labelledby="caseH">
   <div class="ctr">
     <div class="sh"><h2 class="h2" id="caseH" data-i18n="proof.h">Brands open sooner with Placetta.</h2><p class="sub" data-i18n="proof.sub">Operators in their own words, and the plans we map for brands like theirs.</p></div>
-    <div class="pfrow" id="pfRow" hidden role="list" aria-label="At a glance" data-i18n-aria="aria.proof" data-forms="1034" data-read="2026-12-03">
+    <div class="pfrow" id="pfRow" hidden role="list" aria-label="At a glance" data-i18n-aria="aria.proof" data-forms="1036" data-read="2026-12-03">
       <div role="listitem"><b>73</b><span>government agencies we handle, across 8 regions</span></div>
       <div role="listitem"><b>50</b><span>US states covered, plus 170+ countries</span></div>
       <div role="listitem"><b>2</b><span>languages for every plan and dashboard: English and Chinese</span></div>
@@ -612,5 +613,5 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=f436e560b2"></script>
+<script defer src="/landing.js?v=ac071ab4bf"></script>
 <script defer src="/crew.js?v=1c18bc7a24"></script>

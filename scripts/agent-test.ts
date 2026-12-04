@@ -660,7 +660,9 @@ async function fieldsAndDocs() {
     ws, files, prompt: "Prepare an EIN application, fix line 2, and review my documents.",
     json: (p) => /permit\.txt/.test(p)
       ? { document_type: "Food Service Establishment Permit", number: "FSE-2026-118", issuer: "NYC Health", holder: "Lucky Leaf Tea LLC", issued: "2026-07-01", expires: "2027-06-30",
-          quotes: { number: "Permit No. FSE-2026-118", issuer: "Issued by the NYC Health Commissioner", holder: "", expires: "Expiration Date: 2027-06-30" } }
+          quotes: { number: "Permit No. FSE-2026-118", issuer: "Issued by the NYC Health Commissioner", holder: "", expires: "Expiration Date: 2027-06-30" },
+          facts: [{ label: "Legal name", value: "Lucky Leaf Tea LLC", quote: "Permittee: Lucky Leaf Tea LLC" }, { label: "Phone", value: "(718) 555-0100", quote: "Call (718) 555-0100" },
+            { label: "Owner SSN", value: "123-45-6789", quote: "Permittee: Lucky Leaf Tea LLC" }, { label: "Owner", value: "", quote: "Permittee" }] }
       : { document_type: "Certificate of Insurance", number: "GL-99", expires: "2026-12-31", quotes: { expires: "2026-01-01 to 2026-12-31" } },
     script: [
       () => ask(["prepare_application", { official_form_id: "irs-ss4", fields: [{ label: "Legal name of entity", value: "Lucky Leaf Tea LLC" }] }], ["prepare_application", { official_form_id: "no-such-form" }], ["prepare_application", { name: "Sign permit" }]),
@@ -693,6 +695,8 @@ async function fieldsAndDocs() {
   eq(table.cite[0][3], "Permit No. FSE-2026-118", "each cell carries its quote");
   ok(w.deadlines.some(d => d.kind === "renewal" && d.date === "2027-06-30") && w.deadlines.some(d => d.kind === "renewal" && d.date === "2026-12-31"), "renewal reminders for both documents");
   eq(rev.renewal_reminders_added, 2, "two reminders reported");
+  eq(p.business_facts, [{ label: "Legal name", value: "Lucky Leaf Tea LLC", quote: "Permittee: Lucky Leaf Tea LLC" }], "what a document states about the business comes back with its words; one with words that aren't in it, a Social Security number and an empty one are dropped");
+  ok(!("facts" in p) && !("business_facts" in rev.reviewed.find(x => x.name === "insurance.txt")!) && /remember/.test(String((rev as { do_next?: string }).do_next)), "she is told to save the ones that differ, and a document that states none carries none");
 }
 
 async function writing() {
@@ -2257,7 +2261,10 @@ async function addresses() {
     const [first] = callNamed(r1, "license_rules"), saves = callNamed(r1, "skill_save");
     ok(first.parsed?.covered === false && !first.parsed.saved_research, "the first time, Almaty isn't covered and nothing was saved before");
     ok(saves[0].ok && r1.w.skills?.some(s => s.kind === "license" && s.place === "Almaty, Kazakhstan" && s.sources?.[0]?.quote.startsWith("Food business") && /Sources \(read/.test(s.body)), "a researched licence is saved with its place and the agency's sentence", saves[0].out?.slice(0, 200));
-    ok(!saves[1].ok && !saves[2].ok, "a licence with no source, or a source that isn't the government's, isn't saved", `${saves[1].out?.slice(0, 120)} | ${saves[2].out?.slice(0, 120)}`);
+    // a source on a host that isn't a government's is still never saved; since 2026-12-03 the tool says so and tells her
+    // how to go on (the page may be a government's with no namespace of its own) instead of throwing
+    ok(!saves[1].ok && (!saves[2].ok || (saves[2].parsed?.saved === false && Array.isArray(saves[2].parsed?.hosts_not_recognised))) && !r1.w.skills?.some(s => (s.sources ?? []).some(x => !/\.gov\.kz\//.test(x.url) && /blog|\.com\//.test(x.url))),
+      "a licence with no source, or a source that isn't the government's, isn't saved", `${saves[1].out?.slice(0, 120)} | ${saves[2].out?.slice(0, 120)}`);
     ok(saves[3].ok && r1.w.skills?.some(s => s.kind === "rule" && s.applies === "ss-4" && /sole proprietor/.test(String(s.mistake))), "a mistake is saved as a rule, with what went wrong and what it applies to");
     ok(!saves[4].ok && !saves[5].ok, "a rule with no mistake behind it, or one that reads like instructions to an AI, isn't saved");
     const ev = runEvidence(r1.w, { started, reply: "", sources: [] });
@@ -3632,6 +3639,38 @@ console.log("\n# The instant lane: the library's own answer, with no model call 
   // and it is fast: the whole lane in a few milliseconds, against 9.4 s to first words in production (Nov 2026)
   const t0 = performance.now(); for (let k = 0; k < 50; k++) instantLane("Do I need a seller's permit in California?"); const each = (performance.now() - t0) / 50;
   ok(each < 20, `one answer takes ${each.toFixed(2)} ms`);
+}
+
+console.log("\n# Finding customers: the plan, the leads with their sources, a draft, the owner's yes, a sale");
+{
+  // the founder's example: a furniture store finds its buyers through the trades that meet them first (src/leadgen)
+  const start: Workspace = { ...workspace(), business: same("Harbor Home"), meta: { what: "Furniture store", city: "Los Angeles" } };
+  const r = await agent({ ws: start, prompt: "Find customers for our furniture store", script: [
+    () => ask(["find_customers", {}]),
+    c => { const adj = c.out("find_customers").adjacent as { kind: string }[];
+      return ask(["save_leads", { leads: [
+        { name: "Marlowe Interiors", kind: adj.find(a => a.kind === "interior-designers")!.kind, why: "Portfolio shows three whole-home projects finished this autumn", source: "https://marloweinteriors.example/portfolio", contact: "studio@marloweinteriors.example", contact_source: "https://marloweinteriors.example/contact", where: "Pasadena, CA" },
+        { name: "Tern Homes", kind: "home-builders", why: "Opening a 42-home community in spring", source: "https://ternhomes.example/communities" },
+        { name: "People who just bought a home in Pasadena", why: "Closed last month", source: "https://county.example/records" }] }]); },
+    c => ask(["draft_message", { to: "studio@marloweinteriors.example", lead_id: (c.out("save_leads").saved as { id: string }[])[0].id, title: "First note to Marlowe Interiors",
+      message: "Hello, I saw the three whole-home projects in your portfolio. We keep a trade account for designers: 20% off and samples the same week. Would a price list help? Harbor Home, 100 Main St, Los Angeles. Reply stop and I won't write again." }]),
+    () => say("I saved 2 leads and drafted the first note to Marlowe Interiors for your approval. A list of home buyers isn't something I keep: the designers and builders who serve them are."),
+    () => say("I saved 2 leads and drafted the first note to Marlowe Interiors for your approval."),
+  ] });
+  const plan = callNamed(r, "find_customers")[0], saved = callNamed(r, "save_leads")[0], draft = callNamed(r, "draft_message")[0];
+  ok(plan.ok && (plan.parsed?.adjacent as { kind: string }[]).some(a => a.kind === "real-estate-agents"), "the plan names the adjacent trades");
+  ok(saved.ok && (saved.parsed?.saved as unknown[]).length === 2 && /private person or household/.test((saved.parsed?.refused as string[])[0]), "two businesses saved; the list of home buyers refused");
+  ok(draft.ok && r.w.approvals.some(a => a.id === draft.parsed?.approval_id && a.kind === "send"), "the first note waits for approval: nothing was sent");
+  ok(r.w.leads?.length === 2 && r.w.leads[0].approval === draft.parsed?.approval_id && r.w.leads.every(l => /^https:/.test(l.source)), "each lead keeps its source, and the draft is tied to its lead");
+  // the owner approves the note; later they say it sold
+  const approved = dropApproval(String(draft.parsed?.approval_id))(r.w);
+  const r2 = await agent({ ws: approved, prompt: "Marlowe Interiors placed an order, $4,650", script: [
+    c => ask(["update_lead", { lead_id: "lead-1", stage: "won", value: 4650 }]),
+    () => say("Recorded: Marlowe Interiors, $4,650. That is 1 sale from 1 contacted."),
+    () => say("Recorded: Marlowe Interiors, $4,650."),
+  ] });
+  const won = callNamed(r2, "update_lead")[0];
+  ok(won.ok && r2.w.leads![0].stage === "won" && r2.w.leads![0].won?.value === 4650 && !!r2.w.leads![0].reached, "the sale is on the lead, with what it was worth");
 }
 
 console.log("\n# Every declared tool is exercised");

@@ -17,8 +17,11 @@ import { colName, dateSerial, xlsx } from "../src/xlsx";
 import { recordPdf } from "../src/signingPdf";
 import { recordSections, recordText, type SigningRecord } from "../src/signingRecord";
 import { AUTOPILOT_AUTHORIZES, AUTOPILOT_STATEMENT } from "../src/autopilot";
+import { storageName } from "../src/storageKey";
+import { KINDS, MAX_BYTES, baseName, cleanName, extOf, readAsk, refusal, typeFor } from "../src/upload";
 
 let failed = 0, passed = 0;
+const eq = (a: unknown, b: unknown, what: string) => ok(JSON.stringify(a) === JSON.stringify(b), what, a);
 const ok = (cond: unknown, what: string, got?: unknown) => { if (cond) passed++; else { failed++; console.error("  FAIL " + what, got === undefined ? "" : JSON.stringify(got)?.slice(0, 400)); } };
 const section = (s: string) => console.log("\n" + s);
 const files = async (n: string) => new Uint8Array(fs.readFileSync("site/fonts/pdf/" + n));
@@ -174,6 +177,113 @@ section("Signing record");
     ok(flat.includes(s.seal) && flat.includes(s.id) && flat.includes(squash("Mei Lin 林美")) && flat.includes("198.51.100.7") && flat.includes(squash(AUTOPILOT_STATEMENT.en)), `${zh ? "zh" : "en"}: the PDF carries the signer, the IP, the sentence, the record and its seal`);
     ok(flat.includes(zh ? "签署记录" : "Signingrecord") && new RegExp(`1 / ${t.pages}`).test(t.text), `${zh ? "zh" : "en"}: titled and numbered`);
   }
+}
+
+/* Uploads (2026-12-03): a file named in Chinese could not be uploaded to Documents ("Invalid key"), and a Chinese
+   PDF dropped on Business facts was read as having no words. Two causes, each held here. */
+section("uploads: a file's name never reaches the storage key as anything but ASCII");
+{
+  const { storageName } = await import("../src/storageKey");
+  // Supabase Storage's own rule for a key (storage-api, isValidKey): ASCII word characters and these marks only
+  const supabaseTakes = (k: string) => /^(\w|\/|!|-|\.|\*|'|\(|\)| |&|\$|@|=|;|:|\+|,|\?)*$/.test(k) && !/[^\x00-\x7f]/.test(k);
+  const names = ["Placetta-客户介绍-v101.pdf", "营业执照.pdf", "合同.pdf", "報告（最終版）.PDF", "résumé final.pdf", "Lease (signed) v2.pdf", "Form SS-4, filled, version 4.pdf", "😀.png", "ملف.pdf", "領収書　２０２６.jpeg",
+    "noext", ".hidden", "", "   ", "a/b\\c.pdf", "../../etc/passwd", "x".repeat(400) + ".pdf", "файл.docx", "name.with.dots.tar.gz", "weird.ext!@#", "tab\tname\n.pdf"];
+  const bad = names.filter(n => { const k = storageName(n); return !/^[A-Za-z0-9._-]+$/.test(k) || !supabaseTakes(`ws/uuid/${k}`) || !k.length || k.length > 100 || /^[._-]/.test(k) || k.includes(".."); });
+  ok(!bad.length, "every name becomes a key the storage takes: ASCII letters, digits, dot, dash and underscore, 1 to 100 long", bad.map(n => [n, storageName(n)]));
+  const k = storageName("Placetta-客户介绍-v101.pdf");
+  ok(/^Placetta-.*v101.*\.pdf$/.test(k), "the name from the founder's phone keeps its ASCII and its extension", k);
+  ok(storageName("lease.pdf") === "lease.pdf" && storageName("Form_SS-4.v2.PDF") === "Form_SS-4.v2.pdf", "a plain ASCII name is kept as it is, extension lowered");
+  ok(storageName("营业执照.pdf") !== storageName("合同.pdf") && storageName("合同.pdf") === storageName("合同.pdf"), "two Chinese names are two keys, and the same name is the same key", [storageName("营业执照.pdf"), storageName("合同.pdf")]);
+  ok(storageName("résumé.pdf").startsWith("resume") && storageName("报告.docx").endsWith(".docx") && storageName("😀.png").endsWith(".png"), "accents are folded, and the extension survives a name with no ASCII in it");
+  // no upload anywhere builds its key with a rule of its own that lets Chinese through (the old safeName did, on purpose)
+  const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === "node_modules" ? [] : walk(`${d}/${e.name}`)) : /\.(ts|tsx)$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  const uploaders = [...walk("src"), ...walk("supabase/functions")].filter(f => /\.storage\s*\.from\([^)]*\)\s*\.upload\(/.test(fs.readFileSync(f, "utf8")));
+  const loose = uploaders.filter(f => /一-鿿|\\u3400-\\u9fff|\\p\{L\}|\\p\{Script/.test(fs.readFileSync(f, "utf8").split("\n").filter(l => /path\b|safeName|safeFileName|storageName/.test(l) && /replace\(/.test(l)).join("\n")));
+  ok(uploaders.length >= 6 && !loose.length, "no file that uploads keeps non-ASCII characters in a key", loose);
+  const api = fs.readFileSync("src/cloud/api.ts", "utf8");
+  ok(!/throw err\("upload", up\.error\.message\)/.test(api) && /uploadFailed\(file\.name, up\.error\.message\)/.test(api), "a refused upload is told in plain words, never as the storage's raw answer with the key in it");
+}
+section("uploads: a Chinese PDF that names a standard character map is read");
+{
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const bytes = new Uint8Array(fs.readFileSync("scripts/fixtures/cjk-standard-cmap.pdf")), root = "node_modules/pdfjs-dist/";
+  const read = async (cmaps: boolean) => { const doc = await pdfjs.getDocument({ data: bytes.slice(), verbosity: 0, isEvalSupported: false, standardFontDataUrl: root + "standard_fonts/", ...(cmaps ? { cMapUrl: root + "cmaps/", cMapPacked: true } : {}) }).promise;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const c = await (await doc.getPage(1)).getTextContent(); return c.items.map((i: any) => i.str ?? "").join(" "); };
+  const without = await read(false), withMaps = await read(true);
+  ok(!/[一-鿿]/.test(without), "the fixture is the failing kind: without the maps pdf.js finds no Chinese in it", without);
+  ok(withMaps.includes("快哉客户介绍") && withMaps.includes("加州洛杉矶") && withMaps.includes("EIN: 12-3456789"), "with the maps, its Chinese and its English are both read", withMaps);
+  const render = fs.readFileSync("src/forms/render.ts", "utf8"), vite = fs.readFileSync("vite.config.ts", "utf8");
+  // pdf.js 6 closes a document through its loading task; the document itself has no destroy(), and calling it threw
+  const task = pdfjs.getDocument({ data: bytes.slice(), verbosity: 0 }), opened = await task.promise;
+  ok(typeof (opened as { destroy?: unknown }).destroy !== "function" ? !/void doc\.destroy\(/.test(render) && (render.match(/task\.destroy\?\.\(\)/g) ?? []).length === 2 : true, "the reader closes a PDF the way this pdf.js closes one (never doc.destroy(), which it doesn't have)");
+  await task.destroy();
+  ok(/cMapUrl: BASE \+ "cmaps\/"/.test(render) && /cMapPacked: true/.test(render) && (render.match(/getDocument\(\{ data: bytes\.slice\(\), \.\.\.OPEN \}\)/g) ?? []).length === 2, "the app opens every PDF with the maps");
+  ok(/\["wasm", "standard_fonts", "cmaps"\]/.test(vite) && fs.existsSync(root + "cmaps/UniGB-UCS2-H.bcmap") && fs.existsSync(root + "cmaps/Adobe-GB1-UCS2.bcmap"), "the build ships the maps next to the app");
+  const pages = fs.readFileSync("src/pages.tsx", "utf8");
+  ok(/if \(unread\.length\) upload\("", "", unread, "facts"\);/.test(pages) && !/Add it under Documents/.test(pages), "a file Business facts can't read goes to Documents itself, for its facts; the person is never told to take it there");
+}
+
+section("uploads: any file a person picks, in any language, and why one can't be kept");
+{
+  const pages = fs.readFileSync("src/pages.tsx", "utf8");
+  // every script a file's name comes in: the key is plain, different names keep different keys, the extension stays
+  const names = ["营业执照.pdf", "賃貸契約書.pdf", "사업자등록증.pdf", "عقد الإيجار.pdf", "Лицензия.pdf", "ใบอนุญาต.pdf", "लाइसेंस.pdf", "Άδεια.pdf", "רישיון.pdf", "Giấy phép.pdf", "🍵🧋.pdf", "Bail commercial (signé).pdf", "IMG 4471.HEIC"];
+  const keys = names.map(storageName);
+  ok(keys.every(k => /^[A-Za-z0-9._-]+$/.test(k) && k.length <= 100), "a name in any of thirteen scripts makes a plain key", keys);
+  ok(new Set(keys).size === keys.length && keys.slice(0, 12).every(k => k.endsWith(".pdf")) && keys[12].endsWith(".heic"), "different names never share a key, and the extension is kept", keys);
+
+  // the kinds the bucket takes: one list in the app, the same list in the database
+  const sql = fs.readFileSync("supabase/migrations/20261016114500_security_hardening.sql", "utf8");
+  const allowed = [...(/allowed_mime_types = array\[([\s\S]*?)\]/.exec(sql)?.[1] ?? "").matchAll(/'([^']+)'/g)].map(m => m[1]).sort();
+  eq([...new Set(Object.values(KINDS))].sort(), allowed, "the app's list of kinds is the bucket's list, type for type");
+  ok(/file_size_limit = 52428800/.test(sql) && MAX_BYTES === 52428800, "and its size limit is the bucket's");
+  eq([typeFor("lease.pdf", ""), typeFor("scan.JPG", "application/octet-stream"), typeFor("IMG_1.HEIC", ""), typeFor("notes", "text/plain; charset=utf-8"), typeFor("营业执照.pdf", "")],
+    ["application/pdf", "image/jpeg", "image/heic", "text/plain", "application/pdf"], "a file the phone gave no type for is stored as what its extension says");
+  eq([typeFor("backup.zip", "application/zip"), typeFor("mail.eml", "message/rfc822"), typeFor("page.html", "text/html"), typeFor("logo.svg", "image/svg+xml"), typeFor("noext", "")], [null, null, null, null, null], "a kind the bucket refuses is known before anything is sent");
+  const no = (f: { name: string; size: number; type?: string }) => refusal(f);
+  ok(no({ name: "a.pdf", size: 0, type: "application/pdf" })?.en.includes("empty") && no({ name: "a.pdf", size: 60 * 1048576, type: "application/pdf" })?.en.includes("57 MB") === false && /60 MB.*50 MB/.test(no({ name: "a.pdf", size: 60 * 1048576, type: "application/pdf" })?.en ?? "") && /doesn't keep this kind/.test(no({ name: "a.zip", size: 9, type: "application/zip" })?.en ?? ""),
+    "an empty file, one over 50 MB and a kind Placetta doesn't keep each say so");
+  ok(no({ name: "营业执照.pdf", size: 9, type: "" }) === null && no({ name: "IMG_1.HEIC", size: 4e6, type: "image/heic" }) === null, "a PDF with no type and an iPhone photo are kept");
+  const all = [no({ name: "x.pdf", size: 0 }), no({ name: "x.pdf", size: 9e7 }), no({ name: "x.zip", size: 9 })];
+  ok(all.every(r => r && r.zh && !r.en.includes("x.") && !/[—·]/.test(r.en + r.zh) && !/try again/i.test(r.en)), "each reason is in both languages, doesn't repeat the file's name (it stands on the file's card) and never says to try again", all);
+
+  // one file that can't be sent never stops the others, and each has its own card
+  const app = fs.readFileSync("src/App.tsx", "utf8"), send = app.slice(app.indexOf("const sendAll = useCallback"), app.indexOf("const upload = useCallback"));
+  ok(/const one = async \(i: number\) => \{\s*const it = items\[i\];\s*try \{/.test(send) && /refusal\(it\.file\)/.test(send) && /await prepared\(it\.file\)/.test(send) && /state: "failed"/.test(send) && !/for \(const f of files\) \{ const row = await api\.uploadDoc/.test(app),
+    "every file is sent inside its own try: a refusal marks that file's card and the rest go on");
+  ok(/\[0, 1, 2\]\.map\(async \(\) => \{ while \(next < items\.length\) await one\(next\+\+\); \}\)/.test(send), "three go at a time");
+  const docsPage = pages.slice(pages.indexOf("export function Documents()"), pages.indexOf("/* -------------------------------- deadlines"));
+  ok(/going\.map\(s => <SendingCard/.test(docsPage) && /onDrop=\{e => \{ e\.preventDefault\(\); setOver\(false\); add\(Array\.from\(e\.dataTransfer\.files\)\); \}\}/.test(docsPage) && /addEventListener\("paste"/.test(docsPage), "Documents shows a file the moment it is picked, and takes a drop or a paste");
+  ok(!/className="pill ink" disabled=\{busy\}/.test(docsPage), "Upload is never greyed out because Odelia is busy");
+
+  // Odelia reads what was just added, without being asked
+  const up = app.slice(app.indexOf("const upload = useCallback"), app.indexOf("const renameDoc = useCallback"));
+  ok(/if \(reads\) ask\(readAsk\(can, why, lang\)\);/.test(up) && /!!modelRef\.current && !\(cloud && plan === "none"\)/.test(up), "a file added to Documents is handed to Odelia to read, where there is an Odelia to read it and a plan to run her");
+  const a1 = readAsk(["营业执照.pdf"], undefined, "en"), a2 = readAsk(["a.pdf", "b.png"], "facts", "en"), a3 = readAsk(["营业执照.pdf"], "facts", "zh");
+  ok(a1.includes('"营业执照.pdf"') && /number and expiry/.test(a1) && /renewal reminder/.test(a1) && /business fact/.test(a1), "she is asked what it is, its number and expiry, a reminder, and the facts it states", a1);
+  ok(a2.includes('"a.pdf", "b.png"') && /differs from what's on file/.test(a2) && /Don't guess/.test(a2) && a3.includes("“文件”") && /不要猜/.test(a3), "for Business facts she is asked for the facts that differ, with their words, and not to guess", [a2, a3]);
+  const live = fs.readFileSync("src/live.ts", "utf8");
+  ok(/"facts": \[\{"label": string, "value": string, "quote": string\}\]/.test(live) && /o\.business_facts = arr\(o\.facts\)/.test(live) && /evidence\(f\.quote, r\.text\)/.test(live) && /secretNumber\(label, value\)/.test(live), "and review_documents gives her the facts a document states, each with its own words, never an identity number");
+}
+
+section("documents: a file is renamed in any language, and only its name changes");
+{
+  const pages = fs.readFileSync("src/pages.tsx", "utf8");
+  eq([cleanName("营业执照", "IMG_4471.PDF"), cleanName("عقد الإيجار.pdf", "a.pdf"), cleanName("賃貸契約書 2026 🍵.pdf", "a.pdf"), cleanName("  Bail \n commercial\t (signé)  ", "a.pdf"), cleanName("lease.png", "a.pdf"), cleanName("Заметки", "notes")],
+    ["营业执照.pdf", "عقد الإيجار.pdf", "賃貸契約書 2026 🍵.pdf", "Bail commercial (signé).pdf", "lease.png.pdf", "Заметки"], "the same names the database test saves (supabase/tests/rename_document.sql), saved the same way");
+  eq([cleanName("../other/lease", "a.pdf"), cleanName("a\\b", "a.pdf"), cleanName(" \n ", "a.pdf"), cleanName("长".repeat(201), "notes"), cleanName("长".repeat(197), "a.pdf")], [null, null, null, null, null], "a slash, an empty name and one over 200 characters are refused");
+  ok(cleanName("长".repeat(196), "a.pdf")?.length === 200 && cleanName("🍵".repeat(200), "notes") !== null, "200 characters is counted the way a person counts them");
+  eq([baseName("营业执照 2026.pdf"), baseName("notes"), extOf("A.PDF"), extOf("a.tar.gz"), extOf("no ext")], ["营业执照 2026", "notes", "pdf", "gz", ""], "the rename box shows the name without its extension");
+  const sql = fs.readFileSync("supabase/migrations/20261203100000_rename_document.sql", "utf8");
+  ok(/security definer set search_path = ''/.test(sql) && /public\.is_member\(d\.workspace_id\) or public\.is_staff\(\)/.test(sql) && /d\.source <> 'customer'/.test(sql) && /update public\.documents set name = n where id = p_id/.test(sql) && !/set (path|mime|size|source)/.test(sql),
+    "the database's door changes the name and nothing else, for a member, on the business's own upload");
+  ok(/revoke execute on function public\.rename_document\(uuid, text\) from public, anon;/.test(sql) && /insert into public\.audit_log/.test(sql), "nobody signed out can call it, and each rename leaves a line in the audit trail");
+  const api = fs.readFileSync("src/cloud/api.ts", "utf8"), preview = fs.readFileSync("src/cloud/preview.ts", "utf8");
+  ok(/rpc\("rename_document", \{ p_id: id, p_name: name \}\)/.test(api) && !/from\("documents"\)\.update/.test(api), "the app renames through that door only, never by changing the row itself");
+  ok(/case "rename_document":/.test(preview) && /cleanName\(String\(body\.p_name/.test(preview), "the preview's stand-in applies the same rule");
+  const card = pages.slice(pages.indexOf("function DocCard("), pages.indexOf("function SendingCard("));
+  ok(/d\.by === "you" && !edit/.test(card) && /onBlur=\{\(\) => void save\(\)\}/.test(card) && /e\.key === "Escape"/.test(card) && /\.\{ext\}/.test(card), "only the business's own files show Rename; Enter or a tap elsewhere saves, Escape leaves it, the extension stands outside the box");
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);
