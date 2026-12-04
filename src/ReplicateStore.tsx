@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
+import { SetSheet } from "./SetUI";
 import { useApp } from "./ctx";
 import { B, type Approval, type Bi, type Store } from "./model";
 import { addApproval } from "./core";
-import { I, Pill, Select } from "./ui";
+import { Pill, Select } from "./ui";
 import { inDays } from "./time";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
 import { COVERAGE_SAY, compareTable, missingFacts, openDoes, parseTargets, priceSay, replicate, setLocationFacts, type LocationFacts, type ReplicaKind, type TargetPlan } from "./replicate";
@@ -60,7 +61,7 @@ function TargetDetail({ t }: { t: TargetPlan }) {
   );
 }
 
-export function ReplicateSheet({ onClose, source: first }: { onClose: () => void; source?: string }) {
+export function ReplicateSheet({ onClose, onBack, source: first }: { onClose: () => void; onBack?: () => void; source?: string }) {
   const { b, lang, ws, editWs, approve, cloud } = useApp();
   const zh = lang === "zh";
   const stores = ws.stores ?? [];
@@ -94,12 +95,12 @@ export function ReplicateSheet({ onClose, source: first }: { onClose: () => void
   if (!stores.length) return null;
   const n = r?.targets.length ?? 0;
   return (
-    <section className="bulk rep">
-      <header className="bulk-h">
-        <h2>{zh ? "复制这家门店" : "Replicate this store"}</h2>
-        <button type="button" className="icbtn" onClick={onClose} aria-label={zh ? "关闭" : "Close"}><I.x /></button>
-      </header>
-      <p className="bulk-sub">{zh ? "选择一家运营良好的门店，写下新的城市、州或国家。快哉用这家店已确认的资料规划每个地点：哪些沿用，哪些公司已覆盖，哪些是新增，哪些不需要。" : "Pick a store that works and name the new cities, states or countries. Placetta plans each place from that store's approved facts: what carries over, what the company already covers, what's new and what isn't needed."}</p>
+    <SetSheet title={zh ? "把门店复制到新地点" : "Copy a store to new places"} onClose={onClose} back={onBack} className="rep-body"
+      sub={zh ? "选一家运营良好的门店，写下新地点。快哉列出哪些沿用、哪些新增、哪些不需要。" : "Pick a store that works and name the new places. Placetta shows what carries over, what's new and what isn't needed."}
+      foot={r ? <>
+        {!!cloud && !cloud.owner && <small>{zh ? "只有所有者可以开设新门店。" : "Only an owner can open new locations."}</small>}
+        <Pill kind="ink" disabled={!!pending || (!!cloud && !cloud.owner)} onClick={open}>{zh ? `开设全部 ${n} 家门店` : `Open all ${n} location${n === 1 ? "" : "s"}`}</Pill>
+      </> : <small>{zh ? "写下新地点后，每个地点的执照会立即列出。" : "Each place's licenses show as you name it."}</small>}>
       <div className="rep-in">
         <label>
           <span>{zh ? "复制哪家门店" : "Store to copy"}</span>
@@ -136,12 +137,8 @@ export function ReplicateSheet({ onClose, source: first }: { onClose: () => void
           ))}
         </fieldset>
         <p className="rep-note">{zh ? "批准后：新门店及其申请会创建，并按原门店已确认的资料预填。在每项申请经过正常批准（或自动驾驶在限额内）之前，什么都不会提交。" : "On approval the new stores and their applications are created, prefilled from the source store's approved facts. Nothing is filed until each filing has its normal approval (or Autopilot within its caps)."}</p>
-        <div className="m-btns">
-          <Pill kind="ink" disabled={!!pending || (!!cloud && !cloud.owner)} onClick={open}>{zh ? `开设全部 ${n} 家门店` : `Open all ${n} location${n === 1 ? "" : "s"}`}</Pill>
-        </div>
-        {!!cloud && !cloud.owner && <p className="rep-note">{zh ? "只有所有者可以开设新门店。" : "Only an owner can open new locations."}</p>}
       </>)}
-    </section>
+    </SetSheet>
   );
 }
 

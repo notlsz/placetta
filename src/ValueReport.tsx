@@ -6,7 +6,8 @@ import { approvalLine, headline, valueReport, valueReportHtml, type AgencyNotice
 import { formKeys, valueInputOf } from "./valueInput";
 import { daysFromNow } from "./time";
 import { weekDone, weekLines } from "./weekDone";
-import { I, Modal, Pill, Select } from "./ui";
+import { I, Pill, Select } from "./ui";
+import { SetSheet } from "./SetUI";
 import { SuggestInput } from "./Suggest";
 import { agencySource } from "./suggestions";
 
@@ -73,31 +74,23 @@ export function WeekDoneLines() {
 }
 
 /** The whole report: the brand, then each store, with the two ways to share it. */
-export function ValueReportSheet({ onClose }: { onClose: () => void }) {
+export function ValueReportSheet({ onClose, onBack }: { onClose: () => void; onBack?: () => void }) {
   const { b, lang, say } = useApp();
   const r = useValueReport();
   return (
-    <Modal label={b(B("Value report", "价值报告"))} onClose={onClose} wide>
-      <header className="m-h">
-        <span className="m-eyebrow"><I.audit />{b(B("Value report", "价值报告"))}</span>
-        <h2>{b(B("What Placetta delivered", "快哉为您完成的工作"))}</h2>
-        <p>{b(B(`As of ${r.asOf}. Every number comes from records on file. Hours saved is an estimate, with its formula shown.`, `截至 ${r.asOf}。每个数字都来自存档记录。节省的小时数为估算，并列出公式。`))}</p>
-        <button type="button" className="icbtn close" onClick={onClose} aria-label={b(B("Close", "关闭"))}><I.x /></button>
-      </header>
-      <div className="m-body vr">
+    <SetSheet title={b(B("What Placetta delivered", "快哉为您完成的工作"))} onClose={onClose} back={onBack} className="vr-body"
+      sub={b(B(`As of ${r.asOf}, from records on file. Hours saved is an estimate, with its formula.`, `截至 ${r.asOf}，均来自存档记录。节省的小时数为估算，附公式。`))}
+      foot={<>
+        <Pill kind="quiet" onClick={() => { if (!save(r, lang, false)) say(lang === "zh" ? "无法保存。" : "Couldn't save it."); }}><I.download />{b(B("Download", "下载"))}</Pill>
+        <Pill kind="ink" onClick={() => { if (!save(r, lang, true)) say(lang === "zh" ? "浏览器拦截了新窗口。请允许弹出窗口后重试。" : "The browser blocked the new window. Allow pop-ups and try again."); }}>{b(B("Save as PDF", "保存为 PDF"))}</Pill>
+      </>}>
+      <div className="vr">
         {r.empty && <p className="note">{b(B("Nothing to report yet: no filing has reached an agency. The report fills in as Odelia files.", "暂无可报告内容：还没有申报送达机构。Odelia 提交后，报告会自动补充。"))}</p>}
-        <section className="vr-sec"><h3>{b(B("What Odelia did for you this week", "本周 Odelia 为您完成的工作"))}</h3><WeekDoneLines /></section>
+        <section className="vr-sec"><h3>{b(B("This week", "本周"))}</h3><WeekDoneLines /></section>
         <section className="vr-sec"><h3>{b(B("Whole brand", "品牌合计"))}</h3><Lines v={r.brand} /></section>
         {r.stores.length > 1 && r.stores.map(s => <section key={s.id} className="vr-sec"><h3>{b(s.name)}</h3><Lines v={s} /></section>)}
       </div>
-      <footer className="m-f">
-        <p>{b(B("Share it with whoever signs off on Placetta: the page opens in any browser, and prints to PDF.", "可分享给负责审批快哉的人：页面可在任何浏览器打开，也可打印为 PDF。"))}</p>
-        <div className="m-btns">
-          <Pill kind="quiet" onClick={() => { if (!save(r, lang, false)) say(lang === "zh" ? "无法保存。" : "Couldn't save it."); }}><I.download />{b(B("Download the page", "下载页面"))}</Pill>
-          <Pill kind="ink" onClick={() => { if (!save(r, lang, true)) say(lang === "zh" ? "浏览器拦截了新窗口。请允许弹出窗口后重试。" : "The browser blocked the new window. Allow pop-ups and try again."); }}>{b(B("Print or save as PDF", "打印或存为 PDF"))}</Pill>
-        </div>
-      </footer>
-    </Modal>
+    </SetSheet>
   );
 }
 

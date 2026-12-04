@@ -350,6 +350,7 @@
 "va-vdacs-retail": {"s":"wet","f":"wet","p":"invoice","src":"https://www.vdacs.virginia.gov/pdf/retailfoodpermitapplication.pdf","chk":"2026-10-28"},
 "va-vec": {"s":"wet","f":"wet","p":"none","site":"www.business.tax.virginia.gov","src":"https://vec.virginia.gov/tax-filing-registration","chk":"2026-10-18"},
 "visa-bd-visa": {"s":"typed","f":"esign","p":"portal","site":"visa.gov.bd","src":"https://visa.gov.bd/","chk":"2026-12-04"},
+"visa-co-v-tourism": {"s":"typed","f":"esign","p":"portal","site":"tramitesmre.cancilleria.gov.co","src":"https://cancilleria.gov.co/node/18628","chk":"2026-12-04"},
 "visa-eg-evisa": {"s":"typed","f":"esign","p":"portal","site":"www.visa2egypt.gov.eg","src":"https://www.visa2egypt.gov.eg/eVisa/FAQ","chk":"2026-12-04"},
 "visa-id-visitor-voa": {"s":"typed","f":"esign","p":"portal","site":"evisa.imigrasi.go.id","src":"https://evisa.imigrasi.go.id/front/info/evoa","chk":"2026-12-04"},
 "visa-in-evisa": {"s":"typed","f":"esign","p":"portal","site":"indianvisaonline.gov.in","src":"https://indianvisaonline.gov.in/evisa/tvoa.html","chk":"2026-12-04"},

@@ -305,11 +305,56 @@ function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, ty
   html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
   put(file, html);
 }
+/* Who Placetta is, in the founder's words (Dec 4, 2026): the tagline, the mission and the manifesto, and the paragraph
+   partners and the press may quote. The Chinese tagline and mission are his; the rest of the Chinese is the same lines
+   in Chinese. The World Bank's SME Finance page: small and medium enterprises are "around 90 percent of all businesses"
+   (read 2026-12-04). */
+const WB = "https://www.worldbank.org/en/topic/smefinance";
+const COMPANY = {
+  en: `<section class="co" aria-label="Who we are">
+<p class="co-tag">The world, <span class="co-nb">one yes away.</span></p>
+<p class="co-mis"><span>Our mission</span>Make the whole world one place to do business.</p>
+<div class="co-man">
+<p>The map should never decide how far you can go.</p>
+<p>A new city can mean months of forms you can't read.</p>
+<p>Odelia reads them. Fills them. Files them when you say yes.</p>
+<p>From one wagyu restaurant to 27 warehouses across America.</p>
+<p>Our mistake costs you nothing.</p>
+<p>Nine in ten companies on Earth count as small.<sup><a href="#co-1" id="co-1-ref">1</a></sup> We're opening the world to every one of them.</p>
+<p class="co-sign">Placetta. The world, one yes away.</p>
+</div>
+<p class="co-note" id="co-1">1. Small and medium enterprises are around 90 percent of all businesses: <a href="${WB}" rel="noopener">World Bank, SME Finance</a>.</p>
+</section>`,
+  zh: `<section class="co" aria-label="我们是谁">
+<p class="co-tag">天下，<span class="co-nb">只等你点头。</span></p>
+<p class="co-mis"><span>我们的使命</span>让天下没有难开的店。</p>
+<div class="co-man">
+<p>地图不该决定你能走多远。</p>
+<p>去一座新城市，可能意味着几个月看不懂的表格。</p>
+<p>Odelia 替你读懂，替你填好，你点头，她就提交。</p>
+<p>从一家和牛餐厅，到遍布美国的 27 座仓库。</p>
+<p>我们出错，你不花一分钱。</p>
+<p>地球上十家公司里，有九家是小企业。<sup><a href="#co-1z" id="co-1z-ref">1</a></sup>我们要为每一家打开世界。</p>
+<p class="co-sign">快哉。天下，只等你点头。</p>
+</div>
+<p class="co-note" id="co-1z">1. 中小企业约占全部企业的 90%：<a href="${WB}" rel="noopener">世界银行，中小企业融资</a>。</p>
+</section>`,
+};
+const PRESS = {
+  en: "Placetta is the market-entry company. Its AI agent, Odelia, finds every license a business needs in a new city, files each one only when the owner says yes, and keeps it current. The team behind it has worked with more than 31,000 businesses since 2016, in all 50 US states and more than 170 countries.",
+  zh: "快哉是一家帮助企业进入新市场的公司。它的智能代理 Odelia 找出企业在一座新城市所需的每一项执照，只在老板点头后逐项提交，并持续保持有效。团队自 2016 年以来已服务超过 31,000 家企业，覆盖美国全部 50 个州和全球 170 多个国家和地区。",
+};
 const tierRows = l => TIERS.map(x => `<tr><th scope="row">${x.l[l]}</th><td>${x.v[l]}${x.u[l]}</td><td>${x.ps[l]}</td></tr>`).join("");
 infoPage({
   file: "site/about.html", path: "/about.html", title: "About Placetta", titleZh: "关于快哉", type: "AboutPage", desc: DESCRIPTION,
   extraLd: [orgLd()],
-  en: `<p>${esc(DESCRIPTION)} Its Chinese name is 快哉. It works in English and Chinese.</p>
+  // the founder's words for the company (Dec 4): the tagline, the mission and the manifesto lead the page; every claim
+  // in them is one the site already makes (31,000+ since 2016, 50 states and 170+ countries, the wagyu restaurant and
+  // the 27 warehouses on /customers, "our mistake, our cost"), and the share of small companies is the World Bank's
+  en: `${COMPANY.en}
+<h2>For partners and press</h2>
+<p>${PRESS.en}</p>
+<p>${esc(DESCRIPTION)} Its Chinese name is 快哉. It works in English and Chinese.</p>
 <h2>What Placetta does</h2>
 <p>${faqA(/Who files/, 0)}</p>
 <p>${faqA(/after my store opens/, 0)}</p>
@@ -325,7 +370,10 @@ infoPage({
 <h2>Company</h2>
 <p>Placetta Inc., 9 W 57th St, Fl 48, New York, NY 10019, United States. Email <a href="mailto:support@placetta.com">support@placetta.com</a>.</p>
 <p><a href="/trust">Trust and security</a>, <a href="/ai.html">how Placetta's AI works</a>, <a href="/help/">Help Center</a>, <a href="/privacy.html">Privacy Policy</a> and <a href="/terms.html">Terms of Service</a>.</p>`,
-  zh: `<p>${esc(DESCRIPTION_ZH)}英文名为 Placetta，支持中文和英文。</p>
+  zh: `${COMPANY.zh}
+<h2>合作伙伴与媒体</h2>
+<p>${PRESS.zh}</p>
+<p>${esc(DESCRIPTION_ZH)}英文名为 Placetta，支持中文和英文。</p>
 <h2>快哉做什么</h2>
 <p>${faqA(/Who files/, 1)}</p>
 <p>${faqA(/after my store opens/, 1)}</p>

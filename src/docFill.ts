@@ -1,0 +1,404 @@
+/* Fill the owner's own document (Dec 4, the founder: "make odelia capable of filling every type of document ... leases
+   to government documents to salary documents ... pdf, excel, word document").
+
+   The agencies' forms Placetta knows box by box are filled by src/forms/fill.ts. This is for everything else the owner
+   brings: a landlord's lease application, a vendor's onboarding form, a bank's account form, an insurer's
+   questionnaire, an HR packet, a spreadsheet template. Three kinds, each the way it is built:
+
+     PDF    its own fillable boxes (AcroForm), matched by the box's name or its tooltip. A flat PDF (a scan, a print to
+            PDF) has no boxes: it is said, never typed over at a guessed spot.
+     Word   {{placeholders}}, [placeholders], «merge fields» and <<fields>>; a blank after a label
+            ("Tenant name: ________"); an empty table cell beside a label; a content control named for the label; a
+            ☐ in front of a label, ticked for a yes. Only the words that change are touched, so every other word keeps its
+            font, size and underline.
+     Excel  a cell named outright ("B4", "Sheet2!C7"), or the empty cell to the right of (else below) a cell whose text
+            is the label. A formula is never written over.
+
+   The original is never changed: the filled copy is new bytes. Every value is placed where its label is or reported
+   as not found, with why: nothing is put anywhere by guess. */
+
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+
+export type FillIn = { label: string; value: string };
+export type Spot = { label: string; kind: "box" | "check" | "choice" | "placeholder" | "blank" | "cell" | "control"; where: string; options?: string[] };
+export type FillOut = { bytes: Uint8Array; mime: string; filled: { label: string; where: string }[]; missing: { label: string; why: string }[] };
+
+export const FILLABLE = /\.(pdf|docx|xlsx)$/i;
+export const MIME: Record<string, string> = {
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
+
+/** Words compared as people read them: case, spacing, punctuation and a trailing colon don't count. */
+export const norm = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[\s_:：*.,，。;；\-–—()（）[\]{}<>«»"'“”‘’/\\|]+/g, " ").trim();
+const YES = /^(y|yes|true|x|✓|✔|☑|☒|checked|on|1|是|对|勾选)$/i;
+const NO = /^(n|no|false|unchecked|off|0|否|不)$/i;
+
+const ext = (name: string) => (name.split(".").pop() ?? "").toLowerCase();
+
+/** What the document has to fill, for Odelia to choose from before she writes anything. */
+export async function spotsOf(name: string, bytes: Uint8Array): Promise<Spot[]> {
+  const e = ext(name);
+  if (e === "pdf") return pdfSpots(bytes);
+  if (e === "docx") return docxSpots(bytes);
+  if (e === "xlsx") return xlsxSpots(bytes);
+  throw new Error(`.${e || "?"} files can't be filled in place. Odelia fills PDF forms, Word (.docx) and Excel (.xlsx) files; for anything else she drafts a new document.`);
+}
+
+/** The document with each value where its label is. */
+export async function fillDocument(name: string, bytes: Uint8Array, fields: FillIn[]): Promise<FillOut> {
+  const e = ext(name);
+  const clean = fields.map(f => ({ label: String(f.label ?? "").trim(), value: String(f.value ?? "") })).filter(f => f.label);
+  if (e === "pdf") return fillPdf(bytes, clean);
+  if (e === "docx") return fillDocx(bytes, clean);
+  if (e === "xlsx") return fillXlsx(bytes, clean);
+  throw new Error(`.${e || "?"} files can't be filled in place. Odelia fills PDF forms, Word (.docx) and Excel (.xlsx) files; for anything else she drafts a new document.`);
+}
+
+/* ------------------------------------------------------------------ PDF */
+
+async function pdfForm(bytes: Uint8Array) {
+  const lib = await import("pdf-lib");
+  const doc = await lib.PDFDocument.load(bytes, { ignoreEncryption: true });
+  const form = doc.getForm();
+  const tip = (f: { acroField: { dict: { lookup: (k: unknown) => unknown } } }) => {
+    try { const t = f.acroField.dict.lookup(lib.PDFName.of("TU")) as { decodeText?: () => string } | undefined; return t?.decodeText?.() ?? ""; } catch { return ""; }
+  };
+  const fields = form.getFields().map(f => {
+    const kind: Spot["kind"] = f instanceof lib.PDFCheckBox ? "check" : f instanceof lib.PDFDropdown || f instanceof lib.PDFOptionList || f instanceof lib.PDFRadioGroup ? "choice" : f instanceof lib.PDFTextField ? "box" : "control";
+    const options = f instanceof lib.PDFDropdown || f instanceof lib.PDFOptionList || f instanceof lib.PDFRadioGroup ? f.getOptions() : undefined;
+    return { f, name: f.getName(), tip: tip(f as unknown as { acroField: { dict: { lookup: (k: unknown) => unknown } } }), kind, options };
+  });
+  return { lib, doc, form, fields };
+}
+
+async function pdfSpots(bytes: Uint8Array): Promise<Spot[]> {
+  const { fields } = await pdfForm(bytes);
+  return fields.filter(x => x.kind !== "control").map(x => ({ label: x.tip || shortName(x.name), kind: x.kind, where: x.name, ...(x.options ? { options: x.options } : {}) }));
+}
+/** "topmostSubform[0].Page1[0].TenantName[0]" reads as "TenantName" */
+const shortName = (n: string) => n.split(".").pop()!.replace(/\[\d+\]$/, "");
+
+async function fillPdf(bytes: Uint8Array, fields: FillIn[]): Promise<FillOut> {
+  const { lib, doc, form, fields: boxes } = await pdfForm(bytes);
+  const filled: FillOut["filled"] = [], missing: FillOut["missing"] = [];
+  if (!boxes.length) {
+    return { bytes, mime: MIME.pdf, filled, missing: fields.map(f => ({ label: f.label, why: "this PDF has no boxes to type into (a scan or a flat print); fill it by hand or have Odelia draft it as a Word file" })) };
+  }
+  const font = await doc.embedFont(lib.StandardFonts.Helvetica);
+  for (const f of fields) {
+    const want = norm(f.label);
+    const box = boxes.find(b => b.name === f.label) ?? boxes.find(b => norm(b.tip) === want || norm(shortName(b.name)) === want || norm(b.name) === want);
+    if (!box) { missing.push({ label: f.label, why: "no box with that name or tooltip" }); continue; }
+    try {
+      if (box.f instanceof lib.PDFCheckBox) {
+        if (YES.test(f.value.trim())) box.f.check(); else if (NO.test(f.value.trim()) || !f.value.trim()) box.f.uncheck();
+        else { missing.push({ label: f.label, why: `a check box takes yes or no, not "${f.value}"` }); continue; }
+      } else if (box.f instanceof lib.PDFDropdown || box.f instanceof lib.PDFOptionList || box.f instanceof lib.PDFRadioGroup) {
+        const opt = (box.options ?? []).find(o => norm(o) === norm(f.value));
+        if (!opt) { missing.push({ label: f.label, why: `"${f.value}" isn't one of its choices: ${(box.options ?? []).join(", ")}` }); continue; }
+        box.f.select(opt);
+        if (!(box.f instanceof lib.PDFRadioGroup)) try { box.f.updateAppearances(font); } catch { /* the viewer draws it (NeedAppearances below) */ }
+      } else if (box.f instanceof lib.PDFTextField) {
+        const max = box.f.getMaxLength();
+        if (max !== undefined && f.value.length > max) { missing.push({ label: f.label, why: `the box holds ${max} characters` }); continue; }
+        const was = box.f.getText();
+        box.f.setText(f.value);
+        try { box.f.updateAppearances(font); } catch (e) { box.f.setText(was); throw e; }
+      } else { missing.push({ label: f.label, why: "a kind of box Odelia doesn't write" }); continue; }
+      filled.push({ label: f.label, where: box.name });
+    } catch (e) {
+      // the PDF's own font has no letters for this value (Chinese in a Helvetica box, for one)
+      missing.push({ label: f.label, why: /encode|WinAnsi/i.test(String((e as Error).message)) ? "the form's font has no letters for this value; type it by hand" : `the box refused it: ${String((e as Error).message).slice(0, 80)}` });
+    }
+  }
+  // each box was drawn as it was filled; the rest keep the look they came with, and a viewer redraws any it must
+  try { form.acroForm.dict.set(lib.PDFName.of("NeedAppearances"), lib.PDFBool.True); } catch { /* no form dictionary to mark */ }
+  return { bytes: await doc.save({ updateFieldAppearances: false }), mime: MIME.pdf, filled, missing };
+}
+
+/* ------------------------------------------------------------------ shared XML */
+
+const unesc = (s: string) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&amp;/g, "&");
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/* ------------------------------------------------------------------ Word */
+
+const PLACEHOLDER = /\{\{\s*([^{}]{1,80}?)\s*\}\}|«\s*([^«»]{1,80}?)\s*»|<<\s*([^<>]{1,80}?)\s*>>|\[\s*([^[\]]{1,80}?)\s*\]|\{\s*([^{}]{1,80}?)\s*\}/g;
+const DOC_PARTS = /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/;
+
+type Run = { open: string; text: string; at: number };
+/** A paragraph's text pieces (each w:t), in order, and their concatenation. */
+function piecesOf(p: string) {
+  const runs: Run[] = [];
+  const re = /(<w:t(?:\s[^>]*)?>)([\s\S]*?)<\/w:t>|<w:t(?:\s[^>]*)?\/>/g;
+  let m: RegExpExecArray | null, at = 0;
+  while ((m = re.exec(p))) { const text = m[1] ? unesc(m[2]) : ""; runs.push({ open: m[1] ?? "<w:t>", text, at }); at += text.length; }
+  return { runs, text: runs.map(r => r.text).join("") };
+}
+/** Replace [start, end) of a paragraph's text with value, touching only the pieces that hold it. */
+function splice(runs: Run[], start: number, end: number, value: string) {
+  const first = runs.findIndex(r => start < r.at + r.text.length || (start === r.at && r.text.length === 0 && start === end));
+  if (first < 0) return;
+  let last = first;
+  while (last < runs.length - 1 && runs[last].at + runs[last].text.length < end) last++;
+  const a = runs[first], b = runs[last];
+  if (a === b) a.text = a.text.slice(0, start - a.at) + value + a.text.slice(end - a.at);
+  else {
+    const tail = b.text.slice(end - b.at);
+    a.text = a.text.slice(0, start - a.at) + value;
+    for (let k = first + 1; k < last; k++) runs[k].text = "";
+    b.text = tail;
+  }
+  let at = 0; for (const r of runs) { r.at = at; at += r.text.length; }
+}
+function writeBack(p: string, runs: Run[]) {
+  let k = 0;
+  return p.replace(/(<w:t(?:\s[^>]*)?>)([\s\S]*?)<\/w:t>|<w:t(?:\s[^>]*)?\/>/g, () => {
+    const r = runs[k++];
+    return `<w:t xml:space="preserve">${esc(r?.text ?? "")}</w:t>`;
+  });
+}
+const paragraphs = /<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g;
+const safeParagraph = (p: string) => !/<w:txbxContent|<w:p[\s>][\s\S]*<w:p[\s>]/.test(p.slice(4));
+
+function docxParts(bytes: Uint8Array) {
+  let files: Record<string, Uint8Array>;
+  try { files = unzipSync(bytes); } catch { throw new Error("This isn't a Word file that opens (it may be an old .doc saved as .docx). Save it as .docx and upload it again."); }
+  const parts = Object.keys(files).filter(p => DOC_PARTS.test(p));
+  if (!parts.includes("word/document.xml")) throw new Error("This Word file has no document inside.");
+  return { files, parts };
+}
+
+function docxSpots(bytes: Uint8Array): Spot[] {
+  const { files, parts } = docxParts(bytes);
+  const out: Spot[] = [], seen = new Set<string>();
+  const add = (s: Spot) => { const k = s.kind + "|" + norm(s.label); if (!seen.has(k) && s.label.trim()) { seen.add(k); out.push(s); } };
+  for (const part of parts) {
+    const xml = strFromU8(files[part]);
+    for (const m of xml.matchAll(/<w:sdt>[\s\S]*?<\/w:sdt>/g)) {
+      const name = /<w:alias w:val="([^"]*)"/.exec(m[0])?.[1] ?? /<w:tag w:val="([^"]*)"/.exec(m[0])?.[1];
+      if (name) add({ label: unesc(name), kind: "control", where: part });
+    }
+    for (const p of xml.match(paragraphs) ?? []) {
+      const { text } = piecesOf(p);
+      for (const m of text.matchAll(PLACEHOLDER)) { const l = (m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5] ?? "").trim(); if (l && !/^\d+$/.test(l) && l.length <= 60) add({ label: l, kind: "placeholder", where: part }); }
+      for (const m of text.matchAll(/([^_.…:：\n]{2,60}?)\s*[:：]?\s*(?:_{3,}|\.{5,}|…{2,})/g)) add({ label: m[1].trim(), kind: "blank", where: part });
+    }
+    for (const row of xml.match(/<w:tr[\s>][\s\S]*?<\/w:tr>/g) ?? []) {
+      const cells = row.match(/<w:tc[\s>][\s\S]*?<\/w:tc>/g) ?? [];
+      cells.forEach((c, i) => {
+        const t = piecesOf(c).text.trim(), next = cells[i + 1];
+        if (t && t.length <= 60 && next && !piecesOf(next).text.replace(/[_\s]/g, "")) add({ label: t.replace(/[:：]\s*$/, ""), kind: "blank", where: part + " (table)" });
+      });
+    }
+  }
+  return out.slice(0, 200);
+}
+
+function fillDocx(bytes: Uint8Array, fields: FillIn[]): FillOut {
+  const { files, parts } = docxParts(bytes);
+  const want = new Map(fields.map(f => [norm(f.label), f]));
+  const done = new Map<string, string>();
+  const tick = (f: FillIn, where: string) => { if (!done.has(f.label)) done.set(f.label, where); };
+  for (const part of parts) {
+    let xml = strFromU8(files[part]);
+    // content controls named for the label
+    xml = xml.replace(/<w:sdt>[\s\S]*?<\/w:sdt>/g, sdt => {
+      const name = /<w:alias w:val="([^"]*)"/.exec(sdt)?.[1] ?? /<w:tag w:val="([^"]*)"/.exec(sdt)?.[1];
+      const f = name ? want.get(norm(unesc(name))) : undefined;
+      if (!f) return sdt;
+      tick(f, part);
+      return sdt.replace(/<w:showingPlcHdr\/>/g, "").replace(/<w:sdtContent>([\s\S]*?)<\/w:sdtContent>/, (_, inner: string) => {
+        let first = true;
+        return `<w:sdtContent>${inner.replace(/(<w:t(?:\s[^>]*)?>)([\s\S]*?)<\/w:t>/g, () => { const v = first ? esc(f.value) : ""; first = false; return `<w:t xml:space="preserve">${v}</w:t>`; })}</w:sdtContent>`;
+      });
+    });
+    // empty table cells beside a label
+    xml = xml.replace(/<w:tr[\s>][\s\S]*?<\/w:tr>/g, row => {
+      const cells = row.match(/<w:tc[\s>][\s\S]*?<\/w:tc>/g) ?? [];
+      let changed = false;
+      for (let i = 0; i < cells.length - 1; i++) {
+        const f = want.get(norm(piecesOf(cells[i]).text));
+        if (!f || done.has(f.label) || piecesOf(cells[i + 1]).text.replace(/[_\s]/g, "")) continue;
+        const target = cells[i + 1];
+        const filledCell = /<w:t(?:\s[^>]*)?>/.test(target)
+          ? (() => { let first = true; return target.replace(/(<w:t(?:\s[^>]*)?>)([\s\S]*?)<\/w:t>/g, () => { const v = first ? esc(f.value) : ""; first = false; return `<w:t xml:space="preserve">${v}</w:t>`; }); })()
+          : /<w:p\/>/.test(target) && !/<\/w:p>/.test(target)
+            ? target.replace(/<w:p\/>/, `<w:p><w:r><w:t xml:space="preserve">${esc(f.value)}</w:t></w:r></w:p>`)
+            : target.replace(/<\/w:p>/, `<w:r><w:t xml:space="preserve">${esc(f.value)}</w:t></w:r></w:p>`);
+        cells[i + 1] = filledCell; changed = true; tick(f, part + " (table)");
+      }
+      if (!changed) return row;
+      let k = 0;
+      return row.replace(/<w:tc[\s>][\s\S]*?<\/w:tc>/g, () => cells[k++]);
+    });
+    // placeholders, blanks after a label, and ☐ in front of a label, paragraph by paragraph
+    xml = xml.replace(paragraphs, p => {
+      if (!safeParagraph(p)) return p;
+      const { runs, text } = piecesOf(p);
+      if (!text) return p;
+      const edits: { start: number; end: number; value: string }[] = [];
+      for (const m of text.matchAll(PLACEHOLDER)) {
+        const f = want.get(norm(m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5] ?? ""));
+        if (f) { edits.push({ start: m.index!, end: m.index! + m[0].length, value: f.value }); tick(f, part); }
+      }
+      for (const [k, f] of want) {
+        if (!k) continue;
+        // the label as written (any case, spaces and a colon), then the blank after it
+        const label = f.label.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s*");
+        const re = new RegExp(`(${label})\\s*[:：]?\\s*(_{3,}|\\.{5,}|…{2,})`, "iu");
+        const m = re.exec(text);
+        if (m && !edits.some(e => e.start < m.index + m[0].length && m.index < e.end)) {
+          const at = m.index + m[0].length - m[2].length;
+          edits.push({ start: at, end: at + m[2].length, value: f.value }); tick(f, part);
+        }
+        const box = new RegExp(`[☐□]\\s*(${label})`, "iu").exec(text);
+        // a yes ticks it; a no is answered by leaving it as it is
+        if (box && YES.test(f.value.trim())) { edits.push({ start: box.index, end: box.index + 1, value: "☒" }); tick(f, part); }
+        else if (box && (NO.test(f.value.trim()) || !f.value.trim())) tick(f, part);
+      }
+      if (!edits.length) return p;
+      for (const e of edits.sort((x, y) => y.start - x.start)) splice(runs, e.start, e.end, e.value);
+      return writeBack(p, runs);
+    });
+    files[part] = strToU8(xml);
+  }
+  const filled = [...done].map(([label, where]) => ({ label, where }));
+  const missing = fields.filter(f => !done.has(f.label)).map(f => ({ label: f.label, why: "no placeholder, blank, table cell or content control with that label" }));
+  return { bytes: zipSync(files, { level: 6 }), mime: MIME.docx, filled, missing };
+}
+
+/* ------------------------------------------------------------------ Excel */
+
+const colNum = (c: string) => [...c].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+const colName = (n: number) => { let s = ""; for (; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s; return s; };
+const REF = /^(?:'?([^!']+)'?!)?\$?([A-Z]{1,3})\$?(\d{1,7})$/i;
+
+type Sheet = { name: string; path: string };
+function xlsxParts(bytes: Uint8Array) {
+  let files: Record<string, Uint8Array>;
+  try { files = unzipSync(bytes); } catch { throw new Error("This isn't an Excel file that opens (an old .xls?). Save it as .xlsx and upload it again."); }
+  const wb = files["xl/workbook.xml"] ? strFromU8(files["xl/workbook.xml"]) : "";
+  const rels = files["xl/_rels/workbook.xml.rels"] ? strFromU8(files["xl/_rels/workbook.xml.rels"]) : "";
+  const target = new Map([...rels.matchAll(/<Relationship\b[^>]*\bId="([^"]+)"[^>]*\bTarget="([^"]+)"/g)].map(m => [m[1], m[2]]));
+  const sheets: Sheet[] = [...wb.matchAll(/<sheet\b[^>]*\bname="([^"]*)"[^>]*\br:id="([^"]+)"/g)].map(m => {
+    const t = target.get(m[2]) ?? "";
+    return { name: unesc(m[1]), path: t.startsWith("/") ? t.slice(1) : "xl/" + t.replace(/^\.\//, "") };
+  }).filter(s => files[s.path]);
+  if (!sheets.length) throw new Error("This Excel file has no sheets inside.");
+  const shared = files["xl/sharedStrings.xml"] ? [...strFromU8(files["xl/sharedStrings.xml"]).matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => [...m[1].matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(t => unesc(t[1])).join("")) : [];
+  return { files, sheets, shared };
+}
+type Cell = { ref: string; col: number; row: number; text: string; formula: boolean; xml: string };
+function cellsOf(xml: string, shared: string[]): Cell[] {
+  return [...xml.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)].map(m => {
+    const ref = /\br="([A-Z]+)(\d+)"/.exec(m[1]);
+    if (!ref) return null;
+    const t = /\bt="([^"]+)"/.exec(m[1])?.[1], body = m[2] ?? "";
+    const v = /<v>([\s\S]*?)<\/v>/.exec(body)?.[1];
+    const text = t === "s" ? shared[Number(v)] ?? "" : t === "inlineStr" ? [...body.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(x => unesc(x[1])).join("") : v != null ? unesc(v) : "";
+    return { ref: ref[1] + ref[2], col: colNum(ref[1]), row: Number(ref[2]), text, formula: /<f[\s>/]/.test(body), xml: m[0] };
+  }).filter((c): c is Cell => !!c);
+}
+
+function xlsxSpots(bytes: Uint8Array): Spot[] {
+  const { files, sheets, shared } = xlsxParts(bytes);
+  const out: Spot[] = [];
+  for (const s of sheets) {
+    const cells = cellsOf(strFromU8(files[s.path]), shared);
+    const at = new Map(cells.map(c => [c.ref, c]));
+    for (const c of cells) {
+      if (!c.text.trim() || c.text.length > 60 || /^[\d.,\s$%-]+$/.test(c.text)) continue;
+      const right = at.get(colName(c.col + 1) + c.row), below = at.get(colName(c.col) + (c.row + 1));
+      const empty = (x?: Cell) => !x || (!x.text.trim() && !x.formula);
+      if (empty(right)) out.push({ label: c.text.trim().replace(/[:：]\s*$/, ""), kind: "cell", where: `${s.name}!${colName(c.col + 1)}${c.row}` });
+      else if (empty(below) && c.row === 1) out.push({ label: c.text.trim().replace(/[:：]\s*$/, ""), kind: "cell", where: `${s.name}!${colName(c.col)}${c.row + 1}` });
+      if (out.length >= 200) return out;
+    }
+  }
+  return out;
+}
+
+function fillXlsx(bytes: Uint8Array, fields: FillIn[]): FillOut {
+  const { files, sheets, shared } = xlsxParts(bytes);
+  const filled: FillOut["filled"] = [], missing: FillOut["missing"] = [];
+  const xmlOf = new Map(sheets.map(s => [s.path, strFromU8(files[s.path])]));
+  const write = (s: Sheet, ref: string, value: string) => {
+    let xml = xmlOf.get(s.path)!;
+    const m = /^([A-Z]+)(\d+)$/.exec(ref)!, col = colNum(m[1]), row = Number(m[2]);
+    const num = /^-?(0|[1-9]\d{0,8})(\.\d+)?$/.test(value.trim());   // a phone number, an ID or a zip code with a 0 stays text
+    const cellXml = (styleAttr: string) => num ? `<c r="${ref}"${styleAttr}><v>${value.trim()}</v></c>` : `<c r="${ref}"${styleAttr} t="inlineStr"><is><t xml:space="preserve">${esc(value)}</t></is></c>`;
+    const existing = new RegExp(`<c\\b[^>]*\\br="${ref}"[^>]*?(?:\\/>|>[\\s\\S]*?<\\/c>)`).exec(xml);
+    if (existing) {
+      if (/<f[\s>/]/.test(existing[0])) return "a formula is there";
+      const style = /\bs="(\d+)"/.exec(existing[0])?.[1];
+      xml = xml.slice(0, existing.index) + cellXml(style ? ` s="${style}"` : "") + xml.slice(existing.index + existing[0].length);
+    } else {
+      const rowRe = new RegExp(`<row\\b[^>]*\\br="${row}"[^>]*?(?:\\/>|>([\\s\\S]*?)<\\/row>)`);
+      const r = rowRe.exec(xml);
+      if (r) {
+        const open = r[0].replace(/\/>$/, ">").replace(/>[\s\S]*$/, ">"), body = r[1] ?? "";
+        const cells = [...body.matchAll(/<c\b[^>]*?\br="([A-Z]+)\d+"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g)];
+        const after = cells.find(c => colNum(c[1]) > col);
+        const nextBody = after ? body.slice(0, after.index) + cellXml("") + body.slice(after.index!) : body + cellXml("");
+        xml = xml.slice(0, r.index) + open + nextBody + "</row>" + xml.slice(r.index + r[0].length);
+      } else {
+        const rowXml = `<row r="${row}">${cellXml("")}</row>`;
+        if (/<sheetData\s*\/>/.test(xml)) xml = xml.replace(/<sheetData\s*\/>/, `<sheetData>${rowXml}</sheetData>`);
+        else {
+          const rows = [...xml.matchAll(/<row\b[^>]*\br="(\d+)"/g)];
+          const after = rows.find(x => Number(x[1]) > row);
+          const at = after ? after.index! : xml.indexOf("</sheetData>");
+          xml = xml.slice(0, at) + rowXml + xml.slice(at);
+        }
+      }
+    }
+    xmlOf.set(s.path, xml);
+    return "";
+  };
+  const labelled = (want: string) => sheets.some(s => cellsOf(xmlOf.get(s.path)!, shared).some(c => norm(c.text) === want));
+  for (const f of fields) {
+    const ref = labelled(norm(f.label)) ? null : REF.exec(f.label.trim());
+    let sheet: Sheet | undefined, target = "";
+    if (ref) {
+      sheet = ref[1] ? sheets.find(s => norm(s.name) === norm(ref[1])) : sheets[0];
+      if (!sheet) { missing.push({ label: f.label, why: `no sheet named ${ref[1]}` }); continue; }
+      target = ref[2].toUpperCase() + ref[3];
+    } else {
+      const want = norm(f.label);
+      for (const s of sheets) {
+        const cells = cellsOf(xmlOf.get(s.path)!, shared);
+        const at = new Map(cells.map(c => [c.ref, c]));
+        const label = cells.find(c => norm(c.text) === want);
+        if (!label) continue;
+        const right = colName(label.col + 1) + label.row, below = colName(label.col) + (label.row + 1);
+        const empty = (r: string) => { const c = at.get(r); return !c || (!c.text.trim() && !c.formula); };
+        // the cell to its right; under a header row (row 1), the cell below. Never a guess further away.
+        target = empty(right) ? right : label.row === 1 && empty(below) ? below : "";
+        sheet = s;
+        if (!target) missing.push({ label: f.label, why: at.get(right)?.formula ? `${s.name}!${right} holds a formula, never written over` : `${s.name}!${right} is already filled` });
+        break;
+      }
+      if (!sheet) { missing.push({ label: f.label, why: "no cell with that label" }); continue; }
+      if (!target) continue;
+    }
+    const why = write(sheet, target, f.value);
+    if (why) missing.push({ label: f.label, why: `${sheet.name}!${target}: ${why}` });
+    else filled.push({ label: f.label, where: `${sheet.name}!${target}` });
+  }
+  for (const [path, xml] of xmlOf) files[path] = strToU8(xml);
+  // values typed in mean Excel recalculates on open; the old order of calculation would point at cells that changed
+  if (filled.length && files["xl/calcChain.xml"]) {
+    delete files["xl/calcChain.xml"];
+    for (const k of ["[Content_Types].xml", "xl/_rels/workbook.xml.rels"]) if (files[k]) files[k] = strToU8(strFromU8(files[k]).replace(/<(Override|Relationship)\b[^>]*calcChain[^>]*\/>/g, ""));
+  }
+  return { bytes: zipSync(files, { level: 6 }), mime: MIME.xlsx, filled, missing };
+}
+
+/** The copy's name: the original's, marked filled, never the original's own. */
+export const filledName = (name: string, want?: string) => {
+  const e = ext(name), base = (want || name.replace(/\.[^.]+$/, "") + " (filled)").replace(new RegExp(`\\.${e}$`, "i"), "").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 120);
+  return `${base}.${e}`;
+};
