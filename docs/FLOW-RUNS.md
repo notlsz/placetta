@@ -33,6 +33,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   protection system permit. The walk prints the full list (20). Done: California retail furniture dealer's license
   (2026-12-03, every two years, `renewsProof` on the form).
 - The bakery plan in San Gabriel has 2 licences not verified at their source.
+- San Gabriel's business licence renews by the calendar year: Municipal Code § 110.07(A), "the license shall expire
+  on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
+  The city's code is on codelibrary.amlegal.com (sangabriel); its overview page sits behind a bot check in a browser,
+  but WebFetch reads a section's own page. Find § 110.07's page there, quote it, and add `renewsProof` to sgb-license.
 - Pages that answer "not found" and are carried on their last-seen day: each one moved or was taken down, and is to be
   found at its new address before the day runs out. Thailand's VAT page (rd.go.th/english/6043.html, its whole
   English section answered "404" on 2026-12-03, last seen 2026-12-01). Answering 404 since 2026-12-01 and last seen

@@ -1946,3 +1946,20 @@ Schedule II, effective Aug 15, 2026, and OC Environmental Health's FY 2025-26 fo
 
 A card the owner sets aside is kept as not sent (`setAside`, marked `withdrawn` by "you"). `dropApproval` alone put
 approved and declined cards in the same place, so a declined filing read as filed and a declined lead as contacted.
+
+## 2026-12-04: links a thumb could hardly hit, and a fix that would have moved them
+
+**What happened.** On an iPhone-sized screen the text links in the app took a tap only on their own line: 19 to 24px
+tall, against Apple's 44. Work's four links sat 21px apart and Home's two status lines 25px apart, so even a larger
+target would have been shared with the next one. The first fix (12px of padding given back with a negative margin)
+reported 44px boxes, but it needed `!important` to reach links whose own rules set padding, and that also overrode
+the margins some of them set (Leads' "Find ten more", Home's estimate), moving them.
+
+**Why.** A tap target was measured by its box, and a box is not what a thumb hits: what is under the finger at each
+edge is. Nothing tapped the edges, nothing compared the page before and after, and the checks ran on a desktop
+pointer, where rules for a thumb don't apply.
+
+**Rule.** A tap target is measured by tapping: the four edges of the 44px square centred on it must land on it, and
+two targets closer than 44px share one. Growing a target never changes its box: an empty layer is drawn over it
+(`src/fine.css`, touch screens only). Phone widths are checked as touch screens (`scripts/fit-check.mjs --touch`),
+and `scripts/hit-check.mjs --before` compares every element's place with the build before.

@@ -12,6 +12,7 @@
      node scripts/fit-check.mjs --url http://localhost:4920/app/ --signin --out /tmp/fit-out-cloud
 
    Options: --widths 375,414,768,1024,1280  --height 800  --only <name substring>  --shots-all (screenshot every state)
+            --touch (widths under 1024 as touch screens, as a phone opens them)
             --scrollbars (show classic scrollbars, which headless Chromium hides)
    Playwright: set PLAYWRIGHT to its index.mjs if `import("playwright")` can't find it.
 
@@ -57,6 +58,10 @@ const flag = k => args.includes("--" + k);
 const URL_ = opt("url", "http://localhost:4920/app/").replace(/\/?$/, "/");
 const ALIGN = flag("align");
 const OUT = opt("out", ALIGN ? "align-out" : "fit-out");
+/* --touch: phone and tablet widths (under 1024) as touch screens, the way a phone opens them: (pointer: coarse) holds,
+   so the rules made for a thumb (src/fine.css, the 44px tap layer and rows) are the ones measured. */
+const TOUCH = flag("touch");
+const touchAt = W => TOUCH && W < 1024 ? { hasTouch: true, isMobile: true } : {};
 const WIDTHS = opt("widths", ALIGN ? "375,414,768,1280,1440" : "375,414,768,1024,1280").split(",").map(Number);
 const HEIGHT = Number(opt("height", "800"));
 const ONLY = opt("only", "");
@@ -782,7 +787,7 @@ async function toPlan(p, re) {
 
 /** Signed out (with --signin): the sign-in screens and onboarding, step by step, in a fresh browser. */
 async function gate(W) {
-  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce" });
+  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...touchAt(W) });
   await spa(ctx);
   const p = await ctx.newPage(); p.setDefaultTimeout(6000);
   const steps = [
@@ -810,7 +815,7 @@ async function gate(W) {
 
 for (const W of WIDTHS) {
   if (SIGNIN) await gate(W);
-  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...(storage ? { storageState: storage } : {}) });
+  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...touchAt(W), ...(storage ? { storageState: storage } : {}) });
   await spa(ctx);
   const p = await ctx.newPage();
   p.setDefaultTimeout(6000);

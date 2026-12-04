@@ -458,14 +458,17 @@ async function sendMail(to: string[], subject: string, text: string, html: strin
 
 /** The owner's one morning email: what needs them first, then good news, nothing they can't act on (quiet.ts decides
  *  what's in it). No list markers: each item is its own short block. */
-export function digest(business: string, items: Update[]) {
-  const link = APP ? `${APP}/app/` : "";
+export function digest(business: string, items: Update[], ws?: string) {
   const needs = items.filter((u) => !goodNews(u)), good = items.filter(goodNews);
+  // something waits on them: straight to Updates, where each has its one tap (src/pages.tsx NeedsNow), in their workspace
+  const q = ws ? `?ws=${encodeURIComponent(ws)}` : "";
+  const link = !APP ? "" : needs.length ? `${APP}/app/odelia/updates${q}` : `${APP}/app/${q}`;
+  const cta = needs.length ? "Open Updates" : "Open Placetta";
   const n = needs.length;
   const head = n ? `${n} thing${n === 1 ? "" : "s"} for you` : `Good news`;
   const headZh = n ? `${n} 件事需要您` : "好消息";
   const line = (u: Update, lang: "en" | "zh") => `${u.title[lang]}${u.body ? (lang === "en" ? `. ${u.body.en}` : `。${u.body.zh}`) : ""}`;
-  const text = `${business}: ${head}\n\n${[...needs, ...good].map((u) => line(u, "en")).join("\n\n")}\n\n${headZh}\n\n${[...needs, ...good].map((u) => line(u, "zh")).join("\n\n")}${link ? `\n\nOpen Placetta: ${link}` : ""}\n`;
+  const text = `${business}: ${head}\n\n${[...needs, ...good].map((u) => line(u, "en")).join("\n\n")}\n\n${headZh}\n\n${[...needs, ...good].map((u) => line(u, "zh")).join("\n\n")}${link ? `\n\n${needs.length ? "Approve, skip or answer each in one tap" : "Open Placetta"}: ${link}` : ""}\n`;
   const block = (u: Update, lang: "en" | "zh") => `<div style="margin:0 0 12px;padding:12px 14px;background:#F5F7FA;border-radius:12px"><b>${esc(u.title[lang])}</b>${u.body ? `<br><span style="color:#5B6470">${esc(u.body[lang])}</span>` : ""}</div>`;
   const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:520px;margin:0 auto;padding:28px 22px;color:#0E1116">
 <p style="font-size:13px;color:#5B6470;margin:0 0 6px">Placetta</p>
@@ -473,7 +476,7 @@ export function digest(business: string, items: Update[]) {
 <div style="font-size:14px;line-height:1.5;margin:0 0 18px">${[...needs, ...good].map((u) => block(u, "en")).join("")}</div>
 <p style="font-size:15px;margin:0 0 10px">${esc(headZh)}</p>
 <div style="font-size:14px;line-height:1.5;margin:0 0 22px">${[...needs, ...good].map((u) => block(u, "zh")).join("")}</div>
-${link ? `<p><a href="${esc(link)}" style="display:inline-block;background:#0E1116;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;font-size:14px">Open Placetta</a></p>` : ""}
+${link ? `<p><a href="${esc(link)}" style="display:inline-block;background:#0E1116;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;font-size:14px">${cta}</a></p>` : ""}
 <p style="font-size:12px;color:#98A0AB;margin:22px 0 0">Odelia handles the rest and keeps it in your timeline. Nothing is filed, paid or sent without your approval.</p></div>`;
   return { subject: `${business}: ${head}`, text, html };
 }
@@ -972,7 +975,7 @@ Deno.serve(async (req) => {
         lists.set(key, l);
       }
       for (const l of lists.values()) {
-        const m = digest(names.get(ws) ?? "Your business", l.items.slice(0, 20));
+        const m = digest(names.get(ws) ?? "Your business", l.items.slice(0, 20), ws);
         if (await sendMail(l.emails, m.subject, m.text, m.html)) emailed++;
       }
     }

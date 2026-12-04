@@ -30,3 +30,10 @@ Deno.test("the morning email: what needs them first, then good news, no list mar
   assert(goodNews(u("filing:f1:accepted:2026-11-03")) && !goodNews(u("pay:f2")));
   assert(digest("Lucky Leaf Tea", [u("license:f1")] as never).subject === "Lucky Leaf Tea: Good news");
 });
+
+Deno.test("the morning email takes them straight to where each thing is answered", () => {
+  const m = digest("Lucky Leaf Tea", [u("needs:0123456789abcdef")] as never, "ws-1");
+  assert(/\/app\/odelia\/updates\?ws=ws-1/.test(m.html) && />Open Updates</.test(m.html) && /in one tap: .*\/app\/odelia\/updates\?ws=ws-1/.test(m.text), m.text);
+  const g = digest("Lucky Leaf Tea", [u("license:f1")] as never, "ws-1");
+  assert(/\/app\/\?ws=ws-1/.test(g.html) && />Open Placetta</.test(g.html), "good news alone opens the app");
+});

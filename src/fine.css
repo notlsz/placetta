@@ -464,3 +464,24 @@ dl.hq-tot small::before { content: "("; } dl.hq-tot small::after { content: ")";
 /* sign-up's last screen: the answers already here, shown beside the one still asked (src/cloud/MoreStep.tsx) */
 .onb-have { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 13.5px; line-height: 20px; color: var(--ink2); }
 .onb-have .chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; max-width: 100%; padding: 0 12px; overflow: hidden; font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Phones, Dec 4 (the founder: every part at 9.5 next to Dots, Grok Bot, Instinct and Muse). Measured on an iPhone 13
+   viewport: text links were 19 to 24px tall to a thumb, and the meta lines under updates 12px. A link keeps its look
+   and its place: nothing about its box changes. An empty layer over it takes the tap, at least 44 by 44px (Apple's
+   minimum) and centred on it, so a link already that size gets nothing. Padding and a negative margin were tried
+   first and moved links whose own rules set a margin (Leads, Home's estimate), so the layer is drawn instead; the
+   position is at no weight (:where) so a link placed by its own rule (the sticky copy link) keeps it.
+   scripts/hit-check.mjs measures it by tapping the edges, and that nothing on the page moved. Meta text is 13px. */
+@media (pointer: coarse) {
+  :where(main) :where(button.lnk, a.lnk) { position: relative; }
+  main button.lnk::after, main a.lnk::after { content: ""; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
+  /* Two places stack targets closer than that, so a thumb's square is shared: Work's four links (21px apart, one per
+     line on a phone) and Home's two status lines (the permit that came in, what she's working on: 25px apart). Each
+     is a 44px row there. */
+  .wk-trust { row-gap: 0; }
+  .wk-trust .lnk { min-height: 44px; }
+  .page.home.simple-home > .win, .page.home.simple-home > .hm-now { min-height: 44px; align-items: center; }
+}
+@media (max-width: 700px) {
+  .upd-m { font-size: 13px; }
+}
