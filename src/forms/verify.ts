@@ -286,4 +286,5 @@ export const VERIFY_BLOCKED: Record<string, string> = {
   "ng-nafdac": "nafdac.gov.ng's page carries no sentence stating the registration",
   "za-cipc": "cipc.co.za's pages carry menus only",
   "ma-dgi": "tax.gov.ma's pages carry no sentence stating the registration",
+  "uscis-i129": "uscis.gov answered 403 (Access Denied) on 2026-12-03; the form opens from USCIS's own PDF and no fee is stated",
 };

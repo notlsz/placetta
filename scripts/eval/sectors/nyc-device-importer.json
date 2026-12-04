@@ -173,7 +173,7 @@
    "key": "us-device-importer-address",
    "match": "\\bus-device-importer-address\\b",
    "source": "https://www.fda.gov/medical-devices/device-registration-and-listing/who-must-register-list-and-pay-fee",
-   "quote": "The initial importer must have a physical address in the United States staffed by individuals responsible for ensuring the compliance of imported devices",
+   "quote": "The initial importer must be a company or individual in the U.S.",
    "read": "2026-10-23",
    "required": true
   }
