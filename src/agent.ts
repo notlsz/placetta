@@ -1,4 +1,5 @@
 import type { OrbState } from "thinking-orbs";
+import { asksFromApps } from "./askParse";
 import { nextAction, progress, reconcile } from "./jobs";
 import { B, MATCH_FREMONT, MATCH_SJ, SRC, genericMatch, same, type Application, type Approval, type Bi, type Doc, type Fact, type Workspace } from "./model";
 import { fmtDay, inDays, money, nowIso } from "./time";
@@ -443,19 +444,10 @@ function fillForm(ctx: Context, text: string): Plan {
   const a = appNamed(ctx, text);
   if (!a) return FALLBACK();
   const filled = a.fields.filter(f => String(f.value ?? "").trim()).length, total = a.fields.length;
-  const need = a.checklist.filter(c => c.state === "missing" && !c.dep);
   const askUpload = ctx.current.approvals.find(x => x.kind === "upload" && x.app === a.id);
-  // what only the owner can give, as fields under the answer (src/AskFields.tsx), as the live agent's ask_owner does:
-  // the form's empty lines, then the documents to upload
-  const blank = a.fields.filter(f => !String(f.value ?? "").trim()).slice(0, 6);
-  const asks: Ask[] = [
-    ...blank.map((f, i): Ask => {
-      // the kind from the line's own words, after any "Section:" prefix: a date, a yes or no, a count, else text
-      const l = f.label[ctx.lang], q = l.replace(/^[^:：]{1,24}[:：]\s*/, "");
-      return { id: `f${i + 1}`, label: l, kind: /\bdate\b|日期/i.test(q) ? "date" : /^(is|are|has|have|will|does|do)\b|^是否/i.test(q) ? "yesno" : /^(number of|how many)\b|^(人数|数量)/i.test(q) ? "number" : "text" };
-    }),
-    ...need.slice(0, 4).map((c, i): Ask => ({ id: `u${i + 1}`, label: c.label[ctx.lang], kind: "file", app: a.id, item: c.id })),
-  ];
+  // what only the owner can give, as fields under the answer (src/AskFields.tsx): the form's empty lines, then the
+  // documents to upload, the same fields a live run puts up when it ends without asking (src/askParse.ts)
+  const asks: Ask[] = asksFromApps(ctx.current, [a.id], ctx.lang);
   const n = asks.length;
   return {
     steps: [S("shaping", `Filling the ${a.name.en.toLowerCase()} from your business facts`, `根据企业资料填写${a.name.zh}`), S("solving", "Checking every line against the agency's form", "对照机构表格逐行核对")],
