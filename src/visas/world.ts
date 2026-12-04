@@ -92,6 +92,8 @@ const SO_SERVICES = "https://www.immigration.gov.so/services";
 const NR_VISA = "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx";
 const TO_MFA = "https://www.gov.to/ministry-of-foreign-affairs/";
 const CG_VISA = "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo";
+const GD_LIST = "https://gndembassyprc.mofa.gov.gd/wp-content/uploads/2023/08/Visa-Requirements-for-Grenada-final-UPDATED-February-2021-Approved1.pdf";
+const GD_WHO = "https://gndembassyprc.mofa.gov.gd/who-needs-a-visa/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -728,6 +730,13 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("Apply at the nearest embassy or consulate.", "向最近的使领馆申请。", "Vous pouvez demander un visa touristique ou un visa d'affaires auprès de l'ambassade ou du consulat congolais le plus proche.", CG_VISA),
       more("Documents.", "所需文件。", "Les documents nécessaires pour la demande de visa incluent généralement un passeport valide, une photo d'identité, une lettre d'invitation et une preuve de réservation d'hôtel ou de logement.", CG_VISA),
       more("Yellow fever vaccination recommended.", "建议接种黄热病疫苗。", "Il est recommandé de se faire vacciner contre la fièvre jaune et de se munir d'un carnet de vaccination avant de voyager en République du Congo.", CG_VISA)] }),
+  visit({ id: "gd-cn-visa-free", cn: true, country: "GD", short: "Visa-free for 30 days", name: ["Visa-free entry to Grenada for Chinese citizens", "中国公民免签入境格林纳达"],
+    who: ["Chinese citizens visiting Grenada for up to 30 days.", "赴格林纳达停留不超过 30 天的中国公民。"],
+    employer: ["Longer stays, work or study need the matching visa; cruise passengers of any nationality staying under 24 hours need no visa. The list is the Grenada embassy in Beijing's, last updated February 2021.", "更长停留、工作或学习须办理相应签证；任何国籍的邮轮乘客停留不足 24 小时无需签证。名单来自格林纳达驻华大使馆，最后更新于 2021 年 2 月。"],
+    agency: ["Ministry of Foreign Affairs of Grenada (Embassy in Beijing)", "格林纳达外交部（驻华大使馆）"], url: GD_WHO,
+    proof: { quote: "China No Visa required (30 days)", read: GD_LIST },
+    more: [more("The list was last updated in February 2021.", "名单最后更新于 2021 年 2 月。", "UPDATED FEBRUARY 2021", GD_LIST),
+      more("Cruise passengers under 24 hours need no visa.", "邮轮乘客停留不足 24 小时无需签证。", "Cruise ship passengers of any nationality who intend to remain on the island of Grenada for less than twenty–four (24) hours do not require a visa to enter Grenada.", GD_WHO)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
