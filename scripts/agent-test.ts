@@ -3668,6 +3668,28 @@ console.log("\n# A run never ends on no words, whatever stopped the turn (LESSON
   }
 }
 
+console.log("\n# The start lane: a typed line that says what a pick says, with no model call (src/start.ts, typedStart)");
+{
+  // 2026-12-04: in production a task's first words came at 13.8 seconds. "I want an H-1B visa" by WhatsApp, text or
+  // email now makes the same application a pick on Home makes, before any model call.
+  const never = [() => { throw new Error("the model was called"); }];
+  const drafts: string[] = [];
+  const r = await agent({ ws: workspace(), prompt: "I want an H-1B visa", script: never, instant: true, draft: t => drafts.push(t) });
+  const made = r.w.apps.find(a => a.official === "uscis-i129");
+  ok(r.bodies.length === 0 && r.state.instant === true && r.state.rounds === 0, "a typed visa request makes no model call", [r.bodies.length, r.state.rounds]);
+  ok(!!made && made.fields.length >= 60, "and Form I-129 is in the workspace with its lines", made?.fields.length);
+  ok(/Form I-129/.test(textOf(r)) && /Nothing is filed until you approve/.test(textOf(r)) && /outside the US/.test(textOf(r)) && !/\[object/.test(textOf(r)), "the reply names the form, what was assumed, and that nothing is filed", textOf(r));
+  ok(drafts.length === 1 && drafts[0] === textOf(r), "the same words go to the draft the app shows");
+  // a plain trademark line takes the same lane, and says what it assumed
+  const tm = await agent({ ws: workspace(), prompt: "Trademark Moonleaf Tea", script: never, instant: true });
+  const mk = tm.w.apps.find(a => a.official === "uspto-tm");
+  ok(tm.bodies.length === 0 && mk?.fields.find(f => f.id === "tm-mark")?.value === "Moonleaf Tea", "a typed trademark makes no model call and the mark is the one typed", [tm.bodies.length, mk?.fields.find(f => f.id === "tm-mark")?.value]);
+  ok(/words alone/.test(textOf(tm)) && /Nothing is filed until you approve/.test(textOf(tm)), "and the reply says it took the words alone", textOf(tm));
+  // a question or a condition is still the model's
+  const q = await agent({ ws: workspace(), prompt: "Can I get an H-1B if my degree is foreign?", script: [() => say("That depends on a credential evaluation.")], instant: true });
+  ok(q.bodies.length === 1 && !q.w.apps.some(a => a.official === "uscis-i129"), "a question about a visa goes to the model and starts nothing");
+}
+
 console.log("\n# The instant lane: the library's own answer, with no model call (src/instantLane.ts)");
 {
   // a model that must never be called

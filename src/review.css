@@ -10,22 +10,11 @@
 .rv-peek { --rv-warm: #8A5A0E; --rv-red: #B23F33; }
 :root[data-theme="dark"] .rv, :root[data-theme="dark"] .rv-peek { --rv-warm: var(--warm); --rv-red: #F0948A; }
 
-/* the summary: what needs attention, how far along, and the status filters */
-.rv-sum { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: 18px; background: var(--mist); }
-.rv-sum-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
-.rv-sum-h > b { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; }
-.rv-sum-p { display: inline-flex; align-items: center; gap: 10px; min-width: 0; font-size: 13px; color: var(--ink2); }
-.rv-sum-p small { font-size: 13px; }
-.rv-sum-p .rv-prog { width: 140px; }
+/* only the loading shape keeps this: one row where the chips will be */
+.rv-sum { display: flex; align-items: center; gap: 12px; height: 32px; }
 .rv-ok { color: var(--blue-deep); }
 .rv-need { display: inline-flex; align-items: center; gap: 5px; color: var(--rv-warm); font-weight: 600; }
 .rv-need svg { flex: none; }
-button.rv-need.big { gap: 7px; height: 34px; margin: -4px 0 -4px -10px; padding: 0 12px 0 10px; border-radius: 12px; font-size: 15px; transition: background .15s; }
-button.rv-need.big b { font-weight: 600; }
-button.rv-need.big:hover { background: var(--warm-soft); }
-button.rv-need.big[aria-pressed="true"] { background: var(--warm-soft); box-shadow: inset 0 0 0 1.5px var(--rv-warm); }
-button.rv-need.big:focus-visible { outline: 2px solid var(--blue-ink); outline-offset: 2px; }
-.rv-need-go { font-size: 12.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(138, 90, 14, .4); }
 .rv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .rv-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .08); font-size: 13px; color: var(--ink2); white-space: nowrap; transition: box-shadow .15s, background .15s, color .15s; }
 .rv-chip svg { flex: none; width: 14px; height: 14px; }
@@ -47,12 +36,29 @@ button.rv-need.big:focus-visible { outline: 2px solid var(--blue-ink); outline-o
 .rv-prog .p-moving { background: var(--blue); }
 .rv-prog .p-attn { background: var(--warm); }
 
-.rv-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.rv-filters, .rv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-.rv-tools { margin-left: auto; }
-.rv-filters .seg, .rv-tools .seg { margin: 0; }
+/* one row, one filter (Dec 4): the status chips and the one button that holds sort, narrowing, density and export */
+.rv-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 12px; min-width: 0; }
+.rv-top .rv-chips { flex: 1 1 auto; min-width: 0; align-items: center; }
+.rv-top .rv-ftog { flex: none; }
+.rv-top .rv-ok { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 6px; font-size: 13px; font-weight: 500; }
+.rv-chip.s-attention svg { color: var(--rv-warm); }
+.rv-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.rv-filters .seg { margin: 0; }
 .rv-filters .sel { max-width: 240px; }
-.rv-tools .sbtn svg { flex: none; }
+.rv-filters .rv-csv { margin-left: auto; }
+.rv-ftog b, .rv-csv b { font-weight: inherit; }
+.rv-filters .rv-csv b { display: none; }
+.rv-filters .rv-csv { padding: 0 11px; }
+.rv-dense[aria-pressed="true"] { background: rgba(var(--e), .07); box-shadow: none; }
+@media (max-width: 900px) {
+  .rv-ftog b { display: none; }
+  .rv-ftog { padding: 0 11px; }
+  .rv-filters .rv-dense { display: none; }
+  .rv-top { align-items: center; }
+  .rv-top .rv-chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: -3px; padding: 3px; }
+  .rv-top .rv-chips::-webkit-scrollbar { display: none; }
+}
+.rv-filters .rv-csv svg { flex: none; }
 
 /* picked cells: the bar stays in view while the page scrolls */
 .rv-bulk { position: sticky; top: 8px; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px 10px 16px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1.5px var(--blue), 0 10px 28px -14px rgba(var(--e), .35); }
@@ -193,16 +199,13 @@ button.rv-need.big:focus-visible { outline: 2px solid var(--blue-ink); outline-o
 
 .rv-ftog > span { margin-left: 2px; padding: 0 6px; border-radius: 99px; background: var(--card); font-size: 11.5px; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {
-  .rv-sum { padding: 14px; }
-  .rv-sum-p .rv-prog { width: 80px; }
   .rv-chip { height: 30px; padding: 0 10px; font-size: 12.5px; }
-  .rv-bar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
-  .rv-tools { flex-wrap: nowrap; justify-content: flex-end; }
-  .rv-tools .sel { flex: 1 1 auto; min-width: 0; max-width: none; }
-  .rv-filters { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .rv-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .rv-filters .sel { width: 100%; max-width: none; }
   .rv-filters .seg { grid-column: 1 / -1; display: flex; }
   .rv-filters .seg button { flex: 1; justify-content: center; }
+  .rv-filters .rv-csv { grid-column: 1 / -1; margin-left: 0; justify-content: center; }
+  .rv-filters .rv-csv b { display: inline; }
   .rv-bulk { top: 4px; padding: 10px 12px; }
   .rv-bulk > .lnk { margin-left: 0; }
   .rv-skel-t > div { grid-template-columns: 1fr 1fr; }
@@ -280,8 +283,6 @@ button.rv-need.big:focus-visible { outline: 2px solid var(--blue-ink); outline-o
 .c-team svg { width: 12px; height: 12px; flex: none; color: var(--ink3); }
 
 /* ------------------------------ headquarters ------------------------------ */
-.hq-views { margin: 0 0 18px; }
-.ph p.hq-sample { margin-top: 10px; font-size: 13.5px; color: var(--blue-ink); }
 .hq-for { margin: 0 0 30px; }
 .hq-notes .row { padding: 0; }
 .hq-note { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: start; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 12px; text-align: left; }

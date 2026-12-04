@@ -1,0 +1,57 @@
+// Where the online visa applications go (src/forms/visaPortals.ts): each portal host is the one the government's own
+// page names or links, read on 2026-12-04 (the page is `source`). The worker opens only these hosts.
+//
+// Every one of these is the applicant's own application, with a declaration about themselves and a passport number
+// Placetta never holds. Odelia files it on the portal after the approval; the worker's own guards hand the live page
+// back at the three steps that stay a person's (worker/filer/src/guards.ts and run.ts handBack): the passport number
+// ("By hand" on the form), any declaration, certification or terms (OPT_DENY: never answered by the model), and the
+// fee, paid on the portal. The approval card says "You pay the agency's fee on its site" (filingRoutes steps).
+// None of these portals' pages says whether someone else may submit for the applicant (onBehalf "unstated"), and the
+// pages past each start page weren't walked: so each is notReady, as the GOV.UK services are (M5). The approval card
+// says the applicant submits it on the portal from Odelia's prepared answers. To switch one on: a dry run of the
+// portal worker (FILER_DRY_RUN) walks it to the review page, the on-behalf rule is read, notReady comes off, and its
+// id goes in FILER_AGENCIES. Until then nothing is submitted for anyone.
+import type { Dest } from "../destinations.ts";
+
+const READ = "2026-12-04";
+const WALK = "The portal's pages past its start page and its rule on applying for someone else weren't seen yet; a dry run walks it before automatic filing is switched on. The passport number, the declaration and the fee stay the applicant's.";
+const base = { signature: "typed" as const, payment: "portal" as const, onBehalf: "unstated" as const, notReady: WALK, checked: READ };
+
+export const VISA_DEST: Record<string, Dest> = {
+  // "Vietnam E-visa is valid for maximum of 90 days, single or multiple entry." (the portal's own home page)
+  "visa-vn-evisa": { ...base, portal: "evisa.xuatnhapcanh.gov.vn", portalUrl: "https://evisa.xuatnhapcanh.gov.vn/en_US/web/guest/trang-chu-ttdt", account: "unknown",
+    source: "https://evisa.xuatnhapcanh.gov.vn/en_US/web/guest/trang-chu-ttdt" },
+  // the e-VOA page is on the portal itself
+  "visa-id-visitor-voa": { ...base, portal: "evisa.imigrasi.go.id", portalUrl: "https://evisa.imigrasi.go.id/", account: "individual",
+    source: "https://evisa.imigrasi.go.id/front/info/evoa" },
+  // "Apply for an e-Visa at evisa.gov.kh" (Cambodia's embassy in Berlin)
+  "visa-kh-evisa": { ...base, portal: "www.evisa.gov.kh", alsoOn: ["evisa.gov.kh"], portalUrl: "https://www.evisa.gov.kh/", account: "unknown",
+    source: "https://recberlin.mfaic.gov.kh/en-us/cambodias-e-visa" },
+  // "obtain their e-Visas online (www.evisa.gov.tr)" (the foreign ministry)
+  "visa-tr-evisa": { ...base, portal: "www.evisa.gov.tr", portalUrl: "https://www.evisa.gov.tr/en/", account: "unknown",
+    source: "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa" },
+  // "generally must first obtain an e-Visa via the Egypt e-Visa Portal" (the portal's FAQ)
+  "visa-eg-evisa": { ...base, portal: "www.visa2egypt.gov.eg", portalUrl: "https://www.visa2egypt.gov.eg/eVisa/", account: "individual",
+    source: "https://www.visa2egypt.gov.eg/eVisa/FAQ" },
+  "visa-ke-eta": { ...base, portal: "www.etakenya.go.ke", alsoOn: ["etakenya.go.ke"], portalUrl: "https://www.etakenya.go.ke/en", account: "unknown",
+    source: "https://etakenya.go.ke/how-to-apply" },
+  "visa-lk-visa-free": { ...base, portal: "www.eta.gov.lk", portalUrl: "https://www.eta.gov.lk/slvisa/", account: "unknown",
+    source: "https://www.eta.gov.lk/slvisa/" },
+  "visa-ph-9a": { ...base, portal: "evisa.gov.ph", portalUrl: "https://evisa.gov.ph/", account: "individual",
+    source: "https://evisa.gov.ph/page/policy" },
+  "visa-la-evisa": { ...base, portal: "laoevisa.gov.la", alsoOn: ["cn.laoevisa.gov.la"], portalUrl: "https://laoevisa.gov.la/", account: "unknown",
+    source: "https://cn.laoevisa.gov.la/faq" },
+  "visa-pk-business-voa": { ...base, portal: "visa.nadra.gov.pk", portalUrl: "https://visa.nadra.gov.pk/", account: "individual",
+    source: "https://visa.nadra.gov.pk/" },
+  // "applying online through Tanzania Immigration Services official website (www.immigration.go.tz)" (its visa guideline)
+  "visa-tz-visa": { ...base, portal: "www.immigration.go.tz", portalUrl: "https://www.immigration.go.tz/", account: "unknown",
+    source: "https://www.immigration.go.tz/documents/Visa-guideline.pdf" },
+  // the tourist visa page links "https://www.visas.immigration.go.ug/#/apply"
+  "visa-ug-tourist": { ...base, portal: "www.visas.immigration.go.ug", portalUrl: "https://www.visas.immigration.go.ug/#/apply", account: "unknown",
+    source: "https://www.immigration.go.ug/services/tourist-visa" },
+  // "Please click https://seychelles.govtas.com/ to complete your immigration forms" (Immigration and Civil Status)
+  "visa-sc-visitor-permit": { ...base, portal: "seychelles.govtas.com", portalUrl: "https://seychelles.govtas.com/", noLogin: true,
+    source: "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles" },
+  "visa-in-evisa": { ...base, portal: "indianvisaonline.gov.in", portalUrl: "https://indianvisaonline.gov.in/evisa/tvoa.html", account: "unknown",
+    source: "https://indianvisaonline.gov.in/evisa/tvoa.html" },
+};

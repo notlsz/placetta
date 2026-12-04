@@ -92,7 +92,10 @@ export function ideas(w: Workspace, today: string, o: { unpublished?: number } =
       title: B(`I can get the ${n === 1 ? "agency fee" : `${n} agency fees`} that aren't published`, `我可以问清 ${n} 项未公布的机构费用`),
       why: B(`The agencies don't publish ${n === 1 ? "it" : "them"}, so your cost to open leaves ${n === 1 ? "it" : "them"} out. I'll ask each agency and add what they say.`,
         `机构没有公布这些费用，开业成本暂未计入。我会逐一询问机构并补上。`),
-      ask: B(`Ask each agency for the fees they don't publish, and add them to the cost to open.`, `向各机构询问未公布的费用，并计入开业成本。`),
+      // she reads first and asks second: a fee the agency's own schedule states needs no message, so no approval and
+      // no wait (two fee questions sat 22 days for a tap, Dec 4). Only what no page states becomes a draft.
+      ask: B(`Get the agency fees that are missing from the cost to open. First read each agency's own fee schedule and add any fee it states, with the page. Only for a fee no page states, draft one short question to that agency for my approval.`,
+        `补齐开业成本中缺少的机构费用。先阅读各机构自己的收费标准，把其中写明的费用连同出处页面一并补上。只有页面上查不到的费用，才起草一条简短的询问消息，等我批准。`),
     });
   }
 

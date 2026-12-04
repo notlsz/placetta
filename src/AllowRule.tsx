@@ -1,7 +1,7 @@
 import { useState, type MutableRefObject } from "react";
 import { useApp } from "./ctx";
 import { addRule, permissionOptions, secondStep } from "./autonomy";
-import { audit, dropApproval } from "./core";
+import { audit, setAside } from "./core";
 import { B, same } from "./bi";
 import type { Approval } from "./model";
 import { HOLD_MINUTES } from "./hold";
@@ -24,7 +24,7 @@ export function AllowRule({ a, commit, onClose }: { a: Approval; commit: Mutable
     editWs(w => {
       let x = w;
       for (const o of nevers) x = addRule({ kind: "deny", action: o.action, target: o.deny.target }, cloud?.email)(x);
-      return audit("you", B("Set it aside and said never again", "搁置并设为“绝不”"), a.title, same(nevers.map(o => o.deny.label.en).join("; ")))(dropApproval(a.id)(x));
+      return audit("you", B("Set it aside and said never again", "搁置并设为“绝不”"), a.title, same(nevers.map(o => o.deny.label.en).join("; ")))(setAside(a.id, B("You set it aside", "您已搁置"))(x));
     });
     onClose?.();
   };

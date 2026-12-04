@@ -34,7 +34,7 @@ export function FilledCard({ n }: { n: FilledNote }) {
 /** A filing's card taken back because the answers changed after it was put up, with the way to the fresh one. */
 export function WithdrawnRow({ a }: { a: Approval }) {
   const { b, lang, ws, openApproval } = useApp();
-  const next = ws.approvals.find(x => x.id === a.withdrawn?.next) ?? ws.approvals.find(x => x.kind === "file" && x.app === a.app);
+  const next = a.withdrawn?.by === "you" ? undefined : ws.approvals.find(x => x.id === a.withdrawn?.next) ?? ws.approvals.find(x => x.kind === "file" && x.app === a.app);
   return (
     <p className="resolved withdrawn">
       <span className="wd-ico" aria-hidden="true"><I.pause /></span>

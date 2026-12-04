@@ -33,6 +33,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   protection system permit. The walk prints the full list (20). Done: California retail furniture dealer's license
   (2026-12-03, every two years, `renewsProof` on the form).
 - The bakery plan in San Gabriel has 2 licences not verified at their source.
+- San Gabriel's business licence renews by the calendar year: Municipal Code § 110.07(A), "the license shall expire
+  on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
+  The city's code is on codelibrary.amlegal.com (sangabriel); its overview page sits behind a bot check in a browser,
+  but WebFetch reads a section's own page. Find § 110.07's page there, quote it, and add `renewsProof` to sgb-license.
 - Pages that answer "not found" and are carried on their last-seen day: each one moved or was taken down, and is to be
   found at its new address before the day runs out. Thailand's VAT page (rd.go.th/english/6043.html, its whole
   English section answered "404" on 2026-12-03, last seen 2026-12-01). Answering 404 since 2026-12-01 and last seen
@@ -74,6 +78,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-04 (founder: "make each action in updates super easy to resolve ... annoy the user as little as infrequent
+  as possible"): the morning's notice about what waits on the owner. It was two notices a day, each keyed by the
+  date; now one per set of things, reminders on days 3, 10 and 24 then every 30 (`src/notice.ts`,
+  `npm run test:notice`). Updates shows the things themselves with Approve, Approve both, Always approve, Skip and
+  Read it. Monday's line is silent when nothing is due. The morning email follows the same notices, and its button
+  opens Updates in the owner's workspace ("Open Updates"), where each thing has its one tap; with only good news it
+  opens the app (`deno test supabase/functions/monitor`, "the morning email takes them straight to where each thing
+  is answered"). Limits: rows already written stay in the database and are folded in the app, not deleted (deleting
+  the 46 old ones waits on the founder).
 ### 2026-12-04: where Odelia's steps go, from 30 days of production runs
 
 Read from `agent_runs` (25 task runs, 13 watch runs): a task takes 3.25 model rounds on average, each about 5.5
@@ -87,8 +100,11 @@ Open:
 - First words at 13.8 seconds. The first round is tool calls with no text; the instant lane answers only lookups and
   status questions. Done the same day for the app's composer: a typed "I want an H-1B" or "renew my seller's permit"
   takes the pick's path (`typedStart`, src/start.ts), and the form is on screen in about 0.14 seconds in the sample.
-  Still open: the same line sent by WhatsApp, text or email goes through the server run, and a typed trademark request
-  still goes to the model because the mark and the goods have to be confirmed first.
+  The server run takes the same lane since the same day (src/serverRun.ts, after the instant lane), so the line starts
+  as fast by WhatsApp, text or email, on a channel that may prepare an application. A typed trademark joined it the
+  same night, only when the mark is plain (quoted, capitalized, or the business's own name) and no other country is
+  named: the USPTO form opens as the words alone, the goods left for the owner, and the reply says what it assumed.
+  "A trademark for coffee", a logo or "in China" still goes to the model (`npm run test:start`, 19 trademark lines).
 - Two official sites were refused as "not an official agency site": inpi.fr (France's patent and trademark office) and
   providencia.cl (a Chilean municipality). Each needs its agency's page read and the domain added with that source,
   not from memory.
@@ -202,3 +218,15 @@ Open:
   71 countries with at least one. Every sentence found by proof-read's reader (53 in world.ts). The agent test's
   "unverified" examples (Thailand, Vietnam, Kenya visits) are now verified, so it asks about Bolivia, Mongolia and a
   visit to Peru instead.
+- 2026-12-04: the visa pass, third round. Visitor routes for Pakistan, Laos, Mongolia, Zambia, Fiji, Jordan, Azerbaijan,
+  Mauritius, Brunei, Seychelles and Nigeria; work routes for Uzbekistan and Cambodia. Verified: visits 64 to 75, work 57
+  to 59, 82 countries with at least one. 79 sentences in world.ts, all found by proof-read today. Azerbaijan's
+  migration service answered once in three reads; the nightly read keeps the last day seen, so one miss does not drop it.
+- 2026-12-04: fourth round. Rwanda, Uganda and Barbados visitor routes; visits 78, work 59, 85 countries with at least
+  one. The UAE (China on the visa-on-arrival list), Cuba and Bosnia (visa-free for Chinese ordinary passports) are stated
+  on pages this reader and WebFetch can't reach; docs/VISAS.md lists them so the next pass tries again.
+- 2026-12-04: Get a visa on a government portal. 14 online visa applications are forms now, each with the portal host
+  its government names (docs/VISAS.md). Picking one opens it with the name filled and the passport number left to the
+  applicant; Odelia's plan puts it up for approval. Each portal is notReady until a dry run walks it (the M5 rule for
+  portals whose inner pages weren't seen): I first marked them "portal" and the agent test's "forms abroad: only
+  notReady" caught it. Lesson logged: a country code that is also a US place ("LA") needs its currency.
