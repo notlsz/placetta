@@ -263,6 +263,8 @@ html[lang^="zh"] .csl>p.belt{letter-spacing:0}
 .belst strong{font-weight:400;font-size:26px;line-height:1.1;letter-spacing:-.6px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 html[lang^="zh"] .belst strong{letter-spacing:0}
 .belst span{font-size:14px;line-height:1.4;color:var(--ink2)}
+/* the stats sit side by side from 1280: each label starts right under its number, however many lines its neighbours take (the cells stretch to the tallest one) */
+@media (min-width:1280px){.belst div{align-content:start}}
 @media (min-width:1280px){.belst{flex-direction:row;gap:20px}.belst div{flex:1;grid-template-columns:minmax(0,1fr)!important;gap:6px;padding:16px 0 0;border-bottom:0!important}.belst strong{font-size:30px}.belst span{font-size:13px}}
 @media (min-width:1024px) and (max-width:1279px){.cscard{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:28px}.belst div{grid-template-columns:minmax(0,1fr);gap:2px}}
 @media (min-width:1024px) and (max-height:860px){.cscard{padding:26px 28px}.csl{gap:16px}.csl>p.belt{font-size:24px}.csl>p.belp{font-size:15px}.belst div{padding:10px 0}.belst strong{font-size:23px}}
@@ -4328,3 +4330,531 @@ html[lang^="zh"] .rd-c b{font-family:var(--zhserif);font-weight:500;letter-spaci
 .mn-app .sp-rep,.mn-app .sp-ask,.mn-app .sp-plan{grid-row:auto;grid-column:auto}
 @media (min-width:900px){.mn-app .mn-plan{grid-column:2;grid-row:1/span 2}.mn-app .mn-c2{align-self:start;padding-bottom:12px}.mn-body{grid-template-rows:auto 1fr}}
 .rd-g{grid-auto-rows:1fr}
+/* land12 (Dec 3): the founder, with a phone screenshot: "fix landing page mobile and desktop, make it convert like
+   grokbot.com". Their first screen is a label, a line, a headline, one sentence and one filled button, then the product.
+   Ours had the same parts and four faults on a phone: the label sat left of a centred column, the scrim was a desktop
+   one (dark on the left, clear on the right) under centred words, the box was glass on a lit shopfront, and 130px of
+   empty dark sat between the brand row and the product. And one on every width: the box, the page's one action, was
+   the quietest thing on the screen. */
+/* 1 the box is the brightest thing in the hero: white, with the one dark button. Same field as the closing section */
+html body .hero.l10 .starter{background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(6,12,24,.25),0 22px 48px -20px rgba(6,12,24,.7)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .hero.l10 .starter input{color:var(--ink)!important;caret-color:var(--ink);-webkit-text-fill-color:currentColor}
+html body .hero.l10 .starter input::placeholder{color:#5E6779!important;opacity:1;-webkit-text-fill-color:#5E6779}
+html body .hero.l10 .starter button{background:var(--ink)!important;color:#fff!important;font-weight:600!important;box-shadow:none!important}
+html body .hero.l10 .starter button:hover{background:#1B2A4A!important}
+html body .hero.l10 .starter:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,.55),0 22px 48px -20px rgba(6,12,24,.7)!important}
+/* 2 ready plans under the box: one tap instead of typing (Grok Bot's "start with a Bot that knows the job", moved to
+   the first screen). Filled by landing.js from the same list as the cards further down. */
+.hx{display:flex;align-items:center;gap:8px;margin:0;min-width:0;font-size:14px;line-height:20px;color:rgba(255,255,255,.78)}
+.hx[hidden]{display:none!important}
+.hx>span:first-child{flex:none;white-space:nowrap}
+.hx-r{display:flex;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hx-r::-webkit-scrollbar{display:none}
+.hx a{flex:none;display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:#fff;font-size:14px;line-height:1;text-decoration:none;white-space:nowrap;transition:background-color .15s}
+.hx a:hover{background:rgba(255,255,255,.24)}
+.hx a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* 3 the italic line starts on the first line's edge: an italic capital leans away from it */
+@media (min-width:768px){html:not([lang^="zh"]) body .hero.l10 h1 em{margin-left:-.085em}}
+@media (min-width:1024px){
+  /* the words' half stays calm to the end of the longest line */
+  body .hero.l10::after{background:linear-gradient(90deg,rgba(6,12,24,.88) 0%,rgba(6,12,24,.86) 58%,rgba(6,12,24,.5) 80%,rgba(6,12,24,.34) 100%)!important}
+  html body .hero.l10 .starter{width:560px!important;max-width:100%;height:60px!important;padding:6px 6px 6px 8px!important}
+  html body .hero.l10 .starter input{height:48px!important;font-size:17px!important;padding:0 12px!important}
+  html body .hero.l10 .starter button{height:48px!important;padding:0 22px!important;font-size:16px!important}
+  html body .hero.l10 .stalt a{height:60px!important}
+  html body .hero.l10 .hx{flex-basis:100%;order:3}
+  /* the two assurances share a line, so the product still shows under the brand row on a laptop */
+  html body .hero.l10 .htr{order:4;flex-basis:100%;flex-direction:row!important;flex-wrap:wrap;gap:6px 28px!important;margin-top:0!important}
+  html body .hero.l10 .hbot{margin-top:14px!important}
+}
+@media (min-width:768px) and (max-width:1023px){
+  body .hero.l10::after{background:linear-gradient(180deg,rgba(6,12,24,.5) 0%,rgba(6,12,24,.62) 34%,rgba(6,12,24,.84) 62%,rgba(6,12,24,.9) 100%)!important}
+  html body .hero.l10 .starter{height:60px!important}
+  html body .hero.l10 .starter input{height:48px!important;font-size:17px!important;padding:0 12px!important}
+  html body .hero.l10 .starter button{height:48px!important;padding:0 22px!important;font-size:16px!important}
+  html body .hero.l10 .starter{padding:6px 6px 6px 8px!important}
+  /* the three ready plans fit the screen, which is wider than the box above them */
+  html body .hero.l10 .hx{width:calc(100vw - 48px);max-width:none}
+  /* tablets pin the words to the hero's lower edge, so a new row pushes the first line up toward the header: the two
+     assurances share a line to pay for it, and a short window goes without the row (scripts/hero-check.mjs, 900x700) */
+  html body .hero.l10 .htr{flex-direction:row!important;flex-wrap:wrap;gap:6px 24px!important;width:calc(100vw - 48px)}
+}
+@media (min-width:768px) and (max-width:1023px) and (max-height:759px){html body .hero.l10 .hx{display:none!important}}
+@media (max-width:767px){
+  /* centred words want an even scrim, darker where the words are and under the brand row */
+  body .hero.l10::after{background:linear-gradient(180deg,rgba(6,12,24,.78) 0%,rgba(6,12,24,.74) 30%,rgba(6,12,24,.8) 62%,rgba(6,12,24,.96) 100%)!important}
+  html body .hero.l10 .hk10{align-self:center;width:auto;gap:4px}
+  html body .hero.l10 h1{text-wrap:balance}
+  html body .hero.l10 .hsubm{text-wrap:balance}
+  html body .hero.l10 .stwrap{gap:10px!important;margin-top:10px!important}
+  html body .hero.l10 .starter button{border-radius:14px!important}
+  /* the row runs to the screen's edges, so the cut chip reads as "there are more" */
+  html body .hero.l10 .hx{display:block}
+  html body .hero.l10 .hx-r{margin-inline:-24px;padding-inline:24px;scroll-padding-inline:24px}
+  html body .hero.l10 .hx>span:first-child{display:none}
+  html body .hero.l10 .stalt a{height:36px!important}
+  html body .hero.l10 .htr a{text-decoration-color:rgba(255,255,255,.4)!important;text-underline-offset:4px}
+  /* the product follows the brand row: no empty band between them */
+  body .hero.l10 .hin{padding-top:112px!important;padding-bottom:calc(30px + var(--ov))!important}
+  html body .hero.l10 .hbot{margin-top:18px!important}
+  /* ready plans: a row each, the whole list in one screen (they were seven screens of cards) */
+  .rd-g{gap:10px!important}
+  .rd-c{display:grid!important;grid-template-columns:minmax(0,1fr) 20px;column-gap:12px;row-gap:2px;align-items:center;padding:16px 16px 16px 18px!important;border-radius:16px!important}
+  .rd-c b{grid-column:1;margin:0!important;font-size:19px!important;line-height:25px!important}
+  .rd-c>span{grid-column:1;font-size:14px!important;line-height:20px!important}
+  .rd-c i{grid-column:2;grid-row:1/span 3;margin:0!important;padding:0!important;font-size:0!important;gap:0!important;justify-self:end}
+  .rd-c i span{font-size:17px;line-height:20px}
+  /* the four commitments: the number beside its promise, not above it */
+  .cm-g{gap:10px!important}
+  .cm-c{display:grid!important;grid-template-columns:28px minmax(0,1fr);column-gap:12px;row-gap:8px;padding:20px 20px 18px!important;border-radius:16px!important}
+  .cm-n{grid-row:1;grid-column:1;margin:0!important;font-size:26px!important;line-height:25px!important}
+  .cm-c h3{grid-column:2;font-size:18px!important;line-height:25px!important}
+  .cm-c p{grid-column:2;margin:0!important}
+  .cm-c a{grid-column:2;margin-top:4px!important}
+  /* partners: the same three cards, without the tall gap under each logo */
+  html body .pt97c{padding:24px 22px 20px!important}
+  html body .pt97c h3{margin-top:28px!important;font-size:28px!important}
+  html body .pt97c p{margin-bottom:20px!important}
+}
+
+/* ======================= land13 (2026-12-03): Harvey's page, Abridge's hero and proof =======================
+   The founder: "Make our landing page look like harvey.ai and abridge.com", then: "Keep the video though. In hero.
+   ... No horizontal line on landing page.", then, of a royal blue pass: "forget the blue color. Just add back the video".
+   Harvey: a warm off-white page, one large serif headline on the left with a short line and the action on the right,
+   the product on one coloured panel, full bands for trust, square-cornered buttons. Abridge: the video fills the
+   hero with the words and the logos on it, and the proof is named customers in equal cells, one number each.
+   The ink is Harvey's warm near-black. Nothing here draws a rule: parts are set apart by space and by a tint, never
+   by a line.
+   Kept (docs/LESSONS.md, 2026-12-03): the hero video, the brand marquee, the partners section, the box as the first
+   action, the ready plans and the four commitments.
+   Everything here is scoped to html.hv, the class both landing pages carry. */
+html.hv{
+  --hv-dark:#0F0E0D; --hv-dark-d:#2B2926;
+  --bg:#FAFAF9; --card:#F2F1EF; --line:#E4E2DD; --chip:#F2F1EF; --offbg:#F2F1EF;
+  --ink:#0F0E0D; --ink2:#56534D; --muted:#8C8982; --faint:#B5B2AB;
+  --navy:#0F0E0D; --navy2:#0F0E0D; --sky:#E4E2DD;
+  --gs:#706D66; --gs-d:#33312C; --gs-ink:#33312C; --gs-l:#E4E2DD; --gs-ll:#E9E7E3;
+  --soft:rgba(15,14,13,.05); --bd:rgba(15,14,13,.08);
+  --r-sm:6px; --r-md:8px; --r-lg:12px;
+  --hv-pad:40px;
+}
+@media (max-width:1023px){html.hv{--hv-pad:32px}}
+@media (max-width:767px){html.hv{--hv-pad:20px}}
+html.hv body{background:var(--bg)}
+html.hv body .ctr{max-width:1280px!important;padding-inline:var(--hv-pad)!important}
+html.hv body .btn{border-radius:6px!important}
+html.hv body .h2{font-family:var(--serif);font-weight:300;font-size:clamp(34px,3.75vw,48px)!important;line-height:1.05!important;letter-spacing:-.01em!important;color:var(--ink)}
+html[lang^="zh"].hv body .h2{font-family:var(--zhserif);font-weight:400;line-height:1.2!important;letter-spacing:0!important}
+html.hv body .sh .sub,html.hv body .sub{color:var(--ink2)}
+
+/* ---- header: a plain bar. On the video it is clear with white words; past the hero it is the page's own colour ---- */
+html.hv body .hwrap{top:0!important;padding:0!important;background:none;pointer-events:auto;transition:background-color .25s}
+html.hv body .hwrap:has(.hdr.light){background:rgba(250,250,249,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.hv body .hwrap #hdr.hdr{width:100%!important;max-width:1280px!important;margin:0 auto!important;padding:14px var(--hv-pad)!important;gap:36px!important;border:0!important;border-radius:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;min-height:0!important}
+html.hv body #hdr .logo{margin-left:0!important}
+html.hv body #hdr .logo,html.hv body #hdr nav a,html.hv body #hdr .lgt,html.hv body #hdr .lgt button,html.hv body #hdr .login,html.hv body #hdr .mnb,html.hv body #hdr .wm-en,html.hv body #hdr .wm-zh,html.hv body #hdr .seal{color:#fff!important}
+html.hv body #hdr.light .logo,html.hv body #hdr.light nav a,html.hv body #hdr.light .lgt,html.hv body #hdr.light .lgt button,html.hv body #hdr.light .login,html.hv body #hdr.light .mnb,html.hv body #hdr.light .wm-en,html.hv body #hdr.light .wm-zh,html.hv body #hdr.light .seal,html.hv body .menu-open #hdr .logo,html.hv body .menu-open #hdr .mnb,html.hv body .menu-open #hdr .wm-en,html.hv body .menu-open #hdr .wm-zh{color:var(--ink)!important}
+html.hv body #hdr nav{margin-right:auto!important;margin-left:0!important;gap:28px!important;position:static!important;transform:none!important}
+html.hv body #hdr nav a{font-size:14px!important;font-weight:500;opacity:1!important}
+html.hv body #hdr nav a:hover{opacity:.72!important}
+html.hv body #hdr .right{gap:6px!important;margin-left:auto}
+html.hv body #hdr .login{height:36px;display:inline-flex;align-items:center;padding:0 12px!important;border-radius:6px!important;font-weight:500;background:none!important;box-shadow:none!important}
+html.hv body #hdr .login:hover{background:rgba(255,255,255,.14)!important}
+html.hv body #hdr.light .login:hover{background:var(--soft)!important}
+html.hv body #hdr .btn.b-white{height:36px;padding:0 14px!important;background:#fff!important;color:var(--hv-dark)!important;font-weight:500;box-shadow:none!important}
+html.hv body #hdr.light .btn.b-white{background:var(--hv-dark)!important;color:#fff!important}
+html.hv body #hdr .lgt span{color:rgba(255,255,255,.5)!important}
+html.hv body #hdr .lgt button[aria-pressed="false"]{color:rgba(255,255,255,.62)!important}
+html.hv body #hdr.light .lgt span{color:var(--faint)!important}
+html.hv body #hdr.light .lgt button[aria-pressed="false"]{color:var(--muted)!important}
+
+/* ---- hero (Abridge's): the video fills it. On it, Harvey's two columns: the headline left, one line and the box right ---- */
+html.hv body .hero.l10{position:relative!important;background:#0F0E0D!important;min-height:max(620px,min(88svh,860px))!important;height:auto!important;color:#fff!important;overflow:hidden!important;display:flex!important;flex-direction:column;justify-content:flex-end}
+html.hv body .hero.l10>svg{display:none!important}
+html.hv body .hero.l10 .hvid{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:0!important;opacity:1!important;filter:none!important;transform:none!important}
+html.hv body .hero.l10::before{display:none!important;content:none!important}
+html.hv body .hero.l10::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:1!important;background:rgba(15,14,13,.5)!important;pointer-events:none}
+html.hv body .hero.l10 .hin{position:relative!important;inset:auto!important;transform:none!important;z-index:2!important;width:100%!important;max-width:1280px!important;margin:0 auto!important;padding:128px var(--hv-pad) 0!important;min-height:0!important;height:auto!important;display:block!important}
+html.hv body .hero.l10 .hl{position:static!important;inset:auto!important;transform:none!important;height:auto!important;max-width:none!important;width:100%!important;padding:0!important;margin:0!important;display:block!important}
+html.hv body .hero.l10 .hstack{display:grid!important;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:0 64px!important;grid-template-rows:auto auto auto auto auto 1fr;align-items:start;max-width:none!important;width:100%!important;margin:0!important;padding:0!important;text-align:left!important;position:static!important;height:auto!important;transform:none!important}
+html.hv body .hero.l10 .hk10{grid-column:1/-1;display:flex!important;align-items:baseline;gap:10px!important;margin:0 0 18px!important;padding:0!important;background:none!important;border:0!important;width:auto!important;align-self:start!important;color:rgba(255,255,255,.74)!important;font-size:13px!important;line-height:16px!important;text-shadow:none!important}
+html.hv body .hero.l10 .hk10 *{text-shadow:none!important;background:none!important}
+html.hv body .hero.l10 .hk10 b{color:#fff!important;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+html.hv body .hero.l10 .hk10 span{color:rgba(255,255,255,.74)!important}
+html.hv body .hero.l10 h1{grid-column:1;grid-row:2/span 5;margin:0!important;max-width:none!important;font-family:var(--serif)!important;font-weight:300!important;font-size:clamp(46px,5.3vw,70px)!important;line-height:1.04!important;letter-spacing:-.015em!important;color:#fff!important;text-shadow:none!important;text-wrap:balance}
+html.hv body .hero.l10 h1 em{color:#fff!important;font-style:italic}
+html[lang^="zh"].hv body .hero.l10 h1{font-family:var(--zhserif)!important;font-weight:400!important;font-size:clamp(40px,4.6vw,60px)!important;line-height:1.16!important;letter-spacing:0!important}
+html.hv body .hero.l10 .hsub{grid-column:2;grid-row:2;display:block!important;margin:8px 0 0!important;max-width:none!important;font-size:19px!important;line-height:27px!important;letter-spacing:-.005em;color:rgba(255,255,255,.92)!important;text-shadow:none!important}
+html.hv body .hero.l10 .hsubm{display:none!important}
+html.hv body .hero.l10 .stwrap{display:contents!important}
+html.hv body .hero.l10 .starter{grid-column:2;grid-row:3;margin:22px 0 0!important;width:100%!important;max-width:none!important;height:56px!important;padding:5px 5px 5px 16px!important;border-radius:8px!important;background:#fff!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.hv body .hero.l10 .starter input{color:#0F0E0D!important;font-size:16px!important}
+html.hv body .hero.l10 .starter input::placeholder{color:#8C8982!important}
+html.hv body .hero.l10 .starter button{height:46px!important;padding:0 18px!important;border-radius:6px!important;background:var(--hv-dark)!important;color:#fff!important;font-weight:500;box-shadow:none!important}
+html.hv body .hero.l10 .starter button:hover{background:var(--hv-dark-d)!important}
+html.hv body .hero.l10 .hnote{display:none!important}
+html.hv body .hero.l10 .hcity{grid-column:2;grid-row:4;margin:8px 0 0!important;color:rgba(255,255,255,.86)!important}
+html.hv body .hero.l10 .hcity:empty{display:none!important}
+html.hv body .hero.l10 .htr{grid-column:2;grid-row:5;display:grid!important;gap:6px!important;margin:16px 0 0!important;padding:0!important;color:rgba(255,255,255,.86)!important;font-size:13px!important;justify-content:flex-start!important}
+html.hv body .hero.l10 .htr li,html.hv body .hero.l10 .htr a{color:rgba(255,255,255,.86)!important;text-shadow:none!important}
+html.hv body .hero.l10 .htr a{text-decoration:none!important}
+html.hv body .hero.l10 .htr a:hover{color:#fff!important}
+html.hv body .hero.l10 .htr svg{color:#fff!important;stroke:#fff!important;filter:none!important}
+html.hv body .hero.l10 .htr *{filter:none!important;text-shadow:none!important}
+/* the quiet row under the two columns: ready plans on the left, the sample on the right */
+html.hv body .hero.l10 .hx{grid-column:1/-1;grid-row:7;display:flex!important;align-items:center;gap:10px;margin:40px 0 0!important;padding:0 200px 0 0!important;min-width:0;min-height:32px;color:rgba(255,255,255,.74)!important;font-size:13px!important}
+html.hv body .hero.l10 .hx[hidden]{display:none!important}
+html.hv body .hero.l10 .hx>span:first-child{display:inline!important;color:rgba(255,255,255,.74)!important;white-space:nowrap}
+html.hv body .hero.l10 .hx-r{display:flex!important;flex-wrap:wrap;gap:8px!important;margin:0!important;padding:0!important;overflow:visible!important}
+html.hv body .hero.l10 .hx-r a,html.hv body .hero.l10 .hx-r button{height:32px!important;padding:0 12px!important;border-radius:6px!important;background:rgba(255,255,255,.16)!important;border:0!important;box-shadow:none!important;color:#fff!important;font-size:13px!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+html.hv body .hero.l10 .hx-r a:hover,html.hv body .hero.l10 .hx-r button:hover{background:rgba(255,255,255,.28)!important}
+html.hv body .hero.l10 .stalt{grid-column:1/-1;grid-row:7;justify-self:end;align-self:center;margin:40px 0 0!important;padding:0!important;display:block!important;position:relative;z-index:1}
+html.hv body .hero.l10 .stalt a{height:32px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#fff!important;font-size:14px!important;font-weight:500;text-decoration:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;display:inline-flex!important;gap:8px;align-items:center}
+html.hv body .hero.l10 .stalt a:hover{opacity:.78}
+html.hv body .hero.l10 .stalt i{color:#fff!important;font-style:normal}
+/* the brands, where Abridge sets its logos: on the video, along the hero's lower edge */
+html.hv body .hero.l10 .hbot{position:static!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:28px;margin:44px 0 0!important;padding:0 0 30px!important;border:0!important;max-width:none!important;width:100%!important}
+html.hv body .hero.l10 .hbot p{text-align:left!important;width:auto!important;color:rgba(255,255,255,.74)!important;font-size:13px!important;white-space:nowrap;margin:0!important;text-shadow:none!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;padding:0!important;position:static!important}
+html.hv body .hero.l10 .hbot .mq{flex:1;min-width:0}
+
+/* ---- the product on its panel, the way Harvey sets its own: near-black behind, the plan window on it ---- */
+html.hv body:has(.hero.l10) main>#how.sps{margin-top:0!important;padding:var(--hv-pad) 0 clamp(72px,9vw,120px)!important;background:var(--bg)!important;position:relative;z-index:1}
+html.hv body #how.sps .sp-stage{position:relative!important;margin:0!important;padding:clamp(40px,5vw,72px) clamp(24px,7vw,104px)!important;border-radius:12px!important;overflow:hidden!important;background:var(--hv-dark)!important}
+html.hv body #how.sps .sp-win{position:relative;margin:0 auto!important;border-radius:10px!important;transform:none!important;box-shadow:0 30px 70px -34px rgba(0,0,0,.6)!important}
+html.hv body #how.sps .sp-note{color:var(--muted)!important}
+
+/* ---- eyebrows ---- */
+html.hv body .hv-k,html.hv body .cm-k,html.hv body .pt97k{margin:0 0 18px!important;font-family:var(--sans)!important;font-size:12px!important;line-height:16px!important;font-weight:600!important;letter-spacing:.08em!important;text-transform:uppercase;color:var(--muted)!important}
+html[lang^="zh"].hv body .hv-k,html[lang^="zh"].hv body .cm-k,html[lang^="zh"].hv body .pt97k{letter-spacing:.12em!important;font-size:13px!important}
+
+/* ---- ready plans: equal cells on a tint, a name, two facts and an arrow (Abridge's press row) ---- */
+html.hv body #ready .rd-g{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+html.hv body #ready .rd-c{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto 1fr;gap:4px 0!important;align-items:start;min-height:196px;margin:0!important;padding:28px 28px 24px!important;border:0!important;border-radius:12px!important;background:var(--card)!important;box-shadow:none!important;transform:none!important;transition:background-color .2s}
+html.hv body #ready .rd-c:hover{background:var(--gs-ll)!important}
+html.hv body #ready .rd-c b{grid-column:1;margin:0 0 10px!important;font-family:var(--serif)!important;font-weight:400!important;font-size:23px!important;line-height:28px!important;letter-spacing:-.01em;color:var(--ink)!important}
+html[lang^="zh"].hv body #ready .rd-c b{font-family:var(--zhserif)!important;font-size:21px!important}
+html.hv body #ready .rd-c>span{grid-column:1;font-size:14px!important;line-height:21px!important;color:var(--ink2)!important}
+html.hv body #ready .rd-c i{grid-column:1;grid-row:4;align-self:end;justify-self:stretch;display:flex!important;align-items:center;justify-content:space-between;gap:12px!important;margin:22px 0 0!important;padding:0!important;font-style:normal;font-size:13px!important;line-height:16px;font-weight:500;color:var(--ink)!important}
+html.hv body #ready .rd-c i span{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:6px;background:#fff;font-size:16px!important;line-height:1;transition:background-color .2s,color .2s}
+html.hv body #ready .rd-c:hover i span{background:var(--hv-dark);color:#fff}
+
+/* ---- the proof, in Abridge's layout: named customers in equal cells, one number each ---- */
+html.hv body main>#case#case#case{background:var(--card)!important;margin-top:clamp(72px,9vw,112px)!important;padding-block:clamp(72px,9vw,112px)!important}
+html.hv body #case #tsGrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;margin-top:8px!important}
+html.hv body #case .tq97{display:flex!important;flex-direction:column;align-items:flex-start;margin:0!important;padding:28px 26px 26px!important;border:0!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;min-width:0}
+html.hv body #case .tq97lb{display:flex!important;align-items:center;height:32px;margin:0 0 40px!important}
+html.hv body #case .tq97r{margin:0!important;display:block!important}
+html.hv body #case .tq97r strong{display:block;font-family:var(--serif)!important;font-weight:300!important;font-size:clamp(40px,4.1vw,54px)!important;line-height:1!important;letter-spacing:-.02em!important;color:var(--ink)!important;white-space:nowrap}
+html[lang^="zh"].hv body #case .tq97r strong{font-family:var(--zhserif)!important;font-weight:400!important;font-size:clamp(34px,3.4vw,44px)!important;letter-spacing:0!important}
+html.hv body #case .tq97r small{display:block;margin-top:10px!important;font-size:14px!important;line-height:20px!important;color:var(--ink2)!important}
+html.hv body #case .tq97 blockquote{margin:24px 0 28px!important;padding:0!important;border:0!important;font-family:var(--sans)!important;font-size:14px!important;line-height:21px!important;color:var(--ink2)!important}
+html[lang^="zh"].hv body #case .tq97 blockquote{font-family:var(--zh)!important}
+html.hv body #case .tq97 figcaption{margin-top:auto!important;display:flex;align-items:center;gap:12px}
+html.hv body #case .tq97 figcaption b{font-weight:500;color:var(--ink)}
+html.hv body #case .tq97 figcaption small{color:var(--muted)!important}
+html.hv body #case .tsav{border-radius:6px!important}
+html.hv body #case .cs10{margin-top:40px!important;border:0!important}
+html.hv body #case .cs10 li{border:0!important}
+html.hv body #case .cs10 b{font-family:var(--serif);font-weight:400}
+
+/* ---- check any fact: three sources side by side, set apart by space ---- */
+html.hv body #case .ck97w{margin-top:clamp(72px,8vw,104px)!important;border:0!important}
+html.hv body #case .ck97w .tsh3{font-family:var(--serif)!important;font-weight:300!important;font-size:clamp(28px,2.8vw,36px)!important;line-height:1.1!important;letter-spacing:-.01em;color:var(--ink)}
+html.hv body #case .ck97g{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+html.hv body #case .ck97{display:flex;flex-direction:column;margin:0!important;padding:26px 26px 24px!important;border:0!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important}
+html.hv body #case .ck97 figcaption{font-size:13px!important;font-weight:500;color:var(--ink2)!important}
+html.hv body #case .ck97 blockquote{margin:16px 0 24px!important;font-family:var(--serif)!important;font-weight:400!important;font-size:21px!important;line-height:28px!important;letter-spacing:-.005em;color:var(--ink)!important}
+html.hv body #case .ck97 .ckmeta{margin-top:auto!important;color:var(--muted)!important}
+html.hv body #case .ck97 .ckmeta a{color:var(--ink)!important;text-decoration:none!important}
+html.hv body #case .pfchg{color:var(--ink2)!important}
+
+/* ---- the dark band: the four commitments as Harvey lists its controls, then the partners ---- */
+html.hv body #commitments,html.hv body #partners,html.hv body .ctas,html.hv body footer,html.hv body .lrow{
+  --ink:#FAFAF9; --ink2:#A8A49C; --muted:#8C8982; --faint:#56534D; --line:transparent; --card:rgba(250,250,249,.08); --chip:rgba(250,250,249,.08);
+  --soft:rgba(250,250,249,.1); --gs:#A8A49C; --gs-ink:#FAFAF9; --gs-d:#FAFAF9; --bd:transparent;
+  background:var(--hv-dark)!important;color:var(--ink)!important}
+html.hv body main>#commitments#commitments#commitments{padding-block:clamp(88px,10vw,128px) clamp(56px,6vw,80px)!important;margin:0!important}
+html.hv body #commitments .ctr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);column-gap:clamp(40px,7vw,96px);align-items:start}
+html.hv body #commitments .sh{margin:0!important;max-width:none!important;text-align:left!important;display:block!important}
+html.hv body #commitments .h2{font-size:clamp(30px,3.1vw,40px)!important;color:var(--ink)!important}
+html.hv body #commitments .sub{margin-top:14px!important;color:var(--ink2)!important}
+html.hv body #commitments .cm-g{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:36px!important;margin:6px 0 0!important}
+html.hv body #commitments .cm-c{display:grid!important;grid-template-columns:32px minmax(0,1fr) auto!important;column-gap:20px!important;row-gap:6px!important;align-items:baseline;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html.hv body #commitments .cm-n{grid-column:1;grid-row:1;margin:0!important;font-family:var(--serif)!important;font-weight:300!important;font-size:22px!important;line-height:24px!important;color:var(--muted)!important}
+html.hv body #commitments .cm-c h3{grid-column:2;grid-row:1;margin:0!important;font-family:var(--sans)!important;font-weight:500!important;font-size:18px!important;line-height:24px!important;letter-spacing:-.01em;color:var(--ink)!important}
+html[lang^="zh"].hv body #commitments .cm-c h3{font-family:var(--zh)!important}
+html.hv body #commitments .cm-c p{grid-column:2;grid-row:2;margin:0!important;max-width:58ch;font-size:15px!important;line-height:22px!important;color:var(--ink2)!important}
+html.hv body #commitments .cm-c a{grid-column:3;grid-row:1;margin:0!important;font-size:14px!important;line-height:24px!important;color:var(--ink2)!important;white-space:nowrap;text-decoration:none}
+html.hv body #commitments .cm-c a:hover{color:var(--ink)!important}
+html.hv body main>#partners#partners#partners{padding-block:clamp(56px,6vw,80px) clamp(88px,10vw,128px)!important;margin:0!important}
+html.hv body #partners .h2{color:var(--ink)!important}
+html.hv body #partners .sub{color:var(--ink2)!important}
+html.hv body #partners .pt97c{background:rgba(250,250,249,.07)!important;border:0!important;border-radius:12px!important;box-shadow:none!important}
+html.hv body #partners .pt97c h3{font-family:var(--serif)!important;font-weight:300!important;color:var(--ink)!important}
+html[lang^="zh"].hv body #partners .pt97c h3{font-family:var(--zhserif)!important;font-weight:400!important}
+html.hv body #partners .pt97c p{color:var(--ink2)!important}
+html.hv body #partners .pt97a{color:var(--ink)!important;border:0!important}
+
+/* ---- pricing and questions: flat, on a tint ---- */
+html.hv body main>#pricing#pricing#pricing{margin-top:clamp(72px,9vw,112px)!important}
+html.hv body #pricing .prcard{border:0!important;border-radius:12px!important;box-shadow:none!important;background:var(--card)!important}
+html.hv body #pricing .prlist svg{color:var(--ink)!important}
+html.hv body #pricing .prps{color:var(--ink2)!important}
+html.hv body .more95{border-radius:6px!important;box-shadow:none!important;border:0!important;background:var(--card)!important}
+html.hv body .btn.b-out{box-shadow:none!important;border:0!important;background:var(--card)!important;color:var(--ink)!important}
+html.hv body .btn.b-out:hover{background:var(--gs-l)!important}
+html.hv body #faq .fq{border:0!important;box-shadow:none!important}
+
+/* ---- the close and the footer, on the dark ---- */
+html.hv body main>.ctas.ctas.ctas,html.hv body .ctas.ctas.ctas{margin:clamp(72px,9vw,112px) 0 0!important;max-width:none!important;width:auto!important;border-radius:0!important;padding-block:clamp(72px,8vw,104px) clamp(48px,5vw,64px)!important}
+html.hv body .ctas>div{max-width:1280px!important;margin:0 auto!important;padding-inline:var(--hv-pad)!important}
+html.hv body .ctas .ctah{font-family:var(--serif)!important;font-weight:300!important;font-size:clamp(34px,3.75vw,48px)!important;line-height:1.08!important;letter-spacing:-.01em!important}
+html[lang^="zh"].hv body .ctas .ctah{font-family:var(--zhserif)!important;font-weight:400!important;line-height:1.24!important;letter-spacing:0!important}
+html.hv body .ctas .ctah .l1{color:var(--muted)!important}
+html.hv body .ctas .ctah .l2{color:var(--ink)!important}
+html.hv body .ctas .starter{background:#fff!important;border:0!important;border-radius:8px!important;box-shadow:none!important}
+html.hv body .ctas .starter input{color:#0F0E0D!important}
+html.hv body .ctas .starter input::placeholder{color:#8C8982!important}
+html.hv body .ctas .starter button{background:var(--hv-dark)!important;color:#fff!important;border-radius:6px!important}
+html.hv body .ctas .btn.b-out{background:rgba(255,255,255,.14)!important;color:#fff!important}
+html.hv body .ctas .btn.b-out:hover{background:rgba(255,255,255,.24)!important}
+html.hv body .ctas .stnote{color:var(--ink2)!important}
+html.hv body footer{margin:0!important;border:0!important;padding-top:clamp(24px,3vw,40px)}
+html.hv body footer .fin{border:0!important}
+html.hv body footer a,html.hv body footer .col button,html.hv body footer .col span{color:var(--ink)!important}
+html.hv body footer a:hover{color:var(--ink2)!important}
+html.hv body footer .fslogan{color:var(--ink2)!important}
+html.hv body footer #lBtn{background:var(--soft)!important;color:var(--ink)!important;border-radius:6px!important}
+html.hv body footer .disc,html.hv body footer .disc p{color:var(--muted)!important;border:0!important}
+html.hv body .fbrand .wm-en,html.hv body .fbrand .wm-zh,html.hv body .fbrand .seal{color:var(--ink)!important}
+html.hv body footer .fwm p{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:rgba(250,250,249,.06)!important;-webkit-text-fill-color:rgba(250,250,249,.06)!important;animation:none!important}
+
+/* ---- tablets: the hero is one column; cells go two up ---- */
+@media (max-width:1023px){
+  html.hv body .hero.l10 .hin{padding-top:112px!important}
+  html.hv body .hero.l10 .hstack{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important}
+  html.hv body .hero.l10 .hstack>*,html.hv body .hero.l10 .stwrap>*{grid-column:1!important;grid-row:auto!important}
+  html.hv body .hero.l10 h1{font-size:clamp(40px,7.4vw,60px)!important}
+  html.hv body .hero.l10 .hsub{margin-top:20px!important;max-width:60ch!important}
+  html.hv body .hero.l10 .starter{max-width:560px!important}
+  html.hv body .hero.l10 .hx{margin-top:28px!important;padding-right:0!important}
+  html.hv body .hero.l10 .stalt{justify-self:start;margin-top:12px!important}
+  html.hv body #ready .rd-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.hv body #case #tsGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.hv body #commitments .ctr{grid-template-columns:minmax(0,1fr);row-gap:40px}
+  html.hv body #case .ck97g{grid-template-columns:minmax(0,1fr)!important}
+}
+/* ---- phones: one column, every line on the same left edge ---- */
+@media (max-width:767px){
+  html.hv body .hwrap #hdr.hdr{padding-block:10px!important;gap:12px!important}
+  html.hv body .hero.l10{min-height:0!important}
+  html.hv body .hero.l10 .hin{padding-top:96px!important}
+  html.hv body .hero.l10 .hstack{text-align:left!important}
+  html.hv body .hero.l10 .hk10{width:100%!important;align-self:stretch!important;justify-content:flex-start!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:baseline!important;margin-bottom:16px!important;white-space:nowrap}
+  html.hv body .hero.l10 h1{font-size:clamp(38px,11.4vw,48px)!important;text-wrap:balance}
+  html[lang^="zh"].hv body .hero.l10 h1{font-size:clamp(32px,9.6vw,40px)!important}
+  html.hv body .hero.l10 .hsub{display:none!important}
+  html.hv body .hero.l10 .hsubm{display:block!important;max-width:none!important;width:100%!important;margin:16px 0 0!important;font-size:18px!important;line-height:25px!important;color:rgba(255,255,255,.92)!important;text-shadow:none!important;text-align:left!important;text-wrap:pretty}
+  html.hv body .hero.l10 .starter{margin-top:20px!important;height:56px!important}
+  html.hv body .hero.l10 .htr{margin-top:14px!important;justify-items:start}
+  html.hv body .hero.l10 .hx{display:block!important;margin-top:22px!important}
+  html.hv body .hero.l10 .hx>span:first-child{display:block!important;margin-bottom:8px}
+  html.hv body .hero.l10 .hx-r{flex-wrap:nowrap!important;overflow-x:auto!important;margin-inline:calc(-1 * var(--hv-pad))!important;padding-inline:var(--hv-pad)!important;scrollbar-width:none}
+  html.hv body .hero.l10 .hx-r::-webkit-scrollbar{display:none}
+  html.hv body .hero.l10 .hx-r a,html.hv body .hero.l10 .hx-r button{flex:none}
+  html.hv body .hero.l10 .stalt{justify-self:stretch;width:100%}
+  html.hv body .hero.l10 .stalt a{display:flex!important;width:100%;justify-content:flex-start}
+  html.hv body .hero.l10 .hbot{display:block!important;margin-top:20px!important;padding:0 0 22px!important}
+  html.hv body .hero.l10 .hbot p{margin-bottom:10px!important}
+  html.hv body #how.sps .sp-stage{padding:14px 10px!important;border-radius:10px!important}
+  html.hv body #ready .rd-g{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+  html.hv body #ready .rd-c{position:relative;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none;gap:2px 0!important;padding:18px 70px 18px 20px!important}
+  html.hv body #ready .rd-c b{font-size:20px!important;line-height:25px!important;margin-bottom:4px!important}
+  html.hv body #ready .rd-c i{position:absolute;right:18px;top:50%;transform:translateY(-50%);grid-column:auto;grid-row:auto;margin:0!important;font-size:0!important;gap:0!important}
+  html.hv body #case #tsGrid{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+  html.hv body #case .tq97{padding:24px 22px 22px!important}
+  html.hv body #case .tq97lb{margin-bottom:24px!important}
+  html.hv body #commitments .cm-c{grid-template-columns:24px minmax(0,1fr)!important;column-gap:14px!important}
+  html.hv body #commitments .cm-c a{grid-column:2;grid-row:3;margin-top:6px!important;justify-self:start}
+}
+/* no rule anywhere, the product window included: its progress is a bar, and the opening date stands apart by space */
+html.hv body #how.sps .sp-proj{border:0!important;padding-top:6px!important}
+html.hv body #how.sps .sp-pg{height:6px!important;border-radius:3px!important;overflow:hidden}
+html.hv body #how.sps .sp-pg i{height:6px!important;border-radius:3px!important}
+html.hv body .mbar{border:0!important;box-shadow:0 -12px 32px -18px rgba(0,0,0,.3)!important}
+html.hv body .ctas.ctas .starter.starter{border-radius:8px!important;height:56px!important;padding:5px 5px 5px 16px!important;outline:0!important}
+html.hv body .ctas.ctas .starter.starter button{border-radius:6px!important;height:46px!important;padding:0 18px!important;font-weight:500}
+html.hv body .ctas.ctas .btn.b-out{height:56px!important;border-radius:8px!important;padding:0 20px!important}
+@media (max-width:767px){html.hv body .hero.l10::after{background:rgba(15,14,13,.62)!important}}
+html.hv body .hwrap::before,html.hv body .hwrap::after,html.hv body #hdr::before,html.hv body #hdr::after{display:none!important}
+html.hv body .msheet nav a{border:0!important;box-shadow:none!important}
+html.hv body .msheet{border:0!important}
+
+/* ======================= land14 (2026-12-04): closing the gap to Harvey and Abridge =======================
+   Measured at 1280 wide the same day: ours 1,598 words in 8,012px and nine things on the first screen; Harvey 947
+   words and three; Abridge 789. The founder: "make ours hit 9.5 for each asap".
+   First screen: the headline, one line, the box, one promise, the ready plans, the brands, and the product itself,
+   which now starts inside the first screen: the video fades into one dark stage and the plan window stands on it.
+   Words: one line where there were paragraphs. Nothing that answers a fear is cut (the commitments keep every word),
+   and nothing is deleted from the document: these are display rules, so the page without this layer is unchanged. */
+html.hv body .hero.l10{min-height:0!important;display:block!important}
+html.hv body .hero.l10::after{background:linear-gradient(180deg,rgba(15,14,13,.5) 0,rgba(15,14,13,.5) 58%,#0F0E0D 100%)!important}
+html.hv body .hero.l10 .hin{padding-top:128px!important}
+html.hv body .hero.l10 .hk10{display:none!important}
+html.hv body .hero.l10 .htr li:not(:last-child){display:none!important}
+html.hv body .hero.l10 .hbot{margin-top:36px!important;padding-bottom:18px!important}
+@media (min-width:768px){
+  html.hv body .hero.l10 .hsub{display:none!important}
+  html.hv body .hero.l10 .hsubm{display:block!important;grid-column:2;grid-row:2;max-width:none!important;width:100%!important;margin:10px 0 0!important;font-size:21px!important;line-height:29px!important;letter-spacing:-.01em;color:rgba(255,255,255,.94)!important;text-shadow:none!important;text-align:left!important;text-wrap:pretty}
+}
+@media (min-width:768px) and (max-width:1023px){html.hv body .hero.l10 .hsubm{grid-column:1!important;grid-row:auto!important;margin-top:18px!important;max-width:34ch!important}}
+@media (max-width:767px){html.hv body .hero.l10::after{background:linear-gradient(180deg,rgba(15,14,13,.62) 0,rgba(15,14,13,.62) 70%,#0F0E0D 100%)!important}}
+/* the product stands on the same dark stage the video fades into */
+html.hv body:has(.hero.l10) main>#how.sps{padding:14px 0 clamp(72px,8vw,112px)!important;background:#0F0E0D!important}
+html.hv body #how.sps .sp-stage{background:none!important;border-radius:0!important;padding-block:0!important;overflow:visible!important}
+html.hv body #how.sps .sp-note{color:rgba(250,250,249,.5)!important}
+/* one line where there were paragraphs */
+html.hv body #ready .sh .sub,html.hv body #crew .sub,html.hv body #case .sh .sub,html.hv body #case .ck97w>.sub,html.hv body #case .pfchg,html.hv body #partners .pt97h .sub,html.hv body #partners .pt97c p{display:none!important}
+@media (min-width:1024px){html.hv body #ready .rd-c:nth-child(n+4){display:none!important}}
+@media (max-width:1023px){html.hv body #ready .rd-c:nth-child(n+5){display:none!important}}
+@media (max-width:767px){html.hv body #ready .rd-c:nth-child(n+4){display:none!important}}
+html.hv body #partners .pt97c h3{margin-bottom:28px!important}
+/* the crew: one quiet row, not a section of its own weight */
+html.hv body main>#crew#crew#crew{margin-top:clamp(56px,7vw,88px)!important}
+html.hv body #crew .h2{font-size:clamp(26px,2.6vw,34px)!important}
+html.hv body #crew .cr-row{margin-top:20px!important;transform:scale(.86);transform-origin:50% 0}
+@media (max-width:1023px){html.hv body .hero.l10 .hin{padding-top:112px!important}}
+@media (max-width:767px){html.hv body .hero.l10 .hin{padding-top:92px!important}}
+html.hv body #partners .pt97c{min-height:0!important;padding-bottom:28px!important}
+/* what Odelia does: four real screens in equal cells, a name and one line each (Harvey's "One Platform" cards) */
+html.hv body #does .ft-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+html.hv body #does .ft-c{display:flex;flex-direction:column;min-width:0;margin:0;padding:32px 32px 0;border-radius:12px;background:var(--card);overflow:hidden}
+html.hv body #does .ft-c h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(22px,2.1vw,27px);line-height:1.15;letter-spacing:-.01em;color:var(--ink)}
+html[lang^="zh"].hv body #does .ft-c h3{font-family:var(--zhserif);letter-spacing:0;line-height:1.3}
+html.hv body #does .ft-c p{margin:10px 0 28px;max-width:46ch;font-size:16px;line-height:23px;color:var(--ink2)}
+html.hv body #does .ft-s{margin-top:auto;aspect-ratio:16/10;border-radius:10px 10px 0 0;overflow:hidden;background:#fff;box-shadow:0 24px 48px -30px rgba(0,0,0,.4)}
+html.hv body #does .ft-s img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 0;-webkit-user-drag:none;user-select:none}
+html[lang^="zh"].hv body #does .ft-s .ft-en,html.hv:not([lang^="zh"]) body #does .ft-s .ft-zh{display:none}
+html.hv body #does .ft-note{margin-top:16px;color:var(--muted)}
+@media (max-width:767px){
+  html.hv body #does .ft-g{grid-template-columns:minmax(0,1fr);gap:8px}
+  html.hv body #does .ft-c{padding:24px 22px 0}
+  html.hv body #does .ft-c p{margin-bottom:22px;font-size:15px;line-height:22px}
+  /* a phone shows each screen larger and cropped, so its words can be read */
+  html.hv body #does .ft-s{aspect-ratio:4/3}
+  html.hv body #does .ft-s img{width:140%;max-width:none;height:auto;object-fit:initial}
+  html.hv body #does .ft-c:first-child .ft-s img{margin-left:-28%}
+}
+
+/* ======================= land15 (2026-12-03, relit 2026-12-04): no blank box, on the white ground =======================
+   This layer was Grok Bot's one dark ground (the founder, Dec 3: "make landing page look exceptional like grokbot.com
+   ours look shit especially the blank bento containers", "stop using too many bentos. Only bare minimum").
+   Dec 4, 00:13, the founder: "dont make it dark make it white. use the old one and make old one 9.5 like harvey and
+   abridge". So the ground is land13's warm white again, from under the hero to the footer, and nothing here sets a
+   dark ground. What this layer still holds, from that day: a container stays only where it holds something (the
+   product window, a ready plan, a customer's number, a partner), none of them is ever blank (site/landing.js fills
+   the window from its first paint), and no rule is drawn. Kept, as always: the hero video, the brand marquee, the
+   partners. Scoped to html.hv, after land14, whose first screen it keeps: the product starts inside it. */
+html.hv body{background:var(--bg);color:var(--ink)}
+/* the hero is the only dark thing on the page: the video under one even shade. The product window rises out of its
+   lower edge, so the product is inside the first screen and stands on white for the rest of its height. */
+html.hv body .hero.l10::after{background:rgba(15,14,13,.5)!important}
+html.hv body .hero.l10{padding-bottom:150px!important}
+html.hv body:has(.hero.l10) main>#how.sps{margin-top:-130px!important;padding:0 0 clamp(48px,6vw,80px)!important;background:none!important;position:relative;z-index:2}
+html.hv body .sp-stage{background:none!important;padding-block:0!important}
+html.hv body .sp-win{background:#fff!important;border:0!important;border-radius:16px!important;box-shadow:0 30px 70px -30px rgba(15,14,13,.38),0 2px 12px rgba(15,14,13,.06)!important}
+html.hv body #how.sps .sp-note{margin-top:20px!important;color:var(--muted)!important}
+/* the bands that land13 set dark are the page's own white; the close stands on the tint */
+html.hv body #commitments,html.hv body #partners,html.hv body .ctas,html.hv body footer,html.hv body .lrow{
+  --ink:#0F0E0D; --ink2:#56534D; --muted:#8C8982; --faint:#B5B2AB; --line:#E4E2DD; --card:#F2F1EF; --chip:#F2F1EF;
+  --soft:rgba(15,14,13,.05); --gs:#706D66; --gs-ink:#33312C; --gs-d:#33312C; --bd:rgba(15,14,13,.08);
+  background:var(--bg)!important;color:var(--ink)!important}
+html.hv body .ctas.ctas.ctas{background:var(--card)!important}
+html.hv body .ctas .starter{background:#fff!important}
+html.hv body .ctas .starter button{background:#0F0E0D!important;color:#fff!important}
+html.hv body .ctas .btn.b-out{background:#fff!important;color:var(--ink)!important}
+html.hv body .ctas .btn.b-out:hover{background:var(--gs-l)!important}
+html.hv body footer .fwm p{color:rgba(15,14,13,.05)!important;-webkit-text-fill-color:rgba(15,14,13,.05)!important}
+html.hv body footer #lBtn{background:var(--card)!important}
+/* a container only where it holds something: a customer's number and a source on white cells over the tint band,
+   a ready plan on the tint, never an empty box */
+html.hv body #case figure.tq97,html.hv body #case figure.ck97{background:#fff!important;box-shadow:none!important;border:0!important;border-radius:16px!important}
+html.hv body #ready .rd-c{border-radius:16px!important}
+/* a partner's card is the one dark container on the page, as Harvey sets its two: it holds the mark, one line and
+   its link, with no empty band between the mark and the words */
+html.hv body #partners .pt97c{--ink:#FAFAF9;--ink2:#A8A49C;--muted:#8C8982;background:#0F0E0D!important;color:#FAFAF9!important;border-radius:16px!important;min-height:0!important}
+html.hv body .pt97c .pt97l{min-height:0!important;height:auto!important;margin:0 0 28px!important}
+html.hv body .pt97c h3{margin-top:0!important}
+@media (max-width:767px){
+  html.hv body .hero.l10::after{background:rgba(15,14,13,.6)!important}
+  html.hv body .hero.l10{padding-bottom:96px!important}
+  html.hv body:has(.hero.l10) main>#how.sps{margin-top:-78px!important}
+}
+
+/* ======================= land16 (2026-12-04): proof, security, restraint and finish, measured against Harvey and Abridge =======================
+   The founder: "make trust and security 9.5, customer proof a 9.5, restraint 9.5, visual craft 9.5".
+   Proof: the figure the PROOF switchboard already substantiates (stats31000) leads the customers, as Abridge leads
+   with its own; nothing new is claimed. Security: the controls the Trust Center states, as a list, with the plain
+   line that Placetta itself holds no certification yet. Restraint: the commitments are a title and a link, Harvey's
+   way; each paragraph is one tap away on the page it links to. */
+html.hv body #case .pf-big{margin:0 0 6px!important;font-family:var(--serif)!important;font-weight:300!important;font-size:clamp(34px,3.75vw,48px)!important;line-height:1.08!important;letter-spacing:-.01em!important;color:var(--ink)!important;max-width:22ch;text-wrap:balance}
+html[lang^="zh"].hv body #case .pf-big{font-family:var(--zhserif)!important;font-weight:400!important;line-height:1.22!important;letter-spacing:0!important}
+html.hv body #case .pf-big[hidden]{display:none!important}
+html.hv body #case .pf-big:not([hidden])~.h2{color:var(--muted)!important}
+html.hv body #case .tq97lb{height:30px!important}
+html.hv body #case .tq97lb img{max-height:30px!important;width:auto!important}
+/* security: a heading and one plain line on the left, the controls on the right */
+html.hv body main>#security#security#security{margin:0!important;padding-block:clamp(40px,5vw,64px) clamp(72px,8vw,104px)!important}
+html.hv body #security .ctr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);column-gap:clamp(40px,7vw,96px);align-items:start}
+html.hv body #security .sh{margin:0!important;max-width:none!important;text-align:left!important;display:block!important}
+html.hv body #security .h2{font-size:clamp(30px,3.1vw,40px)!important}
+html.hv body #security .scx-n{margin:14px 0 0!important;max-width:38ch;font-size:15px!important;line-height:22px!important;color:var(--ink2)!important}
+html.hv body #security .scx-a{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-size:14px;font-weight:500;color:var(--ink)!important;text-decoration:none}
+html.hv body #security .scx-a::after{content:"\2192";transition:transform .2s}
+html.hv body #security .scx-a:hover::after{transform:translateX(3px)}
+html.hv body #security .scx-l{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:22px}
+html.hv body #security .scx-l li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;column-gap:16px;align-items:center;margin:0;padding:0;font-size:17px;line-height:24px;color:var(--ink)}
+html.hv body #security .scx-l svg{color:var(--ink2)}
+html.hv body #security .scx-l a{font-size:14px;line-height:24px;color:var(--ink2)!important;text-decoration:none;white-space:nowrap}
+html.hv body #security .scx-l a:hover{color:var(--ink)!important}
+/* restraint: a commitment is its title and its link */
+html.hv body #commitments .cm-c p{display:none!important}
+html.hv body #commitments .cm-g{gap:26px!important}
+html.hv body #commitments .cm-c:nth-child(4){display:none!important}
+html.hv body main>#commitments#commitments#commitments{padding-bottom:clamp(40px,5vw,64px)!important}
+html.hv body #pricing .prl .sub,html.hv body #pricing .prsub{display:none!important}
+@media (max-width:1023px){
+  html.hv body #security .ctr{grid-template-columns:minmax(0,1fr);row-gap:36px}
+}
+@media (max-width:767px){
+  html.hv body #security .scx-l{gap:18px}
+  html.hv body #security .scx-l li{font-size:16px;line-height:23px;align-items:start}
+  html.hv body #security .scx-l svg{margin-top:3px}
+}
+/* a customer cell is Abridge's: the name, one number, who said it. The quote itself is on the Customers page. */
+html.hv body #case .tq97 blockquote{display:none!important}
+html.hv body #case .tq97 figcaption{margin-top:36px!important}
+html.hv body #case .tq97lb{margin-bottom:32px!important}
+html.hv body #commitments .sh .sub{display:none!important}
+/* restraint, the rest: a product cell is its name and its screen; a ready plan is its name and one fact; the price
+   card says the price once. Counted the way a visitor reads (visible words only, the live product window aside):
+   ours about 680, Harvey 588, Abridge 645. */
+html.hv body #does .ft-c p{display:none!important}
+html.hv body #does .ft-c h3{margin-bottom:26px!important}
+html.hv body #ready .rd-c>span:nth-of-type(2){display:none!important}
+html.hv body #ready .rd-c i{font-size:0!important;justify-content:flex-end!important}
+html.hv body #ready .rd-c{min-height:168px!important}
+html.hv body #pricing .sub,html.hv body #pricing .prone{display:none!important}
+html.hv body #security .scx-l a{display:none!important}
+html.hv body #security .scx-l li{grid-template-columns:18px minmax(0,1fr)!important}
+html.hv body #case .ck97 .ckday{display:none!important}
+@media (max-width:767px){html.hv body #ready .rd-c{min-height:0!important}}
+
+/* land17 (2026-12-04): four named customers under the four quotes, one under each card (Blank Robotics joined
+   Wakimasu, Yeesy and Qiaomu); the group's label and its link take the row above them, on one line */
+html.hv body #case #cs10.cs10{grid-template-columns:repeat(4,minmax(0,1fr))!important;row-gap:20px!important}
+html.hv body #case #cs10 .cs10k{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:24px}
+html.hv body #case #cs10 .cs10k p{margin:0!important;line-height:24px}
+html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
+@media (max-width:1023px){html.hv body #case #cs10.cs10{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:28px!important}}
+@media (max-width:599px){html.hv body #case #cs10.cs10{grid-template-columns:minmax(0,1fr)!important;row-gap:22px!important}}

@@ -619,6 +619,9 @@ export async function licenseSeen(filingId: string): Promise<void> {
 const uploadFailed = (name: string, raw: string): ApiError => {
   console.warn("upload failed:", raw);
   const big = /too large|exceed|maximum allowed size|payload/i.test(raw), short = name.length > 60 ? name.slice(0, 57) + "..." : name;
+  if (/mime type|not supported|invalid_mime/i.test(raw)) return err("upload", `${short} is a kind of file Placetta doesn't keep. It keeps PDFs, photos, Word, Excel, PowerPoint and text files.`, `快哉不保存 ${short} 这类文件。可以保存 PDF、照片、Word、Excel、PowerPoint 和文本文件。`);
+  if (/row-level security|unauthorized|not allowed|403/i.test(raw)) return err("upload", `Your role in this business can't add files. Ask an owner to add ${short}, or to change your role.`, `您在该企业中的角色不能添加文件。请让所有者添加 ${short}，或调整您的角色。`);
+  if (/failed to fetch|network|load failed|timeout/i.test(raw)) return err("upload", `The connection dropped while sending ${short}. Try again.`, `发送 ${short} 时网络中断，请重试。`);
   return big ? err("upload", `${short} is too large to upload. Send a smaller copy.`, `${short} 文件过大，无法上传。请换一个较小的版本。`)
     : err("upload", `Couldn't upload ${short}. Try again.`, `${short} 上传失败，请重试。`);
 };
@@ -629,6 +632,26 @@ export async function uploadDoc(ws: string, file: File, appId?: string): Promise
   const { data, error } = await supabase().from("documents").insert({ workspace_id: ws, app_id: appId ?? null, name: file.name.slice(0, 200), path, size: file.size, mime: file.type || null, source: "customer" }).select("*").single();
   if (error) throw fromPg(error);
   return data as DocRow;
+}
+/** Rename a file the business uploaded, in any language (supabase/migrations/20261203100000_rename_document.sql): only
+ *  the name people read changes. `ref` is the row's id, or the stored path when the app holds the document by its path.
+ *  Returns the name as saved. */
+export async function renameDoc(ref: { id?: string; path?: string }, name: string): Promise<string> {
+  let id = ref.id;
+  if (!id && ref.path) {
+    const row = await supabase().from("documents").select("id").eq("path", ref.path).maybeSingle();
+    if (row.error) throw fromPg(row.error);
+    id = (row.data as { id: string } | null)?.id;
+  }
+  if (!id) throw err("rename", "That file isn't in Documents any more.", "这个文件已不在“文件”中。");
+  const { data, error } = await supabase().rpc("rename_document", { p_id: id, p_name: name });
+  if (error) {
+    if (error.code === "42501") throw err("rename", "Only a file you uploaded can be renamed.", "只能重命名您自己上传的文件。");
+    if (error.code === "22023") throw err("rename", "A name is 1 to 200 characters, with no slash.", "名称为 1 到 200 个字符，不能包含斜杠。");
+    if (error.code === "P0002") throw err("rename", "That file isn't in Documents any more.", "这个文件已不在“文件”中。");
+    throw fromPg(error);
+  }
+  return String(data);
 }
 export async function listDocs(ws: string): Promise<DocRow[]> {
   const { data, error } = await supabase().from("documents").select("*").eq("workspace_id", ws).order("created_at", { ascending: false });
@@ -763,9 +786,11 @@ export async function loadWorkspace(ws: string): Promise<{ name: string; state: 
 
 export type UpdateRow = { id: string; kind: "deadline" | "renewal" | "filing" | "payment" | "team" | "mail"; title: Bi; body: Bi | null; app_id: string | null; created_at: string; read_at: string | null;
   /** A Hands-off ask still in its undo window (migration 20261105100100_chase_hold): the ask's id, for Undo. */
-  undo?: string };
+  undo?: string;
+  /** The monitor's key for what it is about (src/notice.ts folds repeats by it). */
+  dedupe?: string };
 export async function listUpdates(ws: string): Promise<UpdateRow[]> {
-  const { data, error } = await supabase().from("updates").select("id, kind, title, body, app_id, created_at, read_at, dedupe").eq("workspace_id", ws).order("created_at", { ascending: false }).limit(60);
+  const { data, error } = await supabase().from("updates").select("id, kind, title, body, app_id, created_at, read_at, dedupe").eq("workspace_id", ws).order("created_at", { ascending: false }).limit(120);   // older daily repeats are folded in the app (src/notice.ts); 60 of them hid a month
   if (error) throw fromPg(error);
   const rows = (data ?? []) as (UpdateRow & { dedupe?: string | null })[];
   // an Update about a held ask offers Undo while the ask is still held
@@ -774,7 +799,7 @@ export async function listUpdates(ws: string): Promise<UpdateRow[]> {
     const { data: asks } = await supabase().from("odelia_chases").select("id, key, n").eq("workspace_id", ws).eq("hold_state", "held");
     for (const a of (asks ?? []) as { id: string; key: string; n: number }[]) held.set(`chase-hold:${a.key}:${a.n}`, a.id);
   }
-  return rows.map(({ dedupe, ...r }) => (dedupe && held.has(dedupe) ? { ...r, undo: held.get(dedupe)! } : r));
+  return rows.map(({ dedupe, ...r }) => ({ ...r, ...(dedupe ? { dedupe } : {}), ...(dedupe && held.has(dedupe) ? { undo: held.get(dedupe)! } : {}) }));
 }
 /** Undo a Hands-off ask while it's held: true when it was stopped, false when it already went. */
 export async function chaseUndo(id: string): Promise<boolean> {
@@ -1144,6 +1169,19 @@ export async function listIntegrations(ws: string): Promise<Integration[]> {
   return (data ?? []) as Integration[];
 }
 export const integration = <T>(ws: string, action: string, body: Record<string, unknown> = {}) => fn<T>("integrations", { workspace_id: ws, action, ...body });
+/** The company's business account through a bank partner (supabase/functions/bank, src/banking.ts). */
+export type BankState = { provider: "stripe" | "packet"; status: string; label: { en: string; zh: string }; last4: string | null; missing: { en: string; zh: string }[];
+  packet: { have: { en: string; zh: string }[]; bring: { en: string; zh: string }[] }; partnerDue: string[] };
+export const bankGet = (ws: string) => fn<BankState>("bank", { workspace_id: ws, action: "get" });
+export const bankApply = (ws: string) => fn<{ provider: string; status: string; url?: string }>("bank", { workspace_id: ws, action: "apply", approved: true });
+export const bankLink = (ws: string) => fn<{ url: string }>("bank", { workspace_id: ws, action: "link" });
+/** A connected mailbox swept for government documents (integrations inbox_docs.ts): how far back it has read, what it saved. */
+export type InboxSweep = { integration_id: string; off_at: string | null; cursor_at: string; backfill_done_at: string | null; last_run_at: string | null; last_error: string | null; saved: number; unverified: number };
+export async function inboxSweeps(ws: string): Promise<InboxSweep[]> {
+  const { data, error } = await supabase().from("inbox_sweeps").select("integration_id, off_at, cursor_at, backfill_done_at, last_run_at, last_error, saved, unverified").eq("workspace_id", ws);
+  if (error) throw fromPg(error);
+  return (data ?? []) as InboxSweep[];
+}
 /** The server address WeChat's Message push points at for this workspace (chat-events checks every request). */
 export const wechatServerUrl = (ws: string) => pub(`chat-events/wechat/${ws}`);
 /** Link my WeChat: whether I'm linked, a code to send the workspace's WeChat account, or unlink. */

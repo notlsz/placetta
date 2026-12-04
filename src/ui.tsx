@@ -1,3 +1,4 @@
+import { Picker } from "./Picker";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SelectHTMLAttributes } from "react";
 import { ST, statRun, statTone as tone } from "./statusList";
 import type React from "react";
@@ -6,6 +7,7 @@ import type { Application, Doc, Level, Status } from "./model";
 import { useApp } from "./ctx";
 import { bytes, fmtAgo, fmtDay, money } from "./time";
 import { citeLines, type Cite } from "./sources";
+import { titleOf, versionOf } from "./docGroups";
 import type { Key } from "./i18n";
 
 const sv = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
@@ -73,7 +75,8 @@ export const I = {
 
 export const LevelTag = ({ l }: { l: Level | "vault" }) => { const { t } = useApp(); return <span className={"lvl lvl-" + l}>{t(("lv_" + l) as Key)}</span>; };
 /** An approved license carries the agency's seal, the same mark as Home's approval moment: Placetta's one signature. */
-export const StatusChip = ({ s }: { s: Status }) => { const { t } = useApp(); return <span className={"st st-" + s}>{s === "approved" && <svg className="st-seal" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M5.2 8.2l1.9 1.9 3.8-4" /></svg>}{t(("s_" + s) as Key)}</span>; };
+/** The status as a chip; an application the agency turned down reads "Denied", in the alert tone (src/severity.css). */
+export const StatusChip = ({ s, a }: { s: Status; a?: Pick<Application, "filed"> }) => { const { t } = useApp(); if (a?.filed?.status === "rejected") return <span className="st st-denied">{t("s_denied")}</span>; return <span className={"st st-" + s}>{s === "approved" && <svg className="st-seal" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M5.2 8.2l1.9 1.9 3.8-4" /></svg>}{t(("s_" + s) as Key)}</span>; };
 export const Sample = () => { const { t } = useApp(); return <span className="sample">{t("sampleTag")}</span>; };
 
 export const feeTotal = (a: Application) => a.fees.reduce((s, f) => s + f.amount, 0);
@@ -157,20 +160,51 @@ function CiteMark({ n, c }: { n: number; c?: Cite }) {
 
 /** Alven-style file card: a type tile, the name, size and where it came from, and a download button.
  *  extra: something beside the download button (Documents puts the file's comments there). */
-export function FileCard({ d, compact, extra }: { d: Doc; compact?: boolean; extra?: ReactNode }) {
-  const { b, t, lang, download, ws } = useApp();
+/** A file: what it is, whose it is, and its size and age, with download (and, for a filled form, its earlier versions
+ *  behind a "Version 4" button, src/docGroups.ts). name: what stands where the file's name does (Documents puts its
+ *  rename box there). */
+export function FileCard({ d, compact, extra, older, name }: { d: Doc; compact?: boolean; extra?: ReactNode; older?: Doc[]; name?: ReactNode }) {
+  const { b, t, lang, download, ws, openForm } = useApp();
+  const zh = lang === "zh";
   const app = d.app ? ws.apps.find(a => a.id === d.app) : undefined;
-  const ext = d.name.split(".").pop()?.toUpperCase() ?? "FILE";
+  const ext = (d.name.includes(".") ? d.name.split(".").pop()! : d.kind).toUpperCase().slice(0, 4);
+  const v = versionOf(d);
+  // a filled form says it's a filled form (its version is on its button); any other file says what it is (Issued, Receipt)
+  const kindLine = v ? (zh ? "已填写的表格" : "Filled form") : b(d.tag);
+  const withApp = !compact && !!app;
+  const meta = [withApp ? kindLine : "", bytes(d.size), fmtAgo(d.at, lang)].filter(Boolean);
+  const open = (x: Doc) => {
+    const n = versionOf(x)?.n;
+    // the viewer shows a version it still keeps (src/forms/versions.ts keeps the last 10); an older one downloads
+    if (x.app && n && ws.apps.find(a => a.id === x.app)?.versions?.some(y => y.n === n)) openForm(x.app, n);
+    else download(x.id);
+  };
+  const history = v && older?.length ? (
+    <Menu label={zh ? "版本记录" : "Version history"} buttonClass="fver" buttonLabel={zh ? `第 ${v.n} 版，查看版本记录` : `Version ${v.n}. Version history`}
+      button={<><I.clock /><span className="fv-l">{zh ? `第 ${v.n} 版` : `Version ${v.n}`}</span><span className="fv-s">{`v${v.n}`}</span><svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></>}
+      className="fver-wrap"
+      items={[d, ...older].map((x, i) => {
+        const n = versionOf(x)!.n;
+        return { key: x.id, picked: i === 0, onPick: () => open(x),
+          label: <span className="fver-row"><b>{zh ? `第 ${n} 版` : `Version ${n}`}{i === 0 && <em>{zh ? "最新" : "Latest"}</em>}</b><small>{fmtAgo(x.at, lang)} · {bytes(x.size)}</small></span> };
+      })} />
+  ) : null;
   return (
     <div className={"file" + (compact ? " compact" : "") + (extra ? " has-extra" : "")}>
-      <span className={"ftile ft-" + d.kind} aria-hidden="true">{ext.slice(0, 4)}</span>
+      <span className={"ftile ft-" + d.kind} aria-hidden="true"><span>{ext}</span></span>
       <span className="fmeta">
-        <b title={d.name}>{d.name}</b>
-        <span><em>{bytes(d.size)}</em><em>{b(d.tag)}</em>{!compact && <em>{fmtAgo(d.at, lang)}</em>}</span>
-        {!compact && app && <span className="fapp">{b(app.name)}</span>}
+        {/* a file the business uploaded keeps the name they gave it (they can rename it); one Placetta made reads as words */}
+        {name ?? <b title={d.name}>{d.by === "you" ? d.name : titleOf(d)}</b>}
+        <span className="fsub">{withApp ? b(app!.name) : kindLine}</span>
+        <span className="finfo">
+          {meta.map((m, i) => <em key={i}>{m}</em>)}
+        </span>
       </span>
-      {extra}
-      <button type="button" className="fdl" onClick={() => download(d.id)} aria-label={t("download") + " " + d.name} title={t("download")}><I.download /></button>
+      <span className="fbtns">
+        {history}
+        {extra}
+        <button type="button" className="fdl" onClick={() => download(d.id)} aria-label={t("download") + " " + d.name} title={t("download")}><I.download /></button>
+      </span>
     </div>
   );
 }
@@ -243,8 +277,9 @@ export function Footer({ full }: { full?: boolean }) {
 
 /** Every dropdown field: the shared box (.sel) with one chevron, at the height of the text fields beside it.
     sz "sm" sits in a row of 34px buttons, "lg" beside the 46px fields of sign-in and onboarding. */
-export function Select({ sz, className, ...p }: SelectHTMLAttributes<HTMLSelectElement> & { sz?: "sm" | "lg" }) {
-  return <select {...p} className={"sel" + (sz ? " " + sz : "") + (className ? " " + className : "")} />;
+export function Select(p: SelectHTMLAttributes<HTMLSelectElement> & { sz?: "sm" | "lg" }) {
+  // the field and its menu are Placetta's own picker, not the operating system's (src/Picker.tsx, Dec 3)
+  return <Picker {...p} />;
 }
 
 export type MenuItem = { key: string; label: ReactNode; icon?: ReactNode; picked?: boolean; disabled?: boolean; title?: string; href?: string; onPick?: () => void };

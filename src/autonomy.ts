@@ -6,6 +6,7 @@ import type { Approval, Workspace } from "./model";
 import type { Lang } from "./i18n";
 import type { Tool } from "./live";
 import { MCP_PREFIX, mcpApp, mcpReads } from "./mcp";
+import { readsOnly } from "./security/policy";
 import { agencyAddress, workspaceContacts } from "./initiative";
 import { autopilotBrief, autopilotCheck, grantState, markAutopilot, whyNotAutopilot, type AutopilotGrant, type AutopilotUse } from "./autopilot";
 import type { AgentAuth } from "./agentPacket";
@@ -72,20 +73,25 @@ export const DIAL: Autonomy[] = ["usual", "auto", "autopilot"];
 /* ------------------------------------------------------------------ the tools, sorted */
 
 /** Reading and looking things up: never changes the workspace. */
-const READ = new Set(["find_official_forms", "plan_markets", "network_lessons", "skill_read", "memory_search", "search_past_chats", "show_licenses", "city_records", "check_progress",
-  "address_rules", "inspection_guide", "appeal_options", "visa_options", "license_rules", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "connected_locations", "company_profile", "find_customers"]);
+const READ = new Set(["find_documents", "read_records", "find_official_forms", "plan_markets", "network_lessons", "skill_read", "memory_search", "search_past_chats", "show_licenses", "city_records", "check_progress",
+  "address_rules", "inspection_guide", "appeal_options", "visa_options", "license_rules", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "connected_locations", "company_profile", "find_customers",
+  "store_checks", "where_we_stand", "read_calendar"]);
 /** Her own plan and notes for a job, and handing a job's parts to the stores' bots (split_job): each store's bot then
  *  works under these same controls, so under Ask me first its changes wait on its own card. */
 const PLANNING = new Set(["set_plan", "hand_off", "split_job", "ask_specialist"]);
 /** Drafting, or putting something in front of a person to approve or confirm: these ask already. */
-const DRAFTS = new Set(["draft_message", "send_email", "draft_document", "request_filing_approval", "request_purchase", "set_budgets", "remove_store", "remove_application", "replicate_store"]);
+const DRAFTS = new Set(["draft_message", "send_email", "draft_document", "fill_document", "draft_sheet", "request_filing_approval", "request_purchase", "set_budgets", "remove_store", "remove_application", "replicate_store",
+  // a document saved to Documents, or one approval card that only an owner can approve (src/storeAgent.ts)
+  "answer_questionnaire", "value_report", "share_status_link", "share_with_headquarters"]);
 /** What a Plan first run may do: read, research and write the plan. */
 const PLAN_OK = new Set([...READ, "set_plan", "ask_specialist"]);
 
 /** Whether a call changes the workspace without asking anyone: what Ask me first holds for approval. A tool this list
  *  doesn't know counts as a change, on the safe side. */
 export function changes(tool: string, input: Record<string, unknown>): boolean {
-  if (READ.has(tool) || PLANNING.has(tool) || DRAFTS.has(tool)) return false;
+  if (READ.has(tool) || PLANNING.has(tool) || DRAFTS.has(tool) || readsOnly(tool, input)) return false;
+  // a plan saved as a spreadsheet is a document, like draft_sheet; adding the stores is the change
+  if (tool === "plan_stores") return input.add === true;
   // a connected app's tool (src/mcp.ts) either only reads or puts an approval card up and runs only once an owner approves
   if (tool.startsWith(MCP_PREFIX)) return false;
   if (tool === "update_store" && str(input.city)) return false;   // a move already waits for a confirmation
@@ -93,14 +99,16 @@ export function changes(tool: string, input: Record<string, unknown>): boolean {
 }
 
 export const ACTIONS: Record<ActionKind, { label: Bi; tools: string[]; allowable: boolean }> = {
-  contact: { label: B("Contact people", "联系他人"), tools: ["draft_message", "send_email"], allowable: true },
-  applications: { label: B("Prepare and fill applications", "准备和填写申请"), tools: ["prepare_application", "fill_fields", "update_application", "remove_application", "import_file"], allowable: true },
+  // sharing a store's status with someone outside (a link, headquarters) is contacting them; it waits for an owner anyway
+  contact: { label: B("Contact people", "联系他人"), tools: ["draft_message", "send_email", "share_status_link", "share_with_headquarters"], allowable: true },
+  // check_stores with plan: true adds renewal applications (and their dates) for what it found
+  applications: { label: B("Prepare and fill applications", "准备和填写申请"), tools: ["prepare_application", "fill_fields", "update_application", "remove_application", "import_file", "check_stores"], allowable: true },
   filing: { label: B("Ask to file", "申请提交"), tools: ["request_filing_approval"], allowable: false },
   deadlines: { label: B("Add and change deadlines", "添加和修改截止日期"), tools: ["add_deadline", "edit_deadline"], allowable: true },
   calendar: { label: B("Put dates on your calendar", "把日期加入日历"), tools: ["add_calendar_event"], allowable: true },
-  stores: { label: B("Add and change stores", "添加和修改门店"), tools: ["add_store", "update_store", "remove_store", "replicate_store"], allowable: true },
+  stores: { label: B("Add and change stores", "添加和修改门店"), tools: ["add_store", "update_store", "remove_store", "replicate_store", "plan_stores"], allowable: true },
   facts: { label: B("Change business facts", "修改企业资料"), tools: ["remember", "edit_workspace"], allowable: true },
-  documents: { label: B("Write and review documents", "撰写和审阅文件"), tools: ["draft_document", "review_documents"], allowable: true },
+  documents: { label: B("Write, fill and review documents", "撰写、填写和审阅文件"), tools: ["draft_document", "draft_sheet", "fill_document", "review_documents", "answer_questionnaire", "value_report"], allowable: true },
   purchases: { label: B("Ask to buy something", "申请购买"), tools: ["request_purchase", "set_budgets"], allowable: false },
   routines: { label: B("Set up routines", "设置例行任务"), tools: ["schedule_routine", "cancel_routine"], allowable: true },
   playbooks: { label: B("Save playbooks", "保存手册"), tools: ["skill_save"], allowable: true },
@@ -112,8 +120,10 @@ export const ACTIONS: Record<ActionKind, { label: Bi; tools: string[]; allowable
   // what an outside app's action costs or sends isn't something Placetta can see.
   apps: { label: B("Use connected apps", "使用已连接的应用"), tools: [], allowable: false },
 };
-export const actionOf = (tool: string): ActionKind | null =>
-  tool.startsWith(MCP_PREFIX) ? "apps" : (Object.keys(ACTIONS) as ActionKind[]).find(k => ACTIONS[k].tools.includes(tool)) ?? null;
+/** The kind of action a call is, for the owner's rules. A call that only reads (src/security/policy.ts, READS_UNLESS:
+ *  planning stores without adding them, checking them without planning the fixes) is none, so no rule stops it. */
+export const actionOf = (tool: string, input?: Record<string, unknown>): ActionKind | null =>
+  tool.startsWith(MCP_PREFIX) ? "apps" : input && readsOnly(tool, input) ? null : (Object.keys(ACTIONS) as ActionKind[]).find(k => ACTIONS[k].tools.includes(tool)) ?? null;
 
 const str = (v: unknown, max = 400) => (typeof v === "string" ? v : v == null ? "" : String(v)).trim().slice(0, max);
 const arr = (v: unknown) => (Array.isArray(v) ? v : []);
@@ -140,6 +150,7 @@ export function targetsOf(tool: string, input: Record<string, unknown>, w: Works
   const all = [
     str(input.to), str(input.title), str(input.subject), ...words, str(input.name), str(input.city), str(input.address),
     str(input.label), str(input.value), str(input.business_name), str(input.goal), str(input.payee), str(input.why), str(input.fact), str(input.setting),
+    str(input.email), str(input.brand),
     ...(app ? [app.id, app.name.en, app.name.zh, app.agency.en] : []), ...(store ? [store.id, store.name.en, store.name.zh, store.address] : []),
     ...(dl ? [dl.id, dl.title.en, dl.title.zh] : []), ...(off ? [off.id, off.title.en, off.title.zh, off.agency.en] : []),
   ];
@@ -149,7 +160,7 @@ export function targetsOf(tool: string, input: Record<string, unknown>, w: Works
 /** Whether a rule covers a call. Never rules match broadly (the words anywhere in what the call is about); Always allow
  *  rules match narrowly (every recipient on the rule's list, or the exact application or store it names). */
 export function ruleMatches(r: OwnerRule, tool: string, input: Record<string, unknown>, w: Workspace, about: string[] = []): boolean {
-  if (r.action !== actionOf(tool)) return false;
+  if (r.action !== actionOf(tool, input)) return false;
   const t = lc(r.target ?? "");
   // about: more names the call goes by (a connected app's own name, "Google Calendar"), matched with or without spaces
   if (r.kind === "deny") return !t || [...targetsOf(tool, input, w), ...about.map(lc)].some(x => x.includes(t) || x.replace(/\s+/g, "").includes(t.replace(/\s+/g, "")));
@@ -177,7 +188,7 @@ export const denyRule = (w: Workspace, tool: string, input: Record<string, unkno
 /** The Always allow rule that lets this call through without an approval, if any: never for filing, paying, a call
  *  with a fee, or (for messages) a request from outside the app. */
 export function allowRule(w: Workspace, tool: string, input: Record<string, unknown>, o: { remote?: boolean } = {}): OwnerRule | undefined {
-  const action = actionOf(tool);
+  const action = actionOf(tool, input);
   if (!action || !ACTIONS[action].allowable || feeOf(tool, input, w) > 0) return undefined;
   if (action === "contact" && o.remote) return undefined;
   return live(w, "allow").find(r => ruleMatches(r, tool, input, w));
@@ -529,7 +540,7 @@ export function withControls(tools: Tool[], c: ControlCtx): Tool[] {
           return { ...out, status: "waiting", plan_waiting_for_owner_approval: true, approval_id: id, note: PLAN_NOTE };
         }
         // a connected app's tool that only reads is research; one that changes something waits for the plan's approval
-        if (!PLAN_OK.has(name) && !mcpReads(t)) throw new Error(PLAN_REFUSE);
+        if (!PLAN_OK.has(name) && !readsOnly(name, input) && !mcpReads(t)) throw new Error(PLAN_REFUSE);
         return t.execute(input);
       }
       // Ask me first: a change waits on the run's approval card, unless an Always allow rule covers it
@@ -614,7 +625,7 @@ export function allowOptions(a: Approval, w: Workspace): { action: ActionKind; t
   if (a.change?.op !== "held") return [];
   const out: { action: ActionKind; target?: string; label: Bi }[] = [];
   for (const call of a.change.calls) {
-    const action = actionOf(call.tool);
+    const action = actionOf(call.tool, call.input);
     if (!action || !ACTIONS[action].allowable || action === "contact" || feeOf(call.tool, call.input, w) > 0) continue;
     const target = action === "applications" ? str(call.input.application_id) || undefined : undefined;
     if (out.some(x => x.action === action && x.target === target)) continue;

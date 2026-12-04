@@ -33,7 +33,9 @@ import { textApprovable } from "../src/textApprove";
 import { addDays } from "../src/runway";
 import { daysLeft } from "../src/appeals/index";
 import { inDays, daysUntil } from "../src/time";
-import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE } from "../src/pricing";
+import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE, TYPICAL_OPENING, typicalOpeningUsd } from "../src/pricing";
+import { readFileSync as readPlaybookFile } from "node:fs";
+const readPlaybook = (p: string) => readPlaybookFile(p, "utf8");
 import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
@@ -43,11 +45,14 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent } from "../src/forms/world";
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
+import { catalog, groupDocs, purposeOf, titleOf, versionOf, type CatalogBy } from "../src/docGroups";
+import type { Doc } from "../src/model";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
 import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
+import { MAJOR_PLACE } from "../src/licenses/major";
 import { isStat, statRun, statTone } from "../src/statusList";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
@@ -373,7 +378,8 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     visaRoutes({ to: "US", from, today: T }).some(x => x.route.id === "us-tn") === want || `TN for ${from} should be ${want}`);
   forEvery("visa: once a route's sentence is older than the proof window it is not named", VISA_COUNTRIES, c => visaRoutes({ to: c, today: "2031-01-01" }).length === 0 || `${c}: a route named on a reading years old`);
   forEvery("visa: a trip gets visitor routes only, work gets work routes only, and a country without one says so", [...new Set([...VISA_COUNTRIES, ...VISIT_COUNTRIES])], c => {
-    const n = visaCountryName(c).en.replace(/^the /, ""), trip = visaAnswer(`What visa does our buyer need for a business trip to ${n}?`, { today: T }), work = visaAnswer(`What work visa does an employee need in ${n}?`, { today: T });
+    // "Georgia" alone is the US state for these customers (src/visas/countries.ts), so the country is asked for by its full name
+    const n = c === "GE" ? "the country of Georgia" : visaCountryName(c).en.replace(/^the /, ""), trip = visaAnswer(`What visa does our buyer need for a business trip to ${n}?`, { today: T }), work = visaAnswer(`What work visa does an employee need in ${n}?`, { today: T });
     const kinds = (a: typeof trip) => (a?.routes ?? []).map(id => VISAS.find(v => v.id === id)!.kind);
     return (!!trip && trip.purpose === "visit" && trip.covered === VISIT_COUNTRIES.includes(c) && kinds(trip).every(k => k === "visit")
       && !!work && work.purpose === "work" && work.covered === VISA_COUNTRIES.includes(c) && kinds(work).every(k => k !== "visit")) || `${n}: a trip and a job got the wrong routes`; });
@@ -381,7 +387,7 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     const restricted = !!adviserRule(c, T), h = handling(c, T);
     return (h.by === (restricted ? "partner" : "prepare") && (!restricted || /No firm is named yet/.test(h.text.en))) || `${c}: handled by ${h.by}`; });
   {
-    const IN: Record<string, string> = { US: "", HK: " in Hong Kong", MO: " in Macau", CN: " in mainland China", "CN-SH": " in Shanghai", "CN-BJ": " in Beijing", "CN-SZ": " in Shenzhen", "CN-GD": " in Guangzhou", "CN-WH": " in Wuhan", GB: " in the UK", CA: " in Canada" };
+    const IN: Record<string, string> = { US: "", HK: " in Hong Kong", MO: " in Macau", CN: " in mainland China", "CN-SH": " in Shanghai", "CN-BJ": " in Beijing", "CN-SZ": " in Shenzhen", "CN-GD": " in Guangzhou", "CN-WH": " in Wuhan", GB: " in the UK", CA: " in Canada", FR: " in France" };
     const whereOf = (m: (typeof MAJOR)[number]) => m.state ? (m.country === "US" ? ` in ${m.short.replace(/ money transmitter license$/, "")}${m.state === "WA" ? " State" : ""}` : IN[m.state]) : IN[m.country];
     const countryOfQuote = new Map<string, string>(MAJOR.flatMap(m => [[m.proof.quote, m.country] as [string, string], ...(m.more ?? []).map(x => [x.proof.quote, m.country] as [string, string])]));
     const today = new Date().toISOString().slice(0, 10);
@@ -403,7 +409,11 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     // Dec 3: "register a trademark in the EU" was answered with the United States' rules, because a question that named no
     // held place fell back to the US; and "注册香港商标" was answered with company registration, because 注册 names both.
     forEvery("major license: a place that is named and not held is never answered from another place's law", ["the EU", "Europe", "France", "Spain", "Germany", "Singapore", "Australia", "Mexico", "Brazil", "Malaysia", "Dubai", "Saudi Arabia", "Japan", "Korea", "欧盟", "新加坡", "日本"], place =>
-      ["register a trademark", "incorporate a company", "get a money transmitter license", "注册商标", "注册公司"].every(w => majorAnswer(`How do I ${w} in ${place}?`, { today }) === null) || place);
+      ["register a trademark", "incorporate a company", "get a money transmitter license", "注册商标", "注册公司"].every(w => {
+        // a place the library has since taken in (France's trademark, Dec 4) may answer with its own law, never another's
+        const a = majorAnswer(`How do I ${w} in ${place}?`, { today }), own = MAJOR_PLACE.find(([, re]) => re.test(place))?.[0];
+        return a === null || (a.license.country === own && a.sources.every(c => countryOfQuote.get(c.quote) === own));
+      }) || place);
     forEvery("major license: a trademark question is answered by the trademark entry alone, a company question never by it", MAJOR.filter(m => m.id.endsWith("-trademark")), m => {
       const a = majorAnswer(`How do I register a trademark${whereOf(m)}?`, { today }), z = majorAnswer(`注册商标${whereOf(m)}`, { today }), c = majorAnswer(`How do I register a company${whereOf(m)}?`, { today });
       return (!!a && a.license.id === m.id && a.sources.every(s => countryOfQuote.get(s.quote) === m.country) && !/company (registration|incorporation)/i.test(a.text.en.split("\n")[0])
@@ -501,6 +511,13 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const iso = (x?: string) => (x === "MAC" ? "MO" : x);
         const a = iso(countryNamed(n)?.code), b = iso(countryOf(n));
         return (a === iso(code) && b === iso(code)) || `${n}: the place reader says ${a}, the visa library ${b}, it is ${code}`; });
+      // Dec 3 (late): checking the research job against real government sites. What she reads has to be savable: a host under a
+      // government's own namespace counts; an agent's, a law firm's or an encyclopedia's never does.
+      forEvery("world: a government's own namespace counts as the agency's site, anywhere; a visa service, a law firm and a wiki never do",
+        [["immigration.go.kr", true], ["www.gov.kz", true], ["immigration.gov.tw", true], ["dgip.gov.pk", true], ["www.gov.il", true], ["mup.gov.rs", true], ["sem.admin.ch", true], ["www.bmeia.gv.at", true], ["oesterreich.gv.at", true], ["www.gub.uy", true],
+          ["dofi.ibz.fgov.be", true], ["www.bamf.bund.de", true], ["www.gov.scot", true], ["gov.bc.ca", true], ["immigration-quebec.gouv.qc.ca", true], ["migracion.gob.pa", true], ["immigration.go.tz", true], ["gouv.mc", true], ["www.gov.mo", true], ["immi.homeaffairs.gov.au", true],
+          ["visahq.com", false], ["fragomen.com", false], ["en.wikipedia.org", false], ["gov.kz.example.com", false], ["gv.at.evil.net", false], ["admin.ch.co", false], ["mygov.com", false], ["gov-visa.org", false], ["bund.de.info", false]] as [string, boolean][],
+        ([h, want]) => agencyUrlOk(`https://${h}/page`) === want || `${h}: ${!want}`);
       forEvery("world: a licence anywhere the library doesn't hold is a research job that names the place and starts at the agency's own page", WORLD, c => {
         const k = licenseResearchCase(`open a restaurant in ${c.code === "GE" ? "Tbilisi, Georgia" : c.en}`);
         return (k.place === c.en && k.steps[0].includes(c.en) && /government site only/i.test(k.steps[0]) && k.steps.some(x => /skill_save/.test(x)) && k.steps.some(x => /owner's approval/.test(x)) && k.rules.some(x => /never fall back/.test(x))) || `${c.code}: ${k.place}`; });
@@ -568,6 +585,55 @@ const HTTP_KNOWN = new Set(["lac-plan-check", "lac-health-permit"]);   // Los An
 forEvery("library: every form has its title, agency and filing line in both languages, and an https address (2 known http ones)", FORMS, f => (!!f.title.en && !!f.title.zh && !!f.agency.en && !!f.agency.zh && !!f.how.en && !!f.how.zh && (HTTP_KNOWN.has(f.id) ? /^http:\/\//.test(f.url) : /^https:\/\/[^\s]+$/.test(f.url))) || `${f.id}: ${f.url}`);
 forEvery("library: an official PDF is on https or is one of ours (2 known http ones)", FORMS.filter(f => f.pdf), f => (/^(https:\/\/|\/)/.test(f.pdf!) || HTTP_KNOWN.has(f.id)) || `${f.id}: ${f.pdf}`);
 forEvery("library: a form's lines have unique ids, and a pick-one line never lists a choice twice", FORMS.filter(f => f.fields?.length), f => { const ids = f.fields!.map(x => x.id); if (new Set(ids).size !== ids.length) return `${f.id}: line ${ids.find((x, i) => ids.indexOf(x) !== i)} twice`; const dup = f.fields!.find(x => x.options && new Set(x.options).size !== x.options.length); return !dup || `${f.id}.${dup.id}: a choice twice`; });
+
+// Documents: one entry per document, its earlier versions behind it (Dec 3, 2026: four copies of one SS-4 side by side).
+await forAll("documents: every file is shown once, a filled form under its newest version, and no form shows twice for one application", r => {
+  const n = int(r, 0, 14), docs: Doc[] = [];
+  for (let i = 0; i < n; i++) {
+    const form = pick(r, ["Form SS-4", "Form LLC-12", "DE 1", "none"]), app = pick(r, ["ein", "seller", "edd", undefined]);
+    const name = form === "none" ? pick(r, ["lease.pdf", "menu.pdf", "sign-drawing.pdf"]) : `${form}, filled, version ${int(r, 1, 6)}.pdf`;
+    docs.push({ id: `d${i}`, name, kind: "pdf", size: 1000, by: "agent", at: `2026-11-${String(int(r, 1, 28)).padStart(2, "0")}T00:00:00Z`, app, tag: { en: "x", zh: "x" } });
+  }
+  return docs;
+}, docs => {
+  const g = groupDocs(docs), seen = g.flatMap(x => [x.head, ...x.older]).map(d => d.id).sort();
+  if (seen.join() !== docs.map(d => d.id).sort().join()) return "a file is missing or shown twice";
+  const keys = g.filter(x => versionOf(x.head)).map(x => `${x.head.app}|${titleOf(x.head).toLowerCase()}`);
+  if (new Set(keys).size !== keys.length) return "one form shows twice for one application";
+  for (const x of g) {
+    const h = versionOf(x.head);
+    if (!h && x.older.length) return `${x.head.name} has versions but isn't a filled form`;
+    if (x.older.some(o => versionOf(o)!.n > h!.n || o.app !== x.head.app)) return `${x.head.name} isn't the newest version`;
+  }
+  return true;
+});
+forEvery("documents: a file's name reads as words, a filled form by its form", [["Form SS-4, filled, version 4.pdf", "ein", "Form SS-4"], ["sign-permit-application.pdf", undefined, "Sign permit application"], ["ein-confirmation-cp575.pdf", "ein", "EIN confirmation CP575"], ["My lease (signed).pdf", undefined, "My lease (signed)"], ["menu.pdf", undefined, "Menu"], ["iPhone scan.pdf", undefined, "iPhone scan"], ["Form SS-4, filled, version 2.pdf", undefined, "Form SS-4, filled, version 2"]] as const, ([name, app, want]) => titleOf({ name, app }) === want || `${name}: ${titleOf({ name, app })}`);
+
+forEvery("documents: on every shelving (purpose, agency, store, none) each document sits on exactly one shelf, and no shelf is empty", ["purpose", "agency", "store", "none"] as CatalogBy[], by => {
+  const g = groupDocs(SAMPLE.docs), shelves = catalog(g, by, SAMPLE.apps, SAMPLE.stores);
+  const ids = shelves.flatMap(s => s.groups.map(x => x.head.id)).sort();
+  if (ids.join() !== g.map(x => x.head.id).sort().join()) return `${by}: a document is missing or on two shelves`;
+  return !shelves.some(s => !s.groups.length) || `${by}: an empty shelf`;
+});
+forEvery("documents: what a sample document is for", [["d-ein", "company"], ["d-seller", "company"], ["d-btc", "company"], ["d-signapp", "building"], ["d-fh1", "food"], ["d-lease", "property"], ["d-art", "company"]] as const, ([id, want]) => {
+  const d = SAMPLE.docs.find(x => x.id === id)!, got = purposeOf(d, SAMPLE.apps.find(a => a.id === d.app)).key;
+  return got === want || `${d.name}: ${got}, not ${want}`;
+});
+forEvery("documents: an employer registration is about staff, the employer identification number is about the company", [["Employer registration (DE 1)", "California EDD", "people"], ["Employer Identification Number", "Internal Revenue Service", "company"], ["Liquor license", "California ABC", "alcohol"]] as const, ([name, agency, want]) => {
+  const got = purposeOf({ id: "x", name: "x.pdf", kind: "pdf", size: 1, by: "agent", at: "2026-12-01", app: "a", tag: { en: "", zh: "" } }, { name: { en: name, zh: name }, agency: { en: agency, zh: agency } } as never).key;
+  return got === want || `${name}: ${got}`;
+});
+// The sales playbook quotes the prices the code charges: it said $299 a new license for five weeks after the price became
+// $149 on the agency's decision (found 2026-12-03, before the first sales call). Every dollar amount it gives for a
+// license, the plan or the typical opening is one the code computes.
+{
+  const play = readPlaybook("docs/SALES-PLAYBOOK.md");
+  const usd = (n: number) => "$" + n.toLocaleString("en-US");
+  const must = [`${usd(SIMPLE.licenseOnApprovalUsd)} a new license`, `${usd(SIMPLE.complexOnApprovalUsd)} a complex one`, `${usd(SIMPLE.renewalUsd)} a renewal`, `${usd(SIMPLE.planStoreMonthUsd)} a store a month`, `${usd(SIMPLE.planStoreMonthlyUsd)} month to month`,
+    `${usd(typicalOpeningUsd())} to open`, `${TYPICAL_OPENING.licenses} licenses × ${usd(SIMPLE.licenseOnApprovalUsd)}`, `${usd(SIMPLE.planStoreMonthUsd * 12)}`, "when the agency decides"];
+  forEvery("sales playbook: every price it quotes is the one the code charges", must, m => play.includes(m) || `the playbook doesn't say "${m}"`);
+  forEvery("sales playbook: no price from before outcome pricing", ["$299 a new license", "$4,689", "Each is $299", "still $299", "Our $299"], old => !play.includes(old) || `the playbook still says "${old}"`);
+}
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));

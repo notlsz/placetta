@@ -36,6 +36,17 @@ After changing what a guide says: `npm run guides`, then commit `scripts/guides-
 
 - [docs/SECURITY.md](docs/SECURITY.md): what must never ship to the browser.
 
+## Anything in the United States: America.gov's route first (the founder, 2026-12-04)
+
+The founder wants every US question to start from America.gov's full flow and steps (GSA's answer site: "Every answer
+comes from official government websites with links to the original sources"). It refuses automated readers (robots)
+and, as read on 2026-12-02, its terms forbid automated tools and it has no API, so no agent and no part of the product
+calls it. What that means in practice: start from the official pages it draws on (sba.gov for the federal steps, the
+state's Secretary of State, the agency's own page, the city's code), follow the same order of steps it would give,
+and quote each value from that page (docs/LICENSES-MAJOR.md, "America.gov"). A person may read America.gov by hand
+and hand over its links; its answers are leads, never the source. Its own terms say to check the linked source for
+anything involving money or a deadline.
+
 ## How every task runs (the founder's standing workflow, 2026-10-30)
 
 For every task the founder assigns, run this loop, and keep running it until the work scores 9.5 or better:

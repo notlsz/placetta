@@ -101,7 +101,7 @@ export type FormVersion = {
   why?: Bi;                            // what changed it: Odelia, your edit, your signup, a document, a business fact
 };
 
-export type DocKind = "pdf" | "xlsx" | "jpg" | "docx" | "csv" | "zip";
+export type DocKind = "pdf" | "xlsx" | "jpg" | "docx" | "csv" | "ics" | "zip";
 export type Doc = { id: string; name: string; kind: DocKind; size: number; by: Actor; at: string; app?: string; tag: Bi; path?: string };   // path: stored file in the account
 
 export type Deadline = { id: string; date: string; kind: "due" | "renewal" | "estimate" | "milestone"; title: Bi; agency?: Bi; app?: string; ask?: Bi; prompt?: Bi };
@@ -135,13 +135,14 @@ export type Approval = {
      chat can say why) and a fresh card with the new version goes up; a card whose answers changed can't be filed. */
   hash?: string;
   version?: number;
-  withdrawn?: { at: string; why: Bi; next?: string };
+  /** by "you": the owner set it aside (src/core.ts setAside), so there is no new version to point to */
+  withdrawn?: { at: string; why: Bi; next?: string; by?: "you" };
   /** the rejection risk the owner saw when they approved it, and their "send it anyway" on a High (src/risk.ts) */
   risk?: import("./risk").RiskFlags;
 };
 /** A change to something that already exists, which the agent only makes after you confirm it. */
 export type Change =
-  | { op: "move_store"; store: string; name?: string; address?: string; city: string; state: string; planned_open?: string }
+  | { op: "move_store"; store: string; name?: string; address?: string; city: string; state: string; /** a move outside the US: the country, and state is "" */ country?: { en: string; zh: string }; planned_open?: string }
   | { op: "remove_store"; store: string }
   | { op: "remove_app"; app: string; reason?: string }
   | { op: "set_budgets"; budgets: Budget[] }
@@ -159,12 +160,21 @@ export type Change =
   | { op: "held"; calls: HeldCall[] }
   | { op: "plan"; job: string }
   /** Replicate a store (src/replicate.ts): open a new location like `source` in each place, on one approval. */
-  | { op: "replicate"; source: string; targets: { place: string; address?: string; sqft?: string; opening?: string }[] };
+  | { op: "replicate"; source: string; targets: { place: string; address?: string; sqft?: string; opening?: string }[] }
+  /** A store's status page (src/trust.ts), got ready by Odelia (share_status_link): the app makes the link when an owner
+   *  approves, since only an owner shares (the database's own rule). show: what the page shows (src/trust.ts TrustShow). */
+  | { op: "share_status"; store: string; label: string; days: number; show: { name: boolean; address: boolean; agency: boolean; expiry: boolean; verified: boolean; numbers: boolean; docs: boolean } }
+  /** Every store's status shared with a brand's headquarters (Settings, Headquarters), got ready by Odelia. */
+  | { op: "share_hq"; email: string; brand?: string };
 
 /** Something that changed or is coming up, found by the daily monitor (or, in the sample, worked out from the deadlines). */
 export type UpdateItem = { id: string; kind: "deadline" | "renewal" | "filing" | "payment" | "team" | "mail" | "purchase" | "mention"; title: Bi; body?: Bi; app?: string; at: string; read: boolean; prompt?: Bi;
   /** An email Odelia holds for its undo window (a Hands-off ask): its id, for Undo. */
-  undo?: string };
+  undo?: string;
+  /** The monitor's own key for it (what it is about), so repeats fold (src/notice.ts). */
+  key?: string;
+  /** How many times the same words came, and when they first did. */
+  times?: number; since?: string };
 
 export type Audit = { id: string; at: string; actor: Actor; who?: Bi; action: Bi; object: Bi; detail?: Bi };
 export type FactGroup = "business" | "location" | "operations" | "rules";

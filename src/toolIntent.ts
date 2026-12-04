@@ -10,9 +10,10 @@ import type { Tool } from "./live";
 export type Group = "stores" | "inspections" | "documents" | "mail" | "routines" | "spending" | "customers";
 export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegExp }> = {
   stores: {
-    tools: ["add_store", "update_store", "remove_store", "replicate_store", "split_job", "plan_markets", "connected_locations", "company_profile"],
-    about: "add, change or remove stores, split a job across stores, plan several markets at once, the stores and company details the business's own apps keep",
-    words: /\b(stores?|locations?|markets|cities|expan(d|ding|sion)|branch(es)?|outlets?|franchis\w*|each store|every store|all stores)\b|门店|分店|店铺|加盟/i,
+    tools: ["add_store", "update_store", "remove_store", "replicate_store", "split_job", "plan_markets", "connected_locations", "company_profile",
+      "plan_stores", "check_stores", "store_checks", "where_we_stand", "answer_questionnaire", "value_report", "share_status_link", "share_with_headquarters"],
+    about: "add, change or remove stores, plan new ones from addresses, check the ones running against their cities, every check, where each place stands, a compliance questionnaire, what Placetta delivered, a status link for a landlord or insurer, sharing with headquarters, split a job across stores, plan several markets at once, the stores and company details the business's own apps keep",
+    words: /\b(stores?|locations?|markets|cities|expan(d|ding|sion)|branch(es)?|outlets?|franchis\w*|each store|every store|all stores|questionnaires?|compliance|compliant|landlords?|insurers?|lenders?|headquarters|hq|status (links?|pages?)|where (do |does )?we stand|how are we doing|delivered)\b|门店|分店|店铺|加盟|问卷|合规|房东|保险公司|贷款方|总部|状态链接|进展/i,
   },
   // its own group since 2026-10-22: a question about an inspection doesn't pay for the store and market tools, and back
   inspections: {
@@ -21,13 +22,13 @@ export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegE
     words: /\b(inspections?|inspectors?|health grade|re-?inspect\w*|mock)\b|检查|卫生|验收/i,
   },
   documents: {
-    tools: ["review_documents", "import_file", "find_files"],
-    about: "read uploaded documents, import a file, find files in a connected drive",
-    words: /\b(documents?|files?|uploads?|uploaded|attach\w*|pdfs?|docx|lease|certificates?|letters?|scans?|import|spreadsheet|drive|dropbox|folder)\b|文件|上传|附件|合同|租约|证书|信函|文档/i,
+    tools: ["review_documents", "import_file", "find_files", "fill_document", "find_documents", "draft_sheet", "read_records"],
+    about: "read uploaded documents, pull one up, fill in the owner's own PDF form, Word file or Excel sheet, write a spreadsheet, read an exported calendar, payroll, vendor payments or bank lines, import a file, find files in a connected drive",
+    words: /\b(documents?|files?|uploads?|uploaded|attach\w*|pdfs?|docx|xlsx|excel|word file|lease|certificates?|letters?|scans?|import|spreadsheet|drive|dropbox|folder|fill (it |this |that |them )?(in|out)|forms?|paperwork|templates?|contracts?|invoices?|receipts?|w-?9|records?|calendars?|schedules?|ics|csv|payroll|salar(y|ies)|wages?|paychecks?|vendor payments?|payments? to|expenses?|bank (lines|statements?|transactions?))\b|文件|上传|附件|合同|租约|证书|信函|文档|填写|填表|表格|表单|模板|发票|单据|日历|日程|工资|薪资|付款记录|供应商付款|流水|账单/i,
   },
   mail: {
-    tools: ["search_email", "read_email", "send_email", "add_calendar_event"],
-    about: "search and read email, send an email, add a calendar event",
+    tools: ["search_email", "read_email", "send_email", "add_calendar_event", "read_calendar"],
+    about: "search and read email, send an email, read the calendar, add a calendar event",
     words: /\b(e-?mails?|inbox|mail|gmail|outlook|calendar|meetings?|appointments?)\b|邮件|邮箱|日历|会议|预约/i,
   },
   routines: {

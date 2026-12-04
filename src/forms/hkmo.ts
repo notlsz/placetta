@@ -1,23 +1,43 @@
-// Hong Kong and Macau, the employer's steps (2026-12-03). The registry had a company, a business registration and a
-// food licence for each, and nothing for the day the first employee starts: docs/COVERAGE.md listed Hong Kong's
-// "employer registration (missing)" and src/forms/macau.ts says of Macau's "Not read, so not here".
-// Each sentence below was read on 2026-12-03 with curl on the page named and matched by scripts/eval/proof-read.py:
-// the MPF Schemes Authority's page for employers, the Labour Department's guide to the Employees' Compensation
-// Ordinance, and the Social Security Fund's page on contributions.
+// Hong Kong and Macau (Macau's ids start mac-: Missouri's are mo-): every licence, permit, registration and recurring government filing a shop or restaurant
+// business meets there, each quoted from the government's own page (Dec 3, 2026, the founder's ask: "for hk and macau
+// make it work for every license/permit/gov filing and agency"). Read 2026-12-03 and checked with curl
+// (scripts/eval/proof-read.py): every quote was found word for word on its page that day. The Travel Industry
+// Authority's pages build their text in script, so they were rendered in a headless browser (BROWSER_SEEN there). The
+// Trade and Industry Department's own site walls off automated readers: its strategic commodities licence is quoted
+// from Customs' page; its textiles, origin and rice registrations, the Insurance Authority's licences (Cloudflare) and
+// Macau's work-accident insurance (the law's page didn't answer) were left out rather than stated.
 //
-// Not read, so not here: Hong Kong's signboard and building works steps, its liquor licence, and what Macau's Lands
-// and Urban Construction Bureau asks before a fit-out. A plan names what is here and nothing more.
+// Second pass the same day, for every agency a business meets: EMSD, EPD, FSD, the Labour Department, the Pharmacy and
+// Poisons Board, the Chinese Medicine Council, the Department of Health, SWD, EDB, AFCD, the Estate Agents Authority,
+// the Travel Industry Authority, the Communications Authority, Transport, Marine, Police, Customs and the Office of the
+// Licensing Authority in Hong Kong; IAM, DSEDT, DST, DSF, ISAF, SSM, AMCM, Customs, DSAL, CPSP, DSEDJ, IAS, CB, DSPDP,
+// CTT, DSSCU, DSPA and the registry in Macau (many Macau services are published only in Chinese: their quotes carry an
+// English translation). A filing a change sets off (a new director, a move, a branch, closing) is `reference` too:
+// Odelia takes it as a job when it happens.
+//
+// What a plan gets: the filings every such business makes (company, business registration, tax returns, employer
+// filings) and the ones its facts call for (food, alcohol, imports, signage, a fit-out, outdoor seating). The licences
+// for one kind of business only (a bakery, a siu mei shop, a restricted food permit, a karaoke permit, a pharmacy) are
+// `reference`: in the library, the answers and the guides, and Odelia can take each one as a job, but no plan lists
+// them unasked. Macau's company registration, business tax (Form M/1) and food and beverage licence are in
+// src/forms/macau.ts; Macau's code is MAC there and here, since MO is Missouri's.
+// The entries are data (src/forms/hkmo.json, one per line), as the states' are: the agent's server copy carries JSON
+// gzipped (scripts/build-agent.mjs), which keeps it under its size budget.
 import type { OfficialForm } from "./registry";
 import { E, type EuEntry } from "./europe";
+import ENTRIES from "./hkmo.json";
 
 export const READ_HKMO = "2026-12-03";
 const H = (o: EuEntry): OfficialForm => { const f = E(o); if (f.proof) f.proof.checked = READ_HKMO; return f; };
 
+// The employer's first steps (MPF enrolment, employees' compensation insurance, Macau's Social Security Fund
+// registration), written on main the same day; this branch's own copies of the three were dropped in their favour.
+// Their sentences were read on 2026-12-03 with curl and matched by scripts/eval/proof-read.py.
 const HK_MPF = "https://www.mpfa.org.hk/en/mpf-system/enrolment-and-termination/employers-enrolment-for-employees";
 const HK_EC = "https://www.labour.gov.hk/eng/public/ecd/pco360.pdf";
 const MAC_FSS = "https://www.fss.gov.mo/en/social/social-contribut";
 
-export const HKMO_FORMS: OfficialForm[] = [
+const EMPLOYER: OfficialForm[] = [
   H({ id: "hk-mpf-enrol", where: "HK", level: "federal", needs: { employees: true }, method: "online", order: 40, cur: "HKD",
     form: "Enrolment of employees in an MPF scheme (employer)", title: ["MPF enrolment for employees (employer)", "为雇员登记参加强积金计划（雇主）"],
     agency: ["Mandatory Provident Fund Schemes Authority (MPFA)", "强制性公积金计划管理局（积金局）"],
@@ -37,3 +57,5 @@ export const HKMO_FORMS: OfficialForm[] = [
     url: MAC_FSS, plain: ["Done once, when the first employee is hired; contributions follow from it.", "聘用首名雇员时办理一次，其后据此供款。"],
     proof: [MAC_FSS, "All employers who establish an employment relationship with another person must register"] }),
 ];
+
+export const HKMO_FORMS: OfficialForm[] = [...EMPLOYER, ...(ENTRIES as unknown as EuEntry[]).map(H)];

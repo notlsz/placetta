@@ -248,6 +248,11 @@ export const CITIES: City[] = [
   c("DEN", "US", "Denver", "丹佛", ["denver", "丹佛"], true, "CO"),
   c("MSP", "US", "Minneapolis", "明尼阿波利斯", ["minneapolis", "明尼阿波利斯"], true, "MN"),
   c("CMH", "US", "Columbus", "哥伦布", ["columbus, oh", "columbus, ohio", "columbus oh", "俄亥俄州哥伦布", "哥伦布"], true, "OH"),
+  // added in the growth run of 2026-11-16 with the national and state steps until local ones are sourced: Pittsburgh
+  // (YangGuoFu Malatang's first Pittsburgh store in Squirrel Hill, Nov 2026; Zara's first Pittsburgh store at Ross Park
+  // Mall) and Sioux Falls (South Dakota's first Raising Cane's, Nov 17, 2026; Early Bird's 10th location)
+  c("US-PIT", "US", "Pittsburgh", "匹兹堡", ["pittsburgh", "匹兹堡"], false, "PA"),
+  c("US-FSD", "US", "Sioux Falls", "苏福尔斯", ["sioux falls", "苏福尔斯"], false, "SD"),
   // added 2026-10-18 (the target markets of src/forms/markets.ts among them) with their own sourced steps in beachhead.ts; false where the library has only some of the city's
   // steps, so the plan names whom Odelia confirms the rest with. Names shared with another US city match only with
   // their state; a full address is also read by its city (src/forms/usplace.ts).
@@ -384,7 +389,9 @@ export const WORLD_FORMS: OfficialForm[] = [
   W({ id: "cn-fire", where: "CN", level: "city", segs: STORES, method: "online", order: 70, cur: "CNY", fee: 0,
     form: "公众聚集场所投入使用、营业前消防安全检查", title: ["Fire safety check before opening", "公众聚集场所营业前消防安全检查"],
     agency: ["Fire and Rescue Department", "消防救援机构"],
-    how: ["Shops and restaurants open to the public apply before opening, usually by signing a commitment online; the fire department may inspect afterwards.", "向公众开放的门店和餐厅在营业前申请，通常可在线以告知承诺方式办理，消防部门事后抽查。"],
+    // 2026-12-03: this said "shops and restaurants open to the public". The law on the cited page (Fire Protection Law,
+    // art. 73) says who: "公众聚集场所，是指宾馆、饭店、商场、集贸市场、客运车站候车室、客运码头候船厅、民用机场航站楼、体育场馆、会堂以及公共娱乐场所等。"
+    how: ["Required of public gathering places, which the law lists as hotels, restaurants, shopping malls, markets, stations, stadiums, halls and entertainment venues. They apply before opening by signing a commitment that the place meets the fire rules; the fire department may inspect afterwards. A small shop that is none of these isn't on the list: Odelia confirms with the local fire department.", "法律要求“公众聚集场所”办理，即宾馆、饭店、商场、集贸市场、车站候车室、体育场馆、会堂及公共娱乐场所等。营业前以告知承诺方式申请，承诺场所符合消防要求，消防部门事后抽查。不属于上述场所的小型门店不在此列，Odelia 会向当地消防部门核实。"],
     url: "https://www.119.gov.cn" }),
   ...([
     ["CN-BJ", "Beijing", "北京", "https://ect.scjgj.beijing.gov.cn", "Beijing e-Window (e窗通)", "北京市企业服务 e 窗通"],

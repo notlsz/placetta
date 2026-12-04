@@ -262,6 +262,68 @@ function HookWhen({ kind, meta }: { kind: HookKind; meta: Record<string, unknown
   );
 }
 
+/** Under a connected mailbox: Odelia saves every document a government sends to it, signed by the government's own
+ *  domain, into Documents (integrations inbox_docs.ts). One switch, and what it has done so far. */
+function InboxDocs({ kind, id }: { kind: IntegrationKind; id: string }) {
+  const { lang, cloud } = useApp();
+  const zh = lang === "zh";
+  const pin = usePin();
+  const [row, setRow] = useState<api.InboxSweep | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const load = () => { if (cloud) void api.inboxSweeps(cloud.wsId).then(r => setRow(r.find(x => x.integration_id === id) ?? null)).catch(() => setRow(null)); };
+  useEffect(load, [cloud?.wsId, id]);
+  if (!cloud || row === undefined) return null;
+  const on = !!row && !row.off_at;
+  const flip = (v: boolean) => pin.guard(() => { setBusy(true); void cloud.inboxDocs(kind, v).then(ok => ok && load()).finally(() => setBusy(false)); });
+  const back = row?.cursor_at ? new Date(row.cursor_at).toLocaleDateString(zh ? "zh-CN" : "en-US", { month: "short", year: "numeric" }) : "";
+  const state = !on ? (zh ? "把政府寄来的每份文件（执照、证书、EIN 通知）自动存入文件" : "Save every document a government emails you (certificates, licenses, EIN notices) to Documents")
+    : row?.last_error ? row.last_error
+    : !row?.backfill_done_at ? (zh ? `正在查看过去两年的来信，已到 ${back}${row?.saved ? `，已保存 ${row.saved} 份` : ""}` : `Reading back through two years, up to ${back}${row?.saved ? `. ${row.saved} saved` : ""}`)
+    : (zh ? `已保存 ${row.saved} 份政府文件，每半小时查看一次` : `${row.saved} government document${row.saved === 1 ? "" : "s"} saved. Checks every half hour`);
+  const skipped = on && row?.unverified ? (zh ? `${row.unverified} 封无法确认来自政府，未保存。请转发到 Odelia 的地址。` : `${row.unverified} couldn't be confirmed as the government's and weren't saved. Forward them to Odelia's address.`) : "";
+  return (
+    <li className="sg-row sg-sub-row">
+      <span className="sg-tx"><small>{state}</small>{skipped && <small className="sg-fine">{skipped}</small>}</span>
+      <span className="sg-r"><Toggle on={on} set={flip} label={zh ? "保存政府文件" : "Save government documents"} disabled={busy} /></span>
+    </li>
+  );
+}
+
+/** The company's business account: Odelia applies with the bank partner from the papers on file; the owner verifies
+ *  each owner on the partner's own page. Without a partner switched on, the bank's file to take to any bank. */
+function BankGroup() {
+  const { b, lang, cloud, say } = useApp();
+  const zh = lang === "zh";
+  const pin = usePin();
+  const [st, setSt] = useState<api.BankState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = () => { if (cloud) void api.bankGet(cloud.wsId).then(setSt).catch(() => setSt(null)); };
+  useEffect(load, [cloud?.wsId]);
+  if (!cloud || !st) return null;
+  const go = (f: () => Promise<{ url?: string }>) => pin.guard(() => { setBusy(true); void f().then(r => { if (r.url) window.open(r.url, "_blank", "noopener"); load(); }).catch(e => say((e as { message: string }).message)).finally(() => setBusy(false)); });
+  const rows = [
+    { label: B("Status", "状态"), sub: st.missing.length ? (zh ? `还需要：${st.missing.map(m => m.zh).join("、")}` : `Still needed: ${st.missing.map(m => m.en).join(", ")}`) : undefined,
+      right: st.status === "open" ? <em className="ok"><I.check />{b(st.label)}{st.last4 ? ` ${st.last4}` : ""}</em> : <em>{b(st.label)}</em> },
+    ...(st.provider === "packet" ? [
+      ...st.packet.have.map(x => ({ label: x, right: <em className="ok"><I.check />{zh ? "已存档" : "On file"}</em> })),
+      ...st.packet.bring.map(x => ({ label: x, right: <em className="lock">{zh ? "开户时提供" : "Bring it"}</em> })),
+    ] : []),
+  ];
+  const act = !cloud.owner ? null
+    : st.provider === "stripe" && (st.status === "draft") ? <Btn guard disabled={busy || st.missing.length > 0} onClick={() => go(() => api.bankApply(cloud.wsId))}>{zh ? "申请开户" : "Apply"}</Btn>
+    : st.provider === "stripe" && st.status === "identity" ? <Btn guard disabled={busy} onClick={() => go(() => api.bankLink(cloud.wsId))}>{zh ? "核实所有人" : "Verify owners"}</Btn>
+    : null;
+  return (
+    <Group id="bank" title={B("Business bank account", "企业银行账户")}
+      note={st.provider === "stripe"
+        ? B("Odelia applies with Placetta's bank partner from the formation papers and EIN letter on file. You verify each owner on the partner's own page. Placetta never sees an ID or account number and never moves money.", "Odelia 依据存档的设立文件和 EIN 确认函向快哉的银行合作方申请。您在合作方页面核实每位所有人。快哉不会看到证件号或账号，也从不转移资金。")
+        : B("Odelia puts together the bank's file from what's on file. Banks identify each owner themselves, in person or by video, so you apply at the bank you choose.", "Odelia 根据存档材料准备银行开户文件。银行须亲自（到场或视频）核实每位所有人，因此请到您选择的银行申请。")}
+      rows={rows.map(r => ({ ...r, label: r.label }))}>
+      {act && <div className="sg-form-act">{act}</div>}
+    </Group>
+  );
+}
+
 function Integrations() {
   const { b, lang, cloud, say } = useApp();
   const pin = usePin();
@@ -376,6 +438,7 @@ function Integrations() {
                 </li>,
                 (it.kind === "wechat_bot" || it.kind === "telegram_bot") && c && c.status === "connected" && cloud ? <ChatLink key={it.kind + "-link"} kind={it.kind === "wechat_bot" ? "wechat" : "telegram"} account={c.account} /> : null,
                 it.hook && c && c.status === "connected" && cloud ? <HookWhen key={it.kind + "-when"} kind={it.kind as HookKind} meta={c.meta} /> : null,
+                (it.kind === "gmail" || it.kind === "outlook_mail" || it.kind === "mailbox") && c && c.status === "connected" && cloud ? <InboxDocs key={it.kind + "-docs"} kind={it.kind as IntegrationKind} id={c.id} /> : null,
               ];
             })}
           </ul>
@@ -1609,7 +1672,7 @@ const SETTINGS_CATS: { id: string; label: Bi; items: string[] }[] = [
   { id: "team", label: B("Team", "团队"), items: ["team", "hq", "partner"] },
   { id: "odelia", label: B("Odelia", "Odelia"), items: ["agent", "autonomy", "brules", "phone", "approvals", "memory", "agentmemory", "skills"] },
   { id: "connections", label: B("Connections", "连接"), items: ["integrations", "assistants", "logins"] },
-  { id: "billing", label: B("Billing", "账单"), items: ["billing", "contract", "modules", "filingcap", "spending"] },
+  { id: "billing", label: B("Billing", "账单"), items: ["billing", "contract", "modules", "filingcap", "spending", "bank"] },
   { id: "security", label: B("Security", "安全"), items: ["security", "sso", "scim", "pin"] },
   { id: "privacy", label: B("Privacy and data", "隐私与数据"), items: ["recording", "data"] },
   { id: "activity", label: B("Activity", "活动记录"), items: ["activity"] },
@@ -1774,6 +1837,7 @@ export function Settings() {
           <Group id="approvals" hidden={!show("approvals")} title={B("Approvals", "批准")} note={B("Placetta prepares on its own. It never buys, pays or sends without your approval, and never files without it unless you signed Autopilot (above), which you can turn off in one tap.", "快哉会自行准备材料，但未经您批准绝不购买、付款或发送；除非您签署了“自动驾驶”授权（见上方，可一键关闭），否则也绝不提交。")}
             rows={[B("Every filing with a government agency, unless your Autopilot authorization covers it", "向政府机构提交的每一项申请（您的自动驾驶授权涵盖的除外）"), B("Every payment", "每一笔付款"), B("Every message sent for you, unless an Always allow rule you set covers it", "代您发送的每一条消息（您设置的“始终允许”规则除外）")].map(l => ({ label: l, right: <em className="lock">{t("alwaysOn")}</em> }))} />
           {show("spending") && <SpendingGroup />}
+          {show("bank") && <BankGroup />}
           {show("memory") && <MemoryGroup />}
           {/* Agent memory (src/AgentMemory.tsx): what Odelia keeps about the business, opt-in, with every control */}
           {show("agentmemory") && <AgentMemoryGroup db={memoryDb} />}

@@ -19,6 +19,7 @@ COPY supabase/functions/file/dest/midwest.ts supabase/functions/file/dest/midwes
 COPY supabase/functions/file/dest/newengland.ts supabase/functions/file/dest/newengland.ts
 COPY supabase/functions/file/dest/south.ts supabase/functions/file/dest/south.ts
 COPY supabase/functions/file/dest/products.ts supabase/functions/file/dest/products.ts
+COPY supabase/functions/file/dest/visas.ts supabase/functions/file/dest/visas.ts
 # package-lock pins playwright-core to the same version as this image's browsers (1.56.0); keep them in step
 COPY worker/filer/package.json worker/filer/package-lock.json worker/filer/
 RUN cd worker/filer && npm ci --omit=dev

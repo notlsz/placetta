@@ -9,7 +9,7 @@ import assert from "node:assert";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { DEST } from "../../../supabase/functions/file/destinations.ts";
-import { openBrowser } from "../src/main.ts";
+import { openBrowser, routeOf } from "../src/main.ts";
 import type { Model, StepInput, ToolCall } from "../src/model.ts";
 import { PLAYBOOKS } from "../src/playbooks.ts";
 import { Worker } from "../src/run.ts";
@@ -31,7 +31,7 @@ const b = (s: string) => ({ en: s, zh: s });
 const norm = (s: string) => s.replace(/\s*\*\s*$/, "").replace(/\s+/g, " ").trim().toLowerCase();
 
 type Mock = { host: string; form: string; pages: { title: string; html: string }[] };
-const mocks: Mock[] = readdirSync(DIR).filter((f) => f.endsWith(".html")).sort().map((file) => {
+const mocks: Mock[] = readdirSync(DIR).filter((f) => f.endsWith(".html") && (!process.env.DRY_ONLY || f.startsWith(process.env.DRY_ONLY))).sort().map((file) => {
   const src = readFileSync(new URL(file, DIR), "utf8");
   return { host: file.replace(/\.html$/, ""), form: /<meta name="replay-form" content="([^"]+)">/.exec(src)?.[1] ?? "",
     pages: [...src.matchAll(/<template data-title="([^"]*)">([\s\S]*?)<\/template>/g)].map((m) => ({ title: m[1], html: m[2] })) };
@@ -64,7 +64,7 @@ async function site(m: Mock, finalIdx: number, steps: { do: string }[], receipt?
     // past the copy's last page: the guide's receipt page, when the copy stops at the fee (Denver's guide ends there)
     if (i >= m.pages.length) {
       if (!receipt) { res.writeHead(303, { location: `/p/${m.pages.length - 1}` }); return res.end(); }
-      res.writeHead(200, { "content-type": "text/html" });
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
       return res.end(`<!doctype html><html><head><title>${receipt}</title></head><body><h1>${receipt}</h1><p>Confirmation Number: DRY-${m.host.split(".")[0].toUpperCase()}-${1000 + sent}</p></body></html>`);
     }
     const p = m.pages[i];
@@ -76,7 +76,7 @@ async function site(m: Mock, finalIdx: number, steps: { do: string }[], receipt?
     if (["review", "submit", "agree"].includes(steps[i]?.do ?? "") || i === finalIdx) html = Object.entries(data).filter(([k]) => labelOf[k]).map(([k, v]) => `<p>${labelOf[k]}: ${v}</p>`).join("") + html;
     const enc = /type="file"/.test(html) ? ` enctype="multipart/form-data"` : "";
     const body = `<form method="post" action="/p/${i + 1}"${enc}>${html.replace(/<a href="(#[^"]*|javascript:;?)">([^<]*)<\/a>/g, `<a href="/p/${i + 1}">$2</a>`)}</form>`;
-    res.writeHead(200, { "content-type": "text/html" });
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
     res.end(`<!doctype html><html><head><title>${p.title}</title></head><body>${body}</body></html>`);
     void labels;
   });
@@ -107,10 +107,22 @@ class Mem implements Store {
   async notify() {}
   // the person's one tap: the fee paid (or the check done) in the live view
   onHeld: () => void = () => undefined;
-  async takeHeld() { const held = this.f.agent_log.some((e) => e.kind === "handoff" || e.ref === "payment" || e.kind === "needs_you"); if (held) { this.onHeld(); await new Promise((r) => setTimeout(r, 400)); } return held; }
+  async takeHeld() {
+    // the applicant's own line (a visa portal's passport number): they type it in the live view, then "I've done it"
+    const last = [...this.f.agent_log].reverse().find((e) => e.kind === "need_person");
+    if (["secret_number", "declaration", "account"].includes(last?.ref ?? "") && this.person) { await this.person(last!.ref!); if (last!.ref === "secret_number") this.typed++; else if (last!.ref === "declaration") this.declared++; else this.signedIn++; return true; }
+    const held = this.f.agent_log.some((e) => e.kind === "handoff" || e.ref === "payment" || e.kind === "needs_you"); if (held) { this.onHeld(); await new Promise((r) => setTimeout(r, 400)); } return held;
+  }
+  person?: (ref: string) => Promise<void>;
+  typed = 0;
+  declared = 0;
+  signedIn = 0;
 }
 
-const BACK = /cancel|edit|save|print|previous|back|draft|mail|sign up|create|register for an account|exit|log ?out/i;
+const BACK = /cancel|edit|save(?! and continue)|print|previous|pr[ée]c[ée]dent|retour|back|draft|mail|sign up|create|register for an account|exit|log ?out/i;
+/** A visa portal's passport-number line: the applicant's own, typed by them in the live view. */
+const PASSPORT_NO = /passport number|num[ée]ro (de votre |du |de )?passeport/i;
+
 class Scripted implements Model {
   calls = 0;
   async next(i: StepInput): Promise<ToolCall> {
@@ -125,7 +137,7 @@ class Scripted implements Model {
       if (/user ?(name|id)|login id|email address/i.test(c.label ?? "") && !c.value && s.controls.some((x) => x.type === "password")) return { name: "fill_login", input: { selector: c.selector, which: "username" } };
       if (c.type === "file" && !i.recent.some((r) => r.startsWith("upload"))) return { name: "upload", input: { selector: c.selector, attachment: "document.pdf" } };
       const v = fields.find((f) => norm(f.label.en) === norm(c.label ?? ""))?.value;
-      if (v && c.value !== v && !["checkbox", "radio", "select"].includes(c.type ?? "")) return { name: "fill", input: { selector: c.selector, value: v } };
+      if (v && c.value !== v && c.value !== "(filled)" && !["checkbox", "radio", "select"].includes(c.type ?? "")) return { name: "fill", input: { selector: c.selector, value: v } };
     }
     const btn = s.buttons.find((x) => !BACK.test(x.text)) ?? s.links.find((x) => !BACK.test(x.text));
     if (btn) return { name: "click", input: { selector: btn.selector } };
@@ -145,22 +157,51 @@ for (const m of mocks) {
     const finalIdx = steps.findIndex((s) => ["review", "submit", "agree"].includes(s.do) && pb.final.some((f) => f.page ? norm(s.page).includes(norm(f.page)) : !!f.button && s.selector === `button:${f.button}`));
     const w = await site(m, finalIdx, steps, steps.at(-1)?.do === "receipt" ? undefined : pb.receipt?.[0]); servers.push(w);
     const name = NAMES[m.host] ?? "Test Business LLC";
-    const labelsSeen = [...new Set(m.pages.flatMap((p) => [...p.html.matchAll(/<label for="[^"]+">([^<]+)<\/label><(input|textarea)(?![^>]*type="(file|checkbox|radio|password)")/g)].map((x) => x[1].replace(/\s*\*$/, "").trim())))];
-    const fields = labelsSeen.filter((l) => !/password|user ?(name|id)/i.test(l)).map((l) => ({ label: b(l), value: valueFor(l, /name/i.test(l) && !/owner|contact|your/i.test(l) ? name : name) }));
+    // a sign-in page's lines are the account's, not the filing's: what was approved never holds them
+    const labelsSeen = [...new Set(m.pages.filter((p) => !/type="password"/.test(p.html)).flatMap((p) => [...p.html.matchAll(/<label for="[^"]+">([^<]+)<\/label><(input|textarea)(?![^>]*type="(file|checkbox|radio|password)")/g)].map((x) => x[1].replace(/\s*\*$/, "").trim())))];
+    // the passport number is never in what Placetta holds (src/start.ts portalFields: identity "By hand")
+    const fields = labelsSeen.filter((l) => !/password|user ?(name|id)/i.test(l) && !PASSPORT_NO.test(l)).map((l) => ({ label: b(l), value: valueFor(l, /name/i.test(l) && !/owner|contact|your/i.test(l) ? name : name) }));
     const f: Filing = { id: `dry-${m.host}`, workspace_id: "dry", app_id: m.form, title: b(m.form), status: "in_progress", channel: "portal",
       agent_state: "running", agent_log: [{ en: "", zh: "", kind: "two_key_ok" }], handoff_url: null, submit_clicked_at: null, attempts: 1, confirmation_number: null,
       payload: { official: m.form, fields, attachments: [{ name: "document.pdf", path: "dry/document.pdf" }] } };
     const store = new Mem(f), model = new Scripted();
     store.onHeld = () => w.pay();
     const t0 = Date.now();
-    const r = await new Worker({ store, model, open: openBrowser, portalOf: (id) => (DEST[id]?.portal ? "127.0.0.1" : null),
+    // the person, in the live view: types the passport number into its line (Placetta never does: guards.ts SECRET)
+    let live: { page: import("playwright-core").Page } | null = null;
+    store.person = async (ref) => {
+      const pg = live?.page; if (!pg) return;
+      // the applicant reads the declaration and ticks it themselves
+      // the applicant signs in to their own account, in the live view
+      if (ref === "account") { for (const el of await pg.locator("input").all()) if (!(await el.inputValue())) await el.fill((await el.getAttribute("type")) === "password" ? "applicant-own-pw" : "applicant@example.com"); await pg.locator("button").first().click(); return; }
+      if (ref === "declaration") { for (const box of await pg.locator("input[type=checkbox]").all()) if (!(await box.isChecked())) await box.check(); return; }
+      for (const el of await pg.locator("input:not([type=file])").all()) {
+        const id = await el.getAttribute("id"); const label = id ? await pg.locator(`label[for="${id}"]`).textContent().catch(() => "") : "";
+        if (PASSPORT_NO.test(label ?? "") && !(await el.inputValue())) await el.fill("E12345678");
+      }
+    };
+    const r = await new Worker({ store, model, open: async (h?: string) => { const s = await openBrowser(h); live = s; return s; }, portalOf: (id) => (DEST[id]?.portal ? "127.0.0.1" : null),
+      // a visa portal runs with its real route (its account kind): the applicant's own account is never gated or made
+      ...(pb.applicant ? { routeOf: (id: string) => { const r = routeOf(id); return r ? { ...r, start: undefined, alsoOn: undefined } : null; } } : {}),
       playbookOf: () => ({ playbook: { ...pb, host: "127.0.0.1" }, form: pb.forms[m.form] }), startUrl: () => `${w.url}/p/0`,
       dryRun: false, twoKey: 10, maxSteps: 80, maxMs: 90000, holdMs: 800, pollMs: 100, allowUnverified: true }).run(f).catch((e) => ({ kind: "error", message: String(e) }));
     const last = store.f.agent_log.filter((e) => e.en).slice(-14).map((e) => `${e.kind ?? ""}${e.ref ? `/${e.ref}` : ""}: ${e.en.slice(0, 140)}`);
     rows.push({ host: m.host, form: m.form, business: name, result: (r as { kind?: string } | null)?.kind ?? "none", confirmation: store.f.confirmation_number,
       status: store.f.status, sent: w.sent(), modelSteps: model.calls, pages: m.pages.length, seconds: Math.round((Date.now() - t0) / 1000),
-      handedToPerson: store.f.agent_log.filter((e) => e.kind === "handoff" || e.ref === "payment").map((e) => e.ref ?? e.kind), tasks: store.tasks, docs: store.docs, last,
+      handedToPerson: store.f.agent_log.filter((e) => e.kind === "handoff" || e.ref === "payment" || e.ref === "secret_number" || e.ref === "declaration" || e.ref === "account").map((e) => e.ref ?? e.kind), passportByPerson: store.typed, declaredByPerson: store.declared, tasks: store.tasks, docs: store.docs, last,
       t0, timeline: store.timeline });
     assert.ok(w.sent() <= 1, "never sent twice");
+    if (pb.applicant) {
+      // a visa portal, end to end: Odelia files it herself and hands the applicant only what is theirs, the passport
+      // number, the declaration and the fee, each once; she types none of them and submits exactly once
+      const handed = store.f.agent_log.filter((e) => e.kind === "need_person").map((e) => e.ref);
+      assert.equal((r as { kind?: string }).kind, "submitted", `${m.host} reaches its receipt: ${last.slice(-3).join(" | ")}`);
+      assert.equal(w.sent(), 1, "submitted once");
+      const signIn = m.pages.some((pg) => /type="password"/.test(pg.html));
+      assert.deepEqual([...new Set(handed)].sort(), [...(signIn ? ["account"] : []), "declaration", "payment", "secret_number"], `${m.host} hands back only the applicant's steps: ${handed}`);
+      assert.ok(!store.f.agent_log.some((e) => e.kind === "fill_login" || /Signed in|Filled (the )?password/i.test(e.en)), "Odelia never signed in to the applicant's own account");
+      assert.ok(store.typed >= 1 && store.declared === 1, "the applicant typed the passport number and ticked the declaration");
+      assert.ok(!store.f.agent_log.some((e) => e.kind === "fill" && PASSPORT_NO.test(e.en)), "Odelia never filled the passport number");
+    }
   });
 }

@@ -1,0 +1,155 @@
+// Every other kind of company a state forms (the founder, 2026-12-04: "easy incorporation automated across all 50 us
+// states, all types of company types"): the nonprofit corporation, the limited partnership, the limited liability
+// partnership, the professional LLC and corporation, and the benefit corporation, beside the LLC and the corporation
+// (src/forms/entities.ts). Each row is the state's own filing with its fee, and the sentence that states the fee, copied
+// from the Secretary of State's (or the equivalent office's) own fee page or the statute and found there by
+// scripts/eval/proof-read.py's matcher on READ_KINDS. Nothing is stated that a page didn't state.
+//
+// A state with no row here for a kind isn't claimed: the plan keeps that state's LLC or corporation row where it fits
+// (a professional LLC files the LLC's articles in most states), and Odelia reads the state's own page as a job before
+// she prepares anything (the row abstains and names the office). Which rows each state has is ENTITY_KIND_COVERAGE.
+//
+// What the company is decides which row a plan gets: the workspace's facts ("Entity: New York not-for-profit
+// corporation") or what the owner says, read by src/entityHome.ts entityKindNeeds into the Needs flags below.
+import { B, type Bi } from "../bi";
+import type { Needs, OfficialForm, Segment } from "./registry";
+import { ENTITY_STATES } from "./entity-data";
+
+export const READ_KINDS = "2026-12-04";
+export type MoreKind = "np" | "lp" | "llp" | "pllc" | "pc" | "bc";
+type T = readonly [string, string];
+/** [state, kind, fee in USD, [the page read, the sentence as written there], a note on the fee] */
+type Row = readonly [string, MoreKind, number, readonly [string, string], T?];
+
+export const KIND_ROWS: Row[] = [
+  ["DE", "bc", 109, ["https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf", "Corporations – Domestic Incorporation (including Public Benefit Corporations) *$109.00"], ["The minimum: the fee grows with the shares the company authorizes", "最低费用：随公司授权股数增加"]],
+  ["DE", "lp", 200, ["https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf", "Limited Partnerships – Domestic & Foreign Limited Partnership $200.00"]],
+  ["CA", "pc", 100, ["https://www.sos.ca.gov/business-programs/business-entities/forms/corporations-california-domestic", "Articles of Incorporation - Professional Form ARTS-PC (PDF) $100.00"]],
+  ["CA", "np", 30, ["https://www.sos.ca.gov/business-programs/business-entities/forms/corporations-california-domestic", "Articles of Incorporation - Nonprofit Public Benefit Form ARTS-PB (PDF) $30.00"]],
+  ["NY", "np", 75, ["https://dos.ny.gov/fee-schedules", "FILING UNDER THE NOT-FOR PROFIT CORPORATION LAW Amount Incorporation $75"]],
+  ["NY", "lp", 200, ["https://dos.ny.gov/fee-schedules", "FILING LIMITED PARTNERSHIP CERTIFICATES Rev. 3/16 DOMESTIC Limited Partnership $200"]],
+  ["NY", "llp", 200, ["https://dos.ny.gov/fee-schedules", "FILING LIMITED LIABILITY PARTNERSHIP CERTIFICATES Rev. 3/16 DOMESTIC Registration 200"]],
+  ["NY", "pllc", 200, ["https://dos.ny.gov/fee-schedules", "Articles of Organization — Professional Service $200"]],
+  ["NY", "pc", 125, ["https://dos.ny.gov/fee-schedules", "Incorporation (all corporations) $125"]],
+  ["FL", "lp", 965, ["https://dos.fl.gov/sunbiz/forms/fees/", "New Limited Partnership Filing Fees $965.00"]],
+  ["FL", "llp", 25, ["https://dos.fl.gov/sunbiz/forms/fees/", "Statement of Qualification - FL or Foreign LLP $25.00"]],
+  ["NJ", "np", 50, ["https://www.nj.gov/treasury/revenue/fees.shtml", "Non-Profit Corporation Filing Fees Certificate of incorporation $50.00"]],
+  ["NJ", "lp", 100, ["https://www.nj.gov/treasury/revenue/fees.shtml", "Certificate of incorporation or limited partnership $100.00"]],
+  ["NJ", "llp", 100, ["https://www.nj.gov/treasury/revenue/fees.shtml", "Limited Liability Partnership (LLP) Filing Fees Certificate of formation $100.00"]],
+  ["GA", "np", 100, ["https://georgia.gov/register-corporation", "domestic profit, domestic professional, or domestic nonprofit. Fill out the required information about your business entity (listed above). Pay the $100 filing fee"]],
+  ["GA", "pc", 100, ["https://georgia.gov/register-corporation", "domestic profit, domestic professional, or domestic nonprofit. Fill out the required information about your business entity (listed above). Pay the $100 filing fee"]],
+  ["PA", "np", 125, ["https://www.pa.gov/agencies/dos/programs/business/fees-and-payments", "Domestic Corporation/Association (Profit and Non-Profit) Fee Articles of Incorporation or like instrument incorporating a corporation or association $125"]],
+  ["PA", "lp", 125, ["https://www.pa.gov/agencies/dos/programs/business/fees-and-payments", "Domestic Limited Partnership Fee Registration $125"]],
+  ["PA", "llp", 125, ["https://www.pa.gov/agencies/dos/programs/business/fees-and-payments", "Domestic Limited Liability Partnership Fee Registration $125"]],
+  ["AL", "np", 200, ["https://www.sos.alabama.gov/business-entities/domestic-corporations", "Domestic Nonprofit Filing Filing Fee Secretary of State: $200.00"]],
+  ["AR", "bc", 50, ["https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations", "Articles of Incorporation for a Benefit Corporation N/A $50.00"]],
+  ["CO", "np", 50, ["https://www.sos.state.co.us/pubs/info_center/fees/business.html", "Nonprofit corporations Online fee Paper fee Articles of Incorporation $50.00"]],
+  ["CO", "lp", 50, ["https://www.sos.state.co.us/pubs/info_center/fees/business.html", "Partnerships Online fee Paper fee Certificate of Limited Partnership $50.00"]],
+  ["CO", "llp", 50, ["https://www.sos.state.co.us/pubs/info_center/fees/business.html", "General Partnership Registration (LLP) $50.00"]],
+  ["CT", "lp", 120, ["https://portal.ct.gov/-/media/sots/business-services/bsd-forms/fee-schedule-revised-712020.pdf?rev=584e7111891242319ce570a4d20221c0&hash=D46A230464D9BB9B2AE176B451F4FCFB", "D. Certificate of Limited Partnership (no form available) 120"]],
+  ["CT", "llp", 120, ["https://portal.ct.gov/-/media/sots/business-services/bsd-forms/fee-schedule-revised-712020.pdf?rev=584e7111891242319ce570a4d20221c0&hash=D46A230464D9BB9B2AE176B451F4FCFB", "C. Certificate of Limited Liability Partnership 120"]],
+  ["HI", "lp", 25, ["https://cca.hawaii.gov/wp-content/uploads/2025/12/Form-Fee-Schedule-12-2022.pdf", "Filing Fee Review Fee Certificate of Limited Partnership $25.00* $25.00"]],
+  ["HI", "llp", 25, ["https://cca.hawaii.gov/wp-content/uploads/2025/12/Form-Fee-Schedule-12-2022.pdf", "Limited Liability Partnership Fee Schedule Expedited HRS Chapter 425 – Partnerships Filing Fee Review Fee Statement of Qualification $25.00"]],
+  ["ID", "np", 30, ["https://sos.idaho.gov/business-forms/", "Nonprofit Articles of Incorporation $30 (base filing fee) $20 (manual processing fee) $50 Total"], ["$20 more on paper", "纸质提交另加 20 美元"]],
+  ["ID", "pc", 100, ["https://sos.idaho.gov/business-forms/", "Articles of Incorporation – Professional Business $100 (base filing fee)"], ["$20 more on paper", "纸质提交另加 20 美元"]],
+  ["ID", "llp", 100, ["https://sos.idaho.gov/business-forms/", "Statement of Qualification of Limited Liability Partnership $100 (base filing fee)"], ["$20 more on paper", "纸质提交另加 20 美元"]],
+  ["ID", "lp", 100, ["https://sos.idaho.gov/business-forms/", "Start a limited partnership Certificate of Limited Partnership $100 (base filing fee)"], ["$20 more on paper", "纸质提交另加 20 美元"]],
+  ["IN", "llp", 75, ["https://iga.in.gov/ic/2026/Title_23/Article_0.5/Chapter_9.pdf", "registration for a domestic limited liability partnership: (1) Seventy-five dollars ($75) for an electronic filing."], ["$100 on paper", "纸质提交 100 美元"]],
+  ["KY", "np", 8, ["https://www.sos.ky.gov/bus/business-filings/Pages/Fees.aspx", "Domestic Corporations (Non-Profit) Articles of Incorporation: $8.00"]],
+  ["KY", "pc", 40, ["https://www.sos.ky.gov/bus/business-filings/Pages/Fees.aspx", "Domestic Corporations (Profit and Professional Service) Articles of Incorporation: $40.00"]],
+  ["KY", "lp", 40, ["https://www.sos.ky.gov/bus/business-filings/Pages/Fees.aspx", "Limited Partnerships Certificate of Limited Partnership: $40.00"]],
+  ["KY", "pllc", 40, ["https://www.sos.ky.gov/bus/business-filings/Pages/Fees.aspx", "Domestic Limited Liability Company (Profit, Non-Profit or Professional Service) Articles of Organization: $40.00"]],
+  ["LA", "llp", 155, ["https://static.sos.la.gov/shared/fee_changes_2026.pdf", "Limited Liability Partnership-Registration $155"]],
+  ["MD", "lp", 100, ["https://dat.maryland.gov/Documents/Accessible%20Documents/Charter%20-%20Resource%20Docs/List%20of%20Fees%20for%20Charter%20Services%20and%20Document%20Filings_0326-A.pdf", "Documents Relating to Limited Partnerships Certificate of Limited Partnerships $100"]],
+  ["MD", "llp", 100, ["https://dat.maryland.gov/Documents/Accessible%20Documents/Charter%20-%20Resource%20Docs/List%20of%20Fees%20for%20Charter%20Services%20and%20Document%20Filings_0326-A.pdf", "Documents Relating to Limited Liability Partnerships Certificate of Limited Liability Partnership $100 (domestic)"]],
+  ["MS", "lp", 50, ["https://www.sos.ms.gov/content/documents/Business/FeeSchedule.pdf", "F0004 Certificate of MS Limited Partnerships $50"]],
+  ["MS", "llp", 250, ["https://www.sos.ms.gov/content/documents/Business/FeeSchedule.pdf", "FSO710 Statement of Qualification for Domestic LLP $250"]],
+  ["MO", "lp", 105, ["https://www.sos.mo.gov/business/corporations/business.asp", "The fee for filing both an original certificate of limited partnership and for registering a foreign limited partnership is $105."]],
+  ["MO", "llp", 105, ["https://www.sos.mo.gov/business/corporations/business.asp", "$105, plus an additional $50 for each new partner added up to a maximum fee of $205."], ["Plus $50 for each new partner, up to $205", "每增加一名合伙人加 50 美元，最高 205 美元"]],
+  ["MT", "np", 20, ["https://sosmt.gov/business/fees/", "Articles Of Incorporation – Non-profit Corporation $20.00"]],
+  ["MT", "llp", 20, ["https://sosmt.gov/business/fees/", "Registration Of Limited Liability Partnership $20.00"]],
+  ["MT", "lp", 10, ["https://sosmt.gov/business/fees/", "Certificate Of Domestic Limited Partnership $10.00"]],
+  ["NE", "np", 30, ["https://sos.nebraska.gov/business-services/forms-and-fee-information", "Corporations, Nonprofit; Nonstock Cooperative (Domestic) Name of Filing Fee Online Filing Articles of Incorporation $30 (In-Office)"], ["$25 online", "网上 25 美元"]],
+  ["NE", "pllc", 110, ["https://sos.nebraska.gov/business-services/forms-and-fee-information", "Certificate of Organization (Professional Service) $110 (In-Office) / $100 (Online)"], ["$100 online, $110 in the office", "网上 100 美元，现场 110 美元"]],
+  ["NE", "lp", 110, ["https://sos.nebraska.gov/business-services/forms-and-fee-information", "Certificate of Domestic Limited Partnership $110"]],
+  ["NE", "llp", 110, ["https://sos.nebraska.gov/business-services/forms-and-fee-information", "Limited Liability Partnerships (Domestic & Foreign) Name of Filing Fee Online Filing Statement of Qualification $110"]],
+  ["NC", "llp", 125, ["https://sosnc.gov/fees/by_title/_Business_Registration/", "Application for Registration as Registered Limited Liability Partnership $125.00"]],
+  ["NC", "lp", 50, ["https://sosnc.gov/fees/by_title/_Business_Registration/", "Certificate of Domestic Limited Partnership $50.00"]],
+  ["OK", "np", 25, ["https://oklahoma.gov/sos/businesses/business-services/fees.html", "Certificate of Incorporation - Oklahoma Not For Profit Corporation 18 OS 1142 $25.00"]],
+  ["OK", "lp", 100, ["https://oklahoma.gov/sos/businesses/business-services/fees.html", "Certificate of Limited Partnership 54 OS 314 $100.00"]],
+  ["OR", "pc", 100, ["https://sos.oregon.gov/business/documents/business-registry-forms/dbc-articles.pdf", "Articles of Incorporation - Business/Professional Corporation (12/18) $100"]],
+  ["RI", "pllc", 150, ["https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf", "412 ARTICLES OF ORGANIZATION – PROFESSIONAL LIMITED LIABILITY COMPANY NO $150.00"]],
+  ["SD", "llp", 125, ["https://sdsos.gov/general-information/filing-fees.aspx", "Statement of Qualification (Domestic LLP) $125"]],
+  ["SD", "lp", 125, ["https://sdsos.gov/general-information/filing-fees.aspx", "Certificate of Limited Partnership (Domestic) $125"]],
+  ["SD", "np", 30, ["https://sdsos.gov/general-information/filing-fees.aspx", "Nonprofit Corporations - Domestic & Foreign Articles of Incorporation $30"]],
+  ["TN", "np", 100, ["https://sos.tn.gov/businesses/services/business-forms-fees", "Charter Nonprofit Corporation ( PDF , 301.6KB ) SS-4418 $100"]],
+  ["VT", "lp", 130, ["https://sos.vermont.gov/business-services/fees-statutes", "Certificate of Limited Partnership 11 V.S.A. § 3411 $130.00"]],
+  ["VA", "pllc", 100, ["https://www.scc.virginia.gov/businesses/new-business-resources/business-types/", "Articles of Organization for a Professional Limited Liability Company (Form LLC1103-DOC) $100"]],
+  ["VA", "np", 75, ["https://www.scc.virginia.gov/businesses/new-business-resources/business-types/", "Nonstock Corporation File Online or complete Articles of Incorporation (Form SCC819-DOC) $50 $25"], ["A $50 charter fee and a $25 filing fee", "特许费 50 美元，另加申报费 25 美元"]],
+  ["WV", "np", 25, ["https://sos.wv.gov/media/335/download?inline=", "Domestic For-Profit Corporation $100.00 Domestic Non-Profit Corporation $25.00"]],
+  ["WV", "llp", 250, ["https://sos.wv.gov/media/335/download?inline=", "Statement of Registration -- Domestic Limited Liability Partnership $250.00"]],
+  ["WV", "lp", 100, ["https://sos.wv.gov/media/335/download?inline=", "Certificate of Limited Partnership -- Domestic Limited Partnership $100.00"]],
+];
+
+const KIND: Record<MoreKind, { need: keyof Needs; doc: T; what: T; plain: T; corp?: boolean }> = {
+  np: { need: "nonprofit", doc: ["Articles of Incorporation (nonprofit)", "非营利公司章程"], what: ["Nonprofit corporation", "非营利公司"], corp: true,
+    plain: ["Creates the nonprofit corporation with the state. Tax-exempt status is the IRS's, applied for after (Form 1023).", "在州政府成立非营利公司。免税资格须之后另向国税局申请（1023 表）。"] },
+  lp: { need: "partnership", doc: ["Certificate of Limited Partnership", "有限合伙证书"], what: ["Limited partnership", "有限合伙"],
+    plain: ["Creates the limited partnership: at least one general partner who runs it and answers for its debts, and limited partners who invest.", "成立有限合伙：至少一名负责经营并承担无限责任的普通合伙人，以及出资的有限合伙人。"] },
+  llp: { need: "llp", doc: ["Registration of a limited liability partnership", "有限责任合伙登记"], what: ["Limited liability partnership", "有限责任合伙"],
+    plain: ["Registers a partnership as an LLP, so each partner isn't personally liable for the others' acts. Often only for licensed professions.", "将合伙企业登记为有限责任合伙，合伙人不对其他合伙人的行为承担个人责任。通常仅限持证专业人士。"] },
+  pllc: { need: "professional", doc: ["Articles of Organization (professional LLC)", "专业 LLC 组织章程"], what: ["Professional LLC", "专业有限责任公司"],
+    plain: ["Creates an LLC whose members are licensed in the profession it practices (doctors, lawyers, accountants, engineers).", "成立由执业资格人士组成、提供其专业服务的 LLC（医生、律师、会计师、工程师等）。"] },
+  pc: { need: "professional", doc: ["Articles of Incorporation (professional corporation)", "专业公司章程"], what: ["Professional corporation", "专业股份公司"], corp: true,
+    plain: ["Creates a corporation whose shareholders are licensed in the profession it practices.", "成立由执业资格人士持股、提供其专业服务的股份公司。"] },
+  bc: { need: "benefit", doc: ["Articles of Incorporation (benefit corporation)", "公益公司章程"], what: ["Benefit corporation", "公益公司"], corp: true,
+    plain: ["Creates a corporation with a public benefit in its purpose, which its directors weigh beside profit.", "成立在宗旨中写明公共利益、董事须兼顾公益与利润的股份公司。"] },
+};
+const ALL: Segment[] = ["restaurant", "retail", "seller", "warehouse"];
+
+/** The library's entries for every kind row, with the state's office and portal from its company data. */
+export function buildKinds(): OfficialForm[] {
+  return KIND_ROWS.map(([st, kind, fee, q, note]) => {
+    const s = ENTITY_STATES.find((x) => x.st === st);
+    if (!s) throw new Error(`entity kind ${st}-${kind}: the state has no company data`);
+    const k = KIND[kind];
+    const title: Bi = B(`${k.what[0]} formation in ${s.name[0]} (${k.doc[0]})`, `在${s.name[1]}设立${k.what[1]}（${k.doc[1]}）`);
+    const needs: Needs = { newEntity: true, [k.need]: true, ...(k.corp ? { corp: true } : {}) };
+    const portal = s.portal ? new URL(s.portal).host.replace(/^www\./, "") : null;
+    return {
+      id: `${(s.where ?? st).toLowerCase()}-${kind}-form`, form: k.doc[0], title, agency: B(s.agency[0], s.agency[1]), level: "state", where: s.where ?? st, segments: ALL, needs,
+      method: s.method ?? "online", how: portal ? B(`Filed online at ${portal}, or on the paper form by mail.`, `在 ${portal} 在线提交，或以纸质表格邮寄。`) : B("Filed with the state's business filing office.", "向州商业登记机构提交。"),
+      url: s.portal ?? s.site, info: q[0], fee, currency: "USD", ...(note ? { feeNote: B(note[0], note[1]) } : {}),
+      ...(kind === "pllc" ? { unless: ["corp"] as (keyof Needs)[] } : {}),   // a professional corporation isn't an LLC
+      fields: [], checked: "page", order: 12, plain: B(k.plain[0], k.plain[1]),
+      proof: { read: q[0], quote: q[1], checked: READ_KINDS },
+      entity: { kind: k.corp ? "corp" : "llc", action: "form", type: kind },
+    } as OfficialForm;
+  });
+}
+
+/** Puts the kind rows in the library, and keeps the state's generic LLC or corporation formation out of a plan the
+ *  kind row now covers (a nonprofit isn't formed with a business corporation's articles). Returns problems. */
+export function applyKinds(forms: OfficialForm[]): string[] {
+  const out: string[] = [];
+  for (const f of buildKinds()) {
+    if (forms.some((g) => g.id === f.id)) { out.push(`${f.id}: already in the library`); continue; }
+    forms.push(f);
+  }
+  // a nonprofit, a partnership or an LLP never takes the LLC's or the business corporation's formation
+  for (const f of forms) {
+    if (f.entity?.action !== "form" || f.entity.type || f.level !== "state") continue;
+    f.unless = [...new Set([...(f.unless ?? []), "nonprofit", "partnership", "llp"] as (keyof Needs)[])];
+  }
+  // a professional or benefit company takes its own row where the state has one, instead of the generic one
+  for (const [st, kind] of KIND_ROWS) {
+    if (kind === "np" || kind === "lp" || kind === "llp") continue;
+    const where = (ENTITY_STATES.find((x) => x.st === st)?.where ?? st);
+    const generic = forms.find((g) => g.where === where && g.entity?.action === "form" && !g.entity.type && g.entity.kind === (kind === "pllc" ? "llc" : "corp"));
+    if (generic) generic.unless = [...new Set([...(generic.unless ?? []), (kind === "bc" ? "benefit" : "professional")] as (keyof Needs)[])];
+  }
+  return out;
+}
+
+/** Which kinds each state has a verified row for (the rest are researched as a job before anything is prepared). */
+export const ENTITY_KIND_COVERAGE: Record<string, MoreKind[]> = KIND_ROWS.reduce((m, [st, k]) => ((m[st] ??= []).push(k), m), {} as Record<string, MoreKind[]>);

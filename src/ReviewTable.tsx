@@ -93,7 +93,7 @@ export function ReviewSkeleton({ lang }: { lang: Lang }) {
   return (
     <div className="rv rv-skel" aria-busy="true">
       <p className="sr-only" role="status">{lang === "zh" ? "正在载入审阅表" : "Loading the review table"}</p>
-      <div className="rv-sum" aria-hidden="true"><i style={{ width: "38%" }} /><i style={{ width: "62%" }} /></div>
+      <div className="rv-sum" aria-hidden="true"><i style={{ width: 64 }} /><i style={{ width: 150 }} /><i style={{ width: 84 }} /></div>
       <div className="rv-skel-t" aria-hidden="true">
         {Array.from({ length: 3 }, (_, r) => <div key={r}>{Array.from({ length: 6 }, (_, c) => <i key={c} />)}</div>)}
       </div>
@@ -146,7 +146,6 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
   const total = useMemo(() => gridTally(grid), [grid]);
   const regions = useMemo(() => [...new Set(grid.rows.map(r => r.store.region).filter(Boolean))].sort(), [grid]);
   const stages = new Set(grid.rows.map(r => r.store.stage));
-  const storeCount = grid.rows.filter(r => r.store.stage !== "business").length;
   const flip = (ks: string[], on?: boolean) => setPicked(s => {
     const n = new Set(s), all = ks.every(k => n.has(k)), add = on ?? !all;
     for (const k of ks) { if (add) n.add(k); else n.delete(k); }
@@ -165,7 +164,8 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
   const exportCsv = () => void saveFile(`${csvName}-${today}.csv`, new Blob([gridCsv(shown, lang, { hq })], { type: "text/csv" }));
   const clear = () => setPicked(new Set());
   const narrowed = store !== "all" || status !== "all" || region !== "all" || stage !== "all" || mine;
-  const active = [store !== "all", region !== "all", stage !== "all", mine].filter(Boolean).length;
+  const active = [store !== "all", region !== "all", stage !== "all", mine, sort !== "risk"].filter(Boolean).length;
+  const attnOpen = status === "attention" || ATTENTION.includes(status as CellStatus);
   const reset = () => { setStore("all"); setStatus("all"); setRegion("all"); setStage("all"); setMine(false); };
   const pickedStores = new Set(live.map(p => p.row)).size;
 
@@ -328,38 +328,37 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
 
   return (
     <div className={"rv" + (density === "compact" ? " compact" : "")} onKeyDown={e => { if (e.key === "Escape" && live.length) { clear(); setPeek(null); } }}>
-      {/* where everything stands: what needs someone first, then how far along it all is; each status is a filter */}
-      <div className="rv-sum">
-        <div className="rv-sum-h">
-          {total.attention > 0
-            ? <button type="button" className="rv-need big" aria-pressed={status === "attention"} onClick={() => setStatus(status === "attention" ? "all" : "attention")}
-                title={zh ? "只看需要处理的" : "Show only what needs attention"}><AttnIcon /><b>{needSay(total.attention, lang)}</b>{status !== "attention" && <span className="rv-need-go">{zh ? "只看这些" : "Show only these"}</span>}</button>
-            : <b className="rv-ok"><I.check />{zh ? "没有需要处理的事项" : "Nothing needs attention"}</b>}
-          <span className="rv-sum-p"><Progress t={total} /><small>{doneSay(total, lang)}{zh ? `，共 ${storeCount} 家门店` : ` across ${storeCount} store${storeCount === 1 ? "" : "s"}`}</small></span>
-        </div>
-        <div className="rv-chips" role="group" aria-label={zh ? "按状态筛选" : "Filter by status"}>
+      {/* one row, one filter (Dec 4): the statuses are the filter, what needs someone leads them and, when picked,
+          its three kinds take the row; sorting, narrowing, density and the export sit behind the one button */}
+      <div className="rv-top">
+        <div className="rv-chips" data-hscroll role="group" aria-label={zh ? "按状态筛选" : "Filter by status"}>
           <button type="button" className="rv-chip" aria-pressed={status === "all"} onClick={() => setStatus("all")}><span>{zh ? "全部" : "All"}</span><em>{total.total}</em></button>
-          {SHOWN.filter(s => counts[s] || status === s).map(s => {
+          {total.attention > 0
+            ? <button type="button" className={"rv-chip attn s-attention w-" + (counts.lapsed ? "lapsed" : counts.missing ? "missing" : "expiring")} aria-pressed={status === "attention"} onClick={() => setStatus(status === "attention" ? "all" : "attention")}>
+                <AttnIcon /><span>{zh ? "需要处理" : "Needs attention"}</span><em>{total.attention}</em></button>
+            : <b className="rv-ok"><I.check />{zh ? "没有需要处理的事项" : "Nothing needs attention"}</b>}
+          {SHOWN.filter(s => (counts[s] || status === s) && ATTENTION.includes(s) === attnOpen).map(s => {
             const Icon = STATUS_ICON[s as Exclude<CellStatus, "none">];
             return (
-              <button key={s} type="button" className={"rv-chip s-" + s + (ATTENTION.includes(s) ? " attn" : "")} aria-pressed={status === s} onClick={() => setStatus(status === s ? "all" : s)}>
+              <button key={s} type="button" className={"rv-chip s-" + s + (ATTENTION.includes(s) ? " attn sub" : "")} aria-pressed={status === s} onClick={() => setStatus(status === s ? (ATTENTION.includes(s) ? "attention" : "all") : s)}>
                 <Icon /><span>{b(STATUS_WORDS[s as Exclude<CellStatus, "none">])}</span><em>{counts[s]}</em>
               </button>
             );
           })}
         </div>
+        <button type="button" className={"sbtn quiet rv-ftog" + (active ? " on" : "")} aria-expanded={showFilters} aria-label={zh ? "筛选" : "Filters"} onClick={() => setShowFilters(v => !v)}>
+          <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
+          <b>{zh ? "筛选" : "Filters"}</b>{active > 0 && <span>{active}</span>}
+        </button>
       </div>
-
-      <div className="rv-bar">
-        {/* the filters fold behind one button at every width (Dec 3): the table starts one row down, and a
-            filter that is on shows as a count on the button */}
-        {(
-          <button type="button" className={"sbtn quiet rv-ftog" + (active ? " on" : "")} aria-expanded={showFilters} onClick={() => setShowFilters(v => !v)}>
-            <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
-            {zh ? "筛选" : "Filters"}{active > 0 && <span>{active}</span>}
-          </button>
-        )}
-        {showFilters && <div className="rv-filters">
+      {showFilters && (
+        <div className="rv-filters">
+          <Select sz="sm" value={sort} onChange={e => setSort(e.target.value as ReviewSort)} aria-label={zh ? "排序" : "Sort"}>
+            <option value="risk">{zh ? "最需要处理的在前" : "Most at risk first"}</option>
+            <option value="next">{zh ? "按下一个日期" : "Next date first"}</option>
+            <option value="name">{zh ? "按门店名称" : "Store name"}</option>
+            <option value="opening">{zh ? "按开业日期" : "Opening date"}</option>
+          </Select>
           <Select sz="sm" value={store} onChange={e => setStore(e.target.value)} aria-label={zh ? "门店" : "Store"}>
             <option value="all">{zh ? `全部门店（${grid.rows.length}）` : `All stores (${grid.rows.length})`}</option>
             {grid.rows.map(r => <option key={r.store.key} value={r.store.key}>{hq && r.store.franchisee ? `${r.store.franchisee}: ${b(r.store.name)}` : b(r.store.name)}</option>)}
@@ -382,23 +381,10 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
               <button type="button" aria-pressed={mine} onClick={() => setMine(true)}>{mineLabel ?? (zh ? "分配给我" : "Mine")}</button>
             </div>
           )}
-        </div>}
-        <div className="rv-tools">
-          <Select sz="sm" value={sort} onChange={e => setSort(e.target.value as ReviewSort)} aria-label={zh ? "排序" : "Sort"}>
-            <option value="risk">{zh ? "最需要处理的在前" : "Most at risk first"}</option>
-            <option value="next">{zh ? "按下一个日期" : "Next date first"}</option>
-            <option value="name">{zh ? "按门店名称" : "Store name"}</option>
-            <option value="opening">{zh ? "按开业日期" : "Opening date"}</option>
-          </Select>
-          {!phone && (
-            <div className="seg sm" role="group" aria-label={zh ? "密度" : "Density"}>
-              {([["comfy", B("Comfortable", "宽松")], ["compact", B("Compact", "紧凑")]] as const).map(([k, l]) =>
-                <button key={k} type="button" aria-pressed={density === k} onClick={() => { setDensity(k); saveDensity(k); }}>{b(l)}</button>)}
-            </div>
-          )}
-          <button type="button" className="sbtn quiet" onClick={exportCsv} aria-label={zh ? "导出 CSV" : "Export CSV"}><I.download />{phone ? "CSV" : zh ? "导出 CSV" : "Export CSV"}</button>
+          {!phone && <button type="button" className="sbtn quiet rv-dense" aria-pressed={density === "compact"} onClick={() => { const k = density === "compact" ? "comfy" : "compact"; setDensity(k); saveDensity(k); }}>{zh ? "紧凑" : "Compact"}</button>}
+          <button type="button" className="sbtn quiet rv-csv" onClick={exportCsv} aria-label={zh ? "导出 CSV" : "Export CSV"} title={zh ? "导出 CSV" : "Export CSV"}><I.download /><b>{zh ? "导出 CSV" : "Export CSV"}</b></button>
         </div>
-      </div>
+      )}
 
       {live.length > 0 && (
         <div className="rv-bulk" role="region" aria-label={zh ? "已选的格子" : "Picked cells"}>
@@ -429,6 +415,7 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
               <tr className="rv-cols">
                 {f.columns.map(c => {
                   const ks = colKeys(c.key), t = colTally(rows, c.key);
+                  const cw = rows.reduce<CellStatus>((w, r) => (RANK[r.cells[c.key].status] < RANK[w] ? r.cells[c.key].status : w), "none");
                   return (
                     <th key={c.key} scope="col" className={"rv-h g-" + c.group}>
                       <label>
@@ -436,7 +423,7 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
                         <span>{b(c.label)}</span>
                       </label>
                       <span className="rv-h-t">
-                        {t.attention > 0 ? <small className="rv-need"><AttnIcon />{needSay(t.attention, lang)}</small>
+                        {t.attention > 0 ? <small className={"rv-need w-" + cw}><AttnIcon />{needSay(t.attention, lang)}</small>
                           : <small>{c.key === RENEWALS.key ? (zh ? `${t.total} 家门店有日期` : `${t.total} with a date`) : doneSay(t, lang)}</small>}
                       </span>
                     </th>
@@ -462,7 +449,7 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
                     </th>
                     {f.columns.map((c, ci) => {
                       const cell = r.cells[c.key], k = keyOf({ row: r.store.key, col: c.key });
-                      if (cell.status === "none") return <td key={c.key} className="rv-c s-none"><span>{statusSay("none", undefined, lang)}</span></td>;
+                      if (cell.status === "none") return <td key={c.key} className="rv-c s-none"><span><span className="sr-only">{statusSay("none", undefined, lang)}</span></span></td>;
                       const Icon = STATUS_ICON[cell.status], on = picked.has(k), dim = !f.match(r, c.key);
                       const say = statusSay(cell.status, cell.days, lang), when = dateLine(cell, lang), what = whatLine(cell, c.label, lang);
                       return (

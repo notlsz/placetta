@@ -5,6 +5,7 @@
 import { demoAgent, type AgentEvent } from "../src/agent";
 import { withDemoPlan } from "../src/demoPlan";
 import { SAMPLE } from "../src/model";
+import { ASK, askFor, type ToolKey } from "../src/storeAsk";
 
 /** One ask per promise on the landing page. */
 const PROMISE_ASKS: [string, "en" | "zh"][] = [
@@ -45,8 +46,28 @@ for (const [text, lang] of ASKS) {
   if (ev.some(e => e.type === "step")) stepped++;
   if (PROMPTISH.test(said)) leaked++;
 }
+// Dec 4: a tap in Store tools hands Odelia the job (src/storeAsk.ts). In the sample each one, and what it asks for in
+// return (the addresses, the questions, an email, which store), is answered from the same code her tools run, never
+// the catch-all and never another script's answer.
+const TOOL_ASKS: [string, "en" | "zh", RegExp][] = [
+  ...(Object.keys(ASK) as ToolKey[]).flatMap(k => (["en", "zh"] as const).map(lang => [askFor(k, SAMPLE.stores ?? [], lang === "zh"), lang,
+    { plan: /Paste the addresses|请粘贴地址/, copy: /open 2 more like|再开 2 家/, check: /current|有效/, checks: /\d+ checks|共 \d+ 项检查/, share: /Which store|哪家门店/,
+      answer: /Paste the questions|请粘贴问题/, report: /In all|合计/, hq: /headquarters' email|总部的邮箱/ }[k]] as [string, "en" | "zh", RegExp])),
+  ["Jamaica; 89-01 Sutphin Blvd, Jamaica, NY 11435; 2027-04-01", "en", /^Jamaica: \d+ forms/],
+  ["1. Do you hold a current food service permit?\n2. What is the owner's Social Security number?\n3. Who is your insurer?", "en", /^1\. .*2\. Not answered here/s],
+  ["ops@moonleaf-hq.com", "en", /Ready to share with ops@moonleaf-hq\.com/],
+  ["status link for Flushing", "en", /Ready: a page for Flushing/],
+  ["add the renewals", "en", /renewal date|Every renewal the check found/],
+];
+for (const [text, lang, want] of TOOL_ASKS) {
+  const ev: AgentEvent[] = [];
+  try { await agent.run({ text }, { lang, current: structuredClone(SAMPLE) }, e => ev.push(e), new AbortController().signal); } catch { failed++; promiseMissed.push(`${text} (threw)`); continue; }
+  const reply = ev.find(e => e.type === "reply") as Extract<AgentEvent, { type: "reply" }> | undefined;
+  const said = (reply?.reply.text ?? []).map(b => b[lang] || b.en).join(" ");
+  if (!said || CATCH_ALL.test(said) || !want.test(said)) promiseMissed.push(`${text.split("\n")[0]} → ${said.slice(0, 120) || "(nothing)"}`);
+}
 const n = ASKS.length, pct = (x: number) => Math.round((x / n) * 100);
 const score = { asks: n, answered_by_a_script: pct(scripted), grounded_in_the_workspace_or_a_source: pct(grounded), shows_its_steps: pct(stepped), prompt_text_in_a_reply: leaked, errors: failed, seconds: Math.round((Date.now() - t0) / 100) / 10 };
-console.log(JSON.stringify({ ...score, promises: PROMISE_ASKS.length, promises_answered: PROMISE_ASKS.length - promiseMissed.length }));
+console.log(JSON.stringify({ ...score, promises: PROMISE_ASKS.length + TOOL_ASKS.length, promises_answered: PROMISE_ASKS.length + TOOL_ASKS.length - promiseMissed.length }));
 if (promiseMissed.length) console.error("A promise got the catch-all:\n  " + promiseMissed.join("\n  "));
 if (failed || leaked || promiseMissed.length) process.exit(1);

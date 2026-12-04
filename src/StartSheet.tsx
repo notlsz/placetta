@@ -2,10 +2,10 @@ import { useMemo, useState } from "react";
 import { B } from "./bi";
 import { useApp } from "./ctx";
 import { SetSheet } from "./SetUI";
-import { I } from "./ui";
+import { I, Select } from "./ui";
 import { daysFromNow } from "./time";
-import { renewable, startRenewals, startTrademark, startVisa, visaChoices, visaForm, type VisaWhere } from "./start";
-import { VISA_COUNTRIES, countryOf, visaCountryName } from "./visas";
+import { renewable, sheetCountries, sheetPassports, startRenewals, startTrademark, startVisa, visaChoices, visaForm, type VisaWhere } from "./start";
+import { countryOf, visaCountryName, type Purpose } from "./visas";
 import "./start.css";
 
 /* Starting a visa, a trademark or a renewal from Home (src/start.ts): a pick, not a conversation. The sheet asks only
@@ -30,8 +30,13 @@ export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => 
   const [country, setCountry] = useState(home);
   const [where, setWhere] = useState<VisaWhere>("abroad");
   const [who, setWho] = useState("");
-  const routes = useMemo(() => (kind === "visa" ? visaChoices(country, today) : []), [kind, country, today]);
-  const countries = useMemo(() => [...new Set([home, ...VISA_COUNTRIES])].map(c => ({ c, name: visaCountryName(c) })).sort((x, y) => (x.c === home ? -1 : y.c === home ? 1 : x.name.en.replace(/^the /, "").localeCompare(y.name.en.replace(/^the /, "")))), [home]);
+  // to work there, or a short trip (meetings, a trade show, tourism): the same sheet, the routes for that purpose
+  const [purpose, setPurpose] = useState<Purpose>("work");
+  // the passport decides which routes fit: a visa-free stay for Chinese citizens isn't offered to everyone else
+  const [from, setFrom] = useState("");
+  const routes = useMemo(() => (kind === "visa" ? visaChoices(country, today, from || undefined, purpose) : []), [kind, country, today, purpose, from]);
+  const countries = useMemo(() => sheetCountries(home, purpose).map(c => ({ c, name: visaCountryName(c) })), [home, purpose]);
+  const passports = useMemo(() => sheetPassports().map(c => ({ c, name: c ? visaCountryName(c) : B("Any passport", "任意护照") })), []);
 
   /* ---------------- a trademark: the mark and what it's on ---------------- */
   const [mark, setMark] = useState(ws.business.en);
@@ -47,22 +52,34 @@ export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => 
     return (
       <SetSheet title={zh ? "办签证" : "Get a visa"} onClose={onClose} className="st-body"
         sub={zh ? "选择类型，申请表立即建好，已知信息自动填入。" : "Pick the type. The application is there at once, filled with what's on record."}>
+        <div className="st-seg" role="group" aria-label={zh ? "签证用途" : "What the visa is for"}>
+          {(["work", "visit"] as Purpose[]).map(p => (
+            <button key={p} type="button" aria-pressed={purpose === p} onClick={() => { setPurpose(p); if (!sheetCountries(home, p).includes(country)) setCountry(home); }}>{p === "work" ? (zh ? "工作" : "Work") : zh ? "出行" : "Travel"}</button>
+          ))}
+        </div>
         <div className="st-row">
-          <label className="st-field">{zh ? "工作所在国家" : "Country of work"}
-            <select value={country} onChange={e => setCountry(e.target.value)}>{countries.map(x => <option key={x.c} value={x.c}>{b(x.name).replace(/^the /, "")}</option>)}</select>
+          <label className="st-field">{purpose === "visit" ? (zh ? "前往的国家" : "Country of travel") : zh ? "工作所在国家" : "Country of work"}
+            <Select value={country} onChange={e => setCountry(e.target.value)}>{countries.map(x => <option key={x.c} value={x.c}>{b(x.name).replace(/^the /, "")}</option>)}</Select>
           </label>
+          <label className="st-field">{zh ? "此人的护照" : "Their passport"}
+            <Select value={from} onChange={e => setFrom(e.target.value)}>{passports.map(x => <option key={x.c || "any"} value={x.c}>{b(x.name).replace(/^the /, "")}</option>)}</Select>
+          </label>
+        </div>
+        <div className="st-row">
           <label className="st-field">{zh ? "此人姓名（可稍后填）" : "Their name (optional)"}
             <input type="text" value={who} onChange={e => setWho(e.target.value.slice(0, 80))} placeholder={zh ? "与护照一致" : "As in the passport"} autoComplete="off" />
           </label>
         </div>
-        {country === "US" && (
+        {country === "US" && purpose === "work" && (
           <div className="st-seg" role="group" aria-label={zh ? "此人目前所在地" : "Where the person is now"}>
             <button type="button" aria-pressed={where === "abroad"} onClick={() => setWhere("abroad")}>{zh ? "目前在美国境外" : "Outside the US"}</button>
             <button type="button" aria-pressed={where === "inside"} onClick={() => setWhere("inside")}>{zh ? "目前在美国境内" : "In the US now"}</button>
           </div>
         )}
         {routes.length === 0 ? (
-          <p className="st-none">{zh ? `资料库中暂无${b(visaCountryName(country))}当前已核实的工作签证途径。` : `No work route for ${b(visaCountryName(country))} is verified in the library today.`}
+          <p className="st-none">{purpose === "visit"
+            ? (zh ? `资料库中暂无${b(visaCountryName(country))}当前已核实的出行签证途径。` : `No travel route for ${b(visaCountryName(country))} is verified in the library today.`)
+            : zh ? `资料库中暂无${b(visaCountryName(country))}当前已核实的工作签证途径。` : `No work route for ${b(visaCountryName(country))} is verified in the library today.`}
             {" "}<button type="button" className="st-link" onClick={() => { onClose(); go("odelia"); }}>{zh ? "让 Odelia 现在去官方页面查" : "Have Odelia read the government's page now"}</button></p>
         ) : (
           <ul className="st-list">
@@ -70,7 +87,7 @@ export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => 
               const form = visaForm(x.route.id);
               return (
                 <li key={x.route.id}>
-                  <button type="button" onClick={() => { const r = startVisa(ws, { country, route: x.route.id, where, today, who }); if (r) done(r.ws, r.app, r.filled, r.open, r.documents); }}>
+                  <button type="button" onClick={() => { const r = startVisa(ws, { country, route: x.route.id, where, today, who, purpose, from: from || undefined }); if (r) done(r.ws, r.app, r.filled, r.open, r.documents); }}>
                     <span className="st-main"><b>{x.route.short}</b><span>{b(x.route.who)}</span></span>
                     <span className="st-meta">{form ? form.form.replace(/\s*\(.*$/, "") : b(B("Official application", "官方申请"))}<I.chev /></span>
                   </button>

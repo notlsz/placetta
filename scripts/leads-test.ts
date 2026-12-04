@@ -7,7 +7,7 @@
 import { GENERAL, KINDS, leadPlan, TRADES, tradeOf } from "../src/leadgen/adjacent";
 import { checkLead, leadsDue, leadStats, MAX_LEADS, moveLead, nextOf, planFor, saveLeads, stageOf, type Lead } from "../src/leadgen/leads";
 import { makeTools, READ_ONLY, rules, type Made, type X } from "../src/live";
-import { dropApproval, normalizeState } from "../src/core";
+import { dropApproval, normalizeState, restoreAside, setAside } from "../src/core";
 import { same, type Workspace } from "../src/model";
 import { TOOL_SCOPES } from "../src/security/policy";
 import { changes, ACTIONS } from "../src/autonomy";
@@ -128,6 +128,14 @@ eq(stageOf(L("lead-1"), ws), "contacted", "approved by the owner: contacted");
 eq(nextOf(L("lead-1"), ws)?.date, "2026-12-06", "the follow-up is dated three days on");
 eq(leadStats(ws).reached, 1, "it counts as reached");
 ok(leadsDue(ws, "2026-12-05").every(d => d.lead.id !== "lead-1") && leadsDue(ws, "2026-12-06").some(d => d.lead.id === "lead-1"), "it is due on that day, not before");
+// a draft the owner set aside ("Not needed" on Updates, or "Don't do this" on the card) was never sent: not a contact
+{ const w6: Workspace = { ...ws, approvals: [{ id: "ap-msg-9", kind: "send", title: same("Message to Tern Homes"), does: [], action: same("Approve & send") }] };
+  const w7 = setAside("ap-msg-9", same("Not needed"))((moveLead(w6, "lead-2", { stage: "drafted", approval: "ap-msg-9" }, NOW) as { ws: Workspace }).ws);
+  eq([stageOf(w7.leads![1], w7), w7.approvals.length, w7.closed.find(a => a.id === "ap-msg-9")?.withdrawn?.by], ["found", 0, "you"], "set aside: gone from the approvals, kept as not sent, the lead still uncontacted");
+  // Undo on Updates (Dec 4): the card is open again, exactly as it was, and no longer read as set aside
+  const w8 = restoreAside("ap-msg-9")(w7);
+  eq([w8.approvals.map(a => a.id), w8.approvals[0].withdrawn, w8.closed.some(a => a.id === "ap-msg-9"), stageOf(w8.leads![1], w8)], [["ap-msg-9"], undefined, false, "drafted"], "Undo puts it back: open again, not in closed, the lead drafted again");
+  eq(restoreAside("ap-none")(w7), w7, "Undo of something never set aside changes nothing"); }
 // a draft taken back is not a contact
 { let w2: Workspace = { ...ws, closed: ws.closed.map(a => ({ ...a, withdrawn: { at: NOW, why: same("changed") } })) };
   eq(stageOf(w2.leads![0], w2), "found", "a draft that was taken back was never sent"); w2 = w2; }

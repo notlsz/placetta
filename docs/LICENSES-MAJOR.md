@@ -72,10 +72,12 @@ Placetta has no filing connection to any of these offices.
 | Macau | DSEDT: an applicant not resident or established in Macau applies through an appointed agent; 1,000 patacas | Already in (`mo-company`) |
 | United Kingdom | IPO: "at least £205" | Companies House: £100 online, usually within 24 hours |
 | Canada | CIPO: CAD 491.06 for the first class online in 2026 (499.41 in 2027) | Corporations Canada: CAD 200 online, 1 day (federal only) |
+| France (added 2026-12-04) | INPI: any person or company may file; €190 for one class online, €40 each further class; an applicant neither domiciled nor established in France, the EU or the EEA files through a representative. Read through WebFetch (the shell can't reach inpi.fr); inpi.fr joined the registry from the French administration's own page for the online service (entreprendre.service-public.gouv.fr R60529), which names INPI and links to it. Time not verified | Not verified |
 
 Not read: the EU (EUIPO refused the request and EUR-Lex returned an empty page), Singapore, Australia, Mexico, Brazil,
-Malaysia, the UAE, Saudi Arabia, Spain, France, Japan and Korea. A question that names one of them gets no answer from
-the library, where before it was answered with the United States' rule (lesson of 2026-12-03).
+Malaysia, the UAE, Saudi Arabia, Spain, Japan and Korea, and France for anything but its trademark. A question that
+names one of them gets no answer from the library, where before it was answered with the United States' rule (lesson
+of 2026-12-03).
 
 ## What is not in, said plainly
 

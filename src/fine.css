@@ -55,7 +55,7 @@ html:not([lang^="zh"]) .page.home > .dtn h2 { font-size: 28px; line-height: 34px
 }
 
 /* 3. hairlines, not slabs: what was a grey block is a white card with one fine line */
-:is(.file, .job, .page.odelia ul.tray, .tray.hq-notes, .rv-sum, .rv-scroll, .empty-up) { background: var(--card); box-shadow: var(--hair); }
+:is(.file, .job, .page.odelia ul.tray, .tray.hq-notes, .rv-scroll, .empty-up) { background: var(--card); box-shadow: var(--hair); }
 .cos, .page.odelia .cos { background: var(--card); box-shadow: var(--hair); }
 .rv-scroll :is(th.rv-corner, th.rv-g, th.rv-h, th.rv-s) { background: var(--card); }
 .pb { box-shadow: var(--hair); }
@@ -90,7 +90,8 @@ html:not([lang^="zh"]) .hq-tot dd { font-family: var(--serif); font-size: 40px; 
 /* Find licenses: what you get is three short columns under one fine line each, the numeral in the serif; no tiles,
    no circles behind the numbers */
 .fd-empty { gap: 28px; max-width: none; }
-.fd-empty li { padding: 16px 0 0; border-radius: 0; background: none; box-shadow: inset 0 1px 0 var(--line); }
+/* no rule over each item (founder, Dec 3: "no horizontal line"): the serif number leads it */
+.fd-empty li { padding: 0; border-radius: 0; background: none; box-shadow: none; }
 .fd-empty span { display: block; width: auto; height: auto; border-radius: 0; background: none; font-size: 22px; line-height: 26px; color: var(--ink3); }
 html:not([lang^="zh"]) .fd-empty span { font-family: var(--serif); }
 .matcher { box-shadow: 0 0 0 1px rgba(var(--e), .12), 0 14px 34px -22px rgba(var(--e), .28); }
@@ -165,7 +166,8 @@ html[lang^="zh"] .page.home.simple-home > .dtn h2 { font-size: 24px; line-height
 /* an approval that just landed is a standing fact too: it joins the low lines, it doesn't sit on the step */
 .page.home.simple-home > .win { order: 8; gap: 8px; margin: 2px 0 0; padding: 0; background: none; }
 .page.home.simple-home > .win :is(h2, .win-sub, .win-see) { font-size: 13.5px; line-height: 20px; }
-.page.home.simple-home > .win h2 { font-weight: 500; }
+/* one voice for the low lines (Dec 4): the approval reads at the weight of the lines around it, and only its link is blue */
+.page.home.simple-home > .win h2 { font-weight: 400; color: var(--ink2); }
 .page.home.simple-home > .win :is(.win-stamp, .win-sub) { display: none; }
 .page.home.simple-home > .hm-after { order: 5; justify-content: center; margin: 14px 0 0; padding: 0; font-size: 13.5px; line-height: 20px; color: var(--ink3); text-align: center; }
 .page.home.simple-home > .hm-after > svg { display: none; }
@@ -180,6 +182,7 @@ html[lang^="zh"] .page.home.simple-home > .dtn h2 { font-size: 24px; line-height
 .page.home.simple-home .hm-segs, .page.home.simple-home .hm-goal-bar { order: 7; width: 100%; max-width: none; margin: 0; }
 .page.home.simple-home .hm-segs i { height: 3px; border-radius: 2px; }
 .page.home.simple-home .hm-goal { order: 8; margin: 12px 0 0; font-size: 13.5px; line-height: 20px; color: var(--ink2); }
+@media (max-width: 640px) { .page.home.simple-home .hm-goal .hm-goal-x { display: none; } }
 .page.home.simple-home > .hm-hi.part-now { order: 9; margin: 2px 0 0; font-size: 13.5px; line-height: 20px; }
 .page.home.simple-home > .part-now .hm-now-b > b { font-size: 13.5px; font-weight: 500; letter-spacing: 0; }
 .page.home.simple-home > .part-now .hm-now-pop { top: auto; bottom: calc(100% + 8px); }
@@ -276,7 +279,43 @@ div.wm-places > button[aria-pressed="true"] em { color: var(--ink3); }
 .page.permits .files.grid > .file .fmeta > b { grid-column: 1 / -1; font-weight: 500; }
 .page.permits .files.grid > .file .fmeta > .fapp { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink3); }
 .page.permits .files.grid > .file .ftile { width: 36px; height: 36px; border-radius: 0; background: none; box-shadow: none; font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--ink3); }
-@media (max-width: 640px) { .page.permits .files.grid > .file .fmeta { display: flex; } }
+@media (max-width: 640px) { .page.permits .files.grid > .file .fmeta { display: flex; align-items: stretch; } }
+/* the kind is a word here: the page shape the file card draws elsewhere (src/styles.css .ftile) is left out */
+.page.permits .files.grid > .file .ftile { clip-path: none; padding-bottom: 0; align-items: center; }
+.page.permits .files.grid > .file .ftile::before, .page.permits .files.grid > .file .ftile::after { display: none; }
+/* files still on their way sit above the shelves, a shelf's gap apart */
+.page.permits .files.grid + .shelves { margin-top: 22px; }
+/* Documents, 2026-12-03. A file's own buttons (rename, comments, sign) sit in one group, so a third never pushes the
+   download onto a second row. Renaming happens where the name stands: the box takes the name's place and its line, and
+   the extension stays outside it. A file on its way shows at once, with a thin line that moves while it goes; one that
+   didn't get there says why in its own words. Dropping files anywhere on the tab adds them. */
+/* a detail that wraps to a second line starts flush under the name: each divider hangs in the gap before its detail,
+   so the one before a detail that starts a line falls outside the line and is cut off (the line hides what overflows).
+   Before, "| Just now" began a line with its divider on a phone */
+.page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em { position: relative; margin-right: 17px; }
+.page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em:last-child { margin-right: 0; }
+.page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em + em::before { content: ""; position: absolute; left: -9px; top: 50%; display: block; width: 1px; height: 10px; margin: -5px 0 0; background: rgba(var(--e), .12); }
+.file .fx { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.file .fx:empty { display: none; }
+.file .frn { width: 32px; height: 32px; color: var(--ink3); }
+.file .frn:hover { background: var(--card); color: var(--ink); }
+.frename { grid-column: 1 / -1; align-self: stretch; display: flex; align-items: baseline; gap: 2px; min-width: 0; margin: -5px 0 3px -8px; }
+.frename input { flex: 1; width: 100%; min-width: 0; height: 30px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--card); box-shadow: 0 0 0 1.5px var(--blue-ink); font: inherit; font-size: 16px; font-weight: 500; color: var(--ink); outline: none; }
+.frename input:disabled { opacity: .6; }
+.frename > span { flex: none; font-size: 14px; color: var(--ink3); }
+.file.up .fmeta { position: relative; }
+.file.up-sending .fmeta > b, .file.up-sent .fmeta > b { color: var(--ink2); }
+.file.up .up-bar { grid-column: 1 / -1; display: block; height: 2px; margin-top: 6px; border-radius: 2px; background: rgba(var(--e), .08); overflow: hidden; }
+.file.up .up-bar::after { content: ""; display: block; width: 38%; height: 100%; border-radius: 2px; background: var(--blue-ink); animation: upgo 1.1s ease-in-out infinite; }
+.file.up-sent .up-bar::after { width: 100%; animation: none; }
+@keyframes upgo { from { transform: translateX(-100%); } to { transform: translateX(265%); } }
+@media (prefers-reduced-motion: reduce) { .file.up .up-bar::after { animation: none; width: 100%; opacity: .5; } }
+.file.up .up-why { grid-column: 1 / -1; display: block; white-space: normal; overflow: visible; font-size: 13px; line-height: 1.4; color: var(--warn, #b45309); }
+.file.up-failed { align-items: start; }
+.file.up-failed .pill, .file.up-failed .fdl { align-self: center; }
+.docs-drop { position: relative; }
+.docs-drop.over::after { content: ""; position: absolute; inset: -8px; border-radius: 20px; box-shadow: 0 0 0 2px var(--blue-ink); background: rgba(var(--e), .03); pointer-events: none; }
+.docs-over { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); z-index: 1; margin: 0; padding: 8px 14px; border-radius: 12px; background: var(--ink); color: var(--card); font-size: 14px; pointer-events: none; }
 /* Stores: a store is its name and one line about it; what is due shows at the row's end */
 .store-rows .store-row .sr-tx > .sr-step { display: none; }
 /* Playbooks: a menu of jobs, one a row, not a grid of cards */
@@ -347,9 +386,7 @@ details.wm-srcs > p { margin: 4px 0 0; }
 .page.odelia .pb-jobs .pb.job { display: block; max-width: none; }
 .page.odelia .pb-jobs .pb.job .pb-h { margin-bottom: 2px; }
 
-/* By store, Headquarters: the filters fold behind one button; it, the sort and the export share one row */
-.rv-bar { flex-wrap: wrap; }
-.rv-bar > .rv-filters { order: 3; flex: 1 0 100%; padding-top: 4px; }
+/* By store, Headquarters: sort, narrowing, density and the export fold behind one button beside the status chips */
 .rv-ftog { box-shadow: var(--hair); background: var(--card); }
 .rv-ftog[aria-expanded="true"], .rv-ftog.on { background: rgba(var(--e), .07); box-shadow: none; }
 .rv-ftog > span { background: none; padding: 0; color: var(--ink3); }
@@ -427,3 +464,151 @@ dl.hq-tot small::before { content: "("; } dl.hq-tot small::after { content: ")";
 /* sign-up's last screen: the answers already here, shown beside the one still asked (src/cloud/MoreStep.tsx) */
 .onb-have { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 13.5px; line-height: 20px; color: var(--ink2); }
 .onb-have .chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; max-width: 100%; padding: 0 12px; overflow: hidden; font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Phones, Dec 4 (the founder: every part at 9.5 next to Dots, Grok Bot, Instinct and Muse). Measured on an iPhone 13
+   viewport: text links were 19 to 24px tall to a thumb, and the meta lines under updates 12px. A link keeps its look
+   and its place: nothing about its box changes. An empty layer over it takes the tap, at least 44 by 44px (Apple's
+   minimum) and centred on it, so a link already that size gets nothing. Padding and a negative margin were tried
+   first and moved links whose own rules set a margin (Leads, Home's estimate), so the layer is drawn instead; the
+   position is at no weight (:where) so a link placed by its own rule (the sticky copy link) keeps it.
+   scripts/hit-check.mjs measures it by tapping the edges, and that nothing on the page moved. Meta text is 13px. */
+@media (pointer: coarse) {
+  :where(main) :where(button.lnk, a.lnk) { position: relative; }
+  main button.lnk::after, main a.lnk::after { content: ""; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
+  /* Two places stack targets closer than that, so a thumb's square is shared: Work's four links (21px apart, one per
+     line on a phone) and Home's two status lines (the permit that came in, what she's working on: 25px apart). Each
+     is a 44px row there. */
+  .wk-trust { row-gap: 0; }
+  .wk-trust .lnk { min-height: 44px; }
+  .page.home.simple-home > .win, .page.home.simple-home > .hm-now { min-height: 44px; align-items: center; }
+}
+@media (max-width: 700px) {
+  .upd-m { font-size: 13px; }
+}
+
+/* iPhone (Dec 4, the founder: the phone at 9.5, like Anthropic's and OpenAI's apps). What Safari does that a desktop
+   test never shows, found by scripts/phone-check.mjs and fixed here:
+   - a field set under 16px zooms the whole page in when it is tapped, and leaves it zoomed (the box Odelia is asked in
+     was 15px, the search fields 14, settings 13.5): every field the owner types in is 16px on a touch screen;
+   - a tapped link flashed a grey box: no flash, and what is pressed dims while the finger is on it, as theirs do;
+   - text grew when the phone turned, and a quick second tap zoomed instead of tapping;
+   - the menu drawer and the license report reached under the home indicator.
+   The onboarding line is larger than 16px on purpose and keeps its size. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (pointer: coarse) {
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea, select, [contenteditable=""], [contenteditable="true"]):not(.onb-line) { font-size: 16px !important; }
+  :is(button, a[href], [role="button"], [role="tab"], [role="menuitem"], [role="option"], summary):not(:disabled, [aria-disabled="true"]):active { opacity: .6; }
+  /* Apple's smallest text is 11pt: the count on a tab, a teammate's initials, a source's number */
+  .tabbar a em, .slim .askb em, .asg-i, .cite-n { font-size: 11px; }
+}
+.phone .side { padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+.lr-root { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Updates, Dec 4 (the founder: Updates at 9.5 like Anthropic's and OpenAI's).
+   Under their day, as a phone lists notifications and as Claude and ChatGPT list history: Today, Yesterday, the weekday,
+   then the date; a row under an earlier day shows its time instead of "2 days ago". */
+.upd-days { display: flex; flex-direction: column; gap: 4px; }
+.upd-dh { margin: 18px 0 2px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink3); }
+.upd-day:first-child .upd-dh { margin-top: 0; }
+/* A row to swipe (src/Swipe.tsx, copied from Duet): right approves, left sets it aside. What is under the row shows only
+   while it moves, and fills once letting go would do it. 4px of room on each side keeps a focus ring whole. */
+.swr { position: relative; overflow: hidden; margin-inline: -4px; padding-inline: 4px; touch-action: pan-y; }
+.swr-under { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-radius: 12px; font-size: 14px; font-weight: 600; background: var(--mist2); color: var(--ink2); }
+.swr:not(.to-r, .to-l) .swr-under { visibility: hidden; }
+.swr-under span { opacity: 0; }
+.swr.to-r .swr-r, .swr.to-l .swr-l { opacity: 1; }
+.swr.to-r .swr-under { background: var(--sky); color: var(--blue-deep); }
+.swr.to-r.past .swr-under { background: var(--blue-ink); color: var(--on-ink); }
+.swr.to-l.past .swr-under { background: var(--ink2); color: var(--on-ink); }
+.swr-top { position: relative; background: var(--card); transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+.nn-swipe { display: none; }
+@media (pointer: coarse) { .nn-swipe { display: inline; } }
+/* just set aside, with the way back */
+.nn-undo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 8px 0; font-size: 14px; line-height: 20px; color: var(--ink2); }
+.nn-undo span { min-width: 0; overflow-wrap: anywhere; }
+.nn-undo .lnk { flex: none; font-size: 14px; font-weight: 500; color: var(--blue-ink); }
+
+/* Store tools (src/StoreTools.tsx, Dec 4; the founder: "focus one thing per action ... as few steps as possible").
+   One list, as the tools menus in Claude and ChatGPT are: a plain icon, what the tool does, one line of what you get.
+   Every tool opens in the same sheet: the way back to the list at its top left, its one action at its bottom, always in
+   view however long the sheet is. */
+.st-tools { gap: 6px; }
+.st-tools svg { width: 16px; height: 16px; }
+.sst-h > .sst-t { flex: 1; min-width: 0; }
+.sst-back { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: -4px -2px 0 -14px; border-radius: 8px; color: var(--ink2); }
+.sst-back:hover { background: var(--mist2); color: var(--ink); }
+.sst-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 12px; padding: 14px 24px calc(14px + env(safe-area-inset-bottom, 0px)) 32px; border-top: 1px solid var(--line); background: var(--bg); }
+.sst-foot small { flex: 1 1 200px; margin-right: auto; font-size: 13px; line-height: 1.45; color: var(--ink3); }
+.sst-foot .pill { flex: none; }
+.stl { list-style: none; margin: -10px -14px 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.stl-r { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 14px; border: 0; border-radius: 14px; background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; }
+.stl-r:hover { background: var(--mist); }
+.stl-r:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.stl-ic { flex: none; display: grid; place-items: center; width: 22px; color: var(--ink2); }
+.stl-ic svg { width: 20px; height: 20px; }
+.stl-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.stl-tx b { font-size: 15px; font-weight: 500; line-height: 21px; }
+.stl-tx small { font-size: 13px; line-height: 19px; color: var(--ink3); }
+.stl-r > svg { flex: none; width: 14px; height: 14px; color: var(--ink3); }
+/* a tap hands the tool to Odelia; Open, at the row's end and on the same line, is the screen to do it yourself */
+.stl-li { display: flex; align-items: center; gap: 4px; }
+.stl-li > .stl-r { flex: 1; min-width: 0; }
+.stl-own { flex: none; min-height: 44px; padding: 0 14px; font-size: 13.5px; color: var(--blue-ink); }
+/* the status link: who it's for, then one button; what it shows, how long and a password fold under Options */
+.ts-more > summary { display: inline-flex; align-items: center; min-height: 36px; font-size: 13.5px; color: var(--blue-ink); cursor: pointer; list-style: none; }
+.ts-more > summary::-webkit-details-marker { display: none; }
+.ts-more[open] { display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 640px) {
+  .sst-foot { padding-inline: 18px; }
+  .stl { margin-inline: -10px; }
+}
+/* in the sheet, each tool's fields run the sheet's width: a store to copy is never cut to "Flushing, Mai..." */
+.rep-body .rep-in { grid-template-columns: minmax(0, 1fr); }
+.sc-body .sc-stores > li { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr) 34px; row-gap: 8px; }
+.sc-body .sc-stores > li > .sc-f:first-of-type { grid-column: 2 / 4; }
+.sc-body .sc-stores > li > .sc-num { grid-row: 1; padding-top: 22px; }
+.sc-body .sc-stores > li > .sc-f:nth-of-type(2) { grid-column: 2; }
+.sc-body .sc-stores > li > .sc-f:nth-of-type(3) { grid-column: 3; }
+/* every check as a list, not a stack of tinted cards: the state is a word in its color, the action a link */
+.ts-body .ck-list { gap: 0; }
+.ts-body .ck-list .ck { padding: 12px 0; border-radius: 0; background: none; box-shadow: none; }
+.ts-body .ck-list .ck .ck-tag { color: var(--ink3); }
+.ts-body .ck-list .ck.fail .ck-tag { color: var(--warm); }
+.ts-body .ck-list .ck.warn .ck-tag { color: var(--warm-dot); }
+.ts-body .ck-list .ck .pill.quiet.sm { flex: none; }
+
+/* Where you stand (src/Standing.tsx, Dec 4): each country and city with its stores' states, one solid part of a bar per
+   state and the same in words. No score, no rules between rows: the name, the bar and the words on one line. */
+.sd { margin: 28px 0 0; }
+.sd-h { margin: 0 0 8px; font-family: var(--serif); font-size: 20px; line-height: 26px; font-weight: 500; color: var(--ink); }
+.sd-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sd-b { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px 16px; width: 100%; padding: 10px 10px 12px; margin: 0 -10px; border: 0; border-radius: 12px; background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; box-sizing: content-box; }
+.sd-b:hover { background: var(--mist); }
+.sd-b:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.sd-n { min-width: 0; font-size: 15px; line-height: 21px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-city .sd-n { padding-left: 16px; font-weight: 400; color: var(--ink2); }
+/* a state sits where a city would; its cities one step further in */
+.lv-state .sd-n { padding-left: 16px; }
+.lv-state .sd-bar, .lv-state .sd-next { margin-left: 16px; }
+.in-st .sd-n { padding-left: 32px; }
+/* every bar the row's full width, so bars line up whatever their words say */
+.sd-bar { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 3px; height: 6px; min-width: 0; }
+.lv-city .sd-bar { margin-left: 16px; }
+.in-st .sd-bar { margin-left: 32px; }
+.sd-bar i { min-width: 6px; border-radius: 3px; }
+.sd-c { font-size: 13.5px; line-height: 19px; color: var(--ink2); text-align: right; font-variant-numeric: tabular-nums; }
+/* the one thing a place needs from the owner, and handing it to Odelia, on one line under its bar */
+.sd-next { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 0 0 8px; font-size: 13.5px; line-height: 19px; color: var(--ink); }
+.lv-city .sd-next { padding-left: 16px; }
+.in-st .sd-next { padding-left: 32px; }
+.sd-next > span { min-width: 0; }
+.sd-hand { flex: none; font-size: 13.5px; line-height: 19px; color: var(--blue-ink); white-space: nowrap; }
+.sd-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; font-size: 13px; line-height: 18px; color: var(--ink3); }
+.sd-key span { display: inline-flex; align-items: center; gap: 6px; }
+.sd-key i { width: 10px; height: 10px; border-radius: 3px; }
+.sd .s-needs { background: var(--warm-dot); }
+.sd .s-agency { background: var(--blue); }
+.sd .s-opening { background: var(--sky); box-shadow: inset 0 0 0 1.5px var(--blue); }
+.sd .s-ready { background: var(--blue-ink); }
+/* on the map, a store that waits on the owner is amber, open or opening */
+.wm-m.m-store.s-needs i { background: var(--warm-dot); border: 0; }

@@ -12,6 +12,7 @@
      node scripts/fit-check.mjs --url http://localhost:4920/app/ --signin --out /tmp/fit-out-cloud
 
    Options: --widths 375,414,768,1024,1280  --height 800  --only <name substring>  --shots-all (screenshot every state)
+            --touch (widths under 1024 as touch screens, as a phone opens them)
             --scrollbars (show classic scrollbars, which headless Chromium hides)
    Playwright: set PLAYWRIGHT to its index.mjs if `import("playwright")` can't find it.
 
@@ -57,6 +58,10 @@ const flag = k => args.includes("--" + k);
 const URL_ = opt("url", "http://localhost:4920/app/").replace(/\/?$/, "/");
 const ALIGN = flag("align");
 const OUT = opt("out", ALIGN ? "align-out" : "fit-out");
+/* --touch: phone and tablet widths (under 1024) as touch screens, the way a phone opens them: (pointer: coarse) holds,
+   so the rules made for a thumb (src/fine.css, the 44px tap layer and rows) are the ones measured. */
+const TOUCH = flag("touch");
+const touchAt = W => TOUCH && W < 1024 ? { hasTouch: true, isMobile: true } : {};
 const WIDTHS = opt("widths", ALIGN ? "375,414,768,1280,1440" : "375,414,768,1024,1280").split(",").map(Number);
 const HEIGHT = Number(opt("height", "800"));
 const ONLY = opt("only", "");
@@ -489,7 +494,11 @@ function align(INDENT_OK) {
       if (e.closest(".dockbar, [aria-modal=true]") || !shown(e) || !inFlow(e) || e.closest("svg")) continue;
       const leaf = !e.children.length || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || e.matches("img, canvas, input, textarea, select, button, .tray, .card, .store, .file, .sg, .pb, .job");
       if (!leaf || (!e.textContent.trim() && !e.matches("img, canvas, input, textarea, select")) || e.matches(".page")) continue;
-      const b = R(e).bottom; if (b > lb) { lb = b; last = e; }
+      // what shows of it: a box that scrolls or clips on its own (the review table's, 2026-12-04) hides what is below its
+      // edge, so the end of the page is that box's edge, not a row inside it the person scrolls the table to see
+      let b = R(e).bottom;
+      for (let a = e.parentElement; a && a !== content; a = a.parentElement) if (css(a).overflowY !== "visible") b = Math.min(b, R(a).bottom);
+      if (b > lb) { lb = b; last = e; }
     }
     if (last && lb > top + 1) mark(last, "overlap", `the chatbar covers it at the end of the page: bottom ${f1(lb)}, chatbar top ${f1(top)}`);
     content.scrollTop = was;
@@ -517,7 +526,8 @@ function align(INDENT_OK) {
     if (bad.length) mark(el, "dropdown", bad.join(", "));
   }
   for (const m of document.querySelectorAll("[role=menu], [role=listbox]")) {
-    if (!shown(m) || m.closest(".cmdk, .modal")) continue;
+    // a list inside a sheet or dialog (⌘K, a modal, the dropdown's phone sheet) is that sheet's, not a floating menu
+    if (!shown(m) || m.closest(".cmdk, .modal, .pk-sheet")) continue;
     const s = css(m), r = R(m), bad = [];
     if (s.borderTopLeftRadius !== "16px") bad.push(`radius ${s.borderTopLeftRadius}`);
     if (s.paddingTop !== "6px" || s.paddingLeft !== "6px") bad.push(`padding ${s.paddingTop} ${s.paddingLeft}`);
@@ -587,15 +597,23 @@ async function signIn(p) {
     await p.getByText("Email me a code instead").click(); await p.waitForTimeout(700);
     await p.fill("#gate-code", "123456"); await p.click("button[type=submit]"); await p.waitForTimeout(2500);
   }
+  // the age check (src/cloud/AgeGate.tsx), when it shows
+  if (await p.locator('input[type="date"]').count()) { await p.fill('input[type="date"]', "1990-01-01"); await p.click("button[type=submit]"); await p.waitForTimeout(2500); }
   if (await p.locator("#onb-line").count()) {
-    await p.fill("#onb-line", "Milk tea shop in San Jose, CA"); await p.locator("#onb-agree").check();
+    await p.fill("#onb-line", "Milk tea shop in San Jose, CA"); if (await p.locator("#onb-agree").count()) await p.locator("#onb-agree").check();
     await p.click("button[type=submit]"); await p.waitForTimeout(700);
     // the second screen: the three optional answers that fill the first application (src/plan/prefill.ts)
     if (await p.locator("#onb-legal").count()) {
       await p.fill("#onb-legal", "Lucky Leaf Tea LLC"); await p.fill("#onb-owner", "Mei Chen"); await p.fill("#onb-address", "1 N First St, San Jose, CA 95113");
       await p.click("button[type=submit]");
     }
-    await p.waitForTimeout(3500);
+    await p.waitForTimeout(1500);
+    // the yes-or-no questions (Dec 2026 onboarding): "Not sure" to each, then the plan preview's "Go to my plan"
+    for (let i = 0; i < 6; i++) { const ns = p.locator(".onb-act3 .sbtn.line").filter({ visible: true }); if (!(await ns.count())) break; await ns.first().click(); await p.waitForTimeout(700); }
+    await p.locator('[data-plan-build="done"]').waitFor({ timeout: 15000 }).catch(() => {});
+    const goPlan = p.locator("[data-plan-skip]");
+    if (await goPlan.count()) { await goPlan.first().click(); await p.waitForTimeout(4000); }
+    await p.waitForTimeout(1500);
   }
 }
 
@@ -636,8 +654,26 @@ const STATES = [
     await p.evaluate(() => { try { localStorage.removeItem("placetta-side-more"); } catch { /* blocked */ } }).catch(() => {});
     await open(p, ""); return click(p, ".moreb[aria-expanded=false]");
   } },
-  // the chat beside the work: ask from the dock on Home, the panel opens (docked on a desktop, a sheet on a phone)
-  { name: "odelia-panel", go: async p => { await open(p, "stores"); const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false; await box.fill("What's due this week?"); await box.press("Enter"); await p.waitForTimeout(1500); return true; } },
+  // an ask from a page is answered on that page, in the card over its composer (src/OdeliaHere.tsx, Dec 3): working, then answered
+  { name: "odelia-here-working", go: async p => { await open(p, "permits"); const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false; await box.fill("What's due this week?"); await box.press("Enter"); await p.waitForTimeout(400); return true; } },
+  { name: "odelia-here", go: async p => { await open(p, "permits"); const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false; await box.fill("What's due this week?"); await box.press("Enter"); await p.locator(".here-done").waitFor({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(400); return true; } },
+  // a visa from Home: the sheet, Work or Travel (Dec 3), and Placetta's own dropdown open on its countries (src/Picker.tsx)
+  { name: "visa-travel", go: async p => { await open(p, ""); const v = p.getByRole("button", { name: /Get a visa|办签证/ }).first(); if (!(await v.count())) return false; await v.click(); await p.waitForTimeout(500); const t = p.getByRole("button", { name: /^(Travel|出行)$/ }).first(); if (await t.count()) await t.click(); await p.waitForTimeout(400); return true; } },
+  { name: "picker-open", go: async p => { await open(p, ""); const v = p.getByRole("button", { name: /Get a visa|办签证/ }).first(); if (!(await v.count())) return false; await v.click(); await p.waitForTimeout(500); const f = p.locator(".sel.pk").first(); if (!(await f.count())) return false; await f.click(); await p.waitForTimeout(400); return (await p.locator(".pk-pop").count()) > 0; } },
+  // what she needs from you, as fields under her answer (src/AskFields.tsx): a fill that still needs the owner
+  { name: "odelia-asks", go: async p => {
+    await open(p, "permits");
+    const names = (await p.locator(".tr.row .c-name b").allInnerTexts().catch(() => [])).slice(0, 8);
+    for (const name of names) {
+      const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false;
+      await box.fill(`Fill the ${name}`); await box.press("Enter");
+      await p.locator(".here-done").waitFor({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(400);
+      if (await p.locator(".askf").count()) return true;
+    }
+    return false;
+  } },
+  // the chat beside the work, opened from the card's Open in chat (docked on a desktop, the chat page on a phone)
+  { name: "odelia-panel", go: async p => { await open(p, "permits"); const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false; await box.fill("What's due this week?"); await box.press("Enter"); await p.locator(".here-done").waitFor({ timeout: 15000 }).catch(() => {}); const o = p.getByRole("button", { name: "Open in chat" }).first(); if (await o.count()) await o.click(); await p.waitForTimeout(1200); return true; } },
   { name: "odelia-chat-typed", go: async p => {
     await open(p, "odelia");
     const box = p.locator(".panel textarea").filter({ visible: true }).first();
@@ -662,18 +698,26 @@ const STATES = [
   { name: "work-open", go: async p => { await open(p, "odelia/work"); for (const t of await p.locator(".job-more").all()) await t.click().catch(() => {}); const a = await click(p, ".hz-tog"); const b = await click(p, ".sec-h.tog"); return a || b; } },
   { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store"); } },
   { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
-  { name: "stores-plan-many", go: async p => { await open(p, "stores"); await p.locator(".st-more .pill").first().click().catch(() => {}); return clickText(p, "Plan many stores"); } },
+  // Store tools (src/StoreTools.tsx): the list, then each tool in the same sheet
+  { name: "stores-tools", go: async p => { await open(p, "stores"); return click(p, ".st-tools"); } },
+  { name: "stores-plan-many", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="plan"]'); } },
+  { name: "stores-copy", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="copy"]'); } },
+  { name: "stores-every-check", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="checks"]'); } },
+  { name: "stores-share-link", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="share"]'); } },
+  { name: "stores-questionnaire", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="answer"]'); } },
+  { name: "stores-delivered", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="report"]'); } },
   /* Team review: cells picked in the review table, each bulk action open, a cell opened by headquarters, and a
      document's comments */
   { name: "review-picked", go: async p => { await open(p, "permits/review"); const l = p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return true; } },
   { name: "review-remind", go: async p => { await open(p, "permits/review"); const l = p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return clickText(p, "Set a reminder"); } },
   { name: "review-filters", go: async p => { await open(p, "permits/review"); if (await click(p, ".rv-ftog")) return true; return (await p.locator(".rv-filters").count()) > 0; } },
-  { name: "hq-picked-ask", go: async p => { await open(p, "headquarters"); const l = p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return clickText(p, "Ask the franchisee"); } },
+  // a cell with an application in it (to do, filed, in review): asking needs one, and a phone's first card leads with a permit on file
+  { name: "hq-picked-ask", go: async p => { await open(p, "headquarters"); const apps = p.locator(":is(.s-todo, .s-filed, .s-review) .rv-pick").filter({ visible: true }); const l = (await apps.count()) ? apps : p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return clickText(p, "Ask the franchisee"); } },
   { name: "hq-item", go: async p => { await open(p, "headquarters"); return click(p, ".rv-c.s-missing .rv-cell, .rv-cell"); } },
   { name: "doc-comments", go: async p => { await open(p, "permits/documents"); return click(p, ".cmt-btn.has, .cmt-btn"); } },
-  { name: "stores-check", go: async p => { await open(p, "stores"); await p.locator(".st-more .pill").first().click().catch(() => {}); return clickText(p, "Check stores already open"); } },
-  { name: "stores-check-list", go: async p => { await open(p, "stores"); await p.locator(".st-more .pill").first().click().catch(() => {}); if (!(await clickText(p, "Check stores already open"))) return false; await p.locator(".sc-f input").first().fill("Flushing, NY"); return clickText(p, "Check my stores"); } },
-  { name: "stores-check-gaps", go: async p => { await open(p, "stores"); await p.locator(".st-more .pill").first().click().catch(() => {}); if (!(await clickText(p, "Check stores already open"))) return false; await p.locator(".sc-f input").first().fill("Irvine, CA"); if (!(await clickText(p, "Check my stores"))) return false; return clickText(p, "Show my gaps"); } },
+  { name: "stores-check", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="check"]'); } },
+  { name: "stores-check-list", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); if (!(await click(p, '.stl-own[data-open="check"]'))) return false; await p.locator(".sc-f input").first().fill("Flushing, NY"); return clickText(p, "Check my stores"); } },
+  { name: "stores-check-gaps", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); if (!(await click(p, '.stl-own[data-open="check"]'))) return false; await p.locator(".sc-f input").first().fill("Irvine, CA"); if (!(await clickText(p, "Check my stores"))) return false; return clickText(p, "Show my gaps"); } },
   { name: "app-drawer", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".apps-t .tr.row, button.row.arow"); } },
   { name: "app-drawer-crit", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".apps-t .tr.row.crit, button.row.arow.crit"); } },
   ...[0, 1, 2].map(step => ({ name: "tour" + (step ? "-step" + (step + 1) : ""), go: async p => {
@@ -755,7 +799,7 @@ async function toPlan(p, re) {
 
 /** Signed out (with --signin): the sign-in screens and onboarding, step by step, in a fresh browser. */
 async function gate(W) {
-  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce" });
+  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...touchAt(W) });
   await spa(ctx);
   const p = await ctx.newPage(); p.setDefaultTimeout(6000);
   const steps = [
@@ -783,7 +827,7 @@ async function gate(W) {
 
 for (const W of WIDTHS) {
   if (SIGNIN) await gate(W);
-  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...(storage ? { storageState: storage } : {}) });
+  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...touchAt(W), ...(storage ? { storageState: storage } : {}) });
   await spa(ctx);
   const p = await ctx.newPage();
   p.setDefaultTimeout(6000);

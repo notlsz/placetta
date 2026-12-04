@@ -8,13 +8,16 @@
    to confirm, and an identity number (a Social Security number, an A-Number, a passport number) is never typed: the
    person writes it on the signed copy. Pure: each start returns the new workspace and the application to open. */
 import { B, same, type Bi } from "./bi";
+import { fmtDay } from "./time";
 import { addApp, audit, isBlank, uid } from "./core";
 import { formById, type OfficialForm } from "./forms/registry";
 import { I129_BY_HAND, I129_ID } from "./forms/visa";
+import { VISA_PORTAL_OF } from "./forms/visaPortals";
 import { domainOf } from "./agentCore";
 import type { Application, CheckItem, Field, Status, Workspace } from "./model";
 import { runway, type RunwayItem } from "./runway";
-import { handling, visaCountryName, visaRoutes, type VisaOption } from "./visas";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, handling, visaCountryName, visaRoutes, type Purpose, type VisaOption } from "./visas";
+import { WORLD_COUNTRIES } from "./visas/countries";
 
 export type Started = { ws: Workspace; app: string; filled: number; open: number; documents: number };
 
@@ -67,11 +70,27 @@ const headcount = (w: Workspace) => { const m = /\d+/.exec(fact(w, /^(staff|empl
 /** Where the person is now: it settles a dozen lines of the petition at once. */
 export type VisaWhere = "abroad" | "inside";
 /** The countries the library holds a current work route for, the business's own first. */
-export function visaChoices(country: string, today: string, from?: string): VisaOption[] {
-  return visaRoutes({ to: country, from, today, purpose: "work" });
+/** The routes for a country: to work (the default), or a short trip (Dec 3: travel visas too, founder's ask). */
+export function visaChoices(country: string, today: string, from?: string, purpose: Purpose = "work"): VisaOption[] {
+  return visaRoutes({ to: country, from, today, purpose });
+}
+/** The countries the "Get a visa" sheet offers: the business's own first, then every country with a current route for
+ *  that purpose (2026-12-04: the list was kept for work only, so 65 countries with a travel route couldn't be picked). */
+export function sheetCountries(home: string, purpose: Purpose): string[] {
+  const rest = (purpose === "visit" ? VISIT_COUNTRIES : VISA_COUNTRIES).filter(c => c !== home && c !== "EU")
+    .sort((a, b) => visaCountryName(a).en.replace(/^the /, "").localeCompare(visaCountryName(b).en.replace(/^the /, "")));
+  return [home, ...rest];
+}
+/** The passports the sheet offers: none picked, Chinese citizens and Hong Kong, Macau and Taiwan residents first, then every
+ *  country. A route limited to some passports is shown only to them once one is picked. */
+export function sheetPassports(): string[] {
+  const first = ["CN", "HK", "MAC", "TW"];
+  return ["", ...first, ...WORLD_COUNTRIES.map(c => c.code).filter(c => !first.includes(c) && c !== "MO")
+    .sort((a, b) => visaCountryName(a).en.replace(/^the /, "").localeCompare(visaCountryName(b).en.replace(/^the /, "")))];
 }
 /** The exact document a route is filed on, when the library holds it line by line. */
-export const visaForm = (routeId: string): OfficialForm | undefined => (/^us-(h1b|l1|o1)$/.test(routeId) ? formById(I129_ID) : undefined);
+export const visaForm = (routeId: string): OfficialForm | undefined =>
+  (/^us-(h1b|l1|o1)$/.test(routeId) ? formById(I129_ID) : VISA_PORTAL_OF[routeId] ? formById(VISA_PORTAL_OF[routeId]) : undefined);
 /** The classification symbol the petition asks for, when the route names one. L-1 and O-1 each have two (A and B):
  *  that is the person's own case, so it is left to them. */
 const symbolOf = (routeId: string) => (routeId === "us-h1b" ? "H-1B" : "");
@@ -127,26 +146,49 @@ function i129Fields(w: Workspace, form: OfficialForm, routeId: string, where: Vi
 /** Start a visa: the application for the route picked, on the agency's own document when the library holds it, filled
  *  from the business's records. For a route whose document isn't in the library line by line, the application holds
  *  the lines every employer is asked, the route's official page, and what the source says the employer must do. */
-export function startVisa(w: Workspace, o: { country: string; route: string; where?: VisaWhere; today: string; who?: string }): Started | null {
-  const opt = visaChoices(o.country, o.today).find(x => x.route.id === o.route);
+/** An online visa application's lines (src/forms/visaPortals.ts): the passport number is written by the applicant on the
+ *  portal's own page, and the name told in chat goes in as given. */
+function portalFields(form: OfficialForm, who: string, visit: boolean, from?: string): Field[] {
+  const told = B("You told me", "您告诉我的"), parts = who.split(/\s+/).filter(Boolean);
+  return form.fields.map(f => {
+    if (f.id === "vp_nationality" && from) return { id: f.id, label: f.label, value: visaCountryName(from).en.replace(/^the /, ""), from: FROM_PICK, confirm: true };
+    if (f.id === "vp_passport") return { id: f.id, label: f.label, value: "By hand", from: B("The applicant writes it on the portal", "由申请人在官方网站上填写") };
+    if (f.id === "vp_given" && parts.length > 1) return { id: f.id, label: f.label, value: parts.slice(0, -1).join(" "), from: told, confirm: true };
+    if (f.id === "vp_surname" && parts.length) return { id: f.id, label: f.label, value: parts[parts.length - 1], from: told, confirm: true };
+    if (f.id === "vp_purpose" && !visit) return { id: f.id, label: f.label, value: "Business", from: B("A work trip", "因公出行"), confirm: true };
+    return { id: f.id, label: f.label, value: "" };
+  });
+}
+
+export function startVisa(w: Workspace, o: { country: string; route: string; where?: VisaWhere; today: string; who?: string; purpose?: Purpose; from?: string }): Started | null {
+  const visit = o.purpose === "visit";
+  const opt = visaChoices(o.country, o.today, o.from, o.purpose ?? "work").find(x => x.route.id === o.route);
   if (!opt) return null;
   const v = opt.route, form = visaForm(v.id), h = handling(o.country, o.today), place = visaCountryName(o.country);
   const who = (o.who ?? "").trim().slice(0, 80);
-  const fields: Field[] = form ? i129Fields(w, form, v.id, o.where ?? "abroad")
+  const fields: Field[] = form?.id === I129_ID ? i129Fields(w, form, v.id, o.where ?? "abroad")
+    : form ? portalFields(form, who, visit, o.from)
     : [...coreLines(w, o.country !== "US"),
       { id: "visa-who", label: B("The person's full name, as in the passport", "此人的全名（与护照一致）"), value: who, ...(who ? { from: B("You told me", "您告诉我的") } : {}) },
-      { id: "visa-nationality", label: B("Their nationality", "国籍"), value: "" }, { id: "visa-job", label: B("Job title", "职位名称"), value: "" },
-      { id: "visa-pay", label: B("Pay offered (amount and period)", "薪酬（金额与周期）"), value: "" }, { id: "visa-start", label: B("Intended start date", "计划入职日期"), value: "" }];
-  if (form && who) { const k = fields.findIndex(f => f.id === "p3_3"); if (k >= 0) fields[k] = { ...fields[k], value: who, from: B("You told me", "您告诉我的") }; }
+      { id: "visa-nationality", label: B("Their nationality", "国籍"), value: "" },
+      // a trip asks what the trip is; a job asks what the job is
+      ...(visit ? [{ id: "visa-purpose", label: B("What the trip is for (meetings, a trade show, tourism)", "出行目的（会议、展会、旅游）"), value: "" },
+        { id: "visa-arrive", label: B("Arrival date", "抵达日期"), value: "" }, { id: "visa-leave", label: B("Departure date", "离开日期"), value: "" }]
+        : [{ id: "visa-job", label: B("Job title", "职位名称"), value: "" },
+        { id: "visa-pay", label: B("Pay offered (amount and period)", "薪酬（金额与周期）"), value: "" }, { id: "visa-start", label: B("Intended start date", "计划入职日期"), value: "" }])];
+  if (form?.id === I129_ID && who) { const k = fields.findIndex(f => f.id === "p3_3"); if (k >= 0) fields[k] = { ...fields[k], value: who, from: B("You told me", "您告诉我的") }; }
   // what the route's own source says is needed, then the papers every case needs
   // the papers the case needs from the person; the classification's own supplement is Placetta's to prepare
-  const docs: Bi[] = form?.attach ?? [B("The person's passport biographic page", "此人的护照资料页"), B("The job offer or employment agreement", "录用通知或雇佣协议")];
+  const docs: Bi[] = form?.attach ?? (visit
+    ? [B("The person's passport biographic page", "此人的护照资料页"), B("The invitation letter or trip itinerary", "邀请函或行程单")]
+    : [B("The person's passport biographic page", "此人的护照资料页"), B("The job offer or employment agreement", "录用通知或雇佣协议")]);
   const checklist: CheckItem[] = docs.map((d, k) => ({ id: "c" + k, label: d, state: /supplement/i.test(d.en) ? "auto" as const : "missing" as const }));
   const id = freshId(w, "x-visa-" + v.id);
   const name: Bi = who ? B(`${v.short} for ${who}`, `${who} 的 ${v.short}`) : B(`${v.short} visa, ${place.en.replace(/^the /, "")}`, `${place.zh} ${v.short} 签证`);
   const app: Application = {
     id, name, agency: v.agency, level: "federal", status: statusOf(fields, checklist),
     next: h.by === "partner" ? B("A licensed immigration firm advises and files there; I prepare the packet for it.", "当地须由持牌移民机构提供咨询并递交；我为其准备材料。")
+      : visit ? B("Upload the passport page and the invitation or itinerary: I read them and fill the person's lines.", "上传护照资料页和邀请函或行程单，我会读取并填好此人的各项信息。")
       : B("Upload the passport page and the job offer: I read them and fill the person's lines.", "上传护照资料页和录用通知，我会读取并填好此人的各项信息。"),
     fees: [{ label: B("Government fee", "政府规费"), amount: opt.fee?.amount ?? 0, ...(opt.fee ? {} : { tbd: true }) }],
     ...(opt.fee && opt.fee.currency !== "USD" ? { currency: opt.fee.currency } : {}),
@@ -212,7 +254,7 @@ export function startRenewals(w: Workspace, ids: string[], today: string): { ws:
     const id = freshId(ws, `${old.id}-renewal`);
     const app: Application = {
       id, name: B(`${old.name.en}: renewal`, `${old.name.zh}：续期`), agency: old.agency, level: old.level, status: statusOf(fields, checklist),
-      next: B(`Renews ${x.date}. Check what changed since last time, then approve.`, `${x.date} 续期。请核对自上次以来的变化，然后批准。`),
+      next: B(`Renews ${fmtDay(x.date, "en", true)}. Check what changed since last time, then approve.`, `${fmtDay(x.date, "zh", true)}续期。请核对自上次以来的变化，然后批准。`),
       fees: old.fees.map(f => ({ ...f })), ...(old.currency ? { currency: old.currency } : {}), feeNote: old.feeNote, est: old.est, source: old.source, form: old.form,
       ...(old.official ? { official: old.official } : {}), ...(old.plain ? { plain: old.plain } : {}), renews: old.renews, fields, checklist, renewalOf: old.id,
     };
@@ -225,3 +267,71 @@ export function startRenewals(w: Workspace, ids: string[], today: string): { ws:
 }
 
 export const startId = () => uid("s");
+
+/** A typed request that says exactly what a pick on Home says takes the same path: the application is made here, with
+ *  no model call. Production, 2026-12-04: a task's first words arrived at 13.8 seconds, because the first model round
+ *  is tool calls; the same pick on Home is instant. Only the plainest requests qualify: one line that names a US work
+ *  visa by its type, or a renewal of exactly one licence the workspace can renew. A question, a condition, a second
+ *  request, or anything the sheet would have asked about goes to Odelia (null), so accuracy never rides on a guess. */
+export type TypedStart = { kind: "visa" | "renew" | "tm"; ws: Workspace; apps: string[]; filled?: number; open?: number; documents?: number };
+const TYPED_NUANCE = /[?？]|\b(if|but|why|how|what|which|when|who|can|could|should|would|cost|costs|fee|fees|long|eligib\w*|denied|refus\w*|transfer\w*|exten\w*|change of status|already|spouse|wife|husband|child\w*|family|dependents?|and|then|also|instead|not|don't|cancel|stop|status|green card)\b|如果|但是|为什么|為什麼|怎么|怎麼|多少|多久|能不能|可以吗|可以嗎|已经|已經|转|轉|延期|配偶|孩子|取消|进度|進度|和|以及/i;
+const TYPED_WANT = /\b(i|we)\s+(want|need|would like)\b|\b(get|apply for|start|file|prepare|sponsor|renew)\b|我要|我想|想要|需要|申请|申請|办理|辦理|续期|續期|续办|續辦/i;
+/* A typed trademark request (2026-12-04): "Trademark Moonleaf Tea", "I want to trademark our name", "为月叶茶注册商标".
+   The same start as the Home pick (USPTO, the words alone, goods left for the owner), and only when the mark is plain:
+   quoted, capitalized, or the business's own name. "A trademark for coffee", a logo, another country's office or a
+   mark with a word like "search" in it is Odelia's, so she asks. */
+const TM_WORD = /trademark|商标|商標/i;
+const TM_ABROAD = /\b(eu|euipo|europe\w*|china|chinese|cnipa|uk|ukipo|brit\w*|japan\w*|jpo|canad\w*|mexic\w*|wipo|madrid|international\w*|worldwide|global\w*|hong kong|taiwan\w*|korea\w*|australia\w*|india\w*|brazil\w*|france|french|germany|german|italy|italian|spain|spanish|argentin\w*|chile\w*)\b|中国|中國|欧盟|歐盟|日本|香港|澳门|澳門|台湾|台灣|韩国|韓國|国际|國際|马德里|馬德里/i;
+const TM_ODD = /\b(application|registration|renewal|search|office|filing|class(es)?|logo|design|image|symbol|status|number|attorney|lawyer|it|this|that)\b|图形|圖形|标志|標誌|图案|圖案|logo/i;
+const TM_LEAD = String.raw`(?:(?:i|we)\s+(?:want|need|would\s+like)(?:\s+to)?\s+|please\s+|let'?s\s+)?`;
+const TM_DET = String.raw`(?:(?:a|an|the|our|my)\s+)?(?:(?:us|u\.s\.|federal)\s+)?`;
+const TM_EN = [
+  new RegExp(`^${TM_LEAD}(?:(?:register|file|get|start|apply\\s+for|open)\\s+)?${TM_DET}trademark(?:\\s+(?:for|on|of))?\\s+(.+?)[.!]?$`, "i"),
+  new RegExp(`^${TM_LEAD}(?:register|file)\\s+(.+?)\\s+as\\s+${TM_DET}trademark[.!]?$`, "i"),
+];
+const TM_ZH = [
+  /^(?:我要|我想|我们要|我們要|请|請|帮我|幫我)?(?:注册|註冊|申请|申請)(?:一个|一個)?(?:商标|商標)[：:\s]*(.+?)[。！]?$/,
+  /^(?:我要|我想|我们要|我們要|请|請|帮我|幫我)?(?:为|為|给|給)(.+?)(?:注册|註冊|申请|申請)(?:商标|商標)[。！]?$/,
+  /^(?:我要|我想|我们要|我們要|请|請|帮我|幫我)?把(.+?)(?:注册|註冊)(?:成|为|為)?(?:商标|商標)[。！]?$/,
+];
+const OUR_NAME = /^(?:(?:our|my|the)\s+(?:business\s+|company\s+|brand\s+|store\s+|shop\s+)?name|our\s+brand|my\s+brand)$|^(?:我们|我們|我)的?(?:品牌|名字|店名|公司名|店)$|^(?:店名|品牌名?)$/i;
+/** undefined: not a trademark request. null: one, but not plain enough to start without asking. Else the mark. */
+function typedMark(q: string, w: Workspace): string | null | undefined {
+  if (!TM_WORD.test(q)) return undefined;
+  if (TM_ABROAD.test(q)) return null;
+  const zh = /[\u3400-\u9fff]/.test(q) && /商标|商標/.test(q);
+  const hit = (zh ? TM_ZH : TM_EN).map(r => r.exec(q)).find(Boolean);
+  let raw = hit?.[1]?.replace(/[\s,，]+(?:please|pls|thanks|thank you|谢谢|謝謝)$/i, "").trim() ?? "";
+  if (!raw) return null;
+  const quoted = /^["“「'‘].+["”」'’]$/.test(raw);
+  raw = raw.replace(/^["“「'‘]+|["”」'’]+$/g, "").trim();
+  const names = [w.business, ...(w.stores ?? []).map(s => s.name)].flatMap(n => [n?.en, n?.zh]).filter((n): n is string => !!n && n.trim().length > 1);
+  if (OUR_NAME.test(raw)) return w.business?.en?.trim() || w.business?.zh?.trim() || null;
+  if (!raw || raw.length > 60 || TM_ODD.test(raw) || /^(?:a|an|the|my|our|for|to)\b/i.test(raw)) return null;
+  const known = names.find(n => n.toLowerCase() === raw.toLowerCase());
+  return known ?? (quoted || zh || /^[A-Z0-9]/.test(raw) ? raw : null);
+}
+
+export function typedStart(text: string, w: Workspace, today: string): TypedStart | null {
+  const q = (text ?? "").trim();
+  if (!q || q.length > 90 || /\n/.test(q) || TYPED_NUANCE.test(q)) return null;
+  const mark = typedMark(q, w);
+  if (mark !== undefined) {
+    const r = mark ? startTrademark(w, { mark, kind: "words", goods: "" }) : null;
+    return r ? { kind: "tm", ws: r.ws, apps: [r.app], filled: r.filled, open: r.open, documents: r.documents } : null;
+  }
+  if (!TYPED_WANT.test(q)) return null;
+  const renew = /\brenew\w*\b|续期|續期|续办|續辦/i.test(q);
+  const route = /\bh-?\s?1\s?b\b/i.test(q) ? "us-h1b" : /\bl-?\s?1[ab]?\b/i.test(q) ? "us-l1" : /\bo-?\s?1[ab]?\b/i.test(q) ? "us-o1" : "";
+  if (route && !renew && !/trademark|商标|商標/i.test(q)) {
+    const r = startVisa(w, { country: "US", route, where: "abroad", today });
+    return r ? { kind: "visa", ws: r.ws, apps: [r.app], filled: r.filled, open: r.open, documents: r.documents } : null;
+  }
+  if (renew && !route) {
+    const low = q.toLowerCase(), named = renewable(w, today).filter(x => [x.name.en, x.name.zh].some(n => !!n && n.length > 3 && low.includes(n.toLowerCase())));
+    if (named.length !== 1) return null;
+    const r = startRenewals(w, [named[0].id], today);
+    return r.apps.length === 1 ? { kind: "renew", ws: r.ws, apps: r.apps } : null;
+  }
+  return null;
+}

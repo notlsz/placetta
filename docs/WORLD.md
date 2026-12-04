@@ -20,7 +20,7 @@ reading at a time. Nothing is ever stated for a place from another place's law, 
 | Sign-up reads the place ("Restaurant in Reykjavik, Iceland", 在韩国首尔开奶茶店) | 2 | 203 |
 | The plan held a US filing (an IRS employer number, a state unemployment account) | 151 | 0 |
 | A visa question knew which country was meant | 65 | 203 |
-| A visa could be taken as a job | 48 work, 41 visit | 203, both (50 and 43 verified) |
+| A visa could be taken as a job | 48 work, 41 visit | 203, both (59 and 124 verified) |
 | A licence could be taken as a job | every place, by research | the same, now with the job's steps handed to her |
 
 ## What a country gets
@@ -30,9 +30,15 @@ reading at a time. Nothing is ever stated for a place from another place's law, 
 | Its forms (62 countries, the EU's common rules among them) | reads | its own forms, each quoted or else unclaimed | prepared, approved, sent or handed to the owner | verified routes where held |
 | Nothing yet (about 140) | reads | the steps a shop goes through there (company, tax, the local licence, food), each naming who Odelia confirms with and claiming no form, fee or time; no opening date | a research job: the agency's own page first, its sentence quoted and saved, then prepared for approval | a research job on that government's own immigration pages |
 
-Verified today: work visa routes for 50 countries and visitor routes for 43 (`src/visas/routes.ts`, docs/VISAS.md);
+Verified today: work visa routes for 59 countries and visitor routes for 124 (`src/visas/routes.ts`, docs/VISAS.md);
 the licence library for the United States, Hong Kong, Macau, mainland China, the United Kingdom and Canada
-(docs/LICENSES-MAJOR.md); the forms registry for 62 countries (`src/forms`). Everything else is the second row.
+Verified today: work visa routes for 59 countries and visitor routes for 124 (`src/visas/routes.ts`, docs/VISAS.md);
+the licence library for the United States, Hong Kong, Macau, mainland China, the United Kingdom and Canada, and
+France's trademark (from 2026-12-04)
+(docs/LICENSES-MAJOR.md); the forms registry for 62 countries (`src/forms`). Hong Kong and Macau are held agency by
+agency: 182 filings in `src/forms/hkmo.json` and `hkmo.ts` (plus `macau.ts` and Hong Kong's company and business
+registration in `expansion.ts`), each quoted from the agency's own page; those for one kind of business, or set off by
+a change, are in the library but not in every plan. Everything else is the second row.
 
 ## How it is built
 
@@ -61,6 +67,16 @@ the licence library for the United States, Hong Kong, Macau, mainland China, the
 - "Georgia" alone is the US state; the country reads by its cities ("Tbilisi, Georgia") or its Chinese name.
 - The 140 countries' unclaimed steps are the same four everywhere. Which office, form, fee and time is exactly what
   is not known until she reads it.
+
+## Which sites count as a government's (2026-12-03)
+
+What Odelia reads in a research job is saved only from a government's own host (`src/security/registry.ts`): gov.xx,
+gob.xx, gouv.xx, go.xx and the like, the namespaces a government reserves for itself (Austria's gv.at, Switzerland's
+admin.ch, Uruguay's gub.uy, Belgium's fgov.be, Germany's bund.de, gov.scot, gov.wales, Québec's gouv.qc.ca, the
+Canadian provinces' gov.xx.ca), and every host the libraries cite. Some governments have no namespace (Iceland's
+utl.is and island.is, Liechtenstein's llv.li, Andorra's govern.ad, Kazakhstan's egov.kz): there the job goes on, she
+tells the person what the page says with its link and that the site isn't on Placetta's list yet, and nothing is
+saved. Those hosts are added one at a time, each from a page that is already official.
 
 ## Adding a country properly
 

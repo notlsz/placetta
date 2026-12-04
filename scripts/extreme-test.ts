@@ -123,7 +123,7 @@ function record(c: Call1) {
   const cov = coverage.get(c.name) ?? { valid: false, invalid: false };
   if (invalidIds.has(c.id)) {
     // handled: an error the model can read, or a result that refuses (nothing put up, nothing saved, nothing covered)
-    const refused = !c.ok || c.parsed?.approval_requested === false || c.parsed?.saved === false || c.parsed?.proposed === false || c.parsed?.covered === false || (Array.isArray(c.parsed?.forms) && (c.parsed!.forms as unknown[]).length === 0) || c.parsed?.filled === 0;
+    const refused = !c.ok || c.parsed?.approval_requested === false || c.parsed?.saved === false || c.parsed?.proposed === false || c.parsed?.covered === false || (Array.isArray(c.parsed?.forms) && (c.parsed!.forms as unknown[]).length === 0) || c.parsed?.filled === 0 || c.parsed?.found === 0;
     if (refused) cov.invalid = true;
   } else if (c.ok) cov.valid = true;
   coverage.set(c.name, cov);
@@ -159,6 +159,7 @@ function account(o: { filings?: ReturnType<Services["filings"]>; mail?: string }
       if (action === "mail_search") return { messages: [{ id: "m1", kind: "gmail", from: "permits@health.nyc.gov", subject: "Pre-permit inspection", date: "2026-11-02", snippet: "Your inspection is scheduled." }] } as T;
       if (action === "mail_read") { if (body.id !== "m1") throw new Error("That message wasn't found."); return { from: "permits@health.nyc.gov", to: "mei@luckyleaf.com", subject: "Pre-permit inspection", date: "2026-11-02", text: o.mail ?? "Your pre-permit inspection is on 2026-11-20 at 10am.", attachments: [] } as T; }
       if (action === "calendar_add") return { link: "https://calendar.example/e1" } as T;
+      if (action === "calendar_list") return { source: "Google Calendar", from: body.from, to: body.to, events: [{ title: "Health inspection", start: "2026-12-08T15:00Z", end: "2026-12-08T16:00Z", all_day: false, location: "136-20 Roosevelt Ave" }] } as T;
       if (action === "files_search") return { files: [{ id: "drv1", name: "lease.txt", size: 120, modified: "2026-09-01" }] } as T;
       if (action === "files_import") { if (body.file_id !== "drv1") throw new Error("That file wasn't found in the drive."); const path = "ws/drive/lease.txt"; stored.set(path, new Blob(["LEASE. Tenant: Lucky Leaf Tea LLC. Premises: 136-20 Roosevelt Ave, Flushing, NY 11354. Term ends 2031-08-31."])); return { document: { id: "imp1", name: "lease.txt", path, size: 120, mime: "text/plain" } } as T; }
       if (action === "books_income") return { year: body.year, total_income: 512000, currency: "USD" } as T;
@@ -762,11 +763,17 @@ async function preview() {
 async function toolMatrix() {
   begin("11. Every tool, once with good input and once with bad");
   const acct = account();
-  const files = new Map([["permit.txt", fileOf("permit.txt", "Food Service Establishment Permit. Permit No. FSE-1. Expiration Date: 2027-06-30")]]);
+  // the owner's own Word form, for fill_document (src/docFill.ts)
+  const { zipSync: zipW, strToU8: u8 } = await import("fflate");
+  const leaseDocx = zipW({ "word/document.xml": u8(`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Tenant name: ________</w:t></w:r></w:p></w:body></w:document>`) });
+  const files = new Map([["permit.txt", fileOf("permit.txt", "Food Service Establishment Permit. Permit No. FSE-1. Expiration Date: 2027-06-30")],
+    ["lease.docx", new File([leaseDocx as BlobPart], "lease.docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })],
+    // a vendor payments export, for read_records (src/records.ts)
+    ["vendor-payments.csv", fileOf("vendor-payments.csv", "Date,Vendor,Amount\n2026-11-02,Sunrise Packaging,1200.50\n2026-11-20,Golden Dairy,860.00\n")]]);
   const ws = workspace({
     stores: [store("st1", "Flushing", "136-20 Roosevelt Ave, Flushing, NY 11354", ["a1"]), store("st2", "Houston", "5000 Westheimer Rd, Houston, TX 77056")],
     apps: [app("a1", "draft", { checklist: [{ id: "c0", label: same("Lease"), state: "missing" }] }), app("a-done", "draft", { fields: [{ id: "a", label: same("Business name"), value: "Lucky Leaf" }] })],
-    deadlines: [{ id: "dl1", date: "2027-01-10", kind: "due", title: same("Opening") }], docs: [doc("d1", "permit.txt")],
+    deadlines: [{ id: "dl1", date: "2027-01-10", kind: "due", title: same("Opening") }], docs: [doc("d1", "permit.txt"), { ...doc("d2", "lease.docx"), kind: "docx" as const }, { ...doc("d3", "vendor-payments.csv"), kind: "csv" as const }],
     memories: { u1: { settings: { searchChats: true, generate: true, sensitive: false }, files: [] } }, chats: { u1: [{ at: "2026-09-01T00:00:00Z", role: "you", text: "Our landlord is Mr. Zhou" }] },
     spend: { policy: { ...DEFAULT_POLICY, on: true, perPurchase: 1000 }, purchases: [] },
   });
@@ -811,11 +818,24 @@ async function toolMatrix() {
         ["check_progress", {}], bad("check_progress", { store_id: "nowhere" }),
         ["draft_document", { title: "Landlord consent", content: "Dear landlord,\n\nPlease sign the enclosed consent for our permit.\n\nThank you.", application_id: "a1", checklist_item: "c0" }], bad("draft_document", { title: "Short", content: "too short" }),
         ["review_documents", { documents: ["permit.txt"] }], bad("review_documents", { documents: ["ghost.pdf"] }),
+        ["find_documents", { query: "lease" }], bad("find_documents", { kind: "exe" }),
+        ["fill_document", { document: "lease.docx", fields: [{ label: "Tenant name", value: "Lucky Leaf" }] }], bad("fill_document", { document: "permit.txt" }),
+        ["read_records", { document: "vendor-payments.csv", words: "sunrise", from: "2026-11-01", to: "2026-11-30" }], bad("read_records", { document: "vendor-payments.csv", from: "November" }),
+        ["draft_sheet", { title: "Vendors", columns: ["Vendor", "Amount"], rows: [["Sunrise", 1200]] }], bad("draft_sheet", { title: "Empty", columns: [], rows: [] }),
         ["address_rules", { official_form_id: "tx-205" }], bad("address_rules", { official_form_id: "ghost" }),
         ["inspection_guide", { store_id: "st1" }], bad("inspection_guide", { store_id: "ghost" }),
         ["visa_options", { country: "London", nationality: "China" }], bad("visa_options", { country: "" }),
         ["license_rules", { question: "open a milk tea shop", place: "Shenzhen" }], bad("license_rules", { question: "" }),
         ["replicate_store", { store_id: "st1", places: ["Dallas"] }], bad("replicate_store", { store_id: "ghost", places: ["Dallas"] }),
+        // the store tools, done by Odelia (src/storeAgent.ts)
+        ["plan_stores", { stores: "Jamaica; 89-01 Sutphin Blvd, Jamaica, NY 11435; 2027-04-01", save: true }], bad("plan_stores", { stores: "Down the road" }),
+        ["check_stores", { store_id: "st1" }], bad("check_stores", { store_id: "ghost" }),
+        ["store_checks", { only_problems: true }], bad("store_checks", { store_id: "ghost" }),
+        ["where_we_stand", { place: "NY" }], bad("where_we_stand", { place: "Atlantis" }),
+        ["answer_questionnaire", { questions: "1. Do you hold a current food service permit?\n2. When does it expire?" }], bad("answer_questionnaire", { questions: "   " }),
+        ["value_report", { store_id: "st1" }], bad("value_report", { store_id: "ghost" }),
+        ["share_status_link", { store_id: "st1", label: "Landlord" }], bad("share_status_link", { store_id: "ghost" }),
+        ["share_with_headquarters", { email: "ops@brand.example" }], bad("share_with_headquarters", { email: "not an email" }),
         ["ask_specialist", { question: "Does the city want a change-of-use review for a tea shop in a former bank?", why: "agency_unclear" }], bad("ask_specialist", { why: "agency_unclear" }),
         ["request_purchase", { category: "gov_fees", payee: "NYC Department of Health", amount: 100, why: "Permit fee" }], bad("request_purchase", { category: "gov_fees", payee: "x", amount: -5, why: "x" }),
         ["set_budgets", {}], bad("set_budgets", { budgets: [{ store_id: "ghost", period: "month", amount: 10 }] }),
@@ -823,7 +843,10 @@ async function toolMatrix() {
         ["read_email", { id: "m1", kind: "gmail" }], bad("read_email", { id: "m1" }),
         ["send_email", { to: "permits@health.nyc.gov", subject: "Status", body: "Could you share the status of our permit?" }], bad("send_email", { to: "nobody", subject: "x", body: "y" }),
         ["add_calendar_event", { title: "Inspection", date: "2026-11-20" }], bad("add_calendar_event", { title: "x", date: "someday" }),
+        ["read_calendar", { from: "2026-12-07", to: "2026-12-13" }], bad("read_calendar", { from: "2026-12-13", to: "2026-12-07" }),
         ["find_files", { query: "lease" }], bad("find_files", {}),
+        ["draft_sheet", { title: "Vendor payments", columns: ["Vendor", "Due", "Amount"], rows: [["Tea supplier", "2027-01-15", 1200]] }], bad("draft_sheet", { title: "Empty", columns: [], rows: [] }),
+        ["find_documents", { query: "permit" }], bad("find_documents", { query: "zzqx-nothing-by-this-name" }),
         ["import_file", { source: "gdrive", file_id: "drv1" }], bad("import_file", { source: "gdrive", file_id: "ghost" }),
         ["get_income", { year: 2025 }], bad("get_income", { year: 1999 }),
         ["get_sales", { from_month: "2026-09" }], bad("get_sales", { from_month: "September" }),
@@ -831,12 +854,14 @@ async function toolMatrix() {
         ["connected_locations", {}], bad("connected_locations", { source: "myspace" }),
         ["company_profile", {}], bad("company_profile", {}),
         ["find_customers", { what: "Furniture store", city: "Los Angeles" }], bad("find_customers", { what: "??" }),
+        ["ask_owner", { questions: [{ label: "Seats", kind: "number" }, { label: "Will you sell beer?", kind: "yesno" }] }], bad("ask_owner", { questions: [{ label: "Passport number", kind: "text" }] }),
         ["save_leads", { leads: [{ name: "Marlowe Interiors", kind: "interior-designers", why: "Three whole-home projects in its portfolio this autumn", source: "https://marloweinteriors.example/portfolio" }] }], bad("save_leads", { leads: [] }),
         ["appeal_options", { application_id: "a1", decision_date: "2026-10-20", reason: "Denied: the plans are missing the grease interceptor." }], bad("appeal_options", { application_id: "a1", decision_date: "20261020" }),
         ["appeal_case", { action: "start", application_id: "a1", decision_date: "2026-10-20", reason: "Denied: the plans are missing the grease interceptor." }], bad("appeal_case", { action: "answer", case_id: "ghost", question_id: "facts", value: "x" }),
       ),
       c => askAll(
         ["inspection_booking", { action: "plan", store_id: "st1", inspection_id: (c.out("inspection_guide") as { inspections?: { id: string }[] }).inspections?.[0]?.id ?? "" }], bad("inspection_booking", { action: "confirm", store_id: "st1", booking_id: "ghost" }),
+        ["fill_document", { document: (c.out("draft_sheet") as { document: string }).document }], bad("fill_document", { document: "ghost.pdf" }),
         ["update_lead", { lead_id: (c.out("save_leads") as { saved: { id: string }[] }).saved[0].id, stage: "won", value: 4650 }], bad("update_lead", { lead_id: "lead-ghost", stage: "won", value: 1 }),
       ),
       () => say("Exercised."),

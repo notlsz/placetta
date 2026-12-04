@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { storeState, worstOf } from "./standing.ts";
 import { geoInterpolate, geoNaturalEarth1, geoPath, type GeoPermissibleObjects } from "d3-geo";
 import { feature } from "topojson-client";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import atlas from "world-atlas/countries-110m.json";
 import { useApp } from "./ctx";
 import { I } from "./ui";
-import { fmtDay } from "./time";
+import { daysFromNow, fmtDay } from "./time";
 import type { Store, TradeItem } from "./model";
 import { BOX, COUNTRIES, cluster, locate, type Point } from "./geo/places";
 import { CONFLICTS, EMBARGO } from "./geo/world";
@@ -78,6 +79,7 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
   const { ws, b, lang, ask, busy } = useApp();
   const zh = lang === "zh";
   const stores = ws.stores ?? [], trade = ws.trade ?? [];
+  const today = daysFromNow(0);
 
   const placed = useMemo(() => stores.map(s => ({ s, at: locate(s.address) })).filter((x): x is { s: Store; at: Point } => !!x.at), [stores]);
   const unplaced = stores.length - placed.length;
@@ -120,6 +122,18 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
     // one place there: its card; several: the markers are the next tap, so nothing covers them; none: the country's card
     setSel(here.length === 1 ? { kind: "stores", at: here[0].at, stores: here[0].items.map(x => x.s) } : here.length ? null : { kind: "country", cc, name });
   };
+  // "Where you stand" (src/Standing.tsx) names a country or a city: the map goes there and, for a city, opens its card
+  useEffect(() => {
+    const go = (e: Event) => {
+      const d = (e as CustomEvent<{ cc?: string; city?: string }>).detail ?? {};
+      if (!d.cc) { world(); return; }
+      open(d.cc, cname(d.cc, d.cc));
+      const m = d.city ? marks.find(x => x.at.cc === d.cc && x.at.city === d.city) : undefined;
+      if (m) setSel({ kind: "stores", at: m.at, stores: m.items.map(x => x.s) });
+    };
+    window.addEventListener("placetta:map-place", go);
+    return () => window.removeEventListener("placetta:map-place", go);
+  });
   // where a point of the drawing sits in the frame now, as a share of it (markers are laid over the drawing)
   const spot = (p: { lat: number; lng: number }) => { const [x, y] = xy(p); return { left: `${((x * view.k + view.x) / W) * 100}%`, top: `${((y * view.k + view.y) / H) * 100}%` }; };
   const inFrame = (p: { lat: number; lng: number }) => { const [x, y] = xy(p); const fx = x * view.k + view.x, fy = y * view.k + view.y; return fx > 4 && fx < W - 4 && fy > 4 && fy < H - 4; };
@@ -140,8 +154,9 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
   const layers: { id: Layer; label: string; n?: number; show: boolean }[] = [
     { id: "stores", label: zh ? "网点" : "Locations", n: stores.length, show: true },
     { id: "trade", label: zh ? "供应链" : "Supply chain", n: trade.length, show: trade.length > 0 },
-    { id: "embargo", label: zh ? "禁运" : "Embargoes", show: true },
-    { id: "conflict", label: zh ? "战争" : "Wars", show: true },
+    // on the map of the United States there is neither, so the legend doesn't offer a layer with nothing on it
+    { id: "embargo", label: zh ? "禁运" : "Embargoes", show: at !== "US" },
+    { id: "conflict", label: zh ? "战争" : "Wars", show: at !== "US" },
   ];
   const conflict = sel?.kind === "conflict" ? CONFLICTS.items.find(c => c.id === sel.id) : undefined;
   const selEmbargo = sel?.kind === "country" && sel.cc ? EMBARGO.countries.find(c => c.cc === sel.cc) : undefined;
@@ -193,8 +208,10 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
         ); })}
         {on.stores && marks.filter(m => inFrame(m.at)).map(m => {
           const opening = m.items.some(x => x.s.stage !== "open"), label = m.items.length === 1 ? b(m.items[0].s.name) : `${m.at.city ?? cname(m.at.cc, "")}: ${m.items.length}`;
+          // the marker in the state that asks the most of the owner (src/standing.ts): amber when something waits on them
+          const state = worstOf(m.items.map(x => storeState(x.s, ws, today)));
           return (
-            <button key={`${m.at.lat},${m.at.lng}`} type="button" className={"wm-m m-store" + (opening ? " opening" : "") + (sel?.kind === "stores" && sel.at === m.at ? " on" : "")} style={spot(m.at)}
+            <button key={`${m.at.lat},${m.at.lng}`} type="button" className={"wm-m m-store" + (opening ? " opening" : "") + " s-" + state + (sel?.kind === "stores" && sel.at === m.at ? " on" : "")} style={spot(m.at)}
               onClick={() => setSel({ kind: "stores", at: m.at, stores: m.items.map(x => x.s) })} aria-label={label}>
               <i aria-hidden="true" />{m.items.length > 1 && <b>{m.items.length}</b>}{view.k > 2.2 && <span>{m.at.city ?? label}</span>}
             </button>

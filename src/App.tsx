@@ -13,12 +13,13 @@ import { openLocations } from "./replicate";
 import { emptyBook } from "./memory";
 import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
 import { AgentPanel } from "./AgentPanel";
+import { OdeliaHere } from "./OdeliaHere";
 import { Composer } from "./Composer";
 import { AgentBot } from "./Bot";
 import { HOLD_MINUTES, startHold } from "./hold";
 import { finishWork, stampFilings } from "./finish";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
-import { AppCtx, type CloudCtx, type Ctx, type OdeliaTab, type PermitsTab, type Signed, type Tab, type View } from "./ctx";
+import { AppCtx, type CloudCtx, type Ctx, type OdeliaTab, type PermitsTab, type Sending, type Signed, type Tab, type View } from "./ctx";
 import { formById } from "./forms/registry";
 import { canFill } from "./forms/canFill";
 import { appPdf, fillForm, stampSignature } from "./forms/fill";
@@ -40,6 +41,8 @@ import { applyAccent, saveTheme, unlockAudio, useNarrow, useSpeak } from "./hook
 import { S, fmt, type Key, type Lang } from "./i18n";
 import { Logo, Mark } from "./Logo";
 import { SAMPLE_WS } from "./sample";
+import { cleanName, prepared, readAsk, refusal, shortName } from "./upload";
+import { foldUpdates } from "./notice";
 import { B, same, type Application, type Approval, type Bi, type Doc, type LicenseHit, type UpdateItem, type Workspace } from "./model";
 import { FindLicenses, Overview, PageHead, Permits, Tabs, UpdatesPage } from "./pages";
 import { connectAsk, openIntegrations, Settings } from "./Settings";
@@ -52,8 +55,9 @@ import { CommandBar, useCommandKey } from "./CommandBar";
 import { Walkthrough } from "./Walkthrough";
 import { Headquarters } from "./Headquarters";
 import { LegalReader } from "./Legal";
-import { UPDATED } from "./legal";
+import { UPDATED } from "./legal.ts";
 import { daysFromNow, daysUntil, fmtDay, inDays, nowIso } from "./time";
+import { typedStart } from "./start";
 import { todos } from "./doNext";
 import { preflight } from "./smart";
 import type { RiskFlags } from "./risk";
@@ -62,6 +66,10 @@ import { IdeasPage } from "./Ideas";
 import { LeadsPage } from "./Leads";
 import { leadsDue } from "./leadgen/leads";
 import * as api from "./cloud/api";
+import * as tapi from "./cloud/trustApi";
+import * as sampleTrust from "./sampleTrust";
+import { trustPath, trustSnapshot } from "./trust";
+import { handOver } from "./TrustShare";
 import { fromRow, merge, napper, pollDelay, startFeed, type Pushed } from "./cloud/runFeed";
 import { DEFAULT_POLICY, decide, type Purchase } from "./spend.ts";
 import { runApproved, type McpTool } from "./mcp";
@@ -212,6 +220,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   // Odelia's chat as a page of its own: the panel isn't shown beside or over it, the page is the panel
   const chatPage = view === "odelia" && (sub ?? "chat") === "chat";
   const dock = wide && panelOpen && !chatPage;
+  /* Dec 3 (founder: "make the talking with Odelia not always take place in the chatbox"): what you ask from a page is
+     answered on that page, over its composer (src/OdeliaHere.tsx), and the chat only opens when you open it. A turn
+     started while neither the chat page nor the panel is showing is marked here; the chat still keeps it in its history. */
+  const hereRef = useRef(false);
+  hereRef.current = !panelOpen && !chatPage;
   const [drawer, setDrawer] = useState<{ id: string; tab: Tab; edit: boolean; v?: number } | null>(null);
   const [modal, setModal] = useState<string | null>(null);
   const [legal, setLegal] = useState<string | null>(null);
@@ -230,6 +243,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   // Nov 2: a phone has one chat, the Odelia page. Asking from anywhere else goes there, so she never answers in a
   // second sheet with its own header (the way Poke and iMessage keep one thread)
   useEffect(() => { if (phone && panelOpen && !chatPage) { setPanelOpen(false); go("odelia"); } }, [phone, panelOpen, chatPage, go]);
+  // "Open in chat" on an answer shown in place: the chat page on a phone, the panel beside the page elsewhere
+  const openChat = useCallback(() => { if (phone) go("odelia"); else setPanelOpen(true); }, [phone, go]);
   // Back and Forward move between pages and tabs; a Settings address also picks its category.
   useEffect(() => {
     const on = () => {
@@ -320,6 +335,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   useEffect(() => writeFlag("placetta-voice-all", voiceOn), [voiceOn]);
   const tts = useSpeak(cloud ? (text, l) => api.ttsAudio(cloud.wsId, text, l) : undefined);
   const kept = useRef(new Map<string, File>());    // files you uploaded this session, so they download as themselves
+  // files on their way to Documents, and the ones that didn't get there: each shows as a card the moment it is picked
+  const [sending, setSending] = useState<Sending[]>([]);
   const paths = useRef(new Map<string, string>()); // ...and where they're stored in the account
   useEffect(() => { void downloads(); }, []);
 
@@ -389,7 +406,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   /* the Updates inbox: the monitor's updates in an account (worked out locally until its first run), the sample's otherwise */
   const updatesBase = useMemo<UpdateItem[]>(() => {
     const base = cloud && serverUpdates.length
-      ? serverUpdates.map(u => ({ id: u.id, kind: u.kind, title: u.title, body: u.body ?? undefined, app: u.app_id ?? undefined, at: u.created_at, read: !!u.read_at, prompt: askFor(u), ...(u.undo ? { undo: u.undo } : {}) }))
+      ? serverUpdates.map(u => ({ id: u.id, kind: u.kind, title: u.title, body: u.body ?? undefined, app: u.app_id ?? undefined, at: u.created_at, read: !!u.read_at, prompt: askFor(u), key: u.dedupe, ...(u.undo ? { undo: u.undo } : {}) }))
       : localUpdates(view_).map(u => ({ ...u, read: readLocal.has(u.id) }));
     if (!cloud) return base;
     const seen = new Set(base.map(u => u.title.en));
@@ -397,7 +414,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     return [...live, ...base].sort((x, y) => y.at.localeCompare(x.at));
   }, [cloud, serverUpdates, view_, readLocal, filings]);
   // and this person's own: mentions, assignments and headquarters' questions (Team review)
-  const updates = useMemo(() => [...collab.updates, ...updatesBase].sort((x, y) => y.at.localeCompare(x.at)), [collab.updates, updatesBase]);
+  // folded (src/notice.ts): a notice that only repeats what is waiting is left out (Updates shows those things once,
+  // live), a Monday "all clear" too, and the same words twice show once. The bell counts what is left.
+  const updates = useMemo(() => foldUpdates([...collab.updates, ...updatesBase]), [collab.updates, updatesBase]);
   const readUpdates = useCallback(() => {
     if (!updates.some(u => !u.read)) return;
     setReadLocal(new Set(updates.map(u => u.id)));
@@ -483,9 +502,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   useEffect(() => { modelRef.current = model; }, [model]);
 
   const pushTurn = useCallback((shown: string | null, reply: Reply) => {
-    setFeed(f => [...f, ...(shown ? [{ id: nid(), kind: "user" as const, text: shown }] : []), { id: nid(), kind: "turn" as const, at: nowIso(), steps: [], active: -1, reply }]);
-    if (!panelRef.current) say(reply.text.map(x => x[lang]).join(" ").split(/(?<=[.!?])\s+|(?<=[。！？])/)[0]);
-  }, [lang, say]);
+    setFeed(f => [...f, ...(shown ? [{ id: nid(), kind: "user" as const, text: shown }] : []), { id: nid(), kind: "turn" as const, at: nowIso(), steps: [], active: -1, reply, ...(hereRef.current ? { here: true } : {}) }]);
+  }, []);
 
   /* From a text about several approvals: everything waiting, in the panel, approvable with one tap. */
   useEffect(() => {
@@ -493,7 +511,6 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     readyLink.current = false;
     const ids = view_.approvals.map(a => a.id);
     if (!ids.length) { say(lang === "zh" ? "这些批准已经处理过了。" : "Those approvals are already taken care of."); return; }
-    setPanelOpen(true);
     pushTurn(null, { text: [B(`${ids.length} item${ids.length === 1 ? " is" : "s are"} waiting for you. Everything that passed every check can go with one tap.`, `有 ${ids.length} 项等您处理。通过全部核对的可以一键批准。`)], approvals: ids });
   }, [view_.approvals, pushTurn, say, lang]);
 
@@ -614,7 +631,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     busyRef.current = true; setBusy(true);
     unlockAudio(); tts.stop();
     const aid = nid(), t0 = performance.now();
-    setFeed(f => [...f, ...(shown ? [{ id: nid(), kind: "user" as const, text: shown }] : []), { id: aid, kind: "turn", at: nowIso(), steps: [], active: 0 }]);
+    setFeed(f => [...f, ...(shown ? [{ id: nid(), kind: "user" as const, text: shown }] : []), { id: aid, kind: "turn", at: nowIso(), steps: [], active: 0, ...(hereRef.current ? { here: true } : {}) }]);
     if ("text" in req) setAsked(a => [...a, req.text]);
     if ("upload" in req) setUploading({ app: req.upload.app, item: req.upload.item });
     if ("match" in req) { setMatching(true); setView("find"); setSub(undefined); }
@@ -714,7 +731,6 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     abort.current = null;
     busyRef.current = false; setBusy(false); setStep(null); setUploading(null); setMatching(false);
     if ((voice || voiceOn) && said) tts.speak(said, speakTag(lang));
-    else if (said && !panelRef.current) say(said.split(/(?<=[.!?])\s+|(?<=[。！？])/)[0]);
   }, [lang, tts, say, t, deep, cloud, plan, voiceOn, services, follow, recallAfter, me, fillForms]);
 
   /* Outside a run (the person typing in the sheet, the answers filled at sign-up, a document read in, a fact confirmed):
@@ -740,7 +756,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     if (linked) {
       void api.pastRun(cloud.wsId, linked).then(r => {
         try { const u = new URL(location.href); u.searchParams.delete("run"); window.history.replaceState(null, "", u.pathname + u.search + u.hash); } catch { /* keep the address */ }
-        if (r?.reply) { pushTurn(r.prompt, r.reply); setPanelOpen(true); }
+        if (r?.reply) pushTurn(r.prompt, r.reply);
       }, () => undefined);
       return;
     }
@@ -748,9 +764,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       // a request split across stores, still waiting on them: Work shows each store as it moves
       for (const r of rs) if (r.status === "waiting") watchFamily(r.id);
       const live = rs.find(r => r.status === "running");
-      if (live) { setPanelOpen(true); void run({ text: live.prompt }, live.prompt, false, live.id); return; }
+      if (live) { void run({ text: live.prompt }, live.prompt, false, live.id); return; }
       const missed = rs.find(r => r.status === "done" && r.reply && (!r.seen_at || Date.parse(r.updated_at) - Date.parse(r.seen_at) > 20_000));
-      if (missed?.reply) { pushTurn(missed.prompt, missed.reply); setPanelOpen(true); void api.pollRun(missed.id).catch(() => undefined); }
+      if (missed?.reply) { pushTurn(missed.prompt, missed.reply); void api.pollRun(missed.id).catch(() => undefined); }
     }, () => undefined);
   }, [cloud, run, pushTurn, watchFamily]);
 
@@ -762,7 +778,19 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     const app = connectAsk(q);
     if (app) { openIntegrations(go, app); say(lang === "zh" ? `已为您找到 ${app}。点“连接”即可。` : `Here's ${app}. Tap Connect.`); return; }
     if (cloud && plan === "none") { setPlans("start"); return; }
-    setPanelOpen(true);
+    // "I want an H-1B", "renew my seller's permit": what a pick on Home does, done here with no model call
+    // (src/start.ts, typedStart). Anything with a question or a condition in it is Odelia's.
+    const started = typedStart(q, wsRef.current, daysFromNow(0));
+    if (started) {
+      setWs(() => started.ws); setDrawer({ id: started.apps[0], tab: "form", edit: true });
+      const zh = lang === "zh";
+      say(started.kind === "visa"
+        ? (zh ? `已填好 ${started.filled} 项，还有 ${started.open} 项${started.documents ? `和 ${started.documents} 份文件` : ""}需要您提供。按人在美国境外填写，如在境内请在表上更改。` : `${started.filled} lines filled. ${started.open} left for you${started.documents ? `, and ${started.documents} document${started.documents === 1 ? "" : "s"}` : ""}. Filled for someone outside the US; change it on the form if they are here.`)
+        : started.kind === "tm"
+        ? (zh ? `已填好 ${started.filled} 项，还有 ${started.open} 项${started.documents ? `和 ${started.documents} 份文件` : ""}需要您提供。按仅文字商标填写，如是图形标志请在表上更改。` : `${started.filled} lines filled. ${started.open} left for you${started.documents ? `, and ${started.documents} document${started.documents === 1 ? "" : "s"}` : ""}. Filed as the words alone; change it on the form if it's a logo.`)
+        : (zh ? "已准备续期，沿用上次的答案。请核对后批准。" : "Renewal prepared with last time's answers. Check what changed, then approve."));
+      return;
+    }
     if (busyRef.current) {
       // In an account she starts it now, beside the job she's on (up to three at once); otherwise it waits its turn.
       if (cloud && !api.PREVIEW && modelRef.current) { void alongsideRef.current(q); return; }
@@ -784,7 +812,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     }
     if (!id) return;
     const tid = nid();
-    setFeed(f => [...f, { id: nid(), kind: "user" as const, text: q }, { id: tid, kind: "turn", at: nowIso(), steps: [], active: 0 }]);
+    setFeed(f => [...f, { id: nid(), kind: "user" as const, text: q }, { id: tid, kind: "turn", at: nowIso(), steps: [], active: 0, ...(hereRef.current ? { here: true } : {}) }]);
     setSideJobs(n => n + 1);
     const upd = (f: (m: Turn) => Partial<Turn>) => setFeed(ms => ms.map(m => (m.id === tid && m.kind === "turn" ? { ...m, ...f(m) } : m)));
     const t0 = performance.now();
@@ -1016,15 +1044,15 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       const viaServer = !!cloud && !api.PREVIEW && !!modelRef.current;
       if (a.change.op === "plan") {
         const job = a.change.job;
-        if (viaServer) { setPanelOpen(true); void run({ text: "/go " + job }, shown); return; }
+        if (viaServer) { void run({ text: "/go " + job }, shown); return; }
         setWs(approvePlan(job, cloud?.me.email));
         const j = (w.jobs ?? []).find(x => x.id === job);
         if (j) setAfterPlan(workPrompt(j, lang));
         return;
       }
-      if (viaServer) { setPanelOpen(true); void run({ text: "/apply " + a.id }, shown); return; }
+      if (viaServer) { void run({ text: "/apply " + a.id }, shown); return; }
       const r = localRef.current && await localRef.current.applyHeldHere(a.id, { get: () => wsRef.current, apply: setWs, lang, model: modelRef.current, svc: services, files: kept.current, account: !!cloud });
-      if (r) { setPanelOpen(true); pushTurn(shown, { text: [r.text], undo: r.undo }); }
+      if (r) pushTurn(shown, { text: [r.text], undo: r.undo });
       return;
     }
     /* A business rule wants two owners on this one (src/businessRules.ts): the first owner's approval is recorded and it
@@ -1073,6 +1101,38 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       }
       return;
     }
+    if (a.kind === "change" && a.change?.op === "share_status") {
+      // a status link Odelia got ready (share_status_link): made here, as an owner, since only an owner shares (the
+      // database checks it again); then the sheet opens on the new link and its QR code to send
+      if (cloud && !ownerOk()) return;
+      const c = a.change, today = daysFromNow(0);
+      const snap = trustSnapshot(ws, c.store, today);
+      if (!snap) { setWs(dropApproval(id)); say(lang === "zh" ? "这家门店已不在工作区中。" : "That store isn't in the workspace any more."); return; }
+      try {
+        const T = cloud ? tapi : sampleTrust;
+        const r = await T.trustCreate(cloud?.wsId ?? "sample", c.store, c.label, c.show, c.days, snap);
+        const url = location.origin + trustPath(r.token);
+        handOver({ store: c.store, url, prefix: r.prefix });
+        setWs(x => audit("you", B("Approved a status link", "批准了状态链接"), a.title)(dropApproval(id)(x)));
+        try { await navigator.clipboard.writeText(url); } catch { /* it's on screen in the sheet */ }
+        go("stores");
+        window.setTimeout(() => window.dispatchEvent(new CustomEvent("placetta:store-tool", { detail: { tool: "share", store: c.store } })), 50);
+        say(lang === "zh" ? "链接已生成并复制，二维码在“共享状态链接”中。" : "The link is made and copied. Its QR code is open in Share a status link.");
+      } catch (e) { say((e as Error).message); }
+      return;
+    }
+    if (a.kind === "change" && a.change?.op === "share_hq") {
+      // sharing every store with headquarters, got ready by Odelia: only an owner shares (Settings, Headquarters)
+      if (!cloud) { setWs(dropApproval(id)); say(lang === "zh" ? "与总部共享需要账户。" : "Sharing with headquarters needs an account."); return; }
+      if (!ownerOk()) return;
+      const c = a.change;
+      try {
+        await api.hqShare(cloud.wsId, c.email, c.brand ?? "");
+        setWs(x => audit("you", B("Shared the stores with headquarters", "与总部共享了门店"), a.title)(dropApproval(id)(x)));
+        say(lang === "zh" ? `已与 ${c.email} 共享。对方用这个邮箱登录快哉即可查看。` : `Shared with ${c.email}. They see your stores when they sign in to Placetta with that address.`);
+      } catch (e) { const er = e as api.ApiError; say((lang === "zh" && er.message_zh) || er.message); }
+      return;
+    }
     if (a.kind === "change" && a.change?.op === "replicate") {
       // one approval opens every new location (src/replicate.ts); an account records it, and only an owner may
       if (cloud && !ownerOk()) return;
@@ -1115,7 +1175,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         }
         shownLicense.delete(a.id);
         const line = await fileOne(a, sig);
-        if (line) { setPanelOpen(true); pushTurn(shown, { text: [line], filed: [a.app] }); }
+        if (line) pushTurn(shown, { text: [line], filed: [a.app] });
         return;
       }
       if (plan !== "monthly") { hold(id); setPlans("file"); return; }
@@ -1129,7 +1189,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         shownCharges.delete(a.id);
       }
       const line = await fileOne(a, sig);
-      if (line) { setPanelOpen(true); pushTurn(shown, { text: [line], filed: a.app ? [a.app] : undefined }); }
+      if (line) pushTurn(shown, { text: [line], filed: a.app ? [a.app] : undefined });
       return;
     }
     if (a.kind === "send") {
@@ -1183,7 +1243,6 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     // on the simple model each filing is approved on its own, at its own price
     if (billing?.price_model === "simple") { say(lang === "zh" ? "每份申报单独批准，并显示各自的价格。先从这一份开始。" : "Each filing is approved on its own, with its own price. Starting with this one."); return approve(ok[0].id); }
     if (plan !== "monthly") { hold(ok[0].id); setPlans("file"); return; }
-    setPanelOpen(true);
     const filed: string[] = [];
     for (const a of ok) { if (await fileOne(a) && a.app) filed.push(a.app); }
     if (filed.length) pushTurn(shown, { text: [B(`Approved ${filed.length === 2 ? "both" : `all ${filed.length}`}. I'm filing each one now; every step and what the agency sends back shows below, live.`, `已批准 ${filed.length} 项。我正在逐一提交，每一步和机构的回执都会实时显示在下方。`)], filed });
@@ -1231,29 +1290,93 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     if (view_.approvals.some(a => a.id === id && a.kind === "file")) void approve(id);
   }, [cloud, plan, view_.approvals, approve]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const upload = useCallback(async (app: string, item: string, files?: File[]) => {
-    if (held()) return;
-    if (cloud && files?.length) {
+  /* Every picked file goes on its own: three at a time, each with a card that shows it going. One that can't be kept
+     says why and stays on its card with Try again; it never stops the others. Before 2026-12-03 the files went one
+     after another inside one try, so the first refusal dropped every file behind it without a word. */
+  const sendAll = useCallback(async (picked: File[], app?: string, item?: string, again?: string): Promise<File[]> => {
+    const stamp = Date.now().toString(36);
+    const items: Sending[] = picked.map((f, i) => ({ id: again && i === 0 ? again : `up-${stamp}-${i}`, name: f.name, size: f.size, state: "sending", file: f, app, item }));
+    setSending(l => [...items, ...l.filter(x => !items.some(y => y.id === x.id))]);
+    const done: (File | null)[] = items.map(() => null), whys: Bi[] = [];
+    let next = 0;
+    const one = async (i: number) => {
+      const it = items[i];
       try {
-        for (const f of files) { const row = await api.uploadDoc(cloud.wsId, f, app || undefined); paths.current.set(f.name, row.path); }
-        void refresh();
-      } catch (e) { say((e as api.ApiError).message); return; }
-    }
-    files?.forEach(f => kept.current.set(f.name, f));
+        const no = refusal(it.file);
+        if (no) throw { message: no.en, message_zh: no.zh, code: "kept" };
+        const f = await prepared(it.file);
+        if (cloud) { const row = await api.uploadDoc(cloud.wsId, f, app || undefined); paths.current.set(f.name, row.path); }
+        kept.current.set(f.name, f);
+        done[i] = f;
+        setSending(l => l.map(x => (x.id === it.id ? { ...x, name: f.name, size: f.size, state: "sent" } : x)));
+      } catch (e) {
+        // on the file's card the reason stands under its name, so it doesn't repeat it; the toast names the file
+        const er = e as api.ApiError, n = shortName(it.name);
+        const bare = (m: string | undefined, it_: string, fallback: string) => (m ? m.split(n).join(it_) : fallback);
+        const why = { en: bare(er.message, "this file", "Couldn't upload this file. Try again."), zh: bare(er.message_zh ?? er.message, "这个文件", "上传失败，请重试。") };
+        whys.push({ en: `${n}: ${why.en}`, zh: `${n}：${why.zh}` });
+        setSending(l => l.map(x => (x.id === it.id ? { ...x, state: "failed", why, again: er.code !== "kept" && !/doesn't keep|too large|role in this business/.test(why.en) } : x)));
+      }
+    };
+    await Promise.all([0, 1, 2].map(async () => { while (next < items.length) await one(next++); }));
+    // with an account the stored files show once the list is read again; only then do their cards step aside
+    if (cloud && done.some(Boolean)) await refresh().catch(() => undefined);
+    setSending(l => l.filter(x => !(x.state === "sent" && items.some(y => y.id === x.id))));
+    if (whys.length) say(whys[0][lang]);
+    return done.filter((f): f is File => !!f);
+  }, [cloud, refresh, say, lang]);
+
+  const upload = useCallback(async (app: string, item: string, files?: File[], why?: "facts", again?: string) => {
+    if (held()) return;
+    const sent = files?.length ? await sendAll(files, app || undefined, item || undefined, again) : [];
+    if (files?.length && !sent.length) return;
     if (!app) {
       // Straight to Documents, no application yet.
-      if (!files?.length) return;
+      if (!sent.length) return;
       if (!cloud) {
-        const list: Doc[] = files.map((f, i) => ({ id: `d-u-${Date.now().toString(36)}-${i}`, name: f.name, kind: (f.name.split(".").pop()?.toLowerCase() ?? "pdf") as Doc["kind"], size: f.size, by: "you", at: nowIso(), tag: B("Uploaded", "已上传") }));
+        const list: Doc[] = sent.map((f, i) => ({ id: `d-u-${Date.now().toString(36)}-${i}`, name: f.name, kind: (f.name.split(".").pop()?.toLowerCase() ?? "pdf") as Doc["kind"], size: f.size, by: "you", at: nowIso(), tag: B("Uploaded", "已上传") }));
         setWs(w => list.reduce((acc, d) => audit("you", B("Uploaded", "上传"), same(d.name))({ ...acc, docs: [d, ...acc.docs] }), w));
-      } else files.forEach(f => setWs(w => audit("you", B("Uploaded", "上传"), same(f.name))(w)));
-      say(lang === "zh" ? `已添加到文件：${files.map(f => f.name).join("、")}` : `Added to Documents: ${files.map(f => f.name).join(", ")}`);
+      } else sent.forEach(f => setWs(w => audit("you", B("Uploaded", "上传"), same(f.name))(w)));
+      const names = sent.map(f => f.name);
+      // She reads what was just added without being asked (what each is, its number and expiry, a reminder for each
+      // renewal, the facts it states), and answers on the page the file was added from. Not in the sample with no
+      // model behind it, and not before a plan is chosen: there the file is kept and the Review button stays.
+      const can = names.filter(n => /\.(pdf|png|jpe?g|webp|gif|txt|csv|md|docx)$/i.test(n));   // the kinds she opens (src/live.ts review_documents)
+      const reads = !!modelRef.current && !(cloud && plan === "none") && can.length > 0;
+      say(lang === "zh" ? `已添加到文件：${names.join("、")}${reads ? "。Odelia 正在读取。" : ""}` : `Added to Documents: ${names.join(", ")}${reads ? ". Odelia is reading " + (can.length > 1 ? "them" : "it") + "." : ""}`);
+      if (reads) ask(readAsk(can, why, lang));
       return;
     }
-    const list = (files ?? []).map(f => ({ name: f.name, size: f.size }));
-    const shown = files?.length ? `${S.upload[lang]}: ${list.map(f => f.name).join(", ")}` : S.useSample[lang];
+    const list = sent.map(f => ({ name: f.name, size: f.size }));
+    const shown = sent.length ? `${S.upload[lang]}: ${list.map(f => f.name).join(", ")}` : S.useSample[lang];
     run({ upload: { app, item, files: list } }, shown);
-  }, [run, lang, say, cloud, refresh, held]);
+  }, [run, lang, say, cloud, held, sendAll, ask, plan]);
+
+  /** Rename a file the business uploaded: any language, the extension kept (src/upload.ts cleanName). The stored file
+   *  and its path stay as they are; only the name people read changes. */
+  const renameDoc = useCallback(async (id: string, to: string): Promise<boolean> => {
+    if (held()) return false;
+    const d = wsRef.current.docs.find(x => x.id === id);
+    if (!d || d.by !== "you") return false;
+    const name = cleanName(to, d.name);
+    if (!name) { say(lang === "zh" ? "名称为 1 到 200 个字符，不能包含斜杠。" : "A name is 1 to 200 characters, with no slash."); return false; }
+    if (name === d.name) return true;
+    let saved = name;
+    if (cloud && d.path) {
+      try { saved = await api.renameDoc(id.startsWith("doc-") ? { id: id.slice(4) } : { path: d.path }, name); }
+      catch (e) { say(lang === "zh" ? (e as api.ApiError).message_zh ?? (e as api.ApiError).message : (e as api.ApiError).message); return false; }
+    }
+    // this session's own copy and its stored path are found by name: they follow the new one
+    const own = kept.current.get(d.name); if (own) { kept.current.delete(d.name); kept.current.set(saved, own); }
+    const at = paths.current.get(d.name); if (at) { paths.current.delete(d.name); paths.current.set(saved, at); }
+    const local = wsRef.current.docs.some(x => x.id === id && !x.id.startsWith("doc-"));
+    setWs(w => {
+      const next = { ...w, docs: w.docs.map(x => (x.id === id ? { ...x, name: saved } : x)) };
+      return cloud && !local ? next : audit("you", B("Renamed a document", "重命名了文件"), same(saved), same(`Was ${d.name}`))(next);
+    });
+    if (cloud && d.path) await refresh().catch(() => undefined);
+    return true;
+  }, [cloud, held, say, lang, refresh]);
 
   const save = useCallback(async (name: string, blob: Blob) => {
     const r = await saveFile(name, blob);
@@ -1311,6 +1434,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           return true;
         } catch (e) { fail(e); return false; }
       },
+      inboxDocs: async (kind, on) => { try { await api.integration(cloud.wsId, "inbox_docs", { kind, on }); say(lang === "zh" ? (on ? "已开启。Odelia 会先查看过去两年的来信。" : "已关闭。") : (on ? "On. Odelia starts with the last two years." : "Off.")); return true; } catch (e) { fail(e); return false; } },
       hookSchedule: async (kind, s) => { if (!ownerOk()) return false; try { await api.integration(cloud.wsId, "hook_schedule", { kind, ...s }); setIntegrations(await api.listIntegrations(cloud.wsId)); say(lang === "zh" ? "已保存。" : "Saved."); return true; } catch (e) { fail(e); return false; } },
       connectSign: async key => { if (!ownerOk()) return false; try { await api.esignConnect(cloud.wsId, key); setIntegrations(await api.listIntegrations(cloud.wsId)); say(lang === "zh" ? "已连接 Dropbox Sign。现在可以从文件中发送文件签署。" : "Dropbox Sign is connected. Send a document for signature from Documents."); return true; } catch (e) { fail(e); return false; } },
       connectMailbox: async m => { if (!ownerOk()) return false; try { const r = await api.mailboxConnect(cloud.wsId, m); setIntegrations(await api.listIntegrations(cloud.wsId)); say(lang === "zh" ? `已连接 ${r.account}。Odelia 会从这个邮箱发送您批准的邮件，并留意机构的回复。` : `${r.account} is connected. Odelia sends what you approve from it and watches for the agency's reply.`); return true; } catch (e) { fail(e); return false; } },
@@ -1372,7 +1496,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     dropKey: () => { setModel(null); setApiName(""); try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_MODEL); } catch { /* storage blocked */ } },
     go, sub,
     ask, queued, unqueue,
-    run: (req, shown) => { if ("text" in req) setPanelOpen(true); void run(req, shown); },
+    run: (req, shown) => { void run(req, shown); },
     openApp: (id, tab, edit) => { const a = wsRef.current.apps.find(x => x.id === id); setDrawer({ id, tab: tab ?? (a && a.status === "ready" ? "form" : a?.preview ? "fees" : "check"), edit: !!edit }); },
     openForm: (id, v) => setDrawer({ id, tab: "form", edit: false, v }),
     filledPdf: async (id, n) => {
@@ -1404,7 +1528,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     },
     approve: (id, sig, risk) => void approve(id, sig, risk),
     approveAll: ids => void approveAll(ids),
-    upload: (app, item, files) => void upload(app, item, files),
+    upload: (app, item, files, why) => void upload(app, item, files, why),
+    sending,
+    retryUpload: id => { const it = sending.find(x => x.id === id); if (it) void upload(it.app ?? "", it.item ?? "", [it.file], undefined, id); },
+    dropUpload: id => setSending(l => l.filter(x => x.id !== id)),
+    renameDoc,
     download: async id => {
       const d = wsRef.current.docs.find(x => x.id === id); if (!d) return;
       if (cloud && d.path) { try { void save(d.name, await api.downloadDoc(d.path)); } catch (e) { say((e as api.ApiError).message); } return; }
@@ -1434,11 +1562,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       });
       say(t("edited"));
     },
-    editFact: (id, value) => {
+    editFact: (id, value, source) => {
       if (held()) return;
       const f = wsRef.current.facts.find(x => x.id === id); if (!f) return;
       const text = B(`${f.label.en}: ${value}`, `${f.label.zh}：${value}`);
-      setWs(w => audit("agent", B("Committed to memory", "存入记忆"), B("Business facts", "企业资料"), text)(audit("you", B("Edited fact", "修改资料"), f.label, same(value))(setFact({ ...f, value: same(value), source: B("You edited", "您修改的") })(w))));
+      setWs(w => audit("agent", B("Committed to memory", "存入记忆"), B("Business facts", "企业资料"), text)(audit("you", B("Edited fact", "修改资料"), f.label, same(value))(setFact({ ...f, value: same(value), source: source ?? B("You edited", "您修改的") })(w))));
       setFeed(fd => [...fd, { id: nid(), kind: "memory", text }]);
       say(`${t("committed")}: ${text[lang]}`);
     },
@@ -1453,7 +1581,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     openLegal: id => setLegal(id),
     cloud: cloudCtx,
     updates, readUpdates,
-  }), [lang, t, b, view_, busy, step, uploading, model, apiName, deep, voiceOn, go, sub, ask, queued, unqueue, run, approve, approveAll, upload, save, say, cloud, cloudCtx, updates, readUpdates, held, me]);
+  }), [lang, t, b, view_, busy, step, uploading, model, apiName, deep, voiceOn, go, sub, ask, queued, unqueue, run, approve, approveAll, upload, sending, renameDoc, save, say, cloud, cloudCtx, updates, readUpdates, held, me]);
 
   /* page */
   const unread = updates.filter(u => !u.read).length;
@@ -1611,7 +1739,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
             </section>
           )}
           <main className={"content" + (view === "overview" ? " wash" : "") + (chatPage ? " chatpage" : "")} ref={main}>{page}</main>
-          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><Composer variant="dock" tts={tts} asked={asked} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className="pn-never dock-never"><I.lock />{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}</p>}</div>}
+          {!panelOpen && !chatPage && view === "settings" && <div className="dockbar here-only"><OdeliaHere feed={feed} onOpenChat={openChat} reply /></div>}
+          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><OdeliaHere feed={feed} onOpenChat={openChat} /><Composer variant="dock" tts={tts} asked={asked} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className="pn-never dock-never"><I.lock />{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}</p>}</div>}
           {toast && <div className="toast" role="status">{toast}</div>}
           {phone && (
             <nav className="tabbar" aria-label={t("nav_more")}>

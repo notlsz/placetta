@@ -76,7 +76,7 @@ Two things were wrong, and both are fixed.
    find the route at the source, read what the employer must do and who may file, collect, approval, the employer or
    the worker files, track. Without research she names the authority to ask. Nothing is stated from memory either way.
 
-So every country works at one of two levels: **verified** (50 for work, 43 for visits: answered instantly, re-read
+So every country works at one of two levels: **verified** (59 for work, 78 for visits: answered instantly, re-read
 nightly) or **read live** (everything else: slower, quoted and linked, not re-read). What decides which is this file's
 tables. A route for other people is no longer offered: Hong Kong, Macau and Taiwan residents in the mainland get "no
 employment permit since 2018", not the foreigners' work permit; a Mainland resident going to Hong Kong gets the ASMTP,
@@ -97,7 +97,44 @@ For 20 of the 25 EU states the library holds the EU-wide rule only: each state's
 application are not in yet, and the answer says so. Australia's route quotes the regulation's own headings, since
 the department's pages are drawn by script.
 
-## Short visits verified: 43 countries
+## Online visa applications on the government's portal (2026-12-04)
+
+The founder asked for visas Odelia files for any country's citizen. Where a country takes the application on an
+online portal, the application is now the portal's own form (`src/forms/visaPortals.ts`, 33 portals), with a
+destination for each (`supabase/functions/file/dest/visas.ts`) whose host the government's own page names:
+Vietnam, Indonesia (e-VOA), Cambodia, Türkiye, Egypt, Kenya (eTA), Sri Lanka (ETA), the Philippines, Laos, Pakistan,
+Tanzania, Uganda, Seychelles and India; then Russia (unified e-visa), Mozambique, Malawi, Iraq, Zimbabwe and Bangladesh (its online form, printed for the
+mission). Russia's was
+seen past its start page: the form's own data lists its nationalities, visa kinds, border points and steps, with no
+CAPTCHA in its markup. A read of every portal's start page (2026-12-04) found a CAPTCHA on two, Laos (Cloudflare
+Turnstile) and Seychelles (reCAPTCHA): those are marked `captcha`, so the owner is asked once whether they pass it
+themselves or the team does (captcha.ts); nobody solves one for them. Picking one of those visas (Get a visa, or asking Odelia) opens the form,
+fills what the conversation and the passport page give, and her plan puts it up for approval.
+
+What stays the applicant's, by design: the passport number (written on the portal's page, never typed into Placetta),
+the declaration about themselves, and the fee. What isn't on yet: each portal is notReady, because the pages past its
+start page and its rule on applying for someone else weren't seen. A dry run of the portal worker (FILER_DRY_RUN)
+walks each one to its review page; then notReady comes off and the id goes in FILER_AGENCIES. Until then the card
+says the applicant submits it on the portal from Odelia's answers.
+
+The UK, Canada, Australia and New Zealand have no portal form: only a licensed adviser may help with an application
+there (ADVISER_RULES), so the packet goes to a licensed partner. A country with no portal here is the team's.
+
+## Work routes added where Chinese companies send staff (2026-12-04)
+
+| Country | Route | Source |
+|---|---|---|
+| Thailand | Non-Immigrant Visa B, then a work permit before starting work; THB 2,000 single entry | mfa.go.th; the BOI's one-stop service (osos.boi.go.th) |
+| Vietnam | Work permit under Decree 219/2025, filed by the employer, issued by the provincial People's Committee | chinhphu.vn (the decree in the Official Gazette, and the Ministry of Home Affairs' answers) |
+| Kazakhstan | The employer's permit to hire foreign labour from the local executive body, then the C3 work visa | invest.gov.kz; gov.kz |
+| Türkiye | Work permit under Law 6735 (working without one is prohibited), filed with the Ministry or at a consulate | mevzuat.gov.tr |
+| Serbia | Visa D for employment or the single residence and work permit; the employer may file | welcometoserbia.gov.rs |
+| Saudi Arabia | Work visa issued by the employer through Qiwa | hrsd.gov.sa |
+| Oman | Work visa requested by the employer, with a labour permit | rop.gov.om |
+| Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
+| Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
+
+## Short visits verified: 124 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -110,22 +147,128 @@ the department's pages are drawn by script.
 | Singapore, Hong Kong, Japan, India | Entry visa; visit visa; Temporary Visitor; e-Visa | ica.gov.sg, immd.gov.hk, Japan's immigration act, indianvisaonline.gov.in |
 | Macau, mainland China | Visa or entry permit on arrival; M visa (business and trade) and L visa (tourism) | gov.mo (Public Security Police Force); the State Council's Regulations on the Administration of the Entry and Exit of Foreigners on gov.cn |
 
-Every country lets visitors in on some route, a visa or visa-free entry. The seven work countries without one here
-(Ireland, Cyprus, Kenya, Malaysia, Peru, Taiwan, the UAE) are missing because their page could not be read or has no
+| Thailand, Malaysia, Uzbekistan, Serbia, Georgia, Belarus, Qatar, Türkiye (2026-12-03) | Visa-free for Chinese ordinary passports, under a mutual agreement or the country's own rule (`only` CN: a Hong Kong or Macau passport has its own terms) | Thai embassy in Ho Chi Minh City; Malaysia's Immigration Department FAQ; the agreement on lex.uz; Serbia's, Georgia's, Belarus's, Qatar's and Türkiye's foreign ministries |
+| Sri Lanka | Visa-free with an ETA for China, India, Indonesia, Russia, Thailand, Malaysia and Japan | eta.gov.lk |
+| Azerbaijan, Brunei, Fiji, Mauritius, Zambia (2026-12-04) | Visa-free for Chinese ordinary passports (Azerbaijan's agreement since 16 July 2025, 30 days a stay; Brunei 14 days); China on Fiji's visa-exempt list (4 months), Mauritius's no-visa list and Zambia's | migration.gov.az; Brunei's embassy in Beijing; foreignaffairs.gov.fj and immigration.gov.fj; passport.govmu.org; zambiaimmigration.gov.zm |
+| Rwanda, Uganda, Barbados (2026-12-04) | Visa on arrival for every nationality (30 days); tourist visa online (up to 3 months, none on arrival); no visa for Chinese passports under the 2014 abolition agreement | Rwanda's embassy in Türkiye; immigration.go.ug; foreign.gov.bb |
+| Pakistan, Laos, Mongolia, Jordan, Seychelles, Nigeria (2026-12-04) | Business visa on arrival for Business Visa List countries (China on it); tourist eVisa (30 days); e-Visa for 99 countries; visa on arrival for non-restricted nationalities; no visa, visitor's permit on arrival; tourism visa F5A online | dgip.gov.pk and visa.nadra.gov.pk; laoevisa.gov.la; immigration.gov.mn; mfa.gov.jo; ics.gov.sc; immigration.gov.ng |
+| Nepal, Morocco, Oman, Armenia (2026-12-04) | Free tourist visa on arrival for Chinese nationals (up to 150 days a year); China on Morocco's visa-exempt list, Oman's List 1 and Armenia's visa-free list | Nepal's embassies in Beijing and Bangkok; consulat.ma; rop.gov.om; mfa.am |
+| Egypt, Kenya, Tanzania, the Philippines (2026-12-04) | e-Visa (China on the list); eTA for every visitor; visa online or on arrival; 9(a) Temporary Visitor visa | visa2egypt.gov.eg; etakenya.go.ke; immigration.go.tz; evisa.gov.ph |
+| Indonesia, Vietnam, Cambodia, Maldives, Türkiye | Visa on arrival (e-VOA, China on the list); e-Visa up to 90 days; e-Visa T or E; tourist visa on arrival; e-Visa for tourism or commerce | evisa.imigrasi.go.id; Vietnam Immigration Department; Cambodia's embassy in Berlin (its foreign ministry); immigration.gov.mv; mfa.gov.tr |
+| Russia, Angola, Mozambique, Malawi, Iraq (2026-12-04, second pass) | Unified e-visa for the 65 nationalities the Government lists, China among them (one entry, 30 days); China on Angola's tourism visa-waiver list (30 days an entry, 90 a year) and Mozambique's exempt table (30 days), with Mozambique's eVisa (90 days) for everyone else; Malawi's e-Visa (Category One before departure, Category Two on arrival); Iraq's e-Visa (30 days) | evisa.kdmid.ru (the foreign ministry's own portal; the nationality list is the application form's own); smevisa.gov.ao; evisa.gov.mz; evisa.gov.mw; evisa.iq (Ministry of Interior) |
+| Zimbabwe, Ghana, Bangladesh, Peru (2026-12-04, second pass) | Visa on arrival for Category B (China in it) or the e-Visa, which Category C needs before travelling; a mission visa (six months to five years) with a visa on arrival or emergency entry visa at an officer's discretion; the online MRV application for a visa, a visa on arrival or No Visa Required; the tourist visa from a consulate (up to 183 days in 12 months) | zimimmigration.gov.zw; gis.gov.gh; visa.gov.bd; gob.pe |
+| Taiwan, Lebanon (2026-12-04, second pass) | Visa-exempt entry for the nationalities on the Bureau of Consular Affairs' list (90, 30 or 14 days; not PRC, Hong Kong or Macau passports); a free one-month tourist visa at the border, extendable to three, for General Security's Section one list (China, Hong Kong and Macau on it) | boca.gov.tw; general-security.gov.lb |
+| Myanmar (2026-12-04, second pass) | Visa on arrival at Yangon, Mandalay or Nay Pyi Taw: tourist (30 days, USD 50) for 13 nationalities, China first; business (70 days, USD 50) for a longer list, China on it | mofa.gov.mm |
+| The Bahamas (2026-12-04, overnight loop) | Visa-free: up to eight months for the US, Canada, the UK and others; up to three months for China, Hong Kong and about a hundred more (Macau and Taiwan passports need a visa) | immigration.gov.bs |
+| Vanuatu (2026-12-04, overnight loop) | Tourist visa up to 120 days (on arrival for exempted countries, approved before travel for others; VUV 5,150 for non-exempted), and a 30-day visitor visa | immigration.gov.vu |
+| Ethiopia (2026-12-04, overnight loop) | Business visa for meetings, conferences or contract negotiations, with an invitation from a partner there; applied for online or at an immigration office | ics.gov.et |
+| Uruguay (2026-12-04, overnight loop) | Tourist visa for nationalities that need one (90 days, extendable once by 90, multiple entry; apply 50 days ahead at a consulate). The Ministry of the Interior's table still lists Chinese ordinary passports as needing it, unless they hold a valid US, Canadian, UK or EU visa and first enter through Carrasco, Montevideo, Colonia or Laguna del Sauce | gub.uy (its consulate general in Guangzhou; the Ministry of the Interior's admission table) |
+| Colombia (2026-12-04, overnight loop) | Visitor visa V for tourism: valid up to a year, 90-day stays extendable by 90, at most 180 days in 365; applied for on the foreign ministry's online form (a portal form here) | cancilleria.gov.co (its node pages read; the tramites pages still refuse this reader) |
+| Panama (2026-12-04, overnight loop) | Tourist entry: passport, a visa where the nationality needs one (stamped at a consulate by appointment), a return ticket and the means to pay for the stay | migracion.gob.pa (the service's own WordPress pages; its older PDF links are gone) |
+| Dominican Republic (2026-12-04, overnight loop) | Tourist visa 60 days (one entry, or two within 60), business 60 days or a year multiple, 10 to 20 working days; with US, Schengen, Canadian or British residence or a multiple-entry visa, passport and tourist card only | servicios360.mirex.gob.do |
+| Timor-Leste, South Sudan (2026-12-04, overnight loop) | Tourist visa on arrival (30 days, US$30 cash, extendable once by 30); e-Visa applied for with an account on the Ministry of Interior's portal, paid by card, issued within 72 hours (a portal form here) | migracao.gov.tl; evisa.gov.ss |
+| Belize, Cabo Verde (2026-12-04, overnight loop) | Entry visa for listed nationals, China among them (single entry, six months; BZ$3,000 for Chinese nationals, BZ$200 for most others), exempt up to 30 days with a US, Schengen or Canadian multiple-entry visa or residence; EASE online pre-registration, and an entry visa since 1 January 2026 for the nationals on the government's list (China not on it as read today) | immigration.gov.bz; ease.gov.cv |
+| Solomon Islands, Burundi (2026-12-04, overnight loop) | Visitor (tourist) entry permit, three months single entry, applied for on the eVisa system; entry visa applied for and paid online, the certificate shown at entry, US$90 a month for one to three months (EAC and CEPGL citizens free). Both portal forms here | immigration.gov.sb; migration.gov.bi |
+| Jamaica (2026-12-04, overnight loop) | An automatic visa waiver for Chinese tourists (30 days); otherwise a visa from a Jamaican consular post, and for some nationalities at the port of entry | mfaft.gov.jm (its visa page and the National Visa Policy) |
+| Samoa, Trinidad and Tobago (2026-12-04, overnight loop) | A free 90-day visitor permit on arrival for any foreign national (no work); a multiple-entry eVisa for visa-required nationals, fully online and paid by card (a portal form here) | mpmc.gov.ws; ttconnect.gov.tt |
+| Antigua and Barbuda, Eswatini (2026-12-04, overnight loop) | Chinese (and Cuban) citizens visa-free up to 30 days, everyone not on the exempt lists by electronic visa; Eswatini's eVisa. Both e-visas are portal forms here | immigration.gov.ag; evisa.gov.sz |
+| Lesotho (2026-12-04, overnight loop) | A visa through the e-visa system for every visitor except visa-abolition and some Commonwealth countries. Not a portal form: the ministry's page links a notice that online applications were suspended, and that notice now answers 404, so whether the system takes applications is unknown | homeaffairs.gov.ls |
+| Suriname (2026-12-04, overnight loop) | A visa or tourist card through the government's e-visa app (run by VFS Global, so not a portal form here), and the Entry Fee of USD 50 or EUR 50 for those liable, payable in the app or on arrival | gov.sr (the foreign ministry's announcements) |
+| Liberia (2026-12-04, overnight loop) | Visa on arrival applied for online, USD 102.5 non-refundable, approval valid three months, sticker at Roberts International Airport; only for travellers from countries with no Liberian embassy (a portal form here). St Vincent's government visa pages didn't answer this reader | visaonarrival.lis.gov.lr |
+| Benin (2026-12-04, overnight loop) | e-Visa, 50 EUR for 30 days single entry when applied for yourself (75 multiple, 100 for 90 days), one to 96 hours; the portal is run and hosted by the Ministry of the Interior, so it is a portal form here. Djibouti's e-visa (script-built), Senegal's lists and Palau's immigration page couldn't be read | evisa.bj |
+| Dominica (2026-12-04, overnight loop) | Visa-free: six months for the US, several EU states, Commonwealth and CARICOM members; three months for China, Japan, South Korea and others; any bona fide tourist with a return ticket up to 21 days | dominica.gov.dm |
+| Guyana (2026-12-04, overnight loop) | Visitor visa applied for online with the Ministry of Home Affairs' Immigration Support Services (a portal form here); who needs it isn't on that page | eservices.iss.gov.gy |
+| Chad (2026-12-04, overnight loop) | e-Visa, the only way to a visa since May 2026 (visas from elsewhere invalid after 21 May 2026), not refundable, run and hosted by the immigration directorate (a portal form here); visa-free for 22 listed countries. The new fee grid isn't on the page. Senegal's police pages, Cuba, Haiti, Guinea, Mali and Mauritania didn't answer | evisa.td |
+| Moldova (2026-12-04, overnight loop) | China is on the visa list, but Chinese citizens with a valid EU, Schengen, UK, US or Canada visa or residence permit enter visa-free while it lasts; Hong Kong and Macao SAR passports are visa-free; the foreign ministry's e-Visa (a portal form here, with a CAPTCHA) for the rest | mfa.gov.md, evisa.gov.md |
+| Burkina Faso (2026-12-04, overnight loop) | Short-stay visa up to 90 days: tourist 66,000 F CFA (single or multiple), business 99,000 / 132,500; online or at an embassy; the site is the national police's (a portal form here). North Macedonia's per-country answer is drawn by Livewire, Bolivia's site refuses its API, Cameroon's portal is walled | visaburkina.bf |
+| Bhutan (2026-12-04, overnight loop) | Visa for everyone but India, Bangladesh and the Maldives: US$40 application fee plus the Sustainable Development Fee of US$100 per adult per day, reviewed within five working days. The application site (visit.doi.gov.bt) answered 500 here, so it isn't a portal form yet. Honduras's migration site has no visitor-visa page; Guatemala and Nicaragua refuse this reader | bhutan.travel (Department of Tourism) |
+| Turkmenistan (2026-12-04, overnight loop) | Visa from a mission or at Ashgabat airport: single entry US$20 (10 days) to US$40 (a month), US$50 more at the airport, within 10 calendar days, plus a cost-recovery charge; the foreign ministry's consular page (posted 2017) | mfa.gov.tm |
+| Somalia (2026-12-04, overnight loop) | E-Visa / ETAS for every foreign national since 1 September 2025, at etas.gov.so (that portal refuses this reader, so it isn't a portal form; no fee on the agency's pages) | immigration.gov.so |
+| Nauru (2026-12-04, overnight loop) | Visa by email request to Nauru Immigration (form, passport scan, employer's letter); the passport is held on arrival for processing; media visas AUD 8,000 non-refundable. The page names an officer's personal mailbox, which Placetta leaves out | nauru.gov.nr |
+| Tonga (2026-12-04, overnight loop) | Visa from an embassy or consulate (several days), on arrival for some nationalities, exempt for Australia, New Zealand, the UK and most Pacific Island nations; the full list sits on a ministry page that isn't linked from here | gov.to |
+| Republic of the Congo (2026-12-04, overnight loop) | Most travellers need a tourist or business visa from an embassy or consulate (passport, photo, invitation letter, lodging); yellow fever vaccination recommended. No exemption list or fee on the page. Micronesia's immigration link goes to its port authority (ppa.fm), not a visa page | diplomatie.gouv.cg |
+| Grenada (2026-12-04, overnight loop) | China visa-free for 30 days, from the Grenada embassy in Beijing's consular page on mofa.gov.gd (current wording, matching its February 2021 visa list); it goes by citizenship, not residence; cruise passengers under 24 hours need no visa. Tunisia, Kuwait, St Lucia and St Kitts still have no readable government visa page | gndembassyprc.mofa.gov.gd |
+
+These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
+Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not
+added, each for a stated reason: Russia's visa-free entry for Chinese citizens (its unified e-visa is in) (Executive Order 872, extended to
+31 December 2027) is on kremlin.ru, which answers only over plain http from here; the UAE's sentence is on pages its
+foreign ministry builds in script; Saudi Arabia's eVisa list refuses curl and WebFetch did not show China on it; Korea's
+group visa-free scheme for Chinese tourists was stated to end on 30 June 2026 and no later notice could be read; Japan's
+foreign ministry refuses automated reads. Each is a research job for Odelia until a readable government sentence exists. Read and not added on 2026-12-04 for the same reason (the page answers search engines but not this reader, nor WebFetch): the UAE's visa-on-arrival list at gdrfad.gov.ae (China on it), Cuba's visa exemption for Chinese ordinary passports (misiones.cubaminrex.cu), Bosnia and Herzegovina's (mvp.gov.ba), and Kyrgyzstan's foreign ministry page.
+
+Every country lets visitors in on some route, a visa or visa-free entry. The work countries without one here
+(Ireland, Cyprus, the UAE) are missing because their page could not be read or has no
 sentence to quote yet, not because they have no visitor visa.
 
 A visitor route says what the trip allows and for how long. Whether a given passport needs the visa at all depends
 on nationality; that list is not in the library, and the answer says the source decides.
 
+## Tested end to end (2026-12-04)
+
+`npm run test:visa-e2e` (in CI) takes every country with a route the way a person meets it. It asks about each one as
+twelve passports (China, Hong Kong, Macau, Taiwan, the US, India, the UK, Germany, Brazil, Nigeria, Japan, Australia, plus
+every passport a route is limited to), in English and Chinese, the way people write it ("I'm a Chinese citizen. Do I
+need a visa to visit X?", "我是中国公民，去X旅游需要签证吗？"): 4,346 questions. For each answer it checks:
+- the country and the passport are understood;
+- the answer names exactly the routes the library has for that passport, each with its page, its sentence and the day
+  it was seen;
+- it is answered at once, in the language asked;
+- one passport is never told it needs no visa and that every visitor needs one.
+
+Then it picks every route, from chat and from Home's "Get a visa" with the passport chosen. For each it checks:
+- the application opens on the government's own form where the library has it;
+- it is filled only from what was said, and the passport number is left to the applicant;
+- the fee is the route's own, in its currency, or marked to confirm;
+- nothing is submitted: every portal is notReady, and every plan asks for approval.
+
+Each portal's destination is checked too: it is the government's own host, the one its source page names, or a host
+whose legal notice says the government runs it.
+
+`node scripts/visa-live.mjs` reads every portal's start page live (nightly in quality.yml). It checks that the page
+answers on that host, and that any CAPTCHA it carries is on record, so the owner is asked who passes it. The first
+run found:
+- CAPTCHAs or bot checks on six portals not marked: Benin, Colombia, Eswatini, Cambodia, Uganda, plus Laos and
+  Seychelles already known. All are marked now.
+- Trinidad and Tobago's portal moved to homelandsecurity.gov.tt.
+- Antigua and Barbuda's government address forwards to abevisa.com, which no government page names, so the worker
+  won't follow it.
+
+Five portals refuse a plain reader and were read in the built-in browser: Indonesia, Antigua and Barbuda, Cambodia,
+Pakistan and Uganda. All 33 have been read within the proof window.
+
+What the test can't reach: a portal's pages past its start page. Walking them means typing an applicant's details into
+a live government form, so each stays notReady until a real applicant agrees to a dry run.
+
+## Filed by Odelia, end to end (2026-12-04)
+
+Six portals have a worker playbook written from their published guide (`worker/filer/src/visaPlaybooks.ts`): Benin,
+Chad, Liberia, Malawi, Mozambique and South Sudan. After the applicant approves, Odelia opens the portal, fills every
+line from the approved answers, attaches the files, checks the review page against what was approved, submits once
+and keeps the receipt. She hands the live page to the applicant only for what is theirs (`Playbook.applicant`):
+- signing in to their own account (she never makes one for them or keeps its password);
+- the passport number, in any of the portals' languages ("Numéro de passeport", "Número de pasaporte", 护照号码);
+  the passport's dates and scan are hers to fill;
+- the declaration ("I declare that the information is true", "Je déclare ..."): she never ticks it;
+- any CAPTCHA, and the fee, paid on the portal.
+
+The nightly dry run (`worker/filer/test/dryrun.test.ts`, mocks in `worker/filer/test/mocks/`) files each of the six end
+to end on a copy of its pages and fails unless it reaches the receipt, submits exactly once, and hands back exactly
+those steps. `npm run test:visa-e2e` section 6 checks each playbook against its destination.
+
+Not yet live: the copies are written from the guides, not recorded, so each first live filing is watched by the team,
+and each stays notReady until the founder lists its own id in FILER_AGENCIES. The word "portal" there no longer
+switches on a notReady form (`supabase/functions/file/logic.ts` selfFileScope).
+
 ## Not verified yet, and why
 
-- Work: 120 of the 170. Visits: 7 of the countries that have a work route, and everything beyond.
+- Work: 120 of the 170. Visits: 6 of the countries that have a work route, and everything beyond.
 - A Hong Kong, Macau or Taiwan resident's short trip to the mainland (the home-visit permit) is not in the library; the
   answer says the visitor route isn't verified for them.
 - Four sources are drawn by script and were read in a browser on the founder's computer (New Zealand's two pages, its
   advisers authority, Australia's visitor page). The nightly re-read cannot see them, so their facts stop being
   claimed 90 days after the last browser read unless someone reads them again.
-- Behind a bot check even in a browser (not solved, by rule): Ireland's immigration site, Colombia's foreign ministry.
+- Behind a bot check even in a browser (not solved, by rule): Ireland's immigration site. Colombia's foreign ministry walls its tramites pages but its node pages read (2026-12-04).
 - Could not be read from here, or read but with nothing to quote: Sweden, Finland, the Netherlands' IND, South Korea,
   Saudi Arabia, Thailand, Vietnam, Indonesia, the Philippines,
   Colombia, Nigeria, Ghana, Egypt, Morocco, Israel. Each needs another official source or a browser read.

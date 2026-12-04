@@ -39,7 +39,7 @@ jobs:
         run: |
           set -o pipefail
           fail=0
-          for t in test:sectors test:agent test:lessons test:home test:abroad test:leads; do
+          for t in test:sectors test:agent test:lessons test:home test:abroad test:leads test:registry test:accuracy; do
             echo "== npm run $t" | tee -a walk.log
             npm run -s "$t" 2>&1 | tail -60 | tee -a walk.log || fail=1
           done

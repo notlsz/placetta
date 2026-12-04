@@ -37,6 +37,7 @@ const PROOF = {
   chagee: true,         // Jackie's (Ferrari) quote and "5 months saved". Evidence: CHAGEE's written permission, and the filing and approval dates that show the 5 months
   stanford: true,       // Stefan's quote, "9 filings" and "approved in 4 months". Evidence: his signed release and the approval records
   wakimasu: true,       // Wakimasu named as a case study with its logo. Evidence: Wakimasu's written permission and the engagement on file
+  blank: true,          // Blank Robotics named among the customers with its US and EU launch plan (data/more.json, each requirement from an official page). The founder said on 2026-12-04 that SoftBank, Apollo and Amazon agreed to be named as investors with the unicorn valuation (Sequoia left off), and that Jonathan is its CEO. No quote or result is claimed
   partners: true,       // Partners section: Anthropic, NVIDIA and Google, and the IPO note. Evidence: the partnership agreements, and each company's OK to show its logo
   monthsSooner: true    // "Open months sooner" and "Brands open sooner". Evidence: before and after timelines from real openings, enough to show it is typical
 };
@@ -64,7 +65,7 @@ en:{
  "map.all":"Full map",
  "tea.tab1":"Tea",
  "map.fr":"Freight", "map.fs":"ways we help move goods into a new market: sea, air, rail and road", "map.subfr":"Beyond permits, we help customers get their goods into each new market, by sea, air, rail and road.",
- "foot.slogan":"Open anywhere. We handle the paperwork.",
+ "foot.slogan":"The world, one yes away.",
  "fl.desc":"Map of the sea, air, rail and road routes our customers' containers travel between Asia, the Americas, Europe, the Middle East, Africa and Australia, including the Arctic route", "fl.msea":"By sea", "fl.mair":"By air", "fl.mrail":"By rail", "fl.mroad":"By road",
  "mon.k1":"changes tracked", "mon.catch":"Odelia caught this for you", "mon.new":"New", "mon.imp.time":"Deadline impact", "mon.imp.cost":"Cost impact", "mon.imp.risk":"Risk to your stores", "mon.done":"Odelia already", "mon.dn1":"Read the source", "mon.dn2":"Matched it to your markets", "mon.dn3":"Added it to your deadlines", "mon.dn4":"Wrote your next step", "mon.catchd":"Flagged when it was published, {n} before the deadline", "mon.catche":"Flagged when it was published, with the next step ready", "mon.mo":"{n} months", "mon.mo1":"1 month", "mon.k2":"need action now", "mon.k3":"days to your next deadline",
  "bel.ex":"Example plan", "case.c5":"Changes the map", "case.c6":"Decides the site",
@@ -107,6 +108,13 @@ en:{
  "cm.k":"Our commitments",
  "cm.h":"What you can hold us to.",
  "cm.sub":"Four promises, each one you can check.",
+ "sec.k":"Security","sec.d":"Details","sec.a":"Open the Trust Center",
+ "sec.n":"Placetta holds no security certification of its own yet. Our database and hosting providers each hold a SOC 2 Type 2 report and ISO 27001 certification.",
+ "ft.k":"Product","ft.h":"Every license, handled in one place.",
+ "ft.1h":"Today's one thing","ft.1p":"Open the dashboard and see what needs you now, with the day it is due.",
+ "ft.2h":"The agency's own form, filled","ft.2p":"Odelia opens the agency's form with your records already on it, and asks only for what is missing.",
+ "ft.3h":"Every license and renewal","ft.3p":"One list for every store, with who has it and what happens next.",
+ "ft.4h":"A report you can hand over","ft.4p":"Download it as a PDF or a spreadsheet for a landlord, a lender or headquarters.",
  "cm.1h":"Every rule has a source.",
  "cm.1p":"Odelia states a requirement only with the agency's own sentence and page, re-read every night. When she can\'t confirm one, she tells you who to ask.",
  "cm.1l":"See three sources",
@@ -164,7 +172,7 @@ zh:{
  "map.all":"查看全图",
  "tea.tab1":"茶企",
  "map.fr":"跨境货运", "map.fs":"种运输方式：海运、空运、铁路和公路，协助把货物运进新市场", "map.subfr":"除了办理许可，我们还协助客户把货物运进每个新市场，海陆空铁皆可。",
- "foot.slogan":"开到哪里，手续都交给快哉。",
+ "foot.slogan":"天下，只等你点头。",
  "fl.desc":"客户货柜经海运、空运、铁路和公路往返于亚洲、美洲、欧洲、中东、非洲和澳洲之间的路线地图，包括北极航线", "fl.msea":"海运", "fl.mair":"空运", "fl.mrail":"铁路", "fl.mroad":"公路",
  "mon.k1":"项变化正在跟踪", "mon.catch":"Odelia 为您发现了这项变化", "mon.new":"新", "mon.imp.time":"时间影响", "mon.imp.cost":"成本影响", "mon.imp.risk":"门店风险", "mon.done":"Odelia 已经", "mon.dn1":"读完原始来源", "mon.dn2":"匹配到您的市场", "mon.dn3":"加入了截止日期", "mon.dn4":"写好了下一步", "mon.catchd":"发布当天即已标记，距截止日还有{n}", "mon.catche":"发布当天即已标记，下一步已准备好", "mon.mo":"{n}个月", "mon.mo1":"1个月", "mon.k2":"项需要立即处理", "mon.k3":"天后到达下一个截止日",
  "bel.ex":"示例方案", "case.c5":"改变选址", "case.c6":"决定选址",
@@ -207,6 +215,13 @@ zh:{
  "cm.k":"我们的承诺",
  "cm.h":"您可以拿来检验我们的四件事。",
  "cm.sub":"四项承诺，每一项都可以核实。",
+  "sec.k":"安全","sec.d":"详情","sec.a":"打开信任中心",
+  "sec.n":"快哉自身尚未取得安全认证。我们的数据库和托管服务商均持有 SOC 2 Type 2 报告和 ISO 27001 认证。",
+  "ft.k":"产品","ft.h":"每一张执照，一处办妥。",
+  "ft.1h":"今天要办的一件事","ft.1p":"打开首页，就能看到现在需要您处理的事，以及它的截止日期。",
+  "ft.2h":"机构的原表，已经填好","ft.2p":"Odelia 打开机构的官方表格，填入您已有的资料，只问还缺的内容。",
+  "ft.3h":"每一张执照和续期","ft.3p":"所有门店一张清单：谁在办，下一步是什么。",
+  "ft.4h":"一份可以直接交出去的报告","ft.4p":"下载 PDF 或表格，交给房东、贷款方或总部。",
  "cm.1h":"每条要求，都有出处。",
  "cm.1p":"Odelia 陈述任何要求，都附上机构官网的原文和页面，每晚重新核对。无法确认的，她会告诉您该向谁咨询。",
  "cm.1l":"查看三条出处",
@@ -532,13 +547,15 @@ function paintApp(){
   if (!document.getElementById("appRows")) return;
   let done = 0;
   const ask = t("app.ask"), it = vt + INTRO, el = document.getElementById("appAsk"), card = document.getElementById("spCard");
-  const n = vt >= 0 || vt < -INTRO ? ask.length : Math.min(ask.length, Math.round(ask.length * it / TYPE));
+  // land15: the window is never blank. The question is already asked and all eight licenses are on it from the first
+  // paint; what moves is each license's status. (It used to type the question into an empty white box first.)
+  const n = ask.length;
   if (el){ if (el.textContent.length !== n || el.textContent !== ask.slice(0, n)) el.textContent = ask.slice(0, n);
-    el.parentNode.classList.toggle("typing", vt < 0 && it < TYPE + .4); }
+    el.parentNode.classList.remove("typing"); }
   // asked: the question has its first letter; go: Odelia answers and the plan opens; the rows then land one by one
-  if (card){ card.classList.toggle("asked", n > 0); card.classList.toggle("go", vt >= 0 || it >= TYPE + .1); }
+  if (card){ card.classList.add("asked", "go"); }
   PLAN.forEach((r,k) => { const row = document.getElementById("ar"+k); if (!row) return; const s = status(r, vt); if (s === "d") done++;
-    row.classList.toggle("pre", !(vt >= 0 || it >= TYPE + .15 + k * .09)); row.classList.toggle("cur", s === "r");
+    row.classList.remove("pre"); row.classList.toggle("cur", s === "r");
     const p = document.getElementById("ap"+k); if (p && p.dataset.s !== s){ p.dataset.s = s; p.className = "sp-sx "+s; p.textContent = t("st."+s); } });
   document.getElementById("appCount").textContent = lang === "zh" ? `${t("app.done")} ${done}/8` : `${done} of 8 ${t("app.done")}`;
   document.getElementById("appProg").style.width = (done / PLAN.length * 100) + "%";
@@ -621,7 +638,11 @@ const CASE_ANON = [
  {tab: ["Food factory", "食品工厂"], n: ["A bubble tea ingredient maker", "一家奶茶原料生产商"], lab: ["Bubble tea ingredient maker", "奶茶原料生产商"],
   t: ["What a food maker needs to open its first US factory.", "一家食品企业在美国开设首家工厂，需要满足的每一项要求。"],
   p: ["Example: a maker of tapioca pearls and fruit syrups for bubble tea chains, building a $38 million plant in Ontario, California, to supply 1,200 US shops. The plan lists every approval, filing and rule from choosing the site to the first shipment, in order, and what each one takes. Where a China-headquartered company may build decides the rest, so the site comes first.", "示例：一家为奶茶连锁品牌生产珍珠和果酱糖浆的企业，计划投资 3,800 万美元在加州安大略市建厂，供应美国 1,200 家门店。方案列出从选址到首批发货的每一项审批、备案和合规要求，按顺序排列，并说明每一项的要求和耗时。总部位于中国的公司能在哪里建厂决定了其余一切，因此先定厂址。"],
-  win: ["Example factory plan", "示例建厂计划"], rep: [["Qiaomu Foods", "the company", "该企业"], ["Qiaomu", "the company", "该企业"], ["乔木食品", null, "该企业"], ["乔木", null, "该企业"]]}
+  win: ["Example factory plan", "示例建厂计划"], rep: [["Qiaomu Foods", "the company", "该企业"], ["Qiaomu", "the company", "该企业"], ["乔木食品", null, "该企业"], ["乔木", null, "该企业"]]},
+ {flag: "blank", tab: ["Home robots", "家用机器人"], n: ["A home robot company", "一家家用机器人公司"], lab: ["Home robot company", "家用机器人公司"],
+  t: ["What a home robot company needs to launch in the US and the EU.", "一家家用机器人公司进入美国和欧盟，需要满足的每一项要求。"],
+  p: ["Example: a company building home robots each customer designs. The plan lists every approval, filing and rule between a preorder and a robot in a home, in order, and what each one takes. Preorders may open before FCC authorization, so they start first; no robot ships until it is authorized.", "示例：一家打造由每位客户亲自设计的家用机器人的公司。方案列出从预订到机器人进入家庭之间的每一项审批、备案和合规要求，按顺序排列，并说明每一项需要什么。在取得 FCC 授权之前即可开放预订，所以预订最先开始；取得授权之前，任何机器人都不发货。"],
+  win: ["Example launch plan", "示例上市计划"], rep: [["Blank Robotics", "the company", "该公司"], ["Blank", "the company", "该公司"]]}
 ];
 function anonCase(c, a){
   const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -745,9 +766,10 @@ Object.assign(T.en, {"hk.t": "Your newest teammate, for every license", "pt10.t"
 Object.assign(T.zh, {"hk.t": "您团队的新成员，专办每一张执照", "pt10.t": "与 Anthropic、NVIDIA 和 Google 建立合作。", "pt10.l": "查看公告", "c96.h": "每家店一个价。<em>比找代办公司还省。</em>"});
 Object.assign(T.en, {"st.note": "$149 a store a month. Nothing is filed or paid without your approval."});
 Object.assign(T.zh, {"st.note": "每家门店每月 149 美元。未经您批准，不提交、不付款。"});
-Object.assign(T.en, {"cs10.k": "Plans we have mapped", "cs10.w": "Wakimasu Wagyu", "cs10.ws": "10 requirements, from the plant in Japan to a New York dining room", "cs10.y": "Yeesy Capital", "cs10.ys": "27 US warehouses in six states, a $240 million build", "cs10.q": "Qiaomu Foods", "cs10.qs": "First US factory, a $38 million plant in Ontario, California"});
-Object.assign(T.zh, {"cs10.k": "我们梳理过的方案", "cs10.w": "Wakimasu 和牛", "cs10.ws": "10 项要求，从日本工厂到纽约餐厅", "cs10.y": "易赛资本", "cs10.ys": "在美国六个州开设 27 座仓库，总投资 2.4 亿美元", "cs10.q": "乔木食品", "cs10.qs": "首家美国工厂，位于加州安大略市，投资 3,800 万美元"});
+Object.assign(T.en, {"cs10.k": "Plans we have mapped", "cs10.b": "Blank Robotics", "cs10.bs": "9 requirements in the US and the EU, for a unicorn backed by SoftBank, Apollo and Amazon", "cs10.w": "Wakimasu Wagyu", "cs10.ws": "10 requirements, from the plant in Japan to a New York dining room", "cs10.y": "Yeesy Capital", "cs10.ys": "27 US warehouses in six states, a $240 million build", "cs10.q": "Qiaomu Foods", "cs10.qs": "First US factory, a $38 million plant in Ontario, California"});
+Object.assign(T.zh, {"cs10.k": "我们梳理过的方案", "cs10.b": "Blank Robotics", "cs10.bs": "获软银、阿波罗和亚马逊投资的独角兽，进入美国和欧盟的 9 项要求", "cs10.w": "Wakimasu 和牛", "cs10.ws": "10 项要求，从日本工厂到纽约餐厅", "cs10.y": "易赛资本", "cs10.ys": "在美国六个州开设 27 座仓库，总投资 2.4 亿美元", "cs10.q": "乔木食品", "cs10.qs": "首家美国工厂，位于加州安大略市，投资 3,800 万美元"});
 // land10d: a named plan shows only while its PROOF flag is on, like the quotes
+document.querySelectorAll("#case .pf-big[data-flag]").forEach(e => { e.hidden = !PROOF[e.dataset.flag]; });
 { const c = document.getElementById("cs10"); if (c) { c.querySelectorAll("[data-flag]").forEach(li => { li.hidden = !PROOF[li.dataset.flag]; }); if (![...c.querySelectorAll("[data-flag]")].some(li => !li.hidden)) c.classList.add("solo"); } }
 Object.assign(T.en, {"cl.more": "and more", "cl.h": "Trusted by teams at", "pt97.k": "Partners", "pt97.h": "Built with the leaders in AI.", "pt97.sub": "Odelia works with the AI platform the world's largest companies trust with their hardest work.", "pt97.ah": "Partnered with Anthropic.", "pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.al": "Congratulations to Anthropic on the largest IPO in history", "pt97.gh": "Partnered with Google.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nh": "Partnered with NVIDIA.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nl": "Read the announcement", "ipo.k": "Partners", "ipo.t": "Congratulations to our partner Anthropic on its IPO"});
 Object.assign(T.zh, {"cl.more": "等等", "cl.h": "这些团队信赖快哉", "pt97.k": "合作伙伴", "pt97.h": "与 AI 领军者携手打造。", "pt97.sub": "Odelia 与全球大企业托付最重要工作的 AI 平台携手合作。", "pt97.ah": "携手 Anthropic。", "pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与 Anthropic 成为合作伙伴。", "pt97.al": "祝贺 Anthropic 完成史上规模最大的 IPO", "pt97.gh": "携手谷歌。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。在 Odelia 走向更多市场的路上，我们很荣幸与谷歌成为合作伙伴。", "pt97.nh": "携手英伟达。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与英伟达成为合作伙伴。", "pt97.nl": "阅读公告", "ipo.k": "合作伙伴", "ipo.t": "祝贺我们的合作伙伴 Anthropic 成功上市"});
@@ -800,7 +822,7 @@ if (io && !RM) document.querySelectorAll(".rv").forEach(el => { if (el.getBoundi
 // the finished plan is the still frame; the first time it scrolls into view (motion allowed) it plays from the typed line
 // land10c: on the landing the sample plan rises out of the hero, so the question types itself as soon as its top strip shows
 const V_START = document.querySelector(".hero.l10") ? .08 : .3;
-new IntersectionObserver(es => es.forEach(e => { vVisible = e.isIntersecting; if (vVisible && !vSeen.v && e.intersectionRatio >= V_START){ vSeen.v = true; if (vMode === "wait"){ vt = -INTRO; vMode = "intro"; paintApp(); } } if (vVisible && vMode === "scroll") vScrollTarget(); }), {threshold: [0, V_START]}).observe(document.getElementById("spCard"));
+new IntersectionObserver(es => es.forEach(e => { vVisible = e.isIntersecting; if (vVisible && !vSeen.v && e.intersectionRatio >= V_START){ vSeen.v = true; if (vMode === "wait"){ vt = 0; vMode = "scroll"; vScrollTarget(); paintApp(); } } if (vVisible && vMode === "scroll") vScrollTarget(); }), {threshold: [0, V_START]}).observe(document.getElementById("spCard"));
 
 /* ============ sample-plan links ============ */
 document.addEventListener("click", e => { if (e.target.closest('a[data-sec="sample"]')) { track("sample_plan_click", {}); vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); } });
@@ -2401,7 +2423,7 @@ Object.assign(T.en, {"st.ph": "What are you opening, and where?", "st.phs": "Bus
   "mn.doneW": "Saved. We will message you on WeChat at {c} with your plan.",
   "mn.note": "Filings and fees come from each agency's own page. Your plan confirms each one for your address.", "mn.guide": "Read the full guide", "mn.back": "Back to the sample plan",
   "rd.h": "Start with a plan that knows your business.", "rd.sub": "Each one lists what that business files in that city, from the agencies' own pages. Open one, or type yours at the top.",
-  "rd.n": "{n} filings with {k} agencies", "rd.f": "About {f} in fixed government fees", "rd.fv": "Fees are set by the space", "rd.go": "Open this plan"});
+  "rd.n": "{n} filings with {k} agencies", "rd.f": "About {f} in fixed government fees", "rd.fv": "Fees are set by the space", "rd.go": "Open this plan", "hx.l": "Or open one", "hx.aria": "Ready plans"});
 Object.assign(T.zh, {"st.ph": "您要开什么店？开在哪里？", "st.phs": "业务和城市",
   "mn.title": "在{c}开{k}", "mn.sub": "您的计划，依据各机构官网，{d}已核对", "mn.reqs": "需要办理的申请", "mn.count": "共 {n} 项",
   "mn.more": "另有 {n} 项，按顺序列在您的计划里", "mn.fees": "固定金额的政府规费", "mn.feesn": "另有 {n} 项按场所或业务计算", "mn.feesv": "按场所计算",
@@ -2413,7 +2435,7 @@ Object.assign(T.zh, {"st.ph": "您要开什么店？开在哪里？", "st.phs": 
   "mn.doneW": "已保存。我们会通过微信 {c} 把计划发给您。",
   "mn.note": "申请和费用均来自各机构官网。您的计划会按具体地址逐项确认。", "mn.guide": "阅读完整指南", "mn.back": "返回示例计划",
   "rd.h": "从一份懂您行业的计划开始。", "rd.sub": "每份计划列出该行业在该城市需要办理的申请，均来自各机构官网。打开一份，或在页面顶部输入您的业务。",
-  "rd.n": "{k} 个机构，{n} 项申请", "rd.f": "固定金额的政府规费约 {f}", "rd.fv": "费用按场所计算", "rd.go": "打开这份计划"});
+  "rd.n": "{k} 个机构，{n} 项申请", "rd.f": "固定金额的政府规费约 {f}", "rd.fv": "费用按场所计算", "rd.go": "打开这份计划", "hx.l": "或直接打开", "hx.aria": "现成计划"});
 // the words people use for each kind of business the guides cover; the longest match wins
 const MN_SYN = {"milk-tea-shop": ["milk tea", "bubble tea", "boba", "tea shop", "tea house", "teahouse", "tea store", "奶茶", "茶饮", "茶馆", "茶舍", "茶店"],
   "coffee-shop": ["coffee", "cafe", "espresso", "咖啡"], "restaurant": ["restaurant", "diner", "eatery", "bistro", "noodle", "餐厅", "餐馆", "饭店", "餐饮", "面馆"],
@@ -2545,7 +2567,19 @@ function mnReady(){
   g.innerHTML = items.map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
     return `<a class="rd-c" href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}"><b>${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</b><span>${mnFill("rd.n", {n: r[2], k: r[3]})}</span><span>${r[4] ? mnFill("rd.f", {f: esc(r[4])}) : t("rd.fv")}</span><i>${t("rd.go")}<span aria-hidden="true">→</span></i></a>`; }).join("");
   sec.hidden = false;
+  // land12: the first three, as one-tap chips under the hero's box, so a visitor gets a plan without typing
+  const hx = document.getElementById("hx"), hr = document.getElementById("hxR");
+  if (hx && hr) {
+    hr.innerHTML = items.slice(0, 3).map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
+      return `<a href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}">${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</a>`; }).join("");
+    hr.setAttribute("aria-label", t("hx.aria")); hx.hidden = !hr.children.length;
+  }
 }
+document.getElementById("hxR")?.addEventListener("click", e => {
+  const a = e.target.closest("a[data-rc]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault(); track("hero_ready_open", {city: a.dataset.rc, kind: a.dataset.rk});
+  mnOpen("", "hero_ready", [a.dataset.rc, a.dataset.rk]).then(ok => { if (!ok) location.href = a.href; });
+});
 document.getElementById("rdG")?.addEventListener("click", e => {
   const a = e.target.closest("a[data-rc]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   e.preventDefault(); track("ready_plan_open", {city: a.dataset.rc, kind: a.dataset.rk});
@@ -2561,6 +2595,13 @@ Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and 
 Object.assign(T.zh, {"pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。"});
 Object.assign(T.en, {"app.fin": "All 8 are approved. Your projected opening is March 2027. I track every renewal from here."});
 Object.assign(T.zh, {"app.fin": "8 项全部获批。预计 2027 年 3 月开业。此后的每一次续期，都由我来跟进。"});
+/* land15 (2026-12-03, the founder: "you should sell the dream to the buyer. buyers buy because they believe in the dream"):
+   the hero leads with where the brand ends up, open in the cities its owner pictures, and Odelia is how. Nothing here
+   promises a date or a count: every country works (docs/WORLD.md), and she files only on approval. */
+Object.assign(T.en, {"hero.h1": "Your brand, open<br><em>in every city you dream of.</em>", "hero.sub": "Pick the city. Odelia, Placetta's AI agent, finds every license it takes to open there, prepares each one in the local language, and files it when you approve. In English and Chinese.", "hero.subm": "Pick the city. Odelia gets every license it takes to open there. You approve.", "lp99.demo": "Watch a store go from an idea to open."});
+Object.assign(T.en, {"final.h": "<span class=\"l1\">Your next city is waiting.</span><span class=\"l2\">Hire Odelia.</span>"});
+Object.assign(T.zh, {"final.h": "<span class=\"l1\">下一座城市在等您。</span><span class=\"l2\">让 Odelia 加入您的团队。</span>"});
+Object.assign(T.zh, {"hero.h1": "把品牌开到<br><em>您想去的每一座城市。</em>", "hero.sub": "选好城市，快哉的 AI 代理 Odelia 梳理在当地开店所需的每一项执照，用当地语言逐项准备，经您确认后提交。中英文均可。", "hero.subm": "选好城市，Odelia 办好在当地开店所需的每一项执照。您只需确认。", "lp99.demo": "看一家门店从想法走到开业。"});
 applyAll(); fitTable(); bindCounters(); setPlay(vPlaying); onScroll(); requestAnimationFrame(vLoop); updateResume(); startScene(); renderMap();
 (function signedIn(){
   // Someone already signed in to the app on this site sees "Open app" instead of "Log in".

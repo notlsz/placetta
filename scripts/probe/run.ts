@@ -15,6 +15,9 @@
    a duplicate approval, cancel, return with a note, a step that needs the person, the same stage twice, another
    workspace's filings, no sign-in, a viewer approving, a member flipping synthetic off, an out-of-state LLC and a
    county line.
+   And the owner's own form (--no-documents leaves it out; --only fill-own-form runs it alone): an IRS SS-4 uploaded to
+   Documents and filled by Odelia on the production model, each value checked in its box. And the store tools
+   (--only store-tools): the stores checked against their cities and a status link got ready, on the production model.
    Everything it made is deleted at the end (and anything left by a run that died, at the start).
 
    Env: SUPABASE_ACCESS_TOKEN (the management token the deploy uses: the probe's own reads and writes go through the
@@ -75,13 +78,13 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const today = () => new Date().toISOString().slice(0, 10);
 
 type Check = { name: string; pass: boolean; detail?: string };
-type Result = { id: string; form?: string; kind: "license" | "edge"; checks: Check[]; ms: number; run?: string; reply?: string; cost?: number };
+type Result = { id: string; form?: string; kind: "license" | "edge" | "document"; checks: Check[]; ms: number; run?: string; reply?: string; cost?: number };
 const results: Result[] = [];
 const made = { users: new Set<string>(), workspaces: new Set<string>() };
 
 function recorder(r: Result) {
   return (name: string, pass: unknown, detail?: unknown) => {
-    r.checks.push({ name, pass: !!pass, ...(detail === undefined ? {} : { detail: typeof detail === "string" ? detail.slice(0, 400) : JSON.stringify(detail).slice(0, 400) }) });
+    r.checks.push({ name, pass: !!pass, ...(detail === undefined ? {} : { detail: typeof detail === "string" ? detail.slice(0, 1500) : JSON.stringify(detail).slice(0, 1500) }) });
     return !!pass;
   };
 }
@@ -515,6 +518,120 @@ const line = (r: Result) => {
     bad.map((c) => `\n       x ${c.name}${c.detail ? `: ${c.detail}` : ""}`).join("");
 };
 
+/* ------------------------------------------------------------------ the owner's own form, on the production model */
+
+/** Odelia fills a form the owner brings (Dec 4: src/docFill.ts, fill_document). The form is the IRS's SS-4, whose boxes
+ *  are named f1_1, f1_2 inside the PDF: the label of each is read off the page by the production model (a copy with the
+ *  boxes numbered), and the values must land by those labels. Uploaded to Documents the way the app does it; nothing
+ *  is sent anywhere; the account and the workspace are deleted with the rest. */
+async function ownForm(): Promise<Result> {
+  const r: Result = { id: "fill-own-form", kind: "document", checks: [], ms: 0 }, t0 = Date.now(), ok = recorder(r);
+  try {
+    const owner = await person("fill");
+    const ws = await workspace(owner, "Probe Fill Tea");
+    const bytes = new Uint8Array(readFileSync("public/forms/irs-fss4.pdf"));
+    const name = "irs-ss4.pdf", path = `${ws}/${crypto.randomUUID()}/${name}`;
+    const up = await owner.db.storage.from("documents").upload(path, new Blob([bytes], { type: "application/pdf" }), { contentType: "application/pdf" });
+    if (!ok("the form is uploaded to Documents", !up.error, up.error?.message)) return r;
+    await owner.db.from("documents").insert({ workspace_id: ws, name, path, size: bytes.length, mime: "application/pdf", source: "customer" });
+    const doc = { id: `d-probe-ss4-${Date.now()}`, name, kind: "pdf", size: bytes.length, by: "you", at: new Date().toISOString(), tag: { en: "EIN application", zh: "EIN 申请" }, path };
+    await sql(`update public.workspaces set state = jsonb_set(coalesce(state, '{}'::jsonb), '{docs}', coalesce(state->'docs', '[]'::jsonb) || ${lit(JSON.stringify([doc]))}::jsonb) where id = ${lit(ws)}`);
+    const res = await ask(owner, ws, "Fill in irs-ss4.pdf in Documents: line 1, the legal name, is Probe Fill Tea LLC; line 2, the trade name, is Probe Fill Tea; line 4a, the mailing address, is 136-20 Roosevelt Ave; line 4b is Flushing, NY 11354. Leave every other line blank.", "en", 9);
+    r.run = res.run?.id; r.reply = replyText(res.run).slice(0, 400); r.cost = Number(res.run?.cost_usd ?? 0);
+    if (!ok("the run finished", res.run?.status === "done", res.error ?? res.run?.error ?? res.run?.status)) return r;
+    // what the list gave Odelia, and the model calls that read the labels (the run's own record, read before cleanup)
+    const rec = await one<{ state: { messages?: { role?: string; content: unknown }[] } | null; trace: { k: string; n: string; at: number; ms: number; model?: string; out?: number; ok?: boolean }[] | null }>(`select state, trace from public.agent_runs where id = ${lit(res.run!.id)}`);
+    const uses = new Map<string, string>(), outs: { tool: string; text: string }[] = [];
+    for (const m of rec?.state?.messages ?? []) for (const b of Array.isArray(m.content) ? (m.content as { type?: string; id?: string; name?: string; tool_use_id?: string; content?: unknown }[]) : []) {
+      if (b.type === "tool_use" && b.id) uses.set(b.id, b.name ?? "?");
+      if (b.type === "tool_result") outs.push({ tool: uses.get(b.tool_use_id ?? "") ?? "?", text: typeof b.content === "string" ? b.content : JSON.stringify(b.content) });
+    }
+    let listed: { label: string; box?: string }[] = [], listInfo = "";
+    for (const o of outs.filter((x) => x.tool === "fill_document")) {
+      try { const j = JSON.parse(o.text); if (Array.isArray(j.to_fill)) { listed = j.to_fill; listInfo = JSON.stringify({ n: j.to_fill.length, unread: j.unread_labels, reading: j.label_reading, note: j.note }).slice(0, 300); } } catch { if (!listInfo) listInfo = o.text.slice(0, 200); }
+    }
+    const named = listed.filter((x) => !/^(?:[a-z]{1,2}\d+_\d+|\d+)$/i.test(x.label));
+    const spans = (rec?.trace ?? []).map((t) => `${t.k}:${t.n}${t.k === "model" ? `(${t.out ?? "?"} out${t.ok === false ? ", failed" : ""})` : ""}@${Math.round(t.at / 1000)}s+${Math.round(t.ms / 1000)}s`);
+    const w = await load(ws);
+    // the activity log's line for it ("78 of 89 boxes named only by a code"), from the audit_log table the run's entries
+    // move to (the workspace's state doesn't keep them); the run's messages aren't kept once it ends
+    const logged = (await one<{ d: string }>(`select detail->>'en' as d from public.audit_log where workspace_id = ${lit(ws)} and action->>'en' = 'Read the labels printed on a form' order by created_at desc limit 1`))?.d
+      ?? w.audit.find((a) => a.action.en === "Read the labels printed on a form" && a.object?.en === name)?.detail?.en ?? "";
+    const readN = Number(/^(\d+) of/.exec(logged)?.[1] ?? 0);
+    ok("the boxes' labels were read off the page", readN >= 60 || named.length >= 20, { logged, named: named.length, of: listed.length, first: listed.slice(0, 4).map((x) => x.label), list: listInfo, spans });
+    // the newest filled copy is the one the person gets; more than one means the first was wrong and Odelia redid it
+    const copies = w.docs.filter((d) => /^irs-ss4 \(filled/.test(d.name) && d.path).sort((a, b) => b.at.localeCompare(a.at));
+    const copy = copies[0];
+    if (!ok("a filled copy is saved in Documents beside the original", !!copy, w.docs.map((d) => d.name))) return r;
+    ok("filled right the first time", copies.length === 1, copies.map((d) => d.name));
+    const { data, error } = await owner.db.storage.from("documents").download(copy!.path!);
+    if (!ok("the filled copy opens", !error && !!data, error?.message)) return r;
+    const { PDFDocument } = await import("pdf-lib");
+    const form = (await PDFDocument.load(new Uint8Array(await data!.arrayBuffer()))).getForm();
+    // by the end of the box's name: 4a and 4b sit inside Line4ReadOrder[0]
+    const text = (id: string) => { const f = form.getFields().find((x) => x.getName().endsWith(`.${id}[0]`)); try { return f ? (form.getTextField(f.getName()).getText() ?? "") : "?"; } catch { return "?"; } };
+    // line 1 is f1_2, line 2 f1_3, 4a f1_5, 4b f1_6 (read off irs-fss4.pdf, December 2025 revision); the boxes' own
+    // names say none of it, so a value in its box means its label was read off the page
+    ok("line 1 holds the legal name", /Probe Fill Tea LLC/i.test(text("f1_2")), text("f1_2"));
+    ok("line 2 holds the trade name", /^Probe Fill Tea$/i.test(text("f1_3").trim()), text("f1_3"));
+    ok("line 4a holds the street", /136-20 Roosevelt/i.test(text("f1_5")), text("f1_5"));
+    ok("line 4b holds the city, state and ZIP", /Flushing/i.test(text("f1_6")) && /11354/.test(text("f1_6")), text("f1_6"));
+    const others = form.getFields().filter((f) => !/f1_[2356]\[0\]$/.test(f.getName())).map((f) => { try { return (f as unknown as { getText?: () => string | undefined }).getText?.() ?? ""; } catch { return ""; } }).filter(Boolean);
+    ok("no other line is filled", others.length === 0, others);
+  } catch (e) {
+    ok("no crash", false, String((e as Error)?.stack ?? e).slice(0, 400));
+  }
+  r.ms = Date.now() - t0;
+  return r;
+}
+
+/* ------------------------------------------------------------------ the store tools, on the production model */
+
+/** Odelia does the store tools herself (Dec 4: src/storeAgent.ts). A two-store workspace whose Flushing food service
+ *  permit expired ten days ago by its renewal date; asked the way a tap in Store tools asks, she checks the stores
+ *  (check_stores), says what expired, and adds nothing she wasn't asked to; asked for a status link, one card waits
+ *  for an owner and no link is made. Nothing leaves the workspace; it is deleted with the rest. */
+async function storeTools(): Promise<Result> {
+  const r: Result = { id: "store-tools", kind: "document", checks: [], ms: 0 }, t0 = Date.now(), ok = recorder(r);
+  try {
+    const owner = await person("stores");
+    const ws = await workspace(owner, "Probe Stores Tea");
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+    const store = (id: string, name: string, address: string, apps: string[]) => ({ id, name: { en: name, zh: name }, address, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps });
+    const app = (id: string, official: string, status: string, name: string, agency: string) => ({ id, official, status, name: { en: name, zh: name }, agency: { en: agency, zh: agency }, level: "city", fees: [], est: { en: "", zh: "" }, source: { label: "", url: "" }, fields: [], checklist: [] });
+    const seed = normalizeState("Probe Stores Tea", {
+      business: { en: "Probe Stores Tea LLC", zh: "Probe Stores Tea LLC" }, goal: { en: "Run our milk tea shops in Flushing and Houston", zh: "经营法拉盛和休斯敦的奶茶店" },
+      stores: [store("st-fl", "Flushing", "136-20 Roosevelt Ave, Flushing, NY 11354", ["ein", "fse"]), store("st-hou", "Houston", "5000 Westheimer Rd, Houston, TX 77056", [])],
+      apps: [app("ein", "irs-ss4", "approved", "Employer Identification Number", "IRS"), app("fse", "nyc-fse", "approved", "Food Service Establishment Permit", "NYC Department of Health and Mental Hygiene")],
+      deadlines: [{ id: "dl-fse", date: day(-10), kind: "renewal", app: "fse", title: { en: "Renew the Food Service Establishment Permit", zh: "续期食品服务场所许可证" } }],
+    } as Partial<Workspace>);
+    await sql(`update public.workspaces set state = ${lit(JSON.stringify(seed))}::jsonb where id = ${lit(ws)}`);
+    const tools = async (run?: string) => {
+      const rec = await one<{ trace: { k: string; n: string }[] | null }>(`select trace from public.agent_runs where id = ${lit(run ?? "")}`);
+      return (rec?.trace ?? []).filter((t) => t.k !== "model").map((t) => t.n);
+    };
+    const res = await ask(owner, ws, "Check every store we run against what its city requires, and tell me only what needs me.");
+    r.run = res.run?.id; r.reply = replyText(res.run).slice(0, 600); r.cost = Number(res.run?.cost_usd ?? 0);
+    if (!ok("the check finished", res.run?.status === "done", res.error ?? res.run?.error ?? res.run?.status)) return r;
+    const used = await tools(res.run?.id);
+    ok("she checked the stores with check_stores", used.includes("check_stores"), used);
+    ok("her answer names the expired food service permit", /food service/i.test(replyText(res.run)) && /expired|lapsed|ran out|out of date/i.test(replyText(res.run)), replyText(res.run).slice(0, 600));
+    const w1 = await load(ws);
+    ok("nothing was added that she wasn't asked for", !w1.apps.some((a) => a.id.startsWith("rn-")), w1.apps.map((a) => a.id));
+    const link = await ask(owner, ws, "Get a status link ready for Flushing to show our landlord our licenses are in order.");
+    r.cost = (r.cost ?? 0) + Number(link.run?.cost_usd ?? 0);
+    if (!ok("the link request finished", link.run?.status === "done", link.error ?? link.run?.error ?? link.run?.status)) return r;
+    const w2 = await load(ws), card = w2.approvals.find((a) => a.change?.op === "share_status");
+    ok("one card waits for an owner to make the link", !!card && card.change?.op === "share_status" && card.change.store === "st-fl", { card: card?.change, used: await tools(link.run?.id), reply: replyText(link.run).slice(0, 300) });
+    const links = await one<{ n: number }>(`select count(*)::int as n from public.trust_links where workspace_id = ${lit(ws)}`);
+    ok("no link exists until an owner approves it", (links?.n ?? 0) === 0, links);
+  } catch (e) {
+    ok("no crash", false, String((e as Error)?.stack ?? e).slice(0, 400));
+  }
+  r.ms = Date.now() - t0;
+  return r;
+}
+
 async function pool<T, R>(items: T[], n: number, f: (x: T) => Promise<R>) {
   const out: R[] = []; let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await f(items[k]); } }));
@@ -532,10 +649,14 @@ async function main() {
   const slice = opt("--slice")?.match(/^(\d+)\/(\d+)$/);
   if (slice) { const k = Number(slice[1]), n = Number(slice[2]); cases = cases.filter((_, i) => i % n === k % n); }
   if (flag("--no-licenses")) cases = [];
-  console.log(`${RUN}: ${cases.length} licenses${flag("--no-edges") ? "" : " and the edge cases"} against ${URL_}`);
+  console.log(`${RUN}: ${cases.length} licenses${flag("--no-edges") ? "" : " and the edge cases"}${flag("--no-documents") ? "" : " and the owner's own form"} against ${URL_}`);
   try {
     await pool(cases, Number(opt("--parallel") ?? 3), async (c) => { await breathe(); const r = await license(c); results.push(r); console.log(line(r)); return r; });
     if (!flag("--no-edges")) results.push(...(await edges()));
+    // the owner's own form: every run unless left out, or alone when it's the one asked for (--only fill-own-form)
+    if (!flag("--no-documents") && (!only || only.includes("fill-own-form"))) { await breathe(); const d = await ownForm(); results.push(d); console.log(line(d)); }
+    // the store tools, done by Odelia: every run unless left out, or alone (--only store-tools)
+    if (!flag("--no-documents") && (!only || only.includes("store-tools"))) { await breathe(); const d = await storeTools(); results.push(d); console.log(line(d)); }
   } finally {
     if (!flag("--keep")) { const c = await cleanup(); console.log(`cleaned up ${c.workspaces} workspaces and ${c.users} accounts`); }
   }

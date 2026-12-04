@@ -10,10 +10,10 @@ import { PlanBuild } from "../src/cloud/PlanBuild";
 import { S, fmt, type Lang } from "../src/i18n";
 import { SAMPLE_WS } from "../src/sample";
 import { firstWorkspace } from "../src/plan/start";
-import { canFileLine, firstRunFacts, headLine, isFirstRun, needLine, nowLine, splitLine, whoFiles, type FirstRun } from "../src/firstRun";
+import { canFileLine, firstRunFacts, headLine, isFirstRun, needLine, nowLine, splitLine, whoFiles, type FirstRun } from "../src/firstRun.ts";
 import { costToOpen } from "../src/cost";
 import { estimateSay, hingeSay, workspaceEstimate, workspaceOpening } from "../src/smart";
-import { readiness } from "../src/stores";
+import { readiness } from "../src/stores.ts";
 import { routeOf } from "../src/approvalRoute";
 import { daysFromNow, fmtDay, money } from "../src/time";
 import type { Workspace } from "../src/model";
@@ -71,7 +71,8 @@ export function firstRunTests(ok: Ok) {
       // the simple Home (2026-10-30): the count, who does the paperwork, the opening once, one button; the fees, the
       // hinge and % ready live on Permits and the cost breakdown, not here
       ok(w.includes(headLine(f)[lang]) && (!splitLine(f) || w.includes(splitLine(f)![lang])), `${name} ${lang}: Home leads with the count and who does the paperwork`);
-      ok(!f.opening || count(text(h), new RegExp(fmtDay(f.opening, lang, true).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) === 1, `${name} ${lang}: the opening date, once`);
+      // the day without its year matches both forms: Home drops the year for an opening under ten months away (Dec 4)
+      ok(!f.opening || count(text(h), new RegExp(fmtDay(f.opening, lang).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) === 1, `${name} ${lang}: the opening date, once`);
       ok(count(h, PRIMARY) === 1, `${name} ${lang}: exactly one primary button`, count(h, PRIMARY));
       ok(h.includes("hm-odelia") || h.includes("hm-now-b"), `${name} ${lang}: what Odelia is doing, one line`);
       ok(!h.includes("hm-calm"), `${name} ${lang}: never "You're all set" on a plan with nothing filed`);

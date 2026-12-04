@@ -10,7 +10,8 @@ Two things run every night:
    (`npm run test:sectors`); sign-up itself in a real browser for those four places, typed into the first screen at
    375, 768 and 1280 in English and Chinese, on to Home and Licenses (`npm run test:abroad`, on the preview build:
    the whole app with its backend in the browser, so sign-in needs no real account and nothing reaches production); every licence in the library from the question to
-   the renewal date (`npm run test:agent`); every lesson's property; Home as people see it. A failure opens the issue
+   the renewal date (`npm run test:agent`); every lesson's property; Home as people see it; and, since 2026-12-03, the registry's own rules and the plans' accuracy
+   against the gold cases (`npm run test:registry`, `npm run test:accuracy`: both had gone red unseen, outside CI). A failure opens the issue
    "Nightly flow walk failing"; a pass closes it.
 2. **The fixing task** (a scheduled Claude task on this repository, nightly): it pulls main, runs the same walk and the
    proof re-read, fixes what stopped, adds the lesson and its test, and pushes only when every suite passes. It writes
@@ -32,30 +33,43 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   protection system permit. The walk prints the full list (20). Done: California retail furniture dealer's license
   (2026-12-03, every two years, `renewsProof` on the form).
 - The bakery plan in San Gabriel has 2 licences not verified at their source.
+- San Gabriel's business licence renews by the calendar year: Municipal Code § 110.07(A), "the license shall expire
+  on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
+  The city's code is on codelibrary.amlegal.com (sangabriel); its overview page sits behind a bot check in a browser,
+  but WebFetch reads a section's own page. Find § 110.07's page there, quote it, and add `renewsProof` to sgb-license.
 - Pages that answer "not found" and are carried on their last-seen day: each one moved or was taken down, and is to be
   found at its new address before the day runs out. Thailand's VAT page (rd.go.th/english/6043.html, its whole
   English section answered "404" on 2026-12-03, last seen 2026-12-01). Answering 404 since 2026-12-01 and last seen
   in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
   PDF, Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
-- `npm run test:accuracy`: the 6 red checks are fixed (2026-12-03) and 38 hold. It still exits 1 on 14 "below target" lines of the gold cases (the employer-registration and MoCRA lines read on a newer address than the case names; Paris's two EU deforestation facts missing), so it is not in CI yet. Clear those, then add it.
+- `npm run test:accuracy` meets every target (2026-12-03) and runs in the nightly walk with `test:registry`. It is still not in CI: it reads nothing from the web, so it can join the app job.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
 - Every country works; about 140 are not verified (docs/WORLD.md). Widening the walk now also means: take a country
   from the unclaimed four steps to its own forms, each read at its office (company, tax, the local licence, food), and
   a country's work or visitor visa from the research job to a verified route. One a run, the ones customers open in
   first (docs/growth/MARKETS.md). Also open: a bare Latin city abroad isn't read without its country.
-- Hong Kong, Macau, Shenzhen and Shanghai (in the walk since 2026-12-03), what the plans there still leave out:
-  Hong Kong's plan has one food licence, the restaurant licence, for every food business (a takeaway counter needs a
-  food factory licence and a bakery a bakery licence: both sentences are in the licence library, neither is in the
-  plan), and no liquor licence. Macau's plan is three steps (company, Form M/1, the food and beverage licence);
-  not read: the Social Security Fund's employer registration, signage, the registration system's fee for a small food
-  place, the licence's term. None of the four has a renewal rule read for its food licence beyond the mainland's five
-  years. Other cities abroad still can't start an account from the first screen: only these four are read.
+- Hong Kong, Macau, Shenzhen, Shanghai and Wuhan, what the plans there still leave out (2026-12-03): Hong Kong's
+  food factory licence for a place that only sells to take away is named in the restaurant licence's row, not as its
+  own row (ask at sign-up whether customers eat in); Macau's registration-system fee and its licence's term; a
+  renewal rule for any of the food licences beyond the mainland's five years; fees for Hong Kong's incorporation and
+  business registration (the licence library quotes them, the plan doesn't carry them). Governments with no domain
+  namespace of their own (Iceland's utl.is, Liechtenstein's llv.li, Andorra's govern.ad, Kazakhstan's egov.kz): add
+  each host to the agency registry from a page that is already official, so research there can be saved.
 - Renewal rules that can't be dated from the approval (San José's business tax, Irvine's business license, a Texas
   assumed name, a $40 renewal with no date): Odelia now asks for the date printed on the licence.
 
 ## Waiting on the founder
 
+- Stripe, before the first license is sold: there is no active live price with lookup key
+  `placetta_license_on_approval` ($149.00, one time, USD). Until it exists a new license is quoted by the team and
+  nothing is charged (`src/pricing.ts` `SIMPLE_PRICE_ENV`; the billing health check has logged it daily). The store
+  plan ($1,788 a year, $179 a month), the $999 complex license, the $99 renewal and the $49 pack all exist and match.
+- Stripe, the name on a customer's card statement is "JIMMY L" and the account's business name is "Faramir"
+  (faramir.xyz). A customer who sees that next to $1,788 may dispute it. Set the statement descriptor and public
+  business name to Placetta in the Stripe dashboard.
+- Nothing has been filed or paid in production yet: no filing, no worker run and no Stripe event on record. One real
+  store plan checkout, refunded after, proves the webhook; docs/FIRST-REAL-FILING.md proves the worker.
 - Online filing: 34 of the 88 licences in the ten plans go through agency portals. The worker is written and passes
   its nightly dry run; turning it on is docs/FIRST-REAL-FILING.md, steps 1 and 2.
 - Texas SOSPortal: the Secretary of State's new site (2026-12-03) and the portal's entry page both open
@@ -64,6 +78,123 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-04 (founder: incorporation in every state and company type, government documents from the inbox, business
+  checking accounts): the inbox sweep (`integrations/inbox_docs.ts`: government senders signed by their own domain,
+  documents only, two years back, deduplicated), every other kind of company in 30 states with 67 quoted fees
+  (`src/forms/entityKinds.ts`), and the business account through Stripe's Financial Accounts, off until Stripe approves
+  the platform (`supabase/functions/bank`). Fixed on the way: the mailbox reader garbled 8-bit mail (LESSONS).
+- 2026-12-04 (founder: "ok make it work autonomous end to end"): visa applications. Six portal playbooks (BJ, LR, MW,
+  MZ, SS, TD) and copies of their pages; the dry run now acts as the applicant in the live view and each run reaches
+  its receipt, sent once, with only the applicant's sign-in, passport number, declaration and fee handed back.
+  Fixed on the way: the passport guard in French and other languages, a passport's dates no longer read as its number
+  or a card's expiry, declarations kept for the applicant (`Playbook.applicant`), "Save and continue" and
+  "Précédent" in the harness, the mock server's charset, and selfFileScope no longer switching on a notReady form by
+  the word "portal". Limits: the copies are written from guides, not recorded; each stays notReady until its own id is
+  listed, and its first live filing is watched.
+- 2026-12-04 (founder: "make everything 9.5", records): Odelia reads a connected calendar (`read_calendar`, the
+  integrations function's `calendar_list`, supabase/functions/integrations/calendar.ts). Checked by `deno test
+  supabase/functions/integrations/calendar_test.ts` (Google and Outlook replies read, all-day ends, ranges) and
+  `npm run test:agent` ("read_calendar": a week read, an event with instructions set aside). Limits: no production
+  workspace has a calendar connected, so it hasn't been read live.
+- 2026-12-04 (founder: "make it so odelia can use the store tools herself without the customer needing to touch"):
+  the Stores flow's eight tools are Odelia's too (`src/storeAgent.ts`; `plan_stores`, `check_stores`, `store_checks`,
+  `where_we_stand`, `answer_questionnaire`, `value_report`, `share_status_link`, `share_with_headquarters`). A tap in
+  Store tools hands the job to her; Open is the screen. Where you stand names each place's next step with Hand to
+  Odelia. Checked by `npm run test:agent` ("the store tools, by Odelia": what each store holds read from its records,
+  renewals planned once, Ask me first, a Never rule, a viewer, an address from a file) and `npm run test:extreme`
+  (section 11). Limits: sharing still waits for an owner's tap in the app, by design; a store the registry can't place
+  is said, not planned.
+- 2026-12-04 (founder: "make each action in updates super easy to resolve ... annoy the user as little as infrequent
+  as possible"): the morning's notice about what waits on the owner. It was two notices a day, each keyed by the
+  date; now one per set of things, reminders on days 3, 10 and 24 then every 30 (`src/notice.ts`,
+  `npm run test:notice`). Updates shows the things themselves with Approve, Approve both, Always approve, Skip and
+  Read it. Monday's line is silent when nothing is due. The morning email follows the same notices, and its button
+  opens Updates in the owner's workspace ("Open Updates"), where each thing has its one tap; with only good news it
+  opens the app (`deno test supabase/functions/monitor`, "the morning email takes them straight to where each thing
+  is answered"). Limits: rows already written stay in the database and are folded in the app, not deleted (deleting
+  the 46 old ones waits on the founder).
+- 2026-12-04 (founder: "make it 9.5 for both like anthropic and openai", Updates and the phone): on a touch screen a
+  message that passed every check is swiped right to approve and left to set aside (copied from Duet), with Undo where
+  it was for 8 seconds; an approval in its undo window leaves "waiting on you" and counts down at the top; the list
+  reads by day. `npm run test:touch`.
+- 2026-12-04 (founder: "make odelia capable of filling every type of document ... drafting anything ... pulling up any
+  document"): the owner's own PDF form, Word file or Excel sheet is filled where each label is into a copy beside it
+  (`fill_document`, src/docFill.ts), any document is pulled up by a word (`find_documents`), and Odelia writes
+  spreadsheets (`draft_sheet`). A fillable document has its own button in Documents. `npm run test:docfill`,
+  `npm run test:agent` ("fill_document, find_documents"). Limits: a flat PDF is said, not typed over; calendar,
+  vendor payments and payroll come only from a connected app.
+- 2026-12-04, later: run on the 101 agency forms in `public/forms`, a quarter of the boxes had only a code for a name
+  (every box on an IRS form). Now each box comes with its id and page, a box named by code alone gets the label printed
+  beside it (read by the model off a copy with the boxes numbered), values go in by box id, a label two boxes share is
+  never guessed, a long form lists 150 at a time, and a locked PDF is said to be locked. `npm run test:docfill` runs
+  every real form; `npm run test:agent` ("fill_document on PDF forms").
+- 2026-12-04, later (founder: "make each possible"): a PDF with no boxes (a print to PDF, a scan) is filled by writing
+  on the page: the model reads where each blank is off a copy with a grid of points drawn over it, each value is written
+  at its spot, and the filled copy goes back once to check each landed on its blank (one moved if not). Calendars,
+  payroll, vendor payments and bank lines exported as .ics, .csv or .xlsx are read and added up by code
+  (`read_records`, src/records.ts), account and Social Security numbers to their last four. The production probe fills
+  an IRS SS-4 on the live model every night (`fill-own-form`). Locked PDFs stay locked (LESSONS.md).
+  `npm run test:docfill`, `npm run test:records`, `npm run test:agent`.
+### 2026-12-04: where Odelia's steps go, from 30 days of production runs
+
+Read from `agent_runs` (25 task runs, 13 watch runs): a task takes 3.25 model rounds on average, each about 5.5
+seconds; the tools answer in milliseconds; the median task is done in 24.6 seconds and its first words arrive at 13.8.
+Refused calls were the waste: `update_store` 9 of 9 (it could not move a store outside the US), `set_plan` twice on
+"Missing title", `add_store` once on "Macau" (fixed the day before, when Macau joined the library).
+
+Fixed: `update_store` takes a country and `move_store` applies it; `set_plan` keeps the job's title on an update.
+
+Open:
+- First words at 13.8 seconds. The first round is tool calls with no text; the instant lane answers only lookups and
+  status questions. Done the same day for the app's composer: a typed "I want an H-1B" or "renew my seller's permit"
+  takes the pick's path (`typedStart`, src/start.ts), and the form is on screen in about 0.14 seconds in the sample.
+  The server run takes the same lane since the same day (src/serverRun.ts, after the instant lane), so the line starts
+  as fast by WhatsApp, text or email, on a channel that may prepare an application. A typed trademark joined it the
+  same night, only when the mark is plain (quoted, capitalized, or the business's own name) and no other country is
+  named: the USPTO form opens as the words alone, the goods left for the owner, and the reply says what it assumed.
+  "A trademark for coffee", a logo or "in China" still goes to the model (`npm run test:start`, 19 trademark lines).
+- Two official sites were refused as "not an official agency site": inpi.fr (France's patent and trademark office) and
+  providencia.cl (a Chilean municipality). Each needs its agency's page read and the domain added with that source,
+  not from memory. inpi.fr fixed the same night: France's trademark registration is in the library (`fr-trademark`,
+  quoted from INPI's own page with its fees and the representative rule), and inpi.fr joined the registry from the
+  French administration's page that names INPI and links to it (entreprendre.service-public.gouv.fr, R60529).
+  providencia.cl is still open.
+- Each round waited 1 to 4 s for its save (the workspace, the tool log, the run's state) before the next model call:
+  about a fifth of a filing run in the traces. Fixed the same night: the save runs alongside the next call and lands
+  before its answer is acted on (docs/LESSONS.md; `npm run test:agent`, "A round's save runs alongside").
+- `prepare_application` then `fill_fields` is two rounds on most filings. The second round carries estimates and
+  answers from documents; what the records answer is already filled by the first. Narrowed the same night:
+  `prepare_application` and `fill_fields` take `request_approval` (src/oneRound.ts), so the last fill puts a complete
+  filing up for approval in its own call, through `request_filing_approval`'s checks and the owner's controls (it wraps
+  the gated tools; on the server the channel's rules are passed in). A plan of four filings went from five model
+  rounds to four in `npm run test:agent` ("One round"). Where `find_official_forms` lists a form's lines (three forms
+  or fewer), prepare, fill and the request are one call. Still open: a whole plan lists line counts, not lines, so
+  prepare and fill stay two rounds there.
+
+- 2026-12-03, later (founder: "go on"): the ten foreign pages that had been reworded were read again and re-quoted
+  (France's EORI page moved off the customs home page; Italy, Spain, the Netherlands, Saudi Arabia, Gothenburg,
+  Ireland and Japan reworded a sentence). The read log has no sentence missing for the first time since 2026-12-01,
+  and `test:accuracy` meets every target (world recall back to 100%). `test:registry` and `test:accuracy` now run in
+  the nightly walk, so the next reworded page opens the issue instead of waiting to be found.
+- 2026-12-03 (founder: "check and ensure everything works so my sales can start selling"): the buyer's path walked
+  on the live site (home, pricing, sign-in page: 200, no console error, no sideways scroll at 375 and 1280) and in the
+  preview build at 375, 768 and 1280 (sign-up, plan, Home, the EIN approval card with its $149 line, Plans, Start,
+  Billing). Production read, never written: no 5xx from any function in 24 hours, 485 cron runs with 0 failed, Stripe
+  charges and payouts on, the webhook on with the right events. Fixed: Odelia's chat failing after a cut-off turn,
+  the sales playbook's prices, `test:accuracy` (world recall still 93.3%, below) and `test:registry`
+  (docs/LESSONS.md, 2026-12-03). Found and left for the founder (Waiting on the founder): no live Stripe price for
+  the $149 license, the card statement name, no real filing or payment yet. Not done: ten foreign pages reworded
+  since their read (France EORI, Italy IVA and INPS, Spain social security, Netherlands BV and payroll tax, Saudi
+  Balady, building and civil defence, Gothenburg alcohol, Ireland PAYE, Japan's NTA notice): their rows abstain and
+  name the office, which is why world recall is 93.3%. `scripts/qa-walk.mjs` has steps written for screens that have
+  since changed (the More menu, the tour, the plans sheet on Approve); it isn't in CI and needs bringing up to date.
+- 2026-12-03 (founder: "keep checking do each well"): the five places re-walked (all pass), then read row by row
+  against the agencies' pages, every drawer opened in a browser (38 sign-ups), and the research job's rules tried on
+  real government sites. Six things fixed (docs/LESSONS.md, 2026-12-03, late): Hong Kong's bakery and liquor licences,
+  whom Macau's food licence covers, whom the mainland fire check covers, the drawer saying Odelia files what she
+  doesn't, "bar" as alcohol, and governments' own domain namespaces. Not done: a live research case (no model or
+  web research here), Hong Kong's food factory licence as its own row (the plan can't tell a takeaway counter from a
+  cafe), official hosts for governments with no namespace (Iceland, Liechtenstein, Andorra).
 - 2026-12-03 (founder: "build an ai agent ... adjacent industries ... only metric is purchases"): Odelia finds
   customers. The flow: `find_customers` (who meets this business's buyer first, ordered by what has sold), search and
   open each business's own page, `save_leads` (a business, the fact, its page), `draft_message` with `lead_id` (waits
@@ -114,3 +245,83 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - 2026-12-03: first walk. 69 of 69 licences Odelia can take reached the decision. Fixed: applications abroad given US
   lines; San José's build-out permit address refused by her own check; no renewal watch when the agency's rule can't
   be dated (she asks for the date on the licence).
+- 2026-12-03: asking Odelia from a page. Every button that handed her work (and the dock's composer) opened the chat, on a
+  phone by leaving the page. Now she answers on the page you asked from, in a card over its composer
+  (src/OdeliaHere.tsx); the chat opens only from its own link or "Open in chat", and still keeps the whole thread.
+  fit-check's sign-in brought up to today's onboarding (age check, yes-or-no questions, Go to my plan), which had
+  been skipping every signed-in state; test:crash opens the chat first, since that is what it tests.
+- 2026-12-03: what Odelia needs from the owner. She wrote it as a paragraph ("What I need from you: ...") that the owner
+  answered by typing. Now her ask_owner tool (src/live.ts) puts each item up as a field under her answer
+  (src/AskFields.tsx): text, Yes or No, a pick, a date, a number, or an upload onto the application's checklist item;
+  one button sends every answer as one message. Never an ID number; outside the app (text, call, email) she asks in
+  words. The sample agent asks the same way and puts the answers on the form. fit-check: odelia-asks.
+- 2026-12-03: asks, the fallback. A reply that lists what she needs in its words ("What I need from you:" and a list)
+  instead of calling ask_owner now shows that list as fields too (src/askParse.ts), taken out of the text so it shows
+  once; never an ID number. test:asks runs on her real replies from the test account. Two real-model eval cases
+  (asks-1-fields, asks-2-fields-zh) grade that she uses ask_owner and writes no list; they wait on a model key in the
+  repository's secrets (the Eval workflow skips every run without one).
+- 2026-12-03: three asks from the founder. The Find page's "What you get" list lost the rule over each item. A visa
+  started from Home is for Work or for Travel (the library's visitor routes, with the trip's own lines and papers).
+  Every dropdown is Placetta's own picker (src/Picker.tsx), not the operating system's menu: the house menu in glass,
+  a check on the chosen row, a search line when there are more than 8 choices, a sheet on a phone. fit-check:
+  visa-travel, picker-open; a list inside the picker's phone sheet is the sheet's, like ⌘K's.
+- 2026-12-03: visas where Chinese travellers and companies go. Thirteen countries gained a visitor route read on their
+  own government's page (`src/visas/world.ts`): visa-free for Chinese ordinary passports in Thailand, Malaysia,
+  Uzbekistan, Serbia, Georgia, Belarus, Qatar and Türkiye (`only` CN), visa-free with an ETA in Sri Lanka, and the
+  e-VOA, e-Visa or visa on arrival in Indonesia, Vietnam, Cambodia and the Maldives. Visitor routes verified: 43 to 56.
+  Each sentence was found by proof-read's own reader before it went in. Two things the checks caught: "Georgia" alone
+  is the US state here, so the lessons property now asks for "the country of Georgia"; and Russia's route was dropped
+  because kremlin.ru answers only over http from here (docs/VISAS.md lists what was read and not added, and why).
+- 2026-12-04: the visa pass, second round. Work routes for the countries Chinese companies send staff to: Thailand,
+  Vietnam, Kazakhstan, Türkiye, Serbia, Saudi Arabia and Oman (`WORLD_WORK` in `src/visas/world.ts`). Visitor routes for
+  Egypt, Kenya, Tanzania, the Philippines, Nepal, Morocco, Oman and Armenia. Verified: work 50 to 57, visits 56 to 64,
+  71 countries with at least one. Every sentence found by proof-read's reader (53 in world.ts). The agent test's
+  "unverified" examples (Thailand, Vietnam, Kenya visits) are now verified, so it asks about Bolivia, Mongolia and a
+  visit to Peru instead.
+- 2026-12-04: the visa pass, third round. Visitor routes for Pakistan, Laos, Mongolia, Zambia, Fiji, Jordan, Azerbaijan,
+  Mauritius, Brunei, Seychelles and Nigeria; work routes for Uzbekistan and Cambodia. Verified: visits 64 to 75, work 57
+  to 59, 82 countries with at least one. 79 sentences in world.ts, all found by proof-read today. Azerbaijan's
+  migration service answered once in three reads; the nightly read keeps the last day seen, so one miss does not drop it.
+- 2026-12-04: fourth round. Rwanda, Uganda and Barbados visitor routes; visits 78, work 59, 85 countries with at least
+  one. The UAE (China on the visa-on-arrival list), Cuba and Bosnia (visa-free for Chinese ordinary passports) are stated
+  on pages this reader and WebFetch can't reach; docs/VISAS.md lists them so the next pass tries again.
+- 2026-12-04: Get a visa on a government portal. 14 online visa applications are forms now, each with the portal host
+  its government names (docs/VISAS.md). Picking one opens it with the name filled and the passport number left to the
+  applicant; Odelia's plan puts it up for approval. Each portal is notReady until a dry run walks it (the M5 rule for
+  portals whose inner pages weren't seen): I first marked them "portal" and the agent test's "forms abroad: only
+  notReady" caught it. Lesson logged: a country code that is also a US place ("LA") needs its currency.
+- 2026-12-04, overnight (visas, second pass): eleven more countries, every route from a sentence on the government's
+  own page and re-read nightly. Russia's unified e-visa (65 nationalities, read from its form's own list), Angola and
+  Mozambique (China visa-exempt), Mozambique's eVisa, Malawi, Iraq, Zimbabwe, Ghana, Bangladesh, Peru's tourist visa,
+  Taiwan's visa-exempt list, Lebanon's free visa at the border, and Myanmar's visa on arrival. Six of them became portal
+  forms (20 portals now): Russia, Mozambique, Malawi, Iraq, Zimbabwe, Bangladesh. A read of every portal's start page
+  found CAPTCHAs on Laos and Seychelles, now marked `captcha`, so a person passes them. Still notReady everywhere: no
+  portal's on-behalf rule is stated, and a dry run means typing an applicant's data into a live government form, which
+  waits for the founder and a real applicant. Not reachable from here: Kazakhstan's table (built in script), Korea,
+  Saudi Arabia, the UAE, Kyrgyzstan, Bahrain and Colombia (WebFetch needs an approval nobody was awake to give).
+- 2026-12-04, early morning (visa loop, batches every few minutes while the founder sleeps): the Bahamas, Vanuatu,
+  Ethiopia's business visa, Uruguay, Colombia (its online application now the 21st portal form), Panama and the
+  Dominican Republic, each from a sentence on the government's own page (102 countries with at least one route; 97 with
+  a visit route). Main went red at b5f800684 (three new document tools not in test:extreme); fixed in 964e2c0ea, with a
+  lesson. Paraguay, Albania, Costa Rica's visa PDF, Kazakhstan's table and El Salvador's list refused this reader or
+  are drawn in script.
+- 2026-12-04, morning (visa loop, continued): Timor-Leste, South Sudan, Belize, Cabo Verde, the Solomon Islands, Burundi,
+  Jamaica, Samoa, Trinidad and Tobago, Antigua and Barbuda and Eswatini. Six more portal forms (South Sudan, the
+  Solomon Islands, Burundi, Trinidad and Tobago, Antigua and Barbuda, Eswatini): 27 in all, each notReady until a dry
+  run. 113 countries with at least one route, 108 with a visit route. Botswana's and Namibia's government sites,
+  Sierra Leone's e-visa (script) and Cameroon's (walled) couldn't be read.
+- 2026-12-04, morning (visa loop, continued): Lesotho, Suriname, Liberia's online visa on arrival and Benin's e-Visa.
+  Liberia and Benin are portal forms (29 now, all notReady); Lesotho's portal notice went 404, so it stays a route.
+  Djibouti's e-visa is drawn in script, and Senegal's, Palau's and St Vincent's pages didn't answer this reader.
+- 2026-12-04, morning (visa loop, continued): Dominica, Guyana, Chad, Moldova, Burkina Faso, Bhutan and Turkmenistan,
+  each from the government's own page. Guyana, Chad, Moldova and Burkina Faso are portal forms (33 now, all notReady;
+  Moldova's has a CAPTCHA, so a person passes it). 124 countries with at least one route, 119 with a visit route.
+  Moldova's routes include the one most Chinese travellers will use: visa-free while holding a valid EU, Schengen, UK,
+  US or Canada visa. Refused or drawn in script: North Macedonia (Livewire), Albania (bot wall), Bolivia, Cameroon,
+  Togo, Gabon, Madagascar, São Tomé, Guatemala, Nicaragua, Bahrain, Kuwait's e-visa and most of the Pacific.
+- 2026-12-04, afternoon (visa end to end, founder: "make 9.5 test end to end for each"): `npm run test:visa-e2e`
+  (46,222 checks: every country, twelve passports, English and Chinese, every route picked from chat and from Home) and
+  `scripts/visa-live.mjs` (every portal's start page, nightly). Fixed what it found: Home's visa sheet showed work
+  countries only, so 65 travel countries couldn't be picked; "I'm a X citizen. ...?" and "我是X公民" weren't
+  understood for most countries; "Georgia" alone; a passport pick on Home; six CAPTCHAs on record; Trinidad and Tobago's
+  new host; Antigua's forward to a non-government host. Not reached: pages past each portal's start page.

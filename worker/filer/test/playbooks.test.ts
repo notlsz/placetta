@@ -5,7 +5,8 @@ import assert from "node:assert";
 import { DEST } from "../../../supabase/functions/file/destinations.ts";
 import type { PageState } from "../src/guards.ts";
 import { routeOf } from "../src/main.ts";
-import { finalOn, guideLines, navOn, navProblems, pageOutline, payOn, playbookFor, PLAYBOOKS } from "../src/playbooks.ts";
+import { finalOn, guideLines, navOn, navProblems, pageOutline, payOn, playbookFor, PLAYBOOKS, US_PLAYBOOKS } from "../src/playbooks.ts";
+import { VISA_PLAYBOOKS } from "../src/visaPlaybooks.ts";
 
 const onHost = (url: string, host: string) => { const h = new URL(url).hostname; return h === host || h.endsWith("." + host); };
 const state = (heading: string): PageState => ({ url: "https://x.gov/", title: heading, headings: [heading], controls: [], buttons: [], links: [], text: "", frames: [], markers: [] });
@@ -24,7 +25,9 @@ const SHARED_SIGN_IN = new Set(["www.tax.service.gov.uk"]);
 const TEACH_FIRST = new Set(["www.njportal.com", "services.abc.ca.gov"]);
 
 test("every portal three or more forms use has a playbook, and the state formation portals with written guides too", () => {
-  assert.equal(PLAYBOOKS.length, 15);
+  assert.equal(US_PLAYBOOKS.length, 15);
+  // the online visa portals, each from its own published steps (src/visaPlaybooks.ts): every one a portal form's host
+  for (const p of VISA_PLAYBOOKS) assert.ok(Object.keys(p.forms).every((id) => id.startsWith("visa-") && DEST[id]?.portal === p.host), `${p.host}: a visa portal form's own host`);
   assert.equal(new Set(PLAYBOOKS.map((p) => p.host)).size, PLAYBOOKS.length, "one playbook per portal");
   const count = new Map<string, number>();
   for (const d of Object.values(DEST)) if (d.portal) count.set(d.portal, (count.get(d.portal) ?? 0) + 1);

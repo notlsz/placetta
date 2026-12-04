@@ -13,6 +13,7 @@ export const QUIET_HEADS = new Set([
   "mailed",          // a letter went out (the filing's timeline says so)
   "done", "run",     // a job of Odelia's finished
   "weekdone",        // the week's list of what she did
+  "started",         // what she began on her own this morning (src/notice.ts): hers to carry, nothing for them to do
   "week",            // Monday's overview (every item in it that needs them is its own Update)
   "payment_ok",      // a payment went through
   "refund",          // money came back

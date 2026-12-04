@@ -29,6 +29,13 @@ jobs:
         id: qa
         run: npm run qa -- --sweep --mutate --fix
         continue-on-error: true
+      # the online visa portals (scripts/visa-live.mjs): each start page still answers on the government's own host, and
+      # a CAPTCHA that appears is on record. Read only: nothing is typed or submitted.
+      - name: Visa portals, read live
+        run: node scripts/visa-live.mjs --check
+        continue-on-error: true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: visa-live, path: scripts/eval/visa-live.json, retention-days: 30 }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with: { name: qa-findings, path: qa-findings.json, retention-days: 30 }
       - name: Draft pull request for the safe fixes

@@ -13,7 +13,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Browser, Page } from "playwright-core";
-import { confirmPattern, einFillOk, fieldFor, inertScriptLink, secretControl, isFinal, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, paymentControl, onPortal, optionFor, reviewMismatch, staffMay, stopBesidesCard, stopLinesFilled, type PageState } from "./guards.ts";
+import { APPLICANT_SIGNIN_MSG, confirmPattern, declarationLines, DECLARATION_MSG, einFillOk, passportDetail, fieldFor, inertScriptLink, secretControl, isFinal, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, paymentControl, onPortal, optionFor, reviewMismatch, staffMay, stopBesidesCard, stopLinesFilled, type PageState } from "./guards.ts";
 import { type Model, TOOLS } from "./model.ts";
 import { actionKey, answerTier, guardRefused, pageTier, summarize, tierOf, type Why } from "./cascade.ts";
 import type { CallCost } from "./llm.ts";
@@ -190,7 +190,7 @@ const STAFF_MS = 20 * 60_000;
 const STAFF_TRIES = 3;
 
 /** Hand-backs a person finishes on the page itself: once the page no longer needs them, Odelia carries on by herself. */
-const SELF_CLEARING = new Set(["captcha", "code", "identity", "account", "secret_number", "payment"]);
+const SELF_CLEARING = new Set(["captcha", "code", "identity", "account", "secret_number", "payment", "declaration"]);
 
 const log = (en: string, zh: string, kind = "info", ref?: string) => ({ en, zh, kind, ...(ref ? { ref } : {}) });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -416,8 +416,9 @@ export class Worker {
       const login = await store.login(f, host, route?.tenant);
       // No saved login on a site that needs one: Odelia makes the business's own account first, when she may
       // (makeAccount); a person's own identity, or a site nobody has checked, never gets one.
+      // An applicant's own portal (a visa) is never gated here: they sign in themselves when its page asks (stopOf).
       let setup: AccountSetup | null = null;
-      if (!login && route && !route.noLogin && !teaching && store.accountBegin && !resumed) {
+      if (!login && route && !route.noLogin && !teaching && store.accountBegin && !resumed && !pb?.playbook.applicant) {
         const gate = await this.accountGate(f, host, route);
         if ("end" in gate) { await this.finish(f, gate.end); return gate.end; }
         setup = gate.setup;
@@ -726,7 +727,7 @@ export class Worker {
         return { ok: false, error: "Refused: that value isn't one of the approved values." };
       }
       // an ID line (SSN, ITIN, TIN) takes only the business's approved EIN, and only where the line says it takes one
-      if (control && secretControl(control) && !paymentControl(control) && !einFillOk(control, value, p)) {
+      if (control && secretControl(control) && !passportDetail(control) && !paymentControl(control) && !einFillOk(control, value, p)) {
         ctx.f = await this.c.store.step(ctx.f, log("Refused to type into a line for a person's ID number", "拒绝在个人证件号码栏中填写", "refused"));
         return { ok: false, error: "Refused: this line is for a person's ID number." };
       }
@@ -765,6 +766,10 @@ export class Worker {
       return { ok: true };
     }
     if (a.action === "check") {
+      if (ctx.pb?.playbook.applicant && a.on && control && declarationLines(st).includes(control)) {
+        ctx.f = await this.c.store.step(ctx.f, log("Didn't tick the applicant's declaration: only they make it", "未勾选申请人声明：只能由申请人本人勾选", "refused"));
+        return { end: await this.handBack(ctx, "declaration", DECLARATION_MSG) };
+      }
       // A site's terms, accepted for the business while Odelia makes its account: only when its agent authority covers
       // it, recorded (the page, its heading, when) before the box is ticked; otherwise the box is the owner's.
       if (ctx.account && a.on && control && termsControl(control) && !control.checked) {
@@ -1148,12 +1153,14 @@ export class Worker {
     if (reason === "payment") return moved && stop?.reason !== "payment" && !payOn(ctx.pb?.playbook, st);
     if (reason === "captcha") return stop?.reason !== "captcha" || await captchaAnswered(ctx.page);
     if (reason === "code" || reason === "secret_number") return stop?.reason !== reason || stopLinesFilled(reason, st, ctx.f.payload);
+    if (reason === "declaration") return moved || declarationLines(st).every((c) => c.checked);
     return moved && stop?.reason !== reason;
   }
   /** The stop the person just finished, on the same page: let it pass once what they did is there. */
   private async waived(ctx: Ctx, stop: { reason: string }, st: PageState): Promise<boolean> {
     if (!ctx.waive || ctx.waive.reason !== stop.reason || ctx.waive.at !== `${urlKey(st.url)}|${headingOf(st)}`) return false;
     if (stop.reason === "captcha") return await captchaAnswered(ctx.page);
+    if (stop.reason === "declaration") return declarationLines(st).every((c) => c.checked);
     return (stop.reason === "code" || stop.reason === "secret_number") && stopLinesFilled(stop.reason, st, ctx.f.payload);
   }
   private async takeBack(id: string): Promise<boolean> {
@@ -1166,7 +1173,12 @@ export class Worker {
   /** Why this page needs a person, while making the account too: the account page itself is the work, not a stop. */
   private stopOf(ctx: Ctx, st: PageState): Stop | null {
     const s = mustStop(st, ctx.f.payload);
-    return s && ctx.account && s.reason === "account" ? null : s;
+    if (s) return ctx.account && s.reason === "account" ? null : s;
+    if (!ctx.pb?.playbook.applicant) return null;
+    // the applicant's own account: they sign in themselves (Playbook.applicant; accountGate is skipped for them)
+    if (st.controls.some((c) => c.type === "password" && !c.value)) return { reason: "account", ...APPLICANT_SIGNIN_MSG };
+    // an applicant's own declaration, not yet ticked: theirs to make
+    return declarationLines(st).some((c) => !c.checked) ? { reason: "declaration", ...DECLARATION_MSG } : null;
   }
 
   /** Before anything opens: whose account the site's is. A person's own identity is handed back with the reason; a site

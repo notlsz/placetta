@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { isFirstRun } from "./firstRun";
+import { isFirstRun } from "./firstRun.ts";
 import { createPortal } from "react-dom";
 import { speakTag } from "./langs";
 import { VoiceBeam, useMicrophone } from "voice-glow";
@@ -202,7 +202,7 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
           <span className="c-bot" aria-hidden="true"><LiveBot size={dock ? 34 : 30} busy={busy} task={busy && live ? live.state : undefined} gaze={[2.8, 0]} /></span>
           <input ref={attach} type="file" multiple hidden onChange={e => { const f = Array.from(e.target.files ?? []); e.target.value = ""; if (f.length) upload("", "", f); }} />
           <label htmlFor={"ask-" + variant} className="sr">{t("askPh")}</label>
-          <textarea id={"ask-" + variant} ref={ta} rows={1} value={draft} placeholder={slash.plan ? (lang === "zh" ? "要做什么？她先写计划" : "What's the job? She plans it first") : narrow ? t("askPhShort") : t("askPh")} onChange={e => setDraft(e.target.value)}
+          <textarea id={"ask-" + variant} ref={ta} rows={1} enterKeyHint="send" value={draft} placeholder={slash.plan ? (lang === "zh" ? "要做什么？她先写计划" : "What's the job? She plans it first") : narrow ? t("askPhShort") : t("askPh")} onChange={e => setDraft(e.target.value)}
             {...slash.inputProps} onKeyDown={e => { if (slash.onKey(e)) return; if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} />
           {slash.toggle(busy)}
           {cloud && <TalkButton />}

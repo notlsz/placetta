@@ -7,6 +7,7 @@
    First read 2026-12-01. United States routes quote the regulations (8 CFR, on ecfr.gov), since USCIS's and the State
    Department's own pages refuse automated readers and could not be re-read nightly. */
 import { B, type Bi } from "../bi";
+import { WORLD_VISAS, WORLD_WORK } from "./world";
 
 export type VisaProof = { quote: string; read: string };
 export type VisaRoute = {
@@ -482,6 +483,8 @@ export const VISAS: VisaRoute[] = [
     employer: B("The employer applies for the employment permit before the person starts work; hiring without one is not allowed unless the Act exempts the case.", "雇主须在该人士开始工作前申请许可；除法律另有规定外，未经许可不得聘雇。"),
     agency: B("Ministry of Labor, Taiwan (Employment Service Act, Article 43)", "台湾劳动部（《就业服务法》第 43 条）"), url: TW_ESA,
     proof: { quote: "is contingent upon obtaining an employment permit through the required application process", read: TW_ESA } },
+  ...WORLD_VISAS,
+  ...WORLD_WORK,
 ];
 
 export const ADVISER_RULES: AdviserRule[] = [

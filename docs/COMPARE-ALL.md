@@ -701,3 +701,153 @@ Score, honestly: the method and the records 8.5 (it runs end to end in tests and
 kinds of business). Proven in use 2: no real business has found a lead with it, and no sale has been recorded. That
 number moves only with real use.
 
+### The first screen, against Grok Bot's (Dec 3, after the founder's phone screenshot)
+
+Their page, read whole on Dec 3 (grokbot.com goes to grok.com/product/bot; about 1,500 words, twelve sections): a
+label ("Grok Bot"), a line ("Your newest teammate"), a headline, one sentence, one filled button ("Download") and one
+outlined ("Get a demo"), then the product. The same filled button is in the header on every screen. Further down: the
+agent shown working in eight sections, three before-and-after numbers, a catalogue of ready Bots ("Start with a Bot
+that knows the job"), security in three lines, and a close with two ways to start.
+
+Ours had the same parts in the first screen and executed them badly on a phone (docs/LESSONS.md, same date).
+
+Copied this pass: one filled action that is the brightest thing on the screen (the box is a white field with a dark
+button, as their Download is the one solid button); their catalogue of ready starts, moved up into the first screen
+as three one-tap chips under the box, so a visitor gets a plan without typing. Kept: the video, the brand row, the
+partners section, every claim as written.
+
+Measured, both pages, eight sizes from 375x667 to 1920x1080: every hero line on the column's middle on phones, every
+row on one y, one left edge on desktop, the product visible under the brand row on every laptop, no sideways scroll.
+The phone page is 9,694px (it was 10,799): ready plans are rows (851px, from 1,547), commitments 933 (from 1,263),
+partners 1,092 (from 1,195).
+
+Score, first screen only, on a phone: execution 6 before, 9 now. Conversion is not scored: there is no measurement
+of visits to plans opened yet, and a number without one would be a guess. The events to read are `hero_ready_open`,
+`ready_plan_open` and the hero form's submit against visits.
+
+
+### Updates and the phone, against Duet and Dots (Dec 4)
+
+Theirs, read, not used: Techbytes on Duet
+([hands-on](https://techbytes.app/posts/claudes-duet-agent-is-a-little-neurotic-and-surprisingly-helpful/)) and
+MacStories on Dots ([first look](https://www.macstories.net/stories/openais-dots-a-first-look/)). Duet puts each
+suggestion on a card, accepted with a swipe right and dismissed with a swipe left, and opens the morning with agenda
+highlights before the cards; its reviewer's complaint was urgent alerts before 9 a.m. that misread a deadline. Dots asks
+for permission inside the task, which its reviewer said came without "annoying interruptions", and keeps a Recent
+Activity view. Neither article says how either can take a yes back.
+
+Copied: Duet's swipe, on a touch screen, for a message that passed every check (`src/Swipe.tsx`): right approves, left
+sets aside. Ours to add: the buttons stay, a mouse never swipes, a scroll stays a scroll, and both ways can be taken
+back (the approval waits 10 minutes in the undo window at the top; the skip shows Undo where it was). The list under it
+reads by day, as a phone's notifications and Claude's and ChatGPT's history do.
+
+The phone, checked as a phone for the first time (`scripts/phone-check.mjs`, docs/LESSONS.md): 16 fields that zoomed
+Safari into the page, 16 heights in vh, no manifest, a white status bar over a cream page, a grey flash on every tap,
+text that grew when the phone turned, 10.5px badges. All fixed; `npm run test:touch` keeps them fixed.
+
+| | Asks only when needed | Answered where it's read | Taken back | Phone | Proven in use |
+|---|---|---|---|---|---|
+| Placetta | 9.5 (one notice per set of things, reminders on days 3, 10, 24) | 9.5 (one tap or one swipe, from the email too) | 9.5 (both ways) | 9 (emulated, not yet on a real iPhone) | 2 |
+| Claude Duet | 6 (alerts before 9 a.m.) | 9.5 (swipe) | not said | 9 (a native app) | 5 |
+| OpenAI Dots | 8.5 | 8 (asks in the thread) | not said | 8 | 8 |
+
+What ours still lacks: a push to the lock screen (the app can now be kept on the home screen, but web push needs keys
+set as a secret) and the one check only a real iPhone gives (the keyboard over the box Odelia is asked in).
+
+### Store tools, where you stand, and every document, against Claude and ChatGPT (Dec 4, night)
+
+The founder: "make odelia capable of filling every type of document ... give users visualization of the status of their
+business in each location, city, country, worldwide ... make ui for store tools and ux 100x better like anthropic and
+openai, focus one thing per action".
+
+**Store tools.** A text menu of seven bare names, each opening differently (three panels pushed into the page, three
+side sheets, a dialog). Now one list as Claude's and ChatGPT's tools menus are (a plain icon, what it does, one line of
+what you get) and every tool in the same sheet with the way back at its top and its one action at its bottom. Share a
+status link went from a name field, six switches, four durations and a password to one field and one button.
+
+**Where you stand.** Each country and city the business is in, with its stores' states as one bar of solid parts and
+the same in words ("2 stores, both need you"); the map's markers take the same states. One store opens it; more take
+the map there. Nothing is a score: every part of a bar is a store.
+
+**Documents.** Odelia drafted Word files and filled the agencies' forms she knows box by box. Now she also fills the
+owner's own PDF form, Word file or Excel sheet where each label is (`fill_document`, src/docFill.ts), pulls up any
+document by a word (`find_documents`) and writes spreadsheets (`draft_sheet`). The original is never changed; a value
+that has no place is reported with why; a Social Security number is never written; a flat PDF is said, not typed over.
+Claude and ChatGPT read and write files in a chat; neither fills the owner's own PDF form in place and keeps the
+original beside it.
+
+| | Store tools | Where you stand | Filling documents |
+|---|---|---|---|
+| Before tonight | 5 (seven names, four ways to open) | 6 (a map and a count) | 6 (drafts and the agencies' forms only) |
+| Now | 9 (one list, one sheet, one action) | 8.5 (by country and city, the map in the same states) | 8.5 (PDF boxes, Word, Excel, any document found by a word) |
+| After the real forms | | | 9 (a box named f1_1 gets the label printed beside it, as Claude's PDF skill reads a form's pages; box ids; locked PDFs said) |
+
+Not done, and why: a flat PDF (a scan) is not typed over, since a guessed spot is worse than a blank; the calendar,
+vendor payments and payroll are read only from an app the owner connects (Google Calendar, QuickBooks, Square, Toast),
+and none is connected in a real workspace yet.
+
+### Make each possible: forms with no boxes, exported records, and the live model (Dec 4, later)
+
+The founder, on the list of what wasn't possible yet: "Make each possible idc".
+
+**A PDF with no boxes** (a print to PDF, a scan). As Claude's PDF skill does for a form without fields, the model looks
+at the pages: here it reads each blank's place off a grid drawn over a copy, each value is written there, and the
+filled copy goes back once to check where every value landed (one off its line is moved). On the Seattle business
+license form, read off the grid by Claude itself, every value sat on its line and every X in its box.
+
+**Exported records.** A calendar (.ics), payroll, vendor payments, invoices or bank lines (.csv, .xlsx) are read and
+added up by code (`read_records`): the totals are never a model's estimate, and account and Social Security numbers
+come back as their last four. Claude and ChatGPT read such files in a chat; here the sums are code and the numbers
+masked.
+
+**On the production model.** The probe's fill-own-form (an IRS SS-4, every box named f1_1) took four runs to pass: no
+labels when one reply was asked for 89 boxes; replies cut at their length limit; then 25 boxes a read with every whole
+label kept, and Odelia filled lines 1, 2, 4a and 4b right the first time, nothing else touched. Before the labels were
+read she guessed lines by order and got two wrong; now she is told never to.
+
+**Locked PDFs** stay locked: unlocking was refused as taking off the maker's protection (LESSONS.md).
+
+| | Filling documents | Records |
+|---|---|---|
+| Before | 9 (fillable PDFs, Word, Excel; flat and locked said, not filled) | 6 (a connected app only) |
+| Now | 9.5 (flat and scanned PDFs too, checked on the page; unnamed boxes read on the live model) | 8.5 (exports read and added up by code; a connected app still needs an owner to connect it) |
+
+### Odelia does the store tools herself (Dec 4, late)
+
+The founder: "make it so odelia can use the store tools herself without the customer needing to touch / make
+everything 9.5".
+
+**How they do it.** In Claude and in ChatGPT's agent, what a person can do on a screen is a tool the agent calls, and
+the screen stays for doing it by hand; reading runs on its own, while what changes something or goes to someone
+outside waits for the person (Claude's permission modes, ChatGPT's agent asking before it sends or buys). Sierra and
+Decagon draw the same line for their agents' actions. Copied as is.
+
+**Now.** Each of the eight tools on Stores is one of Odelia's, on the code the screen runs (src/storeAgent.ts):
+`plan_stores` (new stores from their addresses), `check_stores` (the stores running against what each city requires,
+read from the workspace's own records: current, renewing, expired, being filed, or not on file, never assumed),
+`store_checks`, `where_we_stand` (by country, city or US state), `answer_questionnaire`, `value_report`, and the two that
+share, `share_status_link` and `share_with_headquarters`, which put up one card an owner approves. Tapping a tool in
+Store tools hands it to her with the job in the owner's words; Open, at the row's end, is the screen. Where you stand
+says under each place the one thing it needs, with Hand to Odelia beside it (Review, for an approval, which is the
+owner's own tap). The sample answers each hand-off from the same code, so a visitor sees the real flow.
+
+The lines held: checking and planning are reads (a viewer may ask; no rule about changes stops them), adding stores
+or planning fixes are changes (held under Ask me first, stopped by a Never rule), and an address read from a file is
+never one she shares with on her own. The server's cap on tools per call (64) would have dropped five of them; it is
+now one constant the test reads (96).
+
+| | Store tools | Where you stand |
+|---|---|---|
+| Before | 9 (one list, one sheet, one action; the person did each) | 8.5 (by country and city, the map in the same states) |
+| Now | 9.5 (Odelia does each one; the screen is there to do it by hand; sharing waits for an owner) | 9.5 (country, then each US state with its cities, a state with one city named "San Jose, CA"; under each place the one thing it needs, handed to Odelia or, for an approval, opened where it waits) |
+
+Checked on the production model by the probe's `store-tools` (scripts/probe/run.ts): the stores checked with
+`check_stores`, the expired permit named, nothing added unasked, and a status link waiting on one card with no link made.
+What's left: a state row takes the map to the country, not the state (the map draws countries).
+
+**Records, the same night.** Odelia could add to a connected calendar but not read one. Now she reads it
+(`read_calendar`: Google Calendar or Outlook, the events between two days, with the scopes the connection already
+holds); each event is outside text through the same shield as an email, and one holding instructions aimed at an AI
+is set aside and logged. Records go from 8.5 to 9: exports and the calendar are read and added up by code; payroll
+and vendor payments still come from an export or the books and point-of-sale tools, and no real account has a
+calendar connected yet to read it live.

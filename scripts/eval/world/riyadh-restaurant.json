@@ -74,8 +74,8 @@
    "verified": true,
    "fee": null,
    "source": "https://momah.gov.sa/en/e-services/issuance-building-license",
-   "quote": "enables beneficiaries to commence construction work in compliance with applicable regulations, after fulfilling the requirements",
-   "read": "2026-10-27",
+   "quote": "enables beneficiaries to start construction works lawfully after the required engineering plans and documents have been completed and approved",
+   "read": "2026-12-03",
    "match": "\\bsa\\-building\\b",
    "agencyMatch": "The\\ municipality"
   },
@@ -88,8 +88,8 @@
    "verified": true,
    "fee": null,
    "source": "https://momah.gov.sa/en/e-services/issuing-commercial-license",
-   "quote": "allows users to commence commercial activities by issuing a Commercial License, along with a Safety Permit issued by the General Directorate of Civil Defense",
-   "read": "2026-10-27",
+   "quote": "start conducting business by obtaining a commercial activity license, together with a safety permit issued by the General Directorate of Civil Defense",
+   "read": "2026-12-03",
    "match": "\\bsa\\-balady\\b",
    "agencyMatch": "Ministry\\ of\\ Municipal\\ and\\ Rural\\ Affairs\\ and\\ Housing"
   },
@@ -102,8 +102,8 @@
    "verified": true,
    "fee": null,
    "source": "https://momah.gov.sa/en/e-services/issuing-commercial-license",
-   "quote": "along with a Safety Permit issued by the General Directorate of Civil Defense for all commercial activities",
-   "read": "2026-10-27",
+   "quote": "together with a safety permit issued by the General Directorate of Civil Defense, for all commercial activities",
+   "read": "2026-12-03",
    "match": "\\bsa\\-civil\\-defense\\b",
    "agencyMatch": "General\\ Directorate\\ of\\ Civil\\ Defense"
   },

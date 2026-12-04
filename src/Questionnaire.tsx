@@ -1,3 +1,4 @@
+import { Select } from "./ui";
 import { useMemo, useState } from "react";
 import { useApp } from "./ctx";
 import { SetSheet } from "./SetUI";
@@ -12,7 +13,7 @@ import "./trust.css";
 
 type Out = "en" | "zh" | "both";
 
-export function QuestionnaireSheet({ onClose, store: first }: { onClose: () => void; store?: string }) {
+export function QuestionnaireSheet({ onClose, onBack, store: first }: { onClose: () => void; onBack?: () => void; store?: string }) {
   const { ws, lang, b, ask, busy, say } = useApp();
   const zh = lang === "zh";
   const stores = ws.stores ?? [];
@@ -27,13 +28,15 @@ export function QuestionnaireSheet({ onClose, store: first }: { onClose: () => v
   const n = rows ? { done: rows.filter(r => r.state === "answered" || r.state === "confirm").length, open: rows.filter(r => r.state === "open").length } : null;
   const plain = () => (rows ?? []).map(r => `${r.n}. ${r.q}\n${word(r.answer) || (zh ? "（待回答）" : "(To answer)")}`).join("\n\n");
   return (
-    <SetSheet title={zh ? "回答合规问卷" : "Answer a questionnaire"} onClose={onClose} className="ts-body"
-      sub={zh ? "房东、加盟总部、保险公司问的合规问题，粘贴进来，按工作区记录逐条作答并注明来源。没有记录的留空，不会编造。"
-        : "Paste the compliance questions a landlord, franchisor or insurer sent. Each is answered from your records, with where it came from. Anything not on record is left open, never made up."}>
+    <SetSheet title={zh ? "回答合规问卷" : "Answer a questionnaire"} onClose={onClose} back={onBack} className="ts-body"
+      foot={<button type="button" className="pill ink" disabled={!qs.length} onClick={() => setRows(answerQuestionnaire(ws, qs, daysFromNow(0), store || undefined))}>
+        {qs.length ? (zh ? `回答 ${qs.length} 个问题` : `Answer ${qs.length} question${qs.length === 1 ? "" : "s"}`) : (zh ? "回答" : "Answer")}
+      </button>}
+      sub={zh ? "粘贴房东、加盟总部或保险公司发来的问题。每条回答都来自您的记录并注明来源，没有记录的留空。" : "Paste the questions a landlord, franchisor or insurer sent. Each answer comes from your records, with its source. Nothing is made up."}>
       <div className="q-in">
         {stores.length > 1 && (
           <label className="ts-field">{zh ? "回答哪家门店" : "For which store"}
-            <select value={store} onChange={e => { setStore(e.target.value); setRows(null); }}>{stores.map(s => <option key={s.id} value={s.id}>{b(s.name)}</option>)}</select>
+            <Select value={store} onChange={e => { setStore(e.target.value); setRows(null); }}>{stores.map(s => <option key={s.id} value={s.id}>{b(s.name)}</option>)}</Select>
           </label>
         )}
         <label className="ts-field">{zh ? "问题（每行一个，或带编号）" : "Questions (one a line, or numbered)"}
@@ -41,9 +44,6 @@ export function QuestionnaireSheet({ onClose, store: first }: { onClose: () => v
             placeholder={zh ? "1. 贵店的卫生许可证是否有效？何时到期？\n2. 是否持有酒牌？\n3. 过去三年是否有违规记录？" : "1. Is your health permit current, and when does it expire?\n2. Do you hold a liquor license?\n3. Any violations in the past three years?"} />
         </label>
         <div className="ts-acts">
-          <button type="button" className="pill ink sm" disabled={!qs.length} onClick={() => setRows(answerQuestionnaire(ws, qs, daysFromNow(0), store || undefined))}>
-            {qs.length ? (zh ? `回答 ${qs.length} 个问题` : `Answer ${qs.length} question${qs.length === 1 ? "" : "s"}`) : (zh ? "回答" : "Answer")}
-          </button>
           <div className="ck-filter" role="group" aria-label={zh ? "回答语言" : "Answer language"}>
             {(["en", "zh", "both"] as Out[]).map(k => <button key={k} type="button" aria-pressed={out === k} onClick={() => setOut(k)}>{k === "en" ? "English" : k === "zh" ? "中文" : "EN + 中文"}</button>)}
           </div>
