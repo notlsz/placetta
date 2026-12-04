@@ -100,7 +100,7 @@ the department's pages are drawn by script.
 ## Online visa applications on the government's portal (2026-12-04)
 
 The founder asked for visas Odelia files for any country's citizen. Where a country takes the application on an
-online portal, the application is now the portal's own form (`src/forms/visaPortals.ts`, 29 portals), with a
+online portal, the application is now the portal's own form (`src/forms/visaPortals.ts`, 30 portals), with a
 destination for each (`supabase/functions/file/dest/visas.ts`) whose host the government's own page names:
 Vietnam, Indonesia (e-VOA), Cambodia, Türkiye, Egypt, Kenya (eTA), Sri Lanka (ETA), the Philippines, Laos, Pakistan,
 Tanzania, Uganda, Seychelles and India; then Russia (unified e-visa), Mozambique, Malawi, Iraq, Zimbabwe and Bangladesh (its online form, printed for the
@@ -134,7 +134,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 112 countries
+## Short visits verified: 114 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -176,6 +176,8 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Suriname (2026-12-04, overnight loop) | A visa or tourist card through the government's e-visa app (run by VFS Global, so not a portal form here), and the Entry Fee of USD 50 or EUR 50 for those liable, payable in the app or on arrival | gov.sr (the foreign ministry's announcements) |
 | Liberia (2026-12-04, overnight loop) | Visa on arrival applied for online, USD 102.5 non-refundable, approval valid three months, sticker at Roberts International Airport; only for travellers from countries with no Liberian embassy (a portal form here). St Vincent's government visa pages didn't answer this reader | visaonarrival.lis.gov.lr |
 | Benin (2026-12-04, overnight loop) | e-Visa, 50 EUR for 30 days single entry when applied for yourself (75 multiple, 100 for 90 days), one to 96 hours; the portal is run and hosted by the Ministry of the Interior, so it is a portal form here. Djibouti's e-visa (script-built), Senegal's lists and Palau's immigration page couldn't be read | evisa.bj |
+| Dominica (2026-12-04, overnight loop) | Visa-free: six months for the US, several EU states, Commonwealth and CARICOM members; three months for China, Japan, South Korea and others; any bona fide tourist with a return ticket up to 21 days | dominica.gov.dm |
+| Guyana (2026-12-04, overnight loop) | Visitor visa applied for online with the Ministry of Home Affairs' Immigration Support Services (a portal form here); who needs it isn't on that page | eservices.iss.gov.gy |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not

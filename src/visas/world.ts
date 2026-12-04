@@ -71,6 +71,11 @@ const LR_VOA = "https://visaonarrival.lis.gov.lr/";
 const BJ_EVISA = "https://evisa.bj/";
 const BJ_FEES = "https://evisa.bj/articles/les-couts-des-visas-dentree-au-benin/8c948600-ca08-443e-bac9-33aae6583b54";
 const BJ_FAQ = "https://evisa.bj/foire-aux-questions";
+const DM_VISA = "https://dominica.gov.dm/services/passports-and-travel-documents-non-nationals/do-i-need-a-visa-to-enter-into-dominica";
+const DM_6 = ["AT", "BG", "CY", "CZ", "EE", "FI", "HU", "LV", "LT", "PL", "RO", "SK", "SI", "US"];
+const DM_3 = ["AR", "BE", "CR", "DK", "FR", "DE", "GR", "IE", "IL", "IT", "JP", "LU", "MT", "MX", "NL", "NO", "CN", "PT", "KR", "ES", "SR", "SE", "GB", "VE"];
+const GY_VISITOR = "https://eservices.iss.gov.gy/visitor-visa";
+const GY_ISS = "https://eservices.iss.gov.gy/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -598,6 +603,22 @@ export const WORLD_VISAS: VisaRoute[] = [
     proof: { quote: "Plateforme officielle de demande de visa pour le Bénin", read: BJ_EVISA },
     fee: { amount: 50, currency: "EUR", note: B("30 days, single entry, applied for yourself; 75 EUR for 30 days multiple entry, 100 EUR for 90 days multiple entry (as the portal's fee notice lists them).", "30 天单次入境（自行申请）；30 天多次入境 75 欧元，90 天多次入境 100 欧元（以门户网站收费公告为准）。"), proof: { quote: "e-Visa-30 jours - Entrée Simple : 50 EURO", read: BJ_FEES } },
     more: [more("Processing takes from one hour to 96 hours.", "办理时间为 1 至 96 小时。", "Le traitement peut durer une heure à 96heures", BJ_FAQ)] }),
+  visit({ id: "dm-visa-free", country: "DM", short: "Visa-free (3 or 6 months)", name: ["Visa-free entry to Dominica", "免签入境多米尼克"],
+    who: ["Nationals of the countries Dominica's government lists: up to six months for the US, several EU states, Commonwealth and CARICOM members; up to three months for China, Japan, South Korea and others.", "多米尼克政府名单所列国家的公民：美国、多个欧盟国家、英联邦和加共体成员国最长 6 个月；中国、日本、韩国等最长 3 个月。"],
+    employer: ["Work needs a permit. Commonwealth and CARICOM members are on the six-month list too, though not named one by one here.", "工作须办理许可。英联邦和加共体成员国也在 6 个月名单内，此处未逐一列出。"],
+    agency: ["Government of the Commonwealth of Dominica", "多米尼克政府"], url: DM_VISA,
+    only: { nationals: [...DM_6, ...DM_3], text: B("Nationals of the countries named on Dominica's visa-exempt lists.", "多米尼克免签名单所列国家的公民。") },
+    proof: { quote: "Persons from the following countries wishing to enter into the Commonwealth of Dominica for a period not exceeding three months", read: DM_VISA },
+    more: [more("China is on the three-month list.", "中国在 3 个月名单内。", "Norway People's Republic of China Portugal South Korea", DM_VISA),
+      more("Commonwealth and CARICOM members: six months.", "英联邦和加共体成员国：6 个月。", "Countries in the Commonwealth of Nations ( Member States of the Commonwealth ) CARICOM member states", DM_VISA),
+      more("Any bona fide tourist with a return ticket may be admitted for up to 21 days.", "持返程机票的真实游客可获准停留最长 21 天。", "Any in-transit passenger or bona fide tourist who is in possession of a return ticket and satisfies the Immigration Officer that he/she does not intend to remain in the State for a period exceeding twenty-one days.", DM_VISA)] }),
+  visit({ id: "gy-visitor-visa", country: "GY", short: "Visitor visa, applied for online", name: ["Guyana visitor visa (online)", "圭亚那访客签证（在线申请）"],
+    who: ["A visitor whose nationality needs a visa for Guyana.", "国籍需要签证才能入境圭亚那的访客。"],
+    employer: ["Applied for online with Immigration Support Services (Ministry of Home Affairs), with scans of the passport, a photo, a birth certificate and a letter requesting a visa on arrival.", "通过内政部移民支持服务在线申请，需上传护照、照片、出生证明扫描件及落地签证申请函。"],
+    agency: ["Immigration Support Services, Ministry of Home Affairs, Guyana", "圭亚那内政部移民支持服务"], url: GY_VISITOR,
+    proof: { quote: "Before filling out this application, gather and be prepared to upload a scanned version of the following documents to facilitate the smooth processing of your Visa Application", read: GY_VISITOR },
+    more: [more("A letter requesting a visa on arrival is mandatory.", "须提交落地签证申请函。", "Letter requesting visa on arrival (mandatory)", GY_VISITOR),
+      more("Run by the Ministry of Home Affairs.", "由内政部运营。", "© Immigration Support Services | Ministry of Home Affairs", GY_ISS)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
