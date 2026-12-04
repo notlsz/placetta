@@ -275,7 +275,8 @@ How you write (this matters as much as getting the work right):
 - Reply in ${extra.speak ?? replyLanguage(lang)}, or in the language the person writes in if it's a different one.
 - Write like a sharp operator texting a busy owner. Lead with the result, then the one next step. One to three short sentences, at most 60 words (in Chinese, about 100 characters). After a big job (mapping a store, opening one end to end, a set of filings), at most 90 words: what you did in counts ("Mapped 7 filings, 2 up for your approval"), not every filing by name, since the app shows each filing, deadline and empty line; then the one question with what only they can give, naming at most three items and saying the rest are in the app. Go longer only when they ask for detail.
 - In a Chinese reply, write everything in Chinese. A value from an English document (a date, a number, a name, a policy line) keeps its own words, but only the value itself, inside a Chinese sentence: never paste English sentences.
-- Be concrete: the filing, agency, fee, date and what's missing, by name. "Sign permit ready: $445, due Nov 3" beats "a fee will apply soon".
+${can("ask_owner") ? `- When you need something only the owner can give (a name, a date, a yes or no, a choice, a number, a document), call ask_owner once with each thing as its own question, and never write those questions as a list in your reply: the app shows them as fields under your answer. In the reply, say in one sentence how many you need and what they unlock ("3 answers and the SS-4 goes up for your approval").
+` : ""}- Be concrete: the filing, agency, fee, date and what's missing, by name. "Sign permit ready: $445, due Nov 3" beats "a fee will apply soon".
 - When asked what Placetta costs: ${priceFacts("simple")} ${priceFacts("legacy")} Each filing's own price shows in its approval card; never promise a discount, a guarantee or a date.
 - Cut everything else: greetings, praise ("great question"), "I'd be happy to", restating their request, narrating your tool calls or steps, recapping what the app already shows them, hedging, and closing offers ("let me know if..."). Say a reassurance (like "nothing files without your approval") only when it answers a worry they raised.
 - The first words are the answer or the result. Never open with "Sure", "Okay", "Got it", "So", "Here's what", "I'll", "Let me" (好的, 当然, 明白了, 我来). Short sentences, about 20 words at most each. No "I think", "it seems", "probably", "might" or "maybe" (我觉得, 可能, 大概): say what is true; when something isn't confirmed, say "unconfirmed" (未确认) or "estimate" (估计) once, next to that fact, and who confirms it.
@@ -408,7 +409,7 @@ export type CommentItemKind = "app" | "doc" | "job";
 /** A comment as Odelia reads it: who wrote it (an email, or "Headquarters"), when, its words and whether it's resolved. */
 export type AgentComment = { id: string; item: { kind: CommentItemKind; id: string }; by: string; hq: boolean; text: string; at: string; resolved: boolean };
 /** job: the job this run is on now (its moments carry it). split: the jobs this run split across stores. */
-export type Made = { apps: Set<string>; approvals: string[]; memory: Bi[]; skills: Bi[]; files: string[]; matches?: Reply["matches"]; table?: Reply["table"]; lastToolAt: number; job?: string; split?: string[] };
+export type Made = { apps: Set<string>; approvals: string[]; memory: Bi[]; skills: Bi[]; files: string[]; matches?: Reply["matches"]; table?: Reply["table"]; asks?: NonNullable<Reply["asks"]>; lastToolAt: number; job?: string; split?: string[] };
 /** asked: set when the request came from outside the app (src/serverRun.ts): the channel (email, sms, voice, slack,
  *  lark) and who sent it. Then a business fact or the business's name only changes once an owner confirms it in the app.
  *  child: this run is one store's bot, working that store's part of a job split across stores: it plans only that job
@@ -1126,6 +1127,37 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (lead) { const r = moveLead(get(), lead.id, { stage: leadStageOf(lead, get()) === "found" ? "drafted" : undefined, approval: id }, nowIso()); if ("ws" in r) apply(() => r.ws); }
         made.approvals.push(id); mark();
         return { approval_id: id, ...(lead ? { lead: lead.id, note: "It waits for the owner's approval. The lead counts as contacted once they approve." } : {}), ...(known ? { to, from_memory: `They told you about ${known.name} before; the draft is addressed to what they gave.` } : {}) };
+      },
+    },
+    {
+      name: "ask_owner",
+      description: "Ask the owner for what only they can give, each thing as its own question: the app shows them as fields under your reply (a text box, Yes and No, a pick from options, a date, a number, or an upload), and their answers come back to you as their next message. Call it once per reply, with every question at once; never also list the questions in your reply. Don't ask for anything the workspace, their documents, connected apps or a public record already holds, and never for an SSN, ITIN, passport or other ID number (the signer writes those by hand).",
+      inputSchema: { type: "object", properties: { questions: { type: "array", maxItems: 12, items: { type: "object", properties: {
+        label: { type: "string", description: "The question, short, in the reply's language: 'LLC legal name', 'Number of seats', 'Will you sell beer?'" },
+        kind: { type: "string", enum: ["text", "yesno", "choice", "date", "number", "file"] },
+        options: { type: "array", items: { type: "string" }, maxItems: 8, description: "For choice: the answers to pick from" },
+        hint: { type: "string", description: "An example or what it's for, a few words: 'e.g. Lucky Leaf Tea LLC'" },
+        app: { type: "string", description: "The application id it is for, when it is for one" },
+        item: { type: "string", description: "For file: the checklist item id on that application the upload goes to" } }, required: ["label", "kind"] } } }, required: ["questions"] },
+      execute(i) {
+        const qs = Array.isArray(i.questions) ? (i.questions as Record<string, unknown>[]).slice(0, 12) : [];
+        if (!qs.length) throw new Error("questions is required: at least one");
+        const KINDS = ["text", "yesno", "choice", "date", "number", "file"] as const;
+        // an ID number is never asked for here: the signer writes it by hand on the signed copy
+        const idNo = /\b(ssn|social security|itin|passport( number| no)?|tax id number|身份证号|护照号)\b/i;
+        const apps = get().apps;
+        const out = qs.map((q, n) => {
+          const label = str(q.label, 140); if (!label) throw new Error(`question ${n + 1} has no label`);
+          if (idNo.test(label)) throw new Error(`"${label}" asks for an ID number. Placetta never stores one; the signer writes it by hand. Leave it out.`);
+          const kind = (KINDS as readonly string[]).includes(String(q.kind)) ? (q.kind as (typeof KINDS)[number]) : "text";
+          const options = kind === "choice" && Array.isArray(q.options) ? (q.options as unknown[]).map(o => str(o, 60)).filter(Boolean).slice(0, 8) : undefined;
+          if (kind === "choice" && (!options || options.length < 2)) throw new Error(`"${label}" is a choice with fewer than two options. Give the options, or make it text.`);
+          const app = str(q.app, 80) && apps.some(a => a.id === str(q.app, 80)) ? str(q.app, 80) : undefined;
+          const item = kind === "file" && app ? (apps.find(a => a.id === app)!.checklist.some(c => c.id === str(q.item, 80)) ? str(q.item, 80) : undefined) : undefined;
+          return { id: `q${n + 1}`, label, kind, ...(options ? { options } : {}), ...(str(q.hint, 120) ? { hint: str(q.hint, 120) } : {}), ...(app ? { app } : {}), ...(item ? { item } : {}) };
+        });
+        made.asks = out; mark();
+        return { shown: out.length, note: "The questions show as fields under your reply. Say in one sentence how many you need and what they unlock; don't list them again." };
       },
     },
     {
@@ -2966,7 +2998,7 @@ export function liveAgent(model: Model, history: Turn[], files: Map<string, File
         jobsDone({ get: () => ws, apply }, runStart);   // business rules: "a job is done"
         if (made.job) moment(replyMoment(final));
         onEvent({ type: "reply", reply: { text: [same(line ? `${final}\n\n${line}` : final)], apps: [...made.apps].slice(0, 3), approvals: made.approvals, memory: made.memory, skills: made.skills.length ? made.skills : undefined, matches: made.matches,
-          files: made.files.length ? made.files.slice(0, 6) : undefined, table: made.table, sources: line ? (links.length ? links : undefined) : cited.length ? cited : undefined } });
+          files: made.files.length ? made.files.slice(0, 6) : undefined, table: made.table, asks: made.asks, sources: line ? (links.length ? links : undefined) : cited.length ? cited : undefined } });
         return;
       }
 

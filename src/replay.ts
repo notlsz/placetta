@@ -48,6 +48,7 @@ const WORDS: Record<string, Bi> = {
   update_application: B("Updated an application", "更新申请"),
   request_filing_approval: B("Put a filing up for approval", "提交申报待您批准"),
   draft_message: B("Drafted a message for approval", "起草待批准的消息"),
+  ask_owner: B("Asked you for what only you can give", "请您提供只有您知道的信息"),
   add_deadline: B("Added a deadline", "添加截止日期"),
   edit_deadline: B("Changed a deadline", "修改截止日期"),
   remember: B("Saved a business fact", "保存企业资料"),
@@ -114,7 +115,7 @@ export function toolWords(name: string): Bi {
 const STATE: Record<string, OrbState> = {
   find_official_forms: "searching", plan_markets: "searching", network_lessons: "searching", memory_search: "searching", search_past_chats: "searching", city_records: "searching",
   check_progress: "searching", search_email: "searching", read_email: "searching", find_files: "searching", address_rules: "searching", inspection_guide: "searching", appeal_options: "searching", visa_options: "searching", license_rules: "searching", read_comments: "searching", connected_locations: "searching", company_profile: "searching", find_customers: "searching", save_leads: "composing", update_lead: "composing",
-  draft_message: "composing", draft_document: "composing", send_email: "composing", request_filing_approval: "composing",
+  ask_owner: "composing", draft_message: "composing", draft_document: "composing", send_email: "composing", request_filing_approval: "composing",
   set_plan: "weaving", split_job: "weaving", hand_off: "shaping", skill_save: "weaving", skill_read: "weaving",
   review_documents: "shaping", fill_fields: "shaping", prepare_application: "shaping",
 };

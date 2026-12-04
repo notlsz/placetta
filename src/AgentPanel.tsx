@@ -23,6 +23,7 @@ import { AskSheet } from "./AskPerson";
 import { AllowanceNote } from "./Allowance";
 import { UndoTurn } from "./UndoTurn";
 import { PlanGate } from "./PlanGate";
+import { AskFields } from "./AskFields";
 import { FilledCard, WithdrawnRow } from "./FilledForm";
 import { planApprovalId } from "./autonomy";
 import { shownPrompt } from "./internalPrompt";
@@ -360,6 +361,7 @@ export function TurnView({ m, last, latest, speaking, onSay, asked, onAskPerson,
         <div className="answer"><span className="ans-bot" aria-hidden="true"><AgentBot size={24} interactive={false} /></span>
           {r.text.map((p, i) => { const body = splitSources(b(p))[0]; return body ? <Prose key={i} text={body} cites={i === r.text.length - 1 ? r.sources : undefined} /> : null; })}
           {r.chain && <ol className="chain">{r.chain.map((c, i) => <li key={i}>{b(c)}</li>)}</ol>}
+          {r.asks && r.asks.length > 0 && <AskFields asks={r.asks} turn={m.id} />}
           {plan && <PlanCard job={plan} compact approve={planAp} />}
           {plan && <PlanGate job={plan} />}
           {filed.map(id => <FilingLive key={id} app={id} />)}
