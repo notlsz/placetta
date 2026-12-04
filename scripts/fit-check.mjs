@@ -517,7 +517,8 @@ function align(INDENT_OK) {
     if (bad.length) mark(el, "dropdown", bad.join(", "));
   }
   for (const m of document.querySelectorAll("[role=menu], [role=listbox]")) {
-    if (!shown(m) || m.closest(".cmdk, .modal")) continue;
+    // a list inside a sheet or dialog (⌘K, a modal, the dropdown's phone sheet) is that sheet's, not a floating menu
+    if (!shown(m) || m.closest(".cmdk, .modal, .pk-sheet")) continue;
     const s = css(m), r = R(m), bad = [];
     if (s.borderTopLeftRadius !== "16px") bad.push(`radius ${s.borderTopLeftRadius}`);
     if (s.paddingTop !== "6px" || s.paddingLeft !== "6px") bad.push(`padding ${s.paddingTop} ${s.paddingLeft}`);
@@ -647,6 +648,9 @@ const STATES = [
   // an ask from a page is answered on that page, in the card over its composer (src/OdeliaHere.tsx, Dec 3): working, then answered
   { name: "odelia-here-working", go: async p => { await open(p, "permits"); const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false; await box.fill("What's due this week?"); await box.press("Enter"); await p.waitForTimeout(400); return true; } },
   { name: "odelia-here", go: async p => { await open(p, "permits"); const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false; await box.fill("What's due this week?"); await box.press("Enter"); await p.locator(".here-done").waitFor({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(400); return true; } },
+  // a visa from Home: the sheet, Work or Travel (Dec 3), and Placetta's own dropdown open on its countries (src/Picker.tsx)
+  { name: "visa-travel", go: async p => { await open(p, ""); const v = p.getByRole("button", { name: /Get a visa|办签证/ }).first(); if (!(await v.count())) return false; await v.click(); await p.waitForTimeout(500); const t = p.getByRole("button", { name: /^(Travel|出行)$/ }).first(); if (await t.count()) await t.click(); await p.waitForTimeout(400); return true; } },
+  { name: "picker-open", go: async p => { await open(p, ""); const v = p.getByRole("button", { name: /Get a visa|办签证/ }).first(); if (!(await v.count())) return false; await v.click(); await p.waitForTimeout(500); const f = p.locator(".sel.pk").first(); if (!(await f.count())) return false; await f.click(); await p.waitForTimeout(400); return (await p.locator(".pk-pop").count()) > 0; } },
   // what she needs from you, as fields under her answer (src/AskFields.tsx): a fill that still needs the owner
   { name: "odelia-asks", go: async p => {
     await open(p, "permits");

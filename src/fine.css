@@ -90,7 +90,8 @@ html:not([lang^="zh"]) .hq-tot dd { font-family: var(--serif); font-size: 40px; 
 /* Find licenses: what you get is three short columns under one fine line each, the numeral in the serif; no tiles,
    no circles behind the numbers */
 .fd-empty { gap: 28px; max-width: none; }
-.fd-empty li { padding: 16px 0 0; border-radius: 0; background: none; box-shadow: inset 0 1px 0 var(--line); }
+/* no rule over each item (founder, Dec 3: "no horizontal line"): the serif number leads it */
+.fd-empty li { padding: 0; border-radius: 0; background: none; box-shadow: none; }
 .fd-empty span { display: block; width: auto; height: auto; border-radius: 0; background: none; font-size: 22px; line-height: 26px; color: var(--ink3); }
 html:not([lang^="zh"]) .fd-empty span { font-family: var(--serif); }
 .matcher { box-shadow: 0 0 0 1px rgba(var(--e), .12), 0 14px 34px -22px rgba(var(--e), .28); }
@@ -276,7 +277,12 @@ div.wm-places > button[aria-pressed="true"] em { color: var(--ink3); }
 .page.permits .files.grid > .file .fmeta > b { grid-column: 1 / -1; font-weight: 500; }
 .page.permits .files.grid > .file .fmeta > .fapp { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink3); }
 .page.permits .files.grid > .file .ftile { width: 36px; height: 36px; border-radius: 0; background: none; box-shadow: none; font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--ink3); }
-@media (max-width: 640px) { .page.permits .files.grid > .file .fmeta { display: flex; } }
+@media (max-width: 640px) { .page.permits .files.grid > .file .fmeta { display: flex; align-items: stretch; } }
+/* the kind is a word here: the page shape the file card draws elsewhere (src/styles.css .ftile) is left out */
+.page.permits .files.grid > .file .ftile { clip-path: none; padding-bottom: 0; align-items: center; }
+.page.permits .files.grid > .file .ftile::before, .page.permits .files.grid > .file .ftile::after { display: none; }
+/* files still on their way sit above the shelves, a shelf's gap apart */
+.page.permits .files.grid + .shelves { margin-top: 22px; }
 /* Documents, 2026-12-03. A file's own buttons (rename, comments, sign) sit in one group, so a third never pushes the
    download onto a second row. Renaming happens where the name stands: the box takes the name's place and its line, and
    the extension stays outside it. A file on its way shows at once, with a thin line that moves while it goes; one that

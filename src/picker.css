@@ -1,0 +1,59 @@
+/* Placetta's own dropdown (src/Picker.tsx, Dec 3). The field is the shared .sel field (the chevron, the 12px radius,
+   the hairline ring); its list is the house menu (16px radius, 6px inset, the lift shadow, rows of 38px with a 10px
+   radius and a check on the chosen one) in the same light glass as the composer's card. With more than 8 choices the
+   field becomes its own search line while open, the way Linear's and Vercel's pickers do. On a phone, a sheet from the
+   bottom with a title and rows a thumb can hit. No dots, no lines between rows. */
+.sel.pk { display: inline-flex; align-items: center; justify-content: flex-start; text-align: left; }
+.sel.pk > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sel.pk .pk-ph { color: var(--ink3); }
+.sel.pk.open, .sel.pk:focus-visible { box-shadow: 0 0 0 1.5px var(--blue), 0 0 0 4px rgba(115, 153, 198, .2); }
+.sel.pk:disabled { opacity: .5; cursor: default; }
+/* the field as a search line while its list is open */
+.sel.pk.pk-field { padding: 0; cursor: text; }
+.sel.pk .pk-q { box-sizing: border-box; width: 100%; height: 100%; padding: 0 34px 0 inherit; padding-left: 12px; border: 0; background: none; font: inherit; color: var(--ink); outline: none; }
+.sel.pk.lg .pk-q { padding-left: 14px; }
+.sel.pk .pk-q::placeholder { color: var(--ink3); }
+/* a field inside a form's label fills the row; a sheet's fields sit at sign-in height, with the text field beside them */
+:is(.ts-field, .ts-form, .q-in, .rep-in, .st-field, .spend-b, .onb-f, .lr-bar) .sel.pk { display: flex; width: 100%; }
+.st-field .sel.pk, .onb-f .sel.pk { height: 46px; padding-left: 14px; font-size: 15px; }
+.st-field .sel.pk.pk-field, .onb-f .sel.pk.pk-field { padding-left: 0; }
+.st-field .sel.pk .pk-q, .onb-f .sel.pk .pk-q { padding-left: 14px; }
+.st-field input[type="text"] { height: 46px; font-size: 15px; }
+
+/* the list: the house menu, in glass */
+.pk-pop, .pk-sheet {
+  box-sizing: border-box; margin: 0; padding: 6px; list-style: none; border-radius: 16px;
+  background: rgba(255, 255, 255, .95); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: var(--lift); font: 400 14px/1.3 var(--sans); color: var(--ink);
+}
+html[lang^="zh"] :is(.pk-pop, .pk-sheet) { font-family: var(--zh); }
+:root[data-theme="dark"] :is(.pk-pop, .pk-sheet) { background: rgba(30, 36, 46, .95); }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .pk-pop, .pk-sheet { background: var(--card); } }
+.pk-pop { position: fixed; z-index: 1000; overflow-y: auto; overscroll-behavior: contain; outline: none; animation: pk-in .14s cubic-bezier(.2, .8, .2, 1); }
+@keyframes pk-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+:is(.pk-pop, .pk-list) li[role="option"] { margin: 0 0 2px; cursor: pointer; }
+:is(.pk-pop, .pk-list) .pk-row { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; border-radius: 10px; }
+:is(.pk-pop, .pk-list) .menu-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(.pk-pop, .pk-list) li.hi .pk-row { background: var(--mist); }
+:is(.pk-pop, .pk-list) li.on .pk-row { font-weight: 500; }
+:is(.pk-pop, .pk-list) li.off { opacity: .4; cursor: default; }
+:is(.pk-pop, .pk-list) .menu-check { flex: none; width: 14px; height: 14px; color: var(--blue-ink); visibility: hidden; }
+:is(.pk-pop, .pk-list) li.on .menu-check { visibility: visible; }
+.pk-group { padding: 10px 10px 4px; font-size: 12px; font-weight: 540; color: var(--ink2); }
+.pk-group:first-child { padding-top: 4px; }
+.pk-none { padding: 10px; color: var(--ink2); }
+@media (prefers-reduced-motion: reduce) { .pk-pop, .pk-sheet, .pk-scrim { animation: none; } }
+
+/* a phone: a sheet from the bottom, a title, a search line, rows a thumb can hit */
+.pk-scrim { position: fixed; inset: 0; z-index: 999; background: rgba(20, 20, 19, .28); animation: pk-fade .18s ease; }
+@keyframes pk-fade { from { opacity: 0; } }
+.pk-sheet { position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-height: 72vh; padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px)); border-radius: 22px 22px 0 0; animation: pk-up .22s cubic-bezier(.2, .8, .2, 1); }
+@keyframes pk-up { from { transform: translateY(24px); opacity: 0; } }
+.pk-head { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 0 0 8px; }
+.pk-head b { font-size: 16px; font-weight: 600; }
+.pk-head button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 12px; background: none; color: var(--ink2); cursor: pointer; }
+.pk-head button svg { width: 16px; height: 16px; }
+.pk-search { box-sizing: border-box; flex: none; width: 100%; height: 44px; margin: 0 0 6px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--mist); font: inherit; font-size: 16px; color: var(--ink); outline: none; }
+.pk-search:focus { box-shadow: 0 0 0 1.5px var(--blue); }
+.pk-list { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; outline: none; }
+.pk-list .pk-row { min-height: 48px; font-size: 16px; }

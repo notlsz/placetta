@@ -9,7 +9,8 @@ import type { Approval, Application, Deadline, Doc, Fact, FactGroup, Level, Lice
 import { bytes, daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, fmtMonth, fmtStamp, money, nowIso } from "./time";
 import { ideas as ideasOf } from "./ideas";
 import { IdeasList } from "./Ideas";
-import { FileCard, Footer, I, Modal, Pill, StatusChip, feeText, feeTotal } from "./ui";
+import { catalog, catalogChoices, groupDocs, type CatalogBy } from "./docGroups";
+import { FileCard, Footer, I, Menu, Modal, Pill, StatusChip, feeText, feeTotal } from "./ui";
 import { isOpeningMilestone, withOpenings, workspaceEstimate, type Evidence } from "./smart";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
 import { choices } from "./expedite";
@@ -887,7 +888,7 @@ export function Permits({ tab: asked }: { tab: PermitsTab }) {
   const tabs = [
     { id: "todo", label: zh ? "全部执照" : "All licenses", count: all.length },
     ...(review ? [{ id: "review", label: zh ? "按门店" : "By store" }] : []),
-    { id: "documents", label: t("nav_docs"), count: ws.docs.length }, { id: "deadlines", label: zh ? "日期" : "Dates", count: soon },
+    { id: "documents", label: t("nav_docs"), count: groupDocs(ws.docs).length }, { id: "deadlines", label: zh ? "日期" : "Dates", count: soon },
   ];
   const short = tab === "documents" ? (zh ? "您上传的、快哉准备的、机构发回的文件。" : "What you uploaded, what Placetta prepared, what agencies sent.")
     : tab === "deadlines" ? (zh ? "每个重要日期，按先后排列。" : "Every date that matters, in order.")
@@ -979,11 +980,18 @@ function PermitTable({ rows: list, empty, who }: { rows: Application[]; empty: s
 
 /* -------------------------------- documents -------------------------------- */
 
+/** How Documents is sorted, remembered in this browser (a convenience: it starts by purpose without it). */
+const SHELF_KEY = "placetta.docs.by";
+const savedShelf = (): CatalogBy => { try { const v = localStorage.getItem(SHELF_KEY); return v === "agency" || v === "store" || v === "none" ? v : "purpose"; } catch { return "purpose"; } };
+const SHELF_BY: Record<CatalogBy, { en: string; zh: string }> = {
+  purpose: { en: "What it's for", zh: "按用途" }, agency: { en: "Agency", zh: "按机构" }, store: { en: "Store", zh: "按门店" }, none: { en: "Newest first", zh: "按时间" },
+};
+
 /** The Documents tab of Permits. */
 /** A file of the business's own, with its name open to change: tap the pencil, type a name in any language, Enter or
  *  a tap elsewhere saves it, Escape leaves it (the way Drive and Dropbox rename). The extension stands outside the box,
  *  so it can't be typed away. What Odelia prepared and what an agency sent keep their names. */
-function DocCard({ d }: { d: Doc }) {
+function DocCard({ d, older }: { d: Doc; older?: Doc[] }) {
   const { lang, renameDoc } = useApp();
   const zh = lang === "zh";
   const [edit, setEdit] = useState(false);
@@ -1000,7 +1008,7 @@ function DocCard({ d }: { d: Doc }) {
     if (ok) setEdit(false);
   };
   return (
-    <FileCard d={d}
+    <FileCard d={d} older={older}
       name={edit ? (
         <form className="frename" onSubmit={e => { e.preventDefault(); void save(); }}>
           <input autoFocus value={v} disabled={saving} maxLength={200} enterKeyHint="done" autoComplete="off" spellCheck={false}
@@ -1030,20 +1038,34 @@ function SendingCard({ s }: { s: Sending }) {
           : <span><em>{bytes(s.size)}</em><em>{s.state === "sent" ? (zh ? "已上传" : "Uploaded") : (zh ? "正在上传" : "Uploading")}</em></span>}
         {!failed && <i className="up-bar" aria-hidden="true" />}
       </span>
-      {failed && s.again !== false ? <button type="button" className="pill quiet sm" onClick={() => retryUpload(s.id)}>{zh ? "重试" : "Try again"}</button> : <span />}
-      {failed ? <button type="button" className="fdl" aria-label={zh ? `移除 ${s.name}` : `Remove ${s.name}`} onClick={() => dropUpload(s.id)}><I.x /></button> : <span />}
+      {/* the card's third column, as on every file (src/styles.css .file) */}
+      <span className="fbtns">
+        {failed && s.again !== false && <button type="button" className="pill quiet sm" onClick={() => retryUpload(s.id)}>{zh ? "重试" : "Try again"}</button>}
+        {failed && <button type="button" className="fdl" aria-label={zh ? `移除 ${s.name}` : `Remove ${s.name}`} onClick={() => dropUpload(s.id)}><I.x /></button>}
+      </span>
     </div>
   );
 }
 
+/** The Documents tab of Permits: every document once (its earlier versions behind it), on shelves by what it's for, its
+ *  agency or its store (src/docGroups.ts), with nobody sorting them. Files are added by Upload, a drop anywhere on the tab
+ *  or a paste, each with its own card while it goes. */
 export function Documents() {
   const { t, b, ws, upload, busy, ask, mode, sending, lang } = useApp();
+  const zh = lang === "zh";
   const [f, setF] = useState<"all" | "you" | "agent" | "agency">("all");
+  const [by0, setBy] = useState<CatalogBy>(savedShelf);
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const zh = lang === "zh";
-  const docs = ws.docs.filter(d => f === "all" || d.by === f);
+  // one entry per document: a filled form's earlier versions sit in its version history, not beside it (src/docGroups.ts)
+  const all = groupDocs(ws.docs);
+  const docs = all.filter(g => f === "all" || g.head.by === f);
+  const choices = catalogChoices(all, ws.apps, ws.stores);
+  const by = choices.includes(by0) ? by0 : "purpose";
+  const shelves = catalog(docs, by, ws.apps, ws.stores);
+  const pickBy = (v: CatalogBy) => { setBy(v); try { localStorage.setItem(SHELF_KEY, v); } catch { /* remembered for this visit only */ } };
   const chips: { k: typeof f; l: Key }[] = [{ k: "all", l: "f_all" }, { k: "you", l: "f_you" }, { k: "agent", l: "f_agent" }, { k: "agency", l: "f_agency" }];
+  const card = ({ head: d, older }: (typeof docs)[number]) => <DocCard key={d.id} d={d} older={older} />;
   const add = (fs: File[]) => { if (fs.length) { setF(x => (x === "agent" || x === "agency" ? "all" : x)); upload("", "", fs); } };
   // a screenshot or a file copied anywhere pastes straight in (never over a box someone is typing in)
   useEffect(() => {
@@ -1064,16 +1086,32 @@ export function Documents() {
       onDrop={e => { e.preventDefault(); setOver(false); add(Array.from(e.dataTransfer.files)); }}>
       <div className="tab-bar">
         <div className="seg" role="group">
-          {chips.map(c => <button key={c.k} type="button" aria-pressed={f === c.k} onClick={() => setF(c.k)}>{t(c.l)}<span>{c.k === "all" ? ws.docs.length : ws.docs.filter(d => d.by === c.k).length}</span></button>)}
+          {chips.map(c => <button key={c.k} type="button" aria-pressed={f === c.k} onClick={() => setF(c.k)}>{t(c.l)}<span>{c.k === "all" ? all.length : all.filter(g => g.head.by === c.k).length}</span></button>)}
         </div>
         <div className="tab-act">
+          {all.length > 1 && (
+            <Menu kind="listbox" className="shelf-by" buttonClass="sel shelf-by-b" label={zh ? "文件分组方式" : "Group documents by"}
+              buttonLabel={(zh ? "分组：" : "Group by: ") + (zh ? SHELF_BY[by].zh : SHELF_BY[by].en)}
+              button={<><span className="shelf-by-k">{zh ? "分组" : "Group"}</span><span>{zh ? SHELF_BY[by].zh : SHELF_BY[by].en}</span></>}
+              items={choices.map(c => ({ key: c, label: zh ? SHELF_BY[c].zh : SHELF_BY[c].en, picked: c === by, onPick: () => pickBy(c) }))} />
+          )}
           {mode !== "demo" && ws.docs.some(d => d.by !== "agent") && <Pill kind="quiet" disabled={busy} onClick={() => ask(b(B("Review my documents: list each license, permit and certificate with its number and expiry, and set up renewal reminders.", "审阅我的文件：列出每项执照、许可和证书的编号与到期日，并设置续期提醒。")))}>{b(B("Review with Placetta", "让快哉审阅"))}</Pill>}
           <button type="button" className="pill ink" onClick={() => input.current?.click()}><I.upload />{t("upload")}</button>
           <input ref={input} type="file" multiple hidden onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; add(fs); }} />
         </div>
       </div>
-      {docs.length + going.length ? <div className="files grid">{going.map(s => <SendingCard key={s.id} s={s} />)}{docs.map(d => <DocCard key={d.id} d={d} />)}</div>
-        : <p className="quiet tab-empty">{f === "all" || f === "you" ? (zh ? "还没有文件。点“上传”，或把文件拖到这里。任何语言的文件名都可以。" : "No files yet. Tap Upload, or drop files here. A file's name can be in any language.") : t("empty")}</p>}
+      {!docs.length && !going.length ? <p className="quiet tab-empty">{f === "all" || f === "you" ? (zh ? "还没有文件。点“上传”，或把文件拖到这里。任何语言的文件名都可以。" : "No files yet. Tap Upload, or drop files here. A file's name can be in any language.") : t("empty")}</p>
+        : <>
+          {going.length > 0 && <div className="files grid">{going.map(s => <SendingCard key={s.id} s={s} />)}</div>}
+          {!docs.length ? null
+            : by === "none" ? <div className="files grid">{docs.map(card)}</div>
+            : <div className="shelves">{shelves.map(s => (
+                <section key={s.key} className="shelf" aria-label={b(s.label)}>
+                  <h3 className="shelf-h">{b(s.label)}<em>{s.groups.length}</em></h3>
+                  <div className="files grid">{s.groups.map(card)}</div>
+                </section>
+              ))}</div>}
+        </>}
       {over && <p className="docs-over" aria-hidden="true">{zh ? "松开即可添加到文件" : "Drop to add to Documents"}</p>}
     </div>
   );
@@ -1428,7 +1466,7 @@ export function FindLicenses({ result, live }: { result: { what: string; where: 
           {([[B("Every license, city to federal", "每一项执照，从市级到联邦"), B("In the order the agencies need them, for that business at that address.", "按机构要求的顺序，针对该业务和地址。")],
             [B("The fee and the usual wait", "费用与通常的等待时间"), B("Taken from each agency's own published fees and processing times.", "取自各机构公布的费用与办理时间。")],
             [B("Where to file it", "在哪里提交"), B("A link to the agency's own page, and Odelia can add any of them to your applications.", "附机构官网链接，Odelia 可将任意一项加入您的申请。")]] as [Bi, Bi][]).map(([h, p], i) => (
-            <li key={i}><span>{i + 1}</span><b>{b(h)}</b><small>{b(p)}</small></li>
+            <li key={i}><span aria-hidden="true">{i + 1}</span><b>{b(h)}</b><small>{b(p)}</small></li>
           ))}
         </ol>
       )}

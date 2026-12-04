@@ -250,15 +250,8 @@ button.rv-need.big:focus-visible { outline: 2px solid var(--blue-ink); outline-o
 .cmt-btn:hover { background: var(--card); color: var(--ink); }
 .cmt-btn.has { color: var(--blue-ink); }
 .cmt-btn.lbl { height: 30px; }
-.file.has-extra { grid-template-columns: 44px minmax(0, 1fr) auto 36px; gap: 6px; }
-.file.has-extra .ftile { margin-right: 6px; }
-.file.has-extra .cmt-btn { min-width: 30px; padding: 0 5px; }
-/* a long note ("Filled form, current version") wraps rather than hides on a narrow card with the comment button */
-.file.has-extra .fmeta > span em { white-space: normal; min-width: 0; }
-.file.compact.has-extra { grid-template-columns: 36px minmax(0, 1fr) auto 32px; }
-/* the comment button takes room on each card: cards a little wider, so a card's details stay on one line */
-.files.grid:has(.file.has-extra) { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
-@media (max-width: 420px) { .files.grid:has(.file.has-extra) { grid-template-columns: minmax(0, 1fr); } }
+.file.has-extra .cmt-btn { height: 34px; min-width: 32px; padding: 0 6px; border-radius: 999px; }
+.file.has-extra .cmt-btn:hover { background: var(--mist); }
 /* the Comments tab makes six in a permit's drawer: tighter tabs on phones, so they wrap as little as they can */
 @media (max-width: 640px) { .sheet .seg.tabs button { padding: 7px 9px; } }
 

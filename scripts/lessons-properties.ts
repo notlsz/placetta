@@ -45,6 +45,8 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent } from "../src/forms/world";
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
+import { catalog, groupDocs, purposeOf, titleOf, versionOf, type CatalogBy } from "../src/docGroups";
+import type { Doc } from "../src/model";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
@@ -375,7 +377,8 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     visaRoutes({ to: "US", from, today: T }).some(x => x.route.id === "us-tn") === want || `TN for ${from} should be ${want}`);
   forEvery("visa: once a route's sentence is older than the proof window it is not named", VISA_COUNTRIES, c => visaRoutes({ to: c, today: "2031-01-01" }).length === 0 || `${c}: a route named on a reading years old`);
   forEvery("visa: a trip gets visitor routes only, work gets work routes only, and a country without one says so", [...new Set([...VISA_COUNTRIES, ...VISIT_COUNTRIES])], c => {
-    const n = visaCountryName(c).en.replace(/^the /, ""), trip = visaAnswer(`What visa does our buyer need for a business trip to ${n}?`, { today: T }), work = visaAnswer(`What work visa does an employee need in ${n}?`, { today: T });
+    // "Georgia" alone is the US state for these customers (src/visas/countries.ts), so the country is asked for by its full name
+    const n = c === "GE" ? "the country of Georgia" : visaCountryName(c).en.replace(/^the /, ""), trip = visaAnswer(`What visa does our buyer need for a business trip to ${n}?`, { today: T }), work = visaAnswer(`What work visa does an employee need in ${n}?`, { today: T });
     const kinds = (a: typeof trip) => (a?.routes ?? []).map(id => VISAS.find(v => v.id === id)!.kind);
     return (!!trip && trip.purpose === "visit" && trip.covered === VISIT_COUNTRIES.includes(c) && kinds(trip).every(k => k === "visit")
       && !!work && work.purpose === "work" && work.covered === VISA_COUNTRIES.includes(c) && kinds(work).every(k => k !== "visit")) || `${n}: a trip and a job got the wrong routes`; });
@@ -578,6 +581,43 @@ forEvery("library: every form has its title, agency and filing line in both lang
 forEvery("library: an official PDF is on https or is one of ours (2 known http ones)", FORMS.filter(f => f.pdf), f => (/^(https:\/\/|\/)/.test(f.pdf!) || HTTP_KNOWN.has(f.id)) || `${f.id}: ${f.pdf}`);
 forEvery("library: a form's lines have unique ids, and a pick-one line never lists a choice twice", FORMS.filter(f => f.fields?.length), f => { const ids = f.fields!.map(x => x.id); if (new Set(ids).size !== ids.length) return `${f.id}: line ${ids.find((x, i) => ids.indexOf(x) !== i)} twice`; const dup = f.fields!.find(x => x.options && new Set(x.options).size !== x.options.length); return !dup || `${f.id}.${dup.id}: a choice twice`; });
 
+// Documents: one entry per document, its earlier versions behind it (Dec 3, 2026: four copies of one SS-4 side by side).
+await forAll("documents: every file is shown once, a filled form under its newest version, and no form shows twice for one application", r => {
+  const n = int(r, 0, 14), docs: Doc[] = [];
+  for (let i = 0; i < n; i++) {
+    const form = pick(r, ["Form SS-4", "Form LLC-12", "DE 1", "none"]), app = pick(r, ["ein", "seller", "edd", undefined]);
+    const name = form === "none" ? pick(r, ["lease.pdf", "menu.pdf", "sign-drawing.pdf"]) : `${form}, filled, version ${int(r, 1, 6)}.pdf`;
+    docs.push({ id: `d${i}`, name, kind: "pdf", size: 1000, by: "agent", at: `2026-11-${String(int(r, 1, 28)).padStart(2, "0")}T00:00:00Z`, app, tag: { en: "x", zh: "x" } });
+  }
+  return docs;
+}, docs => {
+  const g = groupDocs(docs), seen = g.flatMap(x => [x.head, ...x.older]).map(d => d.id).sort();
+  if (seen.join() !== docs.map(d => d.id).sort().join()) return "a file is missing or shown twice";
+  const keys = g.filter(x => versionOf(x.head)).map(x => `${x.head.app}|${titleOf(x.head).toLowerCase()}`);
+  if (new Set(keys).size !== keys.length) return "one form shows twice for one application";
+  for (const x of g) {
+    const h = versionOf(x.head);
+    if (!h && x.older.length) return `${x.head.name} has versions but isn't a filled form`;
+    if (x.older.some(o => versionOf(o)!.n > h!.n || o.app !== x.head.app)) return `${x.head.name} isn't the newest version`;
+  }
+  return true;
+});
+forEvery("documents: a file's name reads as words, a filled form by its form", [["Form SS-4, filled, version 4.pdf", "ein", "Form SS-4"], ["sign-permit-application.pdf", undefined, "Sign permit application"], ["ein-confirmation-cp575.pdf", "ein", "EIN confirmation CP575"], ["My lease (signed).pdf", undefined, "My lease (signed)"], ["menu.pdf", undefined, "Menu"], ["iPhone scan.pdf", undefined, "iPhone scan"], ["Form SS-4, filled, version 2.pdf", undefined, "Form SS-4, filled, version 2"]] as const, ([name, app, want]) => titleOf({ name, app }) === want || `${name}: ${titleOf({ name, app })}`);
+
+forEvery("documents: on every shelving (purpose, agency, store, none) each document sits on exactly one shelf, and no shelf is empty", ["purpose", "agency", "store", "none"] as CatalogBy[], by => {
+  const g = groupDocs(SAMPLE.docs), shelves = catalog(g, by, SAMPLE.apps, SAMPLE.stores);
+  const ids = shelves.flatMap(s => s.groups.map(x => x.head.id)).sort();
+  if (ids.join() !== g.map(x => x.head.id).sort().join()) return `${by}: a document is missing or on two shelves`;
+  return !shelves.some(s => !s.groups.length) || `${by}: an empty shelf`;
+});
+forEvery("documents: what a sample document is for", [["d-ein", "company"], ["d-seller", "company"], ["d-btc", "company"], ["d-signapp", "building"], ["d-fh1", "food"], ["d-lease", "property"], ["d-art", "company"]] as const, ([id, want]) => {
+  const d = SAMPLE.docs.find(x => x.id === id)!, got = purposeOf(d, SAMPLE.apps.find(a => a.id === d.app)).key;
+  return got === want || `${d.name}: ${got}, not ${want}`;
+});
+forEvery("documents: an employer registration is about staff, the employer identification number is about the company", [["Employer registration (DE 1)", "California EDD", "people"], ["Employer Identification Number", "Internal Revenue Service", "company"], ["Liquor license", "California ABC", "alcohol"]] as const, ([name, agency, want]) => {
+  const got = purposeOf({ id: "x", name: "x.pdf", kind: "pdf", size: 1, by: "agent", at: "2026-12-01", app: "a", tag: { en: "", zh: "" } }, { name: { en: name, zh: name }, agency: { en: agency, zh: agency } } as never).key;
+  return got === want || `${name}: ${got}`;
+});
 // The sales playbook quotes the prices the code charges: it said $299 a new license for five weeks after the price became
 // $149 on the agency's decision (found 2026-12-03, before the first sales call). Every dollar amount it gives for a
 // license, the plan or the typical opening is one the code computes.

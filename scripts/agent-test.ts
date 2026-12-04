@@ -726,6 +726,14 @@ async function askOwner() {
   ok(!calls[1].ok && /ID number/.test(calls[1].out), "an SSN is never asked for");
   ok(!calls[2].ok && /fewer than two options/.test(calls[2].out), "a pick needs at least two options");
   ok(!calls[3].ok, "no questions is an error");
+
+  // a run that ends without words or asks: what the application still needs comes up as fields from the workspace,
+  // and the line points to them instead of listing them (src/askParse.ts asksFromApps, serverRun stateLine)
+  const ws2 = workspace({ apps: [app("a1", "needs", { checklist: [{ id: "c0", label: same("Lease"), state: "missing" }], fields: [{ id: "a", label: same("Business name"), value: "" }, { id: "b", label: same("Opening date"), value: "" }, { id: "s", label: same("Owner SSN"), value: "" }] })] });
+  const r2 = await agent({ ws: ws2, prompt: "Fill the health permit", script: [() => ask(["fill_fields", { app_id: "a1", values: {} }]), () => say(""), () => say(""), () => say("")] });
+  const asks2 = r2.reply?.asks as { label: string; kind: string; item?: string }[] | undefined;
+  eq(asks2?.map(q => `${q.label}:${q.kind}`), ["Business name:text", "Opening date:date", "Lease:file"], "no words: the empty lines and the missing document come up as fields, never the SSN line");
+  ok(/3 things from you, below/.test(r2.reply?.text.map(t => t.en).join(" ") ?? ""), "and the line points to them", r2.reply?.text);
 }
 
 async function writing() {
@@ -2142,8 +2150,8 @@ async function addresses() {
     const rv = await agent({
       ws: wsV, prompt: "We want to bring our head chef from China to the San Jose store, and a manager to a new shop in Brazil. What visas?",
       script: [
-        () => ask(["visa_options", { country: "San Jose, CA", nationality: "China" }], ["visa_options", { country: "Thailand" }], ["visa_options", { country: "London", nationality: "Canadian" }], ["visa_options", { country: "Tokyo", purpose: "visit" }], ["visa_options", { country: "Kenya", purpose: "visit" }], ["visa_options", { countries: ["Germany", "Japan", "Vietnam"] }]),
-        () => say("For San Jose I've listed the verified routes with their sources. Thailand's routes aren't verified yet; I can look them up on the government's own pages."),
+        () => ask(["visa_options", { country: "San Jose, CA", nationality: "China" }], ["visa_options", { country: "Bolivia" }], ["visa_options", { country: "London", nationality: "Canadian" }], ["visa_options", { country: "Tokyo", purpose: "visit" }], ["visa_options", { country: "Peru", purpose: "visit" }], ["visa_options", { countries: ["Germany", "Japan", "Mongolia"] }]),
+        () => say("For San Jose I've listed the verified routes with their sources. Bolivia's routes aren't verified yet; I can look them up on the government's own pages."),
       ],
     });
     const [us, br, gb, jpVisit, keVisit, batch] = callNamed(rv, "visa_options");
