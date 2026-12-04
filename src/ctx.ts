@@ -144,12 +144,20 @@ export type Ctx = {
   approve(id: string, sig?: Signed, risk?: import("./risk").RiskFlags): void | Promise<void>;
   /** Several filings that passed every check, approved together from one tap. */
   approveAll(ids: string[]): void;
-  upload(app: string, item: string, files?: File[]): void;
+  /** why "facts": the file was added for the business's facts, so Odelia is asked to read those from it. */
+  upload(app: string, item: string, files?: File[], why?: "facts"): void;
+  /** Files on their way to Documents and the ones that didn't get there (src/App.tsx sendAll). */
+  sending: Sending[];
+  retryUpload(id: string): void;
+  dropUpload(id: string): void;
+  /** Rename a file the business uploaded, in any language. Resolves true once the new name is saved. */
+  renameDoc(docId: string, name: string): Promise<boolean>;
   download(docId: string): void;
   downloadApp(appId: string): void;
   exportAudit(): void;
   editFields(app: string, values: Record<string, string>): void;
-  editFact(id: string, value: string): void;
+  /** source: where the value came from, shown beside the fact (a file's name); "You edited" when left out. */
+  editFact(id: string, value: string, source?: Bi): void;
   updateStore(id: string, f: (s: Store) => Store, log?: { action: Bi; object: Bi; detail?: Bi }): void;
   /** This person's memory (Settings, Memory), and a way to change it. */
   memory: MemoryBook | null;
@@ -173,3 +181,8 @@ export const useApp = () => { const c = useContext(AppCtx); if (!c) throw new Er
 /** A signature for one approval: drawn in the card, or the one the owner adopted once (adopted: its id, so each
  *  placement is recorded against it). */
 export type Signed = { png?: Uint8Array; name: string; title?: string; kind: "typed" | "drawn"; adopted?: string };
+
+/** A file between being picked and being stored. "sent" lasts only until the list of stored files is read again. */
+export type Sending = { id: string; name: string; size: number; state: "sending" | "sent" | "failed"; why?: Bi; file: File; app?: string; item?: string;
+  /** false when sending it again can't help (too large, a kind Placetta doesn't keep) */
+  again?: boolean };

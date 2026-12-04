@@ -1574,6 +1574,52 @@ free, so the urgent build queued behind sixty nobody looked at.
   earlier block cleared in 36 minutes. Read the status again within the hour before telling anyone to wait a day.
 - When a rule is broken a second time, stop restating it and make the thing it forbids cost nothing or fail a check.
 
+## 2026-12-03: The upload was fixed for one file, and the founder asked for the other 99 parts
+
+**What happened.** That afternoon's fix made one Chinese-named PDF upload and one PDF read. The founder's answer was
+"make the 2 work 100x better" and "allow rename any language too". He was right: I had fixed the two faults in his
+screenshots and left the two screens as they were. Reading them the way a person uses them turned up eight more:
+
+1. Several files were sent one after another inside one `try`. The first refusal dropped every file behind it, and
+   nothing said so.
+2. The storage bucket takes a list of kinds and 50 MB. The app knew neither, so a .zip or an .eml was sent, refused,
+   and answered with "try again", which could never work.
+3. A file the phone gave no type for (some Android pickers, AirDrop) was sent as nothing and refused.
+4. An iPhone photo arrived as HEIC, was stored, and nothing downstream could read it.
+5. Nothing showed while a file went. On a phone connection a 5 MB PDF looked like a dead button.
+6. Upload was greyed out whenever Odelia was working.
+7. Business facts read English shapes only (a name ending in LLC, a US street). A Chinese introduction of the
+   business read as "nothing new", and its whole text was poured into a two-line box.
+8. A file's name was the phone's ("IMG_4471.jpg") for good: nobody could rename one.
+
+And after a file landed, nothing happened until the person found a button and asked Odelia to read it.
+
+**Why.** I treated the screenshots as the task. A report of "it doesn't work" names the first wall the person hit,
+not the last one on the road. The fix has to be checked by walking the whole road as they would: several files, a
+wrong kind, no type, a photo, a slow line, another language, and then "now what does it do with my file?".
+
+**What it does now.** One place decides what happens to a picked file (`src/upload.ts`): the type it is stored as, why
+it can't be kept (said before anything is sent, on the file's own card), an iPhone photo as a JPEG where the browser
+can open it. Every file goes on its own, three at a time, with a card that shows it going and Try again when the line
+dropped. Documents takes a drop or a paste. A file the business uploaded can be renamed in any language: the
+database has one narrow door for it (`rename_document`), which changes the name and nothing else and leaves a line in
+the audit trail. Business facts reads lines by their labels in English and Chinese and any fact on the page by its own
+name, shows a file as its name with what it would change, and records the file as the fact's source. Odelia reads
+what was added without being asked, and `review_documents` gives her the facts a document states with their words.
+
+**Rules.**
+- A bug report is the first wall, not the task. After the fix, walk the screen as the person would with ten different
+  inputs (many files, a wrong kind, no type, a photo, a slow line, three scripts) before saying it works.
+- Any limit the server keeps (kinds, size, who may write), the app knows too, from one list, and says before sending.
+  `npm run test:documents` fails when the app's list of kinds and the bucket's differ.
+- A batch is never inside one `try`. Each item succeeds or fails by itself and says so on its own row.
+- "Try again" is only said when trying again can work.
+- A page that takes a file does something with it. When it can't, the next step is one tap on the same page.
+- A reader that knows one language is a bug in a product sold in two. Each reader has a case in each language the
+  app speaks (`npm run test:home`, "Business facts: a line that names what it holds").
+- A table users may not update gets a narrow function for the one thing they may change, with its own database test
+  (`supabase/tests/rename_document.sql`), never a wider grant.
+
 ## 2026-12-03 (late): "it works" in five places, checked row by row, was wrong in six ways
 
 **What happened.** The founder: "keep checking do each well". The walk and the browser sign-ups were green in Hong

@@ -47,8 +47,53 @@ function ownerName(text: string): Found | undefined {
   return undefined;
 }
 
+/* A line that names what it holds ("Legal name: Qingchuan Tea LLC", "公司名称：晴川茶业有限公司") is read by its label, in
+   English or Chinese, before anything is guessed from the shape of the words. The colon is ":" or the full-width "：";
+   a PDF often sets a label and its value apart by spaces instead, so two or more spaces after a known label count too.
+   Added 2026-12-03: until then the reader knew only English shapes (a name ending in LLC, a US street), so a Chinese
+   introduction of the business read as "nothing new". */
+const LABELS: [keyof Read, RegExp][] = [
+  ["legal", /(?:legal name|legal business name|registered name|company name|business name|entity name|公司名称|公司全称|企业名称|企业全称|法定名称|注册名称|商号|字号|公司名|企业名)/i],
+  ["owner", /(?:owner|founder|proprietor|legal representative|responsible party|负责人|法定代表人|法人代表|法人|创始人|经营者|店主|老板|联系人)/i],
+  ["address", /(?:storefront|store address|business address|registered address|address|门店地址|店铺地址|经营地址|经营场所|注册地址|公司地址|办公地址|通讯地址|联系地址|地址|地点)/i],
+  ["ein", /(?:EIN|FEIN|employer identification number|federal tax id|雇主识别号|联邦税号|税号)/i],
+  ["website", /(?:website|web site|web|homepage|网址|网站|官网|官方网站|主页)/i],
+  ["phone", /(?:phone|telephone|tel|mobile|cell|电话号码|联系电话|手机号码|手机号|手机|电话|联系方式|座机)/i],
+  ["email", /(?:e-?mail address|e-?mail|电子邮箱地址|电子邮箱|电子邮件|邮箱地址|邮件地址|邮箱|邮件)/i],
+];
+const VALUE_OK: Partial<Record<keyof Read, (v: string) => boolean>> = {
+  ein: v => /^\d{2}[-–]?\s?\d{7}$/.test(v),
+  phone: v => (v.match(/\d/g) ?? []).length >= 7 && /^[+()\d][\d\s().+-]*(?:\s*(?:x|ext\.?|转)\s*\d+)?$/i.test(v),
+  email: v => /^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$/.test(v),
+  website: v => /^(?:https?:\/\/)?[\w-]+(?:\.[\w-]+)+(?:\/\S*)?$/i.test(v),
+  owner: v => v.length <= 40 && !/\d{3}/.test(v),
+  legal: v => v.length <= 90,
+  address: v => v.length >= 6,
+};
+/** What a line says of itself. Each label is read once, from the first line that carries it with a value that fits. */
+export function readLabeled(text: string): Read {
+  const out: Read = {};
+  for (const raw of text.split("\n")) {
+    const line = clean(raw);
+    if (line.length < 3 || line.length > 200) continue;
+    for (const [k, re] of LABELS) {
+      if (out[k]) continue;
+      const m = new RegExp(String.raw`^(?:[\d一二三四五六七八九十]+[.、)）]\s*)?` + re.source + String.raw`\s*(?:[:：]\s*|\s{2,}|\t)(.+)$`, "i").exec(raw.replace(/\u3000/g, "  ").trim());
+      if (!m) continue;
+      let v = clean(m[1]).replace(/[。；;，,]+$/, "");
+      if (k === "ein") v = v.replace(/^(\d{2})[-–]?\s?(\d{7})$/, "$1-$2");
+      if (k === "website") v = v.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/$/, "").toLowerCase();
+      if (!v || !(VALUE_OK[k]?.(v) ?? true)) continue;
+      out[k] = { value: v, quote: line.slice(0, 140) };
+      break;
+    }
+  }
+  return out;
+}
+
 export function readPasted(input: string): Read {
   const text = input.replace(/\r/g, "").replace(/[ \t]+/g, " ");
+  const said = readLabeled(input.replace(/\r/g, ""));
   const out: Read = {};
   const legal = legalName(text); if (legal) out.legal = legal;
   const owner = ownerName(text); if (owner && owner.value !== legal?.value) out.owner = owner;
@@ -63,7 +108,8 @@ export function readPasted(input: string): Read {
   if (web) out.website = { value: web[1].toLowerCase(), quote: web[0] };
   const phone = /\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/.exec(text);
   if (phone) out.phone = { value: phone[0], quote: phone[0] };
-  return out;
+  // what a line says of itself wins over what was guessed from the shape of the words
+  return { ...out, ...said };
 }
 
 /** What a reading found, merged: what's already confirmed stays. */

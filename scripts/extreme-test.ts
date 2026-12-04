@@ -831,6 +831,7 @@ async function toolMatrix() {
         ["connected_locations", {}], bad("connected_locations", { source: "myspace" }),
         ["company_profile", {}], bad("company_profile", {}),
         ["find_customers", { what: "Furniture store", city: "Los Angeles" }], bad("find_customers", { what: "??" }),
+        ["ask_owner", { questions: [{ label: "Seats", kind: "number" }, { label: "Will you sell beer?", kind: "yesno" }] }], bad("ask_owner", { questions: [{ label: "Passport number", kind: "text" }] }),
         ["save_leads", { leads: [{ name: "Marlowe Interiors", kind: "interior-designers", why: "Three whole-home projects in its portfolio this autumn", source: "https://marloweinteriors.example/portfolio" }] }], bad("save_leads", { leads: [] }),
         ["appeal_options", { application_id: "a1", decision_date: "2026-10-20", reason: "Denied: the plans are missing the grease interceptor." }], bad("appeal_options", { application_id: "a1", decision_date: "20261020" }),
         ["appeal_case", { action: "start", application_id: "a1", decision_date: "2026-10-20", reason: "Denied: the plans are missing the grease interceptor." }], bad("appeal_case", { action: "answer", case_id: "ghost", question_id: "facts", value: "x" }),
