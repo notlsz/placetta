@@ -20,7 +20,7 @@ import { useEvidence } from "./evidence";
 import { approvalRoute, planSplit, planSplitLine } from "./approvalRoute";
 import { oneTap } from "./today";
 import { addRule, allowOptions, handsOff } from "./autonomy";
-import { audit } from "./core";
+import { audit, setAside } from "./core";
 import { firstPlanClock, secondsSay } from "./plan/prefill";
 import type { Key } from "./i18n";
 import { AgentBot, TaskBot, Working } from "./Bot";
@@ -1231,8 +1231,8 @@ function UpdateList({ items }: { items: import("./model").UpdateItem[] }) {
  * workspace, so the list is always true: approved, and the row is gone. The notices that only repeated them are folded
  * out of the list below (src/notice.ts).
  *
- * A message that passed every check (src/today.ts) is approved right here: who it goes to is on the row, Read it opens
- * the whole card, and the undo window still covers it. Two or more go together. "Don't ask again" adds the owner's own
+ * A message that passed every check (src/today.ts) is approved right here: who it goes to is on the row, its title opens
+ * the whole card, Skip sets it aside unsent (kept as not sent), and the undo window still covers an approval. Two or more go together. "Don't ask again" adds the owner's own
  * Always allow rule for that recipient, the same rule the card offers, so the next one like it never asks. A filing to
  * sign, a payment, a document or anything flagged keeps its own card, one tap away.
  */
@@ -1247,6 +1247,8 @@ function NeedsNow() {
   const clean = waiting.filter(a => tap.has(a.id));
   const all = async () => { setGoing(true); try { for (const a of clean) await approve(a.id); } finally { setGoing(false); } };
   const always = async (a: Approval) => { const o = allowOptions(a, ws)[0]; if (!o) return; editWs(addRule({ kind: "allow", action: o.action, target: o.target }, cloud?.email)); await approve(a.id); };
+  // Skip: set aside, never sent, and kept as such (a lead stays uncontacted, Odelia doesn't count it as asked)
+  const skip = (a: Approval) => editWs(w => audit("you", B("Set it aside: not needed", "已搁置：不需要"), a.title)(setAside(a.id, B("Not needed", "不需要"))(w)));
   const sends = waiting.filter(a => a.kind === "send").length;
   return (
     <section className="nn" aria-label={zh ? "等您处理" : "Waiting on you"}>
@@ -1260,9 +1262,9 @@ function NeedsNow() {
           const to = a.data?.find(f => f.id === "to")?.value, rule = owner ? allowOptions(a, ws)[0] : undefined;
           return (
             <li key={a.id} className="nn-r">
-              <span className="nn-tx"><b>{b(a.title)}</b><small>{[to && (zh ? `发给 ${to}` : `To ${to}`), zh ? "无费用" : "No fee", zh ? "已通过全部核对" : "Passed every check"].filter(Boolean).join(zh ? "，" : ", ")}</small></span>
+              <span className="nn-tx"><button type="button" className="nn-t" onClick={() => openApproval(a.id)}>{b(a.title)}</button><small>{[to && (zh ? `发给 ${to}` : `To ${to}`), zh ? "无费用" : "No fee", zh ? "已通过全部核对" : "Passed every check"].filter(Boolean).join(zh ? "，" : ", ")}</small></span>
               <span className="nn-act">
-                <button type="button" className="lnk" onClick={() => openApproval(a.id)}>{zh ? "查看内容" : "Read it"}</button>
+                <button type="button" className="lnk" disabled={busy || going} onClick={() => skip(a)}>{zh ? "不需要" : "Skip"}</button>
                 {rule && <button type="button" className="lnk" disabled={busy || going} title={b(rule.label)} onClick={() => void always(a)}>{zh ? "始终批准" : "Always approve"}</button>}
                 <Pill sm disabled={busy || going} onClick={() => void approve(a.id)}>{zh ? "批准" : "Approve"}</Pill>
               </span>

@@ -1941,4 +1941,8 @@ asked.
 the next morning too. One place decides what the owner hears (`src/notice.ts`): told once, reminded on days 3, 10 and
 24, then every 30. No news is not a notice. What waits on the owner is shown once, live, with its one tap, wherever
 the owner reads about it. Her own progress stays in the timeline and is never an email. Before she asks anyone for a
-fact, she reads the page that may already state it.
+fact, she reads the page that may already state it. (Both of these fees were on the agencies' own schedules: Irvine's
+Schedule II, effective Aug 15, 2026, and OC Environmental Health's FY 2025-26 food fees.)
+
+A card the owner sets aside is kept as not sent (`setAside`, marked `withdrawn` by "you"). `dropApproval` alone put
+approved and declined cards in the same place, so a declined filing read as filed and a declined lead as contacted.

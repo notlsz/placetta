@@ -1148,7 +1148,10 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .nn-l { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .nn-r { display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; min-height: 56px; padding: 8px 0; }
 .nn-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.nn-tx b { font-size: 15px; font-weight: 500; line-height: 21px; color: var(--ink); overflow-wrap: anywhere; }
+.nn-tx b, .nn-t { font-size: 15px; font-weight: 500; line-height: 21px; color: var(--ink); overflow-wrap: anywhere; }
+.nn-t { padding: 0; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.nn-t:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(var(--e), .3); }
+.nn-t:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
 .nn-tx small { font-size: 13px; line-height: 19px; color: var(--ink2); overflow-wrap: anywhere; }
 .nn-act { flex: none; display: flex; align-items: center; gap: 16px; }
 .nn-act .lnk { font-size: 13.5px; line-height: 36px; white-space: nowrap; }
@@ -1165,6 +1168,11 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
   .nn-r { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 0; }
   .nn-act { flex-wrap: wrap; justify-content: flex-end; gap: 4px 16px; }
   .nn-l .appr .appr-btns { flex-wrap: wrap; justify-content: flex-end; }
+}
+/* the narrowest phones: the taps stay on one line, and Always approve stays in the card (its title opens it) */
+@media (max-width: 359px) {
+  .nn-act { gap: 4px 12px; }
+  .nn-act .lnk + .lnk { display: none; }
 }
 .updates { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .upd { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }

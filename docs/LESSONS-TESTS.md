@@ -181,3 +181,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | Someone the old daily notices already told is not told again as new after the change | `npm run test:notice` ("after the change: silence the first morning, then day 24 and day 54") |
 | No news is not a notice: a week with nothing due says nothing | `deno test supabase/functions/monitor` ("a week with nothing due, renewing or in progress says nothing") |
 | Updates shows what waits once, live, with its one tap, and folds every notice that only repeats it | `npm run test:notice` ("what is left: the agency's approval, and the one morning that had news of its own"; "the bell counts 1, not the repeats") |
+| A card the owner sets aside (Skip on Updates, Don't do this on the card) is kept as not sent | `npm run test:leads` ("set aside: gone from the approvals, kept as not sent, the lead still uncontacted") |
