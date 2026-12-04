@@ -792,6 +792,23 @@ Email's From line can be forged, and so can any header the sender writes (Authen
 | WeChat | not built | none | Needs an overseas Service Account (about $99 a year, Tencent's verification), replies only within 48 hours and 5 messages, and AI content rules. |
 | Telegram | not built | free | Blocked in mainland China and rare among these owners. |
 
+## Business bank accounts (Stripe Financial Accounts for platforms)
+
+The bank function (`supabase/functions/bank`, rules in `src/banking.ts`) opens a US company's business account through
+Stripe's Financial Accounts for platforms, filled in from the formation papers and the EIN letter Placetta holds. Off
+until both of these are done; until then every company gets the bank's file to take to the bank it chooses.
+1. Stripe approves Placetta's platform for Financial Accounts (Treasury for platforms is in private preview in the US:
+   request access from the Stripe Dashboard). The platform keeps a fraud and compliance program Stripe reviews.
+2. Supabase secrets: `BANK_PARTNERS=stripe` (the switch; empty turns it off) and `APP_ORIGIN` (where Stripe's page
+   returns the owner). `STRIPE_SECRET_KEY` is the one billing already uses.
+Each owner verifies their own identity and accepts the account's terms on Stripe's own page; Placetta keeps the
+account's last four digits only and never moves money from it.
+
+## Government documents from the customer's inbox
+
+Nothing to set up: the integrations function's `inbox_sweep` runs from `tick()` (20261204120000_inbox_documents.sql)
+for every connected mailbox whose owner turned "Save government documents" on in Settings.
+
 ## Before the first paying customer
 
 - A lawyer reviews Terms, Privacy, Filing Authorization and the AI disclosure (`legal/`), and the rules for permit expediters in each city you file in (NYC Buildings, for example, requires a registered filing representative).

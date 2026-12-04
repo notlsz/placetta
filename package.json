@@ -52,6 +52,8 @@
     "test:touch": "node scripts/touch-test.mjs",
     "test:abroad": "node scripts/abroad-walk.mjs",
     "test:next-path": "esbuild scripts/next-path-test.ts --bundle --platform=node --format=esm --outfile=.next-path-test.mjs --log-level=error && node .next-path-test.mjs; s=$?; rm -f .next-path-test.mjs; exit $s",
+    "test:entity-kinds": "esbuild scripts/entity-kinds-test.ts --bundle --platform=node --format=esm --outfile=.entity-kinds-test.mjs '--external:*.pdf?inline' --log-level=error && node .entity-kinds-test.mjs; s=$?; rm -f .entity-kinds-test.mjs; exit $s",
+    "test:banking": "tsx scripts/banking-test.ts",
     "test:visa-e2e": "esbuild scripts/visa-e2e.ts --bundle --platform=node --format=esm --outfile=.visa-e2e.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .visa-e2e.mjs; s=$?; rm -f .visa-e2e.mjs; exit $s",
     "test:start": "esbuild scripts/start-test.ts --bundle --platform=node --format=esm --outfile=.start-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .start-test.mjs; s=$?; rm -f .start-test.mjs; exit $s",
     "test:documents": "esbuild scripts/documents-test.ts --bundle --platform=node --format=esm --outfile=.documents-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --external:pdfjs-dist --log-level=error && node .documents-test.mjs; s=$?; rm -f .documents-test.mjs; exit $s",

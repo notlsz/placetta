@@ -78,6 +78,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-04 (founder: incorporation in every state and company type, government documents from the inbox, business
+  checking accounts): the inbox sweep (`integrations/inbox_docs.ts`: government senders signed by their own domain,
+  documents only, two years back, deduplicated), every other kind of company in 30 states with 67 quoted fees
+  (`src/forms/entityKinds.ts`), and the business account through Stripe's Financial Accounts, off until Stripe approves
+  the platform (`supabase/functions/bank`). Fixed on the way: the mailbox reader garbled 8-bit mail (LESSONS).
 - 2026-12-04 (founder: "ok make it work autonomous end to end"): visa applications. Six portal playbooks (BJ, LR, MW,
   MZ, SS, TD) and copies of their pages; the dry run now acts as the applicant in the live view and each run reaches
   its receipt, sent once, with only the applicant's sign-in, passport number, declaration and fee handed back.

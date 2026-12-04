@@ -2271,3 +2271,18 @@ flag was read by the approval card but not by the switch.
 - On an applicant's own form (`Playbook.applicant`) the sign-in, the declaration and the passport number are theirs:
   the dry run asserts each is handed back and none is done by Odelia.
 - A destination that says it isn't ready is switched on only by its own id.
+
+## 2026-12-04: the mailbox reader's "latin1" was windows-1252, so 8-bit mail came back changed
+
+**What happened.** The inbox sweep's Hong Kong test saved a Companies Registry certificate as "From the agency" instead
+of "Formation papers": its subject 公司註冊證明書, sent as 8-bit UTF-8, was garbled. `mailbox.ts` read raw bytes with
+`new TextDecoder("latin1")` to keep them one for one, but the web's "latin1" label is windows-1252, which maps bytes
+0x80 to 0x9f to other characters (0x89 to U+2030). Any 8-bit header with those bytes, and any binary attachment sent
+without base64, came back changed. It had been there since the mailbox connector was written; every test used 7-bit mail.
+
+**Why.** A decoder's label was trusted to mean what it says. WHATWG Encoding aliases latin1, iso-8859-1 and ascii to
+windows-1252.
+
+**Rules.**
+- Bytes that must survive as bytes are turned into a string with `String.fromCharCode`, never a TextDecoder label.
+- A parser of mail is tested with 8-bit UTF-8 headers and a binary part whose bytes include 0x80 to 0x9f.

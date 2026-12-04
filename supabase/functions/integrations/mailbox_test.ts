@@ -233,3 +233,12 @@ Deno.test("hosts: typed company hosts are DNS names on SSL ports, never internal
 Deno.test("imapDate is IMAP's d-Mon-yyyy", () => {
   assertEquals(imapDate(new Date(Date.UTC(2026, 0, 5))), "5-Jan-2026");
 });
+
+// Found by the inbox sweep's Hong Kong test, 2026-12-04: the web's "latin1" decoder is windows-1252, so an 8-bit UTF-8
+// subject whose bytes fall in 0x80-0x9f (證 is E8 AD 89) came back garbled, and so did a binary attachment.
+Deno.test("an 8-bit UTF-8 header and a binary part come back byte for byte", () => {
+  const raw = new Uint8Array([...new TextEncoder().encode("Subject: 公司註冊證明書\r\nContent-Type: application/pdf; name=\"a.pdf\"\r\nContent-Disposition: attachment; filename=\"a.pdf\"\r\n\r\n"), 0x25, 0x50, 0x44, 0x46, 0x80, 0x89, 0x9f, 0xff]);
+  const p = parseMessage(raw, undefined, { keepFiles: true });
+  assertEquals(decodeWords(p.headers.get("subject") ?? ""), "公司註冊證明書");
+  assertEquals([...(p.attachments[0].bytes ?? [])], [0x25, 0x50, 0x44, 0x46, 0x80, 0x89, 0x9f, 0xff]);
+});
