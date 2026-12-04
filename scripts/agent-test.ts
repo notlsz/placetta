@@ -3680,6 +3680,11 @@ console.log("\n# The start lane: a typed line that says what a pick says, with n
   ok(!!made && made.fields.length >= 60, "and Form I-129 is in the workspace with its lines", made?.fields.length);
   ok(/Form I-129/.test(textOf(r)) && /Nothing is filed until you approve/.test(textOf(r)) && /outside the US/.test(textOf(r)) && !/\[object/.test(textOf(r)), "the reply names the form, what was assumed, and that nothing is filed", textOf(r));
   ok(drafts.length === 1 && drafts[0] === textOf(r), "the same words go to the draft the app shows");
+  // a plain trademark line takes the same lane, and says what it assumed
+  const tm = await agent({ ws: workspace(), prompt: "Trademark Moonleaf Tea", script: never, instant: true });
+  const mk = tm.w.apps.find(a => a.official === "uspto-tm");
+  ok(tm.bodies.length === 0 && mk?.fields.find(f => f.id === "tm-mark")?.value === "Moonleaf Tea", "a typed trademark makes no model call and the mark is the one typed", [tm.bodies.length, mk?.fields.find(f => f.id === "tm-mark")?.value]);
+  ok(/words alone/.test(textOf(tm)) && /Nothing is filed until you approve/.test(textOf(tm)), "and the reply says it took the words alone", textOf(tm));
   // a question or a condition is still the model's
   const q = await agent({ ws: workspace(), prompt: "Can I get an H-1B if my degree is foreign?", script: [() => say("That depends on a credential evaluation.")], instant: true });
   ok(q.bodies.length === 1 && !q.w.apps.some(a => a.official === "uscis-i129"), "a question about a visa goes to the model and starts nothing");

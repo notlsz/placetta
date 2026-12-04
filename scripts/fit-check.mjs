@@ -489,7 +489,11 @@ function align(INDENT_OK) {
       if (e.closest(".dockbar, [aria-modal=true]") || !shown(e) || !inFlow(e) || e.closest("svg")) continue;
       const leaf = !e.children.length || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || e.matches("img, canvas, input, textarea, select, button, .tray, .card, .store, .file, .sg, .pb, .job");
       if (!leaf || (!e.textContent.trim() && !e.matches("img, canvas, input, textarea, select")) || e.matches(".page")) continue;
-      const b = R(e).bottom; if (b > lb) { lb = b; last = e; }
+      // what shows of it: a box that scrolls or clips on its own (the review table's, 2026-12-04) hides what is below its
+      // edge, so the end of the page is that box's edge, not a row inside it the person scrolls the table to see
+      let b = R(e).bottom;
+      for (let a = e.parentElement; a && a !== content; a = a.parentElement) if (css(a).overflowY !== "visible") b = Math.min(b, R(a).bottom);
+      if (b > lb) { lb = b; last = e; }
     }
     if (last && lb > top + 1) mark(last, "overlap", `the chatbar covers it at the end of the page: bottom ${f1(lb)}, chatbar top ${f1(top)}`);
     content.scrollTop = was;
@@ -695,7 +699,8 @@ const STATES = [
   { name: "review-picked", go: async p => { await open(p, "permits/review"); const l = p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return true; } },
   { name: "review-remind", go: async p => { await open(p, "permits/review"); const l = p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return clickText(p, "Set a reminder"); } },
   { name: "review-filters", go: async p => { await open(p, "permits/review"); if (await click(p, ".rv-ftog")) return true; return (await p.locator(".rv-filters").count()) > 0; } },
-  { name: "hq-picked-ask", go: async p => { await open(p, "headquarters"); const l = p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return clickText(p, "Ask the franchisee"); } },
+  // a cell with an application in it (to do, filed, in review): asking needs one, and a phone's first card leads with a permit on file
+  { name: "hq-picked-ask", go: async p => { await open(p, "headquarters"); const apps = p.locator(":is(.s-todo, .s-filed, .s-review) .rv-pick").filter({ visible: true }); const l = (await apps.count()) ? apps : p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return clickText(p, "Ask the franchisee"); } },
   { name: "hq-item", go: async p => { await open(p, "headquarters"); return click(p, ".rv-c.s-missing .rv-cell, .rv-cell"); } },
   { name: "doc-comments", go: async p => { await open(p, "permits/documents"); return click(p, ".cmt-btn.has, .cmt-btn"); } },
   { name: "stores-check", go: async p => { await open(p, "stores"); await p.locator(".st-more .pill").first().click().catch(() => {}); return clickText(p, "Check stores already open"); } },

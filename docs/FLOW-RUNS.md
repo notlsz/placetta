@@ -94,8 +94,10 @@ Open:
   status questions. Done the same day for the app's composer: a typed "I want an H-1B" or "renew my seller's permit"
   takes the pick's path (`typedStart`, src/start.ts), and the form is on screen in about 0.14 seconds in the sample.
   The server run takes the same lane since the same day (src/serverRun.ts, after the instant lane), so the line starts
-  as fast by WhatsApp, text or email, on a channel that may prepare an application. Still open: a typed trademark
-  request goes to the model, because the mark and the goods have to be confirmed first.
+  as fast by WhatsApp, text or email, on a channel that may prepare an application. A typed trademark joined it the
+  same night, only when the mark is plain (quoted, capitalized, or the business's own name) and no other country is
+  named: the USPTO form opens as the words alone, the goods left for the owner, and the reply says what it assumed.
+  "A trademark for coffee", a logo or "in China" still goes to the model (`npm run test:start`, 19 trademark lines).
 - Two official sites were refused as "not an official agency site": inpi.fr (France's patent and trademark office) and
   providencia.cl (a Chilean municipality). Each needs its agency's page read and the domain added with that source,
   not from memory.

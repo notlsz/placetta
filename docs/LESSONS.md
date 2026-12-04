@@ -1914,7 +1914,8 @@ people ask for the same thing: by typing it.
 - Only the plainest request takes the fast path: one line naming a US work visa by its type, or a renewal of exactly
   one licence that is due. A question, a condition, a second request or anything the sheet would have asked about goes
   to Odelia. Speed never rides on a guess: what nobody said is filled as the usual answer and marked to confirm.
-- `npm run test:start` holds both sides: five requests that start, fourteen that must not.
+- `npm run test:start` holds both sides: five requests that start, fourteen that must not; and for a trademark, seven
+  plain marks that start and twelve unclear ones that must not.
 - The lane is the same on the server as in the app, or a message by WhatsApp is slower than a tap for no reason:
   `runAgent` (src/serverRun.ts) tries `typedStart` on a fresh turn, behind the channel's own permission to prepare an
   application and through the same guards as a tool's change. `npm run test:agent` ("The start lane") holds that the
@@ -1946,3 +1947,17 @@ Schedule II, effective Aug 15, 2026, and OC Environmental Health's FY 2025-26 fo
 
 A card the owner sets aside is kept as not sent (`setAside`, marked `withdrawn` by "you"). `dropApproval` alone put
 approved and declined cards in the same place, so a declined filing read as filed and a declined lead as contacted.
+
+## 2026-12-04: a renewal started from the pick read "Renews 2026-12-23."
+
+**What happened.** The renewal that the Home pick (and since that night, a typed "renew my seller's permit") prepares
+carried its next step as `Renews ${x.date}`: the raw ISO date, in a sentence the owner reads on the license. The edge
+finder had a detector for exactly this (`iso-date-shown`, from the Updates tab on 2026-10-31) and it fired, as a
+warning. The run passed, the summary line said "0 errors", and the warning went unread for a day and two pushes.
+
+**Why.** A warning that never fails anything is read only by someone looking for it. Whoever ships reads the last line.
+
+**Rules.**
+- A date in a sentence people read goes through `fmtDay`, every time. `iso-date-shown` is an error now, so CI stops it.
+- A detector with no false positives left is an error, not a warning. A warning is for a check still being tuned, and
+  it gets read before every push: the edge finder's last line names how many there are.

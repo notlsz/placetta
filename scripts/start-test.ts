@@ -136,6 +136,16 @@ console.log("\nTyped start");
   for (const q of ["Can I get an H-1B?", "I want an H-1B for my wife", "get an H-1B and an L-1", "H-1B", "how long does an H-1B take", "I want to transfer my H-1B", "I want an H-1B but my degree is foreign", "renew my H-1B", "I want an H-1B visa\nfor Li Wei", "I need an H-1B visa for our new engineer who will join the San Jose store next spring if the lottery goes well",
     "register our trademark", "I want a visa", "I want an E-2 visa", "我的 H-1B 多久能办好"])
     ok(typedStart(q, w, TODAY) === null, `"${q.slice(0, 50)}" is left to Odelia`, typedStart(q, w, TODAY)?.kind);
+  // a trademark typed plainly starts the Home pick's application; anything unclear is hers (2026-12-04)
+  for (const [q, mark] of [["Trademark Moonleaf Tea", "Moonleaf Tea"], ["I want to trademark our name", w.business.en], ["register \"Leaf & Co\" as a trademark", "Leaf & Co"],
+    ["I want to trademark moonleaf tea", "Moonleaf Tea"], ["我要注册商标：月叶", "月叶"], ["为我们的品牌注册商标", w.business.en], ["Please register a trademark for Moonleaf.", "Moonleaf"]] as const) {
+    const r = typedStart(q, w, TODAY), app = r && r.ws.apps.find(a => a.id === r.apps[0]);
+    ok(r?.kind === "tm" && app?.official === "uspto-tm" && app.fields.find(f => f.id === "tm-mark")?.value === mark && app.fields.find(f => f.id === "tm-kind")?.value.startsWith("Standard"),
+      `"${q}" starts the trademark on the USPTO form, mark "${mark}", the words alone`, r && [r.kind, app?.fields.find(f => f.id === "tm-mark")?.value]);
+  }
+  for (const q of ["I need a trademark", "trademark coffee", "I want a trademark for my tea shop", "Trademark Moonleaf in China", "trademark our logo", "Trademark search for Moonleaf",
+    "trademark Salt and Straw", "what does a trademark cost", "trademark it", "我要注册商标", "在中国注册商标 月叶", "register a trademark for a coffee brand"])
+    ok(typedStart(q, w, TODAY) === null, `"${q}" is left to Odelia`, typedStart(q, w, TODAY)?.kind);
   // a renewal that names exactly one licence the workspace can renew
   const base = w.apps.find(a => a.fields.some(f => !isBlank(f.value)))!;
   const soon = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);

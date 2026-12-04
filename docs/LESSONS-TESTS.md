@@ -182,3 +182,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | No news is not a notice: a week with nothing due says nothing | `deno test supabase/functions/monitor` ("a week with nothing due, renewing or in progress says nothing") |
 | Updates shows what waits once, live, with its one tap, and folds every notice that only repeats it | `npm run test:notice` ("what is left: the agency's approval, and the one morning that had news of its own"; "the bell counts 1, not the repeats") |
 | A card the owner sets aside (Skip on Updates, Don't do this on the card) is kept as not sent | `npm run test:leads` ("set aside: gone from the approvals, kept as not sent, the lead still uncontacted") |
+| A date in a sentence people read goes through fmtDay (the renewal pick showed "Renews 2026-12-23.") | `npm run test:edges` (`iso-date-shown`, an error since 2026-12-04, in CI) |
