@@ -2103,3 +2103,53 @@ declared (src/live.ts), so nothing at the point of writing a tool said to add it
 - A new tool goes into section 11 of scripts/extreme-test.ts in the same commit: one call that works, one that must be
   refused or fail clearly.
 - Any change to src/live.ts runs `npm run test:extreme` before it is pushed.
+
+## 2026-12-04: filling a PDF was tested on forms the test made, and a quarter of a real form's boxes had no name
+
+**What happened.** fill_document's PDF tests built their own forms, every box named for what it holds ("Tenant name").
+Run on the 101 agency forms kept in `public/forms`, 2,266 of 8,833 boxes (26%) are named only by the form builder's
+code: f1_1, c1_2, Check Box20, undefined, a bare number. On every IRS form it is every box. Odelia was handed "f1_1" as
+the label and had nothing to fill it by. Names repeat ("Name" in Part I and in Part II), and the first box took the
+value without a word. A PDF its maker locked (encrypted) was listed as "a scan" or with scrambled names, and a copy
+written over it would not open. The list stopped at 120 boxes, and 30 of the forms have more. Six boxes on Southern
+Nevada's plan review sit on no page at all.
+
+**Why.** The fixtures were written beside the code, so they carried the code's assumption that a box's name says what
+it is. The real forms were in the repository the whole time, and nothing ran the filler on them.
+
+**Rules.**
+- Code that reads or fills documents from outside is tested on the real ones the repository keeps, not only on files
+  the test builds: `npm run test:docfill` lists, numbers and fills every form in `public/forms`.
+- A box whose name says nothing gets its label from the page: a copy with each such box outlined and numbered goes to
+  the model, which reads the printed words beside each number (the way Claude's PDF skill reads page images).
+- A PDF box is addressed by its id. A label two boxes share is never guessed between; a box on no page isn't listed.
+- A locked PDF is said to be locked, and it is never written.
+
+## 2026-12-04: the server copy was 2 KB from its budget a day after the last fix
+
+**What happened.** `agent-run/agent.js` was at 3.998 MB, and this change's 5 KB would have failed the build. Since the
+fix of 2026-12-03 brought it to 3.68 MB, about 320 KB of tables had come in as `.ts` files (the visa routes alone are
+193 KB), which the build's JSON packer never sees.
+
+**Why.** "Data goes in a .json file" asks everyone who writes a table to remember it, and a table written as TypeScript
+keeps its comments, its sources and its helpers, which is why tables get written that way.
+
+**Rule.** The build packs plain data written in TypeScript too (`scripts/build-agent.mjs`, ts-data). A `.ts` file over
+16 KB whose only run-time import is `../bi`, and whose exports are all plain data, is run once at build time and carried
+as gzipped JSON; the build checks it reads back value for value, and names every module it packed. A table that uses
+one object in two rows, or holds a RegExp or a function, stays code: giving each row its own values (`{ ...CN_ONLY }`,
+not `CN_ONLY`) lets it pack. Now: agent.js is 3.94 MB, 62 KB under the budget.
+
+## 2026-12-04: the visa tables went into Odelia's server bundle unpacked
+
+**What happened.** b810b76ab failed CI: `npm run build:agent` found agent-run/agent.js at 4.00 MB, over the 4 MB
+budget, so the deploy would have failed. The visa tables (src/visas/world.ts, src/forms/visaPortals.ts, 127 KB of
+source) had grown all night, and neither was packed as gzipped JSON on the server, because each shared one object
+between rows (every China-only route pointed at the same `CN_ONLY`; every portal form at the same `PORTAL_FIELDS`).
+The build packs a .ts table only when every value is plain and appears once.
+
+**Why.** Reusing a constant reads as tidy, and nothing said that it changes how the server copy is built.
+
+**Rules.**
+- A data table in .ts gives each row its own values (`structuredClone` a shared constant), so the build can pack it.
+- A table that grows run after run is checked with `npm run build:agent`: its last line names the files packed.

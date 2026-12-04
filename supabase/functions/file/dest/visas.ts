@@ -102,4 +102,7 @@ export const VISA_DEST: Record<string, Dest> = {
   // the Ministry of Home Affairs' own eVisa portal
   "visa-sz-evisa": { ...base, portal: "evisa.gov.sz", alsoOn: ["www.evisa.gov.sz"], portalUrl: "https://evisa.gov.sz/", account: "individual",
     source: "https://evisa.gov.sz/" },
+  // the Liberia Immigration Service's own portal: account, form, card payment (USD 102.5), then a QR approval
+  "visa-lr-voa": { ...base, portal: "visaonarrival.lis.gov.lr", portalUrl: "https://visaonarrival.lis.gov.lr/", account: "individual",
+    source: "https://visaonarrival.lis.gov.lr/" },
 };
