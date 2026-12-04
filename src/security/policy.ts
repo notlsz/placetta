@@ -61,6 +61,8 @@ export const TOOL_SCOPES: Record<string, Scope> = {
   replicate_store: "draft",
   // src/escalate.ts: a question for Placetta's own specialists; it changes nothing but the job's wait
   ask_specialist: "draft",
+  // src/AskFields.tsx: questions for the owner, shown as fields under the reply; it changes nothing in the workspace
+  ask_owner: "read",
   draft_message: "send", send_email: "send",
   request_filing_approval: "file",
   // prepares, fills and puts complete filings up for approval through the tools above (src/filingPlaybooks)

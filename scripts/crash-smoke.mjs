@@ -18,7 +18,7 @@
    Playwright: set PLAYWRIGHT to its index.mjs if import("playwright") can't find it. */
 
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, existsSync, rmSync } from "node:fs";
+import { mkdtempSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -132,11 +132,61 @@ async function facts(browser, viewport) {
   await input.waitFor({ state: "attached", timeout: 10000 }).catch(() => problems.push("Business facts has no file box"));
   if (!problems.length) {
     await input.setInputFiles(join(ROOT, "scripts/fixtures/cjk-standard-cmap.pdf"));
-    const read = await page.waitForFunction(() => /Legal name: Qingchuan Tea LLC/.test(document.querySelector(".fact-imp textarea")?.value ?? ""), null, { timeout: 15000 }).then(() => true, () => false);
-    const got = await page.evaluate(() => ({ text: document.querySelector(".fact-imp textarea")?.value ?? "", note: document.querySelector(".fact-imp-act small")?.textContent ?? "" }));
+    // the file stands as its name and what it would change, never as a wall of its text
+    const read = await page.waitForFunction(() => [...document.querySelectorAll(".fact-chg li")].some(li => li.textContent.includes("Qingchuan Tea LLC")), null, { timeout: 15000 }).then(() => true, () => false);
+    const got = await page.evaluate(() => ({ chip: document.querySelector(".fi-file b")?.textContent ?? "", offers: [...document.querySelectorAll(".fact-chg li")].map(li => li.textContent).join(" | "), note: document.querySelector(".fact-imp-act small")?.textContent ?? "", box: document.querySelector(".fact-imp textarea")?.value ?? "" }));
     if (!read) problems.push(`the PDF's words were not read (the page said: "${got.note}")`);
-    else if (!got.text.includes("快哉客户介绍")) problems.push("the PDF's English was read but not its Chinese (the character maps didn't load)");
+    else {
+      if (!got.offers.includes("加州洛杉矶市春街")) problems.push("the PDF's English was read but not its Chinese: the address under 地址 was not offered (the character maps didn't load, or the Chinese label wasn't read)");
+      if (got.chip !== "cjk-standard-cmap.pdf") problems.push(`the file read doesn't show as its name (shows "${got.chip}")`);
+      if (got.box.length > 0) problems.push("the PDF's text was poured into the box");
+      await page.locator(".fact-imp-act .pill").first().click();
+      const saved = await page.waitForFunction(() => [...document.querySelectorAll(".row.fact")].some(r => r.querySelector(".fact-v")?.textContent === "Qingchuan Tea LLC" && r.querySelector(".fact-src")?.textContent === "cjk-standard-cmap.pdf"), null, { timeout: 5000 }).then(() => true, () => false);
+      if (!saved) problems.push("Update all didn't save the legal name with the file as its source");
+    }
   }
+  await ctx.close();
+  return problems;
+}
+
+/** Documents takes any file with any name, shows each the moment it is picked, says why one can't be kept without
+ *  stopping the others, and renames one in any language (docs/LESSONS.md, 2026-12-03). */
+async function documents(browser, viewport) {
+  const problems = [];
+  const ctx = await browser.newContext({ viewport, locale: "en-US" });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  await page.goto(BASE);
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "documents"); dispatchEvent(new PopStateEvent("popstate")); });
+  const input = page.locator(".tab-act input[type=file]");
+  await input.waitFor({ state: "attached", timeout: 10000 }).catch(() => problems.push("Documents has no upload box"));
+  if (problems.length) { await ctx.close(); return problems; }
+  const pdf = readFileSync(join(ROOT, "scripts/fixtures/cjk-standard-cmap.pdf"));
+  // the refused file comes first: before 2026-12-03 the first refusal dropped every file behind it
+  await input.setInputFiles([
+    { name: "backup.zip", mimeType: "application/zip", buffer: Buffer.from("PK") },
+    { name: "营业执照 2026.pdf", mimeType: "application/pdf", buffer: pdf },
+    { name: "عقد الإيجار.pdf", mimeType: "", buffer: pdf },   // no type from the phone: the extension says what it is
+    { name: "賃貸契約書 🍵.pdf", mimeType: "application/pdf", buffer: pdf },
+  ]);
+  const names = () => page.evaluate(() => [...document.querySelectorAll(".files.grid > .file:not(.up) .fmeta b")].map(e => e.textContent));
+  await page.waitForFunction(() => document.querySelectorAll(".files.grid > .file:not(.up) .frn").length >= 3, null, { timeout: 10000 }).catch(() => undefined);
+  const got = await names();
+  for (const n of ["营业执照 2026.pdf", "عقد الإيجار.pdf", "賃貸契約書 🍵.pdf"]) if (!got.includes(n)) problems.push(`${n} was not added (a refused file ahead of it must not stop it)`);
+  const why = await page.evaluate(() => document.querySelector(".file.up-failed .up-why")?.textContent ?? "");
+  if (!/doesn't keep this kind of file/.test(why)) problems.push(`the file that can't be kept doesn't say why on its card (says "${why}")`);
+  const rename = page.locator('button[aria-label="Rename 营业执照 2026.pdf"]');
+  if (!(await rename.count())) problems.push("an uploaded file has no rename button");
+  else {
+    await rename.click();
+    const box = page.locator(".frename input");
+    if ((await box.inputValue().catch(() => "")) !== "营业执照 2026") problems.push("the rename box doesn't open on the name without its extension");
+    await box.fill("사업자등록증 서울 – Đà Nẵng"); await box.press("Enter");
+    await page.waitForFunction(() => [...document.querySelectorAll(".files.grid > .file .fmeta b")].some(e => e.textContent === "사업자등록증 서울 – Đà Nẵng.pdf"), null, { timeout: 5000 }).catch(() => problems.push("a name in Korean and Vietnamese was not saved with its extension kept"));
+    if ((await names()).includes("营业执照 2026.pdf")) problems.push("the old name is still listed after a rename");
+  }
+  if (await page.locator('button[aria-label^="Rename DE 1"]').count()) problems.push("a form Placetta prepared can be renamed (only the business's own uploads can)");
   await ctx.close();
   return problems;
 }
@@ -155,6 +205,11 @@ for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], 
   const problems = await facts(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Business facts reads a PDF, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
+  const problems = await documents(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Documents takes any file and renames it, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 await browser.close();
 console.log(failed ? `\ntest:crash FAILED (${failed})` : "\ntest:crash: no error and no blank page");

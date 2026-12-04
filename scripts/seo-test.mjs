@@ -313,6 +313,22 @@ group("the landing keeps its video hero, brand marquee and partners section", ()
   }
 });
 
+// The first screen's one action (2026-12-03, land12): the box is a white field with a dark button on every width, the
+// ready plans sit under it as one-tap chips filled from the same list as the cards, and a phone's hero is one centred
+// column on an even scrim. scripts/hero-check.mjs measures the same in a browser.
+group("the hero's box is the brightest thing on the first screen, with ready plans one tap away", () => {
+  const css = read("site/landing.css"), js = read("site/landing.js");
+  for (const f of ["site/index.html", "site/zh.html"]) {
+    const h = read(f), hero = h.slice(h.indexOf('<section class="hero'), h.indexOf("</section>", h.indexOf('<section class="hero')));
+    check(`${f}: the ready-plan row sits in the hero, after the box`, hero.indexOf('id="hxR"') > hero.indexOf('class="starter"') && hero.indexOf('class="starter"') > 0);
+    check(`${f}: the row starts hidden until its plans load`, /<p class="hx" id="hx" hidden>/.test(hero));
+  }
+  check("the chips are filled from the ready plans and open on the page", js.includes('getElementById("hxR")') && js.includes('"hero_ready"'));
+  check("the hero's box is white with a dark button", /\.hero\.l10 \.starter\{background:#fff!important/.test(css) && /\.hero\.l10 \.starter button\{background:var\(--ink\)!important;color:#fff!important/.test(css));
+  check("a phone's hero has its own even scrim", /@media \(max-width:767px\)\{[\s\S]{0,400}\.hero\.l10::after\{background:linear-gradient\(180deg/.test(css));
+  check("a phone's label is centred with the column", css.includes(".hero.l10 .hk10{align-self:center"));
+});
+
 // People's photos can't be saved, dragged, copied or opened in a new tab (founder, 2026-11-01 and 2026-12-02): on the
 // landing page and the customers page they are never <img> elements, and each page stops the menu and the drag.
 group("people's photos can't be saved or opened", () => {
