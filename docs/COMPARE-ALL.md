@@ -753,3 +753,34 @@ text that grew when the phone turned, 10.5px badges. All fixed; `npm run test:to
 
 What ours still lacks: a push to the lock screen (the app can now be kept on the home screen, but web push needs keys
 set as a secret) and the one check only a real iPhone gives (the keyboard over the box Odelia is asked in).
+
+### Store tools, where you stand, and every document, against Claude and ChatGPT (Dec 4, night)
+
+The founder: "make odelia capable of filling every type of document ... give users visualization of the status of their
+business in each location, city, country, worldwide ... make ui for store tools and ux 100x better like anthropic and
+openai, focus one thing per action".
+
+**Store tools.** A text menu of seven bare names, each opening differently (three panels pushed into the page, three
+side sheets, a dialog). Now one list as Claude's and ChatGPT's tools menus are (a plain icon, what it does, one line of
+what you get) and every tool in the same sheet with the way back at its top and its one action at its bottom. Share a
+status link went from a name field, six switches, four durations and a password to one field and one button.
+
+**Where you stand.** Each country and city the business is in, with its stores' states as one bar of solid parts and
+the same in words ("2 stores, both need you"); the map's markers take the same states. One store opens it; more take
+the map there. Nothing is a score: every part of a bar is a store.
+
+**Documents.** Odelia drafted Word files and filled the agencies' forms she knows box by box. Now she also fills the
+owner's own PDF form, Word file or Excel sheet where each label is (`fill_document`, src/docFill.ts), pulls up any
+document by a word (`find_documents`) and writes spreadsheets (`draft_sheet`). The original is never changed; a value
+that has no place is reported with why; a Social Security number is never written; a flat PDF is said, not typed over.
+Claude and ChatGPT read and write files in a chat; neither fills the owner's own PDF form in place and keeps the
+original beside it.
+
+| | Store tools | Where you stand | Filling documents |
+|---|---|---|---|
+| Before tonight | 5 (seven names, four ways to open) | 6 (a map and a count) | 6 (drafts and the agencies' forms only) |
+| Now | 9 (one list, one sheet, one action) | 8.5 (by country and city, the map in the same states) | 8.5 (PDF boxes, Word, Excel, any document found by a word) |
+
+Not done, and why: a flat PDF (a scan) is not typed over, since a guessed spot is worse than a blank; the calendar,
+vendor payments and payroll are read only from an app the owner connects (Google Calendar, QuickBooks, Square, Toast),
+and none is connected in a real workspace yet.

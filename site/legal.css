@@ -113,3 +113,20 @@ table.subs{width:100%;margin-top:12px;border-collapse:collapse;font-size:14px;li
 .lf a{text-decoration:none;color:var(--ink2)}
 .lf a:hover{color:var(--ink)}
 .lf .cp{margin-left:auto}
+/* the company (about.html, Dec 4): the tagline, the mission and the manifesto lead the page, the page's own title
+   steps back to a label above them */
+article:has(> .co) > h1{font-size:15px;font-weight:500;line-height:1.4;letter-spacing:.02em;color:var(--muted)}
+.co{margin:20px 0 0}
+.co-tag{margin:0;font-family:"Newsreader","Iowan Old Style",Georgia,"Noto Serif SC","Songti SC",serif;font-weight:300;font-size:46px;line-height:1.06;letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
+@media (min-width:1024px){.co-tag{font-size:68px}}
+.co-mis{margin:28px 0 0;font-size:20px;line-height:1.45;color:var(--ink);text-wrap:balance}
+.co-mis span{display:block;margin-bottom:6px;font-size:13px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+html[lang^="zh"] .co-mis span{letter-spacing:.12em;text-transform:none}
+.co-man{margin:44px 0 0;display:flex;flex-direction:column;gap:14px}
+.co-man p{margin:0;font-size:20px;line-height:1.45;color:var(--ink);text-wrap:pretty}
+.co-man .co-sign{margin-top:14px;font-weight:500}
+.co-man sup{font-size:11px;line-height:0;margin-left:2px}
+.co-man sup a{color:var(--gs-ink);text-decoration:none}
+.co-note{margin:32px 0 0;font-size:13px;color:var(--muted)}
+.co-note a{color:var(--gs-ink)}
+.co-nb{display:inline-block}

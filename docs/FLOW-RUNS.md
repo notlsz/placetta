@@ -91,6 +91,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   message that passed every check is swiped right to approve and left to set aside (copied from Duet), with Undo where
   it was for 8 seconds; an approval in its undo window leaves "waiting on you" and counts down at the top; the list
   reads by day. `npm run test:touch`.
+- 2026-12-04 (founder: "make odelia capable of filling every type of document ... drafting anything ... pulling up any
+  document"): the owner's own PDF form, Word file or Excel sheet is filled where each label is into a copy beside it
+  (`fill_document`, src/docFill.ts), any document is pulled up by a word (`find_documents`), and Odelia writes
+  spreadsheets (`draft_sheet`). A fillable document has its own button in Documents. `npm run test:docfill`,
+  `npm run test:agent` ("fill_document, find_documents"). Limits: a flat PDF is said, not typed over; calendar,
+  vendor payments and payroll come only from a connected app.
 ### 2026-12-04: where Odelia's steps go, from 30 days of production runs
 
 Read from `agent_runs` (25 task runs, 13 watch runs): a task takes 3.25 model rounds on average, each about 5.5
@@ -111,7 +117,13 @@ Open:
   "A trademark for coffee", a logo or "in China" still goes to the model (`npm run test:start`, 19 trademark lines).
 - Two official sites were refused as "not an official agency site": inpi.fr (France's patent and trademark office) and
   providencia.cl (a Chilean municipality). Each needs its agency's page read and the domain added with that source,
-  not from memory.
+  not from memory. inpi.fr fixed the same night: France's trademark registration is in the library (`fr-trademark`,
+  quoted from INPI's own page with its fees and the representative rule), and inpi.fr joined the registry from the
+  French administration's page that names INPI and links to it (entreprendre.service-public.gouv.fr, R60529).
+  providencia.cl is still open.
+- Each round waited 1 to 4 s for its save (the workspace, the tool log, the run's state) before the next model call:
+  about a fifth of a filing run in the traces. Fixed the same night: the save runs alongside the next call and lands
+  before its answer is acted on (docs/LESSONS.md; `npm run test:agent`, "A round's save runs alongside").
 - `prepare_application` then `fill_fields` is two rounds on most filings. The second round carries estimates and
   answers from documents; what the records answer is already filled by the first. Narrowed the same night:
   `prepare_application` and `fill_fields` take `request_approval` (src/oneRound.ts), so the last fill puts a complete
@@ -240,3 +252,12 @@ Open:
   applicant; Odelia's plan puts it up for approval. Each portal is notReady until a dry run walks it (the M5 rule for
   portals whose inner pages weren't seen): I first marked them "portal" and the agent test's "forms abroad: only
   notReady" caught it. Lesson logged: a country code that is also a US place ("LA") needs its currency.
+- 2026-12-04, overnight (visas, second pass): eleven more countries, every route from a sentence on the government's
+  own page and re-read nightly. Russia's unified e-visa (65 nationalities, read from its form's own list), Angola and
+  Mozambique (China visa-exempt), Mozambique's eVisa, Malawi, Iraq, Zimbabwe, Ghana, Bangladesh, Peru's tourist visa,
+  Taiwan's visa-exempt list, Lebanon's free visa at the border, and Myanmar's visa on arrival. Six of them became portal
+  forms (20 portals now): Russia, Mozambique, Malawi, Iraq, Zimbabwe, Bangladesh. A read of every portal's start page
+  found CAPTCHAs on Laos and Seychelles, now marked `captcha`, so a person passes them. Still notReady everywhere: no
+  portal's on-behalf rule is stated, and a dry run means typing an applicant's data into a live government form, which
+  waits for the founder and a real applicant. Not reachable from here: Kazakhstan's table (built in script), Korea,
+  Saudi Arabia, the UAE, Kyrgyzstan, Bahrain and Colombia (WebFetch needs an approval nobody was awake to give).

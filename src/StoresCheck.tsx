@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { SetSheet } from "./SetUI";
 import { B, same, type Bi, type Workspace } from "./model";
 import type { Lang } from "./i18n";
 import { useApp } from "./ctx";
@@ -180,7 +181,7 @@ export function existingWorkspace(plan: ReturnType<typeof toPlan>, results: Stor
 }
 
 /** On the Stores page: check the stores already open, then add them and their gaps to the workspace. */
-export function StoresCheckPanel({ onClose }: { onClose: () => void }) {
+export function StoresCheckPanel({ onClose, onBack }: { onClose: () => void; onBack?: () => void }) {
   const { lang, ws, editWs, say } = useApp();
   const L = (x: Bi) => x[lang];
   const apply = (results: StoreResult[], today: string) => {
@@ -190,14 +191,10 @@ export function StoresCheckPanel({ onClose }: { onClose: () => void }) {
     onClose();
   };
   return (
-    <section className="bulk sc-panel">
-      <header className="bulk-h">
-        <h2>{L(B("Check stores you already run", "检查已开业的门店"))}</h2>
-        <button type="button" className="icbtn" onClick={onClose} aria-label={L(B("Close", "关闭"))}><I.x /></button>
-      </header>
-      <p className="bulk-sub">{L(B("Each store's city and what it sells, then what it holds. Placetta shows the gaps and the renewals at risk, from its own registry. No AI.", "填写每家门店的城市和业态，再勾选已持有的许可。快哉根据自己的登记库找出缺口和有过期风险的续期，不使用 AI。"))}</p>
+    <SetSheet title={L(B("Check stores you already run", "检查已开业的门店"))} onClose={onClose} back={onBack} className="sc-body"
+      sub={L(B("Each store's city and what it sells. Placetta shows the gaps and the renewals at risk, from its own registry.", "填写每家门店的城市和业态。快哉根据自有登记记录列出缺口和临期续证。"))}>
       <StoresCheck lang={lang} intro={false} applyLabel={B("Add these stores and gaps to my plan", "把这些门店和缺口加入计划")} onApply={apply} />
-    </section>
+    </SetSheet>
   );
 }
 

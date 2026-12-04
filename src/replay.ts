@@ -72,6 +72,9 @@ const WORDS: Record<string, Bi> = {
   city_records: B("Read the city's records", "查阅城市记录"),
   check_progress: B("Checked progress", "查看进度"),
   draft_document: B("Drafted a document", "起草文件"),
+  fill_document: B("Filled in a document", "填写了文件"),
+  draft_sheet: B("Drafted a spreadsheet", "制作了表格"),
+  find_documents: B("Looked through Documents", "查找文件"),
   review_documents: B("Read documents", "审阅文件"),
   address_rules: B("Read the agency's address rules", "查阅机构的地址规则"),
   inspection_guide: B("Read the inspection checklist", "查阅检查清单"),
@@ -117,7 +120,7 @@ const STATE: Record<string, OrbState> = {
   check_progress: "searching", search_email: "searching", read_email: "searching", find_files: "searching", address_rules: "searching", inspection_guide: "searching", appeal_options: "searching", visa_options: "searching", license_rules: "searching", read_comments: "searching", connected_locations: "searching", company_profile: "searching", find_customers: "searching", save_leads: "composing", update_lead: "composing",
   ask_owner: "composing", draft_message: "composing", draft_document: "composing", send_email: "composing", request_filing_approval: "composing",
   set_plan: "weaving", split_job: "weaving", hand_off: "shaping", skill_save: "weaving", skill_read: "weaving",
-  review_documents: "shaping", fill_fields: "shaping", prepare_application: "shaping",
+  review_documents: "shaping", fill_fields: "shaping", prepare_application: "shaping", fill_document: "shaping", find_documents: "searching", draft_sheet: "composing",
 };
 
 /** What she gave a tool, in a line: the names and ids it was about, never a body, a note, a prompt or a value. */
