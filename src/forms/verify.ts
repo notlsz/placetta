@@ -177,8 +177,8 @@ export const VERIFY_FIXES: Fix[] = [
   /* ---------------------------------------------------------------- Europe */
   P("de-eori", "https://www.zoll.de/DE/Fachthemen/Zoelle/EORI-Nummer/eori-nummer_node.html", "Die EORI-Nummer ist insbesondere in Zollanmeldungen und summarischen Ein- und Ausgangsanmeldungen für die Identifizierung der Beteiligten anzugeben.",
     "The EORI number must be given in particular in customs declarations and summary entry and exit declarations, to identify the parties.", "Proof added from German customs' own EORI page (zoll.de)."),
-  P("fr-eori", "https://www.douane.gouv.fr/", "Faire une demande d'immatriculation EORI Pour échanger des marchandises hors de l’UE",
-    "Apply for an EORI registration: to trade goods outside the EU", "Proof added from French customs' home page (douane.gouv.fr); its EORI service pages answered 404."),
+  P("fr-eori", "https://www.douane.gouv.fr/fiche/le-numero-eori-economic-operator-registration-and-identification", "La réglementation européenne prévoit l'attribution d'un numéro unique d'identifiant communautaire à utiliser par les opérateurs économiques à l'international.",
+    "European rules provide for a single EU identification number to be used by economic operators trading internationally.", "Proof moved to French customs' own EORI page on 2026-12-03: the home page no longer carries the sentence."),
 
   /* ---------------------------------------------------------------- Gulf, South America and Africa */
   P("qa-moci", "https://www.moci.gov.qa/en/", "Register your business and obtain official commercial registration.", undefined,

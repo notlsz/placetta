@@ -18,8 +18,8 @@
    "verified": true,
    "fee": null,
    "source": "https://business.gov.nl/starting-your-business/preparations/step-by-step-plan-how-to-start-a-business-in-the-netherlands/",
-   "quote": "Private limited companies and public limited companies have to register via a civil-law notary.",
-   "read": "2026-10-21",
+   "quote": "Private limited companies (BVs) and public limited companies (NVs) register at KVK through the civil-law notary that sets up the company.",
+   "read": "2026-12-03",
    "match": "\\bnl-bv\\b",
    "agencyMatch": "Civil-law notary"
   },
@@ -60,8 +60,8 @@
    "verified": true,
    "fee": null,
    "source": "https://business.gov.nl/starting-your-business/registering-your-business/registering-with-the-netherlands-tax-administration/",
-   "quote": "Before you can hire staff, you will first need to register as an employer for social security purposes with the Tax Administration.",
-   "read": "2026-10-21",
+   "quote": "You must register as an employer and withhold payroll taxes for employees working in the Netherlands",
+   "read": "2026-12-03",
    "match": "\\bnl-loonheffing\\b",
    "agencyMatch": "Belastingdienst"
   },
