@@ -1790,3 +1790,24 @@ it, before the push. The hero check also caught the product window sitting 4px u
   language's screen. Switch the app with its own control, not with storage.
 - In the landing's layered stylesheet, a rule that hides something is checked in the browser on the page it is for;
   `npm run test:seo` holds that each page names eight screens and every file exists, and the picture itself is looked at.
+
+## 2026-12-04: I told the founder twice that the proof could not move without him, and it was already on file
+
+**What happened.** Scoring the landing against Harvey and Abridge, I gave customer proof 5 out of 10 and wrote, twice,
+that only he could raise it: a customer count, full names, whether the brands in the marquee are customers. The
+answers were in `site/landing.js` the whole time. The PROOF switchboard at the top of that file records which claims
+are substantiated and what each unlocks: the customer count since 2016 (`stats31000`), the brands as named customers
+(`customerNames`), the testimonials. The Customers page already showed the figure; the landing did not. On the third
+ask I read it, and the figure now leads the customers section, behind its flag.
+The same hour I wrote six security lines and their keys into the dictionary; six `sec.*` lines already existed there
+(the More page uses them), the later keys won, and the page showed the older, better copy. Caught by looking at it.
+
+**Why.** I scored proof from what the page rendered, not from what the site holds, and I asked the founder for
+something before searching the repository for it. For the copy, I added keys without searching for them first.
+
+**Rules.**
+- Before saying a claim can't be made, or asking the founder for evidence, read the PROOF switchboard and CLAIMS in
+  `site/landing.js`, and search the site for the claim. Ask only for what is in neither.
+- A claim shown on the landing carries its flag (`data-flag`) and is hidden when the flag is off. Nothing is claimed
+  that the switchboard does not already substantiate.
+- Before adding a copy key, search the dictionary for it. A key that exists is reused or left alone, never redefined.

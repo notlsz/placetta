@@ -335,7 +335,15 @@ group("the landing wears the Harvey layer: near-black ink, the proof in equal ce
   // land14 (2026-12-04): fewer words and the product inside the first screen. What it hides is hidden by display rules
   // only, and never the commitments: a section that answers a fear keeps every word (LESSONS, 2026-12-03).
   const l14 = css.slice(css.indexOf("land14 (2026-12-04)"));
-  check("land14 is in the stylesheet and leaves the commitments whole", css.includes("land14 (2026-12-04)") && !/#commitments[^{]*\{[^}]*display:none/.test(l14));
+  // land16 (the same day, on the founder's "restraint 9.5"): a commitment is its title and its link, Harvey's way, and
+  // the fourth (security) became a section of its own that states more. The section and its three titles are never hidden.
+  check("land14 is in the stylesheet; the commitments section and its titles are never hidden", css.includes("land14 (2026-12-04)") && !/#commitments(?: \.cm-g| \.cm-c h3| \.cm-c a)?\{[^}]*display:none/.test(l14) && !/#commitments \.cm-c:nth-child\([123]\)\{[^}]*display:none/.test(l14));
+  for (const f of ["site/index.html", "site/zh.html"]) {
+    const h = read(f), sec = h.slice(h.indexOf('id="security"'), h.indexOf("</section>", h.indexOf('id="security"')));
+    check(`${f}: the security section lists six controls, says plainly that Placetta holds no certification yet, and links the Trust Center`, (sec.match(/data-i18n="sec\.[1-6]"/g) || []).length === 6 && sec.includes('data-i18n="sec.n"') && sec.includes('href="/trust"'));
+    check(`${f}: the customers open with the figure the PROOF switchboard substantiates, behind its flag`, /<p class="pf-big" data-flag="stats31000" data-i18n="price\.proof">/.test(h));
+  }
+  check("the figure is hidden when its flag is off", /querySelectorAll\("#case \.pf-big\[data-flag\]"\)\.forEach\(e => \{ e\.hidden = !PROOF\[e\.dataset\.flag\]/.test(read("site/landing.js")));
   check("the product stands on the dark stage right under the hero", /main>#how\.sps\{padding:14px 0[^}]*background:#0F0E0D!important/.test(l14));
   for (const f of ["site/index.html", "site/zh.html"]) {
     const h = read(f), shots = [...h.matchAll(/<img class="ft-(en|zh)" src="(img\/feat\/[a-z]+-(en|zh)\.webp)"/g)];

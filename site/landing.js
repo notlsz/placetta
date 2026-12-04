@@ -107,6 +107,8 @@ en:{
  "cm.k":"Our commitments",
  "cm.h":"What you can hold us to.",
  "cm.sub":"Four promises, each one you can check.",
+ "sec.k":"Security","sec.d":"Details","sec.a":"Open the Trust Center",
+ "sec.n":"Placetta holds no security certification of its own yet. Our database and hosting providers each hold a SOC 2 Type 2 report and ISO 27001 certification.",
  "ft.k":"Product","ft.h":"Every license, handled in one place.",
  "ft.1h":"Today's one thing","ft.1p":"Open the dashboard and see what needs you now, with the day it is due.",
  "ft.2h":"The agency's own form, filled","ft.2p":"Odelia opens the agency's form with your records already on it, and asks only for what is missing.",
@@ -212,6 +214,8 @@ zh:{
  "cm.k":"我们的承诺",
  "cm.h":"您可以拿来检验我们的四件事。",
  "cm.sub":"四项承诺，每一项都可以核实。",
+  "sec.k":"安全","sec.d":"详情","sec.a":"打开信任中心",
+  "sec.n":"快哉自身尚未取得安全认证。我们的数据库和托管服务商均持有 SOC 2 Type 2 报告和 ISO 27001 认证。",
   "ft.k":"产品","ft.h":"每一张执照，一处办妥。",
   "ft.1h":"今天要办的一件事","ft.1p":"打开首页，就能看到现在需要您处理的事，以及它的截止日期。",
   "ft.2h":"机构的原表，已经填好","ft.2p":"Odelia 打开机构的官方表格，填入您已有的资料，只问还缺的内容。",
@@ -760,6 +764,7 @@ Object.assign(T.zh, {"st.note": "每家门店每月 149 美元。未经您批准
 Object.assign(T.en, {"cs10.k": "Plans we have mapped", "cs10.w": "Wakimasu Wagyu", "cs10.ws": "10 requirements, from the plant in Japan to a New York dining room", "cs10.y": "Yeesy Capital", "cs10.ys": "27 US warehouses in six states, a $240 million build", "cs10.q": "Qiaomu Foods", "cs10.qs": "First US factory, a $38 million plant in Ontario, California"});
 Object.assign(T.zh, {"cs10.k": "我们梳理过的方案", "cs10.w": "Wakimasu 和牛", "cs10.ws": "10 项要求，从日本工厂到纽约餐厅", "cs10.y": "易赛资本", "cs10.ys": "在美国六个州开设 27 座仓库，总投资 2.4 亿美元", "cs10.q": "乔木食品", "cs10.qs": "首家美国工厂，位于加州安大略市，投资 3,800 万美元"});
 // land10d: a named plan shows only while its PROOF flag is on, like the quotes
+document.querySelectorAll("#case .pf-big[data-flag]").forEach(e => { e.hidden = !PROOF[e.dataset.flag]; });
 { const c = document.getElementById("cs10"); if (c) { c.querySelectorAll("[data-flag]").forEach(li => { li.hidden = !PROOF[li.dataset.flag]; }); if (![...c.querySelectorAll("[data-flag]")].some(li => !li.hidden)) c.classList.add("solo"); } }
 Object.assign(T.en, {"cl.more": "and more", "cl.h": "Trusted by teams at", "pt97.k": "Partners", "pt97.h": "Built with the leaders in AI.", "pt97.sub": "Odelia works with the AI platform the world's largest companies trust with their hardest work.", "pt97.ah": "Partnered with Anthropic.", "pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.al": "Congratulations to Anthropic on the largest IPO in history", "pt97.gh": "Partnered with Google.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nh": "Partnered with NVIDIA.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nl": "Read the announcement", "ipo.k": "Partners", "ipo.t": "Congratulations to our partner Anthropic on its IPO"});
 Object.assign(T.zh, {"cl.more": "等等", "cl.h": "这些团队信赖快哉", "pt97.k": "合作伙伴", "pt97.h": "与 AI 领军者携手打造。", "pt97.sub": "Odelia 与全球大企业托付最重要工作的 AI 平台携手合作。", "pt97.ah": "携手 Anthropic。", "pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与 Anthropic 成为合作伙伴。", "pt97.al": "祝贺 Anthropic 完成史上规模最大的 IPO", "pt97.gh": "携手谷歌。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。在 Odelia 走向更多市场的路上，我们很荣幸与谷歌成为合作伙伴。", "pt97.nh": "携手英伟达。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与英伟达成为合作伙伴。", "pt97.nl": "阅读公告", "ipo.k": "合作伙伴", "ipo.t": "祝贺我们的合作伙伴 Anthropic 成功上市"});

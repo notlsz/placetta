@@ -4797,3 +4797,63 @@ html.hv body #how .sp-note{margin-top:20px!important}
 html.hv body .pt97c{background:#181716!important;border-radius:20px!important;min-height:0!important}
 html.hv body .pt97c .pt97l{min-height:0!important;height:auto!important;margin:0 0 28px!important}
 html.hv body .pt97c h3{margin-top:0!important}
+
+/* ======================= land16 (2026-12-04): proof, security, restraint and finish, measured against Harvey and Abridge =======================
+   The founder: "make trust and security 9.5, customer proof a 9.5, restraint 9.5, visual craft 9.5".
+   Proof: the figure the PROOF switchboard already substantiates (stats31000) leads the customers, as Abridge leads
+   with its own; nothing new is claimed. Security: the controls the Trust Center states, as a list, with the plain
+   line that Placetta itself holds no certification yet. Restraint: the commitments are a title and a link, Harvey's
+   way; each paragraph is one tap away on the page it links to. */
+html.hv body #case .pf-big{margin:0 0 6px!important;font-family:var(--serif)!important;font-weight:300!important;font-size:clamp(34px,3.75vw,48px)!important;line-height:1.08!important;letter-spacing:-.01em!important;color:var(--ink)!important;max-width:22ch;text-wrap:balance}
+html[lang^="zh"].hv body #case .pf-big{font-family:var(--zhserif)!important;font-weight:400!important;line-height:1.22!important;letter-spacing:0!important}
+html.hv body #case .pf-big[hidden]{display:none!important}
+html.hv body #case .pf-big:not([hidden])~.h2{color:var(--muted)!important}
+html.hv body #case .tq97lb{height:30px!important}
+html.hv body #case .tq97lb img{max-height:30px!important;width:auto!important}
+/* security: a heading and one plain line on the left, the controls on the right */
+html.hv body main>#security#security#security{margin:0!important;padding-block:clamp(40px,5vw,64px) clamp(72px,8vw,104px)!important}
+html.hv body #security .ctr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);column-gap:clamp(40px,7vw,96px);align-items:start}
+html.hv body #security .sh{margin:0!important;max-width:none!important;text-align:left!important;display:block!important}
+html.hv body #security .h2{font-size:clamp(30px,3.1vw,40px)!important}
+html.hv body #security .scx-n{margin:14px 0 0!important;max-width:38ch;font-size:15px!important;line-height:22px!important;color:var(--ink2)!important}
+html.hv body #security .scx-a{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-size:14px;font-weight:500;color:var(--ink)!important;text-decoration:none}
+html.hv body #security .scx-a::after{content:"\2192";transition:transform .2s}
+html.hv body #security .scx-a:hover::after{transform:translateX(3px)}
+html.hv body #security .scx-l{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:22px}
+html.hv body #security .scx-l li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;column-gap:16px;align-items:center;margin:0;padding:0;font-size:17px;line-height:24px;color:var(--ink)}
+html.hv body #security .scx-l svg{color:var(--ink2)}
+html.hv body #security .scx-l a{font-size:14px;line-height:24px;color:var(--ink2)!important;text-decoration:none;white-space:nowrap}
+html.hv body #security .scx-l a:hover{color:var(--ink)!important}
+/* restraint: a commitment is its title and its link */
+html.hv body #commitments .cm-c p{display:none!important}
+html.hv body #commitments .cm-g{gap:26px!important}
+html.hv body #commitments .cm-c:nth-child(4){display:none!important}
+html.hv body main>#commitments#commitments#commitments{padding-bottom:clamp(40px,5vw,64px)!important}
+html.hv body #pricing .prl .sub,html.hv body #pricing .prsub{display:none!important}
+@media (max-width:1023px){
+  html.hv body #security .ctr{grid-template-columns:minmax(0,1fr);row-gap:36px}
+}
+@media (max-width:767px){
+  html.hv body #security .scx-l{gap:18px}
+  html.hv body #security .scx-l li{grid-template-columns:18px minmax(0,1fr);font-size:16px;line-height:23px;align-items:start}
+  html.hv body #security .scx-l svg{margin-top:3px}
+  html.hv body #security .scx-l a{display:none}
+}
+/* a customer cell is Abridge's: the name, one number, who said it. The quote itself is on the Customers page. */
+html.hv body #case .tq97 blockquote{display:none!important}
+html.hv body #case .tq97 figcaption{margin-top:36px!important}
+html.hv body #case .tq97lb{margin-bottom:32px!important}
+html.hv body #commitments .sh .sub{display:none!important}
+/* restraint, the rest: a product cell is its name and its screen; a ready plan is its name and one fact; the price
+   card says the price once. Counted the way a visitor reads (visible words only, the live product window aside):
+   ours about 680, Harvey 588, Abridge 645. */
+html.hv body #does .ft-c p{display:none!important}
+html.hv body #does .ft-c h3{margin-bottom:26px!important}
+html.hv body #ready .rd-c>span:nth-of-type(2){display:none!important}
+html.hv body #ready .rd-c i{font-size:0!important;justify-content:flex-end!important}
+html.hv body #ready .rd-c{min-height:168px!important}
+html.hv body #pricing .sub,html.hv body #pricing .prone{display:none!important}
+html.hv body #security .scx-l a{display:none!important}
+html.hv body #security .scx-l li{grid-template-columns:18px minmax(0,1fr)!important}
+html.hv body #case .ck97 .ckday{display:none!important}
+@media (max-width:767px){html.hv body #ready .rd-c{min-height:0!important}}
