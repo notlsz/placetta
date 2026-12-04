@@ -25,7 +25,75 @@ export const unpack = (b64) => { const s = atob(b64), u = new Uint8Array(s.lengt
     }));
   },
 };
-const build = (o) => esbuild({ ...o, plugins: [...(o.plugins ?? []), packedJson] });
+// Data written as TypeScript is packed the same way when it is plain data (Dec 4: agent.js sat at 3.998 MB, 2 KB under
+// the budget, with tables in .ts files the JSON packer never sees). A .ts file over 16 KB whose only run-time import is
+// ../bi (the B() of every English and Chinese pair) is built and run once here; if everything it exports is plain data
+// (strings, finite numbers, true and false, null, plain objects and arrays, nothing undefined, frozen, shared between two
+// places or made by a class), the server copy carries it as gzipped JSON, inflated on load, which gives back exactly
+// the same values. Anything else (a function, a RegExp, one object used in two rows) keeps the module as code. The
+// source never changes, so the people and agents editing these tables keep their comments and helpers.
+import { mkdtempSync, writeFileSync as writeTmp } from "node:fs";
+import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
+import { tmpdir } from "node:os";
+import { pathToFileURL } from "node:url";
+const plainWhy = (v, seen, path) => {
+  if (v === null || typeof v === "string" || typeof v === "boolean") return null;
+  if (typeof v === "number") return Number.isFinite(v) && !Object.is(v, -0) ? null : `${path} is ${v}`;
+  if (typeof v !== "object") return `${path} is ${typeof v}`;
+  if (seen.has(v)) return `${path} is the same object as ${seen.get(v)}`;
+  seen.set(v, path);
+  if (!Object.isExtensible(v)) return `${path} is frozen`;
+  if (Array.isArray(v)) {
+    if (Object.getPrototypeOf(v) !== Array.prototype || Object.keys(v).length !== v.length) return `${path} is an odd array`;
+    for (let i = 0; i < v.length; i++) { const w = i in v ? plainWhy(v[i], seen, `${path}[${i}]`) : `${path}[${i}] is a hole`; if (w) return w; }
+    return null;
+  }
+  const proto = Object.getPrototypeOf(v);
+  if (proto !== Object.prototype && proto !== null) return `${path} is a ${proto?.constructor?.name ?? "class instance"}`;
+  if (Object.getOwnPropertySymbols(v).length) return `${path} has symbol keys`;
+  for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(v))) {
+    if (!d.enumerable || d.get || d.set) return `${path}.${k} is an accessor`;
+    const w = plainWhy(d.value, seen, `${path}.${k}`); if (w) return w;
+  }
+  return null;
+};
+const tsDataCache = new Map(), tsPacked = new Set();
+let tsDataDir;
+const tsData = {
+  name: "ts-data",
+  setup(b) {
+    // each module is looked at once per run, under its own file name: esbuild loads many at once, and two modules sharing
+    // a file name would hand one's values to the other (Node keeps an import by its URL)
+    b.onLoad({ filter: /[\\/]src[\\/].*\.ts$/ }, (a) => {
+      if (!tsDataCache.has(a.path)) tsDataCache.set(a.path, packTs(a.path));
+      return tsDataCache.get(a.path);
+    });
+  },
+};
+async function packTs(path) {
+  const text = readFileSync(path, "utf8");
+  const runtime = [...text.matchAll(/^import\s+(?!type\b)[^;]*?\sfrom\s+["']([^"']+)["']/gm)].map(m => m[1]);
+  if (text.length <= 16_000 || !runtime.every(s => /(^|\/)bi(\.ts)?$/.test(s))) return undefined;
+  if (/^export\s+(default|(async\s+)?function|class|enum)\b|^export\s*(\*|\{[^}]*\})\s*from\b/m.test(text)) return undefined;
+  const r = await esbuild({ entryPoints: [path], bundle: true, format: "esm", platform: "node", write: false, logLevel: "silent" });
+  tsDataDir ??= mkdtempSync(`${tmpdir()}/placetta-ts-data-`);
+  const tmp = `${tsDataDir}/${createHash("sha256").update(path).digest("hex").slice(0, 24)}.mjs`;
+  writeTmp(tmp, r.outputFiles[0].text);
+  const mod = await import(pathToFileURL(tmp).href);
+  const seen = new Map();
+  if (Object.entries(mod).reduce((w, [k, v]) => w ?? plainWhy(v, seen, k), null)) return undefined;
+  const json = JSON.stringify(mod);
+  // what the server will read back is what the module made, value for value
+  if (!isDeepStrictEqual(JSON.parse(json), { ...mod })) throw new Error(`ts-data: ${path} doesn't read back as itself`);
+  const z = gzipSync(Buffer.from(json), { level: 9 }).toString("base64");
+  tsPacked.add(path.slice(path.lastIndexOf("/src/") + 1));
+  return {
+    contents: `import { unpack } from "placetta-unpack"; const d = unpack(${JSON.stringify(z)});\n${Object.keys(mod).map(k => `export const ${k} = d[${JSON.stringify(k)}];`).join("\n")}`,
+    loader: "js", resolveDir: path.replace(/[^/\\]+$/, ""),
+  };
+}
+const build = (o) => esbuild({ ...o, plugins: [...(o.plugins ?? []), packedJson, tsData] });
 // Odelia's server copy doesn't carry them: agent-run fetches them from the site (/app/forms/irs-fss4.pdf and
 // cbp-5106.pdf, copies in public/forms) like every other agency PDF, which keeps the function under Supabase's 5 MB.
 const fetchedPdf = {
@@ -85,6 +153,7 @@ console.log("built supabase/functions/mcp/tools.js");
 // Supabase refuses a function over 5 MB of source, and a function carries its bundle plus its own files: keep each bundle
 // under 4 MB so a deploy never fails on size.
 import { statSync } from "node:fs";
+console.log(`data in .ts packed like .json: ${[...tsPacked].sort().join(", ") || "none"}`);
 for (const f of ["agent-run/agent.js", "_shared/opening.js", "_shared/start.js", "partner-api/plan.js", "mcp/tools.js"]) {
   const n = statSync(`supabase/functions/${f}`).size;
   if (n > 4_000_000) { console.error(`${f} is ${(n / 1e6).toFixed(2)} MB: over the 4 MB budget, the deploy would fail`); process.exit(1); }
