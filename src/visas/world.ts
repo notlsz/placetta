@@ -50,6 +50,7 @@ const ET_BIZ = "https://ics.gov.et/services/business-visa-application/";
 const UY_MI = "https://www.gub.uy/ministerio-interior/comunicacion/publicaciones/regimen-visas-admision";
 const UY_GZ = "https://www.gub.uy/ministerio-relaciones-exteriores/consulado-general-guangzhou/tramites-servicios/visas";
 const CO_V_TUR = "https://cancilleria.gov.co/node/26938", CO_APPLY = "https://cancilleria.gov.co/node/18628";
+const PA_TOURIST = "https://www.migracion.gob.pa/turistas/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -450,6 +451,14 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("90 days, extendable by 90.", "90 天，可延 90 天。", "La permanencia autorizada en el territorio nacional será de 90 días, prorrogable por otros 90 días calendario, continuos o discontinuos.", CO_V_TUR),
       more("Valid up to a year.", "有效期最长一年。", "Vigencia : Hasta un (1) año.", CO_V_TUR),
       more("Applied for on the ministry's online form.", "通过外交部在线表格申请。", "Tramitar el formulario de solicitud de visa en línea dispuesto en el sitio web oficial del Ministerio de Relaciones Exteriores, en: https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarVisa.xhtml", CO_APPLY)] }),
+  visit({ id: "pa-tourist", country: "PA", short: "Tourist entry (a stamped visa where the nationality needs one)", name: ["Entering Panama as a tourist", "以游客身份入境巴拿马"],
+    who: ["A foreign tourist. Nationalities that need a visa get it stamped at a Panamanian consulate, by appointment through the National Migration Service.", "外国游客。需要签证的国籍须预约后在巴拿马领事馆办理贴签签证（经国家移民局预约）。"],
+    employer: ["At the border: a valid passport, the visa if one is needed, a return ticket and the means to pay for the stay. Tourism only.", "入境时须持有效护照、所需签证、返程机票及支付停留费用的经济能力。仅限旅游。"],
+    agency: ["Servicio Nacional de Migración, Panama", "巴拿马国家移民局"], url: PA_TOURIST,
+    proof: { quote: "Presentar a requerimiento de la autoridad migratoria, su pasaporte o documento de viaje vigente y, en caso de que se requiera, la visa de ingreso vigente.", read: PA_TOURIST },
+    more: [more("A return ticket.", "返程机票。", "Contar con pasaje de retorno a su país de origen o residencia, cuando la categoría migratoria lo requiera.", PA_TOURIST),
+      more("Means to pay for the stay.", "支付停留费用的经济能力。", "Contar con solvencia económica para sufragar sus gastos mientras permanezca en territorio panameño.", PA_TOURIST),
+      more("A stamped visa is booked through the service's consular appointments.", "贴签签证通过移民局的领事预约办理。", "Cita para Visa Estampada en Consulado", PA_TOURIST)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

@@ -21480,5 +21480,45 @@
   "found": true,
   "sha256": "6f20adc5da48bbc9",
   "context": "(6) meses al momento de la solicitud de la visa, en buen estado y hojas libres. tramitar el formulario de solicitud de visa en línea dispuesto en el sitio web oficial del ministerio de relaciones exteriores, en: https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarvisa.xhtml aportando los requisitos que correspondan a cada tipo y categoría de visa. para"
+ },
+ {
+  "id": "visa:pa-tourist",
+  "read": "https://www.migracion.gob.pa/turistas/",
+  "quote": "Presentar a requerimiento de la autoridad migratoria, su pasaporte o documento de viaje vigente y, en caso de que se requiera, la visa de ingreso vigente.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "913fb8a75ffea30c",
+  "context": "or puestos migratorios terrestres, aéreos o marítimos oficialmente habilitados. presentar a requerimiento de la autoridad migratoria, su pasaporte o documento de viaje vigente y, en caso de que se requiera, la visa de ingreso vigente. acceder a ser entrevistado por las autoridades competentes al momento de su ent"
+ },
+ {
+  "id": "visa:pa-tourist:more1",
+  "read": "https://www.migracion.gob.pa/turistas/",
+  "quote": "Contar con pasaje de retorno a su país de origen o residencia, cuando la categoría migratoria lo requiera.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "913fb8a75ffea30c",
+  "context": "posición, el pasajero en tránsito que permanece en un mismo recinto migratorio. contar con pasaje de retorno a su país de origen o residencia, cuando la categoría migratoria lo requiera. haber cancelado todas sus obligaciones para con el servicio nacional de migraci"
+ },
+ {
+  "id": "visa:pa-tourist:more2",
+  "read": "https://www.migracion.gob.pa/turistas/",
+  "quote": "Contar con solvencia económica para sufragar sus gastos mientras permanezca en territorio panameño.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "913fb8a75ffea30c",
+  "context": "onformidad con los estándares internacionales. no tener impedimento de entrada. contar con solvencia económica para sufragar sus gastos mientras permanezca en territorio panameño. se exceptúa de esta disposición, el pasajero en tránsito que permanece en un mi"
+ },
+ {
+  "id": "visa:pa-tourist:more3",
+  "read": "https://www.migracion.gob.pa/turistas/",
+  "quote": "Cita para Visa Estampada en Consulado",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "913fb8a75ffea30c",
+  "context": "nea consultas solicitudes cambio de residencia registro de extranjería en línea cita para visa estampada en consulado certificaciones certificaciones presentadas hasta el 30 de marzo del 2026 prote"
  }
 ]

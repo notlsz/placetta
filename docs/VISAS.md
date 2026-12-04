@@ -134,7 +134,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 95 countries
+## Short visits verified: 96 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -164,6 +164,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Ethiopia (2026-12-04, overnight loop) | Business visa for meetings, conferences or contract negotiations, with an invitation from a partner there; applied for online or at an immigration office | ics.gov.et |
 | Uruguay (2026-12-04, overnight loop) | Tourist visa for nationalities that need one (90 days, extendable once by 90, multiple entry; apply 50 days ahead at a consulate). The Ministry of the Interior's table still lists Chinese ordinary passports as needing it, unless they hold a valid US, Canadian, UK or EU visa and first enter through Carrasco, Montevideo, Colonia or Laguna del Sauce | gub.uy (its consulate general in Guangzhou; the Ministry of the Interior's admission table) |
 | Colombia (2026-12-04, overnight loop) | Visitor visa V for tourism: valid up to a year, 90-day stays extendable by 90, at most 180 days in 365; applied for on the foreign ministry's online form (a portal form here) | cancilleria.gov.co (its node pages read; the tramites pages still refuse this reader) |
+| Panama (2026-12-04, overnight loop) | Tourist entry: passport, a visa where the nationality needs one (stamped at a consulate by appointment), a return ticket and the means to pay for the stay | migracion.gob.pa (the service's own WordPress pages; its older PDF links are gone) |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not
