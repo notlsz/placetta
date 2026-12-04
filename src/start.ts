@@ -8,6 +8,7 @@
    to confirm, and an identity number (a Social Security number, an A-Number, a passport number) is never typed: the
    person writes it on the signed copy. Pure: each start returns the new workspace and the application to open. */
 import { B, same, type Bi } from "./bi";
+import { fmtDay } from "./time";
 import { addApp, audit, isBlank, uid } from "./core";
 import { formById, type OfficialForm } from "./forms/registry";
 import { I129_BY_HAND, I129_ID } from "./forms/visa";
@@ -221,7 +222,7 @@ export function startRenewals(w: Workspace, ids: string[], today: string): { ws:
     const id = freshId(ws, `${old.id}-renewal`);
     const app: Application = {
       id, name: B(`${old.name.en}: renewal`, `${old.name.zh}：续期`), agency: old.agency, level: old.level, status: statusOf(fields, checklist),
-      next: B(`Renews ${x.date}. Check what changed since last time, then approve.`, `${x.date} 续期。请核对自上次以来的变化，然后批准。`),
+      next: B(`Renews ${fmtDay(x.date, "en", true)}. Check what changed since last time, then approve.`, `${fmtDay(x.date, "zh", true)}续期。请核对自上次以来的变化，然后批准。`),
       fees: old.fees.map(f => ({ ...f })), ...(old.currency ? { currency: old.currency } : {}), feeNote: old.feeNote, est: old.est, source: old.source, form: old.form,
       ...(old.official ? { official: old.official } : {}), ...(old.plain ? { plain: old.plain } : {}), renews: old.renews, fields, checklist, renewalOf: old.id,
     };
@@ -240,12 +241,54 @@ export const startId = () => uid("s");
  *  is tool calls; the same pick on Home is instant. Only the plainest requests qualify: one line that names a US work
  *  visa by its type, or a renewal of exactly one licence the workspace can renew. A question, a condition, a second
  *  request, or anything the sheet would have asked about goes to Odelia (null), so accuracy never rides on a guess. */
-export type TypedStart = { kind: "visa" | "renew"; ws: Workspace; apps: string[]; filled?: number; open?: number; documents?: number };
+export type TypedStart = { kind: "visa" | "renew" | "tm"; ws: Workspace; apps: string[]; filled?: number; open?: number; documents?: number };
 const TYPED_NUANCE = /[?？]|\b(if|but|why|how|what|which|when|who|can|could|should|would|cost|costs|fee|fees|long|eligib\w*|denied|refus\w*|transfer\w*|exten\w*|change of status|already|spouse|wife|husband|child\w*|family|dependents?|and|then|also|instead|not|don't|cancel|stop|status|green card)\b|如果|但是|为什么|為什麼|怎么|怎麼|多少|多久|能不能|可以吗|可以嗎|已经|已經|转|轉|延期|配偶|孩子|取消|进度|進度|和|以及/i;
 const TYPED_WANT = /\b(i|we)\s+(want|need|would like)\b|\b(get|apply for|start|file|prepare|sponsor|renew)\b|我要|我想|想要|需要|申请|申請|办理|辦理|续期|續期|续办|續辦/i;
+/* A typed trademark request (2026-12-04): "Trademark Moonleaf Tea", "I want to trademark our name", "为月叶茶注册商标".
+   The same start as the Home pick (USPTO, the words alone, goods left for the owner), and only when the mark is plain:
+   quoted, capitalized, or the business's own name. "A trademark for coffee", a logo, another country's office or a
+   mark with a word like "search" in it is Odelia's, so she asks. */
+const TM_WORD = /trademark|商标|商標/i;
+const TM_ABROAD = /\b(eu|euipo|europe\w*|china|chinese|cnipa|uk|ukipo|brit\w*|japan\w*|jpo|canad\w*|mexic\w*|wipo|madrid|international\w*|worldwide|global\w*|hong kong|taiwan\w*|korea\w*|australia\w*|india\w*|brazil\w*|france|french|germany|german|italy|italian|spain|spanish|argentin\w*|chile\w*)\b|中国|中國|欧盟|歐盟|日本|香港|澳门|澳門|台湾|台灣|韩国|韓國|国际|國際|马德里|馬德里/i;
+const TM_ODD = /\b(application|registration|renewal|search|office|filing|class(es)?|logo|design|image|symbol|status|number|attorney|lawyer|it|this|that)\b|图形|圖形|标志|標誌|图案|圖案|logo/i;
+const TM_LEAD = String.raw`(?:(?:i|we)\s+(?:want|need|would\s+like)(?:\s+to)?\s+|please\s+|let'?s\s+)?`;
+const TM_DET = String.raw`(?:(?:a|an|the|our|my)\s+)?(?:(?:us|u\.s\.|federal)\s+)?`;
+const TM_EN = [
+  new RegExp(`^${TM_LEAD}(?:(?:register|file|get|start|apply\\s+for|open)\\s+)?${TM_DET}trademark(?:\\s+(?:for|on|of))?\\s+(.+?)[.!]?$`, "i"),
+  new RegExp(`^${TM_LEAD}(?:register|file)\\s+(.+?)\\s+as\\s+${TM_DET}trademark[.!]?$`, "i"),
+];
+const TM_ZH = [
+  /^(?:我要|我想|我们要|我們要|请|請|帮我|幫我)?(?:注册|註冊|申请|申請)(?:一个|一個)?(?:商标|商標)[：:\s]*(.+?)[。！]?$/,
+  /^(?:我要|我想|我们要|我們要|请|請|帮我|幫我)?(?:为|為|给|給)(.+?)(?:注册|註冊|申请|申請)(?:商标|商標)[。！]?$/,
+  /^(?:我要|我想|我们要|我們要|请|請|帮我|幫我)?把(.+?)(?:注册|註冊)(?:成|为|為)?(?:商标|商標)[。！]?$/,
+];
+const OUR_NAME = /^(?:(?:our|my|the)\s+(?:business\s+|company\s+|brand\s+|store\s+|shop\s+)?name|our\s+brand|my\s+brand)$|^(?:我们|我們|我)的?(?:品牌|名字|店名|公司名|店)$|^(?:店名|品牌名?)$/i;
+/** undefined: not a trademark request. null: one, but not plain enough to start without asking. Else the mark. */
+function typedMark(q: string, w: Workspace): string | null | undefined {
+  if (!TM_WORD.test(q)) return undefined;
+  if (TM_ABROAD.test(q)) return null;
+  const zh = /[\u3400-\u9fff]/.test(q) && /商标|商標/.test(q);
+  const hit = (zh ? TM_ZH : TM_EN).map(r => r.exec(q)).find(Boolean);
+  let raw = hit?.[1]?.replace(/[\s,，]+(?:please|pls|thanks|thank you|谢谢|謝謝)$/i, "").trim() ?? "";
+  if (!raw) return null;
+  const quoted = /^["“「'‘].+["”」'’]$/.test(raw);
+  raw = raw.replace(/^["“「'‘]+|["”」'’]+$/g, "").trim();
+  const names = [w.business, ...(w.stores ?? []).map(s => s.name)].flatMap(n => [n?.en, n?.zh]).filter((n): n is string => !!n && n.trim().length > 1);
+  if (OUR_NAME.test(raw)) return w.business?.en?.trim() || w.business?.zh?.trim() || null;
+  if (!raw || raw.length > 60 || TM_ODD.test(raw) || /^(?:a|an|the|my|our|for|to)\b/i.test(raw)) return null;
+  const known = names.find(n => n.toLowerCase() === raw.toLowerCase());
+  return known ?? (quoted || zh || /^[A-Z0-9]/.test(raw) ? raw : null);
+}
+
 export function typedStart(text: string, w: Workspace, today: string): TypedStart | null {
   const q = (text ?? "").trim();
-  if (!q || q.length > 90 || /\n/.test(q) || TYPED_NUANCE.test(q) || !TYPED_WANT.test(q)) return null;
+  if (!q || q.length > 90 || /\n/.test(q) || TYPED_NUANCE.test(q)) return null;
+  const mark = typedMark(q, w);
+  if (mark !== undefined) {
+    const r = mark ? startTrademark(w, { mark, kind: "words", goods: "" }) : null;
+    return r ? { kind: "tm", ws: r.ws, apps: [r.app], filled: r.filled, open: r.open, documents: r.documents } : null;
+  }
+  if (!TYPED_WANT.test(q)) return null;
   const renew = /\brenew\w*\b|续期|續期|续办|續辦/i.test(q);
   const route = /\bh-?\s?1\s?b\b/i.test(q) ? "us-h1b" : /\bl-?\s?1[ab]?\b/i.test(q) ? "us-l1" : /\bo-?\s?1[ab]?\b/i.test(q) ? "us-o1" : "";
   if (route && !renew && !/trademark|商标|商標/i.test(q)) {

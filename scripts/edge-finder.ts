@@ -170,14 +170,15 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
 }
 
 /* 8. Dates people read (the Updates tab showed 2026-11-14): a date put straight into a user-facing sentence is the ISO
-      form; it goes through fmtDay. */
+      form; it goes through fmtDay. An error since 2026-12-04: as a warning it let "Renews 2026-12-23." ship on the
+      renewal pick, because a passing run hid it. */
 {
   const L = "2026-10-31: UI, Updates showed raw ISO dates";
   for (const file of readdirSync("src").filter(x => /\.(ts|tsx)$/.test(x))) {
     const src = readFileSync(`src/${file}`, "utf8").split("\n");
     src.forEach((line, i) => {
       if (/\bB\(`[^`]*\$\{[a-z.]*\.date\}[^`]*`/.test(line) && !/fmtDay|prompt|ask:|in: |`(Start|Get this|Remind|Ask|This is overdue)/.test(line))
-        add("iso-date-shown", L, "warn", `src/${file}:${i + 1}`, "a date goes into a sentence people read without fmtDay", "wrap it in fmtDay(date, lang, true)");
+        add("iso-date-shown", L, "error", `src/${file}:${i + 1}`, "a date goes into a sentence people read without fmtDay", "wrap it in fmtDay(date, lang, true)");
     });
   }
 }

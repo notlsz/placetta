@@ -520,6 +520,9 @@ export async function runRounds(o: {
         const said = started.kind === "visa"
           ? B(`I've opened ${made.name.en} on ${made.form?.en ?? "the agency's form"} and filled ${started.filled} lines from your records. ${started.open} are left for you${docs ? `, and ${docs} document${docs === 1 ? "" : "s"}` : ""}. I filled it for someone outside the US; tell me if they are here already. Nothing is filed until you approve.`,
               `我已打开${made.name.zh}（${made.form?.zh ?? "机构表格"}），并按您的资料填好 ${started.filled} 项，还有 ${started.open} 项${docs ? `和 ${docs} 份文件` : ""}需要您提供。我按人在美国境外填写，如已在美国请告诉我。未经您批准不会提交。`)
+          : started.kind === "tm"
+          ? B(`I've opened ${made.name.en} on ${made.form?.en ?? "the agency's form"} and filled ${started.filled} lines from your records. ${started.open} are left for you${docs ? `, and ${docs} document${docs === 1 ? "" : "s"}` : ""}, starting with what it's used on. I took it as the words alone; tell me if it's a logo. Nothing is filed until you approve.`,
+              `我已打开${made.name.zh}（${made.form?.zh ?? "机构表格"}），并按您的资料填好 ${started.filled} 项，还有 ${started.open} 项${docs ? `和 ${docs} 份文件` : ""}需要您提供，先从用于哪些商品或服务开始。我按仅文字商标填写，如是图形标志请告诉我。未经您批准不会提交。`)
           : B(`I've prepared the renewal of ${made.name.en} with last time's answers. Check what changed, then approve. Nothing is filed until you do.`, `我已按上次的答案准备好${made.name.zh}的续期。请核对变动后批准，未经您批准不会提交。`);
         st.text = o.lang === "zh" ? said.zh : said.en;
         st.instant = true;

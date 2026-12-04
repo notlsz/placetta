@@ -782,6 +782,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       const zh = lang === "zh";
       say(started.kind === "visa"
         ? (zh ? `已填好 ${started.filled} 项，还有 ${started.open} 项${started.documents ? `和 ${started.documents} 份文件` : ""}需要您提供。按人在美国境外填写，如在境内请在表上更改。` : `${started.filled} lines filled. ${started.open} left for you${started.documents ? `, and ${started.documents} document${started.documents === 1 ? "" : "s"}` : ""}. Filled for someone outside the US; change it on the form if they are here.`)
+        : started.kind === "tm"
+        ? (zh ? `已填好 ${started.filled} 项，还有 ${started.open} 项${started.documents ? `和 ${started.documents} 份文件` : ""}需要您提供。按仅文字商标填写，如是图形标志请在表上更改。` : `${started.filled} lines filled. ${started.open} left for you${started.documents ? `, and ${started.documents} document${started.documents === 1 ? "" : "s"}` : ""}. Filed as the words alone; change it on the form if it's a logo.`)
         : (zh ? "已准备续期，沿用上次的答案。请核对后批准。" : "Renewal prepared with last time's answers. Check what changed, then approve."));
       return;
     }

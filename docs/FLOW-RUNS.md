@@ -98,8 +98,10 @@ Open:
   status questions. Done the same day for the app's composer: a typed "I want an H-1B" or "renew my seller's permit"
   takes the pick's path (`typedStart`, src/start.ts), and the form is on screen in about 0.14 seconds in the sample.
   The server run takes the same lane since the same day (src/serverRun.ts, after the instant lane), so the line starts
-  as fast by WhatsApp, text or email, on a channel that may prepare an application. Still open: a typed trademark
-  request goes to the model, because the mark and the goods have to be confirmed first.
+  as fast by WhatsApp, text or email, on a channel that may prepare an application. A typed trademark joined it the
+  same night, only when the mark is plain (quoted, capitalized, or the business's own name) and no other country is
+  named: the USPTO form opens as the words alone, the goods left for the owner, and the reply says what it assumed.
+  "A trademark for coffee", a logo or "in China" still goes to the model (`npm run test:start`, 19 trademark lines).
 - Two official sites were refused as "not an official agency site": inpi.fr (France's patent and trademark office) and
   providencia.cl (a Chilean municipality). Each needs its agency's page read and the domain added with that source,
   not from memory.
@@ -213,3 +215,10 @@ Open:
   71 countries with at least one. Every sentence found by proof-read's reader (53 in world.ts). The agent test's
   "unverified" examples (Thailand, Vietnam, Kenya visits) are now verified, so it asks about Bolivia, Mongolia and a
   visit to Peru instead.
+- 2026-12-04: the visa pass, third round. Visitor routes for Pakistan, Laos, Mongolia, Zambia, Fiji, Jordan, Azerbaijan,
+  Mauritius, Brunei, Seychelles and Nigeria; work routes for Uzbekistan and Cambodia. Verified: visits 64 to 75, work 57
+  to 59, 82 countries with at least one. 79 sentences in world.ts, all found by proof-read today. Azerbaijan's
+  migration service answered once in three reads; the nightly read keeps the last day seen, so one miss does not drop it.
+- 2026-12-04: fourth round. Rwanda, Uganda and Barbados visitor routes; visits 78, work 59, 85 countries with at least
+  one. The UAE (China on the visa-on-arrival list), Cuba and Bosnia (visa-free for Chinese ordinary passports) are stated
+  on pages this reader and WebFetch can't reach; docs/VISAS.md lists them so the next pass tries again.

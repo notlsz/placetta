@@ -47,7 +47,7 @@ export const S = {
   hm_plan: B("Your opening plan", "您的开店计划"),
   hm_plan1: B("{n} permit, {a} approved, {r} in review, {t} to do", "{n} 项许可：{a} 项已批准，{r} 项审核中，{t} 项待办"),
   hm_planN: B("{n} permits, {a} approved, {r} in review, {t} to do", "{n} 项许可：{a} 项已批准，{r} 项审核中，{t} 项待办"),
-  hm_open: B("Opening around {d}", "预计 {d} 前后开业"),
+  hm_open: B("Opening around {d}", "预计 {d}前后开业"),
   hm_next: B("Next up", "接下来"),
   hm_preview: B("Mapped from Placetta's registry. Odelia verifies each one when you start.", "来自快哉的许可库。您开始后，Odelia 会逐项核实。"),
   prevTag: B("From the registry, not verified yet", "来自许可库，待核实"),
