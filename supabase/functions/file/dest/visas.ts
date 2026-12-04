@@ -108,4 +108,7 @@ export const VISA_DEST: Record<string, Dest> = {
   // Benin's e-Visa, run and hosted by its Ministry of the Interior (legal notice); no account: email and passport, then 3-D Secure card or mobile money
   "visa-bj-evisa": { ...base, portal: "evisa.bj", portalUrl: "https://evisa.bj/", noLogin: true,
     source: "https://evisa.bj/legal-notice" },
+  // Guyana's Immigration Support Services (Ministry of Home Affairs): account, then the form with scanned documents
+  "visa-gy-visitor-visa": { ...base, portal: "eservices.iss.gov.gy", portalUrl: "https://eservices.iss.gov.gy/", account: "individual",
+    source: "https://eservices.iss.gov.gy/visitor-visa" },
 };
