@@ -2060,3 +2060,19 @@ that the save has landed before anything acts on the next answer, and before the
 - It has landed before the next round's tools run and before the run returns or fails, so no tool runs on unsaved work
   and a failed save, or a lost lease, still stops the run before its next step.
 - Before adding a wait to the loop, ask what the next step reads. Work nothing reads goes alongside.
+
+## 2026-12-04: a change to Odelia's server loop shipped before the end-to-end run
+
+**What happened.** The change that runs each round's save alongside the next model call (src/serverRun.ts) was pushed
+with the agent, flow, function and lessons tests green, but without `npm run test:e2e`. It was run after the push:
+441 of 441 checks passed, including a real run's save, audit trail and deadline in a real Postgres. Nothing broke.
+
+**Why.** The rule of 2026-12-02 says a change under `supabase/functions/` runs the end-to-end test, and this file
+is under `src/`, though `npm run build:agent` packs it into agent-run. It was also taken for granted that CI runs the
+end-to-end test. It doesn't: no workflow runs it. It runs here (Postgres 16 is installed, PostgREST comes from GitHub).
+
+**Rules.**
+- A change to anything a server function is built from runs `npm run test:e2e` before it is pushed: everything under
+  `supabase/functions/`, and the `src/` files `npm run build:agent` packs (src/serverRun.ts, src/live.ts,
+  src/agentCore.ts and what they import).
+- Before saying a check runs somewhere, look at the workflow that runs it.
