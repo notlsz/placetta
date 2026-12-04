@@ -5,115 +5,123 @@
   --lr-ok-bg: #E4ECDB; --lr-ok: #3D5A27; --lr-mv-bg: #DCE7F3; --lr-mv: #2C5282; --lr-need-bg: #F7E1D6; --lr-need: #9C4221; --lr-td-bg: #EDEBE3; --lr-td: #5E5D59;
   --lr-head: "Newsreader", "Iowan Old Style", Georgia, "Noto Serif SC", "Songti SC", serif; --lr-head-w: 500; --lr-head-ls: -.02em;
   position: fixed; inset: 0; z-index: 80; overflow-y: auto; background: var(--lr-bg); color: var(--lr-ink); outline: none; -webkit-overflow-scrolling: touch; }
-.lr-bar { position: sticky; top: 0; z-index: 2; background: color-mix(in srgb, var(--lr-bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--lr-line); }
-.lr-bar-in { max-width: 940px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-@media (min-width: 900px) { .lr-bar-in { flex-wrap: nowrap; } .lr-bar-in > * { flex-shrink: 0; } .lr-bar-in > .lr-gap { flex-shrink: 1; } }
-.lr-bar-t { font-size: 15px; font-weight: 600; margin-right: 4px; color: var(--lr-ink); }
+.lr-bar { position: sticky; top: 0; z-index: 2; background: color-mix(in srgb, var(--lr-bg) 86%, transparent); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); }
+.lr-bar-in { max-width: 1040px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 10px; }
+.lr-bar-t { font-size: 15px; font-weight: 600; margin-right: 6px; color: var(--lr-ink); white-space: nowrap; }
 .lr-gap { flex: 1 1 auto; }
+.lr-acts { display: inline-flex; align-items: center; gap: 8px; }
 .lr-langs button { white-space: nowrap; }
 .lr-bar .icbtn.close { margin-left: 2px; }
-.lr-bar .seg { margin: 0; padding: 3px; background: var(--lr-fill); }
-.lr-bar .pill.quiet { background: var(--lr-fill); color: var(--lr-ink); }
-.lr-bar .pill.ink { background: var(--lr-ink); }
+.lr-bar .seg { margin: 0; padding: 3px; background: var(--lr-fill); box-shadow: none; }
 .lr-bar .seg button { padding: 5px 12px; font-size: 13px; }
+.lr-root .pill.quiet { background: var(--lr-fill); color: var(--lr-ink); box-shadow: none; }
+.lr-root .pill.ink { background: var(--lr-ink); }
+/* the two downloads: the same height, icon and words centered on one line */
+.lr-dl { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+.lr-dl svg { flex: none; }
+.lr-dl[disabled] { opacity: .6; cursor: default; }
+.lr-dock { display: none; }
 
-/* the report is the page: one column on the paper's own ground, no card around it */
-.lr-paper { max-width: 800px; margin: 0 auto; padding: 56px 24px 96px; color: var(--lr-ink); font-variant-numeric: tabular-nums; }
+/* The paper. One column on its own ground, and the bare minimum on it (the founder, 2026-12-03: "no horizontal line",
+   "stop using too many bentos, only bare minimum"). Nothing is ruled and nothing is boxed: no line under a heading or
+   between rows, no panel, no card. Space does the dividing, and the one drawn thing is the progress bar. */
+.lr-paper { max-width: 760px; margin: 0 auto; padding: 64px 24px 120px; color: var(--lr-ink); font-variant-numeric: tabular-nums; }
 .lr-zh { display: block; font-size: .9em; color: var(--lr-ink2); font-family: var(--zh); font-weight: 400; letter-spacing: 0; text-transform: none; }
 
-/* the head: whose paper this is on one line, the business large, then where and when */
-.lr-brand { margin: 0 0 56px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--lr-ink3); }
-.lr-brand b { font-family: var(--lr-head); font-size: 21px; font-weight: var(--lr-head-w); color: var(--lr-ink); letter-spacing: -.01em; }
+/* the head: whose paper this is, the business large, then where and when */
+.lr-brand { margin: 0 0 72px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--lr-ink3); }
+.lr-brand b { font-family: var(--lr-head); font-size: 22px; font-weight: var(--lr-head-w); color: var(--lr-ink); letter-spacing: -.01em; }
 .lr-brand .lr-zh { display: inline; margin-left: 8px; font-size: 1em; color: inherit; }
-.lr-head h1 { margin: 0; font-family: var(--lr-head); font-size: 60px; line-height: 1.04; font-weight: var(--lr-head-w); letter-spacing: var(--lr-head-ls); text-wrap: balance; }
-.lr-head h1 .lr-zh { font-family: var(--lr-head); font-size: .5em; margin-top: 10px; letter-spacing: 0; }
-.lr-meta { margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 6px 36px; }
+.lr-brand > span { text-align: right; }
+.lr-head h1 { margin: 0; font-family: var(--lr-head); font-size: 68px; line-height: 1.02; font-weight: var(--lr-head-w); letter-spacing: -.025em; text-wrap: balance; }
+.lr-head h1 .lr-zh { font-family: var(--lr-head); font-size: .48em; margin-top: 12px; letter-spacing: 0; }
+.lr-meta { margin: 26px 0 0; display: flex; flex-wrap: wrap; gap: 6px 36px; }
 .lr-meta > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .lr-meta dt { font-size: 15px; color: var(--lr-ink3); }
 .lr-meta dt .lr-zh, .lr-lv > h2 .lr-zh { display: inline; margin-left: 6px; font-size: .8em; color: inherit; }
 .lr-meta dd { margin: 0; font-size: 15px; line-height: 1.45; color: var(--lr-ink); overflow-wrap: anywhere; }
 
-/* the answer in one serif line, the three counts under it, a thin bar, and the money and renewals in a sentence */
-.lr-sum { margin: 56px 0 0; }
-.lr-big { margin: 0; font-family: var(--lr-head); font-size: 36px; line-height: 1.15; font-weight: var(--lr-head-w); letter-spacing: -.015em; }
-.lr-big .lr-zh { font-family: var(--lr-head); font-size: .55em; margin-top: 6px; }
-.lr-counts { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 15px; color: var(--lr-ink2); }
-.lr-counts > span { display: inline-flex; align-items: center; gap: 8px; }
-.lr-counts .lr-zh { display: inline; margin-left: 6px; font-size: .9em; }
-.lr-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--lr-ink3); }
-.lr-dot.ok { background: var(--lr-ok); } .lr-dot.mv { background: var(--lr-mv); } .lr-dot.need { background: var(--lr-need); } .lr-dot.td { background: #C8C6BC; }
-.lr-prog { display: flex; gap: 3px; height: 4px; margin: 22px 0 0; }
-.lr-prog i { display: block; border-radius: 2px; min-width: 6px; }
-.lr-prog .ok { background: var(--lr-ok); } .lr-prog .mv { background: var(--lr-mv); } .lr-prog .td { background: #E3E1D7; }
-.lr-lede { margin: 18px 0 0; font-size: 16px; line-height: 1.55; color: var(--lr-ink2); text-wrap: pretty; }
+/* the answer, bare: the sentence; how far along, as one bar; the four numbers in the same serif and the same size;
+   then what the numbers don't say, in a sentence */
+.lr-sum { margin: 64px 0 0; }
+.lr-big { margin: 0; font-family: var(--lr-head); font-size: 40px; line-height: 1.12; font-weight: var(--lr-head-w); letter-spacing: -.02em; }
+.lr-big .lr-zh { font-family: var(--lr-head); font-size: .52em; margin-top: 8px; }
+.lr-prog { display: flex; gap: 4px; height: 12px; margin: 28px 0 0; }
+.lr-prog i { display: block; flex-basis: 0; min-width: 12px; border-radius: 6px; }
+.lr-prog .ok { background: var(--lr-ok); } .lr-prog .mv { background: var(--lr-mv); } .lr-prog .td { background: #E4E1D6; }
+.lr-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 36px 0 0; }
+.lr-figs > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.lr-figs dd { margin: 0; font-family: var(--lr-head); font-size: 48px; line-height: 1; font-weight: var(--lr-head-w); letter-spacing: -.025em; color: var(--lr-ink); }
+.lr-figs dt { display: flex; align-items: center; gap: 8px; font-size: 14.5px; line-height: 1.35; color: var(--lr-ink2); }
+.lr-figs dt > span { min-width: 0; }
+.lr-figs dt .lr-zh { font-size: .92em; }
+.lr-both .lr-figs dt { align-items: flex-start; } .lr-both .lr-figs dt .lr-sw { margin-top: 5px; }
+.lr-sw { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--lr-ink3); }
+.lr-sw.ok { background: var(--lr-ok); } .lr-sw.mv { background: var(--lr-mv); } .lr-sw.td { background: #C9C6B9; }
+.lr-lede { margin: 32px 0 0; font-size: 16px; line-height: 1.55; color: var(--lr-ink2); text-wrap: pretty; }
 
-/* each level: a serif heading over one hairline, then its licenses, kept apart by space alone */
-.lr-lv { margin-top: 64px; }
-.lr-lv > h2 { display: flex; align-items: baseline; gap: 12px; margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--lr-line); font-family: var(--lr-head); font-size: 28px; line-height: 1.15; font-weight: var(--lr-head-w); letter-spacing: var(--lr-head-ls); color: var(--lr-ink); }
-.lr-lv > h2 > span { font-family: var(--sans); font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--lr-ink3); }
-.lr-cols, .lr-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px 160px; gap: 4px 28px; }
-.lr-list, .lr-held, .lr-lanes { display: flex; flex-direction: column; gap: 26px; margin-top: 24px; }
-.lr-row { align-items: baseline; break-inside: avoid; page-break-inside: avoid; }
-.lr-main { min-width: 0; }
-.lr-main h3 { margin: 0; font-size: 17px; font-weight: 500; line-height: 1.4; letter-spacing: -.01em; color: var(--lr-ink); }
+/* each level: a serif heading with its count in the same face, then its licenses on the bare paper. A license is its
+   words on the left; where it stands as a badge, then the fee under it, on the right, both ending on the paper's edge.
+   Licenses sit further apart than the lines of one license, and that distance is all that divides them */
+.lr-lv { margin-top: 80px; }
+.lr-lv > h2 { display: flex; align-items: baseline; gap: 12px; margin: 0; font-family: var(--lr-head); font-size: 30px; line-height: 1.15; font-weight: var(--lr-head-w); letter-spacing: var(--lr-head-ls); color: var(--lr-ink); }
+.lr-lv > h2 > span { font-family: var(--lr-head); font-size: 22px; font-weight: 400; letter-spacing: 0; color: var(--lr-ink3); }
+.lr-list { display: flex; flex-direction: column; gap: 34px; margin-top: 30px; }
+.lr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main chip" "main fee"; grid-template-rows: auto 1fr; gap: 8px 32px; align-items: start; break-inside: avoid; page-break-inside: avoid; }
+.lr-main { grid-area: main; min-width: 0; }
+.lr-main h3 { margin: 0; font-size: 18px; font-weight: 550; line-height: 1.4; letter-spacing: -.01em; color: var(--lr-ink); }
 .lr-sub { margin: 3px 0 0; font-size: 15px; line-height: 1.45; color: var(--lr-ink2); }
-.lr-note { margin: 3px 0 0; font-size: 14px; line-height: 1.45; color: var(--lr-ink3); }
+.lr-note { margin: 5px 0 0; font-size: 14px; line-height: 1.45; color: var(--lr-ink3); }
 .lr-note.warn { color: var(--lr-need); }
 .lr-a { color: inherit; text-decoration: none; }
-.lr-a:hover { color: var(--lr-ink); text-decoration: underline; text-decoration-color: var(--lr-line); text-underline-offset: 3px; }
-.lr-fee { font-size: 15.5px; line-height: 1.4; color: var(--lr-ink); text-align: right; }
-.lr-st { display: inline-flex; align-items: center; gap: 9px; font-size: 15.5px; line-height: 1.4; color: var(--lr-ink); }
-.lr-st .lr-zh { font-size: .9em; }
+.lr-a:hover { color: var(--lr-ink); text-decoration: underline; text-decoration-color: #C9C6B9; text-underline-offset: 3px; }
+.lr-chip { grid-area: chip; justify-self: end; display: inline-flex; align-items: center; min-height: 28px; padding: 3px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 500; line-height: 1.3; white-space: nowrap; background: var(--lr-td-bg); color: var(--lr-td); }
+.lr-chip.ok { background: var(--lr-ok-bg); color: var(--lr-ok); } .lr-chip.mv { background: var(--lr-mv-bg); color: var(--lr-mv); } .lr-chip.need { background: var(--lr-need-bg); color: var(--lr-need); }
+.lr-chip .lr-zh { display: inline; margin-left: 6px; font-size: .95em; color: inherit; }
+.lr-fee { grid-area: fee; justify-self: end; max-width: 220px; font-size: 14.5px; line-height: 1.4; color: var(--lr-ink2); text-align: right; }
+.lr-fee.lr-date { color: var(--lr-ink); font-weight: 500; }
+.lr-none { margin: 26px 0 0; color: var(--lr-ink2); font-size: 16px; }
 
-/* on file: the same card, name, where, until when */
-.lr-hrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 160px; align-items: baseline; gap: 4px 28px; font-size: 15px; line-height: 1.45; break-inside: avoid; }
-.lr-hrow b { font-size: 17px; font-weight: 500; }
-.lr-hrow span { color: var(--lr-ink2); }
-
-/* renewals: when, then what and who */
-.lr-lane { break-inside: avoid; }
-.lr-lane h3 { margin: 0 0 12px; font-size: 14px; font-weight: 500; color: var(--lr-ink3); }
-.lr-lane.ln-lapsed h3, .lr-lane.ln-30 h3 { color: var(--lr-need); }
-.lr-rwi { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 28px; align-items: baseline; padding: 0 0 18px; break-inside: avoid; }
-.lr-rwd { font-weight: 500; font-size: 15.5px; line-height: 1.45; }
-.lr-rwi b { font-size: 17px; font-weight: 500; line-height: 1.45; }
-.lr-rwi small { display: block; margin-top: 1px; color: var(--lr-ink3); font-size: 14px; }
-.lr-rwi p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--lr-ink2); }
-.lr-none { margin: 18px 0 0; color: var(--lr-ink2); font-size: 16px; }
-
-.lr-foot { margin-top: 64px; font-size: 13px; line-height: 1.6; color: var(--lr-ink3); max-width: 640px; }
+.lr-foot { margin-top: 88px; font-size: 13px; line-height: 1.6; color: var(--lr-ink3); max-width: 640px; }
 .lr-foot p { margin: 0 0 8px; }
 
-/* the two downloads: the same height, icon and words centered on one line */
-.lr-dl { display: inline-flex; align-items: center; gap: 7px; }
-.lr-dl svg { flex: none; }
-.lr-dl[disabled] { opacity: .6; cursor: default; }
-
-/* narrower than the bar's one line: the title and Close on the first line, the controls on the second */
+/* a tablet's bar: the title and Close on the first line, the controls on the second */
 @media (max-width: 899px) {
-  .lr-bar-in { position: relative; }
+  .lr-bar-in { position: relative; flex-wrap: wrap; padding: 10px 20px; }
   .lr-bar-t { flex: 1 1 100%; order: -2; line-height: 32px; }
-  .lr-bar .icbtn.close { position: absolute; top: 8px; right: 10px; }
+  .lr-bar .icbtn.close { position: absolute; top: 9px; right: 14px; }
 }
 
+/* a phone: the bar is two lines (what this is, then which store and which language); the downloads sit at the thumb */
 @media (max-width: 720px) {
-  .lr-bar-in { padding: 8px 12px; gap: 8px; }
-  .lr-gap { flex: 1 0 100%; height: 0; }
-  .lr-dl { flex: 1 1 0; justify-content: center; }
-  .lr-paper { padding: 28px 18px 56px; }
-  .lr-brand { margin-bottom: 36px; }
-  .lr-head h1 { font-size: 42px; }
-  .lr-sum { margin-top: 40px; }
-  .lr-big { font-size: 28px; }
-  .lr-counts { gap: 6px 20px; font-size: 14px; }
-  .lr-lv { margin-top: 48px; }
-  .lr-lv > h2 { font-size: 24px; }
-  .lr-list, .lr-held, .lr-lanes { gap: 22px; margin-top: 20px; }
-  .lr-row { grid-template-columns: minmax(0, 1fr) auto; }
-  .lr-main { grid-column: 1 / -1; }
-  .lr-row .lr-st { grid-row: 2; grid-column: 1; margin-top: 6px; font-size: 14.5px; }
-  .lr-row .lr-fee { grid-row: 2; grid-column: 2; margin-top: 6px; font-size: 14.5px; }
-  .lr-hrow, .lr-rwi { grid-template-columns: minmax(0, 1fr); gap: 1px; }
+  .lr-bar-in { padding: 8px 16px 10px; gap: 8px; }
+  .lr-bar .icbtn.close { right: 10px; top: 7px; }
+  .lr-gap, .lr-acts { display: none; }
+  .lr-bar .select, .lr-bar select { flex: 1 1 0; min-width: 0; }
+  .lr-bar .seg button { padding: 5px 10px; }
+  .lr-dock { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--lr-bg) 86%, transparent); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); }
+  .lr-dock .lr-dl { flex: 1 1 0; min-height: 44px; font-size: 15px; }
+  .lr-paper { padding: 28px 16px 48px; }
+  .lr-brand { margin-bottom: 44px; }
+  .lr-head h1 { font-size: 44px; }
+  .lr-meta { margin-top: 18px; }
+  .lr-sum { margin-top: 44px; }
+  .lr-big { font-size: 30px; }
+  .lr-prog { margin-top: 22px; height: 10px; }
+  .lr-prog i { border-radius: 5px; }
+  .lr-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 16px; margin-top: 28px; }
+  .lr-figs dd { font-size: 40px; }
+  .lr-lede { margin-top: 26px; font-size: 15.5px; }
+  .lr-lv { margin-top: 60px; }
+  .lr-lv > h2 { font-size: 26px; }
+  .lr-lv > h2 > span { font-size: 19px; }
+  .lr-list { gap: 32px; margin-top: 24px; }
+  /* a license on a phone: its words on top, then where it stands and the fee on one line, on the paper's two edges */
+  .lr-row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "main main" "chip fee"; grid-template-rows: auto auto; gap: 12px; align-items: center; }
+  .lr-main h3 { font-size: 17px; }
+  .lr-chip { justify-self: start; }
+  .lr-fee { max-width: none; }
+  .lr-foot { margin-top: 60px; }
 }
 
 /* Print: the paper alone, on Letter or A4, in black on white. */
@@ -122,13 +130,18 @@
   body.lr-open #root, body.lr-open > *:not(.lr-root) { display: none !important; }
   body.lr-open, body.lr-open html { background: #fff !important; }
   .lr-root { position: static; overflow: visible; --lr-bg: #fff; background: #fff; }
-  .lr-bar { display: none; }
+  .lr-bar, .lr-dock { display: none !important; }
   .lr-paper { max-width: none; margin: 0; padding: 0; }
-  .lr-head h1 { font-size: 40px; } .lr-lv { margin-top: 28px; }
-  .lr-row { grid-template-columns: minmax(0, 1fr) 110px 140px !important; }
-  .lr-main { grid-column: auto !important; }
-  .lr-row .lr-st, .lr-row .lr-fee { grid-row: auto !important; grid-column: auto !important; margin-top: 0 !important; }
-  .lr-a { color: #000; }
-  .lr-lv > h2 { break-after: avoid; page-break-after: avoid; }
+  .lr-brand { margin-bottom: 28px; }
+  .lr-head h1 { font-size: 40px; }
+  .lr-sum { margin-top: 26px; }
+  .lr-big { font-size: 24px; } .lr-figs dd { font-size: 28px; } .lr-figs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; margin-top: 22px; }
+  .lr-prog { margin-top: 14px; height: 7px; } .lr-lede { margin-top: 16px; font-size: 12px; }
+  .lr-lv { margin-top: 30px; } .lr-lv > h2 { font-size: 20px; break-after: avoid; page-break-after: avoid; }
+  .lr-lv > h2 > span { font-size: 15px; }
+  .lr-list { gap: 16px; margin-top: 14px; }
+  .lr-row { grid-template-columns: minmax(0, 1fr) auto !important; grid-template-areas: "main chip" "main fee" !important; }
+  .lr-main h3 { font-size: 13px; } .lr-sub { font-size: 11.5px; } .lr-note { font-size: 11px; } .lr-fee { font-size: 11.5px; } .lr-chip { font-size: 11px; min-height: 22px; justify-self: end !important; }
+  .lr-a { color: inherit; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
