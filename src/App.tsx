@@ -55,7 +55,7 @@ import { CommandBar, useCommandKey } from "./CommandBar";
 import { Walkthrough } from "./Walkthrough";
 import { Headquarters } from "./Headquarters";
 import { LegalReader } from "./Legal";
-import { UPDATED } from "./legal";
+import { UPDATED } from "./legal.ts";
 import { daysFromNow, daysUntil, fmtDay, inDays, nowIso } from "./time";
 import { typedStart } from "./start";
 import { todos } from "./doNext";
@@ -66,6 +66,10 @@ import { IdeasPage } from "./Ideas";
 import { LeadsPage } from "./Leads";
 import { leadsDue } from "./leadgen/leads";
 import * as api from "./cloud/api";
+import * as tapi from "./cloud/trustApi";
+import * as sampleTrust from "./sampleTrust";
+import { trustPath, trustSnapshot } from "./trust";
+import { handOver } from "./TrustShare";
 import { fromRow, merge, napper, pollDelay, startFeed, type Pushed } from "./cloud/runFeed";
 import { DEFAULT_POLICY, decide, type Purchase } from "./spend.ts";
 import { runApproved, type McpTool } from "./mcp";
@@ -1097,6 +1101,38 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       }
       return;
     }
+    if (a.kind === "change" && a.change?.op === "share_status") {
+      // a status link Odelia got ready (share_status_link): made here, as an owner, since only an owner shares (the
+      // database checks it again); then the sheet opens on the new link and its QR code to send
+      if (cloud && !ownerOk()) return;
+      const c = a.change, today = daysFromNow(0);
+      const snap = trustSnapshot(ws, c.store, today);
+      if (!snap) { setWs(dropApproval(id)); say(lang === "zh" ? "这家门店已不在工作区中。" : "That store isn't in the workspace any more."); return; }
+      try {
+        const T = cloud ? tapi : sampleTrust;
+        const r = await T.trustCreate(cloud?.wsId ?? "sample", c.store, c.label, c.show, c.days, snap);
+        const url = location.origin + trustPath(r.token);
+        handOver({ store: c.store, url, prefix: r.prefix });
+        setWs(x => audit("you", B("Approved a status link", "批准了状态链接"), a.title)(dropApproval(id)(x)));
+        try { await navigator.clipboard.writeText(url); } catch { /* it's on screen in the sheet */ }
+        go("stores");
+        window.setTimeout(() => window.dispatchEvent(new CustomEvent("placetta:store-tool", { detail: { tool: "share", store: c.store } })), 50);
+        say(lang === "zh" ? "链接已生成并复制，二维码在“共享状态链接”中。" : "The link is made and copied. Its QR code is open in Share a status link.");
+      } catch (e) { say((e as Error).message); }
+      return;
+    }
+    if (a.kind === "change" && a.change?.op === "share_hq") {
+      // sharing every store with headquarters, got ready by Odelia: only an owner shares (Settings, Headquarters)
+      if (!cloud) { setWs(dropApproval(id)); say(lang === "zh" ? "与总部共享需要账户。" : "Sharing with headquarters needs an account."); return; }
+      if (!ownerOk()) return;
+      const c = a.change;
+      try {
+        await api.hqShare(cloud.wsId, c.email, c.brand ?? "");
+        setWs(x => audit("you", B("Shared the stores with headquarters", "与总部共享了门店"), a.title)(dropApproval(id)(x)));
+        say(lang === "zh" ? `已与 ${c.email} 共享。对方用这个邮箱登录快哉即可查看。` : `Shared with ${c.email}. They see your stores when they sign in to Placetta with that address.`);
+      } catch (e) { const er = e as api.ApiError; say((lang === "zh" && er.message_zh) || er.message); }
+      return;
+    }
     if (a.kind === "change" && a.change?.op === "replicate") {
       // one approval opens every new location (src/replicate.ts); an account records it, and only an owner may
       if (cloud && !ownerOk()) return;
@@ -1398,6 +1434,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           return true;
         } catch (e) { fail(e); return false; }
       },
+      inboxDocs: async (kind, on) => { try { await api.integration(cloud.wsId, "inbox_docs", { kind, on }); say(lang === "zh" ? (on ? "已开启。Odelia 会先查看过去两年的来信。" : "已关闭。") : (on ? "On. Odelia starts with the last two years." : "Off.")); return true; } catch (e) { fail(e); return false; } },
       hookSchedule: async (kind, s) => { if (!ownerOk()) return false; try { await api.integration(cloud.wsId, "hook_schedule", { kind, ...s }); setIntegrations(await api.listIntegrations(cloud.wsId)); say(lang === "zh" ? "已保存。" : "Saved."); return true; } catch (e) { fail(e); return false; } },
       connectSign: async key => { if (!ownerOk()) return false; try { await api.esignConnect(cloud.wsId, key); setIntegrations(await api.listIntegrations(cloud.wsId)); say(lang === "zh" ? "已连接 Dropbox Sign。现在可以从文件中发送文件签署。" : "Dropbox Sign is connected. Send a document for signature from Documents."); return true; } catch (e) { fail(e); return false; } },
       connectMailbox: async m => { if (!ownerOk()) return false; try { const r = await api.mailboxConnect(cloud.wsId, m); setIntegrations(await api.listIntegrations(cloud.wsId)); say(lang === "zh" ? `已连接 ${r.account}。Odelia 会从这个邮箱发送您批准的邮件，并留意机构的回复。` : `${r.account} is connected. Odelia sends what you approve from it and watches for the agency's reply.`); return true; } catch (e) { fail(e); return false; } },

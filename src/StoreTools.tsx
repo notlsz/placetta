@@ -7,10 +7,15 @@ import { I } from "./ui";
    the page, three as a side sheet, one as a dialog in the middle.
 
    Now, as the tools menus in Claude and ChatGPT do it: one list, each tool a verb that says what it does and one line
-   that says what you get, and every tool opens in the same sheet, with the way back to this list at its top and its one
-   action at its bottom. The names are what the owner wants done, not what the screen is called. */
+   that says what you get. And (the founder, later: "make it so odelia can use the store tools herself without the
+   customer needing to touch") a tap hands the tool to Odelia, who does it with her own tools (src/live.ts: plan_stores,
+   replicate_store, check_stores, store_checks, share_status_link, answer_questionnaire, value_report,
+   share_with_headquarters) and asks only for what she can't know, like the addresses of stores not yet opened. Open, at
+   the row's end, is the screen, for doing it yourself; it opens in the same sheet, with the way back to this list at
+   its top and its one action at its bottom. */
 
-export type ToolKey = "plan" | "copy" | "check" | "checks" | "share" | "answer" | "report" | "hq";
+import { askFor, type ToolKey } from "./storeAsk";
+export type { ToolKey };
 type Tool = { key: ToolKey; icon: keyof typeof I; name: [string, string]; line: [string, string] };
 
 /** The tools that apply: with no store yet, only the two that start one. */
@@ -29,21 +34,22 @@ export function toolsFor(o: { stores: number; owner: boolean; account: boolean }
 }
 
 export function StoreTools({ onPick, onClose }: { onPick: (k: ToolKey) => void; onClose: () => void }) {
-  const { lang, ws, cloud } = useApp();
+  const { lang, ws, cloud, ask } = useApp();
   const zh = lang === "zh";
   const tools = toolsFor({ stores: (ws.stores ?? []).length, owner: !cloud || !!cloud.owner, account: !!cloud });
+  const hand = (k: ToolKey) => { onClose(); ask(askFor(k, ws.stores ?? [], zh)); };
   return (
-    <SetSheet title={zh ? "门店工具" : "Store tools"} sub={zh ? "每个工具只做一件事。" : "Each one does one thing."} onClose={onClose} className="stl-body">
+    <SetSheet title={zh ? "门店工具" : "Store tools"} sub={zh ? "点一下，Odelia 替您完成。想自己操作，点“打开”。" : "Tap one and Odelia does it. Open one to do it yourself."} onClose={onClose} className="stl-body">
       <ul className="stl">
         {tools.map(t => {
           const Ic = I[t.icon];
           return (
-            <li key={t.key}>
-              <button type="button" className="stl-r" data-tool={t.key} onClick={() => onPick(t.key)}>
+            <li key={t.key} className="stl-li">
+              <button type="button" className="stl-r" data-tool={t.key} onClick={() => hand(t.key)}>
                 <span className="stl-ic" aria-hidden="true"><Ic /></span>
                 <span className="stl-tx"><b>{zh ? t.name[1] : t.name[0]}</b><small>{zh ? t.line[1] : t.line[0]}</small></span>
-                <I.chevR />
               </button>
+              <button type="button" className="lnk stl-own" data-open={t.key} onClick={() => onPick(t.key)} aria-label={zh ? `自己打开：${t.name[1]}` : `Open ${t.name[0]} to do it yourself`}>{zh ? "打开" : "Open"}</button>
             </li>
           );
         })}

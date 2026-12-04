@@ -31,7 +31,9 @@ const MINE = /\b(my|our|we|us|status|progress|so far|still need|what'?s next|whe
 /** Something happened (a denial, a notice, a failed inspection, a change): a situation to work through, not a lookup. */
 const EVENT = /\b(denied|denial|rejected|refused|notice|deficien|correction|appeal|protest|hearing|violation|citation|fine[ds]?|penalt|failed|expired|lapsed|late|overdue|received|letter|inspector|changed|moved|sold|closed|closing)\b|被拒|驳回|拒绝|通知|补正|整改|申诉|上诉|听证|违规|罚款|罚单|没通过|未通过|过期|逾期|收到|来信|变更|搬迁|转让|停业/i;
 /** One sentence that asks: nothing before it and nothing after it. */
-const oneQuestion = (q: string) => !/[.!?。！？；;]\s*\S/.test(q.replace(/\b(St|Ave|Blvd|Rd|Dr|Inc|Co|Ltd|No|U\.S|N\.Y|L\.A)\./gi, "$1"));
+/** Who's asking, said first: "I'm a Chinese citizen. Do I need a visa for Japan?" is still one question. */
+const INTRO = /^(?:i'?m|i am|we'?re|we are)\s+(?:an?\s+)?[^.!?。！？\n]{2,40}?\b(?:citizens?|residents?|nationals?|passport holders?)\b[^.!?。！？\n]{0,20}[.。]\s*|^我(?:们)?是[^。！？?\n]{1,15}(?:公民|居民|人|籍)[^。！？?\n]{0,6}。/i;
+const oneQuestion = (q: string) => !/[.!?。！？；;]\s*\S/.test(q.replace(INTRO, "").replace(/\b(St|Ave|Blvd|Rd|Dr|Inc|Co|Ltd|No|U\.S|N\.Y|L\.A)\./gi, "$1"));
 
 /** "What can you do?", "help", a bare hello: her own description of the job, which never changes. (In production
  *  "What can u do" cost a 36,000-token model call for five sentences.) */
@@ -100,7 +102,8 @@ export function instantLane(text: string, o: { home?: string; today?: string; fi
   // Anything with a condition in it (a denial, a family, a change of status), or a country with no verified route, is
   // the model's, which reads visa_options and says what isn't verified.
   if (asksVisa(q)) {
-    if (!ASKS.test(q) || VISA_NUANCE.test(q)) return null;
+    // "a Hong Kong permanent resident" says who is asking, not a question about permanent residence
+    if (!ASKS.test(q) || VISA_NUANCE.test(q.replace(/\b(hong\s*kong|maca[uo]|taiwan)\s+permanent\s+residents?\b/gi, ""))) return null;
     let v: ReturnType<typeof visaAnswer> = null;
     try { v = visaAnswer(q, { home: o.home, today: o.today }); } catch { return null; }
     if (!v || !v.covered || !v.sources.length) return null;

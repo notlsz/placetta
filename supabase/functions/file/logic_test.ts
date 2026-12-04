@@ -529,6 +529,9 @@ Deno.test("FILER_AGENCIES=portal switches on every agency website and nothing el
   const f = filing();
   assertEquals(selfFileScope(f, env("portal"), dest({ portal: "x.gov" })), "portal");
   assertEquals(selfFileScope(f, env("portal"), dest({ portal: undefined })), null, "no website: not switched on by the word");
+  // a destination that isn't ready is never switched on by the blanket word, only by its own id
+  assertEquals(selfFileScope(f, env("portal"), dest({ portal: "x.gov", notReady: "The pages past the start page weren't seen." })), null, "notReady: not by the word");
+  assertEquals(selfFileScope(f, env(`portal,${f.payload.official}`), dest({ portal: "x.gov", notReady: "The pages past the start page weren't seen." })), "all", "notReady: its own id, listed");
   assertEquals(selfFileScope(f, env(""), dest({ portal: "x.gov" })), null);
   assertEquals(selfFileScope(f, env(f.payload.official ?? ""), dest({ portal: undefined })), "all");
   assert(workerOn("1", null) && !workerOn("0", { live: true }) && workerOn(undefined, { live: true }) && !workerOn(undefined, { live: false }) && !workerOn("", null));

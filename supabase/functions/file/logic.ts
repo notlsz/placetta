@@ -101,10 +101,12 @@ export const killSwitchOn = (f: Filing, env: Env): boolean => !!f.payload.offici
 /** What FILER_AGENCIES switches on for this form: "all" its channels (its id is listed), or only filing it on the
     agency's own website (the word "portal" is listed and the form has a portal), or nothing. "portal" lets the founder
     switch on every agency website with one word, including the ones playbooks are added for later, without opening
-    email, fax or mail for those forms. */
+    email, fax or mail for those forms. A form whose destination says it isn't ready (notReady: a portal nobody has
+    walked past its start page, a service whose sign-off wasn't seen, a visa portal's first live filing) is never
+    switched on by the word: only its own id, listed by the founder, does that. */
 export function selfFileScope(f: Filing, env: Env, d: Dest | undefined): "all" | "portal" | null {
   if (killSwitchOn(f, env)) return "all";
-  return env.agencies.includes("portal") && !!d?.portal ? "portal" : null;
+  return env.agencies.includes("portal") && !!d?.portal && !d.notReady ? "portal" : null;
 }
 
 /** The worker's heartbeat as filer_live reads it (20261102090000_filer_heartbeat.sql, 20261102090300_filer_wake.sql):

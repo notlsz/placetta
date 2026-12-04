@@ -700,12 +700,12 @@ const STATES = [
   { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
   // Store tools (src/StoreTools.tsx): the list, then each tool in the same sheet
   { name: "stores-tools", go: async p => { await open(p, "stores"); return click(p, ".st-tools"); } },
-  { name: "stores-plan-many", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-r[data-tool="plan"]'); } },
-  { name: "stores-copy", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-r[data-tool="copy"]'); } },
-  { name: "stores-every-check", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-r[data-tool="checks"]'); } },
-  { name: "stores-share-link", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-r[data-tool="share"]'); } },
-  { name: "stores-questionnaire", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-r[data-tool="answer"]'); } },
-  { name: "stores-delivered", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-r[data-tool="report"]'); } },
+  { name: "stores-plan-many", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="plan"]'); } },
+  { name: "stores-copy", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="copy"]'); } },
+  { name: "stores-every-check", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="checks"]'); } },
+  { name: "stores-share-link", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="share"]'); } },
+  { name: "stores-questionnaire", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="answer"]'); } },
+  { name: "stores-delivered", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="report"]'); } },
   /* Team review: cells picked in the review table, each bulk action open, a cell opened by headquarters, and a
      document's comments */
   { name: "review-picked", go: async p => { await open(p, "permits/review"); const l = p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return true; } },
@@ -715,9 +715,9 @@ const STATES = [
   { name: "hq-picked-ask", go: async p => { await open(p, "headquarters"); const apps = p.locator(":is(.s-todo, .s-filed, .s-review) .rv-pick").filter({ visible: true }); const l = (await apps.count()) ? apps : p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return clickText(p, "Ask the franchisee"); } },
   { name: "hq-item", go: async p => { await open(p, "headquarters"); return click(p, ".rv-c.s-missing .rv-cell, .rv-cell"); } },
   { name: "doc-comments", go: async p => { await open(p, "permits/documents"); return click(p, ".cmt-btn.has, .cmt-btn"); } },
-  { name: "stores-check", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-r[data-tool="check"]'); } },
-  { name: "stores-check-list", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); if (!(await click(p, '.stl-r[data-tool="check"]'))) return false; await p.locator(".sc-f input").first().fill("Flushing, NY"); return clickText(p, "Check my stores"); } },
-  { name: "stores-check-gaps", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); if (!(await click(p, '.stl-r[data-tool="check"]'))) return false; await p.locator(".sc-f input").first().fill("Irvine, CA"); if (!(await clickText(p, "Check my stores"))) return false; return clickText(p, "Show my gaps"); } },
+  { name: "stores-check", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="check"]'); } },
+  { name: "stores-check-list", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); if (!(await click(p, '.stl-own[data-open="check"]'))) return false; await p.locator(".sc-f input").first().fill("Flushing, NY"); return clickText(p, "Check my stores"); } },
+  { name: "stores-check-gaps", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); if (!(await click(p, '.stl-own[data-open="check"]'))) return false; await p.locator(".sc-f input").first().fill("Irvine, CA"); if (!(await clickText(p, "Check my stores"))) return false; return clickText(p, "Show my gaps"); } },
   { name: "app-drawer", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".apps-t .tr.row, button.row.arow"); } },
   { name: "app-drawer-crit", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".apps-t .tr.row.crit, button.row.arow.crit"); } },
   ...[0, 1, 2].map(step => ({ name: "tour" + (step ? "-step" + (step + 1) : ""), go: async p => {

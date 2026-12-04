@@ -38,6 +38,7 @@ import {
   creds,
   dropSecret,
   findIntegration,
+  type IntegrationRow,
   isKind,
   type Kind,
   listIntegrations,
@@ -62,10 +63,16 @@ import { telegramBot } from "../_shared/telegram_db.ts";
 import { type Call, lastFullMonth, monthsBetween, PosError, type SavedToken, squareSales, squareStaff, type ToastCtx, toastMatches, toastPlace, type ToastPlace, toastSales, toastStaff, toastTokens } from "./pos.ts";
 import { mayRead, READ_REFUSED } from "./access.ts";
 import { cloverPlaces, gbpPlaces, type Place, shopifyPlaces, squarePlaces, xeroProfile } from "./places.ts";
+import { type CalEvent, googleEvents, graphEvents, rangeOf as calendarRange, withWords } from "./calendar.ts";
 import { checkSend, dsAccount, dsSend, dsStatus, SignError } from "./esign.ts";
 import { MCP_ACTIONS, mcpFinish, mcpRemote } from "./mcp.ts";
 import { MCP_OWNER_ACTIONS } from "./mcp_rules.ts";
 import { purgeSynced } from "./purge.ts";
+import { type Found, type Saved, type Source, type Store, sweep, type SweepRow } from "./inbox_docs.ts";
+import { agencyList, BACKFILL_DAYS, gmailQuery, KIND_LABEL, storageKey } from "../_shared/gov_mail.ts";
+import { agencyDomains, type Candidate } from "../_shared/carry.ts";
+import { dohTxt } from "../_shared/dkim.ts";
+import { DEST } from "../file/destinations.ts";
 import {
   answers, type Attachment, base64Lines, buildMessage, type Dial, decodeWords, encodeHeader, hintOf, Imap, imapVerify, isMailboxProvider, MailboxError,
   type MailboxProvider, newMessageId, parseMessage, providerFor, providerName, serversFor, smtpSend, smtpVerify, tlsDial, type Host,
@@ -764,6 +771,168 @@ async function fromFiler(req: Request): Promise<boolean> {
   return true;
 }
 
+// ------------------------------------------------------------------ government documents from the inbox (inbox_docs.ts)
+
+/** Every agency domain a destination names (its email, its portal, its pages): sunbiz.org is Florida's own. */
+const AGENCIES = agencyList(Object.values(DEST).flatMap((d) => agencyDomains({ email: d.email, portal: d.portal, urls: [d.source, d.portalUrl, ...(d.alsoOn ?? []).map((h) => `https://${h}`)] })));
+
+function gmailSource(conn: Conn): Source {
+  return {
+    async list(from, to, agencies) {
+      const q = gmailQuery(from, to, agencies);
+      const ids: string[] = [];
+      let page: string | undefined;
+      for (let i = 0; i < 4; i++) {
+        const r = await conn.callJson<{ messages?: { id: string }[]; nextPageToken?: string }>(`${GMAIL}/messages?${new URLSearchParams({ q, maxResults: "100", ...(page ? { pageToken: page } : {}) })}`);
+        ids.push(...(r.messages ?? []).map((m) => m.id));
+        if (!(page = r.nextPageToken)) break;
+      }
+      const got = await Promise.allSettled(ids.map((id) => conn.callJson<GMessage>(`${GMAIL}/messages/${enc(id)}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`)));
+      return got.flatMap((r) => r.status === "fulfilled" ? [{ key: r.value.id, from: header(r.value.payload?.headers, "From"), subject: header(r.value.payload?.headers, "Subject"),
+        date: isoDate(r.value.internalDate) || isoDate(header(r.value.payload?.headers, "Date")) }] : []);
+    },
+    async raw(key) {
+      const m = await conn.callJson<{ raw?: string }>(`${GMAIL}/messages/${enc(key)}?format=raw`);
+      return m.raw ? b64urlDecode(m.raw) : null;
+    },
+  };
+}
+
+function graphSource(conn: Conn): Source {
+  return {
+    async list(from, to) {
+      const out: Found[] = [];
+      let url: string | undefined = `${GRAPH}/me/messages?$filter=${enc(`receivedDateTime ge ${new Date(from).toISOString()} and receivedDateTime lt ${new Date(to).toISOString()}`)}&$select=id,from,subject,receivedDateTime&$orderby=receivedDateTime&$top=100`;
+      for (let i = 0; url && i < 5; i++) {
+        const r: { value?: { id: string; from?: GraphAddress; subject?: string; receivedDateTime?: string }[]; "@odata.nextLink"?: string } = await conn.callJson(url);
+        for (const m of r.value ?? []) out.push({ key: m.id, from: graphAddr(m.from), subject: m.subject ?? "", date: m.receivedDateTime ?? "" });
+        url = r["@odata.nextLink"];
+      }
+      return out;
+    },
+    async raw(key) {
+      const res = await conn.call(`${GRAPH}/me/messages/${enc(key)}/$value`);
+      if (!res.ok) { await res.body?.cancel(); return null; }
+      return new Uint8Array(await res.arrayBuffer());
+    },
+  };
+}
+
+async function imapSource(conn: Conn): Promise<Source> {
+  const { meta, login, dial } = await mailboxLogin(conn);
+  const m = await Imap.open(dial, meta.imap, login);
+  const validity = await m.inbox();
+  return {
+    async list(from, to) {
+      const uids = (await m.since(new Date(from))).slice(-500);
+      return (await m.heads(uids)).filter((h) => { const t = Date.parse(h.date); return !t || (t >= from && t < to); })
+        .map((h) => ({ key: `${validity}:${h.uid}`, from: h.from, subject: h.subject, date: isoDate(h.date) }));
+    },
+    async raw(key) {
+      const [v, uid] = key.split(":");
+      return v === validity && /^\d+$/.test(uid ?? "") ? await m.full(Number(uid)) : null;
+    },
+    close: () => m.close(),
+  };
+}
+
+/** The sweep's database: this workspace's documents and filings, this mailbox's record. */
+function sweepStore(row: SweepRow & { kind: Kind }): Store {
+  const ws = row.workspace_id;
+  return {
+    async seen(key) {
+      const { data } = await admin.from("inbox_docs").select("id").eq("integration_id", row.integration_id).eq("message_key", key.slice(0, 400)).maybeSingle();
+      return !!data;
+    },
+    async has(sha) {
+      const { data } = await admin.from("documents").select("id").eq("workspace_id", ws).eq("sha256", sha).maybeSingle();
+      return !!data;
+    },
+    async save(f: Saved) {
+      const path = `${ws}/inbox/${f.received.slice(0, 7)}/${f.sha.slice(0, 12)}-${storageKey(f.name)}`;
+      const up = await admin.storage.from("documents").upload(path, new Blob([f.bytes as BlobPart], { type: f.type }), { contentType: f.type, upsert: false });
+      if (up.error) { console.error("inbox doc upload", up.error.message?.slice(0, 80)); return false; }
+      const { error } = await admin.from("documents").insert({ workspace_id: ws, app_id: f.filing?.app_id ?? null, filing_id: f.filing?.id ?? null, name: f.name.slice(0, 200), path,
+        size: f.bytes.length, mime: f.type, source: "agency", uploaded_by: null, sha256: f.sha, kind: f.kind });
+      if (error) { await admin.storage.from("documents").remove([path]); if (error.code !== "23505") console.error("inbox doc insert", error.code); return false; }
+      return true;
+    },
+    async record(r) {
+      const { error } = await admin.from("inbox_docs").insert({ workspace_id: ws, integration_id: row.integration_id, message_key: r.key.slice(0, 400), from_addr: r.from, subject: r.subject,
+        received_at: r.received, outcome: r.outcome, files: r.files, kinds: r.kinds, filing_id: r.filing });
+      if (error && error.code !== "23505") console.error("inbox_docs insert", error.code);
+    },
+    async filings() {
+      const { data } = await admin.from("filings").select("id, workspace_id, app_id, status, confirmation_number, portal_url, provider_ref, official:payload->>official").eq("workspace_id", ws).limit(500);
+      return ((data ?? []) as { id: string; workspace_id: string; app_id: string; status: string; confirmation_number: string | null; portal_url: string | null; provider_ref: string | null; official: string | null }[])
+        .map((f): Candidate => { const d = DEST[f.official ?? ""]; return { id: f.id, workspace_id: ws, app_id: f.app_id, status: f.status, confirmation_number: f.confirmation_number,
+          domains: agencyDomains({ email: d?.email, portal: d?.portal, urls: [f.portal_url, d?.source] }), threads: f.provider_ref ? [f.provider_ref] : [] }; });
+    },
+    async advance(cursor, done, saved, unverified) {
+      const now = new Date().toISOString();
+      await admin.from("inbox_sweeps").update({ cursor_at: cursor, last_run_at: now, last_error: null, saved: row.saved + saved, unverified: row.unverified + unverified,
+        ...(done && !row.backfill_done_at ? { backfill_done_at: now } : {}) }).eq("id", row.id);
+    },
+  };
+}
+
+/** The monitor's job (tick(), every 9 minutes while one is due): each mailbox whose sweep is on, oldest run first. */
+async function inboxSweep(): Promise<Response> {
+  const due = new Date(Date.now() - 30 * 60_000).toISOString();
+  const { data, error } = await admin.from("inbox_sweeps").select("id, workspace_id, integration_id, cursor_at, backfill_done_at, saved, unverified, last_run_at")
+    .is("off_at", null).or(`last_run_at.is.null,backfill_done_at.is.null,last_run_at.lt.${due}`).order("last_run_at", { ascending: true, nullsFirst: true }).limit(6);
+  if (error) throw new Error(`inbox_sweeps: ${error.code ?? ""}`);
+  const started = Date.now();
+  const out: Record<string, unknown>[] = [];
+  for (const r of (data ?? []) as (SweepRow & { last_run_at: string | null })[]) {
+    if (Date.now() - started > 100_000) break;
+    const { data: integ } = await admin.from("integrations").select("*").eq("id", r.integration_id).maybeSingle();
+    if (!integ || !MAIL_KINDS.includes((integ as IntegrationRow).kind)) { await admin.from("inbox_sweeps").update({ off_at: new Date().toISOString(), last_error: "The mailbox was disconnected." }).eq("id", r.id); continue; }
+    let src: Source | null = null;
+    try {
+      const conn = await Conn.fromRow(integ as IntegrationRow);
+      src = conn.kind === "gmail" ? gmailSource(conn) : conn.kind === "outlook_mail" ? graphSource(conn) : await imapSource(conn);
+      const res = await sweep(src, sweepStore({ ...r, kind: conn.kind }), r, { txt: dohTxt, agencies: AGENCIES, budgetMs: 40_000 });
+      out.push({ sweep: r.id, ...res });
+      if (res.saved) await inboxNotice(r.workspace_id, res.saved);
+    } catch (e) {
+      const msg = e instanceof HttpError || e instanceof MailboxError ? e.message : "The mailbox couldn't be read this time.";
+      await admin.from("inbox_sweeps").update({ last_run_at: new Date().toISOString(), last_error: msg.slice(0, 300) }).eq("id", r.id);
+      console.error("inbox_sweep", e instanceof Error ? e.message.slice(0, 160) : e);
+    } finally { await src?.close?.().catch(() => {}); }
+  }
+  return ok({ swept: out });
+}
+
+/** One Update a day when documents came in: what they are is on the Documents page. */
+async function inboxNotice(ws: string, n: number) {
+  const day = new Date().toISOString().slice(0, 10);
+  const { data } = await admin.from("documents").select("kind").eq("workspace_id", ws).not("sha256", "is", null).gte("created_at", `${day}T00:00:00Z`);
+  const kinds = [...new Set(((data ?? []) as { kind: keyof typeof KIND_LABEL | null }[]).map((d) => d.kind ?? "other"))];
+  const total = Math.max(n, (data ?? []).length);
+  await admin.from("updates").upsert({ workspace_id: ws, kind: "mail", dedupe: `inbox-docs:${day}`,
+    title: { en: `Odelia saved ${total} government document${total === 1 ? "" : "s"} from your inbox`, zh: `Odelia 已从您的邮箱保存 ${total} 份政府文件` },
+    body: { en: kinds.map((k) => KIND_LABEL[k].en).join(", "), zh: kinds.map((k) => KIND_LABEL[k].zh).join("、") } }, { onConflict: "workspace_id,dedupe" });
+}
+
+/** Turn the sweep on or off for one connected mailbox: an owner, or the member who connected it. On, it reaches two
+ *  years back on its first run. */
+const inboxDocs: Action = async (c) => {
+  const kind = kindParam(c.body.kind, MAIL_KINDS);
+  const row = await findIntegration(c.ws, kind);
+  if (!row) throw new HttpError("not_connected", `Connect ${NAMES[kind].en} in Settings.`, `请在设置中连接${NAMES[kind].zh}。`);
+  if (!mayRead(c.access, row, c.user.id)) throw new HttpError("forbidden", READ_REFUSED.en, READ_REFUSED.zh);
+  const on = c.body.on === true;
+  if (on) {
+    const { error } = await admin.from("inbox_sweeps").upsert({ workspace_id: c.ws, integration_id: row.id, enabled_by: c.user.id, enabled_at: new Date().toISOString(), off_at: null,
+      cursor_at: new Date(Date.now() - BACKFILL_DAYS * 864e5).toISOString(), backfill_done_at: null, last_error: null }, { onConflict: "integration_id" });
+    if (error) throw new Error(`inbox_sweeps: ${error.code ?? ""}`);
+  } else await admin.from("inbox_sweeps").update({ off_at: new Date().toISOString() }).eq("integration_id", row.id);
+  await audit({ workspace_id: c.ws, actor: "you", actor_id: c.user.id, action: on ? { en: "Let Odelia save government documents from the inbox", zh: "允许 Odelia 从邮箱保存政府文件" } : { en: "Stopped saving government documents from the inbox", zh: "停止从邮箱保存政府文件" },
+    object: same(row.account ?? NAMES[kind].en) });
+  return ok({ on });
+};
+
 // ------------------------------------------------------------------ calendar
 
 const calendarAdd: Action = async (c) => {
@@ -807,6 +976,27 @@ const calendarAdd: Action = async (c) => {
     detail: { en: `${date}, ${NAMES[kind].en}`, zh: `${date}，${NAMES[kind].zh}` },
   });
   return ok(link ? { link } : {});
+};
+
+/* Reading the calendar (Dec 4): the events between two days, for Odelia's read_calendar (src/live.ts), with the scopes
+   the connection already holds. What comes back is read by calendar.ts; the titles are outside text, which the agent
+   passes through its shield like an email's. Nothing is written and nothing is logged per event. */
+const calendarList: Action = async (c) => {
+  const range = calendarRange(c.body.from, c.body.to);
+  if (typeof range === "string") throw new HttpError("bad_request", range);
+  const words = optText(c.body.words, "words", 200);
+  const kind = await pickKind(c.ws, c.body.kind, ["gcal", "outlook_cal"], "Connect Google Calendar or Outlook Calendar in Settings.");
+  const conn = await openToRead(c, kind);
+  const start = `${range.from}T00:00:00Z`, end = `${nextDay(range.to)}T00:00:00Z`;
+  let events: CalEvent[];
+  if (kind === "gcal") {
+    const q = `timeMin=${enc(start)}&timeMax=${enc(end)}&singleEvents=true&orderBy=startTime&maxResults=250${words ? `&q=${enc(words)}` : ""}`;
+    events = withWords(googleEvents(await conn.callJson("https://www.googleapis.com/calendar/v3/calendars/primary/events?" + q)), words ?? undefined);
+  } else {
+    const q = `startDateTime=${enc(start)}&endDateTime=${enc(end)}&$top=250&$select=subject,start,end,isAllDay,isCancelled,location&$orderby=start/dateTime`;
+    events = withWords(graphEvents(await conn.callJson(`${GRAPH}/me/calendarView?${q}`, { headers: { Prefer: 'outlook.timezone="UTC"' } })), words ?? undefined);
+  }
+  return ok({ source: NAMES[kind].en, from: range.from, to: range.to, events: events.slice(0, 200), ...(events.length > 200 ? { more: events.length - 200 } : {}) });
 };
 
 // ------------------------------------------------------------------ files
@@ -1715,9 +1905,11 @@ const ACTIONS: Record<string, Action> = {
   disconnect,
   hook_schedule: hookSchedule,
   calendar_add: calendarAdd,
+  calendar_list: calendarList,
   mail_search: mailSearch,
   mail_read: mailRead,
   mail_send: mailSend,
+  inbox_docs: inboxDocs,
   files_search: filesSearch,
   files_import: filesImport,
   books_income: booksIncome,
@@ -1760,6 +1952,7 @@ serve(async (req) => {
     const body = await readBody(req);
     // agent-run, for a request that came by text, call, email or chat: reads from connected apps (mcp.ts mcpRemote)
     if (body.action === "mcp_tools" || body.action === "mcp_call") return await mcpRemote(body);
+    if (body.action === "inbox_sweep") return await inboxSweep();
     if (body.action !== "mail_watch") throw new HttpError("bad_request", "The monitor may only watch mail.");
     return await mailWatch();
   }

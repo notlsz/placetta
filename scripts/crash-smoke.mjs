@@ -260,7 +260,7 @@ async function statusPage(browser, viewport) {
   let url = "", viewer;
   await step("opening the sheet", async () => {
     await page.getByRole("button", { name: "Store tools" }).click();
-    await page.locator('.stl-r[data-tool="share"]').click();
+    await page.locator('.stl-own[data-open="share"]').click();
     await page.locator(".ts-form").waitFor({ timeout: 8000 });
   });
   await step("making a link", async () => {

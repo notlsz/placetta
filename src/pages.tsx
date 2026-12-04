@@ -8,7 +8,7 @@ import { useApp, type PermitsTab, type Sending, type View } from "./ctx";
 import { baseName, extOf } from "./upload";
 import type { Approval, Application, Deadline, Doc, Fact, FactGroup, Level, LicenseHit, Status } from "./model";
 import { bytes, dayGroup, daysFromNow, daysUntil, fmtAgo, fmtClock, fmtDay, fmtIn, fmtMonth, fmtStamp, money, nowIso, sevOf } from "./time";
-import { ideas as ideasOf } from "./ideas";
+import { ideas as ideasOf } from "./ideas.ts";
 import { IdeasList } from "./Ideas";
 import { catalog, catalogChoices, groupDocs, type CatalogBy } from "./docGroups";
 import { FileCard, Footer, I, Menu, Modal, Pill, StatusChip, feeText, feeTotal } from "./ui";
@@ -38,7 +38,7 @@ import { HomeMetrics } from "./Metrics";
 import { HeldSends, LocalHold, useApprovalHold } from "./SendHold";
 import { CostLine } from "./CostToOpen";
 import { FirstAction, FirstRunHead, FirstRunMore, untilSay, useFirstRun } from "./FirstRun";
-import { headLine, isFirstRun, splitLine } from "./firstRun";
+import { headLine, isFirstRun, splitLine } from "./firstRun.ts";
 import { firstSentence } from "./phrase";
 /* Team review: the review table, comments on documents, and the Mine filter (src/ReviewTable.tsx, src/Comments.tsx) */
 import { hasReview, PermitsReview } from "./ReviewTable";

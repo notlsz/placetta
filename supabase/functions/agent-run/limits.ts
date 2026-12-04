@@ -7,6 +7,13 @@ export const BODY_MAX = 400_000;
 /** A request over BODY_MAX, by the size it says it is or by what arrived. */
 export const tooLarge = (contentLength: string | null, raw?: string) => Number(contentLength ?? 0) > BODY_MAX || (raw !== undefined && raw.length > BODY_MAX);
 
+/** The most tools one model call may carry, past which the rest are dropped. Placetta's own tools go out every round (a
+ *  stable prefix for the prompt cache), plus the memory tools and any connected app's tools a request names: 69 of
+ *  Placetta's own since the store tools became Odelia's (2026-12-04), when a cap of 64 would have dropped the last ones
+ *  without a word. 96 leaves room for apps and stays under the 128 that OpenAI-compatible backups accept.
+ *  scripts/agent-test.ts fails before Placetta's own tools reach it. */
+export const MAX_TOOLS = 96;
+
 /** The same request again within this window (a double tap, a retry, a script) gets the earlier run, not a second bill. */
 export const REPEAT_MS = 10 * 60_000;
 /** A key for "the same request again": the prompt and the conversation it came with. */

@@ -1,6 +1,6 @@
 // Shared helpers for the Placetta edge functions.
 // The MCP deploy only uploads files inside a function's own folder, so this file is copied into
-// integrations/, oauth-callback/, logins/, team/, spend/, file/, forms/ and sso/. Keep the copies identical.
+// integrations/, oauth-callback/, logins/, team/, spend/, file/, forms/, sso/ and bank/. Keep the copies identical.
 import { createClient, type SupabaseClient, type User } from "npm:@supabase/supabase-js@2.117.2";
 import { appOriginsSetting } from "../_shared/public_url.ts";
 

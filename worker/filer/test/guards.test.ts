@@ -1,7 +1,7 @@
 // node --experimental-strip-types --test test/guards.test.ts: the hard guards on pages, without a browser.
 import { test } from "node:test";
 import assert from "node:assert";
-import { einFillOk, inertScriptLink, isFinal, makesAccount, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, type Control, type PageState } from "../src/guards.ts";
+import { declarationLines, einFillOk, inertScriptLink, passportDetail, secretControl, stopLinesFilled, isFinal, makesAccount, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, type Control, type PageState } from "../src/guards.ts";
 import { FilerModel, OPT_OUT_RULE, stepSystem, TOOLS } from "../src/model.ts";
 import type { Router } from "../src/llm.ts";
 
@@ -156,4 +156,31 @@ test("a business type may be chosen as the list's abbreviation of the same type,
   assert.ok(optionFor("LLC", p));
   assert.equal(optionFor("LLC taxed as a partnership", p), null);
   assert.equal(optionFor("Corporation", p), null);
+});
+
+// Visa portals (worker/filer/src/visaPlaybooks.ts): the passport NUMBER is the applicant's; its dates and the scan aren't.
+// Found in the visa dry runs, 2026-12-04: French "Numéro de passeport" slipped past an English-only SECRET, and
+// "Passport expiry date" read as a card's expiry line.
+test("a visa portal's passport number is the applicant's line, in every language; its dates and scan are not", () => {
+  for (const label of ["Passport number", "Numéro de votre passeport", "Numéro du passeport", "Número de pasaporte", "Reisepassnummer Reisepass", "护照号码"]) {
+    assert.equal(mustStop(page({ controls: [control({ label })] }))?.reason, "secret_number", label);
+  }
+  for (const label of ["Passport expiry date", "Date d'expiration du passeport", "Date de délivrance du passeport", "Passport issuing country", "Pays de délivrance du passeport"]) {
+    assert.equal(mustStop(page({ controls: [control({ label })] })), null, label);
+    assert.ok(passportDetail(control({ label })), `${label}: Odelia may type it`);
+    assert.ok(secretControl(control({ label })), `${label}: still masked from the model`);
+  }
+  assert.equal(mustStop(page({ controls: [control({ type: "file", label: "Passport data page" })] })), null, "the scan is an upload");
+  assert.ok(!passportDetail(control({ label: "Card expiry date" })), "a card's expiry is never a passport detail");
+  assert.equal(mustStop(page({ controls: [control({ label: "Card expiry date" })] }))?.reason, "payment");
+  // filled by the applicant, the stop lifts: only the number line has to hold something
+  const filled = page({ controls: [control({ label: "Numéro de passeport", value: "(filled)" }), control({ label: "Date d'expiration du passeport" })] });
+  assert.ok(stopLinesFilled("secret_number", filled));
+});
+
+test("an applicant's declaration is found in the portals' languages, and a plain opt-in box is not one", () => {
+  const boxes = ["I declare that the information given in this application is true and correct.", "Je déclare sur l'honneur que les informations fournies sont exactes.", "Declaro que la información es verdadera.", "本人声明以上信息真实"];
+  for (const label of boxes) assert.equal(declarationLines(page({ controls: [control({ type: "checkbox", label })] })).length, 1, label);
+  assert.equal(declarationLines(page({ controls: [control({ type: "checkbox", label: "Send me news about e-Visa services" })] })).length, 0);
+  assert.equal(declarationLines(page({ controls: [control({ type: "text", label: "I declare" })] })).length, 0, "only a box to tick");
 });

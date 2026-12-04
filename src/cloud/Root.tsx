@@ -3,7 +3,7 @@ import { ZhButtons } from "../hant";
 import App from "../App";
 import { GateBot } from "../Bot";
 import { LegalBody } from "../Legal";
-import { LEGAL, UPDATED } from "../legal";
+import { LEGAL, UPDATED } from "../legal.ts";
 import { Logo } from "../Logo";
 import { I, Menu, Select } from "../ui";
 import { SuggestInput } from "../Suggest";
