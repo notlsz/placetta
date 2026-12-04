@@ -539,8 +539,11 @@ async function ownForm(): Promise<Result> {
     r.run = res.run?.id; r.reply = replyText(res.run).slice(0, 400); r.cost = Number(res.run?.cost_usd ?? 0);
     if (!ok("the run finished", res.run?.status === "done", res.error ?? res.run?.error ?? res.run?.status)) return r;
     const w = await load(ws);
-    const copy = w.docs.find((d) => /^irs-ss4 \(filled\)/.test(d.name) && d.path);
+    // the newest filled copy is the one the person gets; more than one means the first was wrong and Odelia redid it
+    const copies = w.docs.filter((d) => /^irs-ss4 \(filled/.test(d.name) && d.path).sort((a, b) => b.at.localeCompare(a.at));
+    const copy = copies[0];
     if (!ok("a filled copy is saved in Documents beside the original", !!copy, w.docs.map((d) => d.name))) return r;
+    ok("filled right the first time", copies.length === 1, copies.map((d) => d.name));
     const { data, error } = await owner.db.storage.from("documents").download(copy!.path!);
     if (!ok("the filled copy opens", !error && !!data, error?.message)) return r;
     const { PDFDocument } = await import("pdf-lib");

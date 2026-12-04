@@ -146,8 +146,9 @@ const plain = (xml: string) => [...xml.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w
     const c = pg.node.get(PDFName.of("Contents")), refs = c instanceof PDFArray ? c.asArray() : [c];
     return refs.map(r => { const st = ncDoc.context.lookup(r as never); return st instanceof PDFRawStream ? strFromU8(decodePDFRawStream(st).decode()) : ""; }).join("\n");
   });
-  // the numbers as drawn ("1" is <31> in the font's encoding), each in red, and each box's outline stroked in red
-  ok(/<31> Tj/.test(drawn[0]) && /<32> Tj/.test(drawn[0]) && !/<33> Tj/.test(drawn[0]) && /<33> Tj/.test(drawn[1]) && /0\.86 0\.08 0\.08 RG[\s\S]*\bS\b/.test(drawn[0]) && /0\.86 0\.08 0\.08 rg/.test(drawn[1]),
+  // the tags as drawn ("B1" is <4231> in the font's encoding: B and a number, never a bare number a form's own line
+  // numbers could be taken for), each in red, and each box's outline stroked in red
+  ok(/<4231> Tj/.test(drawn[0]) && /<4232> Tj/.test(drawn[0]) && !/<4233> Tj/.test(drawn[0]) && /<4233> Tj/.test(drawn[1]) && !/<3[1-9]> Tj/.test(drawn.join("")) && /0\.86 0\.08 0\.08 RG[\s\S]*\bS\b/.test(drawn[0]) && /0\.86 0\.08 0\.08 rg/.test(drawn[1]),
     "each box is outlined and its number written on its own page", drawn.map(d => d.slice(-300)));
   eq(await PDFDocument.load(irsBytes).then(d => d.getForm().getFields().length), 4, "the original keeps its boxes");
   const two = await fillDocument("ss-4.pdf", irsBytes, [{ label: "Name", value: "Wei Chen" }]);

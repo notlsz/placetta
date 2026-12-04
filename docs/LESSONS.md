@@ -2180,3 +2180,21 @@ not an obstacle in Placetta's code.
 
 **Rule.** A protection someone else put on a file is kept. A locked PDF is said to be locked and never written: Odelia
 gives the answers to type in by hand, or fills the agency's online form or an unlocked copy the agency offers.
+
+## 2026-12-04: on the production model, an SS-4's labels came back empty and Odelia guessed its lines by order
+
+**What happened.** The first live run (the production probe's fill-own-form) asked Odelia to fill an IRS SS-4. The
+label reading that passed every test came back with nothing she could use, so she matched lines to boxes by their
+order on the page, put the trade name in line 1, noticed, and saved a second copy. Two things in the reading: one
+reply was asked to label all 89 boxes, and a bare red number at each box's top left sat where the form prints its own
+line numbers, so box 2 read as line 2.
+
+**Why.** It was tested with a scripted model that always answered in full. The live model's reply length and how the
+numbers looked beside a real form's own numbering were never tried.
+
+**Rules.**
+- A step that depends on what a model reads off a page is run on the production model before it is called done: the
+  probe's fill-own-form does it every night.
+- Labels are read 40 boxes at a time, side by side, and each box is tagged B1, B2 inside it (a check box's tag above
+  it), never with a bare number.
+- A box still named by code alone comes back with a caution: its line is never guessed from its place in the list.

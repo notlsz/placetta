@@ -131,15 +131,20 @@ export async function numberedCopy(bytes: Uint8Array, ids: string[]): Promise<{ 
   for (const id of ids) {
     const x = fields.find(b => b.name === id);
     if (!x || x.page < 0) continue;
-    const n = numbered.length + 1, label = String(n);
+    // the tag is B and a number, inside the box and level with its middle: a bare number at a box's top left sat where a
+    // form prints its own line numbers, and the production model read box 2 as line 2 (Dec 4, the probe on an SS-4)
+    const n = numbered.length + 1, label = `B${n}`;
     for (const { w, page } of x.widgets) {
       if (page < 0) continue;
       const r = w.getRectangle(), p = pages[page];
       // the outline is faint: a box's own label is often printed inside its top edge, and a solid line would strike it out
       p.drawRectangle({ x: r.x, y: r.y, width: r.width, height: r.height, borderColor: red, borderWidth: 0.6, borderOpacity: 0.4 });
-      const size = Math.max(5, Math.min(8, r.height * 0.8)), tw = font.widthOfTextAtSize(label, size);
-      p.drawRectangle({ x: r.x + 0.5, y: r.y + r.height - size - 1, width: tw + 2, height: size + 0.5, color: white });
-      p.drawText(label, { x: r.x + 1.5, y: r.y + r.height - size - 0.25, size, font, color: red });
+      // a check box is too small to hold its tag, and its own words sit beside it, left or right: its tag goes above it
+      const small = r.width < 24;
+      const size = small ? 5 : Math.max(5, Math.min(7.5, r.height * 0.7)), tw = font.widthOfTextAtSize(label, size);
+      const tx = small ? r.x + r.width / 2 - (tw + 3) / 2 : r.x + 1, ty = small ? r.y + r.height + 0.5 : r.y + (r.height - size) / 2 - 1;
+      p.drawRectangle({ x: tx, y: ty, width: tw + 3, height: size + 2, color: white, borderColor: red, borderWidth: 0.5 });
+      p.drawText(label, { x: tx + 1.5, y: ty + 1.6, size, font, color: red });
     }
     numbered.push({ n, where: id, page: x.page + 1 });
   }
