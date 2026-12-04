@@ -83,6 +83,10 @@ const ROWS: Row[] = [
     portal: "https://www.evisa.gov.mw/", info: "https://www.evisa.gov.mw/", plain: ["Malawi's online visa, applied for before departure.", "马拉维在线签证，出发前申请。"], business: true },
   { route: "iq-evisa", where: "IQ", cur: "IQD", form: "Iraq e-Visa", title: ["Iraq e-Visa application", "伊拉克电子签证申请"], agency: ["Ministry of Interior, Directorate of Civil Status, Passports and Residence, Iraq", "伊拉克内政部民事、护照与居留局"],
     portal: "https://evisa.iq/", info: "https://evisa.iq/", plain: ["Iraq's online visa, valid 30 days.", "伊拉克在线签证，有效期 30 天。"], business: true },
+  { route: "zw-visa", where: "ZW", cur: "ZWG", form: "Zimbabwe e-Visa", title: ["Zimbabwe e-Visa application", "津巴布韦电子签证申请"], agency: ["Department of Immigration, Ministry of Home Affairs, Zimbabwe", "津巴布韦内政部移民局"],
+    portal: "https://www.evisa.gov.zw/", info: "https://www.zimimmigration.gov.zw/?p=7186", plain: ["Zimbabwe's online visa, which Category C nationals need before travelling.", "津巴布韦在线签证，C 类国家公民须出行前取得。"], business: true },
+  { route: "bd-visa", where: "BD", cur: "BDT", form: "Bangladesh online visa application (MRV)", title: ["Bangladesh online visa application", "孟加拉国在线签证申请"], agency: ["Department of Immigration and Passports, Bangladesh", "孟加拉国移民与护照局"],
+    portal: "https://visa.gov.bd/", info: "https://visa.gov.bd/", plain: ["Bangladesh's online visa form, printed and taken to the mission.", "孟加拉国在线签证表，打印后递交使领馆。"], business: true },
 ];
 
 /** The route a portal form applies for, by route id. */
