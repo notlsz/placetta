@@ -144,7 +144,7 @@ export const EXPANSION_FORMS: OfficialForm[] = [
     form: "Notification of Corporation Establishment (法人設立届出書)", title: ["Notification of the company's establishment to the tax office", "向税务署提交法人设立申报书"],
     agency: ["National Tax Agency (the district tax office)", "日本国税厅（所辖税务署）"],
     how: ["Once registered, the company notifies the district tax office of its establishment on this form, with a copy of its articles of incorporation; the metropolitan tax office takes a similar notice for local taxes.", "公司登记完成后，以此表格向所辖税务署申报设立，附公司章程副本；地方税方面须向都税事务所提交类似申报。"],
-    url: JP_NTA, proof: [JP_NTA, "I hereby give notification on the establishment of a new domestic corporation"] }),
+    url: JP_NTA, proof: [JP_NTA, "you are required to submit the Notification of Corporation Establishment to the competent district director"] }),
   X({ id: "tyo-food-business-permit", where: "JP-TYO", level: "city", segs: STORES, needs: { food: true }, method: "in_person", order: 75, cur: "JPY",
     form: "Food business permit (Food Sanitation Act)", title: ["Food business permit", "食品营业许可"],
     agency: ["The public health center for the address (Tokyo Metropolitan Government or the ward)", "所在地保健所（东京都或所属区）"],

@@ -237,7 +237,7 @@ const SWEDEN: OfficialForm[] = [
     agency: ["City of Gothenburg, permits unit (tillståndsenheten) of the Miljöförvaltningen", "哥德堡市环境管理局许可科"],
     how: ["A restaurant or bar that serves alcohol applies, in the name of its company, for a permanent serving licence to the public.", "供应酒类的餐厅或酒吧须以其公司名义申请面向公众的长期供应许可。"],
     url: GOT_ALK, feeNote: ["12,090 kronor for a new permanent licence, plus a yearly supervision fee.", "新长期许可 12,090 瑞典克朗，另每年缴纳监管费。"],
-    proof: [GOT_ALK, "Om du ska servera alkohol på en restaurang, bar eller liknande behöver du ett serveringstillstånd som gäller tills vidare", "To serve alcohol in a restaurant, bar or similar you need a serving licence valid until further notice"] }),
+    proof: [GOT_ALK, "Om du ska servera alkohol på en restaurang, bar eller annan affärsverksamhet behöver du ett serveringstillstånd som gäller tills vidare", "To serve alcohol in a restaurant, bar or other business you need a serving licence valid until further notice"] }),
 ];
 
 /* ------------------------------------------------------------------ Denmark (Copenhagen, Aarhus) */
@@ -456,7 +456,7 @@ const IRELAND: OfficialForm[] = [
     agency: ["Revenue (Office of the Revenue Commissioners)", "爱尔兰税务局"],
     how: ["Before paying an employee, the company tells Revenue through MyEnquiries in ROS that it will pay staff; a company registers even if its only employees are its directors.", "向员工发薪前，公司须通过 ROS 中的 MyEnquiries 告知税务局将支付工资；即使只有董事领薪，公司也须登记。"],
     url: IE_PAYE,
-    proof: [IE_PAYE, "If you hire an employee, you must register as an employer."] }),
+    proof: [IE_PAYE, "As an employer, if you hire an employee, you must register as an employer with Revenue."] }),
   N({ id: "ie-fsc", where: "IE", level: "city", segs: PREMISES, needs: { buildout: true }, method: "online", order: 52, cur: "EUR",
     form: "Fire Safety Certificate (BCMS)", title: ["Fire safety certificate for a fit-out or change of use", "装修或用途变更消防安全证书"],
     agency: ["The council's building control authority (Dublin City Council, Cork City Council fire prevention)", "市议会建筑管控机关（都柏林市议会、科克市议会消防预防科）"],

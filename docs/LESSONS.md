@@ -1231,6 +1231,23 @@ which rewrites its cache.
 - What a test or a build writes is never tracked: `__pycache__/` is ignored and the three files are out of the repo.
 - After the suites, `git status` shows only what was meant. Anything else is found and explained before the commit.
 
+## 2026-12-03: one form filled four times showed as four files
+
+**What happened.** Documents listed "Form SS-4, filled, version 4.pdf", then versions 3, 2 and 1 as four more cards,
+each labelled "Filled form, earlier version". The founder: show the best, latest copy, with the older ones in its
+version history, not side by side. The cards themselves (grey boxes, a file name with dashes, a long tag) read as
+clutter.
+
+**Why.** Each new fill was kept as its own file (`src/forms/versions.ts`), and Documents drew every file it held. No
+one looked at an account where a form had been filled more than once.
+
+**Rules.**
+- A file made again is a new version of one document, not a new document. Documents shows one card per document: its
+  newest version, with a "Version 4" button that lists the earlier ones (`src/docGroups.ts`, `FileCard`'s `older`).
+  Counts count documents, not copies.
+- A card says what the file is in words (the form's name, or the file name with its dashes as spaces), whose it is
+  and its size and age; nothing internal ("Filled form, earlier version").
+
 ## 2026-12-03: nobody could start an account in Hong Kong, and Macau was Missouri
 
 **What happened.** The founder: "make it also work in hong kong, macau, shenzhen, shanghai". The licence library had
@@ -1726,3 +1743,107 @@ with no call (`src/serverTools.ts` `pairOwnTools`). A document people quote pric
 (`npm run test:lessons`, "sales playbook"). When a proof is re-sourced, its gold cases are re-read the same day. Read
 the production logs for errors before saying something works: the first fault here was only in the logs.
 
+
+## 2026-12-03: The sample's status page was a picture of a feature
+
+**What happened.** The founder pasted the Status pages sheet from the sample, every label of it, and wrote "make all
+these work". In the sample the sheet had a store, who it's for, seven choices, four lengths, a password, and then one
+grey line: "the sample doesn't make real links". Nothing on it did anything. A prospect opening the sample, or the
+founder showing it to a landlord, met a form that ended in a refusal.
+
+**Why.** "It needs a server" was treated as the end of the thought. Most of what a status page does needs none: what
+shows, how long it lasts and its password can travel in the link itself, and the browser can keep the rest.
+
+**What it does now.** The sample makes a link and its QR code (`src/sampleTrust.ts`). The link opens a real page on
+any phone, with the choices made, behind its password, until its end date. In the same browser it does the rest: it
+counts its opens, follows a change at once, takes a password on or off, stops when revoked, and a viewer's request for
+documents lands in the owner's sheet. The sheet says in one line that it shows the sample store.
+
+**Rules.**
+- The sample is the product with sample data, not a brochure of it. A control shown in the sample works there. If a
+  step truly can't happen without an account, the control isn't shown; a line saying "sign in to use this" under a
+  full form is never the answer.
+- Before writing "needs a server", list what each part needs. What can ride in a link or live in the browser, does.
+- `npm run test:crash` walks the whole loop in the sample at 1280 and 375: make a link, wrong password, right
+  password, the page's language, a request, the owner sees it, a change shows, revoke, gone.
+
+## 2026-12-03: Three landing pages in one day, and what the fourth kept
+
+**What happened.** The landing was rebuilt to Anthropic's look, then Harvey's and Abridge's, each on request. Then:
+"make landing page look exceptional like grokbot.com ours look shit especially the blank bento containers", and of the
+copy, "you should sell the dream to the buyer. buyers buy because they believe in the dream". The page had a product
+window that typed a question into an empty white box for seconds before anything showed, white cards with a line of
+text at the top and one at the bottom, and a headline about a problem ("Your licenses aren't").
+
+**Why.** Each pass copied a look and added containers to hold it. Grok Bot's page (read that day: one near-black
+ground, 1,633 words, eighteen panels) has no empty box: every container is full of the product doing finished work,
+and where there is nothing to show there is no box.
+
+**What it is now (land15, on top of the same day's land14, which put the product inside the first screen).** One dark ground from the hero to the footer. The product window is full from its first
+paint: the question asked, all eight licenses listed, and scrolling moves each from queued to approved. Customers and
+sources stand on the ground with no card. The headline is where the brand ends up ("Your brand, open in every city you
+dream of"), and the close is the next city. The video, the brand marquee and the partners are kept.
+
+**Rules.**
+- A container is drawn only around something that fills it. An animation's first frame is a full frame: never a box
+  that is empty until it plays. `npm run test:seo` fails if the window can paint blank again.
+- The headline sells where the buyer ends up; the proof and the commitments answer the fear below it. A dream line
+  promises no date and no number that isn't on the page (`npm run test:seo`, "the dream promises no date").
+- When the look changes again, change the ground and the type in one layer and take containers out. Don't add a
+  fourth set of cards.
+
+## 2026-12-04: the Chinese product screens were English, and a selector lost to the layer above it
+
+**What happened.** Building the landing's four product screens, I captured a "Chinese" set by storing the language
+before the sample app loaded. The sample workspace ignores the stored language, so all four were English. Then, with
+real Chinese captures in place, the Chinese page still showed the English ones: the rule hiding the other language's
+image was weaker than the layer's own `img{display:block}`. Both were caught by opening the Chinese page and reading
+it, before the push. The hero check also caught the product window sitting 4px under the brand row.
+
+**Why.** I trusted a setting to have taken effect because nothing failed, and a rule to apply because it was written.
+
+**Rules.**
+- A screen captured for a language is read before it is used: its words are in that language, or it is not that
+  language's screen. Switch the app with its own control, not with storage.
+- In the landing's layered stylesheet, a rule that hides something is checked in the browser on the page it is for;
+  `npm run test:seo` holds that each page names eight screens and every file exists, and the picture itself is looked at.
+
+## 2026-12-04: I told the founder twice that the proof could not move without him, and it was already on file
+
+**What happened.** Scoring the landing against Harvey and Abridge, I gave customer proof 5 out of 10 and wrote, twice,
+that only he could raise it: a customer count, full names, whether the brands in the marquee are customers. The
+answers were in `site/landing.js` the whole time. The PROOF switchboard at the top of that file records which claims
+are substantiated and what each unlocks: the customer count since 2016 (`stats31000`), the brands as named customers
+(`customerNames`), the testimonials. The Customers page already showed the figure; the landing did not. On the third
+ask I read it, and the figure now leads the customers section, behind its flag.
+The same hour I wrote six security lines and their keys into the dictionary; six `sec.*` lines already existed there
+(the More page uses them), the later keys won, and the page showed the older, better copy. Caught by looking at it.
+
+**Why.** I scored proof from what the page rendered, not from what the site holds, and I asked the founder for
+something before searching the repository for it. For the copy, I added keys without searching for them first.
+
+**Rules.**
+- Before saying a claim can't be made, or asking the founder for evidence, read the PROOF switchboard and CLAIMS in
+  `site/landing.js`, and search the site for the claim. Ask only for what is in neither.
+- A claim shown on the landing carries its flag (`data-flag`) and is hidden when the flag is off. Nothing is claimed
+  that the switchboard does not already substantiate.
+- Before adding a copy key, search the dictionary for it. A key that exists is reused or left alone, never redefined.
+
+## 2026-12-04: the landing's ground went light, dark and light again in three hours, from two sessions
+
+**What happened.** The founder gave two sessions two references for the same page the same evening: here, Harvey and
+Abridge (a warm white page); in another session, Grok Bot (one dark ground). Each session rebuilt the ground on its
+own reference and pushed. At 00:13 he wrote here: "dont make it dark make it white. use the old one". The dark
+layer (land15) is relit in place: the ground is land13's white again, and what that layer was right about stays
+(no blank box, a container only where it holds something, the dream headline).
+
+**Why.** Neither session read the other's commit before building, and each layer was written as "the last one in
+the stylesheet", so the page's look depended on which session pushed last.
+
+**Rules.**
+- Before changing the landing's ground, palette or hero, read the last day of commits to `site/landing.css` and say
+  in the commit which founder sentence, with its time, the change follows. The latest sentence wins.
+- A reversed decision is reversed in the layer that made it, not by a new layer on top: land15 was edited in place
+  and its test group rewritten, so the stylesheet has one answer to "what colour is the ground".
+- `npm run test:seo` now fails if a dark ground comes back after land14 (a dark colour scheme, a near-black `--bg`,
+  or a near-black background on anything but the hero, a button or a partner's card).

@@ -1,3 +1,4 @@
+import { Select } from "./ui";
 import { useMemo, useState } from "react";
 import { useApp } from "./ctx";
 import { SetSheet } from "./SetUI";
@@ -70,10 +71,10 @@ export function ChecksSheet({ onClose, store }: { onClose: () => void; store?: s
         : "Every license, renewal, proof on file and staff certificate at each store, as passing or failing. A check passes only on a record; with no record it says so."}>
       {stores.length > 1 && (
         <label className="ts-field">{zh ? "门店" : "Store"}
-          <select value={only} onChange={e => setOnly(e.target.value)}>
+          <Select value={only} onChange={e => setOnly(e.target.value)}>
             <option value="">{zh ? "全部门店" : "All stores"}</option>
             {stores.map(s => <option key={s.id} value={s.id}>{b(s.name)}</option>)}
-          </select>
+          </Select>
         </label>
       )}
       <p className="ck-sum"><b>{zh ? `${n.total} 项中 ${n.pass} 项通过` : `${n.pass} of ${n.total} passing`}</b>

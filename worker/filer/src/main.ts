@@ -118,7 +118,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const beat = async () => {
     try {
       await store0.heartbeat({ version: VERSION, browser: env.browser, live_view: live.on || env.remote || env.browser === "browserbase", slots: slots(process.env),
-        playbooks: PLAYBOOKS.length, running: health.running, nightly_check: health.lastProbe, nightly_drift: health.probeDrift });
+        playbooks: PLAYBOOKS.length, running: health.running, nightly_check: health.lastProbe, nightly_drift: health.probeDrift,
+        // whether every filing stops at the agency's final submit, so the team can see from the database that a dry run is on
+        dry_run: process.env.FILER_DRY_RUN === "1", two_key: Number(process.env.FILER_TWO_KEY ?? "10") });
       health.lastHeartbeat = new Date().toISOString(); health.lastHeartbeatError = null;
     } catch (e) { health.lastHeartbeatError = e instanceof Error ? e.message.slice(0, 200) : "error"; console.error("filer: heartbeat", health.lastHeartbeatError); }
   };

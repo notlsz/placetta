@@ -301,5 +301,31 @@ section("documents: a file is renamed in any language, and only its name changes
   ok(/d\.by === "you" && !edit/.test(card) && /onBlur=\{\(\) => void save\(\)\}/.test(card) && /e\.key === "Escape"/.test(card) && /\.\{ext\}/.test(card), "only the business's own files show Rename; Enter or a tap elsewhere saves, Escape leaves it, the extension stands outside the box");
 }
 
+section("status pages: the sample's links work the way an account's do");
+{
+  const T = await import("../src/sampleTrust");
+  const { SHOW_DEFAULT, trustSnapshot, tokenFromPath, trustPath } = await import("../src/trust");
+  const store = (SAMPLE.stores ?? [])[0].id, snap = trustSnapshot(SAMPLE, store, TODAY)!;
+  const made = await T.trustCreate("sample", store, "Landlord", { ...SHOW_DEFAULT, address: false, docs: true }, 30, snap, "tea-leaf-88");
+  ok(/^sample-[a-z0-9-]+\.[A-Za-z0-9_-]+$/.test(made.token) && tokenFromPath(trustPath(made.token)) === made.token, "a new link is a status page's address, and the app reads it back whole", made.token);
+  ok((await T.trustPage(made.token)).status === "locked" && (await T.trustPage(made.token, "wrong-one")).status === "locked", "its password is asked for first, and a wrong one opens nothing");
+  const page = await T.trustPage(made.token, "tea-leaf-88");
+  ok(page.status === "ok" && page.page.rows.length > 0 && !page.page.address && page.requests === true, "the right one shows the store with the owner's choices: no address, requests on", page.status);
+  const carried = T.readSampleToken(made.token).carried!;
+  ok(carried.d === 30 && carried.p === T.fingerprint("tea-leaf-88") && !/tea-leaf/.test(made.token) && !/tea-leaf/.test(atob(made.token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))), "the link carries its choices and a fingerprint of the password, never the password");
+  ok((await T.trustAsk(made.token, { name: "Dana", email: "d@x.example", org: "Westfield", note: "permit copy" }, "tea-leaf-88")).status === "ok" && (await T.trustRequests("sample")).some(r => r.name === "Dana" && r.status === "open"), "a viewer's request lands with the owner, open");
+  const [l] = await T.trustList("sample");
+  ok(l.views === 1 && l.locked === true && l.open_requests === 1 && !("pw" in l) && !("snapshot" in l), "the owner's list counts the open and the request, and holds no password", l);
+  await T.trustUpdate(l.id, { ...SHOW_DEFAULT, numbers: true }); await T.trustPassword(l.id, "");
+  const again = await T.trustPage(made.token);
+  ok(again.status === "ok" && !!again.page.address, "a change to what shows, and taking the password off, show at once");
+  await T.trustRevoke(l.id);
+  ok((await T.trustPage(made.token)).status === "gone" && (await T.trustAsk(made.token, { name: "x", email: "x@x.example", org: "", note: "" })).status === "gone", "a revoked link opens nothing and takes no request");
+  const old = T.sampleToken(store, { i: "0000", s: 127, d: 30, c: "2026-01-01" });
+  ok((await T.trustPage(old)).status === "gone" && (await T.trustPage("sample")).status === "ok" && (await T.trustPage("sample-" + store)).status === "ok", "a link past its end is gone; the plain sample page still opens");
+  const share = fs.readFileSync("src/TrustShare.tsx", "utf8");
+  ok(!/doesn't make real links|不生成真实链接/.test(share) && /const T = cloud \? tapi : sampleTrust;/.test(share) && !/\{live &&/.test(share), "the sheet has no dead end in the sample: one set of calls, with an account or without");
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

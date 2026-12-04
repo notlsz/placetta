@@ -248,6 +248,11 @@ export const CITIES: City[] = [
   c("DEN", "US", "Denver", "丹佛", ["denver", "丹佛"], true, "CO"),
   c("MSP", "US", "Minneapolis", "明尼阿波利斯", ["minneapolis", "明尼阿波利斯"], true, "MN"),
   c("CMH", "US", "Columbus", "哥伦布", ["columbus, oh", "columbus, ohio", "columbus oh", "俄亥俄州哥伦布", "哥伦布"], true, "OH"),
+  // added in the growth run of 2026-11-16 with the national and state steps until local ones are sourced: Pittsburgh
+  // (YangGuoFu Malatang's first Pittsburgh store in Squirrel Hill, Nov 2026; Zara's first Pittsburgh store at Ross Park
+  // Mall) and Sioux Falls (South Dakota's first Raising Cane's, Nov 17, 2026; Early Bird's 10th location)
+  c("US-PIT", "US", "Pittsburgh", "匹兹堡", ["pittsburgh", "匹兹堡"], false, "PA"),
+  c("US-FSD", "US", "Sioux Falls", "苏福尔斯", ["sioux falls", "苏福尔斯"], false, "SD"),
   // added in the growth run of 2026-11-23 with the national and state steps until local ones are sourced: Davis, CA
   // (BINGXUE, a Shandong tea brand, opened its first US store there, Oct 2026) and Cincinnati (Zaxby's first Ohio
   // restaurant opens Nov 30, 2026 in Liberty Township, Butler County, in the Cincinnati area). Davis is matched only
