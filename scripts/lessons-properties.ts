@@ -33,7 +33,9 @@ import { textApprovable } from "../src/textApprove";
 import { addDays } from "../src/runway";
 import { daysLeft } from "../src/appeals/index";
 import { inDays, daysUntil } from "../src/time";
-import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE } from "../src/pricing";
+import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE, TYPICAL_OPENING, typicalOpeningUsd } from "../src/pricing";
+import { readFileSync as readPlaybookFile } from "node:fs";
+const readPlaybook = (p: string) => readPlaybookFile(p, "utf8");
 import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
@@ -615,6 +617,17 @@ forEvery("documents: an employer registration is about staff, the employer ident
   const got = purposeOf({ id: "x", name: "x.pdf", kind: "pdf", size: 1, by: "agent", at: "2026-12-01", app: "a", tag: { en: "", zh: "" } }, { name: { en: name, zh: name }, agency: { en: agency, zh: agency } } as never).key;
   return got === want || `${name}: ${got}`;
 });
+// The sales playbook quotes the prices the code charges: it said $299 a new license for five weeks after the price became
+// $149 on the agency's decision (found 2026-12-03, before the first sales call). Every dollar amount it gives for a
+// license, the plan or the typical opening is one the code computes.
+{
+  const play = readPlaybook("docs/SALES-PLAYBOOK.md");
+  const usd = (n: number) => "$" + n.toLocaleString("en-US");
+  const must = [`${usd(SIMPLE.licenseOnApprovalUsd)} a new license`, `${usd(SIMPLE.complexOnApprovalUsd)} a complex one`, `${usd(SIMPLE.renewalUsd)} a renewal`, `${usd(SIMPLE.planStoreMonthUsd)} a store a month`, `${usd(SIMPLE.planStoreMonthlyUsd)} month to month`,
+    `${usd(typicalOpeningUsd())} to open`, `${TYPICAL_OPENING.licenses} licenses × ${usd(SIMPLE.licenseOnApprovalUsd)}`, `${usd(SIMPLE.planStoreMonthUsd * 12)}`, "when the agency decides"];
+  forEvery("sales playbook: every price it quotes is the one the code charges", must, m => play.includes(m) || `the playbook doesn't say "${m}"`);
+  forEvery("sales playbook: no price from before outcome pricing", ["$299 a new license", "$4,689", "Each is $299", "still $299", "Our $299"], old => !play.includes(old) || `the playbook still says "${old}"`);
+}
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));

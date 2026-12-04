@@ -1697,3 +1697,49 @@ sit at the thumb. The PDF is drawn to the same design from the same four numbers
 - A status is a badge a reader can find from across the page, never a dot beside grey words.
 - Every section of one document sits on one grid. A new kind of row uses the row that is there.
 - Screen, PDF and print are one design. A number shown in two of them comes from one function.
+## 2026-12-04: asked for Harvey's page, I moved the video out of the hero and built for half an hour before showing a screen
+
+**What happened.** The founder asked for the landing page to look like harvey.ai, with abridge.com's proof section.
+I rebuilt it on Harvey's layout and moved the opening video out of the hero, onto the panel behind the product. His
+next message: "Keep the video though. In hero." He also wrote "instead of black use royal blue"; I repainted the whole
+page, and ten minutes later: "forget the blue color". And: "No horizontal line on landing page", after I had joined
+the cells with hairlines the way both of those sites do.
+
+**Why.** The keep was already written (2026-12-03: the hero video stays), and I read it as "the file is still on the
+page"; the test agreed, because it only looked for the element's id anywhere in the document. I had also sent him
+nothing to look at: three rounds of his direction were about a page he had not seen, and I applied a colour to every
+section before one screen of it had been shown.
+
+**Rules.**
+- A keep stays where it is and does what it did. The hero video is the hero's background: `npm run test:seo` now
+  looks for it inside the hero section, not anywhere on the page.
+- On a redesign, send the first screen at a laptop's and a phone's width as soon as it stands, before building the
+  rest. A change of the page's main colour is one screen first, then the page.
+- The landing draws no horizontal rule: no hairline above or below a block, no joined cells, no thin bar. Parts are
+  set apart by space and a tint. `npm run test:hero` scans both pages for one, with the phone menu and two questions
+  open, and `test:seo` fails if the land13 layer writes one.
+
+## 2026-12-03: the check before sales start (three things nobody had looked at since they changed)
+
+**What was wrong.**
+1. Odelia's chat died for a real owner on 2026-12-03 06:08 UTC ("Couldn't reach the agent's model"). The model had
+   refused the conversation: "tool_use ids were found without tool_result blocks immediately after". A turn that hit
+   its token limit while still writing five tool calls ends the run's loop (its stop reason isn't "tool_use"), so the
+   calls never ran. The checker then sent the work back, and that cut-off turn went into the conversation with its
+   unanswered calls. Every call after it was refused.
+2. The sales playbook still said $299 a new license, paid on approval, and $4,689 for the typical opening. The price
+   has been $149, charged on the agency's decision, since 2026-10-28 (`src/pricing.ts`). The site and the app were
+   right; the one page a new salesperson is told to quote from was five weeks stale.
+3. `test:accuracy` and `test:registry` were red on `main` and neither is in CI, so nobody saw. The European
+   Commission reworded its deforestation page (the plan correctly stopped stating the dates), California's EDD moved
+   its employer page, three more agencies reworded a sentence, and the I-129 was added with no proof and no note.
+
+**Why.** Each was a second copy of something with no check tying it to the first: the conversation sent to the model
+was repaired for the vendor's research tools but not for the agent's own; the playbook repeated prices by hand; the
+gold cases repeated the registry's quotes by hand.
+
+**Rule.** Before every model call the conversation is paired: a tool call with no result is dropped, and so is a result
+with no call (`src/serverTools.ts` `pairOwnTools`). A document people quote prices from is checked against the code
+(`npm run test:lessons`, "sales playbook"). When a proof is re-sourced, its gold cases are re-read the same day. Read
+the production logs for errors before saying something works: the first fault here was only in the logs.
+

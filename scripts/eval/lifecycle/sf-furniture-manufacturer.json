@@ -258,8 +258,8 @@
     "id": "life-employer",
     "group": "also",
     "verified": true,
-    "source": "https://edd.ca.gov/en/payroll_taxes/am_i_required_to_register_as_an_employer",
-    "quote": "If you operate a business and hire employees or household workers, you must register as an employer within 15 days when:"
+    "source": "https://edd.ca.gov/en/payroll_taxes/step-1-register-as-an-employer/",
+    "quote": "You must register as an employer within 15 days if you:"
    },
    {
     "id": "life-workers-comp",
