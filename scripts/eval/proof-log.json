@@ -22230,5 +22230,55 @@
   "found": true,
   "sha256": "b8c0bb960241695a",
   "context": "larilor unui paşaport al regiunii administrative speciale hong kong; ras macao. scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al regiunii administrative speciale macao. lista străinilor exonerați de obligativitatea deținerii unei vize la intrarea,"
+ },
+ {
+  "id": "visa:bf-short-stay",
+  "read": "https://www.visaburkina.bf/les-visas-dentree-au-burkina-faso-le-visa-court-sejour/",
+  "quote": "Il est accordé à tout étranger qui vient au Burkina Faso pour des raisons de tourisme, d’affaires ou de visite de famille.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9d9ba0b720770326",
+  "context": "n visa dont la durée de validité ne peut excéder quatre-vingt-dix (90) jours.  il est accordé à tout étranger qui vient au burkina faso pour des raisons de tourisme, d'affaires ou de visite de famille.  la durée de séjour du bénéficiaire est fixée en fonction des informations fou"
+ },
+ {
+  "id": "visa:bf-short-stay:more1",
+  "read": "https://www.visaburkina.bf/les-visas-dentree-au-burkina-faso-le-visa-court-sejour/",
+  "quote": "Visa Affaires 99 000 132 500",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9d9ba0b720770326",
+  "context": " burkinabè d'au moins trois (03) nuitées. attestation d'invitation au festival; visa affaires 99 000 132 500 doivent obligatoirement se munir de ce type de visa les personnes venant au bur"
+ },
+ {
+  "id": "visa:bf-short-stay:more2",
+  "read": "https://www.visaburkina.bf/les-visas-dentree-au-burkina-faso-le-visa-court-sejour/",
+  "quote": "attestation de réservation d’hébergement d’un hôtel burkinabè d’au moins trois (03) nuitées",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9d9ba0b720770326",
+  "context": "ersonne venant au bfa pour du tourisme. documents complémentaires obligatoires: attestation de réservation d'hébergement d'un hôtel burkinabè d'au moins trois (03) nuitées. attestation d'invitation au festival; visa affaires 99 000 132 500 doivent obl"
+ },
+ {
+  "id": "visa:bf-short-stay:more3",
+  "read": "https://www.visaburkina.bf/contacts/",
+  "quote": "Ministère de la Sécurité / Direction Générale de la Police Nationale",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "33fb0758909df71f",
+  "context": "mail: contact@visaburkina.bf facebook x instagram rss copyright © 2021 - 2026 ~ ministère de la sécurité / direction générale de la police nationale - tous droits réservés"
+ },
+ {
+  "id": "visa:bf-short-stay:fee",
+  "read": "https://www.visaburkina.bf/les-visas-dentree-au-burkina-faso-le-visa-court-sejour/",
+  "quote": "Visa Tourisme 66 000 66 000",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9d9ba0b720770326",
+  "context": "itant un traitement diligent (moins de 48h) de leur dossier de demande de visa. visa tourisme 66 000 66 000 ont droit à ce type de visa: toute personne venant au bfa dans le cadre d'un fe"
  }
 ]
