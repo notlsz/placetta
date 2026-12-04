@@ -21780,5 +21780,35 @@
   "found": true,
   "sha256": "55e38b651913b07d",
   "context": "anisation et le gouvernement du burundi ou autre document faire une demande --> tarif: 90 usd pour 1 mois tarif: 180 usd pour 2 mois tarif: 270 usd pour 3 mois validité: 1 à 3 mois visa d'entrée eac documents exigés: pour les citoyens des "
+ },
+ {
+  "id": "visa:jm-cn-waiver",
+  "read": "https://mfaft.gov.jm/pdf/National-Visa-Policy.pdf",
+  "quote": "China for example, is a non-OECD country and a major trading partner for Jamaica, receives an automatic waiver of the visa requirement for a period of thirty (30) days for tourism purposes.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "bbd718779d53d022",
+  "context": "st visa waivers in place allow for ninety (90) days visa free entry to jamaica. china for example, is a non-oecd country and a major trading partner for jamaica, receives an automatic waiver of the visa requirement for a period of thirty (30) days for tourism purposes. increased competition among countries seeking to attract foreign direct investm"
+ },
+ {
+  "id": "visa:jm-cn-waiver:more1",
+  "read": "https://mfaft.gov.jm/visas",
+  "quote": "Where a person holds a passport of a country whose nationals require a visa to enter Jamaica, the person must apply for a visa at the Jamaican consular post in the country where he lives or the nearest consular post",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8f923c9aa5d4813b",
+  "context": "ca's network of consular posts located at our diplomatic and consular missions. where a person holds a passport of a country whose nationals require a visa to enter jamaica, the person must apply for a visa at the jamaican consular post in the country where he lives or the nearest consular post ( click here for overseas missions). nationals of certain countries are able to"
+ },
+ {
+  "id": "visa:jm-cn-waiver:more2",
+  "read": "https://mfaft.gov.jm/visas",
+  "quote": "Nationals of certain countries are able to obtain their visas at the port of entry.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8f923c9aa5d4813b",
+  "context": "here he lives or the nearest consular post ( click here for overseas missions). nationals of certain countries are able to obtain their visas at the port of entry. it should be noted that having a visa does not grant anyone the right to enter "
  }
 ]

@@ -134,7 +134,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 103 countries
+## Short visits verified: 104 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -169,6 +169,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Timor-Leste, South Sudan (2026-12-04, overnight loop) | Tourist visa on arrival (30 days, US$30 cash, extendable once by 30); e-Visa applied for with an account on the Ministry of Interior's portal, paid by card, issued within 72 hours (a portal form here) | migracao.gov.tl; evisa.gov.ss |
 | Belize, Cabo Verde (2026-12-04, overnight loop) | Entry visa for listed nationals, China among them (single entry, six months; BZ$3,000 for Chinese nationals, BZ$200 for most others), exempt up to 30 days with a US, Schengen or Canadian multiple-entry visa or residence; EASE online pre-registration, and an entry visa since 1 January 2026 for the nationals on the government's list (China not on it as read today) | immigration.gov.bz; ease.gov.cv |
 | Solomon Islands, Burundi (2026-12-04, overnight loop) | Visitor (tourist) entry permit, three months single entry, applied for on the eVisa system; entry visa applied for and paid online, the certificate shown at entry, US$90 a month for one to three months (EAC and CEPGL citizens free). Both portal forms here | immigration.gov.sb; migration.gov.bi |
+| Jamaica (2026-12-04, overnight loop) | An automatic visa waiver for Chinese tourists (30 days); otherwise a visa from a Jamaican consular post, and for some nationalities at the port of entry | mfaft.gov.jm (its visa page and the National Visa Policy) |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not

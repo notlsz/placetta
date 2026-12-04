@@ -58,6 +58,7 @@ const BZ_WHO = "https://immigration.gov.bz/visa/visa-who-qualify/", BZ_FEES = "h
 const CV_EASE = "https://www.ease.gov.cv/";
 const SB_VISIT = "https://immigration.gov.sb/visiting/";
 const BI_VISA = "https://migration.gov.bi/Services";
+const JM_VISAS = "https://mfaft.gov.jm/visas", JM_POLICY = "https://mfaft.gov.jm/pdf/National-Visa-Policy.pdf";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -520,6 +521,13 @@ export const WORLD_VISAS: VisaRoute[] = [
     fee: { amount: 90, currency: "USD", note: B("A month; US$180 for two, US$270 for three.", "每月；两个月 180 美元，三个月 270 美元。"), proof: { quote: "Tarif: 90 USD pour 1 mois Tarif: 180 USD pour 2 mois Tarif: 270 USD pour 3 mois", read: BI_VISA } },
     more: [more("The form is online.", "在线填表。", "Remplir le formulaire de demande de visa de séjour en fournissant toutes les informations requises.", BI_VISA),
       more("The fee is paid online.", "在线付费。", "Effectuez le paiement en ligne des frais de visa.", BI_VISA)] }),
+  visit({ id: "jm-cn-waiver", country: "JM", cn: true, short: "Visa waived for tourism (30 days)", name: ["Jamaica's automatic visa waiver for Chinese tourists", "牙买加对中国游客自动免签"],
+    who: ["Chinese citizens travelling to Jamaica for tourism.", "以旅游为目的前往牙买加的中国公民。"],
+    employer: ["Thirty days, tourism only. Other purposes need a visa from a Jamaican consular post; the immigration officer at the port of entry decides entry.", "30 天，仅限旅游。其他目的须向牙买加领事机构申请签证；入境由口岸移民官最终决定。"],
+    agency: ["Ministry of Foreign Affairs and Foreign Trade, Jamaica", "牙买加外交和外贸部"], url: JM_POLICY,
+    proof: { quote: "China for example, is a non-OECD country and a major trading partner for Jamaica, receives an automatic waiver of the visa requirement for a period of thirty (30) days for tourism purposes.", read: JM_POLICY },
+    more: [more("Otherwise apply at the Jamaican consular post where you live.", "否则须向居住地的牙买加领事机构申请。", "Where a person holds a passport of a country whose nationals require a visa to enter Jamaica, the person must apply for a visa at the Jamaican consular post in the country where he lives or the nearest consular post", JM_VISAS),
+      more("Some nationalities get the visa at the port of entry.", "部分国籍可在入境口岸办理签证。", "Nationals of certain countries are able to obtain their visas at the port of entry.", JM_VISAS)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
