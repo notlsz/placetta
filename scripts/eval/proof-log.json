@@ -22410,5 +22410,125 @@
   "found": true,
   "sha256": "17cd99146ce9f684",
   "context": "a extensions for lawful visitors business and work visa processing requirements valid passport (minimum 6 months validity) completed visa application form supporting documents depending on visa type res"
+ },
+ {
+  "id": "visa:nr-visa",
+  "read": "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx",
+  "quote": "For all visa applications including for visiting media personnel, an email request to enter Naoero should be sent to Naoero Immigration.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "65c07d6a1148b400",
+  "context": "ols home | about naoero > visiting naoero > visa requirements visa requirements for all visa applications including for visiting media personnel, an email request to enter naoero should be sent to naoero immigration. email to be sent to the acting director of immigration, darlene dabana, darlene"
+ },
+ {
+  "id": "visa:nr-visa:more1",
+  "read": "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx",
+  "quote": "Required documents for visa application: A completed visa application form, scanned copy of passport/details page, letter from employer stating reason for trip",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "65c07d6a1148b400",
+  "context": " the acting director of immigration, darlene dabana, darlenenauruimmi@gmail.com required documents for visa application: a completed visa application form, scanned copy of passport/details page, letter from employer stating reason for trip, and for media visa applications the payment of the aud$8000 media visa applica"
+ },
+ {
+  "id": "visa:nr-visa:more2",
+  "read": "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx",
+  "quote": "for media visa applications the payment of the AUD$8000 media visa application fee",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "65c07d6a1148b400",
+  "context": "opy of passport/details page, letter from employer stating reason for trip, and for media visa applications the payment of the aud$8000 media visa application fee. the media visa application fee is non-refundable should your application be un"
+ },
+ {
+  "id": "visa:nr-visa:more3",
+  "read": "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx",
+  "quote": "immigration officials at the airport will take your passport upon arrival for processing at the office and will be returned later in the day or the following morning",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "65c07d6a1148b400",
+  "context": "fee is non-refundable should your application be unsuccessful. please note that immigration officials at the airport will take your passport upon arrival for processing at the office and will be returned later in the day or the following morning. extra information can be found on the fact sheet. (click to visit fact sheet p"
+ },
+ {
+  "id": "visa:to-visa",
+  "read": "https://www.gov.to/ministry-of-foreign-affairs/",
+  "quote": "Visitors can apply for a visa by submitting their application through the nearest Tongan embassy or consulate.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e663e0756ee95cce",
+  "context": "sas for international visitors entering tonga. applying for a visa from abroad: visitors can apply for a visa by submitting their application through the nearest tongan embassy or consulate. the required documents typically include a valid passport, visa application for"
+ },
+ {
+  "id": "visa:to-visa:more1",
+  "read": "https://www.gov.to/ministry-of-foreign-affairs/",
+  "quote": "Some visitors can obtain a visa on arrival at Tonga’s main ports of entry. However, eligibility for this service depends on the visitor’s nationality and the duration of their stay.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e663e0756ee95cce",
+  "context": "s usually takes several days, so early application is advised. visa on arrival: some visitors can obtain a visa on arrival at tonga's main ports of entry. however, eligibility for this service depends on the visitor's nationality and the duration of their stay. visa exemptions: citizens from certain countries do not require a visa to visit"
+ },
+ {
+  "id": "visa:to-visa:more2",
+  "read": "https://www.gov.to/ministry-of-foreign-affairs/",
+  "quote": "These include countries such as Australia, New Zealand, United Kingdom, and most Pacific Island nations.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e663e0756ee95cce",
+  "context": "ns from certain countries do not require a visa to visit tonga for short stays. these include countries such as australia, new zealand, united kingdom, and most pacific island nations. for the full list of visa-exempt countries, visit the ministry's visa informati"
+ },
+ {
+  "id": "visa:to-visa:more3",
+  "read": "https://www.gov.to/ministry-of-foreign-affairs/",
+  "quote": "The visa process usually takes several days, so early application is advised.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e663e0756ee95cce",
+  "context": "ng documents, depending on the purpose of the visit (tourism, business, study). the visa process usually takes several days, so early application is advised. visa on arrival: some visitors can obtain a visa on arrival at tonga's main por"
+ },
+ {
+  "id": "visa:cg-visa",
+  "read": "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo",
+  "quote": "La plupart des voyageurs ont besoin d'un visa pour entrer en République du Congo.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b4c32073be955a4d",
+  "context": "rench english accueil étrangers étrangers voyageant en république du congo visa la plupart des voyageurs ont besoin d'un visa pour entrer en république du congo. vous pouvez demander un visa touristique ou un visa d'affaires auprès de l'amba"
+ },
+ {
+  "id": "visa:cg-visa:more1",
+  "read": "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo",
+  "quote": "Vous pouvez demander un visa touristique ou un visa d'affaires auprès de l'ambassade ou du consulat congolais le plus proche.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b4c32073be955a4d",
+  "context": " plupart des voyageurs ont besoin d'un visa pour entrer en république du congo. vous pouvez demander un visa touristique ou un visa d'affaires auprès de l'ambassade ou du consulat congolais le plus proche. les documents nécessaires pour la demande de visa incluent généralement un pass"
+ },
+ {
+  "id": "visa:cg-visa:more2",
+  "read": "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo",
+  "quote": "Les documents nécessaires pour la demande de visa incluent généralement un passeport valide, une photo d'identité, une lettre d'invitation et une preuve de réservation d'hôtel ou de logement.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b4c32073be955a4d",
+  "context": " visa d'affaires auprès de l'ambassade ou du consulat congolais le plus proche. les documents nécessaires pour la demande de visa incluent généralement un passeport valide, une photo d'identité, une lettre d'invitation et une preuve de réservation d'hôtel ou de logement. vaccinations il est recommandé de se faire vacciner contre la fièvre jaune et d"
+ },
+ {
+  "id": "visa:cg-visa:more3",
+  "read": "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo",
+  "quote": "Il est recommandé de se faire vacciner contre la fièvre jaune et de se munir d'un carnet de vaccination avant de voyager en République du Congo.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b4c32073be955a4d",
+  "context": " d'invitation et une preuve de réservation d'hôtel ou de logement. vaccinations il est recommandé de se faire vacciner contre la fièvre jaune et de se munir d'un carnet de vaccination avant de voyager en république du congo. d'autres vaccins peuvent également être recommandés en fonction de votre itinér"
  }
 ]

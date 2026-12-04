@@ -89,6 +89,9 @@ const BT_PRIVACY = "https://www.bhutan.travel/privacy";
 const TM_CONSULAR = "https://mfa.gov.tm/en/articles/57";
 const SO_ETAS = "https://www.immigration.gov.so/news/somalia-launches-e-visa-etas-system";
 const SO_SERVICES = "https://www.immigration.gov.so/services";
+const NR_VISA = "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx";
+const TO_MFA = "https://www.gov.to/ministry-of-foreign-affairs/";
+const CG_VISA = "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -701,6 +704,30 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("Apply only at etas.gov.so.", "仅在 etas.gov.so 申请。", "Applications are submitted through the official portal at etas.gov.so, where applicants can complete their details, upload the required documents, and receive their authorisation electronically.", SO_ETAS),
       more("Keep the approval to show on arrival.", "保留批准文件以便入境时出示。", "to keep a copy of their approved authorisation for presentation on arrival", SO_ETAS),
       more("Passport valid six months.", "护照有效期至少 6 个月。", "Valid passport (minimum 6 months validity)", SO_SERVICES)] }),
+  visit({ id: "nr-visa", country: "NR", short: "Visa requested by email to Nauru Immigration", name: ["Nauru visa", "瑙鲁签证"],
+    who: ["A visitor to Nauru; every visa starts with an email request to Nauru Immigration.", "前往瑙鲁的访客；所有签证均须先通过电子邮件向瑙鲁移民局申请。"],
+    employer: ["Send the visa application form, a scan of the passport's details page and a letter from the employer stating the reason for the trip; at the airport, immigration keeps the passport for processing and returns it later that day or the next morning. Media visas cost AUD 8,000, non-refundable.", "须提交签证申请表、护照资料页扫描件及雇主出具的出行事由信；抵达机场时移民官员会暂扣护照办理，当天晚些时候或次日上午归还。媒体签证费 8,000 澳元，不予退还。"],
+    agency: ["Nauru Immigration, Government of the Republic of Nauru", "瑙鲁共和国政府移民局"], url: NR_VISA,
+    proof: { quote: "For all visa applications including for visiting media personnel, an email request to enter Naoero should be sent to Naoero Immigration.", read: NR_VISA },
+    more: [more("Documents to send.", "需提交的文件。", "Required documents for visa application: A completed visa application form, scanned copy of passport/details page, letter from employer stating reason for trip", NR_VISA),
+      more("Media visas cost AUD 8,000.", "媒体签证费 8,000 澳元。", "for media visa applications the payment of the AUD$8000 media visa application fee", NR_VISA),
+      more("The passport is held for processing on arrival.", "抵达时护照会被暂扣办理。", "immigration officials at the airport will take your passport upon arrival for processing at the office and will be returned later in the day or the following morning", NR_VISA)] }),
+  visit({ id: "to-visa", country: "TO", short: "Visa from an embassy, or on arrival by nationality", name: ["Tonga visitor visa", "汤加访客签证"],
+    who: ["A visitor to Tonga who isn't visa-exempt (Australia, New Zealand, the UK and most Pacific Island nations are); some nationalities can get the visa on arrival.", "不免签的汤加访客（澳大利亚、新西兰、英国及大多数太平洋岛国免签）；部分国籍可办理落地签。"],
+    employer: ["Applied for at the nearest Tongan embassy or consulate with the passport, the application form and documents for the purpose of the trip; it usually takes several days.", "向最近的汤加使领馆提交护照、申请表及与出行目的相关的材料；通常需数日。"],
+    agency: ["Ministry of Foreign Affairs, Government of Tonga", "汤加外交部"], url: TO_MFA,
+    proof: { quote: "Visitors can apply for a visa by submitting their application through the nearest Tongan embassy or consulate.", read: TO_MFA },
+    more: [more("Visa on arrival for some nationalities.", "部分国籍可办理落地签。", "Some visitors can obtain a visa on arrival at Tonga’s main ports of entry. However, eligibility for this service depends on the visitor’s nationality and the duration of their stay.", TO_MFA),
+      more("Exempt: Australia, New Zealand, the UK and most Pacific Island nations.", "免签：澳大利亚、新西兰、英国及大多数太平洋岛国。", "These include countries such as Australia, New Zealand, United Kingdom, and most Pacific Island nations.", TO_MFA),
+      more("Allow several days.", "需预留数日。", "The visa process usually takes several days, so early application is advised.", TO_MFA)] }),
+  visit({ id: "cg-visa", country: "CG", short: "Tourist or business visa from an embassy", name: ["Republic of the Congo visa", "刚果（布）签证"],
+    who: ["Most travellers to the Republic of the Congo (Brazzaville).", "前往刚果共和国（布拉柴维尔）的大多数旅客。"],
+    employer: ["Applied for at the nearest Congolese embassy or consulate, usually with a valid passport, a photo, an invitation letter and a hotel or lodging booking; a yellow fever vaccination is recommended.", "向最近的刚果使领馆申请，通常需有效护照、照片、邀请函及酒店或住宿预订；建议接种黄热病疫苗。"],
+    agency: ["Ministry of Foreign Affairs, Republic of the Congo", "刚果共和国外交部"], url: CG_VISA,
+    proof: { quote: "La plupart des voyageurs ont besoin d'un visa pour entrer en République du Congo.", read: CG_VISA },
+    more: [more("Apply at the nearest embassy or consulate.", "向最近的使领馆申请。", "Vous pouvez demander un visa touristique ou un visa d'affaires auprès de l'ambassade ou du consulat congolais le plus proche.", CG_VISA),
+      more("Documents.", "所需文件。", "Les documents nécessaires pour la demande de visa incluent généralement un passeport valide, une photo d'identité, une lettre d'invitation et une preuve de réservation d'hôtel ou de logement.", CG_VISA),
+      more("Yellow fever vaccination recommended.", "建议接种黄热病疫苗。", "Il est recommandé de se faire vacciner contre la fièvre jaune et de se munir d'un carnet de vaccination avant de voyager en République du Congo.", CG_VISA)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
