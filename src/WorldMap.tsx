@@ -140,8 +140,9 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
   const layers: { id: Layer; label: string; n?: number; show: boolean }[] = [
     { id: "stores", label: zh ? "网点" : "Locations", n: stores.length, show: true },
     { id: "trade", label: zh ? "供应链" : "Supply chain", n: trade.length, show: trade.length > 0 },
-    { id: "embargo", label: zh ? "禁运" : "Embargoes", show: true },
-    { id: "conflict", label: zh ? "战争" : "Wars", show: true },
+    // on the map of the United States there is neither, so the legend doesn't offer a layer with nothing on it
+    { id: "embargo", label: zh ? "禁运" : "Embargoes", show: at !== "US" },
+    { id: "conflict", label: zh ? "战争" : "Wars", show: at !== "US" },
   ];
   const conflict = sel?.kind === "conflict" ? CONFLICTS.items.find(c => c.id === sel.id) : undefined;
   const selEmbargo = sel?.kind === "country" && sel.cc ? EMBARGO.countries.find(c => c.cc === sel.cc) : undefined;

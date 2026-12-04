@@ -1248,6 +1248,34 @@ one looked at an account where a form had been filled more than once.
 - A card says what the file is in words (the form's name, or the file name with its dashes as spaces), whose it is
   and its size and age; nothing internal ("Filled form, earlier version").
 
+## 2026-12-03: a register the business keeps was put up as "Approve & file"
+
+**What happened.** With the full Hong Kong library in, the walk's Hong Kong restaurant failed: "Keep a significant
+controllers register" got an approval card, as if Placetta would file it. Nothing is filed: the company keeps the
+register itself.
+
+**Why.** The first screen (`whoFiles`, src/firstRun.ts) counts three methods as the owner's own step: `in_person`,
+`insurer` and `none`. The filing tool refused only `in_person`, the one the earlier account had shown. The two lists
+were kept apart, so fixing one left the other.
+
+**Rule.** What the first screen calls the owner's step and what `request_filing_approval` refuses are the same set of
+methods. A method added to one is added to the other, and the walk holds an account with each.
+
+## 2026-12-03: 80 entries passed every npm test and failed three CI jobs
+
+**What happened.** The Hong Kong and Macau library passed the test suites run here, then failed CI three ways. The
+agent's server copy was 4.05 MB, over the 4 MB budget, and `docs/FILING_COVERAGE.md` was out of date.
+
+**Why.** I ran the npm suites and not the two build steps CI runs on the same change, `npm run build:agent` (it
+checks the budget) and `node scripts/filing-coverage.mjs --check`. Main was already within 52 KB of the budget, so
+any large data file written as TypeScript tips it over.
+
+**Rules.**
+- A change to the forms library runs `npm run build:agent` and `node scripts/filing-coverage.mjs --check` before the
+  push, as CI does.
+- A large table of entries is data in a JSON file (the states', `hkmo.json`): the server build gzips JSON, so it costs
+  about a third as much as the same entries in TypeScript.
+
 ## 2026-12-03: nobody could start an account in Hong Kong, and Macau was Missouri
 
 **What happened.** The founder: "make it also work in hong kong, macau, shenzhen, shanghai". The licence library had
@@ -1847,3 +1875,45 @@ the stylesheet", so the page's look depended on which session pushed last.
   and its test group rewritten, so the stylesheet has one answer to "what colour is the ground".
 - `npm run test:seo` now fails if a dark ground comes back after land14 (a dark colour scheme, a near-black `--bg`,
   or a near-black background on anything but the hero, a button or a partner's card).
+
+## 2026-12-04: Odelia could not move a store outside the US, and failed the same call nine times
+
+**What happened.** The founder asked for Odelia to finish each task in as few steps as possible. Thirty days of
+production runs (`agent_runs.trace`) show where steps go: the tools answer in milliseconds, and every model round
+costs about 5.5 seconds, so a wasted round is the whole cost. Two kinds of waste stood out. `update_store` was refused
+nine times out of nine with "state must be a US state" (for Buenos Aires, Lima, São Paulo and Santiago): a move could
+only name a US state, so the job could not be done at all, and one run spent two full rounds retrying. `set_plan` was
+refused with "Missing title" on updates that had only ticked a step, one extra round each time.
+
+**Why.** `add_store` learned to take a country when Placetta went abroad; `update_store` and the move it asks the
+person to confirm (`move_store` in `src/core.ts`) were left on a US state. And a plan's title was required on every
+call although the job already had one. Nobody had read the traces for refusals: a refused call looks like a working
+run from the outside, because the model tries again.
+
+**Rules.**
+- A tool that takes a place takes it anywhere Placetta works: a US state or a country, on add and on change alike.
+  `npm run test:agent` moves a store to Buenos Aires and confirms it.
+- An update never has to repeat what the record already holds. A required input is required once.
+- A refusal says the one thing to pass, by name ("pass country"), so the next call is right.
+- Read `agent_runs.trace` for refused calls (a span with `ok: false`) before saying where Odelia is slow: the rounds
+  spent on refusals are the cheapest ones to remove.
+
+## 2026-12-04: a typed "I want an H-1B" waited 14 seconds for what a tap did at once
+
+**What happened.** The founder: Odelia should finish each task in as few steps and as fast as possible. In production
+the first words of a task arrived at 13.8 seconds (the first model round is tool calls). The day before, three picks
+on Home were made to start a visa, a trademark or a renewal with no model call (src/start.ts). The same request typed
+into the composer still went to the model: the fast path existed and only a tap could reach it.
+
+**Why.** The start was built as a sheet, so it was wired to the buttons that open the sheet, and not to the other way
+people ask for the same thing: by typing it.
+
+**Rules.**
+- A thing Odelia can do without the model is reachable every way a person asks for it: the tap and the typed line.
+  `typedStart` (src/start.ts) takes the typed line; `ask` in src/App.tsx tries it before starting a run.
+- Only the plainest request takes the fast path: one line naming a US work visa by its type, or a renewal of exactly
+  one licence that is due. A question, a condition, a second request or anything the sheet would have asked about goes
+  to Odelia. Speed never rides on a guess: what nobody said is filled as the usual answer and marked to confirm.
+- `npm run test:start` holds both sides: five requests that start, fourteen that must not.
+
+

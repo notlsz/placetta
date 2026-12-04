@@ -7,7 +7,7 @@ import { isBlank } from "../src/core";
 import { BY_HAND } from "../src/guard";
 import { formById, formsFor } from "../src/forms/registry";
 import { I129_BY_HAND, I129_ID } from "../src/forms/visa";
-import { coreLines, renewable, startRenewals, startTrademark, startVisa, visaChoices, visaForm } from "../src/start";
+import { coreLines, renewable, startRenewals, startTrademark, startVisa, typedStart, visaChoices, visaForm } from "../src/start";
 import { coreFields } from "../src/live";
 import { VISAS } from "../src/visas/routes";
 
@@ -119,6 +119,31 @@ console.log("\nRenew");
   ok(base.status !== "approved" || r.ws.apps.find(a => a.id === base.id), "the license it renews stays as the record");
   ok((r.ws.stores ?? []).filter(s => (s.apps ?? []).includes(base.id)).every(s => (s.apps ?? []).includes(app.id)), "under the same store");
   ok(renewable(r.ws, TODAY).filter(x => x.app === base.id).length === 0 && startRenewals(r.ws, due.map(x => x.id), TODAY).apps.length === 0, "and it isn't offered or started twice");
+}
+
+// 2026-12-04: a typed request that says what a pick says takes the pick's path, with no model call. In production a
+// task's first words came at 13.8 seconds; this is instant. Only the plainest requests qualify.
+console.log("\nTyped start");
+{
+  const w = ws();
+  for (const [q, form] of [["I want an H-1B visa", I129_ID], ["we need to sponsor an L-1", I129_ID], ["apply for an O-1 visa", I129_ID], ["我要办 H-1B 签证", I129_ID], ["get an H1B", I129_ID]] as const) {
+    const r = typedStart(q, w, TODAY), app = r && r.ws.apps.find(a => a.id === r.apps[0]);
+    ok(r?.kind === "visa" && app?.official === form && (r.filled ?? 0) > 10 && (r.open ?? 0) > 0, `"${q}" starts the visa on Form I-129, filled from the records`, r && [r.kind, app?.official, r.filled, r.open]);
+  }
+  const v = typedStart("I want an H-1B visa", w, TODAY)!, va = v.ws.apps.find(a => a.id === v.apps[0])!;
+  ok(["p1_7", "p1_8", "p3_5c", "p3_5d"].every(id => BY_HAND.test(va.fields.find(f => f.id === id)?.value ?? "")), "identity numbers are still By hand");
+  ok(va.fields.some(f => f.confirm), "what nobody said (outside the US, a new petition) is marked to confirm, not assumed silently");
+  for (const q of ["Can I get an H-1B?", "I want an H-1B for my wife", "get an H-1B and an L-1", "H-1B", "how long does an H-1B take", "I want to transfer my H-1B", "I want an H-1B but my degree is foreign", "renew my H-1B", "I want an H-1B visa\nfor Li Wei", "I need an H-1B visa for our new engineer who will join the San Jose store next spring if the lottery goes well",
+    "register our trademark", "I want a visa", "I want an E-2 visa", "我的 H-1B 多久能办好"])
+    ok(typedStart(q, w, TODAY) === null, `"${q.slice(0, 50)}" is left to Odelia`, typedStart(q, w, TODAY)?.kind);
+  // a renewal that names exactly one licence the workspace can renew
+  const base = w.apps.find(a => a.fields.some(f => !isBlank(f.value)))!;
+  const soon = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
+  const w2: Workspace = { ...w, apps: w.apps.map(a => (a.id === base.id ? { ...a, status: "approved" as const } : a)), deadlines: [...w.deadlines, { id: "dl-test", date: soon, kind: "renewal", app: base.id, title: base.name }] };
+  const rn = typedStart(`renew my ${base.name.en}`, w2, TODAY), made = rn && rn.ws.apps.find(a => a.id === rn.apps[0]);
+  ok(rn?.kind === "renew" && made?.renewalOf === base.id, "a renewal that names one licence starts it, with last time's answers", rn && [rn.kind, made?.renewalOf]);
+  ok(typedStart("renew my licenses", w2, TODAY) === null && typedStart(`renew my ${base.name.en}`, w, TODAY) === null, "a renewal that names none, or one that isn't due, is left to Odelia");
+  ok(typedStart(`should I renew my ${base.name.en}`, w2, TODAY) === null, "and a question about it is hers too");
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

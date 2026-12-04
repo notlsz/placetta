@@ -234,3 +234,29 @@ export function startRenewals(w: Workspace, ids: string[], today: string): { ws:
 }
 
 export const startId = () => uid("s");
+
+/** A typed request that says exactly what a pick on Home says takes the same path: the application is made here, with
+ *  no model call. Production, 2026-12-04: a task's first words arrived at 13.8 seconds, because the first model round
+ *  is tool calls; the same pick on Home is instant. Only the plainest requests qualify: one line that names a US work
+ *  visa by its type, or a renewal of exactly one licence the workspace can renew. A question, a condition, a second
+ *  request, or anything the sheet would have asked about goes to Odelia (null), so accuracy never rides on a guess. */
+export type TypedStart = { kind: "visa" | "renew"; ws: Workspace; apps: string[]; filled?: number; open?: number; documents?: number };
+const TYPED_NUANCE = /[?？]|\b(if|but|why|how|what|which|when|who|can|could|should|would|cost|costs|fee|fees|long|eligib\w*|denied|refus\w*|transfer\w*|exten\w*|change of status|already|spouse|wife|husband|child\w*|family|dependents?|and|then|also|instead|not|don't|cancel|stop|status|green card)\b|如果|但是|为什么|為什麼|怎么|怎麼|多少|多久|能不能|可以吗|可以嗎|已经|已經|转|轉|延期|配偶|孩子|取消|进度|進度|和|以及/i;
+const TYPED_WANT = /\b(i|we)\s+(want|need|would like)\b|\b(get|apply for|start|file|prepare|sponsor|renew)\b|我要|我想|想要|需要|申请|申請|办理|辦理|续期|續期|续办|續辦/i;
+export function typedStart(text: string, w: Workspace, today: string): TypedStart | null {
+  const q = (text ?? "").trim();
+  if (!q || q.length > 90 || /\n/.test(q) || TYPED_NUANCE.test(q) || !TYPED_WANT.test(q)) return null;
+  const renew = /\brenew\w*\b|续期|續期|续办|續辦/i.test(q);
+  const route = /\bh-?\s?1\s?b\b/i.test(q) ? "us-h1b" : /\bl-?\s?1[ab]?\b/i.test(q) ? "us-l1" : /\bo-?\s?1[ab]?\b/i.test(q) ? "us-o1" : "";
+  if (route && !renew && !/trademark|商标|商標/i.test(q)) {
+    const r = startVisa(w, { country: "US", route, where: "abroad", today });
+    return r ? { kind: "visa", ws: r.ws, apps: [r.app], filled: r.filled, open: r.open, documents: r.documents } : null;
+  }
+  if (renew && !route) {
+    const low = q.toLowerCase(), named = renewable(w, today).filter(x => [x.name.en, x.name.zh].some(n => !!n && n.length > 3 && low.includes(n.toLowerCase())));
+    if (named.length !== 1) return null;
+    const r = startRenewals(w, [named[0].id], today);
+    return r.apps.length === 1 ? { kind: "renew", ws: r.ws, apps: r.apps } : null;
+  }
+  return null;
+}
