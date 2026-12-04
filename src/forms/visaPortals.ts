@@ -101,6 +101,8 @@ const ROWS: Row[] = [
     portal: "https://evisa.immigration.gov.ag/agEvisa-app/", info: "https://immigration.gov.ag/visa-services/", plain: ["Antigua and Barbuda's electronic visa.", "安提瓜和巴布达电子签证。"], business: true },
   { route: "sz-evisa", where: "SZ", cur: "SZL", form: "Eswatini eVisa", title: ["Eswatini eVisa application", "斯威士兰电子签证申请"], agency: ["Ministry of Home Affairs, Eswatini", "斯威士兰内政部"],
     portal: "https://evisa.gov.sz/", info: "https://evisa.gov.sz/", plain: ["Eswatini's online visa.", "斯威士兰在线签证。"], business: true },
+  { route: "lr-voa", where: "LR", cur: "LRD", form: "Liberia Visa on Arrival (online)", title: ["Liberia Visa on Arrival application", "利比里亚落地签证申请"], agency: ["Liberia Immigration Service", "利比里亚移民局"],
+    portal: "https://visaonarrival.lis.gov.lr/", info: "https://visaonarrival.lis.gov.lr/", plain: ["Liberia's online visa on arrival, for travellers from countries with no Liberian embassy.", "利比里亚在线落地签证，适用于没有利比里亚使馆国家的旅客。"], business: true },
 ];
 
 /** The route a portal form applies for, by route id. */
