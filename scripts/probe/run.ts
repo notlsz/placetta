@@ -538,6 +538,16 @@ async function ownForm(): Promise<Result> {
     const res = await ask(owner, ws, "Fill in irs-ss4.pdf in Documents: line 1, the legal name, is Probe Fill Tea LLC; line 2, the trade name, is Probe Fill Tea; line 4a, the mailing address, is 136-20 Roosevelt Ave; line 4b is Flushing, NY 11354. Leave every other line blank.", "en", 9);
     r.run = res.run?.id; r.reply = replyText(res.run).slice(0, 400); r.cost = Number(res.run?.cost_usd ?? 0);
     if (!ok("the run finished", res.run?.status === "done", res.error ?? res.run?.error ?? res.run?.status)) return r;
+    // what the list gave Odelia, and the model calls that read the labels (the run's own record, read before cleanup)
+    const rec = await one<{ state: { messages?: { content: unknown }[] } | null; trace: { k: string; n: string; ms: number; model?: string; out?: number; ok?: boolean }[] | null }>(`select state, trace from public.agent_runs where id = ${lit(res.run!.id)}`);
+    let listed: { label: string; box?: string }[] = [];
+    for (const m of rec?.state?.messages ?? []) for (const b of Array.isArray(m.content) ? (m.content as { type?: string; content?: unknown }[]) : []) {
+      if (b.type !== "tool_result") continue;
+      try { const o = JSON.parse(String(b.content)); if (Array.isArray(o.to_fill) && o.document === name) listed = o.to_fill; } catch { /* not this one */ }
+    }
+    const named = listed.filter((x) => !/^(?:[a-z]{1,2}\d+_\d+|\d+)$/i.test(x.label));
+    const reads = (rec?.trace ?? []).filter((t) => t.k === "model" && t.n === "extract").map((t) => `${t.model ?? "?"} ${t.ok === false ? "failed" : "ok"} ${t.out ?? "?"} out ${Math.round(t.ms / 1000)}s`);
+    ok("the boxes' labels were read off the page", named.length >= 20, { named: named.length, of: listed.length, first: listed.slice(0, 6).map((x) => x.label), reads });
     const w = await load(ws);
     // the newest filled copy is the one the person gets; more than one means the first was wrong and Odelia redid it
     const copies = w.docs.filter((d) => /^irs-ss4 \(filled/.test(d.name) && d.path).sort((a, b) => b.at.localeCompare(a.at));
