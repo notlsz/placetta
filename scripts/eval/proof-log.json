@@ -22030,5 +22030,75 @@
   "found": true,
   "sha256": "078e84cee5c7c1ba",
   "context": "épublique du bénin les coût des visas lorsque vous faites la demande vous même: e-visa-30 jours - entrée simple: 50 euro e-visa-30 jours - entrée multiple: 75 euro e-visa-90 jours - entrée multiple: 1"
+ },
+ {
+  "id": "visa:dm-visa-free",
+  "read": "https://dominica.gov.dm/services/passports-and-travel-documents-non-nationals/do-i-need-a-visa-to-enter-into-dominica",
+  "quote": "Persons from the following countries wishing to enter into the Commonwealth of Dominica for a period not exceeding three months",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8c77b444b000e57a",
+  "context": "gary latvia lithuania poland romania slovakia slovenia united states of america persons from the following countries wishing to enter into the commonwealth of dominica for a period not exceeding three months: argentina belgium costa rica denmark france germany greece ireland israel ital"
+ },
+ {
+  "id": "visa:dm-visa-free:more1",
+  "read": "https://dominica.gov.dm/services/passports-and-travel-documents-non-nationals/do-i-need-a-visa-to-enter-into-dominica",
+  "quote": "Norway People's Republic of China Portugal South Korea",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8c77b444b000e57a",
+  "context": "italy japan luxembourg malta mexico netherlands (including netherland antilles) norway people's republic of china portugal south korea spain suriname sweden united kingdom venezuela any in-transit passenger or bona"
+ },
+ {
+  "id": "visa:dm-visa-free:more2",
+  "read": "https://dominica.gov.dm/services/passports-and-travel-documents-non-nationals/do-i-need-a-visa-to-enter-into-dominica",
+  "quote": "Countries in the Commonwealth of Nations ( Member States of the Commonwealth ) CARICOM member states",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8c77b444b000e57a",
+  "context": " enter into the commonwealth of dominica for a period not exceeding six months: countries in the commonwealth of nations ( member states of the commonwealth) caricom member states austria bulgaria cyprus czech republic estonia finland hungary latvia lithuania"
+ },
+ {
+  "id": "visa:dm-visa-free:more3",
+  "read": "https://dominica.gov.dm/services/passports-and-travel-documents-non-nationals/do-i-need-a-visa-to-enter-into-dominica",
+  "quote": "Any in-transit passenger or bona fide tourist who is in possession of a return ticket and satisfies the Immigration Officer that he/she does not intend to remain in the State for a period exceeding twenty-one days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8c77b444b000e57a",
+  "context": "ic of china portugal south korea spain suriname sweden united kingdom venezuela any in-transit passenger or bona fide tourist who is in possession of a return ticket and satisfies the immigration officer that he/she does not intend to remain in the state for a period exceeding twenty-one days. passengers on tourist vessels. for more information, contact: labour division 2"
+ },
+ {
+  "id": "visa:gy-visitor-visa",
+  "read": "https://eservices.iss.gov.gy/visitor-visa",
+  "quote": "Before filling out this application, gather and be prepared to upload a scanned version of the following documents to facilitate the smooth processing of your Visa Application",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f27d6198c5c9b20b",
+  "context": "t for student contact my account log out switch to desk apps login visitor visa before filling out this application, gather and be prepared to upload a scanned version of the following documents to facilitate the smooth processing of your visa application: passport biodata page (mandatory) passport photo of applicant (mandatory) cert"
+ },
+ {
+  "id": "visa:gy-visitor-visa:more1",
+  "read": "https://eservices.iss.gov.gy/visitor-visa",
+  "quote": "Letter requesting visa on arrival (mandatory)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f27d6198c5c9b20b",
+  "context": ") passport photo of applicant (mandatory) certificate of character sponsor's id letter requesting visa on arrival (mandatory) marriage certificate children birth certificate medical report bank statement s"
+ },
+ {
+  "id": "visa:gy-visitor-visa:more2",
+  "read": "https://eservices.iss.gov.gy/",
+  "quote": "© Immigration Support Services | Ministry of Home Affairs",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "bf951669a014a3a6",
+  "context": "r a landing permit new → contact us have questions? reach out to us! contact us © immigration support services | ministry of home affairs ndma -->"
  }
 ]
