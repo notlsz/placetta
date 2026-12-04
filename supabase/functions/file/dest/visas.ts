@@ -87,4 +87,10 @@ export const VISA_DEST: Record<string, Dest> = {
   // Interior's own portal)
   "visa-ss-evisa": { ...base, portal: "evisa.gov.ss", alsoOn: ["www.evisa.gov.ss"], portalUrl: "https://evisa.gov.ss/", account: "individual",
     source: "https://evisa.gov.ss/" },
+  // the Immigration Division's site links its eVisa login on immigration.sig.gov.sb
+  "visa-sb-visitor": { ...base, portal: "immigration.sig.gov.sb", portalUrl: "https://immigration.sig.gov.sb/evisa/account/login", account: "individual",
+    source: "https://immigration.gov.sb/visiting/" },
+  // "Formulaire en ligne ... Paiement des frais ... Certificat" (the Commissariat's own visa page)
+  "visa-bi-entry-visa": { ...base, portal: "migration.gov.bi", alsoOn: ["www.migration.gov.bi"], portalUrl: "https://migration.gov.bi/Apply/step1/2", account: "unknown",
+    source: "https://migration.gov.bi/Services" },
 };

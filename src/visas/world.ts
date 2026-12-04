@@ -56,6 +56,8 @@ const TL_TOURIST = "https://migracao.gov.tl/wp/tourist-visa/";
 const SS_EVISA = "https://evisa.gov.ss/";
 const BZ_WHO = "https://immigration.gov.bz/visa/visa-who-qualify/", BZ_FEES = "https://immigration.gov.bz/visa/visa-fees/";
 const CV_EASE = "https://www.ease.gov.cv/";
+const SB_VISIT = "https://immigration.gov.sb/visiting/";
+const BI_VISA = "https://migration.gov.bi/Services";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -504,6 +506,20 @@ export const WORLD_VISAS: VisaRoute[] = [
     agency: ["Government of Cabo Verde (EASE, the travellers' pre-registration)", "佛得角政府（EASE 旅客预登记）"], url: CV_EASE,
     proof: { quote: "As of January 1, 2026, nationals of the following countries ( see list ) will be required to obtain an entry visa for the national territory and for transit or airport stopovers prior to their arrival in Cabo Verde", read: CV_EASE },
     more: [more("Pre-registration is online.", "在线预登记。", "Travellers Pre-registration", CV_EASE)] }),
+  visit({ id: "sb-visitor", country: "SB", short: "Visitor (tourist) entry permit, 3 months", name: ["Solomon Islands visitor entry permit", "所罗门群岛访客入境许可"],
+    who: ["A visitor or tourist, applying online on the Immigration Division's eVisa system where their nationality needs it.", "访客或游客；所持国籍需要签证者通过移民局电子签证系统在线申请。"],
+    employer: ["Single entry, a stay of up to three months; the visa is valid three months.", "单次入境，最长停留三个月；签证有效期三个月。"],
+    agency: ["Immigration Division, Solomon Islands", "所罗门群岛移民局"], url: SB_VISIT,
+    proof: { quote: "Visitor Tourist Entry permit for 3 months stay, visa valid for 3 months.", read: SB_VISIT },
+    more: [more("Single entry.", "单次入境。", "3 months (single entry) – visa valid for 3 months.", SB_VISIT)] }),
+  visit({ id: "bi-entry-visa", country: "BI", short: "Entry visa (online, 1 to 3 months)", name: ["Burundi entry visa, applied for online", "布隆迪入境签证（在线申请）"],
+    who: ["A traveller to Burundi. EAC and CEPGL citizens get theirs free; others apply online.", "前往布隆迪的旅客。东非共同体（EAC）和大湖国家经济共同体（CEPGL）公民免费；其他人在线申请。"],
+    employer: ["Fill in the form, pay online, then show the emailed application certificate at the point of entry. Multiple entry, US$90 a month for one to three months.", "在线填表并付费，入境时出示电邮收到的签证申请证明。多次入境，每月 90 美元，一至三个月。"],
+    agency: ["Commissariat Général des Migrations, Burundi National Police", "布隆迪国家警察移民总署"], url: BI_VISA,
+    proof: { quote: "À votre arrivée au CGM, vous présenterez votre certificat de demande de visa au point d'entrée.", read: BI_VISA },
+    fee: { amount: 90, currency: "USD", note: B("A month; US$180 for two, US$270 for three.", "每月；两个月 180 美元，三个月 270 美元。"), proof: { quote: "Tarif: 90 USD pour 1 mois Tarif: 180 USD pour 2 mois Tarif: 270 USD pour 3 mois", read: BI_VISA } },
+    more: [more("The form is online.", "在线填表。", "Remplir le formulaire de demande de visa de séjour en fournissant toutes les informations requises.", BI_VISA),
+      more("The fee is paid online.", "在线付费。", "Effectuez le paiement en ligne des frais de visa.", BI_VISA)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
