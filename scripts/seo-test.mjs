@@ -344,7 +344,7 @@ group("the landing wears the Harvey layer: near-black ink, the proof in equal ce
     check(`${f}: the customers open with the figure the PROOF switchboard substantiates, behind its flag`, /<p class="pf-big" data-flag="stats31000" data-i18n="price\.proof">/.test(h));
   }
   check("the figure is hidden when its flag is off", /querySelectorAll\("#case \.pf-big\[data-flag\]"\)\.forEach\(e => \{ e\.hidden = !PROOF\[e\.dataset\.flag\]/.test(read("site/landing.js")));
-  check("the product stands on the dark stage right under the hero", /main>#how\.sps\{padding:14px 0[^}]*background:#0F0E0D!important/.test(l14));
+  check("the product rises out of the hero's lower edge, so it starts inside the first screen", /\.hero\.l10\{padding-bottom:150px!important\}/.test(l14) && /main>#how\.sps\{margin-top:-130px!important/.test(l14));
   for (const f of ["site/index.html", "site/zh.html"]) {
     const h = read(f), shots = [...h.matchAll(/<img class="ft-(en|zh)" src="(img\/feat\/[a-z]+-(en|zh)\.webp)"/g)];
     check(`${f}: four real product screens, each in English and Chinese, every file on disk`, h.includes('id="does"') && shots.length === 8 && shots.every(m => m[1] === m[3] && existsSync("site/" + m[2])), shots.length);
@@ -356,15 +356,18 @@ group("the landing wears the Harvey layer: near-black ink, the proof in equal ce
 // shit especially the blank bento containers", "stop using too many bentos, only bare minimum", and of the copy:
 // "sell the dream to the buyer". One dark ground from top to bottom, a container only where it holds something, the
 // product window full from its first paint, and a headline about where the brand ends up.
-group("the landing is Grok Bot's: one dark ground, no blank box, and the hero sells the dream", () => {
-  const css = read("site/landing.css"), js = read("site/landing.js"), at = css.indexOf("land15 (2026-12-03)"), layer = css.slice(at);
-  check("the layer is the last one in the stylesheet", at > css.indexOf("land14 (2026-12-04)") && layer.length > 2500);
-  check("one ground: the page, every section and the footer are the same near-black, with white words", /html\.hv\{[^}]*--bg:#131211;[^}]*--ink:#FFFFFF;/.test(layer) && /html\.hv body main>section,html\.hv body footer\{background:#131211!important/.test(layer));
-  const white = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /background:(#fff|#FFF|#FFFFFF|#FAFAF9|#F2F1EF)!important/.test(m[2]) && !/btn|sp-cmp i|starter/.test(m[1])).map(m => m[1].trim().slice(0, 60));
-  check("no white card is put back on the dark ground", !white.length, white.join(" | "));
+// Dec 4, 00:13, the founder: "dont make it dark make it white. use the old one". The ground is white again; the dark
+// ground this group used to hold is gone, and it now fails if one comes back. No blank box and the dream stay.
+group("the landing stands on white: no dark ground, no blank box, and the hero sells the dream", () => {
+  const css = read("site/landing.css"), js = read("site/landing.js"), at = css.indexOf("land15 (2026-12-03"), layer = css.slice(at);
+  const end = css.indexOf("land16 (2026-12-04)"); const l15 = css.slice(at, end > at ? end : undefined);
+  check("the layer follows land14", at > css.indexOf("land14 (2026-12-04)") && l15.length > 1500);
+  check("the ground is white: the page takes the light tokens and nothing after land14 sets a dark scheme", /html\.hv body\{background:var\(--bg\);color:var\(--ink\)\}/.test(l15) && !/color-scheme:dark|--bg:#1[0-9A-F]{5}|main>section,html\.hv body footer\{background:#1/i.test(layer));
+  const dark = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /background:(#0F0E0D|#131211|#181716|#1A1917|#201F1D)!important/i.test(m[2]) && !/pt97c|button|\.btn|hero/.test(m[1])).map(m => m[1].trim().slice(0, 60));
+  check("the only dark containers are the hero and a partner's card", !dark.length, dark.join(" | "));
   const drawn = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /border(-top|-bottom)?:1px solid|box-shadow:[^;]*inset 0 0 0 1px|box-shadow:0 1px 0/.test(m[2])).map(m => m[1].trim().slice(0, 60));
   check("the layer draws no rule", !drawn.length, drawn.join(" | "));
-  check("a customer and a source stand on the ground with no card; the window, a ready plan and a partner are the containers", /#case figure\.tq97,html\.hv body #case figure\.ck97\{background:#181716!important;box-shadow:none!important;border:0!important/.test(layer) && /\.sp-win\{background:#181716!important/.test(layer) && /\.pt97c \.pt97l\{min-height:0!important/.test(layer));
+  check("a customer and a source stand on the ground with no card; the window, a ready plan and a partner are the containers", /#case figure\.tq97,html\.hv body #case figure\.ck97\{background:#fff!important;box-shadow:none!important;border:0!important/.test(layer) && /\.sp-win\{background:#fff!important/.test(layer) && /\.pt97c \.pt97l\{min-height:0!important/.test(layer));
   const paint = js.slice(js.indexOf("function paintApp(){"), js.indexOf("function vLoop("));
   check("the product window is never blank: the question is asked and every license is on it from the first paint", /const n = ask\.length;/.test(paint) && /card\.classList\.add\("asked", "go"\)/.test(paint) && /row\.classList\.remove\("pre"\)/.test(paint) && !/classList\.toggle\("typing"/.test(paint));
   for (const [f, h1, close] of [["site/index.html", "Your brand, open<br><em>in every city you dream of.</em>", "Your next city is waiting."], ["site/zh.html", "把品牌开到<br><em>您想去的每一座城市。</em>", "下一座城市在等您。"]]) {

@@ -4744,59 +4744,50 @@ html.hv body #does .ft-note{margin-top:16px;color:var(--muted)}
   html.hv body #does .ft-c:first-child .ft-s img{margin-left:-28%}
 }
 
-/* ======================= land15 (2026-12-03): Grok Bot's page. One dark ground, no blank box =======================
-   The founder: "make landing page look exceptional like grokbot.com ours look shit especially the blank bento
-   containers", and "stop using too many bentos. Only bare minimum".
-   What Grok Bot's page does (grok.com/product/bot, read 2026-12-03): one warm near-black ground from the first
-   screen to the last, white words, and every container is full of the product doing finished work. It has no empty
-   box, and where there is nothing to show there is no box at all.
-   So: the page is one dark ground (their #131211); the bands that alternated light and dark are gone; a container
-   stays only where it holds something (the product window, a ready plan, a customer's number), on their #181716 with
-   no border; everything else is words on the ground. The product window is filled from its first paint
-   (site/landing.js, land15). Kept, as always: the hero video, the brand marquee, the partners. No rule is drawn.
-   Scoped to html.hv, after land14 (the product inside the first screen), whose layout it keeps. */
-html.hv{
-  --bg:#131211; --card:#181716; --offbg:#131211; --chip:#201F1D; --line:#2B2927;
-  --ink:#FFFFFF; --ink2:#B9B6AF; --muted:#8C8982; --faint:#6B6862;
-  --soft:rgba(255,255,255,.06); --bd:rgba(255,255,255,.08);
-  --gs:#B9B6AF; --gs-d:#E9E7E3; --gs-ink:#E9E7E3; --gs-l:#2B2927; --gs-ll:#201F1D;
-  --hv-dark:#131211;
-  color-scheme:dark;
-}
-html.hv body{background:#131211;color:#fff}
-html.hv body main>section,html.hv body footer{background:#131211!important;color:#fff}
-html.hv body .hwrap:has(.hdr.light){background:rgba(19,18,17,.86)}
-html.hv body #hdr.light .logo,html.hv body #hdr.light nav a,html.hv body #hdr.light .lgt,html.hv body #hdr.light .lgt button,html.hv body #hdr.light .login,html.hv body #hdr.light .mnb,html.hv body #hdr.light .wm-en,html.hv body #hdr.light .wm-zh,html.hv body #hdr.light .seal{color:#fff!important}
-html.hv body #hdr.light .btn.b-white{background:#fff!important;color:#131211!important}
-html.hv body #hdr.light .login:hover{background:rgba(255,255,255,.1)!important}
-/* the product window sits on the ground like Grok's: dark, its panels one step lighter, full from the first paint */
-html.hv body .sp-win{background:#181716!important;box-shadow:none!important;border:0!important;border-radius:28px!important}
-html.hv body .sp-win .sp-app{background:none!important}
-html.hv body .sp-win .sp-ask{background:#2B2927!important;color:#fff!important}
-html.hv body .sp-win .sp-plan,html.hv body .sp-win .sp-pk,html.hv body .sp-win .sp-cmp{background:#201F1D!important;box-shadow:none!important;border:0!important}
-html.hv body .sp-win .sp-logo{background:#201F1D!important}
-html.hv body .sp-win .sp-cmp i{background:#fff!important;color:#131211!important}
+/* ======================= land15 (2026-12-03, relit 2026-12-04): no blank box, on the white ground =======================
+   This layer was Grok Bot's one dark ground (the founder, Dec 3: "make landing page look exceptional like grokbot.com
+   ours look shit especially the blank bento containers", "stop using too many bentos. Only bare minimum").
+   Dec 4, 00:13, the founder: "dont make it dark make it white. use the old one and make old one 9.5 like harvey and
+   abridge". So the ground is land13's warm white again, from under the hero to the footer, and nothing here sets a
+   dark ground. What this layer still holds, from that day: a container stays only where it holds something (the
+   product window, a ready plan, a customer's number, a partner), none of them is ever blank (site/landing.js fills
+   the window from its first paint), and no rule is drawn. Kept, as always: the hero video, the brand marquee, the
+   partners. Scoped to html.hv, after land14, whose first screen it keeps: the product starts inside it. */
+html.hv body{background:var(--bg);color:var(--ink)}
+/* the hero is the only dark thing on the page: the video under one even shade. The product window rises out of its
+   lower edge, so the product is inside the first screen and stands on white for the rest of its height. */
+html.hv body .hero.l10::after{background:rgba(15,14,13,.5)!important}
+html.hv body .hero.l10{padding-bottom:150px!important}
+html.hv body:has(.hero.l10) main>#how.sps{margin-top:-130px!important;padding:0 0 clamp(48px,6vw,80px)!important;background:none!important;position:relative;z-index:2}
 html.hv body .sp-stage{background:none!important;padding-block:0!important}
-/* a container only where it holds something, on Grok's #181716, never a white card on the dark ground */
-html.hv body #case figure.tq97,html.hv body #case figure.ck97{background:#181716!important;box-shadow:none!important;border:0!important;border-radius:20px!important}
-html.hv body #ready .rd-c i>span{background:#2B2927!important;color:#fff!important}
-html.hv body #ready .rd-c{background:#181716!important;border-radius:20px!important}
-html.hv body #pricing .btn.b-ink{background:#fff!important;color:#131211!important}
-html.hv body form.starter input{color:#131211!important}
-html.hv body .sp-win .sp-logo{background:#F2EDE4!important}
-/* a status reads on the dark window: the greens and the blue are their light tones */
-html.hv body .sp-win .sp-sx.d,html.hv body .sp-win .sp-ok,html.hv body .sp-win .sp-ok span{color:#9AD7A0!important}
-html.hv body .sp-win .sp-st svg,html.hv body .sp-win .sp-steps svg{color:#9AD7A0!important;stroke:#9AD7A0}
-/* a customer's mark is drawn in the ground's own white, like the brands on the hero */
-html.hv body #case .tq97 img.tq97l{filter:brightness(0) invert(1)!important;opacity:.92!important}
-/* less air between the hero and the product, and after it: the window is the page's second screen, not an island */
-html.hv body #how.sps{padding-top:72px!important;padding-bottom:40px!important}
-html.hv body #how .sp-note{margin-top:20px!important}
-
-/* a partner's card holds its mark, one line and its link, with no empty band between the mark and the words */
-html.hv body .pt97c{background:#181716!important;border-radius:20px!important;min-height:0!important}
+html.hv body .sp-win{background:#fff!important;border:0!important;border-radius:16px!important;box-shadow:0 30px 70px -30px rgba(15,14,13,.38),0 2px 12px rgba(15,14,13,.06)!important}
+html.hv body #how.sps .sp-note{margin-top:20px!important;color:var(--muted)!important}
+/* the bands that land13 set dark are the page's own white; the close stands on the tint */
+html.hv body #commitments,html.hv body #partners,html.hv body .ctas,html.hv body footer,html.hv body .lrow{
+  --ink:#0F0E0D; --ink2:#56534D; --muted:#8C8982; --faint:#B5B2AB; --line:#E4E2DD; --card:#F2F1EF; --chip:#F2F1EF;
+  --soft:rgba(15,14,13,.05); --gs:#706D66; --gs-ink:#33312C; --gs-d:#33312C; --bd:rgba(15,14,13,.08);
+  background:var(--bg)!important;color:var(--ink)!important}
+html.hv body .ctas.ctas.ctas{background:var(--card)!important}
+html.hv body .ctas .starter{background:#fff!important}
+html.hv body .ctas .starter button{background:#0F0E0D!important;color:#fff!important}
+html.hv body .ctas .btn.b-out{background:#fff!important;color:var(--ink)!important}
+html.hv body .ctas .btn.b-out:hover{background:var(--gs-l)!important}
+html.hv body footer .fwm p{color:rgba(15,14,13,.05)!important;-webkit-text-fill-color:rgba(15,14,13,.05)!important}
+html.hv body footer #lBtn{background:var(--card)!important}
+/* a container only where it holds something: a customer's number and a source on white cells over the tint band,
+   a ready plan on the tint, never an empty box */
+html.hv body #case figure.tq97,html.hv body #case figure.ck97{background:#fff!important;box-shadow:none!important;border:0!important;border-radius:16px!important}
+html.hv body #ready .rd-c{border-radius:16px!important}
+/* a partner's card is the one dark container on the page, as Harvey sets its two: it holds the mark, one line and
+   its link, with no empty band between the mark and the words */
+html.hv body #partners .pt97c{--ink:#FAFAF9;--ink2:#A8A49C;--muted:#8C8982;background:#0F0E0D!important;color:#FAFAF9!important;border-radius:16px!important;min-height:0!important}
 html.hv body .pt97c .pt97l{min-height:0!important;height:auto!important;margin:0 0 28px!important}
 html.hv body .pt97c h3{margin-top:0!important}
+@media (max-width:767px){
+  html.hv body .hero.l10::after{background:rgba(15,14,13,.6)!important}
+  html.hv body .hero.l10{padding-bottom:96px!important}
+  html.hv body:has(.hero.l10) main>#how.sps{margin-top:-78px!important}
+}
 
 /* ======================= land16 (2026-12-04): proof, security, restraint and finish, measured against Harvey and Abridge =======================
    The founder: "make trust and security 9.5, customer proof a 9.5, restraint 9.5, visual craft 9.5".

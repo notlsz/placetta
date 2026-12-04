@@ -1811,3 +1811,22 @@ something before searching the repository for it. For the copy, I added keys wit
 - A claim shown on the landing carries its flag (`data-flag`) and is hidden when the flag is off. Nothing is claimed
   that the switchboard does not already substantiate.
 - Before adding a copy key, search the dictionary for it. A key that exists is reused or left alone, never redefined.
+
+## 2026-12-04: the landing's ground went light, dark and light again in three hours, from two sessions
+
+**What happened.** The founder gave two sessions two references for the same page the same evening: here, Harvey and
+Abridge (a warm white page); in another session, Grok Bot (one dark ground). Each session rebuilt the ground on its
+own reference and pushed. At 00:13 he wrote here: "dont make it dark make it white. use the old one". The dark
+layer (land15) is relit in place: the ground is land13's white again, and what that layer was right about stays
+(no blank box, a container only where it holds something, the dream headline).
+
+**Why.** Neither session read the other's commit before building, and each layer was written as "the last one in
+the stylesheet", so the page's look depended on which session pushed last.
+
+**Rules.**
+- Before changing the landing's ground, palette or hero, read the last day of commits to `site/landing.css` and say
+  in the commit which founder sentence, with its time, the change follows. The latest sentence wins.
+- A reversed decision is reversed in the layer that made it, not by a new layer on top: land15 was edited in place
+  and its test group rewritten, so the stylesheet has one answer to "what colour is the ground".
+- `npm run test:seo` now fails if a dark ground comes back after land14 (a dark colour scheme, a near-black `--bg`,
+  or a near-black background on anything but the hero, a button or a partner's card).
