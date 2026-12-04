@@ -168,3 +168,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Every dropdown is Placetta's own picker (src/Picker.tsx), not the operating system's menu: the house menu in glass,
   a check on the chosen row, a search line when there are more than 8 choices, a sheet on a phone. fit-check:
   visa-travel, picker-open; a list inside the picker's phone sheet is the sheet's, like ⌘K's.
+- 2026-12-03: visas where Chinese travellers and companies go. Thirteen countries gained a visitor route read on their
+  own government's page (`src/visas/world.ts`): visa-free for Chinese ordinary passports in Thailand, Malaysia,
+  Uzbekistan, Serbia, Georgia, Belarus, Qatar and Türkiye (`only` CN), visa-free with an ETA in Sri Lanka, and the
+  e-VOA, e-Visa or visa on arrival in Indonesia, Vietnam, Cambodia and the Maldives. Visitor routes verified: 43 to 56.
+  Each sentence was found by proof-read's own reader before it went in. Two things the checks caught: "Georgia" alone
+  is the US state here, so the lessons property now asks for "the country of Georgia"; and Russia's route was dropped
+  because kremlin.ru answers only over http from here (docs/VISAS.md lists what was read and not added, and why).

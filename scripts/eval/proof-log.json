@@ -18162,5 +18162,225 @@
   "found": true,
   "sha256": "4df7e383d56ea765",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "visa:th-cn-visa-free",
+  "read": "https://hochiminh.thaiembassy.org/th/content/agreement-between-the-government-of-the-kingdom-of",
+  "quote": "From 1 March 2024, holders of passports for public affairs or ordinary passports of the People's Republic of China will be exempted from visa requirement for entry into, exit from, or transit through the Kingdom of Thailand for each single stay not exceeding thirty (30) days",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "fd0f36b9589843c3",
+  "context": "วันที่นำเข้าข้อมูล 27 ก.พ. 2567 วันที่ปรับปรุงข้อมูล 27 ก.พ. 2567 | 10,642 view from 1 march 2024, holders of passports for public affairs or ordinary passports of the people's republic of china will be exempted from visa requirement for entry into, exit from, or transit through the kingdom of thailand for each single stay not exceeding thirty (30) days and for a cumulative period of stays not exceeding ninety (90) days in any one "
+ },
+ {
+  "id": "visa:my-cn-visa-free",
+  "read": "https://www.imi.gov.my/wp-content/uploads/2022/01/21OKT_FAQs-MYS-CHINA_LULUS.pdf",
+  "quote": "Effective from 17 July 2025, eligible Chinese citizens no longer need a visa to enter Malaysia for certain purposes.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "fe89309627e0873b",
+  "context": "s, and supporting broader economic and trade engagement between both countries. effective from 17 july 2025, eligible chinese citizens no longer need a visa to enter malaysia for certain purposes. it also enhances and strengthens immigration control by introducing a defined c"
+ },
+ {
+  "id": "visa:my-cn-visa-free:more1",
+  "read": "https://www.imi.gov.my/wp-content/uploads/2022/01/21OKT_FAQs-MYS-CHINA_LULUS.pdf",
+  "quote": "Holders of ordinary and public affairs passports of China, valid for at least 6 months.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "fe89309627e0873b",
+  "context": "le, and in what situations does the agreement apply? a: eligible individuals:  holders of ordinary and public affairs passports of china, valid for at least 6 months. visa-free entry is allowed for up to 30 days per entry for the following purpos"
+ },
+ {
+  "id": "visa:my-cn-visa-free:more2",
+  "read": "https://www.imi.gov.my/wp-content/uploads/2022/01/21OKT_FAQs-MYS-CHINA_LULUS.pdf",
+  "quote": "Maximum 30 days per entry. The duration of stay starts from the day of arrival and is not extendable.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "fe89309627e0873b",
+  "context": "ys period. q3: what is the allowed duration of visa-free stay in malaysia? a:  maximum 30 days per entry. the duration of stay starts from the day of arrival and is not extendable.  the cumulative period of stay shall not exceed 90 days within any 180 days pe"
+ },
+ {
+  "id": "visa:my-cn-visa-free:more3",
+  "read": "https://www.imi.gov.my/wp-content/uploads/2022/01/21OKT_FAQs-MYS-CHINA_LULUS.pdf",
+  "quote": "The cumulative period of stay shall not exceed 90 days within any 180 days period.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "fe89309627e0873b",
+  "context": "y. the duration of stay starts from the day of arrival and is not extendable.  the cumulative period of stay shall not exceed 90 days within any 180 days period. those who intend to stay for a longer period of more than 30 days or purposes s"
+ },
+ {
+  "id": "visa:id-visitor-voa",
+  "read": "https://evisa.imigrasi.go.id/front/info/evoa",
+  "quote": "Visitor Visa is a single-entry visa which is valid for 30 days stay in Indonesia with the purpose of Tourism, Government Visit, Business Meeting, Goods Purchasing, or Transit only.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "80766a62745a98dc",
+  "context": "run by the directorate general of immigration ministry of law and human rights. visitor visa is a single-entry visa which is valid for 30 days stay in indonesia with the purpose of tourism, government visit, business meeting, goods purchasing, or transit only. the validity period of visitor visa is different from the period of stay in ind"
+ },
+ {
+  "id": "visa:id-visitor-voa:more1",
+  "read": "https://evisa.imigrasi.go.id/front/info/evoa",
+  "quote": "Holders of passports of these following countries are eligible to apply for Visitor Visa: Albania Andorra Argentina Australia Austria Bahrain Belarus Belgium Bosnia Herzegovina Brazil Brunei Darussalam Bulgaria Cambodia Canada Chile China",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "80766a62745a98dc",
+  "context": "or a new visitor visa, visa on arrival at the airport, or other types of visas. holders of passports of these following countries are eligible to apply for visitor visa: albania andorra argentina australia austria bahrain belarus belgium bosnia herzegovina brazil brunei darussalam bulgaria cambodia canada chile china colombia croatia cyprus czech denmark ecuador egypt estonia finland france germ"
+ },
+ {
+  "id": "visa:vn-evisa",
+  "read": "https://evisa.xuatnhapcanh.gov.vn/en_US/web/guest/trang-chu-ttdt",
+  "quote": "Vietnam E-visa is valid for maximum of 90 days, single or multiple entry.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "7c0bfffa88d04817",
+  "context": "ssued to foreigners by vietnamese immigration department via electronic system. vietnam e-visa is valid for maximum of 90 days, single or multiple entry. outside vietnam foreigners who want to enter vietnam can personally apply for e"
+ },
+ {
+  "id": "visa:lk-visa-free",
+  "read": "https://www.eta.gov.lk/slvisa/",
+  "quote": "A free Visa regime is implemented for nationals of China, India, Indonesia, Russia, Thailand, Malaysia, and Japan",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "bc983af18dfba5c1",
+  "context": "09.27 00:00) china, india, indonesia, russia, thailand, malaysia, and japan 01. a free visa regime is implemented for nationals of china, india, indonesia, russia, thailand, malaysia, and japan with immediate effect. 02. nationals of the above-nominated countries possessin"
+ },
+ {
+  "id": "visa:lk-visa-free:more1",
+  "read": "https://www.eta.gov.lk/slvisa/",
+  "quote": "Above nominated nationals should apply for Electronic Travel Authorization (ETA) before arriving in Sri Lanka",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "bc983af18dfba5c1",
+  "context": "inary passports are eligible to enjoy a visa-free regime under this scheme. 03. above nominated nationals should apply for electronic travel authorization (eta) before arriving in sri lanka subject to granting/issuing free of charge. 04. under this scheme tourists can "
+ },
+ {
+  "id": "visa:uz-cn-visa-free",
+  "read": "https://lex.uz/en/docs/7526294",
+  "quote": "shall be exempted from visa requirement for entry into, exit from or transit through the territory of the other Contracting Party for each single stay not exceeding thirty (30) days and for a cumulative period of stay not exceeding ninety (90) days in any one hundred and eighty (180)-day-period.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "9f84c8631434215f",
+  "context": "ic of uzbekistan holding valid ordinary passports of the republic of uzbekistan shall be exempted from visa requirement for entry into, exit from or transit through the territory of the other contracting party for each single stay not exceeding thirty (30) days and for a cumulative period of stay not exceeding ninety (90) days in any one hundred and eighty (180)-day-period. suggestion to the document listen to audio get a link from a document element a"
+ },
+ {
+  "id": "visa:rs-cn-visa-free",
+  "read": "https://mfa.gov.rs/en/citizens/travel-serbia/visa-regime/kina",
+  "quote": "For holders of ordinary passports: No visas required for visits of up to 30 days",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "c7483079a12b977b",
+  "context": "n\") and ordinary business passports held by chinese citizens: no visas required for holders of ordinary passports: no visas required for visits of up to 30 days chinese citizens, holders of passports sar hong kong: no visas required for vis"
+ },
+ {
+  "id": "visa:rs-cn-visa-free:more1",
+  "read": "https://www.srbija.gov.rs/vest/en/120331/agreement-on-abolition-of-visas-between-serbia-china-in-force.php",
+  "quote": "citizens of Serbia and the People's Republic of China will be able to stay or transit the territory of the two countries up to 30 days from the date of first entry into the country",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "bb65316df2cb4aa0",
+  "context": " visas on ordinary passports entered into force yesterday. under the agreement, citizens of serbia and the people's republic of china will be able to stay or transit the territory of the two countries up to 30 days from the date of first entry into the country. share: media press service statements of ministries belgrade, 25 november 2026"
+ },
+ {
+  "id": "visa:ge-cn-visa-free",
+  "read": "https://mfa.gov.ge/en/news/425297-28-misidan-saqartvelosa-da-chinetis-sakhalkho-respublikas-shoris-uvizo-mimosvlis-shesakheb-shetankhm",
+  "quote": "Bilateral Visa Exemption Agreement for holders of ordinary passports between the Government of Georgia and the Government of the People's Republic of China will come into effect starting from 28 May 2024.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "57a4d89c1fe03dbe",
+  "context": "ent of georgia and the government of the people's republic of china 28 may 2024 bilateral visa exemption agreement for holders of ordinary passports between the government of georgia and the government of the people's republic of china will come into effect starting from 28 may 2024. under this agreement, georgian citizens can travel to china without a visa and "
+ },
+ {
+  "id": "visa:by-cn-visa-free",
+  "read": "https://mfa.gov.by/en/visa/freemove/general/",
+  "quote": "People's Republic of China (30 days but no longer than 90 days within one calendar year)",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "6d3b7b2c683b1344",
+  "context": "isiting the burial places) kyrgyzstan oman (up to 30 days) laos (up to 30 days) people's republic of china (30 days but no longer than 90 days within one calendar year) hong kong special administrative region of the people's republic of china – up "
+ },
+ {
+  "id": "visa:by-cn-visa-free:more1",
+  "read": "https://mfa.gov.by/en/press/news_mfa/e662c863fe6990d4.html",
+  "quote": "holders of common passports shall be exempted from visa requirements to enter into, exit from and transit through the territory of the state of the other party, provided that their uninterrupted stay on the territory of this state is not exceeding 30 days",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "1732daf38916aa1e",
+  "context": "n qingdao june 10, 2018 will enter into force. in accordance with the agreement holders of common passports shall be exempted from visa requirements to enter into, exit from and transit through the territory of the state of the other party, provided that their uninterrupted stay on the territory of this state is not exceeding 30 days, but no longer than 90 days within one calendar year. русская версия беларуская"
+ },
+ {
+  "id": "visa:qa-cn-visa-free",
+  "read": "https://mofa.gov.qa/en/qatar/latest-articles/latest-news/details/2018/12/26/visa-exemption-agreement-between-qatar-and-china-enters-into-force",
+  "quote": "the visa exemption agreement for the citizens of the State of Qatar and the People's Republic of China, entered into force on December 21, 2018",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "35985fa51a5734d3",
+  "context": "e department of consular affairs at the ministry of foreign affairs stated that the visa exemption agreement for the citizens of the state of qatar and the people's republic of china, entered into force on december 21, 2018. our mission adopt well-established policies that achieve the aspirations and i"
+ },
+ {
+  "id": "visa:tr-cn-visa-free",
+  "read": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa",
+  "quote": "Ordinary passport holder People’s Republic of China nationals are exempt from visa up to 90 days in any 180 day period as of 2 January 2026.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "c434f9bd53be1247",
+  "context": "exempted from visa for their travels up to 90 days. people's republic of china: ordinary passport holder people's republic of china nationals are exempt from visa up to 90 days in any 180 day period as of 2 january 2026. holders of official passports are exempt from visa requirements for stays of up"
+ },
+ {
+  "id": "visa:tr-evisa",
+  "read": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa",
+  "quote": "Please note that e-visa is only valid when the purpose of travel is tourism or commerce.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "c434f9bd53be1247",
+  "context": "n concerning their identity, passport and travel dates and pay visa fee online. please note that e-visa is only valid when the purpose of travel is tourism or commerce. for other purposes, such as work and study, visas are given by turkish embassie"
+ },
+ {
+  "id": "visa:kh-evisa",
+  "read": "https://recberlin.mfaic.gov.kh/en-us/cambodias-e-visa",
+  "quote": "The Cambodia e-Visa, or Electronic Visa, was introduced by the Ministry of Foreign Affairs and International Cooperation in April 2006.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "a61ade8cf41e3be2",
+  "context": "លិខិតបញ្ជាក់សំបុត្រកំណើត responsive layout - senate cambodia e-visa information the cambodia e-visa, or electronic visa, was introduced by the ministry of foreign affairs and international cooperation in april 2006. this convenient online platform allows travelers worldwide to apply for a cambo"
+ },
+ {
+  "id": "visa:kh-evisa:more1",
+  "read": "https://recberlin.mfaic.gov.kh/en-us/cambodias-e-visa",
+  "quote": "Tourist (T) and Ordinary/Business (E) visas",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "a61ade8cf41e3be2",
+  "context": "for a cambodia visa ( available for diplomatic (a), official (b), courtesy (c), tourist (t) and ordinary/business (e) visas) from anywhere with internet access, simplifying their travel planning and prep"
+ },
+ {
+  "id": "visa:mv-tourist-voa",
+  "read": "https://immigration.gov.mv/visa/tourist-visa/",
+  "quote": "Tourist visa is granted on arrival to the Maldives. Foreigners traveling to Maldives as tourists do not require pre-approval for the visa.",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "42e5938ec5627aae",
+  "context": "sa watch resources contact queue home visa tourist visa tourist visa on arrival tourist visa is granted on arrival to the maldives. foreigners traveling to maldives as tourists do not require pre-approval for the visa. however, visitors must satisfy the basic entry requirements to get immigration "
  }
 ]

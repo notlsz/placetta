@@ -375,7 +375,8 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     visaRoutes({ to: "US", from, today: T }).some(x => x.route.id === "us-tn") === want || `TN for ${from} should be ${want}`);
   forEvery("visa: once a route's sentence is older than the proof window it is not named", VISA_COUNTRIES, c => visaRoutes({ to: c, today: "2031-01-01" }).length === 0 || `${c}: a route named on a reading years old`);
   forEvery("visa: a trip gets visitor routes only, work gets work routes only, and a country without one says so", [...new Set([...VISA_COUNTRIES, ...VISIT_COUNTRIES])], c => {
-    const n = visaCountryName(c).en.replace(/^the /, ""), trip = visaAnswer(`What visa does our buyer need for a business trip to ${n}?`, { today: T }), work = visaAnswer(`What work visa does an employee need in ${n}?`, { today: T });
+    // "Georgia" alone is the US state for these customers (src/visas/countries.ts), so the country is asked for by its full name
+    const n = c === "GE" ? "the country of Georgia" : visaCountryName(c).en.replace(/^the /, ""), trip = visaAnswer(`What visa does our buyer need for a business trip to ${n}?`, { today: T }), work = visaAnswer(`What work visa does an employee need in ${n}?`, { today: T });
     const kinds = (a: typeof trip) => (a?.routes ?? []).map(id => VISAS.find(v => v.id === id)!.kind);
     return (!!trip && trip.purpose === "visit" && trip.covered === VISIT_COUNTRIES.includes(c) && kinds(trip).every(k => k === "visit")
       && !!work && work.purpose === "work" && work.covered === VISA_COUNTRIES.includes(c) && kinds(work).every(k => k !== "visit")) || `${n}: a trip and a job got the wrong routes`; });

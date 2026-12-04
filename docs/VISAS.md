@@ -76,7 +76,7 @@ Two things were wrong, and both are fixed.
    find the route at the source, read what the employer must do and who may file, collect, approval, the employer or
    the worker files, track. Without research she names the authority to ask. Nothing is stated from memory either way.
 
-So every country works at one of two levels: **verified** (50 for work, 43 for visits: answered instantly, re-read
+So every country works at one of two levels: **verified** (50 for work, 56 for visits: answered instantly, re-read
 nightly) or **read live** (everything else: slower, quoted and linked, not re-read). What decides which is this file's
 tables. A route for other people is no longer offered: Hong Kong, Macau and Taiwan residents in the mainland get "no
 employment permit since 2018", not the foreigners' work permit; a Mainland resident going to Hong Kong gets the ASMTP,
@@ -97,7 +97,7 @@ For 20 of the 25 EU states the library holds the EU-wide rule only: each state's
 application are not in yet, and the answer says so. Australia's route quotes the regulation's own headings, since
 the department's pages are drawn by script.
 
-## Short visits verified: 43 countries
+## Short visits verified: 56 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -110,8 +110,20 @@ the department's pages are drawn by script.
 | Singapore, Hong Kong, Japan, India | Entry visa; visit visa; Temporary Visitor; e-Visa | ica.gov.sg, immd.gov.hk, Japan's immigration act, indianvisaonline.gov.in |
 | Macau, mainland China | Visa or entry permit on arrival; M visa (business and trade) and L visa (tourism) | gov.mo (Public Security Police Force); the State Council's Regulations on the Administration of the Entry and Exit of Foreigners on gov.cn |
 
-Every country lets visitors in on some route, a visa or visa-free entry. The seven work countries without one here
-(Ireland, Cyprus, Kenya, Malaysia, Peru, Taiwan, the UAE) are missing because their page could not be read or has no
+| Thailand, Malaysia, Uzbekistan, Serbia, Georgia, Belarus, Qatar, Türkiye (2026-12-03) | Visa-free for Chinese ordinary passports, under a mutual agreement or the country's own rule (`only` CN: a Hong Kong or Macau passport has its own terms) | Thai embassy in Ho Chi Minh City; Malaysia's Immigration Department FAQ; the agreement on lex.uz; Serbia's, Georgia's, Belarus's, Qatar's and Türkiye's foreign ministries |
+| Sri Lanka | Visa-free with an ETA for China, India, Indonesia, Russia, Thailand, Malaysia and Japan | eta.gov.lk |
+| Indonesia, Vietnam, Cambodia, Maldives, Türkiye | Visa on arrival (e-VOA, China on the list); e-Visa up to 90 days; e-Visa T or E; tourist visa on arrival; e-Visa for tourism or commerce | evisa.imigrasi.go.id; Vietnam Immigration Department; Cambodia's embassy in Berlin (its foreign ministry); immigration.gov.mv; mfa.gov.tr |
+
+These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
+Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not
+added, each for a stated reason: Russia's visa-free entry for Chinese citizens (Executive Order 872, extended to
+31 December 2027) is on kremlin.ru, which answers only over plain http from here; the UAE's sentence is on pages its
+foreign ministry builds in script; Saudi Arabia's eVisa list refuses curl and WebFetch did not show China on it; Korea's
+group visa-free scheme for Chinese tourists was stated to end on 30 June 2026 and no later notice could be read; Japan's
+foreign ministry refuses automated reads. Each is a research job for Odelia until a readable government sentence exists.
+
+Every country lets visitors in on some route, a visa or visa-free entry. The work countries without one here
+(Ireland, Cyprus, Kenya, Peru, Taiwan, the UAE) are missing because their page could not be read or has no
 sentence to quote yet, not because they have no visitor visa.
 
 A visitor route says what the trip allows and for how long. Whether a given passport needs the visa at all depends
@@ -119,7 +131,7 @@ on nationality; that list is not in the library, and the answer says the source 
 
 ## Not verified yet, and why
 
-- Work: 120 of the 170. Visits: 7 of the countries that have a work route, and everything beyond.
+- Work: 120 of the 170. Visits: 6 of the countries that have a work route, and everything beyond.
 - A Hong Kong, Macau or Taiwan resident's short trip to the mainland (the home-visit permit) is not in the library; the
   answer says the visitor route isn't verified for them.
 - Four sources are drawn by script and were read in a browser on the founder's computer (New Zealand's two pages, its
