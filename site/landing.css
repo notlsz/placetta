@@ -263,6 +263,8 @@ html[lang^="zh"] .csl>p.belt{letter-spacing:0}
 .belst strong{font-weight:400;font-size:26px;line-height:1.1;letter-spacing:-.6px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 html[lang^="zh"] .belst strong{letter-spacing:0}
 .belst span{font-size:14px;line-height:1.4;color:var(--ink2)}
+/* the stats sit side by side from 1280: each label starts right under its number, however many lines its neighbours take (the cells stretch to the tallest one) */
+@media (min-width:1280px){.belst div{align-content:start}}
 @media (min-width:1280px){.belst{flex-direction:row;gap:20px}.belst div{flex:1;grid-template-columns:minmax(0,1fr)!important;gap:6px;padding:16px 0 0;border-bottom:0!important}.belst strong{font-size:30px}.belst span{font-size:13px}}
 @media (min-width:1024px) and (max-width:1279px){.cscard{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:28px}.belst div{grid-template-columns:minmax(0,1fr);gap:2px}}
 @media (min-width:1024px) and (max-height:860px){.cscard{padding:26px 28px}.csl{gap:16px}.csl>p.belt{font-size:24px}.csl>p.belp{font-size:15px}.belst div{padding:10px 0}.belst strong{font-size:23px}}

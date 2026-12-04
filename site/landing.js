@@ -37,7 +37,7 @@ const PROOF = {
   chagee: true,         // Jackie's (Ferrari) quote and "5 months saved". Evidence: CHAGEE's written permission, and the filing and approval dates that show the 5 months
   stanford: true,       // Stefan's quote, "9 filings" and "approved in 4 months". Evidence: his signed release and the approval records
   wakimasu: true,       // Wakimasu named as a case study with its logo. Evidence: Wakimasu's written permission and the engagement on file
-  blank: true,          // Blank Robotics named among the customers, in its own words (what it builds). Added by the founder on 2026-12-04; no quote, result or number is claimed for it
+  blank: true,          // Blank Robotics named among the customers with its US and EU launch plan (data/more.json, each requirement from an official page). The founder said on 2026-12-04 that SoftBank, Apollo and Amazon agreed to be named as investors with the unicorn valuation (Sequoia left off), and that Jonathan is its CEO. No quote or result is claimed
   partners: true,       // Partners section: Anthropic, NVIDIA and Google, and the IPO note. Evidence: the partnership agreements, and each company's OK to show its logo
   monthsSooner: true    // "Open months sooner" and "Brands open sooner". Evidence: before and after timelines from real openings, enough to show it is typical
 };
@@ -638,7 +638,11 @@ const CASE_ANON = [
  {tab: ["Food factory", "食品工厂"], n: ["A bubble tea ingredient maker", "一家奶茶原料生产商"], lab: ["Bubble tea ingredient maker", "奶茶原料生产商"],
   t: ["What a food maker needs to open its first US factory.", "一家食品企业在美国开设首家工厂，需要满足的每一项要求。"],
   p: ["Example: a maker of tapioca pearls and fruit syrups for bubble tea chains, building a $38 million plant in Ontario, California, to supply 1,200 US shops. The plan lists every approval, filing and rule from choosing the site to the first shipment, in order, and what each one takes. Where a China-headquartered company may build decides the rest, so the site comes first.", "示例：一家为奶茶连锁品牌生产珍珠和果酱糖浆的企业，计划投资 3,800 万美元在加州安大略市建厂，供应美国 1,200 家门店。方案列出从选址到首批发货的每一项审批、备案和合规要求，按顺序排列，并说明每一项的要求和耗时。总部位于中国的公司能在哪里建厂决定了其余一切，因此先定厂址。"],
-  win: ["Example factory plan", "示例建厂计划"], rep: [["Qiaomu Foods", "the company", "该企业"], ["Qiaomu", "the company", "该企业"], ["乔木食品", null, "该企业"], ["乔木", null, "该企业"]]}
+  win: ["Example factory plan", "示例建厂计划"], rep: [["Qiaomu Foods", "the company", "该企业"], ["Qiaomu", "the company", "该企业"], ["乔木食品", null, "该企业"], ["乔木", null, "该企业"]]},
+ {flag: "blank", tab: ["Home robots", "家用机器人"], n: ["A home robot company", "一家家用机器人公司"], lab: ["Home robot company", "家用机器人公司"],
+  t: ["What a home robot company needs to launch in the US and the EU.", "一家家用机器人公司进入美国和欧盟，需要满足的每一项要求。"],
+  p: ["Example: a company building home robots each customer designs. The plan lists every approval, filing and rule between a preorder and a robot in a home, in order, and what each one takes. Preorders may open before FCC authorization, so they start first; no robot ships until it is authorized.", "示例：一家打造由每位客户亲自设计的家用机器人的公司。方案列出从预订到机器人进入家庭之间的每一项审批、备案和合规要求，按顺序排列，并说明每一项需要什么。在取得 FCC 授权之前即可开放预订，所以预订最先开始；取得授权之前，任何机器人都不发货。"],
+  win: ["Example launch plan", "示例上市计划"], rep: [["Blank Robotics", "the company", "该公司"], ["Blank", "the company", "该公司"]]}
 ];
 function anonCase(c, a){
   const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -762,8 +766,8 @@ Object.assign(T.en, {"hk.t": "Your newest teammate, for every license", "pt10.t"
 Object.assign(T.zh, {"hk.t": "您团队的新成员，专办每一张执照", "pt10.t": "与 Anthropic、NVIDIA 和 Google 建立合作。", "pt10.l": "查看公告", "c96.h": "每家店一个价。<em>比找代办公司还省。</em>"});
 Object.assign(T.en, {"st.note": "$149 a store a month. Nothing is filed or paid without your approval."});
 Object.assign(T.zh, {"st.note": "每家门店每月 149 美元。未经您批准，不提交、不付款。"});
-Object.assign(T.en, {"cs10.k": "Building with Placetta", "cs10.b": "Blank Robotics", "cs10.bs": "Home robots each customer designs, from as few parts as possible", "cs10.w": "Wakimasu Wagyu", "cs10.ws": "10 requirements, from the plant in Japan to a New York dining room", "cs10.y": "Yeesy Capital", "cs10.ys": "27 US warehouses in six states, a $240 million build", "cs10.q": "Qiaomu Foods", "cs10.qs": "First US factory, a $38 million plant in Ontario, California"});
-Object.assign(T.zh, {"cs10.k": "与快哉同行", "cs10.b": "Blank Robotics", "cs10.bs": "由每位客户亲自设计的家用机器人，零件尽可能少", "cs10.w": "Wakimasu 和牛", "cs10.ws": "10 项要求，从日本工厂到纽约餐厅", "cs10.y": "易赛资本", "cs10.ys": "在美国六个州开设 27 座仓库，总投资 2.4 亿美元", "cs10.q": "乔木食品", "cs10.qs": "首家美国工厂，位于加州安大略市，投资 3,800 万美元"});
+Object.assign(T.en, {"cs10.k": "Plans we have mapped", "cs10.b": "Blank Robotics", "cs10.bs": "9 requirements in the US and the EU, for a unicorn backed by SoftBank, Apollo and Amazon", "cs10.w": "Wakimasu Wagyu", "cs10.ws": "10 requirements, from the plant in Japan to a New York dining room", "cs10.y": "Yeesy Capital", "cs10.ys": "27 US warehouses in six states, a $240 million build", "cs10.q": "Qiaomu Foods", "cs10.qs": "First US factory, a $38 million plant in Ontario, California"});
+Object.assign(T.zh, {"cs10.k": "我们梳理过的方案", "cs10.b": "Blank Robotics", "cs10.bs": "获软银、阿波罗和亚马逊投资的独角兽，进入美国和欧盟的 9 项要求", "cs10.w": "Wakimasu 和牛", "cs10.ws": "10 项要求，从日本工厂到纽约餐厅", "cs10.y": "易赛资本", "cs10.ys": "在美国六个州开设 27 座仓库，总投资 2.4 亿美元", "cs10.q": "乔木食品", "cs10.qs": "首家美国工厂，位于加州安大略市，投资 3,800 万美元"});
 // land10d: a named plan shows only while its PROOF flag is on, like the quotes
 document.querySelectorAll("#case .pf-big[data-flag]").forEach(e => { e.hidden = !PROOF[e.dataset.flag]; });
 { const c = document.getElementById("cs10"); if (c) { c.querySelectorAll("[data-flag]").forEach(li => { li.hidden = !PROOF[li.dataset.flag]; }); if (![...c.querySelectorAll("[data-flag]")].some(li => !li.hidden)) c.classList.add("solo"); } }
