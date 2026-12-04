@@ -22532,16 +22532,6 @@
   "context": " d'invitation et une preuve de réservation d'hôtel ou de logement. vaccinations il est recommandé de se faire vacciner contre la fièvre jaune et de se munir d'un carnet de vaccination avant de voyager en république du congo. d'autres vaccins peuvent également être recommandés en fonction de votre itinér"
  },
  {
-  "id": "visa:gd-cn-visa-free",
-  "read": "https://gndembassyprc.mofa.gov.gd/wp-content/uploads/2023/08/Visa-Requirements-for-Grenada-final-UPDATED-February-2021-Approved1.pdf",
-  "quote": "China No Visa required (30 days)",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "d8bc2576d86b188c",
-  "context": "an republic prior to arrival • chad prior to arrival • chile no visa required • china no visa required (30 days) • china (diplomatic/official/service passport) no visa required (30 days) • col"
- },
- {
   "id": "visa:gd-cn-visa-free:more1",
   "read": "https://gndembassyprc.mofa.gov.gd/wp-content/uploads/2023/08/Visa-Requirements-for-Grenada-final-UPDATED-February-2021-Approved1.pdf",
   "quote": "UPDATED FEBRUARY 2021",
@@ -22552,13 +22542,23 @@
   "context": "or traveling to grenada effective:01st september 2014 updated: 19 february 2020 updated february 2021 visa requirements for traveling to grenada a • afghanistan prior to arrival • a"
  },
  {
-  "id": "visa:gd-cn-visa-free:more2",
-  "read": "https://gndembassyprc.mofa.gov.gd/who-needs-a-visa/",
-  "quote": "Cruise ship passengers of any nationality who intend to remain on the island of Grenada for less than twenty–four (24) hours do not require a visa to enter Grenada.",
+  "id": "visa:gd-cn-visa-free",
+  "read": "https://gndembassyprc.mofa.gov.gd/consular-services/",
+  "quote": "Citizens of the People’s Republic of China holding a valid Chinese passport do not need a visa for visits to Grenada not exceeding 30 days.",
   "checked": "2026-12-04",
   "method": "curl",
   "found": true,
-  "sha256": "533f0f80bc50066a",
-  "context": "uthenticated photo to be notarized/authenticated download cruse ship passengers cruise ship passengers of any nationality who intend to remain on the island of grenada for less than twenty–four (24) hours do not require a visa to enter grenada. you do, however, require a passport valid for at least six (6) months from your"
+  "sha256": "ca80b9c05a4ffd3b",
+  "context": "zens and permanent residents / 适用于中国公民与永久居民 chinese passport holders / 中国护照持有者: citizens of the people's republic of china holding a valid chinese passport do not need a visa for visits to grenada not exceeding 30 days. 持有有效中华人民共和国护照的公民 无需申请签证 即可访问格林纳达， 停留期不超过30天 。 chinese permanent residents (non-"
+ },
+ {
+  "id": "visa:gd-cn-visa-free:more2",
+  "read": "https://gndembassyprc.mofa.gov.gd/consular-services/",
+  "quote": "Visa requirements for travel to Grenada are determined by your country of citizenship, not by your country of residence.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca80b9c05a4ffd3b",
+  "context": "mation contact us visitors visitors visa requirements for grenada / 前往格林纳达的签证要求 visa requirements for travel to grenada are determined by your country of citizenship, not by your country of residence. 前往格林纳达的签证要求取决于您的 国籍国 ，而非居住国。 for chinese citizens and permanent residents / 适用于"
  }
 ]
