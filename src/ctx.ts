@@ -56,6 +56,8 @@ export type CloudCtx = {
   connectHook(kind: import("./cloud/api").HookKind, url: string, secret?: string): Promise<boolean>;
   /** When a linked team chat hears: each update as it comes or once a day at an hour, and quiet hours (owners). */
   hookSchedule(kind: import("./cloud/api").HookKind, s: { digest: "each" | "daily"; hour: number; tz: string; quiet: boolean }): Promise<boolean>;
+  /** Odelia saves the government's documents from this connected mailbox (on), or stops (off): owners, or who connected it. */
+  inboxDocs(kind: IntegrationKind, on: boolean): Promise<boolean>;
   /** The bot's event address (and Slack's app manifest, or WeChat's Token and EncodingAESKey) to set up before connecting it. */
   botSetup(kind: import("./cloud/api").BotKind): Promise<import("./cloud/api").BotSetup | null>;
   /** Connect the business's own Slack or Lark bot, or WeChat Official Account; true once its credentials work. */

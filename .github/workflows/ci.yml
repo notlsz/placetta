@@ -80,6 +80,8 @@ jobs:
       # invariants proved on their whole domain (docs/LESSONS-TESTS.md); run on UTC, Shanghai and New York clocks
       - run: npm run test:start
       - run: npm run test:visa-e2e
+      - run: npm run test:banking
+      - run: npm run test:entity-kinds
       - run: npm run test:documents
       - run: npm run test:lessons
       # permissions, budgets, payments and the tool registries over their whole finite domain (scripts/invariants.ts)

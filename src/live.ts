@@ -1,5 +1,5 @@
 import { answerFits, prefillFromProfile } from "./filingPlaybooks/fill";
-import { entityNeed, isCorporation } from "./entityHome";
+import { entityKindNeeds, entityNeed, isCorporation } from "./entityHome";
 import { PUBLIC_BUNDLE } from "./publicBundle";
 import { inspectionsFor } from "./inspections/forStore";
 import { bookingWay, callScript, isWindow, METHOD_WORDS, slotText } from "./inspections/booking";
@@ -24,6 +24,11 @@ import { answersHash, fillAndRead, formName, formOf, latestVersion, problemsOf, 
 /** A form line named by the start of its long label ("Cooking equipment counts" for "Cooking equipment counts, one per
  *  line in the printed order: ..."): the one line whose label starts that way. Odelia shortened Denver's labels and
  *  every fill went to a new, unprinted field (production probe, 2026-10-30). */
+/** The kind of company the person named (the tool's entity_kind), else what the facts say (entityHome entityKindNeeds). */
+const KIND_NEEDS: Record<string, Record<string, true>> = { nonprofit: { nonprofit: true, corp: true }, limited_partnership: { partnership: true }, llp: { llp: true },
+  professional_llc: { professional: true }, professional_corporation: { professional: true, corp: true }, benefit_corporation: { benefit: true, corp: true }, corporation: { corp: true } };
+const kindNeeds = (kind: string, facts: Parameters<typeof entityKindNeeds>[0]) => KIND_NEEDS[kind] ?? (kind ? {} : entityKindNeeds(facts));
+
 export const labelStart = (off: { fields: { id: string; label: { en: string } }[] } | undefined, key: string) => {
   // "Section II: Cooking equipment counts", "Section II cooking equipment (counts)": the section's name and the
   // punctuation aside, the line whose label begins with the same words
@@ -626,6 +631,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         foreign_company_registers: { type: "boolean", description: "A company formed in another country registers to do business here" },
         foreign_owned: { type: "boolean", description: "The US company (new, or formed in a US state) is 25% or more owned by a person or company outside the US, such as a Chinese parent forming a US LLC: Form 5472 every year. Leave it out when the company itself was formed abroad (foreign_company_registers covers that)" },
         is_corporation: { type: "boolean", description: "The company is (or will be) a corporation, not an LLC: its formation or registration is the corporation's" },
+        entity_kind: { type: "string", enum: ["llc", "corporation", "nonprofit", "limited_partnership", "llp", "professional_llc", "professional_corporation", "benefit_corporation"], description: "The kind of company it is or will be, when the person said: each kind has its own state formation filing" },
         builds_out: { type: "boolean", description: "Construction or remodeling of the space" }, exterior_sign: { type: "boolean" },
         hazmat_or_batteries: { type: "boolean" }, sells_cosmetics: { type: "boolean" }, food_warehouse: { type: "boolean" }, manhattan_below_96th: { type: "boolean" },
         serves_alcohol: { type: "boolean", description: "Sells or serves beer, wine or spirits" },
@@ -645,7 +651,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const place = str(i.place) || get().locations.map(l => `${l.name.en}, ${l.county.en}`).join("; ");
         const needs = { ...(i.hires_staff ? { employees: true } : {}), ...(i.imports_goods ? { imports: true } : {}), ...(i.new_us_company ? { newEntity: true } : {}), ...(i.foreign_company_registers ? { foreignEntity: true } : {}),
           // a US company with an owner outside the US (said, or in the words: "a Chinese parent's US LLC"); never as well as one formed abroad
-          ...(!i.foreign_company_registers && (i.foreign_owned ?? ownedAbroadFact(get().facts) ?? ownedAbroad(str(i.business) || get().business.en)) ? { foreignOwned: true } : {}), ...(i.is_corporation || (i.is_corporation === undefined && isCorporation(get().facts)) ? { corp: true } : {}), ...(i.formed_in_another_us_state || placeState(place) && entityNeed(get().facts, placeState(place)) === "register" ? { outOfState: true } : {}),
+          ...(!i.foreign_company_registers && (i.foreign_owned ?? ownedAbroadFact(get().facts) ?? ownedAbroad(str(i.business) || get().business.en)) ? { foreignOwned: true } : {}), ...(i.is_corporation || (i.is_corporation === undefined && isCorporation(get().facts)) ? { corp: true } : {}), ...kindNeeds(str(i.entity_kind), get().facts), ...(i.formed_in_another_us_state || placeState(place) && entityNeed(get().facts, placeState(place)) === "register" ? { outOfState: true } : {}),
           ...(i.builds_out ? { buildout: true } : {}), ...(i.exterior_sign ? { signage: true } : {}), ...(i.hazmat_or_batteries ? { hazmat: true } : {}), ...(i.sells_cosmetics ? { cosmetics: true } : {}),
           ...(i.food_warehouse || dealsInFood(str(i.business) || get().business.en, segment) ? { food: true } : {}), ...(i.manhattan_below_96th ? { manhattan: true } : {}), ...(i.serves_alcohol ? { alcohol: true } : {}), ...(i.outdoor_seating ? { terrace: true } : {}),
           // a furniture brand: wood goods, upholstered furniture, dressers and chests (src/forms/furniture.ts)
@@ -3128,7 +3134,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           if (entity === "ask") { add(ask, "State the company was formed in", s.name.en); out.push({ store: s.name.en, form: null, note: "The company exists, but the facts don't say which state it was formed in: ask, then call follow_playbook again with that answer. Never prepare a new company's formation for it." }); continue; }
           // every form of this kind the store needs (Miami: the city's business tax receipt and the county's)
           const formsHere = formsFor({ segment, where: s.address, needs: { food: dealsInFood(what, segment), employees: true, signage: true, buildout: true, alcohol: pb.id === "liquor",
-            ...(entity === "register" ? { outOfState: true } : entity === "form" ? { newEntity: true } : {}), ...(isCorporation(w.facts) ? { corp: true } : {}) } })
+            ...(entity === "register" ? { outOfState: true } : entity === "form" ? { newEntity: true } : {}), ...(isCorporation(w.facts) ? { corp: true } : {}), ...entityKindNeeds(w.facts) } })
             .filter(f => pb.match(f) && (entity !== "register" || !!f.needs?.foreignEntity) && (entity !== "form" || !f.needs?.foreignEntity));
           if (!formsHere.length) { out.push({ store: s.name.en, form: null, note: `No separate ${pb.name.en.toLowerCase()} is listed in the library for ${s.address}; another filing may cover it there (find_official_forms lists what this place needs).` }); continue; }
           for (const form of formsHere) {

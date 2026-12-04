@@ -1190,6 +1190,19 @@ export async function listIntegrations(ws: string): Promise<Integration[]> {
   return (data ?? []) as Integration[];
 }
 export const integration = <T>(ws: string, action: string, body: Record<string, unknown> = {}) => fn<T>("integrations", { workspace_id: ws, action, ...body });
+/** The company's business account through a bank partner (supabase/functions/bank, src/banking.ts). */
+export type BankState = { provider: "stripe" | "packet"; status: string; label: { en: string; zh: string }; last4: string | null; missing: { en: string; zh: string }[];
+  packet: { have: { en: string; zh: string }[]; bring: { en: string; zh: string }[] }; partnerDue: string[] };
+export const bankGet = (ws: string) => fn<BankState>("bank", { workspace_id: ws, action: "get" });
+export const bankApply = (ws: string) => fn<{ provider: string; status: string; url?: string }>("bank", { workspace_id: ws, action: "apply", approved: true });
+export const bankLink = (ws: string) => fn<{ url: string }>("bank", { workspace_id: ws, action: "link" });
+/** A connected mailbox swept for government documents (integrations inbox_docs.ts): how far back it has read, what it saved. */
+export type InboxSweep = { integration_id: string; off_at: string | null; cursor_at: string; backfill_done_at: string | null; last_run_at: string | null; last_error: string | null; saved: number; unverified: number };
+export async function inboxSweeps(ws: string): Promise<InboxSweep[]> {
+  const { data, error } = await supabase().from("inbox_sweeps").select("integration_id, off_at, cursor_at, backfill_done_at, last_run_at, last_error, saved, unverified").eq("workspace_id", ws);
+  if (error) throw fromPg(error);
+  return (data ?? []) as InboxSweep[];
+}
 /** The server address WeChat's Message push points at for this workspace (chat-events checks every request). */
 export const wechatServerUrl = (ws: string) => pub(`chat-events/wechat/${ws}`);
 /** Link my WeChat: whether I'm linked, a code to send the workspace's WeChat account, or unlink. */

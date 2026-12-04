@@ -2318,3 +2318,53 @@ reached, stopped" and every screen after it dropped out of the check with one lo
 - A step the walk can't reach fails the run, named with its width, so a screen can't silently leave the check.
 - The walk signs up the way scripts/qa-walk.mjs does (answers "Not sure", goes on from the plan, one answer at a
   time); a change to onboarding's steps changes both.
+## 2026-12-04: the mailbox reader's "latin1" was windows-1252, so 8-bit mail came back changed
+
+**What happened.** The inbox sweep's Hong Kong test saved a Companies Registry certificate as "From the agency" instead
+of "Formation papers": its subject 公司註冊證明書, sent as 8-bit UTF-8, was garbled. `mailbox.ts` read raw bytes with
+`new TextDecoder("latin1")` to keep them one for one, but the web's "latin1" label is windows-1252, which maps bytes
+0x80 to 0x9f to other characters (0x89 to U+2030). Any 8-bit header with those bytes, and any binary attachment sent
+without base64, came back changed. It had been there since the mailbox connector was written; every test used 7-bit mail.
+
+**Why.** A decoder's label was trusted to mean what it says. WHATWG Encoding aliases latin1, iso-8859-1 and ascii to
+windows-1252.
+
+**Rules.**
+- Bytes that must survive as bytes are turned into a string with `String.fromCharCode`, never a TextDecoder label.
+- A parser of mail is tested with 8-bit UTF-8 headers and a binary part whose bytes include 0x80 to 0x9f.
+
+## 2026-12-04: two new tables' read policies were open to every role
+
+**What happened.** The inbox sweep's and the business account's tables were created with `for select using
+(public.is_member(...))` and no role. CI's database audit failed: "no policy lets anon read a table". is_member is false
+for anon, so nothing leaked, but the policy was there for anon to try.
+
+**Why.** The policy was written from memory, not copied from a recent migration (they all say `to authenticated`).
+
+**Rule.** A read policy names its role: `for select to authenticated using (...)`. Run `supabase/tests/security_audit.sql`
+(CI's "Migrations and database tests") before pushing a migration that adds a table.
+
+## 2026-12-04: a new test ran with tsx, which CI doesn't have
+
+**What happened.** `npm run test:banking` was `tsx scripts/banking-test.ts`. It passed here (tsx is installed in this
+session) and failed in CI with exit 127, command not found.
+
+**Rule.** A new test script is bundled the way the others are (`esbuild ... --bundle --platform=node`, then node), and
+the check before pushing is `grep -n '"test:' package.json` against what the new one calls.
+## 2026-12-04: three brand-wall logos from Wikimedia were out of date, and marks copied by eye were not copies
+
+**What happened.** Adding 16 brands to the Customers wall, the first files came from Wikimedia Commons. Set beside each
+brand's own site header, three were old: Clinique's had the rules above and below that the brand has dropped, e.l.f.'s
+carried the "eyes lips face" line, and Fenty Beauty's was a black box with "BY RIHANNA". Where a site kept its mark
+inside the page (Stanley, Estée Lauder, Fenty Beauty), the path data was read in the browser and written here by hand.
+All three copies differed from the page, seven characters in all, each an extra 0 after a two-place number; only a
+SHA-256 compare with the page's own copy showed it. Nothing shipped wrong.
+
+**Why.** A Commons file is a snapshot someone uploaded once, not the brand's current mark. Path data copied by eye is
+not copied.
+
+**Rules.**
+- A wall logo comes from the brand's own current site: its header file, or the mark inside the page. Commons only when
+  the brand's site has none we can reach, and then checked against what the brand shows today.
+- Vector data moved from a page by hand is checked against the page's own hash before it is used; a mismatch is found
+  and fixed, never shipped.

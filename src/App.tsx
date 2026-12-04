@@ -1434,6 +1434,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           return true;
         } catch (e) { fail(e); return false; }
       },
+      inboxDocs: async (kind, on) => { try { await api.integration(cloud.wsId, "inbox_docs", { kind, on }); say(lang === "zh" ? (on ? "已开启。Odelia 会先查看过去两年的来信。" : "已关闭。") : (on ? "On. Odelia starts with the last two years." : "Off.")); return true; } catch (e) { fail(e); return false; } },
       hookSchedule: async (kind, s) => { if (!ownerOk()) return false; try { await api.integration(cloud.wsId, "hook_schedule", { kind, ...s }); setIntegrations(await api.listIntegrations(cloud.wsId)); say(lang === "zh" ? "已保存。" : "Saved."); return true; } catch (e) { fail(e); return false; } },
       connectSign: async key => { if (!ownerOk()) return false; try { await api.esignConnect(cloud.wsId, key); setIntegrations(await api.listIntegrations(cloud.wsId)); say(lang === "zh" ? "已连接 Dropbox Sign。现在可以从文件中发送文件签署。" : "Dropbox Sign is connected. Send a document for signature from Documents."); return true; } catch (e) { fail(e); return false; } },
       connectMailbox: async m => { if (!ownerOk()) return false; try { const r = await api.mailboxConnect(cloud.wsId, m); setIntegrations(await api.listIntegrations(cloud.wsId)); say(lang === "zh" ? `已连接 ${r.account}。Odelia 会从这个邮箱发送您批准的邮件，并留意机构的回复。` : `${r.account} is connected. Odelia sends what you approve from it and watches for the agency's reply.`); return true; } catch (e) { fail(e); return false; } },

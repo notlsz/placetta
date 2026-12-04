@@ -20,6 +20,8 @@ const PROOF: Record<string, RegExp[]> = {
   "logins": [/requireUser\(req\)/, /requireAccess\(ws, user, jwt/, /requireStaffTwoStep/],
   // and the portal worker's run token, live for the one filing it names (filer_run_live)
   "spend": [/requireUser\(req\)/, /requireAccess\(ws, user, jwt/, /monitor_key_ok/, /filer_run_live/],
+  // the business account: a person's session, then their role (owners apply; members read)
+  "bank": [/requireUser\(req\)/, /requireAccess\(ws, user, jwt/],
   "sso": [/requireUser\(req\)/, /requireAccess\(ws, user, jwt, "admin"\)/],
   "team": [/requireUser\(req\)/, /requireAccess\(ws, user, jwt/],
   "tts": [/auth\.getUser\(/, /accessFor\(/],
