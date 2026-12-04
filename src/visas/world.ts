@@ -61,6 +61,8 @@ const BI_VISA = "https://migration.gov.bi/Services";
 const JM_VISAS = "https://mfaft.gov.jm/visas", JM_POLICY = "https://mfaft.gov.jm/pdf/National-Visa-Policy.pdf";
 const WS_BORDER = "https://mpmc.gov.ws/divisions/immigration/attheborder/", WS_PERMITS = "https://mpmc.gov.ws/divisions/immigration/permits-2/";
 const TT_EVISA = "https://ttconnect.gov.tt/visa-student-permit";
+const AG_EXEMPT = "https://immigration.gov.ag/visa-services/countries-exempt-from-visa/", AG_SERVICES = "https://immigration.gov.ag/visa-services/";
+const SZ_EVISA = "https://evisa.gov.sz/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -544,6 +546,22 @@ export const WORLD_VISAS: VisaRoute[] = [
     proof: { quote: "For short-term visits to Trinidad and Tobago, eligible foreign nationals from visa-required countries can apply for a Multiple Entry eVisa valid for the duration of their approved stay.", read: TT_EVISA },
     more: [more("Fully online.", "全程在线。", "Applications are fully online, with simple checklists and helpful tools to guide you through every step.", TT_EVISA),
       more("The eVisa comes by email.", "电子签证以电邮发送。", "You’ll receive an email with your eVisa or Student Permit once approved.", TT_EVISA)] }),
+  visit({ id: "ag-cn-visa-free", country: "AG", cn: true, short: "Visa-free up to 30 days", name: ["Visa-free entry to Antigua and Barbuda for Chinese citizens", "中国公民免签入境安提瓜和巴布达"],
+    who: ["Citizens of China (and Cuba), for travel of up to thirty days.", "中国（及古巴）公民，停留不超过 30 天。"],
+    employer: ["A longer stay needs a visa or an extension from the Immigration Department.", "更长停留须办理签证或向移民局申请延期。"],
+    agency: ["Department of Immigration, Antigua and Barbuda", "安提瓜和巴布达移民局"], url: AG_EXEMPT,
+    proof: { quote: "*Citizens of China and Cuba are exempt from the visa requirements if their travel do not exceed thirty (30) days.", read: AG_EXEMPT } }),
+  visit({ id: "ag-evisa", country: "AG", short: "Visa (electronic)", name: ["Antigua and Barbuda visa, applied for electronically", "安提瓜和巴布达签证（电子申请）"],
+    who: ["A citizen of a country on none of the Immigration Department's exempt lists.", "不在移民局任何免签名单上的国家公民。"],
+    employer: ["Applied for through the Department's electronic visa process.", "通过移民局的电子签证程序申请。"],
+    agency: ["Department of Immigration, Antigua and Barbuda", "安提瓜和巴布达移民局"], url: AG_SERVICES,
+    proof: { quote: "Citizens of countries which do not appear on any of the above list, require a visa.", read: AG_EXEMPT },
+    more: [more("The visa is applied for electronically.", "签证以电子方式申请。", "Electronic Visa Process", AG_SERVICES)] }),
+  visit({ id: "sz-evisa", country: "SZ", short: "eVisa", name: ["Eswatini eVisa", "斯威士兰电子签证"],
+    who: ["A visitor whose nationality needs a visa for Eswatini, applying online instead of at a mission or on arrival.", "所持国籍需要斯威士兰签证、在线申请（无需前往使馆或落地办理）的访客。"],
+    employer: ["The electronic visa is issued online and shown to enter.", "电子签证在线签发，入境时出示。"],
+    agency: ["Ministry of Home Affairs, Eswatini", "斯威士兰内政部"], url: SZ_EVISA,
+    proof: { quote: "With the eVisa system, visitors can apply for their visa online and receive an electronic visa that they can use to enter the country.", read: SZ_EVISA } }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
