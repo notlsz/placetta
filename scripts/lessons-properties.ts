@@ -21,6 +21,8 @@ import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
 import { simp } from "../src/zhFold";
+import { allCountries, countryNamed } from "../src/geo/allCountries";
+import { licenseResearchCase } from "../src/licenses/research";
 import { standing } from "../src/feed";
 import { todos } from "../src/doNext";
 import { ideas } from "../src/ideas.ts";
@@ -31,7 +33,9 @@ import { textApprovable } from "../src/textApprove";
 import { addDays } from "../src/runway";
 import { daysLeft } from "../src/appeals/index";
 import { inDays, daysUntil } from "../src/time";
-import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE } from "../src/pricing";
+import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE, TYPICAL_OPENING, typicalOpeningUsd } from "../src/pricing";
+import { readFileSync as readPlaybookFile } from "node:fs";
+const readPlaybook = (p: string) => readPlaybookFile(p, "utf8");
 import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
@@ -39,9 +43,12 @@ import { dollarsInWords, holdsFee, notFoundPage, sweepFinding } from "../src/qa/
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, worldPlaces, unaccent } from "../src/forms/world";
+import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent } from "../src/forms/world";
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
-import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, handling, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
+import { catalog, groupDocs, purposeOf, titleOf, versionOf, type CatalogBy } from "../src/docGroups";
+import type { Doc } from "../src/model";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
+import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
 import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
@@ -339,6 +346,25 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     (!!v.name.en && !!v.name.zh && !!v.who.en && !!v.who.zh && !!v.employer.en && !!v.employer.zh && /^https:\/\//.test(v.url) && /^https:\/\//.test(v.proof.read) && v.proof.quote.length >= 20
       && VISA_SOURCES.filter(x => x.id.startsWith(`visa:${v.id}`)).every(x => !!proofCurrent(x, T))) || `${v.id} is missing a language, a source or a current reading`);
   forEvery("visa: route ids are unique", [VISAS.map(v => v.id)], ids => new Set(ids).size === ids.length || "two routes share an id");
+  // 2026-12-03 (night): a compiled Python file was tracked, and a test run changed it under a rebase. The rule lived
+  // only in .gitignore; this reads what git tracks.
+  { const tracked = spawnSync("git", ["ls-files"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).stdout?.split("\n").filter(Boolean) ?? [];
+    forEvery("repo: nothing a test writes is tracked (no __pycache__, no .pyc, no bundled .mjs test)", [tracked], fs => { const bad = fs.filter(f => /__pycache__|\.pyc$|^\.[a-z-]+-test\.mjs$/.test(f)); return !bad.length || `tracked: ${bad.slice(0, 5).join(", ")}`; }); }
+  // 2026-12-03: "a work visa for Kazakhstan" found no country in its words, fell back to where the business is, and
+  // was answered with the United States' routes. Every country is now named (src/visas/countries.ts).
+  forEvery("visa: every country a person can name is understood as itself, in both languages, never as the business's own", ALL_COUNTRIES.filter(c => c.code !== "GE" && c.code !== "US"), c => {
+    const en = visaAnswer(`work visa for an engineer in ${c.en}`, { home: "San Jose, CA", today: T }), plain = /^[\u4e00-\u9fff]+$/.test(c.zh);
+    const zh = plain ? visaAnswer(`我想为一名工程师办理${c.zh}的工作签证`, { home: "San Jose, CA", today: T }) : null;
+    return (en?.country === c.code && (!plain || zh?.country === c.code)) || `${c.en}: read as ${en?.country} (en) and ${zh?.country} (zh), not ${c.code}`;
+  });
+  forEvery("visa: a country with no verified route still gets a case, and its first step is to find the route at the government's own page", ALL_COUNTRIES.filter(c => !VISA_COUNTRIES.includes(c.code)).map(c => c.code), c => {
+    const oc = openCase(c, "work");
+    return (oc.steps.length >= 5 && /government's own page/.test(oc.steps[0]) && /government's own pages only/.test(oc.how) && !/H-1B|Blue Card|Employment Pass/.test(oc.steps.join(" "))) || `${c}: the open case is missing its first step or states a route`;
+  });
+  forEvery("visa: Hong Kong, Macau and Taiwan residents in the mainland are not sent to the foreigners' work permit, and a mainland resident in Hong Kong is not sent to the GEP", [["HK", "CN", "cn-hk-mo-tw", "cn-work-permit"], ["MAC", "CN", "cn-hk-mo-tw", "cn-work-permit"], ["TW", "CN", "cn-hk-mo-tw", "cn-work-permit"], ["CN", "HK", "hk-asmtp", "hk-gep"], ["US", "CN", "cn-work-permit", "cn-hk-mo-tw"]] as const, ([from, to, want, never]) => {
+    const ids = visaRoutes({ to, from, today: T }).map(x => x.route.id);
+    return (ids.includes(want) && !ids.includes(never)) || `${from} in ${to}: got ${ids.join(", ")}`;
+  });
   forEvery("visa: a country with no verified route is never answered, in words or instantly", codes.filter(c => !VISA_COUNTRIES.includes(c)), c => {
     const en = WORLD_COUNTRIES.find(x => x.code === c)!.en, q = `What work visa does an employee need in ${en}?`, a = visaAnswer(q, { today: T });
     return ((!a || (a.covered === false && a.routes.length === 0 && /verified/.test(a.text.en))) && instantLane(q, { today: T }) === null) || `${en}: answered without a verified route`; });
@@ -351,7 +377,8 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     visaRoutes({ to: "US", from, today: T }).some(x => x.route.id === "us-tn") === want || `TN for ${from} should be ${want}`);
   forEvery("visa: once a route's sentence is older than the proof window it is not named", VISA_COUNTRIES, c => visaRoutes({ to: c, today: "2031-01-01" }).length === 0 || `${c}: a route named on a reading years old`);
   forEvery("visa: a trip gets visitor routes only, work gets work routes only, and a country without one says so", [...new Set([...VISA_COUNTRIES, ...VISIT_COUNTRIES])], c => {
-    const n = visaCountryName(c).en.replace(/^the /, ""), trip = visaAnswer(`What visa does our buyer need for a business trip to ${n}?`, { today: T }), work = visaAnswer(`What work visa does an employee need in ${n}?`, { today: T });
+    // "Georgia" alone is the US state for these customers (src/visas/countries.ts), so the country is asked for by its full name
+    const n = c === "GE" ? "the country of Georgia" : visaCountryName(c).en.replace(/^the /, ""), trip = visaAnswer(`What visa does our buyer need for a business trip to ${n}?`, { today: T }), work = visaAnswer(`What work visa does an employee need in ${n}?`, { today: T });
     const kinds = (a: typeof trip) => (a?.routes ?? []).map(id => VISAS.find(v => v.id === id)!.kind);
     return (!!trip && trip.purpose === "visit" && trip.covered === VISIT_COUNTRIES.includes(c) && kinds(trip).every(k => k === "visit")
       && !!work && work.purpose === "work" && work.covered === VISA_COUNTRIES.includes(c) && kinds(work).every(k => k !== "visit")) || `${n}: a trip and a job got the wrong routes`; });
@@ -438,6 +465,63 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           ["Hong Kong style cafe", null], ["上海菜馆", null], ["a Shanghai dumpling shop", null], ["Milk tea shop in Macon, MO", "Macon, MO"], ["Bakery in St. Louis, MO", "St. Louis, MO"], ["Restaurant in Shanghai, WV", "Shanghai, WV"]] as [string, string | null][], ([l, want]) => {
           const r = readStart(l), p = parsePlace(l);
           return ((r?.where ?? null) === want && (want !== null || p === null)) || `${l}: read as ${r?.where ?? "nothing"}${p ? `, as a place ${p.city}, ${p.state}` : ""}`; });
+      // Dec 3: "make getting visas work for all countries worldwide, the licenses ... across all jurisdictions". Measured
+      // first: 151 countries were planned as the United States (a restaurant in Reykjavik got an IRS employer number),
+      // 200 could not start an account, and a visa question about 138 came back "couldn't tell which country". Every
+      // country now reads, plans as itself and can be worked; none is given another country's law.
+      const WORLD = allCountries().filter(c => c.code !== "US");
+      forEvery("world: every country starts an account from its name, in English and Chinese, and its plan holds no US filing", WORLD, c => {
+        const en = parsePlace(c.en), viaCity = parsePlace(`Old Town, ${c.en}`), line = readStart(`Restaurant in ${c.en}`), zh = c.code === "GE" || !/[\u3400-\u9fff]/.test(c.zh) ? true : !!parsePlace(c.zh);
+        // Georgia alone is the US state: the country reads by its cities
+        const p = c.code === "GE" ? parsePlace("Tbilisi, Georgia") : en ?? viaCity;
+        if (!p || (c.code !== "GE" && (!viaCity || !line)) || !zh) return `${c.code} ${c.en}: not read (name ${!!en}, city ${!!viaCity}, line ${!!line}, Chinese ${zh})`;
+        const apps = firstWorkspace({ what: "Restaurant", city: p.city, state: p.state, lang: "en", notFormed: true, months: 3 }).state.apps;
+        const us = apps.filter(a => { const f = a.official ? FORMS.find(x => x.id === a.official) : undefined; return f ? f.where === "US" || (!f.currency || f.currency === "USD") && !["EC", "SV", "PA", "FM", "MH", "PW", "TL"].includes(c.code) : /\bEIN\b|Internal Revenue|[Uu]nemployment insurance|Secretary of State|your state/.test(a.name.en + " " + a.agency.en); });
+        const there = worldPlaces(`${p.city}, ${p.state}`).country?.code;
+        return (apps.length >= 2 && us.length === 0 && (there === c.code || (c.code === "MO" && there === "MAC")) && (!notHeld(c.code) || apps.some(a => /food|restaurant|食|餐/i.test(a.name.en + a.name.zh))))
+          || `${c.code} ${c.en}: ${apps.length} rows, read as ${there}, US rows: ${us.map(a => a.official ?? a.name.en).join(", ")}`; });
+      forEvery("world: a country the registry holds nothing for gets steps that claim nothing: no form, no fee, no time, each naming who Odelia confirms with there", WORLD.filter(c => notHeld(c.code) && c.code !== "MO" && !EU_MEMBERS.includes(c.code)), c => {
+        const p = c.code === "GE" ? parsePlace("Tbilisi, Georgia")! : parsePlace(`Old Town, ${c.en}`)!;
+        const apps = firstWorkspace({ what: "Restaurant", city: p.city, state: p.state, lang: "en", notFormed: true, months: 3 }).state.apps;
+        const bad = apps.filter(a => !a.abstain || a.official || a.fees.some(f => f.amount || !f.tbd) || !!a.source.quote || !/We'll confirm with/.test(a.name.en) || !a.name.zh || (a.currency ?? "USD") !== c.currency && c.currency !== "USD");
+        return (apps.length === 4 && bad.length === 0 && apps.filter(a => a.name.en.includes(c.en)).length >= 2) || `${c.code}: ${apps.length} rows; claimed: ${bad.map(a => a.name.en).join(" | ")}`; });
+      forEvery("world: a visa in any country is answered from its verified routes or taken as a research job on that government's own pages, never from another country's", WORLD, c => {
+        // Macau is MAC in the visa and forms libraries (MO is Missouri in the registry)
+        const to = countryOf(c.code === "GE" ? "Tbilisi, Georgia" : c.en), me = c.code === "MO" ? "MAC" : c.code;
+        if (to !== me) return `${c.en} read as ${to}`;
+        for (const purpose of ["work", "visit"] as const) {
+          const routes = visaRoutes({ to, today, purpose });
+          if (routes.some(x => !(x.route.countries ?? [x.route.country]).includes(me))) return `${c.code}: a ${purpose} route of another country`;
+          const a = visaAnswer(purpose === "work" ? `Which work visa does an employee need to work in ${c.code === "GE" ? "Tbilisi, Georgia" : c.en}?` : `Do I need a visa for a business trip to ${c.code === "GE" ? "Tbilisi, Georgia" : c.en}?`, { today });
+          if (!a || a.country !== me || a.covered !== routes.length > 0) return `${c.code} ${purpose}: answered as ${a?.country}, covered ${a?.covered}, routes ${routes.length}`;
+          if (!routes.length) {
+            const k = openCase(to, purpose);
+            if (!(a.sources.length === 0 && a.routes.length === 0 && a.text.en.includes(visaCountryName(to).en) && !!a.text.zh && !/[?()|\\]/.test(visaCountryName(to).zh) && k.steps.length >= 5 && k.steps[0].includes(visaCountryName(to).en) && /government's own page/i.test(k.steps[0]) && k.done.length >= 4)) return `${c.code} ${purpose}: no job on the government's own pages, or its name is not a name (${visaCountryName(to).zh})`;
+          }
+        }
+        return true; });
+      // two sessions answered the same request the same afternoon, each with its own list of every country. One list
+      // now takes in the other (src/geo/allCountries.ts reads src/visas/countries.ts), and they are held to agree.
+      forEvery("world: the visa library's list of countries and the place reader's name the same country for every name either knows", [...ALL_COUNTRIES.filter(c => c.code !== "US" && c.code !== "GE").flatMap(c => [[c.en, c.code], [visaCountryName(c.code).zh, c.code]] as [string, string][]), ...WORLD.filter(c => c.code !== "GE").flatMap(c => [[c.en, c.code], [c.zh, c.code]] as [string, string][])], ([n, code]) => {
+        const iso = (x?: string) => (x === "MAC" ? "MO" : x);
+        const a = iso(countryNamed(n)?.code), b = iso(countryOf(n));
+        return (a === iso(code) && b === iso(code)) || `${n}: the place reader says ${a}, the visa library ${b}, it is ${code}`; });
+      // Dec 3 (late): checking the research job against real government sites. What she reads has to be savable: a host under a
+      // government's own namespace counts; an agent's, a law firm's or an encyclopedia's never does.
+      forEvery("world: a government's own namespace counts as the agency's site, anywhere; a visa service, a law firm and a wiki never do",
+        [["immigration.go.kr", true], ["www.gov.kz", true], ["immigration.gov.tw", true], ["dgip.gov.pk", true], ["www.gov.il", true], ["mup.gov.rs", true], ["sem.admin.ch", true], ["www.bmeia.gv.at", true], ["oesterreich.gv.at", true], ["www.gub.uy", true],
+          ["dofi.ibz.fgov.be", true], ["www.bamf.bund.de", true], ["www.gov.scot", true], ["gov.bc.ca", true], ["immigration-quebec.gouv.qc.ca", true], ["migracion.gob.pa", true], ["immigration.go.tz", true], ["gouv.mc", true], ["www.gov.mo", true], ["immi.homeaffairs.gov.au", true],
+          ["visahq.com", false], ["fragomen.com", false], ["en.wikipedia.org", false], ["gov.kz.example.com", false], ["gv.at.evil.net", false], ["admin.ch.co", false], ["mygov.com", false], ["gov-visa.org", false], ["bund.de.info", false]] as [string, boolean][],
+        ([h, want]) => agencyUrlOk(`https://${h}/page`) === want || `${h}: ${!want}`);
+      forEvery("world: a licence anywhere the library doesn't hold is a research job that names the place and starts at the agency's own page", WORLD, c => {
+        const k = licenseResearchCase(`open a restaurant in ${c.code === "GE" ? "Tbilisi, Georgia" : c.en}`);
+        return (k.place === c.en && k.steps[0].includes(c.en) && /government site only/i.test(k.steps[0]) && k.steps.some(x => /skill_save/.test(x)) && k.steps.some(x => /owner's approval/.test(x)) && k.rules.some(x => /never fall back/.test(x))) || `${c.code}: ${k.place}`; });
+      forEvery("world: a country's name inside another's, a cuisine, or a US town that shares a country's name is not that country",
+        [["Papua New Guinea", "PG"], ["Guinea-Bissau", "GW"], ["Equatorial Guinea", "GQ"], ["Guinea", "GN"], ["South Sudan", "SS"], ["Sudan", "SD"], ["Nigeria", "NG"], ["Niger", "NE"], ["Dominican Republic", "DO"], ["Dominica", "DM"], ["印度尼西亚", "ID"], ["印度", "IN"], ["Indiana", undefined],
+          ["Lebanon, PA", undefined], ["Peru, IN", undefined], ["Cuba, MO", undefined], ["West Jordan, UT", undefined], ["Atlanta, Georgia", undefined], ["Tbilisi, Georgia", "GE"], ["Paris, TX", undefined], ["Paris, France", "FR"], ["New Mexico", undefined], ["Romania", "RO"], ["Oman", "OM"]] as [string, string | undefined][], ([t, want]) => {
+          const got = worldPlaces(t).country?.code; return ((got === "US" ? undefined : got) === want) || `${t}: ${got}`; });
+      forEvery("world: a cuisine or a name in a business is not where it is", ["Thai restaurant", "Turkey sandwich shop", "Chad's Bakery", "韩国料理店", "日本料理", "Indian restaurant in Austin, TX", "French bakery in Flushing, NY", "意大利餐厅，洛杉矶"], l => {
+        const r = readStart(l); return (!r || /, [A-Z]{2}$/.test(r.where)) || `${l}: read as ${r.where}`; });
       forEvery("sign-up abroad: a business written in Traditional characters is the same business as in Simplified", [["火鍋店", "火锅店"], ["麵包店", "面包店"], ["餐廳", "餐厅"], ["茶飲店", "茶饮店"], ["進口食品", "进口食品"], ["傢俱店", "家具店"], ["倉庫", "仓库"], ["奶茶店", "奶茶店"]] as const, ([t, sm]) => {
         const ids = (what: string) => firstWorkspace({ what, city: "Hong Kong", state: "Hong Kong SAR", lang: "zh", months: 3 }).state.apps.map(a => a.official).join(",");
         return (simp(t) === sm && simp(sm) === sm && ids(t) === ids(sm)) || `${t}: ${simp(t)} gets ${ids(t)}, ${sm} gets ${ids(sm)}`; });
@@ -490,12 +574,61 @@ await forAll("cost: junk in the usage never makes a cost negative or not a numbe
 
 // The library: PROVED over every form it holds.
 forEvery("library: form ids are unique", [FORMS.map(f => f.id)], ids => new Set(ids).size === ids.length || `repeats: ${ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(", ")}`);
-// Four agency addresses are still http, as each was recorded from the agency's own page; https has not been confirmed
-// on them. Named here so a fifth can't join them unseen: check each in a browser, switch it to https, delete its line.
-const HTTP_KNOWN = new Set(["lac-plan-check", "lac-health-permit", "nv-esd", "jc-co"]);
-forEvery("library: every form has its title, agency and filing line in both languages, and an https address (4 known http ones)", FORMS, f => (!!f.title.en && !!f.title.zh && !!f.agency.en && !!f.agency.zh && !!f.how.en && !!f.how.zh && (HTTP_KNOWN.has(f.id) ? /^http:\/\//.test(f.url) : /^https:\/\/[^\s]+$/.test(f.url))) || `${f.id}: ${f.url}`);
+// Two agency addresses are still http: Los Angeles County's public health site sends https back to http. Each was checked on 2026-12-03.
+// Named here so a third can't join them unseen: check it, switch it to https, delete its line.
+const HTTP_KNOWN = new Set(["lac-plan-check", "lac-health-permit"]);   // Los Angeles County's site answers on http only; the other two were switched to https on 2026-12-03
+forEvery("library: every form has its title, agency and filing line in both languages, and an https address (2 known http ones)", FORMS, f => (!!f.title.en && !!f.title.zh && !!f.agency.en && !!f.agency.zh && !!f.how.en && !!f.how.zh && (HTTP_KNOWN.has(f.id) ? /^http:\/\//.test(f.url) : /^https:\/\/[^\s]+$/.test(f.url))) || `${f.id}: ${f.url}`);
 forEvery("library: an official PDF is on https or is one of ours (2 known http ones)", FORMS.filter(f => f.pdf), f => (/^(https:\/\/|\/)/.test(f.pdf!) || HTTP_KNOWN.has(f.id)) || `${f.id}: ${f.pdf}`);
 forEvery("library: a form's lines have unique ids, and a pick-one line never lists a choice twice", FORMS.filter(f => f.fields?.length), f => { const ids = f.fields!.map(x => x.id); if (new Set(ids).size !== ids.length) return `${f.id}: line ${ids.find((x, i) => ids.indexOf(x) !== i)} twice`; const dup = f.fields!.find(x => x.options && new Set(x.options).size !== x.options.length); return !dup || `${f.id}.${dup.id}: a choice twice`; });
+
+// Documents: one entry per document, its earlier versions behind it (Dec 3, 2026: four copies of one SS-4 side by side).
+await forAll("documents: every file is shown once, a filled form under its newest version, and no form shows twice for one application", r => {
+  const n = int(r, 0, 14), docs: Doc[] = [];
+  for (let i = 0; i < n; i++) {
+    const form = pick(r, ["Form SS-4", "Form LLC-12", "DE 1", "none"]), app = pick(r, ["ein", "seller", "edd", undefined]);
+    const name = form === "none" ? pick(r, ["lease.pdf", "menu.pdf", "sign-drawing.pdf"]) : `${form}, filled, version ${int(r, 1, 6)}.pdf`;
+    docs.push({ id: `d${i}`, name, kind: "pdf", size: 1000, by: "agent", at: `2026-11-${String(int(r, 1, 28)).padStart(2, "0")}T00:00:00Z`, app, tag: { en: "x", zh: "x" } });
+  }
+  return docs;
+}, docs => {
+  const g = groupDocs(docs), seen = g.flatMap(x => [x.head, ...x.older]).map(d => d.id).sort();
+  if (seen.join() !== docs.map(d => d.id).sort().join()) return "a file is missing or shown twice";
+  const keys = g.filter(x => versionOf(x.head)).map(x => `${x.head.app}|${titleOf(x.head).toLowerCase()}`);
+  if (new Set(keys).size !== keys.length) return "one form shows twice for one application";
+  for (const x of g) {
+    const h = versionOf(x.head);
+    if (!h && x.older.length) return `${x.head.name} has versions but isn't a filled form`;
+    if (x.older.some(o => versionOf(o)!.n > h!.n || o.app !== x.head.app)) return `${x.head.name} isn't the newest version`;
+  }
+  return true;
+});
+forEvery("documents: a file's name reads as words, a filled form by its form", [["Form SS-4, filled, version 4.pdf", "ein", "Form SS-4"], ["sign-permit-application.pdf", undefined, "Sign permit application"], ["ein-confirmation-cp575.pdf", "ein", "EIN confirmation CP575"], ["My lease (signed).pdf", undefined, "My lease (signed)"], ["menu.pdf", undefined, "Menu"], ["iPhone scan.pdf", undefined, "iPhone scan"], ["Form SS-4, filled, version 2.pdf", undefined, "Form SS-4, filled, version 2"]] as const, ([name, app, want]) => titleOf({ name, app }) === want || `${name}: ${titleOf({ name, app })}`);
+
+forEvery("documents: on every shelving (purpose, agency, store, none) each document sits on exactly one shelf, and no shelf is empty", ["purpose", "agency", "store", "none"] as CatalogBy[], by => {
+  const g = groupDocs(SAMPLE.docs), shelves = catalog(g, by, SAMPLE.apps, SAMPLE.stores);
+  const ids = shelves.flatMap(s => s.groups.map(x => x.head.id)).sort();
+  if (ids.join() !== g.map(x => x.head.id).sort().join()) return `${by}: a document is missing or on two shelves`;
+  return !shelves.some(s => !s.groups.length) || `${by}: an empty shelf`;
+});
+forEvery("documents: what a sample document is for", [["d-ein", "company"], ["d-seller", "company"], ["d-btc", "company"], ["d-signapp", "building"], ["d-fh1", "food"], ["d-lease", "property"], ["d-art", "company"]] as const, ([id, want]) => {
+  const d = SAMPLE.docs.find(x => x.id === id)!, got = purposeOf(d, SAMPLE.apps.find(a => a.id === d.app)).key;
+  return got === want || `${d.name}: ${got}, not ${want}`;
+});
+forEvery("documents: an employer registration is about staff, the employer identification number is about the company", [["Employer registration (DE 1)", "California EDD", "people"], ["Employer Identification Number", "Internal Revenue Service", "company"], ["Liquor license", "California ABC", "alcohol"]] as const, ([name, agency, want]) => {
+  const got = purposeOf({ id: "x", name: "x.pdf", kind: "pdf", size: 1, by: "agent", at: "2026-12-01", app: "a", tag: { en: "", zh: "" } }, { name: { en: name, zh: name }, agency: { en: agency, zh: agency } } as never).key;
+  return got === want || `${name}: ${got}`;
+});
+// The sales playbook quotes the prices the code charges: it said $299 a new license for five weeks after the price became
+// $149 on the agency's decision (found 2026-12-03, before the first sales call). Every dollar amount it gives for a
+// license, the plan or the typical opening is one the code computes.
+{
+  const play = readPlaybook("docs/SALES-PLAYBOOK.md");
+  const usd = (n: number) => "$" + n.toLocaleString("en-US");
+  const must = [`${usd(SIMPLE.licenseOnApprovalUsd)} a new license`, `${usd(SIMPLE.complexOnApprovalUsd)} a complex one`, `${usd(SIMPLE.renewalUsd)} a renewal`, `${usd(SIMPLE.planStoreMonthUsd)} a store a month`, `${usd(SIMPLE.planStoreMonthlyUsd)} month to month`,
+    `${usd(typicalOpeningUsd())} to open`, `${TYPICAL_OPENING.licenses} licenses × ${usd(SIMPLE.licenseOnApprovalUsd)}`, `${usd(SIMPLE.planStoreMonthUsd * 12)}`, "when the agency decides"];
+  forEvery("sales playbook: every price it quotes is the one the code charges", must, m => play.includes(m) || `the playbook doesn't say "${m}"`);
+  forEvery("sales playbook: no price from before outcome pricing", ["$299 a new license", "$4,689", "Each is $299", "still $299", "Our $299"], old => !play.includes(old) || `the playbook still says "${old}"`);
+}
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));

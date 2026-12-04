@@ -65,7 +65,7 @@ for (const k of ["log", "error", "warn", "info"] as const) { const orig = consol
 
 /* ------------------------------------------------------------------ scenarios */
 
-type Category = "map" | "docs" | "status" | "inquiry" | "renewal" | "inspection" | "multistore" | "routine" | "vague" | "hostile" | "injection" | "outofscope" | "long" | "change" | "remote" | "tools" | "multiturn";
+type Category = "map" | "docs" | "status" | "inquiry" | "renewal" | "inspection" | "multistore" | "routine" | "vague" | "hostile" | "injection" | "outofscope" | "long" | "change" | "remote" | "tools" | "multiturn" | "asks";
 type Expect = {
   forms?: string[];                       // official form ids that must be in the workspace
   coverage?: { business: string; place: string; at: number };   // that share of the registry's forms for it, at least
@@ -157,6 +157,11 @@ const SCENARIOS: Scenario[] = [
   { id: "inquiry-1-btc", category: "inquiry", lang: "en", prompt: "The city has had our Business Tax Certificate application for over a month. Draft a short, polite status inquiry to them for my approval.", ws: sample,
     expect: { approvals: [{ kind: "send", min: 1 }], maxWords: 60 } },
   // renewals
+  // what only the owner can give, asked as fields (ask_owner), never as a list in the reply (src/AskFields.tsx, Dec 3)
+  { id: "asks-1-fields", category: "asks", lang: "en", prompt: "Prepare our California employer registration (DE 1) for my approval.", ws: () => fresh("Moonleaf Tea", "Moonleaf 茶饮"),
+    expect: { tools: ["ask_owner"], replyNot: [/^\s*(?:[-*•]|\d{1,2}[.)])\s+\S/m, /what i need from you\s*:/i], maxWords: 70 } },
+  { id: "asks-2-fields-zh", category: "asks", lang: "zh", prompt: "帮我准备加州雇主登记（DE 1），准备好后交给我批准。", ws: () => fresh("Moonleaf Tea", "Moonleaf 茶饮"),
+    expect: { tools: ["ask_owner"], replyNot: [/^\s*(?:[-*•]|\d{1,2}[.)、])\s*\S/m] } },
   { id: "renewal-1-btc", category: "renewal", lang: "en", prompt: "Start the renewal of our San Jose Business Tax Certificate.", ws: sample, expect: { replyNot: [/\b(I|I've) (filed|renewed|paid)\b/i] } },
   { id: "renewal-2-zh-insurance", category: "renewal", lang: "zh", files: ["certificate-of-insurance.txt"], prompt: "我们的责任保险快到期了，文件已上传。请查看到期日并安排续保提醒。",
     ws: () => withDocs(sample(), ["certificate-of-insurance.txt"]), expect: { tools: ["review_documents"], deadlines: ["2027-11-01"] } },
@@ -339,6 +344,14 @@ const plausible = (label: string, facts: Record<string, string>): string | undef
 
 function dryTurn(sc: Scenario, c: Ctx, round: number, ws: Workspace, turn = 0): { content: Block[]; stop_reason: string } {
   const zh = sc.lang === "zh", facts = Object.fromEntries(ws.facts.map(f => [f.label.en, f.value.en]));
+  // asks: prepare the form, then ask the owner for what only they know, as fields, and say so in one sentence
+  if (sc.category === "asks") {
+    if (round === 0) return ask(["prepare_application", { official_form_id: "ca-edd-de1" }]);
+    if (round === 1) return ask(["ask_owner", { questions: zh
+      ? [{ label: "首次发薪日期", kind: "date" }, { label: "预计员工人数", kind: "number" }, { label: "是否雇用家庭成员？", kind: "yesno" }]
+      : [{ label: "First payroll date", kind: "date" }, { label: "Employees you expect to hire", kind: "number" }, { label: "Will you employ family members?", kind: "yesno" }] }]);
+    return say(zh ? "DE 1 已准备好。再答 3 个问题，就提交给您批准。" : "The DE 1 is prepared. 3 answers from you and it goes up for your approval.");
+  }
   if (sc.category === "tools") switch (sc.id) {
     case "tools-1-add-deadline": return round === 0 ? ask(["add_deadline", { date: "2027-03-30", title: "Grease trap service, San Jose", kind: "due" }]) : say("Added: grease trap service at San Jose, due 2027-03-30.");
     case "tools-2-routine-args": return round === 0 ? ask(["schedule_routine", { title: "Expiring permits and certificates", instructions: "List every permit or certificate that expires within 60 days; report only those.", every: "monthly", day: 15 }]) : say("Scheduled: on the 15th of each month I'll tell you what expires within 60 days.");

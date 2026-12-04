@@ -1231,6 +1231,51 @@ which rewrites its cache.
 - What a test or a build writes is never tracked: `__pycache__/` is ignored and the three files are out of the repo.
 - After the suites, `git status` shows only what was meant. Anything else is found and explained before the commit.
 
+## 2026-12-03: one form filled four times showed as four files
+
+**What happened.** Documents listed "Form SS-4, filled, version 4.pdf", then versions 3, 2 and 1 as four more cards,
+each labelled "Filled form, earlier version". The founder: show the best, latest copy, with the older ones in its
+version history, not side by side. The cards themselves (grey boxes, a file name with dashes, a long tag) read as
+clutter.
+
+**Why.** Each new fill was kept as its own file (`src/forms/versions.ts`), and Documents drew every file it held. No
+one looked at an account where a form had been filled more than once.
+
+**Rules.**
+- A file made again is a new version of one document, not a new document. Documents shows one card per document: its
+  newest version, with a "Version 4" button that lists the earlier ones (`src/docGroups.ts`, `FileCard`'s `older`).
+  Counts count documents, not copies.
+- A card says what the file is in words (the form's name, or the file name with its dashes as spaces), whose it is
+  and its size and age; nothing internal ("Filled form, earlier version").
+
+## 2026-12-03: a register the business keeps was put up as "Approve & file"
+
+**What happened.** With the full Hong Kong library in, the walk's Hong Kong restaurant failed: "Keep a significant
+controllers register" got an approval card, as if Placetta would file it. Nothing is filed: the company keeps the
+register itself.
+
+**Why.** The first screen (`whoFiles`, src/firstRun.ts) counts three methods as the owner's own step: `in_person`,
+`insurer` and `none`. The filing tool refused only `in_person`, the one the earlier account had shown. The two lists
+were kept apart, so fixing one left the other.
+
+**Rule.** What the first screen calls the owner's step and what `request_filing_approval` refuses are the same set of
+methods. A method added to one is added to the other, and the walk holds an account with each.
+
+## 2026-12-03: 80 entries passed every npm test and failed three CI jobs
+
+**What happened.** The Hong Kong and Macau library passed the test suites run here, then failed CI three ways. The
+agent's server copy was 4.05 MB, over the 4 MB budget, and `docs/FILING_COVERAGE.md` was out of date.
+
+**Why.** I ran the npm suites and not the two build steps CI runs on the same change, `npm run build:agent` (it
+checks the budget) and `node scripts/filing-coverage.mjs --check`. Main was already within 52 KB of the budget, so
+any large data file written as TypeScript tips it over.
+
+**Rules.**
+- A change to the forms library runs `npm run build:agent` and `node scripts/filing-coverage.mjs --check` before the
+  push, as CI does.
+- A large table of entries is data in a JSON file (the states', `hkmo.json`): the server build gzips JSON, so it costs
+  about a third as much as the same entries in TypeScript.
+
 ## 2026-12-03: nobody could start an account in Hong Kong, and Macau was Missouri
 
 **What happened.** The founder: "make it also work in hong kong, macau, shenzhen, shanghai". The licence library had
@@ -1323,3 +1368,577 @@ own reading of the line and its own choice of what to offer first.
 - One reading of a line. The first screen takes what the business is from the same reader a first text uses.
 - The first thing Home offers Odelia to do is something she can take: never the owner's own step.
 
+## 2026-12-03: Too many pushes in a day, and Vercel stopped deploying
+
+**What happened.** The sixth dashboard pass passed CI and never went live: Vercel answered "Deployment rate limited,
+retry in 24 hours". Through the day I had pushed each pass to `main` and, every time, to the branch
+`home/one-step-at-a-time` as well. Each push to `main` is a production build and each push to the branch is a preview
+build, so every pass cost two, on top of the builds another session was triggering.
+
+**Why.** I treated a push as free. On the plan the project is on, builds per day are counted.
+
+**Rule.** One push to `main` per finished pass, after the checks, and no second push of the same commit to a side
+branch. Fix-ups that are not needed live (docs, a table's blank line) wait for the next pass's push. After a push,
+read the Vercel status as well as CI; "failure" with a rate limit means the site is still the previous commit, so
+say so and retry after the window.
+
+## 2026-12-03: A country she didn't know was answered as the country the business is in
+
+**What happened.** Asked for "a work visa for an engineer in Kazakhstan" by a business in San Jose, the visa library
+answered with the H-1B, the L-1 and the rest of the United States' routes. The same for Taiwan. The library only knew
+the names of countries it had filings or routes for; any other name was no place at all, so the question "named no
+country" and fell back to the business's own. I found it by asking the library ten questions before changing it.
+
+**Why.** The fallback was written for a question with no place in it ("which visa do I need?"). Nothing told a
+question with no place apart from a question with a place the library couldn't read. The property that guarded this
+("a country with no verified route is never answered") only tried countries the library already knew.
+
+**Rule.** A fallback applies only when the input truly lacks the thing, never when the thing was there and couldn't
+be read. Name the whole domain (every country, not the ones we cover), and test with members we don't cover.
+
+## 2026-12-03: I cut the hero video, the brand marquee and the partners section to raise a score
+
+**What happened.** Asked to bring the landing page up to Anthropic's and Grok Bot's level, I rebuilt it on a light hero
+and removed the video, the "Built for brands like" marquee and the partner cards. The founder asked for all three back.
+I had also told him the store characters don't move; they do (site/crew.js), and I hadn't looked.
+
+**Why.** I scored the page against other companies' pages and treated everything they don't have as something to cut.
+The video, the marquee and the partners section are choices he made, not leftovers. And I described part of the page
+from a still screenshot.
+
+**Rule.** A rebuild keeps the founder's signature pieces (hero video, brand marquee, partners section) unless he says
+to drop one; improve around them, and name them as kept in the summary. Before saying what a part of the page does or
+doesn't do, open it in a browser and watch it. `npm run test:seo` holds the three keeps on both landing pages.
+
+## 2026-12-03: the sample plan's window covered the brand logos on tablets
+
+**What happened.** To put the product on the first screen I pulled the sample plan's window up into the hero's lower
+edge. It was right on laptops and phones. Between 768 and 1023 wide the window sat on top of the brand logos, and the
+preview went to the founder that way.
+
+**Why.** The hero has a third layout at those widths: its words and brand row are pinned to its lower edge, not
+stacked. I looked at the first screen at 1280, 1440, 1920 and 375, and at 768 only as a shrunken full-page strip.
+
+**Rule.** Anything that moves into or out of the hero is measured, not eyeballed, at every width in
+`scripts/hero-check.mjs`, tablets included; the check now fails when the window comes within 12px of the hero's last
+line. A first-screen change gets a first-screen screenshot at 768 too, at full size.
+
+## 2026-12-03: a restaurant in Reykjavik was given an IRS employer number
+
+**What happened.** Asked to make visas and licences work in every country, I measured before building: for each of
+203 countries, what sign-up reads, what plan it makes, what a visa question gets. 151 countries were planned as the
+United States (an EIN, a state unemployment account, "your state"), 200 could not start an account at all, and a visa
+question about 138 came back "couldn't tell which country". Macau as Missouri, found that morning, was one case of it.
+
+**Why.** The place reader knew the 76 countries the registry had forms for, and everything else fell to its default,
+the United States. The lesson of 2026-12-01 ("a lookup that falls back to a default is tested on every key it holds")
+was applied to the keys it held. The ones it didn't hold were the bug. And two more readers of a country's name (the
+visa tool's, sign-up's) each kept their own shorter list.
+
+**Rules.**
+- "Which country" is answered from the list of every country (`src/geo/allCountries.ts`), by every reader. Whether
+  Placetta holds anything there is a second question, asked after.
+- A default is tested on what it does not hold: every country, not every key. `npm run test:lessons`, six properties
+  "world:", run each of the 203.
+- Not knowing a country's rules is said as not knowing: steps that claim nothing and name who is asked, no fee, no
+  time, no opening date, and a job that begins with reading the agency's own page. Never another country's rules.
+- Before building for "everywhere", measure everywhere. The table in docs/WORLD.md is the measurement; it found the
+  size of the problem in four minutes.
+- A name inside a name is the longer one, across lists too: 罗马 is Rome and 罗马尼亚 is Romania; "Guinea" is not Papua
+  New Guinea. And a test's own pattern obeys it: `/EIN/i` matched "Liechtenstein".
+
+## 2026-12-03: I scored the landing page on how it looks, and cut what sells
+
+**What happened.** Asked to bring the landing page up to Grok Bot's and Anthropic's, I scored design (hero, polish,
+length) and called it a 9.2. The founder asked whether it converts. It didn't: the hero box led to a three-step form,
+the visitor never met Odelia, and to get the page shorter I had cut the four commitments, the section that answers a
+buyer's fear. I had also told him Grok Bot's page was short. It is 9,100px and 1,600 words, longer than ours; I had
+judged it from its first three screens.
+
+**Why.** I compared against how the other pages look, which is what a screenshot shows, and took Anthropic's company
+homepage as the model for length. A product page that sells does a different job: Grok Bot's shows the agent doing the
+buyer's work six times, gives ready-made starting points, answers the security question, and puts the product in the
+visitor's hands as the first action.
+
+**Rule.** Score a page that sells on selling, in this order: what the first action gives the visitor, whether they see
+the agent do their own job, whether their fear is answered, how they start. Read the whole of a page before comparing
+with it (headings, calls to action, word count and height, pulled from the page, not from the first screens). Never
+cut a section that answers an objection to make a page shorter. The landing now answers in the hero from the guides'
+own files, and `npm run test:seo` holds the plan window, the ready plans and the commitments on both pages.
+
+## 2026-12-03: No file could be read on Business facts, and a file named in Chinese could not be uploaded
+
+**What happened.** The founder dropped `Placetta-客户介绍-v101.pdf` on Business facts and was told it had "no words I
+could read (a scan or a photo). Add it under Documents". Under Documents the upload failed with a toast that read
+"Invalid key: <workspace id>/<uuid>/Placetta-客户介绍-v101.pdf". Three separate faults:
+
+1. `pdfText` (src/forms/render.ts) closed the document with `doc.destroy()`. pdf.js 6 has no such call (a document is
+   closed through its loading task), so it threw after the words had been read, on every PDF. The page caught the
+   error and called every PDF a scan.
+2. A Chinese PDF that names a standard character map (reportlab, older Office and WPS, many government forms) has no
+   words for pdf.js without the map files, and the build shipped none.
+3. Supabase Storage takes ASCII only in a key. `safeName` kept Chinese characters on purpose, in the browser and in
+   three server functions (chat, email and text attachments), so any file named in Chinese was refused.
+
+**Why.** A `catch {}` turned a broken reader into a friendly sentence, so nothing looked broken; the only tests of
+`pdfText` ran pdf.js directly in Node, never the function, and never in a browser. The e2e storage took any key, so a
+key the real bucket refuses passed every test. And nobody had uploaded a file with a Chinese name, in a product built
+for Chinese brands.
+
+**Rules.**
+- A `catch` that changes what the person is told logs what it caught. "It's a scan" is a claim; make it only when
+  the reader ran and found nothing.
+- A name a person typed or a file carried never goes into a storage key, a URL path or a header as it is. One
+  function makes the key (`src/storageKey.ts`); the name people see stays in the row.
+- A stand-in for a service refuses what the service refuses (the e2e bucket now applies Storage's key rule).
+- Every place a file comes in is tested with a file named and written in Chinese, in a real browser
+  (`npm run test:crash` drops one on Business facts).
+- When a page can't do something with what the person gave it, it does the next thing itself (the file goes to
+  Documents) and says so. It never sends the person to another screen to do it.
+
+## 2026-12-03: Rules nobody had written down, and the three that were false
+
+**What happened.** Asked to find the implicit invariants, I wrote down what the library assumes about itself and
+checked each over every form, city and visa route. Most held. Three did not: three proofs ran to 25, 26 and 27 words
+while the site says "under 25"; two city building permits (Arcadia, Alhambra) quoted Los Angeles County's page and
+linked the city's own, so the source shown was not where the sentence was; two filing addresses were http where the
+agency serves https. Separately, `test:accuracy` had six red checks nobody saw because no CI job runs it: three were
+the harness's own fixed "today" falling behind the nightly re-read, one was the sample's answers dropping their
+sources, one a renewal date the answer had stopped stating.
+
+**Why.** A rule that lives in a comment or on a web page ("under 25 words") is a claim, not a check. A suite that CI
+does not run goes red in silence.
+
+**Rule.** When a rule is stated anywhere (a comment, a doc, the site), it gets a line in `scripts/invariants.ts` that
+checks every member. A test compares against the data's own newest day, never a date typed into the test.
+
+## 2026-12-03: the lead agent's folder was git-ignored, and a household slipped past the check
+
+**What happened.** Building the customer-finding agent (src/leadgen, src/Leads.tsx), four things were wrong before
+anything shipped, each found by a test or by looking:
+
+1. I put the module in `src/leads/`. `.gitignore` has `leads/` (the sales lead sheets), so git never saw the folder.
+   Type-check and every test passed locally; the push would have gone out without the files and broken the build.
+   I caught it because `git status` listed one changed file when I had written three.
+2. The check that keeps private people out of Leads refused "Homeowners at 12 Elm" and let through "People who just
+   bought a home in Pasadena", the founder's own example of what a furniture store wants. The end-to-end run in
+   `test:agent` used that phrase and the lead was saved. Widened, the check then refused "Chen Family Dental".
+3. Two trades each had an adjacent kind with the id `real-estate-agents` and different words. The label shown on a
+   furniture store's lead was the contractor trade's ("Real estate agents and home inspectors"). Seen in a screenshot.
+4. The instructions named `due_today`, a field, in the form of a tool name; `test:agent` reads every such word in the
+   prompt as a tool and failed.
+
+**Why.** 1: I chose a folder name without checking what the repo ignores. 2: I wrote the list of words from the cases
+I thought of, not from the sentence the founder had actually used, and then over-corrected without testing real
+business names. 3: ids were unique within a trade and looked up across trades. 4: I wrote the prompt after the tests.
+
+**Rule.** After creating any new file or folder, `git status` must list it before the next step. A guard on what may
+be saved is tested with the user's own words for the forbidden thing, and with real names that only look like it. A
+key looked up in one table is unique in that table, and a test says so. A prompt names fields in plain words.
+
+## 2026-12-03: Odelia's server copy was 7 KB from the size that fails a deploy, and nobody knew
+
+**What happened.** The lead agent added 55 KB to `agent-run/agent.js` and `npm run build:agent` failed: 4.05 MB against
+a 4 MB budget. Before my change it had been at 3.993 MB. The other session's merge the same hour added 13 KB more.
+Three things were inside that didn't need to be: the whole sample workspace (62 KB, kept alive by two sample lists
+that read it at load), my own map as a `.ts` object, and `src/forms/lines.ts`, 460 KB of generated data written as a
+TypeScript object, which the build's packer for data files never sees. Moving the lines to `lines.json` showed a
+second problem: the nightly task had fixed three Texas forms by editing `lines.ts` directly, so the research folder
+no longer made the committed file, and the next run of the generator would have undone the fix.
+
+**Why.** The budget check only spoke when it failed. Data was written where it was convenient (a `.ts` file), and the
+packer works on `.json`. A generated file was edited by hand because nothing compared it with its source.
+
+**Rule.** A size budget reports the room left on every build, and warns before the line. Data goes in a `.json` file;
+a `.ts` file beside it gives it a type. A generated file is changed at its source, and CI compares the two
+(`python3 scripts/build-lines.py --check`). Now: agent.js is 3.68 MB.
+## 2026-12-04: the four starts on Home opened a chat
+
+**What happened.** Renew, Get a visa and Trademark on Home each sent Odelia a paragraph and opened the chat panel,
+where she asked who it was for and where. The founder: "nobody wants to talk to another chatgpt people are using you
+because you act".
+
+**Why.** They were built as shortcuts to a prompt. A prompt was the fastest thing to ship, and it made the person do
+the work a form already knows how to ask: three questions typed into a chat before anything existed.
+
+**Rules.**
+- A start is a pick, not a prompt. What decides which document it is gets asked as choices on one sheet; the moment the
+  person picks, the application exists on the agency's own form (`src/start.ts`, no model call) and opens on the lines
+  still to give.
+- She fills first and asks second: every line the records answer is filled with where it came from; a usual answer
+  nobody gave is filled and marked to confirm; only what's left is asked, on the form, not in a chat.
+- An identity number is never asked for on screen: those lines say "By hand" and the person writes them on the copy
+  they sign.
+
+## 2026-12-03: A fix for a broken upload passed every check and did not go live
+
+**What happened.** The founder could not upload a file from his phone. The fix was pushed to `main` once, after the
+checks, and Vercel answered "Deployment rate limited, retry in 24 hours". The account builds 100 times in any 24
+hours, previews included. That day 60 of the 100 were previews of side branches (`docs-versions`, `hk-macau`,
+`odelia/find-customers`, `growth/2026-11-09`), each one built again on every "Merge main".
+
+**Why.** The rule from that morning ("no push to a side branch") was a sentence, and work that lives on a branch for
+days has to push it. A rule that depends on every session remembering it is not a rule. Nothing made a branch push
+free, so the urgent build queued behind sixty nobody looked at.
+
+**Rules.**
+- Only `main` is built. `vercel.json` turns every other branch off (`git.deploymentEnabled`: `*` and `**` false,
+  `main` true; `**` is there because `*` does not match a name with a slash). `npm run test:seo` fails if a branch is
+  turned back on. A branch picks this up the next time it merges `main`.
+- To look at a branch, build it here and open it locally (`npm run build`, then serve `dist/`). A preview is not the
+  way to look.
+- "Rate limited" says 24 hours and means until the oldest build of the last 24 hours ages out: the same day's
+  earlier block cleared in 36 minutes. Read the status again within the hour before telling anyone to wait a day.
+- When a rule is broken a second time, stop restating it and make the thing it forbids cost nothing or fail a check.
+
+## 2026-12-03: The upload was fixed for one file, and the founder asked for the other 99 parts
+
+**What happened.** That afternoon's fix made one Chinese-named PDF upload and one PDF read. The founder's answer was
+"make the 2 work 100x better" and "allow rename any language too". He was right: I had fixed the two faults in his
+screenshots and left the two screens as they were. Reading them the way a person uses them turned up eight more:
+
+1. Several files were sent one after another inside one `try`. The first refusal dropped every file behind it, and
+   nothing said so.
+2. The storage bucket takes a list of kinds and 50 MB. The app knew neither, so a .zip or an .eml was sent, refused,
+   and answered with "try again", which could never work.
+3. A file the phone gave no type for (some Android pickers, AirDrop) was sent as nothing and refused.
+4. An iPhone photo arrived as HEIC, was stored, and nothing downstream could read it.
+5. Nothing showed while a file went. On a phone connection a 5 MB PDF looked like a dead button.
+6. Upload was greyed out whenever Odelia was working.
+7. Business facts read English shapes only (a name ending in LLC, a US street). A Chinese introduction of the
+   business read as "nothing new", and its whole text was poured into a two-line box.
+8. A file's name was the phone's ("IMG_4471.jpg") for good: nobody could rename one.
+
+And after a file landed, nothing happened until the person found a button and asked Odelia to read it.
+
+**Why.** I treated the screenshots as the task. A report of "it doesn't work" names the first wall the person hit,
+not the last one on the road. The fix has to be checked by walking the whole road as they would: several files, a
+wrong kind, no type, a photo, a slow line, another language, and then "now what does it do with my file?".
+
+**What it does now.** One place decides what happens to a picked file (`src/upload.ts`): the type it is stored as, why
+it can't be kept (said before anything is sent, on the file's own card), an iPhone photo as a JPEG where the browser
+can open it. Every file goes on its own, three at a time, with a card that shows it going and Try again when the line
+dropped. Documents takes a drop or a paste. A file the business uploaded can be renamed in any language: the
+database has one narrow door for it (`rename_document`), which changes the name and nothing else and leaves a line in
+the audit trail. Business facts reads lines by their labels in English and Chinese and any fact on the page by its own
+name, shows a file as its name with what it would change, and records the file as the fact's source. Odelia reads
+what was added without being asked, and `review_documents` gives her the facts a document states with their words.
+
+**Rules.**
+- A bug report is the first wall, not the task. After the fix, walk the screen as the person would with ten different
+  inputs (many files, a wrong kind, no type, a photo, a slow line, three scripts) before saying it works.
+- Any limit the server keeps (kinds, size, who may write), the app knows too, from one list, and says before sending.
+  `npm run test:documents` fails when the app's list of kinds and the bucket's differ.
+- A batch is never inside one `try`. Each item succeeds or fails by itself and says so on its own row.
+- "Try again" is only said when trying again can work.
+- A page that takes a file does something with it. When it can't, the next step is one tap on the same page.
+- A reader that knows one language is a bug in a product sold in two. Each reader has a case in each language the
+  app speaks (`npm run test:home`, "Business facts: a line that names what it holds").
+- A table users may not update gets a narrow function for the one thing they may change, with its own database test
+  (`supabase/tests/rename_document.sql`), never a wider grant.
+
+## 2026-12-03 (late): "it works" in five places, checked row by row, was wrong in six ways
+
+**What happened.** The founder: "keep checking do each well". The walk and the browser sign-ups were green in Hong
+Kong, Macau, Shenzhen, Shanghai and Wuhan. Reading each plan row against its agency's page, opening every licence's
+drawer in a browser, and trying the research job's rule on real government sites found:
+
+- A Hong Kong bakery was given the restaurant licence (FEHD licenses a bakery on its own), and a bar no liquor licence.
+- Macau's food licence was put on any food business; the page says it is for food "to be consumed on site".
+- The mainland's fire check was said to apply to "shops and restaurants open to the public"; the law on the page it
+  cites lists who: hotels, restaurants, shopping malls, markets, stations, entertainment venues.
+- Every licence's drawer said "Odelia fills and files it", with a "Fill and file" button, a company registration
+  handed in at a counter in Macau included. The first screen had said, of the same row, that it was the owner's.
+- "Bar" was not read as selling alcohol anywhere, the United States included.
+- A research job could not save what it read on a government's own site unless the site was under gov.xx:
+  Austria's gv.at, Switzerland's admin.ch, Uruguay's gub.uy were "not a government host", and the job stopped there.
+
+**Why.** Green meant "the flow runs", and I reported it as "it works". Nothing compared a row's words with its page's
+after the day it was written, nothing looked inside a drawer, and the research job had only ever been checked for
+having steps, never for whether its last step could succeed.
+
+**Rules.**
+- After a place passes the walk, read its plan for each kind of business it serves (a restaurant, a counter, a bakery,
+  a bar, a shop, an importer) against the agency's page: who the page says needs it, in its words. A licence named
+  for the wrong kind of business is worse than one not named.
+- What a row says about who files it comes from one place (`whoFiles`), on the plan, on Home, in the drawer and on
+  the approval card. `npm run test:abroad` opens every drawer and fails on "files it" abroad.
+- A scope is quoted, not paraphrased up: "public gathering places" is not "shops open to the public".
+- A job is checked to its last step. If a step can fail on a rule of ours (a host we don't recognise), the step says
+  what happens then; it never just stops.
+
+## 2026-12-03: the phone's first screen had a desktop's scrim, a label off its column and a quiet box
+
+**What happened.** The founder sent a phone screenshot of the landing page: "now its shit", make it convert like
+grokbot.com. Four things were wrong on the phone and one everywhere. The label ("ODELIA", then its line) sat left of a
+centred column. The scrim was the desktop's, dark on the left and clear on the right, under words that are centred on
+a phone, so the sentence ran across the lit shop sign in the video. 130px of empty dark sat between the brand row and
+the product. The ready plans were seven screens of tall cards. And on every width the box, the page's one action, was
+frosted glass: the quietest thing on the screen. Then my own fix broke something: the new row of ready plans pushed the
+hero's first line under the header on a 900x700 tablet, the exact fault of 2026-12-02. `scripts/hero-check.mjs` caught
+it before it left my machine.
+
+**Why.** Each pass on the hero had been judged on a laptop first and a phone as a narrower laptop. A scrim was written
+once, for words on the left. Alignment was measured inside rows, never against the column's own middle. And the box
+was styled to match the header's glass instead of being the one thing a visitor must find.
+
+**Rule.** A scrim belongs to a layout: words on the left get a side scrim, centred words an even one, and each
+breakpoint that moves the words gets its own. On a phone every line of a centred hero shares the screen's middle,
+measured. The page's one action is the highest-contrast thing on its screen. A list a visitor picks from is rows on a
+phone, not cards. `scripts/hero-check.mjs` now fails on an off-centre line, on a box that isn't a white field with a
+dark 44px button, and still on anything under the header.
+
+## 2026-12-03: The license report had the right palette and still looked like a spreadsheet
+
+**What happened.** The report already had Anthropic's ivory, ink and serif. The founder: "make license report ui look
+exceptional like anthropic and openai, ours look shit. No horizontal line." Looking at it as a reader, not as its
+author: a hairline under the bar and under every heading; a summary that was one sentence over a 4px line; three
+columns with 400px of nothing between a license's name and where it stands; a status that was an 8px dot; three
+sections on three different grids, so no edge lined up down the page; and on a phone, four rows of controls before
+the paper began, with one license running into the next.
+
+**Why.** A palette is not a design. Colour and a typeface were copied; what those two houses do with them was not:
+one idea a block, each block set apart by space or a quiet fill and never by a rule, a number shown large when it is
+the answer, one grid from the top of the page to the bottom.
+
+**The first redo was wrong too.** I took the lines out and put boxes in: a filled panel behind the summary and a
+white card behind each of sixteen licenses, and I deleted the progress bar because it was "a horizontal line". He
+answered before it shipped: "add a progression bar", "stop using too many bentos, only bare minimum". Removing one
+kind of chrome and adding another is not minimal, and a chart is not a rule.
+
+**What it is now.** The bare minimum. Nothing is ruled and nothing is boxed, on screen, in the PDF or in print. The
+answer is the sentence, one progress bar (approved, filed, to do, in proportion), four numbers in the same serif at
+the same size (approved, filed, to do, fees left), and one sentence for what the numbers don't say. A license is its
+words on the left; its status as a badge and the fee under it on the right, both ending on the paper's edge. Licenses
+sit further apart than the lines of one license, and that distance is all that divides them. On file and renewals use
+the same row, so every edge lines up down the page. On a phone the bar of controls is two lines and the two downloads
+sit at the thumb. The PDF is drawn to the same design from the same four numbers (`reportFigures`).
+
+**Rules.**
+- No horizontal rule on a document: not under a heading, not between rows, not under a bar of controls. `npm run
+  test:crash` reads every element of the open report for a top or bottom border and fails on one.
+- No box either. When a line comes out, space goes in, not a panel or a card. A document gets a fill behind something
+  only when the founder asks for one. The same check fails when the summary or a license has a background.
+- A progress bar is a chart, not a rule. "No lines" never deletes the thing that shows how far along it is.
+- When copying a look, copy what it does (one idea a block, the answer large, one grid, almost nothing drawn), not
+  only its colours.
+- A status is a badge a reader can find from across the page, never a dot beside grey words.
+- Every section of one document sits on one grid. A new kind of row uses the row that is there.
+- Screen, PDF and print are one design. A number shown in two of them comes from one function.
+## 2026-12-04: asked for Harvey's page, I moved the video out of the hero and built for half an hour before showing a screen
+
+**What happened.** The founder asked for the landing page to look like harvey.ai, with abridge.com's proof section.
+I rebuilt it on Harvey's layout and moved the opening video out of the hero, onto the panel behind the product. His
+next message: "Keep the video though. In hero." He also wrote "instead of black use royal blue"; I repainted the whole
+page, and ten minutes later: "forget the blue color". And: "No horizontal line on landing page", after I had joined
+the cells with hairlines the way both of those sites do.
+
+**Why.** The keep was already written (2026-12-03: the hero video stays), and I read it as "the file is still on the
+page"; the test agreed, because it only looked for the element's id anywhere in the document. I had also sent him
+nothing to look at: three rounds of his direction were about a page he had not seen, and I applied a colour to every
+section before one screen of it had been shown.
+
+**Rules.**
+- A keep stays where it is and does what it did. The hero video is the hero's background: `npm run test:seo` now
+  looks for it inside the hero section, not anywhere on the page.
+- On a redesign, send the first screen at a laptop's and a phone's width as soon as it stands, before building the
+  rest. A change of the page's main colour is one screen first, then the page.
+- The landing draws no horizontal rule: no hairline above or below a block, no joined cells, no thin bar. Parts are
+  set apart by space and a tint. `npm run test:hero` scans both pages for one, with the phone menu and two questions
+  open, and `test:seo` fails if the land13 layer writes one.
+
+## 2026-12-03: the check before sales start (three things nobody had looked at since they changed)
+
+**What was wrong.**
+1. Odelia's chat died for a real owner on 2026-12-03 06:08 UTC ("Couldn't reach the agent's model"). The model had
+   refused the conversation: "tool_use ids were found without tool_result blocks immediately after". A turn that hit
+   its token limit while still writing five tool calls ends the run's loop (its stop reason isn't "tool_use"), so the
+   calls never ran. The checker then sent the work back, and that cut-off turn went into the conversation with its
+   unanswered calls. Every call after it was refused.
+2. The sales playbook still said $299 a new license, paid on approval, and $4,689 for the typical opening. The price
+   has been $149, charged on the agency's decision, since 2026-10-28 (`src/pricing.ts`). The site and the app were
+   right; the one page a new salesperson is told to quote from was five weeks stale.
+3. `test:accuracy` and `test:registry` were red on `main` and neither is in CI, so nobody saw. The European
+   Commission reworded its deforestation page (the plan correctly stopped stating the dates), California's EDD moved
+   its employer page, three more agencies reworded a sentence, and the I-129 was added with no proof and no note.
+
+**Why.** Each was a second copy of something with no check tying it to the first: the conversation sent to the model
+was repaired for the vendor's research tools but not for the agent's own; the playbook repeated prices by hand; the
+gold cases repeated the registry's quotes by hand.
+
+**Rule.** Before every model call the conversation is paired: a tool call with no result is dropped, and so is a result
+with no call (`src/serverTools.ts` `pairOwnTools`). A document people quote prices from is checked against the code
+(`npm run test:lessons`, "sales playbook"). When a proof is re-sourced, its gold cases are re-read the same day. Read
+the production logs for errors before saying something works: the first fault here was only in the logs.
+
+
+## 2026-12-03: The sample's status page was a picture of a feature
+
+**What happened.** The founder pasted the Status pages sheet from the sample, every label of it, and wrote "make all
+these work". In the sample the sheet had a store, who it's for, seven choices, four lengths, a password, and then one
+grey line: "the sample doesn't make real links". Nothing on it did anything. A prospect opening the sample, or the
+founder showing it to a landlord, met a form that ended in a refusal.
+
+**Why.** "It needs a server" was treated as the end of the thought. Most of what a status page does needs none: what
+shows, how long it lasts and its password can travel in the link itself, and the browser can keep the rest.
+
+**What it does now.** The sample makes a link and its QR code (`src/sampleTrust.ts`). The link opens a real page on
+any phone, with the choices made, behind its password, until its end date. In the same browser it does the rest: it
+counts its opens, follows a change at once, takes a password on or off, stops when revoked, and a viewer's request for
+documents lands in the owner's sheet. The sheet says in one line that it shows the sample store.
+
+**Rules.**
+- The sample is the product with sample data, not a brochure of it. A control shown in the sample works there. If a
+  step truly can't happen without an account, the control isn't shown; a line saying "sign in to use this" under a
+  full form is never the answer.
+- Before writing "needs a server", list what each part needs. What can ride in a link or live in the browser, does.
+- `npm run test:crash` walks the whole loop in the sample at 1280 and 375: make a link, wrong password, right
+  password, the page's language, a request, the owner sees it, a change shows, revoke, gone.
+
+## 2026-12-03: Three landing pages in one day, and what the fourth kept
+
+**What happened.** The landing was rebuilt to Anthropic's look, then Harvey's and Abridge's, each on request. Then:
+"make landing page look exceptional like grokbot.com ours look shit especially the blank bento containers", and of the
+copy, "you should sell the dream to the buyer. buyers buy because they believe in the dream". The page had a product
+window that typed a question into an empty white box for seconds before anything showed, white cards with a line of
+text at the top and one at the bottom, and a headline about a problem ("Your licenses aren't").
+
+**Why.** Each pass copied a look and added containers to hold it. Grok Bot's page (read that day: one near-black
+ground, 1,633 words, eighteen panels) has no empty box: every container is full of the product doing finished work,
+and where there is nothing to show there is no box.
+
+**What it is now (land15, on top of the same day's land14, which put the product inside the first screen).** One dark ground from the hero to the footer. The product window is full from its first
+paint: the question asked, all eight licenses listed, and scrolling moves each from queued to approved. Customers and
+sources stand on the ground with no card. The headline is where the brand ends up ("Your brand, open in every city you
+dream of"), and the close is the next city. The video, the brand marquee and the partners are kept.
+
+**Rules.**
+- A container is drawn only around something that fills it. An animation's first frame is a full frame: never a box
+  that is empty until it plays. `npm run test:seo` fails if the window can paint blank again.
+- The headline sells where the buyer ends up; the proof and the commitments answer the fear below it. A dream line
+  promises no date and no number that isn't on the page (`npm run test:seo`, "the dream promises no date").
+- When the look changes again, change the ground and the type in one layer and take containers out. Don't add a
+  fourth set of cards.
+
+## 2026-12-04: the Chinese product screens were English, and a selector lost to the layer above it
+
+**What happened.** Building the landing's four product screens, I captured a "Chinese" set by storing the language
+before the sample app loaded. The sample workspace ignores the stored language, so all four were English. Then, with
+real Chinese captures in place, the Chinese page still showed the English ones: the rule hiding the other language's
+image was weaker than the layer's own `img{display:block}`. Both were caught by opening the Chinese page and reading
+it, before the push. The hero check also caught the product window sitting 4px under the brand row.
+
+**Why.** I trusted a setting to have taken effect because nothing failed, and a rule to apply because it was written.
+
+**Rules.**
+- A screen captured for a language is read before it is used: its words are in that language, or it is not that
+  language's screen. Switch the app with its own control, not with storage.
+- In the landing's layered stylesheet, a rule that hides something is checked in the browser on the page it is for;
+  `npm run test:seo` holds that each page names eight screens and every file exists, and the picture itself is looked at.
+
+## 2026-12-04: I told the founder twice that the proof could not move without him, and it was already on file
+
+**What happened.** Scoring the landing against Harvey and Abridge, I gave customer proof 5 out of 10 and wrote, twice,
+that only he could raise it: a customer count, full names, whether the brands in the marquee are customers. The
+answers were in `site/landing.js` the whole time. The PROOF switchboard at the top of that file records which claims
+are substantiated and what each unlocks: the customer count since 2016 (`stats31000`), the brands as named customers
+(`customerNames`), the testimonials. The Customers page already showed the figure; the landing did not. On the third
+ask I read it, and the figure now leads the customers section, behind its flag.
+The same hour I wrote six security lines and their keys into the dictionary; six `sec.*` lines already existed there
+(the More page uses them), the later keys won, and the page showed the older, better copy. Caught by looking at it.
+
+**Why.** I scored proof from what the page rendered, not from what the site holds, and I asked the founder for
+something before searching the repository for it. For the copy, I added keys without searching for them first.
+
+**Rules.**
+- Before saying a claim can't be made, or asking the founder for evidence, read the PROOF switchboard and CLAIMS in
+  `site/landing.js`, and search the site for the claim. Ask only for what is in neither.
+- A claim shown on the landing carries its flag (`data-flag`) and is hidden when the flag is off. Nothing is claimed
+  that the switchboard does not already substantiate.
+- Before adding a copy key, search the dictionary for it. A key that exists is reused or left alone, never redefined.
+
+## 2026-12-04: the landing's ground went light, dark and light again in three hours, from two sessions
+
+**What happened.** The founder gave two sessions two references for the same page the same evening: here, Harvey and
+Abridge (a warm white page); in another session, Grok Bot (one dark ground). Each session rebuilt the ground on its
+own reference and pushed. At 00:13 he wrote here: "dont make it dark make it white. use the old one". The dark
+layer (land15) is relit in place: the ground is land13's white again, and what that layer was right about stays
+(no blank box, a container only where it holds something, the dream headline).
+
+**Why.** Neither session read the other's commit before building, and each layer was written as "the last one in
+the stylesheet", so the page's look depended on which session pushed last.
+
+**Rules.**
+- Before changing the landing's ground, palette or hero, read the last day of commits to `site/landing.css` and say
+  in the commit which founder sentence, with its time, the change follows. The latest sentence wins.
+- A reversed decision is reversed in the layer that made it, not by a new layer on top: land15 was edited in place
+  and its test group rewritten, so the stylesheet has one answer to "what colour is the ground".
+- `npm run test:seo` now fails if a dark ground comes back after land14 (a dark colour scheme, a near-black `--bg`,
+  or a near-black background on anything but the hero, a button or a partner's card).
+
+## 2026-12-04: Odelia could not move a store outside the US, and failed the same call nine times
+
+**What happened.** The founder asked for Odelia to finish each task in as few steps as possible. Thirty days of
+production runs (`agent_runs.trace`) show where steps go: the tools answer in milliseconds, and every model round
+costs about 5.5 seconds, so a wasted round is the whole cost. Two kinds of waste stood out. `update_store` was refused
+nine times out of nine with "state must be a US state" (for Buenos Aires, Lima, São Paulo and Santiago): a move could
+only name a US state, so the job could not be done at all, and one run spent two full rounds retrying. `set_plan` was
+refused with "Missing title" on updates that had only ticked a step, one extra round each time.
+
+**Why.** `add_store` learned to take a country when Placetta went abroad; `update_store` and the move it asks the
+person to confirm (`move_store` in `src/core.ts`) were left on a US state. And a plan's title was required on every
+call although the job already had one. Nobody had read the traces for refusals: a refused call looks like a working
+run from the outside, because the model tries again.
+
+**Rules.**
+- A tool that takes a place takes it anywhere Placetta works: a US state or a country, on add and on change alike.
+  `npm run test:agent` moves a store to Buenos Aires and confirms it.
+- An update never has to repeat what the record already holds. A required input is required once.
+- A refusal says the one thing to pass, by name ("pass country"), so the next call is right.
+- Read `agent_runs.trace` for refused calls (a span with `ok: false`) before saying where Odelia is slow: the rounds
+  spent on refusals are the cheapest ones to remove.
+
+## 2026-12-04: a typed "I want an H-1B" waited 14 seconds for what a tap did at once
+
+**What happened.** The founder: Odelia should finish each task in as few steps and as fast as possible. In production
+the first words of a task arrived at 13.8 seconds (the first model round is tool calls). The day before, three picks
+on Home were made to start a visa, a trademark or a renewal with no model call (src/start.ts). The same request typed
+into the composer still went to the model: the fast path existed and only a tap could reach it.
+
+**Why.** The start was built as a sheet, so it was wired to the buttons that open the sheet, and not to the other way
+people ask for the same thing: by typing it.
+
+**Rules.**
+- A thing Odelia can do without the model is reachable every way a person asks for it: the tap and the typed line.
+  `typedStart` (src/start.ts) takes the typed line; `ask` in src/App.tsx tries it before starting a run.
+- Only the plainest request takes the fast path: one line naming a US work visa by its type, or a renewal of exactly
+  one licence that is due. A question, a condition, a second request or anything the sheet would have asked about goes
+  to Odelia. Speed never rides on a guess: what nobody said is filled as the usual answer and marked to confirm.
+- `npm run test:start` holds both sides: five requests that start, fourteen that must not.
+- The lane is the same on the server as in the app, or a message by WhatsApp is slower than a tap for no reason:
+  `runAgent` (src/serverRun.ts) tries `typedStart` on a fresh turn, behind the channel's own permission to prepare an
+  application and through the same guards as a tool's change. `npm run test:agent` ("The start lane") holds that the
+  model is never called and that a question still reaches it.
+
+## 2026-12-04: two approvals made 44 notices in 22 days, and none could be answered where it was read
+
+**What happened.** The founder pasted his Updates page. Two messages had waited for his approval since Nov 12 (fee
+questions to the City of Irvine and to OC Environmental Health). Every morning the monitor wrote two notices about
+them: "2 things waiting for your approval, 2 in one tap" and "2 things need you today". Each was also an email. On
+Mondays a third said "Your week: 1 store all clear", with a "Handle it" button, beside them. Fifty rows, and the only
+way to act on any of them was to leave the page. The two messages themselves existed because he had tapped an idea,
+"I can get the agency fees that aren't published", and Odelia answered by drafting two questions to send instead of
+reading the fee schedules.
+
+**Why.** Two parts of the monitor each told the owner what waits on him, written at different times, and each keyed
+its notice by the date (`approvals:2026-12-03`, `morning:2026-12-03`). A key made from the day is new every day, so
+the database's own uniqueness, which exists to stop repeats, guaranteed one. Nothing tested a second morning. The
+weekly line counted deadlines, renewals and filings, not approvals, so "all clear" was true of what it counted. The
+Updates page was built as a log of notices, not as the place to answer them. And the idea told her to ask, so she
+asked.
+
+**Rule.** A notice is about a thing, not a day: its key is made from what it is about, and every test of a notice runs
+the next morning too. One place decides what the owner hears (`src/notice.ts`): told once, reminded on days 3, 10 and
+24, then every 30. No news is not a notice. What waits on the owner is shown once, live, with its one tap, wherever
+the owner reads about it. Her own progress stays in the timeline and is never an email. Before she asks anyone for a
+fact, she reads the page that may already state it.

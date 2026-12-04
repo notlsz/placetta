@@ -235,7 +235,7 @@ export const WORLD_GAPS: OfficialForm[] = [
   N({ id: "za-vat", where: "ZA", cur: "ZAR", order: 21, form: "VAT registration (VAT101)", title: ["VAT registration", "增值税登记"],
     agency: ["South African Revenue Service (SARS)", "南非税务局（SARS）"], url: "https://www.sars.gov.za/types-of-tax/value-added-tax/register-for-vat/",
     how: ["Registration is compulsory once taxable supplies pass R2.3 million in 12 months; a business may register voluntarily above R120,000.", "12 个月内应税供应超过 230 万兰特须强制登记；超过 12 万兰特可自愿登记。"],
-    proof: ["https://www.sars.gov.za/types-of-tax/value-added-tax/register-for-vat/", "compulsory for a person to register for VAT if the value of taxable supplies made or to be made, is in excess of R2.3 million"] }),
+    proof: ["https://www.sars.gov.za/types-of-tax/value-added-tax/register-for-vat/", "register for VAT if the value of taxable supplies made or to be made, is in excess of R2.3 million"] }),
   // Egypt: GAFI's company establishment was already in the library (eg-gafi, src/forms/world.ts)
   // Morocco
   N({ id: "ma-dgi", where: "MA", cur: "MAD", order: 20, form: "Identifiant fiscal et taxe professionnelle", title: TAXNO,

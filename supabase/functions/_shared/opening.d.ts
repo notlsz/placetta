@@ -23,6 +23,15 @@ export declare function resumable(w: Ws, now?: number, lang?: "en" | "zh"): { jo
 export declare const MAX_RESUMES: number;
 /** The morning digest's line about the approvals waiting, and how many share one tap. */
 export declare function approvalsLine(w: Ws, today: string, o: { account: boolean; filings: boolean }): { title: Bi; body: Bi } | null;
+/** What can be approved together (src/today.ts). */
+export declare function oneTap(w: Ws, today: string, o: { account: boolean; filings: boolean }): { ids: string[]; solo: { id: string; why: Bi }[] };
+/** What waits on the owner, told once and reminded rarely (src/notice.ts). */
+export declare function noticeKey(keys: string[]): string;
+export declare function reminderNo(first: string, today: string): number;
+export declare function standingNotice(needs: { key: string; title: Bi }[], started: { title: Bi }[], today: string, o?: { first?: string | null; reminded?: number; oneTap?: number }): { dedupe: string; title: Bi; body: Bi } | null;
+export declare function toldBefore(rows: { body?: Bi | null; created_at: string }[], titles: string[]): { first: string; last: string } | null;
+export declare const REMIND_AFTER: number[];
+export declare const REMIND_EVERY: number;
 export declare function overdue(submittedAt: string | null | undefined, agencyDays: number | null, today: string): { waited: number; usual: number } | null;
 /** Appeals (src/appeals): the playbook for a denied application at an address, and its deadline. */
 export type AppealRule = { days: number | null; unit: "calendar" | "business" | "months"; from: "decision" | "day_after"; trigger: Bi; says: string; section: string; verified: { on: string; source: string } | null; roll?: boolean; holidays?: "core" | "TX" | "NY"; atLeast?: boolean; cutoff?: string; mail?: { days: number; says: string; section: string; verified: { on: string; source: string } | null }; check?: string[] };

@@ -18,7 +18,7 @@
    Playwright: set PLAYWRIGHT to its index.mjs if import("playwright") can't find it. */
 
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, existsSync, rmSync } from "node:fs";
+import { mkdtempSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -88,6 +88,10 @@ async function check(browser, screen) {
   await blank("on load");
   // the first-run walkthrough, if it shows, is set aside
   for (let i = 0; i < 3; i++) { const s = page.getByRole("button", { name: /^(Skip|Skip tour|跳过)$/ }).first(); if (await s.isVisible().catch(() => false)) { await s.click(); await page.waitForTimeout(300); } else break; }
+  // Dec 3: an ask from a page is answered on that page now (src/OdeliaHere.tsx), so the chat is opened first: this test
+  // is about the chat's thread of live bots, and each message has to stay on screen to be checked at the end
+  const toChat = page.locator('a[href$="/app/odelia"]').first();
+  if (await toChat.isVisible().catch(() => false)) { await toChat.click(); await page.waitForTimeout(800); }
   const box = page.getByPlaceholder(/Ask Odelia/).first();
   await box.waitFor({ state: "visible", timeout: 10000 });
   let poked = 0, canvases = 0;
@@ -113,6 +117,203 @@ async function check(browser, screen) {
   return { problems, poked, canvases };
 }
 
+/* Business facts reads a PDF (2026-12-03). The reader threw on every PDF once it had read it (a call pdf.js no longer
+   has), the page caught it and said "a scan or a photo", and no test opened a PDF in a browser. This drops a real one:
+   a Chinese letter that names a standard character map, the kind that also needs the maps the build ships. */
+async function facts(browser, viewport) {
+  const problems = [];
+  const ctx = await browser.newContext({ viewport, locale: "en-US" });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  await page.goto(BASE);
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "settings/facts"); dispatchEvent(new PopStateEvent("popstate")); });
+  const input = page.locator(".fact-imp input[type=file]");
+  await input.waitFor({ state: "attached", timeout: 10000 }).catch(() => problems.push("Business facts has no file box"));
+  if (!problems.length) {
+    await input.setInputFiles(join(ROOT, "scripts/fixtures/cjk-standard-cmap.pdf"));
+    // the file stands as its name and what it would change, never as a wall of its text
+    const read = await page.waitForFunction(() => [...document.querySelectorAll(".fact-chg li")].some(li => li.textContent.includes("Qingchuan Tea LLC")), null, { timeout: 15000 }).then(() => true, () => false);
+    const got = await page.evaluate(() => ({ chip: document.querySelector(".fi-file b")?.textContent ?? "", offers: [...document.querySelectorAll(".fact-chg li")].map(li => li.textContent).join(" | "), note: document.querySelector(".fact-imp-act small")?.textContent ?? "", box: document.querySelector(".fact-imp textarea")?.value ?? "" }));
+    if (!read) problems.push(`the PDF's words were not read (the page said: "${got.note}")`);
+    else {
+      if (!got.offers.includes("加州洛杉矶市春街")) problems.push("the PDF's English was read but not its Chinese: the address under 地址 was not offered (the character maps didn't load, or the Chinese label wasn't read)");
+      if (got.chip !== "cjk-standard-cmap.pdf") problems.push(`the file read doesn't show as its name (shows "${got.chip}")`);
+      if (got.box.length > 0) problems.push("the PDF's text was poured into the box");
+      await page.locator(".fact-imp-act .pill").first().click();
+      const saved = await page.waitForFunction(() => [...document.querySelectorAll(".row.fact")].some(r => r.querySelector(".fact-v")?.textContent === "Qingchuan Tea LLC" && r.querySelector(".fact-src")?.textContent === "cjk-standard-cmap.pdf"), null, { timeout: 5000 }).then(() => true, () => false);
+      if (!saved) problems.push("Update all didn't save the legal name with the file as its source");
+    }
+  }
+  await ctx.close();
+  return problems;
+}
+
+/** Documents takes any file with any name, shows each the moment it is picked, says why one can't be kept without
+ *  stopping the others, and renames one in any language (docs/LESSONS.md, 2026-12-03). */
+async function documents(browser, viewport) {
+  const problems = [];
+  const ctx = await browser.newContext({ viewport, locale: "en-US" });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  await page.goto(BASE);
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "documents"); dispatchEvent(new PopStateEvent("popstate")); });
+  const input = page.locator(".tab-act input[type=file]");
+  await input.waitFor({ state: "attached", timeout: 10000 }).catch(() => problems.push("Documents has no upload box"));
+  if (problems.length) { await ctx.close(); return problems; }
+  const pdf = readFileSync(join(ROOT, "scripts/fixtures/cjk-standard-cmap.pdf"));
+  // the refused file comes first: before 2026-12-03 the first refusal dropped every file behind it
+  await input.setInputFiles([
+    { name: "backup.zip", mimeType: "application/zip", buffer: Buffer.from("PK") },
+    { name: "营业执照 2026.pdf", mimeType: "application/pdf", buffer: pdf },
+    { name: "عقد الإيجار.pdf", mimeType: "", buffer: pdf },   // no type from the phone: the extension says what it is
+    { name: "賃貸契約書 🍵.pdf", mimeType: "application/pdf", buffer: pdf },
+  ]);
+  const names = () => page.evaluate(() => [...document.querySelectorAll(".files.grid > .file:not(.up) .fmeta b")].map(e => e.textContent));
+  await page.waitForFunction(() => document.querySelectorAll(".files.grid > .file:not(.up) .frn").length >= 3, null, { timeout: 10000 }).catch(() => undefined);
+  const got = await names();
+  for (const n of ["营业执照 2026.pdf", "عقد الإيجار.pdf", "賃貸契約書 🍵.pdf"]) if (!got.includes(n)) problems.push(`${n} was not added (a refused file ahead of it must not stop it)`);
+  const why = await page.evaluate(() => document.querySelector(".file.up-failed .up-why")?.textContent ?? "");
+  if (!/doesn't keep this kind of file/.test(why)) problems.push(`the file that can't be kept doesn't say why on its card (says "${why}")`);
+  const rename = page.locator('button[aria-label="Rename 营业执照 2026.pdf"]');
+  if (!(await rename.count())) problems.push("an uploaded file has no rename button");
+  else {
+    await rename.click();
+    const box = page.locator(".frename input");
+    if ((await box.inputValue().catch(() => "")) !== "营业执照 2026") problems.push("the rename box doesn't open on the name without its extension");
+    await box.fill("사업자등록증 서울 – Đà Nẵng"); await box.press("Enter");
+    await page.waitForFunction(() => [...document.querySelectorAll(".files.grid > .file .fmeta b")].some(e => e.textContent === "사업자등록증 서울 – Đà Nẵng.pdf"), null, { timeout: 5000 }).catch(() => problems.push("a name in Korean and Vietnamese was not saved with its extension kept"));
+    if ((await names()).includes("营业执照 2026.pdf")) problems.push("the old name is still listed after a rename");
+  }
+  if (await page.locator('button[aria-label^="Rename DE 1"]').count()) problems.push("a form Placetta prepared can be renamed (only the business's own uploads can)");
+  await ctx.close();
+  return problems;
+}
+
+/** The license report (src/LicenseReport.tsx): nothing on it is ruled or boxed, nothing runs off the screen, its one
+ *  bar adds up, and on every license the badge and the line with it sit where the design puts them, in English,
+ *  Chinese and both (docs/LESSONS.md, 2026-12-03: "no horizontal line", "only bare minimum"). */
+async function report(browser, viewport) {
+  const problems = [];
+  const ctx = await browser.newContext({ viewport, locale: "en-US" });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  await page.goto(BASE);
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "permits"); dispatchEvent(new PopStateEvent("popstate")); });
+  const open = page.getByRole("button", { name: "License report" }).first();
+  await open.waitFor({ timeout: 10000 }).catch(() => problems.push("Licenses has no License report button"));
+  if (problems.length) { await ctx.close(); return problems; }
+  await open.click();
+  await page.waitForSelector(".lr-root .lr-row", { timeout: 10000 }).catch(() => problems.push("the report opened with no license on it"));
+  for (const mode of ["English", "中文", "EN + 中文"]) {
+    if (problems.length) break;
+    await page.getByRole("button", { name: mode, exact: true }).click();
+    await page.waitForTimeout(250);
+    const found = await page.evaluate(() => {
+      const out = [], W = innerWidth, root = document.querySelector(".lr-root");
+      if (root.scrollWidth > W + 1) out.push("the report scrolls sideways");
+      for (const e of root.querySelectorAll("*")) {
+        const x = e.getBoundingClientRect(), cs = getComputedStyle(e);
+        if (x.width && x.height && (x.right > W + 1 || x.left < -1)) { out.push(`off the screen: .${e.className}`); break; }
+        // a rule is a border on the top or bottom of anything that isn't a control, or an <hr>
+        if (e.tagName === "HR" || (!e.closest("input, select, button, .select") && ["Top", "Bottom"].some(s => parseFloat(cs[`border${s}Width`]) > 0 && cs[`border${s}Style`] !== "none"))) { out.push(`ruled: ${e.tagName.toLowerCase()}.${e.className}`); break; }
+      }
+      // the bare minimum: no panel behind the summary, no card behind a license, and one progress bar that adds up
+      for (const sel of [".lr-sum", ".lr-row"]) { const cs = getComputedStyle(root.querySelector(sel)); if (cs.backgroundColor !== "rgba(0, 0, 0, 0)" || cs.boxShadow !== "none") out.push(`${sel} has a box behind it`); }
+      const segs = [...root.querySelectorAll(".lr-prog i")], bar = root.querySelector(".lr-prog")?.getBoundingClientRect(), fig = root.querySelector(".lr-figs").getBoundingClientRect();
+      if (!bar || segs.length < 1 || bar.height < 8 || Math.abs(bar.left - fig.left) > 1 || Math.abs(bar.right - fig.right) > 1) out.push("the progress bar is missing, thin, or off the numbers' edges");
+      else if (segs.some(e => e.getBoundingClientRect().width < 8)) out.push("a part of the progress bar is too small to see");
+      const wide = W > 720;
+      for (const row of root.querySelectorAll(".lr-row")) {
+        const c = row.querySelector(".lr-chip")?.getBoundingClientRect(), f = row.querySelector(".lr-fee")?.getBoundingClientRect(), m = row.querySelector(".lr-main").getBoundingClientRect(), name = row.querySelector("h3").textContent.slice(0, 32);
+        if (!c || !f) { out.push(`${name}: no badge or no line beside it`); continue; }
+        if (wide ? Math.abs(c.right - f.right) > 1 || m.right > c.left - 8 : Math.abs(c.left - m.left) > 1 || (f.height < 30 && Math.abs((c.top + c.bottom) / 2 - (f.top + f.bottom) / 2) > 2)) out.push(`${name}: the badge and the line with it are out of place`);
+      }
+      const dd = [...root.querySelectorAll(".lr-figs dd")];
+      if (dd.length !== 4 || new Set(dd.map(e => getComputedStyle(e).fontSize)).size !== 1 || new Set(dd.map(e => Math.round(e.parentElement.getBoundingClientRect().width))).size !== 1) out.push("the four numbers aren't four of one size in columns of one width");
+      const shown = [...root.querySelectorAll(".lr-dl")].filter(e => e.getBoundingClientRect().width > 0).length;
+      if (shown !== 2) out.push(`${shown} download buttons show (two should: the spreadsheet and the PDF)`);
+      return out;
+    });
+    for (const f of [...new Set(found)].slice(0, 5)) problems.push(`${mode}: ${f}`);
+  }
+  await ctx.close();
+  return problems;
+}
+
+/** Status pages in the sample (src/sampleTrust.ts): the sheet makes a link and its QR code, the link opens a page that
+ *  asks for its password, shows what the owner chose, takes a request for documents that lands in the owner's sheet,
+ *  follows a change at once and stops when revoked. Before 2026-12-03 the sample's sheet did nothing. */
+async function statusPage(browser, viewport) {
+  const problems = [];
+  const ctx = await browser.newContext({ viewport, locale: "en-US" });
+  // the sample build is served as plain files: a status page's address is answered with the app, as the site does
+  await ctx.route("**/app/trust/**", r => r.fulfill({ path: join(dir, "app", "index.html"), contentType: "text/html" }));
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  await page.goto(BASE);
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "stores"); dispatchEvent(new PopStateEvent("popstate")); });
+  const step = async (what, f) => { if (problems.length) return; try { await f(); } catch (e) { problems.push(`${what}: ${e.message.split("\n")[0]}`); } };
+  let url = "", viewer;
+  await step("opening the sheet", async () => {
+    await page.getByRole("button", { name: "Store tools" }).click();
+    await page.getByText("Status pages", { exact: true }).click();
+    await page.locator(".ts-form").waitFor({ timeout: 8000 });
+  });
+  await step("making a link", async () => {
+    await page.fill(".ts-form input[type=text]", "Landlord, Westfield");
+    await page.locator(".ts-form .ts-switch", { hasText: "Let them ask for documents" }).locator("input").check();
+    await page.getByRole("button", { name: "30 days" }).click();
+    await page.fill(".ts-form input[type=password]", "tea-leaf-88");
+    await page.getByRole("button", { name: "Make the link and QR code" }).click();
+    await page.locator(".ts-new code").waitFor({ timeout: 5000 });
+    url = await page.locator(".ts-new code").textContent();
+    if (!/\/app\/trust\/sample-[a-z0-9-]+\.[A-Za-z0-9_-]+$/.test(url)) throw new Error(`the link is not a status page's address: ${url}`);
+    if (!(await page.locator(".ts-qr svg").count())) throw new Error("no QR code beside the link");
+    if (!(await page.locator(".ts-link").count())) throw new Error("the new link isn't listed under the ones shared");
+  });
+  await step("the viewer's page", async () => {
+    viewer = await ctx.newPage();
+    viewer.on("pageerror", e => problems.push(`uncaught on the status page: ${e.message}`));
+    await viewer.goto(url);
+    await viewer.locator(".tp-lock input").waitFor({ timeout: 10000 });
+    await viewer.fill(".tp-lock input", "not-the-one"); await viewer.click(".tp-lock button");
+    await viewer.locator(".tp-err").waitFor({ timeout: 3000 });
+    if (await viewer.locator(".tp-row").count()) throw new Error("a wrong password showed the page");
+    await viewer.fill(".tp-lock input", "tea-leaf-88"); await viewer.click(".tp-lock button");
+    await viewer.locator(".tp-row").first().waitFor({ timeout: 5000 });
+    await viewer.click(".tp-lang button:not([data-lang=en])");
+    if (!/状态页|狀態頁/.test(await viewer.locator(".tp-brand").textContent())) throw new Error("the page's language buttons do nothing");
+    await viewer.click(".tp-lang button[data-lang=en]");
+    await viewer.fill(".tp-ask input[autocomplete=name]", "Dana Reyes"); await viewer.fill(".tp-ask input[type=email]", "dana@westfield.example"); await viewer.fill(".tp-ask textarea", "A copy of the seller's permit");
+    await viewer.click(".tp-ask button[type=submit]");
+    await viewer.locator(".tp-sent").waitFor({ timeout: 3000 });
+  });
+  await step("the owner's side", async () => {
+    await page.bringToFront();
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await page.locator(".ts-req", { hasText: "Dana Reyes" }).waitFor({ timeout: 4000 });
+    if (!/Opened 1 time/.test(await page.locator(".ts-link").first().innerText())) throw new Error("the open wasn't counted");
+    await page.getByRole("button", { name: "Decline" }).click();
+    await page.locator(".ts-req").waitFor({ state: "detached", timeout: 3000 });
+    await page.locator(".ts-link details summary").first().click();
+    await page.locator(".ts-link details .ts-switch", { hasText: "Store address" }).locator("input").uncheck();
+    await page.waitForTimeout(300);
+    await viewer.reload(); await viewer.fill(".tp-lock input", "tea-leaf-88"); await viewer.click(".tp-lock button");
+    await viewer.locator(".tp-row").first().waitFor({ timeout: 5000 });
+    if (await viewer.locator(".tp-addr").count()) throw new Error("the address still shows after the owner turned it off");
+    await page.getByRole("button", { name: "Revoke" }).first().click();
+    await page.waitForTimeout(300);
+    await viewer.reload();
+    await viewer.locator(".tp-gone").waitFor({ timeout: 5000 });
+  });
+  await ctx.close();
+  return problems;
+}
+
 const browser = await chromium.launch();
 let failed = 0;
 for (let run = 1; run <= RUNS; run++) {
@@ -122,6 +323,26 @@ for (let run = 1; run <= RUNS; run++) {
     if (!ok) failed++;
     console.log(`${RUNS > 1 ? `run ${run}  ` : ""}${ok ? "ok  " : "FAIL"}  ${s.name}: ${r.canvases} canvas, ${r.poked} pokes${ok ? "" : "\n      " + [...new Set(r.problems)].slice(0, 8).join("\n      ")}`);
   }
+}
+for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
+  const problems = await facts(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Business facts reads a PDF, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["mobile 375", { width: 375, height: 812 }]]) {
+  const problems = await statusPage(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Status pages work in the sample: link, password, request, change, revoke, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
+  const problems = await report(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  The license report: nothing ruled or boxed, everything in place, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
+  const problems = await documents(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Documents takes any file and renames it, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 await browser.close();
 console.log(failed ? `\ntest:crash FAILED (${failed})` : "\ntest:crash: no error and no blank page");

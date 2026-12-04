@@ -78,6 +78,7 @@ export type Application = {
   versions?: FormVersion[];  // the agency's own form, filled, each time its answers changed (src/forms/versions.ts); newest last
   filed?: Filed;             // its latest filing as the filings table has it (src/finish.ts stampFilings): the proof a job waits on
   expedite?: string;         // the agency's expedite option the owner chose (src/forms/expedite.ts expediteOptions id); absent: standard
+  renewalOf?: string;        // the application this one renews (src/start.ts startRenewals): last time's answers carried over
 };
 
 /** A line that changed between two filled copies of a form. */
@@ -140,7 +141,7 @@ export type Approval = {
 };
 /** A change to something that already exists, which the agent only makes after you confirm it. */
 export type Change =
-  | { op: "move_store"; store: string; name?: string; address?: string; city: string; state: string; planned_open?: string }
+  | { op: "move_store"; store: string; name?: string; address?: string; city: string; state: string; /** a move outside the US: the country, and state is "" */ country?: { en: string; zh: string }; planned_open?: string }
   | { op: "remove_store"; store: string }
   | { op: "remove_app"; app: string; reason?: string }
   | { op: "set_budgets"; budgets: Budget[] }
@@ -163,7 +164,11 @@ export type Change =
 /** Something that changed or is coming up, found by the daily monitor (or, in the sample, worked out from the deadlines). */
 export type UpdateItem = { id: string; kind: "deadline" | "renewal" | "filing" | "payment" | "team" | "mail" | "purchase" | "mention"; title: Bi; body?: Bi; app?: string; at: string; read: boolean; prompt?: Bi;
   /** An email Odelia holds for its undo window (a Hands-off ask): its id, for Undo. */
-  undo?: string };
+  undo?: string;
+  /** The monitor's own key for it (what it is about), so repeats fold (src/notice.ts). */
+  key?: string;
+  /** How many times the same words came, and when they first did. */
+  times?: number; since?: string };
 
 export type Audit = { id: string; at: string; actor: Actor; who?: Bi; action: Bi; object: Bi; detail?: Bi };
 export type FactGroup = "business" | "location" | "operations" | "rules";
@@ -276,6 +281,9 @@ export type Workspace = {
   declined?: { official?: string; name: Bi; store?: string; reason?: string; at: string }[];
   /** Plan review comments an agency sent back, each round to its resubmittal (src/corrections.ts). */
   corrections?: import("./corrections").CorrectionRound[];
+  /** Customers Odelia found for the business, each with the page it came from, and what it turned into: contacted,
+   *  replied, won and for how much (src/leadgen/leads.ts). Businesses and professionals only, never a private person. */
+  leads?: import("./leadgen/leads").Lead[];
 };
 /** The plan a new workspace starts with: what and where the person typed, when, and how many permits the registry listed.
  *  filled: the form lines filled from the signup answers (src/plan/prefill.ts); win: the application put up for approval
@@ -362,7 +370,9 @@ const fromYou = B("You told me", "您告诉我的");
 /* Sample stores: one open in Queens (NYC rules apply), one opening in San Jose. All sample data. */
 const days = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => inDays(from + i));
 const LOG_MISSED = new Set([inDays(-9) + "pest", inDays(-4) + "cleaning"]);
-export const SAMPLE_STORES: Store[] = [
+/* The sample data below is built inside functions marked pure, so a bundle that never reads it (Odelia's server copy,
+   scripts/build-agent.mjs, which has a 4 MB budget) drops it. The browser reads it and gets the same values. */
+export const SAMPLE_STORES: Store[] = /* @__PURE__ */ (() => [
   {
     id: "flushing", name: B("Flushing, Main St", "法拉盛 Main St 店"), address: "Main St, Flushing, NY (sample)", stage: "open",
     plannedOpen: inDays(-131), opened: inDays(-131), grade: { letter: "A", date: inDays(-41) }, rules: ["nyc_grades", "nyc_fww"],
@@ -400,14 +410,14 @@ export const SAMPLE_STORES: Store[] = [
     value: { closures: 0, fines: 0, caught: 1 },
     apps: ["ein", "seller", "edd", "handler", "plancheck", "pto", "btc", "building", "sign", "fire"],
   },
-];
+])();
 
 /* The sample's replays (src/replay.ts): the moments of the runs behind its jobs, as the browser keeps them. The plan
    check went through two shifts; the inspection job was split across both stores, each worked by its own bot. */
 const mo = (min: number, bot: string, job: string, s: Omit<Step, "state"> & { state?: Step["state"] }): Step => ({ state: "working", at: ago(min), bot, job, ...s });
 const PLAN = "job-plan", READY = "job-ready", FL = "job-ready-fl", SJR = "job-ready-sj";
 const planApp = B("Food facility plan check", "食品设施图纸审查");
-export const SAMPLE_RUNS: RunLog[] = [
+export const SAMPLE_RUNS: RunLog[] = /* @__PURE__ */ (() => [
   { id: "local-plan-1", at: ago(60 * 26), bot: "odelia", job: PLAN, steps: [
     mo(60 * 26, "odelia", PLAN, { state: "searching", label: B("Reading your workspace", "读取您的工作区") }),
     mo(60 * 26 - 1, "odelia", PLAN, { state: "searching", kind: "tool", fn: "find_official_forms", label: B("Looked up the official forms", "查找官方表格"), in: B("milk tea shop, San Jose, CA", "奶茶店，加州圣何塞"), out: B("3 forms found", "找到 3 份表格"), ok: true }),
@@ -465,9 +475,9 @@ export const SAMPLE_RUNS: RunLog[] = [
     mo(40, "sanjose", SJR, { state: "searching", kind: "tool", fn: "find_files", label: B("Searched the drive", "搜索云盘"), in: B("\"contractor schedule\"", "“承包商进度表”"), out: B("Google Drive or Dropbox isn't connected. Ask the person to connect it in Settings, Integrations.", "未成功：Google Drive or Dropbox isn't connected. Ask the person to connect it in Settings, Integrations."), ok: false }),
     mo(12, "sanjose", SJR, { state: "weaving", kind: "tool", fn: "set_plan", label: B("Updated the plan", "更新计划"), in: B("San Jose, North First St: get ready for the pre-opening inspection, 4 steps", "圣何塞 North First St 店：为开业前检查做好准备，4 步"), out: B("2 of 4 steps done", "已完成 2/4 步"), ok: true }),
   ] },
-];
+])();
 
-export const SAMPLE: Workspace = {
+export const SAMPLE: Workspace = /* @__PURE__ */ (() => ({
   business: B("Moonleaf Tea", "Moonleaf Tea 奶茶"),
   goal: B("Open by March 2027", "2027 年 3 月开业"),
   locations: [
@@ -784,7 +794,7 @@ export const SAMPLE: Workspace = {
     { id: "c-city", name: B("City of San Jose permits", "圣何塞市许可证服务"), level: "city", state: "connected", detail: B("Business tax, building and sign permits", "营业税、建筑与招牌许可") },
     { id: "c-fire", name: B("San Jose Fire Department", "圣何塞消防局"), level: "city", state: "missing", detail: B("Connect so Placetta can book the inspection", "连接后快哉即可预约检查") },
   ],
-};
+}))();
 
 export const SUGGESTIONS: Bi[] = [
   B("File everything that's ready", "把能提交的都提交"),
@@ -806,12 +816,12 @@ export type LicenseHit = { name: Bi; agency: Bi; level: Level; fee: Bi; est: Bi;
 const FREE = B("No fee", "免费");
 const VARIES = B("Placetta confirms with the agency", "快哉向机构核实");
 
-export const MATCH_SJ: LicenseHit[] = [
+export const MATCH_SJ: LicenseHit[] = /* @__PURE__ */ (() => [
   ...SAMPLE.apps.map(a => ({ name: a.name, agency: a.agency, level: a.level, fee: a.fees.reduce((s, f) => s + f.amount, 0) ? same("$" + a.fees.reduce((s, f) => s + f.amount, 0).toLocaleString("en-US")) : FREE, est: a.est, source: a.source, have: a.id })),
   { name: B("LLC Statement of Information", "有限责任公司信息声明"), agency: B("California Secretary of State", "加州州务卿"), level: "state", fee: same("$20"), est: B("Every 2 years. Filed online the same day", "每 2 年一次，网上当天提交"), source: SRC.sos },
-];
+])();
 
-export const MATCH_FREMONT: LicenseHit[] = [
+export const MATCH_FREMONT: LicenseHit[] = /* @__PURE__ */ (() => [
   { name: B("Employer Identification Number", "雇主识别号码（EIN）"), agency: B("IRS", "美国国税局"), level: "federal", fee: FREE, est: B("Already have it. Carries over", "已有，可沿用"), source: SRC.irs, carry: true },
   { name: B("Seller's permit for the new location", "新门店的销售许可证"), agency: B("California Department of Tax and Fee Administration", "加州税费管理局"), level: "state", fee: FREE, est: B("Added under your existing account", "在现有账户下添加"), source: SRC.cdtfa },
   { name: B("Employer payroll tax account", "雇主工资税账户"), agency: B("California EDD", "加州就业发展局"), level: "state", fee: FREE, est: B("Same account. Carries over", "同一账户，可沿用"), source: SRC.edd, carry: true },
@@ -822,7 +832,7 @@ export const MATCH_FREMONT: LicenseHit[] = [
   { name: B("Building permit for the build-out", "店面装修建筑许可"), agency: B("City of Fremont", "弗里蒙特市"), level: "city", fee: VARIES, est: B("After the county approves the plans", "县政府批准图纸后"), source: SRC.fremont },
   { name: B("Sign permit", "招牌许可"), agency: B("City of Fremont", "弗里蒙特市"), level: "city", fee: VARIES, est: B("Placetta checks", "快哉核实"), source: SRC.fremont },
   { name: B("Fire inspection", "消防检查"), agency: B("Fremont Fire Department", "弗里蒙特消防局"), level: "city", fee: VARIES, est: B("After the build-out", "装修完成后"), source: SRC.fremont },
-];
+])();
 
 /** A first pass for anywhere else, by kind of business. Every row says it still needs checking. */
 export function genericMatch(what: string, where: string): LicenseHit[] {

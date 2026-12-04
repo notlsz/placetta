@@ -11,7 +11,7 @@
 // Every ask is a row in odelia_chases, claimed before it goes, so two runs of the monitor never ask twice. Asks go out on
 // weekdays only (the stores' own day). Pure apart from the io it's handed; tested in initiative_test.ts.
 // @deno-types="../_shared/opening.d.ts"
-import { chaseMail, contactsOf, MAX_ASKS, morning, morningUpdate, newToken, normalizeState, weekday, type ChaseLog, type Chase, type Move, type RenewalPrep } from "../_shared/opening.js";
+import { chaseMail, contactsOf, MAX_ASKS, morning, newToken, normalizeState, noticeKey, oneTap, standingNotice, weekday, type ChaseLog, type Chase, type Move, type RenewalPrep } from "../_shared/opening.js";
 
 type Bi = { en: string; zh: string };
 export type Update = { workspace_id: string; kind: "agent"; title: Bi; body?: Bi; app_id?: string | null; dedupe: string };
@@ -31,6 +31,9 @@ export type InitIO = {
   mail: ((to: string, subject: string, text: string) => Promise<{ ok: boolean; id?: string }>) | null;
   /** A renewal prepared once per deadline and date. */
   claimPrep(ws: string, key: string, date: string): Promise<boolean>;
+  /** What this workspace was already told about exactly these things: the day of the first notice (null: never) and
+   *  the last reminder written. key is "needs:<the things' key>". */
+  noticed?(ws: string, key: string, titles?: string[]): Promise<{ first: string | null; reminded: number }>;
 };
 export type InitResult = { update: Update | null; sent: number; later: Move[]; holds: Update[] };
 
@@ -38,7 +41,7 @@ const isHan = (s: string) => /[㐀-鿿]/.test(s);
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^[A-Z][a-z]+ [A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
 /** One workspace's morning: the asks Hands-off sends now, the moves a run has to start (later), and the Update. */
-export async function initiative(ws: string, name: string, state: unknown, today: string, io: InitIO, o: { canStart: boolean; filings?: { app_id: string; status: string; agent_state?: string | null }[]; holdMinutes?: number; now?: string }): Promise<InitResult> {
+export async function initiative(ws: string, name: string, state: unknown, today: string, io: InitIO, o: { canStart: boolean; filings?: { app_id: string; status: string; agent_state?: string | null }[]; holdMinutes?: number; now?: string; monthly?: boolean }): Promise<InitResult> {
   if (!state || typeof state !== "object") return { update: null, sent: 0, later: [], holds: [] };
   let w: ReturnType<typeof normalizeState>;
   try { w = normalizeState(name, state as Record<string, unknown>); } catch { return { update: null, sent: 0, later: [], holds: [] }; }
@@ -80,8 +83,15 @@ export async function initiative(ws: string, name: string, state: unknown, today
       }
     }
   }
-  const u = morningUpdate(m, started);
-  return { update: u ? { workspace_id: ws, kind: "agent", dedupe: `morning:${today}`, title: u.title, body: u.body } : null, sent, later, holds };
+  // One notice about what waits on the owner, keyed by the things and not the day (src/notice.ts): told once, then
+  // reminded on days 3, 10 and 24. It was two notices every morning, each keyed by the date.
+  let told: { first: string | null; reminded: number } = { first: null, reminded: 0 }, tap = 0;
+  if (m.needs.length) {
+    try { told = (await io.noticed?.(ws, `needs:${noticeKey(m.needs.map((x) => x.key))}`, m.needs.map((x) => x.title.en))) ?? told; } catch { /* told stays empty: the notice's own key still keeps it to one */ }
+    try { const ids = new Set(oneTap(w, today, { account: true, filings: o.monthly !== false }).ids); tap = m.needs.filter((x) => ids.has(x.key.replace(/^a:/, ""))).length; } catch { tap = 0; }
+  }
+  const u = standingNotice(m.needs, started, today, { ...told, oneTap: tap });
+  return { update: u ? { workspace_id: ws, kind: "agent", dedupe: u.dedupe, title: u.title, body: u.body } : null, sent, later, holds };
 }
 
 /** The Update a held ask carries, so the app can offer Undo on it while the ask is still held (src/App.tsx). */

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* npm run test:abroad: sign-up in Hong Kong, Macau, Shenzhen and Shanghai, in a real browser.
+/* npm run test:abroad: sign-up in Hong Kong, Macau, Shenzhen, Shanghai and Wuhan, and in two countries the registry
+   holds nothing for, in a real browser.
 
    Why: on 2026-12-03 the four were made to work (docs/LESSONS.md, "nobody could start an account in Hong Kong, and
    Macau was Missouri") and checked by the walk's accounts, which call sign-up's own code. Nobody had typed the line
@@ -41,12 +42,21 @@ const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
 const CASES = [
   { place: "Hong Kong", lang: "en", line: "Opening a restaurant in Hong Kong", has: ["Business registration with the Inland Revenue Department", "Restaurant licence"], at: /Hong Kong/ },
   { place: "Hong Kong", lang: "zh", line: "我想在香港開火鍋店", has: ["商业登记", "食肆牌照"], at: /香港/ },
+  // the licence follows the kind of business (2026-12-03: a bakery was given the restaurant licence, a bar no liquor licence)
+  { place: "Hong Kong", lang: "en", line: "Bakery in Hong Kong", has: ["Bakery licence"], hasNot: ["Restaurant licence"], at: /Hong Kong/, widths: [375] },
+  { place: "Hong Kong", lang: "zh", line: "在香港開酒吧", has: ["食肆牌照", "酒牌"], at: /香港/, widths: [1280] },
   { place: "Macau", lang: "en", line: "Milk tea shop in Macau", has: ["Business tax registration (Form M/1)", "Food and beverage establishment licence"], at: /Macau/ },
   { place: "Macau", lang: "zh", line: "在澳門開奶茶店", has: ["营业税开业申报", "饮食场所牌照"], at: /澳门/ },
   { place: "Shenzhen", lang: "en", line: "Coffee shop in Shenzhen", has: ["Company registration and business license", "Food business license", "Shenzhen's one-stop portal"], at: /Shenzhen/ },
   { place: "Shenzhen", lang: "zh", line: "在深圳开奶茶店", has: ["营业执照", "食品经营许可证", "深圳"], at: /深圳/ },
   { place: "Shanghai", lang: "en", line: "Restaurant in Shanghai", has: ["Company registration and business license", "Food business license", "Shanghai's one-stop portal"], at: /Shanghai/ },
   { place: "Shanghai", lang: "zh", line: "在上海开火锅店", has: ["营业执照", "食品经营许可证", "上海"], at: /上海/ },
+  { place: "Wuhan", lang: "en", line: "Coffee shop in Wuhan", has: ["Company registration and business license", "Food business license", "Wuhan's one-stop portal"], at: /Wuhan/ },
+  { place: "Wuhan", lang: "zh", line: "我想在武汉开火锅店", has: ["营业执照", "食品经营许可证", "武汉"], at: /武汉/ },
+  // two countries the registry holds nothing for, standing for the rest of the world: the plan names the steps there,
+  // claims none of them, and is never the United States' (until 2026-12-03 it was, with an IRS employer number)
+  { place: "Iceland", lang: "en", line: "Restaurant in Reykjavik, Iceland", has: ["Company or business registration", "Tax registration", "Food business licence or registration"], at: /Reykjavik|Iceland/, unread: true },
+  { place: "South Korea", lang: "zh", line: "在韩国首尔开奶茶店", has: ["公司或商业登记", "税务登记", "食品经营许可或登记"], at: /首尔|韩国|Seoul/, unread: true },
 ].filter(c => !ONLY || c.line.includes(ONLY) || c.place.includes(ONLY));
 const WIDTHS = [375, 768, 1280];
 /** Nothing from the United States belongs in a plan abroad. */
@@ -97,7 +107,7 @@ async function runCase(c, width) {
   const appear = (sel, ms = 15000) => p.locator(sel).first().waitFor({ timeout: ms }).then(() => true, () => false);
   const shot = name => p.screenshot({ path: join(OUT, `${tag}-${name}.png`), fullPage: true }).catch(() => {});
   const wide = async where => { const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if (over > 1) problems.push(`${where} is ${over}px wider than the screen`); };
-  const deadline = new Promise((_, no) => setTimeout(() => no(new Error("not done after two minutes")), 120000));
+  const deadline = new Promise((_, no) => setTimeout(() => no(new Error("not done after three minutes")), 180000));
   try { await Promise.race([deadline, (async () => {
     await p.goto(BASE);
     await appear("#gate-email, #onb-line, main.content");
@@ -124,7 +134,9 @@ async function runCase(c, width) {
     for (let i = 0; i < 10 && !(await p.locator("#onb-legal").count()) && !(await p.locator("main.content h1").count()); i++) {
       if (await p.locator("#onb-q").count()) { await p.locator(".onb-act3 .sbtn.line").click(); await p.waitForTimeout(250); }
       else if (await p.locator("[data-plan-next]").count()) { await shot("2-plan"); await wide("the plan as it builds");
-        if (/Hong Kong, Hong Kong|Macau, Macau/.test(await p.locator("body").innerText())) problems.push("the plan says the place twice"); await p.locator("[data-plan-next]").click(); await p.waitForTimeout(250); }
+        if (/Hong Kong, Hong Kong|Macau, Macau/.test(await p.locator("body").innerText())) problems.push("the plan says the place twice");
+        // a plan in which nothing is confirmed states no opening date and offers confirming, not filling
+        if (c.unread && /Opening [A-Z][a-z]{2} \d|预计开业|In about \d+ weeks|约 \d+ 周|Fill my first application|填写第一份申请/.test(await p.locator("body").innerText())) problems.push("a plan with nothing confirmed states an opening date or offers to fill an application"); await p.locator("[data-plan-next]").click(); await p.waitForTimeout(250); }
       else await p.waitForTimeout(400);
     }
     if (await p.locator("#onb-legal").count()) { await p.locator(".onb-skipall").click().catch(() => p.click("form.onb button[type=submit]")); }
@@ -138,24 +150,52 @@ async function runCase(c, width) {
     // the first application Home offers is one Odelia takes, never one handed in at a counter
     const firstApp = /(?:Fill your first application: |填写您的第一份申请：)([^\n]+)/.exec(home)?.[1] ?? "";
     if (IN_PERSON.test(firstApp)) problems.push(`Home's first application is an in-person step: "${firstApp}"`);
+    if (c.unread && (firstApp || /Opening around|前后开业/.test(home) || !/Confirm your first step|核实您的第一步/.test(home))) problems.push("Home offers to fill an application, or states an opening date, for a plan with nothing confirmed");
     await p.goto(BASE + "permits");
     await appear("main.content h1", 15000);
     await p.waitForTimeout(800);
     await shot("4-licenses"); await wide("Licenses");
     const text = await p.locator("main").innerText();
     for (const h of c.has) if (!text.includes(h)) problems.push(`Licenses doesn't name "${h}"`);
+    for (const h of c.hasNot ?? []) if (text.includes(h)) problems.push(`Licenses names "${h}", which this kind of business doesn't need`);
     const us = NOT_HERE.exec(home + "\n" + text);
     if (us) problems.push(`a US filing in the plan: "${us[0]}"`);
     if (/undefined|NaN|\[object Object\]/.test(text)) problems.push("Licenses shows undefined, NaN or [object Object]");
     if (!(await p.locator("#root").innerText()).trim()) problems.push("a blank page");
+    // every licence opens: its drawer names an agency, links a government page with the sentence read there (a plan with
+    // nothing confirmed links nothing and says so), asks for no US line, and fits the screen
+    const rowSel = "main .apps-t .tr.row, main button.row.arow";
+    const nRows = await p.locator(rowSel).filter({ visible: true }).count();
+    if (!nRows) problems.push("Licenses has no rows to open");
+    for (let k = 0; k < nRows; k++) {
+      const row = p.locator(rowSel).filter({ visible: true }).nth(k);
+      const name = ((await row.innerText().catch(() => "")).split("\n")[0] || `row ${k + 1}`).slice(0, 60);
+      await row.scrollIntoViewIfNeeded().catch(() => {});
+      await row.click().catch(() => {});
+      const dlg = p.locator("[role=dialog]").filter({ visible: true }).first();
+      if (!(await dlg.waitFor({ timeout: 6000 }).then(() => true, () => false))) { problems.push(`"${name}" didn't open`); continue; }
+      await p.waitForTimeout(350);
+      const d = await dlg.innerText();
+      if (k === 0) { await shot("5-drawer"); await wide("a licence's drawer"); }
+      if (/undefined|NaN|\[object Object\]/.test(d)) problems.push(`"${name}": its drawer shows undefined, NaN or [object Object]`);
+      const usLine = /\bEIN\b|Federal tax ID|State of formation|Social Security (?:number|no\b)|\bSSN\b|ZIP code|联邦税号|成立州/.exec(d);
+      if (usLine) problems.push(`"${name}": its drawer asks for a US line ("${usLine[0]}")`);
+      // nothing abroad is filed by Odelia (no filing connection to these agencies): no drawer says she files it
+      if (/fills and files it|Fill and file|填写并提交|填写和提交由 Odelia 完成|fills it and files it|填好表格并提交。/.test(d)) problems.push(`"${name}": its drawer says Odelia files it`);
+      const links = await dlg.locator("a[href^=http]").evaluateAll(as => as.map(a => a.href));
+      const gov = links.filter(h => /\.gov(\.[a-z]{2})?\/|\.gov(\.[a-z]{2})?$|gov\.hk|gov\.mo|gov\.cn|\.org\.hk/.test(h));
+      if (c.unread ? links.some(h => !/placetta/.test(h)) : !gov.length) problems.push(c.unread ? `"${name}": a plan with nothing confirmed links a page (${links[0]})` : `"${name}": its drawer links no government page`);
+      await p.keyboard.press("Escape"); await p.waitForTimeout(250);
+      if (await dlg.isVisible().catch(() => false)) { await p.locator("[role=dialog] button[aria-label]").first().click().catch(() => {}); await p.waitForTimeout(250); }
+    }
   })()]);
   } catch (e) { problems.push((e.message || String(e)).split("\n")[0].slice(0, 200)); await shot("x-stopped"); }
   await ctx.close().catch(() => {});
-  return { order: CASES.indexOf(c) * 10 + WIDTHS.indexOf(width), bad: problems.length > 0,
+  return { order: CASES.indexOf(c) * 10 + WIDTHS.indexOf(width) + 1, bad: problems.length > 0,
     row: `${problems.length ? "FAIL" : "ok  "} ${c.place.padEnd(10)} ${c.lang}  ${String(width).padStart(4)}  ${c.line}${problems.length ? "\n       " + [...new Set(problems)].join("\n       ") : ""}` };
 }
 // several at once (each is its own browser context, with its own account): 24 sign-ups in about four minutes
-const todo = CASES.flatMap(c => WIDTHS.map(width => [c, width]));
+const todo = CASES.flatMap(c => (c.widths ?? WIDTHS).map(width => [c, width]));
 const done = [];
 await Promise.all(Array.from({ length: Math.min(JOBS, todo.length) }, async () => {
   for (let job = todo.shift(); job; job = todo.shift()) done.push(await runCase(job[0], job[1]));

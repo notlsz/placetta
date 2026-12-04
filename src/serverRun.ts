@@ -1,3 +1,4 @@
+import { asksFromApps } from "./askParse";
 import { noteCall, type SelfState } from "./selfLearn";
 import { same, type Bi } from "./bi";
 import { withNextPath } from "./nextPath";
@@ -10,6 +11,7 @@ import { clean, honest, makeTools, messagesModel, official, outOfSteps, rules, r
 import { groupOf, groupsFor, toolLoader } from "./toolIntent";
 import { instantAnswer } from "./plan/instant";
 import { instantLane } from "./instantLane";
+import { typedStart } from "./start";
 import { daysFromNow } from "./time";
 import { addSpan, modelSpan, type Span } from "./trace";
 import { B } from "./bi";
@@ -69,7 +71,7 @@ export type RunState = {
   text: string;
   lastToolAt: number;
   sources: Source[];
-  made: { apps: string[]; approvals: string[]; memory: Bi[]; skills?: Bi[]; files: string[]; matches?: Reply["matches"]; table?: Reply["table"]; job?: string; split?: string[] };
+  made: { apps: string[]; approvals: string[]; memory: Bi[]; skills?: Bi[]; files: string[]; matches?: Reply["matches"]; table?: Reply["table"]; asks?: Reply["asks"]; job?: string; split?: string[] };
   /** Store bots: this run split work across stores and is waiting for them (waiting), or has been woken with their
    *  results to write the summary (woke). */
   waiting?: boolean; woke?: boolean;
@@ -195,6 +197,8 @@ const via = (channel: Channel | undefined) => (channel && channel !== "app" ? VI
  *  mcpReads: the connected apps' tools this run was offered from outside the app, which are only ones that read. */
 export function channelRefuses(o: { channel?: Channel; plainSms?: boolean; mcpReads?: Set<string> }, tool: string, input: Record<string, unknown>): string | null {
   if (!isRemote(o.channel)) return null;
+  // fields under a reply exist only in the app: from a text, a call or an email she asks in her words
+  if (tool === "ask_owner") return `Error: From ${via(o.channel)} there are no fields to answer in. Ask in your reply instead, each question on its own short line.`;
   // connected apps (src/mcp.ts): nothing from plain SMS, and from anywhere else outside the app only what reads
   if (tool.startsWith(MCP_PREFIX) && (o.plainSms || !o.mcpReads?.has(tool)))
     return `Error: From ${o.plainSms ? "a plain text message" : via(o.channel)} Odelia ${o.plainSms ? "doesn't use connected apps" : "only reads from connected apps"}. Tell them to do this in the Placetta app.`;
@@ -357,7 +361,7 @@ export async function runRounds(o: {
     if (ref) o.apply(w => ({ ...w, jobs: (w.jobs ?? []).map(j => (j.id === ref && j.status === "waiting" && (j.on === "odelia" || (!j.on && j.waiting?.en === STOPPED_HERE.en))
       ? { ...j, status: "running" as const, on: undefined, waiting: undefined, updated: new Date().toISOString() } : j)) }));
   }
-  const made: Made = { apps: new Set(st.made.apps), approvals: [...st.made.approvals], memory: [...st.made.memory], skills: [...(st.made.skills ?? [])], files: [...st.made.files], matches: st.made.matches, table: st.made.table, lastToolAt: st.lastToolAt,
+  const made: Made = { apps: new Set(st.made.apps), approvals: [...st.made.approvals], memory: [...st.made.memory], skills: [...(st.made.skills ?? [])], files: [...st.made.files], matches: st.made.matches, table: st.made.table, asks: st.made.asks, lastToolAt: st.lastToolAt,
     job: st.made.job ?? o.child?.job, split: st.made.split };
   /* Owner controls (src/autonomy.ts): this run's mode (Ask me first, Usual, Plan first) and Undo's record of what it
      changes (src/rewind.ts), both carried across chunks like the rest of the run. */
@@ -375,7 +379,7 @@ export async function runRounds(o: {
   // in them (zero-width, direction marks, tag characters) are taken out before any model reads them
   for (const m of st.messages) if (m.role === "user" && typeof m.content === "string") { const n = neutralize(m.content, { html: false }); if (n.changed) m.content = n.text; shield.trust(emailsIn(n.text)); }
   if (st.request) { const n = neutralize(st.request, { html: false }); st.request = n.text; }
-  const save = (): RunState => ({ ...st, lastToolAt: made.lastToolAt, made: { apps: [...made.apps], approvals: made.approvals, memory: made.memory, skills: made.skills, files: made.files, matches: made.matches, table: made.table,
+  const save = (): RunState => ({ ...st, lastToolAt: made.lastToolAt, made: { apps: [...made.apps], approvals: made.approvals, memory: made.memory, skills: made.skills, files: made.files, matches: made.matches, table: made.table, ...(made.asks?.length ? { asks: made.asks } : {}),
     ...(made.job ? { job: made.job } : {}), ...(made.split?.length ? { split: made.split } : {}) }, undo: rec.recs(), outside,
     security: { used: { ...shield.policy.used } as Record<string, number>, spent: shield.policy.spent, untrusted: [...shield.seen.entries()].filter(([e]) => shield.policy.untrusted.has(e)), taint: shield.policy.taint } });
   const mainRole: Role = o.role ?? "plan";
@@ -499,6 +503,34 @@ export async function runRounds(o: {
       return { reply: { text: hit.texts ?? [hit.text], approvals: [], ...(hit.sources.length ? { sources: hit.sources } : {}) } };
     }
   }
+  /* The start lane (src/start.ts, typedStart; 2026-12-04): a line that says what a pick on Home says ("I want an H-1B",
+     "renew my seller's permit") makes the same application here with no model call, so the request starts as fast by
+     WhatsApp, text or email as by a tap. In production a task's first words came at 13.8 seconds. The same fresh-turn
+     conditions as the instant lane, nothing attached, and only on a channel that may prepare an application; the
+     change goes through the same guards as any tool's. Anything with a question or a condition in it is the model's. */
+  if (st.rounds === 0 && o.instant !== false && !cmd && !o.child && !st.waiting && mainRole !== "watch" && st.request && !(o.files?.size) && !channelRefuses(from, "prepare_application", {})) {
+    const today = daysFromNow(0), started = typedStart(st.request, o.ws(), today);
+    if (started) {
+      const t0 = Date.now(), at = since(), before = o.ws();
+      apply(w => typedStart(st.request!, w, today)?.ws ?? w);
+      const made = o.ws().apps.find(x => !before.apps.some(y => y.id === x.id));
+      if (made) {
+        step({ state: "composing", label: B(`Prepared ${made.name.en}`, `已准备${made.name.zh}`) });
+        const docs = started.documents ?? 0;
+        const said = started.kind === "visa"
+          ? B(`I've opened ${made.name.en} on ${made.form?.en ?? "the agency's form"} and filled ${started.filled} lines from your records. ${started.open} are left for you${docs ? `, and ${docs} document${docs === 1 ? "" : "s"}` : ""}. I filled it for someone outside the US; tell me if they are here already. Nothing is filed until you approve.`,
+              `我已打开${made.name.zh}（${made.form?.zh ?? "机构表格"}），并按您的资料填好 ${started.filled} 项，还有 ${started.open} 项${docs ? `和 ${docs} 份文件` : ""}需要您提供。我按人在美国境外填写，如已在美国请告诉我。未经您批准不会提交。`)
+          : B(`I've prepared the renewal of ${made.name.en} with last time's answers. Check what changed, then approve. Nothing is filed until you do.`, `我已按上次的答案准备好${made.name.zh}的续期。请核对变动后批准，未经您批准不会提交。`);
+        st.text = o.lang === "zh" ? said.zh : said.en;
+        st.instant = true;
+        st.messages.push({ role: "assistant", content: st.text });
+        addSpan(st.trace ??= [], { k: "tool", n: "typed_start", at, ms: Date.now() - t0, r: 0 });
+        o.draft?.(st.text);
+        link();
+        return { reply: { text: [said], approvals: [] } };
+      }
+    }
+  }
   const mode = ctl.mode;
   const childJob = o.child ? (o.ws().jobs ?? []).find(j => j.id === o.child!.job) : undefined;
   /* The system prompt in cache order (src/odeliaMemory/cache.ts): the rules, then the workspace profile (briefs, the
@@ -578,7 +610,7 @@ export async function runRounds(o: {
           st.messages.push({ role: "assistant", content: data.content.length ? data.content : [{ type: "text", text: "(no reply)" }] });
           st.messages.push({ role: "user", content: openJob
             ? `You stopped without a reply, and job ${openJob.id} (${openJob.title.en}) still has open steps: ${openJob.steps.filter(x => !x.done).map(x => x.title.en).join("; ")}. Do them now with your tools (fill what the person's answers give, estimate what you may, put the card up), then write the reply: what's done and, plainly, what still needs the person.`
-            : "You stopped without a reply. Finish what the person asked with your tools (fill what you can, estimate what you may, put the card up), then write the reply: what you did and, plainly, what still needs the person." });
+            : "You stopped without a reply. Finish what the person asked with your tools (fill what you can, estimate what you may, put the card up), then write the reply: what you did and, plainly, what still needs the person (ask for it with ask_owner, as fields, not as a list)." });
           continue;
         }
         finished = true; break;
@@ -718,7 +750,7 @@ export async function runRounds(o: {
     if (!sendBack.length) break;
     st.checks = (st.checks ?? 0) + 1;
     st.messages.push({ role: "assistant", content: last });
-    st.messages.push({ role: "user", content: `${sendBack.join("\n\n")}\n\nFix what you can now with your tools, update the plan (set_plan), and say plainly what still needs the person. Your earlier answer won't be sent; write the answer again.` });
+    st.messages.push({ role: "user", content: `${sendBack.join("\n\n")}\n\nFix what you can now with your tools, update the plan (set_plan), and say plainly what still needs the person (ask for it with ask_owner, as fields, not as a list). Your earlier answer won't be sent; write the answer again.` });
     made.lastToolAt = st.text.length;   // the answer they get is the one after the fixes
     finished = false;
     step({ state: "shaping", label: { en: "The reviewer sent work back; finishing it", zh: "检查发现未完成项，继续完成" } });
@@ -754,7 +786,11 @@ export async function runRounds(o: {
   if (!honest(said, o.lang) && !open.length) console.error("run ended without words", JSON.stringify({ rounds: st.rounds, quiet: st.quiet ?? 0, apps: made.apps.size, approvals: made.approvals.length }));
   // the applications this run touched, or else the ones still open in the workspace (a run after an upload may touch none)
   const touched = made.apps.size ? [...made.apps] : o.ws().apps.filter(a => ["draft", "needs", "ready", "todo"].includes(a.status)).sort((x, y) => (x.status === "ready" ? -1 : 0) - (y.status === "ready" ? -1 : 0)).map(a => a.id);
-  const fromRecord = !honest(said, o.lang) && !open.length ? stateLine(o.ws(), touched, made.approvals, o.lang) : "";
+  // no words: in the app, what the touched applications still need comes up as fields under the line (src/AskFields.tsx),
+  // so the line only points to them; by text, call or email it names them
+  const inApp = !isRemote(o.channel);
+  const recordAsks = !honest(said, o.lang) && !open.length && !made.asks?.length && inApp ? asksFromApps(o.ws(), touched.slice(0, 4), o.lang) : [];
+  const fromRecord = !honest(said, o.lang) && !open.length ? stateLine(o.ws(), touched, made.approvals, o.lang, recordAsks.length) : "";
   const final = [honest(said, o.lang) || fromRecord || (open.length ? "" : o.lang === "zh" ? "我没写完回复就停下了。请再问我一次，或在“工作”里看我做了什么。" : "I stopped before writing a reply. Ask me again, or open Work to see what I did."), waits, formLine, proof, reported].filter(Boolean).join("\n\n");
   const cited = [...st.sources.filter(x => official(x.url)), ...st.sources.filter(x => !official(x.url))].slice(0, 4);
 
@@ -771,16 +807,17 @@ export async function runRounds(o: {
     ? usedFor(o.memory.memory, st.request, { me: o.memory.me, now: new Date().toISOString(), names: { ...scopeNames(o.ws()), ...(o.memory.names ?? {}) } }) : [];
   return { reply: { text: [same(line ? `${final}\n\n${line}` : final)], apps: [...made.apps].slice(0, 3), approvals: made.approvals, memory: made.memory, skills: made.skills.length ? made.skills : undefined, matches: made.matches,
     ...(recalled.length ? { recalled } : {}),
-    files: made.files.length ? made.files.slice(0, 6) : undefined, table: made.table, sources: line ? (links.length ? links : undefined) : cited.length ? cited : undefined, ...(undoId ? { undo: undoId } : {}),
+    files: made.files.length ? made.files.slice(0, 6) : undefined, table: made.table, asks: made.asks?.length ? made.asks : recordAsks.length ? recordAsks : undefined, sources: line ? (links.length ? links : undefined) : cited.length ? cited : undefined, ...(undoId ? { undo: undoId } : {}),
     // the filled forms go back with the answer: a card in the app, an attachment by email, a short link by text or chat
     ...(st.filled?.length ? { forms: st.filled } : {}) } };
 }
 
 /** Where the applications a run touched stand, from the workspace itself: what's up for approval, and what each one
  *  still needs (empty lines, missing documents). The reply when the model wrote none. */
-export function stateLine(w: Workspace, apps: string[], _approvals: string[], lang: "en" | "zh"): string {
+export function stateLine(w: Workspace, apps: string[], _approvals: string[], lang: "en" | "zh", asked = 0): string {
   const zh = lang === "zh";
   const out: string[] = [];
+  let pointed = false;
   for (const id of apps.slice(0, 4)) {
     const a = w.apps.find(x => x.id === id);
     if (!a) continue;
@@ -790,6 +827,8 @@ export function stateLine(w: Workspace, apps: string[], _approvals: string[], la
     const docs = a.checklist.filter(c => c.state === "missing").map(c => c.label[lang] || c.label.en);
     if (card) { out.push(zh ? `${name}已提交给您批准。` : `The ${name} is up for your approval.`); continue; }
     const need = [...empty.slice(0, 4), ...docs.slice(0, 3)];
+    // the fields under the reply ask for these themselves: the line says how many, once, for the first that needs any
+    if (asked && need.length) { if (!pointed) out.push(zh ? `还需要您提供下面 ${asked} 项。` : `${asked === 1 ? "One thing" : `${asked} things`} from you, below.`); pointed = true; continue; }
     out.push(need.length ? (zh ? `${name}还需要：${need.join("；")}。` : `The ${name} still needs: ${need.join("; ")}.`) : (zh ? `${name}已填好。` : `The ${name} is filled in.`));
   }
   return out.join(zh ? "" : " ");

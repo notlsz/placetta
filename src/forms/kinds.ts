@@ -259,10 +259,10 @@ export const KIND_FACTS: KindFact[] = [
   {
     id: "eu-eudr", kinds: ["furniture"], where: EU27, abroad: true, form: EU_ENTRY, level: "federal",
     title: B("EU Deforestation Regulation: prove the wood isn't from deforested land", "欧盟《零毁林法规》：证明木材并非来自毁林土地"),
-    text: B("Wood and its derived products, furniture among them, are in scope: any operator or trader placing them on the EU market must be able to prove they don't come from recently deforested land. The Regulation repeals the EU Timber Regulation.",
-      "木材及其衍生产品（包括家具）均在适用范围内：将其投放欧盟市场的任何经营者或贸易商都必须能够证明产品并非来自近期毁林的土地。该法规废止《欧盟木材法规》。"),
+    text: B("Wood and its derived products, furniture among them, are in scope: an operator placing them on the EU market for the first time must carry out due diligence showing they don't come from land deforested after 31 December 2020. The Regulation repeals the EU Timber Regulation.",
+      "木材及其衍生产品（包括家具）均在适用范围内：首次将其投放欧盟市场的经营者必须开展尽职调查，证明产品并非来自 2020 年 12 月 31 日之后毁林的土地。该法规废止《欧盟木材法规》。"),
     agency: B("European Commission (Regulation (EU) 2023/1115)", "欧盟委员会（第 2023/1115 号法规）"),
-    proof: P(EUDR, "must be able to prove that the products do not originate from recently deforested land"),
+    proof: P(EUDR, "does not originate from land that has been deforested after 31 December 2020"),
   },
   {
     id: "eu-eudr-dates", kinds: ["furniture"], where: EU27, abroad: true, form: EU_ENTRY, level: "federal",
@@ -270,7 +270,7 @@ export const KIND_FACTS: KindFact[] = [
     text: B("Large and medium operators apply the Deforestation Regulation from 30 December 2026; micro and small operators from 30 June 2027 (or 30 December 2026 if the EU Timber Regulation already covered them).",
       "大中型经营者自 2026 年 12 月 30 日起适用《零毁林法规》；微型和小型经营者自 2027 年 6 月 30 日起适用（如已受《欧盟木材法规》约束，则自 2026 年 12 月 30 日起）。"),
     agency: B("European Commission (Regulation (EU) 2023/1115)", "欧盟委员会（第 2023/1115 号法规）"),
-    proof: P(EUDR, "Large and medium operators: 30 December 2026 Micro and small operators: 30 June 2027"),
+    proof: P(EUDR, "Large & medium-sized operators and traders, 30 December 2026 Date of application for micro & small enterprises (SMEs), 30 June 2027"),
   },
 
   /* ------------------------------------------------ Furniture: Great Britain (track and explain) ------------------------------------------------ */

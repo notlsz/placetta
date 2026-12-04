@@ -6,6 +6,7 @@ import { signSpotOf } from "./forms/fill";
 import { signRule } from "./forms/esign";
 import { adoptedPng } from "./adoptedSignature";
 import { routeOf } from "./approvalRoute";
+import { whoFiles } from "./firstRun";
 
 /** The form goes as Placetta's own copy of the PDF, which carries the signature: by email, fax or certified mail. */
 const paperRoute = (app?: Application) => { const r = routeOf(app); return r === "email" || r === "fax" || r === "mail"; };
@@ -65,6 +66,7 @@ export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: stri
   const done = a.checklist.filter(c => c.state !== "missing").length;
   const zh = lang === "zh";
   // A row from the instant plan (src/plan/preview.ts): readable in full; the paid moment is asking Odelia to fill and file it.
+  const who = whoFiles(a);
   const fillAndFile = () => {
     if (cloud && cloud.plan === "none") { cloud.openPlans("start"); return; }
     onClose();
@@ -106,7 +108,10 @@ export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: stri
         {a.preview && <p className="sh-pv"><I.spark />{a.status === "ready"
           // filled at sign-up (src/plan/prefill.ts) on the registry's own copy of the agency's form
           ? (zh ? "已根据您的注册信息填好机构官方表格。提交前，快哉会对照机构现行要求核对。" : "Filled from your signup on the agency's own form. Placetta checks it against the agency's current rules before filing.")
-          : (zh ? "来自快哉的登记库。开始计划后，Odelia 会向机构核实、填好表格并提交。" : "From Placetta's registry. When you start the plan, Odelia verifies it with the agency, fills it and files it.")}</p>}
+          : who === "odelia" || who === "online" ? (zh ? "来自快哉的登记库。开始计划后，Odelia 会向机构核实、填好表格并提交。" : "From Placetta's registry. When you start the plan, Odelia verifies it with the agency, fills it and files it.")
+          : who === "confirm" ? (zh ? "快哉的登记库尚未收录这一项的要求。开始计划后，Odelia 会查阅机构的官方页面，把原文和链接给您，再准备申请。" : "Not in Placetta's registry yet. When you start the plan, Odelia reads the agency's own page, shows you its words and the link, then prepares the application.")
+          : who === "you" ? (zh ? "来自快哉的登记库。这一步须由您本人办理；Odelia 会向机构核实并准备好她能准备的材料。" : "From Placetta's registry. This step is yours to do; Odelia verifies it with the agency and prepares what she can.")
+          : (zh ? "来自快哉的登记库。开始计划后，Odelia 会向机构核实并填好表格，由您提交。" : "From Placetta's registry. When you start the plan, Odelia verifies it with the agency and fills it; you send it.")}</p>}
         <nav className="seg tabs" role="tablist">
           {tabs.map(x => <button key={x.k} type="button" role="tab" aria-selected={tab === x.k} onClick={() => onTab(x.k)}>{x.l}{x.n && <span>{x.n}</span>}</button>)}
         </nav>
@@ -126,8 +131,13 @@ export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: stri
         </footer>
       ) : a.preview && !["filing", "review", "approved"].includes(a.status) ? (
         <footer className="sh-f sh-f-pv">
-          <span>{zh ? "填写和提交由 Odelia 完成，每一步都经您批准。" : "Odelia fills and files it. Every step waits for your approval."}</span>
-          <Pill kind="ink" disabled={busy} onClick={fillAndFile}>{zh ? "填写并提交" : "Fill and file"}</Pill>
+          {/* who files it, said the way the first screen says it (src/firstRun.ts whoFiles). Until 2026-12-03 every row
+              said "Odelia fills and files it", a company registration handed in at a counter in Macau included. */}
+          <span>{who === "odelia" || who === "online" ? (zh ? "填写和提交由 Odelia 完成，每一步都经您批准。" : "Odelia fills and files it. Every step waits for your approval.")
+            : who === "confirm" ? (zh ? "Odelia 先查阅机构的官方页面核实要求，再准备申请。" : "Odelia reads the agency's own page first, then prepares the application.")
+            : who === "you" ? (zh ? "这一步由您本人办理。Odelia 准备她能准备的，并告诉您交到哪里。" : "This step is yours. Odelia prepares what she can and tells you where it goes.")
+            : (zh ? "Odelia 填好，由您提交。未经您批准，不会发出任何内容。" : "Odelia fills it and you send it. Nothing goes out without your approval.")}</span>
+          <Pill kind="ink" disabled={busy} onClick={fillAndFile}>{who === "odelia" || who === "online" ? (zh ? "填写并提交" : "Fill and file") : who === "confirm" ? (zh ? "让 Odelia 核实" : "Have Odelia confirm it") : (zh ? "让 Odelia 准备" : "Have Odelia prepare it")}</Pill>
         </footer>
       ) : null}
     </Sheet>
@@ -398,7 +408,7 @@ function Fees({ a }: { a: Application }) {
       <dl className="card kv">
         <div><dt>{t("th_takes")}</dt><dd>{b(a.est)}</dd></div>
         {a.renews && <div><dt>{t("k_renewal")}</dt><dd>{b(a.renews)}</dd></div>}
-        <div><dt>{t("source")}</dt><dd><a href={a.source.url} target="_blank" rel="noopener noreferrer">{a.source.label}<I.ext /></a></dd></div>
+        {a.source.url && <div><dt>{t("source")}</dt><dd><a href={a.source.url} target="_blank" rel="noopener noreferrer">{a.source.label}<I.ext /></a></dd></div>}
         {a.source.quote && <div><dt>{t("src_quote")}</dt><dd className="src-q">“{a.source.quote}”</dd></div>}
         {a.source.quoteEn && <div><dt>{t("src_quote_en")}</dt><dd className="src-q">“{a.source.quoteEn}”</dd></div>}
         {a.specialist && <div><dt>{t("specialist")}</dt><dd>{b(a.specialist)}</dd></div>}

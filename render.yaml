@@ -84,6 +84,10 @@ services:
         value: "10"                      # UTC hour of the nightly re-check of every playbook against the agencies' public pages (10 = 3 a.m. Pacific; with a remote browser only when FILER_PROBE=1)
       - key: NODE_OPTIONS
         value: "--max-old-space-size=320" # fits the free plan's 512 MB; on standard, 512
+      - key: FILER_DRY_RUN
+        value: "1"                       # the first real filing (docs/FIRST-REAL-FILING.md): every filing fills every page and stops at the
+                                         # agency's final submit, with a screenshot of the review page; nothing is sent. "0" (or the line
+                                         # removed and the variable deleted on Render) sends for real
       # ---- optional, add later in Render, placetta-filer, Environment ----
       # Odelia's models (SETUP.md "Odelia's models"): any one key runs the worker; a second keeps it filing when one
       # vendor hits a spend limit or goes down (each step tries the next, and a model call has no side effects)
@@ -115,7 +119,6 @@ services:
       #                                    there: use local or browserbase
       # FILER_PROBE=1                      the nightly re-check with a remote browser too (spends the provider's minutes)
       # FILER_KEEP_AWAKE=0                 don't ask for its own /healthz while a filing runs (only for a plan that never sleeps)
-      # FILER_DRY_RUN=1                    every filing stops at the agency's review page; nothing is sent
       # FILER_STATUS_CHECKS=0              no portal status checks (signing in with the saved login to read a filing's status)
       # ODELIA_NUMBER                      Odelia's Telnyx number (the same as odelia-sms's): when an agency texts the owner a
       #                                    code for an account Odelia is making, the owner forwards it there in one tap

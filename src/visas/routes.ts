@@ -7,6 +7,7 @@
    First read 2026-12-01. United States routes quote the regulations (8 CFR, on ecfr.gov), since USCIS's and the State
    Department's own pages refuse automated readers and could not be re-read nightly. */
 import { B, type Bi } from "../bi";
+import { WORLD_VISAS, WORLD_WORK } from "./world";
 
 export type VisaProof = { quote: string; read: string };
 export type VisaRoute = {
@@ -28,6 +29,8 @@ export type VisaRoute = {
   takes?: { text: Bi; proof: VisaProof };
   /** Open only to nationals of these countries. */
   only?: { nationals: string[]; text: Bi };
+  /** Not the route for people from these places (Hong Kong, Macau and Taiwan residents are not foreigners in the mainland). */
+  notFor?: string[];
 };
 /** Who may give immigration advice or represent someone for pay, where the country's law restricts it. */
 export type AdviserRule = { country: string; text: Bi; url: string; proof: VisaProof };
@@ -62,6 +65,10 @@ const ZA_VISAS = "https://www.dha.gov.za/index.php/immigration-services/types-of
 const JP_LAW = "https://www.japaneselawtranslation.go.jp/en/laws/view/3624", IN_EV = "https://www.cgisf.gov.in/page/employment-visa/";
 const MY_MIDA = "https://www.mida.gov.my/wp-content/uploads/2026/06/Guidelines-EP_1-June-2026.pdf", AU_REGS = "https://www.legislation.gov.au/F1996B03551/latest/text";
 const AU_ACT = "https://www.legislation.gov.au/C1958A00062/latest/text";
+const HK_ASMTP = "https://www.immd.gov.hk/eng/services/visas/ASMTP.html", CN_HMT = "https://www.gov.cn/zhengce/2018-08/30/content_5317707.htm";
+const CN_REGS = "https://www.gov.cn/zwgk/2013-07/22/content_2452453.htm";
+const TW_ESA = "https://law.moj.gov.tw/ENG/LawClass/LawAll.aspx?pcode=N0090001";
+const MAC_SPEC = "https://www.gov.mo/en/services/ps-1399/", MAC_NONSPEC = "https://www.gov.mo/en/services/ps-1400/", MAC_ENTRY = "https://www.gov.mo/en/services/ps-1474/ps-1474b/";
 const PE_WORK = "https://www.gob.pe/12877-solicitar-calidad-migratoria-para-trabajador-residente", CH_SEM = "https://www.sem.admin.ch/en/non-eu-efta-nationals";
 const AE_WP = "https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/work-permits", CN_BJ = "https://english.beijing.gov.cn/mostrequested/workpermit/";
 const NZ_AEWV = "https://www.immigration.govt.nz/visas/accredited-employer-work-visa/", NZ_VISITOR = "https://www.immigration.govt.nz/visas/visitor-visa/";
@@ -172,8 +179,11 @@ export const VISAS: VisaRoute[] = [
     agency: B("Immigration Department, Hong Kong SAR", "香港特别行政区入境事务处"), url: HK_GEP,
     proof: { quote: "for employment as professionals under the General Employment Policy", read: HK_GEP },
     more: [{ text: B("There must be a genuine job vacancy.", "须确有职位空缺。"), proof: { quote: "there is a genuine job vacancy;", read: HK_GEP } },
-      { text: B("The employing company uploads documents of its own.", "聘用公司须上传其文件。"), proof: { quote: "Documents to be uploaded by the employing company", read: HK_GEP } }],
-    takes: { text: B("Normally four weeks once every document and the fee are in.", "材料和费用齐备后，通常需要四周。"), proof: { quote: "it normally takes four weeks upon receipt of all the required documents and the relevant application fee", read: HK_GEP } } },
+      { text: B("The employing company uploads documents of its own.", "聘用公司须上传其文件。"), proof: { quote: "Documents to be uploaded by the employing company", read: HK_GEP } },
+      { text: B("Not open to Chinese residents of the Mainland, or to nationals of Afghanistan, Cuba and North Korea.", "不适用于中国内地居民，亦不适用于阿富汗、古巴及朝鲜国民。"), proof: { quote: "This entry arrangement does not apply to:", read: HK_GEP } }],
+    takes: { text: B("Normally four weeks once every document and the fee are in.", "材料和费用齐备后，通常需要四周。"), proof: { quote: "it normally takes four weeks upon receipt of all the required documents and the relevant application fee", read: HK_GEP } },
+    // the page's own exclusions: Mainland residents come under the ASMTP below, not this route
+    notFor: ["CN", "AF", "CU", "KP"] },
 
   /* ---------------------------------------------------------------- Europe */
   { id: "eu-blue-card", country: "EU", countries: BLUE_CARD_STATES, short: "EU Blue Card", name: B("EU Blue Card (highly qualified employment)", "欧盟蓝卡（高素质人才就业）"), kind: "skilled",
@@ -322,7 +332,7 @@ export const VISAS: VisaRoute[] = [
     who: B("A foreign citizen who will work in China.", "将在中国工作的外国公民。"),
     employer: B("Work may start only after the work permit and the residence permit for foreigners are both obtained.", "须取得工作许可和外国人居留许可后方可工作。"),
     agency: B("China's work permit authorities (as published by the Beijing Municipal Government)", "中国外国人工作许可主管部门（北京市人民政府公布）"), url: CN_BJ,
-    proof: { quote: "Foreign citizens who enter China may work within Chinese territory only after obtaining the work permit, as well as the residence permit for foreigners.", read: CN_BJ } },
+    proof: { quote: "Foreign citizens who enter China may work within Chinese territory only after obtaining the work permit, as well as the residence permit for foreigners.", read: CN_BJ }, notFor: ["HK", "MAC", "TW"] },
 
   { id: "nz-aewv", country: "NZ", short: "Accredited Employer Work Visa", name: B("Accredited Employer Work Visa (AEWV)", "认证雇主工作签证（AEWV）"), kind: "skilled",
     who: B("A worker with a job offer from an employer accredited for this visa.", "已获该签证认证雇主工作邀约的员工。"),
@@ -430,6 +440,51 @@ export const VISAS: VisaRoute[] = [
     employer: B("The stay is up to 6 or 9 months. Working is not allowed.", "可停留最长 6 个月或 9 个月，不得工作。"),
     agency: B("Immigration New Zealand", "新西兰移民局"), url: NZ_VISITOR,
     proof: { quote: "People travelling on a passport from some countries must apply for a Visitor Visa to visit New Zealand. You can stay for up to either 6 months or 9 months. You cannot work, but you can study for up to 3 months.", read: NZ_VISITOR } },
+  /* ---- Hong Kong, Macau and the mainland (2026-12-03): the routes between them, and Macau's own. Each sentence read
+     with curl on the government's page and matched by scripts/eval/proof-read.py. ---- */
+  { id: "hk-asmtp", country: "HK", short: "ASMTP", name: B("Admission Scheme for Mainland Talents and Professionals (ASMTP)", "输入内地人才计划（ASMTP）"), kind: "talent",
+    who: B("A Chinese resident of the Mainland with special skills, knowledge or experience of value to Hong Kong and not readily available there.", "具备香港所需而又缺乏的特别技能、知识或经验的中国内地居民。"),
+    employer: B("The scheme has no quota and is open to every sector.", "该计划不设配额，亦不限行业。"),
+    agency: B("Immigration Department, Hong Kong SAR", "香港特别行政区入境事务处"), url: HK_ASMTP,
+    proof: { quote: "may apply to come to work under the ASMTP", read: HK_ASMTP },
+    more: [{ text: B("No quota, and not limited to a sector.", "不设配额，不限行业。"), proof: { quote: "The ASMTP is quota-free and non-sector specific.", read: HK_ASMTP } }],
+    only: { nationals: ["CN"], text: B("Only for Chinese residents of the Mainland.", "仅适用于中国内地居民。") } },
+  { id: "cn-hk-mo-tw", country: "CN", short: "No employment permit for Hong Kong, Macau and Taiwan residents", name: B("Hong Kong, Macau and Taiwan residents: no employment permit", "港澳台居民：无需就业证"), kind: "treaty",
+    who: B("A Hong Kong, Macau or Taiwan resident who will work in the Mainland.", "将在内地（大陆）工作的香港、澳门、台湾居民。"),
+    employer: B("The employment permit for Hong Kong, Macau and Taiwan residents was abolished in 2018: the employer hires them on a labour contract, with their residence permit or home-visit permit as identity.", "《台港澳人员就业证》已于 2018 年取消：用人单位凭劳动合同聘用，以港澳台居民居住证或来往内地（大陆）通行证作为身份证件。"),
+    agency: B("Ministry of Human Resources and Social Security, China", "中华人民共和国人力资源和社会保障部"), url: CN_HMT,
+    proof: { quote: "港澳台人员在内地（大陆）就业不再需要办理《台港澳人员就业证》", read: CN_HMT },
+    only: { nationals: ["HK", "MAC", "TW"], text: B("Only for residents of Hong Kong, Macau and Taiwan.", "仅适用于香港、澳门、台湾居民。") } },
+  { id: "mac-specialized", country: "MAC", short: "Specialized non-resident worker", name: B("Employment permit for specialized non-resident workers", "专业外地雇员聘用许可"), kind: "skilled",
+    who: B("A person with tertiary education, or highly skilled, or with professional experience, for work that needs a high degree of expertise.", "具高等教育学历、或具高度技能、或具专业工作经验，从事要求高度专业知识工作的人士。"),
+    employer: B("The employer applies to the Labour Affairs Bureau for the employment permit, and may do so only when it could not hire suitable or enough local employees.", "由雇主向劳工事务局申请聘用许可；须为未能聘得合适或足够本地雇员的雇主。"),
+    agency: B("Labour Affairs Bureau (DSAL), Macao SAR", "澳门特别行政区劳工事务局"), url: MAC_SPEC,
+    proof: { quote: "Employment permit application for importation, renewal or transfer of specialized non-resident workers", read: MAC_SPEC },
+    more: [{ text: B("Open to employers that could not hire suitable or enough local employees.", "适用于未能聘得合适或足够本地雇员的雇主。"), proof: { quote: "Employers unsuccessful in hiring suitable or sufficient local employees.", read: MAC_SPEC } }] },
+  { id: "mac-non-specialized", country: "MAC", short: "Non-specialized non-resident worker", name: B("Employment permit for non-specialized non-resident workers", "非专业外地雇员聘用许可"), kind: "skilled",
+    who: B("A worker who doesn't meet the requirements for a specialized non-resident worker and isn't a domestic worker (a cook, a server, a shop assistant).", "不符合专业外地雇员要求、亦非家务工作雇员的工人（如厨师、服务员、店员）。"),
+    employer: B("The employer applies to the Labour Affairs Bureau for the employment permit, and may do so only when it could not hire suitable or enough local employees.", "由雇主向劳工事务局申请聘用许可；须为未能聘得合适或足够本地雇员的雇主。"),
+    agency: B("Labour Affairs Bureau (DSAL), Macao SAR", "澳门特别行政区劳工事务局"), url: MAC_NONSPEC,
+    proof: { quote: "Employment permit application for importation or renewal of non-specialized non-resident workers", read: MAC_NONSPEC },
+    more: [{ text: B("Open to employers that could not hire suitable or enough local employees.", "适用于未能聘得合适或足够本地雇员的雇主。"), proof: { quote: "Employers unsuccessful in hiring suitable or sufficient local employees.", read: MAC_NONSPEC } }] },
+  { id: "mac-visit", country: "MAC", short: "Visa or entry permit", name: B("Visa or entry permit (visa on arrival)", "签证或入境许可（落地签证）"), kind: "visit",
+    who: B("A visitor to Macao: whether a visa or entry permit is needed depends on nationality and travel document.", "赴澳门访客：是否需要签证或入境许可取决于国籍和所持旅行证件。"),
+    employer: B("A visitor who isn't exempt applies for an entry permit at a border checkpoint on arrival, or for authorization in advance. Working there needs an employment permit.", "未获豁免的访客可在抵达时于边境站申请入境许可，或预先申请许可。在澳门工作须另办聘用许可。"),
+    agency: B("Public Security Police Force, Macao SAR", "澳门特别行政区治安警察局"), url: MAC_ENTRY,
+    proof: { quote: "Visitors who are not exempted from a visa and entry permit are required to:", read: MAC_ENTRY } },
+  { id: "cn-visit", country: "CN", short: "M visa (business) and L visa (tourism)", name: B("M visa for business and trade; L visa for tourism", "M 字签证（商贸）与 L 字签证（旅游）"), kind: "visit",
+    who: B("A person entering China for commercial and trade activities (M), or for tourism (L).", "入境进行商业贸易活动的人员（M 字），或入境旅游的人员（L 字）。"),
+    employer: B("Neither visa allows working in China: that needs a work permit and a residence permit.", "两种签证均不允许在中国工作；工作须取得工作许可和居留许可。"),
+    agency: B("State Council of China (Regulations on the Administration of the Entry and Exit of Foreigners)", "中华人民共和国国务院（《外国人入境出境管理条例》）"), url: CN_REGS,
+    proof: { quote: "M字签证，发给入境进行商业贸易活动的人员。", read: CN_REGS },
+    more: [{ text: B("The L visa is issued to people entering for tourism.", "L 字签证发给入境旅游的人员。"), proof: { quote: "L字签证，发给入境旅游的人员", read: CN_REGS } }], notFor: ["HK", "MAC", "TW"] },
+  { id: "tw-employment-permit", country: "TW", short: "Employment permit (Employment Service Act)", name: B("Employment permit for a foreign worker", "聘雇外国人工作许可"), kind: "skilled",
+    who: B("A foreign worker an employer in Taiwan will hire.", "台湾雇主拟聘雇的外国人。"),
+    employer: B("The employer applies for the employment permit before the person starts work; hiring without one is not allowed unless the Act exempts the case.", "雇主须在该人士开始工作前申请许可；除法律另有规定外，未经许可不得聘雇。"),
+    agency: B("Ministry of Labor, Taiwan (Employment Service Act, Article 43)", "台湾劳动部（《就业服务法》第 43 条）"), url: TW_ESA,
+    proof: { quote: "is contingent upon obtaining an employment permit through the required application process", read: TW_ESA } },
+  ...WORLD_VISAS,
+  ...WORLD_WORK,
 ];
 
 export const ADVISER_RULES: AdviserRule[] = [

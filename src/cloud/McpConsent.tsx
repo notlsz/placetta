@@ -1,3 +1,4 @@
+import { Select } from "../ui";
 import { useEffect, useState } from "react";
 import { GateBot } from "../Bot";
 import { B, type Bi } from "../model";
@@ -100,7 +101,7 @@ export function McpConsent({ lang, email, req, rows, start, onDone }: {
         <form className="onb" onSubmit={e => { e.preventDefault(); if (scopes.length && ws) void allow(); }}>
           {rows.length > 1 && (
             <label className="onb-f"><span>{L(B("Workspace", "工作区"))}</span>
-              <select className="sel" value={ws} onChange={e => setWs(e.target.value)}>{rows.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
+              <Select value={ws} onChange={e => setWs(e.target.value)}>{rows.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>
             </label>
           )}
           <fieldset className="mcp-scopes"><legend>{L(B("What it may read", "可以读取的内容"))}</legend>

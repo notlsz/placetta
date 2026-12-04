@@ -4,6 +4,7 @@
 // person presses Start, so the first screen already shows the plan. Each row is marked preview; Odelia verifies it
 // against the agency's current source when the plan starts (src/live.ts), keeping the ids.
 // Pure functions: Root.tsx writes the result into the new workspace; the tests call it directly.
+import { worldPlaces } from "../forms/world";
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
@@ -212,11 +213,15 @@ const TAX_FORMS = new Set(["md-cra", "hi-bb1", "ut-tax", "ny-dtf-17", "ca-cdtfa"
 const EMPLOYER_FORMS = new Set(["md-cra", "hi-ui", "ut-ui", "ny-dol-100", "ca-edd-de1", "tx-twc", "az-tpt", "wa-bls", "nj-formation",
   "nj-reg", "pa-tax", "fl-dor", "co-ui", "ma-dua", "il-ides", "nv-esd", "dc-does", "va-vec", "mn-ui", "oh-ui", "or-payroll", "ga-dol"]);
 /** What it is says it sells alcohol: "restaurant serving beer and wine", "wine bar", "酒吧" (not "no alcohol"). */
-const ALCOHOL = /\b(beer|wine|liquor|alcohol(ic)?|spirits|cocktails?|sake|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar)\b|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒/i;
+// a bar sells alcohol ("Bar in Hong Kong" had no liquor licence until 2026-12-03); a juice bar, a nail bar or a bar
+// stool doesn't
+const ALCOHOL = /\b(beer|wine|liquor|alcohol(ic)?|spirits|cocktails?|sake|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar)\b|(?<!\b(?:salad|juice|nail|sushi|coffee|milk|snack|oxygen|brow|lash|tea|espresso|smoothie|raw|candy|dessert|noodle|protein|granola|energy|chocolate|soap|sand|handle|side|tool|light|sound|crow)\s)\bbars?\b(?!\s+(?:stools?|tables?|carts?|code|exam|association|soap|chart|graph))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒/i;
 const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i;
 export const sellsAlcohol = (what: string) => ALCOHOL.test(what) && !NO_ALCOHOL.test(what);
 /** What it is says it sells food from a vehicle or cart: "food truck", "taco truck", "餐车". */
 export const mobileFood = (what: string) => /\b(food trucks?|food carts?|mobile food|catering trucks?|taco trucks?|ice cream trucks?|food trailers?)\b|餐车|流动餐|流动摊/i.test(what);
+/** What it is says it bakes bread, cakes or pastry for sale. */
+export const bakes = (what: string) => /\bbaker(y|ies)\b|\bbak(es?|ing)\b|\bbread\b|\bpastr(y|ies)\b|\bcakes?\b|\bpatisserie\b|烘焙|面包|蛋糕|饼店|西饼|糕点/i.test(what);
 /** What it is says it imports what it sells. */
 export const imports = (what: string) => /\bimport(s|er|ers|ing)?\b|进口|跨境/i.test(what);
 /** What it is says it puts tables outside: "café with a terrace", "outdoor seating", "露台". */
@@ -359,7 +364,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !mobile, buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
+  const needs = { food, employees, signage: o.signage ?? !mobile, buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -526,6 +531,32 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
       rows.push({ order: 25, f: null, a: generic({ id: "vat", level: "federal", name: B("Tax and VAT registration", "税务与增值税登记"), agency: B("National tax authority", "国家税务机关"), source: SRC_EU, currency: cur,
         plain: B("Gives the company its tax and VAT numbers before it starts trading.", "在开始经营前为公司取得税号和增值税号。") }, today) });
     }
+    // A country the registry holds nothing for (most of the world): the plan names the four steps a shop anywhere goes
+    // through and claims none of them. Each row says who Odelia confirms with, in that country, and states no form, fee
+    // or time: she reads the government's own pages there when the plan starts (docs/WORLD.md). Until 2026-12-03 these
+    // places were planned as the United States, with an IRS employer number.
+    // The same for a country the registry holds one stray step for (Tel Aviv's sign permit and nothing else): the steps
+    // it lacks are named, unclaimed, beside it.
+    // (A country the registry does hold keeps exactly its own rows: each of those cites its government page, and an
+    // unsourced row beside them would break that.)
+    const thin = rows.length < 2;
+    if (thin && !eu) {
+      const has = roles();
+      const k = worldPlaces(where).country, kn = { en: k?.en ?? cn.en, zh: k?.zh ?? cn.zh };
+      const town = info.city?.en ?? cityOf(where), townZh = info.city?.zh ?? town;
+      const local = town && town !== kn.en ? { en: `the local government for ${town}`, zh: `${townZh}当地政府` } : { en: `the local government where the business opens in ${kn.en}`, zh: `${kn.zh}营业所在地的地方政府` };
+      const NOT_READ = B("Not in Placetta's registry yet for this country. Odelia reads the government's own page and confirms what it asks for and what it costs.", "快哉的登记库尚未收录这个国家。Odelia 会查阅政府官方页面，确认所需材料和费用。");
+      const NONE: Src = { label: "", url: "" };
+      const row = (order: number, id: string, level: Level, name: Bi, agency: Bi, plain: Bi) => rows.push({ order, f: null, a: generic({ id, level, name, agency, plain, source: NONE, ask: agency, feeNote: NOT_READ, currency: cur }, today) });
+      if (thin && needs.newEntity && !has.has("entity")) row(10, "company", "federal", B("Company or business registration", "公司或商业登记"), B(`${kn.en}'s company registry`, `${kn.zh}的公司登记机关`),
+        B(`Registers the business in ${kn.en} so it can trade, hire and sign a lease. Which register, and whether a local agent or notary must file, is what Odelia confirms first.`, `在${kn.zh}登记企业，之后才能经营、雇人和签租约。Odelia 会先确认向哪个机关登记，以及是否须由当地代理人或公证人办理。`));
+      if (thin && !has.has("tax")) row(25, "tax", "federal", B("Tax registration", "税务登记"), B(`${kn.en}'s tax authority`, `${kn.zh}的税务机关`),
+        B(`Registers the business with the tax authority in ${kn.en}, for its tax number and any sales tax or VAT.`, `向${kn.zh}税务机关登记，取得税号并办理销售税或增值税事项。`));
+      if (thin && !has.has("license")) row(ORDER.license, "local-license", "city", B("Local business licence or premises permit", "当地营业执照或经营场所许可"), B(local.en, local.zh),
+        B("Most places ask a shop for a licence or a permit for its premises before it opens. Odelia confirms which office issues it here.", "多数地方要求门店在开业前取得营业执照或场所许可。Odelia 会确认这里由哪个机关签发。"));
+      if (food && !has.has("food")) row(ORDER.food, "food", "city", B("Food business licence or registration", "食品经营许可或登记"), B(`the food safety authority for ${town && town !== kn.en ? town : kn.en}`, `${town && town !== kn.en ? townZh : kn.zh}的食品安全监管机构`),
+        B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。"));
+    }
     if (food && !roles().has("food") && (eu || c === "GB")) rows.push({ order: ORDER.food, f: null, a: generic({ id: "food", level: "city", name: B("Food business registration", "食品企业登记"), agency: B("Local food safety authority", "当地食品安全监管机构"), source: SRC_EU, currency: cur,
       plain: B("Food businesses in the EU register with the local authority before opening, which then inspects.", "欧盟的食品企业在开业前向当地监管机构登记，之后接受检查。") }, today) });
   }
@@ -627,7 +658,8 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   // where the chain puts the opening, with the same arithmetic the store cards use
   const store: Store = { id: o.storeId ?? "store", name: same(where), address: where, stage: "opening", plannedOpen: opening, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: apps.map(a => a.id) };
   const w = { apps, approvals: [], stores: [store], facts: [], deadlines } as unknown as Workspace;
-  const projectedOpen = apps.length ? openingPath(store, w, today).landing : null;
+  // nothing confirmed (a country the registry doesn't hold): no opening date is counted from steps nobody has read
+  const projectedOpen = apps.length && apps.some(a => !a.abstain) ? openingPath(store, w, today).landing : null;
 
   const layers: Record<Level, number> = { federal: 0, state: 0, county: 0, city: 0 };
   for (const a of apps) layers[a.level]++;

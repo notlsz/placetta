@@ -1,4 +1,5 @@
 import type { OrbState } from "thinking-orbs";
+import { asksFromApps } from "./askParse";
 import { nextAction, progress, reconcile } from "./jobs";
 import { B, MATCH_FREMONT, MATCH_SJ, SRC, genericMatch, same, type Application, type Approval, type Bi, type Doc, type Fact, type Workspace } from "./model";
 import { fmtDay, inDays, money, nowIso } from "./time";
@@ -23,7 +24,7 @@ import { compareTable, daysSay, feesSay, openDoes, priceSay, readReplicateAsk, r
  * ------------------------------------------------------------------ */
 
 export * from "./core";
-import { setApp, setCheck, addCheck, setField, addApp, addDoc, audit, dropApproval, addApproval, addTask, dropTask, addDeadline, dropDeadline, dropNudge, setFact, readyToFile, blockersSay, type P, type Step, type Request, type Reply, type Context, type AgentBackend } from "./core";
+import { setApp, setCheck, addCheck, setField, addApp, addDoc, audit, dropApproval, addApproval, addTask, dropTask, addDeadline, dropDeadline, dropNudge, setFact, readyToFile, blockersSay, type P, type Ask, type Step, type Request, type Reply, type Context, type AgentBackend } from "./core";
 import { asksVisa, countryOf, nationalityIn, purposeOf, visaAnswer, VISA_COUNTRIES, VISIT_COUNTRIES } from "./visas";
 import { majorAnswer } from "./licenses";
 let seq = 0;
@@ -417,18 +418,44 @@ function formEntity(ctx: Context): Plan {
   };
 }
 
+/** "My answers:" from the fields under an answer (src/AskFields.tsx): each "Label: value" line goes onto the line of
+ *  that name on the application it was asked for, and the form is filled again. */
+function takeAnswers(ctx: Context, text: string): Plan {
+  const lines = text.split("\n").slice(1).map(l => l.trim()).filter(Boolean);
+  const put: { app: string; field: string; value: string }[] = [];
+  for (const line of lines) {
+    for (const a of ctx.current.apps) {
+      const f = a.fields.find(x => line.startsWith(x.label[ctx.lang] + ":") || line.startsWith(x.label[ctx.lang] + "："));
+      if (f) { put.push({ app: a.id, field: f.id, value: line.slice(f.label[ctx.lang].length + 1).trim() }); break; }
+    }
+  }
+  if (!put.length) return { steps: [S("searching", "Reading your answers", "阅读您的回答")], reply: { text: [B("Got them. None matched a line on an open application, so I kept them for the next one that asks.", "已收到。它们没有对应到正在办理的申请上的某一行，我先记下，下一份需要时再用。")] } };
+  const app = ctx.current.apps.find(a => a.id === put[0].app)!;
+  const after = app.fields.filter(f => String(f.value ?? "").trim() || put.some(p => p.app === app.id && p.field === f.id)).length;
+  return {
+    steps: [S("shaping", `Putting your answers on the ${app.name.en.toLowerCase()}`, `把您的回答填入${app.name.zh}`), S("solving", "Checking every line against the agency's form", "对照机构表格逐行核对")],
+    updates: put.map(p => setField(p.app, p.field, p.value, B("You told me", "您告诉我的"))),
+    reply: { text: [B(`${put.length} answer${put.length === 1 ? "" : "s"} in. The ${app.name.en.toLowerCase()} now has ${after} of ${app.fields.length} lines filled.`,
+      `${put.length} 项已填入${app.name.zh}，现在 ${after}/${app.fields.length} 行已填。`)], apps: [app.id] },
+  };
+}
+
 function fillForm(ctx: Context, text: string): Plan {
   const a = appNamed(ctx, text);
   if (!a) return FALLBACK();
   const filled = a.fields.filter(f => String(f.value ?? "").trim()).length, total = a.fields.length;
-  const need = a.checklist.filter(c => c.state === "missing" && !c.dep);
   const askUpload = ctx.current.approvals.find(x => x.kind === "upload" && x.app === a.id);
+  // what only the owner can give, as fields under the answer (src/AskFields.tsx): the form's empty lines, then the
+  // documents to upload, the same fields a live run puts up when it ends without asking (src/askParse.ts)
+  const asks: Ask[] = asksFromApps(ctx.current, [a.id], ctx.lang);
+  const n = asks.length;
   return {
     steps: [S("shaping", `Filling the ${a.name.en.toLowerCase()} from your business facts`, `根据企业资料填写${a.name.zh}`), S("solving", "Checking every line against the agency's form", "对照机构表格逐行核对")],
-    reply: { text: [need.length
-      ? B(`Filled ${filled} of ${total} lines on the ${a.name.en.toLowerCase()}. It still needs the ${need.slice(0, 3).map(c => c.label.en.charAt(0).toLowerCase() + c.label.en.slice(1)).join(" and the ")} from you; upload ${need.length === 1 ? "it" : "them"} and it goes up for your approval.`,
-        `${a.name.zh}已填 ${filled}/${total} 行。还需要您提供${need.slice(0, 3).map(c => c.label.zh).join("和")}，上传后即提交给您批准。`)
+    reply: { text: [n
+      ? B(`Filled ${filled} of ${total} lines on the ${a.name.en.toLowerCase()}. ${n === 1 ? "One thing" : `${n} things`} from you, below, and it goes up for your approval.`,
+        `${a.name.zh}已填 ${filled}/${total} 行。您再提供下面 ${n} 项，即提交给您批准。`)
       : B(`The ${a.name.en.toLowerCase()} is filled, all ${total} lines. It's up for your approval.`, `${a.name.zh}已全部填好，共 ${total} 行，等您批准。`)],
+      ...(n ? { asks } : {}),
       apps: [a.id], approvals: askUpload ? [askUpload.id] : ctx.current.approvals.filter(x => x.app === a.id).map(x => x.id), sources: cite(ctx, a.id) },
   };
 }
@@ -579,6 +606,8 @@ function replicateIt(ctx: Context, text: string): Plan {
 }
 
 const PROMISES: { match: RegExp; plan: (ctx: Context, text: string) => Plan }[] = [
+  // answers from the fields under an answer (src/AskFields.tsx), before anything their words could match
+  { match: /^(my answers:|我的回答：)/i, plan: takeAnswers },
   { match: /^Find (this|these) for the |^为.+找到(这些|这一项)/, plan: findIt },
   { match: REPLICATE_ASK, plan: replicateIt },
   { match: /\bwhere (does|do|is|are)\b.*\bstand|\bstatus of\b|\bhow is\b.*\bgoing|进展|进度|怎么样了/i, plan: where },
@@ -607,7 +636,7 @@ const SCRIPTS: { match: { test(q: string): boolean }; plan: (ctx: Context, text:
     B("What do you need, and in which country? For example: tapioca pearls in Taiwan, or paper cups in Vietnam.", "您需要什么？在哪个国家？例如：台湾的珍珠粉圆，或越南的纸杯。"),
     B("In your account I search the web and give you a short list, each with the company's own website and what I couldn't confirm. This sample workspace has no web search, so I won't name a company here.", "在您的账户中，我会联网搜索并给出一份短名单，每家附其官网，并说明我未能确认的内容。此示例空间不能联网，所以这里不会列出任何公司。"),
   ] } }) },
-  { match: { test: (q: string) => !!majorAnswer(q) }, plan: (_ctx, text) => ({ steps: [S("searching", "Reading the regulation", "查阅法规原文")], reply: { text: majorAnswer(text)!.texts } }) },
+  { match: { test: (q: string) => !!majorAnswer(q) }, plan: (_ctx, text) => ({ steps: [S("searching", "Reading the regulation", "查阅法规原文")], reply: (() => { const m = majorAnswer(text)!; return { text: m.texts, sources: m.sources }; })() }) },
   { match: /\b(what'?s|what is|anything|what'?s coming) due\b|\bdue (this|next) (week|month)\b|\bupcoming deadlines?\b|(本周|这周|下周|最近)[^。？?]{0,6}到期|有什么到期/i, plan: due },
   { match: /statement|biennial|llc-12|信息声明|申报/i, plan: prepareSoi },
   { match: /changed|county plan check|rule|notice|变化|规定|通知/i, plan: ruleChange },
@@ -624,7 +653,8 @@ function visa(text: string): Plan {
   const v = named ? visaAnswer(text, { today: nowIso().slice(0, 10) }) : null;
   if (v) return {
     steps: [S("searching", "Reading the government's own page", "查阅政府官方页面"), S("composing", "Writing what it says", "写出其中的规定")],
-    reply: { text: v.texts },
+    // the sentences it rests on travel with the answer (2026-12-03: the sample's answer stated them and dropped the sources)
+    reply: { text: v.texts, sources: v.sources },
   };
   const visit = purposeOf(text) === "visit";
   return {

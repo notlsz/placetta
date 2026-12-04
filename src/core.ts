@@ -62,7 +62,11 @@ export type Reply = {
   table?: { title: Bi; columns: Bi[]; rows: string[][]; cite?: string[][] };   // a grid the agent built, e.g. reviewed documents; cite: the document's words behind each cell
   undo?: string;            // the run's undo point (src/rewind.ts): "Undo what she did" on this turn
   forms?: FilledNote[];     // the agency's forms this run filled again, each a new version (src/forms/versions.ts)
+  asks?: Ask[];             // what only the owner can give, one question each, answered in the reply's own fields (src/AskFields.tsx)
 };
+/** One thing Odelia needs from the owner, asked as a field rather than a line in a paragraph (Dec 3): a short label in the
+ *  reply's language, how it's answered, the choices when it's a pick, an example, and the application it's for. */
+export type Ask = { id: string; label: string; kind: "text" | "yesno" | "choice" | "date" | "number" | "file"; options?: string[]; hint?: string; app?: string; item?: string };
 /** A filled form a reply hands back: "Filled: Form SS-4, version 2, 3 lines changed", opening the PDF. ok false when
  *  reading it back found a line that doesn't match (problem says which). link: the short link a text or chat gets. */
 export type FilledNote = { app: string; form: string; title: Bi; version: number; changed: number; filled: number; doc?: string; path?: string; ok: boolean; problem?: Bi; link?: string };
@@ -221,17 +225,19 @@ export const applyChange = (c: Change): P => w => {
   }
   if (c.op === "rename_business") return feedFact(c.name ? w.business.en : undefined, c.name ?? "")({ ...w, business: c.name ? same(c.name) : w.business, goal: c.goal ? same(c.goal) : w.goal });
   if (c.op === "move_store") {
-    const nyc = c.state.toUpperCase() === "NY" && /^(new york|nyc|manhattan|brooklyn|queens|bronx|the bronx|staten island|flushing|astoria|long island city)$/i.test(c.city);
-    const address = [c.address, c.city, c.state.toUpperCase()].filter(Boolean).join(", ");
+    // a move outside the US names its country in place of a state (2026-12-04)
+    const abroad = !!c.country;
+    const nyc = !abroad && c.state.toUpperCase() === "NY" && /^(new york|nyc|manhattan|brooklyn|queens|bronx|the bronx|staten island|flushing|astoria|long island city)$/i.test(c.city);
+    const address = [c.address, c.city, abroad ? c.country!.en : c.state.toUpperCase()].filter(Boolean).join(", ");
     const name = c.name ?? (c.address ? `${c.city}, ${c.address.split(",")[0].replace(/^\d+\s+/, "")}` : c.city);
     const stores = (w.stores ?? []).map(x => (x.id === c.store ? { ...x, name: same(name), address, plannedOpen: c.planned_open ?? x.plannedOpen, rules: nyc ? ["nyc_grades", "nyc_fww"] as Store["rules"] : [] } : x));
-    const added = w.locations.some(l => l.name.en.toLowerCase() === c.city.toLowerCase()) ? w.locations : [...w.locations, { id: c.city.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: same(c.city), county: countyOf(c.city, c.state), state: "active" as const }];
+    const added = w.locations.some(l => l.name.en.toLowerCase() === c.city.toLowerCase()) ? w.locations : [...w.locations, { id: c.city.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: same(c.city), county: abroad ? c.country! : countyOf(c.city, c.state), state: "active" as const }];
     // a city no store is in any more drops off the list
     const locations = added.filter(l => stores.some(x => x.address.toLowerCase().includes(l.name.en.toLowerCase())) || !(w.stores ?? []).some(x => x.address.toLowerCase().includes(l.name.en.toLowerCase())));
     // the old place's local permits no longer apply: they wait for the agent to map the new place
     const old = new Set(w.stores?.find(x => x.id === c.store)?.apps ?? []);
     const apps = w.apps.map(a => (old.has(a.id) && (a.level === "city" || a.level === "county") && a.status !== "approved" ? { ...a, status: "waiting" as const, next: B(`The store moved to ${c.city}. Placetta maps the new city's permits`, `门店已迁至${c.city}，快哉将重新梳理当地许可`) } : a));
-    return { ...w, stores, locations, apps, meta: w.meta && w.stores?.[0]?.id === c.store ? { ...w.meta, city: c.city, region: c.state.toUpperCase() } : w.meta };
+    return { ...w, stores, locations, apps, meta: w.meta && w.stores?.[0]?.id === c.store ? { ...w.meta, city: c.city, region: abroad ? "" : c.state.toUpperCase() } : w.meta };
   }
   if (c.op === "remove_store") {
     // its applications that aren't filed go with it (and their approvals and deadlines); filed ones stay as the record

@@ -21,6 +21,7 @@ import { FINISH_FIXES, FINISH_FORMS } from "./finish";
 import { SECTOR_FORMS } from "./sectors";
 import { WEST_FORMS } from "./states/west";
 import { EXPANSION_FIXES, EXPANSION_FORMS } from "./expansion";
+import { HKMO_FORMS } from "./hkmo";
 import { MACAU_FORMS } from "./macau";
 import { simp } from "../zhFold";
 import { VERIFY_BLOCKED, VERIFY_FIXES, VERIFY_FORMS, VERIFY_REFERENCE } from "./verify";
@@ -29,6 +30,7 @@ import { MIDWEST_FORMS } from "./states/midwest";
 import { applyEntities, buildState, sElection } from "./entities";
 import { ENTITY_STATES } from "./entity-data";
 import { MIDATLANTIC_FORMS } from "./states/midatlantic";
+import { VISA_FORMS } from "./visa";
 import { PLAINS_FORMS } from "./states/plains";
 import { NEWENGLAND_FORMS, applyNewEngland } from "./states/newengland";
 import { SOUTH_FORMS } from "./states/south";
@@ -48,6 +50,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   bedding?: boolean; cleaning?: boolean; antimicrobial?: boolean; meat?: boolean; canned?: boolean;   // what it makes, imports or sells (src/forms/states/products.ts)
   salon?: boolean; autoRepair?: boolean; devices?: boolean; manufactures?: boolean; office?: boolean;   // the landing page's sectors (src/forms/sectors.ts)
   terrace?: boolean;
+  bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
   corp?: boolean };   // foreignOwned: a US company (formed in a US state) that a person or company outside the US owns 25% or more of (Form 5472; foreignEntity is a company formed abroad)   // corp: the company is (or will be) a corporation, not an LLC (src/forms/entities.ts)   // terrace: tables and chairs outside on the street (a pavement licence, a terrasse, a Sondernutzung)   // furniture: wood goods, upholstered furniture, clothing storage units (src/forms/furniture.ts)   // reference: listed in the library and answers, never added to a plan
 
 export type SignSpot = { page: number; x: number; y: number; w: number; h: number; date?: { x: number; y: number; size: number } };
@@ -284,7 +287,8 @@ export const FORMS: OfficialForm[] = [
     id: "fda-ffr", form: "FDA Food Facility Registration (Form FDA 3537)", title: B("Food Facility Registration", "食品设施注册"),
     agency: B("U.S. Food and Drug Administration", "美国食品药品监督管理局（FDA）"), level: "federal", where: "US", segments: ["seller", "warehouse"], needs: { food: true }, method: "online", order: 45,
     how: B("Filed online in FDA Industry Systems. Required for facilities that make, pack or hold food for U.S. consumption, including foreign ones. Restaurants and retail food stores are exempt.", "在 FDA 行业系统在线提交。生产、包装或储存供美国消费食品的设施（包括境外设施）必须注册；餐厅和零售食品店豁免。"),
-    url: "https://www.access.fda.gov/", info: "https://www.fda.gov/food/online-registration-food-facilities", takes: B("Number issued on screen as soon as an online registration with a valid UFI is submitted; foreign facilities wait for U.S. agent confirmation.", "网上提交且 UFI 有效时，注册号当即在页面显示；外国设施需等待美国代理人确认。"), takesSource: "https://fda.gov/media/166887/download?attachment= (2026-10-09)", fee: 0, renews: B("Renew between October 1 and December 31 of every even-numbered year.", "每逢偶数年 10 月 1 日至 12 月 31 日续期。"), checked: "page", fields: [],
+    url: "https://www.access.fda.gov/", info: "https://www.fda.gov/food/online-registration-food-facilities", takes: B("Number issued on screen as soon as an online registration with a valid UFI is submitted; foreign facilities wait for U.S. agent confirmation.", "网上提交且 UFI 有效时，注册号当即在页面显示；外国设施需等待美国代理人确认。"), takesSource: "https://fda.gov/media/166887/download?attachment= (2026-10-09)", fee: 0, renews: B("Renew between October 1 and December 31 of every even-numbered year.", "每逢偶数年 10 月 1 日至 12 月 31 日续期。"),
+    renewsProof: { quote: "during the period beginning on October 1 and ending on December 31 of each even-numbered year", read: "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.230", checked: "2026-12-03" }, checked: "page", fields: [],
   },
   {
     id: "irs-w7", form: "Form W-7", title: B("Application for IRS Individual Taxpayer Identification Number (ITIN)", "个人报税识别号（ITIN）申请"),
@@ -753,9 +757,10 @@ export const FORMS: OfficialForm[] = [
   },
 ];
 
-FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS);
+FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...HKMO_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS);
 // each region's state filings (src/forms/states), one line each
 FORMS.push(...MIDATLANTIC_FORMS);
+FORMS.push(...VISA_FORMS);   // the agency's own form for a visa route (src/forms/visa.ts): reference only, opened by picking a visa
 FORMS.push(...PLAINS_FORMS);
 FORMS.push(...WEST_FORMS);
 FORMS.push(...MIDWEST_FORMS);

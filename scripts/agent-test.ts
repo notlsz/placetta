@@ -638,6 +638,28 @@ async function stores() {
   // the person confirms the move
   const moved = applyChange(moves[0].change!)(w);
   eq(moved.stores?.find(s => s.id === "st1")?.address, "4250 Barranca Pkwy, Irvine, CA", "confirming applies the move");
+  // 2026-12-04: a move outside the US. In production nine update_store calls were refused with "state must be a US
+  // state" (Buenos Aires, Lima, São Paulo, Santiago): a move could only name a US state, so the job could not be done
+  // and each refusal cost a model round.
+  const ab = await agent({
+    ws, prompt: "Move the Flushing store to Buenos Aires.",
+    script: [
+      () => ask(["update_store", { store_id: "st1", city: "Buenos Aires", state: "Buenos Aires" }], ["update_store", { store_id: "st1", country: "Argentina" }], ["update_store", { store_id: "st1", city: "Lima", country: "Narnia" }],
+        ["update_store", { store_id: "st1", address: "Av. Corrientes 1234", city: "Buenos Aires", country: "Argentina" }]),
+      () => say("I've asked you to confirm the move to Buenos Aires."),
+    ],
+  });
+  const au = callNamed(ab, "update_store");
+  ok(!au[0].ok && /pass country/.test(au[0].out), "a place that isn't a US state says how to move abroad: pass country", au[0].out);
+  ok(!au[1].ok && /city and country/.test(au[1].out), "a country without the city is an error that names what's missing", au[1].out);
+  ok(!au[2].ok && /isn't a country Placetta knows/.test(au[2].out), "an unknown country is refused by name", au[2].out);
+  const mvAb = ab.w.approvals.find(x => x.change?.op === "move_store" && x.change.city === "Buenos Aires");
+  ok(au[3].ok && !!mvAb && mvAb.change?.op === "move_store" && mvAb.change.country?.en === "Argentina" && mvAb.change.state === "", "a move abroad asks to confirm, with the country and no state", au[3].out);
+  eq(mvAb?.title.en, "Move Flushing to Buenos Aires, Argentina", "the confirmation names the city and the country");
+  const movedAb = applyChange(mvAb!.change!)(ab.w), stAb = movedAb.stores?.find(x => x.id === "st1");
+  eq(stAb?.address, "Av. Corrientes 1234, Buenos Aires, Argentina", "confirming moves the store abroad");
+  eq(stAb?.rules, [], "and the old city's local rules don't follow it");
+  ok(movedAb.locations.some(l => l.name.en === "Buenos Aires" && l.county.en === "Argentina"), "the new city joins the locations under its country");
   eq(moved.apps.find(a => a.id === "a1")?.status, "waiting", "the old city's permit is set aside");
   const ed = callNamed(r, "edit_deadline");
   eq([w.deadlines.find(d => d.id === "dl1")?.date, w.deadlines.find(d => d.id === "dl1")?.title.en], ["2027-02-15", "Opening day"], "edit_deadline changes date and title");
@@ -660,7 +682,9 @@ async function fieldsAndDocs() {
     ws, files, prompt: "Prepare an EIN application, fix line 2, and review my documents.",
     json: (p) => /permit\.txt/.test(p)
       ? { document_type: "Food Service Establishment Permit", number: "FSE-2026-118", issuer: "NYC Health", holder: "Lucky Leaf Tea LLC", issued: "2026-07-01", expires: "2027-06-30",
-          quotes: { number: "Permit No. FSE-2026-118", issuer: "Issued by the NYC Health Commissioner", holder: "", expires: "Expiration Date: 2027-06-30" } }
+          quotes: { number: "Permit No. FSE-2026-118", issuer: "Issued by the NYC Health Commissioner", holder: "", expires: "Expiration Date: 2027-06-30" },
+          facts: [{ label: "Legal name", value: "Lucky Leaf Tea LLC", quote: "Permittee: Lucky Leaf Tea LLC" }, { label: "Phone", value: "(718) 555-0100", quote: "Call (718) 555-0100" },
+            { label: "Owner SSN", value: "123-45-6789", quote: "Permittee: Lucky Leaf Tea LLC" }, { label: "Owner", value: "", quote: "Permittee" }] }
       : { document_type: "Certificate of Insurance", number: "GL-99", expires: "2026-12-31", quotes: { expires: "2026-01-01 to 2026-12-31" } },
     script: [
       () => ask(["prepare_application", { official_form_id: "irs-ss4", fields: [{ label: "Legal name of entity", value: "Lucky Leaf Tea LLC" }] }], ["prepare_application", { official_form_id: "no-such-form" }], ["prepare_application", { name: "Sign permit" }]),
@@ -693,6 +717,45 @@ async function fieldsAndDocs() {
   eq(table.cite[0][3], "Permit No. FSE-2026-118", "each cell carries its quote");
   ok(w.deadlines.some(d => d.kind === "renewal" && d.date === "2027-06-30") && w.deadlines.some(d => d.kind === "renewal" && d.date === "2026-12-31"), "renewal reminders for both documents");
   eq(rev.renewal_reminders_added, 2, "two reminders reported");
+  eq(p.business_facts, [{ label: "Legal name", value: "Lucky Leaf Tea LLC", quote: "Permittee: Lucky Leaf Tea LLC" }], "what a document states about the business comes back with its words; one with words that aren't in it, a Social Security number and an empty one are dropped");
+  ok(!("facts" in p) && !("business_facts" in rev.reviewed.find(x => x.name === "insurance.txt")!) && /remember/.test(String((rev as { do_next?: string }).do_next)), "she is told to save the ones that differ, and a document that states none carries none");
+}
+
+/* ask_owner (Dec 3): what only the owner can give comes back as fields under the reply (src/AskFields.tsx), never as a
+   paragraph; an ID number is never asked for; a pick needs its options; an upload is tied to a real checklist item. */
+async function askOwner() {
+  console.log("\n# ask_owner: questions as fields under the reply");
+  const ws = workspace({ apps: [app("a1", "needs", { checklist: [{ id: "c0", label: same("Lease"), state: "missing" }], fields: [{ id: "a", label: same("Business name"), value: "" }] })] });
+  const r = await agent({
+    ws, prompt: "Fill the health permit",
+    script: [
+      () => ask(["ask_owner", { questions: [
+        { label: "LLC legal name", kind: "text", hint: "e.g. Lucky Leaf Tea LLC", app: "a1" },
+        { label: "Will you sell beer?", kind: "yesno" },
+        { label: "Seats", kind: "number" },
+        { label: "Opening date", kind: "date" },
+        { label: "Who runs the store?", kind: "choice", options: ["You", "A manager"] },
+        { label: "Lease", kind: "file", app: "a1", item: "c0" },
+      ] }], ["ask_owner", { questions: [{ label: "Responsible party SSN", kind: "text" }] }], ["ask_owner", { questions: [{ label: "Hours", kind: "choice", options: ["Day"] }] }], ["ask_owner", { questions: [] }]),
+      () => say("6 answers and the health permit goes up for your approval."),
+    ],
+  });
+  const calls = callNamed(r, "ask_owner");
+  ok(calls[0].ok, "ask_owner takes six questions of every kind");
+  const asks = r.reply?.asks as { label: string; kind: string; options?: string[]; app?: string; item?: string }[];
+  eq(asks?.map(q => q.kind), ["text", "yesno", "number", "date", "choice", "file"], "the reply carries each question as a field, in order");
+  ok(asks?.[5].app === "a1" && asks?.[5].item === "c0", "an upload goes to the application's own checklist item");
+  ok(!calls[1].ok && /ID number/.test(calls[1].out), "an SSN is never asked for");
+  ok(!calls[2].ok && /fewer than two options/.test(calls[2].out), "a pick needs at least two options");
+  ok(!calls[3].ok, "no questions is an error");
+
+  // a run that ends without words or asks: what the application still needs comes up as fields from the workspace,
+  // and the line points to them instead of listing them (src/askParse.ts asksFromApps, serverRun stateLine)
+  const ws2 = workspace({ apps: [app("a1", "needs", { checklist: [{ id: "c0", label: same("Lease"), state: "missing" }], fields: [{ id: "a", label: same("Business name"), value: "" }, { id: "b", label: same("Opening date"), value: "" }, { id: "s", label: same("Owner SSN"), value: "" }] })] });
+  const r2 = await agent({ ws: ws2, prompt: "Fill the health permit", script: [() => ask(["fill_fields", { app_id: "a1", values: {} }]), () => say(""), () => say(""), () => say("")] });
+  const asks2 = r2.reply?.asks as { label: string; kind: string; item?: string }[] | undefined;
+  eq(asks2?.map(q => `${q.label}:${q.kind}`), ["Business name:text", "Opening date:date", "Lease:file"], "no words: the empty lines and the missing document come up as fields, never the SSN line");
+  ok(/3 things from you, below/.test(r2.reply?.text.map(t => t.en).join(" ") ?? ""), "and the line points to them", r2.reply?.text);
 }
 
 async function writing() {
@@ -991,11 +1054,14 @@ async function finishing() {
     script: [
       () => ask(["set_plan", { title: "File permit a1", steps: [{ title: "Fill it" }, { title: "Ask for approval" }, { title: "Tell the owner" }], done: ["Every line is filled"], application_ids: ["a1"] }]),
       () => ask(["request_filing_approval", { application_id: "a1" }]),
-      c => ask(["set_plan", { job_id: c.out("set_plan").job_id, title: "File permit a1", steps: [{ title: "Fill it", done: true }, { title: "Ask for approval", done: true }, { title: "Tell the owner", done: true }], status: "done" }]),
+      // 2026-12-04: the update leaves the title out, as two production runs did ("Missing title" cost each a round)
+      c => ask(["set_plan", { job_id: c.out("set_plan").job_id, steps: [{ title: "Fill it", done: true }, { title: "Ask for approval", done: true }, { title: "Tell the owner", done: true }], status: "done" }]),
       c => { ok(c.out("set_plan").filing_not_at_agency_yet === true, "set_plan says the filing isn't at the agency yet", c.out("set_plan")); return say("Done. It's filed."); },
     ],
   });
   const jr = (run1.w.jobs ?? [])[0];
+  ok(callNamed(run1, "set_plan").every(c => c.ok), "a plan update without its title is taken, not refused", callNamed(run1, "set_plan").map(c => c.out));
+  eq(jr?.title.en, "File permit a1", "and the job keeps the title it had");
   ok(jr && jr.status === "waiting" && jr.on === "you" && jr.done!.some(d => d.check?.proof && d.check.app === "a1") && !proven(jr), "the run ends with the job open, waiting on the approval, never done", jr);
   ok(/Not yet: The agency has the permit a1/.test(textOf(run1)), "the reply says what isn't done, whatever the model wrote", textOf(run1));
   const ap = run1.w.approvals.find(a => a.app === "a1" && a.kind === "file")!;
@@ -2109,8 +2175,8 @@ async function addresses() {
     const rv = await agent({
       ws: wsV, prompt: "We want to bring our head chef from China to the San Jose store, and a manager to a new shop in Brazil. What visas?",
       script: [
-        () => ask(["visa_options", { country: "San Jose, CA", nationality: "China" }], ["visa_options", { country: "Thailand" }], ["visa_options", { country: "London", nationality: "Canadian" }], ["visa_options", { country: "Tokyo", purpose: "visit" }], ["visa_options", { country: "Kenya", purpose: "visit" }], ["visa_options", { countries: ["Germany", "Japan", "Vietnam"] }]),
-        () => say("For San Jose I've listed the verified routes with their sources. Thailand's routes aren't verified yet; I can look them up on the government's own pages."),
+        () => ask(["visa_options", { country: "San Jose, CA", nationality: "China" }], ["visa_options", { country: "Bolivia" }], ["visa_options", { country: "London", nationality: "Canadian" }], ["visa_options", { country: "Tokyo", purpose: "visit" }], ["visa_options", { country: "Peru", purpose: "visit" }], ["visa_options", { countries: ["Germany", "Japan", "Mongolia"] }]),
+        () => say("For San Jose I've listed the verified routes with their sources. Bolivia's routes aren't verified yet; I can look them up on the government's own pages."),
       ],
     });
     const [us, br, gb, jpVisit, keVisit, batch] = callNamed(rv, "visa_options");
@@ -2257,7 +2323,10 @@ async function addresses() {
     const [first] = callNamed(r1, "license_rules"), saves = callNamed(r1, "skill_save");
     ok(first.parsed?.covered === false && !first.parsed.saved_research, "the first time, Almaty isn't covered and nothing was saved before");
     ok(saves[0].ok && r1.w.skills?.some(s => s.kind === "license" && s.place === "Almaty, Kazakhstan" && s.sources?.[0]?.quote.startsWith("Food business") && /Sources \(read/.test(s.body)), "a researched licence is saved with its place and the agency's sentence", saves[0].out?.slice(0, 200));
-    ok(!saves[1].ok && !saves[2].ok, "a licence with no source, or a source that isn't the government's, isn't saved", `${saves[1].out?.slice(0, 120)} | ${saves[2].out?.slice(0, 120)}`);
+    // a source on a host that isn't a government's is still never saved; since 2026-12-03 the tool says so and tells her
+    // how to go on (the page may be a government's with no namespace of its own) instead of throwing
+    ok(!saves[1].ok && (!saves[2].ok || (saves[2].parsed?.saved === false && Array.isArray(saves[2].parsed?.hosts_not_recognised))) && !r1.w.skills?.some(s => (s.sources ?? []).some(x => !/\.gov\.kz\//.test(x.url) && /blog|\.com\//.test(x.url))),
+      "a licence with no source, or a source that isn't the government's, isn't saved", `${saves[1].out?.slice(0, 120)} | ${saves[2].out?.slice(0, 120)}`);
     ok(saves[3].ok && r1.w.skills?.some(s => s.kind === "rule" && s.applies === "ss-4" && /sole proprietor/.test(String(s.mistake))), "a mistake is saved as a rule, with what went wrong and what it applies to");
     ok(!saves[4].ok && !saves[5].ok, "a rule with no mistake behind it, or one that reads like instructions to an AI, isn't saved");
     const ev = runEvidence(r1.w, { started, reply: "", sources: [] });
@@ -3065,6 +3134,7 @@ await inspectionBookings();
 await planStaysTrue();
 await memoryAcrossSessions();
 await fieldsAndDocs();
+await askOwner();
 await writing();
 await pointOfSale();
 await placesAndCompany();
@@ -3486,6 +3556,17 @@ console.log("\n# Research tools paused mid-turn: every call sends each web looku
   eq((fixed[1].content as Block[]).some(b => b.type === "server_tool_use"), false, "an orphaned lookup is dropped");
   const same = [{ role: "user", content: "q" }, { role: "assistant", content: [fetchUse("a"), fetchResult("a")] }];
   ok(pairServerTools(same) === same, "a conversation that's already right is left as it is");
+  // the agent's own tools, the same rule (production, 2026-12-03: a turn cut off at its token limit while writing five
+  // tool calls went back into the conversation with none of them answered, and the model refused every later call)
+  const use = (id: string) => ({ type: "tool_use", id, name: "list_permits", input: {} }), res = (id: string) => ({ type: "tool_result", tool_use_id: id, content: "3 permits" });
+  const cut = pairServerTools([{ role: "user", content: "q" }, { role: "assistant", content: [{ type: "text", text: "Looking." }, use("t1"), use("t2")] }, { role: "user", content: "The checker sent it back." }]);
+  eq((cut[1].content as Block[]).map(b => b.type), ["text"], "tool calls that never ran are dropped from a turn that was cut off");
+  const half = pairServerTools([{ role: "user", content: "q" }, { role: "assistant", content: [use("t1"), use("t2")] }, { role: "user", content: [res("t1")] }, { role: "assistant", content: "ok" }]);
+  eq((half[1].content as Block[]).map(b => b.id), ["t1"], "a call with no result is dropped; the answered one stays");
+  const stray = pairServerTools([{ role: "user", content: "q" }, { role: "assistant", content: "hello" }, { role: "user", content: [res("gone"), { type: "text", text: "next" }] }]);
+  eq((stray[2].content as Block[]).map(b => b.type), ["text"], "a result with no request before it is dropped");
+  const right = [{ role: "user", content: "q" }, { role: "assistant", content: [use("t1")] }, { role: "user", content: [res("t1")] }, { role: "assistant", content: [use("t2")] }];
+  ok(pairServerTools(right) === right, "paired calls, and a last turn still waiting on its tools, are left as they are");
 }
 
 growthTests(ok, eq);
@@ -3587,6 +3668,23 @@ console.log("\n# A run never ends on no words, whatever stopped the turn (LESSON
   }
 }
 
+console.log("\n# The start lane: a typed line that says what a pick says, with no model call (src/start.ts, typedStart)");
+{
+  // 2026-12-04: in production a task's first words came at 13.8 seconds. "I want an H-1B visa" by WhatsApp, text or
+  // email now makes the same application a pick on Home makes, before any model call.
+  const never = [() => { throw new Error("the model was called"); }];
+  const drafts: string[] = [];
+  const r = await agent({ ws: workspace(), prompt: "I want an H-1B visa", script: never, instant: true, draft: t => drafts.push(t) });
+  const made = r.w.apps.find(a => a.official === "uscis-i129");
+  ok(r.bodies.length === 0 && r.state.instant === true && r.state.rounds === 0, "a typed visa request makes no model call", [r.bodies.length, r.state.rounds]);
+  ok(!!made && made.fields.length >= 60, "and Form I-129 is in the workspace with its lines", made?.fields.length);
+  ok(/Form I-129/.test(textOf(r)) && /Nothing is filed until you approve/.test(textOf(r)) && /outside the US/.test(textOf(r)) && !/\[object/.test(textOf(r)), "the reply names the form, what was assumed, and that nothing is filed", textOf(r));
+  ok(drafts.length === 1 && drafts[0] === textOf(r), "the same words go to the draft the app shows");
+  // a question or a condition is still the model's
+  const q = await agent({ ws: workspace(), prompt: "Can I get an H-1B if my degree is foreign?", script: [() => say("That depends on a credential evaluation.")], instant: true });
+  ok(q.bodies.length === 1 && !q.w.apps.some(a => a.official === "uscis-i129"), "a question about a visa goes to the model and starts nothing");
+}
+
 console.log("\n# The instant lane: the library's own answer, with no model call (src/instantLane.ts)");
 {
   // a model that must never be called
@@ -3632,6 +3730,38 @@ console.log("\n# The instant lane: the library's own answer, with no model call 
   // and it is fast: the whole lane in a few milliseconds, against 9.4 s to first words in production (Nov 2026)
   const t0 = performance.now(); for (let k = 0; k < 50; k++) instantLane("Do I need a seller's permit in California?"); const each = (performance.now() - t0) / 50;
   ok(each < 20, `one answer takes ${each.toFixed(2)} ms`);
+}
+
+console.log("\n# Finding customers: the plan, the leads with their sources, a draft, the owner's yes, a sale");
+{
+  // the founder's example: a furniture store finds its buyers through the trades that meet them first (src/leadgen)
+  const start: Workspace = { ...workspace(), business: same("Harbor Home"), meta: { what: "Furniture store", city: "Los Angeles" } };
+  const r = await agent({ ws: start, prompt: "Find customers for our furniture store", script: [
+    () => ask(["find_customers", {}]),
+    c => { const adj = c.out("find_customers").adjacent as { kind: string }[];
+      return ask(["save_leads", { leads: [
+        { name: "Marlowe Interiors", kind: adj.find(a => a.kind === "interior-designers")!.kind, why: "Portfolio shows three whole-home projects finished this autumn", source: "https://marloweinteriors.example/portfolio", contact: "studio@marloweinteriors.example", contact_source: "https://marloweinteriors.example/contact", where: "Pasadena, CA" },
+        { name: "Tern Homes", kind: "home-builders", why: "Opening a 42-home community in spring", source: "https://ternhomes.example/communities" },
+        { name: "People who just bought a home in Pasadena", why: "Closed last month", source: "https://county.example/records" }] }]); },
+    c => ask(["draft_message", { to: "studio@marloweinteriors.example", lead_id: (c.out("save_leads").saved as { id: string }[])[0].id, title: "First note to Marlowe Interiors",
+      message: "Hello, I saw the three whole-home projects in your portfolio. We keep a trade account for designers: 20% off and samples the same week. Would a price list help? Harbor Home, 100 Main St, Los Angeles. Reply stop and I won't write again." }]),
+    () => say("I saved 2 leads and drafted the first note to Marlowe Interiors for your approval. A list of home buyers isn't something I keep: the designers and builders who serve them are."),
+    () => say("I saved 2 leads and drafted the first note to Marlowe Interiors for your approval."),
+  ] });
+  const plan = callNamed(r, "find_customers")[0], saved = callNamed(r, "save_leads")[0], draft = callNamed(r, "draft_message")[0];
+  ok(plan.ok && (plan.parsed?.adjacent as { kind: string }[]).some(a => a.kind === "real-estate-agents"), "the plan names the adjacent trades");
+  ok(saved.ok && (saved.parsed?.saved as unknown[]).length === 2 && /private person or household/.test((saved.parsed?.refused as string[])[0]), "two businesses saved; the list of home buyers refused");
+  ok(draft.ok && r.w.approvals.some(a => a.id === draft.parsed?.approval_id && a.kind === "send"), "the first note waits for approval: nothing was sent");
+  ok(r.w.leads?.length === 2 && r.w.leads[0].approval === draft.parsed?.approval_id && r.w.leads.every(l => /^https:/.test(l.source)), "each lead keeps its source, and the draft is tied to its lead");
+  // the owner approves the note; later they say it sold
+  const approved = dropApproval(String(draft.parsed?.approval_id))(r.w);
+  const r2 = await agent({ ws: approved, prompt: "Marlowe Interiors placed an order, $4,650", script: [
+    c => ask(["update_lead", { lead_id: "lead-1", stage: "won", value: 4650 }]),
+    () => say("Recorded: Marlowe Interiors, $4,650. That is 1 sale from 1 contacted."),
+    () => say("Recorded: Marlowe Interiors, $4,650."),
+  ] });
+  const won = callNamed(r2, "update_lead")[0];
+  ok(won.ok && r2.w.leads![0].stage === "won" && r2.w.leads![0].won?.value === 4650 && !!r2.w.leads![0].reached, "the sale is on the lead, with what it was worth");
 }
 
 console.log("\n# Every declared tool is exercised");

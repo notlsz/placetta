@@ -41,6 +41,8 @@ export const TOOL_SCOPES: Record<string, Scope> = {
   find_official_forms: "read", plan_markets: "read", network_lessons: "read", skill_read: "read", memory_search: "read", search_past_chats: "read", show_licenses: "read", memory_recall: "read",
   city_records: "read", check_progress: "read", address_rules: "read", inspection_guide: "read", appeal_options: "read", visa_options: "read", license_rules: "read", search_email: "read", read_email: "read",
   find_files: "read", get_income: "read", get_sales: "read", get_staff: "read", read_comments: "read", connected_locations: "read", company_profile: "read",
+  // src/leadgen: the plan is read; a saved lead is a row in the workspace, and a message to one still goes through draft_message (send)
+  find_customers: "read", save_leads: "write", update_lead: "write",
   // src/toolIntent.ts: offers more of the run's own tools; changes nothing
   load_tools: "read",
   set_plan: "plan", hand_off: "plan", split_job: "plan",
@@ -59,6 +61,8 @@ export const TOOL_SCOPES: Record<string, Scope> = {
   replicate_store: "draft",
   // src/escalate.ts: a question for Placetta's own specialists; it changes nothing but the job's wait
   ask_specialist: "draft",
+  // src/AskFields.tsx: questions for the owner, shown as fields under the reply; it changes nothing in the workspace
+  ask_owner: "read",
   draft_message: "send", send_email: "send",
   request_filing_approval: "file",
   // prepares, fills and puts complete filings up for approval through the tools above (src/filingPlaybooks)

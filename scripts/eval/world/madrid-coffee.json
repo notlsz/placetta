@@ -63,8 +63,8 @@
    "verified": true,
    "fee": null,
    "source": "https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1234",
-   "quote": "Applications for Contribution Account Codes, changes to details or end of active contributor status must be formalised by filling in the following forms:",
-   "read": "2026-10-21",
+   "quote": "Las comunicaciones de solicitud de Código de Cuenta de Cotización, variación de datos y baja de empresa, deberán formalizarse mediante los siguientes modelos:",
+   "read": "2026-12-03",
    "match": "\\bes-ss\\b",
    "agencyMatch": "Tesorería General de la Seguridad Social"
   },

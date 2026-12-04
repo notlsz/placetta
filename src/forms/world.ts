@@ -10,6 +10,7 @@ import { MEXICO_FORMS } from "./mexico";
    "known": the agent re-reads the agency's page before filing, and for any city not listed it researches the city's
    own requirements live and saves what it learns as a skill. */
 
+import { countryNamed } from "../geo/allCountries";
 export type Country = { code: string; en: string; zh: string; currency: string; names: RegExp };
 /** guide: the library holds the city's own local steps, so a plan there counts as covered. page: the city has guide
     pages built from the filings verified for it (national, state and any local ones the library holds) without that
@@ -247,6 +248,11 @@ export const CITIES: City[] = [
   c("DEN", "US", "Denver", "丹佛", ["denver", "丹佛"], true, "CO"),
   c("MSP", "US", "Minneapolis", "明尼阿波利斯", ["minneapolis", "明尼阿波利斯"], true, "MN"),
   c("CMH", "US", "Columbus", "哥伦布", ["columbus, oh", "columbus, ohio", "columbus oh", "俄亥俄州哥伦布", "哥伦布"], true, "OH"),
+  // added in the growth run of 2026-11-16 with the national and state steps until local ones are sourced: Pittsburgh
+  // (YangGuoFu Malatang's first Pittsburgh store in Squirrel Hill, Nov 2026; Zara's first Pittsburgh store at Ross Park
+  // Mall) and Sioux Falls (South Dakota's first Raising Cane's, Nov 17, 2026; Early Bird's 10th location)
+  c("US-PIT", "US", "Pittsburgh", "匹兹堡", ["pittsburgh", "匹兹堡"], false, "PA"),
+  c("US-FSD", "US", "Sioux Falls", "苏福尔斯", ["sioux falls", "苏福尔斯"], false, "SD"),
   // added 2026-10-18 (the target markets of src/forms/markets.ts among them) with their own sourced steps in beachhead.ts; false where the library has only some of the city's
   // steps, so the plan names whom Odelia confirms the rest with. Names shared with another US city match only with
   // their state; a full address is also read by its city (src/forms/usplace.ts).
@@ -380,7 +386,9 @@ export const WORLD_FORMS: OfficialForm[] = [
   W({ id: "cn-fire", where: "CN", level: "city", segs: STORES, method: "online", order: 70, cur: "CNY", fee: 0,
     form: "公众聚集场所投入使用、营业前消防安全检查", title: ["Fire safety check before opening", "公众聚集场所营业前消防安全检查"],
     agency: ["Fire and Rescue Department", "消防救援机构"],
-    how: ["Shops and restaurants open to the public apply before opening, usually by signing a commitment online; the fire department may inspect afterwards.", "向公众开放的门店和餐厅在营业前申请，通常可在线以告知承诺方式办理，消防部门事后抽查。"],
+    // 2026-12-03: this said "shops and restaurants open to the public". The law on the cited page (Fire Protection Law,
+    // art. 73) says who: "公众聚集场所，是指宾馆、饭店、商场、集贸市场、客运车站候车室、客运码头候船厅、民用机场航站楼、体育场馆、会堂以及公共娱乐场所等。"
+    how: ["Required of public gathering places, which the law lists as hotels, restaurants, shopping malls, markets, stations, stadiums, halls and entertainment venues. They apply before opening by signing a commitment that the place meets the fire rules; the fire department may inspect afterwards. A small shop that is none of these isn't on the list: Odelia confirms with the local fire department.", "法律要求“公众聚集场所”办理，即宾馆、饭店、商场、集贸市场、车站候车室、体育场馆、会堂及公共娱乐场所等。营业前以告知承诺方式申请，承诺场所符合消防要求，消防部门事后抽查。不属于上述场所的小型门店不在此列，Odelia 会向当地消防部门核实。"],
     url: "https://www.119.gov.cn" }),
   ...([
     ["CN-BJ", "Beijing", "北京", "https://ect.scjgj.beijing.gov.cn", "Beijing e-Window (e窗通)", "北京市企业服务 e 窗通"],
@@ -516,6 +524,22 @@ export const unaccent = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036
 const US_STATE_CODE = /,\s*(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.?(\s+\d{5}(-\d{4})?)?\s*$/;
 const PLAIN = new Map<City, string[]>();
 const plainAliases = (x: City) => { let a = PLAIN.get(x); if (!a) { a = x.aliases.map(y => unaccent(y.toLowerCase())); PLAIN.set(x, a); } return a; };
+/** Georgia the country, which shares its name with a US state: by its cities, its Chinese name, or said outright. */
+const GEORGIA_THE_COUNTRY = /\btbilisi\b|\bbatumi\b|\bkutaisi\b|republic of georgia|georgia \(country\)|格鲁吉亚|第比利斯/i;
+/** A country the registry has no forms for, as the registry names countries. Its code never joins the place's codes
+ *  as a US state's would: ABROAD marks it (Indiana is "IN", and so is India). */
+const ELSEWHERE = new Map<string, Country>();
+function elsewhere(w: string): Country | undefined {
+  const c = countryNamed(w);
+  if (!c || c.code === "US") return undefined;
+  const held = COUNTRIES.find(x => x.code === c.code || (c.code === "MO" && x.code === "MAC"));
+  if (held) return held;
+  let k = ELSEWHERE.get(c.code);
+  if (!k) { k = { code: c.code, en: c.en, zh: c.zh, currency: c.currency, names: c.names }; ELSEWHERE.set(c.code, k); }
+  return k;
+}
+/** The countries the registry holds no forms for, by code: their codes can be a US state's. */
+export const notHeld = (code: string) => !COUNTRIES.some(x => x.code === code);
 export function worldPlaces(place: string): Place {
   const where = unaccent(place);
   // a city's name is read from the place, not the street line ("2140 Dallas Pkwy, Plano, TX" is Plano)
@@ -524,7 +548,7 @@ export function worldPlaces(place: string): Place {
   // (any state's postal code after a comma counts: "Florence-Firestone, CA" is in Los Angeles County, not Italy, and
   // "West Jordan, UT" is in Utah, not Jordan)
   // "Macau, MO" is Macau: MO is its own code, and no US state's city carries its name
-  const usState = MACAU.test(where) ? false : STATES.some(s => s.names.test(where)) || US_STATE_CODE.test(where) || /,\s*(ca|tx|ny)\.?(\s+\d{5}(-\d{4})?)?\s*$|\b(california|texas)\b/i.test(where);
+  const usState = MACAU.test(where) || GEORGIA_THE_COUNTRY.test(where) ? false : STATES.some(s => s.names.test(where)) || US_STATE_CODE.test(where) || /,\s*(ca|tx|ny)\.?(\s+\d{5}(-\d{4})?)?\s*$|\b(california|texas)\b/i.test(where);
   // a full US address names its city second to last ("…, Arcadia, CA 91007"): that city first, then any alias
   const parts = w.split(",").map(s => s.trim()), named = parts.length >= 2 ? parts[parts.length - 2] : "";
   const lastSt = /^([a-z]{2})(\s+\d{5}(-\d{4})?)?$/.exec(parts[parts.length - 1] ?? "")?.[1]?.toUpperCase();
@@ -534,11 +558,20 @@ export function worldPlaces(place: string): Place {
   // (柏林 in 都柏林, 尼斯 in 威尼斯), the longest name that matches wins; ties keep the list's order.
   const reach = (x: City) => { let n = 0; for (const a of plainAliases(x)) if (a.length > n && has(w, a)) n = a.length; return n; };
   const hits = CITIES.filter(x => !usState || x.country === "US").map(x => [x, reach(x)] as const).filter(h => h[1] > 0).sort((a, b) => b[1] - a[1]).map(h => h[0]);
-  const city = (named ? CITIES.find(x => x.country === "US" && x.en.toLowerCase() === named && (!lastSt || x.state === lastSt)) : undefined)
+  let city: City | undefined = (named ? CITIES.find(x => x.country === "US" && x.en.toLowerCase() === named && (!lastSt || x.state === lastSt)) : undefined)
     ?? hits.find(x => x.country !== "US" && COUNTRIES.find(k => k.code === x.country)!.names.test(w)) ?? hits[0];
-  const country = COUNTRIES.find(x => x.code === city?.country) ?? (usState ? undefined : COUNTRIES.find(x => x.code !== "US" && x.names.test(w)));
+  // a city's name inside another country's (罗马 in 罗马尼亚, 尼日尔's 尼日 ... ) is that country, not the city: the same
+  // rule as 柏林 in 都柏林, between the list of cities and the list of every country
+  if (city && city.country !== "US" && !usState) {
+    const said = countryNamed(w), hit = said ? said.names.exec(w)?.[0] ?? "" : "";
+    if (said && said.code !== city.country && !(said.code === "MO" && city.country === "MAC") && plainAliases(city).some(a => has(w, a) && hit.includes(a) && hit.length > a.length)) city = undefined;
+  }
+  // a country the registry holds forms for, else any country at all (src/geo/allCountries.ts): a place abroad is never
+  // read as the United States because the registry has nothing there. Until 2026-12-03 it was, in 151 countries.
+  const country = COUNTRIES.find(x => x.code === city?.country) ?? (usState ? undefined : COUNTRIES.find(x => x.code !== "US" && x.names.test(w)) ?? elsewhere(w));
   const codes: string[] = [];
-  if (country) codes.push(country.code);
+  // a country with nothing in the registry adds no code: "IN" would be Indiana's, "GA" Georgia's, "MD" Maryland's
+  if (country && !notHeld(country.code)) codes.push(country.code);
   if (country && EU_MEMBERS.includes(country.code)) codes.push("EU");
   if (city?.state) codes.push(city.state);
   for (const s of STATES) if (s.names.test(where) && !codes.includes(s.code) && !(s.code === "MO" && country?.code === "MAC")) codes.push(s.code);

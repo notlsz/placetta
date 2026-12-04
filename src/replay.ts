@@ -48,6 +48,7 @@ const WORDS: Record<string, Bi> = {
   update_application: B("Updated an application", "更新申请"),
   request_filing_approval: B("Put a filing up for approval", "提交申报待您批准"),
   draft_message: B("Drafted a message for approval", "起草待批准的消息"),
+  ask_owner: B("Asked you for what only you can give", "请您提供只有您知道的信息"),
   add_deadline: B("Added a deadline", "添加截止日期"),
   edit_deadline: B("Changed a deadline", "修改截止日期"),
   remember: B("Saved a business fact", "保存企业资料"),
@@ -92,6 +93,9 @@ const WORDS: Record<string, Bi> = {
   get_staff: B("Read the staff schedule", "查阅员工排班"),
   connected_locations: B("Read the store locations", "查阅门店地点"),
   company_profile: B("Read the company record", "查阅公司资料"),
+  find_customers: B("Worked out who meets your buyer first", "梳理了谁最先接触到您的顾客"),
+  save_leads: B("Saved leads", "保存了线索"),
+  update_lead: B("Updated a lead", "更新了线索"),
   split_job: B("Split the job across stores", "把工作分给各门店"),
   read_comments: B("Read the comments", "阅读评论"),
   web_search: B("Searched official sites", "搜索官方网站"),
@@ -110,8 +114,8 @@ export function toolWords(name: string): Bi {
 }
 const STATE: Record<string, OrbState> = {
   find_official_forms: "searching", plan_markets: "searching", network_lessons: "searching", memory_search: "searching", search_past_chats: "searching", city_records: "searching",
-  check_progress: "searching", search_email: "searching", read_email: "searching", find_files: "searching", address_rules: "searching", inspection_guide: "searching", appeal_options: "searching", visa_options: "searching", license_rules: "searching", read_comments: "searching", connected_locations: "searching", company_profile: "searching",
-  draft_message: "composing", draft_document: "composing", send_email: "composing", request_filing_approval: "composing",
+  check_progress: "searching", search_email: "searching", read_email: "searching", find_files: "searching", address_rules: "searching", inspection_guide: "searching", appeal_options: "searching", visa_options: "searching", license_rules: "searching", read_comments: "searching", connected_locations: "searching", company_profile: "searching", find_customers: "searching", save_leads: "composing", update_lead: "composing",
+  ask_owner: "composing", draft_message: "composing", draft_document: "composing", send_email: "composing", request_filing_approval: "composing",
   set_plan: "weaving", split_job: "weaving", hand_off: "shaping", skill_save: "weaving", skill_read: "weaving",
   review_documents: "shaping", fill_fields: "shaping", prepare_application: "shaping",
 };

@@ -31,7 +31,7 @@ import { HOOK_KINDS, hookData, hookDigest, hookPlan, postHook, type HookKind, ty
 import { dbJobs, pollBatches } from "../_shared/batch.ts";
 import { deadlineRules } from "../_shared/business_rules.ts";
 // @deno-types="../_shared/opening.d.ts"
-import { appealFor, approvalsLine, daysLeft, deadlineFor, type FilingRow, finishWork, MAX_RESUMES, normalizeState, NOT_A_LAW_FIRM, openingLine, openingPath, resumable, runsOn, type Routine, stampFilings, TIERS } from "../_shared/opening.js";
+import { appealFor, daysLeft, deadlineFor, type FilingRow, finishWork, MAX_RESUMES, normalizeState, noticeKey, reminderNo, toldBefore, NOT_A_LAW_FIRM, openingLine, openingPath, resumable, runsOn, type Routine, stampFilings, standingNotice, TIERS } from "../_shared/opening.js";
 import { cityOf, cityRecords, type CityRecord } from "../../../src/opendata.ts";
 import { workspaceToday } from "../../../src/localDay.ts";
 import { weekDone, weekDoneUpdate, type WeekAudit } from "../../../src/weekDone.ts";
@@ -326,13 +326,14 @@ export function weekAhead(ws: string, state: { deadlines?: unknown; stores?: unk
   let renew = dl.filter((d) => d.kind === "renewal" && daysUntil(today, d.date) >= 0 && daysUntil(today, d.date) <= 60).length;
   for (const s of Array.isArray(state?.stores) ? state!.stores as StoreRow[] : [])
     for (const p of Array.isArray(s?.permits) ? s.permits as StorePermit[] : []) if (isDate(p?.expires) && daysUntil(today, p.expires) >= 0 && daysUntil(today, p.expires) <= 60) renew++;
-  const stores = Array.isArray(state?.stores) ? state!.stores.length : 0;
-  if (!due && !renew && !openFilings && !stores) return null;
+  // no news is not a notice: a week with nothing due, renewing or in progress says nothing ("1 store all clear" went
+  // out every Monday beside two approvals that had waited three weeks)
+  if (!due && !renew && !openFilings) return null;
   const week = today;   // the Monday it runs
   const parts = [due && `${due} due in the next 2 weeks`, renew && `${renew} renewal${renew === 1 ? "" : "s"} in the next 60 days`, openFilings && `${openFilings} filing${openFilings === 1 ? "" : "s"} in progress`].filter(Boolean) as string[];
   const zh = [due && `未来两周 ${due} 项到期`, renew && `未来 60 天 ${renew} 项续期`, openFilings && `${openFilings} 项申请办理中`].filter(Boolean) as string[];
   return { workspace_id: ws, kind: "deadline", dedupe: `week:${week}`,
-    title: { en: `Your week: ${parts.length ? parts.join(", ") : `${stores} store${stores === 1 ? "" : "s"} all clear`}`, zh: `本周概览：${zh.length ? zh.join("，") : `${stores} 家门店一切正常`}` },
+    title: { en: `Your week: ${parts.join(", ")}`, zh: `本周概览：${zh.join("，")}` },
     body: { en: "Open Placetta for the full list. Placetta handles what it can and asks you only for what it can't.", zh: "打开快哉查看完整清单。快哉能办的都会办好，只在必要时请您处理。" } };
 }
 
@@ -720,22 +721,25 @@ Deno.serve(async (req) => {
     }
   }
 
-  // The approvals waiting, once a day: how many, and how many passed every check and go together in one tap from Home
-  // (src/today.ts). The owner still approves each; nothing is filed, paid or sent before.
-  for (const [ws, list] of byWs) {
-    const st = states.get(ws) as { approvals?: unknown[] } | null;
-    if (!Array.isArray(st?.approvals) || !st.approvals.length) continue;
-    try {
-      const { data: plan } = await admin.rpc("plan_of", { ws });
-      const line = approvalsLine(normalizeState(names.get(ws) ?? "", st as Record<string, unknown>), today, { account: true, filings: plan === "monthly" });
-      if (line) list.push({ workspace_id: ws, kind: "agent", dedupe: `approvals:${today}`, title: line.title, body: line.body });
-    } catch (e) { console.error("approvals line", ws, String(e).slice(0, 120)); }
-  }
-
   // Odelia goes first (initiative.ts). The asks Hands-off sends from her own address go now (no model needed); the
   // ones a run drafts for approval, and the renewals she gets ahead of, start with the other jobs below.
   const laterMoves = new Map<string, Move[]>();
   let initiativeSent = 0;
+  // the day the first notice for a set of things went (src/notice.ts): its own row in updates
+  const noticed = async (ws: string, key: string, titles: string[] = []): Promise<{ first: string | null; reminded: number }> => {
+    const { data } = await admin.from("updates").select("dedupe, created_at").eq("workspace_id", ws).like("dedupe", `${key}%`).limit(40);
+    const rows = (data ?? []) as { dedupe: string; created_at: string }[];
+    const first = rows.find((r) => r.dedupe === key)?.created_at ?? null, written = Math.max(0, ...rows.map((r) => Number(/:r(\d+)$/.exec(r.dedupe)?.[1] ?? 0)));
+    if (first || !titles.length) return { first, reminded: written };
+    // the changeover: the old notices went every morning, keyed by the day. A workspace they already told about exactly
+    // these things is not told again as new; its reminders carry on from the day it first heard.
+    const { data: old } = await admin.from("updates").select("body, created_at").eq("workspace_id", ws).or("dedupe.like.approvals:%,dedupe.like.morning:%").order("created_at", { ascending: true }).limit(200);
+    // every old morning counted as a reminder, so the ones already due by the last of them are spent; the next goes on
+    // its own day (day 24 for someone first told 22 days ago), and is found by its own row after that
+    const was = toldBefore((old ?? []) as { body?: Bi | null; created_at: string }[], titles);
+    return was ? { first: was.first, reminded: Math.max(written, reminderNo(was.first, was.last)) } : { first: null, reminded: 0 };
+  };
+  const toldToday = new Set<string>();   // workspaces whose morning already looked at what waits on the owner
   if (Deno.env.get("ODELIA_INITIATIVE") !== "off") {
     try {
       const { data: owners } = await admin.from("workspace_members").select("workspace_id, user_id").eq("role", "owner");
@@ -756,6 +760,7 @@ Deno.serve(async (req) => {
         release: async (ws, key, n) => { await admin.from("odelia_chases").delete().eq("workspace_id", ws).eq("key", key).eq("n", n); },
         sent: async (ws, key, n, id) => { await admin.from("odelia_chases").update({ provider_id: id.slice(0, 200) }).eq("workspace_id", ws).eq("key", key).eq("n", n); },
         mail: mailOk ? async (to, subject, text) => { const b = mailBody(text); const r = await sendOdeliaMail((k) => Deno.env.get(k), { to, subject, text: b.text, html: b.html }, fetch, suppressedIn(admin)); return { ok: r.ok, id: r.id }; } : null,
+        noticed,
         claimPrep: async (ws, key, date) => { const { data } = await admin.from("routine_runs").upsert({ workspace_id: ws, routine_id: key.slice(0, 200), day: date }, { onConflict: "workspace_id,routine_id,day", ignoreDuplicates: true }).select("routine_id"); return !!data?.length; },
       };
       const canStart = canConverse((k) => Deno.env.get(k)) && Deno.env.get("ODELIA_JOBS") !== "off";
@@ -766,7 +771,8 @@ Deno.serve(async (req) => {
         if (plan === "none") continue;
         try {
           const r = await initiative(ws, names.get(ws) ?? "", states.get(ws), workspaceToday((states.get(ws) as { stores?: unknown } | null)?.stores, started), io,
-            { canStart, filings: filingsOf.get(ws) ?? [], holdMinutes: Math.max(1, holdMinutes(Deno.env.get("SEND_HOLD_MINUTES"))), now: started.toISOString() });
+            { canStart, filings: filingsOf.get(ws) ?? [], holdMinutes: Math.max(1, holdMinutes(Deno.env.get("SEND_HOLD_MINUTES"))), now: started.toISOString(), monthly: plan === "monthly" });
+          toldToday.add(ws);
           if (r.update) list.push(r.update);
           list.push(...r.holds);
           if (r.later.length) laterMoves.set(ws, r.later);
@@ -774,6 +780,22 @@ Deno.serve(async (req) => {
         } catch (e) { console.error("initiative", ws, String(e).slice(0, 160)); }
       }
     } catch (e) { console.error("initiative", String(e).slice(0, 160)); }
+  }
+
+  // A workspace the morning didn't run for (no plan yet, or the morning is off) still hears about its approvals: the
+  // same notice, told once for a set of things and reminded on days 3, 10 and 24 (src/notice.ts). Never one a day.
+  for (const [ws, list] of byWs) {
+    if (toldToday.has(ws)) continue;
+    const st = states.get(ws) as { approvals?: unknown[] } | null;
+    if (!Array.isArray(st?.approvals) || !st.approvals.length) continue;
+    try {
+      const w = normalizeState(names.get(ws) ?? "", st as Record<string, unknown>) as { approvals?: { id: string; title: Bi; auto?: unknown }[] };
+      const needs = (w.approvals ?? []).filter((x) => !x.auto).map((x) => ({ key: "a:" + x.id, title: x.title }));
+      if (!needs.length) continue;
+      const told = await noticed(ws, `needs:${noticeKey(needs.map((x) => x.key))}`, needs.map((x) => x.title.en));
+      const u = standingNotice(needs, [], today, told);
+      if (u) list.push({ workspace_id: ws, kind: "agent", dedupe: u.dedupe, title: u.title, body: u.body });
+    } catch (e) { console.error("needs notice", ws, String(e).slice(0, 120)); }
   }
 
   // Law watch (law_watch.ts): the official feeds read, what's new queued for the team, and each change the team approved

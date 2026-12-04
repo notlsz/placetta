@@ -8,6 +8,7 @@
  * Data is kept in this browser's storage when it's available.
  * ------------------------------------------------------------------ */
 
+import { cleanName } from "../upload";
 import { UPDATED } from "../legal";
 import { moreRest, moreRpc, type PreviewKit } from "./previewMore";
 import { trustRpc } from "./previewTrust";
@@ -306,6 +307,17 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
         const w = t("workspaces").find(x => x.id === l.workspace_id);
         return w ? [{ workspace_id: w.id, name: w.name, brand: l.brand ?? null, stores: hqSummary((w.state ?? {}) as Row) }] : [];
       }));
+    }
+    // the same rule as the database's (supabase/migrations/20261203100000_rename_document.sql), by the same function the
+    // app checks a name with before it asks (src/upload.ts cleanName)
+    case "rename_document": {
+      const d = t("documents").find(x => x.id === body.p_id);
+      if (!d || !canSee(d.workspace_id, c)) return pgErr("not found", "P0002", 404);
+      if (d.source !== "customer") return pgErr("only a file you uploaded can be renamed", "42501", 403);
+      const n = cleanName(String(body.p_name ?? ""), String(d.name));
+      if (!n) return pgErr("a name is 1 to 200 characters, with no slash", "22023");
+      if (n !== d.name) { audit(String(d.workspace_id), c.sub, "you", "Renamed a document", "重命名了文件", { en: n, zh: n }); d.name = n; save(); }
+      return json(n);
     }
     default: return (await moreRpc(fn, body, c, kit())) ?? (await trustRpc(fn, body, c, kit())) ?? pgErr(`Not in the preview: ${fn}`, "PGRST202", 404);
   }

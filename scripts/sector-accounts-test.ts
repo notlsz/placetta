@@ -47,7 +47,12 @@ const ACCOUNTS = [
   { sector: "Macau milk tea", line: "在澳門開奶茶店", what: "奶茶店", city: "Macau", state: "Macau SAR", zip: "", street: "1 Avenida da Praia Grande", country: "MAC" },
   { sector: "Shenzhen milk tea", line: "在深圳开奶茶店", what: "奶茶店", city: "Shenzhen", state: "China", zip: "", street: "深南大道 1 号, Futian", country: "CN" },
   { sector: "Shanghai restaurant", line: "Restaurant in Shanghai", what: "Restaurant", city: "Shanghai", state: "China", zip: "", street: "1 Nanjing West Road, Jing'an", country: "CN" },
-] as { sector: string; what: string; city: string; state: string; zip: string; line?: string; street?: string; country?: string }[];
+  // Wuhan (the founder, 2026-12-03), and two countries the registry holds nothing for, to stand for the rest of the
+  // world: their plans name the steps and claim none, so Odelia takes none to an agency until she has read its page.
+  { sector: "Wuhan hot pot", line: "我想在武汉开火锅店", what: "火锅店", city: "Wuhan", state: "China", zip: "", street: "中山大道 1 号, Jianghan", country: "CN" },
+  { sector: "Reykjavik restaurant", line: "Restaurant in Reykjavik, Iceland", what: "Restaurant", city: "Reykjavik", state: "Iceland", zip: "", street: "Laugavegur 1", country: "IS", held: false },
+  { sector: "Seoul milk tea", line: "在韩国首尔开奶茶店", what: "奶茶店", city: "Seoul", state: "South Korea", zip: "", street: "1 Sejong-daero", country: "KR", held: false },
+] as { sector: string; what: string; city: string; state: string; zip: string; line?: string; street?: string; country?: string; held?: boolean }[];
 
 const plausible = (label: string) =>
   // a Social Security number is never kept: a line that asks for one among other things says the signer writes it
@@ -78,8 +83,15 @@ for (const c of ACCOUNTS) {
   let w: Workspace = first.state;
   if (c.country) {
     // every licence is that place's own: no US form, no other country's, and the place is the one the line named
+    if (c.held === false) {
+      // nothing held there: every row names who Odelia confirms with, and none claims a form, a fee or a US filing
+      const claimed = w.apps.filter(a => !a.abstain || a.official || a.fees.some(f => f.amount) || /\bEIN\b|Internal Revenue|[Uu]nemployment insurance|Secretary of State/.test(a.name.en + " " + a.agency.en));
+      ok(worldPlaces(`${c.city}, ${c.state}`).country?.code === c.country && claimed.length === 0 && w.apps.every(a => a.name.en.includes(c.state) || a.name.en.includes(c.city) || /Reykjavik|Seoul/.test(a.name.en)),
+        `${c.sector}: a plan in a country the registry doesn't hold names ${w.apps.length} steps in ${c.state} and claims none`, claimed.map(a => a.name.en));
+    } else {
     const foreign = w.apps.filter(a => { const wh = a.official ? formById(a.official)?.where ?? "" : ""; return !a.official || !(wh === c.country || wh.startsWith(c.country + "-")); });
     ok(worldPlaces(`${c.city}, ${c.state}`).country?.code === c.country && foreign.length === 0, `${c.sector}: the plan is ${c.city}'s own (${w.apps.length} licences, none from another place)`, foreign.map(a => a.official ?? a.name.en));
+    }
   }
   const made: Made = { apps: new Set(), approvals: [], memory: [], skills: [], files: [], lastToolAt: 0 };
   const x = { model: {} as X["model"], files: new Map(), signal: new AbortController().signal } as X;
