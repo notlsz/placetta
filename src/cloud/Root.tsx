@@ -844,7 +844,7 @@ type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welco
   // right after the email link (or a new account's code): who signed in, then on (src/cloud/Paywall.tsx Verified)
   | { k: "verified"; email: string; fresh: boolean; texted: boolean }
   // a workspace without a paid plan: its free plan preview and the store plan (src/cloud/Paywall.tsx)
-  | { k: "pay"; email: string; row: api.WorkspaceRow; rows: api.WorkspaceRow[]; pending: boolean };
+  | { k: "pay"; email: string; row: api.WorkspaceRow; rows: api.WorkspaceRow[]; pending: boolean; hq: HqRow[] };
 
 export function CloudRoot() {
   const [lang, setLangState] = useState<Lang>(() => readHandoff()?.lang ?? readLang());
@@ -957,7 +957,7 @@ export function CloudRoot() {
       // Paid customers only (migration 20261204120000_paid_only): without a paid plan, the free plan preview and the
       // store plan, before anything else. Inside a workspace's notice it opens, and says until when.
       const pay = await api.paywallStatus(row.id);
-      if (!pay.paid) { setPhase({ k: "pay", email: me.email, row, rows, pending: backFromCheckout }); return; }
+      if (!pay.paid) { setPhase({ k: "pay", email: me.email, row, rows, pending: backFromCheckout, hq }); return; }
       if (pay.grace_until && !notice) notice = lang === "zh"
         ? `本工作区可免费使用 Odelia 至 ${pay.grace_until.slice(5, 7).replace(/^0/, "")} 月 ${pay.grace_until.slice(8).replace(/^0/, "")} 日。之后请开通门店方案（设置 > 账单）。`
         : `Odelia stays free for this workspace until ${new Date(pay.grace_until + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}. After that she works on the store plan: start it in Settings, Billing.`;
@@ -1061,6 +1061,7 @@ export function CloudRoot() {
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "pay" && <Paywall lang={lang} email={phase.email} row={phase.row} rows={phase.rows} pending={phase.pending}
         onPaid={() => void open(phase.row.id)} onSwitch={id => void open(id)}
+        onHq={phase.hq.length ? () => setPhase({ k: "hq", email: phase.email, rows: phase.hq }) : undefined}
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "onboard" && <Onboard lang={lang} email={phase.email} agreedAtSignup={!!phase.agreed} note={phase.note} onCreated={id => void open(id)} onCancel={phase.back !== undefined ? () => void open(phase.back!) : undefined} />}
       {phase.k === "error" && <div className="gate-card"><h1>{L(B("Something went wrong.", "出了点问题。"))}</h1><p className="gate-sub">{phase.msg}</p><button type="button" className="sbtn ink" onClick={() => void open(lastWs.get())}>{L(B("Try again", "重试"))}</button></div>}

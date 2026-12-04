@@ -2306,6 +2306,18 @@ real suite never ran before a push.
 - A name read out of another file is matched with every character such names can hold (digits too).
 - The runner checks each name it read is a script in package.json, and stops naming the ones that aren't.
 
+## 2026-12-04: a test gave a run 15 ms to start, and a busy machine took longer
+
+**What happened.** The hand-over test in `npm run test:agent` gave the first instance 15 ms before its time ran out and
+the model 30 ms to answer, so it would pause after one round. Run alone it passed; run by `npm run test:ci-local`,
+four suites at once, the run took longer than 15 ms to start and paused before its first round.
+
+**Why.** The window was sized for an idle machine.
+
+**Rules.**
+- A test that depends on time leaves the step it waits on hundreds of milliseconds, not a few: the run may start
+  within 400 ms and the model answers after 600.
+
 ## 2026-12-04: onboarding moved to one question at a time, and the fit check stopped walking it
 
 **What happened.** The fit check's signed-out walk filled the legal name, owner and address on one screen. Onboarding

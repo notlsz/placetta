@@ -51,11 +51,13 @@ const INCLUDED: [string, string][] = [
   ["Your document vault", "文件库"],
 ];
 
-export function Paywall({ lang, email, row, rows, pending, onPaid, onSwitch, onSignOut }: {
+export function Paywall({ lang, email, row, rows, pending, onPaid, onSwitch, onHq, onSignOut }: {
   lang: Lang; email: string; row: api.WorkspaceRow; rows: api.WorkspaceRow[];
   /** back from Stripe's checkout: the payment may still be on its way */
   pending: boolean;
   onPaid: () => void; onSwitch: (id: string) => void; onSignOut: () => void;
+  /** franchisees shared their stores with this email: headquarters sees them free, as the site says, plan or not */
+  onHq?: () => void;
 }) {
   const L = (x: Bi) => x[lang];
   const zh = lang === "zh";
@@ -124,7 +126,10 @@ export function Paywall({ lang, email, row, rows, pending, onPaid, onSwitch, onS
       <p className="pay-chain">{L(B(`${SIMPLE.chainMinStores} or more stores? Every new license is included.`, `${SIMPLE.chainMinStores} 家及以上门店？每项新执照全部包含。`))} <a href={demo}>{L(B("Book a demo", "预约演示"))}</a> <span className="pay-mail">support@placetta.com</span></p>
       <div className="pay-foot">
         <span>{L(B("Signed in as ", "当前账户："))}<b>{email}</b></span>
-        {rows.length > 1 && <span className="pay-other">{rows.filter(r => r.id !== row.id).slice(0, 3).map(r => <button key={r.id} type="button" className="lnk" onClick={() => onSwitch(r.id)}>{L(B(`Open ${r.name}`, `打开${r.name}`))}</button>)}</span>}
+        {(rows.length > 1 || onHq) && <span className="pay-other">
+          {onHq && <button type="button" className="lnk" onClick={onHq}>{L(B("Your franchisees' stores", "加盟店的门店"))}</button>}
+          {rows.filter(r => r.id !== row.id).slice(0, 3).map(r => <button key={r.id} type="button" className="lnk" onClick={() => onSwitch(r.id)}>{L(B(`Open ${r.name}`, `打开${r.name}`))}</button>)}
+        </span>}
         <button type="button" className="lnk" onClick={onSignOut}>{L(B("Sign out", "退出登录"))}</button>
       </div>
     </section>

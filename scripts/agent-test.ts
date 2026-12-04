@@ -1922,8 +1922,9 @@ async function limits() {
   ok(/ran out of steps/.test(textOf(r)) && !/^Done\.?$/.test(textOf(r)), "out of rounds says the work isn't finished (never just \"Done.\")", textOf(r));
   eq(r.bodies.length, 3, "it stops at the limit");
 
-  // chunking: the first instance runs out of time after one round and saves
-  const first = await agent({ ws: workspace(), prompt: "Prepare the EIN application and add the opening date.", delay: 30, until: Date.now() + 15,
+  // chunking: the first instance runs out of time after one round and saves. The window is wide (the model answers
+  // after 600 ms, the run may start within 400): a 15 ms window paused before the first round on a busy machine
+  const first = await agent({ ws: workspace(), prompt: "Prepare the EIN application and add the opening date.", delay: 600, until: Date.now() + 400,
     script: [() => ask(["prepare_application", { official_form_id: "irs-ss4" }])] });
   ok(first.paused && !first.reply, "past its time, the run pauses instead of finishing");
   eq(first.paused?.rounds, 1, "after one round");
@@ -4285,7 +4286,7 @@ console.log("\n# Finding customers: the plan, the leads with their sources, a dr
   ok(won.ok && r2.w.leads![0].stage === "won" && r2.w.leads![0].won?.value === 4650 && !!r2.w.leads![0].reached, "the sale is on the lead, with what it was worth");
 
   // a hand-over mid-run (the chunk ran out of time) keeps what was read: a lead saved after it may cite those pages
-  const first = await agent({ ws: start, prompt: "Find interior designers who could buy from us", delay: 30, until: Date.now() + 15, script: [
+  const first = await agent({ ws: start, prompt: "Find interior designers who could buy from us", delay: 600, until: Date.now() + 400, script: [
     () => readThen([["https://www.oakandlinen.example/about/", "Oak & Linen Design opened a second studio in Glendale. hello [at] oakandlinen [dot] example"]], ask(["find_customers", {}])),
   ] });
   ok(!!first.paused && (first.paused.security?.pages ?? []).some(([k, v]) => k === "oakandlinen.example/about" && v.emails.includes("hello@oakandlinen.example")), "the pages read so far go into the run's state with their contacts, a spelled-out address read as one", first.paused?.security?.pages);
