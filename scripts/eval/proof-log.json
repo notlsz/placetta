@@ -21390,5 +21390,55 @@
   "found": true,
   "sha256": "32cb2f463a5037c1",
   "context": "ication form and provide the necessary documents as specified for each service. applications can be submitted either online through our official website or in person at the nearest immigration office. what are the general requirements for applying for visas, residence permits, or"
+ },
+ {
+  "id": "visa:uy-tourist",
+  "read": "https://www.gub.uy/ministerio-relaciones-exteriores/consulado-general-guangzhou/tramites-servicios/visas",
+  "quote": "Podrán solicitar visa de turismo aquellas personas que deseen ingresar al país de manera temporaria con motivo de placer, recreación o esparcimiento.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1c1640d0a07cee0b",
+  "context": "ay en guangzhou, los requisitos específicos son los siguientes: visa de turismo podrán solicitar visa de turismo aquellas personas que deseen ingresar al país de manera temporaria con motivo de placer, recreación o esparcimiento. plazo de permanencia: en caso de que sea otorgada la visa, el tiempo de permane"
+ },
+ {
+  "id": "visa:uy-tourist:more1",
+  "read": "https://www.gub.uy/ministerio-relaciones-exteriores/consulado-general-guangzhou/tramites-servicios/visas",
+  "quote": "En caso de que sea otorgada la visa, el tiempo de permanencia en Uruguay será de 90 días, prorrogables una vez en Uruguay ante la Dirección Nacional de Migración por 90 días más.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1c1640d0a07cee0b",
+  "context": "poraria con motivo de placer, recreación o esparcimiento. plazo de permanencia: en caso de que sea otorgada la visa, el tiempo de permanencia en uruguay será de 90 días, prorrogables una vez en uruguay ante la dirección nacional de migración por 90 días más. la visa de turismo será de múltiples entradas durante el plazo de vigencia de l"
+ },
+ {
+  "id": "visa:uy-tourist:more2",
+  "read": "https://www.gub.uy/ministerio-relaciones-exteriores/consulado-general-guangzhou/tramites-servicios/visas",
+  "quote": "Se recomienda que la solicitud de visa se inicie con una antelación mínima de 50 días respecto de la fecha prevista de viaje.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1c1640d0a07cee0b",
+  "context": "do con su nacionalidad, necesita visa para ingresar a uruguay. nota importante: se recomienda que la solicitud de visa se inicie con una antelación mínima de 50 días respecto de la fecha prevista de viaje. ¿quiénes pueden realizar este trámite ante los consulados? personas extranjeras"
+ },
+ {
+  "id": "visa:uy-tourist:more3",
+  "read": "https://www.gub.uy/ministerio-interior/comunicacion/publicaciones/regimen-visas-admision",
+  "quote": "China República Popular (*) Necesita Visa (5) (10)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "59c7a01ebd6eac10",
+  "context": " visa no necesita visa chile no necesita visa no necesita visa no necesita visa china república popular (*) necesita visa (5) (10) no necesita visa no necesita visa chipre no necesita visa no necesita visa no n"
+ },
+ {
+  "id": "visa:uy-tourist:more4",
+  "read": "https://www.gub.uy/ministerio-interior/comunicacion/publicaciones/regimen-visas-admision",
+  "quote": "Portadores de pasaporte común de República Popular China con visa vigente de EE.UU., Canadá, Reino Unido o UE pueden ingresar sin visa consular uruguaya siempre que el primer ingreso sea por Carrasco, Montevideo, Colonia o Laguna del Sauce.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "59c7a01ebd6eac10",
+  "context": " vigente por al menos 6 meses pueden ingresar sin visa consular estampada. (10) portadores de pasaporte común de república popular china con visa vigente de ee.uu., canadá, reino unido o ue pueden ingresar sin visa consular uruguaya siempre que el primer ingreso sea por carrasco, montevideo, colonia o laguna del sauce. (11) los portadores de pasaportes comunes y título de viaje de la región admini"
  }
 ]

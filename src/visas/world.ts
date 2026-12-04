@@ -47,6 +47,8 @@ const BS_8 = ["AG", "BE", "CA", "DK", "GR", "IS", "IT", "LI", "LU", "NO", "SM", 
 const BS_3 = ["AR", "AM", "AU", "AT", "AZ", "BH", "BD", "BB", "BZ", "BJ", "BO", "BW", "BR", "BN", "BG", "CV", "CL", "CN", "CO", "CR", "HR", "CY", "CZ", "DM", "EC", "SV", "EE", "SZ", "FJ", "FI", "FR", "GM", "GE", "DE", "GH", "GD", "GT", "GY", "VA", "HN", "HU", "IE", "IL", "JM", "JP", "KE", "KI", "KR", "XK", "KW", "LV", "LS", "LT", "MW", "MY", "MV", "ML", "MT", "MH", "MU", "MX", "FM", "MD", "MC", "NA", "NR", "NL", "NZ", "NI", "MK", "OM", "PA", "PG", "PY", "PE", "PL", "PT", "QA", "RO", "RU", "RW", "KN", "LC", "VC", "WS", "ST", "SC", "SL", "SG", "SK", "SI", "SB", "ZA", "ES", "LK", "SR", "SE", "TZ", "TO", "TT", "TV", "UG", "AE", "UY", "VU", "VE", "ZM", "ZW", "HK"];
 const VU_TOURIST = "https://www.immigration.gov.vu/tourist-visa/", VU_VISITOR = "https://www.immigration.gov.vu/visitor-visa/";
 const ET_BIZ = "https://ics.gov.et/services/business-visa-application/";
+const UY_MI = "https://www.gub.uy/ministerio-interior/comunicacion/publicaciones/regimen-visas-admision";
+const UY_GZ = "https://www.gub.uy/ministerio-relaciones-exteriores/consulado-general-guangzhou/tramites-servicios/visas";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -430,6 +432,15 @@ export const WORLD_VISAS: VisaRoute[] = [
     proof: { quote: "The Business Visa is for individuals traveling to Ethiopia for business purposes, such as meetings, conferences, or contract negotiations.", read: ET_BIZ },
     more: [more("An invitation letter from a partner in Ethiopia is required.", "须持埃塞俄比亚合作方的邀请函。", "An invitation letter from a business partner or organization in Ethiopia", ET_BIZ),
       more("Apply online or at an immigration office.", "在线或到移民办公室申请。", "Applications can be submitted either online through our official website or in person at the nearest immigration office.", ET_BIZ)] }),
+  visit({ id: "uy-tourist", country: "UY", short: "Tourist visa (90 days, extendable)", name: ["Uruguay tourist visa", "乌拉圭旅游签证"],
+    who: ["A foreigner whose nationality needs a visa for Uruguay (the Ministry of the Interior's list decides), coming for leisure.", "所持国籍须办理乌拉圭签证的外国人（以内政部名单为准），以休闲旅游为目的。"],
+    employer: ["90 days, extendable once by 90 more in Uruguay; multiple entry. Apply at a consulate at least 50 days before the trip.", "停留 90 天，可在乌拉圭境内延期一次 90 天；多次入境。建议至少提前 50 天向领事馆申请。"],
+    agency: ["Ministry of Foreign Affairs of Uruguay (its consulate general in Guangzhou)", "乌拉圭外交部（驻广州总领事馆）"], url: UY_GZ,
+    proof: { quote: "Podrán solicitar visa de turismo aquellas personas que deseen ingresar al país de manera temporaria con motivo de placer, recreación o esparcimiento.", read: UY_GZ },
+    more: [more("90 days, extendable once by 90 days.", "90 天，可延期一次 90 天。", "En caso de que sea otorgada la visa, el tiempo de permanencia en Uruguay será de 90 días, prorrogables una vez en Uruguay ante la Dirección Nacional de Migración por 90 días más.", UY_GZ),
+      more("Start at least 50 days before travel.", "至少提前 50 天申请。", "Se recomienda que la solicitud de visa se inicie con una antelación mínima de 50 días respecto de la fecha prevista de viaje.", UY_GZ),
+      more("Chinese ordinary passports need the visa.", "中国普通护照须办理签证。", "China República Popular (*) Necesita Visa (5) (10)", UY_MI),
+      more("Unless they hold a valid US, Canadian, UK or EU visa and first enter through Carrasco, Montevideo, Colonia or Laguna del Sauce.", "持有效美国、加拿大、英国或欧盟签证、且首次经卡拉斯科、蒙得维的亚、科洛尼亚或拉古纳德尔绍塞入境者除外。", "Portadores de pasaporte común de República Popular China con visa vigente de EE.UU., Canadá, Reino Unido o UE pueden ingresar sin visa consular uruguaya siempre que el primer ingreso sea por Carrasco, Montevideo, Colonia o Laguna del Sauce.", UY_MI)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

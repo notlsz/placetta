@@ -20,7 +20,7 @@ reading at a time. Nothing is ever stated for a place from another place's law, 
 | Sign-up reads the place ("Restaurant in Reykjavik, Iceland", 在韩国首尔开奶茶店) | 2 | 203 |
 | The plan held a US filing (an IRS employer number, a state unemployment account) | 151 | 0 |
 | A visa question knew which country was meant | 65 | 203 |
-| A visa could be taken as a job | 48 work, 41 visit | 203, both (59 and 93 verified) |
+| A visa could be taken as a job | 48 work, 41 visit | 203, both (59 and 94 verified) |
 | A licence could be taken as a job | every place, by research | the same, now with the job's steps handed to her |
 
 ## What a country gets
@@ -30,9 +30,9 @@ reading at a time. Nothing is ever stated for a place from another place's law, 
 | Its forms (62 countries, the EU's common rules among them) | reads | its own forms, each quoted or else unclaimed | prepared, approved, sent or handed to the owner | verified routes where held |
 | Nothing yet (about 140) | reads | the steps a shop goes through there (company, tax, the local licence, food), each naming who Odelia confirms with and claiming no form, fee or time; no opening date | a research job: the agency's own page first, its sentence quoted and saved, then prepared for approval | a research job on that government's own immigration pages |
 
-Verified today: work visa routes for 59 countries and visitor routes for 93 (`src/visas/routes.ts`, docs/VISAS.md);
+Verified today: work visa routes for 59 countries and visitor routes for 94 (`src/visas/routes.ts`, docs/VISAS.md);
 the licence library for the United States, Hong Kong, Macau, mainland China, the United Kingdom and Canada
-Verified today: work visa routes for 59 countries and visitor routes for 93 (`src/visas/routes.ts`, docs/VISAS.md);
+Verified today: work visa routes for 59 countries and visitor routes for 94 (`src/visas/routes.ts`, docs/VISAS.md);
 the licence library for the United States, Hong Kong, Macau, mainland China, the United Kingdom and Canada, and
 France's trademark (from 2026-12-04)
 (docs/LICENSES-MAJOR.md); the forms registry for 62 countries (`src/forms`). Hong Kong and Macau are held agency by

@@ -134,7 +134,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 93 countries
+## Short visits verified: 94 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -162,6 +162,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | The Bahamas (2026-12-04, overnight loop) | Visa-free: up to eight months for the US, Canada, the UK and others; up to three months for China, Hong Kong and about a hundred more (Macau and Taiwan passports need a visa) | immigration.gov.bs |
 | Vanuatu (2026-12-04, overnight loop) | Tourist visa up to 120 days (on arrival for exempted countries, approved before travel for others; VUV 5,150 for non-exempted), and a 30-day visitor visa | immigration.gov.vu |
 | Ethiopia (2026-12-04, overnight loop) | Business visa for meetings, conferences or contract negotiations, with an invitation from a partner there; applied for online or at an immigration office | ics.gov.et |
+| Uruguay (2026-12-04, overnight loop) | Tourist visa for nationalities that need one (90 days, extendable once by 90, multiple entry; apply 50 days ahead at a consulate). The Ministry of the Interior's table still lists Chinese ordinary passports as needing it, unless they hold a valid US, Canadian, UK or EU visa and first enter through Carrasco, Montevideo, Colonia or Laguna del Sauce | gub.uy (its consulate general in Guangzhou; the Ministry of the Interior's admission table) |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not
