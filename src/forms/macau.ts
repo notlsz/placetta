@@ -5,8 +5,8 @@
 // IPIM's investor questions (company registration), the Financial Services Bureau's service page (business tax,
 // Form M/1) and the Municipal Affairs Bureau's (the food and beverage establishment licence).
 //
-// Not read, so not here: employer registration with the Social Security Fund, signage, the registration system's own
-// fee for a smaller food place, and what a licence's term is. A plan in Macau names these three and nothing more.
+// Not read, so not here: the registration system's own fee for a smaller food place, and what a licence's term is.
+// Macau's other filings (taxes, Social Security Fund, works, signage and the rest) are in src/forms/hkmo.ts.
 import type { OfficialForm } from "./registry";
 import { E, type EuEntry } from "./europe";
 

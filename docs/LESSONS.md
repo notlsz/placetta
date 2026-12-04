@@ -1248,6 +1248,34 @@ one looked at an account where a form had been filled more than once.
 - A card says what the file is in words (the form's name, or the file name with its dashes as spaces), whose it is
   and its size and age; nothing internal ("Filled form, earlier version").
 
+## 2026-12-03: a register the business keeps was put up as "Approve & file"
+
+**What happened.** With the full Hong Kong library in, the walk's Hong Kong restaurant failed: "Keep a significant
+controllers register" got an approval card, as if Placetta would file it. Nothing is filed: the company keeps the
+register itself.
+
+**Why.** The first screen (`whoFiles`, src/firstRun.ts) counts three methods as the owner's own step: `in_person`,
+`insurer` and `none`. The filing tool refused only `in_person`, the one the earlier account had shown. The two lists
+were kept apart, so fixing one left the other.
+
+**Rule.** What the first screen calls the owner's step and what `request_filing_approval` refuses are the same set of
+methods. A method added to one is added to the other, and the walk holds an account with each.
+
+## 2026-12-03: 80 entries passed every npm test and failed three CI jobs
+
+**What happened.** The Hong Kong and Macau library passed the test suites run here, then failed CI three ways. The
+agent's server copy was 4.05 MB, over the 4 MB budget, and `docs/FILING_COVERAGE.md` was out of date.
+
+**Why.** I ran the npm suites and not the two build steps CI runs on the same change, `npm run build:agent` (it
+checks the budget) and `node scripts/filing-coverage.mjs --check`. Main was already within 52 KB of the budget, so
+any large data file written as TypeScript tips it over.
+
+**Rules.**
+- A change to the forms library runs `npm run build:agent` and `node scripts/filing-coverage.mjs --check` before the
+  push, as CI does.
+- A large table of entries is data in a JSON file (the states', `hkmo.json`): the server build gzips JSON, so it costs
+  about a third as much as the same entries in TypeScript.
+
 ## 2026-12-03: nobody could start an account in Hong Kong, and Macau was Missouri
 
 **What happened.** The founder: "make it also work in hong kong, macau, shenzhen, shanghai". The licence library had
@@ -1887,3 +1915,5 @@ people ask for the same thing: by typing it.
   one licence that is due. A question, a condition, a second request or anything the sheet would have asked about goes
   to Odelia. Speed never rides on a guess: what nobody said is filled as the usual answer and marked to confirm.
 - `npm run test:start` holds both sides: five requests that start, fourteen that must not.
+
+
