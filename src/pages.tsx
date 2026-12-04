@@ -6,7 +6,7 @@ import { ThinkingOrb } from "thinking-orbs";
 import { useApp, type PermitsTab, type Sending, type View } from "./ctx";
 import { baseName, extOf } from "./upload";
 import type { Approval, Application, Deadline, Doc, Fact, FactGroup, Level, LicenseHit, Status } from "./model";
-import { bytes, daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, fmtMonth, fmtStamp, money, nowIso } from "./time";
+import { bytes, dayGroup, daysFromNow, daysUntil, fmtAgo, fmtClock, fmtDay, fmtIn, fmtMonth, fmtStamp, money, nowIso } from "./time";
 import { ideas as ideasOf } from "./ideas";
 import { IdeasList } from "./Ideas";
 import { catalog, catalogChoices, groupDocs, type CatalogBy } from "./docGroups";
@@ -20,7 +20,9 @@ import { useEvidence } from "./evidence";
 import { approvalRoute, planSplit, planSplitLine } from "./approvalRoute";
 import { oneTap } from "./today";
 import { addRule, allowOptions, handsOff } from "./autonomy";
-import { audit, setAside } from "./core";
+import { audit, restoreAside, setAside } from "./core";
+import { Swipe } from "./Swipe";
+import { useHolds } from "./hold";
 import { firstPlanClock, secondsSay } from "./plan/prefill";
 import type { Key } from "./i18n";
 import { AgentBot, TaskBot, Working } from "./Bot";
@@ -1204,6 +1206,25 @@ const ACT_WORD: Record<string, { en: string; zh: string }> = {
 
 /** Updates as rows: each one opens the permit or hands it to Odelia. Home shows the latest few; the Updates tab, all. */
 function UpdateList({ items }: { items: import("./model").UpdateItem[] }) {
+  const { lang } = useApp();
+  // under the day's name, as notifications are listed on a phone: Today, Yesterday, the weekday, then the date. One day
+  // alone needs no name
+  const days: { name: string; items: typeof items }[] = [];
+  for (const u of items) { const name = dayGroup(u.at, lang); const last = days[days.length - 1]; if (last?.name === name) last.items.push(u); else days.push({ name, items: [u] }); }
+  if (days.length < 2) return <UpdateRows items={items} />;
+  return (
+    <div className="upd-days">
+      {days.map((d, i) => (
+        <section key={d.name + i} className="upd-day" aria-label={d.name}>
+          <h3 className="upd-dh">{d.name}</h3>
+          <UpdateRows items={d.items} clock={i > 0 || d.name !== dayGroup(new Date().toISOString(), lang)} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function UpdateRows({ items, clock }: { items: import("./model").UpdateItem[]; clock?: boolean }) {
   const { b, lang, openApp, ask, ws, cloud } = useApp();
   const canUndo = !!cloud && (cloud.owner || cloud.admin);
   return (
@@ -1216,7 +1237,7 @@ function UpdateList({ items }: { items: import("./model").UpdateItem[] }) {
             <div className="upd-tx">
               <p className="upd-t">{b(u.title)}</p>
               {u.body && <p className="upd-b">{b(u.body)}</p>}
-              <p className="upd-m"><span>{b(k.label)}</span><span>{fmtAgo(u.at, lang)}</span>{u.times && u.times > 1 && <span>{lang === "zh" ? `共 ${u.times} 次` : `${u.times} times`}</span>}{!u.read && <em>{b(B("New", "新"))}</em>}</p>
+              <p className="upd-m"><span>{b(k.label)}</span><span>{clock ? fmtClock(u.at, lang) : fmtAgo(u.at, lang)}</span>{u.times && u.times > 1 && <span>{lang === "zh" ? `共 ${u.times} 次` : `${u.times} times`}</span>}{!u.read && <em>{b(B("New", "新"))}</em>}</p>
             </div>
             <div className="upd-act">
               {app && <button type="button" className="sbtn quiet" onClick={() => openApp(app.id, u.kind === "mention" ? "comments" : undefined)}>{b(B("Open", "打开"))}</button>}
@@ -1244,41 +1265,61 @@ function UpdateList({ items }: { items: import("./model").UpdateItem[] }) {
 function NeedsNow() {
   const { b, lang, ws, busy, approve, openApproval, editWs, cloud, go } = useApp();
   const [going, setGoing] = useState(false);
+  // just set aside: shown where they were, with Undo, for 8 seconds (a skip by swipe is as easy to take back as to make)
+  const [asides, setAsides] = useState<Approval[]>([]);
+  const holds = useHolds();
   const zh = lang === "zh", owner = !cloud || cloud.owner;
   const today = new Date().toISOString().slice(0, 10);
-  const waiting = ws.approvals.filter(a => !a.auto);
-  if (!waiting.length) return null;
+  // approved and in its undo window: it waits at the top of Updates with its countdown and Undo (HeldSends), not here
+  // as if still unanswered
+  const waiting = ws.approvals.filter(a => !a.auto && !holds.some(h => h.ids.includes(a.id)));
+  if (!waiting.length && !asides.length) return null;
   const tap = new Set(oneTap(ws, today, { account: !!cloud, filings: !cloud || cloud.plan === "monthly" }).ids);
   const clean = waiting.filter(a => tap.has(a.id));
   const all = async () => { setGoing(true); try { for (const a of clean) await approve(a.id); } finally { setGoing(false); } };
   const always = async (a: Approval) => { const o = allowOptions(a, ws)[0]; if (!o) return; editWs(addRule({ kind: "allow", action: o.action, target: o.target }, cloud?.email)); await approve(a.id); };
   // Skip: set aside, never sent, and kept as such (a lead stays uncontacted, Odelia doesn't count it as asked)
-  const skip = (a: Approval) => editWs(w => audit("you", B("Set it aside: not needed", "已搁置：不需要"), a.title)(setAside(a.id, B("Not needed", "不需要"))(w)));
+  const skip = (a: Approval) => {
+    editWs(w => audit("you", B("Set it aside: not needed", "已搁置：不需要"), a.title)(setAside(a.id, B("Not needed", "不需要"))(w)));
+    setAsides(x => [a, ...x.filter(y => y.id !== a.id)]);
+    window.setTimeout(() => setAsides(x => x.filter(y => y.id !== a.id)), 8000);
+  };
+  const back = (a: Approval) => { editWs(w => audit("you", B("Put it back", "已放回"), a.title)(restoreAside(a.id)(w))); setAsides(x => x.filter(y => y.id !== a.id)); };
   const sends = waiting.filter(a => a.kind === "send").length;
   return (
     <section className="nn" aria-label={zh ? "等您处理" : "Waiting on you"}>
       <header className="nn-h">
-        <h2>{zh ? `${waiting.length} 项等您处理` : waiting.length === 1 ? "1 thing is waiting on you" : `${waiting.length} things are waiting on you`}</h2>
+        <h2>{!waiting.length ? (zh ? "没有等您处理的事项" : "Nothing is waiting on you") : zh ? `${waiting.length} 项等您处理` : waiting.length === 1 ? "1 thing is waiting on you" : `${waiting.length} things are waiting on you`}</h2>
         {clean.length > 1 && <Pill kind="ink" sm disabled={busy || going} onClick={() => void all()}>{zh ? (clean.length === waiting.length ? "全部批准" : `批准 ${clean.length} 项`) : clean.length === 2 && waiting.length === 2 ? "Approve both" : `Approve ${clean.length}`}</Pill>}
       </header>
       <ul className="nn-l">
+        {asides.map(a => (
+          <li key={"aside-" + a.id} className="nn-undo" role="status">
+            <span>{zh ? "已搁置：" : "Set aside: "}{b(a.title)}</span>
+            <button type="button" className="lnk" onClick={() => back(a)}>{zh ? "撤销" : "Undo"}</button>
+          </li>
+        ))}
         {waiting.map(a => {
           if (!tap.has(a.id) || a.kind !== "send") return <li key={a.id}><NeedRow a={a} compact /></li>;
           const to = a.data?.find(f => f.id === "to")?.value, rule = owner ? allowOptions(a, ws)[0] : undefined;
           return (
-            <li key={a.id} className="nn-r">
+            <li key={a.id} className="nn-sw">
+            <Swipe right={{ label: zh ? "批准" : "Approve", go: () => void approve(a.id) }} left={{ label: zh ? "跳过" : "Skip", go: () => skip(a) }}>
+            <div className="nn-r">
               <span className="nn-tx"><button type="button" className="nn-t" onClick={() => openApproval(a.id)}>{b(a.title)}</button><small>{[to && (zh ? `发给 ${to}` : `To ${to}`), zh ? "无费用" : "No fee", zh ? "已通过全部核对" : "Passed every check"].filter(Boolean).join(zh ? "，" : ", ")}</small></span>
               <span className="nn-act">
                 <button type="button" className="lnk" disabled={busy || going} onClick={() => skip(a)}>{zh ? "不需要" : "Skip"}</button>
                 {rule && <button type="button" className="lnk" disabled={busy || going} title={b(rule.label)} onClick={() => void always(a)}>{zh ? "始终批准" : "Always approve"}</button>}
                 <Pill sm disabled={busy || going} onClick={() => void approve(a.id)}>{zh ? "批准" : "Approve"}</Pill>
               </span>
+            </div>
+            </Swipe>
             </li>
           );
         })}
       </ul>
       <p className="nn-f">
-        <span>{zh ? "您批准之前，不会提交、付款或发送任何内容。批准后的短暂时间内仍可撤销。" : "Nothing is filed, paid or sent until you approve. You can undo for a few minutes after."}</span>
+        <span>{clean.some(a => a.kind === "send") && <span className="nn-swipe">{zh ? "向右滑动批准，向左滑动跳过。" : "Swipe right to approve, left to skip. "}</span>}{zh ? "您批准之前，不会提交、付款或发送任何内容。批准后的短暂时间内仍可撤销。" : "Nothing is filed, paid or sent until you approve. You can undo for a few minutes after."}</span>
         {owner && sends > 0 && !handsOff(ws.controls?.autonomy) && <button type="button" className="lnk" onClick={() => go("settings", "autonomy")}>{zh ? "少问我一些" : "Ask me less"}<I.chevR /></button>}
       </p>
     </section>
