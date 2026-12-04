@@ -123,7 +123,7 @@ function record(c: Call1) {
   const cov = coverage.get(c.name) ?? { valid: false, invalid: false };
   if (invalidIds.has(c.id)) {
     // handled: an error the model can read, or a result that refuses (nothing put up, nothing saved, nothing covered)
-    const refused = !c.ok || c.parsed?.approval_requested === false || c.parsed?.saved === false || c.parsed?.proposed === false || c.parsed?.covered === false || (Array.isArray(c.parsed?.forms) && (c.parsed!.forms as unknown[]).length === 0) || c.parsed?.filled === 0;
+    const refused = !c.ok || c.parsed?.approval_requested === false || c.parsed?.saved === false || c.parsed?.proposed === false || c.parsed?.covered === false || (Array.isArray(c.parsed?.forms) && (c.parsed!.forms as unknown[]).length === 0) || c.parsed?.filled === 0 || c.parsed?.found === 0;
     if (refused) cov.invalid = true;
   } else if (c.ok) cov.valid = true;
   coverage.set(c.name, cov);
@@ -824,6 +824,8 @@ async function toolMatrix() {
         ["send_email", { to: "permits@health.nyc.gov", subject: "Status", body: "Could you share the status of our permit?" }], bad("send_email", { to: "nobody", subject: "x", body: "y" }),
         ["add_calendar_event", { title: "Inspection", date: "2026-11-20" }], bad("add_calendar_event", { title: "x", date: "someday" }),
         ["find_files", { query: "lease" }], bad("find_files", {}),
+        ["draft_sheet", { title: "Vendor payments", columns: ["Vendor", "Due", "Amount"], rows: [["Tea supplier", "2027-01-15", 1200]] }], bad("draft_sheet", { title: "Empty", columns: [], rows: [] }),
+        ["find_documents", { query: "permit" }], bad("find_documents", { query: "zzqx-nothing-by-this-name" }),
         ["import_file", { source: "gdrive", file_id: "drv1" }], bad("import_file", { source: "gdrive", file_id: "ghost" }),
         ["get_income", { year: 2025 }], bad("get_income", { year: 1999 }),
         ["get_sales", { from_month: "2026-09" }], bad("get_sales", { from_month: "September" }),
@@ -838,6 +840,7 @@ async function toolMatrix() {
       ),
       c => askAll(
         ["inspection_booking", { action: "plan", store_id: "st1", inspection_id: (c.out("inspection_guide") as { inspections?: { id: string }[] }).inspections?.[0]?.id ?? "" }], bad("inspection_booking", { action: "confirm", store_id: "st1", booking_id: "ghost" }),
+        ["fill_document", { document: (c.out("draft_sheet") as { document: string }).document }], bad("fill_document", { document: "ghost.pdf" }),
         ["update_lead", { lead_id: (c.out("save_leads") as { saved: { id: string }[] }).saved[0].id, stage: "won", value: 4650 }], bad("update_lead", { lead_id: "lead-ghost", stage: "won", value: 1 }),
       ),
       () => say("Exercised."),
