@@ -1983,6 +1983,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       execute(i) {
         const words = str(i.query, 200).toLowerCase().split(/[\s,，、]+/).filter(Boolean);
         const kind = str(i.kind);
+        if (kind && !["pdf", "docx", "xlsx", "csv", "jpg", "zip"].includes(kind)) throw new Error(`kind must be one of pdf, docx, xlsx, csv, jpg or zip, not "${kind}"`);
         S("searching", L(words.length ? `Looking for ${words.join(" ")} in Documents` : "Listing Documents", words.length ? `在文件中查找：${words.join(" ")}` : "列出文件"), "files");
         const apps = new Map(get().apps.map(a => [a.id, a]));
         const hay = (d: Doc) => [d.name, d.tag.en, d.tag.zh, d.app ? apps.get(d.app)?.name.en ?? "" : "", d.app ? apps.get(d.app)?.name.zh ?? "" : ""].join(" ").toLowerCase();
