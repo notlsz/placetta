@@ -74,6 +74,25 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+### 2026-12-04: where Odelia's steps go, from 30 days of production runs
+
+Read from `agent_runs` (25 task runs, 13 watch runs): a task takes 3.25 model rounds on average, each about 5.5
+seconds; the tools answer in milliseconds; the median task is done in 24.6 seconds and its first words arrive at 13.8.
+Refused calls were the waste: `update_store` 9 of 9 (it could not move a store outside the US), `set_plan` twice on
+"Missing title", `add_store` once on "Macau" (fixed the day before, when Macau joined the library).
+
+Fixed: `update_store` takes a country and `move_store` applies it; `set_plan` keeps the job's title on an update.
+
+Open:
+- First words at 13.8 seconds. The first round is tool calls with no text; the instant lane answers only lookups and
+  status questions. A typed "I want an H-1B", "renew my seller's permit" or "register our trademark" still goes to the
+  model, while the same pick on Home (src/start.ts) takes no model call. The typed request should take the same path.
+- Two official sites were refused as "not an official agency site": inpi.fr (France's patent and trademark office) and
+  providencia.cl (a Chilean municipality). Each needs its agency's page read and the domain added with that source,
+  not from memory.
+- `prepare_application` then `fill_fields` is two rounds on most filings. The second round carries estimates and
+  answers from documents; what the records answer is already filled by the first.
+
 - 2026-12-03, later (founder: "go on"): the ten foreign pages that had been reworded were read again and re-quoted
   (France's EORI page moved off the customs home page; Italy, Spain, the Netherlands, Saudi Arabia, Gothenburg,
   Ireland and Japan reworded a sentence). The read log has no sentence missing for the first time since 2026-12-01,

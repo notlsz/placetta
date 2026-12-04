@@ -1876,4 +1876,26 @@ the stylesheet", so the page's look depended on which session pushed last.
 - `npm run test:seo` now fails if a dark ground comes back after land14 (a dark colour scheme, a near-black `--bg`,
   or a near-black background on anything but the hero, a button or a partner's card).
 
+## 2026-12-04: Odelia could not move a store outside the US, and failed the same call nine times
+
+**What happened.** The founder asked for Odelia to finish each task in as few steps as possible. Thirty days of
+production runs (`agent_runs.trace`) show where steps go: the tools answer in milliseconds, and every model round
+costs about 5.5 seconds, so a wasted round is the whole cost. Two kinds of waste stood out. `update_store` was refused
+nine times out of nine with "state must be a US state" (for Buenos Aires, Lima, São Paulo and Santiago): a move could
+only name a US state, so the job could not be done at all, and one run spent two full rounds retrying. `set_plan` was
+refused with "Missing title" on updates that had only ticked a step, one extra round each time.
+
+**Why.** `add_store` learned to take a country when Placetta went abroad; `update_store` and the move it asks the
+person to confirm (`move_store` in `src/core.ts`) were left on a US state. And a plan's title was required on every
+call although the job already had one. Nobody had read the traces for refusals: a refused call looks like a working
+run from the outside, because the model tries again.
+
+**Rules.**
+- A tool that takes a place takes it anywhere Placetta works: a US state or a country, on add and on change alike.
+  `npm run test:agent` moves a store to Buenos Aires and confirms it.
+- An update never has to repeat what the record already holds. A required input is required once.
+- A refusal says the one thing to pass, by name ("pass country"), so the next call is right.
+- Read `agent_runs.trace` for refused calls (a span with `ok: false`) before saying where Odelia is slow: the rounds
+  spent on refusals are the cheapest ones to remove.
+
 
