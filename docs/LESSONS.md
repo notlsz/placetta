@@ -2076,3 +2076,17 @@ end-to-end test. It doesn't: no workflow runs it. It runs here (Postgres 16 is i
   `supabase/functions/`, and the `src/` files `npm run build:agent` packs (src/serverRun.ts, src/live.ts,
   src/agentCore.ts and what they import).
 - Before saying a check runs somewhere, look at the workflow that runs it.
+
+## 2026-12-04: three new tools shipped without their good and bad calls
+
+**What happened.** b5f800684 gave Odelia fill_document, draft_sheet and find_documents. `npm run test:extreme` checks
+that every tool offered to the model runs once with good input and once with bad, and these three had neither, so CI
+went red on main and stayed red for every later push until 964e2c0ea added them.
+
+**Why.** The tools were tested on their own, and the extreme test's list of calls lives far from where a tool is
+declared (src/live.ts), so nothing at the point of writing a tool said to add it there.
+
+**Rules.**
+- A new tool goes into section 11 of scripts/extreme-test.ts in the same commit: one call that works, one that must be
+  refused or fail clearly.
+- Any change to src/live.ts runs `npm run test:extreme` before it is pushed.
