@@ -240,3 +240,12 @@ Open:
   applicant; Odelia's plan puts it up for approval. Each portal is notReady until a dry run walks it (the M5 rule for
   portals whose inner pages weren't seen): I first marked them "portal" and the agent test's "forms abroad: only
   notReady" caught it. Lesson logged: a country code that is also a US place ("LA") needs its currency.
+- 2026-12-04, overnight (visas, second pass): eleven more countries, every route from a sentence on the government's
+  own page and re-read nightly. Russia's unified e-visa (65 nationalities, read from its form's own list), Angola and
+  Mozambique (China visa-exempt), Mozambique's eVisa, Malawi, Iraq, Zimbabwe, Ghana, Bangladesh, Peru's tourist visa,
+  Taiwan's visa-exempt list, Lebanon's free visa at the border, and Myanmar's visa on arrival. Six of them became portal
+  forms (20 portals now): Russia, Mozambique, Malawi, Iraq, Zimbabwe, Bangladesh. A read of every portal's start page
+  found CAPTCHAs on Laos and Seychelles, now marked `captcha`, so a person passes them. Still notReady everywhere: no
+  portal's on-behalf rule is stated, and a dry run means typing an applicant's data into a live government form, which
+  waits for the founder and a real applicant. Not reachable from here: Kazakhstan's table (built in script), Korea,
+  Saudi Arabia, the UAE, Kyrgyzstan, Bahrain and Colombia (WebFetch needs an approval nobody was awake to give).
