@@ -59,6 +59,8 @@ const CV_EASE = "https://www.ease.gov.cv/";
 const SB_VISIT = "https://immigration.gov.sb/visiting/";
 const BI_VISA = "https://migration.gov.bi/Services";
 const JM_VISAS = "https://mfaft.gov.jm/visas", JM_POLICY = "https://mfaft.gov.jm/pdf/National-Visa-Policy.pdf";
+const WS_BORDER = "https://mpmc.gov.ws/divisions/immigration/attheborder/", WS_PERMITS = "https://mpmc.gov.ws/divisions/immigration/permits-2/";
+const TT_EVISA = "https://ttconnect.gov.tt/visa-student-permit";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -528,6 +530,20 @@ export const WORLD_VISAS: VisaRoute[] = [
     proof: { quote: "China for example, is a non-OECD country and a major trading partner for Jamaica, receives an automatic waiver of the visa requirement for a period of thirty (30) days for tourism purposes.", read: JM_POLICY },
     more: [more("Otherwise apply at the Jamaican consular post where you live.", "否则须向居住地的牙买加领事机构申请。", "Where a person holds a passport of a country whose nationals require a visa to enter Jamaica, the person must apply for a visa at the Jamaican consular post in the country where he lives or the nearest consular post", JM_VISAS),
       more("Some nationalities get the visa at the port of entry.", "部分国籍可在入境口岸办理签证。", "Nationals of certain countries are able to obtain their visas at the port of entry.", JM_VISAS)] }),
+  visit({ id: "ws-visitor-permit", country: "WS", short: "Free visitor permit on arrival (90 days)", name: ["Samoa visitor permit on arrival", "萨摩亚落地访客许可"],
+    who: ["Any foreign national without a Samoan temporary residence permit or citizenship, on the arrival card.", "未持萨摩亚临时居留许可或国籍的任何外国人，凭入境卡办理。"],
+    employer: ["Free, 90 days, with a return or onward ticket, a passport valid six months, funds and a contact address in Samoa. No work; extend in Apia.", "免费，90 天；须持返程或续程机票、有效期六个月以上的护照、足够资金及在萨联系地址。不得工作；可在阿皮亚延期。"],
+    agency: ["Samoa Immigration, Ministry of the Prime Minister and Cabinet", "萨摩亚总理和内阁部移民局"], url: WS_BORDER,
+    proof: { quote: "Foreign nationals who do not hold a valid Temporary Resident Permit or Samoan Citizenship will be issued with a free 90 days Visitors Permit upon arrival.", read: WS_BORDER },
+    more: [more("Applied for on the arrival card.", "凭入境卡申请。", "Visitors to Samoa can apply for a 90-day Visitor Permit on arrival using the arrival card.", WS_PERMITS),
+      more("No work on a visitor permit.", "访客许可不得工作。", "Work is not permitted on a Visitor Permit.", WS_PERMITS)] }),
+  visit({ id: "tt-evisa", country: "TT", short: "Multiple-entry eVisa", name: ["Trinidad and Tobago eVisa", "特立尼达和多巴哥电子签证"],
+    who: ["A national of a visa-required country visiting for a short stay.", "需要签证的国家公民，短期访问。"],
+    employer: ["Multiple entry for the approved stay, applied for and paid fully online (Visa or Mastercard); the eVisa arrives by email.", "在获准停留期内多次入境，全程在线申请并付费（Visa 或万事达卡）；电子签证以电邮发送。"],
+    agency: ["Immigration Division, Ministry of National Security, Trinidad and Tobago", "特立尼达和多巴哥国家安全部移民局"], url: TT_EVISA,
+    proof: { quote: "For short-term visits to Trinidad and Tobago, eligible foreign nationals from visa-required countries can apply for a Multiple Entry eVisa valid for the duration of their approved stay.", read: TT_EVISA },
+    more: [more("Fully online.", "全程在线。", "Applications are fully online, with simple checklists and helpful tools to guide you through every step.", TT_EVISA),
+      more("The eVisa comes by email.", "电子签证以电邮发送。", "You’ll receive an email with your eVisa or Student Permit once approved.", TT_EVISA)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

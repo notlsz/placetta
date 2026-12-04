@@ -21810,5 +21810,65 @@
   "found": true,
   "sha256": "8f923c9aa5d4813b",
   "context": "here he lives or the nearest consular post ( click here for overseas missions). nationals of certain countries are able to obtain their visas at the port of entry. it should be noted that having a visa does not grant anyone the right to enter "
+ },
+ {
+  "id": "visa:ws-visitor-permit",
+  "read": "https://mpmc.gov.ws/divisions/immigration/attheborder/",
+  "quote": "Foreign nationals who do not hold a valid Temporary Resident Permit or Samoan Citizenship will be issued with a free 90 days Visitors Permit upon arrival.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "7d35fe2a44fd9413",
+  "context": "omplete name date of birth nationality passport or other travel document number foreign nationals who do not hold a valid temporary resident permit or samoan citizenship will be issued with a free 90 days visitors permit upon arrival. but grant of a visitors permit is subject to our entry requirements, i.e the pa"
+ },
+ {
+  "id": "visa:ws-visitor-permit:more1",
+  "read": "https://mpmc.gov.ws/divisions/immigration/permits-2/",
+  "quote": "Visitors to Samoa can apply for a 90-day Visitor Permit on arrival using the arrival card.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d3e3b89149bc7fd0",
+  "context": "its: visitor, temporary resident, permanent resident, and ministerial. visitors visitors to samoa can apply for a 90-day visitor permit on arrival using the arrival card. travelers must have: a passport valid for at least 6 months beyond the intended"
+ },
+ {
+  "id": "visa:ws-visitor-permit:more2",
+  "read": "https://mpmc.gov.ws/divisions/immigration/permits-2/",
+  "quote": "Work is not permitted on a Visitor Permit.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d3e3b89149bc7fd0",
+  "context": "ds to support themselves (while in samoa) confirmed residential contact address work is not permitted on a visitor permit. visitors who are in samoa and wish to apply for a further period of stay as a v"
+ },
+ {
+  "id": "visa:tt-evisa",
+  "read": "https://ttconnect.gov.tt/visa-student-permit",
+  "quote": "For short-term visits to Trinidad and Tobago, eligible foreign nationals from visa-required countries can apply for a Multiple Entry eVisa valid for the duration of their approved stay.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67c45e01726976a0",
+  "context": "s to guide you through every step. learn more service details evisa application for short-term visits to trinidad and tobago, eligible foreign nationals from visa-required countries can apply for a multiple entry evisa valid for the duration of their approved stay. key requirements: valid passport (minimum 6 months) digital passport-sized phot"
+ },
+ {
+  "id": "visa:tt-evisa:more1",
+  "read": "https://ttconnect.gov.tt/visa-student-permit",
+  "quote": "Applications are fully online, with simple checklists and helpful tools to guide you through every step.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67c45e01726976a0",
+  "context": "icient processing of evisas and student permits for eligible foreign nationals. applications are fully online, with simple checklists and helpful tools to guide you through every step. learn more service details evisa application for short-term visits to trinidad "
+ },
+ {
+  "id": "visa:tt-evisa:more2",
+  "read": "https://ttconnect.gov.tt/visa-student-permit",
+  "quote": "You’ll receive an email with your eVisa or Student Permit once approved.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67c45e01726976a0",
+  "context": " track your application use the track application feature to check your status. you'll receive an email with your evisa or student permit once approved. ready to begin your application? start your journey to trinidad and tobago in j"
  }
 ]
