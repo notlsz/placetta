@@ -51,6 +51,7 @@ const UY_MI = "https://www.gub.uy/ministerio-interior/comunicacion/publicaciones
 const UY_GZ = "https://www.gub.uy/ministerio-relaciones-exteriores/consulado-general-guangzhou/tramites-servicios/visas";
 const CO_V_TUR = "https://cancilleria.gov.co/node/26938", CO_APPLY = "https://cancilleria.gov.co/node/18628";
 const PA_TOURIST = "https://www.migracion.gob.pa/turistas/";
+const DO_VISAS = "https://servicios360.mirex.gob.do/visas/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -459,6 +460,14 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("A return ticket.", "返程机票。", "Contar con pasaje de retorno a su país de origen o residencia, cuando la categoría migratoria lo requiera.", PA_TOURIST),
       more("Means to pay for the stay.", "支付停留费用的经济能力。", "Contar con solvencia económica para sufragar sus gastos mientras permanezca en territorio panameño.", PA_TOURIST),
       more("A stamped visa is booked through the service's consular appointments.", "贴签签证通过移民局的领事预约办理。", "Cita para Visa Estampada en Consulado", PA_TOURIST)] }),
+  visit({ id: "do-tourist", country: "DO", short: "Tourist visa (60 days)", name: ["Dominican Republic tourist visa", "多米尼加共和国旅游签证"],
+    who: ["A traveller whose nationality needs a visa, applying at the nearest Dominican embassy or consulate. Holders of US, Schengen, Canadian or British permanent residence or a valid multiple-entry visa need only their passport and a tourist card.", "所持国籍需要签证、向最近的多米尼加使领馆申请的旅客。持美国、申根、加拿大或英国永久居留或有效多次入境签证者，仅凭护照和旅游卡即可入境。"],
+    employer: ["Single entry for 60 days, or two entries within 60 days; a business visa is 60 days single or a year multiple. The answer takes 10 to 20 working days.", "单次入境 60 天，或 60 天内两次入境；商务签证为单次 60 天或一年多次。审批需 10 至 20 个工作日。"],
+    agency: ["Ministry of Foreign Affairs of the Dominican Republic (MIREX)", "多米尼加共和国外交部（MIREX）"], url: DO_VISAS,
+    proof: { quote: "VISA DE TURISMO SIMPLE (TS) POR 60 DÍAS UNA ENTRADA O TURISMO MÚLTIPLE (TM) POR 60 DÍAS CON DOS ENTRADAS", read: DO_VISAS },
+    more: [more("With US, Schengen, Canadian or British residence or a multiple-entry visa: passport and tourist card only.", "持美国、申根、加拿大或英国居留或多次签证：仅需护照和旅游卡。", "Pueden ingresar solo con pasaporte válido y una Tarjeta de Turismo para fines turísticos.", DO_VISAS),
+      more("10 to 20 working days.", "10 至 20 个工作日。", "TIEMPO DE RESPUESTA 10 a 20 días laborables.", DO_VISAS),
+      more("Business visa: 60 days single or a year multiple.", "商务签证：单次 60 天或一年多次。", "VISA DE NEGOCIOS SIMPLE (NS) 60 DÍAS UNA ENTRADA O NEGOCIOS MÚLTIPLE (NM) POR UN AÑO VARIAS ENTRADAS", DO_VISAS)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
