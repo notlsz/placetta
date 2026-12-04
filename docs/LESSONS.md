@@ -2203,3 +2203,24 @@ numbers looked beside a real form's own numbering were never tried.
 - A check on production reads the record where production keeps it: the run's activity lines are in `audit_log`, not
   in the workspace's state, and the run's messages are gone once it ends (the fourth run filled every line right the
   first time and the probe still failed, looking in the state).
+
+## 2026-12-04: a module named like a screen broke the server copy, and Odelia's new tools would have been dropped
+
+**What happened.** Making the store tools Odelia's own (src/storeAgent.ts) brought three near misses, each caught
+before a push. The server build failed with "Cannot read file: src/standing.tsx": the module is `standing.ts`, the
+screen beside it `Standing.tsx`, and esbuild, which builds the server copy and every test, matches names case-blind,
+tries `.tsx` first, takes the screen's name for a file that isn't there, and stops; vite, which builds the site, never
+noticed. Eight new tools took Placetta's own to 69, and the server cuts the tools a call carries at 64: the last five
+(the memory tools, a connected app's) would have gone without a word. And the first draft read what a business does
+from its name ("Lucky Leaf Tea LLC"), not from the goal it was set up with; the screen asks the owner to pick it.
+
+**Why.** Each limit was a fact kept in one place and assumed in another: the case of a file name, a number written
+into the server and the test separately, and what the screen asks a person that a tool has to read for itself.
+
+**Rules.**
+- An import of a file whose name differs from a sibling's only in case names its extension (`./standing.ts`). The
+  invariants check every import in `src/` and `scripts/`.
+- The tool cap is one constant (`MAX_TOOLS`, supabase/functions/agent-run/limits.ts) that the server and the test
+  both read, and the test counts the memory tools and room for a connected app's against it.
+- A tool that does what a screen does reads from the workspace what the screen asks the person, and asks the person
+  only for what the workspace can't say (the addresses of stores not opened, who a link is for).

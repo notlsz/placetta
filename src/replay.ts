@@ -43,6 +43,14 @@ const WORDS: Record<string, Bi> = {
   find_official_forms: B("Looked up the official forms", "查找官方表格"),
   plan_markets: B("Planned several markets side by side", "同时规划多个市场"),
   replicate_store: B("Planned new locations like a store", "按现有门店规划新门店"),
+  plan_stores: B("Planned new stores", "规划新门店"),
+  check_stores: B("Checked the stores against their cities", "按各城市要求检查门店"),
+  store_checks: B("Ran every check on the stores", "运行门店的全部检查"),
+  where_we_stand: B("Looked at where each place stands", "查看各地进展"),
+  answer_questionnaire: B("Answered a questionnaire from the records", "根据记录回答问卷"),
+  value_report: B("Added up what Placetta delivered", "汇总快哉完成的工作"),
+  share_status_link: B("Got a status link ready for approval", "准备待批准的状态链接"),
+  share_with_headquarters: B("Got sharing with headquarters ready for approval", "准备待批准的总部共享"),
   prepare_application: B("Prepared an application", "准备申请"),
   fill_fields: B("Filled form lines", "填写表格"),
   update_application: B("Updated an application", "更新申请"),
@@ -122,6 +130,7 @@ const STATE: Record<string, OrbState> = {
   ask_owner: "composing", draft_message: "composing", draft_document: "composing", send_email: "composing", request_filing_approval: "composing",
   set_plan: "weaving", split_job: "weaving", hand_off: "shaping", skill_save: "weaving", skill_read: "weaving",
   review_documents: "shaping", fill_fields: "shaping", prepare_application: "shaping", fill_document: "shaping", find_documents: "searching", draft_sheet: "composing", read_records: "searching",
+  plan_stores: "searching", check_stores: "searching", store_checks: "searching", where_we_stand: "searching", answer_questionnaire: "composing", value_report: "composing", share_status_link: "composing", share_with_headquarters: "composing",
 };
 
 /** What she gave a tool, in a line: the names and ids it was about, never a body, a note, a prompt or a value. */

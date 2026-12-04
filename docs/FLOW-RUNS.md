@@ -78,6 +78,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-04 (founder: "make it so odelia can use the store tools herself without the customer needing to touch"):
+  the Stores flow's eight tools are Odelia's too (`src/storeAgent.ts`; `plan_stores`, `check_stores`, `store_checks`,
+  `where_we_stand`, `answer_questionnaire`, `value_report`, `share_status_link`, `share_with_headquarters`). A tap in
+  Store tools hands the job to her; Open is the screen. Where you stand names each place's next step with Hand to
+  Odelia. Checked by `npm run test:agent` ("the store tools, by Odelia": what each store holds read from its records,
+  renewals planned once, Ask me first, a Never rule, a viewer, an address from a file) and `npm run test:extreme`
+  (section 11). Limits: sharing still waits for an owner's tap in the app, by design; a store the registry can't place
+  is said, not planned.
 - 2026-12-04 (founder: "make each action in updates super easy to resolve ... annoy the user as little as infrequent
   as possible"): the morning's notice about what waits on the owner. It was two notices a day, each keyed by the
   date; now one per set of things, reminders on days 3, 10 and 24 then every 30 (`src/notice.ts`,

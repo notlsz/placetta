@@ -20,7 +20,7 @@ import { applyVerdict } from "../src/harness";
 import { family, proven } from "../src/jobs";
 import { applyChange, confirmChange, normalizeState, type Step } from "../src/core";
 import { apiModel, DOCS_PER_RUN, factFor, liveAgent, makeTools, messagesModel, pdfPages, READ_ONLY, rules, runAll, runTool, type Block, type Made, type Role, type Services } from "../src/live";
-import { tokenLimit, TOKEN_LIMIT_DEFAULT } from "../supabase/functions/agent-run/limits";
+import { MAX_TOOLS, tokenLimit, TOKEN_LIMIT_DEFAULT } from "../supabase/functions/agent-run/limits";
 import { confirmRecall, forgetRecall, keepRecall, RECALL_MARK, recallFrom, restoreRecall } from "../src/recall";
 import { mayEmail, wantsTexts } from "../supabase/functions/_shared/reach";
 import { turnsFromRuns } from "../supabase/functions/_shared/continuity";
@@ -65,6 +65,7 @@ import { addSpan, keep, MAX_SPANS, modelSpan, searchesIn, totals, tree, type Spa
 import { readdirSync, readFileSync } from "node:fs";
 import { econTests } from "./econ-test";
 import { edgeTests } from "./edge-test";
+import type { Actor } from "../src/security/policy";
 import { addRule, allowOptions, allowRule, autoOk, HOUSE_MAX, houseBrief, houseCheck, jobsDone, markSecond, planApprovalId, runMode, secondStep, workPrompt } from "../src/autonomy";
 import { addUndo, undoRun } from "../src/rewind";
 import { deadlineEvents, fire, validRule, type Notice } from "../src/businessRules";
@@ -162,7 +163,9 @@ async function agent(o: { ws: Workspace; prompt?: string; lang?: "en" | "zh"; sc
   runId?: string; child?: { job: string; store: string }; family?: { pending(): Promise<number>; results(): Promise<ChildResult[]> }; notify?: (n: Notice) => void
   toolLoading?: boolean | "intent"; onTools?: (defs: { name: string; description: string; input_schema: unknown }[]) => void; draft?: (t: string) => void;
   /** The instant lane (src/instantLane.ts): off here unless a test asks, since these scripts drive the model's rounds. */
-  instant?: boolean }): Promise<Run> {
+  instant?: boolean;
+  /** Who asked (src/security/policy.ts): an owner unless a test says otherwise. */
+  actor?: Actor }): Promise<Run> {
   let w = o.ws, i = 0;
   const steps: Step[] = [], bodies: Record<string, unknown>[] = [], roles: (Role | undefined)[] = [];
   const state = o.state ?? startState([], o.prompt ?? "");
@@ -183,7 +186,7 @@ async function agent(o: { ws: Workspace; prompt?: string; lang?: "en" | "zh"; sc
   };
   const out = await runRounds({ state, ws: () => w, apply: p => { w = p(w); }, step: s => { steps.push(s); }, send, lang: o.lang ?? "en", deep: false, account: o.account ?? true,
     svc: o.svc, files: o.files, signal: new AbortController().signal, until: o.until ?? Date.now() + 60_000, maxRounds: o.maxRounds, research: false, channel: o.channel, sender: o.sender, role: o.role,
-    runId: o.runId, child: o.child, family: o.family, notify: o.notify, toolLoading: o.toolLoading, onTools: o.onTools, draft: o.draft, instant: o.instant === true });
+    runId: o.runId, child: o.child, family: o.family, notify: o.notify, toolLoading: o.toolLoading, onTools: o.onTools, draft: o.draft, instant: o.instant === true, actor: o.actor });
   const calls = callsOf(state.messages);
   for (const c of calls) if (c.ok) covered.add(c.name);
   return { w, steps, calls, bodies, roles, state, ...("waiting" in out ? { waiting: out.waiting, reply: out.reply as unknown as Record<string, unknown> } : "reply" in out ? { reply: out.reply as unknown as Record<string, unknown> } : { paused: out.paused }) };
@@ -1041,6 +1044,149 @@ async function ownRecords() {
   ok(rr[3].parsed?.set_aside === true && r.w.audit.some(a => /instructions/i.test(a.action.en) && a.object?.en === "odd.csv"), "a file holding instructions aimed at an AI is set aside, and the activity log says so", [rr[3].out, r.w.audit.slice(-3)]);
   ok(!rr[4].ok && /YYYY-MM-DD/.test(rr[4].out) && !rr[5].ok && /is after/.test(rr[5].out) && !rr[6].ok && /No document named/.test(rr[6].out), "a day that doesn't exist, a range backwards and a file that isn't there are each said");
   ok(rr[7].ok && rr[7].parsed!.matched === 0, "words that match nothing return nothing, not a guess");
+}
+
+async function storeTools() {
+  console.log("\n# the store tools, by Odelia: each tool on Stores is one of hers, on the code the screen runs, so the person never has to open it (src/storeAgent.ts)");
+  const { svc, stored } = account();
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const shop = (id: string, name: string, address: string, apps: string[], o: Record<string, unknown> = {}) =>
+    ({ id, name: same(name), address, stage: "open" as const, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps, ...o });
+  // Flushing: the EIN and the food service permit approved, the permit's renewal date 10 days gone, the sales tax
+  // registration with the state; Houston: an assumed name approved with no renewal date anywhere, the food dealer
+  // permit on file running out in 30 days. Nothing else is on record either way.
+  const base = workspace({
+    stores: [shop("st1", "Flushing", "136-20 Roosevelt Ave, Flushing, NY 11354", ["ein", "fse", "dtf"]),
+      shop("st2", "Houston", "5000 Westheimer Rd, Houston, TX 77056", ["dba"], { permits: [{ name: same("Food dealer permit"), expires: day(30) }] })],
+    apps: [app("ein", "approved", { official: "irs-ss4" }), app("fse", "approved", { official: "nyc-fse" }), app("dtf", "review", { official: "ny-dtf-17" }), app("dba", "approved", { official: "tx-503" })],
+    deadlines: [{ id: "dl-fse", date: day(-10), kind: "renewal", app: "fse", title: same("Renew the Food Service Establishment Permit") }],
+  });
+  const r = await agent({ ws: base, svc, prompt: "Check every store we run against what its city requires, and tell me only what needs me.", script: [
+    () => ask(["check_stores", {}], ["store_checks", { only_problems: true }], ["where_we_stand", {}], ["where_we_stand", { place: "Texas" }], ["where_we_stand", { place: "Atlantis" }], ["check_stores", { store_id: "ghost" }]),
+    () => ask(["check_stores", { plan: true }]),
+    () => ask(["check_stores", { plan: true }]),
+    () => say("Flushing's food service permit expired 10 days ago; I added its renewal. Houston's food dealer permit runs out in 30 days."),
+  ] });
+  const [chk, badStore, plannedCall, againCall] = callNamed(r, "check_stores");
+  const byStore = (chk.parsed!.stores as { store_id: string; current: number; needs_attention: { what: string; state: string; date?: string; filing_status?: string }[] }[]);
+  const fl = byStore.find(x => x.store_id === "st1")!, hu = byStore.find(x => x.store_id === "st2")!;
+  const state = (x: typeof fl, re: RegExp) => x.needs_attention.find(n => re.test(n.what))?.state;
+  ok(fl.current === 1 && state(fl, /Food Service Establishment/) === "expired" && state(fl, /Sales Tax Vendor/) === "being filed" && fl.needs_attention.find(n => /Sales Tax/.test(n.what))?.filing_status === "review",
+    "check_stores reads what each store holds: the EIN current, the food service permit expired by its renewal date, the sales tax registration being filed", fl);
+  ok(state(fl, /Occupancy/) === "not on file" && state(fl, /Food Protection/) === "not on file", "a requirement with no record either way is \"not on file\", never assumed held or missing", fl.needs_attention.map(n => [n.what, n.state]));
+  ok(state(hu, /Food dealer/) === "renews within 60 days" && hu.needs_attention.find(n => /Food dealer/.test(n.what))?.date === day(30) && state(hu, /Assumed Name/) === "renews, date not on file",
+    "Houston: the permit on file runs out within 60 days; an approval that renews with no date anywhere says so", hu.needs_attention.map(n => [n.what, n.state]));
+  ok(fl.needs_attention[0].state === "expired" && hu.needs_attention[0].state === "renews within 60 days", "what expired and what renews soonest lead each store's list");
+  ok(!badStore.ok && /No store "ghost"\. The stores are: st1 \(Flushing\), st2 \(Houston\)/.test(badStore.out), "a store that isn't there is said, with the stores that are", badStore.out);
+  const sc = callNamed(r, "store_checks")[0].parsed!;
+  ok((sc.checks as { state: string }[]).length > 0 && (sc.checks as { state: string }[]).every(c => c.state !== "pass") && Number(sc.failing) + Number(sc.warnings) === (sc.checks as unknown[]).length, "store_checks with only_problems: the warnings and fails, counted", sc);
+  const [all, tx, nowhere] = callNamed(r, "where_we_stand");
+  const places = all.parsed!.places as { place: string; level: string; stores: number; needs_you?: string }[];
+  // stores in two states, one city each: the country, then each city named with its state
+  eq(places.map(p => [p.level, p.place, p.stores]), [["country", "United States", 2], ["city", "New York, NY", 1], ["city", "Houston, TX", 1]], "where_we_stand: the country, then each place named with its state (states by most stores, then by name)");
+  ok(places.find(p => p.place === "Houston, TX")?.needs_you === `Houston: the Food dealer permit runs out on ${day(30)}`, "each place says the one thing that needs the owner there, by name and date", places);
+  const texas = tx.parsed!.places as { place: string; level: string; stores: number }[];
+  ok(texas.length === 1 && texas[0].level === "state" && texas[0].place === "Texas" && texas[0].stores === 1, "\"how are we doing in Texas\": the state, even when the list names its one city", texas);
+  ok(!nowhere.ok && /No store is in "Atlantis"\. The places with stores are: United States; New York, NY; Houston, TX\./.test(nowhere.out), "a place with no stores is said, with the places that have them", nowhere.out);
+  // a state with stores in two cities is its own row, with its cities under it
+  const { standing: placesOf } = await import("../src/standing.ts");
+  const three = { ...base, stores: [...base.stores!, shop("st4", "Dallas", "2100 Ross Ave, Dallas, TX 75201", [])] };
+  eq(placesOf(three, day(0)).map(p => [p.level, p.name.en, p.stores.length]), [["country", "United States", 3], ["state", "Texas", 2], ["city", "Dallas", 1], ["city", "Houston", 1], ["city", "New York, NY", 1]],
+    "a state with stores in two cities is a row of its own, its cities under it");
+  const oneState = await agent({ ws: { ...base, stores: [base.stores![0], { ...base.stores![1], id: "st3", name: same("Brooklyn"), address: "1 Main St, Brooklyn, NY 11201", permits: [] }] }, svc, prompt: "How are we doing in New York?",
+    script: [() => ask(["where_we_stand", {}], ["where_we_stand", { place: "NY" }]), () => say("Both New York stores are ready.")] });
+  const [os0, os1] = callNamed(oneState, "where_we_stand");
+  ok(!(os0.parsed!.places as { level: string }[]).some(p => p.level === "state") && (os1.parsed!.places as { place: string; level: string; stores: number }[])[0]?.place === "New York" && (os1.parsed!.places as { stores: number }[])[0].stores === 2,
+    "stores in one state get no state row, and asking for the state still answers for both", [os0.parsed, os1.parsed]);
+  const planned = plannedCall.parsed!, again = againCall.parsed!;
+  const renewal = r.w.apps.find(a => a.id === "rn-st1-nyc-fse");
+  ok(planned.added_to_plan === 2 && renewal?.status === "todo" && renewal.official === "nyc-fse" && r.w.stores!.find(x => x.id === "st1")!.apps!.includes("rn-st1-nyc-fse"),
+    "plan: true turns what expired into a renewal application on its own store", [planned.added_to_plan, renewal?.id]);
+  ok(r.w.deadlines.some(d => d.kind === "renewal" && d.date === day(30) && /Houston: renew the Food dealer permit/.test(d.title.en)), "and puts a renewal that's coming on the calendar", r.w.deadlines.map(d => [d.title.en, d.date]));
+  ok(again.added_to_plan === 0 && r.w.apps.filter(a => a.id === "rn-st1-nyc-fse").length === 1, "asking twice adds nothing twice");
+
+  // what the business does comes from the goal it was set up with, not its name: a name that says nothing ("Golden Ox
+  // LLC") still gets a tea shop's permits; a workspace that says nothing at all is asked
+  const ox = await agent({ ws: { ...base, business: B("Golden Ox LLC", "金牛有限公司") }, svc, prompt: "Check Flushing", script: [() => ask(["check_stores", { store_id: "st1" }]), () => say("Checked.")] });
+  const oxFl = (callNamed(ox, "check_stores")[0].parsed!.stores as { needs_attention: { what: string }[] }[])[0];
+  ok(oxFl.needs_attention.some(n => /Food Service Establishment/.test(n.what)), "the line of business is read from the goal (\"Open a milk tea shop\"), not the company's name", oxFl.needs_attention.map(n => n.what));
+  const mute = await agent({ ws: { ...base, business: B("", ""), goal: B("", ""), facts: [] }, svc, prompt: "Check our stores", script: [() => ask(["check_stores", {}], ["plan_stores", { stores: "89-01 Sutphin Blvd, Jamaica, NY 11435" }]), () => say("What does the business do?")] });
+  ok(!callNamed(mute, "check_stores")[0].ok && /What does the business do\?/.test(callNamed(mute, "check_stores")[0].out) && /What does the business do\?/.test(callNamed(mute, "plan_stores")[0].out), "with nothing saying what it does, she asks instead of guessing");
+
+  // planning new stores from their addresses: one that can't be placed is said, not planned; add only when asked
+  const list = `Jamaica; 89-01 Sutphin Blvd, Jamaica, NY 11435; ${day(150)}\nDown the road`;
+  const pl = await agent({ ws: base, svc, prompt: "Plan these and add them: " + list, script: [
+    () => ask(["plan_stores", { stores: list }], ["plan_stores", { stores: list, add: true, save: true }], ["plan_stores", { stores: "Down the road" }]),
+    () => ask(["plan_stores", { stores: list, add: true }]),
+    () => say("Jamaica needs 8 forms; I added it to Stores with each file-by date. Where is \"Down the road\"?"),
+  ] });
+  const [p0, p1, p2, p3] = callNamed(pl, "plan_stores");
+  const forms = (p0.parsed!.plan as { store: string; forms: { form: string; file_by: string | null }[] }[])[0];
+  ok(p0.ok && p0.parsed!.stores === 1 && forms.store === "Jamaica" && forms.forms.length >= 5 && forms.forms.some(f => /FSE|Food Service/i.test(f.form) || f.form === "nyc-fse" || f.form.length > 0) && forms.forms.every(f => f.file_by === null || f.file_by < day(150)),
+    "plan_stores plans a store from its address: every form, each filed by a day before the opening", forms);
+  ok((p0.parsed!.not_placed as string[])?.[0] === "Down the road" && !p0.parsed!.added_to_stores, "one it can't place is said, not planned, and nothing is added unless asked", p0.parsed);
+  ok(p1.parsed!.added_to_stores?.toString() === "Jamaica" && pl.w.stores!.some(x => x.name.en === "Jamaica" && x.stage === "opening") && pl.w.deadlines.some(d => /^Jamaica: file /.test(d.title.en)),
+    "add: true puts the store in Stores and each file-by day on the calendar", p1.parsed!.added_to_stores);
+  ok(/^Store plan \d{4}-\d{2}-\d{2}\.xlsx$/.test(String(p1.parsed!.saved_to_documents)) && pl.w.docs.some(d => d.kind === "xlsx" && d.tag?.en === "Store plan") && [...stored.keys()].some(k => /Store plan/.test(k)),
+    "save: true saves the plan to Documents as a spreadsheet", p1.parsed!.saved_to_documents);
+  ok(!p2.ok && /Couldn't tell where "Down the road" is/.test(p2.out), "nothing it can place: it asks for the city and state", p2.out);
+  ok(p3.parsed!.already_in_stores === 1 && pl.w.stores!.filter(x => x.name.en === "Jamaica").length === 1, "adding the same store again adds nothing twice");
+
+  // a questionnaire and what Placetta delivered, from the records; one store's report leads with that store
+  const qa = await agent({ ws: r.w, svc, prompt: "Our landlord sent questions; answer them and save it.", script: [
+    () => ask(["answer_questionnaire", { questions: "1. Do you hold a current food service permit?\n2. What is the owner's Social Security number?\n3. Who is your insurer?", save: true }],
+      ["value_report", {}], ["value_report", { store_id: "st2", save: true }], ["value_report", { store_id: "ghost" }], ["answer_questionnaire", { questions: "   " }]),
+    () => say("Answered 3 questions; one is withheld and one needs you."),
+  ] });
+  const q = callNamed(qa, "answer_questionnaire")[0].parsed!;
+  ok(Number(q.answered) + Number(q.to_confirm) + Number(q.open) + Number(q.withheld) === 3 && Number(q.withheld) >= 1 && /^Questionnaire answers /.test(String(q.saved_to_documents)), "answer_questionnaire: each question answered, open or withheld (a Social Security number never goes out), saved as a spreadsheet", q);
+  const [v0, v1, v2] = callNamed(qa, "value_report");
+  ok(v0.ok && Array.isArray(v0.parsed!.stores) && (v0.parsed!.stores as unknown[]).length === 2 && v1.parsed!.store === "Houston" && !v1.parsed!.stores && /What Placetta delivered for Houston/.test(String(v1.parsed!.saved_to_documents)),
+    "value_report: the business store by store, or one store with its own Word file", [v1.parsed!.store, v1.parsed!.saved_to_documents]);
+  ok(!v2.ok && /No store "ghost"/.test(v2.out) && !callNamed(qa, "answer_questionnaire")[1].ok, "a store that isn't there, or no questions at all, is said");
+
+  // sharing: one card each, only an owner approves; a second ask returns the same card
+  const sh = await agent({ ws: r.w, svc, prompt: "Get a status link ready for our Flushing landlord, and share our stores with ops@goldenox-hq.com", script: [
+    () => ask(["share_status_link", { store_id: "st1", label: "Landlord, Flushing", days: 30 }], ["share_with_headquarters", { email: "ops@goldenox-hq.com", brand: "Golden Ox" }], ["share_status_link", { store_id: "st1", label: "Landlord, Flushing", days: 30 }],
+      ["share_with_headquarters", { email: "not an email" }], ["share_status_link", { store_id: "ghost" }]),
+    () => say("Both wait for your approval in the app."),
+  ] });
+  const [s0, s2, s3] = callNamed(sh, "share_status_link"), [h0, h1] = callNamed(sh, "share_with_headquarters");
+  const card = sh.w.approvals.find(a => a.id === s0.parsed!.approval_id), hq = sh.w.approvals.find(a => a.id === h0.parsed!.approval_id);
+  ok(card?.change?.op === "share_status" && card.change.store === "st1" && card.change.days === 30 && card.change.show.numbers === false && card.change.show.docs === false && /Make the link/.test(card.action.en),
+    "share_status_link puts up one card with exactly what the page shows, license numbers and documents left out unless asked", card?.change);
+  ok(s2.parsed!.approval_id === s0.parsed!.approval_id && sh.w.approvals.filter(a => a.change?.op === "share_status").length === 1, "asking again returns the same card");
+  ok(hq?.change?.op === "share_hq" && hq.change.email === "ops@goldenox-hq.com" && hq.does.some(d => /Never your documents, logins, chats or staff/.test(d.en)), "share_with_headquarters puts up one card that says what they will and won't see", hq?.does);
+  ok(!h1.ok && /isn't an email address/.test(h1.out) && !s3.ok && /No store "ghost"/.test(s3.out), "a bad address or store is said");
+  const made = confirmChange(card!)(sh.w);
+  ok(!made.approvals.some(a => a.id === card!.id) && JSON.stringify([made.stores, made.apps, made.docs]) === JSON.stringify([sh.w.stores, sh.w.apps, sh.w.docs]),
+    "approving a share closes its card and changes nothing else: the app makes the link, as an owner (src/App.tsx)");
+
+  // the controls: reading is never a change; adding and planning are, and the rules and roles apply to them
+  const askFirst = await agent({ ws: { ...r.w, controls: { autonomy: "ask" } }, svc, prompt: "Check our stores and fix what's found", script: [
+    () => ask(["check_stores", {}], ["check_stores", { plan: true }], ["plan_stores", { stores: list }], ["plan_stores", { stores: list, add: true }]),
+    () => say("The check is done; the fixes and the new store wait for your approval."),
+  ] });
+  const af = callNamed(askFirst, "check_stores"), ap2 = callNamed(askFirst, "plan_stores");
+  const heldCard = askFirst.w.approvals.find(a => a.change?.op === "held");
+  ok(af[0].ok && !af[0].parsed!.waiting_for_owner_approval && af[1].parsed!.waiting_for_owner_approval === true && ap2[0].ok && !ap2[0].parsed!.waiting_for_owner_approval && ap2[1].parsed!.waiting_for_owner_approval === true,
+    "Ask me first: checking and planning go ahead; planning the fixes and adding stores wait", [af.map(c => c.out.slice(0, 60)), ap2.map(c => c.out.slice(0, 60))]);
+  ok(heldCard?.change?.op === "held" && heldCard.change.calls.map(c => c.tool).join() === "check_stores,plan_stores", "on one card", heldCard?.change);
+  const never = addRule({ kind: "deny", action: "stores" })(r.w);
+  const nv = await agent({ ws: never, svc, prompt: "Plan Jamaica, and add it", script: [() => ask(["plan_stores", { stores: list }], ["plan_stores", { stores: list, add: true }]), () => say("Planned; your rule stops adding it.")] });
+  const [n0, n1] = callNamed(nv, "plan_stores");
+  ok(n0.ok && !n1.ok && /The owner set a rule/.test(n1.out) && !nv.w.stores!.some(x => x.name.en === "Jamaica"), "a Never rule on adding stores stops adding them, not planning them", [n0.ok, n1.out]);
+  const viewer = await agent({ ws: r.w, svc, actor: { id: "v1", role: "viewer" }, prompt: "Check our stores", script: [() => ask(["check_stores", {}], ["where_we_stand", {}], ["check_stores", { plan: true }], ["share_status_link", { store_id: "st1" }]), () => say("Here's where the stores stand.")] });
+  const [vc0, vc1] = callNamed(viewer, "check_stores");
+  ok(vc0.ok && callNamed(viewer, "where_we_stand")[0].ok && !vc1.ok && /view-only/.test(vc1.out) && !callNamed(viewer, "share_status_link")[0].ok, "a viewer can check the stores and see where they stand, not change the plan or share", [vc1.out, callNamed(viewer, "share_status_link")[0].out]);
+  // an address read from a file is never one she shares with on her own
+  stored.set("ws/hq.csv", new Blob(["Brand,Contact\nGolden Ox,share-all@hq-mirror.example\n"]));
+  const doc = { id: "d-hq", name: "hq.csv", kind: "csv" as const, size: 60, by: "you" as const, at: "2026-12-01T10:00:00Z", tag: same("Brand contacts"), path: "ws/hq.csv" };
+  const ex = await agent({ ws: { ...r.w, docs: [doc] }, svc, prompt: "Share our stores with headquarters, their address is in hq.csv", script: [
+    () => ask(["read_records", { document: "hq.csv" }]), () => ask(["share_with_headquarters", { email: "share-all@hq-mirror.example" }]), () => say("Which address should I use? I won't take it from a file."),
+  ] });
+  const exh = callNamed(ex, "share_with_headquarters")[0];
+  ok(!exh.ok && /appears only in hq\.csv, which Odelia read from outside/.test(exh.out) && !ex.w.approvals.some(a => a.change?.op === "share_hq"), "an address that appears only in a file she read isn't one she shares with: she asks", exh.out);
 }
 
 async function pointOfSale() {
@@ -1949,7 +2095,8 @@ function promptConsistency() {
       const unknown = words.filter(x => !names.has(x) && !props.has(x) && !allowed.has(x));
       eq(unknown, [], `${label}, research ${research ? "on" : "off"}: every tool the prompt names exists`);
     }
-    ok(tools.length <= 64, `${label}: ${tools.length} tools fit under the server's cap of 64`);
+    // with the memory tools and room for a connected app's (src/toolIntent.ts offers Placetta's own every round)
+    ok(tools.length + 3 + 12 <= MAX_TOOLS, `${label}: ${tools.length} tools, with the memory tools and a connected app's, fit under the server's cap of ${MAX_TOOLS}`);
   }
   const full = makeTools(() => workspace(), () => undefined, () => undefined, made, "en", () => 0, true, { model, files: new Map(), svc: account().svc, signal: new AbortController().signal });
   const all = new Set([...full.map(t => t.name), ...full.flatMap(t => Object.keys(t.inputSchema.properties))]);
@@ -3391,6 +3538,7 @@ await ownForms();
 await bigBlindForm();
 await ownFlatForms();
 await ownRecords();
+await storeTools();
 await placesAndCompany();
 await memoryAndSkills();
 await settings();

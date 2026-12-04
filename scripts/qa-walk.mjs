@@ -824,7 +824,7 @@ flow("stores", ["sample", "preview"], async w => {
   // the check for stores already open
   await w.go("stores");
   await w.tap(p.locator(".st-tools").filter({ visible: true }).first(), { what: "Store tools" });   // one list of tools, each in the same sheet
-  if (await w.tap(p.locator('.stl-r[data-tool="check"]').filter({ visible: true }).first(), { what: "Check stores you already run" })) {
+  if (await w.tap(p.locator('.stl-own[data-open="check"]').filter({ visible: true }).first(), { what: "Check stores you already run" })) {
     await w.look("existing-stores check");
     await storeCheck(w, ".sc-body");
     if (await w.tap(new RegExp(w.L("Add these stores and gaps to my plan", "把这些门店和缺口加入计划")), { what: "Add these stores and gaps to my plan", wait: 900 })) {
@@ -834,7 +834,7 @@ flow("stores", ["sample", "preview"], async w => {
   }
   await w.go("stores");
   await w.tap(p.locator(".st-tools").filter({ visible: true }).first(), { optional: true });
-  if (await w.tap(p.locator('.stl-r[data-tool="plan"]').filter({ visible: true }).first(), { optional: true })) { await w.look("plan new stores"); await w.close(); }
+  if (await w.tap(p.locator('.stl-own[data-open="plan"]').filter({ visible: true }).first(), { optional: true })) { await w.look("plan new stores"); await w.close(); }
 });
 
 /* ---------- Odelia ---------- */

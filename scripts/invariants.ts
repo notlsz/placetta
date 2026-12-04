@@ -3,7 +3,7 @@
  * counterexamples. Over infinite domains (amounts) the boundaries are checked exactly and a random search runs around
  * them. npm run test:invariants. */
 import { readFileSync } from "node:fs";
-import { AMOUNT_CAP, ROLE_SCOPES, RUN_AMOUNT_CAP, RUN_BUDGET, TOOL_SCOPES, decideCall, newRunPolicy, roleMay, scopeOf, type Role, type RunPolicy, type Scope } from "../src/security/policy";
+import { AMOUNT_CAP, READS_UNLESS, ROLE_SCOPES, RUN_AMOUNT_CAP, RUN_BUDGET, TOOL_SCOPES, decideCall, newRunPolicy, roleMay, scopeOf, type Role, type RunPolicy, type Scope } from "../src/security/policy";
 import { READ_ONLY } from "../src/live";
 import { ACTIONS } from "../src/autonomy";
 import { LOAD_TOOLS } from "../src/toolIntent";
@@ -42,13 +42,22 @@ for (const [file, re] of [["src/replay.ts", /^ {2}([a-z_]+): B\(/gm], ["src/serv
   holds(`every tool ${file} names exists`, names.length, names.filter(t => !TOOLS.includes(t) && !["web_search", "web_fetch"].includes(t)));
 }
 
-// decideCall over every tool x role x taint x budget state
+// Dec 4: a tool that reads unless the call asks it to change something (plan_stores' add, check_stores' plan, a save)
+// is read without the flag and its declared scope with it, never read when it changes something
+holds("a call that adds, plans or saves takes its tool's scope, and only one that does none of them reads", Object.keys(READS_UNLESS).length,
+  Object.entries(READS_UNLESS).flatMap(([t, flags]) => [
+    ...(scopeOf(t, false, {}) === "read" ? [] : [`${t} without a flag: ${scopeOf(t, false, {})}`]),
+    ...flags.filter(k => scopeOf(t, false, { [k]: true }) !== TOOL_SCOPES[t] || TOOL_SCOPES[t] === "read").map(k => `${t} with ${k}: ${scopeOf(t, false, { [k]: true })}`),
+  ]));
+
+// decideCall over every tool x role x taint x budget state, and each flag that turns a reading call into a change
 {
   const bad: string[] = []; let n = 0;
-  for (const tool of TOOLS) for (const role of ROLES) for (const taint of ["none", "flagged", "quarantined"] as const) for (const full of [false, true]) {
-    const s = scopeOf(tool); if (!s) continue;
+  const inputsFor = (t: string): Record<string, unknown>[] => [{}, ...(READS_UNLESS[t] ?? []).map(k => ({ [k]: true }))];
+  for (const tool of TOOLS) for (const role of ROLES) for (const taint of ["none", "flagged", "quarantined"] as const) for (const full of [false, true]) for (const input of inputsFor(tool)) {
+    const s = scopeOf(tool, false, input); if (!s) continue;
     const used: Partial<Record<Scope, number>> = full ? { [s]: RUN_BUDGET[s] ?? 0 } : {};
-    const d = decideCall(policy(role, { taint, used } as Partial<RunPolicy>), tool, s === "pay" ? { amount: 10 } : {});
+    const d = decideCall(policy(role, { taint, used } as Partial<RunPolicy>), tool, s === "pay" ? { amount: 10, ...input } : input);
     n++;
     if (d.allow && !roleMay(role, s)) bad.push(`${role} ran ${tool} (${s})`);
     if (d.allow && taint !== "none" && SIDE.includes(s)) bad.push(`${tool} (${s}) ran in a ${taint} run as ${role}`);
@@ -138,6 +147,31 @@ for (const [file, re] of [["src/replay.ts", /^ {2}([a-z_]+): B\(/gm], ["src/serv
   holds("every visa route is for a country a person can name", VISAS.length, VISAS.filter(v => v.country !== "EU" && !ALL_COUNTRIES.some(c => c.code === v.country)).map(v => `${v.id} ${v.country}`));
   const vids = VISAS.map(v => v.id);
   holds("a route open only to some people names them, and is never also closed to them", VISAS.length, VISAS.filter(v => (v.only && !v.only.nationals.length) || (v.only && v.notFor && v.only.nationals.some(n => v.notFor!.includes(n)))).map(v => v.id).concat(vids.filter((x, i) => vids.indexOf(x) !== i)));
+}
+
+// Dec 4: src/storeAgent.ts imported "./standing" beside src/Standing.tsx, and esbuild (the server copy and every test)
+// matches a name case-blind: it took "standing.tsx" to exist and failed to read it, while vite built fine. Two files
+// whose names differ only in case are both kept, so every import of either one names its extension.
+{
+  const { readdirSync, statSync } = await import("node:fs");
+  const walk = (d: string): string[] => readdirSync(d).flatMap(n => { const p = `${d}/${n}`; return statSync(p).isDirectory() ? (n === "node_modules" ? [] : walk(p)) : /\.(ts|tsx)$/.test(n) ? [p] : []; });
+  const files = [...walk("src"), ...readdirSync("scripts").filter(n => /\.(ts|mts)$/.test(n)).map(n => `scripts/${n}`)];
+  const bad: string[] = []; let n = 0;
+  for (const f of files) {
+    const dir = f.slice(0, f.lastIndexOf("/"));
+    for (const m of src(f).matchAll(/\bfrom\s+["'](\.{1,2}\/[^"']+)["']/g)) {
+      const spec = m[1]; if (/\.(ts|tsx|js|mjs|json|css)$/.test(spec)) continue;
+      const full = `${dir}/${spec}`.split("/").reduce<string[]>((a, x) => (x === ".." ? a.slice(0, -1) : x === "." ? a : [...a, x]), []).join("/");
+      const at = full.slice(0, full.lastIndexOf("/")), base = full.slice(full.lastIndexOf("/") + 1);
+      let names: string[]; try { names = readdirSync(at); } catch { continue; }
+      n++;
+      // esbuild tries name.tsx before name.ts: when no name.tsx exists but one in another case does, it takes that one
+      // for it and fails to read it, though name.ts is right there
+      const twin = names.find(x => x !== `${base}.tsx` && x.toLowerCase() === `${base}.tsx`.toLowerCase());
+      if (names.includes(`${base}.ts`) && !names.includes(`${base}.tsx`) && twin) bad.push(`${f}: "${spec}" beside ${twin}`);
+    }
+  }
+  holds("an import of a file whose name differs from a sibling's only in case names its extension", n, bad);
 }
 
 console.log(`\ninvariants: ${failed ? `${failed} failed` : "all held"}, ${cases.toLocaleString("en-US")} cases`);

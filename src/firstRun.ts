@@ -18,7 +18,7 @@ import type { Application, Approval, Workspace } from "./model";
 import { formById } from "./forms/registry";
 import { costToOpen } from "./cost";
 import { workspaceEstimate, type Evidence, type Hinge } from "./smart";
-import { readiness } from "./stores";
+import { readiness } from "./stores.ts";
 import { checksFor, type Check } from "./controls";
 import { routeOf } from "./approvalRoute";
 

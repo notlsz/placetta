@@ -62,6 +62,11 @@ export const TOOL_SCOPES: Record<string, Scope> = {
   memory_suggest: "draft",
   // src/replicate.ts: plans new locations like a store and puts one card up; nothing opens until an owner approves it
   replicate_store: "draft",
+  // src/storeAgent.ts: the store tools, done by Odelia (Dec 4). Planning, checking and reporting read (READS_UNLESS);
+  // with add or plan they change the workspace (stores, renewal applications, dates), with save they save a document.
+  // The two that share only put up one approval card: only an owner makes a status link or shares with headquarters
+  plan_stores: "write", check_stores: "write", store_checks: "read", where_we_stand: "read", answer_questionnaire: "write", value_report: "write",
+  share_status_link: "send", share_with_headquarters: "send",
   // src/escalate.ts: a question for Placetta's own specialists; it changes nothing but the job's wait
   ask_specialist: "draft",
   // src/AskFields.tsx: questions for the owner, shown as fields under the reply; it changes nothing in the workspace
@@ -93,8 +98,14 @@ export const RUN_BUDGET: Partial<Record<Scope, number>> ={ send: 12, file: 15, p
 /** The most one purchase may be, and all of one run's purchases together, in USD, whatever the spending rules say. */
 export const AMOUNT_CAP = 10_000, RUN_AMOUNT_CAP = 25_000, BUDGET_CAP = 100_000;
 
-export const scopeOf = (tool: string, appReadOnly?: boolean): Scope | null =>
-  tool.startsWith("mcp__") ? (appReadOnly ? "app_read" : "app_write") : TOOL_SCOPES[tool] ?? null;
+/** Tools that only read unless the call sets one of these to true: then they take their declared scope. Planning new
+ *  stores without adding or saving them, or checking the stores without planning the fixes, is reading, so a viewer
+ *  may ask for it and no rule about changes stops it (src/autonomy.ts). */
+export const READS_UNLESS: Record<string, string[]> = { plan_stores: ["add", "save"], check_stores: ["plan"], answer_questionnaire: ["save"], value_report: ["save"] };
+export const readsOnly = (tool: string, input: Record<string, unknown> = {}) => !!READS_UNLESS[tool] && !READS_UNLESS[tool].some(k => input[k] === true);
+/** A call's scope: the tool's declared one, or read for a call that only reads (READS_UNLESS). */
+export const scopeOf = (tool: string, appReadOnly?: boolean, input?: Record<string, unknown>): Scope | null =>
+  tool.startsWith("mcp__") ? (appReadOnly ? "app_read" : "app_write") : input && TOOL_SCOPES[tool] && readsOnly(tool, input) ? "read" : TOOL_SCOPES[tool] ?? null;
 export const roleMay = (role: Role, scope: Scope) => ROLE_SCOPES[role]?.includes(scope) ?? false;
 
 /** What one run has done so far, and what it has read, for the checks that depend on it. */
@@ -149,7 +160,7 @@ export function recipientsOf(_tool: string, input: Record<string, unknown>): str
 
 /** Decide one call, before it runs. appReadOnly: a connected app's tool that only reads. */
 export function decideCall(p: RunPolicy, tool: string, input: Record<string, unknown>, o: { appReadOnly?: boolean } = {}): Decision {
-  const scope = scopeOf(tool, o.appReadOnly);
+  const scope = scopeOf(tool, o.appReadOnly, input);
   if (!scope) return deny(null, "unknown_tool", `"${tool}" has no declared permission scope, so it can't run.`);
   if (!roleMay(p.actor.role, scope))
     return deny(scope, "role", p.actor.role === "viewer" ? "The person who asked has view-only access to this workspace, so Odelia can only read here. An owner, admin or member can ask for this."

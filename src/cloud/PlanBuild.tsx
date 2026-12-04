@@ -4,7 +4,7 @@ import type { Lang } from "../i18n";
 import type { Workspace } from "../model";
 import { daysFromNow, fmtDay, money } from "../time";
 import { formById, formsEntity } from "../forms/registry";
-import { canFileLine, firstRunFacts, restLine, whoFiles, type Who } from "../firstRun";
+import { canFileLine, firstRunFacts, restLine, whoFiles, type Who } from "../firstRun.ts";
 import { untilSay } from "../FirstRun";
 import { estimateSay } from "../smart";
 import { HingeLine } from "../OpeningEstimate";

@@ -271,6 +271,9 @@ export const applyChange = (c: Change): P => w => {
   if (c.op === "held" || c.op === "plan") return w;
   // opening replicated stores is done by src/replicate.ts openLocations, which the app runs on an owner's approval
   if (c.op === "replicate") return w;
+  // a status link and sharing with headquarters are made by the app on an owner's approval (the database lets only an
+  // owner share), never in the workspace itself
+  if (c.op === "share_status" || c.op === "share_hq") return w;
   // removed with the owner's confirmation: it doesn't apply, so it's remembered and never suggested again
   const gone = w.apps.find(a => a.id === c.app);
   const store = (w.stores ?? []).find(x => (x.apps ?? []).includes(c.app))?.id;

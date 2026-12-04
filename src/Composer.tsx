@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { isFirstRun } from "./firstRun";
+import { isFirstRun } from "./firstRun.ts";
 import { createPortal } from "react-dom";
 import { speakTag } from "./langs";
 import { VoiceBeam, useMicrophone } from "voice-glow";

@@ -37,11 +37,19 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
+// A leaf: an array or plain object whose values are all strings, numbers, true, false or null, like a B() pair or a list
+// of segments. One leaf used in two rows (a shared fee note) is read back as two equal copies, which no code can tell
+// apart unless it compares them by identity or changes one in place, and the tables are never changed: allowed (Dec 4:
+// that one rule kept local-us.ts, finish.ts, beachhead.ts and entity-data-3.ts, 500 KB of the server copy, as code).
+// A shared object holding other objects is still refused.
+const leaf = (v) => (Array.isArray(v) ? Object.getPrototypeOf(v) === Array.prototype : Object.getPrototypeOf(v) === Object.prototype)
+  && Object.values(v).every(x => x === null || typeof x === "string" || typeof x === "number" || typeof x === "boolean");
 const plainWhy = (v, seen, path) => {
   if (v === null || typeof v === "string" || typeof v === "boolean") return null;
   if (typeof v === "number") return Number.isFinite(v) && !Object.is(v, -0) ? null : `${path} is ${v}`;
   if (typeof v !== "object") return `${path} is ${typeof v}`;
-  if (seen.has(v)) return `${path} is the same object as ${seen.get(v)}`;
+  // looked at in full where it was first seen
+  if (seen.has(v)) return leaf(v) ? null : `${path} is the same object as ${seen.get(v)}`;
   seen.set(v, path);
   if (!Object.isExtensible(v)) return `${path} is frozen`;
   if (Array.isArray(v)) {

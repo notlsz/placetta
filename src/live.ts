@@ -112,6 +112,14 @@ import { agencyKey, lessonUsable, placeKey, type Lesson } from "./learning";
 import { activeSkills, learnForm, prefill, putSkill, rulesBrief, savedLicenses, skillIndex } from "./skills";
 import { leadsDue, leadStats, moveLead, planFor, saveLeads, stageOf as leadStageOf, STAGES, type LeadStage } from "./leadgen/leads";
 import { docx } from "./files";
+import { HELD_WORDS, checkWorkspace, cityOf, placeNames, planFixes, standingReport, whatOf, type HeldKind } from "./storeAgent";
+import { locate } from "./geo/places";
+import { parseStoreList, planStores, toWorkspace } from "./plan";
+import { AREA_WORDS, checksFor, tally } from "./controls";
+import { answerQuestionnaire, splitQuestions } from "./questions";
+import { headline, valueReport, type ValueLine } from "./value";
+import { valueInputOf } from "./valueInput";
+import { SHOW_DEFAULT, trustSnapshot, type TrustShow } from "./trust";
 import { cityName, countyOf, stateCode as stateFromAny } from "./counties";
 import { COUNTRIES } from "./forms/world";
 import { furnitureNeeds } from "./forms/furniture";
@@ -192,7 +200,7 @@ export const API_MODELS = [{ id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5"
 
 /** Tools that only look things up. When the model asks for several in one round, they run at the same time; anything
  *  that changes the workspace runs on its own, in the order the model asked, so a lookup after a change sees it. */
-export const READ_ONLY = new Set(["find_documents", "read_records", "find_official_forms", "network_lessons", "skill_read", "memory_search", "search_past_chats", "check_progress", "address_rules",
+export const READ_ONLY = new Set(["find_documents", "read_records", "store_checks", "where_we_stand", "find_official_forms", "network_lessons", "skill_read", "memory_search", "search_past_chats", "check_progress", "address_rules",
   "inspection_guide", "appeal_options", "visa_options", "license_rules", "city_records", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile", "find_customers"]);
 /** Every tool the model asked for in one round, results in its order: a run of lookups together, everything else one by one. */
 export const runAll = <R>(uses: Block[], one: (u: Block) => Promise<R>): Promise<R[]> => runAllWith(READ_ONLY, uses, one);
@@ -295,6 +303,7 @@ How you work:
 ${can("prepare_application") ? `- To file one of these, use follow_playbook, never the step-by-step tools: ${PLAYBOOKS.map(p => p.name.en.toLowerCase()).join("; ")}. One call does every store; ask for everything it lists in one message, then call it once more with the answers.\n` : ""}- Use the agencies' real forms, never a template. find_official_forms returns the official form for each filing (form number, agency, how it's filed, official link, fee and the form's own fields by line). When a form is there, prepare_application with its official_form_id and fill its fields with the form's own labels. Only when the library has nothing for a filing, ${research ? "research the agency's official page and name the exact form or online service it uses" : "name the form only if you are sure of it and say it's to be confirmed with the agency"}.
 - Chain the tools. To map a business or a new store: ${can("add_store") ? "add_store if it isn't in Stores yet and, in the same turn (they don't wait on each other), " : ""}find_official_forms for its business and place, then prepare_application once for each license it needs (with the store_id when there's more than one store), fill each from the workspace facts, memory and documents, add_deadline for the dates that matter (the opening date, each filing's file-by date, renewals), then request_filing_approval for each one that's complete. request_filing_approval refuses an incomplete application and says what's missing: that's expected, not a failure. For progress or "what's next": check_progress first${mail ? ", then search_email (query, days) for recent mail from the agencies and read_email (id and kind, both from search_email's results) what matters" : ""}, then give the status and the one next step. For a missing document, draft_document it when you can write it yourself (letters, narratives, statements)${drives ? ", or find_files and import_file it from their drive" : ""}. When documents are uploaded, review_documents them to build the registry and renewal reminders. Values read from documents come with the document's own words ("quote"); when you report one, give those words, and never state a value from a document that has no quote.
 ${can("replicate_store") ? `- To copy a store that works to new places ("open 3 more like our San Jose store in Texas", "same as Flushing in Dallas and Toronto"), call replicate_store once with every place: it shows the comparison and puts up the one approval that opens them all. Don't add_store or prepare_application for those places yourself, and never say the stores are open until an owner approves the card.
+` : ""}${can("check_stores") ? `- The store tools on Stores are yours to use, so the person never has to open them: plan_stores (new stores from their addresses), check_stores (the stores they run against what each city requires), store_checks (every check, passing or failing), where_we_stand (each place's stores and the one thing that needs the owner there), answer_questionnaire (a landlord's or insurer's questions, from the records), value_report (what Placetta delivered) and the two that share, share_status_link and share_with_headquarters, which only put up one card since only an owner shares. Use them and give the answer; ask only for what they can't know (the addresses of stores not opened yet, who a link is for, headquarters' email). Never tell the person to open Store tools to do one of these. add on plan_stores and plan on check_stores change the workspace: use them only when the person asked to add the stores or fix what's found.
 ` : ""}${w.apps.some(a => a.preview) ? `- Applications marked preview (${w.apps.filter(a => a.preview).length} of them) were listed from Placetta's registry the moment the workspace was created, before anyone checked them against the agency: the right agency and form as the library knows them, with the lines empty. They are the plan the person already sees, so refine them, never re-map: keep their ids. prepare_application with the same official_form_id (or the same name) returns that application instead of adding a second one and fills it; fill_fields and update_application work on it directly. For each: verify it against the agency's current page or form (find_official_forms, or the official link), fill its fields and checklist from the facts, memory and documents, correct the fee or time when the agency says otherwise, add what the registry missed with prepare_application, remove what doesn't apply with remove_application, and clear the preview mark (filling it or preparing it does; update_application verified true does when nothing else changed). Say "verified" only after you checked the agency's own page.
 ` : ""}${can("set_plan") ? `- Work like an engineer on a ticket. For any job of three or more steps (mapping a store, a renewal, getting ready for an inspection, answering an agency's request), set_plan first, then work the plan in order and set_plan again as each step finishes. One plan per job: when a job in the workspace's jobs is still open, pick it up with its job_id instead of starting another. Blocked on something only someone else can give? Finish every other step first, then set the job to waiting and say exactly what you need and from whom.
 ${can("split_job") ? `- When they ask for the same work across several stores (get every store ready for its inspection, renew everything due this quarter at every location), split_job it instead of doing the stores one by one: each store's own bot works its part at the same time, a separate reviewer checks each, and you write one summary when they're all back.
@@ -360,6 +369,9 @@ ${mem}` : ""}`;
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9一-鿿]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "item";
 let seq = 0;
+const MIME_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+/** A store check's findings, worst first: what expired, what's being filed, what renews soonest, what isn't on file. */
+const ORDER: Record<HeldKind, number> = { lapsed: 0, renews_soon: 1, not_on_file: 2, no_date: 3, in_progress: 4, current: 5 };
 /** A real calendar date as YYYY-MM-DD ("2026-02-30" is not). */
 export const isDate = (s: string) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d = new Date(s + "T00:00:00Z"); return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s; };
 /** Every id already used in a workspace. The counter restarts with each page load and each server instance, so a new
@@ -747,6 +759,244 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         made.approvals.push(id); mark();
         return { ...replicationForModel(r, lang), approval_id: id, ...(picked ? { picked_cities: places, note_cities: `No cities were named, so these are the ${regionState} cities Placetta's registry covers in full. Say so and offer to swap any.` } : {}),
           note: "The comparison table is shown to the person. Lead with one line per place (new filings, agency fees, days to open), say what carries over and what the company already covers, and that one approval in the app opens them all; nothing is filed until each filing's own approval. A place whose coverage says 'not covered yet' gets that said plainly. Never state a fee that isn't published." };
+      },
+    },
+    /* ---------------------------------------------------------------- the store tools, done by Odelia (Dec 4)
+       Each tool on Stores' Store tools (src/StoreTools.tsx) is one of hers too, on the same pure functions the screen
+       calls, so the person never has to open it: plan new stores, check the stores they run, every check, where each
+       place stands, a questionnaire, what Placetta delivered, and the two that share (a status link, headquarters),
+       which put up one approval since only an owner shares. Copying a store is replicate_store. */
+    {
+      name: "plan_stores",
+      description: "Plan new stores from a list of addresses, one store per line (name, address and opening date in any order): for each, every official form in filing order with its agency, fee, how long the agency takes, the day to file by for its opening date, and what renews; with totals of fees and forms and how many are already past their file-by day. With add: true, only when the person asked to add or start them, the stores go into Stores and each file-by day into Dates (nothing is filed). With save: true, the plan is saved to Documents as a spreadsheet for an expansion team's tracker. For one place like a store that already works, use replicate_store; for whole markets, plan_markets.",
+      inputSchema: { type: "object", properties: {
+        stores: { type: "string", description: "One store per line: name, street address with city and state, and the opening date (YYYY-MM-DD) when known" },
+        add: { type: "boolean", description: "Add them to Stores and their file-by days to Dates; only when asked" },
+        save: { type: "boolean", description: "Save the plan to Documents as a spreadsheet" },
+      }, required: ["stores"] },
+      async execute(i) {
+        const listed = parseStoreList(str(i.stores, 20_000)).slice(0, 50);
+        if (!listed.length) throw new Error("No store addresses in that. Give one store per line with its street, city and state, like \"Flushing; 136-20 Roosevelt Ave, Flushing, NY 11354; 2027-03-01\".");
+        // a store is planned where the registry can place it: a US city and state, or a city or country the map knows
+        const rows = listed.filter(r => cityOf(r.address) || locate(r.address)), unplaced = listed.filter(r => !rows.includes(r));
+        if (!rows.length) throw new Error(`Couldn't tell where ${unplaced.map(r => `"${r.address.slice(0, 60)}"`).join(", ")} ${unplaced.length === 1 ? "is" : "are"}: give each store's street address with its city and state, or its city and country.`);
+        S("searching", L(`Planning ${rows.length} new store${rows.length === 1 ? "" : "s"}`, `规划 ${rows.length} 家新门店`));
+        const w = get(), today = daysFromNow(0), what = whatOf(w);
+        if (!what) throw new Error("What does the business do? Ask the person in one line (a milk tea shop, a restaurant, a retail store) before planning its stores.");
+        const plans = planStores(rows, what, [], today);
+        let added: string[] = [], saved: string | undefined;
+        if (i.add === true) {
+          const fresh = plans.filter(p => !(w.stores ?? []).some(st => st.address.trim().toLowerCase() === p.row.address.trim().toLowerCase()));
+          const { stores, deadlines } = toWorkspace(fresh, w.stores ?? []);
+          added = stores.map(st => st.name.en);
+          if (stores.length) apply(x0 => audit("agent", L(`Added ${stores.length} planned store${stores.length === 1 ? "" : "s"}`, `添加了 ${stores.length} 家规划中的门店`), same(added.join("; ")))({
+            ...x0, stores: [...(x0.stores ?? []), ...stores], deadlines: [...x0.deadlines.filter(d => !deadlines.some(n => n.id === d.id)), ...deadlines],
+          }));
+        }
+        if (i.save === true) {
+          const head = ["Store", "Address", "Opening", "Form", "Title", "Agency", "Fee (USD)", "Agency time (days)", "File by", "Renews every (months)", "Official link"];
+          const body = plans.flatMap(p => p.forms.map(f => [p.row.name, p.row.address, p.row.opening ?? "", f.form.form, f.form.title.en, f.form.agency.en, f.form.fee ?? "varies", f.days ?? "", f.fileBy ?? "", f.everyMonths ?? "", f.form.url]));
+          const name = `Store plan ${today}.xlsx`;
+          const file = new File([xlsx([{ name: "Plan", cols: head.map(h => ({ title: h, width: Math.min(40, Math.max(12, h.length + 2)) })), rows: body }], { title: name }) as BlobPart], name, { type: MIME_XLSX });
+          const path = x.svc ? (await x.svc.saveFile(file)).path : undefined;
+          x.files.set(name, file);
+          const id = `doc-plan-${seq++}`;
+          apply(w2 => audit("agent", L("Saved a store plan", "保存了门店规划"), same(name))(addDoc({ id, name, kind: "xlsx", size: file.size, by: "agent", at: nowIso(), tag: B("Store plan", "门店规划"), path })(w2)));
+          made.files.push(name); saved = name;
+        }
+        mark();
+        const detailed = plans.slice(0, 12);
+        return {
+          stores: plans.length, forms: plans.reduce((n, p) => n + p.forms.length, 0), agency_fees_usd: plans.reduce((n, p) => n + p.fees, 0), fees_not_published: plans.reduce((n, p) => n + p.varies, 0),
+          past_file_by: plans.reduce((n, p) => n + p.late, 0),
+          plan: detailed.map(p => ({ store: p.row.name, address: p.row.address, opening: p.row.opening ?? null, fees_usd: p.fees, file_first_by: p.fileFirst, late: p.late,
+            forms: p.forms.map(f => ({ form: f.form.form, title: f.form.title.en, agency: f.form.agency.en, fee_usd: f.form.fee ?? "varies", agency_days: f.days, file_by: f.fileBy, past_file_by: f.late || undefined, renews_every_months: f.everyMonths ?? undefined, link: f.form.url })) })),
+          ...(plans.length > detailed.length ? { more_stores: plans.length - detailed.length, note_more: "Every store is in the totals; only the first 12 are listed. save: true puts all of them in one spreadsheet." } : {}),
+          ...(i.add === true ? { added_to_stores: added, ...(added.length < plans.length ? { already_in_stores: plans.length - added.length } : {}) } : {}),
+          ...(saved ? { saved_to_documents: saved } : {}),
+          ...(unplaced.length ? { not_placed: unplaced.map(r => r.address), note_not_placed: "These weren't planned: ask for each one's city and state, or city and country." } : {}),
+          note: "Fees are the agencies' published ones; agency days are their published times. Nothing is filed: each form is filed only once an owner approves it.",
+        };
+      },
+    },
+    {
+      name: "check_stores",
+      description: "Check the stores the business already runs against Placetta's registry: for each store, every permit, license and registration its city and line of business require, matched to what the workspace holds (approved applications, permits on file, renewal dates on the calendar). Each comes back current, renewing within 60 days, expired, being filed, renewing with no date on file, or not on file (no record either way: ask the person for it or look it up, never assume). With plan: true, only when the person asked to fix what's found, an expired one becomes a renewal application on its store and a renewal date that isn't on the calendar is added. Pass store_id for one store; leave it out for every store. Use it for what each store needs, what expired or renews soon and what isn't on file; for the whole checklist (logs, certificates, proof, sources), store_checks.",
+      inputSchema: { type: "object", properties: {
+        store_id: { type: "string" },
+        plan: { type: "boolean", description: "Add renewal applications for what expired and the missing renewal dates; only when asked" },
+      }, required: [] },
+      execute(i) {
+        const w = get(), today = daysFromNow(0);
+        const sid = str(i.store_id, 80);
+        if (sid && !(w.stores ?? []).some(st => st.id === sid)) throw new Error(`No store "${sid}". The stores are: ${(w.stores ?? []).map(st => `${st.id} (${st.name.en})`).join(", ") || "none yet"}.`);
+        if (!(w.stores ?? []).length) throw new Error("There are no stores yet. Add one with add_store, or plan new ones with plan_stores.");
+        if (!whatOf(w)) throw new Error("What does the business do? Ask the person in one line (a milk tea shop, a restaurant, a retail store): what a store needs depends on it.");
+        S("searching", L("Checking every store against what its city requires", "按各城市要求检查每家门店"));
+        const results = checkWorkspace(w, today, sid || undefined);
+        let added = 0;
+        if (i.plan === true) {
+          added = planFixes(w, results).added;
+          if (added) apply(w0 => audit("agent", L("Planned what the store check found", "按门店检查结果安排事项"), same(`${added} item${added === 1 ? "" : "s"}`))(planFixes(w0, results).ws));
+        }
+        mark();
+        return {
+          stores: results.map(r => ({
+            store: r.store.name.en, store_id: r.store.id, city: r.city || null,
+            ...(r.read ? {} : { note: r.city ? `Placetta's registry has no rows for ${r.city} yet: look up what it requires with find_official_forms.` : "Its address has no city and state to read: fix it with update_store." }),
+            current: r.items.filter(h => h.kind === "current").length,
+            needs_attention: r.items.filter(h => h.kind !== "current").sort((a, b) => ORDER[a.kind] - ORDER[b.kind]).map(h => ({
+              what: h.name.en, agency: h.agency.en, state: HELD_WORDS[h.kind].en, ...(h.date ? { date: h.date } : {}), ...(h.days !== undefined ? { days: h.days } : {}), ...(h.status ? { filing_status: h.status } : {}), source: h.source.url })),
+          })),
+          ...(i.plan === true ? { added_to_plan: added } : {}),
+          note: "Lead with what expired and what renews soonest. For anything not on file, ask the person in one message whether they hold it (with its agency), or read the city's records with city_records where it covers the city; never call it missing or held without a record.",
+        };
+      },
+    },
+    {
+      name: "store_checks",
+      description: "Every check Placetta runs on the business's stores, store by store: each license held and current, renewals on time, proof on file, sources read, staff certificates, daily logs and mock inspections, each passing, warning or failing with why and what Odelia can do about it. Pass store_id for one store and only_problems: true for the warnings and fails. Use it for 'are we compliant', 'what's failing' or before an inspection.",
+      inputSchema: { type: "object", properties: { store_id: { type: "string" }, only_problems: { type: "boolean" } }, required: [] },
+      execute(i) {
+        const w = get(), today = daysFromNow(0), sid = str(i.store_id, 80);
+        if (sid && !(w.stores ?? []).some(st => st.id === sid)) throw new Error(`No store "${sid}". The stores are: ${(w.stores ?? []).map(st => `${st.id} (${st.name.en})`).join(", ") || "none yet"}.`);
+        const all = checksFor(w, today, sid ? { store: sid } : {});
+        const t = tally(all), name = (id: string) => (w.stores ?? []).find(st => st.id === id)?.name.en ?? id;
+        const shown = (i.only_problems === true ? all.filter(c => c.state !== "pass") : all).slice(0, 80);
+        mark();
+        return { passing: t.pass, warnings: t.warn, failing: t.fail, total: t.total,
+          checks: shown.map(c => ({ store: name(c.store), area: AREA_WORDS[c.area].en, state: c.state, check: c.title.en, why: c.why.en, ...(c.fix ? { odelia_can: c.fix.en } : {}), ...(c.app ? { application_id: c.app } : {}) })),
+          ...(all.length > shown.length && i.only_problems !== true ? { more: all.length - shown.length } : {}) };
+      },
+    },
+    {
+      name: "where_we_stand",
+      description: "Where the business stands, place by place: worldwide, each country and each city it has stores in, with how many stores are ready, getting ready, with the agency or need the owner, and the one thing that needs the owner in each place. Pass place for one (a country, a city or a US state). For 'how are we doing in Texas', 'where are we behind', 'what needs me'.",
+      inputSchema: { type: "object", properties: { place: { type: "string", description: "One place: a country ('China'), a city ('Flushing') or a US state ('Texas', 'TX')" } }, required: [] },
+      execute(i) {
+        const w = get(), today = daysFromNow(0), place = str(i.place, 80);
+        if (!(w.stores ?? []).length) return { places: [], note: "There are no stores yet." };
+        const places = standingReport(w, today, place || undefined);
+        if (!places) throw new Error(`No store is in "${place}". The places with stores are: ${placeNames(w, today).join("; ") || "none placed yet"}.`);
+        mark();
+        return { places };
+      },
+    },
+    {
+      name: "answer_questionnaire",
+      description: "Answer a compliance questionnaire (a landlord's, an insurer's, a franchisor's, a lender's) from the workspace's own records: each question answered with where the answer comes from, marked to confirm when the owner should check it, left open when nothing on file answers it, and withheld when it asks for something Placetta never gives out. Pass the questions, one per line or numbered; for a questionnaire in a file, read it first (review_documents or read_records). With save: true the answers are saved to Documents as a spreadsheet; to fill the questionnaire's own file, use fill_document with these answers.",
+      inputSchema: { type: "object", properties: {
+        questions: { type: "string" }, store_id: { type: "string", description: "The store it's about, when it's about one" },
+        save: { type: "boolean", description: "Save the answers to Documents as a spreadsheet" },
+      }, required: ["questions"] },
+      async execute(i) {
+        const w = get(), today = daysFromNow(0), sid = str(i.store_id, 80);
+        if (sid && !(w.stores ?? []).some(st => st.id === sid)) throw new Error(`No store "${sid}".`);
+        const qs = splitQuestions(str(i.questions, 30_000)).slice(0, 120);
+        if (!qs.length) throw new Error("No questions in that. Paste them one per line or numbered.");
+        S("composing", L(`Answering ${qs.length} question${qs.length === 1 ? "" : "s"} from your records`, `根据记录回答 ${qs.length} 个问题`));
+        const rows = answerQuestionnaire(w, qs, today, sid || undefined);
+        let saved: string | undefined;
+        if (i.save === true) {
+          const name = `Questionnaire answers ${today}.xlsx`;
+          const head = ["#", "Question", "Answer", "From", "State"];
+          const file = new File([xlsx([{ name: "Answers", cols: head.map((t, k) => ({ title: t, width: [6, 50, 60, 40, 14][k] })), rows: rows.map(r => [r.n, r.q, r.answer?.en ?? r.ask?.en ?? "", r.from?.en ?? "", r.state]) }], { title: name }) as BlobPart], name, { type: MIME_XLSX });
+          const path = x.svc ? (await x.svc.saveFile(file)).path : undefined;
+          x.files.set(name, file);
+          apply(w2 => audit("agent", L("Answered a questionnaire", "回答了问卷"), same(name))(addDoc({ id: `doc-q-${seq++}`, name, kind: "xlsx", size: file.size, by: "agent", at: nowIso(), tag: B("Questionnaire", "问卷"), path })(w2)));
+          made.files.push(name); saved = name;
+        }
+        mark();
+        const n = (k: string) => rows.filter(r => r.state === k).length;
+        return { answered: n("answered"), to_confirm: n("confirm"), open: n("open"), withheld: n("withheld"),
+          answers: rows.map(r => ({ n: r.n, question: r.q, state: r.state, ...(r.answer ? { answer: r.answer.en } : {}), ...(r.from ? { from: r.from.en } : {}), ...(r.ask ? { ask_the_person: r.ask.en } : {}) })),
+          ...(saved ? { saved_to_documents: saved } : {}),
+          note: "Give the answered ones as they are, ask the person the open ones in one message, and say plainly what was withheld and why." };
+      },
+    },
+    {
+      name: "value_report",
+      description: "What Placetta has delivered for the business, store by store and in all: approvals and how fast against other businesses, filings, renewals done and coming, agency notices handled and fines avoided, and hours saved with how they're counted. Pass store_id for one store. With save: true it's saved to Documents as a Word file to send an owner, a franchisor or a lender.",
+      inputSchema: { type: "object", properties: { store_id: { type: "string" }, save: { type: "boolean" } }, required: [] },
+      async execute(i) {
+        const w = get(), today = daysFromNow(0), sid = str(i.store_id, 80);
+        if (sid && !(w.stores ?? []).some(st => st.id === sid)) throw new Error(`No store "${sid}". The stores are: ${(w.stores ?? []).map(st => `${st.id} (${st.name.en})`).join(", ") || "none yet"}.`);
+        const all = valueReport(valueInputOf(w, x.svc ? x.svc.filings() as never : null, []), today);
+        const r = sid ? { ...all, stores: all.stores.filter(st => st.id === sid) } : all;
+        const lines = (v: ValueLine) => headline(v).map(b => b.en);
+        // one store's report leads with that store; the business's own lines are the whole business's
+        const top: ValueLine = sid ? r.stores[0] : r.brand, who = sid ? r.stores[0].name.en : r.business.en || "the business";
+        let saved: string | undefined;
+        if (i.save === true) {
+          const name = sid ? `What Placetta delivered for ${who} ${today}.docx` : `What Placetta delivered ${today}.docx`;
+          const body = [`As of ${today}.`, "", ...lines(top), "", ...(sid ? [] : r.stores.flatMap(st => [st.name.en, ...lines(st), ""])),
+            `Hours saved are counted as: ${top.hours.formula.en}`].join("\n");
+          const file = new File([await docx(`What Placetta delivered for ${who}`, body)], name, { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+          const path = x.svc ? (await x.svc.saveFile(file)).path : undefined;
+          x.files.set(name, file);
+          apply(w2 => audit("agent", L("Wrote what Placetta delivered", "整理了快哉完成的工作"), same(name))(addDoc({ id: `doc-v-${seq++}`, name, kind: "docx", size: file.size, by: "agent", at: nowIso(), tag: B("Report", "报告"), path })(w2)));
+          made.files.push(name); saved = name;
+        }
+        mark();
+        return { as_of: today, empty: r.empty, ...(sid ? { store: who } : {}), overall: lines(top), hours_counted_as: top.hours.formula.en,
+          ...(sid ? {} : { stores: r.stores.map(st => ({ store: st.name.en, stage: st.stage, lines: lines(st) })) }), ...(saved ? { saved_to_documents: saved } : {}),
+          ...(r.empty ? { note: "Nothing has been filed or approved yet, so there's nothing to report: say so in one line." } : {}) };
+      },
+    },
+    {
+      name: "share_status_link",
+      description: "Get a status link ready for one store: a page that shows a landlord, an insurer, a lender or an inspector that its licenses are in order (each one's name, agency, expiry and how it was verified; license numbers and documents only when the person asks for them), open for 30, 90 or 365 days. Only an owner shares, so this puts up one approval with exactly what the page will show; once approved in the app, the link and its QR code are made and handed to the owner. Say who it's for in label.",
+      inputSchema: { type: "object", properties: {
+        store_id: { type: "string" }, label: { type: "string", description: "Who it's for, e.g. 'Landlord, 136-20 Roosevelt'" },
+        days: { type: "integer", enum: [30, 90, 365], description: "How long it stays open (90 when not said)" },
+        numbers: { type: "boolean", description: "Show license numbers; only when the person asked" }, documents: { type: "boolean", description: "Let them open the documents; only when the person asked" },
+      }, required: ["store_id"] },
+      execute(i) {
+        const w = get(), sid = str(i.store_id, 80), st = (w.stores ?? []).find(z => z.id === sid);
+        if (!st) throw new Error(`No store "${sid}". The stores are: ${(w.stores ?? []).map(z => `${z.id} (${z.name.en})`).join(", ") || "none yet"}.`);
+        const days = [30, 90, 365].includes(Number(i.days)) ? Number(i.days) : 90;
+        const label = str(i.label, 80) || `Status of ${st.name.en}`;
+        const show: TrustShow = { ...SHOW_DEFAULT, numbers: i.numbers === true, docs: i.documents === true };
+        const snap = trustSnapshot(w, st.id, daysFromNow(0));
+        if (!snap?.rows.length) throw new Error(`${st.name.en} has no licenses on record yet, so a status page would be empty. Check its licenses first (check_stores).`);
+        const change: Change = { op: "share_status", store: st.id, label, days, show };
+        const twin = pendingChange(c => c.op === "share_status" && c.store === st.id && c.label === label);
+        let id = twin?.id;
+        if (!id) {
+          id = freshId(get(), "ap-share");
+          const shows = [B("each license's name", "每项执照名称"), B("its agency", "签发机构"), B("its expiry", "有效期"), B("how it was verified", "核实方式"), ...(show.numbers ? [B("license numbers", "执照编号")] : []), ...(show.docs ? [B("the documents", "文件")] : [])];
+          const ap = { id, kind: "change" as const, change, title: L(`Share ${st.name.en}'s license status with ${label.replace(/^Status of .*/, "a link")}`, `与${label}共享${st.name.zh}的执照状态`),
+            action: L("Make the link", "生成链接"),
+            does: [L(`Make a page with ${snap.rows.length} license${snap.rows.length === 1 ? "" : "s"}: ${shows.map(b => b.en).join(", ")}`, `生成包含 ${snap.rows.length} 项执照的页面：${shows.map(b => b.zh).join("、")}`),
+              L(`Open for ${days} days, then it stops working`, `${days} 天内有效，之后失效`), L("Show you the link and its QR code to send; you can stop it any time in Store tools", "向您显示链接和二维码；可随时在门店工具中停用")] };
+          apply(w2 => audit("agent", L("Got a status link ready", "准备了状态链接"), st.name, same(label))(addApproval(ap)(w2)));
+        }
+        made.approvals.push(id); mark();
+        return { approval_id: id, store: st.name.en, label, days, shows: { license_numbers: show.numbers, documents: show.docs },
+          note: "One approval in the app makes the link; only an owner can approve it. Say what the page shows and for how long. You won't see the link itself: the owner gets it when they approve." };
+      },
+    },
+    {
+      name: "share_with_headquarters",
+      description: "Get sharing every store's status with a brand's or franchisor's headquarters ready, by the email they sign in with: they see each store's stage, the licenses current, due soon or overdue, and the applications pending, never documents, logins, chats or staff, and get a one-page summary each Monday. Only an owner shares, so this puts up one approval.",
+      inputSchema: { type: "object", properties: { email: { type: "string" }, brand: { type: "string" } }, required: ["email"] },
+      execute(i) {
+        const email = str(i.email, 200).toLowerCase(), brand = str(i.brand, 120);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error(`"${email}" isn't an email address. Ask the person for headquarters' email.`);
+        const w = get(), n = (w.stores ?? []).length;
+        if (!n) throw new Error("There are no stores to share yet.");
+        const change: Change = { op: "share_hq", email, ...(brand ? { brand } : {}) };
+        const twin = pendingChange(c => c.op === "share_hq" && c.email === email);
+        let id = twin?.id;
+        if (!id) {
+          id = freshId(get(), "ap-hq");
+          const ap = { id, kind: "change" as const, change, title: L(`Share your ${n} store${n === 1 ? "" : "s"} with ${email}`, `与 ${email} 共享您的 ${n} 家门店`), action: L("Share", "共享"),
+            does: [L(`${email}${brand ? ` (${brand})` : ""} sees each store's stage, licenses current, due soon or overdue, and applications pending`, `${email}${brand ? `（${brand}）` : ""}可以看到每家门店的阶段、有效执照、即将到期或逾期事项及办理中的申请`),
+              L("Never your documents, logins, chats or staff", "看不到您的文件、登录信息、对话或员工信息"), L("You can stop sharing any time in Settings", "可随时在设置中停止共享")] };
+          apply(w2 => audit("agent", L("Got sharing with headquarters ready", "准备了与总部共享"), same(email))(addApproval(ap)(w2)));
+        }
+        made.approvals.push(id); mark();
+        return { approval_id: id, email, stores: n, note: "One approval in the app shares it; only an owner can approve it. Say what headquarters will and won't see." };
       },
     },
     {

@@ -6,7 +6,7 @@ import { AUTOPILOT_AUTHORIZES, AUTOPILOT_MONTHS, AUTOPILOT_STATEMENT, autopilotP
 import { device, recordFileName, recordText, sha256Text, stamp, type SigningTrail } from "./signingRecord";
 import { saveFile } from "./files";
 import { formById } from "./forms/registry";
-import { LEGAL, UPDATED } from "./legal";
+import { LEGAL, UPDATED } from "./legal.ts";
 import { nowIso } from "./time";
 import { Guard } from "./SafeBoundary";
 import { SetSheet } from "./SetUI";

@@ -182,12 +182,17 @@ const PLAIN_SMS_MAY = new Set([
   "find_documents", "fill_document", "draft_sheet", "read_records",
   // plans new locations and puts up one card; the stores open only when an owner approves it in the app
   "replicate_store",
+  // the store tools (src/storeAgent.ts): planning, checking and reporting read; a saved document stays in Documents;
+  // the two that share put up one card for an owner in the app. What add or plan would change isn't kept from here.
+  "plan_stores", "check_stores", "store_checks", "where_we_stand", "answer_questionnaire", "value_report", "share_status_link", "share_with_headquarters",
 ]);
 /** Tools plain SMS may use whose side effects don't stick there (guardPatch drops them): what the model must know so
  *  it doesn't say otherwise. */
 const PLAIN_SMS_PARTIAL: Record<string, string> = {
   review_documents: "From a plain text message the renewal reminders above weren't saved, so don't say you added any; they can add them in the Placetta app.",
   draft_document: "From a plain text message the document is saved in Documents but not attached to an application or a job.",
+  plan_stores: "From a plain text message nothing is added to Stores or Dates, so don't say it was; the plan stands, and they can add the stores in the Placetta app.",
+  check_stores: "From a plain text message no renewal or date is added to the plan, so don't say it was; they can ask for that in the Placetta app.",
 };
 /** The note a tool's result gets for this channel, if any. */
 export function channelNote(o: { channel?: Channel; plainSms?: boolean }, tool: string): string | null {

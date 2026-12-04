@@ -3,7 +3,7 @@ import { useApp } from "./ctx";
 import { B, type Bi } from "./bi";
 import { I } from "./ui";
 import { AgentBot } from "./Bot";
-import { isFirstRun } from "./firstRun";
+import { isFirstRun } from "./firstRun.ts";
 
 /* The first minute: three cards, one idea each, a picture of the real thing on each. Anyone gets it, with no AI
    experience at all: say what you need, she does the work, you tap Approve. Shown once; Help, Take the tour, shows it

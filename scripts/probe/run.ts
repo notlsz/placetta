@@ -16,7 +16,8 @@
    workspace's filings, no sign-in, a viewer approving, a member flipping synthetic off, an out-of-state LLC and a
    county line.
    And the owner's own form (--no-documents leaves it out; --only fill-own-form runs it alone): an IRS SS-4 uploaded to
-   Documents and filled by Odelia on the production model, each value checked in its box.
+   Documents and filled by Odelia on the production model, each value checked in its box. And the store tools
+   (--only store-tools): the stores checked against their cities and a status link got ready, on the production model.
    Everything it made is deleted at the end (and anything left by a run that died, at the start).
 
    Env: SUPABASE_ACCESS_TOKEN (the management token the deploy uses: the probe's own reads and writes go through the
@@ -584,6 +585,53 @@ async function ownForm(): Promise<Result> {
   return r;
 }
 
+/* ------------------------------------------------------------------ the store tools, on the production model */
+
+/** Odelia does the store tools herself (Dec 4: src/storeAgent.ts). A two-store workspace whose Flushing food service
+ *  permit expired ten days ago by its renewal date; asked the way a tap in Store tools asks, she checks the stores
+ *  (check_stores), says what expired, and adds nothing she wasn't asked to; asked for a status link, one card waits
+ *  for an owner and no link is made. Nothing leaves the workspace; it is deleted with the rest. */
+async function storeTools(): Promise<Result> {
+  const r: Result = { id: "store-tools", kind: "document", checks: [], ms: 0 }, t0 = Date.now(), ok = recorder(r);
+  try {
+    const owner = await person("stores");
+    const ws = await workspace(owner, "Probe Stores Tea");
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+    const store = (id: string, name: string, address: string, apps: string[]) => ({ id, name: { en: name, zh: name }, address, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps });
+    const app = (id: string, official: string, status: string, name: string, agency: string) => ({ id, official, status, name: { en: name, zh: name }, agency: { en: agency, zh: agency }, level: "city", fees: [], est: { en: "", zh: "" }, source: { label: "", url: "" }, fields: [], checklist: [] });
+    const seed = normalizeState("Probe Stores Tea", {
+      business: { en: "Probe Stores Tea LLC", zh: "Probe Stores Tea LLC" }, goal: { en: "Run our milk tea shops in Flushing and Houston", zh: "经营法拉盛和休斯敦的奶茶店" },
+      stores: [store("st-fl", "Flushing", "136-20 Roosevelt Ave, Flushing, NY 11354", ["ein", "fse"]), store("st-hou", "Houston", "5000 Westheimer Rd, Houston, TX 77056", [])],
+      apps: [app("ein", "irs-ss4", "approved", "Employer Identification Number", "IRS"), app("fse", "nyc-fse", "approved", "Food Service Establishment Permit", "NYC Department of Health and Mental Hygiene")],
+      deadlines: [{ id: "dl-fse", date: day(-10), kind: "renewal", app: "fse", title: { en: "Renew the Food Service Establishment Permit", zh: "续期食品服务场所许可证" } }],
+    } as Partial<Workspace>);
+    await sql(`update public.workspaces set state = ${lit(JSON.stringify(seed))}::jsonb where id = ${lit(ws)}`);
+    const tools = async (run?: string) => {
+      const rec = await one<{ trace: { k: string; n: string }[] | null }>(`select trace from public.agent_runs where id = ${lit(run ?? "")}`);
+      return (rec?.trace ?? []).filter((t) => t.k !== "model").map((t) => t.n);
+    };
+    const res = await ask(owner, ws, "Check every store we run against what its city requires, and tell me only what needs me.");
+    r.run = res.run?.id; r.reply = replyText(res.run).slice(0, 600); r.cost = Number(res.run?.cost_usd ?? 0);
+    if (!ok("the check finished", res.run?.status === "done", res.error ?? res.run?.error ?? res.run?.status)) return r;
+    const used = await tools(res.run?.id);
+    ok("she checked the stores with check_stores", used.includes("check_stores"), used);
+    ok("her answer names the expired food service permit", /food service/i.test(replyText(res.run)) && /expired|lapsed|ran out|out of date/i.test(replyText(res.run)), replyText(res.run).slice(0, 600));
+    const w1 = await load(ws);
+    ok("nothing was added that she wasn't asked for", !w1.apps.some((a) => a.id.startsWith("rn-")), w1.apps.map((a) => a.id));
+    const link = await ask(owner, ws, "Get a status link ready for Flushing to show our landlord our licenses are in order.");
+    r.cost = (r.cost ?? 0) + Number(link.run?.cost_usd ?? 0);
+    if (!ok("the link request finished", link.run?.status === "done", link.error ?? link.run?.error ?? link.run?.status)) return r;
+    const w2 = await load(ws), card = w2.approvals.find((a) => a.change?.op === "share_status");
+    ok("one card waits for an owner to make the link", !!card && card.change?.op === "share_status" && card.change.store === "st-fl", { card: card?.change, used: await tools(link.run?.id), reply: replyText(link.run).slice(0, 300) });
+    const links = await one<{ n: number }>(`select count(*)::int as n from public.trust_links where workspace_id = ${lit(ws)}`);
+    ok("no link exists until an owner approves it", (links?.n ?? 0) === 0, links);
+  } catch (e) {
+    ok("no crash", false, String((e as Error)?.stack ?? e).slice(0, 400));
+  }
+  r.ms = Date.now() - t0;
+  return r;
+}
+
 async function pool<T, R>(items: T[], n: number, f: (x: T) => Promise<R>) {
   const out: R[] = []; let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await f(items[k]); } }));
@@ -607,6 +655,8 @@ async function main() {
     if (!flag("--no-edges")) results.push(...(await edges()));
     // the owner's own form: every run unless left out, or alone when it's the one asked for (--only fill-own-form)
     if (!flag("--no-documents") && (!only || only.includes("fill-own-form"))) { await breathe(); const d = await ownForm(); results.push(d); console.log(line(d)); }
+    // the store tools, done by Odelia: every run unless left out, or alone (--only store-tools)
+    if (!flag("--no-documents") && (!only || only.includes("store-tools"))) { await breathe(); const d = await storeTools(); results.push(d); console.log(line(d)); }
   } finally {
     if (!flag("--keep")) { const c = await cleanup(); console.log(`cleaned up ${c.workspaces} workspaces and ${c.users} accounts`); }
   }

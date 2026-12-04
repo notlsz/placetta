@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { useApp } from "./ctx";
-import { LEGAL } from "./legal";
+import { LEGAL } from "./legal.ts";
 import { fmtDay } from "./time";
 import { I, Modal } from "./ui";
 

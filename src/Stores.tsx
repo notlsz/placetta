@@ -8,7 +8,7 @@ import { openSettings } from "./Settings";
 import { useApp } from "./ctx";
 import { B, type Cert, type Store, type Workspace } from "./model";
 import { countyOf, stateCode, cityName } from "./counties";
-import { FWW_SOURCE, FWW_THRESHOLD, GRADES_SOURCE, readiness, todayLogs, usLocations, valueOf, type Readiness } from "./stores";
+import { FWW_SOURCE, FWW_THRESHOLD, GRADES_SOURCE, readiness, todayLogs, usLocations, valueOf, type Readiness } from "./stores.ts";
 import { daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, inDays, sevOf } from "./time";
 import { basisLine, estimateSay, openingLine, openingPath, type Evidence } from "./smart";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
@@ -571,6 +571,13 @@ export function Stores() {
     else setSheet(k === "copy" ? "replicate" : k === "checks" ? "checks" : k === "share" ? "trust" : "q");
   };
   const back = () => { setReport(false); setBulk(false); setCheck(false); setSheet(null); setTools(true); };
+  // a tool opened from elsewhere: the status link an owner just approved opens on its QR code (src/App.tsx)
+  const [toolStore, setToolStore] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    const on = (e: Event) => { const d = (e as CustomEvent<{ tool: ToolKey; store?: string }>).detail; setToolStore(d?.store); if (d?.tool) pick(d.tool); };
+    addEventListener("placetta:store-tool", on);
+    return () => removeEventListener("placetta:store-tool", on);
+  });
   const stores = ws.stores ?? [];
   const s = stores.find(x => x.id === open);
   const ev = useEvidence();
@@ -592,7 +599,7 @@ export function Stores() {
       {bulk && <BulkPlan onClose={() => setBulk(false)} onBack={back} />}
       {check && <StoresCheckPanel onClose={() => setCheck(false)} onBack={back} />}
       {sheet === "checks" && <ChecksSheet onClose={() => setSheet(null)} onBack={back} />}
-      {sheet === "trust" && <TrustShare onClose={() => setSheet(null)} onBack={back} />}
+      {sheet === "trust" && <TrustShare onClose={() => setSheet(null)} onBack={back} store={toolStore} />}
       {sheet === "q" && <QuestionnaireSheet onClose={() => setSheet(null)} onBack={back} />}
       {sheet === "replicate" && <ReplicateSheet onClose={() => setSheet(null)} onBack={back} />}
       <ReplicaFacts />

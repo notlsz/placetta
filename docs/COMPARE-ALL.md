@@ -811,3 +811,36 @@ read she guessed lines by order and got two wrong; now she is told never to.
 |---|---|---|
 | Before | 9 (fillable PDFs, Word, Excel; flat and locked said, not filled) | 6 (a connected app only) |
 | Now | 9.5 (flat and scanned PDFs too, checked on the page; unnamed boxes read on the live model) | 8.5 (exports read and added up by code; a connected app still needs an owner to connect it) |
+
+### Odelia does the store tools herself (Dec 4, late)
+
+The founder: "make it so odelia can use the store tools herself without the customer needing to touch / make
+everything 9.5".
+
+**How they do it.** In Claude and in ChatGPT's agent, what a person can do on a screen is a tool the agent calls, and
+the screen stays for doing it by hand; reading runs on its own, while what changes something or goes to someone
+outside waits for the person (Claude's permission modes, ChatGPT's agent asking before it sends or buys). Sierra and
+Decagon draw the same line for their agents' actions. Copied as is.
+
+**Now.** Each of the eight tools on Stores is one of Odelia's, on the code the screen runs (src/storeAgent.ts):
+`plan_stores` (new stores from their addresses), `check_stores` (the stores running against what each city requires,
+read from the workspace's own records: current, renewing, expired, being filed, or not on file, never assumed),
+`store_checks`, `where_we_stand` (by country, city or US state), `answer_questionnaire`, `value_report`, and the two that
+share, `share_status_link` and `share_with_headquarters`, which put up one card an owner approves. Tapping a tool in
+Store tools hands it to her with the job in the owner's words; Open, at the row's end, is the screen. Where you stand
+says under each place the one thing it needs, with Hand to Odelia beside it (Review, for an approval, which is the
+owner's own tap). The sample answers each hand-off from the same code, so a visitor sees the real flow.
+
+The lines held: checking and planning are reads (a viewer may ask; no rule about changes stops them), adding stores
+or planning fixes are changes (held under Ask me first, stopped by a Never rule), and an address read from a file is
+never one she shares with on her own. The server's cap on tools per call (64) would have dropped five of them; it is
+now one constant the test reads (96).
+
+| | Store tools | Where you stand |
+|---|---|---|
+| Before | 9 (one list, one sheet, one action; the person did each) | 8.5 (by country and city, the map in the same states) |
+| Now | 9.5 (Odelia does each one; the screen is there to do it by hand; sharing waits for an owner) | 9.5 (country, then each US state with its cities, a state with one city named "San Jose, CA"; under each place the one thing it needs, handed to Odelia or, for an approval, opened where it waits) |
+
+Checked on the production model by the probe's `store-tools` (scripts/probe/run.ts): the stores checked with
+`check_stores`, the expired permit named, nothing added unasked, and a status link waiting on one card with no link made.
+What's left: a state row takes the map to the country, not the state (the map draws countries).
