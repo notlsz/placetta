@@ -844,3 +844,10 @@ now one constant the test reads (96).
 Checked on the production model by the probe's `store-tools` (scripts/probe/run.ts): the stores checked with
 `check_stores`, the expired permit named, nothing added unasked, and a status link waiting on one card with no link made.
 What's left: a state row takes the map to the country, not the state (the map draws countries).
+
+**Records, the same night.** Odelia could add to a connected calendar but not read one. Now she reads it
+(`read_calendar`: Google Calendar or Outlook, the events between two days, with the scopes the connection already
+holds); each event is outside text through the same shield as an email, and one holding instructions aimed at an AI
+is set aside and logged. Records go from 8.5 to 9: exports and the calendar are read and added up by code; payroll
+and vendor payments still come from an export or the books and point-of-sale tools, and no real account has a
+calendar connected yet to read it live.

@@ -43,6 +43,7 @@ const WORDS: Record<string, Bi> = {
   find_official_forms: B("Looked up the official forms", "查找官方表格"),
   plan_markets: B("Planned several markets side by side", "同时规划多个市场"),
   replicate_store: B("Planned new locations like a store", "按现有门店规划新门店"),
+  read_calendar: B("Read the calendar", "读取日历"),
   plan_stores: B("Planned new stores", "规划新门店"),
   check_stores: B("Checked the stores against their cities", "按各城市要求检查门店"),
   store_checks: B("Ran every check on the stores", "运行门店的全部检查"),
@@ -130,7 +131,7 @@ const STATE: Record<string, OrbState> = {
   ask_owner: "composing", draft_message: "composing", draft_document: "composing", send_email: "composing", request_filing_approval: "composing",
   set_plan: "weaving", split_job: "weaving", hand_off: "shaping", skill_save: "weaving", skill_read: "weaving",
   review_documents: "shaping", fill_fields: "shaping", prepare_application: "shaping", fill_document: "shaping", find_documents: "searching", draft_sheet: "composing", read_records: "searching",
-  plan_stores: "searching", check_stores: "searching", store_checks: "searching", where_we_stand: "searching", answer_questionnaire: "composing", value_report: "composing", share_status_link: "composing", share_with_headquarters: "composing",
+  read_calendar: "searching", plan_stores: "searching", check_stores: "searching", store_checks: "searching", where_we_stand: "searching", answer_questionnaire: "composing", value_report: "composing", share_status_link: "composing", share_with_headquarters: "composing",
 };
 
 /** What she gave a tool, in a line: the names and ids it was about, never a body, a note, a prompt or a value. */

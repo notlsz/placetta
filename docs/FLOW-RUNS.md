@@ -78,6 +78,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-04 (founder: "make everything 9.5", records): Odelia reads a connected calendar (`read_calendar`, the
+  integrations function's `calendar_list`, supabase/functions/integrations/calendar.ts). Checked by `deno test
+  supabase/functions/integrations/calendar_test.ts` (Google and Outlook replies read, all-day ends, ranges) and
+  `npm run test:agent` ("read_calendar": a week read, an event with instructions set aside). Limits: no production
+  workspace has a calendar connected, so it hasn't been read live.
 - 2026-12-04 (founder: "make it so odelia can use the store tools herself without the customer needing to touch"):
   the Stores flow's eight tools are Odelia's too (`src/storeAgent.ts`; `plan_stores`, `check_stores`, `store_checks`,
   `where_we_stand`, `answer_questionnaire`, `value_report`, `share_status_link`, `share_with_headquarters`). A tap in

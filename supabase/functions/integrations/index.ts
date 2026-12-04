@@ -62,6 +62,7 @@ import { telegramBot } from "../_shared/telegram_db.ts";
 import { type Call, lastFullMonth, monthsBetween, PosError, type SavedToken, squareSales, squareStaff, type ToastCtx, toastMatches, toastPlace, type ToastPlace, toastSales, toastStaff, toastTokens } from "./pos.ts";
 import { mayRead, READ_REFUSED } from "./access.ts";
 import { cloverPlaces, gbpPlaces, type Place, shopifyPlaces, squarePlaces, xeroProfile } from "./places.ts";
+import { type CalEvent, googleEvents, graphEvents, rangeOf as calendarRange, withWords } from "./calendar.ts";
 import { checkSend, dsAccount, dsSend, dsStatus, SignError } from "./esign.ts";
 import { MCP_ACTIONS, mcpFinish, mcpRemote } from "./mcp.ts";
 import { MCP_OWNER_ACTIONS } from "./mcp_rules.ts";
@@ -807,6 +808,27 @@ const calendarAdd: Action = async (c) => {
     detail: { en: `${date}, ${NAMES[kind].en}`, zh: `${date}，${NAMES[kind].zh}` },
   });
   return ok(link ? { link } : {});
+};
+
+/* Reading the calendar (Dec 4): the events between two days, for Odelia's read_calendar (src/live.ts), with the scopes
+   the connection already holds. What comes back is read by calendar.ts; the titles are outside text, which the agent
+   passes through its shield like an email's. Nothing is written and nothing is logged per event. */
+const calendarList: Action = async (c) => {
+  const range = calendarRange(c.body.from, c.body.to);
+  if (typeof range === "string") throw new HttpError("bad_request", range);
+  const words = optText(c.body.words, "words", 200);
+  const kind = await pickKind(c.ws, c.body.kind, ["gcal", "outlook_cal"], "Connect Google Calendar or Outlook Calendar in Settings.");
+  const conn = await openToRead(c, kind);
+  const start = `${range.from}T00:00:00Z`, end = `${nextDay(range.to)}T00:00:00Z`;
+  let events: CalEvent[];
+  if (kind === "gcal") {
+    const q = `timeMin=${enc(start)}&timeMax=${enc(end)}&singleEvents=true&orderBy=startTime&maxResults=250${words ? `&q=${enc(words)}` : ""}`;
+    events = withWords(googleEvents(await conn.callJson("https://www.googleapis.com/calendar/v3/calendars/primary/events?" + q)), words ?? undefined);
+  } else {
+    const q = `startDateTime=${enc(start)}&endDateTime=${enc(end)}&$top=250&$select=subject,start,end,isAllDay,isCancelled,location&$orderby=start/dateTime`;
+    events = withWords(graphEvents(await conn.callJson(`${GRAPH}/me/calendarView?${q}`, { headers: { Prefer: 'outlook.timezone="UTC"' } })), words ?? undefined);
+  }
+  return ok({ source: NAMES[kind].en, from: range.from, to: range.to, events: events.slice(0, 200), ...(events.length > 200 ? { more: events.length - 200 } : {}) });
 };
 
 // ------------------------------------------------------------------ files
@@ -1715,6 +1737,7 @@ const ACTIONS: Record<string, Action> = {
   disconnect,
   hook_schedule: hookSchedule,
   calendar_add: calendarAdd,
+  calendar_list: calendarList,
   mail_search: mailSearch,
   mail_read: mailRead,
   mail_send: mailSend,

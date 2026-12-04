@@ -159,6 +159,7 @@ function account(o: { filings?: ReturnType<Services["filings"]>; mail?: string }
       if (action === "mail_search") return { messages: [{ id: "m1", kind: "gmail", from: "permits@health.nyc.gov", subject: "Pre-permit inspection", date: "2026-11-02", snippet: "Your inspection is scheduled." }] } as T;
       if (action === "mail_read") { if (body.id !== "m1") throw new Error("That message wasn't found."); return { from: "permits@health.nyc.gov", to: "mei@luckyleaf.com", subject: "Pre-permit inspection", date: "2026-11-02", text: o.mail ?? "Your pre-permit inspection is on 2026-11-20 at 10am.", attachments: [] } as T; }
       if (action === "calendar_add") return { link: "https://calendar.example/e1" } as T;
+      if (action === "calendar_list") return { source: "Google Calendar", from: body.from, to: body.to, events: [{ title: "Health inspection", start: "2026-12-08T15:00Z", end: "2026-12-08T16:00Z", all_day: false, location: "136-20 Roosevelt Ave" }] } as T;
       if (action === "files_search") return { files: [{ id: "drv1", name: "lease.txt", size: 120, modified: "2026-09-01" }] } as T;
       if (action === "files_import") { if (body.file_id !== "drv1") throw new Error("That file wasn't found in the drive."); const path = "ws/drive/lease.txt"; stored.set(path, new Blob(["LEASE. Tenant: Lucky Leaf Tea LLC. Premises: 136-20 Roosevelt Ave, Flushing, NY 11354. Term ends 2031-08-31."])); return { document: { id: "imp1", name: "lease.txt", path, size: 120, mime: "text/plain" } } as T; }
       if (action === "books_income") return { year: body.year, total_income: 512000, currency: "USD" } as T;
@@ -842,6 +843,7 @@ async function toolMatrix() {
         ["read_email", { id: "m1", kind: "gmail" }], bad("read_email", { id: "m1" }),
         ["send_email", { to: "permits@health.nyc.gov", subject: "Status", body: "Could you share the status of our permit?" }], bad("send_email", { to: "nobody", subject: "x", body: "y" }),
         ["add_calendar_event", { title: "Inspection", date: "2026-11-20" }], bad("add_calendar_event", { title: "x", date: "someday" }),
+        ["read_calendar", { from: "2026-12-07", to: "2026-12-13" }], bad("read_calendar", { from: "2026-12-13", to: "2026-12-07" }),
         ["find_files", { query: "lease" }], bad("find_files", {}),
         ["draft_sheet", { title: "Vendor payments", columns: ["Vendor", "Due", "Amount"], rows: [["Tea supplier", "2027-01-15", 1200]] }], bad("draft_sheet", { title: "Empty", columns: [], rows: [] }),
         ["find_documents", { query: "permit" }], bad("find_documents", { query: "zzqx-nothing-by-this-name" }),

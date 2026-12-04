@@ -27,8 +27,8 @@ export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegE
     words: /\b(documents?|files?|uploads?|uploaded|attach\w*|pdfs?|docx|xlsx|excel|word file|lease|certificates?|letters?|scans?|import|spreadsheet|drive|dropbox|folder|fill (it |this |that |them )?(in|out)|forms?|paperwork|templates?|contracts?|invoices?|receipts?|w-?9|records?|calendars?|schedules?|ics|csv|payroll|salar(y|ies)|wages?|paychecks?|vendor payments?|payments? to|expenses?|bank (lines|statements?|transactions?))\b|文件|上传|附件|合同|租约|证书|信函|文档|填写|填表|表格|表单|模板|发票|单据|日历|日程|工资|薪资|付款记录|供应商付款|流水|账单/i,
   },
   mail: {
-    tools: ["search_email", "read_email", "send_email", "add_calendar_event"],
-    about: "search and read email, send an email, add a calendar event",
+    tools: ["search_email", "read_email", "send_email", "add_calendar_event", "read_calendar"],
+    about: "search and read email, send an email, read the calendar, add a calendar event",
     words: /\b(e-?mails?|inbox|mail|gmail|outlook|calendar|meetings?|appointments?)\b|邮件|邮箱|日历|会议|预约/i,
   },
   routines: {
