@@ -10,7 +10,7 @@ import { unzipSync, strFromU8 } from "fflate";
 import { PDFDocument } from "pdf-lib";
 import { SAMPLE } from "../src/model";
 import type { Workspace } from "../src/model";
-import { buildReport, reportName, reportSheets } from "../src/report";
+import { buildReport, reportFigures, reportLede, reportName, reportSheets } from "../src/report";
 import { reportPdf } from "../src/reportPdf";
 import { Paper, PdfFontsUnavailable } from "../src/pdfDoc";
 import { colName, dateSerial, xlsx } from "../src/xlsx";
@@ -104,6 +104,21 @@ for (const lang of ["en", "zh", "both"] as const) {
   const none: Workspace = { ...clone(SAMPLE), apps: [], deadlines: [], stores: [] };
   const t0 = await pdfText(await reportPdf(buildReport(none, TODAY), "en", files));
   ok(t0.pages === 1 && /Nothing renews in the next 90 days/.test(t0.text), "an empty business still gets a clean page");
+}
+
+section("License report: the bare minimum. Nothing ruled, nothing boxed, one progress bar");
+{
+  const css = fs.readFileSync("src/report.css", "utf8"), tsx = fs.readFileSync("src/LicenseReport.tsx", "utf8"), pdf = fs.readFileSync("src/reportPdf.ts", "utf8");
+  ok(!/border(-top|-bottom|-block)?\s*:/.test(css) && !/<hr\b/.test(tsx), "the screen draws no rule and no <hr>: space does the dividing");
+  const rule = (sel: string) => new RegExp(sel.replace(/[.]/g, "\\.") + " \\{([^}]*)\\}").exec(css)?.[1] ?? "";
+  ok([".lr-sum", ".lr-row", ".lr-list", ".lr-lv"].every(k => rule(k) && !/background|box-shadow|border-radius/.test(rule(k))), "the summary, a section and a license have no panel and no card behind them", [".lr-sum", ".lr-row"].map(rule));
+  ok(/className="lr-prog" role="img"/.test(tsx) && /\.lr-prog \{[^}]*height: 12px/.test(css) && /flexGrow: r\.counts\.approved/.test(tsx), "the one drawn thing is the progress bar: approved, filed and to do in proportion, read out to a screen reader");
+  ok(!/p\.rule\(/.test(pdf) && !/fill: (CARD|PANEL)/.test(pdf) && /p\.bar\(bx, p\.y, bw, 8,/.test(pdf), "the PDF is the same paper: no rule, no box behind anything, the same bar");
+  ok(/reportFigures\(r\)/.test(tsx) && /reportFigures\(r\)/.test(pdf), "the screen and the PDF lead with the same four numbers, from one place");
+  const figs = reportFigures(r), lede = reportLede(r);
+  eq(figs.map(f => f.label.en), ["Approved", "Filed", "To do", "Agency fees to pay"], "approved, filed, to do, and the fees left");
+  ok(figs.slice(0, 3).reduce((s, f) => s + Number(f.value), 0) === r.counts.total && /^\$[\d,]+(\.\d\d)?$/.test(figs[3].value), "the three counts add up to every license, and the fee is money", figs.map(f => f.value));
+  ok(lede.every(x => x.en && x.zh && !x.en.includes(figs[3].value)) && lede.some(x => /renew/i.test(x.en)), "the sentence under them says only what they don't: fees an agency hasn't set, and what renews", lede.map(x => x.en));
 }
 
 section("License report: spreadsheet");

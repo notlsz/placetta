@@ -307,10 +307,32 @@ group("the landing keeps its video hero, brand marquee and partners section", ()
   for (const f of ["site/index.html", "site/zh.html"]) {
     const h = read(f);
     check(`${f}: hero video`, h.includes('id="hVid"'));
+    // 2026-12-03 (land13): "Keep the video though. In hero." The keep is the video as the hero's own background,
+    // not the same file moved somewhere else on the page.
+    const hero13 = h.slice(h.indexOf('<section class="hero'), h.indexOf("</section>", h.indexOf('<section class="hero')));
+    check(`${f}: the video is inside the hero`, hero13.includes('id="hVid"'));
     check(`${f}: brand marquee`, h.includes('id="mqt"'));
     check(`${f}: partners section`, h.includes('id="partners"'));
     check(`${f}: the sample plan comes right after the hero`, h.indexOf('id="spCard"') > 0 && h.indexOf('id="spCard"') < h.indexOf('id="crew"'));
   }
+});
+
+// Harvey's page, Abridge's hero and proof (2026-12-03, land13). The founder's rules for it: the video stays in the
+// hero, the ink is Harvey's near-black (a royal blue pass was tried and dropped the same hour), and nothing on the
+// page draws a horizontal rule. The layer is
+// scoped to html.hv; scripts/hero-check.mjs looks for rules in a browser, at a laptop's and a phone's width.
+group("the landing wears the Harvey layer: near-black ink, the proof in equal cells, no rules", () => {
+  const css = read("site/landing.css"), layer = css.slice(css.indexOf("land13 (2026-12-03)"));
+  check("the layer is in the stylesheet", css.includes("land13 (2026-12-03)") && layer.length > 5000);
+  for (const f of ["site/index.html", "site/zh.html"]) {
+    const h = read(f);
+    check(`${f}: carries the hv class`, /<html lang="[^"]+" class="hv">/.test(h));
+    check(`${f}: the proof has its eyebrow`, /<p class="hv-k" data-i18n="nav\.cases">/.test(h));
+  }
+  check("the ink is the warm near-black, with no blue left in the layer", /html\.hv\{[^}]*--ink:#0F0E0D;/.test(layer) && !/#2343D0|royal/i.test(layer.replace("royal blue pass", "")));
+  const drawn = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /border(-top|-bottom)?:1px solid|box-shadow:[^;]*inset 0 0 0 1px|box-shadow:0 1px 0/.test(m[2])).map(m => m[1].trim().slice(0, 60));
+  check("the layer draws no rule of its own", !drawn.length, drawn.join(" | "));
+  check("the proof is four equal cells, the plans three", /#case #tsGrid\{display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/.test(layer) && /#ready \.rd-g\{display:grid!important;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/.test(layer));
 });
 
 // The first screen's one action (2026-12-03, land12): the box is a white field with a dark button on every width, the

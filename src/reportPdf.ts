@@ -1,15 +1,18 @@
 import { B, type Bi } from "./bi";
 import { hex, Paper, type FontFiles, type Rgb } from "./pdfDoc";
-import { LEVEL_WORDS, REPORT_NOTES, reportDay, reportLede, STATUS_SHORT, toneOf, type Report, type ReportLang, type ReportRow, type Tone } from "./report";
+import { LEVEL_WORDS, REPORT_NOTES, reportDay, reportFigures, reportLede, STATUS_SHORT, toneOf, type Report, type ReportLang, type ReportRow, type Tone } from "./report";
 import { LANES } from "./runway";
 
 /* The license report (src/report.ts) as a PDF file: the same paper the screen shows (src/LicenseReport.tsx), drawn
    with real text and links, in English, Chinese, or both. A download, not the browser's print dialog: it works on a
    phone, inside another app's browser, and gives the same pages to everyone. Loaded only when someone asks for it. */
 
-// the paper's palette, as on screen (src/report.css): near-black ink on white, warm greys, soft badges
-const INK = hex("#141413"), INK2 = hex("#5E5D59"), INK3 = hex("#87867F"), LINE = hex("#E8E6DC");
-const TONE: Record<Tone, Rgb> = { ok: hex("#3D5A27"), mv: hex("#2C5282"), need: hex("#9C4221"), td: hex("#87867F") };
+// the paper's palette, as on screen (src/report.css): near-black ink on white, warm greys, soft badges. The bare
+// minimum: nothing on the page is ruled and nothing is boxed. Space divides, and the one drawn thing is the progress bar.
+const INK = hex("#141413"), INK2 = hex("#5E5D59"), INK3 = hex("#87867F");
+const TONE: Record<Tone, Rgb> = { ok: hex("#3D5A27"), mv: hex("#2C5282"), need: hex("#9C4221"), td: hex("#5E5D59") };
+const TONE_BG: Record<Tone, Rgb> = { ok: hex("#E4ECDB"), mv: hex("#DCE7F3"), need: hex("#F7E1D6"), td: hex("#EAE8DF") };
+const SWATCH: Record<Tone, Rgb> = { ok: hex("#3D5A27"), mv: hex("#2C5282"), need: hex("#9C4221"), td: hex("#C9C6B9") };
 
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 
@@ -20,7 +23,7 @@ export async function reportPdf(r: Report, lang: ReportLang, files?: FontFiles):
   const one = (x: Bi | undefined) => two(x).join(" / ");
   const L = (en: string, zh: string) => B(en, zh);
   const title = one(L("License and permit report", "执照与许可报告"));
-  const stats: [number, Bi, Tone | null][] = [[r.counts.total, L("Licenses and permits", "执照与许可"), null], [r.counts.approved, L("Approved", "已批准"), "ok"], [r.counts.moving, L("Filed", "已提交"), "mv"], [r.counts.toDo, L("To do", "待办"), "td"]];
+  const figs = reportFigures(r);
   const levels = (["federal", "state", "county", "city"] as const).map(l => ({ l, rows: r.rows.filter(x => x.level === l && x.status !== "held") })).filter(g => g.rows.length);
   const held = r.rows.filter(x => x.status === "held");
 
@@ -29,12 +32,13 @@ export async function reportPdf(r: Report, lang: ReportLang, files?: FontFiles):
     ...["Location", "门店", "Address", "地址", "As of", "截至", "License", "执照", "Agency fee", "机构费用", "Status", "状态", "On file", "已持有", "Renewals in the next 90 days", "未来 90 天的续期", "Expires", "到期",
       "No expiry on record", "无到期记录", "Renews", "续期", "Renewal:", "续期：", "Confirmation", "确认号", "read", "核对于", "Sets the opening date", "决定开业日期", "answers still needed from you", "还需要您提供 项信息",
       "Not confirmed on an official page yet. Ask", "尚未在官方页面核实，请向 确认。", "Nothing renews in the next 90 days.", "未来 90 天没有需要续期的项目。", "License report", "许可报告", "of these aren't confirmed on an official page yet: each says who to ask.", "其中 项尚未在官方页面核实，各行已注明应向谁确认。"],
-    ...stats.flatMap(s => two(s[1])), ...reportLede(r).flatMap(two), ...REPORT_NOTES.flatMap(two), ...Object.values(LEVEL_WORDS).flatMap(two), ...Object.values(STATUS_SHORT).flatMap(two), ...LANES.flatMap(l => two(l.label)),
+    ...figs.flatMap(f => [f.value, ...two(f.label)]), ...reportLede(r).flatMap(two), ...REPORT_NOTES.flatMap(two), ...Object.values(LEVEL_WORDS).flatMap(two), ...Object.values(STATUS_SHORT).flatMap(two), ...LANES.flatMap(l => two(l.label)),
     ...r.rows.flatMap(x => [...two(x.name), ...two(x.agency), ...two(x.form), ...two(x.fee), ...two(x.renews), x.approved?.confirmation ?? "", x.source?.quote ?? "", x.source?.label ?? "", x.source?.url ? host(x.source.url) : ""]),
     ...r.renewals.flatMap(x => [...two(x.name), ...two(x.holder), ...two(x.agency), ...two(x.next)])];
   const p = await Paper.open({ title: `${one(r.business)}: ${title}`, subject: title, lang: lang === "zh" ? "zh-CN" : "en", text: words.join(" "), files, serif: true });
   const x0 = p.mx, w = p.W - p.mx * 2;
-  const feeW = 92, stW = 112, gap = 18, mainW = w - feeW - stW - gap * 2, feeX = x0 + mainW + gap, stX = feeX + feeW + gap;
+  // a license: its words on the left; where it stands, then the fee, on the right, both ending on the paper's edge
+  const padX = 0, padY = 0, rowGap = 20, sideW = both ? 150 : 124, gap = 20, mainW = w - padX * 2 - sideW - gap, sideX = x0 + w - padX - sideW;
 
   /** Draw a Bi (one or two lines of languages) and return the height used. The second language is quieter. */
   const draw = (x: Bi | undefined, o: { x: number; y: number; w: number; size: number; bold?: boolean; serif?: boolean; color?: Rgb; lh?: number; align?: "left" | "right"; max?: number }): number => {
@@ -52,8 +56,8 @@ export async function reportPdf(r: Report, lang: ReportLang, files?: FontFiles):
     const tw = p.width(t, 19, true, true);
     const zhPart = two(label)[1];
     if (zhPart) p.text(zhPart, { x: x0 + tw + 8, y: p.y + 7, w: 120, size: 10, color: INK2 });
-    if (n !== undefined) p.text(String(n), { x: x0 + tw + 8 + (zhPart ? p.width(zhPart, 10) + 8 : 0), y: p.y + 8, w: 40, size: 9.5, color: INK3 });
-    p.y += 32;
+    if (n !== undefined) p.text(String(n), { x: x0 + tw + 8 + (zhPart ? p.width(zhPart, 10) + 8 : 0), y: p.y + 4.4, w: 40, size: 14, serif: true, color: INK3 });
+    p.y += 36;
   };
 
   // the head
@@ -74,96 +78,90 @@ export async function reportPdf(r: Report, lang: ReportLang, files?: FontFiles):
   }
   p.y = my + 34;
 
-  // the answer in one serif line, then the three counts
-  p.y += draw(B(`${r.counts.approved} of ${r.counts.total} approved.`, `${r.counts.total} 项中已批准 ${r.counts.approved} 项。`), { x: x0, y: p.y, w, size: 24, bold: true, serif: true, color: INK, lh: 29 });
-  p.y += 8;
-  let cx = x0;
-  for (const [n, label, tone] of stats.slice(1)) {
-    const t = one(B(`${n} ${label.en.toLowerCase()}`, `${label.zh} ${n}`));
-    p.dot(cx + 3, p.y + 6.8, 3, tone === "td" ? hex("#C8C6BC") : TONE[tone!]);
-    p.text(t, { x: cx + 11, y: p.y, w: 200, size: 10.5, color: INK2 });
-    cx += 11 + p.width(t, 10.5) + 22;
+  // the answer, bare: the sentence; how far along, as one bar; the four numbers in one serif and one size; then what
+  // the numbers don't say
+  {
+    p.y += draw(B(`${r.counts.approved} of ${r.counts.total} approved`, `${r.counts.total} 项中已批准 ${r.counts.approved} 项`), { x: x0, y: p.y, w, size: 26, bold: true, serif: true, color: INK, lh: 31 });
+    if (r.counts.total > 0) {
+      p.y += 16;
+      const parts: [number, Tone][] = [[r.counts.approved, "ok"], [r.counts.moving, "mv"], [r.counts.toDo, "td"]];
+      const live = parts.filter(([n]) => n > 0), free = w - 3 * (live.length - 1);
+      let bx = x0;
+      for (const [n, tone] of live) { const bw = Math.max(8, free * n / r.counts.total); p.bar(bx, p.y, bw, 8, tone === "td" ? hex("#E4E1D6") : TONE[tone]); bx += bw + 3; }
+      p.y += 8;
+    }
+    p.y += 24;
+    const colW = w / figs.length, labelH = Math.max(...figs.map(f => tall(f.label, { w: colW - 20, size: 9.5, lh: 13 })));
+    figs.forEach((f, i) => {
+      const fx = x0 + colW * i;
+      p.text(f.value, { x: fx, y: p.y, w: colW - 8, size: 30, bold: true, serif: true, color: INK, lh: 32, max: 1 });
+      if (f.tone) p.box(fx, p.y + 38 + 3.2, 6.5, 6.5, 2, { fill: SWATCH[f.tone] });
+      draw(f.label, { x: fx + (f.tone ? 11 : 0), y: p.y + 38, w: colW - 20, size: 9.5, color: INK2, lh: 13 });
+    });
+    p.y += 38 + labelH + 20;
+    for (const x of reportLede(r)) p.y += draw(x, { x: x0, y: p.y, w, size: 10.5, color: INK2, lh: 15.5 });
   }
-  p.y += 26;
-  if (r.counts.total > 0) {
-    const parts: [number, Tone][] = [[r.counts.approved, "ok"], [r.counts.moving, "mv"], [r.counts.toDo, "td"]];
-    const live = parts.filter(([n]) => n > 0), free = w - 3 * (live.length - 1);
-    let bx = x0;
-    for (const [n, tone] of live) { const bw = Math.max(6, free * n / r.counts.total); p.bar(bx, p.y, bw, 3.5, tone === "td" ? hex("#E3E1D7") : TONE[tone]); bx += bw + 3; }
-    p.y += 18;
-  }
-  for (const s of reportLede(r)) p.y += draw(s, { x: x0, y: p.y, w, size: 12, color: INK2, lh: 17.5 });
 
-  // one row a license: what it is and who issues it, the fee, where it stands
+  /** A status badge, its right edge on `right`. Returns its height. */
+  const chip = (label: Bi, tone: Tone, right: number, y: number): number => {
+    const t = two(label).join("  "), tw = p.width(t, 8.8, true), cw = tw + 16, ch = 16;
+    p.box(right - cw, y, cw, ch, 8, { fill: TONE_BG[tone] });
+    p.text(t, { x: right - cw + 8, y: y + 3.1, w: tw + 2, size: 8.8, bold: true, color: TONE[tone], lh: 11, max: 1 });
+    return ch;
+  };
+  /** One license: a name, who, a quiet note; on the right a badge and a line under it. Drawn whole, or on the next page. */
+  const card = (c: { name: Bi; sub?: Bi; note?: Bi; warn?: boolean; link?: string; chip: [Bi, Tone]; side?: Bi | string; strong?: boolean }) => {
+    const sideH = (x: Bi | string | undefined) => !x ? 0 : typeof x === "string" ? p.height(x, { w: sideW, size: 9.5, lh: 13.5 }) : tall(x, { w: sideW, size: 9.5, lh: 13.5 });
+    const mainH = tall(c.name, { w: mainW, size: 11, bold: true, lh: 15 }) + (c.sub ? 2 + tall(c.sub, { w: mainW, size: 9.5, lh: 13.5 }) : 0) + (c.note ? 3 + tall(c.note, { w: mainW, size: 9, lh: 13 }) : 0);
+    const h = Math.max(mainH, 16 + (c.side ? 6 + sideH(c.side) : 0)) + padY * 2;
+    p.need(h);
+    const top = p.y;
+    let y = top + padY;
+    y += draw(c.name, { x: x0 + padX, y, w: mainW, size: 11, bold: true, color: INK, lh: 15 });
+    if (c.sub) {
+      y += 2;
+      const ah = tall(c.sub, { w: mainW, size: 9.5, lh: 13.5 });
+      draw(c.sub, { x: x0 + padX, y, w: mainW, size: 9.5, color: INK2, lh: 13.5 });
+      if (c.link) p.link(x0 + padX, y, mainW, ah, c.link);
+      y += ah;
+    }
+    if (c.note) draw(c.note, { x: x0 + padX, y: y + 3, w: mainW, size: 9, color: c.warn ? TONE.need : INK3, lh: 13 });
+    const ch = chip(c.chip[0], c.chip[1], x0 + w - padX, top + padY - 1);
+    if (typeof c.side === "string") p.text(c.side, { x: sideX, y: top + padY - 1 + ch + 6, w: sideW, size: 9.5, bold: c.strong, color: c.strong ? INK : INK2, lh: 13.5, align: "right" });
+    else if (c.side) draw(c.side, { x: sideX, y: top + padY - 1 + ch + 6, w: sideW, size: 9.5, color: INK2, lh: 13.5, align: "right" });
+    p.y = top + h + rowGap;
+  };
+
+  // one license: what it is and who issues it, where it stands, the fee
   const row = (x: ReportRow) => {
     const note: Bi | undefined = x.missing.length ? B(`${x.missing.length} answer${x.missing.length === 1 ? "" : "s"} needed from you`, `还需要您提供 ${x.missing.length} 项信息`)
       : x.proof === "open" ? B(`Not yet confirmed on an official page. Ask ${x.agency.en}.`, `尚未在官方页面核实，请向${x.agency.zh || x.agency.en}确认。`)
       : x.critical && x.status !== "approved" ? B("Sets the opening date", "决定开业日期")
       : x.nextRenewal ? B(`Renews ${reportDay(x.nextRenewal, "en")}`, `${reportDay(x.nextRenewal, "zh")}续期`)
       : x.approved?.confirmation ? B(`Confirmation ${x.approved.confirmation}`, `确认号 ${x.approved.confirmation}`) : undefined;
-    const warn = x.missing.length > 0 || x.proof === "open";
-    const src = x.source?.url;
-    const h = Math.max(tall(x.name, { w: mainW, size: 11, bold: true, lh: 15 }) + 2 + tall(x.agency, { w: mainW, size: 9.5, lh: 13.5 }) + (note ? tall(note, { w: mainW, size: 9, lh: 13 }) : 0),
-      tall(x.fee, { w: feeW, size: 10.5, lh: 15 }), tall(STATUS_SHORT[x.status], { w: stW - 12, size: 10.5, lh: 15 }));
-    p.need(h + 18);
-    const top = p.y;
-    let y = top;
-    y += draw(x.name, { x: x0, y, w: mainW, size: 11, bold: true, color: INK, lh: 15 }) + 2;
-    const ah = tall(x.agency, { w: mainW, size: 9.5, lh: 13.5 });
-    draw(x.agency, { x: x0, y, w: mainW, size: 9.5, color: INK2, lh: 13.5 });
-    if (src) p.link(x0, y, mainW, ah, src);
-    y += ah;
-    if (note) draw(note, { x: x0, y, w: mainW, size: 9, color: warn ? TONE.need : INK3, lh: 13 });
-    draw(x.fee, { x: feeX, y: top + 0.3, w: feeW, size: 10.5, color: INK, lh: 15, align: "right" });
-    const tone = toneOf(x.status);
-    p.dot(stX + 3, top + 7.2, 3, tone === "td" ? hex("#C8C6BC") : TONE[tone]);
-    draw(STATUS_SHORT[x.status], { x: stX + 12, y: top + 0.3, w: stW - 12, size: 10.5, color: INK, lh: 15 });
-    p.y = top + h + 18;
+    card({ name: x.name, sub: x.agency, note, warn: x.missing.length > 0 || x.proof === "open", link: x.source?.url, chip: [STATUS_SHORT[x.status], toneOf(x.status)], side: x.fee });
   };
   levels.forEach(g => {
     section(LEVEL_WORDS[g.l], g.rows.length, both ? 150 : 110);
-    p.rule(x0, p.y - 8, w, LINE, 0.6); p.y += 10;
     g.rows.forEach(row);
-    p.y -= 18;
+    p.y -= rowGap;
   });
 
   if (held.length) {
     section(L("On file", "已持有"), held.length);
-    for (const x of held) {
-      const exp: Bi = x.expires ? B(`Expires ${reportDay(x.expires, "en")}`, `到期 ${reportDay(x.expires, "zh")}`) : L("No expiry on record", "无到期记录");
-      const h = Math.max(tall(x.name, { w: mainW * 0.55, size: 10.5, bold: true, lh: 14.5 }), tall(x.agency, { w: mainW * 0.45 + feeW, size: 9.5, lh: 14.5 }), tall(exp, { w: stW, size: 9.5, lh: 14.5 }));
-      p.need(h + 4);
-      draw(x.name, { x: x0, y: p.y, w: mainW * 0.55 - 10, size: 10.5, bold: true, color: INK, lh: 14.5 });
-      draw(x.agency, { x: x0 + mainW * 0.55, y: p.y + 0.6, w: mainW * 0.45 + feeW, size: 9.5, color: INK2, lh: 14.5 });
-      draw(exp, { x: stX, y: p.y + 0.6, w: stW, size: 9.5, color: INK2, lh: 14.5 });
-      p.y += h + 11;
-    }
-    p.y -= 11;
+    for (const x of held) card({ name: x.name, sub: x.agency, chip: [STATUS_SHORT.held, "ok"], side: x.expires ? B(`Expires ${reportDay(x.expires, "en")}`, `到期 ${reportDay(x.expires, "zh")}`) : L("No expiry on record", "无到期记录") });
+    p.y -= rowGap;
   }
 
   section(L("Renewals in the next 90 days", "未来 90 天的续期"), r.renewals.length);
-  if (!r.renewals.length) p.y += draw(L("Nothing renews in the next 90 days.", "未来 90 天没有需要续期的项目。"), { x: x0, y: p.y, w, size: 10, color: INK2 });
-  else {
-    const dW = both ? 150 : 96;
-    for (const ln of LANES) {
-      const items = r.renewals.filter(x => x.lane === ln.lane);
-      if (!items.length) continue;
-      p.need(40);
-      p.y += draw(ln.label, { x: x0, y: p.y, w, size: 8.5, bold: true, color: ln.lane === "lapsed" || ln.lane === 30 ? TONE.need : INK3 }) + 5;
-      for (const x of items) {
-        const who: Bi | undefined = x.holder || x.agency ? B([x.holder?.en, x.agency?.en].filter(Boolean).join(", "), [x.holder?.zh || x.holder?.en, x.agency?.zh || x.agency?.en].filter(Boolean).join("，")) : undefined;
-        const bw = w - dW - gap;
-        const h = tall(x.name, { w: bw, size: 10.5, bold: true, lh: 14.5 }) + (who ? tall(who, { w: bw, size: 9, lh: 13 }) : 0) + tall(x.next, { w: bw, size: 9, lh: 13 });
-        p.need(h + 4);
-        p.text(reportDay(x.date, lang), { x: x0, y: p.y + 0.4, w: dW, size: 10, bold: true, color: INK, lh: 14.5 });
-        let y = p.y;
-        y += draw(x.name, { x: x0 + dW + gap, y, w: bw, size: 10.5, bold: true, color: INK, lh: 14.5 });
-        if (who) y += draw(who, { x: x0 + dW + gap, y, w: bw, size: 9, color: INK3, lh: 13 });
-        draw(x.next, { x: x0 + dW + gap, y, w: bw, size: 9, color: INK2, lh: 13 });
-        p.y += h + 11;
-      }
-      p.y += 3;
+  if (!r.renewals.length) {
+    p.y += draw(L("Nothing renews in the next 90 days.", "未来 90 天没有需要续期的项目。"), { x: x0, y: p.y, w, size: 10, color: INK2, lh: 14 });
+  } else {
+    for (const ln of LANES) for (const x of r.renewals.filter(i => i.lane === ln.lane)) {
+      const who: Bi | undefined = x.holder || x.agency ? B([x.holder?.en, x.agency?.en].filter(Boolean).join(", "), [x.holder?.zh || x.holder?.en, x.agency?.zh || x.agency?.en].filter(Boolean).join("，")) : undefined;
+      card({ name: x.name, sub: who, note: x.next, chip: [ln.label, ln.lane === "lapsed" || ln.lane === 30 ? "need" : "td"], side: reportDay(x.date, lang), strong: true });
     }
+    p.y -= rowGap;
   }
 
   // the small print

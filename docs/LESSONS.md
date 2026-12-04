@@ -1643,6 +1643,65 @@ measured. The page's one action is the highest-contrast thing on its screen. A l
 phone, not cards. `scripts/hero-check.mjs` now fails on an off-centre line, on a box that isn't a white field with a
 dark 44px button, and still on anything under the header.
 
+## 2026-12-03: The license report had the right palette and still looked like a spreadsheet
+
+**What happened.** The report already had Anthropic's ivory, ink and serif. The founder: "make license report ui look
+exceptional like anthropic and openai, ours look shit. No horizontal line." Looking at it as a reader, not as its
+author: a hairline under the bar and under every heading; a summary that was one sentence over a 4px line; three
+columns with 400px of nothing between a license's name and where it stands; a status that was an 8px dot; three
+sections on three different grids, so no edge lined up down the page; and on a phone, four rows of controls before
+the paper began, with one license running into the next.
+
+**Why.** A palette is not a design. Colour and a typeface were copied; what those two houses do with them was not:
+one idea a block, each block set apart by space or a quiet fill and never by a rule, a number shown large when it is
+the answer, one grid from the top of the page to the bottom.
+
+**The first redo was wrong too.** I took the lines out and put boxes in: a filled panel behind the summary and a
+white card behind each of sixteen licenses, and I deleted the progress bar because it was "a horizontal line". He
+answered before it shipped: "add a progression bar", "stop using too many bentos, only bare minimum". Removing one
+kind of chrome and adding another is not minimal, and a chart is not a rule.
+
+**What it is now.** The bare minimum. Nothing is ruled and nothing is boxed, on screen, in the PDF or in print. The
+answer is the sentence, one progress bar (approved, filed, to do, in proportion), four numbers in the same serif at
+the same size (approved, filed, to do, fees left), and one sentence for what the numbers don't say. A license is its
+words on the left; its status as a badge and the fee under it on the right, both ending on the paper's edge. Licenses
+sit further apart than the lines of one license, and that distance is all that divides them. On file and renewals use
+the same row, so every edge lines up down the page. On a phone the bar of controls is two lines and the two downloads
+sit at the thumb. The PDF is drawn to the same design from the same four numbers (`reportFigures`).
+
+**Rules.**
+- No horizontal rule on a document: not under a heading, not between rows, not under a bar of controls. `npm run
+  test:crash` reads every element of the open report for a top or bottom border and fails on one.
+- No box either. When a line comes out, space goes in, not a panel or a card. A document gets a fill behind something
+  only when the founder asks for one. The same check fails when the summary or a license has a background.
+- A progress bar is a chart, not a rule. "No lines" never deletes the thing that shows how far along it is.
+- When copying a look, copy what it does (one idea a block, the answer large, one grid, almost nothing drawn), not
+  only its colours.
+- A status is a badge a reader can find from across the page, never a dot beside grey words.
+- Every section of one document sits on one grid. A new kind of row uses the row that is there.
+- Screen, PDF and print are one design. A number shown in two of them comes from one function.
+## 2026-12-04: asked for Harvey's page, I moved the video out of the hero and built for half an hour before showing a screen
+
+**What happened.** The founder asked for the landing page to look like harvey.ai, with abridge.com's proof section.
+I rebuilt it on Harvey's layout and moved the opening video out of the hero, onto the panel behind the product. His
+next message: "Keep the video though. In hero." He also wrote "instead of black use royal blue"; I repainted the whole
+page, and ten minutes later: "forget the blue color". And: "No horizontal line on landing page", after I had joined
+the cells with hairlines the way both of those sites do.
+
+**Why.** The keep was already written (2026-12-03: the hero video stays), and I read it as "the file is still on the
+page"; the test agreed, because it only looked for the element's id anywhere in the document. I had also sent him
+nothing to look at: three rounds of his direction were about a page he had not seen, and I applied a colour to every
+section before one screen of it had been shown.
+
+**Rules.**
+- A keep stays where it is and does what it did. The hero video is the hero's background: `npm run test:seo` now
+  looks for it inside the hero section, not anywhere on the page.
+- On a redesign, send the first screen at a laptop's and a phone's width as soon as it stands, before building the
+  rest. A change of the page's main colour is one screen first, then the page.
+- The landing draws no horizontal rule: no hairline above or below a block, no joined cells, no thin bar. Parts are
+  set apart by space and a tint. `npm run test:hero` scans both pages for one, with the phone menu and two questions
+  open, and `test:seo` fails if the land13 layer writes one.
+
 ## 2026-12-03: the check before sales start (three things nobody had looked at since they changed)
 
 **What was wrong.**
