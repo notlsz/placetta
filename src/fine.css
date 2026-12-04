@@ -277,6 +277,37 @@ div.wm-places > button[aria-pressed="true"] em { color: var(--ink3); }
 .page.permits .files.grid > .file .fmeta > .fapp { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink3); }
 .page.permits .files.grid > .file .ftile { width: 36px; height: 36px; border-radius: 0; background: none; box-shadow: none; font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--ink3); }
 @media (max-width: 640px) { .page.permits .files.grid > .file .fmeta { display: flex; } }
+/* Documents, 2026-12-03. A file's own buttons (rename, comments, sign) sit in one group, so a third never pushes the
+   download onto a second row. Renaming happens where the name stands: the box takes the name's place and its line, and
+   the extension stays outside it. A file on its way shows at once, with a thin line that moves while it goes; one that
+   didn't get there says why in its own words. Dropping files anywhere on the tab adds them. */
+/* a detail that wraps to a second line starts flush under the name: each divider hangs in the gap before its detail,
+   so the one before a detail that starts a line falls outside the line and is cut off (the line hides what overflows).
+   Before, "| Just now" began a line with its divider on a phone */
+.page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em { position: relative; margin-right: 17px; }
+.page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em:last-child { margin-right: 0; }
+.page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em + em::before { content: ""; position: absolute; left: -9px; top: 50%; display: block; width: 1px; height: 10px; margin: -5px 0 0; background: rgba(var(--e), .12); }
+.file .fx { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.file .fx:empty { display: none; }
+.file .frn { width: 32px; height: 32px; color: var(--ink3); }
+.file .frn:hover { background: var(--card); color: var(--ink); }
+.frename { grid-column: 1 / -1; align-self: stretch; display: flex; align-items: baseline; gap: 2px; min-width: 0; margin: -5px 0 3px -8px; }
+.frename input { flex: 1; width: 100%; min-width: 0; height: 30px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--card); box-shadow: 0 0 0 1.5px var(--blue-ink); font: inherit; font-size: 16px; font-weight: 500; color: var(--ink); outline: none; }
+.frename input:disabled { opacity: .6; }
+.frename > span { flex: none; font-size: 14px; color: var(--ink3); }
+.file.up .fmeta { position: relative; }
+.file.up-sending .fmeta > b, .file.up-sent .fmeta > b { color: var(--ink2); }
+.file.up .up-bar { grid-column: 1 / -1; display: block; height: 2px; margin-top: 6px; border-radius: 2px; background: rgba(var(--e), .08); overflow: hidden; }
+.file.up .up-bar::after { content: ""; display: block; width: 38%; height: 100%; border-radius: 2px; background: var(--blue-ink); animation: upgo 1.1s ease-in-out infinite; }
+.file.up-sent .up-bar::after { width: 100%; animation: none; }
+@keyframes upgo { from { transform: translateX(-100%); } to { transform: translateX(265%); } }
+@media (prefers-reduced-motion: reduce) { .file.up .up-bar::after { animation: none; width: 100%; opacity: .5; } }
+.file.up .up-why { grid-column: 1 / -1; display: block; white-space: normal; overflow: visible; font-size: 13px; line-height: 1.4; color: var(--warn, #b45309); }
+.file.up-failed { align-items: start; }
+.file.up-failed .pill, .file.up-failed .fdl { align-self: center; }
+.docs-drop { position: relative; }
+.docs-drop.over::after { content: ""; position: absolute; inset: -8px; border-radius: 20px; box-shadow: 0 0 0 2px var(--blue-ink); background: rgba(var(--e), .03); pointer-events: none; }
+.docs-over { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); z-index: 1; margin: 0; padding: 8px 14px; border-radius: 12px; background: var(--ink); color: var(--card); font-size: 14px; pointer-events: none; }
 /* Stores: a store is its name and one line about it; what is due shows at the row's end */
 .store-rows .store-row .sr-tx > .sr-step { display: none; }
 /* Playbooks: a menu of jobs, one a row, not a grid of cards */

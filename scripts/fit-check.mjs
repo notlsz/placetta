@@ -647,6 +647,18 @@ const STATES = [
   // an ask from a page is answered on that page, in the card over its composer (src/OdeliaHere.tsx, Dec 3): working, then answered
   { name: "odelia-here-working", go: async p => { await open(p, "permits"); const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false; await box.fill("What's due this week?"); await box.press("Enter"); await p.waitForTimeout(400); return true; } },
   { name: "odelia-here", go: async p => { await open(p, "permits"); const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false; await box.fill("What's due this week?"); await box.press("Enter"); await p.locator(".here-done").waitFor({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(400); return true; } },
+  // what she needs from you, as fields under her answer (src/AskFields.tsx): a fill that still needs the owner
+  { name: "odelia-asks", go: async p => {
+    await open(p, "permits");
+    const names = (await p.locator(".tr.row .c-name b").allInnerTexts().catch(() => [])).slice(0, 8);
+    for (const name of names) {
+      const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false;
+      await box.fill(`Fill the ${name}`); await box.press("Enter");
+      await p.locator(".here-done").waitFor({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(400);
+      if (await p.locator(".askf").count()) return true;
+    }
+    return false;
+  } },
   // the chat beside the work, opened from the card's Open in chat (docked on a desktop, the chat page on a phone)
   { name: "odelia-panel", go: async p => { await open(p, "permits"); const box = p.locator(".dockbar textarea").filter({ visible: true }).first(); if (!(await box.count())) return false; await box.fill("What's due this week?"); await box.press("Enter"); await p.locator(".here-done").waitFor({ timeout: 15000 }).catch(() => {}); const o = p.getByRole("button", { name: "Open in chat" }).first(); if (await o.count()) await o.click(); await p.waitForTimeout(1200); return true; } },
   { name: "odelia-chat-typed", go: async p => {

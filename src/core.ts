@@ -62,7 +62,11 @@ export type Reply = {
   table?: { title: Bi; columns: Bi[]; rows: string[][]; cite?: string[][] };   // a grid the agent built, e.g. reviewed documents; cite: the document's words behind each cell
   undo?: string;            // the run's undo point (src/rewind.ts): "Undo what she did" on this turn
   forms?: FilledNote[];     // the agency's forms this run filled again, each a new version (src/forms/versions.ts)
+  asks?: Ask[];             // what only the owner can give, one question each, answered in the reply's own fields (src/AskFields.tsx)
 };
+/** One thing Odelia needs from the owner, asked as a field rather than a line in a paragraph (Dec 3): a short label in the
+ *  reply's language, how it's answered, the choices when it's a pick, an example, and the application it's for. */
+export type Ask = { id: string; label: string; kind: "text" | "yesno" | "choice" | "date" | "number" | "file"; options?: string[]; hint?: string; app?: string; item?: string };
 /** A filled form a reply hands back: "Filled: Form SS-4, version 2, 3 lines changed", opening the PDF. ok false when
  *  reading it back found a line that doesn't match (problem says which). link: the short link a text or chat gets. */
 export type FilledNote = { app: string; form: string; title: Bi; version: number; changed: number; filled: number; doc?: string; path?: string; ok: boolean; problem?: Bi; link?: string };
