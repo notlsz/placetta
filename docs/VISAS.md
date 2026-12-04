@@ -76,7 +76,7 @@ Two things were wrong, and both are fixed.
    find the route at the source, read what the employer must do and who may file, collect, approval, the employer or
    the worker files, track. Without research she names the authority to ask. Nothing is stated from memory either way.
 
-So every country works at one of two levels: **verified** (57 for work, 64 for visits: answered instantly, re-read
+So every country works at one of two levels: **verified** (59 for work, 75 for visits: answered instantly, re-read
 nightly) or **read live** (everything else: slower, quoted and linked, not re-read). What decides which is this file's
 tables. A route for other people is no longer offered: Hong Kong, Macau and Taiwan residents in the mainland get "no
 employment permit since 2018", not the foreigners' work permit; a Mainland resident going to Hong Kong gets the ASMTP,
@@ -108,8 +108,10 @@ the department's pages are drawn by script.
 | Serbia | Visa D for employment or the single residence and work permit; the employer may file | welcometoserbia.gov.rs |
 | Saudi Arabia | Work visa issued by the employer through Qiwa | hrsd.gov.sa |
 | Oman | Work visa requested by the employer, with a labour permit | rop.gov.om |
+| Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
+| Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 64 countries
+## Short visits verified: 75 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -124,6 +126,8 @@ the department's pages are drawn by script.
 
 | Thailand, Malaysia, Uzbekistan, Serbia, Georgia, Belarus, Qatar, Türkiye (2026-12-03) | Visa-free for Chinese ordinary passports, under a mutual agreement or the country's own rule (`only` CN: a Hong Kong or Macau passport has its own terms) | Thai embassy in Ho Chi Minh City; Malaysia's Immigration Department FAQ; the agreement on lex.uz; Serbia's, Georgia's, Belarus's, Qatar's and Türkiye's foreign ministries |
 | Sri Lanka | Visa-free with an ETA for China, India, Indonesia, Russia, Thailand, Malaysia and Japan | eta.gov.lk |
+| Azerbaijan, Brunei, Fiji, Mauritius, Zambia (2026-12-04) | Visa-free for Chinese ordinary passports (Azerbaijan's agreement since 16 July 2025, 30 days a stay; Brunei 14 days); China on Fiji's visa-exempt list (4 months), Mauritius's no-visa list and Zambia's | migration.gov.az; Brunei's embassy in Beijing; foreignaffairs.gov.fj and immigration.gov.fj; passport.govmu.org; zambiaimmigration.gov.zm |
+| Pakistan, Laos, Mongolia, Jordan, Seychelles, Nigeria (2026-12-04) | Business visa on arrival for Business Visa List countries (China on it); tourist eVisa (30 days); e-Visa for 99 countries; visa on arrival for non-restricted nationalities; no visa, visitor's permit on arrival; tourism visa F5A online | dgip.gov.pk and visa.nadra.gov.pk; laoevisa.gov.la; immigration.gov.mn; mfa.gov.jo; ics.gov.sc; immigration.gov.ng |
 | Nepal, Morocco, Oman, Armenia (2026-12-04) | Free tourist visa on arrival for Chinese nationals (up to 150 days a year); China on Morocco's visa-exempt list, Oman's List 1 and Armenia's visa-free list | Nepal's embassies in Beijing and Bangkok; consulat.ma; rop.gov.om; mfa.am |
 | Egypt, Kenya, Tanzania, the Philippines (2026-12-04) | e-Visa (China on the list); eTA for every visitor; visa online or on arrival; 9(a) Temporary Visitor visa | visa2egypt.gov.eg; etakenya.go.ke; immigration.go.tz; evisa.gov.ph |
 | Indonesia, Vietnam, Cambodia, Maldives, Türkiye | Visa on arrival (e-VOA, China on the list); e-Visa up to 90 days; e-Visa T or E; tourist visa on arrival; e-Visa for tourism or commerce | evisa.imigrasi.go.id; Vietnam Immigration Department; Cambodia's embassy in Berlin (its foreign ministry); immigration.gov.mv; mfa.gov.tr |

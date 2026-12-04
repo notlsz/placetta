@@ -51,6 +51,19 @@ const TZ_VISA = "https://www.immigration.go.tz/documents/Visa-guideline.pdf";
 const OM_FREE = "https://www.rop.gov.om/english/VisaExempt.aspx", OM_WORK = "https://www.rop.gov.om/english/Visas.aspx";
 const AM_FREE = "https://www.mfa.am/en/whoneedvisa";
 const SA_QIWA = "https://www.hrsd.gov.sa/en/ministry-services/services/%D8%B7%D9%84%D8%A8-%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%A7%D9%84%D8%AA%D8%A3%D8%B4%D9%8A%D8%B1%D8%A7%D8%AA";
+const PK_CAT = "https://dgip.gov.pk/visa/categories.php", PK_BVL = "https://visa.nadra.gov.pk/business-visa-list-bvl/";
+const LA_FAQ = "https://cn.laoevisa.gov.la/faq";
+const MN_EVISA = "https://immigration.gov.mn/en/articles/264/";
+const ZM_FREE = "https://www.zambiaimmigration.gov.zm/nationals-who-dont-require-visa/";
+const UZ_VISA = "https://gov.uz/en/mfa/pages/o-zbekiston-respublikasi-vizasi", UZ_AGENCY = "https://gov.uz/en/migration/pages/about";
+const FJ_FREE = "https://www.foreignaffairs.gov.fj/fiji-high-commission-new-zealand/visa-permits-waivers/", FJ_VISIT = "https://www.immigration.gov.fj/visit-transit-in-fiji";
+const JO_VOA = "https://mfa.gov.jo/embassy/en/pdf/visa-for-non-restricted1-english.pdf";
+const AZ_CN = "https://migration.gov.az/en/news_detail/16613";
+const MU_LIST = "https://passport.govmu.org/passport/wp-content/uploads/2021/03/Visa-Requirement-Country-22062022.pdf";
+const BN_CN = "https://www.mfa.gov.bn/china-beijing/SitePages/consularservices.aspx";
+const KH_LABOUR = "https://cdc.gov.kh/laws-and-regulations/employment-and-labor/";
+const SC_VISIT = "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles";
+const NG_TOURIST = "https://immigration.gov.ng/info-center/tourism-visa-f5a/", NG_VISAS = "https://immigration.gov.ng/nigerian-visa/";
 const MV_TOURIST = "https://immigration.gov.mv/visa/tourist-visa/";
 
 export const WORLD_VISAS: VisaRoute[] = [
@@ -185,6 +198,71 @@ export const WORLD_VISAS: VisaRoute[] = [
     agency: ["Ministry of Foreign Affairs of Armenia", "亚美尼亚外交部"], url: AM_FREE,
     proof: { quote: "List of countries, with which Armenia has a visa-free regime according to bilateral and multilateral agreements", read: AM_FREE },
     more: [more("China: all types of passports.", "中国：各类护照。", "9. China All types of passports", AM_FREE)] }),
+  visit({ id: "pk-business-voa", country: "PK", short: "Business visa on arrival (BVL countries)", name: ["Business visa on arrival for Business Visa List countries", "商务友好国家名单（BVL）商务落地签证"],
+    who: ["Business people from the 96 countries on Pakistan's Business Visa List, China among them, with an invitation or a chamber's letter.", "巴基斯坦商务签证名单（BVL）所列 96 国的商务人士（含中国），持邀请函或商会推荐信。"],
+    employer: ["30 days on arrival; a 5-year multiple-entry business visa from a mission within 24 hours. A business visa is not for work.", "落地签证停留 30 天；也可在驻外使领馆 24 小时内获发 5 年多次商务签证。商务签证不能用于工作。"],
+    agency: ["Directorate General of Immigration and Passports, Pakistan", "巴基斯坦移民与护照总局"], url: PK_CAT,
+    proof: { quote: "Visa-on-Arrival (VOA) for 30 days to be granted to businessmen of 96 BVL countries on production of any of the above mentioned documents.", read: PK_CAT },
+    more: [more("China is on the Business Visa List.", "中国在商务签证名单（BVL）之内。", "19 China", PK_BVL)] }),
+  visit({ id: "la-evisa", country: "LA", short: "Tourist eVisa", name: ["Lao tourist eVisa", "老挝旅游电子签证"],
+    who: ["A tourist from a country on the Lao eVisa list.", "老挝电子签证名单所列国家的游客。"],
+    employer: ["Tourism only; a 30-day stay.", "仅限旅游；停留 30 天。"],
+    agency: ["Ministry of Foreign Affairs, Lao PDR (Lao eVisa)", "老挝外交部（老挝电子签证）"], url: LA_FAQ,
+    proof: { quote: "The Stay Permit of eVisa is 30 days.", read: LA_FAQ },
+    more: [more("Only the tourist visa can be applied for online.", "目前只能在线申请旅游签证。", "Currently, you can only apply for Tourist Visa with eVisa.", LA_FAQ)] }),
+  visit({ id: "mn-evisa", country: "MN", short: "e-Visa (K2 tourism, K4, K6 transit)", name: ["Mongolia e-Visa", "蒙古国电子签证"],
+    who: ["Citizens of the 99 countries on Mongolia's e-visa list, for tourism, sports and cultural activities, or transit.", "蒙古国电子签证名单所列 99 国公民，用于旅游、体育文化活动或过境。"],
+    employer: ["Up to 30 days; transit 10 days. Working on it is a violation.", "最长 30 天；过境 10 天。持该签证工作属违法。"],
+    agency: ["Immigration Agency of Mongolia", "蒙古国移民局"], url: MN_EVISA,
+    proof: { quote: "citizens of the countries included in the list can apply online for \"K2\" tourism", read: MN_EVISA },
+    more: [more("99 countries can apply.", "99 个国家的公民可申请。", "now e-visas can be issued to citizens of 99 countries.", MN_EVISA)] }),
+  visit({ id: "zm-cn-visa-free", country: "ZM", cn: true, short: "Visa-free (China on Zambia's list)", name: ["Visa-free entry: China is on Zambia's list", "免签入境：中国在赞比亚免签名单内"],
+    who: ["Nationals of the countries on Zambia's no-visa list, China among them.", "赞比亚免签名单所列国家的公民，其中包括中国。"],
+    employer: ["For a visit; work needs an employment permit.", "适用于访问；工作须办理就业许可。"],
+    agency: ["Zambia Department of Immigration", "赞比亚移民局"], url: ZM_FREE,
+    proof: { quote: "Nationals Who Do Not Require Visa", read: ZM_FREE },
+    more: [more("China is on the list.", "中国在名单之内。", "34 China", ZM_FREE)] }),
+  visit({ id: "fj-cn-visa-exempt", country: "FJ", cn: true, short: "Visa-exempt, visitor permit on arrival", name: ["Visa-exempt: China is on Fiji's list", "免签：中国在斐济免签名单内"],
+    who: ["Nationals of Fiji's visa-exempt countries, China among them.", "斐济免签名单所列国家的公民，其中包括中国。"],
+    employer: ["A visitor permit on arrival, up to 4 months. Work needs a work permit.", "入境时获发访客许可，最长 4 个月。工作须办理工作许可。"],
+    agency: ["Ministry of Foreign Affairs and Ministry of Immigration, Fiji", "斐济外交部及移民部"], url: FJ_FREE,
+    proof: { quote: "Nationals of the above visa-exempt countries are granted a visitor permit valid for up to (4) months on arrival.", read: FJ_FREE },
+    more: [more("China is on the list.", "中国在名单之内。", "Canada, Chile, China, Colombia", FJ_FREE), more("Up to 4 months a stay.", "每次最长停留 4 个月。", "This visitor permit will allow a visitor up to 4 months of stay.", FJ_VISIT)] }),
+  visit({ id: "jo-voa", country: "JO", short: "Visa on arrival (non-restricted nationalities)", name: ["Visa on arrival for non-restricted nationalities", "非限制国籍落地签证"],
+    who: ["Nationals of countries Jordan does not restrict; others apply online with the Ministry of Interior first.", "约旦未列为限制国家的公民；其他国籍须先向内政部在线申请。"],
+    employer: ["Given at the border or airport.", "在口岸或机场办理。"],
+    agency: ["Ministry of Interior and Ministry of Foreign Affairs, Jordan", "约旦内政部及外交部"], url: JO_VOA,
+    proof: { quote: "Nationals of non-restricted countries can obtain a visa upon arrival.", read: JO_VOA } }),
+  visit({ id: "az-cn-visa-free", country: "AZ", cn: true, short: "Visa-free (China–Azerbaijan agreement)", name: ["Visa-free entry under the Azerbaijan–China agreement", "中阿（塞）互免签证协定免签入境"],
+    who: ["Chinese citizens on valid ordinary passports, up to 30 days a stay.", "持有效普通护照的中国公民，每次停留不超过 30 天。"],
+    employer: ["90 days in any 180; in force since 16 July 2025. A stay over 15 days must be registered.", "任意 180 天内累计不超过 90 天；协定自 2025 年 7 月 16 日起生效。停留超过 15 天须办理居住登记。"],
+    agency: ["State Migration Service of Azerbaijan", "阿塞拜疆国家移民局"], url: AZ_CN,
+    proof: { quote: "citizens of the People's Republic of China with valid ordinary passports may enter, exit, and transit through the territory of the Republic of Azerbaijan", read: AZ_CN },
+    more: [more("Up to 30 days a stay, 90 in any 180.", "每次不超过 30 天，任意 180 天内累计不超过 90 天。", "for a single stay not exceeding 30 days and for a cumulative period of stay not exceeding 90 days in any 180-day period", AZ_CN),
+      more("In force since 16 July 2025.", "自 2025 年 7 月 16 日起生效。", "entered into force on July 16, 2025", AZ_CN)] }),
+  visit({ id: "mu-cn-no-visa", country: "MU", cn: true, short: "No visa required (China)", name: ["No visa required for Chinese passports", "中国护照免签"],
+    who: ["Chinese citizens, as Mauritius's Passport and Immigration Office lists them.", "中国公民（依毛里求斯护照与移民局名单）。"],
+    employer: ["For a visit; work needs an occupation or work permit.", "适用于访问；工作须办理职业许可或工作许可。"],
+    agency: ["Passport and Immigration Office, Mauritius", "毛里求斯护照与移民局"], url: MU_LIST,
+    proof: { quote: "35 China No visa required.", read: MU_LIST } }),
+  visit({ id: "bn-cn-visa-free", country: "BN", cn: true, short: "Visa-free up to 14 days", name: ["Visa-free entry for Chinese ordinary passports, up to 14 days", "持中国普通护照免签入境（14 天以内）"],
+    who: ["Chinese citizens on ordinary (since 8 March 2025) or public-affairs passports (since 16 February 2026), valid at least six months.", "持有效期至少六个月的普通护照（自 2025 年 3 月 8 日起）或公务普通护照（自 2026 年 2 月 16 日起）的中国公民。"],
+    employer: ["Up to 14 days, through a designated border point.", "经指定口岸入境，停留不超过 14 天。"],
+    agency: ["Ministry of Foreign Affairs of Brunei Darussalam (its embassy in Beijing)", "文莱外交部（驻华使馆）"], url: BN_CN,
+    proof: { quote: "may enter through any designated border points and stay in Brunei Darussalam without requiring a visa for a period not exceeding fourteen (14) days.", read: BN_CN } }),
+  visit({ id: "sc-visitor-permit", country: "SC", short: "No visa; visitor's permit on arrival", name: ["No visa needed: a visitor's permit on arrival", "无需签证：入境时获发访客许可"],
+    who: ["Any traveller coming for a holiday, business, or to visit friends or family, with a valid passport and a return ticket.", "以度假、商务或探亲访友为目的、持有效护照和回程机票的旅客。"],
+    employer: ["Issued on arrival; a Travel Authorisation is filed online before travelling.", "入境时签发；出行前须在线提交旅行授权（TA）。"],
+    agency: ["Immigration and Civil Status Department, Seychelles", "塞舌尔移民与民事登记局"], url: SC_VISIT,
+    proof: { quote: "A visitor’s permit is issued on arrival in Seychelles to travelers visiting for the purposes of holiday, business, visiting friends or family", read: SC_VISIT },
+    more: [more("No visa is required.", "无需签证。", "Although a visa is not required to enter Seychelles by other passport holders", SC_VISIT)] }),
+  visit({ id: "ng-tourism-f5a", country: "NG", short: "Tourism visa F5A (e-Visa)", name: ["Tourism visa (F5A), online", "旅游签证（F5A），在线申请"],
+    who: ["A tourist applying online, by e-Visa or through an embassy.", "通过电子签证或使馆在线申请的游客。"],
+    employer: ["30 days, single entry; no employment. Business trips use the business visa (F4A/F4B, up to 30 days a stay).", "停留 30 天，单次入境；不得工作。商务出行使用商务签证（F4A/F4B，每次最长 30 天）。"],
+    agency: ["Nigeria Immigration Service", "尼日利亚移民局"], url: NG_TOURIST,
+    proof: { quote: "Stay duration: 30 days, single entry within visa validity.", read: NG_TOURIST },
+    more: [more("Tourism only, no employment.", "仅限旅游，不得工作。", "Restrictions: No employment. Permitted for tourism only.", NG_TOURIST),
+      more("Business visits: up to 30 days a stay, no employment.", "商务访问：每次最长 30 天，不得工作。", "While multiple entries are allowed, each individual stay is limited to 30 days; no employment is permitted.", NG_VISAS)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
@@ -239,4 +317,16 @@ export const WORLD_WORK: VisaRoute[] = [
     agency: B("Royal Oman Police (the visa) and the Ministry of Labour (the labour permit)", "阿曼皇家警察（签证）及劳动部（劳工许可）"), url: OM_WORK,
     proof: { quote: "It is granted at the request and on the responsibility of an employer to a foreigner who is coming to Oman for employment.", read: OM_WORK },
     more: [{ text: B("A labour permit is needed unless a government body invites the worker.", "除政府机构邀请外，须持劳工许可。"), proof: { quote: "Unless the foreigner is invited by a government organization a labour permit from the Ministry of Manpower is needed.", read: OM_WORK } }] },
+  { id: "uz-work-permit", country: "UZ", short: "Work visa with a labour permit", name: B("Work visa backed by the right to work", "凭工作许可办理的工作签证"), kind: "skilled",
+    who: B("A foreigner invited to work for an organisation in Uzbekistan.", "受乌兹别克斯坦机构邀请工作的外国人。"),
+    employer: B("The inviting organisation gets the confirmation of the right to work from the Migration Agency, then files the visa with it (evisa.mfa.uz form, company documents).", "邀请单位先向移民局取得工作许可确认，再连同 evisa.mfa.uz 申请表和公司文件申请签证。"),
+    agency: B("Migration Agency under the Cabinet of Ministers, and the Ministry of Foreign Affairs, Uzbekistan", "乌兹别克斯坦内阁移民局及外交部"), url: UZ_VISA,
+    proof: { quote: "a confirmation granting the invitee the right to engage in labour activity, issued by the External Labour Migration Agency under the Ministry of Employment and Labour Relations of the Republic of Uzbekistan", read: UZ_VISA },
+    more: [{ text: B("The Migration Agency issues, extends and ends the permits.", "工作许可由移民局签发、延期和终止。"), proof: { quote: "issues, extends, and terminates permits for foreign citizens to work temporarily in Uzbekistan", read: UZ_AGENCY } }] },
+  { id: "kh-work-permit", country: "KH", short: "Work permit and employment card", name: B("Work permit and employment card", "工作许可证及就业卡"), kind: "skilled",
+    who: B("A foreigner who has entered Cambodia legally, with a valid passport and residency permit, fit for the job.", "合法入境柬埔寨、持有效护照和居留许可且身体条件符合岗位要求的外国人。"),
+    employer: B("The employer registers and requests its foreign-worker quota on the Ministry of Labour's FWCMS system; the permit is valid one year and renewed each year.", "雇主须在劳工部 FWCMS 系统登记并申请外籍员工配额；许可有效期一年，每年续期。"),
+    agency: B("Ministry of Labour and Vocational Training, Cambodia (FWCMS)", "柬埔寨劳工与职业培训部（FWCMS 系统）"), url: KH_LABOUR,
+    proof: { quote: "No foreigner can work unless he possesses a work permit and an employment card issued by the Ministry in charge of Labor.", read: KH_LABOUR },
+    more: [{ text: B("Valid for one year.", "有效期一年。"), proof: { quote: "The work permit is valid for one year", read: KH_LABOUR } }] },
 ];

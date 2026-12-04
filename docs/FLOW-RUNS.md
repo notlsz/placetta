@@ -211,3 +211,7 @@ Open:
   71 countries with at least one. Every sentence found by proof-read's reader (53 in world.ts). The agent test's
   "unverified" examples (Thailand, Vietnam, Kenya visits) are now verified, so it asks about Bolivia, Mongolia and a
   visit to Peru instead.
+- 2026-12-04: the visa pass, third round. Visitor routes for Pakistan, Laos, Mongolia, Zambia, Fiji, Jordan, Azerbaijan,
+  Mauritius, Brunei, Seychelles and Nigeria; work routes for Uzbekistan and Cambodia. Verified: visits 64 to 75, work 57
+  to 59, 82 countries with at least one. 79 sentences in world.ts, all found by proof-read today. Azerbaijan's
+  migration service answered once in three reads; the nightly read keeps the last day seen, so one miss does not drop it.

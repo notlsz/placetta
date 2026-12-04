@@ -18164,536 +18164,6 @@
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
  },
  {
-  "id": "visa:th-cn-visa-free",
-  "read": "https://hochiminh.thaiembassy.org/th/content/agreement-between-the-government-of-the-kingdom-of",
-  "quote": "From 1 March 2024, holders of passports for public affairs or ordinary passports of the People's Republic of China will be exempted from visa requirement for entry into, exit from, or transit through the Kingdom of Thailand for each single stay not exceeding thirty (30) days",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "e67345287fdf2856",
-  "context": "วันที่นำเข้าข้อมูล 27 ก.พ. 2567 วันที่ปรับปรุงข้อมูล 27 ก.พ. 2567 | 10,649 view from 1 march 2024, holders of passports for public affairs or ordinary passports of the people's republic of china will be exempted from visa requirement for entry into, exit from, or transit through the kingdom of thailand for each single stay not exceeding thirty (30) days and for a cumulative period of stays not exceeding ninety (90) days in any one "
- },
- {
-  "id": "visa:my-cn-visa-free",
-  "read": "https://www.imi.gov.my/wp-content/uploads/2022/01/21OKT_FAQs-MYS-CHINA_LULUS.pdf",
-  "quote": "Effective from 17 July 2025, eligible Chinese citizens no longer need a visa to enter Malaysia for certain purposes.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "fe89309627e0873b",
-  "context": "s, and supporting broader economic and trade engagement between both countries. effective from 17 july 2025, eligible chinese citizens no longer need a visa to enter malaysia for certain purposes. it also enhances and strengthens immigration control by introducing a defined c"
- },
- {
-  "id": "visa:my-cn-visa-free:more1",
-  "read": "https://www.imi.gov.my/wp-content/uploads/2022/01/21OKT_FAQs-MYS-CHINA_LULUS.pdf",
-  "quote": "Holders of ordinary and public affairs passports of China, valid for at least 6 months.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "fe89309627e0873b",
-  "context": "le, and in what situations does the agreement apply? a: eligible individuals:  holders of ordinary and public affairs passports of china, valid for at least 6 months. visa-free entry is allowed for up to 30 days per entry for the following purpos"
- },
- {
-  "id": "visa:my-cn-visa-free:more2",
-  "read": "https://www.imi.gov.my/wp-content/uploads/2022/01/21OKT_FAQs-MYS-CHINA_LULUS.pdf",
-  "quote": "Maximum 30 days per entry. The duration of stay starts from the day of arrival and is not extendable.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "fe89309627e0873b",
-  "context": "ys period. q3: what is the allowed duration of visa-free stay in malaysia? a:  maximum 30 days per entry. the duration of stay starts from the day of arrival and is not extendable.  the cumulative period of stay shall not exceed 90 days within any 180 days pe"
- },
- {
-  "id": "visa:my-cn-visa-free:more3",
-  "read": "https://www.imi.gov.my/wp-content/uploads/2022/01/21OKT_FAQs-MYS-CHINA_LULUS.pdf",
-  "quote": "The cumulative period of stay shall not exceed 90 days within any 180 days period.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "fe89309627e0873b",
-  "context": "y. the duration of stay starts from the day of arrival and is not extendable.  the cumulative period of stay shall not exceed 90 days within any 180 days period. those who intend to stay for a longer period of more than 30 days or purposes s"
- },
- {
-  "id": "visa:id-visitor-voa",
-  "read": "https://evisa.imigrasi.go.id/front/info/evoa",
-  "quote": "Visitor Visa is a single-entry visa which is valid for 30 days stay in Indonesia with the purpose of Tourism, Government Visit, Business Meeting, Goods Purchasing, or Transit only.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "80766a62745a98dc",
-  "context": "run by the directorate general of immigration ministry of law and human rights. visitor visa is a single-entry visa which is valid for 30 days stay in indonesia with the purpose of tourism, government visit, business meeting, goods purchasing, or transit only. the validity period of visitor visa is different from the period of stay in ind"
- },
- {
-  "id": "visa:id-visitor-voa:more1",
-  "read": "https://evisa.imigrasi.go.id/front/info/evoa",
-  "quote": "Holders of passports of these following countries are eligible to apply for Visitor Visa: Albania Andorra Argentina Australia Austria Bahrain Belarus Belgium Bosnia Herzegovina Brazil Brunei Darussalam Bulgaria Cambodia Canada Chile China",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "80766a62745a98dc",
-  "context": "or a new visitor visa, visa on arrival at the airport, or other types of visas. holders of passports of these following countries are eligible to apply for visitor visa: albania andorra argentina australia austria bahrain belarus belgium bosnia herzegovina brazil brunei darussalam bulgaria cambodia canada chile china colombia croatia cyprus czech denmark ecuador egypt estonia finland france germ"
- },
- {
-  "id": "visa:vn-evisa",
-  "read": "https://evisa.xuatnhapcanh.gov.vn/en_US/web/guest/trang-chu-ttdt",
-  "quote": "Vietnam E-visa is valid for maximum of 90 days, single or multiple entry.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "7c0bfffa88d04817",
-  "context": "ssued to foreigners by vietnamese immigration department via electronic system. vietnam e-visa is valid for maximum of 90 days, single or multiple entry. outside vietnam foreigners who want to enter vietnam can personally apply for e"
- },
- {
-  "id": "visa:lk-visa-free",
-  "read": "https://www.eta.gov.lk/slvisa/",
-  "quote": "A free Visa regime is implemented for nationals of China, India, Indonesia, Russia, Thailand, Malaysia, and Japan",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "bc983af18dfba5c1",
-  "context": "09.27 00:00) china, india, indonesia, russia, thailand, malaysia, and japan 01. a free visa regime is implemented for nationals of china, india, indonesia, russia, thailand, malaysia, and japan with immediate effect. 02. nationals of the above-nominated countries possessin"
- },
- {
-  "id": "visa:lk-visa-free:more1",
-  "read": "https://www.eta.gov.lk/slvisa/",
-  "quote": "Above nominated nationals should apply for Electronic Travel Authorization (ETA) before arriving in Sri Lanka",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "bc983af18dfba5c1",
-  "context": "inary passports are eligible to enjoy a visa-free regime under this scheme. 03. above nominated nationals should apply for electronic travel authorization (eta) before arriving in sri lanka subject to granting/issuing free of charge. 04. under this scheme tourists can "
- },
- {
-  "id": "visa:uz-cn-visa-free",
-  "read": "https://lex.uz/en/docs/7526294",
-  "quote": "shall be exempted from visa requirement for entry into, exit from or transit through the territory of the other Contracting Party for each single stay not exceeding thirty (30) days and for a cumulative period of stay not exceeding ninety (90) days in any one hundred and eighty (180)-day-period.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "9f84c8631434215f",
-  "context": "ic of uzbekistan holding valid ordinary passports of the republic of uzbekistan shall be exempted from visa requirement for entry into, exit from or transit through the territory of the other contracting party for each single stay not exceeding thirty (30) days and for a cumulative period of stay not exceeding ninety (90) days in any one hundred and eighty (180)-day-period. suggestion to the document listen to audio get a link from a document element a"
- },
- {
-  "id": "visa:rs-cn-visa-free",
-  "read": "https://mfa.gov.rs/en/citizens/travel-serbia/visa-regime/kina",
-  "quote": "For holders of ordinary passports: No visas required for visits of up to 30 days",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "c7483079a12b977b",
-  "context": "n\") and ordinary business passports held by chinese citizens: no visas required for holders of ordinary passports: no visas required for visits of up to 30 days chinese citizens, holders of passports sar hong kong: no visas required for vis"
- },
- {
-  "id": "visa:rs-cn-visa-free:more1",
-  "read": "https://www.srbija.gov.rs/vest/en/120331/agreement-on-abolition-of-visas-between-serbia-china-in-force.php",
-  "quote": "citizens of Serbia and the People's Republic of China will be able to stay or transit the territory of the two countries up to 30 days from the date of first entry into the country",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "bb65316df2cb4aa0",
-  "context": " visas on ordinary passports entered into force yesterday. under the agreement, citizens of serbia and the people's republic of china will be able to stay or transit the territory of the two countries up to 30 days from the date of first entry into the country. share: media press service statements of ministries belgrade, 25 november 2026"
- },
- {
-  "id": "visa:ge-cn-visa-free",
-  "read": "https://mfa.gov.ge/en/news/425297-28-misidan-saqartvelosa-da-chinetis-sakhalkho-respublikas-shoris-uvizo-mimosvlis-shesakheb-shetankhm",
-  "quote": "Bilateral Visa Exemption Agreement for holders of ordinary passports between the Government of Georgia and the Government of the People's Republic of China will come into effect starting from 28 May 2024.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "57a4d89c1fe03dbe",
-  "context": "ent of georgia and the government of the people's republic of china 28 may 2024 bilateral visa exemption agreement for holders of ordinary passports between the government of georgia and the government of the people's republic of china will come into effect starting from 28 may 2024. under this agreement, georgian citizens can travel to china without a visa and "
- },
- {
-  "id": "visa:by-cn-visa-free",
-  "read": "https://mfa.gov.by/en/visa/freemove/general/",
-  "quote": "People's Republic of China (30 days but no longer than 90 days within one calendar year)",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "6d3b7b2c683b1344",
-  "context": "isiting the burial places) kyrgyzstan oman (up to 30 days) laos (up to 30 days) people's republic of china (30 days but no longer than 90 days within one calendar year) hong kong special administrative region of the people's republic of china – up "
- },
- {
-  "id": "visa:by-cn-visa-free:more1",
-  "read": "https://mfa.gov.by/en/press/news_mfa/e662c863fe6990d4.html",
-  "quote": "holders of common passports shall be exempted from visa requirements to enter into, exit from and transit through the territory of the state of the other party, provided that their uninterrupted stay on the territory of this state is not exceeding 30 days",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "1732daf38916aa1e",
-  "context": "n qingdao june 10, 2018 will enter into force. in accordance with the agreement holders of common passports shall be exempted from visa requirements to enter into, exit from and transit through the territory of the state of the other party, provided that their uninterrupted stay on the territory of this state is not exceeding 30 days, but no longer than 90 days within one calendar year. русская версия беларуская"
- },
- {
-  "id": "visa:qa-cn-visa-free",
-  "read": "https://mofa.gov.qa/en/qatar/latest-articles/latest-news/details/2018/12/26/visa-exemption-agreement-between-qatar-and-china-enters-into-force",
-  "quote": "the visa exemption agreement for the citizens of the State of Qatar and the People's Republic of China, entered into force on December 21, 2018",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "413c688c60ab17e2",
-  "context": "e department of consular affairs at the ministry of foreign affairs stated that the visa exemption agreement for the citizens of the state of qatar and the people's republic of china, entered into force on december 21, 2018. our mission adopt well-established policies that achieve the aspirations and i"
- },
- {
-  "id": "visa:tr-cn-visa-free",
-  "read": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa",
-  "quote": "Ordinary passport holder People’s Republic of China nationals are exempt from visa up to 90 days in any 180 day period as of 2 January 2026.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "c434f9bd53be1247",
-  "context": "exempted from visa for their travels up to 90 days. people's republic of china: ordinary passport holder people's republic of china nationals are exempt from visa up to 90 days in any 180 day period as of 2 january 2026. holders of official passports are exempt from visa requirements for stays of up"
- },
- {
-  "id": "visa:tr-evisa",
-  "read": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa",
-  "quote": "Please note that e-visa is only valid when the purpose of travel is tourism or commerce.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "c434f9bd53be1247",
-  "context": "n concerning their identity, passport and travel dates and pay visa fee online. please note that e-visa is only valid when the purpose of travel is tourism or commerce. for other purposes, such as work and study, visas are given by turkish embassie"
- },
- {
-  "id": "visa:kh-evisa",
-  "read": "https://recberlin.mfaic.gov.kh/en-us/cambodias-e-visa",
-  "quote": "The Cambodia e-Visa, or Electronic Visa, was introduced by the Ministry of Foreign Affairs and International Cooperation in April 2006.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "a61ade8cf41e3be2",
-  "context": "លិខិតបញ្ជាក់សំបុត្រកំណើត responsive layout - senate cambodia e-visa information the cambodia e-visa, or electronic visa, was introduced by the ministry of foreign affairs and international cooperation in april 2006. this convenient online platform allows travelers worldwide to apply for a cambo"
- },
- {
-  "id": "visa:kh-evisa:more1",
-  "read": "https://recberlin.mfaic.gov.kh/en-us/cambodias-e-visa",
-  "quote": "Tourist (T) and Ordinary/Business (E) visas",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "a61ade8cf41e3be2",
-  "context": "for a cambodia visa ( available for diplomatic (a), official (b), courtesy (c), tourist (t) and ordinary/business (e) visas) from anywhere with internet access, simplifying their travel planning and prep"
- },
- {
-  "id": "visa:mv-tourist-voa",
-  "read": "https://immigration.gov.mv/visa/tourist-visa/",
-  "quote": "Tourist visa is granted on arrival to the Maldives. Foreigners traveling to Maldives as tourists do not require pre-approval for the visa.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "42e5938ec5627aae",
-  "context": "sa watch resources contact queue home visa tourist visa tourist visa on arrival tourist visa is granted on arrival to the maldives. foreigners traveling to maldives as tourists do not require pre-approval for the visa. however, visitors must satisfy the basic entry requirements to get immigration "
- },
- {
-  "id": "visa:eg-evisa",
-  "read": "https://www.visa2egypt.gov.eg/eVisa/FAQ",
-  "quote": "A citizen of a foreign country, wishing to enter The Arab Republic of Egypt, generally must first obtain an e-Visa via the Egypt e-Visa Portal.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "9ee7e662d62d6b22",
-  "context": ". who requires a visa? who requires a visa to enter the arab republic of egypt? a citizen of a foreign country, wishing to enter the arab republic of egypt, generally must first obtain an e-visa via the egypt e-visa portal. nationals of the countries listed below may be issued with an e-visa upon appli"
- },
- {
-  "id": "visa:eg-evisa:more1",
-  "read": "https://www.visa2egypt.gov.eg/eVisa/FAQ",
-  "quote": "Chile China China/Taiwan",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "9ee7e662d62d6b22",
-  "context": "n bahrain belarus belgium bolivia bosnia and herzegovina brazil bulgaria canada chile china china/taiwan colombia croatia cyprus czech denmark ecuador estonia finland france georgia ge"
- },
- {
-  "id": "visa:ke-eta",
-  "read": "https://etakenya.go.ke/how-to-apply",
-  "quote": "All visitors including infants and children who intend to travel to the Republic of Kenya must have an approved Electronic Travel Authorisation (eTA) before the start of their journey.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "db249e6be3324018",
-  "context": "thorisation close menu home eligibility english settings back home how to apply all visitors including infants and children who intend to travel to the republic of kenya must have an approved electronic travel authorisation (eta) before the start of their journey. persons who are exempt from obtaining the electronic travel authorisation (eta)"
- },
- {
-  "id": "visa:ma-cn-visa-free",
-  "read": "https://www.consulat.ma/en/list-countries-whose-citizens-are-exempted-entry-visa-morocco",
-  "quote": "List of countries whose citizens are exempted from entry visa into Morocco",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "f6600e750ea25dd2",
-  "context": "list of countries whose citizens are exempted from entry visa into morocco | consular services skip to main content kingdom of morocco ministry of foreign"
- },
- {
-  "id": "visa:ma-cn-visa-free:more1",
-  "read": "https://www.consulat.ma/en/list-countries-whose-citizens-are-exempted-entry-visa-morocco",
-  "quote": "Canada Peru Chile Poland China",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "f6600e750ea25dd2",
-  "context": " brazil oman bulgaria portugal burkina faso netherlands ivory coast philippines canada peru chile poland china puerto rico cyprus qatar colombia macao (administrative area) congo (brazzavill"
- },
- {
-  "id": "visa:np-cn-tourist-voa",
-  "read": "https://cn.nepalembassy.gov.np/pages/visa/",
-  "quote": "Chinese nationals are eligible to obtain on-arrival visa at authorized entry points including the Tribhuvan International Airport in Kathmandu.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "41c2c69040fa6ff2",
-  "context": "lates in lhasa, hong kong, guangzhou or any diplomatic mission of nepal abroad. chinese nationals are eligible to obtain on-arrival visa at authorized entry points including the tribhuvan international airport in kathmandu. this provision also applies to mongolia and dprk nationals. tourist visa for ne"
- },
- {
-  "id": "visa:np-cn-tourist-voa:more1",
-  "read": "https://cn.nepalembassy.gov.np/pages/visa/",
-  "quote": "No Visa Fee is charged from Chinese Nationals for Tourist visa",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "41c2c69040fa6ff2",
-  "context": "ions on the webpage please click here. instructions for visa processing general no visa fee is charged from chinese nationals for tourist visa (other than chinese nationals are, however, required to pay visa fee) holders o"
- },
- {
-  "id": "visa:np-cn-tourist-voa:more2",
-  "read": "https://th.nepalembassy.gov.np/pages/visa-related-5/",
-  "quote": "Chinese Nationals are eligible for 150 days tourist Gratis VISA in a given VISA year.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "ab0df56a011b7df5",
-  "context": "ation of department of immigration, non-residential nepalese (nrn) card holder, chinese nationals are eligible for 150 days tourist gratis visa in a given visa year. visa exemption: nepali visa exemption facilities are available based on the rec"
- },
- {
-  "id": "visa:ph-9a",
-  "read": "https://evisa.gov.ph/page/policy",
-  "quote": "9(a) Temporary Visitors Visa for visitors coming for business, pleasure, medical treatment, training, attendance in conferences, meetings and workshops/seminars.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "5a8260e70bec461c",
-  "context": " enter the philippines without visa visa-required nationals non-immigrant visas 9(a) temporary visitors visa for visitors coming for business, pleasure, medical treatment, training, attendance in conferences, meetings and workshops/seminars. minimum requirements: passport/travel document valid for at least six (6) month"
- },
- {
-  "id": "visa:tz-visa",
-  "read": "https://www.immigration.go.tz/documents/Visa-guideline.pdf",
-  "quote": "A Visa is an authorization given to a foreigner to enable him to travel and present himself for entry clearance into Tanzania.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "0edf98c5ee56e8a4",
-  "context": "tanzania visa guidelines 1. important notice i. a visa is an authorization given to a foreigner to enable him to travel and present himself for entry clearance into tanzania. a visa grant notice is a notification informing the applicant of the authorizat"
- },
- {
-  "id": "visa:om-cn-no-tourist-visa",
-  "read": "https://www.rop.gov.om/english/VisaExempt.aspx",
-  "quote": "List No. (1): Countries that can be entered without a tourist visa",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "9183c06b5dd1ac21",
-  "context": "s whose citizens are allowed to enter the sultanate of oman with a tourist visa list no. (1): countries that can be entered without a tourist visa european countries (44 countries) portugal estonia spain sweden denmark czech r"
- },
- {
-  "id": "visa:om-cn-no-tourist-visa:more1",
-  "read": "https://www.rop.gov.om/english/VisaExempt.aspx",
-  "quote": "Macau Island China French Guiana",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "9183c06b5dd1ac21",
-  "context": "ey taiwan lebanon south korea canada hong kong new zealand malaysia russia iran macau island china french guiana singapore seychelles kazakhstan uzbekistan bosnia and herzegovina mauritius lis"
- },
- {
-  "id": "visa:am-cn-visa-free",
-  "read": "https://www.mfa.am/en/whoneedvisa",
-  "quote": "List of countries, with which Armenia has a visa-free regime according to bilateral and multilateral agreements",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "5717b860be2b574d",
-  "context": "/ _ \\ | \\ \\/ / # | |_) | | | (_) | | __/ (__| |_ | |_) | |_| | | | | | __/ | |> list of countries, with which armenia has a visa-free regime according to bilateral and multilateral agreements - mfa.am font size site color հայ eng рус fra armenia ministry foreign policy p"
- },
- {
-  "id": "visa:am-cn-visa-free:more1",
-  "read": "https://www.mfa.am/en/whoneedvisa",
-  "quote": "9. China All types of passports",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "5717b860be2b574d",
-  "context": "rts only 7. brazil all types of passports 8. bulgaria diplomatic passports only 9. china all types of passports 10. croatia diplomatic and service passports only 11. cyprus diplomatic and ser"
- },
- {
-  "id": "visa:th-non-b-work-permit",
-  "read": "https://mfa.go.th/en/publicservice/non-immigrant-visa-b-for-business-and-work",
-  "quote": "Holder of this type of visa wishing to work in Thailand must be granted a work permit before starting work.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "7e9f96cac3a12320",
-  "context": "ss-approved visa category \"b-a\" and investment and business visa category \"ib\". holder of this type of visa wishing to work in thailand must be granted a work permit before starting work. the visa fee is 2,000 baht for single-entry with three-month validity and 5,000"
- },
- {
-  "id": "visa:th-non-b-work-permit:more1",
-  "read": "https://osos.boi.go.th/en/how-to/218/Getting-Visa--Work-Permit/",
-  "quote": "The Act requires that any foreigner working in Thailand must obtain a work permit before beginning work.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "5fbee1b261741d1d",
-  "context": " engage in authorized work while the application is being processed. procedures the act requires that any foreigner working in thailand must obtain a work permit before beginning work. section 11 of the act stipulates that while a prospective employer may file an "
- },
- {
-  "id": "visa:th-non-b-work-permit:fee",
-  "read": "https://mfa.go.th/en/publicservice/non-immigrant-visa-b-for-business-and-work",
-  "quote": "The visa fee is 2,000 Baht for single-entry with three-month validity and 5,000 Baht for multiple entries with one-year validity.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "7e9f96cac3a12320",
-  "context": "wishing to work in thailand must be granted a work permit before starting work. the visa fee is 2,000 baht for single-entry with three-month validity and 5,000 baht for multiple entries with one-year validity. 1.2 nationals of certain countries are required to apply for a visa only at the"
- },
- {
-  "id": "visa:vn-work-permit",
-  "read": "https://chinhsachonline.chinhphu.vn/lao-dong-nuoc-ngoai-thu-viec-van-phai-co-giay-phep-lao-dong-90849.htm",
-  "quote": "người sử dụng lao động nước ngoài thực hiện thủ tục đề nghị cấp giấy phép lao động được quy định tại Điều 18 Nghị định số 219/2025/NĐ-CP",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "66280531a8e5955d",
-  "context": "việc của người lao động nước ngoài là \"thực hiện hợp đồng lao động\". đồng thời, người sử dụng lao động nước ngoài thực hiện thủ tục đề nghị cấp giấy phép lao động được quy định tại điều 18 nghị định số 219/2025/nđ-cp. khoản 4 điều 22 nghị định số 219/2025/nđ-cp quy định: \"đối với người lao động "
- },
- {
-  "id": "visa:vn-work-permit:more1",
-  "read": "https://chinhsachonline.chinhphu.vn/bo-chi-dao-go-vuong-gia-han-giay-phep-lao-dong-81124.htm",
-  "quote": "Nghị định đã phân cấp, phân quyền cho UBND cấp có thẩm quyền cấp, cấp lại, gia hạn, thu hồi giấy phép lao động",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "795549e9e3ea7fdf",
-  "context": "o động nước ngoài làm việc tại việt nam, có hiệu lực từ ngày 7/8/2025. theo đó, nghị định đã phân cấp, phân quyền cho ubnd cấp có thẩm quyền cấp, cấp lại, gia hạn, thu hồi giấy phép lao động và giấy xác nhận không thuộc diện cấp giấy phép lao động (khoản 1 điều 4). tuy "
- },
- {
-  "id": "visa:vn-work-permit:more2",
-  "read": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2025/8/45798/58141-1-20251073-1074219-2025-nd-cp.pdf",
-  "quote": "Quy định về người lao động nước ngoài làm việc tại Việt Nam",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "3fa818198324d95e",
-  "context": "_________________ số: 219/2025/nđ-cp hà nội, ngày 07 tháng 8 năm 2025 nghị định quy định về người lao động nước ngoài làm việc tại việt nam căn cứ luật tổ chức chính phủ số 63/2025/qh15; căn cứ bộ luật lao động số 45/20"
- },
- {
-  "id": "visa:kz-foreign-labour-permit",
-  "read": "https://invest.gov.kz/invest-guide/doing-business/labor-laws-and-labor-force/",
-  "quote": "Foreign labor is attracted by employers to carry out labor activities in the Republic of Kazakhstan on the basis of permissions for the recruitment of foreign labor, issued by local executive bodies of the relevant administrative-territorial units.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "d61accc6c29a2cd9",
-  "context": "t labor activities on the territory of the republic of kazakhstan. work permits foreign labor is attracted by employers to carry out labor activities in the republic of kazakhstan on the basis of permissions for the recruitment of foreign labor, issued by local executive bodies of the relevant administrative-territorial units. local executive bodies in the territory of the relevant administrative-territor"
- },
- {
-  "id": "visa:kz-foreign-labour-permit:more1",
-  "read": "https://invest.gov.kz//about-us/faq/",
-  "quote": "In order to obtain a labor visa of category C3, it is necessary to submit a permit to attract foreign labor from the local executive body at the place of work of the IRS.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "45f93ca700b0e614",
-  "context": " the answer helpful to you? yes no what is required to apply for a work visa? + in order to obtain a labor visa of category c3, it is necessary to submit a permit to attract foreign labor from the local executive body at the place of work of the irs. the list of persons exempted from quota requirements and obtaining permits to a"
- },
- {
-  "id": "visa:kz-foreign-labour-permit:more2",
-  "read": "https://www.gov.kz/article/213147?lang=en",
-  "quote": "the employer shall submit an application to the local executive body at the place of employment of foreign workers",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "ee33f86e57e930eb",
-  "context": "ore than 10 employees. to obtain permits for the employment of foreign workers, the employer shall submit an application to the local executive body at the place of employment of foreign workers through the web portal of the \"e-government\" www.egov.kz, www.elicense ( the do"
- },
- {
-  "id": "visa:tr-work-permit",
-  "read": "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6735.pdf",
-  "quote": "Bu Kanun kapsamında yer alan yabancıların çalışma izni olmaksızın Türkiye’de çalışmaları veya çalıştırılmaları yasaktır.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "7088dbef0539ef79",
-  "context": "belirlenen uluslararası işgücü politikası esas alınarak bakanlıkça verilir. (2) bu kanun kapsamında yer alan yabancıların çalışma izni olmaksızın türkiye'de çalışmaları veya çalıştırılmaları yasaktır. (3) diğer kanunlarda ya da türkiye'nin taraf olduğu ikili veya çok taraflı anla"
- },
- {
-  "id": "visa:tr-work-permit:more1",
-  "read": "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6735.pdf",
-  "quote": "Çalışma izni başvuruları yurt içinde doğrudan Bakanlığa, yurt dışında yabancının vatandaşı olduğu veya yasal olarak bulunduğu ülkedeki Türkiye Cumhuriyeti büyükelçilikleri veya başkonsolosluklarına yapılır.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "7088dbef0539ef79",
-  "context": "alışma hakkı saklıdır. çalışma izni başvurusu ve değerlendirilmesi madde 7- (1) çalışma izni başvuruları yurt içinde doğrudan bakanlığa, yurt dışında yabancının vatandaşı olduğu veya yasal olarak bulunduğu ülkedeki türkiye cumhuriyeti büyükelçilikleri veya başkonsolosluklarına yapılır. yurt dışında yapılan çalışma izni başvuruları türkiye cumhuriyeti büyükelçilikl"
- },
- {
-  "id": "visa:rs-single-permit",
-  "read": "https://welcometoserbia.gov.rs/residence-and-work-permit",
-  "quote": "In order to work in Serbia, you must have an appropriate visa D issued on the basis of employment or a temporary residence and and work permit.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "38fa06a89a922686",
-  "context": "ons temporary residence in serbia ћир lat eng rus chn residence and work permit in order to work in serbia, you must have an appropriate visa d issued on the basis of employment or a temporary residence and and work permit. in some cases, a temporary residence permit may also grant the right to work. i"
- },
- {
-  "id": "visa:rs-single-permit:more1",
-  "read": "https://welcometoserbia.gov.rs/information-about-the-single-permit",
-  "quote": "the request for the issuance of a single residence and work permit can be submitted by the foreign citizen as well as by the employer on behalf of the foreign citizen",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "02de5a40fde004d7",
-  "context": "permits for their stay and work. it is particularly important to point out that the request for the issuance of a single residence and work permit can be submitted by the foreign citizen as well as by the employer on behalf of the foreign citizen, i.e. an authorized person, for a larger number of foreign workers they will hi"
- },
- {
-  "id": "visa:sa-work-visa",
-  "read": "https://www.hrsd.gov.sa/en/ministry-services/services/%D8%B7%D9%84%D8%A8-%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%A7%D9%84%D8%AA%D8%A3%D8%B4%D9%8A%D8%B1%D8%A7%D8%AA",
-  "quote": "Through the Qiwa platform, you can Electronically and efficiently issue permanent visas, temporary visas, and temporary work visas for Hajj and Umrah services.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "cac30ff6801c8aa3",
-  "context": " services visa application visa application service link sector business sector through the qiwa platform, you can electronically and efficiently issue permanent visas, temporary visas, and temporary work visas for hajj and umrah services. youll also have access to important visa-related information, such as visa fees"
- },
- {
-  "id": "visa:sa-work-visa:more1",
-  "read": "https://www.hrsd.gov.sa/en/ministry-services/services/%D8%B7%D9%84%D8%A8-%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%A7%D9%84%D8%AA%D8%A3%D8%B4%D9%8A%D8%B1%D8%A7%D8%AA",
-  "quote": "Select Instant Work Visas under the \"Employee Recruitment\" section.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "cac30ff6801c8aa3",
-  "context": "g in to your business account on qiwa. go to the \"services\" tab in the sidebar. select instant work visas under the \"employee recruitment\" section. you can choose between a permanent work visa, a temporary work visa, or a tempo"
- },
- {
-  "id": "visa:om-work-visa",
-  "read": "https://www.rop.gov.om/english/Visas.aspx",
-  "quote": "It is granted at the request and on the responsibility of an employer to a foreigner who is coming to Oman for employment.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "a71dd47c4506e830",
-  "context": "visa temporary work visa family joining visa student visa work visa description it is granted at the request and on the responsibility of an employer to a foreigner who is coming to oman for employment. unless the foreigner is invited by a government organization a labour permit fr"
- },
- {
-  "id": "visa:om-work-visa:more1",
-  "read": "https://www.rop.gov.om/english/Visas.aspx",
-  "quote": "Unless the foreigner is invited by a government organization a labour permit from the Ministry of Manpower is needed.",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "a71dd47c4506e830",
-  "context": "ponsibility of an employer to a foreigner who is coming to oman for employment. unless the foreigner is invited by a government organization a labour permit from the ministry of manpower is needed. the visa is valid for staying in the country for 2 years as of the date of stam"
- },
- {
   "id": "mac-food-beverage",
   "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
   "quote": "food and beverage establishments can only be open to the public after issue of the license or registration certificate.",
@@ -20600,5 +20070,795 @@
   "found": true,
   "sha256": "8dbbdae5242ca366",
   "context": "istrative region and the beneficiary entity shall be the labour affairs bureau. validity of licence: the licence is valid for 2 consecutive calendar years from the issue date of the licence until december 31 of the following year. the result of completing the service/amount methods of s"
+ },
+ {
+  "id": "visa:th-cn-visa-free",
+  "read": "https://hochiminh.thaiembassy.org/th/content/agreement-between-the-government-of-the-kingdom-of",
+  "quote": "From 1 March 2024, holders of passports for public affairs or ordinary passports of the People's Republic of China will be exempted from visa requirement for entry into, exit from, or transit through the Kingdom of Thailand for each single stay not exceeding thirty (30) days",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "2825319075de3496",
+  "context": "วันที่นำเข้าข้อมูล 27 ก.พ. 2567 วันที่ปรับปรุงข้อมูล 27 ก.พ. 2567 | 10,661 view from 1 march 2024, holders of passports for public affairs or ordinary passports of the people's republic of china will be exempted from visa requirement for entry into, exit from, or transit through the kingdom of thailand for each single stay not exceeding thirty (30) days and for a cumulative period of stays not exceeding ninety (90) days in any one "
+ },
+ {
+  "id": "visa:my-cn-visa-free",
+  "read": "https://www.imi.gov.my/wp-content/uploads/2022/01/21OKT_FAQs-MYS-CHINA_LULUS.pdf",
+  "quote": "Effective from 17 July 2025, eligible Chinese citizens no longer need a visa to enter Malaysia for certain purposes.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "fe89309627e0873b",
+  "context": "s, and supporting broader economic and trade engagement between both countries. effective from 17 july 2025, eligible chinese citizens no longer need a visa to enter malaysia for certain purposes. it also enhances and strengthens immigration control by introducing a defined c"
+ },
+ {
+  "id": "visa:my-cn-visa-free:more1",
+  "read": "https://www.imi.gov.my/wp-content/uploads/2022/01/21OKT_FAQs-MYS-CHINA_LULUS.pdf",
+  "quote": "Holders of ordinary and public affairs passports of China, valid for at least 6 months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "fe89309627e0873b",
+  "context": "le, and in what situations does the agreement apply? a: eligible individuals:  holders of ordinary and public affairs passports of china, valid for at least 6 months. visa-free entry is allowed for up to 30 days per entry for the following purpos"
+ },
+ {
+  "id": "visa:my-cn-visa-free:more2",
+  "read": "https://www.imi.gov.my/wp-content/uploads/2022/01/21OKT_FAQs-MYS-CHINA_LULUS.pdf",
+  "quote": "Maximum 30 days per entry. The duration of stay starts from the day of arrival and is not extendable.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "fe89309627e0873b",
+  "context": "ys period. q3: what is the allowed duration of visa-free stay in malaysia? a:  maximum 30 days per entry. the duration of stay starts from the day of arrival and is not extendable.  the cumulative period of stay shall not exceed 90 days within any 180 days pe"
+ },
+ {
+  "id": "visa:my-cn-visa-free:more3",
+  "read": "https://www.imi.gov.my/wp-content/uploads/2022/01/21OKT_FAQs-MYS-CHINA_LULUS.pdf",
+  "quote": "The cumulative period of stay shall not exceed 90 days within any 180 days period.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "fe89309627e0873b",
+  "context": "y. the duration of stay starts from the day of arrival and is not extendable.  the cumulative period of stay shall not exceed 90 days within any 180 days period. those who intend to stay for a longer period of more than 30 days or purposes s"
+ },
+ {
+  "id": "visa:id-visitor-voa",
+  "read": "https://evisa.imigrasi.go.id/front/info/evoa",
+  "quote": "Visitor Visa is a single-entry visa which is valid for 30 days stay in Indonesia with the purpose of Tourism, Government Visit, Business Meeting, Goods Purchasing, or Transit only.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "80766a62745a98dc",
+  "context": "run by the directorate general of immigration ministry of law and human rights. visitor visa is a single-entry visa which is valid for 30 days stay in indonesia with the purpose of tourism, government visit, business meeting, goods purchasing, or transit only. the validity period of visitor visa is different from the period of stay in ind"
+ },
+ {
+  "id": "visa:id-visitor-voa:more1",
+  "read": "https://evisa.imigrasi.go.id/front/info/evoa",
+  "quote": "Holders of passports of these following countries are eligible to apply for Visitor Visa: Albania Andorra Argentina Australia Austria Bahrain Belarus Belgium Bosnia Herzegovina Brazil Brunei Darussalam Bulgaria Cambodia Canada Chile China",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "80766a62745a98dc",
+  "context": "or a new visitor visa, visa on arrival at the airport, or other types of visas. holders of passports of these following countries are eligible to apply for visitor visa: albania andorra argentina australia austria bahrain belarus belgium bosnia herzegovina brazil brunei darussalam bulgaria cambodia canada chile china colombia croatia cyprus czech denmark ecuador egypt estonia finland france germ"
+ },
+ {
+  "id": "visa:vn-evisa",
+  "read": "https://evisa.xuatnhapcanh.gov.vn/en_US/web/guest/trang-chu-ttdt",
+  "quote": "Vietnam E-visa is valid for maximum of 90 days, single or multiple entry.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "7c0bfffa88d04817",
+  "context": "ssued to foreigners by vietnamese immigration department via electronic system. vietnam e-visa is valid for maximum of 90 days, single or multiple entry. outside vietnam foreigners who want to enter vietnam can personally apply for e"
+ },
+ {
+  "id": "visa:lk-visa-free",
+  "read": "https://www.eta.gov.lk/slvisa/",
+  "quote": "A free Visa regime is implemented for nationals of China, India, Indonesia, Russia, Thailand, Malaysia, and Japan",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "bc983af18dfba5c1",
+  "context": "09.27 00:00) china, india, indonesia, russia, thailand, malaysia, and japan 01. a free visa regime is implemented for nationals of china, india, indonesia, russia, thailand, malaysia, and japan with immediate effect. 02. nationals of the above-nominated countries possessin"
+ },
+ {
+  "id": "visa:lk-visa-free:more1",
+  "read": "https://www.eta.gov.lk/slvisa/",
+  "quote": "Above nominated nationals should apply for Electronic Travel Authorization (ETA) before arriving in Sri Lanka",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "bc983af18dfba5c1",
+  "context": "inary passports are eligible to enjoy a visa-free regime under this scheme. 03. above nominated nationals should apply for electronic travel authorization (eta) before arriving in sri lanka subject to granting/issuing free of charge. 04. under this scheme tourists can "
+ },
+ {
+  "id": "visa:uz-cn-visa-free",
+  "read": "https://lex.uz/en/docs/7526294",
+  "quote": "shall be exempted from visa requirement for entry into, exit from or transit through the territory of the other Contracting Party for each single stay not exceeding thirty (30) days and for a cumulative period of stay not exceeding ninety (90) days in any one hundred and eighty (180)-day-period.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9f84c8631434215f",
+  "context": "ic of uzbekistan holding valid ordinary passports of the republic of uzbekistan shall be exempted from visa requirement for entry into, exit from or transit through the territory of the other contracting party for each single stay not exceeding thirty (30) days and for a cumulative period of stay not exceeding ninety (90) days in any one hundred and eighty (180)-day-period. suggestion to the document listen to audio get a link from a document element a"
+ },
+ {
+  "id": "visa:rs-cn-visa-free",
+  "read": "https://mfa.gov.rs/en/citizens/travel-serbia/visa-regime/kina",
+  "quote": "For holders of ordinary passports: No visas required for visits of up to 30 days",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "c7483079a12b977b",
+  "context": "n\") and ordinary business passports held by chinese citizens: no visas required for holders of ordinary passports: no visas required for visits of up to 30 days chinese citizens, holders of passports sar hong kong: no visas required for vis"
+ },
+ {
+  "id": "visa:rs-cn-visa-free:more1",
+  "read": "https://www.srbija.gov.rs/vest/en/120331/agreement-on-abolition-of-visas-between-serbia-china-in-force.php",
+  "quote": "citizens of Serbia and the People's Republic of China will be able to stay or transit the territory of the two countries up to 30 days from the date of first entry into the country",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "bb65316df2cb4aa0",
+  "context": " visas on ordinary passports entered into force yesterday. under the agreement, citizens of serbia and the people's republic of china will be able to stay or transit the territory of the two countries up to 30 days from the date of first entry into the country. share: media press service statements of ministries belgrade, 25 november 2026"
+ },
+ {
+  "id": "visa:ge-cn-visa-free",
+  "read": "https://mfa.gov.ge/en/news/425297-28-misidan-saqartvelosa-da-chinetis-sakhalkho-respublikas-shoris-uvizo-mimosvlis-shesakheb-shetankhm",
+  "quote": "Bilateral Visa Exemption Agreement for holders of ordinary passports between the Government of Georgia and the Government of the People's Republic of China will come into effect starting from 28 May 2024.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "57a4d89c1fe03dbe",
+  "context": "ent of georgia and the government of the people's republic of china 28 may 2024 bilateral visa exemption agreement for holders of ordinary passports between the government of georgia and the government of the people's republic of china will come into effect starting from 28 may 2024. under this agreement, georgian citizens can travel to china without a visa and "
+ },
+ {
+  "id": "visa:by-cn-visa-free",
+  "read": "https://mfa.gov.by/en/visa/freemove/general/",
+  "quote": "People's Republic of China (30 days but no longer than 90 days within one calendar year)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "6d3b7b2c683b1344",
+  "context": "isiting the burial places) kyrgyzstan oman (up to 30 days) laos (up to 30 days) people's republic of china (30 days but no longer than 90 days within one calendar year) hong kong special administrative region of the people's republic of china – up "
+ },
+ {
+  "id": "visa:by-cn-visa-free:more1",
+  "read": "https://mfa.gov.by/en/press/news_mfa/e662c863fe6990d4.html",
+  "quote": "holders of common passports shall be exempted from visa requirements to enter into, exit from and transit through the territory of the state of the other party, provided that their uninterrupted stay on the territory of this state is not exceeding 30 days",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1732daf38916aa1e",
+  "context": "n qingdao june 10, 2018 will enter into force. in accordance with the agreement holders of common passports shall be exempted from visa requirements to enter into, exit from and transit through the territory of the state of the other party, provided that their uninterrupted stay on the territory of this state is not exceeding 30 days, but no longer than 90 days within one calendar year. русская версия беларуская"
+ },
+ {
+  "id": "visa:qa-cn-visa-free",
+  "read": "https://mofa.gov.qa/en/qatar/latest-articles/latest-news/details/2018/12/26/visa-exemption-agreement-between-qatar-and-china-enters-into-force",
+  "quote": "the visa exemption agreement for the citizens of the State of Qatar and the People's Republic of China, entered into force on December 21, 2018",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "413c688c60ab17e2",
+  "context": "e department of consular affairs at the ministry of foreign affairs stated that the visa exemption agreement for the citizens of the state of qatar and the people's republic of china, entered into force on december 21, 2018. our mission adopt well-established policies that achieve the aspirations and i"
+ },
+ {
+  "id": "visa:tr-cn-visa-free",
+  "read": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa",
+  "quote": "Ordinary passport holder People’s Republic of China nationals are exempt from visa up to 90 days in any 180 day period as of 2 January 2026.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "c434f9bd53be1247",
+  "context": "exempted from visa for their travels up to 90 days. people's republic of china: ordinary passport holder people's republic of china nationals are exempt from visa up to 90 days in any 180 day period as of 2 january 2026. holders of official passports are exempt from visa requirements for stays of up"
+ },
+ {
+  "id": "visa:tr-evisa",
+  "read": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa",
+  "quote": "Please note that e-visa is only valid when the purpose of travel is tourism or commerce.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "c434f9bd53be1247",
+  "context": "n concerning their identity, passport and travel dates and pay visa fee online. please note that e-visa is only valid when the purpose of travel is tourism or commerce. for other purposes, such as work and study, visas are given by turkish embassie"
+ },
+ {
+  "id": "visa:kh-evisa",
+  "read": "https://recberlin.mfaic.gov.kh/en-us/cambodias-e-visa",
+  "quote": "The Cambodia e-Visa, or Electronic Visa, was introduced by the Ministry of Foreign Affairs and International Cooperation in April 2006.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "a61ade8cf41e3be2",
+  "context": "លិខិតបញ្ជាក់សំបុត្រកំណើត responsive layout - senate cambodia e-visa information the cambodia e-visa, or electronic visa, was introduced by the ministry of foreign affairs and international cooperation in april 2006. this convenient online platform allows travelers worldwide to apply for a cambo"
+ },
+ {
+  "id": "visa:kh-evisa:more1",
+  "read": "https://recberlin.mfaic.gov.kh/en-us/cambodias-e-visa",
+  "quote": "Tourist (T) and Ordinary/Business (E) visas",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "a61ade8cf41e3be2",
+  "context": "for a cambodia visa ( available for diplomatic (a), official (b), courtesy (c), tourist (t) and ordinary/business (e) visas) from anywhere with internet access, simplifying their travel planning and prep"
+ },
+ {
+  "id": "visa:mv-tourist-voa",
+  "read": "https://immigration.gov.mv/visa/tourist-visa/",
+  "quote": "Tourist visa is granted on arrival to the Maldives. Foreigners traveling to Maldives as tourists do not require pre-approval for the visa.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "a06874795d5fd1c8",
+  "context": "sa watch resources contact queue home visa tourist visa tourist visa on arrival tourist visa is granted on arrival to the maldives. foreigners traveling to maldives as tourists do not require pre-approval for the visa. however, visitors must satisfy the basic entry requirements to get immigration "
+ },
+ {
+  "id": "visa:eg-evisa",
+  "read": "https://www.visa2egypt.gov.eg/eVisa/FAQ",
+  "quote": "A citizen of a foreign country, wishing to enter The Arab Republic of Egypt, generally must first obtain an e-Visa via the Egypt e-Visa Portal.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9ee7e662d62d6b22",
+  "context": ". who requires a visa? who requires a visa to enter the arab republic of egypt? a citizen of a foreign country, wishing to enter the arab republic of egypt, generally must first obtain an e-visa via the egypt e-visa portal. nationals of the countries listed below may be issued with an e-visa upon appli"
+ },
+ {
+  "id": "visa:eg-evisa:more1",
+  "read": "https://www.visa2egypt.gov.eg/eVisa/FAQ",
+  "quote": "Chile China China/Taiwan",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9ee7e662d62d6b22",
+  "context": "n bahrain belarus belgium bolivia bosnia and herzegovina brazil bulgaria canada chile china china/taiwan colombia croatia cyprus czech denmark ecuador estonia finland france georgia ge"
+ },
+ {
+  "id": "visa:ke-eta",
+  "read": "https://etakenya.go.ke/how-to-apply",
+  "quote": "All visitors including infants and children who intend to travel to the Republic of Kenya must have an approved Electronic Travel Authorisation (eTA) before the start of their journey.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "db249e6be3324018",
+  "context": "thorisation close menu home eligibility english settings back home how to apply all visitors including infants and children who intend to travel to the republic of kenya must have an approved electronic travel authorisation (eta) before the start of their journey. persons who are exempt from obtaining the electronic travel authorisation (eta)"
+ },
+ {
+  "id": "visa:ma-cn-visa-free",
+  "read": "https://www.consulat.ma/en/list-countries-whose-citizens-are-exempted-entry-visa-morocco",
+  "quote": "List of countries whose citizens are exempted from entry visa into Morocco",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f6600e750ea25dd2",
+  "context": "list of countries whose citizens are exempted from entry visa into morocco | consular services skip to main content kingdom of morocco ministry of foreign"
+ },
+ {
+  "id": "visa:ma-cn-visa-free:more1",
+  "read": "https://www.consulat.ma/en/list-countries-whose-citizens-are-exempted-entry-visa-morocco",
+  "quote": "Canada Peru Chile Poland China",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f6600e750ea25dd2",
+  "context": " brazil oman bulgaria portugal burkina faso netherlands ivory coast philippines canada peru chile poland china puerto rico cyprus qatar colombia macao (administrative area) congo (brazzavill"
+ },
+ {
+  "id": "visa:np-cn-tourist-voa",
+  "read": "https://cn.nepalembassy.gov.np/pages/visa/",
+  "quote": "Chinese nationals are eligible to obtain on-arrival visa at authorized entry points including the Tribhuvan International Airport in Kathmandu.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "41c2c69040fa6ff2",
+  "context": "lates in lhasa, hong kong, guangzhou or any diplomatic mission of nepal abroad. chinese nationals are eligible to obtain on-arrival visa at authorized entry points including the tribhuvan international airport in kathmandu. this provision also applies to mongolia and dprk nationals. tourist visa for ne"
+ },
+ {
+  "id": "visa:np-cn-tourist-voa:more1",
+  "read": "https://cn.nepalembassy.gov.np/pages/visa/",
+  "quote": "No Visa Fee is charged from Chinese Nationals for Tourist visa",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "41c2c69040fa6ff2",
+  "context": "ions on the webpage please click here. instructions for visa processing general no visa fee is charged from chinese nationals for tourist visa (other than chinese nationals are, however, required to pay visa fee) holders o"
+ },
+ {
+  "id": "visa:np-cn-tourist-voa:more2",
+  "read": "https://th.nepalembassy.gov.np/pages/visa-related-5/",
+  "quote": "Chinese Nationals are eligible for 150 days tourist Gratis VISA in a given VISA year.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ab0df56a011b7df5",
+  "context": "ation of department of immigration, non-residential nepalese (nrn) card holder, chinese nationals are eligible for 150 days tourist gratis visa in a given visa year. visa exemption: nepali visa exemption facilities are available based on the rec"
+ },
+ {
+  "id": "visa:ph-9a",
+  "read": "https://evisa.gov.ph/page/policy",
+  "quote": "9(a) Temporary Visitors Visa for visitors coming for business, pleasure, medical treatment, training, attendance in conferences, meetings and workshops/seminars.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "5a8260e70bec461c",
+  "context": " enter the philippines without visa visa-required nationals non-immigrant visas 9(a) temporary visitors visa for visitors coming for business, pleasure, medical treatment, training, attendance in conferences, meetings and workshops/seminars. minimum requirements: passport/travel document valid for at least six (6) month"
+ },
+ {
+  "id": "visa:tz-visa",
+  "read": "https://www.immigration.go.tz/documents/Visa-guideline.pdf",
+  "quote": "A Visa is an authorization given to a foreigner to enable him to travel and present himself for entry clearance into Tanzania.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "0edf98c5ee56e8a4",
+  "context": "tanzania visa guidelines 1. important notice i. a visa is an authorization given to a foreigner to enable him to travel and present himself for entry clearance into tanzania. a visa grant notice is a notification informing the applicant of the authorizat"
+ },
+ {
+  "id": "visa:om-cn-no-tourist-visa",
+  "read": "https://www.rop.gov.om/english/VisaExempt.aspx",
+  "quote": "List No. (1): Countries that can be entered without a tourist visa",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9183c06b5dd1ac21",
+  "context": "s whose citizens are allowed to enter the sultanate of oman with a tourist visa list no. (1): countries that can be entered without a tourist visa european countries (44 countries) portugal estonia spain sweden denmark czech r"
+ },
+ {
+  "id": "visa:om-cn-no-tourist-visa:more1",
+  "read": "https://www.rop.gov.om/english/VisaExempt.aspx",
+  "quote": "Macau Island China French Guiana",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9183c06b5dd1ac21",
+  "context": "ey taiwan lebanon south korea canada hong kong new zealand malaysia russia iran macau island china french guiana singapore seychelles kazakhstan uzbekistan bosnia and herzegovina mauritius lis"
+ },
+ {
+  "id": "visa:am-cn-visa-free",
+  "read": "https://www.mfa.am/en/whoneedvisa",
+  "quote": "List of countries, with which Armenia has a visa-free regime according to bilateral and multilateral agreements",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "5717b860be2b574d",
+  "context": "/ _ \\ | \\ \\/ / # | |_) | | | (_) | | __/ (__| |_ | |_) | |_| | | | | | __/ | |> list of countries, with which armenia has a visa-free regime according to bilateral and multilateral agreements - mfa.am font size site color հայ eng рус fra armenia ministry foreign policy p"
+ },
+ {
+  "id": "visa:am-cn-visa-free:more1",
+  "read": "https://www.mfa.am/en/whoneedvisa",
+  "quote": "9. China All types of passports",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "5717b860be2b574d",
+  "context": "rts only 7. brazil all types of passports 8. bulgaria diplomatic passports only 9. china all types of passports 10. croatia diplomatic and service passports only 11. cyprus diplomatic and ser"
+ },
+ {
+  "id": "visa:pk-business-voa",
+  "read": "https://dgip.gov.pk/visa/categories.php",
+  "quote": "Visa-on-Arrival (VOA) for 30 days to be granted to businessmen of 96 BVL countries on production of any of the above mentioned documents.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "5ff1722ee65a6e12",
+  "context": "commendatory letter by honorary investment counselor of boi/commercial attache. visa-on-arrival (voa) for 30 days to be granted to businessmen of 96 bvl countries on production of any of the above mentioned documents. multiple business visa for 5 years shall be granted within 24 hours, subject to"
+ },
+ {
+  "id": "visa:pk-business-voa:more1",
+  "read": "https://visa.nadra.gov.pk/business-visa-list-bvl/",
+  "quote": "19 China",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "806f8579c21de009",
+  "context": "benin 12 bhutan 13 brazil 14 bulgaria 15 cambodia 16 cameron 17 canada 18 chile 19 china 20 columbia 21 comoros 22 cote de ivoire (ivory coast) 23 croatia 24 czech repu"
+ },
+ {
+  "id": "visa:la-evisa",
+  "read": "https://cn.laoevisa.gov.la/faq",
+  "quote": "The Stay Permit of eVisa is 30 days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "31be1cf560f8d0d3",
+  "context": "the arrival date. 1.10 how long can i stay in laos using the evisa? view more - the stay permit of evisa is 30 days. 1.9 how long is an evisa valid for? view more - an evisa is valid for a maximum"
+ },
+ {
+  "id": "visa:la-evisa:more1",
+  "read": "https://cn.laoevisa.gov.la/faq",
+  "quote": "Currently, you can only apply for Tourist Visa with eVisa.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "31be1cf560f8d0d3",
+  "context": "e lao local time (gmt+7). 1.3 what type of visa can i apply online? view more - currently, you can only apply for tourist visa with evisa. 1.2 who is eligible for an evisa? view more - lao evisa facility is available f"
+ },
+ {
+  "id": "visa:mn-evisa",
+  "read": "https://immigration.gov.mn/en/articles/264/",
+  "quote": "citizens of the countries included in the list can apply online for \"K2\" tourism",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8a22689e7d740f7e",
+  "context": "n updated, now e-visas can be issued to citizens of 99 countries. specifically, citizens of the countries included in the list can apply online for \"k2\" tourism, \"k4\" sports and cultural activities for up to 30 days, and transit or 10-day \""
+ },
+ {
+  "id": "visa:mn-evisa:more1",
+  "read": "https://immigration.gov.mn/en/articles/264/",
+  "quote": "now e-visas can be issued to citizens of 99 countries.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8a22689e7d740f7e",
+  "context": "is regard, the list of countries eligible for e-visa issuance has been updated, now e-visas can be issued to citizens of 99 countries. specifically, citizens of the countries included in the list can apply online f"
+ },
+ {
+  "id": "visa:zm-cn-visa-free",
+  "read": "https://www.zambiaimmigration.gov.zm/nationals-who-dont-require-visa/",
+  "quote": "Nationals Who Do Not Require Visa",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "2cb28fac52ef531c",
+  "context": "nationals who do not require visa – zambia department of immigration skip to main content +260 211 255282 pro@zam"
+ },
+ {
+  "id": "visa:zm-cn-visa-free:more1",
+  "read": "https://www.zambiaimmigration.gov.zm/nationals-who-dont-require-visa/",
+  "quote": "34 China",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "2cb28fac52ef531c",
+  "context": "yman islands 88 madagascar 144 spain 33 channel islands 89 madeira 145 suriname 34 china 90 malawi 146 svalbard and jan mayen islands 35 christmas island 91 malaysia 14"
+ },
+ {
+  "id": "visa:fj-cn-visa-exempt",
+  "read": "https://www.foreignaffairs.gov.fj/fiji-high-commission-new-zealand/visa-permits-waivers/",
+  "quote": "Nationals of the above visa-exempt countries are granted a visitor permit valid for up to (4) months on arrival.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "abbbfe7489dc2bb4",
+  "context": "manent residents of australia must produce a valid re-entry visa for australia) nationals of the above visa-exempt countries are granted a visitor permit valid for up to (4) months on arrival. extensions to the permit may be granted on application/payment of fees for a ma"
+ },
+ {
+  "id": "visa:fj-cn-visa-exempt:more1",
+  "read": "https://www.foreignaffairs.gov.fj/fiji-high-commission-new-zealand/visa-permits-waivers/",
+  "quote": "Canada, Chile, China, Colombia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "abbbfe7489dc2bb4",
+  "context": "sh,barbados,belgium,belize,bermuda,botswana,brazil,brunei darussalam, bulgaria, canada, chile, china, colombia, cook islands [nz passport holder], croatia, cyprus, cuba, czech republic,denma"
+ },
+ {
+  "id": "visa:fj-cn-visa-exempt:more2",
+  "read": "https://www.immigration.gov.fj/visit-transit-in-fiji",
+  "quote": "This visitor permit will allow a visitor up to 4 months of stay.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d0581b224dd15fbd",
+  "context": " in the country. others will be given visitor permits on immigration clearance. this visitor permit will allow a visitor up to 4 months of stay. the stay can further be extended to 2 months if applying for extension and the "
+ },
+ {
+  "id": "visa:jo-voa",
+  "read": "https://mfa.gov.jo/embassy/en/pdf/visa-for-non-restricted1-english.pdf",
+  "quote": "Nationals of non-restricted countries can obtain a visa upon arrival.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "efa4ded550f8ac82",
+  "context": " or received by mail, and it is necessary to obtain a postal tracking number. - nationals of non-restricted countries can obtain a visa upon arrival. - travellers arriving from the king hussein/allenby bridge are advised to read "
+ },
+ {
+  "id": "visa:az-cn-visa-free",
+  "read": "https://migration.gov.az/en/news_detail/16613",
+  "quote": "citizens of the People's Republic of China with valid ordinary passports may enter, exit, and transit through the territory of the Republic of Azerbaijan",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "7b20fb96a48f9042",
+  "context": "ated may 30, 2025, entered into force on july 16, 2025. based on this agreement citizens of the people's republic of china with valid ordinary passports may enter, exit, and transit through the territory of the republic of azerbaijan, as well as citizens of the republic of azerbaijan to the people's republic of "
+ },
+ {
+  "id": "visa:az-cn-visa-free:more1",
+  "read": "https://migration.gov.az/en/news_detail/16613",
+  "quote": "for a single stay not exceeding 30 days and for a cumulative period of stay not exceeding 90 days in any 180-day period",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "7b20fb96a48f9042",
+  "context": "of the republic of azerbaijan to the people's republic of china without a visa, for a single stay not exceeding 30 days and for a cumulative period of stay not exceeding 90 days in any 180-day period. citizens of the people's republic of china temporarily staying in azerbaijan f"
+ },
+ {
+  "id": "visa:az-cn-visa-free:more2",
+  "read": "https://migration.gov.az/en/news_detail/16613",
+  "quote": "entered into force on July 16, 2025",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "7b20fb96a48f9042",
+  "context": "roved by the law no. 208-viiq of the republic of azerbaijan dated may 30, 2025, entered into force on july 16, 2025. based on this agreement citizens of the people's republic of china with valid "
+ },
+ {
+  "id": "visa:mu-cn-no-visa",
+  "read": "https://passport.govmu.org/passport/wp-content/uploads/2021/03/Visa-Requirement-Country-22062022.pdf",
+  "quote": "35 China No visa required.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "46c26593a8589fbb",
+  "context": "pe verde no visa required. 33 chad no visa required. 34 chile no visa required. 35 china no visa required. 36 colombia visa for sixty days on arrival. 37 comoros visa for two weeks on ar"
+ },
+ {
+  "id": "visa:bn-cn-visa-free",
+  "read": "https://www.mfa.gov.bn/china-beijing/SitePages/consularservices.aspx",
+  "quote": "may enter through any designated border points and stay in Brunei Darussalam without requiring a visa for a period not exceeding fourteen (14) days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "576f242b1b9527fb",
+  "context": "passport or public affairs passport, with a minimum validity of six (6) months, may enter through any designated border points and stay in brunei darussalam without requiring a visa for a period not exceeding fourteen (14) days. this takes effects from 8 march 2025 for holders of ordinary passports and from"
+ },
+ {
+  "id": "visa:sc-visitor-permit",
+  "read": "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles",
+  "quote": "A visitor’s permit is issued on arrival in Seychelles to travelers visiting for the purposes of holiday, business, visiting friends or family",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "eb909f8365926502",
+  "context": "ntended stay until arrival back in the holder's country of origin or residence. a visitor's permit is issued on arrival in seychelles to travelers visiting for the purposes of holiday, business, visiting friends or family and who also meet the following criteria: is not a prohibited immigrant is not "
+ },
+ {
+  "id": "visa:sc-visitor-permit:more1",
+  "read": "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles",
+  "quote": "Although a visa is not required to enter Seychelles by other passport holders",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "eb909f8365926502",
+  "context": "isiting seychelles home visa and travel visiting seychelles visiting seychelles although a visa is not required to enter seychelles by other passport holders, visitors should nevertheless have in their possession a valid passport or othe"
+ },
+ {
+  "id": "visa:ng-tourism-f5a",
+  "read": "https://immigration.gov.ng/info-center/tourism-visa-f5a/",
+  "quote": "Stay duration: 30 days, single entry within visa validity.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "64e350261943e362",
+  "context": "nd pay visa fees. obtain visa. validity: 90 days from issuance. extendable: no. stay duration: 30 days, single entry within visa validity. restrictions: no employment. permitted for tourism only. family/group applicati"
+ },
+ {
+  "id": "visa:ng-tourism-f5a:more1",
+  "read": "https://immigration.gov.ng/info-center/tourism-visa-f5a/",
+  "quote": "Restrictions: No employment. Permitted for tourism only.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "64e350261943e362",
+  "context": "nce. extendable: no. stay duration: 30 days, single entry within visa validity. restrictions: no employment. permitted for tourism only. family/group applications: group and family applications for up to 10 persons. "
+ },
+ {
+  "id": "visa:ng-tourism-f5a:more2",
+  "read": "https://immigration.gov.ng/nigerian-visa/",
+  "quote": "While multiple entries are allowed, each individual stay is limited to 30 days; no employment is permitted.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "01f2228dae774f3e",
+  "context": "of return travel, an invitation letter, and the host company's cac certificate. while multiple entries are allowed, each individual stay is limited to 30 days; no employment is permitted. click to apply for svv (embassy) click to apply for e-visa temporary & permanen"
+ },
+ {
+  "id": "visa:th-non-b-work-permit",
+  "read": "https://mfa.go.th/en/publicservice/non-immigrant-visa-b-for-business-and-work",
+  "quote": "Holder of this type of visa wishing to work in Thailand must be granted a work permit before starting work.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "edbffb9393efe70b",
+  "context": "ss-approved visa category \"b-a\" and investment and business visa category \"ib\". holder of this type of visa wishing to work in thailand must be granted a work permit before starting work. the visa fee is 2,000 baht for single-entry with three-month validity and 5,000"
+ },
+ {
+  "id": "visa:th-non-b-work-permit:more1",
+  "read": "https://osos.boi.go.th/en/how-to/218/Getting-Visa--Work-Permit/",
+  "quote": "The Act requires that any foreigner working in Thailand must obtain a work permit before beginning work.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "5fbee1b261741d1d",
+  "context": " engage in authorized work while the application is being processed. procedures the act requires that any foreigner working in thailand must obtain a work permit before beginning work. section 11 of the act stipulates that while a prospective employer may file an "
+ },
+ {
+  "id": "visa:th-non-b-work-permit:fee",
+  "read": "https://mfa.go.th/en/publicservice/non-immigrant-visa-b-for-business-and-work",
+  "quote": "The visa fee is 2,000 Baht for single-entry with three-month validity and 5,000 Baht for multiple entries with one-year validity.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "edbffb9393efe70b",
+  "context": "wishing to work in thailand must be granted a work permit before starting work. the visa fee is 2,000 baht for single-entry with three-month validity and 5,000 baht for multiple entries with one-year validity. 1.2 nationals of certain countries are required to apply for a visa only at the"
+ },
+ {
+  "id": "visa:vn-work-permit",
+  "read": "https://chinhsachonline.chinhphu.vn/lao-dong-nuoc-ngoai-thu-viec-van-phai-co-giay-phep-lao-dong-90849.htm",
+  "quote": "người sử dụng lao động nước ngoài thực hiện thủ tục đề nghị cấp giấy phép lao động được quy định tại Điều 18 Nghị định số 219/2025/NĐ-CP",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e057efe832d84983",
+  "context": "việc của người lao động nước ngoài là \"thực hiện hợp đồng lao động\". đồng thời, người sử dụng lao động nước ngoài thực hiện thủ tục đề nghị cấp giấy phép lao động được quy định tại điều 18 nghị định số 219/2025/nđ-cp. khoản 4 điều 22 nghị định số 219/2025/nđ-cp quy định: \"đối với người lao động "
+ },
+ {
+  "id": "visa:vn-work-permit:more1",
+  "read": "https://chinhsachonline.chinhphu.vn/bo-chi-dao-go-vuong-gia-han-giay-phep-lao-dong-81124.htm",
+  "quote": "Nghị định đã phân cấp, phân quyền cho UBND cấp có thẩm quyền cấp, cấp lại, gia hạn, thu hồi giấy phép lao động",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1650c5de606abc8d",
+  "context": "o động nước ngoài làm việc tại việt nam, có hiệu lực từ ngày 7/8/2025. theo đó, nghị định đã phân cấp, phân quyền cho ubnd cấp có thẩm quyền cấp, cấp lại, gia hạn, thu hồi giấy phép lao động và giấy xác nhận không thuộc diện cấp giấy phép lao động (khoản 1 điều 4). tuy "
+ },
+ {
+  "id": "visa:vn-work-permit:more2",
+  "read": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2025/8/45798/58141-1-20251073-1074219-2025-nd-cp.pdf",
+  "quote": "Quy định về người lao động nước ngoài làm việc tại Việt Nam",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "3fa818198324d95e",
+  "context": "_________________ số: 219/2025/nđ-cp hà nội, ngày 07 tháng 8 năm 2025 nghị định quy định về người lao động nước ngoài làm việc tại việt nam căn cứ luật tổ chức chính phủ số 63/2025/qh15; căn cứ bộ luật lao động số 45/20"
+ },
+ {
+  "id": "visa:kz-foreign-labour-permit",
+  "read": "https://invest.gov.kz/invest-guide/doing-business/labor-laws-and-labor-force/",
+  "quote": "Foreign labor is attracted by employers to carry out labor activities in the Republic of Kazakhstan on the basis of permissions for the recruitment of foreign labor, issued by local executive bodies of the relevant administrative-territorial units.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d61accc6c29a2cd9",
+  "context": "t labor activities on the territory of the republic of kazakhstan. work permits foreign labor is attracted by employers to carry out labor activities in the republic of kazakhstan on the basis of permissions for the recruitment of foreign labor, issued by local executive bodies of the relevant administrative-territorial units. local executive bodies in the territory of the relevant administrative-territor"
+ },
+ {
+  "id": "visa:kz-foreign-labour-permit:more1",
+  "read": "https://invest.gov.kz//about-us/faq/",
+  "quote": "In order to obtain a labor visa of category C3, it is necessary to submit a permit to attract foreign labor from the local executive body at the place of work of the IRS.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "45f93ca700b0e614",
+  "context": " the answer helpful to you? yes no what is required to apply for a work visa? + in order to obtain a labor visa of category c3, it is necessary to submit a permit to attract foreign labor from the local executive body at the place of work of the irs. the list of persons exempted from quota requirements and obtaining permits to a"
+ },
+ {
+  "id": "visa:kz-foreign-labour-permit:more2",
+  "read": "https://www.gov.kz/article/213147?lang=en",
+  "quote": "the employer shall submit an application to the local executive body at the place of employment of foreign workers",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "88840fc8400bea4d",
+  "context": "ore than 10 employees. to obtain permits for the employment of foreign workers, the employer shall submit an application to the local executive body at the place of employment of foreign workers through the web portal of the \"e-government\" www.egov.kz, www.elicense ( the do"
+ },
+ {
+  "id": "visa:tr-work-permit",
+  "read": "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6735.pdf",
+  "quote": "Bu Kanun kapsamında yer alan yabancıların çalışma izni olmaksızın Türkiye’de çalışmaları veya çalıştırılmaları yasaktır.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "7088dbef0539ef79",
+  "context": "belirlenen uluslararası işgücü politikası esas alınarak bakanlıkça verilir. (2) bu kanun kapsamında yer alan yabancıların çalışma izni olmaksızın türkiye'de çalışmaları veya çalıştırılmaları yasaktır. (3) diğer kanunlarda ya da türkiye'nin taraf olduğu ikili veya çok taraflı anla"
+ },
+ {
+  "id": "visa:tr-work-permit:more1",
+  "read": "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6735.pdf",
+  "quote": "Çalışma izni başvuruları yurt içinde doğrudan Bakanlığa, yurt dışında yabancının vatandaşı olduğu veya yasal olarak bulunduğu ülkedeki Türkiye Cumhuriyeti büyükelçilikleri veya başkonsolosluklarına yapılır.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "7088dbef0539ef79",
+  "context": "alışma hakkı saklıdır. çalışma izni başvurusu ve değerlendirilmesi madde 7- (1) çalışma izni başvuruları yurt içinde doğrudan bakanlığa, yurt dışında yabancının vatandaşı olduğu veya yasal olarak bulunduğu ülkedeki türkiye cumhuriyeti büyükelçilikleri veya başkonsolosluklarına yapılır. yurt dışında yapılan çalışma izni başvuruları türkiye cumhuriyeti büyükelçilikl"
+ },
+ {
+  "id": "visa:rs-single-permit",
+  "read": "https://welcometoserbia.gov.rs/residence-and-work-permit",
+  "quote": "In order to work in Serbia, you must have an appropriate visa D issued on the basis of employment or a temporary residence and and work permit.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "38fa06a89a922686",
+  "context": "ons temporary residence in serbia ћир lat eng rus chn residence and work permit in order to work in serbia, you must have an appropriate visa d issued on the basis of employment or a temporary residence and and work permit. in some cases, a temporary residence permit may also grant the right to work. i"
+ },
+ {
+  "id": "visa:rs-single-permit:more1",
+  "read": "https://welcometoserbia.gov.rs/information-about-the-single-permit",
+  "quote": "the request for the issuance of a single residence and work permit can be submitted by the foreign citizen as well as by the employer on behalf of the foreign citizen",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "02de5a40fde004d7",
+  "context": "permits for their stay and work. it is particularly important to point out that the request for the issuance of a single residence and work permit can be submitted by the foreign citizen as well as by the employer on behalf of the foreign citizen, i.e. an authorized person, for a larger number of foreign workers they will hi"
+ },
+ {
+  "id": "visa:sa-work-visa",
+  "read": "https://www.hrsd.gov.sa/en/ministry-services/services/%D8%B7%D9%84%D8%A8-%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%A7%D9%84%D8%AA%D8%A3%D8%B4%D9%8A%D8%B1%D8%A7%D8%AA",
+  "quote": "Through the Qiwa platform, you can Electronically and efficiently issue permanent visas, temporary visas, and temporary work visas for Hajj and Umrah services.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "cac30ff6801c8aa3",
+  "context": " services visa application visa application service link sector business sector through the qiwa platform, you can electronically and efficiently issue permanent visas, temporary visas, and temporary work visas for hajj and umrah services. youll also have access to important visa-related information, such as visa fees"
+ },
+ {
+  "id": "visa:sa-work-visa:more1",
+  "read": "https://www.hrsd.gov.sa/en/ministry-services/services/%D8%B7%D9%84%D8%A8-%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%A7%D9%84%D8%AA%D8%A3%D8%B4%D9%8A%D8%B1%D8%A7%D8%AA",
+  "quote": "Select Instant Work Visas under the \"Employee Recruitment\" section.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "cac30ff6801c8aa3",
+  "context": "g in to your business account on qiwa. go to the \"services\" tab in the sidebar. select instant work visas under the \"employee recruitment\" section. you can choose between a permanent work visa, a temporary work visa, or a tempo"
+ },
+ {
+  "id": "visa:om-work-visa",
+  "read": "https://www.rop.gov.om/english/Visas.aspx",
+  "quote": "It is granted at the request and on the responsibility of an employer to a foreigner who is coming to Oman for employment.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "a71dd47c4506e830",
+  "context": "visa temporary work visa family joining visa student visa work visa description it is granted at the request and on the responsibility of an employer to a foreigner who is coming to oman for employment. unless the foreigner is invited by a government organization a labour permit fr"
+ },
+ {
+  "id": "visa:om-work-visa:more1",
+  "read": "https://www.rop.gov.om/english/Visas.aspx",
+  "quote": "Unless the foreigner is invited by a government organization a labour permit from the Ministry of Manpower is needed.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "a71dd47c4506e830",
+  "context": "ponsibility of an employer to a foreigner who is coming to oman for employment. unless the foreigner is invited by a government organization a labour permit from the ministry of manpower is needed. the visa is valid for staying in the country for 2 years as of the date of stam"
+ },
+ {
+  "id": "visa:uz-work-permit",
+  "read": "https://gov.uz/en/mfa/pages/o-zbekiston-respublikasi-vizasi",
+  "quote": "a confirmation granting the invitee the right to engage in labour activity, issued by the External Labour Migration Agency under the Ministry of Employment and Labour Relations of the Republic of Uzbekistan",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "a779b412901a8013",
+  "context": "o be obtained at the airport of tashkent — copies of the air ticket or booking; a confirmation granting the invitee the right to engage in labour activity, issued by the external labour migration agency under the ministry of employment and labour relations of the republic of uzbekistan. to obtain an investment visa, the inviting legal entity with foreign investmen"
+ },
+ {
+  "id": "visa:uz-work-permit:more1",
+  "read": "https://gov.uz/en/migration/pages/about",
+  "quote": "issues, extends, and terminates permits for foreign citizens to work temporarily in Uzbekistan",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d4a640019138507c",
+  "context": "dical institutions; participates in ensuring safety during citizens' departure; issues, extends, and terminates permits for foreign citizens to work temporarily in uzbekistan; establishes and manages pre-departure adaptation and training centers, includi"
+ },
+ {
+  "id": "visa:kh-work-permit",
+  "read": "https://cdc.gov.kh/laws-and-regulations/employment-and-labor/",
+  "quote": "No foreigner can work unless he possesses a work permit and an employment card issued by the Ministry in charge of Labor.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "55d9ebe0ec232d15",
+  "context": "rding foreign employees, the 1997 labor law sets out the following regulations. no foreigner can work unless he possesses a work permit and an employment card issued by the ministry in charge of labor. these foreigners must also meet the following conditions: employers must before"
+ },
+ {
+  "id": "visa:kh-work-permit:more1",
+  "read": "https://cdc.gov.kh/laws-and-regulations/employment-and-labor/",
+  "quote": "The work permit is valid for one year",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "55d9ebe0ec232d15",
+  "context": "om the ministry of health with the approval of the ministry in charge of labor. the work permit is valid for one year and may be extended as long as the validity of extension does not exceed the fi"
  }
 ]
