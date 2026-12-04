@@ -21870,5 +21870,45 @@
   "found": true,
   "sha256": "67c45e01726976a0",
   "context": " track your application use the track application feature to check your status. you'll receive an email with your evisa or student permit once approved. ready to begin your application? start your journey to trinidad and tobago in j"
+ },
+ {
+  "id": "visa:ag-cn-visa-free",
+  "read": "https://immigration.gov.ag/visa-services/countries-exempt-from-visa/",
+  "quote": "*Citizens of China and Cuba are exempt from the visa requirements if their travel do not exceed thirty (30) days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "7aef8e0f0380be95",
+  "context": "ited states of america uzebekistan (republic of) venezuela united arab emirates *citizens of china and cuba are exempt from the visa requirements if their travel do not exceed thirty (30) days. citizens of countries which do not appear on any of the above list, require a v"
+ },
+ {
+  "id": "visa:ag-evisa",
+  "read": "https://immigration.gov.ag/visa-services/countries-exempt-from-visa/",
+  "quote": "Citizens of countries which do not appear on any of the above list, require a visa.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "7aef8e0f0380be95",
+  "context": "empt from the visa requirements if their travel do not exceed thirty (30) days. citizens of countries which do not appear on any of the above list, require a visa. press releases press release for resident permit programme june 21, 2016 inform"
+ },
+ {
+  "id": "visa:ag-evisa:more1",
+  "read": "https://immigration.gov.ag/visa-services/",
+  "quote": "Electronic Visa Process",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d4f3b7ec9eee5be0",
+  "context": "-562-1388 email: immigrationanu@candw.ag visa services general visa information electronic visa process visa on arrival countries exempt from visa countries requiring visa services pa"
+ },
+ {
+  "id": "visa:sz-evisa",
+  "read": "https://evisa.gov.sz/",
+  "quote": "With the eVisa system, visitors can apply for their visa online and receive an electronic visa that they can use to enter the country.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9a2ae80f4944433d",
+  "context": "o physically visit a kingdom of eswatini mission or obtain the visa on arrival. with the evisa system, visitors can apply for their visa online and receive an electronic visa that they can use to enter the country. this will save time and reduce the hassle of obtaining a visa, making it easier"
  }
 ]
