@@ -2195,6 +2195,8 @@ numbers looked beside a real form's own numbering were never tried.
 **Rules.**
 - A step that depends on what a model reads off a page is run on the production model before it is called done: the
   probe's fill-own-form does it every night.
-- Labels are read 30 boxes at a time, side by side, and each box is tagged B1, B2 inside it (a check box's tag above
-  it), never with a bare number. The list says how the reading went (`label_reading`: unnamed, read, parts, or why not).
+- Labels are read 25 boxes at a time, side by side, and each box is tagged B1, B2 inside it (a check box's tag above
+  it), never with a bare number. A reply with words around its JSON, or cut off at its length limit (two of the
+  production model's three replies on the third run), still gives every label it holds whole. The list and the
+  activity log say how the reading went ("80 of 85 boxes named only by a code").
 - A box still named by code alone comes back with a caution: its line is never guessed from its place in the list.

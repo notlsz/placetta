@@ -172,7 +172,9 @@ async function agent(o: { ws: Workspace; prompt?: string; lang?: "en" | "zh"; sc
     if (!body.tools) {   // a model.json call: reading a document
       const msgs = body.messages as { content: { type: string; text?: string }[] }[];
       const text = msgs[0].content.filter(c => c.type === "text").map(c => c.text).join("");
-      return { content: [{ type: "text", text: JSON.stringify(o.json ? o.json(text) : {}) }], stop_reason: "end_turn" };
+      // a string is the model's reply as it is (words around the JSON, or cut off); anything else is sent as JSON
+      const v = o.json ? o.json(text) : {};
+      return { content: [{ type: "text", text: typeof v === "string" ? v : JSON.stringify(v) }], stop_reason: "end_turn" };
     }
     if (!declared.length || (body.tools as unknown[]).length > declared.length) declared = (body.tools as { name: string }[]).map(t => t.name);
     const turn = o.script[i++];
@@ -924,7 +926,7 @@ async function ownForms() {
 }
 
 async function bigBlindForm() {
-  console.log("\n# fill_document on a form with 85 boxes named by code: its labels read 30 at a time, side by side");
+  console.log("\n# fill_document on a form with 85 boxes named by code: its labels read 25 at a time, side by side");
   const { svc, stored } = account();
   const { PDFDocument } = await import("pdf-lib");
   const big = await PDFDocument.create();
@@ -937,12 +939,22 @@ async function bigBlindForm() {
   // each copy's tags start at B1: the label carries the read it came from, so every box's label is its own
   const r = await agent({
     ws: workspace({ docs }), svc, prompt: "What does the state tax form ask for?",
-    json: t => { if (/outlined in red/.test(t)) { const k = ++reads; return { labels: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`B${i + 1}`, `Part ${k} line ${i + 1}`])) }; } return {}; },
+    json: t => {
+      if (!/outlined in red/.test(t)) return {};
+      const k = ++reads, labels = Object.fromEntries(Array.from({ length: 25 }, (_, i) => [`B${i + 1}`, `Part ${k} line ${i + 1}`]));
+      // the last part answers as a model sometimes does: words before the JSON, and cut off at the length limit
+      if (k === 4) return `Here are the labels I can read:\n${JSON.stringify({ labels }).slice(0, 120)}`;
+      return { labels };
+    },
     script: [() => ask(["fill_document", { document: "state-tax-form.pdf" }]), () => say("It asks for 85 lines; here they are.")],
   });
   const list = callNamed(r, "fill_document")[0].parsed!.to_fill as { label: string }[];
   const lr = callNamed(r, "fill_document")[0].parsed!.label_reading as { unnamed: number; read: number; parts: number };
-  ok(reads === 3 && list.length === 85 && list.every(x => /^Part [123] line \d+$/.test(x.label)) && new Set(list.map(x => x.label)).size === 85 && lr.unnamed === 85 && lr.read === 85 && lr.parts === 3, "85 boxes named by code are read in three parts of 30, 30 and 25, every one gets its label, and the result says so", { reads, lr, labels: list.slice(0, 3).map(x => x.label) });
+  const fromLast = list.slice(75).map(x => x.label);
+  ok(reads === 4 && list.length === 85 && list.slice(0, 75).every(x => /^Part [123] line \d+$/.test(x.label)) && lr.unnamed === 85 && lr.parts === 4, "85 boxes named by code are read in four parts of 25, 25, 25 and 10, and the result says how it went", { reads, lr, labels: list.slice(0, 3).map(x => x.label) });
+  // the cut reply holds five whole labels (its first 120 characters), and the sixth is cut mid-word
+  ok(fromLast.slice(0, 5).join() === "Part 4 line 1,Part 4 line 2,Part 4 line 3,Part 4 line 4,Part 4 line 5" && fromLast.slice(5).every(l => /^f1_\d+$/.test(l)) && lr.read === 80, "a reply with words before its JSON and cut off at the limit still gives the labels it holds whole; the rest keep their code names", { fromLast, read: lr.read });
+  ok(r.w.audit.some(a => a.action.en === "Read the labels printed on a form" && a.detail?.en === "80 of 85 boxes named only by a code"), "the activity log says how many labels were read off the page", r.w.audit.slice(-2));
 }
 
 async function ownFlatForms() {

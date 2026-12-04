@@ -551,8 +551,11 @@ async function ownForm(): Promise<Result> {
     }
     const named = listed.filter((x) => !/^(?:[a-z]{1,2}\d+_\d+|\d+)$/i.test(x.label));
     const spans = (rec?.trace ?? []).map((t) => `${t.k}:${t.n}${t.k === "model" ? `(${t.out ?? "?"} out${t.ok === false ? ", failed" : ""})` : ""}@${Math.round(t.at / 1000)}s+${Math.round(t.ms / 1000)}s`);
-    ok("the boxes' labels were read off the page", named.length >= 20, { named: named.length, of: listed.length, first: listed.slice(0, 4).map((x) => x.label), list: listInfo, tools: outs.map((o) => o.tool), spans });
     const w = await load(ws);
+    // the activity log's line for it ("78 of 89 boxes named only by a code"): the run's messages aren't kept once it ends
+    const logged = w.audit.find((a) => a.action.en === "Read the labels printed on a form" && a.object?.en === name)?.detail?.en ?? "";
+    const readN = Number(/^(\d+) of/.exec(logged)?.[1] ?? 0);
+    ok("the boxes' labels were read off the page", readN >= 60 || named.length >= 20, { logged, named: named.length, of: listed.length, first: listed.slice(0, 4).map((x) => x.label), list: listInfo, spans });
     // the newest filled copy is the one the person gets; more than one means the first was wrong and Odelia redid it
     const copies = w.docs.filter((d) => /^irs-ss4 \(filled/.test(d.name) && d.path).sort((a, b) => b.at.localeCompare(a.at));
     const copy = copies[0];
