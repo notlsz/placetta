@@ -30,7 +30,10 @@ for (const path of pages) for (const [w, h] of SIZES) {
     // 2026-12-03 (land12): on a phone the hero is one centred column, so every line shares the screen's middle; and the
     // box, the page's one action, is a white field with a dark button a thumb can hit, at every width
     const mid = e => { const b = e.getBoundingClientRect(); return b.left + b.width / 2; };
-    const off = innerWidth < 768 ? [".hero .hk10", ".hero h1", ".hero .hsubm", ".hero .starter", ".hero .stalt a", ".hero .htr"].filter(s => { const e = document.querySelector(s); return e && e.getClientRects().length && Math.abs(mid(e) - innerWidth / 2) > 1.5; }) : [];
+    // 2026-12-03 (land13): the hero is set left, the way Harvey sets its own, so on a phone every line starts on the
+    // column's left edge; a centred hero (the page without the hv class) still has to share the screen's middle
+    const left = (document.querySelector(".hero .hstack") || document.body).getBoundingClientRect().left, setLeft = document.documentElement.classList.contains("hv");
+    const off = innerWidth < 768 ? [".hero .hk10", ".hero h1", ".hero .hsubm", ".hero .starter", ".hero .stalt a", ".hero .htr"].filter(s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return false; return setLeft ? Math.abs(e.getBoundingClientRect().left - left) > 1.5 || getComputedStyle(e).textAlign === "center" : Math.abs(mid(e) - innerWidth / 2) > 1.5; }) : [];
     const st = document.querySelector(".hero .starter"), bt = st && st.querySelector("button");
     const boxOk = !st || (getComputedStyle(st).backgroundColor === "rgb(255, 255, 255)" && getComputedStyle(bt).color === "rgb(255, 255, 255)" && bt.getBoundingClientRect().height >= 44);
     return { off, boxOk, hdr: box("#hdr"), top: first ? Math.round(first.getBoundingClientRect().top) : null, brands: box(".hero .hbot"), hero: box(".hero"),
@@ -40,9 +43,35 @@ for (const path of pages) for (const [w, h] of SIZES) {
   const clear = !r.win || r.win[0] - r.low >= 12;
   const ok = gap >= 12 && inside && clear && !r.off.length && r.boxOk;
   if (!ok) bad++;
-  console.log(`${ok ? "ok  " : "FAIL"} ${path} ${w}x${h}: ${gap}px between the header and the hero's first line${inside ? "" : ", brand row outside the hero"}${r.off.length ? `, off centre: ${r.off.join(" ")}` : ""}${r.boxOk ? "" : ", the box is not a white field with a dark 44px button"}${clear ? "" : `, the sample plan covers the hero's last line by ${r.low - r.win[0]}px`}`);
+  console.log(`${ok ? "ok  " : "FAIL"} ${path} ${w}x${h}: ${gap}px between the header and the hero's first line${inside ? "" : ", brand row outside the hero"}${r.off.length ? `, off its line: ${r.off.join(" ")}` : ""}${r.boxOk ? "" : ", the box is not a white field with a dark 44px button"}${clear ? "" : `, the sample plan covers the hero's last line by ${r.low - r.win[0]}px`}`);
+  await page.close();
+}
+// 2026-12-03 (land13): "No horizontal line on landing page." Nothing on the page draws a rule: no hairline border
+// above or below a block, no thin bar, no 1px ring. Looked for at a laptop's and a phone's width, with the phone's
+// menu open and two questions open, since a rule can hide in a state nobody screenshots.
+for (const path of pages) for (const [w, h] of [[1280, 800], [390, 844]]) {
+  const page = await browser.newPage({ viewport: { width: w, height: h } });
+  await page.goto(base + path); await page.waitForTimeout(1500);
+  if (!(await page.evaluate(() => document.documentElement.classList.contains("hv")))) { await page.close(); continue; }
+  await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 700) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } document.querySelectorAll("#faqList .fq button").forEach((b, i) => { if (i < 2) b.click(); }); });
+  if (w < 768) await page.click("#mnBtn").catch(() => {});
+  await page.waitForTimeout(500);
+  const rules = await page.evaluate(() => {
+    const vis = x => x && x !== "rgba(0, 0, 0, 0)" && x !== "transparent", out = [];
+    for (const e of document.querySelectorAll("body *")) {
+      if (!e.getClientRects().length) continue;
+      const r = e.getBoundingClientRect(); if (r.width < 120) continue;
+      const c = getComputedStyle(e), bt = parseFloat(c.borderTopWidth), bb = parseFloat(c.borderBottomWidth);
+      const line = (bt > 0 && bt < 3 && vis(c.borderTopColor) && c.borderTopStyle !== "none") || (bb > 0 && bb < 3 && vis(c.borderBottomColor) && c.borderBottomStyle !== "none");
+      const thin = r.height > 0 && r.height <= 3 && (vis(c.backgroundColor) || c.backgroundImage !== "none");
+      if (line || thin || e.tagName === "HR") out.push(e.tagName.toLowerCase() + "." + String(e.className.baseVal ?? e.className).split(" ")[0]);
+    }
+    return [...new Set(out)];
+  });
+  if (rules.length) bad++;
+  console.log(`${rules.length ? "FAIL" : "ok  "} ${path} ${w}x${h}: ${rules.length ? "a horizontal rule on " + rules.slice(0, 8).join(", ") : "no horizontal rule on the page"}`);
   await page.close();
 }
 await browser.close();
-console.log(bad ? `hero-check: ${bad} failed` : `hero-check: ${pages.length * SIZES.length} passed`);
+console.log(bad ? `hero-check: ${bad} failed` : `hero-check: ${pages.length * (SIZES.length + 2)} passed`);
 process.exit(bad ? 1 : 0);

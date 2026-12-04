@@ -890,11 +890,12 @@
  {
   "id": "eu-eudr",
   "read": "https://environment.ec.europa.eu/topics/forests/deforestation/regulation-deforestation-free-products_en",
-  "quote": "Large and medium operators: 30 December 2026 Micro and small operators: 30 June 2027",
+  "quote": "Large & medium-sized operators and traders, 30 December 2026 Date of application for micro & small enterprises (SMEs), 30 June 2027",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "21dcf420d56d1c76",
+  "context": "ed land. learn more here. application dates status: in force since 29 june 2023 large & medium-sized operators and traders, 30 december 2026 date of application for micro & small enterprises (smes), 30 june 2027 newly added products (as specified in delegated act) come into scope, 30 dec 20"
  },
  {
   "id": "fr-guichet",
@@ -15401,20 +15402,22 @@
  {
   "id": "kind:eu-eudr",
   "read": "https://environment.ec.europa.eu/topics/forests/deforestation/regulation-deforestation-free-products_en",
-  "quote": "must be able to prove that the products do not originate from recently deforested land",
+  "quote": "does not originate from land that has been deforested after 31 December 2020",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "21dcf420d56d1c76",
+  "context": "uct due diligence showing that the relevant product is: deforestation-free, and does not originate from land that has been deforested after 31 december 2020 (or degraded due to wood harvesting); legally produced, in line with relevant l"
  },
  {
   "id": "kind:eu-eudr-dates",
   "read": "https://environment.ec.europa.eu/topics/forests/deforestation/regulation-deforestation-free-products_en",
-  "quote": "Large and medium operators: 30 December 2026 Micro and small operators: 30 June 2027",
+  "quote": "Large & medium-sized operators and traders, 30 December 2026 Date of application for micro & small enterprises (SMEs), 30 June 2027",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "21dcf420d56d1c76",
+  "context": "ed land. learn more here. application dates status: in force since 29 june 2023 large & medium-sized operators and traders, 30 december 2026 date of application for micro & small enterprises (smes), 30 june 2027 newly added products (as specified in delegated act) come into scope, 30 dec 20"
  },
  {
   "id": "kind:gb-gpsr-traceability",
