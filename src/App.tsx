@@ -19,7 +19,7 @@ import { AgentBot } from "./Bot";
 import { HOLD_MINUTES, startHold } from "./hold";
 import { finishWork, stampFilings } from "./finish";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
-import { AppCtx, type CloudCtx, type Ctx, type OdeliaTab, type PermitsTab, type Signed, type Tab, type View } from "./ctx";
+import { AppCtx, type CloudCtx, type Ctx, type OdeliaTab, type PermitsTab, type Sending, type Signed, type Tab, type View } from "./ctx";
 import { formById } from "./forms/registry";
 import { canFill } from "./forms/canFill";
 import { appPdf, fillForm, stampSignature } from "./forms/fill";
@@ -41,6 +41,7 @@ import { applyAccent, saveTheme, unlockAudio, useNarrow, useSpeak } from "./hook
 import { S, fmt, type Key, type Lang } from "./i18n";
 import { Logo, Mark } from "./Logo";
 import { SAMPLE_WS } from "./sample";
+import { cleanName, prepared, readAsk, refusal, shortName } from "./upload";
 import { B, same, type Application, type Approval, type Bi, type Doc, type LicenseHit, type UpdateItem, type Workspace } from "./model";
 import { FindLicenses, Overview, PageHead, Permits, Tabs, UpdatesPage } from "./pages";
 import { connectAsk, openIntegrations, Settings } from "./Settings";
@@ -328,6 +329,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   useEffect(() => writeFlag("placetta-voice-all", voiceOn), [voiceOn]);
   const tts = useSpeak(cloud ? (text, l) => api.ttsAudio(cloud.wsId, text, l) : undefined);
   const kept = useRef(new Map<string, File>());    // files you uploaded this session, so they download as themselves
+  // files on their way to Documents, and the ones that didn't get there: each shows as a card the moment it is picked
+  const [sending, setSending] = useState<Sending[]>([]);
   const paths = useRef(new Map<string, string>()); // ...and where they're stored in the account
   useEffect(() => { void downloads(); }, []);
 
@@ -1234,29 +1237,93 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     if (view_.approvals.some(a => a.id === id && a.kind === "file")) void approve(id);
   }, [cloud, plan, view_.approvals, approve]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const upload = useCallback(async (app: string, item: string, files?: File[]) => {
-    if (held()) return;
-    if (cloud && files?.length) {
+  /* Every picked file goes on its own: three at a time, each with a card that shows it going. One that can't be kept
+     says why and stays on its card with Try again; it never stops the others. Before 2026-12-03 the files went one
+     after another inside one try, so the first refusal dropped every file behind it without a word. */
+  const sendAll = useCallback(async (picked: File[], app?: string, item?: string, again?: string): Promise<File[]> => {
+    const stamp = Date.now().toString(36);
+    const items: Sending[] = picked.map((f, i) => ({ id: again && i === 0 ? again : `up-${stamp}-${i}`, name: f.name, size: f.size, state: "sending", file: f, app, item }));
+    setSending(l => [...items, ...l.filter(x => !items.some(y => y.id === x.id))]);
+    const done: (File | null)[] = items.map(() => null), whys: Bi[] = [];
+    let next = 0;
+    const one = async (i: number) => {
+      const it = items[i];
       try {
-        for (const f of files) { const row = await api.uploadDoc(cloud.wsId, f, app || undefined); paths.current.set(f.name, row.path); }
-        void refresh();
-      } catch (e) { say((e as api.ApiError).message); return; }
-    }
-    files?.forEach(f => kept.current.set(f.name, f));
+        const no = refusal(it.file);
+        if (no) throw { message: no.en, message_zh: no.zh, code: "kept" };
+        const f = await prepared(it.file);
+        if (cloud) { const row = await api.uploadDoc(cloud.wsId, f, app || undefined); paths.current.set(f.name, row.path); }
+        kept.current.set(f.name, f);
+        done[i] = f;
+        setSending(l => l.map(x => (x.id === it.id ? { ...x, name: f.name, size: f.size, state: "sent" } : x)));
+      } catch (e) {
+        // on the file's card the reason stands under its name, so it doesn't repeat it; the toast names the file
+        const er = e as api.ApiError, n = shortName(it.name);
+        const bare = (m: string | undefined, it_: string, fallback: string) => (m ? m.split(n).join(it_) : fallback);
+        const why = { en: bare(er.message, "this file", "Couldn't upload this file. Try again."), zh: bare(er.message_zh ?? er.message, "这个文件", "上传失败，请重试。") };
+        whys.push({ en: `${n}: ${why.en}`, zh: `${n}：${why.zh}` });
+        setSending(l => l.map(x => (x.id === it.id ? { ...x, state: "failed", why, again: er.code !== "kept" && !/doesn't keep|too large|role in this business/.test(why.en) } : x)));
+      }
+    };
+    await Promise.all([0, 1, 2].map(async () => { while (next < items.length) await one(next++); }));
+    // with an account the stored files show once the list is read again; only then do their cards step aside
+    if (cloud && done.some(Boolean)) await refresh().catch(() => undefined);
+    setSending(l => l.filter(x => !(x.state === "sent" && items.some(y => y.id === x.id))));
+    if (whys.length) say(whys[0][lang]);
+    return done.filter((f): f is File => !!f);
+  }, [cloud, refresh, say, lang]);
+
+  const upload = useCallback(async (app: string, item: string, files?: File[], why?: "facts", again?: string) => {
+    if (held()) return;
+    const sent = files?.length ? await sendAll(files, app || undefined, item || undefined, again) : [];
+    if (files?.length && !sent.length) return;
     if (!app) {
       // Straight to Documents, no application yet.
-      if (!files?.length) return;
+      if (!sent.length) return;
       if (!cloud) {
-        const list: Doc[] = files.map((f, i) => ({ id: `d-u-${Date.now().toString(36)}-${i}`, name: f.name, kind: (f.name.split(".").pop()?.toLowerCase() ?? "pdf") as Doc["kind"], size: f.size, by: "you", at: nowIso(), tag: B("Uploaded", "已上传") }));
+        const list: Doc[] = sent.map((f, i) => ({ id: `d-u-${Date.now().toString(36)}-${i}`, name: f.name, kind: (f.name.split(".").pop()?.toLowerCase() ?? "pdf") as Doc["kind"], size: f.size, by: "you", at: nowIso(), tag: B("Uploaded", "已上传") }));
         setWs(w => list.reduce((acc, d) => audit("you", B("Uploaded", "上传"), same(d.name))({ ...acc, docs: [d, ...acc.docs] }), w));
-      } else files.forEach(f => setWs(w => audit("you", B("Uploaded", "上传"), same(f.name))(w)));
-      say(lang === "zh" ? `已添加到文件：${files.map(f => f.name).join("、")}` : `Added to Documents: ${files.map(f => f.name).join(", ")}`);
+      } else sent.forEach(f => setWs(w => audit("you", B("Uploaded", "上传"), same(f.name))(w)));
+      const names = sent.map(f => f.name);
+      // She reads what was just added without being asked (what each is, its number and expiry, a reminder for each
+      // renewal, the facts it states), and answers on the page the file was added from. Not in the sample with no
+      // model behind it, and not before a plan is chosen: there the file is kept and the Review button stays.
+      const can = names.filter(n => /\.(pdf|png|jpe?g|webp|gif|txt|csv|md|docx)$/i.test(n));   // the kinds she opens (src/live.ts review_documents)
+      const reads = !!modelRef.current && !(cloud && plan === "none") && can.length > 0;
+      say(lang === "zh" ? `已添加到文件：${names.join("、")}${reads ? "。Odelia 正在读取。" : ""}` : `Added to Documents: ${names.join(", ")}${reads ? ". Odelia is reading " + (can.length > 1 ? "them" : "it") + "." : ""}`);
+      if (reads) ask(readAsk(can, why, lang));
       return;
     }
-    const list = (files ?? []).map(f => ({ name: f.name, size: f.size }));
-    const shown = files?.length ? `${S.upload[lang]}: ${list.map(f => f.name).join(", ")}` : S.useSample[lang];
+    const list = sent.map(f => ({ name: f.name, size: f.size }));
+    const shown = sent.length ? `${S.upload[lang]}: ${list.map(f => f.name).join(", ")}` : S.useSample[lang];
     run({ upload: { app, item, files: list } }, shown);
-  }, [run, lang, say, cloud, refresh, held]);
+  }, [run, lang, say, cloud, held, sendAll, ask, plan]);
+
+  /** Rename a file the business uploaded: any language, the extension kept (src/upload.ts cleanName). The stored file
+   *  and its path stay as they are; only the name people read changes. */
+  const renameDoc = useCallback(async (id: string, to: string): Promise<boolean> => {
+    if (held()) return false;
+    const d = wsRef.current.docs.find(x => x.id === id);
+    if (!d || d.by !== "you") return false;
+    const name = cleanName(to, d.name);
+    if (!name) { say(lang === "zh" ? "名称为 1 到 200 个字符，不能包含斜杠。" : "A name is 1 to 200 characters, with no slash."); return false; }
+    if (name === d.name) return true;
+    let saved = name;
+    if (cloud && d.path) {
+      try { saved = await api.renameDoc(id.startsWith("doc-") ? { id: id.slice(4) } : { path: d.path }, name); }
+      catch (e) { say(lang === "zh" ? (e as api.ApiError).message_zh ?? (e as api.ApiError).message : (e as api.ApiError).message); return false; }
+    }
+    // this session's own copy and its stored path are found by name: they follow the new one
+    const own = kept.current.get(d.name); if (own) { kept.current.delete(d.name); kept.current.set(saved, own); }
+    const at = paths.current.get(d.name); if (at) { paths.current.delete(d.name); paths.current.set(saved, at); }
+    const local = wsRef.current.docs.some(x => x.id === id && !x.id.startsWith("doc-"));
+    setWs(w => {
+      const next = { ...w, docs: w.docs.map(x => (x.id === id ? { ...x, name: saved } : x)) };
+      return cloud && !local ? next : audit("you", B("Renamed a document", "重命名了文件"), same(saved), same(`Was ${d.name}`))(next);
+    });
+    if (cloud && d.path) await refresh().catch(() => undefined);
+    return true;
+  }, [cloud, held, say, lang, refresh]);
 
   const save = useCallback(async (name: string, blob: Blob) => {
     const r = await saveFile(name, blob);
@@ -1407,7 +1474,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     },
     approve: (id, sig, risk) => void approve(id, sig, risk),
     approveAll: ids => void approveAll(ids),
-    upload: (app, item, files) => void upload(app, item, files),
+    upload: (app, item, files, why) => void upload(app, item, files, why),
+    sending,
+    retryUpload: id => { const it = sending.find(x => x.id === id); if (it) void upload(it.app ?? "", it.item ?? "", [it.file], undefined, id); },
+    dropUpload: id => setSending(l => l.filter(x => x.id !== id)),
+    renameDoc,
     download: async id => {
       const d = wsRef.current.docs.find(x => x.id === id); if (!d) return;
       if (cloud && d.path) { try { void save(d.name, await api.downloadDoc(d.path)); } catch (e) { say((e as api.ApiError).message); } return; }
@@ -1437,11 +1508,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       });
       say(t("edited"));
     },
-    editFact: (id, value) => {
+    editFact: (id, value, source) => {
       if (held()) return;
       const f = wsRef.current.facts.find(x => x.id === id); if (!f) return;
       const text = B(`${f.label.en}: ${value}`, `${f.label.zh}：${value}`);
-      setWs(w => audit("agent", B("Committed to memory", "存入记忆"), B("Business facts", "企业资料"), text)(audit("you", B("Edited fact", "修改资料"), f.label, same(value))(setFact({ ...f, value: same(value), source: B("You edited", "您修改的") })(w))));
+      setWs(w => audit("agent", B("Committed to memory", "存入记忆"), B("Business facts", "企业资料"), text)(audit("you", B("Edited fact", "修改资料"), f.label, same(value))(setFact({ ...f, value: same(value), source: source ?? B("You edited", "您修改的") })(w))));
       setFeed(fd => [...fd, { id: nid(), kind: "memory", text }]);
       say(`${t("committed")}: ${text[lang]}`);
     },
@@ -1456,7 +1527,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     openLegal: id => setLegal(id),
     cloud: cloudCtx,
     updates, readUpdates,
-  }), [lang, t, b, view_, busy, step, uploading, model, apiName, deep, voiceOn, go, sub, ask, queued, unqueue, run, approve, approveAll, upload, save, say, cloud, cloudCtx, updates, readUpdates, held, me]);
+  }), [lang, t, b, view_, busy, step, uploading, model, apiName, deep, voiceOn, go, sub, ask, queued, unqueue, run, approve, approveAll, upload, sending, renameDoc, save, say, cloud, cloudCtx, updates, readUpdates, held, me]);
 
   /* page */
   const unread = updates.filter(u => !u.read).length;
