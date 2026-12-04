@@ -337,6 +337,10 @@ group("the landing wears the Harvey layer: near-black ink, the proof in equal ce
   const l14 = css.slice(css.indexOf("land14 (2026-12-04)"));
   check("land14 is in the stylesheet and leaves the commitments whole", css.includes("land14 (2026-12-04)") && !/#commitments[^{]*\{[^}]*display:none/.test(l14));
   check("the product stands on the dark stage right under the hero", /main>#how\.sps\{padding:14px 0[^}]*background:#0F0E0D!important/.test(l14));
+  for (const f of ["site/index.html", "site/zh.html"]) {
+    const h = read(f), shots = [...h.matchAll(/<img class="ft-(en|zh)" src="(img\/feat\/[a-z]+-(en|zh)\.webp)"/g)];
+    check(`${f}: four real product screens, each in English and Chinese, every file on disk`, h.includes('id="does"') && shots.length === 8 && shots.every(m => m[1] === m[3] && existsSync("site/" + m[2])), shots.length);
+  }
   check("the proof is four equal cells, the plans three", /#case #tsGrid\{display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/.test(layer) && /#ready \.rd-g\{display:grid!important;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/.test(layer));
 });
 
