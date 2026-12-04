@@ -4,6 +4,7 @@ import type { Bi } from "./bi";
 import { SAMPLE } from "./model";
 import { cloudConfigured } from "./cloud/api";
 import { trustAsk, trustPage, type TrustPage as Page } from "./cloud/trustApi";
+import * as sampleTrust from "./sampleTrust";
 import { CHIP_WORDS, footerLink, headline, SHOW_DEFAULT, trustSnapshot, trustView, verifiedLine, type Standing, type TrustViewRow } from "./trust";
 import { daysFromNow } from "./time";
 import "./trust.css";
@@ -30,6 +31,15 @@ function day(iso: string | undefined | null, lang: Lang): string {
   if (!iso) return "";
   const d = new Date(iso.slice(0, 10) + "T12:00:00");
   if (Number.isNaN(d.getTime())) return iso;
+  return lang === "zh" ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+/** A moment (when the page was written, when the link ends) on the reader's own calendar, the day the owner's sheet
+ *  shows for it. day() above is for a license's date, which has no time of day. */
+function stamp(iso: string | undefined | null, lang: Lang): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return day(iso, lang);
   return lang === "zh" ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
@@ -74,9 +84,9 @@ function Ask({ token, password, lang }: { token: string; password?: string; lang
   return (
     <form className="tp-ask" onSubmit={async e => {
       e.preventDefault();
-      if (token.startsWith("sample")) { setState("sent"); return; }
       setState("sending"); setErr("");
-      try { const r = await trustAsk(token, f, password); setState(r.status === "ok" ? "sent" : "error"); if (r.status !== "ok") setErr(zh ? "此链接已失效。" : "This link is no longer active."); }
+      // a sample link's request lands in the owner's sheet in this browser (src/sampleTrust.ts)
+      try { const r = await (token.startsWith("sample") ? sampleTrust.trustAsk : trustAsk)(token, f, password); setState(r.status === "ok" ? "sent" : "error"); if (r.status !== "ok") setErr(zh ? "此链接已失效。" : "This link is no longer active."); }
       catch (x) { setState("error"); setErr(/Too many/.test(String((x as Error).message)) ? (zh ? "请求过于频繁，请稍后再试。" : "Too many requests. Try again later.") : (zh ? "未能发送，请检查邮箱后重试。" : "Couldn't send. Check the email and try again.")); }
     }}>
       <h2>{zh ? "向业主申请文件" : "Ask the owner for documents"}</h2>
@@ -109,7 +119,10 @@ function Unlock({ lang, wrong, busy, onTry }: { lang: Lang; wrong: boolean; busy
  *  surrounding app's title, language and theme left alone. */
 export function TrustPage({ token, preview, lang: asked }: { token: string; preview?: Page; lang?: Lang }) {
   const [lang, setLang] = useState<Lang>(() => asked ?? firstLang());
-  const [page, setPage] = useState<Page | "loading" | "error" | "busy">(() => preview ?? (token.startsWith("sample") || !cloudConfigured ? samplePage(token.split("-").slice(1).join("-") || undefined) : "loading"));
+  // a sample link is read the way an account's is: it may be revoked, past its end or behind a password
+  const sample = token.startsWith("sample");
+  const read = sample ? sampleTrust.trustPage : trustPage;
+  const [page, setPage] = useState<Page | "loading" | "error" | "busy">(() => preview ?? (!sample && !cloudConfigured ? samplePage() : "loading"));
   const [password, setPassword] = useState<string | undefined>(undefined);
   const [trying, setTrying] = useState(false);
   useEffect(() => { if (preview) setPage(preview); }, [preview]);
@@ -121,7 +134,7 @@ export function TrustPage({ token, preview, lang: asked }: { token: string; prev
     }
     document.documentElement.dataset.theme = "light";
     if (page !== "loading") return;
-    trustPage(token).then(setPage, (e: Error) => setPage(/Too many/.test(e.message) ? "busy" : "error"));
+    read(token).then(setPage, (e: Error) => setPage(/Too many/.test(e.message) ? "busy" : "error"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
   useEffect(() => { if (!preview) document.documentElement.lang = lang === "zh" ? "zh-CN" : "en"; }, [lang, preview]);
@@ -133,7 +146,7 @@ export function TrustPage({ token, preview, lang: asked }: { token: string; prev
   useEffect(() => { if (!preview) document.title = title || (zh ? "状态页" : "Status page"); });
   const unlock = async (pw: string) => {
     setTrying(true);
-    try { const r = await trustPage(token, pw); setPage(r); if (r.status === "ok") setPassword(pw); }
+    try { const r = await read(token, pw); setPage(r); if (r.status === "ok") setPassword(pw); }
     catch (e) { setPage(/Too many/.test((e as Error).message) ? "busy" : "error"); }
     setTrying(false);
   };
@@ -171,8 +184,8 @@ export function TrustPage({ token, preview, lang: asked }: { token: string; prev
             <p>{zh ? "状态来自业主在快哉的工作区，以及机构公开记录（如有）。到期状态按您打开页面的当天计算，因此过期的执照不会显示为有效。只有计划中的每项执照都有效时，才会显示“执照齐全”。"
               : "Status comes from the owner's Placetta workspace and, where the agency publishes it, the agency's own record. Expiry is worked out on the day you open this page, so a lapsed license never shows as active. \"Fully licensed\" shows only when every license in the store's plan is active."}</p>
             <p className="tp-quiet">{ok.expires_at
-              ? (zh ? `更新于 ${day(ok.snapshot_at, lang)}；链接有效至 ${day(ok.expires_at, lang)}。` : `Updated ${day(ok.snapshot_at, lang)}. Link active until ${day(ok.expires_at, lang)}.`)
-              : (zh ? `更新于 ${day(ok.snapshot_at, lang)}；链接在业主撤销前一直有效。` : `Updated ${day(ok.snapshot_at, lang)}. Link active until the owner revokes it.`)}</p>
+              ? (zh ? `更新于 ${stamp(ok.snapshot_at, lang)}；链接有效至 ${stamp(ok.expires_at, lang)}。` : `Updated ${stamp(ok.snapshot_at, lang)}. Link active until ${stamp(ok.expires_at, lang)}.`)
+              : (zh ? `更新于 ${stamp(ok.snapshot_at, lang)}；链接在业主撤销前一直有效。` : `Updated ${stamp(ok.snapshot_at, lang)}. Link active until the owner revokes it.`)}</p>
           </section>
           {ok.requests && <Ask token={token} password={password} lang={lang} />}
         </>

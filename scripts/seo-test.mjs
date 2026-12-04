@@ -332,7 +332,51 @@ group("the landing wears the Harvey layer: near-black ink, the proof in equal ce
   check("the ink is the warm near-black, with no blue left in the layer", /html\.hv\{[^}]*--ink:#0F0E0D;/.test(layer) && !/#2343D0|royal/i.test(layer.replace("royal blue pass", "")));
   const drawn = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /border(-top|-bottom)?:1px solid|box-shadow:[^;]*inset 0 0 0 1px|box-shadow:0 1px 0/.test(m[2])).map(m => m[1].trim().slice(0, 60));
   check("the layer draws no rule of its own", !drawn.length, drawn.join(" | "));
+  // land14 (2026-12-04): fewer words and the product inside the first screen. What it hides is hidden by display rules
+  // only, and never the commitments: a section that answers a fear keeps every word (LESSONS, 2026-12-03).
+  const l14 = css.slice(css.indexOf("land14 (2026-12-04)"));
+  // land16 (the same day, on the founder's "restraint 9.5"): a commitment is its title and its link, Harvey's way, and
+  // the fourth (security) became a section of its own that states more. The section and its three titles are never hidden.
+  check("land14 is in the stylesheet; the commitments section and its titles are never hidden", css.includes("land14 (2026-12-04)") && !/#commitments(?: \.cm-g| \.cm-c h3| \.cm-c a)?\{[^}]*display:none/.test(l14) && !/#commitments \.cm-c:nth-child\([123]\)\{[^}]*display:none/.test(l14));
+  for (const f of ["site/index.html", "site/zh.html"]) {
+    const h = read(f), sec = h.slice(h.indexOf('id="security"'), h.indexOf("</section>", h.indexOf('id="security"')));
+    check(`${f}: the security section lists six controls, says plainly that Placetta holds no certification yet, and links the Trust Center`, (sec.match(/data-i18n="sec\.[1-6]"/g) || []).length === 6 && sec.includes('data-i18n="sec.n"') && sec.includes('href="/trust"'));
+    check(`${f}: the customers open with the figure the PROOF switchboard substantiates, behind its flag`, /<p class="pf-big" data-flag="stats31000" data-i18n="price\.proof">/.test(h));
+  }
+  check("the figure is hidden when its flag is off", /querySelectorAll\("#case \.pf-big\[data-flag\]"\)\.forEach\(e => \{ e\.hidden = !PROOF\[e\.dataset\.flag\]/.test(read("site/landing.js")));
+  check("the product rises out of the hero's lower edge, so it starts inside the first screen", /\.hero\.l10\{padding-bottom:150px!important\}/.test(l14) && /main>#how\.sps\{margin-top:-130px!important/.test(l14));
+  for (const f of ["site/index.html", "site/zh.html"]) {
+    const h = read(f), shots = [...h.matchAll(/<img class="ft-(en|zh)" src="(img\/feat\/[a-z]+-(en|zh)\.webp)"/g)];
+    check(`${f}: four real product screens, each in English and Chinese, every file on disk`, h.includes('id="does"') && shots.length === 8 && shots.every(m => m[1] === m[3] && existsSync("site/" + m[2])), shots.length);
+  }
   check("the proof is four equal cells, the plans three", /#case #tsGrid\{display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/.test(layer) && /#ready \.rd-g\{display:grid!important;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/.test(layer));
+});
+
+// Grok Bot's page (2026-12-03, land15). The founder: "make landing page look exceptional like grokbot.com ours look
+// shit especially the blank bento containers", "stop using too many bentos, only bare minimum", and of the copy:
+// "sell the dream to the buyer". One dark ground from top to bottom, a container only where it holds something, the
+// product window full from its first paint, and a headline about where the brand ends up.
+// Dec 4, 00:13, the founder: "dont make it dark make it white. use the old one". The ground is white again; the dark
+// ground this group used to hold is gone, and it now fails if one comes back. No blank box and the dream stay.
+group("the landing stands on white: no dark ground, no blank box, and the hero sells the dream", () => {
+  const css = read("site/landing.css"), js = read("site/landing.js"), at = css.indexOf("land15 (2026-12-03"), layer = css.slice(at);
+  const end = css.indexOf("land16 (2026-12-04)"); const l15 = css.slice(at, end > at ? end : undefined);
+  check("the layer follows land14", at > css.indexOf("land14 (2026-12-04)") && l15.length > 1500);
+  check("the ground is white: the page takes the light tokens and nothing after land14 sets a dark scheme", /html\.hv body\{background:var\(--bg\);color:var\(--ink\)\}/.test(l15) && !/color-scheme:dark|--bg:#1[0-9A-F]{5}|main>section,html\.hv body footer\{background:#1/i.test(layer));
+  const dark = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /background:(#0F0E0D|#131211|#181716|#1A1917|#201F1D)!important/i.test(m[2]) && !/pt97c|button|\.btn|hero/.test(m[1])).map(m => m[1].trim().slice(0, 60));
+  check("the only dark containers are the hero and a partner's card", !dark.length, dark.join(" | "));
+  const drawn = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /border(-top|-bottom)?:1px solid|box-shadow:[^;]*inset 0 0 0 1px|box-shadow:0 1px 0/.test(m[2])).map(m => m[1].trim().slice(0, 60));
+  check("the layer draws no rule", !drawn.length, drawn.join(" | "));
+  check("a customer and a source stand on the ground with no card; the window, a ready plan and a partner are the containers", /#case figure\.tq97,html\.hv body #case figure\.ck97\{background:#fff!important;box-shadow:none!important;border:0!important/.test(layer) && /\.sp-win\{background:#fff!important/.test(layer) && /\.pt97c \.pt97l\{min-height:0!important/.test(layer));
+  const paint = js.slice(js.indexOf("function paintApp(){"), js.indexOf("function vLoop("));
+  check("the product window is never blank: the question is asked and every license is on it from the first paint", /const n = ask\.length;/.test(paint) && /card\.classList\.add\("asked", "go"\)/.test(paint) && /row\.classList\.remove\("pre"\)/.test(paint) && !/classList\.toggle\("typing"/.test(paint));
+  for (const [f, h1, close] of [["site/index.html", "Your brand, open<br><em>in every city you dream of.</em>", "Your next city is waiting."], ["site/zh.html", "把品牌开到<br><em>您想去的每一座城市。</em>", "下一座城市在等您。"]]) {
+    const h = read(f);
+    check(`${f}: the headline is where the brand ends up, and the close is the next city`, h.includes(`<h1 data-i18n="hero.h1">${h1}</h1>`) && h.includes(close));
+    check(`${f}: the hero still has its video, the brands and the box`, /class="hvid"/.test(h) && /class="starter"/.test(h) && /id="partners"/.test(h));
+  }
+  const hero = /"hero\.h1": "Your brand, open[^}]*\}/.exec(js)?.[0] ?? "";
+  check("the dream promises no date and no count", hero.length > 0 && !/\b(guarantee|in \d+ (days|weeks)|on time|by [A-Z][a-z]+ \d)/i.test(hero));
 });
 
 // The first screen's one action (2026-12-03, land12): the box is a white field with a dark button on every width, the

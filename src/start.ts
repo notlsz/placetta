@@ -14,7 +14,7 @@ import { I129_BY_HAND, I129_ID } from "./forms/visa";
 import { domainOf } from "./agentCore";
 import type { Application, CheckItem, Field, Status, Workspace } from "./model";
 import { runway, type RunwayItem } from "./runway";
-import { handling, visaCountryName, visaRoutes, type VisaOption } from "./visas";
+import { handling, visaCountryName, visaRoutes, type Purpose, type VisaOption } from "./visas";
 
 export type Started = { ws: Workspace; app: string; filled: number; open: number; documents: number };
 
@@ -67,8 +67,9 @@ const headcount = (w: Workspace) => { const m = /\d+/.exec(fact(w, /^(staff|empl
 /** Where the person is now: it settles a dozen lines of the petition at once. */
 export type VisaWhere = "abroad" | "inside";
 /** The countries the library holds a current work route for, the business's own first. */
-export function visaChoices(country: string, today: string, from?: string): VisaOption[] {
-  return visaRoutes({ to: country, from, today, purpose: "work" });
+/** The routes for a country: to work (the default), or a short trip (Dec 3: travel visas too, founder's ask). */
+export function visaChoices(country: string, today: string, from?: string, purpose: Purpose = "work"): VisaOption[] {
+  return visaRoutes({ to: country, from, today, purpose });
 }
 /** The exact document a route is filed on, when the library holds it line by line. */
 export const visaForm = (routeId: string): OfficialForm | undefined => (/^us-(h1b|l1|o1)$/.test(routeId) ? formById(I129_ID) : undefined);
@@ -127,26 +128,34 @@ function i129Fields(w: Workspace, form: OfficialForm, routeId: string, where: Vi
 /** Start a visa: the application for the route picked, on the agency's own document when the library holds it, filled
  *  from the business's records. For a route whose document isn't in the library line by line, the application holds
  *  the lines every employer is asked, the route's official page, and what the source says the employer must do. */
-export function startVisa(w: Workspace, o: { country: string; route: string; where?: VisaWhere; today: string; who?: string }): Started | null {
-  const opt = visaChoices(o.country, o.today).find(x => x.route.id === o.route);
+export function startVisa(w: Workspace, o: { country: string; route: string; where?: VisaWhere; today: string; who?: string; purpose?: Purpose }): Started | null {
+  const visit = o.purpose === "visit";
+  const opt = visaChoices(o.country, o.today, undefined, o.purpose ?? "work").find(x => x.route.id === o.route);
   if (!opt) return null;
   const v = opt.route, form = visaForm(v.id), h = handling(o.country, o.today), place = visaCountryName(o.country);
   const who = (o.who ?? "").trim().slice(0, 80);
   const fields: Field[] = form ? i129Fields(w, form, v.id, o.where ?? "abroad")
     : [...coreLines(w, o.country !== "US"),
       { id: "visa-who", label: B("The person's full name, as in the passport", "此人的全名（与护照一致）"), value: who, ...(who ? { from: B("You told me", "您告诉我的") } : {}) },
-      { id: "visa-nationality", label: B("Their nationality", "国籍"), value: "" }, { id: "visa-job", label: B("Job title", "职位名称"), value: "" },
-      { id: "visa-pay", label: B("Pay offered (amount and period)", "薪酬（金额与周期）"), value: "" }, { id: "visa-start", label: B("Intended start date", "计划入职日期"), value: "" }];
+      { id: "visa-nationality", label: B("Their nationality", "国籍"), value: "" },
+      // a trip asks what the trip is; a job asks what the job is
+      ...(visit ? [{ id: "visa-purpose", label: B("What the trip is for (meetings, a trade show, tourism)", "出行目的（会议、展会、旅游）"), value: "" },
+        { id: "visa-arrive", label: B("Arrival date", "抵达日期"), value: "" }, { id: "visa-leave", label: B("Departure date", "离开日期"), value: "" }]
+        : [{ id: "visa-job", label: B("Job title", "职位名称"), value: "" },
+        { id: "visa-pay", label: B("Pay offered (amount and period)", "薪酬（金额与周期）"), value: "" }, { id: "visa-start", label: B("Intended start date", "计划入职日期"), value: "" }])];
   if (form && who) { const k = fields.findIndex(f => f.id === "p3_3"); if (k >= 0) fields[k] = { ...fields[k], value: who, from: B("You told me", "您告诉我的") }; }
   // what the route's own source says is needed, then the papers every case needs
   // the papers the case needs from the person; the classification's own supplement is Placetta's to prepare
-  const docs: Bi[] = form?.attach ?? [B("The person's passport biographic page", "此人的护照资料页"), B("The job offer or employment agreement", "录用通知或雇佣协议")];
+  const docs: Bi[] = form?.attach ?? (visit
+    ? [B("The person's passport biographic page", "此人的护照资料页"), B("The invitation letter or trip itinerary", "邀请函或行程单")]
+    : [B("The person's passport biographic page", "此人的护照资料页"), B("The job offer or employment agreement", "录用通知或雇佣协议")]);
   const checklist: CheckItem[] = docs.map((d, k) => ({ id: "c" + k, label: d, state: /supplement/i.test(d.en) ? "auto" as const : "missing" as const }));
   const id = freshId(w, "x-visa-" + v.id);
   const name: Bi = who ? B(`${v.short} for ${who}`, `${who} 的 ${v.short}`) : B(`${v.short} visa, ${place.en.replace(/^the /, "")}`, `${place.zh} ${v.short} 签证`);
   const app: Application = {
     id, name, agency: v.agency, level: "federal", status: statusOf(fields, checklist),
     next: h.by === "partner" ? B("A licensed immigration firm advises and files there; I prepare the packet for it.", "当地须由持牌移民机构提供咨询并递交；我为其准备材料。")
+      : visit ? B("Upload the passport page and the invitation or itinerary: I read them and fill the person's lines.", "上传护照资料页和邀请函或行程单，我会读取并填好此人的各项信息。")
       : B("Upload the passport page and the job offer: I read them and fill the person's lines.", "上传护照资料页和录用通知，我会读取并填好此人的各项信息。"),
     fees: [{ label: B("Government fee", "政府规费"), amount: opt.fee?.amount ?? 0, ...(opt.fee ? {} : { tbd: true }) }],
     ...(opt.fee && opt.fee.currency !== "USD" ? { currency: opt.fee.currency } : {}),

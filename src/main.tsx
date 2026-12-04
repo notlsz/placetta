@@ -8,6 +8,7 @@ import "./clean.css";      // the reduction pass: fewer rules and boxes, everyth
 import "./home-simple.css";  // the simple Home: one column, a greeting that answers (after clean)
 import "./fine.css";         // the fine pass: ivory paper, a serif for titles, hairlines for slabs
 import "./here.css";         // Odelia answering on the page you asked from (src/OdeliaHere.tsx)
+import "./picker.css";       // every dropdown: Placetta's own picker (src/Picker.tsx)
 import { Guard } from "./SafeBoundary";
 import { cloudConfigured, preparePreview } from "./cloud/api";
 import { CloudRoot } from "./cloud/Root";

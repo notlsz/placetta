@@ -243,6 +243,77 @@ async function report(browser, viewport) {
   return problems;
 }
 
+/** Status pages in the sample (src/sampleTrust.ts): the sheet makes a link and its QR code, the link opens a page that
+ *  asks for its password, shows what the owner chose, takes a request for documents that lands in the owner's sheet,
+ *  follows a change at once and stops when revoked. Before 2026-12-03 the sample's sheet did nothing. */
+async function statusPage(browser, viewport) {
+  const problems = [];
+  const ctx = await browser.newContext({ viewport, locale: "en-US" });
+  // the sample build is served as plain files: a status page's address is answered with the app, as the site does
+  await ctx.route("**/app/trust/**", r => r.fulfill({ path: join(dir, "app", "index.html"), contentType: "text/html" }));
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  await page.goto(BASE);
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "stores"); dispatchEvent(new PopStateEvent("popstate")); });
+  const step = async (what, f) => { if (problems.length) return; try { await f(); } catch (e) { problems.push(`${what}: ${e.message.split("\n")[0]}`); } };
+  let url = "", viewer;
+  await step("opening the sheet", async () => {
+    await page.getByRole("button", { name: "Store tools" }).click();
+    await page.getByText("Status pages", { exact: true }).click();
+    await page.locator(".ts-form").waitFor({ timeout: 8000 });
+  });
+  await step("making a link", async () => {
+    await page.fill(".ts-form input[type=text]", "Landlord, Westfield");
+    await page.locator(".ts-form .ts-switch", { hasText: "Let them ask for documents" }).locator("input").check();
+    await page.getByRole("button", { name: "30 days" }).click();
+    await page.fill(".ts-form input[type=password]", "tea-leaf-88");
+    await page.getByRole("button", { name: "Make the link and QR code" }).click();
+    await page.locator(".ts-new code").waitFor({ timeout: 5000 });
+    url = await page.locator(".ts-new code").textContent();
+    if (!/\/app\/trust\/sample-[a-z0-9-]+\.[A-Za-z0-9_-]+$/.test(url)) throw new Error(`the link is not a status page's address: ${url}`);
+    if (!(await page.locator(".ts-qr svg").count())) throw new Error("no QR code beside the link");
+    if (!(await page.locator(".ts-link").count())) throw new Error("the new link isn't listed under the ones shared");
+  });
+  await step("the viewer's page", async () => {
+    viewer = await ctx.newPage();
+    viewer.on("pageerror", e => problems.push(`uncaught on the status page: ${e.message}`));
+    await viewer.goto(url);
+    await viewer.locator(".tp-lock input").waitFor({ timeout: 10000 });
+    await viewer.fill(".tp-lock input", "not-the-one"); await viewer.click(".tp-lock button");
+    await viewer.locator(".tp-err").waitFor({ timeout: 3000 });
+    if (await viewer.locator(".tp-row").count()) throw new Error("a wrong password showed the page");
+    await viewer.fill(".tp-lock input", "tea-leaf-88"); await viewer.click(".tp-lock button");
+    await viewer.locator(".tp-row").first().waitFor({ timeout: 5000 });
+    await viewer.click(".tp-lang button:not([data-lang=en])");
+    if (!/状态页|狀態頁/.test(await viewer.locator(".tp-brand").textContent())) throw new Error("the page's language buttons do nothing");
+    await viewer.click(".tp-lang button[data-lang=en]");
+    await viewer.fill(".tp-ask input[autocomplete=name]", "Dana Reyes"); await viewer.fill(".tp-ask input[type=email]", "dana@westfield.example"); await viewer.fill(".tp-ask textarea", "A copy of the seller's permit");
+    await viewer.click(".tp-ask button[type=submit]");
+    await viewer.locator(".tp-sent").waitFor({ timeout: 3000 });
+  });
+  await step("the owner's side", async () => {
+    await page.bringToFront();
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await page.locator(".ts-req", { hasText: "Dana Reyes" }).waitFor({ timeout: 4000 });
+    if (!/Opened 1 time/.test(await page.locator(".ts-link").first().innerText())) throw new Error("the open wasn't counted");
+    await page.getByRole("button", { name: "Decline" }).click();
+    await page.locator(".ts-req").waitFor({ state: "detached", timeout: 3000 });
+    await page.locator(".ts-link details summary").first().click();
+    await page.locator(".ts-link details .ts-switch", { hasText: "Store address" }).locator("input").uncheck();
+    await page.waitForTimeout(300);
+    await viewer.reload(); await viewer.fill(".tp-lock input", "tea-leaf-88"); await viewer.click(".tp-lock button");
+    await viewer.locator(".tp-row").first().waitFor({ timeout: 5000 });
+    if (await viewer.locator(".tp-addr").count()) throw new Error("the address still shows after the owner turned it off");
+    await page.getByRole("button", { name: "Revoke" }).first().click();
+    await page.waitForTimeout(300);
+    await viewer.reload();
+    await viewer.locator(".tp-gone").waitFor({ timeout: 5000 });
+  });
+  await ctx.close();
+  return problems;
+}
+
 const browser = await chromium.launch();
 let failed = 0;
 for (let run = 1; run <= RUNS; run++) {
@@ -257,6 +328,11 @@ for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], 
   const problems = await facts(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Business facts reads a PDF, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["mobile 375", { width: 375, height: 812 }]]) {
+  const problems = await statusPage(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Status pages work in the sample: link, password, request, change, revoke, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
   const problems = await report(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
