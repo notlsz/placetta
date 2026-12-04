@@ -118,6 +118,11 @@ jobs:
       # docs/LESSONS.md). It uses the filer's Playwright and the Chromium the step above installed.
       - name: No crash and no blank page in a real browser
         run: npm run test:crash
+      # the same built app as a touch phone: Updates' swipe (right approves, left sets aside, a scroll stays a scroll, a
+      # mouse never swipes, both can be taken back), then every page as Safari on an iPhone sees it (no field that zooms
+      # the page, no vh height, safe areas, the home screen) and every text link taking a 44px tap (scripts/touch-test.mjs)
+      - name: A thumb on a phone
+        run: npm run test:touch
   functions:
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     steps:

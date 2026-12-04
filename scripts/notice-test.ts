@@ -5,6 +5,7 @@
    morning, plus a Monday "all clear" beside them. Told once and reminded on days 3 and 10, that is 3. */
 import { foldUpdates, isStanding, noticeKey, reminderNo, standingNotice, toldBefore, REMIND_AFTER, REMIND_EVERY, type Foldable } from "../src/notice";
 import { same } from "../src/model";
+import { dayGroup } from "../src/time";
 
 let fails = 0, n = 0;
 const ok = (c: unknown, m: string, x?: unknown) => { n++; if (c) console.log("ok  ", m); else { console.error("FAIL", m, x === undefined ? "" : JSON.stringify(x).slice(0, 600)); fails++; } };
@@ -111,6 +112,17 @@ eq([REMIND_AFTER, REMIND_EVERY], [[3, 10, 24], 30], "the schedule itself");
   eq(twice.map(u => [u.id, u.times ?? 1, u.read]), [["a", 2, false], ["c", 1, true]], "the same words twice: one row, counted, unread if either was");
   // a week with something in it is kept
   eq(foldUpdates([{ id: "w", key: "week:2026-12-07", title: same("Your week: 2 due in the next 2 weeks"), at: "2026-12-07T08:00:00Z", read: true }]).length, 1, "a week with something due is still shown");
+}
+
+/* ---------------------------------------------------------------- the list under its day (Dec 4) */
+{
+  const now = new Date(2026, 11, 4, 15, 0);   // Friday, Dec 4 2026, 3 pm local
+  const at = (d: number, h: number) => new Date(2026, 11, d, h, 0).toISOString();
+  eq([at(4, 9), at(3, 23), at(1, 10), new Date(2026, 10, 28, 12).toISOString(), new Date(2026, 10, 27, 12).toISOString()].map(x => dayGroup(x, "en", now)),
+    ["Today", "Yesterday", "Tuesday", "Saturday", "Nov 27"], "Today, Yesterday, the weekday within the week, then the date (a week ago is a date: its weekday would be today's)");
+  eq([at(4, 0), at(3, 0)].map(x => dayGroup(x, "zh", now)), ["今天", "昨天"], "in Chinese: 今天, 昨天");
+  eq(dayGroup(at(1, 10), "zh", now), "周二", "the weekday in Chinese");
+  eq(dayGroup(new Date(2025, 11, 1, 9).toISOString(), "en", now), "Dec 1, 2025", "another year carries its year");
 }
 
 console.log(fails ? `\n${fails} of ${n} failed` : `\nall ${n} passed`);

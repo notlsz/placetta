@@ -181,6 +181,8 @@ const systemDark = () => { try { return matchMedia("(prefers-color-scheme: dark)
 /** Put the theme on the page: Light, Dark, or whatever the device uses. */
 export function applyTheme(t: Theme) {
   document.documentElement.dataset.theme = t === "system" ? (systemDark() ? "dark" : "light") : t;
+  // the phone's status bar and Safari's toolbar take the page's own color (--bg), never a band of white over the dark page
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.documentElement.dataset.theme === "dark" ? "#0E1116" : "#FAF9F5");
   const a = readAccent(); if (a) applyAccent(a);
 }
 export function saveTheme(t: Theme) { try { localStorage.setItem(THEME_KEY, t); } catch { /* storage blocked */ } applyTheme(t); window.dispatchEvent(new Event("placetta-theme")); }

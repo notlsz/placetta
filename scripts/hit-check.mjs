@@ -36,7 +36,10 @@ const PAGES = ["", "permits", "permits/filed", "permits/review", "permits/docume
   ...["general", "facts", "team", "odelia", "connections", "billing", "security", "privacy", "activity", "help"].map(s => "settings/" + s)]
   .filter(p => !ONLY || (p || "home").includes(ONLY));
 
-const pw = await import(process.env.PLAYWRIGHT || "playwright").catch(() => import("/opt/npm-tools/node_modules/playwright/index.mjs"));
+// Playwright: $PLAYWRIGHT, the project's, the filer's playwright-core (what CI installs), then a global copy
+const pw = await import(process.env.PLAYWRIGHT || "playwright")
+  .catch(() => import(new URL("../worker/filer/node_modules/playwright-core/index.mjs", import.meta.url).href))
+  .catch(() => import("/opt/npm-tools/node_modules/playwright/index.mjs"));
 const { chromium, devices } = pw.default ?? pw;
 const browser = await chromium.launch();
 

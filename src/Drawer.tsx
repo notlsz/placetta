@@ -84,7 +84,7 @@ export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: stri
     <Sheet label={b(a.name)} onClose={onClose}>
       <header className="sh-h">
         <div className="sh-top">
-          <LevelTag l={a.level} /><StatusChip s={a.status} />
+          <LevelTag l={a.level} /><StatusChip s={a.status} a={a} />
           <button type="button" className="icbtn close" onClick={onClose} aria-label={t("close")}><I.x /></button>
         </div>
         <h2>{b(a.name)}</h2>

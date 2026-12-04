@@ -135,6 +135,7 @@ import { UNTRUSTED_RULE, wrapUntrusted } from "./security/untrusted";
 import { detectInjection } from "./security/detect";
 import { agencyUrlOk, hostOf } from "./security/registry";
 import { sanitizeOutput } from "./security/output";
+import { chainApproval, REQUEST_APPROVAL } from "./oneRound";
 import { mcpReads } from "./mcp";
 
 /* ------------------------------------------------------------------ *
@@ -297,6 +298,7 @@ ${can("split_job") ? `- When they ask for the same work across several stores (g
 ` : ""}- Do the whole job, not only the forms: chase what a filing needs from other people (the landlord's authorization letter, the contractor's license, the architect's stamped plans) with draft_message, get a store ready for each inspection, write status reports for the owner or headquarters with draft_document, compare cities by the permits, fees and time to open, and keep staff certificates and renewals current.${can("schedule_routine") ? " When they want something done on a schedule ('every Monday', 'each month', 'until it's approved'), schedule_routine it." : ""}
 ` : ""}- Never stop at "I can't". When something blocks you, do every step up to the blocker yourself, then name the single next path and who takes it, in one line. A CAPTCHA: fill the whole form, then hand the owner one step, solving it in the live view (never try to get past it). A mail-only or in-person agency: prepare the packet and hand it to Placetta's team to mail or deliver. An unconfirmed fee: use the agency's last published fee, mark it unconfirmed, and give the team a task to confirm it. A legal judgment: build the packet for an attorney. A refused or failed tool result ends with the next path past it: follow it. Approval stays the owner's: nothing is filed, paid or sent before they approve.
 - Act, don't advise. When the person asks for something, do every step you can yourself, start to end, in this turn: ${research ? "research the requirement (start from usa.gov or sba.gov if it helps you find the agency, then read and cite the agency's own page), " : ""}find the official form, prepare the application, fill every line of the form from the workspace facts, memory and their documents, draft any letter it needs, add the deadlines and put the filing up for approval. When they only ask what they'd need somewhere, without asking you to start, ${can("show_licenses") ? "list it with show_licenses" : "answer"} instead of adding applications. Never stop at an explanation when you could have done the step.
+- Fewest rounds, same care: each round waits on you, so call everything that doesn't depend on another result together. When you have a form's values, give them in prepare_application's fields (by the labels find_official_forms gave) with request_approval true: it is prepared, filled, checked and put up for approval in one call. What the checks find comes back under approval; fix it and ask again. Open a task with one short line naming what you're doing now, as a fact ("Pulling the official forms for Flushing."), in the same message as your first tool calls: the person reads it while you work, and your reply is what you write after the last tool.
 - When you're blocked on something only the person knows, finish everything else first, then ask for all of it in one short question at the end. Never ask more than one question in a reply.
 - Never hold an approval card for an optional line. A DBA, a fax, a second phone, a second officer, a contractor not yet hired: when the person has none, or said that whatever doesn't apply is "no" or "none", write "None" (or the form's own "not applicable" choice) and put the card up. A preferred language line takes the language the person writes to you in. Ask only for what the agency can't accept without (an account number the agency issued, a policy number it requires), and put the card up once nothing else is missing.
 - Don't stop a filing for a fact you can reasonably estimate from what you know (square footage from the seats, hours from what they said or the kind of business, customers a day, the food service process from the menu, an employee's role and hours): fill it with fill_fields estimate true, say in source what it rests on, and put the card up. The person confirms or changes each estimate on the card before anything files. Never estimate an identity or account number, a name of a person or company (a landlord, a contractor), an answer they must attest to, or a document.
@@ -755,6 +757,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         store_id: { type: "string", description: "The store this is for (from add_store or the workspace's stores). Required for a city or county permit when the business has more than one store" },
         renewal: { type: "boolean", description: "This is the renewal of one already approved" },
         owner_changed_mind: { type: "boolean", description: "The owner now says a license they said didn't apply does" },
+        request_approval: REQUEST_APPROVAL,
       }, required: [] },
       execute(i) {
         // A licence from Placetta's library (license_rules): its name, agency, page and currency come from the entry, so the
@@ -872,7 +875,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     {
       name: "fill_fields",
       description: "Fill or correct fields on an application. To clear a line filled by mistake, give it an empty value (\"\"); a line that isn't on the agency's form is removed that way. Match a field by its label as find_official_forms or prepare_application gave it (with or without the 'Line N:' prefix), its line number, or its id; a label that matches nothing is added as a new field, and the result names it so you can check. Two lines with the same label take the fills in order, the empty one first. Values come from the person, the workspace facts, memory or their documents, never a guess. Not for applications already filed. Returns the fields still empty.",
-      inputSchema: { type: "object", properties: { application_id: { type: "string" }, fields: { type: "array", items: { type: "object", properties: { label: { type: "string" }, value: { type: "string" }, source: { type: "string", description: "Where the value came from, e.g. 'You told me' or 'From lease.pdf'" }, estimate: { type: "boolean", description: "true when this is your best estimate for a line nobody gave you (square footage, hours, customers a day, a food process): it shows on the card for the person to confirm or change, and nothing files until they do. Say in source what it rests on." } }, required: ["label", "value"] } } }, required: ["application_id", "fields"] },
+      inputSchema: { type: "object", properties: { application_id: { type: "string" }, fields: { type: "array", items: { type: "object", properties: { label: { type: "string" }, value: { type: "string" }, source: { type: "string", description: "Where the value came from, e.g. 'You told me' or 'From lease.pdf'" }, estimate: { type: "boolean", description: "true when this is your best estimate for a line nobody gave you (square footage, hours, customers a day, a food process): it shows on the card for the person to confirm or change, and nothing files until they do. Say in source what it rests on." } }, required: ["label", "value"] } }, request_approval: REQUEST_APPROVAL }, required: ["application_id", "fields"] },
       execute(i) {
         const a = findApp(i.application_id); notFiled(a);
         // an estimate is marked for the person to confirm on the card; any other fill of a line clears the mark
@@ -2998,12 +3001,14 @@ export function liveAgent(model: Model, history: Turn[], files: Map<string, File
           execute: (i: Record<string, unknown>) => { const out = t.execute(i); const note = (v: unknown) => { addUsed(used, usedBy(t.name, i, v, ws)); return v; }; return out instanceof Promise ? out.then(note) : note(out); } })) : undefined;
         // and each call records its moment for the replay (traced), with what the owner's controls made of it
         const tools = noted ? traced(secureTools(withControls(noted, { get: () => ws, apply, mode, remote: false, taint: () => shield.policy.taint, run: "b" + Date.parse(runStart).toString(36), made, mark: () => { made.lastToolAt = streamed.length; } }), shield, { get: () => ws, apply, appReadOnly: mcpReads }), () => ws, moment) : undefined;
+        // prepare or fill and put it up for approval in one call, through the gates above (src/oneRound.ts)
+        const chained = tools ? chainApproval(tools) : undefined;
         const research = model.kind === "server";
         const brief = rules(ws, lang, !!o.account, research, o.services?.connected() ?? [], !!tools, { me, names: tools?.map(t => t.name) }) + controlsBrief(ws, mode);
         const turns: Turn[] = [...(model.system ? [] : [{ role: "user" as const, content: brief }]), ...history.slice(-12), { role: "user", content: req.text }];
         let sources: Source[] = [];
         const text = await model.chat(turns, {
-          tools, signal, deep, lang, system: model.system ? brief : undefined,
+          tools: chained, signal, deep, lang, system: model.system ? brief : undefined,
           onText: t => { streamed = t; onEvent({ type: "draft", text: clean(t.slice(made.lastToolAt)) }); },
           onSources: s => { sources = s; },
         });
