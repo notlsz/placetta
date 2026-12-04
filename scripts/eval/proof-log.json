@@ -22000,5 +22000,35 @@
   "found": true,
   "sha256": "20ac2b6d0b43bcea",
   "context": "ou will need to submit a new application. how much does a visa on arrival cost? the visa on arrival fee costs usd 102.5 and is non-refundable. what are the accepted payment methods for the application? accepted payment met"
+ },
+ {
+  "id": "visa:bj-evisa",
+  "read": "https://evisa.bj/",
+  "quote": "Plateforme officielle de demande de visa pour le Bénin",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "bd5fc8700744b029",
+  "context": "e-visa - plateforme officielle de demande de visa pour le bénin --> e-visa demander un e-visa suivre votre demande comment ca marche faq contac"
+ },
+ {
+  "id": "visa:bj-evisa:more1",
+  "read": "https://evisa.bj/foire-aux-questions",
+  "quote": "Le traitement peut durer une heure à 96heures",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f9ed7f2d79bf22ac",
+  "context": "our le proroger. 9. combien de temps prend le traitement de la demande e-visa ? le traitement peut durer une heure à 96heures 10. quel type de carte visa me faut il pour le paiement ? la plateforme de paie"
+ },
+ {
+  "id": "visa:bj-evisa:fee",
+  "read": "https://evisa.bj/articles/les-couts-des-visas-dentree-au-benin/8c948600-ca08-443e-bac9-33aae6583b54",
+  "quote": "e-Visa-30 jours - Entrée Simple : 50 EURO",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "078e84cee5c7c1ba",
+  "context": "épublique du bénin les coût des visas lorsque vous faites la demande vous même: e-visa-30 jours - entrée simple: 50 euro e-visa-30 jours - entrée multiple: 75 euro e-visa-90 jours - entrée multiple: 1"
  }
 ]

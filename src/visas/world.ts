@@ -68,6 +68,9 @@ const SZ_EVISA = "https://evisa.gov.sz/";
 const LS_VISA = "https://www.homeaffairs.gov.ls/do-i-need-a-visa/";
 const SR_FEE = "https://gov.sr/wp-content/uploads/2024/12/2024.03.27-Announcement-Entry-Fee-Adjustment.pdf", SR_APP = "https://gov.sr/wp-content/uploads/2025/04/Bekendmaking-2025.04.30.pdf";
 const LR_VOA = "https://visaonarrival.lis.gov.lr/";
+const BJ_EVISA = "https://evisa.bj/";
+const BJ_FEES = "https://evisa.bj/articles/les-couts-des-visas-dentree-au-benin/8c948600-ca08-443e-bac9-33aae6583b54";
+const BJ_FAQ = "https://evisa.bj/foire-aux-questions";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -588,6 +591,13 @@ export const WORLD_VISAS: VisaRoute[] = [
     fee: { amount: 102.5, currency: "USD", note: B("Non-refundable.", "不予退还。"), proof: { quote: "The Visa on Arrival fee costs USD 102.5 and is non-refundable.", read: LR_VOA } },
     more: [more("Where there is a Liberian embassy, apply there instead.", "有利比里亚使馆的国家须向使馆申请。", "If there is a Liberian embassy in your country, you are required to apply for your visa directly at the embassy and not through this portal.", LR_VOA),
       more("Only at Roberts International Airport.", "仅限罗伯茨国际机场。", "Visa on Arrival is currently available only upon arrival at the Roberts International Airport (ROB) in Monrovia, Liberia.", LR_VOA)] }),
+  visit({ id: "bj-evisa", country: "BJ", short: "e-Visa, 30 days single entry (EUR 50)", name: ["Benin e-Visa", "贝宁电子签证"],
+    who: ["A visitor to Benin from a country without a visa-exemption agreement with Benin.", "来自与贝宁无互免签证协定国家的访客。"],
+    employer: ["Applied for and paid online (3-D Secure card or mobile money); 30 days single or multiple entry, or 90 days multiple entry. Applying at an embassy costs more.", "在线申请并付费（3-D Secure 银行卡或移动支付）；30 天单次或多次入境，或 90 天多次入境。通过使馆申请费用更高。"],
+    agency: ["Benin Ministry of the Interior (Directorate of Emigration and Immigration)", "贝宁内政部（移民局）"], url: BJ_EVISA,
+    proof: { quote: "Plateforme officielle de demande de visa pour le Bénin", read: BJ_EVISA },
+    fee: { amount: 50, currency: "EUR", note: B("30 days, single entry, applied for yourself; 75 EUR for 30 days multiple entry, 100 EUR for 90 days multiple entry (as the portal's fee notice lists them).", "30 天单次入境（自行申请）；30 天多次入境 75 欧元，90 天多次入境 100 欧元（以门户网站收费公告为准）。"), proof: { quote: "e-Visa-30 jours - Entrée Simple : 50 EURO", read: BJ_FEES } },
+    more: [more("Processing takes from one hour to 96 hours.", "办理时间为 1 至 96 小时。", "Le traitement peut durer une heure à 96heures", BJ_FAQ)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
