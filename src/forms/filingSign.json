@@ -364,6 +364,7 @@
 "visa-la-evisa": {"s":"typed","f":"esign","p":"portal","site":"laoevisa.gov.la","src":"https://cn.laoevisa.gov.la/faq","chk":"2026-12-04"},
 "visa-lk-visa-free": {"s":"typed","f":"esign","p":"portal","site":"www.eta.gov.lk","src":"https://www.eta.gov.lk/slvisa/","chk":"2026-12-04"},
 "visa-lr-voa": {"s":"typed","f":"esign","p":"portal","site":"visaonarrival.lis.gov.lr","src":"https://visaonarrival.lis.gov.lr/","chk":"2026-12-04"},
+"visa-md-evisa": {"s":"typed","f":"esign","p":"portal","site":"www.evisa.gov.md","open":true,"src":"https://www.evisa.gov.md/","chk":"2026-12-04"},
 "visa-mw-evisa": {"s":"typed","f":"esign","p":"portal","site":"www.evisa.gov.mw","src":"https://www.evisa.gov.mw/","chk":"2026-12-04"},
 "visa-mz-evisa": {"s":"typed","f":"esign","p":"portal","site":"evisa.gov.mz","src":"https://evisa.gov.mz/","chk":"2026-12-04"},
 "visa-ph-9a": {"s":"typed","f":"esign","p":"portal","site":"evisa.gov.ph","src":"https://evisa.gov.ph/page/policy","chk":"2026-12-04"},

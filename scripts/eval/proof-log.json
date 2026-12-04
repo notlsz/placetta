@@ -22170,5 +22170,65 @@
   "found": true,
   "sha256": "9b5c68d36652b60a",
   "context": "ongo côte d'ivoire dominique gabon guinée-équatoriale îles cook mali mauritanie micronésie niger nigéria république centrafricaine rwanda saint-vincent-et-les-grenadines sénégal surinam tchad togo fermer"
+ },
+ {
+  "id": "visa:md-evisa",
+  "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
+  "quote": "Republica Populară Chineză2",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b8c0bb960241695a",
+  "context": "republica camerun republica capul verde2 republica centrafricană republica ciad republica populară chineză2 republica cong republica cuba2 republica coasta de fildeș republica democrată c"
+ },
+ {
+  "id": "visa:md-evisa:more1",
+  "read": "https://www.evisa.gov.md/",
+  "quote": "MINISTERUL AFACERILOR EXTERNE AL REPUBLICII MOLDOVA",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "5803ed353f351657",
+  "context": "home ministerul afacerilor externe al republicii moldova start am nevoie de viza? aplica acum continua aplicarea verifica status verific"
+ },
+ {
+  "id": "visa:md-cn-with-schengen",
+  "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
+  "quote": "2 Cu excepția titularilor de permis de ședere sau de viză valabilă (exceptând viza de tranzit), eliberate de unul dintre statele membre ale Uniunii Europene sau de unul dintre statele părți ale Acordului Schengen, de Regatul Unit al Marii Britanii și Irlandei de Nord, Statele Unite ale Americii, Canada, care pot călători în Republica Moldova pe perioada valabilității acestora.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b8c0bb960241695a",
+  "context": "ă viză, în baza tratatelor internaționale la care republica moldova este parte. 2 cu excepția titularilor de permis de ședere sau de viză valabilă (exceptând viza de tranzit), eliberate de unul dintre statele membre ale uniunii europene sau de unul dintre statele părți ale acordului schengen, de regatul unit al marii britanii și irlandei de nord, statele unite ale americii, canada, care pot călători în republica moldova pe perioada valabilității acestora. lista străinilor exonerați de obligativitatea deținerii unei vize la intrarea, "
+ },
+ {
+  "id": "visa:md-cn-with-schengen:more1",
+  "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
+  "quote": "Republica Populară Chineză2",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b8c0bb960241695a",
+  "context": "republica camerun republica capul verde2 republica centrafricană republica ciad republica populară chineză2 republica cong republica cuba2 republica coasta de fildeș republica democrată c"
+ },
+ {
+  "id": "visa:md-hk-mo-visa-free",
+  "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
+  "quote": "Scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al Regiunii administrative speciale Hong Kong",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b8c0bb960241695a",
+  "context": "iunilor administrative speciale ale republicii populare chineze: ras hong kong. scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al regiunii administrative speciale hong kong; ras macao. scutirea de obligativitatea deținerii unei vize se aplică numai tit"
+ },
+ {
+  "id": "visa:md-hk-mo-visa-free:more1",
+  "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
+  "quote": "Scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al Regiunii administrative speciale Macao",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b8c0bb960241695a",
+  "context": "larilor unui paşaport al regiunii administrative speciale hong kong; ras macao. scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al regiunii administrative speciale macao. lista străinilor exonerați de obligativitatea deținerii unei vize la intrarea,"
  }
 ]
