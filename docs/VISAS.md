@@ -100,10 +100,11 @@ the department's pages are drawn by script.
 ## Online visa applications on the government's portal (2026-12-04)
 
 The founder asked for visas Odelia files for any country's citizen. Where a country takes the application on an
-online portal, the application is now the portal's own form (`src/forms/visaPortals.ts`, 18 portals), with a
+online portal, the application is now the portal's own form (`src/forms/visaPortals.ts`, 20 portals), with a
 destination for each (`supabase/functions/file/dest/visas.ts`) whose host the government's own page names:
 Vietnam, Indonesia (e-VOA), Cambodia, Türkiye, Egypt, Kenya (eTA), Sri Lanka (ETA), the Philippines, Laos, Pakistan,
-Tanzania, Uganda, Seychelles and India; then Russia (unified e-visa), Mozambique, Malawi and Iraq. Russia's was
+Tanzania, Uganda, Seychelles and India; then Russia (unified e-visa), Mozambique, Malawi, Iraq, Zimbabwe and Bangladesh (its online form, printed for the
+mission). Russia's was
 seen past its start page: the form's own data lists its nationalities, visa kinds, border points and steps, with no
 CAPTCHA in its markup. Picking one of those visas (Get a visa, or asking Odelia) opens the form,
 fills what the conversation and the passport page give, and her plan puts it up for approval.
@@ -131,7 +132,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 83 countries
+## Short visits verified: 87 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -153,6 +154,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Egypt, Kenya, Tanzania, the Philippines (2026-12-04) | e-Visa (China on the list); eTA for every visitor; visa online or on arrival; 9(a) Temporary Visitor visa | visa2egypt.gov.eg; etakenya.go.ke; immigration.go.tz; evisa.gov.ph |
 | Indonesia, Vietnam, Cambodia, Maldives, Türkiye | Visa on arrival (e-VOA, China on the list); e-Visa up to 90 days; e-Visa T or E; tourist visa on arrival; e-Visa for tourism or commerce | evisa.imigrasi.go.id; Vietnam Immigration Department; Cambodia's embassy in Berlin (its foreign ministry); immigration.gov.mv; mfa.gov.tr |
 | Russia, Angola, Mozambique, Malawi, Iraq (2026-12-04, second pass) | Unified e-visa for the 65 nationalities the Government lists, China among them (one entry, 30 days); China on Angola's tourism visa-waiver list (30 days an entry, 90 a year) and Mozambique's exempt table (30 days), with Mozambique's eVisa (90 days) for everyone else; Malawi's e-Visa (Category One before departure, Category Two on arrival); Iraq's e-Visa (30 days) | evisa.kdmid.ru (the foreign ministry's own portal; the nationality list is the application form's own); smevisa.gov.ao; evisa.gov.mz; evisa.gov.mw; evisa.iq (Ministry of Interior) |
+| Zimbabwe, Ghana, Bangladesh, Peru (2026-12-04, second pass) | Visa on arrival for Category B (China in it) or the e-Visa, which Category C needs before travelling; a mission visa (six months to five years) with a visa on arrival or emergency entry visa at an officer's discretion; the online MRV application for a visa, a visa on arrival or No Visa Required; the tourist visa from a consulate (up to 183 days in 12 months) | zimimmigration.gov.zw; gis.gov.gh; visa.gov.bd; gob.pe |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not
@@ -163,7 +165,7 @@ group visa-free scheme for Chinese tourists was stated to end on 30 June 2026 an
 foreign ministry refuses automated reads. Each is a research job for Odelia until a readable government sentence exists. Read and not added on 2026-12-04 for the same reason (the page answers search engines but not this reader, nor WebFetch): the UAE's visa-on-arrival list at gdrfad.gov.ae (China on it), Cuba's visa exemption for Chinese ordinary passports (misiones.cubaminrex.cu), Bosnia and Herzegovina's (mvp.gov.ba), and Kyrgyzstan's foreign ministry page.
 
 Every country lets visitors in on some route, a visa or visa-free entry. The work countries without one here
-(Ireland, Cyprus, Peru, Taiwan, the UAE) are missing because their page could not be read or has no
+(Ireland, Cyprus, Taiwan, the UAE) are missing because their page could not be read or has no
 sentence to quote yet, not because they have no visitor visa.
 
 A visitor route says what the trip allows and for how long. Whether a given passport needs the visa at all depends

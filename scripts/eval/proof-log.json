@@ -21040,5 +21040,95 @@
   "found": true,
   "sha256": "76b683577b0ebeaf",
   "context": "وراشادات السمة العراقية وكيفية استخراجها وانواعها ما هي سمة الدخول الإلكترونية؟ التأشيرة الإلكترونية تتيح لك دخول العراق دون الحاجة إلى زيارة سفارة أو قنصلية صالحة لمدة 30 يوماً ويمكن استخدامها لدخول واحد أو دخولات متعددة. للتقديم على التأشيرة الإلكترونية، "
+ },
+ {
+  "id": "visa:zw-visa",
+  "read": "https://www.zimimmigration.gov.zw/?p=7186",
+  "quote": "The countries listed below require a visa to enter Zimbabwe. However the visa from these country’s nationals may also be obtained at the port of entry after payment of the corresponding visa fee.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ee4898fcb80407ce",
+  "context": "of immigration zimbabwe zim portal ministry of home affairs zimbabwe category b the countries listed below require a visa to enter zimbabwe. however the visa from these country's nationals may also be obtained at the port of entry after payment of the corresponding visa fee. it is however encouraged to process your visa online prior to travelling and al"
+ },
+ {
+  "id": "visa:zw-visa:more1",
+  "read": "https://www.zimimmigration.gov.zw/?p=7186",
+  "quote": "Belarus Burundi China Denmark",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ee4898fcb80407ce",
+  "context": "rzegovina cape verde cuba algeria bahrain bulgaria chile czech republic andorra belarus burundi china denmark argentina belgium brazil comoros dominican republic armenia bermuda brunei cook"
+ },
+ {
+  "id": "visa:zw-visa:more2",
+  "read": "https://www.zimimmigration.gov.zw/?p=7186",
+  "quote": "(visa application available online: www.evisa.gov.zw )",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ee4898fcb80407ce",
+  "context": "rm prior to travelling so as to ensure smooth entry processing into the country.(visa application available online: www.evisa.gov.zw). albania azerbaijan bosnia & herzegovina cape verde cuba algeria bahrain bulgar"
+ },
+ {
+  "id": "visa:zw-visa:more3",
+  "read": "https://www.zimimmigration.gov.zw/",
+  "quote": "These countries nationals are required to apply for visa online and obtain a visa prior to travelling.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1232cb2821f62c4e",
+  "context": "f entry after paying the corresponding visa fee click here category c countries these countries nationals are required to apply for visa online and obtain a visa prior to travelling. category b countries these countries nationals are required to apply for visa o"
+ },
+ {
+  "id": "visa:gh-visa",
+  "read": "https://www.gis.gov.gh/visas/",
+  "quote": "Visas issued in any of Ghana’s 56 Diplomatic Missions abroad cover single or multiple journeys for periods between six months to five years.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d4430e890c7c0303",
+  "context": "ategories of ghana visas; those issued outside ghana and those issued in ghana. visas issued in any of ghana's 56 diplomatic missions abroad cover single or multiple journeys for periods between six months to five years. visas issued in ghana, on the other hand, include transit visas, emergency entr"
+ },
+ {
+  "id": "visa:gh-visa:more1",
+  "read": "https://www.gis.gov.gh/visas/",
+  "quote": "Where a person appears before an Immigration officer and does not have a visa, an Emergency Entry Visa (EEV) or Visa on Arrival may be granted, subject to conditions as prescribed in the Regulations",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d4430e890c7c0303",
+  "context": "lude transit visas, emergency entry visas, visas on arrival and re-entry visas. where a person appears before an immigration officer and does not have a visa, an emergency entry visa (eev) or visa on arrival may be granted, subject to conditions as prescribed in the regulations, and to other conditions that the immigration officer may impose. ecowas member"
+ },
+ {
+  "id": "visa:bd-visa",
+  "read": "https://visa.gov.bd/",
+  "quote": "Currently the service allows submission of applications for NEW VISA, EXTENSION OF VISA, NO VISA REQUIRED(NVR) and ON ARRIVAL VISA(OAV).",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "450bda2adb41ae6e",
+  "context": " you can find out if the country you are applying accepts on-line applications. currently the service allows submission of applications for new visa, extension of visa, no visa required(nvr) and on arrival visa(oav). you will require an email-address to complete the online forms. this is for sec"
+ },
+ {
+  "id": "visa:bd-visa:more1",
+  "read": "https://visa.gov.bd/",
+  "quote": "Step 1: Fill up and submit the Online Visa Application Form",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "450bda2adb41ae6e",
+  "context": "ny page where you see this the online application process requires the user to: step 1: fill up and submit the online visa application form step 2: print the completed form step 3: take the printed form enclosed with re"
+ },
+ {
+  "id": "visa:pe-tourist",
+  "read": "https://www.gob.pe/36240-solicitar-visa-de-turista-para-ingresar-al-peru?child=112920",
+  "quote": "El plazo máximo de permanencia con este visado es de hasta 183 días calendario sin posibilidad de prórroga",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f9b5c7930e7971d2",
+  "context": "nsul peruano. además, durante el proceso podrán pedirte requisitos adicionales. el plazo máximo de permanencia con este visado es de hasta 183 días calendario sin posibilidad de prórroga, ya sea en una visita continua o en varias visitas consecutivas dentro del plaz"
  }
 ]
