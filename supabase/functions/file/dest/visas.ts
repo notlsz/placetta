@@ -79,4 +79,8 @@ export const VISA_DEST: Record<string, Dest> = {
   // to the mission, so the portal's last step is the applicant's printout, not a submission to the government.
   "visa-bd-visa": { ...base, portal: "visa.gov.bd", alsoOn: ["www.visa.gov.bd"], portalUrl: "https://visa.gov.bd/", account: "unknown",
     source: "https://visa.gov.bd/" },
+  // "Tramitar el formulario de solicitud de visa en línea ... en: https://tramitesmre.cancilleria.gov.co/..." (the
+  // foreign ministry's own page); the applicant then pays for the study of the application on the same system
+  "visa-co-v-tourism": { ...base, portal: "tramitesmre.cancilleria.gov.co", portalUrl: "https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarVisa.xhtml", account: "unknown",
+    source: "https://cancilleria.gov.co/node/18628" },
 };

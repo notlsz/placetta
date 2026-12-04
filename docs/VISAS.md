@@ -100,7 +100,7 @@ the department's pages are drawn by script.
 ## Online visa applications on the government's portal (2026-12-04)
 
 The founder asked for visas Odelia files for any country's citizen. Where a country takes the application on an
-online portal, the application is now the portal's own form (`src/forms/visaPortals.ts`, 20 portals), with a
+online portal, the application is now the portal's own form (`src/forms/visaPortals.ts`, 21 portals), with a
 destination for each (`supabase/functions/file/dest/visas.ts`) whose host the government's own page names:
 Vietnam, Indonesia (e-VOA), Cambodia, Türkiye, Egypt, Kenya (eTA), Sri Lanka (ETA), the Philippines, Laos, Pakistan,
 Tanzania, Uganda, Seychelles and India; then Russia (unified e-visa), Mozambique, Malawi, Iraq, Zimbabwe and Bangladesh (its online form, printed for the
@@ -134,7 +134,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 94 countries
+## Short visits verified: 95 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -163,6 +163,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Vanuatu (2026-12-04, overnight loop) | Tourist visa up to 120 days (on arrival for exempted countries, approved before travel for others; VUV 5,150 for non-exempted), and a 30-day visitor visa | immigration.gov.vu |
 | Ethiopia (2026-12-04, overnight loop) | Business visa for meetings, conferences or contract negotiations, with an invitation from a partner there; applied for online or at an immigration office | ics.gov.et |
 | Uruguay (2026-12-04, overnight loop) | Tourist visa for nationalities that need one (90 days, extendable once by 90, multiple entry; apply 50 days ahead at a consulate). The Ministry of the Interior's table still lists Chinese ordinary passports as needing it, unless they hold a valid US, Canadian, UK or EU visa and first enter through Carrasco, Montevideo, Colonia or Laguna del Sauce | gub.uy (its consulate general in Guangzhou; the Ministry of the Interior's admission table) |
+| Colombia (2026-12-04, overnight loop) | Visitor visa V for tourism: valid up to a year, 90-day stays extendable by 90, at most 180 days in 365; applied for on the foreign ministry's online form (a portal form here) | cancilleria.gov.co (its node pages read; the tramites pages still refuse this reader) |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not
@@ -187,7 +188,7 @@ on nationality; that list is not in the library, and the answer says the source 
 - Four sources are drawn by script and were read in a browser on the founder's computer (New Zealand's two pages, its
   advisers authority, Australia's visitor page). The nightly re-read cannot see them, so their facts stop being
   claimed 90 days after the last browser read unless someone reads them again.
-- Behind a bot check even in a browser (not solved, by rule): Ireland's immigration site, Colombia's foreign ministry.
+- Behind a bot check even in a browser (not solved, by rule): Ireland's immigration site. Colombia's foreign ministry walls its tramites pages but its node pages read (2026-12-04).
 - Could not be read from here, or read but with nothing to quote: Sweden, Finland, the Netherlands' IND, South Korea,
   Saudi Arabia, Thailand, Vietnam, Indonesia, the Philippines,
   Colombia, Nigeria, Ghana, Egypt, Morocco, Israel. Each needs another official source or a browser read.

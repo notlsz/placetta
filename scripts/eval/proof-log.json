@@ -21440,5 +21440,45 @@
   "found": true,
   "sha256": "59c7a01ebd6eac10",
   "context": " vigente por al menos 6 meses pueden ingresar sin visa consular estampada. (10) portadores de pasaporte común de república popular china con visa vigente de ee.uu., canadá, reino unido o ue pueden ingresar sin visa consular uruguaya siempre que el primer ingreso sea por carrasco, montevideo, colonia o laguna del sauce. (11) los portadores de pasaportes comunes y título de viaje de la región admini"
+ },
+ {
+  "id": "visa:co-v-tourism",
+  "read": "https://cancilleria.gov.co/node/26938",
+  "quote": "Exclusivamente para actividades de ocio, turismo o interés cultural",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "c82e1ffd6a005362",
+  "context": "gración fronteriza sala de prensa participa ruta de navegación inicio v/turismo exclusivamente para actividades de ocio, turismo o interés cultural. requisitos específicos: presentar comunicación escrita del solicitante en la q"
+ },
+ {
+  "id": "visa:co-v-tourism:more1",
+  "read": "https://cancilleria.gov.co/node/26938",
+  "quote": "La permanencia autorizada en el territorio nacional será de 90 días, prorrogable por otros 90 días calendario, continuos o discontinuos.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "c82e1ffd6a005362",
+  "context": "n de tiquetes para el ingreso y la salida del país. vigencia: hasta un (1) año. la permanencia autorizada en el territorio nacional será de 90 días, prorrogable por otros 90 días calendario, continuos o discontinuos. la permanencia será improrrogable al completar 180 días, continuos o discontinu"
+ },
+ {
+  "id": "visa:co-v-tourism:more2",
+  "read": "https://cancilleria.gov.co/node/26938",
+  "quote": "Vigencia : Hasta un (1) año.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "c82e1ffd6a005362",
+  "context": "l país. presentar reservación de tiquetes para el ingreso y la salida del país. vigencia: hasta un (1) año. la permanencia autorizada en el territorio nacional será de 90 días, prorrogabl"
+ },
+ {
+  "id": "visa:co-v-tourism:more3",
+  "read": "https://cancilleria.gov.co/node/18628",
+  "quote": "Tramitar el formulario de solicitud de visa en línea dispuesto en el sitio web oficial del Ministerio de Relaciones Exteriores, en: https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarVisa.xhtml",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "6f20adc5da48bbc9",
+  "context": "(6) meses al momento de la solicitud de la visa, en buen estado y hojas libres. tramitar el formulario de solicitud de visa en línea dispuesto en el sitio web oficial del ministerio de relaciones exteriores, en: https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarvisa.xhtml aportando los requisitos que correspondan a cada tipo y categoría de visa. para"
  }
 ]

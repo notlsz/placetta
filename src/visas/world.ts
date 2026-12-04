@@ -49,6 +49,7 @@ const VU_TOURIST = "https://www.immigration.gov.vu/tourist-visa/", VU_VISITOR = 
 const ET_BIZ = "https://ics.gov.et/services/business-visa-application/";
 const UY_MI = "https://www.gub.uy/ministerio-interior/comunicacion/publicaciones/regimen-visas-admision";
 const UY_GZ = "https://www.gub.uy/ministerio-relaciones-exteriores/consulado-general-guangzhou/tramites-servicios/visas";
+const CO_V_TUR = "https://cancilleria.gov.co/node/26938", CO_APPLY = "https://cancilleria.gov.co/node/18628";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -441,6 +442,14 @@ export const WORLD_VISAS: VisaRoute[] = [
       more("Start at least 50 days before travel.", "至少提前 50 天申请。", "Se recomienda que la solicitud de visa se inicie con una antelación mínima de 50 días respecto de la fecha prevista de viaje.", UY_GZ),
       more("Chinese ordinary passports need the visa.", "中国普通护照须办理签证。", "China República Popular (*) Necesita Visa (5) (10)", UY_MI),
       more("Unless they hold a valid US, Canadian, UK or EU visa and first enter through Carrasco, Montevideo, Colonia or Laguna del Sauce.", "持有效美国、加拿大、英国或欧盟签证、且首次经卡拉斯科、蒙得维的亚、科洛尼亚或拉古纳德尔绍塞入境者除外。", "Portadores de pasaporte común de República Popular China con visa vigente de EE.UU., Canadá, Reino Unido o UE pueden ingresar sin visa consular uruguaya siempre que el primer ingreso sea por Carrasco, Montevideo, Colonia o Laguna del Sauce.", UY_MI)] }),
+  visit({ id: "co-v-tourism", country: "CO", short: "Visitor visa V (tourism)", name: ["Colombia visitor visa (V, tourism)", "哥伦比亚访客签证（V 类，旅游）"],
+    who: ["A traveller whose passport needs a visa for Colombia, coming only for leisure, tourism or cultural interest.", "所持护照须办理哥伦比亚签证、仅以休闲、旅游或文化交流为目的的旅客。"],
+    employer: ["Valid up to a year; stays of 90 days, extendable by 90 more, and no more than 180 days in any 365. Applied for online on the foreign ministry's form. It doesn't allow work.", "有效期最长一年；每次停留 90 天，可再延 90 天，每 365 天内累计不超过 180 天。在外交部网站在线申请。不得工作。"],
+    agency: ["Ministry of Foreign Affairs of Colombia (Cancillería)", "哥伦比亚外交部"], url: CO_V_TUR,
+    proof: { quote: "Exclusivamente para actividades de ocio, turismo o interés cultural", read: CO_V_TUR },
+    more: [more("90 days, extendable by 90.", "90 天，可延 90 天。", "La permanencia autorizada en el territorio nacional será de 90 días, prorrogable por otros 90 días calendario, continuos o discontinuos.", CO_V_TUR),
+      more("Valid up to a year.", "有效期最长一年。", "Vigencia : Hasta un (1) año.", CO_V_TUR),
+      more("Applied for on the ministry's online form.", "通过外交部在线表格申请。", "Tramitar el formulario de solicitud de visa en línea dispuesto en el sitio web oficial del Ministerio de Relaciones Exteriores, en: https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarVisa.xhtml", CO_APPLY)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
