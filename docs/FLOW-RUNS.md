@@ -175,3 +175,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Each sentence was found by proof-read's own reader before it went in. Two things the checks caught: "Georgia" alone
   is the US state here, so the lessons property now asks for "the country of Georgia"; and Russia's route was dropped
   because kremlin.ru answers only over http from here (docs/VISAS.md lists what was read and not added, and why).
+- 2026-12-04: the visa pass, second round. Work routes for the countries Chinese companies send staff to: Thailand,
+  Vietnam, Kazakhstan, Türkiye, Serbia, Saudi Arabia and Oman (`WORLD_WORK` in `src/visas/world.ts`). Visitor routes for
+  Egypt, Kenya, Tanzania, the Philippines, Nepal, Morocco, Oman and Armenia. Verified: work 50 to 57, visits 56 to 64,
+  71 countries with at least one. Every sentence found by proof-read's reader (53 in world.ts). The agent test's
+  "unverified" examples (Thailand, Vietnam, Kenya visits) are now verified, so it asks about Bolivia, Mongolia and a
+  visit to Peru instead.
