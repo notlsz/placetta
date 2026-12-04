@@ -277,3 +277,6 @@ Open:
   Solomon Islands, Burundi, Trinidad and Tobago, Antigua and Barbuda, Eswatini): 27 in all, each notReady until a dry
   run. 113 countries with at least one route, 108 with a visit route. Botswana's and Namibia's government sites,
   Sierra Leone's e-visa (script) and Cameroon's (walled) couldn't be read.
+- 2026-12-04, morning (visa loop, continued): Lesotho, Suriname, Liberia's online visa on arrival and Benin's e-Visa.
+  Liberia and Benin are portal forms (29 now, all notReady); Lesotho's portal notice went 404, so it stays a route.
+  Djibouti's e-visa is drawn in script, and Senegal's, Palau's and St Vincent's pages didn't answer this reader.
