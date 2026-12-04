@@ -84,6 +84,8 @@ const MD_VISA = "https://mfa.gov.md/ro/content/regimul-de-vize";
 const MD_EVISA = "https://www.evisa.gov.md/";
 const BF_SHORT = "https://www.visaburkina.bf/les-visas-dentree-au-burkina-faso-le-visa-court-sejour/";
 const BF_CONTACT = "https://www.visaburkina.bf/contacts/";
+const BT_VISA = "https://www.bhutan.travel/visa";
+const BT_PRIVACY = "https://www.bhutan.travel/privacy";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -671,6 +673,15 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("Business visa fees.", "商务签证费用。", "Visa Affaires 99 000 132 500", BF_SHORT),
       more("Tourists need a hotel booking of at least three nights.", "游客须有至少三晚的酒店预订。", "attestation de réservation d’hébergement d’un hôtel burkinabè d’au moins trois (03) nuitées", BF_SHORT),
       more("The site is the national police's.", "该网站由国家警察总局运营。", "Ministère de la Sécurité / Direction Générale de la Police Nationale", BF_CONTACT)] }),
+  visit({ id: "bt-visa", country: "BT", short: "Visa online (US$40) plus the SDF of US$100 a day", name: ["Bhutan tourist visa", "不丹旅游签证"],
+    who: ["Every visitor except those from India, Bangladesh and the Maldives, who follow a permit process instead.", "除印度、孟加拉国和马尔代夫以外的所有访客（这三国适用许可程序）。"],
+    employer: ["Applied for online (or through a tour operator or hotel) with a passport scan and photo; the Sustainable Development Fee for every night is paid with the application, and it is reviewed within five working days.", "在线申请（或由旅行社、酒店代办），提交护照扫描件和照片；申请时须缴纳每晚的可持续发展费，五个工作日内审核。"],
+    agency: ["Department of Tourism, Bhutan", "不丹旅游局"], url: BT_VISA,
+    proof: { quote: "All visitors require a visa before travelling to Bhutan (except those from India, Bangladesh and the Maldives, for whom the relevant processes and fees are outlined separately below).", read: BT_VISA },
+    fee: { amount: 40, currency: "USD", note: B("Non-refundable application fee; the Sustainable Development Fee of US$100 per adult per day is paid on top.", "不予退还的申请费；另须缴纳每位成人每天 100 美元的可持续发展费。"), proof: { quote: "A non-refundable, one-off visa application fee of US$40 is also payable.", read: BT_VISA } },
+    more: [more("Sustainable Development Fee: US$100 a day per adult.", "可持续发展费：每位成人每天 100 美元。", "you will be required to pay the Sustainable Development Fee (SDF) of US$100 per day (per adult; concessionary rates apply for children)", BT_VISA),
+      more("Reviewed within five working days.", "五个工作日内审核。", "Once submitted, it will be reviewed within five working days.", BT_VISA),
+      more("The site is the Department of Tourism's.", "该网站由不丹旅游局运营。", "The Department of Tourism takes personal information security seriously", BT_PRIVACY)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

@@ -22280,5 +22280,55 @@
   "found": true,
   "sha256": "9d9ba0b720770326",
   "context": "itant un traitement diligent (moins de 48h) de leur dossier de demande de visa. visa tourisme 66 000 66 000 ont droit à ce type de visa: toute personne venant au bfa dans le cadre d'un fe"
+ },
+ {
+  "id": "visa:bt-visa",
+  "read": "https://www.bhutan.travel/visa",
+  "quote": "All visitors require a visa before travelling to Bhutan (except those from India, Bangladesh and the Maldives, for whom the relevant processes and fees are outlined separately below).",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67a7e5ed0dcafd82",
+  "context": "simple and straightforward – and brings your journey to bhutan one step closer. all visitors require a visa before travelling to bhutan (except those from india, bangladesh and the maldives, for whom the relevant processes and fees are outlined separately below). as part of the visa application process, you will be required to pay the sustai"
+ },
+ {
+  "id": "visa:bt-visa:more1",
+  "read": "https://www.bhutan.travel/visa",
+  "quote": "you will be required to pay the Sustainable Development Fee (SDF) of US$100 per day (per adult; concessionary rates apply for children)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67a7e5ed0dcafd82",
+  "context": "d fees are outlined separately below). as part of the visa application process, you will be required to pay the sustainable development fee (sdf) of us$100 per day (per adult; concessionary rates apply for children). more information about the sdf can be found here. a non-refundable, one-off vi"
+ },
+ {
+  "id": "visa:bt-visa:more2",
+  "read": "https://www.bhutan.travel/visa",
+  "quote": "Once submitted, it will be reviewed within five working days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67a7e5ed0dcafd82",
+  "context": "an save your application at any time and return to complete it at a later date. once submitted, it will be reviewed within five working days. if you have any questions, please contact our host team or a certified tour ope"
+ },
+ {
+  "id": "visa:bt-visa:more3",
+  "read": "https://www.bhutan.travel/privacy",
+  "quote": "The Department of Tourism takes personal information security seriously",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d344179b2dd798a2",
+  "context": "ser research if you registered to participate. security of personal information the department of tourism takes personal information security seriously and has adopted a variety of electronic safeguards, including the use of firewa"
+ },
+ {
+  "id": "visa:bt-visa:fee",
+  "read": "https://www.bhutan.travel/visa",
+  "quote": "A non-refundable, one-off visa application fee of US$40 is also payable.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67a7e5ed0dcafd82",
+  "context": "ry rates apply for children). more information about the sdf can be found here. a non-refundable, one-off visa application fee of us$40 is also payable. you can apply online for a visa or permit by completing an application form, or"
  }
 ]
