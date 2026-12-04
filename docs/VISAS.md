@@ -106,7 +106,9 @@ Vietnam, Indonesia (e-VOA), Cambodia, Türkiye, Egypt, Kenya (eTA), Sri Lanka (E
 Tanzania, Uganda, Seychelles and India; then Russia (unified e-visa), Mozambique, Malawi, Iraq, Zimbabwe and Bangladesh (its online form, printed for the
 mission). Russia's was
 seen past its start page: the form's own data lists its nationalities, visa kinds, border points and steps, with no
-CAPTCHA in its markup. Picking one of those visas (Get a visa, or asking Odelia) opens the form,
+CAPTCHA in its markup. A read of every portal's start page (2026-12-04) found a CAPTCHA on two, Laos (Cloudflare
+Turnstile) and Seychelles (reCAPTCHA): those are marked `captcha`, so the owner is asked once whether they pass it
+themselves or the team does (captcha.ts); nobody solves one for them. Picking one of those visas (Get a visa, or asking Odelia) opens the form,
 fills what the conversation and the passport page give, and her plan puts it up for approval.
 
 What stays the applicant's, by design: the passport number (written on the portal's page, never typed into Placetta),
