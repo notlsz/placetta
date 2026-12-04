@@ -10,7 +10,8 @@
    Chinese travellers and companies go: Southeast and Central Asia, the Gulf, then Europe outside Schengen, Africa and
    the Americas. Russia's visa-free entry for Chinese citizens (Executive Order 872, extended to 31 December 2027) is
    stated on kremlin.ru, but its pages answer only over plain http from here, and a route needs an https source the
-   nightly re-read can reach; it waits for one. A country that isn't here is "not verified yet", and Odelia reads its government's page live. */
+   nightly re-read can reach; it waits for one. Russia's unified e-visa, on the foreign ministry's own https portal, is
+   here (2026-12-04). A country that isn't here is "not verified yet", and Odelia reads its government's page live. */
 import { B, type Bi } from "../bi";
 import type { VisaRoute, VisaProof } from "./routes";
 
@@ -24,6 +25,14 @@ const visit = (v: V): VisaRoute => {
 const more = (en: string, zh: string, quote: string, read: string) => ({ text: B(en, zh) as Bi, proof: { quote, read } });
 
 /* ------------------------------------------------------------------ sources */
+const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
+const AO_EVISA = "https://www.smevisa.gov.ao/";
+const MZ_EVISA = "https://evisa.gov.mz/";
+const MW_EVISA = "https://www.evisa.gov.mw/";
+const IQ_EVISA = "https://evisa.iq/";
+/* Russia's unified e-visa is open only to the nationalities its portal lists: the list the Government approves, read from
+   the application form's own nationality list on evisa.kdmid.ru on 2026-12-04 (65 countries). */
+const RU_LIST = ["AT", "BH", "BB", "BE", "BT", "BG", "KH", "CN", "HR", "CY", "CZ", "DK", "EE", "SZ", "FI", "FR", "DE", "GR", "HU", "IS", "IN", "ID", "IR", "IE", "IT", "JP", "JO", "KE", "KP", "KW", "LV", "LI", "LT", "LU", "MY", "MT", "MX", "MC", "MM", "NL", "MK", "NO", "OM", "PG", "PH", "PL", "PT", "RO", "LC", "SM", "SA", "SG", "SK", "SI", "ES", "SE", "CH", "TW", "TO", "TT", "TR", "TM", "VA", "VN", "ZW"];
 const TH_CN = "https://hochiminh.thaiembassy.org/th/content/agreement-between-the-government-of-the-kingdom-of";
 const UZ_CN = "https://lex.uz/en/docs/7526294";
 const LK_ETA = "https://www.eta.gov.lk/slvisa/";
@@ -281,7 +290,45 @@ export const WORLD_VISAS: VisaRoute[] = [
     who: ["Chinese citizens on ordinary passports.", "持普通护照的中国公民。"],
     employer: ["Under the visa abolition agreement established on 27 May 2014.", "依据 2014 年 5 月 27 日签署的互免签证协定。"],
     agency: ["Ministry of Foreign Affairs and Foreign Trade, Barbados", "巴巴多斯外交和外贸部"], url: BB_LIST,
-    proof: { quote: "CHINA (People’s ❖ No Visa required ❖ No Visa required Visa abolition agreement", read: BB_LIST } }),
+    proof: { quote: "CHINA (People’s ❖ No Visa required ❖ No Visa required Visa abolition agreement", read: BB_LIST } }),  visit({ id: "ru-evisa", country: "RU", short: "Unified e-visa (30 days)", name: ["Russia's unified e-visa", "俄罗斯统一电子签证"],
+    who: ["Citizens of the 65 countries on the Russian Government's list, China among them, for a private or business visit, tourism or an event.", "俄罗斯政府批准名单所列 65 国的公民（含中国），用于私人或商务访问、旅游或参加活动。"],
+    employer: ["Single entry, up to 30 days, valid 120 days from issue; no invitation or hotel booking needed. Applied for on the foreign ministry's e-visa site.", "单次入境，停留最长 30 天，自签发起 120 天内有效；无需邀请函或酒店预订。在俄罗斯外交部电子签证网站申请。"],
+    agency: ["Consular Department, Ministry of Foreign Affairs of the Russian Federation", "俄罗斯联邦外交部领事司"], url: RU_EVISA,
+    only: { nationals: RU_LIST, text: B("Citizens of the 65 countries on the Russian Government's e-visa list (shown on the portal).", "俄罗斯政府电子签证名单所列 65 国的公民（名单见官网）。") },
+    proof: { quote: "The permitted period of stay in the Russian Federation on the basis of a unified e-visa within its validity period shall not exceed 30 days from the date of entry.", read: RU_EVISA },
+    more: [more("Single entry.", "单次入境。", "The unified e-visa is a single entry visa.", RU_EVISA),
+      more("No invitation or hotel booking is needed.", "无需邀请函或酒店预订。", "E-visa applicants are not required to submit an invitation letter, hotel booking confirmation or any other document confirming the purpose of their travel to the Russian Federation.", RU_EVISA),
+      more("A fee is paid on the ministry's site.", "费用在外交部网站支付。", "A fee is charged for processing an application for a unified e-visa.", RU_EVISA)] }),
+  visit({ id: "ao-cn-visa-free", country: "AO", cn: true, short: "Visa-free for tourism (30 days)", name: ["Visa-free tourism: China is on Angola's exempt list", "旅游免签：中国在安哥拉免签名单内"],
+    who: ["Citizens of the countries on Angola's visa-waiver list, China among them, travelling for tourism.", "安哥拉免签名单所列国家的公民（含中国），以旅游为目的。"],
+    employer: ["Up to 30 days per entry and 90 days a year. Business or work needs the matching visa.", "每次入境最长 30 天，每年累计 90 天。商务或工作须办理相应签证。"],
+    agency: ["Serviço de Migração e Estrangeiros (SME), Angola", "安哥拉移民与外国人事务局（SME）"], url: AO_EVISA,
+    proof: { quote: "Cidadãos de diversos países estão isentos de visto para estadias de turismo em Angola até 30 dias por entrada e 90 dias anuais.", read: AO_EVISA },
+    more: [more("China is on the list.", "中国在名单内。", "check_circle China check_circle Japão", AO_EVISA)] }),
+  visit({ id: "mz-cn-visa-free", country: "MZ", cn: true, short: "Visa-exempt (30 days)", name: ["Visa-exempt entry: China on Mozambique's exempt table", "免签入境：中国在莫桑比克免签名单内"],
+    who: ["Chinese citizens on any type of passport, for tourism or business.", "持各类护照的中国公民，以旅游或商务为目的。"],
+    employer: ["Up to 30 days. Longer stays or other purposes take a full eVisa.", "最长 30 天。超过期限或其他目的须申请正式电子签证。"],
+    agency: ["Serviço Nacional de Migração (SENAMI), Mozambique", "莫桑比克国家移民局（SENAMI）"], url: MZ_EVISA,
+    proof: { quote: "For Visa Exempt countries, applicants meeting the specified criteria mentioned in this table", read: MZ_EVISA },
+    more: [more("China: all types of passport, 30 days.", "中国：各类护照，30 天。", "China All types of passport 30 Days", MZ_EVISA)] }),
+  visit({ id: "mz-evisa", country: "MZ", short: "eVisa (tourist or business, 90 days)", name: ["Mozambique eVisa", "莫桑比克电子签证"],
+    who: ["A traveller who isn't visa-exempt, coming for tourism or business.", "不在免签范围内、以旅游或商务为目的的旅客。"],
+    employer: ["Up to 90 days, applied for and paid on the national immigration portal; print the approval for boarding and arrival.", "最长 90 天，在国家移民局门户申请并付费；登机和入境时须出示打印的批准函。"],
+    agency: ["Serviço Nacional de Migração (SENAMI), Mozambique", "莫桑比克国家移民局（SENAMI）"], url: MZ_EVISA,
+    proof: { quote: "You may apply for this eVisa if your purpose of travel is to do business, research, attending a meeting or to participate to one of our insightful conferences for a duration of 90 days or less.", read: MZ_EVISA },
+    more: [more("Tourism: the same eVisa, 90 days or less.", "旅游：同一电子签证，90 天以内。", "You may apply for this eVisa if your purpose of travel is tourism, holiday or vacation", MZ_EVISA)] }),
+  visit({ id: "mw-evisa", country: "MW", short: "e-Visa (or visa on arrival for Category Two)", name: ["Malawi e-Visa", "马拉维电子签证"],
+    who: ["A traveller who needs a visa for Malawi. Category One nationals must have it before they leave; Category Two nationals may get one on arrival.", "需要马拉维签证的旅客。第一类国家公民须出发前取得签证；第二类国家公民可办理落地签。"],
+    employer: ["Applied for and paid online before departure, which the government recommends to everyone.", "出发前在线申请并付费，政府建议所有旅客如此办理。"],
+    agency: ["Department of Immigration and Citizenship Services, Malawi", "马拉维移民与公民服务局"], url: MW_EVISA,
+    proof: { quote: "travelers are strongly encouraged to apply for a visa prior to departure through the official evisa portal (evisa.gov.mw)", read: MW_EVISA },
+    more: [more("Category One nationals need the visa before departure.", "第一类国家公民须在出发前取得签证。", "However, nationals of Category One Countries must obtain a visa or prior authorization before departure.", MW_EVISA),
+      more("Category Two nationals may get a visa on arrival.", "第二类国家公民可办理落地签证。", "nationals of Category Two Countries are now eligible to obtain a Visa on Arrival at all designated ports of entry into the Republic of Malawi.", MW_EVISA)] }),
+  visit({ id: "iq-evisa", country: "IQ", short: "e-Visa (30 days)", name: ["Iraq electronic visa", "伊拉克电子签证"],
+    who: ["A traveller to Iraq who applies online instead of at an embassy.", "通过网上申请（无需前往使领馆）赴伊拉克的旅客。"],
+    employer: ["Valid 30 days, single or multiple entry.", "有效期 30 天，单次或多次入境。"],
+    agency: ["Ministry of Interior, Directorate of Civil Status, Passports and Residence, Iraq", "伊拉克内政部民事、护照与居留局"], url: IQ_EVISA,
+    proof: { quote: "التأشيرة الإلكترونية تتيح لك دخول العراق دون الحاجة إلى زيارة سفارة أو قنصلية صالحة لمدة 30 يوماً", read: IQ_EVISA } }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

@@ -75,7 +75,14 @@ const ROWS: Row[] = [
   { route: "sc-visitor-permit", where: "SC", cur: "SCR", form: "Seychelles Travel Authorisation", title: ["Seychelles Travel Authorisation", "塞舌尔旅行授权"], agency: ["Immigration and Civil Status Department, Seychelles", "塞舌尔移民与民事登记局"],
     portal: "https://seychelles.govtas.com/", info: "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles", plain: ["The travel authorisation every visitor to Seychelles files before travelling.", "所有赴塞舌尔访客出行前须提交的旅行授权。"] },
   { route: "in-evisa", where: "IN", cur: "INR", form: "India e-Visa", title: ["India e-Visa application", "印度电子签证申请"], agency: ["Bureau of Immigration, Ministry of Home Affairs, India", "印度内政部移民局"],
-    portal: "https://indianvisaonline.gov.in/evisa/tvoa.html", info: "https://indianvisaonline.gov.in/evisa/tvoa.html", plain: ["India's online visa for tourism, business, medical or conference trips.", "印度在线签证，用于旅游、商务、就医或会议。"], business: true },
+    portal: "https://indianvisaonline.gov.in/evisa/tvoa.html", info: "https://indianvisaonline.gov.in/evisa/tvoa.html", plain: ["India's online visa for tourism, business, medical or conference trips.", "印度在线签证，用于旅游、商务、就医或会议。"], business: true },  { route: "ru-evisa", where: "RU", cur: "RUB", form: "Unified e-visa (Russian Federation)", title: ["Russia unified e-visa application", "俄罗斯统一电子签证申请"], agency: ["Consular Department, Ministry of Foreign Affairs of the Russian Federation", "俄罗斯联邦外交部领事司"],
+    portal: "https://evisa.kdmid.ru/", info: "https://evisa.kdmid.ru/Home/Instruction", plain: ["Russia's online visa for 65 nationalities: one entry, up to 30 days.", "俄罗斯面向 65 国公民的在线签证：单次入境，最长 30 天。"], business: true },
+  { route: "mz-evisa", where: "MZ", cur: "MZN", form: "Mozambique eVisa", title: ["Mozambique eVisa application", "莫桑比克电子签证申请"], agency: ["Serviço Nacional de Migração (SENAMI), Mozambique", "莫桑比克国家移民局（SENAMI）"],
+    portal: "https://evisa.gov.mz/", info: "https://evisa.gov.mz/", plain: ["Mozambique's online visa for tourism or business, up to 90 days.", "莫桑比克在线签证，用于旅游或商务，最长 90 天。"], business: true },
+  { route: "mw-evisa", where: "MW", cur: "MWK", form: "Malawi e-Visa", title: ["Malawi e-Visa application", "马拉维电子签证申请"], agency: ["Department of Immigration and Citizenship Services, Malawi", "马拉维移民与公民服务局"],
+    portal: "https://www.evisa.gov.mw/", info: "https://www.evisa.gov.mw/", plain: ["Malawi's online visa, applied for before departure.", "马拉维在线签证，出发前申请。"], business: true },
+  { route: "iq-evisa", where: "IQ", cur: "IQD", form: "Iraq e-Visa", title: ["Iraq e-Visa application", "伊拉克电子签证申请"], agency: ["Ministry of Interior, Directorate of Civil Status, Passports and Residence, Iraq", "伊拉克内政部民事、护照与居留局"],
+    portal: "https://evisa.iq/", info: "https://evisa.iq/", plain: ["Iraq's online visa, valid 30 days.", "伊拉克在线签证，有效期 30 天。"], business: true },
 ];
 
 /** The route a portal form applies for, by route id. */
