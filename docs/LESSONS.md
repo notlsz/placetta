@@ -2286,3 +2286,14 @@ windows-1252.
 **Rules.**
 - Bytes that must survive as bytes are turned into a string with `String.fromCharCode`, never a TextDecoder label.
 - A parser of mail is tested with 8-bit UTF-8 headers and a binary part whose bytes include 0x80 to 0x9f.
+
+## 2026-12-04: two new tables' read policies were open to every role
+
+**What happened.** The inbox sweep's and the business account's tables were created with `for select using
+(public.is_member(...))` and no role. CI's database audit failed: "no policy lets anon read a table". is_member is false
+for anon, so nothing leaked, but the policy was there for anon to try.
+
+**Why.** The policy was written from memory, not copied from a recent migration (they all say `to authenticated`).
+
+**Rule.** A read policy names its role: `for select to authenticated using (...)`. Run `supabase/tests/security_audit.sql`
+(CI's "Migrations and database tests") before pushing a migration that adds a table.
