@@ -107,6 +107,8 @@ const ROWS: Row[] = [
     portal: "https://evisa.bj/", info: "https://evisa.bj/comment-ca-marche", plain: ["Benin's online visa, run and hosted by its Ministry of the Interior.", "贝宁在线签证，由内政部运营和托管。"], business: true },
   { route: "gy-visitor-visa", where: "GY", cur: "GYD", form: "Guyana Visitor Visa (online)", title: ["Guyana visitor visa application", "圭亚那访客签证申请"], agency: ["Immigration Support Services, Ministry of Home Affairs", "圭亚那内政部移民支持服务"],
     portal: "https://eservices.iss.gov.gy/", info: "https://eservices.iss.gov.gy/visitor-visa", plain: ["Guyana's online visitor visa.", "圭亚那在线访客签证。"] },
+  { route: "td-evisa", where: "TD", cur: "XAF", form: "Chad e-Visa", title: ["Chad e-Visa application", "乍得电子签证申请"], agency: ["Directorate of Emigration and Immigration, Chad", "乍得移民局"],
+    portal: "https://www.evisa.td/", info: "https://www.evisa.td/articles/8/nouvelles-tarifications-des-visas-en-republique-du-tchad", plain: ["Chad's online visa, now the only way to get one.", "乍得在线签证，现为唯一办理途径。"], business: true },
 ];
 
 /** The route a portal form applies for, by route id. */
