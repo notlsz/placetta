@@ -11,6 +11,7 @@ import { detectInjection } from "./security/detect";
 import { scanPdf } from "./security/pdf";
 import { argError, checkArgs, type Schema } from "./toolArgs";
 import { scrubCredentials } from "./security/secrets";
+import { worldPlaces } from "./forms/world";
 
 /* ------------------------------------------------------------------ *
  * The half of the agent that ships to every browser: the model types, the
@@ -309,10 +310,29 @@ export const applyExtract = (appId: string, itemId: string | undefined, docId: s
   return audit("agent", B("Extracted data", "提取信息"), same(name), same([...fields, ...facts].map(x => x.label).join(", ") || "-"))(n);
 };
 
-/** The licenses a model listed, matched against the workspace's own applications. */
-export function toHits(list: unknown[], w: Workspace): LicenseHit[] {
+/** US-only bodies and numbers: never a row at a place abroad, whatever a model lists. */
+const US_ONLY = /\b(irs|internal revenue service|employer identification number|cdtfa|your state'?s|state sales tax|state food code|county environmental health)\b|美国国税局|雇主识别号码|所在州/i, US_CODES = /\b(EIN|IRS|EDD)\b/;
+/** A dollar sign that names no other dollar (HK$, C$, A$, S$, NT$, MX$, NZ$, R$, US$). */
+const BARE_DOLLAR = /(^|[^A-Za-z])\$/;
+/** Each row held to the country the place is in, by the one place reader (src/forms/world.ts): abroad, a row for a US
+ *  body (the IRS, a "state" tax agency) is dropped, a link to a US government site is cleared, and a bare "$" fee in a
+ *  place that doesn't use US dollars becomes "confirm with the agency". In the US nothing changes. Until 2026-12-04
+ *  Hong Kong, Paris and Buenos Aires were shown the IRS's EIN and "$15" food handler cards (Placetta QA). */
+export function groundHits(hits: LicenseHit[], where: string | undefined): LicenseHit[] {
+  const country = where ? worldPlaces(where).country : undefined;
+  if (!country || country.code === "US") return hits;
+  const usd = country.currency === "USD";
+  return hits.filter(h => { const t = `${h.name.en} ${h.agency.en} ${h.name.zh} ${h.agency.zh}`; return !US_ONLY.test(t) && !US_CODES.test(t); }).map(h => ({
+    ...h,
+    source: h.source.url && official(h.source.url) ? { label: "", url: "" } : h.source,
+    fee: !usd && (BARE_DOLLAR.test(h.fee.en) || BARE_DOLLAR.test(h.fee.zh)) ? B("Placetta confirms with the agency", "快哉向机构核实") : h.fee,
+  }));
+}
+
+/** The licenses a model listed, matched against the workspace's own applications, and held to the place's country. */
+export function toHits(list: unknown[], w: Workspace, where?: string): LicenseHit[] {
   const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9一-鿿 ]/g, " ").split(/\s+/).filter(x => x.length > 3 || /[一-鿿]/.test(x));
-  return list.slice(0, 20).map(x => {
+  const hits: LicenseHit[] = list.slice(0, 20).map(x => {
     const o = x as Record<string, unknown>;
     const name = str(o.name, 120), url = okUrl(str(o.url, 200));
     const nw = words(name);
@@ -322,6 +342,7 @@ export function toHits(list: unknown[], w: Workspace): LicenseHit[] {
       fee: same(str(o.fee, 60) || "?"), est: same(str(o.timeline, 120) || "?"), source: { label: domainOf(url), url }, have,
     };
   }).filter(h => h.name.en);
+  return groundHits(hits, where);
 }
 
 /** Plain, sharp prose: no bold markers, and never an em dash. */
@@ -356,7 +377,7 @@ export function accountAgent(model: Model, files: Map<string, File>, o: { paths?
         const list = await model.json<unknown[]>(`List the business licenses, permits and registrations a "${what}" needs to open and operate in "${where}", from the city up to the national government (federal in the US).
 Reply with only a JSON array. Each item: {"name": string, "agency": string, "level": "federal"|"state"|"county"|"city", "fee": string (typical fee in the local currency with its symbol, e.g. "$50", "£100", "¥0", or "Varies"), "timeline": string (typical processing time), "url": string (the agency's official home page, https, root domain; "" if unsure)}.
 Write name, agency, fee and timeline in ${LANG[lang]}. Include only items that commonly apply, at most 14.`, { signal, deep: true });
-        const hits = toHits(Array.isArray(list) ? list : [], ws);
+        const hits = toHits(Array.isArray(list) ? list : [], ws, where);
         step({ state: "connecting", label: B("Comparing with your workspace", "与您的工作区比对") });
         const have = hits.filter(h => h.have).length;
         onEvent({ type: "reply", reply: {

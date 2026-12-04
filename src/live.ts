@@ -2042,7 +2042,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const business = str(i.business, 80), location = str(i.location, 80);
         if (!business || !location || !arr(i.licenses).length) throw new Error("business, location and at least one license are required");
         S("searching", L(`Listing licenses for ${business} in ${location}`, `列出${location}${business}所需许可`));
-        const hits = toHits(arr(i.licenses), get());
+        const hits = toHits(arr(i.licenses), get(), location);
         made.matches = { what: business, where: location, hits }; mark();
         return { shown: hits.length };
       },

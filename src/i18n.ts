@@ -204,6 +204,7 @@ export const S = {
   fd_wherePh: B("San Jose, CA", "加州圣何塞"),
   fd_go: B("Find licenses", "查找许可"),
   fd_found: B("{n} licenses", "{n} 项许可"),
+  fd_none: B("Not covered by this sample. Nothing is listed rather than a guess.", "本示例未涵盖此地。宁可不列，也不猜测。"),
   fd_have: B("In your workspace", "已在工作区"),
   fd_add: B("Add", "添加"),
   fd_carry: B("Carries over", "可沿用"),

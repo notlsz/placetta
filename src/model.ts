@@ -840,10 +840,21 @@ export const MATCH_FREMONT: LicenseHit[] = /* @__PURE__ */ (() => [
   { name: B("Fire inspection", "消防检查"), agency: B("Fremont Fire Department", "弗里蒙特消防局"), level: "city", fee: VARIES, est: B("After the build-out", "装修完成后"), source: SRC.fremont },
 ])();
 
-/** A first pass for anywhere else, by kind of business. Every row says it still needs checking. */
+/** A food business, read from what the person called it. Words, not fragments: "bar" alone used to put a barbershop,
+ *  a trucking firm and bar-exam tutoring on the food steps, while a pizzeria, a ramen shop and a pub got none
+ *  (Placetta QA, 2026-12-03). The cases live in scripts/prevention-test.ts. */
+export function isFood(what: string): boolean {
+  const w = what.toLowerCase();
+  if (/\bbar\s*exam|\bbarbers?\b|\bbarbershop|crowbar|\btrucking\b|\bfood\s*(bank|safety\s*consult)|steam\s*clean|kitchen\s*(ware|supply|remodel|cabinet)/.test(w)) return false;
+  return /\b(tea|teahouse|coffee|caf[eé]s?|cafeteria|restaurants?|bakery|bakeries|baker|bakeshop|food|foods|food\s*truck|bars?|wine\s*bar|pub|pubs|brewery|brewpub|tavern|bistro|diner|deli|kitchen|juice|boba|pizza|pizzeria|ramen|noodles?|sushi|dim\s*sum|taqueria|tacos?|kebab|grill|bbq|barbecue|catering|caterer|dessert|ice\s*cream|gelato|donuts?|bagels?|smoothies?|snack|eatery|canteen|buffet)\b/.test(w)
+    || /奶茶|茶饮|餐|咖啡|面包|烘焙|食|饮|酒吧|酒馆|茶餐厅|茶餐廳|火锅|拉面|披萨|小吃/.test(what);
+}
+
+/** A first pass for a US place outside the worked examples, by kind of business. Every row says it still needs
+ *  checking. Never called for a place abroad: the sample says it doesn't cover it instead (src/agent.ts, match). */
 export function genericMatch(what: string, where: string): LicenseHit[] {
-  const food = /tea|coffee|caf|restaurant|bak|food|truck|bar|kitchen(?!ware|\s*supply)|juice|boba|奶茶|餐|咖啡|面包|食|饮/i.test(what);
-  const salon = /salon|hair|nail|barber|spa|beauty|美发|美甲|理发|美容/i.test(what);
+  const food = isFood(what);
+  const salon = /salon|hair|nail|barber|\bspa\b|beauty|美发|美甲|理发|美容/i.test(what);
   const place = same(where.trim() || "your city");
   const ca = /\b(ca|california)\b|加州|加利福尼亚/i.test(where) || /san jose|fremont|oakland|san francisco|los angeles|san diego|sacramento|圣何塞|旧金山|洛杉矶/i.test(where);
   const hits: LicenseHit[] = [

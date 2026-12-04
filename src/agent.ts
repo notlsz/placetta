@@ -1,7 +1,7 @@
 import type { OrbState } from "thinking-orbs";
 import { asksFromApps } from "./askParse";
 import { nextAction, progress, reconcile } from "./jobs";
-import { B, MATCH_FREMONT, MATCH_SJ, SRC, genericMatch, same, type Application, type Approval, type Bi, type Doc, type Fact, type Workspace } from "./model";
+import { B, MATCH_FREMONT, MATCH_SJ, SRC, genericMatch, isFood, same, type LicenseHit, type Application, type Approval, type Bi, type Doc, type Fact, type Workspace } from "./model";
 import { fmtDay, inDays, money, nowIso } from "./time";
 import { groundedAnswer } from "./answer";
 import { ownWords, readLine } from "./plan/line";
@@ -12,6 +12,9 @@ import { compareTable, daysSay, feesSay, openDoes, priceSay, readReplicateAsk, r
 import { checkWorkspace, cityOf, planFixes, whatOf, type HeldKind } from "./storeAgent";
 import { parseStoreList, planStores, toWorkspace } from "./plan";
 import { locate } from "./geo/places";
+import { sampleScope } from "./sampleScope";
+import { formsFor, segmentOf } from "./forms/registry";
+import { domainOf } from "./agentCore";
 import { answerQuestionnaire, splitQuestions } from "./questions";
 import { checksFor, tally } from "./controls";
 import { headline as valueHeadline, valueReport } from "./value";
@@ -1026,35 +1029,76 @@ function upload(u: { app: string; item: string; files: { name: string; size: num
 
 /* --------------------------------- matcher -------------------------------- */
 
+/** The filings the forms library holds for a place abroad, as rows of the license table: the same library the
+ *  place suggestions count ("83 licenses mapped"), so the count and the list come from one source. */
+function mappedHits(what: string, where: string): LicenseHit[] {
+  const FREE_ = B("No fee", "免费"), CHECK = B("Placetta confirms with the agency", "快哉向机构核实");
+  return formsFor({ segment: segmentOf(what), where, needs: { food: isFood(what) } }).map(f => ({
+    name: f.title, agency: f.agency, level: f.level,
+    fee: f.fee === null ? CHECK : f.fee === 0 ? FREE_ : same(`${f.currency ?? "USD"} ${f.fee.toLocaleString("en-US")}`),
+    est: f.takes ?? CHECK, source: { label: domainOf(f.info || f.url), url: f.info || f.url },
+  }));
+}
+
 function match(what: string, where: string): Plan {
-  const isSJ = /san jos|圣何塞/i.test(where), isFr = /fremont|弗里蒙特/i.test(where);
-  const food = /tea|coffee|caf|restaurant|bak|food|truck|bar|kitchen(?!ware|\s*supply)|juice|boba|奶茶|餐|咖啡|面包|食|饮/i.test(what);
+  const scope = sampleScope(where), isSJ = scope === "sanjose", isFr = scope === "fremont";
   const w = where.trim() || "your city";
+  // abroad, the sample lists only the filings the library holds for that place, each from its agency's own page; with
+  // none, it lists nothing and says so. It never claims checks nobody ran, and never lists another country's rows.
+  if (scope === "abroad") {
+    const hits = mappedHits(what, where);
+    return hits.length ? {
+      steps: [S("searching", `Looking up the filings Placetta has mapped for ${w}`, `查找快哉为${w}整理的申请`)],
+      reply: {
+        text: [B(`These are the ${hits.length} filings Placetta has mapped for this kind of business in ${w}, each from the agency's own page. It may not be the full list yet; I check each one with the agency before anything is prepared or filed.`, `以下是快哉为${w}这类企业整理的 ${hits.length} 项申请，均来自机构官网。清单可能尚不完整；准备或提交任何申请之前，我都会逐一向机构核实。`)],
+        matches: { what, where, hits },
+      },
+    } : {
+      steps: [S("searching", "Checking which places this sample covers", "查看本示例涵盖哪些地方")],
+      reply: {
+        text: [B(`Placetta hasn't mapped the licenses for ${w} yet, so I won't guess. A list built for another country would be wrong there.`, `快哉尚未整理${w}的许可，所以我不会猜测。按其他国家的规则列出的清单在那里是错的。`)],
+        matches: { what, where, hits: [] },
+      },
+    };
+  }
+  const food = isFood(what);
   const steps: Step[] = [
     // a business named in a few words ("milk tea shop") reads back in the step; a whole request doesn't
     what.trim() && what.trim().length <= 40 && !/[.:?]/.test(what)
       ? S("weaving", `Working out what a ${what.trim().toLowerCase()} needs`, `分析“${what.trim()}”需要哪些许可`)
       : S("weaving", "Working out what this business needs", "分析这家企业需要哪些许可"),
-    S("searching", "Checking federal requirements on irs.gov", "查阅 irs.gov 的联邦要求", "irs.gov"),
-    S("searching", "Checking state requirements", "查阅州级要求", isSJ || isFr ? "cdtfa.ca.gov" : undefined),
-    isSJ ? S("searching", "Checking Santa Clara County Environmental Health rules", "查阅圣克拉拉县环境卫生局规定", "deh.santaclaracounty.gov")
-      : isFr ? S("searching", "Checking Alameda County Environmental Health rules", "查阅阿拉米达县环境卫生局规定", "acgov.org")
-        : S("searching", `Checking county rules for ${w}`, `查阅 ${w} 的县级规定`),
-    isSJ ? S("searching", "Checking sanjoseca.gov requirements", "查阅 sanjoseca.gov 的要求", "sanjoseca.gov")
-      : isFr ? S("searching", "Checking fremont.gov requirements", "查阅 fremont.gov 的要求", "fremont.gov")
-        : S("searching", `Checking city rules for ${w}`, `查阅 ${w} 的市级规定`),
+    // the worked examples were built from these agencies' pages (SRC in src/model.ts); anywhere else in the US the
+    // sample lists what such a business usually needs and says so, and never claims a check it didn't run
+    ...(isSJ || isFr ? [
+      S("searching", "Checking federal requirements on irs.gov", "查阅 irs.gov 的联邦要求", "irs.gov"),
+      S("searching", "Checking state requirements", "查阅州级要求", "cdtfa.ca.gov"),
+      isSJ ? S("searching", "Checking Santa Clara County Environmental Health rules", "查阅圣克拉拉县环境卫生局规定", "deh.santaclaracounty.gov")
+        : S("searching", "Checking Alameda County Environmental Health rules", "查阅阿拉米达县环境卫生局规定", "acgov.org"),
+      isSJ ? S("searching", "Checking sanjoseca.gov requirements", "查阅 sanjoseca.gov 的要求", "sanjoseca.gov")
+        : S("searching", "Checking fremont.gov requirements", "查阅 fremont.gov 的要求", "fremont.gov"),
+    ] : [S("composing", "Listing what this kind of business usually needs in the US", "列出这类企业在美国通常需要的许可")]),
     S("connecting", "Comparing with your workspace", "与您的工作区比对"),
   ];
-  if (isSJ && food) return { steps, reply: {
-    text: [B("I found 11 licenses for a milk tea shop in San Jose. 10 are already in your workspace; the one to add is the LLC Statement of Information.", "圣何塞的奶茶店共需 11 项许可。其中 10 项已在您的工作区中，需要新增的是有限责任公司信息声明。")],
-    matches: { what, where, hits: MATCH_SJ } } };
-  if (isFr) return { steps, reply: {
-    text: [B("A Fremont shop needs 10 licenses. Your EIN and EDD account carry over, so 8 are new, mostly with Alameda County and the City of Fremont.", "弗里蒙特门店共需 10 项许可。您的 EIN 和就业发展局账户可以沿用，因此新增 8 项，主要由阿拉米达县和弗里蒙特市受理。")],
-    matches: { what, where, hits: MATCH_FREMONT } } };
+  // counts come from the lists themselves, so the sentence and the table can't disagree
+  if (isSJ && food) {
+    const add = MATCH_SJ.filter(h => !h.have);
+    return { steps, reply: {
+      text: [B(`I found ${MATCH_SJ.length} licenses for a ${what.trim().toLowerCase() || "milk tea shop"} in San Jose. ${MATCH_SJ.length - add.length} are already in your workspace; ${add.length === 1 ? `the one to add is the ${add[0].name.en}` : `${add.length} are new`}.`, `圣何塞的${what.trim() || "奶茶店"}共需 ${MATCH_SJ.length} 项许可。其中 ${MATCH_SJ.length - add.length} 项已在您的工作区中，${add.length === 1 ? `需要新增的是${add[0].name.zh}` : `新增 ${add.length} 项`}。`)],
+      matches: { what, where, hits: MATCH_SJ } } };
+  }
+  if (isFr) {
+    const carry = MATCH_FREMONT.filter(h => h.carry);
+    return { steps, reply: {
+      text: [B(`A Fremont shop needs ${MATCH_FREMONT.length} licenses. Your EIN and EDD account carry over, so ${MATCH_FREMONT.length - carry.length} are new, mostly with Alameda County and the City of Fremont.`, `弗里蒙特门店共需 ${MATCH_FREMONT.length} 项许可。您的 EIN 和就业发展局账户可以沿用，因此新增 ${MATCH_FREMONT.length - carry.length} 项，主要由阿拉米达县和弗里蒙特市受理。`)],
+      matches: { what, where, hits: MATCH_FREMONT } } };
+  }
   return { steps, reply: {
-    text: [B("Here's a first pass at what this kind of business usually needs there. I check each one with the agency before anything is prepared or filed.", "以下是这类企业在当地通常需要的许可初步清单。准备或提交任何申请之前，我都会逐一向机构核实。")],
+    text: [B("Here's a first pass at what this kind of business usually needs in the US. I check each one with the agency before anything is prepared or filed.", "以下是这类企业在美国通常需要的许可初步清单。准备或提交任何申请之前，我都会逐一向机构核实。")],
     matches: { what, where, hits: genericMatch(what, where) } } };
 }
+
+/** The public sample's license search, for scripts/prevention-test.ts: the same function a visitor's search runs. */
+export const __sampleMatch = match;
 
 /* ---------------------------------- run ---------------------------------- */
 
@@ -1084,7 +1128,7 @@ function named(text: string): Plan | null {
   const r = readLine(text);
   if (r.place && r.sell) return match(r.sell, r.place);
   if (r.place) return { steps: [S("composing", "Writing a reply", "撰写回复")], reply: { text: [B(`Got it, ${r.place}. What will you open there: food, a store, a warehouse or something else?`, `好的，${r.place}。您要开什么：餐饮、门店、仓库还是其他？`)] } };
-  if (r.sell) return { steps: [S("composing", "Writing a reply", "撰写回复")], reply: { text: [B(`Got it, ${r.sell.toLowerCase()}. Which city and state?`, `好的，${r.sell}。在哪个城市和州？`)] } };
+  if (r.sell) return { steps: [S("composing", "Writing a reply", "撰写回复")], reply: { text: [B(`Got it, ${r.sell.toLowerCase()}. Which city, and which state or country?`, `好的，${r.sell}。在哪个城市？请一并写上州或国家。`)] } };
   return null;
 }
 
