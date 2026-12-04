@@ -100,7 +100,7 @@ the department's pages are drawn by script.
 ## Online visa applications on the government's portal (2026-12-04)
 
 The founder asked for visas Odelia files for any country's citizen. Where a country takes the application on an
-online portal, the application is now the portal's own form (`src/forms/visaPortals.ts`, 27 portals), with a
+online portal, the application is now the portal's own form (`src/forms/visaPortals.ts`, 28 portals), with a
 destination for each (`supabase/functions/file/dest/visas.ts`) whose host the government's own page names:
 Vietnam, Indonesia (e-VOA), Cambodia, Türkiye, Egypt, Kenya (eTA), Sri Lanka (ETA), the Philippines, Laos, Pakistan,
 Tanzania, Uganda, Seychelles and India; then Russia (unified e-visa), Mozambique, Malawi, Iraq, Zimbabwe and Bangladesh (its online form, printed for the
@@ -134,7 +134,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 110 countries
+## Short visits verified: 111 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -174,6 +174,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Antigua and Barbuda, Eswatini (2026-12-04, overnight loop) | Chinese (and Cuban) citizens visa-free up to 30 days, everyone not on the exempt lists by electronic visa; Eswatini's eVisa. Both e-visas are portal forms here | immigration.gov.ag; evisa.gov.sz |
 | Lesotho (2026-12-04, overnight loop) | A visa through the e-visa system for every visitor except visa-abolition and some Commonwealth countries. Not a portal form: the ministry's page links a notice that online applications were suspended, and that notice now answers 404, so whether the system takes applications is unknown | homeaffairs.gov.ls |
 | Suriname (2026-12-04, overnight loop) | A visa or tourist card through the government's e-visa app (run by VFS Global, so not a portal form here), and the Entry Fee of USD 50 or EUR 50 for those liable, payable in the app or on arrival | gov.sr (the foreign ministry's announcements) |
+| Liberia (2026-12-04, overnight loop) | Visa on arrival applied for online, USD 102.5 non-refundable, approval valid three months, sticker at Roberts International Airport; only for travellers from countries with no Liberian embassy (a portal form here). St Vincent's government visa pages didn't answer this reader | visaonarrival.lis.gov.lr |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not

@@ -67,6 +67,7 @@ const AG_EXEMPT = "https://immigration.gov.ag/visa-services/countries-exempt-fro
 const SZ_EVISA = "https://evisa.gov.sz/";
 const LS_VISA = "https://www.homeaffairs.gov.ls/do-i-need-a-visa/";
 const SR_FEE = "https://gov.sr/wp-content/uploads/2024/12/2024.03.27-Announcement-Entry-Fee-Adjustment.pdf", SR_APP = "https://gov.sr/wp-content/uploads/2025/04/Bekendmaking-2025.04.30.pdf";
+const LR_VOA = "https://visaonarrival.lis.gov.lr/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -579,6 +580,14 @@ export const WORLD_VISAS: VisaRoute[] = [
     proof: { quote: "De E-visa applicatie is speciaal ontwikkeld voor reizigers die een visum of toeristenkaart willen aanvragen om naar Suriname af te reizen.", read: SR_APP },
     fee: { amount: 50, currency: "USD", note: B("The Entry Fee (or EUR 50), for travellers required to pay it.", "入境费（或 50 欧元），适用于须缴纳的旅客。"), proof: { quote: "the Government of Suriname has decided to increase the rate of the Entry Fee to USD 50/ Euro 50, effective May 15, 2024.", read: SR_FEE } },
     more: [more("The Entry Fee can be paid in the same app.", "入境费也可在该应用中缴纳。", "Via de applicatie kan ook de vereiste Entry Fee worden betaald.", SR_APP)] }),
+  visit({ id: "lr-voa", country: "LR", short: "Visa on arrival, applied for online (USD 102.5)", name: ["Liberia visa on arrival, applied for online", "利比里亚落地签证（在线申请）"],
+    who: ["A traveller flying to Liberia from a country with no Liberian embassy; where there is one, the visa is applied for at the embassy instead.", "从没有利比里亚使馆的国家乘飞机前往利比里亚的旅客；有使馆的国家须向使馆申请签证。"],
+    employer: ["Applied for and paid online (Visa or Mastercard); the approval, a PDF with a QR code, is valid for entry within three months, and the visa sticker is collected at Roberts International Airport.", "在线申请并付费（Visa 或万事达卡）；批准函（含二维码的 PDF）三个月内入境有效，签证贴纸在罗伯茨国际机场领取。"],
+    agency: ["Liberia Immigration Service", "利比里亚移民局"], url: LR_VOA,
+    proof: { quote: "Planning a trip to Liberia by plane? Apply for your Visa on Arrival simply from the comfort of your home.", read: LR_VOA },
+    fee: { amount: 102.5, currency: "USD", note: B("Non-refundable.", "不予退还。"), proof: { quote: "The Visa on Arrival fee costs USD 102.5 and is non-refundable.", read: LR_VOA } },
+    more: [more("Where there is a Liberian embassy, apply there instead.", "有利比里亚使馆的国家须向使馆申请。", "If there is a Liberian embassy in your country, you are required to apply for your visa directly at the embassy and not through this portal.", LR_VOA),
+      more("Only at Roberts International Airport.", "仅限罗伯茨国际机场。", "Visa on Arrival is currently available only upon arrival at the Roberts International Airport (ROB) in Monrovia, Liberia.", LR_VOA)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
