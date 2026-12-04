@@ -762,11 +762,15 @@ async function preview() {
 async function toolMatrix() {
   begin("11. Every tool, once with good input and once with bad");
   const acct = account();
-  const files = new Map([["permit.txt", fileOf("permit.txt", "Food Service Establishment Permit. Permit No. FSE-1. Expiration Date: 2027-06-30")]]);
+  // the owner's own Word form, for fill_document (src/docFill.ts)
+  const { zipSync: zipW, strToU8: u8 } = await import("fflate");
+  const leaseDocx = zipW({ "word/document.xml": u8(`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Tenant name: ________</w:t></w:r></w:p></w:body></w:document>`) });
+  const files = new Map([["permit.txt", fileOf("permit.txt", "Food Service Establishment Permit. Permit No. FSE-1. Expiration Date: 2027-06-30")],
+    ["lease.docx", new File([leaseDocx as BlobPart], "lease.docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })]]);
   const ws = workspace({
     stores: [store("st1", "Flushing", "136-20 Roosevelt Ave, Flushing, NY 11354", ["a1"]), store("st2", "Houston", "5000 Westheimer Rd, Houston, TX 77056")],
     apps: [app("a1", "draft", { checklist: [{ id: "c0", label: same("Lease"), state: "missing" }] }), app("a-done", "draft", { fields: [{ id: "a", label: same("Business name"), value: "Lucky Leaf" }] })],
-    deadlines: [{ id: "dl1", date: "2027-01-10", kind: "due", title: same("Opening") }], docs: [doc("d1", "permit.txt")],
+    deadlines: [{ id: "dl1", date: "2027-01-10", kind: "due", title: same("Opening") }], docs: [doc("d1", "permit.txt"), { ...doc("d2", "lease.docx"), kind: "docx" as const }],
     memories: { u1: { settings: { searchChats: true, generate: true, sensitive: false }, files: [] } }, chats: { u1: [{ at: "2026-09-01T00:00:00Z", role: "you", text: "Our landlord is Mr. Zhou" }] },
     spend: { policy: { ...DEFAULT_POLICY, on: true, perPurchase: 1000 }, purchases: [] },
   });
@@ -811,6 +815,9 @@ async function toolMatrix() {
         ["check_progress", {}], bad("check_progress", { store_id: "nowhere" }),
         ["draft_document", { title: "Landlord consent", content: "Dear landlord,\n\nPlease sign the enclosed consent for our permit.\n\nThank you.", application_id: "a1", checklist_item: "c0" }], bad("draft_document", { title: "Short", content: "too short" }),
         ["review_documents", { documents: ["permit.txt"] }], bad("review_documents", { documents: ["ghost.pdf"] }),
+        ["find_documents", { query: "lease" }], bad("find_documents", { kind: "exe" }),
+        ["fill_document", { document: "lease.docx", fields: [{ label: "Tenant name", value: "Lucky Leaf" }] }], bad("fill_document", { document: "permit.txt" }),
+        ["draft_sheet", { title: "Vendors", columns: ["Vendor", "Amount"], rows: [["Sunrise", 1200]] }], bad("draft_sheet", { title: "Empty", columns: [], rows: [] }),
         ["address_rules", { official_form_id: "tx-205" }], bad("address_rules", { official_form_id: "ghost" }),
         ["inspection_guide", { store_id: "st1" }], bad("inspection_guide", { store_id: "ghost" }),
         ["visa_options", { country: "London", nationality: "China" }], bad("visa_options", { country: "" }),

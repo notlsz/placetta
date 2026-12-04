@@ -2061,6 +2061,19 @@ that the save has landed before anything acts on the next answer, and before the
   and a failed save, or a lost lease, still stops the run before its next step.
 - Before adding a wait to the loop, ask what the next step reads. Work nothing reads goes alongside.
 
+## 2026-12-04: three new tools passed every suite run by hand, and failed CI
+
+**What happened.** `fill_document`, `find_documents` and `draft_sheet` passed the agent tests, the filling tests and
+the rest of the suites run before the push. CI's `test:extreme` failed: its section 11 runs every tool once with good
+input and once with bad, and the three new tools had neither. Nobody had run that suite.
+
+**Why.** The suites to run before a push were a list kept in my head and in a summary, and CI's list had grown past it
+(33 suites). A list kept by hand drifts.
+
+**Rule.** Before a push, `npm run test:ci-local`: it reads CI's own steps from `.github/workflows/ci.yml`, builds
+what CI builds first, and runs every `npm run test:*` there. A new tool goes into `test:extreme`'s section 11 with a
+good input and a bad one, as well as into the agent tests.
+
 ## 2026-12-04: a change to Odelia's server loop shipped before the end-to-end run
 
 **What happened.** The change that runs each round's save alongside the next model call (src/serverRun.ts) was pushed

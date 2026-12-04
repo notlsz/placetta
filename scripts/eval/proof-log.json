@@ -21480,5 +21480,165 @@
   "found": true,
   "sha256": "6f20adc5da48bbc9",
   "context": "(6) meses al momento de la solicitud de la visa, en buen estado y hojas libres. tramitar el formulario de solicitud de visa en línea dispuesto en el sitio web oficial del ministerio de relaciones exteriores, en: https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarvisa.xhtml aportando los requisitos que correspondan a cada tipo y categoría de visa. para"
+ },
+ {
+  "id": "visa:pa-tourist",
+  "read": "https://www.migracion.gob.pa/turistas/",
+  "quote": "Presentar a requerimiento de la autoridad migratoria, su pasaporte o documento de viaje vigente y, en caso de que se requiera, la visa de ingreso vigente.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "913fb8a75ffea30c",
+  "context": "or puestos migratorios terrestres, aéreos o marítimos oficialmente habilitados. presentar a requerimiento de la autoridad migratoria, su pasaporte o documento de viaje vigente y, en caso de que se requiera, la visa de ingreso vigente. acceder a ser entrevistado por las autoridades competentes al momento de su ent"
+ },
+ {
+  "id": "visa:pa-tourist:more1",
+  "read": "https://www.migracion.gob.pa/turistas/",
+  "quote": "Contar con pasaje de retorno a su país de origen o residencia, cuando la categoría migratoria lo requiera.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "913fb8a75ffea30c",
+  "context": "posición, el pasajero en tránsito que permanece en un mismo recinto migratorio. contar con pasaje de retorno a su país de origen o residencia, cuando la categoría migratoria lo requiera. haber cancelado todas sus obligaciones para con el servicio nacional de migraci"
+ },
+ {
+  "id": "visa:pa-tourist:more2",
+  "read": "https://www.migracion.gob.pa/turistas/",
+  "quote": "Contar con solvencia económica para sufragar sus gastos mientras permanezca en territorio panameño.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "913fb8a75ffea30c",
+  "context": "onformidad con los estándares internacionales. no tener impedimento de entrada. contar con solvencia económica para sufragar sus gastos mientras permanezca en territorio panameño. se exceptúa de esta disposición, el pasajero en tránsito que permanece en un mi"
+ },
+ {
+  "id": "visa:pa-tourist:more3",
+  "read": "https://www.migracion.gob.pa/turistas/",
+  "quote": "Cita para Visa Estampada en Consulado",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "913fb8a75ffea30c",
+  "context": "nea consultas solicitudes cambio de residencia registro de extranjería en línea cita para visa estampada en consulado certificaciones certificaciones presentadas hasta el 30 de marzo del 2026 prote"
+ },
+ {
+  "id": "visa:do-tourist",
+  "read": "https://servicios360.mirex.gob.do/visas/",
+  "quote": "VISA DE TURISMO SIMPLE (TS) POR 60 DÍAS UNA ENTRADA O TURISMO MÚLTIPLE (TM) POR 60 DÍAS CON DOS ENTRADAS",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "dfe7cdb3eb3b77e9",
+  "context": "m tipos de visas visa de turismo simple (ts) ò turismo mùltiple (tm) requisitos visa de turismo simple (ts) por 60 días una entrada o turismo múltiple (tm) por 60 días con dos entradas formulario de visa. una (1) fotografía 2¨x 2¨ plgs. de frente y fondo blanco. p"
+ },
+ {
+  "id": "visa:do-tourist:more1",
+  "read": "https://servicios360.mirex.gob.do/visas/",
+  "quote": "Pueden ingresar solo con pasaporte válido y una Tarjeta de Turismo para fines turísticos.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "dfe7cdb3eb3b77e9",
+  "context": "les vigente en estados unidos, unión europea (schengen), canadá o gran bretaña. pueden ingresar solo con pasaporte válido y una tarjeta de turismo para fines turísticos. unidad de atención dirección de servicios consulares – división de visas. proce"
+ },
+ {
+  "id": "visa:do-tourist:more2",
+  "read": "https://servicios360.mirex.gob.do/visas/",
+  "quote": "TIEMPO DE RESPUESTA 10 a 20 días laborables.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "dfe7cdb3eb3b77e9",
+  "context": "s para la solicitud ver tipos de visas. costo del servicio ver tasas consulares tiempo de respuesta 10 a 20 días laborables. contacto avenida independencia no. 752, estancia san gerónimo, santo domingo, r"
+ },
+ {
+  "id": "visa:do-tourist:more3",
+  "read": "https://servicios360.mirex.gob.do/visas/",
+  "quote": "VISA DE NEGOCIOS SIMPLE (NS) 60 DÍAS UNA ENTRADA O NEGOCIOS MÚLTIPLE (NM) POR UN AÑO VARIAS ENTRADAS",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "dfe7cdb3eb3b77e9",
+  "context": "es (3) meses). visa de negocios simple (ns) o negocios múltiple (nm) requisitos visa de negocios simple (ns) 60 días una entrada o negocios múltiple (nm) por un año varias entradas formulario de visa. una (1) fotografía 2¨x 2¨ plgs. de frente y fondo blanco. p"
+ },
+ {
+  "id": "visa:tl-tourist-voa",
+  "read": "https://migracao.gov.tl/wp/tourist-visa/",
+  "quote": "The visa may be applied for and obtained on arrival where the criteria for the visa are satisfied.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "3b32cad57c5d3f1e",
+  "context": " to exercise any professional activity in the country. how and where to apply + the visa may be applied for and obtained on arrival where the criteria for the visa are satisfied. this may be done at all official border posts, air, land, or sea, which are ope"
+ },
+ {
+  "id": "visa:tl-tourist-voa:more1",
+  "read": "https://migracao.gov.tl/wp/tourist-visa/",
+  "quote": "Stay period 30 days",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "3b32cad57c5d3f1e",
+  "context": " is us$30, paid in us$ cash conditions + conditions applicable to the visa are: stay period 30 days holder may not undertake professional activity or employment, paid or unpaid si"
+ },
+ {
+  "id": "visa:tl-tourist-voa:more2",
+  "read": "https://migracao.gov.tl/wp/tourist-visa/",
+  "quote": "Holder may not undertake professional activity or employment, paid or unpaid",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "3b32cad57c5d3f1e",
+  "context": "s$ cash conditions + conditions applicable to the visa are: stay period 30 days holder may not undertake professional activity or employment, paid or unpaid single entry, unless the applicant informs the issuing officer that they intend"
+ },
+ {
+  "id": "visa:tl-tourist-voa:more3",
+  "read": "https://migracao.gov.tl/wp/tourist-visa/",
+  "quote": "the Tourist Visa may be extended once only, for a further stay period of 30 days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "3b32cad57c5d3f1e",
+  "context": "y, unless exceptional circumstances apply. extension + in normal circumstances, the tourist visa may be extended once only, for a further stay period of 30 days. form: see forms here. fee: us$40 place of application: in person at the migrati"
+ },
+ {
+  "id": "visa:tl-tourist-voa:fee",
+  "read": "https://migracao.gov.tl/wp/tourist-visa/",
+  "quote": "The fee is US$30, paid in US$ cash",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "3b32cad57c5d3f1e",
+  "context": "r booking. other evidence justifying the grant of the visa if applicable. fee + the fee is us$30, paid in us$ cash conditions + conditions applicable to the visa are: stay period 30 days holder "
+ },
+ {
+  "id": "visa:ss-evisa",
+  "read": "https://evisa.gov.ss/",
+  "quote": "Create an account then fill the visa application form.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "616da5e24f876b01",
+  "context": " 3 simple steps receive your south sudan visa online, hassle-free. apply online create an account then fill the visa application form. pay online pay for your visa application fees using a credit/debit card. get yo"
+ },
+ {
+  "id": "visa:ss-evisa:more1",
+  "read": "https://evisa.gov.ss/",
+  "quote": "Pay for your visa application fees using a credit/debit card.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "616da5e24f876b01",
+  "context": " apply online create an account then fill the visa application form. pay online pay for your visa application fees using a credit/debit card. get your visa download your e-visa pdf from anywhere within 72 hours fast-track"
+ },
+ {
+  "id": "visa:ss-evisa:more2",
+  "read": "https://evisa.gov.ss/",
+  "quote": "Download your e-visa PDF from anywhere within 72 hours",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "616da5e24f876b01",
+  "context": "ine pay for your visa application fees using a credit/debit card. get your visa download your e-visa pdf from anywhere within 72 hours fast-tracked entry a speedy entry process the new e-visa system guarantees fast"
  }
 ]

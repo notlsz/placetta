@@ -261,3 +261,9 @@ Open:
   portal's on-behalf rule is stated, and a dry run means typing an applicant's data into a live government form, which
   waits for the founder and a real applicant. Not reachable from here: Kazakhstan's table (built in script), Korea,
   Saudi Arabia, the UAE, Kyrgyzstan, Bahrain and Colombia (WebFetch needs an approval nobody was awake to give).
+- 2026-12-04, early morning (visa loop, batches every few minutes while the founder sleeps): the Bahamas, Vanuatu,
+  Ethiopia's business visa, Uruguay, Colombia (its online application now the 21st portal form), Panama and the
+  Dominican Republic, each from a sentence on the government's own page (102 countries with at least one route; 97 with
+  a visit route). Main went red at b5f800684 (three new document tools not in test:extreme); fixed in 964e2c0ea, with a
+  lesson. Paraguay, Albania, Costa Rica's visa PDF, Kazakhstan's table and El Salvador's list refused this reader or
+  are drawn in script.
