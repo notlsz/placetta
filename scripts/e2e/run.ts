@@ -215,7 +215,7 @@ try {
     const r = await rpc("create_workspace", { p_name: "Golden Ox Noodle", p_state: seedState, p_authorized: true }, owner.jwt);
     check("owner creates the workspace through PostgREST", r.status === 200 && typeof r.data === "string", r);
     ws = r.data;
-    // Paid customers only (20261204120000_paid_only): made after the paywall shipped, on the simple model, with no plan,
+    // Paid customers only (20261204150000_paid_only): made after the paywall shipped, on the simple model, with no plan,
     // it has no allowance (Odelia answers plan_required) and the app shows the paywall; a comp lifts it
     const ps0 = await rpc("paywall_status", { ws }, owner.jwt);
     const bud0 = (await sql`select public.ai_budget(${ws}) as b`)[0].b;

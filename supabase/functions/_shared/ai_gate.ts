@@ -14,7 +14,7 @@ const mins = (s?: number) => { const m = Math.max(1, Math.ceil((s ?? 60) / 60));
 export function refusal(code: string, retry?: number): { message: string; status: number } {
   switch (code) {
     case "over_budget": return { status: 402, message: "You've used this period's Odelia allowance. Add a pack or move up a plan to keep going. Deadlines, reminders and filings already in motion carry on." };
-    // paid customers only (migration 20261204120000_paid_only): the plan preview is free, Odelia works on the store plan
+    // paid customers only (migration 20261204150000_paid_only): the plan preview is free, Odelia works on the store plan
     case "plan_required": return { status: 402, message: "Odelia works on the store plan. Start it in the app (Settings, Billing) and she picks this up right away; your plan preview stays free." };
     case "entry_ended": return { status: 402, message: "Your entry plan's 30 days with Odelia are over. Move to a yearly plan to keep going; your entry payment is credited if you start within 60 days of paying it." };
     case "rate_limited": return { status: 429, message: `That's a lot at once. Odelia can take more in about ${mins(retry)}.` };

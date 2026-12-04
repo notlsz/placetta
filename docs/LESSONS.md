@@ -2380,3 +2380,29 @@ not copied.
   the brand's site has none we can reach, and then checked against what the brand shows today.
 - Vector data moved from a page by hand is checked against the page's own hash before it is used; a mismatch is found
   and fixed, never shipped.
+
+## 2026-12-04: two sessions' migrations took the same version, which the deploy refuses
+
+**What happened.** This session's paywall migration and another session's inbox migration were both numbered
+20261204120000. CI's database job applied both without complaint; the deploy's own script (scripts/apply-migrations.mjs)
+stops on a shared version, so every function deploy after the merge would have stopped too.
+
+**Why.** The only check was in the deploy, after CI had passed; two sessions picked the same round time.
+
+**Rules.**
+- No two migrations after the deploy's baseline share a version: `npm run test:edges` (migration-version) fails CI on it.
+- A new migration takes a version after the newest one on main at the time of the merge, not a round guess.
+
+## 2026-12-04: the paywall changed what two database tests expected, and nothing local ran them
+
+**What happened.** The paywall made a filing need the store plan. Two database tests (outcome_pricing.sql and
+simple_pricing.sql) filed from workspaces without one. `npm run test:ci-local` doesn't run CI's database job, so the
+push found them, in CI.
+
+**Why.** The local runner ran every `npm run test:*` step of CI and nothing else, and the database job is a shell script.
+
+**Rules.**
+- `npm run test:ci-local` runs CI's database job too (scripts/test-db-local.sh: every migration on a fresh Postgres,
+  then supabase/tests), wherever Postgres is installed.
+- A rule the database enforces gets its own database test (supabase/tests/paid_only.sql for the paywall), not only
+  the end-to-end run.

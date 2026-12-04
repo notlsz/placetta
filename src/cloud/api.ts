@@ -223,7 +223,7 @@ export async function rememberLang(lang: "en" | "zh") {
   await supabase().auth.updateUser({ data: { lang } }).catch(() => undefined);
 }
 /** Whether this workspace may use Placetta beyond its free plan preview (public.paywall_status, migration
- *  20261204120000_paid_only), and when its notice ends if it's inside one. The database and the server enforce it
+ *  20261204150000_paid_only), and when its notice ends if it's inside one. The database and the server enforce it
  *  either way, so the app never locks anyone out on a doubt: before that migration runs, or when the check fails,
  *  it answers paid. The preview answers it too (src/cloud/preview.ts: /app/?paywall shows the paywall). */
 export async function paywallStatus(ws: string): Promise<{ paid: boolean; grace_until: string | null }> {

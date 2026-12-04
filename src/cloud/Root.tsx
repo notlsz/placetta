@@ -954,7 +954,7 @@ export function CloudRoot() {
       const backFromCheckout = params.get("billing") === "success";
       if ([...params.keys()].length) history.replaceState(null, "", location.pathname + location.hash);
       void api.rememberLang(lang);
-      // Paid customers only (migration 20261204120000_paid_only): without a paid plan, the free plan preview and the
+      // Paid customers only (migration 20261204150000_paid_only): without a paid plan, the free plan preview and the
       // store plan, before anything else. Inside a workspace's notice it opens, and says until when.
       const pay = await api.paywallStatus(row.id);
       if (!pay.paid) { setPhase({ k: "pay", email: me.email, row, rows, pending: backFromCheckout, hq }); return; }

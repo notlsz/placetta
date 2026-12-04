@@ -16,7 +16,7 @@ import "./paywall.css";
    "Welcome to Placetta" and starts; someone signing back in reads that they're signed in and goes on. Either way the
    email they used is on the screen, so a wrong address shows before anything is set up.
 
-   Paywall: a workspace without a paid plan (migration 20261204120000_paid_only, public.plan_paid) sees its plan
+   Paywall: a workspace without a paid plan (migration 20261204150000_paid_only, public.plan_paid) sees its plan
    preview in full, free as the site promises (PlanBuild, the same view as onboarding), and under it the store plan:
    yearly or monthly, the renewal terms and their checkbox (California's Automatic Renewal Law), and one button to
    Stripe. Copied: Legora's and OpenAI's self-serve checkout for one store, Harvey's and Abridge's "Book a demo" for

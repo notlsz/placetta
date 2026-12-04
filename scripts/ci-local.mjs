@@ -6,6 +6,7 @@
    (.github/workflows/ci.yml) and runs each `npm run test:*` there, four at a time, and says which failed.
 
    It builds what CI builds first (the site's scripts and the guides), so test:seo reads today's guides.
+   With Postgres installed it also runs CI's database job (db:migrations-and-tests: scripts/test-db-local.sh).
    Options: --skip a,b   leave some out (the browser ones need Playwright: test:crash, test:touch)
             --only a,b   run just these
    Exits 1 when any fails. */
@@ -26,9 +27,13 @@ const scripts = JSON.parse(readFileSync(new URL("../package.json", import.meta.u
 const unknown = tests.filter(t => !scripts[t]);
 if (unknown.length) { console.log(`FAIL not scripts in package.json, though CI names them: ${unknown.join(", ")}`); process.exit(1); }
 
+// CI's database job too (every migration on a fresh Postgres, then supabase/tests), when Postgres is installed here:
+// scripts/test-db-local.sh, which skips itself where it isn't (Dec 4: two database tests broke and nothing local ran them)
+const DB = "db:migrations-and-tests";
+if (!skip.has(DB) && (!only.size || only.has(DB))) tests.push(DB);
 const run = t => new Promise(res => {
   const t0 = Date.now();
-  const p = spawn("npm", ["run", "-s", t], { stdio: ["ignore", "pipe", "pipe"] });
+  const p = t === DB ? spawn("bash", ["scripts/test-db-local.sh"], { stdio: ["ignore", "pipe", "pipe"] }) : spawn("npm", ["run", "-s", t], { stdio: ["ignore", "pipe", "pipe"] });
   let out = "";
   p.stdout.on("data", d => { out += d; }); p.stderr.on("data", d => { out += d; });
   p.on("close", code => { console.log(`${code === 0 ? "ok  " : "FAIL"} ${t} (${Math.round((Date.now() - t0) / 1000)}s)`); res({ t, code, out }); });

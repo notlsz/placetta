@@ -89,7 +89,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Placetta" for a new account and "You're signed in" for a returning one (src/cloud/Paywall.tsx Verified).
   Paywall: without the store plan, a workspace sees its plan preview, free, and the store plan with its renewal terms
   and one button to Stripe; Odelia, filings and the team's work are refused by the database without it (migration
-  20261204120000_paid_only). Workspaces from before keep their allowance until 2026-12-19, and the app says so.
+  20261204150000_paid_only). Workspaces from before keep their allowance until 2026-12-19, and the app says so.
   Checked by `npm run test:leads`, `test:agent`, `test:extreme`, `test:redteam` (L1 to L4), `test:e2e` (seed: the
   paywall, a comp, a workspace from before), Go's own template engines on every email (nil, empty, English, Chinese and
   odd metadata), and `node scripts/fit-check.mjs --signin --align` through the welcome and the paywall at 375, 768 and

@@ -1,5 +1,6 @@
 -- The simple pricing model: legacy customers keep their plans, a new workspace is on the simple model, a filing goes in
--- only once its own charge is paid, the next one is a renewal, and Odelia's free allowance. Run with scripts/test-db.sh.
+-- only once its own charge is paid, the next one is a renewal. Paid customers only (migration 20261204150000_paid_only):
+-- without the store plan, no Odelia and no filing, even with a paid license. Run with scripts/test-db.sh.
 do $test$
 declare
   o uuid := gen_random_uuid(); m uuid := gen_random_uuid();
@@ -26,7 +27,7 @@ begin
     -- the $50 store ceiling (20261025090000_margin_guard): $44 of AI a store, saver mode from $29
     'a store plan gets Odelia''s allowance per store', (public.ai_budget(wp)->>'budget_usd')::numeric = 132 and (public.ai_budget(wp)->>'soft_usd')::numeric = 87,
     'a legacy customer on a paid plan files as before', public.can_file_app(wl, 'x') = public.can_file(wl),
-    'the simple model gets Odelia free, with a small allowance', (public.ai_budget(w)->>'plan') = 'simple' and (public.ai_budget(w)->>'budget_usd')::numeric = 5,
+    'paid customers only: without the store plan, no Odelia', (public.ai_budget(w)->>'plan') = 'none' and (public.ai_budget(w)->>'limit_usd')::numeric = 0,
     'a legacy workspace without a plan still gets no AI', (public.ai_budget(wl)->>'plan') = 'entry_ended',
     'an unpaid license cannot be filed', not public.can_file_app(w, 'app-health'));
 
@@ -41,10 +42,12 @@ begin
     and (select count(*) from public.license_charges where workspace_id = w and status in ('pending', 'paid')) = 1);
   cid := (r->>'id')::uuid;
   res := res || jsonb_build_object('Stripe paid: settled once', public.license_charge_settle(cid, true, 'cs_1') and not public.license_charge_settle(cid, true, 'cs_1'));
-  res := res || jsonb_build_object('paid: the filing may go in', public.can_file_app(w, 'app-health'));
+  res := res || jsonb_build_object('paid customers only: a paid license waits for the store plan', not public.can_file_app(w, 'app-health'));
+  update public.billing set subscription_status = 'active', subscription_plan = 'store', paid_locations = 1 where workspace_id = w;
+  res := res || jsonb_build_object('on the store plan, the paid license may go in', public.can_file_app(w, 'app-health'));
   r := public.license_charge_open(w, 'app-health', 'license', 29900, o);
   res := res || jsonb_build_object('a paid charge is never opened twice', (r->>'paid')::boolean and (r->>'again')::boolean and (r->>'id')::uuid = cid);
-  res := res || jsonb_build_object('the allowance grows with a paid license', (public.ai_budget(w)->>'budget_usd')::numeric = 10);
+  res := res || jsonb_build_object('on the store plan, Odelia''s allowance is the plan''s', (public.ai_budget(w)->>'plan') = 'monthly' and (public.ai_budget(w)->>'budget_usd')::numeric = 44);
 
   -- the owner files it (through the policy, as the app does)
   execute 'set local role authenticated';
