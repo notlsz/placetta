@@ -95,6 +95,12 @@ const ROWS: Row[] = [
     portal: "https://immigration.sig.gov.sb/evisa/account/login", info: "https://immigration.gov.sb/visiting/", plain: ["The Solomon Islands' online visa: a three-month visitor permit.", "所罗门群岛在线签证：三个月访客许可。"] },
   { route: "bi-entry-visa", where: "BI", cur: "BIF", form: "Burundi visa application (online)", title: ["Burundi entry visa application", "布隆迪入境签证申请"], agency: ["Commissariat Général des Migrations, Burundi National Police", "布隆迪国家警察移民总署"],
     portal: "https://migration.gov.bi/Apply/step1/2", info: "https://migration.gov.bi/Services", plain: ["Burundi's online visa: form, payment and a certificate shown at entry.", "布隆迪在线签证：填表、付费，入境时出示证明。"], business: true },
+  { route: "tt-evisa", where: "TT", cur: "TTD", form: "Trinidad and Tobago eVisa", title: ["Trinidad and Tobago eVisa application", "特立尼达和多巴哥电子签证申请"], agency: ["Immigration Division, Ministry of National Security, Trinidad and Tobago", "特立尼达和多巴哥国家安全部移民局"],
+    portal: "https://nationalsecurity.gov.tt/divisions/immigrationdivision/evisa-online/", info: "https://ttconnect.gov.tt/visa-student-permit", plain: ["Trinidad and Tobago's online multiple-entry visa.", "特立尼达和多巴哥在线多次入境签证。"], business: true },
+  { route: "ag-evisa", where: "AG", cur: "XCD", form: "Antigua and Barbuda eVisa", title: ["Antigua and Barbuda eVisa application", "安提瓜和巴布达电子签证申请"], agency: ["Department of Immigration, Antigua and Barbuda", "安提瓜和巴布达移民局"],
+    portal: "https://evisa.immigration.gov.ag/agEvisa-app/", info: "https://immigration.gov.ag/visa-services/", plain: ["Antigua and Barbuda's electronic visa.", "安提瓜和巴布达电子签证。"], business: true },
+  { route: "sz-evisa", where: "SZ", cur: "SZL", form: "Eswatini eVisa", title: ["Eswatini eVisa application", "斯威士兰电子签证申请"], agency: ["Ministry of Home Affairs, Eswatini", "斯威士兰内政部"],
+    portal: "https://evisa.gov.sz/", info: "https://evisa.gov.sz/", plain: ["Eswatini's online visa.", "斯威士兰在线签证。"], business: true },
 ];
 
 /** The route a portal form applies for, by route id. */

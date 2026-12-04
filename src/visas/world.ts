@@ -58,6 +58,11 @@ const BZ_WHO = "https://immigration.gov.bz/visa/visa-who-qualify/", BZ_FEES = "h
 const CV_EASE = "https://www.ease.gov.cv/";
 const SB_VISIT = "https://immigration.gov.sb/visiting/";
 const BI_VISA = "https://migration.gov.bi/Services";
+const JM_VISAS = "https://mfaft.gov.jm/visas", JM_POLICY = "https://mfaft.gov.jm/pdf/National-Visa-Policy.pdf";
+const WS_BORDER = "https://mpmc.gov.ws/divisions/immigration/attheborder/", WS_PERMITS = "https://mpmc.gov.ws/divisions/immigration/permits-2/";
+const TT_EVISA = "https://ttconnect.gov.tt/visa-student-permit";
+const AG_EXEMPT = "https://immigration.gov.ag/visa-services/countries-exempt-from-visa/", AG_SERVICES = "https://immigration.gov.ag/visa-services/";
+const SZ_EVISA = "https://evisa.gov.sz/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -520,6 +525,43 @@ export const WORLD_VISAS: VisaRoute[] = [
     fee: { amount: 90, currency: "USD", note: B("A month; US$180 for two, US$270 for three.", "每月；两个月 180 美元，三个月 270 美元。"), proof: { quote: "Tarif: 90 USD pour 1 mois Tarif: 180 USD pour 2 mois Tarif: 270 USD pour 3 mois", read: BI_VISA } },
     more: [more("The form is online.", "在线填表。", "Remplir le formulaire de demande de visa de séjour en fournissant toutes les informations requises.", BI_VISA),
       more("The fee is paid online.", "在线付费。", "Effectuez le paiement en ligne des frais de visa.", BI_VISA)] }),
+  visit({ id: "jm-cn-waiver", country: "JM", cn: true, short: "Visa waived for tourism (30 days)", name: ["Jamaica's automatic visa waiver for Chinese tourists", "牙买加对中国游客自动免签"],
+    who: ["Chinese citizens travelling to Jamaica for tourism.", "以旅游为目的前往牙买加的中国公民。"],
+    employer: ["Thirty days, tourism only. Other purposes need a visa from a Jamaican consular post; the immigration officer at the port of entry decides entry.", "30 天，仅限旅游。其他目的须向牙买加领事机构申请签证；入境由口岸移民官最终决定。"],
+    agency: ["Ministry of Foreign Affairs and Foreign Trade, Jamaica", "牙买加外交和外贸部"], url: JM_POLICY,
+    proof: { quote: "China for example, is a non-OECD country and a major trading partner for Jamaica, receives an automatic waiver of the visa requirement for a period of thirty (30) days for tourism purposes.", read: JM_POLICY },
+    more: [more("Otherwise apply at the Jamaican consular post where you live.", "否则须向居住地的牙买加领事机构申请。", "Where a person holds a passport of a country whose nationals require a visa to enter Jamaica, the person must apply for a visa at the Jamaican consular post in the country where he lives or the nearest consular post", JM_VISAS),
+      more("Some nationalities get the visa at the port of entry.", "部分国籍可在入境口岸办理签证。", "Nationals of certain countries are able to obtain their visas at the port of entry.", JM_VISAS)] }),
+  visit({ id: "ws-visitor-permit", country: "WS", short: "Free visitor permit on arrival (90 days)", name: ["Samoa visitor permit on arrival", "萨摩亚落地访客许可"],
+    who: ["Any foreign national without a Samoan temporary residence permit or citizenship, on the arrival card.", "未持萨摩亚临时居留许可或国籍的任何外国人，凭入境卡办理。"],
+    employer: ["Free, 90 days, with a return or onward ticket, a passport valid six months, funds and a contact address in Samoa. No work; extend in Apia.", "免费，90 天；须持返程或续程机票、有效期六个月以上的护照、足够资金及在萨联系地址。不得工作；可在阿皮亚延期。"],
+    agency: ["Samoa Immigration, Ministry of the Prime Minister and Cabinet", "萨摩亚总理和内阁部移民局"], url: WS_BORDER,
+    proof: { quote: "Foreign nationals who do not hold a valid Temporary Resident Permit or Samoan Citizenship will be issued with a free 90 days Visitors Permit upon arrival.", read: WS_BORDER },
+    more: [more("Applied for on the arrival card.", "凭入境卡申请。", "Visitors to Samoa can apply for a 90-day Visitor Permit on arrival using the arrival card.", WS_PERMITS),
+      more("No work on a visitor permit.", "访客许可不得工作。", "Work is not permitted on a Visitor Permit.", WS_PERMITS)] }),
+  visit({ id: "tt-evisa", country: "TT", short: "Multiple-entry eVisa", name: ["Trinidad and Tobago eVisa", "特立尼达和多巴哥电子签证"],
+    who: ["A national of a visa-required country visiting for a short stay.", "需要签证的国家公民，短期访问。"],
+    employer: ["Multiple entry for the approved stay, applied for and paid fully online (Visa or Mastercard); the eVisa arrives by email.", "在获准停留期内多次入境，全程在线申请并付费（Visa 或万事达卡）；电子签证以电邮发送。"],
+    agency: ["Immigration Division, Ministry of National Security, Trinidad and Tobago", "特立尼达和多巴哥国家安全部移民局"], url: TT_EVISA,
+    proof: { quote: "For short-term visits to Trinidad and Tobago, eligible foreign nationals from visa-required countries can apply for a Multiple Entry eVisa valid for the duration of their approved stay.", read: TT_EVISA },
+    more: [more("Fully online.", "全程在线。", "Applications are fully online, with simple checklists and helpful tools to guide you through every step.", TT_EVISA),
+      more("The eVisa comes by email.", "电子签证以电邮发送。", "You’ll receive an email with your eVisa or Student Permit once approved.", TT_EVISA)] }),
+  visit({ id: "ag-cn-visa-free", country: "AG", cn: true, short: "Visa-free up to 30 days", name: ["Visa-free entry to Antigua and Barbuda for Chinese citizens", "中国公民免签入境安提瓜和巴布达"],
+    who: ["Citizens of China (and Cuba), for travel of up to thirty days.", "中国（及古巴）公民，停留不超过 30 天。"],
+    employer: ["A longer stay needs a visa or an extension from the Immigration Department.", "更长停留须办理签证或向移民局申请延期。"],
+    agency: ["Department of Immigration, Antigua and Barbuda", "安提瓜和巴布达移民局"], url: AG_EXEMPT,
+    proof: { quote: "*Citizens of China and Cuba are exempt from the visa requirements if their travel do not exceed thirty (30) days.", read: AG_EXEMPT } }),
+  visit({ id: "ag-evisa", country: "AG", short: "Visa (electronic)", name: ["Antigua and Barbuda visa, applied for electronically", "安提瓜和巴布达签证（电子申请）"],
+    who: ["A citizen of a country on none of the Immigration Department's exempt lists.", "不在移民局任何免签名单上的国家公民。"],
+    employer: ["Applied for through the Department's electronic visa process.", "通过移民局的电子签证程序申请。"],
+    agency: ["Department of Immigration, Antigua and Barbuda", "安提瓜和巴布达移民局"], url: AG_SERVICES,
+    proof: { quote: "Citizens of countries which do not appear on any of the above list, require a visa.", read: AG_EXEMPT },
+    more: [more("The visa is applied for electronically.", "签证以电子方式申请。", "Electronic Visa Process", AG_SERVICES)] }),
+  visit({ id: "sz-evisa", country: "SZ", short: "eVisa", name: ["Eswatini eVisa", "斯威士兰电子签证"],
+    who: ["A visitor whose nationality needs a visa for Eswatini, applying online instead of at a mission or on arrival.", "所持国籍需要斯威士兰签证、在线申请（无需前往使馆或落地办理）的访客。"],
+    employer: ["The electronic visa is issued online and shown to enter.", "电子签证在线签发，入境时出示。"],
+    agency: ["Ministry of Home Affairs, Eswatini", "斯威士兰内政部"], url: SZ_EVISA,
+    proof: { quote: "With the eVisa system, visitors can apply for their visa online and receive an electronic visa that they can use to enter the country.", read: SZ_EVISA } }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

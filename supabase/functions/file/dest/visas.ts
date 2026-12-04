@@ -93,4 +93,13 @@ export const VISA_DEST: Record<string, Dest> = {
   // "Formulaire en ligne ... Paiement des frais ... Certificat" (the Commissariat's own visa page)
   "visa-bi-entry-visa": { ...base, portal: "migration.gov.bi", alsoOn: ["www.migration.gov.bi"], portalUrl: "https://migration.gov.bi/Apply/step1/2", account: "unknown",
     source: "https://migration.gov.bi/Services" },
+  // the government's services portal (ttconnect.gov.tt) links "T&T eVisa Application" on the Ministry's own site
+  "visa-tt-evisa": { ...base, portal: "nationalsecurity.gov.tt", alsoOn: ["www.nationalsecurity.gov.tt"], portalUrl: "https://nationalsecurity.gov.tt/divisions/immigrationdivision/evisa-online/", account: "unknown",
+    source: "https://ttconnect.gov.tt/visa-student-permit" },
+  // the Immigration Department's own visa page links "Electronic Visa Process" to evisa.immigration.gov.ag
+  "visa-ag-evisa": { ...base, portal: "evisa.immigration.gov.ag", portalUrl: "https://evisa.immigration.gov.ag/agEvisa-app/", account: "unknown",
+    source: "https://immigration.gov.ag/visa-services/" },
+  // the Ministry of Home Affairs' own eVisa portal
+  "visa-sz-evisa": { ...base, portal: "evisa.gov.sz", alsoOn: ["www.evisa.gov.sz"], portalUrl: "https://evisa.gov.sz/", account: "individual",
+    source: "https://evisa.gov.sz/" },
 };
