@@ -82,6 +82,13 @@ const TD_LEGAL = "https://www.evisa.td/legal-notice";
 const TD_FREE = ["BB", "BJ", "BM", "BF", "CM", "CG", "CI", "DM", "GA", "GQ", "CK", "ML", "MR", "FM", "NE", "NG", "CF", "RW", "VC", "SN", "SR", "TG"];
 const MD_VISA = "https://mfa.gov.md/ro/content/regimul-de-vize";
 const MD_EVISA = "https://www.evisa.gov.md/";
+const BF_SHORT = "https://www.visaburkina.bf/les-visas-dentree-au-burkina-faso-le-visa-court-sejour/";
+const BF_CONTACT = "https://www.visaburkina.bf/contacts/";
+const BT_VISA = "https://www.bhutan.travel/visa";
+const BT_PRIVACY = "https://www.bhutan.travel/privacy";
+const TM_CONSULAR = "https://mfa.gov.tm/en/articles/57";
+const SO_ETAS = "https://www.immigration.gov.so/news/somalia-launches-e-visa-etas-system";
+const SO_SERVICES = "https://www.immigration.gov.so/services";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -660,6 +667,40 @@ export const WORLD_VISAS: VisaRoute[] = [
     only: { nationals: ["HK", "MO"], text: B("Hong Kong SAR and Macao SAR passport holders.", "香港特区和澳门特区护照持有人。") },
     proof: { quote: "Scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al Regiunii administrative speciale Hong Kong", read: MD_VISA },
     more: [more("Macao too.", "澳门同样适用。", "Scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al Regiunii administrative speciale Macao", MD_VISA)] }),
+  visit({ id: "bf-short-stay", country: "BF", short: "Short-stay visa, up to 90 days (66,000 F CFA tourist)", name: ["Burkina Faso short-stay visa", "布基纳法索短期签证"],
+    who: ["Any foreigner coming to Burkina Faso for tourism, business or a family visit who isn't exempt.", "前往布基纳法索旅游、商务或探亲且不免签的外国人。"],
+    employer: ["Valid up to 90 days, one or several entries; applied for online or at an embassy, with a medical certificate, health insurance and, for tourism, a hotel booking of at least three nights. Work needs the labour minister's authorisation.", "有效期最长 90 天，单次或多次入境；在线或向使馆申请，须提交体检证明、医疗保险，旅游签证还须至少三晚的酒店预订。工作须经劳动部长事先批准。"],
+    agency: ["Ministry of Security, National Police (Burkina Faso)", "布基纳法索安全部国家警察总局"], url: BF_SHORT,
+    proof: { quote: "Il est accordé à tout étranger qui vient au Burkina Faso pour des raisons de tourisme, d’affaires ou de visite de famille.", read: BF_SHORT },
+    fee: { amount: 66000, currency: "XOF", note: B("Tourist visa, single or multiple entry; a business visa is 99,000 single entry or 132,500 multiple.", "旅游签证，单次或多次入境；商务签证单次 99,000、多次 132,500。"), proof: { quote: "Visa Tourisme 66 000 66 000", read: BF_SHORT } },
+    more: [more("Business visa fees.", "商务签证费用。", "Visa Affaires 99 000 132 500", BF_SHORT),
+      more("Tourists need a hotel booking of at least three nights.", "游客须有至少三晚的酒店预订。", "attestation de réservation d’hébergement d’un hôtel burkinabè d’au moins trois (03) nuitées", BF_SHORT),
+      more("The site is the national police's.", "该网站由国家警察总局运营。", "Ministère de la Sécurité / Direction Générale de la Police Nationale", BF_CONTACT)] }),
+  visit({ id: "bt-visa", country: "BT", short: "Visa online (US$40) plus the SDF of US$100 a day", name: ["Bhutan tourist visa", "不丹旅游签证"],
+    who: ["Every visitor except those from India, Bangladesh and the Maldives, who follow a permit process instead.", "除印度、孟加拉国和马尔代夫以外的所有访客（这三国适用许可程序）。"],
+    employer: ["Applied for online (or through a tour operator or hotel) with a passport scan and photo; the Sustainable Development Fee for every night is paid with the application, and it is reviewed within five working days.", "在线申请（或由旅行社、酒店代办），提交护照扫描件和照片；申请时须缴纳每晚的可持续发展费，五个工作日内审核。"],
+    agency: ["Department of Tourism, Bhutan", "不丹旅游局"], url: BT_VISA,
+    proof: { quote: "All visitors require a visa before travelling to Bhutan (except those from India, Bangladesh and the Maldives, for whom the relevant processes and fees are outlined separately below).", read: BT_VISA },
+    fee: { amount: 40, currency: "USD", note: B("Non-refundable application fee; the Sustainable Development Fee of US$100 per adult per day is paid on top.", "不予退还的申请费；另须缴纳每位成人每天 100 美元的可持续发展费。"), proof: { quote: "A non-refundable, one-off visa application fee of US$40 is also payable.", read: BT_VISA } },
+    more: [more("Sustainable Development Fee: US$100 a day per adult.", "可持续发展费：每位成人每天 100 美元。", "you will be required to pay the Sustainable Development Fee (SDF) of US$100 per day (per adult; concessionary rates apply for children)", BT_VISA),
+      more("Reviewed within five working days.", "五个工作日内审核。", "Once submitted, it will be reviewed within five working days.", BT_VISA),
+      more("The site is the Department of Tourism's.", "该网站由不丹旅游局运营。", "The Department of Tourism takes personal information security seriously", BT_PRIVACY)] }),
+  visit({ id: "tm-visa", country: "TM", short: "Visa from a mission or at Ashgabat airport (US$40 a month)", name: ["Turkmenistan visa", "土库曼斯坦签证"],
+    who: ["A foreign visitor to Turkmenistan; citizens of states with bilateral agreements may follow a different procedure.", "前往土库曼斯坦的外国访客；与土库曼斯坦有双边协定国家的公民可适用不同程序。"],
+    employer: ["Issued by a Turkmen mission or at Ashgabat international airport (US$50 more there), usually within 10 calendar days; a cost-recovery charge is added, and urgent issue costs double.", "由土库曼斯坦驻外使领馆或在阿什哈巴德国际机场签发（机场另收 50 美元），通常 10 个日历日内办结；另收成本补偿费，加急费用翻倍。"],
+    agency: ["Ministry of Foreign Affairs of Turkmenistan (consular service)", "土库曼斯坦外交部领事司"], url: TM_CONSULAR,
+    proof: { quote: "For registration and issuance of visas, the legislation of Turkmenistan provides for the following consular fees", read: TM_CONSULAR },
+    fee: { amount: 40, currency: "USD", note: B("Single entry up to one month (20 up to 10 days, 30 up to 20 days, then 30 a month); a cost-recovery charge is added.", "单次入境一个月以内（10 天内 20、20 天内 30，此后每月 30）；另收成本补偿费。"), proof: { quote: "up to 1 month - 40 USD", read: TM_CONSULAR } },
+    more: [more("US$50 more at Ashgabat airport.", "在阿什哈巴德机场签发另收 50 美元。", "For the issuance of visas at the international airport of Ashgabat, an additional charge is 50 US dollars.", TM_CONSULAR),
+      more("Within 10 calendar days.", "10 个日历日内办结。", "Consular actions are carried out within 10 calendar days from the moment the documents are received by the institution that performs them.", TM_CONSULAR)] }),
+  visit({ id: "so-etas", country: "SO", short: "E-Visa / ETAS, applied for online before travel", name: ["Somalia e-Visa (ETAS)", "索马里电子签证（ETAS）"],
+    who: ["Every foreign national travelling to Somalia, since 1 September 2025.", "自 2025 年 9 月 1 日起，所有前往索马里的外国人。"],
+    employer: ["Applied for on the official portal etas.gov.so with the required documents; the approval comes electronically and is shown on arrival. The passport needs at least six months' validity.", "在官方门户 etas.gov.so 提交申请及所需文件；批准以电子方式发放，入境时出示。护照有效期须至少 6 个月。"],
+    agency: ["Immigration and Citizenship Agency, Federal Government of Somalia", "索马里联邦政府移民和公民身份局"], url: SO_ETAS,
+    proof: { quote: "Effective 1 September 2025, all foreign nationals wishing to travel to Somalia are required to apply for their entry authorisation online, in advance of their journey.", read: SO_ETAS },
+    more: [more("Apply only at etas.gov.so.", "仅在 etas.gov.so 申请。", "Applications are submitted through the official portal at etas.gov.so, where applicants can complete their details, upload the required documents, and receive their authorisation electronically.", SO_ETAS),
+      more("Keep the approval to show on arrival.", "保留批准文件以便入境时出示。", "to keep a copy of their approved authorisation for presentation on arrival", SO_ETAS),
+      more("Passport valid six months.", "护照有效期至少 6 个月。", "Valid passport (minimum 6 months validity)", SO_SERVICES)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

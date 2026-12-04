@@ -100,7 +100,7 @@ the department's pages are drawn by script.
 ## Online visa applications on the government's portal (2026-12-04)
 
 The founder asked for visas Odelia files for any country's citizen. Where a country takes the application on an
-online portal, the application is now the portal's own form (`src/forms/visaPortals.ts`, 32 portals), with a
+online portal, the application is now the portal's own form (`src/forms/visaPortals.ts`, 33 portals), with a
 destination for each (`supabase/functions/file/dest/visas.ts`) whose host the government's own page names:
 Vietnam, Indonesia (e-VOA), Cambodia, Türkiye, Egypt, Kenya (eTA), Sri Lanka (ETA), the Philippines, Laos, Pakistan,
 Tanzania, Uganda, Seychelles and India; then Russia (unified e-visa), Mozambique, Malawi, Iraq, Zimbabwe and Bangladesh (its online form, printed for the
@@ -134,7 +134,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 116 countries
+## Short visits verified: 120 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -180,6 +180,10 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Guyana (2026-12-04, overnight loop) | Visitor visa applied for online with the Ministry of Home Affairs' Immigration Support Services (a portal form here); who needs it isn't on that page | eservices.iss.gov.gy |
 | Chad (2026-12-04, overnight loop) | e-Visa, the only way to a visa since May 2026 (visas from elsewhere invalid after 21 May 2026), not refundable, run and hosted by the immigration directorate (a portal form here); visa-free for 22 listed countries. The new fee grid isn't on the page. Senegal's police pages, Cuba, Haiti, Guinea, Mali and Mauritania didn't answer | evisa.td |
 | Moldova (2026-12-04, overnight loop) | China is on the visa list, but Chinese citizens with a valid EU, Schengen, UK, US or Canada visa or residence permit enter visa-free while it lasts; Hong Kong and Macao SAR passports are visa-free; the foreign ministry's e-Visa (a portal form here, with a CAPTCHA) for the rest | mfa.gov.md, evisa.gov.md |
+| Burkina Faso (2026-12-04, overnight loop) | Short-stay visa up to 90 days: tourist 66,000 F CFA (single or multiple), business 99,000 / 132,500; online or at an embassy; the site is the national police's (a portal form here). North Macedonia's per-country answer is drawn by Livewire, Bolivia's site refuses its API, Cameroon's portal is walled | visaburkina.bf |
+| Bhutan (2026-12-04, overnight loop) | Visa for everyone but India, Bangladesh and the Maldives: US$40 application fee plus the Sustainable Development Fee of US$100 per adult per day, reviewed within five working days. The application site (visit.doi.gov.bt) answered 500 here, so it isn't a portal form yet. Honduras's migration site has no visitor-visa page; Guatemala and Nicaragua refuse this reader | bhutan.travel (Department of Tourism) |
+| Turkmenistan (2026-12-04, overnight loop) | Visa from a mission or at Ashgabat airport: single entry US$20 (10 days) to US$40 (a month), US$50 more at the airport, within 10 calendar days, plus a cost-recovery charge; the foreign ministry's consular page (posted 2017) | mfa.gov.tm |
+| Somalia (2026-12-04, overnight loop) | E-Visa / ETAS for every foreign national since 1 September 2025, at etas.gov.so (that portal refuses this reader, so it isn't a portal form; no fee on the agency's pages) | immigration.gov.so |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not
