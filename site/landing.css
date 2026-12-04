@@ -4666,7 +4666,7 @@ html.hv body footer .fwm p{background:none!important;-webkit-background-clip:bor
   html.hv body .hero.l10 .hbot p{margin-bottom:10px!important}
   html.hv body #how.sps .sp-stage{padding:14px 10px!important;border-radius:10px!important}
   html.hv body #ready .rd-g{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
-  html.hv body #ready .rd-c{position:relative;min-height:0;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none;gap:2px 0!important;padding:18px 70px 18px 20px!important}
+  html.hv body #ready .rd-c{position:relative;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none;gap:2px 0!important;padding:18px 70px 18px 20px!important}
   html.hv body #ready .rd-c b{font-size:20px!important;line-height:25px!important;margin-bottom:4px!important}
   html.hv body #ready .rd-c i{position:absolute;right:18px;top:50%;transform:translateY(-50%);grid-column:auto;grid-row:auto;margin:0!important;font-size:0!important;gap:0!important}
   html.hv body #case #tsGrid{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
@@ -4826,9 +4826,8 @@ html.hv body #pricing .prl .sub,html.hv body #pricing .prsub{display:none!import
 }
 @media (max-width:767px){
   html.hv body #security .scx-l{gap:18px}
-  html.hv body #security .scx-l li{grid-template-columns:18px minmax(0,1fr);font-size:16px;line-height:23px;align-items:start}
+  html.hv body #security .scx-l li{font-size:16px;line-height:23px;align-items:start}
   html.hv body #security .scx-l svg{margin-top:3px}
-  html.hv body #security .scx-l a{display:none}
 }
 /* a customer cell is Abridge's: the name, one number, who said it. The quote itself is on the Customers page. */
 html.hv body #case .tq97 blockquote{display:none!important}
