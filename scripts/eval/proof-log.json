@@ -21220,5 +21220,55 @@
   "found": true,
   "sha256": "0d40f649b67d3968",
   "context": "ania - russia - samoa - san marino - serbia - singapore - slovakia - slovenia - s.korea - spain- st.kitts & nevis - sweden - switzerland - tajikistan -turkmenistan - ukraine - uruguay - u.s.a -"
+ },
+ {
+  "id": "visa:mm-voa",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Passport holder from the following countries are eligible to apply Visa On Arrival for Tourist Visa: China Italy Australia Germany India Spain Switzerland Russia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": "etnam czech india malaysia switzerland ukraine cyprus indonesia malta singapore passport holder from the following countries are eligible to apply visa on arrival for tourist visa: china italy australia germany india spain switzerland russia passport holders from the following countries will eligible to apply visa on ar"
+ },
+ {
+  "id": "visa:mm-voa:more1",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Business Visa 70 Days 50 USD",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": " airport types of visas, fees and duration: type of visas duration of stay fees business visa 70 days 50 usd workshop/ seminar/ meeting/ research visa 28 days 40 usd transit visa 24 hours "
+ },
+ {
+  "id": "visa:mm-voa:more2",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Thailand China Germany Latvia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": " slovakia brunei france korea philippines slovenia bulgaria finland laos poland thailand china germany latvia portugal usa canada greece lithuania romania uk cambodia hungary luxembourg rus"
+ },
+ {
+  "id": "visa:mm-voa:more3",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Yangon International Airport Mandalay International Airport Nay Pyi Taw International Airport",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": "ival port of entry the visitors are required to enter from the following ports: yangon international airport mandalay international airport nay pyi taw international airport types of visas, fees and duration: type of visas duration of stay fees business"
+ },
+ {
+  "id": "visa:mm-voa:fee",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Tourist Visa 30 Days 50 USD",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": "earch visa 28 days 40 usd transit visa 24 hours 20 usd crew visa 28 days 40 usd tourist visa 30 days 50 usd permitted list of countries passport holder from the following countries and ch"
  }
 ]

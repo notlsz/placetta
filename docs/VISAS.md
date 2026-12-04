@@ -134,7 +134,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 89 countries
+## Short visits verified: 90 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -158,6 +158,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Russia, Angola, Mozambique, Malawi, Iraq (2026-12-04, second pass) | Unified e-visa for the 65 nationalities the Government lists, China among them (one entry, 30 days); China on Angola's tourism visa-waiver list (30 days an entry, 90 a year) and Mozambique's exempt table (30 days), with Mozambique's eVisa (90 days) for everyone else; Malawi's e-Visa (Category One before departure, Category Two on arrival); Iraq's e-Visa (30 days) | evisa.kdmid.ru (the foreign ministry's own portal; the nationality list is the application form's own); smevisa.gov.ao; evisa.gov.mz; evisa.gov.mw; evisa.iq (Ministry of Interior) |
 | Zimbabwe, Ghana, Bangladesh, Peru (2026-12-04, second pass) | Visa on arrival for Category B (China in it) or the e-Visa, which Category C needs before travelling; a mission visa (six months to five years) with a visa on arrival or emergency entry visa at an officer's discretion; the online MRV application for a visa, a visa on arrival or No Visa Required; the tourist visa from a consulate (up to 183 days in 12 months) | zimimmigration.gov.zw; gis.gov.gh; visa.gov.bd; gob.pe |
 | Taiwan, Lebanon (2026-12-04, second pass) | Visa-exempt entry for the nationalities on the Bureau of Consular Affairs' list (90, 30 or 14 days; not PRC, Hong Kong or Macau passports); a free one-month tourist visa at the border, extendable to three, for General Security's Section one list (China, Hong Kong and Macau on it) | boca.gov.tw; general-security.gov.lb |
+| Myanmar (2026-12-04, second pass) | Visa on arrival at Yangon, Mandalay or Nay Pyi Taw: tourist (30 days, USD 50) for 13 nationalities, China first; business (70 days, USD 50) for a longer list, China on it | mofa.gov.mm |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not

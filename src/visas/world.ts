@@ -39,6 +39,7 @@ const LB_LIST_URL = "https://www.general-security.gov.lb/en/posts/38";
 /* Lebanon's free one-month tourist visa at the border, for the countries in Section one of General Security's list
    (read 2026-12-04; Macau is on it, so both codes the app uses for it are here). */
 const LB_FREE = ["AD", "AG", "AR", "AM", "AU", "AT", "AZ", "BS", "BB", "BY", "BE", "BZ", "BT", "BR", "BG", "CA", "CL", "CN", "CR", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "GE", "DE", "GB", "GR", "NL", "HK", "HU", "IS", "IQ", "IE", "IT", "JP", "KG", "LV", "LI", "LT", "LU", "MO", "MAC", "MK", "MY", "MT", "MX", "MD", "MC", "ME", "NZ", "NO", "PA", "PY", "PE", "PL", "PT", "RO", "RU", "WS", "SM", "RS", "SG", "SK", "SI", "KR", "ES", "KN", "SE", "CH", "TJ", "TM", "UA", "UY", "US", "UZ", "VE"];
+const MM_VOA = "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -387,6 +388,16 @@ export const WORLD_VISAS: VisaRoute[] = [
     proof: { quote: "A cost-free visa of one month extendable to 3 months is granted for Citizens from the above countries.", read: LB_LIST_URL },
     more: [more("China is on the list.", "中国在名单内。", "Canada-Chile-China Peoples republic)", LB_LIST_URL),
       more("Korea is on it.", "韩国在名单内。", "S.Korea - Spain- St.Kitts & Nevis", LB_LIST_URL)] }),
+  visit({ id: "mm-voa", country: "MM", short: "Visa on arrival (tourist 30 days; business 70 days)", name: ["Myanmar visa on arrival", "缅甸落地签证"],
+    who: ["Tourist visa on arrival: passports of China, Italy, Australia, Germany, India, Spain, Switzerland, Russia, Austria, Hungary, New Zealand, the Czech Republic and Luxembourg. A business visa on arrival is open to a longer list, China and Chinese Taiwan on it.", "旅游落地签证：中国、意大利、澳大利亚、德国、印度、西班牙、瑞士、俄罗斯、奥地利、匈牙利、新西兰、捷克和卢森堡护照。商务落地签证适用名单更长，含中国和中国台湾。"],
+    employer: ["At Yangon, Mandalay or Nay Pyi Taw international airport. Tourist 30 days; business 70 days, with the sponsoring company's invitation on a first business trip. Neither allows work outside what the application states.", "在仰光、曼德勒或内比都国际机场办理。旅游 30 天；商务 70 天，首次商务出行须持担保公司邀请函。均不得从事申请所述以外的工作。"],
+    agency: ["Ministry of Foreign Affairs, Myanmar", "缅甸外交部"], url: MM_VOA,
+    only: { nationals: ["CN", "IT", "AU", "DE", "IN", "ES", "CH", "RU", "AT", "HU", "NZ", "CZ", "LU"], text: B("The tourist visa on arrival is for the 13 nationalities on the ministry's list, China among them.", "旅游落地签证适用于外交部名单所列 13 国（含中国）。") },
+    proof: { quote: "Passport holder from the following countries are eligible to apply Visa On Arrival for Tourist Visa: China Italy Australia Germany India Spain Switzerland Russia", read: MM_VOA },
+    fee: { amount: 50, currency: "USD", note: B("Tourist visa, 30 days. The business visa on arrival is also USD 50, for 70 days.", "旅游签证，30 天。商务落地签证同为 50 美元，停留 70 天。"), proof: { quote: "Tourist Visa 30 Days 50 USD", read: MM_VOA } },
+    more: [more("Business visa on arrival: 70 days.", "商务落地签证：70 天。", "Business Visa 70 Days 50 USD", MM_VOA),
+      more("China is on the business list too.", "中国也在商务签证名单内。", "Thailand China Germany Latvia", MM_VOA),
+      more("Entry through Yangon, Mandalay or Nay Pyi Taw airport.", "须经仰光、曼德勒或内比都机场入境。", "Yangon International Airport Mandalay International Airport Nay Pyi Taw International Airport", MM_VOA)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
