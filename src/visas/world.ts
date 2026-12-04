@@ -86,6 +86,7 @@ const BF_SHORT = "https://www.visaburkina.bf/les-visas-dentree-au-burkina-faso-l
 const BF_CONTACT = "https://www.visaburkina.bf/contacts/";
 const BT_VISA = "https://www.bhutan.travel/visa";
 const BT_PRIVACY = "https://www.bhutan.travel/privacy";
+const TM_CONSULAR = "https://mfa.gov.tm/en/articles/57";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -682,6 +683,14 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("Sustainable Development Fee: US$100 a day per adult.", "可持续发展费：每位成人每天 100 美元。", "you will be required to pay the Sustainable Development Fee (SDF) of US$100 per day (per adult; concessionary rates apply for children)", BT_VISA),
       more("Reviewed within five working days.", "五个工作日内审核。", "Once submitted, it will be reviewed within five working days.", BT_VISA),
       more("The site is the Department of Tourism's.", "该网站由不丹旅游局运营。", "The Department of Tourism takes personal information security seriously", BT_PRIVACY)] }),
+  visit({ id: "tm-visa", country: "TM", short: "Visa from a mission or at Ashgabat airport (US$40 a month)", name: ["Turkmenistan visa", "土库曼斯坦签证"],
+    who: ["A foreign visitor to Turkmenistan; citizens of states with bilateral agreements may follow a different procedure.", "前往土库曼斯坦的外国访客；与土库曼斯坦有双边协定国家的公民可适用不同程序。"],
+    employer: ["Issued by a Turkmen mission or at Ashgabat international airport (US$50 more there), usually within 10 calendar days; a cost-recovery charge is added, and urgent issue costs double.", "由土库曼斯坦驻外使领馆或在阿什哈巴德国际机场签发（机场另收 50 美元），通常 10 个日历日内办结；另收成本补偿费，加急费用翻倍。"],
+    agency: ["Ministry of Foreign Affairs of Turkmenistan (consular service)", "土库曼斯坦外交部领事司"], url: TM_CONSULAR,
+    proof: { quote: "For registration and issuance of visas, the legislation of Turkmenistan provides for the following consular fees", read: TM_CONSULAR },
+    fee: { amount: 40, currency: "USD", note: B("Single entry up to one month (20 up to 10 days, 30 up to 20 days, then 30 a month); a cost-recovery charge is added.", "单次入境一个月以内（10 天内 20、20 天内 30，此后每月 30）；另收成本补偿费。"), proof: { quote: "up to 1 month - 40 USD", read: TM_CONSULAR } },
+    more: [more("US$50 more at Ashgabat airport.", "在阿什哈巴德机场签发另收 50 美元。", "For the issuance of visas at the international airport of Ashgabat, an additional charge is 50 US dollars.", TM_CONSULAR),
+      more("Within 10 calendar days.", "10 个日历日内办结。", "Consular actions are carried out within 10 calendar days from the moment the documents are received by the institution that performs them.", TM_CONSULAR)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

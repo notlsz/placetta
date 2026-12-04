@@ -22330,5 +22330,45 @@
   "found": true,
   "sha256": "67a7e5ed0dcafd82",
   "context": "ry rates apply for children). more information about the sdf can be found here. a non-refundable, one-off visa application fee of us$40 is also payable. you can apply online for a visa or permit by completing an application form, or"
+ },
+ {
+  "id": "visa:tm-visa",
+  "read": "https://mfa.gov.tm/en/articles/57",
+  "quote": "For registration and issuance of visas, the legislation of Turkmenistan provides for the following consular fees",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8eee82fb19ecf380",
+  "context": "form is filled in electronically. iii. tariffs of consular fees of turkmenistan for registration and issuance of visas, the legislation of turkmenistan provides for the following consular fees: 1) for single entry visas: - up to 10 days - 20 us dollars; - up to 20 days - "
+ },
+ {
+  "id": "visa:tm-visa:more1",
+  "read": "https://mfa.gov.tm/en/articles/57",
+  "quote": "For the issuance of visas at the international airport of Ashgabat, an additional charge is 50 US dollars.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8eee82fb19ecf380",
+  "context": "ngle up to 5 days - 20 us dollars; - double up to 5 days each time - 40 usd. 4) for the issuance of visas at the international airport of ashgabat, an additional charge is 50 us dollars. when issuing visas, a fee is also charged to reimburse the actual costs associa"
+ },
+ {
+  "id": "visa:tm-visa:more2",
+  "read": "https://mfa.gov.tm/en/articles/57",
+  "quote": "Consular actions are carried out within 10 calendar days from the moment the documents are received by the institution that performs them.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8eee82fb19ecf380",
+  "context": " place where visas are issued (regardless of the nationality of the applicant). consular actions are carried out within 10 calendar days from the moment the documents are received by the institution that performs them. for urgent consular activities within 3 working days, as well as for consular a"
+ },
+ {
+  "id": "visa:tm-visa:fee",
+  "read": "https://mfa.gov.tm/en/articles/57",
+  "quote": "up to 1 month - 40 USD",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8eee82fb19ecf380",
+  "context": "ingle entry visas: - up to 10 days - 20 us dollars; - up to 20 days - 30 usd; - up to 1 month - 40 usd; - for each subsequent month - 30 us dollars. 2) for multiple entry visas: - up"
  }
 ]
