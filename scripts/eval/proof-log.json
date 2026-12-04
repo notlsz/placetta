@@ -989,12 +989,13 @@
  },
  {
   "id": "fr-eori",
-  "read": "https://www.douane.gouv.fr/",
-  "quote": "Faire une demande d'immatriculation EORI Pour échanger des marchandises hors de l’UE",
+  "read": "https://www.douane.gouv.fr/fiche/le-numero-eori-economic-operator-registration-and-identification",
+  "quote": "La réglementation européenne prévoit l'attribution d'un numéro unique d'identifiant communautaire à utiliser par les opérateurs économiques à l'international.",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "e788169c634cd552",
+  "context": "i (economic operator registration and identification) mise à jour le 09/12/2025 la réglementation européenne prévoit l'attribution d'un numéro unique d'identifiant communautaire à utiliser par les opérateurs économiques à l'international. attention appelée: evolution vers l'eori unique/eori siren: - tout opérateur pe"
  },
  {
   "id": "fr-par-erp",
@@ -1209,20 +1210,22 @@
  {
   "id": "it-iva",
   "read": "https://www.impresainungiorno.gov.it/web/l-impresa-e-l-europa/setting-up-a-business",
-  "quote": "Agenzia delle Entrate (per i fini fiscali)",
+  "quote": "Agenzia delle Entrate (adempimenti fiscali)",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "4ca126bea8ecd230",
+  "context": "inistrativi verso: registro delle imprese (adempimenti costitutivi e societari) agenzia delle entrate (adempimenti fiscali) istituto nazionale assicurazione infortuni sul lavoro - inail (copertura assicu"
  },
  {
   "id": "it-inps",
   "read": "https://www.impresainungiorno.gov.it/web/l-impresa-e-l-europa/setting-up-a-business",
-  "quote": "Istituto Nazionale della Previdenza Sociale (per i fini previdenziali)",
+  "quote": "Istituto Nazionale della Previdenza Sociale - INPS (posizione previdenziale)",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "4ca126bea8ecd230",
+  "context": "ione infortuni sul lavoro - inail (copertura assicurativa contro gli infortuni) istituto nazionale della previdenza sociale - inps (posizione previdenziale). il sistema provvede a inoltrare automaticamente le singole istanze alle rispet"
  },
  {
   "id": "it-scia",
@@ -1332,11 +1335,12 @@
  {
   "id": "es-ss",
   "read": "https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1234",
-  "quote": "Applications for Contribution Account Codes, changes to details or end of active contributor status must be formalised by filling in the following forms:",
+  "quote": "Las comunicaciones de solicitud de Código de Cuenta de Cotización, variación de datos y baja de empresa, deberán formalizarse mediante los siguientes modelos:",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "1d6906fffcdf4fa3",
+  "context": "nscripción inscripción del empresario modelos de solicitud modelos de solicitud las comunicaciones de solicitud de código de cuenta de cotización, variación de datos y baja de empresa, deberán formalizarse mediante los siguientes modelos: régimen inscripción | c.c.c. principal solicitud c.c.c. secundarios o sucesivos"
  },
  {
   "id": "es-mad-dr",
@@ -1369,11 +1373,12 @@
  {
   "id": "nl-bv",
   "read": "https://business.gov.nl/starting-your-business/preparations/step-by-step-plan-how-to-start-a-business-in-the-netherlands/",
-  "quote": "Private limited companies and public limited companies have to register via a civil-law notary.",
+  "quote": "Private limited companies (BVs) and public limited companies (NVs) register at KVK through the civil-law notary that sets up the company.",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "0400518f88a851d5",
+  "context": "ately with the tax administration. registering with the chamber of commerce kvk private limited companies (bvs) and public limited companies (nvs) register at kvk through the civil-law notary that sets up the company. if you do business in the netherlands, but your company is not permanently esta"
  },
  {
   "id": "nl-kvk",
@@ -1398,11 +1403,12 @@
  {
   "id": "nl-loonheffing",
   "read": "https://business.gov.nl/starting-your-business/registering-your-business/registering-with-the-netherlands-tax-administration/",
-  "quote": "Before you can hire staff, you will first need to register as an employer for social security purposes with the Tax Administration.",
+  "quote": "You must register as an employer and withhold payroll taxes for employees working in the Netherlands",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "545815af455043db",
+  "context": "stop shop (oss) scheme via the netherlands. you employ staff in the netherlands you must register as an employer and withhold payroll taxes for employees working in the netherlands, even if you do not have a fixed establishment in the netherlands. what is the "
  },
  {
   "id": "nl-nvwa",
@@ -1884,11 +1890,12 @@
  {
   "id": "sa-balady",
   "read": "https://momah.gov.sa/en/e-services/issuing-commercial-license",
-  "quote": "allows users to commence commercial activities by issuing a Commercial License, along with a Safety Permit issued by the General Directorate of Civil Defense",
+  "quote": "start conducting business by obtaining a commercial activity license, together with a safety permit issued by the General Directorate of Civil Defense",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "66b2a55bf441db65",
+  "context": "egal an electronic service provided on the balady platform that allows users to start conducting business by obtaining a commercial activity license, together with a safety permit issued by the general directorate of civil defense, for all commercial activities approved by the ministry of municipalities and h"
  },
  {
   "id": "sa-zatca",
@@ -1913,11 +1920,12 @@
  {
   "id": "sa-civil-defense",
   "read": "https://momah.gov.sa/en/e-services/issuing-commercial-license",
-  "quote": "along with a Safety Permit issued by the General Directorate of Civil Defense for all commercial activities",
+  "quote": "together with a safety permit issued by the General Directorate of Civil Defense, for all commercial activities",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "66b2a55bf441db65",
+  "context": " users to start conducting business by obtaining a commercial activity license, together with a safety permit issued by the general directorate of civil defense, for all commercial activities approved by the ministry of municipalities and housing. the service is availabl"
  },
  {
   "id": "sa-sfda",
@@ -5454,11 +5462,12 @@
  {
   "id": "se-got-servering",
   "read": "https://goteborg.se/wps/portal/start/foretag-och-organisationer/tillstand-och-regler/salja-och-servera/serveringstillstand-for-alkohol/ansok-om-serveringstillstand-ny/serveringstillstand-for-restauranger-ny2",
-  "quote": "Om du ska servera alkohol på en restaurang, bar eller liknande behöver du ett serveringstillstånd som gäller tills vidare",
+  "quote": "Om du ska servera alkohol på en restaurang, bar eller annan affärsverksamhet behöver du ett serveringstillstånd som gäller tills vidare",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "639733b4bdbabd1d",
+  "context": "till allmänheten {} ansök om stadigvarande serveringstillstånd till allmänheten om du ska servera alkohol på en restaurang, bar eller annan affärsverksamhet behöver du ett serveringstillstånd som gäller tills vidare, ett så kallat stadigvarande serveringstillstånd till allmänheten. har du frågo"
  },
  {
   "id": "dk-moms",
@@ -5710,11 +5719,12 @@
  {
   "id": "ie-paye",
   "read": "https://www.revenue.ie/en/employing-people/becoming-an-employer-and-ongoing-obligations/registration-of-employers-for-paye-purposes/index.aspx",
-  "quote": "If you hire an employee, you must register as an employer.",
+  "quote": "As an employer, if you hire an employee, you must register as an employer with Revenue.",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "121d2ef1155f4a40",
+  "context": "ration numbers for the same employer change of ownership of a business overview as an employer, if you hire an employee, you must register as an employer with revenue. you must notify revenue of your name and address, and your intention to pay sta"
  },
  {
   "id": "ie-fsc",
@@ -6393,11 +6403,12 @@
  {
   "id": "jp-nta-establishment",
   "read": "https://www.nta.go.jp/english/Guidelines_pdf/01.pdf",
-  "quote": "I hereby give notification on the establishment of a new domestic corporation",
+  "quote": "you are required to submit the Notification of Corporation Establishment to the competent district director",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "ae04ecf0ed663b67",
+  "context": "n appended table 3 of the corporation tax act) which is a domestic corporation, you are required to submit the notification of corporation establishment to the competent district director having jurisdiction over the tax payment place within two months from the date "
  },
  {
   "id": "tyo-food-business-permit",
@@ -6732,11 +6743,12 @@
  {
   "id": "sa-building",
   "read": "https://momah.gov.sa/en/e-services/issuance-building-license",
-  "quote": "enables beneficiaries to commence construction work in compliance with applicable regulations, after fulfilling the requirements",
+  "quote": "enables beneficiaries to start construction works lawfully after the required engineering plans and documents have been completed and approved",
   "checked": "2026-12-03",
   "method": "curl",
-  "found": false,
-  "note": "sentence not on the fetched page"
+  "found": true,
+  "sha256": "4e0dfd0148e9af0d",
+  "context": "s construction works an electronic service provided on the balady platform that enables beneficiaries to start construction works lawfully after the required engineering plans and documents have been completed and approved by accredited engineering offices and relevant entities, without the need to vi"
  },
  {
   "id": "sa-health-certificate",

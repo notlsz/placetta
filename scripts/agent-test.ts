@@ -726,6 +726,14 @@ async function askOwner() {
   ok(!calls[1].ok && /ID number/.test(calls[1].out), "an SSN is never asked for");
   ok(!calls[2].ok && /fewer than two options/.test(calls[2].out), "a pick needs at least two options");
   ok(!calls[3].ok, "no questions is an error");
+
+  // a run that ends without words or asks: what the application still needs comes up as fields from the workspace,
+  // and the line points to them instead of listing them (src/askParse.ts asksFromApps, serverRun stateLine)
+  const ws2 = workspace({ apps: [app("a1", "needs", { checklist: [{ id: "c0", label: same("Lease"), state: "missing" }], fields: [{ id: "a", label: same("Business name"), value: "" }, { id: "b", label: same("Opening date"), value: "" }, { id: "s", label: same("Owner SSN"), value: "" }] })] });
+  const r2 = await agent({ ws: ws2, prompt: "Fill the health permit", script: [() => ask(["fill_fields", { app_id: "a1", values: {} }]), () => say(""), () => say(""), () => say("")] });
+  const asks2 = r2.reply?.asks as { label: string; kind: string; item?: string }[] | undefined;
+  eq(asks2?.map(q => `${q.label}:${q.kind}`), ["Business name:text", "Opening date:date", "Lease:file"], "no words: the empty lines and the missing document come up as fields, never the SSN line");
+  ok(/3 things from you, below/.test(r2.reply?.text.map(t => t.en).join(" ") ?? ""), "and the line points to them", r2.reply?.text);
 }
 
 async function writing() {

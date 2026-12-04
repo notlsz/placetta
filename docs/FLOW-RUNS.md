@@ -10,7 +10,8 @@ Two things run every night:
    (`npm run test:sectors`); sign-up itself in a real browser for those four places, typed into the first screen at
    375, 768 and 1280 in English and Chinese, on to Home and Licenses (`npm run test:abroad`, on the preview build:
    the whole app with its backend in the browser, so sign-in needs no real account and nothing reaches production); every licence in the library from the question to
-   the renewal date (`npm run test:agent`); every lesson's property; Home as people see it. A failure opens the issue
+   the renewal date (`npm run test:agent`); every lesson's property; Home as people see it; and, since 2026-12-03, the registry's own rules and the plans' accuracy
+   against the gold cases (`npm run test:registry`, `npm run test:accuracy`: both had gone red unseen, outside CI). A failure opens the issue
    "Nightly flow walk failing"; a pass closes it.
 2. **The fixing task** (a scheduled Claude task on this repository, nightly): it pulls main, runs the same walk and the
    proof re-read, fixes what stopped, adds the lesson and its test, and pushes only when every suite passes. It writes
@@ -37,7 +38,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   English section answered "404" on 2026-12-03, last seen 2026-12-01). Answering 404 since 2026-12-01 and last seen
   in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
   PDF, Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
-- `npm run test:accuracy`: the 6 red checks are fixed (2026-12-03) and 38 hold. It still exits 1 on 14 "below target" lines of the gold cases (the employer-registration and MoCRA lines read on a newer address than the case names; Paris's two EU deforestation facts missing), so it is not in CI yet. Clear those, then add it.
+- `npm run test:accuracy` meets every target (2026-12-03) and runs in the nightly walk with `test:registry`. It is still not in CI: it reads nothing from the web, so it can join the app job.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
 - Every country works; about 140 are not verified (docs/WORLD.md). Widening the walk now also means: take a country
@@ -73,6 +74,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-03, later (founder: "go on"): the ten foreign pages that had been reworded were read again and re-quoted
+  (France's EORI page moved off the customs home page; Italy, Spain, the Netherlands, Saudi Arabia, Gothenburg,
+  Ireland and Japan reworded a sentence). The read log has no sentence missing for the first time since 2026-12-01,
+  and `test:accuracy` meets every target (world recall back to 100%). `test:registry` and `test:accuracy` now run in
+  the nightly walk, so the next reworded page opens the issue instead of waiting to be found.
 - 2026-12-03 (founder: "check and ensure everything works so my sales can start selling"): the buyer's path walked
   on the live site (home, pricing, sign-in page: 200, no console error, no sideways scroll at 375 and 1280) and in the
   preview build at 375, 768 and 1280 (sign-up, plan, Home, the EIN approval card with its $149 line, Plans, Start,
