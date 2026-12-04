@@ -247,14 +247,21 @@ export function reportDay(iso: string | undefined, lang: ReportLang): string {
 }
 
 /** The report's words, shared with the screen: the summary sentence about money and renewals. */
-export function reportLede(r: Report): Bi[] {
-  const fee = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: r.fees.currency, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+/** The four numbers the report leads with, each drawn the same size, on screen and in the PDF. */
+export function reportFigures(r: Report): { value: string; label: Bi; tone?: Tone }[] {
   return [
-    r.fees.known || r.fees.open
-      ? B(`${fee(r.fees.known)} in agency fees still to pay${r.fees.open ? `, plus ${r.fees.open} the agency sets` : ""}.`, `尚需缴纳机构费用 ${fee(r.fees.known)}${r.fees.open ? `，另有 ${r.fees.open} 项由机构核定` : ""}。`)
-      : B("No agency fees left to pay.", "没有待缴的机构费用。"),
-    r.renewals.length ? B(`${r.renewals.length} renew${r.renewals.length === 1 ? "s" : ""} in the next 90 days.`, `未来 90 天有 ${r.renewals.length} 项续期。`) : B("Nothing renews in the next 90 days.", "未来 90 天没有续期。"),
+    { value: String(r.counts.approved), label: B("Approved", "已批准"), tone: "ok" },
+    { value: String(r.counts.moving), label: B("Filed", "已提交"), tone: "mv" },
+    { value: String(r.counts.toDo), label: B("To do", "待办"), tone: "td" },
+    { value: money(r.fees.known, r.fees.currency), label: B("Agency fees to pay", "待缴机构费用") },
   ];
+}
+/** What those four numbers don't say, in a sentence or two: the fees an agency hasn't set yet, and what renews. */
+export function reportLede(r: Report): Bi[] {
+  const out: Bi[] = [];
+  if (r.fees.open) out.push(B(`${r.fees.open} more fee${r.fees.open === 1 ? " is" : "s are"} set by the agency and ${r.fees.open === 1 ? "isn't" : "aren't"} in that total.`, `另有 ${r.fees.open} 项费用由机构核定，未计入上述金额。`));
+  out.push(r.renewals.length ? B(`${r.renewals.length} renew${r.renewals.length === 1 ? "s" : ""} in the next 90 days.`, `未来 90 天有 ${r.renewals.length} 项续期。`) : B("Nothing renews in the next 90 days.", "未来 90 天没有续期。"));
+  return out;
 }
 export const REPORT_NOTES: Bi[] = [
   B("Each license links the agency's own page. A quoted line is the agency's words, with the day Placetta read them. The spreadsheet has every field.", "每项执照都附机构官方页面链接。引用的文字为机构原文，并注明快哉核对的日期。表格版包含全部字段。"),
