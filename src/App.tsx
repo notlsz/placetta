@@ -56,6 +56,7 @@ import { Headquarters } from "./Headquarters";
 import { LegalReader } from "./Legal";
 import { UPDATED } from "./legal";
 import { daysFromNow, daysUntil, fmtDay, inDays, nowIso } from "./time";
+import { typedStart } from "./start";
 import { todos } from "./doNext";
 import { preflight } from "./smart";
 import type { RiskFlags } from "./risk";
@@ -770,6 +771,17 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     const app = connectAsk(q);
     if (app) { openIntegrations(go, app); say(lang === "zh" ? `已为您找到 ${app}。点“连接”即可。` : `Here's ${app}. Tap Connect.`); return; }
     if (cloud && plan === "none") { setPlans("start"); return; }
+    // "I want an H-1B", "renew my seller's permit": what a pick on Home does, done here with no model call
+    // (src/start.ts, typedStart). Anything with a question or a condition in it is Odelia's.
+    const started = typedStart(q, wsRef.current, daysFromNow(0));
+    if (started) {
+      setWs(() => started.ws); setDrawer({ id: started.apps[0], tab: "form", edit: true });
+      const zh = lang === "zh";
+      say(started.kind === "visa"
+        ? (zh ? `已填好 ${started.filled} 项，还有 ${started.open} 项${started.documents ? `和 ${started.documents} 份文件` : ""}需要您提供。按人在美国境外填写，如在境内请在表上更改。` : `${started.filled} lines filled. ${started.open} left for you${started.documents ? `, and ${started.documents} document${started.documents === 1 ? "" : "s"}` : ""}. Filled for someone outside the US; change it on the form if they are here.`)
+        : (zh ? "已准备续期，沿用上次的答案。请核对后批准。" : "Renewal prepared with last time's answers. Check what changed, then approve."));
+      return;
+    }
     if (busyRef.current) {
       // In an account she starts it now, beside the job she's on (up to three at once); otherwise it waits its turn.
       if (cloud && !api.PREVIEW && modelRef.current) { void alongsideRef.current(q); return; }

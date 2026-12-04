@@ -638,6 +638,28 @@ async function stores() {
   // the person confirms the move
   const moved = applyChange(moves[0].change!)(w);
   eq(moved.stores?.find(s => s.id === "st1")?.address, "4250 Barranca Pkwy, Irvine, CA", "confirming applies the move");
+  // 2026-12-04: a move outside the US. In production nine update_store calls were refused with "state must be a US
+  // state" (Buenos Aires, Lima, São Paulo, Santiago): a move could only name a US state, so the job could not be done
+  // and each refusal cost a model round.
+  const ab = await agent({
+    ws, prompt: "Move the Flushing store to Buenos Aires.",
+    script: [
+      () => ask(["update_store", { store_id: "st1", city: "Buenos Aires", state: "Buenos Aires" }], ["update_store", { store_id: "st1", country: "Argentina" }], ["update_store", { store_id: "st1", city: "Lima", country: "Narnia" }],
+        ["update_store", { store_id: "st1", address: "Av. Corrientes 1234", city: "Buenos Aires", country: "Argentina" }]),
+      () => say("I've asked you to confirm the move to Buenos Aires."),
+    ],
+  });
+  const au = callNamed(ab, "update_store");
+  ok(!au[0].ok && /pass country/.test(au[0].out), "a place that isn't a US state says how to move abroad: pass country", au[0].out);
+  ok(!au[1].ok && /city and country/.test(au[1].out), "a country without the city is an error that names what's missing", au[1].out);
+  ok(!au[2].ok && /isn't a country Placetta knows/.test(au[2].out), "an unknown country is refused by name", au[2].out);
+  const mvAb = ab.w.approvals.find(x => x.change?.op === "move_store" && x.change.city === "Buenos Aires");
+  ok(au[3].ok && !!mvAb && mvAb.change?.op === "move_store" && mvAb.change.country?.en === "Argentina" && mvAb.change.state === "", "a move abroad asks to confirm, with the country and no state", au[3].out);
+  eq(mvAb?.title.en, "Move Flushing to Buenos Aires, Argentina", "the confirmation names the city and the country");
+  const movedAb = applyChange(mvAb!.change!)(ab.w), stAb = movedAb.stores?.find(x => x.id === "st1");
+  eq(stAb?.address, "Av. Corrientes 1234, Buenos Aires, Argentina", "confirming moves the store abroad");
+  eq(stAb?.rules, [], "and the old city's local rules don't follow it");
+  ok(movedAb.locations.some(l => l.name.en === "Buenos Aires" && l.county.en === "Argentina"), "the new city joins the locations under its country");
   eq(moved.apps.find(a => a.id === "a1")?.status, "waiting", "the old city's permit is set aside");
   const ed = callNamed(r, "edit_deadline");
   eq([w.deadlines.find(d => d.id === "dl1")?.date, w.deadlines.find(d => d.id === "dl1")?.title.en], ["2027-02-15", "Opening day"], "edit_deadline changes date and title");
@@ -1032,11 +1054,14 @@ async function finishing() {
     script: [
       () => ask(["set_plan", { title: "File permit a1", steps: [{ title: "Fill it" }, { title: "Ask for approval" }, { title: "Tell the owner" }], done: ["Every line is filled"], application_ids: ["a1"] }]),
       () => ask(["request_filing_approval", { application_id: "a1" }]),
-      c => ask(["set_plan", { job_id: c.out("set_plan").job_id, title: "File permit a1", steps: [{ title: "Fill it", done: true }, { title: "Ask for approval", done: true }, { title: "Tell the owner", done: true }], status: "done" }]),
+      // 2026-12-04: the update leaves the title out, as two production runs did ("Missing title" cost each a round)
+      c => ask(["set_plan", { job_id: c.out("set_plan").job_id, steps: [{ title: "Fill it", done: true }, { title: "Ask for approval", done: true }, { title: "Tell the owner", done: true }], status: "done" }]),
       c => { ok(c.out("set_plan").filing_not_at_agency_yet === true, "set_plan says the filing isn't at the agency yet", c.out("set_plan")); return say("Done. It's filed."); },
     ],
   });
   const jr = (run1.w.jobs ?? [])[0];
+  ok(callNamed(run1, "set_plan").every(c => c.ok), "a plan update without its title is taken, not refused", callNamed(run1, "set_plan").map(c => c.out));
+  eq(jr?.title.en, "File permit a1", "and the job keeps the title it had");
   ok(jr && jr.status === "waiting" && jr.on === "you" && jr.done!.some(d => d.check?.proof && d.check.app === "a1") && !proven(jr), "the run ends with the job open, waiting on the approval, never done", jr);
   ok(/Not yet: The agency has the permit a1/.test(textOf(run1)), "the reply says what isn't done, whatever the model wrote", textOf(run1));
   const ap = run1.w.approvals.find(a => a.app === "a1" && a.kind === "file")!;

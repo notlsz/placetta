@@ -1004,7 +1004,18 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // A filing the agency takes only in person is the owner's own step (src/firstRun.ts whoFiles says so on the first
         // screen): she fills it, and no card goes up saying Placetta sends it. Found 2026-12-03 on the walk's first Hong
         // Kong account: the restaurant licence, applied for at FEHD, was put up as "Approve & file".
-        if ((a.official ? formById(a.official) : undefined)?.method === "in_person") {
+        // The same holds for a record the business keeps itself (method "none": nothing is filed, as Hong Kong's significant
+        // controllers register) and for cover bought from an insurer: whoFiles calls both "you" (found the same day, on
+        // the Hong Kong account with the full library).
+        const om = (a.official ? formById(a.official) : undefined)?.method;
+        if (om === "none" || om === "insurer") {
+          const next = om === "none" ? L("Kept by the business, not filed: tell Odelia once it is set up", "由企业自行备存，无须递交：备好后告诉 Odelia") : L("Bought from an insurer, not filed: tell Odelia once the policy is in place", "向保险公司购买，无须递交：保单生效后告诉 Odelia");
+          apply(w => setApp(a.id, { status: "needs", next })({ ...w, approvals: w.approvals.filter(x => !(x.app === a.id && x.kind === "file")) }));
+          made.apps.add(a.id); mark();
+          return { approval_requested: false, owners_step: om, why: om === "none" ? "Nothing is filed with an agency for this one: the business keeps it itself. Nothing is put up for approval and Placetta sends nothing." : "This is cover bought from an insurer, not a filing: nothing is put up for approval and Placetta sends nothing.",
+            do_next: "Tell the person what to set up and where (the agency's own page says how). When they say it is done, record that; never say Placetta filed it." };
+        }
+        if (om === "in_person") {
           apply(w => setApp(a.id, { status: "needs", next: L(`Filled in. You hand it in yourself at ${a.agency.en}; tell Odelia once you have`, `已填好。请您本人到${a.agency.zh}递交，递交后告诉 Odelia`) })({ ...w, approvals: w.approvals.filter(x => !(x.app === a.id && x.kind === "file")) }));
           made.apps.add(a.id); mark();
           return { approval_requested: false, in_person: true, why: `${a.agency.en} takes this one in person, so it is the owner's own step: nothing is put up for approval and Placetta sends nothing.`,
@@ -1399,7 +1410,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       description: "The plan for a job of three or more steps, and what finished looks like. The person watches it in Work; any agent that picks the job up works from it. Call it first with every step and the done list (the playbook's done_means when one fits, plus what this job needs), then again with the same job_id as each step finishes, the plan changes, or you're blocked (status waiting; waiting_on says what and from whom). When all steps are done, a separate checker verifies each done item against the workspace and sends back anything missing.",
       inputSchema: { type: "object" as const, properties: {
         job_id: { type: "string", description: "The job to update; leave out to start one" },
-        title: { type: "string", description: "Short, e.g. 'Map the Flushing store'" },
+        title: { type: "string", description: "Short, e.g. 'Map the Flushing store'. On an update you can leave it out: the job keeps its title" },
         steps: { type: "array", items: { type: "object", properties: { title: { type: "string" }, done: { type: "boolean" },
           proof: { type: "object", description: "When the workspace itself can prove the step, say how, and Placetta ticks it from the evidence instead of your say-so: documents arriving on an application's checklist, an approval put up, or an approval the person gave", properties: {
             application_id: { type: "string" }, checklist_ids: { type: "array", items: { type: "string" } }, approval_id: { type: "string", description: "Done once this approval is put up" }, approved_id: { type: "string", description: "Done once the person approves this" },
@@ -1409,9 +1420,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         application_ids: { type: "array", items: { type: "string" } },
         done: { type: "array", items: { type: "string" }, description: "What finished looks like: 2 to 8 items, each something the workspace or the reply can show. Required when starting a job." },
         playbook_id: { type: "string", description: "The skill this job follows, when one fits" },
-      }, required: ["title", "steps"] },
+      }, required: ["steps"] },
       execute(i: Record<string, unknown>) {
-        const title = str(i.title, 100);
+        // An update that leaves the title out keeps the job's own; a new job without one takes its first step's
+        // (2026-12-04: "Missing title" cost a round twice in production, on updates that had only changed a step).
+        let title = str(i.title, 100) || ((get().jobs ?? []).find(j => j.id === str(i.job_id))?.title?.en ?? "");
         // a step's proof is kept only when it names things that exist, so the evidence check can't be pointed at nothing
         const proofOf = (raw: unknown): StepCheck | undefined => {
           if (!raw || typeof raw !== "object") return undefined;
@@ -1433,7 +1446,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           if (said && !done && t) unproven.push(t);
           return { title: same(t), done, ...(check ? { check } : {}) };
         }).filter(x => x.title.en).slice(0, 15);
-        if (!title || !steps.length) throw new Error("title and at least one step are required");
+        if (!steps.length) throw new Error("at least one step is required");
+        if (!title) title = steps[0].title.en.slice(0, 100);
         const now = new Date().toISOString();
         const jobs = get().jobs ?? [];
         const id0 = str(i.job_id) || job.current;
@@ -1595,29 +1609,36 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     {
       name: "update_store",
       description: "Change a store. A new name or planned opening date changes right away. A new place (city and state, with the street address if known) asks the person to confirm first, then moves the store and sets its old local permits aside. Use for 'switch this store to another location'. It can't record inspections, logs or service dates: use add_deadline, remember or draft_document for those.",
-      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "Two-letter state code, with city" }, address: { type: "string", description: "Street address, with city and state" }, reason: { type: "string" } }, required: ["store_id"] },
+      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, reason: { type: "string" } }, required: ["store_id"] },
       execute(i) {
         const st = findStore(i.store_id);
         if (str(i.planned_open) && !isDate(str(i.planned_open))) throw new Error("planned_open must be a real date as YYYY-MM-DD");
         const planned = str(i.planned_open) || undefined;
         const city = cityName(str(i.city, 60)), state = stateCode(i.state);
-        // a new street address or state without the city used to be dropped while the tool said it had changed
-        if (!city && (str(i.address) || str(i.state))) throw new Error("To move a store, give the new city and state too (and the street address if known).");
+        // A move abroad (2026-12-04): nine calls in production were refused with "state must be a US state" for Buenos
+        // Aires, Lima, São Paulo and Santiago, because a move could only name a US state. It names the country now, the
+        // way add_store does.
+        const ctry = str(i.country, 60), land = ctry ? COUNTRIES.find(c => c.code === ctry.toUpperCase() || c.names.test(ctry)) : undefined;
+        if (ctry && !land && !/^(us|usa|united states)$/i.test(ctry)) throw new Error(`"${ctry}" isn't a country Placetta knows yet. Use its English name, e.g. 'China' or 'United Kingdom'.`);
+        const abroad = !!land && land.code !== "US";
+        // a new street address, state or country without the city used to be dropped while the tool said it had changed
+        if (!city && (str(i.address) || str(i.state) || ctry)) throw new Error("To move a store, give the new city and state too (and the street address if known); for a move outside the US, the new city and country.");
         if (!city) {
           if (!str(i.name) && !planned) throw new Error("Nothing to change: give a new name, planned_open, or a new city and state.");
           S("connecting", L(`Updating ${st.name[lang]}`, `更新${st.name[lang]}`));
           apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen } : x)) }));
           mark(); return { ok: true, changed_now: true };
         }
-        if (!state) throw new Error(`state must be a US state as a two-letter code, with the new city (got "${str(i.state, 40)}")`);
-        const to = [str(i.address, 120), city, state].filter(Boolean).join(", ");
+        if (!abroad && !state) throw new Error(`For a US move, state must be a two-letter code, with the new city (got "${str(i.state, 40)}"). For a move outside the US, pass country (its English name, e.g. 'Argentina') with the city and leave state out.`);
+        const place = abroad ? land!.en : state;
+        const to = [str(i.address, 120), city, place].filter(Boolean).join(", ");
         const twin = pendingChange(c => c.op === "move_store" && c.store === st.id);
         if (twin) { made.approvals.push(twin.id); mark(); return { confirmation_requested: true, approval_id: twin.id, note: "A move for this store is already waiting for the person to confirm." }; }
-        const change: Change = { op: "move_store", store: st.id, name: str(i.name, 80) || undefined, address: str(i.address, 120) || undefined, city, state, planned_open: planned };
+        const change: Change = { op: "move_store", store: st.id, name: str(i.name, 80) || undefined, address: str(i.address, 120) || undefined, city, state: abroad ? "" : state, ...(abroad ? { country: { en: land!.en, zh: land!.zh } } : {}), planned_open: planned };
         const id = freshId(get(), "ap-chg");
         S("composing", L(`Asking you to confirm moving ${st.name[lang]}`, `请您确认迁移${st.name[lang]}`));
         apply(w => audit("agent", L("Asked to confirm a change", "请求确认更改"), st.name, same(to))(addApproval({
-          id, kind: "change", change, title: L(`Move ${st.name.en} to ${city}, ${state}`, `将${st.name.zh}迁至${city}, ${state}`), action: B("Confirm the move", "确认迁移"),
+          id, kind: "change", change, title: L(`Move ${st.name.en} to ${city}, ${place}`, `将${st.name.zh}迁至${city}, ${abroad ? land!.zh : state}`), action: B("Confirm the move", "确认迁移"),
           does: [L(`Change the store's location from ${st.address} to ${to}`, `将门店地址从 ${st.address} 改为 ${to}`), L("Set aside the old city's local permits that aren't approved yet", "暂停旧城市尚未获批的地方许可"), L(`Map the permits ${city} needs`, `梳理${city}所需的许可`)],
           data: [{ id: "from", label: L("From", "原地址"), value: st.address }, { id: "to", label: L("To", "新地址"), value: to }, ...(str(i.reason) ? [{ id: "why", label: L("Why", "原因"), value: str(i.reason, 200) }] : [])],
         })(w)));
