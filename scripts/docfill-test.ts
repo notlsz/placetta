@@ -3,7 +3,7 @@
 // reported with why; the original bytes are never changed; formatting around a filled blank is kept.
 
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
-import { fillDocument, filledName, norm, spotsOf } from "../src/docFill";
+import { LOCKED_WHY, blindLabel, fillDocument, filledName, formOf, norm, numberedCopy, spotsOf } from "../src/docFill";
 import { xlsx } from "../src/xlsx";
 
 let n = 0, fails = 0;
@@ -116,6 +116,93 @@ const plain = (xml: string) => [...xml.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w
   const flat = await (async () => { const d = await PDFDocument.create(); d.addPage(); return d.save(); })();
   const fo = await fillDocument("scan.pdf", flat, [{ label: "Name", value: "x" }]);
   ok(fo.filled.length === 0 && /no boxes to type into/.test(fo.missing[0]?.why ?? ""), "a flat PDF is never typed over at a guessed spot: it is said", fo.missing);
+
+  console.log("\n# A PDF whose boxes say nothing (as on every IRS form), boxes that share a name, and a locked PDF");
+  // an SS-4 in miniature: the label printed on the page, the box named f1_1; Part I and Part II each with a "Name"
+  const irs = await PDFDocument.create();
+  const p1 = irs.addPage([612, 792]), p2 = irs.addPage([612, 792]);
+  const helv = await irs.embedFont((await import("pdf-lib")).StandardFonts.Helvetica);
+  p1.drawText("1 Legal name of entity", { x: 50, y: 730, size: 9, font: helv });
+  const iform = irs.getForm();
+  const legal = iform.createTextField("topmostSubform[0].Page1[0].f1_1[0]"); legal.addToPage(p1, { x: 50, y: 700, width: 400, height: 18 });
+  const llc = iform.createCheckBox("topmostSubform[0].Page1[0].c1_1[0]"); llc.addToPage(p1, { x: 50, y: 660, width: 10, height: 10 });
+  const n1 = iform.createTextField("Part1.Name"); n1.addToPage(p1, { x: 50, y: 600, width: 200, height: 18 });
+  const n2 = iform.createTextField("Part2.Name"); n2.addToPage(p2, { x: 50, y: 600, width: 200, height: 18 });
+  const irsBytes = await irs.save();
+  const is = await spotsOf("ss-4.pdf", irsBytes);
+  ok(blindLabel("f1_1") && blindLabel("c1_12") && blindLabel("p1-t4") && blindLabel("Check Box20") && blindLabel("Text3") && blindLabel("undefined_2") && blindLabel("12") && blindLabel("[3]") && blindLabel("Group2"),
+    "a form builder's codes and defaults read as saying nothing");
+  ok(!blindLabel("Legal name") && !blindLabel("Tenant name") && !blindLabel("Zip") && !blindLabel("DBA") && !blindLabel("EIN") && !blindLabel("Date3_af_date"), "a word a person reads does not", is);
+  eq(is.map(s => [s.label, s.where, s.page]), [["f1_1", "topmostSubform[0].Page1[0].f1_1[0]", 1], ["c1_1", "topmostSubform[0].Page1[0].c1_1[0]", 1], ["Name", "Part1.Name", 1], ["Name", "Part2.Name", 2]],
+    "each box is listed with its id and its page");
+  const nc = await numberedCopy(irsBytes, ["topmostSubform[0].Page1[0].f1_1[0]", "topmostSubform[0].Page1[0].c1_1[0]", "no.such.box", "Part2.Name"]);
+  eq(nc.numbered, [{ n: 1, where: "topmostSubform[0].Page1[0].f1_1[0]", page: 1 }, { n: 2, where: "topmostSubform[0].Page1[0].c1_1[0]", page: 1 }, { n: 3, where: "Part2.Name", page: 2 }],
+    "the copy for reading numbers each asked box in order, on its page, and skips one that isn't there");
+  const ncDoc = await PDFDocument.load(nc.bytes);
+  ok(ncDoc.getPages().every(pg => !pg.node.Annots()) && !ncDoc.catalog.get(PDFName.of("AcroForm")), "the boxes come off the copy, so nothing is drawn over the numbers");
+  const { decodePDFRawStream, PDFArray, PDFRawStream } = await import("pdf-lib");
+  // the words each page's content streams draw, decoded
+  const drawn = ncDoc.getPages().map(pg => {
+    const c = pg.node.get(PDFName.of("Contents")), refs = c instanceof PDFArray ? c.asArray() : [c];
+    return refs.map(r => { const st = ncDoc.context.lookup(r as never); return st instanceof PDFRawStream ? strFromU8(decodePDFRawStream(st).decode()) : ""; }).join("\n");
+  });
+  // the numbers as drawn ("1" is <31> in the font's encoding), each in red, and each box's outline stroked in red
+  ok(/<31> Tj/.test(drawn[0]) && /<32> Tj/.test(drawn[0]) && !/<33> Tj/.test(drawn[0]) && /<33> Tj/.test(drawn[1]) && /0\.86 0\.08 0\.08 RG[\s\S]*\bS\b/.test(drawn[0]) && /0\.86 0\.08 0\.08 rg/.test(drawn[1]),
+    "each box is outlined and its number written on its own page", drawn.map(d => d.slice(-300)));
+  eq(await PDFDocument.load(irsBytes).then(d => d.getForm().getFields().length), 4, "the original keeps its boxes");
+  const two = await fillDocument("ss-4.pdf", irsBytes, [{ label: "Name", value: "Wei Chen" }]);
+  ok(two.filled.length === 0 && /2 boxes go by that name \(on page 1, 2\)/.test(two.missing[0]?.why ?? ""), "a label two boxes share is never guessed between", two.missing);
+  const byId = await fillDocument("ss-4.pdf", irsBytes, [{ label: "Legal name of entity", box: "topmostSubform[0].Page1[0].f1_1[0]", value: "Moonleaf Tea LLC" }, { label: "Name", box: "Part2.Name", value: "Wei Chen" }, { label: "Is this an LLC? Yes", box: "topmostSubform[0].Page1[0].c1_1[0]", value: "yes" }, { label: "Trade name", box: "Part9.Nope", value: "x" }]);
+  const idBack = (await PDFDocument.load(byId.bytes)).getForm();
+  ok(idBack.getTextField("topmostSubform[0].Page1[0].f1_1[0]").getText() === "Moonleaf Tea LLC" && idBack.getTextField("Part2.Name").getText() === "Wei Chen" && idBack.getTextField("Part1.Name").getText() === undefined && idBack.getCheckBox("topmostSubform[0].Page1[0].c1_1[0]").isChecked(),
+    "by box id, each value lands in its box, whatever the label says");
+  ok(/no box with the id Part9\.Nope/.test(byId.missing.find(m => m.label === "Trade name")?.why ?? ""), "an id that isn't on the form is said, never matched by its label instead", byId.missing);
+  // locked: the trailer names an encryption dictionary, as a PDF its maker locked does
+  const locked = await PDFDocument.load(irsBytes);
+  locked.context.trailerInfo.Encrypt = locked.context.register(locked.context.obj({ Filter: "Standard", V: 2, R: 3, Length: 128, P: -44 }));
+  const lockedBytes = await locked.save({ useObjectStreams: false });
+  const lf = await formOf("locked.pdf", lockedBytes);
+  ok(lf.locked === true && lf.spots.length === 0, "a locked PDF is read as locked, not as a scan, and none of its scrambled names are listed", lf);
+  const lo = await fillDocument("locked.pdf", lockedBytes, [{ label: "Legal name", value: "x" }]);
+  ok(lo.filled.length === 0 && lo.missing[0]?.why === LOCKED_WHY && lo.bytes === lockedBytes, "and it is never written: the reason is said and the bytes come back as they were", lo.missing);
+  let lockedCopy = "";
+  try { await numberedCopy(lockedBytes, ["Part1.Name"]); } catch (e) { lockedCopy = (e as Error).message; }
+  ok(lockedCopy === "locked", "nor is a copy of it made for reading");
+
+  console.log("\n# The 101 agency forms kept in public/forms, as they really are");
+  // Dec 4: the tests above were forms this file builds, with boxes named for what they hold. The real ones aren't: a
+  // quarter of their boxes are named f1_1, Check Box20 or undefined (every box on an IRS form), names repeat, and
+  // some forms have hundreds of boxes. Every one is listed, numbered for reading, and filled by box id here.
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const dir = `${process.cwd()}/public/forms/`;   // npm runs this from the repo's root
+  const real = readdirSync(dir).filter(f => f.endsWith(".pdf")).sort();
+  let boxes = 0, blind = 0, fillable = 0, flatForms = 0;
+  const bad: string[] = [];
+  for (const f of real) {
+    const b = new Uint8Array(readFileSync(dir + f));
+    const { spots, locked } = await formOf(f, b);
+    if (locked) { bad.push(`${f}: read as locked`); continue; }
+    if (!spots.length) { flatForms++; continue; }
+    fillable++; boxes += spots.length;
+    const unnamed = spots.filter(s => blindLabel(s.label));
+    blind += unnamed.length;
+    if (spots.some(s => !s.where || !(s.page! >= 1))) bad.push(`${f}: a box without its id or page`);
+    if (new Set(spots.map(s => s.where)).size !== spots.length) bad.push(`${f}: two boxes share an id`);
+    if (unnamed.length) {
+      const copy = await numberedCopy(b, unnamed.slice(0, 150).map(s => s.where)).catch(e => { bad.push(`${f}: no numbered copy (${(e as Error).message})`); return null; });
+      if (copy && copy.numbered.length !== Math.min(150, unnamed.length)) bad.push(`${f}: numbered ${copy.numbered.length} of ${Math.min(150, unnamed.length)}`);
+    }
+    // three text boxes by id, each with one character (a box may hold just one), read back from the saved copy
+    const three = spots.filter(s => s.kind === "box").slice(0, 3);
+    if (three.length) {
+      const out = await fillDocument(f, b, three.map((s, k) => ({ label: s.label, box: s.where, value: String(k + 1) })));
+      const form2 = (await PDFDocument.load(out.bytes)).getForm();
+      const wrong = three.filter((s, k) => form2.getTextField(s.where).getText() !== String(k + 1));
+      if (out.filled.length !== three.length || wrong.length) bad.push(`${f}: filled ${out.filled.length} of ${three.length} by id (${out.missing.map(m => m.why).join("; ").slice(0, 120)})`);
+    }
+  }
+  console.log(`  ${real.length} forms: ${fillable} with boxes (${boxes} boxes, ${blind} named by code alone, ${Math.round(100 * blind / Math.max(1, boxes))}%), ${flatForms} flat`);
+  ok(real.length >= 100 && fillable >= 80 && !bad.length, "every real form lists each box with its own id and page, numbers its unnamed boxes for reading, and takes values by box id that read back", bad);
 
   console.log("\n# Everything else");
   let threw = "";

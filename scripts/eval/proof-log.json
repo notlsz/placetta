@@ -21910,5 +21910,25 @@
   "found": true,
   "sha256": "9a2ae80f4944433d",
   "context": "o physically visit a kingdom of eswatini mission or obtain the visa on arrival. with the evisa system, visitors can apply for their visa online and receive an electronic visa that they can use to enter the country. this will save time and reduce the hassle of obtaining a visa, making it easier"
+ },
+ {
+  "id": "visa:ls-evisa",
+  "read": "https://www.homeaffairs.gov.ls/do-i-need-a-visa/",
+  "quote": "Every citizen of a foreign country who wishes to visit the Kingdom of Lesotho on any visa category must first obtain a visa through the Lesotho e-visa system.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "55dc1ac217a88176",
+  "context": "ontacts us | gallery | faqs | search × do i need a visa? home do i need a visa? every citizen of a foreign country who wishes to visit the kingdom of lesotho on any visa category must first obtain a visa through the lesotho e-visa system. citizens of countries that have visa abolition agreements with lesotho and citi"
+ },
+ {
+  "id": "visa:ls-evisa:more1",
+  "read": "https://www.homeaffairs.gov.ls/do-i-need-a-visa/",
+  "quote": "Citizens of countries that have visa abolition agreements with Lesotho and citizens of some Commonwealth countries are exempt from this rule.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "55dc1ac217a88176",
+  "context": "n any visa category must first obtain a visa through the lesotho e-visa system. citizens of countries that have visa abolition agreements with lesotho and citizens of some commonwealth countries are exempt from this rule. cat_id'); ?> it is not available at the moment eservices passport checker e-vis"
  }
 ]
