@@ -2306,6 +2306,25 @@ session) and failed in CI with exit 127, command not found.
 **Rule.** A new test script is bundled the way the others are (`esbuild ... --bundle --platform=node`, then node), and
 the check before pushing is `grep -n '"test:' package.json` against what the new one calls.
 
+## 2026-12-04: three brand-wall logos from Wikimedia were out of date, and marks copied by eye were not copies
+
+**What happened.** Adding 16 brands to the Customers wall, the first files came from Wikimedia Commons. Set beside each
+brand's own site header, three were old: Clinique's had the rules above and below that the brand has dropped, e.l.f.'s
+carried the "eyes lips face" line, and Fenty Beauty's was a black box with "BY RIHANNA". Where a site kept its mark
+inside the page (Stanley, Estée Lauder, Fenty Beauty), the path data was read in the browser and written here by hand.
+All three copies differed from the page, seven characters in all, each an extra 0 after a two-place number; only a
+SHA-256 compare with the page's own copy showed it. Nothing shipped wrong.
+
+**Why.** A Commons file is a snapshot someone uploaded once, not the brand's current mark. Path data copied by eye is
+not copied.
+
+**Rules.**
+- A wall logo comes from the brand's own current site: its header file, or the mark inside the page. Commons only when
+  the brand's site has none we can reach, and then checked against what the brand shows today.
+- Vector data moved from a page by hand is checked against the page's own hash before it is used; a mismatch is found
+  and fixed, never shipped.
+
+
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 
 **What happened.** A walk of the public sample and the signed-in workspace (26 issues, Placetta QA, 2026-12-03 and 04)
