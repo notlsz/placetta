@@ -3,9 +3,10 @@ import { HomeNow } from "./HomeNow";
 import { odeliaNow, type Now } from "./now";
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ThinkingOrb } from "thinking-orbs";
-import { useApp, type PermitsTab, type View } from "./ctx";
-import type { Approval, Application, Deadline, Fact, FactGroup, Level, LicenseHit, Status } from "./model";
-import { daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, fmtMonth, fmtStamp, money, nowIso } from "./time";
+import { useApp, type PermitsTab, type Sending, type View } from "./ctx";
+import { baseName, extOf } from "./upload";
+import type { Approval, Application, Deadline, Doc, Fact, FactGroup, Level, LicenseHit, Status } from "./model";
+import { bytes, daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, fmtMonth, fmtStamp, money, nowIso } from "./time";
 import { ideas as ideasOf } from "./ideas";
 import { IdeasList } from "./Ideas";
 import { FileCard, Footer, I, Modal, Pill, StatusChip, feeText, feeTotal } from "./ui";
@@ -23,7 +24,7 @@ import type { Key } from "./i18n";
 import { AgentBot, TaskBot, Working } from "./Bot";
 import { taskVerb } from "./tasks";
 import { StoresStrip } from "./Stores";
-import { B, type Bi } from "./model";
+import { B, same, type Bi } from "./model";
 import { takeAutostart } from "./cloud/handoff";
 import { awayWait, nextRun } from "./jobs";
 import { ChiefRow, PlanCard } from "./Work";
@@ -979,25 +980,101 @@ function PermitTable({ rows: list, empty, who }: { rows: Application[]; empty: s
 /* -------------------------------- documents -------------------------------- */
 
 /** The Documents tab of Permits. */
+/** A file of the business's own, with its name open to change: tap the pencil, type a name in any language, Enter or
+ *  a tap elsewhere saves it, Escape leaves it (the way Drive and Dropbox rename). The extension stands outside the box,
+ *  so it can't be typed away. What Odelia prepared and what an agency sent keep their names. */
+function DocCard({ d }: { d: Doc }) {
+  const { lang, renameDoc } = useApp();
+  const zh = lang === "zh";
+  const [edit, setEdit] = useState(false);
+  const [v, setV] = useState("");
+  const [saving, setSaving] = useState(false);
+  const left = useRef(false);
+  const ext = extOf(d.name);
+  const save = async () => {
+    if (saving || left.current) return;
+    if (!v.trim() || v.trim() === baseName(d.name)) { setEdit(false); return; }
+    setSaving(true);
+    const ok = await renameDoc(d.id, v);
+    setSaving(false);
+    if (ok) setEdit(false);
+  };
+  return (
+    <FileCard d={d}
+      name={edit ? (
+        <form className="frename" onSubmit={e => { e.preventDefault(); void save(); }}>
+          <input autoFocus value={v} disabled={saving} maxLength={200} enterKeyHint="done" autoComplete="off" spellCheck={false}
+            aria-label={zh ? `重命名 ${d.name}` : `Rename ${d.name}`} onChange={e => setV(e.target.value)} onFocus={e => e.target.select()}
+            onBlur={() => void save()} onKeyDown={e => { if (e.key === "Escape") { left.current = true; setEdit(false); } }} />
+          {ext && <span aria-hidden="true">.{ext}</span>}
+        </form>
+      ) : undefined}
+      extra={<span className="fx">
+        {d.by === "you" && !edit && <button type="button" className="icbtn frn" aria-label={zh ? `重命名 ${d.name}` : `Rename ${d.name}`} title={zh ? "重命名" : "Rename"} onClick={() => { left.current = false; setV(baseName(d.name)); setEdit(true); }}><I.pencil /></button>}
+        <CommentsButton item={{ kind: "doc", id: d.id }} title={{ en: d.name, zh: d.name }} /><SignButton d={d} />
+      </span>} />
+  );
+}
+
+/** A file on its way to Documents, shown the moment it is picked; one that didn't get there says why, and stays until
+ *  it is sent again or put away. */
+function SendingCard({ s }: { s: Sending }) {
+  const { b, lang, retryUpload, dropUpload } = useApp();
+  const zh = lang === "zh", failed = s.state === "failed";
+  return (
+    <div className={"file has-extra up up-" + s.state} role={failed ? "alert" : "status"}>
+      <span className="ftile ft-pdf" aria-hidden="true">{(extOf(s.name) || "file").toUpperCase().slice(0, 4)}</span>
+      <span className="fmeta">
+        <b title={s.name}>{s.name}</b>
+        {failed ? <span className="up-why">{b(s.why ?? B("Couldn't upload it. Try again.", "上传失败，请重试。"))}</span>
+          : <span><em>{bytes(s.size)}</em><em>{s.state === "sent" ? (zh ? "已上传" : "Uploaded") : (zh ? "正在上传" : "Uploading")}</em></span>}
+        {!failed && <i className="up-bar" aria-hidden="true" />}
+      </span>
+      {failed && s.again !== false ? <button type="button" className="pill quiet sm" onClick={() => retryUpload(s.id)}>{zh ? "重试" : "Try again"}</button> : <span />}
+      {failed ? <button type="button" className="fdl" aria-label={zh ? `移除 ${s.name}` : `Remove ${s.name}`} onClick={() => dropUpload(s.id)}><I.x /></button> : <span />}
+    </div>
+  );
+}
+
 export function Documents() {
-  const { t, b, ws, upload, busy, ask, mode } = useApp();
+  const { t, b, ws, upload, busy, ask, mode, sending, lang } = useApp();
   const [f, setF] = useState<"all" | "you" | "agent" | "agency">("all");
+  const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const zh = lang === "zh";
   const docs = ws.docs.filter(d => f === "all" || d.by === f);
   const chips: { k: typeof f; l: Key }[] = [{ k: "all", l: "f_all" }, { k: "you", l: "f_you" }, { k: "agent", l: "f_agent" }, { k: "agency", l: "f_agency" }];
+  const add = (fs: File[]) => { if (fs.length) { setF(x => (x === "agent" || x === "agency" ? "all" : x)); upload("", "", fs); } };
+  // a screenshot or a file copied anywhere pastes straight in (never over a box someone is typing in)
+  useEffect(() => {
+    const on = (e: ClipboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el?.closest("input, textarea, [contenteditable]")) return;
+      const fs = Array.from(e.clipboardData?.files ?? []);
+      if (fs.length) { e.preventDefault(); add(fs); }
+    };
+    document.addEventListener("paste", on);
+    return () => document.removeEventListener("paste", on);
+  });
+  const going = f === "all" || f === "you" ? sending : [];
   return (
-    <div className="tabbed">
+    <div className={"tabbed docs-drop" + (over ? " over" : "")}
+      onDragOver={e => { if (Array.from(e.dataTransfer.types).includes("Files")) { e.preventDefault(); setOver(true); } }}
+      onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }}
+      onDrop={e => { e.preventDefault(); setOver(false); add(Array.from(e.dataTransfer.files)); }}>
       <div className="tab-bar">
         <div className="seg" role="group">
           {chips.map(c => <button key={c.k} type="button" aria-pressed={f === c.k} onClick={() => setF(c.k)}>{t(c.l)}<span>{c.k === "all" ? ws.docs.length : ws.docs.filter(d => d.by === c.k).length}</span></button>)}
         </div>
         <div className="tab-act">
           {mode !== "demo" && ws.docs.some(d => d.by !== "agent") && <Pill kind="quiet" disabled={busy} onClick={() => ask(b(B("Review my documents: list each license, permit and certificate with its number and expiry, and set up renewal reminders.", "审阅我的文件：列出每项执照、许可和证书的编号与到期日，并设置续期提醒。")))}>{b(B("Review with Placetta", "让快哉审阅"))}</Pill>}
-          <button type="button" className="pill ink" disabled={busy} onClick={() => input.current?.click()}><I.upload />{t("upload")}</button>
-          <input ref={input} type="file" multiple hidden onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; if (fs.length) upload("", "", fs); }} />
+          <button type="button" className="pill ink" onClick={() => input.current?.click()}><I.upload />{t("upload")}</button>
+          <input ref={input} type="file" multiple hidden onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; add(fs); }} />
         </div>
       </div>
-      {docs.length ? <div className="files grid">{docs.map(d => <FileCard key={d.id} d={d} extra={<><CommentsButton item={{ kind: "doc", id: d.id }} title={{ en: d.name, zh: d.name }} /><SignButton d={d} /></>} />)}</div> : <p className="quiet tab-empty">{t("empty")}</p>}
+      {docs.length + going.length ? <div className="files grid">{going.map(s => <SendingCard key={s.id} s={s} />)}{docs.map(d => <DocCard key={d.id} d={d} />)}</div>
+        : <p className="quiet tab-empty">{f === "all" || f === "you" ? (zh ? "还没有文件。点“上传”，或把文件拖到这里。任何语言的文件名都可以。" : "No files yet. Tap Upload, or drop files here. A file's name can be in any language.") : t("empty")}</p>}
+      {over && <p className="docs-over" aria-hidden="true">{zh ? "松开即可添加到文件" : "Drop to add to Documents"}</p>}
     </div>
   );
 }
@@ -1167,7 +1244,7 @@ function FactRow({ f }: { f: Fact }) {
             <button type="submit" className="pill ink sm">{t("save")}</button>
             <button type="button" className="pill quiet sm" onClick={() => setEdit(false)}>{t("cancel")}</button>
           </form>
-        ) : <span className="fact-v">{b(f.value)}</span>}
+        ) : <span className="fact-v">{/^ein$/i.test(f.label.en) ? b(f.value).replace(/\d(?=(?:\D*\d){4})/g, "•") : b(f.value)}</span>}
       </dd>
       <span className="fact-src">{f.locked ? <><I.lock />{t("alwaysOn")}</> : b(f.source)}</span>
       {!f.locked && !edit && <button type="button" className="icbtn" aria-label={t("edit") + " " + b(f.label)} onClick={() => { setV(b(f.value)); setEdit(true); }}><I.pencil /></button>}
@@ -1175,40 +1252,76 @@ function FactRow({ f }: { f: Fact }) {
   );
 }
 
-/** Update the facts by pasting instead of typing (Stripe Atlas and Mercury prefill): an email signature, the website or
- *  an EIN letter's text, read here (src/intakeParse.ts); each value found is a chip to tap, with the words it came from.
- *  A document goes to Documents instead, where Odelia reads it with its quotes. */
-/** Update the facts from anything pasted or dropped: an email, a government letter, a Google Doc's text, a PDF.
- *  It reads as soon as something lands (no button), shows each change as old to new with the words it came from, and
- *  one tap applies them all. Read in the browser (src/intakeParse.ts): nothing pasted here is sent anywhere. */
+/** Update the facts from anything pasted, dropped or chosen: an email, a government letter, a Google Doc's text, a
+ *  PDF, a photo. It reads as soon as something lands (no button), shows each change as old to new with the words it
+ *  came from, and one tap applies them all (Stripe Atlas and Mercury prefill the same way).
+ *
+ *  A file is read here, in the browser, and shows as its own name with what was found, never as a wall of its text.
+ *  What can't be read here (a scan, a photo) goes to Documents by itself and Odelia reads the facts from it; a file
+ *  that was read and changes nothing can be handed to her in one tap. Her answer shows on this page.
+ *  Lines are read by their labels in English and Chinese (src/intakeParse.ts), and any fact on this page is found by
+ *  its own name ("Hours: 10 to 9", "营业时间：10 点到 21 点"). */
 function FactImport() {
-  const { b, lang, ws, editFact, upload } = useApp();
+  const { b, lang, ws, editFact, upload, mode } = useApp();
   const zh = lang === "zh";
   const [text, setText] = useState("");
   const [note, setNote] = useState<Bi | null>(null);
   const [over, setOver] = useState(false);
+  const [reading, setReading] = useState<string | null>(null);
+  // the files read here: their names, their words, and the files themselves in case Odelia is asked to read them
+  const [read, setRead] = useState<{ names: string[]; text: string; files: File[] } | null>(null);
   const pick = useRef<HTMLInputElement>(null);
-  const got = useMemo(() => (text.trim() ? readPasted(text) : null), [text]);
-  const MAP: [keyof Read, RegExp][] = [["legal", /^legal name$/i], ["owner", /^owner$/i], ["address", /^(storefront|address|store address)$/i], ["ein", /^ein$/i], ["website", /^website$/i], ["phone", /^phone$/i]];
-  const offers = got ? MAP.map(([k, re]) => ({ k, f: ws.facts.find(x => re.test(x.label.en) && !x.locked), v: got[k] })).filter(o => o.f && o.v && b(o.f.value) !== o.v.value) : [];
+  const words = read ? read.text : text;
+  const got = useMemo(() => (words.trim() ? readPasted(words) : null), [words]);
+  const MAP: [keyof Read, RegExp][] = [["legal", /^legal name$/i], ["owner", /^owner$/i], ["address", /^(storefront|address|store address)$/i], ["ein", /^ein$/i], ["website", /^website$/i], ["phone", /^phone$/i], ["email", /^e-?mail$/i]];
+  const offers = useMemo(() => {
+    if (!got) return [];
+    const byKind = MAP.map(([k, re]) => ({ k: k as string, f: ws.facts.find(x => re.test(x.label.en) && !x.locked), v: got[k] }));
+    const taken = new Set(byKind.filter(o => o.f).map(o => o.f!.id));
+    // every other fact on the page, by its own name at the start of a line, in either language (not the rules for
+    // Placetta at the foot of the page: a document's "联系方式：138…" is a phone number, not how to reach the owner)
+    const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const byName = ws.facts.filter(f => !f.locked && f.group !== "rules" && !taken.has(f.id)).map(f => {
+      const m = new RegExp(`^\\s*(?:${esc(f.label.en)}|${esc(f.label.zh)})\\s*(?:[:：]\\s*|\\s{2,})(.{1,200})$`, "im").exec(words);
+      const value = m?.[1].replace(/\s+/g, " ").trim().replace(/[。；;]+$/, "");
+      return { k: f.id, f, v: value ? { value, quote: m![0].replace(/\s+/g, " ").trim().slice(0, 140) } : undefined };
+    });
+    return [...byKind, ...byName].filter(o => o.f && o.v && b(o.f.value) !== o.v.value);
+  }, [got, words, ws.facts, lang]);   // eslint-disable-line react-hooks/exhaustive-deps
   // a link to a Google Doc has no words in it: its text has to be pasted, since the doc is private to its owner
-  const docLink = /^\s*https?:\/\/docs\.google\.com\/\S+\s*$/.test(text);
+  const docLink = !read && /^\s*https?:\/\/docs\.google\.com\/\S+\s*$/.test(text);
+  const odelia = mode !== "demo";
   const files = async (fs: File[]) => {
+    if (!fs.length) return;
     let all = "";
-    const unread: File[] = [];
+    const here: File[] = [], unread: File[] = [];
     for (const f of fs) {
+      setReading(f.name);
       try {
-        if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) { const { pdfText } = await import("./forms/render"); const tx = await pdfText(new Uint8Array(await f.arrayBuffer())); if (tx.trim()) all += tx + "\n"; else unread.push(f); }
-        else if (/^text\//.test(f.type) || /\.(txt|eml|md|csv)$/i.test(f.name)) all += (await f.text()) + "\n";
+        if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) { const { pdfText } = await import("./forms/render"); const tx = await pdfText(new Uint8Array(await f.arrayBuffer())); if (tx.trim()) { all += tx + "\n"; here.push(f); } else unread.push(f); }
+        else if (/^text\//.test(f.type) || /\.(txt|eml|md|csv)$/i.test(f.name)) { const tx = await f.text(); if (tx.trim()) { all += tx + "\n"; here.push(f); } else unread.push(f); }
         else unread.push(f);
       } catch (e) { console.warn("Business facts: couldn't read", f.name, e); unread.push(f); }   // never silent: "a scan or a photo" once hid a reader that had failed
     }
-    if (all.trim()) setText(all.trim());
-    // A file with no words to read here (a scan, a photo) is never handed back: it goes to Documents itself, where
-    // Odelia reads it. Before 2026-12-03 the note told the person to go and add it there.
-    if (unread.length) upload("", "", unread);
-    setNote(unread.length ? B(unread.length > 1 ? `${unread.length} files had no words I could read here (scans or photos), so they are going to Documents, where Odelia reads them.` : "No words I could read in that file here (a scan or a photo), so it is going to Documents, where Odelia reads it.",
-      unread.length > 1 ? `有 ${unread.length} 个文件在这里读不出文字（扫描件或照片），已转存到“文件”，由 Odelia 读取。` : "这个文件在这里读不出文字（扫描件或照片），已转存到“文件”，由 Odelia 读取。") : null);
+    setReading(null);
+    setText("");
+    setRead(here.length ? { names: here.map(f => f.name), text: all.trim(), files: here } : null);
+    // A file with no words to read here (a scan, a photo) is never handed back: it goes to Documents itself, and
+    // Odelia reads the facts from it. Before 2026-12-03 the note told the person to go and add it there.
+    if (unread.length) upload("", "", unread, "facts");
+    const names = unread.map(f => f.name).join(zh ? "、" : ", ");
+    setNote(unread.length ? (odelia
+      ? B(`${names} had no words I could read here (a scan or a photo), so ${unread.length > 1 ? "they are" : "it is"} in Documents now and Odelia is reading ${unread.length > 1 ? "them" : "it"}. Each change shows here.`, `${names} 在这里读不出文字（扫描件或照片），已存入“文件”，Odelia 正在读取。每项改动都会显示在这里。`)
+      : B(`${names} had no words I could read here (a scan or a photo), so ${unread.length > 1 ? "they are" : "it is"} in Documents now, where Odelia reads ${unread.length > 1 ? "them" : "it"}.`, `${names} 在这里读不出文字（扫描件或照片），已存入“文件”，由 Odelia 读取。`)) : null);
+  };
+  // a file that was read here and changes nothing: one tap hands it to Odelia, who reads more than labels
+  const hand = () => {
+    if (!read) return;
+    const names = read.names.join(zh ? "、" : ", ");
+    upload("", "", read.files, "facts");
+    setRead(null);
+    setNote(odelia ? B(`${names} ${read.files.length > 1 ? "are" : "is"} in Documents now and Odelia is reading ${read.files.length > 1 ? "them" : "it"}. Each change shows here.`, `${names} 已存入“文件”，Odelia 正在读取。每项改动都会显示在这里。`)
+      : B(`${names} ${read.files.length > 1 ? "are" : "is"} in Documents now.`, `${names} 已存入“文件”。`));
   };
   // paste anywhere on the page, not only in the box
   useEffect(() => {
@@ -1218,30 +1331,40 @@ function FactImport() {
       const fs = Array.from(e.clipboardData?.files ?? []);
       if (fs.length) { e.preventDefault(); void files(fs); return; }
       const tx = e.clipboardData?.getData("text/plain") ?? "";
-      if (tx.trim()) { e.preventDefault(); setNote(null); setText(tx); }
+      if (tx.trim()) { e.preventDefault(); setNote(null); setRead(null); setText(tx); }
     };
     document.addEventListener("paste", on);
     return () => document.removeEventListener("paste", on);
-  }, []);
-  const apply = (o: (typeof offers)[number]) => editFact(o.f!.id, o.v!.value);
-  const applyAll = () => { const n = offers.length; offers.forEach(apply); setText(""); setNote(B(`Updated ${n} facts.`, `已更新 ${n} 项资料。`)); };
+  });
+  // a fact read from a file says which file, where the page shows each fact's source
+  const from = read ? same(read.names.join(", ").slice(0, 80)) : B("You pasted it", "您粘贴的");
+  const apply = (o: (typeof offers)[number]) => editFact(o.f!.id, o.v!.value, from);
+  const applyAll = () => { const n = offers.length; offers.forEach(apply); setText(""); setRead(null); setNote(B(`Updated ${n} facts.`, `已更新 ${n} 项资料。`)); };
   // an EIN is shown the way the page shows it everywhere else: its last four digits
-  const shown = (k: keyof Read, v: string) => (k === "ein" ? v.replace(/\d(?=(?:\D*\d){4})/g, "•") : v);
+  const shown = (k: string, v: string) => (k === "ein" ? v.replace(/\d(?=(?:\D*\d){4})/g, "•") : v);
   return (
     <div className={"fact-imp" + (over ? " over" : "")}
       onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
       onDrop={e => { e.preventDefault(); setOver(false); void files(Array.from(e.dataTransfer.files)); }}>
-      <textarea rows={2} value={text} onChange={e => { setNote(null); setText(e.target.value); }}
-        onPaste={e => { const fs = Array.from(e.clipboardData.files); if (fs.length) { e.preventDefault(); void files(fs); } }}
-        placeholder={zh ? "粘贴邮件、政府来函或 Google 文档的文字，或把 PDF 拖到这里" : "Paste an email, a government letter or a Google Doc's text, or drop a PDF here"} aria-label={zh ? "粘贴或拖入资料" : "Paste or drop anything"} />
-      <input ref={pick} type="file" hidden multiple accept="application/pdf,text/plain,.eml,.txt,image/*" onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; void files(fs); }} />
-      <div className="fact-imp-act">
+      {read ? (
+        <p className="fi-file"><I.form /><b title={read.names.join(", ")}>{read.names.join(zh ? "、" : ", ")}</b>
+          <button type="button" className="icbtn" aria-label={zh ? "移除" : "Remove"} onClick={() => { setRead(null); setNote(null); }}><I.x /></button></p>
+      ) : (
+        <textarea rows={2} value={text} onChange={e => { setNote(null); setText(e.target.value); }}
+          onPaste={e => { const fs = Array.from(e.clipboardData.files); if (fs.length) { e.preventDefault(); void files(fs); } }}
+          placeholder={zh ? "粘贴邮件、政府来函或 Google 文档的文字，或把 PDF、照片拖到这里" : "Paste an email, a government letter or a Google Doc's text, or drop a PDF or a photo here"} aria-label={zh ? "粘贴或拖入资料" : "Paste or drop anything"} />
+      )}
+      <input ref={pick} type="file" hidden multiple accept="application/pdf,text/plain,.eml,.txt,.csv,.md,image/*" onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; void files(fs); }} />
+      <div className="fact-imp-act" aria-live="polite">
         {offers.length > 1 && <button type="button" className="pill primary sm" onClick={applyAll}>{zh ? `更新这 ${offers.length} 项` : `Update all ${offers.length}`}</button>}
-        {!offers.length && <button type="button" className="lnk" onClick={() => pick.current?.click()}>{zh ? "选择文件" : "Choose a file"}</button>}
-        {docLink ? <small>{zh ? "这是一个链接，里面没有文字。请打开文档，全选并复制，再粘贴到这里。" : "That's a link, with no words in it. Open the doc, select all, copy, and paste its text here."}</small>
+        {!offers.length && !reading && !read && <button type="button" className="lnk" onClick={() => pick.current?.click()}>{zh ? "选择文件" : "Choose a file"}</button>}
+        {read && !offers.length && <button type="button" className="pill primary sm" onClick={hand}>{odelia ? (zh ? "让 Odelia 读取" : "Have Odelia read it") : (zh ? "存入文件" : "Keep it in Documents")}</button>}
+        {reading ? <small>{zh ? `正在读取 ${reading}` : `Reading ${reading}`}</small>
+          : docLink ? <small>{zh ? "这是一个链接，里面没有文字。请打开文档，全选并复制，再粘贴到这里。" : "That's a link, with no words in it. Open the doc, select all, copy, and paste its text here."}</small>
+          : read && !offers.length ? <small>{odelia ? (zh ? "已在这里读完，没有发现可更新的资料。Odelia 能读懂的不止是带标签的行。" : "Read here, and no line in it changes a fact. Odelia reads more than labeled lines.") : (zh ? "已在这里读完，没有发现可更新的资料。" : "Read here, and no line in it changes a fact.")}</small>
           : note ? <small>{b(note)}</small>
           : got && !offers.length ? <small>{zh ? "没有可更新的内容。" : "Nothing new to update."}</small>
-          : !got ? <small>{zh ? "在您的浏览器中读取，不会发送到任何地方。" : "Read in your browser. Nothing you paste is sent anywhere."}</small> : null}
+          : !got ? <small>{zh ? "文字和 PDF 在您的浏览器中读取，不会发送到任何地方。扫描件和照片会存入“文件”，由 Odelia 读取。" : "Words and PDFs are read in your browser and sent nowhere. A scan or a photo goes to Documents for Odelia to read."}</small> : null}
       </div>
       {offers.length > 0 && (
         <ul className="fact-chg" aria-label={zh ? "可更新的资料" : "What would change"}>

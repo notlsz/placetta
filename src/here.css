@@ -60,3 +60,32 @@
 }
 /* "Details" under her answer starts on the answer's own left edge, here and in the panel (it sat 6px left of the text) */
 .here-body .answer .t-foot, .panel .answer .t-foot { margin-left: 0; }
+
+/* What she needs from you, as fields under her answer (src/AskFields.tsx). One column: the question over its answer,
+   the way Stripe Atlas and Mercury ask; Yes and No and the picks are the same chips as onboarding; one ink button sends
+   them all. Hairlines, no boxes inside boxes, no dots. */
+.askf { display: grid; gap: 14px; margin: 14px 0 4px; }
+.askf-row { display: grid; gap: 6px; }
+.askf-l { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; font-size: 14px; font-weight: 540; color: var(--ink); }
+.askf-l small { font-weight: 400; font-size: 13px; color: var(--ink2); }
+.askf-row input:not([type="file"]) { box-sizing: border-box; width: 100%; height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--card); font: inherit; font-size: 15px; color: var(--ink); box-shadow: 0 0 0 1px var(--line); outline: none; }
+.askf-row input:not([type="file"]):focus { box-shadow: 0 0 0 1.5px var(--blue), 0 0 0 4px rgba(115, 153, 198, .2); }
+.askf-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.askf-pick .chip { height: 40px; }
+.askf-row .sbtn.line { justify-self: start; display: inline-flex; align-items: center; gap: 8px; height: 40px; }
+.askf-have { display: inline-flex; align-items: center; gap: 6px; height: 40px; font-size: 14px; color: var(--ink2); }
+.askf-have svg, .askf-note svg { color: var(--blue); }
+.askf-go { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.askf-go small { font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.askf-go .sbtn { height: 40px; }
+/* sent: what you answered, label and value on one line each */
+.askf.sent { gap: 6px; }
+.askf-row.done { display: flex; align-items: baseline; gap: 12px; font-size: 14px; }
+.askf-row.done .askf-l { flex: none; max-width: 50%; font-weight: 400; color: var(--ink2); }
+.askf-row.done .askf-v { min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+.askf-note { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 13px; color: var(--ink2); }
+@media (max-width: 640px) { .askf-row.done { display: grid; gap: 2px; } .askf-row.done .askf-l { max-width: none; } }
+/* one live line, not two: while her card shows on the page, the composer's own "working" strip steps aside */
+.dockbar:has(> .here) .dock-live { display: none; }
+/* a phone keeps the verb and the timer-free line short; the step names are one tap away */
+@media (max-width: 640px) { .here-now small { display: none; } }

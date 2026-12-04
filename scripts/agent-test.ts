@@ -660,7 +660,9 @@ async function fieldsAndDocs() {
     ws, files, prompt: "Prepare an EIN application, fix line 2, and review my documents.",
     json: (p) => /permit\.txt/.test(p)
       ? { document_type: "Food Service Establishment Permit", number: "FSE-2026-118", issuer: "NYC Health", holder: "Lucky Leaf Tea LLC", issued: "2026-07-01", expires: "2027-06-30",
-          quotes: { number: "Permit No. FSE-2026-118", issuer: "Issued by the NYC Health Commissioner", holder: "", expires: "Expiration Date: 2027-06-30" } }
+          quotes: { number: "Permit No. FSE-2026-118", issuer: "Issued by the NYC Health Commissioner", holder: "", expires: "Expiration Date: 2027-06-30" },
+          facts: [{ label: "Legal name", value: "Lucky Leaf Tea LLC", quote: "Permittee: Lucky Leaf Tea LLC" }, { label: "Phone", value: "(718) 555-0100", quote: "Call (718) 555-0100" },
+            { label: "Owner SSN", value: "123-45-6789", quote: "Permittee: Lucky Leaf Tea LLC" }, { label: "Owner", value: "", quote: "Permittee" }] }
       : { document_type: "Certificate of Insurance", number: "GL-99", expires: "2026-12-31", quotes: { expires: "2026-01-01 to 2026-12-31" } },
     script: [
       () => ask(["prepare_application", { official_form_id: "irs-ss4", fields: [{ label: "Legal name of entity", value: "Lucky Leaf Tea LLC" }] }], ["prepare_application", { official_form_id: "no-such-form" }], ["prepare_application", { name: "Sign permit" }]),
@@ -693,6 +695,37 @@ async function fieldsAndDocs() {
   eq(table.cite[0][3], "Permit No. FSE-2026-118", "each cell carries its quote");
   ok(w.deadlines.some(d => d.kind === "renewal" && d.date === "2027-06-30") && w.deadlines.some(d => d.kind === "renewal" && d.date === "2026-12-31"), "renewal reminders for both documents");
   eq(rev.renewal_reminders_added, 2, "two reminders reported");
+  eq(p.business_facts, [{ label: "Legal name", value: "Lucky Leaf Tea LLC", quote: "Permittee: Lucky Leaf Tea LLC" }], "what a document states about the business comes back with its words; one with words that aren't in it, a Social Security number and an empty one are dropped");
+  ok(!("facts" in p) && !("business_facts" in rev.reviewed.find(x => x.name === "insurance.txt")!) && /remember/.test(String((rev as { do_next?: string }).do_next)), "she is told to save the ones that differ, and a document that states none carries none");
+}
+
+/* ask_owner (Dec 3): what only the owner can give comes back as fields under the reply (src/AskFields.tsx), never as a
+   paragraph; an ID number is never asked for; a pick needs its options; an upload is tied to a real checklist item. */
+async function askOwner() {
+  console.log("\n# ask_owner: questions as fields under the reply");
+  const ws = workspace({ apps: [app("a1", "needs", { checklist: [{ id: "c0", label: same("Lease"), state: "missing" }], fields: [{ id: "a", label: same("Business name"), value: "" }] })] });
+  const r = await agent({
+    ws, prompt: "Fill the health permit",
+    script: [
+      () => ask(["ask_owner", { questions: [
+        { label: "LLC legal name", kind: "text", hint: "e.g. Lucky Leaf Tea LLC", app: "a1" },
+        { label: "Will you sell beer?", kind: "yesno" },
+        { label: "Seats", kind: "number" },
+        { label: "Opening date", kind: "date" },
+        { label: "Who runs the store?", kind: "choice", options: ["You", "A manager"] },
+        { label: "Lease", kind: "file", app: "a1", item: "c0" },
+      ] }], ["ask_owner", { questions: [{ label: "Responsible party SSN", kind: "text" }] }], ["ask_owner", { questions: [{ label: "Hours", kind: "choice", options: ["Day"] }] }], ["ask_owner", { questions: [] }]),
+      () => say("6 answers and the health permit goes up for your approval."),
+    ],
+  });
+  const calls = callNamed(r, "ask_owner");
+  ok(calls[0].ok, "ask_owner takes six questions of every kind");
+  const asks = r.reply?.asks as { label: string; kind: string; options?: string[]; app?: string; item?: string }[];
+  eq(asks?.map(q => q.kind), ["text", "yesno", "number", "date", "choice", "file"], "the reply carries each question as a field, in order");
+  ok(asks?.[5].app === "a1" && asks?.[5].item === "c0", "an upload goes to the application's own checklist item");
+  ok(!calls[1].ok && /ID number/.test(calls[1].out), "an SSN is never asked for");
+  ok(!calls[2].ok && /fewer than two options/.test(calls[2].out), "a pick needs at least two options");
+  ok(!calls[3].ok, "no questions is an error");
 }
 
 async function writing() {
@@ -3068,6 +3101,7 @@ await inspectionBookings();
 await planStaysTrue();
 await memoryAcrossSessions();
 await fieldsAndDocs();
+await askOwner();
 await writing();
 await pointOfSale();
 await placesAndCompany();
