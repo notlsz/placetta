@@ -22100,5 +22100,75 @@
   "found": true,
   "sha256": "bf951669a014a3a6",
   "context": "r a landing permit new → contact us have questions? reach out to us! contact us © immigration support services | ministry of home affairs ndma -->"
+ },
+ {
+  "id": "visa:td-evisa",
+  "read": "https://www.evisa.td/",
+  "quote": "Ce site permet à tout étranger non exempté de visa et désireux de visiter la République du Tchad de soumettre sa demande d’e-Visa en ligne.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9b5c68d36652b60a",
+  "context": "vitons à prendre le temps de bien les lire. 1. qui doit demander un e-visa? ​ ​ ce site permet à tout étranger non exempté de visa et désireux de visiter la république du tchad de soumettre sa demande d'e-visa en ligne. ​ 2. quand dois-je faire ma demande de e-visa? ​ ​ nous vous recommandons de fa"
+ },
+ {
+  "id": "visa:td-evisa:more1",
+  "read": "https://www.evisa.td/articles/8/nouvelles-tarifications-des-visas-en-republique-du-tchad",
+  "quote": "toutes les demandes de visa se font désormais exclusivement en ligne via plateforme officielle evisa.td",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "5144c69f17086c53",
+  "context": "pr/pm/mfbepci/mspi/2026 relatif aux catégories de visas et à leur tarification, toutes les demandes de visa se font désormais exclusivement en ligne via plateforme officielle evisa.td. la plateforme est pleinement opérationnelle et couvre toutes les catégories de"
+ },
+ {
+  "id": "visa:td-evisa:more2",
+  "read": "https://www.evisa.td/articles/8/nouvelles-tarifications-des-visas-en-republique-du-tchad",
+  "quote": "tout visa délivré en dehors de cette plateforme sera considéré comme invalide et ne permettra pas l'entrée sur le territoire national",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "5144c69f17086c53",
+  "context": "irement être soumise via la plateforme en ligne evisa.td. passé le 21 mai 2026: tout visa délivré en dehors de cette plateforme sera considéré comme invalide et ne permettra pas l'entrée sur le territoire national. les visas régulièrement délivrés avant cette date restent valables jusqu'à leu"
+ },
+ {
+  "id": "visa:td-evisa:more3",
+  "read": "https://www.evisa.td/",
+  "quote": "Non, il n’est pas possible de se faire rembourser.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9b5c68d36652b60a",
+  "context": "lire le formulaire avant de le soumettre. ​ ​ 4. puis-je me faire rembourser? ​ non, il n'est pas possible de se faire rembourser. nous vous conseillons d'être sûr des renseignements avant de finaliser. ​ 5. qu"
+ },
+ {
+  "id": "visa:td-evisa:more4",
+  "read": "https://www.evisa.td/legal-notice",
+  "quote": "Directeur de publication : Directeur de l’immigration.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "3549304006e11293",
+  "context": "e et de la diaspora à travers la direction de l'émigration et de l'immigration. directeur de publication: directeur de l'immigration. l'hébergement est assuré par le le ministère des affaires etrangères, de l'inté"
+ },
+ {
+  "id": "visa:td-visa-free",
+  "read": "https://www.evisa.td/",
+  "quote": "Si vous êtes un ressortissant d'un des pays figurant dans la liste ci-contre, vous êtes exempté de visa pour entrer en République du Tchad.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9b5c68d36652b60a",
+  "context": "vérifier votre visa plateforme officielle de demande de visa d'entrée au tchad. si vous êtes un ressortissant d'un des pays figurant dans la liste ci-contre, vous êtes exempté de visa pour entrer en république du tchad. les pays exemptés de visa: barbade bénin bermudes burkina faso cameroun congo c"
+ },
+ {
+  "id": "visa:td-visa-free:more1",
+  "read": "https://www.evisa.td/",
+  "quote": "Micronésie Niger Nigéria République centrafricaine",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "9b5c68d36652b60a",
+  "context": "ongo côte d'ivoire dominique gabon guinée-équatoriale îles cook mali mauritanie micronésie niger nigéria république centrafricaine rwanda saint-vincent-et-les-grenadines sénégal surinam tchad togo fermer"
  }
 ]

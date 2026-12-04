@@ -76,6 +76,10 @@ const DM_6 = ["AT", "BG", "CY", "CZ", "EE", "FI", "HU", "LV", "LT", "PL", "RO", 
 const DM_3 = ["AR", "BE", "CR", "DK", "FR", "DE", "GR", "IE", "IL", "IT", "JP", "LU", "MT", "MX", "NL", "NO", "CN", "PT", "KR", "ES", "SR", "SE", "GB", "VE"];
 const GY_VISITOR = "https://eservices.iss.gov.gy/visitor-visa";
 const GY_ISS = "https://eservices.iss.gov.gy/";
+const TD_EVISA = "https://www.evisa.td/";
+const TD_RATES = "https://www.evisa.td/articles/8/nouvelles-tarifications-des-visas-en-republique-du-tchad";
+const TD_LEGAL = "https://www.evisa.td/legal-notice";
+const TD_FREE = ["BB", "BJ", "BM", "BF", "CM", "CG", "CI", "DM", "GA", "GQ", "CK", "ML", "MR", "FM", "NE", "NG", "CF", "RW", "VC", "SN", "SR", "TG"];
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -619,6 +623,22 @@ export const WORLD_VISAS: VisaRoute[] = [
     proof: { quote: "Before filling out this application, gather and be prepared to upload a scanned version of the following documents to facilitate the smooth processing of your Visa Application", read: GY_VISITOR },
     more: [more("A letter requesting a visa on arrival is mandatory.", "须提交落地签证申请函。", "Letter requesting visa on arrival (mandatory)", GY_VISITOR),
       more("Run by the Ministry of Home Affairs.", "由内政部运营。", "© Immigration Support Services | Ministry of Home Affairs", GY_ISS)] }),
+  visit({ id: "td-evisa", country: "TD", short: "e-Visa (the only way to get a Chad visa)", name: ["Chad e-Visa", "乍得电子签证"],
+    who: ["Every foreigner not exempt from Chad's visa; since May 2026 every visa is applied for on this platform.", "所有不免签的外国人；自 2026 年 5 月起，所有签证均须通过该平台申请。"],
+    employer: ["Applied for online at least seven days before entry (no more than 90); the fee is not refundable, and a yellow fever certificate is checked on arrival. Visas issued outside the platform after 21 May 2026 are invalid.", "须在入境前至少 7 天（不超过 90 天）在线申请；费用不予退还，入境时查验黄热病疫苗证明。2026 年 5 月 21 日后在平台外签发的签证无效。"],
+    agency: ["Directorate of Emigration and Immigration, Chad", "乍得移民局"], url: TD_EVISA,
+    proof: { quote: "Ce site permet à tout étranger non exempté de visa et désireux de visiter la République du Tchad de soumettre sa demande d’e-Visa en ligne.", read: TD_EVISA },
+    more: [more("Every visa application is now online only.", "所有签证申请现仅限在线办理。", "toutes les demandes de visa se font désormais exclusivement en ligne via plateforme officielle evisa.td", TD_RATES),
+      more("Visas issued outside the platform are invalid.", "平台外签发的签证无效。", "tout visa délivré en dehors de cette plateforme sera considéré comme invalide et ne permettra pas l'entrée sur le territoire national", TD_RATES),
+      more("Not refundable.", "不予退还。", "Non, il n’est pas possible de se faire rembourser.", TD_EVISA),
+      more("Run by the Director of Immigration.", "由移民局局长主管。", "Directeur de publication : Directeur de l’immigration.", TD_LEGAL)] }),
+  visit({ id: "td-visa-free", country: "TD", short: "Visa-free (listed countries)", name: ["Visa-free entry to Chad", "免签入境乍得"],
+    who: ["Nationals of the countries on Chad's exempt list, mostly neighbours and West and Central African states, plus Barbados, Dominica, Suriname and a few Pacific states.", "乍得免签名单所列国家的公民，主要为邻国及西非、中非国家，另有巴巴多斯、多米尼克、苏里南及几个太平洋国家。"],
+    employer: ["Work or residence needs the matching visa or permit.", "工作或居留须办理相应签证或许可。"],
+    agency: ["Directorate of Emigration and Immigration, Chad", "乍得移民局"], url: TD_EVISA,
+    only: { nationals: [...TD_FREE], text: B("Nationals of the countries on Chad's visa-exempt list.", "乍得免签名单所列国家的公民。") },
+    proof: { quote: "Si vous êtes un ressortissant d'un des pays figurant dans la liste ci-contre, vous êtes exempté de visa pour entrer en République du Tchad.", read: TD_EVISA },
+    more: [more("The list includes Cameroon, Nigeria and Niger.", "名单包括喀麦隆、尼日利亚和尼日尔。", "Micronésie Niger Nigéria République centrafricaine", TD_EVISA)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
