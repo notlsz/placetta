@@ -179,7 +179,7 @@ const PLAIN_SMS_MAY = new Set([
   "address_rules", "inspection_guide", "appeal_options", "visa_options", "license_rules", "search_email", "read_email", "find_files", "get_income", "review_documents",
   "draft_message", "send_email", "draft_document",
   // pulls up a document, and fills the owner's own form as a new copy in Documents; nothing is sent (src/docFill.ts)
-  "find_documents", "fill_document", "draft_sheet",
+  "find_documents", "fill_document", "draft_sheet", "read_records",
   // plans new locations and puts up one card; the stores open only when an owner approves it in the app
   "replicate_store",
 ]);

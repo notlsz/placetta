@@ -102,6 +102,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   beside it (read by the model off a copy with the boxes numbered), values go in by box id, a label two boxes share is
   never guessed, a long form lists 150 at a time, and a locked PDF is said to be locked. `npm run test:docfill` runs
   every real form; `npm run test:agent` ("fill_document on PDF forms").
+- 2026-12-04, later (founder: "make each possible"): a PDF with no boxes (a print to PDF, a scan) is filled by writing
+  on the page: the model reads where each blank is off a copy with a grid of points drawn over it, each value is written
+  at its spot, and the filled copy goes back once to check each landed on its blank (one moved if not). Calendars,
+  payroll, vendor payments and bank lines exported as .ics, .csv or .xlsx are read and added up by code
+  (`read_records`, src/records.ts), account and Social Security numbers to their last four. The production probe fills
+  an IRS SS-4 on the live model every night (`fill-own-form`). Locked PDFs stay locked (LESSONS.md).
+  `npm run test:docfill`, `npm run test:records`, `npm run test:agent`.
 ### 2026-12-04: where Odelia's steps go, from 30 days of production runs
 
 Read from `agent_runs` (25 task runs, 13 watch runs): a task takes 3.25 model rounds on average, each about 5.5

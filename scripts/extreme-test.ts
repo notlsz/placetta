@@ -766,11 +766,13 @@ async function toolMatrix() {
   const { zipSync: zipW, strToU8: u8 } = await import("fflate");
   const leaseDocx = zipW({ "word/document.xml": u8(`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Tenant name: ________</w:t></w:r></w:p></w:body></w:document>`) });
   const files = new Map([["permit.txt", fileOf("permit.txt", "Food Service Establishment Permit. Permit No. FSE-1. Expiration Date: 2027-06-30")],
-    ["lease.docx", new File([leaseDocx as BlobPart], "lease.docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })]]);
+    ["lease.docx", new File([leaseDocx as BlobPart], "lease.docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })],
+    // a vendor payments export, for read_records (src/records.ts)
+    ["vendor-payments.csv", fileOf("vendor-payments.csv", "Date,Vendor,Amount\n2026-11-02,Sunrise Packaging,1200.50\n2026-11-20,Golden Dairy,860.00\n")]]);
   const ws = workspace({
     stores: [store("st1", "Flushing", "136-20 Roosevelt Ave, Flushing, NY 11354", ["a1"]), store("st2", "Houston", "5000 Westheimer Rd, Houston, TX 77056")],
     apps: [app("a1", "draft", { checklist: [{ id: "c0", label: same("Lease"), state: "missing" }] }), app("a-done", "draft", { fields: [{ id: "a", label: same("Business name"), value: "Lucky Leaf" }] })],
-    deadlines: [{ id: "dl1", date: "2027-01-10", kind: "due", title: same("Opening") }], docs: [doc("d1", "permit.txt"), { ...doc("d2", "lease.docx"), kind: "docx" as const }],
+    deadlines: [{ id: "dl1", date: "2027-01-10", kind: "due", title: same("Opening") }], docs: [doc("d1", "permit.txt"), { ...doc("d2", "lease.docx"), kind: "docx" as const }, { ...doc("d3", "vendor-payments.csv"), kind: "csv" as const }],
     memories: { u1: { settings: { searchChats: true, generate: true, sensitive: false }, files: [] } }, chats: { u1: [{ at: "2026-09-01T00:00:00Z", role: "you", text: "Our landlord is Mr. Zhou" }] },
     spend: { policy: { ...DEFAULT_POLICY, on: true, perPurchase: 1000 }, purchases: [] },
   });
@@ -817,6 +819,7 @@ async function toolMatrix() {
         ["review_documents", { documents: ["permit.txt"] }], bad("review_documents", { documents: ["ghost.pdf"] }),
         ["find_documents", { query: "lease" }], bad("find_documents", { kind: "exe" }),
         ["fill_document", { document: "lease.docx", fields: [{ label: "Tenant name", value: "Lucky Leaf" }] }], bad("fill_document", { document: "permit.txt" }),
+        ["read_records", { document: "vendor-payments.csv", words: "sunrise", from: "2026-11-01", to: "2026-11-30" }], bad("read_records", { document: "vendor-payments.csv", from: "November" }),
         ["draft_sheet", { title: "Vendors", columns: ["Vendor", "Amount"], rows: [["Sunrise", 1200]] }], bad("draft_sheet", { title: "Empty", columns: [], rows: [] }),
         ["address_rules", { official_form_id: "tx-205" }], bad("address_rules", { official_form_id: "ghost" }),
         ["inspection_guide", { store_id: "st1" }], bad("inspection_guide", { store_id: "ghost" }),

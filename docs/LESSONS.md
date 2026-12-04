@@ -2153,3 +2153,30 @@ The build packs a .ts table only when every value is plain and appears once.
 **Rules.**
 - A data table in .ts gives each row its own values (`structuredClone` a shared constant), so the build can pack it.
 - A table that grows run after run is checked with `npm run build:agent`: its last line names the files packed.
+
+## 2026-12-04: site updates stopped for a day: 68 pushes against an account's limit of 100
+
+**What happened.** Vercel answered "Deployment rate limited — retry in 24 hours" for main, and the site stopped
+taking updates. Every push to main is a Vercel deployment, including a push that only changes docs or tests, and the
+two sessions working on Placetta pushed 68 times in 24 hours. The Hobby plan's 100 deployments a day are for the whole
+account, so the founder's other projects on it count against the same 100.
+
+**Why.** The deploy was wired to the push, one for one, and nothing counted the pushes against the limit.
+
+**Rules.**
+- The site deploys in batches (`.github/workflows/deploy-site.yml`): after CI passes, only when something the site is
+  built from changed, at most once every 30 minutes. It turns on with one secret, a Vercel deploy hook saved as
+  `VERCEL_DEPLOY_HOOK`, and then `vercel.json`'s `git.deploymentEnabled.main` goes to false. Until then, push a
+  finished piece of work, not each commit.
+
+## 2026-12-04: a PDF its maker locked is not ours to unlock
+
+**What happened.** To fill a locked PDF (an owner password: it opens anywhere but says "no changes"), the plan was a
+library that opens it with the empty password and saves it unlocked. Installing it was refused, as taking off a
+protection someone else put on the file.
+
+**Why.** "Make each possible" read as "remove what stands in the way". A lock on a document is its maker's decision,
+not an obstacle in Placetta's code.
+
+**Rule.** A protection someone else put on a file is kept. A locked PDF is said to be locked and never written: Odelia
+gives the answers to type in by hand, or fills the agency's online form or an unlocked copy the agency offers.

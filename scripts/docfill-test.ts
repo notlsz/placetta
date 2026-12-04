@@ -3,7 +3,7 @@
 // reported with why; the original bytes are never changed; formatting around a filled blank is kept.
 
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
-import { LOCKED_WHY, blindLabel, fillDocument, filledName, formOf, norm, numberedCopy, spotsOf } from "../src/docFill";
+import { LOCKED_WHY, blindLabel, fillDocument, filledName, formOf, gridCopy, norm, numberedCopy, parseSpot, spotId, spotsOf } from "../src/docFill";
 import { xlsx } from "../src/xlsx";
 
 let n = 0, fails = 0;
@@ -169,6 +169,35 @@ const plain = (xml: string) => [...xml.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w
   try { await numberedCopy(lockedBytes, ["Part1.Name"]); } catch (e) { lockedCopy = (e as Error).message; }
   ok(lockedCopy === "locked", "nor is a copy of it made for reading");
 
+  console.log("\n# A PDF with no boxes (a print to PDF, a scan): written on the page at the spots read off a grid");
+  eq([spotId({ page: 2, x: 72.4, y: 180.6, w: 240 }), spotId({ page: 1, x: 300, y: 200, w: 8, check: true })], ["@2:72,181,240", "@1:300,200,8,x"], "a spot travels as an id: page, x, y from the top, width, and x for a check box");
+  eq([parseSpot("@2:72,181,240"), parseSpot("@1:300,200,8,x"), parseSpot("@1:a,2,3"), parseSpot("topmostSubform[0].f1_1[0]"), parseSpot("@1:-5,2,3")], [{ page: 2, x: 72, y: 181, w: 240 }, { page: 1, x: 300, y: 200, w: 8, check: true }, null, null, null], "and reads back; anything else is not a spot");
+  const flatDoc = await PDFDocument.create();
+  const fp1 = flatDoc.addPage([612, 792]), fp2 = flatDoc.addPage([612, 792]);
+  fp2.setRotation((await import("pdf-lib")).degrees(90));
+  fp1.drawText("Applicant name:", { x: 50, y: 692, size: 10, font: await flatDoc.embedFont((await import("pdf-lib")).StandardFonts.Helvetica) });
+  fp1.drawLine({ start: { x: 150, y: 690 }, end: { x: 350, y: 690 }, thickness: 0.5 });
+  const flatBytes = await flatDoc.save();
+  const gc = await gridCopy(flatBytes);
+  const gridDoc = await PDFDocument.load(gc.bytes);
+  const pageText = (d: typeof gridDoc, k: number) => { const c = d.getPages()[k].node.get(PDFName.of("Contents")); return (c instanceof PDFArray ? c.asArray() : [c]).map(r => { const st = d.context.lookup(r as never); return st instanceof PDFRawStream ? strFromU8(decodePDFRawStream(st).decode()) : ""; }).join("\n"); };
+  const g1 = pageText(gridDoc, 0);
+  ok(gc.turned.join() === "2" && (g1.match(/\bTj\b/g) ?? []).length > 60 && /0\.2 0\.45 0\.85 rg/.test(g1) && !/0\.2 0\.45 0\.85/.test(pageText(gridDoc, 1)), "the grid copy numbers every 36 points over each page, and leaves a page turned sideways out", gc.turned);
+  const fw = await fillDocument("landlord.pdf", flatBytes, [
+    { label: "Applicant name", box: "@1:150,102,200", value: "Moonleaf Tea LLC" },
+    { label: "Pets? Yes", box: "@1:300,200,8,x", value: "yes" }, { label: "Smoking? Yes", box: "@1:300,220,8,x", value: "no" },
+    { label: "Business type", box: "@1:400,300,30", value: "Limited liability company" }, { label: "Owner (Chinese)", box: "@1:150,320,200", value: "月叶茶" },
+    { label: "Page three line", box: "@3:100,100,100", value: "x" }, { label: "Turned page line", box: "@2:100,100,100", value: "x" }, { label: "Off the page", box: "@1:700,100,100", value: "x" },
+    { label: "Anything else", value: "y" },
+  ]);
+  const fwText = pageText(await PDFDocument.load(fw.bytes), 0);
+  const why2 = Object.fromEntries(fw.missing.map(m => [m.label, m.why]));
+  ok(/1 0 0 1 151 692 Tm/.test(fwText) && fw.filled.some(f => f.label === "Applicant name" && f.where === "@1:150,102,200"), "a value is written on its line: its left end at x, 2 points above the line at y", fwText.slice(-400));
+  ok(fw.filled.some(f => f.label === "Pets? Yes") && fw.filled.some(f => f.label === "Smoking? Yes") && (fwText.match(/<58> Tj/g) ?? []).length === 1, "a yes puts an X in its check box; a no leaves the box empty");
+  ok(/doesn't fit the space/.test(why2["Business type"] ?? "") && /no letters for this value/.test(why2["Owner (Chinese)"] ?? "") && /no page 3/.test(why2["Page three line"] ?? "") && /turned sideways/.test(why2["Turned page line"] ?? "") && /off the page/.test(why2["Off the page"] ?? "") && /list it again to find where to write/.test(why2["Anything else"] ?? ""),
+    "too long for its space, letters the font lacks, a page that isn't there, a page turned sideways, a spot off the page and a value with no spot are each said, with why", fw.missing);
+  eq(await PDFDocument.load(flatBytes).then(d => d.getPageCount()), 2, "the original is untouched");
+
   console.log("\n# The 101 agency forms kept in public/forms, as they really are");
   // Dec 4: the tests above were forms this file builds, with boxes named for what they hold. The real ones aren't: a
   // quarter of their boxes are named f1_1, Check Box20 or undefined (every box on an IRS form), names repeat, and
@@ -182,7 +211,14 @@ const plain = (xml: string) => [...xml.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w
     const b = new Uint8Array(readFileSync(dir + f));
     const { spots, locked } = await formOf(f, b);
     if (locked) { bad.push(`${f}: read as locked`); continue; }
-    if (!spots.length) { flatForms++; continue; }
+    if (!spots.length) {
+      // a flat form: its grid copy is made, and a value written at a spot on its first page lands there
+      flatForms++;
+      const g = await gridCopy(b).catch(e => { bad.push(`${f}: no grid copy (${(e as Error).message})`); return null; });
+      const w = await fillDocument(f, b, [{ label: "test", box: g?.turned.includes(1) ? "@2:72,72,200" : "@1:72,72,200", value: "7" }]);
+      if (w.filled.length !== 1) bad.push(`${f}: nothing written on the page (${w.missing.map(m => m.why).join("; ")})`);
+      continue;
+    }
     fillable++; boxes += spots.length;
     const unnamed = spots.filter(s => blindLabel(s.label));
     blind += unnamed.length;
@@ -202,7 +238,7 @@ const plain = (xml: string) => [...xml.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w
     }
   }
   console.log(`  ${real.length} forms: ${fillable} with boxes (${boxes} boxes, ${blind} named by code alone, ${Math.round(100 * blind / Math.max(1, boxes))}%), ${flatForms} flat`);
-  ok(real.length >= 100 && fillable >= 80 && !bad.length, "every real form lists each box with its own id and page, numbers its unnamed boxes for reading, and takes values by box id that read back", bad);
+  ok(real.length >= 100 && fillable >= 80 && flatForms >= 10 && !bad.length, "every real form lists each box with its own id and page, numbers its unnamed boxes for reading, and takes values by box id that read back; every flat one gets its grid copy and takes a value written on the page", bad);
 
   console.log("\n# Everything else");
   let threw = "";

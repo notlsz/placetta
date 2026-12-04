@@ -101,7 +101,7 @@ export type FormVersion = {
   why?: Bi;                            // what changed it: Odelia, your edit, your signup, a document, a business fact
 };
 
-export type DocKind = "pdf" | "xlsx" | "jpg" | "docx" | "csv" | "zip";
+export type DocKind = "pdf" | "xlsx" | "jpg" | "docx" | "csv" | "ics" | "zip";
 export type Doc = { id: string; name: string; kind: DocKind; size: number; by: Actor; at: string; app?: string; tag: Bi; path?: string };   // path: stored file in the account
 
 export type Deadline = { id: string; date: string; kind: "due" | "renewal" | "estimate" | "milestone"; title: Bi; agency?: Bi; app?: string; ask?: Bi; prompt?: Bi };

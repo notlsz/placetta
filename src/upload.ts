@@ -26,6 +26,8 @@ export const KINDS: Record<string, string> = {
   ppt: "application/vnd.ms-powerpoint", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   odt: "application/vnd.oasis.opendocument.text", ods: "application/vnd.oasis.opendocument.spreadsheet",
   txt: "text/plain", csv: "text/csv",
+  // a calendar export (.ics) is plain text, and kept as such: the bucket needs no new type for it (Dec 4)
+  ics: "text/plain",
 };
 const TAKEN = new Set(Object.values(KINDS));
 
