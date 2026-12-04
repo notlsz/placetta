@@ -54,6 +54,8 @@ const PA_TOURIST = "https://www.migracion.gob.pa/turistas/";
 const DO_VISAS = "https://servicios360.mirex.gob.do/visas/";
 const TL_TOURIST = "https://migracao.gov.tl/wp/tourist-visa/";
 const SS_EVISA = "https://evisa.gov.ss/";
+const BZ_WHO = "https://immigration.gov.bz/visa/visa-who-qualify/", BZ_FEES = "https://immigration.gov.bz/visa/visa-fees/";
+const CV_EASE = "https://www.ease.gov.cv/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -486,6 +488,22 @@ export const WORLD_VISAS: VisaRoute[] = [
     proof: { quote: "Create an account then fill the visa application form.", read: SS_EVISA },
     more: [more("Pay by card online.", "在线以银行卡付费。", "Pay for your visa application fees using a credit/debit card.", SS_EVISA),
       more("The e-visa comes within 72 hours.", "电子签证 72 小时内签发。", "Download your e-visa PDF from anywhere within 72 hours", SS_EVISA)] }),
+  visit({ id: "bz-entry-visa", country: "BZ", short: "Entry visa (single entry, 6 months)", name: ["Belize entry visa", "伯利兹入境签证"],
+    who: ["Nationals on the Immigration Department's visa list, China among them. Holders of a valid multiple-entry US, Schengen or Canadian visa, or US or Canadian permanent residence, are exempt for visits up to 30 days.", "伯利兹移民局签证名单所列国家的公民（含中国）。持有效美国、申根或加拿大多次入境签证，或美国、加拿大永久居留者，30 天以内的访问可免签。"],
+    employer: ["Single entry, valid six months; a stay past 30 days needs a Visitor's Permit extension. Fees are in Belize dollars: BZ$3,000 single entry for Chinese nationals, BZ$200 for most others.", "单次入境，有效期六个月；停留超过 30 天须办理访客许可延期。费用以伯利兹元计：中国公民单次 3,000 伯利兹元，其他大多数国家 200 伯利兹元。"],
+    agency: ["Immigration and Nationality Department, Belize", "伯利兹移民与国籍局"], url: BZ_WHO,
+    proof: { quote: "Chile NO 90 days China YES Colombia NO 30 days", read: BZ_WHO },
+    fee: { amount: 3000, currency: "BZD", note: B("For Chinese nationals, single entry; BZ$200 for most other nationals.", "中国公民单次入境；其他大多数国家为 200 伯利兹元。"), proof: { quote: "Nationals from the People’s Republic of China Single Entry $3,000.00", read: BZ_FEES } },
+    more: [more("Exempt for visits up to 30 days with a US, Schengen or Canadian multiple-entry visa or residence.", "持美国、申根或加拿大多次签证或居留者，30 天以内免签。", "Exemption for Belize Entry Visa for visits not exceeding 30 days.", BZ_WHO),
+      more("A valid multiple-entry Schengen visa counts.", "有效申根多次签证适用。", "If you hold a valid multiple entry Schengen visa", BZ_WHO),
+      more("Single entry, valid six months.", "单次入境，有效期六个月。", "Single entry visas are valid for 6 months.", BZ_FEES),
+      more("BZ$200 for most nationals.", "其他大多数国家 200 伯利兹元。", "All other Nationals Single Entry $200.00", BZ_FEES)] }),
+  visit({ id: "cv-ease", country: "CV", short: "EASE pre-registration, or an entry visa for listed countries", name: ["Cabo Verde entry: EASE pre-registration", "佛得角入境：EASE 预登记"],
+    who: ["Travellers pre-register online on EASE. Since 1 January 2026, nationals of the countries on the government's list need an entry visa from a Cabo Verde embassy before arrival, transit included.", "旅客须在 EASE 在线预登记。自 2026 年 1 月 1 日起，政府名单所列国家的公民须在抵达前（含过境）向佛得角使馆申请入境签证。"],
+    employer: ["For a short visit; arriving without the visa a listed nationality needs means refusal of entry, transit or stopover.", "适用于短期访问；名单所列国籍未持签证抵达将被拒绝入境、过境或中转。"],
+    agency: ["Government of Cabo Verde (EASE, the travellers' pre-registration)", "佛得角政府（EASE 旅客预登记）"], url: CV_EASE,
+    proof: { quote: "As of January 1, 2026, nationals of the following countries ( see list ) will be required to obtain an entry visa for the national territory and for transit or airport stopovers prior to their arrival in Cabo Verde", read: CV_EASE },
+    more: [more("Pre-registration is online.", "在线预登记。", "Travellers Pre-registration", CV_EASE)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

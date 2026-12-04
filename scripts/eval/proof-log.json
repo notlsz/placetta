@@ -21640,5 +21640,85 @@
   "found": true,
   "sha256": "616da5e24f876b01",
   "context": "ine pay for your visa application fees using a credit/debit card. get your visa download your e-visa pdf from anywhere within 72 hours fast-tracked entry a speedy entry process the new e-visa system guarantees fast"
+ },
+ {
+  "id": "visa:bz-entry-visa",
+  "read": "https://immigration.gov.bz/visa/visa-who-qualify/",
+  "quote": "Chile NO 90 days China YES Colombia NO 30 days",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8ab3cd34be2296e4",
+  "context": "anada no cape verde yes cayman islands no central african republic yes chad yes chile no 90 days china yes colombia no 30 days commonwealth of independent states yes comoros yes congo yes congo, the democra"
+ },
+ {
+  "id": "visa:bz-entry-visa:more1",
+  "read": "https://immigration.gov.bz/visa/visa-who-qualify/",
+  "quote": "Exemption for Belize Entry Visa for visits not exceeding 30 days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8ab3cd34be2296e4",
+  "context": "types how to apply visa fees visa forms do you need a visa to travel to belize? exemption for belize entry visa for visits not exceeding 30 days. if you hold a valid multiple entry visa or permanent residence card from the un"
+ },
+ {
+  "id": "visa:bz-entry-visa:more2",
+  "read": "https://immigration.gov.bz/visa/visa-who-qualify/",
+  "quote": "If you hold a valid multiple entry Schengen visa",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8ab3cd34be2296e4",
+  "context": "tiple entry visa or permanent residence card from the united states of america. if you hold a valid multiple entry schengen visa if you hold a valid multiple entry visa or permanent residence card from canada"
+ },
+ {
+  "id": "visa:bz-entry-visa:more3",
+  "read": "https://immigration.gov.bz/visa/visa-fees/",
+  "quote": "Single entry visas are valid for 6 months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "860e2499b99e8c13",
+  "context": "ons who hold a visitor visa issued by the united states. single entry visa fees single entry visas are valid for 6 months. nationality visa type fee nationals from the people's republic of china single "
+ },
+ {
+  "id": "visa:bz-entry-visa:more4",
+  "read": "https://immigration.gov.bz/visa/visa-fees/",
+  "quote": "All other Nationals Single Entry $200.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "860e2499b99e8c13",
+  "context": "nepal, thailand and burma bangladesh, pakistan & sri lanka single entry $750.00 all other nationals single entry $200.00 multiple entry visa fees multiple entry visas are valid for 12 months. you may "
+ },
+ {
+  "id": "visa:bz-entry-visa:fee",
+  "read": "https://immigration.gov.bz/visa/visa-fees/",
+  "quote": "Nationals from the People’s Republic of China Single Entry $3,000.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "860e2499b99e8c13",
+  "context": " visa fees single entry visas are valid for 6 months. nationality visa type fee nationals from the people's republic of china single entry $3,000.00 nationals from india, nepal, thailand and burma bangladesh, pakistan & sri lank"
+ },
+ {
+  "id": "visa:cv-ease",
+  "read": "https://www.ease.gov.cv/",
+  "quote": "As of January 1, 2026, nationals of the following countries ( see list ) will be required to obtain an entry visa for the national territory and for transit or airport stopovers prior to their arrival in Cabo Verde",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e53b6ca58b819f1d",
+  "context": "ra o efeito, contacte a embaixada de cabo verde mais próxima da sua residência. as of january 1, 2026, nationals of the following countries ( see list) will be required to obtain an entry visa for the national territory and for transit or airport stopovers prior to their arrival in cabo verde, under penalty of refusal of entry, transit, or stopover. for this purpose, ple"
+ },
+ {
+  "id": "visa:cv-ease:more1",
+  "read": "https://www.ease.gov.cv/",
+  "quote": "Travellers Pre-registration",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e53b6ca58b819f1d",
+  "context": "e efficace, automatique et sécurisé pour les voyageurs pré-registo de viajantes travellers pre-registration agências de viagens travel agencies do you have any questions regarding your re"
  }
 ]
