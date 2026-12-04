@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useApp } from "./ctx";
 import { B, type Bi } from "./bi";
-import { buildReport, LEVEL_WORDS, REPORT_NOTES, reportLede, reportName, reportSheets, STATE_WORDS, STATUS_SHORT, toneOf, type ReportLang, type ReportRow } from "./report";
+import { buildReport, LEVEL_WORDS, REPORT_NOTES, reportFigures, reportLede, reportName, reportSheets, STATE_WORDS, STATUS_SHORT, toneOf, type ReportLang, type ReportRow } from "./report";
 import { LANES } from "./runway";
 import { saveFile } from "./files";
 import { daysFromNow } from "./time";
@@ -93,8 +93,17 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
   };
   const byLevel = LEVELS.map(l => ({ l, rows: r.rows.filter(x => x.level === l && x.status !== "held") })).filter(g => g.rows.length);
   const held = r.rows.filter(x => x.status === "held");
+  // the four numbers a landlord or a lender looks for first, each the same size (src/report.ts)
+  const figs = reportFigures(r);
   const notes = [...REPORT_NOTES];
   if (r.unconfirmed > 0) notes.splice(1, 0, B(`${r.unconfirmed} of these aren't confirmed on an official page yet: each says who to ask.`, `其中 ${r.unconfirmed} 项尚未在官方页面核实，各行已注明应向谁确认。`));
+  // the two downloads: in the bar on a wide screen, at the thumb on a phone (the same two buttons, shown once)
+  const downloads = (
+    <>
+      <button type="button" className="pill quiet sm lr-dl" onClick={() => void sheet()} disabled={!!busy} aria-busy={busy === "xlsx"}><I.download />{busy === "xlsx" ? (zh ? "正在生成…" : "Preparing…") : (zh ? "下载表格" : "Spreadsheet")}</button>
+      <button type="button" className="pill ink sm lr-dl lr-pdf" onClick={() => void pdf()} disabled={!!busy} aria-busy={busy === "pdf"}><I.download />{busy === "pdf" ? (zh ? "正在生成…" : "Preparing…") : (zh ? "下载 PDF" : "Download PDF")}</button>
+    </>
+  );
   return createPortal(
     <div className="lr-root" role="dialog" aria-modal="true" aria-label={zh ? "许可报告" : "License report"} ref={box} tabIndex={-1}>
       <div className="lr-bar">
@@ -110,8 +119,7 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
             {LANGS.map(x => <button key={x.k} type="button" aria-pressed={lang === x.k} onClick={() => setLang(x.k)}>{x.l}</button>)}
           </div>
           <span className="lr-gap" />
-          <button type="button" className="pill quiet sm lr-dl" onClick={() => void sheet()} disabled={!!busy} aria-busy={busy === "xlsx"}><I.download />{busy === "xlsx" ? (zh ? "正在生成…" : "Preparing…") : (zh ? "下载表格" : "Spreadsheet")}</button>
-          <button type="button" className="pill ink sm lr-dl lr-pdf" onClick={() => void pdf()} disabled={!!busy} aria-busy={busy === "pdf"}><I.download />{busy === "pdf" ? (zh ? "正在生成…" : "Preparing…") : (zh ? "下载 PDF" : "Download PDF")}</button>
+          <span className="lr-acts">{downloads}</span>
           <button type="button" className="icbtn close" onClick={onClose} aria-label={zh ? "关闭" : "Close"}><I.x /></button>
         </div>
       </div>
@@ -127,17 +135,20 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
         </header>
 
         <section className="lr-sum" aria-label={zh ? "概要" : "Summary"}>
-          <p className="lr-big"><W lang={lang} x={B(`${r.counts.approved} of ${r.counts.total} approved.`, `${r.counts.total} 项中已批准 ${r.counts.approved} 项。`)} /></p>
-          <p className="lr-counts">
-            <span><i className="lr-dot ok" aria-hidden="true" /><W lang={lang} x={B(`${r.counts.approved} approved`, `已批准 ${r.counts.approved}`)} /></span>
-            <span><i className="lr-dot mv" aria-hidden="true" /><W lang={lang} x={B(`${r.counts.moving} filed`, `已提交 ${r.counts.moving}`)} /></span>
-            <span><i className="lr-dot td" aria-hidden="true" /><W lang={lang} x={B(`${r.counts.toDo} to do`, `待办 ${r.counts.toDo}`)} /></span>
-          </p>
+          <p className="lr-big"><W lang={lang} x={B(`${r.counts.approved} of ${r.counts.total} approved`, `${r.counts.total} 项中已批准 ${r.counts.approved} 项`)} /></p>
           {r.counts.total > 0 && (
-            <div className="lr-prog" aria-hidden="true">
+            <div className="lr-prog" role="img" aria-label={zh ? `${r.counts.total} 项中已批准 ${r.counts.approved} 项，已提交 ${r.counts.moving} 项，待办 ${r.counts.toDo} 项` : `${r.counts.approved} approved, ${r.counts.moving} filed and ${r.counts.toDo} to do, of ${r.counts.total}`}>
               {r.counts.approved > 0 && <i className="ok" style={{ flexGrow: r.counts.approved }} />}{r.counts.moving > 0 && <i className="mv" style={{ flexGrow: r.counts.moving }} />}{r.counts.toDo > 0 && <i className="td" style={{ flexGrow: r.counts.toDo }} />}
             </div>
           )}
+          <dl className="lr-figs">
+            {figs.map(f => (
+              <div key={f.label.en}>
+                <dd>{f.value}</dd>
+                <dt>{f.tone && <i className={"lr-sw " + f.tone} aria-hidden="true" />}<span><W lang={lang} x={f.label} /></span></dt>
+              </div>
+            ))}
+          </dl>
           <p className="lr-lede">{reportLede(r).map((x, i) => <span key={i}><W lang={lang} x={x} /> </span>)}</p>
         </section>
 
@@ -152,13 +163,16 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
         {held.length > 0 && (
           <section className="lr-lv">
             <h2><W lang={lang} x={B("On file", "已持有")} /><span>{held.length}</span></h2>
-            <div className="lr-held">
+            <div className="lr-list">
               {held.map(x => (
-                <div key={x.id} className="lr-hrow">
-                  <b><W lang={lang} x={x.name} /></b>
-                  <span><W lang={lang} x={x.agency} /></span>
-                  <span>{x.expires ? <><W lang={lang} x={B("Expires", "到期")} /> {day(x.expires, lang)}</> : <W lang={lang} x={B("No expiry on record", "无到期记录")} />}</span>
-                </div>
+                <article key={x.id} className="lr-row">
+                  <div className="lr-main">
+                    <h3><W lang={lang} x={x.name} /></h3>
+                    <p className="lr-sub"><W lang={lang} x={x.agency} /></p>
+                  </div>
+                  <span className="lr-chip ok"><W lang={lang} x={STATUS_SHORT.held} /></span>
+                  <span className="lr-fee">{x.expires ? <><W lang={lang} x={B("Expires", "到期")} /> {day(x.expires, lang)}</> : <W lang={lang} x={B("No expiry on record", "无到期记录")} />}</span>
+                </article>
               ))}
             </div>
           </section>
@@ -166,31 +180,28 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
 
         <section className="lr-lv lr-rw">
           <h2><W lang={lang} x={B("Renewals in the next 90 days", "未来 90 天的续期")} /><span>{r.renewals.length}</span></h2>
-          {r.renewals.length === 0 ? <p className="lr-none"><W lang={lang} x={B("Nothing renews in the next 90 days.", "未来 90 天没有需要续期的项目。")} /></p> : <div className="lr-lanes">{LANES.map(ln => {
-            const items = r.renewals.filter(x => x.lane === ln.lane);
-            if (!items.length) return null;
-            return (
-              <div key={String(ln.lane)} className={"lr-lane ln-" + ln.lane}>
-                <h3><W lang={lang} x={ln.label} /></h3>
-                {items.map(x => (
-                  <div key={x.id} className="lr-rwi">
-                    <span className="lr-rwd">{day(x.date, lang)}</span>
-                    <div>
-                      <b><W lang={lang} x={x.name} /></b>
-                      {(x.holder || x.agency) && <small>{x.holder && <W lang={lang} x={x.holder} />}{x.holder && x.agency ? ", " : ""}{x.agency && <W lang={lang} x={x.agency} />}</small>}
-                      <p><W lang={lang} x={x.next} /></p>
-                    </div>
+          {r.renewals.length === 0 ? <p className="lr-none"><W lang={lang} x={B("Nothing renews in the next 90 days.", "未来 90 天没有需要续期的项目。")} /></p> : (
+            <div className="lr-list">
+              {LANES.flatMap(ln => r.renewals.filter(x => x.lane === ln.lane).map(x => (
+                <article key={x.id} className="lr-row">
+                  <div className="lr-main">
+                    <h3><W lang={lang} x={x.name} /></h3>
+                    {(x.holder || x.agency) && <p className="lr-sub">{x.holder && <W lang={lang} x={x.holder} />}{x.holder && x.agency ? ", " : ""}{x.agency && <W lang={lang} x={x.agency} />}</p>}
+                    <p className="lr-note"><W lang={lang} x={x.next} /></p>
                   </div>
-                ))}
-              </div>
-            );
-          })}</div>}
+                  <span className={"lr-chip " + (ln.lane === "lapsed" || ln.lane === 30 ? "need" : "td")}><W lang={lang} x={ln.label} /></span>
+                  <span className="lr-fee lr-date">{day(x.date, lang)}</span>
+                </article>
+              )))}
+            </div>
+          )}
         </section>
 
         <footer className="lr-foot">
           {notes.map((n, i) => <p key={i}><W lang={lang} x={n} /></p>)}
         </footer>
       </article>
+      <div className="lr-dock">{downloads}</div>
     </div>,
     document.body,
   );
@@ -213,8 +224,8 @@ function Row({ x, lang }: { x: ReportRow; lang: ReportLang }) {
         <p className="lr-sub">{src ? <a className="lr-a" href={src} target="_blank" rel="noopener noreferrer">{agency}</a> : agency}</p>
         {note && <p className={"lr-note" + (warn ? " warn" : "")}><W lang={lang} x={note} /></p>}
       </div>
+      <span className={"lr-chip " + toneOf(x.status)} title={STATE_WORDS[x.status].en}><W lang={lang} x={STATUS_SHORT[x.status]} /></span>
       <span className="lr-fee"><W lang={lang} x={x.fee} /></span>
-      <span className="lr-st" title={STATE_WORDS[x.status].en}><i className={"lr-dot " + toneOf(x.status)} aria-hidden="true" /><span><W lang={lang} x={STATUS_SHORT[x.status]} /></span></span>
     </article>
   );
 }
