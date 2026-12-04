@@ -134,7 +134,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 122 countries
+## Short visits verified: 123 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -186,6 +186,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Somalia (2026-12-04, overnight loop) | E-Visa / ETAS for every foreign national since 1 September 2025, at etas.gov.so (that portal refuses this reader, so it isn't a portal form; no fee on the agency's pages) | immigration.gov.so |
 | Nauru (2026-12-04, overnight loop) | Visa by email request to Nauru Immigration (form, passport scan, employer's letter); the passport is held on arrival for processing; media visas AUD 8,000 non-refundable. The page names an officer's personal mailbox, which Placetta leaves out | nauru.gov.nr |
 | Tonga (2026-12-04, overnight loop) | Visa from an embassy or consulate (several days), on arrival for some nationalities, exempt for Australia, New Zealand, the UK and most Pacific Island nations; the full list sits on a ministry page that isn't linked from here | gov.to |
+| Republic of the Congo (2026-12-04, overnight loop) | Most travellers need a tourist or business visa from an embassy or consulate (passport, photo, invitation letter, lodging); yellow fever vaccination recommended. No exemption list or fee on the page. Micronesia's immigration link goes to its port authority (ppa.fm), not a visa page | diplomatie.gouv.cg |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not

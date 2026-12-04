@@ -22490,5 +22490,45 @@
   "found": true,
   "sha256": "e663e0756ee95cce",
   "context": "ng documents, depending on the purpose of the visit (tourism, business, study). the visa process usually takes several days, so early application is advised. visa on arrival: some visitors can obtain a visa on arrival at tonga's main por"
+ },
+ {
+  "id": "visa:cg-visa",
+  "read": "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo",
+  "quote": "La plupart des voyageurs ont besoin d'un visa pour entrer en République du Congo.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b4c32073be955a4d",
+  "context": "rench english accueil étrangers étrangers voyageant en république du congo visa la plupart des voyageurs ont besoin d'un visa pour entrer en république du congo. vous pouvez demander un visa touristique ou un visa d'affaires auprès de l'amba"
+ },
+ {
+  "id": "visa:cg-visa:more1",
+  "read": "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo",
+  "quote": "Vous pouvez demander un visa touristique ou un visa d'affaires auprès de l'ambassade ou du consulat congolais le plus proche.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b4c32073be955a4d",
+  "context": " plupart des voyageurs ont besoin d'un visa pour entrer en république du congo. vous pouvez demander un visa touristique ou un visa d'affaires auprès de l'ambassade ou du consulat congolais le plus proche. les documents nécessaires pour la demande de visa incluent généralement un pass"
+ },
+ {
+  "id": "visa:cg-visa:more2",
+  "read": "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo",
+  "quote": "Les documents nécessaires pour la demande de visa incluent généralement un passeport valide, une photo d'identité, une lettre d'invitation et une preuve de réservation d'hôtel ou de logement.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b4c32073be955a4d",
+  "context": " visa d'affaires auprès de l'ambassade ou du consulat congolais le plus proche. les documents nécessaires pour la demande de visa incluent généralement un passeport valide, une photo d'identité, une lettre d'invitation et une preuve de réservation d'hôtel ou de logement. vaccinations il est recommandé de se faire vacciner contre la fièvre jaune et d"
+ },
+ {
+  "id": "visa:cg-visa:more3",
+  "read": "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo",
+  "quote": "Il est recommandé de se faire vacciner contre la fièvre jaune et de se munir d'un carnet de vaccination avant de voyager en République du Congo.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b4c32073be955a4d",
+  "context": " d'invitation et une preuve de réservation d'hôtel ou de logement. vaccinations il est recommandé de se faire vacciner contre la fièvre jaune et de se munir d'un carnet de vaccination avant de voyager en république du congo. d'autres vaccins peuvent également être recommandés en fonction de votre itinér"
  }
 ]

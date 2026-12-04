@@ -91,6 +91,7 @@ const SO_ETAS = "https://www.immigration.gov.so/news/somalia-launches-e-visa-eta
 const SO_SERVICES = "https://www.immigration.gov.so/services";
 const NR_VISA = "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx";
 const TO_MFA = "https://www.gov.to/ministry-of-foreign-affairs/";
+const CG_VISA = "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -719,6 +720,14 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("Visa on arrival for some nationalities.", "部分国籍可办理落地签。", "Some visitors can obtain a visa on arrival at Tonga’s main ports of entry. However, eligibility for this service depends on the visitor’s nationality and the duration of their stay.", TO_MFA),
       more("Exempt: Australia, New Zealand, the UK and most Pacific Island nations.", "免签：澳大利亚、新西兰、英国及大多数太平洋岛国。", "These include countries such as Australia, New Zealand, United Kingdom, and most Pacific Island nations.", TO_MFA),
       more("Allow several days.", "需预留数日。", "The visa process usually takes several days, so early application is advised.", TO_MFA)] }),
+  visit({ id: "cg-visa", country: "CG", short: "Tourist or business visa from an embassy", name: ["Republic of the Congo visa", "刚果（布）签证"],
+    who: ["Most travellers to the Republic of the Congo (Brazzaville).", "前往刚果共和国（布拉柴维尔）的大多数旅客。"],
+    employer: ["Applied for at the nearest Congolese embassy or consulate, usually with a valid passport, a photo, an invitation letter and a hotel or lodging booking; a yellow fever vaccination is recommended.", "向最近的刚果使领馆申请，通常需有效护照、照片、邀请函及酒店或住宿预订；建议接种黄热病疫苗。"],
+    agency: ["Ministry of Foreign Affairs, Republic of the Congo", "刚果共和国外交部"], url: CG_VISA,
+    proof: { quote: "La plupart des voyageurs ont besoin d'un visa pour entrer en République du Congo.", read: CG_VISA },
+    more: [more("Apply at the nearest embassy or consulate.", "向最近的使领馆申请。", "Vous pouvez demander un visa touristique ou un visa d'affaires auprès de l'ambassade ou du consulat congolais le plus proche.", CG_VISA),
+      more("Documents.", "所需文件。", "Les documents nécessaires pour la demande de visa incluent généralement un passeport valide, une photo d'identité, une lettre d'invitation et une preuve de réservation d'hôtel ou de logement.", CG_VISA),
+      more("Yellow fever vaccination recommended.", "建议接种黄热病疫苗。", "Il est recommandé de se faire vacciner contre la fièvre jaune et de se munir d'un carnet de vaccination avant de voyager en République du Congo.", CG_VISA)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
