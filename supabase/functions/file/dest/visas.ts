@@ -114,4 +114,7 @@ export const VISA_DEST: Record<string, Dest> = {
   // Chad's e-Visa, run and hosted by its foreign ministry's immigration directorate (legal notice); the only way to a visa since May 2026
   "visa-td-evisa": { ...base, portal: "www.evisa.td", portalUrl: "https://www.evisa.td/", account: "individual",
     source: "https://www.evisa.td/legal-notice" },
+  // Moldova's foreign ministry e-Visa: no account (an application is resumed by file number and email), a CAPTCHA on its forms
+  "visa-md-evisa": { ...base, captcha: true, portal: "www.evisa.gov.md", portalUrl: "https://www.evisa.gov.md/", noLogin: true,
+    source: "https://www.evisa.gov.md/" },
 };

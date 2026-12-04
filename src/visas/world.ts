@@ -80,6 +80,8 @@ const TD_EVISA = "https://www.evisa.td/";
 const TD_RATES = "https://www.evisa.td/articles/8/nouvelles-tarifications-des-visas-en-republique-du-tchad";
 const TD_LEGAL = "https://www.evisa.td/legal-notice";
 const TD_FREE = ["BB", "BJ", "BM", "BF", "CM", "CG", "CI", "DM", "GA", "GQ", "CK", "ML", "MR", "FM", "NE", "NG", "CF", "RW", "VC", "SN", "SR", "TG"];
+const MD_VISA = "https://mfa.gov.md/ro/content/regimul-de-vize";
+const MD_EVISA = "https://www.evisa.gov.md/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -639,6 +641,25 @@ export const WORLD_VISAS: VisaRoute[] = [
     only: { nationals: [...TD_FREE], text: B("Nationals of the countries on Chad's visa-exempt list.", "乍得免签名单所列国家的公民。") },
     proof: { quote: "Si vous êtes un ressortissant d'un des pays figurant dans la liste ci-contre, vous êtes exempté de visa pour entrer en République du Tchad.", read: TD_EVISA },
     more: [more("The list includes Cameroon, Nigeria and Niger.", "名单包括喀麦隆、尼日利亚和尼日尔。", "Micronésie Niger Nigéria République centrafricaine", TD_EVISA)] }),
+  visit({ id: "md-evisa", country: "MD", short: "e-Visa from the foreign ministry", name: ["Moldova e-Visa", "摩尔多瓦电子签证"],
+    who: ["Nationals of the countries on Moldova's visa list, China among them, who don't hold one of the visas or residence permits that exempt them.", "摩尔多瓦签证名单所列国家（含中国）的公民，且未持有可免签的签证或居留许可。"],
+    employer: ["Applied for online with the Ministry of Foreign Affairs; some nationalities also need an invitation from the General Inspectorate for Migration.", "通过外交部在线申请；部分国家的公民还需移民总局签发的邀请函。"],
+    agency: ["Ministry of Foreign Affairs of the Republic of Moldova", "摩尔多瓦外交部"], url: MD_EVISA,
+    proof: { quote: "Republica Populară Chineză2", read: MD_VISA },
+    more: [more("The e-Visa portal is the foreign ministry's own.", "电子签证门户由外交部运营。", "MINISTERUL AFACERILOR EXTERNE AL REPUBLICII MOLDOVA", MD_EVISA)] }),
+  visit({ id: "md-cn-with-schengen", cn: true, country: "MD", short: "Visa-free with a Schengen, UK, US or Canada visa", name: ["Moldova visa-free with an EU, Schengen, UK, US or Canada visa", "持欧盟、申根、英国、美国或加拿大签证免签入境摩尔多瓦"],
+    who: ["Chinese citizens holding a valid visa (not a transit visa) or residence permit from an EU or Schengen state, the UK, the US or Canada.", "持有欧盟或申根国家、英国、美国或加拿大有效签证（过境签证除外）或居留许可的中国公民。"],
+    employer: ["Visa-free while that visa or permit stays valid; otherwise the e-Visa.", "在该签证或许可有效期内免签；否则须办理电子签证。"],
+    agency: ["Ministry of Foreign Affairs of the Republic of Moldova", "摩尔多瓦外交部"], url: MD_VISA,
+    proof: { quote: "2 Cu excepția titularilor de permis de ședere sau de viză valabilă (exceptând viza de tranzit), eliberate de unul dintre statele membre ale Uniunii Europene sau de unul dintre statele părți ale Acordului Schengen, de Regatul Unit al Marii Britanii și Irlandei de Nord, Statele Unite ale Americii, Canada, care pot călători în Republica Moldova pe perioada valabilității acestora.", read: MD_VISA },
+    more: [more("China carries that footnote on Moldova's visa list.", "中国在摩尔多瓦签证名单上带有该注释。", "Republica Populară Chineză2", MD_VISA)] }),
+  visit({ id: "md-hk-mo-visa-free", country: "MD", short: "Visa-free (Hong Kong and Macao passports)", name: ["Visa-free entry to Moldova for Hong Kong and Macao passports", "香港、澳门特区护照免签入境摩尔多瓦"],
+    who: ["Holders of a Hong Kong SAR or Macao SAR passport.", "香港特区或澳门特区护照持有人。"],
+    employer: ["Other Hong Kong or Macao travel documents don't qualify.", "其他香港或澳门旅行证件不适用。"],
+    agency: ["Ministry of Foreign Affairs of the Republic of Moldova", "摩尔多瓦外交部"], url: MD_VISA,
+    only: { nationals: ["HK", "MO"], text: B("Hong Kong SAR and Macao SAR passport holders.", "香港特区和澳门特区护照持有人。") },
+    proof: { quote: "Scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al Regiunii administrative speciale Hong Kong", read: MD_VISA },
+    more: [more("Macao too.", "澳门同样适用。", "Scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al Regiunii administrative speciale Macao", MD_VISA)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
