@@ -12,6 +12,7 @@
      node scripts/fit-check.mjs --url http://localhost:4920/app/ --signin --out /tmp/fit-out-cloud
 
    Options: --widths 375,414,768,1024,1280  --height 800  --only <name substring>  --shots-all (screenshot every state)
+            --touch (widths under 1024 as touch screens, as a phone opens them)
             --scrollbars (show classic scrollbars, which headless Chromium hides)
    Playwright: set PLAYWRIGHT to its index.mjs if `import("playwright")` can't find it.
 
@@ -57,6 +58,10 @@ const flag = k => args.includes("--" + k);
 const URL_ = opt("url", "http://localhost:4920/app/").replace(/\/?$/, "/");
 const ALIGN = flag("align");
 const OUT = opt("out", ALIGN ? "align-out" : "fit-out");
+/* --touch: phone and tablet widths (under 1024) as touch screens, the way a phone opens them: (pointer: coarse) holds,
+   so the rules made for a thumb (src/fine.css, the 44px tap layer and rows) are the ones measured. */
+const TOUCH = flag("touch");
+const touchAt = W => TOUCH && W < 1024 ? { hasTouch: true, isMobile: true } : {};
 const WIDTHS = opt("widths", ALIGN ? "375,414,768,1280,1440" : "375,414,768,1024,1280").split(",").map(Number);
 const HEIGHT = Number(opt("height", "800"));
 const ONLY = opt("only", "");
@@ -489,7 +494,11 @@ function align(INDENT_OK) {
       if (e.closest(".dockbar, [aria-modal=true]") || !shown(e) || !inFlow(e) || e.closest("svg")) continue;
       const leaf = !e.children.length || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || e.matches("img, canvas, input, textarea, select, button, .tray, .card, .store, .file, .sg, .pb, .job");
       if (!leaf || (!e.textContent.trim() && !e.matches("img, canvas, input, textarea, select")) || e.matches(".page")) continue;
-      const b = R(e).bottom; if (b > lb) { lb = b; last = e; }
+      // what shows of it: a box that scrolls or clips on its own (the review table's, 2026-12-04) hides what is below its
+      // edge, so the end of the page is that box's edge, not a row inside it the person scrolls the table to see
+      let b = R(e).bottom;
+      for (let a = e.parentElement; a && a !== content; a = a.parentElement) if (css(a).overflowY !== "visible") b = Math.min(b, R(a).bottom);
+      if (b > lb) { lb = b; last = e; }
     }
     if (last && lb > top + 1) mark(last, "overlap", `the chatbar covers it at the end of the page: bottom ${f1(lb)}, chatbar top ${f1(top)}`);
     content.scrollTop = was;
@@ -695,7 +704,8 @@ const STATES = [
   { name: "review-picked", go: async p => { await open(p, "permits/review"); const l = p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return true; } },
   { name: "review-remind", go: async p => { await open(p, "permits/review"); const l = p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return clickText(p, "Set a reminder"); } },
   { name: "review-filters", go: async p => { await open(p, "permits/review"); if (await click(p, ".rv-ftog")) return true; return (await p.locator(".rv-filters").count()) > 0; } },
-  { name: "hq-picked-ask", go: async p => { await open(p, "headquarters"); const l = p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return clickText(p, "Ask the franchisee"); } },
+  // a cell with an application in it (to do, filed, in review): asking needs one, and a phone's first card leads with a permit on file
+  { name: "hq-picked-ask", go: async p => { await open(p, "headquarters"); const apps = p.locator(":is(.s-todo, .s-filed, .s-review) .rv-pick").filter({ visible: true }); const l = (await apps.count()) ? apps : p.locator(".rv-pick").filter({ visible: true }); if (!(await l.count())) return false; await l.first().check(); await settle(p); return clickText(p, "Ask the franchisee"); } },
   { name: "hq-item", go: async p => { await open(p, "headquarters"); return click(p, ".rv-c.s-missing .rv-cell, .rv-cell"); } },
   { name: "doc-comments", go: async p => { await open(p, "permits/documents"); return click(p, ".cmt-btn.has, .cmt-btn"); } },
   { name: "stores-check", go: async p => { await open(p, "stores"); await p.locator(".st-more .pill").first().click().catch(() => {}); return clickText(p, "Check stores already open"); } },
@@ -782,7 +792,7 @@ async function toPlan(p, re) {
 
 /** Signed out (with --signin): the sign-in screens and onboarding, step by step, in a fresh browser. */
 async function gate(W) {
-  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce" });
+  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...touchAt(W) });
   await spa(ctx);
   const p = await ctx.newPage(); p.setDefaultTimeout(6000);
   const steps = [
@@ -810,7 +820,7 @@ async function gate(W) {
 
 for (const W of WIDTHS) {
   if (SIGNIN) await gate(W);
-  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...(storage ? { storageState: storage } : {}) });
+  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...touchAt(W), ...(storage ? { storageState: storage } : {}) });
   await spa(ctx);
   const p = await ctx.newPage();
   p.setDefaultTimeout(6000);

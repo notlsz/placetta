@@ -786,9 +786,11 @@ export async function loadWorkspace(ws: string): Promise<{ name: string; state: 
 
 export type UpdateRow = { id: string; kind: "deadline" | "renewal" | "filing" | "payment" | "team" | "mail"; title: Bi; body: Bi | null; app_id: string | null; created_at: string; read_at: string | null;
   /** A Hands-off ask still in its undo window (migration 20261105100100_chase_hold): the ask's id, for Undo. */
-  undo?: string };
+  undo?: string;
+  /** The monitor's key for what it is about (src/notice.ts folds repeats by it). */
+  dedupe?: string };
 export async function listUpdates(ws: string): Promise<UpdateRow[]> {
-  const { data, error } = await supabase().from("updates").select("id, kind, title, body, app_id, created_at, read_at, dedupe").eq("workspace_id", ws).order("created_at", { ascending: false }).limit(60);
+  const { data, error } = await supabase().from("updates").select("id, kind, title, body, app_id, created_at, read_at, dedupe").eq("workspace_id", ws).order("created_at", { ascending: false }).limit(120);   // older daily repeats are folded in the app (src/notice.ts); 60 of them hid a month
   if (error) throw fromPg(error);
   const rows = (data ?? []) as (UpdateRow & { dedupe?: string | null })[];
   // an Update about a held ask offers Undo while the ask is still held
@@ -797,7 +799,7 @@ export async function listUpdates(ws: string): Promise<UpdateRow[]> {
     const { data: asks } = await supabase().from("odelia_chases").select("id, key, n").eq("workspace_id", ws).eq("hold_state", "held");
     for (const a of (asks ?? []) as { id: string; key: string; n: number }[]) held.set(`chase-hold:${a.key}:${a.n}`, a.id);
   }
-  return rows.map(({ dedupe, ...r }) => (dedupe && held.has(dedupe) ? { ...r, undo: held.get(dedupe)! } : r));
+  return rows.map(({ dedupe, ...r }) => ({ ...r, ...(dedupe ? { dedupe } : {}), ...(dedupe && held.has(dedupe) ? { undo: held.get(dedupe)! } : {}) }));
 }
 /** Undo a Hands-off ask while it's held: true when it was stopped, false when it already went. */
 export async function chaseUndo(id: string): Promise<boolean> {

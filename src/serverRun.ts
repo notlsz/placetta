@@ -11,6 +11,7 @@ import { clean, honest, makeTools, messagesModel, official, outOfSteps, rules, r
 import { groupOf, groupsFor, toolLoader } from "./toolIntent";
 import { instantAnswer } from "./plan/instant";
 import { instantLane } from "./instantLane";
+import { typedStart } from "./start";
 import { daysFromNow } from "./time";
 import { addSpan, modelSpan, type Span } from "./trace";
 import { B } from "./bi";
@@ -500,6 +501,37 @@ export async function runRounds(o: {
       o.draft?.(st.text);
       link();
       return { reply: { text: hit.texts ?? [hit.text], approvals: [], ...(hit.sources.length ? { sources: hit.sources } : {}) } };
+    }
+  }
+  /* The start lane (src/start.ts, typedStart; 2026-12-04): a line that says what a pick on Home says ("I want an H-1B",
+     "renew my seller's permit") makes the same application here with no model call, so the request starts as fast by
+     WhatsApp, text or email as by a tap. In production a task's first words came at 13.8 seconds. The same fresh-turn
+     conditions as the instant lane, nothing attached, and only on a channel that may prepare an application; the
+     change goes through the same guards as any tool's. Anything with a question or a condition in it is the model's. */
+  if (st.rounds === 0 && o.instant !== false && !cmd && !o.child && !st.waiting && mainRole !== "watch" && st.request && !(o.files?.size) && !channelRefuses(from, "prepare_application", {})) {
+    const today = daysFromNow(0), started = typedStart(st.request, o.ws(), today);
+    if (started) {
+      const t0 = Date.now(), at = since(), before = o.ws();
+      apply(w => typedStart(st.request!, w, today)?.ws ?? w);
+      const made = o.ws().apps.find(x => !before.apps.some(y => y.id === x.id));
+      if (made) {
+        step({ state: "composing", label: B(`Prepared ${made.name.en}`, `已准备${made.name.zh}`) });
+        const docs = started.documents ?? 0;
+        const said = started.kind === "visa"
+          ? B(`I've opened ${made.name.en} on ${made.form?.en ?? "the agency's form"} and filled ${started.filled} lines from your records. ${started.open} are left for you${docs ? `, and ${docs} document${docs === 1 ? "" : "s"}` : ""}. I filled it for someone outside the US; tell me if they are here already. Nothing is filed until you approve.`,
+              `我已打开${made.name.zh}（${made.form?.zh ?? "机构表格"}），并按您的资料填好 ${started.filled} 项，还有 ${started.open} 项${docs ? `和 ${docs} 份文件` : ""}需要您提供。我按人在美国境外填写，如已在美国请告诉我。未经您批准不会提交。`)
+          : started.kind === "tm"
+          ? B(`I've opened ${made.name.en} on ${made.form?.en ?? "the agency's form"} and filled ${started.filled} lines from your records. ${started.open} are left for you${docs ? `, and ${docs} document${docs === 1 ? "" : "s"}` : ""}, starting with what it's used on. I took it as the words alone; tell me if it's a logo. Nothing is filed until you approve.`,
+              `我已打开${made.name.zh}（${made.form?.zh ?? "机构表格"}），并按您的资料填好 ${started.filled} 项，还有 ${started.open} 项${docs ? `和 ${docs} 份文件` : ""}需要您提供，先从用于哪些商品或服务开始。我按仅文字商标填写，如是图形标志请告诉我。未经您批准不会提交。`)
+          : B(`I've prepared the renewal of ${made.name.en} with last time's answers. Check what changed, then approve. Nothing is filed until you do.`, `我已按上次的答案准备好${made.name.zh}的续期。请核对变动后批准，未经您批准不会提交。`);
+        st.text = o.lang === "zh" ? said.zh : said.en;
+        st.instant = true;
+        st.messages.push({ role: "assistant", content: st.text });
+        addSpan(st.trace ??= [], { k: "tool", n: "typed_start", at, ms: Date.now() - t0, r: 0 });
+        o.draft?.(st.text);
+        link();
+        return { reply: { text: [said], approvals: [] } };
+      }
     }
   }
   const mode = ctl.mode;

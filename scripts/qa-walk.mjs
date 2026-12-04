@@ -667,7 +667,8 @@ flow("home-sections", ["sample", "preview"], async w => {
     await p.getByRole("tab", { name: w.L("Updates", "动态") }).click().catch(() => {});
     if (await w.tap(new RegExp("^" + name), { optional: true, wait: 600 })) { await w.look(name); await w.idle(); await w.look(name + " done"); await w.close(); await w.go(""); }
   }
-  for (const name of [w.L("Open", "打开"), w.L("Handle it", "处理")]) {
+  // each row's press is named for what it does (src/pages.tsx ACT_WORD; it was "Handle it" on every row)
+  for (const name of [w.L("Open", "打开"), w.L("Start the renewal", "开始续办"), w.L("Have Odelia do it", "交给 Odelia"), w.L("Ask Odelia", "问 Odelia")]) {
     if (await w.tap(p.locator("main .sbtn").filter({ hasText: new RegExp("^" + name + "$") }), { optional: true, wait: 600 })) { await w.look(name); await w.idle(); await w.look(name + " done"); await w.close(); await w.go(""); }
   }
   // View all and See all links
@@ -1024,7 +1025,7 @@ flow("odelia-playbooks-updates", ["sample", "preview"], async w => {
   if (await w.tap(p.locator("main .sbtn.line").filter({ hasText: new RegExp("^" + w.L("Run", "运行") + "$") }).first(), { optional: true, wait: 600 })) { await w.look("playbook run"); await w.idle(); await w.look("playbook ran"); }
   await w.go("odelia/updates");
   await w.look("updates");
-  for (const name of [w.L("Handle it", "处理"), w.L("Open", "打开")]) {
+  for (const name of [w.L("Start the renewal", "开始续办"), w.L("Have Odelia do it", "交给 Odelia"), w.L("Ask Odelia", "问 Odelia"), w.L("Open", "打开")]) {
     await w.go("odelia/updates");
     if (await w.tap(p.locator("main .sbtn").filter({ hasText: new RegExp("^" + name + "$") }).first(), { optional: true, wait: 600 })) { await w.look(`update: ${name}`); await w.close(); await w.idle(); }
   }

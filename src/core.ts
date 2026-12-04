@@ -95,6 +95,11 @@ export const addApp = (a: Application): P => w => ({ ...w, apps: w.apps.some(x =
 export const addDoc = (d: Doc): P => w => ({ ...w, docs: [d, ...w.docs.filter(x => x.id !== d.id)] });
 export const audit = (actor: Audit["actor"], action: Bi, object: Bi, detail?: Bi, who?: Bi): P => w => ({ ...w, audit: [{ id: uid("x"), at: nowIso(), actor, action, object, detail, who }, ...w.audit] });
 export const dropApproval = (id: string): P => w => ({ ...w, approvals: w.approvals.filter(a => a.id !== id), closed: [...w.closed, ...w.approvals.filter(a => a.id === id)] });
+/** The owner set a card aside: it leaves the open approvals and is kept in closed marked as not sent, so nothing reads
+ *  it as approved (a filing as filed, a lead as contacted, a text "yes" as still open). dropApproval alone can't tell
+ *  an approved card from a declined one (Dec 4). */
+export const setAside = (id: string, why: Bi): P => w => ({ ...w, approvals: w.approvals.filter(a => a.id !== id),
+  closed: [...w.closed, ...w.approvals.filter(a => a.id === id).map(a => ({ ...a, withdrawn: { at: nowIso(), why, by: "you" as const } }))] });
 /** Stamped with when it was asked, so Home can say how long it has waited (src/monthly.ts). */
 export const addApproval = (a: Approval): P => w => ({ ...w, approvals: w.approvals.some(x => x.id === a.id) ? w.approvals : [{ ...a, at: a.at ?? nowIso() }, ...w.approvals] });
 export const addTask = (t: Task): P => w => ({ ...w, running: [t, ...w.running.filter(x => x.id !== t.id)] });

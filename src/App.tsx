@@ -42,6 +42,7 @@ import { S, fmt, type Key, type Lang } from "./i18n";
 import { Logo, Mark } from "./Logo";
 import { SAMPLE_WS } from "./sample";
 import { cleanName, prepared, readAsk, refusal, shortName } from "./upload";
+import { foldUpdates } from "./notice";
 import { B, same, type Application, type Approval, type Bi, type Doc, type LicenseHit, type UpdateItem, type Workspace } from "./model";
 import { FindLicenses, Overview, PageHead, Permits, Tabs, UpdatesPage } from "./pages";
 import { connectAsk, openIntegrations, Settings } from "./Settings";
@@ -401,7 +402,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   /* the Updates inbox: the monitor's updates in an account (worked out locally until its first run), the sample's otherwise */
   const updatesBase = useMemo<UpdateItem[]>(() => {
     const base = cloud && serverUpdates.length
-      ? serverUpdates.map(u => ({ id: u.id, kind: u.kind, title: u.title, body: u.body ?? undefined, app: u.app_id ?? undefined, at: u.created_at, read: !!u.read_at, prompt: askFor(u), ...(u.undo ? { undo: u.undo } : {}) }))
+      ? serverUpdates.map(u => ({ id: u.id, kind: u.kind, title: u.title, body: u.body ?? undefined, app: u.app_id ?? undefined, at: u.created_at, read: !!u.read_at, prompt: askFor(u), key: u.dedupe, ...(u.undo ? { undo: u.undo } : {}) }))
       : localUpdates(view_).map(u => ({ ...u, read: readLocal.has(u.id) }));
     if (!cloud) return base;
     const seen = new Set(base.map(u => u.title.en));
@@ -409,7 +410,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     return [...live, ...base].sort((x, y) => y.at.localeCompare(x.at));
   }, [cloud, serverUpdates, view_, readLocal, filings]);
   // and this person's own: mentions, assignments and headquarters' questions (Team review)
-  const updates = useMemo(() => [...collab.updates, ...updatesBase].sort((x, y) => y.at.localeCompare(x.at)), [collab.updates, updatesBase]);
+  // folded (src/notice.ts): a notice that only repeats what is waiting is left out (Updates shows those things once,
+  // live), a Monday "all clear" too, and the same words twice show once. The bell counts what is left.
+  const updates = useMemo(() => foldUpdates([...collab.updates, ...updatesBase]), [collab.updates, updatesBase]);
   const readUpdates = useCallback(() => {
     if (!updates.some(u => !u.read)) return;
     setReadLocal(new Set(updates.map(u => u.id)));
@@ -779,6 +782,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       const zh = lang === "zh";
       say(started.kind === "visa"
         ? (zh ? `已填好 ${started.filled} 项，还有 ${started.open} 项${started.documents ? `和 ${started.documents} 份文件` : ""}需要您提供。按人在美国境外填写，如在境内请在表上更改。` : `${started.filled} lines filled. ${started.open} left for you${started.documents ? `, and ${started.documents} document${started.documents === 1 ? "" : "s"}` : ""}. Filled for someone outside the US; change it on the form if they are here.`)
+        : started.kind === "tm"
+        ? (zh ? `已填好 ${started.filled} 项，还有 ${started.open} 项${started.documents ? `和 ${started.documents} 份文件` : ""}需要您提供。按仅文字商标填写，如是图形标志请在表上更改。` : `${started.filled} lines filled. ${started.open} left for you${started.documents ? `, and ${started.documents} document${started.documents === 1 ? "" : "s"}` : ""}. Filed as the words alone; change it on the form if it's a logo.`)
         : (zh ? "已准备续期，沿用上次的答案。请核对后批准。" : "Renewal prepared with last time's answers. Check what changed, then approve."));
       return;
     }

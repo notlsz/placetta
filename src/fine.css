@@ -55,7 +55,7 @@ html:not([lang^="zh"]) .page.home > .dtn h2 { font-size: 28px; line-height: 34px
 }
 
 /* 3. hairlines, not slabs: what was a grey block is a white card with one fine line */
-:is(.file, .job, .page.odelia ul.tray, .tray.hq-notes, .rv-sum, .rv-scroll, .empty-up) { background: var(--card); box-shadow: var(--hair); }
+:is(.file, .job, .page.odelia ul.tray, .tray.hq-notes, .rv-scroll, .empty-up) { background: var(--card); box-shadow: var(--hair); }
 .cos, .page.odelia .cos { background: var(--card); box-shadow: var(--hair); }
 .rv-scroll :is(th.rv-corner, th.rv-g, th.rv-h, th.rv-s) { background: var(--card); }
 .pb { box-shadow: var(--hair); }
@@ -166,7 +166,8 @@ html[lang^="zh"] .page.home.simple-home > .dtn h2 { font-size: 24px; line-height
 /* an approval that just landed is a standing fact too: it joins the low lines, it doesn't sit on the step */
 .page.home.simple-home > .win { order: 8; gap: 8px; margin: 2px 0 0; padding: 0; background: none; }
 .page.home.simple-home > .win :is(h2, .win-sub, .win-see) { font-size: 13.5px; line-height: 20px; }
-.page.home.simple-home > .win h2 { font-weight: 500; }
+/* one voice for the low lines (Dec 4): the approval reads at the weight of the lines around it, and only its link is blue */
+.page.home.simple-home > .win h2 { font-weight: 400; color: var(--ink2); }
 .page.home.simple-home > .win :is(.win-stamp, .win-sub) { display: none; }
 .page.home.simple-home > .hm-after { order: 5; justify-content: center; margin: 14px 0 0; padding: 0; font-size: 13.5px; line-height: 20px; color: var(--ink3); text-align: center; }
 .page.home.simple-home > .hm-after > svg { display: none; }
@@ -181,6 +182,7 @@ html[lang^="zh"] .page.home.simple-home > .dtn h2 { font-size: 24px; line-height
 .page.home.simple-home .hm-segs, .page.home.simple-home .hm-goal-bar { order: 7; width: 100%; max-width: none; margin: 0; }
 .page.home.simple-home .hm-segs i { height: 3px; border-radius: 2px; }
 .page.home.simple-home .hm-goal { order: 8; margin: 12px 0 0; font-size: 13.5px; line-height: 20px; color: var(--ink2); }
+@media (max-width: 640px) { .page.home.simple-home .hm-goal .hm-goal-x { display: none; } }
 .page.home.simple-home > .hm-hi.part-now { order: 9; margin: 2px 0 0; font-size: 13.5px; line-height: 20px; }
 .page.home.simple-home > .part-now .hm-now-b > b { font-size: 13.5px; font-weight: 500; letter-spacing: 0; }
 .page.home.simple-home > .part-now .hm-now-pop { top: auto; bottom: calc(100% + 8px); }
@@ -384,9 +386,7 @@ details.wm-srcs > p { margin: 4px 0 0; }
 .page.odelia .pb-jobs .pb.job { display: block; max-width: none; }
 .page.odelia .pb-jobs .pb.job .pb-h { margin-bottom: 2px; }
 
-/* By store, Headquarters: the filters fold behind one button; it, the sort and the export share one row */
-.rv-bar { flex-wrap: wrap; }
-.rv-bar > .rv-filters { order: 3; flex: 1 0 100%; padding-top: 4px; }
+/* By store, Headquarters: sort, narrowing, density and the export fold behind one button beside the status chips */
 .rv-ftog { box-shadow: var(--hair); background: var(--card); }
 .rv-ftog[aria-expanded="true"], .rv-ftog.on { background: rgba(var(--e), .07); box-shadow: none; }
 .rv-ftog > span { background: none; padding: 0; color: var(--ink3); }
@@ -464,3 +464,24 @@ dl.hq-tot small::before { content: "("; } dl.hq-tot small::after { content: ")";
 /* sign-up's last screen: the answers already here, shown beside the one still asked (src/cloud/MoreStep.tsx) */
 .onb-have { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 13.5px; line-height: 20px; color: var(--ink2); }
 .onb-have .chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; max-width: 100%; padding: 0 12px; overflow: hidden; font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Phones, Dec 4 (the founder: every part at 9.5 next to Dots, Grok Bot, Instinct and Muse). Measured on an iPhone 13
+   viewport: text links were 19 to 24px tall to a thumb, and the meta lines under updates 12px. A link keeps its look
+   and its place: nothing about its box changes. An empty layer over it takes the tap, at least 44 by 44px (Apple's
+   minimum) and centred on it, so a link already that size gets nothing. Padding and a negative margin were tried
+   first and moved links whose own rules set a margin (Leads, Home's estimate), so the layer is drawn instead; the
+   position is at no weight (:where) so a link placed by its own rule (the sticky copy link) keeps it.
+   scripts/hit-check.mjs measures it by tapping the edges, and that nothing on the page moved. Meta text is 13px. */
+@media (pointer: coarse) {
+  :where(main) :where(button.lnk, a.lnk) { position: relative; }
+  main button.lnk::after, main a.lnk::after { content: ""; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
+  /* Two places stack targets closer than that, so a thumb's square is shared: Work's four links (21px apart, one per
+     line on a phone) and Home's two status lines (the permit that came in, what she's working on: 25px apart). Each
+     is a 44px row there. */
+  .wk-trust { row-gap: 0; }
+  .wk-trust .lnk { min-height: 44px; }
+  .page.home.simple-home > .win, .page.home.simple-home > .hm-now { min-height: 44px; align-items: center; }
+}
+@media (max-width: 700px) {
+  .upd-m { font-size: 13px; }
+}
