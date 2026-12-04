@@ -134,7 +134,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 108 countries
+## Short visits verified: 109 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -172,6 +172,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Jamaica (2026-12-04, overnight loop) | An automatic visa waiver for Chinese tourists (30 days); otherwise a visa from a Jamaican consular post, and for some nationalities at the port of entry | mfaft.gov.jm (its visa page and the National Visa Policy) |
 | Samoa, Trinidad and Tobago (2026-12-04, overnight loop) | A free 90-day visitor permit on arrival for any foreign national (no work); a multiple-entry eVisa for visa-required nationals, fully online and paid by card (a portal form here) | mpmc.gov.ws; ttconnect.gov.tt |
 | Antigua and Barbuda, Eswatini (2026-12-04, overnight loop) | Chinese (and Cuban) citizens visa-free up to 30 days, everyone not on the exempt lists by electronic visa; Eswatini's eVisa. Both e-visas are portal forms here | immigration.gov.ag; evisa.gov.sz |
+| Lesotho (2026-12-04, overnight loop) | A visa through the e-visa system for every visitor except visa-abolition and some Commonwealth countries. Not a portal form: the ministry's page links a notice that online applications were suspended, and that notice now answers 404, so whether the system takes applications is unknown | homeaffairs.gov.ls |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not

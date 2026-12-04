@@ -63,6 +63,7 @@ const WS_BORDER = "https://mpmc.gov.ws/divisions/immigration/attheborder/", WS_P
 const TT_EVISA = "https://ttconnect.gov.tt/visa-student-permit";
 const AG_EXEMPT = "https://immigration.gov.ag/visa-services/countries-exempt-from-visa/", AG_SERVICES = "https://immigration.gov.ag/visa-services/";
 const SZ_EVISA = "https://evisa.gov.sz/";
+const LS_VISA = "https://www.homeaffairs.gov.ls/do-i-need-a-visa/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -562,6 +563,12 @@ export const WORLD_VISAS: VisaRoute[] = [
     employer: ["The electronic visa is issued online and shown to enter.", "电子签证在线签发，入境时出示。"],
     agency: ["Ministry of Home Affairs, Eswatini", "斯威士兰内政部"], url: SZ_EVISA,
     proof: { quote: "With the eVisa system, visitors can apply for their visa online and receive an electronic visa that they can use to enter the country.", read: SZ_EVISA } }),
+  visit({ id: "ls-evisa", country: "LS", short: "Visa through the e-visa system", name: ["Lesotho visa, through the e-visa system", "莱索托签证（电子签证系统）"],
+    who: ["Every foreign visitor, except citizens of countries with a visa abolition agreement with Lesotho and of some Commonwealth countries.", "所有外国访客；与莱索托签有免签协定的国家及部分英联邦国家公民除外。"],
+    employer: ["Obtained before the visit through the Ministry of Home Affairs' e-visa system, whatever the visa category.", "无论何种签证类别，均须在访问前通过内政部电子签证系统取得。"],
+    agency: ["Ministry of Home Affairs, Lesotho", "莱索托内政部"], url: LS_VISA,
+    proof: { quote: "Every citizen of a foreign country who wishes to visit the Kingdom of Lesotho on any visa category must first obtain a visa through the Lesotho e-visa system.", read: LS_VISA },
+    more: [more("Visa-abolition and some Commonwealth countries are exempt.", "免签协定国家及部分英联邦国家豁免。", "Citizens of countries that have visa abolition agreements with Lesotho and citizens of some Commonwealth countries are exempt from this rule.", LS_VISA)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
