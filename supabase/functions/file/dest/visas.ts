@@ -111,4 +111,7 @@ export const VISA_DEST: Record<string, Dest> = {
   // Guyana's Immigration Support Services (Ministry of Home Affairs): account, then the form with scanned documents
   "visa-gy-visitor-visa": { ...base, portal: "eservices.iss.gov.gy", portalUrl: "https://eservices.iss.gov.gy/", account: "individual",
     source: "https://eservices.iss.gov.gy/visitor-visa" },
+  // Chad's e-Visa, run and hosted by its foreign ministry's immigration directorate (legal notice); the only way to a visa since May 2026
+  "visa-td-evisa": { ...base, portal: "www.evisa.td", portalUrl: "https://www.evisa.td/", account: "individual",
+    source: "https://www.evisa.td/legal-notice" },
 };
