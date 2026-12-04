@@ -21930,5 +21930,35 @@
   "found": true,
   "sha256": "55dc1ac217a88176",
   "context": "n any visa category must first obtain a visa through the lesotho e-visa system. citizens of countries that have visa abolition agreements with lesotho and citizens of some commonwealth countries are exempt from this rule. cat_id'); ?> it is not available at the moment eservices passport checker e-vis"
+ },
+ {
+  "id": "visa:sr-visa-or-card",
+  "read": "https://gov.sr/wp-content/uploads/2025/04/Bekendmaking-2025.04.30.pdf",
+  "quote": "De E-visa applicatie is speciaal ontwikkeld voor reizigers die een visum of toeristenkaart willen aanvragen om naar Suriname af te reizen.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "15a42a3a16fb0c9b",
+  "context": "tenlandse zaken, international business en internationale samenwerking (bibis). de e-visa applicatie is speciaal ontwikkeld voor reizigers die een visum of toeristenkaart willen aanvragen om naar suriname af te reizen. via de applicatie kan ook de vereiste entry fee worden betaald. waar het eerder"
+ },
+ {
+  "id": "visa:sr-visa-or-card:more1",
+  "read": "https://gov.sr/wp-content/uploads/2025/04/Bekendmaking-2025.04.30.pdf",
+  "quote": "Via de applicatie kan ook de vereiste Entry Fee worden betaald.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "15a42a3a16fb0c9b",
+  "context": "die een visum of toeristenkaart willen aanvragen om naar suriname af te reizen. via de applicatie kan ook de vereiste entry fee worden betaald. waar het eerder een uitdaging was om de diensten van de vfs e-visa website via "
+ },
+ {
+  "id": "visa:sr-visa-or-card:fee",
+  "read": "https://gov.sr/wp-content/uploads/2024/12/2024.03.27-Announcement-Entry-Fee-Adjustment.pdf",
+  "quote": "the Government of Suriname has decided to increase the rate of the Entry Fee to USD 50/ Euro 50, effective May 15, 2024.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "7928869930d285f2",
+  "context": "rs, international business, and international cooperation hereby announces that the government of suriname has decided to increase the rate of the entry fee to usd 50/ euro 50, effective may 15, 2024. starting may 15, 2024, travelers required to pay the entry fee will need to set"
  }
 ]

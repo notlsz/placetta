@@ -66,6 +66,7 @@ const TT_EVISA = "https://ttconnect.gov.tt/visa-student-permit";
 const AG_EXEMPT = "https://immigration.gov.ag/visa-services/countries-exempt-from-visa/", AG_SERVICES = "https://immigration.gov.ag/visa-services/";
 const SZ_EVISA = "https://evisa.gov.sz/";
 const LS_VISA = "https://www.homeaffairs.gov.ls/do-i-need-a-visa/";
+const SR_FEE = "https://gov.sr/wp-content/uploads/2024/12/2024.03.27-Announcement-Entry-Fee-Adjustment.pdf", SR_APP = "https://gov.sr/wp-content/uploads/2025/04/Bekendmaking-2025.04.30.pdf";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -571,6 +572,13 @@ export const WORLD_VISAS: VisaRoute[] = [
     agency: ["Ministry of Home Affairs, Lesotho", "莱索托内政部"], url: LS_VISA,
     proof: { quote: "Every citizen of a foreign country who wishes to visit the Kingdom of Lesotho on any visa category must first obtain a visa through the Lesotho e-visa system.", read: LS_VISA },
     more: [more("Visa-abolition and some Commonwealth countries are exempt.", "免签协定国家及部分英联邦国家豁免。", "Citizens of countries that have visa abolition agreements with Lesotho and citizens of some Commonwealth countries are exempt from this rule.", LS_VISA)] }),
+  visit({ id: "sr-visa-or-card", country: "SR", short: "Visa or tourist card, and the Entry Fee", name: ["Suriname visa or tourist card, with the Entry Fee", "苏里南签证或旅游卡及入境费"],
+    who: ["A traveller who needs a visa or a tourist card for Suriname, applied for through the government's e-visa app (VFS Global's system); travellers liable for the Entry Fee pay it there or on arrival.", "需要苏里南签证或旅游卡的旅客，通过政府电子签证应用（VFS Global 系统）申请；须缴入境费者可在应用中或抵达时缴纳。"],
+    employer: ["The Entry Fee is USD 50 or EUR 50 since 15 May 2024.", "自 2024 年 5 月 15 日起，入境费为 50 美元或 50 欧元。"],
+    agency: ["Ministry of Foreign Affairs, International Business and International Cooperation, Suriname", "苏里南外交、国际商务和国际合作部"], url: SR_APP,
+    proof: { quote: "De E-visa applicatie is speciaal ontwikkeld voor reizigers die een visum of toeristenkaart willen aanvragen om naar Suriname af te reizen.", read: SR_APP },
+    fee: { amount: 50, currency: "USD", note: B("The Entry Fee (or EUR 50), for travellers required to pay it.", "入境费（或 50 欧元），适用于须缴纳的旅客。"), proof: { quote: "the Government of Suriname has decided to increase the rate of the Entry Fee to USD 50/ Euro 50, effective May 15, 2024.", read: SR_FEE } },
+    more: [more("The Entry Fee can be paid in the same app.", "入境费也可在该应用中缴纳。", "Via de applicatie kan ook de vereiste Entry Fee worden betaald.", SR_APP)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

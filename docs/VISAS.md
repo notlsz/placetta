@@ -134,7 +134,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 109 countries
+## Short visits verified: 110 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -173,6 +173,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Samoa, Trinidad and Tobago (2026-12-04, overnight loop) | A free 90-day visitor permit on arrival for any foreign national (no work); a multiple-entry eVisa for visa-required nationals, fully online and paid by card (a portal form here) | mpmc.gov.ws; ttconnect.gov.tt |
 | Antigua and Barbuda, Eswatini (2026-12-04, overnight loop) | Chinese (and Cuban) citizens visa-free up to 30 days, everyone not on the exempt lists by electronic visa; Eswatini's eVisa. Both e-visas are portal forms here | immigration.gov.ag; evisa.gov.sz |
 | Lesotho (2026-12-04, overnight loop) | A visa through the e-visa system for every visitor except visa-abolition and some Commonwealth countries. Not a portal form: the ministry's page links a notice that online applications were suspended, and that notice now answers 404, so whether the system takes applications is unknown | homeaffairs.gov.ls |
+| Suriname (2026-12-04, overnight loop) | A visa or tourist card through the government's e-visa app (run by VFS Global, so not a portal form here), and the Entry Fee of USD 50 or EUR 50 for those liable, payable in the app or on arrival | gov.sr (the foreign ministry's announcements) |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not
