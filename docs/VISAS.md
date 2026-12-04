@@ -240,6 +240,26 @@ Pakistan and Uganda. All 33 have been read within the proof window.
 What the test can't reach: a portal's pages past its start page. Walking them means typing an applicant's details into
 a live government form, so each stays notReady until a real applicant agrees to a dry run.
 
+## Filed by Odelia, end to end (2026-12-04)
+
+Six portals have a worker playbook written from their published guide (`worker/filer/src/visaPlaybooks.ts`): Benin,
+Chad, Liberia, Malawi, Mozambique and South Sudan. After the applicant approves, Odelia opens the portal, fills every
+line from the approved answers, attaches the files, checks the review page against what was approved, submits once
+and keeps the receipt. She hands the live page to the applicant only for what is theirs (`Playbook.applicant`):
+- signing in to their own account (she never makes one for them or keeps its password);
+- the passport number, in any of the portals' languages ("Numéro de passeport", "Número de pasaporte", 护照号码);
+  the passport's dates and scan are hers to fill;
+- the declaration ("I declare that the information is true", "Je déclare ..."): she never ticks it;
+- any CAPTCHA, and the fee, paid on the portal.
+
+The nightly dry run (`worker/filer/test/dryrun.test.ts`, mocks in `worker/filer/test/mocks/`) files each of the six end
+to end on a copy of its pages and fails unless it reaches the receipt, submits exactly once, and hands back exactly
+those steps. `npm run test:visa-e2e` section 6 checks each playbook against its destination.
+
+Not yet live: the copies are written from the guides, not recorded, so each first live filing is watched by the team,
+and each stays notReady until the founder lists its own id in FILER_AGENCIES. The word "portal" there no longer
+switches on a notReady form (`supabase/functions/file/logic.ts` selfFileScope).
+
 ## Not verified yet, and why
 
 - Work: 120 of the 170. Visits: 6 of the countries that have a work route, and everything beyond.

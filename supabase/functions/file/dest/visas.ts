@@ -2,20 +2,25 @@
 // page names or links, read on 2026-12-04 (the page is `source`). The worker opens only these hosts.
 //
 // Every one of these is the applicant's own application, with a declaration about themselves and a passport number
-// Placetta never holds. Odelia files it on the portal after the approval; the worker's own guards hand the live page
-// back at the three steps that stay a person's (worker/filer/src/guards.ts and run.ts handBack): the passport number
-// ("By hand" on the form), any declaration, certification or terms (OPT_DENY: never answered by the model), and the
-// fee, paid on the portal. The approval card says "You pay the agency's fee on its site" (filingRoutes steps).
+// Placetta never holds. Odelia files it on the portal after the approval; the worker hands the live page back at the
+// steps that stay the applicant's (worker/filer/src/guards.ts, run.ts stopOf, Playbook.applicant): signing in to their
+// own account, the passport number ("By hand" on the form; guards.ts numberLine, in every portal's language), the
+// declaration (declarationLines: Odelia never ticks it), any CAPTCHA, and the fee, paid on the portal. The approval
+// card says "You pay the agency's fee on its site" (filingRoutes steps).
 // None of these portals' pages says whether someone else may submit for the applicant (onBehalf "unstated"), and the
 // pages past each start page weren't walked: so each is notReady, as the GOV.UK services are (M5). The approval card
-// says the applicant submits it on the portal from Odelia's prepared answers. To switch one on: a dry run of the
-// portal worker (FILER_DRY_RUN) walks it to the review page, the on-behalf rule is read, notReady comes off, and its
-// id goes in FILER_AGENCIES. Until then nothing is submitted for anyone.
+// says the applicant submits it on the portal from Odelia's prepared answers. A notReady form is never switched on by
+// the word "portal" in FILER_AGENCIES (file/logic.ts selfFileScope): only its own id, listed by the founder, does.
+// The six with a playbook (worker/filer/src/visaPlaybooks.ts: BJ, LR, MW, MZ, SS, TD) are filed end to end by the
+// nightly dry run on copies written from their guides (ONE_RUN); their first live filing is watched by the team.
+// Until an id is listed, nothing is submitted for anyone.
 import type { Dest } from "../destinations.ts";
 
 const READ = "2026-12-04";
 const WALK = "The portal's pages past its start page and its rule on applying for someone else weren't seen yet; a dry run walks it before automatic filing is switched on. The passport number, the declaration and the fee stay the applicant's.";
 const base = { signature: "typed" as const, payment: "portal" as const, onBehalf: "unstated" as const, notReady: WALK, checked: READ };
+const ONE_RUN = "Filed end to end by the worker's dry run on a copy of the portal written from its published guide (the applicant signs in, types the passport number, ticks the declaration and pays); the live pages past the start page and the portal's rule on applying for someone else weren't seen, so the first live filing is watched by the team and only this form's own id in FILER_AGENCIES switches it on.";
+const played = { notReady: ONE_RUN };
 
 export const VISA_DEST: Record<string, Dest> = {
   // "Vietnam E-visa is valid for maximum of 90 days, single or multiple entry." (the portal's own home page)
@@ -66,10 +71,10 @@ export const VISA_DEST: Record<string, Dest> = {
   "visa-ru-evisa": { ...base, portal: "evisa.kdmid.ru", portalUrl: "https://evisa.kdmid.ru/", account: "individual",
     source: "https://evisa.kdmid.ru/Home/Instruction" },
   // "Apply Online ... Pay the Fee ... Download & Print" (the national immigration service's own portal)
-  "visa-mz-evisa": { ...base, portal: "evisa.gov.mz", alsoOn: ["www.evisa.gov.mz"], portalUrl: "https://evisa.gov.mz/", account: "unknown",
+  "visa-mz-evisa": { ...base, ...played, portal: "evisa.gov.mz", alsoOn: ["www.evisa.gov.mz"], portalUrl: "https://evisa.gov.mz/", account: "unknown",
     source: "https://evisa.gov.mz/" },
   // "apply for a visa prior to departure through the official evisa portal (evisa.gov.mw)"
-  "visa-mw-evisa": { ...base, portal: "www.evisa.gov.mw", alsoOn: ["evisa.gov.mw"], portalUrl: "https://www.evisa.gov.mw/", account: "unknown",
+  "visa-mw-evisa": { ...base, ...played, portal: "www.evisa.gov.mw", alsoOn: ["evisa.gov.mw"], portalUrl: "https://www.evisa.gov.mw/", account: "individual",
     source: "https://www.evisa.gov.mw/" },
   // the Ministry of Interior's e-visa site; an application starts with registering. Iraq's own foreign ministry names it:
   // "applicants can easily apply for their visas online by visiting the following link: https://eservice.evisa.iq"
@@ -89,7 +94,7 @@ export const VISA_DEST: Record<string, Dest> = {
     source: "https://cancilleria.gov.co/node/18628" },
   // "Create an account then fill the visa application form ... Pay ... Download your e-visa PDF" (the Ministry of
   // Interior's own portal)
-  "visa-ss-evisa": { ...base, portal: "evisa.gov.ss", alsoOn: ["www.evisa.gov.ss"], portalUrl: "https://evisa.gov.ss/", account: "individual",
+  "visa-ss-evisa": { ...base, ...played, portal: "evisa.gov.ss", alsoOn: ["www.evisa.gov.ss"], portalUrl: "https://evisa.gov.ss/", account: "individual",
     source: "https://evisa.gov.ss/" },
   // the Immigration Division's site links its eVisa login on immigration.sig.gov.sb
   "visa-sb-visitor": { ...base, portal: "immigration.sig.gov.sb", portalUrl: "https://immigration.sig.gov.sb/evisa/account/login", account: "individual",
@@ -111,17 +116,17 @@ export const VISA_DEST: Record<string, Dest> = {
   "visa-sz-evisa": { ...base, captcha: true, portal: "evisa.gov.sz", alsoOn: ["www.evisa.gov.sz"], portalUrl: "https://evisa.gov.sz/", account: "individual",
     source: "https://evisa.gov.sz/" },
   // the Liberia Immigration Service's own portal: account, form, card payment (USD 102.5), then a QR approval
-  "visa-lr-voa": { ...base, portal: "visaonarrival.lis.gov.lr", portalUrl: "https://visaonarrival.lis.gov.lr/", account: "individual",
+  "visa-lr-voa": { ...base, ...played, portal: "visaonarrival.lis.gov.lr", portalUrl: "https://visaonarrival.lis.gov.lr/", account: "individual",
     source: "https://visaonarrival.lis.gov.lr/" },
   // Benin's e-Visa, run and hosted by its Ministry of the Interior (legal notice); no account: email and passport, then 3-D Secure card or mobile money
   // reCAPTCHA v3 on its apply and status buttons (data-callback onSubmitCaptcha, read 2026-12-04): a person passes it
-  "visa-bj-evisa": { ...base, captcha: true, portal: "evisa.bj", portalUrl: "https://evisa.bj/", noLogin: true,
+  "visa-bj-evisa": { ...base, ...played, captcha: true, portal: "evisa.bj", portalUrl: "https://evisa.bj/", noLogin: true,
     source: "https://evisa.bj/legal-notice" },
   // Guyana's Immigration Support Services (Ministry of Home Affairs): account, then the form with scanned documents
   "visa-gy-visitor-visa": { ...base, portal: "eservices.iss.gov.gy", portalUrl: "https://eservices.iss.gov.gy/", account: "individual",
     source: "https://eservices.iss.gov.gy/visitor-visa" },
   // Chad's e-Visa, run and hosted by its foreign ministry's immigration directorate (legal notice); the only way to a visa since May 2026
-  "visa-td-evisa": { ...base, portal: "www.evisa.td", portalUrl: "https://www.evisa.td/", account: "individual",
+  "visa-td-evisa": { ...base, ...played, portal: "www.evisa.td", portalUrl: "https://www.evisa.td/", account: "individual",
     source: "https://www.evisa.td/legal-notice" },
   // Moldova's foreign ministry e-Visa: no account (an application is resumed by file number and email), a CAPTCHA on its forms
   "visa-md-evisa": { ...base, captcha: true, portal: "www.evisa.gov.md", portalUrl: "https://www.evisa.gov.md/", noLogin: true,

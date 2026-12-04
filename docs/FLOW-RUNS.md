@@ -78,6 +78,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-04 (founder: "ok make it work autonomous end to end"): visa applications. Six portal playbooks (BJ, LR, MW,
+  MZ, SS, TD) and copies of their pages; the dry run now acts as the applicant in the live view and each run reaches
+  its receipt, sent once, with only the applicant's sign-in, passport number, declaration and fee handed back.
+  Fixed on the way: the passport guard in French and other languages, a passport's dates no longer read as its number
+  or a card's expiry, declarations kept for the applicant (`Playbook.applicant`), "Save and continue" and
+  "Précédent" in the harness, the mock server's charset, and selfFileScope no longer switching on a notReady form by
+  the word "portal". Limits: the copies are written from guides, not recorded; each stays notReady until its own id is
+  listed, and its first live filing is watched.
 - 2026-12-04 (founder: "make everything 9.5", records): Odelia reads a connected calendar (`read_calendar`, the
   integrations function's `calendar_list`, supabase/functions/integrations/calendar.ts). Checked by `deno test
   supabase/functions/integrations/calendar_test.ts` (Google and Outlook replies read, all-day ends, ranges) and

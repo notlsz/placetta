@@ -2249,3 +2249,25 @@ country, then followed the answer to the application, and the portals were read 
 - A list a sheet offers comes from a pure function the test calls, never an inline memo.
 - Every portal's start page is read live nightly (`scripts/visa-live.mjs` in quality.yml); a moved host or a CAPTCHA
   not on record fails it. One that refuses a plain reader is read in a browser and written in its log.
+
+## 2026-12-04: the visa dry runs found the passport guard spoke only English, and read a passport's expiry as a card's
+
+**What happened.** Running the real worker on copies of six visa portals:
+- Benin's and Chad's "Numéro de passeport" passed the secret-number guard: its pattern knew "passport", not
+  "passeport". Odelia would have been asked to type a passport number.
+- "Passport expiry date" matched the card pattern ("expir"), so the page was treated as a fee page; "Passport
+  issue date" stopped the run as if it were the number, so a page the applicant had finished never let go.
+- An unticked "I declare that the information is true" was left for Submit to fail on: nothing made it the
+  applicant's.
+- The blanket word "portal" in FILER_AGENCIES would have switched on every notReady visa portal at once.
+
+**Why.** The guards were written from US forms (SSN, ITIN, card lines) and tested on English labels. The notReady
+flag was read by the approval card but not by the switch.
+
+**Rules.**
+- A guard that keeps a person's number from Odelia matches the label in every language a portal it serves uses, and
+  its test names those labels (`guards.test.ts`).
+- Only a document's number is the person's line; its dates, country and scan are not, and never a card's.
+- On an applicant's own form (`Playbook.applicant`) the sign-in, the declaration and the passport number are theirs:
+  the dry run asserts each is handed back and none is done by Odelia.
+- A destination that says it isn't ready is switched on only by its own id.

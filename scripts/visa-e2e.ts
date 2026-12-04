@@ -24,6 +24,8 @@ import { VISA_PORTAL_FORMS, VISA_PORTAL_OF } from "../src/forms/visaPortals";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, caseSteps, handling, visaAnswer, visaCountryName, visaRoutes, type Purpose } from "../src/visas";
 import { VISA_DEST } from "../supabase/functions/file/dest/visas";
 import LIVE from "./eval/visa-live.json";
+import { VISA_PLAYBOOKS } from "../worker/filer/src/visaPlaybooks.ts";
+import { existsSync } from "node:fs";
 
 let failed = 0, passed = 0;
 const fails: Record<string, number> = {};
@@ -189,8 +191,24 @@ for (const f of VISA_PORTAL_FORMS) {
   ok(VISAS.some(v => v.id === route), "destination", `${f.id}: applies for a route in the library`);
 }
 
+/* -------------------------------------------------- 6. the worker files it (worker/filer/src/visaPlaybooks.ts)
+   Each visa playbook is the applicant's (Odelia never signs in for them, types the passport number or ticks the
+   declaration), opens only the portal its destination names, has a copy of its pages the nightly dry run files end to
+   end (worker/filer/test/dryrun.test.ts asserts the receipt and exactly those hand-backs), and says so in notReady,
+   which keeps it off until the founder lists its id. */
+for (const pb of VISA_PLAYBOOKS) {
+  ok(pb.applicant === true, "worker", `${pb.host}: the applicant's own form (sign-in, passport number, declaration stay theirs)`);
+  ok(existsSync(`worker/filer/test/mocks/${pb.host}.html`), "worker", `${pb.host}: the dry run has a copy of its pages`);
+  for (const id of Object.keys(pb.forms)) {
+    const d = VISA_DEST[id];
+    ok(d && (d.portal === pb.host || d.alsoOn?.includes(pb.host)), "worker", `${id}: the playbook opens only the portal its destination names`, [pb.host, d?.portal]);
+    ok(/dry run/.test(d?.notReady ?? "") && /own id in FILER_AGENCIES/.test(d?.notReady ?? ""), "worker", `${id}: its dry run is on record, and only its own id switches it on`);
+    ok(pb.guides.length > 0 && pb.guides.every((g) => /^https:\/\//.test(g)), "worker", `${id}: written from the portal's published guide`);
+  }
+}
+
 /* -------------------------------------------------- the score */
-const areas = ["home", "understood", "nationality", "purpose", "exact", "only", "sourced", "instant", "language", "contradiction", "current", "start", "fee", "filled", "identity", "nothing-sent", "portal", "approval", "destination", "government", "live"];
+const areas = ["home", "understood", "nationality", "purpose", "exact", "only", "sourced", "instant", "language", "contradiction", "current", "start", "fee", "filled", "identity", "nothing-sent", "portal", "approval", "destination", "government", "live", "worker"];
 console.log(`\n${passed} passed, ${failed} failed`);
 for (const a of areas) if (fails[a]) console.log(`  ${a}: ${fails[a]} failed`);
 console.log(`  countries: ${VISIT_COUNTRIES.length} with a visit route, ${VISA_COUNTRIES.length} with a work route; ${VISAS.length} routes; ${VISA_PORTAL_FORMS.length} portal forms`);
