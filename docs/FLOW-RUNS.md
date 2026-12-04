@@ -225,3 +225,8 @@ Open:
 - 2026-12-04: fourth round. Rwanda, Uganda and Barbados visitor routes; visits 78, work 59, 85 countries with at least
   one. The UAE (China on the visa-on-arrival list), Cuba and Bosnia (visa-free for Chinese ordinary passports) are stated
   on pages this reader and WebFetch can't reach; docs/VISAS.md lists them so the next pass tries again.
+- 2026-12-04: Get a visa on a government portal. 14 online visa applications are forms now, each with the portal host
+  its government names (docs/VISAS.md). Picking one opens it with the name filled and the passport number left to the
+  applicant; Odelia's plan puts it up for approval. Each portal is notReady until a dry run walks it (the M5 rule for
+  portals whose inner pages weren't seen): I first marked them "portal" and the agent test's "forms abroad: only
+  notReady" caught it. Lesson logged: a country code that is also a US place ("LA") needs its currency.

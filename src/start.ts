@@ -12,6 +12,7 @@ import { fmtDay } from "./time";
 import { addApp, audit, isBlank, uid } from "./core";
 import { formById, type OfficialForm } from "./forms/registry";
 import { I129_BY_HAND, I129_ID } from "./forms/visa";
+import { VISA_PORTAL_OF } from "./forms/visaPortals";
 import { domainOf } from "./agentCore";
 import type { Application, CheckItem, Field, Status, Workspace } from "./model";
 import { runway, type RunwayItem } from "./runway";
@@ -73,7 +74,8 @@ export function visaChoices(country: string, today: string, from?: string, purpo
   return visaRoutes({ to: country, from, today, purpose });
 }
 /** The exact document a route is filed on, when the library holds it line by line. */
-export const visaForm = (routeId: string): OfficialForm | undefined => (/^us-(h1b|l1|o1)$/.test(routeId) ? formById(I129_ID) : undefined);
+export const visaForm = (routeId: string): OfficialForm | undefined =>
+  (/^us-(h1b|l1|o1)$/.test(routeId) ? formById(I129_ID) : VISA_PORTAL_OF[routeId] ? formById(VISA_PORTAL_OF[routeId]) : undefined);
 /** The classification symbol the petition asks for, when the route names one. L-1 and O-1 each have two (A and B):
  *  that is the person's own case, so it is left to them. */
 const symbolOf = (routeId: string) => (routeId === "us-h1b" ? "H-1B" : "");
@@ -129,13 +131,27 @@ function i129Fields(w: Workspace, form: OfficialForm, routeId: string, where: Vi
 /** Start a visa: the application for the route picked, on the agency's own document when the library holds it, filled
  *  from the business's records. For a route whose document isn't in the library line by line, the application holds
  *  the lines every employer is asked, the route's official page, and what the source says the employer must do. */
+/** An online visa application's lines (src/forms/visaPortals.ts): the passport number is written by the applicant on the
+ *  portal's own page, and the name told in chat goes in as given. */
+function portalFields(form: OfficialForm, who: string, visit: boolean): Field[] {
+  const told = B("You told me", "您告诉我的"), parts = who.split(/\s+/).filter(Boolean);
+  return form.fields.map(f => {
+    if (f.id === "vp_passport") return { id: f.id, label: f.label, value: "By hand", from: B("The applicant writes it on the portal", "由申请人在官方网站上填写") };
+    if (f.id === "vp_given" && parts.length > 1) return { id: f.id, label: f.label, value: parts.slice(0, -1).join(" "), from: told, confirm: true };
+    if (f.id === "vp_surname" && parts.length) return { id: f.id, label: f.label, value: parts[parts.length - 1], from: told, confirm: true };
+    if (f.id === "vp_purpose" && !visit) return { id: f.id, label: f.label, value: "Business", from: B("A work trip", "因公出行"), confirm: true };
+    return { id: f.id, label: f.label, value: "" };
+  });
+}
+
 export function startVisa(w: Workspace, o: { country: string; route: string; where?: VisaWhere; today: string; who?: string; purpose?: Purpose }): Started | null {
   const visit = o.purpose === "visit";
   const opt = visaChoices(o.country, o.today, undefined, o.purpose ?? "work").find(x => x.route.id === o.route);
   if (!opt) return null;
   const v = opt.route, form = visaForm(v.id), h = handling(o.country, o.today), place = visaCountryName(o.country);
   const who = (o.who ?? "").trim().slice(0, 80);
-  const fields: Field[] = form ? i129Fields(w, form, v.id, o.where ?? "abroad")
+  const fields: Field[] = form?.id === I129_ID ? i129Fields(w, form, v.id, o.where ?? "abroad")
+    : form ? portalFields(form, who, visit)
     : [...coreLines(w, o.country !== "US"),
       { id: "visa-who", label: B("The person's full name, as in the passport", "此人的全名（与护照一致）"), value: who, ...(who ? { from: B("You told me", "您告诉我的") } : {}) },
       { id: "visa-nationality", label: B("Their nationality", "国籍"), value: "" },
@@ -144,7 +160,7 @@ export function startVisa(w: Workspace, o: { country: string; route: string; whe
         { id: "visa-arrive", label: B("Arrival date", "抵达日期"), value: "" }, { id: "visa-leave", label: B("Departure date", "离开日期"), value: "" }]
         : [{ id: "visa-job", label: B("Job title", "职位名称"), value: "" },
         { id: "visa-pay", label: B("Pay offered (amount and period)", "薪酬（金额与周期）"), value: "" }, { id: "visa-start", label: B("Intended start date", "计划入职日期"), value: "" }])];
-  if (form && who) { const k = fields.findIndex(f => f.id === "p3_3"); if (k >= 0) fields[k] = { ...fields[k], value: who, from: B("You told me", "您告诉我的") }; }
+  if (form?.id === I129_ID && who) { const k = fields.findIndex(f => f.id === "p3_3"); if (k >= 0) fields[k] = { ...fields[k], value: who, from: B("You told me", "您告诉我的") }; }
   // what the route's own source says is needed, then the papers every case needs
   // the papers the case needs from the person; the classification's own supplement is Placetta's to prepare
   const docs: Bi[] = form?.attach ?? (visit

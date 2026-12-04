@@ -15,6 +15,7 @@ import { NEWENGLAND_DEST, NEWENGLAND_TEAM } from "./dest/newengland.ts";
 
 import { SOUTH_DEST } from "./dest/south.ts";
 import { PRODUCT_DEST } from "./dest/products.ts";
+import { VISA_DEST } from "./dest/visas.ts";
 
 export type Address = { name: string; line1: string; line2?: string; city: string; state: string; zip: string; country?: string };
 
@@ -2003,6 +2004,7 @@ export const DEST: Record<string, Dest> = {
   ...MIDWEST_DEST,
   ...NEWENGLAND_DEST,
   ...SOUTH_DEST,
+  ...VISA_DEST,      // online visa applications (dest/visas.ts)
   ...PRODUCT_DEST,   // bedding, germ-killing products and canned food (dest/products.ts)
 };
 

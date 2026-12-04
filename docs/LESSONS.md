@@ -1978,3 +1978,16 @@ warning. The run passed, the summary line said "0 errors", and the warning went 
 - A date in a sentence people read goes through `fmtDay`, every time. `iso-date-shown` is an error now, so CI stops it.
 - A detector with no false positives left is an error, not a warning. A warning is for a check still being tuned, and
   it gets read before every push: the edge finder's last line names how many there are.
+
+## 2026-12-04: a country's code read as a US place ("LA" became Los Angeles)
+
+**What happened.** The online visa forms (src/forms/visaPortals.ts) went in with `where` set to the country's code and
+no currency. The filing coverage script counted all sixteen as US forms, and printed Laos's e-Visa under "Los
+Angeles": "LA", "ID", "SC", "IN", "GE" and "PA" are country codes and US places at once. Caught before it shipped.
+
+**Why.** A form abroad is told apart by its currency (scripts/filing-coverage.mjs, the app's route data), not by its
+code. Nothing said so where a new form abroad is written.
+
+**Rules.**
+- Every form abroad carries its country's own currency, even when its fee is null. visaPortals.ts says why at the top.
+- A country code that is also a US state's or city's is never trusted alone: read it with the currency or the level.

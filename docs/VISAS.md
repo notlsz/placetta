@@ -97,6 +97,24 @@ For 20 of the 25 EU states the library holds the EU-wide rule only: each state's
 application are not in yet, and the answer says so. Australia's route quotes the regulation's own headings, since
 the department's pages are drawn by script.
 
+## Online visa applications on the government's portal (2026-12-04)
+
+The founder asked for visas Odelia files for any country's citizen. Where a country takes the application on an
+online portal, the application is now the portal's own form (`src/forms/visaPortals.ts`, 14 portals), with a
+destination for each (`supabase/functions/file/dest/visas.ts`) whose host the government's own page names:
+Vietnam, Indonesia (e-VOA), Cambodia, Türkiye, Egypt, Kenya (eTA), Sri Lanka (ETA), the Philippines, Laos, Pakistan,
+Tanzania, Uganda, Seychelles and India. Picking one of those visas (Get a visa, or asking Odelia) opens the form,
+fills what the conversation and the passport page give, and her plan puts it up for approval.
+
+What stays the applicant's, by design: the passport number (written on the portal's page, never typed into Placetta),
+the declaration about themselves, and the fee. What isn't on yet: each portal is notReady, because the pages past its
+start page and its rule on applying for someone else weren't seen. A dry run of the portal worker (FILER_DRY_RUN)
+walks each one to its review page; then notReady comes off and the id goes in FILER_AGENCIES. Until then the card
+says the applicant submits it on the portal from Odelia's answers.
+
+The UK, Canada, Australia and New Zealand have no portal form: only a licensed adviser may help with an application
+there (ADVISER_RULES), so the packet goes to a licensed partner. A country with no portal here is the team's.
+
 ## Work routes added where Chinese companies send staff (2026-12-04)
 
 | Country | Route | Source |
