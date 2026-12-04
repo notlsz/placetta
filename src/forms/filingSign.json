@@ -373,6 +373,7 @@
 "visa-sc-visitor-permit": {"s":"typed","f":"esign","p":"portal","site":"seychelles.govtas.com","open":true,"src":"https://www.ics.gov.sc/visa-and-travel/visiting-seychelles","chk":"2026-12-04"},
 "visa-ss-evisa": {"s":"typed","f":"esign","p":"portal","site":"evisa.gov.ss","src":"https://evisa.gov.ss/","chk":"2026-12-04"},
 "visa-sz-evisa": {"s":"typed","f":"esign","p":"portal","site":"evisa.gov.sz","src":"https://evisa.gov.sz/","chk":"2026-12-04"},
+"visa-td-evisa": {"s":"typed","f":"esign","p":"portal","site":"www.evisa.td","src":"https://www.evisa.td/legal-notice","chk":"2026-12-04"},
 "visa-tr-evisa": {"s":"typed","f":"esign","p":"portal","site":"www.evisa.gov.tr","src":"https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa","chk":"2026-12-04"},
 "visa-tt-evisa": {"s":"typed","f":"esign","p":"portal","site":"nationalsecurity.gov.tt","src":"https://ttconnect.gov.tt/visa-student-permit","chk":"2026-12-04"},
 "visa-tz-visa": {"s":"typed","f":"esign","p":"portal","site":"www.immigration.go.tz","src":"https://www.immigration.go.tz/documents/Visa-guideline.pdf","chk":"2026-12-04"},
