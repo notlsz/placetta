@@ -20078,8 +20078,8 @@
   "checked": "2026-12-04",
   "method": "curl",
   "found": true,
-  "sha256": "2825319075de3496",
-  "context": "วันที่นำเข้าข้อมูล 27 ก.พ. 2567 วันที่ปรับปรุงข้อมูล 27 ก.พ. 2567 | 10,661 view from 1 march 2024, holders of passports for public affairs or ordinary passports of the people's republic of china will be exempted from visa requirement for entry into, exit from, or transit through the kingdom of thailand for each single stay not exceeding thirty (30) days and for a cumulative period of stays not exceeding ninety (90) days in any one "
+  "sha256": "95d16cd9510ad403",
+  "context": "วันที่นำเข้าข้อมูล 27 ก.พ. 2567 วันที่ปรับปรุงข้อมูล 27 ก.พ. 2567 | 10,662 view from 1 march 2024, holders of passports for public affairs or ordinary passports of the people's republic of china will be exempted from visa requirement for entry into, exit from, or transit through the kingdom of thailand for each single stay not exceeding thirty (30) days and for a cumulative period of stays not exceeding ninety (90) days in any one "
  },
  {
   "id": "visa:my-cn-visa-free",
@@ -20288,7 +20288,7 @@
   "checked": "2026-12-04",
   "method": "curl",
   "found": true,
-  "sha256": "a06874795d5fd1c8",
+  "sha256": "42e5938ec5627aae",
   "context": "sa watch resources contact queue home visa tourist visa tourist visa on arrival tourist visa is granted on arrival to the maldives. foreigners traveling to maldives as tourists do not require pre-approval for the visa. however, visitors must satisfy the basic entry requirements to get immigration "
  },
  {
@@ -20448,7 +20448,7 @@
   "checked": "2026-12-04",
   "method": "curl",
   "found": true,
-  "sha256": "806f8579c21de009",
+  "sha256": "dfad8d013839162d",
   "context": "benin 12 bhutan 13 brazil 14 bulgaria 15 cambodia 16 cameron 17 canada 18 chile 19 china 20 columbia 21 comoros 22 cote de ivoire (ivory coast) 23 croatia 24 czech repu"
  },
  {
@@ -20652,13 +20652,53 @@
   "context": "of return travel, an invitation letter, and the host company's cac certificate. while multiple entries are allowed, each individual stay is limited to 30 days; no employment is permitted. click to apply for svv (embassy) click to apply for e-visa temporary & permanen"
  },
  {
+  "id": "visa:rw-voa",
+  "read": "https://www.rwandainturkey.gov.rw/services/service-details/visa-upon-arrival-1",
+  "quote": "As of 1st January 2018, citizens of all countries will be granted a 30-Days single entry visa on arrival at Kigali International Airport and all land borders without prior application.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "46107701dd4f1913",
+  "context": "community abroad (rca) info english english | gov.rw | visa | visa upon arrival as of 1st january 2018, citizens of all countries will be granted a 30-days single entry visa on arrival at kigali international airport and all land borders without prior application. costs a single entry tourist visa costs us $50 (exclusions apply for select cou"
+ },
+ {
+  "id": "visa:ug-tourist",
+  "read": "https://www.immigration.go.ug/services/tourist-visa",
+  "quote": "This visa is granted to travelers coming to Uganda for tourism, medical treatment, family visit etc. this is a single entry visa and can be granted up to 3 months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ea9dc63feb32cb75",
+  "context": " latest news & announcements contact us faqs uganda tourist visa – single entry this visa is granted to travelers coming to uganda for tourism, medical treatment, family visit etc. this is a single entry visa and can be granted up to 3 months. note: visa approval authorisation validity is 90 days (three months) from the d"
+ },
+ {
+  "id": "visa:ug-tourist:more1",
+  "read": "https://www.immigration.go.ug/services/tourist-visa",
+  "quote": "the visas are available online through the Immigration portal.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ea9dc63feb32cb75",
+  "context": "ithin three months of visa approval to avoid this inconvenience where to apply: the visas are available online through the immigration portal. requirements attachments tourism passport copy (bio-data page) with at least 6 "
+ },
+ {
+  "id": "visa:bb-cn-visa-free",
+  "read": "https://www.foreign.gov.bb/wp-content/uploads/2025/11/Updated-visa-list-May-09-2025-002.pdf",
+  "quote": "CHINA (People’s ❖ No Visa required ❖ No Visa required Visa abolition agreement",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e5cbe3cb0911edb0",
+  "context": "ian for foreign remarks nationals nationals travelling abroad entering barbados china (people's ❖ no visa required ❖ no visa required visa abolition agreement republic, including established on may 27, 2014. macau and hong kong) barbadian"
+ },
+ {
   "id": "visa:th-non-b-work-permit",
   "read": "https://mfa.go.th/en/publicservice/non-immigrant-visa-b-for-business-and-work",
   "quote": "Holder of this type of visa wishing to work in Thailand must be granted a work permit before starting work.",
   "checked": "2026-12-04",
   "method": "curl",
   "found": true,
-  "sha256": "edbffb9393efe70b",
+  "sha256": "0914e9c1453cca2d",
   "context": "ss-approved visa category \"b-a\" and investment and business visa category \"ib\". holder of this type of visa wishing to work in thailand must be granted a work permit before starting work. the visa fee is 2,000 baht for single-entry with three-month validity and 5,000"
  },
  {
@@ -20678,7 +20718,7 @@
   "checked": "2026-12-04",
   "method": "curl",
   "found": true,
-  "sha256": "edbffb9393efe70b",
+  "sha256": "0914e9c1453cca2d",
   "context": "wishing to work in thailand must be granted a work permit before starting work. the visa fee is 2,000 baht for single-entry with three-month validity and 5,000 baht for multiple entries with one-year validity. 1.2 nationals of certain countries are required to apply for a visa only at the"
  },
  {
@@ -20688,7 +20728,7 @@
   "checked": "2026-12-04",
   "method": "curl",
   "found": true,
-  "sha256": "e057efe832d84983",
+  "sha256": "22a6434cd283a243",
   "context": "việc của người lao động nước ngoài là \"thực hiện hợp đồng lao động\". đồng thời, người sử dụng lao động nước ngoài thực hiện thủ tục đề nghị cấp giấy phép lao động được quy định tại điều 18 nghị định số 219/2025/nđ-cp. khoản 4 điều 22 nghị định số 219/2025/nđ-cp quy định: \"đối với người lao động "
  },
  {
@@ -20828,7 +20868,7 @@
   "checked": "2026-12-04",
   "method": "curl",
   "found": true,
-  "sha256": "a779b412901a8013",
+  "sha256": "fba2f40f890d7fa3",
   "context": "o be obtained at the airport of tashkent — copies of the air ticket or booking; a confirmation granting the invitee the right to engage in labour activity, issued by the external labour migration agency under the ministry of employment and labour relations of the republic of uzbekistan. to obtain an investment visa, the inviting legal entity with foreign investmen"
  },
  {
@@ -20838,7 +20878,7 @@
   "checked": "2026-12-04",
   "method": "curl",
   "found": true,
-  "sha256": "d4a640019138507c",
+  "sha256": "ae32955af3dfba7a",
   "context": "dical institutions; participates in ensuring safety during citizens' departure; issues, extends, and terminates permits for foreign citizens to work temporarily in uzbekistan; establishes and manages pre-departure adaptation and training centers, includi"
  },
  {

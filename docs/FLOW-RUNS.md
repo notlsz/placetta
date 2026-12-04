@@ -215,3 +215,6 @@ Open:
   Mauritius, Brunei, Seychelles and Nigeria; work routes for Uzbekistan and Cambodia. Verified: visits 64 to 75, work 57
   to 59, 82 countries with at least one. 79 sentences in world.ts, all found by proof-read today. Azerbaijan's
   migration service answered once in three reads; the nightly read keeps the last day seen, so one miss does not drop it.
+- 2026-12-04: fourth round. Rwanda, Uganda and Barbados visitor routes; visits 78, work 59, 85 countries with at least
+  one. The UAE (China on the visa-on-arrival list), Cuba and Bosnia (visa-free for Chinese ordinary passports) are stated
+  on pages this reader and WebFetch can't reach; docs/VISAS.md lists them so the next pass tries again.

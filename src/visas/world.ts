@@ -64,6 +64,9 @@ const BN_CN = "https://www.mfa.gov.bn/china-beijing/SitePages/consularservices.a
 const KH_LABOUR = "https://cdc.gov.kh/laws-and-regulations/employment-and-labor/";
 const SC_VISIT = "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles";
 const NG_TOURIST = "https://immigration.gov.ng/info-center/tourism-visa-f5a/", NG_VISAS = "https://immigration.gov.ng/nigerian-visa/";
+const RW_VOA = "https://www.rwandainturkey.gov.rw/services/service-details/visa-upon-arrival-1";
+const UG_TOURIST = "https://www.immigration.go.ug/services/tourist-visa";
+const BB_LIST = "https://www.foreign.gov.bb/wp-content/uploads/2025/11/Updated-visa-list-May-09-2025-002.pdf";
 const MV_TOURIST = "https://immigration.gov.mv/visa/tourist-visa/";
 
 export const WORLD_VISAS: VisaRoute[] = [
@@ -263,6 +266,22 @@ export const WORLD_VISAS: VisaRoute[] = [
     proof: { quote: "Stay duration: 30 days, single entry within visa validity.", read: NG_TOURIST },
     more: [more("Tourism only, no employment.", "仅限旅游，不得工作。", "Restrictions: No employment. Permitted for tourism only.", NG_TOURIST),
       more("Business visits: up to 30 days a stay, no employment.", "商务访问：每次最长 30 天，不得工作。", "While multiple entries are allowed, each individual stay is limited to 30 days; no employment is permitted.", NG_VISAS)] }),
+  visit({ id: "rw-voa", country: "RW", short: "30-day visa on arrival, every nationality", name: ["Visa on arrival for every nationality", "所有国籍均可办理落地签证"],
+    who: ["Citizens of every country, at Kigali International Airport and all land borders.", "所有国家的公民，在基加利国际机场及所有陆路口岸办理。"],
+    employer: ["30 days, single entry, no prior application; or apply online through Irembo.", "停留 30 天，单次入境，无需事先申请；也可通过 Irembo 在线申请。"],
+    agency: ["Directorate General of Immigration and Emigration, Rwanda (its embassy in Türkiye)", "卢旺达移民总局（驻土耳其使馆）"], url: RW_VOA,
+    proof: { quote: "As of 1st January 2018, citizens of all countries will be granted a 30-Days single entry visa on arrival at Kigali International Airport and all land borders without prior application.", read: RW_VOA } }),
+  visit({ id: "ug-tourist", country: "UG", short: "Tourist visa (online)", name: ["Tourist visa, single entry, applied online", "旅游签证（单次入境，在线申请）"],
+    who: ["A traveller coming for tourism, medical treatment or a family visit, from a country that needs a visa.", "因旅游、就医或探亲来访且所持护照需要签证的旅客。"],
+    employer: ["Up to 3 months, applied for on the Immigration portal before travelling; no visa is issued on arrival.", "最长 3 个月，须在出行前通过移民局门户申请；不办理落地签证。"],
+    agency: ["Directorate of Citizenship and Immigration Control, Uganda", "乌干达公民与移民管理局"], url: UG_TOURIST,
+    proof: { quote: "This visa is granted to travelers coming to Uganda for tourism, medical treatment, family visit etc. this is a single entry visa and can be granted up to 3 months.", read: UG_TOURIST },
+    more: [more("Apply online through the Immigration portal.", "通过移民局门户在线申请。", "the visas are available online through the Immigration portal.", UG_TOURIST)] }),
+  visit({ id: "bb-cn-visa-free", country: "BB", cn: true, short: "No visa (Barbados–China agreement)", name: ["No visa needed under the Barbados–China visa abolition agreement", "依中巴（巴巴多斯）互免签证协定无需签证"],
+    who: ["Chinese citizens on ordinary passports.", "持普通护照的中国公民。"],
+    employer: ["Under the visa abolition agreement established on 27 May 2014.", "依据 2014 年 5 月 27 日签署的互免签证协定。"],
+    agency: ["Ministry of Foreign Affairs and Foreign Trade, Barbados", "巴巴多斯外交和外贸部"], url: BB_LIST,
+    proof: { quote: "CHINA (People’s ❖ No Visa required ❖ No Visa required Visa abolition agreement", read: BB_LIST } }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
