@@ -164,7 +164,11 @@ export type Change =
 /** Something that changed or is coming up, found by the daily monitor (or, in the sample, worked out from the deadlines). */
 export type UpdateItem = { id: string; kind: "deadline" | "renewal" | "filing" | "payment" | "team" | "mail" | "purchase" | "mention"; title: Bi; body?: Bi; app?: string; at: string; read: boolean; prompt?: Bi;
   /** An email Odelia holds for its undo window (a Hands-off ask): its id, for Undo. */
-  undo?: string };
+  undo?: string;
+  /** The monitor's own key for it (what it is about), so repeats fold (src/notice.ts). */
+  key?: string;
+  /** How many times the same words came, and when they first did. */
+  times?: number; since?: string };
 
 export type Audit = { id: string; at: string; actor: Actor; who?: Bi; action: Bi; object: Bi; detail?: Bi };
 export type FactGroup = "business" | "location" | "operations" | "rules";

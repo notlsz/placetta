@@ -1916,4 +1916,25 @@ people ask for the same thing: by typing it.
   to Odelia. Speed never rides on a guess: what nobody said is filled as the usual answer and marked to confirm.
 - `npm run test:start` holds both sides: five requests that start, fourteen that must not.
 
+## 2026-12-04: two approvals made 44 notices in 22 days, and none could be answered where it was read
 
+**What happened.** The founder pasted his Updates page. Two messages had waited for his approval since Nov 12 (fee
+questions to the City of Irvine and to OC Environmental Health). Every morning the monitor wrote two notices about
+them: "2 things waiting for your approval, 2 in one tap" and "2 things need you today". Each was also an email. On
+Mondays a third said "Your week: 1 store all clear", with a "Handle it" button, beside them. Fifty rows, and the only
+way to act on any of them was to leave the page. The two messages themselves existed because he had tapped an idea,
+"I can get the agency fees that aren't published", and Odelia answered by drafting two questions to send instead of
+reading the fee schedules.
+
+**Why.** Two parts of the monitor each told the owner what waits on him, written at different times, and each keyed
+its notice by the date (`approvals:2026-12-03`, `morning:2026-12-03`). A key made from the day is new every day, so
+the database's own uniqueness, which exists to stop repeats, guaranteed one. Nothing tested a second morning. The
+weekly line counted deadlines, renewals and filings, not approvals, so "all clear" was true of what it counted. The
+Updates page was built as a log of notices, not as the place to answer them. And the idea told her to ask, so she
+asked.
+
+**Rule.** A notice is about a thing, not a day: its key is made from what it is about, and every test of a notice runs
+the next morning too. One place decides what the owner hears (`src/notice.ts`): told once, reminded on days 3, 10 and
+24, then every 30. No news is not a notice. What waits on the owner is shown once, live, with its one tap, wherever
+the owner reads about it. Her own progress stays in the timeline and is never an email. Before she asks anyone for a
+fact, she reads the page that may already state it.

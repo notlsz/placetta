@@ -36,7 +36,31 @@ Deno.test("Hands-off: the asks from Odelia's own address are held for the undo w
   assertEquals(r.sent, 2);
   assertEquals(r.later.map((m) => m.kind), ["renewal"]);   // only the renewal needs a run
   assertMatch(r.update!.title.en, /Odelia started 3 things on her own/);
-  assertEquals(r.update!.dedupe, "morning:2026-11-02");
+  // her own progress, under its own key: it stays in the timeline and is never an email (quiet.ts)
+  assertEquals(r.update!.dedupe, "started:2026-11-02");
+});
+
+Deno.test("what waits on the owner is told once, then on days 3, 10 and 24: never once a morning", async () => {
+  const ask = (id: string, en: string) => ({ id, kind: "send", title: { en, zh: en }, does: [], action: { en: "Approve & send", zh: "批准并发送" }, data: [{ id: "to", label: { en: "To", zh: "收件人" }, value: "permits@cityofirvine.org" }, { id: "msg", label: { en: "Message", zh: "消息" }, value: "What are the fees?" }] });
+  const st = { apps: [], controls: { autonomy: "usual" }, deadlines: [], approvals: [ask("ap-irvine", "Ask City of Irvine for tenant improvement permit fees"), ask("ap-oc", "Ask OC Environmental Health for plan check and health permit fees")] };
+  const written = new Map<string, string>();
+  const t = io();
+  const x: InitIO = { ...t.x, noticed: async (_ws, key) => ({ first: written.get(key) ?? null, reminded: Math.max(0, ...[...written.keys()].filter((k) => k.startsWith(key)).map((k) => Number(/:r(\d+)$/.exec(k)?.[1] ?? 0))) }) };
+  const days: string[] = [];
+  for (let d = 0; d <= 22; d++) {
+    const today = new Date(Date.UTC(2026, 10, 12 + d)).toISOString().slice(0, 10);
+    const r = await initiative("ws1", "Qinghuan Tea House", st, today, x, { canStart: false });
+    if (r.update) { assert(!written.has(r.update.dedupe), `${today}: wrote ${r.update.dedupe} twice`); written.set(r.update.dedupe, today); days.push(today); }
+  }
+  assertEquals(days, ["2026-11-12", "2026-11-15", "2026-11-22"], "22 mornings: three notices, where there were 44");
+  const first = [...written.keys()][0];
+  assertMatch(first, /^needs:[0-9a-f]{16}$/);
+  // one of the two is approved: a new, smaller set, told once
+  const r2 = await initiative("ws1", "Qinghuan Tea House", { ...st, approvals: [st.approvals[1]] }, "2026-12-04", x, { canStart: false });
+  assert(r2.update && r2.update.dedupe !== first && /^1 thing needs you$/.test(r2.update.title.en));
+  // both approved: nothing to say
+  const r3 = await initiative("ws1", "Qinghuan Tea House", { ...st, approvals: [] }, "2026-12-04", x, { canStart: false });
+  assertEquals(r3.update, null);
 });
 
 Deno.test("one already claimed isn't held twice; with no mail set up nothing is held", async () => {

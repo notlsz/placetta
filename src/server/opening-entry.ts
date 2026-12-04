@@ -6,7 +6,9 @@ export { publishedDays } from "../plan";
 export { runsOn, overdue } from "../jobs";
 // Finishing jobs on its own (src/finish.ts, src/today.ts): what the monitor settles, picks back up and asks the owner
 export { finishWork, resumable, stampFilings, MAX_RESUMES } from "../finish";
-export { approvalsLine } from "../today";
+export { approvalsLine, oneTap } from "../today";
+// What waits on the owner, told once and reminded rarely (src/notice.ts): the monitor's one notice a morning
+export { noticeKey, reminderNo, standingNotice, toldBefore, REMIND_AFTER, REMIND_EVERY } from "../notice";
 // Appeals (src/appeals): the playbook and the deadline for a denied filing, for the monitor's Update and handoff
 export { appealFor, deadlineFor, daysLeft, NOT_A_LAW_FIRM, TIERS } from "../appeals";
 // Odelia goes first (src/initiative.ts): the morning's moves, the chase email and the Update, for monitor/initiative.ts

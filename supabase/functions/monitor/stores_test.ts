@@ -40,6 +40,9 @@ Deno.test("a renewal 61 to 90 days out gets one early notice that says when Plac
 Deno.test("nothing to say for an empty workspace", () => {
   eq(weekAhead("w", { deadlines: [], stores: [] }, 0, "2026-10-12"), null);
 });
+Deno.test("a week with nothing due, renewing or in progress says nothing: no 'all clear' notice", () => {
+  eq(weekAhead("w", { deadlines: [], stores: [{ id: "s1", name: { en: "Irvine", zh: "尔湾" }, permits: [] }] }, 0, "2026-10-12"), null);
+});
 Deno.test("the week ahead counts what's due, renewing and in progress", () => {
   const u = weekAhead("w", { deadlines: [{ id: "a", date: "2026-10-20", kind: "due", title: { en: "x", zh: "x" } }], stores }, 2, "2026-10-12")!;
   ok(u.title.en.includes("1 due in the next 2 weeks") && u.title.en.includes("2 filings in progress") && u.title.en.includes("renewal"));

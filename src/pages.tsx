@@ -19,6 +19,7 @@ import type { Workspace } from "./model";
 import { useEvidence } from "./evidence";
 import { approvalRoute, planSplit, planSplitLine } from "./approvalRoute";
 import { oneTap } from "./today";
+import { addRule, allowOptions, handsOff } from "./autonomy";
 import { audit } from "./core";
 import { firstPlanClock, secondsSay } from "./plan/prefill";
 import type { Key } from "./i18n";
@@ -1182,6 +1183,20 @@ const UPDATE_KIND: Record<string, { label: { en: string; zh: string }; Icon: () 
   mention: { label: B("Comment", "评论"), Icon: I.message },
 };
 
+/** Whether an update leaves the owner something to do. Odelia's own progress (started, submitted, approved by the
+ *  agency, what she began this morning) is news with nothing to press; it keeps Open when it has a permit. */
+const forOwner = (u: import("./model").UpdateItem): boolean => {
+  if (/^(started|weekdone|week|mailed|done|run|payment_ok|refund):/.test(u.key ?? "")) return false;
+  if (u.kind === "filing") return /^(Action needed|Returned by the agency)|^(需要您处理|被机构退回)/.test(u.title.en + "\n" + u.title.zh) || /needs_info|rejected|agency-asks|rfi|needs_you/.test(u.key ?? "");
+  return true;
+};
+/** The one press on a row that needs the owner, said as what it does (it was "Handle it" on every row). */
+const ACT_WORD: Record<string, { en: string; zh: string }> = {
+  renewal: B("Start the renewal", "开始续办"), deadline: B("Have Odelia do it", "交给 Odelia"), payment: B("Pay it", "去付款"),
+  filing: B("See what's needed", "查看需要什么"), mail: B("Read the reply", "查看回复"), mention: B("See the comment", "查看评论"),
+  purchase: B("See the purchase", "查看购买"), team: B("Ask Odelia", "问 Odelia"),
+};
+
 /** Updates as rows: each one opens the permit or hands it to Odelia. Home shows the latest few; the Updates tab, all. */
 function UpdateList({ items }: { items: import("./model").UpdateItem[] }) {
   const { b, lang, openApp, ask, ws, cloud } = useApp();
@@ -1196,17 +1211,70 @@ function UpdateList({ items }: { items: import("./model").UpdateItem[] }) {
             <div className="upd-tx">
               <p className="upd-t">{b(u.title)}</p>
               {u.body && <p className="upd-b">{b(u.body)}</p>}
-              <p className="upd-m"><span>{b(k.label)}</span><span>{fmtAgo(u.at, lang)}</span>{!u.read && <em>{b(B("New", "新"))}</em>}</p>
+              <p className="upd-m"><span>{b(k.label)}</span><span>{fmtAgo(u.at, lang)}</span>{u.times && u.times > 1 && <span>{lang === "zh" ? `共 ${u.times} 次` : `${u.times} times`}</span>}{!u.read && <em>{b(B("New", "新"))}</em>}</p>
             </div>
             <div className="upd-act">
               {app && <button type="button" className="sbtn quiet" onClick={() => openApp(app.id, u.kind === "mention" ? "comments" : undefined)}>{b(B("Open", "打开"))}</button>}
-              {u.prompt && <button type="button" className="sbtn ink" onClick={() => ask(b(u.prompt!))}>{b(B("Handle it", "去处理"))}</button>}
+              {u.prompt && forOwner(u) && <button type="button" className="sbtn ink" onClick={() => ask(b(u.prompt!))}>{b(ACT_WORD[u.kind] ?? ACT_WORD.team)}</button>}
               {u.undo && canUndo && <button type="button" className="sbtn warm" onClick={() => void cloud!.undoAsk(u.undo!)}>{b(B("Undo", "撤销"))}</button>}
             </div>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * What is waiting on you, once, each with its one tap (the founder's Updates page, Dec 4: two approvals had made 44
+ * notices in 22 days and none could be answered where it was read). The things themselves are shown here, live from the
+ * workspace, so the list is always true: approved, and the row is gone. The notices that only repeated them are folded
+ * out of the list below (src/notice.ts).
+ *
+ * A message that passed every check (src/today.ts) is approved right here: who it goes to is on the row, Read it opens
+ * the whole card, and the undo window still covers it. Two or more go together. "Don't ask again" adds the owner's own
+ * Always allow rule for that recipient, the same rule the card offers, so the next one like it never asks. A filing to
+ * sign, a payment, a document or anything flagged keeps its own card, one tap away.
+ */
+function NeedsNow() {
+  const { b, lang, ws, busy, approve, openApproval, editWs, cloud, go } = useApp();
+  const [going, setGoing] = useState(false);
+  const zh = lang === "zh", owner = !cloud || cloud.owner;
+  const today = new Date().toISOString().slice(0, 10);
+  const waiting = ws.approvals.filter(a => !a.auto);
+  if (!waiting.length) return null;
+  const tap = new Set(oneTap(ws, today, { account: !!cloud, filings: !cloud || cloud.plan === "monthly" }).ids);
+  const clean = waiting.filter(a => tap.has(a.id));
+  const all = async () => { setGoing(true); try { for (const a of clean) await approve(a.id); } finally { setGoing(false); } };
+  const always = async (a: Approval) => { const o = allowOptions(a, ws)[0]; if (!o) return; editWs(addRule({ kind: "allow", action: o.action, target: o.target }, cloud?.email)); await approve(a.id); };
+  const sends = waiting.filter(a => a.kind === "send").length;
+  return (
+    <section className="nn" aria-label={zh ? "等您处理" : "Waiting on you"}>
+      <header className="nn-h">
+        <h2>{zh ? `${waiting.length} 项等您处理` : waiting.length === 1 ? "1 thing is waiting on you" : `${waiting.length} things are waiting on you`}</h2>
+        {clean.length > 1 && <Pill kind="ink" sm disabled={busy || going} onClick={() => void all()}>{zh ? (clean.length === waiting.length ? "全部批准" : `批准 ${clean.length} 项`) : clean.length === 2 && waiting.length === 2 ? "Approve both" : `Approve ${clean.length}`}</Pill>}
+      </header>
+      <ul className="nn-l">
+        {waiting.map(a => {
+          if (!tap.has(a.id) || a.kind !== "send") return <li key={a.id}><NeedRow a={a} compact /></li>;
+          const to = a.data?.find(f => f.id === "to")?.value, rule = owner ? allowOptions(a, ws)[0] : undefined;
+          return (
+            <li key={a.id} className="nn-r">
+              <span className="nn-tx"><b>{b(a.title)}</b><small>{[to && (zh ? `发给 ${to}` : `To ${to}`), zh ? "无费用" : "No fee", zh ? "已通过全部核对" : "Passed every check"].filter(Boolean).join(zh ? "，" : ", ")}</small></span>
+              <span className="nn-act">
+                <button type="button" className="lnk" onClick={() => openApproval(a.id)}>{zh ? "查看内容" : "Read it"}</button>
+                {rule && <button type="button" className="lnk" disabled={busy || going} title={b(rule.label)} onClick={() => void always(a)}>{zh ? "始终批准" : "Always approve"}</button>}
+                <Pill sm disabled={busy || going} onClick={() => void approve(a.id)}>{zh ? "批准" : "Approve"}</Pill>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="nn-f">
+        <span>{zh ? "您批准之前，不会提交、付款或发送任何内容。批准后的短暂时间内仍可撤销。" : "Nothing is filed, paid or sent until you approve. You can undo for a few minutes after."}</span>
+        {owner && sends > 0 && !handsOff(ws.controls?.autonomy) && <button type="button" className="lnk" onClick={() => go("settings", "autonomy")}>{zh ? "少问我一些" : "Ask me less"}<I.chevR /></button>}
+      </p>
+    </section>
   );
 }
 
@@ -1222,6 +1290,7 @@ export function UpdatesPage() {
         ? B("Placetta checks every morning for filing changes, deadlines and renewals, and emails the owners when something needs them.", "快哉每天早上检查申报进展、截止日期和续期，有需要处理的事项时会发邮件通知所有者。")
         : B("What changed and what's coming up, checked every morning.", "每天早上检查的最新进展和即将到来的事项。"))}</p>
       <HeldSends />
+      <NeedsNow />
       {updates.length === 0 ? (
         <div className="empty-up"><p>{b(B("Nothing new. Deadlines, renewals and filing changes show up here as they happen.", "暂无新动态。截止日期、续期和申报进展会在发生时显示在这里。"))}</p></div>
       ) : <UpdateList items={updates} />}

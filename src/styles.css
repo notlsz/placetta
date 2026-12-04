@@ -1140,6 +1140,32 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ------------------------------ updates ------------------------------ */
+/* Waiting on you (src/pages.tsx NeedsNow): the things themselves, once, each with its one tap. One quiet card: the
+   count and "Approve both" on a line, then a row per thing with its words on the left and its taps on the right. */
+.nn { margin: 0 0 22px; padding: 18px 20px 16px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .1), 0 14px 34px -26px rgba(var(--e), .5); }
+.nn-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; }
+.nn-h h2 { margin: 0; font-family: var(--serif); font-size: 20px; line-height: 26px; font-weight: 500; color: var(--ink); text-wrap: balance; }
+.nn-l { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.nn-r { display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; min-height: 56px; padding: 8px 0; }
+.nn-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nn-tx b { font-size: 15px; font-weight: 500; line-height: 21px; color: var(--ink); overflow-wrap: anywhere; }
+.nn-tx small { font-size: 13px; line-height: 19px; color: var(--ink2); overflow-wrap: anywhere; }
+.nn-act { flex: none; display: flex; align-items: center; gap: 16px; }
+.nn-act .lnk { font-size: 13.5px; line-height: 36px; white-space: nowrap; }
+/* a payment, a signature or a document keeps its own row (NeedRow), flat inside this card: no card in a card */
+.nn-l .appr, .nn-l .appr.compact, .nn-l .appr.k-pay { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; min-height: 56px; margin: 0; padding: 8px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.nn-l .appr .appr-ico { display: none; }   /* every row starts on the card's left edge */
+.nn-l .appr .appr-tx { flex: 1 1 220px; min-width: 0; }
+.nn-l .appr .appr-btns, .nn-l .appr > .pill { flex: none; margin-left: auto; }
+.nn-f { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 10px 0 0; font-size: 13px; line-height: 19px; color: var(--ink3); }
+.nn-f .lnk { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; white-space: nowrap; }
+.nn-f .lnk svg { width: 11px; height: 11px; }
+@media (max-width: 700px) {
+  .nn { padding: 16px 16px 14px; }
+  .nn-r { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 0; }
+  .nn-act { flex-wrap: wrap; justify-content: flex-end; gap: 4px 16px; }
+  .nn-l .appr .appr-btns { flex-wrap: wrap; justify-content: flex-end; }
+}
 .updates { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .upd { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
 .upd.unread { box-shadow: 0 0 0 1px rgba(77, 115, 163, .28), 0 10px 28px -20px rgba(45, 75, 120, .45); }
