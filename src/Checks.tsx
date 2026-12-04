@@ -56,7 +56,7 @@ function Watching() {
   );
 }
 
-export function ChecksSheet({ onClose, store }: { onClose: () => void; store?: string }) {
+export function ChecksSheet({ onClose, onBack, store }: { onClose: () => void; onBack?: () => void; store?: string }) {
   const { ws, lang, b } = useApp();
   const zh = lang === "zh";
   const [only, setOnly] = useState(store ?? "");
@@ -66,9 +66,8 @@ export function ChecksSheet({ onClose, store }: { onClose: () => void; store?: s
   const shown = all.filter(c => filter === "all" || (filter === "pass" ? c.state === "pass" : c.state !== "pass"));
   const stores = ws.stores ?? [];
   return (
-    <SetSheet title={zh ? "合规检查" : "Checks"} onClose={onClose} className="ts-body"
-      sub={zh ? "每家门店的每项执照、续期、存档证明和员工证书，按通过与否列出。只有存档记录才算通过，没有记录就显示“未存档”。"
-        : "Every license, renewal, proof on file and staff certificate at each store, as passing or failing. A check passes only on a record; with no record it says so."}>
+    <SetSheet title={zh ? "全部检查" : "Every check"} onClose={onClose} back={onBack} className="ts-body"
+      sub={zh ? "每项执照、续期、存档证明和员工证书，是否通过。只有存档记录才算通过。" : "Every license, renewal, proof on file and staff certificate, passing or failing. A check passes only on a record."}>
       {stores.length > 1 && (
         <label className="ts-field">{zh ? "门店" : "Store"}
           <Select value={only} onChange={e => setOnly(e.target.value)}>

@@ -1,4 +1,7 @@
 import { inspectionsFor } from "./inspections/forStore";
+import { Standing } from "./Standing";
+import { StoreTools, type ToolKey } from "./StoreTools";
+import { SetSheet } from "./SetUI";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Guard } from "./SafeBoundary";
 import { openSettings } from "./Settings";
@@ -10,7 +13,7 @@ import { daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, inDays, sevOf } from "./
 import { basisLine, estimateSay, openingLine, openingPath, type Evidence } from "./smart";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
 import { useEvidence } from "./evidence";
-import { I, Menu, Pill, StatusChip } from "./ui";
+import { I, Pill, StatusChip } from "./ui";
 import { saveFile } from "./files";
 import { parseStoreList, permitsOnOpening, planCsv, planStores, toWorkspace, type FormStat } from "./plan";
 import * as api from "./cloud/api";
@@ -480,7 +483,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
 
 /* Many stores at once: paste the expansion list, get every permit per store with fees, real agency times and the date
    to file by, then add them all. The plan shows before anything is filed or paid. */
-function BulkPlan({ onClose }: { onClose: () => void }) {
+function BulkPlan({ onClose, onBack }: { onClose: () => void; onBack?: () => void }) {
   const { b, lang, ws, editWs, say, cloud } = useApp();
   const zh = lang === "zh";
   const [text, setText] = useState("");
@@ -507,12 +510,12 @@ function BulkPlan({ onClose }: { onClose: () => void }) {
   };
   const usd = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
   return (
-    <section className="bulk">
-      <header className="bulk-h">
-        <h2>{zh ? "一次规划多家门店" : "Plan many stores at once"}</h2>
-        <button type="button" className="icbtn" onClick={onClose} aria-label={zh ? "关闭" : "Close"}><I.x /></button>
-      </header>
-      <p className="bulk-sub">{zh ? "每行一家门店：店名、地址、开业日期，用制表符、分号或竖线分隔。可直接从表格粘贴。" : "One store per line: name, address and opening date, separated by tabs, semicolons or pipes. Paste straight from your spreadsheet."}</p>
+    <SetSheet title={zh ? "规划新门店" : "Plan new stores"} onClose={onClose} back={onBack} className="bulk-body"
+      sub={zh ? "每行一家门店：店名、地址、开业日期。可直接从表格粘贴。" : "One store per line: name, address and opening date. Paste straight from a spreadsheet."}
+      foot={plans.length > 0 ? <>
+        <button type="button" className="pill quiet" onClick={() => void saveFile("placetta-store-plan.csv", new Blob([planCsv(plans)], { type: "text/csv" }))}><I.download />{zh ? "导出 CSV" : "Export CSV"}</button>
+        <Pill kind="ink" onClick={add}>{zh ? `添加 ${plans.length} 家门店` : `Add ${plans.length} store${plans.length === 1 ? "" : "s"}`}</Pill>
+      </> : <small>{zh ? "粘贴后，每家店的表格、规费和日期会立即列出。" : "Each store's forms, fees and dates show as you paste."}</small>}>
       <textarea className="bulk-in" rows={6} value={text} onChange={e => setText(e.target.value)} spellCheck={false}
         placeholder={"Flushing\t136-20 Roosevelt Ave, Flushing, NY 11354\t2026-12-15\nIrvine; 4250 Barranca Pkwy, Irvine, CA 92604; 1/20/2027"} />
       {plans.length > 0 && (<>
@@ -547,22 +550,27 @@ function BulkPlan({ onClose }: { onClose: () => void }) {
             </details>
           ))}
         </div>
-        <div className="m-btns">
-          <button type="button" className="pill quiet" onClick={() => void saveFile("placetta-store-plan.csv", new Blob([planCsv(plans)], { type: "text/csv" }))}><I.download />{zh ? "导出 CSV" : "Export CSV"}</button>
-          <Pill kind="ink" onClick={add}>{zh ? `添加 ${plans.length} 家门店` : `Add ${plans.length} store${plans.length === 1 ? "" : "s"}`}</Pill>
-        </div>
       </>)}
-    </section>
+    </SetSheet>
   );
 }
 
 export function Stores() {
-  const { t, b, ws, ask, busy, lang, cloud, go } = useApp();
+  const { t, b, ws, ask, busy, lang, go } = useApp();
   const [open, setOpen] = useState<string | null>(null);
   const [bulk, setBulk] = useState(false);
   const [check, setCheck] = useState(false);
   const [report, setReport] = useState(false);
   const [sheet, setSheet] = useState<"checks" | "trust" | "q" | "replicate" | null>(null);
+  // Store tools (src/StoreTools.tsx): one list, and every tool opens in the same sheet with the way back to it
+  const [tools, setTools] = useState(false);
+  const pick = (k: ToolKey) => {
+    setTools(false);
+    if (k === "report") setReport(true); else if (k === "plan") setBulk(true); else if (k === "check") setCheck(true);
+    else if (k === "hq") openSettings(go, "hq");
+    else setSheet(k === "copy" ? "replicate" : k === "checks" ? "checks" : k === "share" ? "trust" : "q");
+  };
+  const back = () => { setReport(false); setBulk(false); setCheck(false); setSheet(null); setTools(true); };
   const stores = ws.stores ?? [];
   const s = stores.find(x => x.id === open);
   const ev = useEvidence();
@@ -577,24 +585,16 @@ export function Stores() {
       <header className="ph"><div className="ph-tx"><h1>{t("nav_stores")}</h1><p className="ph-long">{b(storesSay)}</p><p className="ph-short">{b(storesSay)}</p></div>
         {/* one action in view, the rest behind More: four pills in a row read as clutter, and stack four deep on a phone */}
         <div className="ph-acts st-acts">
-          <Menu className="st-more" buttonClass="lnk st-tools" label={lang === "zh" ? "门店工具" : "Store tools"} button={<>{lang === "zh" ? "门店工具" : "Store tools"}<I.chev /></>} items={[
-            ...(stores.length > 0 ? [{ key: "report", label: lang === "zh" ? "价值报告" : "Value report", onPick: () => setReport(true) }] : []),
-            ...(!bulk ? [{ key: "bulk", label: lang === "zh" ? "规划多家门店" : "Plan many stores", onPick: () => setBulk(true) }] : []),
-            ...(!check ? [{ key: "check", label: lang === "zh" ? "检查已开业门店" : "Check stores already open", onPick: () => setCheck(true) }] : []),
-            ...(stores.length > 0 ? [{ key: "replicate", label: lang === "zh" ? "复制这家门店" : "Replicate this store", onPick: () => setSheet("replicate") },
-              { key: "checks", label: lang === "zh" ? "合规检查" : "Checks", onPick: () => setSheet("checks") },
-              { key: "trust", label: lang === "zh" ? "状态页" : "Status pages", onPick: () => setSheet("trust") },
-              { key: "q", label: lang === "zh" ? "回答合规问卷" : "Answer a questionnaire", onPick: () => setSheet("q") }] : []),
-            ...(cloud?.owner && stores.length > 0 ? [{ key: "hq", label: lang === "zh" ? "与总部共享" : "Share with headquarters", onPick: () => openSettings(go, "hq") }] : []),
-          ]} />
+          <button type="button" className="lnk st-tools" aria-haspopup="dialog" onClick={() => setTools(true)}><I.apps />{lang === "zh" ? "门店工具" : "Store tools"}</button>
         </div></header>
-      {report && <ValueReportSheet onClose={() => setReport(false)} />}
-      {bulk && <BulkPlan onClose={() => setBulk(false)} />}
-      {check && <StoresCheckPanel onClose={() => setCheck(false)} />}
-      {sheet === "checks" && <ChecksSheet onClose={() => setSheet(null)} />}
-      {sheet === "trust" && <TrustShare onClose={() => setSheet(null)} />}
-      {sheet === "q" && <QuestionnaireSheet onClose={() => setSheet(null)} />}
-      {sheet === "replicate" && <ReplicateSheet onClose={() => setSheet(null)} />}
+      {tools && <StoreTools onPick={pick} onClose={() => setTools(false)} />}
+      {report && <ValueReportSheet onClose={() => setReport(false)} onBack={back} />}
+      {bulk && <BulkPlan onClose={() => setBulk(false)} onBack={back} />}
+      {check && <StoresCheckPanel onClose={() => setCheck(false)} onBack={back} />}
+      {sheet === "checks" && <ChecksSheet onClose={() => setSheet(null)} onBack={back} />}
+      {sheet === "trust" && <TrustShare onClose={() => setSheet(null)} onBack={back} />}
+      {sheet === "q" && <QuestionnaireSheet onClose={() => setSheet(null)} onBack={back} />}
+      {sheet === "replicate" && <ReplicateSheet onClose={() => setSheet(null)} onBack={back} />}
       <ReplicaFacts />
       {/* the stores lead and the map follows them (Dec 4): the page opens on what each store needs, and the map, with its
           counts, layers and suppliers, is one scroll down at the size the founder asked for */}
@@ -603,6 +603,8 @@ export function Stores() {
         <div className="store-rows">{stores.map(x => <StoreRow key={x.id} s={x} onOpen={() => setOpen(x.id)} />)}</div>
         {/* Odelia's one line under the stores (Paul Smith): the next thing a growing owner does, one tap to start it */}
         {!CLASSIC_STORES && <button type="button" className="st-next" disabled={busy} onClick={() => ask(lang === "zh" ? "我要再开一家店。" : "I'm opening another store.")}><span className="st-next-bot" aria-hidden="true"><AgentBot size={22} interactive={false} /></span><span className="st-next-tx">{lang === "zh" ? "要再开一家店？告诉我地址。" : "Opening another store? Tell me the address."}</span><I.chevR /></button>}
+        {/* where each country and city stands, then the map it points into (src/Standing.tsx) */}
+        <Standing onOpen={setOpen} />
         <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} /></Suspense></Guard>
       </>) : stores.length === 1 ? (
         // one store: its card beside its permits, so the page is the store's own dashboard, not a card in an empty page

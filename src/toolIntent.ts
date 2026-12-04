@@ -21,9 +21,9 @@ export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegE
     words: /\b(inspections?|inspectors?|health grade|re-?inspect\w*|mock)\b|检查|卫生|验收/i,
   },
   documents: {
-    tools: ["review_documents", "import_file", "find_files"],
-    about: "read uploaded documents, import a file, find files in a connected drive",
-    words: /\b(documents?|files?|uploads?|uploaded|attach\w*|pdfs?|docx|lease|certificates?|letters?|scans?|import|spreadsheet|drive|dropbox|folder)\b|文件|上传|附件|合同|租约|证书|信函|文档/i,
+    tools: ["review_documents", "import_file", "find_files", "fill_document", "find_documents", "draft_sheet"],
+    about: "read uploaded documents, pull one up, fill in the owner's own PDF form, Word file or Excel sheet, write a spreadsheet, import a file, find files in a connected drive",
+    words: /\b(documents?|files?|uploads?|uploaded|attach\w*|pdfs?|docx|xlsx|excel|word file|lease|certificates?|letters?|scans?|import|spreadsheet|drive|dropbox|folder|fill (it |this |that |them )?(in|out)|forms?|paperwork|templates?|contracts?|invoices?|receipts?|w-?9|records?)\b|文件|上传|附件|合同|租约|证书|信函|文档|填写|填表|表格|表单|模板|发票|单据/i,
   },
   mail: {
     tools: ["search_email", "read_email", "send_email", "add_calendar_event"],

@@ -37,6 +37,7 @@ const PROOF = {
   chagee: true,         // Jackie's (Ferrari) quote and "5 months saved". Evidence: CHAGEE's written permission, and the filing and approval dates that show the 5 months
   stanford: true,       // Stefan's quote, "9 filings" and "approved in 4 months". Evidence: his signed release and the approval records
   wakimasu: true,       // Wakimasu named as a case study with its logo. Evidence: Wakimasu's written permission and the engagement on file
+  blank: true,          // Blank Robotics named among the customers, in its own words (what it builds). Added by the founder on 2026-12-04; no quote, result or number is claimed for it
   partners: true,       // Partners section: Anthropic, NVIDIA and Google, and the IPO note. Evidence: the partnership agreements, and each company's OK to show its logo
   monthsSooner: true    // "Open months sooner" and "Brands open sooner". Evidence: before and after timelines from real openings, enough to show it is typical
 };
@@ -64,7 +65,7 @@ en:{
  "map.all":"Full map",
  "tea.tab1":"Tea",
  "map.fr":"Freight", "map.fs":"ways we help move goods into a new market: sea, air, rail and road", "map.subfr":"Beyond permits, we help customers get their goods into each new market, by sea, air, rail and road.",
- "foot.slogan":"Open anywhere. We handle the paperwork.",
+ "foot.slogan":"The world, one yes away.",
  "fl.desc":"Map of the sea, air, rail and road routes our customers' containers travel between Asia, the Americas, Europe, the Middle East, Africa and Australia, including the Arctic route", "fl.msea":"By sea", "fl.mair":"By air", "fl.mrail":"By rail", "fl.mroad":"By road",
  "mon.k1":"changes tracked", "mon.catch":"Odelia caught this for you", "mon.new":"New", "mon.imp.time":"Deadline impact", "mon.imp.cost":"Cost impact", "mon.imp.risk":"Risk to your stores", "mon.done":"Odelia already", "mon.dn1":"Read the source", "mon.dn2":"Matched it to your markets", "mon.dn3":"Added it to your deadlines", "mon.dn4":"Wrote your next step", "mon.catchd":"Flagged when it was published, {n} before the deadline", "mon.catche":"Flagged when it was published, with the next step ready", "mon.mo":"{n} months", "mon.mo1":"1 month", "mon.k2":"need action now", "mon.k3":"days to your next deadline",
  "bel.ex":"Example plan", "case.c5":"Changes the map", "case.c6":"Decides the site",
@@ -171,7 +172,7 @@ zh:{
  "map.all":"查看全图",
  "tea.tab1":"茶企",
  "map.fr":"跨境货运", "map.fs":"种运输方式：海运、空运、铁路和公路，协助把货物运进新市场", "map.subfr":"除了办理许可，我们还协助客户把货物运进每个新市场，海陆空铁皆可。",
- "foot.slogan":"开到哪里，手续都交给快哉。",
+ "foot.slogan":"天下，只等你点头。",
  "fl.desc":"客户货柜经海运、空运、铁路和公路往返于亚洲、美洲、欧洲、中东、非洲和澳洲之间的路线地图，包括北极航线", "fl.msea":"海运", "fl.mair":"空运", "fl.mrail":"铁路", "fl.mroad":"公路",
  "mon.k1":"项变化正在跟踪", "mon.catch":"Odelia 为您发现了这项变化", "mon.new":"新", "mon.imp.time":"时间影响", "mon.imp.cost":"成本影响", "mon.imp.risk":"门店风险", "mon.done":"Odelia 已经", "mon.dn1":"读完原始来源", "mon.dn2":"匹配到您的市场", "mon.dn3":"加入了截止日期", "mon.dn4":"写好了下一步", "mon.catchd":"发布当天即已标记，距截止日还有{n}", "mon.catche":"发布当天即已标记，下一步已准备好", "mon.mo":"{n}个月", "mon.mo1":"1个月", "mon.k2":"项需要立即处理", "mon.k3":"天后到达下一个截止日",
  "bel.ex":"示例方案", "case.c5":"改变选址", "case.c6":"决定选址",
@@ -761,8 +762,8 @@ Object.assign(T.en, {"hk.t": "Your newest teammate, for every license", "pt10.t"
 Object.assign(T.zh, {"hk.t": "您团队的新成员，专办每一张执照", "pt10.t": "与 Anthropic、NVIDIA 和 Google 建立合作。", "pt10.l": "查看公告", "c96.h": "每家店一个价。<em>比找代办公司还省。</em>"});
 Object.assign(T.en, {"st.note": "$149 a store a month. Nothing is filed or paid without your approval."});
 Object.assign(T.zh, {"st.note": "每家门店每月 149 美元。未经您批准，不提交、不付款。"});
-Object.assign(T.en, {"cs10.k": "Plans we have mapped", "cs10.w": "Wakimasu Wagyu", "cs10.ws": "10 requirements, from the plant in Japan to a New York dining room", "cs10.y": "Yeesy Capital", "cs10.ys": "27 US warehouses in six states, a $240 million build", "cs10.q": "Qiaomu Foods", "cs10.qs": "First US factory, a $38 million plant in Ontario, California"});
-Object.assign(T.zh, {"cs10.k": "我们梳理过的方案", "cs10.w": "Wakimasu 和牛", "cs10.ws": "10 项要求，从日本工厂到纽约餐厅", "cs10.y": "易赛资本", "cs10.ys": "在美国六个州开设 27 座仓库，总投资 2.4 亿美元", "cs10.q": "乔木食品", "cs10.qs": "首家美国工厂，位于加州安大略市，投资 3,800 万美元"});
+Object.assign(T.en, {"cs10.k": "Building with Placetta", "cs10.b": "Blank Robotics", "cs10.bs": "Home robots each customer designs, from as few parts as possible", "cs10.w": "Wakimasu Wagyu", "cs10.ws": "10 requirements, from the plant in Japan to a New York dining room", "cs10.y": "Yeesy Capital", "cs10.ys": "27 US warehouses in six states, a $240 million build", "cs10.q": "Qiaomu Foods", "cs10.qs": "First US factory, a $38 million plant in Ontario, California"});
+Object.assign(T.zh, {"cs10.k": "与快哉同行", "cs10.b": "Blank Robotics", "cs10.bs": "由每位客户亲自设计的家用机器人，零件尽可能少", "cs10.w": "Wakimasu 和牛", "cs10.ws": "10 项要求，从日本工厂到纽约餐厅", "cs10.y": "易赛资本", "cs10.ys": "在美国六个州开设 27 座仓库，总投资 2.4 亿美元", "cs10.q": "乔木食品", "cs10.qs": "首家美国工厂，位于加州安大略市，投资 3,800 万美元"});
 // land10d: a named plan shows only while its PROOF flag is on, like the quotes
 document.querySelectorAll("#case .pf-big[data-flag]").forEach(e => { e.hidden = !PROOF[e.dataset.flag]; });
 { const c = document.getElementById("cs10"); if (c) { c.querySelectorAll("[data-flag]").forEach(li => { li.hidden = !PROOF[li.dataset.flag]; }); if (![...c.querySelectorAll("[data-flag]")].some(li => !li.hidden)) c.classList.add("solo"); } }

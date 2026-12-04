@@ -29,6 +29,27 @@ const ZW_HOME = "https://www.zimimmigration.gov.zw/", ZW_B = "https://www.zimimm
 const GH_VISAS = "https://www.gis.gov.gh/visas/";
 const BD_MRV = "https://visa.gov.bd/";
 const PE_TOURIST = "https://www.gob.pe/36240-solicitar-visa-de-turista-para-ingresar-al-peru?child=112920";
+const TW_FREE = "https://www.boca.gov.tw/cp-220-4486-7785a-2.html";
+/* Taiwan's visa-exemption program, from the Bureau of Consular Affairs' list (read 2026-12-04): 90 days for these, plus
+   Honduras; 30 days for Belize, Malaysia, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines,
+   Singapore and the Dominican Republic; 14 days for Oman, Thailand, Brunei and the Philippines. */
+const TW_90 = ["AL", "AD", "AU", "AT", "BE", "BG", "CA", "CL", "HR", "CY", "CZ", "DK", "EE", "SZ", "FI", "FR", "DE", "GR", "GT", "VA", "HU", "IS", "IE", "IL", "IT", "JP", "XK", "KR", "LV", "LI", "LT", "LU", "MT", "MH", "MC", "NL", "NZ", "MK", "NO", "PW", "PY", "PL", "PT", "RO", "SM", "SK", "SI", "ES", "SE", "CH", "TV", "GB", "US", "HN"];
+const TW_30 = ["BZ", "MY", "KN", "LC", "VC", "SG", "DO"], TW_14 = ["OM", "TH", "BN", "PH"];
+const LB_LIST_URL = "https://www.general-security.gov.lb/en/posts/38";
+/* Lebanon's free one-month tourist visa at the border, for the countries in Section one of General Security's list
+   (read 2026-12-04; Macau is on it, so both codes the app uses for it are here). */
+const LB_FREE = ["AD", "AG", "AR", "AM", "AU", "AT", "AZ", "BS", "BB", "BY", "BE", "BZ", "BT", "BR", "BG", "CA", "CL", "CN", "CR", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "GE", "DE", "GB", "GR", "NL", "HK", "HU", "IS", "IQ", "IE", "IT", "JP", "KG", "LV", "LI", "LT", "LU", "MO", "MAC", "MK", "MY", "MT", "MX", "MD", "MC", "ME", "NZ", "NO", "PA", "PY", "PE", "PL", "PT", "RO", "RU", "WS", "SM", "RS", "SG", "SK", "SI", "KR", "ES", "KN", "SE", "CH", "TJ", "TM", "UA", "UY", "US", "UZ", "VE"];
+const MM_VOA = "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/";
+const BS_FREE_URL = "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/";
+/* The Bahamas' visa-exempt lists (Department of Immigration, read 2026-12-04): up to eight months for the first, up to
+   three months for the second (China on it), and Hong Kong's ordinary passports for three months. */
+const BS_8 = ["AG", "BE", "CA", "DK", "GR", "IS", "IT", "LI", "LU", "NO", "SM", "CH", "TR", "GB", "US"];
+const BS_3 = ["AR", "AM", "AU", "AT", "AZ", "BH", "BD", "BB", "BZ", "BJ", "BO", "BW", "BR", "BN", "BG", "CV", "CL", "CN", "CO", "CR", "HR", "CY", "CZ", "DM", "EC", "SV", "EE", "SZ", "FJ", "FI", "FR", "GM", "GE", "DE", "GH", "GD", "GT", "GY", "VA", "HN", "HU", "IE", "IL", "JM", "JP", "KE", "KI", "KR", "XK", "KW", "LV", "LS", "LT", "MW", "MY", "MV", "ML", "MT", "MH", "MU", "MX", "FM", "MD", "MC", "NA", "NR", "NL", "NZ", "NI", "MK", "OM", "PA", "PG", "PY", "PE", "PL", "PT", "QA", "RO", "RU", "RW", "KN", "LC", "VC", "WS", "ST", "SC", "SL", "SG", "SK", "SI", "SB", "ZA", "ES", "LK", "SR", "SE", "TZ", "TO", "TT", "TV", "UG", "AE", "UY", "VU", "VE", "ZM", "ZW", "HK"];
+const VU_TOURIST = "https://www.immigration.gov.vu/tourist-visa/", VU_VISITOR = "https://www.immigration.gov.vu/visitor-visa/";
+const ET_BIZ = "https://ics.gov.et/services/business-visa-application/";
+const UY_MI = "https://www.gub.uy/ministerio-interior/comunicacion/publicaciones/regimen-visas-admision";
+const UY_GZ = "https://www.gub.uy/ministerio-relaciones-exteriores/consulado-general-guangzhou/tramites-servicios/visas";
+const CO_V_TUR = "https://cancilleria.gov.co/node/26938", CO_APPLY = "https://cancilleria.gov.co/node/18628";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -358,6 +379,77 @@ export const WORLD_VISAS: VisaRoute[] = [
     employer: ["Up to 183 days, one visit or several within 12 months of issue, not extendable. Tourism only; work needs a work visa.", "最长 183 天，可在签发后 12 个月内一次或多次停留，不可延期。仅限旅游；工作须办理工作签证。"],
     agency: ["Ministry of Foreign Affairs of Peru (its consulates)", "秘鲁外交部（驻外领事馆）"], url: PE_TOURIST,
     proof: { quote: "El plazo máximo de permanencia con este visado es de hasta 183 días calendario sin posibilidad de prórroga", read: PE_TOURIST } }),
+  visit({ id: "tw-visa-exempt", country: "TW", short: "Visa-exempt entry (14 to 90 days)", name: ["Visa-exempt entry to Taiwan", "免签入境台湾"],
+    who: ["Nationals of the countries on the Bureau of Consular Affairs' visa-exemption list: 90 days for most of Europe, the US, the UK, Canada, Japan, Korea, Australia and New Zealand; 30 days for Malaysia, Singapore and a few others; 14 days for Thailand, the Philippines, Brunei and Oman.", "台湾外交部领事事务局免签名单所列国家的国民：欧洲大部分国家、美国、英国、加拿大、日本、韩国、澳大利亚和新西兰 90 天；马来西亚、新加坡等 30 天；泰国、菲律宾、文莱和阿曼 14 天。"],
+    employer: ["For a visit; work needs a visa and a work permit. Not for PRC, Hong Kong or Macau passports, which have their own entry permits.", "仅限访问；工作须办理签证和工作许可。不适用于中华人民共和国、香港或澳门护照，其另有入境许可规定。"],
+    agency: ["Bureau of Consular Affairs, Ministry of Foreign Affairs (Taiwan)", "台湾外交部领事事务局"], url: TW_FREE,
+    only: { nationals: [...TW_90, ...TW_30, ...TW_14], text: B("Nationals of the countries on Taiwan's visa-exemption list (not PRC, Hong Kong or Macau passports).", "台湾免签名单所列国家的国民（不含中华人民共和国、香港或澳门护照）。") },
+    proof: { quote: "Nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 90 days:", read: TW_FREE },
+    more: [more("The United Kingdom and the United States are on the 90-day list.", "英国和美国在 90 天名单内。", "United Kingdom*, and United States of America*", TW_FREE),
+      more("Korea is on the 90-day list.", "韩国在 90 天名单内。", "Republic of Korea, Latvia", TW_FREE),
+      more("30 days: Belize, Malaysia, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines, Singapore.", "30 天：伯利兹、马来西亚、圣基茨和尼维斯、圣卢西亚、圣文森特和格林纳丁斯、新加坡。", "Nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 30 days: Belize*, Malaysia, Saint Kitts and Nevis*, Saint Lucia*, Saint Vincent and the Grenadines, and Singapore.", TW_FREE),
+      more("14 days for Thailand, until 31 July 2027.", "泰国 14 天，至 2027 年 7 月 31 日。", "Nationals of the Kingdom of Thailand (effective until July 31, 2027), except those holding diplomatic or official/service passports, are eligible for the visa-exemption program, with a duration of stay of up to 14 days.", TW_FREE),
+      more("14 days for Oman.", "阿曼 14 天。", "Nationals of Oman are eligible for the visa-exemption program, with a duration of stay of up to 14 days.", TW_FREE)] }),
+  visit({ id: "lb-tourist-free", country: "LB", short: "Free tourist visa at the border (one month)", name: ["Lebanon's free tourist visa at the border", "黎巴嫩口岸免费旅游签证"],
+    who: ["Citizens of the countries in Section one of General Security's list, China, Hong Kong, Macau, the US, the UK and most of Europe among them, coming as tourists.", "黎巴嫩国家安全总局名单第一部分所列国家的公民（含中国、香港、澳门、美国、英国及欧洲大部分国家），以旅游为目的。"],
+    employer: ["Free, one month, extendable to three; the traveller tells General Security their address in Lebanon.", "免费，一个月，可延至三个月；须向国家安全总局登记在黎住址。"],
+    agency: ["General Directorate of General Security, Lebanon", "黎巴嫩国家安全总局"], url: LB_LIST_URL,
+    only: { nationals: LB_FREE, text: B("Citizens of the countries on General Security's list.", "黎巴嫩国家安全总局名单所列国家的公民。") },
+    proof: { quote: "A cost-free visa of one month extendable to 3 months is granted for Citizens from the above countries.", read: LB_LIST_URL },
+    more: [more("China is on the list.", "中国在名单内。", "Canada-Chile-China Peoples republic)", LB_LIST_URL),
+      more("Korea is on it.", "韩国在名单内。", "S.Korea - Spain- St.Kitts & Nevis", LB_LIST_URL)] }),
+  visit({ id: "mm-voa", country: "MM", short: "Visa on arrival (tourist 30 days; business 70 days)", name: ["Myanmar visa on arrival", "缅甸落地签证"],
+    who: ["Tourist visa on arrival: passports of China, Italy, Australia, Germany, India, Spain, Switzerland, Russia, Austria, Hungary, New Zealand, the Czech Republic and Luxembourg. A business visa on arrival is open to a longer list, China and Chinese Taiwan on it.", "旅游落地签证：中国、意大利、澳大利亚、德国、印度、西班牙、瑞士、俄罗斯、奥地利、匈牙利、新西兰、捷克和卢森堡护照。商务落地签证适用名单更长，含中国和中国台湾。"],
+    employer: ["At Yangon, Mandalay or Nay Pyi Taw international airport. Tourist 30 days; business 70 days, with the sponsoring company's invitation on a first business trip. Neither allows work outside what the application states.", "在仰光、曼德勒或内比都国际机场办理。旅游 30 天；商务 70 天，首次商务出行须持担保公司邀请函。均不得从事申请所述以外的工作。"],
+    agency: ["Ministry of Foreign Affairs, Myanmar", "缅甸外交部"], url: MM_VOA,
+    only: { nationals: ["CN", "IT", "AU", "DE", "IN", "ES", "CH", "RU", "AT", "HU", "NZ", "CZ", "LU"], text: B("The tourist visa on arrival is for the 13 nationalities on the ministry's list, China among them.", "旅游落地签证适用于外交部名单所列 13 国（含中国）。") },
+    proof: { quote: "Passport holder from the following countries are eligible to apply Visa On Arrival for Tourist Visa: China Italy Australia Germany India Spain Switzerland Russia", read: MM_VOA },
+    fee: { amount: 50, currency: "USD", note: B("Tourist visa, 30 days. The business visa on arrival is also USD 50, for 70 days.", "旅游签证，30 天。商务落地签证同为 50 美元，停留 70 天。"), proof: { quote: "Tourist Visa 30 Days 50 USD", read: MM_VOA } },
+    more: [more("Business visa on arrival: 70 days.", "商务落地签证：70 天。", "Business Visa 70 Days 50 USD", MM_VOA),
+      more("China is on the business list too.", "中国也在商务签证名单内。", "Thailand China Germany Latvia", MM_VOA),
+      more("Entry through Yangon, Mandalay or Nay Pyi Taw airport.", "须经仰光、曼德勒或内比都机场入境。", "Yangon International Airport Mandalay International Airport Nay Pyi Taw International Airport", MM_VOA)] }),
+  visit({ id: "bs-visa-free", country: "BS", short: "Visa-free (3 or 8 months)", name: ["Visa-free entry to The Bahamas", "免签入境巴哈马"],
+    who: ["Passport holders of the countries on the Department of Immigration's exempt lists: up to eight months for the US, Canada, the UK and a few others; up to three months for China, Hong Kong and about a hundred more.", "巴哈马移民局免签名单所列国家的护照持有人：美国、加拿大、英国等最长 8 个月；中国、香港等约一百个国家和地区最长 3 个月。"],
+    employer: ["A return or onward ticket is needed at the border; longer stays or work need the matching visa or permit. Macau and Taiwan passports need a visa.", "入境时须持返程或续程机票；更长停留或工作须办理相应签证或许可。澳门和台湾护照须办理签证。"],
+    agency: ["Department of Immigration, The Bahamas", "巴哈马移民局"], url: BS_FREE_URL,
+    only: { nationals: [...BS_8, ...BS_3], text: B("Passport holders of the countries on the Bahamas' visa-exempt lists.", "巴哈马免签名单所列国家和地区的护照持有人。") },
+    proof: { quote: "Holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter The Bahamas for a stay up to three (3) months.", read: BS_FREE_URL },
+    more: [more("China is on the three-month list.", "中国在 3 个月名单内。", "Brunei Darussalam Bulgaria Cabo Verde Chile China Colombia", BS_FREE_URL),
+      more("Hong Kong passports: three months.", "香港护照：3 个月。", "Hong Kong (China): Ordinary passport holders are exempt from a visa for up to 3 months.", BS_FREE_URL),
+      more("Eight months for the US, Canada, the UK and others.", "美国、加拿大、英国等最长 8 个月。", "Holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter The Bahamas for a stay up to eight (8) months.", BS_FREE_URL)] }),
+  visit({ id: "vu-tourist", country: "VU", short: "Tourist visa (up to 120 days)", name: ["Vanuatu tourist visa", "瓦努阿图旅游签证"],
+    who: ["Anyone visiting for tourism, leisure or social visits. Exempted countries get it on arrival; others apply and are approved before travel.", "以旅游、休闲或探亲访友为目的的访客。免签国家公民可落地办理；其他国家须出行前申请并获批。"],
+    employer: ["Up to 120 days, no extension; no commercial, employment or business activity. A shorter visitor visa (30 days) also suits meetings and conferences.", "最长 120 天，不可延期；不得从事商业、就业或经营活动。较短的访客签证（30 天）也适用于会议。"],
+    agency: ["Department of Immigration and Passport Services, Vanuatu", "瓦努阿图移民与护照局"], url: VU_TOURIST,
+    proof: { quote: "The holder may not take part in commercial, employment or business activities, and must leave before the 120 days are up.", read: VU_TOURIST },
+    fee: { amount: 5150, currency: "VUV", note: B("For non-exempted countries.", "适用于非免签国家。"), proof: { quote: "VUV 5,150 Application fee for non-exempted countries", read: VU_TOURIST } },
+    more: [more("Exempted countries: on arrival.", "免签国家：落地办理。", "If you are from an exempted country, you can get a tourist visa on arrival if you meet the grant criteria.", VU_TOURIST),
+      more("Other countries: approved before travel.", "其他国家：出行前获批。", "If you are from a non-exempted country, you must apply in advance and be approved before you travel.", VU_TOURIST),
+      more("A visitor visa covers up to 30 days, meetings included.", "访客签证最长 30 天，可用于会议。", "A visitor visa is for people outside Vanuatu who are not exempt from visa requirements and intend to visit for up to 30 days.", VU_VISITOR)] }),
+  visit({ id: "et-business", country: "ET", short: "Business visa", name: ["Ethiopia business visa", "埃塞俄比亚商务签证"],
+    who: ["Someone travelling to Ethiopia for meetings, conferences or contract negotiations, with an invitation from a business partner or organisation there.", "因会议、展会或合同谈判赴埃塞俄比亚、持当地商业伙伴或机构邀请函的人员。"],
+    employer: ["For a limited period of business activity, not employment; applied for online on the Immigration and Citizenship Service's site or at an immigration office.", "用于有限期限的商务活动，不得就业；可在移民与国籍服务局官网在线申请或到移民办公室办理。"],
+    agency: ["Immigration and Citizenship Service, Ethiopia", "埃塞俄比亚移民与国籍服务局"], url: ET_BIZ,
+    proof: { quote: "The Business Visa is for individuals traveling to Ethiopia for business purposes, such as meetings, conferences, or contract negotiations.", read: ET_BIZ },
+    more: [more("An invitation letter from a partner in Ethiopia is required.", "须持埃塞俄比亚合作方的邀请函。", "An invitation letter from a business partner or organization in Ethiopia", ET_BIZ),
+      more("Apply online or at an immigration office.", "在线或到移民办公室申请。", "Applications can be submitted either online through our official website or in person at the nearest immigration office.", ET_BIZ)] }),
+  visit({ id: "uy-tourist", country: "UY", short: "Tourist visa (90 days, extendable)", name: ["Uruguay tourist visa", "乌拉圭旅游签证"],
+    who: ["A foreigner whose nationality needs a visa for Uruguay (the Ministry of the Interior's list decides), coming for leisure.", "所持国籍须办理乌拉圭签证的外国人（以内政部名单为准），以休闲旅游为目的。"],
+    employer: ["90 days, extendable once by 90 more in Uruguay; multiple entry. Apply at a consulate at least 50 days before the trip.", "停留 90 天，可在乌拉圭境内延期一次 90 天；多次入境。建议至少提前 50 天向领事馆申请。"],
+    agency: ["Ministry of Foreign Affairs of Uruguay (its consulate general in Guangzhou)", "乌拉圭外交部（驻广州总领事馆）"], url: UY_GZ,
+    proof: { quote: "Podrán solicitar visa de turismo aquellas personas que deseen ingresar al país de manera temporaria con motivo de placer, recreación o esparcimiento.", read: UY_GZ },
+    more: [more("90 days, extendable once by 90 days.", "90 天，可延期一次 90 天。", "En caso de que sea otorgada la visa, el tiempo de permanencia en Uruguay será de 90 días, prorrogables una vez en Uruguay ante la Dirección Nacional de Migración por 90 días más.", UY_GZ),
+      more("Start at least 50 days before travel.", "至少提前 50 天申请。", "Se recomienda que la solicitud de visa se inicie con una antelación mínima de 50 días respecto de la fecha prevista de viaje.", UY_GZ),
+      more("Chinese ordinary passports need the visa.", "中国普通护照须办理签证。", "China República Popular (*) Necesita Visa (5) (10)", UY_MI),
+      more("Unless they hold a valid US, Canadian, UK or EU visa and first enter through Carrasco, Montevideo, Colonia or Laguna del Sauce.", "持有效美国、加拿大、英国或欧盟签证、且首次经卡拉斯科、蒙得维的亚、科洛尼亚或拉古纳德尔绍塞入境者除外。", "Portadores de pasaporte común de República Popular China con visa vigente de EE.UU., Canadá, Reino Unido o UE pueden ingresar sin visa consular uruguaya siempre que el primer ingreso sea por Carrasco, Montevideo, Colonia o Laguna del Sauce.", UY_MI)] }),
+  visit({ id: "co-v-tourism", country: "CO", short: "Visitor visa V (tourism)", name: ["Colombia visitor visa (V, tourism)", "哥伦比亚访客签证（V 类，旅游）"],
+    who: ["A traveller whose passport needs a visa for Colombia, coming only for leisure, tourism or cultural interest.", "所持护照须办理哥伦比亚签证、仅以休闲、旅游或文化交流为目的的旅客。"],
+    employer: ["Valid up to a year; stays of 90 days, extendable by 90 more, and no more than 180 days in any 365. Applied for online on the foreign ministry's form. It doesn't allow work.", "有效期最长一年；每次停留 90 天，可再延 90 天，每 365 天内累计不超过 180 天。在外交部网站在线申请。不得工作。"],
+    agency: ["Ministry of Foreign Affairs of Colombia (Cancillería)", "哥伦比亚外交部"], url: CO_V_TUR,
+    proof: { quote: "Exclusivamente para actividades de ocio, turismo o interés cultural", read: CO_V_TUR },
+    more: [more("90 days, extendable by 90.", "90 天，可延 90 天。", "La permanencia autorizada en el territorio nacional será de 90 días, prorrogable por otros 90 días calendario, continuos o discontinuos.", CO_V_TUR),
+      more("Valid up to a year.", "有效期最长一年。", "Vigencia : Hasta un (1) año.", CO_V_TUR),
+      more("Applied for on the ministry's online form.", "通过外交部在线表格申请。", "Tramitar el formulario de solicitud de visa en línea dispuesto en el sitio web oficial del Ministerio de Relaciones Exteriores, en: https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarVisa.xhtml", CO_APPLY)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

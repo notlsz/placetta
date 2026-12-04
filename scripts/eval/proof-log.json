@@ -21130,5 +21130,355 @@
   "found": true,
   "sha256": "f9b5c7930e7971d2",
   "context": "nsul peruano. además, durante el proceso podrán pedirte requisitos adicionales. el plazo máximo de permanencia con este visado es de hasta 183 días calendario sin posibilidad de prórroga, ya sea en una visita continua o en varias visitas consecutivas dentro del plaz"
+ },
+ {
+  "id": "visa:tw-visa-exempt",
+  "read": "https://www.boca.gov.tw/cp-220-4486-7785a-2.html",
+  "quote": "Nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 90 days:",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "229a14d2d39a790b",
+  "context": "t entry type visa-exempt entry foreign nationals eligible for visa-exempt entry nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 90 days: albania, andorra, australia, austria, belgium, bulgaria, canada, chile, croatia"
+ },
+ {
+  "id": "visa:tw-visa-exempt:more1",
+  "read": "https://www.boca.gov.tw/cp-220-4486-7785a-2.html",
+  "quote": "United Kingdom*, and United States of America*",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "229a14d2d39a790b",
+  "context": ", romania, san marino, slovakia, slovenia, spain, sweden, switzerland, tuvalu*, united kingdom*, and united states of america*. nationals of the following countries are eligible for the visa-exemption progr"
+ },
+ {
+  "id": "visa:tw-visa-exempt:more2",
+  "read": "https://www.boca.gov.tw/cp-220-4486-7785a-2.html",
+  "quote": "Republic of Korea, Latvia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "229a14d2d39a790b",
+  "context": " guatemala, holy see, hungary, iceland, ireland, israel, italy, japan*, kosovo, republic of korea, latvia, liechtenstein, lithuania, luxembourg, malta, marshall islands*, monaco, nether"
+ },
+ {
+  "id": "visa:tw-visa-exempt:more3",
+  "read": "https://www.boca.gov.tw/cp-220-4486-7785a-2.html",
+  "quote": "Nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 30 days: Belize*, Malaysia, Saint Kitts and Nevis*, Saint Lucia*, Saint Vincent and the Grenadines, and Singapore.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "229a14d2d39a790b",
+  "context": ", sweden, switzerland, tuvalu*, united kingdom*, and united states of america*. nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 30 days: belize*, malaysia, saint kitts and nevis*, saint lucia*, saint vincent and the grenadines, and singapore. nationals of honduras*, except those holding diplomatic or official/service pas"
+ },
+ {
+  "id": "visa:tw-visa-exempt:more4",
+  "read": "https://www.boca.gov.tw/cp-220-4486-7785a-2.html",
+  "quote": "Nationals of the Kingdom of Thailand (effective until July 31, 2027), except those holding diplomatic or official/service passports, are eligible for the visa-exemption program, with a duration of stay of up to 14 days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "229a14d2d39a790b",
+  "context": "gible for the visa-exemption program, with a duration of stay of up to 14 days. nationals of the kingdom of thailand (effective until july 31, 2027), except those holding diplomatic or official/service passports, are eligible for the visa-exemption program, with a duration of stay of up to 14 days. nationals of brunei (effective until july 31, 2027), except those holding diplo"
+ },
+ {
+  "id": "visa:tw-visa-exempt:more5",
+  "read": "https://www.boca.gov.tw/cp-220-4486-7785a-2.html",
+  "quote": "Nationals of Oman are eligible for the visa-exemption program, with a duration of stay of up to 14 days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "229a14d2d39a790b",
+  "context": "gible for the visa-exemption program, with a duration of stay of up to 30 days. nationals of oman are eligible for the visa-exemption program, with a duration of stay of up to 14 days. nationals of the kingdom of thailand (effective until july 31, 2027), except th"
+ },
+ {
+  "id": "visa:lb-tourist-free",
+  "read": "https://www.general-security.gov.lb/en/posts/38",
+  "quote": "A cost-free visa of one month extendable to 3 months is granted for Citizens from the above countries.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "0d40f649b67d3968",
+  "context": "n - ukraine - uruguay - u.s.a - uzbekistan-venezuela. the formalities required: a cost-free visa of one month extendable to 3 months is granted for citizens from the above countries. the interested party should communicate his current address to the directorate "
+ },
+ {
+  "id": "visa:lb-tourist-free:more1",
+  "read": "https://www.general-security.gov.lb/en/posts/38",
+  "quote": "Canada-Chile-China Peoples republic)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "0d40f649b67d3968",
+  "context": "- bahamas - barbados - belarus - belgium - belize - bhutan -brazil - bulgaria - canada-chile-china peoples republic) – costa rica - croatia - cyprus - czech republic - denmark- estonia - finland -"
+ },
+ {
+  "id": "visa:lb-tourist-free:more2",
+  "read": "https://www.general-security.gov.lb/en/posts/38",
+  "quote": "S.Korea - Spain- St.Kitts & Nevis",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "0d40f649b67d3968",
+  "context": "ania - russia - samoa - san marino - serbia - singapore - slovakia - slovenia - s.korea - spain- st.kitts & nevis - sweden - switzerland - tajikistan -turkmenistan - ukraine - uruguay - u.s.a -"
+ },
+ {
+  "id": "visa:mm-voa",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Passport holder from the following countries are eligible to apply Visa On Arrival for Tourist Visa: China Italy Australia Germany India Spain Switzerland Russia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": "etnam czech india malaysia switzerland ukraine cyprus indonesia malta singapore passport holder from the following countries are eligible to apply visa on arrival for tourist visa: china italy australia germany india spain switzerland russia passport holders from the following countries will eligible to apply visa on ar"
+ },
+ {
+  "id": "visa:mm-voa:more1",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Business Visa 70 Days 50 USD",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": " airport types of visas, fees and duration: type of visas duration of stay fees business visa 70 days 50 usd workshop/ seminar/ meeting/ research visa 28 days 40 usd transit visa 24 hours "
+ },
+ {
+  "id": "visa:mm-voa:more2",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Thailand China Germany Latvia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": " slovakia brunei france korea philippines slovenia bulgaria finland laos poland thailand china germany latvia portugal usa canada greece lithuania romania uk cambodia hungary luxembourg rus"
+ },
+ {
+  "id": "visa:mm-voa:more3",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Yangon International Airport Mandalay International Airport Nay Pyi Taw International Airport",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": "ival port of entry the visitors are required to enter from the following ports: yangon international airport mandalay international airport nay pyi taw international airport types of visas, fees and duration: type of visas duration of stay fees business"
+ },
+ {
+  "id": "visa:mm-voa:fee",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Tourist Visa 30 Days 50 USD",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": "earch visa 28 days 40 usd transit visa 24 hours 20 usd crew visa 28 days 40 usd tourist visa 30 days 50 usd permitted list of countries passport holder from the following countries and ch"
+ },
+ {
+  "id": "visa:bs-visa-free",
+  "read": "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/",
+  "quote": "Holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter The Bahamas for a stay up to three (3) months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca705112c64c3f86",
+  "context": " united kingdom of great britain and northern ireland united states of america. holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter the bahamas for a stay up to three (3) months. argentina armenia australia austria azerbaijan bahrain bangladesh barbados beli"
+ },
+ {
+  "id": "visa:bs-visa-free:more1",
+  "read": "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/",
+  "quote": "Brunei Darussalam Bulgaria Cabo Verde Chile China Colombia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca705112c64c3f86",
+  "context": "ngladesh barbados belize benin bolivia (plurinational state of) botswana brazil brunei darussalam bulgaria cabo verde chile china colombia costa rica croatia cyprus czechia dominica ecuador el salvador estonia eswatini"
+ },
+ {
+  "id": "visa:bs-visa-free:more2",
+  "read": "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/",
+  "quote": "Hong Kong (China): Ordinary passport holders are exempt from a visa for up to 3 months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca705112c64c3f86",
+  "context": "hs' remaining validity. all other ordinary passport holders must obtain a visa. hong kong (china): ordinary passport holders are exempt from a visa for up to 3 months. macao (china): ordinary passport holders must obtain a visa. taiwan (china): or"
+ },
+ {
+  "id": "visa:bs-visa-free:more3",
+  "read": "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/",
+  "quote": "Holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter The Bahamas for a stay up to eight (8) months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca705112c64c3f86",
+  "context": "on of the department of immigration. visa requirements for entry to the bahamas holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter the bahamas for a stay up to eight (8) months. antigua and barbuda belgium canada denmark greece iceland italy liechtenstein l"
+ },
+ {
+  "id": "visa:vu-tourist",
+  "read": "https://www.immigration.gov.vu/tourist-visa/",
+  "quote": "The holder may not take part in commercial, employment or business activities, and must leave before the 120 days are up.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "308f737ee8b9dccb",
+  "context": "le who genuinely intend to visit vanuatu for tourism, leisure or social visits. the holder may not take part in commercial, employment or business activities, and must leave before the 120 days are up. if you are from an exempted country, you can get a tourist visa on arrival if y"
+ },
+ {
+  "id": "visa:vu-tourist:more1",
+  "read": "https://www.immigration.gov.vu/tourist-visa/",
+  "quote": "If you are from an exempted country, you can get a tourist visa on arrival if you meet the grant criteria.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "308f737ee8b9dccb",
+  "context": ", employment or business activities, and must leave before the 120 days are up. if you are from an exempted country, you can get a tourist visa on arrival if you meet the grant criteria. if you are from a non-exempted country, you must apply in advance and be approv"
+ },
+ {
+  "id": "visa:vu-tourist:more2",
+  "read": "https://www.immigration.gov.vu/tourist-visa/",
+  "quote": "If you are from a non-exempted country, you must apply in advance and be approved before you travel.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "308f737ee8b9dccb",
+  "context": " country, you can get a tourist visa on arrival if you meet the grant criteria. if you are from a non-exempted country, you must apply in advance and be approved before you travel. who can be granted one you are not a prohibited immigrant. you have not been pr"
+ },
+ {
+  "id": "visa:vu-tourist:more3",
+  "read": "https://www.immigration.gov.vu/visitor-visa/",
+  "quote": "A visitor visa is for people outside Vanuatu who are not exempt from visa requirements and intend to visit for up to 30 days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "47861ba4f4246c8f",
+  "context": "rom outside vanuatu you must be outside vanuatu when you apply. about this visa a visitor visa is for people outside vanuatu who are not exempt from visa requirements and intend to visit for up to 30 days. it suits tourism, visiting friends or family, attending meetings or conferences"
+ },
+ {
+  "id": "visa:vu-tourist:fee",
+  "read": "https://www.immigration.gov.vu/tourist-visa/",
+  "quote": "VUV 5,150 Application fee for non-exempted countries",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "308f737ee8b9dccb",
+  "context": "pplication forms all visas at a glance 120 days maximum stay, with no extension vuv 5,150 application fee for non-exempted countries on arrival or in advance exempted countries can get it at the border. other cou"
+ },
+ {
+  "id": "visa:et-business",
+  "read": "https://ics.gov.et/services/business-visa-application/",
+  "quote": "The Business Visa is for individuals traveling to Ethiopia for business purposes, such as meetings, conferences, or contract negotiations.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "32cb2f463a5037c1",
+  "context": "s apply business visa application home services about business visa application the business visa is for individuals traveling to ethiopia for business purposes, such as meetings, conferences, or contract negotiations. this visa allows entry into ethiopia for a limited period for business-related "
+ },
+ {
+  "id": "visa:et-business:more1",
+  "read": "https://ics.gov.et/services/business-visa-application/",
+  "quote": "An invitation letter from a business partner or organization in Ethiopia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "32cb2f463a5037c1",
+  "context": " validity completed visa application form two recent passport-sized photographs an invitation letter from a business partner or organization in ethiopia proof of business activities (e.g., conference details, business contracts) pay"
+ },
+ {
+  "id": "visa:et-business:more2",
+  "read": "https://ics.gov.et/services/business-visa-application/",
+  "quote": "Applications can be submitted either online through our official website or in person at the nearest immigration office.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "32cb2f463a5037c1",
+  "context": "ication form and provide the necessary documents as specified for each service. applications can be submitted either online through our official website or in person at the nearest immigration office. what are the general requirements for applying for visas, residence permits, or"
+ },
+ {
+  "id": "visa:uy-tourist",
+  "read": "https://www.gub.uy/ministerio-relaciones-exteriores/consulado-general-guangzhou/tramites-servicios/visas",
+  "quote": "Podrán solicitar visa de turismo aquellas personas que deseen ingresar al país de manera temporaria con motivo de placer, recreación o esparcimiento.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1c1640d0a07cee0b",
+  "context": "ay en guangzhou, los requisitos específicos son los siguientes: visa de turismo podrán solicitar visa de turismo aquellas personas que deseen ingresar al país de manera temporaria con motivo de placer, recreación o esparcimiento. plazo de permanencia: en caso de que sea otorgada la visa, el tiempo de permane"
+ },
+ {
+  "id": "visa:uy-tourist:more1",
+  "read": "https://www.gub.uy/ministerio-relaciones-exteriores/consulado-general-guangzhou/tramites-servicios/visas",
+  "quote": "En caso de que sea otorgada la visa, el tiempo de permanencia en Uruguay será de 90 días, prorrogables una vez en Uruguay ante la Dirección Nacional de Migración por 90 días más.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1c1640d0a07cee0b",
+  "context": "poraria con motivo de placer, recreación o esparcimiento. plazo de permanencia: en caso de que sea otorgada la visa, el tiempo de permanencia en uruguay será de 90 días, prorrogables una vez en uruguay ante la dirección nacional de migración por 90 días más. la visa de turismo será de múltiples entradas durante el plazo de vigencia de l"
+ },
+ {
+  "id": "visa:uy-tourist:more2",
+  "read": "https://www.gub.uy/ministerio-relaciones-exteriores/consulado-general-guangzhou/tramites-servicios/visas",
+  "quote": "Se recomienda que la solicitud de visa se inicie con una antelación mínima de 50 días respecto de la fecha prevista de viaje.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1c1640d0a07cee0b",
+  "context": "do con su nacionalidad, necesita visa para ingresar a uruguay. nota importante: se recomienda que la solicitud de visa se inicie con una antelación mínima de 50 días respecto de la fecha prevista de viaje. ¿quiénes pueden realizar este trámite ante los consulados? personas extranjeras"
+ },
+ {
+  "id": "visa:uy-tourist:more3",
+  "read": "https://www.gub.uy/ministerio-interior/comunicacion/publicaciones/regimen-visas-admision",
+  "quote": "China República Popular (*) Necesita Visa (5) (10)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "59c7a01ebd6eac10",
+  "context": " visa no necesita visa chile no necesita visa no necesita visa no necesita visa china república popular (*) necesita visa (5) (10) no necesita visa no necesita visa chipre no necesita visa no necesita visa no n"
+ },
+ {
+  "id": "visa:uy-tourist:more4",
+  "read": "https://www.gub.uy/ministerio-interior/comunicacion/publicaciones/regimen-visas-admision",
+  "quote": "Portadores de pasaporte común de República Popular China con visa vigente de EE.UU., Canadá, Reino Unido o UE pueden ingresar sin visa consular uruguaya siempre que el primer ingreso sea por Carrasco, Montevideo, Colonia o Laguna del Sauce.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "59c7a01ebd6eac10",
+  "context": " vigente por al menos 6 meses pueden ingresar sin visa consular estampada. (10) portadores de pasaporte común de república popular china con visa vigente de ee.uu., canadá, reino unido o ue pueden ingresar sin visa consular uruguaya siempre que el primer ingreso sea por carrasco, montevideo, colonia o laguna del sauce. (11) los portadores de pasaportes comunes y título de viaje de la región admini"
+ },
+ {
+  "id": "visa:co-v-tourism",
+  "read": "https://cancilleria.gov.co/node/26938",
+  "quote": "Exclusivamente para actividades de ocio, turismo o interés cultural",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "c82e1ffd6a005362",
+  "context": "gración fronteriza sala de prensa participa ruta de navegación inicio v/turismo exclusivamente para actividades de ocio, turismo o interés cultural. requisitos específicos: presentar comunicación escrita del solicitante en la q"
+ },
+ {
+  "id": "visa:co-v-tourism:more1",
+  "read": "https://cancilleria.gov.co/node/26938",
+  "quote": "La permanencia autorizada en el territorio nacional será de 90 días, prorrogable por otros 90 días calendario, continuos o discontinuos.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "c82e1ffd6a005362",
+  "context": "n de tiquetes para el ingreso y la salida del país. vigencia: hasta un (1) año. la permanencia autorizada en el territorio nacional será de 90 días, prorrogable por otros 90 días calendario, continuos o discontinuos. la permanencia será improrrogable al completar 180 días, continuos o discontinu"
+ },
+ {
+  "id": "visa:co-v-tourism:more2",
+  "read": "https://cancilleria.gov.co/node/26938",
+  "quote": "Vigencia : Hasta un (1) año.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "c82e1ffd6a005362",
+  "context": "l país. presentar reservación de tiquetes para el ingreso y la salida del país. vigencia: hasta un (1) año. la permanencia autorizada en el territorio nacional será de 90 días, prorrogabl"
+ },
+ {
+  "id": "visa:co-v-tourism:more3",
+  "read": "https://cancilleria.gov.co/node/18628",
+  "quote": "Tramitar el formulario de solicitud de visa en línea dispuesto en el sitio web oficial del Ministerio de Relaciones Exteriores, en: https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarVisa.xhtml",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "6f20adc5da48bbc9",
+  "context": "(6) meses al momento de la solicitud de la visa, en buen estado y hojas libres. tramitar el formulario de solicitud de visa en línea dispuesto en el sitio web oficial del ministerio de relaciones exteriores, en: https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarvisa.xhtml aportando los requisitos que correspondan a cada tipo y categoría de visa. para"
  }
 ]

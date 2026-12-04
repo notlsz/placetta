@@ -4847,3 +4847,12 @@ html.hv body #security .scx-l a{display:none!important}
 html.hv body #security .scx-l li{grid-template-columns:18px minmax(0,1fr)!important}
 html.hv body #case .ck97 .ckday{display:none!important}
 @media (max-width:767px){html.hv body #ready .rd-c{min-height:0!important}}
+
+/* land17 (2026-12-04): four named customers under the four quotes, one under each card (Blank Robotics joined
+   Wakimasu, Yeesy and Qiaomu); the group's label and its link take the row above them, on one line */
+html.hv body #case #cs10.cs10{grid-template-columns:repeat(4,minmax(0,1fr))!important;row-gap:20px!important}
+html.hv body #case #cs10 .cs10k{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:24px}
+html.hv body #case #cs10 .cs10k p{margin:0!important;line-height:24px}
+html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
+@media (max-width:1023px){html.hv body #case #cs10.cs10{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:28px!important}}
+@media (max-width:599px){html.hv body #case #cs10.cs10{grid-template-columns:minmax(0,1fr)!important;row-gap:22px!important}}

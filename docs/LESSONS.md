@@ -2043,3 +2043,20 @@ agent tests) and not in the worker, where the import is resolved inside the cont
 - A new file under `supabase/functions/file/` goes into the Dockerfile and `render.yaml` in the same commit.
 - Any change to `supabase/functions/file/` runs `node --experimental-strip-types --test test/docker.test.ts` in
   `worker/filer` before it is pushed.
+
+## 2026-12-04: every round waited 1 to 4 seconds for a save nothing in it read
+
+**What happened.** Production traces of filing runs (agent_runs, 2026-12-03) showed a gap of 1 to 4 s between each
+round's last tool and the next model call: about a fifth of a 50-second run. In that gap the server saved the workspace,
+the tool log and the run's state, one after another, before it asked the model anything. The next model call reads none
+of it: its context is in memory.
+
+**Why.** "Save after every round, so a fresh instance can carry on" was written as a wait. What the rule needs is only
+that the save has landed before anything acts on the next answer, and before the run ends.
+
+**Rules.**
+- A round's save runs alongside the next model call, on a copy of the state as that round left it, one save after
+  another (src/serverRun.ts runRounds).
+- It has landed before the next round's tools run and before the run returns or fails, so no tool runs on unsaved work
+  and a failed save, or a lost lease, still stops the run before its next step.
+- Before adding a wait to the loop, ask what the next step reads. Work nothing reads goes alongside.

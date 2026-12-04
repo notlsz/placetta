@@ -87,6 +87,8 @@ const ROWS: Row[] = [
     portal: "https://www.evisa.gov.zw/", info: "https://www.zimimmigration.gov.zw/?p=7186", plain: ["Zimbabwe's online visa, which Category C nationals need before travelling.", "津巴布韦在线签证，C 类国家公民须出行前取得。"], business: true },
   { route: "bd-visa", where: "BD", cur: "BDT", form: "Bangladesh online visa application (MRV)", title: ["Bangladesh online visa application", "孟加拉国在线签证申请"], agency: ["Department of Immigration and Passports, Bangladesh", "孟加拉国移民与护照局"],
     portal: "https://visa.gov.bd/", info: "https://visa.gov.bd/", plain: ["Bangladesh's online visa form, printed and taken to the mission.", "孟加拉国在线签证表，打印后递交使领馆。"], business: true },
+  { route: "co-v-tourism", where: "CO", cur: "COP", form: "Colombia visa application (online)", title: ["Colombia visa application", "哥伦比亚签证申请"], agency: ["Ministry of Foreign Affairs of Colombia (Cancillería)", "哥伦比亚外交部"],
+    portal: "https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarVisa.xhtml", info: "https://cancilleria.gov.co/node/18628", plain: ["Colombia's online visa application, here for the tourist visitor visa.", "哥伦比亚在线签证申请，此处为旅游访客签证。"] },
 ];
 
 /** The route a portal form applies for, by route id. */

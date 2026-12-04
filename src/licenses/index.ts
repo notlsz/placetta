@@ -8,7 +8,7 @@ import { MAJOR, MAJOR_PLACE, MAJOR_STATE, type MajorLicense } from "./major";
 export { MAJOR, MAJOR_SOURCES } from "./major";
 export type MajorAnswer = { license: MajorLicense; text: Bi; texts: Bi[]; sources: Cite[] };
 
-const TRADEMARK = /trade ?marks?|brand regist|商标|商標|品牌备案|品牌備案/i;
+const TRADEMARK = /trade ?marks?|brand regist|\bmarques?\b|商标|商標|品牌备案|品牌備案/i;
 /** The licenses a question names, most specific first (the FDA's general word matches last). */
 export function majorIn(q: string): MajorLicense[] {
   const place = MAJOR_PLACE.find(([, re]) => re.test(q))?.[0] ?? "US";
@@ -64,8 +64,8 @@ export const LICENSE_PLACES: string[] = [...new Set(MAJOR.map(m => m.state ? `${
 
 /** The currency each place's offices charge in: an application made from a library entry carries it, so the lines it
  *  starts with are that place's (a Hong Kong trade mark never asks for a US tax ID). */
-export const LICENSE_CURRENCY: Record<string, string> = { US: "USD", HK: "HKD", MO: "MOP", CN: "CNY", GB: "GBP", CA: "CAD" };
-const LANG_OF: Record<string, string> = { CN: "Chinese", MO: "Chinese or Portuguese", HK: "English or Chinese", US: "English" , GB: "English", CA: "English or French"};
+export const LICENSE_CURRENCY: Record<string, string> = { US: "USD", HK: "HKD", MO: "MOP", CN: "CNY", GB: "GBP", CA: "CAD", FR: "EUR" };
+const LANG_OF: Record<string, string> = { CN: "Chinese", MO: "Chinese or Portuguese", HK: "English or Chinese", US: "English" , GB: "English", CA: "English or French", FR: "French"};
 /** One licence as a job: what Odelia does at each step, and the done list the checker holds her to. She prepares and
  *  tracks; the owner approves; the application goes to the agency from the owner or a local agent, because Placetta
  *  has no filing connection to these agencies yet. */

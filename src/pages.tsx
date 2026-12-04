@@ -1,4 +1,5 @@
 import { ApprovedMoment } from "./Approved";
+import { FILLABLE } from "./docFill";
 import { HomeNow } from "./HomeNow";
 import { odeliaNow, type Now } from "./now";
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -1010,7 +1011,7 @@ const SHELF_BY: Record<CatalogBy, { en: string; zh: string }> = {
  *  a tap elsewhere saves it, Escape leaves it (the way Drive and Dropbox rename). The extension stands outside the box,
  *  so it can't be typed away. What Odelia prepared and what an agency sent keep their names. */
 function DocCard({ d, older }: { d: Doc; older?: Doc[] }) {
-  const { lang, renameDoc } = useApp();
+  const { lang, renameDoc, ask, busy } = useApp();
   const zh = lang === "zh";
   const [edit, setEdit] = useState(false);
   const [v, setV] = useState("");
@@ -1037,6 +1038,9 @@ function DocCard({ d, older }: { d: Doc; older?: Doc[] }) {
       ) : undefined}
       extra={<span className="fx">
         {d.by === "you" && !edit && <button type="button" className="icbtn frn" aria-label={zh ? `重命名 ${d.name}` : `Rename ${d.name}`} title={zh ? "重命名" : "Rename"} onClick={() => { left.current = false; setV(baseName(d.name)); setEdit(true); }}><I.pencil /></button>}
+        {/* the owner's own form, Word file or sheet: Odelia fills it from the business's facts into a copy (src/docFill.ts) */}
+        {d.by === "you" && !edit && FILLABLE.test(d.name) && <button type="button" className="icbtn ffill" disabled={busy} aria-label={zh ? `让 Odelia 填写 ${d.name}` : `Have Odelia fill in ${d.name}`} title={zh ? "让 Odelia 填写" : "Have Odelia fill it in"}
+          onClick={() => ask(zh ? `帮我填写 ${d.name}：先看它要填哪些内容，用我的企业资料填好能填的，其余的问我。原件不要改，另存一份。` : `Fill in ${d.name} for me: see what it asks, fill what you know from my business facts, and ask me the rest. Keep the original; save a filled copy.`)}><I.form /></button>}
         <CommentsButton item={{ kind: "doc", id: d.id }} title={{ en: d.name, zh: d.name }} /><SignButton d={d} />
       </span>} />
   );

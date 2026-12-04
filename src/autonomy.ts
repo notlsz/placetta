@@ -72,13 +72,13 @@ export const DIAL: Autonomy[] = ["usual", "auto", "autopilot"];
 /* ------------------------------------------------------------------ the tools, sorted */
 
 /** Reading and looking things up: never changes the workspace. */
-const READ = new Set(["find_official_forms", "plan_markets", "network_lessons", "skill_read", "memory_search", "search_past_chats", "show_licenses", "city_records", "check_progress",
+const READ = new Set(["find_documents", "find_official_forms", "plan_markets", "network_lessons", "skill_read", "memory_search", "search_past_chats", "show_licenses", "city_records", "check_progress",
   "address_rules", "inspection_guide", "appeal_options", "visa_options", "license_rules", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "connected_locations", "company_profile", "find_customers"]);
 /** Her own plan and notes for a job, and handing a job's parts to the stores' bots (split_job): each store's bot then
  *  works under these same controls, so under Ask me first its changes wait on its own card. */
 const PLANNING = new Set(["set_plan", "hand_off", "split_job", "ask_specialist"]);
 /** Drafting, or putting something in front of a person to approve or confirm: these ask already. */
-const DRAFTS = new Set(["draft_message", "send_email", "draft_document", "request_filing_approval", "request_purchase", "set_budgets", "remove_store", "remove_application", "replicate_store"]);
+const DRAFTS = new Set(["draft_message", "send_email", "draft_document", "fill_document", "draft_sheet", "request_filing_approval", "request_purchase", "set_budgets", "remove_store", "remove_application", "replicate_store"]);
 /** What a Plan first run may do: read, research and write the plan. */
 const PLAN_OK = new Set([...READ, "set_plan", "ask_specialist"]);
 
@@ -100,7 +100,7 @@ export const ACTIONS: Record<ActionKind, { label: Bi; tools: string[]; allowable
   calendar: { label: B("Put dates on your calendar", "把日期加入日历"), tools: ["add_calendar_event"], allowable: true },
   stores: { label: B("Add and change stores", "添加和修改门店"), tools: ["add_store", "update_store", "remove_store", "replicate_store"], allowable: true },
   facts: { label: B("Change business facts", "修改企业资料"), tools: ["remember", "edit_workspace"], allowable: true },
-  documents: { label: B("Write and review documents", "撰写和审阅文件"), tools: ["draft_document", "review_documents"], allowable: true },
+  documents: { label: B("Write, fill and review documents", "撰写、填写和审阅文件"), tools: ["draft_document", "draft_sheet", "fill_document", "review_documents"], allowable: true },
   purchases: { label: B("Ask to buy something", "申请购买"), tools: ["request_purchase", "set_budgets"], allowable: false },
   routines: { label: B("Set up routines", "设置例行任务"), tools: ["schedule_routine", "cancel_routine"], allowable: true },
   playbooks: { label: B("Save playbooks", "保存手册"), tools: ["skill_save"], allowable: true },
