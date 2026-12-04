@@ -2027,3 +2027,19 @@ code. Nothing said so where a new form abroad is written.
 **Rules.**
 - Every form abroad carries its country's own currency, even when its fee is null. visaPortals.ts says why at the top.
 - A country code that is also a US state's or city's is never trusted alone: read it with the currency or the level.
+
+## 2026-12-04: a new destinations file the filer image didn't copy
+
+**What happened.** The visa portals went in as a new file, `supabase/functions/file/dest/visas.ts`, imported by
+`destinations.ts`. The filer's Docker image copies each `dest/*.ts` by name, and the new one wasn't listed in
+`worker/filer/Dockerfile` or in `render.yaml`'s build paths. CI's docker test failed on that commit and caught it.
+Nothing broken shipped: "Deploy filer" waits for CI, and its Render hook isn't set, so it deploys nothing yet. Without the
+test, the next Render build would have started a container that crashes on start. Fixed in b1ba45226.
+
+**Why.** The image names its source files one by one, and the change was tested only in the app (`test:start`, the
+agent tests) and not in the worker, where the import is resolved inside the container.
+
+**Rules.**
+- A new file under `supabase/functions/file/` goes into the Dockerfile and `render.yaml` in the same commit.
+- Any change to `supabase/functions/file/` runs `node --experimental-strip-types --test test/docker.test.ts` in
+  `worker/filer` before it is pushed.

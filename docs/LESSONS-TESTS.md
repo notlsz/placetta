@@ -188,3 +188,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | A new class name is searched before use | Neither: a name collision is found by searching. `npm run test:touch` would catch the swipe row's (it can't start a swipe on a 30px row) |
 | A thing in its undo window is shown once and not counted as waiting | `npm run test:touch` ("a full swipe right approves it: 2 left waiting"; "it waits in the undo window at the top of Updates, with Undo") |
 | A form abroad carries its own currency, so a country code that is also a US place ("LA" for Laos) is never read as one | `npm run test:start` ("marked abroad (its own currency) and reference only", each visa portal form) |
+| A new file the filer imports is copied by its Dockerfile and listed in render.yaml | `worker/filer/test/docker.test.ts` (CI "Filer types and tests": "Dockerfile copies … (the worker imports it)") |
