@@ -572,3 +572,28 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .ts-body .ck-list .ck.fail .ck-tag { color: var(--warm); }
 .ts-body .ck-list .ck.warn .ck-tag { color: var(--warm-dot); }
 .ts-body .ck-list .ck .pill.quiet.sm { flex: none; }
+
+/* Where you stand (src/Standing.tsx, Dec 4): each country and city with its stores' states, one solid part of a bar per
+   state and the same in words. No score, no rules between rows: the name, the bar and the words on one line. */
+.sd { margin: 28px 0 0; }
+.sd-h { margin: 0 0 8px; font-family: var(--serif); font-size: 20px; line-height: 26px; font-weight: 500; color: var(--ink); }
+.sd-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sd-b { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px 16px; width: 100%; padding: 10px 10px 12px; margin: 0 -10px; border: 0; border-radius: 12px; background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; box-sizing: content-box; }
+.sd-b:hover { background: var(--mist); }
+.sd-b:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.sd-n { min-width: 0; font-size: 15px; line-height: 21px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-city .sd-n { padding-left: 16px; font-weight: 400; color: var(--ink2); }
+/* every bar the row's full width, so bars line up whatever their words say */
+.sd-bar { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 3px; height: 6px; min-width: 0; }
+.lv-city .sd-bar { margin-left: 16px; }
+.sd-bar i { min-width: 6px; border-radius: 3px; }
+.sd-c { font-size: 13.5px; line-height: 19px; color: var(--ink2); text-align: right; font-variant-numeric: tabular-nums; }
+.sd-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; font-size: 13px; line-height: 18px; color: var(--ink3); }
+.sd-key span { display: inline-flex; align-items: center; gap: 6px; }
+.sd-key i { width: 10px; height: 10px; border-radius: 3px; }
+.sd .s-needs { background: var(--warm-dot); }
+.sd .s-agency { background: var(--blue); }
+.sd .s-opening { background: var(--sky); box-shadow: inset 0 0 0 1.5px var(--blue); }
+.sd .s-ready { background: var(--blue-ink); }
+/* on the map, a store that waits on the owner is amber, open or opening */
+.wm-m.m-store.s-needs i { background: var(--warm-dot); border: 0; }

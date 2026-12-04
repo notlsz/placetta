@@ -794,6 +794,58 @@ async function writing() {
   ok((r.reply?.files as string[])?.includes(doc!.id), "the reply links the drafted document");
 }
 
+async function ownDocuments() {
+  console.log("\n# fill_document, find_documents: the owner's own lease form and vendor sheet (src/docFill.ts)");
+  const { svc, stored } = account();
+  const { strToU8, zipSync, strFromU8, unzipSync } = await import("fflate");
+  const { xlsx } = await import("../src/xlsx");
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const para = (t: string) => `<w:p><w:r><w:t xml:space="preserve">${t}</w:t></w:r></w:p>`;
+  const lease = zipSync({ "word/document.xml": strToU8(`<w:document ${W}><w:body>${para("Tenant name: __________")}${para("Monthly rent: {{Monthly rent}}")}${para("SSN: ________")}</w:body></w:document>`) });
+  const sheet = xlsx([{ name: "Vendor", plain: true, cols: [{ title: "", width: 20 }, { title: "", width: 20 }], rows: [["Vendor name", ""], ["Amount", ""]] }]);
+  stored.set("ws/lease-application.docx", new Blob([lease as BlobPart])); stored.set("ws/vendor-form.xlsx", new Blob([sheet as BlobPart]));
+  const docs = [
+    { id: "d-lease", name: "lease-application.docx", kind: "docx" as const, size: lease.length, by: "you" as const, at: "2026-12-01T10:00:00Z", tag: same("Lease"), path: "ws/lease-application.docx" },
+    { id: "d-vendor", name: "vendor-form.xlsx", kind: "xlsx" as const, size: sheet.length, by: "you" as const, at: "2026-12-02T10:00:00Z", tag: same("Vendor payment form"), path: "ws/vendor-form.xlsx" },
+    { id: "d-menu", name: "menu.jpg", kind: "jpg" as const, size: 10, by: "you" as const, at: "2026-11-01T10:00:00Z", tag: same("Menu") },
+  ];
+  const r = await agent({
+    ws: workspace({ docs }), svc, prompt: "Pull up the lease application and fill it in, and the vendor payment form too.",
+    script: [
+      () => ask(["find_documents", { query: "lease" }], ["find_documents", { query: "vendor payment" }], ["find_documents", {}]),
+      () => ask(["fill_document", { document: "lease-application.docx" }], ["fill_document", { document: "menu.jpg" }], ["fill_document", { document: "rental-agreement.pdf" }]),
+      () => ask(["fill_document", { document: "lease-application.docx", fields: [{ label: "Tenant name", value: "Lucky Leaf Tea LLC" }, { label: "Monthly rent", value: "$8,400" }, { label: "SSN", value: "123-45-6789" }, { label: "Pets", value: "no" }] }],
+        ["fill_document", { document: "vendor-form.xlsx", fields: [{ label: "Vendor name", value: "Sunrise Packaging" }, { label: "Amount", value: "1200.50" }] }]),
+      () => ask(["draft_sheet", { title: "Vendor payments 2027", columns: ["Vendor", "Amount", "Due"], rows: [["Sunrise Packaging", 1200.5, "2027-01-15"], ["Golden Dairy", 860, "2027-01-20"]], file_name: "vendor-payments-2027" }], ["draft_sheet", { title: "Empty", columns: ["A"], rows: [] }]),
+      () => say("Filled the lease application and the vendor form, and wrote the vendor payment schedule. The Social Security number line is left for you to write by hand, and the lease has no line for pets."),
+    ],
+  });
+  const found = callNamed(r, "find_documents");
+  ok(found[0].ok && (found[0].parsed!.documents as { name: string }[]).map(d => d.name).join() === "lease-application.docx", "find_documents pulls up the lease by a word in its name");
+  ok((found[1].parsed!.documents as { name: string; fillable: boolean }[])[0]?.name === "vendor-form.xlsx" && (found[1].parsed!.documents as { fillable: boolean }[])[0].fillable, "and the vendor form by its label, marked fillable");
+  ok((found[2].parsed!.documents as { name: string }[]).map(d => d.name).join() === "vendor-form.xlsx,lease-application.docx,menu.jpg", "with no words, the newest first");
+  const fills = callNamed(r, "fill_document");
+  const spots = fills[0].parsed!.to_fill as { label: string; kind: string }[];
+  ok(spots.some(x => x.label === "Tenant name" && x.kind === "blank") && spots.some(x => x.label === "Monthly rent" && x.kind === "placeholder"), "asked first, it lists what the lease has to fill", spots);
+  ok(!fills[1].ok && /can't be filled in place/.test(fills[1].out) && !fills[2].ok && /No document named/.test(fills[2].out), "a photo can't be filled, and a document that isn't there is said");
+  const leaseOut = fills[3].parsed!;
+  ok(leaseOut.document === "lease-application (filled).docx" && leaseOut.original_unchanged === true, "the filled copy is a new document beside the original");
+  const copy = strFromU8(unzipSync(new Uint8Array(await stored.get("ws/lease-application (filled).docx")!.arrayBuffer()))["word/document.xml"]);
+  ok(copy.includes("Tenant name: Lucky Leaf Tea LLC") && copy.includes("Monthly rent: $8,400") && copy.includes("SSN: ________") && !copy.includes("123-45-6789"), "the lease copy has the values, and the Social Security number is never written", copy);
+  const notPlaced = Object.fromEntries((leaseOut.not_placed as { label: string; why: string }[]).map(x => [x.label, x.why]));
+  ok(/never keeps a Social Security number/.test(notPlaced.SSN ?? "") && /no placeholder/.test(notPlaced.Pets ?? ""), "what wasn't placed comes back with why: the SSN for the person to write, a line the lease doesn't have", notPlaced);
+  ok(strFromU8(unzipSync(new Uint8Array(await stored.get("ws/lease-application.docx")!.arrayBuffer()))["word/document.xml"]).includes("Tenant name: __________"), "the original in the account is unchanged");
+  const vx = strFromU8(unzipSync(new Uint8Array(await stored.get("ws/vendor-form (filled).xlsx")!.arrayBuffer()))["xl/worksheets/sheet1.xml"]);
+  ok(/Sunrise Packaging/.test(vx) && /<v>1200\.50<\/v>/.test(vx), "the vendor sheet copy has the name and the amount, as a number");
+  const added = r.w.docs.filter(d => d.by === "agent" && d.tag.en === "Filled").map(d => [d.name, d.tag.en]);
+  eq(added, [["vendor-form (filled).xlsx", "Filled"], ["lease-application (filled).docx", "Filled"]], "both copies are in Documents, labelled Filled");
+  ok(r.w.audit.some(a => a.action.en === "Filled a document" && a.detail?.en === "lease-application.docx"), "the activity log says what was filled, from which document");
+  const sheets = callNamed(r, "draft_sheet");
+  const sx = strFromU8(unzipSync(new Uint8Array(await stored.get("ws/vendor-payments-2027.xlsx")!.arrayBuffer()))["xl/worksheets/sheet1.xml"]);
+  ok(sheets[0].ok && /Sunrise Packaging/.test(sx) && /<v>1200\.5<\/v>/.test(sx) && r.w.docs.some(d => d.name === "vendor-payments-2027.xlsx" && d.kind === "xlsx" && d.by === "agent"), "draft_sheet writes the schedule as an Excel file in Documents, amounts as numbers", sx.slice(0, 400));
+  ok(!sheets[1].ok && /at least one row/.test(sheets[1].out), "a sheet with no rows is refused");
+}
+
 async function pointOfSale() {
   console.log("\n# get_sales, get_staff");
   const { svc, integrations } = account();
@@ -3137,6 +3189,7 @@ await fieldsAndDocs();
 await askOwner();
 await writing();
 await pointOfSale();
+await ownDocuments();
 await placesAndCompany();
 await memoryAndSkills();
 await settings();

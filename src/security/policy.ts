@@ -55,6 +55,9 @@ export const TOOL_SCOPES: Record<string, Scope> = {
   // request_filing_approval (file), the fee through request_purchase (pay), a letter through draft_message (send)
   appeal_case: "write",
   memory_save: "write", review_documents: "write", draft_document: "write", import_file: "write", add_calendar_event: "write", set_budgets: "write",
+  // src/docFill.ts: lists what the owner's own document has to fill (read) or saves a filled copy beside it (write);
+  // the original is never changed and nothing is sent
+  fill_document: "write", find_documents: "read", draft_sheet: "write",
   // agent memory (src/odeliaMemory/context.ts): a suggestion only waits for an owner or admin, so it is a draft
   memory_suggest: "draft",
   // src/replicate.ts: plans new locations like a store and puts one card up; nothing opens until an owner approves it

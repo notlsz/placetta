@@ -101,6 +101,8 @@ import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, ne
 import { companyFacts, factLines, placeFacts, type PlaceRecord } from "./connectorFacts";
 import { replyMoment, scrubStep, traced } from "./replay";
 import { emailsIn, injected, SECRET_WHY, secretNumber } from "./guard";
+import { FILLABLE, fillDocument, filledName, spotsOf } from "./docFill";
+import { xlsx } from "./xlsx";
 import { attachFor, basisLine, hingeSay, openingLine, openingPath, preflight } from "./smart";
 import { autoFixes, withFixes } from "./risk";
 import { cityOf as recordsCity, cityRecords } from "./opendata";
@@ -189,7 +191,7 @@ export const API_MODELS = [{ id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5"
 
 /** Tools that only look things up. When the model asks for several in one round, they run at the same time; anything
  *  that changes the workspace runs on its own, in the order the model asked, so a lookup after a change sees it. */
-export const READ_ONLY = new Set(["find_official_forms", "network_lessons", "skill_read", "memory_search", "search_past_chats", "check_progress", "address_rules",
+export const READ_ONLY = new Set(["find_documents", "find_official_forms", "network_lessons", "skill_read", "memory_search", "search_past_chats", "check_progress", "address_rules",
   "inspection_guide", "appeal_options", "visa_options", "license_rules", "city_records", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile", "find_customers"]);
 /** Every tool the model asked for in one round, results in its order: a run of lookups together, everything else one by one. */
 export const runAll = <R>(uses: Block[], one: (u: Block) => Promise<R>): Promise<R[]> => runAllWith(READ_ONLY, uses, one);
@@ -1894,6 +1896,100 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           skills: j.playbook ? (w.skills ?? []).map(s => (s.id === j.playbook ? { ...s, files: [...new Set([...(s.files ?? []), id])] } : s)) : w.skills }));
         mark();
         return { document: name, saved_to: "Documents", attached_to: item ? item.label[lang] : undefined, ...(j ? { toolbox: j.title.en } : {}) };
+      },
+    },
+    {
+      // Dec 4 (the founder: "make odelia capable of filling every type of document"): the owner's own PDF form, Word file
+      // or Excel sheet, filled where each label is (src/docFill.ts). The original is never changed; a copy is saved.
+      name: "fill_document",
+      description: "Fill in a document the person already has in Documents: a PDF form with fillable boxes, a Word file (.docx) or an Excel sheet (.xlsx). A lease or rental application, a vendor, bank or insurance form, a payroll or HR sheet, any template. Call it first with only the document to see what it has to fill: a PDF's boxes (with a list's choices), a Word file's {{placeholders}}, blanks after a label, empty table cells beside a label, an Excel sheet's labels with an empty cell beside them. Then call it again with fields: each label as it was listed (for Excel a cell like B4 or Sheet2!C7 works too) and the value, from the business's facts or the person's own answer. It saves a filled copy beside the original, which is never changed, and says what it couldn't place and why; tell the person those. Never fill in a Social Security number or an ITIN: the person writes it themselves. A flat PDF (a scan) has no boxes: say so and offer draft_document. For an agency's form that Placetta prepares as an application, use fill_fields instead.",
+      inputSchema: { type: "object", properties: {
+        document: { type: "string", description: "The file's name in Documents, as find_documents lists it" },
+        fields: { type: "array", items: { type: "object", properties: { label: { type: "string" }, value: { type: "string" } }, required: ["label", "value"] }, description: "Leave out to see what the document has to fill" },
+        file_name: { type: "string", description: "A name for the filled copy; it defaults to the original's, marked (filled)" },
+      }, required: ["document"] },
+      async execute(i) {
+        const want = str(i.document, 200);
+        const docs = get().docs;
+        const d = docs.find(z => z.name === want) ?? docs.find(z => z.name.toLowerCase() === want.toLowerCase());
+        if (!d) throw new Error(`No document named "${want}" in Documents. find_documents lists what's there; or ask the person to upload it.`);
+        if (!FILLABLE.test(d.name)) throw new Error(`${d.name} isn't a PDF, Word (.docx) or Excel (.xlsx) file, so it can't be filled in place. Offer to write it as a new Word file with draft_document.`);
+        const blob = x.files.get(d.name) ?? (d.path && x.svc ? await x.svc.readFile(d.path) : null);
+        if (!blob) throw new Error(`${d.name} can't be opened here. Ask the person to upload it again.`);
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        const fields = arr(i.fields).map(v => { const f = (v ?? {}) as Record<string, unknown>; return { label: str(f.label, 160), value: typeof f.value === "string" ? f.value.slice(0, 2000) : String(f.value ?? "") }; }).filter(f => f.label).slice(0, 150);
+        if (!fields.length) {
+          S("shaping", L(`Reading what ${d.name} asks for`, `读取 ${d.name} 需要填写的内容`), "files");
+          const spots = await spotsOf(d.name, bytes);
+          // the labels are the document's own words: one that reads as an instruction is never handed on
+          const safe = spots.filter(sp => !injected(sp.label) && detectInjection(sp.label).verdict === "clean");
+          mark();
+          return { document: d.name, to_fill: safe.slice(0, 120).map(sp => ({ label: sp.label, kind: sp.kind, ...(sp.options ? { choices: sp.options } : {}), ...(sp.kind === "cell" ? { cell: sp.where } : {}) })),
+            ...(safe.length ? {} : { note: /\.pdf$/i.test(d.name) ? "This PDF has no boxes to type into (a scan or a flat print). Say so, and offer to write it as a Word file with draft_document." : "Nothing in it reads as a place to fill: no placeholders, blanks or empty cells beside a label." }) };
+        }
+        // a Social Security number or ITIN is never written, on any line (src/guard.ts)
+        const refused = fields.filter(f => secretNumber(f.label, f.value));
+        S("weaving", L(`Filling ${d.name}`, `填写 ${d.name}`), "files");
+        const out = await fillDocument(d.name, bytes, fields.filter(f => !secretNumber(f.label, f.value)));
+        const notPlaced = [...out.missing, ...refused.map(f => ({ label: f.label, why: SECRET_WHY }))];
+        if (!out.filled.length) { mark(); return { document: d.name, filled: [], not_placed: notPlaced, saved: false }; }
+        let name = filledName(d.name, str(i.file_name, 120) || undefined);
+        for (let k = 2; get().docs.some(z => z.name === name); k++) name = filledName(d.name, `${(str(i.file_name, 120) || d.name.replace(/\.[^.]+$/, "") + " (filled)").replace(/\.[^.]+$/, "")} ${k}`);
+        const file = new File([out.bytes as BlobPart], name, { type: out.mime });
+        const path = x.svc ? (await x.svc.saveFile(file, d.app)).path : undefined;
+        x.files.set(name, file);
+        const id = freshId(get(), "d-f-" + slug(name));
+        const kind = (name.split(".").pop()?.toLowerCase() ?? "pdf") as Doc["kind"];
+        apply(w => audit("agent", B("Filled a document", "填写了文件"), same(name), same(d.name))(addDoc({ id, name, kind, size: file.size, by: "agent", at: nowIso(), app: d.app, tag: B("Filled", "已填写"), path })(w)));
+        made.files.push(id); if (d.app) made.apps.add(d.app);
+        mark();
+        return { document: name, saved_to: "Documents", from: d.name, original_unchanged: true, filled: out.filled, not_placed: notPlaced };
+      },
+    },
+    {
+      // Dec 4 (the founder: "drafting anything"): a sheet as well as a letter. A vendor payment schedule, a staff roster
+      // with certificate dates, a budget, a price list: rows and columns, saved to Documents as an Excel file.
+      name: "draft_sheet",
+      description: "Write a spreadsheet and save it to Documents as an Excel file the person can open, edit and send: a vendor payment schedule, a staff roster with each certificate's expiry, an opening budget, a store's license list, a price comparison. Give the column titles and the rows (a number as a number, a date as YYYY-MM-DD). Only facts from the workspace, the person's own answers or a tool's result; never made-up figures. For a letter or a report use draft_document; to fill in a spreadsheet the person already has, fill_document.",
+      inputSchema: { type: "object", properties: {
+        title: { type: "string" }, columns: { type: "array", items: { type: "string" } },
+        rows: { type: "array", items: { type: "array", items: { type: ["string", "number", "null"] } } },
+        file_name: { type: "string", description: "e.g. vendor-payments-2027.xlsx" },
+      }, required: ["title", "columns", "rows"] },
+      async execute(i) {
+        const title = str(i.title, 100), columns = arr(i.columns).map(c => str(c, 80)).filter(Boolean).slice(0, 40);
+        const rows = arr(i.rows).slice(0, 2000).map(r => arr(r).slice(0, columns.length).map(v => (typeof v === "number" && Number.isFinite(v) ? v : v == null ? "" : String(v).slice(0, 1000))));
+        if (!title || !columns.length || !rows.length) throw new Error("title, the column titles and at least one row are required");
+        const date = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+        const width = (k: number) => Math.min(60, Math.max(10, columns[k].length + 2, ...rows.slice(0, 200).map(r => String(r[k] ?? "").length + 2)));
+        const base = (str(i.file_name, 80) || slug(title)).replace(/\.xlsx$/i, "").replace(/[^a-zA-Z0-9一-鿿._-]+/g, "-").replace(/^-|-$/g, "") || "sheet";
+        const name = `${base}.xlsx`;
+        S("composing", L(`Writing ${name}`, `制作 ${name}`));
+        const bytes = xlsx([{ name: title.slice(0, 31), cols: columns.map((c, k) => ({ title: c, width: width(k) })), rows: rows.map(r => r.map(v => (date(v) ? { v: v as string, kind: "date" as const } : v))) }], { title });
+        const file = new File([bytes as BlobPart], name, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const path = x.svc ? (await x.svc.saveFile(file)).path : undefined;
+        x.files.set(name, file);
+        const id = freshId(get(), "d-x-" + slug(base));
+        apply(w => audit("agent", B("Drafted a spreadsheet", "制作了表格"), same(name))(addDoc({ id, name, kind: "xlsx", size: file.size, by: "agent", at: nowIso(), tag: B("Drafted", "已起草"), path })(w)));
+        made.files.push(id);
+        mark();
+        return { document: name, saved_to: "Documents", columns: columns.length, rows: rows.length };
+      },
+    },
+    {
+      name: "find_documents",
+      description: "Pull up the business's documents in Documents by any words in their name or label: a lease, a permit or license, a certificate, an insurance policy, a contract, an invoice or vendor payment record, a payroll or salary file, a tax form, a filled or drafted copy. Returns each one's name, kind, label, date and the application it belongs to, newest first, to read (review_documents), fill (fill_document) or attach. For files in a connected Google Drive or Dropbox, use find_files.",
+      inputSchema: { type: "object", properties: { query: { type: "string", description: "Words to look for, e.g. 'lease', 'insurance 2026', 'payroll'. Leave out to list the newest" }, kind: { type: "string", enum: ["pdf", "docx", "xlsx", "csv", "jpg", "zip"] } } },
+      execute(i) {
+        const words = str(i.query, 200).toLowerCase().split(/[\s,，、]+/).filter(Boolean);
+        const kind = str(i.kind);
+        S("searching", L(words.length ? `Looking for ${words.join(" ")} in Documents` : "Listing Documents", words.length ? `在文件中查找：${words.join(" ")}` : "列出文件"), "files");
+        const apps = new Map(get().apps.map(a => [a.id, a]));
+        const hay = (d: Doc) => [d.name, d.tag.en, d.tag.zh, d.app ? apps.get(d.app)?.name.en ?? "" : "", d.app ? apps.get(d.app)?.name.zh ?? "" : ""].join(" ").toLowerCase();
+        const found = get().docs.filter(d => (!kind || d.kind === kind) && words.every(w => hay(d).includes(w)))
+          .sort((a, b) => b.at.localeCompare(a.at)).slice(0, 25);
+        mark();
+        return { found: found.length, documents: found.map(d => ({ name: d.name, kind: d.kind, label: d.tag[lang], added: d.at.slice(0, 10), by: d.by, ...(d.app && apps.get(d.app) ? { application: apps.get(d.app)!.name[lang] } : {}), fillable: FILLABLE.test(d.name) })) };
       },
     },
     {

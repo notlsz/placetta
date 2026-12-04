@@ -91,6 +91,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   message that passed every check is swiped right to approve and left to set aside (copied from Duet), with Undo where
   it was for 8 seconds; an approval in its undo window leaves "waiting on you" and counts down at the top; the list
   reads by day. `npm run test:touch`.
+- 2026-12-04 (founder: "make odelia capable of filling every type of document ... drafting anything ... pulling up any
+  document"): the owner's own PDF form, Word file or Excel sheet is filled where each label is into a copy beside it
+  (`fill_document`, src/docFill.ts), any document is pulled up by a word (`find_documents`), and Odelia writes
+  spreadsheets (`draft_sheet`). A fillable document has its own button in Documents. `npm run test:docfill`,
+  `npm run test:agent` ("fill_document, find_documents"). Limits: a flat PDF is said, not typed over; calendar,
+  vendor payments and payroll come only from a connected app.
 ### 2026-12-04: where Odelia's steps go, from 30 days of production runs
 
 Read from `agent_runs` (25 task runs, 13 watch runs): a task takes 3.25 model rounds on average, each about 5.5
