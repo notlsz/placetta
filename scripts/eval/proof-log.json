@@ -21780,5 +21780,95 @@
   "found": true,
   "sha256": "55e38b651913b07d",
   "context": "anisation et le gouvernement du burundi ou autre document faire une demande --> tarif: 90 usd pour 1 mois tarif: 180 usd pour 2 mois tarif: 270 usd pour 3 mois validité: 1 à 3 mois visa d'entrée eac documents exigés: pour les citoyens des "
+ },
+ {
+  "id": "visa:jm-cn-waiver",
+  "read": "https://mfaft.gov.jm/pdf/National-Visa-Policy.pdf",
+  "quote": "China for example, is a non-OECD country and a major trading partner for Jamaica, receives an automatic waiver of the visa requirement for a period of thirty (30) days for tourism purposes.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "bbd718779d53d022",
+  "context": "st visa waivers in place allow for ninety (90) days visa free entry to jamaica. china for example, is a non-oecd country and a major trading partner for jamaica, receives an automatic waiver of the visa requirement for a period of thirty (30) days for tourism purposes. increased competition among countries seeking to attract foreign direct investm"
+ },
+ {
+  "id": "visa:jm-cn-waiver:more1",
+  "read": "https://mfaft.gov.jm/visas",
+  "quote": "Where a person holds a passport of a country whose nationals require a visa to enter Jamaica, the person must apply for a visa at the Jamaican consular post in the country where he lives or the nearest consular post",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8f923c9aa5d4813b",
+  "context": "ca's network of consular posts located at our diplomatic and consular missions. where a person holds a passport of a country whose nationals require a visa to enter jamaica, the person must apply for a visa at the jamaican consular post in the country where he lives or the nearest consular post ( click here for overseas missions). nationals of certain countries are able to"
+ },
+ {
+  "id": "visa:jm-cn-waiver:more2",
+  "read": "https://mfaft.gov.jm/visas",
+  "quote": "Nationals of certain countries are able to obtain their visas at the port of entry.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8f923c9aa5d4813b",
+  "context": "here he lives or the nearest consular post ( click here for overseas missions). nationals of certain countries are able to obtain their visas at the port of entry. it should be noted that having a visa does not grant anyone the right to enter "
+ },
+ {
+  "id": "visa:ws-visitor-permit",
+  "read": "https://mpmc.gov.ws/divisions/immigration/attheborder/",
+  "quote": "Foreign nationals who do not hold a valid Temporary Resident Permit or Samoan Citizenship will be issued with a free 90 days Visitors Permit upon arrival.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "7d35fe2a44fd9413",
+  "context": "omplete name date of birth nationality passport or other travel document number foreign nationals who do not hold a valid temporary resident permit or samoan citizenship will be issued with a free 90 days visitors permit upon arrival. but grant of a visitors permit is subject to our entry requirements, i.e the pa"
+ },
+ {
+  "id": "visa:ws-visitor-permit:more1",
+  "read": "https://mpmc.gov.ws/divisions/immigration/permits-2/",
+  "quote": "Visitors to Samoa can apply for a 90-day Visitor Permit on arrival using the arrival card.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d3e3b89149bc7fd0",
+  "context": "its: visitor, temporary resident, permanent resident, and ministerial. visitors visitors to samoa can apply for a 90-day visitor permit on arrival using the arrival card. travelers must have: a passport valid for at least 6 months beyond the intended"
+ },
+ {
+  "id": "visa:ws-visitor-permit:more2",
+  "read": "https://mpmc.gov.ws/divisions/immigration/permits-2/",
+  "quote": "Work is not permitted on a Visitor Permit.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d3e3b89149bc7fd0",
+  "context": "ds to support themselves (while in samoa) confirmed residential contact address work is not permitted on a visitor permit. visitors who are in samoa and wish to apply for a further period of stay as a v"
+ },
+ {
+  "id": "visa:tt-evisa",
+  "read": "https://ttconnect.gov.tt/visa-student-permit",
+  "quote": "For short-term visits to Trinidad and Tobago, eligible foreign nationals from visa-required countries can apply for a Multiple Entry eVisa valid for the duration of their approved stay.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67c45e01726976a0",
+  "context": "s to guide you through every step. learn more service details evisa application for short-term visits to trinidad and tobago, eligible foreign nationals from visa-required countries can apply for a multiple entry evisa valid for the duration of their approved stay. key requirements: valid passport (minimum 6 months) digital passport-sized phot"
+ },
+ {
+  "id": "visa:tt-evisa:more1",
+  "read": "https://ttconnect.gov.tt/visa-student-permit",
+  "quote": "Applications are fully online, with simple checklists and helpful tools to guide you through every step.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67c45e01726976a0",
+  "context": "icient processing of evisas and student permits for eligible foreign nationals. applications are fully online, with simple checklists and helpful tools to guide you through every step. learn more service details evisa application for short-term visits to trinidad "
+ },
+ {
+  "id": "visa:tt-evisa:more2",
+  "read": "https://ttconnect.gov.tt/visa-student-permit",
+  "quote": "You’ll receive an email with your eVisa or Student Permit once approved.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67c45e01726976a0",
+  "context": " track your application use the track application feature to check your status. you'll receive an email with your evisa or student permit once approved. ready to begin your application? start your journey to trinidad and tobago in j"
  }
 ]
