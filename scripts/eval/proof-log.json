@@ -20900,5 +20900,145 @@
   "found": true,
   "sha256": "55d9ebe0ec232d15",
   "context": "om the ministry of health with the approval of the ministry in charge of labor. the work permit is valid for one year and may be extended as long as the validity of extension does not exceed the fi"
+ },
+ {
+  "id": "visa:ru-evisa",
+  "read": "https://evisa.kdmid.ru/Home/Instruction",
+  "quote": "The permitted period of stay in the Russian Federation on the basis of a unified e-visa within its validity period shall not exceed 30 days from the date of entry.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a62455892f765c",
+  "context": "alidity period of a unified electronic visa is 120 days from the date of issue. the permitted period of stay in the russian federation on the basis of a unified e-visa within its validity period shall not exceed 30 days from the date of entry. attention! the permitted period of stay in the russian federation on the basis "
+ },
+ {
+  "id": "visa:ru-evisa:more1",
+  "read": "https://evisa.kdmid.ru/Home/Instruction",
+  "quote": "The unified e-visa is a single entry visa.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a62455892f765c",
+  "context": "cilities to which a special permit is required in accordance with federal laws. the unified e-visa is a single entry visa. the validity period of a unified electronic visa is 120 days from the date of i"
+ },
+ {
+  "id": "visa:ru-evisa:more2",
+  "read": "https://evisa.kdmid.ru/Home/Instruction",
+  "quote": "E-visa applicants are not required to submit an invitation letter, hotel booking confirmation or any other document confirming the purpose of their travel to the Russian Federation.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a62455892f765c",
+  "context": "ion, the list of which is approved by the government of the russian federation. e-visa applicants are not required to submit an invitation letter, hotel booking confirmation or any other document confirming the purpose of their travel to the russian federation. the unified e-visa entitles you to enter the russian federation and stay in the"
+ },
+ {
+  "id": "visa:ru-evisa:more3",
+  "read": "https://evisa.kdmid.ru/Home/Instruction",
+  "quote": "A fee is charged for processing an application for a unified e-visa.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a62455892f765c",
+  "context": "e of the data in your application for the purposes of issuing a unified e-visa. a fee is charged for processing an application for a unified e-visa. payment can be made on the specialized website of the ministry of foreign affai"
+ },
+ {
+  "id": "visa:ao-cn-visa-free",
+  "read": "https://www.smevisa.gov.ao/",
+  "quote": "Cidadãos de diversos países estão isentos de visto para estadias de turismo em Angola até 30 dias por entrada e 90 dias anuais.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "a9e99a68b28ea2ee",
+  "context": "uage acesso global disponível em qualquer lugar. isenção de visto (visa waiver) cidadãos de diversos países estão isentos de visto para estadias de turismo em angola até 30 dias por entrada e 90 dias anuais. áfrica check_circle áfrica do sul check_circle botswana check_circle maurícias "
+ },
+ {
+  "id": "visa:ao-cn-visa-free:more1",
+  "read": "https://www.smevisa.gov.ao/",
+  "quote": "check_circle China check_circle Japão",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "a9e99a68b28ea2ee",
+  "context": "circle estados unidos check_circle canadá check_circle argentina ásia & oceânia check_circle china check_circle japão check_circle índia check_circle austrália ver lista completa de países isentos "
+ },
+ {
+  "id": "visa:mz-cn-visa-free",
+  "read": "https://evisa.gov.mz/",
+  "quote": "For Visa Exempt countries, applicants meeting the specified criteria mentioned in this table",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "fea65e230b918477",
+  "context": "d land border process know more view all countries eligibility for eta or evisa for visa exempt countries, applicants meeting the specified criteria mentioned in this table - including purpose of travel, duration of stay, and applicable passport types "
+ },
+ {
+  "id": "visa:mz-cn-visa-free:more1",
+  "read": "https://evisa.gov.mz/",
+  "quote": "China All types of passport 30 Days",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "fea65e230b918477",
+  "context": "days | tourist/business canada all types of passport 30 days | tourist/business china all types of passport 30 days | tourist/business côte d'ivoire all types of passport 30 days | tourist/busin"
+ },
+ {
+  "id": "visa:mz-evisa",
+  "read": "https://evisa.gov.mz/",
+  "quote": "You may apply for this eVisa if your purpose of travel is to do business, research, attending a meeting or to participate to one of our insightful conferences for a duration of 90 days or less.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "fea65e230b918477",
+  "context": "g our amazing prawns for a duration of 90 days or less. view more business visa you may apply for this evisa if your purpose of travel is to do business, research, attending a meeting or to participate to one of our insightful conferences for a duration of 90 days or less. view more investment visa you may apply for this evisa if your purpose of trave"
+ },
+ {
+  "id": "visa:mz-evisa:more1",
+  "read": "https://evisa.gov.mz/",
+  "quote": "You may apply for this eVisa if your purpose of travel is tourism, holiday or vacation",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "fea65e230b918477",
+  "context": "or both boarding and your arrival in mozambique. purpose of travel tourist visa you may apply for this evisa if your purpose of travel is tourism, holiday or vacation, including to visit our beautiful beaches or tasting our amazing prawns for a d"
+ },
+ {
+  "id": "visa:mw-evisa",
+  "read": "https://www.evisa.gov.mw/",
+  "quote": "travelers are strongly encouraged to apply for a visa prior to departure through the official evisa portal (evisa.gov.mw)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d656c8f700e65dd7",
+  "context": "nt guidance to travelers while eligible nationals may obtain a visa on arrival, travelers are strongly encouraged to apply for a visa prior to departure through the official evisa portal (evisa.gov.mw) in order to facilitate smoother travel arrangements, reduce processing time at "
+ },
+ {
+  "id": "visa:mw-evisa:more1",
+  "read": "https://www.evisa.gov.mw/",
+  "quote": "However, nationals of Category One Countries must obtain a visa or prior authorization before departure.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d656c8f700e65dd7",
+  "context": "a visa on arrival at all designated ports of entry into the republic of malawi. however, nationals of category one countries must obtain a visa or prior authorization before departure. important guidance to travelers while eligible nationals may obtain a visa on a"
+ },
+ {
+  "id": "visa:mw-evisa:more2",
+  "read": "https://www.evisa.gov.mw/",
+  "quote": "nationals of Category Two Countries are now eligible to obtain a Visa on Arrival at all designated ports of entry into the Republic of Malawi.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d656c8f700e65dd7",
+  "context": "al public, international partners, airlines, and all relevant stakeholders that nationals of category two countries are now eligible to obtain a visa on arrival at all designated ports of entry into the republic of malawi. however, nationals of category one countries must obtain a visa or prior author"
+ },
+ {
+  "id": "visa:iq-evisa",
+  "read": "https://evisa.iq/",
+  "quote": "التأشيرة الإلكترونية تتيح لك دخول العراق دون الحاجة إلى زيارة سفارة أو قنصلية صالحة لمدة 30 يوماً",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "76b683577b0ebeaf",
+  "context": "وراشادات السمة العراقية وكيفية استخراجها وانواعها ما هي سمة الدخول الإلكترونية؟ التأشيرة الإلكترونية تتيح لك دخول العراق دون الحاجة إلى زيارة سفارة أو قنصلية صالحة لمدة 30 يوماً ويمكن استخدامها لدخول واحد أو دخولات متعددة. للتقديم على التأشيرة الإلكترونية، "
  }
 ]

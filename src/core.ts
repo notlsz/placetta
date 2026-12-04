@@ -100,6 +100,14 @@ export const dropApproval = (id: string): P => w => ({ ...w, approvals: w.approv
  *  an approved card from a declined one (Dec 4). */
 export const setAside = (id: string, why: Bi): P => w => ({ ...w, approvals: w.approvals.filter(a => a.id !== id),
   closed: [...w.closed, ...w.approvals.filter(a => a.id === id).map(a => ({ ...a, withdrawn: { at: nowIso(), why, by: "you" as const } }))] });
+/** setAside taken back, while the owner still sees the row go (Undo on Updates): the card is open again, as it was. */
+export const restoreAside = (id: string): P => w => {
+  const a = w.closed.find(x => x.id === id && x.withdrawn?.by === "you");
+  if (!a) return w;
+  const open: Approval = { ...a };
+  delete open.withdrawn;
+  return { ...w, closed: w.closed.filter(x => x !== a), approvals: [open, ...w.approvals.filter(x => x.id !== id)] };
+};
 /** Stamped with when it was asked, so Home can say how long it has waited (src/monthly.ts). */
 export const addApproval = (a: Approval): P => w => ({ ...w, approvals: w.approvals.some(x => x.id === a.id) ? w.approvals : [{ ...a, at: a.at ?? nowIso() }, ...w.approvals] });
 export const addTask = (t: Task): P => w => ({ ...w, running: [t, ...w.running.filter(x => x.id !== t.id)] });

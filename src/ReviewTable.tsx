@@ -334,7 +334,7 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
         <div className="rv-chips" data-hscroll role="group" aria-label={zh ? "按状态筛选" : "Filter by status"}>
           <button type="button" className="rv-chip" aria-pressed={status === "all"} onClick={() => setStatus("all")}><span>{zh ? "全部" : "All"}</span><em>{total.total}</em></button>
           {total.attention > 0
-            ? <button type="button" className="rv-chip attn s-attention" aria-pressed={status === "attention"} onClick={() => setStatus(status === "attention" ? "all" : "attention")}>
+            ? <button type="button" className={"rv-chip attn s-attention w-" + (counts.lapsed ? "lapsed" : counts.missing ? "missing" : "expiring")} aria-pressed={status === "attention"} onClick={() => setStatus(status === "attention" ? "all" : "attention")}>
                 <AttnIcon /><span>{zh ? "需要处理" : "Needs attention"}</span><em>{total.attention}</em></button>
             : <b className="rv-ok"><I.check />{zh ? "没有需要处理的事项" : "Nothing needs attention"}</b>}
           {SHOWN.filter(s => (counts[s] || status === s) && ATTENTION.includes(s) === attnOpen).map(s => {
@@ -415,6 +415,7 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
               <tr className="rv-cols">
                 {f.columns.map(c => {
                   const ks = colKeys(c.key), t = colTally(rows, c.key);
+                  const cw = rows.reduce<CellStatus>((w, r) => (RANK[r.cells[c.key].status] < RANK[w] ? r.cells[c.key].status : w), "none");
                   return (
                     <th key={c.key} scope="col" className={"rv-h g-" + c.group}>
                       <label>
@@ -422,7 +423,7 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
                         <span>{b(c.label)}</span>
                       </label>
                       <span className="rv-h-t">
-                        {t.attention > 0 ? <small className="rv-need"><AttnIcon />{needSay(t.attention, lang)}</small>
+                        {t.attention > 0 ? <small className={"rv-need w-" + cw}><AttnIcon />{needSay(t.attention, lang)}</small>
                           : <small>{c.key === RENEWALS.key ? (zh ? `${t.total} 家门店有日期` : `${t.total} with a date`) : doneSay(t, lang)}</small>}
                       </span>
                     </th>
@@ -448,7 +449,7 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
                     </th>
                     {f.columns.map((c, ci) => {
                       const cell = r.cells[c.key], k = keyOf({ row: r.store.key, col: c.key });
-                      if (cell.status === "none") return <td key={c.key} className="rv-c s-none"><span>{statusSay("none", undefined, lang)}</span></td>;
+                      if (cell.status === "none") return <td key={c.key} className="rv-c s-none"><span><span className="sr-only">{statusSay("none", undefined, lang)}</span></span></td>;
                       const Icon = STATUS_ICON[cell.status], on = picked.has(k), dim = !f.match(r, c.key);
                       const say = statusSay(cell.status, cell.days, lang), when = dateLine(cell, lang), what = whatLine(cell, c.label, lang);
                       return (

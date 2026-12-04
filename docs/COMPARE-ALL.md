@@ -725,3 +725,31 @@ Score, first screen only, on a phone: execution 6 before, 9 now. Conversion is n
 of visits to plans opened yet, and a number without one would be a guess. The events to read are `hero_ready_open`,
 `ready_plan_open` and the hero form's submit against visits.
 
+
+### Updates and the phone, against Duet and Dots (Dec 4)
+
+Theirs, read, not used: Techbytes on Duet
+([hands-on](https://techbytes.app/posts/claudes-duet-agent-is-a-little-neurotic-and-surprisingly-helpful/)) and
+MacStories on Dots ([first look](https://www.macstories.net/stories/openais-dots-a-first-look/)). Duet puts each
+suggestion on a card, accepted with a swipe right and dismissed with a swipe left, and opens the morning with agenda
+highlights before the cards; its reviewer's complaint was urgent alerts before 9 a.m. that misread a deadline. Dots asks
+for permission inside the task, which its reviewer said came without "annoying interruptions", and keeps a Recent
+Activity view. Neither article says how either can take a yes back.
+
+Copied: Duet's swipe, on a touch screen, for a message that passed every check (`src/Swipe.tsx`): right approves, left
+sets aside. Ours to add: the buttons stay, a mouse never swipes, a scroll stays a scroll, and both ways can be taken
+back (the approval waits 10 minutes in the undo window at the top; the skip shows Undo where it was). The list under it
+reads by day, as a phone's notifications and Claude's and ChatGPT's history do.
+
+The phone, checked as a phone for the first time (`scripts/phone-check.mjs`, docs/LESSONS.md): 16 fields that zoomed
+Safari into the page, 16 heights in vh, no manifest, a white status bar over a cream page, a grey flash on every tap,
+text that grew when the phone turned, 10.5px badges. All fixed; `npm run test:touch` keeps them fixed.
+
+| | Asks only when needed | Answered where it's read | Taken back | Phone | Proven in use |
+|---|---|---|---|---|---|
+| Placetta | 9.5 (one notice per set of things, reminders on days 3, 10, 24) | 9.5 (one tap or one swipe, from the email too) | 9.5 (both ways) | 9 (emulated, not yet on a real iPhone) | 2 |
+| Claude Duet | 6 (alerts before 9 a.m.) | 9.5 (swipe) | not said | 9 (a native app) | 5 |
+| OpenAI Dots | 8.5 | 8 (asks in the thread) | not said | 8 | 8 |
+
+What ours still lacks: a push to the lock screen (the app can now be kept on the home screen, but web push needs keys
+set as a secret) and the one check only a real iPhone gives (the keyboard over the box Odelia is asked in).

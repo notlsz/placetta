@@ -1979,6 +1979,42 @@ warning. The run passed, the summary line said "0 errors", and the warning went 
 - A detector with no false positives left is an error, not a warning. A warning is for a check still being tuned, and
   it gets read before every push: the edge finder's last line names how many there are.
 
+## 2026-12-04: the phone was checked as a narrow desktop
+
+**What happened.** Every phone check ran Chromium at 375px with a mouse. On an iPhone, Safari zooms the whole page into
+any field set under 16px the moment it is tapped and leaves it zoomed: the box Odelia is asked in was 15px, every search
+field 14, the settings fields 13.5, so the first tap on the app's main input zoomed the page. Menus were sized in vh,
+which on Safari is the screen with its toolbar hidden. The app had no manifest, so kept on the home screen it opened as a
+browser tab, under a white status bar over a cream page. A tapped link flashed a grey box. None of it could show in the
+checks we had.
+
+**Why.** A phone width is not a phone. The tests asked "does it fit at 375?" and never "what does Safari do?".
+
+**Rule.** The phone is checked as a phone: a touch screen (`scripts/fit-check.mjs --touch`) and Safari's own behaviors
+(`scripts/phone-check.mjs`: fields under 16px, heights in vh, bars without a safe-area inset, the manifest and theme
+color, tap flash and text inflation). `npm run test:touch` runs both on every push. The build gives every vh height a
+dvh twin (`vite.config.ts`, `dvhTwin`), so a new one can't slip back.
+
+## 2026-12-04: a new class name that was already taken
+
+**What happened.** The swipe row on Updates was named `.sw`. Settings already used `.sw` for its 30px color swatches, so
+the row was drawn 30px wide, its text one word to a line and 951px tall, and no swipe could start. The touch test found
+it before it shipped; type checks and the build could not.
+
+**Why.** CSS class names are global and nothing checks a new one against the old.
+
+**Rule.** Search a class name before using it (`grep -rn "\.name\b" src`). New components take a prefix no one uses.
+
+## 2026-12-04: an approved message still listed as waiting
+
+**What happened.** On Updates, approving a message starts its undo window (sent after 10 minutes unless undone). The row
+stayed in "waiting on you" with its Approve button while the same message counted down at the top of the page with
+Undo: one thing in two places, saying two things.
+
+**Why.** "Waiting on you" read the open approvals, and an approval in its undo window is still open until it goes.
+
+**Rule.** A thing in its undo window is shown once, with its countdown and Undo, and is not counted as waiting.
+
 ## 2026-12-04: a country's code read as a US place ("LA" became Los Angeles)
 
 **What happened.** The online visa forms (src/forms/visaPortals.ts) went in with `where` set to the country's code and
@@ -1991,3 +2027,19 @@ code. Nothing said so where a new form abroad is written.
 **Rules.**
 - Every form abroad carries its country's own currency, even when its fee is null. visaPortals.ts says why at the top.
 - A country code that is also a US state's or city's is never trusted alone: read it with the currency or the level.
+
+## 2026-12-04: a new destinations file the filer image didn't copy
+
+**What happened.** The visa portals went in as a new file, `supabase/functions/file/dest/visas.ts`, imported by
+`destinations.ts`. The filer's Docker image copies each `dest/*.ts` by name, and the new one wasn't listed in
+`worker/filer/Dockerfile` or in `render.yaml`'s build paths. CI's docker test failed on that commit and caught it.
+Nothing broken shipped: "Deploy filer" waits for CI, and its Render hook isn't set, so it deploys nothing yet. Without the
+test, the next Render build would have started a container that crashes on start. Fixed in b1ba45226.
+
+**Why.** The image names its source files one by one, and the change was tested only in the app (`test:start`, the
+agent tests) and not in the worker, where the import is resolved inside the container.
+
+**Rules.**
+- A new file under `supabase/functions/file/` goes into the Dockerfile and `render.yaml` in the same commit.
+- Any change to `supabase/functions/file/` runs `node --experimental-strip-types --test test/docker.test.ts` in
+  `worker/filer` before it is pushed.

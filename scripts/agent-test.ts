@@ -3668,6 +3668,49 @@ console.log("\n# A run never ends on no words, whatever stopped the turn (LESSON
   }
 }
 
+console.log("\n# One round: fill and put up for approval in the same call (src/oneRound.ts)");
+{
+  // 2026-12-04, production: prepare, fill and the approval request each took a model round. With request_approval the
+  // last fill puts a complete filing up in the same call, through request_filing_approval's own checks.
+  const { chainApproval } = await import("../src/oneRound");
+  const { svc } = account();
+  const r = await agent({
+    ws: workspace(), svc, prompt: "We're opening a milk tea shop at 136-20 Roosevelt Ave, Flushing, NY 11354 on 2027-03-01. Get the EIN and the food permit ready.",
+    script: [
+      () => sayUse("Adding the store and pulling the forms.", ["add_store", { name: "Flushing, Roosevelt Ave", address: "136-20 Roosevelt Ave", city: "Flushing", state: "NY", planned_open: "2027-03-01" }],
+        ["find_official_forms", { search: "SS-4 food service establishment", place: "Flushing, NY" }]),
+      c => ask(["prepare_application", { official_form_id: "irs-ss4" }], ["prepare_application", { official_form_id: "nyc-fse", store_id: c.out("add_store").store_id }]),
+      c => {
+        const [ss4, fse] = c.outs("prepare_application");
+        return ask(
+          ["fill_fields", { application_id: ss4.application_id, request_approval: true, fields: (ss4.empty_fields as string[]).map(l => ({ label: l, value: ss4Choice(l) ?? real(l) ?? "Lucky Leaf Tea LLC (" + l.slice(0, 12) + ")", source: "From Context" })) }],
+          ["fill_fields", { application_id: fse.application_id, request_approval: true, fields: [{ label: "Premises address", value: "136-20 Roosevelt Ave, Flushing, NY 11354" }] }],
+        );
+      },
+      () => say("The EIN application is up for your approval. The food permit still needs the supervisor's certificate number."),
+    ],
+  });
+  const w = r.w, ss4 = w.apps.find(a => a.official === "irs-ss4"), fse = w.apps.find(a => a.official === "nyc-fse");
+  const fills = callNamed(r, "fill_fields");
+  ok(!!ss4 && w.approvals.some(a => a.kind === "file" && a.app === ss4.id), "the complete EIN application went up for approval in the fill's own call", w.approvals.map(a => [a.kind, a.app]));
+  ok(callNamed(r, "request_filing_approval").length === 0, "the model never had to call request_filing_approval");
+  ok(r.bodies.length === 4, "four model rounds where it took five", r.bodies.length);
+  ok(/approval_id|approval_requested/.test(fills[0].out), "the fill's result says the approval went up", fills[0].out.slice(0, 300));
+  ok(!!fse && !w.approvals.some(a => a.kind === "file" && a.app === fse.id) && /Not put up yet/.test(fills[1].out), "an application with lines still empty is not put up, and the result says why", fills[1].out.slice(0, 300));
+  // the wrapper alone: only when asked, only when nothing is left, and never past a rule that refuses the request
+  let asked = 0, blocked = false;
+  const fake = (name: string, out: unknown) => ({ name, description: "", inputSchema: { type: "object" as const, properties: {} }, execute: () => out });
+  const tl = chainApproval([fake("prepare_application", { application_id: "a1", empty_fields: [] }), fake("fill_fields", { status: "draft", still_empty: ["Line 3"] }),
+    { ...fake("request_filing_approval", null), execute: () => { asked++; return { approval_requested: true, approval_id: "ap1" }; } }],
+    n => (blocked && n === "request_filing_approval" ? "Not from this channel." : null));
+  const run = (n: string, i: Record<string, unknown>) => tl.find(t => t.name === n)!.execute(i) as Promise<Record<string, unknown>>;
+  ok(!("approval" in (await run("prepare_application", {}))) && asked === 0, "without request_approval nothing more happens");
+  ok(((await run("prepare_application", { request_approval: true })).approval as Record<string, unknown>)?.approval_id === "ap1" && asked === 1, "with it, a complete application is put up once");
+  ok(/Not put up yet/.test(String((await run("fill_fields", { application_id: "a1", request_approval: true })).approval)) && asked === 1, "lines still empty: not put up");
+  blocked = true;
+  ok((await run("prepare_application", { request_approval: true })).approval === "Not from this channel." && asked === 1, "a rule that refuses the request refuses it here too");
+}
+
 console.log("\n# The start lane: a typed line that says what a pick says, with no model call (src/start.ts, typedStart)");
 {
   // 2026-12-04: in production a task's first words came at 13.8 seconds. "I want an H-1B visa" by WhatsApp, text or

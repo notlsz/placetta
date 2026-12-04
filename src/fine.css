@@ -485,3 +485,45 @@ dl.hq-tot small::before { content: "("; } dl.hq-tot small::after { content: ")";
 @media (max-width: 700px) {
   .upd-m { font-size: 13px; }
 }
+
+/* iPhone (Dec 4, the founder: the phone at 9.5, like Anthropic's and OpenAI's apps). What Safari does that a desktop
+   test never shows, found by scripts/phone-check.mjs and fixed here:
+   - a field set under 16px zooms the whole page in when it is tapped, and leaves it zoomed (the box Odelia is asked in
+     was 15px, the search fields 14, settings 13.5): every field the owner types in is 16px on a touch screen;
+   - a tapped link flashed a grey box: no flash, and what is pressed dims while the finger is on it, as theirs do;
+   - text grew when the phone turned, and a quick second tap zoomed instead of tapping;
+   - the menu drawer and the license report reached under the home indicator.
+   The onboarding line is larger than 16px on purpose and keeps its size. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (pointer: coarse) {
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea, select, [contenteditable=""], [contenteditable="true"]):not(.onb-line) { font-size: 16px !important; }
+  :is(button, a[href], [role="button"], [role="tab"], [role="menuitem"], [role="option"], summary):not(:disabled, [aria-disabled="true"]):active { opacity: .6; }
+  /* Apple's smallest text is 11pt: the count on a tab, a teammate's initials, a source's number */
+  .tabbar a em, .slim .askb em, .asg-i, .cite-n { font-size: 11px; }
+}
+.phone .side { padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+.lr-root { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Updates, Dec 4 (the founder: Updates at 9.5 like Anthropic's and OpenAI's).
+   Under their day, as a phone lists notifications and as Claude and ChatGPT list history: Today, Yesterday, the weekday,
+   then the date; a row under an earlier day shows its time instead of "2 days ago". */
+.upd-days { display: flex; flex-direction: column; gap: 4px; }
+.upd-dh { margin: 18px 0 2px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink3); }
+.upd-day:first-child .upd-dh { margin-top: 0; }
+/* A row to swipe (src/Swipe.tsx, copied from Duet): right approves, left sets it aside. What is under the row shows only
+   while it moves, and fills once letting go would do it. 4px of room on each side keeps a focus ring whole. */
+.swr { position: relative; overflow: hidden; margin-inline: -4px; padding-inline: 4px; touch-action: pan-y; }
+.swr-under { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-radius: 12px; font-size: 14px; font-weight: 600; background: var(--mist2); color: var(--ink2); }
+.swr:not(.to-r, .to-l) .swr-under { visibility: hidden; }
+.swr-under span { opacity: 0; }
+.swr.to-r .swr-r, .swr.to-l .swr-l { opacity: 1; }
+.swr.to-r .swr-under { background: var(--sky); color: var(--blue-deep); }
+.swr.to-r.past .swr-under { background: var(--blue-ink); color: var(--on-ink); }
+.swr.to-l.past .swr-under { background: var(--ink2); color: var(--on-ink); }
+.swr-top { position: relative; background: var(--card); transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+.nn-swipe { display: none; }
+@media (pointer: coarse) { .nn-swipe { display: inline; } }
+/* just set aside, with the way back */
+.nn-undo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 8px 0; font-size: 14px; line-height: 20px; color: var(--ink2); }
+.nn-undo span { min-width: 0; overflow-wrap: anywhere; }
+.nn-undo .lnk { flex: none; font-size: 14px; font-weight: 500; color: var(--blue-ink); }
