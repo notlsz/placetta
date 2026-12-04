@@ -50,6 +50,10 @@ const ET_BIZ = "https://ics.gov.et/services/business-visa-application/";
 const UY_MI = "https://www.gub.uy/ministerio-interior/comunicacion/publicaciones/regimen-visas-admision";
 const UY_GZ = "https://www.gub.uy/ministerio-relaciones-exteriores/consulado-general-guangzhou/tramites-servicios/visas";
 const CO_V_TUR = "https://cancilleria.gov.co/node/26938", CO_APPLY = "https://cancilleria.gov.co/node/18628";
+const PA_TOURIST = "https://www.migracion.gob.pa/turistas/";
+const DO_VISAS = "https://servicios360.mirex.gob.do/visas/";
+const TL_TOURIST = "https://migracao.gov.tl/wp/tourist-visa/";
+const SS_EVISA = "https://evisa.gov.ss/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -450,6 +454,38 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("90 days, extendable by 90.", "90 天，可延 90 天。", "La permanencia autorizada en el territorio nacional será de 90 días, prorrogable por otros 90 días calendario, continuos o discontinuos.", CO_V_TUR),
       more("Valid up to a year.", "有效期最长一年。", "Vigencia : Hasta un (1) año.", CO_V_TUR),
       more("Applied for on the ministry's online form.", "通过外交部在线表格申请。", "Tramitar el formulario de solicitud de visa en línea dispuesto en el sitio web oficial del Ministerio de Relaciones Exteriores, en: https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarVisa.xhtml", CO_APPLY)] }),
+  visit({ id: "pa-tourist", country: "PA", short: "Tourist entry (a stamped visa where the nationality needs one)", name: ["Entering Panama as a tourist", "以游客身份入境巴拿马"],
+    who: ["A foreign tourist. Nationalities that need a visa get it stamped at a Panamanian consulate, by appointment through the National Migration Service.", "外国游客。需要签证的国籍须预约后在巴拿马领事馆办理贴签签证（经国家移民局预约）。"],
+    employer: ["At the border: a valid passport, the visa if one is needed, a return ticket and the means to pay for the stay. Tourism only.", "入境时须持有效护照、所需签证、返程机票及支付停留费用的经济能力。仅限旅游。"],
+    agency: ["Servicio Nacional de Migración, Panama", "巴拿马国家移民局"], url: PA_TOURIST,
+    proof: { quote: "Presentar a requerimiento de la autoridad migratoria, su pasaporte o documento de viaje vigente y, en caso de que se requiera, la visa de ingreso vigente.", read: PA_TOURIST },
+    more: [more("A return ticket.", "返程机票。", "Contar con pasaje de retorno a su país de origen o residencia, cuando la categoría migratoria lo requiera.", PA_TOURIST),
+      more("Means to pay for the stay.", "支付停留费用的经济能力。", "Contar con solvencia económica para sufragar sus gastos mientras permanezca en territorio panameño.", PA_TOURIST),
+      more("A stamped visa is booked through the service's consular appointments.", "贴签签证通过移民局的领事预约办理。", "Cita para Visa Estampada en Consulado", PA_TOURIST)] }),
+  visit({ id: "do-tourist", country: "DO", short: "Tourist visa (60 days)", name: ["Dominican Republic tourist visa", "多米尼加共和国旅游签证"],
+    who: ["A traveller whose nationality needs a visa, applying at the nearest Dominican embassy or consulate. Holders of US, Schengen, Canadian or British permanent residence or a valid multiple-entry visa need only their passport and a tourist card.", "所持国籍需要签证、向最近的多米尼加使领馆申请的旅客。持美国、申根、加拿大或英国永久居留或有效多次入境签证者，仅凭护照和旅游卡即可入境。"],
+    employer: ["Single entry for 60 days, or two entries within 60 days; a business visa is 60 days single or a year multiple. The answer takes 10 to 20 working days.", "单次入境 60 天，或 60 天内两次入境；商务签证为单次 60 天或一年多次。审批需 10 至 20 个工作日。"],
+    agency: ["Ministry of Foreign Affairs of the Dominican Republic (MIREX)", "多米尼加共和国外交部（MIREX）"], url: DO_VISAS,
+    proof: { quote: "VISA DE TURISMO SIMPLE (TS) POR 60 DÍAS UNA ENTRADA O TURISMO MÚLTIPLE (TM) POR 60 DÍAS CON DOS ENTRADAS", read: DO_VISAS },
+    more: [more("With US, Schengen, Canadian or British residence or a multiple-entry visa: passport and tourist card only.", "持美国、申根、加拿大或英国居留或多次签证：仅需护照和旅游卡。", "Pueden ingresar solo con pasaporte válido y una Tarjeta de Turismo para fines turísticos.", DO_VISAS),
+      more("10 to 20 working days.", "10 至 20 个工作日。", "TIEMPO DE RESPUESTA 10 a 20 días laborables.", DO_VISAS),
+      more("Business visa: 60 days single or a year multiple.", "商务签证：单次 60 天或一年多次。", "VISA DE NEGOCIOS SIMPLE (NS) 60 DÍAS UNA ENTRADA O NEGOCIOS MÚLTIPLE (NM) POR UN AÑO VARIAS ENTRADAS", DO_VISAS)] }),
+  visit({ id: "tl-tourist-voa", country: "TL", short: "Tourist visa on arrival (30 days)", name: ["Timor-Leste tourist visa, on arrival", "东帝汶旅游落地签证"],
+    who: ["A foreign tourist who meets the criteria, at any official border post the Migration Service staffs (or in advance at an embassy).", "符合条件的外国游客，可在移民局驻守的任一官方口岸办理（也可提前在使领馆申请）。"],
+    employer: ["30 days, single entry, extendable once by 30 days in Dili; no work, paid or unpaid. Fee US$30 in cash.", "停留 30 天，单次入境，可在帝力延期一次 30 天；不得从事任何有偿或无偿工作。费用 30 美元现金。"],
+    agency: ["Migration Service of Timor-Leste", "东帝汶移民局"], url: TL_TOURIST,
+    proof: { quote: "The visa may be applied for and obtained on arrival where the criteria for the visa are satisfied.", read: TL_TOURIST },
+    fee: { amount: 30, currency: "USD", note: B("Paid in US dollars, cash.", "以美元现金支付。"), proof: { quote: "The fee is US$30, paid in US$ cash", read: TL_TOURIST } },
+    more: [more("30 days.", "30 天。", "Stay period 30 days", TL_TOURIST),
+      more("No work, paid or unpaid.", "不得从事有偿或无偿工作。", "Holder may not undertake professional activity or employment, paid or unpaid", TL_TOURIST),
+      more("Extendable once by 30 days.", "可延期一次 30 天。", "the Tourist Visa may be extended once only, for a further stay period of 30 days.", TL_TOURIST)] }),
+  visit({ id: "ss-evisa", country: "SS", short: "e-Visa", name: ["South Sudan e-Visa", "南苏丹电子签证"],
+    who: ["A traveller to South Sudan who applies online with an account on the Ministry of Interior's e-visa portal.", "在南苏丹内政部电子签证门户注册账户、在线申请的旅客。"],
+    employer: ["The fee is paid by card online; the e-visa PDF is downloaded within 72 hours.", "费用以银行卡在线支付；电子签证 PDF 在 72 小时内可下载。"],
+    agency: ["Directorate of Civil Registry, Nationality, Passports and Immigration, South Sudan", "南苏丹民事登记、国籍、护照与移民局"], url: SS_EVISA,
+    proof: { quote: "Create an account then fill the visa application form.", read: SS_EVISA },
+    more: [more("Pay by card online.", "在线以银行卡付费。", "Pay for your visa application fees using a credit/debit card.", SS_EVISA),
+      more("The e-visa comes within 72 hours.", "电子签证 72 小时内签发。", "Download your e-visa PDF from anywhere within 72 hours", SS_EVISA)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

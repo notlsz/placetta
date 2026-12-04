@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+/* npm run test:ci-local: every test CI runs, here, before a push.
+
+   Why (Dec 4): three new tools passed the suites run by hand and failed CI's test:extreme ("every tool, once with good
+   input and once with bad"), a suite nobody ran. A list kept by hand drifts from CI's; this reads CI's own steps
+   (.github/workflows/ci.yml) and runs each `npm run test:*` there, four at a time, and says which failed.
+
+   It builds what CI builds first (the site's scripts and the guides), so test:seo reads today's guides.
+   Options: --skip a,b   leave some out (the browser ones need Playwright: test:crash, test:touch)
+            --only a,b   run just these
+   Exits 1 when any fails. */
+
+import { readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+
+const args = process.argv.slice(2);
+const opt = k => { const i = args.indexOf("--" + k); return i < 0 ? "" : args[i + 1] ?? ""; };
+const skip = new Set(opt("skip").split(",").filter(Boolean)), only = new Set(opt("only").split(",").filter(Boolean));
+const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+// tests that need the live model (keys) or a database aren't run here
+const NEEDS_MORE = new Set(["test:eval"]);
+const tests = [...new Set([...ci.matchAll(/npm run (test:[a-z-]+)/g)].map(m => m[1]))]
+  .filter(t => !NEEDS_MORE.has(t) && !skip.has(t) && (!only.size || only.has(t)));
+
+const run = t => new Promise(res => {
+  const t0 = Date.now();
+  const p = spawn("npm", ["run", "-s", t], { stdio: ["ignore", "pipe", "pipe"] });
+  let out = "";
+  p.stdout.on("data", d => { out += d; }); p.stderr.on("data", d => { out += d; });
+  p.on("close", code => { console.log(`${code === 0 ? "ok  " : "FAIL"} ${t} (${Math.round((Date.now() - t0) / 1000)}s)`); res({ t, code, out }); });
+});
+
+// what CI builds before the tests that read it: the site's scripts and the guides (built, never committed; CLAUDE.md)
+if (tests.some(t => ["test:seo", "test:leak"].includes(t))) {
+  for (const step of ["beam", "site:check", "guides:build"]) {
+    const code = await new Promise(res => spawn("npm", ["run", "-s", step], { stdio: "ignore" }).on("close", res));
+    if (code !== 0) { console.log(`FAIL ${step}, which the site's tests need`); process.exit(1); }
+  }
+}
+
+const failed = [];
+const queue = [...tests];
+await Promise.all(Array.from({ length: 4 }, async () => { for (let t; (t = queue.shift());) { const r = await run(t); if (r.code !== 0) failed.push(r); } }));
+for (const f of failed) console.log(`\n--- ${f.t}\n${f.out.split("\n").filter(l => /FAIL|Error|error|failed/.test(l)).slice(-15).join("\n")}`);
+console.log(`\n${tests.length - failed.length} of ${tests.length} suites passed${failed.length ? `; failed: ${failed.map(f => f.t).join(", ")}` : ""}`);
+process.exit(failed.length ? 1 : 0);
