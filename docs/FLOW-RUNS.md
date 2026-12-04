@@ -280,3 +280,9 @@ Open:
 - 2026-12-04, morning (visa loop, continued): Lesotho, Suriname, Liberia's online visa on arrival and Benin's e-Visa.
   Liberia and Benin are portal forms (29 now, all notReady); Lesotho's portal notice went 404, so it stays a route.
   Djibouti's e-visa is drawn in script, and Senegal's, Palau's and St Vincent's pages didn't answer this reader.
+- 2026-12-04, morning (visa loop, continued): Dominica, Guyana, Chad, Moldova, Burkina Faso, Bhutan and Turkmenistan,
+  each from the government's own page. Guyana, Chad, Moldova and Burkina Faso are portal forms (33 now, all notReady;
+  Moldova's has a CAPTCHA, so a person passes it). 124 countries with at least one route, 119 with a visit route.
+  Moldova's routes include the one most Chinese travellers will use: visa-free while holding a valid EU, Schengen, UK,
+  US or Canada visa. Refused or drawn in script: North Macedonia (Livewire), Albania (bot wall), Bolivia, Cameroon,
+  Togo, Gabon, Madagascar, São Tomé, Guatemala, Nicaragua, Bahrain, Kuwait's e-visa and most of the Pacific.
