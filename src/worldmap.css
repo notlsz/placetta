@@ -109,3 +109,5 @@
   .wm-world, .wm-m, .wm-m i { transition: none; }
   .wm-route.live { animation: none; }
 }
+/* under the store list (Dec 4): the map is the page's second part, so it opens a little away from the list's last line */
+.store-rows ~ .st-next + .wm, .store-rows ~ .wm-wait { margin-top: 36px; }

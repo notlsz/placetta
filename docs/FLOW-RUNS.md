@@ -113,7 +113,13 @@ Open:
   providencia.cl (a Chilean municipality). Each needs its agency's page read and the domain added with that source,
   not from memory.
 - `prepare_application` then `fill_fields` is two rounds on most filings. The second round carries estimates and
-  answers from documents; what the records answer is already filled by the first.
+  answers from documents; what the records answer is already filled by the first. Narrowed the same night:
+  `prepare_application` and `fill_fields` take `request_approval` (src/oneRound.ts), so the last fill puts a complete
+  filing up for approval in its own call, through `request_filing_approval`'s checks and the owner's controls (it wraps
+  the gated tools; on the server the channel's rules are passed in). A plan of four filings went from five model
+  rounds to four in `npm run test:agent` ("One round"). Where `find_official_forms` lists a form's lines (three forms
+  or fewer), prepare, fill and the request are one call. Still open: a whole plan lists line counts, not lines, so
+  prepare and fill stay two rounds there.
 
 - 2026-12-03, later (founder: "go on"): the ten foreign pages that had been reworded were read again and re-quoted
   (France's EORI page moved off the customs home page; Italy, Spain, the Netherlands, Saudi Arabia, Gothenburg,
@@ -229,3 +235,8 @@ Open:
 - 2026-12-04: fourth round. Rwanda, Uganda and Barbados visitor routes; visits 78, work 59, 85 countries with at least
   one. The UAE (China on the visa-on-arrival list), Cuba and Bosnia (visa-free for Chinese ordinary passports) are stated
   on pages this reader and WebFetch can't reach; docs/VISAS.md lists them so the next pass tries again.
+- 2026-12-04: Get a visa on a government portal. 14 online visa applications are forms now, each with the portal host
+  its government names (docs/VISAS.md). Picking one opens it with the name filled and the passport number left to the
+  applicant; Odelia's plan puts it up for approval. Each portal is notReady until a dry run walks it (the M5 rule for
+  portals whose inner pages weren't seen): I first marked them "portal" and the agent test's "forms abroad: only
+  notReady" caught it. Lesson logged: a country code that is also a US place ("LA") needs its currency.

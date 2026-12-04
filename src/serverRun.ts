@@ -12,6 +12,7 @@ import { groupOf, groupsFor, toolLoader } from "./toolIntent";
 import { instantAnswer } from "./plan/instant";
 import { instantLane } from "./instantLane";
 import { typedStart } from "./start";
+import { chainApproval } from "./oneRound";
 import { daysFromNow } from "./time";
 import { addSpan, modelSpan, type Span } from "./trace";
 import { B } from "./bi";
@@ -633,7 +634,8 @@ export async function runRounds(o: {
           out = { type: "tool_result", tool_use_id: String(u.id ?? ""), content: said, is_error: true };
           content = said; error = true;
         } else {
-          const r = await runTool(loader.all, u);
+          // prepare or fill and put it up for approval in the same call, through the same rules (src/oneRound.ts)
+          const r = await runTool(chainApproval(loader.all, (n, inp) => channelRefuses(from, n, inp) ?? childRefuses(o.child, n)), u);
           loader.used(name); st.toolGroups = loader.loaded();
           // the first answer, from the registry, while the model still works (src/plan/instant.ts): only before the
           // model has written anything, once a run, and replaced by the model's own words when it writes

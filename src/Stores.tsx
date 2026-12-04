@@ -6,7 +6,7 @@ import { useApp } from "./ctx";
 import { B, type Cert, type Store, type Workspace } from "./model";
 import { countyOf, stateCode, cityName } from "./counties";
 import { FWW_SOURCE, FWW_THRESHOLD, GRADES_SOURCE, readiness, todayLogs, usLocations, valueOf, type Readiness } from "./stores";
-import { daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, inDays } from "./time";
+import { daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, inDays, sevOf } from "./time";
 import { basisLine, estimateSay, openingLine, openingPath, type Evidence } from "./smart";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
 import { useEvidence } from "./evidence";
@@ -165,7 +165,7 @@ function StoreRow({ s: raw, onOpen }: { s: Store; onOpen: () => void }) {
         {!CLASSIC_STORES && s.stage !== "open" && marks.length > 1 && marks.length <= 24 && <span className="hm-segs sr-segs" role="img" aria-label={zh ? `${marks.filter(m => m === "done").length}/${marks.length} 项执照已办好` : `${marks.filter(m => m === "done").length} of ${marks.length} licenses done`}>{marks.map((m, i) => <i key={i} className={m} />)}</span>}
         {!CLASSIC_STORES && needs && <em className="sr-step">{step ? `${step.replace(/^(your approval|您的批准)[:：]\s*/i, zh ? "批准：" : "Approve: ").replace(/[.。]\s*$/, "")}${waiting + expiring > 1 ? (zh ? `，另有 ${waiting + expiring - 1} 项` : `, and ${waiting + expiring - 1} more`) : ""}` : needs}</em>}
         {!CLASSIC_STORES && doing && <span className="sr-she"><span className="sr-she-bot" aria-hidden="true"><AgentBot size={16} interactive={false} /></span>{(() => { const full = b(doing.title), nm = b(s.name); const t = full.startsWith(nm) ? full.slice(nm.length).replace(/^[:：,，]\s*/, "") : full; return zh ? `我在做：${t}` : `I'm on it: ${t}`; })()}</span>}</span>
-      {CLASSIC_STORES ? (needs ? <em className="sr-need">{needs}</em> : <span className="sr-ok">{zh ? "没有需要您的" : "Nothing needs you"}</span>) : when ? <span className="sr-when">{when}</span> : null}
+      {CLASSIC_STORES ? (needs ? <em className="sr-need">{needs}</em> : <span className="sr-ok">{zh ? "没有需要您的" : "Nothing needs you"}</span>) : when ? <span className={"sr-when" + (cert ? sevOf(daysUntil(cert.expires)) : "")}>{when}</span> : null}
       <I.chevR />
     </button>
   );
@@ -191,7 +191,7 @@ function StoreNext({ s, onOpen }: { s: Store; onOpen: () => void }) {
         {next.map(a => (
           <li key={a.id}><button type="button" onClick={() => openApp(a.id)}>
             <span className="sn-n"><b>{b(a.name)}</b><small>{a.next ? firstSentence(b(a.next)) : b(a.agency)}</small></span>
-            <StatusChip s={a.status} />
+            <StatusChip s={a.status} a={a} />
           </button></li>
         ))}
       </ul>
@@ -468,7 +468,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
             {apps.map(a => (
               <button key={a.id} type="button" className="row arow" onClick={() => openApp(a.id)}>
                 <span className="arow-n"><b>{b(a.name)}</b><small>{a.next ? b(a.next) : b(a.agency)}</small></span>
-                <StatusChip s={a.status} />
+                <StatusChip s={a.status} a={a} />
               </button>
             ))}
           </div>
@@ -596,11 +596,14 @@ export function Stores() {
       {sheet === "q" && <QuestionnaireSheet onClose={() => setSheet(null)} />}
       {sheet === "replicate" && <ReplicateSheet onClose={() => setSheet(null)} />}
       <ReplicaFacts />
-      {stores.length > 0 && <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} /></Suspense></Guard>}
+      {/* the stores lead and the map follows them (Dec 4): the page opens on what each store needs, and the map, with its
+          counts, layers and suppliers, is one scroll down at the size the founder asked for */}
+      {stores.length > 0 && CLASSIC_STORES && <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} /></Suspense></Guard>}
       {!CLASSIC_STORES && stores.length > 0 ? (<>
         <div className="store-rows">{stores.map(x => <StoreRow key={x.id} s={x} onOpen={() => setOpen(x.id)} />)}</div>
         {/* Odelia's one line under the stores (Paul Smith): the next thing a growing owner does, one tap to start it */}
         {!CLASSIC_STORES && <button type="button" className="st-next" disabled={busy} onClick={() => ask(lang === "zh" ? "我要再开一家店。" : "I'm opening another store.")}><span className="st-next-bot" aria-hidden="true"><AgentBot size={22} interactive={false} /></span><span className="st-next-tx">{lang === "zh" ? "要再开一家店？告诉我地址。" : "Opening another store? Tell me the address."}</span><I.chevR /></button>}
+        <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} /></Suspense></Guard>
       </>) : stores.length === 1 ? (
         // one store: its card beside its permits, so the page is the store's own dashboard, not a card in an empty page
         <div className="stores one">

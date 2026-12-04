@@ -62,3 +62,7 @@ export const money = (n: number, currency = "USD") => {
   try { return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n); } catch { return `${n.toLocaleString("en-US")} ${currency}`; }
 };
 export const bytes = (n: number) => (n >= 1_000_000 ? (n / 1_000_000).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1000)) + " KB");
+
+/** A date's tone on the severity scale (src/severity.css): past is an alert, a week or less a hazard, a month or less a
+ *  warning, later nothing. A leading space, so it joins a class list. */
+export const sevOf = (days: number) => (days < 0 ? " sev-alert" : days <= 7 ? " sev-haz" : days <= 30 ? " sev-warn" : "");

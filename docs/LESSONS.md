@@ -2014,3 +2014,16 @@ Undo: one thing in two places, saying two things.
 **Why.** "Waiting on you" read the open approvals, and an approval in its undo window is still open until it goes.
 
 **Rule.** A thing in its undo window is shown once, with its countdown and Undo, and is not counted as waiting.
+
+## 2026-12-04: a country's code read as a US place ("LA" became Los Angeles)
+
+**What happened.** The online visa forms (src/forms/visaPortals.ts) went in with `where` set to the country's code and
+no currency. The filing coverage script counted all sixteen as US forms, and printed Laos's e-Visa under "Los
+Angeles": "LA", "ID", "SC", "IN", "GE" and "PA" are country codes and US places at once. Caught before it shipped.
+
+**Why.** A form abroad is told apart by its currency (scripts/filing-coverage.mjs, the app's route data), not by its
+code. Nothing said so where a new form abroad is written.
+
+**Rules.**
+- Every form abroad carries its country's own currency, even when its fee is null. visaPortals.ts says why at the top.
+- A country code that is also a US state's or city's is never trusted alone: read it with the currency or the level.

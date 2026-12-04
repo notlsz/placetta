@@ -6,7 +6,7 @@ import { ThinkingOrb } from "thinking-orbs";
 import { useApp, type PermitsTab, type Sending, type View } from "./ctx";
 import { baseName, extOf } from "./upload";
 import type { Approval, Application, Deadline, Doc, Fact, FactGroup, Level, LicenseHit, Status } from "./model";
-import { bytes, dayGroup, daysFromNow, daysUntil, fmtAgo, fmtClock, fmtDay, fmtIn, fmtMonth, fmtStamp, money, nowIso } from "./time";
+import { bytes, dayGroup, daysFromNow, daysUntil, fmtAgo, fmtClock, fmtDay, fmtIn, fmtMonth, fmtStamp, money, nowIso, sevOf } from "./time";
 import { ideas as ideasOf } from "./ideas";
 import { IdeasList } from "./Ideas";
 import { catalog, catalogChoices, groupDocs, type CatalogBy } from "./docGroups";
@@ -219,7 +219,7 @@ function AppRow({ a }: { a: Application }) {
     <Working on={a.status === "draft"} size="line">
       <button type="button" className={"row arow" + (a.critical ? " crit" : "")} onClick={() => openApp(a.id)}>
         <span className="arow-n"><b>{b(a.name)}</b><small>{a.next ? b(a.next) : b(a.agency)}</small>{(() => { const c = choices(a); if (!c.length) return null; const on = c.find(x => x.id === (a.expedite ?? null)) ?? c[0]; const alt = c.find(x => x.id !== on.id)!; return <small className="arow-x" data-expedite={a.expedite ?? "standard"}>{lang === "zh" ? `${b(on.label)}：${b(on.time)}。可选 ${b(alt.label)}：${b(alt.time)}，${b(alt.fee)}` : `${b(on.label)}: ${b(on.time)}. ${a.expedite ? "Or" : "Or pay for"} ${b(alt.label)}: ${b(alt.time)}, ${b(alt.fee)}`}</small>; })()}</span>
-        <StatusChip s={a.status} />
+        <StatusChip s={a.status} a={a} />
       </button>
     </Working>
   );
@@ -316,10 +316,11 @@ function TodoButton({ x, big }: { x: Todo; big?: boolean }) {
 
 /** Why it's first, in one short line: its date, that the opening waits on it, or what happens once you act. Nothing
  *  that repeats the button. */
-function whyLine(x: Todo, lang: "en" | "zh", t: (k: Key) => string): string {
+function whyLine(x: Todo, lang: "en" | "zh", t: (k: Key) => string): ReactNode {
   const zh = lang === "zh";
   const parts: string[] = [];
-  if (x.due && x.days != null) parts.push(x.days < 0 ? (zh ? `已过期 ${-x.days} 天。` : `${-x.days} day${x.days === -1 ? "" : "s"} late.`) : zh ? `${fmtIn(x.days, lang)}到期。` : `Due ${fmtIn(x.days, lang).toLowerCase()}.`);
+  // the date leads, in its tone (src/severity.css): late is an alert, a week or less a hazard, a month a warning
+  const due = x.due && x.days != null ? (x.days < 0 ? (zh ? `已过期 ${-x.days} 天。` : `${-x.days} day${x.days === -1 ? "" : "s"} late.`) : zh ? `${fmtIn(x.days, lang)}到期。` : `Due ${fmtIn(x.days, lang).toLowerCase()}.`) : "";
   if (x.blocks) parts.push(zh ? "开业日期取决于它。" : "Your opening waits on this.");
   if (x.kind === "approval") {
     const a = x.a, fee = a.kind === "pay" ? a.fee ?? 0 : x.app && a.kind === "file" ? feeTotal(x.app) : 0;
@@ -336,7 +337,8 @@ function whyLine(x: Todo, lang: "en" | "zh", t: (k: Key) => string): string {
   } else if (x.kind === "doc") {
     if (!x.blocks) parts.push(zh ? `用于${x.app.name.zh}。` : `For the ${x.app.name.en.charAt(0).toLowerCase() + x.app.name.en.slice(1)}.`);
   } else if (x.job.waiting) parts.push(zh ? x.job.waiting.zh : x.job.waiting.en);
-  return parts.join(zh ? "" : " ");
+  const rest = parts.join(zh ? "" : " ");
+  return due ? <><span className={"dtn-due" + sevOf(x.days!)}>{due}</span>{rest ? (zh ? "" : " ") + rest : ""}</> : rest;
 }
 
 /** A phone (the bottom tab bar's width): the "Do this next" card fills the first screen there. Safe without a window. */
@@ -788,7 +790,7 @@ function HomeNext({ next }: { next: Application[] }) {
               <span className="hs-n"><b>{b(a.name)}</b><small>{b(a.agency)}</small></span>
               <span className="hn-next" title={a.next ? b(a.next) : undefined}>{a.next ? firstSentence(b(a.next)) : ""}</span>
               <span className="hn-fee">{feeText(a, t)}</span>
-              <StatusChip s={a.status} />
+              <StatusChip s={a.status} a={a} />
             </button>
           </li>
         ))}
@@ -940,6 +942,14 @@ const WHO: { id: string; label: Bi; has: Status[] }[] = [
 
 function PermitTable({ rows: list, empty, who }: { rows: Application[]; empty: string; who?: boolean }) {
   const { t, b, lang, openApp } = useApp();
+  /* the next step as one sentence; when the agency said no, the status already says "Denied", so the line says what
+     to do about it ("Appeal or fix and file again") instead of repeating the no */
+  const nextLine = (a: Application) => {
+    const n = a.next ? b(a.next) : "";
+    if (a.filed?.status !== "rejected" || !/denied|rejected|turned down|驳回|拒绝|拒絕|退回/i.test(firstSentence(n))) return n ? firstSentence(n) : "";
+    const rest = n.replace(/^[^.。：:]*(?:[.。]\s*|[：:])/, "").trim();
+    return firstSentence(rest || n);
+  };
   if (!list.length) return <p className="quiet tab-empty">{empty}</p>;
   return (
     <>
@@ -964,14 +974,14 @@ function PermitTable({ rows: list, empty, who }: { rows: Application[]; empty: s
                         {a.source.url && <a className="c-src" href={a.source.url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
                           title={a.source.quote ? `“${a.source.quote}”${a.source.checked ? ` (${t("src_checked")} ${a.source.checked})` : ""}` : t("source")}>{a.source.label}<I.ext /></a>}
                         <TeamLine id={a.id} /></span>
-                      <span className="c-st"><StatusChip s={a.status} />{a.critical && <small className="c-crit-st">{lang === "zh" ? "决定开业日" : "Sets opening date"}</small>}</span>
+                      <span className="c-st"><StatusChip s={a.status} a={a} />{a.critical && <small className="c-crit-st">{lang === "zh" ? "决定开业日" : "Sets opening date"}</small>}</span>
                       {/* one phrase for one thing (Dec 4): where the agency sets the fee by size, risk or sales, the cell says so, as the sheet and the phone row do; "Not published" read as a gap in our data, and often the schedule is published */}
                       <span className={"c-fee" + (!feeTotal(a) ? " tbd" : "")}>{feeText(a, t)}</span>
                       {/* one line a cell: the first sentence, a whole phrase ("Fax: about 4 business days"); all of it on hover and in the sheet */}
                       <span className="c-est" title={b(a.est)}>{firstSentence(b(a.est))}</span>
-                      <span className="c-next" title={a.next ? b(a.next) : undefined}>{a.next ? firstSentence(b(a.next)) : ""}</span>
+                      <span className="c-next" title={a.next ? b(a.next) : undefined}>{nextLine(a)}</span>
                       {/* a phone reads the fee and the next step as one sentence */}
-                      <span className="c-mob">{[feeText(a, t), a.next ? firstSentence(b(a.next)) : ""].filter(Boolean).map(x => x.replace(/[.。]\s*$/, "")).join(lang === "zh" ? "。" : ". ") + (lang === "zh" ? "。" : ".")}</span>
+                      <span className="c-mob">{[feeText(a, t), nextLine(a)].filter(Boolean).map(x => x.replace(/[.。]\s*$/, "")).join(lang === "zh" ? "。" : ". ") + (lang === "zh" ? "。" : ".")}</span>
                     </div>
                     </Working>
                   );
@@ -1156,7 +1166,7 @@ export function Deadlines() {
               const n = daysUntil(d.date);
               const day = new Date(d.date + "T12:00:00");
               return (
-                <li key={d.id} className={"row tl k-" + d.kind}>
+                <li key={d.id} className={"row tl k-" + d.kind + (d.kind === "due" || d.kind === "renewal" ? sevOf(n) : "")}>
                   <span className="tl-date"><b>{day.getDate()}</b><small>{day.toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US", { weekday: "short" })}</small></span>
                   <span className="tl-body">
                     <b>{b(d.title)}</b>

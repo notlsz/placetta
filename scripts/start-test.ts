@@ -9,7 +9,10 @@ import { formById, formsFor } from "../src/forms/registry";
 import { I129_BY_HAND, I129_ID } from "../src/forms/visa";
 import { coreLines, renewable, startRenewals, startTrademark, startVisa, typedStart, visaChoices, visaForm } from "../src/start";
 import { coreFields } from "../src/live";
-import { VISAS } from "../src/visas/routes";
+import { VISAS, ADVISER_RULES } from "../src/visas/routes";
+import { VISA_PORTAL_FORMS, VISA_PORTAL_OF } from "../src/forms/visaPortals";
+import { routeOf, personSteps } from "../src/approvalRoute";
+import { caseSteps, visaRoutes } from "../src/visas";
 
 let failed = 0, passed = 0;
 const ok = (cond: unknown, what: string, got?: unknown) => { if (cond) passed++; else { failed++; console.error("  FAIL " + what, got === undefined ? "" : JSON.stringify(got)?.slice(0, 500)); } };
@@ -154,6 +157,28 @@ console.log("\nTyped start");
   ok(rn?.kind === "renew" && made?.renewalOf === base.id, "a renewal that names one licence starts it, with last time's answers", rn && [rn.kind, made?.renewalOf]);
   ok(typedStart("renew my licenses", w2, TODAY) === null && typedStart(`renew my ${base.name.en}`, w, TODAY) === null, "a renewal that names none, or one that isn't due, is left to Odelia");
   ok(typedStart(`should I renew my ${base.name.en}`, w2, TODAY) === null, "and a question about it is hers too");
+}
+
+console.log("\nVisas Odelia files on the government's portal (src/forms/visaPortals.ts)");
+{
+  const regulated = new Set(ADVISER_RULES.map(r => r.country));
+  ok(VISA_PORTAL_FORMS.length >= 14, "the portal forms are in the library", VISA_PORTAL_FORMS.length);
+  for (const f of VISA_PORTAL_FORMS) {
+    const route = Object.keys(VISA_PORTAL_OF).find(k => VISA_PORTAL_OF[k] === f.id)!, v = VISAS.find(x => x.id === route);
+    ok(v && v.country === f.where, `${f.id}: applies for a route in the library, in its country`, [route, v?.country, f.where]);
+    ok(!regulated.has(f.where), `${f.id}: not in a country where only a licensed adviser may help`);
+    ok(f.currency && f.currency !== "USD" && f.needs?.reference, `${f.id}: marked abroad (its own currency) and reference only`, f.currency);
+    ok(routeOf({ official: f.id }) === "notReady" && personSteps({ official: f.id }).length === 1, `${f.id}: until a dry run walks the portal, the card says the person submits it there`, routeOf({ official: f.id }));
+  }
+  const r = startVisa(ws(), { country: "VN", route: "vn-evisa", today: TODAY, who: "Wang Lei", purpose: "visit" })!;
+  const app = r.ws.apps.find(a => a.id === r.app)!;
+  ok(app.official === "visa-vn-evisa" && routeOf(app) === "notReady", "a Vietnam e-Visa starts on the portal's own form, ready for the portal", [app.official, routeOf(app)]);
+  ok(BY_HAND.test(val(r.ws, r.app, "vp_passport")?.value ?? ""), "the passport number is the applicant's, written on the portal", val(r.ws, r.app, "vp_passport"));
+  ok(val(r.ws, r.app, "vp_surname")?.value === "Lei" && val(r.ws, r.app, "vp_given")?.value === "Wang" && val(r.ws, r.app, "vp_surname")?.confirm, "the name told in chat goes in, marked to confirm against the passport");
+  const opt = visaRoutes({ to: "VN", today: TODAY, purpose: "visit" }).find(o => o.route.id === "vn-evisa")!;
+  const steps = caseSteps(opt, "VN", TODAY).steps.join("\n");
+  ok(/prepare_application with official_form_id "visa-vn-evisa"/.test(steps) && /request_filing_approval/.test(steps) && /passport number, the declaration and the fee are the applicant/.test(steps), "her plan prepares it, asks for approval, and leaves the applicant's own lines to them", steps.slice(0, 300));
+  ok(!VISA_PORTAL_OF["gb-standard-visitor"] && !VISA_PORTAL_OF["nz-visitor"], "the UK and New Zealand stay with a licensed partner");
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);
