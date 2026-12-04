@@ -39,7 +39,9 @@ export const VISA_DEST: Record<string, Dest> = {
     source: "https://www.eta.gov.lk/slvisa/" },
   "visa-ph-9a": { ...base, portal: "evisa.gov.ph", portalUrl: "https://evisa.gov.ph/", account: "individual",
     source: "https://evisa.gov.ph/page/policy" },
-  "visa-la-evisa": { ...base, portal: "laoevisa.gov.la", alsoOn: ["cn.laoevisa.gov.la"], portalUrl: "https://laoevisa.gov.la/", account: "unknown",
+  // The start page carries a Cloudflare Turnstile check (seen in its markup, 2026-12-04): a person passes it, never
+  // Odelia (captcha.ts).
+  "visa-la-evisa": { ...base, captcha: true, portal: "laoevisa.gov.la", alsoOn: ["cn.laoevisa.gov.la"], portalUrl: "https://laoevisa.gov.la/", account: "unknown",
     source: "https://cn.laoevisa.gov.la/faq" },
   "visa-pk-business-voa": { ...base, portal: "visa.nadra.gov.pk", portalUrl: "https://visa.nadra.gov.pk/", account: "individual",
     source: "https://visa.nadra.gov.pk/" },
@@ -50,7 +52,8 @@ export const VISA_DEST: Record<string, Dest> = {
   "visa-ug-tourist": { ...base, portal: "www.visas.immigration.go.ug", portalUrl: "https://www.visas.immigration.go.ug/#/apply", account: "unknown",
     source: "https://www.immigration.go.ug/services/tourist-visa" },
   // "Please click https://seychelles.govtas.com/ to complete your immigration forms" (Immigration and Civil Status)
-  "visa-sc-visitor-permit": { ...base, portal: "seychelles.govtas.com", portalUrl: "https://seychelles.govtas.com/", noLogin: true,
+  // reCAPTCHA in the portal's own markup (2026-12-04): a person passes it, never Odelia (captcha.ts).
+  "visa-sc-visitor-permit": { ...base, captcha: true, portal: "seychelles.govtas.com", portalUrl: "https://seychelles.govtas.com/", noLogin: true,
     source: "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles" },
   "visa-in-evisa": { ...base, portal: "indianvisaonline.gov.in", portalUrl: "https://indianvisaonline.gov.in/evisa/tvoa.html", account: "unknown",
     source: "https://indianvisaonline.gov.in/evisa/tvoa.html" },

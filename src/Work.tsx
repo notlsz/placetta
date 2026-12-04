@@ -245,7 +245,10 @@ function Harness({ job, compact }: { job: Job; compact?: boolean }) {
     : job.done?.length ? (zh ? `完成标准 ${job.done.length} 项，完成后由独立检查核对` : `${job.done.length} things define done; a separate reviewer checks them at the end`) : "";
   // a check still short on a job that's under way is pending, not a warning; short on a finished job is the warning
   const short = job.status === "done" || job.status === "stopped" ? " short" : " pending";
-  if (compact) return c ? <div className="hz"><p className={"hz-proof" + (c.passed === c.of ? " ok" : short)}>{c.passed === c.of ? <I.check /> : <I.shield />}<span>{proof}</span></p></div> : null;
+  // the compact card (chat, Home) says the check once it has passed, or once a finished job came up short (the warning);
+  // a check still pending on work under way is the Work card's line: on a card with one button it was a third line of
+  // grey between the step and the button (Dec 4)
+  if (compact) return c && (c.passed === c.of || short === " short") ? <div className="hz"><p className={"hz-proof" + (c.passed === c.of ? " ok" : short)}>{c.passed === c.of ? <I.check /> : <I.shield />}<span>{proof}</span></p></div> : null;
   return (
     <div className="hz">
       {proof && <p className={"hz-proof" + (c ? (c.passed === c.of ? " ok" : short) : "")}>{!c || c.passed === c.of ? <I.check /> : null}<span>{proof}{c ? <small>{zh ? `，${fmtAgo(c.at, lang)}` : `, ${fmtAgo(c.at, lang)}`}</small> : null}</span></p>}

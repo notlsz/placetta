@@ -21130,5 +21130,145 @@
   "found": true,
   "sha256": "f9b5c7930e7971d2",
   "context": "nsul peruano. además, durante el proceso podrán pedirte requisitos adicionales. el plazo máximo de permanencia con este visado es de hasta 183 días calendario sin posibilidad de prórroga, ya sea en una visita continua o en varias visitas consecutivas dentro del plaz"
+ },
+ {
+  "id": "visa:tw-visa-exempt",
+  "read": "https://www.boca.gov.tw/cp-220-4486-7785a-2.html",
+  "quote": "Nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 90 days:",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "229a14d2d39a790b",
+  "context": "t entry type visa-exempt entry foreign nationals eligible for visa-exempt entry nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 90 days: albania, andorra, australia, austria, belgium, bulgaria, canada, chile, croatia"
+ },
+ {
+  "id": "visa:tw-visa-exempt:more1",
+  "read": "https://www.boca.gov.tw/cp-220-4486-7785a-2.html",
+  "quote": "United Kingdom*, and United States of America*",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "229a14d2d39a790b",
+  "context": ", romania, san marino, slovakia, slovenia, spain, sweden, switzerland, tuvalu*, united kingdom*, and united states of america*. nationals of the following countries are eligible for the visa-exemption progr"
+ },
+ {
+  "id": "visa:tw-visa-exempt:more2",
+  "read": "https://www.boca.gov.tw/cp-220-4486-7785a-2.html",
+  "quote": "Republic of Korea, Latvia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "229a14d2d39a790b",
+  "context": " guatemala, holy see, hungary, iceland, ireland, israel, italy, japan*, kosovo, republic of korea, latvia, liechtenstein, lithuania, luxembourg, malta, marshall islands*, monaco, nether"
+ },
+ {
+  "id": "visa:tw-visa-exempt:more3",
+  "read": "https://www.boca.gov.tw/cp-220-4486-7785a-2.html",
+  "quote": "Nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 30 days: Belize*, Malaysia, Saint Kitts and Nevis*, Saint Lucia*, Saint Vincent and the Grenadines, and Singapore.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "229a14d2d39a790b",
+  "context": ", sweden, switzerland, tuvalu*, united kingdom*, and united states of america*. nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 30 days: belize*, malaysia, saint kitts and nevis*, saint lucia*, saint vincent and the grenadines, and singapore. nationals of honduras*, except those holding diplomatic or official/service pas"
+ },
+ {
+  "id": "visa:tw-visa-exempt:more4",
+  "read": "https://www.boca.gov.tw/cp-220-4486-7785a-2.html",
+  "quote": "Nationals of the Kingdom of Thailand (effective until July 31, 2027), except those holding diplomatic or official/service passports, are eligible for the visa-exemption program, with a duration of stay of up to 14 days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "229a14d2d39a790b",
+  "context": "gible for the visa-exemption program, with a duration of stay of up to 14 days. nationals of the kingdom of thailand (effective until july 31, 2027), except those holding diplomatic or official/service passports, are eligible for the visa-exemption program, with a duration of stay of up to 14 days. nationals of brunei (effective until july 31, 2027), except those holding diplo"
+ },
+ {
+  "id": "visa:tw-visa-exempt:more5",
+  "read": "https://www.boca.gov.tw/cp-220-4486-7785a-2.html",
+  "quote": "Nationals of Oman are eligible for the visa-exemption program, with a duration of stay of up to 14 days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "229a14d2d39a790b",
+  "context": "gible for the visa-exemption program, with a duration of stay of up to 30 days. nationals of oman are eligible for the visa-exemption program, with a duration of stay of up to 14 days. nationals of the kingdom of thailand (effective until july 31, 2027), except th"
+ },
+ {
+  "id": "visa:lb-tourist-free",
+  "read": "https://www.general-security.gov.lb/en/posts/38",
+  "quote": "A cost-free visa of one month extendable to 3 months is granted for Citizens from the above countries.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "0d40f649b67d3968",
+  "context": "n - ukraine - uruguay - u.s.a - uzbekistan-venezuela. the formalities required: a cost-free visa of one month extendable to 3 months is granted for citizens from the above countries. the interested party should communicate his current address to the directorate "
+ },
+ {
+  "id": "visa:lb-tourist-free:more1",
+  "read": "https://www.general-security.gov.lb/en/posts/38",
+  "quote": "Canada-Chile-China Peoples republic)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "0d40f649b67d3968",
+  "context": "- bahamas - barbados - belarus - belgium - belize - bhutan -brazil - bulgaria - canada-chile-china peoples republic) – costa rica - croatia - cyprus - czech republic - denmark- estonia - finland -"
+ },
+ {
+  "id": "visa:lb-tourist-free:more2",
+  "read": "https://www.general-security.gov.lb/en/posts/38",
+  "quote": "S.Korea - Spain- St.Kitts & Nevis",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "0d40f649b67d3968",
+  "context": "ania - russia - samoa - san marino - serbia - singapore - slovakia - slovenia - s.korea - spain- st.kitts & nevis - sweden - switzerland - tajikistan -turkmenistan - ukraine - uruguay - u.s.a -"
+ },
+ {
+  "id": "visa:mm-voa",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Passport holder from the following countries are eligible to apply Visa On Arrival for Tourist Visa: China Italy Australia Germany India Spain Switzerland Russia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": "etnam czech india malaysia switzerland ukraine cyprus indonesia malta singapore passport holder from the following countries are eligible to apply visa on arrival for tourist visa: china italy australia germany india spain switzerland russia passport holders from the following countries will eligible to apply visa on ar"
+ },
+ {
+  "id": "visa:mm-voa:more1",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Business Visa 70 Days 50 USD",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": " airport types of visas, fees and duration: type of visas duration of stay fees business visa 70 days 50 usd workshop/ seminar/ meeting/ research visa 28 days 40 usd transit visa 24 hours "
+ },
+ {
+  "id": "visa:mm-voa:more2",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Thailand China Germany Latvia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": " slovakia brunei france korea philippines slovenia bulgaria finland laos poland thailand china germany latvia portugal usa canada greece lithuania romania uk cambodia hungary luxembourg rus"
+ },
+ {
+  "id": "visa:mm-voa:more3",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Yangon International Airport Mandalay International Airport Nay Pyi Taw International Airport",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": "ival port of entry the visitors are required to enter from the following ports: yangon international airport mandalay international airport nay pyi taw international airport types of visas, fees and duration: type of visas duration of stay fees business"
+ },
+ {
+  "id": "visa:mm-voa:fee",
+  "read": "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/",
+  "quote": "Tourist Visa 30 Days 50 USD",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f6f46aacd51418",
+  "context": "earch visa 28 days 40 usd transit visa 24 hours 20 usd crew visa 28 days 40 usd tourist visa 30 days 50 usd permitted list of countries passport holder from the following countries and ch"
  }
 ]

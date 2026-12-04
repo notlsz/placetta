@@ -2225,7 +2225,7 @@ async function addresses() {
 
   console.log("\n# Every licence in the library, start to end: found, prepared, approved, sent, decided, renewal tracked");
   {
-    const PLACE: Record<string, string> = { US: "", HK: "Hong Kong", MO: "Macau", CN: "mainland China", GB: "the UK", CA: "Canada" };
+    const PLACE: Record<string, string> = { US: "", HK: "Hong Kong", MO: "Macau", CN: "mainland China", GB: "the UK", CA: "Canada", FR: "France" };
     const STATE: Record<string, string> = { FL: "Florida", TX: "Texas", WA: "Washington State", MN: "Minnesota", NV: "Nevada", OH: "Ohio", CA: "California", NY: "New York", DE: "Delaware",
       "CN-SH": "Shanghai", "CN-BJ": "Beijing", "CN-SZ": "Shenzhen", "CN-GD": "Guangzhou", "CN-WH": "Wuhan" };
     const value = (label: string) => /e-?mail/i.test(label) ? "owner@luckyleaf.com" : /phone/i.test(label) ? "718-555-0100" : /date/i.test(label) ? "2027-03-01" : /address/i.test(label) ? "136-20 Roosevelt Ave, Flushing, NY 11354"
@@ -2252,7 +2252,7 @@ async function addresses() {
             steps: [{ title: S[0], done: true }, { title: S[1], done: true }, { title: S[2], done: true }, { title: S[3], proof: { approved_id: apId } }, { title: S[4], proof: { filed_id: appId } }, { title: S[5] }] }]); },
         () => say("It's ready for your approval."), () => say("It's ready for your approval."),
       ] });
-      stage(m, "1 found: the library returns it for its own place", !!lic && lic.currency === ({ US: "USD", HK: "HKD", MO: "MOP", CN: "CNY", GB: "GBP", CA: "CAD" } as Record<string, string>)[m.country]);
+      stage(m, "1 found: the library returns it for its own place", !!lic && lic.currency === ({ US: "USD", HK: "HKD", MO: "MOP", CN: "CNY", GB: "GBP", CA: "CAD", FR: "EUR" } as Record<string, string>)[m.country]);
       if (!lic) continue;
       const app = r.w.apps.find(a => a.id === appId), labels = (app?.fields ?? []).map(f => f.label.en).join(" | ");
       stage(m, "2 prepared: an application under the library's name and agency, with that place's lines", !!app && app.name.en === m.name.en && app.agency?.en === m.agency.en
@@ -3709,6 +3709,45 @@ console.log("\n# One round: fill and put up for approval in the same call (src/o
   ok(/Not put up yet/.test(String((await run("fill_fields", { application_id: "a1", request_approval: true })).approval)) && asked === 1, "lines still empty: not put up");
   blocked = true;
   ok((await run("prepare_application", { request_approval: true })).approval === "Not from this channel." && asked === 1, "a rule that refuses the request refuses it here too");
+}
+
+console.log("\n# A round's save runs alongside the next model call (src/serverRun.ts runRounds)");
+{
+  // 2026-12-04, production traces (2026-12-03): each round's save (the workspace, the tool log, the run's state) took 1 to
+  // 4 s before the next model call started, about a fifth of a filing run. It now runs alongside that call, and lands
+  // before anything acts on the call's answer.
+  const turns: Turn[] = [
+    () => sayUse("Saving the hours.", ["remember", { label: "Hours", value: "10am to 10pm daily", group: "operations" }]),
+    () => ask(["remember", { label: "Seats", value: "24", group: "operations" }]),
+    () => say("Saved your hours and seating."),
+  ];
+  const go = async (fail: boolean) => {
+    const log: string[] = [], snaps: RunState[] = [];
+    let w = workspace(), k = 0;
+    const state = startState([], "Our hours are 10am to 10pm and we seat 24.");
+    const send: Send = async () => { log.push("call " + (k + 1)); await new Promise(r => setTimeout(r, 15)); const t = turns[k++]; log.push("answer " + k); return t(ctxOf({ messages: state.messages })); };
+    const run = runRounds({ state, ws: () => w, apply: p => { w = p(w); log.push("change"); }, step: () => {}, send, lang: "en", deep: false, account: true, svc: account().svc,
+      signal: new AbortController().signal, until: Date.now() + 60_000, research: false,
+      round: async st => {
+        const n = st.rounds; log.push("save " + n); snaps.push(st);
+        await new Promise(r => setTimeout(r, 60));
+        if (fail) throw new Error("save failed");
+        log.push("saved " + n);
+      } });
+    const out = await run.then(() => "ok", (e: Error) => e.message);
+    log.push("returned");
+    return { log, snaps, state, out, w };
+  };
+  const a = await go(false);
+  const at = (s: string) => a.log.indexOf(s);
+  ok(a.out === "ok" && at("call 2") > at("save 1") && at("call 2") < at("saved 1"), "the next model call starts while the last round's save is still going", a.log);
+  const during = a.log.slice(at("save 1") + 1, at("saved 1"));
+  ok(!during.includes("change") && at("change") < at("save 1") && a.log.lastIndexOf("change") > at("saved 1"), "nothing changes the workspace while a save is in flight: the next round's tools wait for it", a.log);
+  ok(a.log.lastIndexOf("saved 2") < at("returned"), "the run returns only after its last save has landed", a.log);
+  ok(a.snaps[0] !== a.state && a.snaps[0].rounds === 1 && a.snaps[0].messages.length < a.state.messages.length, "each save gets the state as its round left it, not the live one", [a.snaps[0]?.rounds, a.snaps[0]?.messages.length, a.state.messages.length]);
+  ok(a.w.facts.some(f => f.label.en === "Seats") && a.w.facts.some(f => f.label.en === "Hours"), "and the work itself is unchanged");
+  const b = await go(true);
+  ok(b.out === "save failed" && !b.log.slice(b.log.indexOf("save 1")).includes("change") && !b.log.includes("call 3"), "a save that fails still stops the run before the next round's tools", b.log);
 }
 
 console.log("\n# The start lane: a typed line that says what a pick says, with no model call (src/start.ts, typedStart)");

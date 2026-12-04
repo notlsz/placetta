@@ -326,6 +326,21 @@ export const MAJOR: MajorLicense[] = [
     proof: { quote: "For the first class of goods or services to which the application relates 2026 fee: $491.06", read: "https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en/trademarks/fees-trademarks" },
     notYet: B("That is the 2026 online fee in Canadian dollars; the page lists $499.41 for 2027 and a fee for each extra class. Not verified here yet: how long examination takes.", "这是 2026 年网上申请的费用（加元）；该页列明 2027 年为 499.41 加元，每增加一个类别另收费。这里尚未核实：审查所需时间。"),
     cite: "Canadian Intellectual Property Office", asks: /trade ?marks?|brand regist|商标|商標|品牌备案|品牌備案/i },
+  // France's trade mark office, from its own page (read 2026-12-04, through WebFetch: the shell can't reach inpi.fr).
+  // inpi.fr joins the agency registry from an official page: the French administration's own entry for the online
+  // service (entreprendre.service-public.gouv.fr/vosdroits/R60529) names INPI as its issuer and links to inpi.fr.
+  // In production on 2026-12-03 a French trademark was refused, "inpi.fr isn't an official agency site".
+  { id: "fr-trademark", country: "FR", short: "French trademark registration", name: B("Trademark registration (INPI)", "法国商标注册（法国国家工业产权局）"),
+    who: B("Any person or company may register a trademark in France.", "任何自然人或法人都可以在法国注册商标。"),
+    agency: B("Institut national de la propriété industrielle (INPI)", "法国国家工业产权局（INPI）"), url: "https://www.inpi.fr/realiser-demarches/propriete-intellectuelle/deposant-et-cout-dune-marque",
+    proof: { quote: "Toute personne physique ou morale peut déposer une marque.", read: "https://www.inpi.fr/realiser-demarches/propriete-intellectuelle/deposant-et-cout-dune-marque" },
+    more: [
+      { text: B("Filed online, it costs €190 for one class of goods or services.", "网上申请，一个商品或服务类别的费用为 190 欧元。"), proof: { quote: "Dépôt électronique : 190 € pour une classe de produits et/ou services", read: "https://www.inpi.fr/realiser-demarches/propriete-intellectuelle/deposant-et-cout-dune-marque" } },
+      { text: B("Each additional class costs €40.", "每增加一个类别加收 40 欧元。"), proof: { quote: "Classe supplémentaire : 40 € par classe additionnelle.", read: "https://www.inpi.fr/realiser-demarches/propriete-intellectuelle/deposant-et-cout-dune-marque" } },
+      { text: B("An applicant neither domiciled nor established in France, the EU or the EEA must file through a representative.", "在法国、欧盟或欧洲经济区既无住所也无营业场所的申请人，必须委托代理人办理。"), proof: { quote: "le déposant n'est ni domicilié ni établi en France ou dans un pays de l'UE ou de l'EEE", read: "https://www.inpi.fr/realiser-demarches/propriete-intellectuelle/deposant-et-cout-dune-marque" } },
+    ],
+    notYet: B("Not verified here yet: how long examination and registration take.", "这里尚未核实：审查和注册所需时间。"),
+    cite: "INPI", asks: /trade ?marks?|brand regist|\bmarques?\b|商标|商標|品牌备案|品牌備案/i },
   { id: "ca-incorporation", country: "CA", short: "Federal incorporation", name: B("Federal incorporation (Corporations Canada)", "加拿大联邦公司注册（Corporations Canada）"),
     who: B("A business incorporating federally in Canada, online with Corporations Canada.", "在加拿大办理联邦公司注册的企业，可在 Corporations Canada 网上办理。"),
     agency: B("federal corporate registry (Corporations Canada)", "加拿大公司注册局（Corporations Canada）"), url: "https://ised-isde.canada.ca/site/corporations-canada/en/services-fees-and-processing-times",
