@@ -90,6 +90,7 @@ const TM_CONSULAR = "https://mfa.gov.tm/en/articles/57";
 const SO_ETAS = "https://www.immigration.gov.so/news/somalia-launches-e-visa-etas-system";
 const SO_SERVICES = "https://www.immigration.gov.so/services";
 const NR_VISA = "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx";
+const TO_MFA = "https://www.gov.to/ministry-of-foreign-affairs/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -710,6 +711,14 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("Documents to send.", "需提交的文件。", "Required documents for visa application: A completed visa application form, scanned copy of passport/details page, letter from employer stating reason for trip", NR_VISA),
       more("Media visas cost AUD 8,000.", "媒体签证费 8,000 澳元。", "for media visa applications the payment of the AUD$8000 media visa application fee", NR_VISA),
       more("The passport is held for processing on arrival.", "抵达时护照会被暂扣办理。", "immigration officials at the airport will take your passport upon arrival for processing at the office and will be returned later in the day or the following morning", NR_VISA)] }),
+  visit({ id: "to-visa", country: "TO", short: "Visa from an embassy, or on arrival by nationality", name: ["Tonga visitor visa", "汤加访客签证"],
+    who: ["A visitor to Tonga who isn't visa-exempt (Australia, New Zealand, the UK and most Pacific Island nations are); some nationalities can get the visa on arrival.", "不免签的汤加访客（澳大利亚、新西兰、英国及大多数太平洋岛国免签）；部分国籍可办理落地签。"],
+    employer: ["Applied for at the nearest Tongan embassy or consulate with the passport, the application form and documents for the purpose of the trip; it usually takes several days.", "向最近的汤加使领馆提交护照、申请表及与出行目的相关的材料；通常需数日。"],
+    agency: ["Ministry of Foreign Affairs, Government of Tonga", "汤加外交部"], url: TO_MFA,
+    proof: { quote: "Visitors can apply for a visa by submitting their application through the nearest Tongan embassy or consulate.", read: TO_MFA },
+    more: [more("Visa on arrival for some nationalities.", "部分国籍可办理落地签。", "Some visitors can obtain a visa on arrival at Tonga’s main ports of entry. However, eligibility for this service depends on the visitor’s nationality and the duration of their stay.", TO_MFA),
+      more("Exempt: Australia, New Zealand, the UK and most Pacific Island nations.", "免签：澳大利亚、新西兰、英国及大多数太平洋岛国。", "These include countries such as Australia, New Zealand, United Kingdom, and most Pacific Island nations.", TO_MFA),
+      more("Allow several days.", "需预留数日。", "The visa process usually takes several days, so early application is advised.", TO_MFA)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

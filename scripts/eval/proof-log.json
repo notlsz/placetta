@@ -22450,5 +22450,45 @@
   "found": true,
   "sha256": "65c07d6a1148b400",
   "context": "fee is non-refundable should your application be unsuccessful. please note that immigration officials at the airport will take your passport upon arrival for processing at the office and will be returned later in the day or the following morning. extra information can be found on the fact sheet. (click to visit fact sheet p"
+ },
+ {
+  "id": "visa:to-visa",
+  "read": "https://www.gov.to/ministry-of-foreign-affairs/",
+  "quote": "Visitors can apply for a visa by submitting their application through the nearest Tongan embassy or consulate.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e663e0756ee95cce",
+  "context": "sas for international visitors entering tonga. applying for a visa from abroad: visitors can apply for a visa by submitting their application through the nearest tongan embassy or consulate. the required documents typically include a valid passport, visa application for"
+ },
+ {
+  "id": "visa:to-visa:more1",
+  "read": "https://www.gov.to/ministry-of-foreign-affairs/",
+  "quote": "Some visitors can obtain a visa on arrival at Tonga’s main ports of entry. However, eligibility for this service depends on the visitor’s nationality and the duration of their stay.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e663e0756ee95cce",
+  "context": "s usually takes several days, so early application is advised. visa on arrival: some visitors can obtain a visa on arrival at tonga's main ports of entry. however, eligibility for this service depends on the visitor's nationality and the duration of their stay. visa exemptions: citizens from certain countries do not require a visa to visit"
+ },
+ {
+  "id": "visa:to-visa:more2",
+  "read": "https://www.gov.to/ministry-of-foreign-affairs/",
+  "quote": "These include countries such as Australia, New Zealand, United Kingdom, and most Pacific Island nations.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e663e0756ee95cce",
+  "context": "ns from certain countries do not require a visa to visit tonga for short stays. these include countries such as australia, new zealand, united kingdom, and most pacific island nations. for the full list of visa-exempt countries, visit the ministry's visa informati"
+ },
+ {
+  "id": "visa:to-visa:more3",
+  "read": "https://www.gov.to/ministry-of-foreign-affairs/",
+  "quote": "The visa process usually takes several days, so early application is advised.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e663e0756ee95cce",
+  "context": "ng documents, depending on the purpose of the visit (tourism, business, study). the visa process usually takes several days, so early application is advised. visa on arrival: some visitors can obtain a visa on arrival at tonga's main por"
  }
 ]
