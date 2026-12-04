@@ -97,6 +97,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   spreadsheets (`draft_sheet`). A fillable document has its own button in Documents. `npm run test:docfill`,
   `npm run test:agent` ("fill_document, find_documents"). Limits: a flat PDF is said, not typed over; calendar,
   vendor payments and payroll come only from a connected app.
+- 2026-12-04, later: run on the 101 agency forms in `public/forms`, a quarter of the boxes had only a code for a name
+  (every box on an IRS form). Now each box comes with its id and page, a box named by code alone gets the label printed
+  beside it (read by the model off a copy with the boxes numbered), values go in by box id, a label two boxes share is
+  never guessed, a long form lists 150 at a time, and a locked PDF is said to be locked. `npm run test:docfill` runs
+  every real form; `npm run test:agent` ("fill_document on PDF forms").
 ### 2026-12-04: where Odelia's steps go, from 30 days of production runs
 
 Read from `agent_runs` (25 task runs, 13 watch runs): a task takes 3.25 model rounds on average, each about 5.5

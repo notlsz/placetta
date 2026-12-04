@@ -5,8 +5,13 @@
    brings: a landlord's lease application, a vendor's onboarding form, a bank's account form, an insurer's
    questionnaire, an HR packet, a spreadsheet template. Three kinds, each the way it is built:
 
-     PDF    its own fillable boxes (AcroForm), matched by the box's name or its tooltip. A flat PDF (a scan, a print to
-            PDF) has no boxes: it is said, never typed over at a guessed spot.
+     PDF    its own fillable boxes (AcroForm), each with its id (the box's full name, unique) and its page, matched by
+            that id, else by the box's name or tooltip. A box whose own name says nothing ("f1_1", "Text3", "Check
+            Box12": every box on an IRS form, a quarter of the boxes on the 101 agency forms kept here) has its label
+            read off the page: numberedCopy outlines and numbers it on a copy for the model to read the printed words
+            beside it (src/live.ts). A flat PDF (a scan, a print to PDF) has no boxes: it is said, never typed over at
+            a guessed spot. A PDF its maker locked (encrypted) is said to be locked and never written: pdf-lib can't
+            decrypt it, and a copy written over it reads as gibberish or not at all.
      Word   {{placeholders}}, [placeholders], «merge fields» and <<fields>>; a blank after a label
             ("Tenant name: ________"); an empty table cell beside a label; a content control named for the label; a
             ☐ in front of a label, ticked for a yes. Only the words that change are touched, so every other word keeps its
@@ -19,8 +24,10 @@
 
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 
-export type FillIn = { label: string; value: string };
-export type Spot = { label: string; kind: "box" | "check" | "choice" | "placeholder" | "blank" | "cell" | "control"; where: string; options?: string[] };
+/** box: a PDF box's id, as listed (Spot.where); it wins over the label, so two boxes with one name never mix up. */
+export type FillIn = { label: string; value: string; box?: string };
+/** page: a PDF box's page, from 1. */
+export type Spot = { label: string; kind: "box" | "check" | "choice" | "placeholder" | "blank" | "cell" | "control"; where: string; options?: string[]; page?: number };
 export type FillOut = { bytes: Uint8Array; mime: string; filled: { label: string; where: string }[]; missing: { label: string; why: string }[] };
 
 export const FILLABLE = /\.(pdf|docx|xlsx)$/i;
@@ -39,17 +46,31 @@ const ext = (name: string) => (name.split(".").pop() ?? "").toLowerCase();
 
 /** What the document has to fill, for Odelia to choose from before she writes anything. */
 export async function spotsOf(name: string, bytes: Uint8Array): Promise<Spot[]> {
+  return (await formOf(name, bytes)).spots;
+}
+
+/** The same, and whether the PDF is locked by its maker (then there is nothing it can safely say it has). */
+export async function formOf(name: string, bytes: Uint8Array): Promise<{ spots: Spot[]; locked?: true }> {
   const e = ext(name);
   if (e === "pdf") return pdfSpots(bytes);
-  if (e === "docx") return docxSpots(bytes);
-  if (e === "xlsx") return xlsxSpots(bytes);
+  if (e === "docx") return { spots: docxSpots(bytes) };
+  if (e === "xlsx") return { spots: xlsxSpots(bytes) };
   throw new Error(`.${e || "?"} files can't be filled in place. Odelia fills PDF forms, Word (.docx) and Excel (.xlsx) files; for anything else she drafts a new document.`);
 }
+
+/** A PDF its maker locked: why it isn't written. */
+export const LOCKED_WHY = "this PDF is locked by whoever made it, and writing into it would break the file; it can be typed into by hand in a PDF reader, or an unlocked copy or the agency's online form can be filled";
+
+/** A box's own name that says nothing to a person: a form builder's code (f1_1, c1_2, p1-t4), a bare number, a single
+ *  letter, or a default ("Text3", "Check Box12", "undefined"). */
+const BLIND = /^(?:[a-z]{1,2}\d+[_-][a-z]?\d+|p\d+-[a-z]\d+|\d+|\[\d+\]|[a-z]|undefined(?:[ _]\d+)?|(?:text|text ?field|text ?box|field|fill|check ?box|checkbox|radio ?button|radio|group|button|dropdown|combo ?box|list ?box|untitled|topmostsubform)[ _-]?\d*)$/i;
+export const blindLabel = (label: string) => BLIND.test(label.trim());
 
 /** The document with each value where its label is. */
 export async function fillDocument(name: string, bytes: Uint8Array, fields: FillIn[]): Promise<FillOut> {
   const e = ext(name);
-  const clean = fields.map(f => ({ label: String(f.label ?? "").trim(), value: String(f.value ?? "") })).filter(f => f.label);
+  const clean = fields.map(f => ({ label: String(f.label ?? "").trim(), value: String(f.value ?? ""), ...(f.box ? { box: String(f.box) } : {}) })).filter(f => f.label || f.box)
+    .map(f => ({ ...f, label: f.label || f.box! }));
   if (e === "pdf") return fillPdf(bytes, clean);
   if (e === "docx") return fillDocx(bytes, clean);
   if (e === "xlsx") return fillXlsx(bytes, clean);
@@ -61,35 +82,89 @@ export async function fillDocument(name: string, bytes: Uint8Array, fields: Fill
 async function pdfForm(bytes: Uint8Array) {
   const lib = await import("pdf-lib");
   const doc = await lib.PDFDocument.load(bytes, { ignoreEncryption: true });
+  // locked (encrypted): its box names are ciphertext and anything written into it is unreadable, so nothing is read
+  if (doc.isEncrypted) return { lib, doc, form: null, fields: [], locked: true as const };
   const form = doc.getForm();
   const tip = (f: { acroField: { dict: { lookup: (k: unknown) => unknown } } }) => {
     try { const t = f.acroField.dict.lookup(lib.PDFName.of("TU")) as { decodeText?: () => string } | undefined; return t?.decodeText?.() ?? ""; } catch { return ""; }
   };
+  // which page each box is on: the page whose annotations hold its widget, else the page the widget names (P)
+  const pages = doc.getPages();
+  const onPage = new Map<string, number>();
+  pages.forEach((p, k) => { const a = p.node.Annots(); for (let j = 0; a && j < a.size(); j++) { const r = a.get(j); if (r instanceof lib.PDFRef) onPage.set(r.toString(), k); } });
+  const pageOf = (w: import("pdf-lib").PDFWidgetAnnotation) => {
+    const ref = doc.context.getObjectRef(w.dict), k = ref ? onPage.get(ref.toString()) : undefined;
+    if (k !== undefined) return k;
+    const P = w.P();
+    return P ? pages.findIndex(p => p.ref === P) : -1;
+  };
   const fields = form.getFields().map(f => {
     const kind: Spot["kind"] = f instanceof lib.PDFCheckBox ? "check" : f instanceof lib.PDFDropdown || f instanceof lib.PDFOptionList || f instanceof lib.PDFRadioGroup ? "choice" : f instanceof lib.PDFTextField ? "box" : "control";
     const options = f instanceof lib.PDFDropdown || f instanceof lib.PDFOptionList || f instanceof lib.PDFRadioGroup ? f.getOptions() : undefined;
-    return { f, name: f.getName(), tip: tip(f as unknown as { acroField: { dict: { lookup: (k: unknown) => unknown } } }), kind, options };
-  });
-  return { lib, doc, form, fields };
+    const widgets = f.acroField.getWidgets().map(w => ({ w, page: pageOf(w) }));
+    return { f, name: f.getName(), tip: tip(f as unknown as { acroField: { dict: { lookup: (k: unknown) => unknown } } }), kind, options, widgets, page: widgets.find(x => x.page >= 0)?.page ?? -1 };
+  })
+    // a box on no page is left over from the form's making (six on Southern Nevada's plan review): nobody sees it, and
+    // nothing written into it would show
+    .filter(x => x.page >= 0);
+  return { lib, doc, form, fields, locked: undefined };
 }
 
-async function pdfSpots(bytes: Uint8Array): Promise<Spot[]> {
-  const { fields } = await pdfForm(bytes);
-  return fields.filter(x => x.kind !== "control").map(x => ({ label: x.tip || shortName(x.name), kind: x.kind, where: x.name, ...(x.options ? { options: x.options } : {}) }));
+async function pdfSpots(bytes: Uint8Array): Promise<{ spots: Spot[]; locked?: true }> {
+  const { fields, locked } = await pdfForm(bytes);
+  if (locked) return { spots: [], locked };
+  return { spots: fields.filter(x => x.kind !== "control").map(x => ({ label: x.tip || shortName(x.name), kind: x.kind, where: x.name, ...(x.options ? { options: x.options } : {}), ...(x.page >= 0 ? { page: x.page + 1 } : {}) })) };
 }
 /** "topmostSubform[0].Page1[0].TenantName[0]" reads as "TenantName" */
 const shortName = (n: string) => n.split(".").pop()!.replace(/\[\d+\]$/, "");
 
+/** A copy of the form for reading only: each of these boxes (by id) outlined in red with its number, 1 on, at its top
+ *  left, and the boxes themselves taken off the page (a box is drawn above the page and would hide its number). A model
+ *  reads the printed words beside each number; numbered says which number is which box. */
+export async function numberedCopy(bytes: Uint8Array, ids: string[]): Promise<{ bytes: Uint8Array; numbered: { n: number; where: string; page: number }[] }> {
+  const { lib, doc, form, fields, locked } = await pdfForm(bytes);
+  if (locked || !form) throw new Error("locked");
+  const pages = doc.getPages();
+  const font = await doc.embedFont(lib.StandardFonts.HelveticaBold);
+  const red = lib.rgb(0.86, 0.08, 0.08), white = lib.rgb(1, 1, 1);
+  const numbered: { n: number; where: string; page: number }[] = [];
+  for (const id of ids) {
+    const x = fields.find(b => b.name === id);
+    if (!x || x.page < 0) continue;
+    const n = numbered.length + 1, label = String(n);
+    for (const { w, page } of x.widgets) {
+      if (page < 0) continue;
+      const r = w.getRectangle(), p = pages[page];
+      // the outline is faint: a box's own label is often printed inside its top edge, and a solid line would strike it out
+      p.drawRectangle({ x: r.x, y: r.y, width: r.width, height: r.height, borderColor: red, borderWidth: 0.6, borderOpacity: 0.4 });
+      const size = Math.max(5, Math.min(8, r.height * 0.8)), tw = font.widthOfTextAtSize(label, size);
+      p.drawRectangle({ x: r.x + 0.5, y: r.y + r.height - size - 1, width: tw + 2, height: size + 0.5, color: white });
+      p.drawText(label, { x: r.x + 1.5, y: r.y + r.height - size - 0.25, size, font, color: red });
+    }
+    numbered.push({ n, where: id, page: x.page + 1 });
+  }
+  for (const p of pages) p.node.delete(lib.PDFName.of("Annots"));
+  doc.catalog.delete(lib.PDFName.of("AcroForm"));
+  return { bytes: await doc.save({ updateFieldAppearances: false }), numbered };
+}
+
 async function fillPdf(bytes: Uint8Array, fields: FillIn[]): Promise<FillOut> {
-  const { lib, doc, form, fields: boxes } = await pdfForm(bytes);
+  const { lib, doc, form, fields: boxes, locked } = await pdfForm(bytes);
   const filled: FillOut["filled"] = [], missing: FillOut["missing"] = [];
+  if (locked || !form) return { bytes, mime: MIME.pdf, filled, missing: fields.map(f => ({ label: f.label, why: LOCKED_WHY })) };
   if (!boxes.length) {
     return { bytes, mime: MIME.pdf, filled, missing: fields.map(f => ({ label: f.label, why: "this PDF has no boxes to type into (a scan or a flat print); fill it by hand or have Odelia draft it as a Word file" })) };
   }
   const font = await doc.embedFont(lib.StandardFonts.Helvetica);
   for (const f of fields) {
     const want = norm(f.label);
-    const box = boxes.find(b => b.name === f.label) ?? boxes.find(b => norm(b.tip) === want || norm(shortName(b.name)) === want || norm(b.name) === want);
+    // a box's id wins; a label that names two boxes is never guessed between
+    const byId = f.box ? boxes.find(b => b.name === f.box) : undefined;
+    if (f.box && !byId) { missing.push({ label: f.label, why: `no box with the id ${f.box}` }); continue; }
+    const named = byId ? [byId] : boxes.filter(b => b.name === f.label);
+    const like = named.length ? named : boxes.filter(b => norm(b.tip) === want || norm(shortName(b.name)) === want || norm(b.name) === want);
+    if (like.length > 1) { missing.push({ label: f.label, why: `${like.length} boxes go by that name (on page ${[...new Set(like.map(b => b.page + 1))].join(", ")}); give the box id from the list` }); continue; }
+    const box = like[0];
     if (!box) { missing.push({ label: f.label, why: "no box with that name or tooltip" }); continue; }
     try {
       if (box.f instanceof lib.PDFCheckBox) {

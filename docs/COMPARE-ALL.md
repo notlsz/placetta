@@ -780,6 +780,7 @@ original beside it.
 |---|---|---|---|
 | Before tonight | 5 (seven names, four ways to open) | 6 (a map and a count) | 6 (drafts and the agencies' forms only) |
 | Now | 9 (one list, one sheet, one action) | 8.5 (by country and city, the map in the same states) | 8.5 (PDF boxes, Word, Excel, any document found by a word) |
+| After the real forms | | | 9 (a box named f1_1 gets the label printed beside it, as Claude's PDF skill reads a form's pages; box ids; locked PDFs said) |
 
 Not done, and why: a flat PDF (a scan) is not typed over, since a guessed spot is worse than a blank; the calendar,
 vendor payments and payroll are read only from an app the owner connects (Google Calendar, QuickBooks, Square, Toast),
