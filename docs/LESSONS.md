@@ -2200,3 +2200,6 @@ numbers looked beside a real form's own numbering were never tried.
   production model's three replies on the third run), still gives every label it holds whole. The list and the
   activity log say how the reading went ("80 of 85 boxes named only by a code").
 - A box still named by code alone comes back with a caution: its line is never guessed from its place in the list.
+- A check on production reads the record where production keeps it: the run's activity lines are in `audit_log`, not
+  in the workspace's state, and the run's messages are gone once it ends (the fourth run filled every line right the
+  first time and the probe still failed, looking in the state).

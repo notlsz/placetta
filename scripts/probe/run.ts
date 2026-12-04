@@ -552,8 +552,10 @@ async function ownForm(): Promise<Result> {
     const named = listed.filter((x) => !/^(?:[a-z]{1,2}\d+_\d+|\d+)$/i.test(x.label));
     const spans = (rec?.trace ?? []).map((t) => `${t.k}:${t.n}${t.k === "model" ? `(${t.out ?? "?"} out${t.ok === false ? ", failed" : ""})` : ""}@${Math.round(t.at / 1000)}s+${Math.round(t.ms / 1000)}s`);
     const w = await load(ws);
-    // the activity log's line for it ("78 of 89 boxes named only by a code"): the run's messages aren't kept once it ends
-    const logged = w.audit.find((a) => a.action.en === "Read the labels printed on a form" && a.object?.en === name)?.detail?.en ?? "";
+    // the activity log's line for it ("78 of 89 boxes named only by a code"), from the audit_log table the run's entries
+    // move to (the workspace's state doesn't keep them); the run's messages aren't kept once it ends
+    const logged = (await one<{ d: string }>(`select detail->>'en' as d from public.audit_log where workspace_id = ${lit(ws)} and action->>'en' = 'Read the labels printed on a form' order by created_at desc limit 1`))?.d
+      ?? w.audit.find((a) => a.action.en === "Read the labels printed on a form" && a.object?.en === name)?.detail?.en ?? "";
     const readN = Number(/^(\d+) of/.exec(logged)?.[1] ?? 0);
     ok("the boxes' labels were read off the page", readN >= 60 || named.length >= 20, { logged, named: named.length, of: listed.length, first: listed.slice(0, 4).map((x) => x.label), list: listInfo, spans });
     // the newest filled copy is the one the person gets; more than one means the first was wrong and Odelia redid it

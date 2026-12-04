@@ -785,3 +785,29 @@ original beside it.
 Not done, and why: a flat PDF (a scan) is not typed over, since a guessed spot is worse than a blank; the calendar,
 vendor payments and payroll are read only from an app the owner connects (Google Calendar, QuickBooks, Square, Toast),
 and none is connected in a real workspace yet.
+
+### Make each possible: forms with no boxes, exported records, and the live model (Dec 4, later)
+
+The founder, on the list of what wasn't possible yet: "Make each possible idc".
+
+**A PDF with no boxes** (a print to PDF, a scan). As Claude's PDF skill does for a form without fields, the model looks
+at the pages: here it reads each blank's place off a grid drawn over a copy, each value is written there, and the
+filled copy goes back once to check where every value landed (one off its line is moved). On the Seattle business
+license form, read off the grid by Claude itself, every value sat on its line and every X in its box.
+
+**Exported records.** A calendar (.ics), payroll, vendor payments, invoices or bank lines (.csv, .xlsx) are read and
+added up by code (`read_records`): the totals are never a model's estimate, and account and Social Security numbers
+come back as their last four. Claude and ChatGPT read such files in a chat; here the sums are code and the numbers
+masked.
+
+**On the production model.** The probe's fill-own-form (an IRS SS-4, every box named f1_1) took four runs to pass: no
+labels when one reply was asked for 89 boxes; replies cut at their length limit; then 25 boxes a read with every whole
+label kept, and Odelia filled lines 1, 2, 4a and 4b right the first time, nothing else touched. Before the labels were
+read she guessed lines by order and got two wrong; now she is told never to.
+
+**Locked PDFs** stay locked: unlocking was refused as taking off the maker's protection (LESSONS.md).
+
+| | Filling documents | Records |
+|---|---|---|
+| Before | 9 (fillable PDFs, Word, Excel; flat and locked said, not filled) | 6 (a connected app only) |
+| Now | 9.5 (flat and scanned PDFs too, checked on the page; unnamed boxes read on the live model) | 8.5 (exports read and added up by code; a connected app still needs an owner to connect it) |
