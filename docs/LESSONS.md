@@ -1231,6 +1231,23 @@ which rewrites its cache.
 - What a test or a build writes is never tracked: `__pycache__/` is ignored and the three files are out of the repo.
 - After the suites, `git status` shows only what was meant. Anything else is found and explained before the commit.
 
+## 2026-12-03: one form filled four times showed as four files
+
+**What happened.** Documents listed "Form SS-4, filled, version 4.pdf", then versions 3, 2 and 1 as four more cards,
+each labelled "Filled form, earlier version". The founder: show the best, latest copy, with the older ones in its
+version history, not side by side. The cards themselves (grey boxes, a file name with dashes, a long tag) read as
+clutter.
+
+**Why.** Each new fill was kept as its own file (`src/forms/versions.ts`), and Documents drew every file it held. No
+one looked at an account where a form had been filled more than once.
+
+**Rules.**
+- A file made again is a new version of one document, not a new document. Documents shows one card per document: its
+  newest version, with a "Version 4" button that lists the earlier ones (`src/docGroups.ts`, `FileCard`'s `older`).
+  Counts count documents, not copies.
+- A card says what the file is in words (the form's name, or the file name with its dashes as spaces), whose it is
+  and its size and age; nothing internal ("Filled form, earlier version").
+
 ## 2026-12-03: nobody could start an account in Hong Kong, and Macau was Missouri
 
 **What happened.** The founder: "make it also work in hong kong, macau, shenzhen, shanghai". The licence library had
