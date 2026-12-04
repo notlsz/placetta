@@ -924,7 +924,7 @@ async function ownForms() {
 }
 
 async function bigBlindForm() {
-  console.log("\n# fill_document on a form with 85 boxes named by code: its labels read 40 at a time, side by side");
+  console.log("\n# fill_document on a form with 85 boxes named by code: its labels read 30 at a time, side by side");
   const { svc, stored } = account();
   const { PDFDocument } = await import("pdf-lib");
   const big = await PDFDocument.create();
@@ -937,11 +937,12 @@ async function bigBlindForm() {
   // each copy's tags start at B1: the label carries the read it came from, so every box's label is its own
   const r = await agent({
     ws: workspace({ docs }), svc, prompt: "What does the state tax form ask for?",
-    json: t => { if (/outlined in red/.test(t)) { const k = ++reads; return { labels: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`B${i + 1}`, `Part ${k} line ${i + 1}`])) }; } return {}; },
+    json: t => { if (/outlined in red/.test(t)) { const k = ++reads; return { labels: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`B${i + 1}`, `Part ${k} line ${i + 1}`])) }; } return {}; },
     script: [() => ask(["fill_document", { document: "state-tax-form.pdf" }]), () => say("It asks for 85 lines; here they are.")],
   });
   const list = callNamed(r, "fill_document")[0].parsed!.to_fill as { label: string }[];
-  ok(reads === 3 && list.length === 85 && list.every(x => /^Part [123] line \d+$/.test(x.label)) && new Set(list.map(x => x.label)).size === 85, "85 boxes named by code are read in three parts of 40, 40 and 5, and every one gets its label", { reads, labels: list.slice(0, 3).map(x => x.label) });
+  const lr = callNamed(r, "fill_document")[0].parsed!.label_reading as { unnamed: number; read: number; parts: number };
+  ok(reads === 3 && list.length === 85 && list.every(x => /^Part [123] line \d+$/.test(x.label)) && new Set(list.map(x => x.label)).size === 85 && lr.unnamed === 85 && lr.read === 85 && lr.parts === 3, "85 boxes named by code are read in three parts of 30, 30 and 25, every one gets its label, and the result says so", { reads, lr, labels: list.slice(0, 3).map(x => x.label) });
 }
 
 async function ownFlatForms() {

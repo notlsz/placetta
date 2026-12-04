@@ -83,7 +83,7 @@ const made = { users: new Set<string>(), workspaces: new Set<string>() };
 
 function recorder(r: Result) {
   return (name: string, pass: unknown, detail?: unknown) => {
-    r.checks.push({ name, pass: !!pass, ...(detail === undefined ? {} : { detail: typeof detail === "string" ? detail.slice(0, 400) : JSON.stringify(detail).slice(0, 400) }) });
+    r.checks.push({ name, pass: !!pass, ...(detail === undefined ? {} : { detail: typeof detail === "string" ? detail.slice(0, 1500) : JSON.stringify(detail).slice(0, 1500) }) });
     return !!pass;
   };
 }
@@ -539,15 +539,19 @@ async function ownForm(): Promise<Result> {
     r.run = res.run?.id; r.reply = replyText(res.run).slice(0, 400); r.cost = Number(res.run?.cost_usd ?? 0);
     if (!ok("the run finished", res.run?.status === "done", res.error ?? res.run?.error ?? res.run?.status)) return r;
     // what the list gave Odelia, and the model calls that read the labels (the run's own record, read before cleanup)
-    const rec = await one<{ state: { messages?: { content: unknown }[] } | null; trace: { k: string; n: string; ms: number; model?: string; out?: number; ok?: boolean }[] | null }>(`select state, trace from public.agent_runs where id = ${lit(res.run!.id)}`);
-    let listed: { label: string; box?: string }[] = [];
-    for (const m of rec?.state?.messages ?? []) for (const b of Array.isArray(m.content) ? (m.content as { type?: string; content?: unknown }[]) : []) {
-      if (b.type !== "tool_result") continue;
-      try { const o = JSON.parse(String(b.content)); if (Array.isArray(o.to_fill) && o.document === name) listed = o.to_fill; } catch { /* not this one */ }
+    const rec = await one<{ state: { messages?: { role?: string; content: unknown }[] } | null; trace: { k: string; n: string; at: number; ms: number; model?: string; out?: number; ok?: boolean }[] | null }>(`select state, trace from public.agent_runs where id = ${lit(res.run!.id)}`);
+    const uses = new Map<string, string>(), outs: { tool: string; text: string }[] = [];
+    for (const m of rec?.state?.messages ?? []) for (const b of Array.isArray(m.content) ? (m.content as { type?: string; id?: string; name?: string; tool_use_id?: string; content?: unknown }[]) : []) {
+      if (b.type === "tool_use" && b.id) uses.set(b.id, b.name ?? "?");
+      if (b.type === "tool_result") outs.push({ tool: uses.get(b.tool_use_id ?? "") ?? "?", text: typeof b.content === "string" ? b.content : JSON.stringify(b.content) });
+    }
+    let listed: { label: string; box?: string }[] = [], listInfo = "";
+    for (const o of outs.filter((x) => x.tool === "fill_document")) {
+      try { const j = JSON.parse(o.text); if (Array.isArray(j.to_fill)) { listed = j.to_fill; listInfo = JSON.stringify({ n: j.to_fill.length, unread: j.unread_labels, reading: j.label_reading, note: j.note }).slice(0, 300); } } catch { if (!listInfo) listInfo = o.text.slice(0, 200); }
     }
     const named = listed.filter((x) => !/^(?:[a-z]{1,2}\d+_\d+|\d+)$/i.test(x.label));
-    const reads = (rec?.trace ?? []).filter((t) => t.k === "model" && t.n === "extract").map((t) => `${t.model ?? "?"} ${t.ok === false ? "failed" : "ok"} ${t.out ?? "?"} out ${Math.round(t.ms / 1000)}s`);
-    ok("the boxes' labels were read off the page", named.length >= 20, { named: named.length, of: listed.length, first: listed.slice(0, 6).map((x) => x.label), reads });
+    const spans = (rec?.trace ?? []).map((t) => `${t.k}:${t.n}${t.k === "model" ? `(${t.out ?? "?"} out${t.ok === false ? ", failed" : ""})` : ""}@${Math.round(t.at / 1000)}s+${Math.round(t.ms / 1000)}s`);
+    ok("the boxes' labels were read off the page", named.length >= 20, { named: named.length, of: listed.length, first: listed.slice(0, 4).map((x) => x.label), list: listInfo, tools: outs.map((o) => o.tool), spans });
     const w = await load(ws);
     // the newest filled copy is the one the person gets; more than one means the first was wrong and Odelia redid it
     const copies = w.docs.filter((d) => /^irs-ss4 \(filled/.test(d.name) && d.path).sort((a, b) => b.at.localeCompare(a.at));
