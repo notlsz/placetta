@@ -2297,3 +2297,11 @@ for anon, so nothing leaked, but the policy was there for anon to try.
 
 **Rule.** A read policy names its role: `for select to authenticated using (...)`. Run `supabase/tests/security_audit.sql`
 (CI's "Migrations and database tests") before pushing a migration that adds a table.
+
+## 2026-12-04: a new test ran with tsx, which CI doesn't have
+
+**What happened.** `npm run test:banking` was `tsx scripts/banking-test.ts`. It passed here (tsx is installed in this
+session) and failed in CI with exit 127, command not found.
+
+**Rule.** A new test script is bundled the way the others are (`esbuild ... --bundle --platform=node`, then node), and
+the check before pushing is `grep -n '"test:' package.json` against what the new one calls.
