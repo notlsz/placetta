@@ -3,7 +3,7 @@ import { useApp } from "./ctx";
 import * as api from "./cloud/api";
 import { AGENT_MONTHS, agentOf, agentPacket, agentState, putAgent, revokeAgent, type AgentAuth, type AgentOfRecord, type PacketItem } from "./agentPacket";
 import { grantOf } from "./autopilot";
-import { UPDATED } from "./legal";
+import { UPDATED } from "./legal.ts";
 import { nowIso } from "./time";
 import { SetSheet } from "./SetUI";
 import { DrawPad } from "./AutopilotSettings";

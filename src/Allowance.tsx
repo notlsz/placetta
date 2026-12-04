@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useApp } from "./ctx";
 import { B } from "./bi";
-import { allowanceLine } from "./allowance";
+import { allowanceLine } from "./allowance.ts";
 import * as api from "./cloud/api";
 import { I } from "./ui";
 

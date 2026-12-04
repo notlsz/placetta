@@ -5,7 +5,7 @@ import { daysFromNow, daysUntil, fmtDay, money } from "./time";
 import { I } from "./ui";
 import { useEvidence } from "./evidence";
 import { taskVerb } from "./tasks";
-import { canFileLine, firstRunFacts, needLine, nowLine, restLine, whoFiles, type FirstRun } from "./firstRun";
+import { canFileLine, firstRunFacts, needLine, nowLine, restLine, whoFiles, type FirstRun } from "./firstRun.ts";
 import { CheckList, ChecksSheet } from "./Checks";
 import { TrustShare } from "./TrustShare";
 import { openSettings } from "./Settings";

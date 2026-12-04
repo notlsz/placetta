@@ -14,7 +14,7 @@ export type PageState = {
   hidden?: string[];
 };
 
-export type Stop = { reason: "captcha" | "identity" | "payment" | "secret_number" | "code" | "account"; en: string; zh: string };
+export type Stop = { reason: "captcha" | "identity" | "payment" | "secret_number" | "code" | "account" | "declaration"; en: string; zh: string };
 
 /** A page that makes a new account on the agency's site: a password typed twice, or a registration heading with a
  *  password box. Such a page goes to the owner, except while the worker makes the business's own account under its agent
@@ -32,7 +32,11 @@ const CAPTCHA_FRAME = /recaptcha|hcaptcha|challenges\.cloudflare\.com|turnstile|
 const CAPTCHA_MARK = /g-recaptcha|h-captcha|cf-turnstile|captcha/i;
 const ID_HOST = /(^|\.)(id\.me|login\.gov)$/i;
 const CARD = /\b(card|cvv|cvc|csc|security code|expir|routing|account number|acct|iban|bank account)\b|^cc-/i;
-const SECRET = /\b(ssn|social security|itin|taxpayer identification|passport)\b/i;
+// a passport number in the languages the visa portals use (src/visaPlaybooks.ts: Benin's and Chad's pages are French)
+const SECRET = /\b(ssn|social security|itin|taxpayer identification|passport|passeport|pasaporte|passaporto|reisepass|паспорт\S*)\b|护照号|護照號|旅券番号/i;
+/** A date or number that belongs to a passport or another document, not to a card: "Passport expiry date" and
+ *  "Date d'expiration de votre passeport" are never the fee (2026-12-04, the visa portals). */
+const DOCUMENT = /passport|passeport|pasaporte|passaporto|reisepass|паспорт|护照|travel document|document de voyage|visa\b|permit|licen[cs]e|id card|identity/i;
 const CODE = /one-time|verification code|security code sent|sms code|text message code|enter the code/i;
 
 const describeControl = (c: Control) => `${c.label} ${c.name} ${c.id}`.trim();
@@ -74,6 +78,14 @@ export function approvedEin(p?: Payload | null): string | null {
 /** An ID line that also takes a business's FEIN, EIN or TIN ("Business Tax ID (SSN, FEIN, or TIN)"), on a filing whose
  *  approved values hold an EIN from a business tax ID field: the EIN may go in it. A line that asks only for an SSN,
  *  ITIN or passport is still the person's. */
+/** A passport's other lines (its dates, issuing country, type, the scan) aren't its number: only the number is the
+ *  applicant's own line. An SSN, ITIN or taxpayer number line always is. */
+const PASSPORT_NOT_NUMBER = /\b(date|dates|expir\w*|issu\w*|d[ée]livr\w*|valid\w*|country|pays|pa[ií]s|type|place|lieu|lugar|authority|autorit[ée]|photo|scan|cop(y|ie)|upload|nationalit\w*)\b|有效期|签发|簽發|日期/i;
+const ALWAYS_SECRET = /\b(ssn|social security|itin|taxpayer identification)\b/i;
+export const numberLine = (c: Control) => {
+  const d = describeControl(c);
+  return c.type !== "file" && SECRET.test(d) && (ALWAYS_SECRET.test(d) || !PASSPORT_NOT_NUMBER.test(d));
+};
 export const einLine = (c: Control, p?: Payload | null) => SECRET.test(describeControl(c)) && BIZ_LINE.test(describeControl(c)) && !/passport/i.test(describeControl(c)) && !!approvedEin(p);
 /** May this value be typed into this ID line? Only the approved EIN, and only in a line that takes one. */
 export const einFillOk = (c: Control, value: string, p?: Payload | null) => einLine(c, p) && einShaped(value) && approvedEins(p).includes(value.trim());
@@ -93,12 +105,13 @@ export function mustStop(s: PageState, p?: Payload | null): Stop | null {
     return { reason: "identity", ...IDENTITY_MSG };
   }
   for (const c of s.controls) {
-    if (/^cc-/i.test(c.autocomplete) || CARD.test(describeControl(c))) {
+    if (/^cc-/i.test(c.autocomplete) || (CARD.test(describeControl(c)) && !DOCUMENT.test(describeControl(c)))) {
       return { reason: "payment", en: "The agency is asking for its fee. Open the live view and pay it yourself, then tap \"I've done it\". Placetta never types your own card or bank number.", zh: "机构要求支付费用。请打开实时画面自行支付后点击“我已完成”。快哉从不输入您本人的银行卡或账户号码。" };
     }
   }
   for (const c of s.controls) {
-    if (SECRET.test(describeControl(c)) && !einLine(c, p)) {
+    // a scan of the passport uploaded as a file isn't its number: an upload line never counts here
+    if (numberLine(c) && !einLine(c, p)) {
       return { reason: "secret_number", en: "This page asks for an SSN, ITIN or passport number. Placetta never enters one. Open the live view and fill that line, then tap \"I've done it\".", zh: "此页面要求填写 SSN、ITIN 或护照号码，快哉从不填写这类号码。请打开实时画面填写后点击“我已完成”。" };
     }
     if (c.autocomplete === "one-time-code" || CODE.test(describeControl(c))) {
@@ -120,7 +133,7 @@ export const stopBesidesCard = (s: PageState, p?: Payload | null): Stop | null =
  *  fee, an ID check or an account page is never waved through by what's in a box. */
 export function stopLinesFilled(reason: Stop["reason"], s: PageState, p?: Payload | null): boolean {
   if (reason !== "secret_number" && reason !== "code") return false;
-  const lines = s.controls.filter((c) => reason === "secret_number" ? SECRET.test(describeControl(c)) && !einLine(c, p) : c.autocomplete === "one-time-code" || CODE.test(describeControl(c)));
+  const lines = s.controls.filter((c) => reason === "secret_number" ? numberLine(c) && !einLine(c, p) : c.autocomplete === "one-time-code" || CODE.test(describeControl(c)));
   return lines.length > 0 && lines.every((c) => !!c.value);
 }
 
@@ -151,6 +164,20 @@ export function staffHides(c: FieldFacts): boolean {
   if (/^cc-/.test(ac) || STAFF_HIDDEN_AUTOCOMPLETE.includes(ac)) return true;
   return STAFF_HIDDEN.test(`${c.label} ${c.name} ${c.id} ${c.placeholder ?? ""}`.replace(/[_-]+/g, " "));
 }
+
+/** A passport's dates, issuing country or type: the applicant's data, typed from what they gave, never its number
+ *  (numberLine) and never a card's or account's line. */
+export const passportDetail = (c: Pick<Control, "label" | "name" | "id">) => {
+  const d = `${c.label} ${c.name} ${c.id}`;
+  return SECRET.test(d) && !ALWAYS_SECRET.test(d) && PASSPORT_NOT_NUMBER.test(d) && !/\b(card|cvv|cvc|csc|account|acct|routing|iban|bank)\b/i.test(d);
+};
+
+/** A declaration the applicant makes in their own name: "I declare / certify / confirm / attest / swear", in the
+ *  languages the visa portals use. On an applicant's form (Playbook.applicant) only they tick it. */
+const DECLARE = /\b(i (hereby |solemnly )?(declare|certify|confirm|attest|swear|affirm|understand|acknowledge|agree)|je (soussign\S* )?(d[ée]clare|certifie|confirme|atteste|reconnais|accepte)|declaro|certifico|confirmo|ich (erkl[äa]re|versichere|best[äa]tige))\b|本人(声明|聲明|确认|確認|保证|保證)|我(声明|确认|保证)/i;
+export const declarationLines = (s: PageState) => s.controls.filter((c) => c.type === "checkbox" && DECLARE.test(describeControl(c)));
+export const APPLICANT_SIGNIN_MSG = { en: "The portal wants the applicant's own account. Open the live view and sign in (or make the account) yourself, then tap \"I've done it\". Placetta never makes or signs in to a person's own account, and keeps no password for it.", zh: "该门户需要申请人本人的账户。请打开实时画面自行登录（或注册），然后点击“我已完成”。快哉从不为个人注册或登录其本人账户，也不保存其密码。" };
+export const DECLARATION_MSG = { en: "This page asks the applicant to declare the application true. Only the applicant makes that declaration: open the live view, read it, tick the box yourself, then tap \"I've done it\". Odelia submits after that.", zh: "此页面要求申请人声明所填信息真实。该声明只能由申请人本人作出：请打开实时画面阅读后亲自勾选，然后点击“我已完成”，Odelia 随后提交。" };
 
 /** A control whose value the model must never see (page.ts masks it to "(filled)"). */
 export const secretControl = (c: Pick<Control, "label" | "name" | "id" | "autocomplete">) =>

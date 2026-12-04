@@ -77,6 +77,26 @@ const STATES: Record<string, [number, number]> = {
   WI: [44.6, -89.9], WY: [43.0, -107.6], DC: [38.9, -77.0],
 };
 
+/** Each US state's name, for Where you stand's state rows (src/standing.ts) */
+export const US_STATE: Record<string, Bi> = Object.fromEntries(([
+  ["AL", "Alabama", "阿拉巴马州"], ["AK", "Alaska", "阿拉斯加州"], ["AZ", "Arizona", "亚利桑那州"], ["AR", "Arkansas", "阿肯色州"], ["CA", "California", "加利福尼亚州"],
+  ["CO", "Colorado", "科罗拉多州"], ["CT", "Connecticut", "康涅狄格州"], ["DE", "Delaware", "特拉华州"], ["DC", "District of Columbia", "哥伦比亚特区"], ["FL", "Florida", "佛罗里达州"],
+  ["GA", "Georgia", "佐治亚州"], ["HI", "Hawaii", "夏威夷州"], ["ID", "Idaho", "爱达荷州"], ["IL", "Illinois", "伊利诺伊州"], ["IN", "Indiana", "印第安纳州"],
+  ["IA", "Iowa", "艾奥瓦州"], ["KS", "Kansas", "堪萨斯州"], ["KY", "Kentucky", "肯塔基州"], ["LA", "Louisiana", "路易斯安那州"], ["ME", "Maine", "缅因州"],
+  ["MD", "Maryland", "马里兰州"], ["MA", "Massachusetts", "马萨诸塞州"], ["MI", "Michigan", "密歇根州"], ["MN", "Minnesota", "明尼苏达州"], ["MS", "Mississippi", "密西西比州"],
+  ["MO", "Missouri", "密苏里州"], ["MT", "Montana", "蒙大拿州"], ["NE", "Nebraska", "内布拉斯加州"], ["NV", "Nevada", "内华达州"], ["NH", "New Hampshire", "新罕布什尔州"],
+  ["NJ", "New Jersey", "新泽西州"], ["NM", "New Mexico", "新墨西哥州"], ["NY", "New York", "纽约州"], ["NC", "North Carolina", "北卡罗来纳州"], ["ND", "North Dakota", "北达科他州"],
+  ["OH", "Ohio", "俄亥俄州"], ["OK", "Oklahoma", "俄克拉何马州"], ["OR", "Oregon", "俄勒冈州"], ["PA", "Pennsylvania", "宾夕法尼亚州"], ["RI", "Rhode Island", "罗得岛州"],
+  ["SC", "South Carolina", "南卡罗来纳州"], ["SD", "South Dakota", "南达科他州"], ["TN", "Tennessee", "田纳西州"], ["TX", "Texas", "得克萨斯州"], ["UT", "Utah", "犹他州"],
+  ["VT", "Vermont", "佛蒙特州"], ["VA", "Virginia", "弗吉尼亚州"], ["WA", "Washington", "华盛顿州"], ["WV", "West Virginia", "西弗吉尼亚州"], ["WI", "Wisconsin", "威斯康星州"],
+  ["WY", "Wyoming", "怀俄明州"],
+] as const).map(([c, en, zh]) => [c, { en, zh }]));
+/** The US state an address names after its city ("…, Houston, TX 77056"), or "". */
+export const usStateOf = (address: string) => {
+  const c = /,\s*([A-Za-z]{2})\b(?:\s+\d{5}(?:-\d{4})?)?\s*(?:,\s*(?:USA?|United States)\s*)?$/i.exec(address.trim().replace(/\s*\([^)]*\)$/, ""))?.[1].toUpperCase() ?? "";
+  return US_STATE[c] ? c : "";
+};
+
 const norm = (s: string) => s.toLowerCase().normalize("NFKC");
 /* every spelling of every city, longest first, so "new york" wins over "york" and "san jose" over "jose" */
 const SPELLINGS = CITIES.flatMap(c => [c[0], ...(c[4]?.split("|") ?? [])].map(n => ({ n: norm(n), c }))).sort((a, b) => b.n.length - a.n.length);

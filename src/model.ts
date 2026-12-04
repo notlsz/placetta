@@ -101,7 +101,7 @@ export type FormVersion = {
   why?: Bi;                            // what changed it: Odelia, your edit, your signup, a document, a business fact
 };
 
-export type DocKind = "pdf" | "xlsx" | "jpg" | "docx" | "csv" | "zip";
+export type DocKind = "pdf" | "xlsx" | "jpg" | "docx" | "csv" | "ics" | "zip";
 export type Doc = { id: string; name: string; kind: DocKind; size: number; by: Actor; at: string; app?: string; tag: Bi; path?: string };   // path: stored file in the account
 
 export type Deadline = { id: string; date: string; kind: "due" | "renewal" | "estimate" | "milestone"; title: Bi; agency?: Bi; app?: string; ask?: Bi; prompt?: Bi };
@@ -160,7 +160,12 @@ export type Change =
   | { op: "held"; calls: HeldCall[] }
   | { op: "plan"; job: string }
   /** Replicate a store (src/replicate.ts): open a new location like `source` in each place, on one approval. */
-  | { op: "replicate"; source: string; targets: { place: string; address?: string; sqft?: string; opening?: string }[] };
+  | { op: "replicate"; source: string; targets: { place: string; address?: string; sqft?: string; opening?: string }[] }
+  /** A store's status page (src/trust.ts), got ready by Odelia (share_status_link): the app makes the link when an owner
+   *  approves, since only an owner shares (the database's own rule). show: what the page shows (src/trust.ts TrustShow). */
+  | { op: "share_status"; store: string; label: string; days: number; show: { name: boolean; address: boolean; agency: boolean; expiry: boolean; verified: boolean; numbers: boolean; docs: boolean } }
+  /** Every store's status shared with a brand's headquarters (Settings, Headquarters), got ready by Odelia. */
+  | { op: "share_hq"; email: string; brand?: string };
 
 /** Something that changed or is coming up, found by the daily monitor (or, in the sample, worked out from the deadlines). */
 export type UpdateItem = { id: string; kind: "deadline" | "renewal" | "filing" | "payment" | "team" | "mail" | "purchase" | "mention"; title: Bi; body?: Bi; app?: string; at: string; read: boolean; prompt?: Bi;

@@ -134,7 +134,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 117 countries
+## Short visits verified: 124 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -181,6 +181,13 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Chad (2026-12-04, overnight loop) | e-Visa, the only way to a visa since May 2026 (visas from elsewhere invalid after 21 May 2026), not refundable, run and hosted by the immigration directorate (a portal form here); visa-free for 22 listed countries. The new fee grid isn't on the page. Senegal's police pages, Cuba, Haiti, Guinea, Mali and Mauritania didn't answer | evisa.td |
 | Moldova (2026-12-04, overnight loop) | China is on the visa list, but Chinese citizens with a valid EU, Schengen, UK, US or Canada visa or residence permit enter visa-free while it lasts; Hong Kong and Macao SAR passports are visa-free; the foreign ministry's e-Visa (a portal form here, with a CAPTCHA) for the rest | mfa.gov.md, evisa.gov.md |
 | Burkina Faso (2026-12-04, overnight loop) | Short-stay visa up to 90 days: tourist 66,000 F CFA (single or multiple), business 99,000 / 132,500; online or at an embassy; the site is the national police's (a portal form here). North Macedonia's per-country answer is drawn by Livewire, Bolivia's site refuses its API, Cameroon's portal is walled | visaburkina.bf |
+| Bhutan (2026-12-04, overnight loop) | Visa for everyone but India, Bangladesh and the Maldives: US$40 application fee plus the Sustainable Development Fee of US$100 per adult per day, reviewed within five working days. The application site (visit.doi.gov.bt) answered 500 here, so it isn't a portal form yet. Honduras's migration site has no visitor-visa page; Guatemala and Nicaragua refuse this reader | bhutan.travel (Department of Tourism) |
+| Turkmenistan (2026-12-04, overnight loop) | Visa from a mission or at Ashgabat airport: single entry US$20 (10 days) to US$40 (a month), US$50 more at the airport, within 10 calendar days, plus a cost-recovery charge; the foreign ministry's consular page (posted 2017) | mfa.gov.tm |
+| Somalia (2026-12-04, overnight loop) | E-Visa / ETAS for every foreign national since 1 September 2025, at etas.gov.so (that portal refuses this reader, so it isn't a portal form; no fee on the agency's pages) | immigration.gov.so |
+| Nauru (2026-12-04, overnight loop) | Visa by email request to Nauru Immigration (form, passport scan, employer's letter); the passport is held on arrival for processing; media visas AUD 8,000 non-refundable. The page names an officer's personal mailbox, which Placetta leaves out | nauru.gov.nr |
+| Tonga (2026-12-04, overnight loop) | Visa from an embassy or consulate (several days), on arrival for some nationalities, exempt for Australia, New Zealand, the UK and most Pacific Island nations; the full list sits on a ministry page that isn't linked from here | gov.to |
+| Republic of the Congo (2026-12-04, overnight loop) | Most travellers need a tourist or business visa from an embassy or consulate (passport, photo, invitation letter, lodging); yellow fever vaccination recommended. No exemption list or fee on the page. Micronesia's immigration link goes to its port authority (ppa.fm), not a visa page | diplomatie.gouv.cg |
+| Grenada (2026-12-04, overnight loop) | China visa-free for 30 days, from the Grenada embassy in Beijing's consular page on mofa.gov.gd (current wording, matching its February 2021 visa list); it goes by citizenship, not residence; cruise passengers under 24 hours need no visa. Tunisia, Kuwait, St Lucia and St Kitts still have no readable government visa page | gndembassyprc.mofa.gov.gd |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not
@@ -196,6 +203,62 @@ sentence to quote yet, not because they have no visitor visa.
 
 A visitor route says what the trip allows and for how long. Whether a given passport needs the visa at all depends
 on nationality; that list is not in the library, and the answer says the source decides.
+
+## Tested end to end (2026-12-04)
+
+`npm run test:visa-e2e` (in CI) takes every country with a route the way a person meets it. It asks about each one as
+twelve passports (China, Hong Kong, Macau, Taiwan, the US, India, the UK, Germany, Brazil, Nigeria, Japan, Australia, plus
+every passport a route is limited to), in English and Chinese, the way people write it ("I'm a Chinese citizen. Do I
+need a visa to visit X?", "我是中国公民，去X旅游需要签证吗？"): 4,346 questions. For each answer it checks:
+- the country and the passport are understood;
+- the answer names exactly the routes the library has for that passport, each with its page, its sentence and the day
+  it was seen;
+- it is answered at once, in the language asked;
+- one passport is never told it needs no visa and that every visitor needs one.
+
+Then it picks every route, from chat and from Home's "Get a visa" with the passport chosen. For each it checks:
+- the application opens on the government's own form where the library has it;
+- it is filled only from what was said, and the passport number is left to the applicant;
+- the fee is the route's own, in its currency, or marked to confirm;
+- nothing is submitted: every portal is notReady, and every plan asks for approval.
+
+Each portal's destination is checked too: it is the government's own host, the one its source page names, or a host
+whose legal notice says the government runs it.
+
+`node scripts/visa-live.mjs` reads every portal's start page live (nightly in quality.yml). It checks that the page
+answers on that host, and that any CAPTCHA it carries is on record, so the owner is asked who passes it. The first
+run found:
+- CAPTCHAs or bot checks on six portals not marked: Benin, Colombia, Eswatini, Cambodia, Uganda, plus Laos and
+  Seychelles already known. All are marked now.
+- Trinidad and Tobago's portal moved to homelandsecurity.gov.tt.
+- Antigua and Barbuda's government address forwards to abevisa.com, which no government page names, so the worker
+  won't follow it.
+
+Five portals refuse a plain reader and were read in the built-in browser: Indonesia, Antigua and Barbuda, Cambodia,
+Pakistan and Uganda. All 33 have been read within the proof window.
+
+What the test can't reach: a portal's pages past its start page. Walking them means typing an applicant's details into
+a live government form, so each stays notReady until a real applicant agrees to a dry run.
+
+## Filed by Odelia, end to end (2026-12-04)
+
+Six portals have a worker playbook written from their published guide (`worker/filer/src/visaPlaybooks.ts`): Benin,
+Chad, Liberia, Malawi, Mozambique and South Sudan. After the applicant approves, Odelia opens the portal, fills every
+line from the approved answers, attaches the files, checks the review page against what was approved, submits once
+and keeps the receipt. She hands the live page to the applicant only for what is theirs (`Playbook.applicant`):
+- signing in to their own account (she never makes one for them or keeps its password);
+- the passport number, in any of the portals' languages ("Numéro de passeport", "Número de pasaporte", 护照号码);
+  the passport's dates and scan are hers to fill;
+- the declaration ("I declare that the information is true", "Je déclare ..."): she never ticks it;
+- any CAPTCHA, and the fee, paid on the portal.
+
+The nightly dry run (`worker/filer/test/dryrun.test.ts`, mocks in `worker/filer/test/mocks/`) files each of the six end
+to end on a copy of its pages and fails unless it reaches the receipt, submits exactly once, and hands back exactly
+those steps. `npm run test:visa-e2e` section 6 checks each playbook against its destination.
+
+Not yet live: the copies are written from the guides, not recorded, so each first live filing is watched by the team,
+and each stays notReady until the founder lists its own id in FILER_AGENCIES. The word "portal" there no longer
+switches on a notReady form (`supabase/functions/file/logic.ts` selfFileScope).
 
 ## Not verified yet, and why
 

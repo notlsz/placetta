@@ -28,6 +28,7 @@ import { VERIFY_BLOCKED, VERIFY_FIXES, VERIFY_FORMS, VERIFY_REFERENCE } from "./
 import { NATIONS_FIXES, NATIONS_FORMS } from "./nations";
 import { MIDWEST_FORMS } from "./states/midwest";
 import { applyEntities, buildState, sElection } from "./entities";
+import { applyKinds } from "./entityKinds";
 import { ENTITY_STATES } from "./entity-data";
 import { MIDATLANTIC_FORMS } from "./states/midatlantic";
 import { VISA_FORMS } from "./visa";
@@ -52,7 +53,8 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   salon?: boolean; autoRepair?: boolean; devices?: boolean; manufactures?: boolean; office?: boolean;   // the landing page's sectors (src/forms/sectors.ts)
   terrace?: boolean;
   bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
-  corp?: boolean };   // foreignOwned: a US company (formed in a US state) that a person or company outside the US owns 25% or more of (Form 5472; foreignEntity is a company formed abroad)   // corp: the company is (or will be) a corporation, not an LLC (src/forms/entities.ts)   // terrace: tables and chairs outside on the street (a pavement licence, a terrasse, a Sondernutzung)   // furniture: wood goods, upholstered furniture, clothing storage units (src/forms/furniture.ts)   // reference: listed in the library and answers, never added to a plan
+  corp?: boolean;
+  nonprofit?: boolean; partnership?: boolean; llp?: boolean; professional?: boolean; benefit?: boolean };   // the kind of company (src/forms/entityKinds.ts): a nonprofit corporation, a limited partnership, an LLP, a professional LLC or corporation, a benefit corporation   // foreignOwned: a US company (formed in a US state) that a person or company outside the US owns 25% or more of (Form 5472; foreignEntity is a company formed abroad)   // corp: the company is (or will be) a corporation, not an LLC (src/forms/entities.ts)   // terrace: tables and chairs outside on the street (a pavement licence, a terrasse, a Sondernutzung)   // furniture: wood goods, upholstered furniture, clothing storage units (src/forms/furniture.ts)   // reference: listed in the library and answers, never added to a plan
 
 export type SignSpot = { page: number; x: number; y: number; w: number; h: number; date?: { x: number; y: number; size: number } };
 
@@ -148,6 +150,9 @@ export type EntityKind = "llc" | "corp";
 export type EntityAction = "form" | "qualify" | "election";
 export type EntityFiling = {
   kind: EntityKind; action: EntityAction;
+  /** Another kind of company the state forms (src/forms/entityKinds.ts): np nonprofit, lp limited partnership, llp
+   *  limited liability partnership, pllc professional LLC, pc professional corporation, bc benefit corporation. */
+  type?: "np" | "lp" | "llp" | "pllc" | "pc" | "bc";
   /** Must the company keep a registered (or statutory, or resident) agent in the state? With its source. */
   agent?: { required: boolean; source?: FactSource; note?: Bi };
   /** The recurring report Odelia renews: its name, fee, due-date rule in words, and its source. */
@@ -854,7 +859,9 @@ export const ENTITY_MISSING = [...applyEntities(FORMS, ENTITY_ROWS), ...sElectio
 for (const id of ["ny-dos-pub", "ca-ftb-3522", "ca-llc-12"]) { const f = FORMS.find(g => g.id === id); if (f && !(f.unless ?? []).includes("corp")) f.unless = [...(f.unless ?? []), "corp"]; }
 // a company row whose official page couldn't be read says what blocked it, as every unverified entry does
 for (const x of ENTITY_ROWS) { const f = FORMS.find(g => g.id === x.form.id); if (f && !f.proof && f.entity?.blocked) VERIFY_BLOCKED[f.id] = f.entity.blocked; }
-ENTITY_MISSING.push(...applyNewEngland(FORMS));   // New England's agent sources and the federal audit's fixes (src/forms/states/newengland.ts)
+ENTITY_MISSING.push(...applyNewEngland(FORMS));
+// every other kind of company each state forms: nonprofit, LP, LLP, professional, benefit (src/forms/entityKinds.ts)
+ENTITY_MISSING.push(...applyKinds(FORMS));   // New England's agent sources and the federal audit's fixes (src/forms/states/newengland.ts)
 
 export const formById = (id: string) => FORMS.find(f => f.id === id);
 

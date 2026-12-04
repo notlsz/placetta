@@ -2152,4 +2152,137 @@ The build packs a .ts table only when every value is plain and appears once.
 
 **Rules.**
 - A data table in .ts gives each row its own values (`structuredClone` a shared constant), so the build can pack it.
+  Since Dec 4 a shared leaf (a text pair, a list of words, an object of plain values) is packed as equal copies; a
+  shared object holding other objects (`PORTAL_FIELDS`, a list of fields) still keeps the table as code.
 - A table that grows run after run is checked with `npm run build:agent`: its last line names the files packed.
+
+## 2026-12-04: site updates stopped for a day: 68 pushes against an account's limit of 100
+
+**What happened.** Vercel answered "Deployment rate limited — retry in 24 hours" for main, and the site stopped
+taking updates. Every push to main is a Vercel deployment, including a push that only changes docs or tests, and the
+two sessions working on Placetta pushed 68 times in 24 hours. The Hobby plan's 100 deployments a day are for the whole
+account, so the founder's other projects on it count against the same 100.
+
+**Why.** The deploy was wired to the push, one for one, and nothing counted the pushes against the limit.
+
+**Rules.**
+- The site deploys in batches (`.github/workflows/deploy-site.yml`): after CI passes, only when something the site is
+  built from changed, at most once every 30 minutes. It turns on with one secret, a Vercel deploy hook saved as
+  `VERCEL_DEPLOY_HOOK`, and then `vercel.json`'s `git.deploymentEnabled.main` goes to false. Until then, push a
+  finished piece of work, not each commit.
+
+## 2026-12-04: a PDF its maker locked is not ours to unlock
+
+**What happened.** To fill a locked PDF (an owner password: it opens anywhere but says "no changes"), the plan was a
+library that opens it with the empty password and saves it unlocked. Installing it was refused, as taking off a
+protection someone else put on the file.
+
+**Why.** "Make each possible" read as "remove what stands in the way". A lock on a document is its maker's decision,
+not an obstacle in Placetta's code.
+
+**Rule.** A protection someone else put on a file is kept. A locked PDF is said to be locked and never written: Odelia
+gives the answers to type in by hand, or fills the agency's online form or an unlocked copy the agency offers.
+
+## 2026-12-04: on the production model, an SS-4's labels came back empty and Odelia guessed its lines by order
+
+**What happened.** The first live run (the production probe's fill-own-form) asked Odelia to fill an IRS SS-4. The
+label reading that passed every test came back with nothing she could use, so she matched lines to boxes by their
+order on the page, put the trade name in line 1, noticed, and saved a second copy. Two things in the reading: one
+reply was asked to label all 89 boxes, and a bare red number at each box's top left sat where the form prints its own
+line numbers, so box 2 read as line 2.
+
+**Why.** It was tested with a scripted model that always answered in full. The live model's reply length and how the
+numbers looked beside a real form's own numbering were never tried.
+
+**Rules.**
+- A step that depends on what a model reads off a page is run on the production model before it is called done: the
+  probe's fill-own-form does it every night.
+- Labels are read 25 boxes at a time, side by side, and each box is tagged B1, B2 inside it (a check box's tag above
+  it), never with a bare number. A reply with words around its JSON, or cut off at its length limit (two of the
+  production model's three replies on the third run), still gives every label it holds whole. The list and the
+  activity log say how the reading went ("80 of 85 boxes named only by a code").
+- A box still named by code alone comes back with a caution: its line is never guessed from its place in the list.
+- A check on production reads the record where production keeps it: the run's activity lines are in `audit_log`, not
+  in the workspace's state, and the run's messages are gone once it ends (the fourth run filled every line right the
+  first time and the probe still failed, looking in the state).
+
+## 2026-12-04: a module named like a screen broke the server copy, and Odelia's new tools would have been dropped
+
+**What happened.** Making the store tools Odelia's own (src/storeAgent.ts) brought three near misses, each caught
+before a push. The server build failed with "Cannot read file: src/standing.tsx": the module is `standing.ts`, the
+screen beside it `Standing.tsx`, and esbuild, which builds the server copy and every test, matches names case-blind,
+tries `.tsx` first, takes the screen's name for a file that isn't there, and stops; vite, which builds the site, never
+noticed. Eight new tools took Placetta's own to 69, and the server cuts the tools a call carries at 64: the last five
+(the memory tools, a connected app's) would have gone without a word. And the first draft read what a business does
+from its name ("Lucky Leaf Tea LLC"), not from the goal it was set up with; the screen asks the owner to pick it.
+
+**Why.** Each limit was a fact kept in one place and assumed in another: the case of a file name, a number written
+into the server and the test separately, and what the screen asks a person that a tool has to read for itself.
+
+**Rules.**
+- An import of a file whose name differs from a sibling's only in case names its extension (`./standing.ts`). The
+  invariants check every import in `src/` and `scripts/`.
+- The tool cap is one constant (`MAX_TOOLS`, supabase/functions/agent-run/limits.ts) that the server and the test
+  both read, and the test counts the memory tools and room for a connected app's against it.
+- A tool that does what a screen does reads from the workspace what the screen asks the person, and asks the person
+  only for what the workspace can't say (the addresses of stores not opened, who a link is for).
+
+## 2026-12-04: an end-to-end run of every visa country found four ways a person was failed that every unit test missed
+
+**What happened.** The founder asked for each visa route to be tested end to end. Asking every country, as twelve
+passports, in English and Chinese, then picking each route (`npm run test:visa-e2e`, 46,000 checks) found:
+- "Get a visa" on Home kept its country list for work only (a memo missing the purpose), so 65 countries with a
+  travel route, most of those added overnight, could not be picked.
+- "I'm a Chinese citizen. Do I need a visa for Japan?" is two sentences, so the instant lane sent it to the model.
+  "我是尼日利亚公民" named no nationality: only 16 countries were understood in Chinese. "A Hong Kong permanent
+  resident" was read as a question about permanent residence.
+- "Georgia" alone gave only the US state.
+- Read live, six portals had a CAPTCHA or bot check not on record, Trinidad and Tobago's portal had moved hosts, and
+  Antigua's government address forwards to a host no government page names.
+
+**Why.** Each part had its own tests, on the inputs its writer thought of. No test asked the way people ask, for every
+country, then followed the answer to the application, and the portals were read once, the day they were added.
+
+**Rules.**
+- A country added to the visa library is asked about, as every passport on the panel, in both languages, and each of
+  its routes is picked from chat and from Home, in `npm run test:visa-e2e`, which CI runs.
+- A list a sheet offers comes from a pure function the test calls, never an inline memo.
+- Every portal's start page is read live nightly (`scripts/visa-live.mjs` in quality.yml); a moved host or a CAPTCHA
+  not on record fails it. One that refuses a plain reader is read in a browser and written in its log.
+
+## 2026-12-04: the visa dry runs found the passport guard spoke only English, and read a passport's expiry as a card's
+
+**What happened.** Running the real worker on copies of six visa portals:
+- Benin's and Chad's "Numéro de passeport" passed the secret-number guard: its pattern knew "passport", not
+  "passeport". Odelia would have been asked to type a passport number.
+- "Passport expiry date" matched the card pattern ("expir"), so the page was treated as a fee page; "Passport
+  issue date" stopped the run as if it were the number, so a page the applicant had finished never let go.
+- An unticked "I declare that the information is true" was left for Submit to fail on: nothing made it the
+  applicant's.
+- The blanket word "portal" in FILER_AGENCIES would have switched on every notReady visa portal at once.
+
+**Why.** The guards were written from US forms (SSN, ITIN, card lines) and tested on English labels. The notReady
+flag was read by the approval card but not by the switch.
+
+**Rules.**
+- A guard that keeps a person's number from Odelia matches the label in every language a portal it serves uses, and
+  its test names those labels (`guards.test.ts`).
+- Only a document's number is the person's line; its dates, country and scan are not, and never a card's.
+- On an applicant's own form (`Playbook.applicant`) the sign-in, the declaration and the passport number are theirs:
+  the dry run asserts each is handed back and none is done by Odelia.
+- A destination that says it isn't ready is switched on only by its own id.
+
+## 2026-12-04: the mailbox reader's "latin1" was windows-1252, so 8-bit mail came back changed
+
+**What happened.** The inbox sweep's Hong Kong test saved a Companies Registry certificate as "From the agency" instead
+of "Formation papers": its subject 公司註冊證明書, sent as 8-bit UTF-8, was garbled. `mailbox.ts` read raw bytes with
+`new TextDecoder("latin1")` to keep them one for one, but the web's "latin1" label is windows-1252, which maps bytes
+0x80 to 0x9f to other characters (0x89 to U+2030). Any 8-bit header with those bytes, and any binary attachment sent
+without base64, came back changed. It had been there since the mailbox connector was written; every test used 7-bit mail.
+
+**Why.** A decoder's label was trusted to mean what it says. WHATWG Encoding aliases latin1, iso-8859-1 and ascii to
+windows-1252.
+
+**Rules.**
+- Bytes that must survive as bytes are turned into a string with `String.fromCharCode`, never a TextDecoder label.
+- A parser of mail is tested with 8-bit UTF-8 headers and a binary part whose bytes include 0x80 to 0x9f.

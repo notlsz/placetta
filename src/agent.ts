@@ -9,6 +9,14 @@ import { appealFor, appealSay } from "./appeals";
 import { ownStatus } from "./ownStatus";
 import { headline, todos } from "./doNext";
 import { compareTable, daysSay, feesSay, openDoes, priceSay, readReplicateAsk, replicate, REPLICATE_ASK } from "./replicate";
+import { checkWorkspace, cityOf, planFixes, whatOf, type HeldKind } from "./storeAgent";
+import { parseStoreList, planStores, toWorkspace } from "./plan";
+import { locate } from "./geo/places";
+import { answerQuestionnaire, splitQuestions } from "./questions";
+import { checksFor, tally } from "./controls";
+import { headline as valueHeadline, valueReport } from "./value";
+import { valueInputOf } from "./valueInput";
+import { SHOW_DEFAULT, trustSnapshot } from "./trust";
 
 /* ------------------------------------------------------------------ *
  * The contract between the workspace and whatever runs the agent.
@@ -557,6 +565,147 @@ function waiting(ctx: Context): Plan {
   };
 }
 
+/* ---- the store tools, done by Odelia (Dec 4): what a tap in Store tools hands her, answered in the sample from the same
+   code her tools run (src/storeAgent.ts and the screens' own functions), so the sample shows the real flow ---- */
+const STORE_ASK = {
+  copy: /^copy (one of our stores|our .{1,60} store) to new places\b|^把我们的.{0,30}门店复制到新地点/i,
+  check: /^check every store we run\b|^按各城市的要求检查我们的每家门店/i,
+  checks: /^run every check on our stores\b|^运行我们门店的全部检查/i,
+  plan: /^plan new stores for me\b|^帮我规划新门店/i,
+  share: /^get a status link ready\b|准备一个状态链接/i,
+  shareFor: /^status link for (.+?)[.。]?$|^为(.+?)准备状态链接[。]?$/i,
+  answer: /^answer a compliance questionnaire\b|^根据我们的记录回答一份合规问卷/i,
+  report: /^show me what placetta has delivered\b|^告诉我快哉为我们完成了哪些工作/i,
+  hq: /^share our stores'? status with our headquarters\b|^与总部共享我们门店的状态/i,
+  fix: /^(take care of this|add the renewals)\b|^请处理这件事|^安排续期/i,
+};
+const EMAIL_ONLY = /^\s*([^\s@]+@[^\s@]+\.[^\s@]+)\s*[.。]?\s*$/;
+/** Pasted addresses: every line a store whose city and state (or country) can be read, at least one with a street number. */
+const addressRows = (text: string) => {
+  const lines = text.split(/\r?\n/).map(x => x.replace(/^(add (these|them)( stores)?|plan these)[:：]?\s*/i, "").trim()).filter(Boolean);
+  // one line is a list only when it starts with the street number or a name and a separator ("Jamaica; 89-01 ..."),
+  // never a sentence that holds an address ("My address is ...")
+  if (lines.length === 1 && !/^(\d|[^;|\t]{1,60}[;|\t])/.test(lines[0])) return null;
+  const rows = parseStoreList(lines.join("\n"));
+  return rows.length && rows.length === lines.length && rows.every(r => cityOf(r.address) || locate(r.address)) && rows.some(r => /\d/.test(r.address) && r.address.includes(",")) ? rows : null;
+};
+/** Pasted questions: numbered, or three or more asked as questions (two questions in a message are just a message). */
+const questionList = (text: string) => {
+  const qs = splitQuestions(text), asked = qs.filter(q => /[?？]\s*$/.test(q)).length;
+  return qs.length >= 2 && (/^\s*(\d+[.)]|q\d+\b|[一二三四五六七八九十]+、)/im.test(text) || (qs.length >= 3 && asked * 2 >= qs.length)) ? qs : null;
+};
+
+function storeTool(ctx: Context, text: string): Plan | null {
+  const w = ctx.current, today = inDays(0), stores = w.stores ?? [];
+  const t = text.trim(), one = (k: keyof typeof STORE_ASK) => STORE_ASK[k].test(t);
+  const rows = addressRows(t), qs = rows ? null : questionList(t), email = EMAIL_ONLY.exec(t)?.[1];
+  if (!rows && !qs && !email && !Object.values(STORE_ASK).some(r => r.test(t))) return null;
+  const reply = (steps: Step[], text: Bi[], extra: Partial<Reply> = {}, updates?: P[]): Plan => ({ steps, ...(updates ? { updates } : {}), reply: { text, ...extra } });
+  if (rows) {
+    const what = whatOf(w);
+    if (!what) return reply([], [B("What does the business do? A milk tea shop, a restaurant, a retail store: what each store needs depends on it.", "您的业务是什么？奶茶店、餐厅还是零售店？每家店需要什么取决于此。")]);
+    const plans = planStores(rows, what, [], today), add = /\badd\b|加入|添加/i.test(t);
+    const fresh = plans.filter(p => !stores.some(st => st.address.trim().toLowerCase() === p.row.address.trim().toLowerCase()));
+    const made = add ? toWorkspace(fresh, stores) : null;
+    const fees = (p: (typeof plans)[number]) => p.fees ? B(`${money(p.fees)} in published agency fees${p.varies ? `, ${p.varies} more set by the agency` : ""}`, `公布的机构规费 ${money(p.fees)}${p.varies ? `，另有 ${p.varies} 项由机构核定` : ""}`) : B("fees set by each agency", "规费由各机构核定");
+    const each = plans.slice(0, 6).map(p => B(`${p.row.name}: ${p.forms.length} forms, ${fees(p).en}${p.fileFirst ? `; the first filed by ${fmtDay(p.fileFirst, "en", true)}` : ""}${p.late ? `; ${p.late} already past their file-by day` : ""}.`,
+      `${p.row.name}：${p.forms.length} 份表格，${fees(p).zh}${p.fileFirst ? `；最早须在${fmtDay(p.fileFirst, "zh", true)}前提交` : ""}${p.late ? `；${p.late} 项已过提交日` : ""}。`));
+    return reply([S("searching", `Planning ${plans.length} new store${plans.length === 1 ? "" : "s"} from the registry`, `按登记库规划 ${plans.length} 家新门店`, "plan_stores")],
+      [...each, ...(plans.length > 6 ? [B(`And ${plans.length - 6} more in the plan.`, `另有 ${plans.length - 6} 家在规划中。`)] : []),
+        made ? B(`Added ${made.stores.length} to Stores, with each file-by day in Dates. Nothing is filed until you approve each one.`, `已将 ${made.stores.length} 家加入门店，各提交日已加入日程。每项须经您批准才会提交。`)
+          : B("Nothing is added yet. Say \"add these\" with the addresses and I'll put them in Stores with each file-by day.", "尚未添加。连同地址说“添加这些”，我就把它们加入门店并标好提交日。")],
+      {}, made ? [x => ({ ...x, stores: [...(x.stores ?? []), ...made.stores], deadlines: [...x.deadlines.filter(d => !made.deadlines.some(n => n.id === d.id)), ...made.deadlines] })] : undefined);
+  }
+  if (qs) {
+    const a = answerQuestionnaire(w, qs.slice(0, 120), today);
+    const lines = a.slice(0, 8).map(x => x.state === "withheld" ? B(`${x.n}. ${x.answer?.en ?? "Not answered here: Placetta never gives this out."}`, `${x.n}. ${x.answer?.zh ?? "此处不作答：快哉从不对外提供此信息。"}`)
+      : x.answer ? B(`${x.n}. ${x.answer.en}${x.state === "confirm" ? " (please confirm)" : ""}`, `${x.n}. ${x.answer.zh}${x.state === "confirm" ? "（请确认）" : ""}`)
+      : B(`${x.n}. Needs you: ${x.ask?.en ?? x.q}`, `${x.n}. 需要您：${x.ask?.zh ?? x.q}`));
+    return reply([S("composing", `Answering ${a.length} questions from your records`, `根据记录回答 ${a.length} 个问题`, "answer_questionnaire")], [...lines, ...(a.length > 8 ? [B(`And ${a.length - 8} more.`, `另有 ${a.length - 8} 个。`)] : [])]);
+  }
+  if (email) {
+    if (!stores.length) return reply([], [B("There are no stores to share yet.", "还没有可共享的门店。")]);
+    const id = "ap-hq-" + seq++, n = stores.length;
+    const ap: Approval = { id, kind: "change", change: { op: "share_hq", email: email.toLowerCase() }, action: B("Share", "共享"),
+      title: B(`Share your ${n} store${n === 1 ? "" : "s"} with ${email}`, `与 ${email} 共享您的 ${n} 家门店`),
+      does: [B(`${email} sees each store's stage, licenses current, due soon or overdue, and applications pending`, `${email} 可以看到每家门店的阶段、有效执照、即将到期或逾期事项及办理中的申请`), B("Never your documents, logins, chats or staff", "看不到您的文件、登录信息、对话或员工信息"), B("You can stop sharing any time in Settings", "可随时在设置中停止共享")] };
+    return reply([S("composing", "Getting sharing with headquarters ready", "准备与总部共享", "share_with_headquarters")],
+      [B(`Ready to share with ${email}: each store's stage and its licenses, never your documents, chats or staff. Approve it below; only an owner can.`, `已准备与 ${email} 共享：每家门店的阶段和执照，不含您的文件、对话或员工信息。请在下方批准，仅所有者可批准。`)], { approvals: [id] }, [addApproval(ap)]);
+  }
+  if (one("plan")) return reply([], [B("Paste the addresses, one store per line: its name, the street with city and state, and the opening date if you know it.", "请粘贴地址，每行一家：店名、街道及城市和州，知道的话写上开业日期。")]);
+  if (one("copy")) {
+    if (!stores.length) return reply([], [B("There's no store to copy yet. Add your first store and I'll copy it from there.", "还没有可复制的门店。先添加第一家门店，我再按它复制。")]);
+    const short = (x: { name: Bi }) => x.name.en.split(",")[0].trim(), first = short(stores[0]);
+    return reply([], [stores.length === 1
+      ? B(`Where should ${stores[0].name.en} go? Say it like "open 2 more like ${first} in Dallas and Austin".`, `要把${stores[0].name.zh}开到哪里？比如说“像${stores[0].name.zh.split(/[，,]/)[0]}一样在达拉斯和奥斯汀再开 2 家”。`)
+      : B(`Which store, and where? Say it like "open 2 more like ${first} in Dallas and Austin". Your stores: ${stores.slice(0, 4).map(short).join(" and ")}.`, `复制哪家门店，开到哪里？比如说“像${stores[0].name.zh.split(/[，,]/)[0]}一样在达拉斯和奥斯汀再开 2 家”。`)]);
+  }
+  if (one("answer")) return reply([], [B("Paste the questions, one per line or numbered. I'll answer each from your records and say which need you.", "请粘贴问题，每行一个或编号。我会按您的记录逐条回答，并说明哪些需要您处理。")]);
+  if (one("hq")) return reply([], [B("What's headquarters' email, the one they sign in with?", "总部的邮箱是什么？就是他们登录用的那个。")]);
+  if (!stores.length) return reply([], [B("There are no stores yet. Plan new ones, or add the first.", "还没有门店。先规划新门店，或添加第一家。")]);
+  if (one("check") || one("fix")) {
+    const target = one("fix") ? stores.find(st => t.toLowerCase().includes(st.name.en.toLowerCase()) || t.includes(st.name.zh)) : undefined;
+    if (one("fix") && /^(take care of this|请处理这件事)/i.test(t) && !target) return null;
+    if (!whatOf(w)) return reply([], [B("What does the business do? What each store needs depends on it.", "您的业务是什么？每家店需要什么取决于此。")]);
+    const res = checkWorkspace(w, today, target?.id);
+    if (one("fix")) {
+      const fx = planFixes(w, res);
+      if (!fx.added) return /^(take care of this|请处理这件事)/i.test(t) ? waiting(ctx) : reply([], [B("Every renewal the check found is already in your plan.", "检查发现的续期都已在计划中。")]);
+      const list = (xs: Bi[], lang: "en" | "zh") => lang === "zh" ? xs.map(x => x.zh).join("、") : xs.length < 3 ? xs.map(x => `the ${x.en}`).join(" and ") : `${xs.slice(0, -1).map(x => `the ${x.en}`).join(", ")} and the ${xs[xs.length - 1].en}`;
+      return reply([S("searching", "Checking the store against its city", "按城市要求检查门店", "check_stores"), S("shaping", "Adding the renewals to your plan", "把续期加入计划", "check_stores")],
+        [...(fx.renewals.length ? [B(`Started the renewal of ${list(fx.renewals, "en")}${target ? ` for ${target.name.en}` : ""}: it's in Permits, and nothing is filed until you approve it.`, `已为${target ? target.name.zh : "门店"}开始续期：${list(fx.renewals, "zh")}。已列入许可证，经您批准后才会提交。`)] : []),
+          ...(fx.dates.length ? [B(`Put the renewal date${fx.dates.length === 1 ? "" : "s"} of ${list(fx.dates, "en")} on your calendar${target ? ` for ${target.name.en}` : ""}.`, `已把${list(fx.dates, "zh")}的续期日期加入日程。`)] : [])], {},
+        [x => audit("agent", B("Planned what the store check found", "按门店检查结果安排事项"), same(`${fx.added} item${fx.added === 1 ? "" : "s"}`))(planFixes(x, res).ws)]);
+    }
+    const order: Record<HeldKind, number> = { lapsed: 0, renews_soon: 1, not_on_file: 2, no_date: 3, in_progress: 4, current: 5 };
+    const lines = res.map(r => {
+      if (!r.read) return r.city ? B(`${r.store.name.en}: Placetta's registry has nothing for ${r.city} yet, so I'll look it up on the city's own pages.`, `${r.store.name.zh}：快哉登记库尚无${r.city}的数据，我会查阅该市官网。`)
+        : B(`${r.store.name.en}: its address has no city and state I can read. Give me the full address.`, `${r.store.name.zh}：地址中没有可识别的城市和州，请提供完整地址。`);
+      const bad = r.items.filter(h => h.kind === "lapsed" || h.kind === "renews_soon").sort((a, b) => order[a.kind] - order[b.kind]);
+      const nof = r.items.filter(h => h.kind === "not_on_file").length, cur = r.items.filter(h => h.kind === "current").length;
+      const said = bad.map(h => B(`the ${h.name.en} ${h.kind === "lapsed" ? "expired" : "renews"} ${fmtDay(h.date!, "en", true)}`, `${h.name.zh}${h.kind === "lapsed" ? "已于" : "将于"}${fmtDay(h.date!, "zh", true)}${h.kind === "lapsed" ? "过期" : "续期"}`));
+      return B(`${r.store.name.en}: ${said.length ? said.map(x => x.en).join("; ") + ". " : "nothing expired or due soon. "}${cur} current${nof ? `, ${nof} not on file: tell me if you hold them` : ""}.`,
+        `${r.store.name.zh}：${said.length ? said.map(x => x.zh).join("；") + "。" : "没有过期或即将到期的。"}${cur} 项有效${nof ? `，${nof} 项未存档：如已持有请告诉我` : ""}。`);
+    });
+    const fx = planFixes(w, res), L = fx.renewals.length, D = fx.dates.length;
+    const offer = L && D ? B(`I can start the renewal of the ${L} that expired and put ${D} renewal date${D === 1 ? "" : "s"} on your calendar: say "add the renewals".`, `我可以为已过期的 ${L} 项开始续期，并把 ${D} 个续期日期加入日程：请说“安排续期”。`)
+      : L ? B(`I can start the renewal of the ${L === 1 ? "one" : L} that expired: say "add the renewals".`, `我可以为已过期的 ${L} 项开始续期：请说“安排续期”。`)
+      : D ? B(`I can put ${D} renewal date${D === 1 ? "" : "s"} on your calendar: say "add the renewals".`, `我可以把 ${D} 个续期日期加入日程：请说“安排续期”。`) : null;
+    return reply([S("searching", "Checking every store against what its city requires", "按各城市要求检查每家门店", "check_stores")], [...lines, ...(offer ? [offer] : [])]);
+  }
+  if (one("checks")) {
+    const all = checksFor(w, today), n = tally(all), name = (id: string) => stores.find(st => st.id === id)?.name;
+    const failing = all.filter(c => c.state === "fail").slice(0, 5);
+    return reply([S("searching", "Running every check on the stores", "运行门店的全部检查", "store_checks")],
+      [B(`${n.total} checks: ${n.pass} pass, ${n.warn} warn, ${n.fail} fail.`, `共 ${n.total} 项检查：${n.pass} 项通过，${n.warn} 项警告，${n.fail} 项未通过。`),
+        ...failing.map(c => B(`${name(c.store)?.en ?? c.store}: ${c.title.en}. ${c.why.en}`, `${name(c.store)?.zh ?? c.store}：${c.title.zh}。${c.why.zh}`))]);
+  }
+  if (one("report")) {
+    const r = valueReport(valueInputOf(w, null, []), today);
+    if (r.empty) return reply([], [B("Nothing has been filed or approved yet, so there's nothing to report.", "还没有提交或获批的事项，暂无可汇报的内容。")]);
+    return reply([S("searching", "Adding up what Placetta delivered", "汇总快哉完成的工作", "value_report")],
+      [B(`In all: ${valueHeadline(r.brand).map(x => x.en).join(". ")}.`, `合计：${valueHeadline(r.brand).map(x => x.zh).join("。")}。`),
+        ...r.stores.slice(0, 4).map(st => st.filings || st.renewalsDue || st.approvals.length ? B(`${st.name.en}: ${valueHeadline(st).map(x => x.en).join(". ")}.`, `${st.name.zh}：${valueHeadline(st).map(x => x.zh).join("。")}。`)
+          : B(`${st.name.en}: nothing filed for it yet.`, `${st.name.zh}：尚未为其提交任何申报。`))]);
+  }
+  if (one("share") || one("shareFor")) {
+    const m = STORE_ASK.shareFor.exec(t), want = (m?.[1] ?? m?.[2] ?? "").trim().toLowerCase();
+    const st = want ? stores.find(x => x.name.en.toLowerCase().includes(want) || x.name.zh.includes(want)) : stores.length === 1 ? stores[0] : stores.find(x => t.includes(x.name.en) || t.includes(x.name.zh));
+    const short = (x: { name: Bi }) => x.name.en.split(",")[0].trim();
+    if (!st) return reply([], [B(`Which store: ${stores.slice(0, 4).map(short).join(" or ")}? Say it like "status link for ${short(stores[0])}".`, `哪家门店：${stores.slice(0, 4).map(x => x.name.zh.split(/[，,]/)[0]).join("还是")}？比如说“为${stores[0].name.zh.split(/[，,]/)[0]}准备状态链接”。`)]);
+    const snap = trustSnapshot(w, st.id, today);
+    if (!snap?.rows.length) return reply([], [B(`${st.name.en} has no licenses on record yet, so its page would be empty.`, `${st.name.zh}还没有执照记录，页面会是空的。`)]);
+    const id = "ap-share-" + seq++, days = 90, label = "Landlord or insurer";
+    const ap: Approval = { id, kind: "change", change: { op: "share_status", store: st.id, label, days, show: { ...SHOW_DEFAULT, numbers: false, docs: false } }, action: B("Make the link", "生成链接"),
+      title: B(`Share ${st.name.en}'s license status`, `共享${st.name.zh}的执照状态`),
+      does: [B(`Make a page with ${snap.rows.length} license${snap.rows.length === 1 ? "" : "s"}: each one's name, agency, expiry and how it was verified`, `生成包含 ${snap.rows.length} 项执照的页面：名称、签发机构、有效期和核实方式`), B(`Open for ${days} days, then it stops working`, `${days} 天内有效，之后失效`), B("Show you the link and its QR code to send; you can stop it any time in Store tools", "向您显示链接和二维码；可随时在门店工具中停用")] };
+    return reply([S("composing", `Getting ${st.name.en}'s status link ready`, `准备${st.name.zh}的状态链接`, "share_status_link")],
+      [B(`Ready: a page for ${st.name.en} with its ${snap.rows.length} licenses, each one's agency, expiry and how it was verified, open for ${days} days. License numbers and documents stay off it. Approve it below and you'll get the link and QR code.`,
+        `已准备好：${st.name.zh}的页面，含 ${snap.rows.length} 项执照及签发机构、有效期和核实方式，${days} 天内有效，不显示执照编号和文件。在下方批准后即可获得链接和二维码。`)], { approvals: [id] }, [addApproval(ap)]);
+  }
+  return null;
+}
+
 /** Promise requests, checked before the lookup of a requirement so "our permit was denied" isn't answered as a lookup. */
 /** "Find it for me" (src/StillNeeded.tsx): she looks where it can be found and asks only when a person must give it. */
 function findIt(_ctx: Context, text: string): Plan {
@@ -921,6 +1070,9 @@ function plan(req: Request, ctx: Context): Plan {
   if ("match" in req) return match(req.match.what, req.match.where);
   // the scripted jobs that start with their own words first, then a question about a requirement, then the rest
   const own = SCRIPTS.slice(0, 9).find(s => s.match.test(req.text)) ?? PROMISES.find(s => s.match.test(req.text));
+  // what a tap in Store tools or Where you stand hands her (and the addresses, questions or email it asks for)
+  const tool = (!own || Object.values(STORE_ASK).some(r => r.test(req.text.trim()))) ? storeTool(ctx, req.text) : null;
+  if (tool) return tool;
   if (own) return own.plan(ctx, req.text);
   // a question about this business's own permits, stores and dates: the workspace answers it before the forms library
   return fromWorkspace(ctx, req.text) ?? question(ctx, req.text) ?? SCRIPTS.find(s => s.match.test(req.text))?.plan(ctx, req.text) ?? named(req.text) ?? FALLBACK();

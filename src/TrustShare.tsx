@@ -83,6 +83,10 @@ function PasswordEdit({ link, zh, onDone, set }: { link: tapi.TrustLink; zh: boo
   );
 }
 
+/** A link made by approving Odelia's card (src/App.tsx, share_status): the sheet opens on it, QR code and all, once. */
+let handed: { store: string; url: string; prefix: string } | null = null;
+export const handOver = (m: { store: string; url: string; prefix: string }) => { handed = m; };
+
 export function TrustShare({ onClose, onBack, store: first }: { onClose: () => void; onBack?: () => void; store?: string }) {
   const { ws, lang, b, cloud, say, ask } = useApp();
   const zh = lang === "zh";
@@ -94,7 +98,11 @@ export function TrustShare({ onClose, onBack, store: first }: { onClose: () => v
   const [password, setPassword] = useState("");
   const [links, setLinks] = useState<tapi.TrustLink[] | null>(null);
   const [reqs, setReqs] = useState<tapi.TrustRequest[]>([]);
-  const [made, setMade] = useState<{ url: string; prefix: string } | null>(null);
+  const [made, setMade] = useState<{ url: string; prefix: string } | null>(() => {
+    const m = handed && (!first || handed.store === first) ? { url: handed.url, prefix: handed.prefix } : null;
+    handed = null;
+    return m;
+  });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   // With an account the links live on the server. In the sample they live in this browser and work the same way

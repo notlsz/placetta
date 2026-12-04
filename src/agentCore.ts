@@ -39,7 +39,8 @@ export type Model = {
   /** Takes instructions as a system prompt (the API and the server); the viewer's Claude gets them as the first turn. */
   system: boolean;
   chat(turns: Turn[], o: { tools?: Tool[]; onText?: (text: string) => void; signal: AbortSignal; deep?: boolean; role?: Role; system?: string; onSources?: (s: Source[]) => void; lang?: Lang }): Promise<string>;
-  json<T>(prompt: string, o: { signal: AbortSignal; deep?: boolean; role?: Role; images?: Blob[]; pdfs?: Blob[] }): Promise<T>;
+  /** max: the longest reply, in tokens (3,000 unless asked) */
+  json<T>(prompt: string, o: { signal: AbortSignal; deep?: boolean; role?: Role; images?: Blob[]; pdfs?: Blob[]; max?: number }): Promise<T>;
 };
 export type LiveError = { code: string; message: string };
 /** Codes after which this view can't use Claude at all: fall back to the demo. */
@@ -151,12 +152,14 @@ export function messagesModel(kind: "api" | "server", send: Transport, readOnly:
       const messages: { role: string; content: unknown }[] = [{ role: "user", content }];
       let text = "";
       for (let round = 0; round < 4; round++) {
-        const data = await send({ messages: pairServerTools(messages), max_tokens: 3000 }, o.signal, !!o.deep, o.role);
+        const data = await send({ messages: pairServerTools(messages), max_tokens: Math.min(Math.max(o.max ?? 3000, 256), 8000) }, o.signal, !!o.deep, o.role);
         text += data.content.filter(c => c.type === "text").map(c => c.text).join("");
         if (data.stop_reason !== "pause_turn") break;   // a long research step: let it carry on
         messages.push({ role: "assistant", content: data.content });
       }
-      return parseJson(text);
+      // a reply that isn't clean JSON (words around it, or cut off at the length limit) fails with its text, so a caller
+      // can still take what it can read from it (fill_document's label reading does)
+      try { return parseJson(text); } catch (e) { throw { ...(e && typeof e === "object" ? e : { code: "invalid_json", message: String(e) }), text: text.slice(0, 40_000) }; }
     },
   };
 }

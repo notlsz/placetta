@@ -50,6 +50,7 @@ jobs:
       - run: npm run test:leads
       - run: npm run test:notice
       - run: npm run test:docfill
+      - run: npm run test:records
       # the human check on sign-in: a fresh single-use Turnstile token on every Supabase Auth call, none while it's off
       - run: npm run test:human
       # what talking leaves in the message box (um and uh out, everything else as said) and what voice notes cost
@@ -78,6 +79,9 @@ jobs:
       # every lesson in docs/LESSONS.md that lives in a pure function, as a property on generated inputs, and the
       # invariants proved on their whole domain (docs/LESSONS-TESTS.md); run on UTC, Shanghai and New York clocks
       - run: npm run test:start
+      - run: npm run test:visa-e2e
+      - run: npm run test:banking
+      - run: npm run test:entity-kinds
       - run: npm run test:documents
       - run: npm run test:lessons
       # permissions, budgets, payments and the tool registries over their whole finite domain (scripts/invariants.ts)
