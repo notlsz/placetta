@@ -40,6 +40,11 @@ const LB_LIST_URL = "https://www.general-security.gov.lb/en/posts/38";
    (read 2026-12-04; Macau is on it, so both codes the app uses for it are here). */
 const LB_FREE = ["AD", "AG", "AR", "AM", "AU", "AT", "AZ", "BS", "BB", "BY", "BE", "BZ", "BT", "BR", "BG", "CA", "CL", "CN", "CR", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "GE", "DE", "GB", "GR", "NL", "HK", "HU", "IS", "IQ", "IE", "IT", "JP", "KG", "LV", "LI", "LT", "LU", "MO", "MAC", "MK", "MY", "MT", "MX", "MD", "MC", "ME", "NZ", "NO", "PA", "PY", "PE", "PL", "PT", "RO", "RU", "WS", "SM", "RS", "SG", "SK", "SI", "KR", "ES", "KN", "SE", "CH", "TJ", "TM", "UA", "UY", "US", "UZ", "VE"];
 const MM_VOA = "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/";
+const BS_FREE_URL = "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/";
+/* The Bahamas' visa-exempt lists (Department of Immigration, read 2026-12-04): up to eight months for the first, up to
+   three months for the second (China on it), and Hong Kong's ordinary passports for three months. */
+const BS_8 = ["AG", "BE", "CA", "DK", "GR", "IS", "IT", "LI", "LU", "NO", "SM", "CH", "TR", "GB", "US"];
+const BS_3 = ["AR", "AM", "AU", "AT", "AZ", "BH", "BD", "BB", "BZ", "BJ", "BO", "BW", "BR", "BN", "BG", "CV", "CL", "CN", "CO", "CR", "HR", "CY", "CZ", "DM", "EC", "SV", "EE", "SZ", "FJ", "FI", "FR", "GM", "GE", "DE", "GH", "GD", "GT", "GY", "VA", "HN", "HU", "IE", "IL", "JM", "JP", "KE", "KI", "KR", "XK", "KW", "LV", "LS", "LT", "MW", "MY", "MV", "ML", "MT", "MH", "MU", "MX", "FM", "MD", "MC", "NA", "NR", "NL", "NZ", "NI", "MK", "OM", "PA", "PG", "PY", "PE", "PL", "PT", "QA", "RO", "RU", "RW", "KN", "LC", "VC", "WS", "ST", "SC", "SL", "SG", "SK", "SI", "SB", "ZA", "ES", "LK", "SR", "SE", "TZ", "TO", "TT", "TV", "UG", "AE", "UY", "VU", "VE", "ZM", "ZW", "HK"];
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -398,6 +403,15 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("Business visa on arrival: 70 days.", "商务落地签证：70 天。", "Business Visa 70 Days 50 USD", MM_VOA),
       more("China is on the business list too.", "中国也在商务签证名单内。", "Thailand China Germany Latvia", MM_VOA),
       more("Entry through Yangon, Mandalay or Nay Pyi Taw airport.", "须经仰光、曼德勒或内比都机场入境。", "Yangon International Airport Mandalay International Airport Nay Pyi Taw International Airport", MM_VOA)] }),
+  visit({ id: "bs-visa-free", country: "BS", short: "Visa-free (3 or 8 months)", name: ["Visa-free entry to The Bahamas", "免签入境巴哈马"],
+    who: ["Passport holders of the countries on the Department of Immigration's exempt lists: up to eight months for the US, Canada, the UK and a few others; up to three months for China, Hong Kong and about a hundred more.", "巴哈马移民局免签名单所列国家的护照持有人：美国、加拿大、英国等最长 8 个月；中国、香港等约一百个国家和地区最长 3 个月。"],
+    employer: ["A return or onward ticket is needed at the border; longer stays or work need the matching visa or permit. Macau and Taiwan passports need a visa.", "入境时须持返程或续程机票；更长停留或工作须办理相应签证或许可。澳门和台湾护照须办理签证。"],
+    agency: ["Department of Immigration, The Bahamas", "巴哈马移民局"], url: BS_FREE_URL,
+    only: { nationals: [...BS_8, ...BS_3], text: B("Passport holders of the countries on the Bahamas' visa-exempt lists.", "巴哈马免签名单所列国家和地区的护照持有人。") },
+    proof: { quote: "Holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter The Bahamas for a stay up to three (3) months.", read: BS_FREE_URL },
+    more: [more("China is on the three-month list.", "中国在 3 个月名单内。", "Brunei Darussalam Bulgaria Cabo Verde Chile China Colombia", BS_FREE_URL),
+      more("Hong Kong passports: three months.", "香港护照：3 个月。", "Hong Kong (China): Ordinary passport holders are exempt from a visa for up to 3 months.", BS_FREE_URL),
+      more("Eight months for the US, Canada, the UK and others.", "美国、加拿大、英国等最长 8 个月。", "Holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter The Bahamas for a stay up to eight (8) months.", BS_FREE_URL)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

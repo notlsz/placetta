@@ -21270,5 +21270,45 @@
   "found": true,
   "sha256": "d6f6f46aacd51418",
   "context": "earch visa 28 days 40 usd transit visa 24 hours 20 usd crew visa 28 days 40 usd tourist visa 30 days 50 usd permitted list of countries passport holder from the following countries and ch"
+ },
+ {
+  "id": "visa:bs-visa-free",
+  "read": "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/",
+  "quote": "Holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter The Bahamas for a stay up to three (3) months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca705112c64c3f86",
+  "context": " united kingdom of great britain and northern ireland united states of america. holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter the bahamas for a stay up to three (3) months. argentina armenia australia austria azerbaijan bahrain bangladesh barbados beli"
+ },
+ {
+  "id": "visa:bs-visa-free:more1",
+  "read": "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/",
+  "quote": "Brunei Darussalam Bulgaria Cabo Verde Chile China Colombia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca705112c64c3f86",
+  "context": "ngladesh barbados belize benin bolivia (plurinational state of) botswana brazil brunei darussalam bulgaria cabo verde chile china colombia costa rica croatia cyprus czechia dominica ecuador el salvador estonia eswatini"
+ },
+ {
+  "id": "visa:bs-visa-free:more2",
+  "read": "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/",
+  "quote": "Hong Kong (China): Ordinary passport holders are exempt from a visa for up to 3 months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca705112c64c3f86",
+  "context": "hs' remaining validity. all other ordinary passport holders must obtain a visa. hong kong (china): ordinary passport holders are exempt from a visa for up to 3 months. macao (china): ordinary passport holders must obtain a visa. taiwan (china): or"
+ },
+ {
+  "id": "visa:bs-visa-free:more3",
+  "read": "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/",
+  "quote": "Holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter The Bahamas for a stay up to eight (8) months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca705112c64c3f86",
+  "context": "on of the department of immigration. visa requirements for entry to the bahamas holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter the bahamas for a stay up to eight (8) months. antigua and barbuda belgium canada denmark greece iceland italy liechtenstein l"
  }
 ]
