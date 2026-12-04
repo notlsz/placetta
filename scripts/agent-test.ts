@@ -3489,6 +3489,17 @@ console.log("\n# Research tools paused mid-turn: every call sends each web looku
   eq((fixed[1].content as Block[]).some(b => b.type === "server_tool_use"), false, "an orphaned lookup is dropped");
   const same = [{ role: "user", content: "q" }, { role: "assistant", content: [fetchUse("a"), fetchResult("a")] }];
   ok(pairServerTools(same) === same, "a conversation that's already right is left as it is");
+  // the agent's own tools, the same rule (production, 2026-12-03: a turn cut off at its token limit while writing five
+  // tool calls went back into the conversation with none of them answered, and the model refused every later call)
+  const use = (id: string) => ({ type: "tool_use", id, name: "list_permits", input: {} }), res = (id: string) => ({ type: "tool_result", tool_use_id: id, content: "3 permits" });
+  const cut = pairServerTools([{ role: "user", content: "q" }, { role: "assistant", content: [{ type: "text", text: "Looking." }, use("t1"), use("t2")] }, { role: "user", content: "The checker sent it back." }]);
+  eq((cut[1].content as Block[]).map(b => b.type), ["text"], "tool calls that never ran are dropped from a turn that was cut off");
+  const half = pairServerTools([{ role: "user", content: "q" }, { role: "assistant", content: [use("t1"), use("t2")] }, { role: "user", content: [res("t1")] }, { role: "assistant", content: "ok" }]);
+  eq((half[1].content as Block[]).map(b => b.id), ["t1"], "a call with no result is dropped; the answered one stays");
+  const stray = pairServerTools([{ role: "user", content: "q" }, { role: "assistant", content: "hello" }, { role: "user", content: [res("gone"), { type: "text", text: "next" }] }]);
+  eq((stray[2].content as Block[]).map(b => b.type), ["text"], "a result with no request before it is dropped");
+  const right = [{ role: "user", content: "q" }, { role: "assistant", content: [use("t1")] }, { role: "user", content: [res("t1")] }, { role: "assistant", content: [use("t2")] }];
+  ok(pairServerTools(right) === right, "paired calls, and a last turn still waiting on its tools, are left as they are");
 }
 
 growthTests(ok, eq);

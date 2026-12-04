@@ -56,6 +56,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
+- Stripe, before the first license is sold: there is no active live price with lookup key
+  `placetta_license_on_approval` ($149.00, one time, USD). Until it exists a new license is quoted by the team and
+  nothing is charged (`src/pricing.ts` `SIMPLE_PRICE_ENV`; the billing health check has logged it daily). The store
+  plan ($1,788 a year, $179 a month), the $999 complex license, the $99 renewal and the $49 pack all exist and match.
+- Stripe, the name on a customer's card statement is "JIMMY L" and the account's business name is "Faramir"
+  (faramir.xyz). A customer who sees that next to $1,788 may dispute it. Set the statement descriptor and public
+  business name to Placetta in the Stripe dashboard.
+- Nothing has been filed or paid in production yet: no filing, no worker run and no Stripe event on record. One real
+  store plan checkout, refunded after, proves the webhook; docs/FIRST-REAL-FILING.md proves the worker.
 - Online filing: 34 of the 88 licences in the ten plans go through agency portals. The worker is written and passes
   its nightly dry run; turning it on is docs/FIRST-REAL-FILING.md, steps 1 and 2.
 - Texas SOSPortal: the Secretary of State's new site (2026-12-03) and the portal's entry page both open
@@ -64,6 +73,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-03 (founder: "check and ensure everything works so my sales can start selling"): the buyer's path walked
+  on the live site (home, pricing, sign-in page: 200, no console error, no sideways scroll at 375 and 1280) and in the
+  preview build at 375, 768 and 1280 (sign-up, plan, Home, the EIN approval card with its $149 line, Plans, Start,
+  Billing). Production read, never written: no 5xx from any function in 24 hours, 485 cron runs with 0 failed, Stripe
+  charges and payouts on, the webhook on with the right events. Fixed: Odelia's chat failing after a cut-off turn,
+  the sales playbook's prices, `test:accuracy` (world recall still 93.3%, below) and `test:registry`
+  (docs/LESSONS.md, 2026-12-03). Found and left for the founder (Waiting on the founder): no live Stripe price for
+  the $149 license, the card statement name, no real filing or payment yet. Not done: ten foreign pages reworded
+  since their read (France EORI, Italy IVA and INPS, Spain social security, Netherlands BV and payroll tax, Saudi
+  Balady, building and civil defence, Gothenburg alcohol, Ireland PAYE, Japan's NTA notice): their rows abstain and
+  name the office, which is why world recall is 93.3%. `scripts/qa-walk.mjs` has steps written for screens that have
+  since changed (the More menu, the tour, the plans sheet on Approve); it isn't in CI and needs bringing up to date.
 - 2026-12-03 (founder: "keep checking do each well"): the five places re-walked (all pass), then read row by row
   against the agencies' pages, every drawer opened in a browser (38 sign-ups), and the research job's rules tried on
   real government sites. Six things fixed (docs/LESSONS.md, 2026-12-03, late): Hong Kong's bakery and liquor licences,
