@@ -85,8 +85,10 @@ Fixed: `update_store` takes a country and `move_store` applies it; `set_plan` ke
 
 Open:
 - First words at 13.8 seconds. The first round is tool calls with no text; the instant lane answers only lookups and
-  status questions. A typed "I want an H-1B", "renew my seller's permit" or "register our trademark" still goes to the
-  model, while the same pick on Home (src/start.ts) takes no model call. The typed request should take the same path.
+  status questions. Done the same day for the app's composer: a typed "I want an H-1B" or "renew my seller's permit"
+  takes the pick's path (`typedStart`, src/start.ts), and the form is on screen in about 0.14 seconds in the sample.
+  Still open: the same line sent by WhatsApp, text or email goes through the server run, and a typed trademark request
+  still goes to the model because the mark and the goods have to be confirmed first.
 - Two official sites were refused as "not an official agency site": inpi.fr (France's patent and trademark office) and
   providencia.cl (a Chilean municipality). Each needs its agency's page read and the domain added with that source,
   not from memory.

@@ -1869,3 +1869,21 @@ run from the outside, because the model tries again.
 - A refusal says the one thing to pass, by name ("pass country"), so the next call is right.
 - Read `agent_runs.trace` for refused calls (a span with `ok: false`) before saying where Odelia is slow: the rounds
   spent on refusals are the cheapest ones to remove.
+
+## 2026-12-04: a typed "I want an H-1B" waited 14 seconds for what a tap did at once
+
+**What happened.** The founder: Odelia should finish each task in as few steps and as fast as possible. In production
+the first words of a task arrived at 13.8 seconds (the first model round is tool calls). The day before, three picks
+on Home were made to start a visa, a trademark or a renewal with no model call (src/start.ts). The same request typed
+into the composer still went to the model: the fast path existed and only a tap could reach it.
+
+**Why.** The start was built as a sheet, so it was wired to the buttons that open the sheet, and not to the other way
+people ask for the same thing: by typing it.
+
+**Rules.**
+- A thing Odelia can do without the model is reachable every way a person asks for it: the tap and the typed line.
+  `typedStart` (src/start.ts) takes the typed line; `ask` in src/App.tsx tries it before starting a run.
+- Only the plainest request takes the fast path: one line naming a US work visa by its type, or a renewal of exactly
+  one licence that is due. A question, a condition, a second request or anything the sheet would have asked about goes
+  to Odelia. Speed never rides on a guess: what nobody said is filled as the usual answer and marked to confirm.
+- `npm run test:start` holds both sides: five requests that start, fourteen that must not.
