@@ -369,6 +369,7 @@
 "visa-sc-visitor-permit": {"s":"typed","f":"esign","p":"portal","site":"seychelles.govtas.com","open":true,"src":"https://www.ics.gov.sc/visa-and-travel/visiting-seychelles","chk":"2026-12-04"},
 "visa-ss-evisa": {"s":"typed","f":"esign","p":"portal","site":"evisa.gov.ss","src":"https://evisa.gov.ss/","chk":"2026-12-04"},
 "visa-tr-evisa": {"s":"typed","f":"esign","p":"portal","site":"www.evisa.gov.tr","src":"https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa","chk":"2026-12-04"},
+"visa-tt-evisa": {"s":"typed","f":"esign","p":"portal","site":"nationalsecurity.gov.tt","src":"https://ttconnect.gov.tt/visa-student-permit","chk":"2026-12-04"},
 "visa-tz-visa": {"s":"typed","f":"esign","p":"portal","site":"www.immigration.go.tz","src":"https://www.immigration.go.tz/documents/Visa-guideline.pdf","chk":"2026-12-04"},
 "visa-ug-tourist": {"s":"typed","f":"esign","p":"portal","site":"www.visas.immigration.go.ug","src":"https://www.immigration.go.ug/services/tourist-visa","chk":"2026-12-04"},
 "visa-vn-evisa": {"s":"typed","f":"esign","p":"portal","site":"evisa.xuatnhapcanh.gov.vn","src":"https://evisa.xuatnhapcanh.gov.vn/en_US/web/guest/trang-chu-ttdt","chk":"2026-12-04"},

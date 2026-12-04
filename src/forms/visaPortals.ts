@@ -95,6 +95,8 @@ const ROWS: Row[] = [
     portal: "https://immigration.sig.gov.sb/evisa/account/login", info: "https://immigration.gov.sb/visiting/", plain: ["The Solomon Islands' online visa: a three-month visitor permit.", "所罗门群岛在线签证：三个月访客许可。"] },
   { route: "bi-entry-visa", where: "BI", cur: "BIF", form: "Burundi visa application (online)", title: ["Burundi entry visa application", "布隆迪入境签证申请"], agency: ["Commissariat Général des Migrations, Burundi National Police", "布隆迪国家警察移民总署"],
     portal: "https://migration.gov.bi/Apply/step1/2", info: "https://migration.gov.bi/Services", plain: ["Burundi's online visa: form, payment and a certificate shown at entry.", "布隆迪在线签证：填表、付费，入境时出示证明。"], business: true },
+  { route: "tt-evisa", where: "TT", cur: "TTD", form: "Trinidad and Tobago eVisa", title: ["Trinidad and Tobago eVisa application", "特立尼达和多巴哥电子签证申请"], agency: ["Immigration Division, Ministry of National Security, Trinidad and Tobago", "特立尼达和多巴哥国家安全部移民局"],
+    portal: "https://nationalsecurity.gov.tt/divisions/immigrationdivision/evisa-online/", info: "https://ttconnect.gov.tt/visa-student-permit", plain: ["Trinidad and Tobago's online multiple-entry visa.", "特立尼达和多巴哥在线多次入境签证。"], business: true },
 ];
 
 /** The route a portal form applies for, by route id. */
