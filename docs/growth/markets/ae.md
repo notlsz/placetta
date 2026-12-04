@@ -49,4 +49,10 @@ In: Chinese, Indian, UK and Saudi-bound brands using Dubai as the Gulf hub. Refe
 
 ## Log
 
+- 2026-11-09: weekly growth run (growth/2026-11-09, PR #33). Answer: new UAE companies register for corporate tax on
+  EmaraTax (free); late registration is AED 10,000
+  (https://mof.gov.ae/en/news/aed10000-penalty-for-late-corporate-tax-registration/), waived for the first tax period if
+  the company registers and files within seven months of its end
+  (https://tax.gov.ae/en/media.centre/news/the.federal.tax.authority.emphasizes.the.importance.of.aspx). Learned: no
+  official page opened this run gave the registration deadline for a newly formed company, so the answer doesn't state one.
 - 2026-11-01: file created from the 2026-11 research. Facts marked † are unverified; check before quoting.
