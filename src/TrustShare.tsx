@@ -83,7 +83,7 @@ function PasswordEdit({ link, zh, onDone, set }: { link: tapi.TrustLink; zh: boo
   );
 }
 
-export function TrustShare({ onClose, store: first }: { onClose: () => void; store?: string }) {
+export function TrustShare({ onClose, onBack, store: first }: { onClose: () => void; onBack?: () => void; store?: string }) {
   const { ws, lang, b, cloud, say, ask } = useApp();
   const zh = lang === "zh";
   const stores = ws.stores ?? [];
@@ -140,9 +140,13 @@ export function TrustShare({ onClose, store: first }: { onClose: () => void; sto
   const lasts = (d: number) => (d === 0 ? (zh ? "长期有效" : "No end date") : zh ? `${d} 天` : `${d} days`);
 
   return (
-    <SetSheet title={zh ? "状态页" : "Status pages"} onClose={onClose} className="ts-body"
-      sub={zh ? "房东、加盟总部、保险公司、检查员或贷款方问“执照是否齐全有效”时，发一个链接或贴一个二维码即可。只显示状态与到期日，不公开文件、税号或任何人的姓名，可随时撤销。"
-        : "When a landlord, franchisor, insurer, inspector or lender asks whether your licenses are in order, send a link or put its QR code in the window. It shows status and expiry, never documents, tax IDs or anyone's name, and you can revoke it any time."}>
+    <SetSheet title={zh ? "共享状态链接" : "Share a status link"} onClose={onClose} back={onBack} className="ts-body"
+      foot={stores.length > 0 ? <>
+        {!owner && <small>{zh ? "只有所有者可以共享状态页。" : "Only an owner can share a status page."}</small>}
+        <button type="button" className="pill ink" disabled={!owner || busy || !snap} onClick={create}>{busy ? (zh ? "正在生成" : "Making the link") : (zh ? "生成链接和二维码" : "Make the link and QR code")}</button>
+      </> : undefined}
+      sub={zh ? "给房东、保险公司或贷款方：一个链接或二维码，显示每项执照的状态和到期日。不公开文件、税号或姓名，可随时撤销。"
+        : "For a landlord, insurer or lender: a link or QR code that shows each license's status and expiry. Never documents, tax IDs or names. Revoke it anytime."}>
       {stores.length > 1 && (
         <label className="ts-field">{zh ? "门店" : "Store"}
           <Select value={store} onChange={e => { setStore(e.target.value); setMade(null); }}>{stores.map(s => <option key={s.id} value={s.id}>{b(s.name)}</option>)}</Select>
@@ -170,6 +174,9 @@ export function TrustShare({ onClose, store: first }: { onClose: () => void; sto
             <label className="ts-field">{zh ? "给谁（只有您能看到）" : "Who it's for (only you see this)"}
               <input type="text" maxLength={80} value={label} onChange={e => setLabel(e.target.value)} placeholder={zh ? "例如：房东 Westfield" : "For example: Landlord, Westfield"} />
             </label>
+            {/* everything else has a default most people keep (what it shows, 90 days, no password): one tap away, not in the way */}
+            <details className="ts-more">
+              <summary>{zh ? "选项：显示内容、有效期、密码" : "Options: what it shows, how long, a password"}</summary>
             <Switches show={show} onChange={setShow} />
             <div className="ts-field"><span>{zh ? "有效期" : "Lasts"}</span>
               <div className="ts-days" role="group">{DAYS_CHOICES.map(d => <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}>{lasts(d)}</button>)}</div>
@@ -177,9 +184,8 @@ export function TrustShare({ onClose, store: first }: { onClose: () => void; sto
             <label className="ts-field">{zh ? "密码（选填，告诉对方即可）" : "Password (optional; tell them yourself)"}
               <input type="password" minLength={6} maxLength={72} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder={zh ? "不设密码，任何持有链接的人都能打开" : "Without one, anyone with the link can open it"} />
             </label>
+            </details>
             {err && <p className="tp-err" role="alert">{err}</p>}
-            <div className="ts-acts"><button type="button" className="pill ink sm" disabled={!owner || busy || !snap} onClick={create}>{busy ? (zh ? "正在生成" : "Making the link") : (zh ? "生成链接和二维码" : "Make the link and QR code")}</button>
-              {!owner && <small>{zh ? "只有所有者可以共享状态页。" : "Only an owner can share a status page."}</small>}</div>
             {!cloud && <small>{zh ? "这是示例：链接打开的是示例门店的状态页，您的选择都会生效。登录后，链接显示的就是您自己的门店。" : "This is the sample: the link opens the sample store's page, with every choice you make here. With an account it shows your own store."}</small>}
           </div>
         </section>

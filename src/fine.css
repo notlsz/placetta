@@ -527,3 +527,48 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .nn-undo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 8px 0; font-size: 14px; line-height: 20px; color: var(--ink2); }
 .nn-undo span { min-width: 0; overflow-wrap: anywhere; }
 .nn-undo .lnk { flex: none; font-size: 14px; font-weight: 500; color: var(--blue-ink); }
+
+/* Store tools (src/StoreTools.tsx, Dec 4; the founder: "focus one thing per action ... as few steps as possible").
+   One list, as the tools menus in Claude and ChatGPT are: a plain icon, what the tool does, one line of what you get.
+   Every tool opens in the same sheet: the way back to the list at its top left, its one action at its bottom, always in
+   view however long the sheet is. */
+.st-tools { gap: 6px; }
+.st-tools svg { width: 16px; height: 16px; }
+.sst-h > .sst-t { flex: 1; min-width: 0; }
+.sst-back { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: -4px -2px 0 -14px; border-radius: 8px; color: var(--ink2); }
+.sst-back:hover { background: var(--mist2); color: var(--ink); }
+.sst-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 12px; padding: 14px 24px calc(14px + env(safe-area-inset-bottom, 0px)) 32px; border-top: 1px solid var(--line); background: var(--bg); }
+.sst-foot small { flex: 1 1 200px; margin-right: auto; font-size: 13px; line-height: 1.45; color: var(--ink3); }
+.sst-foot .pill { flex: none; }
+.stl { list-style: none; margin: -10px -14px 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.stl-r { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 14px; border: 0; border-radius: 14px; background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; }
+.stl-r:hover { background: var(--mist); }
+.stl-r:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.stl-ic { flex: none; display: grid; place-items: center; width: 22px; color: var(--ink2); }
+.stl-ic svg { width: 20px; height: 20px; }
+.stl-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.stl-tx b { font-size: 15px; font-weight: 500; line-height: 21px; }
+.stl-tx small { font-size: 13px; line-height: 19px; color: var(--ink3); }
+.stl-r > svg { flex: none; width: 14px; height: 14px; color: var(--ink3); }
+/* the status link: who it's for, then one button; what it shows, how long and a password fold under Options */
+.ts-more > summary { display: inline-flex; align-items: center; min-height: 36px; font-size: 13.5px; color: var(--blue-ink); cursor: pointer; list-style: none; }
+.ts-more > summary::-webkit-details-marker { display: none; }
+.ts-more[open] { display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 640px) {
+  .sst-foot { padding-inline: 18px; }
+  .stl { margin-inline: -10px; }
+}
+/* in the sheet, each tool's fields run the sheet's width: a store to copy is never cut to "Flushing, Mai..." */
+.rep-body .rep-in { grid-template-columns: minmax(0, 1fr); }
+.sc-body .sc-stores > li { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr) 34px; row-gap: 8px; }
+.sc-body .sc-stores > li > .sc-f:first-of-type { grid-column: 2 / 4; }
+.sc-body .sc-stores > li > .sc-num { grid-row: 1; padding-top: 22px; }
+.sc-body .sc-stores > li > .sc-f:nth-of-type(2) { grid-column: 2; }
+.sc-body .sc-stores > li > .sc-f:nth-of-type(3) { grid-column: 3; }
+/* every check as a list, not a stack of tinted cards: the state is a word in its color, the action a link */
+.ts-body .ck-list { gap: 0; }
+.ts-body .ck-list .ck { padding: 12px 0; border-radius: 0; background: none; box-shadow: none; }
+.ts-body .ck-list .ck .ck-tag { color: var(--ink3); }
+.ts-body .ck-list .ck.fail .ck-tag { color: var(--warm); }
+.ts-body .ck-list .ck.warn .ck-tag { color: var(--warm-dot); }
+.ts-body .ck-list .ck .pill.quiet.sm { flex: none; }
