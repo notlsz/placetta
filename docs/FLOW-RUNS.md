@@ -267,3 +267,8 @@ Open:
   a visit route). Main went red at b5f800684 (three new document tools not in test:extreme); fixed in 964e2c0ea, with a
   lesson. Paraguay, Albania, Costa Rica's visa PDF, Kazakhstan's table and El Salvador's list refused this reader or
   are drawn in script.
+- 2026-12-04, morning (visa loop, continued): Timor-Leste, South Sudan, Belize, Cabo Verde, the Solomon Islands, Burundi,
+  Jamaica, Samoa, Trinidad and Tobago, Antigua and Barbuda and Eswatini. Six more portal forms (South Sudan, the
+  Solomon Islands, Burundi, Trinidad and Tobago, Antigua and Barbuda, Eswatini): 27 in all, each notReady until a dry
+  run. 113 countries with at least one route, 108 with a visit route. Botswana's and Namibia's government sites,
+  Sierra Leone's e-visa (script) and Cameroon's (walled) couldn't be read.
