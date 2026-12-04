@@ -82,6 +82,8 @@ const TD_LEGAL = "https://www.evisa.td/legal-notice";
 const TD_FREE = ["BB", "BJ", "BM", "BF", "CM", "CG", "CI", "DM", "GA", "GQ", "CK", "ML", "MR", "FM", "NE", "NG", "CF", "RW", "VC", "SN", "SR", "TG"];
 const MD_VISA = "https://mfa.gov.md/ro/content/regimul-de-vize";
 const MD_EVISA = "https://www.evisa.gov.md/";
+/** "Lista străinilor care au obligația deținerii unei vize": the nationalities Moldova's own list says need a visa (read 2026-12-04). */
+const MD_VISA_LIST = ["AF", "DZ", "AO", "BH", "BD", "BZ", "BJ", "BT", "BO", "BW", "BF", "MM", "BI", "KH", "CM", "CV", "CF", "TD", "CN", "CG", "CU", "CI", "CD", "DJ", "DO", "EC", "EG", "GQ", "ER", "ET", "FJ", "GA", "GM", "GH", "GN", "GW", "GY", "HT", "IN", "ID", "IR", "IQ", "JM", "JO", "KE", "KW", "LA", "LB", "LS", "LR", "LY", "MG", "MW", "MV", "ML", "MR", "MN", "MA", "MZ", "NA", "NR", "NP", "NE", "NG", "KP", "OM", "PK", "PG", "PH", "RW", "ST", "SA", "SN", "SL", "SO", "ZA", "LK", "SD", "SS", "SR", "SZ", "SY", "TZ", "TH", "KM", "TG", "TN", "TM", "UG", "VN", "YE", "ZM", "ZW", "PS"];
 const BF_SHORT = "https://www.visaburkina.bf/les-visas-dentree-au-burkina-faso-le-visa-court-sejour/";
 const BF_CONTACT = "https://www.visaburkina.bf/contacts/";
 const BT_VISA = "https://www.bhutan.travel/visa";
@@ -221,6 +223,7 @@ export const WORLD_VISAS: VisaRoute[] = [
   visit({ id: "tr-evisa", country: "TR", short: "e-Visa", name: ["Türkiye e-Visa", "土耳其电子签证"],
     who: ["A visitor whose passport needs a visa, travelling for tourism or commerce.", "所持护照需要签证、以旅游或商务为目的的访客。"],
     employer: ["Only for tourism or commerce; work and study visas come from Turkish embassies and consulates.", "仅限旅游或商务；工作和学习签证须向土耳其使领馆申请。"],
+    notFor: ["CN"],   // Chinese ordinary passports are visa-free since 2 January 2026 (tr-cn-visa-free)
     agency: ["Ministry of Foreign Affairs of the Republic of Türkiye", "土耳其外交部"], url: TR_VISA,
     proof: { quote: "Please note that e-visa is only valid when the purpose of travel is tourism or commerce.", read: TR_VISA } }),
   visit({ id: "kh-evisa", country: "KH", short: "e-Visa (T or E)", name: ["Cambodia e-Visa, tourist (T) or ordinary/business (E)", "柬埔寨电子签证（旅游 T 类或普通/商务 E 类）"],
@@ -641,6 +644,7 @@ export const WORLD_VISAS: VisaRoute[] = [
   visit({ id: "td-evisa", country: "TD", short: "e-Visa (the only way to get a Chad visa)", name: ["Chad e-Visa", "乍得电子签证"],
     who: ["Every foreigner not exempt from Chad's visa; since May 2026 every visa is applied for on this platform.", "所有不免签的外国人；自 2026 年 5 月起，所有签证均须通过该平台申请。"],
     employer: ["Applied for online at least seven days before entry (no more than 90); the fee is not refundable, and a yellow fever certificate is checked on arrival. Visas issued outside the platform after 21 May 2026 are invalid.", "须在入境前至少 7 天（不超过 90 天）在线申请；费用不予退还，入境时查验黄热病疫苗证明。2026 年 5 月 21 日后在平台外签发的签证无效。"],
+    notFor: [...TD_FREE],   // the 22 nationalities on Chad's own exempt list (td-visa-free) need none
     agency: ["Directorate of Emigration and Immigration, Chad", "乍得移民局"], url: TD_EVISA,
     proof: { quote: "Ce site permet à tout étranger non exempté de visa et désireux de visiter la République du Tchad de soumettre sa demande d’e-Visa en ligne.", read: TD_EVISA },
     more: [more("Every visa application is now online only.", "所有签证申请现仅限在线办理。", "toutes les demandes de visa se font désormais exclusivement en ligne via plateforme officielle evisa.td", TD_RATES),
@@ -658,8 +662,11 @@ export const WORLD_VISAS: VisaRoute[] = [
     who: ["Nationals of the countries on Moldova's visa list, China among them, who don't hold one of the visas or residence permits that exempt them.", "摩尔多瓦签证名单所列国家（含中国）的公民，且未持有可免签的签证或居留许可。"],
     employer: ["Applied for online with the Ministry of Foreign Affairs; some nationalities also need an invitation from the General Inspectorate for Migration.", "通过外交部在线申请；部分国家的公民还需移民总局签发的邀请函。"],
     agency: ["Ministry of Foreign Affairs of the Republic of Moldova", "摩尔多瓦外交部"], url: MD_EVISA,
+    // only the passports on Moldova's own visa list: an American, a Briton or a German is on its visa-free list instead
+    only: { nationals: [...MD_VISA_LIST], text: B("Only the nationalities on Moldova's visa list; Americans, Europeans and others on its visa-free list don't need one.", "仅限摩尔多瓦签证名单所列国籍；美国、欧洲等免签名单所列国籍无需签证。") },
     proof: { quote: "Republica Populară Chineză2", read: MD_VISA },
-    more: [more("The e-Visa portal is the foreign ministry's own.", "电子签证门户由外交部运营。", "MINISTERUL AFACERILOR EXTERNE AL REPUBLICII MOLDOVA", MD_EVISA)] }),
+    more: [more("Moldova's own list of the nationalities that need a visa.", "摩尔多瓦官方的需签证国籍名单。", "Lista străinilor care au obligația deținerii unei vize la intrarea, ieșirea și tranzitarea teritoriului Republicii Moldova", MD_VISA),
+      more("The e-Visa portal is the foreign ministry's own.", "电子签证门户由外交部运营。", "MINISTERUL AFACERILOR EXTERNE AL REPUBLICII MOLDOVA", MD_EVISA)] }),
   visit({ id: "md-cn-with-schengen", cn: true, country: "MD", short: "Visa-free with a Schengen, UK, US or Canada visa", name: ["Moldova visa-free with an EU, Schengen, UK, US or Canada visa", "持欧盟、申根、英国、美国或加拿大签证免签入境摩尔多瓦"],
     who: ["Chinese citizens holding a valid visa (not a transit visa) or residence permit from an EU or Schengen state, the UK, the US or Canada.", "持有欧盟或申根国家、英国、美国或加拿大有效签证（过境签证除外）或居留许可的中国公民。"],
     employer: ["Visa-free while that visa or permit stays valid; otherwise the e-Visa.", "在该签证或许可有效期内免签；否则须办理电子签证。"],

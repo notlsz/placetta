@@ -2152,6 +2152,8 @@ The build packs a .ts table only when every value is plain and appears once.
 
 **Rules.**
 - A data table in .ts gives each row its own values (`structuredClone` a shared constant), so the build can pack it.
+  Since Dec 4 a shared leaf (a text pair, a list of words, an object of plain values) is packed as equal copies; a
+  shared object holding other objects (`PORTAL_FIELDS`, a list of fields) still keeps the table as code.
 - A table that grows run after run is checked with `npm run build:agent`: its last line names the files packed.
 
 ## 2026-12-04: site updates stopped for a day: 68 pushes against an account's limit of 100
@@ -2224,3 +2226,26 @@ into the server and the test separately, and what the screen asks a person that 
   both read, and the test counts the memory tools and room for a connected app's against it.
 - A tool that does what a screen does reads from the workspace what the screen asks the person, and asks the person
   only for what the workspace can't say (the addresses of stores not opened, who a link is for).
+
+## 2026-12-04: an end-to-end run of every visa country found four ways a person was failed that every unit test missed
+
+**What happened.** The founder asked for each visa route to be tested end to end. Asking every country, as twelve
+passports, in English and Chinese, then picking each route (`npm run test:visa-e2e`, 46,000 checks) found:
+- "Get a visa" on Home kept its country list for work only (a memo missing the purpose), so 65 countries with a
+  travel route, most of those added overnight, could not be picked.
+- "I'm a Chinese citizen. Do I need a visa for Japan?" is two sentences, so the instant lane sent it to the model.
+  "我是尼日利亚公民" named no nationality: only 16 countries were understood in Chinese. "A Hong Kong permanent
+  resident" was read as a question about permanent residence.
+- "Georgia" alone gave only the US state.
+- Read live, six portals had a CAPTCHA or bot check not on record, Trinidad and Tobago's portal had moved hosts, and
+  Antigua's government address forwards to a host no government page names.
+
+**Why.** Each part had its own tests, on the inputs its writer thought of. No test asked the way people ask, for every
+country, then followed the answer to the application, and the portals were read once, the day they were added.
+
+**Rules.**
+- A country added to the visa library is asked about, as every passport on the panel, in both languages, and each of
+  its routes is picked from chat and from Home, in `npm run test:visa-e2e`, which CI runs.
+- A list a sheet offers comes from a pure function the test calls, never an inline memo.
+- Every portal's start page is read live nightly (`scripts/visa-live.mjs` in quality.yml); a moved host or a CAPTCHA
+  not on record fails it. One that refuses a plain reader is read in a browser and written in its log.

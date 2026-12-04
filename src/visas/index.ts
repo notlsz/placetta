@@ -74,6 +74,9 @@ export function nationalityIn(text: string): { code?: string; rest: string } {
   const res = /\b([A-Z][A-Za-z .'-]{2,30}?)\s+(?:permanent\s+)?(?:residents?|citizens?|nationals?|passport(?:\s+holders?)?)\b/.exec(text);
   if (res) { const code = countryOf(res[1]); if (code) return { code, rest: text.replace(res[0], " ") }; }
   for (const [re, code] of DEMONYMS) if (re.test(text)) return { code, rest: text.replace(re, " ") };
+  // any country in Chinese: "我是尼日利亚公民", "持肯尼亚护照", "巴西籍员工"
+  const zh = /(?:我(?:们)?是|身为|作为|持有?)?([\u4e00-\u9fff]{2,10}?)(?:公民|国籍|籍|护照(?:持有人)?)/.exec(text);
+  if (zh) { const code = countryOf(zh[1]); if (code) return { code, rest: text.replace(zh[0], " ") }; }
   const m = /\b(?:from|citizens? of|nationals? of|passport from)\s+([A-Za-z][A-Za-z .'-]{2,30}?)(?=\s+(?:to|who|and|for|in|at|working|work)\b|[,.?!]|$)/i.exec(text) ?? /来自([一-鿿]{2,6}?)(?:的|，|,|$)/.exec(text);
   if (m) { const code = countryOf(m[1]); if (code) return { code, rest: text.replace(m[0], " ") }; }
   return { rest: text };
@@ -174,6 +177,16 @@ export type VisaAnswer = { country: string; from?: string; purpose: Purpose; cov
 /** Odelia's answer to a work visa question, from the library alone. home: where the business is, used when the
  *  question names no country. covered false: the country has no verified route, and the text says so. */
 export function visaAnswer(q: string, o: { home?: string; today?: string } = {}): VisaAnswer | null {
+  // "Georgia" alone is both a country and a US state (2026-12-04, the end-to-end test): answer both, the US state first
+  // (these customers' own country, src/visas/countries.ts), unless the question says which (Atlanta, the US, Tbilisi, 格鲁吉亚)
+  if (/\bgeorgia\b/i.test(q) && !/\b(atlanta|savannah|augusta|u\.?s\.?a?\.?|united states|america|state of georgia|tbilisi|batumi|caucasus|(country|republic) of georgia)\b|美国|佐治亚|格鲁吉亚|,\s*GA\b/i.test(q)) {
+    const ge = visaAnswer(q.replace(/\bgeorgia\b/gi, "Georgia (the country) Tbilisi"), o), us = visaAnswer(q.replace(/\bgeorgia\b/gi, "Atlanta, GA"), o);
+    if (ge && us) {
+      const head = (a: VisaAnswer, en: string, zh: string) => B(`${en}\n\n${a.text.en}`, `${zh}\n\n${a.text.zh}`);
+      const g = head(ge, "If you mean Georgia the country:", "如果您指的是格鲁吉亚（国家）："), u = head(us, "If you mean the US state of Georgia:", "如果您指的是美国佐治亚州：");
+      return { ...ge, text: B(`${u.en}\n\n${g.en}`, `${u.zh}\n\n${g.zh}`), texts: [u, g], sources: [...us.sources, ...ge.sources], routes: [...us.routes, ...ge.routes], covered: ge.covered || us.covered };
+    }
+  }
   const today = o.today ?? new Date().toISOString().slice(0, 10);
   const nat = nationalityIn(q);
   const to = countryOf(nat.rest) ?? (o.home ? countryOf(o.home) : undefined);

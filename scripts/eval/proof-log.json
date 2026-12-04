@@ -22182,16 +22182,6 @@
   "context": "republica camerun republica capul verde2 republica centrafricană republica ciad republica populară chineză2 republica cong republica cuba2 republica coasta de fildeș republica democrată c"
  },
  {
-  "id": "visa:md-evisa:more1",
-  "read": "https://www.evisa.gov.md/",
-  "quote": "MINISTERUL AFACERILOR EXTERNE AL REPUBLICII MOLDOVA",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "5803ed353f351657",
-  "context": "home ministerul afacerilor externe al republicii moldova start am nevoie de viza? aplica acum continua aplicarea verifica status verific"
- },
- {
   "id": "visa:md-cn-with-schengen",
   "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
   "quote": "2 Cu excepția titularilor de permis de ședere sau de viză valabilă (exceptând viza de tranzit), eliberate de unul dintre statele membre ale Uniunii Europene sau de unul dintre statele părți ale Acordului Schengen, de Regatul Unit al Marii Britanii și Irlandei de Nord, Statele Unite ale Americii, Canada, care pot călători în Republica Moldova pe perioada valabilității acestora.",
@@ -22560,5 +22550,15 @@
   "found": true,
   "sha256": "ca80b9c05a4ffd3b",
   "context": "mation contact us visitors visitors visa requirements for grenada / 前往格林纳达的签证要求 visa requirements for travel to grenada are determined by your country of citizenship, not by your country of residence. 前往格林纳达的签证要求取决于您的 国籍国 ，而非居住国。 for chinese citizens and permanent residents / 适用于"
+ },
+ {
+  "id": "visa:md-evisa:more1",
+  "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
+  "quote": "Lista străinilor care au obligația deținerii unei vize la intrarea, ieșirea și tranzitarea teritoriului Republicii Moldova",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b8c0bb960241695a",
+  "context": "or pentru cetățenii străini legislație traficul de fiinţe umane regimul de vize lista străinilor care au obligația deținerii unei vize la intrarea, ieșirea și tranzitarea teritoriului republicii moldova 1. resortisanţii statelor: republica islamică afganistan republica algeriană de"
  }
 ]
