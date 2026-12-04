@@ -40,7 +40,9 @@ export const tlsDial: Dial = async (host, port) => {
 };
 
 const enc = new TextEncoder();
-const latin = new TextDecoder("latin1");
+// bytes to a string one for one. Not TextDecoder("latin1"): the web's "latin1" is windows-1252, which turns bytes
+// 0x80-0x9f into other characters (0x89 becomes U+2030), so an 8-bit UTF-8 header or a binary part came back changed.
+const latin = { decode: (b: Uint8Array): string => { let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return s; } };
 
 /** Lines and literals over a wire, every read under a deadline. */
 export class Conn {
@@ -457,10 +459,10 @@ function snippetOf(bytes: Uint8Array, h: Map<string, string>): string {
   return t.replace(/\s+/g, " ").trim().slice(0, 280);
 }
 
-export type Parsed = { headers: Map<string, string>; text: string; html: string | null; attachments: { name: string; size: number; mime: string }[] };
+export type Parsed = { headers: Map<string, string>; text: string; html: string | null; attachments: { name: string; size: number; mime: string; bytes?: Uint8Array }[] };
 
 /** A whole message (or, with a content type, just its body): the first plain text, else the first HTML, and the files. */
-export function parseMessage(bytes: Uint8Array, bodyType?: string): Parsed {
+export function parseMessage(bytes: Uint8Array, bodyType?: string, o: { keepFiles?: boolean } = {}): Parsed {
   const s = latin.decode(bytes);
   let headers = new Map<string, string>(), body = s;
   if (!bodyType) {
@@ -490,7 +492,9 @@ export function parseMessage(bytes: Uint8Array, bodyType?: string): Parsed {
       return;
     }
     if (name || /attachment/i.test(disp)) {
-      out.attachments.push({ name: decodeWords(name ?? "attachment"), size: Math.floor((part.length * (/base64/i.test(cte) ? 3 : 4)) / 4), mime: type });
+      // the file's own bytes only when asked (the inbox sweep saves them; a search only lists them)
+      const file = o.keepFiles ? (/base64/i.test(cte) ? b64Decode(part) : /quoted-printable/i.test(cte) ? qpDecode(part) : bytesOf(part)) : undefined;
+      out.attachments.push({ name: decodeWords(name ?? "attachment"), size: file ? file.length : Math.floor((part.length * (/base64/i.test(cte) ? 3 : 4)) / 4), mime: type, ...(file ? { bytes: file } : {}) });
       return;
     }
     if (type === "text/plain" && plain === null) plain = bodyText(bytesOf(part), cte, param(ct, "charset"));

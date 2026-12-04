@@ -131,15 +131,20 @@ export async function numberedCopy(bytes: Uint8Array, ids: string[]): Promise<{ 
   for (const id of ids) {
     const x = fields.find(b => b.name === id);
     if (!x || x.page < 0) continue;
-    const n = numbered.length + 1, label = String(n);
+    // the tag is B and a number, inside the box and level with its middle: a bare number at a box's top left sat where a
+    // form prints its own line numbers, and the production model read box 2 as line 2 (Dec 4, the probe on an SS-4)
+    const n = numbered.length + 1, label = `B${n}`;
     for (const { w, page } of x.widgets) {
       if (page < 0) continue;
       const r = w.getRectangle(), p = pages[page];
       // the outline is faint: a box's own label is often printed inside its top edge, and a solid line would strike it out
       p.drawRectangle({ x: r.x, y: r.y, width: r.width, height: r.height, borderColor: red, borderWidth: 0.6, borderOpacity: 0.4 });
-      const size = Math.max(5, Math.min(8, r.height * 0.8)), tw = font.widthOfTextAtSize(label, size);
-      p.drawRectangle({ x: r.x + 0.5, y: r.y + r.height - size - 1, width: tw + 2, height: size + 0.5, color: white });
-      p.drawText(label, { x: r.x + 1.5, y: r.y + r.height - size - 0.25, size, font, color: red });
+      // a check box is too small to hold its tag, and its own words sit beside it, left or right: its tag goes above it
+      const small = r.width < 24;
+      const size = small ? 5 : Math.max(5, Math.min(7.5, r.height * 0.7)), tw = font.widthOfTextAtSize(label, size);
+      const tx = small ? r.x + r.width / 2 - (tw + 3) / 2 : r.x + 1, ty = small ? r.y + r.height + 0.5 : r.y + (r.height - size) / 2 - 1;
+      p.drawRectangle({ x: tx, y: ty, width: tw + 3, height: size + 2, color: white, borderColor: red, borderWidth: 0.5 });
+      p.drawText(label, { x: tx + 1.5, y: ty + 1.6, size, font, color: red });
     }
     numbered.push({ n, where: id, page: x.page + 1 });
   }
@@ -148,12 +153,99 @@ export async function numberedCopy(bytes: Uint8Array, ids: string[]): Promise<{ 
   return { bytes: await doc.save({ updateFieldAppearances: false }), numbered };
 }
 
+/* ------------------------------------------------------------------ a PDF with no boxes: writing on the page
+
+   A print-to-PDF form or a scan has nowhere to type, so the places to write are found on the page itself (Dec 4, the
+   founder: "make each possible"). As Claude's PDF skill does for a form without fields, a model looks at the pages and
+   says where each blank is; here it reads the spot off a grid drawn over a copy (gridCopy), in points from the page's
+   top-left corner. Each value is then written at its spot in the page's own coordinates (writeOnPage), and the filled
+   copy goes back to the model once to check every value sits on its blank (src/live.ts). A spot travels as an id:
+   "@2:72,180,240" is page 2, x 72, y 180 from the top, 240 wide; ",x" at the end marks a check box (x and y its
+   middle). */
+
+export type PageSpot = { page: number; x: number; y: number; w: number; check?: boolean };
+export const spotId = (s: PageSpot) => `@${s.page}:${Math.round(s.x)},${Math.round(s.y)},${Math.max(1, Math.round(s.w))}${s.check ? ",x" : ""}`;
+export function parseSpot(id: string): PageSpot | null {
+  const m = /^@(\d{1,4}):(\d{1,5}),(\d{1,5}),(\d{1,5})(,x)?$/.exec(id.trim());
+  return m ? { page: +m[1], x: +m[2], y: +m[3], w: +m[4], ...(m[5] ? { check: true } : {}) } : null;
+}
+
+/** A copy for reading only: a grid over every page, light lines every 18 points and darker ones every 72, numbered every
+ *  36 points from the top-left corner along all four edges and across the middle, so a spot can be read off it. A page
+ *  turned sideways (Rotate) is left without a grid and named, since its numbers would run the wrong way. */
+export async function gridCopy(bytes: Uint8Array): Promise<{ bytes: Uint8Array; turned: number[]; pages: number }> {
+  const lib = await import("pdf-lib");
+  const doc = await lib.PDFDocument.load(bytes, { ignoreEncryption: true });
+  if (doc.isEncrypted) throw new Error("locked");
+  const font = await doc.embedFont(lib.StandardFonts.Helvetica);
+  const minor = lib.rgb(0.55, 0.75, 0.95), major = lib.rgb(0.2, 0.45, 0.85), white = lib.rgb(1, 1, 1);
+  const turned: number[] = [];
+  doc.getPages().forEach((p, k) => {
+    if (p.getRotation().angle % 360) { turned.push(k + 1); return; }
+    const mb = p.getMediaBox(), top = mb.y + mb.height;
+    for (let x = 0; x <= mb.width; x += 18) p.drawLine({ start: { x: mb.x + x, y: mb.y }, end: { x: mb.x + x, y: top }, thickness: x % 72 ? 0.2 : 0.4, color: x % 72 ? minor : major, opacity: x % 72 ? 0.5 : 0.6 });
+    for (let y = 0; y <= mb.height; y += 18) p.drawLine({ start: { x: mb.x, y: top - y }, end: { x: mb.x + mb.width, y: top - y }, thickness: y % 72 ? 0.2 : 0.4, color: y % 72 ? minor : major, opacity: y % 72 ? 0.5 : 0.6 });
+    const tag = (t: string, x: number, y: number) => {
+      const w = font.widthOfTextAtSize(t, 5.5);
+      p.drawRectangle({ x: x - 0.5, y: y - 1.2, width: w + 1, height: 6.6, color: white, opacity: 0.85 });
+      p.drawText(t, { x, y, size: 5.5, font, color: major });
+    };
+    // x along the top, the bottom and across the middle; y down the left, the right and two lines inside
+    for (let x = 36; x < mb.width - 8; x += 36) for (const y of [top - 7, mb.y + 2, top - Math.round(mb.height / 2 / 36) * 36 - 7]) tag(String(x), mb.x + x - font.widthOfTextAtSize(String(x), 5.5) / 2, y);
+    for (let y = 36; y < mb.height - 8; y += 36) for (const x of [mb.x + 1, mb.x + mb.width - 12, mb.x + 216 + 1, mb.x + 432 + 1]) if (x < mb.x + mb.width - 8) tag(String(y), x, top - y - 2);
+  });
+  return { bytes: await doc.save(), turned, pages: doc.getPageCount() };
+}
+
+/** Each value written at its spot, in the page's own coordinates: on the line, 2 points above it, at 10 points and smaller
+ *  to fit the space (down to 6); a check box gets an X at its middle. What doesn't fit, or has letters the font lacks,
+ *  comes back with why. */
+async function writeOnPage(doc: import("pdf-lib").PDFDocument, lib: typeof import("pdf-lib"), items: { f: FillIn; s: PageSpot }[]): Promise<{ filled: FillOut["filled"]; missing: FillOut["missing"] }> {
+  const filled: FillOut["filled"] = [], missing: FillOut["missing"] = [];
+  if (!items.length) return { filled, missing };
+  const font = await doc.embedFont(lib.StandardFonts.Helvetica), pages = doc.getPages(), ink = lib.rgb(0, 0, 0);
+  for (const { f, s } of items) {
+    const p = pages[s.page - 1];
+    if (!p) { missing.push({ label: f.label, why: `the form has no page ${s.page}` }); continue; }
+    if (p.getRotation().angle % 360) { missing.push({ label: f.label, why: "it is on a page turned sideways; type it by hand" }); continue; }
+    const mb = p.getMediaBox();
+    if (s.x < 0 || s.x > mb.width || s.y < 0 || s.y > mb.height) { missing.push({ label: f.label, why: "that spot is off the page" }); continue; }
+    const x = mb.x + s.x, base = mb.y + mb.height - s.y;
+    const value = f.value.replace(/\s+/g, " ").trim();
+    try {
+      if (s.check) {
+        if (NO.test(value) || !value) { filled.push({ label: f.label, where: spotId(s) }); continue; }   // a no leaves the box empty
+        if (!YES.test(value)) { missing.push({ label: f.label, why: `a check box takes yes or no, not "${f.value}"` }); continue; }
+        const w = font.widthOfTextAtSize("X", 9);
+        p.drawText("X", { x: x - w / 2, y: base - 3.2, size: 9, font, color: ink });
+      } else {
+        if (!value) { filled.push({ label: f.label, where: spotId(s) }); continue; }
+        font.encodeText(value);   // throws for letters Helvetica lacks (Chinese, for one)
+        let size = 10;
+        while (size > 6 && font.widthOfTextAtSize(value, size) > s.w - 2) size -= 0.5;
+        if (font.widthOfTextAtSize(value, size) > s.w - 2) { missing.push({ label: f.label, why: `it doesn't fit the space on the page (${Math.round(s.w)} points wide); shorten it or write it by hand` }); continue; }
+        p.drawText(value, { x: x + 1, y: base + 2, size, font, color: ink });
+      }
+      filled.push({ label: f.label, where: spotId(s) });
+    } catch (e) {
+      missing.push({ label: f.label, why: /encode|WinAnsi|cannot/i.test(String((e as Error).message)) ? "the page's font has no letters for this value; type it by hand" : `it couldn't be written: ${String((e as Error).message).slice(0, 80)}` });
+    }
+  }
+  return { filled, missing };
+}
+
 async function fillPdf(bytes: Uint8Array, fields: FillIn[]): Promise<FillOut> {
   const { lib, doc, form, fields: boxes, locked } = await pdfForm(bytes);
   const filled: FillOut["filled"] = [], missing: FillOut["missing"] = [];
   if (locked || !form) return { bytes, mime: MIME.pdf, filled, missing: fields.map(f => ({ label: f.label, why: LOCKED_WHY })) };
+  // a spot on the page ("@2:72,180,240") is written there; everything else goes to the form's own boxes
+  const onPage = fields.map(f => ({ f, s: f.box ? parseSpot(f.box) : null })).filter((x): x is { f: FillIn; s: PageSpot } => !!x.s);
+  const page = await writeOnPage(doc, lib, onPage);
+  filled.push(...page.filled); missing.push(...page.missing);
+  fields = fields.filter(f => !onPage.some(x => x.f === f));
   if (!boxes.length) {
-    return { bytes, mime: MIME.pdf, filled, missing: fields.map(f => ({ label: f.label, why: "this PDF has no boxes to type into (a scan or a flat print); fill it by hand or have Odelia draft it as a Word file" })) };
+    missing.push(...fields.map(f => ({ label: f.label, why: "this PDF has no boxes to type into: list it again to find where to write on the page, and give each value its spot" })));
+    return { bytes: filled.length ? await doc.save() : bytes, mime: MIME.pdf, filled, missing };
   }
   const font = await doc.embedFont(lib.StandardFonts.Helvetica);
   for (const f of fields) {

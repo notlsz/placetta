@@ -22182,16 +22182,6 @@
   "context": "republica camerun republica capul verde2 republica centrafricană republica ciad republica populară chineză2 republica cong republica cuba2 republica coasta de fildeș republica democrată c"
  },
  {
-  "id": "visa:md-evisa:more1",
-  "read": "https://www.evisa.gov.md/",
-  "quote": "MINISTERUL AFACERILOR EXTERNE AL REPUBLICII MOLDOVA",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "5803ed353f351657",
-  "context": "home ministerul afacerilor externe al republicii moldova start am nevoie de viza? aplica acum continua aplicarea verifica status verific"
- },
- {
   "id": "visa:md-cn-with-schengen",
   "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
   "quote": "2 Cu excepția titularilor de permis de ședere sau de viză valabilă (exceptând viza de tranzit), eliberate de unul dintre statele membre ale Uniunii Europene sau de unul dintre statele părți ale Acordului Schengen, de Regatul Unit al Marii Britanii și Irlandei de Nord, Statele Unite ale Americii, Canada, care pot călători în Republica Moldova pe perioada valabilității acestora.",
@@ -22280,5 +22270,965 @@
   "found": true,
   "sha256": "9d9ba0b720770326",
   "context": "itant un traitement diligent (moins de 48h) de leur dossier de demande de visa. visa tourisme 66 000 66 000 ont droit à ce type de visa: toute personne venant au bfa dans le cadre d'un fe"
+ },
+ {
+  "id": "visa:bt-visa",
+  "read": "https://www.bhutan.travel/visa",
+  "quote": "All visitors require a visa before travelling to Bhutan (except those from India, Bangladesh and the Maldives, for whom the relevant processes and fees are outlined separately below).",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67a7e5ed0dcafd82",
+  "context": "simple and straightforward – and brings your journey to bhutan one step closer. all visitors require a visa before travelling to bhutan (except those from india, bangladesh and the maldives, for whom the relevant processes and fees are outlined separately below). as part of the visa application process, you will be required to pay the sustai"
+ },
+ {
+  "id": "visa:bt-visa:more1",
+  "read": "https://www.bhutan.travel/visa",
+  "quote": "you will be required to pay the Sustainable Development Fee (SDF) of US$100 per day (per adult; concessionary rates apply for children)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67a7e5ed0dcafd82",
+  "context": "d fees are outlined separately below). as part of the visa application process, you will be required to pay the sustainable development fee (sdf) of us$100 per day (per adult; concessionary rates apply for children). more information about the sdf can be found here. a non-refundable, one-off vi"
+ },
+ {
+  "id": "visa:bt-visa:more2",
+  "read": "https://www.bhutan.travel/visa",
+  "quote": "Once submitted, it will be reviewed within five working days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67a7e5ed0dcafd82",
+  "context": "an save your application at any time and return to complete it at a later date. once submitted, it will be reviewed within five working days. if you have any questions, please contact our host team or a certified tour ope"
+ },
+ {
+  "id": "visa:bt-visa:more3",
+  "read": "https://www.bhutan.travel/privacy",
+  "quote": "The Department of Tourism takes personal information security seriously",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d344179b2dd798a2",
+  "context": "ser research if you registered to participate. security of personal information the department of tourism takes personal information security seriously and has adopted a variety of electronic safeguards, including the use of firewa"
+ },
+ {
+  "id": "visa:bt-visa:fee",
+  "read": "https://www.bhutan.travel/visa",
+  "quote": "A non-refundable, one-off visa application fee of US$40 is also payable.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "67a7e5ed0dcafd82",
+  "context": "ry rates apply for children). more information about the sdf can be found here. a non-refundable, one-off visa application fee of us$40 is also payable. you can apply online for a visa or permit by completing an application form, or"
+ },
+ {
+  "id": "visa:tm-visa",
+  "read": "https://mfa.gov.tm/en/articles/57",
+  "quote": "For registration and issuance of visas, the legislation of Turkmenistan provides for the following consular fees",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8eee82fb19ecf380",
+  "context": "form is filled in electronically. iii. tariffs of consular fees of turkmenistan for registration and issuance of visas, the legislation of turkmenistan provides for the following consular fees: 1) for single entry visas: - up to 10 days - 20 us dollars; - up to 20 days - "
+ },
+ {
+  "id": "visa:tm-visa:more1",
+  "read": "https://mfa.gov.tm/en/articles/57",
+  "quote": "For the issuance of visas at the international airport of Ashgabat, an additional charge is 50 US dollars.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8eee82fb19ecf380",
+  "context": "ngle up to 5 days - 20 us dollars; - double up to 5 days each time - 40 usd. 4) for the issuance of visas at the international airport of ashgabat, an additional charge is 50 us dollars. when issuing visas, a fee is also charged to reimburse the actual costs associa"
+ },
+ {
+  "id": "visa:tm-visa:more2",
+  "read": "https://mfa.gov.tm/en/articles/57",
+  "quote": "Consular actions are carried out within 10 calendar days from the moment the documents are received by the institution that performs them.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8eee82fb19ecf380",
+  "context": " place where visas are issued (regardless of the nationality of the applicant). consular actions are carried out within 10 calendar days from the moment the documents are received by the institution that performs them. for urgent consular activities within 3 working days, as well as for consular a"
+ },
+ {
+  "id": "visa:tm-visa:fee",
+  "read": "https://mfa.gov.tm/en/articles/57",
+  "quote": "up to 1 month - 40 USD",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "8eee82fb19ecf380",
+  "context": "ingle entry visas: - up to 10 days - 20 us dollars; - up to 20 days - 30 usd; - up to 1 month - 40 usd; - for each subsequent month - 30 us dollars. 2) for multiple entry visas: - up"
+ },
+ {
+  "id": "visa:so-etas",
+  "read": "https://www.immigration.gov.so/news/somalia-launches-e-visa-etas-system",
+  "quote": "Effective 1 September 2025, all foreign nationals wishing to travel to Somalia are required to apply for their entry authorisation online, in advance of their journey.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ccb00696ded2f21a",
+  "context": "andmark step in the modernisation of the country's border and entry management. effective 1 september 2025, all foreign nationals wishing to travel to somalia are required to apply for their entry authorisation online, in advance of their journey. the move replaces slower, paper-based procedures with a single, secure digital "
+ },
+ {
+  "id": "visa:so-etas:more1",
+  "read": "https://www.immigration.gov.so/news/somalia-launches-e-visa-etas-system",
+  "quote": "Applications are submitted through the official portal at etas.gov.so, where applicants can complete their details, upload the required documents, and receive their authorisation electronically.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ccb00696ded2f21a",
+  "context": "ring that movement across the nation's borders remains safe and well-regulated. applications are submitted through the official portal at etas.gov.so, where applicants can complete their details, upload the required documents, and receive their authorisation electronically. to avoid delays, visitors are encouraged to apply well ahead of their planned t"
+ },
+ {
+  "id": "visa:so-etas:more2",
+  "read": "https://www.immigration.gov.so/news/somalia-launches-e-visa-etas-system",
+  "quote": "to keep a copy of their approved authorisation for presentation on arrival",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ccb00696ded2f21a",
+  "context": "planned travel dates, to ensure their passport meets validity requirements, and to keep a copy of their approved authorisation for presentation on arrival. travellers are advised to rely only on the official platform at etas.gov.so an"
+ },
+ {
+  "id": "visa:so-etas:more3",
+  "read": "https://www.immigration.gov.so/services",
+  "quote": "Valid passport (minimum 6 months validity)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "17cd99146ce9f684",
+  "context": "a extensions for lawful visitors business and work visa processing requirements valid passport (minimum 6 months validity) completed visa application form supporting documents depending on visa type res"
+ },
+ {
+  "id": "visa:nr-visa",
+  "read": "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx",
+  "quote": "For all visa applications including for visiting media personnel, an email request to enter Naoero should be sent to Naoero Immigration.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "65c07d6a1148b400",
+  "context": "ols home | about naoero > visiting naoero > visa requirements visa requirements for all visa applications including for visiting media personnel, an email request to enter naoero should be sent to naoero immigration. email to be sent to the acting director of immigration, darlene dabana, darlene"
+ },
+ {
+  "id": "visa:nr-visa:more1",
+  "read": "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx",
+  "quote": "Required documents for visa application: A completed visa application form, scanned copy of passport/details page, letter from employer stating reason for trip",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "65c07d6a1148b400",
+  "context": " the acting director of immigration, darlene dabana, darlenenauruimmi@gmail.com required documents for visa application: a completed visa application form, scanned copy of passport/details page, letter from employer stating reason for trip, and for media visa applications the payment of the aud$8000 media visa applica"
+ },
+ {
+  "id": "visa:nr-visa:more2",
+  "read": "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx",
+  "quote": "for media visa applications the payment of the AUD$8000 media visa application fee",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "65c07d6a1148b400",
+  "context": "opy of passport/details page, letter from employer stating reason for trip, and for media visa applications the payment of the aud$8000 media visa application fee. the media visa application fee is non-refundable should your application be un"
+ },
+ {
+  "id": "visa:nr-visa:more3",
+  "read": "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx",
+  "quote": "immigration officials at the airport will take your passport upon arrival for processing at the office and will be returned later in the day or the following morning",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "65c07d6a1148b400",
+  "context": "fee is non-refundable should your application be unsuccessful. please note that immigration officials at the airport will take your passport upon arrival for processing at the office and will be returned later in the day or the following morning. extra information can be found on the fact sheet. (click to visit fact sheet p"
+ },
+ {
+  "id": "visa:to-visa",
+  "read": "https://www.gov.to/ministry-of-foreign-affairs/",
+  "quote": "Visitors can apply for a visa by submitting their application through the nearest Tongan embassy or consulate.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e663e0756ee95cce",
+  "context": "sas for international visitors entering tonga. applying for a visa from abroad: visitors can apply for a visa by submitting their application through the nearest tongan embassy or consulate. the required documents typically include a valid passport, visa application for"
+ },
+ {
+  "id": "visa:to-visa:more1",
+  "read": "https://www.gov.to/ministry-of-foreign-affairs/",
+  "quote": "Some visitors can obtain a visa on arrival at Tonga’s main ports of entry. However, eligibility for this service depends on the visitor’s nationality and the duration of their stay.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e663e0756ee95cce",
+  "context": "s usually takes several days, so early application is advised. visa on arrival: some visitors can obtain a visa on arrival at tonga's main ports of entry. however, eligibility for this service depends on the visitor's nationality and the duration of their stay. visa exemptions: citizens from certain countries do not require a visa to visit"
+ },
+ {
+  "id": "visa:to-visa:more2",
+  "read": "https://www.gov.to/ministry-of-foreign-affairs/",
+  "quote": "These include countries such as Australia, New Zealand, United Kingdom, and most Pacific Island nations.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e663e0756ee95cce",
+  "context": "ns from certain countries do not require a visa to visit tonga for short stays. these include countries such as australia, new zealand, united kingdom, and most pacific island nations. for the full list of visa-exempt countries, visit the ministry's visa informati"
+ },
+ {
+  "id": "visa:to-visa:more3",
+  "read": "https://www.gov.to/ministry-of-foreign-affairs/",
+  "quote": "The visa process usually takes several days, so early application is advised.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e663e0756ee95cce",
+  "context": "ng documents, depending on the purpose of the visit (tourism, business, study). the visa process usually takes several days, so early application is advised. visa on arrival: some visitors can obtain a visa on arrival at tonga's main por"
+ },
+ {
+  "id": "visa:cg-visa",
+  "read": "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo",
+  "quote": "La plupart des voyageurs ont besoin d'un visa pour entrer en République du Congo.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b4c32073be955a4d",
+  "context": "rench english accueil étrangers étrangers voyageant en république du congo visa la plupart des voyageurs ont besoin d'un visa pour entrer en république du congo. vous pouvez demander un visa touristique ou un visa d'affaires auprès de l'amba"
+ },
+ {
+  "id": "visa:cg-visa:more1",
+  "read": "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo",
+  "quote": "Vous pouvez demander un visa touristique ou un visa d'affaires auprès de l'ambassade ou du consulat congolais le plus proche.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b4c32073be955a4d",
+  "context": " plupart des voyageurs ont besoin d'un visa pour entrer en république du congo. vous pouvez demander un visa touristique ou un visa d'affaires auprès de l'ambassade ou du consulat congolais le plus proche. les documents nécessaires pour la demande de visa incluent généralement un pass"
+ },
+ {
+  "id": "visa:cg-visa:more2",
+  "read": "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo",
+  "quote": "Les documents nécessaires pour la demande de visa incluent généralement un passeport valide, une photo d'identité, une lettre d'invitation et une preuve de réservation d'hôtel ou de logement.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b4c32073be955a4d",
+  "context": " visa d'affaires auprès de l'ambassade ou du consulat congolais le plus proche. les documents nécessaires pour la demande de visa incluent généralement un passeport valide, une photo d'identité, une lettre d'invitation et une preuve de réservation d'hôtel ou de logement. vaccinations il est recommandé de se faire vacciner contre la fièvre jaune et d"
+ },
+ {
+  "id": "visa:cg-visa:more3",
+  "read": "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo",
+  "quote": "Il est recommandé de se faire vacciner contre la fièvre jaune et de se munir d'un carnet de vaccination avant de voyager en République du Congo.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b4c32073be955a4d",
+  "context": " d'invitation et une preuve de réservation d'hôtel ou de logement. vaccinations il est recommandé de se faire vacciner contre la fièvre jaune et de se munir d'un carnet de vaccination avant de voyager en république du congo. d'autres vaccins peuvent également être recommandés en fonction de votre itinér"
+ },
+ {
+  "id": "visa:gd-cn-visa-free:more1",
+  "read": "https://gndembassyprc.mofa.gov.gd/wp-content/uploads/2023/08/Visa-Requirements-for-Grenada-final-UPDATED-February-2021-Approved1.pdf",
+  "quote": "UPDATED FEBRUARY 2021",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d8bc2576d86b188c",
+  "context": "or traveling to grenada effective:01st september 2014 updated: 19 february 2020 updated february 2021 visa requirements for traveling to grenada a • afghanistan prior to arrival • a"
+ },
+ {
+  "id": "visa:gd-cn-visa-free",
+  "read": "https://gndembassyprc.mofa.gov.gd/consular-services/",
+  "quote": "Citizens of the People’s Republic of China holding a valid Chinese passport do not need a visa for visits to Grenada not exceeding 30 days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca80b9c05a4ffd3b",
+  "context": "zens and permanent residents / 适用于中国公民与永久居民 chinese passport holders / 中国护照持有者: citizens of the people's republic of china holding a valid chinese passport do not need a visa for visits to grenada not exceeding 30 days. 持有有效中华人民共和国护照的公民 无需申请签证 即可访问格林纳达， 停留期不超过30天 。 chinese permanent residents (non-"
+ },
+ {
+  "id": "visa:gd-cn-visa-free:more2",
+  "read": "https://gndembassyprc.mofa.gov.gd/consular-services/",
+  "quote": "Visa requirements for travel to Grenada are determined by your country of citizenship, not by your country of residence.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca80b9c05a4ffd3b",
+  "context": "mation contact us visitors visitors visa requirements for grenada / 前往格林纳达的签证要求 visa requirements for travel to grenada are determined by your country of citizenship, not by your country of residence. 前往格林纳达的签证要求取决于您的 国籍国 ，而非居住国。 for chinese citizens and permanent residents / 适用于"
+ },
+ {
+  "id": "visa:md-evisa:more1",
+  "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
+  "quote": "Lista străinilor care au obligația deținerii unei vize la intrarea, ieșirea și tranzitarea teritoriului Republicii Moldova",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b8c0bb960241695a",
+  "context": "or pentru cetățenii străini legislație traficul de fiinţe umane regimul de vize lista străinilor care au obligația deținerii unei vize la intrarea, ieșirea și tranzitarea teritoriului republicii moldova 1. resortisanţii statelor: republica islamică afganistan republica algeriană de"
+ },
+ {
+  "id": "de-bc-form",
+  "read": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf",
+  "quote": "Corporations – Domestic Incorporation (including Public Benefit Corporations) *$109.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d2f6498d7f828a7a",
+  "context": "ertificate type state filing certified same day fee 24-hour fee fee copy (each) corporations – domestic incorporation (including public benefit corporations) *$109.00 $50.00 $100.00 $50.00 domestication $234.00 $50.00 $200.00 $100.00 and incorpor"
+ },
+ {
+  "id": "de-lp-form",
+  "read": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf",
+  "quote": "Limited Partnerships – Domestic & Foreign Limited Partnership $200.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "d2f6498d7f828a7a",
+  "context": "existence must be filed simultaneously with the conversion with applicable fees limited partnerships – domestic & foreign limited partnership $200.00 $50.00 $100.00 $50.00 limited partnership statutory public benefit lp $200.00 $"
+ },
+ {
+  "id": "ca-pc-form",
+  "read": "https://www.sos.ca.gov/business-programs/business-entities/forms/corporations-california-domestic",
+  "quote": "Articles of Incorporation - Professional Form ARTS-PC (PDF) $100.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b433c27eff9d8a23",
+  "context": "pdf) $100.00 2. articles of incorporation - close form arts-cl (pdf) $100.00 3. articles of incorporation - professional form arts-pc (pdf) $100.00 4. articles of incorporation - nonprofit mutual benefit form arts-mu (pdf) $30."
+ },
+ {
+  "id": "ca-np-form",
+  "read": "https://www.sos.ca.gov/business-programs/business-entities/forms/corporations-california-domestic",
+  "quote": "Articles of Incorporation - Nonprofit Public Benefit Form ARTS-PB (PDF) $30.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b433c27eff9d8a23",
+  "context": "ticles of incorporation - nonprofit mutual benefit form arts-mu (pdf) $30.00 5. articles of incorporation - nonprofit public benefit form arts-pb (pdf) $30.00 6. articles of incorporation - nonprofit religious form arts-re (pdf) $30.00 7."
+ },
+ {
+  "id": "ny-np-form",
+  "read": "https://dos.ny.gov/fee-schedules",
+  "quote": "FILING UNDER THE NOT-FOR PROFIT CORPORATION LAW Amount Incorporation $75",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ddc9c34847af316e",
+  "context": "ion) $50 reinstatement of foreign business corporation under tax law §203-b $50 filing under the not-for profit corporation law amount incorporation $75 amendment or restated $30 consolidation or merger $30 change $20 correction $30"
+ },
+ {
+  "id": "ny-lp-form",
+  "read": "https://dos.ny.gov/fee-schedules",
+  "quote": "FILING LIMITED PARTNERSHIP CERTIFICATES Rev. 3/16 DOMESTIC Limited Partnership $200",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ddc9c34847af316e",
+  "context": "availability of name amount fee for each name submitted $5 limited partnerships filing limited partnership certificates rev. 3/16 domestic limited partnership $200 amendment $60 restated $60 merger $60 consolidation $60 cancellation $60 reserv"
+ },
+ {
+  "id": "ny-llp-form",
+  "read": "https://dos.ny.gov/fee-schedules",
+  "quote": "FILING LIMITED LIABILITY PARTNERSHIP CERTIFICATES Rev. 3/16 DOMESTIC Registration 200",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ddc9c34847af316e",
+  "context": "ty of name amount fee for each name submitted $5 limited liability partnerships filing limited liability partnership certificates rev. 3/16 domestic registration 200 publication 50 withdrawal 60 registered limited liability partnership statement"
+ },
+ {
+  "id": "ny-pllc-form",
+  "read": "https://dos.ny.gov/fee-schedules",
+  "quote": "Articles of Organization — Professional Service $200",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ddc9c34847af316e",
+  "context": "liability company certificates rev. 3/16 domestic articles of organization $200 articles of organization — professional service $200 reservation of name $20 publication $50 amendment $60 correction $60 restated $"
+ },
+ {
+  "id": "ny-pc-form",
+  "read": "https://dos.ny.gov/fee-schedules",
+  "quote": "Incorporation (all corporations) $125",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ddc9c34847af316e",
+  "context": " the \"department of state.\" filing under the business corporation law rev. 3/16 incorporation (all corporations) $125 amendment or restated $60 consolidation or merger $60 change §805-a(a) or §1309"
+ },
+ {
+  "id": "fl-lp-form",
+  "read": "https://dos.fl.gov/sunbiz/forms/fees/",
+  "quote": "New Limited Partnership Filing Fees $965.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "759288d0f9ac665e",
+  "context": "opies $10.00 back to top limited partnership fees service price additional fees new limited partnership filing fees $965.00 registered agent designation $35.00 certified copy (optional) $52.50 certificat"
+ },
+ {
+  "id": "fl-llp-form",
+  "read": "https://dos.fl.gov/sunbiz/forms/fees/",
+  "quote": "Statement of Qualification - FL or Foreign LLP $25.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "759288d0f9ac665e",
+  "context": "25.00 statement of dissolution $25.00 statement of partnership authority $25.00 statement of qualification - fl or foreign llp $25.00 statement or registration amendment $25.00 statement or registration cancellati"
+ },
+ {
+  "id": "nj-np-form",
+  "read": "https://www.nj.gov/treasury/revenue/fees.shtml",
+  "quote": "Non-Profit Corporation Filing Fees Certificate of incorporation $50.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ee51a798b128e093",
+  "context": "vice fee, per document 1 hour service fee, per document $15.00 $500.00 $1000.00 non-profit corporation filing fees certificate of incorporation $50.00 certificate of authority for a foreign non-profit $100.00 all amendments to cer"
+ },
+ {
+  "id": "nj-lp-form",
+  "read": "https://www.nj.gov/treasury/revenue/fees.shtml",
+  "quote": "Certificate of incorporation or limited partnership $100.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ee51a798b128e093",
+  "context": " and service fees for-profit corporate and limited partnership (lp) filing fees certificate of incorporation or limited partnership $100.00 certificate of authority for a foreign corporation or limited partnership $100."
+ },
+ {
+  "id": "nj-llp-form",
+  "read": "https://www.nj.gov/treasury/revenue/fees.shtml",
+  "quote": "Limited Liability Partnership (LLP) Filing Fees Certificate of formation $100.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ee51a798b128e093",
+  "context": "e, per document 1 hour service fee, per document $25.00 $50.00 $500.00 $1000.00 limited liability partnership (llp) filing fees certificate of formation $100.00 certificate of registration for a foreign llp $100.00 all amendments $100.00 re"
+ },
+ {
+  "id": "ga-np-form",
+  "read": "https://georgia.gov/register-corporation",
+  "quote": "domestic profit, domestic professional, or domestic nonprofit. Fill out the required information about your business entity (listed above). Pay the $100 filing fee",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "6a925bfc84a9b412",
+  "context": "creating a new domestic business\" and choose your desired domestic corporation: domestic profit, domestic professional, or domestic nonprofit. fill out the required information about your business entity (listed above). pay the $100 filing fee by approved credit card: visa, mastercard, american express, or discover. proce"
+ },
+ {
+  "id": "ga-pc-form",
+  "read": "https://georgia.gov/register-corporation",
+  "quote": "domestic profit, domestic professional, or domestic nonprofit. Fill out the required information about your business entity (listed above). Pay the $100 filing fee",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "6a925bfc84a9b412",
+  "context": "creating a new domestic business\" and choose your desired domestic corporation: domestic profit, domestic professional, or domestic nonprofit. fill out the required information about your business entity (listed above). pay the $100 filing fee by approved credit card: visa, mastercard, american express, or discover. proce"
+ },
+ {
+  "id": "pa-np-form",
+  "read": "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments",
+  "quote": "Domestic Corporation/Association (Profit and Non-Profit) Fee Articles of Incorporation or like instrument incorporating a corporation or association $125",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "242e3ff1bd20a3a5",
+  "context": "ption for veteran-owned and reservist-owned small businesses (pdf) fee schedule domestic corporation/association (profit and non-profit) fee articles of incorporation or like instrument incorporating a corporation or association $125 articles of conversion $70 each ancillary transaction $70 articles of merger, c"
+ },
+ {
+  "id": "pa-lp-form",
+  "read": "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments",
+  "quote": "Domestic Limited Partnership Fee Registration $125",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "242e3ff1bd20a3a5",
+  "context": "mount of attached filing<br>\\r\\n<br>\\r\\n</td>\\r\\n</tr></tbody></table>\\r\\n\"}}\"> domestic limited partnership fee registration $125 each ancillary transaction $70 certificate of merger, consolidation or division"
+ },
+ {
+  "id": "pa-llp-form",
+  "read": "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments",
+  "quote": "Domestic Limited Liability Partnership Fee Registration $125",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "242e3ff1bd20a3a5",
+  "context": "mount of attached filing<br>\\r\\n<br>\\r\\n</td>\\r\\n</tr></tbody></table>\\r\\n\"}}\"> domestic limited liability partnership fee registration $125 each ancillary transaction $70 annual registration at least $340 statement of v"
+ },
+ {
+  "id": "al-np-form",
+  "read": "https://www.sos.alabama.gov/business-entities/domestic-corporations",
+  "quote": "Domestic Nonprofit Filing Filing Fee Secretary of State: $200.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "a2e0e787c7a19c9d",
+  "context": "n with the alabama secretary of state. domesticbusinesscorporationformation.pdf domestic nonprofit filing filing fee secretary of state: $200.00 nonprofit filing procedures you are required to obtain a certificate of name re"
+ },
+ {
+  "id": "ar-bc-form",
+  "read": "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations",
+  "quote": "Articles of Incorporation for a Benefit Corporation N/A $50.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "524ec831b42b47a4",
+  "context": "tion name of official document form # online fee paper fee online form pdf form articles of incorporation for a benefit corporation n/a $50.00 n/a pdf certificate of amendment to add or amend a benefit corporation n/a $50."
+ },
+ {
+  "id": "co-np-form",
+  "read": "https://www.sos.state.co.us/pubs/info_center/fees/business.html",
+  "quote": "Nonprofit corporations Online fee Paper fee Articles of Incorporation $50.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "2142dfbf55f83cd0",
+  "context": "e articles of incorporation $25.00 n/a dissolve a profit corporation $10.00 n/a nonprofit corporations online fee paper fee articles of incorporation $50.00 n/a articles of incorporation for a corporation sole n/a $125.00 amend articles"
+ },
+ {
+  "id": "co-lp-form",
+  "read": "https://www.sos.state.co.us/pubs/info_center/fees/business.html",
+  "quote": "Partnerships Online fee Paper fee Certificate of Limited Partnership $50.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "2142dfbf55f83cd0",
+  "context": "cles of organization $25.00 n/a dissolve a limited liability company $10.00 n/a partnerships online fee paper fee certificate of limited partnership $50.00 n/a statement of election to be a reporting entity $10.00 n/a amend certificate"
+ },
+ {
+  "id": "co-llp-form",
+  "read": "https://www.sos.state.co.us/pubs/info_center/fees/business.html",
+  "quote": "General Partnership Registration (LLP) $50.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "2142dfbf55f83cd0",
+  "context": "ned certificate of limited partnership and statement of registration $50.00 n/a general partnership registration (llp) $50.00 n/a amend and restate general partnership registration (llp) $25.00 n/a limited"
+ },
+ {
+  "id": "ct-lp-form",
+  "read": "https://portal.ct.gov/-/media/sots/business-services/bsd-forms/fee-schedule-revised-712020.pdf?rev=584e7111891242319ce570a4d20221c0&hash=D46A230464D9BB9B2AE176B451F4FCFB",
+  "quote": "D. Certificate of Limited Partnership (no form available) 120",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "574671fd0680084d",
+  "context": "ransfer of reserved name 60 c. application for cancellation of reserved name 60 d. certificate of limited partnership (no form available) 120 e. certificate of amendment (no form available) 120 f. certificate of merger or"
+ },
+ {
+  "id": "ct-llp-form",
+  "read": "https://portal.ct.gov/-/media/sots/business-services/bsd-forms/fee-schedule-revised-712020.pdf?rev=584e7111891242319ce570a4d20221c0&hash=D46A230464D9BB9B2AE176B451F4FCFB",
+  "quote": "C. Certificate of Limited Liability Partnership 120",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "574671fd0680084d",
+  "context": " 614 a. application for reservation of name $60 b. transfer of reserved name 60 c. certificate of limited liability partnership 120 d. certificate of amendment 120 e. annual report (filed online) 80 page 7 of 11"
+ },
+ {
+  "id": "hi-lp-form",
+  "read": "https://cca.hawaii.gov/wp-content/uploads/2025/12/Form-Fee-Schedule-12-2022.pdf",
+  "quote": "Filing Fee Review Fee Certificate of Limited Partnership $25.00* $25.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b8bb8cf22a56f3e5",
+  "context": "rship fee schedule expedited hrs chapter 425e – uniform limited partnership act filing fee review fee certificate of limited partnership $25.00* $25.00 any certificate of amendment, restatement, or correction $10.00 $25.00 statemen"
+ },
+ {
+  "id": "hi-llp-form",
+  "read": "https://cca.hawaii.gov/wp-content/uploads/2025/12/Form-Fee-Schedule-12-2022.pdf",
+  "quote": "Limited Liability Partnership Fee Schedule Expedited HRS Chapter 425 – Partnerships Filing Fee Review Fee Statement of Qualification $25.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "b8bb8cf22a56f3e5",
+  "context": ": (808) 586-2727 email: breg@dcca.hawaii.gov website: businessregistrations.com limited liability partnership fee schedule expedited hrs chapter 425 – partnerships filing fee review fee statement of qualification $25.00* $25.00 statement of foreign qualification $50.00* $25.00 statement of correcti"
+ },
+ {
+  "id": "id-np-form",
+  "read": "https://sos.idaho.gov/business-forms/",
+  "quote": "Nonprofit Articles of Incorporation $30 (base filing fee) $20 (manual processing fee) $50 Total",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f85a93ea7e33f546",
+  "context": "ing fee) download domestic nonprofit corporations start a nonprofit corporation nonprofit articles of incorporation $30 (base filing fee) $20 (manual processing fee) $50 total download amend a nonprofit corporation nonprofit articles of amendment $30 (bas"
+ },
+ {
+  "id": "id-pc-form",
+  "read": "https://sos.idaho.gov/business-forms/",
+  "quote": "Articles of Incorporation – Professional Business $100 (base filing fee)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f85a93ea7e33f546",
+  "context": "oad domestic professional service corporations start a professional corporation articles of incorporation – professional business $100 (base filing fee) $20 (manual processing fee) $120 total download amend a professional corporatio"
+ },
+ {
+  "id": "id-llp-form",
+  "read": "https://sos.idaho.gov/business-forms/",
+  "quote": "Statement of Qualification of Limited Liability Partnership $100 (base filing fee)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f85a93ea7e33f546",
+  "context": "ng fee) download partnerships limited liability partnership (llp) create an llp statement of qualification of limited liability partnership $100 (base filing fee) $20 (manual processing fee) $120 total download amend or cancel an llp amendmen"
+ },
+ {
+  "id": "id-lp-form",
+  "read": "https://sos.idaho.gov/business-forms/",
+  "quote": "Start a limited partnership Certificate of Limited Partnership $100 (base filing fee)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f85a93ea7e33f546",
+  "context": " filing fee) $20 (manual processing fee) $50 total download limited partnership start a limited partnership certificate of limited partnership $100 (base filing fee) $20 (manual processing fee) $120 total download amend a limited partnership ame"
+ },
+ {
+  "id": "in-llp-form",
+  "read": "https://iga.in.gov/ic/2026/Title_23/Article_0.5/Chapter_9.pdf",
+  "quote": "registration for a domestic limited liability partnership: (1) Seventy-five dollars ($75) for an electronic filing.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "22304b639cd93404",
+  "context": "ip sec. 7. the secretary of state shall collect the following fees for filing a registration for a domestic limited liability partnership: (1) seventy-five dollars ($75) for an electronic filing. (2) one hundred dollars ($100) for filing in a manner other than electronically"
+ },
+ {
+  "id": "ky-np-form",
+  "read": "https://www.sos.ky.gov/bus/business-filings/Pages/Fees.aspx",
+  "quote": "Domestic Corporations (Non-Profit) Articles of Incorporation: $8.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "0ce11ff2a7207e81",
+  "context": "ual report: $15.00 any other document required or permitted to be filed: $15.00 domestic corporations (non-profit) articles of incorporation: $8.00 amendment of articles of incorporation: $8.00 restated articles of incorporatio"
+ },
+ {
+  "id": "ky-pc-form",
+  "read": "https://www.sos.ky.gov/bus/business-filings/Pages/Fees.aspx",
+  "quote": "Domestic Corporations (Profit and Professional Service) Articles of Incorporation: $40.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "0ce11ff2a7207e81",
+  "context": "surer, prepaid account *, or debit or credit card issued by an approved issuer. domestic corporations (profit and professional service) articles of incorporation: $40.00 (pursuant to krs 136.060, profit entities must add organization tax based on nu"
+ },
+ {
+  "id": "ky-lp-form",
+  "read": "https://www.sos.ky.gov/bus/business-filings/Pages/Fees.aspx",
+  "quote": "Limited Partnerships Certificate of Limited Partnership: $40.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "0ce11ff2a7207e81",
+  "context": "tered name: $36.00 any other document required or permitted to be filed: $15.00 limited partnerships certificate of limited partnership: $40.00 application for certificate of authority as a foreign limited partnership: $90."
+ },
+ {
+  "id": "ky-pllc-form",
+  "read": "https://www.sos.ky.gov/bus/business-filings/Pages/Fees.aspx",
+  "quote": "Domestic Limited Liability Company (Profit, Non-Profit or Professional Service) Articles of Organization: $40.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "0ce11ff2a7207e81",
+  "context": "ual report: $15.00 any other document required or permitted to be filed: $15.00 domestic limited liability company (profit, non-profit or professional service) articles of organization: $40.00 amendment of articles of organization: $40.00 restated articles of organization"
+ },
+ {
+  "id": "la-llp-form",
+  "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
+  "quote": "Limited Liability Partnership-Registration $155",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "daf70720009b4a77",
+  "context": "20 additional certiﬁcates $25 annual reports $35 limited liability partnerships limited liability partnership-registration $155 amendments, renewals, mergers and terminations $155 certiﬁed copies $2+$1/pg ad"
+ },
+ {
+  "id": "md-lp-form",
+  "read": "https://dat.maryland.gov/Documents/Accessible%20Documents/Charter%20-%20Resource%20Docs/List%20of%20Fees%20for%20Charter%20Services%20and%20Document%20Filings_0326-A.pdf",
+  "quote": "Documents Relating to Limited Partnerships Certificate of Limited Partnerships $100",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1a4e6b697f0d637e",
+  "context": "al office $25 $50 notice of change of name or address or resident $25 $50 agent documents relating to limited partnerships certificate of limited partnerships $100 $50 certificate of amendment $100 $50 certificate of cancellation $0 $50 certif"
+ },
+ {
+  "id": "md-llp-form",
+  "read": "https://dat.maryland.gov/Documents/Accessible%20Documents/Charter%20-%20Resource%20Docs/List%20of%20Fees%20for%20Charter%20Services%20and%20Document%20Filings_0326-A.pdf",
+  "quote": "Documents Relating to Limited Liability Partnerships Certificate of Limited Liability Partnership $100 (domestic)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1a4e6b697f0d637e",
+  "context": "n & domestic) $50 agent's address articles of reinstatement $100 (domestic) $50 documents relating to limited liability partnerships certificate of limited liability partnership $100 (domestic) $50 amendment $100 (domestic) $50 withdrawal notice of a partner $100 (domestic"
+ },
+ {
+  "id": "ms-lp-form",
+  "read": "https://www.sos.ms.gov/content/documents/Business/FeeSchedule.pdf",
+  "quote": "F0004 Certificate of MS Limited Partnerships $50",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f198701a7d318bce",
+  "context": "0 statement of merger $25 mississippilimitedpartnerships(lp) formname filingfee f0004 certificate of ms limited partnerships $50 f0016 reservation of name $25 f0018 transfer of reserved name $25 f0010 change "
+ },
+ {
+  "id": "ms-llp-form",
+  "read": "https://www.sos.ms.gov/content/documents/Business/FeeSchedule.pdf",
+  "quote": "FSO710 Statement of Qualification for Domestic LLP $250",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f198701a7d318bce",
+  "context": "t of merger $25 mississippilimitedliabilitypartnerships(llp) formname filingfee fso710 statement of qualification for domestic llp $250 fso711 amendment to qualification for domestic llp $50 f0010 change of register"
+ },
+ {
+  "id": "mo-lp-form",
+  "read": "https://www.sos.mo.gov/business/corporations/business.asp",
+  "quote": "The fee for filing both an original certificate of limited partnership and for registering a foreign limited partnership is $105.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "49d2a0f42ad0ffc4",
+  "context": " required to register with the corporations division. see rsmo section 359.501. the fee for filing both an original certificate of limited partnership and for registering a foreign limited partnership is $105. a. limited liability limited partnerships a missouri limited partnership may el"
+ },
+ {
+  "id": "mo-llp-form",
+  "read": "https://www.sos.mo.gov/business/corporations/business.asp",
+  "quote": "$105, plus an additional $50 for each new partner added up to a maximum fee of $205.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "49d2a0f42ad0ffc4",
+  "context": "nd $105 for four or more partners. the basic fee for each subsequent renewal is $105, plus an additional $50 for each new partner added up to a maximum fee of $205. v. limited partnerships in order to form a limited partnership, a certificate o"
+ },
+ {
+  "id": "mt-np-form",
+  "read": "https://sosmt.gov/business/fees/",
+  "quote": "Articles Of Incorporation – Non-profit Corporation $20.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "410e7ed2be8104c9",
+  "context": "rations: domestic filings articles of incorporation – profit corporation $35.00 articles of incorporation – non-profit corporation $20.00 articles of incorporation – business trust $70.00 reinstatement – profit corpor"
+ },
+ {
+  "id": "mt-llp-form",
+  "read": "https://sosmt.gov/business/fees/",
+  "quote": "Registration Of Limited Liability Partnership $20.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "410e7ed2be8104c9",
+  "context": "eements, other statements, other reports $15.00 limited liability partnerships: registration of limited liability partnership $20.00 partnership agreement / statement of partnership authority $20.00 renewal to re"
+ },
+ {
+  "id": "mt-lp-form",
+  "read": "https://sosmt.gov/business/fees/",
+  "quote": "Certificate Of Domestic Limited Partnership $10.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "410e7ed2be8104c9",
+  "context": " registration no fee any other statement or report $15.00 limited partnerships: certificate of domestic limited partnership $10.00 certificate of authority of foreign limited partnership $10.00 certificate of r"
+ },
+ {
+  "id": "ne-np-form",
+  "read": "https://sos.nebraska.gov/business-services/forms-and-fee-information",
+  "quote": "Corporations, Nonprofit; Nonstock Cooperative (Domestic) Name of Filing Fee Online Filing Articles of Incorporation $30 (In-Office)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1bb1586f0dbb48ff",
+  "context": "other document required or permitted to be filed $30 (in-office) / $25 (online) corporations, nonprofit; nonstock cooperative (domestic) name of filing fee online filing articles of incorporation $30 (in-office) / $25 (online) edelivery application for reserved name $30 notice of transfer o"
+ },
+ {
+  "id": "ne-pllc-form",
+  "read": "https://sos.nebraska.gov/business-services/forms-and-fee-information",
+  "quote": "Certificate of Organization (Professional Service) $110 (In-Office) / $100 (Online)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1bb1586f0dbb48ff",
+  "context": "e filing certificate of organization $110 (in-office) / $100 (online) edelivery certificate of organization (professional service) $110 (in-office) / $100 (online) edelivery application for reserved name $30 transfer of reserved name $30 agent"
+ },
+ {
+  "id": "ne-lp-form",
+  "read": "https://sos.nebraska.gov/business-services/forms-and-fee-information",
+  "quote": "Certificate of Domestic Limited Partnership $110",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1bb1586f0dbb48ff",
+  "context": "o be filed $30 limited partnerships (domestic) name of filing fee online filing certificate of domestic limited partnership $110 application for reserved name $30 certificate of amendment (change of domestic "
+ },
+ {
+  "id": "ne-llp-form",
+  "read": "https://sos.nebraska.gov/business-services/forms-and-fee-information",
+  "quote": "Limited Liability Partnerships (Domestic & Foreign) Name of Filing Fee Online Filing Statement of Qualification $110",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "1bb1586f0dbb48ff",
+  "context": " renewal of reserved name $30 application for cancellation of reserved name $30 limited liability partnerships (domestic & foreign) name of filing fee online filing statement of qualification $110 amended statement of qualification $30 any other document required or permitted"
+ },
+ {
+  "id": "nc-llp-form",
+  "read": "https://sosnc.gov/fees/by_title/_Business_Registration/",
+  "quote": "Application for Registration as Registered Limited Liability Partnership $125.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ff03489b36ce10ac",
+  "context": "nversion included as part of another document) $50.00 articles of merger $50.00 application for registration as registered limited liability partnership $125.00 certificate of amendment of registration as registered limited liability partne"
+ },
+ {
+  "id": "nc-lp-form",
+  "read": "https://sosnc.gov/fees/by_title/_Business_Registration/",
+  "quote": "Certificate of Domestic Limited Partnership $50.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ff03489b36ce10ac",
+  "context": "for filing $10.00 limited partnerships domestic & foreign limited partnerships* certificate of domestic limited partnership $50.00 certificate of limited partnership (conversion of business entity) $50.00 amend"
+ },
+ {
+  "id": "ok-np-form",
+  "read": "https://oklahoma.gov/sos/businesses/business-services/fees.html",
+  "quote": "Certificate of Incorporation - Oklahoma Not For Profit Corporation 18 OS 1142 $25.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "62f480e9ad859f8e",
+  "context": "18 os 1142 $50.00 certificate of partnership fictitious name 54 os 1-105 $50.00 certificate of incorporation - oklahoma not for profit corporation 18 os 1142 $25.00 certificate of incorporation - oklahoma for profit corporation 18 os 1142 min. "
+ },
+ {
+  "id": "ok-lp-form",
+  "read": "https://oklahoma.gov/sos/businesses/business-services/fees.html",
+  "quote": "Certificate of Limited Partnership 54 OS 314 $100.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "62f480e9ad859f8e",
+  "context": "rporation - oklahoma for profit corporation 18 os 1142 min. $50.00 (1/10 of 1%) certificate of limited partnership 54 os 314 $100.00 certificate of merger - oklahoma not for profit corporation 18 os 1142 $50.00 c"
+ },
+ {
+  "id": "or-pc-form",
+  "read": "https://sos.oregon.gov/business/documents/business-registry-forms/dbc-articles.pdf",
+  "quote": "Articles of Incorporation - Business/Professional Corporation (12/18) $100",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f101140ee77a1f64",
+  "context": "name: (to resolve questions with this filing) phone number: (include area code) articles of incorporation - business/professional corporation (12/18) $100 processing fees are nonrefundable. please make check payable to \"corporation di"
+ },
+ {
+  "id": "ri-pllc-form",
+  "read": "https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf",
+  "quote": "412 ARTICLES OF ORGANIZATION – PROFESSIONAL LIMITED LIABILITY COMPANY NO $150.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "28fe731ec6013257",
+  "context": "certficate of correction no $50.00 404 articles of dissolution yes $50.00 $2.50 412 articles of organization – professional limited liability company no $150.00 610 articles of merger or consolidation no *** 611 certificate of conversion no"
+ },
+ {
+  "id": "sd-llp-form",
+  "read": "https://sdsos.gov/general-information/filing-fees.aspx",
+  "quote": "Statement of Qualification (Domestic LLP) $125",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "2f8cc04739e5d984",
+  "context": "ted liability partnerships statement of dissolution $10 statement of merger $60 statement of qualification (domestic llp) $125 statement of qualification (foreign llp) $125 statement of amendment $15 statem"
+ },
+ {
+  "id": "sd-lp-form",
+  "read": "https://sdsos.gov/general-information/filing-fees.aspx",
+  "quote": "Certificate of Limited Partnership (Domestic) $125",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "2f8cc04739e5d984",
+  "context": "ic llp only (plus delinquent reports and fees) $125 + fees limited partnerships certificate of limited partnership (domestic) $125 registration of limited partnership (foreign) $125 amendment $125 cancellation "
+ },
+ {
+  "id": "sd-np-form",
+  "read": "https://sdsos.gov/general-information/filing-fees.aspx",
+  "quote": "Nonprofit Corporations - Domestic & Foreign Articles of Incorporation $30",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "2f8cc04739e5d984",
+  "context": "ation (domestic) $200 llc master series certificate of authority (foreign) $800 nonprofit corporations - domestic & foreign articles of incorporation $30 annual report $10 amendment $15 merger/consolidation $15 notice of sale, transf"
+ },
+ {
+  "id": "tn-np-form",
+  "read": "https://sos.tn.gov/businesses/services/business-forms-fees",
+  "quote": "Charter Nonprofit Corporation ( PDF , 301.6KB ) SS-4418 $100",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "665ca78b3b0ec3e9",
+  "context": "notice of cancellation or transfer of reserved name ( pdf, 262.6kb) ss-4406 $20 charter nonprofit corporation ( pdf, 301.6kb) ss-4418 $100 amended and restated nonprofit corporation charter ( pdf, 304.6kb) ss-4704 $20 "
+ },
+ {
+  "id": "vt-lp-form",
+  "read": "https://sos.vermont.gov/business-services/fees-statutes",
+  "quote": "Certificate of Limited Partnership 11 V.S.A. § 3411 $130.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f7815fc22d1431ba",
+  "context": "20 notice of transfer of reserved name 11 v.s.a. § 3403 $20.00 11 v.s.a. § 3420 certificate of limited partnership 11 v.s.a. § 3411 $130.00 11 v.s.a. § 3420 certificate of amendment 11 v.s.a. § 3412 $35.00 11 v.s.a. § 3"
+ },
+ {
+  "id": "va-pllc-form",
+  "read": "https://www.scc.virginia.gov/businesses/new-business-resources/business-types/",
+  "quote": "Articles of Organization for a Professional Limited Liability Company (Form LLC1103-DOC) $100",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "30a56984897e956a",
+  "context": ". business type how to file filing fee professional llc file online or complete articles of organization for a professional limited liability company (form llc1103-doc) $100 corporation a corporation is an artificial person or legal entity managed by a "
+ },
+ {
+  "id": "va-np-form",
+  "read": "https://www.scc.virginia.gov/businesses/new-business-resources/business-types/",
+  "quote": "Nonstock Corporation File Online or complete Articles of Incorporation (Form SCC819-DOC) $50 $25",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "30a56984897e956a",
+  "context": "oration (form scc619-doc) see corporation charter fee/entrance fee schedule $25 nonstock corporation file online or complete articles of incorporation (form scc819-doc) $50 $25 foreign corporation (stock & nonstock) file online or complete an application f"
+ },
+ {
+  "id": "wv-np-form",
+  "read": "https://sos.wv.gov/media/335/download?inline=",
+  "quote": "Domestic For-Profit Corporation $100.00 Domestic Non-Profit Corporation $25.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "641fdc57ecc1e756",
+  "context": "tion registration & amendment fee for registration articles of incorporation -- domestic for-profit corporation $100.00 domestic non-profit corporation $25.00 certificate of authority -- foreign for-profit corporation $100.00 foreign non-"
+ },
+ {
+  "id": "wv-llp-form",
+  "read": "https://sos.wv.gov/media/335/download?inline=",
+  "quote": "Statement of Registration -- Domestic Limited Liability Partnership $250.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "641fdc57ecc1e756",
+  "context": "tic limited liability company $100.00 foreign limited liability company $150.00 statement of registration -- domestic limited liability partnership $250.00 foreign limited liability partnership $500.00 re-registration required every tw"
+ },
+ {
+  "id": "wv-lp-form",
+  "read": "https://sos.wv.gov/media/335/download?inline=",
+  "quote": "Certificate of Limited Partnership -- Domestic Limited Partnership $100.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "641fdc57ecc1e756",
+  "context": " two (2) years annual notice for domestic limited liability partnership $500.00 certificate of limited partnership -- domestic limited partnership $100.00 foreign limited partnership $150.00 other registrations -- business trust $50.0"
  }
 ]

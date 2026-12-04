@@ -40,3 +40,18 @@ export function entityNeed(facts: Fact[], storeState: string): "register" | "non
   if (home && storeState) return home === storeState ? "none" : "register";
   return isCompany(facts) ? "ask" : "form";
 }
+
+/** The kind of company, from the entity facts ("Entity: New York not-for-profit corporation"), as the plan's Needs flags:
+ *  each picks the state's own formation for that kind (src/forms/entityKinds.ts). An LLC or a business corporation adds
+ *  nothing here (isCorporation decides between those two). */
+export function entityKindNeeds(facts: Fact[]): { nonprofit?: true; partnership?: true; llp?: true; professional?: true; benefit?: true; corp?: true } {
+  const t = facts.filter(f => ABOUT_ENTITY.test(`${f.label.en} ${f.label.zh ?? ""}`) || /legal (business |entity )?name/i.test(f.label.en)).map(f => `${f.value.en} ${f.value.zh ?? ""}`).join(" ").toLowerCase();
+  if (!t) return {};
+  if (/non-?profit|not-for-profit|nonstock|非营利|非牟利/.test(t)) return { nonprofit: true, corp: true };
+  if (/limited liability partnership|\bl\.?l\.?p\b|有限责任合伙/.test(t)) return { llp: true };
+  if (/limited partnership|\bl\.?p\.?$|有限合伙/.test(t)) return { partnership: true };
+  if (/professional (limited liability|llc|service)|\bp\.?l\.?l\.?c\b/.test(t)) return { professional: true };
+  if (/professional corporation|professional association|\bp\.?c\.?$|\bp\.?a\.?$/.test(t)) return { professional: true, corp: true };
+  if (/benefit corporation|public benefit corp/.test(t)) return { benefit: true, corp: true };
+  return {};
+}

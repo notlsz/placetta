@@ -785,3 +785,69 @@ original beside it.
 Not done, and why: a flat PDF (a scan) is not typed over, since a guessed spot is worse than a blank; the calendar,
 vendor payments and payroll are read only from an app the owner connects (Google Calendar, QuickBooks, Square, Toast),
 and none is connected in a real workspace yet.
+
+### Make each possible: forms with no boxes, exported records, and the live model (Dec 4, later)
+
+The founder, on the list of what wasn't possible yet: "Make each possible idc".
+
+**A PDF with no boxes** (a print to PDF, a scan). As Claude's PDF skill does for a form without fields, the model looks
+at the pages: here it reads each blank's place off a grid drawn over a copy, each value is written there, and the
+filled copy goes back once to check where every value landed (one off its line is moved). On the Seattle business
+license form, read off the grid by Claude itself, every value sat on its line and every X in its box.
+
+**Exported records.** A calendar (.ics), payroll, vendor payments, invoices or bank lines (.csv, .xlsx) are read and
+added up by code (`read_records`): the totals are never a model's estimate, and account and Social Security numbers
+come back as their last four. Claude and ChatGPT read such files in a chat; here the sums are code and the numbers
+masked.
+
+**On the production model.** The probe's fill-own-form (an IRS SS-4, every box named f1_1) took four runs to pass: no
+labels when one reply was asked for 89 boxes; replies cut at their length limit; then 25 boxes a read with every whole
+label kept, and Odelia filled lines 1, 2, 4a and 4b right the first time, nothing else touched. Before the labels were
+read she guessed lines by order and got two wrong; now she is told never to.
+
+**Locked PDFs** stay locked: unlocking was refused as taking off the maker's protection (LESSONS.md).
+
+| | Filling documents | Records |
+|---|---|---|
+| Before | 9 (fillable PDFs, Word, Excel; flat and locked said, not filled) | 6 (a connected app only) |
+| Now | 9.5 (flat and scanned PDFs too, checked on the page; unnamed boxes read on the live model) | 8.5 (exports read and added up by code; a connected app still needs an owner to connect it) |
+
+### Odelia does the store tools herself (Dec 4, late)
+
+The founder: "make it so odelia can use the store tools herself without the customer needing to touch / make
+everything 9.5".
+
+**How they do it.** In Claude and in ChatGPT's agent, what a person can do on a screen is a tool the agent calls, and
+the screen stays for doing it by hand; reading runs on its own, while what changes something or goes to someone
+outside waits for the person (Claude's permission modes, ChatGPT's agent asking before it sends or buys). Sierra and
+Decagon draw the same line for their agents' actions. Copied as is.
+
+**Now.** Each of the eight tools on Stores is one of Odelia's, on the code the screen runs (src/storeAgent.ts):
+`plan_stores` (new stores from their addresses), `check_stores` (the stores running against what each city requires,
+read from the workspace's own records: current, renewing, expired, being filed, or not on file, never assumed),
+`store_checks`, `where_we_stand` (by country, city or US state), `answer_questionnaire`, `value_report`, and the two that
+share, `share_status_link` and `share_with_headquarters`, which put up one card an owner approves. Tapping a tool in
+Store tools hands it to her with the job in the owner's words; Open, at the row's end, is the screen. Where you stand
+says under each place the one thing it needs, with Hand to Odelia beside it (Review, for an approval, which is the
+owner's own tap). The sample answers each hand-off from the same code, so a visitor sees the real flow.
+
+The lines held: checking and planning are reads (a viewer may ask; no rule about changes stops them), adding stores
+or planning fixes are changes (held under Ask me first, stopped by a Never rule), and an address read from a file is
+never one she shares with on her own. The server's cap on tools per call (64) would have dropped five of them; it is
+now one constant the test reads (96).
+
+| | Store tools | Where you stand |
+|---|---|---|
+| Before | 9 (one list, one sheet, one action; the person did each) | 8.5 (by country and city, the map in the same states) |
+| Now | 9.5 (Odelia does each one; the screen is there to do it by hand; sharing waits for an owner) | 9.5 (country, then each US state with its cities, a state with one city named "San Jose, CA"; under each place the one thing it needs, handed to Odelia or, for an approval, opened where it waits) |
+
+Checked on the production model by the probe's `store-tools` (scripts/probe/run.ts): the stores checked with
+`check_stores`, the expired permit named, nothing added unasked, and a status link waiting on one card with no link made.
+What's left: a state row takes the map to the country, not the state (the map draws countries).
+
+**Records, the same night.** Odelia could add to a connected calendar but not read one. Now she reads it
+(`read_calendar`: Google Calendar or Outlook, the events between two days, with the scopes the connection already
+holds); each event is outside text through the same shield as an email, and one holding instructions aimed at an AI
+is set aside and logged. Records go from 8.5 to 9: exports and the calendar are read and added up by code; payroll
+and vendor payments still come from an export or the books and point-of-sale tools, and no real account has a
+calendar connected yet to read it live.

@@ -82,8 +82,21 @@ const TD_LEGAL = "https://www.evisa.td/legal-notice";
 const TD_FREE = ["BB", "BJ", "BM", "BF", "CM", "CG", "CI", "DM", "GA", "GQ", "CK", "ML", "MR", "FM", "NE", "NG", "CF", "RW", "VC", "SN", "SR", "TG"];
 const MD_VISA = "https://mfa.gov.md/ro/content/regimul-de-vize";
 const MD_EVISA = "https://www.evisa.gov.md/";
+/** "Lista străinilor care au obligația deținerii unei vize": the nationalities Moldova's own list says need a visa (read 2026-12-04). */
+const MD_VISA_LIST = ["AF", "DZ", "AO", "BH", "BD", "BZ", "BJ", "BT", "BO", "BW", "BF", "MM", "BI", "KH", "CM", "CV", "CF", "TD", "CN", "CG", "CU", "CI", "CD", "DJ", "DO", "EC", "EG", "GQ", "ER", "ET", "FJ", "GA", "GM", "GH", "GN", "GW", "GY", "HT", "IN", "ID", "IR", "IQ", "JM", "JO", "KE", "KW", "LA", "LB", "LS", "LR", "LY", "MG", "MW", "MV", "ML", "MR", "MN", "MA", "MZ", "NA", "NR", "NP", "NE", "NG", "KP", "OM", "PK", "PG", "PH", "RW", "ST", "SA", "SN", "SL", "SO", "ZA", "LK", "SD", "SS", "SR", "SZ", "SY", "TZ", "TH", "KM", "TG", "TN", "TM", "UG", "VN", "YE", "ZM", "ZW", "PS"];
 const BF_SHORT = "https://www.visaburkina.bf/les-visas-dentree-au-burkina-faso-le-visa-court-sejour/";
 const BF_CONTACT = "https://www.visaburkina.bf/contacts/";
+const BT_VISA = "https://www.bhutan.travel/visa";
+const BT_PRIVACY = "https://www.bhutan.travel/privacy";
+const TM_CONSULAR = "https://mfa.gov.tm/en/articles/57";
+const SO_ETAS = "https://www.immigration.gov.so/news/somalia-launches-e-visa-etas-system";
+const SO_SERVICES = "https://www.immigration.gov.so/services";
+const NR_VISA = "https://www.nauru.gov.nr/about-naoero/visiting-naoero/visa-requirements.aspx";
+const TO_MFA = "https://www.gov.to/ministry-of-foreign-affairs/";
+const CG_VISA = "https://www.diplomatie.gouv.cg/etrangers-voyageant-en-republique-du-congo";
+const GD_LIST = "https://gndembassyprc.mofa.gov.gd/wp-content/uploads/2023/08/Visa-Requirements-for-Grenada-final-UPDATED-February-2021-Approved1.pdf";
+const GD_CONSULAR = "https://gndembassyprc.mofa.gov.gd/consular-services/";
+const GD_WHO = "https://gndembassyprc.mofa.gov.gd/who-needs-a-visa/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -210,6 +223,7 @@ export const WORLD_VISAS: VisaRoute[] = [
   visit({ id: "tr-evisa", country: "TR", short: "e-Visa", name: ["Türkiye e-Visa", "土耳其电子签证"],
     who: ["A visitor whose passport needs a visa, travelling for tourism or commerce.", "所持护照需要签证、以旅游或商务为目的的访客。"],
     employer: ["Only for tourism or commerce; work and study visas come from Turkish embassies and consulates.", "仅限旅游或商务；工作和学习签证须向土耳其使领馆申请。"],
+    notFor: ["CN"],   // Chinese ordinary passports are visa-free since 2 January 2026 (tr-cn-visa-free)
     agency: ["Ministry of Foreign Affairs of the Republic of Türkiye", "土耳其外交部"], url: TR_VISA,
     proof: { quote: "Please note that e-visa is only valid when the purpose of travel is tourism or commerce.", read: TR_VISA } }),
   visit({ id: "kh-evisa", country: "KH", short: "e-Visa (T or E)", name: ["Cambodia e-Visa, tourist (T) or ordinary/business (E)", "柬埔寨电子签证（旅游 T 类或普通/商务 E 类）"],
@@ -630,6 +644,7 @@ export const WORLD_VISAS: VisaRoute[] = [
   visit({ id: "td-evisa", country: "TD", short: "e-Visa (the only way to get a Chad visa)", name: ["Chad e-Visa", "乍得电子签证"],
     who: ["Every foreigner not exempt from Chad's visa; since May 2026 every visa is applied for on this platform.", "所有不免签的外国人；自 2026 年 5 月起，所有签证均须通过该平台申请。"],
     employer: ["Applied for online at least seven days before entry (no more than 90); the fee is not refundable, and a yellow fever certificate is checked on arrival. Visas issued outside the platform after 21 May 2026 are invalid.", "须在入境前至少 7 天（不超过 90 天）在线申请；费用不予退还，入境时查验黄热病疫苗证明。2026 年 5 月 21 日后在平台外签发的签证无效。"],
+    notFor: [...TD_FREE],   // the 22 nationalities on Chad's own exempt list (td-visa-free) need none
     agency: ["Directorate of Emigration and Immigration, Chad", "乍得移民局"], url: TD_EVISA,
     proof: { quote: "Ce site permet à tout étranger non exempté de visa et désireux de visiter la République du Tchad de soumettre sa demande d’e-Visa en ligne.", read: TD_EVISA },
     more: [more("Every visa application is now online only.", "所有签证申请现仅限在线办理。", "toutes les demandes de visa se font désormais exclusivement en ligne via plateforme officielle evisa.td", TD_RATES),
@@ -647,8 +662,11 @@ export const WORLD_VISAS: VisaRoute[] = [
     who: ["Nationals of the countries on Moldova's visa list, China among them, who don't hold one of the visas or residence permits that exempt them.", "摩尔多瓦签证名单所列国家（含中国）的公民，且未持有可免签的签证或居留许可。"],
     employer: ["Applied for online with the Ministry of Foreign Affairs; some nationalities also need an invitation from the General Inspectorate for Migration.", "通过外交部在线申请；部分国家的公民还需移民总局签发的邀请函。"],
     agency: ["Ministry of Foreign Affairs of the Republic of Moldova", "摩尔多瓦外交部"], url: MD_EVISA,
+    // only the passports on Moldova's own visa list: an American, a Briton or a German is on its visa-free list instead
+    only: { nationals: [...MD_VISA_LIST], text: B("Only the nationalities on Moldova's visa list; Americans, Europeans and others on its visa-free list don't need one.", "仅限摩尔多瓦签证名单所列国籍；美国、欧洲等免签名单所列国籍无需签证。") },
     proof: { quote: "Republica Populară Chineză2", read: MD_VISA },
-    more: [more("The e-Visa portal is the foreign ministry's own.", "电子签证门户由外交部运营。", "MINISTERUL AFACERILOR EXTERNE AL REPUBLICII MOLDOVA", MD_EVISA)] }),
+    more: [more("Moldova's own list of the nationalities that need a visa.", "摩尔多瓦官方的需签证国籍名单。", "Lista străinilor care au obligația deținerii unei vize la intrarea, ieșirea și tranzitarea teritoriului Republicii Moldova", MD_VISA),
+      more("The e-Visa portal is the foreign ministry's own.", "电子签证门户由外交部运营。", "MINISTERUL AFACERILOR EXTERNE AL REPUBLICII MOLDOVA", MD_EVISA)] }),
   visit({ id: "md-cn-with-schengen", cn: true, country: "MD", short: "Visa-free with a Schengen, UK, US or Canada visa", name: ["Moldova visa-free with an EU, Schengen, UK, US or Canada visa", "持欧盟、申根、英国、美国或加拿大签证免签入境摩尔多瓦"],
     who: ["Chinese citizens holding a valid visa (not a transit visa) or residence permit from an EU or Schengen state, the UK, the US or Canada.", "持有欧盟或申根国家、英国、美国或加拿大有效签证（过境签证除外）或居留许可的中国公民。"],
     employer: ["Visa-free while that visa or permit stays valid; otherwise the e-Visa.", "在该签证或许可有效期内免签；否则须办理电子签证。"],
@@ -671,6 +689,63 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("Business visa fees.", "商务签证费用。", "Visa Affaires 99 000 132 500", BF_SHORT),
       more("Tourists need a hotel booking of at least three nights.", "游客须有至少三晚的酒店预订。", "attestation de réservation d’hébergement d’un hôtel burkinabè d’au moins trois (03) nuitées", BF_SHORT),
       more("The site is the national police's.", "该网站由国家警察总局运营。", "Ministère de la Sécurité / Direction Générale de la Police Nationale", BF_CONTACT)] }),
+  visit({ id: "bt-visa", country: "BT", short: "Visa online (US$40) plus the SDF of US$100 a day", name: ["Bhutan tourist visa", "不丹旅游签证"],
+    who: ["Every visitor except those from India, Bangladesh and the Maldives, who follow a permit process instead.", "除印度、孟加拉国和马尔代夫以外的所有访客（这三国适用许可程序）。"],
+    employer: ["Applied for online (or through a tour operator or hotel) with a passport scan and photo; the Sustainable Development Fee for every night is paid with the application, and it is reviewed within five working days.", "在线申请（或由旅行社、酒店代办），提交护照扫描件和照片；申请时须缴纳每晚的可持续发展费，五个工作日内审核。"],
+    agency: ["Department of Tourism, Bhutan", "不丹旅游局"], url: BT_VISA,
+    proof: { quote: "All visitors require a visa before travelling to Bhutan (except those from India, Bangladesh and the Maldives, for whom the relevant processes and fees are outlined separately below).", read: BT_VISA },
+    fee: { amount: 40, currency: "USD", note: B("Non-refundable application fee; the Sustainable Development Fee of US$100 per adult per day is paid on top.", "不予退还的申请费；另须缴纳每位成人每天 100 美元的可持续发展费。"), proof: { quote: "A non-refundable, one-off visa application fee of US$40 is also payable.", read: BT_VISA } },
+    more: [more("Sustainable Development Fee: US$100 a day per adult.", "可持续发展费：每位成人每天 100 美元。", "you will be required to pay the Sustainable Development Fee (SDF) of US$100 per day (per adult; concessionary rates apply for children)", BT_VISA),
+      more("Reviewed within five working days.", "五个工作日内审核。", "Once submitted, it will be reviewed within five working days.", BT_VISA),
+      more("The site is the Department of Tourism's.", "该网站由不丹旅游局运营。", "The Department of Tourism takes personal information security seriously", BT_PRIVACY)] }),
+  visit({ id: "tm-visa", country: "TM", short: "Visa from a mission or at Ashgabat airport (US$40 a month)", name: ["Turkmenistan visa", "土库曼斯坦签证"],
+    who: ["A foreign visitor to Turkmenistan; citizens of states with bilateral agreements may follow a different procedure.", "前往土库曼斯坦的外国访客；与土库曼斯坦有双边协定国家的公民可适用不同程序。"],
+    employer: ["Issued by a Turkmen mission or at Ashgabat international airport (US$50 more there), usually within 10 calendar days; a cost-recovery charge is added, and urgent issue costs double.", "由土库曼斯坦驻外使领馆或在阿什哈巴德国际机场签发（机场另收 50 美元），通常 10 个日历日内办结；另收成本补偿费，加急费用翻倍。"],
+    agency: ["Ministry of Foreign Affairs of Turkmenistan (consular service)", "土库曼斯坦外交部领事司"], url: TM_CONSULAR,
+    proof: { quote: "For registration and issuance of visas, the legislation of Turkmenistan provides for the following consular fees", read: TM_CONSULAR },
+    fee: { amount: 40, currency: "USD", note: B("Single entry up to one month (20 up to 10 days, 30 up to 20 days, then 30 a month); a cost-recovery charge is added.", "单次入境一个月以内（10 天内 20、20 天内 30，此后每月 30）；另收成本补偿费。"), proof: { quote: "up to 1 month - 40 USD", read: TM_CONSULAR } },
+    more: [more("US$50 more at Ashgabat airport.", "在阿什哈巴德机场签发另收 50 美元。", "For the issuance of visas at the international airport of Ashgabat, an additional charge is 50 US dollars.", TM_CONSULAR),
+      more("Within 10 calendar days.", "10 个日历日内办结。", "Consular actions are carried out within 10 calendar days from the moment the documents are received by the institution that performs them.", TM_CONSULAR)] }),
+  visit({ id: "so-etas", country: "SO", short: "E-Visa / ETAS, applied for online before travel", name: ["Somalia e-Visa (ETAS)", "索马里电子签证（ETAS）"],
+    who: ["Every foreign national travelling to Somalia, since 1 September 2025.", "自 2025 年 9 月 1 日起，所有前往索马里的外国人。"],
+    employer: ["Applied for on the official portal etas.gov.so with the required documents; the approval comes electronically and is shown on arrival. The passport needs at least six months' validity.", "在官方门户 etas.gov.so 提交申请及所需文件；批准以电子方式发放，入境时出示。护照有效期须至少 6 个月。"],
+    agency: ["Immigration and Citizenship Agency, Federal Government of Somalia", "索马里联邦政府移民和公民身份局"], url: SO_ETAS,
+    proof: { quote: "Effective 1 September 2025, all foreign nationals wishing to travel to Somalia are required to apply for their entry authorisation online, in advance of their journey.", read: SO_ETAS },
+    more: [more("Apply only at etas.gov.so.", "仅在 etas.gov.so 申请。", "Applications are submitted through the official portal at etas.gov.so, where applicants can complete their details, upload the required documents, and receive their authorisation electronically.", SO_ETAS),
+      more("Keep the approval to show on arrival.", "保留批准文件以便入境时出示。", "to keep a copy of their approved authorisation for presentation on arrival", SO_ETAS),
+      more("Passport valid six months.", "护照有效期至少 6 个月。", "Valid passport (minimum 6 months validity)", SO_SERVICES)] }),
+  visit({ id: "nr-visa", country: "NR", short: "Visa requested by email to Nauru Immigration", name: ["Nauru visa", "瑙鲁签证"],
+    who: ["A visitor to Nauru; every visa starts with an email request to Nauru Immigration.", "前往瑙鲁的访客；所有签证均须先通过电子邮件向瑙鲁移民局申请。"],
+    employer: ["Send the visa application form, a scan of the passport's details page and a letter from the employer stating the reason for the trip; at the airport, immigration keeps the passport for processing and returns it later that day or the next morning. Media visas cost AUD 8,000, non-refundable.", "须提交签证申请表、护照资料页扫描件及雇主出具的出行事由信；抵达机场时移民官员会暂扣护照办理，当天晚些时候或次日上午归还。媒体签证费 8,000 澳元，不予退还。"],
+    agency: ["Nauru Immigration, Government of the Republic of Nauru", "瑙鲁共和国政府移民局"], url: NR_VISA,
+    proof: { quote: "For all visa applications including for visiting media personnel, an email request to enter Naoero should be sent to Naoero Immigration.", read: NR_VISA },
+    more: [more("Documents to send.", "需提交的文件。", "Required documents for visa application: A completed visa application form, scanned copy of passport/details page, letter from employer stating reason for trip", NR_VISA),
+      more("Media visas cost AUD 8,000.", "媒体签证费 8,000 澳元。", "for media visa applications the payment of the AUD$8000 media visa application fee", NR_VISA),
+      more("The passport is held for processing on arrival.", "抵达时护照会被暂扣办理。", "immigration officials at the airport will take your passport upon arrival for processing at the office and will be returned later in the day or the following morning", NR_VISA)] }),
+  visit({ id: "to-visa", country: "TO", short: "Visa from an embassy, or on arrival by nationality", name: ["Tonga visitor visa", "汤加访客签证"],
+    who: ["A visitor to Tonga who isn't visa-exempt (Australia, New Zealand, the UK and most Pacific Island nations are); some nationalities can get the visa on arrival.", "不免签的汤加访客（澳大利亚、新西兰、英国及大多数太平洋岛国免签）；部分国籍可办理落地签。"],
+    employer: ["Applied for at the nearest Tongan embassy or consulate with the passport, the application form and documents for the purpose of the trip; it usually takes several days.", "向最近的汤加使领馆提交护照、申请表及与出行目的相关的材料；通常需数日。"],
+    agency: ["Ministry of Foreign Affairs, Government of Tonga", "汤加外交部"], url: TO_MFA,
+    proof: { quote: "Visitors can apply for a visa by submitting their application through the nearest Tongan embassy or consulate.", read: TO_MFA },
+    more: [more("Visa on arrival for some nationalities.", "部分国籍可办理落地签。", "Some visitors can obtain a visa on arrival at Tonga’s main ports of entry. However, eligibility for this service depends on the visitor’s nationality and the duration of their stay.", TO_MFA),
+      more("Exempt: Australia, New Zealand, the UK and most Pacific Island nations.", "免签：澳大利亚、新西兰、英国及大多数太平洋岛国。", "These include countries such as Australia, New Zealand, United Kingdom, and most Pacific Island nations.", TO_MFA),
+      more("Allow several days.", "需预留数日。", "The visa process usually takes several days, so early application is advised.", TO_MFA)] }),
+  visit({ id: "cg-visa", country: "CG", short: "Tourist or business visa from an embassy", name: ["Republic of the Congo visa", "刚果（布）签证"],
+    who: ["Most travellers to the Republic of the Congo (Brazzaville).", "前往刚果共和国（布拉柴维尔）的大多数旅客。"],
+    employer: ["Applied for at the nearest Congolese embassy or consulate, usually with a valid passport, a photo, an invitation letter and a hotel or lodging booking; a yellow fever vaccination is recommended.", "向最近的刚果使领馆申请，通常需有效护照、照片、邀请函及酒店或住宿预订；建议接种黄热病疫苗。"],
+    agency: ["Ministry of Foreign Affairs, Republic of the Congo", "刚果共和国外交部"], url: CG_VISA,
+    proof: { quote: "La plupart des voyageurs ont besoin d'un visa pour entrer en République du Congo.", read: CG_VISA },
+    more: [more("Apply at the nearest embassy or consulate.", "向最近的使领馆申请。", "Vous pouvez demander un visa touristique ou un visa d'affaires auprès de l'ambassade ou du consulat congolais le plus proche.", CG_VISA),
+      more("Documents.", "所需文件。", "Les documents nécessaires pour la demande de visa incluent généralement un passeport valide, une photo d'identité, une lettre d'invitation et une preuve de réservation d'hôtel ou de logement.", CG_VISA),
+      more("Yellow fever vaccination recommended.", "建议接种黄热病疫苗。", "Il est recommandé de se faire vacciner contre la fièvre jaune et de se munir d'un carnet de vaccination avant de voyager en République du Congo.", CG_VISA)] }),
+  visit({ id: "gd-cn-visa-free", cn: true, country: "GD", short: "Visa-free for 30 days", name: ["Visa-free entry to Grenada for Chinese citizens", "中国公民免签入境格林纳达"],
+    who: ["Chinese citizens visiting Grenada for up to 30 days.", "赴格林纳达停留不超过 30 天的中国公民。"],
+    employer: ["Longer stays, work or study need the matching visa; cruise passengers of any nationality staying under 24 hours need no visa. From the Grenada embassy in Beijing.", "更长停留、工作或学习须办理相应签证；任何国籍的邮轮乘客停留不足 24 小时无需签证。来源为格林纳达驻华大使馆。"],
+    agency: ["Ministry of Foreign Affairs of Grenada (Embassy in Beijing)", "格林纳达外交部（驻华大使馆）"], url: GD_WHO,
+    proof: { quote: "Citizens of the People’s Republic of China holding a valid Chinese passport do not need a visa for visits to Grenada not exceeding 30 days.", read: GD_CONSULAR },
+    more: [more("The embassy's full visa list says the same (updated February 2021).", "大使馆完整签证名单内容相同（2021 年 2 月更新）。", "China No Visa required (30 days)", GD_LIST),
+      more("It goes by citizenship, not residence: permanent residents of China who aren't Chinese citizens follow their own nationality's rule.", "以国籍而非居住地为准：非中国公民的中国永久居民按其本国国籍规定办理。", "Visa requirements for travel to Grenada are determined by your country of citizenship, not by your country of residence.", GD_CONSULAR),
+      more("Cruise passengers under 24 hours need no visa.", "邮轮乘客停留不足 24 小时无需签证。", "Cruise ship passengers of any nationality who intend to remain on the island of Grenada for less than twenty–four (24) hours do not require a visa to enter Grenada.", GD_WHO)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

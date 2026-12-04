@@ -1,0 +1,70 @@
+# The site's deploy, batched (Dec 4). Vercel's Hobby plan allows 100 deployments a day for the whole account (Placetta
+# and every other project on it), and this repository alone pushed 68 times in a day, so site updates stopped for 24
+# hours ("Deployment rate limited — retry in 24 hours"). Every push to main was its own deployment, even one that only
+# changed docs or tests.
+#
+# Turned on by one secret: a deploy hook for the placetta project (Vercel: the project, Settings, Git, Deploy Hooks,
+# branch main), saved here as VERCEL_DEPLOY_HOOK (GitHub: Settings, Secrets and variables, Actions). Then vercel.json's
+# git.deploymentEnabled.main goes to false, so Vercel stops building every push, and this deploys main instead: only
+# after CI passes, only when something the site is built from changed, and at most once every 30 minutes (at most 48 a
+# day, usually a handful). Without the secret it does nothing and Vercel keeps deploying every push itself.
+# Every action is pinned to a full commit SHA (the tag it was taken from is in the comment).
+name: Deploy site
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+# one deploy at a time; a newer one waits its turn (GitHub keeps only the newest waiting), so a burst of pushes becomes
+# one deploy of the latest main
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+permissions: { contents: read }
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 45
+    env: { HOOK: "${{ secrets.VERCEL_DEPLOY_HOOK }}" }
+    steps:
+      - name: Is it turned on?
+        id: on
+        run: |
+          if [ -n "$HOOK" ]; then echo "on=1" >> "$GITHUB_OUTPUT"
+          else echo "VERCEL_DEPLOY_HOOK isn't set, so Vercel still deploys every push itself. See the top of .github/workflows/deploy-site.yml." >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: steps.on.outputs.on == '1'
+        with: { fetch-depth: 0, ref: main }
+      - name: The last deploy
+        if: steps.on.outputs.on == '1'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .site-deployed
+          key: site-deployed-${{ github.run_id }}
+          restore-keys: site-deployed-
+      - name: Deploy when the site changed, at most every 30 minutes
+        id: deploy
+        if: steps.on.outputs.on == '1'
+        run: |
+          mkdir -p .site-deployed
+          last=$(cat .site-deployed/sha 2>/dev/null || true); at=$(cat .site-deployed/at 2>/dev/null || echo 0)
+          head=$(git rev-parse HEAD)
+          # what the site isn't built from: notes, tests, the server functions, the filer, the workflows
+          if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null; then
+            changed=$(git diff --name-only "$last" "$head" | grep -Ev '^(docs/|supabase/|worker/|\.github/|scripts/(probe|eval|e2e|fixtures)/|scripts/[^/]*-test\.(ts|mjs)$|[^/]*\.md$)' || true)
+            if [ -z "$changed" ]; then echo "Nothing the site is built from changed since $last." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          fi
+          wait=$(( at + 1800 - $(date +%s) ))
+          if [ "$wait" -gt 0 ]; then echo "Last deploy was under 30 minutes ago: waiting ${wait}s."; sleep "$wait"; git fetch -q origin main && git checkout -q origin/main; head=$(git rev-parse HEAD); fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "$head" > .site-deployed/sha; date +%s > .site-deployed/at
+          echo "deployed=1" >> "$GITHUB_OUTPUT"
+          echo "Deployed $head to Vercel." >> "$GITHUB_STEP_SUMMARY"
+      - name: Remember it
+        if: steps.deploy.outputs.deployed == '1'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .site-deployed
+          key: site-deployed-${{ github.run_id }}

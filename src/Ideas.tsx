@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { useApp } from "./ctx";
 import { I } from "./ui";
-import { ideas, type IdeaIcon } from "./ideas";
+import { ideas, type IdeaIcon } from "./ideas.ts";
 import { nowIso } from "./time";
 import { useCost } from "./CostToOpen";
 

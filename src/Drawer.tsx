@@ -6,7 +6,7 @@ import { signSpotOf } from "./forms/fill";
 import { signRule } from "./forms/esign";
 import { adoptedPng } from "./adoptedSignature";
 import { routeOf } from "./approvalRoute";
-import { whoFiles } from "./firstRun";
+import { whoFiles } from "./firstRun.ts";
 
 /** The form goes as Placetta's own copy of the PDF, which carries the signature: by email, fax or certified mail. */
 const paperRoute = (app?: Application) => { const r = routeOf(app); return r === "email" || r === "fax" || r === "mail"; };

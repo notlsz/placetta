@@ -20,6 +20,7 @@
 // page named in `pay` goes to the person, who pays the agency's fee themselves.
 import type { PageState } from "./guards.ts";
 import type { Probe } from "./probe.ts";
+import { VISA_PLAYBOOKS } from "./visaPlaybooks.ts";
 
 /** One step as the guide prints it. selector is the worker's own selector grammar ("button:", "link:", "label:")
     when the guide names the control; the model confirms it against the page. */
@@ -36,6 +37,9 @@ export type Playbook = {
   guides: string[];                                       // the published guides the steps are written from
   read: string;                                           // when they were read (YYYY-MM-DD)
   verified: null | { on: string; by: string; filing: string };
+  /** The person filing is the applicant, who makes the form's declarations themselves (a visa portal's "I declare the
+      information is true"): Odelia never ticks one, she hands the page back for it (run.ts stopOf). */
+  applicant?: true;
   forms: Record<string, FormSteps>;                       // official form id → its steps
   final: Final[];
   /** Buttons the guide shows only opening the next form, on the page it names ("Schedule Inspection" on AB+C's My
@@ -55,7 +59,7 @@ export type Playbook = {
 
 const ACA = "https://dallascityhall.com/departments/sustainabledevelopment/DCH%20documents/3.%20Applying%20for%20a%20Commercial%20Alteration%20and%20Addition%20Application.pdf";
 
-export const PLAYBOOKS: Playbook[] = [
+export const US_PLAYBOOKS: Playbook[] = [
   {
     host: "aca-prod.accela.com",
     name: "Accela Citizen Access (DallasNow, Fort Worth, Permit Arlington)",
@@ -607,6 +611,8 @@ export const PLAYBOOKS: Playbook[] = [
     },
   },
 ];
+/** Every portal playbook: the US agencies above, then the online visa portals (src/visaPlaybooks.ts). */
+export const PLAYBOOKS: Playbook[] = [...US_PLAYBOOKS, ...VISA_PLAYBOOKS];
 
 const norm =(s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 const headings = (s: PageState) => [s.title, ...s.headings].map(norm).join(" | ");

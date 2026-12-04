@@ -71,6 +71,8 @@ for (const mock of MOCKS) {
       assert.equal(payOn(p, s), step.do === "pay", `${at}: fee page`);
       const stop = mustStop(s);
       if (step.do === "pay") assert.ok(!stop || stop.reason === "payment", `${at}: ${stop?.reason}`);
+      // a visa page that asks for the passport number is handed back for it (guards.ts SECRET): the guide's step says so
+      else if (stop?.reason === "secret_number") assert.ok(/passport number is the applicant's/i.test(step.note), `${at}: the step says the passport number is handed back`);
       else assert.equal(stop, null, `${at}: no guard stops a documented page`);
       if (step.do === "receipt") assert.ok(p.receipt.some((w) => heads(s).includes(norm(w))), `${at}: the guide's receipt page`);
     }

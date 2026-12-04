@@ -78,6 +78,32 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-04 (founder: incorporation in every state and company type, government documents from the inbox, business
+  checking accounts): the inbox sweep (`integrations/inbox_docs.ts`: government senders signed by their own domain,
+  documents only, two years back, deduplicated), every other kind of company in 30 states with 67 quoted fees
+  (`src/forms/entityKinds.ts`), and the business account through Stripe's Financial Accounts, off until Stripe approves
+  the platform (`supabase/functions/bank`). Fixed on the way: the mailbox reader garbled 8-bit mail (LESSONS).
+- 2026-12-04 (founder: "ok make it work autonomous end to end"): visa applications. Six portal playbooks (BJ, LR, MW,
+  MZ, SS, TD) and copies of their pages; the dry run now acts as the applicant in the live view and each run reaches
+  its receipt, sent once, with only the applicant's sign-in, passport number, declaration and fee handed back.
+  Fixed on the way: the passport guard in French and other languages, a passport's dates no longer read as its number
+  or a card's expiry, declarations kept for the applicant (`Playbook.applicant`), "Save and continue" and
+  "Précédent" in the harness, the mock server's charset, and selfFileScope no longer switching on a notReady form by
+  the word "portal". Limits: the copies are written from guides, not recorded; each stays notReady until its own id is
+  listed, and its first live filing is watched.
+- 2026-12-04 (founder: "make everything 9.5", records): Odelia reads a connected calendar (`read_calendar`, the
+  integrations function's `calendar_list`, supabase/functions/integrations/calendar.ts). Checked by `deno test
+  supabase/functions/integrations/calendar_test.ts` (Google and Outlook replies read, all-day ends, ranges) and
+  `npm run test:agent` ("read_calendar": a week read, an event with instructions set aside). Limits: no production
+  workspace has a calendar connected, so it hasn't been read live.
+- 2026-12-04 (founder: "make it so odelia can use the store tools herself without the customer needing to touch"):
+  the Stores flow's eight tools are Odelia's too (`src/storeAgent.ts`; `plan_stores`, `check_stores`, `store_checks`,
+  `where_we_stand`, `answer_questionnaire`, `value_report`, `share_status_link`, `share_with_headquarters`). A tap in
+  Store tools hands the job to her; Open is the screen. Where you stand names each place's next step with Hand to
+  Odelia. Checked by `npm run test:agent` ("the store tools, by Odelia": what each store holds read from its records,
+  renewals planned once, Ask me first, a Never rule, a viewer, an address from a file) and `npm run test:extreme`
+  (section 11). Limits: sharing still waits for an owner's tap in the app, by design; a store the registry can't place
+  is said, not planned.
 - 2026-12-04 (founder: "make each action in updates super easy to resolve ... annoy the user as little as infrequent
   as possible"): the morning's notice about what waits on the owner. It was two notices a day, each keyed by the
   date; now one per set of things, reminders on days 3, 10 and 24 then every 30 (`src/notice.ts`,
@@ -102,6 +128,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   beside it (read by the model off a copy with the boxes numbered), values go in by box id, a label two boxes share is
   never guessed, a long form lists 150 at a time, and a locked PDF is said to be locked. `npm run test:docfill` runs
   every real form; `npm run test:agent` ("fill_document on PDF forms").
+- 2026-12-04, later (founder: "make each possible"): a PDF with no boxes (a print to PDF, a scan) is filled by writing
+  on the page: the model reads where each blank is off a copy with a grid of points drawn over it, each value is written
+  at its spot, and the filled copy goes back once to check each landed on its blank (one moved if not). Calendars,
+  payroll, vendor payments and bank lines exported as .ics, .csv or .xlsx are read and added up by code
+  (`read_records`, src/records.ts), account and Social Security numbers to their last four. The production probe fills
+  an IRS SS-4 on the live model every night (`fill-own-form`). Locked PDFs stay locked (LESSONS.md).
+  `npm run test:docfill`, `npm run test:records`, `npm run test:agent`.
 ### 2026-12-04: where Odelia's steps go, from 30 days of production runs
 
 Read from `agent_runs` (25 task runs, 13 watch runs): a task takes 3.25 model rounds on average, each about 5.5
@@ -280,3 +313,15 @@ Open:
 - 2026-12-04, morning (visa loop, continued): Lesotho, Suriname, Liberia's online visa on arrival and Benin's e-Visa.
   Liberia and Benin are portal forms (29 now, all notReady); Lesotho's portal notice went 404, so it stays a route.
   Djibouti's e-visa is drawn in script, and Senegal's, Palau's and St Vincent's pages didn't answer this reader.
+- 2026-12-04, morning (visa loop, continued): Dominica, Guyana, Chad, Moldova, Burkina Faso, Bhutan and Turkmenistan,
+  each from the government's own page. Guyana, Chad, Moldova and Burkina Faso are portal forms (33 now, all notReady;
+  Moldova's has a CAPTCHA, so a person passes it). 124 countries with at least one route, 119 with a visit route.
+  Moldova's routes include the one most Chinese travellers will use: visa-free while holding a valid EU, Schengen, UK,
+  US or Canada visa. Refused or drawn in script: North Macedonia (Livewire), Albania (bot wall), Bolivia, Cameroon,
+  Togo, Gabon, Madagascar, São Tomé, Guatemala, Nicaragua, Bahrain, Kuwait's e-visa and most of the Pacific.
+- 2026-12-04, afternoon (visa end to end, founder: "make 9.5 test end to end for each"): `npm run test:visa-e2e`
+  (46,222 checks: every country, twelve passports, English and Chinese, every route picked from chat and from Home) and
+  `scripts/visa-live.mjs` (every portal's start page, nightly). Fixed what it found: Home's visa sheet showed work
+  countries only, so 65 travel countries couldn't be picked; "I'm a X citizen. ...?" and "我是X公民" weren't
+  understood for most countries; "Georgia" alone; a passport pick on Home; six CAPTCHAs on record; Trinidad and Tobago's
+  new host; Antigua's forward to a non-government host. Not reached: pages past each portal's start page.
