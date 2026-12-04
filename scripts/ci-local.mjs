@@ -19,8 +19,12 @@ const skip = new Set(opt("skip").split(",").filter(Boolean)), only = new Set(opt
 const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
 // tests that need the live model (keys) or a database aren't run here
 const NEEDS_MORE = new Set(["test:eval"]);
-const tests = [...new Set([...ci.matchAll(/npm run (test:[a-z-]+)/g)].map(m => m[1]))]
+const tests = [...new Set([...ci.matchAll(/npm run (test:[a-z0-9-]+)/g)].map(m => m[1]))]
   .filter(t => !NEEDS_MORE.has(t) && !skip.has(t) && (!only.size || only.has(t)));
+// every name read from CI is a script here (Dec 4: the pattern had no digits, so test:visa-e2e ran as "test:visa-e")
+const scripts = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts ?? {};
+const unknown = tests.filter(t => !scripts[t]);
+if (unknown.length) { console.log(`FAIL not scripts in package.json, though CI names them: ${unknown.join(", ")}`); process.exit(1); }
 
 const run = t => new Promise(res => {
   const t0 = Date.now();

@@ -78,6 +78,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-04 (founder: "make finding customers 9.5 / also add in the paywall now ... we only offer our service to paid
+  customers ... create a exceptional confirmation email ... image 2-3 after verification"):
+  Finding customers: a lead is saved only from a page read in the run, its contact only as that page shows it, and
+  the pages read survive a hand-over; a draft tied to a lead reaches the address its page publishes (the shield had
+  refused every one once the page was read); a first note gets the sender's name, postal address and a stop line
+  added, goes by email until they answer, and stops after three unanswered (shown on Leads).
+  Sign-up: the emails are Placetta's own, English or Chinese by the person's language, with the code in the subject
+  and a link that works on any device (scripts/auth-emails.mjs, applied by the deploy); after the link, "Welcome to
+  Placetta" for a new account and "You're signed in" for a returning one (src/cloud/Paywall.tsx Verified).
+  Paywall: without the store plan, a workspace sees its plan preview, free, and the store plan with its renewal terms
+  and one button to Stripe; Odelia, filings and the team's work are refused by the database without it (migration
+  20261204120000_paid_only). Workspaces from before keep their allowance until 2026-12-19, and the app says so.
+  Checked by `npm run test:leads`, `test:agent`, `test:extreme`, `test:redteam` (L1 to L4), `test:e2e` (seed: the
+  paywall, a comp, a workspace from before), Go's own template engines on every email (nil, empty, English, Chinese and
+  odd metadata), and `node scripts/fit-check.mjs --signin --align` through the welcome and the paywall at 375, 768 and
+  1280. Limits: institutional emails only was not done (free addresses are how many owners sign up; the paywall does the
+  filtering); the emails' logo shows once the site deploys.
 - 2026-12-04 (founder: "ok make it work autonomous end to end"): visa applications. Six portal playbooks (BJ, LR, MW,
   MZ, SS, TD) and copies of their pages; the dry run now acts as the applicant in the live view and each run reaches
   its receipt, sent once, with only the applicant's sign-in, passport number, declaration and fee handed back.

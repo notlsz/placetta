@@ -108,7 +108,9 @@ export type RunState = {
   /** The shield's state across chunks (src/security): what the run has done by kind, spent, which addresses came from
    *  outside and where, and whether it read something poisoned. A resumed chunk picks it up, so a limit or a taint
    *  isn't reset by a hand-over. */
-  security?: { used: Record<string, number>; spent: number; untrusted: [string, { label: string; bad: boolean }][]; taint: "none" | "flagged" | "quarantined" };
+  security?: { used: Record<string, number>; spent: number; untrusted: [string, { label: string; bad: boolean }][]; taint: "none" | "flagged" | "quarantined";
+    /** the web pages read so far and the contacts each showed: what a lead may cite after a hand-over (src/leadgen) */
+    pages?: [string, { emails: string[]; phones: string[] }][] };
   /** Agent memory (src/odeliaMemory/context.ts): what this run learned, for agent-run to save when it ends. */
   mem?: RunMemoryOut;
   /** The prompt cache: tokens each provider served from its cache, and the stable prefix's fingerprint. */
@@ -405,6 +407,7 @@ async function roundsLoop(o: {
   if (st.security) {
     Object.assign(shield.policy.used, st.security.used); shield.policy.spent = st.security.spent; shield.policy.taint = st.security.taint;
     for (const [e, v] of st.security.untrusted) { shield.policy.untrusted.add(e); shield.seen.set(e, v); }
+    for (const [k, v] of st.security.pages ?? []) shield.pages.set(k, { emails: new Set(v.emails), phones: new Set(v.phones) });
   }
   // the person's own words (the request and their earlier turns) are where trusted addresses come from; hidden characters
   // in them (zero-width, direction marks, tag characters) are taken out before any model reads them
@@ -412,7 +415,8 @@ async function roundsLoop(o: {
   if (st.request) { const n = neutralize(st.request, { html: false }); st.request = n.text; }
   const save = (): RunState => ({ ...st, lastToolAt: made.lastToolAt, made: { apps: [...made.apps], approvals: made.approvals, memory: made.memory, skills: made.skills, files: made.files, matches: made.matches, table: made.table, ...(made.asks?.length ? { asks: made.asks } : {}),
     ...(made.job ? { job: made.job } : {}), ...(made.split?.length ? { split: made.split } : {}) }, undo: rec.recs(), outside,
-    security: { used: { ...shield.policy.used } as Record<string, number>, spent: shield.policy.spent, untrusted: [...shield.seen.entries()].filter(([e]) => shield.policy.untrusted.has(e)), taint: shield.policy.taint } });
+    security: { used: { ...shield.policy.used } as Record<string, number>, spent: shield.policy.spent, untrusted: [...shield.seen.entries()].filter(([e]) => shield.policy.untrusted.has(e)), taint: shield.policy.taint,
+      ...(shield.pages.size ? { pages: [...shield.pages.entries()].slice(-80).map(([k, v]) => [k, { emails: [...v.emails].slice(0, 40), phones: [...v.phones].slice(0, 40) }] as [string, { emails: string[]; phones: string[] }]) } : {}) } });
   const mainRole: Role = o.role ?? "plan";
   const model = messagesModel("server", (body, _signal, deep, role) => o.send(body, deep, role ?? mainRole));
   // A remote request (or plain SMS) can't make changes it's not allowed to, whichever tool would make them.

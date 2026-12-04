@@ -2271,3 +2271,50 @@ flag was read by the approval card but not by the switch.
 - On an applicant's own form (`Playbook.applicant`) the sign-in, the declaration and the passport number are theirs:
   the dry run asserts each is handed back and none is done by Odelia.
 - A destination that says it isn't ready is switched on only by its own id.
+
+## 2026-12-04: every first note to a lead was refused once Odelia read its page, and the test never read one
+
+**What happened.** Finding customers: Odelia reads a business's page, saves it as a lead with the email the page
+publishes, and drafts the first note to that address. The shield marks every address on an outside page as untrusted,
+and the recipient rule refuses a message to one ("appears only in content Odelia read from outside"). So on the
+production model, every first note to a lead whose contact page she had read in that run was refused. The scripted
+test drafted to the same address and passed: it never fed the page through the run, so the address was never
+untrusted. The same gap let a lead cite a page the run never opened, or a contact its page doesn't show.
+
+**Why.** The scripted model skipped the part of a run that comes from outside (the search service's web_fetch blocks in
+the model's own turn), and the shield and the leads were each tested alone.
+
+**Rules.**
+- A scripted run whose tools depend on what the model read feeds that content in the way production does: the
+  web_fetch blocks in the model's turn (`readThen` in scripts/agent-test.ts and scripts/extreme-test.ts, `fetched` in
+  scripts/leads-test.ts), so the shield sees what it would see.
+- A lead cites only a page read in the run, and keeps a contact only as that page shows it (`Shield.pages`, kept across
+  a hand-over). A draft tied to that lead may go to that published address, and only in a run that read no planted
+  instructions (`decideCall`'s `published`); the red team attacks the exception's edges.
+- A first note to a business names the sender, gives a postal address and a way to stop (CAN-SPAM), goes by email
+  until they answer (a text needs consent first), and stops after three unanswered.
+
+## 2026-12-04: the local CI runner ran "test:visa-e" instead of test:visa-e2e
+
+**What happened.** `npm run test:ci-local` reads CI's steps from ci.yml with a pattern of letters and dashes, so
+`test:visa-e2e` was read as `test:visa-e`, which isn't a script: the runner reported a failure in 0 seconds and the
+real suite never ran before a push.
+
+**Why.** The pattern was written for the names there were, not for the names a script can have.
+
+**Rules.**
+- A name read out of another file is matched with every character such names can hold (digits too).
+- The runner checks each name it read is a script in package.json, and stops naming the ones that aren't.
+
+## 2026-12-04: onboarding moved to one question at a time, and the fit check stopped walking it
+
+**What happened.** The fit check's signed-out walk filled the legal name, owner and address on one screen. Onboarding
+asks them one at a time now, after the yes-or-no questions and the plan Odelia builds, so the step was "not
+reached, stopped" and every screen after it dropped out of the check with one log line and a passing exit code.
+
+**Why.** An unreached step was a note, not a failure.
+
+**Rules.**
+- A step the walk can't reach fails the run, named with its width, so a screen can't silently leave the check.
+- The walk signs up the way scripts/qa-walk.mjs does (answers "Not sure", goes on from the plan, one answer at a
+  time); a change to onboarding's steps changes both.

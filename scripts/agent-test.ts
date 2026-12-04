@@ -131,6 +131,11 @@ const ask = (...calls: [string, unknown][]): { content: Block[]; stop_reason: st
 /** Some words first, then tools. */
 const sayUse = (text: string, ...calls: [string, unknown][]) => { const r = ask(...calls); return { content: [{ type: "text", text }, ...r.content], stop_reason: "tool_use" }; };
 const say = (text: string) => ({ content: [{ type: "text", text }], stop_reason: "end_turn" });
+/** The search service read these pages inside the model's turn (web_fetch, its blocks first), then the model asks for tools. */
+let srv = 0;
+const readThen = (pages: [string, string][], r: { content: Block[]; stop_reason: string }) => ({ ...r, content: [...pages.flatMap(([url, data]) => { const id = `srvtoolu_p${++srv}`; return [
+  { type: "server_tool_use", id, name: "web_fetch", input: { url } },
+  { type: "web_fetch_tool_result", tool_use_id: id, content: { type: "web_fetch_result", url, content: { type: "document", source: { type: "text", media_type: "text/plain", data }, title: url } } } as unknown as Block]; }), ...r.content] });
 
 /** Every tool call in a conversation with its result. */
 function callsOf(messages: { role: string; content: unknown }[]): Call[] {
@@ -4250,19 +4255,24 @@ console.log("\n# Finding customers: the plan, the leads with their sources, a dr
   const r = await agent({ ws: start, prompt: "Find customers for our furniture store", script: [
     () => ask(["find_customers", {}]),
     c => { const adj = c.out("find_customers").adjacent as { kind: string }[];
-      return ask(["save_leads", { leads: [
+      return readThen([["https://marloweinteriors.example/portfolio", "Marlowe Interiors: three whole-home projects finished this autumn."], ["https://marloweinteriors.example/contact", "Write to the studio: studio@marloweinteriors.example"],
+        ["https://ternhomes.example/communities", "Tern Homes: a 42-home community opens in spring."], ["https://county.example/records", "Recorded sales, October."]], ask(["save_leads", { leads: [
         { name: "Marlowe Interiors", kind: adj.find(a => a.kind === "interior-designers")!.kind, why: "Portfolio shows three whole-home projects finished this autumn", source: "https://marloweinteriors.example/portfolio", contact: "studio@marloweinteriors.example", contact_source: "https://marloweinteriors.example/contact", where: "Pasadena, CA" },
         { name: "Tern Homes", kind: "home-builders", why: "Opening a 42-home community in spring", source: "https://ternhomes.example/communities" },
-        { name: "People who just bought a home in Pasadena", why: "Closed last month", source: "https://county.example/records" }] }]); },
+        { name: "People who just bought a home in Pasadena", why: "Closed last month", source: "https://county.example/records" },
+        { name: "Glass House Realty", kind: "real-estate-agents", why: "Listed eight homes this week", source: "https://glasshouse.example/listings" }] }])); },
     c => ask(["draft_message", { to: "studio@marloweinteriors.example", lead_id: (c.out("save_leads").saved as { id: string }[])[0].id, title: "First note to Marlowe Interiors",
-      message: "Hello, I saw the three whole-home projects in your portfolio. We keep a trade account for designers: 20% off and samples the same week. Would a price list help? Harbor Home, 100 Main St, Los Angeles. Reply stop and I won't write again." }]),
+      message: "Hello, I saw the three whole-home projects in your portfolio. We keep a trade account for designers: 20% off and samples the same week. Would a price list help?" }]),
     () => say("I saved 2 leads and drafted the first note to Marlowe Interiors for your approval. A list of home buyers isn't something I keep: the designers and builders who serve them are."),
     () => say("I saved 2 leads and drafted the first note to Marlowe Interiors for your approval."),
   ] });
   const plan = callNamed(r, "find_customers")[0], saved = callNamed(r, "save_leads")[0], draft = callNamed(r, "draft_message")[0];
   ok(plan.ok && (plan.parsed?.adjacent as { kind: string }[]).some(a => a.kind === "real-estate-agents"), "the plan names the adjacent trades");
-  ok(saved.ok && (saved.parsed?.saved as unknown[]).length === 2 && /private person or household/.test((saved.parsed?.refused as string[])[0]), "two businesses saved; the list of home buyers refused");
+  ok(saved.ok && (saved.parsed?.saved as unknown[]).length === 2 && (saved.parsed?.refused as string[]).some(x => /private person or household/.test(x)), "two businesses saved; the list of home buyers refused");
+  ok((saved.parsed?.refused as string[]).some(x => /Glass House Realty: https:\/\/glasshouse\.example\/listings wasn't opened in this run/.test(x)), "a business whose page was never read in the run isn't saved: the page the model cites must be one it read", saved.parsed);
   ok(draft.ok && r.w.approvals.some(a => a.id === draft.parsed?.approval_id && a.kind === "send"), "the first note waits for approval: nothing was sent");
+  const note = String(r.w.approvals.find(a => a.id === draft.parsed?.approval_id)?.data?.find(d => d.id === "msg")?.value ?? "");
+  ok(note.includes("Lucky Leaf Tea LLC") && note.includes("136-20 Roosevelt Ave, Flushing, NY 11354") && /reply "no thanks"/.test(note), "the note the owner approves names the business, gives its postal address and a way to stop (CAN-SPAM), added from the workspace", note);
   ok(r.w.leads?.length === 2 && r.w.leads[0].approval === draft.parsed?.approval_id && r.w.leads.every(l => /^https:/.test(l.source)), "each lead keeps its source, and the draft is tied to its lead");
   // the owner approves the note; later they say it sold
   const approved = dropApproval(String(draft.parsed?.approval_id))(r.w);
@@ -4273,6 +4283,18 @@ console.log("\n# Finding customers: the plan, the leads with their sources, a dr
   ] });
   const won = callNamed(r2, "update_lead")[0];
   ok(won.ok && r2.w.leads![0].stage === "won" && r2.w.leads![0].won?.value === 4650 && !!r2.w.leads![0].reached, "the sale is on the lead, with what it was worth");
+
+  // a hand-over mid-run (the chunk ran out of time) keeps what was read: a lead saved after it may cite those pages
+  const first = await agent({ ws: start, prompt: "Find interior designers who could buy from us", delay: 30, until: Date.now() + 15, script: [
+    () => readThen([["https://www.oakandlinen.example/about/", "Oak & Linen Design opened a second studio in Glendale. hello [at] oakandlinen [dot] example"]], ask(["find_customers", {}])),
+  ] });
+  ok(!!first.paused && (first.paused.security?.pages ?? []).some(([k, v]) => k === "oakandlinen.example/about" && v.emails.includes("hello@oakandlinen.example")), "the pages read so far go into the run's state with their contacts, a spelled-out address read as one", first.paused?.security?.pages);
+  const resumed = await agent({ ws: first.w, state: JSON.parse(JSON.stringify(first.paused)) as RunState, script: [
+    () => ask(["save_leads", { leads: [{ name: "Oak & Linen Design", kind: "interior-designers", why: "Opened a second studio in Glendale", source: "https://oakandlinen.example/about", contact: "hello@oakandlinen.example", contact_source: "https://oakandlinen.example/about" }] }]),
+    () => say("Saved Oak & Linen Design."),
+  ] });
+  const after = callNamed(resumed, "save_leads")[0];
+  ok(after?.ok && (after.parsed?.saved as unknown[]).length === 1 && !after.parsed?.contact_left_off && resumed.w.leads?.[0]?.contact === "hello@oakandlinen.example", "and the resumed chunk saves the lead with its contact", after?.parsed);
 }
 
 console.log("\n# Every declared tool is exercised");

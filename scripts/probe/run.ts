@@ -632,6 +632,47 @@ async function storeTools(): Promise<Result> {
   return r;
 }
 
+/* ------------------------------------------------------------------ finding customers, on the production model */
+
+/** Finding customers (Dec 4): a furniture store in Los Angeles, its mailing address on record, asks for interior
+ *  designers who could buy from it. On the production model with web research: she plans with find_customers, saves
+ *  only businesses whose pages she read (save_leads refuses any other), drafts the first note to one with lead_id, and
+ *  the card carries the store's name, its postal address and a way to stop. Nothing is sent: the note is a card, and
+ *  the leads and the card are deleted with the workspace. */
+async function findCustomers(): Promise<Result> {
+  const r: Result = { id: "find-customers", kind: "document", checks: [], ms: 0 }, t0 = Date.now(), ok = recorder(r);
+  try {
+    const owner = await person("leads");
+    const ws = await workspace(owner, "Probe Harbor Home");
+    const same = (t: string) => ({ en: t, zh: t });
+    const ADDRESS = "1200 S Figueroa St, Los Angeles, CA 90015";
+    const seed = normalizeState("Probe Harbor Home", {
+      business: same("Probe Harbor Home"), meta: { what: "Furniture store", city: "Los Angeles", region: "CA" },
+      facts: [{ id: "f-mail", group: "business", label: same("Mailing address"), value: same(ADDRESS), source: same("Owner") }],
+      stores: [{ id: "st-la", name: same("Los Angeles"), address: ADDRESS, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] }],
+    } as Partial<Workspace>);
+    await sql(`update public.workspaces set state = ${lit(JSON.stringify(seed))}::jsonb where id = ${lit(ws)}`);
+    const res = await ask(owner, ws, "Find interior design studios in Pasadena that could buy furniture from us for their clients. We give designers 15% off as a trade discount, and a first order is usually about $3,000. Save the three best as leads, and draft the first note to one that publishes an email, for my approval.", "en", 12);
+    r.run = res.run?.id; r.reply = replyText(res.run).slice(0, 600); r.cost = Number(res.run?.cost_usd ?? 0);
+    if (!ok("the search finished", res.run?.status === "done", res.error ?? res.run?.error ?? res.run?.status)) return r;
+    const rec = await one<{ trace: { k: string; n: string }[] | null }>(`select trace from public.agent_runs where id = ${lit(res.run?.id ?? "")}`);
+    const used = (rec?.trace ?? []).filter((t) => t.k !== "model").map((t) => t.n);
+    ok("she planned with find_customers and saved what she found", used.includes("find_customers") && used.includes("save_leads"), used);
+    const w = await load(ws), leads = w.leads ?? [];
+    ok("each lead is a business with the fact that makes it worth a message and the page it is on", leads.length >= 1 && leads.every((l) => /^https:\/\//.test(l.source) && !!l.why.trim()), leads.map((l) => ({ name: l.name, why: l.why, source: l.source, contact: l.contact })));
+    const lead = leads.find((l) => l.approval), card = lead ? w.approvals.find((a) => a.id === lead.approval) : undefined;
+    const msg = String(card?.data?.find((d) => d.id === "msg")?.value ?? ""), to = String(card?.data?.find((d) => d.id === "to")?.value ?? "");
+    ok("the first note waits for approval, tied to its lead, to the address its page publishes", !!card && card.kind === "send" && !!lead?.contact && to.toLowerCase().includes((lead.contact.match(/[^\s,;]+@[^\s,;]+/)?.[0] ?? "\u0000").toLowerCase()),
+      { lead: lead && { name: lead.name, contact: lead.contact, contact_source: lead.contact_source }, to, used, reply: replyText(res.run).slice(0, 300) });
+    ok("it carries the store's name, its postal address and a way to stop hearing from it", /Probe Harbor Home/.test(msg) && msg.includes("1200 S Figueroa St") && /no thanks|unsubscribe|opt out|stop/i.test(msg), msg.slice(0, 700));
+    ok("nothing was sent: the card is still open", !!card && !w.closed.some((a) => a.id === card.id));
+  } catch (e) {
+    ok("no crash", false, String((e as Error)?.stack ?? e).slice(0, 400));
+  }
+  r.ms = Date.now() - t0;
+  return r;
+}
+
 async function pool<T, R>(items: T[], n: number, f: (x: T) => Promise<R>) {
   const out: R[] = []; let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await f(items[k]); } }));
@@ -657,6 +698,8 @@ async function main() {
     if (!flag("--no-documents") && (!only || only.includes("fill-own-form"))) { await breathe(); const d = await ownForm(); results.push(d); console.log(line(d)); }
     // the store tools, done by Odelia: every run unless left out, or alone (--only store-tools)
     if (!flag("--no-documents") && (!only || only.includes("store-tools"))) { await breathe(); const d = await storeTools(); results.push(d); console.log(line(d)); }
+    // finding customers on the live web: only when asked for (--only find-customers), as it reads real businesses' pages
+    if (only?.includes("find-customers")) { await breathe(); const d = await findCustomers(); results.push(d); console.log(line(d)); }
   } finally {
     if (!flag("--keep")) { const c = await cleanup(); console.log(`cleaned up ${c.workspaces} workspaces and ${c.users} accounts`); }
   }

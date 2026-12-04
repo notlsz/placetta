@@ -168,8 +168,9 @@ export const onAuth = (fn: (s: Session | null, event: string) => void) => supaba
 const human = async (a: Parameters<typeof humanToken>[0]) => { const captchaToken = await humanToken(a); return captchaToken ? { captchaToken } : {}; };
 /** Supabase refused the call because the human check failed (missing, used or wrong token). */
 const captcha = (e: { code?: string; message?: string }) => err("captcha", e.message ?? "captcha failed");
-export async function sendSignIn(email: string) {
-  const { error } = await supabase().auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: appHome(), ...(await human("code")) } });
+/** lang: the language a new account's emails go out in (user_metadata.lang, which scripts/auth-emails.mjs reads). */
+export async function sendSignIn(email: string, lang?: "en" | "zh") {
+  const { error } = await supabase().auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: appHome(), ...(lang ? { data: { lang } } : {}), ...(await human("code")) } });
   if (error) throw isCaptchaError(error) ? captcha(error) : err(error.status === 429 ? "rate_limited" : "auth", error.message);
 }
 /** Email and password: works without any email being sent once "Confirm email" is off in Supabase. */
@@ -206,12 +207,32 @@ export async function changePassword(password: string) {
   const { error } = await supabase().auth.updateUser({ password });
   if (error) throw err(error.code === "weak_password" ? "weak" : error.code === "same_password" ? "same" : error.code === "reauthentication_needed" ? "reauth" : error.status === 429 ? "rate_limited" : "auth", error.message);
 }
-export async function signUpPassword(email: string, password: string): Promise<{ confirm: boolean }> {
-  const { data, error } = await supabase().auth.signUp({ email, password, options: { emailRedirectTo: appHome(), ...(await human("signup")) } });
+export async function signUpPassword(email: string, password: string, lang?: "en" | "zh"): Promise<{ confirm: boolean }> {
+  const { data, error } = await supabase().auth.signUp({ email, password, options: { emailRedirectTo: appHome(), ...(lang ? { data: { lang } } : {}), ...(await human("signup")) } });
   if (error) throw isCaptchaError(error) ? captcha(error) : err(error.code === "user_already_exists" ? "exists" : error.code === "weak_password" ? "weak" : error.status === 429 ? "rate_limited" : "auth", error.message);
   // an existing email comes back with no identities and no session (Supabase hides that the account exists)
   if (!data.session && data.user && (data.user.identities ?? []).length === 0) throw err("exists", "An account with this email already exists.");
   return { confirm: !data.session };
+}
+/** The language the sign-in emails go out in, kept in step with the app's (an account made before user_metadata.lang
+ *  was set, or one that switched): best effort, never in the way. */
+export async function rememberLang(lang: "en" | "zh") {
+  if (PREVIEW) return;
+  const s = await getSession().catch(() => null);
+  if (!s || (s.user.user_metadata as { lang?: unknown } | undefined)?.lang === lang) return;
+  await supabase().auth.updateUser({ data: { lang } }).catch(() => undefined);
+}
+/** Whether this workspace may use Placetta beyond its free plan preview (public.paywall_status, migration
+ *  20261204120000_paid_only), and when its notice ends if it's inside one. The database and the server enforce it
+ *  either way, so the app never locks anyone out on a doubt: before that migration runs, or when the check fails,
+ *  it answers paid. The preview answers it too (src/cloud/preview.ts: /app/?paywall shows the paywall). */
+export async function paywallStatus(ws: string): Promise<{ paid: boolean; grace_until: string | null }> {
+  try {
+    const { data, error } = await supabase().rpc("paywall_status", { ws });
+    if (error) return { paid: true, grace_until: null };
+    const d = data as { paid?: unknown; grace_until?: unknown } | null;
+    return { paid: d?.paid !== false, grace_until: typeof d?.grace_until === "string" ? d.grace_until : null };
+  } catch { return { paid: true, grace_until: null }; }
 }
 export async function verifyCode(email: string, token: string) {
   const { error } = await supabase().auth.verifyOtp({ email, token, type: "email" });

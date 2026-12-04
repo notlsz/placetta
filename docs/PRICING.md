@@ -26,6 +26,13 @@ each number is in `docs/PRICING-RESEARCH.md`; how the team quotes it is in `docs
 | Plan preview | Free | Never |
 | Government, agency and notary fees | At cost, never marked up | Paid by the business to the agency, or passed through at cost |
 
+Paid customers only (the founder, 2026-12-04: "we only offer our service to paid customers"). Without the store plan
+(or a comp), a workspace has its plan preview and nothing else: no Odelia, no filings, no team work. The database
+refuses them (`plan_paid`, `ai_budget` with no allowance, `can_file_app`; migration 20261204120000_paid_only) and the
+app shows the paywall: the plan preview in full, then the store plan and its renewal terms (src/cloud/Paywall.tsx).
+The prices above are unchanged. Workspaces that existed before keep the old $5 allowance and per-license filing until
+2026-12-19, and the app tells them. Before this, the simple model without the plan had $5 of Odelia a month.
+
 What changed from the founder's first numbers, and why: the update made the $149 store plan the main subscription for
 every store (it had been the 10+ chain plan only), so tracking moved from free into the plan and renewals Odelia files
 on her own are included in it. The plan preview stays the free entry point. The $299, $999 and $99 prices and

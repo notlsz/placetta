@@ -215,6 +215,25 @@ try {
     const r = await rpc("create_workspace", { p_name: "Golden Ox Noodle", p_state: seedState, p_authorized: true }, owner.jwt);
     check("owner creates the workspace through PostgREST", r.status === 200 && typeof r.data === "string", r);
     ws = r.data;
+    // Paid customers only (20261204120000_paid_only): made after the paywall shipped, on the simple model, with no plan,
+    // it has no allowance (Odelia answers plan_required) and the app shows the paywall; a comp lifts it
+    const ps0 = await rpc("paywall_status", { ws }, owner.jwt);
+    const bud0 = (await sql`select public.ai_budget(${ws}) as b`)[0].b;
+    check("paid customers only: a new workspace with no plan isn't paid, has no notice and no allowance", ps0.status === 200 && ps0.data?.paid === false && !ps0.data?.grace_until
+      && bud0.plan === "none" && Number(bud0.limit_usd) === 0 && bud0.price_model === "simple", { ps0: ps0.data, bud0 });
+    const outsider = await rpc("paywall_status", { ws }, hq.jwt);
+    check("someone outside the workspace can't read whether it paid", outsider.status >= 400, outsider);
+    await sql`update public.billing set comped = true where workspace_id = ${ws}`;
+    check("a comp lifts the paywall", (await rpc("paywall_status", { ws }, owner.jwt)).data?.paid === true && (await sql`select public.ai_budget(${ws}) as b`)[0].b.plan === "comped");
+    await sql`update public.billing set comped = false where workspace_id = ${ws}`;
+    // a workspace from before the paywall keeps the old allowance until its notice ends (2026-12-19), then the same rule
+    await sql`update public.workspaces set created_at = (select at - interval '1 day' from public.paywall_since) where id = ${ws}`;
+    const ps1 = await rpc("paywall_status", { ws }, owner.jwt), bud1 = (await sql`select public.ai_budget(${ws}) as b`)[0].b;
+    const inNotice = Date.now() < Date.parse("2026-12-19T05:00:00Z");
+    check(inNotice ? "a workspace from before the paywall: paid until 2026-12-19, with the $5 it had" : "a workspace from before the paywall, after its notice: the same rule as everyone",
+      inNotice ? ps1.data?.paid === true && ps1.data?.grace_until === "2026-12-19" && bud1.plan === "simple" && Number(bud1.budget_usd) === 5
+        : ps1.data?.paid === false && bud1.plan === "none", { ps1: ps1.data, bud1 });
+    await sql`update public.workspaces set created_at = now() where id = ${ws}`;
     // Golden Ox is a customer from before the simple model (20261023120000_simple_pricing): its entry plan, Pro,
     // packs and opening fees below are the grandfathered plan, so it's marked legacy the way that migration marks one
     const lg = await sql`update public.billing set price_model = 'legacy' where workspace_id = ${ws} returning price_model`;

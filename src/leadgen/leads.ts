@@ -53,6 +53,8 @@ export type Lead = {
   reached?: string;
   /** the approval card of the drafted message */
   approval?: string;
+  /** every message card drafted to it, oldest first: the approved ones are the messages that went out */
+  drafts?: string[];
   /** the next thing to do and the day to do it */
   next?: { date: string; what: Bi };
   won?: { value: number; at: string };
@@ -143,6 +145,19 @@ export function stageOf(l: Lead, ws: Pick<Workspace, "approvals" | "closed">): L
   return done && !done.withdrawn ? "contacted" : "found";
 }
 
+/** How many messages to this lead went out: its drafts the owner approved (not taken back). */
+export function sentCount(l: Lead, ws: Pick<Workspace, "approvals" | "closed">): number {
+  const ids = l.drafts?.length ? l.drafts : l.approval ? [l.approval] : [];
+  return ids.filter(id => !ws.approvals.some(a => a.id === id) && ws.closed.some(a => a.id === id && !a.withdrawn)).length;
+}
+/** Three messages and no answer: no more follow-ups (Lindy's stop rule; and a fourth unanswered email reads as spam). */
+export const MAX_UNANSWERED = 3;
+/** The lead stopped answering: three messages went out and it never replied. */
+export const goneQuiet = (l: Lead, ws: Pick<Workspace, "approvals" | "closed">) => {
+  const s = stageOf(l, ws);
+  return (s === "contacted" || s === "drafted") && sentCount(l, ws) >= MAX_UNANSWERED;
+};
+
 /** Stages that mean a message went out. Lost counts only if one had. */
 const REACHED_ON: LeadStage[] = ["contacted", "replied", "quoted", "won"];
 /** A message went out to this lead: it moved to a reached stage, or the owner approved the draft. */
@@ -161,7 +176,7 @@ const FOLLOW: Partial<Record<LeadStage, { days: number; what: Bi }>> = {
 /** The day a lead's next step is due: the one set when it moved, or, for a message the owner approved, three days on. */
 export function nextOf(l: Lead, ws: Pick<Workspace, "approvals" | "closed">): { date: string; what: Bi } | undefined {
   const s = stageOf(l, ws);
-  if (s === "won" || s === "lost" || s === "drafted") return undefined;
+  if (s === "won" || s === "lost" || s === "drafted" || goneQuiet(l, ws)) return undefined;
   if (s === "contacted" && l.stage === "drafted") return { date: day(l.moved, FOLLOW.contacted!.days), what: FOLLOW.contacted!.what };
   return l.next;
 }
@@ -186,7 +201,7 @@ export function moveLead(ws: Workspace, id: string, m: Move, now: string): { ws:
   const nextDate = text(m.next_date, 10);
   const f = FOLLOW[stage];
   const next: Lead = { ...l, stage, moved: stage !== l.stage ? now : l.moved,
-    ...(m.approval ? { approval: m.approval } : {}),
+    ...(m.approval ? { approval: m.approval, drafts: [...new Set([...(l.drafts ?? (l.approval ? [l.approval] : [])), m.approval])].slice(-20) } : {}),
     ...(Number.isFinite(v) && v > 0 && stage !== "won" ? { value: Math.round(v * 100) / 100 } : {}),
     ...(m.note ? { note: text(m.note, 300) } : {}),
     ...(m.person ? { person: text(m.person, 120) } : {}),
@@ -251,6 +266,47 @@ export function sortLeads(ws: Pick<Workspace, "leads" | "approvals" | "closed">)
   const rank: Record<LeadStage, number> = { replied: 0, quoted: 1, drafted: 2, contacted: 3, found: 4, won: 5, lost: 6 };
   return (ws.leads ?? []).map(lead => ({ lead, stage: stageOf(lead, ws) }))
     .sort((a, b) => rank[a.stage] - rank[b.stage] || b.lead.heat - a.lead.heat || b.lead.moved.localeCompare(a.lead.moved));
+}
+
+/* ---------------- a message to a lead, sent within the law ----------------
+   A first note to a business is a commercial email. In the US (CAN-SPAM) it names the sender, carries a valid postal
+   address and a plain way to stop hearing from them, and a request to stop is honored; Canada's CASL asks the same
+   identification and unsubscribe of a message to an address a business publishes for its work, and the UK's PECR of a
+   message to a company. A text or a call to a business that never answered needs its consent first (the TCPA), so
+   the first messages go by email. Odelia's draft gets what it lacks added before the owner sees it; nothing is sent
+   until they approve it. */
+
+/** Words that already give the reader a way to stop hearing from the sender. */
+const STOP_LINE = /\b(unsubscribe|opt[ -]?out|reply (stop|no|"?no thanks"?|"?unsubscribe"?)|won'?t (write|email|contact you) again|(not|no longer) (to )?(hear|receive))\b|退订|不再(联系|打扰|发送)|不用了/i;
+const CJK = /[\u3400-\u9fff]/g;
+/** The message's own language: Chinese when most of its letters are. */
+const zhText = (t: string) => (t.match(CJK)?.length ?? 0) * 3 > t.replace(/\s/g, "").length;
+export const STOP_SAY: Bi = B("If you'd rather not hear from us, reply \"no thanks\" and we won't write again.", "如不希望再收到我们的消息，请回复“不用了”，我们不会再联系您。");
+
+/** Who the business is and where it receives mail, from its own records: the legal name and the mailing address. */
+export function senderOf(ws: Workspace): { name: string; address: string } {
+  const fact = (re: RegExp) => ws.facts.find(f => re.test(f.label.en) && (f.value.en || f.value.zh).trim())?.value.en.trim() ?? "";
+  const name = fact(/^(legal name|business name|company name|trade name)$/i) || ws.business.en.trim();
+  const address = fact(/mailing address|business address|^address$|street address|registered office/i)
+    || (ws.stores ?? []).map(s => s.address.replace(/\s*\([^)]*\)\s*$/, "").trim()).find(a => /\d/.test(a) && a.includes(",")) || "";
+  return { name, address };
+}
+const squash = (t: string) => t.toLowerCase().replace(/[^a-z0-9\u3400-\u9fff]+/g, "");
+
+/** The message as it may go to a lead: the sender's name and postal address and a way to stop, added when missing.
+ *  An error when the business has no address on record to put in it. */
+export function lawfulNote(message: string, ws: Workspace): { message: string; added: ("sender" | "address" | "stop")[] } | { error: string } {
+  const { name, address } = senderOf(ws);
+  if (!address) return { error: "A first email to a business must carry your business's postal address (CAN-SPAM in the US, and the same in Canada and the UK). Ask the owner for the mailing address to use (ask_owner), then draft it again." };
+  const zh = zhText(message), m = squash(message), added: ("sender" | "address" | "stop")[] = [];
+  const street = address.split(",")[0];
+  const lines: string[] = [];
+  if (name && !m.includes(squash(name))) { lines.push(name); added.push("sender"); }
+  if (!m.includes(squash(street))) { lines.push(address); added.push("address"); }
+  const stop = STOP_LINE.test(message) ? "" : zh ? STOP_SAY.zh : STOP_SAY.en;
+  if (stop) added.push("stop");
+  const tail = [lines.join("\n"), stop].filter(Boolean).join("\n\n");
+  return { message: tail ? `${message.trim()}\n\n${tail}` : message, added };
 }
 
 /** What the business does and where, from its own records: what it said at sign-up, what it says it sells, its name.
