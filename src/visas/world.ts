@@ -52,6 +52,8 @@ const UY_GZ = "https://www.gub.uy/ministerio-relaciones-exteriores/consulado-gen
 const CO_V_TUR = "https://cancilleria.gov.co/node/26938", CO_APPLY = "https://cancilleria.gov.co/node/18628";
 const PA_TOURIST = "https://www.migracion.gob.pa/turistas/";
 const DO_VISAS = "https://servicios360.mirex.gob.do/visas/";
+const TL_TOURIST = "https://migracao.gov.tl/wp/tourist-visa/";
+const SS_EVISA = "https://evisa.gov.ss/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -468,6 +470,22 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("With US, Schengen, Canadian or British residence or a multiple-entry visa: passport and tourist card only.", "持美国、申根、加拿大或英国居留或多次签证：仅需护照和旅游卡。", "Pueden ingresar solo con pasaporte válido y una Tarjeta de Turismo para fines turísticos.", DO_VISAS),
       more("10 to 20 working days.", "10 至 20 个工作日。", "TIEMPO DE RESPUESTA 10 a 20 días laborables.", DO_VISAS),
       more("Business visa: 60 days single or a year multiple.", "商务签证：单次 60 天或一年多次。", "VISA DE NEGOCIOS SIMPLE (NS) 60 DÍAS UNA ENTRADA O NEGOCIOS MÚLTIPLE (NM) POR UN AÑO VARIAS ENTRADAS", DO_VISAS)] }),
+  visit({ id: "tl-tourist-voa", country: "TL", short: "Tourist visa on arrival (30 days)", name: ["Timor-Leste tourist visa, on arrival", "东帝汶旅游落地签证"],
+    who: ["A foreign tourist who meets the criteria, at any official border post the Migration Service staffs (or in advance at an embassy).", "符合条件的外国游客，可在移民局驻守的任一官方口岸办理（也可提前在使领馆申请）。"],
+    employer: ["30 days, single entry, extendable once by 30 days in Dili; no work, paid or unpaid. Fee US$30 in cash.", "停留 30 天，单次入境，可在帝力延期一次 30 天；不得从事任何有偿或无偿工作。费用 30 美元现金。"],
+    agency: ["Migration Service of Timor-Leste", "东帝汶移民局"], url: TL_TOURIST,
+    proof: { quote: "The visa may be applied for and obtained on arrival where the criteria for the visa are satisfied.", read: TL_TOURIST },
+    fee: { amount: 30, currency: "USD", note: B("Paid in US dollars, cash.", "以美元现金支付。"), proof: { quote: "The fee is US$30, paid in US$ cash", read: TL_TOURIST } },
+    more: [more("30 days.", "30 天。", "Stay period 30 days", TL_TOURIST),
+      more("No work, paid or unpaid.", "不得从事有偿或无偿工作。", "Holder may not undertake professional activity or employment, paid or unpaid", TL_TOURIST),
+      more("Extendable once by 30 days.", "可延期一次 30 天。", "the Tourist Visa may be extended once only, for a further stay period of 30 days.", TL_TOURIST)] }),
+  visit({ id: "ss-evisa", country: "SS", short: "e-Visa", name: ["South Sudan e-Visa", "南苏丹电子签证"],
+    who: ["A traveller to South Sudan who applies online with an account on the Ministry of Interior's e-visa portal.", "在南苏丹内政部电子签证门户注册账户、在线申请的旅客。"],
+    employer: ["The fee is paid by card online; the e-visa PDF is downloaded within 72 hours.", "费用以银行卡在线支付；电子签证 PDF 在 72 小时内可下载。"],
+    agency: ["Directorate of Civil Registry, Nationality, Passports and Immigration, South Sudan", "南苏丹民事登记、国籍、护照与移民局"], url: SS_EVISA,
+    proof: { quote: "Create an account then fill the visa application form.", read: SS_EVISA },
+    more: [more("Pay by card online.", "在线以银行卡付费。", "Pay for your visa application fees using a credit/debit card.", SS_EVISA),
+      more("The e-visa comes within 72 hours.", "电子签证 72 小时内签发。", "Download your e-visa PDF from anywhere within 72 hours", SS_EVISA)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

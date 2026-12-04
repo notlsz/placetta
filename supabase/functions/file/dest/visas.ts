@@ -83,4 +83,8 @@ export const VISA_DEST: Record<string, Dest> = {
   // foreign ministry's own page); the applicant then pays for the study of the application on the same system
   "visa-co-v-tourism": { ...base, portal: "tramitesmre.cancilleria.gov.co", portalUrl: "https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarVisa.xhtml", account: "unknown",
     source: "https://cancilleria.gov.co/node/18628" },
+  // "Create an account then fill the visa application form ... Pay ... Download your e-visa PDF" (the Ministry of
+  // Interior's own portal)
+  "visa-ss-evisa": { ...base, portal: "evisa.gov.ss", alsoOn: ["www.evisa.gov.ss"], portalUrl: "https://evisa.gov.ss/", account: "individual",
+    source: "https://evisa.gov.ss/" },
 };
