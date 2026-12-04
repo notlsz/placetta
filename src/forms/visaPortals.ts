@@ -111,6 +111,8 @@ const ROWS: Row[] = [
     portal: "https://www.evisa.td/", info: "https://www.evisa.td/articles/8/nouvelles-tarifications-des-visas-en-republique-du-tchad", plain: ["Chad's online visa, now the only way to get one.", "乍得在线签证，现为唯一办理途径。"], business: true },
   { route: "md-evisa", where: "MD", cur: "MDL", form: "Moldova e-Visa", title: ["Moldova e-Visa application", "摩尔多瓦电子签证申请"], agency: ["Ministry of Foreign Affairs of the Republic of Moldova", "摩尔多瓦外交部"],
     portal: "https://www.evisa.gov.md/", info: "https://mfa.gov.md/ro/content/regimul-de-vize", plain: ["Moldova's online visa, from its foreign ministry.", "摩尔多瓦外交部在线签证。"], business: true },
+  { route: "bf-short-stay", where: "BF", cur: "XOF", form: "Burkina Faso visa (online)", title: ["Burkina Faso visa application", "布基纳法索签证申请"], agency: ["Ministry of Security, National Police", "布基纳法索安全部国家警察总局"],
+    portal: "https://applicant.visaburkina.bf/", info: "https://www.visaburkina.bf/les-visas-dentree-au-burkina-faso-le-visa-court-sejour/", plain: ["Burkina Faso's online visa, run by its national police.", "布基纳法索在线签证，由国家警察总局运营。"], business: true },
 ];
 
 /** The route a portal form applies for, by route id. */
