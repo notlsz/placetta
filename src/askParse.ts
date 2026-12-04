@@ -1,4 +1,5 @@
 import type { Ask } from "./core";
+import type { Workspace } from "./model";
 
 /* The fallback for what Odelia needs from the owner (Dec 3). Her ask_owner tool (src/live.ts) puts each question up as a
    field (src/AskFields.tsx); a model that writes the list in its reply anyway ("What I need from you:" and a list) must
@@ -52,4 +53,30 @@ export function kindOf(label: string): Ask["kind"] {
   if (/^(is|are|has|have|will|does|do|did|can)\b|\byes or no\b|\bwhether\b|是否/.test(s)) return "yesno";
   if (/^(number of|how many)\b|\b(seat count|headcount|square (feet|footage))\b|多少|几个|人数|面积/.test(s)) return "number";
   return "text";
+}
+
+/** What the applications a run touched still need from the owner, from the workspace itself, as fields: each empty line
+ *  (its kind from its words, after any "Section:" prefix) and each missing document (an upload onto that checklist
+ *  item). For a run that ended without asking, and for the sample agent. An ID number line is never asked here: the
+ *  signer writes it by hand. Applications already up for approval ask for nothing. */
+export function asksFromApps(w: Workspace, apps: string[], lang: "en" | "zh", max = 8): Ask[] {
+  const out: Ask[] = [];
+  for (const id of apps) {
+    const a = w.apps.find(x => x.id === id);
+    if (!a || w.approvals.some(x => x.app === id && x.kind === "file")) continue;
+    for (const f of a.fields) {
+      if (out.length >= max) break;
+      if (String(f.value ?? "").trim()) continue;
+      const label = f.label[lang] || f.label.en;
+      if (ID_NO.test(label) || /\b(ein|fein)\b/i.test(label)) continue;
+      out.push({ id: `w${out.length + 1}`, label, kind: kindOf(label.replace(/^[^:：]{1,24}[:：]\s*/, "")), app: a.id });
+    }
+    for (const c of a.checklist) {
+      if (out.length >= max) break;
+      if (c.state !== "missing" || c.dep) continue;   // a document another filing produces is not the owner's to give
+      out.push({ id: `w${out.length + 1}`, label: c.label[lang] || c.label.en, kind: "file", app: a.id, item: c.id });
+    }
+    if (out.length >= max) break;
+  }
+  return out;
 }

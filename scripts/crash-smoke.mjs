@@ -191,6 +191,58 @@ async function documents(browser, viewport) {
   return problems;
 }
 
+/** The license report (src/LicenseReport.tsx): nothing on it is ruled or boxed, nothing runs off the screen, its one
+ *  bar adds up, and on every license the badge and the line with it sit where the design puts them, in English,
+ *  Chinese and both (docs/LESSONS.md, 2026-12-03: "no horizontal line", "only bare minimum"). */
+async function report(browser, viewport) {
+  const problems = [];
+  const ctx = await browser.newContext({ viewport, locale: "en-US" });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  await page.goto(BASE);
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "permits"); dispatchEvent(new PopStateEvent("popstate")); });
+  const open = page.getByRole("button", { name: "License report" }).first();
+  await open.waitFor({ timeout: 10000 }).catch(() => problems.push("Licenses has no License report button"));
+  if (problems.length) { await ctx.close(); return problems; }
+  await open.click();
+  await page.waitForSelector(".lr-root .lr-row", { timeout: 10000 }).catch(() => problems.push("the report opened with no license on it"));
+  for (const mode of ["English", "中文", "EN + 中文"]) {
+    if (problems.length) break;
+    await page.getByRole("button", { name: mode, exact: true }).click();
+    await page.waitForTimeout(250);
+    const found = await page.evaluate(() => {
+      const out = [], W = innerWidth, root = document.querySelector(".lr-root");
+      if (root.scrollWidth > W + 1) out.push("the report scrolls sideways");
+      for (const e of root.querySelectorAll("*")) {
+        const x = e.getBoundingClientRect(), cs = getComputedStyle(e);
+        if (x.width && x.height && (x.right > W + 1 || x.left < -1)) { out.push(`off the screen: .${e.className}`); break; }
+        // a rule is a border on the top or bottom of anything that isn't a control, or an <hr>
+        if (e.tagName === "HR" || (!e.closest("input, select, button, .select") && ["Top", "Bottom"].some(s => parseFloat(cs[`border${s}Width`]) > 0 && cs[`border${s}Style`] !== "none"))) { out.push(`ruled: ${e.tagName.toLowerCase()}.${e.className}`); break; }
+      }
+      // the bare minimum: no panel behind the summary, no card behind a license, and one progress bar that adds up
+      for (const sel of [".lr-sum", ".lr-row"]) { const cs = getComputedStyle(root.querySelector(sel)); if (cs.backgroundColor !== "rgba(0, 0, 0, 0)" || cs.boxShadow !== "none") out.push(`${sel} has a box behind it`); }
+      const segs = [...root.querySelectorAll(".lr-prog i")], bar = root.querySelector(".lr-prog")?.getBoundingClientRect(), fig = root.querySelector(".lr-figs").getBoundingClientRect();
+      if (!bar || segs.length < 1 || bar.height < 8 || Math.abs(bar.left - fig.left) > 1 || Math.abs(bar.right - fig.right) > 1) out.push("the progress bar is missing, thin, or off the numbers' edges");
+      else if (segs.some(e => e.getBoundingClientRect().width < 8)) out.push("a part of the progress bar is too small to see");
+      const wide = W > 720;
+      for (const row of root.querySelectorAll(".lr-row")) {
+        const c = row.querySelector(".lr-chip")?.getBoundingClientRect(), f = row.querySelector(".lr-fee")?.getBoundingClientRect(), m = row.querySelector(".lr-main").getBoundingClientRect(), name = row.querySelector("h3").textContent.slice(0, 32);
+        if (!c || !f) { out.push(`${name}: no badge or no line beside it`); continue; }
+        if (wide ? Math.abs(c.right - f.right) > 1 || m.right > c.left - 8 : Math.abs(c.left - m.left) > 1 || (f.height < 30 && Math.abs((c.top + c.bottom) / 2 - (f.top + f.bottom) / 2) > 2)) out.push(`${name}: the badge and the line with it are out of place`);
+      }
+      const dd = [...root.querySelectorAll(".lr-figs dd")];
+      if (dd.length !== 4 || new Set(dd.map(e => getComputedStyle(e).fontSize)).size !== 1 || new Set(dd.map(e => Math.round(e.parentElement.getBoundingClientRect().width))).size !== 1) out.push("the four numbers aren't four of one size in columns of one width");
+      const shown = [...root.querySelectorAll(".lr-dl")].filter(e => e.getBoundingClientRect().width > 0).length;
+      if (shown !== 2) out.push(`${shown} download buttons show (two should: the spreadsheet and the PDF)`);
+      return out;
+    });
+    for (const f of [...new Set(found)].slice(0, 5)) problems.push(`${mode}: ${f}`);
+  }
+  await ctx.close();
+  return problems;
+}
+
 const browser = await chromium.launch();
 let failed = 0;
 for (let run = 1; run <= RUNS; run++) {
@@ -205,6 +257,11 @@ for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], 
   const problems = await facts(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Business facts reads a PDF, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
+  const problems = await report(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  The license report: nothing ruled or boxed, everything in place, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
   const problems = await documents(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);

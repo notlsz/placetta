@@ -1,3 +1,4 @@
+import { asksFromApps } from "./askParse";
 import { noteCall, type SelfState } from "./selfLearn";
 import { same, type Bi } from "./bi";
 import { withNextPath } from "./nextPath";
@@ -580,7 +581,7 @@ export async function runRounds(o: {
           st.messages.push({ role: "assistant", content: data.content.length ? data.content : [{ type: "text", text: "(no reply)" }] });
           st.messages.push({ role: "user", content: openJob
             ? `You stopped without a reply, and job ${openJob.id} (${openJob.title.en}) still has open steps: ${openJob.steps.filter(x => !x.done).map(x => x.title.en).join("; ")}. Do them now with your tools (fill what the person's answers give, estimate what you may, put the card up), then write the reply: what's done and, plainly, what still needs the person.`
-            : "You stopped without a reply. Finish what the person asked with your tools (fill what you can, estimate what you may, put the card up), then write the reply: what you did and, plainly, what still needs the person." });
+            : "You stopped without a reply. Finish what the person asked with your tools (fill what you can, estimate what you may, put the card up), then write the reply: what you did and, plainly, what still needs the person (ask for it with ask_owner, as fields, not as a list)." });
           continue;
         }
         finished = true; break;
@@ -720,7 +721,7 @@ export async function runRounds(o: {
     if (!sendBack.length) break;
     st.checks = (st.checks ?? 0) + 1;
     st.messages.push({ role: "assistant", content: last });
-    st.messages.push({ role: "user", content: `${sendBack.join("\n\n")}\n\nFix what you can now with your tools, update the plan (set_plan), and say plainly what still needs the person. Your earlier answer won't be sent; write the answer again.` });
+    st.messages.push({ role: "user", content: `${sendBack.join("\n\n")}\n\nFix what you can now with your tools, update the plan (set_plan), and say plainly what still needs the person (ask for it with ask_owner, as fields, not as a list). Your earlier answer won't be sent; write the answer again.` });
     made.lastToolAt = st.text.length;   // the answer they get is the one after the fixes
     finished = false;
     step({ state: "shaping", label: { en: "The reviewer sent work back; finishing it", zh: "检查发现未完成项，继续完成" } });
@@ -756,7 +757,11 @@ export async function runRounds(o: {
   if (!honest(said, o.lang) && !open.length) console.error("run ended without words", JSON.stringify({ rounds: st.rounds, quiet: st.quiet ?? 0, apps: made.apps.size, approvals: made.approvals.length }));
   // the applications this run touched, or else the ones still open in the workspace (a run after an upload may touch none)
   const touched = made.apps.size ? [...made.apps] : o.ws().apps.filter(a => ["draft", "needs", "ready", "todo"].includes(a.status)).sort((x, y) => (x.status === "ready" ? -1 : 0) - (y.status === "ready" ? -1 : 0)).map(a => a.id);
-  const fromRecord = !honest(said, o.lang) && !open.length ? stateLine(o.ws(), touched, made.approvals, o.lang) : "";
+  // no words: in the app, what the touched applications still need comes up as fields under the line (src/AskFields.tsx),
+  // so the line only points to them; by text, call or email it names them
+  const inApp = !isRemote(o.channel);
+  const recordAsks = !honest(said, o.lang) && !open.length && !made.asks?.length && inApp ? asksFromApps(o.ws(), touched.slice(0, 4), o.lang) : [];
+  const fromRecord = !honest(said, o.lang) && !open.length ? stateLine(o.ws(), touched, made.approvals, o.lang, recordAsks.length) : "";
   const final = [honest(said, o.lang) || fromRecord || (open.length ? "" : o.lang === "zh" ? "我没写完回复就停下了。请再问我一次，或在“工作”里看我做了什么。" : "I stopped before writing a reply. Ask me again, or open Work to see what I did."), waits, formLine, proof, reported].filter(Boolean).join("\n\n");
   const cited = [...st.sources.filter(x => official(x.url)), ...st.sources.filter(x => !official(x.url))].slice(0, 4);
 
@@ -773,16 +778,17 @@ export async function runRounds(o: {
     ? usedFor(o.memory.memory, st.request, { me: o.memory.me, now: new Date().toISOString(), names: { ...scopeNames(o.ws()), ...(o.memory.names ?? {}) } }) : [];
   return { reply: { text: [same(line ? `${final}\n\n${line}` : final)], apps: [...made.apps].slice(0, 3), approvals: made.approvals, memory: made.memory, skills: made.skills.length ? made.skills : undefined, matches: made.matches,
     ...(recalled.length ? { recalled } : {}),
-    files: made.files.length ? made.files.slice(0, 6) : undefined, table: made.table, asks: made.asks, sources: line ? (links.length ? links : undefined) : cited.length ? cited : undefined, ...(undoId ? { undo: undoId } : {}),
+    files: made.files.length ? made.files.slice(0, 6) : undefined, table: made.table, asks: made.asks?.length ? made.asks : recordAsks.length ? recordAsks : undefined, sources: line ? (links.length ? links : undefined) : cited.length ? cited : undefined, ...(undoId ? { undo: undoId } : {}),
     // the filled forms go back with the answer: a card in the app, an attachment by email, a short link by text or chat
     ...(st.filled?.length ? { forms: st.filled } : {}) } };
 }
 
 /** Where the applications a run touched stand, from the workspace itself: what's up for approval, and what each one
  *  still needs (empty lines, missing documents). The reply when the model wrote none. */
-export function stateLine(w: Workspace, apps: string[], _approvals: string[], lang: "en" | "zh"): string {
+export function stateLine(w: Workspace, apps: string[], _approvals: string[], lang: "en" | "zh", asked = 0): string {
   const zh = lang === "zh";
   const out: string[] = [];
+  let pointed = false;
   for (const id of apps.slice(0, 4)) {
     const a = w.apps.find(x => x.id === id);
     if (!a) continue;
@@ -792,6 +798,8 @@ export function stateLine(w: Workspace, apps: string[], _approvals: string[], la
     const docs = a.checklist.filter(c => c.state === "missing").map(c => c.label[lang] || c.label.en);
     if (card) { out.push(zh ? `${name}已提交给您批准。` : `The ${name} is up for your approval.`); continue; }
     const need = [...empty.slice(0, 4), ...docs.slice(0, 3)];
+    // the fields under the reply ask for these themselves: the line says how many, once, for the first that needs any
+    if (asked && need.length) { if (!pointed) out.push(zh ? `还需要您提供下面 ${asked} 项。` : `${asked === 1 ? "One thing" : `${asked} things`} from you, below.`); pointed = true; continue; }
     out.push(need.length ? (zh ? `${name}还需要：${need.join("；")}。` : `The ${name} still needs: ${need.join("; ")}.`) : (zh ? `${name}已填好。` : `The ${name} is filled in.`));
   }
   return out.join(zh ? "" : " ");

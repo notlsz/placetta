@@ -38,5 +38,42 @@ export function pairServerTools<M extends Msg>(messages: M[]): M[] {
     changed = true;
     return { ...m, content: keep.length ? keep : [{ type: "text", text: "(looked something up)" }] };
   });
+  return pairOwnTools(changed ? out : messages);
+}
+
+/* The agent's own tools (tool_use, answered by tool_result in the very next user message) under the same rule:
+   Anthropic refuses the whole conversation when a request has no result right after it ("tool_use ids were found
+   without tool_result blocks immediately after"), which failed a production run on 2026-12-03. A turn cut off at its
+   token limit while it was still writing tool calls ends the run's loop (stop_reason isn't "tool_use"), so those calls
+   never ran; when the checker then sent the work back, the cut-off turn went into the conversation with its unanswered
+   calls. So before each call:
+     - a tool_use with no tool_result in the next user message is dropped (it never ran)
+     - a tool_result whose request isn't in the assistant message just before it is dropped
+   The last message is left alone when it's the assistant's (nothing follows it yet). */
+const OWN_USE = "tool_use", OWN_RESULT = "tool_result";
+export function pairOwnTools<M extends Msg>(messages: M[]): M[] {
+  let changed = false;
+  const out = messages.map((m, i) => {
+    if (!Array.isArray(m.content)) return m;
+    const bs = m.content as Block[];
+    if (m.role === "assistant") {
+      if (i === messages.length - 1 || !bs.some((b) => b.type === OWN_USE)) return m;
+      const next = messages[i + 1];
+      const answered = new Set(next && next.role === "user" ? asBlocks(next.content).filter((b) => b.type === OWN_RESULT).map((b) => String(b.tool_use_id)) : []);
+      const keep = bs.filter((b) => b.type !== OWN_USE || answered.has(String(b.id)));
+      if (keep.length === bs.length) return m;
+      changed = true;
+      return { ...m, content: keep.length ? keep : [{ type: "text", text: "(cut off before the tools ran)" }] };
+    }
+    if (m.role === "user" && bs.some((b) => b.type === OWN_RESULT)) {
+      const prev = messages[i - 1];
+      const asked = new Set(prev && prev.role === "assistant" ? asBlocks(prev.content).filter((b) => b.type === OWN_USE).map((b) => String(b.id)) : []);
+      const keep = bs.filter((b) => b.type !== OWN_RESULT || asked.has(String(b.tool_use_id)));
+      if (keep.length === bs.length) return m;
+      changed = true;
+      return { ...m, content: keep.length ? keep : [{ type: "text", text: "(a tool result with no request)" }] };
+    }
+    return m;
+  });
   return changed ? out : messages;
 }
