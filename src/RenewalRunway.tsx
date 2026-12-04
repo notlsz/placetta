@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useApp } from "./ctx";
 import { B } from "./bi";
 import { LANES, runway } from "./runway";
-import { daysFromNow, fmtDay, fmtIn } from "./time";
+import { daysFromNow, fmtDay, fmtIn, sevOf } from "./time";
 import "./corrections.css";
 
 /* The renewal runway (src/runway.ts) on the Deadlines tab: what renews in 30, 60 and 90 days, licenses and people's
@@ -30,7 +30,7 @@ export function RenewalRunway() {
               <h3 className="vh">{b(ln.label)}<span>{xs.length}</span></h3>
               <ul>
                 {xs.map(x => (
-                  <li key={x.id}>
+                  <li key={x.id} className={sevOf(x.days).trim() || undefined}>
                     <div className="rw-tx">
                       <b>{b(x.name)}</b>
                       <small>{[x.holder && b(x.holder), x.agency && b(x.agency)].filter(Boolean).join(zh ? "，" : ", ")}</small>

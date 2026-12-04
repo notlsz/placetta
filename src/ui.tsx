@@ -75,7 +75,8 @@ export const I = {
 
 export const LevelTag = ({ l }: { l: Level | "vault" }) => { const { t } = useApp(); return <span className={"lvl lvl-" + l}>{t(("lv_" + l) as Key)}</span>; };
 /** An approved license carries the agency's seal, the same mark as Home's approval moment: Placetta's one signature. */
-export const StatusChip = ({ s }: { s: Status }) => { const { t } = useApp(); return <span className={"st st-" + s}>{s === "approved" && <svg className="st-seal" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M5.2 8.2l1.9 1.9 3.8-4" /></svg>}{t(("s_" + s) as Key)}</span>; };
+/** The status as a chip; an application the agency turned down reads "Denied", in the alert tone (src/severity.css). */
+export const StatusChip = ({ s, a }: { s: Status; a?: Pick<Application, "filed"> }) => { const { t } = useApp(); if (a?.filed?.status === "rejected") return <span className="st st-denied">{t("s_denied")}</span>; return <span className={"st st-" + s}>{s === "approved" && <svg className="st-seal" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M5.2 8.2l1.9 1.9 3.8-4" /></svg>}{t(("s_" + s) as Key)}</span>; };
 export const Sample = () => { const { t } = useApp(); return <span className="sample">{t("sampleTag")}</span>; };
 
 export const feeTotal = (a: Application) => a.fees.reduce((s, f) => s + f.amount, 0);

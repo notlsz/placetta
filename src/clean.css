@@ -38,7 +38,7 @@
 .page.home > .hm-nextwide { padding: 0; border-radius: 0; background: none; box-shadow: none; }
 
 /* status chips: a soft fill, not an outline */
-.st:not(.st-approved):not(.st-ready):not(.st-needs):not(.st-filing) { box-shadow: none; background: var(--mist); }
+.st:not(.st-approved):not(.st-ready):not(.st-needs):not(.st-filing):not(.st-denied) { box-shadow: none; background: var(--mist); }
 
 /* ------------------------------------------------------------------ Odelia's page */
 

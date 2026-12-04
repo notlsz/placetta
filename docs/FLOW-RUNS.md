@@ -109,7 +109,13 @@ Open:
   providencia.cl (a Chilean municipality). Each needs its agency's page read and the domain added with that source,
   not from memory.
 - `prepare_application` then `fill_fields` is two rounds on most filings. The second round carries estimates and
-  answers from documents; what the records answer is already filled by the first.
+  answers from documents; what the records answer is already filled by the first. Narrowed the same night:
+  `prepare_application` and `fill_fields` take `request_approval` (src/oneRound.ts), so the last fill puts a complete
+  filing up for approval in its own call, through `request_filing_approval`'s checks and the owner's controls (it wraps
+  the gated tools; on the server the channel's rules are passed in). A plan of four filings went from five model
+  rounds to four in `npm run test:agent` ("One round"). Where `find_official_forms` lists a form's lines (three forms
+  or fewer), prepare, fill and the request are one call. Still open: a whole plan lists line counts, not lines, so
+  prepare and fill stay two rounds there.
 
 - 2026-12-03, later (founder: "go on"): the ten foreign pages that had been reworded were read again and re-quoted
   (France's EORI page moved off the customs home page; Italy, Spain, the Netherlands, Saudi Arabia, Gothenburg,

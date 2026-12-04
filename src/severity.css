@@ -1,0 +1,105 @@
+/* Severity, in three light tones (the founder, Dec 4 03:28): yellow for a warning, orange for a hazard, red for a huge
+   alert. A wash behind the thing, the words in the deeper tone of the same hue (each over 5:1 on its wash and on the
+   paper), and a mark (a row's edge bar, a dot) in the full tone. Loaded last, so it decides.
+     warning  something coming up: a permit expiring, a date within 30 days
+     hazard   something is missing or waiting on a person now: a missing document, "needs you"
+     alert    something is past: a lapsed permit, an overdue date, a denial
+   Blue and grey stay for everything moving or done: color is spent only where something can go wrong. */
+:root {
+  --sev-warn: #7A5A00; --sev-warn-wash: #FCF2C9; --sev-warn-mark: #D9A50B;
+  --sev-haz: #A14608; --sev-haz-wash: #FDE8D6; --sev-haz-mark: #E8741C;
+  --sev-alert: #B42318; --sev-alert-wash: #FCE6E3; --sev-alert-mark: #D92D20;
+}
+:root[data-theme="dark"] {
+  --sev-warn: #F2CF6B; --sev-warn-wash: #2E2810; --sev-warn-mark: #D9A50B;
+  --sev-haz: #F5A766; --sev-haz-wash: #35210F; --sev-haz-mark: #E8741C;
+  --sev-alert: #F49A8F; --sev-alert-wash: #3A1A17; --sev-alert-mark: #E5484D;
+}
+/* the review table keeps its own names for the two old tones; they now point at the scale */
+.rv, .rv-peek { --rv-warm: var(--sev-haz); --rv-red: var(--sev-alert); }
+
+/* the table's cells: a soft tile behind each cell that needs someone, the words in its tone */
+.rv-c:is(.s-lapsed, .s-missing, .s-expiring) .rv-cell { border-radius: 10px; box-shadow: none; }
+.rv-c.s-expiring .rv-cell { background: var(--sev-warn-wash); }
+.rv-c.s-missing .rv-cell { background: var(--sev-haz-wash); }
+.rv-c.s-lapsed .rv-cell { background: var(--sev-alert-wash); }
+.s-expiring :is(.rv-st, .rv-st svg), .rv-legend .s-expiring svg { color: var(--sev-warn); }
+.s-missing :is(.rv-st, .rv-st svg), .rv-legend .s-missing svg { color: var(--sev-haz); }
+.s-lapsed :is(.rv-st, .rv-st svg), .rv-legend .s-lapsed svg { color: var(--sev-alert); }
+/* nothing listed is nothing to read: the cell stays empty (its words are kept for a screen reader) */
+.rv-c.s-none > span { min-height: var(--rv-cell-h); }
+
+/* a row's edge and its count say the worst thing in it */
+.rv-r.w-lapsed th.rv-s { box-shadow: inset 3px 0 0 var(--sev-alert-mark), inset -1px 0 0 rgba(var(--e), .06); }
+.rv-r.w-missing th.rv-s { box-shadow: inset 3px 0 0 var(--sev-haz-mark), inset -1px 0 0 rgba(var(--e), .06); }
+.rv-r.w-expiring th.rv-s { box-shadow: inset 3px 0 0 var(--sev-warn-mark), inset -1px 0 0 rgba(var(--e), .06); }
+.rv-card.w-lapsed { box-shadow: inset 3px 0 0 var(--sev-alert-mark); }
+.rv-card.w-missing { box-shadow: inset 3px 0 0 var(--sev-haz-mark); }
+.rv-card.w-expiring { box-shadow: inset 3px 0 0 var(--sev-warn-mark); }
+:is(.w-lapsed) .rv-need, .rv-need.w-lapsed { color: var(--sev-alert); }
+:is(.w-missing) .rv-need, .rv-need.w-missing { color: var(--sev-haz); }
+:is(.w-expiring) .rv-need, .rv-need.w-expiring { color: var(--sev-warn); }
+
+/* a phone's card: each item that needs someone on its wash, no outline */
+.rv-item:is(.s-lapsed, .s-missing, .s-expiring) { border-radius: 12px; box-shadow: none; }
+.rv-item.s-expiring { background: var(--sev-warn-wash); }
+.rv-item.s-missing { background: var(--sev-haz-wash); }
+.rv-item.s-lapsed { background: var(--sev-alert-wash); }
+
+/* the status filters: each tone on its own wash, so the row reads worst to mildest at a glance */
+.rv-chip:is(.s-lapsed, .s-missing, .s-expiring, .s-attention) { box-shadow: none; }
+.rv-chip.s-expiring, .rv-chip.s-attention.w-expiring { background: var(--sev-warn-wash); color: var(--sev-warn); }
+.rv-chip.s-missing, .rv-chip.s-attention.w-missing { background: var(--sev-haz-wash); color: var(--sev-haz); }
+.rv-chip.s-lapsed, .rv-chip.s-attention.w-lapsed { background: var(--sev-alert-wash); color: var(--sev-alert); }
+.rv-chip:is(.s-lapsed, .s-missing, .s-expiring, .s-attention) :is(svg, em) { color: inherit !important; }
+.rv-chip:is(.s-lapsed, .s-missing, .s-expiring, .s-attention):hover { filter: brightness(.97); }
+.rv-chip:is(.s-lapsed, .s-missing, .s-expiring, .s-attention)[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px currentColor; }
+
+/* the progress bars: the part that needs someone is the hazard's mark, as its count beside it */
+.rv-prog .p-attn { background: var(--sev-haz-mark); }
+
+/* the sheet headquarters opens on a cell */
+.hq-item-st.s-expiring { color: var(--sev-warn); }
+.hq-item-st.s-missing { color: var(--sev-haz); }
+.hq-item-st.s-lapsed { color: var(--sev-alert); }
+
+/* Headquarters' totals: due within 30 days is a warning, overdue an alert */
+.hq-tot .warn dd { color: var(--sev-warn); }
+.hq-tot .bad dd { color: var(--sev-alert); }
+
+/* Licenses and Home: "Needs you" is a hazard, in its tone */
+.st-needs { color: var(--sev-haz); background: var(--sev-haz-wash); }
+.page.permits .apps-t .tr.row .c-st .st-needs::before { background: var(--sev-haz-mark); }
+/* a denial is the alert: the agency said no */
+.st-denied { color: var(--sev-alert); background: var(--sev-alert-wash); box-shadow: none; }
+.page.permits .apps-t .tr.row .c-st .st-denied { color: var(--sev-alert); }
+.page.permits .apps-t .tr.row .c-st .st-denied::before { background: var(--sev-alert-mark); }
+
+/* dates: past is an alert, a week or less a hazard, a month or less a warning (sevOf, src/time.ts); later dates and the
+   agencies' own estimates stay plain or blue. The day sits on a light wash of its tone. */
+.tl.k-due .tl-date b, .tl.k-renewal .tl-date b { color: var(--ink); }
+.tl.k-due em.kind, .tl.k-renewal em.kind { color: var(--ink2); }
+.tl-act .in.hot { color: var(--ink2); }
+.tl:is(.sev-warn, .sev-haz, .sev-alert) .tl-date { border-radius: 10px; }
+.tl.sev-warn .tl-date { background: var(--sev-warn-wash); }
+.tl.sev-haz .tl-date { background: var(--sev-haz-wash); }
+.tl.sev-alert .tl-date { background: var(--sev-alert-wash); }
+.tl.sev-warn :is(.tl-date b, .tl-date small, em.kind, .tl-act .in) { color: var(--sev-warn); }
+.tl.sev-haz :is(.tl-date b, .tl-date small, em.kind, .tl-act .in) { color: var(--sev-haz); }
+.tl.sev-alert :is(.tl-date b, .tl-date small, em.kind, .tl-act .in) { color: var(--sev-alert); }
+.rw-lane.ln-lapsed h3, .rw-lane.ln-30 h3 { color: var(--ink2); }
+.rw-lane li .rw-act em { color: var(--ink); }
+.rw-lane li.sev-warn .rw-act :is(em, small) { color: var(--sev-warn); }
+.rw-lane li.sev-haz .rw-act :is(em, small) { color: var(--sev-haz); }
+.rw-lane li.sev-alert .rw-act :is(em, small) { color: var(--sev-alert); }
+/* Home's one step: its date in the tone of how close it is */
+.dtn-why .dtn-due.sev-warn { color: var(--sev-warn); }
+.dtn-why .dtn-due.sev-haz { color: var(--sev-haz); }
+.dtn-why .dtn-due.sev-alert { color: var(--sev-alert); }
+/* a store's row: the certificate that expires next, in the tone of how close it is */
+.store-row .sr-when.sev-warn { color: var(--sev-warn); }
+.store-row .sr-when.sev-haz { color: var(--sev-haz); }
+.store-row .sr-when.sev-alert { color: var(--sev-alert); }
+/* a job or a store's part waiting on the owner: the hazard's dot, as "Needs you" everywhere else */
+:is(.job-s, .kid-s):is(.waiting, .unchecked)::before { background: var(--sev-haz-mark); }
+.fl.st-needs_you .fl-dot { background: var(--sev-haz-mark); }
