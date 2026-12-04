@@ -81,9 +81,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - 2026-12-04 (founder: "make each action in updates super easy to resolve ... annoy the user as little as infrequent
   as possible"): the morning's notice about what waits on the owner. It was two notices a day, each keyed by the
   date; now one per set of things, reminders on days 3, 10 and 24 then every 30 (`src/notice.ts`,
-  `npm run test:notice`). Updates shows the things themselves with Approve, Approve both, Always approve and Read it.
-  Monday's line is silent when nothing is due. Limits: rows already written stay in the database and are folded in
-  the app, not deleted; the email digest follows the same notices, so it drops with them, but its wording is unchanged.
+  `npm run test:notice`). Updates shows the things themselves with Approve, Approve both, Always approve, Skip and
+  Read it. Monday's line is silent when nothing is due. The morning email follows the same notices, and its button
+  opens Updates in the owner's workspace ("Open Updates"), where each thing has its one tap; with only good news it
+  opens the app (`deno test supabase/functions/monitor`, "the morning email takes them straight to where each thing
+  is answered"). Limits: rows already written stay in the database and are folded in the app, not deleted (deleting
+  the 46 old ones waits on the founder).
 ### 2026-12-04: where Odelia's steps go, from 30 days of production runs
 
 Read from `agent_runs` (25 task runs, 13 watch runs): a task takes 3.25 model rounds on average, each about 5.5
