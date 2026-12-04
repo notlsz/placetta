@@ -82,6 +82,8 @@ const TD_LEGAL = "https://www.evisa.td/legal-notice";
 const TD_FREE = ["BB", "BJ", "BM", "BF", "CM", "CG", "CI", "DM", "GA", "GQ", "CK", "ML", "MR", "FM", "NE", "NG", "CF", "RW", "VC", "SN", "SR", "TG"];
 const MD_VISA = "https://mfa.gov.md/ro/content/regimul-de-vize";
 const MD_EVISA = "https://www.evisa.gov.md/";
+const BF_SHORT = "https://www.visaburkina.bf/les-visas-dentree-au-burkina-faso-le-visa-court-sejour/";
+const BF_CONTACT = "https://www.visaburkina.bf/contacts/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -660,6 +662,15 @@ export const WORLD_VISAS: VisaRoute[] = [
     only: { nationals: ["HK", "MO"], text: B("Hong Kong SAR and Macao SAR passport holders.", "香港特区和澳门特区护照持有人。") },
     proof: { quote: "Scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al Regiunii administrative speciale Hong Kong", read: MD_VISA },
     more: [more("Macao too.", "澳门同样适用。", "Scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al Regiunii administrative speciale Macao", MD_VISA)] }),
+  visit({ id: "bf-short-stay", country: "BF", short: "Short-stay visa, up to 90 days (66,000 F CFA tourist)", name: ["Burkina Faso short-stay visa", "布基纳法索短期签证"],
+    who: ["Any foreigner coming to Burkina Faso for tourism, business or a family visit who isn't exempt.", "前往布基纳法索旅游、商务或探亲且不免签的外国人。"],
+    employer: ["Valid up to 90 days, one or several entries; applied for online or at an embassy, with a medical certificate, health insurance and, for tourism, a hotel booking of at least three nights. Work needs the labour minister's authorisation.", "有效期最长 90 天，单次或多次入境；在线或向使馆申请，须提交体检证明、医疗保险，旅游签证还须至少三晚的酒店预订。工作须经劳动部长事先批准。"],
+    agency: ["Ministry of Security, National Police (Burkina Faso)", "布基纳法索安全部国家警察总局"], url: BF_SHORT,
+    proof: { quote: "Il est accordé à tout étranger qui vient au Burkina Faso pour des raisons de tourisme, d’affaires ou de visite de famille.", read: BF_SHORT },
+    fee: { amount: 66000, currency: "XOF", note: B("Tourist visa, single or multiple entry; a business visa is 99,000 single entry or 132,500 multiple.", "旅游签证，单次或多次入境；商务签证单次 99,000、多次 132,500。"), proof: { quote: "Visa Tourisme 66 000 66 000", read: BF_SHORT } },
+    more: [more("Business visa fees.", "商务签证费用。", "Visa Affaires 99 000 132 500", BF_SHORT),
+      more("Tourists need a hotel booking of at least three nights.", "游客须有至少三晚的酒店预订。", "attestation de réservation d’hébergement d’un hôtel burkinabè d’au moins trois (03) nuitées", BF_SHORT),
+      more("The site is the national police's.", "该网站由国家警察总局运营。", "Ministère de la Sécurité / Direction Générale de la Police Nationale", BF_CONTACT)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

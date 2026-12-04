@@ -117,4 +117,7 @@ export const VISA_DEST: Record<string, Dest> = {
   // Moldova's foreign ministry e-Visa: no account (an application is resumed by file number and email), a CAPTCHA on its forms
   "visa-md-evisa": { ...base, captcha: true, portal: "www.evisa.gov.md", portalUrl: "https://www.evisa.gov.md/", noLogin: true,
     source: "https://www.evisa.gov.md/" },
+  // Burkina Faso's visa site, © Ministry of Security / National Police; the application itself is a script-built app
+  "visa-bf-short-stay": { ...base, portal: "applicant.visaburkina.bf", portalUrl: "https://applicant.visaburkina.bf/", account: "individual",
+    source: "https://www.visaburkina.bf/contacts/" },
 };
