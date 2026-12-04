@@ -52,6 +52,7 @@ import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
 import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
+import { MAJOR_PLACE } from "../src/licenses/major";
 import { isStat, statRun, statTone } from "../src/statusList";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
@@ -386,7 +387,7 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     const restricted = !!adviserRule(c, T), h = handling(c, T);
     return (h.by === (restricted ? "partner" : "prepare") && (!restricted || /No firm is named yet/.test(h.text.en))) || `${c}: handled by ${h.by}`; });
   {
-    const IN: Record<string, string> = { US: "", HK: " in Hong Kong", MO: " in Macau", CN: " in mainland China", "CN-SH": " in Shanghai", "CN-BJ": " in Beijing", "CN-SZ": " in Shenzhen", "CN-GD": " in Guangzhou", "CN-WH": " in Wuhan", GB: " in the UK", CA: " in Canada" };
+    const IN: Record<string, string> = { US: "", HK: " in Hong Kong", MO: " in Macau", CN: " in mainland China", "CN-SH": " in Shanghai", "CN-BJ": " in Beijing", "CN-SZ": " in Shenzhen", "CN-GD": " in Guangzhou", "CN-WH": " in Wuhan", GB: " in the UK", CA: " in Canada", FR: " in France" };
     const whereOf = (m: (typeof MAJOR)[number]) => m.state ? (m.country === "US" ? ` in ${m.short.replace(/ money transmitter license$/, "")}${m.state === "WA" ? " State" : ""}` : IN[m.state]) : IN[m.country];
     const countryOfQuote = new Map<string, string>(MAJOR.flatMap(m => [[m.proof.quote, m.country] as [string, string], ...(m.more ?? []).map(x => [x.proof.quote, m.country] as [string, string])]));
     const today = new Date().toISOString().slice(0, 10);
@@ -408,7 +409,11 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     // Dec 3: "register a trademark in the EU" was answered with the United States' rules, because a question that named no
     // held place fell back to the US; and "注册香港商标" was answered with company registration, because 注册 names both.
     forEvery("major license: a place that is named and not held is never answered from another place's law", ["the EU", "Europe", "France", "Spain", "Germany", "Singapore", "Australia", "Mexico", "Brazil", "Malaysia", "Dubai", "Saudi Arabia", "Japan", "Korea", "欧盟", "新加坡", "日本"], place =>
-      ["register a trademark", "incorporate a company", "get a money transmitter license", "注册商标", "注册公司"].every(w => majorAnswer(`How do I ${w} in ${place}?`, { today }) === null) || place);
+      ["register a trademark", "incorporate a company", "get a money transmitter license", "注册商标", "注册公司"].every(w => {
+        // a place the library has since taken in (France's trademark, Dec 4) may answer with its own law, never another's
+        const a = majorAnswer(`How do I ${w} in ${place}?`, { today }), own = MAJOR_PLACE.find(([, re]) => re.test(place))?.[0];
+        return a === null || (a.license.country === own && a.sources.every(c => countryOfQuote.get(c.quote) === own));
+      }) || place);
     forEvery("major license: a trademark question is answered by the trademark entry alone, a company question never by it", MAJOR.filter(m => m.id.endsWith("-trademark")), m => {
       const a = majorAnswer(`How do I register a trademark${whereOf(m)}?`, { today }), z = majorAnswer(`注册商标${whereOf(m)}`, { today }), c = majorAnswer(`How do I register a company${whereOf(m)}?`, { today });
       return (!!a && a.license.id === m.id && a.sources.every(s => countryOfQuote.get(s.quote) === m.country) && !/company (registration|incorporation)/i.test(a.text.en.split("\n")[0])

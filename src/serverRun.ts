@@ -277,8 +277,31 @@ export function startState(history: Turn[], prompt: string): RunState {
   return { messages, request: prompt, rounds: 0, text: "", lastToolAt: 0, sources: [], made: { apps: [], approvals: [], memory: [], skills: [], files: [] } };
 }
 
-/** Run rounds until the reply is ready, or until `until` (a timestamp) is near: then return the state to save and resume. */
-export async function runRounds(o: {
+/** Run rounds until the reply is ready, or until `until` (a timestamp) is near: then return the state to save and resume.
+ *  The save after each round (`round`: the work, then where the conversation is) runs while the next model call does. It
+ *  took 1 to 4 s a round in production, about a fifth of a filing run (agent_runs traces, 2026-12-03), and nothing in
+ *  the next call waits on it. It saves a copy of the state as that round left it, one save after another, and it has
+ *  landed before anything acts on the next answer and before the run ends or fails, so no tool runs on unsaved work and
+ *  a save that fails (or a lost lease) still stops the run before its next step. */
+export async function runRounds(o: RoundsOptions): Promise<RoundsResult> {
+  let saving: Promise<void> | null = null;
+  const round = o.round;
+  const landed = async () => { const p = saving; saving = null; if (p) await p; };
+  try {
+    return await roundsLoop(round ? { ...o, round: async (state) => {
+      // the copy now: the next round adds to the same arrays while this one is saved
+      const snap = JSON.parse(JSON.stringify(state)) as RunState, prev = saving;
+      saving = (prev ?? Promise.resolve()).then(() => round(snap));
+      saving.catch(() => undefined);   // met at landed(); never unhandled meanwhile
+    } } : o, landed);
+  } finally {
+    await landed();
+  }
+}
+type RoundsOptions = Parameters<typeof roundsLoop>[0];
+type RoundsResult = { reply: Reply } | { paused: RunState } | { waiting: RunState; reply?: Reply };
+
+async function roundsLoop(o: {
   state: RunState; ws: () => Workspace; apply: (p: (w: Workspace) => Workspace) => void; step: (s: Step) => void; draft?: (text: string) => void;
   send: Send; lang: Lang; deep: boolean; account: boolean; svc?: Services; files?: Map<string, File>; signal: AbortSignal; until: number;
   /** Where the person asked (a text or a call changes how Odelia writes). */
@@ -334,7 +357,7 @@ export async function runRounds(o: {
   toolLoading?: boolean | "intent";
   /** Every tool the run may use, as definitions (the live evaluation checks calls against these). */
   onTools?: (defs: { name: string; description: string; input_schema: unknown }[]) => void;
-}): Promise<{ reply: Reply } | { paused: RunState } | { waiting: RunState; reply?: Reply }> {
+}, landed: () => Promise<void> = async () => undefined): Promise<RoundsResult> {
   const st = o.state;
   st.started ??= new Date().toISOString();
   // the trace: every model call this run makes (the main loop's, the checker's, document reads) as a span
@@ -586,8 +609,9 @@ export async function runRounds(o: {
       st.rounds++; st.seatRounds = (st.seatRounds ?? 0) + 1;
       // streamed into the draft: the app shows the words as the model writes them, not when the round ends
       const before = st.text;
+      // (the last round's save went out alongside this call, and has landed before anything acts on its answer)
       const data = await o.send({ messages: context(), max_tokens: 3500, system, tools: defsOf(loader.offered()), cache_breaks: shaped.breaks, cache_key: shaped.prefix }, o.deep, mainRole,
-        o.draft ? t => { if (t) o.draft!(clean((before ? before + "\n\n" + t : t).slice(made.lastToolAt))); } : undefined);
+        o.draft ? t => { if (t) o.draft!(clean((before ? before + "\n\n" + t : t).slice(made.lastToolAt))); } : undefined).finally(landed);
       counted(data as { usage?: unknown });
       last = data.content;
       // pages the model fetched or searched on the vendor's side: scored like anything else from outside, so a poisoned

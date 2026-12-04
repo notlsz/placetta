@@ -37,6 +37,7 @@ const PROOF = {
   chagee: true,         // Jackie's (Ferrari) quote and "5 months saved". Evidence: CHAGEE's written permission, and the filing and approval dates that show the 5 months
   stanford: true,       // Stefan's quote, "9 filings" and "approved in 4 months". Evidence: his signed release and the approval records
   wakimasu: true,       // Wakimasu named as a case study with its logo. Evidence: Wakimasu's written permission and the engagement on file
+  blank: true,          // Blank Robotics named among the customers, in its own words (what it builds). Added by the founder on 2026-12-04; no quote, result or number is claimed for it
   partners: true,       // Partners section: Anthropic, NVIDIA and Google, and the IPO note. Evidence: the partnership agreements, and each company's OK to show its logo
   monthsSooner: true    // "Open months sooner" and "Brands open sooner". Evidence: before and after timelines from real openings, enough to show it is typical
 };
@@ -761,8 +762,8 @@ Object.assign(T.en, {"hk.t": "Your newest teammate, for every license", "pt10.t"
 Object.assign(T.zh, {"hk.t": "您团队的新成员，专办每一张执照", "pt10.t": "与 Anthropic、NVIDIA 和 Google 建立合作。", "pt10.l": "查看公告", "c96.h": "每家店一个价。<em>比找代办公司还省。</em>"});
 Object.assign(T.en, {"st.note": "$149 a store a month. Nothing is filed or paid without your approval."});
 Object.assign(T.zh, {"st.note": "每家门店每月 149 美元。未经您批准，不提交、不付款。"});
-Object.assign(T.en, {"cs10.k": "Plans we have mapped", "cs10.w": "Wakimasu Wagyu", "cs10.ws": "10 requirements, from the plant in Japan to a New York dining room", "cs10.y": "Yeesy Capital", "cs10.ys": "27 US warehouses in six states, a $240 million build", "cs10.q": "Qiaomu Foods", "cs10.qs": "First US factory, a $38 million plant in Ontario, California"});
-Object.assign(T.zh, {"cs10.k": "我们梳理过的方案", "cs10.w": "Wakimasu 和牛", "cs10.ws": "10 项要求，从日本工厂到纽约餐厅", "cs10.y": "易赛资本", "cs10.ys": "在美国六个州开设 27 座仓库，总投资 2.4 亿美元", "cs10.q": "乔木食品", "cs10.qs": "首家美国工厂，位于加州安大略市，投资 3,800 万美元"});
+Object.assign(T.en, {"cs10.k": "Building with Placetta", "cs10.b": "Blank Robotics", "cs10.bs": "Home robots each customer designs, from as few parts as possible", "cs10.w": "Wakimasu Wagyu", "cs10.ws": "10 requirements, from the plant in Japan to a New York dining room", "cs10.y": "Yeesy Capital", "cs10.ys": "27 US warehouses in six states, a $240 million build", "cs10.q": "Qiaomu Foods", "cs10.qs": "First US factory, a $38 million plant in Ontario, California"});
+Object.assign(T.zh, {"cs10.k": "与快哉同行", "cs10.b": "Blank Robotics", "cs10.bs": "由每位客户亲自设计的家用机器人，零件尽可能少", "cs10.w": "Wakimasu 和牛", "cs10.ws": "10 项要求，从日本工厂到纽约餐厅", "cs10.y": "易赛资本", "cs10.ys": "在美国六个州开设 27 座仓库，总投资 2.4 亿美元", "cs10.q": "乔木食品", "cs10.qs": "首家美国工厂，位于加州安大略市，投资 3,800 万美元"});
 // land10d: a named plan shows only while its PROOF flag is on, like the quotes
 document.querySelectorAll("#case .pf-big[data-flag]").forEach(e => { e.hidden = !PROOF[e.dataset.flag]; });
 { const c = document.getElementById("cs10"); if (c) { c.querySelectorAll("[data-flag]").forEach(li => { li.hidden = !PROOF[li.dataset.flag]; }); if (![...c.querySelectorAll("[data-flag]")].some(li => !li.hidden)) c.classList.add("solo"); } }

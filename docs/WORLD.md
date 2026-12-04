@@ -32,6 +32,9 @@ reading at a time. Nothing is ever stated for a place from another place's law, 
 
 Verified today: work visa routes for 59 countries and visitor routes for 90 (`src/visas/routes.ts`, docs/VISAS.md);
 the licence library for the United States, Hong Kong, Macau, mainland China, the United Kingdom and Canada
+Verified today: work visa routes for 59 countries and visitor routes for 78 (`src/visas/routes.ts`, docs/VISAS.md);
+the licence library for the United States, Hong Kong, Macau, mainland China, the United Kingdom and Canada, and
+France's trademark (from 2026-12-04)
 (docs/LICENSES-MAJOR.md); the forms registry for 62 countries (`src/forms`). Hong Kong and Macau are held agency by
 agency: 182 filings in `src/forms/hkmo.json` and `hkmo.ts` (plus `macau.ts` and Hong Kong's company and business
 registration in `expansion.ts`), each quoted from the agency's own page; those for one kind of business, or set off by

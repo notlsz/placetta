@@ -111,7 +111,13 @@ Open:
   "A trademark for coffee", a logo or "in China" still goes to the model (`npm run test:start`, 19 trademark lines).
 - Two official sites were refused as "not an official agency site": inpi.fr (France's patent and trademark office) and
   providencia.cl (a Chilean municipality). Each needs its agency's page read and the domain added with that source,
-  not from memory.
+  not from memory. inpi.fr fixed the same night: France's trademark registration is in the library (`fr-trademark`,
+  quoted from INPI's own page with its fees and the representative rule), and inpi.fr joined the registry from the
+  French administration's page that names INPI and links to it (entreprendre.service-public.gouv.fr, R60529).
+  providencia.cl is still open.
+- Each round waited 1 to 4 s for its save (the workspace, the tool log, the run's state) before the next model call:
+  about a fifth of a filing run in the traces. Fixed the same night: the save runs alongside the next call and lands
+  before its answer is acted on (docs/LESSONS.md; `npm run test:agent`, "A round's save runs alongside").
 - `prepare_application` then `fill_fields` is two rounds on most filings. The second round carries estimates and
   answers from documents; what the records answer is already filled by the first. Narrowed the same night:
   `prepare_application` and `fill_fields` take `request_approval` (src/oneRound.ts), so the last fill puts a complete
