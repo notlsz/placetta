@@ -21270,5 +21270,125 @@
   "found": true,
   "sha256": "d6f6f46aacd51418",
   "context": "earch visa 28 days 40 usd transit visa 24 hours 20 usd crew visa 28 days 40 usd tourist visa 30 days 50 usd permitted list of countries passport holder from the following countries and ch"
+ },
+ {
+  "id": "visa:bs-visa-free",
+  "read": "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/",
+  "quote": "Holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter The Bahamas for a stay up to three (3) months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca705112c64c3f86",
+  "context": " united kingdom of great britain and northern ireland united states of america. holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter the bahamas for a stay up to three (3) months. argentina armenia australia austria azerbaijan bahrain bangladesh barbados beli"
+ },
+ {
+  "id": "visa:bs-visa-free:more1",
+  "read": "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/",
+  "quote": "Brunei Darussalam Bulgaria Cabo Verde Chile China Colombia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca705112c64c3f86",
+  "context": "ngladesh barbados belize benin bolivia (plurinational state of) botswana brazil brunei darussalam bulgaria cabo verde chile china colombia costa rica croatia cyprus czechia dominica ecuador el salvador estonia eswatini"
+ },
+ {
+  "id": "visa:bs-visa-free:more2",
+  "read": "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/",
+  "quote": "Hong Kong (China): Ordinary passport holders are exempt from a visa for up to 3 months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca705112c64c3f86",
+  "context": "hs' remaining validity. all other ordinary passport holders must obtain a visa. hong kong (china): ordinary passport holders are exempt from a visa for up to 3 months. macao (china): ordinary passport holders must obtain a visa. taiwan (china): or"
+ },
+ {
+  "id": "visa:bs-visa-free:more3",
+  "read": "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/",
+  "quote": "Holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter The Bahamas for a stay up to eight (8) months.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ca705112c64c3f86",
+  "context": "on of the department of immigration. visa requirements for entry to the bahamas holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter the bahamas for a stay up to eight (8) months. antigua and barbuda belgium canada denmark greece iceland italy liechtenstein l"
+ },
+ {
+  "id": "visa:vu-tourist",
+  "read": "https://www.immigration.gov.vu/tourist-visa/",
+  "quote": "The holder may not take part in commercial, employment or business activities, and must leave before the 120 days are up.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "308f737ee8b9dccb",
+  "context": "le who genuinely intend to visit vanuatu for tourism, leisure or social visits. the holder may not take part in commercial, employment or business activities, and must leave before the 120 days are up. if you are from an exempted country, you can get a tourist visa on arrival if y"
+ },
+ {
+  "id": "visa:vu-tourist:more1",
+  "read": "https://www.immigration.gov.vu/tourist-visa/",
+  "quote": "If you are from an exempted country, you can get a tourist visa on arrival if you meet the grant criteria.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "308f737ee8b9dccb",
+  "context": ", employment or business activities, and must leave before the 120 days are up. if you are from an exempted country, you can get a tourist visa on arrival if you meet the grant criteria. if you are from a non-exempted country, you must apply in advance and be approv"
+ },
+ {
+  "id": "visa:vu-tourist:more2",
+  "read": "https://www.immigration.gov.vu/tourist-visa/",
+  "quote": "If you are from a non-exempted country, you must apply in advance and be approved before you travel.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "308f737ee8b9dccb",
+  "context": " country, you can get a tourist visa on arrival if you meet the grant criteria. if you are from a non-exempted country, you must apply in advance and be approved before you travel. who can be granted one you are not a prohibited immigrant. you have not been pr"
+ },
+ {
+  "id": "visa:vu-tourist:more3",
+  "read": "https://www.immigration.gov.vu/visitor-visa/",
+  "quote": "A visitor visa is for people outside Vanuatu who are not exempt from visa requirements and intend to visit for up to 30 days.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "47861ba4f4246c8f",
+  "context": "rom outside vanuatu you must be outside vanuatu when you apply. about this visa a visitor visa is for people outside vanuatu who are not exempt from visa requirements and intend to visit for up to 30 days. it suits tourism, visiting friends or family, attending meetings or conferences"
+ },
+ {
+  "id": "visa:vu-tourist:fee",
+  "read": "https://www.immigration.gov.vu/tourist-visa/",
+  "quote": "VUV 5,150 Application fee for non-exempted countries",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "308f737ee8b9dccb",
+  "context": "pplication forms all visas at a glance 120 days maximum stay, with no extension vuv 5,150 application fee for non-exempted countries on arrival or in advance exempted countries can get it at the border. other cou"
+ },
+ {
+  "id": "visa:et-business",
+  "read": "https://ics.gov.et/services/business-visa-application/",
+  "quote": "The Business Visa is for individuals traveling to Ethiopia for business purposes, such as meetings, conferences, or contract negotiations.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "32cb2f463a5037c1",
+  "context": "s apply business visa application home services about business visa application the business visa is for individuals traveling to ethiopia for business purposes, such as meetings, conferences, or contract negotiations. this visa allows entry into ethiopia for a limited period for business-related "
+ },
+ {
+  "id": "visa:et-business:more1",
+  "read": "https://ics.gov.et/services/business-visa-application/",
+  "quote": "An invitation letter from a business partner or organization in Ethiopia",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "32cb2f463a5037c1",
+  "context": " validity completed visa application form two recent passport-sized photographs an invitation letter from a business partner or organization in ethiopia proof of business activities (e.g., conference details, business contracts) pay"
+ },
+ {
+  "id": "visa:et-business:more2",
+  "read": "https://ics.gov.et/services/business-visa-application/",
+  "quote": "Applications can be submitted either online through our official website or in person at the nearest immigration office.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "32cb2f463a5037c1",
+  "context": "ication form and provide the necessary documents as specified for each service. applications can be submitted either online through our official website or in person at the nearest immigration office. what are the general requirements for applying for visas, residence permits, or"
  }
 ]

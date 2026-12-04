@@ -134,7 +134,7 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Uzbekistan | Work visa backed by the Migration Agency's confirmation of the right to work | gov.uz (the foreign ministry and the Migration Agency) |
 | Cambodia | Work permit and employment card; the employer requests its quota on FWCMS | cdc.gov.kh |
 
-## Short visits verified: 90 countries
+## Short visits verified: 93 countries
 
 | Where | Route | Source |
 |---|---|---|
@@ -159,6 +159,9 @@ there (ADVISER_RULES), so the packet goes to a licensed partner. A country with 
 | Zimbabwe, Ghana, Bangladesh, Peru (2026-12-04, second pass) | Visa on arrival for Category B (China in it) or the e-Visa, which Category C needs before travelling; a mission visa (six months to five years) with a visa on arrival or emergency entry visa at an officer's discretion; the online MRV application for a visa, a visa on arrival or No Visa Required; the tourist visa from a consulate (up to 183 days in 12 months) | zimimmigration.gov.zw; gis.gov.gh; visa.gov.bd; gob.pe |
 | Taiwan, Lebanon (2026-12-04, second pass) | Visa-exempt entry for the nationalities on the Bureau of Consular Affairs' list (90, 30 or 14 days; not PRC, Hong Kong or Macau passports); a free one-month tourist visa at the border, extendable to three, for General Security's Section one list (China, Hong Kong and Macau on it) | boca.gov.tw; general-security.gov.lb |
 | Myanmar (2026-12-04, second pass) | Visa on arrival at Yangon, Mandalay or Nay Pyi Taw: tourist (30 days, USD 50) for 13 nationalities, China first; business (70 days, USD 50) for a longer list, China on it | mofa.gov.mm |
+| The Bahamas (2026-12-04, overnight loop) | Visa-free: up to eight months for the US, Canada, the UK and others; up to three months for China, Hong Kong and about a hundred more (Macau and Taiwan passports need a visa) | immigration.gov.bs |
+| Vanuatu (2026-12-04, overnight loop) | Tourist visa up to 120 days (on arrival for exempted countries, approved before travel for others; VUV 5,150 for non-exempted), and a 30-day visitor visa | immigration.gov.vu |
+| Ethiopia (2026-12-04, overnight loop) | Business visa for meetings, conferences or contract negotiations, with an invitation from a partner there; applied for online or at an immigration office | ics.gov.et |
 
 These came from the founder's ask of 2026-12-03 ("all sorts of visas worldwide for all countries Chinese companies and
 Chinese tourists travel to most"), in that order of where Chinese travellers go (`src/visas/world.ts`). Read and not

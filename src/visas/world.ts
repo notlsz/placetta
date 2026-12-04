@@ -40,6 +40,13 @@ const LB_LIST_URL = "https://www.general-security.gov.lb/en/posts/38";
    (read 2026-12-04; Macau is on it, so both codes the app uses for it are here). */
 const LB_FREE = ["AD", "AG", "AR", "AM", "AU", "AT", "AZ", "BS", "BB", "BY", "BE", "BZ", "BT", "BR", "BG", "CA", "CL", "CN", "CR", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "GE", "DE", "GB", "GR", "NL", "HK", "HU", "IS", "IQ", "IE", "IT", "JP", "KG", "LV", "LI", "LT", "LU", "MO", "MAC", "MK", "MY", "MT", "MX", "MD", "MC", "ME", "NZ", "NO", "PA", "PY", "PE", "PL", "PT", "RO", "RU", "WS", "SM", "RS", "SG", "SK", "SI", "KR", "ES", "KN", "SE", "CH", "TJ", "TM", "UA", "UY", "US", "UZ", "VE"];
 const MM_VOA = "https://www.mofa.gov.mm/consular-information/on-arrival-visa-information/";
+const BS_FREE_URL = "https://www.immigration.gov.bs/entry-requirements/before-your-arrival/";
+/* The Bahamas' visa-exempt lists (Department of Immigration, read 2026-12-04): up to eight months for the first, up to
+   three months for the second (China on it), and Hong Kong's ordinary passports for three months. */
+const BS_8 = ["AG", "BE", "CA", "DK", "GR", "IS", "IT", "LI", "LU", "NO", "SM", "CH", "TR", "GB", "US"];
+const BS_3 = ["AR", "AM", "AU", "AT", "AZ", "BH", "BD", "BB", "BZ", "BJ", "BO", "BW", "BR", "BN", "BG", "CV", "CL", "CN", "CO", "CR", "HR", "CY", "CZ", "DM", "EC", "SV", "EE", "SZ", "FJ", "FI", "FR", "GM", "GE", "DE", "GH", "GD", "GT", "GY", "VA", "HN", "HU", "IE", "IL", "JM", "JP", "KE", "KI", "KR", "XK", "KW", "LV", "LS", "LT", "MW", "MY", "MV", "ML", "MT", "MH", "MU", "MX", "FM", "MD", "MC", "NA", "NR", "NL", "NZ", "NI", "MK", "OM", "PA", "PG", "PY", "PE", "PL", "PT", "QA", "RO", "RU", "RW", "KN", "LC", "VC", "WS", "ST", "SC", "SL", "SG", "SK", "SI", "SB", "ZA", "ES", "LK", "SR", "SE", "TZ", "TO", "TT", "TV", "UG", "AE", "UY", "VU", "VE", "ZM", "ZW", "HK"];
+const VU_TOURIST = "https://www.immigration.gov.vu/tourist-visa/", VU_VISITOR = "https://www.immigration.gov.vu/visitor-visa/";
+const ET_BIZ = "https://ics.gov.et/services/business-visa-application/";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -398,6 +405,31 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("Business visa on arrival: 70 days.", "商务落地签证：70 天。", "Business Visa 70 Days 50 USD", MM_VOA),
       more("China is on the business list too.", "中国也在商务签证名单内。", "Thailand China Germany Latvia", MM_VOA),
       more("Entry through Yangon, Mandalay or Nay Pyi Taw airport.", "须经仰光、曼德勒或内比都机场入境。", "Yangon International Airport Mandalay International Airport Nay Pyi Taw International Airport", MM_VOA)] }),
+  visit({ id: "bs-visa-free", country: "BS", short: "Visa-free (3 or 8 months)", name: ["Visa-free entry to The Bahamas", "免签入境巴哈马"],
+    who: ["Passport holders of the countries on the Department of Immigration's exempt lists: up to eight months for the US, Canada, the UK and a few others; up to three months for China, Hong Kong and about a hundred more.", "巴哈马移民局免签名单所列国家的护照持有人：美国、加拿大、英国等最长 8 个月；中国、香港等约一百个国家和地区最长 3 个月。"],
+    employer: ["A return or onward ticket is needed at the border; longer stays or work need the matching visa or permit. Macau and Taiwan passports need a visa.", "入境时须持返程或续程机票；更长停留或工作须办理相应签证或许可。澳门和台湾护照须办理签证。"],
+    agency: ["Department of Immigration, The Bahamas", "巴哈马移民局"], url: BS_FREE_URL,
+    only: { nationals: [...BS_8, ...BS_3], text: B("Passport holders of the countries on the Bahamas' visa-exempt lists.", "巴哈马免签名单所列国家和地区的护照持有人。") },
+    proof: { quote: "Holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter The Bahamas for a stay up to three (3) months.", read: BS_FREE_URL },
+    more: [more("China is on the three-month list.", "中国在 3 个月名单内。", "Brunei Darussalam Bulgaria Cabo Verde Chile China Colombia", BS_FREE_URL),
+      more("Hong Kong passports: three months.", "香港护照：3 个月。", "Hong Kong (China): Ordinary passport holders are exempt from a visa for up to 3 months.", BS_FREE_URL),
+      more("Eight months for the US, Canada, the UK and others.", "美国、加拿大、英国等最长 8 个月。", "Holders of diplomatic, official, and ordinary passports from the following countries do not need a visa to enter The Bahamas for a stay up to eight (8) months.", BS_FREE_URL)] }),
+  visit({ id: "vu-tourist", country: "VU", short: "Tourist visa (up to 120 days)", name: ["Vanuatu tourist visa", "瓦努阿图旅游签证"],
+    who: ["Anyone visiting for tourism, leisure or social visits. Exempted countries get it on arrival; others apply and are approved before travel.", "以旅游、休闲或探亲访友为目的的访客。免签国家公民可落地办理；其他国家须出行前申请并获批。"],
+    employer: ["Up to 120 days, no extension; no commercial, employment or business activity. A shorter visitor visa (30 days) also suits meetings and conferences.", "最长 120 天，不可延期；不得从事商业、就业或经营活动。较短的访客签证（30 天）也适用于会议。"],
+    agency: ["Department of Immigration and Passport Services, Vanuatu", "瓦努阿图移民与护照局"], url: VU_TOURIST,
+    proof: { quote: "The holder may not take part in commercial, employment or business activities, and must leave before the 120 days are up.", read: VU_TOURIST },
+    fee: { amount: 5150, currency: "VUV", note: B("For non-exempted countries.", "适用于非免签国家。"), proof: { quote: "VUV 5,150 Application fee for non-exempted countries", read: VU_TOURIST } },
+    more: [more("Exempted countries: on arrival.", "免签国家：落地办理。", "If you are from an exempted country, you can get a tourist visa on arrival if you meet the grant criteria.", VU_TOURIST),
+      more("Other countries: approved before travel.", "其他国家：出行前获批。", "If you are from a non-exempted country, you must apply in advance and be approved before you travel.", VU_TOURIST),
+      more("A visitor visa covers up to 30 days, meetings included.", "访客签证最长 30 天，可用于会议。", "A visitor visa is for people outside Vanuatu who are not exempt from visa requirements and intend to visit for up to 30 days.", VU_VISITOR)] }),
+  visit({ id: "et-business", country: "ET", short: "Business visa", name: ["Ethiopia business visa", "埃塞俄比亚商务签证"],
+    who: ["Someone travelling to Ethiopia for meetings, conferences or contract negotiations, with an invitation from a business partner or organisation there.", "因会议、展会或合同谈判赴埃塞俄比亚、持当地商业伙伴或机构邀请函的人员。"],
+    employer: ["For a limited period of business activity, not employment; applied for online on the Immigration and Citizenship Service's site or at an immigration office.", "用于有限期限的商务活动，不得就业；可在移民与国籍服务局官网在线申请或到移民办公室办理。"],
+    agency: ["Immigration and Citizenship Service, Ethiopia", "埃塞俄比亚移民与国籍服务局"], url: ET_BIZ,
+    proof: { quote: "The Business Visa is for individuals traveling to Ethiopia for business purposes, such as meetings, conferences, or contract negotiations.", read: ET_BIZ },
+    more: [more("An invitation letter from a partner in Ethiopia is required.", "须持埃塞俄比亚合作方的邀请函。", "An invitation letter from a business partner or organization in Ethiopia", ET_BIZ),
+      more("Apply online or at an immigration office.", "在线或到移民办公室申请。", "Applications can be submitted either online through our official website or in person at the nearest immigration office.", ET_BIZ)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
