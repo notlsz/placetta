@@ -1914,7 +1914,8 @@ people ask for the same thing: by typing it.
 - Only the plainest request takes the fast path: one line naming a US work visa by its type, or a renewal of exactly
   one licence that is due. A question, a condition, a second request or anything the sheet would have asked about goes
   to Odelia. Speed never rides on a guess: what nobody said is filled as the usual answer and marked to confirm.
-- `npm run test:start` holds both sides: five requests that start, fourteen that must not.
+- `npm run test:start` holds both sides: five requests that start, fourteen that must not; and for a trademark, seven
+  plain marks that start and twelve unclear ones that must not.
 - The lane is the same on the server as in the app, or a message by WhatsApp is slower than a tap for no reason:
   `runAgent` (src/serverRun.ts) tries `typedStart` on a fresh turn, behind the channel's own permission to prepare an
   application and through the same guards as a tool's change. `npm run test:agent` ("The start lane") holds that the
@@ -1941,4 +1942,52 @@ asked.
 the next morning too. One place decides what the owner hears (`src/notice.ts`): told once, reminded on days 3, 10 and
 24, then every 30. No news is not a notice. What waits on the owner is shown once, live, with its one tap, wherever
 the owner reads about it. Her own progress stays in the timeline and is never an email. Before she asks anyone for a
-fact, she reads the page that may already state it.
+fact, she reads the page that may already state it. (Both of these fees were on the agencies' own schedules: Irvine's
+Schedule II, effective Aug 15, 2026, and OC Environmental Health's FY 2025-26 food fees.)
+
+A card the owner sets aside is kept as not sent (`setAside`, marked `withdrawn` by "you"). `dropApproval` alone put
+approved and declined cards in the same place, so a declined filing read as filed and a declined lead as contacted.
+
+## 2026-12-04: links a thumb could hardly hit, and a fix that would have moved them
+
+**What happened.** On an iPhone-sized screen the text links in the app took a tap only on their own line: 19 to 24px
+tall, against Apple's 44. Work's four links sat 21px apart and Home's two status lines 25px apart, so even a larger
+target would have been shared with the next one. The first fix (12px of padding given back with a negative margin)
+reported 44px boxes, but it needed `!important` to reach links whose own rules set padding, and that also overrode
+the margins some of them set (Leads' "Find ten more", Home's estimate), moving them.
+
+**Why.** A tap target was measured by its box, and a box is not what a thumb hits: what is under the finger at each
+edge is. Nothing tapped the edges, nothing compared the page before and after, and the checks ran on a desktop
+pointer, where rules for a thumb don't apply.
+
+**Rule.** A tap target is measured by tapping: the four edges of the 44px square centred on it must land on it, and
+two targets closer than 44px share one. Growing a target never changes its box: an empty layer is drawn over it
+(`src/fine.css`, touch screens only). Phone widths are checked as touch screens (`scripts/fit-check.mjs --touch`),
+and `scripts/hit-check.mjs --before` compares every element's place with the build before.
+
+## 2026-12-04: a renewal started from the pick read "Renews 2026-12-23."
+
+**What happened.** The renewal that the Home pick (and since that night, a typed "renew my seller's permit") prepares
+carried its next step as `Renews ${x.date}`: the raw ISO date, in a sentence the owner reads on the license. The edge
+finder had a detector for exactly this (`iso-date-shown`, from the Updates tab on 2026-10-31) and it fired, as a
+warning. The run passed, the summary line said "0 errors", and the warning went unread for a day and two pushes.
+
+**Why.** A warning that never fails anything is read only by someone looking for it. Whoever ships reads the last line.
+
+**Rules.**
+- A date in a sentence people read goes through `fmtDay`, every time. `iso-date-shown` is an error now, so CI stops it.
+- A detector with no false positives left is an error, not a warning. A warning is for a check still being tuned, and
+  it gets read before every push: the edge finder's last line names how many there are.
+
+## 2026-12-04: a country's code read as a US place ("LA" became Los Angeles)
+
+**What happened.** The online visa forms (src/forms/visaPortals.ts) went in with `where` set to the country's code and
+no currency. The filing coverage script counted all sixteen as US forms, and printed Laos's e-Visa under "Los
+Angeles": "LA", "ID", "SC", "IN", "GE" and "PA" are country codes and US places at once. Caught before it shipped.
+
+**Why.** A form abroad is told apart by its currency (scripts/filing-coverage.mjs, the app's route data), not by its
+code. Nothing said so where a new form abroad is written.
+
+**Rules.**
+- Every form abroad carries its country's own currency, even when its fee is null. visaPortals.ts says why at the top.
+- A country code that is also a US state's or city's is never trusted alone: read it with the currency or the level.

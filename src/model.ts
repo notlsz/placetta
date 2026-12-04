@@ -135,7 +135,8 @@ export type Approval = {
      chat can say why) and a fresh card with the new version goes up; a card whose answers changed can't be filed. */
   hash?: string;
   version?: number;
-  withdrawn?: { at: string; why: Bi; next?: string };
+  /** by "you": the owner set it aside (src/core.ts setAside), so there is no new version to point to */
+  withdrawn?: { at: string; why: Bi; next?: string; by?: "you" };
   /** the rejection risk the owner saw when they approved it, and their "send it anyway" on a High (src/risk.ts) */
   risk?: import("./risk").RiskFlags;
 };

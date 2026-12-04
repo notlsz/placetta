@@ -20,7 +20,7 @@ import { useEvidence } from "./evidence";
 import { approvalRoute, planSplit, planSplitLine } from "./approvalRoute";
 import { oneTap } from "./today";
 import { addRule, allowOptions, handsOff } from "./autonomy";
-import { audit } from "./core";
+import { audit, setAside } from "./core";
 import { firstPlanClock, secondsSay } from "./plan/prefill";
 import type { Key } from "./i18n";
 import { AgentBot, TaskBot, Working } from "./Bot";
@@ -506,7 +506,7 @@ export function Overview() {
   else if (busy && live) say.push(`${b(taskVerb(live.state))}…`);
   if (filed > 0) say.push(zh ? `已办好 ${approved}/${n} 项执照` : `${approved} of ${n} licenses approved`);
   if (!say.length) say.push(zh ? `计划中有 ${n} 项执照` : `${n} license${n === 1 ? "" : "s"} in your plan`);
-  if (landing && !filed && !firstRun) say.push(zh ? `预计 ${fmtDay(landing, lang, true)} 前后开业` : `Opening around ${fmtDay(landing, lang, true)}`);
+  if (landing && !filed && !firstRun) say.push(zh ? `预计 ${fmtDay(landing, lang, true)}前后开业` : `Opening around ${fmtDay(landing, lang, true)}`);
   const status = say.join(zh ? "，" : ". ");
   const mineCtl = teamOf(team) && CLASSIC_HOME ? <MineToggle count={mineN} /> : null;
   /* what she is doing right now, for the first line (src/now.ts): the same lists the Work tab draws */
@@ -700,8 +700,12 @@ function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need
   const hi = zh ? `${hr < 12 ? "早上好" : hr < 18 ? "下午好" : "晚上好"}${biz ? `，${biz}` : ""}。` : `${hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"}${biz ? `, ${biz}` : ""}.`;
   const head = firstRun ? b(headLine(f)) : need ? (zh ? (need === 1 ? "有 1 件事需要您。" : `有 ${need} 件事需要您，先做这一件。`) : need === 1 ? "1 thing needs you." : `${need} things need you. Start with this one.`) : zh ? "今天没有需要您处理的事。" : "Nothing needs you today.";
   const split = firstRun ? splitLine(f) : null;
-  const sub = [landing ? (zh ? `预计 ${fmtDay(landing, lang, true)} 前后开业` : `Opening around ${fmtDay(landing, lang, true)}`) : "",
-    (zh ? `${n} 项执照已办好 ${approved} 项` : `${approved} of ${n} license${n === 1 ? "" : "s"} approved`) + (agency ? (zh ? `，${agency} 项在机构审批中` : `, ${agency} with the agency`) : "")].filter(Boolean).join(zh ? "，" : ". ") + (zh ? "。" : ".");
+  /* one line at every width (Dec 4): the count first, then the day; "with the agency" is the breathing marks above it,
+     so a phone drops those words rather than wrap */
+  const yr = !!landing && daysUntil(landing) > 300;   // "Mar 14" in December is plainly next March
+  const sub = <>{zh ? <>{n} 项<span className="hm-goal-x">执照</span>已办好 {approved} 项</> : <>{approved} of {n}<span className="hm-goal-x"> license{n === 1 ? "" : "s"}</span> approved</>}
+    {agency > 0 && <span className="hm-goal-x">{zh ? `，${agency} 项在机构审批中` : `, ${agency} with the agency`}</span>}
+    {landing ? (zh ? `，预计 ${fmtDay(landing, lang, yr)}前后开业` : `. Opening around ${fmtDay(landing, lang, yr)}`) : ""}{zh ? "。" : "."}</>;
   return (
     <header className="hm-hello">
       {/* her greeting, and beside it what she is doing right now (src/HomeNow.tsx) */}
@@ -959,7 +963,8 @@ function PermitTable({ rows: list, empty, who }: { rows: Application[]; empty: s
                           title={a.source.quote ? `“${a.source.quote}”${a.source.checked ? ` (${t("src_checked")} ${a.source.checked})` : ""}` : t("source")}>{a.source.label}<I.ext /></a>}
                         <TeamLine id={a.id} /></span>
                       <span className="c-st"><StatusChip s={a.status} />{a.critical && <small className="c-crit-st">{lang === "zh" ? "决定开业日" : "Sets opening date"}</small>}</span>
-                      <span className={"c-fee" + (!feeTotal(a) ? " tbd" : "")}>{!feeTotal(a) && a.fees.some(x => x.tbd) ? (lang === "zh" ? "未公布" : "Not published") : feeText(a, t)}</span>
+                      {/* one phrase for one thing (Dec 4): where the agency sets the fee by size, risk or sales, the cell says so, as the sheet and the phone row do; "Not published" read as a gap in our data, and often the schedule is published */}
+                      <span className={"c-fee" + (!feeTotal(a) ? " tbd" : "")}>{feeText(a, t)}</span>
                       {/* one line a cell: the first sentence, a whole phrase ("Fax: about 4 business days"); all of it on hover and in the sheet */}
                       <span className="c-est" title={b(a.est)}>{firstSentence(b(a.est))}</span>
                       <span className="c-next" title={a.next ? b(a.next) : undefined}>{a.next ? firstSentence(b(a.next)) : ""}</span>
@@ -1231,8 +1236,8 @@ function UpdateList({ items }: { items: import("./model").UpdateItem[] }) {
  * workspace, so the list is always true: approved, and the row is gone. The notices that only repeated them are folded
  * out of the list below (src/notice.ts).
  *
- * A message that passed every check (src/today.ts) is approved right here: who it goes to is on the row, Read it opens
- * the whole card, and the undo window still covers it. Two or more go together. "Don't ask again" adds the owner's own
+ * A message that passed every check (src/today.ts) is approved right here: who it goes to is on the row, its title opens
+ * the whole card, Skip sets it aside unsent (kept as not sent), and the undo window still covers an approval. Two or more go together. "Don't ask again" adds the owner's own
  * Always allow rule for that recipient, the same rule the card offers, so the next one like it never asks. A filing to
  * sign, a payment, a document or anything flagged keeps its own card, one tap away.
  */
@@ -1247,6 +1252,8 @@ function NeedsNow() {
   const clean = waiting.filter(a => tap.has(a.id));
   const all = async () => { setGoing(true); try { for (const a of clean) await approve(a.id); } finally { setGoing(false); } };
   const always = async (a: Approval) => { const o = allowOptions(a, ws)[0]; if (!o) return; editWs(addRule({ kind: "allow", action: o.action, target: o.target }, cloud?.email)); await approve(a.id); };
+  // Skip: set aside, never sent, and kept as such (a lead stays uncontacted, Odelia doesn't count it as asked)
+  const skip = (a: Approval) => editWs(w => audit("you", B("Set it aside: not needed", "已搁置：不需要"), a.title)(setAside(a.id, B("Not needed", "不需要"))(w)));
   const sends = waiting.filter(a => a.kind === "send").length;
   return (
     <section className="nn" aria-label={zh ? "等您处理" : "Waiting on you"}>
@@ -1260,9 +1267,9 @@ function NeedsNow() {
           const to = a.data?.find(f => f.id === "to")?.value, rule = owner ? allowOptions(a, ws)[0] : undefined;
           return (
             <li key={a.id} className="nn-r">
-              <span className="nn-tx"><b>{b(a.title)}</b><small>{[to && (zh ? `发给 ${to}` : `To ${to}`), zh ? "无费用" : "No fee", zh ? "已通过全部核对" : "Passed every check"].filter(Boolean).join(zh ? "，" : ", ")}</small></span>
+              <span className="nn-tx"><button type="button" className="nn-t" onClick={() => openApproval(a.id)}>{b(a.title)}</button><small>{[to && (zh ? `发给 ${to}` : `To ${to}`), zh ? "无费用" : "No fee", zh ? "已通过全部核对" : "Passed every check"].filter(Boolean).join(zh ? "，" : ", ")}</small></span>
               <span className="nn-act">
-                <button type="button" className="lnk" onClick={() => openApproval(a.id)}>{zh ? "查看内容" : "Read it"}</button>
+                <button type="button" className="lnk" disabled={busy || going} onClick={() => skip(a)}>{zh ? "不需要" : "Skip"}</button>
                 {rule && <button type="button" className="lnk" disabled={busy || going} title={b(rule.label)} onClick={() => void always(a)}>{zh ? "始终批准" : "Always approve"}</button>}
                 <Pill sm disabled={busy || going} onClick={() => void approve(a.id)}>{zh ? "批准" : "Approve"}</Pill>
               </span>
