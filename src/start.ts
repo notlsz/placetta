@@ -16,7 +16,8 @@ import { VISA_PORTAL_OF } from "./forms/visaPortals";
 import { domainOf } from "./agentCore";
 import type { Application, CheckItem, Field, Status, Workspace } from "./model";
 import { runway, type RunwayItem } from "./runway";
-import { handling, visaCountryName, visaRoutes, type Purpose, type VisaOption } from "./visas";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, handling, visaCountryName, visaRoutes, type Purpose, type VisaOption } from "./visas";
+import { WORLD_COUNTRIES } from "./visas/countries";
 
 export type Started = { ws: Workspace; app: string; filled: number; open: number; documents: number };
 
@@ -72,6 +73,20 @@ export type VisaWhere = "abroad" | "inside";
 /** The routes for a country: to work (the default), or a short trip (Dec 3: travel visas too, founder's ask). */
 export function visaChoices(country: string, today: string, from?: string, purpose: Purpose = "work"): VisaOption[] {
   return visaRoutes({ to: country, from, today, purpose });
+}
+/** The countries the "Get a visa" sheet offers: the business's own first, then every country with a current route for
+ *  that purpose (2026-12-04: the list was kept for work only, so 65 countries with a travel route couldn't be picked). */
+export function sheetCountries(home: string, purpose: Purpose): string[] {
+  const rest = (purpose === "visit" ? VISIT_COUNTRIES : VISA_COUNTRIES).filter(c => c !== home && c !== "EU")
+    .sort((a, b) => visaCountryName(a).en.replace(/^the /, "").localeCompare(visaCountryName(b).en.replace(/^the /, "")));
+  return [home, ...rest];
+}
+/** The passports the sheet offers: none picked, Chinese citizens and Hong Kong, Macau and Taiwan residents first, then every
+ *  country. A route limited to some passports is shown only to them once one is picked. */
+export function sheetPassports(): string[] {
+  const first = ["CN", "HK", "MAC", "TW"];
+  return ["", ...first, ...WORLD_COUNTRIES.map(c => c.code).filter(c => !first.includes(c) && c !== "MO")
+    .sort((a, b) => visaCountryName(a).en.replace(/^the /, "").localeCompare(visaCountryName(b).en.replace(/^the /, "")))];
 }
 /** The exact document a route is filed on, when the library holds it line by line. */
 export const visaForm = (routeId: string): OfficialForm | undefined =>
@@ -133,9 +148,10 @@ function i129Fields(w: Workspace, form: OfficialForm, routeId: string, where: Vi
  *  the lines every employer is asked, the route's official page, and what the source says the employer must do. */
 /** An online visa application's lines (src/forms/visaPortals.ts): the passport number is written by the applicant on the
  *  portal's own page, and the name told in chat goes in as given. */
-function portalFields(form: OfficialForm, who: string, visit: boolean): Field[] {
+function portalFields(form: OfficialForm, who: string, visit: boolean, from?: string): Field[] {
   const told = B("You told me", "您告诉我的"), parts = who.split(/\s+/).filter(Boolean);
   return form.fields.map(f => {
+    if (f.id === "vp_nationality" && from) return { id: f.id, label: f.label, value: visaCountryName(from).en.replace(/^the /, ""), from: FROM_PICK, confirm: true };
     if (f.id === "vp_passport") return { id: f.id, label: f.label, value: "By hand", from: B("The applicant writes it on the portal", "由申请人在官方网站上填写") };
     if (f.id === "vp_given" && parts.length > 1) return { id: f.id, label: f.label, value: parts.slice(0, -1).join(" "), from: told, confirm: true };
     if (f.id === "vp_surname" && parts.length) return { id: f.id, label: f.label, value: parts[parts.length - 1], from: told, confirm: true };
@@ -144,14 +160,14 @@ function portalFields(form: OfficialForm, who: string, visit: boolean): Field[] 
   });
 }
 
-export function startVisa(w: Workspace, o: { country: string; route: string; where?: VisaWhere; today: string; who?: string; purpose?: Purpose }): Started | null {
+export function startVisa(w: Workspace, o: { country: string; route: string; where?: VisaWhere; today: string; who?: string; purpose?: Purpose; from?: string }): Started | null {
   const visit = o.purpose === "visit";
-  const opt = visaChoices(o.country, o.today, undefined, o.purpose ?? "work").find(x => x.route.id === o.route);
+  const opt = visaChoices(o.country, o.today, o.from, o.purpose ?? "work").find(x => x.route.id === o.route);
   if (!opt) return null;
   const v = opt.route, form = visaForm(v.id), h = handling(o.country, o.today), place = visaCountryName(o.country);
   const who = (o.who ?? "").trim().slice(0, 80);
   const fields: Field[] = form?.id === I129_ID ? i129Fields(w, form, v.id, o.where ?? "abroad")
-    : form ? portalFields(form, who, visit)
+    : form ? portalFields(form, who, visit, o.from)
     : [...coreLines(w, o.country !== "US"),
       { id: "visa-who", label: B("The person's full name, as in the passport", "此人的全名（与护照一致）"), value: who, ...(who ? { from: B("You told me", "您告诉我的") } : {}) },
       { id: "visa-nationality", label: B("Their nationality", "国籍"), value: "" },

@@ -25,7 +25,8 @@ export const VISA_DEST: Record<string, Dest> = {
   "visa-id-visitor-voa": { ...base, portal: "evisa.imigrasi.go.id", portalUrl: "https://evisa.imigrasi.go.id/", account: "individual",
     source: "https://evisa.imigrasi.go.id/front/info/evoa" },
   // "Apply for an e-Visa at evisa.gov.kh" (Cambodia's embassy in Berlin)
-  "visa-kh-evisa": { ...base, portal: "www.evisa.gov.kh", alsoOn: ["evisa.gov.kh"], portalUrl: "https://www.evisa.gov.kh/", account: "unknown",
+  // read in a browser 2026-12-04: the start page is an "I'm not a robot" bot check; a person passes it, never Odelia
+  "visa-kh-evisa": { ...base, captcha: true, portal: "www.evisa.gov.kh", alsoOn: ["evisa.gov.kh"], portalUrl: "https://www.evisa.gov.kh/", account: "unknown",
     source: "https://recberlin.mfaic.gov.kh/en-us/cambodias-e-visa" },
   // "obtain their e-Visas online (www.evisa.gov.tr)" (the foreign ministry)
   "visa-tr-evisa": { ...base, portal: "www.evisa.gov.tr", portalUrl: "https://www.evisa.gov.tr/en/", account: "unknown",
@@ -49,7 +50,8 @@ export const VISA_DEST: Record<string, Dest> = {
   "visa-tz-visa": { ...base, portal: "www.immigration.go.tz", portalUrl: "https://www.immigration.go.tz/", account: "unknown",
     source: "https://www.immigration.go.tz/documents/Visa-guideline.pdf" },
   // the tourist visa page links "https://www.visas.immigration.go.ug/#/apply"
-  "visa-ug-tourist": { ...base, portal: "www.visas.immigration.go.ug", portalUrl: "https://www.visas.immigration.go.ug/#/apply", account: "unknown",
+  // read in a browser 2026-12-04: Google reCAPTCHA loads on the start page; a person passes it
+  "visa-ug-tourist": { ...base, captcha: true, portal: "www.visas.immigration.go.ug", portalUrl: "https://www.visas.immigration.go.ug/#/apply", account: "unknown",
     source: "https://www.immigration.go.ug/services/tourist-visa" },
   // "Please click https://seychelles.govtas.com/ to complete your immigration forms" (Immigration and Civil Status)
   // reCAPTCHA in the portal's own markup (2026-12-04): a person passes it, never Odelia (captcha.ts).
@@ -69,9 +71,10 @@ export const VISA_DEST: Record<string, Dest> = {
   // "apply for a visa prior to departure through the official evisa portal (evisa.gov.mw)"
   "visa-mw-evisa": { ...base, portal: "www.evisa.gov.mw", alsoOn: ["evisa.gov.mw"], portalUrl: "https://www.evisa.gov.mw/", account: "unknown",
     source: "https://www.evisa.gov.mw/" },
-  // the Ministry of Interior's e-visa site; an application starts with registering
-  "visa-iq-evisa": { ...base, portal: "evisa.iq", alsoOn: ["www.evisa.iq"], portalUrl: "https://evisa.iq/", account: "individual",
-    source: "https://evisa.iq/" },
+  // the Ministry of Interior's e-visa site; an application starts with registering. Iraq's own foreign ministry names it:
+  // "applicants can easily apply for their visas online by visiting the following link: https://eservice.evisa.iq"
+  "visa-iq-evisa": { ...base, portal: "evisa.iq", alsoOn: ["www.evisa.iq", "eservice.evisa.iq"], portalUrl: "https://evisa.iq/", account: "individual",
+    source: "https://mofa.gov.iq/manila/?p=3181" },
   // "Visas can be applied online at www.evisa.gov.zw" (the Department of Immigration's own site)
   "visa-zw-visa": { ...base, portal: "www.evisa.gov.zw", alsoOn: ["evisa.gov.zw"], portalUrl: "https://www.evisa.gov.zw/", account: "unknown",
     source: "https://www.zimimmigration.gov.zw/" },
@@ -81,7 +84,8 @@ export const VISA_DEST: Record<string, Dest> = {
     source: "https://visa.gov.bd/" },
   // "Tramitar el formulario de solicitud de visa en línea ... en: https://tramitesmre.cancilleria.gov.co/..." (the
   // foreign ministry's own page); the applicant then pays for the study of the application on the same system
-  "visa-co-v-tourism": { ...base, portal: "tramitesmre.cancilleria.gov.co", portalUrl: "https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarVisa.xhtml", account: "unknown",
+  // the form's own markup reloads a CAPTCHA and posts validarReCaptcha (read 2026-12-04): a person passes it
+  "visa-co-v-tourism": { ...base, captcha: true, portal: "tramitesmre.cancilleria.gov.co", portalUrl: "https://tramitesmre.cancilleria.gov.co/tramites/enlinea/solicitarVisa.xhtml", account: "unknown",
     source: "https://cancilleria.gov.co/node/18628" },
   // "Create an account then fill the visa application form ... Pay ... Download your e-visa PDF" (the Ministry of
   // Interior's own portal)
@@ -94,19 +98,24 @@ export const VISA_DEST: Record<string, Dest> = {
   "visa-bi-entry-visa": { ...base, portal: "migration.gov.bi", alsoOn: ["www.migration.gov.bi"], portalUrl: "https://migration.gov.bi/Apply/step1/2", account: "unknown",
     source: "https://migration.gov.bi/Services" },
   // the government's services portal (ttconnect.gov.tt) links "T&T eVisa Application" on the Ministry's own site
-  "visa-tt-evisa": { ...base, portal: "nationalsecurity.gov.tt", alsoOn: ["www.nationalsecurity.gov.tt"], portalUrl: "https://nationalsecurity.gov.tt/divisions/immigrationdivision/evisa-online/", account: "unknown",
+  // the ministry's old address now redirects to homelandsecurity.gov.tt (read 2026-12-04, scripts/visa-live.mjs)
+  "visa-tt-evisa": { ...base, portal: "homelandsecurity.gov.tt", alsoOn: ["www.homelandsecurity.gov.tt", "nationalsecurity.gov.tt", "www.nationalsecurity.gov.tt"], portalUrl: "https://homelandsecurity.gov.tt/divisions/immigrationdivision/evisa-online/", account: "unknown",
     source: "https://ttconnect.gov.tt/visa-student-permit" },
   // the Immigration Department's own visa page links "Electronic Visa Process" to evisa.immigration.gov.ag
+  // read in a browser 2026-12-04: this government address forwards to abevisa.com, a host no government page names.
+  // The worker opens only the government's host, so until a page names abevisa.com the applicant submits it there.
   "visa-ag-evisa": { ...base, portal: "evisa.immigration.gov.ag", portalUrl: "https://evisa.immigration.gov.ag/agEvisa-app/", account: "unknown",
     source: "https://immigration.gov.ag/visa-services/" },
   // the Ministry of Home Affairs' own eVisa portal
-  "visa-sz-evisa": { ...base, portal: "evisa.gov.sz", alsoOn: ["www.evisa.gov.sz"], portalUrl: "https://evisa.gov.sz/", account: "individual",
+  // a CAPTCHA showed in its sign-in markup on one read of three (2026-12-04): treated as there, so a person passes it
+  "visa-sz-evisa": { ...base, captcha: true, portal: "evisa.gov.sz", alsoOn: ["www.evisa.gov.sz"], portalUrl: "https://evisa.gov.sz/", account: "individual",
     source: "https://evisa.gov.sz/" },
   // the Liberia Immigration Service's own portal: account, form, card payment (USD 102.5), then a QR approval
   "visa-lr-voa": { ...base, portal: "visaonarrival.lis.gov.lr", portalUrl: "https://visaonarrival.lis.gov.lr/", account: "individual",
     source: "https://visaonarrival.lis.gov.lr/" },
   // Benin's e-Visa, run and hosted by its Ministry of the Interior (legal notice); no account: email and passport, then 3-D Secure card or mobile money
-  "visa-bj-evisa": { ...base, portal: "evisa.bj", portalUrl: "https://evisa.bj/", noLogin: true,
+  // reCAPTCHA v3 on its apply and status buttons (data-callback onSubmitCaptcha, read 2026-12-04): a person passes it
+  "visa-bj-evisa": { ...base, captcha: true, portal: "evisa.bj", portalUrl: "https://evisa.bj/", noLogin: true,
     source: "https://evisa.bj/legal-notice" },
   // Guyana's Immigration Support Services (Ministry of Home Affairs): account, then the form with scanned documents
   "visa-gy-visitor-visa": { ...base, portal: "eservices.iss.gov.gy", portalUrl: "https://eservices.iss.gov.gy/", account: "individual",

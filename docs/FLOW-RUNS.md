@@ -293,3 +293,9 @@ Open:
   Moldova's routes include the one most Chinese travellers will use: visa-free while holding a valid EU, Schengen, UK,
   US or Canada visa. Refused or drawn in script: North Macedonia (Livewire), Albania (bot wall), Bolivia, Cameroon,
   Togo, Gabon, Madagascar, São Tomé, Guatemala, Nicaragua, Bahrain, Kuwait's e-visa and most of the Pacific.
+- 2026-12-04, afternoon (visa end to end, founder: "make 9.5 test end to end for each"): `npm run test:visa-e2e`
+  (46,222 checks: every country, twelve passports, English and Chinese, every route picked from chat and from Home) and
+  `scripts/visa-live.mjs` (every portal's start page, nightly). Fixed what it found: Home's visa sheet showed work
+  countries only, so 65 travel countries couldn't be picked; "I'm a X citizen. ...?" and "我是X公民" weren't
+  understood for most countries; "Georgia" alone; a passport pick on Home; six CAPTCHAs on record; Trinidad and Tobago's
+  new host; Antigua's forward to a non-government host. Not reached: pages past each portal's start page.

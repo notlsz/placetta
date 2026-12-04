@@ -204,6 +204,42 @@ sentence to quote yet, not because they have no visitor visa.
 A visitor route says what the trip allows and for how long. Whether a given passport needs the visa at all depends
 on nationality; that list is not in the library, and the answer says the source decides.
 
+## Tested end to end (2026-12-04)
+
+`npm run test:visa-e2e` (in CI) takes every country with a route the way a person meets it. It asks about each one as
+twelve passports (China, Hong Kong, Macau, Taiwan, the US, India, the UK, Germany, Brazil, Nigeria, Japan, Australia, plus
+every passport a route is limited to), in English and Chinese, the way people write it ("I'm a Chinese citizen. Do I
+need a visa to visit X?", "我是中国公民，去X旅游需要签证吗？"): 4,346 questions. For each answer it checks:
+- the country and the passport are understood;
+- the answer names exactly the routes the library has for that passport, each with its page, its sentence and the day
+  it was seen;
+- it is answered at once, in the language asked;
+- one passport is never told it needs no visa and that every visitor needs one.
+
+Then it picks every route, from chat and from Home's "Get a visa" with the passport chosen. For each it checks:
+- the application opens on the government's own form where the library has it;
+- it is filled only from what was said, and the passport number is left to the applicant;
+- the fee is the route's own, in its currency, or marked to confirm;
+- nothing is submitted: every portal is notReady, and every plan asks for approval.
+
+Each portal's destination is checked too: it is the government's own host, the one its source page names, or a host
+whose legal notice says the government runs it.
+
+`node scripts/visa-live.mjs` reads every portal's start page live (nightly in quality.yml). It checks that the page
+answers on that host, and that any CAPTCHA it carries is on record, so the owner is asked who passes it. The first
+run found:
+- CAPTCHAs or bot checks on six portals not marked: Benin, Colombia, Eswatini, Cambodia, Uganda, plus Laos and
+  Seychelles already known. All are marked now.
+- Trinidad and Tobago's portal moved to homelandsecurity.gov.tt.
+- Antigua and Barbuda's government address forwards to abevisa.com, which no government page names, so the worker
+  won't follow it.
+
+Five portals refuse a plain reader and were read in the built-in browser: Indonesia, Antigua and Barbuda, Cambodia,
+Pakistan and Uganda. All 33 have been read within the proof window.
+
+What the test can't reach: a portal's pages past its start page. Walking them means typing an applicant's details into
+a live government form, so each stays notReady until a real applicant agrees to a dry run.
+
 ## Not verified yet, and why
 
 - Work: 120 of the 170. Visits: 6 of the countries that have a work route, and everything beyond.

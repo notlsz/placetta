@@ -2203,3 +2203,26 @@ numbers looked beside a real form's own numbering were never tried.
 - A check on production reads the record where production keeps it: the run's activity lines are in `audit_log`, not
   in the workspace's state, and the run's messages are gone once it ends (the fourth run filled every line right the
   first time and the probe still failed, looking in the state).
+
+## 2026-12-04: an end-to-end run of every visa country found four ways a person was failed that every unit test missed
+
+**What happened.** The founder asked for each visa route to be tested end to end. Asking every country, as twelve
+passports, in English and Chinese, then picking each route (`npm run test:visa-e2e`, 46,000 checks) found:
+- "Get a visa" on Home kept its country list for work only (a memo missing the purpose), so 65 countries with a
+  travel route, most of those added overnight, could not be picked.
+- "I'm a Chinese citizen. Do I need a visa for Japan?" is two sentences, so the instant lane sent it to the model.
+  "我是尼日利亚公民" named no nationality: only 16 countries were understood in Chinese. "A Hong Kong permanent
+  resident" was read as a question about permanent residence.
+- "Georgia" alone gave only the US state.
+- Read live, six portals had a CAPTCHA or bot check not on record, Trinidad and Tobago's portal had moved hosts, and
+  Antigua's government address forwards to a host no government page names.
+
+**Why.** Each part had its own tests, on the inputs its writer thought of. No test asked the way people ask, for every
+country, then followed the answer to the application, and the portals were read once, the day they were added.
+
+**Rules.**
+- A country added to the visa library is asked about, as every passport on the panel, in both languages, and each of
+  its routes is picked from chat and from Home, in `npm run test:visa-e2e`, which CI runs.
+- A list a sheet offers comes from a pure function the test calls, never an inline memo.
+- Every portal's start page is read live nightly (`scripts/visa-live.mjs` in quality.yml); a moved host or a CAPTCHA
+  not on record fails it. One that refuses a plain reader is read in a browser and written in its log.
