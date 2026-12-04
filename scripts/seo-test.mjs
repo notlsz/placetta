@@ -332,6 +332,11 @@ group("the landing wears the Harvey layer: near-black ink, the proof in equal ce
   check("the ink is the warm near-black, with no blue left in the layer", /html\.hv\{[^}]*--ink:#0F0E0D;/.test(layer) && !/#2343D0|royal/i.test(layer.replace("royal blue pass", "")));
   const drawn = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /border(-top|-bottom)?:1px solid|box-shadow:[^;]*inset 0 0 0 1px|box-shadow:0 1px 0/.test(m[2])).map(m => m[1].trim().slice(0, 60));
   check("the layer draws no rule of its own", !drawn.length, drawn.join(" | "));
+  // land14 (2026-12-04): fewer words and the product inside the first screen. What it hides is hidden by display rules
+  // only, and never the commitments: a section that answers a fear keeps every word (LESSONS, 2026-12-03).
+  const l14 = css.slice(css.indexOf("land14 (2026-12-04)"));
+  check("land14 is in the stylesheet and leaves the commitments whole", css.includes("land14 (2026-12-04)") && !/#commitments[^{]*\{[^}]*display:none/.test(l14));
+  check("the product stands on the dark stage right under the hero", /main>#how\.sps\{padding:14px 0[^}]*background:#0F0E0D!important/.test(l14));
   check("the proof is four equal cells, the plans three", /#case #tsGrid\{display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/.test(layer) && /#ready \.rd-g\{display:grid!important;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/.test(layer));
 });
 

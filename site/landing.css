@@ -4687,3 +4687,40 @@ html.hv body .ctas.ctas .btn.b-out{height:56px!important;border-radius:8px!impor
 html.hv body .hwrap::before,html.hv body .hwrap::after,html.hv body #hdr::before,html.hv body #hdr::after{display:none!important}
 html.hv body .msheet nav a{border:0!important;box-shadow:none!important}
 html.hv body .msheet{border:0!important}
+
+/* ======================= land14 (2026-12-04): closing the gap to Harvey and Abridge =======================
+   Measured at 1280 wide the same day: ours 1,598 words in 8,012px and nine things on the first screen; Harvey 947
+   words and three; Abridge 789. The founder: "make ours hit 9.5 for each asap".
+   First screen: the headline, one line, the box, one promise, the ready plans, the brands, and the product itself,
+   which now starts inside the first screen: the video fades into one dark stage and the plan window stands on it.
+   Words: one line where there were paragraphs. Nothing that answers a fear is cut (the commitments keep every word),
+   and nothing is deleted from the document: these are display rules, so the page without this layer is unchanged. */
+html.hv body .hero.l10{min-height:0!important;display:block!important}
+html.hv body .hero.l10::after{background:linear-gradient(180deg,rgba(15,14,13,.5) 0,rgba(15,14,13,.5) 58%,#0F0E0D 100%)!important}
+html.hv body .hero.l10 .hin{padding-top:128px!important}
+html.hv body .hero.l10 .hk10{display:none!important}
+html.hv body .hero.l10 .htr li:not(:last-child){display:none!important}
+html.hv body .hero.l10 .hbot{margin-top:36px!important;padding-bottom:18px!important}
+@media (min-width:768px){
+  html.hv body .hero.l10 .hsub{display:none!important}
+  html.hv body .hero.l10 .hsubm{display:block!important;grid-column:2;grid-row:2;max-width:none!important;width:100%!important;margin:10px 0 0!important;font-size:21px!important;line-height:29px!important;letter-spacing:-.01em;color:rgba(255,255,255,.94)!important;text-shadow:none!important;text-align:left!important;text-wrap:pretty}
+}
+@media (min-width:768px) and (max-width:1023px){html.hv body .hero.l10 .hsubm{grid-column:1!important;grid-row:auto!important;margin-top:18px!important;max-width:34ch!important}}
+@media (max-width:767px){html.hv body .hero.l10::after{background:linear-gradient(180deg,rgba(15,14,13,.62) 0,rgba(15,14,13,.62) 70%,#0F0E0D 100%)!important}}
+/* the product stands on the same dark stage the video fades into */
+html.hv body:has(.hero.l10) main>#how.sps{padding:14px 0 clamp(72px,8vw,112px)!important;background:#0F0E0D!important}
+html.hv body #how.sps .sp-stage{background:none!important;border-radius:0!important;padding-block:0!important;overflow:visible!important}
+html.hv body #how.sps .sp-note{color:rgba(250,250,249,.5)!important}
+/* one line where there were paragraphs */
+html.hv body #ready .sh .sub,html.hv body #crew .sub,html.hv body #case .sh .sub,html.hv body #case .ck97w>.sub,html.hv body #case .pfchg,html.hv body #partners .pt97h .sub,html.hv body #partners .pt97c p{display:none!important}
+@media (min-width:1024px){html.hv body #ready .rd-c:nth-child(n+4){display:none!important}}
+@media (max-width:1023px){html.hv body #ready .rd-c:nth-child(n+5){display:none!important}}
+@media (max-width:767px){html.hv body #ready .rd-c:nth-child(n+4){display:none!important}}
+html.hv body #partners .pt97c h3{margin-bottom:28px!important}
+/* the crew: one quiet row, not a section of its own weight */
+html.hv body main>#crew#crew#crew{margin-top:clamp(56px,7vw,88px)!important}
+html.hv body #crew .h2{font-size:clamp(26px,2.6vw,34px)!important}
+html.hv body #crew .cr-row{margin-top:20px!important;transform:scale(.86);transform-origin:50% 0}
+@media (max-width:1023px){html.hv body .hero.l10 .hin{padding-top:112px!important}}
+@media (max-width:767px){html.hv body .hero.l10 .hin{padding-top:92px!important}}
+html.hv body #partners .pt97c{min-height:0!important;padding-bottom:28px!important}
