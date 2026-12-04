@@ -113,5 +113,5 @@ export const VISA_PORTAL_FORMS: OfficialForm[] = ROWS.map((r, k) => ({
     "Odelia 在政府官方网站上填写；申请人在该页面亲自填写护照号码、阅读并确认声明，并在该页面支付费用。"),
   url: r.portal, info: r.info, fee: null,
   feeNote: B("The portal shows its fee on the payment page; the applicant pays it there.", "官方网站在付款页面显示费用，由申请人在该页面支付。"),
-  plain: B(...r.plain), attach: r.business ? [...ATTACH, BUSINESS] : ATTACH, checked: "page" as const, fields: PORTAL_FIELDS,
+  plain: B(...r.plain), attach: structuredClone(r.business ? [...ATTACH, BUSINESS] : ATTACH), checked: "page" as const, fields: structuredClone(PORTAL_FIELDS),
 }));

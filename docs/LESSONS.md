@@ -2139,3 +2139,17 @@ keeps its comments, its sources and its helpers, which is why tables get written
 as gzipped JSON; the build checks it reads back value for value, and names every module it packed. A table that uses
 one object in two rows, or holds a RegExp or a function, stays code: giving each row its own values (`{ ...CN_ONLY }`,
 not `CN_ONLY`) lets it pack. Now: agent.js is 3.94 MB, 62 KB under the budget.
+
+## 2026-12-04: the visa tables went into Odelia's server bundle unpacked
+
+**What happened.** b810b76ab failed CI: `npm run build:agent` found agent-run/agent.js at 4.00 MB, over the 4 MB
+budget, so the deploy would have failed. The visa tables (src/visas/world.ts, src/forms/visaPortals.ts, 127 KB of
+source) had grown all night, and neither was packed as gzipped JSON on the server, because each shared one object
+between rows (every China-only route pointed at the same `CN_ONLY`; every portal form at the same `PORTAL_FIELDS`).
+The build packs a .ts table only when every value is plain and appears once.
+
+**Why.** Reusing a constant reads as tidy, and nothing said that it changes how the server copy is built.
+
+**Rules.**
+- A data table in .ts gives each row its own values (`structuredClone` a shared constant), so the build can pack it.
+- A table that grows run after run is checked with `npm run build:agent`: its last line names the files packed.

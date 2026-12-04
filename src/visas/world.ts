@@ -20,7 +20,9 @@ type V = Omit<VisaRoute, "kind" | "proof" | "name" | "who" | "employer" | "agenc
 /** A short-visit route. `cn`: only for Chinese ordinary passports. */
 const visit = (v: V): VisaRoute => {
   const { cn, name, who, employer, agency, ...rest } = v;
-  return { ...rest, kind: "visit", name: B(...name), who: B(...who), employer: B(...employer), agency: B(...agency), ...(cn ? { only: CN_ONLY } : {}) };
+  // each route gets its own copy of CN_ONLY: a value shared between two rows keeps the module from being packed as
+  // gzipped JSON on the server (scripts/build-agent.mjs), and agent.js has a 4 MB budget
+  return { ...rest, kind: "visit", name: B(...name), who: B(...who), employer: B(...employer), agency: B(...agency), ...(cn ? { only: structuredClone(CN_ONLY) } : {}) };
 };
 const more = (en: string, zh: string, quote: string, read: string) => ({ text: B(en, zh) as Bi, proof: { quote, read } });
 
