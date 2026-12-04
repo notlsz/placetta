@@ -29,6 +29,16 @@ const ZW_HOME = "https://www.zimimmigration.gov.zw/", ZW_B = "https://www.zimimm
 const GH_VISAS = "https://www.gis.gov.gh/visas/";
 const BD_MRV = "https://visa.gov.bd/";
 const PE_TOURIST = "https://www.gob.pe/36240-solicitar-visa-de-turista-para-ingresar-al-peru?child=112920";
+const TW_FREE = "https://www.boca.gov.tw/cp-220-4486-7785a-2.html";
+/* Taiwan's visa-exemption program, from the Bureau of Consular Affairs' list (read 2026-12-04): 90 days for these, plus
+   Honduras; 30 days for Belize, Malaysia, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines,
+   Singapore and the Dominican Republic; 14 days for Oman, Thailand, Brunei and the Philippines. */
+const TW_90 = ["AL", "AD", "AU", "AT", "BE", "BG", "CA", "CL", "HR", "CY", "CZ", "DK", "EE", "SZ", "FI", "FR", "DE", "GR", "GT", "VA", "HU", "IS", "IE", "IL", "IT", "JP", "XK", "KR", "LV", "LI", "LT", "LU", "MT", "MH", "MC", "NL", "NZ", "MK", "NO", "PW", "PY", "PL", "PT", "RO", "SM", "SK", "SI", "ES", "SE", "CH", "TV", "GB", "US", "HN"];
+const TW_30 = ["BZ", "MY", "KN", "LC", "VC", "SG", "DO"], TW_14 = ["OM", "TH", "BN", "PH"];
+const LB_LIST_URL = "https://www.general-security.gov.lb/en/posts/38";
+/* Lebanon's free one-month tourist visa at the border, for the countries in Section one of General Security's list
+   (read 2026-12-04; Macau is on it, so both codes the app uses for it are here). */
+const LB_FREE = ["AD", "AG", "AR", "AM", "AU", "AT", "AZ", "BS", "BB", "BY", "BE", "BZ", "BT", "BR", "BG", "CA", "CL", "CN", "CR", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "GE", "DE", "GB", "GR", "NL", "HK", "HU", "IS", "IQ", "IE", "IT", "JP", "KG", "LV", "LI", "LT", "LU", "MO", "MAC", "MK", "MY", "MT", "MX", "MD", "MC", "ME", "NZ", "NO", "PA", "PY", "PE", "PL", "PT", "RO", "RU", "WS", "SM", "RS", "SG", "SK", "SI", "KR", "ES", "KN", "SE", "CH", "TJ", "TM", "UA", "UY", "US", "UZ", "VE"];
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -358,6 +368,25 @@ export const WORLD_VISAS: VisaRoute[] = [
     employer: ["Up to 183 days, one visit or several within 12 months of issue, not extendable. Tourism only; work needs a work visa.", "最长 183 天，可在签发后 12 个月内一次或多次停留，不可延期。仅限旅游；工作须办理工作签证。"],
     agency: ["Ministry of Foreign Affairs of Peru (its consulates)", "秘鲁外交部（驻外领事馆）"], url: PE_TOURIST,
     proof: { quote: "El plazo máximo de permanencia con este visado es de hasta 183 días calendario sin posibilidad de prórroga", read: PE_TOURIST } }),
+  visit({ id: "tw-visa-exempt", country: "TW", short: "Visa-exempt entry (14 to 90 days)", name: ["Visa-exempt entry to Taiwan", "免签入境台湾"],
+    who: ["Nationals of the countries on the Bureau of Consular Affairs' visa-exemption list: 90 days for most of Europe, the US, the UK, Canada, Japan, Korea, Australia and New Zealand; 30 days for Malaysia, Singapore and a few others; 14 days for Thailand, the Philippines, Brunei and Oman.", "台湾外交部领事事务局免签名单所列国家的国民：欧洲大部分国家、美国、英国、加拿大、日本、韩国、澳大利亚和新西兰 90 天；马来西亚、新加坡等 30 天；泰国、菲律宾、文莱和阿曼 14 天。"],
+    employer: ["For a visit; work needs a visa and a work permit. Not for PRC, Hong Kong or Macau passports, which have their own entry permits.", "仅限访问；工作须办理签证和工作许可。不适用于中华人民共和国、香港或澳门护照，其另有入境许可规定。"],
+    agency: ["Bureau of Consular Affairs, Ministry of Foreign Affairs (Taiwan)", "台湾外交部领事事务局"], url: TW_FREE,
+    only: { nationals: [...TW_90, ...TW_30, ...TW_14], text: B("Nationals of the countries on Taiwan's visa-exemption list (not PRC, Hong Kong or Macau passports).", "台湾免签名单所列国家的国民（不含中华人民共和国、香港或澳门护照）。") },
+    proof: { quote: "Nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 90 days:", read: TW_FREE },
+    more: [more("The United Kingdom and the United States are on the 90-day list.", "英国和美国在 90 天名单内。", "United Kingdom*, and United States of America*", TW_FREE),
+      more("Korea is on the 90-day list.", "韩国在 90 天名单内。", "Republic of Korea, Latvia", TW_FREE),
+      more("30 days: Belize, Malaysia, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines, Singapore.", "30 天：伯利兹、马来西亚、圣基茨和尼维斯、圣卢西亚、圣文森特和格林纳丁斯、新加坡。", "Nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 30 days: Belize*, Malaysia, Saint Kitts and Nevis*, Saint Lucia*, Saint Vincent and the Grenadines, and Singapore.", TW_FREE),
+      more("14 days for Thailand, until 31 July 2027.", "泰国 14 天，至 2027 年 7 月 31 日。", "Nationals of the Kingdom of Thailand (effective until July 31, 2027), except those holding diplomatic or official/service passports, are eligible for the visa-exemption program, with a duration of stay of up to 14 days.", TW_FREE),
+      more("14 days for Oman.", "阿曼 14 天。", "Nationals of Oman are eligible for the visa-exemption program, with a duration of stay of up to 14 days.", TW_FREE)] }),
+  visit({ id: "lb-tourist-free", country: "LB", short: "Free tourist visa at the border (one month)", name: ["Lebanon's free tourist visa at the border", "黎巴嫩口岸免费旅游签证"],
+    who: ["Citizens of the countries in Section one of General Security's list, China, Hong Kong, Macau, the US, the UK and most of Europe among them, coming as tourists.", "黎巴嫩国家安全总局名单第一部分所列国家的公民（含中国、香港、澳门、美国、英国及欧洲大部分国家），以旅游为目的。"],
+    employer: ["Free, one month, extendable to three; the traveller tells General Security their address in Lebanon.", "免费，一个月，可延至三个月；须向国家安全总局登记在黎住址。"],
+    agency: ["General Directorate of General Security, Lebanon", "黎巴嫩国家安全总局"], url: LB_LIST_URL,
+    only: { nationals: LB_FREE, text: B("Citizens of the countries on General Security's list.", "黎巴嫩国家安全总局名单所列国家的公民。") },
+    proof: { quote: "A cost-free visa of one month extendable to 3 months is granted for Citizens from the above countries.", read: LB_LIST_URL },
+    more: [more("China is on the list.", "中国在名单内。", "Canada-Chile-China Peoples republic)", LB_LIST_URL),
+      more("Korea is on it.", "韩国在名单内。", "S.Korea - Spain- St.Kitts & Nevis", LB_LIST_URL)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
