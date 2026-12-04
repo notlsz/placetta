@@ -69,4 +69,11 @@ export const VISA_DEST: Record<string, Dest> = {
   // the Ministry of Interior's e-visa site; an application starts with registering
   "visa-iq-evisa": { ...base, portal: "evisa.iq", alsoOn: ["www.evisa.iq"], portalUrl: "https://evisa.iq/", account: "individual",
     source: "https://evisa.iq/" },
+  // "Visas can be applied online at www.evisa.gov.zw" (the Department of Immigration's own site)
+  "visa-zw-visa": { ...base, portal: "www.evisa.gov.zw", alsoOn: ["evisa.gov.zw"], portalUrl: "https://www.evisa.gov.zw/", account: "unknown",
+    source: "https://www.zimimmigration.gov.zw/" },
+  // "Fill up and submit the Online Visa Application Form ... Print the completed form": the form is printed and taken
+  // to the mission, so the portal's last step is the applicant's printout, not a submission to the government.
+  "visa-bd-visa": { ...base, portal: "visa.gov.bd", alsoOn: ["www.visa.gov.bd"], portalUrl: "https://visa.gov.bd/", account: "unknown",
+    source: "https://visa.gov.bd/" },
 };
