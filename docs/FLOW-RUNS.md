@@ -131,3 +131,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (src/AskFields.tsx): text, Yes or No, a pick, a date, a number, or an upload onto the application's checklist item;
   one button sends every answer as one message. Never an ID number; outside the app (text, call, email) she asks in
   words. The sample agent asks the same way and puts the answers on the form. fit-check: odelia-asks.
+- 2026-12-03: asks, the fallback. A reply that lists what she needs in its words ("What I need from you:" and a list)
+  instead of calling ask_owner now shows that list as fields too (src/askParse.ts), taken out of the text so it shows
+  once; never an ID number. test:asks runs on her real replies from the test account. Two real-model eval cases
+  (asks-1-fields, asks-2-fields-zh) grade that she uses ask_owner and writes no list; they wait on a model key in the
+  repository's secrets (the Eval workflow skips every run without one).

@@ -24,6 +24,7 @@ import { AllowanceNote } from "./Allowance";
 import { UndoTurn } from "./UndoTurn";
 import { PlanGate } from "./PlanGate";
 import { AskFields } from "./AskFields";
+import { asksFromText } from "./askParse";
 import { FilledCard, WithdrawnRow } from "./FilledForm";
 import { planApprovalId } from "./autonomy";
 import { shownPrompt } from "./internalPrompt";
@@ -285,6 +286,10 @@ export function TurnView({ m, last, latest, speaking, onSay, asked, onAskPerson,
   const live = !m.reply;
   const r = m.reply;
   const said = r ? r.text.map(b).join(" ") : "";
+  // what she needs from you: her ask_owner fields, or, when she wrote the list in her reply instead, that list turned
+  // into fields and taken out of the text (src/askParse.ts), so the questions show once, as fields
+  const parsedAsks = r && !r.asks?.length ? r.text.map(p => asksFromText(splitSources(b(p))[0])).find(x => !!x) ?? null : null;
+  const asks = r?.asks?.length ? r.asks : parsedAsks?.asks;
   const pending = (r?.approvals ?? []).filter(id => ws.approvals.some(a => a.id === id));
   const done = (r?.approvals ?? []).filter(id => !pending.includes(id) && ws.closed.some(a => a.id === id));
   // filings that passed every check go out together from one card; anything flagged, unsigned or not a filing stays its own row
@@ -359,9 +364,9 @@ export function TurnView({ m, last, latest, speaking, onSay, asked, onAskPerson,
       {live && draft && <p className="drafting" aria-live="polite">{draft}</p>}
       {r && (
         <div className="answer"><span className="ans-bot" aria-hidden="true"><AgentBot size={24} interactive={false} /></span>
-          {r.text.map((p, i) => { const body = splitSources(b(p))[0]; return body ? <Prose key={i} text={body} cites={i === r.text.length - 1 ? r.sources : undefined} /> : null; })}
+          {r.text.map((p, i) => { const raw = splitSources(b(p))[0], hit = parsedAsks && asksFromText(raw), body = hit ? hit.text : raw; return body ? <Prose key={i} text={body} cites={i === r.text.length - 1 ? r.sources : undefined} /> : null; })}
           {r.chain && <ol className="chain">{r.chain.map((c, i) => <li key={i}>{b(c)}</li>)}</ol>}
-          {r.asks && r.asks.length > 0 && <AskFields asks={r.asks} turn={m.id} />}
+          {asks && asks.length > 0 && <AskFields asks={asks} turn={m.id} />}
           {plan && <PlanCard job={plan} compact approve={planAp} />}
           {plan && <PlanGate job={plan} />}
           {filed.map(id => <FilingLive key={id} app={id} />)}
