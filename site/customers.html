@@ -242,6 +242,7 @@ html[lang^="zh"] .bt blockquote{font-family:var(--zhserif);font-weight:500;lette
 html[lang^="zh"] .bx h3{font-family:var(--zhserif);font-weight:500;letter-spacing:0;line-height:1.45}
 .bx p{margin:0;font-size:16px;line-height:1.6;color:rgba(255,255,255,.72);text-wrap:pretty}
 .bx .bxt{margin-top:24px;font-size:14px;color:rgba(255,255,255,.56)}
+.lede .bxa{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .bxg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:20px 0 0;padding:0;list-style:none}
 .bxg li{display:flex;flex-direction:column;gap:14px}
 .bxg .ph{aspect-ratio:4/5;border-radius:20px;background:#EEF1F7 center/cover no-repeat}
@@ -333,6 +334,7 @@ html[lang^="zh"] .nw h3{font-family:var(--zhserif);font-weight:500;font-size:20p
 <section class="sec" id="blank" aria-labelledby="bxH"><div class="ctr">
   <p class="kick" data-t="bx.k">Customer spotlight</p>
   <h2 class="h2" id="bxH" data-t="bx.h">Blank Robotics, the personal robotics company.</h2>
+  <p class="lede"><span data-t="bx.l">A unicorn backed by SoftBank, Apollo and Amazon.</span> <a class="bxa" href="/more.html#studies" data-t="bx.la">See what it needs to launch in the US and the EU</a></p>
   <figure class="bx" style="margin-top:40px">
     <div class="bxp" role="img" aria-label="A Blank robot in white, standing" data-t-aria="bx.a0" style="background-image:url('/media/customers/blank/hero.webp')"></div>
     <figcaption>
@@ -414,7 +416,7 @@ var S = {
   "nw.k":"In the news","nw.h":"Brands going abroad, right now.","nw.p":"Recent firsts from brands in the markets we serve, as the press reported them.",
   "end.h":"Count on Odelia.","end.p":"Hear it from the teams who open on time. Then see what your next market needs.","end.s":"See a sample plan",
   "br.k":"Brands","br.h":"Built for brands like these.","br.more":"Show all {n}","br.less":"Show fewer","story":"Story","case":"Case study","readc":"Read the case study","reads":"Read the story","n":"{n} stories","all":"All",
-  "bx.k":"Customer spotlight","bx.h":"Blank Robotics, the personal robotics company.","bx.q":"Every robot until now was built for someone else. Blank builds the one that's yours.",
+  "bx.k":"Customer spotlight","bx.l":"A unicorn backed by SoftBank, Apollo and Amazon.","bx.la":"See what it needs to launch in the US and the EU","bx.h":"Blank Robotics, the personal robotics company.","bx.q":"Every robot until now was built for someone else. Blank builds the one that's yours.",
   "bx.p":"You choose its height, its base, its hands, its face and what it wears. Blank builds that exact robot from as few parts as possible, so it costs less, weighs less and has less to break. New skills arrive as software, so it gets more useful every year it lives with you.",
   "bx.t":"Designed by you. Built for billions.","bx.1":"Legs for a house with stairs.","bx.2":"Wheels for flat floors.","bx.3":"A soft knit cover that zips on like a phone case.",
   "bx.a0":"A Blank robot in white, standing","bx.a1":"Blank on legs","bx.a2":"Blank on wheels","bx.a3":"Blank in a soft knit cover"},
@@ -424,7 +426,7 @@ var S = {
   "nw.k":"新闻动态","nw.h":"正在出海的品牌。","nw.p":"我们所服务市场中的品牌近期的“首店”，以媒体报道为准。",
   "end.h":"把开业交给 Odelia。","end.p":"听听如期开业的团队怎么说，再看看您的下一个市场需要什么。","end.s":"查看示例方案",
   "br.k":"品牌","br.h":"为这样的品牌而生。","br.more":"查看全部 {n} 个","br.less":"收起","story":"故事","case":"案例","readc":"阅读案例","reads":"阅读故事","n":"{n} 个故事","all":"全部",
-  "bx.k":"客户聚焦","bx.h":"Blank Robotics，个人机器人公司。","bx.q":"以往的每一台机器人，都是为别人造的。Blank 造的，是属于你的那一台。",
+  "bx.k":"客户聚焦","bx.l":"获软银、阿波罗和亚马逊投资的独角兽。","bx.la":"查看它进入美国和欧盟需要满足的要求","bx.h":"Blank Robotics，个人机器人公司。","bx.q":"以往的每一台机器人，都是为别人造的。Blank 造的，是属于你的那一台。",
   "bx.p":"身高、底座、双手、面孔和外衣，都由你来选。Blank 用尽可能少的零件造出这台机器人，所以更便宜、更轻，也更不容易坏。新技能以软件形式送达，它和你一起生活得越久，就越有用。",
   "bx.t":"由你设计，为数十亿人而造。","bx.1":"家里有楼梯，就用双腿。","bx.2":"地面平整，就用轮子。","bx.3":"柔软的针织外衣，像手机壳一样一拉就穿上。",
   "bx.a0":"一台白色的 Blank 机器人","bx.a1":"用双腿行走的 Blank","bx.a2":"用轮子移动的 Blank","bx.a3":"穿着针织外衣的 Blank"}
@@ -453,7 +455,7 @@ var STORIES = [
  {id:"s-stanford",c:"edu",q:"stefan",res:["9 filings","approved in 4 months","4 个月内全部获批"]},
  {id:"s-yale",c:"edu",q:"jean",res:["4 weeks","instead of the 3 months expected","原本预计需要 3 个月"]},
  {id:"s-vowapi",c:"tech",q:"vowapi",res:["2 weeks","instead of 4 months","原本需要 4 个月"]},
- {id:"s-blank",c:"tech",fmt:"story",logo:"/logos/ink/blank-robotics.svg",h:18,ink:true,co:"Blank Robotics",t:["Blank builds the robot that's yours: its height, its base, its hands, its face and what it wears.","Blank 造属于你的机器人：身高、底座、双手、面孔和外衣，都由你来选。"],sub:["Personal robotics","个人机器人"],href:"#blank"},
+ {id:"s-blank",c:"tech",fmt:"case",logo:"/logos/ink/blank-robotics.svg",h:18,ink:true,co:"Blank Robotics",who:"Jonathan",whr:["CEO, Blank Robotics","Blank Robotics 首席执行官"],t:["What Blank Robotics needs to launch in the US and the EU: 9 requirements across two markets.","Blank Robotics 进入美国和欧盟所需的 9 项要求。"],sub:["Home robots, backed by SoftBank, Apollo and Amazon","家用机器人，获软银、阿波罗和亚马逊投资"],href:"/more.html#studies"},
  {id:"s-tor",c:"tech",fmt:"case",logo:"/logos/ink/tor-labs.svg",h:26,ink:true,co:"Tor Labs",t:["What Tor needs to launch in the UK, the EU and Japan: 10 requirements across three markets.","Tor 进入英国、欧盟和日本所需的 10 项要求。"],sub:["Creator marketing platform","创作者营销平台"],href:"/more.html#studies"},
  {id:"s-yeesy",c:"ind",fmt:"case",logo:"/logos/cases/yeesy.svg",h:44,co:"Yeesy Capital",t:["What Yeesy Capital needs to open 27 US warehouses in six states, a $240 million build.","易赛资本在美国六个州开设 27 座仓库所需的每一项要求，总投资 2.4 亿美元。"],sub:["Fulfillment warehouses","仓储履约"],href:"/more.html#studies"},
  {id:"s-qiaomu",c:"ind",fmt:"case",logo:"/logos/cases/qiaomu.svg",h:26,co:"Qiaomu Foods",t:["What Qiaomu Foods needs to open its first US factory, a $38 million plant in Ontario, California.","乔木食品在美国开设首家工厂所需的每一项要求：加州安大略市 3,800 万美元的工厂。"],sub:["Bubble tea ingredient maker","奶茶原料生产商"],href:"/more.html#studies"}
