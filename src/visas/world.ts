@@ -87,6 +87,8 @@ const BF_CONTACT = "https://www.visaburkina.bf/contacts/";
 const BT_VISA = "https://www.bhutan.travel/visa";
 const BT_PRIVACY = "https://www.bhutan.travel/privacy";
 const TM_CONSULAR = "https://mfa.gov.tm/en/articles/57";
+const SO_ETAS = "https://www.immigration.gov.so/news/somalia-launches-e-visa-etas-system";
+const SO_SERVICES = "https://www.immigration.gov.so/services";
 const RU_EVISA = "https://evisa.kdmid.ru/Home/Instruction";
 const AO_EVISA = "https://www.smevisa.gov.ao/";
 const MZ_EVISA = "https://evisa.gov.mz/";
@@ -691,6 +693,14 @@ export const WORLD_VISAS: VisaRoute[] = [
     fee: { amount: 40, currency: "USD", note: B("Single entry up to one month (20 up to 10 days, 30 up to 20 days, then 30 a month); a cost-recovery charge is added.", "单次入境一个月以内（10 天内 20、20 天内 30，此后每月 30）；另收成本补偿费。"), proof: { quote: "up to 1 month - 40 USD", read: TM_CONSULAR } },
     more: [more("US$50 more at Ashgabat airport.", "在阿什哈巴德机场签发另收 50 美元。", "For the issuance of visas at the international airport of Ashgabat, an additional charge is 50 US dollars.", TM_CONSULAR),
       more("Within 10 calendar days.", "10 个日历日内办结。", "Consular actions are carried out within 10 calendar days from the moment the documents are received by the institution that performs them.", TM_CONSULAR)] }),
+  visit({ id: "so-etas", country: "SO", short: "E-Visa / ETAS, applied for online before travel", name: ["Somalia e-Visa (ETAS)", "索马里电子签证（ETAS）"],
+    who: ["Every foreign national travelling to Somalia, since 1 September 2025.", "自 2025 年 9 月 1 日起，所有前往索马里的外国人。"],
+    employer: ["Applied for on the official portal etas.gov.so with the required documents; the approval comes electronically and is shown on arrival. The passport needs at least six months' validity.", "在官方门户 etas.gov.so 提交申请及所需文件；批准以电子方式发放，入境时出示。护照有效期须至少 6 个月。"],
+    agency: ["Immigration and Citizenship Agency, Federal Government of Somalia", "索马里联邦政府移民和公民身份局"], url: SO_ETAS,
+    proof: { quote: "Effective 1 September 2025, all foreign nationals wishing to travel to Somalia are required to apply for their entry authorisation online, in advance of their journey.", read: SO_ETAS },
+    more: [more("Apply only at etas.gov.so.", "仅在 etas.gov.so 申请。", "Applications are submitted through the official portal at etas.gov.so, where applicants can complete their details, upload the required documents, and receive their authorisation electronically.", SO_ETAS),
+      more("Keep the approval to show on arrival.", "保留批准文件以便入境时出示。", "to keep a copy of their approved authorisation for presentation on arrival", SO_ETAS),
+      more("Passport valid six months.", "护照有效期至少 6 个月。", "Valid passport (minimum 6 months validity)", SO_SERVICES)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */

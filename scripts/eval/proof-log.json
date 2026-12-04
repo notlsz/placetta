@@ -22370,5 +22370,45 @@
   "found": true,
   "sha256": "8eee82fb19ecf380",
   "context": "ingle entry visas: - up to 10 days - 20 us dollars; - up to 20 days - 30 usd; - up to 1 month - 40 usd; - for each subsequent month - 30 us dollars. 2) for multiple entry visas: - up"
+ },
+ {
+  "id": "visa:so-etas",
+  "read": "https://www.immigration.gov.so/news/somalia-launches-e-visa-etas-system",
+  "quote": "Effective 1 September 2025, all foreign nationals wishing to travel to Somalia are required to apply for their entry authorisation online, in advance of their journey.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ccb00696ded2f21a",
+  "context": "andmark step in the modernisation of the country's border and entry management. effective 1 september 2025, all foreign nationals wishing to travel to somalia are required to apply for their entry authorisation online, in advance of their journey. the move replaces slower, paper-based procedures with a single, secure digital "
+ },
+ {
+  "id": "visa:so-etas:more1",
+  "read": "https://www.immigration.gov.so/news/somalia-launches-e-visa-etas-system",
+  "quote": "Applications are submitted through the official portal at etas.gov.so, where applicants can complete their details, upload the required documents, and receive their authorisation electronically.",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ccb00696ded2f21a",
+  "context": "ring that movement across the nation's borders remains safe and well-regulated. applications are submitted through the official portal at etas.gov.so, where applicants can complete their details, upload the required documents, and receive their authorisation electronically. to avoid delays, visitors are encouraged to apply well ahead of their planned t"
+ },
+ {
+  "id": "visa:so-etas:more2",
+  "read": "https://www.immigration.gov.so/news/somalia-launches-e-visa-etas-system",
+  "quote": "to keep a copy of their approved authorisation for presentation on arrival",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "ccb00696ded2f21a",
+  "context": "planned travel dates, to ensure their passport meets validity requirements, and to keep a copy of their approved authorisation for presentation on arrival. travellers are advised to rely only on the official platform at etas.gov.so an"
+ },
+ {
+  "id": "visa:so-etas:more3",
+  "read": "https://www.immigration.gov.so/services",
+  "quote": "Valid passport (minimum 6 months validity)",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "17cd99146ce9f684",
+  "context": "a extensions for lawful visitors business and work visa processing requirements valid passport (minimum 6 months validity) completed visa application form supporting documents depending on visa type res"
  }
 ]
