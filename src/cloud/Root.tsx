@@ -36,6 +36,7 @@ import { claimReferral, PartnerHome, ReferralConsent } from "../Partner";
 import { existingWorkspace, StoresCheck } from "../StoresCheck";
 import { KINDS as STORE_KINDS, toPlan, type StoreResult } from "../plan/existing";
 import { partnerMe } from "./partnersApi";
+import { Paywall, Verified } from "./Paywall";
 import { captureMcpAuth, McpConsent, pendingMcpAuth } from "./McpConsent";
 
 /* Signed-in Placetta: sign in with Google, Microsoft or an email code, then two-step sign-in if it's on.
@@ -247,7 +248,7 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
     setBusy(true); setErr(""); setNoAccount(false);
     try {
       if (mode === "signin") await api.signInPassword(email.trim(), pw);
-      else { const r = await api.signUpPassword(email.trim(), pw); if (r.confirm) { setStep("confirm"); setBusy(false); return; } }
+      else { const r = await api.signUpPassword(email.trim(), pw, lang); if (r.confirm) { setStep("confirm"); setBusy(false); return; } }
       // the session change takes it from here
     } catch (e) {
       const x = e as api.ApiError;
@@ -261,7 +262,7 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
   };
   const sendCode = async () => {
     setBusy(true); setErr("");
-    try { await api.sendSignIn(email.trim()); setStep("code"); } catch (e) { setErr(mailErr(e as api.ApiError)); }
+    try { await api.sendSignIn(email.trim(), lang); setStep("code"); } catch (e) { setErr(mailErr(e as api.ApiError)); }
     setBusy(false);
   };
   const sendReset = async () => {
@@ -839,7 +840,11 @@ function SetPassword({ lang, onDone, onCancel, invited }: { lang: Lang; onDone: 
 }
 
 type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welcome" } | { k: "twostep"; factorId: string } | { k: "age" } | { k: "age_refused" } | { k: "sso"; email: string; method: string } | { k: "onboard"; email: string; note?: string; back?: string; agreed?: boolean } | { k: "claim"; email: string; token: string; peek: StartPeek } | { k: "hq"; email: string; rows: HqRow[] } | { k: "partner"; email: string } | { k: "app"; s: CloudSession } | { k: "error"; msg: string }
-  | { k: "mcp"; email: string; req: api.McpAuthRequest; rows: { id: string; name: string }[]; start: string };
+  | { k: "mcp"; email: string; req: api.McpAuthRequest; rows: { id: string; name: string }[]; start: string }
+  // right after the email link (or a new account's code): who signed in, then on (src/cloud/Paywall.tsx Verified)
+  | { k: "verified"; email: string; fresh: boolean; texted: boolean }
+  // a workspace without a paid plan: its free plan preview and the store plan (src/cloud/Paywall.tsx)
+  | { k: "pay"; email: string; row: api.WorkspaceRow; rows: api.WorkspaceRow[]; pending: boolean; hq: HqRow[] };
 
 export function CloudRoot() {
   const [lang, setLangState] = useState<Lang>(() => readHandoff()?.lang ?? readLang());
@@ -864,6 +869,10 @@ export function CloudRoot() {
   // A password reset link signs in with a recovery session: hold everything else until the new password is set.
   const recovering = useRef(false);
   const setPhase = useCallback((p: Phase) => { if (!recovering.current) setPhaseRaw(p); }, []);
+  // the screen showing now, and whether this page just signed someone in (a code or a password typed here)
+  const phaseKey = useRef<Phase["k"]>("loading");
+  useEffect(() => { phaseKey.current = phase.k; }, [phase]);
+  const signedInHere = useRef(false);
   const L = (x: Bi) => x[lang];
 
   const open = useCallback(async (wsId: string, notice?: string) => {
@@ -942,7 +951,16 @@ export function CloudRoot() {
       if (params.get("billing") === "cancel" || params.get("billing") === "canceled") notice = lang === "zh" ? "已取消付款。" : "Checkout canceled.";
       // a brand's invite link (src/hqPlan.ts inviteLink): kept for Settings, Team, Headquarters, where an owner joins
       if (params.get("hq")) { try { sessionStorage.setItem("placetta-hq-invite", params.get("hq")!); } catch { /* storage off */ } notice = lang === "zh" ? "品牌邀请：在“设置 > 团队 > 总部”中点“加入品牌”。" : "A brand invited you: choose Join the brand in Settings, Team, Headquarters."; }
+      const backFromCheckout = params.get("billing") === "success";
       if ([...params.keys()].length) history.replaceState(null, "", location.pathname + location.hash);
+      void api.rememberLang(lang);
+      // Paid customers only (migration 20261204150000_paid_only): without a paid plan, the free plan preview and the
+      // store plan, before anything else. Inside a workspace's notice it opens, and says until when.
+      const pay = await api.paywallStatus(row.id);
+      if (!pay.paid) { setPhase({ k: "pay", email: me.email, row, rows, pending: backFromCheckout, hq }); return; }
+      if (pay.grace_until && !notice) notice = lang === "zh"
+        ? `本工作区可免费使用 Odelia 至 ${pay.grace_until.slice(5, 7).replace(/^0/, "")} 月 ${pay.grace_until.slice(8).replace(/^0/, "")} 日。之后请开通门店方案（设置 > 账单）。`
+        : `Odelia stays free for this workspace until ${new Date(pay.grace_until + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}. After that she works on the store plan: start it in Settings, Billing.`;
       const [audit, billing, filings, docs, integrations, logins, terms] = await Promise.all([
         api.listAudit(row.id), api.getBilling(row.id), api.listFilings(row.id), api.listDocs(row.id), api.listIntegrations(row.id), api.listLogins(row.id),
         api.termsStatus().catch(() => null),
@@ -973,10 +991,17 @@ export function CloudRoot() {
     const link = api.linkFromUrl().catch((): api.LinkResult => ({ kind: "none" }));
     const boot = () => {
       if (booted.current) return; booted.current = true;
-      void link.then(r => {
+      void link.then(async r => {
         // someone who just accepted an invite has no password yet: offer one, then open (their invite is accepted there)
         if (r.kind === "session" && r.type === "invite") { setPhase({ k: "welcome" }); return; }
         if (r.kind === "session" && r.type === "recovery") { recovering.current = true; setPhaseRaw({ k: "recover" }); return; }
+        // After the email link, or a new account's code typed here: who signed in, then on (Abridge's two screens). A
+        // returning person who typed their code or password here goes straight in.
+        if (r.kind === "session" || signedInHere.current) {
+          const u = (await api.getSession().catch(() => null))?.user;
+          const fresh = !!u?.created_at && Date.now() - Date.parse(u.created_at) < 30 * 60_000;
+          if (u?.email && (r.kind === "session" || fresh)) { setPhase({ k: "verified", email: u.email, fresh, texted: !api.PREVIEW && !!pendingStart() }); return; }
+        }
         void open(new URLSearchParams(location.search).get("ws") || lastWs.get());
       });
     };
@@ -989,7 +1014,8 @@ export function CloudRoot() {
     });
     const sub = api.onAuth((s, event) => {
       if (event === "PASSWORD_RECOVERY" && s) { recovering.current = true; setPhaseRaw({ k: "recover" }); return; }
-      if (s) boot(); else { recovering.current = false; booted.current = false; setPhase({ k: "signin" }); }
+      if (s && event === "SIGNED_IN" && phaseKey.current === "signin") signedInHere.current = true;
+      if (s) boot(); else { recovering.current = false; booted.current = false; signedInHere.current = false; setPhase({ k: "signin" }); }
     });
     return () => sub.unsubscribe();
   }, [open, setPhase]);
@@ -1030,6 +1056,13 @@ export function CloudRoot() {
       {phase.k === "age_refused" && <AgeRefused lang={lang} onBack={() => setPhase({ k: "signin" })} />}
       {phase.k === "twostep" && <TwoStepCode lang={lang} factorId={phase.factorId} onDone={() => void open(lastWs.get())} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "mcp" && <McpConsent lang={lang} email={phase.email} req={phase.req} rows={phase.rows} start={phase.start} onDone={() => void open(phase.start)} />}
+      {phase.k === "verified" && <Verified lang={lang} email={phase.email} fresh={phase.fresh} texted={phase.texted}
+        onGo={() => void open(new URLSearchParams(location.search).get("ws") || lastWs.get())}
+        onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
+      {phase.k === "pay" && <Paywall lang={lang} email={phase.email} row={phase.row} rows={phase.rows} pending={phase.pending}
+        onPaid={() => void open(phase.row.id)} onSwitch={id => void open(id)}
+        onHq={phase.hq.length ? () => setPhase({ k: "hq", email: phase.email, rows: phase.hq }) : undefined}
+        onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "onboard" && <Onboard lang={lang} email={phase.email} agreedAtSignup={!!phase.agreed} note={phase.note} onCreated={id => void open(id)} onCancel={phase.back !== undefined ? () => void open(phase.back!) : undefined} />}
       {phase.k === "error" && <div className="gate-card"><h1>{L(B("Something went wrong.", "出了点问题。"))}</h1><p className="gate-sub">{phase.msg}</p><button type="button" className="sbtn ink" onClick={() => void open(lastWs.get())}>{L(B("Try again", "重试"))}</button></div>}
     </Frame>

@@ -290,6 +290,8 @@ async function signUp(p, w, { email = "qa@example.com", line, answers = true, no
     await code.click().catch(() => {});
     if (!(await appear("#gate-code"))) return null;
     await p.fill("#gate-code", "123456"); await p.click("button[type=submit]");
+    // a new account's welcome (src/cloud/Paywall.tsx Verified)
+    if (await appear("[data-verified] .sbtn", 6000)) await p.click("[data-verified] .sbtn");
   }
   if (!(await appear("#onb-line"))) return null;
   await p.fill("#onb-line", line ?? w.L("Milk tea shop in San Jose, CA", "奶茶店，加州圣何塞"));
@@ -432,6 +434,9 @@ flow("signup-one-line", ["preview"], async w => {
   if (!(await w.tap(new RegExp(w.L("Email me a code instead", "验证码"))))) return;
   await w.look("code");
   await p.fill("#gate-code", "123456"); await p.click("button[type=submit]"); await p.waitForTimeout(1800);
+  await w.look("welcome");
+  if (!(await w.tap(new RegExp(w.L("Get started", "开始")), { what: "Get started on the welcome screen" }))) return;
+  await p.waitForTimeout(1200);
   await w.look("one line");
   if (!(await w.expect(await p.locator("#onb-line").count(), "no one-line onboarding after the code"))) return;
   await w.tap(".chips.ex .chip", { what: "an example line" });
@@ -512,6 +517,8 @@ flow("signup-existing-stores", ["preview"], async w => {
   await p.fill("#gate-email", `ex-${Date.now()}@example.com`); await p.click("button[type=submit]"); await p.waitForTimeout(600);
   await w.tap(new RegExp(w.L("Email me a code instead", "验证码")));
   await p.fill("#gate-code", "123456"); await p.click("button[type=submit]"); await p.waitForTimeout(1800);
+  await w.tap(new RegExp(w.L("Get started", "开始")), { what: "Get started on the welcome screen" });
+  await p.waitForTimeout(1200);
   if (!(await w.tap(new RegExp(w.L("I already have stores", "我已有门店")), { what: "I already have stores" }))) return;
   await w.look("existing stores check");
   await storeCheck(w);

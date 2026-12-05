@@ -701,6 +701,39 @@ Score, honestly: the method and the records 8.5 (it runs end to end in tests and
 kinds of business). Proven in use 2: no real business has found a lead with it, and no sale has been recorded. That
 number moves only with real use.
 
+Dec 4 (the founder: "make finding customers 9.5"). Lindy's page sets follow-ups that stop on a reply and a person who
+reviews what goes out; Clay's makes every prospect carry a signal from a page. Both assume the page was read and the
+address is the right one, and neither says what keeps a sales email within the law. What we found and fixed: on the
+production model every first note to a lead was refused once Odelia had read its contact page (the shield's rule
+against addresses from outside, docs/LESSONS.md), and a lead could cite a page never opened. Now a lead is saved only
+from a page read in the run, its contact only as that page shows it (kept across a hand-over); a draft tied to the
+lead reaches that published address unless the run read planted instructions; the first note gets the sender's name,
+postal address and a stop line added (CAN-SPAM), goes by email until they answer (a text needs consent), and stops
+after three unanswered, which Leads shows. The red team attacks the exception's edges (L1 to L4).
+Score: the method and the records 9.5 (every step a lead takes is checked against what the run read, and each message
+is one the law allows). Proven in use still 2, for the same reason as before.
+
+### Sign-up, the paywall and the first email, against OpenAI, Anthropic, Abridge, Harvey and Legora (Dec 4)
+
+What they do, as their own pages and the founder's screenshots show (read Dec 4): Abridge's sign-in mail names what
+was asked, with which address, and says it can be ignored; after the link, "Welcome aboard! Your email is verified"
+with one button, and for a returning person "Sign-in Successful!" with one button. OpenAI's and Anthropic's mails are
+the logo, one line, the code large, one dark button, the fine print last; OpenAI puts the code in the subject. Harvey
+and Abridge sell only through a demo; Legora sells its Professional plan by the seat with a trial and Enterprise by a
+demo; ChatGPT's agent and Claude Code are for paying plans.
+
+What we took: the code in the subject and large in its own box, one dark button, Abridge's words and its two screens
+after the link; one plan to choose and a demo for chains. Ours to add: each email in the person's language (Chinese
+for a Chinese sign-up), a link that works on any device (the token, not the browser-bound PKCE link), and the plan
+preview shown whole on the paywall, free as the site promises, with the store plan under it.
+
+Not done: institutional emails only. Many owners sign up with Gmail, QQ or 163 addresses, and Abridge took the
+founder's Gmail; the paywall does the filtering. It is one rule in sign-up if he wants it.
+
+Score: the emails 9.5 (both languages rendered by Go's own template engines with every kind of metadata, phone and
+desktop); the screens after the link 9.5; the paywall 9 (the plan, the renewal terms, one button, the owner-only rule
+and the wait for Stripe; held at 9 until a real checkout has gone through it live).
+
 ### The first screen, against Grok Bot's (Dec 3, after the founder's phone screenshot)
 
 Their page, read whole on Dec 3 (grokbot.com goes to grok.com/product/bot; about 1,500 words, twelve sections): a
