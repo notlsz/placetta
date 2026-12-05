@@ -174,5 +174,21 @@ holds("a call that adds, plans or saves takes its tool's scope, and only one tha
   holds("an import of a file whose name differs from a sibling's only in case names its extension", n, bad);
 }
 
+// Dec 4: normalizeState keeps a list of a workspace's fields, and leads, corrections, trade and shareLearning weren't on
+// it, so each vanished the next time the workspace loaded (and "Learn with other businesses" turned off read as on).
+// Every field of the Workspace type, with a value, survives a save and a load: stripState, JSON, normalizeState. The
+// fields come from the type itself (src/model.ts), so a new one is checked the day it's added.
+{
+  const { normalizeState, stripState } = await import("../src/core");
+  const body = /export type Workspace = \{([\s\S]*?)\n\};/.exec(src("src/model.ts"))?.[1] ?? "";
+  const fields = [...body.matchAll(/^\s{2}([a-zA-Z_]+)\??:/gm)].map(m => m[1]).filter(k => k !== "audit");   // the audit trail has its own table
+  const sample = (k: string): unknown => (k === "shareLearning" ? false : k === "business" || k === "goal" ? { en: `x-${k}`, zh: `x-${k}` } : [{ id: `x-${k}` }]);
+  const w = normalizeState("Probe", {}) as unknown as Record<string, unknown>;
+  for (const k of fields) w[k] = sample(k);
+  const back = normalizeState("Probe", JSON.parse(JSON.stringify(stripState(w as never)))) as unknown as Record<string, unknown>;
+  const lost = fields.filter(k => JSON.stringify(back[k]) !== JSON.stringify(w[k]) && !(k === "apps" && Array.isArray(back[k])));
+  holds("every field a workspace saves comes back when it loads", fields.length, lost);
+}
+
 console.log(`\ninvariants: ${failed ? `${failed} failed` : "all held"}, ${cases.toLocaleString("en-US")} cases`);
 process.exit(failed ? 1 : 0);
