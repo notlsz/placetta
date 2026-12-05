@@ -73,3 +73,18 @@ html:not([lang^="zh"]) .gate.lg .pay-name { font: 400 26px/1.1 var(--serif); let
 @media (max-width: 480px) {
   .pay-team { flex-direction: column; align-items: flex-start; padding: 16px 18px 18px; }
 }
+
+/* Early access (src/cloud/EarlyAccess.tsx): the code, then the waitlist, in the verified screen's shape */
+.early .ea-form { display: flex; flex-direction: column; gap: 10px; width: 100%; margin: 22px 0 0; }
+.early .ea-form + .ea-form, .early .ea-or + .ea-form { margin-top: 10px; }
+.early .ea-row { display: flex; gap: 8px; width: 100%; }
+.early .ea-row input { flex: 1; min-width: 0; }
+.early .ea-row .sbtn { flex: none; height: 46px; padding: 0 18px; }
+.early #ea-code, .early #ea-code-2 { text-transform: uppercase; letter-spacing: .06em; }
+.early #ea-code::placeholder, .early #ea-code-2::placeholder { text-transform: none; letter-spacing: 0; }
+.early .ea-or { margin: 26px 0 10px; font-size: 14px; color: var(--ink2); }
+.early .ea-or + .sbtn { margin: 0; }
+.early .ea-acct { margin: 22px 0 0; font-size: 13px; color: var(--ink3); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.early .ea-acct b { font-weight: 500; color: var(--ink2); }
+.early .gate-err { margin-top: 10px; }
+.early .vf-out { margin-top: 10px; }

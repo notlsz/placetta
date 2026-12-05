@@ -192,6 +192,17 @@ const STAFF_TRIES = 3;
 /** Hand-backs a person finishes on the page itself: once the page no longer needs them, Odelia carries on by herself. */
 const SELF_CLEARING = new Set(["captcha", "code", "identity", "account", "secret_number", "payment", "declaration"]);
 
+/** Take control (the file function's take_control): the owner asked for the browser and hasn't had it yet. An ask is
+ *  answered once: by the hand-over itself (a need_person on "control"), by its refusal, or by the carry-on after it, so
+ *  a run that picks the filing up again never hands it over twice. */
+export function controlPending(f: { agent_log?: { kind: string; ref?: string }[] | null }): boolean {
+  const l = f.agent_log ?? [];
+  const asked = l.map((e) => e.kind).lastIndexOf("take_control");
+  return asked >= 0 && !l.slice(asked + 1).some((e) => e.kind === "resume" || e.kind === "control_refused" || (e.kind === "need_person" && e.ref === "control"));
+}
+const CONTROL_MSG = { en: "You have control of Odelia's browser. Do what you need on the agency's page, then tap Hand back: she carries on from the page as you leave it.",
+  zh: "您已接管 Odelia 的浏览器。在机构页面上完成您要做的事，然后点“交还”：她会从您停下的页面继续。" };
+
 const log = (en: string, zh: string, kind = "info", ref?: string) => ({ en, zh, kind, ...(ref ? { ref } : {}) });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const SECRET = /\b(ssn|social security|itin|e?in|fein|tax ?id|tin|account|routing|card|password)\b/i;
@@ -1075,7 +1086,7 @@ export class Worker {
         const key = randomBytes(24).toString("hex");
         ctx.f = await this.c.store.step(ctx.f, { ...message, kind: "need_person", ref: reason },
           { agent_state: "needs_you", handoff_url: liveUrl, provider_ref: `parked:${key}` });
-        await this.c.store.notify(ctx.f, { en: "Placetta needs you for one step", zh: "需要您完成一步" }, message);
+        if (reason !== "control") await this.c.store.notify(ctx.f, { en: "Placetta needs you for one step", zh: "需要您完成一步" }, message);
         // Done in the worker's live view, or the page no longer needing the person (never while their hands are on it):
         // the filing goes back to the queue with this run's key (filer_resume_parked)
         const store = this.c.store, id = ctx.f.id;
@@ -1092,7 +1103,7 @@ export class Worker {
       }
       ctx.f = await this.c.store.step(ctx.f, { ...message, kind: "need_person", ref: reason },
         { agent_state: "needs_you", handoff_url: liveUrl, provider_ref: `held-until:${until}` });
-      await this.c.store.notify(ctx.f, { en: "Placetta needs you for one step", zh: "需要您完成一步" }, message);
+      if (reason !== "control") await this.c.store.notify(ctx.f, { en: "Placetta needs you for one step", zh: "需要您完成一步" }, message);
       const end = Date.now() + this.c.holdMs;
       let clearFor = 0;
       while (Date.now() < end) {
@@ -1379,6 +1390,20 @@ export class Worker {
     for (let i = 0; i < this.c.maxSteps; i++) {
       if (Date.now() - ctx.t0 > this.c.maxMs) break;
       if (ctx.f.status === "canceled") return { ...STOPPED, trace: ctx.trace };
+      // the owner asked for the browser (Take control in the app): theirs until they hand it back, then she carries on
+      // from the page as they left it. A recorded browser goes only to someone who agreed to be recorded (privacy.ts).
+      const now = await this.c.store.reload(ctx.f.id).catch(() => ctx.f);
+      if (now.status === "canceled") return { ...STOPPED, trace: ctx.trace };
+      if (controlPending(now)) {
+        ctx.f = now;
+        if (ctx.session.recorded && !screenOk(ctx.privacy ?? STRICT)) {
+          ctx.f = await this.c.store.step(ctx.f, log(`Taking control of this browser needs your OK to be recorded first. ${SCREEN_CONSENT_MSG.en}`, `接管这个浏览器需要您先同意录制。${SCREEN_CONSENT_MSG.zh}`, "control_refused", "recording_consent"));
+        } else {
+          const r = await this.handBack(ctx, "control", CONTROL_MSG);
+          if (r.kind === "needs_you" && r.reason === "resumed") continue;
+          return r;
+        }
+      }
       const st = await pageState(ctx.page);
       // The guide's fee page goes to the person even before any card field shows, unless Placetta's card may pay it.
       // making the account, a jump the sandbox refused to an ID.me or Login.gov sign-in is the site asking for a person

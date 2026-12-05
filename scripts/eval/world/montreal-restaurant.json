@@ -102,7 +102,7 @@
       "verified": true,
       "fee": null,
       "source": "https://montreal.ca/articles/ouvrir-un-commerce-ou-lancer-une-entreprise-18507",
-      "quote": "Faites ensuite une demande de permis d’occupation pour activité commerciale ou professionnelle, aussi appelé «certificat d’occupation» ou «certificat d’autorisation d’usage».",
+      "quote": "Faites ensuite une demande de permis d’occupation pour activité commerciale ou professionnelle, aussi appelé « certificat d’occupation » ou « certificat d’autorisation d’usage ».",
       "en": "Then apply for the occupancy permit for a commercial or professional activity, also called a certificate of occupancy or of authorised use.",
       "read": "2026-10-22",
       "match": "\\bca-mtl-occupation\\b",

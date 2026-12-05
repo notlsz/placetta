@@ -25,6 +25,8 @@ cup-license cup-building dly-license dly-building fre-business-tax tor-license g
 WEBFETCH_SEEN = {
     # France's trade mark office (src/licenses/major.ts, fr-trademark): the session's shell can't reach inpi.fr
     "https://www.inpi.fr/realiser-demarches/propriete-intellectuelle/deposant-et-cout-dune-marque": "2026-12-04",
+    # Los Angeles County's yearly health permit renewal (registry.ts, lac-health-permit renewsProof): the host gives curl no connection
+    "https://publichealth.lacounty.gov/eh/posts/2021/07/29/annual-invoicing-deferred-sept-30-2021.htm": "2026-12-05",
     "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm": "2026-10-21",
     "https://permits.lacounty.gov/?p=315": "2026-10-21",
     "https://publichealth.lacounty.gov/eh/inspection/how-to-obtain-restaurant-food-facility-permit.htm": "2026-10-21",

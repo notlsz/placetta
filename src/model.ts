@@ -315,6 +315,9 @@ export type Skill = {
   done?: string[];                          // what finished looks like for this kind of job (each job starts from it)
   files?: string[];                         // its toolbox: documents it made, reused instead of rebuilt
   interviewed?: boolean;                    // written from the owner's own answers about how they do it
+  /** Learned from a tutorial the person sent (a link, or a file in Documents): its steps are the how; its facts are
+   *  leads until the agency's own page says them. */
+  taught?: { from: "tutorial"; url?: string; doc?: string; title?: string; at: string };
 };
 export type MemoryKind = "you" | "topic" | "area";
 export type MemoryFile = { id: string; kind: MemoryKind; name: string; summary: string; lines: string[]; updated: string; sensitive?: boolean };

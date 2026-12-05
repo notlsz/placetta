@@ -71,6 +71,8 @@ const KINDS: { what: string; floor?: RegExp; floorName?: string }[] = [
   { what: "Money transfer business", floor: /money|remit|transmi|\bMSB\b|financial regulator|金钱|汇款|匯款/i, floorName: "a money licence" },
   { what: "Food truck", floor: FOOD_FLOOR, floorName: "a food permit" },
   { what: "Bakery", floor: FOOD_FLOOR, floorName: "a food permit" },
+  // written with its accent, as most people do: until Dec 5 a "Café" was a retail shop with no food steps
+  { what: "Café", floor: FOOD_FLOOR, floorName: "a food permit" },
 ];
 
 type Place = { where: string; country: string; why: string };

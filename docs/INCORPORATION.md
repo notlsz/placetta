@@ -26,9 +26,15 @@ White glove (the founder, 2026-12-04: "For states that block automated readings 
 for white glove service same with countries. We can still do every country and state and jurisdiction"): a filing with
 no destination Placetta has checked goes, once the owner approves it, to a named Placetta specialist on the team's queue
 (`supabase/functions/file/logic.ts` `whiteGlove`, `index.ts` `toWhiteGlove`), who reads the agency's page by hand and
-files it. A specialist starts on it within one business day, New York time (`public.one_business_day`): the owner's
-message says by when, and the filing queue's Team tasks show each white-glove handoff with its start time, marked late
-once it passes (`src/whiteGlove.ts`); an approved filing nobody has picked up in a day is emailed to the team (monitor).
+files it, on time: a specialist starts within the business hour (Monday to Friday, 9am to 6pm New York time), or by
+10am the next business morning when it comes in after hours (`whiteGloveDue`). The owner's message names that time; the
+filing queue's Team tasks count down to it and mark it from 40 minutes before; the monitor reminds the team 40 minutes
+before and tells everyone at the time if nobody has started (`monitor/white_glove.ts`). The specialist fills the agency's
+own page with Placetta Fill (`src/placettaFill.ts`): from the filing, a bookmark (or a script to paste in the console)
+that fills every field it can match from what the owner approved, in the specialist's own browser on any site, including
+those that refuse automated browsers. It never presses submit, writes over a field, ticks a box, or fills a passport,
+bank or password field, leaves a field that fits two values for the specialist to choose, lists what it didn't place with
+a copy button each, and stops working after 12 hours. The filled PDF downloads from the same place for a paper form.
 The approval card says "A Placetta specialist files it for you" (`src/forms/filingRoutes.json` route
 `specialist`, 802 forms: the 43 formation rows in AK, IA, IL, IN, KY, ME, MS, NH, NV, OH, OR, SD, WI and WV, whose pages
 refuse automated reads, and every form abroad without a route of its own). Odelia hands a page she can't read to a

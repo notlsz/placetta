@@ -801,6 +801,8 @@ async function toolMatrix() {
         ["skill_read", { id: "open-a-store" }], bad("skill_read", {}),
         ["follow_playbook", { playbook: "health_permit", store_ids: ["st1"] }], bad("follow_playbook", { playbook: "no_such_playbook" }),
         ["skill_save", { kind: "place", city: "Flushing", name: "Open in Flushing", description: "Local steps", steps: "1. Food permit." }], bad("skill_save", { kind: "workflow", name: "x", description: "x", steps: "Owner SSN 123-45-6789" }),
+        ["skill_save", { kind: "workflow", name: "Register from a guide", description: "Learned from the agency's guide", steps: "1. Open the page.", tutorial: { url: "https://www.cdtfa.ca.gov/services/" } }], bad("skill_save", { kind: "workflow", name: "y", description: "y", steps: "1. y", tutorial: { url: "ftp://example.com/guide" } }),
+        ["study_tutorial", { url: "https://www.youtube.com/watch?v=abcdefghijk", focus: "the steps" }], bad("study_tutorial", { url: "https://vimeo.com/123456" }),
       ),
       () => askAll(
         ["set_plan", { title: "Inspection", steps: [{ title: "a" }, { title: "b" }, { title: "c" }], done: ["Booked"] }], bad("set_plan", { title: "x", steps: [] }),
