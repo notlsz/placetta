@@ -56,8 +56,26 @@ export function whiteGlove(f: Filing, d: Dest | undefined): boolean {
 /** A visa is the traveller's own application (their passport, their declaration, and in Britain, Canada, Australia and
  *  New Zealand a licensed adviser's work): never filed by Placetta staff. */
 export const OWN_APPLICATION = /^visa-/;
-/** The owner's line, with when a specialist starts on it: one business day, New York time (the database's
- *  one_business_day, the same rule an answer from a specialist keeps). */
+/** When a specialist starts on a white-glove filing (the founder, 2026-12-05: "make everything on time"): within the
+ *  hour on a business day (Monday to Friday, 9am to 6pm New York time); outside those hours, 10am the next business
+ *  morning. The team is reminded 30 minutes before and everyone is told at the time if nobody has started
+ *  (monitor/index.ts whiteGloveLadder). */
+export function whiteGloveDue(now: Date): Date {
+  const NY = "America/New_York";
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: NY, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "short" }).formatToParts(now).map((x) => [x.type, x.value]));
+  const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday), h = +p.hour;
+  if (wd >= 1 && wd <= 5 && h >= 9 && h < 18) return new Date(now.getTime() + 3600e3);
+  // the next business morning, 10am New York time
+  let add = h >= 18 || wd === 0 || wd === 6 ? 1 : 0;   // before 9am on a weekday: this morning
+  let day = new Date(Date.UTC(+p.year, +p.month - 1, +p.day) + add * 864e5);
+  while ([0, 6].includes(day.getUTCDay())) day = new Date(day.getTime() + 864e5);
+  // 10:00 in New York on that day: the offset read at that moment, so daylight saving is right
+  const guess = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 10, 0, 0);
+  const q = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: NY, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date(guess)).map((x) => [x.type, x.value]));
+  const off = Date.UTC(+q.year, +q.month - 1, +q.day, +q.hour, +q.minute, +q.second) - guess;
+  return new Date(guess - off);
+}
+/** The owner's line, with when a specialist starts on it (whiteGloveDue). */
 export function whiteGloveLine(dueIso: string | null): Bi {
   if (!dueIso || isNaN(Date.parse(dueIso))) return WHITE_GLOVE;
   const t = new Date(dueIso), NY = "America/New_York";

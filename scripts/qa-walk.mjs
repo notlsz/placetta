@@ -1256,7 +1256,17 @@ flow("staff-ops", ["preview"], async w => {
   if (await tasksH.count()) { await tasksH.evaluate(e => e.scrollIntoView({ block: "start" })); await p.waitForTimeout(300); }
   await w.look("ops team tasks");
   await w.expect(await p.getByText(new RegExp(w.L("White glove", "专人服务"))).count(), "no white-glove handoff in the team's tasks");
-  await w.expect(await p.getByText(new RegExp(w.L("^late since|^start by", "已逾期$|前开始$"))).count(), "a white-glove handoff doesn't say when a specialist starts");
+  await w.expect(await p.getByText(new RegExp(w.L("^start now$|^start by", "立即开始|前开始$"))).count(), "a white-glove handoff doesn't say when a specialist starts");
+  // the filing itself: Placetta Fill, the specialist's way to fill any agency page (src/placettaFill.ts)
+  const example = p.getByRole("button", { name: new RegExp(w.L("Ohio Articles of Organization", "俄亥俄州")) }).filter({ visible: true }).last();
+  if (await example.count()) {
+    await example.click(); await p.waitForTimeout(600);
+    const kit = p.locator(".q-fill").first();
+    if (await kit.count()) await kit.evaluate(e => e.scrollIntoView({ block: "start" }));
+    await w.look("ops placetta fill");
+    await w.expect(await p.getByText(new RegExp(w.L("Placetta Fill \\(drag to bookmarks\\)", "快哉填表（拖到书签栏）"))).count(), "no Placetta Fill on a white-glove filing");
+    await w.expect(await p.getByRole("button", { name: new RegExp(w.L("Copy fill script", "复制填表脚本")) }).count(), "no fill script to copy");
+  } else await w.expect(false, "no example filing in the preview queue");
 });
 
 /* ---------- the click-everything pass ---------- */

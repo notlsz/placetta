@@ -895,7 +895,7 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .q-row-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; text-align: left; }
 .q-row-btn:hover, .q-row-btn.on { background: var(--card); }
 .q-row-btn .ago { font-size: 12px; color: var(--ink3); }
-.q-task small .late { color: var(--warm); font-weight: 600; }
+.q-task small .soon { color: var(--warm); font-weight: 600; }
 .q-task { grid-template-columns: minmax(0, 1fr) auto auto; }
 .q-task .arow-n { display: grid; text-align: left; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; min-width: 0; }
 .q-task .arow-n:disabled { cursor: default; }

@@ -422,3 +422,11 @@ Open:
   business day, New York time); the owner's message names it, and the queue's Team tasks show "White glove, start by …"
   or "late since …" (walked in staff-ops at 1280, 768 and 375, English and Chinese). The built-in browser read of the 14
   blocked states' pages was refused as unauthorized access, so they stay white glove rather than routed.
+- 2026-12-05, night (founder: "dont make it day late make everything on time ... give staff a system that can fill out
+  every form"): white glove now starts within the business hour (10am the next business morning after hours), with a
+  reminder 40 minutes before and an all-team email at the time if nobody started; the queue says "start by …" or "start
+  now", never a count of lateness. Placetta Fill: a per-filing bookmark or console script that fills any agency page in
+  the specialist's own browser (tested in Chromium on a page built eight ways: label, wrapping label, placeholder, table,
+  select, radio group, date, a framework's field and a frame; passport and agreement fields untouched; submit never
+  pressed; expires after 12 hours). Walked in staff-ops at 1280, 768 and 375 in both languages.
+
