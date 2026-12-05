@@ -234,6 +234,21 @@ export async function moreRpc(fn: string, body: Record<string, unknown>, c: Clai
         reply: (r.reply as Row | null)?.text ?? null, steps: r.steps ?? [], calls: calls.map(e => ({ at: e.at, kind: e.kind, role: e.role ?? null, provider: e.provider ?? null, model: e.model ?? null, cost_usd: e.cost_usd, saver: e.saver ?? null })),
         cost_usd: r4(calls.reduce((s, e) => s + Number(e.cost_usd), 0)), checks: k.t("odelia_job_checks").filter(x => x.run_id === r.id) });
     }
+    // per workspace and day, as agent_usage_by_workspace adds up agent_runs (migration 20261023141500); the preview's
+    // runs carry no token counts, so those read 0 (QA walk 2026-12-05: the health page showed the function's name)
+    case "agent_usage_by_workspace": {
+      const no = staff(); if (no) return no;
+      const d = Math.min(Math.max(Number(body.p_days) || 14, 1), 90), since = Date.now() - d * 864e5;
+      const by = new Map<string, Row>();
+      for (const r of k.t("agent_runs").filter(x => Date.parse(String(x.created_at)) >= since)) {
+        const day = String(r.created_at).slice(0, 10), key = `${r.workspace_id}|${day}`;
+        const row = by.get(key) ?? { workspace_id: r.workspace_id, business: k.t("workspaces").find(w => w.id === r.workspace_id)?.name ?? null, day, runs: 0, input: 0, output: 0, cache_read: 0, cache_write: 0, cost_usd: 0, tool_calls: 0, tool_errors: 0 };
+        row.runs = Number(row.runs) + 1; row.cost_usd = r4(Number(row.cost_usd) + Number(r.cost_usd ?? 0));
+        row.tool_calls = Number(row.tool_calls) + Number(r.tool_calls ?? 0); row.tool_errors = Number(row.tool_errors) + Number(r.tool_errors ?? 0);
+        by.set(key, row);
+      }
+      return k.json([...by.values()].sort((x, y) => String(y.day).localeCompare(String(x.day)) || Number(y.cost_usd) - Number(x.cost_usd)));
+    }
     case "governance_reports_list": { const no = staff(); if (no) return no; return k.json(k.t("governance_reports")); }
     case "incidents_list": {
       const no = staff(); if (no) return no;

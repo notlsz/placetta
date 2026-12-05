@@ -37,6 +37,7 @@ import { existingWorkspace, StoresCheck } from "../StoresCheck";
 import { KINDS as STORE_KINDS, toPlan, type StoreResult } from "../plan/existing";
 import { partnerMe } from "./partnersApi";
 import { Paywall, Verified } from "./Paywall";
+import { EarlyAccess } from "./EarlyAccess";
 import { captureMcpAuth, McpConsent, pendingMcpAuth } from "./McpConsent";
 
 /* Signed-in Placetta: sign in with Google, Microsoft or an email code, then two-step sign-in if it's on.
@@ -844,7 +845,9 @@ type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welco
   // right after the email link (or a new account's code): who signed in, then on (src/cloud/Paywall.tsx Verified)
   | { k: "verified"; email: string; fresh: boolean; texted: boolean }
   // a workspace without a paid plan: its free plan preview and the store plan (src/cloud/Paywall.tsx)
-  | { k: "pay"; email: string; row: api.WorkspaceRow; rows: api.WorkspaceRow[]; pending: boolean; hq: HqRow[] };
+  | { k: "pay"; email: string; row: api.WorkspaceRow; rows: api.WorkspaceRow[]; pending: boolean; hq: HqRow[] }
+  // early access: someone new, before their first workspace, redeems a code or joins the waitlist (src/cloud/EarlyAccess.tsx)
+  | { k: "early"; email: string; waitlisted: boolean };
 
 export function CloudRoot() {
   const [lang, setLangState] = useState<Lang>(() => readHandoff()?.lang ?? readLang());
@@ -903,7 +906,12 @@ export function CloudRoot() {
       const tok = api.PREVIEW ? null : pendingStart();
       if (tok) {
         const peek = await peekStart(tok).catch(() => null);
-        if (peek?.status === "ok") { setPhase({ k: "claim", email: me.email, token: tok, peek }); return; }
+        if (peek?.status === "ok") {
+          // a texted plan becomes a workspace: in early access, a code or the waitlist first
+          const access = await api.accessStatus();
+          if (!access.open) { setPhase({ k: "early", email: me.email, waitlisted: access.waitlisted }); return; }
+          setPhase({ k: "claim", email: me.email, token: tok, peek }); return;
+        }
         if (peek) {
           clearStart();
           if (peek.workspace_id) wsId = peek.workspace_id;
@@ -924,7 +932,13 @@ export function CloudRoot() {
         // line they land on "What are you opening?" with no word about the team they expected (Dec 2026).
         const lapsed = !joined && (await api.wasInvited().catch(() => false))
           ? L(B("Your team invite has expired or was withdrawn. Ask the person who invited you to send it again. Or set up a workspace of your own below.", "您的团队邀请已过期或被撤回，请让邀请人重新发送。您也可以在下方创建自己的工作区。")) : undefined;
-        setPhase(hq.length ? { k: "hq", email: me.email, rows: hq } : partner || /\/partner\/?$/.test(location.pathname) ? { k: "partner", email: me.email } : { k: "onboard", email: me.email, agreed: agreed === UPDATED, note: lapsed });
+        if (hq.length) { setPhase({ k: "hq", email: me.email, rows: hq }); return; }
+        if (partner || /\/partner\/?$/.test(location.pathname)) { setPhase({ k: "partner", email: me.email }); return; }
+        // early access (Dec 5, the founder: Abridge's "currently in early access" screen): someone new redeems a code or
+        // joins the waitlist before their first workspace; the database holds the same line (public.create_workspace)
+        const access = await api.accessStatus();
+        if (!access.open) { setPhase({ k: "early", email: me.email, waitlisted: access.waitlisted }); return; }
+        setPhase({ k: "onboard", email: me.email, agreed: agreed === UPDATED, note: lapsed });
         return;
       }
       // an AI assistant signing in to Placetta (src/cloud/McpConsent.tsx): the person decides, then goes back to it
@@ -1062,6 +1076,8 @@ export function CloudRoot() {
       {phase.k === "pay" && <Paywall lang={lang} email={phase.email} row={phase.row} rows={phase.rows} pending={phase.pending}
         onPaid={() => void open(phase.row.id)} onSwitch={id => void open(id)}
         onHq={phase.hq.length ? () => setPhase({ k: "hq", email: phase.email, rows: phase.hq }) : undefined}
+        onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
+      {phase.k === "early" && <EarlyAccess lang={lang} email={phase.email} waitlisted={phase.waitlisted} onIn={() => void open(lastWs.get())}
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "onboard" && <Onboard lang={lang} email={phase.email} agreedAtSignup={!!phase.agreed} note={phase.note} onCreated={id => void open(id)} onCancel={phase.back !== undefined ? () => void open(phase.back!) : undefined} />}
       {phase.k === "error" && <div className="gate-card"><h1>{L(B("Something went wrong.", "出了点问题。"))}</h1><p className="gate-sub">{phase.msg}</p><button type="button" className="sbtn ink" onClick={() => void open(lastWs.get())}>{L(B("Try again", "重试"))}</button></div>}

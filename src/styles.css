@@ -895,7 +895,7 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .q-row-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; text-align: left; }
 .q-row-btn:hover, .q-row-btn.on { background: var(--card); }
 .q-row-btn .ago { font-size: 12px; color: var(--ink3); }
-.q-task small .late { color: var(--warm); font-weight: 600; }
+.q-task small .soon { color: var(--warm); font-weight: 600; }
 .q-task { grid-template-columns: minmax(0, 1fr) auto auto; }
 .q-task .arow-n { display: grid; text-align: left; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; min-width: 0; }
 .q-task .arow-n:disabled { cursor: default; }
@@ -903,6 +903,16 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .q-margin-line { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
 .q-margin .note { margin: 0 0 10px; font-size: 12.5px; color: var(--ink3); }
 .q-margin-t { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+/* Early access in the Ops queue (src/cloud/Ops.tsx EarlyAccessCard) */
+.q-early .q-margin-line { font-weight: 500; line-height: 1.5; }
+.q-early-act { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.q-early-codes { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; }
+.q-early-codes code { flex: 1 1 auto; min-width: 0; white-space: pre-wrap; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.q-early-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.q-early-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; font-size: 13.5px; }
+.q-early-list li > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.q-early-list b { font-weight: 500; overflow-wrap: anywhere; }
+.q-early-list small { color: var(--ink3); font-size: 12.5px; }
 .q-margin-t th { text-align: left; font-weight: 500; color: var(--ink3); padding: 4px 6px 6px 0; }
 .q-margin-t td { padding: 5px 6px 5px 0; border-top: 1px solid rgba(var(--e), .06); overflow-wrap: anywhere; }
 .q-detail { position: sticky; top: 16px; padding: 22px 24px; border-radius: 22px; background: var(--card); box-shadow: var(--frost), 0 0 0 1px rgba(var(--e), .05); }
@@ -1557,6 +1567,16 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .fl-more { display: block; margin: 0 0 6px 28px; font-size: 12.5px; color: var(--blue-ink); }
 .fl-take { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 14px 8px; padding: 10px 12px; border-radius: 14px; background: var(--warm-soft); font-size: 13px; line-height: 1.45; color: var(--ink); }
 .fl-take .pill { flex: none; gap: 6px; }
+/* Take control (src/FilingLive.tsx): the page as it stands, what to do, and the two buttons, as Claude's browser has them */
+.fl-ctl-b { flex: none; }
+.fl-ctl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 14px; margin: 0 14px 10px; padding: 12px; border-radius: 16px; background: var(--sky-wash); }
+.fl-ctl-shot { display: block; width: 112px; border-radius: 9px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.fl-ctl-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; line-height: 1.45; color: var(--ink2); }
+.fl-ctl-tx b { font-size: 14px; font-weight: 600; color: var(--ink); }
+.fl-ctl-tx small { color: var(--ink3); font-size: 12px; overflow-wrap: anywhere; }
+.fl-ctl-act { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.fl-ctl-act .pill { gap: 6px; }
+@media (max-width: 640px) { .fl-ctl { grid-template-columns: minmax(0, 1fr); } .fl-ctl-shot { width: 100%; } .fl-ctl-act { justify-content: flex-start; } }
 .fl-f { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px 12px; border-top: 1px solid var(--line); }
 .fl-f .pill { gap: 6px; }
 .fl-f small { margin-left: auto; font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }
@@ -1838,6 +1858,36 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .pb-teach b { font-size: 15.5px; }
 .pb-teach p { margin: 4px 0 0; color: var(--ink2); font-size: 14px; line-height: 1.5; }
 .pb-teach .sbtn { flex: none; }
+/* Teach Odelia: three ways, as rows like the jobs above it (what it is on the left, what to press on the right, on the
+   title's line), stacked on a phone (src/Playbooks.tsx Teach) */
+.pbt { margin-top: 26px; }
+.pbt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pbt-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px 24px; padding: 20px 0; }
+.pbt-card.on .pbt-tx small { color: var(--blue-deep); }
+.pbt-tx { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pbt-tx b { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.pbt-tx small { color: var(--ink2); font-size: 14px; line-height: 1.5; }
+.pbt-act { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+.pbt-link { flex-wrap: nowrap; }
+.pbt-link input { width: 240px; min-width: 0; height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--card); font: inherit; font-size: 14px; color: var(--ink); outline: 0; box-shadow: 0 0 0 1px rgba(var(--e), .12); }
+.pbt-link input:focus { box-shadow: 0 0 0 2px var(--blue); }
+.pbt-note { margin: 4px 0 0; color: var(--ink2); font-size: 13.5px; }
+/* on a phone a row with one button keeps it on the title's line, as the jobs do; a link box or two buttons go under */
+@media (max-width: 640px) {
+  .pbt-card.wide { grid-template-columns: minmax(0, 1fr); }
+  .pbt-card.wide .pbt-act { justify-content: flex-start; }
+  .pbt-link { width: 100%; }
+  .pbt-link input { flex: 1 1 auto; width: auto; }
+}
+/* Always learning: how many skills she added this week, and from where (src/Playbooks.tsx Learned) */
+.pbl { margin-top: 26px; }
+.pbl-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 28px; padding: 18px 20px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .07); }
+.pbl-n { margin: 0; display: flex; align-items: baseline; gap: 8px; }
+.pbl-n b { font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pbl-n span { color: var(--ink2); font-size: 14px; }
+.pbl-from { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.pbl-from li { display: flex; align-items: baseline; gap: 6px; color: var(--ink2); font-size: 14px; }
+.pbl-from b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .pb-bar { margin: 18px 0 0; }
 .pb-bar input { width: 100%; height: 38px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--card); font: inherit; font-size: 14px; box-shadow: 0 0 0 1px rgba(var(--e), .1); outline: 0; }
 .pb-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }

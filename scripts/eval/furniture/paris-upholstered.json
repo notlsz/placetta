@@ -76,7 +76,7 @@
    "verified": true,
    "fee": null,
    "source": "https://environment.ec.europa.eu/topics/forests/deforestation/regulation-deforestation-free-products_en",
-   "quote": "Large & medium-sized operators and traders, 30 December 2026 Date of application for micro & small enterprises (SMEs), 30 June 2027",
+   "quote": "30 June 2027 EUDR applies to micro & small operators 30 December 2026 EUDR entry into application for medium & large operators",
    "read": "2026-12-03",
    "match": "\\beu-eudr\\b",
    "agencyMatch": "European Commission"
@@ -144,7 +144,7 @@
    "key": "eu-eudr-dates",
    "match": "^eu-eudr-dates$",
    "source": "https://environment.ec.europa.eu/topics/forests/deforestation/regulation-deforestation-free-products_en",
-   "quote": "Large & medium-sized operators and traders, 30 December 2026 Date of application for micro & small enterprises (SMEs), 30 June 2027",
+   "quote": "30 June 2027 EUDR applies to micro & small operators 30 December 2026 EUDR entry into application for medium & large operators",
    "read": "2026-12-03",
    "required": true
   }

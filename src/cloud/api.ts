@@ -226,6 +226,42 @@ export async function rememberLang(lang: "en" | "zh") {
  *  20261204150000_paid_only), and when its notice ends if it's inside one. The database and the server enforce it
  *  either way, so the app never locks anyone out on a doubt: before that migration runs, or when the check fails,
  *  it answers paid. The preview answers it too (src/cloud/preview.ts: /app/?paywall shows the paywall). */
+/** Early access (migration 20261205030000_early_access): may this person start a workspace, and are they on the
+ *  waitlist. Open when the database can't say: it holds the line itself (public.create_workspace). */
+export async function accessStatus(): Promise<{ open: boolean; waitlisted: boolean }> {
+  try {
+    const { data, error } = await supabase().rpc("access_status");
+    if (error) return { open: true, waitlisted: false };
+    const d = data as { open?: unknown; waitlisted?: unknown } | null;
+    return { open: d?.open !== false, waitlisted: d?.waitlisted === true };
+  } catch { return { open: true, waitlisted: false }; }
+}
+/** An access code: ok, or why not ("invalid": wrong, used up or expired; "too_many": ten wrong in an hour). */
+export async function redeemAccessCode(code: string): Promise<{ ok: boolean; reason?: "invalid" | "too_many" }> {
+  try {
+    const { data, error } = await supabase().rpc("redeem_access_code", { p_code: code.slice(0, 40) });
+    if (error) return { ok: false, reason: "invalid" };
+    const d = data as { ok?: unknown; reason?: unknown } | null;
+    return d?.ok === true ? { ok: true } : { ok: false, reason: d?.reason === "too_many" ? "too_many" : "invalid" };
+  } catch { return { ok: false, reason: "invalid" }; }
+}
+/** The waitlist, with an optional line about what they're opening; how many are ahead of them. */
+export async function joinWaitlist(note: string, lang: string): Promise<{ ok: boolean; ahead: number }> {
+  try {
+    const { data, error } = await supabase().rpc("join_waitlist", { p_note: note.slice(0, 300), p_lang: lang === "zh" ? "zh" : "en" });
+    if (error) return { ok: false, ahead: 0 };
+    const d = data as { ok?: unknown; ahead?: unknown } | null;
+    return { ok: d?.ok === true, ahead: typeof d?.ahead === "number" ? d.ahead : 0 };
+  } catch { return { ok: false, ahead: 0 }; }
+}
+/** Staff, from the Ops queue (migration 20261205060000): where early access stands, who is waiting, codes, letting
+ *  someone in, turning it on or off. The database allows each only to staff signed in with two steps. */
+export type EarlyAdmin = { on: boolean; waiting: { email: string; note: string | null; lang: string; at: string }[]; waiting_count: number; let_in: number;
+  codes: number; uses_left: number; redeemed: number; changed: { on: boolean; at: string } | null };
+export const earlyAccessAdmin = () => rpcData<EarlyAdmin>("early_access_admin", {});
+export const setEarlyAccess = (on: boolean) => rpcData<boolean>("set_early_access", { p_on: on });
+export const makeAccessCodes = (n: number, uses: number, note: string) => rpcData<string[]>("make_access_codes", { n, p_max_uses: uses, p_note: note.trim() || null });
+export const letIn = (email: string) => rpcData<boolean>("let_in", { p_email: email });
 export async function paywallStatus(ws: string): Promise<{ paid: boolean; grace_until: string | null }> {
   try {
     const { data, error } = await supabase().rpc("paywall_status", { ws });
@@ -873,6 +909,9 @@ export async function getBilling(ws: string): Promise<Billing | null> {
 type FileView = { filing: Pick<Filing, "id" | "status" | "channel" | "agent_state" | "agent_log" | "handoff_url" | "confirmation_number" | "submit_clicked_at"> };
 export const fileNow = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "start" });
 /** Carry on after a hand-back. resubmit: the person confirmed sending again a filing the same as one they already sent. */
+/** Take control of Odelia's browser while she files (file function take_control): she hands it over at her next step
+ *  with the live view; Hand back is resumeFiling. */
+export const takeControl = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "take_control" });
 export const resumeFiling = (ws: string, filingId: string, resubmit = false, confirmation = "") =>
   fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "resume", ...(resubmit ? { resubmit: true } : {}), ...(confirmation.trim() ? { confirmation: confirmation.trim() } : {}) });
 /** The agency's confirmation number for a filing the business sent itself, added after "I've sent it". */

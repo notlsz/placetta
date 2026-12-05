@@ -125,12 +125,20 @@ jobs:
         run: |
           npm ci --prefix worker/filer
           npm run typecheck --prefix worker/filer
-          cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && node --experimental-strip-types --test test/store.test.ts test/docker.test.ts test/reroute.test.ts test/replay.test.ts
+          cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && node --experimental-strip-types --test test/store.test.ts test/docker.test.ts test/reroute.test.ts test/replay.test.ts test/control.test.ts
       # the built app (sample mode) in Chromium at 1440 and 390: Odelia is sent several messages and watched for 20
       # seconds through working, done and idle; any uncaught error or a blank page fails (scripts/crash-smoke.mjs,
       # docs/LESSONS.md). It uses the filer's Playwright and the Chromium the step above installed.
       - name: No crash and no blank page in a real browser
         run: npm run test:crash
+      # Teach Odelia's "Show her once": a screen share, and a browser's own WebM, become a picture of each step in one
+      # PDF a page each (src/keyframes.ts); a cursor moving is never a step (scripts/keyframes-test.mjs, the same Chromium)
+      - name: Steps from a screen recording in a real browser
+        run: npm run test:keyframes
+      # Placetta Fill on an agency page built the ways agency pages are: it fills what fits, leaves a field that fits
+      # two values, never a passport or bank field, never ticks a box or presses submit (scripts/placetta-fill-test.mjs)
+      - name: Placetta Fill in a real browser
+        run: npm run test:fill
       # the same built app as a touch phone: Updates' swipe (right approves, left sets aside, a scroll stays a scroll, a
       # mouse never swipes, both can be taken back), then every page as Safari on an iPhone sees it (no field that zooms
       # the page, no vh height, safe areas, the home screen) and every text link taking a 44px tap (scripts/touch-test.mjs)
