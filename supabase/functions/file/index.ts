@@ -1065,6 +1065,18 @@ async function teach(f: Filing, by: string) {
   return view(g);
 }
 
+/** Take control (the founder, 2026-12-05, with Claude's browser beside it: "Allow users to take control of odelia's
+ *  browser too at any time"): while Odelia files on an agency's site, the owner asks for the browser. She hands it over
+ *  at her next step (the worker's drive loop, worker/filer/src/run.ts controlPending), with the live view, and carries
+ *  on from the page as they leave it once they tap Hand back (resume). Nothing running: nothing to take. Already waiting
+ *  on them: the live browser is theirs already. Once submit is pressed it has gone to the agency. */
+async function takeControl(f: Filing, by: string) {
+  if (f.channel !== "portal" || !["queued", "running"].includes(f.agent_state ?? "")) return view(f);
+  if (f.submit_clicked_at) throw new HttpError("too_late", "It has already gone to the agency, so there's nothing left to do in the browser.", "已经提交给机构，浏览器中已无可操作的步骤。");
+  return view(await step(f, log("You asked for the browser. Odelia hands it to you at her next step.", "您要求接管浏览器，Odelia 会在下一步交给您。", "take_control", by),
+    { expect_agent_state: f.agent_state }));
+}
+
 async function takeOver(f: Filing, by: string) {
   return view(await step(f, log("The Placetta team took over this filing", "快哉团队已接手此申请", "take_over", by), { agent_state: "handoff", channel: "team" }));
 }
@@ -1403,8 +1415,8 @@ serve(async (req) => {
     const f = await loadFiling(ws, filingId);
     return await settled(() => teach(f, by));
   }
-  if (!["start", "resume", "signed", "kit", "kit_undo", "stop", "status", "undo", "send_now", "confirmation", "captcha_choice"].includes(action)) {
-    throw new HttpError("bad_request", "action must be start, resume, signed, kit, kit_undo, stop, undo, send_now, confirmation, captcha_choice, teach, status or worker.");
+  if (!["start", "resume", "signed", "kit", "kit_undo", "stop", "status", "undo", "send_now", "confirmation", "captcha_choice", "take_control"].includes(action)) {
+    throw new HttpError("bad_request", "action must be start, resume, signed, kit, kit_undo, stop, undo, send_now, confirmation, captcha_choice, take_control, teach, status or worker.");
   }
   // Sending, carrying on, and stopping are an owner's, as in the database (only owners approve or cancel filings);
   // any member can check on one.
@@ -1421,6 +1433,7 @@ serve(async (req) => {
     if (action === "kit_undo") return kitUndo(f, by);
     if (action === "undo") return undo(f, by);
     if (action === "send_now") return sendNow(f);
+    if (action === "take_control") return takeControl(f, by);
     if (action === "captcha_choice") {
       if (!isChoice(body.choice)) throw new HttpError("bad_request", "choice must be ask, me, team or route.");
       return captchaChoose(f, body.choice, req, by, user.id);

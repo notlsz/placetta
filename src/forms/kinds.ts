@@ -270,7 +270,7 @@ export const KIND_FACTS: KindFact[] = [
     text: B("Large and medium operators apply the Deforestation Regulation from 30 December 2026; micro and small operators from 30 June 2027 (or 30 December 2026 if the EU Timber Regulation already covered them).",
       "大中型经营者自 2026 年 12 月 30 日起适用《零毁林法规》；微型和小型经营者自 2027 年 6 月 30 日起适用（如已受《欧盟木材法规》约束，则自 2026 年 12 月 30 日起）。"),
     agency: B("European Commission (Regulation (EU) 2023/1115)", "欧盟委员会（第 2023/1115 号法规）"),
-    proof: P(EUDR, "Large & medium-sized operators and traders, 30 December 2026 Date of application for micro & small enterprises (SMEs), 30 June 2027"),
+    proof: P(EUDR, "30 June 2027 EUDR applies to micro & small operators 30 December 2026 EUDR entry into application for medium & large operators"),
   },
 
   /* ------------------------------------------------ Furniture: Great Britain (track and explain) ------------------------------------------------ */

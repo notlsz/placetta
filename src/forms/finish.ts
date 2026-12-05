@@ -697,7 +697,7 @@ const QUEBEC: OfficialForm[] = [
     agency: ["Ville de Montréal, the borough's permit counter", "蒙特利尔市所在区许可窗口"],
     how: ["After checking the zoning, the business applies to the borough for the occupancy permit for its commercial use; interior or façade work needs a renovation permit too.", "核实分区后，企业须向所在区申请商业用途占用许可；室内或外立面施工还须申请改造许可。"],
     url: MTL_OPEN,
-    proof: [MTL_OPEN, "Faites ensuite une demande de permis d’occupation pour activité commerciale ou professionnelle, aussi appelé «certificat d’occupation» ou «certificat d’autorisation d’usage».", "Then apply for the occupancy permit for a commercial or professional activity, also called a certificate of occupancy or of authorised use."] }),
+    proof: [MTL_OPEN, "Faites ensuite une demande de permis d’occupation pour activité commerciale ou professionnelle, aussi appelé « certificat d’occupation » ou « certificat d’autorisation d’usage ».", "Then apply for the occupancy permit for a commercial or professional activity, also called a certificate of occupancy or of authorised use."] }),
   N({ id: "ca-mtl-enseigne", where: "CA-MTL", level: "city", segs: STORES, needs: { signage: true }, method: "online", order: 80, cur: "CAD",
     form: "Permis d'enseigne commerciale", title: ["Sign permit (enseigne commerciale)", "商业招牌许可（enseigne commerciale）"],
     agency: ["Ville de Montréal, the borough's permit counter", "蒙特利尔市所在区许可窗口"],
