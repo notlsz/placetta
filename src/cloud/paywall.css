@@ -1,39 +1,75 @@
-/* After the email link, and the paywall (src/cloud/Paywall.tsx): the gate's own card and type, the plan under the
-   free plan preview, one button. Few lines: space separates the parts, the plan sits on the mist. */
-.gate-card.verified { gap: 12px; }
-.verified .gate-sub { margin-bottom: 8px; }
-.vf-mail { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
-.verified .sbtn.wide { width: 100%; max-width: 320px; }
-.verified .vf-out { margin-top: 4px; font-size: 13.5px; color: var(--ink3); }
+/* After the email link, and the paywall (src/cloud/Paywall.tsx). Second pass, Dec 4 (the founder: "Make it look 9.5
+   exceptional like anthropic and openai ours look shit now"), next to their screens: one column, one idea per line,
+   the address on its own line in a quiet glass pill (a long address never breaks a sentence), the button the same
+   black as the sign-in screen's, and the plan as one clear card. */
+.gate-card.verified { width: min(400px, 100%); gap: 0; }
+.vf-bot { display: grid; place-items: center; width: 104px; height: 96px; }
+@media (prefers-reduced-motion: no-preference) { .vf-bot { animation: vf-pop .5s cubic-bezier(.3, 1.4, .5, 1) both; } }
+@keyframes vf-pop { from { opacity: 0; transform: scale(.86) translateY(6px); } to { opacity: 1; transform: none; } }
+.verified h1 { margin: 14px 0 0; }
+.vf-acct { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 36px; margin: 18px 0 0; padding: 0 16px 0 13px; border: 1px solid var(--lg-edge, var(--line)); border-radius: 999px; background: var(--lg-fill-2, var(--card)); box-shadow: var(--lg-rim, none), 0 0 0 1px var(--line); font-size: 14px; font-weight: 500; color: var(--ink); }
+.vf-acct svg { flex: none; width: 15px; height: 15px; color: var(--ok, #15803d); }
+.vf-mail { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vf-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.verified .gate-sub.vf-next { margin: 16px 0 0; max-width: 36ch; line-height: 1.55; text-wrap: balance; }
+.verified .sbtn.wide.vf-go { margin: 26px 0 0; }
+.verified .vf-out { margin: 16px 0 0; font-size: 13.5px; color: var(--ink3); text-decoration-color: var(--line); }
+.verified .vf-out:hover { color: var(--ink2); }
 
-.pay { display: flex; flex-direction: column; gap: 0; margin: 40px 0 0; }
-.pay-wait { margin: 0 0 20px; padding: 12px 16px; border-radius: 14px; background: var(--sky-wash); font-size: 14px; line-height: 1.5; color: var(--blue-deep); }
-.pay h2 { margin: 0; font: 600 24px/1.2 var(--display); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
-.pay-sub { margin: 8px 0 0; max-width: 60ch; font-size: 14.5px; line-height: 1.55; color: var(--ink2); }
-.pay-plan { display: flex; flex-direction: column; margin: 20px 0 0; padding: 22px 24px 24px; border-radius: 20px; background: var(--mist); }
-.pay-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.pay-save { font-size: 13px; font-weight: 500; color: var(--blue-deep); }
-.pay-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin: 18px 0 0; color: var(--ink2); font-size: 14.5px; }
-.pay-price b { font: 600 36px/1 var(--display); letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.pay-in { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 18px 0 0; padding: 0; }
-.pay-in li { display: flex; align-items: flex-start; gap: 10px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
-.pay-in li svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--blue-deep); }
-.pay-terms { margin: 20px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--ink2); }
-.pay-plan .terms-check.pay-agree { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--card, #fff); font-size: 13.5px; line-height: 1.5; color: var(--ink); text-align: left; cursor: pointer; }
-.pay-agree input[type="checkbox"] { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--blue-deep); cursor: pointer; }
-.pay-plan .sbtn.big.pay-go { align-self: stretch; height: 50px; margin: 16px 0 0; font-size: 15.5px; }
-.pay-plan .gate-err { text-align: left; }
-.pay-fine { margin: 16px 0 0; font-size: 13px; line-height: 1.55; color: var(--ink3); }
-.pay-chain { margin: 10px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--ink2); }
-.pay-chain a { font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
-.pay-mail { color: var(--ink3); user-select: all; }
-.pay-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 32px 0 0; font-size: 13px; color: var(--ink3); }
+.pay { display: flex; flex-direction: column; margin: 56px 0 0; }
+.pay-wait { margin: 0 0 24px; padding: 12px 16px; border-radius: 14px; background: var(--sky-wash); font-size: 14px; line-height: 1.5; color: var(--blue-deep); }
+/* the section's title in the page's own hand: the serif of the plan's title above it (English; Chinese keeps the sans) */
+.pay h2 { margin: 0; font: 600 26px/1.2 var(--display); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
+html:not([lang^="zh"]) .gate.lg .pay h2 { font-family: var(--serif); font-size: 30px; font-weight: 400; letter-spacing: -.02em; }
+.pay-sub { margin: 10px 0 0; max-width: 58ch; font-size: 15px; line-height: 1.55; color: var(--ink2); text-wrap: pretty; }
+/* one card, as a plan card reads at Anthropic and OpenAI: white with a hairline, nothing inside it boxed again */
+.pay-card { display: flex; flex-direction: column; margin: 24px 0 0; padding: 26px 28px 24px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); box-shadow: 0 1px 2px rgba(15, 27, 51, .04), 0 18px 40px -28px rgba(15, 27, 51, .28); }
+.gate.lg .pay-card { border-color: var(--lg-edge); background: var(--lg-fill); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), 0 0 0 1px var(--line), 0 18px 40px -28px rgba(15, 27, 51, .28); }
+.pay-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
+.pay-name { font-size: 17px; font-weight: 600; color: var(--ink); }
+/* the plan's name in the serif, as Claude's plan cards name theirs (English; Chinese keeps the sans) */
+html:not([lang^="zh"]) .gate.lg .pay-name { font: 400 26px/1.1 var(--serif); letter-spacing: -.015em; }
+.pay-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 20px 0 0; }
+.pay-price b { font: 600 44px/1 var(--display); letter-spacing: -.035em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pay-price span { font-size: 15px; color: var(--ink2); }
+.pay-bill { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink2); }
+.pay-save { font-weight: 600; color: var(--blue-ink); white-space: nowrap; }
+.pay-plus { margin: 24px 0 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.pay-in { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 12px 0 0; padding: 0; }
+.pay-in li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.pay-in li svg { flex: none; width: 16px; height: 16px; margin-top: 2.5px; color: var(--blue-ink); }
+.pay-buy { display: flex; flex-direction: column; margin: 24px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line); }
+.pay-terms { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink2); text-wrap: pretty; }
+.pay-owner { margin-top: 24px; }
+.pay-agree { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink); text-align: left; text-wrap: pretty; cursor: pointer; }
+.pay-agree input[type="checkbox"] { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ink); cursor: pointer; }
+.pay-card .sbtn.big.pay-go { align-self: stretch; height: 52px; margin: 18px 0 0; padding: 0 20px; font-size: 16px; font-weight: 600; }
+.gate.lg .pay-card .sbtn.big.pay-go { border-radius: 999px; }
+.pay-card .gate-err { margin: 10px 0 0; text-align: left; }
+/* the lock runs in the line, so a wrapped line stays centred under the button with the lock at its start */
+.pay-safe { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink3); text-align: center; text-wrap: balance; }
+.pay-safe svg { display: inline-block; width: 13px; height: 13px; margin: 0 6px 0 0; vertical-align: -2px; }
+.pay-team { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; margin: 12px 0 0; padding: 16px 16px 16px 22px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+.gate.lg .pay-team { border-color: var(--lg-edge); background: var(--lg-fill-2); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), 0 0 0 1px var(--line); }
+.pay-team-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink2); }
+.pay-team-tx b { font-size: 15px; font-weight: 600; color: var(--ink); }
+.pay-mail { color: var(--ink); user-select: all; overflow-wrap: anywhere; }
+.pay-team .sbtn.pay-demo { flex: none; height: 40px; padding: 0 18px; font-size: 14px; text-decoration: none; }
+.pay-fine { margin: 18px 0 0; font-size: 13px; line-height: 1.55; color: var(--ink3); text-wrap: pretty; }
+.pay-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 36px 0 0; font-size: 13px; color: var(--ink3); }
 .pay-foot b { font-weight: 500; color: var(--ink2); overflow-wrap: anywhere; }
 .pay-foot .lnk { font-size: 13px; color: var(--ink2); }
 .pay-other { display: inline-flex; flex-wrap: wrap; gap: 8px 16px; }
 @media (max-width: 600px) {
-  .pay { margin-top: 32px; }
-  .pay h2 { font-size: 21px; }
-  .pay-plan { padding: 18px 16px 20px; border-radius: 18px; }
-  .pay-price b { font-size: 32px; }
+  .pay { margin-top: 44px; }
+  .pay h2 { font-size: 22px; }
+  html:not([lang^="zh"]) .gate.lg .pay h2 { font-size: 26px; }
+  .pay-card { padding: 20px 18px 18px; border-radius: 22px; }
+  .pay-price b { font-size: 40px; }
+  html:not([lang^="zh"]) .gate.lg .pay-name { font-size: 24px; }
+  .pay-team { padding: 14px 14px 14px 18px; }
+}
+/* a phone: the ten-stores row stacks, its button under the words, rather than squeezing them into three lines */
+@media (max-width: 480px) {
+  .pay-team { flex-direction: column; align-items: flex-start; padding: 16px 18px 18px; }
 }

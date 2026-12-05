@@ -7,10 +7,13 @@
 //                             filled from the business facts and the documents on file, then the owner's link to Stripe's
 //                             own page for each owner's identity and the account's terms. The bank's file otherwise.
 //   link                      owners: a fresh link to Stripe's page (each one works once and expires).
+// Airwallex (Hong Kong and its other markets): the connected account created by API with the company filled in, then
+// its hosted flow, authorized for this owner, for identity (api/v1/accounts/create, hosted_flows/create, /authorize).
 // Off until the founder switches a partner on: BANK_PARTNERS lists "stripe" (and Stripe has approved Placetta's
-// platform for Financial Accounts). Placetta never types an owner's ID number, never sees an account or card number
+// platform for Financial Accounts) or "airwallex" (with AIRWALLEX_CLIENT_ID, AIRWALLEX_API_KEY, AIRWALLEX_TEMPLATE,
+// the hosted flow template Airwallex enables, and AIRWALLEX_ENV=sandbox for its sandbox). Placetta never types an owner's ID number, never sees an account or card number
 // (the last four only), and never moves money from the account.
-import { bankRoute, companyFrom, missingFor, MISSING_LABEL, packetFor, STATUS_LABEL, STRIPE_FA_PARAMS, stripeAccountParams, stripeStatus, type BankStatus, type Company } from "../../../src/banking.ts";
+import { airwallexAccountBody, airwallexStatus, bankRoute, companyFrom, missingFor, MISSING_LABEL, packetFor, STATUS_LABEL, STRIPE_FA_PARAMS, stripeAccountParams, stripeStatus, type BankStatus, type Company } from "../../../src/banking.ts";
 import { STRIPE_VERSION } from "../_shared/issuing.ts";
 import { countryNamed } from "../../../src/geo/allCountries.ts";
 import { admin, audit, HttpError, ok, readBody, requireAccess, requireUser, serve, uuidParam } from "./shared.ts";
@@ -34,7 +37,43 @@ export async function stripe(path: string, params: Record<string, string> | null
   return data;
 }
 
-type AppRow = { id: string; workspace_id: string; provider: string; account_id: string | null; financial_account_id: string | null; status: BankStatus; last4: string | null; missing: string[] | null; updated_at: string };
+/* ------------------------------ Airwallex ------------------------------ */
+const awBase = () => env("AIRWALLEX_ENV") === "sandbox" ? "https://api.sandbox.airwallex.com" : "https://api.airwallex.com";
+let awToken: { token: string; until: number } | null = null;
+/** Airwallex's API with a short-lived token from the client id and API key (its docs: valid 30 minutes, reused). */
+export async function airwallex(path: string, body: unknown | null, o: { f?: Fetch; now?: number } = {}) {
+  const id = env("AIRWALLEX_CLIENT_ID"), key = env("AIRWALLEX_API_KEY");
+  if (!id || !key) throw new HttpError("not_configured", "Airwallex accounts need AIRWALLEX_CLIENT_ID and AIRWALLEX_API_KEY.");
+  const f = o.f ?? fetch, now = o.now ?? Date.now();
+  if (!awToken || awToken.until < now + 60_000) {
+    const r = await f(`${awBase()}/api/v1/authentication/login`, { method: "POST", headers: { "x-client-id": id, "x-api-key": key, "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.token) { console.error("airwallex login", r.status); throw new HttpError("upstream_error", "Airwallex refused the sign-in."); }
+    awToken = { token: j.token, until: Date.parse(j.expires_at ?? "") || now + 25 * 60_000 };
+  }
+  const res = await f(`${awBase()}${path}`, { method: body === null ? "GET" : "POST", signal: AbortSignal.timeout(20000),
+    headers: { Authorization: `Bearer ${awToken.token}`, "Content-Type": "application/json" }, ...(body === null ? {} : { body: JSON.stringify(body) }) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { console.error("airwallex", path.split("/").slice(0, 4).join("/"), res.status, data?.code ?? ""); throw new HttpError("upstream_error", "Airwallex refused it."); }
+  return data;
+}
+export const resetAirwallexToken = () => { awToken = null; };
+
+/** The owner's link into Airwallex's hosted flow: one instance per application, authorized now (the URL is short-lived). */
+async function airwallexLink(r: { id: string; account_id: string | null; hosted_flow_id?: string | null }, user: string, f?: Fetch): Promise<string> {
+  let flow = r.hosted_flow_id;
+  if (!flow) {
+    const tpl = env("AIRWALLEX_TEMPLATE");
+    if (!tpl) throw new HttpError("not_configured", "Airwallex's hosted flow needs AIRWALLEX_TEMPLATE.");
+    const made = await airwallex("/api/v1/hosted_flows/create", { account_id: r.account_id, template: tpl, return_url: `${appUrl()}/?bank=done`, error_url: `${appUrl()}/?bank=error`, metadata: {} }, { f });
+    flow = made.id as string;
+    await admin.from("bank_applications").update({ hosted_flow_id: flow }).eq("id", r.id);
+  }
+  const auth = await airwallex(`/api/v1/hosted_flows/${encodeURIComponent(flow!)}/authorize`, { identity: user }, { f });
+  return auth.url as string;
+}
+
+type AppRow = { id: string; workspace_id: string; provider: string; account_id: string | null; hosted_flow_id?: string | null; financial_account_id: string | null; status: BankStatus; last4: string | null; missing: string[] | null; updated_at: string };
 
 /** The company as Placetta holds it for this workspace: its facts, its place and the kinds of documents on file. */
 async function companyOf(ws: string): Promise<Company> {
@@ -59,7 +98,17 @@ async function linkFor(account: string, f?: Fetch): Promise<string> {
 
 /** Where a Stripe application stands, from Stripe; the financial account opened once the company is active. */
 export async function refresh(r: AppRow, f?: Fetch): Promise<AppRow> {
-  if (r.provider !== "stripe" || !r.account_id || r.status === "open" || r.status === "refused") return r;
+  if (!r.account_id || r.status === "open" || r.status === "refused") return r;
+  if (r.provider === "airwallex") {
+    const a = await airwallex(`/api/v1/accounts/${encodeURIComponent(r.account_id)}`, null, { f }).catch(() => null);
+    if (!a) return r;
+    const status = airwallexStatus(a.status);
+    const { data } = await admin.from("bank_applications").update({ status, updated_at: new Date().toISOString() }).eq("id", r.id).select("*").single();
+    if (status === "open") await admin.from("updates").upsert({ workspace_id: r.workspace_id, kind: "done", dedupe: `bank-open:${r.id}`,
+      title: { en: "Your business account is open", zh: "您的企业账户已开通" }, body: { en: "Its account details are in Airwallex.", zh: "账户信息在 Airwallex 中。" } }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
+    return (data ?? { ...r, status }) as AppRow;
+  }
+  if (r.provider !== "stripe") return r;
   const cap = await stripe(`accounts/${encodeURIComponent(r.account_id)}/capabilities/treasury`, null, { f }).catch(() => null);
   let fa = r.financial_account_id ? await stripe(`treasury/financial_accounts/${encodeURIComponent(r.financial_account_id)}`, null, { on: r.account_id, f }).catch(() => null) : null;
   if (cap?.status === "active" && !fa) {
@@ -97,8 +146,8 @@ export async function handle(req: Request, f?: Fetch): Promise<Response> {
       last4: row?.last4 ?? null, missing: missing.map((m) => MISSING_LABEL[m]), packet: packetFor(company), partnerDue: row?.missing ?? [] });
   }
   if (action === "link") {
-    if (!row?.account_id || row.provider !== "stripe") throw new HttpError("bad_request", "There's no application with a partner yet.");
-    return ok({ url: await linkFor(row.account_id, f) });
+    if (!row?.account_id || row.provider === "packet") throw new HttpError("bad_request", "There's no application with a partner yet.");
+    return ok({ url: row.provider === "airwallex" ? await airwallexLink(row, user.id, f) : await linkFor(row.account_id, f) });
   }
   if (action !== "apply") throw new HttpError("bad_request", "Use get, apply or link.");
   if (body.approved !== true) throw new HttpError("bad_request", "An owner approves opening the account first.");
@@ -107,6 +156,18 @@ export async function handle(req: Request, f?: Fetch): Promise<Response> {
   if (provider === "packet") {
     await admin.from("bank_applications").upsert({ workspace_id: ws, provider, status: "packet", created_by: user.id, updated_at: new Date().toISOString() }, { onConflict: "workspace_id" });
     return ok({ provider, status: "packet", packet: packetFor(company) });
+  }
+  if (provider === "airwallex") {
+    // the owner agreed to Airwallex's terms and data use in the app when they approved (terms_agreed), logged with the time
+    if (body.terms_agreed !== true) throw new HttpError("bad_request", "The owner agrees to Airwallex's terms first.");
+    if (!row?.account_id) {
+      const acct = await airwallex("/api/v1/accounts/create", airwallexAccountBody(company, { email: user.email ?? "", workspace: ws }), { f });
+      const { data } = await admin.from("bank_applications").upsert({ workspace_id: ws, provider, account_id: acct.id, status: "identity", created_by: user.id, terms_agreed_at: new Date().toISOString(), updated_at: new Date().toISOString() }, { onConflict: "workspace_id" }).select("*").single();
+      row = data as AppRow;
+      await audit({ workspace_id: ws, actor: "agent", actor_id: null, action: { en: "Applied for the business account", zh: "已申请企业账户" }, object: { en: company.name, zh: company.name },
+        detail: { en: "With Airwallex, from the formation papers on file; the owner agreed to Airwallex's terms", zh: "通过 Airwallex，依据存档的设立文件；所有人已同意 Airwallex 条款" } });
+    }
+    return ok({ provider, status: row!.status, url: await airwallexLink(row!, user.id, f) });
   }
   // Stripe: one connected account per workspace (the idempotency key and the row's unique workspace keep it to one)
   if (!row?.account_id) {

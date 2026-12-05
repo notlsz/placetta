@@ -83,7 +83,7 @@ function fromFiling(f: Filing, app: Application): Run {
       case "check": events.push({ kind: "check", at, text }); break;
       case "visit": case "queued": events.push({ kind: "open", at, text }); break;
       case "need_person": case "needs_you": case "wet_signature": events.push({ kind: "needs", at, text }); break;
-      case "handoff": case "take_over": case "review_wait": case "you_sent": events.push({ kind: "team", at, text }); break;
+      case "handoff": case "take_over": case "review_wait": case "you_sent": case "white_glove": case "as_agent": events.push({ kind: "team", at, text }); break;
       // a visible CAPTCHA with the Placetta team (worker/filer/src/run.ts staffFirst): solved for the owner, or given to them
       case "team_check": events.push({ kind: e.ref === "to_owner" ? "needs" : "team", at, text }); break;
       case "stopped": case "undone": events.push({ kind: "stopped", at, text }); break;

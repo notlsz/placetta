@@ -264,6 +264,12 @@ export function GateBot({ busy }: { busy?: boolean }) {
   return <AgentBot size={84} busy={busy} />;
 }
 
+/** Odelia pleased, eyes closed in a smile, as she is when a step is done: the screen right after the email link
+ *  (src/cloud/Paywall.tsx Verified). The still, on every device, so the face reads the moment the screen opens. */
+export function DoneBot({ size }: { size: number }) {
+  return <Still size={size} name="done" label="Odelia" />;
+}
+
 /**
  * Odelia at work: the cloud dressed for the step it is on (headphones to listen, glasses to search, a beret to write,
  * eyes closed to think), with her eyes on the work beside her. There is no badge or orb beside her: the step reads on

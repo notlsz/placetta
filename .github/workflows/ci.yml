@@ -132,6 +132,11 @@ jobs:
       # the page, no vh height, safe areas, the home screen) and every text link taking a 44px tap (scripts/touch-test.mjs)
       - name: A thumb on a phone
         run: npm run test:touch
+      # invite links in a real browser that isn't signed in: each shape of link signs the right person in, a used one
+      # lands on sign-in and says so, a lapsed invite says so after the screen that names who signed in. It builds and
+      # serves the app itself, with the filer's Playwright (scripts/invite-link-check.mjs; docs/LESSONS.md, Dec 4)
+      - name: Invite links in a real browser
+        run: npm run test:invite
   functions:
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     steps:

@@ -61,13 +61,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
+- The new sign-in emails (scripts/auth-emails.mjs, 2026-12-04) aren't live: the deploy's Supabase access token can't
+  read or change the sign-in settings (Supabase answers 403, `auth_config_read`). Give the repository secret
+  `SUPABASE_ACCESS_TOKEN` a token with Auth config access and the next deploy applies them; or paste the twelve files
+  `node scripts/auth-emails.mjs --export <dir>` writes into Authentication, Emails in the Supabase dashboard.
 - Stripe, before the first license is sold: there is no active live price with lookup key
   `placetta_license_on_approval` ($149.00, one time, USD). Until it exists a new license is quoted by the team and
   nothing is charged (`src/pricing.ts` `SIMPLE_PRICE_ENV`; the billing health check has logged it daily). The store
   plan ($1,788 a year, $179 a month), the $999 complex license, the $99 renewal and the $49 pack all exist and match.
 - Stripe, the name on a customer's card statement is "JIMMY L" and the account's business name is "Faramir"
-  (faramir.xyz). A customer who sees that next to $1,788 may dispute it. Set the statement descriptor and public
-  business name to Placetta in the Stripe dashboard.
+  (faramir.xyz). Stripe's checkout page shows that name too (the store plan session of Dec 3 carried display name
+  "Faramir"), so since the paywall (Dec 5) every customer sees Faramir at the moment they pay $1,788, and may dispute
+  it after. Set the public business name, website and statement descriptor to Placetta in the Stripe dashboard. The
+  live webhook is set up (enabled, pointing at stripe-webhook, with checkout, subscription, invoice and refund events)
+  but has not handled a payment yet.
 - Nothing has been filed or paid in production yet: no filing, no worker run and no Stripe event on record. One real
   store plan checkout, refunded after, proves the webhook; docs/FIRST-REAL-FILING.md proves the worker.
 - Online filing: 34 of the 88 licences in the ten plans go through agency portals. The worker is written and passes
@@ -77,6 +84,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and confirm the Form 205 and Form 503 screens still match the worker's steps.
 
 ## Log
+
+- 2026-12-04, later (founder, on the sign-up screens: "score all these out of 10 / Make it look 9.5 exceptional like
+  anthropic and openai ours look shit now"): scored again side by side with Claude's pricing page (the first scores,
+  9.5 and 9, were from memory, and the screenshots lacked the site's fonts: docs/LESSONS.md). The six sign-in emails,
+  the screen after the link and the paywall redrawn (docs/COMPARE-ALL.md, sign-up); the fit check now refuses to run
+  without /fonts/ beside the build. Checked: Go renders all twelve email settings, `node scripts/fit-check.mjs --signin
+  --align` 0 offenders on the welcome and the paywall at 375, 768, 1280 and 1440, `test:bot`, `test:crash`,
+  `test:edges`, `test:lessons`. The emails still wait on the deploy token (Waiting on the founder).
 
 - 2026-12-04 (founder: "make finding customers 9.5 / also add in the paywall now ... we only offer our service to paid
   customers ... create a exceptional confirmation email ... image 2-3 after verification"):
@@ -91,10 +106,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and one button to Stripe; Odelia, filings and the team's work are refused by the database without it (migration
   20261204150000_paid_only). Workspaces from before keep their allowance until 2026-12-19, and the app says so.
   Checked by `npm run test:leads`, `test:agent`, `test:extreme`, `test:redteam` (L1 to L4), `test:e2e` (seed: the
-  paywall, a comp, a workspace from before), Go's own template engines on every email (nil, empty, English, Chinese and
-  odd metadata), and `node scripts/fit-check.mjs --signin --align` through the welcome and the paywall at 375, 768 and
-  1280. Limits: institutional emails only was not done (free addresses are how many owners sign up; the paywall does the
-  filtering); the emails' logo shows once the site deploys.
+  paywall, a comp, a workspace from before), supabase/tests/paid_only.sql, Go's own template engines on every email
+  (nil, empty, English, Chinese and odd metadata), `node scripts/fit-check.mjs --signin --align` through the welcome and
+  the paywall at 375, 768 and 1280, and the production probe's `find-customers` on the live model (6 of 6, $0.25; its
+  first run found leads dropped on load, docs/LESSONS.md, fixed and run again). Live: the paywall (migration applied Dec
+  5 00:16 UTC; the four workspaces from before are inside their notice), the screens, the server code. Limits:
+  institutional emails only was not done (free addresses are how many owners sign up; the paywall does the filtering);
+  the new emails wait on the deploy token's access (Waiting on the founder).
 - 2026-12-04 (founder: incorporation in every state and company type, government documents from the inbox, business
   checking accounts): the inbox sweep (`integrations/inbox_docs.ts`: government senders signed by their own domain,
   documents only, two years back, deduplicated), every other kind of company in 30 states with 67 quoted fees
@@ -342,3 +360,28 @@ Open:
   countries only, so 65 travel countries couldn't be picked; "I'm a X citizen. ...?" and "我是X公民" weren't
   understood for most countries; "Georgia" alone; a passport pick on Home; six CAPTCHAs on record; Trinidad and Tobago's
   new host; Antigua's forward to a non-government host. Not reached: pages past each portal's start page.
+- 2026-12-04, evening (incorporation, founder: "Keep going do all"): Missouri's formation portal (bsd.sos.mo.gov) has a
+  playbook from the Secretary of State's own step-by-step PDFs (Registering a LLC, Registering a For Profit, Creating an
+  Account), quoted step by step, unverified until its first supervised run; its dry run reaches the order summary with
+  the fee handed to the person and one send. The dry run's scripted model now follows the guide's own open-link for the
+  page it is on ("Create LLC" was read as a back button). Wyoming's and Pennsylvania's published instructions don't show
+  the screens, so they stay teach-first. The 14 states whose pages refuse this reader still need a browser.
+- 2026-12-04, evening (incorporation, continued without a browser): Texas's nonprofit, professional corporation,
+  professional LLC, limited partnership and LLP, each from its own form-instructions page (fee sentence, SOSPortal and
+  P.O. Box 13697), and Michigan's nonprofit, limited partnership, professional LLC and professional corporation from
+  LARA's fee schedule (each marked "Yes" for online filing); North Dakota's nonprofit, limited partnership, LLP and
+  professional corporation from the Secretary of State's structure pages (FirstStop), and Arizona's nonprofit from the
+  Corporation Commission's fee schedule; South Carolina's nonprofit, limited partnership and LLP from the state code
+  (Title 33). 98 kind rows in 37 states; 156 of 199 formation rows have a destination. Michigan's LLP is paper only ("800 Application to Register LLP $100 No") and has no mailing address
+  quoted yet, so it isn't added. SOSPortal and MiBusiness are teach-first until a supervised run.
+- 2026-12-04, night (founder: "For states that block automated readings you transfer to a placetta staff member for
+  white glove service same with countries"): a filing with no checked destination now goes, once approved, to a named
+  Placetta specialist on the team's queue instead of back to the owner (file function `toWhiteGlove`); the approval card,
+  the plan card, the first run and Odelia say "A Placetta specialist files it for you". 802 forms take that route: the
+  43 formation rows in the 14 states whose pages refuse automated reads, and every form abroad without a route of its own.
+  The owner's own forms (TEAM_ONLY), visas, fees and the owner's own signatures stay theirs. America.gov: its answer site
+  isn't in any search index and refuses automated readers, so it stays a by-hand source.
+- 2026-12-05 (founder: "make it 9.5 all around"): each white-glove handoff now carries when a specialist starts (one
+  business day, New York time); the owner's message names it, and the queue's Team tasks show "White glove, start by …"
+  or "late since …" (walked in staff-ops at 1280, 768 and 375, English and Chinese). The built-in browser read of the 14
+  blocked states' pages was refused as unauthorized access, so they stay white glove rather than routed.

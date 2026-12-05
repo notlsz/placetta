@@ -22,7 +22,15 @@ const SHARED_SIGN_IN = new Set(["www.tax.service.gov.uk"]);
 // Formation and Registration services on njportal.com (commit 550ac4e19, 2026-10-27). Remove a host once it has a playbook.
 // California ABC's online application (services.abc.ca.gov, 2026-10-28): the original license and the four pages its
 // instructions have uploaded inside it, filed once as the business's consultant; no recorded steps yet.
-const TEACH_FIRST = new Set(["www.njportal.com", "services.abc.ca.gov"]);
+// state formation systems whose destination was added from the state's own page (2026-12-04, supabase/functions/file/
+// dest/formation.ts) and whose published step-by-step guide isn't written into a playbook yet: the first filing on each is
+// watched and recorded (teach mode), then reviewed into its playbook. Drop a host from here when its playbook lands.
+const FORMATION_TEACH_FIRST = ["efile.sunbiz.org", "file.dos.pa.gov", "egov.maryland.gov", "hbe.ehawaii.gov", "www.coloradosos.gov", "corponline.dlcp.dc.gov",
+  "www.sosnc.gov", "sos-corpfilings.ark.org", "business.ct.gov", "sosbiz.idaho.gov", "geauxbiz.sos.la.gov", "biz.sosmt.gov", "www.nebraska.gov",
+  "business.sos.ok.gov", "business.sos.ri.gov", "tncab.tnsos.gov", "bizfilings.vermont.gov", "wyobiz.wyo.gov",
+  "webservices.sos.state.tx.us", "mibusinessregistry.lara.state.mi.us", "firststop.sos.nd.gov",
+  "arizonabusinesscenter.azcc.gov", "businessfilings.sc.gov"];
+const TEACH_FIRST = new Set(["www.njportal.com", "services.abc.ca.gov", ...FORMATION_TEACH_FIRST]);
 
 test("every portal three or more forms use has a playbook, and the state formation portals with written guides too", () => {
   assert.equal(US_PLAYBOOKS.length, 15);

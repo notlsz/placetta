@@ -31,9 +31,20 @@ if (unknown.length) { console.log(`FAIL not scripts in package.json, though CI n
 // scripts/test-db-local.sh, which skips itself where it isn't (Dec 4: two database tests broke and nothing local ran them)
 const DB = "db:migrations-and-tests";
 if (!skip.has(DB) && (!only.size || only.has(DB))) tests.push(DB);
+// CI's checks that aren't `npm run test:*` steps (Dec 4: the Types step, `tsc -b`, failed on a component a narrower local
+// tsc didn't cover; and the generated files' --check steps failed twice): each runs as CI runs it
+const CMD = {
+  "types (tsc -b)": ["npx", ["tsc", "-b"]],
+  "filing coverage --check": ["node", ["scripts/filing-coverage.mjs", "--check"]],
+  "lines --check": ["python3", ["scripts/build-lines.py", "--check"]],
+  "plain words": ["node", ["scripts/plain-words.mjs"]],
+};
+for (const k of Object.keys(CMD)) if (!skip.has(k) && !only.size) tests.unshift(k);
 const run = t => new Promise(res => {
   const t0 = Date.now();
-  const p = t === DB ? spawn("bash", ["scripts/test-db-local.sh"], { stdio: ["ignore", "pipe", "pipe"] }) : spawn("npm", ["run", "-s", t], { stdio: ["ignore", "pipe", "pipe"] });
+  const p = t === DB ? spawn("bash", ["scripts/test-db-local.sh"], { stdio: ["ignore", "pipe", "pipe"] })
+    : CMD[t] ? spawn(CMD[t][0], CMD[t][1], { stdio: ["ignore", "pipe", "pipe"] })
+    : spawn("npm", ["run", "-s", t], { stdio: ["ignore", "pipe", "pipe"] });
   let out = "";
   p.stdout.on("data", d => { out += d; }); p.stderr.on("data", d => { out += d; });
   p.on("close", code => { console.log(`${code === 0 ? "ok  " : "FAIL"} ${t} (${Math.round((Date.now() - t0) / 1000)}s)`); res({ t, code, out }); });
@@ -45,6 +56,9 @@ if (tests.some(t => ["test:seo", "test:leak"].includes(t))) {
     const code = await new Promise(res => spawn("npm", ["run", "-s", step], { stdio: "ignore" }).on("close", res));
     if (code !== 0) { console.log(`FAIL ${step}, which the site's tests need`); process.exit(1); }
   }
+  // CI's "Generated site files": a guide page that changed has its date recorded (npm run guides, then commit it)
+  const dated = await new Promise(res => spawn("git", ["diff", "--quiet", "scripts/guides-dates.json"], { stdio: "ignore" }).on("close", res));
+  if (dated !== 0) { console.log("FAIL scripts/guides-dates.json changed: run npm run guides and commit it"); process.exit(1); }
 }
 
 const failed = [];
