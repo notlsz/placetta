@@ -51,6 +51,15 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 - 2026-12-03: revenue build-out (REVENUE.md 5.1). Money licences sourced: money transmitter (49 states plus DC), California priority general liquor ($19,840 application fee, 2026), Florida quota liquor (resale about $195k to $630k), New York SLA (up to 36 weeks). Visas: the employer or worker files and Odelia prepares; only representing someone else is reserved to attorneys (8 CFR 292.1), corrected the same day. Prices to test, not findings.
 - 2026-12-03: trademark (37 CFR 2.11: a business domiciled abroad must have a US-licensed attorney; USD 350 a class online) and company formation (SBA: with a state; Delaware needs a registered agent) added to the licence library. Other states' forms, fees and times are not verified.
+- 2026-11-09: weekly growth run (growth/2026-11-09, PR #33). Four US answers: TTB alcohol dealer registration for
+  restaurants (https://www.ttb.gov/index.php/nrc/retail-beverage-alcohol-dealers), Prop 65's 10-employee line with
+  part-timers counted (https://www.p65warnings.ca.gov/businesses/frequently-asked-questions-businesses), New York workers'
+  comp from the first employee (https://www.wcb.ny.gov/content/main/Employers/ask-advocate-business.jsp), and when an NYC
+  store needs an amended Certificate of Occupancy (DOB's CO guide). Cities: Kansas City, MO (Two Hands Hospitality, Flower
+  Child; Missouri names only, since Kansas City, KS is its own city) and Indianapolis (Birdcall's five-unit deal, Hawaiian
+  Bros), both `guide: false`. Learned: California ABC's own pages disagree on the wait (FAQ 55 to 65 days; application
+  page 45 to 50, about 90 for an original). The founder chose to quote both (2026-12-05): the ca-abc entry and the
+  answer how-long-does-a-california-liquor-license-take give each figure with its page.
 - 2026-11-16: weekly growth run (growth/2026-11-16). Five answers: NY LLC publication, out-of-state LLC doing business in
   California (FTB 2025 thresholds $757,070 sales, $75,707 property or payroll: https://www.ftb.ca.gov/file/business/doing-business-in-california.html),
   Houston Food Dealer permit, Texas TWC registration, NYC business sign permit (Local Law 15 of 2026 relief). Cities: Pittsburgh
