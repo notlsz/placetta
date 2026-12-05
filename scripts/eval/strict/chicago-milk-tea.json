@@ -90,9 +90,9 @@
       "required": true,
       "verified": true,
       "fee": null,
-      "source": "https://www.chicago.gov/city/en/depts/bacp/supp_info/retailfoodestablishment0.html",
-      "quote": "A Retail Food Establishment license can only be issued at a properly zoned, non-residential location.",
-      "read": "2026-10-21",
+      "source": "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/restaurantscafesgrocerystoresandmarkets.html",
+      "quote": "A City of Chicago Retail Food Establishment license is required any time food is prepared, served, stored, sold, or distributed",
+      "read": "2026-12-05",
       "match": "\\bchi-license\\b|retail food establishment license",
       "agencyMatch": "business affairs|city of chicago"
     },
