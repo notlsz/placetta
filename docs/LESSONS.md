@@ -2463,6 +2463,23 @@ the 30-day window, and "each place says the one thing that needs the owner there
 - `npm run test:agent` passes in UTC, New York and Shanghai.
 
 
+## 2026-12-04: new company-kind rows changed guide pages, and guides-dates.json wasn't regenerated
+
+**What happened.** Texas's, Michigan's, North Dakota's, Arizona's and South Carolina's company-kind rows
+(`src/forms/entityKinds.ts`) are forms, and every form has a guide page. The pushes ran the kind, filer and function
+tests but not `npm run guides`, so CI's "Generated site files" step failed on `scripts/guides-dates.json` (ce83932e6).
+
+**Why.** The rows were treated as data for plans only; anything in the form library is also a published page.
+
+**Rules.**
+- Any change to the form library (a row in `src/forms/`, a kind row, a fee or a quote) is a guide change: run
+  `npm run guides` and commit `scripts/guides-dates.json` (and the sitemaps it rewrites) in the same commit.
+- It is a filing-coverage change too: run `node scripts/filing-coverage.mjs` and commit `docs/FILING_COVERAGE.md` and
+  `src/forms/filing{Routes,Steps,Sign}.json`. (The second push failed on that, at 7c14025e1.)
+- And an SEO change: `npm run seo` rewrites the form count in llms.txt and the about pages (the third push failed on
+  that, at c91ac3177). Before pushing a form-library change, run CI's whole app job locally (`npm run test:ci-local`)
+  rather than its steps one failure at a time.
+
 ## 2026-12-04: sign-up screens scored 9.5 that the founder saw as poor, from screenshots without the site's fonts
 
 **What happened.** The new confirmation email, the screen after the email link and the paywall were scored 9.5, 9.5

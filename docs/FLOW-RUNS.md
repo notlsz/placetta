@@ -366,3 +366,11 @@ Open:
   the fee handed to the person and one send. The dry run's scripted model now follows the guide's own open-link for the
   page it is on ("Create LLC" was read as a back button). Wyoming's and Pennsylvania's published instructions don't show
   the screens, so they stay teach-first. The 14 states whose pages refuse this reader still need a browser.
+- 2026-12-04, evening (incorporation, continued without a browser): Texas's nonprofit, professional corporation,
+  professional LLC, limited partnership and LLP, each from its own form-instructions page (fee sentence, SOSPortal and
+  P.O. Box 13697), and Michigan's nonprofit, limited partnership, professional LLC and professional corporation from
+  LARA's fee schedule (each marked "Yes" for online filing); North Dakota's nonprofit, limited partnership, LLP and
+  professional corporation from the Secretary of State's structure pages (FirstStop), and Arizona's nonprofit from the
+  Corporation Commission's fee schedule; South Carolina's nonprofit, limited partnership and LLP from the state code
+  (Title 33). 98 kind rows in 37 states; 156 of 199 formation rows have a destination. Michigan's LLP is paper only ("800 Application to Register LLP $100 No") and has no mailing address
+  quoted yet, so it isn't added. SOSPortal and MiBusiness are teach-first until a supervised run.

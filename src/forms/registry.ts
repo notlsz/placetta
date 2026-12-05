@@ -552,8 +552,11 @@ export const FORMS: OfficialForm[] = [
     // process). The notice is posted at the premises for 30 days.
     how: B("A restaurant serving beer and wine applies for a Type 41 (on-sale beer and wine, eating place); spirits take a Type 47, whose number is capped by county population, so many are bought from an existing holder by transfer. The notice of application is posted at the premises for 30 days.", "供应啤酒和葡萄酒的餐厅申请 41 类执照（堂饮啤酒和葡萄酒，餐饮场所）；含烈酒须申请 47 类，其数量按县人口设上限，因此多数须向现有持照人受让。申请公告须在场所张贴 30 天。"),
     url: "https://www.abc.ca.gov", info: "https://www.abc.ca.gov/licensing/frequently-asked-questions",
-    fee: null, feeNote: B("Set by ABC for the license type and county.", "按执照类型和所在县由酒类管理局核定。"), takes: B("ABC's investigation takes about 55 to 65 days, and the license can't issue in under 30; San Francisco's guide plans 3 to 6 months for the whole process.", "酒类管理局的调查约需 55 至 65 天，且不少于 30 天不得发证；旧金山指南建议整个流程预留 3 至 6 个月。"), takesDays: 65,
-    takesSource: "https://www.abc.ca.gov/licensing/frequently-asked-questions (2026-10-18)", checked: "page", fields: [],
+    fee: null, feeNote: B("Set by ABC for the license type and county.", "按执照类型和所在县由酒类管理局核定。"), // ABC's own pages give two figures (read 2026-11-09, growth PR #33; the founder chose to quote both): the FAQ says
+    // 55 to 65 days for the investigation; the License Application Requirements page says most investigations take 45 to
+    // 50 days and an original license averages about 90 days. takesDays stays on the FAQ's figure. The second page:
+    // https://www.abc.ca.gov/licensing/apply-for-a-new-license/license-application-requirements/
+    takes: B("ABC's FAQ puts the investigation at about 55 to 65 days, and the license can't issue in under 30; its application requirements page says most investigations take 45 to 50 days and an original license averages about 90 days. San Francisco's guide plans 3 to 6 months for the whole process.", "酒类管理局常见问题称调查约需 55 至 65 天，且不少于 30 天不得发证；其申请要求页面称多数调查需 45 至 50 天，新执照平均约 90 天。旧金山指南建议整个流程预留 3 至 6 个月。"), takesDays: 65,    takesSource: "https://www.abc.ca.gov/licensing/frequently-asked-questions (2026-10-18)", checked: "page", fields: [],
     proof: { quote: "Most investigations take approximately 55-65 days, and by law the license cannot be issued for a minimum of 30 days.", checked: "2026-10-18", read: "https://www.abc.ca.gov/licensing/frequently-asked-questions" },
     plain: B("The state license to sell or serve alcohol. It takes months, so it's filed early.", "州政府发放的酒类销售或供应执照。办理需要数月，要尽早申请。"),
   },
