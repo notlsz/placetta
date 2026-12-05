@@ -223,9 +223,41 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
     case "access_status": return json({ open: earlyOpen(c.sub), waitlisted: t("waitlist").some(w => w.user_id === c.sub && !w.let_in_at) });
     case "redeem_access_code": {
       const code = String(body.p_code ?? "").replace(/\s+/g, "").toUpperCase();
-      if (code !== "PREVIEW-CODE") return json({ ok: false, reason: "invalid" });
-      if (!t("access_grants").some(g => g.user_id === c.sub)) t("access_grants").push({ user_id: c.sub, code, at: now() });
+      const made = t("access_codes").find(k => k.code === code && Number(k.uses) < Number(k.max_uses));
+      if (code !== "PREVIEW-CODE" && !made) return json({ ok: false, reason: "invalid" });
+      if (!t("access_grants").some(g => g.user_id === c.sub)) { t("access_grants").push({ user_id: c.sub, code, at: now() }); if (made) made.uses = Number(made.uses) + 1; }
       save(); return json({ ok: true });
+    }
+    // Ops (migration 20261205060000): staff only, as the database
+    case "early_access_admin": {
+      if (!isStaff(c)) return pgErr("Staff only.", "42501", 403);
+      const waiting = t("waitlist").filter(w => !w.let_in_at).sort((x, y) => String(x.at).localeCompare(String(y.at)));
+      const changes = t("early_access_changes");
+      return json({ on: earlyOn(), waiting: waiting.slice(0, 200).map(w => ({ email: w.email, note: w.note, lang: w.lang, at: w.at })), waiting_count: waiting.length,
+        let_in: t("waitlist").filter(w => !!w.let_in_at).length, codes: t("access_codes").length, uses_left: t("access_codes").reduce((n, k) => n + Number(k.max_uses) - Number(k.uses), 0),
+        redeemed: t("access_grants").length, changed: changes.length ? { on: changes[changes.length - 1].turned_on, at: changes[changes.length - 1].at } : null });
+    }
+    case "set_early_access": {
+      if (!isStaff(c)) return pgErr("Staff only.", "42501", 403);
+      const on = body.p_on === true;
+      try { localStorage.setItem("placetta-preview-early-access", on ? "1" : "0"); } catch { /* the preview keeps it in this browser only */ }
+      t("early_access_changes").push({ turned_on: on, by: c.sub, at: now() });
+      save(); return json(on);
+    }
+    case "make_access_codes": {
+      if (!isStaff(c)) return pgErr("Staff only.", "42501", 403);
+      const n = Number(body.n);
+      if (!(n >= 1 && n <= 500)) return pgErr("Make between 1 and 500 codes at a time.");
+      const part = () => Math.random().toString(16).slice(2, 6).toUpperCase().padEnd(4, "0");
+      const out: string[] = [];
+      for (let i = 0; i < n; i++) { const code = `PLC-${part()}-${part()}`; t("access_codes").push({ code, max_uses: Math.max(1, Number(body.p_max_uses) || 1), uses: 0, note: body.p_note ?? null, created_by: c.sub, created_at: now() }); out.push(code); }
+      save(); return json(out);
+    }
+    case "let_in": {
+      if (!isStaff(c)) return pgErr("Staff only.", "42501", 403);
+      const w = t("waitlist").find(x => x.email === String(body.p_email ?? "").trim().toLowerCase() && !x.let_in_at);
+      if (w) w.let_in_at = now();
+      save(); return json(!!w);
     }
     case "join_waitlist": {
       if (!t("waitlist").some(w => w.user_id === c.sub)) t("waitlist").push({ user_id: c.sub, email: userOf(c.sub).email, note: String(body.p_note ?? "").slice(0, 500) || null, lang: body.p_lang === "zh" ? "zh" : "en", at: now(), let_in_at: null });

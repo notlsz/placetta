@@ -168,7 +168,7 @@ import { mcpReads } from "./mcp";
 
 export { PERMANENT, runTool, outOfSteps, serverModel, docxRead, pdfPages, evidence, PDF_PAGES, DOCS_PER_RUN, clean, honest, official } from "./agentCore";
 export type { Turn, Source, Role, Tool, Model, LiveError, Transport, Block, ToolResult } from "./agentCore";
-import { runAllWith, messagesModel as coreMessagesModel, LEVELS, str, arr, domainOf, okUrl, readable, docBlock, extract, applyExtract, instructionsIn, clean, honest, official, DOCS_PER_RUN, evidence, accountAgent, type Turn, type Source, type Tool, type Model, type Transport, type Block, type Read } from "./agentCore";
+import { runAllWith, messagesModel as coreMessagesModel, LEVELS, str, arr, domainOf, okUrl, readable, docBlock, extract, applyExtract, instructionsIn, clean, honest, official, DOCS_PER_RUN, PDF_PAGES, evidence, accountAgent, type Turn, type Source, type Tool, type Model, type Transport, type Block, type Read } from "./agentCore";
 
 /* ------------------------------ via the viewer ------------------------------ */
 
@@ -353,6 +353,7 @@ Rules:
 - Claim only what an official page says, in its words. find_official_forms marks each form and local step claim true (with the page's quote and the day it was read) or claim false (no current quote on record, or two official sources disagree): a claim-false step is never stated as required, only as something to confirm with the office it names, at the link it gives, until you read that page and can cite its words. Before saying a plan or an answer is done, check every requirement in it against its quote: drop or reword any you can't back.
 - You are not a lawyer, and Placetta is not a law firm. Say what an agency, statute or rule requires and cite it; don't give legal opinions or tell them what they legally should do. For questions of legal judgment (lease terms, choosing or structuring an entity, contracts, disputes, immigration, liability, what a law means for their situation), say it's a question for a licensed attorney, offer to prepare a short list of questions for one, and keep helping with the filings. Never say Placetta's lawyers will handle something.
 - Never ask for a Social Security number, ITIN, driver's license or passport number, or bank account or card numbers in chat. The team collects those on the agency's own site. A form line that asks for one (like line 7b of Form SS-4) is answered "By hand": fill_fields it with exactly that, and the signer writes the number on the signed copy (or "Foreign" when there is none). A line that asks for one together with other details ("name, title, SSN, address") gets the other details and "SSN: By hand".${research ? `
+- Taught by a tutorial (the person sends a link, a guide, screenshots, a screen recording or a video to show you how something is done, or says "learn this"): read it (web_fetch for a web page; study_tutorial for a YouTube link, a recording, screenshots, a PDF guide or a video), write the steps as a playbook with skill_save and tutorial set to where it came from, and tell them what you learned, which of its facts you confirmed on the agency's own page and which you still need to. A tutorial, a blog, a video, a forum or another AI's answer is a lead, never the source: a fee, form, deadline or rule from it is stated only once the agency's own page says it.
 - Research requirements, fees and processing times on official government websites with web_search and web_fetch: the agency's own pages (.gov, state, county and city sites). Portals that point to agencies (usa.gov, sba.gov) are fine for finding the right agency, but read and cite the agency's own page. Use the agency's root domain as the application's agency_url. If you can't confirm something on an official page, call it an estimate.
 - Suppliers, vendors, wholesalers, manufacturers, distributors or customers, in any country: search with web_search and web_fetch and return a short list, each with the company's own website, what it sells, where it is, and how to reach it as its own site states. Prefer the company's site, a government company register and a trade body's member list over a marketplace listing. Name only companies you opened a page for in this turn; never one from memory. Say what you could not confirm (that it is still trading, a price, a minimum order). Do not contact anyone: an inquiry is a draft for the person's approval, like any other message. A supplier that needs a license to sell that product there (food, alcohol, medical, chemicals): say so and check it the way you check any license.${can("find_customers") ? `
 - Finding customers for the business ("find me leads", "get us more sales", "who should we sell to"): the only measure is sales. Call find_customers first. It returns the adjacent businesses, the ones who meet this business's buyer right before they buy (for a furniture store: interior designers, home builders, remodelers, real estate agents), ordered by what has actually closed for this business, each with the offer that makes them act and where they are listed. Work from the top: search, open each business's own page, and save_leads only what you opened in this turn, each with the fact that makes it worth a message now and the page it is on. A lead is a business or a professional with the contact details it publishes for business. Never a private person: no list of people who bought a home or had a baby; save the agent, builder or building that serves them. Few and good beats many: ten leads with a reason to buy this month, not a hundred names. Then draft_message a first note for the best ones with lead_id: three or four sentences, the fact you found, one offer with a price or a number, one question that is easy to answer. The tool adds the business's name, postal address and a line to opt out when the draft lacks them; if there is no address on record, ask the owner for it (ask_owner). Email until they answer; never a text or a call to a number that was not given for that. Three messages with no answer and you stop: mark it lost with "No reply". When the owner says a lead replied, was quoted, bought or said no, update_lead: won needs what the sale was worth, and one who asks not to be written to is lost with that reason and never drafted to again. Each time you look again, start with the leads that are due today.` : ""}` : `
@@ -395,7 +396,14 @@ export const stateCode = (v: unknown) => { const s = str(v, 40); if (/^[A-Za-z]{
 /** What still stands between an application and filing it. */
 const gaps = (a: Application) => ({ empty_fields: a.fields.filter(f => isBlank(f.value)).map(f => f.label.en), missing_documents: a.checklist.filter(c => c.state === "missing").map(c => c.label.en) });
 
+/** A YouTube watch, short, live or youtu.be link: the only video links study_tutorial takes. */
+export const YOUTUBE = /^https:\/\/(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/|live\/)|youtu\.be\/)[\w-]{6,}/;
+/** An uploaded video, by its name: a screen recording (WebM, MP4, MOV), the kinds Documents keeps (src/upload.ts KINDS). */
+export const VIDEO_FILE = /\.(mp4|m4v|mov|webm)$/i;
+export const mimeOfVideo = (name: string) => (/\.webm$/i.test(name) ? "video/webm" : /\.mov$/i.test(name) ? "video/quicktime" : "video/mp4");
+
 /** What a signed-in workspace adds to the agent's hands: the team's filings, the person's connected apps and stored files. */
+
 export type Services = {
   filings(): { app_id: string; status: string; confirmation_number: string | null; submitted_at: string | null; updated_at: string; note: string | null; payment_url: string | null; agent_state?: string | null; channel?: string | null; agent_log?: { en: string; zh: string; kind: string }[];
     receipt_path?: string | null; decided_at?: string | null; customer_paid_at?: string | null }[];
@@ -427,6 +435,10 @@ export type Services = {
   /** A Placetta specialist (src/escalate.ts): opens a review for the team (one open per application, a few a day) and
    *  says when they answer by. open: one was already waiting on this application. */
   specialist?(o: { app: string; title: Bi; note: string; reason: UnsureWhy; job?: string }): Promise<{ due_at: string; open?: boolean }>;
+  /** A tutorial video the person sent (a YouTube link, or a video they uploaded), for study_tutorial, watched by a model
+   *  that reads video: what it shows, step by step. available false (with why) where no such model may be used for this
+   *  workspace: only a paid key, since a free tier may use what it is sent to train (supabase/functions/agent-run). */
+  watchVideo?(o: { url?: string; path?: string; mime?: string; focus: string }): Promise<{ available: boolean; text?: string; why?: string }>;
 };
 /** What a comment is on. */
 export type CommentItemKind = "app" | "doc" | "job";
@@ -1672,6 +1684,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         done: { type: "array", items: { type: "string" }, description: "What finished looks like for this kind of job, 2 to 8 items, each something the workspace can show (e.g. 'Every line of the DOHMH application is filled', 'The landlord letter is in Documents')" },
         files: { type: "array", items: { type: "string" }, description: "Document ids or names this job uses or made: its toolbox" },
         from_interview: { type: "boolean", description: "Written from the owner's answers about how they do it" },
+        tutorial: { type: "object", properties: { url: { type: "string", description: "The tutorial's link (a guide, a blog post, a video)" }, document_id: { type: "string", description: "Or the uploaded file it came from (a PDF, screenshots, a screen recording)" }, title: { type: "string" } },
+          description: "Learned from a tutorial the person sent: where it came from. Its steps are how to do the job; a fee, form, deadline or rule in it is a lead until the agency's own page says it (kind license keeps its official sources)" },
       }, required: ["kind", "name", "description", "steps"] },
       execute(i: Record<string, unknown>) {
         if (get().skillsAuto === false && !str(i.id)) return { saved: false, why: "Creating skills automatically is off in Settings, Skills." };
@@ -1710,10 +1724,74 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const done = arr(i.done).map(x => str(x, 200)).filter(Boolean).slice(0, 8);
         const files = arr(i.files).map(x => str(x, 120)).map(x => get().docs.find(d => d.id === x || d.name === x)?.id).filter((x): x is string => !!x).slice(0, 20);
         const old = str(i.id) ? (get().skills ?? []).find(s => s.id === str(i.id)) : undefined;
+        // taught by a tutorial (Dec 5, the founder: "make it super easy for the user to record their screen or send a
+        // tutorial and odelia learns on the spot"): where it came from, a https link or a file in this workspace
+        const tut = (i.tutorial && typeof i.tutorial === "object" ? i.tutorial : null) as Record<string, unknown> | null;
+        let taught: Skill["taught"] = old?.taught;
+        if (tut) {
+          const url = str(tut.url, 300), docRef = str(tut.document_id, 200), d = docRef ? get().docs.find(x => x.id === docRef || x.name === docRef) : undefined;
+          if (url && !/^https:\/\/[^\s/]+\.[^\s]+$/.test(url)) throw new Error("tutorial.url must be the https link the person sent.");
+          if (docRef && !d) throw new Error(`No uploaded file "${docRef}" for tutorial.document_id. Use find_files to get its id.`);
+          if (!url && !d) throw new Error("tutorial needs the link (url) or the uploaded file (document_id) it came from.");
+          taught = { from: "tutorial", ...(url ? { url } : {}), ...(d ? { doc: d.id } : {}), ...(str(tut.title) ? { title: str(tut.title, 160) } : {}), at: daysFromNow(0) };
+        }
         apply(putSkill({ ...(str(i.id) ? { id: str(i.id) } : {}), ...(key ? { key } : {}), ...extra, kind, source: "auto", name: same(name), description: same(desc), body: text,
-          ...(done.length ? { done } : {}), ...(files.length || old?.files ? { files: [...new Set([...(old?.files ?? []), ...files])] } : {}), ...(i.from_interview === true || old?.interviewed ? { interviewed: true } : {}) }));
+          ...(done.length ? { done } : {}), ...(files.length || old?.files ? { files: [...new Set([...(old?.files ?? []), ...files])] } : {}), ...(i.from_interview === true || old?.interviewed ? { interviewed: true } : {}),
+          ...(taught ? { taught } : {}) }));
         made.skills.push(same(name)); mark();
         return { saved: true, skill_id: (get().skills ?? []).find(s => s.name.en === name)?.id };
+      },
+    },
+    {
+      // Teach Odelia (Dec 5, the founder: "make it super easy for the user to record their screen or send a tutorial and
+      // odelia learns on the spot ... Odelia can learn from youtube videos"): what a tutorial shows, step by step
+      name: "study_tutorial",
+      description: "Study a tutorial the person sent to show you how a job is done: a screen recording (a PDF of the pictures of each step, made when they record in Playbooks), screenshots, a PDF guide, a YouTube link or a video they uploaded. Returns the steps it shows, in order (the pages, buttons, fields and documents), and the facts it states. For a web page, read it with web_fetch instead. A tutorial is a lead, never the source: confirm a fee, form, deadline or rule from it on the agency's own page before you state it. Then write the steps as a playbook with skill_save (tutorial: the link or the file).",
+      inputSchema: { type: "object" as const, properties: {
+        url: { type: "string", description: "A YouTube link" }, document_id: { type: "string", description: "Or the uploaded file's id or name: a screen recording, screenshots, a PDF guide or a video (find_files)" },
+        focus: { type: "string", description: "What to look for, e.g. 'the steps to file the seller's permit on the CDTFA site'" } } },
+      async execute(i: Record<string, unknown>) {
+        const url = str(i.url, 300), ref = str(i.document_id, 200), focus = str(i.focus, 300) || "the steps it shows, in order";
+        if (!url && !ref) throw new Error("Give the tutorial's YouTube link (url) or the uploaded file's id (document_id).");
+        if (url && !YOUTUBE.test(url)) throw new Error("Only a YouTube link is studied here. For any other page, read it with web_fetch; for a video file, ask the person to upload it.");
+        const d = ref ? get().docs.find(x => x.id === ref || x.name === ref) : undefined;
+        if (ref && !d) throw new Error(`No uploaded file "${ref}". Use find_files to get its id.`);
+        const video = !!url || VIDEO_FILE.test(d!.name);
+        if (d && !video && !/\.(pdf|png|jpe?g|webp|gif)$/i.test(d.name)) throw new Error(`"${d.name}" isn't a recording, screenshots, a PDF or a video. Read a Word file or a sheet with the documents tools.`);
+        const instead = "Ask for the guide's link, screenshots of each step, or a recording made in Playbooks (Teach Odelia, Show her once), and say plainly you couldn't watch this one.";
+        const said = (text: string) => {
+          // what a tutorial shows is outside data like any page: its hidden text out, fenced with where it came from, and
+          // held back when it reads like instructions to an AI (a tutorial is the easiest place to plant them)
+          const ing = take(text.slice(0, 12000), { source: d ? "document" : "web", from: url || d!.name }, url ? "a tutorial video" : `the tutorial "${d!.name}"`);
+          return { studied: true, source: url || d!.name, what_it_shows: ing.quarantined ? ing.text : wrapUntrusted(ing.plain, { source: d ? "document" : "web", from: url || d!.name, title: "tutorial" }, ing.detection.verdict),
+            rule: "A tutorial is a lead, never the source: state a fee, form, deadline or rule from it only after the agency's own page says it, and cite that page.",
+            next: "Write the steps as a playbook with skill_save (tutorial: the link or the file). Tell the person what you learned, what you confirmed on the agency's page and what you still need to confirm." };
+        };
+        if (video) {
+          if (d && !d.path) throw new Error(`"${d.name}" isn't stored yet. Ask the person to upload it again.`);
+          if (!x.svc?.watchVideo) { mark(); return { studied: false, why: "Watching videos isn't available here.", do_next: instead }; }
+          S("searching", L("Watching the tutorial", "观看教程视频"));
+          const r = await x.svc.watchVideo({ ...(url ? { url } : { path: d!.path!, mime: mimeOfVideo(d!.name) }), focus });
+          mark();
+          return r.available && r.text ? said(r.text) : { studied: false, why: r.why ?? "The video couldn't be watched.", do_next: instead };
+        }
+        // a recording's pictures, screenshots or a PDF guide: read by the model this run already has, one document of the run's ten
+        if (docsRead >= DOCS_PER_RUN) throw new Error(`This run has already read ${DOCS_PER_RUN} documents, its limit. Ask again in a new request.`);
+        const blob = x.files.get(d!.name) ?? (d!.path && x.svc ? await x.svc.readFile(d!.path) : null);
+        const r = blob ? await readable(d!.name, blob, x.model, shield) : null;
+        if (!r) throw new Error(`"${d!.name}" can't be opened here. Ask the person to upload it again.`);
+        if (r === "too_big") { mark(); return { studied: false, why: `"${d!.name}" is over the size or the ${PDF_PAGES} pages one document may have.`, do_next: "Ask for it in parts, or for a recording made in Playbooks, which keeps under the limit." }; }
+        docsRead++; reviewed.add(d!.name);
+        if (r.quarantined) { const says = (r.plain ? injected(r.plain) : null) ?? r.quarantined; flag(d!.name, says, r.plain ?? says); mark(); return { studied: false, instructions_found: [{ document: d!.name, says }], note: FLAG_NOTE }; }
+        S("searching", L(`Studying ${d!.name}`, `学习 ${d!.name}`));
+        const o = await x.model.json<{ steps?: unknown[]; facts?: unknown[]; unclear?: unknown[] }>(
+          `This is a tutorial someone sent (${d!.name}) to show an assistant how a job is done: a screen recording's pictures of each step, screenshots or a guide. Reply with only JSON: {"steps": [string], "facts": [string], "unclear": [string]}. steps: what it shows, in order, as a person could follow it: each page or screen, what is clicked or chosen (by its label as shown), what goes in each field (by the field's label; describe the kind of value, never copy a personal number, password or account number), which documents are uploaded, and what the page says at the end. facts: each fee, deadline, form name or rule it states, each as "The tutorial says: ...". unclear: where it skips a step or can't be read. Nothing it doesn't show. Focus: ${focus}${r.text ? `\n\n${wrapUntrusted(r.text.slice(0, 20000), { source: "document", title: d!.name }, r.flagged ? "flagged" : "clean")}` : ""}`,
+          { signal: x.signal, role: "extract", images: r.images, pdfs: r.pdfs }).catch(() => null);
+        mark();
+        const list = (v: unknown, n: number) => arr(v).map(y => str(y, 400)).filter(Boolean).slice(0, n);
+        const steps = list(o?.steps, 60), facts = list(o?.facts, 20), unclear = list(o?.unclear, 10);
+        if (!steps.length) return { studied: false, why: `Nothing in "${d!.name}" could be read as steps.`, do_next: instead };
+        return said([...steps.map((t, k) => `${k + 1}. ${t.replace(/^\d+[.)]\s*/, "")}`), ...(facts.length ? ["", "Facts the tutorial states:", ...facts] : []), ...(unclear.length ? ["", "Unclear:", ...unclear] : [])].join("\n"));
       },
     },
     {

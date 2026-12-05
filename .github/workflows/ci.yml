@@ -135,6 +135,10 @@ jobs:
       # docs/LESSONS.md). It uses the filer's Playwright and the Chromium the step above installed.
       - name: No crash and no blank page in a real browser
         run: npm run test:crash
+      # Teach Odelia's "Show her once": a screen share, and a browser's own WebM, become a picture of each step in one
+      # PDF a page each (src/keyframes.ts); a cursor moving is never a step (scripts/keyframes-test.mjs, the same Chromium)
+      - name: Steps from a screen recording in a real browser
+        run: npm run test:keyframes
       # Placetta Fill on an agency page built the ways agency pages are: it fills what fits, leaves a field that fits
       # two values, never a passport or bank field, never ticks a box or presses submit (scripts/placetta-fill-test.mjs)
       - name: Placetta Fill in a real browser

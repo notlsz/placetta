@@ -147,7 +147,7 @@ export type Ctx = {
   /** Several filings that passed every check, approved together from one tap. */
   approveAll(ids: string[]): void;
   /** why "facts": the file was added for the business's facts, so Odelia is asked to read those from it. */
-  upload(app: string, item: string, files?: File[], why?: "facts"): void;
+  upload(app: string, item: string, files?: File[], why?: "facts" | "learn"): void;
   /** Files on their way to Documents and the ones that didn't get there (src/App.tsx sendAll). */
   sending: Sending[];
   retryUpload(id: string): void;

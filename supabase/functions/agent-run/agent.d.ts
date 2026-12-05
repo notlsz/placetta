@@ -32,6 +32,9 @@ export type Services = {
   comments?(item?: { kind: "app" | "doc" | "job"; id: string }): Promise<{ id: string; item: { kind: "app" | "doc" | "job"; id: string }; by: string; hq: boolean; text: string; at: string; resolved: boolean }[]>;
   /** A Placetta specialist (src/escalate.ts, ask_specialist): opens a review for the team; when they answer by. */
   specialist?(o: { app: string; title: Bi; note: string; reason: string; job?: string }): Promise<{ due_at: string; open?: boolean }>;
+  /** A tutorial video the person sent (src/live.ts study_tutorial): a YouTube link, or a stored recording's path in this
+   *  workspace, watched by Gemini (../_shared/video.ts). available false, with why, when it can't be watched. */
+  watchVideo?(o: { url?: string; path?: string; mime?: string; focus: string }): Promise<{ available: boolean; text?: string; why?: string }>;
 };
 /** What a store's bot came back with, for the run that split the work. */
 export type ChildResult = { job: string; store: string; status: string; reply: string };

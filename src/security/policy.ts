@@ -44,6 +44,8 @@ export type Scope = "read" | "plan" | "write" | "draft" | "send" | "file" | "pay
 export const TOOL_SCOPES: Record<string, Scope> = {
   find_official_forms: "read", plan_markets: "read", network_lessons: "read", skill_read: "read", memory_search: "read", search_past_chats: "read", show_licenses: "read", memory_recall: "read",
   city_records: "read", check_progress: "read", address_rules: "read", inspection_guide: "read", appeal_options: "read", visa_options: "read", license_rules: "read", search_email: "read", read_email: "read",
+  // src/live.ts study_tutorial: a tutorial the person sent (a recording, screenshots, a PDF guide, a video), read; changes nothing
+  study_tutorial: "read",
   find_files: "read", get_income: "read", get_sales: "read", get_staff: "read", read_comments: "read", connected_locations: "read", company_profile: "read", read_calendar: "read",
   // src/leadgen: the plan is read; a saved lead is a row in the workspace, and a message to one still goes through draft_message (send)
   find_customers: "read", save_leads: "write", update_lead: "write",
