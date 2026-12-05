@@ -194,6 +194,10 @@ export function normalizeState(name: string, s: Partial<Workspace>): Workspace {
     deadlines: s.deadlines ?? [], nudges: s.nudges ?? [], approvals: s.approvals ?? [], closed: s.closed ?? [], audit: [],
     facts: s.facts ?? [], running: s.running ?? [], connections: s.connections ?? [], stores: s.stores, meta: s.meta, memories: s.memories, chats: s.chats, skills: s.skills, skillsAuto: s.skillsAuto, spend: s.spend, jobs: s.jobs, routines: s.routines,
     firstPlan: s.firstPlan, entities: s.entities, runs: s.runs, controls: s.controls, undo: s.undo, ...(s.runLog ? { runLog: s.runLog } : {}), ...(s.agentMemory ? { agentMemory: s.agentMemory } : {}), ...(s.bookings ? { bookings: s.bookings } : {}), ...(s.appeals ? { appeals: s.appeals } : {}), ...(s.declined ? { declined: s.declined } : {}),
+    // every field a workspace saves comes back when it loads (Dec 4: these four were left off, so leads, plan review
+    // rounds and trade lanes vanished on the next load, and "Learn with other businesses" turned off read as on)
+    ...(s.leads ? { leads: s.leads } : {}), ...(s.corrections ? { corrections: s.corrections } : {}), ...(s.trade ? { trade: s.trade } : {}),
+    ...(typeof s.shareLearning === "boolean" ? { shareLearning: s.shareLearning } : {}),
   };
 }
 /** What's saved: everything but the audit trail (that has its own table) and payment cards (made from the filings). */

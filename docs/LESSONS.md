@@ -2420,3 +2420,57 @@ deploys in one command, none of them deployed: the paywall's migration went live
   `npm run test:edges` (deploy-import) walks each function from its index.ts and fails CI on one that doesn't.
 - A type-only import is erased before bundling and doesn't count.
 
+
+## 2026-12-04: a new destinations file the worker imports wasn't in its Docker image
+
+**What happened.** `supabase/functions/file/dest/formation.ts` was added and imported by `destinations.ts`, which the
+portal worker imports. The worker's Dockerfile copies each such file by name, so the image would have crashed on
+start; CI's "Filer types and tests" caught it (`docker.test.ts`). The commit had skipped vship.sh, which runs that test,
+because an unrelated agent test was failing on the clock.
+
+**Rule.** A new file under `supabase/functions/file/` or `src/` that the worker imports is added to
+`worker/filer/Dockerfile` and `render.yaml` in the same commit. Every commit runs `docker.test.ts` before pushing, even
+when another check is skipped.
+
+## 2026-12-04: leads vanished the next time a workspace loaded, and "Learn with other businesses" turned off read as on
+
+**What happened.** The production probe for finding customers found every lead Odelia had just saved missing when it
+read the workspace back. `normalizeState` (src/core.ts), which every load goes through (the app, the server, the
+probe), keeps a list of a workspace's fields, and four were never added to it: `leads`, `corrections` (plan review
+rounds), `trade` and `shareLearning`. So leads, review rounds and trade lanes were dropped on the next load and lost on
+the next save, and the server, which checks `shareLearning` on a loaded workspace, would have shared an opted-out
+business's lessons. No production workspace held any of the four, so nothing was lost or shared.
+
+**Why.** Each feature added its field to the type and was tested on the workspace in memory, never through a save and a
+load.
+
+**Rules.**
+- Every field of the Workspace type comes back from stripState, JSON and normalizeState: `npm run test:invariants`
+  reads the fields from the type itself, so a new one is checked the day it's added.
+- A setting that withholds something (sharing, a contact, a send) is read the way it's stored, and tested off after a
+  load.
+
+## 2026-12-04: a store test built its dates in UTC, and failed every evening in New York
+
+**What happened.** The store tools' test made a permit expire `day(30)` with `toISOString()` (a UTC date), while the
+app counts days in local time (`daysFromNow`). From 7 pm in New York the two were a day apart, the permit fell outside
+the 30-day window, and "each place says the one thing that needs the owner there" failed; CI, in UTC, passed.
+
+**Why.** The test had its own idea of today.
+
+**Rules.**
+- A test's dates come from the app's own day function (`daysFromNow`), never from `toISOString()`.
+- `npm run test:agent` passes in UTC, New York and Shanghai.
+
+
+## 2026-12-04: new company-kind rows changed guide pages, and guides-dates.json wasn't regenerated
+
+**What happened.** Texas's, Michigan's, North Dakota's, Arizona's and South Carolina's company-kind rows
+(`src/forms/entityKinds.ts`) are forms, and every form has a guide page. The pushes ran the kind, filer and function
+tests but not `npm run guides`, so CI's "Generated site files" step failed on `scripts/guides-dates.json` (ce83932e6).
+
+**Why.** The rows were treated as data for plans only; anything in the form library is also a published page.
+
+**Rules.**
+- Any change to the form library (a row in `src/forms/`, a kind row, a fee or a quote) is a guide change: run
+  `npm run guides` and commit `scripts/guides-dates.json` (and the sitemaps it rewrites) in the same commit.
