@@ -2565,7 +2565,8 @@ Nebraska's and Delaware's sales tax permit and unemployment account listed twice
 not counted as one because "processing plant" contains "plan"; a restaurant in Bangkok, Jakarta or London, Ontario
 listed no food licence and a bar almost anywhere abroad no alcohol licence; Pittsburgh given Pennsylvania's state food
 licence where the Department's own page says Allegheny County licenses; Macau said to have no local permits over its
-Municipal Affairs Bureau's own.
+Municipal Affairs Bureau's own; and the sample, asked 梳理澳門奶茶店需要的全部执照, answered for San Jose (its own city)
+with the whole line as the business, because a Chinese place written right before the business wasn't read.
 
 **Why.** Each surface had its own way to answer, so fixing one left the others; and the plan engine was tested on chosen
 places, never on every place it can read against properties that hold for all of them. Lists kept by hand (which forms

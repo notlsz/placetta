@@ -72,6 +72,12 @@ const isOwner = (ws: string, c: { sub: string; aal: string }) => roleIn(ws, c.su
 const isAdmin = (ws: string, c: { sub: string; aal: string }) => (roleIn(ws, c.sub) === "owner" || roleIn(ws, c.sub) === "admin") && mfaOk(c);
 const ROLE_WORD: Record<string, string> = { owner: "Owner", admin: "Admin", member: "Member", viewer: "Viewer" };
 const canSee = (ws: unknown, c: { sub: string; aal: string }) => isMember(String(ws), c) || isStaff(c);
+/** Early access in the preview: on only when this browser says so; then open to members, invitees, staff, a redeemed
+ *  code or someone let in, as public.may_start. */
+const earlyOn = () => { try { return localStorage.getItem("placetta-preview-early-access") === "1"; } catch { return false; } };
+const earlyOpen = (uid: string) => !earlyOn() || t("workspace_members").some(m => m.user_id === uid) || t("access_grants").some(g => g.user_id === uid)
+  || t("waitlist").some(w => w.user_id === uid && !!w.let_in_at) || !!staffEmail(uid)
+  || t("workspace_invites").some(i => String(i.email).toLowerCase() === userOf(uid)?.email.toLowerCase() && !i.accepted_at && !i.revoked_at);
 
 function audit(ws: string, uid: string | null, actor: string, en: string, zh: string, object: { en: string; zh: string }) {
   const rows = t("audit_log");
@@ -212,8 +218,22 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
       }
       save(); return json(n);
     }
+    // early access (migration 20261205030000): on in the preview when localStorage "placetta-preview-early-access" is
+    // "1", so the screen can be seen and walked; the preview's one code is PREVIEW-CODE
+    case "access_status": return json({ open: earlyOpen(c.sub), waitlisted: t("waitlist").some(w => w.user_id === c.sub && !w.let_in_at) });
+    case "redeem_access_code": {
+      const code = String(body.p_code ?? "").replace(/\s+/g, "").toUpperCase();
+      if (code !== "PREVIEW-CODE") return json({ ok: false, reason: "invalid" });
+      if (!t("access_grants").some(g => g.user_id === c.sub)) t("access_grants").push({ user_id: c.sub, code, at: now() });
+      save(); return json({ ok: true });
+    }
+    case "join_waitlist": {
+      if (!t("waitlist").some(w => w.user_id === c.sub)) t("waitlist").push({ user_id: c.sub, email: userOf(c.sub).email, note: String(body.p_note ?? "").slice(0, 500) || null, lang: body.p_lang === "zh" ? "zh" : "en", at: now(), let_in_at: null });
+      save(); return json({ ok: true, ahead: t("waitlist").filter(w => !w.let_in_at && w.user_id !== c.sub).length });
+    }
     case "create_workspace": {
       if (!body.p_authorized) return pgErr("Authorize Placetta to prepare and submit the filings you approve first.");
+      if (!earlyOpen(c.sub)) return pgErr("Placetta is in early access: redeem an access code or join the waitlist first.");
       const id = uuid(), name = String(body.p_name).slice(0, 120);
       t("workspaces").push({ id, name, state: body.p_state ?? {}, authorized_at: now(), created_at: now() });
       t("workspace_members").push({ workspace_id: id, user_id: c.sub, role: "owner", created_at: now() });
