@@ -12,6 +12,9 @@ It records what broke in production, why, and the rules that came from it. In sh
 When something breaks in production, add an entry there.
 Every lesson has a row in [docs/LESSONS-TESTS.md](docs/LESSONS-TESTS.md): its property in `npm run test:lessons`,
 its detector in `npm run test:edges`, or why it has neither. Add the row with the lesson.
+Every bug fixed in the git history has a row in [docs/FIXES-TESTS.md](docs/FIXES-TESTS.md): its property in
+`npm run test:fixes` (`scripts/fixes/`), the lesson property that holds it, or why no property can. When you fix a bug,
+add its property (it must fail on the commit before your fix) and its row.
 
 ## What the build makes is not in the repo
 

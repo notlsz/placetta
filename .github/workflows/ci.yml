@@ -117,6 +117,9 @@ jobs:
       # the plans against the gold cases (scripts/eval): reads nothing from the web; went red on main unseen twice while
       # it ran only in the nightly walk (2026-12-03, 2026-12-06)
       - run: npm run test:accuracy
+      # every other bug the git history shows fixed, as a property on generated inputs, each one failing on the code before
+      # its fix (docs/FIXES-TESTS.md); on the same three clocks
+      - run: npm run test:fixes
       # every place the library can read, times ten kinds of business, through the one Find licenses resolver: the
       # country it names, no foreign rows, no step twice, honest counts, one currency, local said truly, the sector's
       # own licence; and every city against every country's name (scripts/jurisdiction-sweep.ts)
