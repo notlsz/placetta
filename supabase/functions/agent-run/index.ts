@@ -39,6 +39,7 @@ import { appealTurn, callModel, canConverse, type Role } from "../_shared/llm.ts
 import { accessRpc, WORKS } from "../_shared/access.ts";
 import { CHAT_JOBS_PER_HOUR, chatRateLimited, chatToOk, MAX_TOOLS, NOT_CHARGED_EN, overTaskLimit, refundable, repeatKey, repeatStatuses, REPEAT_MS, sharedThread, taskLimit, tokenLimit, tooLarge } from "./limits.ts";
 import { gate, record, saverLine, saverNoticeDue } from "../_shared/ai_gate.ts";
+import { VIDEO_MODEL, watchVideo } from "../_shared/video.ts";
 import { appLink, appOrigin, normalizePhone, SAY, splitSms } from "../_shared/odelia.ts";
 import { linkOf, logMessage, mayUseAgent, textUser } from "../_shared/odelia_db.ts";
 import { mailBody, replySubject, sendMail as sendOdeliaMail } from "../_shared/mail.ts";
@@ -375,6 +376,22 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
       if (error) throw new Error(/rate_limited/.test(error.message ?? "") ? "Odelia already asked a specialist 3 times today for this business. Tell the owner plainly what's unsure instead." : "Couldn't reach Placetta's specialists. Tell the owner what's unsure.");
       const r = (data ?? {}) as { due_at?: string; open?: boolean };
       return { due_at: String(r.due_at ?? new Date(Date.now() + 864e5).toISOString()), ...(r.open ? { open: true } : {}) };
+    },
+    // study_tutorial (src/live.ts, _shared/video.ts): a tutorial video, through the gate and priced like every model call,
+    // with Gemini's paid key only. An uploaded video is read from this workspace's own files.
+    async watchVideo(o) {
+      const g = await gate(admin, (k) => Deno.env.get(k), ws, run.created_by, "call", { midTask: true });
+      if (!g.ok) return { available: false, why: g.message };
+      let bytes: Uint8Array | undefined;
+      if (o.path) {
+        if (!o.path.startsWith(ws + "/")) throw new Error("That file belongs to another workspace.");
+        const { data, error } = await admin.storage.from("documents").download(o.path);
+        if (error || !data) throw new Error("Couldn't open the video.");
+        bytes = new Uint8Array(await data.arrayBuffer());
+      }
+      const r = await watchVideo({ ...(o.url ? { url: o.url } : {}), ...(bytes ? { bytes, mime: o.mime } : {}), focus: o.focus }, (k) => Deno.env.get(k));
+      if (r.usage) await record(admin, g.event, VIDEO_MODEL, r.usage, "plan");
+      return { available: r.available, ...(r.text ? { text: r.text } : {}), ...(r.why ? { why: r.why } : {}) };
     },
     // The agencies' PDFs for filling a form here (src/forms/fill.ts): the two kept with the code are inside agent.js; the
     // rest are the site's own copies under /app/forms/, or the "forms" storage bucket when the site can't be reached.

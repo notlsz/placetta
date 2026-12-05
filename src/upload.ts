@@ -28,6 +28,9 @@ export const KINDS: Record<string, string> = {
   txt: "text/plain", csv: "text/csv",
   // a calendar export (.ics) is plain text, and kept as such: the bucket needs no new type for it (Dec 4)
   ics: "text/plain",
+  // a screen recording or a video that shows Odelia how a job is done (Dec 5, Playbooks "Teach Odelia"; she watches it
+  // with study_tutorial). Migration 20261205050000_documents_video.sql adds the same three types to the bucket.
+  webm: "video/webm", mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime",
 };
 const TAKEN = new Set(Object.values(KINDS));
 
@@ -49,7 +52,7 @@ const mb = (n: number) => (n / 1048576 >= 10 ? Math.round(n / 1048576) : Math.ro
 export function refusal(file: { name: string; size: number; type?: string }): Bi | null {
   if (!file.size) return { en: "This file is empty, so there is nothing to keep. Check it and add it again.", zh: "这是空文件，没有可保存的内容。请检查后重新添加。" };
   if (file.size > MAX_BYTES) return { en: `This file is ${mb(file.size)} MB. Placetta keeps files up to 50 MB, so send a smaller copy.`, zh: `这个文件有 ${mb(file.size)} MB。快哉最多保存 50 MB 的文件，请换一个较小的版本。` };
-  if (!typeFor(file.name, file.type)) return { en: "Placetta doesn't keep this kind of file. It keeps PDFs, photos, Word, Excel, PowerPoint and text files.", zh: "快哉不保存这类文件。可以保存 PDF、照片、Word、Excel、PowerPoint 和文本文件。" };
+  if (!typeFor(file.name, file.type)) return { en: "Placetta doesn't keep this kind of file. It keeps PDFs, photos, videos, Word, Excel, PowerPoint and text files.", zh: "快哉不保存这类文件。可以保存 PDF、照片、视频、Word、Excel、PowerPoint 和文本文件。" };
   return null;
 }
 /** A file's name as a sentence can carry it: long ones cut. */
@@ -85,6 +88,20 @@ export function cleanName(input: string, was: string): string | null {
 }
 /** A document's name without its extension: what the rename box shows, so the extension can't be typed away. */
 export const baseName = (name: string) => { const e = extOf(name); return e ? name.slice(0, name.length - e.length - 1) : name; };
+
+/** What Odelia is asked to learn a job from: a tutorial's link, or a recording or video just sent (Playbooks, "Teach
+ *  Odelia"). She reads or watches it, writes the playbook marked with where it came from, and says which of its facts she
+ *  confirmed on the agency's own page: a tutorial is a lead, never the source (src/live.ts, "Taught by a tutorial"). */
+export function learnAsk(from: { url?: string; names?: string[] }, lang: "en" | "zh"): string {
+  const zh = lang === "zh";
+  const names = from.names ?? [], steps = names.length > 0 && names.every(n => /\.pdf$/i.test(n));
+  const what = from.url ? (zh ? `这个教程：${from.url}` : `this tutorial: ${from.url}`)
+    : steps ? (zh ? `我刚发送的录屏${names.map(n => `“${n}”`).join("、")}（每一步一张画面）` : `the screen recording I just sent, ${names.map(n => `"${n}"`).join(", ")} (a picture of each step)`)
+    : zh ? `我刚发送的视频${names.map(n => `“${n}”`).join("、")}` : `the video I just sent, ${names.map(n => `"${n}"`).join(", ")}`;
+  return zh
+    ? `从${what}学会这项工作。阅读或观看它，把步骤写成手册（skill_save，注明 tutorial 来源），然后告诉我你学到了什么、哪些内容已在机构官网核实、哪些还需要核实。`
+    : `Learn this job from ${what}. Read or watch it, write the steps as a playbook (skill_save with tutorial), then tell me what you learned, which of its facts you confirmed on the agency's own page, and which you still need to.`;
+}
 
 /** What Odelia is asked when files land in Documents: read them now, so the person never has to ask. For a file added
  *  for the business's facts the ask is the facts; otherwise what each document is and when it runs out. */

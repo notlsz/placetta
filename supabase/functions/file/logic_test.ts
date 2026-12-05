@@ -2,7 +2,7 @@
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 import { DEST, destinationProblems, staleDestinations, TO_VERIFY, type Dest } from "./destinations.ts";
 import {
-  afterHold, asAgent, whiteGlove, WHITE_GLOVE, whiteGloveLine, askedToResubmit, canFaxSigned, canFaxSignedFor, check, emailFor, envFrom, faxFailures, faxFile, faxTo, feeBlocks, type Filing, hasLoginFor, holdMinutes,
+  afterHold, asAgent, whiteGlove, WHITE_GLOVE, whiteGloveDue, whiteGloveLine, askedToResubmit, canFaxSigned, canFaxSignedFor, check, emailFor, envFrom, faxFailures, faxFile, faxTo, feeBlocks, type Filing, hasLoginFor, holdMinutes,
   fallback, handBackDue, handoffPacket, holds, isForeign, killSwitchOn, selfFileScope, workerOn, workerState, mailOutcome, mailTo, OWNER_REF, ownerPacket, pick, PORTAL_FAILED, refusalOf, REVIEW_HOURS, rerouteDue,
   sentByYou, signedCopy, teachRefusal, teamApproved, waysToSend, whyYours, YOURS_REF, checkCents, lobCheckBody, captchaPlan, pastRejectionProblems, riskRows, secretOn,
 } from "./logic.ts";
@@ -573,6 +573,16 @@ Deno.test("white glove: no checked route goes to a Placetta specialist, never a 
   assert(/starts on it by Mon, Dec 7, 6:00 PM ET\.$/.test(line.en), line.en);
   assert(/美东时间 12月7日.*前开始办理/.test(line.zh), line.zh);
   assertEquals(whiteGloveLine(null), WHITE_GLOVE);
+  // on time: within the hour on a business day, else 10am New York the next business morning (EST and EDT)
+  const due = (iso: string) => whiteGloveDue(new Date(iso)).toISOString();
+  assertEquals(due("2026-12-07T15:00:00Z"), "2026-12-07T16:00:00.000Z", "Monday 10am ET: by 11am");
+  assertEquals(due("2026-12-07T22:30:00Z"), "2026-12-07T23:30:00.000Z", "Monday 5:30pm ET: still within the hour");
+  assertEquals(due("2026-12-07T23:30:00Z"), "2026-12-08T15:00:00.000Z", "Monday 6:30pm ET: Tuesday 10am ET");
+  assertEquals(due("2026-12-08T12:00:00Z"), "2026-12-08T15:00:00.000Z", "Tuesday 7am ET: 10am that morning");
+  assertEquals(due("2026-12-04T23:30:00Z"), "2026-12-07T15:00:00.000Z", "Friday 6:30pm ET: Monday 10am ET");
+  assertEquals(due("2026-12-05T18:00:00Z"), "2026-12-07T15:00:00.000Z", "Saturday: Monday 10am ET");
+  assertEquals(due("2026-12-06T18:00:00Z"), "2026-12-07T15:00:00.000Z", "Sunday: Monday 10am ET");
+  assertEquals(due("2026-07-10T23:30:00Z"), "2026-07-13T14:00:00.000Z", "summer Friday 7:30pm EDT: Monday 10am EDT");
   assertEquals(whiteGloveLine("not a date"), WHITE_GLOVE);
 });
 

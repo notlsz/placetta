@@ -442,6 +442,12 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       const p = f.renewsProof!, c = renewalCycle(f.renews?.en), zh = renewalCycle(f.renews?.zh);
       return (!!f.renews?.en && !!f.renews.zh && agencyUrlOk(p.read) && /^https:\/\//.test(p.read) && p.quote.trim().split(/\s+/).length < 25 && /^\d{4}-\d{2}-\d{2}$/.test(p.checked)
         && !!proofCurrent(p, today) && JSON.stringify(c) === JSON.stringify(zh)) || `${f.id}: its renewal sentence isn't current at ${p.read}, or the two languages give different cycles`; });
+    // Dec 5: Los Angeles County's health permit went from "Every year." to "Every year by June 30." with the county's
+    // sentence, and its Chinese line ("每年 6 月 30 日前。") read as no date at all: only the English form of a yearly
+    // date was known. A yearly date reads the same in both languages, for every day of the year.
+    forEvery("renewal rule: a yearly date reads the same in English and Chinese", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 28, 30, 31].map(d => [mo, i + 1, d] as const)), ([mo, n, d]) => {
+      const en = renewalCycle(`Every year by ${mo} ${d}.`), zh = renewalCycle(`每年 ${n} 月 ${d} 日前。`), zh2 = renewalCycle(`每年${n}月${d}日前续期`);
+      return (JSON.stringify(en) === JSON.stringify({ month: n, day: d }) && JSON.stringify(zh) === JSON.stringify(en) && JSON.stringify(zh2) === JSON.stringify(en)) || `${mo} ${d}: ${JSON.stringify(en)} / ${JSON.stringify(zh)} / ${JSON.stringify(zh2)}`; });
     // Dec 3: "make it also work in hong kong, macau, shenzhen, shanghai". Sign-up read a place only when it ended in a US
     // state, so the four could not start an account, "Macau, MO" was planned as a town in Missouri, and a 火鍋店 written
     // in Traditional characters was a shop with no food licence. Each place reads in English, Simplified and
@@ -507,6 +513,32 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         return true; });
       // two sessions answered the same request the same afternoon, each with its own list of every country. One list
       // now takes in the other (src/geo/allCountries.ts reads src/visas/countries.ts), and they are held to agree.
+      // Dec 5, "Turn every bug we've ever fixed into a property test": 62 lessons had no row saying what holds them. Every
+      // lesson has its row now or is on the backlog, and the backlog only shrinks (scripts/eval/lessons-backlog.json).
+      {
+        const words = (s: string) => new Set(s.replace(/^\d{4}-\d{2}(-\d{2})?( \([a-z ]+\))?:\s*/, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(w => w.length > 2));
+        const heads = readFileSync("docs/LESSONS.md", "utf8").split("\n").filter(l => l.startsWith("## ")).map(l => l.slice(3).trim());
+        const rows = readFileSync("docs/LESSONS-TESTS.md", "utf8").split("\n").filter(l => l.startsWith("| ") && !l.startsWith("| Lesson")).map(l => l.split("|")[1].trim());
+        const backlog = new Set<string>((JSON.parse(readFileSync("scripts/eval/lessons-backlog.json", "utf8")) as { missing: string[] }).missing);
+        const covered = (h: string) => { const a = words(h); return rows.some(r => { const b = words(r); let n = 0; for (const w of a) if (b.has(w)) n++; return n / Math.max(1, Math.min(a.size, b.size)) >= 0.6; }); };
+        forEvery("lessons: every lesson has its row in LESSONS-TESTS.md, or is on the backlog, which only shrinks", heads, h =>
+          covered(h) ? (!backlog.has(h) || `${h}: has its row now; take it off scripts/eval/lessons-backlog.json`) : backlog.has(h) || `${h}: no row in docs/LESSONS-TESTS.md`);
+      }
+      // Dec 5: a database check was renamed (videos joined the documents bucket) and the restore drill's list of checks
+      // that can't pass on a restored copy still named it the old way, so CI's database job failed on a known limit.
+      // Every check the list names is a check its test file has (scripts/restore-known-limits.txt).
+      {
+        const limits = readFileSync("scripts/restore-known-limits.txt", "utf8").split("\n").filter(l => l.trim() && !l.startsWith("#")).map(l => l.split("\t"));
+        forEvery("restore drill: every known limit names a check its test file still has", limits, ([file, check]) => {
+          if (!file || check === undefined) return `a line that isn't "<file><TAB><check>": ${file}`;
+          let sql = ""; try { sql = readFileSync(`supabase/tests/${file}`, "utf8"); } catch { return `${file}: no such test file`; }
+          // a check is named as a string ('the name') or inside a JSON literal ("the name": true)
+          const q = check.replace(/'/g, "''");   // as it stands inside a SQL string
+          // or built from a role's name and the rest ("anon" || ' cannot reach GraphQL')
+          const tail = q.slice(q.indexOf(" "));
+          return check === "*" || sql.includes(`'${q}'`) || sql.includes(`"${q}"`) || sql.includes(`"${check}"`) || (tail.length >= 12 && sql.includes(`'${tail}'`)) || `${file}: no check named "${check}"`;
+        });
+      }
       // Dec 5, the jurisdiction sweep's first run: a city's name matched before the country named after it, so "San José,
       // Costa Rica" was planned as California, "Valencia, Venezuela" as Spain, and a Canadian province's name or code was
       // read as England or a US state. The country named at the end wins; a region places a text in its country.

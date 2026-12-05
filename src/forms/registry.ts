@@ -619,7 +619,9 @@ export const FORMS: OfficialForm[] = [
     id: "lac-health-permit", form: "Public Health Permit/License Application", title: B("Public health permit (food facility)", "公共卫生许可证（食品设施）"),
     agency: B("Los Angeles County Department of Public Health, Environmental Health", "洛杉矶县公共卫生局环境卫生处"), level: "county", where: "LAC", segments: ["restaurant"], method: "pdf_mail", order: 76,
     how: B("Apply after plan approval and before opening; an inspector visits first.", "图纸获批后、开业前申请，需先通过现场检查。"),
-    url: "http://publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf", pdf: "http://publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf", info: "http://publichealth.lacounty.gov/eh/inspection/how-to-obtain-restaurant-food-facility-permit.htm", fee: null, renews: B("Every year.", "每年。"), checked: "page",
+    url: "http://publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf", pdf: "http://publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf", info: "http://publichealth.lacounty.gov/eh/inspection/how-to-obtain-restaurant-food-facility-permit.htm", fee: null, renews: B("Every year by June 30.", "每年 6 月 30 日前。"),
+    // the county's own notice (2021, on deferring that year's invoices) states the standing rule; its payments page bills each fiscal year the same way
+    renewsProof: { quote: "Each year, businesses are required to renew their annual health permit by June 30.", read: "https://publichealth.lacounty.gov/eh/posts/2021/07/29/annual-invoicing-deferred-sept-30-2021.htm", checked: "2026-12-05" }, checked: "page",
     fields: [
       F("application_date", "Date of Application", "Date of application", "申请日期"),
       F("first_operation_date", "First Date of Operation", "First date of operation", "首次营业日期"),
@@ -871,13 +873,15 @@ export const formById = (id: string) => FORMS.find(f => f.id === id);
 
 /** What kind of business it is, from what it sells. */
 export function segmentOf(text: string): Segment {
-  const t = simp(text.toLowerCase());
+  // read with accents off: until Dec 5 a "Café", a "Pâtisserie" or a "Taquería" was a retail shop with no food steps,
+  // in Seattle as in Paris (the jurisdiction sweep's café, scripts/jurisdiction-sweep.ts)
+  const t = simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
   if (/warehouse|3pl|fulfil|logistic|freight|仓|物流|货代/.test(t)) return "warehouse";
   // furniture before food: a "coffee table", a "bar stool", a "kitchen cabinet" or "teak" isn't a food business. A
   // showroom or store is retail; a brand that only imports is a seller; a furniture warehouse took the warehouse path above
   if (FURNITURE.test(t)) return /showroom|store|retail|gallery|shop|门店|展厅/.test(t) || !/import|e-?commerce|online|amazon|seller|wholesal|跨境|电商|进口|批发/.test(t) ? "retail" : "seller";
   if (/import|e-?commerce|amazon|seller|shein|temu|tiktok shop|跨境|电商|卖家|进口/.test(t)) return "seller";
-  if (/tea|coffee|restaurant|food|kitchen|bakery|hot ?pot|malatang|noodle|dessert|ice cream|bubble|cafe|\bbar\b|\bpub\b|tavern|brewery|奶茶|茶|咖啡|餐|火锅|麻辣烫|面|甜品|烘焙|食|酒吧/.test(t)) return "restaurant";
+  if (/tea|coffee|restaurant|food|kitchen|bakery|hot ?pot|malatang|noodle|dessert|ice cream|bubble|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|boba|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|奶茶|茶|咖啡|餐|火锅|麻辣烫|面|甜品|烘焙|食|酒吧/.test(t)) return "restaurant";
   // a factory is an industrial site, not a store: the stormwater, air and hazardous materials filings sit on that path
   // (src/forms/sectors.ts). A food maker took the restaurant path above, a furniture maker the furniture one
   if (/\bfactory\b|\bmanufactur(er|ers|ing)\b|\bproduction facility\b|工厂|制造|生产基地/.test(t)) return "warehouse";

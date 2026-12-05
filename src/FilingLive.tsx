@@ -31,6 +31,22 @@ export type Run = {
   outline?: string[];
 };
 
+/* ------------------------------ take control ------------------------------ */
+
+/** The owner asked for Odelia's browser and she hasn't handed it over yet (worker/filer/src/run.ts controlPending, the
+ *  same rule): a take_control with no hand-over, refusal or carry-on after it. */
+export function controlAsked(f: { agent_log?: { kind: string; ref?: string }[] | null }): boolean {
+  const l = f.agent_log ?? [];
+  const at = l.map(e => e.kind).lastIndexOf("take_control");
+  return at >= 0 && !l.slice(at + 1).some(e => e.kind === "resume" || e.kind === "control_refused" || (e.kind === "need_person" && e.ref === "control"));
+}
+/** The browser is the owner's right now: the last hand-back is the one they asked for. */
+export function inControl(f: { agent_state?: string | null; agent_log?: { kind: string; ref?: string }[] | null }): boolean {
+  if (f.agent_state !== "needs_you") return false;
+  const last = [...(f.agent_log ?? [])].reverse().find(e => ["need_person", "needs_you", "wet_signature"].includes(e.kind));
+  return last?.kind === "need_person" && last.ref === "control";
+}
+
 /* ------------------------------ masking ------------------------------ */
 
 const SECRET = /\b(ssn|social security|itin|e?in|fein|tax ?id|tin|account|routing|card|password|license (no|number))\b/i;
@@ -213,6 +229,11 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
   const f = run.filing;
   // Stopping is an owner's (the file function refuses it from members), so members don't see the button.
   const canStop = !!cloud?.owner && !!f && !f.submit_clicked_at && ["queued", "running", "needs_you"].includes(f.agent_state ?? "") && !["submitted", "accepted", "rejected", "canceled"].includes(f.status);
+  // Take control, at any time while she files on the agency's site (Claude's browser: Take control, Hand back); an owner's,
+  // like Stop. Asked: she hands it over at her next step. In control: the live browser and Hand back.
+  const asked = !!f && controlAsked(f), mine = !!f && inControl(f);
+  const canControl = !!cloud?.owner && !!f && f.channel === "portal" && ["queued", "running"].includes(f.agent_state ?? "") && !f.submit_clicked_at && !asked;
+  const [taking, setTaking] = useState(false);
   const refused = run.events.filter(e => e.kind === "refused").length;
   // the Placetta team has a human check on the agency's page right now: nothing for the owner to do
   const lastCheck = [...(f?.agent_log ?? [])].reverse().find(x => x.kind === "team_check");
@@ -237,6 +258,7 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
           {!embedded && <small>{b(run.app.name)}, {b(run.app.agency)}</small>}
         </span>
         {run.sample && <span className="tag">{zh ? "示例" : "Sample"}</span>}
+        {canControl && <button type="button" className="pill quiet sm fl-ctl-b" disabled={taking} onClick={() => { setTaking(true); void cloud!.takeControl(f!.id).finally(() => setTaking(false)); }}>{zh ? "接管" : "Take control"}</button>}
         {canStop && <button type="button" className="pill quiet sm fl-stop" disabled={stopping || busy} onClick={() => { setStopping(true); void cloud!.stopFiling(f!.id).finally(() => setStopping(false)); }}><I.stopSq />{zh ? "停止" : "Stop"}</button>}
       </header>
 
@@ -287,7 +309,19 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
         })}
       </ol>
 
-      {state === "needs_you" && f?.handoff_url && (
+      {asked && state !== "needs_you" && <p className="fl-take" role="status"><span>{zh ? "Odelia 会在下一步把浏览器交给您。" : "Odelia hands you the browser at her next step."}</span></p>}
+      {mine && f && (
+        <div className="fl-ctl" role="status">
+          {nowFrame && <span className="fl-ctl-shot"><Shot frame={nowFrame} host={run.host} small /></span>}
+          <span className="fl-ctl-tx"><b>{zh ? "您已接管浏览器" : "You have control"}</b><small>{run.host}</small>
+            <span>{zh ? "在机构页面上完成您要做的事，然后交还。Odelia 会从您停下的地方继续。" : "Do what you need on the agency's page, then hand it back. Odelia carries on from where you leave it."}</span></span>
+          <span className="fl-ctl-act">
+            {f.handoff_url && <a className="pill quiet sm" href={f.handoff_url} target="_blank" rel="noopener noreferrer">{zh ? "打开浏览器" : "Open browser"}<I.ext /></a>}
+            <button type="button" className="pill ink sm" disabled={busy} onClick={() => void cloud?.resumeFiling(f.id)}>{zh ? "交还" : "Hand back"}</button>
+          </span>
+        </div>
+      )}
+      {state === "needs_you" && !mine && f?.handoff_url && (
         <p className="fl-take"><span>{zh ? "机构网站需要真人完成一步（如验证码、验证码短信、签名或机构费用）。打开实时浏览器完成这一步，Odelia 会自己继续，无需再点任何按钮。" : "The agency's site needs a person for one step, like a CAPTCHA, a code sent to your phone, a signature or the agency's fee. Open the live browser and do that step: Odelia carries on by herself, with nothing else to tap."}</span>
           <a className="pill ink sm" href={f.handoff_url} target="_blank" rel="noopener noreferrer">{zh ? "打开实时浏览器" : "Open the live browser"}<I.ext /></a></p>
       )}

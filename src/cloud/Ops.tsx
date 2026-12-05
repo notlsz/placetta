@@ -3,6 +3,7 @@ import { useApp } from "../ctx";
 import { B, type Bi } from "../model";
 import { fmtAgo, money } from "../time";
 import { startsBy, taskKind } from "../whiteGlove";
+import { fillBookmarklet, fillEntries, fillScript } from "../placettaFill";
 import { I, Pill, Select } from "../ui";
 import * as api from "./api";
 import { openSettings } from "../Settings";
@@ -85,6 +86,36 @@ function Copy({ text }: { text: string }) {
   return <button type="button" className="icbtn copy" title={lang === "zh" ? "复制" : "Copy"} aria-label={lang === "zh" ? "复制" : "Copy"} onClick={() => { void navigator.clipboard?.writeText(text); say(lang === "zh" ? "已复制" : "Copied"); }}><I.copy /></button>;
 }
 
+/* Placetta Fill (src/placettaFill.ts): what a specialist uses on any agency page, in their own browser, including sites
+   that refuse Odelia's filer and forms abroad with no route of hers. The bookmark fills what fits from what the owner
+   approved and never presses submit; the script is the same thing to paste in the console where a site blocks
+   bookmarks; the filled form is the owner's approved PDF, for a paper form or an upload. */
+function FillKit({ f }: { f: api.QueueRow }) {
+  const { lang, say } = useApp();
+  const zh = lang === "zh";
+  const entries = useMemo(() => fillEntries(f.payload.fields), [f.payload.fields]);
+  const bm = useMemo(() => fillBookmarklet(entries), [entries]);
+  const script = useMemo(() => fillScript(entries), [entries]);
+  if (!entries.length && !f.payload.pdf_path) return null;
+  const download = async () => {
+    try { const blob = await api.downloadDoc(f.payload.pdf_path!); const u = URL.createObjectURL(blob); const x = document.createElement("a"); x.href = u; x.download = `${(f.payload.official ?? "form").replace(/[^\w-]+/g, "-")}.pdf`; x.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+    catch (e) { say((e as api.ApiError).message); }
+  };
+  return (
+    <section className="q-fill">
+      <h3>{zh ? "快哉填表" : "Placetta Fill"}</h3>
+      <p className="note">{zh
+        ? `在机构的页面上一键填好 ${entries.length} 项已批准的内容（在您自己的浏览器中，任何网站都可用）。它从不点击提交，不覆盖已填内容，不填写护照、银行或密码，12 小时后失效。`
+        : `Fills the ${entries.length} approved value${entries.length === 1 ? "" : "s"} into the agency's own page, in your browser, on any site. It never presses submit, never writes over a field, never fills a passport, bank or password field, and stops working after 12 hours.`}</p>
+      <div className="m-btns">
+        {entries.length > 0 && <a className="pill ink sm" ref={el => { if (el) el.setAttribute("href", bm); }} onClick={e => { e.preventDefault(); say(zh ? "把这个按钮拖到书签栏，然后在机构页面上点击它" : "Drag this to your bookmarks bar, then click it on the agency's page"); }} draggable title={zh ? "拖到书签栏" : "Drag to your bookmarks bar"}>{zh ? "快哉填表（拖到书签栏）" : "Placetta Fill (drag to bookmarks)"}</a>}
+        {entries.length > 0 && <button type="button" className="pill quiet sm" onClick={() => { void navigator.clipboard?.writeText(script).then(() => say(zh ? "已复制：在机构页面按 F12，粘贴到控制台" : "Copied: on the agency's page press F12 and paste it in the Console"), () => say(zh ? "无法复制" : "Couldn't copy")); }}>{zh ? "复制填表脚本" : "Copy fill script"}</button>}
+        {f.payload.pdf_path && <button type="button" className="pill quiet sm" onClick={() => void download()}><I.download />{zh ? "下载已填表格" : "Download the filled form"}</button>}
+      </div>
+    </section>
+  );
+}
+
 function Detail({ f, me, onChange }: { f: api.QueueRow; me: string; onChange: () => void }) {
   const { b, lang, say } = useApp();
   const [logins, setLogins] = useState<api.AgencyLogin[]>([]);
@@ -122,7 +153,7 @@ function Detail({ f, me, onChange }: { f: api.QueueRow; me: string; onChange: ()
 
       <section>
         <h3>{lang === "zh" ? "在哪里提交" : "Where to file"}</h3>
-        <p className="q-line">{f.portal_url ? <a href={f.portal_url} target="_blank" rel="noreferrer">{f.portal_url}<I.ext /></a> : "-"}{p.form ? <span>{b(p.form)}</span> : null}</p>
+        <p className="q-line">{f.portal_url || p.source?.url ? <a href={f.portal_url || p.source!.url} target="_blank" rel="noreferrer">{f.portal_url || p.source!.url}<I.ext /></a> : "-"}{p.form ? <span>{b(p.form)}</span> : null}</p>
         {logins.length > 0 && (
           <ul className="q-logins">
             {logins.map(l => (
@@ -133,6 +164,8 @@ function Detail({ f, me, onChange }: { f: api.QueueRow; me: string; onChange: ()
           </ul>
         )}
       </section>
+
+      <FillKit f={f} />
 
       {f.agent_state && (
         <section>
@@ -278,6 +311,52 @@ function BillingHealthCard() {
   );
 }
 
+/** Early access, run from here instead of SQL (migration 20261205060000): on or off with a second press to confirm,
+ *  codes to hand out, and who is waiting, oldest first, each let in with one press. Staff with two steps only: the
+ *  queue opens only after two-step sign-in, and the database checks it again on every call. */
+function EarlyAccessCard() {
+  const { lang, say } = useApp();
+  const zh = lang === "zh";
+  const [a, setA] = useState<api.EarlyAdmin | null>(null);
+  const [sure, setSure] = useState(false);
+  const [codes, setCodes] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const fail = (e: unknown) => { const x = e as api.ApiError; say((zh && x.message_zh) || x.message); };
+  const load = useCallback(async () => { try { setA(await api.earlyAccessAdmin()); } catch { setA(null); } }, []);
+  useEffect(() => { void load(); }, [load]);
+  if (!a) return null;
+  const turn = async () => {
+    if (!sure) { setSure(true); return; }
+    setBusy(true); setSure(false);
+    try { const on = await api.setEarlyAccess(!a.on); say(on ? (zh ? "抢先体验已开启：新用户需要邀请码或加入候补名单。" : "Early access is on: new people need a code or join the waitlist.") : (zh ? "抢先体验已关闭：任何人都可以直接开始。" : "Early access is off: anyone can start.")); await load(); }
+    catch (e) { fail(e); }
+    setBusy(false);
+  };
+  const make = async () => { setBusy(true); try { setCodes(await api.makeAccessCodes(10, 1, `Ops ${new Date().toISOString().slice(0, 10)}`)); await load(); } catch (e) { fail(e); } setBusy(false); };
+  const letIn = async (email: string) => { try { if (await api.letIn(email)) say(zh ? `已放行 ${email}` : `Let in ${email}`); await load(); } catch (e) { fail(e); } };
+  return (
+    <section className="sec q-early">
+      <div className="sec-h"><h2>{zh ? "抢先体验" : "Early access"}<em>{a.on ? (zh ? "已开启" : "On") : (zh ? "已关闭" : "Off")}</em></h2>
+        <Pill sm kind={sure ? "ink" : "quiet"} disabled={busy} onClick={() => void turn()}>{sure ? (a.on ? (zh ? "确认关闭" : "Yes, turn it off") : (zh ? "确认开启" : "Yes, turn it on")) : a.on ? (zh ? "关闭" : "Turn off") : (zh ? "开启" : "Turn on")}</Pill></div>
+      <div className="q-margin">
+        <p className="q-margin-line">{sure
+          ? (a.on ? (zh ? "关闭后，任何新用户都能直接开始，候补名单上的人也一样。" : "Off, anyone new can start at once, the waitlist included.") : (zh ? "开启后，新用户在开始前需要输入邀请码或加入候补名单；已有工作区的人不受影响。" : "On, someone new needs a code or joins the waitlist before starting; anyone already on a workspace is never asked."))
+          : zh ? `${a.waiting_count} 人在候补，已放行 ${a.let_in} 人。邀请码 ${a.codes} 个，还可使用 ${a.uses_left} 次，已兑换 ${a.redeemed} 次。` : `${a.waiting_count} waiting, ${a.let_in} let in. ${a.codes} codes, ${a.uses_left} uses left, ${a.redeemed} redeemed.`}
+          {!sure && a.changed ? (zh ? `上次${a.changed.on ? "开启" : "关闭"}：${fmtAgo(a.changed.at, lang)}。` : ` Last turned ${a.changed.on ? "on" : "off"} ${fmtAgo(a.changed.at, lang)}.`) : ""}</p>
+        <div className="q-early-act"><Pill sm kind="quiet" disabled={busy} onClick={() => void make()}>{zh ? "生成 10 个邀请码" : "Make 10 codes"}</Pill>
+          {sure && <Pill sm kind="quiet" onClick={() => setSure(false)}>{zh ? "取消" : "Cancel"}</Pill>}</div>
+        {codes.length > 0 && <div className="q-early-codes"><code>{codes.join("\n")}</code><Copy text={codes.join("\n")} /></div>}
+        {a.waiting.length > 0 && (
+          <ul className="q-early-list">{a.waiting.map(w => (
+            <li key={w.email}><span><b>{w.email}</b>{w.note ? <small>{w.note}</small> : null}</span><small className="ago">{fmtAgo(w.at, lang)}</small>
+              <Pill sm kind="quiet" onClick={() => void letIn(w.email)}>{zh ? "放行" : "Let in"}</Pill></li>
+          ))}</ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export function Queue() {
   const { b, lang, say } = useApp();
   const [rows, setRows] = useState<api.QueueRow[]>([]);
@@ -303,13 +382,14 @@ export function Queue() {
           <AiMarginCard />
           <BillingHealthCard />
           <CompanyMetrics />
+          <EarlyAccessCard />
           {tasks.length > 0 && (
             <section className="sec">
               <div className="sec-h"><h2>{lang === "zh" ? "团队待办" : "Team tasks"}<em>{tasks.length}</em></h2></div>
               <div className="tray">{tasks.map(t => (
                 <div key={t.id} className="row q-row-btn q-task">
                   <button type="button" className="arow-n" onClick={() => { if (t.filing_id) setSel(t.filing_id); }} disabled={!t.filing_id}>
-                    <b title={t.title}>{t.title}</b><small title={startsBy(t) ? b(startsBy(t)!.text) : undefined}>{startsBy(t) ? <>{b(KIND.white_glove)}{lang === "zh" ? "，" : ", "}<span className={startsBy(t)!.late ? "late" : undefined}>{b(startsBy(t)!.text)}</span>{t.business ? (lang === "zh" ? "，" : ", ") + t.business : ""}</> : [t.business, b(KIND[taskKind(t)] ?? B(t.kind, t.kind))].filter(Boolean).join(lang === "zh" ? "，" : ", ")}</small>
+                    <b title={t.title}>{t.title}</b><small title={startsBy(t) ? b(startsBy(t)!.text) : undefined}>{startsBy(t) ? <>{b(KIND.white_glove)}{lang === "zh" ? "，" : ", "}<span className={startsBy(t)!.soon ? "soon" : undefined}>{b(startsBy(t)!.text)}</span>{t.business ? (lang === "zh" ? "，" : ", ") + t.business : ""}</> : [t.business, b(KIND[taskKind(t)] ?? B(t.kind, t.kind))].filter(Boolean).join(lang === "zh" ? "，" : ", ")}</small>
                   </button>
                   <small className="ago">{fmtAgo(t.created_at, lang)}</small>
                   <Pill sm kind="quiet" onClick={() => void finish(t.id)}>{lang === "zh" ? "完成" : "Done"}</Pill>

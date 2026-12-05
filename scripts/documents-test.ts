@@ -248,10 +248,17 @@ section("uploads: any file a person picks, in any language, and why one can't be
   ok(keys.every(k => /^[A-Za-z0-9._-]+$/.test(k) && k.length <= 100), "a name in any of thirteen scripts makes a plain key", keys);
   ok(new Set(keys).size === keys.length && keys.slice(0, 12).every(k => k.endsWith(".pdf")) && keys[12].endsWith(".heic"), "different names never share a key, and the extension is kept", keys);
 
-  // the kinds the bucket takes: one list in the app, the same list in the database
-  const sql = fs.readFileSync("supabase/migrations/20261016114500_security_hardening.sql", "utf8");
-  const allowed = [...(/allowed_mime_types = array\[([\s\S]*?)\]/.exec(sql)?.[1] ?? "").matchAll(/'([^']+)'/g)].map(m => m[1]).sort();
+  // the kinds the bucket takes: one list in the app, the same list in the database, as the last migration that sets the
+  // documents bucket's list left it (videos joined on 2026-12-05, 20261205050000_documents_video.sql)
+  const setsDocs = fs.readdirSync("supabase/migrations").filter(f => f.endsWith(".sql")).sort()
+    .map(f => fs.readFileSync(`supabase/migrations/${f}`, "utf8")).filter(t => /allowed_mime_types = array\[[\s\S]*?\]\s*where id = 'documents'/.test(t));
+  const sql = setsDocs[setsDocs.length - 1] ?? "";
+  const allowed = [...(/allowed_mime_types = array\[([\s\S]*?)\]\s*where id = 'documents'/.exec(sql)?.[1] ?? "").matchAll(/'([^']+)'/g)].map(m => m[1]).sort();
   eq([...new Set(Object.values(KINDS))].sort(), allowed, "the app's list of kinds is the bucket's list, type for type");
+  ok(["video/webm", "video/mp4", "video/quicktime"].every(t => allowed.includes(t)) && typeFor("Screen recording 2026-12-05.webm", "") === "video/webm" && typeFor("IMG_2201.MOV", "") === "video/quicktime"
+    && refusal({ name: "Screen recording 2026-12-05.webm", size: 30 * 1048576, type: "video/webm" }) === null && /50 MB/.test(refusal({ name: "long.mov", size: 80 * 1048576, type: "video/quicktime" })?.en ?? ""),
+    "a screen recording or a phone video is kept, up to the same 50 MB (Playbooks, Teach Odelia)");
+  ok(!["text/html", "image/svg+xml", "application/xhtml+xml"].some(t => allowed.includes(t)), "and nothing that can carry script is");
   ok(/file_size_limit = 52428800/.test(sql) && MAX_BYTES === 52428800, "and its size limit is the bucket's");
   eq([typeFor("lease.pdf", ""), typeFor("scan.JPG", "application/octet-stream"), typeFor("IMG_1.HEIC", ""), typeFor("notes", "text/plain; charset=utf-8"), typeFor("营业执照.pdf", "")],
     ["application/pdf", "image/jpeg", "image/heic", "text/plain", "application/pdf"], "a file the phone gave no type for is stored as what its extension says");

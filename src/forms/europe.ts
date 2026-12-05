@@ -162,7 +162,7 @@ export const EU_FORMS: OfficialForm[] = [
     how: ["Wood furniture placed on the EU market needs due diligence on where the wood came from, and a due diligence statement submitted in the EUDR Information System. It applies to large and medium operators from 30 December 2026, and to micro and small operators from 30 June 2027.", "投放欧盟市场的木制家具须对木材来源进行尽职调查，并在 EUDR 信息系统提交尽职调查声明。大中型经营者自 2026 年 12 月 30 日起适用，小微经营者自 2027 年 6 月 30 日起适用。"],
     url: "https://green-forum.ec.europa.eu/nature-and-biodiversity/deforestation-regulation-implementation_en",
     plain: ["Proof that the wood in the furniture didn't come from deforested land, filed before it goes on sale in the EU.", "证明家具所用木材并非来自毁林土地，在欧盟上市销售前提交。"],
-    proof: [EUDR, "Large & medium-sized operators and traders, 30 December 2026 Date of application for micro & small enterprises (SMEs), 30 June 2027"] }),
+    proof: [EUDR, "30 June 2027 EUDR applies to micro & small operators 30 December 2026 EUDR entry into application for medium & large operators"] }),
 ];
 
 /* ------------------------------------------------------------------ France (Paris; Lyon and elsewhere through the mairie) */

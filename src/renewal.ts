@@ -45,6 +45,10 @@ export function renewalCycle(text: string | undefined): Cycle | null {
   if (m) return term(({ 两: 2, 二: 2, 三: 3, 五: 5 } as Record<string, number>)[m[1]] ?? Number(m[1]));
   m = new RegExp(`^(?:renew )?every year by ${MON} (\\d{1,2})$`).exec(s);
   if (m) return fixed(m[1], m[2]);
+  // the same rule as written in Chinese ("每年 6 月 30 日前"): until 2026-12-05 only the English line was read, so a
+  // Chinese reader's yearly renewal had no date (PHMSA's hazmat registration, Los Angeles County's health permit)
+  m = /^每年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日(?:前|之前)(?:续期)?$/.exec(s);
+  if (m && Number(m[1]) >= 1 && Number(m[1]) <= 12 && Number(m[2]) >= 1 && Number(m[2]) <= 31) return { month: Number(m[1]), day: Number(m[2]) };
 
   // a date every few years, or in even or odd years only (FDA's biennial food facility renewal)
   m = new RegExp(`^every ${N} years; [a-z ]*expire ${MON} (\\d{1,2}) of the (?:second|third|fourth|fifth|tenth) year$`).exec(s);

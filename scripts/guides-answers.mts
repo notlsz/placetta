@@ -328,8 +328,8 @@ export const ANSWERS: Answer[] = [
   {
     slug: "los-angeles-county-restaurant-health-permit",
     q: { en: "How do I get a health permit for a restaurant in Los Angeles County?", zh: "在洛杉矶县开餐厅如何办理卫生许可证？" },
-    a: { en: "A new restaurant, or a major remodel of the food prep area, starts with Environmental Health's plan check: submit the plans and pay the plan check fee, $1,044 to $2,723 for a new restaurant depending on its size, and the first review takes up to 20 business days, or 10 expedited. After building approval and construction, submit the Public Health Permit application and pass the final inspection with proof of a Certificate of Occupancy or a signed building inspection card; the permit is issued once its invoice is paid, and renews every year. Buying an existing restaurant with no major work goes straight to the nearest district office for the permit.",
-         zh: "新开餐厅或对食品加工区进行大规模改建，须先经环境卫生处图纸审查：提交图纸并缴纳审查费，新餐厅按面积为 1,044 至 2,723 美元，首次审查最长 20 个工作日，加急 10 个工作日。取得建筑批准并完成施工后，提交公共卫生许可证申请，并在最终检查时出示占用证或已签字的建筑检查卡；缴清账单后即发许可证，每年续期。收购现有餐厅且无大规模施工的，直接向就近的区办公室申请许可证。" },
+    a: { en: "A new restaurant, or a major remodel of the food prep area, starts with Environmental Health's plan check: submit the plans and pay the plan check fee, $1,044 to $2,723 for a new restaurant depending on its size, and the first review takes up to 20 business days, or 10 expedited. After building approval and construction, submit the Public Health Permit application and pass the final inspection with proof of a Certificate of Occupancy or a signed building inspection card; the permit is issued once its invoice is paid, and renews every year by June 30. Buying an existing restaurant with no major work goes straight to the nearest district office for the permit.",
+         zh: "新开餐厅或对食品加工区进行大规模改建，须先经环境卫生处图纸审查：提交图纸并缴纳审查费，新餐厅按面积为 1,044 至 2,723 美元，首次审查最长 20 个工作日，加急 10 个工作日。取得建筑批准并完成施工后，提交公共卫生许可证申请，并在最终检查时出示占用证或已签字的建筑检查卡；缴清账单后即发许可证，每年 6 月 30 日前续期。收购现有餐厅且无大规模施工的，直接向就近的区办公室申请许可证。" },
     forms: ["lac-plan-check", "lac-health-permit"], plan: [{ place: "los-angeles", seg: "restaurant" }],
   },
   {

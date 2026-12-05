@@ -1251,16 +1251,42 @@ flow("staff-ops", ["preview"], async w => {
   }
   await w.go("queue");
   await w.expect(await p.getByText(/AI cost|AI 成本|AI spend|AI 用量|cost this month|本月/i).count(), "no AI cost card on the Ops queue");
+  // early access, run here instead of SQL (src/cloud/Ops.tsx EarlyAccessCard): codes to hand out, and turning it on
+  // asks a second time
+  const early = p.locator(".q-early").first();
+  if (await w.expect(await early.count(), "no early access card on the Ops queue")) {
+    await early.evaluate(e => e.scrollIntoView({ block: "start" })); await p.waitForTimeout(200);
+    await w.look("ops early access");
+    await w.tap(early.getByRole("button", { name: new RegExp(w.L("Make 10 codes", "生成 10 个邀请码")) }), { what: "Make 10 codes" });
+    await p.waitForTimeout(500);
+    await w.expect(/PLC-[0-9A-F]{4}-[0-9A-F]{4}/.test(await early.innerText()), "making codes shows no codes");
+    const on = early.getByRole("button", { name: new RegExp(w.L("^Turn on$", "^开启$")) });
+    if (await w.expect(await on.count(), "no Turn on while early access is off")) {
+      await on.click(); await p.waitForTimeout(200);
+      await w.expect(await early.getByRole("button", { name: new RegExp(w.L("Yes, turn it on", "确认开启")) }).count(), "turning early access on doesn't ask a second time");
+      await w.tap(early.getByRole("button", { name: new RegExp(w.L("^Cancel$", "^取消$")) }), { what: "Cancel" });
+    }
+  }
   // the team's tasks, with white-glove handoffs showing when a specialist starts (or that it's late)
   const tasksH = p.getByRole("heading", { name: new RegExp(w.L("Team tasks", "团队待办")) }).first();
   if (await tasksH.count()) { await tasksH.evaluate(e => e.scrollIntoView({ block: "start" })); await p.waitForTimeout(300); }
   await w.look("ops team tasks");
   await w.expect(await p.getByText(new RegExp(w.L("White glove", "专人服务"))).count(), "no white-glove handoff in the team's tasks");
-  await w.expect(await p.getByText(new RegExp(w.L("^late since|^start by", "已逾期$|前开始$"))).count(), "a white-glove handoff doesn't say when a specialist starts");
+  await w.expect(await p.getByText(new RegExp(w.L("^start now$|^start by", "立即开始|前开始$"))).count(), "a white-glove handoff doesn't say when a specialist starts");
+  // the filing itself: Placetta Fill, the specialist's way to fill any agency page (src/placettaFill.ts)
+  const example = p.getByRole("button", { name: new RegExp(w.L("Ohio Articles of Organization", "俄亥俄州")) }).filter({ visible: true }).last();
+  if (await example.count()) {
+    await example.click(); await p.waitForTimeout(600);
+    const kit = p.locator(".q-fill").first();
+    if (await kit.count()) await kit.evaluate(e => e.scrollIntoView({ block: "start" }));
+    await w.look("ops placetta fill");
+    await w.expect(await p.getByText(new RegExp(w.L("Placetta Fill \\(drag to bookmarks\\)", "快哉填表（拖到书签栏）"))).count(), "no Placetta Fill on a white-glove filing");
+    await w.expect(await p.getByRole("button", { name: new RegExp(w.L("Copy fill script", "复制填表脚本")) }).count(), "no fill script to copy");
+  } else await w.expect(false, "no example filing in the preview queue");
 });
 
 /* ---------- the click-everything pass ---------- */
-const CRAWL_PAGES = ["", "permits", "permits/filed", "permits/documents", "permits/deadlines", "permits/find", "stores", "odelia", "odelia/work", "odelia/playbooks", "odelia/updates", ...SETTINGS.map(s => "settings/" + s), "partner"];
+const CRAWL_PAGES = ["", "permits", "permits/filed", "permits/documents", "permits/deadlines", "permits/find", "stores", "odelia", "odelia/work", "odelia/playbooks", "odelia/updates", "finances", ...SETTINGS.map(s => "settings/" + s), "partner"];
 if (CRAWL) for (const path of CRAWL_PAGES) flow("crawl " + (path || "home"), path === "partner" ? ["sample"] : ["sample", "preview"], async w => {
   if (w.phone) return;   // the pass runs at desktop width; the phone gets the flows above
   await w.look("page");

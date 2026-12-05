@@ -281,6 +281,20 @@ const interview = (): Plan => ({
       "很乐意接手。为了下次不用您也能完成：\n\n1. 是哪项工作？多久做一次？\n2. 您现在是怎么做的，分几步？\n3. 涉及哪些人（房东、承包商、员工、机构），怎么联系？\n4. 用到哪些文件或模板？\n5. 怎样算完成？通常在哪里出问题？\n\n按任意顺序回答即可。我会根据您的回答写成手册并附上完成标准，您可以在“手册”中查看。"),
   ] },
 });
+/** Learn a job from a tutorial (Playbooks, "Teach Odelia": a guide's link, a screen recording or a video). The sample has
+ *  no web and no model that watches video, so it says what she does in an account and claims nothing learned here. */
+const learnFrom = (_ctx: Context, text: string): Plan => {
+  const kind = /screen recording|录屏/i.test(text) ? "steps" : /youtube\.com|youtu\.be|\bvideo\b|视频/i.test(text) ? "video" : "page";
+  const how = { steps: B("go through the picture of each step", "逐一查看每一步的画面"), video: B("watch it", "观看它"), page: B("read it", "阅读它") }[kind];
+  return {
+    steps: [S("searching", kind === "page" ? "Opening the guide" : "Opening the recording", kind === "page" ? "打开教程" : "打开录屏")],
+    reply: { text: [
+      B(`In your account I ${how.en} and write the steps as a playbook, marked with where it came from. Every fee, form and deadline it states I check on the agency's own page before I use it: a tutorial is a lead, never the source.`,
+        `在您的账户中，我会${how.zh}，把步骤写成手册，并注明来源。其中提到的每项费用、表格和截止日期，我都会先在机构官网核实再使用：教程只是线索，不是依据。`),
+      B(`This sample workspace has no model behind it to ${kind === "page" ? "open links" : "study recordings or videos"}, so I haven't learned anything from it here.`, `此示例空间没有可以${kind === "page" ? "打开链接" : "学习录屏或视频"}的模型，所以这里没有从中学到任何内容。`),
+    ] },
+  };
+};
 /** Run a playbook: the plan, its done list, and the work starts. */
 const runPlaybook = (ctx: Context, text: string): Plan => {
   const m = /\(([a-z0-9-]+)\)|（([a-z0-9-]+)）/.exec(text);
@@ -788,6 +802,8 @@ const PROMISES: { match: RegExp; plan: (ctx: Context, text: string) => Plan }[] 
 ];
 
 const SCRIPTS: { match: { test(q: string): boolean }; plan: (ctx: Context, text: string) => Plan }[] = [
+  // the app's own words from Teach Odelia (src/upload.ts learnAsk), before anything a tutorial's link could match
+  { match: /^learn this job from |^从.{1,400}学会这项工作/i, plan: learnFrom },
   { match: /^prepare these applications|^准备这些申请/i, plan: preparePicked },
   { match: /asked you in a comment on|的评论中请你处理/i, plan: fromComment },
   { match: /^carry on with the job|^继续这项工作/i, plan: carryOn },
@@ -1071,7 +1087,7 @@ function plan(req: Request, ctx: Context): Plan {
   if ("upload" in req) return upload(req.upload, ctx);
   if ("match" in req) return match(ctx, req.match.what, req.match.where);
   // the scripted jobs that start with their own words first, then a question about a requirement, then the rest
-  const own = SCRIPTS.slice(0, 9).find(s => s.match.test(req.text)) ?? PROMISES.find(s => s.match.test(req.text));
+  const own = SCRIPTS.slice(0, 10).find(s => s.match.test(req.text)) ?? PROMISES.find(s => s.match.test(req.text));
   // what a tap in Store tools or Where you stand hands her (and the addresses, questions or email it asks for)
   const tool = (!own || Object.values(STORE_ASK).some(r => r.test(req.text.trim()))) ? storeTool(ctx, req.text) : null;
   if (tool) return tool;
