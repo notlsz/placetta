@@ -169,6 +169,9 @@ function Home({ goals, linked, onGoals, onData, data, closeData, askIt }: { goal
           <small>{zh ? "执照与许可费用" : "Licence and permit fees"}</small>
           <b className="fin-big">{money(total)}</b>
           <p>{zh ? `${apps.length} 项申请的已知费用` : `Known fees across ${apps.length} ${apps.length === 1 ? "filing" : "filings"}`}</p>
+          {/* the largest, so the number reads as what it's made of */}
+          {total > 0 && <ul className="fin-top">{[...apps].map(a => ({ a, n: feeOf(a.fees) })).filter(x => x.n > 0).sort((x, y) => y.n - x.n).slice(0, 4)
+            .map(({ a, n }) => <li key={a.id}><span>{b(a.name)}</span><b>{money(n)}</b></li>)}</ul>}
           {paid > 0 && paid < total && <ul className="fin-bars">
             <li><span>{zh ? "已提交" : "Filed"}</span><span className="bar"><i style={{ width: `${Math.round((100 * paid) / total)}%` }} /></span><b>{money(paid)}</b></li>
             <li><span>{zh ? "待提交" : "Still to file"}</span><span className="bar"><i className="later" style={{ width: `${Math.round((100 * (total - paid)) / total)}%` }} /></span><b>{money(total - paid)}</b></li>
@@ -183,8 +186,9 @@ function Home({ goals, linked, onGoals, onData, data, closeData, askIt }: { goal
         </section>
         <section className="fin-card">
           <small>{zh ? "已连接" : "Linked"}</small>
-          <ul className="fin-linked">{APPS.map(a => <li key={a.kind}><span>{a.name}</span>{linked.has(a.kind) ? <em className="fin-on"><I.check />{zh ? "已连接" : "Linked"}</em>
-            : cloud ? <button type="button" className="lnk" onClick={() => void cloud.connect(a.kind)}>{zh ? "连接" : "Link"}</button> : <em className="fin-muted">{zh ? "账户中可用" : "In your account"}</em>}</li>)}</ul>
+          <ul className="fin-linked">{APPS.map(a => <li key={a.kind}><span className={cloud ? undefined : "fin-muted"}>{a.name}</span>{linked.has(a.kind) ? <em className="fin-on"><I.check />{zh ? "已连接" : "Linked"}</em>
+            : cloud ? <button type="button" className="lnk" onClick={() => void cloud.connect(a.kind)}>{zh ? "连接" : "Link"}</button> : null}</li>)}</ul>
+          {!cloud && <p>{zh ? "在您的账户中连接，Odelia 就能读取它们。" : "Link them in your account and Odelia reads them."}</p>}
           <button type="button" className="lnk fin-how" onClick={onData}>{zh ? "Odelia 如何使用您的财务数据" : "How Odelia uses your financial data"}</button>
         </section>
       </div>

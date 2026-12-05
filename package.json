@@ -50,6 +50,7 @@
     "test:bot": "esbuild scripts/bot-crash-test.ts --bundle --platform=node --format=esm --outfile=.bot-crash-test.mjs --external:bot-avatars --log-level=error && node .bot-crash-test.mjs; s=$?; rm -f .bot-crash-test.mjs; exit $s",
     "test:crash": "node scripts/crash-smoke.mjs",
     "test:keyframes": "node scripts/keyframes-test.mjs",
+    "test:lint": "oxlint src",
     "test:fill": "node scripts/placetta-fill-test.mjs",
     "test:touch": "node scripts/touch-test.mjs",
     "test:abroad": "node scripts/abroad-walk.mjs",

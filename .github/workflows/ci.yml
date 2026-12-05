@@ -28,6 +28,10 @@ jobs:
       - run: npm ci
       - name: Types
         run: npx tsc -b
+      # React counts hooks by their order, so a hook below an early return throws the first time that return flips and
+      # takes the page with it. .oxlintrc.json makes react/rules-of-hooks an error; nothing ran it before (LESSONS.md, 2026-12-05)
+      - name: Hooks in the same order on every render
+        run: npm run test:lint
       # what the deploy builds and the repo doesn't hold: the guide pages, the stores check and the beam bundle. Built
       # here so every check below reads what production serves, on the pinned day, so it never fails by the calendar
       - name: Generated site files
