@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useApp } from "../ctx";
 import { B, type Bi } from "../model";
 import { fmtAgo, money } from "../time";
+import { startsBy, taskKind } from "../whiteGlove";
 import { I, Pill, Select } from "../ui";
 import * as api from "./api";
 import { openSettings } from "../Settings";
@@ -27,6 +28,7 @@ const GROUPS: { key: string; label: Bi; match: (f: api.QueueRow) => boolean }[] 
 /* Why a task landed with the team (the file function writes these). */
 const KIND: Record<string, Bi> = {
   handoff: B("Submit it", "需团队提交"),
+  white_glove: B("White glove", "专人服务"),
   review: B("Final check before sending", "发送前核对"),
   check_agency: B("Check it reached the agency", "核实机构是否收到"),
   destination_stale: B("Re-check where this form is sent", "重新核实提交地址"),
@@ -307,7 +309,7 @@ export function Queue() {
               <div className="tray">{tasks.map(t => (
                 <div key={t.id} className="row q-row-btn q-task">
                   <button type="button" className="arow-n" onClick={() => { if (t.filing_id) setSel(t.filing_id); }} disabled={!t.filing_id}>
-                    <b title={t.title}>{t.title}</b><small>{[t.business, KIND[t.kind] ? b(KIND[t.kind]) : t.kind].filter(Boolean).join(lang === "zh" ? "，" : ", ")}</small>
+                    <b title={t.title}>{t.title}</b><small title={startsBy(t) ? b(startsBy(t)!.text) : undefined}>{startsBy(t) ? <>{b(KIND.white_glove)}{lang === "zh" ? "，" : ", "}<span className={startsBy(t)!.late ? "late" : undefined}>{b(startsBy(t)!.text)}</span>{t.business ? (lang === "zh" ? "，" : ", ") + t.business : ""}</> : [t.business, b(KIND[taskKind(t)] ?? B(t.kind, t.kind))].filter(Boolean).join(lang === "zh" ? "，" : ", ")}</small>
                   </button>
                   <small className="ago">{fmtAgo(t.created_at, lang)}</small>
                   <Pill sm kind="quiet" onClick={() => void finish(t.id)}>{lang === "zh" ? "完成" : "Done"}</Pill>

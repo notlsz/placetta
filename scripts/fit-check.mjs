@@ -2,10 +2,12 @@
 /* Fit check: opens every page of the app at phone, tablet and desktop widths and reports anything that doesn't fit
    on screen.
 
-   Build and serve the app first (its base is /app/, so serve the folder above it):
-     VITE_PREVIEW=1 npx vite build --outDir /tmp/fit/app && (cd /tmp/fit && python3 -m http.server 4920)
+   Build and serve the app first (its base is /app/, so serve the folder above it, with the site's fonts beside it at
+   /fonts/, as production serves them: without them every title draws in a fallback serif, line heights change, and
+   the screenshots and the alignment both measure a page nobody sees. The check refuses to run without them.):
+     VITE_PREVIEW=1 npx vite build --outDir /tmp/fit/app && ln -sfn "$PWD/site/fonts" /tmp/fit/fonts && (cd /tmp/fit && python3 -m http.server 4920)
        the signed-in app on its in-browser stand-in backend (sign in with any email, code 123456)
-     npx vite build --mode sample --outDir /tmp/fit-sample/app && (cd /tmp/fit-sample && python3 -m http.server 4921)
+     npx vite build --mode sample --outDir /tmp/fit-sample/app && ln -sfn "$PWD/site/fonts" /tmp/fit-sample/fonts && (cd /tmp/fit-sample && python3 -m http.server 4921)
        the sample workspace, Moonleaf Tea, with stores, applications, budgets and drawers full of data
    Then:
      node scripts/fit-check.mjs --url http://localhost:4921/app/ --out /tmp/fit-out
@@ -736,6 +738,13 @@ const STATES = [
 mkdirSync(OUT, { recursive: true });
 // --scrollbars: classic scrollbars, as on Windows and Linux (headless hides them), to see the chatbar and toasts stay
 // centered over the column and not the column plus its scrollbar
+// the site's fonts, where the app links them (/fonts/fonts.css): Dec 4, screenshots served without them showed the
+// founder every serif title in a fallback face, and the screens were judged on a page production never draws
+{
+  const fonts = new URL("/fonts/fonts.css", URL_).href;
+  const ok = await fetch(fonts).then(r => (r.ok ? r.text() : "")).then(t => t.includes("@font-face") && t.includes("Newsreader")).catch(() => false);
+  if (!ok) { console.error(`The site's fonts aren't served at ${fonts}: link site/fonts beside the build (see the top of this file), or every title is measured and drawn in a fallback face.`); process.exit(1); }
+}
 const browser = await chromium.launch(flag("scrollbars") ? { ignoreDefaultArgs: ["--hide-scrollbars"] } : {});
 // A plain static server (python3 -m http.server) has no fallback to index.html for /app/stores and the like: give
 // every page address under /app/ the app's index.html, as the real host does.

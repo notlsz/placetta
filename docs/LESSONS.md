@@ -2479,3 +2479,110 @@ tests but not `npm run guides`, so CI's "Generated site files" step failed on `s
 - And an SEO change: `npm run seo` rewrites the form count in llms.txt and the about pages (the third push failed on
   that, at c91ac3177). Before pushing a form-library change, run CI's whole app job locally (`npm run test:ci-local`)
   rather than its steps one failure at a time.
+
+## 2026-12-04: sign-up screens scored 9.5 that the founder saw as poor, from screenshots without the site's fonts
+
+**What happened.** The new confirmation email, the screen after the email link and the paywall were scored 9.5, 9.5
+and 9 and sent to the founder as screenshots. He answered "ours look shit now". Next to Anthropic's and OpenAI's own
+screens they fell short in plain ways: the email was a white card on a beige page with a beige code box and a beige
+footer band, in a warm palette the app doesn't use, with six blocks of text and a sign-off, and its logo had the
+descender of the "p" cut off (the PNG was drawn to the logo's box, which the app's SVG overflows); the welcome screen ran the
+verified address inside a three-line sentence; the paywall boxed a checkbox inside a grey slab. And the screenshots
+were worse than the product: the preview build was served without the site's fonts (`/fonts/` wasn't beside it), so
+every serif title drew in a fallback face, and the welcome screen was shot with the pointer still over its button,
+grey with hover.
+
+**Why.** The scores were given from memory of the companies' screens, not with theirs next to ours, and the
+screenshots were never checked for the fonts the page links. A score from a picture the customer never sees is not a
+score.
+
+**Rules.**
+- Score a screen only side by side with the named company's real one, each difference named; a score without that
+  comparison is a guess and is said to be one.
+- Screenshots for review are drawn the way production draws them: the site's fonts served at /fonts/ (the fit check
+  refuses to run without them), the pointer moved off, reduced motion only where the check needs it.
+
+## 2026-12-04: the screen after the email link went in, and the invite check, run only by hand, went stale
+
+**What happened.** The paywall pass put a screen after every email link that names who signed in. The walks CI and the
+fit check use were taught to click through it; `npm run test:invite` was not, because nothing ran it but a person. The
+next time it ran, its lapsed-invite case failed: the person now reads "You're signed in" and one click later the note
+that their invite lapsed, and the check looked for the note at once. People were not stuck (the note is there after
+the click); the check was.
+
+**Why.** A browser check that only runs by hand stops being run, and a change to the flow it walks doesn't know it
+exists.
+
+**Rules.**
+- A browser check of a flow runs in CI: `test:invite` builds and serves the app itself and runs next to `test:crash`
+  and `test:touch` (so `npm run test:ci-local` runs it too).
+- Adding a screen to a flow means searching every walk for that flow (`grep -rn "data-verified\|#gate-code" scripts`)
+  and running each before the push.
+
+## 2026-12-04: main stopped building: a new kind of filer wasn't added to every list keyed by it
+
+**What happened.** 803951e6 added "team" (a Placetta specialist files it by hand) to `Who` in src/firstRun.ts. The plan
+card's labels in src/cloud/PlanBuild.tsx are a `Record<Who, …>` with no "team", so `npx tsc -b` failed, CI failed, and
+Vercel's build of main failed with it ("Deployment has failed"). Every push after it carried the same break, so the site
+stayed on the version before.
+
+**Why.** The push went out with CI's type check failing (the rule of 2026-12-03, above). Vercel builds every push to
+main whether CI passed or not, so a red type check is a site that stops updating.
+
+**Rules.**
+- `npx tsc -b` passes before every push, whoever's change it is (2026-12-03).
+- A new member of a union is searched for everywhere the union keys a record or a switch (`Record<Who`, `Record<RouteKind`,
+  `case "`) before the push.
+- After a push, read the Vercel status as well as CI's. Until the batched deploy is on (`VERCEL_DEPLOY_HOOK`, above), a
+  failed build of main stops every later push from going live; the next session that sees it fixes it first.
+- `npm run test:ci-local` runs CI's non-test steps first (`tsc -b`, `filing-coverage --check`, `build-lines --check`,
+  plain words) and the guides-dates check after the guides build, so a push it passes isn't red at these.
+
+## 2026-12-05: the registry's own test failed 114 times for a day, because CI never ran it
+
+**What happened.** The visa portals (src/forms/visaPortals.ts) added forms filed under countries the registry test's
+list of places didn't hold (Cambodia, Sri Lanka, Tanzania and 19 more), and 33 of them had neither a proof nor a reason
+for having none. `npm run test:registry` said so, 114 times, but nothing ran it: it wasn't a CI step.
+
+**Why.** A suite that only runs by hand runs when someone remembers; a new kind of form is exactly when nobody does.
+
+**Rules.**
+- `npm run test:registry` is a CI step. Its places are every country in src/geo/allCountries.ts, not only the planning
+  list.
+- Every form gets a proof read from its government's own page, or a VERIFY_BLOCKED line saying what stopped the read.
+
+## 2026-12-05: Find licenses gave a US template abroad, and the plan engine under it had wrong-place faults no test walked
+
+**What happened.** The founder's QA report: outside three US presets, Find licenses listed one US template for every
+place on earth (an IRS EIN, a "state sales tax permit" and a "county health permit" in Hong Kong, Paris and Buenos
+Aires); the signed-in search listed what the model remembered; the step log said it had read a city's rules it never
+read; a money transfer business in New York and Hong Kong got no money licence. Every surface now lists the forms
+library's rows through one resolver (src/plan/find.ts). Running the library itself over every place and kind then found
+what no test had walked: "San José, Costa Rica" planned as San Jose, California (a city's name matched before the
+country named after it), "Valencia, Venezuela" as Spain, "London, Ontario" as England and "Hamilton, ON" as a US address;
+Nebraska's and Delaware's sales tax permit and unemployment account listed twice, once from the library and once as
+"We'll confirm" (the hand-kept TAX_FORMS and EMPLOYER_FORMS lists missed every state added since); Iowa's food licence
+not counted as one because "processing plant" contains "plan"; a restaurant in Bangkok, Jakarta or London, Ontario
+listed no food licence and a bar almost anywhere abroad no alcohol licence; Pittsburgh given Pennsylvania's state food
+licence where the Department's own page says Allegheny County licenses; Macau said to have no local permits over its
+Municipal Affairs Bureau's own.
+
+**Why.** Each surface had its own way to answer, so fixing one left the others; and the plan engine was tested on chosen
+places, never on every place it can read against properties that hold for all of them. Lists kept by hand (which forms
+are a state's sales tax registration) went stale the day a state was added.
+
+**Rules.**
+- Find licenses has one resolver: `licensesFor` (src/plan/find.ts). The sample, the signed-in search and Odelia's
+  `show_licenses` list its rows and nothing else; a row is from the library (with its quote when current) or names who to
+  ask; a place not mapped is said so.
+- A place that names a country is read as that country: the country named at its end wins over a city of the same name
+  elsewhere (src/forms/world.ts `namedIn`); regions people write instead of a country (Ontario, BC, New South Wales)
+  place it (src/geo/allCountries.ts `REGIONS`).
+- What a form does is read from the form as well as from a hand list (src/plan/preview.ts `isTaxForm`,
+  `isEmployerForm`, `rolesAll`); a list kept by hand is never the only way a new row is recognised.
+- A food place lists a food licence and a bar an alcohol licence wherever it opens: from the library, or a row naming
+  who to ask.
+- `npm run test:jurisdictions` (scripts/jurisdiction-sweep.ts) walks every place the library can read, times ten kinds
+  of business, against seven properties (country, no foreign rows, no step twice, honest counts, one currency, local
+  said truly, sector floor), and every city against every country's name. It runs in CI and every hour
+  (.github/workflows/jurisdiction-watch.yml); a new place, state or form is checked the day it lands.

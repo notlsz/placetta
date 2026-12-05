@@ -5,15 +5,36 @@
    of link, must sign the invited person in, take the token out of the address, offer a password, then ask the server
    to join them before it reads their workspaces. A used link must land on sign-in and say so.
 
-   Build and serve first (the backend is answered here, so the address only has to be one nothing listens on):
-     VITE_SUPABASE_URL=http://127.0.0.1:54999 VITE_SUPABASE_KEY=sb_publishable_test npx vite build --outDir /tmp/invite-app/app
-     (cd /tmp/invite-app && python3 -m http.server 4933)
-   Then: npm run test:invite            (APP=http://localhost:4933/app/ by default)
-   Playwright: set PLAYWRIGHT to its index.mjs if `import("playwright")` can't find it; CHROME to a browser to use. */
+   npm run test:invite builds the app (its backend at an address nothing listens on: every call is answered here),
+   serves it, and runs. CI runs it with the other browser checks (Dec 4: the screen after the email link went in, this
+   check was only run by hand, and the lapsed-invite case stopped on the new screen unnoticed; docs/LESSONS.md).
+   APP=<url> runs it on a build already served instead. Playwright: $PLAYWRIGHT, then the project's, then the filer's
+   playwright-core (what CI installs), then a global copy; CHROME to a browser to use. */
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 
-const APP = (process.env.APP || "http://localhost:4933/app/").replace(/\/?$/, "/");
+const ROOT = resolve(new URL("..", import.meta.url).pathname);
 const API = (process.env.API || "http://127.0.0.1:54999").replace(/\/$/, "");
-const { chromium } = await import(process.env.PLAYWRIGHT || "playwright");
+const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
+  .catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")))
+  .catch(() => import("/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"));
+
+let APP = process.env.APP ? process.env.APP.replace(/\/?$/, "/") : "";
+if (!APP) {
+  const dir = mkdtempSync(join(tmpdir(), "placetta-invite-"));
+  console.log("Building the app ...");
+  const b = spawnSync("npx", ["vite", "build", "--outDir", join(dir, "app"), "--emptyOutDir", "--logLevel", "error"], { stdio: "inherit", cwd: ROOT,
+    env: { ...process.env, VITE_SUPABASE_URL: API, VITE_SUPABASE_KEY: "sb_publishable_test", VITE_PREVIEW: "", VITE_TURNSTILE_SITE_KEY: "" } });
+  if (b.status !== 0 || !existsSync(join(dir, "app", "index.html"))) { console.error("test:invite: the build failed"); process.exit(1); }
+  const port = await new Promise(ok => { const sv = createServer(); sv.listen(0, () => { const n = sv.address().port; sv.close(() => ok(n)); }); });
+  const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", dir], { stdio: "ignore" });
+  process.on("exit", () => { server.kill(); rmSync(dir, { recursive: true, force: true }); });
+  APP = `http://127.0.0.1:${port}/app/`;
+  for (let i = 0; i < 50; i++) { try { if ((await fetch(APP)).ok) break; } catch { /* not up yet */ } await new Promise(r => setTimeout(r, 100)); }
+}
 
 const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = (sub, email) => `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub, email, aud: "authenticated", role: "authenticated", aal: "aal1", amr: [{ method: "otp", timestamp: 1 }], session_id: sub, exp: Math.floor(Date.now() / 1000) + 3600 })}.sig`;
@@ -127,6 +148,14 @@ try {
   {
     const s = session(INVITEE);
     const { ctx, page, calls, errors } = await open(browser, `${APP}#access_token=${s.access_token}&expires_in=3600&refresh_token=${s.refresh_token}&token_type=bearer&type=magiclink`, { lapsed: true });
+    // after an email link, the screen that says who signed in comes first (src/cloud/Paywall.tsx Verified, Abridge's
+    // "Sign-in Successful"), as the other walks click through it (scripts/qa-walk.mjs); then the app opens and says it
+    await settle(page, () => !!document.querySelector("[data-verified]") || /invite has expired or was withdrawn/i.test(document.body.innerText));
+    if (await page.$("[data-verified]")) {
+      const v = await text(page);
+      check("the screen after the link names who signed in", v.includes(INVITEE.email), v.slice(0, 200));
+      await page.click("[data-verified] .sbtn");
+    }
     const said = await settle(page, () => /invite has expired or was withdrawn/i.test(document.body.innerText));
     const t = await text(page);
     check("they're told the invite lapsed and what to do", said && /send it again/i.test(t), t.slice(0, 300));

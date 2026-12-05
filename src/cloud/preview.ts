@@ -271,6 +271,8 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
         const ws = t("workspaces")[0];
         db.tables.team_tasks = [
           { id: uuid(), kind: "handoff", filing_id: null, workspace_id: ws?.id ?? null, title: "Self-filing isn't on for this agency yet. The Placetta team submits it. (preview example)", detail: null, created_at: now(), done_at: null },
+          { id: uuid(), kind: "handoff", filing_id: null, workspace_id: ws?.id ?? null, title: "Ohio Articles of Organization (preview example)", detail: { white_glove: true, official: "oh-sos-llc", due_at: new Date(Date.now() + 864e5).toISOString() }, created_at: now(), done_at: null },
+          { id: uuid(), kind: "handoff", filing_id: null, workspace_id: ws?.id ?? null, title: "Hong Kong company incorporation (preview example)", detail: { white_glove: true, official: "hk-cr-incorporate", due_at: new Date(Date.now() - 3600e3).toISOString() }, created_at: now(), done_at: null },
           { id: uuid(), kind: "destination_stale", filing_id: null, workspace_id: null, title: "Re-check NYC DOHMH destinations (last checked 2026-07-01) on nyc.gov (preview example)", detail: null, created_at: now(), done_at: null },
         ];
         save();

@@ -2,7 +2,7 @@
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 import { DEST, destinationProblems, staleDestinations, TO_VERIFY, type Dest } from "./destinations.ts";
 import {
-  afterHold, asAgent, askedToResubmit, canFaxSigned, canFaxSignedFor, check, emailFor, envFrom, faxFailures, faxFile, faxTo, feeBlocks, type Filing, hasLoginFor, holdMinutes,
+  afterHold, asAgent, whiteGlove, WHITE_GLOVE, whiteGloveLine, askedToResubmit, canFaxSigned, canFaxSignedFor, check, emailFor, envFrom, faxFailures, faxFile, faxTo, feeBlocks, type Filing, hasLoginFor, holdMinutes,
   fallback, handBackDue, handoffPacket, holds, isForeign, killSwitchOn, selfFileScope, workerOn, workerState, mailOutcome, mailTo, OWNER_REF, ownerPacket, pick, PORTAL_FAILED, refusalOf, REVIEW_HOURS, rerouteDue,
   sentByYou, signedCopy, teachRefusal, teamApproved, waysToSend, whyYours, YOURS_REF, checkCents, lobCheckBody, captchaPlan, pastRejectionProblems, riskRows, secretOn,
 } from "./logic.ts";
@@ -549,6 +549,31 @@ Deno.test("sent as agent only when the database marked it and the payload names 
   assert(!asAgent(filing({ agent: { auth: A } } as Partial<Filing["payload"]>)), "a payload alone (a customer's own insert loses the mark) is not enough");
   assert(!asAgent(filing({}, { agent_auth: A })), "nor the mark with no packet in the payload");
   assert(!asAgent(filing({ agent: { auth: "33333333-3333-4333-8333-333333333333" } } as Partial<Filing["payload"]>, { agent_auth: A })), "nor another packet");
+});
+
+Deno.test("white glove: no checked route goes to a Placetta specialist, never a form that is the owner's own", async () => {
+  const { DEST, TEAM_ONLY } = await import("./destinations.ts");
+  const noDest = (official: string) => filing({ official } as Partial<Filing["payload"]>);
+  // a state whose pages refuse automated reading (Ohio's LLC), a country's registry: no destination, so a specialist
+  for (const id of ["oh-sos-llc", "ky-np-form", "jp-company-registration", "hk-cr-incorporate"]) {
+    assert(!DEST[id], `${id} has no destination`);
+    assert(whiteGlove(noDest(id), undefined), `${id}: a specialist files it`);
+  }
+  // the owner's own (an exam, a licensed professional's permit, a payment): never handed to the team
+  for (const id of Object.keys(TEAM_ONLY).slice(0, 20)) assert(!whiteGlove(noDest(id), undefined), `${id} stays the owner's`);
+  // a visa is the traveller's own application: never a specialist's
+  assert(!whiteGlove(noDest("visa-kh-evisa"), undefined));
+  assert(!whiteGlove(filing({ official: undefined } as Partial<Filing["payload"]>), undefined), "no form, no handoff");
+  // a form with a destination goes the way pick() decides, never white glove
+  assert(!whiteGlove(noDest("tx-205"), DEST["tx-205"]));
+  // what the owner reads: who files it, that the fee and a signature only they may make still come back to them
+  assert(/Placetta specialist/.test(WHITE_GLOVE.en) && /signature or its fee/.test(WHITE_GLOVE.en) && /快哉专员/.test(WHITE_GLOVE.zh));
+  // and when a specialist starts on it, New York time; no date, no claim of one
+  const line = whiteGloveLine("2026-12-07T23:00:00Z");
+  assert(/starts on it by Mon, Dec 7, 6:00 PM ET\.$/.test(line.en), line.en);
+  assert(/美东时间 12月7日.*前开始办理/.test(line.zh), line.zh);
+  assertEquals(whiteGloveLine(null), WHITE_GLOVE);
+  assertEquals(whiteGloveLine("not a date"), WHITE_GLOVE);
 });
 
 Deno.test("a fee that goes with a mailed form: a Lob check under the fee authority and cap, only with checks on; otherwise the team as today", () => {

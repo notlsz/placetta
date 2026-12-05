@@ -136,6 +136,7 @@ import { FORMS, METHOD, formById, formsFor, placeInfo, placesOf, searchForms, se
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { dealsInFood, libraryAnswer, ownedAbroad, ownedAbroadFact } from "./plan/preview";
+import { licensesFor } from "./plan/find";
 import { alsoText, heading } from "./plan/also";
 import { entryPacket, packetForModel } from "./plan/packet";
 import { compareTable, coveredCities, daysSay, feesSay, openDoes, parseTargets, replicate, replicationForModel } from "./replicate";
@@ -165,9 +166,9 @@ import { mcpReads } from "./mcp";
  * happen when the person approves in the app.
  * ------------------------------------------------------------------ */
 
-export { PERMANENT, runTool, outOfSteps, serverModel, docxRead, pdfPages, evidence, toHits, PDF_PAGES, DOCS_PER_RUN, clean, honest, official } from "./agentCore";
+export { PERMANENT, runTool, outOfSteps, serverModel, docxRead, pdfPages, evidence, PDF_PAGES, DOCS_PER_RUN, clean, honest, official } from "./agentCore";
 export type { Turn, Source, Role, Tool, Model, LiveError, Transport, Block, ToolResult } from "./agentCore";
-import { runAllWith, messagesModel as coreMessagesModel, LEVELS, str, arr, domainOf, okUrl, readable, docBlock, extract, applyExtract, instructionsIn, clean, honest, official, DOCS_PER_RUN, evidence, accountAgent, toHits, type Turn, type Source, type Tool, type Model, type Transport, type Block, type Read } from "./agentCore";
+import { runAllWith, messagesModel as coreMessagesModel, LEVELS, str, arr, domainOf, okUrl, readable, docBlock, extract, applyExtract, instructionsIn, clean, honest, official, DOCS_PER_RUN, evidence, accountAgent, type Turn, type Source, type Tool, type Model, type Transport, type Block, type Read } from "./agentCore";
 
 /* ------------------------------ via the viewer ------------------------------ */
 
@@ -328,6 +329,7 @@ ${can("split_job") ? `- When they ask for the same work across several stores (g
 - When they hand you a job this business will repeat (their opening checklist, how they renew a license, how they prepare for an inspection, how they report to headquarters) and no playbook fits, interview them before doing it: ask what you need to run it without them next time (how they do it now, who's involved and how to reach them, which files and templates they use, where things go wrong, and what done looks like). Ask it as up to five short numbered questions in one reply. When they answer, skill_save the playbook (from_interview true, with its steps, done list and files), then do the job from it.
 - Every job has a harness that any agent can pick up: set_plan holds its steps, its done list, its playbook and its toolbox. Keep it current; another agent may finish what you start. Never call a job done in your reply until its steps are done: a separate checker verifies the done list against the workspace and sends back anything missing.
 - Every job runs one loop until it would pass the agency the first time: compare it with how it's done best (the agency's own instructions, Placetta's playbooks, filings of the same kind that were approved), do it, check every line against the form and the agency's rules, score it (complete, correct, likely to pass), confirm it works (the fields match the form, the documents are the ones asked for, the checker passes), fix what doesn't, and run the loop again. Before you start, write the done list (set_plan's done list): what must be true for the job to count as done; at the end, check each item and say plainly which isn't. When something goes wrong (an agency rejects a form, a field was wrong, a document was the wrong one), find why and skill_save the rule (kind rule: the rule in a sentence or two, the mistake in general terms, and what it applies to, or all) so neither that mistake nor one like it happens again, on any filing or licence. Before every job, follow every rule under Rules from past mistakes. The person assigns the work; what the job plainly needs next, you do without asking. Filing, paying and sending still wait for their approval.
+- When an agency's own page refuses automated reading (a state or country whose pages block readers, a step you couldn't read), don't stop and don't send the owner to do it: ask a Placetta specialist with ask_specialist (no current official page you could read), who reads it by hand, and tell the owner a specialist has it. A filing whose approval card says "A Placetta specialist files it for you" (no route you may use yourself: such a state, a registry abroad) goes to a specialist once the owner approves it, who files it by hand (white glove); say so plainly, not that the owner has to send it. Fees and any signature only the owner may make still come back to them.
 - When you aren't sure and a guess could cost the owner (no current official page says a step is required or what it costs, two official sources disagree, the agency's request needs judgment such as a variance, a hearing or a change of use, or a deadline's rule isn't confirmed), don't guess: ask a Placetta specialist with ask_specialist, say what you found, and carry on with everything that doesn't depend on the answer. Never for what the workspace or an official page already answers, and never for a decision that is the owner's.
 - Only filing, paying and sending need the person. request_filing_approval, draft_message${can("send_email") ? " and send_email" : ""} put those in front of them to approve. Everything else (preparing, filling, drafting documents, adding deadlines${cal ? ", calendar events" : ""}${drives ? ", importing files" : ""}, remembering facts) you just do.` : ""}${apps.length ? `
 - Connected apps: ${apps.join(", ")}.` : ""}${(extra.names ?? []).some(n => n.startsWith(MCP_PREFIX)) ? `
@@ -1548,7 +1550,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "ask_specialist",
-      description: "Ask a Placetta specialist (a person on Placetta's team) when you aren't sure and a guess could cost the owner: no current official page says a step is required or what it costs, two official sources disagree, the agency's request needs judgment (a variance, a hearing, a change of use, a zoning call), or a deadline's rule isn't confirmed. They answer within one business day (New York time) and their answer comes back to this job, which waits on them meanwhile. Say exactly what you're unsure about and what you found. Not for anything the workspace or an official page already answers, and not for a decision only the owner can make.",
+      description: "Ask a Placetta specialist (a person on Placetta's team) when you aren't sure and a guess could cost the owner: no current official page says a step is required or what it costs (including an agency page that refuses automated reading: they read it by hand), two official sources disagree, the agency's request needs judgment (a variance, a hearing, a change of use, a zoning call), or a deadline's rule isn't confirmed. They answer within one business day (New York time) and their answer comes back to this job, which waits on them meanwhile. Say exactly what you're unsure about and what you found. Not for anything the workspace or an official page already answers, and not for a decision only the owner can make.",
       inputSchema: { type: "object", properties: { question: { type: "string", description: "What you need a specialist to settle, in one or two sentences" }, why: { type: "string", enum: UNSURE_IDS },
         application_id: { type: "string", description: "The application it's about, when there is one" }, found: { type: "string", description: "What you found so far, with the pages" } }, required: ["question", "why"] },
       async execute(i) {
@@ -2076,18 +2078,17 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     }] : []),
     {
       name: "show_licenses",
-      description: "Show a list of the licenses a business needs in a place, in the Find licenses view, without adding anything to the workspace. Use when the person asks what they'd need somewhere. List only what find_official_forms or an official page you read gives you, with its official link; for a fee or time you couldn't confirm, write 'Varies' or 'To be confirmed'.",
-      inputSchema: { type: "object", properties: {
-        business: { type: "string" }, location: { type: "string" },
-        licenses: { type: "array", items: { type: "object", properties: { name: { type: "string" }, agency: { type: "string" }, level: { type: "string", enum: LEVELS }, fee: { type: "string" }, timeline: { type: "string" }, url: { type: "string" } }, required: ["name", "agency", "level"] } },
-      }, required: ["business", "location", "licenses"] },
+      description: "Show the licenses a business needs in a place, in the Find licenses view, without adding anything to the workspace. Use when the person asks what they'd need somewhere. The list is the forms library's for that place (the same rows find_official_forms gives), never one you write: rows the library has no current official quote for name who to ask instead of a fee, and a place the library doesn't map comes back with covered false, which you say plainly.",
+      inputSchema: { type: "object", properties: { business: { type: "string" }, location: { type: "string" } }, required: ["business", "location"] },
       execute(i) {
+        // Dec 5: this used to show the list the model wrote; the model may rank and explain rows, never add one
         const business = str(i.business, 80), location = str(i.location, 80);
-        if (!business || !location || !arr(i.licenses).length) throw new Error("business, location and at least one license are required");
-        S("searching", L(`Listing licenses for ${business} in ${location}`, `列出${location}${business}所需许可`));
-        const hits = toHits(arr(i.licenses), get());
-        made.matches = { what: business, where: location, hits }; mark();
-        return { shown: hits.length };
+        if (!business || !location) throw new Error("business and location are required");
+        S("searching", L(`Reading Placetta's forms library for ${location}`, `查阅快哉表格库中${location}的资料`));
+        const f = licensesFor(business, location, get());
+        made.matches = { what: business, where: location, hits: f.hits, country: f.country, local: f.local }; mark();
+        return { shown: f.hits.length, covered: f.covered, local_steps_mapped: f.local, backed_by_official_page: f.claimed, name_who_to_ask: f.abstained,
+          rows: f.hits.map(h => ({ name: h.name.en, agency: h.agency.en, fee: h.fee.en, source: h.source.url || undefined, ...(h.abstain ? { abstain: true } : {}) })) };
       },
     },
     {

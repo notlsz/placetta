@@ -115,6 +115,42 @@ const ROWS: Row[] = [
     portal: "https://applicant.visaburkina.bf/", info: "https://www.visaburkina.bf/les-visas-dentree-au-burkina-faso-le-visa-court-sejour/", plain: ["Burkina Faso's online visa, run by its national police.", "布基纳法索在线签证，由国家警察总局运营。"], business: true },
 ];
 
+/* Each portal form's proof: one sentence read on the issuing government's own page (2026-12-05, scripts/eval/proof-read.py),
+   naming the online application or the visa it issues. A route with no such sentence on a page this reader could open
+   is listed in src/forms/verify.ts VERIFY_BLOCKED with what stopped it. */
+const PROOF_READ = "2026-12-05";
+const PROOF: Record<string, { quote: string; read: string; en?: string }> = {
+  "vn-evisa": { quote: "Vietnam E-visa is valid for maximum of 90 days, single or multiple entry.", read: "https://evisa.xuatnhapcanh.gov.vn/en_US/web/guest/trang-chu-ttdt" },
+  "id-visitor-voa": { quote: "evisa.imigrasi.go.id is a government portal run by the Directorate General of Immigration Ministry of Law and Human Rights.", read: "https://evisa.imigrasi.go.id/front/info/evoa" },
+  "kh-evisa": { quote: "The Cambodia e-Visa, or Electronic Visa, was introduced by the Ministry of Foreign Affairs and International Cooperation in April 2006.", read: "https://recberlin.mfaic.gov.kh/en-us/cambodias-e-visa" },
+  "tr-evisa": { quote: "The Electronic Visa (e-Visa) Application System was launched on 17 April 2013 by the Ministry of Foreign Affairs of the Republic of Türkiye.", read: "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa" },
+  "eg-evisa": { quote: "An e-Visa is an official document permitting entry into and travel from Egypt.", read: "https://www.visa2egypt.gov.eg/eVisa/FAQ" },
+  "ke-eta": { quote: "must have an approved Electronic Travel Authorisation (eTA) before the start of their journey.", read: "https://etakenya.go.ke/how-to-apply" },
+  "lk-visa-free": { quote: "A free Visa regime is implemented for nationals of China, India, Indonesia, Russia, Thailand, Malaysia, and Japan with immediate effect.", read: "https://www.eta.gov.lk/slvisa/" },
+  "ph-9a": { quote: "Welcome to the Philippine Visa Online Portal", read: "https://evisa.gov.ph/page/policy" },
+  "tz-visa": { quote: "The first option is obtaining Visa by applying online through Tanzania Immigration Services official website (www.immigration.go.tz)", read: "https://www.immigration.go.tz/documents/Visa-guideline.pdf" },
+  "ug-tourist": { quote: "This visa is granted to travelers coming to Uganda for tourism, medical treatment, family visit etc.", read: "https://www.immigration.go.ug/services/tourist-visa" },
+  "sc-visitor-permit": { quote: "Please click https://seychelles.govtas.com/ to complete your immigration forms.", read: "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles" },
+  "in-evisa": { quote: "For e-Tourist and e-Business visa, Applicants of the eligible countries/territories may apply online minimum 4 days in advance of the date of arrival.", read: "https://indianvisaonline.gov.in/evisa/tvoa.html" },
+  "ru-evisa": { quote: "The unified e-visa is valid for the entry into and exit from the Russian Federation only through the following state border crossing points", read: "https://evisa.kdmid.ru/Home/Instruction" },
+  "mz-evisa": { quote: "Welcome to the new Mozambique visa platform, launched on 11 February 2026.", read: "https://evisa.gov.mz/" },
+  "mw-evisa": { quote: "travelers are strongly encouraged to apply for a visa prior to departure through the official evisa portal (evisa.gov.mw)", read: "https://www.evisa.gov.mw/" },
+  "iq-evisa": { quote: "applicants can easily apply for their visas online by visiting the following link: https://eservice.evisa.iq", read: "https://mofa.gov.iq/manila/?p=3181" },
+  "zw-visa": { quote: "Visas can be applied online at www.evisa.gov.zw", read: "https://www.zimimmigration.gov.zw/" },
+  "bd-visa": { quote: "Step 1: Fill up and submit the Online Visa Application Form", read: "https://visa.gov.bd/" },
+  "co-v-tourism": { quote: "Para presentar su solicitud de visa usted deberá:", read: "https://cancilleria.gov.co/node/18628", en: "To submit your visa application you must:" },
+  "ss-evisa": { quote: "Apply for Visa to South Sudan online", read: "https://evisa.gov.ss/" },
+  "sb-visitor": { quote: "Find the right visa for your visit to Solomon Islands", read: "https://immigration.gov.sb/visiting/" },
+  "bi-entry-visa": { quote: "Demande de rendez-vous de visa", read: "https://migration.gov.bi/Services", en: "Visa appointment request" },
+  "tt-evisa": { quote: "Apply online for your eVisa or Student Permit to enter or study in T&T.", read: "https://ttconnect.gov.tt/visa-student-permit" },
+  "sz-evisa": { quote: "Avoid the hassle of airport queues and apply for an eVISA instead.", read: "https://evisa.gov.sz/" },
+  "lr-voa": { quote: "Apply for your Visa on Arrival simply from the comfort of your home.", read: "https://visaonarrival.lis.gov.lr/" },
+  "bj-evisa": { quote: "Le suivi éditorial, graphique et technique est assuré par le Ministère chargé de l’intérieur (direction de l’immigration).", read: "https://evisa.bj/legal-notice", en: "The site's editorial, design and technical upkeep is by the Ministry of the Interior (immigration directorate)." },
+  "gy-visitor-visa": { quote: "Before filling out this application, gather and be prepared to upload a scanned version of the following documents", read: "https://eservices.iss.gov.gy/visitor-visa" },
+  "td-evisa": { quote: "Le suivi éditorial, graphique et technique est assuré par le Ministère des Affaires Etrangères", read: "https://www.evisa.td/legal-notice", en: "The site's editorial, design and technical upkeep is by the Ministry of Foreign Affairs" },
+  "md-evisa": { quote: "10 lucruri pe care trebuie sa le cunoşti despre serviciul eVisa", read: "https://www.evisa.gov.md/", en: "10 things to know about the eVisa service" },
+};
+
 /** The route a portal form applies for, by route id. */
 export const VISA_PORTAL_OF: Record<string, string> = Object.fromEntries(ROWS.map(r => [r.route, `visa-${r.route}`]));
 
@@ -123,7 +159,10 @@ export const VISA_PORTAL_FORMS: OfficialForm[] = ROWS.map((r, k) => ({
   segments: ["restaurant", "retail", "seller", "warehouse"], needs: { reference: true }, method: "online" as const, order: 97 + k / 100,
   how: B("Odelia fills it on the government's own portal; the applicant writes the passport number, reads the declaration and accepts it on that page, and pays the fee there.",
     "Odelia 在政府官方网站上填写；申请人在该页面亲自填写护照号码、阅读并确认声明，并在该页面支付费用。"),
-  url: r.portal, info: r.info, fee: null,
+  // the source shown is the page the proof's sentence was read on (scripts/invariants.ts)
+  url: r.portal, info: PROOF[r.route]?.read ?? r.info, fee: null,
   feeNote: B("The portal shows its fee on the payment page; the applicant pays it there.", "官方网站在付款页面显示费用，由申请人在该页面支付。"),
   plain: B(...r.plain), attach: structuredClone(r.business ? [...ATTACH, BUSINESS] : ATTACH), checked: "page" as const, fields: structuredClone(PORTAL_FIELDS),
+  ...(PROOF[r.route] ? { proof: { quote: PROOF[r.route].quote, checked: PROOF_READ, read: PROOF[r.route].read,
+    ...(PROOF[r.route].en ? { en: PROOF[r.route].en } : {}) } } : {}),
 }));

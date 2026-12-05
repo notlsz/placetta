@@ -85,6 +85,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-04, later (founder, on the sign-up screens: "score all these out of 10 / Make it look 9.5 exceptional like
+  anthropic and openai ours look shit now"): scored again side by side with Claude's pricing page (the first scores,
+  9.5 and 9, were from memory, and the screenshots lacked the site's fonts: docs/LESSONS.md). The six sign-in emails,
+  the screen after the link and the paywall redrawn (docs/COMPARE-ALL.md, sign-up); the fit check now refuses to run
+  without /fonts/ beside the build. Checked: Go renders all twelve email settings, `node scripts/fit-check.mjs --signin
+  --align` 0 offenders on the welcome and the paywall at 375, 768, 1280 and 1440, `test:bot`, `test:crash`,
+  `test:edges`, `test:lessons`. The emails still wait on the deploy token (Waiting on the founder).
+
 - 2026-12-04 (founder: "make finding customers 9.5 / also add in the paywall now ... we only offer our service to paid
   customers ... create a exceptional confirmation email ... image 2-3 after verification"):
   Finding customers: a lead is saved only from a page read in the run, its contact only as that page shows it, and
@@ -366,3 +374,14 @@ Open:
   Corporation Commission's fee schedule; South Carolina's nonprofit, limited partnership and LLP from the state code
   (Title 33). 98 kind rows in 37 states; 156 of 199 formation rows have a destination. Michigan's LLP is paper only ("800 Application to Register LLP $100 No") and has no mailing address
   quoted yet, so it isn't added. SOSPortal and MiBusiness are teach-first until a supervised run.
+- 2026-12-04, night (founder: "For states that block automated readings you transfer to a placetta staff member for
+  white glove service same with countries"): a filing with no checked destination now goes, once approved, to a named
+  Placetta specialist on the team's queue instead of back to the owner (file function `toWhiteGlove`); the approval card,
+  the plan card, the first run and Odelia say "A Placetta specialist files it for you". 802 forms take that route: the
+  43 formation rows in the 14 states whose pages refuse automated reads, and every form abroad without a route of its own.
+  The owner's own forms (TEAM_ONLY), visas, fees and the owner's own signatures stay theirs. America.gov: its answer site
+  isn't in any search index and refuses automated readers, so it stays a by-hand source.
+- 2026-12-05 (founder: "make it 9.5 all around"): each white-glove handoff now carries when a specialist starts (one
+  business day, New York time); the owner's message names it, and the queue's Team tasks show "White glove, start by …"
+  or "late since …" (walked in staff-ops at 1280, 768 and 375, English and Chinese). The built-in browser read of the 14
+  blocked states' pages was refused as unauthorized access, so they stay white glove rather than routed.

@@ -9,7 +9,8 @@ import STEPS from "./forms/filingSteps.json";
 /* Who files it and how long the agency takes, on every approval card: from data Placetta already keeps, never a guess.
    Who: the form's first-try route (src/forms/filingRoutes.json, written with docs/FILING_COVERAGE.md by
    scripts/filing-coverage.mjs from supabase/functions/file/destinations.ts). A form with no route of its own, or one the
-   registry doesn't have, Odelia prepares with a packet and the business sends, and the card says so.
+   registry doesn't have, Odelia prepares with a packet and the business sends, and the card says so; a form whose
+   route is "specialist" a Placetta specialist files by hand.
    How long: the agency's own published processing time from the registry (src/forms), else the application's estimate
    when it states one. With neither, the card says nothing about time. Pure: NeedRow and the approval sheet render it,
    scripts/review-fixes-test.ts tests it. */
@@ -20,8 +21,10 @@ import STEPS from "./forms/filingSteps.json";
 /* faxSigned, emailSigned: the agency needs ink but takes a copy; the owner signs the page (Placetta mails it to them
    with one tap) and uploads a photo, and Odelia faxes or emails it. kitReturn: the agency wants the original by mail;
    Placetta mails the owner the page with a return envelope addressed to the agency, and the owner signs and posts it. */
-export type RouteKind = "portal" | "email" | "fax" | "mail" | "owner" | "faxSigned" | "emailSigned" | "kitReturn" | "ownerSigns" | "notReady" | "team";
-const KINDS = new Set<RouteKind>(["portal", "email", "fax", "mail", "owner", "faxSigned", "emailSigned", "kitReturn", "ownerSigns", "notReady", "team"]);
+/* specialist: no route Odelia may use on her own (a state whose pages refuse automated reading, a country's registry):
+   a Placetta specialist files it by hand, white glove (supabase/functions/file/logic.ts whiteGlove). */
+export type RouteKind = "portal" | "email" | "fax" | "mail" | "owner" | "faxSigned" | "emailSigned" | "kitReturn" | "ownerSigns" | "notReady" | "specialist" | "team";
+const KINDS = new Set<RouteKind>(["portal", "email", "fax", "mail", "owner", "faxSigned", "emailSigned", "kitReturn", "ownerSigns", "notReady", "specialist", "team"]);
 const BY_ID = ROUTES as Record<string, string>;
 /** The steps that stay the person's on a route Placetta sends (scripts/filing-coverage.mjs): "pay", the agency's fee on
  *  its own site, which the portal worker always hands back. */
@@ -38,6 +41,7 @@ const WHO: Record<RouteKind, Bi> = {
   owner: B("Odelia prepares it and you send it", "Odelia 准备好，由您寄出"),
   ownerSigns: B("Odelia prepares it, you sign and send it", "Odelia 准备好，由您签字寄出"),
   notReady: B("Odelia prepares it and you submit it on the agency's site", "Odelia 准备好，由您在机构网站上提交"),
+  specialist: B("A Placetta specialist files it for you", "由快哉专员为您提交"),
   team: B("Odelia prepares it and you send it", "Odelia 准备好，由您提交"),
 };
 
@@ -64,26 +68,30 @@ export function personSteps(app?: Pick<Application, "official">): Bi[] {
 
 /** What the plan's open items are, by who acts (M6, the plan card): only from the route data above, never a guess.
  *  sends: a route Odelia submits on (portal, email, fax, mail; a fax after the owner signs counts too).
+ *  staff: no route Odelia may use on her own, so a Placetta specialist files it by hand (white glove).
  *  yours: Odelia prepares it and the business (or its notary or lawyer) submits it, including a form whose automatic
  *  filing isn't switched on. unsure: Odelia doesn't claim the step at all yet (abstain): ask the office it names.
  *  A step the owner does alone (a certificate, insurance) isn't counted. */
-export function planSplit(apps: Pick<Application, "official" | "status" | "abstain" | "yours" | "specialist">[]): { sends: number; yours: number; unsure: number } {
+export function planSplit(apps: Pick<Application, "official" | "status" | "abstain" | "yours" | "specialist">[]): { sends: number; staff: number; yours: number; unsure: number } {
   const open = apps.filter((a) => a.status !== "approved" && !a.yours);
-  const out = { sends: 0, yours: 0, unsure: 0 };
+  const out = { sends: 0, staff: 0, yours: 0, unsure: 0 };
   for (const a of open) {
     if (a.abstain) { out.unsure++; continue; }
     const k = routeOf(a);
     if (!a.specialist && (k === "portal" || k === "email" || k === "fax" || k === "mail" || k === "faxSigned" || k === "emailSigned")) out.sends++;
+    else if (!a.specialist && k === "specialist") out.staff++;
     else out.yours++;
   }
   return out;
 }
 
 /** The plan card's line for that split, in plain words; null when nothing is open. */
-export function planSplitLine(s: { sends: number; yours: number; unsure: number }): Bi | null {
-  if (!s.sends && !s.yours && !s.unsure) return null;
+export function planSplitLine(s: { sends: number; staff?: number; yours: number; unsure: number }): Bi | null {
+  const staff = s.staff ?? 0;
+  if (!s.sends && !staff && !s.yours && !s.unsure) return null;
   const en: string[] = [], zh: string[] = [];
   if (s.sends) { en.push(`Odelia can submit ${s.sends} for you once you approve`); zh.push(`${s.sends} 项经您批准后可由 Odelia 提交`); }
+  if (staff) { en.push(`a Placetta specialist files ${staff} for you by hand`); zh.push(`${staff} 项由快哉专员为您人工提交`); }
   if (s.yours) { en.push(`${s.yours} she prepares for you to send`); zh.push(`${s.yours} 项由她准备、由您提交`); }
   if (s.unsure) { en.push(`${s.unsure} she can't confirm yet, so she names who to ask`); zh.push(`${s.unsure} 项尚无法确认，她会告诉您该问哪个机构`); }
   return B(`${en.join("; ")}.`.replace(/^./, (c) => c.toUpperCase()), `${zh.join("；")}。`);

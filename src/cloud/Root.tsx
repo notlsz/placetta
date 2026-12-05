@@ -741,7 +741,7 @@ function Onboard({ lang, email, agreedAtSignup = false, note, onCreated, onCance
         {line.trim() && (
           <p className="onb-read" aria-live="polite">
             {what ? <span><I.check />{what}</span> : <span className="miss">{L(B("What kind of business?", "什么类型的业务？"))}</span>}
-            {parsed || (placeNow && f.state) ? <span><I.check />{placeLabel(placeNow)}{!parsed && f.state ? `, ${f.state}` : ""}</span> : <span className="miss">{L(B("Which city and state?", "哪个城市和州？"))}</span>}
+            {parsed || (placeNow && f.state) ? <span><I.check />{placeLabel(placeNow)}{!parsed && f.state ? `, ${f.state}` : ""}</span> : <span className="miss">{L(B("Which city? With its state or country", "哪个城市？请附上所在的州或国家"))}</span>}
             {streetNow && <span><I.check />{streetNow}</span>}
             {whenNow === 3 && <span><I.check />{L(B("Already open", "已开业"))}</span>}
           </p>

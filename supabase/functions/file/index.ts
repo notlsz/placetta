@@ -39,7 +39,7 @@ import {
 import { DEST, destFor, staleDestinations, TEAM_ONLY, type Dest } from "./destinations.ts";
 import { sendEmail as sendSystemEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
-import { asAgent,
+import { asAgent, whiteGlove, whiteGloveLine,
   afterHold, askedToResubmit, type Bi, canFaxSignedFor, canMakeAccount, CHANNEL_SAID, check, DUPLICATE_REF, emailFor, envFrom, fallback, faxFailures, faxFile, faxTo, feeBlocks, type Filing,
   handBackDue, handoffPacket, waitForStart, hasLoginFor, holds, isForeign, type LogEntry, mailOutcome, mailTo, OWNER_REF, pick, type Refusal, refusalOf, sentByYou, signedCopy,
   TEACH_REFUSED, teachRefusal, teamApproved, whyYours, YOURS_REF, selfFileScope, workerOn, workerState,
@@ -186,6 +186,20 @@ async function toTeamAsAgent(f: Filing) {
   return view(await step(f, log(
     `Placetta's filing team sends this as your agent${ag.by ? ` (${ag.by})` : ""}, with the pages you signed when you signed up. Nothing for you to do.`,
     `快哉申报团队将以您代理人的身份${ag.by ? `（${ag.by}）` : ""}，连同您注册时签好的页面一并提交。您无需操作。`, "as_agent"),
+    { channel: "team", requirements_checked: true, agent_state: "handoff", handoff_url: null }));
+}
+
+/** White glove (logic.ts whiteGlove): no route Odelia may use on her own, so a Placetta specialist files it by hand. It
+    goes on the team's queue (a "handoff" task, the detail marked white_glove) and the owner is told who has it; nothing
+    comes back to them unless the agency needs their signature or its fee. */
+async function toWhiteGlove(f: Filing) {
+  const t = f.title.en || f.payload.official || "a filing";
+  // when a specialist starts: one business day, New York time (public.one_business_day); the queue shows it and marks it late
+  const { data: due } = await admin.rpc("one_business_day", { t: new Date().toISOString() });
+  const dueAt = typeof due === "string" ? due : null;
+  await teamTask(f, "handoff", t.slice(0, 200), { white_glove: true, official: f.payload.official ?? null, due_at: dueAt });
+  const line = whiteGloveLine(dueAt);
+  return view(await step(f, log(line.en, line.zh, "white_glove"),
     { channel: "team", requirements_checked: true, agent_state: "handoff", handoff_url: null }));
 }
 
@@ -684,6 +698,7 @@ async function start(f: Filing, req: Request, by: string, resubmit = false) {
   const d = destFor(f.payload.official, f.payload);
   const scope = selfFileScope(f, e, d);
   if (!synth && asAgent(f) && (!scope || !d || d.owner || d.signature === "wet")) return await toTeamAsAgent(f);
+  if (!synth && whiteGlove(f, d)) return await toWhiteGlove(f);
   if (!synth && !scope) return await toYou(f, bi("Placetta doesn't send this form to the agency by itself yet.", "快哉暂时不会自动向机构提交这份表格。"));
   const ePick = synth ? { ...e, channels: ["email", "fax", "mail", "portal"] as typeof e.channels, portalWorker: true, fax: true, mail: true } : e;
   // Where it would go decides what is checked: the filled form and its signature only travel by email, fax and mail.
@@ -709,7 +724,7 @@ async function start(f: Filing, req: Request, by: string, resubmit = false) {
     return await needsYou(f, problems.map((p) => p.en).join(". ").slice(0, 900), problems.map((p) => p.zh).join("；").slice(0, 900), null, "needs_you");
   }
   if (synth) {
-    const to = !d ? "you, with a packet (no destination on file)" : channel === "fax" ? `fax ${faxTo(d, f.payload) ?? "?"}` : channel === "mail" ? `mail to ${mailTo(d, f.payload)?.name ?? "?"}`
+    const to = !d ? (whiteGlove(f, d) ? "a Placetta specialist, by hand (white glove: no destination on file)" : "you, with a packet (no destination on file)") : channel === "fax" ? `fax ${faxTo(d, f.payload) ?? "?"}` : channel === "mail" ? `mail to ${mailTo(d, f.payload)?.name ?? "?"}`
       : channel === "email" ? `email ${d.email}` : channel === "portal" ? `the agency's site ${d.portal ?? ""}`.trim() : channel === "owner" ? "the owner's packet" : "you, with a packet";
     return view(await step(f, log(`Test run: checked and ready to go by ${to}. Nothing was sent.`, `测试运行：已核对，可通过${to}提交。未实际发送。`, "dry_run", channel),
       { channel: channel === "owner" ? "team" : channel, requirements_checked: true, agent_state: "done" }));

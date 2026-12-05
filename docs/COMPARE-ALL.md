@@ -734,10 +734,32 @@ preview shown whole on the paywall, free as the site promises, with the store pl
 Not done: institutional emails only. Many owners sign up with Gmail, QQ or 163 addresses, and Abridge took the
 founder's Gmail; the paywall does the filtering. It is one rule in sign-up if he wants it.
 
-Score: the emails 9.5 as built (both languages rendered by Go's own template engines with every kind of metadata, phone
-and desktop), but not live: the deploy's Supabase token can't change sign-in settings (docs/FLOW-RUNS.md, Waiting on
-the founder); the screens after the link 9.5, live; the paywall 9, live since Dec 5 00:16 UTC (the plan, the renewal
-terms, one button, the owner-only rule and the wait for Stripe; held at 9 until a real checkout has gone through it).
+Score as first shipped (given from memory, and too high; docs/LESSONS.md, Dec 4): the emails 9.5, the screens after
+the link 9.5, the paywall 9. The founder saw them as poor ("ours look shit now"), and side by side he was right.
+
+Second pass, the same night, side by side. Claude's pricing page, read and screenshotted Dec 5 (claude.com/pricing):
+an ivory page, a serif title, a three-way switch, plan cards in white with a hairline, each named in the serif with a
+line under it, a modest price, one black button, a hairline, "Everything in Free, plus:" and a list of checks; the fine
+print centred under the cards. OpenAI's pricing page answers automated readers with a bot check, so it was not
+compared live; its mails and sign-in screens are compared from their shape as above (one white page, the code large,
+the code in the subject). What the first pass had against them: the email a white card on a beige page with a beige
+code box and a beige footer band, in a warm palette the app doesn't use, six blocks and a sign-off; the screen after the
+link carrying the address inside a three-line sentence, under Odelia's everyday face; the paywall a grey slab with the
+checkbox boxed again inside it, the section title in another hand than the plan's, and the demo a stray line. And the
+screenshots were drawn without the site's fonts.
+
+What changed: the email is one white page in the app's palette, the logo in its navy, the title in its serif
+(Newsreader, which Apple Mail loads), one line, one black pill, the code under it in a box that fits it, one line of
+fine print, a hairline and the footer in the same column; all six mails, both languages. After the link, Odelia's
+pleased face, the serif title, the verified address alone in a glass pill with a green check, one line of what's next,
+one button. The paywall: the serif title the plan uses; one white card, the plan named in the serif as Claude names
+its plans, the price, what it bills and saves, "Everything in your free plan, plus:" and the checks, a hairline, the
+renewal terms, the checkbox unboxed, one black button with the price on it, who takes the card; ten or more stores as
+their own row with its own button, as Claude's and ChatGPT's team plans sit beside the personal one.
+
+Score, side by side: the emails 9.5 as built (Go renders all twelve settings; phone and desktop; still not live, as
+above); the screens after the link 9.5 (fit check 0 offenders at 375, 768, 1280 and 1440); the paywall 9.5 against
+Claude's cards (0 offenders at the same widths), held to 9 for proof until a real checkout has gone through it.
 
 ### The first screen, against Grok Bot's (Dec 3, after the founder's phone screenshot)
 
