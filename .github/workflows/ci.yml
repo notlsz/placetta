@@ -82,6 +82,9 @@ jobs:
       - run: npm run test:visa-e2e
       - run: npm run test:banking
       - run: npm run test:entity-kinds
+      # every registry entry: a jurisdiction, a currency that fits it, a proof or a stated reason it has none (it went
+      # 114 failures stale while it ran only by hand)
+      - run: npm run test:registry
       - run: npm run test:documents
       - run: npm run test:lessons
       # every place the library can read, times ten kinds of business, through the one Find licenses resolver: the

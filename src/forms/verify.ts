@@ -232,6 +232,11 @@ export const VERIFY_FORMS: OfficialForm[] = [
 /** What still blocks each entry that stays UNVERIFIED after this pass (read 2026-10-23; Los Angeles's and Santa Clara's
     fictitious business names and Illinois's foreign LLC admission left on 2026-10-24, read in a browser). */
 export const VERIFY_BLOCKED: Record<string, string> = {
+  // visa portals with no sentence this reader could quote (2026-12-05): each is a person's read, never a guess
+  "visa-la-evisa": "cn.laoevisa.gov.la didn't answer this reader on 2026-12-05 (no response at all)",
+  "visa-pk-business-voa": "visa.nadra.gov.pk answered 403 on 2026-12-05",
+  "visa-ag-evisa": "immigration.gov.ag names the \"Electronic Visa Process\" only as a menu item; the page it links builds its text in script",
+  "visa-bf-short-stay": "the contacts page read on 2026-12-05 is a menu; the short-stay visa page names no online application in text this reader gets",
   "ca-prop65": "OEHHA's and p65warnings.ca.gov's pages build their text in script (curl gets an empty shell) and leginfo.legislature.ca.gov answered 403; the 10-employee threshold also isn't asked by the intake",
   "dekalb-plan-review": "dekalbpublichealth.com refused the read on 2026-10-23; Georgia's food rules (dph.georgia.gov) say the county board of health reviews the plans",
   "dekalb-food-permit": "dekalbpublichealth.com refused the read on 2026-10-23; Georgia's food rules (dph.georgia.gov) say the county board of health issues the permit",

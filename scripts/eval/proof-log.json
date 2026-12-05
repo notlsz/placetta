@@ -19193,6 +19193,16 @@
   "context": "d construction work skip content notifying your workplace and construction work proprietors of notifiable workplaces and contractors undertaking construction works are required to give notification of their workplaces (including factories and catering establishments, etc.) or construction works to the commissioner for labour. a proprietor or contracto"
  },
  {
+  "id": "hk-ced-money-service-operator",
+  "read": "https://www.customs.gov.hk/en/service-enforcement-information/anti-money-laundering/msos/index.html",
+  "quote": "Operating a money service without obtaining a money service operator licence from the CCE is an offence",
+  "checked": "2026-12-03",
+  "method": "curl",
+  "found": true,
+  "sha256": "e8ae8a0c7417033b",
+  "context": "equired to apply for a licence from the commissioner of customs & excise (cce). operating a money service without obtaining a money service operator licence from the cce is an offence and liable to a fine of $1,000,000 and imprisonment for two years. under the am"
+ },
+ {
   "id": "hk-hkpf-pawnbrokers-licence",
   "read": "https://www.police.gov.hk/info/doc/licensing/general/en/gls_pawn_guide_08.pdf",
   "quote": "it is an offence to carry on the business as a pawnbroker in any premises without a valid Pawnbrokers Licence",
@@ -22062,16 +22072,6 @@
   "context": "ic of china portugal south korea spain suriname sweden united kingdom venezuela any in-transit passenger or bona fide tourist who is in possession of a return ticket and satisfies the immigration officer that he/she does not intend to remain in the state for a period exceeding twenty-one days. passengers on tourist vessels. for more information, contact: labour division 2"
  },
  {
-  "id": "visa:gy-visitor-visa",
-  "read": "https://eservices.iss.gov.gy/visitor-visa",
-  "quote": "Before filling out this application, gather and be prepared to upload a scanned version of the following documents to facilitate the smooth processing of your Visa Application",
-  "checked": "2026-12-04",
-  "method": "curl",
-  "found": true,
-  "sha256": "f27d6198c5c9b20b",
-  "context": "t for student contact my account log out switch to desk apps login visitor visa before filling out this application, gather and be prepared to upload a scanned version of the following documents to facilitate the smooth processing of your visa application: passport biodata page (mandatory) passport photo of applicant (mandatory) cert"
- },
- {
   "id": "visa:gy-visitor-visa:more1",
   "read": "https://eservices.iss.gov.gy/visitor-visa",
   "quote": "Letter requesting visa on arrival (mandatory)",
@@ -23360,6 +23360,316 @@
   "found": true,
   "sha256": "a2d54ebcc5adac69",
   "context": "llc) $0.00 renewal (annually) $50.00 change of business / mailing address $0.00 limited partnerships articles/certificate of correction – all entities domestic articles/certificate of correction – nonprofit $50.00 certificate of limited partnership $100.00 articles/certificate of correction – domestic $100.00 amendment/restatement/can"
+ },
+ {
+  "id": "visa-vn-evisa",
+  "read": "https://evisa.xuatnhapcanh.gov.vn/en_US/web/guest/trang-chu-ttdt",
+  "quote": "Vietnam E-visa is valid for maximum of 90 days, single or multiple entry.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "7c0bfffa88d04817",
+  "context": "ssued to foreigners by vietnamese immigration department via electronic system. vietnam e-visa is valid for maximum of 90 days, single or multiple entry. outside vietnam foreigners who want to enter vietnam can personally apply for e"
+ },
+ {
+  "id": "visa-id-visitor-voa",
+  "read": "https://evisa.imigrasi.go.id/front/info/evoa",
+  "quote": "evisa.imigrasi.go.id is a government portal run by the Directorate General of Immigration Ministry of Law and Human Rights.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "80766a62745a98dc",
+  "context": "home information about visitor visa general information faq general information evisa.imigrasi.go.id is a government portal run by the directorate general of immigration ministry of law and human rights. visitor visa is a single-entry visa which is valid for 30 days stay in indonesi"
+ },
+ {
+  "id": "visa-kh-evisa",
+  "read": "https://recberlin.mfaic.gov.kh/en-us/cambodias-e-visa",
+  "quote": "The Cambodia e-Visa, or Electronic Visa, was introduced by the Ministry of Foreign Affairs and International Cooperation in April 2006.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "a61ade8cf41e3be2",
+  "context": "លិខិតបញ្ជាក់សំបុត្រកំណើត responsive layout - senate cambodia e-visa information the cambodia e-visa, or electronic visa, was introduced by the ministry of foreign affairs and international cooperation in april 2006. this convenient online platform allows travelers worldwide to apply for a cambo"
+ },
+ {
+  "id": "visa-tr-evisa",
+  "read": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa",
+  "quote": "The Electronic Visa (e-Visa) Application System was launched on 17 April 2013 by the Ministry of Foreign Affairs of the Republic of Türkiye.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "c434f9bd53be1247",
+  "context": "information visa information for foreigners --> visa information for foreigners the electronic visa (e-visa) application system was launched on 17 april 2013 by the ministry of foreign affairs of the republic of türkiye. this system allows visitors travelling to türkiye to easily obtain their e-visa"
+ },
+ {
+  "id": "visa-eg-evisa",
+  "read": "https://www.visa2egypt.gov.eg/eVisa/FAQ",
+  "quote": "An e-Visa is an official document permitting entry into and travel from Egypt.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "9ee7e662d62d6b22",
+  "context": " egypt how to apply disclaimer apply now faq contact us. faq what is an e-visa? an e-visa is an official document permitting entry into and travel from egypt. the e-visa is granted to citizens of the countries shown on the site. applicant"
+ },
+ {
+  "id": "visa-ke-eta",
+  "read": "https://etakenya.go.ke/how-to-apply",
+  "quote": "must have an approved Electronic Travel Authorisation (eTA) before the start of their journey.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "db249e6be3324018",
+  "context": "rs including infants and children who intend to travel to the republic of kenya must have an approved electronic travel authorisation (eta) before the start of their journey. persons who are exempt from obtaining the electronic travel authorisation (eta)"
+ },
+ {
+  "id": "visa-lk-visa-free",
+  "read": "https://www.eta.gov.lk/slvisa/",
+  "quote": "A free Visa regime is implemented for nationals of China, India, Indonesia, Russia, Thailand, Malaysia, and Japan with immediate effect.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "bc983af18dfba5c1",
+  "context": "09.27 00:00) china, india, indonesia, russia, thailand, malaysia, and japan 01. a free visa regime is implemented for nationals of china, india, indonesia, russia, thailand, malaysia, and japan with immediate effect. 02. nationals of the above-nominated countries possessing diplomatic, official,"
+ },
+ {
+  "id": "visa-ph-9a",
+  "read": "https://evisa.gov.ph/page/policy",
+  "quote": "Welcome to the Philippine Visa Online Portal",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "5a8260e70bec461c",
+  "context": "indi arabic ph visa close menu home ph visa policy benefits how to apply log in welcome to the philippine visa online portal the department of foreign affairs is responsible for the issuance of visas thro"
+ },
+ {
+  "id": "visa-tz-visa",
+  "read": "https://www.immigration.go.tz/documents/Visa-guideline.pdf",
+  "quote": "The first option is obtaining Visa by applying online through Tanzania Immigration Services official website (www.immigration.go.tz)",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "0edf98c5ee56e8a4",
+  "context": "oint of entry; ii. there are two options available for obtaining tanzania visa. the first option is obtaining visa by applying online through tanzania immigration services official website (www.immigration.go.tz); and the second option is obtaining visa on arrival at official entry point. it"
+ },
+ {
+  "id": "visa-ug-tourist",
+  "read": "https://www.immigration.go.ug/services/tourist-visa",
+  "quote": "This visa is granted to travelers coming to Uganda for tourism, medical treatment, family visit etc.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "ea9dc63feb32cb75",
+  "context": " latest news & announcements contact us faqs uganda tourist visa – single entry this visa is granted to travelers coming to uganda for tourism, medical treatment, family visit etc. this is a single entry visa and can be granted up to 3 months. note: visa appro"
+ },
+ {
+  "id": "visa-sc-visitor-permit",
+  "read": "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles",
+  "quote": "Please click https://seychelles.govtas.com/ to complete your immigration forms.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "eb909f8365926502",
+  "context": "ired to complete immigration procedures when travelling to and from seychelles. please click https://seychelles.govtas.com/ to complete your immigration forms. notice to all passengers travelling to seychelles passengers are reminded that "
+ },
+ {
+  "id": "visa-in-evisa",
+  "read": "https://indianvisaonline.gov.in/evisa/tvoa.html",
+  "quote": "For e-Tourist and e-Business visa, Applicants of the eligible countries/territories may apply online minimum 4 days in advance of the date of arrival.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "bc73538b51b1c4a5",
+  "context": "only two e-medical attendant visas will be granted against one e- medical visa. for e-tourist and e-business visa, applicants of the eligible countries/territories may apply online minimum 4 days in advance of the date of arrival. for e-medical and e-medical attendant, applicants of the eligible countries/ter"
+ },
+ {
+  "id": "visa-ru-evisa",
+  "read": "https://evisa.kdmid.ru/Home/Instruction",
+  "quote": "The unified e-visa is valid for the entry into and exit from the Russian Federation only through the following state border crossing points",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a62455892f765c",
+  "context": " the government of the russian federation, are eligible for the unified e-visa. the unified e-visa is valid for the entry into and exit from the russian federation only through the following state border crossing points of the russian federation, the list of which is approved by the government of t"
+ },
+ {
+  "id": "visa-mz-evisa",
+  "read": "https://evisa.gov.mz/",
+  "quote": "Welcome to the new Mozambique visa platform, launched on 11 February 2026.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "fea65e230b918477",
+  "context": "﻿ mozambique evisa & eta | official portal welcome to the new mozambique visa platform, launched on 11 february 2026. the previous platform has been discontinued. if you have already applied and ha"
+ },
+ {
+  "id": "visa-mw-evisa",
+  "read": "https://www.evisa.gov.mw/",
+  "quote": "travelers are strongly encouraged to apply for a visa prior to departure through the official evisa portal (evisa.gov.mw)",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "d656c8f700e65dd7",
+  "context": "nt guidance to travelers while eligible nationals may obtain a visa on arrival, travelers are strongly encouraged to apply for a visa prior to departure through the official evisa portal (evisa.gov.mw) in order to facilitate smoother travel arrangements, reduce processing time at "
+ },
+ {
+  "id": "visa-iq-evisa",
+  "read": "https://mofa.gov.iq/manila/?p=3181",
+  "quote": "applicants can easily apply for their visas online by visiting the following link: https://eservice.evisa.iq",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "e39fd611f3a1d96d",
+  "context": "ice eliminates the need for applicants to visit the embassy in person. instead, applicants can easily apply for their visas online by visiting the following link: https://eservice.evisa.iq. this electronic visa can be used for single or multiple entries into iraq.to a"
+ },
+ {
+  "id": "visa-zw-visa",
+  "read": "https://www.zimimmigration.gov.zw/",
+  "quote": "Visas can be applied online at www.evisa.gov.zw",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "1232cb2821f62c4e",
+  "context": " visa prior to travelling. click here you are kindly requested to apply e-visa. visas can be applied online at www.evisa.gov.zw choose the permit you need the department of immigration other services check y"
+ },
+ {
+  "id": "visa-bd-visa",
+  "read": "https://visa.gov.bd/",
+  "quote": "Step 1: Fill up and submit the Online Visa Application Form",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "450bda2adb41ae6e",
+  "context": "ny page where you see this the online application process requires the user to: step 1: fill up and submit the online visa application form step 2: print the completed form step 3: take the printed form enclosed with re"
+ },
+ {
+  "id": "visa-co-v-tourism",
+  "read": "https://cancilleria.gov.co/node/18628",
+  "quote": "Para presentar su solicitud de visa usted deberá:",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "6f20adc5da48bbc9",
+  "context": "su pasaporte cuando la autoridad de visas e inmigración lo considere necesario. para presentar su solicitud de visa usted deberá: verificar en la sección \" necesito una visa, requisitos \" si es nacional de los"
+ },
+ {
+  "id": "visa-ss-evisa",
+  "read": "https://evisa.gov.ss/",
+  "quote": "Apply for Visa to South Sudan online",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "616da5e24f876b01",
+  "context": "evisa south sudan: apply for visa to south sudan online --> republic of south sudan ministry of interior south sudan national police di"
+ },
+ {
+  "id": "visa-sb-visitor",
+  "read": "https://immigration.gov.sb/visiting/",
+  "quote": "Find the right visa for your visit to Solomon Islands",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "0f442528419d8927",
+  "context": "ndonesia 🇰🇷 한국어 🇯🇵 日本語 🇪🇸 español how to apply online evisa login visiting visa find the right visa for your visit to solomon islands visitor tourist entry permit for 3 months stay, visa valid for 3 months. 3 mont"
+ },
+ {
+  "id": "visa-bi-entry-visa",
+  "read": "https://migration.gov.bi/Services",
+  "quote": "Demande de rendez-vous de visa",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "55e38b651913b07d",
+  "context": " (+257) 22 45 12 78 support technique +257 79 12 81 28 accueil rendez-vous visa demande de rendez-vous de visa infos sur le visa suivi de votre demande de visa --> demande de visa reporter l"
+ },
+ {
+  "id": "visa-tt-evisa",
+  "read": "https://ttconnect.gov.tt/visa-student-permit",
+  "quote": "Apply online for your eVisa or Student Permit to enter or study in T&T.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "67c45e01726976a0",
+  "context": "ome government services immigration visa & student permit visa & student permit apply online for your evisa or student permit to enter or study in t&t. apply online for your evisa or student permit to enter or study in t&t. these s"
+ },
+ {
+  "id": "visa-sz-evisa",
+  "read": "https://evisa.gov.sz/",
+  "quote": "Avoid the hassle of airport queues and apply for an eVISA instead.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "9a2ae80f4944433d",
+  "context": "t events latest news announcements faq eswatini on twitter contact us apply now avoid the hassle of airport queues and apply for an evisa instead. from towering mountains to lush forests, eswatini's natural wonders are waiting"
+ },
+ {
+  "id": "visa-lr-voa",
+  "read": "https://visaonarrival.lis.gov.lr/",
+  "quote": "Apply for your Visa on Arrival simply from the comfort of your home.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "20ac2b6d0b43bcea",
+  "context": "liberia visa on arrival application portal planning a trip to liberia by plane? apply for your visa on arrival simply from the comfort of your home. apply now how to apply 7 steps to apply for your visa on arrival apply for your"
+ },
+ {
+  "id": "visa-bj-evisa",
+  "read": "https://evisa.bj/legal-notice",
+  "quote": "Le suivi éditorial, graphique et technique est assuré par le Ministère chargé de l’intérieur (direction de l’immigration).",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "0b9a6bd3201f9b9e",
+  "context": "t ca marche faq contact fr francais english mentions légales information légale le suivi éditorial, graphique et technique est assuré par le ministère chargé de l'intérieur (direction de l'immigration). directeur de publication: directeur de l'immigration. l'hébergement est assuré "
+ },
+ {
+  "id": "visa-md-evisa",
+  "read": "https://www.evisa.gov.md/",
+  "quote": "10 lucruri pe care trebuie sa le cunoşti despre serviciul eVisa",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "5803ed353f351657",
+  "context": "a acum continua aplicarea verifica status verifica viza informații suplimentare 10 lucruri pe care trebuie sa le cunoşti despre serviciul evisa ghid de aplicare pentru viză vize de intrare în republica moldova cetăţenii str"
+ },
+ {
+  "id": "visa-gy-visitor-visa",
+  "read": "https://eservices.iss.gov.gy/visitor-visa",
+  "quote": "Before filling out this application, gather and be prepared to upload a scanned version of the following documents",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "f27d6198c5c9b20b",
+  "context": "t for student contact my account log out switch to desk apps login visitor visa before filling out this application, gather and be prepared to upload a scanned version of the following documents to facilitate the smooth processing of your visa application: passport biodata "
+ },
+ {
+  "id": "visa-td-evisa",
+  "read": "https://www.evisa.td/legal-notice",
+  "quote": "Le suivi éditorial, graphique et technique est assuré par le Ministère des Affaires Etrangères",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "3549304006e11293",
+  "context": " comment ça marche faq contact se connecter mentions légales information légale le suivi éditorial, graphique et technique est assuré par le ministère des affaires etrangères, de l'intégration africaine, de la coopération internationale et de la diaspora"
+ },
+ {
+  "id": "visa:gy-visitor-visa",
+  "read": "https://eservices.iss.gov.gy/visitor-visa",
+  "quote": "Before filling out this application, gather and be prepared to upload a scanned version of the following documents to facilitate the smooth processing of your Visa Application",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "f27d6198c5c9b20b",
+  "context": "t for student contact my account log out switch to desk apps login visitor visa before filling out this application, gather and be prepared to upload a scanned version of the following documents to facilitate the smooth processing of your visa application: passport biodata page (mandatory) passport photo of applicant (mandatory) cert"
+ },
+ {
+  "id": "visa:gy-visitor-visa",
+  "read": "https://eservices.iss.gov.gy/visitor-visa",
+  "quote": "Before filling out this application, gather and be prepared to upload a scanned version of the following documents to facilitate the smooth processing of your Visa Application",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "f27d6198c5c9b20b",
+  "context": "t for student contact my account log out switch to desk apps login visitor visa before filling out this application, gather and be prepared to upload a scanned version of the following documents to facilitate the smooth processing of your visa application: passport biodata page (mandatory) passport photo of applicant (mandatory) cert"
  },
  {
   "id": "fincen-msb",
