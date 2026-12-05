@@ -26,8 +26,10 @@ const SHARED_SIGN_IN = new Set(["www.tax.service.gov.uk"]);
 // dest/formation.ts) and whose published step-by-step guide isn't written into a playbook yet: the first filing on each is
 // watched and recorded (teach mode), then reviewed into its playbook. Drop a host from here when its playbook lands.
 const FORMATION_TEACH_FIRST = ["efile.sunbiz.org", "file.dos.pa.gov", "egov.maryland.gov", "hbe.ehawaii.gov", "www.coloradosos.gov", "corponline.dlcp.dc.gov",
-  "www.sosnc.gov", "sos-corpfilings.ark.org", "business.ct.gov", "sosbiz.idaho.gov", "geauxbiz.sos.la.gov", "bsd.sos.mo.gov", "biz.sosmt.gov", "www.nebraska.gov",
-  "business.sos.ok.gov", "business.sos.ri.gov", "tncab.tnsos.gov", "bizfilings.vermont.gov", "wyobiz.wyo.gov"];
+  "www.sosnc.gov", "sos-corpfilings.ark.org", "business.ct.gov", "sosbiz.idaho.gov", "geauxbiz.sos.la.gov", "biz.sosmt.gov", "www.nebraska.gov",
+  "business.sos.ok.gov", "business.sos.ri.gov", "tncab.tnsos.gov", "bizfilings.vermont.gov", "wyobiz.wyo.gov",
+  "webservices.sos.state.tx.us", "mibusinessregistry.lara.state.mi.us", "firststop.sos.nd.gov",
+  "arizonabusinesscenter.azcc.gov", "businessfilings.sc.gov"];
 const TEACH_FIRST = new Set(["www.njportal.com", "services.abc.ca.gov", ...FORMATION_TEACH_FIRST]);
 
 test("every portal three or more forms use has a playbook, and the state formation portals with written guides too", () => {

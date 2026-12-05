@@ -70,8 +70,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   nothing is charged (`src/pricing.ts` `SIMPLE_PRICE_ENV`; the billing health check has logged it daily). The store
   plan ($1,788 a year, $179 a month), the $999 complex license, the $99 renewal and the $49 pack all exist and match.
 - Stripe, the name on a customer's card statement is "JIMMY L" and the account's business name is "Faramir"
-  (faramir.xyz). A customer who sees that next to $1,788 may dispute it. Set the statement descriptor and public
-  business name to Placetta in the Stripe dashboard.
+  (faramir.xyz). Stripe's checkout page shows that name too (the store plan session of Dec 3 carried display name
+  "Faramir"), so since the paywall (Dec 5) every customer sees Faramir at the moment they pay $1,788, and may dispute
+  it after. Set the public business name, website and statement descriptor to Placetta in the Stripe dashboard. The
+  live webhook is set up (enabled, pointing at stripe-webhook, with checkout, subscription, invoice and refund events)
+  but has not handled a payment yet.
 - Nothing has been filed or paid in production yet: no filing, no worker run and no Stripe event on record. One real
   store plan checkout, refunded after, proves the webhook; docs/FIRST-REAL-FILING.md proves the worker.
 - Online filing: 34 of the 88 licences in the ten plans go through agency portals. The worker is written and passes
@@ -95,10 +98,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and one button to Stripe; Odelia, filings and the team's work are refused by the database without it (migration
   20261204150000_paid_only). Workspaces from before keep their allowance until 2026-12-19, and the app says so.
   Checked by `npm run test:leads`, `test:agent`, `test:extreme`, `test:redteam` (L1 to L4), `test:e2e` (seed: the
-  paywall, a comp, a workspace from before), Go's own template engines on every email (nil, empty, English, Chinese and
-  odd metadata), and `node scripts/fit-check.mjs --signin --align` through the welcome and the paywall at 375, 768 and
-  1280. Limits: institutional emails only was not done (free addresses are how many owners sign up; the paywall does the
-  filtering); the emails' logo shows once the site deploys.
+  paywall, a comp, a workspace from before), supabase/tests/paid_only.sql, Go's own template engines on every email
+  (nil, empty, English, Chinese and odd metadata), `node scripts/fit-check.mjs --signin --align` through the welcome and
+  the paywall at 375, 768 and 1280, and the production probe's `find-customers` on the live model (6 of 6, $0.25; its
+  first run found leads dropped on load, docs/LESSONS.md, fixed and run again). Live: the paywall (migration applied Dec
+  5 00:16 UTC; the four workspaces from before are inside their notice), the screens, the server code. Limits:
+  institutional emails only was not done (free addresses are how many owners sign up; the paywall does the filtering);
+  the new emails wait on the deploy token's access (Waiting on the founder).
 - 2026-12-04 (founder: incorporation in every state and company type, government documents from the inbox, business
   checking accounts): the inbox sweep (`integrations/inbox_docs.ts`: government senders signed by their own domain,
   documents only, two years back, deduplicated), every other kind of company in 30 states with 67 quoted fees
@@ -346,3 +352,17 @@ Open:
   countries only, so 65 travel countries couldn't be picked; "I'm a X citizen. ...?" and "我是X公民" weren't
   understood for most countries; "Georgia" alone; a passport pick on Home; six CAPTCHAs on record; Trinidad and Tobago's
   new host; Antigua's forward to a non-government host. Not reached: pages past each portal's start page.
+- 2026-12-04, evening (incorporation, founder: "Keep going do all"): Missouri's formation portal (bsd.sos.mo.gov) has a
+  playbook from the Secretary of State's own step-by-step PDFs (Registering a LLC, Registering a For Profit, Creating an
+  Account), quoted step by step, unverified until its first supervised run; its dry run reaches the order summary with
+  the fee handed to the person and one send. The dry run's scripted model now follows the guide's own open-link for the
+  page it is on ("Create LLC" was read as a back button). Wyoming's and Pennsylvania's published instructions don't show
+  the screens, so they stay teach-first. The 14 states whose pages refuse this reader still need a browser.
+- 2026-12-04, evening (incorporation, continued without a browser): Texas's nonprofit, professional corporation,
+  professional LLC, limited partnership and LLP, each from its own form-instructions page (fee sentence, SOSPortal and
+  P.O. Box 13697), and Michigan's nonprofit, limited partnership, professional LLC and professional corporation from
+  LARA's fee schedule (each marked "Yes" for online filing); North Dakota's nonprofit, limited partnership, LLP and
+  professional corporation from the Secretary of State's structure pages (FirstStop), and Arizona's nonprofit from the
+  Corporation Commission's fee schedule; South Carolina's nonprofit, limited partnership and LLP from the state code
+  (Title 33). 98 kind rows in 37 states; 156 of 199 formation rows have a destination. Michigan's LLP is paper only ("800 Application to Register LLP $100 No") and has no mailing address
+  quoted yet, so it isn't added. SOSPortal and MiBusiness are teach-first until a supervised run.

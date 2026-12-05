@@ -20,6 +20,7 @@
 // page named in `pay` goes to the person, who pays the agency's fee themselves.
 import type { PageState } from "./guards.ts";
 import type { Probe } from "./probe.ts";
+import { FORMATION_PLAYBOOKS } from "./formationPlaybooks.ts";
 import { VISA_PLAYBOOKS } from "./visaPlaybooks.ts";
 
 /** One step as the guide prints it. selector is the worker's own selector grammar ("button:", "link:", "label:")
@@ -612,7 +613,7 @@ export const US_PLAYBOOKS: Playbook[] = [
   },
 ];
 /** Every portal playbook: the US agencies above, then the online visa portals (src/visaPlaybooks.ts). */
-export const PLAYBOOKS: Playbook[] = [...US_PLAYBOOKS, ...VISA_PLAYBOOKS];
+export const PLAYBOOKS: Playbook[] = [...US_PLAYBOOKS, ...VISA_PLAYBOOKS, ...FORMATION_PLAYBOOKS];
 
 const norm =(s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 const headings = (s: PageState) => [s.title, ...s.headings].map(norm).join(" | ");

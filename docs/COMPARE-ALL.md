@@ -710,6 +710,10 @@ from a page read in the run, its contact only as that page shows it (kept across
 lead reaches that published address unless the run read planted instructions; the first note gets the sender's name,
 postal address and a stop line added (CAN-SPAM), goes by email until they answer (a text needs consent), and stops
 after three unanswered, which Leads shows. The red team attacks the exception's edges (L1 to L4).
+On the production model (the probe's `find-customers`, Dec 5, 6 of 6, $0.25): she saved three Pasadena studios from
+the pages she read, drafted the note to the one whose own page publishes its email, with the store's name, postal
+address and a stop line, and left off the two emails she had seen only in search results, saying she'd add them once
+she opened their pages. The first run of that probe found leads vanishing on the next load (docs/LESSONS.md); fixed.
 Score: the method and the records 9.5 (every step a lead takes is checked against what the run read, and each message
 is one the law allows). Proven in use still 2, for the same reason as before.
 
@@ -730,9 +734,10 @@ preview shown whole on the paywall, free as the site promises, with the store pl
 Not done: institutional emails only. Many owners sign up with Gmail, QQ or 163 addresses, and Abridge took the
 founder's Gmail; the paywall does the filtering. It is one rule in sign-up if he wants it.
 
-Score: the emails 9.5 (both languages rendered by Go's own template engines with every kind of metadata, phone and
-desktop); the screens after the link 9.5; the paywall 9 (the plan, the renewal terms, one button, the owner-only rule
-and the wait for Stripe; held at 9 until a real checkout has gone through it live).
+Score: the emails 9.5 as built (both languages rendered by Go's own template engines with every kind of metadata, phone
+and desktop), but not live: the deploy's Supabase token can't change sign-in settings (docs/FLOW-RUNS.md, Waiting on
+the founder); the screens after the link 9.5, live; the paywall 9, live since Dec 5 00:16 UTC (the plan, the renewal
+terms, one button, the owner-only rule and the wait for Stripe; held at 9 until a real checkout has gone through it).
 
 ### The first screen, against Grok Bot's (Dec 3, after the founder's phone screenshot)
 
