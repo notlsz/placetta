@@ -363,5 +363,6 @@ Open:
   P.O. Box 13697), and Michigan's nonprofit, limited partnership, professional LLC and professional corporation from
   LARA's fee schedule (each marked "Yes" for online filing); North Dakota's nonprofit, limited partnership, LLP and
   professional corporation from the Secretary of State's structure pages (FirstStop), and Arizona's nonprofit from the
-  Corporation Commission's fee schedule. 95 kind rows in 36 states; 153 of 196 formation rows have a destination. Michigan's LLP is paper only ("800 Application to Register LLP $100 No") and has no mailing address
+  Corporation Commission's fee schedule; South Carolina's nonprofit, limited partnership and LLP from the state code
+  (Title 33). 98 kind rows in 37 states; 156 of 199 formation rows have a destination. Michigan's LLP is paper only ("800 Application to Register LLP $100 No") and has no mailing address
   quoted yet, so it isn't added. SOSPortal and MiBusiness are teach-first until a supervised run.

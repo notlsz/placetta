@@ -22,6 +22,9 @@ type T = readonly [string, string];
 type Row = readonly [string, MoreKind, number, readonly [string, string], T?];
 
 export const KIND_ROWS: Row[] = [
+  ["SC", "np", 25, ["https://www.scstatehouse.gov/code/t33c031.php", "following fees when the documents described in this subsection are delivered for filing: (1) Articles of incorporation $25.00"]],
+  ["SC", "lp", 10, ["https://www.scstatehouse.gov/code/t33c042.php", "The Secretary of State shall charge ten dollars for filing any document required to be filed pursuant to this chapter."]],
+  ["SC", "llp", 100, ["https://www.scstatehouse.gov/code/t33c041.php", "The application or renewal application must be accompanied by a fee of one hundred dollars."], ["$100, and the same again each year: registration lasts one year", "100 美元，每年续期同样费用：登记有效期一年"]],
   ["ND", "np", 40, ["https://www.sos.nd.gov/business/nonprofit-services/register-nonprofit/north-dakota-nonprofit", "NDCC ch. 10-33 ) and are issued a Certificate of Incorporation. Fee Registration - $40"]],
   ["ND", "lp", 110, ["https://www.sos.nd.gov/business/business-services/business-structures/partnership", "NDCC ch. 45-10.2 pertains to LPs. Fees Registration (domestic and foreign) - $110"]],
   ["ND", "llp", 35, ["https://www.sos.nd.gov/business/business-services/business-structures/partnership", "NDCC ch. 45-22 pertains to LLPs. Fees Registration (domestic) Up to 2 partners (each partner is a person or entity) - $35"], ["$35 for up to two partners, plus $3 for each additional partner", "最多两位合伙人 35 美元，每增加一位合伙人加 3 美元"]],

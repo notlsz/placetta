@@ -75,6 +75,11 @@ export const FORMATION_DEST: Record<string, Dest> = {
 };
 
 export const FORMATION_SIBLINGS: Record<string, string> = {
+  // SC: "The Secretary of State's Office administers corporate filings for corporations, nonprofit corporations, limited
+  // liability companies, limited partnerships, and limited liability partnerships" (its online business filings page)
+  "sc-np-form": "sc-llc-form",
+  "sc-lp-form": "sc-llc-form",
+  "sc-llp-form": "sc-llc-form",
   // ND: "Register your nonprofit corporation or nonprofit LLC by going to the FirstStop Portal" (the nonprofit page), and
   // the partnership and corporation pages' registrations, on the same FirstStop portal as the LLC
   "nd-np-form": "nd-llc-form",
