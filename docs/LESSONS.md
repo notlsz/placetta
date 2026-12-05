@@ -2613,6 +2613,10 @@ the codebase's list instead of the vendor's current page; and a command's silenc
 - A new kind of file means the app's list (src/upload.ts `KINDS`) and the bucket's (the last migration that sets it)
   change together; `npm run test:documents` compares the two.
 - In Placetta the type check is `npx tsc -b`. `npx tsc --noEmit -p .` checks nothing here.
+- Then CI's database job failed after the push: the check was renamed for videos, and the restore drill's list of
+  checks a restored copy can't pass (`scripts/restore-known-limits.txt`) still named it the old way. A renamed database
+  check is renamed there too; `npm run test:lessons` now fails when the list names a check its file doesn't have.
+
 
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 
