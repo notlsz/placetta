@@ -769,3 +769,18 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .srv-box { position: absolute; background: #1F2328; }
 .srv-box.drawing { background: rgba(31, 35, 40, .55); box-shadow: 0 0 0 1.5px var(--blue); }
 @media (max-width: 640px) { .srv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .srv, .fin-data { padding: 22px 18px 18px; } }
+
+/* The live filing card fits the space it is drawn in, not the window: in the chat's side panel or on a phone the
+   control card stacks (the page is in the step just above it) and each answer shows its label above its value, so no
+   word breaks mid-letter (Dec 5) */
+.fl { container: fl / inline-size; }
+/* the page as she left it, at the card's size: a screenshot fills it, the sample's drawn page is scaled to it */
+.fl-ctl-shot { aspect-ratio: 256 / 168; }
+.fl-ctl-shot .shot.draw.sm { transform: scale(.4375); }
+@container fl (max-width: 560px) {
+  .fl-ctl { grid-template-columns: minmax(0, 1fr); }
+  .fl-ctl-shot { display: none; }
+  .fl-ctl-act { justify-content: flex-start; }
+  .fl-rows li { grid-template-columns: minmax(0, 1fr) 14px; row-gap: 1px; padding-block: 5px; }
+  .fl-rows li span { grid-column: 1 / -1; font-size: 11.5px; color: var(--ink3); }
+}

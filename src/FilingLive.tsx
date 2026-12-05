@@ -1,5 +1,5 @@
 import type React from "react";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useApp } from "./ctx";
 import type { Application, Bi, Workspace } from "./model";
 import { B } from "./model";
@@ -180,7 +180,16 @@ export function useRun(appId: string): Run | null {
 
 /* ------------------------------ the card ------------------------------ */
 
-const played = new Set<string>();
+// how far the sample's filing has played, by app: a card drawn again (the dock's, then the same filing in the chat) carries
+// on from there instead of jumping to the end, and one that finished doesn't play again
+const played = new Map<string, number>();
+// the sample's Take control, by app: every card showing the same filing (the dock's, the chat's, the licence's own)
+// shows the same thing, as an account's do from the one filing row
+type Demo = "asked" | "mine";
+const demos = new Map<string, Demo>();
+const demoSubs = new Set<() => void>();
+const setDemoFor = (id: string, d: Demo | null) => { if (d) demos.set(id, d); else demos.delete(id); demoSubs.forEach(f => f()); };
+const useDemo = (id: string) => useSyncExternalStore(f => { demoSubs.add(f); return () => { demoSubs.delete(f); }; }, () => demos.get(id) ?? null);
 const ICON: Partial<Record<Kind, () => React.ReactElement>> = { check: I.shield, review: I.shield, refused: I.shield, submitted: I.check, stopped: I.stopSq, needs: I.pause };
 
 type Group = { ev: Ev; kids: Ev[] };
@@ -202,23 +211,22 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
   const [all, setAll] = useState(false);
   const [stopping, setStopping] = useState(false);
   // the sample plays its filing once, as it would arrive live; an account's arrives from the server as it happens
-  const [fresh] = useState(() => !!run?.sample && !played.has(appId) && Date.now() - new Date(run.events.at(-1)?.at ?? 0).getTime() < 30_000);
-  const [shown, setShown] = useState(fresh ? 1 : Infinity);
+  const [fresh] = useState(() => !!run?.sample && (played.has(appId) ? played.get(appId) !== Infinity : Date.now() - new Date(run.events.at(-1)?.at ?? 0).getTime() < 30_000));
+  const [shown, setShown] = useState(fresh ? played.get(appId) ?? 1 : Infinity);
   const tick = useRef(0);
   // the sample shows Take control too: the run pauses, the page is the person's, Hand back carries on (the sample has no
   // browser behind it, so nothing is driven and Open browser doesn't show)
-  const [demo, setDemo] = useState<"asked" | "mine" | null>(null);
+  const demo = useDemo(appId);
   const [taking, setTaking] = useState(false);
   const paused = useRef(false);
   paused.current = demo !== null;
   const n = run?.events.length ?? 0;
   useEffect(() => {
     if (!fresh) return;
-    played.add(appId);
     tick.current = window.setInterval(() => setShown(s => (paused.current ? s : s >= n ? Infinity : s + 1)), 450);
     return () => clearInterval(tick.current);
   }, [fresh, appId, n]);
-  useEffect(() => { if (shown === Infinity) clearInterval(tick.current); }, [shown]);
+  useEffect(() => { if (fresh) played.set(appId, shown); if (shown === Infinity) clearInterval(tick.current); }, [shown, fresh, appId]);
   if (!run) return null;
 
   const evs = run.events.slice(0, shown);
@@ -241,10 +249,10 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
   const canControl = run.sample ? state === "running" && !demo
     : !!cloud?.owner && !!f && f.channel === "portal" && ["queued", "running"].includes(f.agent_state ?? "") && !f.submit_clicked_at && !asked;
   const takeIt = () => {
-    if (run.sample) { setDemo("asked"); window.setTimeout(() => setDemo(d => (d === "asked" ? "mine" : d)), 1200); return; }
+    if (run.sample) { setDemoFor(appId, "asked"); window.setTimeout(() => { if (demos.get(appId) === "asked") setDemoFor(appId, "mine"); }, 1200); return; }
     setTaking(true); void cloud!.takeControl(f!.id).finally(() => setTaking(false));
   };
-  const handBack = () => { if (run.sample) setDemo(null); else if (f) void cloud?.resumeFiling(f.id); };
+  const handBack = () => { if (run.sample) setDemoFor(appId, null); else if (f) void cloud?.resumeFiling(f.id); };
 
   const refused = run.events.filter(e => e.kind === "refused").length;
   // the Placetta team has a human check on the agency's page right now: nothing for the owner to do
@@ -344,8 +352,9 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
 
       <footer className="fl-f">
         <ReviewBadges appId={run.app.id} />
-        {run.events.length > 1 && <button type="button" className="pill quiet sm" onClick={() => setOpen(0)}><I.play />{zh ? "回放" : "Replay"}</button>}
-        {run.receipt && (run.sample || cloud) && <button type="button" className="pill quiet sm" onClick={() => setReceipt(true)}>{zh ? "机构回执" : "Agency receipt"}</button>}
+        {/* while the sample plays its filing there is nothing to replay yet, and no receipt until it is submitted */}
+        {run.events.length > 1 && !playing && <button type="button" className="pill quiet sm" onClick={() => setOpen(0)}><I.play />{zh ? "回放" : "Replay"}</button>}
+        {run.receipt && !playing && (run.sample || cloud) && <button type="button" className="pill quiet sm" onClick={() => setReceipt(true)}>{zh ? "机构回执" : "Agency receipt"}</button>}
         {run.pdf && cloud && <button type="button" className="pill quiet sm" onClick={() => void cloud.fileUrl(run.pdf!).then(u => u && window.open(u, "_blank", "noopener"))}>{zh ? "发送的表格" : "The form as sent"}</button>}
         <small>{[refused ? (zh ? `拒绝了 ${refused} 个未经批准的值` : `${refused} unapproved value${refused === 1 ? "" : "s"} refused`) : "", run.confirmation && state === "done" ? (zh ? `确认号 ${run.confirmation}` : `Confirmation ${run.confirmation}`) : "", tookTx].filter(Boolean).join(zh ? "，" : ", ")}</small>
       </footer>
