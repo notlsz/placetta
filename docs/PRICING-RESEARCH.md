@@ -33,6 +33,58 @@ marked as such.
    everywhere in consumer AI; in compliance it's rare (Vanta, Avalara and LicenseLogix are quote-only), which makes free
    tracking and a free plan preview a real difference.
 
+## 2026-12-05: how the AI services leaders charge, and what Placetta copies (the founder's list)
+
+The founder asked (Dec 4): "Help me copy business model of abridge.com, sierra.ai, grok bot, anthropic agent, openai
+dots, harvey.ai, legora.com, and the most successful ai services companies. Should we do monthly subscription or per
+license and upsell based on other services charge. We are already so much cheaper than all the other platforms."
+Read Dec 4 and 5. A † marks a figure from a third party or a competitor that the company hasn't confirmed.
+
+| Company | How it charges | Source |
+| --- | --- | --- |
+| Sierra (customer service agents) | Per outcome: a resolved conversation, a saved cancellation, an upsell. "If a case needs to be escalated, in most cases, there's no charge." No public price list; the price per outcome is negotiated; reported from about $150,000 a year † | [Sierra](https://sierra.ai/jp/blog/outcome-based-pricing-for-ai-agents), [Markaicode, Nov 2026](https://markaicode.com/pricing/sierra-pricing/) |
+| Intercom Fin | $0.99 per resolution, only when the customer confirms it resolved; the platform itself still by the seat. Seats were ruled out because Fin shrinks the team that pays them | [Stripe case study](https://stripe.com/customers/intercom-pricing) |
+| Legora (legal) | Professional, self-serve: $450 a seat a month with 500 credits pooled, top-ups from $1.20 a credit, a 14-day trial, yearly saves $900. Enterprise: custom annual agreement. Since Jun 23, 2026, Agent Pro is consumption-priced: customers "only pay for the work Agent Pro delivers" | [Legora pricing](https://legora.com/g-w/pricing), [Legora, Jun 2026](https://legora.com/blog/consumption-based-pricing) |
+| Harvey (legal) | Enterprise only, per seat, annual commitments with seat minimums, unlimited use within a seat; reported $1,000 to $1,200 a seat a year (2024) and up to $12,000+ (2026) †; the CEO announced a move toward outcome pricing in Nov 2025 | [Metronome pricing index](https://metronome.com/pricing-index/harvey) |
+| Abridge (clinical notes) | Sales-only. A per-clinician annual license (reported about $2,500 a clinician a year †), and since Jul 22, 2026 an unlimited system-wide agreement that "decouples price from headcount". About $100M ARR by May 2025 † | [UsagePricing](https://www.usagepricing.com/blueprint/activity/abridge-2026-07-22-unlimited-enterprise-agreement), [Sacra](https://sacra.com/c/abridge/) |
+| OpenAI Dots | Not sold alone: the first dot is included in Pro ($100, $200, $500 a month) and Business Premium ($125 a seat monthly) | [Implicator](https://www.implicator.ai/openai-500-chatgpt-tier-dots-paid-plans.md) |
+| Grok Bot (xAI) | Included in the paid Grok and Cursor plans, with its own usage meter; past the allowance, billed at the model's token rates † | [Grok](https://grok.com/news/grok-bot-more-plans), [eesel, Nov 2026](https://www.eesel.ai/blog/grok-bot-pricing) |
+| Anthropic (Claude's agents) | Subscriptions (Pro, Max) plus, since Jun 15, 2026, agent and programmatic use on a separate monthly credit at API rates; the Enterprise seat no longer bundles any tokens (from Feb 2026); Claude Tag on Team and Enterprise is billed as usage | [InfoWorld](https://www.infoworld.com/article/4171274/anthropic-puts-claude-agents-on-a-meter-across-its-subscriptions.html), [The Register](https://www.theregister.com/2026/04/16/anthropic_ejects_bundled_tokens_enterprise/), [eesel](https://www.eesel.ai/blog/claude-tag-pricing) |
+
+What they have in common: an agent that does a person's work is paid for the work it delivers (Sierra, Fin, Legora's
+Agent Pro, Harvey's stated direction), on top of a recurring base for staying with the customer (Intercom's seats,
+Legora's seats, the subscriptions OpenAI, xAI and Anthropic bundle their agents into), with a usage meter for heavy
+work, and one annual agreement for the biggest accounts (Abridge's system-wide agreement, Harvey's and Legora's
+Enterprise). None of them asks a new customer to buy the plan before the agent has done any work for them: Legora gives
+14 days, Sierra and Fin charge nothing until an outcome, Abridge sold pilots before system-wide licenses, and Claude,
+ChatGPT and Grok each have a free tier to start on.
+
+"We are already so much cheaper": against the people who do the work, yes. A restaurant's licenses on Placetta are
+$149 each when approved, $999 for liquor, plan review or an import permit; an expediter is $2,000 to $7,500 for one
+opening in one city, before municipal fees (Permit expediters, below). Against tools that only list the licenses, no:
+LegalZoom's package is $99 a year and Harbor's software $399 to $799 a year, and neither files. Price is not what is
+holding Placetta back: on Dec 5 production had 8 sign-ups ever, 0 paying stores and 0 filings.
+
+### Proposed (Dec 5, waiting on the founder; nothing changed in the product)
+
+Keep every price. Change when the subscription starts, and finish the two engines that aren't built:
+
+1. Starting: the plan preview stays free. To have Odelia file, the owner saves a card (Stripe's setup, as now) and pays
+   $149 a license, $999 a complex one, only when the agency approves (Sierra, Fin, Legora Agent Pro). "Paid customers
+   only" becomes "a card before any work, a charge on every outcome", in place of the plan before any work.
+2. Recurring: the store plan ($1,788 a year, or $179 a month) is offered when the first license is approved, and is
+   what keeps the store open after (renewals filed, alerts, the vault, Odelia for the team): Abridge's and Harvey's
+   annual license, sold after the work has proven itself, as REVENUE.md's rule says ("every licence sale must end in a
+   subscription offer").
+3. Chains: ten or more stores sign one annual per-location agreement with every new license included, sold by demo
+   (Abridge's system-wide agreement, Harvey's and Legora's Enterprise). It exists in the price list; it needs a
+   contract and a minimum.
+4. Upsells, each priced on what the alternative charges and charged on completion: complex and money licences
+   (custom quotes where the government fee is five figures), renewals outside the plan ($99), and the filings around
+   an opening (formation, EIN, sales tax and payroll registrations, the registered agent); then partner commissions
+   (insurance, POS, payments, banking), REVENUE.md engine 4, which isn't built.
+5. A usage meter only past fair use (the $49 Odelia pack), as OpenAI, xAI and Anthropic meter agents.
+
 ## Company by company
 
 ### Devin (Cognition), AI software engineer
