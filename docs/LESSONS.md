@@ -2406,3 +2406,17 @@ push found them, in CI.
   then supabase/tests), wherever Postgres is installed.
 - A rule the database enforces gets its own database test (supabase/tests/paid_only.sql for the paywall), not only
   the end-to-end run.
+
+## 2026-12-04: a server function imported the app's code without file extensions, and every deploy stopped
+
+**What happened.** The new bank function imports `src/geo/allCountries.ts`, which imported `"../visas/countries"`.
+Deno here and CI's `deno check` resolved it; Supabase's bundler didn't ("Module not found"), and since every function
+deploys in one command, none of them deployed: the paywall's migration went live without the server code around it.
+
+**Why.** The checks that run before a deploy resolve more than the deploy's bundler does.
+
+**Rules.**
+- Every relative import a server function reaches, in its folder, `_shared` or `src/`, names its file (`.ts`, `.js`):
+  `npm run test:edges` (deploy-import) walks each function from its index.ts and fails CI on one that doesn't.
+- A type-only import is erased before bundling and doesn't count.
+

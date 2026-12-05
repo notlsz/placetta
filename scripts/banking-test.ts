@@ -1,6 +1,6 @@
 // npm run test:banking: the business account's route, what's missing, what goes to the partner and what never does.
 import assert from "node:assert/strict";
-import { bankRoute, companyFrom, entityOf, missingFor, packetFor, stripeAccountParams, stripeStatus, stripeStructure, usAddress } from "../src/banking";
+import { airwallexAccountBody, airwallexStatus, bankRoute, companyFrom, entityOf, missingFor, packetFor, stripeAccountParams, stripeStatus, stripeStructure, usAddress } from "../src/banking";
 
 let n = 0;
 const t = (name: string, f: () => void) => { f(); n++; console.log(`ok ${n} ${name}`); };
@@ -76,6 +76,19 @@ t("the bank's file says what Placetta has and what the owner brings", () => {
   assert.ok(us.bring.some((x) => /EIN/.test(x.en)) && us.bring.some((x) => /ID/.test(x.en)));
   const hk = packetFor({ name: "Golden Ox Ltd", country: "HK", entity: "corp", docs: ["formation"] });
   assert.match(hk.have[0].en, /Certificate of Incorporation/);
+});
+
+t("Airwallex: Hong Kong while switched on; the company and the owner's agreement only; its status read as Airwallex says", () => {
+  assert.equal(bankRoute({ country: "HK", entity: "corp" }, ["airwallex"]), "airwallex");
+  assert.equal(bankRoute({ country: "US", entity: "llc" }, ["stripe", "airwallex"]), "stripe", "Stripe first in the US");
+  assert.equal(bankRoute({ country: "HK", entity: "corp" }, []), "packet");
+  const hk = { name: "Golden Ox Ltd", country: "HK", entity: "corp" as const, docs: ["formation"], description: "Tea", address: { line1: "1 Queen's Road", city: "Central", country: "HK" } };
+  assert.deepEqual(missingFor(hk, "airwallex"), []);
+  const b = airwallexAccountBody(hk, { email: "owner@goldenox.hk", workspace: "w1" });
+  assert.equal(b.account_details.business_details.business_name, "Golden Ox Ltd");
+  assert.equal(b.account_details.business_details.registration_address.country_code, "HK");
+  assert.ok(!/passport|identification|date_of_birth|nationality/.test(JSON.stringify(b)), "no owner's identity: that is Airwallex's hosted flow");
+  assert.deepEqual(["CREATED", "SUBMITTED", "ACTION_REQUIRED", "ACTIVE", "SUSPENDED"].map(airwallexStatus), ["identity", "review", "identity", "open", "refused"]);
 });
 
 console.log(`\n${n} passed`);
