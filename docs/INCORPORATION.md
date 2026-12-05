@@ -56,5 +56,7 @@ preview in the US), and `BANK_PARTNERS=stripe` is set (SETUP.md). Until then, an
 bank's file (what Placetta holds, and what the owner brings) for the bank the owner chooses. Banks identify each owner
 themselves, so a traditional bank's application stays the owner's.
 
-Next: Airwallex's connected accounts for Hong Kong and its other markets (`AIRWALLEX_MARKETS`), once its onboarding
-endpoints are read and tested in its sandbox.
+Hong Kong and Airwallex's other markets (`AIRWALLEX_MARKETS`): the connected account is created by API with the company
+filled in (`/api/v1/accounts/create`), and the owner verifies on Airwallex's hosted flow, authorized for them each time
+(`/api/v1/hosted_flows/create`, `/authorize`), from its onboarding docs read 2026-12-04. Off until Airwallex enables
+the hosted flow for Placetta and the keys are set (SETUP.md); tested against a fake of its API, not yet its sandbox.
