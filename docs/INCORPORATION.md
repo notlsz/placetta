@@ -11,8 +11,8 @@ What is true today, and what isn't yet.
 
 | Where | Kinds of company | Verified (quoted from the agency) | Filed by Odelia |
 |---|---|---|---|
-| 50 states and DC | LLC, corporation, and registering one formed elsewhere | every state's row (`src/forms/entities.ts`, `entity-data*.ts`); a state whose page refused reads says so and abstains | 137 of the 179 formation rows (every kind) have a filing destination: the state's own online system as its page names it, or its mailing address (`supabase/functions/file/dest/formation.ts`); portal playbooks with dry runs for California, Washington, Georgia and Virginia (`worker/filer/src/playbooks.ts`) |
-| 32 states | nonprofit, limited partnership, LLP, professional LLC and corporation, benefit corporation | 78 rows with the fee and the sentence that states it (`src/forms/entityKinds.ts`, `npm run test:entity-kinds`) | on the same system as the state's other formations, where it has one |
+| 50 states and DC | LLC, corporation, and registering one formed elsewhere | every state's row (`src/forms/entities.ts`, `entity-data*.ts`); a state whose page refused reads says so and abstains | 139 of the 182 formation rows (every kind) have a filing destination: the state's own online system as its page names it, or its mailing address (`supabase/functions/file/dest/formation.ts`); portal playbooks with dry runs for California, Washington, Georgia and Virginia (`worker/filer/src/playbooks.ts`) |
+| 33 states | nonprofit, limited partnership, LLP, professional LLC and corporation, benefit corporation | 81 rows with the fee and the sentence that states it (`src/forms/entityKinds.ts`, `npm run test:entity-kinds`) | on the same system as the state's other formations, where it has one |
 | Hong Kong, Macau | company incorporation and business registration | yes (`src/forms/hkmo.ts`, `expansion.ts`) | prepared for approval; the row names the registry and how it files |
 | Shanghai, Shenzhen, Guangzhou, Wuhan | market entity registration (营业执照), domestic and foreign-invested | yes (`cn-business-license`, each city's market regulation bureau) | prepared for approval; the row names the city's bureau |
 | 62 countries with registry forms | each country's company registration | yes | prepared |
@@ -56,5 +56,7 @@ preview in the US), and `BANK_PARTNERS=stripe` is set (SETUP.md). Until then, an
 bank's file (what Placetta holds, and what the owner brings) for the bank the owner chooses. Banks identify each owner
 themselves, so a traditional bank's application stays the owner's.
 
-Next: Airwallex's connected accounts for Hong Kong and its other markets (`AIRWALLEX_MARKETS`), once its onboarding
-endpoints are read and tested in its sandbox.
+Hong Kong and Airwallex's other markets (`AIRWALLEX_MARKETS`): the connected account is created by API with the company
+filled in (`/api/v1/accounts/create`), and the owner verifies on Airwallex's hosted flow, authorized for them each time
+(`/api/v1/hosted_flows/create`, `/authorize`), from its onboarding docs read 2026-12-04. Off until Airwallex enables
+the hosted flow for Placetta and the keys are set (SETUP.md); tested against a fake of its API, not yet its sandbox.

@@ -66,6 +66,8 @@ export const FORMATION_DEST: Record<string, Dest> = {
 };
 
 export const FORMATION_SIBLINGS: Record<string, string> = {
+  "va-lp-form": "va-llc",
+  "va-llp-form": "va-llc",
   "wy-np-form": "wy-llc-form",
   "wy-lp-form": "wy-llc-form",
   "wy-llp-form": "wy-llc-form",

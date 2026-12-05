@@ -12,7 +12,11 @@
    Usage:
      SUPABASE_ACCESS_TOKEN=... node scripts/auth-emails.mjs           apply (reads the project's settings first)
      node scripts/auth-emails.mjs --preview <dir>                     write each email as HTML, with sample values
-   The token never leaves this script; without it, apply skips with a warning. */
+     node scripts/auth-emails.mjs --export <dir>                      write each subject and template as Supabase
+                                                                      takes them, to paste into the dashboard
+                                                                      (Authentication, Emails)
+   The token never leaves this script; without it, apply skips with a warning. A token without access to the sign-in
+   settings (Supabase answers 403, auth_config_read or auth_config_write) skips with a warning that says so. */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -147,7 +151,15 @@ async function api(method, path, body) {
 }
 
 async function main() {
-  const args = process.argv.slice(2), at = args.indexOf("--preview");
+  const args = process.argv.slice(2), at = args.indexOf("--preview"), ex = args.indexOf("--export");
+  if (ex >= 0) {
+    const dir = args[ex + 1] || "auth-email-export";
+    mkdirSync(dir, { recursive: true });
+    const all = authEmails({ app: "https://www.placetta.com/app/", expiry: 3600 });
+    for (const [k, v] of Object.entries(all)) writeFileSync(join(dir, `${k}.${k.includes("_subjects_") ? "txt" : "html"}`), v);
+    console.log(`Wrote ${Object.keys(all).length} settings to ${dir}/: in Supabase, Authentication, Emails, paste each subject and body into its template.`);
+    return;
+  }
   if (at >= 0) {
     const dir = args[at + 1] || "auth-email-preview";
     mkdirSync(dir, { recursive: true });
@@ -164,14 +176,17 @@ async function main() {
     return;
   }
   if (!process.env.SUPABASE_ACCESS_TOKEN) { console.log("::warning::No SUPABASE_ACCESS_TOKEN: the sign-in emails weren't updated."); return; }
-  const cfg = await api("GET", "config/auth");
+  const denied = (e) => /: 403 /.test(String(e?.message)) && /auth_config_(read|write)/.test(String(e?.message));
+  const SKIP = "::warning::The deploy's Supabase token can't change the sign-in settings (it needs auth_config_read and auth_config_write), so the sign-in emails weren't updated. Give the token that access, or paste them from `node scripts/auth-emails.mjs --export <dir>` (Authentication, Emails).";
+  let cfg;
+  try { cfg = await api("GET", "config/auth"); } catch (e) { if (denied(e)) { console.log(SKIP); return; } throw e; }
   // the app's address from the project's own site address, so a link never points anywhere the project doesn't allow
   const site = String(cfg.site_url || "https://www.placetta.com").replace(/\/+$/, "");
   const app = /\/app$/.test(site) ? `${site}/` : `${site}/app/`;
   const want = authEmails({ app, expiry: cfg.mailer_otp_exp ?? 3600 });
   const changed = Object.fromEntries(Object.entries(want).filter(([k, v]) => cfg[k] !== v));
   console.log(`Sign-in emails: links to ${app}, codes last ${lasts(cfg.mailer_otp_exp ?? 3600).en}, ${cfg.mailer_otp_length ?? 6} digits; ${Object.keys(changed).length} of ${Object.keys(want).length} settings to update.`);
-  if (Object.keys(changed).length) await api("PATCH", "config/auth", changed);
+  if (Object.keys(changed).length) try { await api("PATCH", "config/auth", changed); } catch (e) { if (denied(e)) { console.log(SKIP); return; } throw e; }
   console.log(Object.keys(changed).length ? "Updated." : "Already up to date.");
 }
 
