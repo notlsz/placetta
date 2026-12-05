@@ -85,6 +85,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-04, later (founder, on the sign-up screens: "score all these out of 10 / Make it look 9.5 exceptional like
+  anthropic and openai ours look shit now"): scored again side by side with Claude's pricing page (the first scores,
+  9.5 and 9, were from memory, and the screenshots lacked the site's fonts: docs/LESSONS.md). The six sign-in emails,
+  the screen after the link and the paywall redrawn (docs/COMPARE-ALL.md, sign-up); the fit check now refuses to run
+  without /fonts/ beside the build. Checked: Go renders all twelve email settings, `node scripts/fit-check.mjs --signin
+  --align` 0 offenders on the welcome and the paywall at 375, 768, 1280 and 1440, `test:bot`, `test:crash`,
+  `test:edges`, `test:lessons`. The emails still wait on the deploy token (Waiting on the founder).
+
 - 2026-12-04 (founder: "make finding customers 9.5 / also add in the paywall now ... we only offer our service to paid
   customers ... create a exceptional confirmation email ... image 2-3 after verification"):
   Finding customers: a lead is saved only from a page read in the run, its contact only as that page shows it, and

@@ -2462,3 +2462,42 @@ the 30-day window, and "each place says the one thing that needs the owner there
 - A test's dates come from the app's own day function (`daysFromNow`), never from `toISOString()`.
 - `npm run test:agent` passes in UTC, New York and Shanghai.
 
+
+## 2026-12-04: sign-up screens scored 9.5 that the founder saw as poor, from screenshots without the site's fonts
+
+**What happened.** The new confirmation email, the screen after the email link and the paywall were scored 9.5, 9.5
+and 9 and sent to the founder as screenshots. He answered "ours look shit now". Next to Anthropic's and OpenAI's own
+screens they fell short in plain ways: the email was a white card on a beige page with a beige code box and a beige
+footer band, in a warm palette the app doesn't use, with six blocks of text and a sign-off, and its logo had the
+descender of the "p" cut off (the PNG was drawn to the logo's box, which the app's SVG overflows); the welcome screen ran the
+verified address inside a three-line sentence; the paywall boxed a checkbox inside a grey slab. And the screenshots
+were worse than the product: the preview build was served without the site's fonts (`/fonts/` wasn't beside it), so
+every serif title drew in a fallback face, and the welcome screen was shot with the pointer still over its button,
+grey with hover.
+
+**Why.** The scores were given from memory of the companies' screens, not with theirs next to ours, and the
+screenshots were never checked for the fonts the page links. A score from a picture the customer never sees is not a
+score.
+
+**Rules.**
+- Score a screen only side by side with the named company's real one, each difference named; a score without that
+  comparison is a guess and is said to be one.
+- Screenshots for review are drawn the way production draws them: the site's fonts served at /fonts/ (the fit check
+  refuses to run without them), the pointer moved off, reduced motion only where the check needs it.
+
+## 2026-12-04: the screen after the email link went in, and the invite check, run only by hand, went stale
+
+**What happened.** The paywall pass put a screen after every email link that names who signed in. The walks CI and the
+fit check use were taught to click through it; `npm run test:invite` was not, because nothing ran it but a person. The
+next time it ran, its lapsed-invite case failed: the person now reads "You're signed in" and one click later the note
+that their invite lapsed, and the check looked for the note at once. People were not stuck (the note is there after
+the click); the check was.
+
+**Why.** A browser check that only runs by hand stops being run, and a change to the flow it walks doesn't know it
+exists.
+
+**Rules.**
+- A browser check of a flow runs in CI: `test:invite` builds and serves the app itself and runs next to `test:crash`
+  and `test:touch` (so `npm run test:ci-local` runs it too).
+- Adding a screen to a flow means searching every walk for that flow (`grep -rn "data-verified\|#gate-code" scripts`)
+  and running each before the push.
