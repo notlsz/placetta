@@ -2462,3 +2462,15 @@ the 30-day window, and "each place says the one thing that needs the owner there
 - A test's dates come from the app's own day function (`daysFromNow`), never from `toISOString()`.
 - `npm run test:agent` passes in UTC, New York and Shanghai.
 
+
+## 2026-12-04: new company-kind rows changed guide pages, and guides-dates.json wasn't regenerated
+
+**What happened.** Texas's, Michigan's, North Dakota's, Arizona's and South Carolina's company-kind rows
+(`src/forms/entityKinds.ts`) are forms, and every form has a guide page. The pushes ran the kind, filer and function
+tests but not `npm run guides`, so CI's "Generated site files" step failed on `scripts/guides-dates.json` (ce83932e6).
+
+**Why.** The rows were treated as data for plans only; anything in the form library is also a published page.
+
+**Rules.**
+- Any change to the form library (a row in `src/forms/`, a kind row, a fee or a quote) is a guide change: run
+  `npm run guides` and commit `scripts/guides-dates.json` (and the sitemaps it rewrites) in the same commit.
