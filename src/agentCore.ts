@@ -1,8 +1,9 @@
 import { addDoc, audit, setCheck, type AgentBackend, type AgentEvent, type Request } from "./core";
 import { pairServerTools } from "./serverTools";
 import { B, same, type Bi } from "./bi";
-import type { Application, Doc, Level, LicenseHit, Workspace } from "./model";
+import type { Application, Doc, Level, Workspace } from "./model";
 import { nowIso } from "./time";
+import { foundSay, licensesFor } from "./plan/find";
 import { claimsAction, HONEST, injected, secretNumber } from "./guard";
 import type { Lang } from "./i18n";
 import { defaultShield, type Shield } from "./security/secure";
@@ -309,20 +310,6 @@ export const applyExtract = (appId: string, itemId: string | undefined, docId: s
   return audit("agent", B("Extracted data", "提取信息"), same(name), same([...fields, ...facts].map(x => x.label).join(", ") || "-"))(n);
 };
 
-/** The licenses a model listed, matched against the workspace's own applications. */
-export function toHits(list: unknown[], w: Workspace): LicenseHit[] {
-  const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9一-鿿 ]/g, " ").split(/\s+/).filter(x => x.length > 3 || /[一-鿿]/.test(x));
-  return list.slice(0, 20).map(x => {
-    const o = x as Record<string, unknown>;
-    const name = str(o.name, 120), url = okUrl(str(o.url, 200));
-    const nw = words(name);
-    const have = w.apps.find(a => { const aw = words(a.name.en + " " + a.name.zh); return nw.length > 0 && nw.filter(t => aw.includes(t)).length >= Math.min(2, nw.length); })?.id;
-    return {
-      name: same(name), agency: same(str(o.agency, 160)), level: (LEVELS.includes(o.level as Level) ? o.level : "state") as Level,
-      fee: same(str(o.fee, 60) || "?"), est: same(str(o.timeline, 120) || "?"), source: { label: domainOf(url), url }, have,
-    };
-  }).filter(h => h.name.en);
-}
 
 /** Plain, sharp prose: no bold markers, and never an em dash. */
 export const clean = (s: string) => s.replace(/\*\*/g, "").replace(/\s*—\s*/g, ", ").replace(/,\s*,/g, ",").trim();
@@ -333,7 +320,6 @@ export const official = (url: string) => { const h = domainOf(url); return /\.(g
 
 /* ------------------------- an account's in-app work ------------------------- */
 
-const LANG = { en: "English", zh: "Simplified Chinese" };
 
 /** What still runs in the app for a signed-in workspace: a license search and reading one upload, through Placetta's
  *  server (serverModel). A conversation never runs here: the app starts it on the server (agent-run), where Odelia's
@@ -350,20 +336,13 @@ export function accountAgent(model: Model, files: Map<string, File>, o: { paths?
       if ("text" in req) throw { code: "not_configured", message: "The agent runs on Placetta's server." };
 
       if ("match" in req) {
+        // the forms library's answer for the place (src/plan/find.ts), the same as the sample's and Odelia's: never a
+        // list the model remembers (Dec 5: it named whatever a model recalled, with an agency's home page for a source)
         const { what, where } = req.match;
-        step({ state: "weaving", label: B(`Working out what a ${what.toLowerCase()} needs`, `分析${what}需要哪些许可`) });
-        step({ state: "searching", label: B(`Listing licenses in ${where}, from the city to the national level`, `列出${where}从市级到国家的许可`) });
-        const list = await model.json<unknown[]>(`List the business licenses, permits and registrations a "${what}" needs to open and operate in "${where}", from the city up to the national government (federal in the US).
-Reply with only a JSON array. Each item: {"name": string, "agency": string, "level": "federal"|"state"|"county"|"city", "fee": string (typical fee in the local currency with its symbol, e.g. "$50", "£100", "¥0", or "Varies"), "timeline": string (typical processing time), "url": string (the agency's official home page, https, root domain; "" if unsure)}.
-Write name, agency, fee and timeline in ${LANG[lang]}. Include only items that commonly apply, at most 14.`, { signal, deep: true });
-        const hits = toHits(Array.isArray(list) ? list : [], ws);
+        step({ state: "searching", label: B(`Reading Placetta's forms library for ${where}`, `查阅快哉表格库中${where}的资料`) });
+        const f = licensesFor(what, where, ws);
         step({ state: "connecting", label: B("Comparing with your workspace", "与您的工作区比对") });
-        const have = hits.filter(h => h.have).length;
-        onEvent({ type: "reply", reply: {
-          text: [B(`I found ${hits.length} licenses a ${what.toLowerCase()} usually needs in ${where}${have ? `; ${have} ${have === 1 ? "is" : "are"} already in your workspace` : ""}. Fees and timelines are estimates, so confirm each with its agency.`,
-            `${where}的${what}通常需要 ${hits.length} 项许可${have ? `，其中 ${have} 项已在您的工作区` : ""}。费用和时间均为估算，请向各机构确认。`)],
-          matches: { what, where, hits },
-        } });
+        onEvent({ type: "reply", reply: { text: [foundSay(f, what, where)], matches: { what, where, hits: f.hits, country: f.country, local: f.local } } });
         return;
       }
 

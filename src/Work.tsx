@@ -313,16 +313,85 @@ const JOBS: { icon: keyof typeof I; title: Bi; back: Bi; ask: Bi }[] = [
     ask: B("Every Monday, check each filing that's with an agency and tell me only what changed.", "每周一检查在审的每项申请，只告诉我有变化的。") },
 ];
 
+/* The overview at the top of Work (Dec 5, the founder: "add something like image 2 here with overview of tasks in
+   progress, completed, scheduled, all", image 2 being the Claude app's task list): every task Odelia has, filtered by
+   where it stands, one row each with its state on the right, opening to its full card. All keeps the page as it was. */
+type WorkView = "all" | "progress" | "you" | "scheduled" | "done";
+const VIEWS: { k: WorkView; label: Bi }[] = [
+  { k: "all", label: B("All", "全部") }, { k: "progress", label: B("In progress", "进行中") }, { k: "you", label: B("Needs you", "需要您") },
+  { k: "scheduled", label: B("Scheduled", "定期") }, { k: "done", label: B("Completed", "已完成") },
+];
+const VIEW_KEY = "placetta-work-view";
+const readView = (): WorkView => { try { const v = localStorage.getItem(VIEW_KEY); return VIEWS.some(x => x.k === v) ? v as WorkView : "all"; } catch { return "all"; } };
+/** A task's state in a word or two, for the overview's right edge: a job split across stores needs you when any store's
+ *  part does. */
+function taskState(j: Job, all: Job[]): { key: string; label: Bi } {
+  const parts = (j.children ?? []).map(id => all.find(x => x.id === id)).filter((x): x is Job => !!x);
+  if (parts.some(needsYou)) return { key: "waiting", label: B("Needs you", "需要您") };
+  if (parts.length && open(j)) return { key: "running", label: B(`${parts.filter(k => !open(k)).length} of ${parts.length} stores done`, `${parts.length} 家门店已完成 ${parts.filter(k => !open(k)).length} 家`) };
+  return partState(j);
+}
+function TaskRow({ job }: { job: Job }) {
+  const { b, lang, ws } = useApp();
+  const [shown, setShown] = useState(false);
+  const all = ws.jobs ?? [], st = taskState(job, all), store = storeOf(ws.stores, job);
+  return (
+    <li className={`wv-row${shown ? " on" : ""}`}>
+      <button type="button" className="wv-main" aria-expanded={shown} onClick={() => setShown(v => !v)}>
+        <span className="wv-tx"><b>{b(job.title)}</b><small>{[store ? b(store.name) : "", fmtAgo(job.updated, lang)].filter(Boolean).join(lang === "zh" ? "，" : ", ")}</small></span>
+        <span className={`wv-st ${st.key}`}>{b(st.label)}</span>
+      </button>
+      {shown && <div className="wv-card">{job.children?.length ? <ChiefRow job={job} /> : <PlanCard job={job} />}</div>}
+    </li>
+  );
+}
+function TaskList({ view }: { view: Exclude<WorkView, "all"> }) {
+  const { b, lang, ws, queued, unqueue } = useApp();
+  const zh = lang === "zh";
+  const jobs = ws.jobs ?? [], top = jobs.filter(j => !j.parent).sort(byNeed);
+  const needs = (j: Job) => needsYou(j) || (j.children ?? []).some(id => { const k = jobs.find(x => x.id === id); return !!k && needsYou(k); });
+  if (view === "scheduled") {
+    const routines = [...(ws.routines ?? [])].sort((x, y) => (nextRun(x, today()) ?? "9").localeCompare(nextRun(y, today()) ?? "9"));
+    return routines.length ? <ul className="tray wv-list">{routines.map(r => <RoutineRow key={r.id} r={r} />)}</ul>
+      : <p className="quiet wv-none">{zh ? "还没有定期任务。告诉 Odelia 要定期做什么，例如“每周一检查在审的申请”。" : "Nothing scheduled yet. Tell Odelia what to do on a schedule, like \"every Monday, check the filings with agencies\"."}</p>;
+  }
+  const list = view === "you" ? top.filter(j => open(j) && needs(j)) : view === "progress" ? top.filter(j => open(j) && !needs(j)) : top.filter(j => !open(j)).sort((x, y) => y.updated.localeCompare(x.updated));
+  const none = view === "you" ? B("Nothing needs you right now.", "目前没有需要您处理的事。") : view === "progress" ? B("Nothing in progress. Ask Odelia for a job, or start one below.", "目前没有进行中的工作。可以让 Odelia 接一项工作，或从下方开始。") : B("Nothing completed yet.", "还没有已完成的工作。");
+  return (
+    <>
+      {list.length ? <ul className="tray wv-list">{list.map(j => <TaskRow key={j.id} job={j} />)}</ul> : <p className="quiet wv-none">{b(none)}</p>}
+      {view === "progress" && queued.length > 0 && (
+        <ol className="tray q-list wv-next" aria-label={zh ? "接下来" : "Up next"}>
+          {queued.map((q, i) => (
+            <li key={q.id} className="row">
+              <span className="q-n">{i + 1}</span>
+              <span className="lr-tx"><b>{q.text}</b></span>
+              <span className="wv-st queued">{zh ? "排队中" : "Up next"}</span>
+              <button type="button" className="icbtn" onClick={() => unqueue(q.id)} aria-label={zh ? "移除" : "Remove"}><I.x /></button>
+            </li>
+          ))}
+        </ol>
+      )}
+    </>
+  );
+}
+
 /** The Work tab of Odelia's page (App renders the page shell and the tab strip). */
 export function WorkPage() {
   const { b, lang, ws, busy, live, ask, queued, unqueue, go } = useApp();
   const [showDone, setShowDone] = useState(false);
+  const [view, setViewState] = useState<WorkView>(readView);
+  const setView = (v: WorkView) => { setViewState(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* storage off */ } };
   const zh = lang === "zh";
   const jobs = ws.jobs ?? [], routines = ws.routines ?? [];
   const live_ = jobs.filter(open);
   const chiefs = live_.filter(j => j.children?.length);
   const groups = groupsOf(ws, live_);
   const done = jobs.filter(j => !open(j) && !j.parent);
+  const top = jobs.filter(j => !j.parent);
+  const needsAny = (j: Job) => needsYou(j) || (j.children ?? []).some(id => { const k = jobs.find(x => x.id === id); return !!k && needsYou(k); });
+  const count: Record<WorkView, number> = { all: top.length + routines.length + queued.length, progress: top.filter(j => open(j) && !needsAny(j)).length + queued.length,
+    you: top.filter(j => open(j) && needsAny(j)).length, scheduled: routines.length, done: done.length };
   return (
     <div className="work tabbed">
       <p className="tab-lede">{zh ? "Odelia 手上的每项工作，按门店分组。每项都可以回看。" : "Every job Odelia is on, by store. Watch back any of them."}</p>
@@ -338,6 +407,11 @@ export function WorkPage() {
 
       {busy && live && <p className="work-now"><I.spark /><span>{zh ? "正在做：" : "Working now: "}{b(live.label)}…</span></p>}
 
+      <div className="seg sm wv-views" role="group" aria-label={zh ? "按状态查看" : "Show tasks"}>
+        {VIEWS.map(v => <button key={v.k} type="button" aria-pressed={view === v.k} onClick={() => setView(v.k)}>{b(v.label)}<span>{count[v.k]}</span></button>)}
+      </div>
+
+      {view !== "all" ? <TaskList view={view} /> : <>
       {chiefs.length > 0 && (
         <section className="sec">
           <div className="sec-h"><h2>{zh ? "跨门店的工作" : "Across your stores"}<em>{chiefs.length}</em></h2></div>
@@ -387,6 +461,7 @@ export function WorkPage() {
           {showDone && done.slice(0, 20).map(j => (j.children?.length ? <ChiefRow key={j.id} job={j} /> : <PlanCard key={j.id} job={j} />))}
         </section>
       )}
+      </>}
     </div>
   );
 }
