@@ -74,6 +74,9 @@ function TeamLine({ id }: { id: string }) {
 
 export const INK = "#4D73A3";
 const LEVELS: Level[] = ["federal", "state", "county", "city"];
+/** A level's name in the place's own terms: federal, state, county and city in the US; national (territory-wide in
+ *  Hong Kong and Macau), regional, district and local elsewhere. */
+const levelKey = (l: Level, country?: string): Key => (!country || country === "US" ? `lv_${l}` : l === "federal" && /^(HK|MO|MAC)$/.test(country) ? "lva_sar" : `lva_${l}`) as Key;
 const ORDER: Status[] = ["ready", "needs", "draft", "review", "filing", "waiting", "todo", "approved"];
 const byPriority = (a: Application, b: Application) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || Number(!!b.critical) - Number(!!a.critical);
 /** Permits that are done with you for now: with the agency, with the team, or issued. */
@@ -1570,7 +1573,7 @@ export function ContextPage() {
 /* ------------------------------ find licenses ------------------------------ */
 
 /** Find licenses: reached from the button on Permits (and the chip on Home); it lives at /permits/find. */
-export function FindLicenses({ result, live }: { result: { what: string; where: string; hits: LicenseHit[] } | null; live: string | null }) {
+export function FindLicenses({ result, live }: { result: { what: string; where: string; hits: LicenseHit[]; country?: string; local?: boolean } | null; live: string | null }) {
   const { t, b, lang, run, busy, openApp, ask, mode, go: nav } = useApp();
   const [what, setWhat] = useState(result?.what ?? "");
   const [where, setWhere] = useState(result?.where ?? "");
@@ -1620,14 +1623,14 @@ export function FindLicenses({ result, live }: { result: { what: string; where: 
             if (!hits.length) return null;
             return (
               <div key={l} className="tgroup">
-                <p className="tg-h">{t(("lv_" + l) as Key)}<span>{hits.length}</span></p>
+                <p className="tg-h">{t(levelKey(l, result.country))}<span>{hits.length}</span></p>
                 <div className="tray hits">
                   {hits.map((h, i) => (
                     <div key={i} className="row hit">
                       <span className="hit-n"><b>{b(h.name)}</b><small>{b(h.agency)}</small><small className="hit-e2">{b(h.est)}</small></span>
                       <span className="hit-f">{b(h.fee)}</span>
                       <span className="hit-e">{b(h.est)}</span>
-                      <span className="hit-s">{h.source.url ? <a href={h.source.url} target="_blank" rel="noopener noreferrer" title={h.source.quote ? `“${h.source.quote}”${h.source.checked ? ` (${t("src_checked")} ${h.source.checked})` : ""}` : undefined}>{h.source.label}<I.ext /></a> : <em>{t("fd_check")}</em>}</span>
+                      <span className="hit-s">{h.abstain ? <em>{t("fd_confirm")}</em> : h.source.url ? <a href={h.source.url} target="_blank" rel="noopener noreferrer" title={h.source.quote ? `“${h.source.quote}”${h.source.checked ? ` (${t("src_checked")} ${h.source.checked})` : ""}` : undefined}>{h.source.label}<I.ext /></a> : <em>{t("fd_check")}</em>}</span>
                       <span className="hit-a">
                         {h.have ? <button type="button" className="pill quiet sm" onClick={() => openApp(h.have!)}><I.check />{t("fd_have")}</button>
                           : h.carry ? <em className="carry">{t("fd_carry")}</em>

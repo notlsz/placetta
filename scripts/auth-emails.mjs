@@ -37,12 +37,11 @@ export function lasts(seconds) {
 const ZH_FLAG = `{{ $zh := false }}{{ if .Data }}{{ if eq (printf "%v" .Data.lang) "zh" }}{{ $zh = true }}{{ end }}{{ end }}`;
 const pick = (en, zh) => `${ZH_FLAG}{{ if $zh }}${zh}{{ else }}${en}{{ end }}`;
 
-const strong = (t) => `<b style="color:${LOOK.ink};font-weight:600">${t}</b>`;
+const strong = (t) => `<span style="color:${LOOK.ink};font-weight:600">${t}</span>`;
 const FOOT = {
-  en: `Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current.<br>Questions? Write to <a href="mailto:${SUPPORT}" style="color:${LOOK.muted}">${SUPPORT}</a>.`,
-  zh: `快哉帮您办好开店所需的每一项执照、许可和登记，并持续保持有效。<br>有问题？请写信至 <a href="mailto:${SUPPORT}" style="color:${LOOK.muted}">${SUPPORT}</a>。`,
+  en: `Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Questions? Write to <a href="mailto:${SUPPORT}" style="color:${LOOK.muted};text-decoration:underline">${SUPPORT}</a>.`,
+  zh: `快哉帮您办好开店所需的每一项执照、许可和登记，并持续保持有效。有问题？请写信至 <a href="mailto:${SUPPORT}" style="color:${LOOK.muted};text-decoration:underline">${SUPPORT}</a>。`,
 };
-const SIGNOFF = { en: "The Placetta team", zh: "快哉团队" };
 
 /**
  * Every subject and body, as the Management API takes them (PATCH /v1/projects/{ref}/config/auth).
@@ -52,70 +51,59 @@ export function authEmails({ app, expiry }) {
   const t = lasts(expiry);
   const link = (type) => `${app}?token_hash={{ .TokenHash }}&amp;type=${type}`;
   const both = (make) => pick(make("en"), make("zh"));
+  // the shape of each, as Anthropic's and OpenAI's: what this is (the title), one line with the address it's for, one
+  // button, the code under it for another device, one line of fine print
+  const en = (o) => mailPage({ lang: "en", foot: FOOT.en, ...o }), zh = (o) => mailPage({ lang: "zh", foot: FOOT.zh, ...o });
 
-  const signIn = (l) => l === "en" ? mailPage({ lang: "en", title: "Sign in to Placetta", preheader: `Your code is {{ .Token }}. It works once, for ${t.en}.`, heading: "Sign in to Placetta",
-    blocks: [{ p: `We received a request to sign in to Placetta with ${strong("{{ .Email }}")}. Enter this code where you asked for it:` }, { code: "{{ .Token }}" },
-      { p: "Or sign in with one tap on this device:" }, { button: { label: "Sign in to Placetta", href: link("email") } },
-      { small: `The code and the button work once, for ${t.en}. If you didn't ask to sign in, you can safely ignore this email: no one can sign in without the code.` }],
-    signoff: SIGNOFF.en, foot: FOOT.en })
-    : mailPage({ lang: "zh", title: "登录快哉", preheader: `您的验证码是 {{ .Token }}，仅可使用一次，${t.zh}内有效。`, heading: "登录快哉",
-      blocks: [{ p: `我们收到了用 ${strong("{{ .Email }}")} 登录快哉的请求。请在发起登录的页面输入以下验证码：` }, { code: "{{ .Token }}" },
-        { p: "也可以在这台设备上一键登录：" }, { button: { label: "登录快哉", href: link("email") } },
-        { small: `验证码和按钮仅可使用一次，${t.zh}内有效。如果不是您本人操作，请忽略这封邮件：没有验证码，任何人都无法登录。` }],
-      signoff: SIGNOFF.zh, foot: FOOT.zh });
+  const signIn = (l) => l === "en" ? en({ title: "Sign in to Placetta", preheader: `Your code is {{ .Token }}. It works once, for ${t.en}.`, heading: "Sign in to Placetta",
+    blocks: [{ p: `We received a request to sign in to Placetta with ${strong("{{ .Email }}")}.` }, { button: { label: "Sign in to Placetta", href: link("email") } },
+      { p: "Or enter this code where you asked for it:" }, { code: "{{ .Token }}" },
+      { small: `The button and the code work once, for ${t.en}. If you didn't ask to sign in, you can safely ignore this email. No one can sign in without it.` }] })
+    : zh({ title: "登录快哉", preheader: `您的验证码是 {{ .Token }}，仅可使用一次，${t.zh}内有效。`, heading: "登录快哉",
+      blocks: [{ p: `我们收到了用 ${strong("{{ .Email }}")} 登录快哉的请求。` }, { button: { label: "登录快哉", href: link("email") } },
+        { p: "或在发起登录的页面输入以下验证码：" }, { code: "{{ .Token }}" },
+        { small: `按钮和验证码仅可使用一次，${t.zh}内有效。如果不是您本人操作，请忽略这封邮件：没有它，任何人都无法登录。` }] });
 
-  const confirm = (l) => l === "en" ? mailPage({ lang: "en", title: "Confirm your email", preheader: `Your code is {{ .Token }}. Confirm your email to finish creating your Placetta account.`, heading: "Welcome to Placetta",
-    blocks: [{ p: `Confirm that ${strong("{{ .Email }}")} is yours to finish creating your account. Enter this code where you signed up:` }, { code: "{{ .Token }}" },
-      { p: "Or confirm with one tap on this device:" }, { button: { label: "Confirm and continue", href: link("email") } },
-      { p: "Next, tell us what you're opening and where. Your plan preview is ready in minutes, and it's free." },
-      { small: `The code and the button work once, for ${t.en}. If you didn't sign up for Placetta, you can safely ignore this email.` }],
-    signoff: SIGNOFF.en, foot: FOOT.en })
-    : mailPage({ lang: "zh", title: "确认您的邮箱", preheader: `您的验证码是 {{ .Token }}。确认邮箱即可完成快哉账户的创建。`, heading: "欢迎来到快哉",
-      blocks: [{ p: `请确认 ${strong("{{ .Email }}")} 是您的邮箱，以完成账户创建。请在注册页面输入以下验证码：` }, { code: "{{ .Token }}" },
-        { p: "也可以在这台设备上一键确认：" }, { button: { label: "确认并继续", href: link("email") } },
-        { p: "接下来，告诉我们您要开什么店、开在哪里。几分钟就能拿到计划预览，而且免费。" },
-        { small: `验证码和按钮仅可使用一次，${t.zh}内有效。如果您没有注册快哉，请忽略这封邮件。` }],
-      signoff: SIGNOFF.zh, foot: FOOT.zh });
+  const confirm = (l) => l === "en" ? en({ title: "Confirm your email", preheader: `Your code is {{ .Token }}. Confirm your email to finish creating your Placetta account.`, heading: "Confirm your email",
+    blocks: [{ p: `Confirm ${strong("{{ .Email }}")} to finish creating your account.` }, { button: { label: "Confirm email", href: link("email") } },
+      { p: "Or enter this code where you signed up:" }, { code: "{{ .Token }}" },
+      { small: `The button and the code work once, for ${t.en}. If you didn't sign up for Placetta, you can safely ignore this email.` }] })
+    : zh({ title: "确认您的邮箱", preheader: `您的验证码是 {{ .Token }}。确认邮箱即可完成快哉账户的创建。`, heading: "确认您的邮箱",
+      blocks: [{ p: `确认 ${strong("{{ .Email }}")} 是您的邮箱，即可完成快哉账户的创建。` }, { button: { label: "确认邮箱", href: link("email") } },
+        { p: "或在注册页面输入以下验证码：" }, { code: "{{ .Token }}" },
+        { small: `按钮和验证码仅可使用一次，${t.zh}内有效。如果您没有注册快哉，请忽略这封邮件。` }] });
 
-  const invite = (l) => l === "en" ? mailPage({ lang: "en", title: "You're invited to Placetta", preheader: "A teammate invited you to their Placetta workspace.", heading: "You're invited to Placetta",
+  const invite = (l) => l === "en" ? en({ title: "You're invited to Placetta", preheader: "A teammate invited you to their Placetta workspace.", heading: "You're invited to Placetta",
     blocks: [{ p: `A teammate invited ${strong("{{ .Email }}")} to their Placetta workspace, where the team keeps every store's licenses and permits.` },
       { button: { label: "Accept the invite", href: link("invite") } },
-      { small: `The button works once, for ${t.en}. If it has expired, ask your teammate to invite you again. If you weren't expecting this, you can ignore it.` }],
-    signoff: SIGNOFF.en, foot: FOOT.en })
-    : mailPage({ lang: "zh", title: "邀请您加入快哉", preheader: "一位同事邀请您加入他们的快哉工作区。", heading: "邀请您加入快哉",
+      { small: `The button works once, for ${t.en}. If it has expired, ask your teammate to invite you again. If you weren't expecting this, you can ignore it.` }] })
+    : zh({ title: "邀请您加入快哉", preheader: "一位同事邀请您加入他们的快哉工作区。", heading: "邀请您加入快哉",
       blocks: [{ p: `一位同事邀请 ${strong("{{ .Email }}")} 加入他们的快哉工作区，团队在这里管理每家门店的执照和许可。` },
         { button: { label: "接受邀请", href: link("invite") } },
-        { small: `按钮仅可使用一次，${t.zh}内有效。如已过期，请让同事重新邀请。如果这不是您预期的邮件，请忽略。` }],
-      signoff: SIGNOFF.zh, foot: FOOT.zh });
+        { small: `按钮仅可使用一次，${t.zh}内有效。如已过期，请让同事重新邀请。如果这不是您预期的邮件，请忽略。` }] });
 
-  const recovery = (l) => l === "en" ? mailPage({ lang: "en", title: "Choose a new password", preheader: "Choose a new password for your Placetta account.", heading: "Choose a new password",
+  const recovery = (l) => l === "en" ? en({ title: "Choose a new password", preheader: "Choose a new password for your Placetta account.", heading: "Choose a new password",
     blocks: [{ p: `We received a request to reset the password for ${strong("{{ .Email }}")}.` }, { button: { label: "Choose a new password", href: link("recovery") } },
-      { small: `The button works once, for ${t.en}. If you didn't ask for this, you can safely ignore this email: your password stays as it is.` }],
-    signoff: SIGNOFF.en, foot: FOOT.en })
-    : mailPage({ lang: "zh", title: "设置新密码", preheader: "为您的快哉账户设置新密码。", heading: "设置新密码",
+      { small: `The button works once, for ${t.en}. If you didn't ask for this, you can safely ignore this email. Your password stays as it is.` }] })
+    : zh({ title: "设置新密码", preheader: "为您的快哉账户设置新密码。", heading: "设置新密码",
       blocks: [{ p: `我们收到了重置 ${strong("{{ .Email }}")} 密码的请求。` }, { button: { label: "设置新密码", href: link("recovery") } },
-        { small: `按钮仅可使用一次，${t.zh}内有效。如果不是您本人操作，请忽略这封邮件：您的密码不会改变。` }],
-      signoff: SIGNOFF.zh, foot: FOOT.zh });
+        { small: `按钮仅可使用一次，${t.zh}内有效。如果不是您本人操作，请忽略这封邮件，您的密码不会改变。` }] });
 
-  const change = (l) => l === "en" ? mailPage({ lang: "en", title: "Confirm your new email", preheader: "Confirm the new email address for your Placetta account.", heading: "Confirm your new email",
+  const change = (l) => l === "en" ? en({ title: "Confirm your new email", preheader: "Confirm the new email address for your Placetta account.", heading: "Confirm your new email",
     blocks: [{ p: `Confirm that you want to sign in to Placetta with ${strong("{{ .NewEmail }}")} from now on, instead of ${strong("{{ .Email }}")}.` },
-      { button: { label: "Confirm the new email", href: link("email_change") } },
-      { small: `The button works once, for ${t.en}. If you didn't ask for this, ignore this email and your email stays as it is.` }],
-    signoff: SIGNOFF.en, foot: FOOT.en })
-    : mailPage({ lang: "zh", title: "确认新邮箱", preheader: "确认您快哉账户的新邮箱地址。", heading: "确认新邮箱",
+      { button: { label: "Confirm new email", href: link("email_change") } },
+      { small: `The button works once, for ${t.en}. If you didn't ask for this, ignore this email and your email stays as it is.` }] })
+    : zh({ title: "确认新邮箱", preheader: "确认您快哉账户的新邮箱地址。", heading: "确认新邮箱",
       blocks: [{ p: `请确认今后用 ${strong("{{ .NewEmail }}")} 而不是 ${strong("{{ .Email }}")} 登录快哉。` },
         { button: { label: "确认新邮箱", href: link("email_change") } },
-        { small: `按钮仅可使用一次，${t.zh}内有效。如果不是您本人操作，请忽略这封邮件，您的邮箱不会改变。` }],
-      signoff: SIGNOFF.zh, foot: FOOT.zh });
+        { small: `按钮仅可使用一次，${t.zh}内有效。如果不是您本人操作，请忽略这封邮件，您的邮箱不会改变。` }] });
 
-  const reauth = (l) => l === "en" ? mailPage({ lang: "en", title: "Your verification code", preheader: `Your code is {{ .Token }}.`, heading: "Your verification code",
+  const reauth = (l) => l === "en" ? en({ title: "Your verification code", preheader: `Your code is {{ .Token }}.`, heading: "Your verification code",
     blocks: [{ p: "Enter this code in Placetta to confirm it's you:" }, { code: "{{ .Token }}" },
-      { small: `It works once, for ${t.en}. If you didn't ask for it, someone may know your password: change it in Settings, Account.` }],
-    signoff: SIGNOFF.en, foot: FOOT.en })
-    : mailPage({ lang: "zh", title: "您的验证码", preheader: `您的验证码是 {{ .Token }}。`, heading: "您的验证码",
+      { small: `It works once, for ${t.en}. If you didn't ask for it, someone may know your password: change it in Settings, Account.` }] })
+    : zh({ title: "您的验证码", preheader: `您的验证码是 {{ .Token }}。`, heading: "您的验证码",
       blocks: [{ p: "请在快哉中输入以下验证码，确认是您本人：" }, { code: "{{ .Token }}" },
-        { small: `仅可使用一次，${t.zh}内有效。如果不是您本人操作，可能有人知道了您的密码：请在“设置 > 账户”中修改。` }],
-      signoff: SIGNOFF.zh, foot: FOOT.zh });
+        { small: `仅可使用一次，${t.zh}内有效。如果不是您本人操作，可能有人知道了您的密码：请在“设置 > 账户”中修改。` }] });
 
   return {
     mailer_subjects_magic_link: pick("Your Placetta code is {{ .Token }}", "您的快哉验证码：{{ .Token }}"),

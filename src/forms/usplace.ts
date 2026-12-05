@@ -41,6 +41,16 @@ export const COUNTIES: Record<string, County> = {
   SUFFOLK: { code: "SUFFOLK", en: "Suffolk County", zh: "萨福克县", state: "MA" },
   COOK: { code: "COOK", en: "Cook County", zh: "库克县", state: "IL" },
   PHILA: { code: "PHILA", en: "Philadelphia County", zh: "费城县", state: "PA" },
+  // the six other Pennsylvania counties whose own health department licenses food places instead of the Department of
+  // Agriculture ("If your county is under a County Health Department Jurisdiction, you should contact them directly for
+  // licensing. These counties include Allegheny, Bucks, Chester, Delaware, Erie, Montgomery, and Philadelphia.", PDA's
+  // retail food page, read 2026-12-05). Each is named as the county's health department, the page's own words, until its own page is read.
+  ALLEGHENY: { code: "ALLEGHENY", en: "Allegheny County", zh: "阿勒格尼县", state: "PA", health: { en: "Allegheny County health department", zh: "阿勒格尼县卫生部门" } },
+  BUCKSPA: { code: "BUCKSPA", en: "Bucks County", zh: "巴克斯县", state: "PA", health: { en: "Bucks County health department", zh: "巴克斯县卫生部门" } },
+  CHESTERPA: { code: "CHESTERPA", en: "Chester County", zh: "切斯特县", state: "PA", health: { en: "Chester County health department", zh: "切斯特县卫生部门" } },
+  DELCOPA: { code: "DELCOPA", en: "Delaware County", zh: "特拉华县", state: "PA", health: { en: "Delaware County health department", zh: "特拉华县卫生部门" } },
+  ERIEPA: { code: "ERIEPA", en: "Erie County", zh: "伊利县", state: "PA", health: { en: "Erie County health department", zh: "伊利县卫生部门" } },
+  MONTCOPA: { code: "MONTCOPA", en: "Montgomery County", zh: "蒙哥马利县", state: "PA", health: { en: "Montgomery County health department", zh: "蒙哥马利县卫生部门" } },
   SLCO: { code: "SLCO", en: "Salt Lake County", zh: "盐湖县", state: "UT", health: { en: "Salt Lake County Health Department", zh: "盐湖县卫生局" } },
   DENVERC: { code: "DENVERC", en: "Denver County", zh: "丹佛县", state: "CO" },
   RIVERSIDE: { code: "RIVERSIDE", en: "Riverside County", zh: "河滨县", state: "CA", health: { en: "Riverside County Department of Environmental Health", zh: "河滨县环境卫生局" } },
@@ -109,6 +119,12 @@ add("MA", "MIDDLESEXMA", "cambridge,somerville,newton,malden,medford,waltham,lex
 add("MA", "SUFFOLK", "boston,chelsea,revere,winthrop");
 add("IL", "COOK", "chicago,evanston,skokie,oak park,schaumburg,naperville");
 add("PA", "PHILA", "philadelphia");
+add("PA", "ALLEGHENY", "pittsburgh,mckeesport,bethel park,mount lebanon,monroeville,penn hills,ross township,wilkinsburg");
+add("PA", "BUCKSPA", "doylestown,bensalem,levittown,bristol,newtown,quakertown,warminster,langhorne");
+add("PA", "CHESTERPA", "west chester,phoenixville,coatesville,downingtown,exton,kennett square,malvern");
+add("PA", "DELCOPA", "media,upper darby,chester,darby,haverford,radnor,ridley park,swarthmore");
+add("PA", "ERIEPA", "erie,millcreek,harborcreek,north east,corry");
+add("PA", "MONTCOPA", "norristown,king of prussia,lansdale,abington,cheltenham,conshohocken,ambler,pottstown,jenkintown,willow grove");
 add("CO", "DENVERC", "denver");
 add("NM", "BERNALILLO", "albuquerque,los ranchos de albuquerque,tijeras");
 add("NM", "BERNALILLO", "south valley,north valley", { uninc: true });

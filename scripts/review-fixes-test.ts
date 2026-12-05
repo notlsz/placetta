@@ -22,6 +22,7 @@ import ROUTES from "../src/forms/filingRoutes.json";
 import { channelsFrom } from "../src/channelsRule";
 import { ONLINE_FILING } from "../src/onlineFilingWords";
 import { B } from "../src/bi";
+import { startsBy, taskKind } from "../src/whiteGlove";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
 type Eq = (a: unknown, b: unknown, m: string) => void;
@@ -147,7 +148,7 @@ export function reviewFixTests(ok: Ok, eq: Eq) {
   const team = approvalRoute({ kind: "file" }, { official: undefined, est: B("To be confirmed", "待确认") })!;
   ok(team.who.en === "Odelia prepares it and you send it" && !team.time, "a form with no route is prepared for the business to send, and no time is invented", team);
   ok(approvalRoute({ kind: "upload" }) === null, "an upload card is the owner's own step: no route line");
-  for (const [form, kind] of Object.entries(ROUTES as Record<string, string>)) if (!["portal", "email", "fax", "mail", "owner", "faxSigned", "emailSigned", "kitReturn", "ownerSigns", "notReady", "team"].includes(kind)) ok(false, `${form}: unknown route ${kind}`);
+  for (const [form, kind] of Object.entries(ROUTES as Record<string, string>)) if (!["portal", "email", "fax", "mail", "owner", "faxSigned", "emailSigned", "kitReturn", "ownerSigns", "notReady", "specialist", "team"].includes(kind)) ok(false, `${form}: unknown route ${kind}`);
   ok(!rs.steps, "a portal route with no fee on the site lists no step of the person's", rs.steps);
 
   console.log("\n# M3: route lines for forms abroad, the person's steps, and conservative defaults");
@@ -159,9 +160,9 @@ export function reviewFixTests(ok: Ok, eq: Eq) {
   ok(gb.who.en === "Odelia prepares it and you submit it on the agency's site" && !/Odelia files|Odelia faxes|Odelia mails/.test(gb.who.en), "gb-food: prepared, you submit it on the site", gb);
   ok(!!gb.steps?.some(s => /isn't switched on/.test(s.en)) && gb.steps!.every(s => s.zh.length > 0), "gb-food: says automatic filing isn't switched on, in both languages", gb.steps);
   ok(!/sign|on behalf|authoriz/i.test(JSON.stringify(gb)), "gb-food: claims nothing about its sign-off or on-behalf rule", gb);
-  // a form abroad the person submits (no route Odelia sends): the default
+  // a form abroad with no route Odelia sends on: a Placetta specialist files it by hand (white glove, the founder 2026-12-04)
   const mx = approvalRoute({ kind: "file" }, { official: "mx-rfc", est: undefined })!;
-  ok(mx.who.en === "Odelia prepares it and you send it" && !mx.steps, "Mexico's RFC: prepared, you send it", mx);
+  ok(mx.who.en === "A Placetta specialist files it for you" && !/Odelia files|Odelia faxes|Odelia mails/.test(mx.who.en) && !mx.steps, "Mexico's RFC: a Placetta specialist files it", mx);
   // missing or unknown route data: conservative, never automatic
   const none = approvalRoute({ kind: "file" }, { official: "no-such-form", est: undefined })!;
   ok(none.who.en === "Odelia prepares it and you send it" && !none.steps, "an unknown form: prepared, you send it", none);
@@ -170,18 +171,18 @@ export function reviewFixTests(ok: Ok, eq: Eq) {
   ok(routeOf({ official: "__proto__" }) === "team" && routeOf({ official: "constructor" }) === "team", "inherited object keys aren't routes");
   // every form abroad in the route data is either notReady or a kind the card knows; none abroad claims a send today
   const abroad = Object.entries(ROUTES as Record<string, string>).filter(([id]) => (formById(id)?.currency ?? "USD") !== "USD");
-  ok(abroad.every(([, k]) => k === "notReady"), "forms abroad: only notReady entries (none is switched on)", abroad);
+  ok(abroad.every(([, k]) => k === "notReady" || k === "specialist"), "forms abroad: notReady (none is switched on) or a Placetta specialist's by hand; none claims Odelia sends it", abroad.filter(([, k]) => k !== "notReady" && k !== "specialist"));
 
   console.log("\n# M6: the plan card says who acts on what's left, from the route data only");
   const app = (official: string, o: Record<string, unknown> = {}) => ({ official, status: "todo", ...o }) as never;
   const sp = planSplit([app("sj-sign"), app("ca-llc-5"), app("gb-food"), app("mx-rfc"), app("no-such-form"), app("sj-sign", { abstain: true }),
     app("sj-sign", { status: "approved" }), app("x", { yours: "insurance" }), app("sj-sign", { specialist: B("A notary files it", "公证员提交") })]);
-  eq(sp, { sends: 2, yours: 4, unsure: 1 }, "portal routes count as Odelia's; gb-food (not switched on), a form abroad, an unknown form and a specialist's are yours; an abstained step is unsure; approved and owner-only steps aren't counted");
+  eq(sp, { sends: 2, staff: 1, yours: 3, unsure: 1 }, "portal routes count as Odelia's; a form abroad with no route of its own (mx-rfc) is a Placetta specialist's, by hand; gb-food (not switched on), an unknown form and a local professional's are yours; an abstained step is unsure; approved and owner-only steps aren't counted");
   const line = planSplitLine(sp)!;
-  ok(/^Odelia can submit 2 for you once you approve; 4 she prepares for you to send; 1 she can't confirm yet/.test(line.en) && line.zh.includes("2 项") && line.zh.includes("4 项") && line.zh.includes("1 项"), "the line says it in both languages", line);
+  ok(/^Odelia can submit 2 for you once you approve; a Placetta specialist files 1 for you by hand; 3 she prepares for you to send; 1 she can't confirm yet/.test(line.en) && line.zh.includes("2 项") && line.zh.includes("快哉专员") && line.zh.includes("3 项") && line.zh.includes("1 项"), "the line says it in both languages", line);
   ok(!/automatic|guarantee|ready to open|save|hours|%/i.test(line.en), "no automation, savings, readiness or percentage claim", line.en);
   ok(planSplitLine(planSplit([app("sj-sign", { status: "approved" })])) === null, "nothing open: no line");
-  eq(planSplit([app("gb-food")]), { sends: 0, yours: 1, unsure: 0 }, "gb-food alone: never counted as Odelia's");
+  eq(planSplit([app("gb-food")]), { sends: 0, staff: 0, yours: 1, unsure: 0 }, "gb-food alone: never counted as Odelia's");
 
   console.log("\n# M5: the three GOV.UK services say the person submits them; nothing claims automatic filing");
   for (const id of ["gb-incorporate", "gb-vat", "gb-paye"]) {
@@ -189,7 +190,19 @@ export function reviewFixTests(ok: Ok, eq: Eq) {
     ok(r.who.en === "Odelia prepares it and you submit it on the agency's site" && !!r.steps?.some(x => /isn't switched on/.test(x.en)), `${id}: prepared, you submit it, not switched on`, r);
     ok(!r.steps?.some(x => /pay the agency's fee/.test(x.en)), `${id}: no fee step while it isn't switched on`, r.steps);
   }
-  eq(planSplit([app("gb-incorporate"), app("gb-vat"), app("gb-paye")]), { sends: 0, yours: 3, unsure: 0 }, "the plan card counts all three as the person's");
+  eq(planSplit([app("gb-incorporate"), app("gb-vat"), app("gb-paye")]), { sends: 0, staff: 0, yours: 3, unsure: 0 }, "the plan card counts all three as the person's");
+
+  console.log("\n# White glove: the queue shows when a specialist starts, and marks it late");
+  {
+    const t = { kind: "handoff", detail: { white_glove: true, due_at: "2026-12-07T23:00:00Z" } };
+    eq(taskKind(t), "white_glove", "a white-glove handoff is its own kind in the queue");
+    eq(taskKind({ kind: "handoff", detail: null }), "handoff", "any other handoff is a handoff");
+    const before = startsBy(t, Date.parse("2026-12-07T12:00:00Z"))!, after = startsBy(t, Date.parse("2026-12-08T00:00:00Z"))!;
+    ok(!before.late && before.text.en === "start by Mon 6:00 PM ET" && before.text.zh.includes("前开始"), "before it's due: when to start, New York time", before);
+    ok(after.late && /^late since Mon 6:00 PM ET$/.test(after.text.en) && after.text.zh.endsWith("已逾期"), "after: late, in both languages", after);
+    eq(startsBy({ detail: { white_glove: true } }), null, "no due time, no claim of one");
+    eq(startsBy({ detail: { due_at: "2026-12-07T23:00:00Z" } }), null, "only a white-glove task shows it");
+  }
 
   console.log("\n# Gap: channels that aren't set up show nothing to press");
   eq(channelsFrom(null, null), { talk: false, interpreter: false, rehearse: false, calls: false, texts: false, imessage: false }, "with no answer, nothing is set up");

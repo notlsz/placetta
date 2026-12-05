@@ -11,6 +11,10 @@
 //   devices       an importer or distributor of medical devices: FDA establishment registration (initial importer)
 //   manufactures  a facility that makes products: stormwater, air and hazardous materials filings where they apply
 //   office        an office (a tech company, a game studio): not a retail store, so a chain store affidavit isn't asked
+//   moneyServices a business that sends money, changes currency or cashes cheques: FinCEN's MSB registration and New
+//                 York's money transmitter licence (read 2026-12-05, after the founder's QA report found a money transfer
+//                 business in New York and Hong Kong given no money licence at all); Hong Kong's MSO licence is in
+//                 src/forms/hkmo.json. Every other US state and country names its regulator to ask (src/plan/preview.ts)
 //
 // Left out, with the reason (docs/COVERAGE.md lists them too): EV charging sites (no official page read states a filing
 // the site itself makes beyond the electrical permit; California's Division of Measurement Standards describes type
@@ -61,7 +65,28 @@ const salon = (o: { id: string; where: string; form: string; title: [string, str
   checked: "page", fields: [], plain: SALON_PLAIN, proof: P(o.read, o.quote),
 });
 
+const MONEY_READ = "2026-12-05";
+const MONEY_SEGMENTS: Segment[] = ["restaurant", "retail", "seller", "warehouse"];
+const IRS_MSB = "https://www.irs.gov/businesses/small-businesses-self-employed/money-services-business-msb-information-center";
+const NY_DFS_MT = "https://www.dfs.ny.gov/apps_and_licensing/money_transmitters";
+
 export const SECTOR_FORMS: OfficialForm[] = [
+  /* ------------------------------------------------ money services: registration and the licence to operate ------------------------------------------------ */
+  { id: "fincen-msb", form: "FinCEN Form 107, Registration of Money Services Business", title: B("Money services business registration (FinCEN)", "货币服务企业登记（FinCEN）"),
+    agency: B("Financial Crimes Enforcement Network (FinCEN)", "美国金融犯罪执法网络（FinCEN）"), level: "federal", where: "US", segments: MONEY_SEGMENTS, needs: { moneyServices: true }, method: "online", order: 33,
+    how: B("Filed online through FinCEN's BSA E-Filing System by the owner or controlling person, within 180 days of establishing the business, and renewed every two calendar years with another Form 107. Registering with FinCEN doesn't replace a state's money transmitter licence.",
+      "由所有人或控制人通过 FinCEN 的 BSA 电子申报系统在线提交，须在企业成立后 180 天内完成，每两个日历年再提交一次 107 表续期。向 FinCEN 登记不能代替州政府的货币转移执照。"),
+    url: "https://bsaefiling.fincen.treas.gov/main.html", info: IRS_MSB, fee: 0, takes: B("Due within 180 days of establishing the business.", "企业成立后 180 天内。"),
+    renews: B("Every two calendar years, by filing another Form 107.", "每两个日历年，再提交一次 107 表。"), checked: "page", fields: [],
+    proof: { read: IRS_MSB, quote: "Every MSB must register with FinCEN by electronically filing FinCEN Form 107, Registration of Money Services Business", checked: MONEY_READ } },
+  { id: "ny-dfs-money-transmitter", form: "Money Transmitter License (NMLS)", title: B("Money transmitter licence (New York)", "货币转移执照（纽约州）"),
+    agency: B("New York State Department of Financial Services", "纽约州金融服务局（DFS）"), level: "state", where: "NY", segments: MONEY_SEGMENTS, needs: { moneyServices: true }, method: "portal", order: 34,
+    how: B("Applied for through the Nationwide Multistate Licensing System (NMLS), which DFS uses to manage the licence, before the business receives or transmits money in New York.",
+      "通过全国多州许可系统（NMLS）申请，纽约州金融服务局用该系统管理此执照；须在于纽约州收取或转移资金之前取得。"),
+    url: "https://nmls.ressoftware.com/", info: NY_DFS_MT, fee: null, feeNote: B("Set by DFS and paid through NMLS; the department's application fees page lists the amounts.", "由纽约州金融服务局核定，经 NMLS 支付；具体金额见其申请费页面。"),
+    checked: "page", fields: [],
+    proof: { read: NY_DFS_MT, quote: "engage in the business of receiving money for transmission or transmitting the same, without a license therefor obtained from the superintendent", checked: MONEY_READ } },
+
   /* ------------------------------------------------ beauty and personal care: the salon itself ------------------------------------------------ */
   salon({ id: "ca-bbc-establishment", where: "CA", form: "Application for Establishment License (Form F-BBC-05)", title: ["Barbering and cosmetology establishment license", "美容美发场所执照"],
     agency: ["California Board of Barbering and Cosmetology", "加州美容美发委员会"], url: CA_BBC, fee: 50,
@@ -181,11 +206,13 @@ const AUTO = /\bauto(motive)? (repair|service|body)\b|\bcar repair\b|\bbody shop
 const DEVICES = /\bmedical (device|equipment|supplies)\b|\bdevices? (importer|distributor)\b|医疗器械|医疗设备/i;
 const MANUFACTURES = /\bmanufactur(er|ers|ing)\b|\bfactory\b|\bproduction facility\b|工厂|制造|生产基地/i;
 const OFFICE = /\b(office|startup|software|saas|tech(nology)? (company|office|startup)|game studio|gaming studio|video games?|r ?& ?d center|ai (company|lab))\b|科技公司|初创公司|初创企业|人工智能|软件|游戏工作室|办公室|研发中心/i;
+/** Sends money, changes currency or cashes cheques: a remittance shop, a money transfer service, a currency exchange. */
+export const MONEY = /\bmoney (transfer|transmi(t|tt?er|ssion)|services?|exchange|changer|remittance)s?\b|\bremittance\b|\bcurrency exchange\b|\bforeign exchange (bureau|office|shop)\b|\bbureau de change\b|\bche(ck|que) cashing\b|汇款|匯款|货币兑换|貨幣兌換|找换|找換|兑换店|兌換店|金钱服务|金錢服務/i;
 
 /** The sector needs the words of a business name: a nail salon is `salon`, an auto body shop `autoRepair`, a medical
     device importer `devices`, a factory `manufactures`, a tech office or game studio `office`. */
-export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office"> {
+export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office" | "moneyServices"> {
   const w = what || "";
-  return { ...(SALON.test(w) ? { salon: true } : {}), ...(AUTO.test(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}),
+  return { ...(SALON.test(w) ? { salon: true } : {}), ...(AUTO.test(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(MONEY.test(w) ? { moneyServices: true } : {}),
     ...(MANUFACTURES.test(w) && !FURNITURE.test(w) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !SALON.test(w) && !FURNITURE.test(w) ? { office: true } : {}) };
 }

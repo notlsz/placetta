@@ -10,7 +10,7 @@ import { MEXICO_FORMS } from "./mexico";
    "known": the agent re-reads the agency's page before filing, and for any city not listed it researches the city's
    own requirements live and saves what it learns as a skill. */
 
-import { countryNamed } from "../geo/allCountries";
+import { countryNamed, regionOf } from "../geo/allCountries";
 export type Country = { code: string; en: string; zh: string; currency: string; names: RegExp };
 /** guide: the library holds the city's own local steps, so a plan there counts as covered. page: the city has guide
     pages built from the filings verified for it (national, state and any local ones the library holds) without that
@@ -543,6 +543,19 @@ function elsewhere(w: string): Country | undefined {
   if (!k) { k = { code: c.code, en: c.en, zh: c.zh, currency: c.currency, names: c.names }; ELSEWHERE.set(c.code, k); }
   return k;
 }
+/** The country a place names, read from its last part back ("Calle Venezuela 12, Valencia, Spain" is in Spain): any
+ *  country's name or region first, the longest name winning ("New South Wales" is Australia's, not England's "Wales"),
+ *  then a held country's own words (Mexico's states). A province's code counts only as a part of its own ("Hamilton,
+ *  ON"), never as a word inside one. undefined when no part names a country other than the United States. */
+function namedIn(text: string): Country | undefined {
+  const parts = text.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const r = parts.length > 1 && i > 0 ? regionOf(parts[i]) : undefined;
+    const k = elsewhere(parts[i]) ?? (r ? elsewhere(r.en) : undefined) ?? COUNTRIES.find(x => x.code !== "US" && x.names.test(parts[i]));
+    if (k) return k;
+  }
+  return undefined;
+}
 /** The countries the registry holds no forms for, by code: their codes can be a US state's. */
 export const notHeld = (code: string) => !COUNTRIES.some(x => x.code === code);
 export function worldPlaces(place: string): Place {
@@ -563,8 +576,19 @@ export function worldPlaces(place: string): Place {
   // (柏林 in 都柏林, 尼斯 in 威尼斯), the longest name that matches wins; ties keep the list's order.
   const reach = (x: City) => { let n = 0; for (const a of plainAliases(x)) if (a.length > n && has(w, a)) n = a.length; return n; };
   const hits = CITIES.filter(x => !usState || x.country === "US").map(x => [x, reach(x)] as const).filter(h => h[1] > 0).sort((a, b) => b[1] - a[1]).map(h => h[0]);
-  let city: City | undefined = (named ? CITIES.find(x => x.country === "US" && x.en.toLowerCase() === named && (!lastSt || x.state === lastSt)) : undefined)
-    ?? hits.find(x => x.country !== "US" && COUNTRIES.find(k => k.code === x.country)!.names.test(w)) ?? hits[0];
+  // a country the place names beside the city's own name, read from its end, wins over a city of that name elsewhere.
+  // Dec 5, the jurisdiction sweep: "San José, Costa Rica" was planned as San Jose, California (a California seller's
+  // permit, the City of San José's business tax), "Valencia, Venezuela" as Spain and "London, Ontario" as England.
+  // 中国香港 and "Macau, China" keep their region: the region named beside the country is the place.
+  const away = (x: City) => {
+    if (usState) return false;
+    let rest = w;
+    for (const a of plainAliases(x)) if (has(rest, a)) rest = rest.split(a).join(" ");
+    const k = namedIn(rest);
+    return !!k && k.code !== x.country && !(k.code === "MO" && x.country === "MAC") && !(k.code === "CN" && ["HK", "MAC", "TW"].includes(x.country));
+  };
+  let city: City | undefined = (named ? CITIES.find(x => x.country === "US" && x.en.toLowerCase() === named && (!lastSt || x.state === lastSt) && !away(x)) : undefined)
+    ?? hits.find(x => x.country !== "US" && COUNTRIES.find(k => k.code === x.country)!.names.test(w) && !away(x)) ?? hits.find(x => !away(x));
   // a city's name inside another country's (罗马 in 罗马尼亚, 尼日尔's 尼日 ... ) is that country, not the city: the same
   // rule as 柏林 in 都柏林, between the list of cities and the list of every country
   if (city && city.country !== "US" && !usState) {
@@ -573,7 +597,7 @@ export function worldPlaces(place: string): Place {
   }
   // a country the registry holds forms for, else any country at all (src/geo/allCountries.ts): a place abroad is never
   // read as the United States because the registry has nothing there. Until 2026-12-03 it was, in 151 countries.
-  const country = COUNTRIES.find(x => x.code === city?.country) ?? (usState ? undefined : COUNTRIES.find(x => x.code !== "US" && x.names.test(w)) ?? elsewhere(w));
+  const country = COUNTRIES.find(x => x.code === city?.country) ?? (usState ? undefined : namedIn(w) ?? COUNTRIES.find(x => x.code !== "US" && x.names.test(w)) ?? elsewhere(w));
   const codes: string[] = [];
   // a country with nothing in the registry adds no code: "IN" would be Indiana's, "GA" Georgia's, "MD" Maryland's
   if (country && !notHeld(country.code)) codes.push(country.code);

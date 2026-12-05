@@ -54,7 +54,9 @@ export type Reply = {
   files?: string[];         // documents
   memory?: Bi[];            // facts committed to memory
   skills?: Bi[];            // skills learned on this run
-  matches?: { what: string; where: string; hits: LicenseHit[] };
+  // country: the place's ISO country, so the levels read as that country's (national, regional, local) and not a US
+  // federal, state and county; local: whether the library holds the place's own local steps (src/plan/find.ts)
+  matches?: { what: string; where: string; hits: LicenseHit[]; country?: string; local?: boolean };
   next?: { label: Bi; req: Request };
   sources?: Cite[];         // official pages the agent read, cited and numbered inline, each with its quote and read date when known
   remembered?: { id: string; text: Bi; suggested?: boolean }[];   // details the person mentioned that this run kept (src/recall.ts)

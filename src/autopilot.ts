@@ -218,6 +218,7 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
   if (contractor) needs.push({ kind: "contractor", why: ag.row!.note });
   else if (asAgent) passed.push("agent authority");
   else if (ownerOnly(form) || route === "owner" || route === "ownerSigns") needs.push({ kind: "law", why: B("The agency takes this one only from the business itself. Odelia prepares the packet; you send it.", "该机构只接受企业本人提交。Odelia 准备好材料包，由您提交。") });
+  else if (route === "specialist") passed.push("route");   // a Placetta specialist files it by hand (white glove)
   else if (route === "team" || route === "notReady") needs.push({ kind: "check", why: route === "notReady" ? B("Automatic filing isn't switched on for this form yet. Odelia prepares it; you submit it.", "这份表格尚未开通自动提交。Odelia 准备好，由您提交。") : B("Placetta has no checked way to send this form to the agency yet. Odelia prepares it; you send it.", "快哉尚未核实这份表格的提交方式。Odelia 准备好，由您提交。") });
   else passed.push("route");
   // signed the packet, but this act isn't covered (wrong agency, expired, revoked): say why

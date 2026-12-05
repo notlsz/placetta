@@ -507,6 +507,14 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         return true; });
       // two sessions answered the same request the same afternoon, each with its own list of every country. One list
       // now takes in the other (src/geo/allCountries.ts reads src/visas/countries.ts), and they are held to agree.
+      // Dec 5, the jurisdiction sweep's first run: a city's name matched before the country named after it, so "San José,
+      // Costa Rica" was planned as California, "Valencia, Venezuela" as Spain, and a Canadian province's name or code was
+      // read as England or a US state. The country named at the end wins; a region places a text in its country.
+      forEvery("world: a country named at the end of a place wins over a city of that name elsewhere, and a province or state places it",
+        [["San José, Costa Rica", "CR"], ["San Jose, Costa Rica", "CR"], ["哥斯达黎加圣何塞", "CR"], ["Valencia, Venezuela", "VE"], ["London, Ontario", "CA"], ["Hamilton, ON", "CA"], ["Victoria, BC V8W 1P6", "CA"],
+          ["Newcastle, New South Wales", "AU"], ["Sydney, New South Wales", "AU"], ["Santiago, Dominican Republic", "DO"], ["Calle Venezuela 12, Valencia, Spain", "ES"], ["Belfast, Northern Ireland", "GB"],
+          ["Ontario, CA", "US"], ["San Jose, CA", "US"], ["Paris, TX", "US"], ["Valencia, CA", "US"], ["Hong Kong, China", "HK"], ["Macau, China", "MAC"], ["Tbilisi, Georgia", "GE"], ["London", "GB"]] as [string, string][],
+        ([p, want]) => { const got = worldPlaces(p).country?.code ?? "US"; return got === want || `${p}: read as ${got}, it is ${want}`; });
       forEvery("world: the visa library's list of countries and the place reader's name the same country for every name either knows", [...ALL_COUNTRIES.filter(c => c.code !== "US" && c.code !== "GE").flatMap(c => [[c.en, c.code], [visaCountryName(c.code).zh, c.code]] as [string, string][]), ...WORLD.filter(c => c.code !== "GE").flatMap(c => [[c.en, c.code], [c.zh, c.code]] as [string, string][])], ([n, code]) => {
         const iso = (x?: string) => (x === "MAC" ? "MO" : x);
         const a = iso(countryNamed(n)?.code), b = iso(countryOf(n));
@@ -547,6 +555,16 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     const lib = visaAnswer(q, { today: new Date().toISOString().slice(0, 10) });
     const named = /^Which /.test(q);
     return (!/Fremont|seller's permit|Which city/.test(said) && (named ? !!lib && said.includes(lib.texts[0].en) : /Which country/.test(said))) || `${q.slice(0, 60)} -> ${said.slice(0, 80)}`; });
+  // Dec 5: asked 梳理澳門奶茶店需要的全部执照, the sample answered for San Jose (its own city) with the whole line as the
+  // business, and its Chinese reply said "Macau, Macau SAR的". A mapping request is read for the place it names, in
+  // either language; the reply names the place in the reply's language; the sample's own city only when none is named.
+  forEvery("sample: a request to map licenses is answered for the place it names, in either language, with the place in the reply's own language",
+    [["Map every license I need for a milk tea shop in Houston, TX", "en", "US", "Houston"], ["Map every license we need for a café in San José, Costa Rica", "en", "CR", "Costa Rica"],
+      ["Map every license I need for a tea shop in Macau", "en", "MAC", "Macau"], ["梳理澳門奶茶店需要的全部执照", "zh", "MAC", "澳门"], ["列出香港茶餐厅需要的全部许可", "zh", "HK", "香港"],
+      ["梳理圣何塞奶茶店需要的全部执照", "zh", "US", "圣何塞"], ["Map every license I need", "en", "US", "San Jose"]] as [string, "en" | "zh", string, string][],
+    ([q, lang, country, place]) => {
+      const r = __plansForRecording.plan({ text: q }, { lang, current: SAMPLE }).reply, said = (r?.text ?? []).map(t => t[lang]).join(" ");
+      return (r?.matches?.country === country && said.includes(place) && !/Macau SAR的|Hong Kong SAR的|需要的全部/.test(said)) || `${q} -> ${r?.matches?.country} ${r?.matches?.where}: ${said.slice(0, 90)}`; });
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
