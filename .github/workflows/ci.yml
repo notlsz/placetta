@@ -41,6 +41,10 @@ jobs:
       - name: Plain words in the interface
         run: node scripts/plain-words.mjs
       - run: npm run test:agent
+      # the release eval from the prevention plan: the public sample, the model search, the place and business readers,
+      # the landing form and these workflows, each held to the country a place is in (docs/RELEASE-CHECKLIST.md).
+      # Known gaps ratchet: scripts/prevention/known-gaps.json
+      - run: npm run test:prevention
       # the agent loop against a scripted model that misbehaves on purpose: approvals, made-up ids, planted
       # instructions, SSNs, remote channels, limits, racing runs, Chinese, every tool, model failover
       - run: npm run test:extreme

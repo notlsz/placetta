@@ -2363,6 +2363,7 @@ session) and failed in CI with exit 127, command not found.
 
 **Rule.** A new test script is bundled the way the others are (`esbuild ... --bundle --platform=node`, then node), and
 the check before pushing is `grep -n '"test:' package.json` against what the new one calls.
+
 ## 2026-12-04: three brand-wall logos from Wikimedia were out of date, and marks copied by eye were not copies
 
 **What happened.** Adding 16 brands to the Customers wall, the first files came from Wikimedia Commons. Set beside each
@@ -2679,3 +2680,31 @@ the card never make its run appear after the first render.
   about a second.
 - A rule marked "error" in a config counts only when a CI step runs that tool. A rule added to a config comes with its
   step.
+
+
+## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
+
+**What happened.** A walk of the public sample and the signed-in workspace (26 issues, Placetta QA, 2026-12-03 and 04)
+found the license search answered every place outside San Jose and Fremont with the same eight US rows: the IRS's EIN,
+a "state sales tax permit", county health permits and "$15" food handler cards, for Hong Kong, Macau, Paris, Buenos
+Aires and London. Its steps said "Checking county rules for Buenos Aires, Argentina", checks that never ran. "San José,
+Costa Rica" got San Jose's worked example and "Fremont, Nebraska" Fremont's; "Toronto, CA" was read as California.
+A barbershop, a trucking firm and bar-exam tutoring got the food steps; a pizzeria, a ramen shop and a pub didn't. The
+landing form opened at "Step 2 of 3" from a market button, and told a Hong Kong brand its plan covered "state
+registration" and a "certificate of occupancy". The suggestions said Macau had 83 licenses mapped; the search showed
+none of them. The December 3 lesson (Macau was Missouri) had been fixed on the first screen only.
+
+**Why.** Four gaps, the same in each: (1) the sample is a scripted stand-in (src/agent.ts) that read places with its
+own patterns, not the place reader every other surface uses, and fell back to a US template rather than saying it
+didn't know; (2) the only test that walks a place abroad (`test:abroad`) runs on the signed-in preview, nightly, and
+gates nothing; (3) the live evaluation's scope left out the search files and skips without a key, silently; (4) a
+lesson was fixed on the surface where it was seen, not on every surface that does the same thing.
+
+**Rules.**
+- One place reader (src/forms/world.ts). A surface asks it, through `sampleScope` or `placeInfo`, never its own regex.
+- No answer is better than a wrong jurisdiction. Abroad, the sample lists only what the forms library holds for that
+  place, each from the agency's page; with nothing held, it lists nothing and says so (`sampleScope`, `mappedHits`).
+- A model's license rows are held to the place's country before they're shown (`groundHits` in src/agentCore.ts).
+- A step says what ran. A count in a sentence is the length of the list it describes.
+- A fix to how places or businesses are read ships with a case in `npm run test:prevention`, which runs in CI, and a
+  known failure goes in scripts/prevention/known-gaps.json with its reason, never silently.
