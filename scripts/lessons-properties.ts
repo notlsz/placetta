@@ -555,6 +555,16 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     const lib = visaAnswer(q, { today: new Date().toISOString().slice(0, 10) });
     const named = /^Which /.test(q);
     return (!/Fremont|seller's permit|Which city/.test(said) && (named ? !!lib && said.includes(lib.texts[0].en) : /Which country/.test(said))) || `${q.slice(0, 60)} -> ${said.slice(0, 80)}`; });
+  // Dec 5: asked 梳理澳門奶茶店需要的全部执照, the sample answered for San Jose (its own city) with the whole line as the
+  // business, and its Chinese reply said "Macau, Macau SAR的". A mapping request is read for the place it names, in
+  // either language; the reply names the place in the reply's language; the sample's own city only when none is named.
+  forEvery("sample: a request to map licenses is answered for the place it names, in either language, with the place in the reply's own language",
+    [["Map every license I need for a milk tea shop in Houston, TX", "en", "US", "Houston"], ["Map every license we need for a café in San José, Costa Rica", "en", "CR", "Costa Rica"],
+      ["Map every license I need for a tea shop in Macau", "en", "MAC", "Macau"], ["梳理澳門奶茶店需要的全部执照", "zh", "MAC", "澳门"], ["列出香港茶餐厅需要的全部许可", "zh", "HK", "香港"],
+      ["梳理圣何塞奶茶店需要的全部执照", "zh", "US", "圣何塞"], ["Map every license I need", "en", "US", "San Jose"]] as [string, "en" | "zh", string, string][],
+    ([q, lang, country, place]) => {
+      const r = __plansForRecording.plan({ text: q }, { lang, current: SAMPLE }).reply, said = (r?.text ?? []).map(t => t[lang]).join(" ");
+      return (r?.matches?.country === country && said.includes(place) && !/Macau SAR的|Hong Kong SAR的|需要的全部/.test(said)) || `${q} -> ${r?.matches?.country} ${r?.matches?.where}: ${said.slice(0, 90)}`; });
 }
 
 /* ------------------------------------------------------------------------------------------------------------------

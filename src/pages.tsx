@@ -1573,7 +1573,7 @@ export function ContextPage() {
 /* ------------------------------ find licenses ------------------------------ */
 
 /** Find licenses: reached from the button on Permits (and the chip on Home); it lives at /permits/find. */
-export function FindLicenses({ result, live }: { result: { what: string; where: string; hits: LicenseHit[] } | null; live: string | null }) {
+export function FindLicenses({ result, live }: { result: { what: string; where: string; hits: LicenseHit[]; country?: string; local?: boolean } | null; live: string | null }) {
   const { t, b, lang, run, busy, openApp, ask, mode, go: nav } = useApp();
   const [what, setWhat] = useState(result?.what ?? "");
   const [where, setWhere] = useState(result?.where ?? "");

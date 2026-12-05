@@ -4,7 +4,7 @@ import { nextAction, progress, reconcile } from "./jobs";
 import { B, SRC, same, type Application, type Approval, type Bi, type Doc, type Fact, type Workspace } from "./model";
 import { fmtDay, inDays, money, nowIso } from "./time";
 import { groundedAnswer } from "./answer";
-import { ownWords, readLine } from "./plan/line";
+import { farPlace, ownWords, readLine, readStart } from "./plan/line";
 import { foundSay, licensesFor } from "./plan/find";
 import { appealFor, appealSay } from "./appeals";
 import { ownStatus } from "./ownStatus";
@@ -407,10 +407,24 @@ const storeAddress = (ctx: Context) => { const s = (ctx.current.stores ?? []).fi
 /** "the City of San José" in a sentence, "Santa Clara County" as it is. */
 const theAgency = (name: string) => (/^(City|County|State|Department|Office|Bureau|Board|Division)\b/.test(name) ? "the " + name : name);
 
+/** A request to map licenses, without its own words: "Map every license I need for a café in San José, Costa Rica" is
+ *  "a café in San José, Costa Rica"; 梳理澳門奶茶店需要的全部执照 is 澳門奶茶店. */
+const MAP_EN = /^(please\s+)?(map|find|list|what are)\s+(every|all|the)?\s*(licen[cs]es?|permits?)(\s+and\s+(licen[cs]es?|permits?))?(\s+(i|we)\s+need\b)?\s*(for\s+)?/i;
+const MAP_ZH = /^(请|帮我|帮忙)?(梳理|列出|找出|查一下|查询|看看|整理)(一下)?|(需要|要)?的?(全部|所有|哪些)?(执照|许可证?|牌照|证照)((和|与|及)(执照|许可证?|牌照))?(有哪些)?[?？。！!]*$/g;
 function mapLicenses(ctx: Context, text: string): Plan {
-  const read = readLine(text);
-  const where = read.place || (ctx.current.locations[0] ? `${ctx.current.locations[0].name.en}, CA` : "");
-  return match(ownWords(text.replace(/^(map|find|list|what are)\s+(every|all|the)?\s*(licen[cs]es?|permits?)\s+(i|we)\s+need\s+(for\s+)?/i, "")) || "business", where);
+  const core = text.replace(MAP_EN, "").replace(MAP_ZH, "").trim();
+  const read = readLine(core);
+  let where = read.place, whereZh = read.placeZh, what = ownWords(core);
+  // a place written right before the business, as Chinese does ("澳門奶茶店", "上海奶茶店"): the longest start that reads
+  // as a place. Dec 5: the sample answered 梳理澳門奶茶店需要的全部执照 for San Jose, its own city, with the whole line as
+  // the business
+  if (!where && /[\u3400-\u9fff]/.test(core)) for (let i = core.length - 1; i > 1; i--) {
+    const far = farPlace(core.slice(0, i));
+    if (far) { where = `${far.city}, ${far.state}`; whereZh = far.name; what = core.slice(i).trim() || what; break; }
+  }
+  // the sample's own store only when the request names no place at all
+  if (!where) where = ctx.current.locations[0] ? `${ctx.current.locations[0].name.en}, CA` : "";
+  return match(ctx, what || "business", where, whereZh ?? (/[\u3400-\u9fff]/.test(text) ? readStart(core)?.whereZh : undefined));
 }
 
 function formEntity(ctx: Context): Plan {
@@ -1032,16 +1046,16 @@ function upload(u: { app: string; item: string; files: { name: string; size: num
  *  everywhere else, with steps saying it had checked county and city rules it never read; the steps now name only
  *  what ran (reading the library, matching its forms, comparing with the workspace), and every number in the reply
  *  is counted from the rows shown. */
-function match(ctx: Context, what: string, where: string): Plan {
+function match(ctx: Context, what: string, where: string, whereZh?: string): Plan {
   const f = licensesFor(what, where, ctx.current);
-  const w = where.trim() || "your city", n = f.fromRegistry;
+  const w = where.trim() || "your city", wz = whereZh || w, n = f.fromRegistry;
   const steps: Step[] = [
-    S("searching", `Reading Placetta's forms library for ${w}`, `查阅快哉表格库中${w}的资料`),
+    S("searching", `Reading Placetta's forms library for ${w}`, `查阅快哉表格库中${wz}的资料`),
     n ? S("weaving", `Matching ${n} ${n === 1 ? "form" : "forms"} to a ${what.trim().toLowerCase() || "business"}`, `为“${what.trim() || "企业"}”匹配 ${n} 份表格`, f.hosts[0])
-      : S("weaving", `No forms for ${w} in the library yet`, `表格库中还没有${w}的表格`),
+      : S("weaving", `No forms for ${w} in the library yet`, `表格库中还没有${wz}的表格`),
     S("connecting", "Comparing with your workspace", "与您的工作区比对"),
   ];
-  return { steps, reply: { text: [foundSay(f, what, where, { sample: true })], matches: { what, where, hits: f.hits, country: f.country, local: f.local } } };
+  return { steps, reply: { text: [foundSay(f, what, where, { sample: true, whereZh })], matches: { what, where, hits: f.hits, country: f.country, local: f.local } } };
 }
 
 /* ---------------------------------- run ---------------------------------- */

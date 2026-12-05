@@ -91,21 +91,23 @@ export function licensesFor(what: string, where: string, ws?: Workspace, today?:
  *  name who to ask, how many are already in the workspace, and plainly what isn't covered. Never "a first pass" or
  *  "usually needs": a place the library doesn't map is said so. sample: the no-signup sample, where research needs an
  *  account. */
-export function foundSay(f: Found, what: string, where: string, o: { sample?: boolean } = {}): Bi {
+export function foundSay(f: Found, what: string, where: string, o: { sample?: boolean; whereZh?: string } = {}): Bi {
   const place = where.trim(), city = place.split(",")[0].trim() || place, w = what.trim().toLowerCase() || "business";
+  // in Chinese, the place's Chinese name where the reader knows one ("澳门", "加州圣何塞"), never "Macau, Macau SAR的"
+  const placeZh = o.whereZh?.trim() || place, cityZh = o.whereZh?.trim() || city;
   const have = new Set(f.hits.filter(h => h.have).map(h => h.have)).size, n = f.claimed, m = f.abstained;
   const ask = o.sample ? B("Sign up and ask me about them: I'll read the agencies' own pages and cite each one.", "注册后问我，我会逐一查阅各机构的官方页面并注明出处。")
     : B("Ask me about them and I'll read the agencies' own pages and cite each one.", "问我，我会逐一查阅各机构的官方页面并注明出处。");
   if (!f.covered) return B(
     `I don't have ${place} in Placetta's library yet, so I won't list licenses I can't back with an official page.${m ? ` The ${m} ${m === 1 ? "row" : "rows"} below only ${m === 1 ? "names the office" : "name the offices"} to ask.` : ""} ${ask.en}`,
-    `快哉的资料库还没有收录${place}，没有官方页面支持的许可，我不会列出。${m ? `下面 ${m} 行只列出应咨询的机构。` : ""}${ask.zh}`);
+    `快哉的资料库还没有收录${placeZh}，没有官方页面支持的许可，我不会列出。${m ? `下面 ${m} 行只列出应咨询的机构。` : ""}${ask.zh}`);
   const en = [`${n} ${n === 1 ? "license" : "licenses"} for a ${w} in ${place}, ${n === 1 ? "from" : "each from"} the agency's own page${have ? `; ${have} ${have === 1 ? "is" : "are"} already in your workspace` : ""}.`];
-  const zh = [`${place}的${what.trim() || "企业"}需要 ${n} 项许可，${n === 1 ? "来自" : "每项都来自"}机构官方页面${have ? `，其中 ${have} 项已在您的工作区` : ""}。`];
+  const zh = [`${placeZh}的${what.trim() || "企业"}需要 ${n} 项许可，${n === 1 ? "来自" : "每项都来自"}机构官方页面${have ? `，其中 ${have} 项已在您的工作区` : ""}。`];
   if (m) { en.push(`${m} more ${m === 1 ? "names" : "name"} who to ask, with no fee, because no current official page says ${m === 1 ? "it applies" : "they apply"} here.`); zh.push(`另有 ${m} 项没有现行官方页面说明适用于此地，只列出应咨询的机构，不报费用。`); }
   // a city or county row that names who to ask is listed, so the sentence says so instead of "none are listed" (Dec 5:
   // Salt Lake City's plan said none were listed over the county's food permit and the city's own rows to ask about)
   const nearby = f.hits.some(h => h.level === "city" || h.level === "county");
-  if (!f.local && nearby) { en.push(`Some of ${city}'s own permits aren't in the library yet, so their rows name who to ask. ${ask.en}`); zh.push(`${city}当地的部分许可尚未收录，相关条目只列出应咨询的机构。${ask.zh}`); }
-  else if (!f.local) { en.push(`${city}'s own local permits aren't in the library yet, so none are listed. ${ask.en}`); zh.push(`${city}当地的许可还没有收录，所以没有列出。${ask.zh}`); }
+  if (!f.local && nearby) { en.push(`Some of ${city}'s own permits aren't in the library yet, so their rows name who to ask. ${ask.en}`); zh.push(`${cityZh}当地的部分许可尚未收录，相关条目只列出应咨询的机构。${ask.zh}`); }
+  else if (!f.local) { en.push(`${city}'s own local permits aren't in the library yet, so none are listed. ${ask.en}`); zh.push(`${cityZh}当地的许可还没有收录，所以没有列出。${ask.zh}`); }
   return B(en.join(" "), zh.join(""));
 }
