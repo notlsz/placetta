@@ -25,7 +25,7 @@ const NAMES: Record<string, string> = {
   "etaxstatement.sfgov.org": "Foggy Pearl Milk Tea LLC", "sjpermits.org": "Silicon Spice Noodle Bar LLC",
   "myhealthdepartment.com": "Happy Hen Hot Pot LLC", "aca-prod.accela.com": "Copper Kettle Congee LLC",
   "county-taxes.net": "Sunshine Scallion Pancake LLC", "denvergov.org": "Mile High Mooncake Co. LLC",
-  "abc.austintexas.gov": "Lone Star Lychee Lounge LLC",
+  "abc.austintexas.gov": "Lone Star Lychee Lounge LLC", "bsd.sos.mo.gov": "Show-Me Soup Dumpling Co. LLC",
 };
 const b = (s: string) => ({ en: s, zh: s });
 const norm = (s: string) => s.replace(/\s*\*\s*$/, "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -139,6 +139,11 @@ class Scripted implements Model {
       const v = fields.find((f) => norm(f.label.en) === norm(c.label ?? ""))?.value;
       if (v && c.value !== v && c.value !== "(filled)" && !["checkbox", "radio", "select"].includes(c.type ?? "")) return { name: "fill", input: { selector: c.selector, value: v } };
     }
+    // the guide's own link for this page ("[Dashboard] ... (link:Create LLC)"): a real model reads the guide the same way
+    const heads = [s.title, ...s.headings].map(norm);
+    const guided = (i.guide ?? []).map((g) => /^\d+\. \[([^\]]+)\].*\(link:([^)]+)\)/.exec(g)).find((g) => g && heads.some((h) => h.includes(norm(g[1]))));
+    const link = guided ? s.links.find((x) => norm(x.text) === norm(guided[2])) : undefined;
+    if (link) return { name: "click", input: { selector: link.selector } };
     const btn = s.buttons.find((x) => !BACK.test(x.text)) ?? s.links.find((x) => !BACK.test(x.text));
     if (btn) return { name: "click", input: { selector: btn.selector } };
     return { name: "need_person", input: { reason: "no_forward", message: "No way forward on this page." } };
