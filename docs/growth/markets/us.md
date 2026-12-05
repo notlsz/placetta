@@ -58,7 +58,8 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
   store needs an amended Certificate of Occupancy (DOB's CO guide). Cities: Kansas City, MO (Two Hands Hospitality, Flower
   Child; Missouri names only, since Kansas City, KS is its own city) and Indianapolis (Birdcall's five-unit deal, Hawaiian
   Bros), both `guide: false`. Learned: California ABC's own pages disagree on the wait (FAQ 55 to 65 days; application
-  page 45 to 50, about 90 for an original), so no ABC timing answer until someone picks one.
+  page 45 to 50, about 90 for an original). The founder chose to quote both (2026-12-05): the ca-abc entry and the
+  answer how-long-does-a-california-liquor-license-take give each figure with its page.
 - 2026-11-16: weekly growth run (growth/2026-11-16). Five answers: NY LLC publication, out-of-state LLC doing business in
   California (FTB 2025 thresholds $757,070 sales, $75,707 property or payroll: https://www.ftb.ca.gov/file/business/doing-business-in-california.html),
   Houston Food Dealer permit, Texas TWC registration, NYC business sign permit (Local Law 15 of 2026 relief). Cities: Pittsburgh

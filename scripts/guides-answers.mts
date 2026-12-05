@@ -245,6 +245,13 @@ export const ANSWERS: Answer[] = [
     forms: ["ttb-dealer"], plan: [{ place: "new-york-city", seg: "restaurant" }, { place: "los-angeles", seg: "restaurant" }, { place: "houston", seg: "restaurant" }],
   },
   {
+    slug: "how-long-does-a-california-liquor-license-take",
+    q: { en: "How long does it take to get a liquor license in California?", zh: "在加州办理酒类执照需要多长时间？" },
+    a: { en: "Plan for months. The notice of application is posted at the premises for 30 days, and the license can't issue in under 30. ABC's own pages give two figures for the investigation: its FAQ says about 55 to 65 days, and its application requirements page says most take 45 to 50 days, with an original license averaging about 90. A restaurant serving beer and wine applies for a Type 41; spirits take a Type 47, whose number is capped by county population, so many are bought from an existing holder by transfer.",
+         zh: "需要以月计。申请公告须在场所张贴 30 天，且不少于 30 天不得发证。酒类管理局自己的页面对调查时间给出两个数字：常见问题称约 55 至 65 天，申请要求页面称多数需 45 至 50 天，新执照平均约 90 天。供应啤酒和葡萄酒的餐厅申请 41 类执照；含烈酒须申请 47 类，其数量按县人口设上限，因此多数须向现有持照人受让。" },
+    forms: ["ca-abc", "ttb-dealer"], plan: [{ place: "los-angeles", seg: "restaurant" }, { place: "san-francisco", seg: "restaurant" }, { place: "san-diego", seg: "restaurant" }],
+  },
+  {
     slug: "does-prop-65-apply-to-small-businesses",
     q: { en: "Does California's Proposition 65 apply to a small business?", zh: "加州 65 号提案适用于小企业吗？" },
     a: { en: "Only with 10 or more employees, counting full-time and part-time staff on the date of the exposure; smaller businesses and government agencies are exempt from the warnings. Nothing is filed with the state. Out-of-state online sellers aren't exempt: the warning must show on the product page, or behind a clearly marked \"WARNING\" link, before the purchase is completed. Manufacturers, importers and distributors carry the main responsibility, and retailers place and keep up the warnings they receive.",

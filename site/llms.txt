@@ -130,6 +130,7 @@ Every page has a Markdown copy at the same address ending in .md: [https://www.p
 - [How does a foreign owner get an ITIN?](https://www.placetta.com/guides/answers/how-to-get-an-itin.html)
 - [Does a Chinese company need a US attorney to file a trademark?](https://www.placetta.com/guides/answers/us-trademark-for-chinese-companies.html)
 - [Does a restaurant that sells alcohol have to register with the TTB?](https://www.placetta.com/guides/answers/does-a-restaurant-register-with-ttb.html)
+- [How long does it take to get a liquor license in California?](https://www.placetta.com/guides/answers/how-long-does-a-california-liquor-license-take.html)
 - [Does California's Proposition 65 apply to a small business?](https://www.placetta.com/guides/answers/does-prop-65-apply-to-small-businesses.html)
 - [Does a small business in New York need workers' compensation insurance?](https://www.placetta.com/guides/answers/new-york-workers-compensation-small-business.html)
 - [Do I need a new Certificate of Occupancy to open a restaurant or store in New York City?](https://www.placetta.com/guides/answers/nyc-certificate-of-occupancy-to-open.html)

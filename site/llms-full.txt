@@ -105,6 +105,9 @@ Yes. The USPTO requires every applicant domiciled outside the US to be represent
 ### Does a restaurant that sells alcohol have to register with the TTB?
 Yes. Every business that sells beer, wine or spirits, restaurants, bars and convenience stores included, registers with TTB before it starts selling, once for each location. File Form 5630.5d or register in Permits Online; TTB's page lists no fee. After that, re-register by July 1 only if your information has changed, and within 30 days of going out of business. https://www.placetta.com/guides/answers/does-a-restaurant-register-with-ttb.html
 
+### How long does it take to get a liquor license in California?
+Plan for months. The notice of application is posted at the premises for 30 days, and the license can't issue in under 30. ABC's own pages give two figures for the investigation: its FAQ says about 55 to 65 days, and its application requirements page says most take 45 to 50 days, with an original license averaging about 90. A restaurant serving beer and wine applies for a Type 41; spirits take a Type 47, whose number is capped by county population, so many are bought from an existing holder by transfer. https://www.placetta.com/guides/answers/how-long-does-a-california-liquor-license-take.html
+
 ### Does California's Proposition 65 apply to a small business?
 Only with 10 or more employees, counting full-time and part-time staff on the date of the exposure; smaller businesses and government agencies are exempt from the warnings. Nothing is filed with the state. Out-of-state online sellers aren't exempt: the warning must show on the product page, or behind a clearly marked "WARNING" link, before the purchase is completed. Manufacturers, importers and distributors carry the main responsibility, and retailers place and keep up the warnings they receive. https://www.placetta.com/guides/answers/does-prop-65-apply-to-small-businesses.html
 
