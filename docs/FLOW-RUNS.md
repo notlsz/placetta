@@ -352,3 +352,9 @@ Open:
   countries only, so 65 travel countries couldn't be picked; "I'm a X citizen. ...?" and "我是X公民" weren't
   understood for most countries; "Georgia" alone; a passport pick on Home; six CAPTCHAs on record; Trinidad and Tobago's
   new host; Antigua's forward to a non-government host. Not reached: pages past each portal's start page.
+- 2026-12-04, evening (incorporation, founder: "Keep going do all"): Missouri's formation portal (bsd.sos.mo.gov) has a
+  playbook from the Secretary of State's own step-by-step PDFs (Registering a LLC, Registering a For Profit, Creating an
+  Account), quoted step by step, unverified until its first supervised run; its dry run reaches the order summary with
+  the fee handed to the person and one send. The dry run's scripted model now follows the guide's own open-link for the
+  page it is on ("Create LLC" was read as a back button). Wyoming's and Pennsylvania's published instructions don't show
+  the screens, so they stay teach-first. The 14 states whose pages refuse this reader still need a browser.
