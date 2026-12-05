@@ -29,7 +29,7 @@ import { routeOf } from "./approvalRoute";
  *    prepares  Odelia prepares it and you (or the Placetta team) send it
  *    you       a certificate staff earn, insurance, a filing in person, one only a local professional may make
  *    confirm   not claimed yet: Odelia confirms with the agency first */
-export type Who = "odelia" | "online" | "prepares" | "you" | "confirm";
+export type Who = "odelia" | "online" | "team" | "prepares" | "you" | "confirm";
 export function whoFiles(a: Pick<Application, "abstain" | "yours" | "specialist" | "official">): Who {
   if (a.abstain) return "confirm";
   if (a.yours || a.specialist) return "you";
@@ -37,13 +37,14 @@ export function whoFiles(a: Pick<Application, "abstain" | "yours" | "specialist"
   if (!f) return "confirm";
   if (f.method === "in_person" || f.method === "insurer" || f.method === "none") return "you";
   const r = routeOf(a);
-  return r === "email" || r === "fax" || r === "mail" || r === "faxSigned" || r === "emailSigned" ? "odelia" : r === "portal" ? "online" : "prepares";
+  return r === "email" || r === "fax" || r === "mail" || r === "faxSigned" || r === "emailSigned" ? "odelia" : r === "portal" ? "online" : r === "specialist" ? "team" : "prepares";
 }
 
 export type FirstRun = {
   permits: number;           // every application in the plan
   odelia: number;            // Odelia files them herself, today
   online: number;            // on the agency's portal: hers once online filing is on
+  team: number;              // a Placetta specialist files them by hand (white glove: no route Odelia may use herself)
   prepares: number;          // Odelia prepares them, you send them
   you: number;               // the owner's own steps
   confirm: number;           // Odelia confirms with the agency before claiming them
@@ -77,7 +78,7 @@ export function firstRunFacts(ws: Workspace, today: string, ev: Evidence = {}): 
   const approval = fp?.win ? ws.approvals.find(a => a.app === fp.win) : undefined;
   const app = approval ? ws.apps.find(a => a.id === approval.app) : undefined;
   return {
-    permits: ws.apps.length, odelia: who.filter(w => w === "odelia").length, online: who.filter(w => w === "online").length, prepares: who.filter(w => w === "prepares").length, you: who.filter(w => w === "you").length, confirm: who.filter(w => w === "confirm").length,
+    permits: ws.apps.length, odelia: who.filter(w => w === "odelia").length, online: who.filter(w => w === "online").length, team: who.filter(w => w === "team").length, prepares: who.filter(w => w === "prepares").length, you: who.filter(w => w === "you").length, confirm: who.filter(w => w === "confirm").length,
     agencyUSD: cost.agencyUSD, published: cost.published, unpublished: cost.unpublished, // no opening date is drawn from a plan in which nothing is confirmed yet: every time in it would be a guess
     opening: unread ? null : open?.date ?? null, range: unread ? null : open?.path?.range ?? null, hinge: unread ? [] : open?.path?.hinge ?? [], ready,
     filled: fp?.filled ?? 0, first: approval && app ? { approval, app } : null, ms: fp?.ms ?? null,
@@ -108,6 +109,7 @@ export function canFileLine(f: FirstRun): Bi | null {
 /** What the rest are: what she prepares for you to send, what's yours, what she confirms first. */
 export function restLine(f: FirstRun): Bi | null {
   const en: string[] = [], zh: string[] = [];
+  if (f.team) { en.push(`A Placetta specialist files ${f.team} for you by hand.`); zh.push(`${f.team} 项由快哉专员为您人工提交。`); }
   if (f.prepares) { en.push(`${f.prepares} she prepares for you to send.`); zh.push(`${f.prepares} 项由她准备好，您来寄出或提交。`); }
   if (f.you) { en.push(`${f.you} ${f.you === 1 ? "is" : "are"} yours to do, like a staff certificate or a visit in person.`); zh.push(`${f.you} 项需要您本人办理，例如员工证书或现场办理。`); }
   if (f.confirm) { en.push(`${f.confirm} she confirms with the agency before counting ${f.confirm === 1 ? "it" : "them"}.`); zh.push(`${f.confirm} 项她会先向机构确认再计入。`); }
@@ -122,7 +124,7 @@ export function headLine(f: FirstRun, open = false): Bi {
 /** Who does what, in one breath: "Odelia does the paperwork on 9. 3 are yours." Her share is what she files today,
  *  files once online filing is on, or prepares for you to send; never what she only confirms. null when she has none. */
 export function splitLine(f: FirstRun): Bi | null {
-  const hers = f.odelia + f.online + f.prepares, yours = f.you;
+  const hers = f.odelia + f.online + f.team + f.prepares, yours = f.you;
   if (!hers) return null;
   if (!yours && hers === f.permits) return B(`Odelia does the paperwork on all ${f.permits}.`, `全部 ${f.permits} 项的文书都由 Odelia 办理。`);
   return B(`Odelia does the paperwork on ${hers}.${yours ? ` ${yours} ${yours === 1 ? "is" : "are"} yours.` : ""}`,

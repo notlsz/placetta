@@ -6,7 +6,7 @@ The registry has 872 US forms (federal, state, and the 33 metros) and 548 forms 
 
 ## Forms by channel
 
-A form can have more than one channel. Team only means Placetta has no route it may use: the form goes to the Placetta team.
+A form can have more than one channel. Team only means Placetta has no route it may use: a Placetta specialist files it by hand (white glove), unless it is the owner's own (listed below with why).
 
 | Channel | Before (2026-10-17) | Now |
 |---|---:|---:|

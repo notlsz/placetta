@@ -42,6 +42,25 @@ export type Filing = {
  *  agent_act_ok when it went in and again when it's submitted): the team sends it, never the owner. */
 export const asAgent = (f: Filing): boolean => !!f.agent_auth && !!(f.payload as { agent?: { auth?: string } }).agent?.auth && (f.payload as { agent: { auth: string } }).agent.auth === f.agent_auth;
 
+/** White glove (the founder, 2026-12-04: "For states that block automated readings you transfer to a placetta staff
+ *  member for white glove service same with countries. We can still do every country and state and jurisdiction"): a
+ *  form with no destination Placetta has checked (a state whose pages refuse automated reading, a country's registry, any
+ *  jurisdiction Odelia can't send to herself) goes to a named Placetta specialist, who reads the agency's page by hand
+ *  and files it. Never a form that is the owner's own (TEAM_ONLY: an exam, a licensed professional's permit, a payment):
+ *  those stay with the owner, with the packet; so does a visa, the traveller's own. Filing still waits for the owner's approval (this runs after it), the fee
+ *  is still the owner's (Placetta never pays an agency), and a signature only the owner may make still comes back to them. */
+export function whiteGlove(f: Filing, d: Dest | undefined): boolean {
+  const id = f.payload.official ?? "";
+  return !d && !!id && !TEAM_ONLY[id] && !OWN_APPLICATION.test(id);
+}
+/** A visa is the traveller's own application (their passport, their declaration, and in Britain, Canada, Australia and
+ *  New Zealand a licensed adviser's work): never filed by Placetta staff. */
+export const OWN_APPLICATION = /^visa-/;
+export const WHITE_GLOVE: Bi = {
+  en: "A Placetta specialist files this one for you by hand: the agency has no route Odelia may use on her own. They read the agency's own page, file it, and send you the confirmation. If the agency needs your signature or its fee, they ask you once.",
+  zh: "这一份由快哉专员为您人工提交：该机构没有 Odelia 可以自行使用的途径。专员会查阅机构官方页面、完成提交，并把确认发给您。如机构需要您的签名或费用，专员只会联系您一次。",
+};
+
 export type Env = {
   agencies: string[];        // FILER_AGENCIES: form ids allowed to self-file
   channels: Channel[];       // FILER_CHANNELS: channels switched on

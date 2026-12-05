@@ -15,18 +15,26 @@ What is true today, and what isn't yet.
 | 33 states | nonprofit, limited partnership, LLP, professional LLC and corporation, benefit corporation | 81 rows with the fee and the sentence that states it (`src/forms/entityKinds.ts`, `npm run test:entity-kinds`) | on the same system as the state's other formations, where it has one |
 | Hong Kong, Macau | company incorporation and business registration | yes (`src/forms/hkmo.ts`, `expansion.ts`) | prepared for approval; the row names the registry and how it files |
 | Shanghai, Shenzhen, Guangzhou, Wuhan | market entity registration (营业执照), domestic and foreign-invested | yes (`cn-business-license`, each city's market regulation bureau) | prepared for approval; the row names the city's bureau |
-| 62 countries with registry forms | each country's company registration | yes | prepared |
-| every other country | company registration as a research job: the registry's own page read and quoted first | as it is read | prepared |
+| 62 countries with registry forms | each country's company registration | yes | a Placetta specialist files it by hand (white glove), once approved |
+| every other country | company registration as a research job: the registry's own page read and quoted first | as it is read | a Placetta specialist reads and files it by hand (white glove) |
 
 Which kind a plan forms comes from what the owner says (Odelia's `entity_kind`) or the entity facts
 (`src/entityHome.ts` `entityKindNeeds`): a nonprofit gets the state's not-for-profit incorporation, never a business
 corporation's articles.
 
-Not yet: 42 formation rows in 14 states (AK, IA, IL, IN, KY, ME, MS, NH, NV, OH, OR, SD, WI, WV) have no filing
-destination, so they are prepared and the owner (or the team) submits them: their pages refused automated reads or
-named no online system. Each needs the state's own page that names where the filing goes, read and quoted, before a destination
-is added; then a playbook and a dry run like the visa portals'. Utah's fee schedule carries invisible characters in
-every line, so its kinds are not quoted yet.
+White glove (the founder, 2026-12-04: "For states that block automated readings you transfer to a placetta staff member
+for white glove service same with countries. We can still do every country and state and jurisdiction"): a filing with
+no destination Placetta has checked goes, once the owner approves it, to a named Placetta specialist on the team's queue
+(`supabase/functions/file/logic.ts` `whiteGlove`, `index.ts` `toWhiteGlove`), who reads the agency's page by hand and
+files it. The approval card says "A Placetta specialist files it for you" (`src/forms/filingRoutes.json` route
+`specialist`, 802 forms: the 43 formation rows in AK, IA, IL, IN, KY, ME, MS, NH, NV, OH, OR, SD, WI and WV, whose pages
+refuse automated reads, and every form abroad without a route of its own). Odelia hands a page she can't read to a
+specialist too (`ask_specialist`), rather than abstaining and stopping. What stays the owner's: a form only they may
+file (an exam, a licensed professional's permit, a payment: `TEAM_ONLY`), a traveller's own visa, the agency's fee
+(Placetta never pays one) and a signature only they may make. America.gov isn't a source here: its answer site refuses
+automated readers and no search engine indexes it (a search restricted to america.gov returns only the State
+Department's ShareAmerica pages), so a person may read it by hand and hand over its links as leads. Utah's fee schedule
+carries invisible characters in every line, so its kinds are not quoted yet.
 
 ## The papers that come after (`supabase/functions/integrations/inbox_docs.ts`)
 

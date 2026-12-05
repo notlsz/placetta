@@ -374,3 +374,10 @@ Open:
   Corporation Commission's fee schedule; South Carolina's nonprofit, limited partnership and LLP from the state code
   (Title 33). 98 kind rows in 37 states; 156 of 199 formation rows have a destination. Michigan's LLP is paper only ("800 Application to Register LLP $100 No") and has no mailing address
   quoted yet, so it isn't added. SOSPortal and MiBusiness are teach-first until a supervised run.
+- 2026-12-04, night (founder: "For states that block automated readings you transfer to a placetta staff member for
+  white glove service same with countries"): a filing with no checked destination now goes, once approved, to a named
+  Placetta specialist on the team's queue instead of back to the owner (file function `toWhiteGlove`); the approval card,
+  the plan card, the first run and Odelia say "A Placetta specialist files it for you". 802 forms take that route: the
+  43 formation rows in the 14 states whose pages refuse automated reads, and every form abroad without a route of its own.
+  The owner's own forms (TEAM_ONLY), visas, fees and the owner's own signatures stay theirs. America.gov: its answer site
+  isn't in any search index and refuses automated readers, so it stays a by-hand source.

@@ -73,7 +73,7 @@ const R = {
   readback: { why: B("A line on the PDF doesn't say what was approved", "PDF 上的某一行与批准内容不一致"), check: "readback" } as Rejection,
 };
 const COMMON_STEPS: Step[] = ["find_form", "prefill", "reuse_documents", "validate", "ask_once", "approve", "send", "track"];
-const TEAM = B("When the agency needs a wet signature, a payment with the filing, or has no route Odelia can use, Odelia prepares it with a packet and the business sends it; the approval card says so before anything is charged.", "当机构要求亲笔签名、随件缴费或没有 Odelia 可用的途径时，Odelia 会准备好材料包，由企业自行提交；批准卡片会在收费前说明。");
+const TEAM = B("When the agency has no route Odelia may use on her own (its pages refuse automated reading, or it's a registry abroad), a Placetta specialist files it by hand. When it needs a wet signature or a payment with the filing, Odelia prepares a packet and the business sends it. The approval card says which before anything is charged.", "当机构没有 Odelia 可以自行使用的途径（网站拒绝自动读取，或为境外登记机构）时，由快哉专员人工提交。当机构要求亲笔签名或随件缴费时，Odelia 会准备好材料包，由企业自行提交。批准卡片会在收费前说明是哪一种。");
 
 export const PLAYBOOKS: Playbook[] = [
   {
