@@ -19,6 +19,7 @@
 
    Options: --dir <folder>  serve an existing preview build (the folder that holds app/)   --out <dir>  screenshots
             (default abroad-out)   --only <text>  only the cases whose line or place has this text   --jobs 6
+            --drawers  keep a screenshot of every licence's drawer, not only the first
    Playwright: set PLAYWRIGHT to its index.mjs if import("playwright") can't find it. */
 
 import { spawn, spawnSync } from "node:child_process";
@@ -33,6 +34,7 @@ const ROOT = resolve(new URL("..", import.meta.url).pathname);
 const OUT = resolve(opt("out", "abroad-out"));
 const ONLY = opt("only", "");
 const JOBS = Number(opt("jobs", "6"));
+const DRAWERS = args.includes("--drawers");   // a screenshot of every licence's drawer, not only the first
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
   .catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")))
   .catch(() => import("/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"));
@@ -179,6 +181,7 @@ async function runCase(c, width) {
       await p.waitForTimeout(350);
       const d = await dlg.innerText();
       if (k === 0) { await shot("5-drawer"); await wide("a licence's drawer"); }
+      else if (DRAWERS) await shot(`5-drawer-${k + 1}`);
       if (/undefined|NaN|\[object Object\]/.test(d)) problems.push(`"${name}": its drawer shows undefined, NaN or [object Object]`);
       const usLine = /\bEIN\b|Federal tax ID|State of formation|Social Security (?:number|no\b)|\bSSN\b|ZIP code|联邦税号|成立州/.exec(d);
       if (usLine) problems.push(`"${name}": its drawer asks for a US line ("${usLine[0]}")`);

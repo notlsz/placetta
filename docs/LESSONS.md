@@ -2769,3 +2769,46 @@ to end after the next one began. The trace the team reads (src/trace.ts) orders 
   the reading it is given, and `npm run test:agent` fails if a span in src/serverRun.ts is stamped any other way.
 - A check that fails once and passes on the next run has found something. Read the numbers it printed before
   running it again.
+
+## 2026-12-05: a specialist's licence had no place in Home's first step, and Macau's became a counter visit again
+
+**What happened.** The nightly walk's sign-up in a real browser failed all six Macau runs: Home's "Fill your first
+application" named the company registration, which is handed in at a counter and is the owner's own step. It was the
+fault of 2026-12-03 back again. The white-glove change of December 4 gave `whoFiles` a new answer, "team" (a Placetta
+specialist files it), and Macau's food licence and four more rows became a specialist's. Home's picker looked for a
+row Odelia sends, then one on a portal or one she prepares, and otherwise took the plan's first row. With every row
+either a specialist's or the owner's, the first row won.
+
+**Why.** The choice lived inside the component (src/FirstRun.tsx) as a chain of the answers it knew, so a new answer
+fell through to the fallback without a type error, and no suite that runs before a push could reach it: only the
+browser walk, which GitHub started 20 hours later. The counts beside it (`firstRunFacts`) had been given "team" in the
+same commit; the picker a few lines away had not.
+
+**Rules.**
+- A choice made from `whoFiles` is a table keyed by every answer (`Record<Who, …>`, src/firstRun.ts `ORDER`), never a
+  chain of the answers known today: a new answer then fails to compile until it is given its place.
+- What Home offers first is a pure function (src/firstRun.ts `firstToFill`) with its property in `npm run test:lessons`,
+  over the places abroad and at home; a rule only a browser walk holds is found a day late.
+- When a function gains a new answer, read every caller of it the same day (`grep whoFiles`), not only the one in hand.
+  Doing that for this fix found the licence's drawer telling the owner of a specialist's row "Odelia fills it and you
+  send it": its wording was the same kind of chain. It is a table too now (`WHO_SAYS`), with the specialist's own line.
+
+## 2026-12-05: a page that answers its own address both ways was "gone" one run and "back" the next
+
+**What happened.** Thailand's Revenue Department page for VAT (rd.go.th/english/6043.html) answered "404" from
+December 3, was read again at the same address at 13:00 on December 5 and taken off the moved list, and four hours
+later was "not found" again, which the moved-pages property refuses to commit. Asked eight times by hand, twelve
+seconds apart, the address gave the page three times and the site's "404" page five, whatever the user agent.
+
+**Why.** The re-read (scripts/eval/proof-read.py) gave a sentence that had been there one more request before carrying
+it. For a site that answers half its requests with its not-found page, one more request is a coin toss, so the page's
+state in the log, and the list of moved pages kept beside it, changed with each run's luck. I had also read "it
+answers again" at 13:00 as "it is fixed" from one good request.
+
+**Rules.**
+- A sentence found before, whose page now calls itself not found, is asked up to four more times, seconds apart
+  (`read_again`); found on any, it is read today. Found on none, it is carried on its last-seen day as before.
+- One good answer from a page that was failing is one reading, not a recovery: ask it a few times before taking it
+  off a list of pages to find.
+- Before calling a page moved, ask its own address more than twice. A search that still lists the address is a sign
+  the page is where it was.
