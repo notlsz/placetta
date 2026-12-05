@@ -17,6 +17,15 @@ const formation = (ids: string[], d: Pick<Dest, "portal" | "portalUrl" | "alsoOn
   Object.fromEntries(ids.map((id) => [id, { payment: "portal", onBehalf: "unstated", checked: READ, ...d } satisfies Dest]));
 
 export const FORMATION_DEST: Record<string, Dest> = {
+  // TX: each kind's own instructions page says "For faster processing submit your filing through SOSPortal" and "Mail
+  // filings to: P.O. Box 13697, Austin, TX 78711-3697", as tx-205's does (forms 202, 203, 206, 207 and 701)
+  ...Object.fromEntries([["tx-np-form", "202"], ["tx-pc-form", "203"], ["tx-pllc-form", "206"], ["tx-lp-form", "207"], ["tx-llp-form", "701"]].map(([id, n]) => [id, {
+    mail: { name: "Secretary of State, Corporations Section", line1: "P.O. Box 13697", city: "Austin", state: "TX", zip: "78711-3697" },
+    portal: "webservices.sos.state.tx.us", portalUrl: "https://webservices.sos.state.tx.us/termsandconditions/tac.html",
+    signature: "drawn", payment: "with_filing", checked: READ,
+    source: `https://www.sos.texas.gov/business/form-${n}-instructions`,
+    also: ["https://www.sos.texas.gov/resource-hub/faq-library?search=wet+ink+signature"],
+  } satisfies Dest])),
   // MI: "We strongly encourage you conduct business with us online through our MiBusiness Registry Portal , instead of U.S. mail, FedEx, or UPS." (https://www.michigan.gov/lara/bureau-list/cscl/corps)
   ...formation(["mi-llc-form", "mi-corp-form"], { portal: "mibusinessregistry.lara.state.mi.us", portalUrl: "https://mibusinessregistry.lara.state.mi.us/", signature: "typed", source: "https://www.michigan.gov/lara/bureau-list/cscl/corps" }),
   // ND: "Once you have completed the above steps, go to Start a Business in the FirstStop Portal to begin your business registration." (https://www.sos.nd.gov/business/business-services/register-business)
@@ -66,6 +75,11 @@ export const FORMATION_DEST: Record<string, Dest> = {
 };
 
 export const FORMATION_SIBLINGS: Record<string, string> = {
+  // MI: the fee schedule marks each "Yes" under SUBMIT ONLINE (forms 502, 401, 701, 501), the same MiBusiness portal
+  "mi-np-form": "mi-llc-form",
+  "mi-lp-form": "mi-llc-form",
+  "mi-pllc-form": "mi-llc-form",
+  "mi-pc-form": "mi-llc-form",
   "va-lp-form": "va-llc",
   "va-llp-form": "va-llc",
   "wy-np-form": "wy-llc-form",

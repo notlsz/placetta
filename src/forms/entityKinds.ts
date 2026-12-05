@@ -22,6 +22,15 @@ type T = readonly [string, string];
 type Row = readonly [string, MoreKind, number, readonly [string, string], T?];
 
 export const KIND_ROWS: Row[] = [
+  ["MI", "np", 20, ["https://www.michigan.gov/-/media/Project/Websites/lara/cscl/Folder6/Filing_Fees.pdf?rev=db2522dff4d445a581c925e6f840d3f8", "502 Articles of Incorporation- Non-Profit Filing Fee………………………………………………….$10.00 Franchise Fee……………………………………………..$10.00 Total Fees……….…………………………………….$20.00"]],
+  ["MI", "lp", 10, ["https://www.michigan.gov/-/media/Project/Websites/lara/cscl/Folder6/Filing_Fees.pdf?rev=db2522dff4d445a581c925e6f840d3f8", "401 Certificate of Limited Partnership $10 Yes"]],
+  ["MI", "pllc", 50, ["https://www.michigan.gov/-/media/Project/Websites/lara/cscl/Folder6/Filing_Fees.pdf?rev=db2522dff4d445a581c925e6f840d3f8", "Articles of Organization – Professional Service 701 $50 Yes"]],
+  ["MI", "pc", 60, ["https://www.michigan.gov/-/media/Project/Websites/lara/cscl/Folder6/Filing_Fees.pdf?rev=db2522dff4d445a581c925e6f840d3f8", "501 Articles of Incorporation - Professional Corp Authorized Shares................................................Fee Yes 1-60,000.................................................................$50.00"], ["$50 for up to 60,000 authorized shares plus the $10 nonrefundable fee; more shares cost more", "最多 60,000 股授权股份收费 50 美元，另加 10 美元不可退还费用；股份越多费用越高"]],
+  ["TX", "np", 25, ["https://www.sos.texas.gov/business/form-202-instructions", "The filing fee for a Certificate of Formation for a non-profit corporation is $25"]],
+  ["TX", "pc", 300, ["https://www.sos.texas.gov/business/form-203-instructions", "The filing fee for a certificate of formation for a professional corporation is $300"]],
+  ["TX", "pllc", 300, ["https://www.sos.texas.gov/business/form-206-instructions", "The filing fee for a certificate of formation for an LLC is $300"]],
+  ["TX", "lp", 750, ["https://www.sos.texas.gov/business/form-207-instructions", "The filing fee for a certificate of formation for an LP is $750"]],
+  ["TX", "llp", 200, ["https://www.sos.texas.gov/business/form-701-instructions", "The filing fee will be calculated by multiplying the number of partners listed in item 3 by $200 per partner."], ["$200 for each partner: the fee is $200 times the number of partners", "每位合伙人 200 美元：费用为 200 美元乘以合伙人人数"]],
   ["DE", "bc", 109, ["https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf", "Corporations – Domestic Incorporation (including Public Benefit Corporations) *$109.00"], ["The minimum: the fee grows with the shares the company authorizes", "最低费用：随公司授权股数增加"]],
   ["DE", "lp", 200, ["https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf", "Limited Partnerships – Domestic & Foreign Limited Partnership $200.00"]],
   ["CA", "pc", 100, ["https://www.sos.ca.gov/business-programs/business-entities/forms/corporations-california-domestic", "Articles of Incorporation - Professional Form ARTS-PC (PDF) $100.00"]],
