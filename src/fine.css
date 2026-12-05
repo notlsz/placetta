@@ -612,3 +612,27 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .sd .s-ready { background: var(--blue-ink); }
 /* on the map, a store that waits on the owner is amber, open or opening */
 .wm-m.m-store.s-needs i { background: var(--warm-dot); border: 0; }
+
+/* Work's overview (Dec 5, after the Claude app's task list): the filters, then one row per task with where it stands
+   on the right, on the same line as its title; a row opens to the task's own card */
+.page.odelia .work .wv-views { margin: 4px 0 18px; }
+.page.odelia .work .wv-list { padding: 0; gap: 0; border-radius: 0; background: none; box-shadow: none; }
+.wv-row + .wv-row, .wv-list > .row + .row { box-shadow: inset 0 1px 0 var(--line); }
+.page.odelia .work .wv-list > li.row { padding-inline: 0; border-radius: 0; }
+.wv-main { display: flex; align-items: baseline; gap: 16px; width: 100%; padding: 14px 0; text-align: left; }
+.wv-tx { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.35; }
+.wv-tx b { font-weight: 500; font-size: 14.5px; color: var(--ink); overflow-wrap: anywhere; }
+.wv-tx small { font-size: 12.5px; color: var(--ink3); }
+.wv-st { flex: none; font-size: 13px; color: var(--ink2); white-space: nowrap; }
+.wv-st.waiting { color: var(--blue-deep); font-weight: 500; }
+.wv-st.done, .wv-st.unchecked, .wv-st.stopped { color: var(--ink3); }
+.wv-main:hover .wv-tx b { color: var(--blue-deep); }
+.wv-card { padding: 0 0 16px; }
+.wv-none { margin: 6px 0 18px; }
+.page.odelia .work .wv-next { margin-top: 12px; }
+.wv-next .row { display: flex; align-items: center; gap: 12px; }
+.wv-next .lr-tx { flex: 1; }
+@media (max-width: 640px) {
+  .wv-main { gap: 12px; min-height: 44px; }
+  .wv-st { font-size: 12.5px; }
+}
