@@ -3,7 +3,8 @@ import { forAll, forEvery, int, pick, digits, words, junk, show, type R } from "
 import { APPEALS, appealSay, deadlineFor, type Rule } from "../../src/appeals/index.ts";
 import { handle, type Deps as PartnerDeps } from "../../supabase/functions/partner-api/logic.ts";
 import { readLine, parsePlace } from "../../src/plan/line";
-import { genericMatch, SAMPLE } from "../../src/model";
+import { SAMPLE } from "../../src/model";
+import { licensesFor } from "../../src/plan/find";
 import { storeKind } from "../../src/cost";
 import { money } from "../../src/time";
 import { blocked } from "../../src/odeliaMemory/privacy";
@@ -96,7 +97,7 @@ await forAll("food: a kitchenware or kitchen supply store is retail, while a kit
   const core = ware ? pick(r, ["kitchenware", "Kitchenware", "KITCHENWARE", "kitchen supply", "Kitchen Supply", "kitchen  supply", "kitchenwares"]) : pick(r, ["kitchen", "Kitchen", "ghost kitchen", "Kitchen & Grill"]);
   return { name: `${pick(r, ["", "Home ", "Modern ", "Golden ", "Chef's ", "City ", "Pro "])}${core}${pick(r, ["", " store", " shop", " outlet", " & home goods", " wholesale", " co."])}`.trim(), ware, where: pick(r, ["Dayton, OH", "San Jose, CA", "Flushing, NY", "Houston, TX"]) };
 }, ({ name, ware, where }) => {
-  const foodRows = genericMatch(name, where).filter(h => /health permit|food/i.test(h.name.en)).map(h => h.name.en);
+  const foodRows = licensesFor(name, where).hits.filter(h => /health permit|food/i.test(h.name.en)).map(h => h.name.en);
   const kind = storeKind({} as never, { business: B(name), facts: [{ label: B("What you sell"), value: B(ware ? "pots, pans and knives" : "") }] } as never);
   if (ware) return (!foodRows.length && kind === "retail") || `"${name}": ${kind}, ${foodRows.join(", ")}`;
   return (foodRows.length > 0 && kind === "food") || `"${name}" lost its food rows: ${kind}`;

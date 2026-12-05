@@ -233,7 +233,7 @@ await forAll("uploads: a file with no type, or a generic one, is stored as what 
 // 2026-12-03 c463722ec: an .eml, a .zip or an 80 MB file was sent, refused, and the person told "try again"
 await forAll("uploads: an empty, too large or unkept file is refused before it is sent, and a kept one of any size up to the limit is not", r => {
   const kind = pick(r, ["ok", "empty", "big", "kind"] as const);
-  const ext = kind === "kind" ? pick(r, ["zip", "eml", "exe", "mov", "7z", "key"]) : pick(r, Object.keys(KINDS));
+  const ext = kind === "kind" ? pick(r, ["zip", "eml", "exe", "mov", "7z", "key"].filter(e => !(e in KINDS))) : pick(r, Object.keys(KINDS)); // a kind the app keeps today (videos since Dec 5) is never "unkept"
   const size = kind === "empty" ? 0 : kind === "big" ? MAX_BYTES + int(r, 1, 80 * 1048576) : int(r, 1, MAX_BYTES);
   return { kind, file: { name: `file-${digits(r, 3)}.${ext}`, size, type: kind === "kind" ? pick(r, ["", "application/zip", "message/rfc822"]) : "" } };
 }, ({ kind, file }) => {

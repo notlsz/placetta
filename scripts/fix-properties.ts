@@ -19,6 +19,7 @@ import "./fixes/s05";
 import "./fixes/s06";
 import "./fixes/s07";
 import "./fixes/s08";
+import "./fixes/s09";
 import { report } from "./fixes/prop";
 
 report("test:fixes");

@@ -1,6 +1,6 @@
 # Every fixed bug, as a property
 
-This lists every bug the git history shows fixed, from 2026-10-05 to 2026-12-04: one row per bug, 717 in all. Each row says what holds the bug now: a property in `scripts/fixes/` (run by `npm run test:fixes`), a lesson property that already did (`npm run test:lessons`, see [LESSONS-TESTS.md](LESSONS-TESTS.md)), or why no property can.
+This lists every bug the git history shows fixed, from 2026-10-05 to 2026-12-05: one row per bug, 777 in all. Each row says what holds the bug now: a property in `scripts/fixes/` (run by `npm run test:fixes`), a property that already did (mostly `npm run test:lessons`, see [LESSONS-TESTS.md](LESSONS-TESTS.md)), or why no property can.
 
 A property states the rule the fix made and checks it on generated inputs (a seeded generator, so every run is the same), not only on the input that broke. `npm run test:fixes` runs every property on three clocks: UTC, Asia/Shanghai and America/New_York. `PROP_SEED=7 PROP_N=5000` runs another seed with more cases.
 
@@ -8,14 +8,14 @@ A property states the rule the fix made and checks it on generated inputs (a see
 
 | | Bugs |
 |---|---:|
-| Held by a property here (230 properties) | 233 |
-| Already held by a lesson property | 57 |
-| No property (reason in the row) | 427 |
-| **All fixed bugs** | **717** |
+| Held by a property here (234 properties) | 237 |
+| Already held by an existing property | 72 |
+| No property (reason in the row) | 468 |
+| **All fixed bugs** | **777** |
 
-Before the fix, for the 233 bugs held here:
+Before the fix, for the 237 bugs held here:
 
-- **180 failed on the code just before their fix.** Each was checked by running its whole slice file on that commit's parent tree. For 5 of them that is the parent of the earlier commit where their rule first landed.
+- **184 failed on the code just before their fix.** Each was checked by running its whole slice file on that commit's parent tree. For 5 of them that is the parent of the earlier commit where their rule first landed.
 - **12 failed on the old code path.** The function they call was new in the fix, so the check ran the same rule against the code it replaced.
 - **41 couldn't be checked before the fix.** What they test didn't exist in any form until the fix, and each row says why.
 
@@ -25,21 +25,22 @@ To add a fix: put its property in the newest file in `scripts/fixes/` (or a new 
 
 ## Bugs still on main
 
-Checking these properties turned up bugs whose fix covered some inputs and not others. The properties here hold for what the fix covered; these are left for a fix of their own:
+One property fails on main today, and it is the first item: a bug fixed on October 23 that came back on December 5. The rest turned up while checking these properties: each fix covered some inputs and not others. The properties here hold for what the fix covered; these are left for a fix of their own:
 
-1. **Filer guard (`worker/filer/src/guards.ts`, `mustStop`):** a passport-number box labelled in Russian (Номер паспорта), Portuguese (Número do passaporte) or German (Reisepassnummer) doesn't stop the filer; the English label does.
-2. **Places (`src/forms/registry.ts`, `placesOf`):** a street name is read as the city: "8622 Dallas Pkwy, Richardson TX 75083" and "2140 Dallas Pkwy, Plano" read as Dallas, "100 E Colorado Blvd, Pasadena, CA" also as Colorado, and "2125 Valencia St, SF" as Valencia, Spain.
-3. **Places (`placesOf`):** a metro's name in another state also gets the metro's state: "Phoenix, OR" adds Arizona, "Miami, OK" Florida, "Denver, NC" Colorado, "Austin, MN" and "Dallas, GA" Texas.
-4. **Places (`placesOf`):** a state written in full isn't read: "1 Oak Ave, Springfield, Nebraska" and "Baton Rouge, Louisiana" read as the US only.
-5. **Places (`placesOf`):** "Belt Line Rd, richardson TX 75080" reads as the US only, without Texas.
-6. **Places (`placesOf`):** "Jamaica, New York 11432" (Queens) reads as no place at all.
-7. **Kind of business (`src/forms/registry.ts`, `segmentOf`):** "kitchen supplies", "Kitchenware store", "kitchen cabinet showroom" and "Teak garden benches" are read as restaurants.
-8. **Visas (`src/visas/index.ts`, `nationalityIn`):** 刚果民主共和国籍 (DR Congo) is read as the Republic of the Congo, and 中非共和国籍 (Central African Republic) as nothing.
-9. **Entity (`src/entityHome.ts`, `isCompany`):** a legal name ending in "Corp." ("Moonleaf Tea Corp.") isn't read as a company.
-10. **add_store (`src/live.ts`, the same-store check):** "Rd" and "Road", "Blvd" and "Boulevard", "Ste" and "Suite" don't match, so "1 Lamar Rd" and "1 Lamar Road" make two stores; and "Ste" matches "Street", so "5 Main Street" and "5 Main Ste" are taken as one.
-11. **add_store (`src/live.ts`, the address):** an address that names its city but not its state code gets the city again: "500 Congress Ave, Austin" becomes "500 Congress Ave, Austin, Austin, TX".
-12. **prepare_application (`src/live.ts`, the fee):** a fee that isn't a number ("unknown", -3) still shows as an estimated fee of $0 instead of one to confirm.
-13. **fill_fields (`src/live.ts`, twin lines):** two lines with the same label, named by that bare label, both land on the first line (hou-food-dealer's "Contact Phone / Contact email", hou-sign's "City/ST/ZIP"); naming them as prepare_application lists them works.
+1. **Kitchenware stores get food permits again (`src/plan/find.ts`, `licensesFor`, since 83bd8b4ac):** Find licenses, which every surface now uses, lists a health permit, a food facility plan check and food handler cards for "Kitchenware store" in San Jose, "Chef's kitchen supply" in Dayton and "kitchenware" in Flushing. d479e2413 fixed this on October 23 in the sample's old list; the new resolver goes through `segmentOf`, which still reads kitchenware as a restaurant (item 8). The property "food: a kitchenware or kitchen supply store is retail, while a kitchen still serves food" fails until it's fixed.
+2. **Filer guard (`worker/filer/src/guards.ts`, `mustStop`):** a passport-number box labelled in Russian (Номер паспорта), Portuguese (Número do passaporte) or German (Reisepassnummer) doesn't stop the filer; the English label does.
+3. **Places (`src/forms/registry.ts`, `placesOf`):** a street name is read as the city: "8622 Dallas Pkwy, Richardson TX 75083" and "2140 Dallas Pkwy, Plano" read as Dallas, "100 E Colorado Blvd, Pasadena, CA" also as Colorado, and "2125 Valencia St, SF" as Valencia, Spain.
+4. **Places (`placesOf`):** a metro's name in another state also gets the metro's state: "Phoenix, OR" adds Arizona, "Miami, OK" Florida, "Denver, NC" Colorado, "Austin, MN" and "Dallas, GA" Texas.
+5. **Places (`placesOf`):** a state written in full isn't read: "1 Oak Ave, Springfield, Nebraska" and "Baton Rouge, Louisiana" read as the US only.
+6. **Places (`placesOf`):** "Belt Line Rd, richardson TX 75080" reads as the US only, without Texas.
+7. **Places (`placesOf`):** "Jamaica, New York 11432" (Queens) reads as no place at all.
+8. **Kind of business (`src/forms/registry.ts`, `segmentOf`):** "kitchen supplies", "Kitchenware store", "kitchen cabinet showroom" and "Teak garden benches" are read as restaurants, and "Gelatería" and "Döner" as retail.
+9. **Visas (`src/visas/index.ts`, `nationalityIn`):** 刚果民主共和国籍 (DR Congo) is read as the Republic of the Congo, and 中非共和国籍 (Central African Republic) as nothing.
+10. **Entity (`src/entityHome.ts`, `isCompany`):** a legal name ending in "Corp." ("Moonleaf Tea Corp.") isn't read as a company.
+11. **add_store (`src/live.ts`, the same-store check):** "Rd" and "Road", "Blvd" and "Boulevard", "Ste" and "Suite" don't match, so "1 Lamar Rd" and "1 Lamar Road" make two stores; and "Ste" matches "Street", so "5 Main Street" and "5 Main Ste" are taken as one.
+12. **add_store (`src/live.ts`, the address):** an address that names its city but not its state code gets the city again: "500 Congress Ave, Austin" becomes "500 Congress Ave, Austin, Austin, TX".
+13. **prepare_application (`src/live.ts`, the fee):** a fee that isn't a number ("unknown", -3) still shows as an estimated fee of $0 instead of one to confirm.
+14. **fill_fields (`src/live.ts`, twin lines):** two lines with the same label, named by that bare label, both land on the first line (hou-food-dealer's "Contact Phone / Contact email", hou-sign's "City/ST/ZIP"); naming them as prepare_application lists them works.
 
 ## October 2026 (556 bugs)
 
@@ -120,7 +121,7 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-10-12 | f0dcbccf9 | a place abroad got a US state line | Property: prepare_application: an application for a place abroad never asks for a US EIN or the state formed | Failed: a store at 447 Rue de Rivoli, Shanghai, Belgium got Entity type and state formed and Federal tax ID (EIN) lines |
 | 2026-10-12 | f0dcbccf9 | an ambiguous store name picked one store | Property: check_progress: a name that fits several stores asks which; an id or a name that fits one works | Failed: q Miami with 3 Miami stores returned st-1's progress instead of asking which |
 | 2026-10-12 | f0dcbccf9 | deadlines took impossible or past dates and duplicates | Property: deadlines: impossible dates are refused, past ones flagged, the same one isn't added twice | Failed at the parent of bff44f3a9, where this rule first landed: add_deadline 2026-09-15 (past) returned ok with no note |
-| 2026-10-12 | f0dcbccf9 | a Dallas certificate of occupancy id was listed twice | Lesson property: test:lessons "library: form ids are unique" | - |
+| 2026-10-12 | f0dcbccf9 | a Dallas certificate of occupancy id was listed twice | Already held: test:lessons "library: form ids are unique" | - |
 | 2026-10-12 | 0fce7836d | a form with no lines showed "0 of 0" | Property: prepare_application: an application from a form with no listed lines, or from no form at all, starts with lines to fill | Failed: the 招牌许可 (no form) has no lines at all: its card reads 0 of 0 |
 | 2026-10-12 | 0fce7836d | an owner's answer didn't carry to the other applications | Property: fill_fields: an owner, phone, email, EIN, entity or legal name filled on one application fills that empty line on every other open one, never a filed one, and Context | Failed: Context has no fact with "LLC, Texas"; failed on the old code (scratch check at 0fce7836d^): the owner filled on a0 left the same empty line empty on open applications a1 and a2 |
 | 2026-10-12 | 0fce7836d | a free filing showed a fee instead of "No fee" | No property: UI (React, not importable); held by test:qa | - |
@@ -213,7 +214,7 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-10-16 | dc57a7c56 | a run could be worked twice | No property: database; held by lease_test.ts | - |
 | 2026-10-16 | dc57a7c56 | a save overwrote someone else's newer save | No property: database | - |
 | 2026-10-16 | dc57a7c56 | the per-task cost ceiling counted per chunk | No property: Deno server | - |
-| 2026-10-16 | 33f29ac89 | SSNs were stored in fields, facts and memory | Lesson property: test:lessons "check: a written SSN is caught on any line" | - |
+| 2026-10-16 | 33f29ac89 | SSNs were stored in fields, facts and memory | Already held: test:lessons "check: a written SSN is caught on any line" | - |
 | 2026-10-16 | 33f29ac89 | set_plan accepted done with open steps and an unchecked job kept the agent's word | Property: set_plan: a job counts as done only when every step is, each step with proof only when the workspace shows it | Failed: a step sent open with its checklist proof (c2, c0 done) was saved open: the agent's word, not the workspace |
 | 2026-10-16 | 33f29ac89 | review_documents re-read the first 8 documents | Property: review_documents: asked again, it reads the documents it hasn't read yet, never the same one twice | Failed: 6 readable documents, 4 calls: the second call read permit-0.md, lease-2.txt, license-3.txt and permit-4.md again |
 | 2026-10-16 | 33f29ac89 | a certificate of occupancy took over the instant plan's license row | Property: prepare_application: a preview row is taken over only by a filing that names the same thing, never for its agency alone | Failed: Tobacco Retail Certificate from City of Plano took over the preview row Alcohol Beverage Permit of the same agency |
@@ -288,7 +289,7 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-10-21 | eebee0322 | Logo, hero and source links under 44px hit areas on phones | No property: CSS; fit-check --align | - |
 | 2026-10-21 | 9fb52f878 | Furniture page copy leaked into the prerendered pages | No property: build output; test:seo | - |
 | 2026-10-21 | 99e9302a4 | "Florence-Firestone, CA" was read as Italy: a US state code after the comma did not make a place American | Property: world: a town followed by a US state's postal code is in the US, whatever foreign city or country its name holds | Failed: "New Denmark, NV" read as DK |
-| 2026-10-21 | 99e9302a4 | "West Jordan, UT" was read as Jordan | Lesson property: test:lessons "world: a country's name inside another's, a cuisine, or a US town that shares a country's name is not that country" | - |
+| 2026-10-21 | 99e9302a4 | "West Jordan, UT" was read as Jordan | Already held: test:lessons "world: a country's name inside another's, a cuisine, or a US town that shares a country's name is not that country" | - |
 | 2026-10-21 | 99e9302a4 | A Delaware address picked up Germany's forms (DE is both) | Property: forms: a store in any US state gets no form priced in another country's currency | Failed: "Vexlorville, DE" (restaurant) got de-handelsregister, de-transparenz, de-elster |
 | 2026-10-21 | 99e9302a4 | A hand-set guide flag marked a city covered with none of its forms, so it got neither steps nor a whom-to-ask row | Property: plan: every US city the library names gets its local steps, or a row naming the local office to ask | Not possible: at 99e9302a4^ every guide-flagged US city already had a form of its own (all 51 checked), so no input reaches a city the flag hid; the property holds there |
 | 2026-10-21 | 99e9302a4 | Massachusetts and New Jersey local rules (board of health, municipal construction permits) weren't used | No property: research rules; test:accuracy | - |
@@ -324,7 +325,7 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-10-22 | e0b96ce16 | test:e2e fixtures were stale (grandfathered customer, renewal terms) | No property: test fixtures; test:e2e | - |
 | 2026-10-22 | 10e3495fd | Live eval dry run failed falsely on bookkeeping writes | No property: eval script | - |
 | 2026-10-22 | 00901127e | Any .us host counted as a government's, so a business's .us site passed as an agency's | Property: security: only a state or local .us domain (x.ca.us) is government; a business's own .us domain never is | Failed: www.bobashop.us counted as government |
-| 2026-10-22 | 00901127e | A run that read flagged (not only quarantined) content could pay, file, remove, change settings or send to an untrusted address | Lesson property: test:invariants "no call runs without its role's permission, past its budget, or with side effects after injected content" | - |
+| 2026-10-22 | 00901127e | A run that read flagged (not only quarantined) content could pay, file, remove, change settings or send to an untrusted address | Already held: test:invariants "no call runs without its role's permission, past its budget, or with side effects after injected content" | - |
 | 2026-10-22 | 00901127e | A flagged run could write an address seen only in outside content into memory, routines or the workspace | Property: policy: in a run that read instructions aimed at an AI, an address seen only in outside content is written nowhere; one the person gave is | Failed: remember by staff in a quarantined run kept OPS20@FASTPAY.EXAMPLE, seen only in outside content |
 | 2026-10-22 | 00901127e | A shared lesson could name a look-alike web address, and any https link travelled as its source | Property: lessons: a lesson that names a web address other than an agency's is refused, and only an agency's page travels as its source | Failed: https://www.legalzoom.com/llc travelled as a lesson's source |
 | 2026-10-22 | 00901127e | A PDF's drawn text wasn't scored for injection, only its hidden text | No property: PDF parsing (pdf.js, async, not importable here); test:redteam | - |
@@ -391,7 +392,7 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-10-22 | 26d8ecf74 | Gold cases lacked workers' comp and FSVP; San Mateo and Florida DBA proofs wrong | No property: research data; test:accuracy, verify:sources | - |
 | 2026-10-22 | 0c4d9606b | China, UAE and Istanbul steps unquoted or wrong | No property: research data; test:accuracy, verify:sources | - |
 | 2026-10-22 | 32a5e6abf | Austria, Switzerland, Sweden and Denmark steps unquoted | No property: research data; test:accuracy, verify:sources | - |
-| 2026-10-22 | 5902d26e0 | The proof reader ignored a page's declared charset (ISO-8859-1), losing its accents | Lesson property: test:lessons "re-read: a page keeps its accents in Windows-1252 with none declared, in UTF-8, and in a declared character set" | - |
+| 2026-10-22 | 5902d26e0 | The proof reader ignored a page's declared charset (ISO-8859-1), losing its accents | Already held: test:lessons "re-read: a page keeps its accents in Windows-1252 with none declared, in UTF-8, and in a declared character set" | - |
 | 2026-10-22 | 5902d26e0 | Munich, Hamburg, Madrid, Barcelona, Milan and Rome steps unquoted | No property: research data; test:accuracy | - |
 | 2026-10-22 | efc64902c | A business-day appeal deadline skipped federal holidays the state doesn't close for (Columbus Day in California), so the date came out later than the law's | Property: appeals: a business-day deadline counts every day but weekends and the six holidays every government closes for | Failed: 20 business days from 2027-05-25 ended 2027-06-24 (Juneteenth skipped): 21 open days |
 | 2026-10-22 | 2bac11c6e | The partner API's JSON answers carried no X-Content-Type-Options: nosniff | Property: partner api: every answer with a body says nosniff | Failed: GET /v1/plan answered 429 without nosniff |
@@ -422,11 +423,11 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-10-23 | 1399fab9f | An address mailed as Atlanta or Portland whose ZIP is outside the city got that city's own steps | Property: place: a ZIP mailed as Atlanta or Portland but outside the city takes its county's steps, not the city's | Failed: "5904 Willow Way, atlanta, GA 30328" got ATL |
 | 2026-10-23 | 1399fab9f | A filing waiting on another (Miami's BTR on its Certificate of Use) could go up for approval first: the dependency row never resolved | Property: plan: a step another filing waits on is done exactly when that filing is approved, accepted or gone | Failed: a row waiting on a filing still in needs stayed done |
 | 2026-10-23 | 1399fab9f | A food safety manager certificate, allergen training or workers' compensation insurance was billed as a license | Property: pricing: a certificate staff earn or workers' compensation insurance is never charged, however it's named | Failed: "ServSafe workers' comp policy renewal" priced as license |
-| 2026-10-23 | c46e27091 | The bot's squash pushed a radius below zero; Path2D.ellipse threw and the page went white | Lesson property: test:lessons "bot: a radius handed to the canvas is finite and never negative" | - |
-| 2026-10-23 | 007f4cecb | The glasses' lens radius went negative once the head turned past about 65 degrees | Lesson property: test:lessons "bot: the lens radius through a full turn of the head never goes negative" | - |
-| 2026-10-23 | 007f4cecb | The squash scales could fall to zero or below | Lesson property: test:lessons "bot: a scale is 0.2 to 3 whatever comes in" | - |
-| 2026-10-23 | 007f4cecb | The hop squash was unbounded | Lesson property: test:lessons "bot: the hop's squash stays in -1 to 1.5 for any phase and air share" | - |
-| 2026-10-23 | 871dca298 | Home badge, Waiting on you, Do this next and the greeting counted what needs the owner differently | Lesson property: test:lessons "standing: the greeting's count is the to-do list's count, in both languages" | - |
+| 2026-10-23 | c46e27091 | The bot's squash pushed a radius below zero; Path2D.ellipse threw and the page went white | Already held: test:lessons "bot: a radius handed to the canvas is finite and never negative" | - |
+| 2026-10-23 | 007f4cecb | The glasses' lens radius went negative once the head turned past about 65 degrees | Already held: test:lessons "bot: the lens radius through a full turn of the head never goes negative" | - |
+| 2026-10-23 | 007f4cecb | The squash scales could fall to zero or below | Already held: test:lessons "bot: a scale is 0.2 to 3 whatever comes in" | - |
+| 2026-10-23 | 007f4cecb | The hop squash was unbounded | Already held: test:lessons "bot: the hop's squash stays in -1 to 1.5 for any phase and air share" | - |
+| 2026-10-23 | 871dca298 | Home badge, Waiting on you, Do this next and the greeting counted what needs the owner differently | Already held: test:lessons "standing: the greeting's count is the to-do list's count, in both languages" | - |
 | 2026-10-23 | f42cc0ada | Vercel rejected the middleware matcher with has | No property: deploy/infra | - |
 | 2026-10-23 | 50cbb58c6 | CI expected a filed application to be re-prepared; GraphQL lockdown check failed on the restore copy | No property: broken test/CI | - |
 | 2026-10-23 | 1ea324ea5 | DB test still refused clover as an unknown integration kind | No property: broken test (database) | - |
@@ -462,7 +463,7 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-10-24 | f30801f17 | Two migrations shared version 20261101090000; apply-migrations refused | No property: database migration order | - |
 | 2026-10-24 | 7618e8139 | Privacy policy said no database backups are kept | No property: copy | - |
 | 2026-10-25 | 053d4d4fd | A checkout completed while its bank debit was unpaid was fulfilled; async_payment_succeeded was neither handled nor subscribed | Property: stripe: a checkout fulfils what was bought only once it's paid, and every checkout event that can pay is subscribed | Not possible: checkoutEffect is new in 053d4d4fd; the decision was inline in stripe-webhook/index.ts with the writes |
-| 2026-10-25 | 053d4d4fd | A Stripe signature header with two timestamps was accepted | Lesson property: test:lessons "stripe: a signed event passes; any changed byte, wrong secret, old stamp or second stamp fails" | - |
+| 2026-10-25 | 053d4d4fd | A Stripe signature header with two timestamps was accepted | Already held: test:lessons "stripe: a signed event passes; any changed byte, wrong secret, old stamp or second stamp fails" | - |
 | 2026-10-25 | 053d4d4fd | A pack credit failure then retry credited twice | No property: database I/O; money_test.ts | - |
 | 2026-10-25 | 053d4d4fd | The return page claimed the plan was on before payment cleared; billing=canceled showed nothing | No property: UI | - |
 | 2026-10-25 | c45b8bc50 | Teach mode scanned pages late and missed one that changed (red-team flake) | No property: needs a browser; worker/filer/test/teach.test.ts | - |
@@ -515,8 +516,8 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-10-28 | 9033d8026 | the landing reveal could hide content | No property: layout in a browser; held by test:crash and fit-check | - |
 | 2026-10-28 | 98232b1ee | no room between an icon and its words in buttons; renewal cards of different sizes | No property: layout; held by fit-check --align | - |
 | 2026-10-28 | 9e425dc12 | testimonial logos, numbers and captions did not line up across cards | No property: layout; held by fit-check --align | - |
-| 2026-10-28 | affd66d56 | SF's approved EIN from a field whose label also lists SSN was not taken for its tax ID line | Lesson property: test:lessons "filer: an approved EIN from a business tax ID field is taken, whatever else the label lists" | - |
-| 2026-10-28 | affd66d56 | CDTFA's javascript:; menu links were refused as script links, so the portal couldn't be worked | Lesson property: test:lessons "filer: an empty script link is a button" | - |
+| 2026-10-28 | affd66d56 | SF's approved EIN from a field whose label also lists SSN was not taken for its tax ID line | Already held: test:lessons "filer: an approved EIN from a business tax ID field is taken, whatever else the label lists" | - |
+| 2026-10-28 | affd66d56 | CDTFA's javascript:; menu links were refused as script links, so the portal couldn't be worked | Already held: test:lessons "filer: an empty script link is a button" | - |
 | 2026-10-28 | bc8b133b0 | SF's radios carry the question and the answer in one label (...programs? No), and the No was never found | Property: filer: a radio labelled with its question and No is the No, and one labelled with Yes is not | Failed: radio "Do you want to be contacted about small business resources?  No" gave null |
 | 2026-10-28 | bc8b133b0 | FinCEN's type-ahead boxes and Georgia's covered options could not be chosen | No property: needs a browser DOM; held by worker/filer dryrun test | - |
 | 2026-10-28 | c03b5ef8e | an approved business type could not be chosen as the agency list's other spelling (Limited Liability Company as LLC) | Property: filer: the approved business type may be chosen by its other spelling, never as a narrower type | Failed: "Sole Proprietor" refused for an approved "Sole Proprietorship" |
@@ -548,13 +549,13 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-10-30 | 14694a5e4 | the tilted stamp broke the one-axis rule | No property: visual rule; no detector | - |
 | 2026-10-30 | 213773b8d | the read-back refused No on a yes-only box | No property: needs pdf-lib; held by test:flow read-back | - |
 | 2026-10-30 | 213773b8d | a run without words did not report the open applications when it touched none | Property: runRounds: a run that ends without words reports where the open applications stand | Failed: 6 open applications, an empty end_turn: the reply was only I stopped before writing a reply (0 of 6 reported) |
-| 2026-10-30 | 2189dbcb5 | a refusal about a line's printed choices made one lesson per answer instead of one pattern | Lesson property: test:lessons "lessons: a refusal about printed choices makes one pattern, whatever answer it took" | - |
+| 2026-10-30 | 2189dbcb5 | a refusal about a line's printed choices made one lesson per answer instead of one pattern | Already held: test:lessons "lessons: a refusal about printed choices makes one pattern, whatever answer it took" | - |
 | 2026-10-30 | 2387d6c40 | fix lessons lost the security rule for every other kind (two businesses; a link isn't enough) | No property: database rule; held by supabase/tests (agent_security.sql) | - |
 | 2026-10-30 | 3d0ee2d40 | cron too heavy for the burstable instance | No property: database infra; held by edge-finder sub-hourly-cron | - |
 | 2026-10-30 | 435e9948b | See all 5 read as grey text, not a link (an older !important won) | No property: cascade; held by edge-finder override-before-base | - |
 | 2026-10-30 | 65d722635 | New York's line K (name, title, SSN or ITIN, address) answered with SSN by hand was refused as a malformed SSN | Property: check: a line asking for a name, SSN and address takes the SSN by hand, and refuses it without | Failed: "Line K: ...: Lena Novak, Managing member, SSN by hand, 92 Broadway, Seattle, WA 82452" gave "A Social Security number or ITIN is 9 digits." |
 | 2026-10-30 | 65d722635 | Hawaii's owner line with a phone and a home address was refused: the street number and ZIP added digits to the phone's | Property: check: a line that asks for a phone among other things takes a phone inside the answer | Failed: "Contact person / phone: Wei Zhang, 426.607.3295, 1480 Oak Rd, Seattle, WA 27015" gave "A US phone number has 10 digits." |
-| 2026-10-30 | 65d722635 | a street number and a ZIP on a name, SSN and address line added up to nine digits and were read as an SSN | Lesson property: test:lessons "check: a street number and a ZIP are never read as an SSN" | - |
+| 2026-10-30 | 65d722635 | a street number and a ZIP on a name, SSN and address line added up to nine digits and were read as an SSN | Already held: test:lessons "check: a street number and a ZIP are never read as an SSN" | - |
 | 2026-10-30 | 65d722635 | twin labels on one form filled the wrong line | Property: fill_fields: lines with the same label take the fills in order, the empty ones first, one fill a line | Failed: hou-food-dealer's 2 "Business Information: Contact Phone / Contact email" lines read ["Di Wu",""] after filling ["Eve Park","Di Wu"], expected ["Eve Park","Di Wu"] |
 | 2026-10-30 | 65d722635 | clearing a line did not empty it | Property: fill_fields: clearing a line that isn't on the agency's form removes it; clearing one of the form's own lines empties it and keeps it | Failed: the cleared line "Extra contact kept by hand" (not on hi-llc) is still there, reading "" |
 | 2026-10-30 | 65d722635 | the prepare_application checklist listed the completed application | Property: prepare_application: the application itself is never one of its own checklist documents; the real documents stay | Failed: the checklist asks for "Completed application form" |
@@ -570,7 +571,7 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-10-30 | a398be528 | a line named with its section in front was not found | Property: form lines: a line named with its section or part in front of its label's opening words fills that line | Failed: 8 lines became 9: added "Part IV:business activity" |
 | 2026-10-30 | a5f70432a | a line whose printed choices don't fit the business refused N/A instead of taking its negative choice or Not applicable | Property: forms: N/A takes the line's own negative choice, or Not applicable, on every mapped line with choices | Failed: irs-5472 line initial_year (Yes/No): N/A gave null, not No |
 | 2026-10-30 | a5f70432a | a 13-digit tax certificate number was hidden as a card number though it fails the Luhn check | Property: redact: a tax certificate number that isn't a card number is left as written | Failed: "Texas sales and use tax permit 6496845605225" became "... [hidden]" |
-| 2026-10-30 | a5f70432a | an agency's account number (SF business account number, sales tax account) was hidden as a bank account | Lesson property: test:lessons "redact: an agency's account or certificate number is kept" | - |
+| 2026-10-30 | a5f70432a | an agency's account number (SF business account number, sales tax account) was hidden as a bank account | Already held: test:lessons "redact: an agency's account or certificate number is kept" | - |
 | 2026-10-30 | b7e884840 | a silent run said Done over nothing | Property: silent runs: a run with no job that ends without a word is sent back once, and never answers Done over nothing | Failed: the silent run wasn't sent back (2 model calls) |
 | 2026-10-30 | b7e884840 | a save that timed out under load was not retried | No property: database round trip; no property | - |
 | 2026-10-30 | b7e884840 | a form named by its number didn't link to the library's form | Property: prepare_application: a form named by its number, in any case and with or without "Form", is the library's form | Failed: "fr-500" (in name) became a bare row, not the library's dc-otr |
@@ -606,7 +607,7 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 
 | Date | Commit | Bug | Held by | Before the fix |
 |---|---|---|---|---|
-| 2026-11-01 | 5944daf3a | the sample asked again for the city and the kind of business the person had already given | Lesson property: test:lessons "intake: every city the first screen offers is read back from a sentence that names it" | - |
+| 2026-11-01 | 5944daf3a | the sample asked again for the city and the kind of business the person had already given | Already held: test:lessons "intake: every city the first screen offers is read back from a sentence that names it" | - |
 | 2026-11-01 | 5944daf3a | sendLead had a twin copy | No property: held by edge-finder twin-function | - |
 | 2026-11-01 | 5944daf3a | the tour opened on first open | No property: UI; needs React | - |
 | 2026-11-01 | a6bf5aa15 | approve-and-file and kept-current cards were different heights | No property: layout; held by fit-check --align | - |
@@ -614,45 +615,45 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-11-02 | 2fff39228 | San Jose's sign permit was listed as paper though it files online | No property: research data | - |
 | 2026-11-02 | 85641274e | the sample's employer registration was incomplete, so a filing called ready opened with High risk | No property: sample data; held by test:flow ready means ready | - |
 | 2026-11-02 | 85641274e | ai_margin.sql failed on the 1st and 2nd of the month | No property: database test date | - |
-| 2026-11-02 | badc7b272 | the win's stamp put a Chinese agency name in brackets that ran into the text instead of its acronym | Lesson property: test:lessons "stamp: an agency name that carries its acronym is stamped with it, and never with a bracket" | - |
+| 2026-11-02 | badc7b272 | the win's stamp put a Chinese agency name in brackets that ran into the text instead of its acronym | Already held: test:lessons "stamp: an agency name that carries its acronym is stamped with it, and never with a bracket" | - |
 | 2026-11-02 | f12c5d23a | a visible line under the signed-in top bar | No property: visual; held by fit-check | - |
 
-## December 2026 (151 bugs)
+## December 2026 (211 bugs)
 
 | Date | Commit | Bug | Held by | Before the fix |
 |---|---|---|---|---|
 | 2026-12-01 | 10df255f3 | the status answer lowered a form's title, losing its capitals | No property: wording inside ownStatus's answer over a full planned workspace; the counts are held by test:lessons status properties, the wording by test:agent | - |
 | 2026-12-01 | 10df255f3 | the status answer named a Chinese document by the whole label, not the document | No property: same as above | - |
-| 2026-12-01 | 16281cc4d | the two-account test's PostgREST download failed CI on one 618 answer: no retry | Lesson property: test:invariants "every download the end-to-end setup makes retries on any error" | - |
-| 2026-12-01 | 4a4c161dc | Traditional Chinese reworded what Simplified said | Lesson property: test:lessons "script: Traditional says what Simplified says, in the other characters" | - |
-| 2026-12-01 | 4de6f56a3 | invitees landed signed out with the one-time link spent (Supabase's #fragment tokens ignored by the PKCE client) | Lesson property: test:lessons "link: Supabase's own invite and sign-in links (tokens after the #) are adopted, and the tokens leave the address" | - |
+| 2026-12-01 | 16281cc4d | the two-account test's PostgREST download failed CI on one 618 answer: no retry | Already held: test:invariants "every download the end-to-end setup makes retries on any error" | - |
+| 2026-12-01 | 4a4c161dc | Traditional Chinese reworded what Simplified said | Already held: test:lessons "script: Traditional says what Simplified says, in the other characters" | - |
+| 2026-12-01 | 4de6f56a3 | invitees landed signed out with the one-time link spent (Supabase's #fragment tokens ignored by the PKCE client) | Already held: test:lessons "link: Supabase's own invite and sign-in links (tokens after the #) are adopted, and the tokens leave the address" | - |
 | 2026-12-01 | 594979c1c | testimonial logos were cut off and 0 wide off-screen on phones | No property: layout; held by fit-check | - |
 | 2026-12-01 | 594979c1c | Google's sign-in button was shown in mainland China where its pages are blocked | No property: a module-level clock check inside a React component; needs React | - |
 | 2026-12-01 | 8d26a283d | the two-account test assumed one Postgres install | No property: CI environment | - |
 | 2026-12-01 | 8d26a283d | the forged-link test was a no-op 1 run in 64 | No property: test fix; held by the test itself | - |
 | 2026-12-01 | 8d26a283d | vulnerable cross-spawn and hono versions | No property: dependencies; held by npm audit in CI | - |
 | 2026-12-01 | 9462e194c | the guides' region tabs could not wrap | No property: layout; held by fit-check | - |
-| 2026-12-01 | a1c722737 | a city name typed without its accents (Dusseldorf) was not read as that city | Lesson property: test:lessons "place: a city's name typed without its accents is still that city" | - |
-| 2026-12-01 | a1c722737 | a city's other names (都柏林) were not read as that city | Lesson property: test:lessons "place: every name a city goes by is read as that city" | - |
+| 2026-12-01 | a1c722737 | a city name typed without its accents (Dusseldorf) was not read as that city | Already held: test:lessons "place: a city's name typed without its accents is still that city" | - |
+| 2026-12-01 | a1c722737 | a city's other names (都柏林) were not read as that city | Already held: test:lessons "place: every name a city goes by is read as that city" | - |
 | 2026-12-01 | a1c722737 | the leak test ran out of memory | No property: held by test:leak | - |
-| 2026-12-01 | a3f15a8c3 | a card number followed by its expiry, its code, a ZIP or a second card was never hidden | Lesson property: test:lessons "redact: a card followed by its expiry, its code, a ZIP, a phone or another card never survives" | - |
-| 2026-12-01 | a3f15a8c3 | hiding a text twice ate an EIN after a masked card | Lesson property: test:lessons "redact: hiding twice changes nothing more" | - |
-| 2026-12-01 | a3f15a8c3 | two EINs side by side were hidden one time in ten | Lesson property: test:lessons "redact: two phone numbers side by side, or a tax certificate number, are left as written" | - |
-| 2026-12-01 | a3f15a8c3 | four forms cite http addresses | Lesson property: test:lessons "library: every form has its title, agency and filing line in both languages, and an https address (2 known http ones)" | - |
+| 2026-12-01 | a3f15a8c3 | a card number followed by its expiry, its code, a ZIP or a second card was never hidden | Already held: test:lessons "redact: a card followed by its expiry, its code, a ZIP, a phone or another card never survives" | - |
+| 2026-12-01 | a3f15a8c3 | hiding a text twice ate an EIN after a masked card | Already held: test:lessons "redact: hiding twice changes nothing more" | - |
+| 2026-12-01 | a3f15a8c3 | two EINs side by side were hidden one time in ten | Already held: test:lessons "redact: two phone numbers side by side, or a tax certificate number, are left as written" | - |
+| 2026-12-01 | a3f15a8c3 | four forms cite http addresses | Already held: test:lessons "library: every form has its title, agency and filing line in both languages, and an https address (2 known http ones)" | - |
 | 2026-12-01 | a55bb64e1 | ubuntu-latest moved to 26.04 where Playwright can't install | No property: CI runner pin | - |
-| 2026-12-01 | b97709bce | the proof re-read dropped facts whose page answered with a bot wall or an empty page | Lesson property: test:lessons "re-read: a bot wall or an empty page is unreadable today, and a real page is read" | - |
-| 2026-12-01 | df85c8c42 | a law page in Windows-1252 with no declared character set lost every accented letter in the proof reader, so its quote was not on the page | Lesson property: test:lessons "re-read: a page keeps its accents in Windows-1252 with none declared, in UTF-8, and in a declared character set" | - |
+| 2026-12-01 | b97709bce | the proof re-read dropped facts whose page answered with a bot wall or an empty page | Already held: test:lessons "re-read: a bot wall or an empty page is unreadable today, and a real page is read" | - |
+| 2026-12-01 | df85c8c42 | a law page in Windows-1252 with no declared character set lost every accented letter in the proof reader, so its quote was not on the page | Already held: test:lessons "re-read: a page keeps its accents in Windows-1252 with none declared, in UTF-8, and in a declared character set" | - |
 | 2026-12-01 | df85c8c42 | the nightly sweep read every page as UTF-8, losing accented letters on ISO-8859-1 law pages | No property: inside a network fetch; the decoder rule is held for the proof reader by test:lessons re-read accents | - |
-| 2026-12-01 | e21b6dafe | the nightly sweep failed a fee a statute writes in words | Lesson property: test:lessons "sweep: a fee a statute writes in words still holds" | - |
-| 2026-12-01 | e21b6dafe | the nightly sweep failed a fee the page gives as two amounts added | Lesson property: test:lessons "sweep: a fee that is two amounts on the page added together still holds, and an amount the page can't make doesn't" | - |
-| 2026-12-01 | e21b6dafe | the nightly sweep called a re-punctuated or re-encoded sentence changed | Lesson property: test:lessons "sweep: a sentence punctuated, spaced or encoded another way is still on the page; a changed word is not" | - |
-| 2026-12-01 | e21b6dafe | the nightly sweep proposed a fee with a note beside it as a safe fix (both it proposed were wrong) | Lesson property: test:lessons "sweep: a fee with a note beside it is never proposed as a fix on its own" | - |
+| 2026-12-01 | e21b6dafe | the nightly sweep failed a fee a statute writes in words | Already held: test:lessons "sweep: a fee a statute writes in words still holds" | - |
+| 2026-12-01 | e21b6dafe | the nightly sweep failed a fee the page gives as two amounts added | Already held: test:lessons "sweep: a fee that is two amounts on the page added together still holds, and an amount the page can't make doesn't" | - |
+| 2026-12-01 | e21b6dafe | the nightly sweep called a re-punctuated or re-encoded sentence changed | Already held: test:lessons "sweep: a sentence punctuated, spaced or encoded another way is still on the page; a changed word is not" | - |
+| 2026-12-01 | e21b6dafe | the nightly sweep proposed a fee with a note beside it as a safe fix (both it proposed were wrong) | Already held: test:lessons "sweep: a fee with a note beside it is never proposed as a fix on its own" | - |
 | 2026-12-01 | e21b6dafe | Dallas's sign permit fee was out of date and eight sentences needed re-quoting | No property: research data; re-read by proof:read | - |
 | 2026-12-01 | e21b6dafe | the nightly sweep read only 181 proofs, not the library | No property: network sweep; held by the Quality sweep workflow | - |
 | 2026-12-01 | e21b6dafe | the landing's proof number counted facts as forms (1,302 forms) | No property: a build-time count; held by test:seo | - |
 | 2026-12-02 | 0a7a683f1 | the landing's forms last re-read date came from visa readings too | No property: build script; held by test:seo | - |
 | 2026-12-02 | 13908538b | the business facts reader showed an EIN in full instead of its last four digits | No property: React component; needs React | - |
-| 2026-12-02 | 4aadb946e | the sample's visa question was answered from the Fremont store script | Lesson property: test:lessons "visa: the sample's scripted agent answers a visa question from the visa library, or asks which country, never from a store script" | - |
+| 2026-12-02 | 4aadb946e | the sample's visa question was answered from the Fremont store script | Already held: test:lessons "visa: the sample's scripted agent answers a visa question from the visa library, or asks which country, never from a store script" | - |
 | 2026-12-02 | 4aadb946e | the phone button misplaced on Home | No property: layout; held by fit-check | - |
 | 2026-12-02 | d12021f30 | fit finding 1 on the Work cards | No property: layout; held by fit-check | - |
 | 2026-12-02 | d12021f30 | fit finding 2 on the Work cards | No property: layout; held by fit-check | - |
@@ -660,12 +661,12 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-12-02 | 01617e1bf | a model call's web searches were not counted, so a weekly check that searched four times read as "0 tools" | Property: trace: every web search a model call reports is counted in its span and in the run's totals | Failed: [tool, model call reporting 21 web searches, tool]: the totals say undefined searches, the calls made 0 |
 | 2026-12-02 | a2e64f7a8 | an answer naming two or three licences gave only the first one's own facts (documents, time limits); the others' were dropped | Property: licences: every licence an answer names comes with its own current facts and their sources, not only the first one's, in whatever order the library lists them | Failed: "What do I need for the FinCEN MSB registration and the FDA drug establishment registration?" with the library reversed: MSB named without its fact "It is renewed for each registration period." |
 | 2026-12-02 | cbbbec6d0 | production's APP_ORIGINS still began with placetta.vercel.app, so sign-in returns and email links went to the old address and a return from www.placetta.com was refused | Property: origins: on production Placetta's own two origins come first and every origin the setting lists stays allowed; elsewhere the setting is read as written | Not possible: appOriginsSetting is new; before, each server function read APP_ORIGINS from Deno.env itself |
-| 2026-12-02 | a5a89450c | an agency page the libraries cite was not counted as an agency host | Lesson property: test:lessons "agency hosts: every page the licence and visa libraries cite counts as an agency's" | - |
-| 2026-12-02 | a5a89450c | a country's bare gov/gob/gouv domain (with or without www) was not counted as an agency | Lesson property: test:lessons "agency hosts: a country's bare gov, gob or gouv domain counts, with or without www" | - |
-| 2026-12-02 | 2b4703fa8 | a place named and not held was answered from another place's law | Lesson property: test:lessons "major license: a place that is named and not held is never answered from another place's law" | - |
-| 2026-12-02 | 2b4703fa8 | a trademark question was answered with the company registration | Lesson property: test:lessons "major license: a trademark question is answered by the trademark entry alone, a company question never by it" | - |
-| 2026-12-02 | bb4318c78 | a CI job ran the server functions without building their server copy | Lesson property: test:invariants "every CI job that runs the server functions builds their server copy first" | - |
-| 2026-12-02 | 0573cbdb7 | CI cancelled runs on the deploying branch | Lesson property: test:invariants "CI never cancels a run on the branch that deploys" | - |
+| 2026-12-02 | a5a89450c | an agency page the libraries cite was not counted as an agency host | Already held: test:lessons "agency hosts: every page the licence and visa libraries cite counts as an agency's" | - |
+| 2026-12-02 | a5a89450c | a country's bare gov/gob/gouv domain (with or without www) was not counted as an agency | Already held: test:lessons "agency hosts: a country's bare gov, gob or gouv domain counts, with or without www" | - |
+| 2026-12-02 | 2b4703fa8 | a place named and not held was answered from another place's law | Already held: test:lessons "major license: a place that is named and not held is never answered from another place's law" | - |
+| 2026-12-02 | 2b4703fa8 | a trademark question was answered with the company registration | Already held: test:lessons "major license: a trademark question is answered by the trademark entry alone, a company question never by it" | - |
+| 2026-12-02 | bb4318c78 | a CI job ran the server functions without building their server copy | Already held: test:invariants "every CI job that runs the server functions builds their server copy first" | - |
+| 2026-12-02 | 0573cbdb7 | CI cancelled runs on the deploying branch | Already held: test:invariants "CI never cancels a run on the branch that deploys" | - |
 | 2026-12-02 | 7a192f295 | CI queue test tied on equal timestamps | No property: database order; supabase/tests/specialist.sql | - |
 | 2026-12-02 | 2286a3ac1 | hero sat under the header | No property: layout in a browser; test:hero | - |
 | 2026-12-02 | 72d0fc0ff | landing page clicks threw | No property: browser DOM script; test:e2e | - |
@@ -693,22 +694,22 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-12-03 | fbfa281bf | a bakery in Hong Kong was given the restaurant licence (for food eaten on the premises) instead of FEHD's bakery licence | Property: plan: a business that bakes in Hong Kong gets FEHD's bakery licence, not the restaurant licence for eating in | Failed: ["Bakery","Hong Kong"] got pv-hk-fehd-restaurant |
 | 2026-12-03 | fbfa281bf | a bar in Hong Kong got no liquor licence ("bar" wasn't read as selling alcohol, and Hong Kong had no liquor licence) | Property: plan: a business in Hong Kong that sells liquor gets the Liquor Licensing Board's licence, and a juice, nail or coffee bar does not | Failed: ["Bar","Hong Kong"]: no liquor licence |
 | 2026-12-03 | d5ea69fb7 | the sample's licence and visa answers stated their sentences and dropped the sources they rest on | Property: sample: a licence or visa answer the sample agent gives carries the sources its sentences rest on | Failed: "Do I need the FinCEN MSB registration?" answered from the library with 0 of its 3 sources |
-| 2026-12-03 | ce81251a8 | Hong Kong, Macau, Shenzhen and Shanghai were read as a place only with a US-state ending | Lesson property: test:lessons "sign-up abroad: Hong Kong, Macau, Shenzhen and Shanghai read as a place in English, Simplified and Traditional, and the plan is that place's own" | - |
-| 2026-12-03 | ce81251a8 | "Macau, MO" was read as Missouri | Lesson property: test:lessons "sign-up abroad: a line that says the business is in one of the four starts an account there, with a food licence for a food business" | - |
-| 2026-12-03 | ce81251a8 | a business written in Traditional characters was not the same business as in Simplified | Lesson property: test:lessons "sign-up abroad: a business written in Traditional characters is the same business as in Simplified" | - |
-| 2026-12-03 | a8ce524e7 | a site's own not-found page was read as a real page | Lesson property: test:lessons "re-read: a site's own not-found page is unreadable today in both readers, and a real page that mentions 404 or a move is read" | - |
-| 2026-12-03 | d5ea69fb7 | Python caches (__pycache__, .pyc) were tracked | Lesson property: test:lessons "repo: nothing a test writes is tracked (no __pycache__, no .pyc, no bundled .mjs test)" | - |
-| 2026-12-03 | cd432cf6c | a filled form showed twice in Documents | Lesson property: test:lessons "documents: every file is shown once, a filled form under its newest version, and no form shows twice for one application" | - |
-| 2026-12-03 | 7ac27a4c5 | the sales playbook quoted $299, not the price the code charges | Lesson property: test:lessons "sales playbook: every price it quotes is the one the code charges" | - |
-| 2026-12-03 | 7820e0cea | 151 countries planned as US and 200 could not start an account | Lesson property: test:lessons "world: every country starts an account from its name, in English and Chinese, and its plan holds no US filing" | - |
-| 2026-12-03 | 7820e0cea | a visa in a country without routes answered "couldn't tell" | Lesson property: test:lessons "world: a visa in any country is answered from its verified routes or taken as a research job on that government's own pages, never from another country's" | - |
-| 2026-12-03 | 406d00b05 | a country a person named was read as the business's own | Lesson property: test:lessons "visa: every country a person can name is understood as itself, in both languages, never as the business's own" | - |
-| 2026-12-03 | 406d00b05 | HK, Macau and Taiwan residents in the mainland were sent to the foreigners' work permit, and mainland residents in HK to the GEP | Lesson property: test:lessons "visa: Hong Kong, Macau and Taiwan residents in the mainland are not sent to the foreigners' work permit, and a mainland resident in Hong Kong is not sent to the GEP" | - |
-| 2026-12-03 | fbfa281bf | a government's own namespace (gov.xx) was not counted as the agency's site | Lesson property: test:lessons "world: a government's own namespace counts as the agency's site, anywhere; a visa service, a law firm and a wiki never do" | - |
-| 2026-12-03 | d5ea69fb7 | a proof in a worded language ran over 25 words | Lesson property: test:invariants "a proof in a language written in words is under 25 of them, as the site says" | - |
-| 2026-12-03 | d5ea69fb7 | a form cited a page other than the one its sentence was read on | Lesson property: test:invariants "a form cites the page its sentence was read on" | - |
-| 2026-12-03 | d5ea69fb7 | a filing address or source was http | Lesson property: test:invariants "every filing address and every source is https, unless the agency serves none" | - |
-| 2026-12-03 | d5ea69fb7 | the FDA renewal rule's Chinese sentence was not carried with its proof | Lesson property: test:lessons "renewal rule: one read on the agency's page carries its sentence, seen at its source within the proof window, and can be watched" | - |
+| 2026-12-03 | ce81251a8 | Hong Kong, Macau, Shenzhen and Shanghai were read as a place only with a US-state ending | Already held: test:lessons "sign-up abroad: Hong Kong, Macau, Shenzhen and Shanghai read as a place in English, Simplified and Traditional, and the plan is that place's own" | - |
+| 2026-12-03 | ce81251a8 | "Macau, MO" was read as Missouri | Already held: test:lessons "sign-up abroad: a line that says the business is in one of the four starts an account there, with a food licence for a food business" | - |
+| 2026-12-03 | ce81251a8 | a business written in Traditional characters was not the same business as in Simplified | Already held: test:lessons "sign-up abroad: a business written in Traditional characters is the same business as in Simplified" | - |
+| 2026-12-03 | a8ce524e7 | a site's own not-found page was read as a real page | Already held: test:lessons "re-read: a site's own not-found page is unreadable today in both readers, and a real page that mentions 404 or a move is read" | - |
+| 2026-12-03 | d5ea69fb7 | Python caches (__pycache__, .pyc) were tracked | Already held: test:lessons "repo: nothing a test writes is tracked (no __pycache__, no .pyc, no bundled .mjs test)" | - |
+| 2026-12-03 | cd432cf6c | a filled form showed twice in Documents | Already held: test:lessons "documents: every file is shown once, a filled form under its newest version, and no form shows twice for one application" | - |
+| 2026-12-03 | 7ac27a4c5 | the sales playbook quoted $299, not the price the code charges | Already held: test:lessons "sales playbook: every price it quotes is the one the code charges" | - |
+| 2026-12-03 | 7820e0cea | 151 countries planned as US and 200 could not start an account | Already held: test:lessons "world: every country starts an account from its name, in English and Chinese, and its plan holds no US filing" | - |
+| 2026-12-03 | 7820e0cea | a visa in a country without routes answered "couldn't tell" | Already held: test:lessons "world: a visa in any country is answered from its verified routes or taken as a research job on that government's own pages, never from another country's" | - |
+| 2026-12-03 | 406d00b05 | a country a person named was read as the business's own | Already held: test:lessons "visa: every country a person can name is understood as itself, in both languages, never as the business's own" | - |
+| 2026-12-03 | 406d00b05 | HK, Macau and Taiwan residents in the mainland were sent to the foreigners' work permit, and mainland residents in HK to the GEP | Already held: test:lessons "visa: Hong Kong, Macau and Taiwan residents in the mainland are not sent to the foreigners' work permit, and a mainland resident in Hong Kong is not sent to the GEP" | - |
+| 2026-12-03 | fbfa281bf | a government's own namespace (gov.xx) was not counted as the agency's site | Already held: test:lessons "world: a government's own namespace counts as the agency's site, anywhere; a visa service, a law firm and a wiki never do" | - |
+| 2026-12-03 | d5ea69fb7 | a proof in a worded language ran over 25 words | Already held: test:invariants "a proof in a language written in words is under 25 of them, as the site says" | - |
+| 2026-12-03 | d5ea69fb7 | a form cited a page other than the one its sentence was read on | Already held: test:invariants "a form cites the page its sentence was read on" | - |
+| 2026-12-03 | d5ea69fb7 | a filing address or source was http | Already held: test:invariants "every filing address and every source is https, unless the agency serves none" | - |
+| 2026-12-03 | d5ea69fb7 | the FDA renewal rule's Chinese sentence was not carried with its proof | Already held: test:lessons "renewal rule: one read on the agency's page carries its sentence, seen at its source within the proof window, and can be watched" | - |
 | 2026-12-03 | c122fe411 | a library-licence application got US lines | No property: tool needs the agent runtime; test:agent | - |
 | 2026-12-03 | 458fed696 | pdfDoc broke erasableSyntaxOnly | No property: compiler setting, needs pdf-lib; CI tsc | - |
 | 2026-12-03 | ec90e3181 | trust.css broke the page | No property: styling; test:home | - |
@@ -749,7 +750,7 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-12-04 | 021824e96 | a passport's dates and issuing country were read as its number, and an ID card's expiry as a card's, so the filer stopped on lines that are the applicant's plain data | Property: filer guard: a passport's or ID card's dates, country or type are neither its number nor a payment card's, so the filer fills them | Failed: page [Surname, ID card issue date, Prénom *, Lieu de naissance *] stopped for payment |
 | 2026-12-04 | 021824e96 | a destination marked not ready (a portal nobody had walked past its start page) was switched on by the word "portal" | Property: filing: the word "portal" never switches on a destination that says it isn't ready, only its own id does, and it still switches on every ready portal | Failed: ca-abc-211 (not ready) switched on by the word "portal" |
 | 2026-12-04 | 4a433c91f | the mailbox reader decoded bytes with TextDecoder("latin1"), which is windows-1252, so 8-bit mail and binary parts came back changed | Property: mailbox: an 8-bit message's subject, text and attached file come back exactly as they were sent | Failed: text "—ü€‰•”—あ€中 " came back as "�ü��⬰⬢⬝����中 " |
-| 2026-12-04 | 7c3dd94c6 | an import of a file differing from a sibling only in case omitted its extension | Lesson property: test:invariants "an import of a file whose name differs from a sibling's only in case names its extension" | - |
+| 2026-12-04 | 7c3dd94c6 | an import of a file differing from a sibling only in case omitted its extension | Already held: test:invariants "an import of a file whose name differs from a sibling's only in case names its extension" | - |
 | 2026-12-04 | 7c3dd94c6 | tool count over the cap after new tools | No property: prompt/tool registry size; test:agent promptConsistency | - |
 | 2026-12-04 | 21cd6a437 | agent bundle over 4 MB again | No property: bundle size; build:agent | - |
 | 2026-12-04 | 3615217bd | agent bundle over 4 MB again | No property: bundle size; build:agent | - |
@@ -772,3 +773,63 @@ Checking these properties turned up bugs whose fix covered some inputs and not o
 | 2026-12-04 | 1a3ab126c | the visa sheet memo missed the purpose | No property: React hook dependency; test:visa-e2e | - |
 | 2026-12-04 | 1a3ab126c | Moldova, Chad and Turkey e-Visas offered to passports that need none | No property: research data; test:visa-e2e | - |
 | 2026-12-04 | 021824e96 | declarations were ticked | No property: needs playwright; filer test:dryrun | - |
+| 2026-12-04 | 9f714837d | brands on the customer wall showed out-of-date marks from Wikimedia Commons | No property: logo files, not code: nothing to generate; no suite checks a mark against the brand's current one | - |
+| 2026-12-04 | 0a3d1ff83 | the shield refused every first note to a lead once Odelia had read the lead's page, so no outreach could even wait for approval | Already held: test:agent "the first note waits for approval: nothing was sent"; also test:redteam L1-L4 | - |
+| 2026-12-04 | 0a3d1ff83 | a lead could be saved citing a page that wasn't read in the run, or with a contact its page doesn't show | Already held: test:leads "a lead whose page wasn't opened in this run is not saved" and "a contact its page doesn't show: the lead is saved without it"; test:agent "a business whose page was never read in the run isn't saved: the page the model cites must be one it read" | - |
+| 2026-12-04 | 0a3d1ff83 | ci-local's test-name pattern had no digits, so test:visa-e2e never ran locally | No property: CI tooling script, not an importable rule; held by ci-local's own check that every test name is a package.json script | - |
+| 2026-12-04 | 0a3d1ff83 | the fit check passed a signed-out step it could never reach | No property: browser walk of the rendered site; held by fit-check --signin | - |
+| 2026-12-04 | d2800c7d1 | the hand-over tests' 15 ms window failed under load | No property: test timing under machine load, not a rule of the code; test:agent | - |
+| 2026-12-04 | d2800c7d1 | the paywall hid headquarters' free view | No property: React screen routing; no pure function holds it and no suite renders it | - |
+| 2026-12-04 | 837cb990d | two migrations shared one version, which stops the deploy | No property: deploy/infra file naming; held by test:edges "migration-version" | - |
+| 2026-12-04 | 837cb990d | database tests expected filings to cost money without a plan | No property: SQL run in Postgres; held by those pgTAP tests in ci-local's database job | - |
+| 2026-12-04 | 8a1b02118 | sitemaps were stale | No property: generated file; held by test:seo | - |
+| 2026-12-04 | 96a1bd174 | the playbooks test failed on the new formation portals | No property: worker test data; held by that worker test | - |
+| 2026-12-04 | 516ce988f | a server-function import without its file extension broke Supabase's bundler | No property: deploy bundling; held by test:edges "deploy-import" | - |
+| 2026-12-04 | 516ce988f | auth-emails failed with a 403 on the deploy token | No property: deploy token permissions, outside the code | - |
+| 2026-12-04 | 383bde506 | the worker's Dockerfile didn't copy dest/formation.ts | No property: container build; held by worker docker.test.ts | - |
+| 2026-12-04 | dcbfd98ef | loading a workspace dropped leads, corrections, trade and shareLearning, so a business that opted out read as sharing | Already held: test:invariants "every field a workspace saves comes back when it loads" | - |
+| 2026-12-04 | dcbfd98ef | a store test built its dates in UTC and failed in the New York evening | No property: test-only date setup; held by test:agent run on three clocks | - |
+| 2026-12-04 | 7c14025e1 | guides-dates were stale | No property: generated file; held by CI "Generated site files" | - |
+| 2026-12-04 | c91ac3177 | filing coverage was stale | No property: generated file; held by CI "Filing coverage --check" | - |
+| 2026-12-04 | 83c9b08dc | llms.txt gave an old form count | No property: generated file; held by test:seo | - |
+| 2026-12-04 | 8820d9ed8 | the email logo's "p" was cut off | No property: image asset; no suite | - |
+| 2026-12-04 | 8820d9ed8 | the fit check ran without the site's fonts | No property: browser rendering; fit-check | - |
+| 2026-12-04 | 8820d9ed8 | test:invite had gone stale | No property: browser check; CI test:invite | - |
+| 2026-12-04 | d38cdfdc6 | PlanBuild's Record<Who> lacked "team" and broke the build | No property: type check only; held by CI Types (tsc -b) | - |
+| 2026-12-04 | d38cdfdc6 | the footer claimed more than "not affiliated" allows | No property: copy wording, no rule to generate | - |
+| 2026-12-04 | 610780112 | ci-local didn't run Types or the generated-file checks | No property: CI tooling, not an importable rule | - |
+| 2026-12-05 | f7dfb3b06 | the registry test failed 114 times: visa portals lacked proofs or places | No property: research data; held by CI test:registry | - |
+| 2026-12-05 | f7dfb3b06 | ci-local compared guides-dates the wrong way | No property: CI tooling | - |
+| 2026-12-05 | 83bd8b4ac | the sample's Find licenses said it checked federal, state, county and city rules it never read | Property: sample: Find licenses says it read only what it read: its search is of the forms library, and a site a step names is one a listed row cites | Failed: "Checking state requirements" / 查阅州级要求, a search step that read no library and named no site a row cites |
+| 2026-12-05 | 83bd8b4ac | San José Costa Rica, Valencia Venezuela, London Ontario and Hamilton ON read as the wrong country | Already held: test:lessons "world: a country named at the end of a place wins over a city of that name elsewhere, and a province or state places it"; test:jurisdictions "P1 country" | - |
+| 2026-12-05 | 83bd8b4ac | Nebraska's and Delaware's sales tax and unemployment rows were listed twice | Already held: test:jurisdictions "P3 twice"; "R release" fremont-ne-salon and dover-restaurant | - |
+| 2026-12-05 | 83bd8b4ac | Iowa's food licence wasn't counted ("processing plant" contains "plan") | Already held: test:jurisdictions "R release" des-moines-restaurant | - |
+| 2026-12-05 | 83bd8b4ac | no food licence abroad, and no alcohol licence for a bar abroad | Already held: test:jurisdictions "P7 floor"; "R release" bangkok-restaurant and tokyo-bar | - |
+| 2026-12-05 | 83bd8b4ac | a money transfer business got no money licence | Already held: test:jurisdictions "P7 floor"; "R release" ny-money and hk-money | - |
+| 2026-12-05 | 83bd8b4ac | Pittsburgh was given Pennsylvania's state food licence | Already held: test:jurisdictions "R release" pittsburgh-restaurant | - |
+| 2026-12-05 | 83bd8b4ac | plan review was sent to a city health department that doesn't exist | Already held: test:jurisdictions "R release" dover-restaurant and harrisburg-restaurant | - |
+| 2026-12-05 | 83bd8b4ac | Macau was said to lack local permits | Already held: test:jurisdictions "P6 local" | - |
+| 2026-12-05 | 83bd8b4ac | Find licenses gave a US template abroad, a model's memory and its own lists instead of the library's rows | Already held: test:jurisdictions "S one resolver" and "P2 foreign" | - |
+| 2026-12-05 | 83bd8b4ac | Hong Kong's rows sat under "State" and "County" | No property: React grouping inside a component, not exported | - |
+| 2026-12-05 | 83bd8b4ac | "Which city and state?" was asked about a place abroad | No property: copy wording | - |
+| 2026-12-05 | 006ce854f | generated files were stale for the money-services forms | No property: generated files; held by CI's generated-file checks | - |
+| 2026-12-05 | f8d7f00d4 | the sample answered a Macau milk-tea request for San Jose, and its Chinese reply said "Macau, Macau SAR的" | Already held: test:lessons "sample: a request to map licenses is answered for the place it names, in either language, with the place in the reply's own language" | - |
+| 2026-12-05 | f8d7f00d4 | the Find licenses result type lacked country | No property: type check only; tsc -b | - |
+| 2026-12-05 | 1a552cdd4 | a kind typed with accents read differently from the same kind without them ("Café" retail, "Cafe" a restaurant) | Property: kind: a business reads as the same kind with its accents as without them | Failed: "còffêe shop" read as retail and "coffee shop" as a restaurant |
+| 2026-12-05 | 1a552cdd4 | a food place named in its own language (pâtisserie, crêperie, taquería, boulangerie, brasserie, trattoria, osteria...) read as a retail shop | Property: kind: a food place named in its own language (a pâtisserie, a taquería, a crêperie, a trattoria), with its accents or without, is a food business | Failed: "brasserie Hélène" read as a retail business |
+| 2026-12-05 | 3576963c1 | the preview had no stand-in for agent_usage_by_workspace | No property: the preview's in-browser stand-in; many RPCs have none on main, so no general rule; held by the QA walk | - |
+| 2026-12-05 | c66631399 | restore-known-limits named a renamed check | No property: held by test:lessons "restore drill: every known limit names a check its test file still has" | - |
+| 2026-12-05 | c66631399 | the screen picker did nothing where the browser refused the frame rate | No property: browser API | - |
+| 2026-12-05 | ed7410dc9 | renewalCycle didn't read a Chinese yearly date | Already held: test:lessons "renewal rule: a yearly date reads the same in English and Chinese" | - |
+| 2026-12-05 | ed7410dc9 | EUDR and Montreal quotes had left their pages | No property: research data; held by test:lessons "re-read: the committed log holds no sentence that wasn't found" | - |
+| 2026-12-05 | 41ab49ade | the re-read missed a quoted French sentence when the page set a space inside « » differently | Property: re-read: a French sentence is found on its page whatever spaces either sets inside its quotation marks | Failed: the quote «  avis de cotisation». wasn't found on a page that set «  avis de cotisation » |
+| 2026-12-05 | 41ab49ade | Chicago's licensing page had moved | No property: research data; held by test:lessons "moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work" | - |
+| 2026-12-05 | 41ab49ade | the proof reader set a row's checked day back to an older one | No property: inside the re-read's network loop in the script's main; no pure function | - |
+| 2026-12-05 | 8e30e1a8a | a hook sat below an early return in FilingLive | No property: React rule of hooks; held by CI test:lint (oxlint) | - |
+| 2026-12-05 | 1dc0d76f5 | the card squeezed its words into a narrow column | No property: CSS layout | - |
+| 2026-12-05 | 1dc0d76f5 | the sample's run jumped to the end when its card redrew | No property: React render state | - |
+| 2026-12-05 | 1dc0d76f5 | Take control showed different states in different cards | No property: React render state | - |
+| 2026-12-05 | 1dc0d76f5 | "Sending in 10 minutes" stayed after Send now | No property: React UI state | - |
+| 2026-12-05 | c05e6d3e6 | "Yes" was masked as •••• under any question containing "in" (pattern e?in) | Already held: test:lessons "filing card: an answer is hidden only when its question names a secret, and then shows its last four" | - |
+| 2026-12-05 | c05e6d3e6 | Escape closed the drawer under an open window | No property: browser key handling; QA walk take-control | - |
+| 2026-12-05 | c05e6d3e6 | Take control opened another tab, asked for the recording OK only after refusing, and the worker's view dropped actions | No property: browser and worker stream; QA walk and worker/filer/test/embed.test.ts | - |
