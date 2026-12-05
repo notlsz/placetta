@@ -3770,6 +3770,13 @@ console.log("\n# Audit trail export (CSV)");
   eq([models.length, tools.map(x => [x.n, x.ok !== false])], [r.bodies.length, [["check_progress", true], ["made_up_tool", false]]], "a span for every model call and every tool call, failures marked");
   ok(models.every(x => x.ms >= 4 && x.at >= 0) && tools[0].at >= models[0].at + models[0].ms, "spans are timed from the run's start, in order", spans);
   ok(!JSON.stringify(spans).includes("Where are we"), "no prompt or tool input is kept");
+  {
+    // one span, one reading of the clock: a start read apart from the length can land a millisecond late, and the span
+    // then seems to end after the next began (this check's own line above failed that way once, 2026-12-05)
+    const src = readFileSync("src/serverRun.ts", "utf8");
+    const starts = src.match(/const t0 = Date\.now\(\), at = [^,;]+/g) ?? [];
+    ok(starts.length >= 4 && starts.every(l => l.endsWith("at = since(t0)")) && !/since\(\)/.test(src), "every span's start and length come from one reading of the clock", starts);
+  }
   const t = totals([
     { k: "model", n: "plan", at: 0, ms: 900, model: "gemini-flash", in: 200, read: 800, write: 0, out: 120, usd: 0.0012 },
     { k: "tool", n: "check_progress", at: 900, ms: 40 },

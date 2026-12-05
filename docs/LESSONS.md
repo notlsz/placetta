@@ -2730,3 +2730,42 @@ removed it before the drawer's listener looked.
 - A layer that handles a key marks it handled (`preventDefault`), and the layers under it leave a handled key alone. The
   window (Modal) and the drawer (Sheet) both do now.
 - QA walk "take-control" opens a replay over the EIN's drawer, presses Escape, and checks the drawer is still there.
+
+## 2026-12-05: the hourly watch had not run once, and a fixer had failed every night unseen
+
+**What happened.** The jurisdiction watch was written to run every hour. Seven hours after it shipped GitHub had not
+started it once; the only run was the one started by hand. The same day the production heartbeat, written for every 15
+minutes, had run twice, and the nightly walk's issue stayed open on lines that were already fixed, because the walk
+that would close it had not started. Separately, the Edge finder's `fix` job had stopped every night since at least
+November 29 at "ANTHROPIC_API_KEY ... is required": the finder passed it Odelia's new and losing lessons, and no one
+was told that nothing took them.
+
+**Why.** A schedule in GitHub Actions is a request, not a clock: it starts when GitHub has room. Every page here
+described the cron line as what happens. And a watcher that does not run looks exactly like a watcher that found
+nothing: no issue opens. The fixer's failure was a red mark on a page no one reads at night; only the finder half
+opens issues.
+
+**Rules.**
+- Say what was measured, not what the cron line asks for. docs/FLOW-RUNS.md now gives the times GitHub kept.
+- A watch has a second watch on whether it ran. `node scripts/schedule-age.mjs` names every schedule left unstarted
+  for three of its periods; the fixing task runs it first and logs what is late, and runs the watch's checks itself
+  every four hours whatever GitHub did. Its test (CI) fails when a workflow gains a schedule the reader can't read.
+- A job that fixes must fail as loudly as the job that finds. Until the Edge finder's key is set (Waiting on the
+  founder), its red nights are named in the fixing task's log.
+- Anything that must happen within minutes (the heartbeat) does not belong on GitHub's scheduler.
+
+
+## 2026-12-05: one span, one reading: a check failed one run in four on a millisecond
+
+**What happened.** `npm run test:agent` failed once on "spans are timed from the run's start, in order": the model
+call began at 4 ms and took 6, and the tool after it began at 9. Three runs after it passed.
+
+**Why.** Each span was stamped with `const t0 = Date.now(), at = since()`: two readings of the clock, one for the
+length and one for the start. When a millisecond turned between them the start came out one late, so the span seemed
+to end after the next one began. The trace the team reads (src/trace.ts) orders and nests spans by these numbers.
+
+**Rules.**
+- One event, one reading of the clock; everything else about it is arithmetic on that reading. `since(t0)` now takes
+  the reading it is given, and `npm run test:agent` fails if a span in src/serverRun.ts is stamped any other way.
+- A check that fails once and passes on the next run has found something. Read the numbers it printed before
+  running it again.
