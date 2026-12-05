@@ -70,8 +70,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   nothing is charged (`src/pricing.ts` `SIMPLE_PRICE_ENV`; the billing health check has logged it daily). The store
   plan ($1,788 a year, $179 a month), the $999 complex license, the $99 renewal and the $49 pack all exist and match.
 - Stripe, the name on a customer's card statement is "JIMMY L" and the account's business name is "Faramir"
-  (faramir.xyz). A customer who sees that next to $1,788 may dispute it. Set the statement descriptor and public
-  business name to Placetta in the Stripe dashboard.
+  (faramir.xyz). Stripe's checkout page shows that name too (the store plan session of Dec 3 carried display name
+  "Faramir"), so since the paywall (Dec 5) every customer sees Faramir at the moment they pay $1,788, and may dispute
+  it after. Set the public business name, website and statement descriptor to Placetta in the Stripe dashboard. The
+  live webhook is set up (enabled, pointing at stripe-webhook, with checkout, subscription, invoice and refund events)
+  but has not handled a payment yet.
 - Nothing has been filed or paid in production yet: no filing, no worker run and no Stripe event on record. One real
   store plan checkout, refunded after, proves the webhook; docs/FIRST-REAL-FILING.md proves the worker.
 - Online filing: 34 of the 88 licences in the ten plans go through agency portals. The worker is written and passes
