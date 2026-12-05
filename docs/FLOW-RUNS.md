@@ -26,6 +26,12 @@ Two things run every night:
    aging past its 90 days shows here first. A failure opens "Jurisdiction watch failing" with every failing line; a pass
    closes it. The fixing task reads that issue first.
 
+GitHub does not keep these times (measured 2026-12-05): it starts a schedule when it has room. The 15-minute heartbeat
+started one to three times a day for two weeks, the nightly walk about nine hours after its minute, and the hourly watch
+not once in its first seven hours. So the fixing task is the watch that keeps time: every four hours it runs the
+watch's own two checks and the whole walk itself, whatever GitHub did, and first runs `node scripts/schedule-age.mjs`,
+which names each schedule GitHub has left unstarted for three of its periods. Late schedules go in the log line.
+
 ## Around the clock (the founder, 2026-12-05)
 
 "build a autonomous system that surfaces underlying issues with odelia's autonomous systems for different
@@ -71,9 +77,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   The city's code is on codelibrary.amlegal.com (sangabriel); its overview page sits behind a bot check in a browser,
   but WebFetch reads a section's own page. Find § 110.07's page there, quote it, and add `renewsProof` to sgb-license.
 - Pages that answer "not found" and are carried on their last-seen day: each one moved or was taken down, and is to be
-  found at its new address before the day runs out. Thailand's VAT page (rd.go.th/english/6043.html, its whole
-  English section answered "404" on 2026-12-03, last seen 2026-12-01). Answering 404 since 2026-12-01 and last seen
-  in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
+  found at its new address before the day runs out. (Thailand's VAT page, rd.go.th/english/6043.html, answered
+  "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list.) Answering 404 since
+  2026-12-01 and last seen in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
   PDF, Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
 - Chicago (2026-12-05): the city moved its licensing pages to chicago.gov/city/en/sites/chicago-business-licensing.
   The retail food licence's row is re-read there. Still citing the old addresses, both 404: the filing research of
@@ -81,7 +87,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   started online must be completed online", which the new pages don't carry) and so the row's link in
   docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
   webapps1.chicago.gov, behind a sign-in) and update the record.
-- Ten pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
+- Nine pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
   address, one or two a run, and take it off the list. Texas's stormwater permit page (tx-msgp, last seen 2026-12-01)
   is new to it.
 - Orange County's food facility health permit, for the next widening: the permit page states no term, but the
@@ -109,6 +115,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
+- The Edge finder's fixer has not run since at least November 29: every night the finder passes Odelia's new and
+  losing lessons from production to it (7 on December 4) and the job stops at "ANTHROPIC_API_KEY ... is required"
+  (.github/workflows/edges.yml, `fix`). Add the repository secret `ANTHROPIC_API_KEY` (GitHub, Settings, Secrets and
+  variables, Actions). The fixing task cannot read those lessons itself: they are production data.
+- GitHub starts this repository's schedules late (see "The jurisdiction watch" above; `node scripts/schedule-age.mjs`
+  prints today's). The licence checks are covered by the fixing task every four hours. The production heartbeat is
+  not: it is written to ask every 15 minutes and asks about every eight hours, so an outage could go that long before
+  its issue opens. Say whether to move the heartbeat to a scheduler that keeps time.
 - The new sign-in emails (scripts/auth-emails.mjs, 2026-12-04) aren't live: the deploy's Supabase access token can't
   read or change the sign-in settings (Supabase answers 403, `auth_config_read`). Give the repository secret
   `SUPABASE_ACCESS_TOKEN` a token with Auth config access and the next deploy applies them; or paste the twelve files
@@ -132,6 +146,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and confirm the Form 205 and Form 503 screens still match the worker's steps.
 
 ## Log
+
+- 2026-12-05, the fixing task, third run of the day (13:00 UTC): no watch issue open; the sweep held (468 places, 11
+  kinds, 5,148 plans, baseline met); CI on main green; the walk's issue (#53) is still open only because GitHub has not
+  started the nightly walk since December 4, 16:25 UTC: its lines pass on main (registry 1,422 entries, accuracy every
+  target). The walk passed whole before any change. Re-read of 2,388 sentences: 2,292 found with curl, 46 by
+  WebFetch, 10 in a browser, 40 unreadable today (last-seen day kept; the same nine not-found pages as this morning),
+  none missing; 20 sentences' days moved forward and none back; Thailand's VAT page answers again at its old
+  address and is off the moved list. The agent suite failed once in four runs, on its own timing line: a span's start
+  and its length were read from the clock separately, a millisecond apart; fixed in src/serverRun.ts (one reading),
+  with its check and lesson. Found, in the watchers themselves: GitHub starts the
+  schedules hours late (the hourly watch never on its schedule yet, the heartbeat about every eight hours), and the
+  Edge finder's fixer has failed nightly for want of its key. Fixed what the repository can: `scripts/schedule-age.mjs`
+  names late schedules (its test in CI), this page says the true times, the lesson is written. Two steps for the
+  founder above. No widening: today's is done. Not done: the 7 production lessons the Edge finder holds (not readable
+  from here), San Gabriel § 110.07.
 
 - 2026-12-05, the fixing task, second run of the day (09:00 UTC): no watch issue open, the sweep held (468 places, 11
   kinds, 5,148 plans, baseline met), CI on main green; the walk's issue (#53, the registry lines of Dec 4) is fixed on
