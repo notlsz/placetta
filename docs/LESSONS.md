@@ -2420,3 +2420,14 @@ deploys in one command, none of them deployed: the paywall's migration went live
   `npm run test:edges` (deploy-import) walks each function from its index.ts and fails CI on one that doesn't.
 - A type-only import is erased before bundling and doesn't count.
 
+
+## 2026-12-04: a new destinations file the worker imports wasn't in its Docker image
+
+**What happened.** `supabase/functions/file/dest/formation.ts` was added and imported by `destinations.ts`, which the
+portal worker imports. The worker's Dockerfile copies each such file by name, so the image would have crashed on
+start; CI's "Filer types and tests" caught it (`docker.test.ts`). The commit had skipped vship.sh, which runs that test,
+because an unrelated agent test was failing on the clock.
+
+**Rule.** A new file under `supabase/functions/file/` or `src/` that the worker imports is added to
+`worker/filer/Dockerfile` and `render.yaml` in the same commit. Every commit runs `docker.test.ts` before pushing, even
+when another check is skipped.
