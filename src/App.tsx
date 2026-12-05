@@ -41,7 +41,7 @@ import { applyAccent, saveTheme, unlockAudio, useNarrow, useSpeak } from "./hook
 import { S, fmt, type Key, type Lang } from "./i18n";
 import { Logo, Mark } from "./Logo";
 import { SAMPLE_WS } from "./sample";
-import { cleanName, prepared, readAsk, refusal, shortName } from "./upload";
+import { cleanName, learnAsk, prepared, readAsk, refusal, shortName } from "./upload";
 import { foldUpdates } from "./notice";
 import { B, same, type Application, type Approval, type Bi, type Doc, type LicenseHit, type UpdateItem, type Workspace } from "./model";
 import { FindLicenses, Overview, PageHead, Permits, Tabs, UpdatesPage } from "./pages";
@@ -1326,7 +1326,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     return done.filter((f): f is File => !!f);
   }, [cloud, refresh, say, lang]);
 
-  const upload = useCallback(async (app: string, item: string, files?: File[], why?: "facts", again?: string) => {
+  const upload = useCallback(async (app: string, item: string, files?: File[], why?: "facts" | "learn", again?: string) => {
     if (held()) return;
     const sent = files?.length ? await sendAll(files, app || undefined, item || undefined, again) : [];
     if (files?.length && !sent.length) return;
@@ -1338,6 +1338,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         setWs(w => list.reduce((acc, d) => audit("you", B("Uploaded", "上传"), same(d.name))({ ...acc, docs: [d, ...acc.docs] }), w));
       } else sent.forEach(f => setWs(w => audit("you", B("Uploaded", "上传"), same(f.name))(w)));
       const names = sent.map(f => f.name);
+      // a recording or video sent to teach her a job (Playbooks, "Teach Odelia"): she watches it once it is stored, never
+      // before (the ask names the stored file)
+      if (why === "learn") { say(lang === "zh" ? `已添加到文件：${names.join("、")}` : `Added to Documents: ${names.join(", ")}`); ask(learnAsk({ names }, lang)); return; }
       // She reads what was just added without being asked (what each is, its number and expiry, a reminder for each
       // renewal, the facts it states), and answers on the page the file was added from. Not in the sample with no
       // model behind it, and not before a plan is chosen: there the file is kept and the Review button stays.

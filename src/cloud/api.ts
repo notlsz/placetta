@@ -254,6 +254,14 @@ export async function joinWaitlist(note: string, lang: string): Promise<{ ok: bo
     return { ok: d?.ok === true, ahead: typeof d?.ahead === "number" ? d.ahead : 0 };
   } catch { return { ok: false, ahead: 0 }; }
 }
+/** Staff, from the Ops queue (migration 20261205060000): where early access stands, who is waiting, codes, letting
+ *  someone in, turning it on or off. The database allows each only to staff signed in with two steps. */
+export type EarlyAdmin = { on: boolean; waiting: { email: string; note: string | null; lang: string; at: string }[]; waiting_count: number; let_in: number;
+  codes: number; uses_left: number; redeemed: number; changed: { on: boolean; at: string } | null };
+export const earlyAccessAdmin = () => rpcData<EarlyAdmin>("early_access_admin", {});
+export const setEarlyAccess = (on: boolean) => rpcData<boolean>("set_early_access", { p_on: on });
+export const makeAccessCodes = (n: number, uses: number, note: string) => rpcData<string[]>("make_access_codes", { n, p_max_uses: uses, p_note: note.trim() || null });
+export const letIn = (email: string) => rpcData<boolean>("let_in", { p_email: email });
 export async function paywallStatus(ws: string): Promise<{ paid: boolean; grace_until: string | null }> {
   try {
     const { data, error } = await supabase().rpc("paywall_status", { ws });

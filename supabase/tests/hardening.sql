@@ -226,10 +226,11 @@ begin
     'monitor key: a prefix fails', not public.monitor_key_ok(left(k, 40)),
     'monitor key: null fails', not public.monitor_key_ok(null));
   select allowed_mime_types into mimes from storage.buckets where id = 'documents';
-  res := res || jsonb_build_object('documents bucket takes PDFs, images and office files only',
+  res := res || jsonb_build_object('documents bucket takes PDFs, images, office files and videos only',
     'application/pdf' = any (mimes) and 'image/jpeg' = any (mimes)
     and 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' = any (mimes)
-    and not ('image/svg+xml' = any (mimes)) and not ('text/html' = any (mimes)),
+    and 'video/webm' = any (mimes) and 'video/mp4' = any (mimes) and 'video/quicktime' = any (mimes)
+    and not ('image/svg+xml' = any (mimes)) and not ('text/html' = any (mimes)) and not ('application/xhtml+xml' = any (mimes)),
     'documents bucket has a size limit', (select file_size_limit = 52428800 from storage.buckets where id = 'documents'));
 
   raise exception 'TEST_RESULTS %', res;

@@ -124,6 +124,29 @@ begin
   res := res || jsonb_build_object('anon cannot read the waitlist', ok);
   execute 'reset role';
 
+  -- Ops: staff see where it stands and turn it on or off; a customer, or staff without two steps, can't (20261205060000)
+  update public.app_settings set early_access = false where id;
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', json_build_object('sub', waiter, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  begin perform public.set_early_access(true); ok := false; exception when insufficient_privilege then ok := true; end;
+  res := res || jsonb_build_object('a customer cannot turn early access on', ok);
+  begin perform public.early_access_admin(); ok := false; exception when insufficient_privilege then ok := true; end;
+  res := res || jsonb_build_object('a customer cannot see the waitlist', ok);
+  perform set_config('request.jwt.claims', json_build_object('sub', st, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  begin perform public.set_early_access(true); ok := false; exception when insufficient_privilege then ok := true; end;
+  res := res || jsonb_build_object('staff without two steps cannot turn it on', ok);
+  perform set_config('request.jwt.claims', json_build_object('sub', st, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  ok := public.set_early_access(true);   -- its own statement: early_access_on() is stable, so it reads the statement's snapshot
+  res := res || jsonb_build_object('staff turn it on', ok and public.early_access_on());
+  r := public.early_access_admin();
+  res := res || jsonb_build_object('staff see it on, with the last change', (r->>'on')::boolean and (r->'changed'->>'on')::boolean,
+    'staff see the codes and what was redeemed', (r->>'codes')::int >= 1 and (r->>'redeemed')::int >= 1,
+    'staff see who was let in, and nobody let in still waiting', (r->>'let_in')::int >= 1 and not exists (select 1 from jsonb_array_elements(r->'waiting') x where x->>'email' = 'waiter@early.test'));
+  ok := public.set_early_access(false);
+  res := res || jsonb_build_object('staff turn it off', not ok and not public.early_access_on());
+  execute 'reset role'; perform set_config('request.jwt.claims', '', true);
+  res := res || jsonb_build_object('each turn is kept with who did it', (select count(*) from public.early_access_changes where by = st) = 2);
+
   update public.app_settings set early_access = false where id;
   raise exception 'TEST_RESULTS %', res;
 end $test$;

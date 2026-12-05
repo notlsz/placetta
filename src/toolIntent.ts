@@ -24,7 +24,7 @@ export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegE
   documents: {
     tools: ["review_documents", "import_file", "find_files", "fill_document", "find_documents", "draft_sheet", "read_records"],
     about: "read uploaded documents, pull one up, fill in the owner's own PDF form, Word file or Excel sheet, write a spreadsheet, read an exported calendar, payroll, vendor payments or bank lines, import a file, find files in a connected drive",
-    words: /\b(documents?|files?|uploads?|uploaded|attach\w*|pdfs?|docx|xlsx|excel|word file|lease|certificates?|letters?|scans?|import|spreadsheet|drive|dropbox|folder|fill (it |this |that |them )?(in|out)|forms?|paperwork|templates?|contracts?|invoices?|receipts?|w-?9|records?|calendars?|schedules?|ics|csv|payroll|salar(y|ies)|wages?|paychecks?|vendor payments?|payments? to|expenses?|bank (lines|statements?|transactions?))\b|文件|上传|附件|合同|租约|证书|信函|文档|填写|填表|表格|表单|模板|发票|单据|日历|日程|工资|薪资|付款记录|供应商付款|流水|账单/i,
+    words: /\b(documents?|files?|uploads?|uploaded|attach\w*|pdfs?|docx|xlsx|excel|word file|videos? I (just )?sent|screen recordings?|lease|certificates?|letters?|scans?|import|spreadsheet|drive|dropbox|folder|fill (it |this |that |them )?(in|out)|forms?|paperwork|templates?|contracts?|invoices?|receipts?|w-?9|records?|calendars?|schedules?|ics|csv|payroll|salar(y|ies)|wages?|paychecks?|vendor payments?|payments? to|expenses?|bank (lines|statements?|transactions?))\b|文件|上传|附件|合同|租约|证书|信函|文档|填写|填表|表格|表单|模板|发票|单据|日历|日程|工资|薪资|付款记录|供应商付款|流水|账单/i,
   },
   mail: {
     tools: ["search_email", "read_email", "send_email", "add_calendar_event", "read_calendar"],
@@ -32,9 +32,9 @@ export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegE
     words: /\b(e-?mails?|inbox|mail|gmail|outlook|calendar|meetings?|appointments?)\b|邮件|邮箱|日历|会议|预约/i,
   },
   routines: {
-    tools: ["schedule_routine", "cancel_routine", "change_setting", "skill_read", "skill_save", "network_lessons", "search_past_chats"],
-    about: "recurring routines, settings, saved playbooks, other businesses' lessons, past conversations",
-    words: /\b(every (day|week|month|morning|monday|year)|daily|weekly|monthly|routines?|recurring|remind\w*|schedul\w*|settings?|autonomy|playbooks?|skills?|lessons?|other businesses|last time|past (chats?|conversations?)|we (talked|discussed))\b|每天|每周|每月|定期|提醒|设置|流程|经验|上次|之前|聊过/i,
+    tools: ["schedule_routine", "cancel_routine", "change_setting", "skill_read", "skill_save", "study_tutorial", "network_lessons", "search_past_chats"],
+    about: "recurring routines, settings, saved playbooks, learning a job from a tutorial, a video or a screen recording, other businesses' lessons, past conversations",
+    words: /\b(every (day|week|month|morning|monday|year)|daily|weekly|monthly|routines?|recurring|remind\w*|schedul\w*|settings?|autonomy|playbooks?|skills?|lessons?|other businesses|last time|past (chats?|conversations?)|we (talked|discussed)|tutorials?|videos?|youtube|youtu\.be|screen recordings?|walkthroughs?|learn (this|how|it)|teach (you|odelia))\b|每天|每周|每月|定期|提醒|设置|流程|经验|上次|之前|聊过|教程|视频|录屏|学会/i,
   },
   spending: {
     tools: ["request_purchase", "set_budgets", "get_income", "get_sales", "get_staff"],
