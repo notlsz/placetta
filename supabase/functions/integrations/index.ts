@@ -73,6 +73,7 @@ import { agencyList, BACKFILL_DAYS, gmailQuery, KIND_LABEL, storageKey } from ".
 import { agencyDomains, type Candidate } from "../_shared/carry.ts";
 import { dohTxt } from "../_shared/dkim.ts";
 import { DEST } from "../file/destinations.ts";
+import { accounts as plaidAccounts, exchange as plaidExchange, keysFromEnv as plaidKeys, linkToken as plaidLinkToken, PlaidError, plaidReady, removeItem as plaidRemove, transactions as plaidTransactions } from "./plaid.ts";
 import {
   answers, type Attachment, base64Lines, buildMessage, type Dial, decodeWords, encodeHeader, hintOf, Imap, imapVerify, isMailboxProvider, MailboxError,
   type MailboxProvider, newMessageId, parseMessage, providerFor, providerName, serversFor, smtpSend, smtpVerify, tlsDial, type Host,
@@ -1220,6 +1221,109 @@ const booksIncome: Action = async (c) => {
   return ok({ year, total_income: totalIncome(report.Rows?.Row) ?? 0, currency: report.Header?.Currency ?? null, company: conn.row.account });
 };
 
+// ------------------------------------------------------------------ banks (Plaid, read only)
+
+type BankRow = { id: string; item_id: string; institution: string | null; accounts: unknown[]; status: "linked" | "relink"; secret_id: string | null; created_at: string };
+const BANK_COLUMNS = "id, item_id, institution, accounts, status, secret_id, created_at";
+const plaidOff = () => new HttpError("not_configured", "Bank linking turns on when Placetta's Plaid keys are set.", "设置好 Placetta 的 Plaid 密钥后即可连接银行。");
+const keys = () => { const k = plaidKeys(); if (!k) throw plaidOff(); return k; };
+/** Plaid's refusal as the app's error; a bank that needs its sign-in again is marked so Finances offers Reconnect. */
+async function plaidFail(e: unknown, row?: BankRow): Promise<never> {
+  if (!(e instanceof PlaidError)) throw e;
+  if (e.relink && row) await admin.from("bank_links").update({ status: "relink", updated_at: new Date().toISOString() }).eq("id", row.id);
+  throw new HttpError(e.relink ? "not_connected" : "upstream_error", e.message, e.zh);
+}
+async function bankRow(ws: string, id: unknown): Promise<BankRow> {
+  const { data } = await admin.from("bank_links").select(BANK_COLUMNS).eq("workspace_id", ws).eq("id", uuidParam(id, "link_id")).maybeSingle();
+  if (!data) throw new HttpError("not_found", "That bank isn't linked here.", "这里没有连接这家银行。");
+  return data as BankRow;
+}
+const tokenOf = async (row: BankRow) => {
+  const t = (await readBundle(row.secret_id))?.access_token ?? "";
+  if (!t) throw new HttpError("not_connected", "Link the bank again in Finances.", "请在财务中重新连接银行。");
+  return t;
+};
+const shown = (row: BankRow) => ({ id: row.id, institution: row.institution, accounts: row.accounts, status: row.status, linked_at: row.created_at });
+
+/** Owners: a token for Plaid's window. With link_id, the same bank signed in again (Plaid's update mode). */
+const bankLinkToken: Action = async (c) => {
+  const k = keys();
+  const row = c.body.link_id ? await bankRow(c.ws, c.body.link_id) : null;
+  try {
+    return ok({ link_token: await plaidLinkToken(k, c.user.id, c.body.lang === "zh" ? "zh" : "en", undefined, row ? await tokenOf(row) : undefined) });
+  } catch (e) { return await plaidFail(e); }
+};
+
+/** Owners: Plaid's one-time public token for the access token, kept in the vault, and the accounts as Placetta shows them. */
+const bankExchange: Action = async (c) => {
+  const k = keys();
+  const pt = text(c.body.public_token, "public_token", 10, 200);
+  let x;
+  try { x = await plaidExchange(k, pt); } catch (e) { return await plaidFail(e); }
+  const { data: old } = await admin.from("bank_links").select(BANK_COLUMNS).eq("workspace_id", c.ws).eq("item_id", x.item_id).maybeSingle();
+  const secret = await writeBundle({ access_token: x.access_token, refresh_token: null, expires_at: null, token_type: "plaid" }, `bank:plaid:${c.ws}:${x.item_id}`, (old as BankRow | null)?.secret_id ?? null);
+  const now = new Date().toISOString();
+  const { data, error } = await admin.from("bank_links").upsert({ workspace_id: c.ws, item_id: x.item_id, institution: x.institution, accounts: x.accounts, status: "linked", secret_id: secret, linked_by: c.user.id, updated_at: now }, { onConflict: "workspace_id,item_id" }).select(BANK_COLUMNS).single();
+  if (error || !data) { console.error("bank link save", error?.code ?? ""); throw new HttpError("upstream_error", "The bank linked but couldn't be saved. Try again."); }
+  const bank = x.institution ?? "a bank";
+  await audit({ ...you(c), action: { en: `Linked ${bank} (read only)`, zh: `已连接 ${bank}（只读）` }, object: { en: "Bank accounts", zh: "银行账户" } });
+  return ok({ link: shown(data as BankRow) });
+};
+
+/** Owners: every linked bank with its accounts and balances, fresh from Plaid when it answers, else as last seen. */
+const bankAccounts: Action = async (c) => {
+  const { data } = await admin.from("bank_links").select(BANK_COLUMNS).eq("workspace_id", c.ws).order("created_at");
+  const rows = (data ?? []) as BankRow[];
+  const k = plaidKeys();
+  const out = [];
+  for (const row of rows) {
+    // a bank marked for its sign-in is tried too: after Plaid's update mode it answers again and is linked once more
+    if (k) {
+      try {
+        const got = await plaidAccounts(k, await tokenOf(row));
+        await admin.from("bank_links").update({ accounts: got.accounts, institution: got.institution ?? row.institution, status: "linked", updated_at: new Date().toISOString() }).eq("id", row.id);
+        row.accounts = got.accounts; row.institution = got.institution ?? row.institution; row.status = "linked";
+      } catch (e) {
+        if (e instanceof PlaidError && e.relink) { await admin.from("bank_links").update({ status: "relink" }).eq("id", row.id); row.status = "relink"; }
+        else console.error("bank accounts", e instanceof PlaidError ? e.code : "error");
+      }
+    }
+    out.push(shown(row));
+  }
+  return ok({ available: plaidReady(), links: out });
+};
+
+/** Owners: the last 30 days (up to 90) of transactions across the linked banks, newest first. */
+const bankTransactions: Action = async (c) => {
+  const k = keys();
+  const days = c.body.days === undefined ? 30 : intParam(c.body.days, "days", 1, 90);
+  const { data } = await admin.from("bank_links").select(BANK_COLUMNS).eq("workspace_id", c.ws).eq("status", "linked");
+  const all = [];
+  let waiting = false;
+  for (const row of (data ?? []) as BankRow[]) {
+    try { all.push(...(await plaidTransactions(k, await tokenOf(row), days, new Date())).map((t) => ({ ...t, link: row.id }))); }
+    catch (e) {
+      if (e instanceof PlaidError && e.notReady) { waiting = true; continue; }
+      if (e instanceof PlaidError && e.relink) { await admin.from("bank_links").update({ status: "relink" }).eq("id", row.id); continue; }
+      return await plaidFail(e, row);
+    }
+  }
+  all.sort((a, b) => b.date.localeCompare(a.date));
+  return ok({ days, waiting, transactions: all.slice(0, 200) });
+};
+
+/** Owners: unlink a bank. Plaid forgets it, the vault drops the token, the row goes. */
+const bankUnlink: Action = async (c) => {
+  const row = await bankRow(c.ws, c.body.link_id);
+  const k = plaidKeys();
+  if (k) { try { await plaidRemove(k, await tokenOf(row)); } catch (e) { console.error("bank unlink", e instanceof PlaidError ? e.code : "error"); } }
+  await dropSecret(row.secret_id);
+  await admin.from("bank_links").delete().eq("id", row.id);
+  const bank = row.institution ?? "a bank";
+  await audit({ ...you(c), action: { en: `Unlinked ${bank}`, zh: `已断开 ${bank}` }, object: { en: "Bank accounts", zh: "银行账户" } });
+  return ok();
+};
+
 // ------------------------------------------------------------------ slack
 
 const slackPost: Action = async (c) => {
@@ -1636,6 +1740,8 @@ const available: Action = async () => {
     xero: oauth && has("XERO_CLIENT_ID", "XERO_CLIENT_SECRET"),
     // the business's own API key: nothing of Placetta's to register
     dropbox_sign: true,
+    // banks through Plaid (plaid.ts): Placetta's keys, nothing per business to register
+    plaid: plaidReady(),
     // QQ, 163, Yahoo, company mail...: the business's own authorization code, nothing of Placetta's to register
     mailbox: true,
   });
@@ -1913,6 +2019,11 @@ const ACTIONS: Record<string, Action> = {
   files_search: filesSearch,
   files_import: filesImport,
   books_income: booksIncome,
+  bank_link_token: bankLinkToken,
+  bank_exchange: bankExchange,
+  bank_accounts: bankAccounts,
+  bank_transactions: bankTransactions,
+  bank_unlink: bankUnlink,
   slack_post: slackPost,
   hook_connect: hookConnect,
   bot_setup: botSetup,
@@ -1940,7 +2051,7 @@ const ACTIONS: Record<string, Action> = {
 
 /** What only an owner can do: connect or disconnect an account, send mail or Slack posts as the business, and read
  *  sales and staff from Square or Toast. */
-const OWNER_ONLY = new Set<Action>([connect, disconnect, hookSchedule, mailSend, slackPost, hookConnect, botSetup, botConnect, toastSetup, toastConnect, posSales, posStaff, esignConnect, esignSend, mailboxConnect,
+const OWNER_ONLY = new Set<Action>([connect, disconnect, bankLinkToken, bankExchange, bankAccounts, bankTransactions, bankUnlink, hookSchedule, mailSend, slackPost, hookConnect, botSetup, botConnect, toastSetup, toastConnect, posSales, posStaff, esignConnect, esignSend, mailboxConnect,
   // and for an app's own MCP server: connecting, refreshing, switching tools, disconnecting, approving and declining
   ...MCP_OWNER_ACTIONS.map((a) => MCP_ACTIONS[a])]);
 

@@ -720,7 +720,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .fin-chips button:hover { box-shadow: 0 0 0 1px rgba(var(--e), .22); }
 .fin-chips button svg { width: 14px; height: 14px; color: var(--ink2); }
 .fin-chips .fin-edit { background: none; box-shadow: none; color: var(--ink2); }
-.fin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.fin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
 .fin-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 18px 20px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .07); }
 .fin-card > small { color: var(--ink3); font-size: 12.5px; }
 .fin-card p { margin: 0; color: var(--ink2); font-size: 13.5px; line-height: 1.5; }
@@ -853,3 +853,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
   .obr-consent { margin: 16px; }
 }
 .obr-tab { color: var(--blue-ink); text-decoration: underline; text-decoration-color: rgba(var(--e), .25); text-underline-offset: 3px; white-space: nowrap; }
+
+/* Cash in the bank (Finances, banks through Plaid): each bank's accounts with the last four, and the last 30 days */
+.fin-bank-l { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.fin-bank .fin-bank-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ink); font-size: 13px; }
+.fin-bank-h b { font-weight: 600; }
+.fin-bank .lnk.quiet { color: var(--ink3); }
+.fin-mask { margin-left: 8px; font-style: normal; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.fin-bank .fin-relink { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 10px; background: var(--sky-wash); color: var(--ink); }
+.fin-txns { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+.fin-txns li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fin-txns li span { display: flex; flex-direction: column; min-width: 0; color: var(--ink2); }
+.fin-txns li span em { font-style: normal; font-size: 12px; color: var(--ink3); }
+.fin-txns li b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fin-txns li b.pos { color: #2F7D4F; }
+:root[data-theme="dark"] .fin-txns li b.pos { color: #7FC496; }
+.fin-bank > .lnk, .fin-bank > .pill { align-self: flex-start; margin-top: 4px; }

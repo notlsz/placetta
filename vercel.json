@@ -215,7 +215,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://esquxzcfsylffuijvzec.supabase.co wss://esquxzcfsylffuijvzec.supabase.co; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com https://*.steel.dev https://*.browserbase.com https://placetta-filer.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://cdn.plaid.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://esquxzcfsylffuijvzec.supabase.co wss://esquxzcfsylffuijvzec.supabase.co https://production.plaid.com https://sandbox.plaid.com; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com https://cdn.plaid.com https://*.steel.dev https://*.browserbase.com https://placetta-filer.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         }
       ]
     },

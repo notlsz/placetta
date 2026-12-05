@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useApp } from "./ctx";
 import { B, type Bi } from "./model";
 import { I, Modal } from "./ui";
 import { money } from "./time";
-import type { IntegrationKind } from "./cloud/api";
+import * as api from "./cloud/api";
+import type { BankLink, BankTxn, IntegrationKind } from "./cloud/api";
+import { openPlaid } from "./plaidLink";
 
 /* Company finances (beta). The founder, 2026-12-05, with Claude's personal finances beside it: "add a beta feature
    company finances, copy claude's personal finances". Copied: its Beta landing (a short promise and one button, the
@@ -11,8 +13,9 @@ import type { IntegrationKind } from "./cloud/api";
    promises (read-only, the provider's own sign-in, unlink and it stops) with "How your data is used" one tap away, and
    then the questions themselves. Made for a business: the money is the books and the sales apps Placetta already
    connects (QuickBooks, Xero, Square, Toast, Shopify, Clover), read only, and what only Placetta knows sits beside it:
-   what each licence and permit costs, which renew soon, store by store. Bank accounts aren't linked yet: the screen says
-   so rather than offer a button that does nothing. Odelia answers from the connected apps with her tools (get_income,
+   what each licence and permit costs, which renew soon, store by store. Banks link through Plaid (its own window, the
+   bank's own sign-in; supabase/functions/integrations/plaid.ts): balances and the last 30 days of transactions, read
+   only, owners only. Until Placetta's Plaid keys are set the row says it turns on soon. Odelia answers from the connected apps with her tools (get_income,
    get_sales, read_records for an exported bank statement) and never moves money. */
 
 type Goal = { id: string; label: Bi; ask: Bi; Icon: () => React.ReactElement };
@@ -53,6 +56,59 @@ const APPS: { kind: IntegrationKind; name: string; what: Bi }[] = [
   { kind: "clover", name: "Clover", what: B("Sales", "销售") },
 ];
 
+/** The sample's bank: Plaid's own test bank, as an account would see it once linked. */
+const SAMPLE_BANKS: BankLink[] = [{ id: "sample-bank", institution: "First Platypus Bank", status: "linked", linked_at: "2026-11-02T00:00:00Z", accounts: [
+  { id: "s-chk", name: "Business Checking", mask: "0000", type: "depository", subtype: "checking", current: 24210.55, available: 23980.1, currency: "USD" },
+  { id: "s-sav", name: "Business Savings", mask: "1111", type: "depository", subtype: "savings", current: 61500, available: 61500, currency: "USD" },
+  { id: "s-cc", name: "Business Credit Card", mask: "3333", type: "credit", subtype: "credit card", current: 1842.37, available: 8157.63, currency: "USD" }] }];
+const sampleTxns = (): BankTxn[] => {
+  const d = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+  return [
+    { id: "t1", account: "s-chk", date: d(1), name: "Square payout", amount: -2310.4, currency: "USD", pending: true, category: "INCOME" },
+    { id: "t2", account: "s-chk", date: d(2), name: "Sysco", amount: 812.4, currency: "USD", pending: false, category: null },
+    { id: "t3", account: "s-cc", date: d(4), name: "PG&E", amount: 486.12, currency: "USD", pending: false, category: null },
+    { id: "t4", account: "s-chk", date: d(6), name: "Gusto payroll", amount: 9120, currency: "USD", pending: false, category: null },
+    { id: "t5", account: "s-chk", date: d(9), name: "City of San Jose", amount: 375, currency: "USD", pending: false, category: null },
+  ];
+};
+
+type Banks = { available: boolean; links: BankLink[]; txns: BankTxn[]; waiting: boolean; busy: boolean; link: (relinkId?: string) => Promise<void>; unlink: (id: string) => Promise<void>; owner: boolean; sample: boolean };
+/** The banks linked through Plaid. Owners only (the server refuses anyone else); the sample shows Plaid's test bank. */
+function useBanks(): Banks {
+  const { cloud, say, lang } = useApp();
+  const ws = cloud?.wsId ?? null, owner = !!cloud?.owner;
+  const [st, setSt] = useState<{ available: boolean; links: BankLink[]; txns: BankTxn[]; waiting: boolean }>({ available: false, links: [], txns: [], waiting: false });
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    if (!ws || !owner) return;
+    const a = await api.bankAccounts(ws).catch(() => null);
+    if (!a) return;
+    const t = a.available && a.links.some(l => l.status === "linked") ? await api.bankTransactions(ws).catch(() => null) : null;
+    setSt({ available: a.available, links: a.links, txns: t?.transactions ?? [], waiting: !!t?.waiting });
+  }, [ws, owner]);
+  useEffect(() => { void load(); }, [load]);
+  const fail = (e: unknown) => say(e instanceof Error && e.message ? e.message : lang === "zh" ? "银行没有连接成功，请重试。" : "The bank didn't link. Try again.");
+  const link = async (relinkId?: string) => {
+    if (!ws) return;
+    setBusy(true);
+    try {
+      const { link_token } = await api.bankLinkToken(ws, lang, relinkId);
+      const pt = await openPlaid(link_token);
+      if (pt === null) return;
+      // a new bank is exchanged for its access token; a bank signed in again keeps the one it has
+      if (!relinkId) { const r = await api.bankExchange(ws, pt); say(lang === "zh" ? `已连接 ${r.link.institution ?? "银行"}，只读。` : `${r.link.institution ?? "Your bank"} is linked, read only.`); }
+      await load();
+    } catch (e) { fail(e); } finally { setBusy(false); }
+  };
+  const unlink = async (id: string) => {
+    if (!ws) return;
+    setBusy(true);
+    try { await api.bankUnlink(ws, id); await load(); say(lang === "zh" ? "已断开，Odelia 不再读取这家银行。" : "Unlinked. Odelia no longer reads that bank."); } catch (e) { fail(e); } finally { setBusy(false); }
+  };
+  if (!cloud) return { available: false, links: SAMPLE_BANKS, txns: sampleTxns(), waiting: false, busy: false, link: async () => {}, unlink: async () => {}, owner: false, sample: true };
+  return { ...st, busy, link, unlink, owner, sample: false };
+}
+
 type Stage = "intro" | "goals" | "link" | "home";
 type Saved = { stage: Stage; goals: string[] };
 const keyOf = (ws: string) => `placetta-finances:${ws}`;
@@ -68,6 +124,7 @@ export function FinancesPage() {
   useEffect(() => { setS(read(id)); }, [id]);
   const save = (n: Saved) => { setS(n); write(id, n); };
   const linked = new Set((cloud?.integrations ?? []).filter(i => i.status === "connected").map(i => i.kind));
+  const banks = useBanks();
 
   if (s.stage === "intro") return <Intro onStart={() => save({ ...s, stage: "goals" })} />;
   if (s.stage === "goals") return (
@@ -101,16 +158,20 @@ export function FinancesPage() {
               : cloud ? <button type="button" className="pill quiet sm" onClick={() => void cloud.connect(a.kind)}>{zh ? "连接" : "Link"}</button>
               : <em className="fin-muted">{zh ? "账户中可用" : "In your account"}</em>}</li>
         ))}
-        <li className="fin-soon"><span><b>{zh ? "银行账户" : "Bank accounts"}</b><small>{zh ? "直接连接银行即将推出。在此之前，可以上传银行导出的对账单，Odelia 会读取。" : "Linking a bank directly is coming. Until then, upload a statement your bank exports and Odelia reads it."}</small></span><em className="fin-muted">{zh ? "即将推出" : "Coming soon"}</em></li>
+        <li><span><b>{zh ? "银行账户" : "Bank accounts"}</b><small>{zh ? "余额和交易，通过 Plaid 连接" : "Balances and transactions, through Plaid"}</small></span>
+          {banks.sample ? <em className="fin-muted">{zh ? "账户中可用" : "In your account"}</em>
+            : banks.links.length ? <em className="fin-on"><I.check />{zh ? "已连接" : "Linked"}</em>
+            : banks.owner && banks.available ? <button type="button" className="pill quiet sm" disabled={banks.busy} onClick={() => void banks.link()}>{zh ? "连接" : "Link"}</button>
+            : <em className="fin-muted">{banks.owner ? (zh ? "即将开放" : "Turns on soon") : zh ? "由所有者连接" : "Owners link banks"}</em>}</li>
       </ul>
       <div className="fin-next">
-        <button type="button" className="pill ink" onClick={() => save({ ...s, stage: "home" })}>{linked.size ? (zh ? "继续" : "Continue") : (zh ? "暂时跳过" : "Skip for now")}</button>
+        <button type="button" className="pill ink" onClick={() => save({ ...s, stage: "home" })}>{linked.size || (!banks.sample && banks.links.length) ? (zh ? "继续" : "Continue") : (zh ? "暂时跳过" : "Skip for now")}</button>
         <button type="button" className="lnk" onClick={() => setData(true)}>{zh ? "了解 Odelia 如何使用您的财务数据" : "How Odelia uses your financial data"}</button>
       </div>
       {data && <DataUse onClose={() => setData(false)} />}
     </div>
   );
-  return <Home goals={s.goals} linked={linked} onGoals={() => save({ ...s, stage: "goals" })} onData={() => setData(true)} data={data} closeData={() => setData(false)}
+  return <Home banks={banks} goals={s.goals} linked={linked} onGoals={() => save({ ...s, stage: "goals" })} onData={() => setData(true)} data={data} closeData={() => setData(false)}
     askIt={(q: string) => { ask(q); go("odelia"); }} />;
 }
 
@@ -138,7 +199,7 @@ function Intro({ onStart }: { onStart: () => void }) {
   );
 }
 
-function Home({ goals, linked, onGoals, onData, data, closeData, askIt }: { goals: string[]; linked: Set<string>; onGoals: () => void; onData: () => void; data: boolean; closeData: () => void; askIt: (q: string) => void }) {
+function Home({ banks, goals, linked, onGoals, onData, data, closeData, askIt }: { banks: Banks; goals: string[]; linked: Set<string>; onGoals: () => void; onData: () => void; data: boolean; closeData: () => void; askIt: (q: string) => void }) {
   const { b, lang, ws, cloud } = useApp();
   const zh = lang === "zh";
   const today = new Date().toISOString().slice(0, 10), soon = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
@@ -165,6 +226,7 @@ function Home({ goals, linked, onGoals, onData, data, closeData, askIt }: { goal
       <ul className="fin-chips">{asks.map(g => <li key={g.id}><button type="button" onClick={() => askIt(b(g.ask))}><g.Icon /><span>{b(g.label)}</span></button></li>)}
         <li><button type="button" className="fin-edit" onClick={onGoals}>{zh ? "更改目标" : "Change goals"}</button></li></ul>
       <div className="fin-grid">
+        <BankCard banks={banks} />
         <section className="fin-card">
           <small>{zh ? "执照与许可费用" : "Licence and permit fees"}</small>
           <b className="fin-big">{money(total)}</b>
@@ -208,8 +270,9 @@ function DataUse({ onClose }: { onClose: () => void }) {
         <h2>{zh ? "数据如何使用" : "How your data is used"}</h2>
         <p>{zh ? "您在每个应用自己的页面登录并授权快哉，快哉看不到您的密码。" : "You sign in to each app on its own page and allow Placetta there, so Placetta never sees your password."}</p>
         <p>{zh ? "连接后，Odelia 可以读取账簿中的收入、支出、账单和报表，以及销售应用中的销售额、结算和人工。快哉从不向这些应用写入任何内容，也不能动用资金或付款。" : "Once linked, Odelia can read your books' income, expenses, bills and reports, and your sales apps' sales, payouts and labor. Placetta never writes to these apps, and can't move money or pay anything."}</p>
+        <p>{zh ? "银行通过 Plaid 连接：您在 Plaid 的窗口里登录自己的银行，快哉看不到银行密码，也看不到完整的账号。Odelia 只读取账户名称、末四位、余额和最近的交易。" : "Banks link through Plaid: you sign in to your bank in Plaid's own window, and Placetta never sees the bank password or a whole account number. Odelia reads each account's name, last four digits, balances and recent transactions, nothing more."}</p>
         <p>{zh ? "这些数据只用于回答您的问题、规划执照和许可的费用，并保存在您的工作区中。" : "She uses it only to answer your requests and to plan what your licences and permits cost, and it stays in your workspace."}</p>
-        <p>{zh ? "随时在“设置 > 集成”中断开任一应用，Odelia 就不再读取它。" : "Unlink any app in Settings, Integrations, any time, and Odelia stops reading it."}</p>
+        <p>{zh ? "随时在“设置 > 集成”中断开任一应用，或在财务中断开银行，Odelia 就不再读取它。" : "Unlink any app in Settings, Integrations, or a bank here in Finances, any time, and Odelia stops reading it."}</p>
       </div>
     </Modal>
   );
@@ -225,5 +288,48 @@ function Art({ kind }: { kind: "goals" | "bank" }) {
     <svg viewBox="0 0 96 80" width="96" height="80" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="18" y="10" width="60" height="62" rx="6" /><path d="M30 26h36M30 38h36M30 50h20" /><path d="M58 52l6 6 12-14" />
     </svg>
+  );
+}
+
+/** Cash in the bank: each linked bank's accounts with the last four and balances, a bank that needs its sign-in again,
+ *  and the last 30 days of money in and out. Credit cards count as owed, not as cash. */
+function BankCard({ banks }: { banks: Banks }) {
+  const { lang } = useApp();
+  const zh = lang === "zh";
+  const [sure, setSure] = useState<string | null>(null);
+  const accts = banks.links.filter(l => l.status === "linked").flatMap(l => l.accounts);
+  const cash = accts.filter(a => a.type === "depository").reduce((n, a) => n + (a.current ?? 0), 0);
+  const owed = accts.filter(a => a.type === "credit" || a.type === "loan").reduce((n, a) => n + (a.current ?? 0), 0);
+  const when = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString(zh ? "zh-CN" : "en-US", { month: "short", day: "numeric" });
+  const linkBtn = banks.owner && banks.available
+    ? <button type="button" className={banks.links.length ? "lnk" : "pill quiet sm"} disabled={banks.busy} onClick={() => void banks.link()}>{banks.links.length ? (zh ? "再连接一家银行" : "Link another bank") : zh ? "连接银行" : "Link a bank"}</button>
+    : null;
+  return (
+    <section className="fin-card fin-bank">
+      <small>{zh ? "银行现金" : "Cash in the bank"}{banks.sample ? (zh ? "（示例）" : ", sample") : ""}</small>
+      {banks.links.length ? <>
+        <b className="fin-big">{money(cash)}</b>
+        <p>{owed > 0 ? (zh ? `信用卡欠款 ${money(owed)}` : `${money(owed)} owed on cards`) : zh ? "所有已连接的账户" : "Across your linked accounts"}</p>
+        {banks.links.map(l => (
+          <div key={l.id} className="fin-bank-l">
+            <p className="fin-bank-h"><b>{l.institution ?? (zh ? "银行" : "Bank")}</b>
+              {!banks.sample && banks.owner && (sure === l.id
+                ? <button type="button" className="lnk" disabled={banks.busy} onClick={() => { setSure(null); void banks.unlink(l.id); }}>{zh ? "确认断开" : "Unlink it"}</button>
+                : <button type="button" className="lnk quiet" onClick={() => setSure(l.id)}>{zh ? "断开" : "Unlink"}</button>)}</p>
+            {l.status === "relink"
+              ? <p className="fin-relink"><span>{zh ? "银行需要您重新登录。" : "The bank needs you to sign in again."}</span>{banks.owner && <button type="button" className="lnk" disabled={banks.busy} onClick={() => void banks.link(l.id)}>{zh ? "重新连接" : "Reconnect"}</button>}</p>
+              : <ul className="fin-top">{l.accounts.map(a => <li key={a.id}><span>{a.name}{a.mask && <em className="fin-mask">{"\u2022\u2022" + a.mask}</em>}</span><b>{a.current === null ? "" : money(a.current, a.currency ?? "USD")}</b></li>)}</ul>}
+          </div>
+        ))}
+        {banks.txns.length > 0 && <><small className="fin-sub">{zh ? "最近 30 天" : "Last 30 days"}</small>
+          <ul className="fin-txns">{banks.txns.slice(0, 6).map(t => <li key={t.id + (t.link ?? "")}><span>{t.name}<em>{when(t.date)}{t.pending ? (zh ? "，处理中" : ", pending") : ""}</em></span>
+            <b className={t.amount < 0 ? "pos" : undefined}>{t.amount < 0 ? "+" : "\u2212"}{money(Math.abs(t.amount), t.currency ?? "USD")}</b></li>)}</ul></>}
+        {banks.waiting && <p className="quiet">{zh ? "银行仍在发送交易记录，几分钟后再看。" : "The bank is still sending its transactions. Check back in a few minutes."}</p>}
+        {linkBtn}
+      </> : <>
+        <p>{zh ? "连接银行，Odelia 就能看到您的现金，以及每笔进出。只读，通过 Plaid。" : "Link your bank and see your cash and what comes in and goes out. Read only, through Plaid."}</p>
+        {linkBtn ?? <p className="quiet">{banks.owner ? (zh ? "银行连接即将开放。" : "Bank linking turns on soon.") : zh ? "由工作区所有者连接银行。" : "The workspace owner links banks."}</p>}
+      </>}
+    </section>
   );
 }
