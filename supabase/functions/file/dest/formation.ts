@@ -75,6 +75,14 @@ export const FORMATION_DEST: Record<string, Dest> = {
 };
 
 export const FORMATION_SIBLINGS: Record<string, string> = {
+  // ND: "Register your nonprofit corporation or nonprofit LLC by going to the FirstStop Portal" (the nonprofit page), and
+  // the partnership and corporation pages' registrations, on the same FirstStop portal as the LLC
+  "nd-np-form": "nd-llc-form",
+  "nd-lp-form": "nd-llc-form",
+  "nd-llp-form": "nd-llc-form",
+  "nd-pc-form": "nd-llc-form",
+  // AZ: the Corporation Commission files nonprofit articles as it does the others (its corporations fee schedule)
+  "az-np-form": "az-llc",
   // MI: the fee schedule marks each "Yes" under SUBMIT ONLINE (forms 502, 401, 701, 501), the same MiBusiness portal
   "mi-np-form": "mi-llc-form",
   "mi-lp-form": "mi-llc-form",

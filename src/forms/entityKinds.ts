@@ -22,6 +22,11 @@ type T = readonly [string, string];
 type Row = readonly [string, MoreKind, number, readonly [string, string], T?];
 
 export const KIND_ROWS: Row[] = [
+  ["ND", "np", 40, ["https://www.sos.nd.gov/business/nonprofit-services/register-nonprofit/north-dakota-nonprofit", "NDCC ch. 10-33 ) and are issued a Certificate of Incorporation. Fee Registration - $40"]],
+  ["ND", "lp", 110, ["https://www.sos.nd.gov/business/business-services/business-structures/partnership", "NDCC ch. 45-10.2 pertains to LPs. Fees Registration (domestic and foreign) - $110"]],
+  ["ND", "llp", 35, ["https://www.sos.nd.gov/business/business-services/business-structures/partnership", "NDCC ch. 45-22 pertains to LLPs. Fees Registration (domestic) Up to 2 partners (each partner is a person or entity) - $35"], ["$35 for up to two partners, plus $3 for each additional partner", "最多两位合伙人 35 美元，每增加一位合伙人加 3 美元"]],
+  ["ND", "pc", 100, ["https://sos.nd.gov/business/business-services/business-structures/corporation", "NDCC ch. 10-31 pertains to professional corporations. Fees Registration (domestic) - $100"]],
+  ["AZ", "np", 40, ["https://www.azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-corporations6def4cc74b1a47129d16c2b1c3851bda.pdf", "Articles of Incorporation $40.00 $75.00 Nonprofit"], ["$75 with expedited processing", "加急处理为 75 美元"]],
   ["MI", "np", 20, ["https://www.michigan.gov/-/media/Project/Websites/lara/cscl/Folder6/Filing_Fees.pdf?rev=db2522dff4d445a581c925e6f840d3f8", "502 Articles of Incorporation- Non-Profit Filing Fee………………………………………………….$10.00 Franchise Fee……………………………………………..$10.00 Total Fees……….…………………………………….$20.00"]],
   ["MI", "lp", 10, ["https://www.michigan.gov/-/media/Project/Websites/lara/cscl/Folder6/Filing_Fees.pdf?rev=db2522dff4d445a581c925e6f840d3f8", "401 Certificate of Limited Partnership $10 Yes"]],
   ["MI", "pllc", 50, ["https://www.michigan.gov/-/media/Project/Websites/lara/cscl/Folder6/Filing_Fees.pdf?rev=db2522dff4d445a581c925e6f840d3f8", "Articles of Organization – Professional Service 701 $50 Yes"]],
