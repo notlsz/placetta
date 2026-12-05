@@ -1309,7 +1309,7 @@ const bankTransactions: Action = async (c) => {
     }
   }
   all.sort((a, b) => b.date.localeCompare(a.date));
-  return ok({ days, waiting, transactions: all.slice(0, 200) });
+  return ok({ days, waiting, transactions: all.slice(0, 600) });
 };
 
 /** Owners: unlink a bank. Plaid forgets it, the vault drops the token, the row goes. */

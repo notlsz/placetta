@@ -116,7 +116,7 @@ html:not([lang^="zh"]) :is(.sd-head h1, .m-h h2, .sh-h h2) { font-family: var(--
 /* One left edge. Find licenses and Headquarters join the one column, so the title never jumps sideways between
    pages; Headquarters' table scrolls inside its own frame, as By store already does. */
 @media (min-width: 860px) {
-  .page.find, .page.hq { max-width: 900px; margin-left: auto; margin-right: auto; padding-left: 40px; padding-right: 40px; }
+  .page.find, .page.hq, .page.fin { max-width: 900px; margin-left: auto; margin-right: auto; padding-left: 40px; padding-right: 40px; }
 }
 
 /* Between a phone and a desktop (641 to 859) Licenses stacked its title over its button but still centred them, and
@@ -720,7 +720,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .fin-chips button:hover { box-shadow: 0 0 0 1px rgba(var(--e), .22); }
 .fin-chips button svg { width: 14px; height: 14px; color: var(--ink2); }
 .fin-chips .fin-edit { background: none; box-shadow: none; color: var(--ink2); }
-.fin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.fin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
 .fin-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 18px 20px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .07); }
 .fin-card > small { color: var(--ink3); font-size: 12.5px; }
 .fin-card p { margin: 0; color: var(--ink2); font-size: 13.5px; line-height: 1.5; }
@@ -868,4 +868,26 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .fin-txns li b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fin-txns li b.pos { color: #2F7D4F; }
 :root[data-theme="dark"] .fin-txns li b.pos { color: #7FC496; }
-.fin-bank > .lnk, .fin-bank > .pill { align-self: flex-start; margin-top: 4px; }
+.fin-bank > .lnk, .fin-bank > .pill, .fin-bank-a > .lnk, .fin-bank-a > .pill { align-self: flex-start; margin-top: 4px; }
+/* the bank leads, full width: balances on the left, the last 30 days on the right; one column on a phone */
+.fin-bank:not(.fin-bank-empty) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; margin-bottom: 14px; }
+.fin-bank-empty { margin-bottom: 14px; }
+.fin-bank-a, .fin-bank-b { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fin-bank-a > small, .fin-bank-b > small:first-child { color: var(--ink3); font-size: 12.5px; }
+.fin-flow { display: flex; gap: 28px; }
+.fin-card .fin-flow span { display: flex; align-items: baseline; gap: 6px; color: var(--ink3); font-size: 13px; }
+.fin-flow b { font: 400 24px/1.15 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
+.fin-went { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 13px; }
+.fin-went li { display: grid; grid-template-columns: minmax(0, 11.5em) minmax(0, 1fr) 5.5em; align-items: center; gap: 12px; }
+.fin-went li b { text-align: right; }
+.fin-went li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); }
+.fin-went li > i { display: block; height: 6px; border-radius: 3px; background: rgba(var(--e), .07); overflow: hidden; }
+.fin-went li > i > i { display: block; height: 100%; border-radius: 3px; background: var(--blue); }
+.fin-went li b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 980px) { .fin-bank:not(.fin-bank-empty) { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
+/* the map's numbers start a new section after Where you stand, not the line under its last row */
+.sd + .wm, .sd ~ .wm { margin-top: 36px; }
+/* more columns to the right: the frame's edge fades instead of cutting a heading off mid-word */
+.rv-scroll.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), rgba(0, 0, 0, .15)); mask-image: linear-gradient(to right, #000 calc(100% - 56px), rgba(0, 0, 0, .15)); }
+/* on a phone Change goals wraps onto its own line: its words start at the chips' left edge, not inside a padded box */
+@media (max-width: 640px) { .fin-chips .fin-edit { padding-left: 0; } }

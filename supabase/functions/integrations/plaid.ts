@@ -103,7 +103,7 @@ export type Txn = { id: string; account: string; date: string; name: string; amo
 export async function transactions(k: Keys, access_token: string, days: number, now: Date, f?: Fetch): Promise<Txn[]> {
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   const start = new Date(now.getTime() - days * 86_400_000);
-  const r = await plaid<{ transactions: Record<string, unknown>[] }>(k, "/transactions/get", { access_token, start_date: iso(start), end_date: iso(now), options: { count: 100, offset: 0 } }, f);
+  const r = await plaid<{ transactions: Record<string, unknown>[] }>(k, "/transactions/get", { access_token, start_date: iso(start), end_date: iso(now), options: { count: 300, offset: 0 } }, f);
   return (r.transactions ?? []).map((t) => ({
     id: String(t.transaction_id ?? ""), account: String(t.account_id ?? ""), date: String(t.date ?? ""),
     name: String(t.merchant_name ?? t.name ?? "").slice(0, 120), amount: typeof t.amount === "number" ? t.amount : 0,

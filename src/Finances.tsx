@@ -27,19 +27,19 @@ const GOALS: Goal[] = [
   { id: "recurring", label: B("Find recurring charges to trim", "找出可以削减的固定支出"), Icon: I.renew,
     ask: B("Find the charges that repeat every month in our books, with what each costs a year, and which look worth cutting.", "找出账簿中每月重复的支出，列出各自一年的费用，以及哪些值得削减。") },
   { id: "bills", label: B("Stay ahead of bills and tax dates", "提前掌握账单和税务日期"), Icon: I.deadlines,
-    ask: B("What do we owe in the next 60 days: bills in our books, tax filings and licence renewals, with dates and amounts?", "未来 60 天我们要付什么：账簿中的账单、税务申报和执照续期，附日期和金额。") },
+    ask: B("What do we owe in the next 60 days: bills in our books, tax filings and license renewals, with dates and amounts?", "未来 60 天我们要付什么：账簿中的账单、税务申报和执照续期，附日期和金额。") },
   { id: "budget", label: B("Set up and track a budget", "制定并跟踪预算"), Icon: I.scale,
     ask: B("Suggest a monthly budget for each store from our last three months, and show where we are against it.", "根据过去三个月，为每家门店建议月度预算，并显示目前的执行情况。") },
   { id: "opening", label: B("Plan the cost of a new store", "规划新店成本"), Icon: I.store,
-    ask: B("What will opening our next store cost us in licences, permits and fees, and when is each one paid?", "开下一家店在执照、许可和各项费用上要花多少，每笔什么时候付？") },
+    ask: B("What will opening our next store cost us in licenses, permits and fees, and when is each one paid?", "开下一家店在执照、许可和各项费用上要花多少，每笔什么时候付？") },
   { id: "cushion", label: B("Keep a cash cushion", "保留现金缓冲"), Icon: I.shield,
     ask: B("How many months of expenses could we cover from what we take in now, and what cushion should we keep?", "按目前的收入，我们能覆盖几个月的支出？应该保留多少缓冲？") },
   { id: "uneven", label: B("Plan around uneven sales", "应对销售波动"), Icon: I.fast,
     ask: B("Which weeks and months are our slow ones, from our sales apps, and what should we plan for them?", "根据销售应用，哪些周和月份是淡季？应该如何提前准备？") },
   { id: "tax", label: B("Get ready for tax time", "为报税做准备"), Icon: I.docs,
     ask: B("Get us ready for tax time: what our books show for the year, the sales tax we collected, and what's still missing.", "帮我们准备报税：账簿显示的全年情况、代收的销售税，以及还缺什么。") },
-  { id: "licenses", label: B("Know what licences cost us", "掌握执照成本"), Icon: I.apps,
-    ask: B("What have our licences and permits cost so far, store by store, and what will renewals cost this year?", "到目前为止，我们的执照和许可按门店分别花了多少？今年续期要花多少？") },
+  { id: "licenses", label: B("Know what licenses cost us", "掌握执照成本"), Icon: I.apps,
+    ask: B("What have our licenses and permits cost so far, store by store, and what will renewals cost this year?", "到目前为止，我们的执照和许可按门店分别花了多少？今年续期要花多少？") },
   { id: "payroll", label: B("Watch payroll and staff costs", "关注工资和人力成本"), Icon: I.user,
     ask: B("How are our staff costs moving against sales, store by store?", "按门店看，我们的人力成本相对销售额如何变化？") },
   { id: "margin", label: B("Understand each store's margin", "了解每家门店的利润"), Icon: I.flag,
@@ -61,15 +61,20 @@ const SAMPLE_BANKS: BankLink[] = [{ id: "sample-bank", institution: "First Platy
   { id: "s-chk", name: "Business Checking", mask: "0000", type: "depository", subtype: "checking", current: 24210.55, available: 23980.1, currency: "USD" },
   { id: "s-sav", name: "Business Savings", mask: "1111", type: "depository", subtype: "savings", current: 61500, available: 61500, currency: "USD" },
   { id: "s-cc", name: "Business Credit Card", mask: "3333", type: "credit", subtype: "credit card", current: 1842.37, available: 8157.63, currency: "USD" }] }];
+/** The sample's last 90 days: card sales paid out by Square, weekly supplies, rent, utilities, payroll every two weeks
+ *  and one city fee, the way a tea shop's checking account reads. */
 const sampleTxns = (): BankTxn[] => {
   const d = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
-  return [
-    { id: "t1", account: "s-chk", date: d(1), name: "Square payout", amount: -2310.4, currency: "USD", pending: true, category: "INCOME" },
-    { id: "t2", account: "s-chk", date: d(2), name: "Sysco", amount: 812.4, currency: "USD", pending: false, category: null },
-    { id: "t3", account: "s-cc", date: d(4), name: "PG&E", amount: 486.12, currency: "USD", pending: false, category: null },
-    { id: "t4", account: "s-chk", date: d(6), name: "Gusto payroll", amount: 9120, currency: "USD", pending: false, category: null },
-    { id: "t5", account: "s-chk", date: d(9), name: "City of San Jose", amount: 375, currency: "USD", pending: false, category: null },
-  ];
+  const t = (id: string, n: number, name: string, amount: number, category: string | null, account = "s-chk", pending = false): BankTxn => ({ id, account, date: d(n), name, amount, currency: "USD", pending, category });
+  const out: BankTxn[] = [t("sq0", 1, "Square payout", -2310.4, "INCOME", "s-chk", true)];
+  for (let n = 4, i = 1; n <= 88; n += 3, i++) out.push(t(`sq${i}`, n, "Square payout", -(1650 + ((i * 397) % 900)), "INCOME"));
+  for (let n = 2, i = 0; n <= 88; n += 7, i++) out.push(t(`sy${i}`, n, "Sysco", 640 + ((i * 131) % 260), "GENERAL_MERCHANDISE"));
+  for (let n = 6, i = 0; n <= 88; n += 14, i++) out.push(t(`gu${i}`, n, "Gusto payroll", 9120, "TRANSFER_OUT"));
+  for (const [i, n] of [3, 33, 63].entries()) out.push(t(`rent${i}`, n, "North First Properties", 6200, "RENT_AND_UTILITIES"));
+  for (const [i, n] of [4, 34, 64].entries()) out.push(t(`pge${i}`, n, "PG&E", 486.12 - i * 22, "RENT_AND_UTILITIES", "s-cc"));
+  for (const [i, n] of [12, 42, 72].entries()) out.push(t(`cc${i}`, n, "Comcast Business", 129.99, "RENT_AND_UTILITIES", "s-cc"));
+  out.push(t("sj", 9, "City of San Jose", 375, "GOVERNMENT_AND_NON_PROFIT"));
+  return out.sort((a, b) => b.date.localeCompare(a.date));
 };
 
 type Banks = { available: boolean; links: BankLink[]; txns: BankTxn[]; waiting: boolean; busy: boolean; link: (relinkId?: string) => Promise<void>; unlink: (id: string) => Promise<void>; owner: boolean; sample: boolean };
@@ -83,7 +88,7 @@ function useBanks(): Banks {
     if (!ws || !owner) return;
     const a = await api.bankAccounts(ws).catch(() => null);
     if (!a) return;
-    const t = a.available && a.links.some(l => l.status === "linked") ? await api.bankTransactions(ws).catch(() => null) : null;
+    const t = a.available && a.links.some(l => l.status === "linked") ? await api.bankTransactions(ws, 90).catch(() => null) : null;
     setSt({ available: a.available, links: a.links, txns: t?.transactions ?? [], waiting: !!t?.waiting });
   }, [ws, owner]);
   useEffect(() => { void load(); }, [load]);
@@ -181,7 +186,7 @@ function Intro({ onStart }: { onStart: () => void }) {
   return (
     <div className="page fin fin-intro">
       <div className="fin-float" aria-hidden="true">
-        <div className="fin-c fin-c1"><small>{zh ? "执照与许可" : "Licences and permits"}</small><b>$1,284</b><em className="up">{zh ? "今年" : "This year"}</em></div>
+        <div className="fin-c fin-c1"><small>{zh ? "执照与许可" : "Licenses and permits"}</small><b>$1,284</b><em className="up">{zh ? "今年" : "This year"}</em></div>
         <div className="fin-c fin-c2"><b className="pos">+$18,940</b><span className="bar in"><i style={{ width: "86%" }} /></span><small>{zh ? "收入" : "Money in"}</small><span className="bar out"><i style={{ width: "62%" }} /></span><small>{zh ? "支出" : "Money out"}</small></div>
         <div className="fin-c fin-c3"><small>{zh ? "即将到期" : "Coming up"}</small><p><em>JAN<b>20</b></em><span>{zh ? "销售税申报" : "Sales tax return"}</span><b>$2,140</b></p><p><em>MAR<b>1</b></em><span>{zh ? "卫生许可续期" : "Health permit renewal"}</span><b>$750</b></p></div>
         <div className="fin-c fin-c4"><small>{zh ? "每月固定支出" : "Every month"}</small><p><span>{zh ? "收银系统" : "Point of sale"}</span><b>$69</b></p><p><span>{zh ? "保险" : "Insurance"}</span><b>$212</b></p><p><span>{zh ? "排班软件" : "Scheduling"}</span><b>$40</b></p></div>
@@ -191,7 +196,7 @@ function Intro({ onStart }: { onStart: () => void }) {
       <div className="fin-hero">
         <span className="fin-beta">Beta</span>
         <h1>{zh ? "和 Odelia 一起读懂公司的钱" : "Understand your company's money with Odelia"}</h1>
-        <p>{zh ? "连接账簿和销售应用，问 Odelia 现金、支出、税务，以及执照和许可的花费。" : "Link your books and sales apps, then ask Odelia about cash, spending, taxes and what your licences cost."}</p>
+        <p>{zh ? "连接账簿和销售应用，问 Odelia 现金、支出、税务，以及执照和许可的花费。" : "Link your books and sales apps, then ask Odelia about cash, spending, taxes and what your licenses cost."}</p>
         <button type="button" className="pill ink" onClick={onStart}>{zh ? "开始" : "Get started"}</button>
         <small className="fin-note">{zh ? "以上卡片为示意。" : "The cards around this are illustrations."}</small>
       </div>
@@ -225,10 +230,10 @@ function Home({ banks, goals, linked, onGoals, onData, data, closeData, askIt }:
       <p className="fin-ask-h">{zh ? "问 Odelia" : "Ask Odelia"}</p>
       <ul className="fin-chips">{asks.map(g => <li key={g.id}><button type="button" onClick={() => askIt(b(g.ask))}><g.Icon /><span>{b(g.label)}</span></button></li>)}
         <li><button type="button" className="fin-edit" onClick={onGoals}>{zh ? "更改目标" : "Change goals"}</button></li></ul>
+      <BankCard banks={banks} />
       <div className="fin-grid">
-        <BankCard banks={banks} />
         <section className="fin-card">
-          <small>{zh ? "执照与许可费用" : "Licence and permit fees"}</small>
+          <small>{zh ? "执照与许可费用" : "License and permit fees"}</small>
           <b className="fin-big">{money(total)}</b>
           <p>{zh ? `${apps.length} 项申请的已知费用` : `Known fees across ${apps.length} ${apps.length === 1 ? "filing" : "filings"}`}</p>
           {/* the largest, so the number reads as what it's made of */}
@@ -271,7 +276,7 @@ function DataUse({ onClose }: { onClose: () => void }) {
         <p>{zh ? "您在每个应用自己的页面登录并授权快哉，快哉看不到您的密码。" : "You sign in to each app on its own page and allow Placetta there, so Placetta never sees your password."}</p>
         <p>{zh ? "连接后，Odelia 可以读取账簿中的收入、支出、账单和报表，以及销售应用中的销售额、结算和人工。快哉从不向这些应用写入任何内容，也不能动用资金或付款。" : "Once linked, Odelia can read your books' income, expenses, bills and reports, and your sales apps' sales, payouts and labor. Placetta never writes to these apps, and can't move money or pay anything."}</p>
         <p>{zh ? "银行通过 Plaid 连接：您在 Plaid 的窗口里登录自己的银行，快哉看不到银行密码，也看不到完整的账号。Odelia 只读取账户名称、末四位、余额和最近的交易。" : "Banks link through Plaid: you sign in to your bank in Plaid's own window, and Placetta never sees the bank password or a whole account number. Odelia reads each account's name, last four digits, balances and recent transactions, nothing more."}</p>
-        <p>{zh ? "这些数据只用于回答您的问题、规划执照和许可的费用，并保存在您的工作区中。" : "She uses it only to answer your requests and to plan what your licences and permits cost, and it stays in your workspace."}</p>
+        <p>{zh ? "这些数据只用于回答您的问题、规划执照和许可的费用，并保存在您的工作区中。" : "She uses it only to answer your requests and to plan what your licenses and permits cost, and it stays in your workspace."}</p>
         <p>{zh ? "随时在“设置 > 集成”中断开任一应用，或在财务中断开银行，Odelia 就不再读取它。" : "Unlink any app in Settings, Integrations, or a bank here in Finances, any time, and Odelia stops reading it."}</p>
       </div>
     </Modal>
@@ -291,23 +296,71 @@ function Art({ kind }: { kind: "goals" | "bank" }) {
   );
 }
 
+/** Spending by Plaid's category, money out only, largest first: "where it went". */
+export function whereItWent(txns: BankTxn[]): { cat: string; total: number }[] {
+  const by = new Map<string, number>();
+  for (const t of txns) if (t.amount > 0 && !t.pending) by.set(t.category ?? "OTHER", (by.get(t.category ?? "OTHER") ?? 0) + t.amount);
+  return [...by].map(([cat, total]) => ({ cat, total })).sort((a, b) => b.total - a.total);
+}
+
+/** Charges that repeat: the same payee, money out, on two or more days at least three weeks apart. */
+export function recurring(txns: BankTxn[]): { name: string; amount: number; times: number; last: string }[] {
+  const by = new Map<string, BankTxn[]>();
+  for (const t of txns) if (t.amount > 0 && t.name) { const k = t.name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); by.set(k, [...(by.get(k) ?? []), t]); }
+  const out = [];
+  for (const list of by.values()) {
+    const days = [...new Set(list.map(t => t.date))].sort();
+    if (days.length < 2) continue;
+    const span = (Date.parse(days.at(-1)!) - Date.parse(days[0])) / 864e5;
+    if (span < 21) continue;
+    const latest = list.reduce((a, b) => (a.date >= b.date ? a : b));
+    out.push({ name: latest.name, amount: latest.amount, times: days.length, last: latest.date });
+  }
+  return out.sort((a, b) => b.amount - a.amount);
+}
+
+/** Plaid's categories, in words. */
+const CAT: Record<string, Bi> = {
+  FOOD_AND_DRINK: { en: "Food and drink", zh: "餐饮" }, GENERAL_MERCHANDISE: { en: "Supplies", zh: "物资" }, RENT_AND_UTILITIES: { en: "Rent and utilities", zh: "房租和水电" },
+  TRANSFER_OUT: { en: "Payroll and transfers", zh: "工资和转账" }, LOAN_PAYMENTS: { en: "Loan payments", zh: "还款" }, GENERAL_SERVICES: { en: "Services", zh: "服务" },
+  GOVERNMENT_AND_NON_PROFIT: { en: "Government and fees", zh: "政府和规费" }, TRANSPORTATION: { en: "Transport", zh: "交通" }, BANK_FEES: { en: "Bank fees", zh: "银行手续费" },
+  ENTERTAINMENT: { en: "Entertainment", zh: "娱乐" }, TRAVEL: { en: "Travel", zh: "差旅" }, HOME_IMPROVEMENT: { en: "Repairs and fit-out", zh: "维修和装修" },
+  MEDICAL: { en: "Medical", zh: "医疗" }, PERSONAL_CARE: { en: "Personal care", zh: "个人护理" }, OTHER: { en: "Other", zh: "其他" },
+};
+
 /** Cash in the bank: each linked bank's accounts with the last four and balances, a bank that needs its sign-in again,
- *  and the last 30 days of money in and out. Credit cards count as owed, not as cash. */
+ *  the last 30 days in and out, where the money went and what repeats. Credit cards count as owed, not as cash. */
 function BankCard({ banks }: { banks: Banks }) {
-  const { lang } = useApp();
+  const { lang, b } = useApp();
   const zh = lang === "zh";
   const [sure, setSure] = useState<string | null>(null);
   const accts = banks.links.filter(l => l.status === "linked").flatMap(l => l.accounts);
   const cash = accts.filter(a => a.type === "depository").reduce((n, a) => n + (a.current ?? 0), 0);
   const owed = accts.filter(a => a.type === "credit" || a.type === "loan").reduce((n, a) => n + (a.current ?? 0), 0);
+  // the last 30 days for money in and out, where it went and the latest; repeats are read over all 90
+  const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  const recent = banks.txns.filter(t => t.date >= since);
+  const settled = recent.filter(t => !t.pending);
+  const moneyIn = settled.filter(t => t.amount < 0).reduce((n, t) => n - t.amount, 0);
+  const moneyOut = settled.filter(t => t.amount > 0).reduce((n, t) => n + t.amount, 0);
+  const went = whereItWent(recent).slice(0, 4);
+  const top = went[0]?.total ?? 0;
+  const repeats = recurring(banks.txns).slice(0, 3);
   const when = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString(zh ? "zh-CN" : "en-US", { month: "short", day: "numeric" });
   const linkBtn = banks.owner && banks.available
     ? <button type="button" className={banks.links.length ? "lnk" : "pill quiet sm"} disabled={banks.busy} onClick={() => void banks.link()}>{banks.links.length ? (zh ? "再连接一家银行" : "Link another bank") : zh ? "连接银行" : "Link a bank"}</button>
     : null;
+  if (!banks.links.length) return (
+    <section className="fin-card fin-bank fin-bank-empty">
+      <small>{zh ? "银行现金" : "Cash in the bank"}</small>
+      <p>{zh ? "连接银行，就能看到现金、每笔进出、钱花在哪里以及重复扣款。只读，通过 Plaid。" : "Link your bank to see your cash, what comes in and goes out, where it goes and what repeats. Read only, through Plaid."}</p>
+      {linkBtn ?? <p className="quiet">{banks.owner ? (zh ? "银行连接即将开放。" : "Bank linking turns on soon.") : zh ? "由工作区所有者连接银行。" : "The workspace owner links banks."}</p>}
+    </section>
+  );
   return (
     <section className="fin-card fin-bank">
-      <small>{zh ? "银行现金" : "Cash in the bank"}{banks.sample ? (zh ? "（示例）" : ", sample") : ""}</small>
-      {banks.links.length ? <>
+      <div className="fin-bank-a">
+        <small>{zh ? "银行现金" : "Cash in the bank"}{banks.sample ? (zh ? "（示例）" : ", sample") : ""}</small>
         <b className="fin-big">{money(cash)}</b>
         <p>{owed > 0 ? (zh ? `信用卡欠款 ${money(owed)}` : `${money(owed)} owed on cards`) : zh ? "所有已连接的账户" : "Across your linked accounts"}</p>
         {banks.links.map(l => (
@@ -321,15 +374,22 @@ function BankCard({ banks }: { banks: Banks }) {
               : <ul className="fin-top">{l.accounts.map(a => <li key={a.id}><span>{a.name}{a.mask && <em className="fin-mask">{"\u2022\u2022" + a.mask}</em>}</span><b>{a.current === null ? "" : money(a.current, a.currency ?? "USD")}</b></li>)}</ul>}
           </div>
         ))}
-        {banks.txns.length > 0 && <><small className="fin-sub">{zh ? "最近 30 天" : "Last 30 days"}</small>
-          <ul className="fin-txns">{banks.txns.slice(0, 6).map(t => <li key={t.id + (t.link ?? "")}><span>{t.name}<em>{when(t.date)}{t.pending ? (zh ? "，处理中" : ", pending") : ""}</em></span>
+        {recent.length > 0 && <><small className="fin-sub">{zh ? "最近的交易" : "Latest"}</small>
+          <ul className="fin-txns">{recent.slice(0, 5).map(t => <li key={t.id + (t.link ?? "")}><span>{t.name}<em>{when(t.date)}{t.pending ? (zh ? "，处理中" : ", pending") : ""}</em></span>
             <b className={t.amount < 0 ? "pos" : undefined}>{t.amount < 0 ? "+" : "\u2212"}{money(Math.abs(t.amount), t.currency ?? "USD")}</b></li>)}</ul></>}
-        {banks.waiting && <p className="quiet">{zh ? "银行仍在发送交易记录，几分钟后再看。" : "The bank is still sending its transactions. Check back in a few minutes."}</p>}
         {linkBtn}
-      </> : <>
-        <p>{zh ? "连接银行，Odelia 就能看到您的现金，以及每笔进出。只读，通过 Plaid。" : "Link your bank and see your cash and what comes in and goes out. Read only, through Plaid."}</p>
-        {linkBtn ?? <p className="quiet">{banks.owner ? (zh ? "银行连接即将开放。" : "Bank linking turns on soon.") : zh ? "由工作区所有者连接银行。" : "The workspace owner links banks."}</p>}
-      </>}
+      </div>
+      <div className="fin-bank-b">
+        <small>{zh ? "最近 30 天" : "Last 30 days"}</small>
+        {recent.length > 0 ? <>
+          <p className="fin-flow"><span><b>{money(Math.round(moneyIn))}</b>{zh ? "进账" : "in"}</span><span><b>{money(Math.round(moneyOut))}</b>{zh ? "出账" : "out"}</span></p>
+          {went.length > 0 && <ul className="fin-went" aria-label={zh ? "钱花在哪里" : "Where it went"}>{went.map(w => (
+            <li key={w.cat}><span>{b(CAT[w.cat] ?? CAT.OTHER)}</span><i aria-hidden="true"><i style={{ width: `${Math.max(4, Math.round((100 * w.total) / top))}%` }} /></i><b>{money(Math.round(w.total))}</b></li>
+          ))}</ul>}
+          {repeats.length > 0 && <><small className="fin-sub">{zh ? "重复扣款" : "Repeats"}</small>
+            <ul className="fin-txns">{repeats.map(r => <li key={r.name}><span>{r.name}<em>{zh ? `${r.times} 次，最近 ${when(r.last)}` : `${r.times} times, last ${when(r.last)}`}</em></span><b>{"\u2212" + money(r.amount)}</b></li>)}</ul></>}
+        </> : <p className="quiet">{banks.waiting ? (zh ? "银行仍在发送交易记录，几分钟后再看。" : "The bank is still sending its transactions. Check back in a few minutes.") : zh ? "这段时间没有交易。" : "No transactions in this time."}</p>}
+      </div>
     </section>
   );
 }

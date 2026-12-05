@@ -51,6 +51,7 @@
     "test:crash": "node scripts/crash-smoke.mjs",
     "test:keyframes": "node scripts/keyframes-test.mjs",
     "test:lint": "oxlint src",
+    "test:finances": "vite build --ssr scripts/finances-test.ts --outDir .finances-test --emptyOutDir --logLevel error && node .finances-test/finances-test.js; s=$?; rm -rf .finances-test; exit $s",
     "test:fill": "node scripts/placetta-fill-test.mjs",
     "test:touch": "node scripts/touch-test.mjs",
     "test:abroad": "node scripts/abroad-walk.mjs",
