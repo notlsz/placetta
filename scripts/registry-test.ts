@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { AUDIT_MISSING, ENTITY_MISSING, FORMS, formsFor, placesOf } from "../src/forms/registry";
 import { KIND_FACTS } from "../src/forms/kinds";
 import { CITIES, COUNTRIES, STATES, EU_MEMBERS } from "../src/forms/world";
+import { allCountries } from "../src/geo/allCountries";
 import { COUNTIES } from "../src/forms/usplace";
 import { STATES as US_STATES } from "../src/plan/line";
 import { US_GAPS } from "../src/forms/us-gaps";
@@ -34,7 +35,9 @@ for (const c of ["NYC", "LA", "HOU", "LACU", "CLK", "LVC", "SNHD", "LV"]) US_COD
 for (const [c] of US_STATES) US_CODES.add(c);
 US_CODES.add("LOU");   // Louisiana, whose postal code is the City of Los Angeles's code here (placesOf)
 const ABROAD = new Set<string>(["EU", ...EU_MEMBERS, ...COUNTRIES.filter(c => c.code !== "US").map(c => c.code),
-  ...CITIES.filter(c => c.country !== "US").flatMap(c => [c.code, ...(c.state ? [c.state] : [])])]);
+  ...CITIES.filter(c => c.country !== "US").flatMap(c => [c.code, ...(c.state ? [c.state] : [])]),
+  // every country in the world list (src/geo/allCountries.ts): a visa is filed under the country that issues it
+  ...allCountries().map(c => c.code).filter(c => c !== "US")]);
 
 const ids = new Map<string, number>();
 const same = new Map<string, string>();

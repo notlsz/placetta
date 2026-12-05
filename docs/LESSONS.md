@@ -2539,6 +2539,19 @@ main whether CI passed or not, so a red type check is a site that stops updating
 - `npm run test:ci-local` runs CI's non-test steps first (`tsc -b`, `filing-coverage --check`, `build-lines --check`,
   plain words) and the guides-dates check after the guides build, so a push it passes isn't red at these.
 
+## 2026-12-05: the registry's own test failed 114 times for a day, because CI never ran it
+
+**What happened.** The visa portals (src/forms/visaPortals.ts) added forms filed under countries the registry test's
+list of places didn't hold (Cambodia, Sri Lanka, Tanzania and 19 more), and 33 of them had neither a proof nor a reason
+for having none. `npm run test:registry` said so, 114 times, but nothing ran it: it wasn't a CI step.
+
+**Why.** A suite that only runs by hand runs when someone remembers; a new kind of form is exactly when nobody does.
+
+**Rules.**
+- `npm run test:registry` is a CI step. Its places are every country in src/geo/allCountries.ts, not only the planning
+  list.
+- Every form gets a proof read from its government's own page, or a VERIFY_BLOCKED line saying what stopped the read.
+
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 
 **What happened.** A walk of the public sample and the signed-in workspace (26 issues, Placetta QA, 2026-12-03 and 04)

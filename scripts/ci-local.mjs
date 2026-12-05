@@ -52,13 +52,15 @@ const run = t => new Promise(res => {
 
 // what CI builds before the tests that read it: the site's scripts and the guides (built, never committed; CLAUDE.md)
 if (tests.some(t => ["test:seo", "test:leak"].includes(t))) {
+  const { readFileSync } = await import("node:fs");
+  const datesBefore = readFileSync("scripts/guides-dates.json", "utf8");
   for (const step of ["beam", "site:check", "guides:build"]) {
     const code = await new Promise(res => spawn("npm", ["run", "-s", step], { stdio: "ignore" }).on("close", res));
     if (code !== 0) { console.log(`FAIL ${step}, which the site's tests need`); process.exit(1); }
   }
   // CI's "Generated site files": a guide page that changed has its date recorded (npm run guides, then commit it)
-  const dated = await new Promise(res => spawn("git", ["diff", "--quiet", "scripts/guides-dates.json"], { stdio: "ignore" }).on("close", res));
-  if (dated !== 0) { console.log("FAIL scripts/guides-dates.json changed: run npm run guides and commit it"); process.exit(1); }
+  // (compared with the file as it was before the build, so an uncommitted `npm run guides` passes and a missing one fails)
+  if (readFileSync("scripts/guides-dates.json", "utf8") !== datesBefore) { console.log("FAIL scripts/guides-dates.json changed in the build: run npm run guides and commit it"); process.exit(1); }
 }
 
 const failed = [];
