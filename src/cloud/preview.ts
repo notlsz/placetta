@@ -72,6 +72,12 @@ const isOwner = (ws: string, c: { sub: string; aal: string }) => roleIn(ws, c.su
 const isAdmin = (ws: string, c: { sub: string; aal: string }) => (roleIn(ws, c.sub) === "owner" || roleIn(ws, c.sub) === "admin") && mfaOk(c);
 const ROLE_WORD: Record<string, string> = { owner: "Owner", admin: "Admin", member: "Member", viewer: "Viewer" };
 const canSee = (ws: unknown, c: { sub: string; aal: string }) => isMember(String(ws), c) || isStaff(c);
+/** Early access in the preview: on only when this browser says so; then open to members, invitees, staff, a redeemed
+ *  code or someone let in, as public.may_start. */
+const earlyOn = () => { try { return localStorage.getItem("placetta-preview-early-access") === "1"; } catch { return false; } };
+const earlyOpen = (uid: string) => !earlyOn() || t("workspace_members").some(m => m.user_id === uid) || t("access_grants").some(g => g.user_id === uid)
+  || t("waitlist").some(w => w.user_id === uid && !!w.let_in_at) || !!staffEmail(uid)
+  || t("workspace_invites").some(i => String(i.email).toLowerCase() === userOf(uid)?.email.toLowerCase() && !i.accepted_at && !i.revoked_at);
 
 function audit(ws: string, uid: string | null, actor: string, en: string, zh: string, object: { en: string; zh: string }) {
   const rows = t("audit_log");
@@ -212,8 +218,22 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
       }
       save(); return json(n);
     }
+    // early access (migration 20261205030000): on in the preview when localStorage "placetta-preview-early-access" is
+    // "1", so the screen can be seen and walked; the preview's one code is PREVIEW-CODE
+    case "access_status": return json({ open: earlyOpen(c.sub), waitlisted: t("waitlist").some(w => w.user_id === c.sub && !w.let_in_at) });
+    case "redeem_access_code": {
+      const code = String(body.p_code ?? "").replace(/\s+/g, "").toUpperCase();
+      if (code !== "PREVIEW-CODE") return json({ ok: false, reason: "invalid" });
+      if (!t("access_grants").some(g => g.user_id === c.sub)) t("access_grants").push({ user_id: c.sub, code, at: now() });
+      save(); return json({ ok: true });
+    }
+    case "join_waitlist": {
+      if (!t("waitlist").some(w => w.user_id === c.sub)) t("waitlist").push({ user_id: c.sub, email: userOf(c.sub).email, note: String(body.p_note ?? "").slice(0, 500) || null, lang: body.p_lang === "zh" ? "zh" : "en", at: now(), let_in_at: null });
+      save(); return json({ ok: true, ahead: t("waitlist").filter(w => !w.let_in_at && w.user_id !== c.sub).length });
+    }
     case "create_workspace": {
       if (!body.p_authorized) return pgErr("Authorize Placetta to prepare and submit the filings you approve first.");
+      if (!earlyOpen(c.sub)) return pgErr("Placetta is in early access: redeem an access code or join the waitlist first.");
       const id = uuid(), name = String(body.p_name).slice(0, 120);
       t("workspaces").push({ id, name, state: body.p_state ?? {}, authorized_at: now(), created_at: now() });
       t("workspace_members").push({ workspace_id: id, user_id: c.sub, role: "owner", created_at: now() });
@@ -260,6 +280,18 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
     }
     case "filing_queue_v2": {
       if (!isStaff(c)) return pgErr("Placetta team only.");
+      // a team account with no customer filings yet sees one white-glove example, to work it end to end (preview only)
+      if (!t("filings").length && !db.tables.__exampleFiling) {
+        db.tables.__exampleFiling = [{}];
+        const ws = t("workspaces")[0];
+        const Bx = (en: string, zh: string) => ({ en, zh });
+        t("filings").push({ id: uuid(), workspace_id: ws?.id ?? null, app_id: "preview-example", title: Bx("Ohio Articles of Organization (preview example)", "俄亥俄州有限责任公司组织章程（预览示例）"), agency: Bx("Ohio Secretary of State", "俄亥俄州州务卿"), portal_url: null, fee_estimate: 99,
+          payload: { official: "oh-sos-llc", source: { label: "ohiosos.gov", url: "https://www.ohiosos.gov/businesses/" }, checklist: [], attachments: [], does: [],
+            fields: [{ label: Bx("Business name", "企业名称"), value: "Jade Garden LLC" }, { label: Bx("Principal office address", "主要办公地址"), value: "100 Main St" }, { label: Bx("City", "城市"), value: "Columbus" }, { label: Bx("State", "州"), value: "Ohio" }, { label: Bx("ZIP code", "邮编"), value: "43215" }, { label: Bx("Email", "电子邮件"), value: "owner@jadegarden.example" }] },
+          status: "requested", approved_at: now(), approved_by: null, assigned_to: null, requirements_checked: false, confirmation_number: null, fee_paid: null, receipt_path: null, note: null, payment_url: null, customer_paid_at: null, submitted_at: null, decided_at: null, updated_at: now(),
+          channel: "team", agent_state: "handoff", agent_log: [{ at: now(), en: "A Placetta specialist files this one for you by hand.", zh: "这一份由快哉专员为您人工提交。", kind: "white_glove" }] });
+        save();
+      }
       const order = ["requested", "in_progress", "needs_info", "submitted"];
       return json(t("filings").map((f): Row => ({ ...f, business: t("workspaces").find(w => w.id === f.workspace_id)?.name ?? "", approver_email: userOf(String(f.approved_by))?.email ?? null, assignee_email: f.assigned_to ? userOf(String(f.assigned_to))?.email ?? null : null }))
         .sort((a, b) => ((order.indexOf(String(a.status)) + 5) % 9) - ((order.indexOf(String(b.status)) + 5) % 9)));

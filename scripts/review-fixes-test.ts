@@ -192,14 +192,15 @@ export function reviewFixTests(ok: Ok, eq: Eq) {
   }
   eq(planSplit([app("gb-incorporate"), app("gb-vat"), app("gb-paye")]), { sends: 0, staff: 0, yours: 3, unsure: 0 }, "the plan card counts all three as the person's");
 
-  console.log("\n# White glove: the queue shows when a specialist starts, and marks it late");
+  console.log("\n# White glove: the queue shows when a specialist starts, marked from 40 minutes before");
   {
     const t = { kind: "handoff", detail: { white_glove: true, due_at: "2026-12-07T23:00:00Z" } };
     eq(taskKind(t), "white_glove", "a white-glove handoff is its own kind in the queue");
     eq(taskKind({ kind: "handoff", detail: null }), "handoff", "any other handoff is a handoff");
-    const before = startsBy(t, Date.parse("2026-12-07T12:00:00Z"))!, after = startsBy(t, Date.parse("2026-12-08T00:00:00Z"))!;
-    ok(!before.late && before.text.en === "start by Mon 6:00 PM ET" && before.text.zh.includes("前开始"), "before it's due: when to start, New York time", before);
-    ok(after.late && /^late since Mon 6:00 PM ET$/.test(after.text.en) && after.text.zh.endsWith("已逾期"), "after: late, in both languages", after);
+    const early = startsBy(t, Date.parse("2026-12-07T12:00:00Z"))!, soon = startsBy(t, Date.parse("2026-12-07T22:30:00Z"))!, due = startsBy(t, Date.parse("2026-12-08T00:00:00Z"))!;
+    ok(!early.soon && early.text.en === "start by Mon 6:00 PM ET" && early.text.zh.includes("前开始"), "hours before: when to start, New York time", early);
+    ok(soon.soon && soon.text.en === "start by Mon 6:00 PM ET", "30 minutes before: marked", soon);
+    ok(due.soon && due.text.en === "start now" && due.text.zh === "立即开始" && !/late/i.test(due.text.en), "at the time: start now, never a count of lateness", due);
     eq(startsBy({ detail: { white_glove: true } }), null, "no due time, no claim of one");
     eq(startsBy({ detail: { due_at: "2026-12-07T23:00:00Z" } }), null, "only a white-glove task shows it");
   }

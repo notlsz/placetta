@@ -871,7 +871,9 @@ export const formById = (id: string) => FORMS.find(f => f.id === id);
 
 /** What kind of business it is, from what it sells. */
 export function segmentOf(text: string): Segment {
-  const t = simp(text.toLowerCase());
+  // read with accents off: until Dec 5 a "Café", a "Pâtisserie" or a "Taquería" was a retail shop with no food steps,
+  // in Seattle as in Paris (the jurisdiction sweep's café, scripts/jurisdiction-sweep.ts)
+  const t = simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
   if (/warehouse|3pl|fulfil|logistic|freight|仓|物流|货代/.test(t)) return "warehouse";
   // furniture before food: a "coffee table", a "bar stool", a "kitchen cabinet" or "teak" isn't a food business. A
   // showroom or store is retail; a brand that only imports is a seller; a furniture warehouse took the warehouse path above
@@ -881,7 +883,7 @@ export function segmentOf(text: string): Segment {
   // store (Placetta QA, Dec 3: they got the food steps while a pizzeria, a taqueria and a sushi bar got none). The
   // cases live in scripts/prevention-test.ts (business-food).
   const notFood = /steam\s*clean|\bbar\s*exam|kitchen\s*(ware|supply|supplies|remodel|cabinet)/.test(t);
-  if (!notFood && /tea|coffee|restaurant|food|kitchen|bakery|hot ?pot|malatang|noodle|dessert|ice cream|bubble|cafe|\bbar\b|\bpub\b|tavern|brewery|pizz|ramen|sushi|taqueria|\btacos?\b|kebab|bistro|\bdiner\b|\bdeli\b|\bgrill\b|bbq|barbecue|catering|caterer|eatery|gelato|donut|bagel|dim sum|奶茶|茶|咖啡|餐|火锅|麻辣烫|面|甜品|烘焙|食|酒吧/.test(t)) return "restaurant";
+  if (!notFood && /tea|coffee|restaurant|food|kitchen|bakery|hot ?pot|malatang|noodle|dessert|ice cream|bubble|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|boba|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|caterer|\bgrill\b|dim sum|奶茶|茶|咖啡|餐|火锅|麻辣烫|面|甜品|烘焙|食|酒吧/.test(t)) return "restaurant";
   // a factory is an industrial site, not a store: the stormwater, air and hazardous materials filings sit on that path
   // (src/forms/sectors.ts). A food maker took the restaurant path above, a furniture maker the furniture one
   if (/\bfactory\b|\bmanufactur(er|ers|ing)\b|\bproduction facility\b|工厂|制造|生产基地/.test(t)) return "warehouse";

@@ -52,6 +52,7 @@ import { inspectionWork, PREP } from "./inspections.ts";
 import { runStatusChecks, type StatusFiling, type StatusIO, type StatusRun, type WsState } from "./status_checks.ts";
 import { initiative, movePrompt, sendHeldAsks, specialistWake, type ChaseRow, type HeldAsk, type InitIO } from "./initiative.ts";
 import { holdMinutes } from "../file/logic.ts";
+import { rungMail, rungOf, type WhiteGloveTask } from "./white_glove.ts";
 import { carryDaily, carryOutbox, type Start } from "./carry.ts";
 import { feedsFor, lawWatch } from "./law_watch.ts";
 import type { Alert, WsLite } from "../../../src/lawWatch.ts";
@@ -992,6 +993,29 @@ Deno.serve(async (req) => {
     }
   }
 
+  // White glove on time (white_glove.ts): a handoff nobody has started is reminded to the team 40 minutes before the
+  // time the customer was given, and told to everyone at that time; each rung once, marked on the task.
+  let whiteGloveSent = 0;
+  if (MAIL_ON && FROM) {
+    const { data: open } = await admin.from("team_tasks").select("id, title, detail, filing_id, workspace_id").eq("kind", "handoff").is("done_at", null).limit(500);
+    const glove = ((open ?? []) as (WhiteGloveTask & { filing_id: string | null; workspace_id: string | null })[]).filter((t) => t.detail?.white_glove && t.filing_id);
+    if (glove.length) {
+      const { data: fs } = await admin.from("filings").select("id, status, assigned_to").in("id", glove.map((t) => t.filing_id!));
+      const started = new Set(((fs ?? []) as { id: string; status: string; assigned_to: string | null }[]).filter((f) => f.status !== "requested" || f.assigned_to).map((f) => f.id));
+      const { data: staff } = await admin.from("staff_emails").select("email");
+      const to = (staff ?? []).map((x) => x.email as string).filter(Boolean);
+      for (const t of glove) {
+        const r = rungOf(t, started.has(t.filing_id!), Date.now());
+        if (!r || !to.length) continue;
+        const m = rungMail(r, t.title, names.get(t.workspace_id ?? "") ?? "", t.detail!.due_at!, APP);
+        if (await sendMail(to, m.subject, m.text, `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif"><p>${esc(m.text).replace(/\n\n/g, "</p><p>")}</p></div>`)) {
+          whiteGloveSent++;
+          await admin.from("team_tasks").update({ detail: { ...t.detail, [r === "remind" ? "reminded_at" : "escalated_at"]: new Date().toISOString() } }).eq("id", t.id);
+        }
+      }
+    }
+  }
+
   // Mondays: the one-page report for each headquarters email, once a week (a row in hq_reports is the claim).
   let hqSent = 0;
   if (MAIL_ON && FROM && started.getUTCDay() === 1) {
@@ -1256,7 +1280,7 @@ Deno.serve(async (req) => {
   }
 
   await admin.from("app_settings").update({ monitor_last_run: started.toISOString() }).eq("id", true);
-  return json(200, { ok: true, mention_notices: mentions, self_filing: sweep ? { requeued: sweep.requeued, refreshed: sweep.refreshed, worker_wake: sweep.wake ?? null, fell_back: sweep.fell_back ?? 0 } : null, workspaces: byWs.size, created: created.length, emailed, team_alerts: team, hq_reports: hqSent, renewal_notices: renewalNotices, email: !!(MAIL_ON && FROM), weekly_checks: watches, phone_notices: phoned, team_chats: chats, odelia_jobs: jobs, settled, resumed, chases_sent: initiativeSent, agency_asks: answered, status_checks: status, carry: carried, ai_alerts: aiAlerts, ai_throttled: throttled, business_rules: ruled, billing_ok: billingOk, law_watch: law });
+  return json(200, { ok: true, mention_notices: mentions, self_filing: sweep ? { requeued: sweep.requeued, refreshed: sweep.refreshed, worker_wake: sweep.wake ?? null, fell_back: sweep.fell_back ?? 0 } : null, workspaces: byWs.size, created: created.length, emailed, team_alerts: team, white_glove: whiteGloveSent, hq_reports: hqSent, renewal_notices: renewalNotices, email: !!(MAIL_ON && FROM), weekly_checks: watches, phone_notices: phoned, team_chats: chats, odelia_jobs: jobs, settled, resumed, chases_sent: initiativeSent, agency_asks: answered, status_checks: status, carry: carried, ai_alerts: aiAlerts, ai_throttled: throttled, business_rules: ruled, billing_ok: billingOk, law_watch: law });
 });
 
 

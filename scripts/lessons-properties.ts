@@ -507,6 +507,17 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         return true; });
       // two sessions answered the same request the same afternoon, each with its own list of every country. One list
       // now takes in the other (src/geo/allCountries.ts reads src/visas/countries.ts), and they are held to agree.
+      // Dec 5, "Turn every bug we've ever fixed into a property test": 62 lessons had no row saying what holds them. Every
+      // lesson has its row now or is on the backlog, and the backlog only shrinks (scripts/eval/lessons-backlog.json).
+      {
+        const words = (s: string) => new Set(s.replace(/^\d{4}-\d{2}(-\d{2})?( \([a-z ]+\))?:\s*/, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(w => w.length > 2));
+        const heads = readFileSync("docs/LESSONS.md", "utf8").split("\n").filter(l => l.startsWith("## ")).map(l => l.slice(3).trim());
+        const rows = readFileSync("docs/LESSONS-TESTS.md", "utf8").split("\n").filter(l => l.startsWith("| ") && !l.startsWith("| Lesson")).map(l => l.split("|")[1].trim());
+        const backlog = new Set<string>((JSON.parse(readFileSync("scripts/eval/lessons-backlog.json", "utf8")) as { missing: string[] }).missing);
+        const covered = (h: string) => { const a = words(h); return rows.some(r => { const b = words(r); let n = 0; for (const w of a) if (b.has(w)) n++; return n / Math.max(1, Math.min(a.size, b.size)) >= 0.6; }); };
+        forEvery("lessons: every lesson has its row in LESSONS-TESTS.md, or is on the backlog, which only shrinks", heads, h =>
+          covered(h) ? (!backlog.has(h) || `${h}: has its row now; take it off scripts/eval/lessons-backlog.json`) : backlog.has(h) || `${h}: no row in docs/LESSONS-TESTS.md`);
+      }
       // Dec 5, the jurisdiction sweep's first run: a city's name matched before the country named after it, so "San José,
       // Costa Rica" was planned as California, "Valencia, Venezuela" as Spain, and a Canadian province's name or code was
       // read as England or a US state. The country named at the end wins; a region places a text in its country.

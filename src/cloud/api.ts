@@ -226,6 +226,34 @@ export async function rememberLang(lang: "en" | "zh") {
  *  20261204150000_paid_only), and when its notice ends if it's inside one. The database and the server enforce it
  *  either way, so the app never locks anyone out on a doubt: before that migration runs, or when the check fails,
  *  it answers paid. The preview answers it too (src/cloud/preview.ts: /app/?paywall shows the paywall). */
+/** Early access (migration 20261205030000_early_access): may this person start a workspace, and are they on the
+ *  waitlist. Open when the database can't say: it holds the line itself (public.create_workspace). */
+export async function accessStatus(): Promise<{ open: boolean; waitlisted: boolean }> {
+  try {
+    const { data, error } = await supabase().rpc("access_status");
+    if (error) return { open: true, waitlisted: false };
+    const d = data as { open?: unknown; waitlisted?: unknown } | null;
+    return { open: d?.open !== false, waitlisted: d?.waitlisted === true };
+  } catch { return { open: true, waitlisted: false }; }
+}
+/** An access code: ok, or why not ("invalid": wrong, used up or expired; "too_many": ten wrong in an hour). */
+export async function redeemAccessCode(code: string): Promise<{ ok: boolean; reason?: "invalid" | "too_many" }> {
+  try {
+    const { data, error } = await supabase().rpc("redeem_access_code", { p_code: code.slice(0, 40) });
+    if (error) return { ok: false, reason: "invalid" };
+    const d = data as { ok?: unknown; reason?: unknown } | null;
+    return d?.ok === true ? { ok: true } : { ok: false, reason: d?.reason === "too_many" ? "too_many" : "invalid" };
+  } catch { return { ok: false, reason: "invalid" }; }
+}
+/** The waitlist, with an optional line about what they're opening; how many are ahead of them. */
+export async function joinWaitlist(note: string, lang: string): Promise<{ ok: boolean; ahead: number }> {
+  try {
+    const { data, error } = await supabase().rpc("join_waitlist", { p_note: note.slice(0, 300), p_lang: lang === "zh" ? "zh" : "en" });
+    if (error) return { ok: false, ahead: 0 };
+    const d = data as { ok?: unknown; ahead?: unknown } | null;
+    return { ok: d?.ok === true, ahead: typeof d?.ahead === "number" ? d.ahead : 0 };
+  } catch { return { ok: false, ahead: 0 }; }
+}
 export async function paywallStatus(ws: string): Promise<{ paid: boolean; grace_until: string | null }> {
   try {
     const { data, error } = await supabase().rpc("paywall_status", { ws });

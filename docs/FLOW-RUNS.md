@@ -13,9 +13,26 @@ Two things run every night:
    the renewal date (`npm run test:agent`); every lesson's property; Home as people see it; and, since 2026-12-03, the registry's own rules and the plans' accuracy
    against the gold cases (`npm run test:registry`, `npm run test:accuracy`: both had gone red unseen, outside CI). A failure opens the issue
    "Nightly flow walk failing"; a pass closes it.
-2. **The fixing task** (a scheduled Claude task on this repository, nightly): it pulls main, runs the same walk and the
-   proof re-read, fixes what stopped, adds the lesson and its test, and pushes only when every suite passes. It writes
-   what it did under "Log" below, newest first.
+2. **The fixing task** (a scheduled Claude task on this repository, every 4 hours since 2026-12-05): it pulls main,
+   reads the watch's and the walk's issues first, runs the same walk and the proof re-read, fixes what stopped, adds the
+   lesson and its test, and pushes only when every suite passes. When nothing is open and today's run already widened
+   the walk, it stops after the check and changes nothing. It writes what it did under "Log" below, newest first.
+3. **The jurisdiction watch** (`.github/workflows/jurisdiction-watch.yml`, every hour at :29, since 2026-12-05): every
+   place the forms library can read, times ten kinds of business, through the one resolver every Find licenses surface
+   lists (`npm run test:jurisdictions`, `scripts/jurisdiction-sweep.ts`): the country each place names, no foreign
+   rows, no step listed twice, honest counts, one currency, local permits said truly, the sector's own licence; the
+   thirty release questions (`scripts/eval/release-set.json`); one resolver for every surface; and coverage never
+   below the last recorded run (`scripts/eval/jurisdiction-baseline.json`). Plans are made for today's date, so a quote
+   aging past its 90 days shows here first. A failure opens "Jurisdiction watch failing" with every failing line; a pass
+   closes it. The fixing task reads that issue first.
+
+## Around the clock (the founder, 2026-12-05)
+
+"build a autonomous system that surfaces underlying issues with odelia's autonomous systems for different
+jurisdictions and licenses and fix them before the user ever uses it. it should be doing this completely automated
+24/7". Finding is hourly and free (the watch, in GitHub Actions); fixing is the task above, every 4 hours, within the
+limits below. A fix that needs the founder (a change to the Terms, a public claim, a production setting) waits for him
+under "Waiting on the founder".
 
 ## What the fixing task may and may not do
 
@@ -27,6 +44,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 "Waiting on the founder", once, with the one step it needs.
 
 ## Open work the walk shows (2026-12-03)
+
+- `npm run test:e2e`: 5 checks of "f. filing" fail on main since the white-glove change (803951e6f): a filing with no
+  route Odelia may use now goes to a Placetta specialist, while the checks still expect it to go back to the business
+  with a packet. Decide which the product means (the white-glove commit says the specialist), then make the checks say
+  it. Not in CI, so nothing else catches it.
+- Pennsylvania (2026-12-05): the Department of Agriculture's page names the counties whose own health department
+  licenses food places instead (Allegheny, Bucks, Chester, Delaware, Erie, Montgomery, Philadelphia). Their main
+  towns are mapped (src/forms/usplace.ts) and the plan names "<County> health department" for them; read each
+  county's own page and add its food permit form with its sentence, one county per run.
 
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
   Known to renew and missing: City of San Gabriel business license, the county food facility health permit, the fire
@@ -84,6 +110,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and confirm the Form 205 and Form 503 screens still match the worker's steps.
 
 ## Log
+
+- 2026-12-05 (founder: the QA report of 25 licences, "build a autonomous system ... 24/7", "Find all implicit
+  invariants", "Turn every bug we've ever fixed into a property test"): Find licenses lists the forms library's rows on
+  every surface (src/plan/find.ts) with money services licences (FinCEN, NYDFS, a named regulator elsewhere). The new
+  jurisdiction sweep found and this fixed: San José, Costa Rica read as California, Valencia, Venezuela as Spain, London,
+  Ontario as England; Nebraska's and Delaware's sales tax permit and unemployment account listed twice; Iowa's food
+  licence missed ("plant" contains "plan"); no food licence for a restaurant in Bangkok or London, Ontario and no
+  alcohol licence for a bar abroad; Pittsburgh and five Pennsylvania counties given the state's food licence; plan
+  review sent to city health departments that don't exist; Macau said to lack local permits; the sample answering
+  梳理澳門奶茶店需要的全部执照 for San Jose. The watch runs hourly; this task now every 4 hours. Work has an overview of
+  tasks by where they stand. test:e2e: the 5 white-glove failures above are on main as well, unchanged by this.
 
 - 2026-12-04, later (founder, on the sign-up screens: "score all these out of 10 / Make it look 9.5 exceptional like
   anthropic and openai ours look shit now"): scored again side by side with Claude's pricing page (the first scores,
@@ -385,3 +422,11 @@ Open:
   business day, New York time); the owner's message names it, and the queue's Team tasks show "White glove, start by …"
   or "late since …" (walked in staff-ops at 1280, 768 and 375, English and Chinese). The built-in browser read of the 14
   blocked states' pages was refused as unauthorized access, so they stay white glove rather than routed.
+- 2026-12-05, night (founder: "dont make it day late make everything on time ... give staff a system that can fill out
+  every form"): white glove now starts within the business hour (10am the next business morning after hours), with a
+  reminder 40 minutes before and an all-team email at the time if nobody started; the queue says "start by …" or "start
+  now", never a count of lateness. Placetta Fill: a per-filing bookmark or console script that fills any agency page in
+  the specialist's own browser (tested in Chromium on a page built eight ways: label, wrapping label, placeholder, table,
+  select, radio group, date, a framework's field and a frame; passport and agreement fields untouched; submit never
+  pressed; expires after 12 hours). Walked in staff-ops at 1280, 768 and 375 in both languages.
+
