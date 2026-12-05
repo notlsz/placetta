@@ -53,13 +53,23 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 - 2026-12-03: trademark (37 CFR 2.11: a business domiciled abroad must have a US-licensed attorney; USD 350 a class online) and company formation (SBA: with a state; Delaware needs a registered agent) added to the licence library. Other states' forms, fees and times are not verified.
 - 2026-11-23: weekly growth run (growth/2026-11-23). Five answers: Manhattan commercial rent tax
   (https://nyc.gov/site/finance/business/business-commercial-rent-tax-crt.page), Los Angeles County restaurant health
-  permit (http://publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm), California restaurant liquor license
-  timing (from ca-abc and la-alcohol-cup as the library holds them), Houston Certificate of Occupancy
+  permit (http://publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm), the City of Los Angeles
+  conditional use permit to serve alcohol (from la-alcohol-cup and ca-abc as the library holds them; replaced the
+  California liquor license timing answer on 2026-12-05, which the 11-09 run's answer already covers with both ABC figures), Houston Certificate of Occupancy
   (https://www.houstonpermittingcenter.org/hpwcode1106), Houston business sign permit
   (https://www.houstonpermittingcenter.org/hpwcode1112). Cities: Davis, CA (BINGXUE's first US store, a Shandong tea
   brand) and Cincinnati (Zaxby's first Ohio restaurant, Liberty Township), both `guide: false`.
   Learned: abc.ca.gov and calrecycle.ca.gov refuse automated reads (Cloudflare and WP Engine), so facts there can only
   come from the library's last check; an SB 54 small producer answer waits for a person to open CalRecycle's page.
+- 2026-11-09: weekly growth run (growth/2026-11-09, PR #33). Four US answers: TTB alcohol dealer registration for
+  restaurants (https://www.ttb.gov/index.php/nrc/retail-beverage-alcohol-dealers), Prop 65's 10-employee line with
+  part-timers counted (https://www.p65warnings.ca.gov/businesses/frequently-asked-questions-businesses), New York workers'
+  comp from the first employee (https://www.wcb.ny.gov/content/main/Employers/ask-advocate-business.jsp), and when an NYC
+  store needs an amended Certificate of Occupancy (DOB's CO guide). Cities: Kansas City, MO (Two Hands Hospitality, Flower
+  Child; Missouri names only, since Kansas City, KS is its own city) and Indianapolis (Birdcall's five-unit deal, Hawaiian
+  Bros), both `guide: false`. Learned: California ABC's own pages disagree on the wait (FAQ 55 to 65 days; application
+  page 45 to 50, about 90 for an original). The founder chose to quote both (2026-12-05): the ca-abc entry and the
+  answer how-long-does-a-california-liquor-license-take give each figure with its page.
 - 2026-11-16: weekly growth run (growth/2026-11-16). Five answers: NY LLC publication, out-of-state LLC doing business in
   California (FTB 2025 thresholds $757,070 sales, $75,707 property or payroll: https://www.ftb.ca.gov/file/business/doing-business-in-california.html),
   Houston Food Dealer permit, Texas TWC registration, NYC business sign permit (Local Law 15 of 2026 relief). Cities: Pittsburgh

@@ -9,7 +9,7 @@
    Traditional Chinese), so nothing is typed twice, plus the everyday names CLDR doesn't use ("Ivory Coast",
    "Czech Republic", "DR Congo"). Currency codes are ISO 4217. */
 
-import { WORLD_COUNTRIES } from "../visas/countries";
+import { WORLD_COUNTRIES } from "../visas/countries.ts";
 
 export type AnyCountry = { code: string; en: string; zh: string; currency: string; names: RegExp };
 

@@ -804,6 +804,12 @@ until both of these are done; until then every company gets the bank's file to t
 Each owner verifies their own identity and accepts the account's terms on Stripe's own page; Placetta keeps the
 account's last four digits only and never moves money from it.
 
+Airwallex, for Hong Kong and its other markets (`AIRWALLEX_MARKETS` in `src/banking.ts`): ask Airwallex's account
+manager to enable connected accounts and the hosted flow for onboarding, and get its hosted flow template id. Then the
+Supabase secrets `AIRWALLEX_CLIENT_ID`, `AIRWALLEX_API_KEY`, `AIRWALLEX_TEMPLATE`, `AIRWALLEX_ENV=sandbox` while testing,
+and add `airwallex` to `BANK_PARTNERS` (comma-separated: `stripe,airwallex`). The owner agrees to Airwallex's terms in
+the app when applying, and verifies each owner on Airwallex's own page.
+
 ## Government documents from the customer's inbox
 
 Nothing to set up: the integrations function's `inbox_sweep` runs from `tick()` (20261204120000_inbox_documents.sql)

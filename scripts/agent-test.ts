@@ -1059,7 +1059,8 @@ async function ownRecords() {
 async function storeTools() {
   console.log("\n# the store tools, by Odelia: each tool on Stores is one of hers, on the code the screen runs, so the person never has to open it (src/storeAgent.ts)");
   const { svc, stored } = account();
-  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  // the app's own day (local, as daysFromNow counts it): a UTC date here read one day off every evening in New York
+  const day = (n: number) => daysFromNow(n);
   const shop = (id: string, name: string, address: string, apps: string[], o: Record<string, unknown> = {}) =>
     ({ id, name: same(name), address, stage: "open" as const, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps, ...o });
   // Flushing: the EIN and the food service permit approved, the permit's renewal date 10 days gone, the sales tax

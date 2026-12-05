@@ -285,6 +285,12 @@ company, plus service fees ([Kaizen CPA](https://www.kaizencpa.com/download/chin
 
 ## Log
 
+- 2026-12-05: the founder asked whether to charge a monthly subscription or per license with upsells, copying Abridge,
+  Sierra, Grok Bot, Anthropic's agents, OpenAI Dots, Harvey and Legora. Research and a proposal in
+  docs/PRICING-RESEARCH.md ("2026-12-05: how the AI services leaders charge"): keep the prices; start on per-license
+  outcome pricing with a card on file, offer the store plan at the first approval, an annual agreement for chains, and
+  build the upsell and commission engines. Waiting on his decision; production then had 0 paying stores.
+
 - 2026-12-03 (later): US visas corrected: no attorney is needed to file; the employer or worker files and Odelia
   prepares. Lesson in docs/LESSONS.md.
 - 2026-12-03: file created. Research covered US liquor and money transmitter licences, EU passporting, Brazil payment

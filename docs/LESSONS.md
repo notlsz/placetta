@@ -2406,3 +2406,134 @@ push found them, in CI.
   then supabase/tests), wherever Postgres is installed.
 - A rule the database enforces gets its own database test (supabase/tests/paid_only.sql for the paywall), not only
   the end-to-end run.
+
+## 2026-12-04: a server function imported the app's code without file extensions, and every deploy stopped
+
+**What happened.** The new bank function imports `src/geo/allCountries.ts`, which imported `"../visas/countries"`.
+Deno here and CI's `deno check` resolved it; Supabase's bundler didn't ("Module not found"), and since every function
+deploys in one command, none of them deployed: the paywall's migration went live without the server code around it.
+
+**Why.** The checks that run before a deploy resolve more than the deploy's bundler does.
+
+**Rules.**
+- Every relative import a server function reaches, in its folder, `_shared` or `src/`, names its file (`.ts`, `.js`):
+  `npm run test:edges` (deploy-import) walks each function from its index.ts and fails CI on one that doesn't.
+- A type-only import is erased before bundling and doesn't count.
+
+
+## 2026-12-04: a new destinations file the worker imports wasn't in its Docker image
+
+**What happened.** `supabase/functions/file/dest/formation.ts` was added and imported by `destinations.ts`, which the
+portal worker imports. The worker's Dockerfile copies each such file by name, so the image would have crashed on
+start; CI's "Filer types and tests" caught it (`docker.test.ts`). The commit had skipped vship.sh, which runs that test,
+because an unrelated agent test was failing on the clock.
+
+**Rule.** A new file under `supabase/functions/file/` or `src/` that the worker imports is added to
+`worker/filer/Dockerfile` and `render.yaml` in the same commit. Every commit runs `docker.test.ts` before pushing, even
+when another check is skipped.
+
+## 2026-12-04: leads vanished the next time a workspace loaded, and "Learn with other businesses" turned off read as on
+
+**What happened.** The production probe for finding customers found every lead Odelia had just saved missing when it
+read the workspace back. `normalizeState` (src/core.ts), which every load goes through (the app, the server, the
+probe), keeps a list of a workspace's fields, and four were never added to it: `leads`, `corrections` (plan review
+rounds), `trade` and `shareLearning`. So leads, review rounds and trade lanes were dropped on the next load and lost on
+the next save, and the server, which checks `shareLearning` on a loaded workspace, would have shared an opted-out
+business's lessons. No production workspace held any of the four, so nothing was lost or shared.
+
+**Why.** Each feature added its field to the type and was tested on the workspace in memory, never through a save and a
+load.
+
+**Rules.**
+- Every field of the Workspace type comes back from stripState, JSON and normalizeState: `npm run test:invariants`
+  reads the fields from the type itself, so a new one is checked the day it's added.
+- A setting that withholds something (sharing, a contact, a send) is read the way it's stored, and tested off after a
+  load.
+
+## 2026-12-04: a store test built its dates in UTC, and failed every evening in New York
+
+**What happened.** The store tools' test made a permit expire `day(30)` with `toISOString()` (a UTC date), while the
+app counts days in local time (`daysFromNow`). From 7 pm in New York the two were a day apart, the permit fell outside
+the 30-day window, and "each place says the one thing that needs the owner there" failed; CI, in UTC, passed.
+
+**Why.** The test had its own idea of today.
+
+**Rules.**
+- A test's dates come from the app's own day function (`daysFromNow`), never from `toISOString()`.
+- `npm run test:agent` passes in UTC, New York and Shanghai.
+
+
+## 2026-12-04: new company-kind rows changed guide pages, and guides-dates.json wasn't regenerated
+
+**What happened.** Texas's, Michigan's, North Dakota's, Arizona's and South Carolina's company-kind rows
+(`src/forms/entityKinds.ts`) are forms, and every form has a guide page. The pushes ran the kind, filer and function
+tests but not `npm run guides`, so CI's "Generated site files" step failed on `scripts/guides-dates.json` (ce83932e6).
+
+**Why.** The rows were treated as data for plans only; anything in the form library is also a published page.
+
+**Rules.**
+- Any change to the form library (a row in `src/forms/`, a kind row, a fee or a quote) is a guide change: run
+  `npm run guides` and commit `scripts/guides-dates.json` (and the sitemaps it rewrites) in the same commit.
+- It is a filing-coverage change too: run `node scripts/filing-coverage.mjs` and commit `docs/FILING_COVERAGE.md` and
+  `src/forms/filing{Routes,Steps,Sign}.json`. (The second push failed on that, at 7c14025e1.)
+- And an SEO change: `npm run seo` rewrites the form count in llms.txt and the about pages (the third push failed on
+  that, at c91ac3177). Before pushing a form-library change, run CI's whole app job locally (`npm run test:ci-local`)
+  rather than its steps one failure at a time.
+
+## 2026-12-04: sign-up screens scored 9.5 that the founder saw as poor, from screenshots without the site's fonts
+
+**What happened.** The new confirmation email, the screen after the email link and the paywall were scored 9.5, 9.5
+and 9 and sent to the founder as screenshots. He answered "ours look shit now". Next to Anthropic's and OpenAI's own
+screens they fell short in plain ways: the email was a white card on a beige page with a beige code box and a beige
+footer band, in a warm palette the app doesn't use, with six blocks of text and a sign-off, and its logo had the
+descender of the "p" cut off (the PNG was drawn to the logo's box, which the app's SVG overflows); the welcome screen ran the
+verified address inside a three-line sentence; the paywall boxed a checkbox inside a grey slab. And the screenshots
+were worse than the product: the preview build was served without the site's fonts (`/fonts/` wasn't beside it), so
+every serif title drew in a fallback face, and the welcome screen was shot with the pointer still over its button,
+grey with hover.
+
+**Why.** The scores were given from memory of the companies' screens, not with theirs next to ours, and the
+screenshots were never checked for the fonts the page links. A score from a picture the customer never sees is not a
+score.
+
+**Rules.**
+- Score a screen only side by side with the named company's real one, each difference named; a score without that
+  comparison is a guess and is said to be one.
+- Screenshots for review are drawn the way production draws them: the site's fonts served at /fonts/ (the fit check
+  refuses to run without them), the pointer moved off, reduced motion only where the check needs it.
+
+## 2026-12-04: the screen after the email link went in, and the invite check, run only by hand, went stale
+
+**What happened.** The paywall pass put a screen after every email link that names who signed in. The walks CI and the
+fit check use were taught to click through it; `npm run test:invite` was not, because nothing ran it but a person. The
+next time it ran, its lapsed-invite case failed: the person now reads "You're signed in" and one click later the note
+that their invite lapsed, and the check looked for the note at once. People were not stuck (the note is there after
+the click); the check was.
+
+**Why.** A browser check that only runs by hand stops being run, and a change to the flow it walks doesn't know it
+exists.
+
+**Rules.**
+- A browser check of a flow runs in CI: `test:invite` builds and serves the app itself and runs next to `test:crash`
+  and `test:touch` (so `npm run test:ci-local` runs it too).
+- Adding a screen to a flow means searching every walk for that flow (`grep -rn "data-verified\|#gate-code" scripts`)
+  and running each before the push.
+
+## 2026-12-04: main stopped building: a new kind of filer wasn't added to every list keyed by it
+
+**What happened.** 803951e6 added "team" (a Placetta specialist files it by hand) to `Who` in src/firstRun.ts. The plan
+card's labels in src/cloud/PlanBuild.tsx are a `Record<Who, …>` with no "team", so `npx tsc -b` failed, CI failed, and
+Vercel's build of main failed with it ("Deployment has failed"). Every push after it carried the same break, so the site
+stayed on the version before.
+
+**Why.** The push went out with CI's type check failing (the rule of 2026-12-03, above). Vercel builds every push to
+main whether CI passed or not, so a red type check is a site that stops updating.
+
+**Rules.**
+- `npx tsc -b` passes before every push, whoever's change it is (2026-12-03).
+- A new member of a union is searched for everywhere the union keys a record or a switch (`Record<Who`, `Record<RouteKind`,
+  `case "`) before the push.
+- After a push, read the Vercel status as well as CI's. Until the batched deploy is on (`VERCEL_DEPLOY_HOOK`, above), a
+  failed build of main stops every later push from going live; the next session that sees it fixes it first.
+- `npm run test:ci-local` runs CI's non-test steps first (`tsc -b`, `filing-coverage --check`, `build-lines --check`,
+  plain words) and the guides-dates check after the guides build, so a push it passes isn't red at these.
