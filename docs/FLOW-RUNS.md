@@ -95,10 +95,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and one button to Stripe; Odelia, filings and the team's work are refused by the database without it (migration
   20261204150000_paid_only). Workspaces from before keep their allowance until 2026-12-19, and the app says so.
   Checked by `npm run test:leads`, `test:agent`, `test:extreme`, `test:redteam` (L1 to L4), `test:e2e` (seed: the
-  paywall, a comp, a workspace from before), Go's own template engines on every email (nil, empty, English, Chinese and
-  odd metadata), and `node scripts/fit-check.mjs --signin --align` through the welcome and the paywall at 375, 768 and
-  1280. Limits: institutional emails only was not done (free addresses are how many owners sign up; the paywall does the
-  filtering); the emails' logo shows once the site deploys.
+  paywall, a comp, a workspace from before), supabase/tests/paid_only.sql, Go's own template engines on every email
+  (nil, empty, English, Chinese and odd metadata), `node scripts/fit-check.mjs --signin --align` through the welcome and
+  the paywall at 375, 768 and 1280, and the production probe's `find-customers` on the live model (6 of 6, $0.25; its
+  first run found leads dropped on load, docs/LESSONS.md, fixed and run again). Live: the paywall (migration applied Dec
+  5 00:16 UTC; the four workspaces from before are inside their notice), the screens, the server code. Limits:
+  institutional emails only was not done (free addresses are how many owners sign up; the paywall does the filtering);
+  the new emails wait on the deploy token's access (Waiting on the founder).
 - 2026-12-04 (founder: incorporation in every state and company type, government documents from the inbox, business
   checking accounts): the inbox sweep (`integrations/inbox_docs.ts`: government senders signed by their own domain,
   documents only, two years back, deduplicated), every other kind of company in 30 states with 67 quoted fees
