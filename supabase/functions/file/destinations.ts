@@ -16,6 +16,7 @@ import { NEWENGLAND_DEST, NEWENGLAND_TEAM } from "./dest/newengland.ts";
 import { SOUTH_DEST } from "./dest/south.ts";
 import { PRODUCT_DEST } from "./dest/products.ts";
 import { VISA_DEST } from "./dest/visas.ts";
+import { FORMATION_DEST, FORMATION_SIBLINGS } from "./dest/formation.ts";
 
 export type Address = { name: string; line1: string; line2?: string; city: string; state: string; zip: string; country?: string };
 
@@ -2006,7 +2007,10 @@ export const DEST: Record<string, Dest> = {
   ...SOUTH_DEST,
   ...VISA_DEST,      // online visa applications (dest/visas.ts)
   ...PRODUCT_DEST,   // bedding, germ-killing products and canned food (dest/products.ts)
+  ...FORMATION_DEST, // company formations, every kind, on each state's own filing system (dest/formation.ts)
 };
+// the rest of a state's formations go where its verified LLC or corporation row goes (dest/formation.ts)
+for (const [id, sib] of Object.entries(FORMATION_SIBLINGS)) if (!DEST[id] && DEST[sib]) DEST[id] = { ...DEST[sib] };
 
 /**
  * Waiting for someone to copy the numbers and addresses from the agency's page and date them. Nothing here is used:

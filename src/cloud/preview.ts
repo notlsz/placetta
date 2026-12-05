@@ -15,6 +15,11 @@ import { trustRpc } from "./previewTrust";
 import { chargedOnApproval, licenseQuoteLine, licenseTierOf, SIMPLE, tierUsd } from "../pricing";
 
 export const PREVIEW_CODE = "123456";
+/* The paywall (src/cloud/Paywall.tsx), here on request: /app/?paywall opens a workspace as one with no paid plan, for
+   the rest of this tab (the address loses its parameters as the app opens, so it's kept for the tab). */
+const PAYWALL = "placetta-preview-paywall";
+try { if (new URLSearchParams(location.search).has("paywall")) sessionStorage.setItem(PAYWALL, "1"); } catch { /* storage off */ }
+const unpaid = () => { try { return sessionStorage.getItem(PAYWALL) === "1"; } catch { return false; } };
 
 type Row = Record<string, unknown> & { id?: string | number };
 type Db = {
@@ -319,6 +324,7 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
       if (n !== d.name) { audit(String(d.workspace_id), c.sub, "you", "Renamed a document", "重命名了文件", { en: n, zh: n }); d.name = n; save(); }
       return json(n);
     }
+    case "paywall_status": return json({ paid: !unpaid(), grace_until: null });
     default: return (await moreRpc(fn, body, c, kit())) ?? (await trustRpc(fn, body, c, kit())) ?? pgErr(`Not in the preview: ${fn}`, "PGRST202", 404);
   }
 }

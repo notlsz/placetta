@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { formsFor, FORMS } from "../src/forms/registry";
 import { ENTITY_KIND_COVERAGE, KIND_ROWS } from "../src/forms/entityKinds";
 import { entityKindNeeds } from "../src/entityHome";
+import { DEST } from "../supabase/functions/file/destinations";
 
 let n = 0;
 const t = (name: string, f: () => void) => { f(); n++; console.log(`ok ${n} ${name}`); };
@@ -48,6 +49,17 @@ t("the kind is read from the facts the way people write it", () => {
   assert.deepEqual(f("Virginia professional limited liability company"), { professional: true });
   assert.deepEqual(f("Delaware public benefit corporation"), { benefit: true, corp: true });
   assert.deepEqual(f("California limited liability company"), {});
+});
+
+t("a formation goes somewhere: every state whose filing system its own page names has a destination for every kind", () => {
+  // the states whose pages refused automated reads or named no online system (supabase/functions/file/dest/formation.ts)
+  const WAITING = new Set(["AK", "IA", "IL", "IN", "KY", "ME", "MS", "NH", "NV", "OH", "OR", "SD", "WI", "WV"]);
+  const rows = FORMS.filter(f => f.entity?.action === "form" && f.level === "state");
+  const missing = rows.filter(f => !DEST[f.id] && !WAITING.has(f.where === "LOU" ? "LA" : String(f.where))).map(f => f.id);
+  assert.deepEqual(missing, []);
+  for (const f of rows.filter(f => DEST[f.id]?.portal)) assert.ok(/^[a-z0-9.-]+\.[a-z]{2,}$/.test(DEST[f.id].portal!), f.id);
+  const live = rows.filter(f => DEST[f.id]).length;
+  console.log(`   ${live} of ${rows.length} formation rows have a destination`);
 });
 
 const states = Object.keys(ENTITY_KIND_COVERAGE).length;

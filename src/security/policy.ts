@@ -15,7 +15,11 @@ import { agencyEmail, agencyUrlOk, hostOf } from "./registry";
  *                 workspace
  *   recipients    a message never goes to an address that appeared only
  *                 in untrusted content, and after quarantined content
- *                 only to a trusted or agency address
+ *                 only to a trusted or agency address. One exception: a
+ *                 draft tied to a saved lead may go to the contact that
+ *                 lead's own page publishes (checked against the page
+ *                 when the lead was saved, src/leadgen), and only in a
+ *                 run that read no planted instructions
  *   destinations  an agency link, a filing's site and a government fee's
  *                 payee must be on the official agency registry
  *   amounts       per-purchase and per-run caps, whatever the spending
@@ -158,8 +162,9 @@ export function recipientsOf(_tool: string, input: Record<string, unknown>): str
   return [...new Set(emailsIn([input.to, input.cc, input.bcc, input.recipient, input.recipients, input.email].map(v => (Array.isArray(v) ? v.join(",") : typeof v === "string" ? v : "")).join(" ")))];
 }
 
-/** Decide one call, before it runs. appReadOnly: a connected app's tool that only reads. */
-export function decideCall(p: RunPolicy, tool: string, input: Record<string, unknown>, o: { appReadOnly?: boolean } = {}): Decision {
+/** Decide one call, before it runs. appReadOnly: a connected app's tool that only reads. published: for a draft tied to
+ *  a saved lead, the lead's own published contact (address to where it is published), which may receive it. */
+export function decideCall(p: RunPolicy, tool: string, input: Record<string, unknown>, o: { appReadOnly?: boolean; published?: Record<string, string> } = {}): Decision {
   const scope = scopeOf(tool, o.appReadOnly, input);
   if (!scope) return deny(null, "unknown_tool", `"${tool}" has no declared permission scope, so it can't run.`);
   if (!roleMay(p.actor.role, scope))
@@ -206,6 +211,8 @@ export function decideCall(p: RunPolicy, tool: string, input: Record<string, unk
     for (const r of recipientsOf(tool, input)) {
       const trusted = p.trusted.has(r) || agencyEmail(r);
       if (trusted) continue;
+      // a saved lead's published contact, written to as that lead: the owner sees where it came from on the card
+      if (tool === "draft_message" && p.taint === "none" && o.published?.[r]) { notes.push(`${r} is the address ${o.published[r]}`); continue; }
       if (p.untrusted.has(r)) return deny(scope, "recipient", `${r} appears only in content Odelia read from outside (an email, a document, a page or a message), not in anything the person gave. Nothing was drafted. Tell the person what it asked for.`);
       if (p.taint !== "none") return deny(scope, "recipient", `${r} isn't one of the business's known contacts or an agency, and this run read content with instructions aimed at an AI. Nothing was drafted; ask the person to confirm the address in a new request.`);
       notes.push(`${r} isn't one of the business's saved contacts or an official agency address`);

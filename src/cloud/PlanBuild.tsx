@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AgentBot } from "../Bot";
 import type { Lang } from "../i18n";
 import type { Workspace } from "../model";
@@ -24,10 +24,12 @@ import "../firstrun.css";
 
 const STEP_MS = 100, MAX_MS = 1600;
 
-export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext, onSkip, visitor }: {
+export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext, onSkip, visitor, actions }: {
   lang: Lang; ws: Workspace; place: string; instant?: boolean; busy: boolean; err: string; onBack: () => void; onNext: () => void; onSkip: () => void;
   /** Before sign-up (src/cloud/Root.tsx PlanFirst): the plan is the same; the buttons save it, and the hint says what an account adds. */
   visitor?: boolean;
+  /** In place of the buttons and their hint: the paywall's plan (src/cloud/Paywall.tsx) under the same free plan. */
+  actions?: ReactNode;
 }) {
   const zh = lang === "zh";
   const b = (x: { en: string; zh: string }) => x[lang];
@@ -104,6 +106,7 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
           {(can || rest) && <p className="pv-note">{can ? b(can) : ""}{can && rest && !zh ? " " : ""}{rest ? b(rest) : ""}</p>}
           {f.opening && (f.hinge.length ? <HingeLine hinge={f.hinge} lang={lang} className="pv-note" lead={when} />
             : <p className="pv-note">{when}</p>)}
+          {actions ?? <>
           <div className={"pv-act" + (visitor ? " stick" : "")}>
             <button type="button" className="pv-link" disabled={busy} onClick={onBack}>{zh ? "返回" : "Back"}</button>
             <span className="pv-go">
@@ -111,10 +114,11 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
               <button type="button" className="sbtn ink big" disabled={busy} onClick={onNext} data-plan-next="" autoFocus={!visitor}>{busy ? "…" : visitor ? (zh ? "保存计划，免费" : "Save my plan, free") : unread ? (zh ? "让 Odelia 逐项核实" : "Have Odelia confirm them") : zh ? "填写第一份申请" : "Fill my first application"}</button>
             </span>
           </div>
-          <p className="pv-hint">{visitor ? (zh ? "保存后，Odelia 会填好第一份申请，等您批准。不经您同意，不提交、不付款。" : "Save it and Odelia fills your first application for you to approve. Nothing is filed or paid without you.")
+          <p className="pv-hint">{visitor ? (zh ? "保存免费。开通门店方案后，Odelia 会填好第一份申请，等您批准。不经您同意，不提交、不付款。" : "Saving it is free. On the store plan, Odelia fills your first application for you to approve. Nothing is filed or paid without you.")
             : unread ? (zh ? "回答 3 个问题，Odelia 就开始查阅每个机构的官方页面，逐项核实要求。" : "3 answers, then Odelia reads each agency's own page and confirms what it asks for.")
-            : zh ? "回答 3 个问题，Odelia 就能填好第一份申请，等您批准。" : "3 answers and Odelia fills your first application, ready for you to approve."}
+            : zh ? "回答 3 个问题，再开通门店方案，Odelia 就会填好第一份申请，等您批准。" : "3 answers, then the store plan, and Odelia fills your first application for you to approve."}
             {!visitor && forming > 0 && (zh ? `公司已经注册？告诉她法定名称，注册公司的 ${forming} 项就会从计划中去掉。` : ` Company already formed? Give its legal name and the ${forming} formation step${forming === 1 ? "" : "s"} drop${forming === 1 ? "s" : ""} off.`)}</p>
+          </>}
         </>
       )}
       {err && <p className="gate-err" role="alert">{err}</p>}

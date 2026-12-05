@@ -233,6 +233,19 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   }
 }
 
+/* 12. Two migrations with one version (LESSONS 2026-12-04 "two sessions' migrations took the same version"): the
+      deploy's scripts/apply-migrations.mjs refuses to run, so every function deploy after it would stop, while CI's
+      own database applies both happily. Each version in supabase/migrations is used once. */
+{
+  const L = "2026-12-04: two sessions' migrations took the same version, which the deploy refuses";
+  // the deploy reads only the versions after its baseline (the older ones were applied by hand): the same rule here
+  const base = /const BASELINE = "(\d{14})"/.exec(readFileSync("scripts/apply-migrations.mjs", "utf8"))?.[1] ?? "0";
+  const by = new Map<string, string[]>();
+  for (const file of readdirSync("supabase/migrations").filter(x => /^\d{14}_.+\.sql$/.test(x) && x.slice(0, 14) > base)) by.set(file.slice(0, 14), [...(by.get(file.slice(0, 14)) ?? []), file]);
+  for (const [v, files] of by) if (files.length > 1) add("migration-version", L, "error", files.join(", "), `${files.length} migrations share version ${v}: the deploy stops on it`, "give the newer one the next free version");
+  console.log(`migration-version: ${by.size} versions after ${base}, each used once unless reported`);
+}
+
 /* report */
 const errors = found.filter(f => f.level === "error"), warns = found.filter(f => f.level === "warn");
 const byDet = (xs: Finding[]) => Object.entries(xs.reduce((m, f) => ((m[f.detector] = (m[f.detector] ?? 0) + 1), m), {} as Record<string, number>)).map(([k, v]) => `${k} ${v}`).join(", ");
