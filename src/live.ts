@@ -136,6 +136,7 @@ import { FORMS, METHOD, formById, formsFor, placeInfo, placesOf, searchForms, se
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { dealsInFood, libraryAnswer, ownedAbroad, ownedAbroadFact } from "./plan/preview";
+import { licensesFor } from "./plan/find";
 import { alsoText, heading } from "./plan/also";
 import { entryPacket, packetForModel } from "./plan/packet";
 import { compareTable, coveredCities, daysSay, feesSay, openDoes, parseTargets, replicate, replicationForModel } from "./replicate";
@@ -165,9 +166,9 @@ import { mcpReads } from "./mcp";
  * happen when the person approves in the app.
  * ------------------------------------------------------------------ */
 
-export { PERMANENT, runTool, outOfSteps, serverModel, docxRead, pdfPages, evidence, toHits, PDF_PAGES, DOCS_PER_RUN, clean, honest, official } from "./agentCore";
+export { PERMANENT, runTool, outOfSteps, serverModel, docxRead, pdfPages, evidence, PDF_PAGES, DOCS_PER_RUN, clean, honest, official } from "./agentCore";
 export type { Turn, Source, Role, Tool, Model, LiveError, Transport, Block, ToolResult } from "./agentCore";
-import { runAllWith, messagesModel as coreMessagesModel, LEVELS, str, arr, domainOf, okUrl, readable, docBlock, extract, applyExtract, instructionsIn, clean, honest, official, DOCS_PER_RUN, evidence, accountAgent, toHits, type Turn, type Source, type Tool, type Model, type Transport, type Block, type Read } from "./agentCore";
+import { runAllWith, messagesModel as coreMessagesModel, LEVELS, str, arr, domainOf, okUrl, readable, docBlock, extract, applyExtract, instructionsIn, clean, honest, official, DOCS_PER_RUN, evidence, accountAgent, type Turn, type Source, type Tool, type Model, type Transport, type Block, type Read } from "./agentCore";
 
 /* ------------------------------ via the viewer ------------------------------ */
 
@@ -2077,18 +2078,17 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     }] : []),
     {
       name: "show_licenses",
-      description: "Show a list of the licenses a business needs in a place, in the Find licenses view, without adding anything to the workspace. Use when the person asks what they'd need somewhere. List only what find_official_forms or an official page you read gives you, with its official link; for a fee or time you couldn't confirm, write 'Varies' or 'To be confirmed'.",
-      inputSchema: { type: "object", properties: {
-        business: { type: "string" }, location: { type: "string" },
-        licenses: { type: "array", items: { type: "object", properties: { name: { type: "string" }, agency: { type: "string" }, level: { type: "string", enum: LEVELS }, fee: { type: "string" }, timeline: { type: "string" }, url: { type: "string" } }, required: ["name", "agency", "level"] } },
-      }, required: ["business", "location", "licenses"] },
+      description: "Show the licenses a business needs in a place, in the Find licenses view, without adding anything to the workspace. Use when the person asks what they'd need somewhere. The list is the forms library's for that place (the same rows find_official_forms gives), never one you write: rows the library has no current official quote for name who to ask instead of a fee, and a place the library doesn't map comes back with covered false, which you say plainly.",
+      inputSchema: { type: "object", properties: { business: { type: "string" }, location: { type: "string" } }, required: ["business", "location"] },
       execute(i) {
+        // Dec 5: this used to show the list the model wrote; the model may rank and explain rows, never add one
         const business = str(i.business, 80), location = str(i.location, 80);
-        if (!business || !location || !arr(i.licenses).length) throw new Error("business, location and at least one license are required");
-        S("searching", L(`Listing licenses for ${business} in ${location}`, `列出${location}${business}所需许可`));
-        const hits = toHits(arr(i.licenses), get());
-        made.matches = { what: business, where: location, hits }; mark();
-        return { shown: hits.length };
+        if (!business || !location) throw new Error("business and location are required");
+        S("searching", L(`Reading Placetta's forms library for ${location}`, `查阅快哉表格库中${location}的资料`));
+        const f = licensesFor(business, location, get());
+        made.matches = { what: business, where: location, hits: f.hits, country: f.country, local: f.local }; mark();
+        return { shown: f.hits.length, covered: f.covered, local_steps_mapped: f.local, backed_by_official_page: f.claimed, name_who_to_ask: f.abstained,
+          rows: f.hits.map(h => ({ name: h.name.en, agency: h.agency.en, fee: h.fee.en, source: h.source.url || undefined, ...(h.abstain ? { abstain: true } : {}) })) };
       },
     },
     {

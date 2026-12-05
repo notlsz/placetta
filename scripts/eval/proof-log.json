@@ -19193,16 +19193,6 @@
   "context": "d construction work skip content notifying your workplace and construction work proprietors of notifiable workplaces and contractors undertaking construction works are required to give notification of their workplaces (including factories and catering establishments, etc.) or construction works to the commissioner for labour. a proprietor or contracto"
  },
  {
-  "id": "hk-ced-money-service-operator",
-  "read": "https://www.customs.gov.hk/en/service-enforcement-information/anti-money-laundering/msos/index.html",
-  "quote": "Operating a money service without obtaining a money service operator licence from the CCE is an offence",
-  "checked": "2026-12-03",
-  "method": "curl",
-  "found": true,
-  "sha256": "e8ae8a0c7417033b",
-  "context": "equired to apply for a licence from the commissioner of customs & excise (cce). operating a money service without obtaining a money service operator licence from the cce is an offence and liable to a fine of $1,000,000 and imprisonment for two years. under the am"
- },
- {
   "id": "hk-hkpf-pawnbrokers-licence",
   "read": "https://www.police.gov.hk/info/doc/licensing/general/en/gls_pawn_guide_08.pdf",
   "quote": "it is an offence to carry on the business as a pawnbroker in any premises without a valid Pawnbrokers Licence",
@@ -23370,5 +23360,35 @@
   "found": true,
   "sha256": "a2d54ebcc5adac69",
   "context": "llc) $0.00 renewal (annually) $50.00 change of business / mailing address $0.00 limited partnerships articles/certificate of correction – all entities domestic articles/certificate of correction – nonprofit $50.00 certificate of limited partnership $100.00 articles/certificate of correction – domestic $100.00 amendment/restatement/can"
+ },
+ {
+  "id": "fincen-msb",
+  "read": "https://www.irs.gov/businesses/small-businesses-self-employed/money-services-business-msb-information-center",
+  "quote": "Every MSB must register with FinCEN by electronically filing FinCEN Form 107, Registration of Money Services Business",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "b298a0ab3d82e174",
+  "context": "ney transmitter and, therefore, an msb. registering with the federal government every msb must register with fincen by electronically filing fincen form 107, registration of money services business, unless a person or business is only an msb because they serve as an agent of a"
+ },
+ {
+  "id": "ny-dfs-money-transmitter",
+  "read": "https://www.dfs.ny.gov/apps_and_licensing/money_transmitters",
+  "quote": "engage in the business of receiving money for transmission or transmitting the same, without a license therefor obtained from the superintendent",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "3af717d1244d29e1",
+  "context": "g law, \"no person shall engage in the business of selling or issuing checks, or engage in the business of receiving money for transmission or transmitting the same, without a license therefor obtained from the superintendent as provided in this article, nor shall any person engage in such business as an"
+ },
+ {
+  "id": "hk-ced-money-service-operator",
+  "read": "https://www.customs.gov.hk/en/service-enforcement-information/anti-money-laundering/msos/index.html",
+  "quote": "Operating a money service without obtaining a money service operator licence from the CCE is an offence",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "e8ae8a0c7417033b",
+  "context": "equired to apply for a licence from the commissioner of customs & excise (cce). operating a money service without obtaining a money service operator licence from the cce is an offence and liable to a fine of $1,000,000 and imprisonment for two years. under the am"
  }
 ]

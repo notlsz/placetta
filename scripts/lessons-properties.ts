@@ -507,6 +507,14 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         return true; });
       // two sessions answered the same request the same afternoon, each with its own list of every country. One list
       // now takes in the other (src/geo/allCountries.ts reads src/visas/countries.ts), and they are held to agree.
+      // Dec 5, the jurisdiction sweep's first run: a city's name matched before the country named after it, so "San José,
+      // Costa Rica" was planned as California, "Valencia, Venezuela" as Spain, and a Canadian province's name or code was
+      // read as England or a US state. The country named at the end wins; a region places a text in its country.
+      forEvery("world: a country named at the end of a place wins over a city of that name elsewhere, and a province or state places it",
+        [["San José, Costa Rica", "CR"], ["San Jose, Costa Rica", "CR"], ["哥斯达黎加圣何塞", "CR"], ["Valencia, Venezuela", "VE"], ["London, Ontario", "CA"], ["Hamilton, ON", "CA"], ["Victoria, BC V8W 1P6", "CA"],
+          ["Newcastle, New South Wales", "AU"], ["Sydney, New South Wales", "AU"], ["Santiago, Dominican Republic", "DO"], ["Calle Venezuela 12, Valencia, Spain", "ES"], ["Belfast, Northern Ireland", "GB"],
+          ["Ontario, CA", "US"], ["San Jose, CA", "US"], ["Paris, TX", "US"], ["Valencia, CA", "US"], ["Hong Kong, China", "HK"], ["Macau, China", "MAC"], ["Tbilisi, Georgia", "GE"], ["London", "GB"]] as [string, string][],
+        ([p, want]) => { const got = worldPlaces(p).country?.code ?? "US"; return got === want || `${p}: read as ${got}, it is ${want}`; });
       forEvery("world: the visa library's list of countries and the place reader's name the same country for every name either knows", [...ALL_COUNTRIES.filter(c => c.code !== "US" && c.code !== "GE").flatMap(c => [[c.en, c.code], [visaCountryName(c.code).zh, c.code]] as [string, string][]), ...WORLD.filter(c => c.code !== "GE").flatMap(c => [[c.en, c.code], [c.zh, c.code]] as [string, string][])], ([n, code]) => {
         const iso = (x?: string) => (x === "MAC" ? "MO" : x);
         const a = iso(countryNamed(n)?.code), b = iso(countryOf(n));
