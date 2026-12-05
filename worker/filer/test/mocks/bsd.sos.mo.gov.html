@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- Static copy of the Business Services online filing pages the Missouri Secretary of State's "Registering a Limited
+     Liability Company (LLC)" step-by-step guide documents (log in, dashboard, Create LLC, the registration steps, review,
+     shopping cart, order summary). Written from the guide, not recorded from the live site. -->
+<html><head><meta name="replay-form" content="mo-llc-form"></head><body>
+<template data-title="Log In">
+  <h1>Business Services</h1>
+  <h2>Log In</h2>
+  <p><label for="u">User ID</label><input id="u"></p>
+  <p><label for="p">Password</label><input id="p" type="password"></p>
+  <button>Login</button> <a href="#create">Create Account</a>
+</template>
+<template data-title="Dashboard">
+  <h1>Dashboard</h1>
+  <h2>LLC Filings</h2>
+  <p><a href="#llc">Create LLC</a></p>
+  <h2>Other Business Entities</h2>
+  <p><a href="#be">Create a Business Entity</a></p>
+</template>
+<template data-title="Create LLC">
+  <h1>Create LLC</h1>
+  <p><label for="t">Type</label><select id="t"><option>Limited Liability Company</option></select></p>
+  <p><label><input type="radio" name="d"> Domestic</label> <label><input type="radio" name="d"> Foreign</label></p>
+  <button>Begin</button>
+</template>
+<template data-title="Duration and Management">
+  <h1>Duration and Management</h1>
+  <p><label for="du">Duration</label><input id="du"></p>
+  <p><label><input type="radio" name="m"> Member</label> <label><input type="radio" name="m"> Manager</label></p>
+  <p><label for="pu">Purpose</label><textarea id="pu"></textarea></p>
+  <p><label><input type="checkbox"> Series LLC</label></p>
+  <button>Previous</button> <button>Next</button>
+</template>
+<template data-title="Registered Agent">
+  <h1>Registered Agent</h1>
+  <p><label for="ra">Registered Agent Name</label><input id="ra"></p>
+  <p><label for="raa">Registered Agent Address</label><input id="raa"></p>
+  <button>Previous</button> <button>Next</button>
+</template>
+<template data-title="Organizers">
+  <h1>Organizers</h1>
+  <p><label for="o">Organizer Name</label><input id="o"></p>
+  <button>Save Organizer</button> <button>Previous</button> <button>Next</button>
+</template>
+<template data-title="Principal Office">
+  <h1>Principal Office</h1>
+  <p><label for="a">Principal Office Address</label><input id="a"></p>
+  <p><label for="z">Zip Code</label><input id="z"></p>
+  <button>Previous</button> <button>Next</button>
+</template>
+<template data-title="Review">
+  <h1>Review</h1>
+  <p><a href="#u1">update</a></p>
+  <p><label><input type="checkbox"> I acknowledge that the information provided above is true and correct.</label></p>
+  <p><label for="s">Signor Name</label><input id="s"></p>
+  <p><label><input type="checkbox"> I agree that all information on this filing is true and correct.</label></p>
+  <button>Previous</button> <button>Shopping Cart</button>
+</template>
+<template data-title="Shopping Cart">
+  <h1>Shopping Cart</h1>
+  <p>Articles of Organization</p>
+  <button>Payment</button> <button>Order Copies/Certificates</button> <button>Add Another Filing</button>
+</template>
+<template data-title="Order Summary">
+  <h1>Order Summary</h1>
+  <a href="#print">Print/View Receipt</a>
+</template>
+</body></html>
