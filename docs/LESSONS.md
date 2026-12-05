@@ -2474,3 +2474,5 @@ tests but not `npm run guides`, so CI's "Generated site files" step failed on `s
 **Rules.**
 - Any change to the form library (a row in `src/forms/`, a kind row, a fee or a quote) is a guide change: run
   `npm run guides` and commit `scripts/guides-dates.json` (and the sitemaps it rewrites) in the same commit.
+- It is a filing-coverage change too: run `node scripts/filing-coverage.mjs` and commit `docs/FILING_COVERAGE.md` and
+  `src/forms/filing{Routes,Steps,Sign}.json`. (The second push failed on that, at 7c14025e1.)
