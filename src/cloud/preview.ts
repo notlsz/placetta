@@ -609,6 +609,25 @@ async function functions(name: string, req: Request, c: { sub: string; aal: stri
         save();
         return view();
       }
+      // Take control (the file function's take_control): the example pauses where it is, the browser is the person's
+      // (there is no live browser in the preview, so only Hand back shows), and Hand back plays the rest from there
+      type Step = { at: string; wait?: number } & Record<string, unknown>;
+      if (body.action === "take_control" && f.channel === "portal" && f.agent_state === "running" && !f.submit_clicked_at) {
+        const steps = (f.preview_steps ?? []) as Step[], base = Date.now();
+        f.preview_rest = steps.filter(x => x.at > now()).map(x => ({ ...x, wait: Date.parse(x.at) - base }));
+        f.agent_log = [...steps.filter(x => x.at <= now()),
+          { at: now(), en: "You asked for the browser. Odelia hands it to you at her next step.", zh: "您要求接管浏览器，Odelia 会在下一步交给您。", kind: "take_control" },
+          { at: now(), en: "You have control of Odelia's browser. Do what you need on the agency's page, then tap Hand back: she carries on from the page as you leave it.", zh: "您已接管 Odelia 的浏览器。在机构页面上完成您要做的事，然后点“交还”：她会从您停下的页面继续。", kind: "need_person", ref: "control" }];
+        f.preview_steps = []; f.agent_state = "needs_you";
+        save(); return view();
+      }
+      if (body.action === "resume" && f.agent_state === "needs_you" && Array.isArray(f.preview_rest)) {
+        const base = Date.now();
+        const log = [...(f.agent_log as Step[]), { at: now(), en: "You finished your step. Placetta carries on.", zh: "您已完成这一步，快哉继续办理。", kind: "resume" }];
+        f.preview_steps = [...log, ...(f.preview_rest as Step[]).map(x => ({ ...x, at: new Date(base + 1000 + Number(x.wait ?? 0)).toISOString() }))];
+        f.preview_rest = undefined; f.agent_state = "running";
+        save();
+      }
       if (body.action === "start" && !f.agent_state) {
         const at = (s: number) => new Date(Date.now() + s * 1000).toISOString();
         const fields = ((f.payload as { fields?: { label: { en: string; zh: string }; value: string }[] } | undefined)?.fields ?? []).filter(x => x.value).slice(0, 8);

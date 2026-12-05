@@ -1286,7 +1286,7 @@ flow("staff-ops", ["preview"], async w => {
 });
 
 /* ---------- the click-everything pass ---------- */
-const CRAWL_PAGES = ["", "permits", "permits/filed", "permits/documents", "permits/deadlines", "permits/find", "stores", "odelia", "odelia/work", "odelia/playbooks", "odelia/updates", ...SETTINGS.map(s => "settings/" + s), "partner"];
+const CRAWL_PAGES = ["", "permits", "permits/filed", "permits/documents", "permits/deadlines", "permits/find", "stores", "odelia", "odelia/work", "odelia/playbooks", "odelia/updates", "finances", ...SETTINGS.map(s => "settings/" + s), "partner"];
 if (CRAWL) for (const path of CRAWL_PAGES) flow("crawl " + (path || "home"), path === "partner" ? ["sample"] : ["sample", "preview"], async w => {
   if (w.phone) return;   // the pass runs at desktop width; the phone gets the flows above
   await w.look("page");

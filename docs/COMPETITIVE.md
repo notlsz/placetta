@@ -514,6 +514,29 @@ cursor none; one PDF, a page each, under the limit; a browser's own WebM, whose 
 steps), `test:agent` "study_tutorial and skill_save with tutorial", `test:extreme`, `supabase/functions/_shared/video_test.ts`,
 `test:documents` (the app's kinds are the bucket's, videos included) and `supabase/tests/hardening.sql`.
 
+## Take control of Odelia's browser, and company finances in beta (2026-12-05)
+
+The founder, with Claude's browser and Claude's personal finances beside them: "Allow users to take control of odelia's
+browser too at any time. add a beta feature company finances. copy claude's personal finances".
+
+**Take control.** Claude's browser shows "Claude needs you to take control" with the page itself, Open browser and Take
+control, and a Hand back button while the person drives. Placetta had the hand-back only when Odelia asked (a CAPTCHA, a
+code, the agency's fee). Now an owner can press Take control on any filing she is working on an agency's site: the file
+function records the ask (take_control), the worker hands the browser over at her next step with the live view (no
+"needs you" notice: they asked), and Hand back is the carry-on, after which she reads the page as they left it and goes
+on. A recorded browser goes only to someone who agreed to be recorded; once submit is pressed there is nothing to take.
+Tests: `worker/filer/test/control.test.ts` (a real browser on the sample portal: handed over once with the live view, no
+notice, carried on and submitted after Hand back; an ask is answered once).
+
+**Company finances (beta).** Copied from Claude's: the Beta landing (one promise, Get started, the kinds of answers as
+cards around it, marked as illustrations), "What do you want to work on?" as a grid of twelve goals, the linking screen's
+three promises (only reads and can't move money, the provider's own sign-in, unlink and it stops) with "How your data is
+used" a tap away, then the questions. Made for a business: the money is in the books and sales apps Placetta already
+connects (QuickBooks, Xero, Square, Toast, Shopify, Clover), read only (the integrations function never writes to them),
+and beside it what only Placetta knows: each licence's fees, filed and still to file, store by store, and what costs money
+in the next 90 days. Not copied yet: linking a bank directly (Claude uses Plaid). It needs a Plaid account and keys, so
+the screen says "Coming soon" and points to uploading a bank's exported statement, which Odelia reads today.
+
 ## The memory, channels and integrations pass (2026-10-23)
 
 The brief: memory, channels and integrations each to 9 by copying what works in the best competitor, then filling the

@@ -9,7 +9,7 @@ import type { AgencyLogin, Billing, Filing, Integration, IntegrationKind, Plan }
 
 /** The four places (Home, Permits, Stores, Odelia), Settings, and the pages reached from them: Find licenses (a button
  *  on Permits), the staff filing queue and Headquarters. Permits and Odelia carry their tabs in the address (route.ts). */
-export type View = "overview" | "permits" | "stores" | "odelia" | "find" | "settings" | "queue" | "hq" | "partner";
+export type View = "overview" | "permits" | "stores" | "odelia" | "find" | "settings" | "queue" | "hq" | "partner" | "finances";
 export type PermitsTab = "todo" | "filed" | "review" | "documents" | "deadlines";
 export type OdeliaTab = "chat" | "work" | "leads" | "ideas" | "playbooks" | "updates";
 export type Tab = "progress" | "check" | "form" | "fees" | "receipt" | "comments";
@@ -86,6 +86,8 @@ export type CloudCtx = {
   cancelFiling(filingId: string): Promise<void>;
   /** Stop a filing that's on its way, before anything reaches the agency; it comes back to you to approve again. */
   stopFiling(filingId: string): Promise<void>;
+  /** Ask for Odelia's browser while she files; she hands it over at her next step (Hand back is resumeFiling). */
+  takeControl(filingId: string): Promise<void>;
   /** Undo a filing during its undo window (it's held, nothing has left); it comes back to you to approve again. */
   undoFiling(filingId: string): Promise<void>;
   /** End a filing's undo window early: it goes now. */

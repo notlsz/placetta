@@ -909,6 +909,9 @@ export async function getBilling(ws: string): Promise<Billing | null> {
 type FileView = { filing: Pick<Filing, "id" | "status" | "channel" | "agent_state" | "agent_log" | "handoff_url" | "confirmation_number" | "submit_clicked_at"> };
 export const fileNow = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "start" });
 /** Carry on after a hand-back. resubmit: the person confirmed sending again a filing the same as one they already sent. */
+/** Take control of Odelia's browser while she files (file function take_control): she hands it over at her next step
+ *  with the live view; Hand back is resumeFiling. */
+export const takeControl = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "take_control" });
 export const resumeFiling = (ws: string, filingId: string, resubmit = false, confirmation = "") =>
   fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "resume", ...(resubmit ? { resubmit: true } : {}), ...(confirmation.trim() ? { confirmation: confirmation.trim() } : {}) });
 /** The agency's confirmation number for a filing the business sent itself, added after "I've sent it". */
