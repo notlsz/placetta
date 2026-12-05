@@ -2984,12 +2984,13 @@
  },
  {
   "id": "chi-license",
-  "read": "https://www.chicago.gov/city/en/depts/bacp/supp_info/retailfoodestablishment0.html",
-  "quote": "A Retail Food Establishment license can only be issued at a properly zoned, non-residential location.",
-  "checked": "2026-12-03",
+  "read": "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/restaurantscafesgrocerystoresandmarkets.html",
+  "quote": "A City of Chicago Retail Food Establishment license is required any time food is prepared, served, stored, sold, or distributed",
+  "checked": "2026-12-05",
   "method": "curl",
   "found": true,
-  "note": "HTTP 404 on 2026-12-05; last seen 2026-12-03"
+  "sha256": "ec67182efad29f07",
+  "context": "s, and markets restaurants, cafes, grocery stores, and markets license overview a city of chicago retail food establishment license is required any time food is prepared, served, stored, sold, or distributed from a building or other fixed establishment such as a restaurant, café, nightc"
  },
  {
   "id": "chi-limited",
@@ -13478,6 +13479,16 @@
   "method": "webfetch",
   "found": true,
   "note": "curl got 000; read with WebFetch on 2026-12-05"
+ },
+ {
+  "id": "renews:chi-license",
+  "read": "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/restaurantscafesgrocerystoresandmarkets.html",
+  "quote": "A Retail Food Establishment is issued for a period of two years and must be renewed prior to expiration.",
+  "checked": "2026-12-05",
+  "method": "curl",
+  "found": true,
+  "sha256": "ec67182efad29f07",
+  "context": "ally inspects food establishments during the license term. renewal requirements a retail food establishment is issued for a period of two years and must be renewed prior to expiration. prior to renewal, the department of buildings will inspect any restaurant with "
  },
  {
   "id": "renews:ca-bhgs-retail",

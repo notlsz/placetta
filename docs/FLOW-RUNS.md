@@ -75,6 +75,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   English section answered "404" on 2026-12-03, last seen 2026-12-01). Answering 404 since 2026-12-01 and last seen
   in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
   PDF, Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
+- Chicago (2026-12-05): the city moved its licensing pages to chicago.gov/city/en/sites/chicago-business-licensing.
+  The retail food licence's row is re-read there. Still citing the old addresses, both 404: the filing research of
+  2026-10-31 (src/forms/lines.json `chi-license`: its sources, and the sentence "All business license applications
+  started online must be completed online", which the new pages don't carry) and so the row's link in
+  docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
+  webapps1.chicago.gov, behind a sign-in) and update the record.
+- Ten pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
+  address, one or two a run, and take it off the list. Texas's stormwater permit page (tx-msgp, last seen 2026-12-01)
+  is new to it.
+- Orange County's food facility health permit, for the next widening: the permit page states no term, but the
+  county's payment page does say the fee is yearly ("Orange County Environmental Health provides several ways to pay
+  your annual health permit fee.", ochealthinfo.com/services-programs/environmental-health/pay-fees, found by curl on
+  2026-12-05), and the application says the permit is valid "for the time period indicated". So the rule is yearly
+  with the date printed on the permit: write it so `renewalCycle` reads no date in either language and Odelia asks
+  for the one on the permit.
 - `npm run test:accuracy` meets every target (2026-12-03) and runs in the nightly walk with `test:registry`. It is still not in CI: it reads nothing from the web, so it can join the app job.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
@@ -117,6 +132,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and confirm the Form 205 and Form 503 screens still match the worker's steps.
 
 ## Log
+
+- 2026-12-05, the fixing task, second run of the day (09:00 UTC): no watch issue open, the sweep held (468 places, 11
+  kinds, 5,148 plans, baseline met), CI on main green; the walk's issue (#53, the registry lines of Dec 4) is fixed on
+  main and closes on the next nightly walk. Every suite passed before any change. This run's own re-read met a page the
+  earlier run hadn't: Chicago moved its licensing site, and the retail food licence's page and the application
+  requirements page answer 404. Fixed: the row quotes and links the new page, its "how" says what that page says, and
+  its two-year renewal carries the city's sentence; the strict set's Chicago case quotes it too. The reader keeps the
+  later day curl saw a sentence instead of an older WebFetch day, and reads French quotation marks spaced or not.
+  Lesson and three properties added ("Chicago moved"). No widening: the earlier run did today's. Found for the next
+  one: Orange County's payment page does state the cycle (Open work). Not done: San Gabriel § 110.07 (the chapter's
+  page on amlegal lists the section without its text; the section's own page wasn't found).
 
 - 2026-12-05, the fixing task (walk, re-read, one widening): the walk is green on main (sectors, agent, lessons, home,
   smart, edges, invariants, registry, accuracy, jurisdictions); the 28 registry lines of "Nightly flow walk failing"

@@ -608,13 +608,13 @@
  },
  {
   "id": "chicago-milk-tea:chi-license",
-  "read": "https://www.chicago.gov/city/en/depts/bacp/supp_info/retailfoodestablishment0.html",
-  "quote": "A Retail Food Establishment license can only be issued at a properly zoned, non-residential location.",
-  "checked": "2026-10-22",
+  "read": "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/restaurantscafesgrocerystoresandmarkets.html",
+  "quote": "A City of Chicago Retail Food Establishment license is required any time food is prepared, served, stored, sold, or distributed",
+  "checked": "2026-12-05",
   "method": "curl",
   "found": true,
-  "sha256": "f342095aa2a7b4e3",
-  "context": "ed, stored, sold, or distributed from a building, or other fixed establishment. a retail food establishment license can only be issued at a properly zoned, non-residential location. the complete \"doing business as\" name (\"dba\") must be reflected on the business"
+  "sha256": "ec67182efad29f07",
+  "context": "s, and markets restaurants, cafes, grocery stores, and markets license overview a city of chicago retail food establishment license is required any time food is prepared, served, stored, sold, or distributed from a building or other fixed establishment such as a restaurant, café, nightc"
  },
  {
   "id": "chicago-milk-tea:chi-building",

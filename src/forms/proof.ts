@@ -141,7 +141,7 @@ export const PROOF: Record<string, Proof> = {
   "il-ides": p("https://ides.illinois.gov/employer-resources/tax-employer-information.html", "You can access the form online through MyTax Illinois and then Register a new business (Form REG-1) ."),
   "chi-sanitation": p("https://chicago.gov/city/en/depts/cdph/provdrs/food_safety/svcs/enroll_in_a_foodsanitationcertificationcourse.html", "To obtain a CDPH Foodservice Sanitation Manager Certificate you must attend and pass an approved course."),
   "chi-plan-review": at("https://www.chicago.gov/content/dam/city/depts/bacp/general/Retail%20Food%20Guide.pdf", "The Plan Review is coordinated between the Department of Public Heath and the Department of Buildings"),
-  "chi-license": p("https://www.chicago.gov/city/en/depts/bacp/supp_info/retailfoodestablishment0.html", "A Retail Food Establishment license can only be issued at a properly zoned, non-residential location."),
+  "chi-license": p("https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/restaurantscafesgrocerystoresandmarkets.html", "A City of Chicago Retail Food Establishment license is required any time food is prepared, served, stored, sold, or distributed"),
   "chi-limited": at("https://www.chicago.gov/city/en/ofinterest/bus/retail.html", "the majority of retail establishments will be required to have a City of Chicago Limited Business License."),
   "ma-sos": at("https://www.sec.state.ma.us/divisions/corporations/download/c156c512dllccert.pdf", "Filing fee: $500"),
   "ma-tax": at("https://mass.gov/info-details/register-your-business-with-masstaxconnect", "Businesses are required to register with an EIN in MassTaxConnect."),

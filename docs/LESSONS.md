@@ -2632,3 +2632,30 @@ push.
 - Still open: 58 other forms whose Chinese line `renewalCycle` doesn't read (docs/FLOW-RUNS.md, Open work). None
   shows today, because the English line is read first.
 
+## 2026-12-05: Chicago moved its licensing pages, and the licence's own link opened a not-found page
+
+**What happened.** The city rebuilt its business licensing site. The retail food establishment licence's page
+(chicago.gov/city/en/depts/bacp/supp_info/retailfoodestablishment0.html) answered 404, and so did the application
+requirements page beside it. The four-hourly re-read carried the sentence on the day it was last seen (2026-12-03), so
+the plan kept its claim, correctly; but the row's link, shown to the owner as the source, went to a page that isn't
+there, and the sentence quoted ("a properly zoned, non-residential location") is not on the new page at all.
+
+**Why.** The re-read printed "find where each moved" and stopped there. Ten other pages had been on that list for
+days or weeks (Milan's, Dallas, Irvine, Istanbul, Mississippi, Thailand, Texas's stormwater permit), each one a link a
+customer can click.
+
+**Rules.**
+- A page that answers not found is looked for the same run: search the agency's own site for the sentence or the
+  licence's name, read the new page, and rewrite the row from what that page says (the quote, the link, and any line
+  of "how" the new page no longer supports). Chicago's row now quotes the new page, with its two-year renewal sentence.
+- `npm run test:lessons` fails when the committed re-read holds a not-found page that isn't on the named list of open
+  work (`KNOWN_MOVED`, scripts/lessons-properties.ts), when the list names a page that has been read again, and when
+  the log holds a sentence that wasn't found.
+- The reader (scripts/eval/proof-read.py) no longer cares whether a French page puts a space inside its quotation
+  marks. And four pages listed as read by WebFetch or in a browser had since been read by curl (2026-12-03); on a day
+  curl met a wall the reader set them back to the listed day, weeks older. It keeps the later day now.
+- A sentence is under 25 words (test:invariants). Count before quoting; the first Chicago quote had 27.
+- Two runs of this task worked the same hour and fixed the same two sentences twice. Fetch main again before the
+  re-read's fixes are written, not only before the push.
+- The filing research of 2026-10-31 (src/forms/lines.json) is a dated record and keeps the addresses it was read at;
+  re-read how Chicago's application is signed on the new site (docs/FLOW-RUNS.md, open work).

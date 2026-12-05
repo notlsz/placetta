@@ -539,6 +539,24 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           return check === "*" || sql.includes(`'${q}'`) || sql.includes(`"${q}"`) || sql.includes(`"${check}"`) || (tail.length >= 12 && sql.includes(`'${tail}'`)) || `${file}: no check named "${check}"`;
         });
       }
+      // Dec 5: Chicago moved its licensing pages. The re-read carried the old sentence on its last-seen day, as it should,
+      // but the row's own link then opened a not-found page for anyone who clicked it, and "find where each moved" was a
+      // line in a log. A page the committed re-read (scripts/eval/proof-log.json) found gone is either found at its new
+      // address before the commit, or named here with its open work in docs/FLOW-RUNS.md. The list only shrinks.
+      {
+        const KNOWN_MOVED = ["it-mil-vicinato", "it-mil-somministrazione", "it-mil-notifica", "it-mil-insegna", "dal-food-permit", "irv-license", "th-vat", "tr-ist-gida", "tx-msgp", "ms-msdh-manufactured"];
+        const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
+        const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
+        forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
+          KNOWN_MOVED.includes(e.id) || `${e.id}: ${e.read} answers not found (${e.note}); find its new address and re-read the sentence there`);
+        // the same day two reworded sentences (the Commission's deforestation dates, Montreal's occupancy permit) were
+        // "not found" and their rows went quiet until a run rewrote them. A sentence the re-read doesn't find is
+        // re-read at its page and rewritten, or its row stops claiming, before the log is committed.
+        forEvery("re-read: the committed log holds no sentence that wasn't found", (log as { id: string; found?: boolean }[]).filter(e => e.found === false), e => `${e.id}: not found at its page; re-read the page and update the sentence, or stop the row claiming`);
+        // (a gone page answers 404 one run and 403 the next, so "still gone" is: still carried on its last-seen day)
+        forEvery("moved pages: the named list only holds pages not read again since", KNOWN_MOVED, id =>
+          log.some(e => e.id === id && /last seen/.test(e.note ?? "")) || `${id}: read again in scripts/eval/proof-log.json; take it off KNOWN_MOVED`);
+      }
       // Dec 5, the jurisdiction sweep's first run: a city's name matched before the country named after it, so "San José,
       // Costa Rica" was planned as California, "Valencia, Venezuela" as Spain, and a Canadian province's name or code was
       // read as England or a US state. The country named at the end wins; a region places a text in its country.
