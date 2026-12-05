@@ -110,7 +110,7 @@
     "opencc-js": "^1.0.5",
     "pdf-lib": "^1.17.1",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8",
+    "react-dom": "^19.3.1",
     "thinking-orbs": "^0.3.2",
     "topojson-client": "^3.1.0",
     "voice-glow": "^0.2.1",
