@@ -1251,6 +1251,12 @@ flow("staff-ops", ["preview"], async w => {
   }
   await w.go("queue");
   await w.expect(await p.getByText(/AI cost|AI 成本|AI spend|AI 用量|cost this month|本月/i).count(), "no AI cost card on the Ops queue");
+  // the team's tasks, with white-glove handoffs showing when a specialist starts (or that it's late)
+  const tasksH = p.getByRole("heading", { name: new RegExp(w.L("Team tasks", "团队待办")) }).first();
+  if (await tasksH.count()) { await tasksH.evaluate(e => e.scrollIntoView({ block: "start" })); await p.waitForTimeout(300); }
+  await w.look("ops team tasks");
+  await w.expect(await p.getByText(new RegExp(w.L("White glove", "专人服务"))).count(), "no white-glove handoff in the team's tasks");
+  await w.expect(await p.getByText(new RegExp(w.L("^late since|^start by", "已逾期$|前开始$"))).count(), "a white-glove handoff doesn't say when a specialist starts");
 });
 
 /* ---------- the click-everything pass ---------- */

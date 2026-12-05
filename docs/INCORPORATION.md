@@ -26,7 +26,10 @@ White glove (the founder, 2026-12-04: "For states that block automated readings 
 for white glove service same with countries. We can still do every country and state and jurisdiction"): a filing with
 no destination Placetta has checked goes, once the owner approves it, to a named Placetta specialist on the team's queue
 (`supabase/functions/file/logic.ts` `whiteGlove`, `index.ts` `toWhiteGlove`), who reads the agency's page by hand and
-files it. The approval card says "A Placetta specialist files it for you" (`src/forms/filingRoutes.json` route
+files it. A specialist starts on it within one business day, New York time (`public.one_business_day`): the owner's
+message says by when, and the filing queue's Team tasks show each white-glove handoff with its start time, marked late
+once it passes (`src/whiteGlove.ts`); an approved filing nobody has picked up in a day is emailed to the team (monitor).
+The approval card says "A Placetta specialist files it for you" (`src/forms/filingRoutes.json` route
 `specialist`, 802 forms: the 43 formation rows in AK, IA, IL, IN, KY, ME, MS, NH, NV, OH, OR, SD, WI and WV, whose pages
 refuse automated reads, and every form abroad without a route of its own). Odelia hands a page she can't read to a
 specialist too (`ask_specialist`), rather than abstaining and stopping. What stays the owner's: a form only they may

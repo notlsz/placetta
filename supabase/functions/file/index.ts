@@ -39,7 +39,7 @@ import {
 import { DEST, destFor, staleDestinations, TEAM_ONLY, type Dest } from "./destinations.ts";
 import { sendEmail as sendSystemEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
-import { asAgent, whiteGlove, WHITE_GLOVE,
+import { asAgent, whiteGlove, whiteGloveLine,
   afterHold, askedToResubmit, type Bi, canFaxSignedFor, canMakeAccount, CHANNEL_SAID, check, DUPLICATE_REF, emailFor, envFrom, fallback, faxFailures, faxFile, faxTo, feeBlocks, type Filing,
   handBackDue, handoffPacket, waitForStart, hasLoginFor, holds, isForeign, type LogEntry, mailOutcome, mailTo, OWNER_REF, pick, type Refusal, refusalOf, sentByYou, signedCopy,
   TEACH_REFUSED, teachRefusal, teamApproved, whyYours, YOURS_REF, selfFileScope, workerOn, workerState,
@@ -194,8 +194,12 @@ async function toTeamAsAgent(f: Filing) {
     comes back to them unless the agency needs their signature or its fee. */
 async function toWhiteGlove(f: Filing) {
   const t = f.title.en || f.payload.official || "a filing";
-  await teamTask(f, "handoff", `White glove: file by hand: ${t}`.slice(0, 200), { white_glove: true, official: f.payload.official ?? null });
-  return view(await step(f, log(WHITE_GLOVE.en, WHITE_GLOVE.zh, "white_glove"),
+  // when a specialist starts: one business day, New York time (public.one_business_day); the queue shows it and marks it late
+  const { data: due } = await admin.rpc("one_business_day", { t: new Date().toISOString() });
+  const dueAt = typeof due === "string" ? due : null;
+  await teamTask(f, "handoff", t.slice(0, 200), { white_glove: true, official: f.payload.official ?? null, due_at: dueAt });
+  const line = whiteGloveLine(dueAt);
+  return view(await step(f, log(line.en, line.zh, "white_glove"),
     { channel: "team", requirements_checked: true, agent_state: "handoff", handoff_url: null }));
 }
 

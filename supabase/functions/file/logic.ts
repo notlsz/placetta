@@ -56,6 +56,15 @@ export function whiteGlove(f: Filing, d: Dest | undefined): boolean {
 /** A visa is the traveller's own application (their passport, their declaration, and in Britain, Canada, Australia and
  *  New Zealand a licensed adviser's work): never filed by Placetta staff. */
 export const OWN_APPLICATION = /^visa-/;
+/** The owner's line, with when a specialist starts on it: one business day, New York time (the database's
+ *  one_business_day, the same rule an answer from a specialist keeps). */
+export function whiteGloveLine(dueIso: string | null): Bi {
+  if (!dueIso || isNaN(Date.parse(dueIso))) return WHITE_GLOVE;
+  const t = new Date(dueIso), NY = "America/New_York";
+  const en = new Intl.DateTimeFormat("en-US", { timeZone: NY, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(t);
+  const zh = new Intl.DateTimeFormat("zh-CN", { timeZone: NY, month: "long", day: "numeric", weekday: "short", hour: "numeric", minute: "2-digit", hourCycle: "h23" }).format(t);
+  return { en: `${WHITE_GLOVE.en} A specialist starts on it by ${en} ET.`, zh: `${WHITE_GLOVE.zh}专员将于美东时间 ${zh} 前开始办理。` };
+}
 export const WHITE_GLOVE: Bi = {
   en: "A Placetta specialist files this one for you by hand: the agency has no route Odelia may use on her own. They read the agency's own page, file it, and send you the confirmation. If the agency needs your signature or its fee, they ask you once.",
   zh: "这一份由快哉专员为您人工提交：该机构没有 Odelia 可以自行使用的途径。专员会查阅机构官方页面、完成提交，并把确认发给您。如机构需要您的签名或费用，专员只会联系您一次。",

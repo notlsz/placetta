@@ -2,7 +2,7 @@
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 import { DEST, destinationProblems, staleDestinations, TO_VERIFY, type Dest } from "./destinations.ts";
 import {
-  afterHold, asAgent, whiteGlove, WHITE_GLOVE, askedToResubmit, canFaxSigned, canFaxSignedFor, check, emailFor, envFrom, faxFailures, faxFile, faxTo, feeBlocks, type Filing, hasLoginFor, holdMinutes,
+  afterHold, asAgent, whiteGlove, WHITE_GLOVE, whiteGloveLine, askedToResubmit, canFaxSigned, canFaxSignedFor, check, emailFor, envFrom, faxFailures, faxFile, faxTo, feeBlocks, type Filing, hasLoginFor, holdMinutes,
   fallback, handBackDue, handoffPacket, holds, isForeign, killSwitchOn, selfFileScope, workerOn, workerState, mailOutcome, mailTo, OWNER_REF, ownerPacket, pick, PORTAL_FAILED, refusalOf, REVIEW_HOURS, rerouteDue,
   sentByYou, signedCopy, teachRefusal, teamApproved, waysToSend, whyYours, YOURS_REF, checkCents, lobCheckBody, captchaPlan, pastRejectionProblems, riskRows, secretOn,
 } from "./logic.ts";
@@ -568,6 +568,12 @@ Deno.test("white glove: no checked route goes to a Placetta specialist, never a 
   assert(!whiteGlove(noDest("tx-205"), DEST["tx-205"]));
   // what the owner reads: who files it, that the fee and a signature only they may make still come back to them
   assert(/Placetta specialist/.test(WHITE_GLOVE.en) && /signature or its fee/.test(WHITE_GLOVE.en) && /快哉专员/.test(WHITE_GLOVE.zh));
+  // and when a specialist starts on it, New York time; no date, no claim of one
+  const line = whiteGloveLine("2026-12-07T23:00:00Z");
+  assert(/starts on it by Mon, Dec 7, 6:00 PM ET\.$/.test(line.en), line.en);
+  assert(/美东时间 12月7日.*前开始办理/.test(line.zh), line.zh);
+  assertEquals(whiteGloveLine(null), WHITE_GLOVE);
+  assertEquals(whiteGloveLine("not a date"), WHITE_GLOVE);
 });
 
 Deno.test("a fee that goes with a mailed form: a Lob check under the fee authority and cap, only with checks on; otherwise the team as today", () => {

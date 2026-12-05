@@ -22,6 +22,7 @@ import ROUTES from "../src/forms/filingRoutes.json";
 import { channelsFrom } from "../src/channelsRule";
 import { ONLINE_FILING } from "../src/onlineFilingWords";
 import { B } from "../src/bi";
+import { startsBy, taskKind } from "../src/whiteGlove";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
 type Eq = (a: unknown, b: unknown, m: string) => void;
@@ -190,6 +191,18 @@ export function reviewFixTests(ok: Ok, eq: Eq) {
     ok(!r.steps?.some(x => /pay the agency's fee/.test(x.en)), `${id}: no fee step while it isn't switched on`, r.steps);
   }
   eq(planSplit([app("gb-incorporate"), app("gb-vat"), app("gb-paye")]), { sends: 0, staff: 0, yours: 3, unsure: 0 }, "the plan card counts all three as the person's");
+
+  console.log("\n# White glove: the queue shows when a specialist starts, and marks it late");
+  {
+    const t = { kind: "handoff", detail: { white_glove: true, due_at: "2026-12-07T23:00:00Z" } };
+    eq(taskKind(t), "white_glove", "a white-glove handoff is its own kind in the queue");
+    eq(taskKind({ kind: "handoff", detail: null }), "handoff", "any other handoff is a handoff");
+    const before = startsBy(t, Date.parse("2026-12-07T12:00:00Z"))!, after = startsBy(t, Date.parse("2026-12-08T00:00:00Z"))!;
+    ok(!before.late && before.text.en === "start by Mon 6:00 PM ET" && before.text.zh.includes("前开始"), "before it's due: when to start, New York time", before);
+    ok(after.late && /^late since Mon 6:00 PM ET$/.test(after.text.en) && after.text.zh.endsWith("已逾期"), "after: late, in both languages", after);
+    eq(startsBy({ detail: { white_glove: true } }), null, "no due time, no claim of one");
+    eq(startsBy({ detail: { due_at: "2026-12-07T23:00:00Z" } }), null, "only a white-glove task shows it");
+  }
 
   console.log("\n# Gap: channels that aren't set up show nothing to press");
   eq(channelsFrom(null, null), { talk: false, interpreter: false, rehearse: false, calls: false, texts: false, imessage: false }, "with no answer, nothing is set up");

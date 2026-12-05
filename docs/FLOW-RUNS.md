@@ -381,3 +381,7 @@ Open:
   43 formation rows in the 14 states whose pages refuse automated reads, and every form abroad without a route of its own.
   The owner's own forms (TEAM_ONLY), visas, fees and the owner's own signatures stay theirs. America.gov: its answer site
   isn't in any search index and refuses automated readers, so it stays a by-hand source.
+- 2026-12-05 (founder: "make it 9.5 all around"): each white-glove handoff now carries when a specialist starts (one
+  business day, New York time); the owner's message names it, and the queue's Team tasks show "White glove, start by …"
+  or "late since …" (walked in staff-ops at 1280, 768 and 375, English and Chinese). The built-in browser read of the 14
+  blocked states' pages was refused as unauthorized access, so they stay white glove rather than routed.
