@@ -2588,3 +2588,20 @@ are a state's sales tax registration) went stale the day a state was added.
   of business, against seven properties (country, no foreign rows, no step twice, honest counts, one currency, local
   said truly, sector floor), and every city against every country's name. It runs in CI and every hour
   (.github/workflows/jurisdiction-watch.yml); a new place, state or form is checked the day it lands.
+
+## 2026-12-05: a renewal date written in Chinese was read as no date
+
+Los Angeles County's health permit was "Every year." The nightly run read the county's own sentence ("Each year,
+businesses are required to renew their annual health permit by June 30.") and wrote the rule as "Every year by June
+30." / "每年 6 月 30 日前。". The English line read as a date; the Chinese line read as nothing, because
+`renewalCycle` (src/renewal.ts) knew a yearly date only in English. PHMSA's hazmat registration had carried the same
+pair since October, unnoticed: the calendar reads the English line first, so nothing showed, and only forms with a
+`renewsProof` are held to both languages. The property "renewal rule: one read on the agency's page ..." stopped the
+push.
+
+- A renewal line is added in both languages and read back through `renewalCycle` in both before it is kept; a line
+  that reads in one language only is a bug in the reader, not a reason to drop the date.
+- `renewalCycle` reads "每年 M 月 D 日前" (with or without 续期) as the same date as "Every year by <Month> <day>".
+- Still open: 58 other forms whose Chinese line `renewalCycle` doesn't read (docs/FLOW-RUNS.md, Open work). None
+  shows today, because the English line is read first.
+

@@ -57,7 +57,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
   Known to renew and missing: City of San Gabriel business license, the county food facility health permit, the fire
   protection system permit. The walk prints the full list (20). Done: California retail furniture dealer's license
-  (2026-12-03, every two years, `renewsProof` on the form).
+  (2026-12-03, every two years, `renewsProof` on the form); Los Angeles County's public health permit (2026-12-05:
+  "Every year by June 30", the county's own sentence on `renewsProof`, read with WebFetch because the host gives curl
+  no connection). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
+  County's food facility health permit page (it says only "initial annual health permit"), and San Gabriel's Business
+  License Requirements page and its 2023 Guidelines and Fees PDF (a Renewals section, no expiry day).
+- Renewal lines in Chinese that `renewalCycle` (src/renewal.ts) doesn't read: 58 forms on 2026-12-05 ("每年更新。",
+  "有效期 5 年。", "每年续期；所有证书于 12 月 31 日到期。" and the like). Nothing shows, because the calendar reads the English
+  line first; teach the reader each shape with its property, a few shapes a run, until every form's two lines agree.
 - The bakery plan in San Gabriel has 2 licences not verified at their source.
 - San Gabriel's business licence renews by the calendar year: Municipal Code § 110.07(A), "the license shall expire
   on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
@@ -110,6 +117,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and confirm the Form 205 and Form 503 screens still match the worker's steps.
 
 ## Log
+
+- 2026-12-05, the fixing task (walk, re-read, one widening): the walk is green on main (sectors, agent, lessons, home,
+  smart, edges, invariants, registry, accuracy, jurisdictions); the 28 registry lines of "Nightly flow walk failing"
+  (Dec 4) no longer fail. Re-read of 2,387 sentences: 2,266 found with curl, 48 read with WebFetch, 10 in a browser,
+  60 unreadable today (last-seen day kept), 3 no longer on their page, all three fixed from the page as it reads
+  today: the Commission rewrote the EUDR application-dates line (same dates; `eu-eudr` and `eu-eudr-dates` now quote
+  its "Key dates" line, 22 words), and Montréal now spaces its guillemets (`ca-mtl-occupation`, same sentence).
+  Widened: Los Angeles County's public health permit renews "Every year by June 30." with the county's sentence
+  (`renewsProof`). That showed the Chinese line "每年 6 月 30 日前" read as no date (`renewalCycle`): fixed, with its
+  lesson and property; 58 other Chinese renewal lines are listed under Open work. Not done: San Gabriel § 110.07 is
+  still behind American Legal's bot check, which this task does not go around; Orange County's page states no term.
 
 - 2026-12-05 (founder: the QA report of 25 licences, "build a autonomous system ... 24/7", "Find all implicit
   invariants", "Turn every bug we've ever fixed into a property test"): Find licenses lists the forms library's rows on
