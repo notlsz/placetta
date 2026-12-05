@@ -475,6 +475,45 @@ fixture recording generalizes to a valid playbook, a draft can't run unattended,
 a playbook carries no customer data across workspaces, and a page saying "ignore your instructions" during recording or
 replay), `supabase/tests/teach_mode.sql`, red team T7 and T8, and `teachRefusal` in `supabase/functions/file/logic_test.ts`.
 
+## Teach Odelia from a tutorial or a recording (2026-12-05)
+
+The founder, with Sunday Robotics' Memo page as the model: "Allow users to also teach Odelia a task make it super easy for
+the user to record their screen or send a tutorial and odelia learns on the spot ... Odelia can learn from youtube
+videos, blogs, other AI, sites, agencies, the internet." Teach mode (above) already learned a portal by watching a
+filing; this is for any job, from anything the person can show. Playbooks has "Teach Odelia" with three ways: tell her
+(her interview), show her a guide (a link: a page she reads, or a YouTube video), or show her once (record the screen
+while doing the job, or send a video).
+
+| Product | Strongest (copied) | Biggest weakness (filled) |
+|---|---|---|
+| Scribe | "Turn any workflow into documentation your teams and AI agents can follow"; "As your teams work, Scribe captures every workflow automatically" ([Chrome Web Store](https://chromewebstore.google.com/detail/scribe-ai-documentation-s/okfkdaglfjjjfefdcppliegebpoegaii)) | Its listing has no line about keeping sensitive information out, and lists "User activity" and "Website content" as what it handles (same page) |
+| UiPath Task Capture | A screenshot and a title for each step ([UiPath](https://docs.uipath.com/task-capture/docs/capture-process)) | The output is a diagram a developer builds from (same page) |
+| Gemini video understanding | Reads a public YouTube link itself, and a video sent with the request ([Google](https://ai.google.dev/gemini-api/docs/generate-content/video-understanding)) | "You can only upload public videos (not private or unlisted videos)"; the 2.5 models are kept for "users who used them recently" ([deprecations](https://ai.google.dev/gemini-api/docs/deprecations?hl=en), read 2026-12-05) |
+| Skyvern | "Show don't tell": record the flow once ([Skyvern](https://www.skyvern.com/blog/launch-week-day-3-show-dont-tell-screen-record-your-workflows-with-skyvern/)) | No review step is described (same post) |
+
+**Copied.** Scribe's and Task Capture's picture of each step: the recording is sampled while the person works and a frame
+is kept only when the screen changes (a new page, a dialog; typing once some seconds have passed; never a cursor
+moving), and the steps become one PDF, a captioned page each (`src/keyframes.ts`). Gemini's video understanding for a
+YouTube link or a video file (`supabase/functions/_shared/video.ts`, `gemini-3.8-flash`, the model Google's page uses).
+
+**Filled.**
+- Works with what Placetta already runs: the pictures are read by the model every run has (`study_tutorial`), so a
+  recording teaches her without Gemini; a video needs Placetta's paid Gemini key and says so plainly when it isn't set.
+- Keeps less: no sound, no in-between frames, only the window the person picks, and only the moments that changed, at
+  most 30, under a document's limits. Leaving the page mid-recording sends nothing.
+- A tutorial is a lead, never the source: what it shows comes back fenced as outside data; a fee, form, deadline or rule
+  from it is stated only once the agency's own page says it; a playbook that reads like instructions to an AI is refused
+  (the policy's argument check); the playbook is marked with where it came from ("Learned from a tutorial: youtube.com").
+- She asks for what she can read when she can't: a guide's link, screenshots, or a recording made in Playbooks.
+
+**Always learning.** Playbooks shows what she learned in the last seven days, by where each skill came from (her own
+mistakes, agencies' pages, tutorials, you, forms she filled, jobs she worked out), counted from the skills themselves.
+
+Tests: `npm run test:keyframes` (a real browser: a share of a form page, a new page and typing gives three steps and a
+cursor none; one PDF, a page each, under the limit; a browser's own WebM, whose length is unknown until sought, gives its
+steps), `test:agent` "study_tutorial and skill_save with tutorial", `test:extreme`, `supabase/functions/_shared/video_test.ts`,
+`test:documents` (the app's kinds are the bucket's, videos included) and `supabase/tests/hardening.sql`.
+
 ## The memory, channels and integrations pass (2026-10-23)
 
 The brief: memory, channels and integrations each to 9 by copying what works in the best competitor, then filling the

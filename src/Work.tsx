@@ -335,10 +335,13 @@ function TaskRow({ job }: { job: Job }) {
   const { b, lang, ws } = useApp();
   const [shown, setShown] = useState(false);
   const all = ws.jobs ?? [], st = taskState(job, all), store = storeOf(ws.stores, job);
+  // how far it has got, as Claude's task list shows it: steps done of the plan's steps, while it is still open
+  const n = job.steps.length, done = job.steps.filter(x => x.done).length;
+  const far = n > 1 && done < n ? (lang === "zh" ? `已完成 ${done}/${n} 步` : `${done} of ${n} steps`) : "";
   return (
     <li className={`wv-row${shown ? " on" : ""}`}>
       <button type="button" className="wv-main" aria-expanded={shown} onClick={() => setShown(v => !v)}>
-        <span className="wv-tx"><b>{b(job.title)}</b><small>{[store ? b(store.name) : "", fmtAgo(job.updated, lang)].filter(Boolean).join(lang === "zh" ? "，" : ", ")}</small></span>
+        <span className="wv-tx"><b>{b(job.title)}</b><small>{[store ? b(store.name) : "", far, fmtAgo(job.updated, lang)].filter(Boolean).join(lang === "zh" ? "，" : ", ")}</small></span>
         <span className={`wv-st ${st.key}`}>{b(st.label)}</span>
       </button>
       {shown && <div className="wv-card">{job.children?.length ? <ChiefRow job={job} /> : <PlanCard job={job} />}</div>}

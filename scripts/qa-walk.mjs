@@ -1251,6 +1251,22 @@ flow("staff-ops", ["preview"], async w => {
   }
   await w.go("queue");
   await w.expect(await p.getByText(/AI cost|AI 成本|AI spend|AI 用量|cost this month|本月/i).count(), "no AI cost card on the Ops queue");
+  // early access, run here instead of SQL (src/cloud/Ops.tsx EarlyAccessCard): codes to hand out, and turning it on
+  // asks a second time
+  const early = p.locator(".q-early").first();
+  if (await w.expect(await early.count(), "no early access card on the Ops queue")) {
+    await early.evaluate(e => e.scrollIntoView({ block: "start" })); await p.waitForTimeout(200);
+    await w.look("ops early access");
+    await w.tap(early.getByRole("button", { name: new RegExp(w.L("Make 10 codes", "生成 10 个邀请码")) }), { what: "Make 10 codes" });
+    await p.waitForTimeout(500);
+    await w.expect(/PLC-[0-9A-F]{4}-[0-9A-F]{4}/.test(await early.innerText()), "making codes shows no codes");
+    const on = early.getByRole("button", { name: new RegExp(w.L("^Turn on$", "^开启$")) });
+    if (await w.expect(await on.count(), "no Turn on while early access is off")) {
+      await on.click(); await p.waitForTimeout(200);
+      await w.expect(await early.getByRole("button", { name: new RegExp(w.L("Yes, turn it on", "确认开启")) }).count(), "turning early access on doesn't ask a second time");
+      await w.tap(early.getByRole("button", { name: new RegExp(w.L("^Cancel$", "^取消$")) }), { what: "Cancel" });
+    }
+  }
   // the team's tasks, with white-glove handoffs showing when a specialist starts (or that it's late)
   const tasksH = p.getByRole("heading", { name: new RegExp(w.L("Team tasks", "团队待办")) }).first();
   if (await tasksH.count()) { await tasksH.evaluate(e => e.scrollIntoView({ block: "start" })); await p.waitForTimeout(300); }

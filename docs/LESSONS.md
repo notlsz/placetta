@@ -2588,3 +2588,27 @@ are a state's sales tax registration) went stale the day a state was added.
   of business, against seven properties (country, no foreign rows, no step twice, honest counts, one currency, local
   said truly, sector floor), and every city against every country's name. It runs in CI and every hour
   (.github/workflows/jurisdiction-watch.yml); a new place, state or form is checked the day it lands.
+
+## 2026-12-05: Teach Odelia's first draft read a tutorial with a tool that only lists documents, and its type check checked nothing
+
+**What happened.** Building "Teach Odelia" (record your screen or send a tutorial, and she learns the job), the first
+draft told her to read a recording or screenshots with `review_documents`, which only builds the documents table (type,
+number, expiry) and never hands back what a page shows: she would have "learned" nothing. The video path used
+`gemini-2.5-flash`, which Google's deprecations page (read today) keeps only for "users who used them recently";
+Placetta's key has never called Gemini. The documents bucket refused every video, so a recording couldn't have been
+stored. The step sampler compared brightness only, so two screens of different colours and the same brightness read as
+one (its browser test caught it), and pdf-lib packed the PDF's pages where the page cap can't count them. And
+`npx tsc --noEmit -p .`, run after each change, checked no file at all: the root tsconfig lists none and only refers to
+the others, so three type errors waited for `npx tsc -b`.
+
+**Why.** A new kind of input was routed to an existing tool by its name, not by what it returns; a model was picked from
+the codebase's list instead of the vendor's current page; and a command's silence was taken for a pass.
+
+**Rules.**
+- Before sending a new kind of input to an existing tool, read what the tool hands back to the model. A tutorial is
+  studied with `study_tutorial` (src/live.ts): the steps it shows, fenced as outside data, never a registry row.
+- A model chosen for new work is checked against the vendor's own models and deprecations pages that day, and named
+  with the date it was read (supabase/functions/_shared/video.ts).
+- A new kind of file means the app's list (src/upload.ts `KINDS`) and the bucket's (the last migration that sets it)
+  change together; `npm run test:documents` compares the two.
+- In Placetta the type check is `npx tsc -b`. `npx tsc --noEmit -p .` checks nothing here.
