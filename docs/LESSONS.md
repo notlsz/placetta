@@ -2566,7 +2566,8 @@ not counted as one because "processing plant" contains "plan"; a restaurant in B
 listed no food licence and a bar almost anywhere abroad no alcohol licence; Pittsburgh given Pennsylvania's state food
 licence where the Department's own page says Allegheny County licenses; Macau said to have no local permits over its
 Municipal Affairs Bureau's own; and the sample, asked 梳理澳門奶茶店需要的全部执照, answered for San Jose (its own city)
-with the whole line as the business, because a Chinese place written right before the business wasn't read.
+with the whole line as the business, because a Chinese place written right before the business wasn't read; and a
+"Café" written with its accent (or a pâtisserie, a taquería) was a retail shop with no food steps, in Seattle as abroad.
 
 **Why.** Each surface had its own way to answer, so fixing one left the others; and the plan engine was tested on chosen
 places, never on every place it can read against properties that hold for all of them. Lists kept by hand (which forms
