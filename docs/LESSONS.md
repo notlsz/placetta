@@ -2518,3 +2518,20 @@ exists.
   and `test:touch` (so `npm run test:ci-local` runs it too).
 - Adding a screen to a flow means searching every walk for that flow (`grep -rn "data-verified\|#gate-code" scripts`)
   and running each before the push.
+
+## 2026-12-04: main stopped building: a new kind of filer wasn't added to every list keyed by it
+
+**What happened.** 803951e6 added "team" (a Placetta specialist files it by hand) to `Who` in src/firstRun.ts. The plan
+card's labels in src/cloud/PlanBuild.tsx are a `Record<Who, …>` with no "team", so `npx tsc -b` failed, CI failed, and
+Vercel's build of main failed with it ("Deployment has failed"). Every push after it carried the same break, so the site
+stayed on the version before.
+
+**Why.** The push went out with CI's type check failing (the rule of 2026-12-03, above). Vercel builds every push to
+main whether CI passed or not, so a red type check is a site that stops updating.
+
+**Rules.**
+- `npx tsc -b` passes before every push, whoever's change it is (2026-12-03).
+- A new member of a union is searched for everywhere the union keys a record or a switch (`Record<Who`, `Record<RouteKind`,
+  `case "`) before the push.
+- After a push, read the Vercel status as well as CI's. Until the batched deploy is on (`VERCEL_DEPLOY_HOOK`, above), a
+  failed build of main stops every later push from going live; the next session that sees it fixes it first.
