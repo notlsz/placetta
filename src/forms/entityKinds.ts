@@ -89,6 +89,17 @@ export const KIND_ROWS: Row[] = [
   ["WV", "np", 25, ["https://sos.wv.gov/media/335/download?inline=", "Domestic For-Profit Corporation $100.00 Domestic Non-Profit Corporation $25.00"]],
   ["WV", "llp", 250, ["https://sos.wv.gov/media/335/download?inline=", "Statement of Registration -- Domestic Limited Liability Partnership $250.00"]],
   ["WV", "lp", 100, ["https://sos.wv.gov/media/335/download?inline=", "Certificate of Limited Partnership -- Domestic Limited Partnership $100.00"]],
+  ["WY", "np", 50, ["https://sos.wyo.gov/Business/docs/BusinessFees.pdf", "Nonprofit Corporations and Cooperative Marketing Associations: Articles of Incorporation*/Continuance/Domestication .........................................$50.00"]],
+  ["WY", "lp", 100, ["https://sos.wyo.gov/Business/docs/BusinessFees.pdf", "Limited Partnerships: Certificate of Limited Partnership* (Domestic) ...................................................$100.00"]],
+  ["WY", "llp", 100, ["https://sos.wyo.gov/Business/docs/BusinessFees.pdf", "Registered Limited Liability Partnerships: Statement of Registration (Domestic) ................................................................$100.00"]],
+  ["RI", "np", 35, ["https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf", "Non-Profit Corporation – Rhode Island Form Description Online Fee Enhanced Fee Filing 200 ARTICLES OF INCORPORATION YES $35.00"]],
+  ["RI", "lp", 100, ["https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf", "Limited Partnership – Rhode Island Form Description Online Fee Enhanced Fee Filing 300 CERTIFICATE OF LIMITED PARTNERSHIP YES $100.00"]],
+  ["RI", "llp", 150, ["https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf", "Filing 500 STATEMENT OF QUALIFICATION OF LIMITED LIABILITY PARTNERSHIP NO $150.00"]],
+  ["RI", "pc", 230, ["https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf", "Professional Service Corporation – Rhode Island Form Description Online Fee Enhanced Fee Filing 112 ARTICLES OF INCORPORATION (UNDER 75,000,000 SHARES) YES $230.00"]],
+  ["RI", "bc", 230, ["https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf", "Benefit Corporation – Rhode Island Form Description Online Fee Enhanced Fee Filing 114 ARTICLES OF INCORPORATION (UNDER 75,000,000 SHARES) YES $230.00"]],
+  ["WA", "lp", 180, ["https://app.leg.wa.gov/wac/default.aspx?cite=434-112-085", "chapters 23.78 , 23.86, 25.05, 25.10, 25.15, and 25.05 RCW, fees and penalties are: (a) Public organic record One hundred eighty dollars"]],
+  ["WA", "llp", 180, ["https://app.leg.wa.gov/wac/default.aspx?cite=434-112-085", "chapters 23.78 , 23.86, 25.05, 25.10, 25.15, and 25.05 RCW, fees and penalties are: (a) Public organic record One hundred eighty dollars"]],
+  ["WA", "np", 30, ["https://app.leg.wa.gov/wac/default.aspx?cite=434-112-085", "For domestic and foreign nonprofit entities under Title 24 RCW, fees and penalties are: (a) Public organic record Thirty dollars"], ["Plus the Charitable Asset Protection Account fee", "另加慈善资产保护账户费"]],
 ];
 
 const KIND: Record<MoreKind, { need: keyof Needs; doc: T; what: T; plain: T; corp?: boolean }> = {
