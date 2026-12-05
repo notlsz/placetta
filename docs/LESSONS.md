@@ -2476,3 +2476,6 @@ tests but not `npm run guides`, so CI's "Generated site files" step failed on `s
   `npm run guides` and commit `scripts/guides-dates.json` (and the sitemaps it rewrites) in the same commit.
 - It is a filing-coverage change too: run `node scripts/filing-coverage.mjs` and commit `docs/FILING_COVERAGE.md` and
   `src/forms/filing{Routes,Steps,Sign}.json`. (The second push failed on that, at 7c14025e1.)
+- And an SEO change: `npm run seo` rewrites the form count in llms.txt and the about pages (the third push failed on
+  that, at c91ac3177). Before pushing a form-library change, run CI's whole app job locally (`npm run test:ci-local`)
+  rather than its steps one failure at a time.
