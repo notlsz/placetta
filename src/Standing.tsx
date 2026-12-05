@@ -54,7 +54,7 @@ export function Standing({ onOpen }: { onOpen: (id: string) => void }) {
           );
         })}
       </ul>
-      <p className="sd-key">{STATES.filter(k => shown.has(k)).map(k => <span key={k}><i className={"s-" + k} aria-hidden="true" />{b(STATE_WORD[k])}</span>)}</p>
+      {shown.size > 1 && <p className="sd-key">{STATES.filter(k => shown.has(k)).map(k => <span key={k}><i className={"s-" + k} aria-hidden="true" />{b(STATE_WORD[k])}</span>)}</p>}
     </section>
   );
 }

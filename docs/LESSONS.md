@@ -2659,3 +2659,23 @@ customer can click.
   re-read's fixes are written, not only before the push.
 - The filing research of 2026-10-31 (src/forms/lines.json) is a dated record and keeps the addresses it was read at;
   re-read how Chicago's application is signed on the new site (docs/FLOW-RUNS.md, open work).
+
+## 2026-12-05: a hook below an early return went live in the filing card, and the linter that knows the rule never ran
+
+**What happened.** Take control (291a3332a) added `const [taking, setTaking] = useState(false)` to the live filing card
+(src/FilingLive.tsx) below `if (!run) return null`. React counts a component's hooks by their order. So the first time
+a run appeared under an open card (a real filing's first step), or went away, the card would have thrown. The app's
+outer boundary would then have replaced the whole page with "Something on this page broke". It was live from 09:40 UTC
+until this fix deployed; production holds no filings yet, so no one met it. Reading the diff for the next change found
+it. `.oxlintrc.json` has made `react/rules-of-hooks` an error all along, and `oxlint` names this exact line, but no
+workflow ran it. The tests passed because in the sample a run is there from the first render and stays.
+
+**Why.** A rule set to "error" in a config file was taken as enforced. Nothing ran it, and the browser tests that draw
+the card never make its run appear after the first render.
+
+**Rules.**
+- Every hook in a component goes above its first `return`. A state only one branch needs is still declared at the top.
+- CI runs `npm run test:lint` (`oxlint src`) right after the types, so a rules-of-hooks error fails the build. It takes
+  about a second.
+- A rule marked "error" in a config counts only when a CI step runs that tool. A rule added to a config comes with its
+  step.
