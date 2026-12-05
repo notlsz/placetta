@@ -25,6 +25,8 @@ export function scanServerResults(content: Block[], shield: Shield): number {
       const url = String((p as Record<string, unknown>).url ?? ((p as Record<string, unknown>).content as Record<string, unknown> | undefined)?.url ?? "");
       // encrypted search snippets aren't readable here; the page text a fetch returns is
       const text = strings(p).filter(([k]) => k !== "encrypted_content" && k !== "encrypted_index" && k !== "type" && k !== "media_type" && k !== "url").map(([, v]) => v).join("\n").slice(0, 60000);
+      // the page was read this run, whatever it says: what a lead may cite (src/leadgen), with the contacts it shows
+      if (url) shield.page(url, text);
       if (!text.trim()) continue;
       const ing = shield.take(text, { source: "web", from: url, tool: String(b.type) }, url ? `the web page ${url}` : "a web page");
       if (ing.detection.verdict !== "clean") found++;

@@ -2272,6 +2272,64 @@ flag was read by the approval card but not by the switch.
   the dry run asserts each is handed back and none is done by Odelia.
 - A destination that says it isn't ready is switched on only by its own id.
 
+## 2026-12-04: every first note to a lead was refused once Odelia read its page, and the test never read one
+
+**What happened.** Finding customers: Odelia reads a business's page, saves it as a lead with the email the page
+publishes, and drafts the first note to that address. The shield marks every address on an outside page as untrusted,
+and the recipient rule refuses a message to one ("appears only in content Odelia read from outside"). So on the
+production model, every first note to a lead whose contact page she had read in that run was refused. The scripted
+test drafted to the same address and passed: it never fed the page through the run, so the address was never
+untrusted. The same gap let a lead cite a page the run never opened, or a contact its page doesn't show.
+
+**Why.** The scripted model skipped the part of a run that comes from outside (the search service's web_fetch blocks in
+the model's own turn), and the shield and the leads were each tested alone.
+
+**Rules.**
+- A scripted run whose tools depend on what the model read feeds that content in the way production does: the
+  web_fetch blocks in the model's turn (`readThen` in scripts/agent-test.ts and scripts/extreme-test.ts, `fetched` in
+  scripts/leads-test.ts), so the shield sees what it would see.
+- A lead cites only a page read in the run, and keeps a contact only as that page shows it (`Shield.pages`, kept across
+  a hand-over). A draft tied to that lead may go to that published address, and only in a run that read no planted
+  instructions (`decideCall`'s `published`); the red team attacks the exception's edges.
+- A first note to a business names the sender, gives a postal address and a way to stop (CAN-SPAM), goes by email
+  until they answer (a text needs consent first), and stops after three unanswered.
+
+## 2026-12-04: the local CI runner ran "test:visa-e" instead of test:visa-e2e
+
+**What happened.** `npm run test:ci-local` reads CI's steps from ci.yml with a pattern of letters and dashes, so
+`test:visa-e2e` was read as `test:visa-e`, which isn't a script: the runner reported a failure in 0 seconds and the
+real suite never ran before a push.
+
+**Why.** The pattern was written for the names there were, not for the names a script can have.
+
+**Rules.**
+- A name read out of another file is matched with every character such names can hold (digits too).
+- The runner checks each name it read is a script in package.json, and stops naming the ones that aren't.
+
+## 2026-12-04: a test gave a run 15 ms to start, and a busy machine took longer
+
+**What happened.** The hand-over test in `npm run test:agent` gave the first instance 15 ms before its time ran out and
+the model 30 ms to answer, so it would pause after one round. Run alone it passed; run by `npm run test:ci-local`,
+four suites at once, the run took longer than 15 ms to start and paused before its first round.
+
+**Why.** The window was sized for an idle machine.
+
+**Rules.**
+- A test that depends on time leaves the step it waits on hundreds of milliseconds, not a few: the run may start
+  within 400 ms and the model answers after 600.
+
+## 2026-12-04: onboarding moved to one question at a time, and the fit check stopped walking it
+
+**What happened.** The fit check's signed-out walk filled the legal name, owner and address on one screen. Onboarding
+asks them one at a time now, after the yes-or-no questions and the plan Odelia builds, so the step was "not
+reached, stopped" and every screen after it dropped out of the check with one log line and a passing exit code.
+
+**Why.** An unreached step was a note, not a failure.
+
+**Rules.**
+- A step the walk can't reach fails the run, named with its width, so a screen can't silently leave the check.
+- The walk signs up the way scripts/qa-walk.mjs does (answers "Not sure", goes on from the plan, one answer at a
+  time); a change to onboarding's steps changes both.
 ## 2026-12-04: the mailbox reader's "latin1" was windows-1252, so 8-bit mail came back changed
 
 **What happened.** The inbox sweep's Hong Kong test saved a Companies Registry certificate as "From the agency" instead
@@ -2286,3 +2344,65 @@ windows-1252.
 **Rules.**
 - Bytes that must survive as bytes are turned into a string with `String.fromCharCode`, never a TextDecoder label.
 - A parser of mail is tested with 8-bit UTF-8 headers and a binary part whose bytes include 0x80 to 0x9f.
+
+## 2026-12-04: two new tables' read policies were open to every role
+
+**What happened.** The inbox sweep's and the business account's tables were created with `for select using
+(public.is_member(...))` and no role. CI's database audit failed: "no policy lets anon read a table". is_member is false
+for anon, so nothing leaked, but the policy was there for anon to try.
+
+**Why.** The policy was written from memory, not copied from a recent migration (they all say `to authenticated`).
+
+**Rule.** A read policy names its role: `for select to authenticated using (...)`. Run `supabase/tests/security_audit.sql`
+(CI's "Migrations and database tests") before pushing a migration that adds a table.
+
+## 2026-12-04: a new test ran with tsx, which CI doesn't have
+
+**What happened.** `npm run test:banking` was `tsx scripts/banking-test.ts`. It passed here (tsx is installed in this
+session) and failed in CI with exit 127, command not found.
+
+**Rule.** A new test script is bundled the way the others are (`esbuild ... --bundle --platform=node`, then node), and
+the check before pushing is `grep -n '"test:' package.json` against what the new one calls.
+## 2026-12-04: three brand-wall logos from Wikimedia were out of date, and marks copied by eye were not copies
+
+**What happened.** Adding 16 brands to the Customers wall, the first files came from Wikimedia Commons. Set beside each
+brand's own site header, three were old: Clinique's had the rules above and below that the brand has dropped, e.l.f.'s
+carried the "eyes lips face" line, and Fenty Beauty's was a black box with "BY RIHANNA". Where a site kept its mark
+inside the page (Stanley, Estée Lauder, Fenty Beauty), the path data was read in the browser and written here by hand.
+All three copies differed from the page, seven characters in all, each an extra 0 after a two-place number; only a
+SHA-256 compare with the page's own copy showed it. Nothing shipped wrong.
+
+**Why.** A Commons file is a snapshot someone uploaded once, not the brand's current mark. Path data copied by eye is
+not copied.
+
+**Rules.**
+- A wall logo comes from the brand's own current site: its header file, or the mark inside the page. Commons only when
+  the brand's site has none we can reach, and then checked against what the brand shows today.
+- Vector data moved from a page by hand is checked against the page's own hash before it is used; a mismatch is found
+  and fixed, never shipped.
+
+## 2026-12-04: two sessions' migrations took the same version, which the deploy refuses
+
+**What happened.** This session's paywall migration and another session's inbox migration were both numbered
+20261204120000. CI's database job applied both without complaint; the deploy's own script (scripts/apply-migrations.mjs)
+stops on a shared version, so every function deploy after the merge would have stopped too.
+
+**Why.** The only check was in the deploy, after CI had passed; two sessions picked the same round time.
+
+**Rules.**
+- No two migrations after the deploy's baseline share a version: `npm run test:edges` (migration-version) fails CI on it.
+- A new migration takes a version after the newest one on main at the time of the merge, not a round guess.
+
+## 2026-12-04: the paywall changed what two database tests expected, and nothing local ran them
+
+**What happened.** The paywall made a filing need the store plan. Two database tests (outcome_pricing.sql and
+simple_pricing.sql) filed from workspaces without one. `npm run test:ci-local` doesn't run CI's database job, so the
+push found them, in CI.
+
+**Why.** The local runner ran every `npm run test:*` step of CI and nothing else, and the database job is a shell script.
+
+**Rules.**
+- `npm run test:ci-local` runs CI's database job too (scripts/test-db-local.sh: every migration on a fresh Postgres,
+  then supabase/tests), wherever Postgres is installed.
+- A rule the database enforces gets its own database test (supabase/tests/paid_only.sql for the paywall), not only
+  the end-to-end run.

@@ -18,6 +18,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import readline from "node:readline";
+import { authEmails } from "./auth-emails.mjs";
 import { runSelftest } from "./selftest-lib.mjs";
 
 const REF = "esquxzcfsylffuijvzec";
@@ -109,14 +110,8 @@ async function configureAuth(o) {
   if (o.origin) parts.push(["app address", { site_url: o.origin, uri_allow_list: [o.origin, `${o.origin}/**`].join(",") }]);
   parts.push(["two-step sign-in", { mfa_totp_enroll_enabled: true, mfa_totp_verify_enabled: true }]);
   if (o.resend) parts.push(["email sender (Resend)", { smtp_host: "smtp.resend.com", smtp_port: 465, smtp_user: "resend", smtp_pass: o.resend, smtp_admin_email: o.from, smtp_sender_name: "Placetta", external_email_enabled: true, mailer_autoconfirm: false }]);
-  parts.push(["email templates", {
-    mailer_subjects_magic_link: "Your Placetta sign-in code",
-    mailer_templates_magic_link_content: EMAIL("Your sign-in code is", "{{ .Token }}", "Or sign in with this link", "{{ .ConfirmationURL }}"),
-    mailer_subjects_confirmation: "Your Placetta sign-in code",
-    mailer_templates_confirmation_content: EMAIL("Your sign-in code is", "{{ .Token }}", "Or confirm with this link", "{{ .ConfirmationURL }}"),
-    mailer_subjects_invite: "You're invited to Placetta",
-    mailer_templates_invite_content: EMAIL("A teammate invited you to their Placetta workspace.", "", "Accept the invite", "{{ .ConfirmationURL }}"),
-  }]);
+  // the same emails the deploy keeps current (scripts/auth-emails.mjs): Placetta's look, English and Chinese
+  parts.push(["email templates", authEmails({ app: `${(o.origin || "https://www.placetta.com").replace(/\/+$/, "")}/app/`, expiry: 3600 })]);
   if (o.google) parts.push(["Google sign-in", { external_google_enabled: true, external_google_client_id: o.google.id, external_google_secret: o.google.secret }]);
   if (o.microsoft) parts.push(["Microsoft sign-in", { external_azure_enabled: true, external_azure_client_id: o.microsoft.id, external_azure_secret: o.microsoft.secret, external_azure_url: "https://login.microsoftonline.com/common" }]);
   for (const [label, body] of parts) {
@@ -124,13 +119,6 @@ async function configureAuth(o) {
     catch (e) { console.log(`  ${red("not set")}  ${label}: ${e.message}. Set it in the dashboard (Authentication).`); }
   }
 }
-
-const EMAIL = (lead, code, linkText, link) => `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:440px;margin:0 auto;padding:32px 24px;color:#0E1116">
-<p style="font-size:15px;margin:0 0 12px">${lead}</p>
-${code ? `<p style="font-size:32px;letter-spacing:6px;font-weight:600;margin:0 0 20px">${code}</p>` : ""}
-<p style="margin:0 0 24px"><a href="${link}" style="display:inline-block;background:#0E1116;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;font-size:14px">${linkText}</a></p>
-<p style="font-size:12px;color:#6B7280;margin:0">If you didn't ask for this, you can ignore this email.</p>
-</div>`;
 
 async function stripe(key, method, path, form, idem) {
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {

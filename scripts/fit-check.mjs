@@ -596,6 +596,8 @@ async function signIn(p) {
     await p.fill("#gate-email", "fit@example.com"); await p.click("button[type=submit]"); await p.waitForTimeout(700);
     await p.getByText("Email me a code instead").click(); await p.waitForTimeout(700);
     await p.fill("#gate-code", "123456"); await p.click("button[type=submit]"); await p.waitForTimeout(2500);
+    // a new account's welcome (src/cloud/Paywall.tsx Verified)
+    if (await p.locator("[data-verified] .sbtn").count()) { await p.click("[data-verified] .sbtn"); await p.waitForTimeout(2000); }
   }
   // the age check (src/cloud/AgeGate.tsx), when it shows
   if (await p.locator('input[type="date"]').count()) { await p.fill('input[type="date"]', "1990-01-01"); await p.click("button[type=submit]"); await p.waitForTimeout(2500); }
@@ -797,6 +799,8 @@ async function toPlan(p, re) {
   return true;
 }
 
+/** Signed-out steps the walk couldn't reach, by width: each fails the run. */
+const unreached = [];
 /** Signed out (with --signin): the sign-in screens and onboarding, step by step, in a fresh browser. */
 async function gate(W) {
   const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...touchAt(W) });
@@ -811,15 +815,41 @@ async function gate(W) {
     ] : []),
     ["gate-password", async () => { await p.fill("#gate-email", `fit-${W}@example.com`); await p.click("button[type=submit]"); await p.waitForTimeout(700); return (await p.locator("#gate-pw").count()) > 0; }],
     ["gate-code", async () => { await p.getByText("Email me a code instead").click(); await p.waitForTimeout(700); return (await p.locator("#gate-code").count()) > 0; }],
-    ["onboarding", async () => { await p.fill("#gate-code", "123456"); await p.click("button[type=submit]"); await p.waitForTimeout(2500); return (await p.locator("#onb-line").count()) > 0; }],
+    // a new account's code: the welcome screen (src/cloud/Paywall.tsx Verified), then onboarding
+    ["welcome", async () => { await p.fill("#gate-code", "123456"); await p.click("button[type=submit]"); await p.waitForTimeout(2500); return (await p.locator("[data-verified]").count()) > 0; }],
+    ["onboarding", async () => { await p.click("[data-verified] .sbtn"); await p.waitForTimeout(2000); return (await p.locator("#onb-line").count()) > 0; }],
     // the plan preview (src/cloud/PlanBuild.tsx) for three of the first screen's examples: food, an AI C-corp, a factory
     ...[["food", /Milk tea/], ["ai", /AI startup/], ["factory", /factory/i]].map(([k, re]) => [`onboarding-plan-${k}`, () => toPlan(p, re)]),
     ["onboarding-filled", async () => { await toLine(p); await p.fill("#onb-line", "Bubble tea and hot pot restaurant with a retail counter in Rowland Heights, Los Angeles County, CA"); await p.waitForTimeout(600); const more = p.getByRole("button", { name: /Add a name/ }); if (await more.count()) { await more.first().click(); await settle(p); } return true; }],
-    ["onboarding-answers", async () => { if (await p.locator("#onb-place").count()) await p.fill("#onb-place", "Rowland Heights, CA"); await p.locator("#onb-agree").check(); await p.click("form.onb button[type=submit]"); await p.waitForTimeout(600); if (!(await p.locator("#onb-legal").count())) return false; await p.fill("#onb-legal", "Lucky Leaf Tea LLC"); await p.fill("#onb-owner", "Mei Chen"); await p.fill("#onb-address", "18800 Colima Rd, Rowland Heights, CA 91748"); await settle(p); return true; }],
+    // the yes-or-no questions that apply (answered "Not sure"), the plan built in front of them, then the first of the
+    // three answers, one question at a time (src/cloud/MoreStep.tsx), as scripts/qa-walk.mjs signs up
+    ["onboarding-answers", async () => {
+      if (await p.locator("#onb-place").count()) await p.fill("#onb-place", "Rowland Heights, CA");
+      await p.locator("#onb-agree").check(); await p.click("form.onb button[type=submit]");
+      for (let i = 0; i < 12 && !(await p.locator("#onb-legal").count()); i++) {
+        if (await p.locator("#onb-q").count()) { await p.locator(".onb-act3 .sbtn.line").click(); await p.waitForTimeout(250); }
+        else if (await p.locator("[data-plan-next]").count()) { await p.locator("[data-plan-next]").click(); await p.waitForTimeout(250); }
+        else await p.waitForTimeout(400);
+      }
+      if (!(await p.locator("#onb-legal").count())) return false;
+      await p.fill("#onb-legal", "Lucky Leaf Tea LLC"); await settle(p); return true;
+    }],
+    // the workspace made, without a paid plan: its free plan and the store plan (src/cloud/Paywall.tsx; the preview
+    // shows it when the tab asked for it, src/cloud/preview.ts)
+    ["paywall", async () => {
+      await p.evaluate(() => sessionStorage.setItem("placetta-preview-paywall", "1"));
+      for (const [id, v] of [["#onb-owner", "Mei Chen"], ["#onb-address", "18800 Colima Rd, Rowland Heights, CA 91748"]]) {
+        await p.click("form.onb button[type=submit]"); await p.locator(id).waitFor({ timeout: 5000 }); await p.fill(id, v);
+      }
+      await p.click("form.onb button[type=submit]");
+      await p.locator(".pay").first().waitFor({ timeout: 15000 }); await settle(p); return true;
+    }],
   ];
+  // a step the walk can't reach fails the run: a screen that drops out of the walk is a screen nobody checks (Dec 4:
+  // onboarding moved to one question at a time, and every step after it had been skipped with only a log line)
   for (const [name, go] of steps) {
-    if (ONLY && !name.includes(ONLY)) { if (!(await go().catch(() => false))) break; continue; }
-    if (!(await go().catch(e => { console.error(`  [${W}] ${name}: ${e.message.split("\n")[0]}`); return false; }))) { console.log(`  [${W}] ${name}: not reached, stopped`); break; }
+    if (ONLY && !name.includes(ONLY)) { if (!(await go().catch(() => false))) { unreached.push(`${W} ${name} (on the way to ${ONLY})`); break; } continue; }
+    if (!(await go().catch(e => { console.error(`  [${W}] ${name}: ${e.message.split("\n")[0]}`); return false; }))) { console.log(`  [${W}] ${name}: not reached, stopped`); unreached.push(`${W} ${name}`); break; }
     await record(p, W, name);
   }
   await ctx.close();
@@ -863,4 +893,5 @@ if (ALIGN) {
   for (const [k, v] of Object.entries(byKind)) console.log("  " + k.padEnd(10) + WIDTHS.map(w => String(v[w] ?? 0).padStart(6)).join("") + String(Object.values(v).reduce((a, b) => a + b, 0)).padStart(8));
 }
 console.log(`\n${total} offender${total === 1 ? "" : "s"} across ${Object.keys(summary).length} page states. Findings: ${join(OUT, "findings.json")}`);
-process.exit(total ? 1 : 0);
+if (unreached.length) console.log(`\nSigned-out steps not reached (the walk is out of date with the screens):\n  ${unreached.join("\n  ")}`);
+process.exit(total || unreached.length ? 1 : 0);

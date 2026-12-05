@@ -132,6 +132,12 @@ function record(c: Call1) {
 const bad = (name: string, input: unknown): [string, unknown] => { const id = `toolu_bad_${++tu}`; invalidIds.add(id); return [`${name}\u0000${id}`, input]; };
 /** ask() that understands bad(): gives those calls the id the coverage map knows them by. */
 const askAll = (...calls: [string, unknown][]) => ({ content: calls.map(([n, input]) => { const [name, id] = n.split("\u0000"); return { type: "tool_use", id: id ?? `toolu_${++tu}`, name, input: input as Record<string, unknown> }; }), stop_reason: "tool_use" });
+/** The search service read these pages inside the model's turn (web_fetch, its blocks first), then the model asks for tools:
+ *  a lead may cite only a page read in the run (src/security/secure.ts pages). */
+let srv = 0;
+const readThen = (pages: [string, string][], r: { content: Block[]; stop_reason: string }) => ({ ...r, content: [...pages.flatMap(([url, data]) => { const id = `srvtoolu_p${++srv}`; return [
+  { type: "server_tool_use", id, name: "web_fetch", input: { url } } as unknown as Block,
+  { type: "web_fetch_tool_result", tool_use_id: id, content: { type: "web_fetch_result", url, content: { type: "document", source: { type: "text", media_type: "text/plain", data }, title: url } } } as unknown as Block]; }), ...r.content] });
 
 /* ------------------------------------------------------------------ a workspace and the account's hands */
 
@@ -811,7 +817,7 @@ async function toolMatrix() {
         ["memory_search", { query: "short" }], bad("memory_search", {}),
         ["search_past_chats", { query: "landlord" }], bad("search_past_chats", {}),
       ),
-      c => askAll(
+      c => readThen([["https://marloweinteriors.example/portfolio", "Marlowe Interiors: three whole-home projects finished this autumn."]], askAll(
         ["cancel_routine", { routine_id: c.out("schedule_routine").routine_id, pause: true }], bad("cancel_routine", { routine_id: "nope" }),
         ["show_licenses", { business: "milk tea shop", location: "Houston, TX", licenses: [{ name: "Food Dealer's Permit", agency: "Houston Health Department", level: "city" }] }], bad("show_licenses", { business: "x", location: "y", licenses: [] }),
         ["city_records", { address: "1500 Main St, Dallas, TX 75201" }], bad("city_records", {}),
@@ -858,7 +864,7 @@ async function toolMatrix() {
         ["save_leads", { leads: [{ name: "Marlowe Interiors", kind: "interior-designers", why: "Three whole-home projects in its portfolio this autumn", source: "https://marloweinteriors.example/portfolio" }] }], bad("save_leads", { leads: [] }),
         ["appeal_options", { application_id: "a1", decision_date: "2026-10-20", reason: "Denied: the plans are missing the grease interceptor." }], bad("appeal_options", { application_id: "a1", decision_date: "20261020" }),
         ["appeal_case", { action: "start", application_id: "a1", decision_date: "2026-10-20", reason: "Denied: the plans are missing the grease interceptor." }], bad("appeal_case", { action: "answer", case_id: "ghost", question_id: "facts", value: "x" }),
-      ),
+      )),
       c => askAll(
         ["inspection_booking", { action: "plan", store_id: "st1", inspection_id: (c.out("inspection_guide") as { inspections?: { id: string }[] }).inspections?.[0]?.id ?? "" }], bad("inspection_booking", { action: "confirm", store_id: "st1", booking_id: "ghost" }),
         ["fill_document", { document: (c.out("draft_sheet") as { document: string }).document }], bad("fill_document", { document: "ghost.pdf" }),

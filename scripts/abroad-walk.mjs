@@ -117,6 +117,8 @@ async function runCase(c, width) {
       await code.waitFor({ timeout: 15000 }).catch(() => {});
       await code.click().catch(() => {});
       if (await appear("#gate-code")) { await p.fill("#gate-code", "123456"); await p.click("button[type=submit]"); }
+      // a new account's welcome (src/cloud/Paywall.tsx Verified)
+      if (await appear("[data-verified] .sbtn", 6000)) await p.click("[data-verified] .sbtn");
     }
     if (!(await appear("#onb-line"))) throw new Error("the first screen never came");
     await p.fill("#onb-line", c.line);
