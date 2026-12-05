@@ -1,0 +1,119 @@
+// Where each company formation is filed, for the formation rows the regional files don't name (src/forms/entities.ts,
+// src/forms/entityKinds.ts). Each state's online business filing system, as the Secretary of State's (or the equivalent
+// office's) own page names or links it, read on 2026-12-04; the quote is the page's sentence. A state's portal files
+// every kind of company the state forms there (its fee page lists each kind), and a person may submit for the company:
+// the organizer or incorporator is "one or more persons", not necessarily an owner (onBehalf stays "unstated" until
+// each state's page says so in words).
+//
+// FORMATION_SIBLINGS: the formation rows of a state whose LLC or corporation row already has a verified destination
+// (DEST), which file on that same portal or by that same mail.
+//
+// Not here yet, and why (they stay prepared for the owner or the team to submit): IN: in-llc-form in-corp-form in-llp-form (inbiz.in.gov files for several agencies, so its business division's tenant path is read first); AK: ak-llc-form ak-corp-form; IA: ia-llc-form ia-corp-form; IL: il-sos il-corp-form; KY: ky-llc-form ky-corp-form ky-np-form ky-pc-form ky-lp-form ky-pllc-form; ME: me-llc-form me-corp-form; MS: ms-llc-form ms-corp-form ms-lp-form ms-llp-form; NH: nh-llc-form nh-corp-form; NV: nv-silverflume nv-corp-form; OH: oh-sos-llc oh-corp-form; OR: or-sos-llc or-corp-form or-pc-form; SD: sd-llc-form sd-corp-form sd-llp-form sd-lp-form sd-np-form; WI: wi-llc-form wi-corp-form; WV: wv-llc-form wv-corp-form wv-np-form wv-llp-form wv-lp-form. Their
+// pages refused automated reads or didn't name an online filing system; each is read in a browser next.
+import type { Dest } from "../destinations.ts";
+
+const READ = "2026-12-04";
+const formation = (ids: string[], d: Pick<Dest, "portal" | "portalUrl" | "alsoOn" | "signature" | "source">): Record<string, Dest> =>
+  Object.fromEntries(ids.map((id) => [id, { payment: "portal", onBehalf: "unstated", checked: READ, ...d } satisfies Dest]));
+
+export const FORMATION_DEST: Record<string, Dest> = {
+  // MI: "We strongly encourage you conduct business with us online through our MiBusiness Registry Portal , instead of U.S. mail, FedEx, or UPS." (https://www.michigan.gov/lara/bureau-list/cscl/corps)
+  ...formation(["mi-llc-form", "mi-corp-form"], { portal: "mibusinessregistry.lara.state.mi.us", portalUrl: "https://mibusinessregistry.lara.state.mi.us/", signature: "typed", source: "https://www.michigan.gov/lara/bureau-list/cscl/corps" }),
+  // ND: "Once you have completed the above steps, go to Start a Business in the FirstStop Portal to begin your business registration." (https://www.sos.nd.gov/business/business-services/register-business)
+  ...formation(["nd-llc-form", "nd-corp-form"], { portal: "firststop.sos.nd.gov", portalUrl: "https://firststop.sos.nd.gov/", signature: "typed", source: "https://www.sos.nd.gov/business/business-services/register-business" }),
+  // NC: "Turn-Around Times (Online is always faster) Entity Creation – 5-10 business days", and its "Register Your New Business" link (/online_filing/filing/creation) (https://www.sosnc.gov/divisions/business_registration)
+  ...formation(["nc-llc-form", "nc-corp-form", "nc-llp-form", "nc-lp-form"], { portal: "www.sosnc.gov", portalUrl: "https://www.sosnc.gov/online_filing/filing/creation", signature: "typed", source: "https://www.sosnc.gov/divisions/business_registration" }),
+  // AL: "File the original and one copy of the Domestic Business Corporation Certificate of Formation ... with the Alabama Secretary of State"
+  // (domestic-corporations); the address the LLC page gives the Business Entities Division: "Alabama Secretary of State,
+  // Attention: Business Entities Division, P.O. Box 5616, Montgomery, Alabama 36103" (https://www.sos.alabama.gov/business-entities/llcs)
+  ...Object.fromEntries(["al-llc-form", "al-corp-form", "al-np-form"].map((id) => [id, {
+    mail: { name: "Alabama Secretary of State, Business Entities Division", line1: "P.O. Box 5616", city: "Montgomery", state: "AL", zip: "36103" },
+    signature: "wet", payment: "with_filing", onBehalf: "unstated", checked: READ, source: "https://www.sos.alabama.gov/business-entities/domestic-corporations",
+    also: ["https://www.sos.alabama.gov/business-entities/llcs"],
+  } satisfies Dest])),
+  // AR: "Choose to file online by clicking the ONLINE link and proceed to file electronically which is payable by credit card." (https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc)
+  ...formation(["ar-llc-form", "ar-corp-form", "ar-bc-form"], { portal: "sos-corpfilings.ark.org", portalUrl: "https://sos-corpfilings.ark.org/", alsoOn: ["www.ark.org"], signature: "typed", source: "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc" }),
+  // CT: "You can submit most business filings online using your Business.CT.gov account." (https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees)
+  ...formation(["ct-llc-form", "ct-corp-form", "ct-lp-form", "ct-llp-form"], { portal: "business.ct.gov", portalUrl: "https://business.ct.gov/", signature: "typed", source: "https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees" }),
+  // DC: "Expedited service is available for certain web filings at CorpOnline site." (https://dlcp.dc.gov/node/1621901)
+  ...formation(["dc-corp-form"], { portal: "corponline.dlcp.dc.gov", portalUrl: "https://corponline.dlcp.dc.gov/", signature: "typed", source: "https://dlcp.dc.gov/node/1621901" }),
+  // ID: "Most business filings can be completed online at sosbiz.idaho.gov." (https://sos.idaho.gov/business-forms/)
+  ...formation(["id-llc-form", "id-corp-form", "id-np-form", "id-pc-form", "id-llp-form", "id-lp-form"], { portal: "sosbiz.idaho.gov", portalUrl: "https://sosbiz.idaho.gov/forms/business", signature: "typed", source: "https://sos.idaho.gov/business-forms/" }),
+  // KS: "File this document directly online at https://www.sos.ks.gov/businesses/register-a-business.html." (https://sos.ks.gov/forms/business_services/dl.pdf)
+  ...formation(["ks-llc-form", "ks-corp-form"], { portal: "www.sos.ks.gov", portalUrl: "https://www.sos.ks.gov/businesses/register-a-business.html", alsoOn: ["sos.ks.gov"], signature: "typed", source: "https://sos.ks.gov/forms/business_services/dl.pdf" }),
+  // LOU: "GeauxBiz.com provides online filings" (https://www.sos.la.gov/business-services/file-business-documents)
+  ...formation(["la-llc-form", "la-corp-form", "lou-llp-form"], { portal: "geauxbiz.sos.la.gov", portalUrl: "https://geauxbiz.sos.la.gov/", signature: "typed", source: "https://www.sos.la.gov/business-services/file-business-documents" }),
+  // MO: "Visit Missouri Business Filings to explore our online filing services—many are processed immediately after submission." (https://www.sos.mo.gov/business/corporations)
+  ...formation(["mo-llc-form", "mo-corp-form", "mo-lp-form", "mo-llp-form"], { portal: "bsd.sos.mo.gov", portalUrl: "https://bsd.sos.mo.gov/", signature: "typed", source: "https://www.sos.mo.gov/business/corporations" }),
+  // MT: "Register a new business or maintain your existing business registration by signing into the online filing portal at https://biz.sosmt.gov" (https://sosmt.gov/business/)
+  ...formation(["mt-llc-form", "mt-corp-form", "mt-np-form", "mt-llp-form", "mt-lp-form"], { portal: "biz.sosmt.gov", portalUrl: "https://biz.sosmt.gov/", signature: "typed", source: "https://sosmt.gov/business/" }),
+  // NE: "Form / Documents with the eDelivery link can be filed online https://www.nebraska.gov/apps-sos-edocs" (https://sos.nebraska.gov/business-services/forms-and-fee-information)
+  ...formation(["ne-llc-form", "ne-corp-form", "ne-np-form", "ne-pllc-form", "ne-lp-form", "ne-llp-form"], { portal: "www.nebraska.gov", portalUrl: "https://www.nebraska.gov/apps-sos-edocs", signature: "drawn", source: "https://sos.nebraska.gov/business-services/forms-and-fee-information" }),
+  // NM: "For online services, please proceed to our online filing portal at enterprise.sos.nm.gov." (https://www.sos.nm.gov/business-services/)
+  ...formation(["nm-llc-form", "nm-corp-form"], { portal: "enterprise.sos.nm.gov", portalUrl: "https://enterprise.sos.nm.gov/", signature: "typed", source: "https://www.sos.nm.gov/business-services/" }),
+  // OK: "Start your application online through our secure filing portal for faster processing." (https://oklahoma.gov/sos/businesses.html)
+  ...formation(["ok-llc-form", "ok-corp-form", "ok-np-form", "ok-lp-form"], { portal: "business.sos.ok.gov", portalUrl: "https://business.sos.ok.gov/", signature: "typed", source: "https://oklahoma.gov/sos/businesses.html" }),
+  // RI: "File Online Use our electronic filing system to quickly file your corporate documents." (https://www.sos.ri.gov/divisions/business-services)
+  ...formation(["ri-llc-form", "ri-corp-form", "ri-pllc-form"], { portal: "business.sos.ri.gov", portalUrl: "https://business.sos.ri.gov/corp/loginsystem/login_form.asp", signature: "typed", source: "https://www.sos.ri.gov/divisions/business-services" }),
+  // SC: "Online Filings Business Entities File and Search Online" (https://sos.sc.gov/online-filings/business-entities)
+  ...formation(["sc-llc-form", "sc-corp-form"], { portal: "businessfilings.sc.gov", portalUrl: "https://businessfilings.sc.gov/businessfiling", signature: "typed", source: "https://sos.sc.gov/online-filings/business-entities" }),
+  // TN: "File New Businesses Online Create Account in TNCaB" (https://sos.tn.gov/businesses)
+  ...formation(["tn-llc-form", "tn-corp-form", "tn-np-form"], { portal: "tncab.tnsos.gov", portalUrl: "https://tncab.tnsos.gov/portal", signature: "typed", source: "https://sos.tn.gov/businesses" }),
+  // VT: "Online Business Service Center - Quick Links Online Business Service Center Business Name Search" (https://sos.vermont.gov/business-services/fees-statutes)
+  ...formation(["vt-llc-form", "vt-corp-form", "vt-lp-form"], { portal: "bizfilings.vermont.gov", portalUrl: "https://bizfilings.vermont.gov/homepage", signature: "typed", source: "https://sos.vermont.gov/business-services/fees-statutes" }),
+  // WY: "Business E-Filing" (https://sos.wyo.gov/Business/Default.aspx)
+  ...formation(["wy-llc-form", "wy-corp-form"], { portal: "wyobiz.wyo.gov", portalUrl: "https://wyobiz.wyo.gov/Business/Default.aspx", signature: "typed", source: "https://sos.wyo.gov/Business/Default.aspx" }),
+};
+
+export const FORMATION_SIBLINGS: Record<string, string> = {
+  "wy-np-form": "wy-llc-form",
+  "wy-lp-form": "wy-llc-form",
+  "wy-llp-form": "wy-llc-form",
+  "ri-np-form": "ri-llc-form",
+  "ri-lp-form": "ri-llc-form",
+  "ri-llp-form": "ri-llc-form",
+  "ri-pc-form": "ri-llc-form",
+  "ri-bc-form": "ri-llc-form",
+  "wa-lp-form": "wa-sos",
+  "wa-llp-form": "wa-sos",
+  "wa-np-form": "wa-sos",
+  "az-corp-form": "az-llc",
+  "ca-pc-form": "ca-corp-form",
+  "ca-np-form": "ca-corp-form",
+  "co-corp-form": "co-sos",
+  "co-np-form": "co-sos",
+  "co-lp-form": "co-sos",
+  "co-llp-form": "co-sos",
+  "de-bc-form": "de-corp-form",
+  "de-lp-form": "de-corp-form",
+  "fl-corp-form": "fl-sunbiz",
+  "fl-lp-form": "fl-sunbiz",
+  "fl-llp-form": "fl-sunbiz",
+  "ga-corp-form": "ga-sos",
+  "ga-np-form": "ga-sos",
+  "ga-pc-form": "ga-sos",
+  "hi-corp-form": "hi-llc",
+  "hi-lp-form": "hi-llc",
+  "hi-llp-form": "hi-llc",
+  "ma-corp-form": "ma-sos",
+  "md-corp-form": "md-llc",
+  "md-lp-form": "md-llc",
+  "md-llp-form": "md-llc",
+  "mn-corp-form": "mn-sos-llc",
+  "nj-np-form": "nj-corp-form",
+  "nj-lp-form": "nj-corp-form",
+  "nj-llp-form": "nj-corp-form",
+  "ny-np-form": "ny-corp-form",
+  "ny-lp-form": "ny-corp-form",
+  "ny-llp-form": "ny-corp-form",
+  "ny-pllc-form": "ny-corp-form",
+  "ny-pc-form": "ny-corp-form",
+  "pa-corp-form": "pa-dos",
+  "pa-np-form": "pa-dos",
+  "pa-lp-form": "pa-dos",
+  "pa-llp-form": "pa-dos",
+  "ut-corp-form": "ut-llc",
+  "va-corp-form": "va-llc",
+  "va-pllc-form": "va-llc",
+  "va-np-form": "va-llc",
+};

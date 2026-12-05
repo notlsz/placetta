@@ -11,8 +11,8 @@ What is true today, and what isn't yet.
 
 | Where | Kinds of company | Verified (quoted from the agency) | Filed by Odelia |
 |---|---|---|---|
-| 50 states and DC | LLC, corporation, and registering one formed elsewhere | every state's row (`src/forms/entities.ts`, `entity-data*.ts`); a state whose page refused reads says so and abstains | 23 rows have a filing destination (18 on the state's portal, 5 by mail: `supabase/functions/file/destinations.ts`); portal playbooks with dry runs for California, Washington, Georgia and Virginia (`worker/filer/src/playbooks.ts`) |
-| 30 states | nonprofit, limited partnership, LLP, professional LLC and corporation, benefit corporation | 67 rows with the fee and the sentence that states it (`src/forms/entityKinds.ts`, `npm run test:entity-kinds`) | prepared for approval; no filing destination yet |
+| 50 states and DC | LLC, corporation, and registering one formed elsewhere | every state's row (`src/forms/entities.ts`, `entity-data*.ts`); a state whose page refused reads says so and abstains | 137 of the 179 formation rows (every kind) have a filing destination: the state's own online system as its page names it, or its mailing address (`supabase/functions/file/dest/formation.ts`); portal playbooks with dry runs for California, Washington, Georgia and Virginia (`worker/filer/src/playbooks.ts`) |
+| 32 states | nonprofit, limited partnership, LLP, professional LLC and corporation, benefit corporation | 78 rows with the fee and the sentence that states it (`src/forms/entityKinds.ts`, `npm run test:entity-kinds`) | on the same system as the state's other formations, where it has one |
 | Hong Kong, Macau | company incorporation and business registration | yes (`src/forms/hkmo.ts`, `expansion.ts`) | prepared for approval; the row names the registry and how it files |
 | Shanghai, Shenzhen, Guangzhou, Wuhan | market entity registration (营业执照), domestic and foreign-invested | yes (`cn-business-license`, each city's market regulation bureau) | prepared for approval; the row names the city's bureau |
 | 62 countries with registry forms | each country's company registration | yes | prepared |
@@ -22,8 +22,9 @@ Which kind a plan forms comes from what the owner says (Odelia's `entity_kind`) 
 (`src/entityHome.ts` `entityKindNeeds`): a nonprofit gets the state's not-for-profit incorporation, never a business
 corporation's articles.
 
-Not yet: the other 145 formation rows have no filing destination, so they are prepared and the owner (or the team)
-submits them. Each needs the state's own page that names where the filing goes, read and quoted, before a destination
+Not yet: 42 formation rows in 14 states (AK, IA, IL, IN, KY, ME, MS, NH, NV, OH, OR, SD, WI, WV) have no filing
+destination, so they are prepared and the owner (or the team) submits them: their pages refused automated reads or
+named no online system. Each needs the state's own page that names where the filing goes, read and quoted, before a destination
 is added; then a playbook and a dry run like the visa portals'. Utah's fee schedule carries invisible characters in
 every line, so its kinds are not quoted yet.
 
