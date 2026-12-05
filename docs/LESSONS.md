@@ -2535,3 +2535,5 @@ main whether CI passed or not, so a red type check is a site that stops updating
   `case "`) before the push.
 - After a push, read the Vercel status as well as CI's. Until the batched deploy is on (`VERCEL_DEPLOY_HOOK`, above), a
   failed build of main stops every later push from going live; the next session that sees it fixes it first.
+- `npm run test:ci-local` runs CI's non-test steps first (`tsc -b`, `filing-coverage --check`, `build-lines --check`,
+  plain words) and the guides-dates check after the guides build, so a push it passes isn't red at these.
