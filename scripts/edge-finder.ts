@@ -246,6 +246,32 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   console.log(`migration-version: ${by.size} versions after ${base}, each used once unless reported`);
 }
 
+/* 13. An import a server function's deploy can't resolve (LESSONS 2026-12-04 "a server function imported the app's
+      code without file extensions, and every deploy stopped"). Supabase's bundler resolves only a specifier with its
+      extension; Deno here and CI's deno check resolve "../visas/countries" anyway. From each function's index.ts,
+      every relative import it reaches, in its own folder, _shared or src/, names its file. */
+{
+  const L = "2026-12-04: a server function imported the app's code without file extensions, and every deploy stopped";
+  const seen = new Set<string>(), bad: string[] = [];
+  // type-only imports are erased before bundling, so they don't count
+  const IMPORT = /(?:^|\n)\s*(?:import|export)\s(?!type\s)[^"'`;]*?from\s*["']([^"']+)["']|(?:^|\n)\s*import\s*["']([^"']+)["']/g;
+  const walk = (file: string) => {
+    if (seen.has(file)) return; seen.add(file);
+    let src = ""; try { src = readFileSync(file, "utf8"); } catch { return; }
+    for (const m of src.matchAll(IMPORT)) {
+      const spec = m[1] ?? m[2];
+      if (!spec || !spec.startsWith(".")) continue;
+      const target = file.replace(/[^/]+$/, "") + spec;
+      const norm = target.split("/").reduce<string[]>((a, p) => (p === ".." ? a.slice(0, -1) : p === "." ? a : [...a, p]), []).join("/");
+      if (!/\.(ts|tsx|js|mjs|json)$/.test(spec)) { bad.push(`${file}: "${spec}"`); continue; }
+      if (/\.(ts|tsx|js|mjs)$/.test(norm)) walk(norm);
+    }
+  };
+  for (const dir of readdirSync("supabase/functions", { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith("_"))) walk(`supabase/functions/${dir.name}/index.ts`);
+  for (const b of bad) add("deploy-import", L, "error", b.split(":")[0], `imports ${b.split(": ")[1]} without its file extension: Supabase's bundler can't find it and the whole deploy stops`, "name the file: add .ts (or .js)");
+  console.log(`deploy-import: ${seen.size} files reached from the server functions, every relative import named unless reported`);
+}
+
 /* report */
 const errors = found.filter(f => f.level === "error"), warns = found.filter(f => f.level === "warn");
 const byDet = (xs: Finding[]) => Object.entries(xs.reduce((m, f) => ((m[f.detector] = (m[f.detector] ?? 0) + 1), m), {} as Record<string, number>)).map(([k, v]) => `${k} ${v}`).join(", ");
