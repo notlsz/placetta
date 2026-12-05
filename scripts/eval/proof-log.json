@@ -23230,5 +23230,115 @@
   "found": true,
   "sha256": "641fdc57ecc1e756",
   "context": " two (2) years annual notice for domestic limited liability partnership $500.00 certificate of limited partnership -- domestic limited partnership $100.00 foreign limited partnership $150.00 other registrations -- business trust $50.0"
+ },
+ {
+  "id": "wy-np-form",
+  "read": "https://sos.wyo.gov/Business/docs/BusinessFees.pdf",
+  "quote": "Nonprofit Corporations and Cooperative Marketing Associations: Articles of Incorporation*/Continuance/Domestication .........................................$50.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "daa39a0f33d3a982",
+  "context": "ter based on the company's assets located and employed in the state of wyoming. nonprofit corporations and cooperative marketing associations: articles of incorporation*/continuance/domestication.........................................$50.00 certificate of authority......................................................."
+ },
+ {
+  "id": "wy-lp-form",
+  "read": "https://sos.wyo.gov/Business/docs/BusinessFees.pdf",
+  "quote": "Limited Partnerships: Certificate of Limited Partnership* (Domestic) ...................................................$100.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "daa39a0f33d3a982",
+  "context": " w 25th street cheyenne, wy 82002-0020 ph. 307.777.7311 email: business@wyo.gov limited partnerships: certificate of limited partnership* (domestic)...................................................$100.00 certificate of registration (foreign).........................................."
+ },
+ {
+  "id": "wy-llp-form",
+  "read": "https://sos.wyo.gov/Business/docs/BusinessFees.pdf",
+  "quote": "Registered Limited Liability Partnerships: Statement of Registration (Domestic) ................................................................$100.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "daa39a0f33d3a982",
+  "context": "ter based on the company's assets located and employed in the state of wyoming. registered limited liability partnerships: statement of registration (domestic)................................................................$100.00 statement of registration (foreign)............................................"
+ },
+ {
+  "id": "ri-np-form",
+  "read": "https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf",
+  "quote": "Non-Profit Corporation – Rhode Island Form Description Online Fee Enhanced Fee Filing 200 ARTICLES OF INCORPORATION YES $35.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "28fe731ec6013257",
+  "context": "t corporation merging with any entity other than a bus. corp., llc or lp $25.00 non-profit corporation – rhode island form description online fee enhanced fee filing 200 articles of incorporation yes $35.00 $2.50 201 articles of amendment to the articles of incorporation yes $10.00 $2."
+ },
+ {
+  "id": "ri-lp-form",
+  "read": "https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf",
+  "quote": "Limited Partnership – Rhode Island Form Description Online Fee Enhanced Fee Filing 300 CERTIFICATE OF LIMITED PARTNERSHIP YES $100.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "28fe731ec6013257",
+  "context": "t corporation merging with any entity other than a bus. corp., llc or lp $25.00 limited partnership – rhode island form description online fee enhanced fee filing 300 certificate of limited partnership yes $100.00 $5.00 301 amendment to certificate of limited partnership yes $50.00 $2.50 302 "
+ },
+ {
+  "id": "ri-llp-form",
+  "read": "https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf",
+  "quote": "Filing 500 STATEMENT OF QUALIFICATION OF LIMITED LIABILITY PARTNERSHIP NO $150.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "28fe731ec6013257",
+  "context": "d liability partnership – rhode island form description online fee enhanced fee filing 500 statement of qualification of limited liability partnership no $150.00 500a renewal of registration for limited liability partnership no $50.00 502 ca"
+ },
+ {
+  "id": "ri-pc-form",
+  "read": "https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf",
+  "quote": "Professional Service Corporation – Rhode Island Form Description Online Fee Enhanced Fee Filing 112 ARTICLES OF INCORPORATION (UNDER 75,000,000 SHARES) YES $230.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "28fe731ec6013257",
+  "context": "t corporation merging with any entity other than a bus. corp., llc or lp $25.00 professional service corporation – rhode island form description online fee enhanced fee filing 112 articles of incorporation (under 75,000,000 shares) yes $230.00 $8.00 101 articles of amendment yes $50.00/$210.00 $2.50 102 restated articles "
+ },
+ {
+  "id": "ri-bc-form",
+  "read": "https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf",
+  "quote": "Benefit Corporation – Rhode Island Form Description Online Fee Enhanced Fee Filing 114 ARTICLES OF INCORPORATION (UNDER 75,000,000 SHARES) YES $230.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "28fe731ec6013257",
+  "context": "t corporation merging with any entity other than a bus. corp., llc or lp $25.00 benefit corporation – rhode island form description online fee enhanced fee filing 114 articles of incorporation (under 75,000,000 shares) yes $230.00 $6.00 101 articles of amendment yes $50.00/$210.00 $2.50 102 restated articles "
+ },
+ {
+  "id": "wa-lp-form",
+  "read": "https://app.leg.wa.gov/wac/default.aspx?cite=434-112-085",
+  "quote": "chapters 23.78 , 23.86, 25.05, 25.10, 25.15, and 25.05 RCW, fees and penalties are: (a) Public organic record One hundred eighty dollars",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e996c16668a61a00",
+  "context": "34-112-080. (7) for domestic and foreign business entities under title 23b rcw, chapters 23.78, 23.86, 25.05, 25.10, 25.15, and 25.05 rcw, fees and penalties are: (a) public organic record one hundred eighty dollars (b) foreign registration statement one hundred eighty dollars (plus applicable "
+ },
+ {
+  "id": "wa-llp-form",
+  "read": "https://app.leg.wa.gov/wac/default.aspx?cite=434-112-085",
+  "quote": "chapters 23.78 , 23.86, 25.05, 25.10, 25.15, and 25.05 RCW, fees and penalties are: (a) Public organic record One hundred eighty dollars",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e996c16668a61a00",
+  "context": "34-112-080. (7) for domestic and foreign business entities under title 23b rcw, chapters 23.78, 23.86, 25.05, 25.10, 25.15, and 25.05 rcw, fees and penalties are: (a) public organic record one hundred eighty dollars (b) foreign registration statement one hundred eighty dollars (plus applicable "
+ },
+ {
+  "id": "wa-np-form",
+  "read": "https://app.leg.wa.gov/wac/default.aspx?cite=434-112-085",
+  "quote": "For domestic and foreign nonprofit entities under Title 24 RCW, fees and penalties are: (a) Public organic record Thirty dollars",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "e996c16668a61a00",
+  "context": " appointed without consent no fee (x) other statement or report ten dollars (8) for domestic and foreign nonprofit entities under title 24 rcw, fees and penalties are: (a) public organic record thirty dollars, plus the charitable asset protection account fee (b) foreign registration stat"
  }
 ]
