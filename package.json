@@ -49,6 +49,7 @@
     "test:asks": "esbuild scripts/ask-parse-test.ts --bundle --platform=node --format=esm --outfile=.ask-parse-test.mjs --log-level=error && node .ask-parse-test.mjs; s=$?; rm -f .ask-parse-test.mjs; exit $s",
     "test:bot": "esbuild scripts/bot-crash-test.ts --bundle --platform=node --format=esm --outfile=.bot-crash-test.mjs --external:bot-avatars --log-level=error && node .bot-crash-test.mjs; s=$?; rm -f .bot-crash-test.mjs; exit $s",
     "test:crash": "node scripts/crash-smoke.mjs",
+    "test:fill": "node scripts/placetta-fill-test.mjs",
     "test:touch": "node scripts/touch-test.mjs",
     "test:abroad": "node scripts/abroad-walk.mjs",
     "test:next-path": "esbuild scripts/next-path-test.ts --bundle --platform=node --format=esm --outfile=.next-path-test.mjs --log-level=error && node .next-path-test.mjs; s=$?; rm -f .next-path-test.mjs; exit $s",

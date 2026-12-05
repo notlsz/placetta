@@ -131,6 +131,10 @@ jobs:
       # docs/LESSONS.md). It uses the filer's Playwright and the Chromium the step above installed.
       - name: No crash and no blank page in a real browser
         run: npm run test:crash
+      # Placetta Fill on an agency page built the ways agency pages are: it fills what fits, leaves a field that fits
+      # two values, never a passport or bank field, never ticks a box or presses submit (scripts/placetta-fill-test.mjs)
+      - name: Placetta Fill in a real browser
+        run: npm run test:fill
       # the same built app as a touch phone: Updates' swipe (right approves, left sets aside, a scroll stays a scroll, a
       # mouse never swipes, both can be taken back), then every page as Safari on an iPhone sees it (no field that zooms
       # the page, no vh height, safe areas, the home screen) and every text link taking a 44px tap (scripts/touch-test.mjs)

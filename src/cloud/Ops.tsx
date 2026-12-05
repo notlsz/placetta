@@ -3,6 +3,7 @@ import { useApp } from "../ctx";
 import { B, type Bi } from "../model";
 import { fmtAgo, money } from "../time";
 import { startsBy, taskKind } from "../whiteGlove";
+import { fillBookmarklet, fillEntries, fillScript } from "../placettaFill";
 import { I, Pill, Select } from "../ui";
 import * as api from "./api";
 import { openSettings } from "../Settings";
@@ -85,6 +86,36 @@ function Copy({ text }: { text: string }) {
   return <button type="button" className="icbtn copy" title={lang === "zh" ? "复制" : "Copy"} aria-label={lang === "zh" ? "复制" : "Copy"} onClick={() => { void navigator.clipboard?.writeText(text); say(lang === "zh" ? "已复制" : "Copied"); }}><I.copy /></button>;
 }
 
+/* Placetta Fill (src/placettaFill.ts): what a specialist uses on any agency page, in their own browser, including sites
+   that refuse Odelia's filer and forms abroad with no route of hers. The bookmark fills what fits from what the owner
+   approved and never presses submit; the script is the same thing to paste in the console where a site blocks
+   bookmarks; the filled form is the owner's approved PDF, for a paper form or an upload. */
+function FillKit({ f }: { f: api.QueueRow }) {
+  const { lang, say } = useApp();
+  const zh = lang === "zh";
+  const entries = useMemo(() => fillEntries(f.payload.fields), [f.payload.fields]);
+  const bm = useMemo(() => fillBookmarklet(entries), [entries]);
+  const script = useMemo(() => fillScript(entries), [entries]);
+  if (!entries.length && !f.payload.pdf_path) return null;
+  const download = async () => {
+    try { const blob = await api.downloadDoc(f.payload.pdf_path!); const u = URL.createObjectURL(blob); const x = document.createElement("a"); x.href = u; x.download = `${(f.payload.official ?? "form").replace(/[^\w-]+/g, "-")}.pdf`; x.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+    catch (e) { say((e as api.ApiError).message); }
+  };
+  return (
+    <section className="q-fill">
+      <h3>{zh ? "快哉填表" : "Placetta Fill"}</h3>
+      <p className="note">{zh
+        ? `在机构的页面上一键填好 ${entries.length} 项已批准的内容（在您自己的浏览器中，任何网站都可用）。它从不点击提交，不覆盖已填内容，不填写护照、银行或密码，12 小时后失效。`
+        : `Fills the ${entries.length} approved value${entries.length === 1 ? "" : "s"} into the agency's own page, in your browser, on any site. It never presses submit, never writes over a field, never fills a passport, bank or password field, and stops working after 12 hours.`}</p>
+      <div className="m-btns">
+        {entries.length > 0 && <a className="pill ink sm" ref={el => { if (el) el.setAttribute("href", bm); }} onClick={e => { e.preventDefault(); say(zh ? "把这个按钮拖到书签栏，然后在机构页面上点击它" : "Drag this to your bookmarks bar, then click it on the agency's page"); }} draggable title={zh ? "拖到书签栏" : "Drag to your bookmarks bar"}>{zh ? "快哉填表（拖到书签栏）" : "Placetta Fill (drag to bookmarks)"}</a>}
+        {entries.length > 0 && <button type="button" className="pill quiet sm" onClick={() => { void navigator.clipboard?.writeText(script).then(() => say(zh ? "已复制：在机构页面按 F12，粘贴到控制台" : "Copied: on the agency's page press F12 and paste it in the Console"), () => say(zh ? "无法复制" : "Couldn't copy")); }}>{zh ? "复制填表脚本" : "Copy fill script"}</button>}
+        {f.payload.pdf_path && <button type="button" className="pill quiet sm" onClick={() => void download()}><I.download />{zh ? "下载已填表格" : "Download the filled form"}</button>}
+      </div>
+    </section>
+  );
+}
+
 function Detail({ f, me, onChange }: { f: api.QueueRow; me: string; onChange: () => void }) {
   const { b, lang, say } = useApp();
   const [logins, setLogins] = useState<api.AgencyLogin[]>([]);
@@ -122,7 +153,7 @@ function Detail({ f, me, onChange }: { f: api.QueueRow; me: string; onChange: ()
 
       <section>
         <h3>{lang === "zh" ? "在哪里提交" : "Where to file"}</h3>
-        <p className="q-line">{f.portal_url ? <a href={f.portal_url} target="_blank" rel="noreferrer">{f.portal_url}<I.ext /></a> : "-"}{p.form ? <span>{b(p.form)}</span> : null}</p>
+        <p className="q-line">{f.portal_url || p.source?.url ? <a href={f.portal_url || p.source!.url} target="_blank" rel="noreferrer">{f.portal_url || p.source!.url}<I.ext /></a> : "-"}{p.form ? <span>{b(p.form)}</span> : null}</p>
         {logins.length > 0 && (
           <ul className="q-logins">
             {logins.map(l => (
@@ -133,6 +164,8 @@ function Detail({ f, me, onChange }: { f: api.QueueRow; me: string; onChange: ()
           </ul>
         )}
       </section>
+
+      <FillKit f={f} />
 
       {f.agent_state && (
         <section>
@@ -309,7 +342,7 @@ export function Queue() {
               <div className="tray">{tasks.map(t => (
                 <div key={t.id} className="row q-row-btn q-task">
                   <button type="button" className="arow-n" onClick={() => { if (t.filing_id) setSel(t.filing_id); }} disabled={!t.filing_id}>
-                    <b title={t.title}>{t.title}</b><small title={startsBy(t) ? b(startsBy(t)!.text) : undefined}>{startsBy(t) ? <>{b(KIND.white_glove)}{lang === "zh" ? "，" : ", "}<span className={startsBy(t)!.late ? "late" : undefined}>{b(startsBy(t)!.text)}</span>{t.business ? (lang === "zh" ? "，" : ", ") + t.business : ""}</> : [t.business, b(KIND[taskKind(t)] ?? B(t.kind, t.kind))].filter(Boolean).join(lang === "zh" ? "，" : ", ")}</small>
+                    <b title={t.title}>{t.title}</b><small title={startsBy(t) ? b(startsBy(t)!.text) : undefined}>{startsBy(t) ? <>{b(KIND.white_glove)}{lang === "zh" ? "，" : ", "}<span className={startsBy(t)!.soon ? "soon" : undefined}>{b(startsBy(t)!.text)}</span>{t.business ? (lang === "zh" ? "，" : ", ") + t.business : ""}</> : [t.business, b(KIND[taskKind(t)] ?? B(t.kind, t.kind))].filter(Boolean).join(lang === "zh" ? "，" : ", ")}</small>
                   </button>
                   <small className="ago">{fmtAgo(t.created_at, lang)}</small>
                   <Pill sm kind="quiet" onClick={() => void finish(t.id)}>{lang === "zh" ? "完成" : "Done"}</Pill>

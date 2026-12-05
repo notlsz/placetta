@@ -260,6 +260,18 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
     }
     case "filing_queue_v2": {
       if (!isStaff(c)) return pgErr("Placetta team only.");
+      // a team account with no customer filings yet sees one white-glove example, to work it end to end (preview only)
+      if (!t("filings").length && !db.tables.__exampleFiling) {
+        db.tables.__exampleFiling = [{}];
+        const ws = t("workspaces")[0];
+        const Bx = (en: string, zh: string) => ({ en, zh });
+        t("filings").push({ id: uuid(), workspace_id: ws?.id ?? null, app_id: "preview-example", title: Bx("Ohio Articles of Organization (preview example)", "俄亥俄州有限责任公司组织章程（预览示例）"), agency: Bx("Ohio Secretary of State", "俄亥俄州州务卿"), portal_url: null, fee_estimate: 99,
+          payload: { official: "oh-sos-llc", source: { label: "ohiosos.gov", url: "https://www.ohiosos.gov/businesses/" }, checklist: [], attachments: [], does: [],
+            fields: [{ label: Bx("Business name", "企业名称"), value: "Jade Garden LLC" }, { label: Bx("Principal office address", "主要办公地址"), value: "100 Main St" }, { label: Bx("City", "城市"), value: "Columbus" }, { label: Bx("State", "州"), value: "Ohio" }, { label: Bx("ZIP code", "邮编"), value: "43215" }, { label: Bx("Email", "电子邮件"), value: "owner@jadegarden.example" }] },
+          status: "requested", approved_at: now(), approved_by: null, assigned_to: null, requirements_checked: false, confirmation_number: null, fee_paid: null, receipt_path: null, note: null, payment_url: null, customer_paid_at: null, submitted_at: null, decided_at: null, updated_at: now(),
+          channel: "team", agent_state: "handoff", agent_log: [{ at: now(), en: "A Placetta specialist files this one for you by hand.", zh: "这一份由快哉专员为您人工提交。", kind: "white_glove" }] });
+        save();
+      }
       const order = ["requested", "in_progress", "needs_info", "submitted"];
       return json(t("filings").map((f): Row => ({ ...f, business: t("workspaces").find(w => w.id === f.workspace_id)?.name ?? "", approver_email: userOf(String(f.approved_by))?.email ?? null, assignee_email: f.assigned_to ? userOf(String(f.assigned_to))?.email ?? null : null }))
         .sort((a, b) => ((order.indexOf(String(a.status)) + 5) % 9) - ((order.indexOf(String(b.status)) + 5) % 9)));
