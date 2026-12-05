@@ -5,7 +5,7 @@ import { daysFromNow, daysUntil, fmtDay, money } from "./time";
 import { I } from "./ui";
 import { useEvidence } from "./evidence";
 import { taskVerb } from "./tasks";
-import { canFileLine, firstRunFacts, needLine, nowLine, restLine, whoFiles, type FirstRun } from "./firstRun.ts";
+import { canFileLine, firstRunFacts, firstToFill, needLine, nowLine, restLine, whoFiles, type FirstRun } from "./firstRun.ts";
 import { CheckList, ChecksSheet } from "./Checks";
 import { TrustShare } from "./TrustShare";
 import { openSettings } from "./Settings";
@@ -97,9 +97,8 @@ export function FirstAction({ title }: { title: string }) {
   const zh = lang === "zh";
   // one she files, else one she prepares for the owner to send; a step that is the owner's own (a counter visit, a
   // certificate) or not confirmed yet comes last. Seen 2026-12-03 in a real browser: Macau's first application was
-  // the company registration, which is handed in in person.
-  const open = ws.apps.filter(a => a.status !== "approved");
-  const app = open.find(a => whoFiles(a) === "odelia") ?? open.find(a => whoFiles(a) === "online" || whoFiles(a) === "prepares") ?? open[0];
+  // the company registration, which is handed in in person. The order is src/firstRun.ts firstToFill's.
+  const app = firstToFill(ws.apps);
   if (!app) return null;
   // nothing in the plan is confirmed yet (a country the registry doesn't hold): the first thing she does is read the
   // agency's own page, not fill a form nobody has seen. The step is named without its "We'll confirm with" tail.

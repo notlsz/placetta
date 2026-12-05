@@ -240,7 +240,7 @@ export const LATER_STATES: StateData[] = [
       "llc-form": { doc: ["Certificate of Organization", "组织证书"], form: "Certificate of Organization (limited liability company)", fee: 100, feeNote: NE_ONLINE,
         url: "https://sos.nebraska.gov/sites/default/files/doc/business-services/Corporations/Forms/CertificateOfOrganization.pdf",
         proof: [NE_FEES, "Certificate of Organization $110 (In-Office) / $100 (Online)"] },
-      "corp-form": { form: "Articles of Incorporation", fee: 100, feeNote: NE_ONLINE, proof: [NE_FEES, "Articles of Incorporation and Domestication $110 (In-Office) / $100 (Online)"] },
+      "corp-form": { form: "Articles of Incorporation", fee: 100, feeNote: NE_ONLINE, proof: [NE_FEES, "Articles of Incorporation $110 (In-Office) / $100 (Online)"] },
       "llc-qualify": { doc: ["Application for Certificate of Authority", "营业授权证书申请"], form: "Application for Certificate of Authority (foreign limited liability company)", fee: 100, feeNote: NE_ONLINE,
         url: NE_FLLC, proof: [NE_FLLC, "FILING FEE: $110.00 (In-Office) / $100.00 (Online) + $10 for Certificate"] },
       "corp-qualify": { doc: ["Application for Certificate of Authority", "营业授权证书申请"], form: "Application for Certificate of Authority to Transact Business (foreign corporation)", fee: 100, feeNote: NE_ONLINE,

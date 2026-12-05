@@ -78,7 +78,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   but WebFetch reads a section's own page. Find § 110.07's page there, quote it, and add `renewsProof` to sgb-license.
 - Pages that answer "not found" and are carried on their last-seen day: each one moved or was taken down, and is to be
   found at its new address before the day runs out. (Thailand's VAT page, rd.go.th/english/6043.html, answered
-  "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list.) Answering 404 since
+  "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list. It has not moved: the
+  address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Answering 404 since
   2026-12-01 and last seen in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
   PDF, Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
 - Chicago (2026-12-05): the city moved its licensing pages to chicago.gov/city/en/sites/chicago-business-licensing.
@@ -147,6 +148,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-05, the fixing task, fourth run of the day (17:00 UTC): no watch issue open; the sweep held (468 places, 11
+  kinds, 5,148 plans, baseline met); the nightly walk, which GitHub started at 16:36 UTC, failed in the browser on all
+  six Macau sign-ups (issue #53): Home's "Fill your first application" named the company registration, a counter
+  visit. Cause: the white-glove change gave "who files" a new answer (a Placetta specialist) that Home's picker had no
+  place for, so it fell back to the plan's first row. Fixed: the choice is one function with every answer in its table
+  (src/firstRun.ts `firstToFill`), and the licence drawer, which told the owner of a specialist's row "you send it",
+  has the specialist's own line (`WHO_SAYS`). `test:abroad` 38 of 38 after; drawers looked at, at 375 and 1280.
+  Re-read of 2,388 sentences: 2,287 found with curl, 46 by WebFetch, 10 in a browser, 45 unreadable today (last-seen
+  day kept; eight not-found pages, the ones named below), none missing. Nebraska split one line of its fee table in
+  two today ("Articles of Incorporation $110 (In-Office) / $100 (Online)", same fee): the corporation row quotes the
+  new line, read by the reader. Thailand's VAT page was "not found" again: its address gives the page on some requests
+  and the site's 404 page on others, seconds apart; the reader now asks such a page up to four more times, and read it.
+  Two lessons, three new properties (134 hold). Every suite CI runs passed here before the push (48 of 48), with
+  the deno tests, the build and the leak check. Late schedule: the heartbeat (8.7 h). No widening: today's first run
+  made it.
 - 2026-12-05, the fixing task, third run of the day (13:00 UTC): no watch issue open; the sweep held (468 places, 11
   kinds, 5,148 plans, baseline met); CI on main green; the walk's issue (#53) is still open only because GitHub has not
   started the nightly walk since December 4, 16:25 UTC: its lines pass on main (registry 1,422 entries, accuracy every

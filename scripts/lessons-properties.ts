@@ -40,6 +40,7 @@ const readPlaybook = (p: string) => readPlaybookFile(p, "utf8");
 import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
+import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { dollarsInWords, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
@@ -308,6 +309,22 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     return (!!is && is[0] === want && (!want || is[1]) && notFoundPage(t) === want && sweepOk) || `${t.slice(0, 40)}: proof-read says ${JSON.stringify(is)}, the sweep's rule ${notFoundPage(t)}, its finding ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
+// 2026-12-05: Thailand's Revenue Department answered its VAT page's address with the page on some requests and its own
+// "404" page on others, seconds apart. One retry called it gone on one run in three, and the page went on and off the
+// moved list with each run. A sentence found before whose page now calls itself not found is asked a few more times
+// (scripts/eval/proof-read.py read_again): found on any of them it is read; found on none, it is carried as before.
+{
+  const PAGE = "Value Added Tax. Any person who regularly supplies goods and has an annual turnover exceeding 1.8 million baht is subject to VAT.", GONE = "404 ข้อผิดพลาด | กรมสรรพากร";
+  const cases: [string, string[], boolean, number][] = [
+    ["the page on the third request", [GONE, GONE, PAGE, GONE], true, 3], ["the page at once", [PAGE], true, 1], ["the page on the last request", [GONE, GONE, GONE, PAGE], true, 4],
+    ["never the page", [GONE, GONE, GONE, GONE, PAGE], false, 4], ["no answer, then the page", ["", PAGE], true, 2], ["the page without the sentence", ["Value Added Tax. Rates."], false, 4],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nout=[]\nfor seq in json.load(sys.stdin):\n    n=[0]\n    def fetch(ua, seq=seq, n=n):\n        t=seq[min(n[0],len(seq)-1)]; n[0]+=1\n        return (t or None, '200' if t else '000')\n    got=m.read_again(fetch, 'has an annual turnover exceeding 1.8 million baht is subject to VAT', wait=0)\n    out.append([got is not None, n[0]])\nprint(json.dumps(out))"], { input: JSON.stringify(cases.map(c => c[1])), encoding: "utf8" });
+  const got: [boolean, number][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a page that answers its address with a not-found page on some requests is asked again, at most four times, and read when any holds the sentence", cases.map((c, i) => [c[0], c[2], c[3], got[i]] as const), ([name, found, asks, is]) =>
+    (!!is && is[0] === found && is[1] === asks) || `${name}: ${JSON.stringify(is)}, wanted ${found} after ${asks} requests${py.status ? " (" + py.stderr.slice(0, 300) + ")" : ""}`);
+}
+
 // 2026-12-01: "Düsseldorf", "Kraków", "München" and "Århus" matched no city (the place is read with its accents off, the
 // names weren't), so each was planned as a US address; and 都柏林 (Dublin) read as Berlin, 威尼斯 (Venice) as Nice, because
 // the shorter name sits inside the longer one. PROVED on every name of every city in the library.
@@ -479,6 +496,25 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const r = readStart(l), bad = r ? own(r.city, r.state, code, r.what) : "not read";
         const food = r ? firstWorkspace({ what: r.what, city: r.city, state: r.state, lang: r.lang, months: 3 }).state.apps.some(a => /food|restaurant|食|餐/i.test(a.name.en + a.name.zh)) : false;
         return (r?.city === city && r.state === state && !!r.whereZh && !bad && food) || `${l}: ${JSON.stringify(r)} ${bad}${food ? "" : " (no food licence)"}`; });
+      // Dec 5: the white-glove change gave whoFiles a new answer ("team": a Placetta specialist files it) and Home's
+      // picker, which lived in the component and listed the answers it knew, had no place for it: Macau's food licence
+      // became a specialist's, and "Fill your first application" fell back to the plan's first row, the company
+      // registration handed in at a counter. Only the browser walk saw it, a day later. The choice is one function
+      // now, and wherever a plan holds a step someone other than the owner files, the first one offered is such a step.
+      forEvery("first application: Home never offers the owner's own step first while the plan holds one Odelia or a specialist takes",
+        [...PLACES.flatMap(([city, state]) => ["Milk tea shop", "Restaurant", "Bakery", "Bar", "Clothing shop"].map(w => [w, city, state] as const)),
+          ...([["Wuhan", "China"], ["San Jose", "CA"], ["Flushing", "NY"], ["Houston", "TX"], ["Chicago", "IL"], ["Pittsburgh", "PA"], ["Miami", "FL"], ["Seattle", "WA"], ["Las Vegas", "NV"], ["Honolulu", "HI"], ["London", "United Kingdom"], ["Paris", "France"], ["Singapore", "Singapore"], ["Tokyo", "Japan"], ["Toronto", "Canada"], ["Reykjavik", "Iceland"]] as const).flatMap(([city, state]) => ["Milk tea shop", "Restaurant", "Nail salon"].map(w => [w, city, state] as const))],
+        ([what, city, state]) => {
+          const apps = firstWorkspace({ what, city, state, lang: "en", notFormed: true, months: 3 }).state.apps;
+          const first = firstToFill(apps), who = first ? whoFiles(first) : "none", others = apps.filter(a => !["you", "confirm"].includes(whoFiles(a)));
+          const rank = { odelia: 0, online: 1, prepares: 1, team: 2 } as Record<string, number>;
+          return (apps.length > 0 && (others.length === 0 ? first === apps[0] : who in rank && others.every(a => rank[whoFiles(a)] >= rank[who]))) || `${what} in ${city}, ${state}: first is ${first?.name.en} (${who}), while ${others.map(a => `${a.name.en} (${whoFiles(a)})`).join(", ")}`; });
+      // The same day, the same cause, one screen on: the licence's drawer said of a specialist's row "Odelia fills it
+      // and you send it" (its wording was a chain with an else). Each answer has its own words, in both languages.
+      forEvery("drawer: who files a licence is said in its own words for every answer, and only the owner's rows are called the owner's to send",
+        (Object.keys(WHO_SAYS) as (keyof typeof WHO_SAYS)[]).flatMap(w => (["en", "zh"] as const).map(l => [w, l] as const)), ([w, l]) => {
+          const t = `${WHO_SAYS[w].note[l]} ${WHO_SAYS[w].foot[l]}`, sends = /you send it|由您提交/.test(t), yours = /yours|由您本人/.test(t), specialist = /specialist|专员/.test(t);
+          return (sends === (w === "prepares") && yours === (w === "you") && specialist === (w === "team") && !!WHO_SAYS[w].act[l]) || `${w} ${l}: ${t}`; });
       forEvery("sign-up abroad: a cuisine or a US town is not one of the four (Hong Kong style cafe, 上海菜馆, Shanghai, WV, St. Louis, MO)",
         [["Hong Kong style cafe in Flushing, NY", "Flushing, NY"], ["Shanghai dumpling restaurant in Houston TX", "Houston, TX"], ["Shanghai noodle shop in Dayton, OH", "Dayton, OH"], ["上海菜馆，纽约法拉盛", "Flushing, NY"], ["港式茶餐厅，洛杉矶", "Los Angeles, CA"],
           ["Hong Kong style cafe", null], ["上海菜馆", null], ["a Shanghai dumpling shop", null], ["Milk tea shop in Macon, MO", "Macon, MO"], ["Bakery in St. Louis, MO", "St. Louis, MO"], ["Restaurant in Shanghai, WV", "Shanghai, WV"]] as [string, string | null][], ([l, want]) => {
