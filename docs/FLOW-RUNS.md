@@ -61,6 +61,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
+- The new sign-in emails (scripts/auth-emails.mjs, 2026-12-04) aren't live: the deploy's Supabase access token can't
+  read or change the sign-in settings (Supabase answers 403, `auth_config_read`). Give the repository secret
+  `SUPABASE_ACCESS_TOKEN` a token with Auth config access and the next deploy applies them; or paste the twelve files
+  `node scripts/auth-emails.mjs --export <dir>` writes into Authentication, Emails in the Supabase dashboard.
 - Stripe, before the first license is sold: there is no active live price with lookup key
   `placetta_license_on_approval` ($149.00, one time, USD). Until it exists a new license is quoted by the team and
   nothing is charged (`src/pricing.ts` `SIMPLE_PRICE_ENV`; the billing health check has logged it daily). The store

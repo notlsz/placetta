@@ -13,14 +13,16 @@
 //   stripe       a US company with its EIN and formation papers, while Stripe's Financial Accounts are on for
 //                Placetta (BANK_PARTNERS lists "stripe", and Stripe has approved the platform for the treasury
 //                capability): opened by API, the owner verifies on Stripe's own page.
-//   (Airwallex, next: its connected accounts open business accounts by API in Hong Kong and its other markets,
-//   AIRWALLEX_MARKETS. Not wired yet: its onboarding endpoints are read and tested against its sandbox first.)
+//   airwallex    a company in a market Airwallex opens connected accounts in (AIRWALLEX_MARKETS: Hong Kong first),
+//                while BANK_PARTNERS lists "airwallex": the account is created by API with the company filled in, and
+//                the owner verifies on Airwallex's hosted flow (its docs: "redirects account holders from your platform
+//                to an Airwallex-hosted form"; "This method supports business accounts only").
 //   packet       anywhere else, or before a partner is on: Odelia assembles the bank's file (formation papers, EIN or
 //                registration certificate, the owners, the address) and the owner applies at the bank they choose;
 //                a traditional bank's own application is the owner's (banks identify each owner in person or by video).
 // Pure: the server's bank function (supabase/functions/bank) does the I/O. Tested in scripts/banking-test.ts.
 
-export type BankProvider = "stripe" | "packet";
+export type BankProvider = "stripe" | "airwallex" | "packet";
 export type Bi = { en: string; zh: string };
 const B = (en: string, zh: string): Bi => ({ en, zh });
 
@@ -48,6 +50,8 @@ export function missingFor(c: Company, p: BankProvider): Missing[] {
   if (!c.taxId?.trim()) out.push("tax_id");
   if (!c.docs.includes("formation")) out.push("formation_doc");
   if (p === "stripe" && !c.docs.includes("ein")) out.push("ein_doc");
+  // Airwallex's hosted flow asks the owner for the registration number itself
+  if (p === "airwallex") return out.filter((m) => m !== "tax_id");
   if (!(c.description ?? c.segment)) out.push("description");
   return out;
 }
@@ -63,6 +67,7 @@ export function bankRoute(c: Pick<Company, "country" | "entity">, on: string[]):
   const live = new Set(on.map((x) => x.trim().toLowerCase()));
   // Stripe's Financial Accounts are for US businesses, not people: a sole proprietor's account is theirs to open
   if (c.country === "US" && c.entity !== "sole" && live.has("stripe")) return "stripe";
+  if (AIRWALLEX_MARKETS.includes(c.country) && c.entity !== "sole" && live.has("airwallex")) return "airwallex";
   return "packet";
 }
 
@@ -192,4 +197,31 @@ export function companyFrom(o: { facts: FactLite[]; name?: string | null; countr
     taxId: tax, address: o.country === "US" ? usAddress(addr) : null, segment: o.segment ?? null,
     description: f(/^what you sell$/i) || o.what || null, docs: o.docs, email: o.email ?? null,
   };
+}
+
+/* ------------------------------ Airwallex (connected accounts, hosted flow) ------------------------------ */
+
+/** The connected account Airwallex creates (POST /api/v1/accounts/create): the company and the owner's agreement, which
+ *  the owner gave in Placetta when they approved the application. Identity is collected on Airwallex's hosted flow. */
+// Only the fields Airwallex's onboarding docs show (business_name; an address's address_line1, suburb, state,
+// postcode, country_code); the rest the owner gives on Airwallex's page.
+export function airwallexAccountBody(c: Company, o: { email: string; workspace: string }) {
+  return {
+    primary_contact: { email: o.email },
+    account_details: { business_details: { business_name: c.name.trim(),
+      registration_address: { country_code: c.country, ...(c.address ? { address_line1: c.address.line1, ...(c.address.line2 ? { address_line2: c.address.line2 } : {}), suburb: c.address.city, ...(c.address.region ? { state: c.address.region } : {}), ...(c.address.postal ? { postcode: c.address.postal } : {}) } : {}) } } },
+    customer_agreements: { agreed_to_terms_and_conditions: true, agreed_to_data_usage: true },
+    metadata: { workspace: o.workspace, placetta: "bank" },
+  };
+}
+/** Where an Airwallex account stands, from its status (its docs: SUBMITTED is pending review; ACTION_REQUIRED is a
+ *  request for information; SUSPENDED is final). */
+export function airwallexStatus(status: string | null | undefined): BankStatus {
+  switch ((status ?? "").toUpperCase()) {
+    case "ACTIVE": return "open";
+    case "SUBMITTED": return "review";
+    case "SUSPENDED": return "refused";
+    case "CREATED": case "ACTION_REQUIRED": return "identity";
+    default: return "error";
+  }
 }

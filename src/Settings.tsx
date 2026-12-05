@@ -297,6 +297,7 @@ function BankGroup() {
   const pin = usePin();
   const [st, setSt] = useState<api.BankState | null>(null);
   const [busy, setBusy] = useState(false);
+  const [terms, setTerms] = useState(false);
   const load = () => { if (cloud) void api.bankGet(cloud.wsId).then(setSt).catch(() => setSt(null)); };
   useEffect(load, [cloud?.wsId]);
   if (!cloud || !st) return null;
@@ -309,13 +310,18 @@ function BankGroup() {
       ...st.packet.bring.map(x => ({ label: x, right: <em className="lock">{zh ? "开户时提供" : "Bring it"}</em> })),
     ] : []),
   ];
+  const aw = st.provider === "airwallex";
   const act = !cloud.owner ? null
-    : st.provider === "stripe" && (st.status === "draft") ? <Btn guard disabled={busy || st.missing.length > 0} onClick={() => go(() => api.bankApply(cloud.wsId))}>{zh ? "申请开户" : "Apply"}</Btn>
-    : st.provider === "stripe" && st.status === "identity" ? <Btn guard disabled={busy} onClick={() => go(() => api.bankLink(cloud.wsId))}>{zh ? "核实所有人" : "Verify owners"}</Btn>
+    : st.provider !== "packet" && st.status === "draft" ? <>
+        {aw && <label className="sg-inline"><Toggle on={terms} set={setTerms} label={zh ? "同意 Airwallex 条款" : "Agree to Airwallex's terms"} /><small>{zh ? "我同意 Airwallex 的条款及其对公司资料的使用" : "I agree to Airwallex's terms and its use of the company's details"}</small></label>}
+        <Btn guard disabled={busy || st.missing.length > 0 || (aw && !terms)} onClick={() => go(() => api.bankApply(cloud.wsId, aw && terms))}>{zh ? "申请开户" : "Apply"}</Btn></>
+    : st.provider !== "packet" && st.status === "identity" ? <Btn guard disabled={busy} onClick={() => go(() => api.bankLink(cloud.wsId))}>{zh ? "核实所有人" : "Verify owners"}</Btn>
     : null;
   return (
     <Group id="bank" title={B("Business bank account", "企业银行账户")}
-      note={st.provider === "stripe"
+      note={st.provider === "airwallex"
+        ? B("Odelia applies with Airwallex from the formation papers on file. You verify each owner on Airwallex's own page. Placetta never sees an ID or account number and never moves money.", "Odelia 依据存档的设立文件向 Airwallex 申请。您在 Airwallex 页面核实每位所有人。快哉不会看到证件号或账号，也从不转移资金。")
+        : st.provider === "stripe"
         ? B("Odelia applies with Placetta's bank partner from the formation papers and EIN letter on file. You verify each owner on the partner's own page. Placetta never sees an ID or account number and never moves money.", "Odelia 依据存档的设立文件和 EIN 确认函向快哉的银行合作方申请。您在合作方页面核实每位所有人。快哉不会看到证件号或账号，也从不转移资金。")
         : B("Odelia puts together the bank's file from what's on file. Banks identify each owner themselves, in person or by video, so you apply at the bank you choose.", "Odelia 根据存档材料准备银行开户文件。银行须亲自（到场或视频）核实每位所有人，因此请到您选择的银行申请。")}
       rows={rows.map(r => ({ ...r, label: r.label }))}>
