@@ -51,6 +51,7 @@ import { WorkPage } from "./Work";
 import { ReplayDrawer } from "./Watch";
 import { inChat, keepRun } from "./replay";
 import { PlaybooksPage } from "./Playbooks";
+import { FinancesPage } from "./Finances";
 import { CommandBar, useCommandKey } from "./CommandBar";
 import { Walkthrough } from "./Walkthrough";
 import { Headquarters } from "./Headquarters";
@@ -1466,6 +1467,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       kitUndo: async id => { if (!ownerOk()) return; try { await api.kitUndo(cloud.wsId, id); await refresh(); say(lang === "zh" ? "已取消，未寄出任何内容。" : "Canceled. Nothing was mailed."); } catch (e) { fail(e); } },
       cancelFiling: async id => { if (!ownerOk()) return; try { await api.cancelFiling(id); await refresh(); } catch (e) { fail(e); } },
       stopFiling: id => takeBack(id, "stop"),
+      takeControl: async id => { try { await api.takeControl(cloud.wsId, id); await refresh(); say(lang === "zh" ? "Odelia 会在下一步把浏览器交给您。" : "Odelia hands you the browser at her next step."); } catch (e) { fail(e); } },
       // the undo window (src/hold.ts, supabase/functions/file): Undo while it's held, or Send now
       undoFiling: id => takeBack(id, "undo"),
       sendFilingNow: async id => { if (!ownerOk()) return; try { await api.sendFilingNow(cloud.wsId, id); await refresh(); say(lang === "zh" ? "好的，现在发送。" : "Sending it now."); } catch (e) { fail(e); } },
@@ -1620,6 +1622,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     queue: cloud?.me.staff ? <Queue /> : cloud?.me.staff_email ? <QueueLocked /> : <Overview />,
     hq: cloud?.hq.length ? <Headquarters lang={lang} initial={cloud.hq} /> : !cloud ? <Headquarters lang={lang} initial={[]} sample={{ ws: view_, team: collab }} /> : <Overview />,
     partner: <PartnerPage lang={lang} sample={!cloud} />,
+    finances: <FinancesPage />,
   }[view];
   // Home's count is everything waiting on the owner: the same list as Home's "Do this next" and "Waiting on you" and the
   // chat's greeting (src/doNext.ts todos), never the approvals alone
@@ -1685,6 +1688,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       )}
       <ul className="nav">
         <li><button type="button" className="cmdk-open" onClick={() => setCmdk(true)} title={lang === "zh" ? "搜索，或直接交给 Odelia" : "Search, or hand Odelia a job"}><I.find /><span>{lang === "zh" ? "搜索" : "Search"}</span><kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}</kbd></button></li>
+        <li><a {...navLink("finances")} aria-current={view === "finances" ? "page" : undefined} title={slim ? (lang === "zh" ? "财务" : "Finances") : undefined}><I.card /><span>{lang === "zh" ? "财务" : "Finances"}</span><em className="nav-beta">Beta</em></a></li>
         {canHq && (moreOpen || phone || !SIDE_MORE) && <li><a {...navLink("hq")} aria-current={view === "hq" ? "page" : undefined} title={slim ? t("nav_hq") : undefined}><I.hq /><span>{t("nav_hq")}</span></a></li>}
         {!!partnerMe && <li><a {...navLink("partner")} aria-current={view === "partner" ? "page" : undefined} title={slim ? b(B("Partner", "合作伙伴")) : undefined}><I.user /><span>{b(B("Partner", "合作伙伴"))}</span></a></li>}
         {(cloud?.me.staff || cloud?.me.staff_email) && <li><a {...navLink("queue")} aria-current={view === "queue" ? "page" : undefined} title={slim ? t("nav_queue") : undefined}><I.queue /><span>{t("nav_queue")}</span></a></li>}
