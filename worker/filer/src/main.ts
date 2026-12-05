@@ -10,7 +10,7 @@ import { DEST } from "../../../supabase/functions/file/destinations.ts";
 import { accountOf } from "../../../supabase/functions/file/accounts.ts";
 import { defaultDeps, launcher, opener, type OpenOpts } from "./browsers.ts";
 import { checkEnv, missingLines } from "./env.ts";
-import { LiveViews } from "./live.ts";
+import { LiveViews, ancestorsOf } from "./live.ts";
 import { FilerLabeler, FilerModel } from "./model.ts";
 import { Router, usableSeats } from "./llm.ts";
 import { PLAYBOOKS, playbookFor } from "./playbooks.ts";
@@ -99,7 +99,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   assertNotRoot();
   const env = checkEnv(process.env);
   for (const w of env.warnings) console.warn("filer:", w);
-  const live = new LiveViews(env.publicUrl);
+  const live = new LiveViews(env.publicUrl, Date.now, ancestorsOf(process.env.FILER_APP_ORIGINS));
   const health: Health = { env, started: new Date().toISOString(), version: VERSION, playbooks: PLAYBOOKS.length, probes: probesOf().length,
     lastHeartbeat: null, lastHeartbeatError: null, lastClaim: null, lastProbe: null, probeDrift: null, running: 0 };
   // A wake (POST /wake) cuts the slots' idle wait short and beats at once, so the app sees the worker live within seconds.

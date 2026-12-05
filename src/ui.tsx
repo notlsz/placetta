@@ -233,7 +233,9 @@ export function Modal({ label, onClose, children, wide }: { label: string; onClo
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     box.current?.focus();
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    // Escape closes this window and nothing under it: the key is marked handled, so the drawer below (Sheet) leaves it
+    // (Dec 5: closing Odelia's browser with Escape closed the licence drawer under it too)
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); onClose(); } };
     window.addEventListener("keydown", k);
     return () => { window.removeEventListener("keydown", k); prev?.focus?.(); };
   }, [onClose]);
@@ -253,7 +255,7 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     box.current?.focus();
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(".modal, .voice")) onClose(); };
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".modal, .voice")) onClose(); };
     window.addEventListener("keydown", k);
     return () => { window.removeEventListener("keydown", k); prev?.focus?.(); };
   }, [onClose]);

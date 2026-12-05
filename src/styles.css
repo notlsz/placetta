@@ -1576,7 +1576,6 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .fl-ctl-tx small { color: var(--ink3); font-size: 12px; overflow-wrap: anywhere; }
 .fl-ctl-act { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .fl-ctl-act .pill { gap: 6px; }
-@media (max-width: 640px) { .fl-ctl { grid-template-columns: minmax(0, 1fr); } .fl-ctl-shot { width: 100%; } .fl-ctl-act { justify-content: flex-start; } }
 .fl-f { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px 12px; border-top: 1px solid var(--line); }
 .fl-f .pill { gap: 6px; }
 .fl-f small { margin-left: auto; font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }

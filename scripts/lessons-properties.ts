@@ -29,6 +29,7 @@ import { ideas } from "../src/ideas.ts";
 import { SAMPLE, type Workspace } from "../src/model";
 import { verified } from "../supabase/functions/stripe-webhook/logic.ts";
 import { stampName } from "../src/Approved.tsx";
+import { masked } from "../src/fieldMask";
 import { textApprovable } from "../src/textApprove";
 import { addDays } from "../src/runway";
 import { daysLeft } from "../src/appeals/index";
@@ -442,6 +443,13 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       const p = f.renewsProof!, c = renewalCycle(f.renews?.en), zh = renewalCycle(f.renews?.zh);
       return (!!f.renews?.en && !!f.renews.zh && agencyUrlOk(p.read) && /^https:\/\//.test(p.read) && p.quote.trim().split(/\s+/).length < 25 && /^\d{4}-\d{2}-\d{2}$/.test(p.checked)
         && !!proofCurrent(p, today) && JSON.stringify(c) === JSON.stringify(zh)) || `${f.id}: its renewal sentence isn't current at ${p.read}, or the two languages give different cycles`; });
+    // Dec 5: the filing card hid "Yes" as "••••" under "Do you have employees working in California?": the secret
+    // labels' pattern had "e?in" for EIN, which also reads the word "in". A value is hidden only when its label names a
+    // secret, and then it shows its last four.
+    forEvery("filing card: an answer is hidden only when its question names a secret, and then shows its last four", [
+      ...["Do you have employees working in California?", "Is the business located in a city?", "Employees in the US", "Opening in (month)", "Sign in name", "Business type", "Started in (MM/YYYY)", "Operates in more than one county?", "Food handler cards in hand"].map(l => [l, "Yes", "Yes"] as const),
+      ...["SSN", "Social Security Number", "EIN", "FEIN", "ITIN", "Tax ID", "Bank account number", "Routing number", "Card number", "License number"].map(l => [l, "12-3456789", "•••6789"] as const),
+    ], ([label, value, want]) => masked(label, value) === want || `${label}: ${masked(label, value)}`);
     // Dec 5: Los Angeles County's health permit went from "Every year." to "Every year by June 30." with the county's
     // sentence, and its Chinese line ("每年 6 月 30 日前。") read as no date at all: only the English form of a yearly
     // date was known. A yearly date reads the same in both languages, for every day of the year.

@@ -133,7 +133,7 @@ jobs:
         run: |
           npm ci --prefix worker/filer
           npm run typecheck --prefix worker/filer
-          cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && node --experimental-strip-types --test test/store.test.ts test/docker.test.ts test/reroute.test.ts test/replay.test.ts test/control.test.ts
+          cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && node --experimental-strip-types --test test/store.test.ts test/docker.test.ts test/reroute.test.ts test/replay.test.ts test/control.test.ts test/embed.test.ts test/live.test.ts
       # the built app (sample mode) in Chromium at 1440 and 390: Odelia is sent several messages and watched for 20
       # seconds through working, done and idle; any uncaught error or a blank page fails (scripts/crash-smoke.mjs,
       # docs/LESSONS.md). It uses the filer's Playwright and the Chromium the step above installed.
