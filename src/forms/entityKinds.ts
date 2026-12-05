@@ -100,6 +100,9 @@ export const KIND_ROWS: Row[] = [
   ["WA", "lp", 180, ["https://app.leg.wa.gov/wac/default.aspx?cite=434-112-085", "chapters 23.78 , 23.86, 25.05, 25.10, 25.15, and 25.05 RCW, fees and penalties are: (a) Public organic record One hundred eighty dollars"]],
   ["WA", "llp", 180, ["https://app.leg.wa.gov/wac/default.aspx?cite=434-112-085", "chapters 23.78 , 23.86, 25.05, 25.10, 25.15, and 25.05 RCW, fees and penalties are: (a) Public organic record One hundred eighty dollars"]],
   ["WA", "np", 30, ["https://app.leg.wa.gov/wac/default.aspx?cite=434-112-085", "For domestic and foreign nonprofit entities under Title 24 RCW, fees and penalties are: (a) Public organic record Thirty dollars"], ["Plus the Charitable Asset Protection Account fee", "另加慈善资产保护账户费"]],
+  ["VA", "lp", 100, ["https://www.scc.virginia.gov/businesses/new-business-resources/business-types/", "Virginia Limited Partnership File Online or complete Certificate of Limited Partnership (Form LPA-73.11-DOC) $100"]],
+  ["VA", "llp", 100, ["https://www.scc.virginia.gov/businesses/new-business-resources/business-types/", "Complete Statement of Registration as a Domestic Limited Liability Partnership (Form UPA-132-DOC) and file it with the State Corporation Commission. $100"]],
+  ["OR", "lp", 100, ["https://sos.oregon.gov/business/Documents/business-registry-forms/br-fee-schedule.pdf", "LIMITED PARTNERSHIPS Articles/Certificate of Correction – All Entities Domestic Articles/Certificate of Correction – Nonprofit $50.00 Certificate of Limited Partnership $100.00"]],
 ];
 
 const KIND: Record<MoreKind, { need: keyof Needs; doc: T; what: T; plain: T; corp?: boolean }> = {

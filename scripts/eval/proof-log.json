@@ -23340,5 +23340,35 @@
   "found": true,
   "sha256": "e996c16668a61a00",
   "context": " appointed without consent no fee (x) other statement or report ten dollars (8) for domestic and foreign nonprofit entities under title 24 rcw, fees and penalties are: (a) public organic record thirty dollars, plus the charitable asset protection account fee (b) foreign registration stat"
+ },
+ {
+  "id": "va-lp-form",
+  "read": "https://www.scc.virginia.gov/businesses/new-business-resources/business-types/",
+  "quote": "Virginia Limited Partnership File Online or complete Certificate of Limited Partnership (Form LPA-73.11-DOC) $100",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "30a56984897e956a",
+  "context": "he obligations of the limited partnership. business type how to file filing fee virginia limited partnership file online or complete certificate of limited partnership (form lpa-73.11-doc) $100 foreign limited partnership file online or complete an application for registra"
+ },
+ {
+  "id": "va-llp-form",
+  "read": "https://www.scc.virginia.gov/businesses/new-business-resources/business-types/",
+  "quote": "Complete Statement of Registration as a Domestic Limited Liability Partnership (Form UPA-132-DOC) and file it with the State Corporation Commission. $100",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "30a56984897e956a",
+  "context": "s type how to file filing fee virginia registered limited liability partnership complete statement of registration as a domestic limited liability partnership (form upa-132-doc) and file it with the state corporation commission. $100 foreign registered limited liability partnership complete statement of registra"
+ },
+ {
+  "id": "or-lp-form",
+  "read": "https://sos.oregon.gov/business/Documents/business-registry-forms/br-fee-schedule.pdf",
+  "quote": "LIMITED PARTNERSHIPS Articles/Certificate of Correction – All Entities Domestic Articles/Certificate of Correction – Nonprofit $50.00 Certificate of Limited Partnership $100.00",
+  "checked": "2026-12-04",
+  "method": "curl",
+  "found": true,
+  "sha256": "a2d54ebcc5adac69",
+  "context": "llc) $0.00 renewal (annually) $50.00 change of business / mailing address $0.00 limited partnerships articles/certificate of correction – all entities domestic articles/certificate of correction – nonprofit $50.00 certificate of limited partnership $100.00 articles/certificate of correction – domestic $100.00 amendment/restatement/can"
  }
 ]
