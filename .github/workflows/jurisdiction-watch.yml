@@ -1,0 +1,70 @@
+# The jurisdiction watch, every hour without anyone asking: every place the forms library can read, times ten kinds of
+# business, through the one resolver every Find licenses surface lists (npm run test:jurisdictions,
+# scripts/jurisdiction-sweep.ts): the country each place names, no foreign rows, no step listed twice, honest counts,
+# one currency, local permits said truly, the sector's own licence; the release set of thirty questions from the QA
+# report; one resolver for every surface; and coverage never below the last recorded run (a quote that aged out or a
+# form that left shows here before a person sees the row turn into "We'll confirm").
+# Plans are made for today's date, so time passing is part of what it checks.
+# Nothing here touches production, an agency or a person. A failure opens (or updates) the "Jurisdiction watch
+# failing" issue with every failing line; a pass closes it. The scheduled fixing task reads that issue first and fixes
+# what it lists within its limits (docs/FLOW-RUNS.md, "Around the clock").
+# Every action is pinned to a full commit SHA (the tag it was taken from is in the comment).
+name: Jurisdiction watch
+on:
+  schedule:
+    - cron: "29 * * * *"   # every hour at :29
+  workflow_dispatch:
+concurrency:
+  group: jurisdiction-watch
+  cancel-in-progress: false
+permissions: { contents: read, issues: write }
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: Jurisdiction watch failing
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Every place, kind and release question
+        id: sweep
+        run: |
+          set -o pipefail
+          npx esbuild scripts/jurisdiction-sweep.ts --bundle --platform=node --format=esm --outfile=.jurisdiction-sweep.mjs '--external:*.pdf?inline' --log-level=error
+          node .jurisdiction-sweep.mjs --baseline --json sweep.json 2>&1 | tee sweep.log
+      - name: The plans' own accuracy targets
+        id: accuracy
+        run: |
+          set -o pipefail
+          npm run -s test:accuracy 2>&1 | tail -40 | tee accuracy.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with: { name: jurisdiction-watch, path: "sweep.json\nsweep.log\naccuracy.log", retention-days: 14, if-no-files-found: ignore }
+      - name: Open or update the issue
+        if: failure()
+        run: |
+          {
+            echo "The watch found these at $(date -u '+%F %H:%M') UTC, commit ${GITHUB_SHA::9} ($RUN_URL)."
+            echo
+            echo "Each line is a place and kind (or a release question) and what is wrong with its answer. Fix the cause, not"
+            echo "the line: the property's name says which rule broke (scripts/jurisdiction-sweep.ts, top). A P8 line is a"
+            echo "quote that aged out or a form that left: re-read the page (npm run proof:read) or say why the row went."
+            echo
+            echo '```'
+            grep -E "^(P[0-9]|R |S |crash)|^  " sweep.log | cut -c1-400 | head -150 || true
+            grep -E "Below target|FAIL" accuracy.log | cut -c1-400 | head -20 || true
+            echo '```'
+          } > body.md
+          n=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file body.md; else gh issue create --title "$TITLE" --body-file body.md; fi
+      - name: Close the issue on a pass
+        if: success()
+        run: |
+          n=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue close "$n" --comment "Every property held at $(date -u '+%F %H:%M') UTC, commit ${GITHUB_SHA::9} ($RUN_URL)."; fi

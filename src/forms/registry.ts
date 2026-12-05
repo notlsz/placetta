@@ -51,6 +51,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   wood?: boolean; upholstered?: boolean; clothingStorage?: boolean;
   bedding?: boolean; cleaning?: boolean; antimicrobial?: boolean; meat?: boolean; canned?: boolean;   // what it makes, imports or sells (src/forms/states/products.ts)
   salon?: boolean; autoRepair?: boolean; devices?: boolean; manufactures?: boolean; office?: boolean;   // the landing page's sectors (src/forms/sectors.ts)
+  moneyServices?: boolean;   // sends money, changes currency or cashes cheques: FinCEN's registration, a state money transmitter licence, Hong Kong's MSO licence (src/forms/sectors.ts)
   terrace?: boolean;
   bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
   corp?: boolean;
@@ -876,7 +877,11 @@ export function segmentOf(text: string): Segment {
   // showroom or store is retail; a brand that only imports is a seller; a furniture warehouse took the warehouse path above
   if (FURNITURE.test(t)) return /showroom|store|retail|gallery|shop|门店|展厅/.test(t) || !/import|e-?commerce|online|amazon|seller|wholesal|跨境|电商|进口|批发/.test(t) ? "retail" : "seller";
   if (/import|e-?commerce|amazon|seller|shein|temu|tiktok shop|跨境|电商|卖家|进口/.test(t)) return "seller";
-  if (/tea|coffee|restaurant|food|kitchen|bakery|hot ?pot|malatang|noodle|dessert|ice cream|bubble|cafe|\bbar\b|\bpub\b|tavern|brewery|奶茶|茶|咖啡|餐|火锅|麻辣烫|面|甜品|烘焙|食|酒吧/.test(t)) return "restaurant";
+  // words that hold a food word but sell no food: "steam cleaning", "bar exam tutoring", a kitchenware or kitchen supply
+  // store (Placetta QA, Dec 3: they got the food steps while a pizzeria, a taqueria and a sushi bar got none). The
+  // cases live in scripts/prevention-test.ts (business-food).
+  const notFood = /steam\s*clean|\bbar\s*exam|kitchen\s*(ware|supply|supplies|remodel|cabinet)/.test(t);
+  if (!notFood && /tea|coffee|restaurant|food|kitchen|bakery|hot ?pot|malatang|noodle|dessert|ice cream|bubble|cafe|\bbar\b|\bpub\b|tavern|brewery|pizz|ramen|sushi|taqueria|\btacos?\b|kebab|bistro|\bdiner\b|\bdeli\b|\bgrill\b|bbq|barbecue|catering|caterer|eatery|gelato|donut|bagel|dim sum|奶茶|茶|咖啡|餐|火锅|麻辣烫|面|甜品|烘焙|食|酒吧/.test(t)) return "restaurant";
   // a factory is an industrial site, not a store: the stormwater, air and hazardous materials filings sit on that path
   // (src/forms/sectors.ts). A food maker took the restaurant path above, a furniture maker the furniture one
   if (/\bfactory\b|\bmanufactur(er|ers|ing)\b|\bproduction facility\b|工厂|制造|生产基地/.test(t)) return "warehouse";
@@ -948,6 +953,8 @@ export function placesOf(place: string): Where[] {
 }
 
 /** What the library knows about a place: its country, its city, and whether the city has its own local steps. */
+/** Places whose government is also the city's: nothing is licensed by a level below it. */
+const TERRITORIES = new Set(["HK", "MAC", "SG", "MC"]);
 export function placeInfo(place: string) {
   const where = unaccent(place);
   const p = worldPlaces(where);
@@ -959,7 +966,11 @@ export function placeInfo(place: string) {
   // alone used to hide a city whose forms were missing, so it got neither its steps nor a row saying whom to ask.
   const places = us ? placesOf(place) : [], st = us ? usPlace(where).state ?? p.city?.state : undefined;
   const own = !us || FORMS.some(f => places.includes(f.where) && f.where !== "US" && (f.where === p.city?.code || (f.where !== st && f.level === "city")));
-  return { country: p.country?.code ?? (us ? "US" : undefined), city: p.city, local: (p.known || usLocal) && own, currency: p.country?.currency ?? "USD" };
+  // a territory that is its own city (Hong Kong, Macau, Singapore) has no level below its government: where the library
+  // holds its forms, its local steps are held. Until Dec 5 Macau's plan said "Macau's own local permits aren't in the
+  // library yet" over the Municipal Affairs Bureau's own licences.
+  const territory = !!p.country && TERRITORIES.has(p.country.code) && FORMS.some(f => f.where === p.country!.code);
+  return { country: p.country?.code ?? (us ? "US" : undefined), city: p.city, local: (p.known || usLocal || territory) && own, currency: p.country?.currency ?? "USD" };
 }
 
 /** A form of a US jurisdiction (priced in dollars) at a place abroad: Israel's country code is also Illinois's, so

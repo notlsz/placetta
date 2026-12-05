@@ -2552,6 +2552,42 @@ for having none. `npm run test:registry` said so, 114 times, but nothing ran it:
   list.
 - Every form gets a proof read from its government's own page, or a VERIFY_BLOCKED line saying what stopped the read.
 
+## 2026-12-05: Find licenses gave a US template abroad, and the plan engine under it had wrong-place faults no test walked
+
+**What happened.** The founder's QA report: outside three US presets, Find licenses listed one US template for every
+place on earth (an IRS EIN, a "state sales tax permit" and a "county health permit" in Hong Kong, Paris and Buenos
+Aires); the signed-in search listed what the model remembered; the step log said it had read a city's rules it never
+read; a money transfer business in New York and Hong Kong got no money licence. Every surface now lists the forms
+library's rows through one resolver (src/plan/find.ts). Running the library itself over every place and kind then found
+what no test had walked: "San José, Costa Rica" planned as San Jose, California (a city's name matched before the
+country named after it), "Valencia, Venezuela" as Spain, "London, Ontario" as England and "Hamilton, ON" as a US address;
+Nebraska's and Delaware's sales tax permit and unemployment account listed twice, once from the library and once as
+"We'll confirm" (the hand-kept TAX_FORMS and EMPLOYER_FORMS lists missed every state added since); Iowa's food licence
+not counted as one because "processing plant" contains "plan"; a restaurant in Bangkok, Jakarta or London, Ontario
+listed no food licence and a bar almost anywhere abroad no alcohol licence; Pittsburgh given Pennsylvania's state food
+licence where the Department's own page says Allegheny County licenses; Macau said to have no local permits over its
+Municipal Affairs Bureau's own.
+
+**Why.** Each surface had its own way to answer, so fixing one left the others; and the plan engine was tested on chosen
+places, never on every place it can read against properties that hold for all of them. Lists kept by hand (which forms
+are a state's sales tax registration) went stale the day a state was added.
+
+**Rules.**
+- Find licenses has one resolver: `licensesFor` (src/plan/find.ts). The sample, the signed-in search and Odelia's
+  `show_licenses` list its rows and nothing else; a row is from the library (with its quote when current) or names who to
+  ask; a place not mapped is said so.
+- A place that names a country is read as that country: the country named at its end wins over a city of the same name
+  elsewhere (src/forms/world.ts `namedIn`); regions people write instead of a country (Ontario, BC, New South Wales)
+  place it (src/geo/allCountries.ts `REGIONS`).
+- What a form does is read from the form as well as from a hand list (src/plan/preview.ts `isTaxForm`,
+  `isEmployerForm`, `rolesAll`); a list kept by hand is never the only way a new row is recognised.
+- A food place lists a food licence and a bar an alcohol licence wherever it opens: from the library, or a row naming
+  who to ask.
+- `npm run test:jurisdictions` (scripts/jurisdiction-sweep.ts) walks every place the library can read, times ten kinds
+  of business, against seven properties (country, no foreign rows, no step twice, honest counts, one currency, local
+  said truly, sector floor), and every city against every country's name. It runs in CI and every hour
+  (.github/workflows/jurisdiction-watch.yml); a new place, state or form is checked the day it lands.
+
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 
 **What happened.** A walk of the public sample and the signed-in workspace (26 issues, Placetta QA, 2026-12-03 and 04)

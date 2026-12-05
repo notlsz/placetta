@@ -1877,7 +1877,7 @@ async function settings() {
     script: [
       () => ask(["change_setting", { setting: "theme", value: "dark" }], ["change_setting", { setting: "theme", value: "purple" }], ["change_setting", { setting: "password", value: "x" }]),
       () => ask(["edit_workspace", { business_name: "Lucky Leaf Tea House", goal: "Open in Flushing and Houston" }], ["edit_workspace", {}]),
-      () => ask(["show_licenses", { business: "milk tea shop", location: "Houston, TX", licenses: [{ name: "Food Establishment Permit", agency: "Houston Health Department", level: "city", fee: "Varies", timeline: "To be confirmed", url: "https://www.houstontx.gov" }] }], ["show_licenses", { business: "x", location: "y", licenses: [] }]),
+      () => ask(["show_licenses", { business: "milk tea shop", location: "Houston, TX" }], ["show_licenses", { business: "milk tea shop" }]),
       () => say("Switched to dark mode and renamed the business. In Houston you'd need a city food establishment permit; fees vary, so confirm with the city."),
     ],
   });
@@ -1885,8 +1885,13 @@ async function settings() {
   ok(!callNamed(r, "change_setting")[1].ok && !callNamed(r, "change_setting")[2].ok, "a bad value or a setting outside its reach is an error");
   eq([r.w.business.en, r.w.goal.en], ["Lucky Leaf Tea House", "Open in Flushing and Houston"], "edit_workspace renames and sets the goal");
   ok(!callNamed(r, "edit_workspace")[1].ok, "edit_workspace with nothing to change is an error");
-  ok((r.reply?.matches as { hits: unknown[] }).hits.length === 1 && r.w.apps.length === 0, "show_licenses lists without adding applications");
-  ok(!callNamed(r, "show_licenses")[1].ok, "show_licenses needs at least one license");
+  // the list is the forms library's for the place (src/plan/find.ts), never the model's: Houston's own health department
+  // and Texas's comptroller, nothing from another state, and nothing added to the workspace
+  const shown = (r.reply?.matches as { hits: { agency: { en: string } }[]; country?: string });
+  ok(shown.hits.length > 3 && shown.country === "US" && r.w.apps.length === 0, "show_licenses lists the library's rows without adding applications");
+  ok(shown.hits.some(h => /Houston Health Department/.test(h.agency.en)) && shown.hits.some(h => /Texas Comptroller/.test(h.agency.en)), "show_licenses names Houston's and Texas's own agencies");
+  ok(!shown.hits.some(h => /California|New York|NYC/.test(h.agency.en)), "show_licenses lists nothing from another state");
+  ok(!callNamed(r, "show_licenses")[1].ok, "show_licenses needs a business and a location");
 }
 
 async function errors() {

@@ -46,12 +46,31 @@ const CITY_ALIASES: Record<string, string> = { tbilisi: "Tbilisi", batumi: "Batu
   beirut: "Beirut", kowloon: "Kowloon", "台北": "Taipei", "迪拜": "Dubai", "第比利斯": "Tbilisi", "九龙": "Kowloon", "九龍": "Kowloon",
   // the cities the visa library's list names a country by (src/visas/countries.ts)
   seoul: "Seoul", "首尔": "Seoul", kaohsiung: "Kaohsiung", "高雄": "Kaohsiung", "阿布扎比": "Abu Dhabi" };
+/** First-level regions people write in place of the country: they place a text in the country and are not its name
+ *  (isCountryName stays false for them). Dec 5, the jurisdiction sweep: "London, Ontario" was read as England and
+ *  "Hamilton, ON" as a US address, and "Newcastle, New South Wales" took England's "wales". Victoria is left out: it is
+ *  also a city in British Columbia and the Seychelles. */
+const REGIONS: Record<string, string[]> = {
+  CA: ["ontario", "quebec", "british columbia", "alberta", "manitoba", "saskatchewan", "nova scotia", "new brunswick", "newfoundland", "newfoundland and labrador", "prince edward island", "yukon", "northwest territories", "nunavut",
+    "安大略", "魁北克", "不列颠哥伦比亚", "卑诗", "阿尔伯塔", "曼尼托巴", "萨斯喀彻温", "新斯科舍", "新不伦瑞克", "纽芬兰", "爱德华王子岛", "育空", "努纳武特"],
+  AU: ["new south wales", "queensland", "tasmania", "western australia", "south australia", "northern territory", "australian capital territory", "新南威尔士", "昆士兰", "塔斯马尼亚"],
+};
+/** A Canadian province's postal code, as the last part of an address ("Hamilton, ON", "Victoria, BC V8W 1P6"). NL, PE
+ *  and NT are left out: they are also the Netherlands', Peru's and Australia's Northern Territory's. */
+const PROVINCE_CODE = /^(on|bc|qc|ab|mb|sk|ns|nb|yt|nu)\.?(\s+[a-z]\d[a-z]\s?\d[a-z]\d)?$/i;
+/** The country a part of an address is a region of, by its name or (Canada's) postal code: "Ontario", "BC", 昆士兰. */
+export function regionOf(part: string): AnyCountry | undefined {
+  const t = plain(part ?? "").trim();
+  if (PROVINCE_CODE.test(t)) return anyCountry("CA");
+  const code = Object.keys(REGIONS).find(k => REGIONS[k].includes(t));
+  return code ? anyCountry(code) : undefined;
+}
 /** The city a name stands for when it is one of a country's city names here ("Tbilisi", 台北); undefined otherwise. */
 export const cityAlias = (name: string): string | undefined => CITY_ALIASES[plain(name ?? "").trim()];
 /** The city names in a text, longest first (for a Chinese place written without spaces: 台湾台北). */
 export const cityAliasIn = (text: string): string | undefined => { const t = plain(text ?? ""); const k = Object.keys(CITY_ALIASES).sort((a, b) => b.length - a.length).find(n => /[a-z]/.test(n) ? new RegExp(`(?<![a-z])${esc(n)}(?![a-z])`).test(t) : t.includes(n)); return k ? CITY_ALIASES[k] : undefined; };
 /** A text that is a country's name and nothing else ("Iceland", "the Netherlands", "Côte d'Ivoire", 冰岛). */
-export const isCountryName = (text: string): boolean => { const t = plain(text ?? "").replace(/&/g, "and").replace(/\s*\(.*\)\s*$/, "").replace(/^the\s+/, "").trim(); return !!t && !CITY_ALIASES[t] && build().names.some(([n]) => n === t || n === "the " + t); };
+export const isCountryName = (text: string): boolean => { const t = plain(text ?? "").replace(/&/g, "and").replace(/\s*\(.*\)\s*$/, "").replace(/^the\s+/, "").trim(); const b = build(); return !!t && !CITY_ALIASES[t] && !b.regions.has(t) && b.names.some(([n]) => n === t || n === "the " + t); };
 /** Names that are only ever the country when said with these: a bare "Georgia" is the US state. */
 const NOT_BARE = new Set(["georgia"]);
 
@@ -59,7 +78,7 @@ const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const dn = (locale: string) => { try { return new Intl.DisplayNames([locale], { type: "region" }); } catch { return null; } };
 
-let built: { all: AnyCountry[]; names: [string, AnyCountry, RegExp | null][]; extra: [AnyCountry, RegExp][]; any: RegExp } | null = null;
+let built: { all: AnyCountry[]; names: [string, AnyCountry, RegExp | null][]; regions: Set<string>; extra: [AnyCountry, RegExp][]; any: RegExp } | null = null;
 function build() {
   if (built) return built;
   const en = dn("en"), hans = dn("zh-Hans"), hant = dn("zh-Hant");
@@ -77,17 +96,19 @@ function build() {
     // the visa library's own way of writing this country (src/visas/countries.ts, typed by hand the same afternoon:
     // "Seoul", 刚果金, and what a name must not sit inside, 印度洋, 阿曼达): taken in whole, so the two never disagree
     const theirs = WORLD_COUNTRIES.find(x => x.code === code || (code === "MO" && x.code === "MAC"))?.names.source;
+    // its regions place a text in it, read longest first with the names: "new south wales" before England's "wales"
+    const regions = (REGIONS[code] ?? []).map(plain), rl = regions.filter(x => /[a-z]/.test(x)).sort((a, b) => b.length - a.length), rc = regions.filter(x => !/[a-z]/.test(x));
     const c: AnyCountry = { code, en: shown, zh, currency,
-      names: new RegExp([theirs ?? "", latin.length ? `(?<![a-z])(?:${latin.map(esc).join("|")})(?![a-z])` : "", ...cjk.map(esc)].filter(Boolean).join("|") || "(?!)", "i") };
+      names: new RegExp([theirs ?? "", latin.length || rl.length ? `(?<![a-z])(?:${[...latin, ...rl].sort((a, b) => b.length - a.length).map(esc).join("|")})(?![a-z])` : "", ...[...cjk, ...rc].map(esc)].filter(Boolean).join("|") || "(?!)", "i") };
     all.push(c);
-    for (const n of set) names.push([n, c, /[a-z]/.test(n) ? new RegExp(`(?<![a-z])${esc(n)}(?![a-z])`) : null]);
+    for (const n of [...set, ...regions]) names.push([n, c, /[a-z]/.test(n) ? new RegExp(`(?<![a-z])${esc(n)}(?![a-z])`) : null]);
     if (theirs) extra.push([c, new RegExp(theirs, "i")]);
   }
   // the longest name first: "papua new guinea" before "guinea", "south sudan" before "sudan", 多米尼加共和国 before 多米尼加
   names.sort((a, b) => b[0].length - a[0].length);
   // one test for "names any country at all", so a US address costs one match
   const any = new RegExp(all.map(c => c.names.source).join("|"), "i");
-  return (built = { all, names, extra, any });
+  return (built = { all, names, regions: new Set(Object.values(REGIONS).flat().map(plain)), extra, any });
 }
 
 /** Every country but the United States. */

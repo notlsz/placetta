@@ -91,6 +91,11 @@ jobs:
       - run: npm run test:registry
       - run: npm run test:documents
       - run: npm run test:lessons
+      # every place the library can read, times ten kinds of business, through the one Find licenses resolver: the
+      # country it names, no foreign rows, no step twice, honest counts, one currency, local said truly, the sector's
+      # own licence; and every city against every country's name (scripts/jurisdiction-sweep.ts)
+      - name: Every place and kind
+        run: npm run test:jurisdictions
       # permissions, budgets, payments and the tool registries over their whole finite domain (scripts/invariants.ts)
       - run: npm run test:invariants
       - run: npm run test:risk

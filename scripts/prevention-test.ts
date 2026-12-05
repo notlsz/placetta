@@ -1,6 +1,6 @@
 /* The release eval set from the Placetta prevention plan (2026-12-04), as one test that gates every merge.
    Each case names the root cause it guards (R1 to R8, below) and checks the surface a visitor or a client actually
-   uses: the public sample's license search, the account's model search, the place reader, the business reader, the
+   uses: the Find licenses (one resolver for the sample, the account and Odelia), the place reader, the business reader, the
    landing form and the workflows that gate a release. It runs with no model and no network.
 
    R1 a design stand-in shipped as the product     R5 localization was character conversion, not translation
@@ -12,75 +12,83 @@
    the run; a listed case that now passes fails it too, until it is taken off the list, so a fixed gap stays fixed.
    npm run test:prevention */
 import { readFileSync } from "node:fs";
-import { __sampleMatch } from "../src/agent";
-import { groundHits, official, toHits } from "../src/agentCore";
-import { isFood, MATCH_FREMONT, MATCH_SJ, SAMPLE, type LicenseHit } from "../src/model";
+import { foundSay, licensesFor } from "../src/plan/find";
+import { previewPlan } from "../src/plan/preview";
+import type { LicenseHit } from "../src/model";
 import { sampleScope } from "../src/sampleScope";
 import { worldPlaces } from "../src/forms/world";
-import { formsFor, placeInfo, placesOf, segmentOf } from "../src/forms/registry";
+import { placeInfo, placesOf } from "../src/forms/registry";
 
 type Case = { id: string; cause: string; says: string; run: () => string | null };
 const cases: Case[] = [];
 const add = (id: string, cause: string, says: string, run: () => string | null) => cases.push({ id, cause, says, run });
 const fails = (list: string[]) => (list.length ? list.slice(0, 6).join("; ") + (list.length > 6 ? ` (+${list.length - 6} more)` : "") : null);
 const read = (p: string) => readFileSync(p, "utf8");   // run from the repository root, as npm runs it
+const body = (file: string, from: string, to: string) => { const t = read(file), a = t.indexOf(from); if (a < 0) throw new Error(`${file} has no "${from}"`); const b = t.indexOf(to, a + from.length); return t.slice(a, b < 0 ? undefined : b); };
 
 const US_ROW = /\b(irs|internal revenue service|employer identification number|cdtfa|your state'?s|state sales tax|state food code|county environmental health)\b|美国国税局|雇主识别号码|所在州|县环境卫生/i;
 const US_CODE = /\b(EIN|IRS|EDD)\b/;
+const US_GOV = /\.(gov|mil)$|\.[a-z]{2}\.us$/;
+const CALIFORNIA = /california|santa clara|alameda/i;   // English only: 内布拉斯加州 (Nebraska) ends in 加州
 const BARE_DOLLAR = /(^|[^A-Za-z])\$/;
 const rowText = (h: LicenseHit) => `${h.name.en} ${h.agency.en} ${h.name.zh} ${h.agency.zh}`;
+const hostOf = (u: string) => { try { return new URL(u).hostname; } catch { return ""; } };
 
 const ABROAD = ["Hong Kong", "香港", "Macau", "Macau, MO", "Shenzhen", "深圳", "Shanghai", "Paris, France", "Buenos Aires, Argentina", "London, UK", "Toronto, CA", "Toronto, Canada", "Tokyo", "Lagos, Nigeria", "San José, Costa Rica", "Dubai"];
 const BUSINESSES = ["Bubble tea shop", "Restaurant", "茶餐厅", "Money transfer", "Nail salon", "Clothing store"];
-const sample = (what: string, where: string) => __sampleMatch(what, where);
+// Find licenses: one resolver (src/plan/find.ts) answers the sample, the signed-in search and Odelia's show_licenses
+const found = (what: string, where: string) => licensesFor(what, where, undefined, "2026-12-05");
+const each = (places: string[], f: (b: string, p: string, hits: LicenseHit[]) => string[]) => fails(places.flatMap(p => BUSINESSES.flatMap(b => f(b, p, found(b, p).hits))));
 
-/* ------------------------------ R1, R2: the sample ------------------------------ */
+/* ------------------------------ R1, R2: Find licenses ------------------------------ */
 
-add("sample-abroad-no-us-rows", "R1 R2", "The sample lists no US body (IRS, EIN, a state's tax agency, county health) for a place abroad", () =>
-  fails(ABROAD.flatMap(p => BUSINESSES.flatMap(b => (sample(b, p).reply.matches?.hits ?? []).filter(h => US_ROW.test(rowText(h)) || US_CODE.test(rowText(h))).map(h => `${b} @ ${p}: ${h.name.en}`)))));
+add("sample-abroad-no-us-rows", "R1 R2", "Find licenses lists no US body (IRS, EIN, a state's tax agency, county health) for a place abroad", () =>
+  each(ABROAD, (b, p, hits) => hits.filter(h => US_ROW.test(rowText(h)) || US_CODE.test(rowText(h))).map(h => `${b} @ ${p}: ${h.name.en}`)));
 
 add("sample-abroad-no-us-links", "R1 R2", "No row abroad links to a US government site", () =>
-  fails(ABROAD.flatMap(p => BUSINESSES.flatMap(b => (sample(b, p).reply.matches?.hits ?? []).filter(h => h.source.url && /\.(gov|mil)$|\.[a-z]{2}\.us$/.test(new URL(h.source.url).hostname)).map(h => `${p}: ${h.source.url}`)))));
+  each(ABROAD, (_b, p, hits) => hits.filter(h => h.source.url && US_GOV.test(hostOf(h.source.url))).map(h => `${p}: ${h.source.url}`)));
 
 add("sample-abroad-currency", "R2 R5", "No fee abroad is a bare dollar sign where the place doesn't use US dollars", () =>
-  fails(ABROAD.filter(p => placeInfo(p).currency !== "USD").flatMap(p => BUSINESSES.flatMap(b => (sample(b, p).reply.matches?.hits ?? []).filter(h => BARE_DOLLAR.test(h.fee.en) || BARE_DOLLAR.test(h.fee.zh)).map(h => `${p}: ${h.fee.en}`)))));
+  each(ABROAD.filter(p => placeInfo(p).currency !== "USD"), (_b, p, hits) => hits.filter(h => BARE_DOLLAR.test(h.fee.en) || BARE_DOLLAR.test(h.fee.zh)).map(h => `${p}: ${h.fee.en}`)));
 
-add("sample-abroad-from-library", "R2", "Abroad, every row the sample lists is a filing the forms library holds for that place (the list the suggestions count)", () =>
-  fails(ABROAD.flatMap(p => BUSINESSES.flatMap(b => {
-    const got = sample(b, p).reply.matches?.hits ?? [], want = formsFor({ segment: segmentOf(b), where: p, needs: { food: isFood(b) } });
-    return got.length === want.length && got.every((h, i) => h.name.en === want[i].title.en) ? [] : [`${b} @ ${p}: ${got.length} listed, library holds ${want.length}`];
-  }))));
+add("sample-rows-sourced", "R2 R6", "Every row either cites an official page or claims nothing and names who to ask", () =>
+  each([...ABROAD, "San Jose, CA", "Houston, TX", "Fremont, Nebraska"], (b, p, hits) => hits.filter(h => !h.abstain && !h.source.url).map(h => `${b} @ ${p}: ${h.name.en} has no source`)));
 
-add("sample-not-covered", "R2", "Where the library holds nothing, the sample lists nothing and says it won't guess", () =>
-  fails(["Lagos, Nigeria", "San José, Costa Rica"].flatMap(p => { const r = sample("Restaurant", p).reply; return (r.matches?.hits.length ?? 0) === 0 && /won't guess/.test(r.text[0].en) ? [] : [`${p}: ${r.matches?.hits.length} rows, "${r.text[0].en.slice(0, 60)}"`]; })));
+add("sample-not-covered", "R2", "Where the library backs nothing, nothing is claimed and the sentence says it won't list what it can't back", () =>
+  fails(ABROAD.flatMap(p => { const f = found("Restaurant", p); if (f.covered) return []; const en = foundSay(f, "Restaurant", p, { sample: true }).en; return f.claimed === 0 && /won't list/.test(en) ? [] : [`${p}: ${f.claimed} claimed, "${en.slice(0, 60)}"`]; })));
 
-add("sample-presets", "R3", "The worked examples answer only for their own city: San Jose and Fremont, California", () => {
-  const want: [string, string, LicenseHit[] | null][] = [
-    ["Milk tea shop", "San Jose, CA", MATCH_SJ], ["奶茶店", "加州圣何塞", MATCH_SJ], ["Milk tea shop", "Fremont, CA", MATCH_FREMONT], ["奶茶店", "加州弗里蒙特", MATCH_FREMONT],
-    ["Milk tea shop", "Fremont, Nebraska", null], ["Milk tea shop", "San José, Costa Rica", null], ["Milk tea shop", "Fremont, NE", null],
-  ];
-  return fails(want.flatMap(([b, p, list]) => { const hits = sample(b, p).reply.matches?.hits; return list ? (hits === list ? [] : [`${p} didn't get its worked example`]) : (hits === MATCH_SJ || hits === MATCH_FREMONT ? [`${p} got a California worked example`] : []); }));
-});
+add("sample-places-own-rows", "R3", "California's rows go only to California: Fremont, Nebraska and San José, Costa Rica get none of them", () =>
+  fails(["Fremont, Nebraska", "Fremont, NE", "San José, Costa Rica", "Paris, TX"].flatMap(p => found("Milk tea shop", p).hits.filter(h => CALIFORNIA.test(rowText(h))).map(h => `${p}: ${h.name.en} (${h.agency.en})`))));
 
-add("sample-counts", "R6", "The numbers in the sample's sentence are the lengths of the lists it shows", () => {
-  const sj = sample("Milk tea shop", "San Jose, CA").reply.text[0], fr = sample("Milk tea shop", "Fremont, CA").reply.text[0];
+add("sample-counts", "R6", "The numbers in Odelia's sentence are counted from the list it shows", () => {
   const bad: string[] = [];
-  if (!sj.en.includes(`${MATCH_SJ.length} licenses`) || !sj.zh.includes(`${MATCH_SJ.length} 项许可`)) bad.push(`San Jose says "${sj.en.slice(0, 40)}" for ${MATCH_SJ.length} rows`);
-  if (!sj.en.includes(`${MATCH_SJ.filter(h => h.have).length} are already`)) bad.push("San Jose's in-workspace count");
-  if (!fr.en.includes(`${MATCH_FREMONT.length} licenses`) || !fr.en.includes(`${MATCH_FREMONT.filter(h => !h.carry).length} are new`)) bad.push(`Fremont says "${fr.en.slice(0, 50)}"`);
+  for (const p of ["San Jose, CA", "Fremont, CA", "Houston, TX", "Hong Kong", "Paris, France"]) {
+    const f = found("Milk tea shop", p), en = foundSay(f, "Milk tea shop", p).en;
+    if (f.covered && !en.startsWith(`${f.claimed} license`)) bad.push(`${p} says "${en.slice(0, 40)}" for ${f.claimed} backed rows`);
+    if (f.claimed !== f.hits.filter(h => !h.abstain).length) bad.push(`${p}: claimed ${f.claimed}, rows ${f.hits.filter(h => !h.abstain).length}`);
+    if (f.abstained && !en.includes(`${f.abstained} more`) && f.covered) bad.push(`${p}: ${f.abstained} rows to ask about, not said`);
+  }
   // and no count is typed into the sample's search by hand
-  const src = read("src/agent.ts"), body = src.slice(src.indexOf("function match(what: string"), src.indexOf("export const __sampleMatch"));
-  for (const m of body.matchAll(/["`][^"`]*?\b\d+ (licenses|filings|are new|项许可)/g)) bad.push(`literal count in match(): ${m[0].slice(0, 50)}`);
+  for (const m of body("src/agent.ts", "function match(ctx", "/* ----").matchAll(/["`][^"`]*?\b\d+ (licenses|filings|are new|项许可)/g)) bad.push(`literal count in match(): ${m[0].slice(0, 50)}`);
   return fails(bad);
 });
 
-/* ------------------------------ R4: narration ------------------------------ */
+/* ------------------------------ R2, R4: one resolver, honest steps ------------------------------ */
 
-add("sample-steps-honest", "R4", "Outside the worked examples, no step claims a check that didn't run (county rules, state requirements, irs.gov)", () =>
-  fails([...ABROAD, "Houston, TX", "Chicago, IL", "Fremont, Nebraska"].flatMap(p => sample("Restaurant", p).steps.filter(s => /checking (county|city) rules|checking state requirements|irs\.gov/i.test(s.label.en) || (!!s.tool && /\.gov$|irs\.gov/.test(s.tool))).map(s => `${p}: "${s.label.en}"`))));
+add("one-resolver-surfaces", "R2", "The sample, the signed-in search and Odelia's show_licenses all list what licensesFor returns, with no template or model rows", () => {
+  const bad: string[] = [];
+  for (const f of ["src/agent.ts", "src/agentCore.ts", "src/live.ts"]) if (!/licensesFor\(/.test(read(f))) bad.push(`${f} doesn't call licensesFor`);
+  for (const f of ["src/agent.ts", "src/agentCore.ts", "src/model.ts", "src/live.ts"]) if (/\b(genericMatch|MATCH_SJ|MATCH_FREMONT|groundHits|toHits)\s*[(=:]/.test(read(f))) bad.push(`${f} still defines a second license list`);
+  return fails(bad);
+});
 
-add("sample-us-first-pass-labelled", "R4", "A US place outside the worked examples gets a first pass that says it's a first pass", () =>
-  fails(["Houston, TX", "Chicago, IL", "Miami, FL", "Fremont, Nebraska"].flatMap(p => /first pass/.test(sample("Restaurant", p).reply.text[0].en) ? [] : [p])));
+add("sample-steps-honest", "R4", "The sample's steps name only what ran: no county or city rules, state requirements or irs.gov it never read", () => {
+  const m = body("src/agent.ts", "function match(ctx", "/* ----");
+  return /checking (county|city) rules|checking state requirements|irs\.gov/i.test(m) ? "match() claims a check it doesn't run" : null;
+});
+
+add("us-gaps-said", "R4", "A US place whose own permits aren't in the library says so, never \"a first pass\"", () =>
+  fails(["Houston, TX", "Chicago, IL", "Miami, FL", "Fremont, Nebraska"].flatMap(p => { const f = found("Restaurant", p), en = foundSay(f, "Restaurant", p).en; return /first pass/.test(en) || (!f.local && !/aren't in the library|don't have .* in Placetta's library/.test(en)) ? [`${p}: "${en.slice(0, 80)}"`] : []; })));
 
 add("ask-for-country", "R3", "Asked only for a business, Odelia asks for the city and the state or country, never \"city and state\"", () => {
   const bad: string[] = [];
@@ -92,6 +100,7 @@ add("ask-for-country", "R3", "Asked only for a business, Odelia asks for the cit
 
 const FOOD_YES = ["Milk tea shop", "Bubble tea", "Coffee shop", "Cafe", "Bakery", "Food truck", "Pizzeria", "Ramen bar", "Dim sum restaurant", "Taqueria", "Bistro", "Pub", "Kebab shop", "Wine bar", "Sushi", "Ice cream parlor", "酒吧", "茶餐廳", "奶茶店", "咖啡店", "面包店"];
 const FOOD_NO = ["Barbershop", "Barber", "Trucking company", "Steam cleaning", "Bar exam tutoring", "Kitchenware store", "Kitchen supply wholesaler", "Nail salon", "Clothing store", "Accounting firm", "Teak furniture", "Crowbar rental"];
+const isFood = (b: string) => previewPlan(b, "San Jose, CA", undefined, { today: "2026-12-05" }).food;
 add("business-food", "R3", "A food business is read as food, by the word, in English and Chinese", () =>
   fails([...FOOD_YES.filter(b => !isFood(b)).map(b => `${b} not food`), ...FOOD_NO.filter(b => isFood(b)).map(b => `${b} read as food`)]));
 
@@ -108,40 +117,11 @@ add("place-reader-guadalajara-spain", "R3", "\"Guadalajara, Spain\" is the Spani
   const w = worldPlaces("Guadalajara, Spain"); return w.country?.code === "ES" ? null : `read as ${w.country?.code} ${w.city?.en ?? ""}`;
 });
 
-add("one-resolver", "R2", "Every surface reads a place the same way: the sample, the plan's places, the place info and the place reader", () =>
+add("one-resolver", "R2", "Every surface reads a place the same way: Find licenses, the landing's scope, the plan's places, the place info and the place reader", () =>
   fails([...ABROAD, ...PLACES.map(p => p[0]), "Houston, TX", "New York, NY", "加州圣何塞"].flatMap(p => {
-    const abroadSample = sampleScope(p) === "abroad", abroadInfo = placeInfo(p).country !== "US", abroadPlaces = !placesOf(p).includes("US"), w = worldPlaces(p), abroadWorld = !!w.country && w.country.code !== "US";
-    return abroadSample === abroadInfo && abroadInfo === abroadPlaces && abroadPlaces === abroadWorld ? [] : [`${p}: sample ${abroadSample}, info ${abroadInfo}, places ${abroadPlaces}, reader ${abroadWorld}`];
+    const abroadFind = found("Restaurant", p).country !== "US", abroadSample = sampleScope(p) === "abroad", abroadInfo = placeInfo(p).country !== "US", abroadPlaces = !placesOf(p).includes("US"), w = worldPlaces(p), abroadWorld = !!w.country && w.country.code !== "US";
+    return [abroadSample, abroadInfo, abroadPlaces, abroadWorld].every(x => x === abroadFind) ? [] : [`${p}: find ${abroadFind}, sample ${abroadSample}, info ${abroadInfo}, places ${abroadPlaces}, reader ${abroadWorld}`];
   })));
-
-/* ------------------------------ R2: the account's model search ------------------------------ */
-
-// the eight-row US template a model (or an old fallback) produced for Hong Kong, Paris and Buenos Aires
-const TEMPLATE = [
-  { name: "Employer Identification Number (EIN)", agency: "IRS", level: "federal", fee: "Free", url: "https://www.irs.gov" },
-  { name: "State sales tax permit", agency: "Your state's tax agency", level: "state", fee: "Varies", url: "" },
-  { name: "Food handler cards", agency: "State food code", level: "state", fee: "About $15 a person", url: "https://www.cdph.ca.gov" },
-  { name: "Food facility plan check", agency: "County environmental health", level: "county", fee: "$300", url: "" },
-  { name: "Business license", agency: "City", level: "city", fee: "HK$ 1,000", url: "https://www.fehd.gov.hk" },
-  { name: "GST/HST registration", agency: "Canada Revenue Agency", level: "federal", fee: "C$ 0", url: "https://www.canada.ca" },
-];
-const blankWs = { ...SAMPLE, apps: [] };
-add("ground-model-rows-abroad", "R2", "A model's rows for a place abroad lose every US body, US government link and bare dollar fee", () =>
-  fails(["Hong Kong", "Paris, France", "Toronto, CA", "Buenos Aires, Argentina", "Shenzhen"].flatMap(p => toHits(TEMPLATE, blankWs, p).flatMap(h => [
-    ...(US_ROW.test(rowText(h)) || US_CODE.test(rowText(h)) ? [`${p}: ${h.name.en}`] : []),
-    ...(h.source.url && official(h.source.url) ? [`${p}: link ${h.source.url}`] : []),
-    ...(placeInfo(p).currency !== "USD" && BARE_DOLLAR.test(h.fee.en) ? [`${p}: fee ${h.fee.en}`] : []),
-  ]))));
-
-add("ground-keeps-local", "R2", "Grounding keeps what's right: every row in the US, and local dollars (HK$, C$) abroad", () => {
-  const bad: string[] = [];
-  if (toHits(TEMPLATE, blankWs, "San Jose, CA").length !== TEMPLATE.length) bad.push("dropped rows in San Jose");
-  if (toHits(TEMPLATE, blankWs).length !== TEMPLATE.length) bad.push("dropped rows with no place");
-  const hk = toHits(TEMPLATE, blankWs, "Hong Kong").find(h => h.name.en === "Business license");
-  if (hk?.fee.en !== "HK$ 1,000") bad.push(`Hong Kong's HK$ fee became ${hk?.fee.en}`);
-  if (!groundHits(toHits(TEMPLATE, blankWs), "Toronto, CA").some(h => h.fee.en === "C$ 0")) bad.push("Toronto lost its C$ row");
-  return fails(bad);
-});
 
 /* ------------------------------ R5, R7: the landing form ------------------------------ */
 
@@ -170,7 +150,7 @@ add("eval-scope-covers-search", "R8", "A change to the license search triggers t
   const yml = read(".github/workflows/eval.yml"), re = /grep -Eq '([^']+)'/.exec(yml)?.[1];
   if (!re) return "no scope pattern in eval.yml";
   const scope = new RegExp(re);
-  return fails(["src/agent.ts", "src/agentCore.ts", "src/model.ts", "src/sampleScope.ts", "src/forms/world.ts", "src/live.ts"].filter(f => !scope.test(f)).map(f => `${f} outside the eval's scope`));
+  return fails(["src/agent.ts", "src/agentCore.ts", "src/model.ts", "src/sampleScope.ts", "src/forms/world.ts", "src/live.ts", "src/plan/find.ts", "src/plan/preview.ts"].filter(f => !scope.test(f)).map(f => `${f} outside the eval's scope`));
 });
 
 add("eval-skip-visible", "R8", "A live evaluation skipped for want of a key says so on the run", () => (/Live evaluation skipped/.test(read(".github/workflows/eval.yml")) ? null : "eval.yml skips silently"));

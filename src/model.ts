@@ -817,61 +817,11 @@ export const LIVE_SUGGESTIONS: Bi[] = [
 
 /* ------------------------- license matcher ------------------------- */
 
-export type LicenseHit = { name: Bi; agency: Bi; level: Level; fee: Bi; est: Bi; source: { label: string; url: string; quote?: string; checked?: string }; have?: string; carry?: boolean };
+/** A row in Find licenses (src/plan/find.ts): id is the forms library's form (or the plan row's id); abstain, a row that
+ *  claims nothing and names who to ask. */
+export type LicenseHit = { id?: string; name: Bi; agency: Bi; level: Level; fee: Bi; est: Bi; source: { label: string; url: string; quote?: string; checked?: string }; have?: string; carry?: boolean; abstain?: boolean };
 
-const FREE = B("No fee", "免费");
-const VARIES = B("Placetta confirms with the agency", "快哉向机构核实");
 
-export const MATCH_SJ: LicenseHit[] = /* @__PURE__ */ (() => [
-  ...SAMPLE.apps.map(a => ({ name: a.name, agency: a.agency, level: a.level, fee: a.fees.reduce((s, f) => s + f.amount, 0) ? same("$" + a.fees.reduce((s, f) => s + f.amount, 0).toLocaleString("en-US")) : FREE, est: a.est, source: a.source, have: a.id })),
-  { name: B("LLC Statement of Information", "有限责任公司信息声明"), agency: B("California Secretary of State", "加州州务卿"), level: "state", fee: same("$20"), est: B("Every 2 years. Filed online the same day", "每 2 年一次，网上当天提交"), source: SRC.sos },
-])();
-
-export const MATCH_FREMONT: LicenseHit[] = /* @__PURE__ */ (() => [
-  { name: B("Employer Identification Number", "雇主识别号码（EIN）"), agency: B("IRS", "美国国税局"), level: "federal", fee: FREE, est: B("Already have it. Carries over", "已有，可沿用"), source: SRC.irs, carry: true },
-  { name: B("Seller's permit for the new location", "新门店的销售许可证"), agency: B("California Department of Tax and Fee Administration", "加州税费管理局"), level: "state", fee: FREE, est: B("Added under your existing account", "在现有账户下添加"), source: SRC.cdtfa },
-  { name: B("Employer payroll tax account", "雇主工资税账户"), agency: B("California EDD", "加州就业发展局"), level: "state", fee: FREE, est: B("Same account. Carries over", "同一账户，可沿用"), source: SRC.edd, carry: true },
-  { name: B("Food handler cards for new staff", "新员工的食品从业人员卡"), agency: B("California Retail Food Code", "加州零售食品法规"), level: "state", fee: B("About $15 a person", "每人约 $15"), est: B("Within 30 days of hire", "入职 30 天内"), source: SRC.cdph },
-  { name: B("Food facility plan check", "食品设施图纸审查"), agency: B("Alameda County Environmental Health", "阿拉米达县环境卫生局"), level: "county", fee: VARIES, est: B("Placetta checks current review times", "快哉核实当前审查周期"), source: SRC.acgov },
-  { name: B("Health permit to operate", "食品经营卫生许可"), agency: B("Alameda County Environmental Health", "阿拉米达县环境卫生局"), level: "county", fee: VARIES, est: B("At the final inspection", "最终检查时签发"), source: SRC.acgov },
-  { name: B("Business tax registration", "营业税登记"), agency: B("City of Fremont", "弗里蒙特市"), level: "city", fee: VARIES, est: B("Placetta checks", "快哉核实"), source: SRC.fremont },
-  { name: B("Building permit for the build-out", "店面装修建筑许可"), agency: B("City of Fremont", "弗里蒙特市"), level: "city", fee: VARIES, est: B("After the county approves the plans", "县政府批准图纸后"), source: SRC.fremont },
-  { name: B("Sign permit", "招牌许可"), agency: B("City of Fremont", "弗里蒙特市"), level: "city", fee: VARIES, est: B("Placetta checks", "快哉核实"), source: SRC.fremont },
-  { name: B("Fire inspection", "消防检查"), agency: B("Fremont Fire Department", "弗里蒙特消防局"), level: "city", fee: VARIES, est: B("After the build-out", "装修完成后"), source: SRC.fremont },
-])();
-
-/** A food business, read from what the person called it. Words, not fragments: "bar" alone used to put a barbershop,
- *  a trucking firm and bar-exam tutoring on the food steps, while a pizzeria, a ramen shop and a pub got none
- *  (Placetta QA, 2026-12-03). The cases live in scripts/prevention-test.ts. */
-export function isFood(what: string): boolean {
-  const w = what.toLowerCase();
-  if (/\bbar\s*exam|\bbarbers?\b|\bbarbershop|crowbar|\btrucking\b|\bfood\s*(bank|safety\s*consult)|steam\s*clean|kitchen\s*(ware|supply|remodel|cabinet)/.test(w)) return false;
-  return /\b(tea|teahouse|coffee|caf[eé]s?|cafeteria|restaurants?|bakery|bakeries|baker|bakeshop|food|foods|food\s*truck|bars?|wine\s*bar|pub|pubs|brewery|brewpub|tavern|bistro|diner|deli|kitchen|juice|boba|pizza|pizzeria|ramen|noodles?|sushi|dim\s*sum|taqueria|tacos?|kebab|grill|bbq|barbecue|catering|caterer|dessert|ice\s*cream|gelato|donuts?|bagels?|smoothies?|snack|eatery|canteen|buffet)\b/.test(w)
-    || /奶茶|茶饮|餐|咖啡|面包|烘焙|食|饮|酒吧|酒馆|茶餐厅|茶餐廳|火锅|拉面|披萨|小吃/.test(what);
-}
-
-/** A first pass for a US place outside the worked examples, by kind of business. Every row says it still needs
- *  checking. Never called for a place abroad: the sample says it doesn't cover it instead (src/agent.ts, match). */
-export function genericMatch(what: string, where: string): LicenseHit[] {
-  const food = isFood(what);
-  const salon = /salon|hair|nail|barber|\bspa\b|beauty|美发|美甲|理发|美容/i.test(what);
-  const place = same(where.trim() || "your city");
-  const ca = /\b(ca|california)\b|加州|加利福尼亚/i.test(where) || /san jose|fremont|oakland|san francisco|los angeles|san diego|sacramento|圣何塞|旧金山|洛杉矶/i.test(where);
-  const hits: LicenseHit[] = [
-    { name: B("Employer Identification Number", "雇主识别号码（EIN）"), agency: B("IRS", "美国国税局"), level: "federal", fee: FREE, est: B("Issued right away online", "网上即时签发"), source: SRC.irs },
-    { name: ca ? B("Seller's permit", "销售许可证") : B("State sales tax permit", "州销售税许可"), agency: ca ? B("California Department of Tax and Fee Administration", "加州税费管理局") : B("Your state's tax agency", "所在州税务机构"), level: "state", fee: ca ? FREE : VARIES, est: VARIES, source: ca ? SRC.cdtfa : SRC.irs },
-    { name: B("Employer registration", "雇主登记"), agency: ca ? B("California EDD", "加州就业发展局") : B("Your state's labor agency", "所在州劳工机构"), level: "state", fee: ca ? FREE : VARIES, est: B("Before the first payroll", "首次发薪前"), source: ca ? SRC.edd : SRC.irs },
-  ];
-  if (salon) hits.push({ name: B("Establishment license for the salon", "美容美发场所执照"), agency: ca ? B("California Board of Barbering and Cosmetology", "加州理发与美容委员会") : B("Your state's cosmetology board", "所在州美容委员会"), level: "state", fee: VARIES, est: VARIES, source: ca ? { label: "barbercosmo.ca.gov", url: "https://www.barbercosmo.ca.gov" } : SRC.irs });
-  if (food) hits.push(
-    { name: B("Food facility plan check", "食品设施图纸审查"), agency: B("County environmental health", "县环境卫生部门"), level: "county", fee: VARIES, est: VARIES, source: SRC.irs },
-    { name: B("Health permit to operate", "食品经营卫生许可"), agency: B("County environmental health", "县环境卫生部门"), level: "county", fee: VARIES, est: B("At the final inspection", "最终检查时签发"), source: SRC.irs },
-    { name: B("Food handler cards", "食品从业人员卡"), agency: B("State food code", "州食品法规"), level: "state", fee: B("About $15 a person", "每人约 $15"), est: B("Within 30 days of hire", "入职 30 天内"), source: ca ? SRC.cdph : SRC.irs },
-  );
-  hits.push(
-    { name: B("Business license or tax certificate", "营业执照或营业税证书"), agency: { en: place.en, zh: place.zh }, level: "city", fee: VARIES, est: VARIES, source: SRC.irs },
-    { name: B("Building and sign permits, if you build out", "如需装修：建筑与招牌许可"), agency: { en: place.en, zh: place.zh }, level: "city", fee: VARIES, est: VARIES, source: SRC.irs },
-  );
-  // Non-specific rows point to irs.gov's small-business pages only as a starting place; mark them for checking.
-  return hits.map(h => (h.source === SRC.irs && h.level !== "federal" ? { ...h, source: { label: "", url: "" } } : h));
-}
+/* Dec 5: MATCH_SJ, MATCH_FREMONT and genericMatch were the sample's licence lists (a San José list that carried a
+   Flushing sign permit, and one US template for every place on earth). Every surface now lists the forms library's
+   rows for the place instead (src/plan/find.ts). */

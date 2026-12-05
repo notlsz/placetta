@@ -1,7 +1,6 @@
 {
   "about": "Cases in scripts/prevention-test.ts that fail today, each with why. A new failure fails CI; a case listed here that passes fails CI too, until it is taken off this list. Add a case here only with the founder's say-so and a reason.",
   "gaps": {
-    "place-reader-guadalajara-spain": "The place reader prefers Mexico's Guadalajara over Spain's even when Spain is named (src/forms/world.ts holds only the Mexican city). Needs Spain's cities in the reader.",
     "abroad-walk-gates": "The signed-in walk abroad (scripts/abroad-walk.mjs) needs a preview deploy and test accounts, so it runs nightly only. Gating merges on it needs a preview per pull request."
   }
 }

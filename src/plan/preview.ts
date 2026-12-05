@@ -212,6 +212,27 @@ const TAX_FORMS = new Set(["md-cra", "hi-bb1", "ut-tax", "ny-dtf-17", "ca-cdtfa"
 // license does (ESD and L&I open theirs from it), as do Arizona's joint application and Pennsylvania's myPATH.
 const EMPLOYER_FORMS = new Set(["md-cra", "hi-ui", "ut-ui", "ny-dol-100", "ca-edd-de1", "tx-twc", "az-tpt", "wa-bls", "nj-formation",
   "nj-reg", "pa-tax", "fl-dor", "co-ui", "ma-dua", "il-ides", "nv-esd", "dc-does", "va-vec", "mn-ui", "oh-ui", "or-payroll", "ga-dol"]);
+// The two lists above are kept by hand, and every state added since (Nebraska's, Delaware's, ...) was missing from them,
+// so its plan listed the library's sales tax permit and, beside it, "Nebraska sales tax permit: We'll confirm with the
+// Nebraska Department of Revenue"; the same for its unemployment account (Dec 5, the jurisdiction sweep). A form also
+// counts by what it is: a state's sales tax, seller's or business licence registration, a state's unemployment account,
+// a country's tax number, a food business's registration where the EU asks for one.
+const TAX_TITLE = /sales (and use )?tax|seller'?s permit|transaction privilege|general excise|vendor'?s licen[cs]e|business licen[cs]e and withholding|combined (business )?(tax )?registration|business tax registration/i;
+const NATIONAL_TAX_TITLE = /\btax (registration|number|id|identification|file number)|\bvat (number|registration)|\bgst registration|\bruc\b|\bcnpj\b|\brfc\b|partita iva|business number|\babn\b|\bnif\b|\bsiret\b|steuernummer|\butr\b/i;
+const EMPLOYER_TITLE = /unemployment|reemployment|employer (account|registration)/i;
+const FOOD_REGISTRATION = /food business (health )?(notice|registration|declaration)|(health|sanitary) notice of operation|aviso de funcionamiento|registration of (a )?food (business|establishment)|declaration of (a )?food|food (premises|establishment) (registration|notification|declaration)/i;
+/** Licences whose application carries the plans, so no separate plan review is listed beside them: Pennsylvania's
+ *  Department of Agriculture takes "the packet and plans" at RA-AGPLANREVIEW@pa.gov (its retail food page). */
+const PLANS_WITH_LICENCE = new Set(["pa-pda-retail"]);
+const isTaxForm = (f: OfficialForm) => TAX_FORMS.has(f.id) || (f.level === "state" && TAX_TITLE.test(f.title.en)) || (f.level === "federal" && f.where !== "US" && NATIONAL_TAX_TITLE.test(f.title.en));
+const isEmployerForm = (f: OfficialForm) => EMPLOYER_FORMS.has(f.id) || (f.level === "state" && EMPLOYER_TITLE.test(f.title.en));
+/** Every step a row stands for: its own role (roleOf) and what else its form does. A Brazilian company's opening
+ *  through Redesim also gives its tax number; Milan's food business notice is the EU's food business registration. */
+function rolesAll(f: OfficialForm | null, a: Application): Role[] {
+  const own = roleOf(f, a);
+  if (!f) return [own];
+  return [own, ...(isTaxForm(f) ? ["tax" as const] : []), ...(isEmployerForm(f) ? ["employer" as const] : []), ...(FOOD_REGISTRATION.test(f.title.en) ? ["food" as const] : []), ...(PLANS_WITH_LICENCE.has(f.id) ? ["plan" as const] : [])];
+}
 /** What it is says it sells alcohol: "restaurant serving beer and wine", "wine bar", "酒吧" (not "no alcohol"). */
 // a bar sells alcohol ("Bar in Hong Kong" had no liquor licence until 2026-12-03); a juice bar, a nail bar or a bar
 // stool doesn't
@@ -235,8 +256,8 @@ function roleOf(f: OfficialForm | null, a: Application): Role {
   if (f?.id === "irs-ss4") return "ein";
   if (f?.id === "ny-dos-pub") return "publication";
   if (f?.needs?.newEntity || a.id === "pv-g-formation") return "entity";
-  if (f ? TAX_FORMS.has(f.id) : /-tax$/.test(a.id)) return "tax";
-  if (f ? EMPLOYER_FORMS.has(f.id) : /employer/.test(a.id)) return "employer";
+  if (f ? isTaxForm(f) : /-tax$/.test(a.id)) return "tax";
+  if (f ? isEmployerForm(f) : /employer/.test(a.id)) return "employer";
   if (/plan (check|review)/.test(k)) return "plan";
   if (/building permit|tenant improvement|finish-out|build-out/.test(k)) return "building";
   // the permit that lets a food place open: a food form (or one only restaurants file) that issues a permit or licence,
@@ -245,8 +266,8 @@ function roleOf(f: OfficialForm | null, a: Application): Role {
   // a general business license a county or city issues to restaurants among others (unincorporated Los Angeles County's)
   if (/business (tax|license|licence|registration|certificate)/.test(k) && !/food/.test(k) && (a.level === "city" || a.level === "county")) return "license";
   const foodForm = f ? !!f.needs?.food || f.id === "chi-license" || (f.level !== "federal" && f.segments.includes("restaurant") && !f.segments.includes("seller") && !f.segments.includes("warehouse")) : /food/.test(a.id);
-  if (foodForm && /permit|licen|approval|dealer|food business registration/.test(k) && !/manager|handler|protection certificate|pre-opening|plan|\bsign|occupancy|publication|building|fire|hazard|insurance|assembly|formula|premises|victualler|wine|liquor|alcohol|beer|community board|cleanliness/.test(k)) return "food";
-  if (/business (tax|license|licence|registration|certificate)|certificate of use|commercial activity|occupational tax/.test(k) && (a.level === "city" || a.level === "county")) return "license";   // a county licenses businesses in its unincorporated towns
+  if (foodForm && /permit|licen|approval|dealer|food business registration/.test(k) && !/manager|handler|protection certificate|pre-opening|\bplan\b|\bsign|occupancy|publication|building|fire|hazard|insurance|assembly|formula|premises|victualler|wine|liquor|alcohol|beer|community board|cleanliness/.test(k)) return "food";
+  if (/business (tax|license|licence|registration|certificate)|certificate of use|commercial activity|occupational tax|municipal (trade )?licen[cs]e|trade licen[cs]e/.test(k) && (a.level === "city" || a.level === "county")) return "license";   // a county licenses businesses in its unincorporated towns; Riyadh's Balady and Doha's municipality license the premises
   return "other";
 }
 
@@ -377,7 +398,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const us = country === "US";
   const forms = formsFor({ segment, where, needs }).filter(f => f.order < AFTER_OPENING);
   const rows: { a: Application; f: OfficialForm | null; order: number }[] = forms.map(f => ({ a: fromForm(f, today), f, order: f.order }));
-  const roles = () => new Set(rows.map(r => roleOf(r.f, r.a)));
+  const roles = () => new Set(rows.flatMap(r => rolesAll(r.f, r.a)));
   const city = cityOf(where);
 
   if (us) {
@@ -415,13 +436,13 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     const local = info.local && !up.unincorporated;
     // the state layer: sales tax, then the employer account. The state's tax agency is named, but with no quote from its
     // page on record the row abstains (src/plan/ask.ts) and names that agency as who to ask
-    if (st?.tax && !forms.some(f => TAX_FORMS.has(f.id))) rows.push({ order: ORDER.tax, f: null, a: generic({
+    if (st?.tax && !forms.some(isTaxForm)) rows.push({ order: ORDER.tax, f: null, a: generic({
       id: `${code!.toLowerCase()}-tax`, level: "state", name: st.taxName ? B(st.taxName[0], st.taxName[1]) : B(`${st.en} sales tax permit`, `${st.zh}销售税许可证`), agency: B(st.tax[0], st.tax[1]),
       source: { label: host(st.tax[2]), url: st.tax[2] }, ask: B(`the ${st.tax[0]}`, st.tax[1]),
       plain: code === "DE" ? B("Delaware has no sales tax, but every business there holds a state business license from the Division of Revenue.", "特拉华州没有销售税，但每家企业都要向州税务处取得营业执照。")
         : B(`Lets you charge sales tax in ${st.en}. Apply before your first sale; most states issue it free.`, `让您可以在${st.zh}收取销售税。首笔销售前申请，多数州免费发放。`),
     }, today) });
-    if (employees && !forms.some(f => EMPLOYER_FORMS.has(f.id))) {
+    if (employees && !forms.some(isEmployerForm)) {
       const ag = (code && EMPLOYER_AGENCY[code]) ?? [`${stEn} unemployment insurance agency`, `${stZh}失业保险机构`];
       rows.push({ order: ORDER.employer, f: null, a: generic({
         id: "employer", level: "state", name: B("New employer registration (unemployment insurance)", "新雇主登记（失业保险）"), ask: B(`the ${ag[0]}`, ag[1]), agency: B(ag[0], ag[1]), source: SRC_DOL,
@@ -441,9 +462,16 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     const foodPlace = food && (segment === "restaurant" || segment === "retail");
     // California's plan approval rule is statewide, so the step is certain and only the county is named; elsewhere,
     // where the library has no plan review for the place, the row says whom Odelia confirms it with
+    // the state's own food permit, where the library holds it (Delaware's, Iowa's): who reviews the plans too
+    const stateFood = rows.find(r => r.f && r.f.level === "state" && roleOf(r.f, r.a) === "food")?.a;
     if (foodPlace && buildout && !local && !roles().has("plan")) rows.push({ order: ORDER.plan, f: null, a: generic(code === "CA" && named ? {
       id: "plan-review", level: healthLevel, name: B("Food facility plan check", "食品设施图纸审查"), agency: health, source: SRC_CA_PLAN,
       plain: B("California requires the health department's approval of your plans before any construction starts.", "加州要求在任何施工开始前取得卫生部门对图纸的批准。"),
+    } : stateFood ? {
+      // where the state itself permits food places (Delaware's Division of Public Health), the plans go to that office:
+      // no city health department is named that may not exist (Dec 5: "the Dover health department")
+      id: "plan-review", level: "state", name: B("Food facility plan review", "食品设施图纸审查"), ask: theAgency(stateFood.agency), agency: stateFood.agency, source: { label: host(stateFood.source.url), url: stateFood.source.url },
+      plain: B("The office that permits a food place usually reviews its plans before construction. Odelia confirms whether this one does, and what it needs, before you build.", "为餐饮场所发证的机构通常会在施工前审查图纸。Odelia 会在您施工前核实该机构是否审查及所需材料。"),
     } : {
       id: "plan-review", level: healthLevel, name: B("Food facility plan review", "食品设施图纸审查"), ask: healthAsk, agency: health, source: cityBoard || !healthKnown ? ask.source : code === "CA" ? SRC_CA_PLAN : SRC_SBA,
       plain: B("Most health departments review a food place's plans before construction. Odelia confirms this one's rules before you build.", "多数卫生部门会在施工前审查餐饮场所的图纸。Odelia 会在您施工前核实当地规定。"),
@@ -559,6 +587,49 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     }
     if (food && !roles().has("food") && (eu || c === "GB")) rows.push({ order: ORDER.food, f: null, a: generic({ id: "food", level: "city", name: B("Food business registration", "食品企业登记"), agency: B("Local food safety authority", "当地食品安全监管机构"), source: SRC_EU, currency: cur,
       plain: B("Food businesses in the EU register with the local authority before opening, which then inspects.", "欧盟的食品企业在开业前向当地监管机构登记，之后接受检查。") }, today) });
+    // the licence the business is about, where the library holds none for it here: a food place's food licence, a bar's
+    // alcohol licence, each naming who to ask and claiming nothing. Until Dec 5 a restaurant in Bangkok, Jakarta, Doha or
+    // London, Ontario (where the library holds the company and tax steps) listed no food licence, and a bar almost
+    // anywhere abroad no alcohol licence at all (the jurisdiction sweep, P7: scripts/jurisdiction-sweep.ts)
+    {
+      const k = worldPlaces(where).country, kn = { en: k?.en ?? cn.en, zh: k?.zh ?? cn.zh };
+      const town = info.city?.en ?? cityOf(where), townZh = info.city?.zh ?? town;
+      const here = town && town !== kn.en ? { en: town, zh: townZh } : kn;
+      const NOT_HELD = B("Not in Placetta's library yet for this place. Odelia reads the authority's own page and confirms what it asks for and what it costs.", "快哉的资料库尚未收录此地的这项许可。Odelia 会查阅主管机构的官方页面，确认所需材料和费用。");
+      const ask = (en: string, zh: string) => ({ source: { label: "", url: "" } as Src, ask: B(en, zh), agency: B(en.replace(/^the /, ""), zh), feeNote: NOT_HELD, currency: cur });
+      // a city's own licence for the premises (Riyadh's Balady licence, Doha's municipal trade licence) is where a food
+      // place is licensed there, so no second row is listed beside it
+      const premises = rows.some(r => r.a.level !== "federal" && rolesAll(r.f, r.a).includes("license"));
+      if (food && !roles().has("food") && !premises) rows.push({ order: ORDER.food, f: null, a: generic({ id: "food", level: "city", name: B("Food business licence or registration", "食品经营许可或登记"),
+        ...ask(`the food safety authority for ${here.en}`, `${here.zh}的食品安全监管机构`),
+        plain: B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。") }, today) });
+      if (alcohol && !forms.some(f => f.needs?.alcohol || f.anyOf?.includes("alcohol")) && !rows.some(r => /alcohol|liquor|酒/i.test(`${r.a.name.en} ${r.a.name.zh}`))) rows.push({ order: 71, f: null, a: generic({ id: "alcohol", level: "city", name: B("Alcohol licence", "酒类牌照"),
+        ...ask(`the authority that licenses alcohol sales in ${here.en}`, `${here.zh}的酒类销售发牌机构`),
+        plain: B("Selling beer, wine or spirits takes a licence almost everywhere, and the premises are usually checked first. Odelia confirms who issues it here and what it needs.", "几乎所有地方销售啤酒、葡萄酒或烈酒都须持牌，通常还会先检查场所。Odelia 会确认这里由谁发牌及所需材料。") }, today) });
+    }
+  }
+
+  // a business that sends money, changes currency or cashes cheques is licensed for it wherever it operates: a US state's
+  // money transmitter licence (beside FinCEN's registration), another country's financial regulator. Where the library
+  // holds no such licence for the place, the row names who to ask rather than leaving the main licence out (Dec 5, the
+  // QA report: a money transfer business in New York and Hong Kong got no money licence at all)
+  if (needs.moneyServices) {
+    const held = (lvl: Level[]) => forms.some(f => f.needs?.moneyServices && lvl.includes(f.level) && f.where !== "US");
+    const NONE: Src = { label: "", url: "" };
+    const NOT_HELD = B("Not in Placetta's library yet for this place. Odelia reads the regulator's own page and confirms the licence, what it asks for and what it costs.", "快哉的资料库尚未收录此地的这项执照。Odelia 会查阅监管机构的官方页面，确认执照、所需材料和费用。");
+    if (us) {
+      const code = usPlace(where).state ?? stateOf(where), st = code ? STATES[code] : undefined;
+      if (!held(["state"])) rows.push({ order: 34, f: null, a: generic({ id: "money-transmitter", level: "state", name: B("Money transmitter licence", "货币转移执照"),
+        agency: B(st ? `${st.en}'s financial regulator` : "your state's financial regulator", st ? `${st.zh}金融监管机构` : "所在州金融监管机构"),
+        plain: B("Nearly every state licenses a business that receives money to send it on, before it starts; FinCEN's registration doesn't replace it.", "几乎每个州都要求收取并转送资金的企业在营业前取得执照；向 FinCEN 登记不能代替它。"),
+        source: NONE, ask: B(st ? `${st.en}'s financial regulator` : "your state's financial regulator", st ? `${st.zh}金融监管机构` : "所在州金融监管机构"), feeNote: NOT_HELD }, today) });
+    } else if (!held(["federal", "state", "county", "city"])) {
+      const k = worldPlaces(where).country, kn = { en: k?.en ?? country, zh: k?.zh ?? country };
+      rows.push({ order: 34, f: null, a: generic({ id: "money-services", level: "federal", name: B("Money services licence", "金钱服务牌照"),
+        agency: B(`${kn.en}'s financial regulator`, `${kn.zh}的金融监管机构`),
+        plain: B(`A business that sends money or changes currency is licensed by ${kn.en}'s regulator before it starts.`, `汇款或货币兑换企业须在营业前取得${kn.zh}监管机构的牌照。`),
+        source: NONE, ask: B(`${kn.en}'s financial regulator`, `${kn.zh}的金融监管机构`), feeNote: NOT_HELD, currency: info.currency }, today) });
+    }
   }
 
   // sources that disagree: two claimed permits to open the same food place from different offices at different levels

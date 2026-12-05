@@ -90,6 +90,13 @@ export const S = {
   lv_state: B("State", "州"),
   lv_county: B("County", "县"),
   lv_city: B("City", "市"),
+  // a place outside the US has no states or counties (Dec 5, the QA report: Hong Kong's rows sat under "State" and "County")
+  lva_federal: B("National", "国家级"),
+  lva_sar: B("Territory-wide", "特区级"),
+  lva_state: B("Regional", "地区级"),
+  lva_county: B("District", "区级"),
+  lva_city: B("Local", "地方"),
+  fd_confirm: B("We'll confirm with the agency", "我们会向机构核实"),
   lv_vault: B("Vault", "保险库"),
   critical: B("Sets your opening date", "决定开业日期"),
 
