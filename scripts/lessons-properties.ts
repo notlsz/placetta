@@ -518,6 +518,21 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         forEvery("lessons: every lesson has its row in LESSONS-TESTS.md, or is on the backlog, which only shrinks", heads, h =>
           covered(h) ? (!backlog.has(h) || `${h}: has its row now; take it off scripts/eval/lessons-backlog.json`) : backlog.has(h) || `${h}: no row in docs/LESSONS-TESTS.md`);
       }
+      // Dec 5: a database check was renamed (videos joined the documents bucket) and the restore drill's list of checks
+      // that can't pass on a restored copy still named it the old way, so CI's database job failed on a known limit.
+      // Every check the list names is a check its test file has (scripts/restore-known-limits.txt).
+      {
+        const limits = readFileSync("scripts/restore-known-limits.txt", "utf8").split("\n").filter(l => l.trim() && !l.startsWith("#")).map(l => l.split("\t"));
+        forEvery("restore drill: every known limit names a check its test file still has", limits, ([file, check]) => {
+          if (!file || check === undefined) return `a line that isn't "<file><TAB><check>": ${file}`;
+          let sql = ""; try { sql = readFileSync(`supabase/tests/${file}`, "utf8"); } catch { return `${file}: no such test file`; }
+          // a check is named as a string ('the name') or inside a JSON literal ("the name": true)
+          const q = check.replace(/'/g, "''");   // as it stands inside a SQL string
+          // or built from a role's name and the rest ("anon" || ' cannot reach GraphQL')
+          const tail = q.slice(q.indexOf(" "));
+          return check === "*" || sql.includes(`'${q}'`) || sql.includes(`"${q}"`) || sql.includes(`"${check}"`) || (tail.length >= 12 && sql.includes(`'${tail}'`)) || `${file}: no check named "${check}"`;
+        });
+      }
       // Dec 5, the jurisdiction sweep's first run: a city's name matched before the country named after it, so "San José,
       // Costa Rica" was planned as California, "Valencia, Venezuela" as Spain, and a Canadian province's name or code was
       // read as England or a US state. The country named at the end wins; a region places a text in its country.

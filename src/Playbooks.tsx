@@ -187,7 +187,11 @@ function Teach() {
     if (!canRecord || live.current) return;
     let stream: MediaStream;
     try { stream = await md!.getDisplayMedia!({ video: { frameRate: { ideal: 5, max: 10 } }, audio: false }); }
-    catch { return; }   // they closed the browser's picker: nothing to do
+    catch (e) {
+      // they closed the browser's picker: nothing to do; a browser that refuses the frame rate is asked plainly once more
+      if ((e as Error)?.name === "NotAllowedError" || (e as Error)?.name === "AbortError") return;
+      try { stream = await md!.getDisplayMedia!({ video: true }); } catch { return; }
+    }
     try {
       const sampler = await fromStream(stream);
       const cap = window.setTimeout(() => void finish(zh ? "已录满 10 分钟，这是一次录屏的上限。她会从已录的内容学习。" : "Stopped at 10 minutes, the longest one recording can be. She learns from what's there."), REC_MS);
