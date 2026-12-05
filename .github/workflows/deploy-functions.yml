@@ -36,6 +36,11 @@ jobs:
       - name: Update the database first (migrations the live project hasn't run)
         if: steps.tok.outputs.ok
         run: node scripts/apply-migrations.mjs
+      - name: Sign-in emails (Supabase's templates from scripts/auth-emails.mjs, English and Chinese)
+        if: steps.tok.outputs.ok
+        # the emails can't hold back the functions: a failure here shows on the run and the deploy goes on
+        continue-on-error: true
+        run: node scripts/auth-emails.mjs
       - name: Rebuild Odelia's server copy
         if: steps.tok.outputs.ok
         run: npm run build:agent

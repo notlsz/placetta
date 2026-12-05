@@ -1,11 +1,12 @@
 -- Outcome pricing (migration 20261105091200): approving saves the card and charges nothing; the agency's approval, with
 -- its proof, makes the charge due; a sweep claims it once; rejected through Placetta's fault waives it and refunds an
 -- earlier fee; rejected for a reason that isn't Placetta's fault charges it; the owner disputes with one tap; SCA; and
--- a legacy workspace is unchanged. Run with scripts/test-db.sh.
+-- a legacy workspace is unchanged. Paid customers only (migration 20261204150000_paid_only): the workspace is on the
+-- store plan, and one without it doesn't file even with its card saved. Run with scripts/test-db.sh.
 do $test$
 declare
   o uuid := gen_random_uuid(); x uuid := gen_random_uuid();
-  w uuid := gen_random_uuid(); wl uuid := gen_random_uuid();
+  w uuid := gen_random_uuid(); wl uuid := gen_random_uuid(); wn uuid := gen_random_uuid(); cn uuid;
   res jsonb := '{}'::jsonb; ok boolean; r jsonb; c1 uuid; c2 uuid; c3 uuid; c4 uuid; c5 uuid; up uuid;
   f1 uuid; f2 uuid; f3 uuid; f4 uuid; f5 uuid; fu uuid; claimed jsonb; st text;
   inst uuid := '00000000-0000-0000-0000-000000000000';
@@ -14,9 +15,11 @@ begin
     (inst, o, 'authenticated', 'authenticated', 'owner@outcome.test', now(), now(), now(), '{}', '{}'),
     (inst, x, 'authenticated', 'authenticated', 'stranger@outcome.test', now(), now(), now(), '{}', '{}');
   insert into auth.identities (user_id, provider) values (o, 'email'), (x, 'email');
-  insert into public.workspaces (id, name, authorized_at, authorized_by, created_by) values (w, 'Outcome', now(), o, o), (wl, 'Legacy', now(), o, o);
-  insert into public.workspace_members (workspace_id, user_id, role) values (w, o, 'owner'), (wl, o, 'owner');
-  insert into public.billing (workspace_id, stripe_customer_id) values (w, 'cus_outcome1');
+  insert into public.workspaces (id, name, authorized_at, authorized_by, created_by) values (w, 'Outcome', now(), o, o), (wl, 'Legacy', now(), o, o), (wn, 'No plan', now(), o, o);
+  insert into public.workspace_members (workspace_id, user_id, role) values (w, o, 'owner'), (wl, o, 'owner'), (wn, o, 'owner');
+  -- on the store plan for one store ($149 of revenue a month before any license), as a filing workspace must be now
+  insert into public.billing (workspace_id, stripe_customer_id, subscription_status, subscription_plan, paid_locations) values (w, 'cus_outcome1', 'active', 'store', 1);
+  insert into public.billing (workspace_id, stripe_customer_id) values (wn, 'cus_outcome2');
   insert into public.billing (workspace_id, price_model, subscription_status, subscription_plan, paid_locations) values (wl, 'legacy', 'active', 'essentials', 1);
   update public.app_settings set payments_on = true;
 
@@ -33,7 +36,12 @@ begin
   r := public.license_outcome_open(w, 'lic-a', 'license', 14900, o);
   res := res || jsonb_build_object('approving again returns the same charge', (r->>'authorized')::boolean and (r->>'id')::uuid = c1);
   res := res || jsonb_build_object('the quote knows it is authorized', (public.license_state(w, 'lic-a')->'authorized'->>'id')::uuid = c1);
-  res := res || jsonb_build_object('approval alone is no revenue', public.margin_revenue(w, current_date) = 0);
+  res := res || jsonb_build_object('approval alone is no revenue: only the plan''s', public.margin_revenue(w, current_date) = 149);
+  -- paid customers only: the same license, card saved, in a workspace without the store plan, doesn't go in
+  cn := (public.license_outcome_open(wn, 'lic-n', 'license', 14900, o)->>'id')::uuid;
+  perform public.license_outcome_authorize(cn, 'pm_card5678', 'cus_outcome2');
+  res := res || jsonb_build_object('without the store plan, a license with its card saved still does not go in', not public.can_file_app(wn, 'lic-n')
+    and (select status = 'authorized' from public.license_charges where id = cn));
   insert into public.filings (workspace_id, app_id, title, payload, approved_by) values (w, 'lic-a', '{"en":"Sign permit","zh":"招牌许可"}', '{}', o) returning id into f1;
   res := res || jsonb_build_object('the filing is tied to its charge, still uncharged', (select filing_id = f1 and status = 'authorized' from public.license_charges where id = c1)
     and not public.can_file_app(w, 'lic-a'));
@@ -54,7 +62,7 @@ begin
   res := res || jsonb_build_object('a second invoice never replaces it', ok);
   res := res || jsonb_build_object('paid: used', public.license_outcome_result(c1, 'paid', 'in_outcome1') = 'used'
     and public.license_outcome_result(c1, 'paid', 'in_outcome1') = 'unchanged' and public.license_outcome_paid(c1, 'in_outcome1') = 'unchanged');
-  res := res || jsonb_build_object('it counts as revenue once', public.margin_revenue(w, current_date) = 149);
+  res := res || jsonb_build_object('it counts as revenue once, on top of the plan', public.margin_revenue(w, current_date) = 298);
   res := res || jsonb_build_object('the next one is a renewal', (public.license_state(w, 'lic-a')->>'renewal')::boolean);
 
   -- 3. rejected through Placetta's fault: nothing charged

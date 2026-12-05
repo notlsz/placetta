@@ -4,7 +4,7 @@ import { B, type Bi } from "./bi";
 import { I, Select } from "./ui";
 import { daysFromNow, fmtDay, money, nowIso } from "./time";
 import { audit } from "./core";
-import { kindName, leadsDue, leadStats, moveLead, planFor, sortLeads, STAGE_WORD, type Lead, type LeadStage } from "./leadgen/leads";
+import { goneQuiet, kindName, leadsDue, leadStats, MAX_UNANSWERED, moveLead, planFor, sortLeads, STAGE_WORD, type Lead, type LeadStage } from "./leadgen/leads";
 import "./leads.css";
 
 /* Leads: the customers Odelia found for the business, and what each turned into (src/leadgen).
@@ -116,6 +116,7 @@ export function LeadsPage() {
               {(l.person || l.contact) && <p className="ld-contact">{l.person && <span>{l.person}</span>}{l.contact && <span className="sel-all">{l.contact}</span>}</p>}
               {stage === "won" && l.won && <p className="ld-won">{zh ? `成交 ${money(l.won.value, l.currency)}，${fmtDay(l.won.at.slice(0, 10), lang)}` : `Sold ${money(l.won.value, l.currency)} on ${fmtDay(l.won.at.slice(0, 10), lang)}`}</p>}
               {stage === "lost" && l.lost && <p className="ld-lost">{l.lost}</p>}
+              {goneQuiet(l, ws) && <p className="ld-lost">{zh ? `发了${MAX_UNANSWERED}封都没有回复，不再跟进。` : `No reply after ${MAX_UNANSWERED} messages, so no more follow-ups.`}</p>}
               {winning === l.id && (
                 <form className="ld-win" onSubmit={e => { e.preventDefault(); saveWon(l); }}>
                   <label htmlFor={"w-" + l.id}>{zh ? "这笔成交多少钱？" : "What was the sale worth?"}</label>
