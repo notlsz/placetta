@@ -28,6 +28,7 @@ import { preflight } from "./smart";
 import { riskBlocks, riskFlags } from "./risk";
 import { RiskCard, useRisk } from "./RiskCard";
 import { ProofPanel } from "./Proof";
+import { OdeliaBrowser, embedUrl } from "./OdeliaBrowser";
 import { FileCard, I, LevelTag, Modal, Pill, Sheet, StatusChip, feeText, feeTotal } from "./ui";
 import { INK, RouteLine } from "./pages";
 import { audit, filingBlockers } from "./core";
@@ -656,9 +657,11 @@ const CHANNEL: Record<string, { en: string; zh: string }> = {
  *  sends itself (its packet, an owner-only form, a hand-signed form) ends with "I've sent it" and the agency's
  *  confirmation number; Odelia tracks it from there. */
 function FinishStep({ f }: { f: NonNullable<ReturnType<typeof useApp>["cloud"]>["filings"][number] }) {
-  const { lang, cloud, busy } = useApp();
+  const { lang, cloud, busy, b } = useApp();
   const zh = lang === "zh";
   const [conf, setConf] = useState("");
+  // the live step opens in Odelia's browser here (src/OdeliaBrowser.tsx), not in another tab
+  const [pane, setPane] = useState(false);
   const ask = [...(f.agent_log ?? [])].reverse().find(e => ["need_person", "needs_you", "wet_signature"].includes(e.kind));
   const upload = ask?.kind === "wet_signature" && ask.ref === "upload";
   // "Mail me the page" (file function, action kit): the form that needs ink, printed and mailed to the owner, with a
@@ -687,7 +690,9 @@ function FinishStep({ f }: { f: NonNullable<ReturnType<typeof useApp>["cloud"]>[
       <p>{ask ? (zh ? ask.zh : ask.en) : zh ? "快哉需要您完成一步。" : "Placetta needs you for one step."}</p>
       {live && !control && <p className="note">{zh ? "其余内容 Odelia 都已填好。页面一往下走，她就会自动继续。" : "Odelia filled everything else. She carries on by herself the moment the page moves on."}</p>}
       <div className="m-btns">
-        {f.handoff_url && <a className={live && !control ? "pill ink sm" : "pill quiet sm"} href={f.handoff_url} target="_blank" rel="noopener noreferrer">{control ? (zh ? "打开浏览器" : "Open browser") : live ? (zh ? "打开这一步" : "Open the step") : yours ? (zh ? "打开机构网站" : "Open the agency's site") : zh ? "打开" : "Open"}<I.ext /></a>}
+        {f.handoff_url && (live || control)
+          ? <button type="button" className={live && !control ? "pill ink sm" : "pill quiet sm"} onClick={() => setPane(true)}>{control ? (zh ? "打开浏览器" : "Open browser") : zh ? "打开这一步" : "Open the step"}</button>
+          : f.handoff_url && <a className="pill quiet sm" href={f.handoff_url} target="_blank" rel="noopener noreferrer">{yours ? (zh ? "打开机构网站" : "Open the agency's site") : zh ? "打开" : "Open"}<I.ext /></a>}
         {!cloud?.owner
           // Carrying on, uploading the signed copy and sending again are an owner's; the file function refuses members.
           ? <span className="note">{zh ? "需要工作区所有者完成这一步。" : "An owner of this workspace finishes this step."}</span>
@@ -712,9 +717,13 @@ function FinishStep({ f }: { f: NonNullable<ReturnType<typeof useApp>["cloud"]>[
           ? <button type="button" className="pill ink sm" disabled={busy} onClick={() => void cloud?.resumeFiling(f.id)}>{zh ? "交还" : "Hand back"}</button>
           : <button type="button" className={live ? "pill quiet sm" : "pill ink sm"} disabled={busy} onClick={() => void cloud?.resumeFiling(f.id)}>{zh ? "我已完成，继续" : "I've done it, carry on"}</button>}
       </div>
+      {pane && f.handoff_url && <OdeliaBrowser host={hostOfUrl(f.portal_url)} title={b(f.title)} mode={control ? "mine" : "step"} page={{ kind: "live", url: embedUrl(f.handoff_url) }}
+        ask={ask ? (zh ? ask.zh : ask.en) : undefined} owner={!!cloud?.owner} busy={busy}
+        onHandBack={() => void cloud?.resumeFiling(f.id)} onClose={() => setPane(false)} />}
     </div>
   );
 }
+const hostOfUrl = (u?: string | null) => { try { return u ? new URL(u).hostname.replace(/^www\./, "") : ""; } catch { return ""; } };
 
 /** "Mail me the page": the owner types where to mail it once; Placetta prints it and mails it (held for the undo
  *  window, cancel until it's printed). After that the card says it's on its way. */

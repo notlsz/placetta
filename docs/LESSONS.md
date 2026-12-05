@@ -2679,3 +2679,54 @@ the card never make its run appear after the first render.
   about a second.
 - A rule marked "error" in a config counts only when a CI step runs that tool. A rule added to a config comes with its
   step.
+
+## 2026-12-05: Take control opened another tab, and asked for a recording OK only after refusing
+
+**What happened.** The founder: "make control browser work as intended like anthropic ... right now its shit." Take
+control (291a3332a) worked in the worker's test, but what a person met was poor. An account's browser opened in another
+tab, and on the worker's own view it was a picture refreshing under a box: type there, press Send, and an action pressed
+while the one before was on its way was dropped. The sample showed a card with words and no browser at all. And with
+Steel, production's provider, which records every session, the worker refused the browser to anyone in California who
+hadn't agreed to be recorded (privacy.ts): the person pressed Take control, waited for her next step, and got a refusal
+sending them to Settings. That is almost every customer Placetta has.
+
+**Why.** The feature was judged by the worker's behavior (handed over once, carried on after) and not by what the person
+sees and does; the consent rule was enforced where the browser is, never asked where the person is.
+
+**Rules.**
+- Odelia's browser opens where the person already is (src/OdeliaBrowser.tsx), never only in another tab: the page, the
+  address, what she is doing, one button that changes hands. A new tab is the fallback link under it.
+- On the worker's own view, keys pressed on the picture go to the page, in order, none dropped
+  (worker/filer/test/embed.test.ts); only Placetta's origins may frame it.
+- A rule the worker will refuse on (a recording OK) is asked in the app before the action that needs it, with the
+  rule's exact words, not discovered after a wait.
+- The sample shows a feature the way an account would see it; a card that describes it is not the feature.
+- A feature isn't done until a browser walk does it as the person would: QA walk "take-control".
+
+## 2026-12-05: "Yes" showed as •••• under any question with the word "in" in it
+
+**What happened.** In Odelia's browser and on every filing card, "Do you have employees working in California?" showed
+its answer as "••••". The pattern for secret labels (src/fieldMask.ts, then in src/FilingLive.tsx) had `e?in` to catch
+EIN, and `e?in` also reads the word "in". The preview's stand-in had its own copy with the same pattern.
+
+**Why.** A pattern written for one word was never tried on ordinary questions, and a second copy of it lived elsewhere.
+
+**Rules.**
+- A secret-label pattern names each secret in full (`ein`, `fein`, `itin`); a property tries it on ordinary questions
+  with small words in them as well as on every secret (test:lessons, "filing card: an answer is hidden only when its
+  question names a secret").
+- One rule, one module: the preview uses `masked` from src/fieldMask.ts, not a copy.
+
+## 2026-12-05: Escape on a window over the licence drawer closed the drawer too
+
+**What happened.** Closing Odelia's browser (or a replay) with Escape over a licence's drawer closed the drawer as well.
+The drawer (Sheet, src/ui.tsx) closed on Escape unless a window was open; the window's own listener ran first whenever
+the drawer had drawn again since the window opened (its listener is added again then), closed the window, and React
+removed it before the drawer's listener looked.
+
+**Why.** Two layers decided on the same key by looking at the page, and the order they heard it in was not fixed.
+
+**Rules.**
+- A layer that handles a key marks it handled (`preventDefault`), and the layers under it leave a handled key alone. The
+  window (Modal) and the drawer (Sheet) both do now.
+- QA walk "take-control" opens a replay over the EIN's drawer, presses Escape, and checks the drawer is still there.

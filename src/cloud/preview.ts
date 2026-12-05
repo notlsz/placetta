@@ -13,6 +13,7 @@ import { UPDATED } from "../legal.ts";
 import { moreRest, moreRpc, type PreviewKit } from "./previewMore";
 import { trustRpc } from "./previewTrust";
 import { chargedOnApproval, licenseQuoteLine, licenseTierOf, SIMPLE, tierUsd } from "../pricing";
+import { masked } from "../fieldMask";
 
 export const PREVIEW_CODE = "123456";
 /* The paywall (src/cloud/Paywall.tsx), here on request: /app/?paywall opens a workspace as one with no paid plan, for
@@ -637,7 +638,7 @@ async function functions(name: string, req: Request, c: { sub: string; aal: stri
           { at: at(0), en: "Checked against the agency's requirements", zh: "已按机构要求核对", kind: "check" },
           { at: at(t++), en: `Opening ${host} (preview example)`, zh: `打开 ${host}（预览示例）`, kind: "visit" },
           { at: at(t++), en: "On “Application”", zh: "在“申请”页面", kind: "page" },
-          ...fields.map(x => ({ at: at(t++), en: `Filled ${x.label.en}`, zh: `已填写 ${x.label.zh}`, kind: "fill", value: /\b(ssn|itin|e?in|fein|tax id|account)\b/i.test(x.label.en) ? "•••" + x.value.replace(/\D/g, "").slice(-4) : x.value })),
+          ...fields.map(x => ({ at: at(t++), en: `Filled ${x.label.en}`, zh: `已填写 ${x.label.zh}`, kind: "fill", value: masked(x.label.en, x.value) })),
           { at: at(t++), en: "Checked the review page against what you approved. Submitting.", zh: "已核对页面与您批准的内容一致，正在提交。", kind: "submit" },
           { at: at(t + 2), en: `Submitted on ${host}. Confirmation EXAMPLE-0001 (preview)`, zh: `已在 ${host} 提交，确认号 EXAMPLE-0001（预览）`, kind: "submitted" },
         ], agent_log: [] });

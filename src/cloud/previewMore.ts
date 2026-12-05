@@ -79,6 +79,22 @@ export async function moreRpc(fn: string, body: Record<string, unknown>, c: Clai
   const staff = () => { if (!k.isStaff(c)) return k.pgErr("Placetta team only."); return null; };
 
   switch (fn) {
+    // recording consent (migration 20261105090600, src/recordingConsent.ts): the preview's workspaces are in California,
+    // so a recorded browser needs the person's OK first, as Odelia's browser asks before Take control
+    case "recording_policy": {
+      if (!k.isMember(String(body.p_ws), c)) return k.pgErr("Not your workspace.");
+      const consents = Object.fromEntries(k.t("recording_consents").filter(x => x.workspace_id === body.p_ws && x.user_id === c.sub && !x.withdrawn_at).map(x => [x.kind, x.at]));
+      return k.json({ states: ["CA"], strict: true, version: "2026-11-05", consents });
+    }
+    case "give_recording_consent": {
+      if (!k.isMember(String(body.p_ws), c)) return k.pgErr("Not your workspace.");
+      k.t("recording_consents").push({ id: `rc-${Date.now()}`, workspace_id: body.p_ws, user_id: c.sub, kind: body.p_kind, lang: body.p_lang, at: k.now() });
+      k.save(); return k.json(null);
+    }
+    case "withdraw_recording_consent": {
+      for (const x of k.t("recording_consents")) if (x.workspace_id === body.p_ws && x.user_id === c.sub && x.kind === body.p_kind && !x.withdrawn_at) x.withdrawn_at = k.now();
+      k.save(); return k.json(null);
+    }
     /* ---------------- the team's AI cost card (src/cloud/Ops.tsx) ---------------- */
     // The preview calls no model, so nothing is spent; revenue is the plans its workspaces turned on, at list price.
     case "ai_margin_company": {
