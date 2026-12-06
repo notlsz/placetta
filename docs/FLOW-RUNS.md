@@ -26,6 +26,12 @@ Two things run every night:
    aging past its 90 days shows here first. A failure opens "Jurisdiction watch failing" with every failing line; a pass
    closes it. The fixing task reads that issue first.
 
+GitHub does not keep these times (measured 2026-12-05): it starts a schedule when it has room. The 15-minute heartbeat
+started one to three times a day for two weeks, the nightly walk about nine hours after its minute, and the hourly watch
+not once in its first seven hours. So the fixing task is the watch that keeps time: every four hours it runs the
+watch's own two checks and the whole walk itself, whatever GitHub did, and first runs `node scripts/schedule-age.mjs`,
+which names each schedule GitHub has left unstarted for three of its periods. Late schedules go in the log line.
+
 ## Around the clock (the founder, 2026-12-05)
 
 "build a autonomous system that surfaces underlying issues with odelia's autonomous systems for different
@@ -71,10 +77,26 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   The city's code is on codelibrary.amlegal.com (sangabriel); its overview page sits behind a bot check in a browser,
   but WebFetch reads a section's own page. Find § 110.07's page there, quote it, and add `renewsProof` to sgb-license.
 - Pages that answer "not found" and are carried on their last-seen day: each one moved or was taken down, and is to be
-  found at its new address before the day runs out. Thailand's VAT page (rd.go.th/english/6043.html, its whole
-  English section answered "404" on 2026-12-03, last seen 2026-12-01). Answering 404 since 2026-12-01 and last seen
-  in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
+  found at its new address before the day runs out. (Thailand's VAT page, rd.go.th/english/6043.html, answered
+  "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list. It has not moved: the
+  address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Answering 404 since
+  2026-12-01 and last seen in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
   PDF, Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
+- Chicago (2026-12-05): the city moved its licensing pages to chicago.gov/city/en/sites/chicago-business-licensing.
+  The retail food licence's row is re-read there. Still citing the old addresses, both 404: the filing research of
+  2026-10-31 (src/forms/lines.json `chi-license`: its sources, and the sentence "All business license applications
+  started online must be completed online", which the new pages don't carry) and so the row's link in
+  docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
+  webapps1.chicago.gov, behind a sign-in) and update the record.
+- Nine pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
+  address, one or two a run, and take it off the list. Texas's stormwater permit page (tx-msgp, last seen 2026-12-01)
+  is new to it.
+- Orange County's food facility health permit, for the next widening: the permit page states no term, but the
+  county's payment page does say the fee is yearly ("Orange County Environmental Health provides several ways to pay
+  your annual health permit fee.", ochealthinfo.com/services-programs/environmental-health/pay-fees, found by curl on
+  2026-12-05), and the application says the permit is valid "for the time period indicated". So the rule is yearly
+  with the date printed on the permit: write it so `renewalCycle` reads no date in either language and Odelia asks
+  for the one on the permit.
 - `npm run test:accuracy` meets every target (2026-12-03) and runs in the nightly walk with `test:registry`. It is still not in CI: it reads nothing from the web, so it can join the app job.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
@@ -94,6 +116,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
+- The Edge finder's fixer has not run since at least November 29: every night the finder passes Odelia's new and
+  losing lessons from production to it (7 on December 4) and the job stops at "ANTHROPIC_API_KEY ... is required"
+  (.github/workflows/edges.yml, `fix`). Add the repository secret `ANTHROPIC_API_KEY` (GitHub, Settings, Secrets and
+  variables, Actions). The fixing task cannot read those lessons itself: they are production data.
+- GitHub starts this repository's schedules late (see "The jurisdiction watch" above; `node scripts/schedule-age.mjs`
+  prints today's). The licence checks are covered by the fixing task every four hours. The production heartbeat is
+  not: it is written to ask every 15 minutes and asks about every eight hours, so an outage could go that long before
+  its issue opens. Say whether to move the heartbeat to a scheduler that keeps time.
 - The new sign-in emails (scripts/auth-emails.mjs, 2026-12-04) aren't live: the deploy's Supabase access token can't
   read or change the sign-in settings (Supabase answers 403, `auth_config_read`). Give the repository secret
   `SUPABASE_ACCESS_TOKEN` a token with Auth config access and the next deploy applies them; or paste the twelve files
@@ -117,6 +147,47 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and confirm the Form 205 and Form 503 screens still match the worker's steps.
 
 ## Log
+
+- 2026-12-05, the fixing task, fourth run of the day (17:00 UTC): no watch issue open; the sweep held (468 places, 11
+  kinds, 5,148 plans, baseline met); the nightly walk, which GitHub started at 16:36 UTC, failed in the browser on all
+  six Macau sign-ups (issue #53): Home's "Fill your first application" named the company registration, a counter
+  visit. Cause: the white-glove change gave "who files" a new answer (a Placetta specialist) that Home's picker had no
+  place for, so it fell back to the plan's first row. Fixed: the choice is one function with every answer in its table
+  (src/firstRun.ts `firstToFill`), and the licence drawer, which told the owner of a specialist's row "you send it",
+  has the specialist's own line (`WHO_SAYS`). `test:abroad` 38 of 38 after; drawers looked at, at 375 and 1280.
+  Re-read of 2,388 sentences: 2,287 found with curl, 46 by WebFetch, 10 in a browser, 45 unreadable today (last-seen
+  day kept; eight not-found pages, the ones named below), none missing. Nebraska split one line of its fee table in
+  two today ("Articles of Incorporation $110 (In-Office) / $100 (Online)", same fee): the corporation row quotes the
+  new line, read by the reader. Thailand's VAT page was "not found" again: its address gives the page on some requests
+  and the site's 404 page on others, seconds apart; the reader now asks such a page up to four more times, and read it.
+  Two lessons, three new properties (134 hold). Every suite CI runs passed here before the push (48 of 48), with
+  the deno tests, the build and the leak check. Late schedule: the heartbeat (8.7 h). No widening: today's first run
+  made it.
+- 2026-12-05, the fixing task, third run of the day (13:00 UTC): no watch issue open; the sweep held (468 places, 11
+  kinds, 5,148 plans, baseline met); CI on main green; the walk's issue (#53) is still open only because GitHub has not
+  started the nightly walk since December 4, 16:25 UTC: its lines pass on main (registry 1,422 entries, accuracy every
+  target). The walk passed whole before any change. Re-read of 2,388 sentences: 2,292 found with curl, 46 by
+  WebFetch, 10 in a browser, 40 unreadable today (last-seen day kept; the same nine not-found pages as this morning),
+  none missing; 20 sentences' days moved forward and none back; Thailand's VAT page answers again at its old
+  address and is off the moved list. The agent suite failed once in four runs, on its own timing line: a span's start
+  and its length were read from the clock separately, a millisecond apart; fixed in src/serverRun.ts (one reading),
+  with its check and lesson. Found, in the watchers themselves: GitHub starts the
+  schedules hours late (the hourly watch never on its schedule yet, the heartbeat about every eight hours), and the
+  Edge finder's fixer has failed nightly for want of its key. Fixed what the repository can: `scripts/schedule-age.mjs`
+  names late schedules (its test in CI), this page says the true times, the lesson is written. Two steps for the
+  founder above. No widening: today's is done. Not done: the 7 production lessons the Edge finder holds (not readable
+  from here), San Gabriel § 110.07.
+
+- 2026-12-05, the fixing task, second run of the day (09:00 UTC): no watch issue open, the sweep held (468 places, 11
+  kinds, 5,148 plans, baseline met), CI on main green; the walk's issue (#53, the registry lines of Dec 4) is fixed on
+  main and closes on the next nightly walk. Every suite passed before any change. This run's own re-read met a page the
+  earlier run hadn't: Chicago moved its licensing site, and the retail food licence's page and the application
+  requirements page answer 404. Fixed: the row quotes and links the new page, its "how" says what that page says, and
+  its two-year renewal carries the city's sentence; the strict set's Chicago case quotes it too. The reader keeps the
+  later day curl saw a sentence instead of an older WebFetch day, and reads French quotation marks spaced or not.
+  Lesson and three properties added ("Chicago moved"). No widening: the earlier run did today's. Found for the next
+  one: Orange County's payment page does state the cycle (Open work). Not done: San Gabriel § 110.07 (the chapter's
+  page on amlegal lists the section without its text; the section's own page wasn't found).
 
 - 2026-12-05, the fixing task (walk, re-read, one widening): the walk is green on main (sectors, agent, lessons, home,
   smart, edges, invariants, registry, accuracy, jurisdictions); the 28 registry lines of "Nightly flow walk failing"

@@ -615,6 +615,54 @@ flow("home-needs-you", ["sample"], async w => {
   void t0;
 });
 
+/* ---------- Odelia's browser: watch, Take control, type, Hand back (src/OdeliaBrowser.tsx) ---------- */
+flow("take-control", ["sample"], async w => {
+  const p = w.p;
+  if (w.zh) return;   // the sample's scripted request to file is English; the pane's words are checked in both by test:bot
+  await w.go("");
+  const ask = p.locator(".dockbar textarea").filter({ visible: true }).first();
+  if (!(await w.expect(await ask.count(), "no box to ask Odelia on Home"))) return;
+  await ask.fill("File my employer registration with the EDD"); await ask.press("Enter");
+  const row = p.locator(".appr").filter({ hasText: "File the employer registration" }).filter({ visible: true }).first();
+  await row.waitFor({ timeout: 20000 }).catch(() => {});
+  if (!(await w.tap(row.getByRole("button", { name: /^Approve/ }), { what: "Approve the employer registration" }))) return;
+  await p.waitForTimeout(800);
+  if (!(await w.tap(p.getByRole("button", { name: "Approve & file" }).first(), { what: "Approve & file" }))) return;
+  await p.waitForTimeout(700);
+  await w.tap(p.locator(".hold .hold-now").filter({ visible: true }).first(), { what: "Send now" });
+  // Take control: her browser opens here, she finishes her step, then the page is the person's
+  const take = p.locator(".fl .fl-ctl-b").filter({ visible: true }).first();
+  await take.waitFor({ timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(1500);
+  if (!(await w.tap(take, { what: "Take control on the filing card" }))) return;
+  await p.waitForTimeout(300);
+  await w.look("Odelia's browser: she finishes her step");
+  await w.expect(await p.locator(".obr.m-asked").count(), "Take control didn't open Odelia's browser asking for the page");
+  await p.waitForTimeout(1400);
+  await w.look("Odelia's browser: you have control");
+  if (!(await w.expect(await p.locator(".obr.m-mine").count(), "the page never became the person's"))) return;
+  const field = p.locator(".obr-in input").first();
+  await field.fill("Register for a New Employer Account Number");
+  await w.expect(!(await field.getAttribute("readonly")), "the page's fields can't be typed in while it's the person's");
+  await w.tap(p.locator(".obr-bar").getByRole("button", { name: "Hand back" }), { what: "Hand back" });
+  await p.waitForTimeout(900);
+  await w.look("Odelia's browser: she carries on");
+  await w.expect(await p.locator(".obr.m-watch").count(), "after Hand back she isn't shown working again");
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  await w.expect(!(await p.locator(".obr").count()), "Escape didn't close Odelia's browser");
+  // Escape closes the top window only: a replay over a licence's drawer closes, the drawer stays (the sample's EIN was
+  // filed online before the walk starts, so its drawer has the steps to replay)
+  await w.go("permits");
+  if (!(await w.tap(p.locator("main").getByText("Employer Identification Number", { exact: true }).first(), { what: "the EIN's drawer" }))) return;
+  await w.tap(p.getByRole("tab", { name: "Progress" }).first(), { optional: true, what: "Progress" });
+  const thumb = p.locator(".sheet .fl-thumb").first();
+  if (await w.expect(await thumb.count(), "the filed licence's drawer shows no step to replay")) {
+    await thumb.click(); await p.waitForTimeout(400);
+    await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+    await w.expect((await p.locator(".sheet").count()) > 0 && !(await p.locator(".modal").count()), "Escape on the replay closed the licence drawer under it too");
+  }
+});
+
 flow("home-sections", ["sample", "preview"], async w => {
   const p = w.p;
   await w.go("");

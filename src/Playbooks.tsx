@@ -6,6 +6,7 @@ import { B } from "./bi";
 import { allSkills } from "./skills";
 import { learnAsk } from "./upload";
 import { fromFile, fromStream, toPdf, type Frame } from "./keyframes";
+import { StepReview } from "./StepReview";
 import { fmtDay } from "./time";
 import { I } from "./ui";
 import type { Skill } from "./model";
@@ -27,7 +28,7 @@ function Card({ s }: { s: Skill }) {
   const files = (s.files ?? []).map(id => ws.docs.find(d => d.id === id || d.name === id)).filter((d): d is NonNullable<typeof d> => !!d);
   const steps = s.body.split(/\n/).map(l => l.trim()).filter(l => /^\d+[.)]/.test(l)).length;
   const site = s.taught?.url ? host(s.taught.url) : "";
-  const origin = s.taught ? B(`Learned from a tutorial${site ? `: ${site}` : ""}`, `从教程学会${site ? `：${site}` : ""}`) : s.kind === "rule" ? B("Rule from a mistake", "从错误中学到的规则") : s.kind === "license" ? B(`Licence researched${s.place ? `: ${s.place}` : ""}`, `已研究的执照${s.place ? `：${s.place}` : ""}`) : s.interviewed ? B("From your answers", "根据您的回答") : s.source === "placetta" ? B("From Placetta", "快哉内置") : s.source === "you" ? B("Written by you", "您编写的") : B("Learned while working", "工作中学会的");
+  const origin = s.taught ? B(`Learned from a tutorial${site ? `: ${site}` : ""}`, `从教程学会${site ? `：${site}` : ""}`) : s.kind === "rule" ? B("Rule from a mistake", "从错误中学到的规则") : s.kind === "license" ? B(`License researched${s.place ? `: ${s.place}` : ""}`, `已研究的执照${s.place ? `：${s.place}` : ""}`) : s.interviewed ? B("From your answers", "根据您的回答") : s.source === "placetta" ? B("From Placetta", "快哉内置") : s.source === "you" ? B("Written by you", "您编写的") : B("Learned while working", "工作中学会的");
   return (
     <li className={"pb" + (s.on ? "" : " off")}>
       <div className="pb-h">
@@ -146,6 +147,8 @@ function Teach() {
   const [steps, setSteps] = useState(0);
   const [making, setMaking] = useState(false);
   const [note, setNote] = useState("");
+  // the steps, checked by the person before they leave the browser (src/StepReview.tsx)
+  const [review, setReview] = useState<{ frames: Frame[]; name: string } | null>(null);
   // the share and its sampler while a recording runs (src/keyframes.ts); keep false: leaving the page sends nothing
   const live = useRef<{ stream: MediaStream; sampler: { count(): number; stop(): Promise<Frame[]> }; keep: boolean; cap: number } | null>(null);
   const pick = useRef<HTMLInputElement>(null);
@@ -177,10 +180,8 @@ function Teach() {
     const frames = await l.sampler.stop().catch(() => [] as Frame[]);
     l.stream.getTracks().forEach(t => t.stop());
     if (!l.keep) return;
-    setMaking(true);
-    try { await send(frames, `${zh ? "录屏" : "Screen recording"} ${localDay()}`); }
-    catch { setNote(zh ? "无法保存这次录屏。请再试一次。" : "Couldn't save the recording. Try again."); }
-    finally { setMaking(false); }
+    if (!frames.length) { setNote(zh ? "没有录到任何画面。请再试一次，并选择要共享的窗口。" : "Nothing was captured. Try again and pick the window to share."); return; }
+    setReview({ frames, name: `${zh ? "录屏" : "Screen recording"} ${localDay()}` });
   };
   const record = async () => {
     setNote("");
@@ -212,7 +213,7 @@ function Teach() {
     setNote(""); setMaking(true);
     try {
       const frames = await fromFile(f);
-      await send(frames, f.name.replace(/\.[A-Za-z0-9]+$/, "") + (zh ? "（步骤）" : " (steps)"));
+      setReview({ frames, name: f.name.replace(/\.[A-Za-z0-9]+$/, "") + (zh ? "（步骤）" : " (steps)") });
     } catch { upload("", "", [f], "learn"); }
     finally { setMaking(false); }
   };
@@ -246,6 +247,9 @@ function Teach() {
         </li>
       </ul>
       {note && <p className="pbt-note" role="status">{note}</p>}
+      {review && <StepReview frames={review.frames} onDiscard={() => setReview(null)}
+        onSend={fs => { const r = review; setReview(null); setMaking(true);
+          void send(fs, r.name).catch(() => setNote(zh ? "无法保存这次录屏。请再试一次。" : "Couldn't save the recording. Try again.")).finally(() => setMaking(false)); }} />}
     </section>
   );
 }

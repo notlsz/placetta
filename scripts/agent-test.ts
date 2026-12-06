@@ -240,6 +240,8 @@ function account(o: { filings?: ReturnType<Services["filings"]>; failFilingsOnce
         ] },
         files_search: { files: [{ id: "drv1", name: "lease.txt", size: 120, modified: "2026-09-01" }] },
         books_income: { year: body.year, total_income: 512000, currency: "USD" },
+        bank_accounts: { available: true, links: [{ institution: "First Platypus Bank", status: "linked", accounts: [{ name: "Business Checking", mask: "0000", type: "depository", current: 24210.55, available: 23980.1, currency: "USD" }] }] },
+        bank_transactions: { waiting: false, transactions: [{ date: "2026-12-03", name: "City of San Jose", amount: 375, currency: "USD", pending: false, category: null }] },
       };
       if (action === "files_import") { const path = "ws/drive/lease.txt"; stored.set(path, new Blob(["LEASE. Tenant: Lucky Leaf Tea LLC. Premises: 136-20 Roosevelt Ave, Flushing, NY 11354. Term ends 2031-08-31."])); return { document: { id: "imp1", name: "lease.txt", path, size: 120, mime: "text/plain" } } as T; }
       if (!(action in r)) throw new Error(`unexpected integration ${action}`);
@@ -785,7 +787,7 @@ async function writing() {
       () => ask(["draft_document", { title: "Landlord consent request", content: letter, file_name: "landlord-consent.docx", application_id: "a1", checklist_item: "c0" }], ["draft_document", { title: "x", content: letter, application_id: "a1", checklist_item: "c9" }], ["draft_document", { title: "Short", content: "too short" }]),
       () => ask(["draft_message", { to: "Wang (contractor)", message: "Can you send the signed hood installation invoice by Friday?", title: "Ask the contractor for the hood invoice" }], ["send_email", { to: "landlord at example", subject: "Consent", body: "Hi" }], ["send_email", { to: "landlord@example.com", subject: "Consent letter", body: "Please sign the attached consent letter.", title: "Ask the landlord for consent" }]),
       () => ask(["add_calendar_event", { title: "Pre-permit inspection", date: "2026-11-20", application_id: "a1" }], ["find_files", { query: "lease" }]),
-      c => ask(["import_file", { source: "gdrive", file_id: (c.out("find_files").files as { id: string }[])[0].id, application_id: "a1", checklist_item: "c1" }], ["get_income", { year: 1999 }], ["get_income", { year: 2025 }]),
+      c => ask(["import_file", { source: "gdrive", file_id: (c.out("find_files").files as { id: string }[])[0].id, application_id: "a1", checklist_item: "c1" }], ["get_income", { year: 1999 }], ["get_income", { year: 2025 }], ["get_bank", { days: 400 }], ["get_bank", { days: 30 }]),
       () => say("Drafted the consent letter and attached it, queued the contractor message and the landlord email for your approval, added the inspection to your calendar, imported the lease and read last year's income."),
     ],
   });
@@ -806,6 +808,8 @@ async function writing() {
   eq(a1.fields.find(f => f.id === "b")?.value, "136-20 Roosevelt Ave, Flushing, NY 11354", "import_file fills a field from the document's own words");
   eq(a1.fields.find(f => f.id === "a")?.value, "", "a value whose quote isn't in the document is not filled");
   ok(!callNamed(r, "get_income")[0].ok && callNamed(r, "get_income")[1].parsed?.total_income === 512000, "get_income refuses 1999 and reads 2025");
+  const bank = callNamed(r, "get_bank");
+  ok(!bank[0].ok && (bank[1].parsed?.banks as { accounts: { mask: string }[] }[])?.[0]?.accounts[0]?.mask === "0000" && (bank[1].parsed?.transactions as unknown[])?.length === 1, "get_bank refuses 400 days and reads the linked bank: accounts by their last four, and the transactions");
   ok((r.reply?.files as string[])?.includes(doc!.id), "the reply links the drafted document");
 }
 
@@ -3770,6 +3774,13 @@ console.log("\n# Audit trail export (CSV)");
   eq([models.length, tools.map(x => [x.n, x.ok !== false])], [r.bodies.length, [["check_progress", true], ["made_up_tool", false]]], "a span for every model call and every tool call, failures marked");
   ok(models.every(x => x.ms >= 4 && x.at >= 0) && tools[0].at >= models[0].at + models[0].ms, "spans are timed from the run's start, in order", spans);
   ok(!JSON.stringify(spans).includes("Where are we"), "no prompt or tool input is kept");
+  {
+    // one span, one reading of the clock: a start read apart from the length can land a millisecond late, and the span
+    // then seems to end after the next began (this check's own line above failed that way once, 2026-12-05)
+    const src = readFileSync("src/serverRun.ts", "utf8");
+    const starts = src.match(/const t0 = Date\.now\(\), at = [^,;]+/g) ?? [];
+    ok(starts.length >= 4 && starts.every(l => l.endsWith("at = since(t0)")) && !/since\(\)/.test(src), "every span's start and length come from one reading of the clock", starts);
+  }
   const t = totals([
     { k: "model", n: "plan", at: 0, ms: 900, model: "gemini-flash", in: 200, read: 800, write: 0, out: 120, usd: 0.0012 },
     { k: "tool", n: "check_progress", at: 900, ms: 40 },

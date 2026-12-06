@@ -10,6 +10,9 @@
 //   nothing recorded    what the person types goes to the page and nowhere else: never logged, never stored
 //   no Placetta code    the view is a picture of the page and the person's clicks; the agency's page never runs in
 //                       Placetta's origin, and the view sends no cookies (the address is the only key)
+//   in Placetta         the app frames the view in Odelia's browser (src/OdeliaBrowser.tsx) with ?embed=1: only the
+//                       app's own origins may frame it (frame-ancestors; FILER_APP_ORIGINS, else placetta.com), the
+//                       app's Hand back replaces the view's Done, and keys typed on the picture go straight to the page
 //
 //   the team's view     a visible CAPTCHA goes to the Placetta team first (run.ts staffFirst): their view of the same
 //                       page covers every SSN, card, account and saved-login line and won't let them type in one
@@ -38,11 +41,20 @@ export type Reply = { status: number; type: string; body: string | Uint8Array; h
 const MOVE = new Set(["Tab", "Escape", "ArrowUp", "ArrowDown", "PageUp", "PageDown"]);
 const KEYS = new Set(["Enter", "Tab", "Backspace", "Delete", "Escape", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown", "Space"]);
 
+/** Who may frame a view: Placetta's own origins only, never "*". */
+export function ancestorsOf(raw: string | undefined): string {
+  const ok = (raw ?? "").split(/[\s,]+/).map((o) => o.trim().replace(/\/+$/, "")).filter((o) => /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(o));
+  return (ok.length ? ok : ["https://placetta.com", "https://www.placetta.com"]).join(" ");
+}
+
 export class LiveViews {
   private views = new Map<string, View>();
   private base: string | null;
   private now: () => number;
-  constructor(base: string | null, now: () => number = Date.now) { this.base = base; this.now = now; }
+  private secure: Record<string, string>;
+  constructor(base: string | null, now: () => number = Date.now, ancestors = ancestorsOf(undefined)) {
+    this.base = base; this.now = now; this.secure = secureFor(ancestors);
+  }
 
   /** Can this worker serve a view? Only with a public https address (Render gives one: RENDER_EXTERNAL_URL). */
   get on(): boolean { return !!this.base && /^https:\/\//.test(this.base); }
@@ -75,15 +87,17 @@ export class LiveViews {
   async handle(method: string, path: string, body: string): Promise<Reply> {
     const m = /^\/live\/([A-Za-z0-9_-]{32})(\/frame\.jpg|\/act|\/done)?$/.exec(path);
     const v = m ? this.view(m[1]) : null;
+    const text = (status: number, body: string): Reply => ({ status, type: "text/plain; charset=utf-8", body, headers: this.secure });
+    const json = (o: unknown): Reply => ({ status: 200, type: "application/json", body: JSON.stringify(o), headers: this.secure });
     if (!m || !v) return text(404, "This live view has ended. Go back to Placetta.");
     const part = m[2] ?? "";
-    if (method === "GET" && part === "") return { status: 200, type: "text/html; charset=utf-8", body: page(v.host, !!v.staff, v.note), headers: SECURE };
+    if (method === "GET" && part === "") return { status: 200, type: "text/html; charset=utf-8", body: page(v.host, !!v.staff, v.note), headers: this.secure };
     if (method === "GET" && part === "/frame.jpg") {
       // the team's picture or none: never the page uncovered
       let img: Uint8Array;
       try { img = v.staff ? await v.staff.shot() : await v.page.screenshot({ type: "jpeg", quality: 70 }); }
       catch { return text(503, "The page can't be shown right now."); }
-      return { status: 200, type: "image/jpeg", body: img, headers: { ...SECURE, "Cache-Control": "no-store" } };
+      return { status: 200, type: "image/jpeg", body: img, headers: { ...this.secure, "Cache-Control": "no-store" } };
     }
     if (method !== "POST") return text(405, "Not allowed.");
     if (part === "/done") { v.done = true; return json({ ok: true }); }
@@ -113,12 +127,10 @@ export class LiveViews {
   }
 }
 
-const SECURE = {
-  "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+const secureFor = (ancestors: string): Record<string, string> => ({
+  "Content-Security-Policy": `default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors ${ancestors}; base-uri 'none'; form-action 'none'`,
   "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store",
-};
-const text = (status: number, body: string): Reply => ({ status, type: "text/plain; charset=utf-8", body, headers: SECURE });
-const json = (o: unknown): Reply => ({ status: 200, type: "application/json", body: JSON.stringify(o), headers: SECURE });
+});
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
 /** The view: the page as a picture that refreshes, a box to type into, and Done. */
@@ -137,15 +149,18 @@ main{padding:12px 16px;max-width:1320px;margin:0 auto}
 #shot{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;cursor:crosshair;display:block;background:#fff}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row input{flex:1;min-width:180px;font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg)}
 p{color:var(--mut);margin:6px 0}
+#shot:focus{outline:2px solid #2D5F96;outline-offset:2px}
+body.embed header{display:none}body.embed main{padding:8px;max-width:none}body.embed #msg{display:none}
+body.embed .row{margin:0 0 8px}@media (pointer:fine){body.embed .keys{display:none}}
 </style></head><body>
 <header><span><b>${staff ? "Placetta team view" : "Live browser"} on ${esc(host || "the agency's site")}</b><small>${staff ? "Solve the human check only. The owner's numbers and saved login are covered, and you can't type in those lines." : "Click on the page to use it. What you type goes only to the agency's page."}</small></span>
 <button class="ink" id="done" type="button">Done, Odelia carries on</button></header>
 <main>
 ${note && !staff ? `<p class="ask" style="color:var(--fg)"><b>${esc(note)}</b></p>` : ""}
-<div class="row"><input id="txt" autocomplete="off" placeholder="Type here, then press Send (for a code or a number)"><button id="send" type="button">Send</button>
-<button data-key="Tab" type="button">Tab</button><button data-key="Enter" type="button">Enter</button><button data-key="Backspace" type="button">Delete</button>
-<button data-scroll="-600" type="button">Scroll up</button><button data-scroll="600" type="button">Scroll down</button></div>
-<img id="shot" alt="The agency's page, as it is now">
+<div class="row"><input id="txt" autocomplete="off" placeholder="Click the page and type, or type here and press Send"><button id="send" type="button">Send</button>
+<span class="keys"><button data-key="Tab" type="button">Tab</button> <button data-key="Enter" type="button">Enter</button> <button data-key="Backspace" type="button">Delete</button>
+<button data-scroll="-600" type="button">Scroll up</button> <button data-scroll="600" type="button">Scroll down</button></span></div>
+<img id="shot" tabindex="0" alt="The agency's page, as it is now. Click it, then type: the keys go to the page.">
 <p id="msg">${staff ? "Solve the CAPTCHA on the page. Once it's done, Odelia carries on by herself. Opening this view is in the owner's audit trail." : "Solve the CAPTCHA, enter the code, or pay the fee on the page. When you're done, Odelia carries on by herself."}</p>
 </main><script src="/live.js"></script></body></html>`;
 }
@@ -153,11 +168,27 @@ ${note && !staff ? `<p class="ask" style="color:var(--fg)"><b>${esc(note)}</b></
 /** The view's script, served from the worker's own origin (the page's CSP allows only 'self'). */
 export const LIVE_JS = `(() => {
   const base = location.pathname.replace(/\\/$/, "");
+  if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embed");
   const shot = document.getElementById("shot"), msg = document.getElementById("msg");
-  let busy = false, ended = false;
-  const refresh = () => { if (ended) return; const i = new Image(); i.onload = () => { shot.src = i.src; setTimeout(refresh, 700); }; i.onerror = () => { ended = true; msg.textContent = "This live view has ended. Go back to Placetta."; }; i.src = base + "/frame.jpg?t=" + Date.now(); };
-  const act = async (a) => { if (busy || ended) return; busy = true; try { const r = await fetch(base + "/act", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a) }); if (r.status === 404) { ended = true; msg.textContent = "This live view has ended. Go back to Placetta."; } } finally { busy = false; } };
-  shot.addEventListener("click", (e) => { const r = shot.getBoundingClientRect(); act({ kind: "click", x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }); });
+  let ended = false, chain = Promise.resolve(), timer = 0, gen = 0;
+  const end = () => { ended = true; msg.style.display = "block"; msg.textContent = "This live view has ended. Go back to Placetta."; };
+  // one picture loop at a time: a refresh asked for by an action replaces the one waiting, and a late picture is dropped
+  const refresh = () => { if (ended) return; clearTimeout(timer); const g = ++gen; const i = new Image(); i.onload = () => { if (g !== gen) return; shot.src = i.src; timer = setTimeout(refresh, 700); }; i.onerror = () => { if (g === gen) end(); }; i.src = base + "/frame.jpg?t=" + Date.now(); };
+  // every action in order, none dropped while one is on its way; the page is shown again as soon as it lands
+  const act = (a) => { chain = chain.then(async () => { if (ended) return; const r = await fetch(base + "/act", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a) }).catch(() => null); if (r && r.status === 404) end(); }).then(() => refresh()); };
+  shot.addEventListener("click", (e) => { shot.focus(); const r = shot.getBoundingClientRect(); act({ kind: "click", x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }); });
+  // keys pressed on the picture go to the page: letters a few at a time, the editing keys one by one
+  const KEYS = ["Enter", "Tab", "Backspace", "Delete", "Escape", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"];
+  let buf = "", flushT = 0;
+  const flush = () => { clearTimeout(flushT); if (buf) { act({ kind: "type", text: buf }); buf = ""; } };
+  shot.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key.length === 1) { e.preventDefault(); buf += e.key; if (buf.length >= 40) flush(); else { clearTimeout(flushT); flushT = setTimeout(flush, 120); } return; }
+    if (KEYS.includes(e.key)) { e.preventDefault(); flush(); act({ kind: "key", key: e.key }); }
+  });
+  shot.addEventListener("paste", (e) => { const t = (e.clipboardData && e.clipboardData.getData("text")) || ""; if (t) { e.preventDefault(); flush(); act({ kind: "type", text: t.slice(0, 200) }); } });
+  let wheelT = 0, dy = 0;
+  shot.addEventListener("wheel", (e) => { e.preventDefault(); dy += e.deltaY; clearTimeout(wheelT); wheelT = setTimeout(() => { const d = Math.max(-2000, Math.min(2000, dy)); dy = 0; act({ kind: "scroll", dy: d }); }, 80); }, { passive: false });
   document.getElementById("send").addEventListener("click", () => { const t = document.getElementById("txt"); if (t.value) { act({ kind: "type", text: t.value }); t.value = ""; } });
   for (const b of document.querySelectorAll("[data-key]")) b.addEventListener("click", () => act({ kind: "key", key: b.dataset.key }));
   for (const b of document.querySelectorAll("[data-scroll]")) b.addEventListener("click", () => act({ kind: "scroll", dy: Number(b.dataset.scroll) }));

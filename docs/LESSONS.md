@@ -2632,3 +2632,183 @@ push.
 - Still open: 58 other forms whose Chinese line `renewalCycle` doesn't read (docs/FLOW-RUNS.md, Open work). None
   shows today, because the English line is read first.
 
+## 2026-12-05: Chicago moved its licensing pages, and the licence's own link opened a not-found page
+
+**What happened.** The city rebuilt its business licensing site. The retail food establishment licence's page
+(chicago.gov/city/en/depts/bacp/supp_info/retailfoodestablishment0.html) answered 404, and so did the application
+requirements page beside it. The four-hourly re-read carried the sentence on the day it was last seen (2026-12-03), so
+the plan kept its claim, correctly; but the row's link, shown to the owner as the source, went to a page that isn't
+there, and the sentence quoted ("a properly zoned, non-residential location") is not on the new page at all.
+
+**Why.** The re-read printed "find where each moved" and stopped there. Ten other pages had been on that list for
+days or weeks (Milan's, Dallas, Irvine, Istanbul, Mississippi, Thailand, Texas's stormwater permit), each one a link a
+customer can click.
+
+**Rules.**
+- A page that answers not found is looked for the same run: search the agency's own site for the sentence or the
+  licence's name, read the new page, and rewrite the row from what that page says (the quote, the link, and any line
+  of "how" the new page no longer supports). Chicago's row now quotes the new page, with its two-year renewal sentence.
+- `npm run test:lessons` fails when the committed re-read holds a not-found page that isn't on the named list of open
+  work (`KNOWN_MOVED`, scripts/lessons-properties.ts), when the list names a page that has been read again, and when
+  the log holds a sentence that wasn't found.
+- The reader (scripts/eval/proof-read.py) no longer cares whether a French page puts a space inside its quotation
+  marks. And four pages listed as read by WebFetch or in a browser had since been read by curl (2026-12-03); on a day
+  curl met a wall the reader set them back to the listed day, weeks older. It keeps the later day now.
+- A sentence is under 25 words (test:invariants). Count before quoting; the first Chicago quote had 27.
+- Two runs of this task worked the same hour and fixed the same two sentences twice. Fetch main again before the
+  re-read's fixes are written, not only before the push.
+- The filing research of 2026-10-31 (src/forms/lines.json) is a dated record and keeps the addresses it was read at;
+  re-read how Chicago's application is signed on the new site (docs/FLOW-RUNS.md, open work).
+
+## 2026-12-05: a hook below an early return went live in the filing card, and the linter that knows the rule never ran
+
+**What happened.** Take control (291a3332a) added `const [taking, setTaking] = useState(false)` to the live filing card
+(src/FilingLive.tsx) below `if (!run) return null`. React counts a component's hooks by their order. So the first time
+a run appeared under an open card (a real filing's first step), or went away, the card would have thrown. The app's
+outer boundary would then have replaced the whole page with "Something on this page broke". It was live from 09:40 UTC
+until this fix deployed; production holds no filings yet, so no one met it. Reading the diff for the next change found
+it. `.oxlintrc.json` has made `react/rules-of-hooks` an error all along, and `oxlint` names this exact line, but no
+workflow ran it. The tests passed because in the sample a run is there from the first render and stays.
+
+**Why.** A rule set to "error" in a config file was taken as enforced. Nothing ran it, and the browser tests that draw
+the card never make its run appear after the first render.
+
+**Rules.**
+- Every hook in a component goes above its first `return`. A state only one branch needs is still declared at the top.
+- CI runs `npm run test:lint` (`oxlint src`) right after the types, so a rules-of-hooks error fails the build. It takes
+  about a second.
+- A rule marked "error" in a config counts only when a CI step runs that tool. A rule added to a config comes with its
+  step.
+
+## 2026-12-05: Take control opened another tab, and asked for a recording OK only after refusing
+
+**What happened.** The founder: "make control browser work as intended like anthropic ... right now its shit." Take
+control (291a3332a) worked in the worker's test, but what a person met was poor. An account's browser opened in another
+tab, and on the worker's own view it was a picture refreshing under a box: type there, press Send, and an action pressed
+while the one before was on its way was dropped. The sample showed a card with words and no browser at all. And with
+Steel, production's provider, which records every session, the worker refused the browser to anyone in California who
+hadn't agreed to be recorded (privacy.ts): the person pressed Take control, waited for her next step, and got a refusal
+sending them to Settings. That is almost every customer Placetta has.
+
+**Why.** The feature was judged by the worker's behavior (handed over once, carried on after) and not by what the person
+sees and does; the consent rule was enforced where the browser is, never asked where the person is.
+
+**Rules.**
+- Odelia's browser opens where the person already is (src/OdeliaBrowser.tsx), never only in another tab: the page, the
+  address, what she is doing, one button that changes hands. A new tab is the fallback link under it.
+- On the worker's own view, keys pressed on the picture go to the page, in order, none dropped
+  (worker/filer/test/embed.test.ts); only Placetta's origins may frame it.
+- A rule the worker will refuse on (a recording OK) is asked in the app before the action that needs it, with the
+  rule's exact words, not discovered after a wait.
+- The sample shows a feature the way an account would see it; a card that describes it is not the feature.
+- A feature isn't done until a browser walk does it as the person would: QA walk "take-control".
+
+## 2026-12-05: "Yes" showed as •••• under any question with the word "in" in it
+
+**What happened.** In Odelia's browser and on every filing card, "Do you have employees working in California?" showed
+its answer as "••••". The pattern for secret labels (src/fieldMask.ts, then in src/FilingLive.tsx) had `e?in` to catch
+EIN, and `e?in` also reads the word "in". The preview's stand-in had its own copy with the same pattern.
+
+**Why.** A pattern written for one word was never tried on ordinary questions, and a second copy of it lived elsewhere.
+
+**Rules.**
+- A secret-label pattern names each secret in full (`ein`, `fein`, `itin`); a property tries it on ordinary questions
+  with small words in them as well as on every secret (test:lessons, "filing card: an answer is hidden only when its
+  question names a secret").
+- One rule, one module: the preview uses `masked` from src/fieldMask.ts, not a copy.
+
+## 2026-12-05: Escape on a window over the licence drawer closed the drawer too
+
+**What happened.** Closing Odelia's browser (or a replay) with Escape over a licence's drawer closed the drawer as well.
+The drawer (Sheet, src/ui.tsx) closed on Escape unless a window was open; the window's own listener ran first whenever
+the drawer had drawn again since the window opened (its listener is added again then), closed the window, and React
+removed it before the drawer's listener looked.
+
+**Why.** Two layers decided on the same key by looking at the page, and the order they heard it in was not fixed.
+
+**Rules.**
+- A layer that handles a key marks it handled (`preventDefault`), and the layers under it leave a handled key alone. The
+  window (Modal) and the drawer (Sheet) both do now.
+- QA walk "take-control" opens a replay over the EIN's drawer, presses Escape, and checks the drawer is still there.
+
+## 2026-12-05: the hourly watch had not run once, and a fixer had failed every night unseen
+
+**What happened.** The jurisdiction watch was written to run every hour. Seven hours after it shipped GitHub had not
+started it once; the only run was the one started by hand. The same day the production heartbeat, written for every 15
+minutes, had run twice, and the nightly walk's issue stayed open on lines that were already fixed, because the walk
+that would close it had not started. Separately, the Edge finder's `fix` job had stopped every night since at least
+November 29 at "ANTHROPIC_API_KEY ... is required": the finder passed it Odelia's new and losing lessons, and no one
+was told that nothing took them.
+
+**Why.** A schedule in GitHub Actions is a request, not a clock: it starts when GitHub has room. Every page here
+described the cron line as what happens. And a watcher that does not run looks exactly like a watcher that found
+nothing: no issue opens. The fixer's failure was a red mark on a page no one reads at night; only the finder half
+opens issues.
+
+**Rules.**
+- Say what was measured, not what the cron line asks for. docs/FLOW-RUNS.md now gives the times GitHub kept.
+- A watch has a second watch on whether it ran. `node scripts/schedule-age.mjs` names every schedule left unstarted
+  for three of its periods; the fixing task runs it first and logs what is late, and runs the watch's checks itself
+  every four hours whatever GitHub did. Its test (CI) fails when a workflow gains a schedule the reader can't read.
+- A job that fixes must fail as loudly as the job that finds. Until the Edge finder's key is set (Waiting on the
+  founder), its red nights are named in the fixing task's log.
+- Anything that must happen within minutes (the heartbeat) does not belong on GitHub's scheduler.
+
+
+## 2026-12-05: one span, one reading: a check failed one run in four on a millisecond
+
+**What happened.** `npm run test:agent` failed once on "spans are timed from the run's start, in order": the model
+call began at 4 ms and took 6, and the tool after it began at 9. Three runs after it passed.
+
+**Why.** Each span was stamped with `const t0 = Date.now(), at = since()`: two readings of the clock, one for the
+length and one for the start. When a millisecond turned between them the start came out one late, so the span seemed
+to end after the next one began. The trace the team reads (src/trace.ts) orders and nests spans by these numbers.
+
+**Rules.**
+- One event, one reading of the clock; everything else about it is arithmetic on that reading. `since(t0)` now takes
+  the reading it is given, and `npm run test:agent` fails if a span in src/serverRun.ts is stamped any other way.
+- A check that fails once and passes on the next run has found something. Read the numbers it printed before
+  running it again.
+
+## 2026-12-05: a specialist's licence had no place in Home's first step, and Macau's became a counter visit again
+
+**What happened.** The nightly walk's sign-up in a real browser failed all six Macau runs: Home's "Fill your first
+application" named the company registration, which is handed in at a counter and is the owner's own step. It was the
+fault of 2026-12-03 back again. The white-glove change of December 4 gave `whoFiles` a new answer, "team" (a Placetta
+specialist files it), and Macau's food licence and four more rows became a specialist's. Home's picker looked for a
+row Odelia sends, then one on a portal or one she prepares, and otherwise took the plan's first row. With every row
+either a specialist's or the owner's, the first row won.
+
+**Why.** The choice lived inside the component (src/FirstRun.tsx) as a chain of the answers it knew, so a new answer
+fell through to the fallback without a type error, and no suite that runs before a push could reach it: only the
+browser walk, which GitHub started 20 hours later. The counts beside it (`firstRunFacts`) had been given "team" in the
+same commit; the picker a few lines away had not.
+
+**Rules.**
+- A choice made from `whoFiles` is a table keyed by every answer (`Record<Who, …>`, src/firstRun.ts `ORDER`), never a
+  chain of the answers known today: a new answer then fails to compile until it is given its place.
+- What Home offers first is a pure function (src/firstRun.ts `firstToFill`) with its property in `npm run test:lessons`,
+  over the places abroad and at home; a rule only a browser walk holds is found a day late.
+- When a function gains a new answer, read every caller of it the same day (`grep whoFiles`), not only the one in hand.
+  Doing that for this fix found the licence's drawer telling the owner of a specialist's row "Odelia fills it and you
+  send it": its wording was the same kind of chain. It is a table too now (`WHO_SAYS`), with the specialist's own line.
+
+## 2026-12-05: a page that answers its own address both ways was "gone" one run and "back" the next
+
+**What happened.** Thailand's Revenue Department page for VAT (rd.go.th/english/6043.html) answered "404" from
+December 3, was read again at the same address at 13:00 on December 5 and taken off the moved list, and four hours
+later was "not found" again, which the moved-pages property refuses to commit. Asked eight times by hand, twelve
+seconds apart, the address gave the page three times and the site's "404" page five, whatever the user agent.
+
+**Why.** The re-read (scripts/eval/proof-read.py) gave a sentence that had been there one more request before carrying
+it. For a site that answers half its requests with its not-found page, one more request is a coin toss, so the page's
+state in the log, and the list of moved pages kept beside it, changed with each run's luck. I had also read "it
+answers again" at 13:00 as "it is fixed" from one good request.
+
+**Rules.**
+- A sentence found before, whose page now calls itself not found, is asked up to four more times, seconds apart
+  (`read_again`); found on any, it is read today. Found on none, it is carried on its last-seen day as before.
+- One good answer from a page that was failing is one reading, not a recovery: ask it a few times before taking it
+  off a list of pages to find.
+- Before calling a page moved, ask its own address more than twice. A search that still lists the address is a sign
+  the page is where it was.

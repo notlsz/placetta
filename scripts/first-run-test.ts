@@ -49,7 +49,7 @@ export function firstRunTests(ok: Ok) {
     const cost = costToOpen(ws, { today });
     const store = ws.stores![0];
     ok(isFirstRun(ws), `${name}: a new plan is a first run`);
-    ok(f.permits === ws.apps.length && f.odelia + f.online + f.prepares + f.you + f.confirm === f.permits, `${name}: every application counted once, by who files it`, f);
+    ok(f.permits === ws.apps.length && f.odelia + f.online + f.team + f.prepares + f.you + f.confirm === f.permits, `${name}: every application counted once, by who files it`, f);
     ok(f.agencyUSD === cost.agencyUSD && f.unpublished === cost.unpublished, `${name}: agency fees are Cost to open's own total`, [f.agencyUSD, cost.agencyUSD]);
     ok(f.opening === (workspaceOpening(ws, today)?.date ?? null), `${name}: the opening is the date the store card and Deadlines show`, f.opening);
     const est = workspaceEstimate(ws, today)!;
