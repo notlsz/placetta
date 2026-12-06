@@ -178,6 +178,22 @@ test("a visa portal's passport number is the applicant's line, in every language
   assert.ok(stopLinesFilled("secret_number", filled));
 });
 
+// Found by the bug-to-property sweep, 2026-12-05: SECRET's \b is ASCII-only, so "паспорт" never matched; Portuguese
+// "passaporte" isn't Italian "passaporto"; German compounds ("Reisepassnummer", "Passnummer") have no boundary after
+// "reisepass". The filer typed on into the applicant's passport number, unmasked, in all three.
+test("a passport number box stops the filer in Russian, Portuguese and German; the passport's dates don't", () => {
+  for (const label of ["Номер паспорта", "Серия и номер паспорта", "НОМЕР ЗАГРАНПАСПОРТА", "Número do passaporte", "Nº do passaporte", "Passnummer", "Reisepassnummer", "Nummer des Reisepasses", "Pass-Nr.", "Kinderreisepass Nr."]) {
+    assert.equal(mustStop(page({ controls: [control({ label })] }))?.reason, "secret_number", label);
+    assert.ok(secretControl(control({ label })), `${label}: masked from the model`);
+  }
+  for (const label of ["Дата выдачи паспорта", "Срок действия паспорта", "Кем выдан паспорт", "Data de validade do passaporte", "Data de emissão do passaporte", "País emissor do passaporte", "Ablaufdatum des Reisepasses", "Gültig bis (Reisepass)", "Ausstellungsland des Reisepasses"]) {
+    assert.equal(mustStop(page({ controls: [control({ label })] })), null, label);
+    assert.ok(passportDetail(control({ label })), `${label}: Odelia may type it`);
+    assert.ok(secretControl(control({ label })), `${label}: still masked from the model`);
+  }
+  assert.equal(mustStop(page({ controls: [control({ label: "Bus pass number" })] })), null, "an English pass isn't a passport");
+});
+
 test("an applicant's declaration is found in the portals' languages, and a plain opt-in box is not one", () => {
   const boxes = ["I declare that the information given in this application is true and correct.", "Je déclare sur l'honneur que les informations fournies sont exactes.", "Declaro que la información es verdadera.", "本人声明以上信息真实"];
   for (const label of boxes) assert.equal(declarationLines(page({ controls: [control({ type: "checkbox", label })] })).length, 1, label);
