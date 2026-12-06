@@ -1091,7 +1091,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const filedTwin = off && i.renewal !== true ? get().apps.find(a => a.official === off.id && ["filing", "review", "approved"].includes(a.status) && (target ? (target.apps ?? []).includes(a.id) : !inStore(a.id))) : undefined;
         if (filedTwin) { mark(); return { application_id: filedTwin.id, status: filedTwin.status, already_filed: true, ...(filedTwin.filed ? { filed: filedTwin.filed.status } : {}),
           do_next: "It's already filed or approved: don't prepare it again. For its renewal, call again with renewal true." }; }
-        const url = off ? off.url : okUrl(str(i.agency_url, 200)), fee = off && off.fee != null ? off.fee : Math.max(0, Number(i.fee ?? i.fee_usd) || 0), feeGiven = i.fee != null && i.fee !== "" || i.fee_usd != null;
+        const url = off ? off.url : okUrl(str(i.agency_url, 200)), feeIn = i.fee ?? i.fee_usd, asNumber = typeof feeIn === "number" ? feeIn : typeof feeIn === "string" && feeIn.trim() ? Number(feeIn) : NaN,
+          // a fee is given only as a real amount: "unknown" or -3 is an unknown fee to confirm, never an estimated $0 (2026-12-06)
+          feeGiven = Number.isFinite(asNumber) && asNumber >= 0, fee = off && off.fee != null ? off.fee : feeGiven ? asNumber : 0;
         const currency = (off?.currency ?? (/^[A-Z]{3}$/.test(str(i.currency)) ? str(i.currency) : "USD"));
         // a Social Security number or ITIN is never kept: that line stays empty and the result says to write "By hand"
         const offered = fieldList(i.fields, lang === "zh" ? "来自资料" : "From Context");
@@ -1206,7 +1208,12 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             const raw = f.label.en.trim(), low = raw.toLowerCase(), key = low.replace(/^line\s+/, "");
             // an official form's line, named by its own label, its line number or "Line N: label"
             const o = off?.fields.find(o => o.id === key || o.label.en.toLowerCase() === key || o.label.zh === raw || o.line.toLowerCase() === key || `${o.line}: ${o.label.en}`.toLowerCase() === key || `${o.line}：${o.label.zh}` === raw) ?? labelStart(off, key);
-            const hits = fields.map((y, j) => ((!!o && y.id === o.id) || y.label.en.toLowerCase() === low || y.label.zh === raw || y.id === raw) ? j : -1).filter(j => j >= 0);
+            // a line named by its label (not its id) is any of the lines that share that label: the app's own lines are
+            // labelled "Section: label", so a bare "Contact Phone / Contact email" found only the first twin, and both fills
+            // landed on it, the second over the first (Houston food dealer and sign permit, 2026-12-06)
+            const line = o && off!.fields.find(y => y.id === o.id);
+            const twins = new Set(line ? (line.id === key ? [line.id] : off!.fields.filter(y => y.line === line.line && y.label.en === line.label.en).map(y => y.id)) : []);
+            const hits = fields.map((y, j) => (twins.has(y.id) || y.label.en.toLowerCase() === low || y.label.zh === raw || y.id === raw) ? j : -1).filter(j => j >= 0);
             const k = hits.length > 1 ? (hits.find(j => !took.has(j) && isBlank(fields[j].value)) ?? hits.find(j => !took.has(j)) ?? hits[0]) : hits[0] ?? -1;
             if (k >= 0) took.add(k);
             // a line that isn't on the agency's form, added by mistake, goes when it's cleared (it used to stay as an
@@ -1978,9 +1985,16 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // a street address that already ends in its city and state ("4250 Barranca Pkwy, Irvine, CA 92604") is kept as it is;
         // otherwise the city and state are added to it
         const street = str(i.address, 120), has = (x: string) => !!x && new RegExp(`(^|[,\\s])${x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([,\\s]|$)`, "i").test(street);
-        const address = has(city) && (abroad ? has(land!.en) : has(st)) ? street : [street, city, abroad ? land!.en : st].filter(Boolean).join(", ");
-        // the same store already here (a repeated call, a run picked up again, or "Ave" one time and "Avenue" the next)
-        const norm = (a: string) => a.toLowerCase().replace(/[^a-z0-9一-鿿]+/g, " ").replace(/\b(street|st|avenue|ave|road|rd|boulevard|blvd|suite|ste|unit)\b/g, m => m.slice(0, 2)).trim();
+        // a street that already ends in its city but not its state ("500 Congress Ave, Austin") gets the state only: it used
+        // to get both, and the store's address read "Austin, Austin, TX" (2026-12-06)
+        const region = abroad ? land!.en : st, cityLow = city.toLowerCase();
+        const cityPart = street.split(",").slice(1).map(p => p.trim().toLowerCase()).some(p => p === cityLow || (p.startsWith(cityLow + " ") && /^[a-z]{2}\.?(\s|$)|^\d/.test(p.slice(cityLow.length + 1))));
+        const address = has(city) && has(region) ? street : cityPart ? [street, region].filter(Boolean).join(", ") : [street, city, region].filter(Boolean).join(", ");
+        // the same store already here (a repeated call, a run picked up again, or "Ave" one time and "Avenue" the next):
+        // each street word and its abbreviation read the same. Cutting words to two letters made "Rd" and "Road" differ and
+        // "Street" and "Suite" the same (2026-12-06)
+        const ABBR: Record<string, string> = { street: "st", avenue: "ave", av: "ave", road: "rd", boulevard: "blvd", suite: "ste", drive: "dr", lane: "ln", parkway: "pkwy", highway: "hwy", court: "ct", place: "pl", square: "sq" };
+        const norm = (a: string) => a.toLowerCase().replace(/[^a-z0-9一-鿿]+/g, " ").replace(/\b[a-z]+\b/g, m => ABBR[m] ?? m).trim();
         const twin = (get().stores ?? []).find(s => norm(s.address) === norm(address) || (s.name.en.toLowerCase() === name.toLowerCase() && s.address.toLowerCase().includes(city.toLowerCase())));
         if (twin) { mark(); return { store_id: twin.id, already_there: true }; }
         const nyc = st === "NY" && /^(new york|new york city|nyc|manhattan|brooklyn|queens|bronx|the bronx|staten island|flushing|astoria|long island city|elmhurst|jackson heights|sunset park)$/i.test(city);

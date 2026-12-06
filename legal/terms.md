@@ -1,8 +1,8 @@
 # Terms of Service
 
-Last updated: 2026-10-29
+Last updated: 2026-12-06
 
-Effective date: 2026-10-29. If you accepted an earlier version, this version applies to you from the day you accept it in the app, or from 30 days after we notify you of it by email or in the app if you keep using the service after then, whichever comes first. Until then, the previous version applies.
+Effective date: 2026-12-06. If you accepted an earlier version, this version applies to you from the day you accept it in the app, or from 30 days after we notify you of it by email or in the app if you keep using the service after then, whichever comes first. Until then, the previous version applies.
 
 These terms are an agreement between you and Placetta Inc. ("Placetta", "we", "us"). They cover your use of placetta.com, the Placetta app, and texts and calls with Odelia, Placetta's AI agent (together, the "service"). "You" means the business you represent and the people who use the service for it.
 
@@ -279,7 +279,7 @@ An owner or admin can make a token in Settings that lets an AI assistant you use
 
 ## Security
 
-Placetta protects your information with the measures in our Privacy Policy, under "Security", and on our Trust page, https://placetta.com/trust, which also says what isn't finished yet. Placetta doesn't hold SOC 2 or any other security certification today. If a security incident exposes your workspace's information, we will tell the owners by email without undue delay, and within 72 hours of confirming that their information was involved, unless the law sets a shorter time.
+Placetta protects your information with the measures in our Privacy Policy, under "Security", and on our Trust page, https://placetta.com/trust, which also says what isn't finished yet. If a security incident exposes your workspace's information, we will tell the owners by email without undue delay, and within 72 hours of confirming that their information was involved, unless the law sets a shorter time.
 
 ## Ending your use
 
@@ -413,9 +413,9 @@ Website: placetta.com
 
 # 服务条款
 
-最后更新：2026-10-29
+最后更新：2026-12-06
 
-生效日期：2026-10-29。如您已接受过上一版本，本版本自您在应用中接受之日起对您适用；如您在我们通过邮件或应用内通知您满 30 天后继续使用本服务，则自该日起适用，以两者中较早者为准。在此之前，继续适用上一版本。
+生效日期：2026-12-06。如您已接受过上一版本，本版本自您在应用中接受之日起对您适用；如您在我们通过邮件或应用内通知您满 30 天后继续使用本服务，则自该日起适用，以两者中较早者为准。在此之前，继续适用上一版本。
 
 本条款是您与 Placetta Inc.（中文名称“快哉”，下称“快哉”或“我们”）之间的协议，适用于您对 placetta.com、快哉应用，以及与快哉 AI 智能体 Odelia 之间的短信和通话（合称“本服务”）的使用。“您”指您所代表的企业及代表该企业使用本服务的人员。
 
@@ -692,7 +692,7 @@ Odelia 是快哉的 AI 助理，专门为您的企业处理合规工作：执照
 
 ## 安全
 
-快哉通过隐私政策“安全”一节以及我们的信任与安全页面 https://placetta.com/trust 所述的措施保护您的信息；该页面也列明了尚未完成的事项。快哉目前未持有 SOC 2 或任何其他安全认证。如发生安全事件导致您工作区的信息泄露，我们会在确认相关信息受影响后，及时并在 72 小时内通过邮件告知所有者，法律规定更短期限的，从其规定。
+快哉通过隐私政策“安全”一节以及我们的信任与安全页面 https://placetta.com/trust 所述的措施保护您的信息；该页面也列明了尚未完成的事项。如发生安全事件导致您工作区的信息泄露，我们会在确认相关信息受影响后，及时并在 72 小时内通过邮件告知所有者，法律规定更短期限的，从其规定。
 
 ## 停止使用
 

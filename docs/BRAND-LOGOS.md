@@ -1,0 +1,278 @@
+# Brand-wall logos: where each came from
+
+Every logo on the Customers page's brand wall (`BR` in site/customers.html) has a row here. `npm run test:seo` fails a wall logo
+without one. The rule (docs/LESSONS.md, 2026-12-04 and 2026-12-06): a wall logo comes from the brand's own current site, its
+header file or the mark inside the page, fetched in the browser and checked by SHA-256 against the page's own copy at copy time.
+Wikimedia Commons only when the brand's site has none we can reach or none usable, and then checked against what the brand
+shows today; the row says which. Each wall file embeds its source unchanged and names it in a comment; where white parts
+sit inside a shape, an SVG filter knocks them out so the wall's one-ink filter keeps them.
+
+## Recorded (2026-12-06)
+
+| File | Brand | Source | SHA-256 of the source | How |
+| --- | --- | --- | --- | --- |
+| `/logos/brands/asml.svg` | ASML | https://www.asml.com/images/icons/asml-logo.svg (symbol #logo) | `8f0586bb792efce6e216d913fd8e9b8bf69f549d0c929555bf08b7b59c9ce44d` | brand site |
+| `/logos/brands/sap.svg` | SAP | https://www.sap.com/dam/application/shared/logos/sap-logo-svg.svg/sap-logo-svg.svg | `f1d179ede6a6293481f6276b8ea23bb4387a0f348750a6415cf7da089085bb18` | brand site |
+| `/logos/brands/mercado-libre.svg` | Mercado Libre | https://http2.mlstatic.com/frontend-assets/ml-web-navigation/ui-navigation/7.55.0/mercadolibre/logo_large_plus@2x.webp (mercadolibre.com.ar header) | `8820f3891576fb3216b768d8094a9a1164a46b260fb9d117310ed517700980a7` | brand site |
+| `/logos/brands/dole.png` | Dole | https://www.dole.com/themes/custom/circle_dot/src/img/logo@2x.webp (one ink derived: colour and solid dark are ink, white and the drop shadow are not) | `3fb4f13ee85ad44a92ad6af35d9b3934e4fb59eb38d17ca3cd811f366dbbd382` | brand site, derived |
+| `/logos/brands/itau-unibanco.svg` | Itaú Unibanco | https://www.itau.com.br/media/dam/m/59ca6000bfbf59d6/original/ITAU_LOGO_HEX_48X48.png (600 x 600) | `0fb00a532cc5a13996d70e221efb7e158157c7f202d62f9dc37ac1a0dda46eaf` | brand site |
+| `/logos/brands/ambev.svg` | Ambev | https://www.ambev.com.br/sites/g/files/wnfebl12286/files/styles/webp/public/2025-01/logo-grid2.png.webp?itok=7WEcJSVi (ambev.com.br's age gate; white, drawn dark by the wall) | `2a403ed250e4dfe160da0e352ef65289ab620032b9b8503020d875334c81fabd` | brand site |
+| `/logos/brands/vodafone.svg` | Vodafone | https://www.vodafone.com/~/media/Images/V/vodafone/corp/logo/logo-dark.svg (the site uses the speech mark alone) | `f56f3e3aff2d0f4161366b72ed7e83b1381fdaac07f65a31901e2c61a79bd655` | brand site |
+| `/logos/brands/bnp-paribas.svg` | BNP Paribas | https://cdn-group.bnpparibas.com/build/images/logo-bnp.svg | `ee5906a33a8cc2b8e11f95b29fe45ea9d19d7c8744012ec292d527abc2e62e1f` | brand site |
+| `/logos/brands/santander.svg` | Banco Santander | https://www.santander.com/content/dam/santander-com/images/Santander_Logo.svg (footer, white lockup) | `8049a2e59856f2c2d4680e725e82e25871dd55a0d5be0f39433c36e90cd1e641` | brand site |
+| `/logos/brands/credit-agricole.svg` | Crédit Agricole | https://www.credit-agricole.com/var/ca/storage/images/_aliases/logo/1406826-1542-eng-GB/5c28b6a096ba-home.png (credit-agricole.com header; the white artwork is the ink, its green tab left out) | `1f167567ef20dffda8b9766fd5ee7ff54ffc7e8e3e5652ba2446adb7f12a441d` | brand site |
+| `/logos/brands/barclays.svg` | Barclays | https://home.barclays/content/dam/home-barclays/images/generic/barclays-eagle.svg + https://home.barclays/content/dam/home-barclays/images/generic/barclays-wordmark.svg (spaced as the header sets them) | `61673d334084eaa0330fe3b6de854eb540807abe486e4e4ceb1d7b3260edd4cd / de55c73ccb06aa67dd492db27c225dcd68f15571a02d1ba36cb44be2681bf6ae` | brand site |
+| `/logos/brands/groupe-bpce.svg` | Groupe BPCE | https://www.groupebpce.com/app/uploads/2023/07/Logo-groupe-bpce-1-e1690364459275.png | `e2d6112d23374d8ff0866465f36232155a91daf5eb1386f201d2a2372585f647` | brand site |
+| `/logos/brands/societe-generale.svg` | Société Générale | https://www.societegenerale.com/sites/default/files/image/logo/soc103-1.svg | `a1f48c1f699734baaf7d1f2d8d52a20d0f7b3b9e8c8e691bcf02f28a895a3c9d` | brand site |
+| `/logos/brands/deutsche-bank.svg` | Deutsche Bank | https://www.db.com/application/project/images/logos/identifier_RETINA.png + https://www.db.com/ #svgsymbol-logo (set as the bank's lockup) | `67693f66a124fd36327d7707d9186eca9369ad0fe196357158f548bd61776a57 / 4e2684b9313c14d424e698dcb5eef555eac41aae66b36ecf09ec00e99f19ef31` | brand site |
+| `/logos/brands/ubs.svg` | UBS | https://www.ubs.com/etc.clientlibs/ubs/fit/design/resources/icons/icons-library/ubs-com-specific/ubs-logo-type-logo-and-name/ubs-logo-type-logo-and-name.xlc-12.3.11-xlc.svg (symbol #size-responsive) | `b062c9c5707c522df8895c11c0069968246237848d6886866d25faa64d810693` | brand site |
+| `/logos/brands/harrods.svg` | Harrods | Wikimedia Commons, Harrods.svg; harrods.com answered the browser 403 Access Denied on 2026-12-06 | `3fcdc33de5e5d32b6c68aaafa3d0af05bf1302ba77cfc5260163b3cb87991062` | Commons, site refused |
+| `/logos/brands/bergdorf-goodman.svg` | Bergdorf Goodman | https://www.bergdorfgoodman.com/ header mark (inline SVG) | `e64639bcc50ad95933497f416466cbc3f2ebcc6153d038e1cbc19aecb3fb9308` | brand site |
+| `/logos/brands/harvard.svg` | Harvard University | https://www.harvard.edu/ header mark (a.logo__wrap background, data URI); knockout on the shield only | `35d77c0b30f7c7a7575279e7a265c665d48bbd561123b47b9b295fba571d3ebf` | brand site |
+| `/logos/brands/yale.svg` | Yale University | https://www.yale.edu/sites/all/themes/yale_blue/images/icons.svg (the 0 0 169 76 tile) | `1bfa0899ca92324e0bd6575543e509fd50298360f46c828590776ed8df8a2f96` | brand site |
+| `/logos/ink/stanford.svg` | Stanford University | stanford.edu sets its name as live text in its own "stanford" font (no file); this file's letterforms match it | `06ed022c711777a81872d2badf0b2b6a9ccb876c0bd23a7f94caed51c5d3ce80` | checked against the site |
+| `/logos/brands/mit.svg` | MIT | https://www.mit.edu/ header mark (svg.mit-logo) | `631fee2e68273dfaf825559e1cc76ba0152a4a26941f27a56d3adf33d0da7f50` | brand site |
+| `/logos/brands/princeton.svg` | Princeton University | https://www.princeton.edu/themes/custom/hobbes/logo.svg (inner pages; the home page uses a white variant) | `4bc7c6d777446c1c179a866cc0c0bb3db9baa37b5b255af4d402b4c6836a7115` | brand site |
+| `/logos/brands/penn.svg` | University of Pennsylvania | https://www.upenn.edu/ header mark (a.header__logo svg) | `38d6454167366410736fb1549874638c4be59fdb6f7166ac621b1ae9f99baec6` | brand site |
+
+## On the wall before 2026-12-06, source not recorded
+
+Re-source these from the brand's own site when touched, and move each to the table above.
+
+- `/logos/7-brew.png`
+- `/logos/7-eleven.png`
+- `/logos/applebees.png`
+- `/logos/auntea-jenny.png`
+- `/logos/bafang.png`
+- `/logos/bbq-chicken.png`
+- `/logos/boconcept.png`
+- `/logos/brands/adidas.svg`
+- `/logos/brands/air-china.png`
+- `/logos/brands/airbus.png`
+- `/logos/brands/airfrance.svg`
+- `/logos/brands/alibaba-word.png`
+- `/logos/brands/alo.svg`
+- `/logos/brands/anthropic-word.png`
+- `/logos/brands/apple.png`
+- `/logos/brands/aramco.png`
+- `/logos/brands/autel-robotics.png`
+- `/logos/brands/bambulab.svg`
+- `/logos/brands/bandainamco.png`
+- `/logos/brands/bang-olufsen.png`
+- `/logos/brands/bank-of-america.png`
+- `/logos/brands/bank-of-china.png`
+- `/logos/brands/basf.png`
+- `/logos/brands/bosch.png`
+- `/logos/brands/bose.png`
+- `/logos/brands/bowers-wilkins.png`
+- `/logos/brands/bp.svg`
+- `/logos/brands/british-airways.png`
+- `/logos/brands/burmester.png`
+- `/logos/brands/cafe-de-coral.png`
+- `/logos/brands/cammsys.png`
+- `/logos/brands/cathay-pacific.png`
+- `/logos/brands/cccc.png`
+- `/logos/brands/chase.svg`
+- `/logos/brands/chevron.svg`
+- `/logos/brands/circle-k.png`
+- `/logos/brands/clinique.png`
+- `/logos/brands/cnooc.png`
+- `/logos/brands/cosco-shipping.png`
+- `/logos/brands/cosme.png`
+- `/logos/brands/covergirl.png`
+- `/logos/brands/cowell.png`
+- `/logos/brands/crec.png`
+- `/logos/brands/cscec.png`
+- `/logos/brands/cvs-health.png`
+- `/logos/brands/delta.svg`
+- `/logos/brands/deutsche-bahn.png`
+- `/logos/brands/dhl.png`
+- `/logos/brands/disney.svg`
+- `/logos/brands/dji.svg`
+- `/logos/brands/dr-horton.png`
+- `/logos/brands/ecovacs.svg`
+- `/logos/brands/edf.png`
+- `/logos/brands/elf.png`
+- `/logos/brands/emirates.svg`
+- `/logos/brands/enel.svg`
+- `/logos/brands/equinor.png`
+- `/logos/brands/estee-lauder.png`
+- `/logos/brands/evergrande.png`
+- `/logos/brands/exxonmobil.svg`
+- `/logos/brands/fedex.png`
+- `/logos/brands/fenty-beauty.png`
+- `/logos/brands/fox.svg`
+- `/logos/brands/foxconn.png`
+- `/logos/brands/frito-lay.png`
+- `/logos/brands/gevernova.svg`
+- `/logos/brands/google-word.svg`
+- `/logos/brands/gseo.png`
+- `/logos/brands/hang-seng-bank.png`
+- `/logos/brands/harman-kardon.png`
+- `/logos/brands/hasbro.png`
+- `/logos/brands/hsbc.png`
+- `/logos/brands/hydro-flask.png`
+- `/logos/brands/iberdrola.svg`
+- `/logos/brands/icbc.png`
+- `/logos/brands/insta360.svg`
+- `/logos/brands/intel.svg`
+- `/logos/brands/johnson-johnson.png`
+- `/logos/brands/kering.png`
+- `/logos/brands/kindermorgan.svg`
+- `/logos/brands/lane-crawford.png`
+- `/logos/brands/largan.png`
+- `/logos/brands/lego.png`
+- `/logos/brands/lennar.png`
+- `/logos/brands/lg-innotek.png`
+- `/logos/brands/lilly.png`
+- `/logos/brands/loreal.png`
+- `/logos/brands/lufthansa.png`
+- `/logos/brands/lululemon.png`
+- `/logos/brands/lvmh.svg`
+- `/logos/brands/mac.png`
+- `/logos/brands/mannings.png`
+- `/logos/brands/mattel.png`
+- `/logos/brands/maybelline.png`
+- `/logos/brands/mckesson.png`
+- `/logos/brands/mcnex.png`
+- `/logos/brands/melco.png`
+- `/logos/brands/microsoft.svg`
+- `/logos/brands/nextera.svg`
+- `/logos/brands/nike.svg`
+- `/logos/brands/novartis.png`
+- `/logos/brands/nyx.png`
+- `/logos/brands/ofilm.png`
+- `/logos/brands/on.svg`
+- `/logos/brands/onitsuka-tiger.png`
+- `/logos/brands/parknshop.png`
+- `/logos/brands/petrochina.png`
+- `/logos/brands/popmart.png`
+- `/logos/brands/powerchina.png`
+- `/logos/brands/puma.png`
+- `/logos/brands/rhode.png`
+- `/logos/brands/roche.png`
+- `/logos/brands/samsung-electro-mechanics.png`
+- `/logos/brands/samsung.png`
+- `/logos/brands/sands.png`
+- `/logos/brands/sanofi.png`
+- `/logos/brands/sasa.png`
+- `/logos/brands/scale.svg`
+- `/logos/brands/schneider-word.png`
+- `/logos/brands/selfridges.png`
+- `/logos/brands/sempra.png`
+- `/logos/brands/sephora.png`
+- `/logos/brands/shein.svg`
+- `/logos/brands/shell.svg`
+- `/logos/brands/siemens.png`
+- `/logos/brands/singaporeairlines.svg`
+- `/logos/brands/sinopec.png`
+- `/logos/brands/sony.png`
+- `/logos/brands/spacex.svg`
+- `/logos/brands/stanley.png`
+- `/logos/brands/state-grid.png`
+- `/logos/brands/sunny-optical.png`
+- `/logos/brands/t-mobile.png`
+- `/logos/brands/tcenergy.png`
+- `/logos/brands/teledyne-flir.png`
+- `/logos/brands/tesla.svg`
+- `/logos/brands/totalenergies.svg`
+- `/logos/brands/tsmc.png`
+- `/logos/brands/ulta-beauty.png`
+- `/logos/brands/unitree.png`
+- `/logos/brands/universal-studios.png`
+- `/logos/brands/universal.svg`
+- `/logos/brands/ups.png`
+- `/logos/brands/vacheron-constantin.png`
+- `/logos/brands/vattenfall.png`
+- `/logos/brands/verizon.png`
+- `/logos/brands/vitasoy.png`
+- `/logos/brands/volkswagen-group.png`
+- `/logos/brands/volvo.svg`
+- `/logos/brands/walmart.png`
+- `/logos/brands/wanda.svg`
+- `/logos/brands/warnerbros-word.png`
+- `/logos/brands/watsons.png`
+- `/logos/brands/wellcome.png`
+- `/logos/brands/wells-fargo.png`
+- `/logos/brands/xiaomi.svg`
+- `/logos/burger-king.png`
+- `/logos/calligaris.png`
+- `/logos/chagee.png`
+- `/logos/chatime.png`
+- `/logos/chick-fil-a.png`
+- `/logos/chilis.png`
+- `/logos/costa-coffee.png`
+- `/logos/cotti.png`
+- `/logos/crunch-fitness.png`
+- `/logos/dominos.png`
+- `/logos/dunkin.png`
+- `/logos/dutch-bros.png`
+- `/logos/familymart.png`
+- `/logos/five-guys.png`
+- `/logos/gautier.png`
+- `/logos/golds-gym.png`
+- `/logos/gong-cha.png`
+- `/logos/guming.png`
+- `/logos/gyu-kaku.png`
+- `/logos/happy-lamb.png`
+- `/logos/hertz.png`
+- `/logos/ink/armature.png`
+- `/logos/ink/cadmus.png`
+- `/logos/ink/carillon.png`
+- `/logos/ink/corwin.png`
+- `/logos/ink/halvard.png`
+- `/logos/ink/keelson.png`
+- `/logos/ink/lodeline.png`
+- `/logos/ink/northfold.png`
+- `/logos/ink/ostra.png`
+- `/logos/ink/plinth.png`
+- `/logos/ink/stannard.png`
+- `/logos/ink/vaucanson.png`
+- `/logos/investors/nvidia.png`
+- `/logos/jersey-mikes.png`
+- `/logos/jollibee.png`
+- `/logos/juewei.png`
+- `/logos/kfc.png`
+- `/logos/kuafu.png`
+- `/logos/kuka.png`
+- `/logos/lawson.png`
+- `/logos/ligne-roset.png`
+- `/logos/linlee.png`
+- `/logos/luckin-coffee.png`
+- `/logos/mcdonalds.png`
+- `/logos/meiyijia.png`
+- `/logos/miniso.png`
+- `/logos/mixue.png`
+- `/logos/molly-tea.png`
+- `/logos/naisnow.png`
+- `/logos/natuzzi.png`
+- `/logos/oppein.png`
+- `/logos/paris-baguette.png`
+- `/logos/pieology.png`
+- `/logos/pizza-hut.png`
+- `/logos/planet-fitness.png`
+- `/logos/pollo-campero.png`
+- `/logos/popeyes.png`
+- `/logos/quanu.png`
+- `/logos/qumei.png`
+- `/logos/roche-bobois.png`
+- `/logos/schmidt.png`
+- `/logos/starbucks.png`
+- `/logos/subway.png`
+- `/logos/tantanxiang.png`
+- `/logos/tastien.png`
+- `/logos/tiger-sugar.png`
+- `/logos/tim-hortons.png`
+- `/logos/tous-les-jours.png`
+- `/logos/ups-store.png`
+- `/logos/wallace.png`
+- `/logos/wendys.png`
+- `/logos/wingstop.png`
+- `/logos/yang-guofu.png`
+- `/logos/yang-mingyu.png`
+- `/logos/yi-dian-dian.png`
+- `/logos/yogurtland.png`
+- `/logos/yonny.png`
+- `/logos/zhangliang.png`
+- `/logos/zhengxin.png`
+- `/logos/zhu-guangyu.png`

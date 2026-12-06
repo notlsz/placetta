@@ -1,8 +1,8 @@
 # Privacy Policy
 
-Last updated: 2026-10-29
+Last updated: 2026-12-06
 
-Effective date: 2026-10-29.
+Effective date: 2026-12-06.
 
 This policy explains how Placetta Inc. ("Placetta", "we") handles information when people visit placetta.com, and when businesses use the Placetta app and text or call Odelia, Placetta's AI agent. Placetta is a service for businesses. Most of the information we handle comes from businesses and the people who act for them.
 
@@ -227,7 +227,7 @@ Applications already submitted to an agency are held by that agency under its ow
 
 ## Security
 
-Placetta doesn't hold SOC 2 or any other security certification today. What we do:
+What we do to protect your information:
 
 - Information is encrypted in transit, and encrypted at rest by our hosting and database providers.
 - Agency portal logins are encrypted in a vault. They are opened only to do what an owner approved, and each opening is logged. The AI model never sees the password.
@@ -307,9 +307,9 @@ Email: support@placetta.com
 
 # 隐私政策
 
-最后更新：2026-10-29
+最后更新：2026-12-06
 
-生效日期：2026-10-29。
+生效日期：2026-12-06。
 
 本政策说明访客浏览 placetta.com，以及企业使用快哉应用、给快哉的 AI 智能体 Odelia 发短信或打电话时，Placetta Inc.（下称“快哉”或“我们”）如何处理相关信息。快哉是面向企业的服务，我们处理的信息大多来自企业及代表企业行事的人员。
 
@@ -534,7 +534,7 @@ Email: support@placetta.com
 
 ## 安全
 
-快哉目前未持有 SOC 2 或任何其他安全认证。我们采取的措施包括：
+我们为保护您的信息采取的措施包括：
 
 - 信息在传输过程中加密，并由我们的托管和数据库服务提供方进行静态加密。
 - 机构网站登录信息加密存放在保险库中，只在执行所有者已批准的事项时打开，每次打开都有记录。AI 模型看不到密码。

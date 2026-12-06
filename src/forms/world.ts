@@ -1,7 +1,7 @@
 import { B, type Bi } from "../bi";
 import type { Level } from "../model";
 import type { FormField, Method, Needs, OfficialForm, Segment } from "./registry";
-import { usLocality } from "./usplace";
+import { STATE_NAME_END, US_STATE_CODES, US_STATE_NAMES, usLocality } from "./usplace";
 import { EUROPE_FORMS } from "./europe";
 import { MEXICO_FORMS } from "./mexico";
 
@@ -564,16 +564,22 @@ function namedIn(text: string): Country | undefined {
 export const notHeld = (code: string) => !COUNTRIES.some(x => x.code === code);
 export function worldPlaces(place: string): Place {
   const where = unaccent(place);
-  // a city's name is read from the place, not the street line ("2140 Dallas Pkwy, Plano, TX" is Plano)
-  const w = usLocality(where).toLowerCase();
+  // a city's name is read from the place, not the street line ("2140 Dallas Pkwy, Plano, TX" is Plano), and so is a
+  // state's: "100 E Colorado Blvd, Pasadena, CA" isn't in Colorado (until 2026-12-06 it picked up Colorado's steps)
+  const local = usLocality(where), w = local.toLowerCase();
   // an address that names a US state is in the US, so a city abroad that shares its name (Alexandria, VA) doesn't match
   // (any state's postal code after a comma counts: "Florence-Firestone, CA" is in Los Angeles County, not Italy, and
   // "West Jordan, UT" is in Utah, not Jordan)
   // "Macau, MO" is Macau: MO is its own code, and no US state's city carries its name
-  const usState = MACAU.test(where) || GEORGIA_THE_COUNTRY.test(where) ? false : STATES.some(s => s.names.test(where)) || US_STATE_CODE.test(where) || /,\s*(ca|tx|ny)\.?(\s+\d{5}(-\d{4})?)?\s*$|\b(california|texas)\b/i.test(where);
+  // and so does any state written out at the end: "Jamaica, New York 11432" is in Queens, not Jamaica the country
+  const usState = MACAU.test(where) || GEORGIA_THE_COUNTRY.test(where) ? false : STATES.some(s => s.names.test(local)) || US_STATE_CODE.test(where) || STATE_NAME_END.test(where) || /,\s*(ca|tx|ny)\.?(\s+\d{5}(-\d{4})?)?\s*$|\b(california|texas)\b/i.test(local);
   // a full US address names its city second to last ("…, Arcadia, CA 91007"): that city first, then any alias
   const parts = w.split(",").map(s => s.trim()), named = parts.length >= 2 ? parts[parts.length - 2] : "";
   const lastSt = /^([a-z]{2})(\s+\d{5}(-\d{4})?)?$/.exec(parts[parts.length - 1] ?? "")?.[1]?.toUpperCase();
+  // the state the place says it is in: a city of the same name in another state isn't it ("Phoenix, OR", "Miami, OK" and
+  // "Austin, MN" aren't Phoenix, Miami or Austin; until 2026-12-06 they took Arizona's, Florida's and Texas's steps)
+  const saidSt = usState ? (lastSt && US_STATE_CODES.has(lastSt) ? lastSt : US_STATE_NAMES[STATE_NAME_END.exec(where)?.[1]?.toLowerCase() ?? ""]) : undefined;
+  const inSaidState = (x: City) => !saidSt || x.country !== "US" || !x.state || x.state === saidSt;
   // where two cities share a name (Guadalajara in Mexico and in Spain), the one whose country the place names wins
   // A city's names are compared the way the place is read: accents off. (Until 2026-12-01 "Düsseldorf", "Kraków",
   // "München" and "Århus" matched nothing and were planned as US addresses.) Where one name sits inside another
@@ -592,7 +598,7 @@ export function worldPlaces(place: string): Place {
     return !!k && k.code !== x.country && !(k.code === "MO" && x.country === "MAC") && !(k.code === "CN" && ["HK", "MAC", "TW"].includes(x.country));
   };
   let city: City | undefined = (named ? CITIES.find(x => x.country === "US" && x.en.toLowerCase() === named && (!lastSt || x.state === lastSt) && !away(x)) : undefined)
-    ?? hits.find(x => x.country !== "US" && COUNTRIES.find(k => k.code === x.country)!.names.test(w) && !away(x)) ?? hits.find(x => !away(x));
+    ?? hits.find(x => x.country !== "US" && COUNTRIES.find(k => k.code === x.country)!.names.test(w) && !away(x)) ?? hits.find(x => !away(x) && inSaidState(x));
   // a city's name inside another country's (罗马 in 罗马尼亚, 尼日尔's 尼日 ... ) is that country, not the city: the same
   // rule as 柏林 in 都柏林, between the list of cities and the list of every country
   if (city && city.country !== "US" && !usState) {
@@ -607,7 +613,7 @@ export function worldPlaces(place: string): Place {
   if (country && !notHeld(country.code)) codes.push(country.code);
   if (country && EU_MEMBERS.includes(country.code)) codes.push("EU");
   if (city?.state) codes.push(city.state);
-  for (const s of STATES) if (s.names.test(where) && !codes.includes(s.code) && !(s.code === "MO" && country?.code === "MAC")) codes.push(s.code);
+  for (const s of STATES) if (s.names.test(local) && !codes.includes(s.code) && !(s.code === "MO" && country?.code === "MAC")) codes.push(s.code);
   if (city) codes.push(city.code);
   return { codes, country, city, known: !!city?.guide };
 }
