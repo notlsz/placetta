@@ -3528,3 +3528,24 @@ does ask ("skips without a key") and has been green.
 - A job that needs a secret asks first and says in one line, as a warning on the run, what didn't happen without it; it
   doesn't fail every night on configuration.
 - A missing key is the founder's to add, never ours: report it, don't work round it.
+## 2026-12-06: a fiscal year's end read as a box for the year, and Arabic, Hebrew and Persian dates as no dates
+
+**What happened.** The hourly bug hunt found "Fiscal year end date", "Fecha de inicio del año fiscal", "Day care license
+start date" and "Tag expiration date" read as boxes for one part of a date: Odelia would have typed 2026 or 31 for an
+approved 2026-12-31. "Month and day of fiscal year end" would have taken the whole date, and "Fiscal year end (MM/DD)"
+took 2026-12-31. Boxes labelled تاريخ الميلاد, תאריך לידה or تاریخ تولد weren't read as dates at all, which matters for the
+UAE and Saudi Arabia. Writing the fix showed two more: "Day/Date" and SFDA's "اليوم/التاريخ" were read as the day alone.
+
+**Why.** A box was a date's part when its words named one part and a date: "year" in "fiscal year" and "day" in "day
+care" counted as parts. Only three-part formats were read. The words for a date and its parts were in Latin, Cyrillic and
+CJK scripts only, and nothing asked which calendar a box writes.
+
+**Rules.**
+- A part word inside a period's name (a fiscal, tax or school year, a year's end, a day care, a vehicle's tag) is not a
+  part: the box takes the whole date in the form's format.
+- A box for a month and its day takes them in the order it gives, and only from a date approved as one that comes round
+  each year (a fiscal year's end, an accounting reference date). Modelo 036's closing date never takes a birthday.
+- A box takes an approved date only in the calendar it writes. Hijri or Hebrew-calendar boxes take none. So do a Saudi
+  form's Arabic box that doesn't say ميلادي, and a Persian-script box on a site that isn't Iran's. An Iranian box takes the
+  Solar Hijri date, by number, for the years whose new year was checked against the equinox (1395 to 1409).
+- A part word joined to a date word by a slash ("Day/Date") asks for both, never the part alone.
