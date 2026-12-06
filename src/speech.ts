@@ -60,8 +60,9 @@ export const sttCost = (seconds: number) => (Math.max(STT_MIN_SECONDS, seconds) 
 /** The language heard: auto (the server detects; Chinese and English mixed in one sentence), or one language. */
 export type VoiceLang = "auto" | "en" | "zh" | "yue";
 const VL_KEY = "placetta-voice-lang";
-export const VOICE_LANGS: { k: VoiceLang; en: string; zh: string }[] = [
-  { k: "auto", en: "Auto", zh: "自动" }, { k: "en", en: "English", zh: "英语" }, { k: "zh", en: "Mandarin", zh: "普通话" }, { k: "yue", en: "Cantonese", zh: "粤语" },
+/** native: the language's own name, shown beside it when the page is in another language (粵語 as Cantonese writes it). */
+export const VOICE_LANGS: { k: VoiceLang; en: string; zh: string; native?: string }[] = [
+  { k: "auto", en: "Auto", zh: "自动" }, { k: "en", en: "English", zh: "英语", native: "English" }, { k: "zh", en: "Mandarin", zh: "普通话", native: "普通话" }, { k: "yue", en: "Cantonese", zh: "粤语", native: "粵語" },
 ];
 export function readVoiceLang(): VoiceLang {
   try { const v = localStorage.getItem(VL_KEY); if (v === "auto" || v === "en" || v === "zh" || v === "yue") return v; } catch { /* storage blocked */ }

@@ -204,3 +204,19 @@ import { officialSource } from "./eval/official";
   eq(readStart("Restaurant with a bar serving beer, wine and cocktails in Los Angeles, CA")?.what, "Restaurant serving alcohol", "a long line keeps the alcohol it named");
   eq(readStart("We are opening our second franchised hot pot restaurant location with a patio in Irvine, CA")?.what?.startsWith("Franchise"), true, "a long line keeps the franchise it named");
 }
+
+// "make 9.5 all around" (Dec 6): Hong Kong's liquor licence and every city's outdoor seating permit said with their
+// condition, in that place's own currency, never in a US plan
+{
+  const T6 = "2026-12-06";
+  const hk = previewPlan("Restaurant", "Hong Kong", "2027-04-01", { today: T6 });
+  eq(hk.also.find(a => a.id === "life-alcohol")?.agency.en.includes("Liquor Licensing Board"), true, "Hong Kong: the liquor licence, if it serves alcohol, is the Liquor Licensing Board's");
+  const ny = previewPlan("Restaurant", "New York, NY", "2027-04-01", { today: T6 });
+  eq(ny.also.find(a => a.id === "life-outdoor")?.agency.en, "NYC Department of Transportation", "NYC: Dining Out, if it seats people outside");
+  const paris = previewPlan("Restaurant", "Paris, France", "2027-04-01", { today: T6 });
+  eq(!!paris.also.find(a => a.id === "life-outdoor"), true, "Paris: the terrasse permit, if it seats people outside");
+  const la = previewPlan("Restaurant", "Los Angeles, CA", "2027-04-01", { today: T6 });
+  eq(la.also.some(a => a.id === "life-outdoor" || (a.id === "life-alcohol" && !a.agency.en.includes("California"))), false, "a US plan never takes another country's filing");
+  const patio = previewPlan("Restaurant with a patio", "New York, NY", "2027-04-01", { today: T6 });
+  eq(patio.also.some(a => a.id === "life-outdoor"), false, "a plan that already holds the patio permit doesn't list it again");
+}

@@ -289,7 +289,7 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
             <div className="vbot" style={{ width: botSize, height: botSize }}><AgentBot size={botSize} busy task="listening" label={t("listening")} /></div>
             <p className="vlabel">{t("listening")}</p>
             {/* the language heard: Auto hears Chinese and English mixed in one sentence, and Cantonese */}
-            {cloud && <VoiceLangPicker value={vlang} zh={lang === "zh"} disabled={noteState === "busy"} onPick={pickLang} />}
+            {cloud && <VoiceLangPicker value={vlang} zh={lang === "zh"} disabled={noteState === "busy"} onPick={pickLang} mixed={ear === "wispr" || ear === "whisper"} />}
             <p className={"vtext" + (heard ? "" : " hint")} aria-live="polite">{noteState === "busy" ? (server ? (lang === "zh" ? "正在整理成文字…" : "Writing it up…") : t("transcribing") + "…") : heard ? cleanSpeech(heard, lang === "zh" ? "zh" : "en") : noteState === "rec" ? (viaServer ? (lang === "zh" ? "在听。说完点“完成”，我会整理成文字。" : "Listening. Tap Done and I'll write it up.") : t("recording")) : t("tapDone")}</p>
             {note && <p className="vnote">{t(note)}</p>}
           </div>
