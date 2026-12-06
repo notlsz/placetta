@@ -10,7 +10,7 @@ import type { Payload } from "./types.ts";
 
 /** What the guard reads of a field: the page reader's control (page.ts), or a recorded one. */
 export type FieldText = { label: string; name?: string; id?: string; type?: string; tag?: string; hint?: string; max?: number; options?: string[]; selector?: string };
-export type Part = "date" | "day" | "month" | "year" | "tel" | "tel_cc" | "tel_area" | "tel_local" | "tel_prefix" | "tel_line" | NamePart | AddrPart | "num" | "id" | "id_1" | "id_2" | "id_3" | "id_4" | "country" | "yesno" | "web";
+export type Part = "date" | "day" | "month" | "year" | "tel" | "tel_cc" | "tel_area" | "tel_local" | "tel_prefix" | "tel_line" | NamePart | AddrPart | "num" | "id" | "id_1" | "id_2" | "id_3" | "id_4" | "country" | "yesno" | "choice" | "web";
 export type NamePart = "name_given" | "name_given_middle" | "name_middle" | "name_initial" | "name_family" | "name_family_suffix" | "name_family2" | "name_suffix" | "name_last_first";
 export type Derived = { label: string; field: string; part: Part };
 
@@ -1322,8 +1322,8 @@ function sameKindOfAmount(a: Amount, box: string, label: string): boolean {
 // amount is inside, never one it sits on the edge of (whether "up to $12,000" includes $12,000 is not said)
 const MULT: Record<string, number> = { k: 1e3, thousand: 1e3, thousands: 1e3, tausend: 1e3, m: 1e6, mn: 1e6, mio: 1e6, million: 1e6, millions: 1e6, millionen: 1e6, millones: 1e6, milioni: 1e6, bn: 1e9, billion: 1e9, billions: 1e9, mrd: 1e9, milliarden: 1e9, 万: 1e4, 萬: 1e4, 億: 1e8, 亿: 1e8, 千: 1e3, 만: 1e4, 억: 1e8, 천: 1e3 };
 const BRACKET_NUM = /(\d(?:[\d.,'’ \u00a0\u202f]*\d)?)\s?(thousands?|tausend|millions?|millionen|millones|milioni|billions?|milliarden|mio|mrd|mn|bn|k|m|万|萬|億|亿|千|만|억|천)?\.?(?![\p{L}\p{N}²])/giu;
-const MORE_THAN = /\b(and (above|over|up|more)|or (more|above|over)|over|more than|above|greater than|exceeding|at least|from|ab|über|mehr als|plus de|au-del[àa] de|m[áa]s de|superior a|a partir de|oltre|pi[ùu] di|superiore a|meer dan|vanaf|mais de|acima de)\b|\+\s*$|以上|超|이상|초과/iu;
-const LESS_THAN = /\b(less than|under|below|up to|not more than|not exceeding|or less|and (under|below)|bis|unter|weniger als|moins de|jusqu'[àa]|menos de|hasta|inferior a|meno di|fino a|minder dan|tot|at[ée]|abaixo de)\b|以下|未満|미만|이하/iu;
+const MORE_THAN = /\b(and (above|over|up|more)|or (more|above|over)|und (mehr|dar[üu]ber)|oder mehr|et plus|ou plus|[yo] m[áa]s|e oltre|en meer|of meer|e mais|ou mais|over|more than|above|greater than|exceeding|at least|from|ab|über|mehr als|plus de|au-del[àa] de|m[áa]s de|superior a|a partir de|oltre|pi[ùu] di|superiore a|meer dan|vanaf|mais de|acima de)\b|\+\s*$|以上|超|이상|초과/iu;
+const LESS_THAN = /\b(less than|fewer than|under|below|up to|not more than|not exceeding|or less|and (under|below)|bis|unter|weniger als|moins de|jusqu'[àa]|menos de|hasta|inferior a|meno di|fino a|minder dan|tot|at[ée]|abaixo de)\b|以下|未満|未滿|未满|少於|少于|不足|미만|이하/iu;
 /** The bounds an option sets, undefined where it names no number, null where it can't be read as a bracket. */
 function bracketOf(option: string): [number, number] | null | undefined {
   const nums: number[] = [];
@@ -1334,6 +1334,8 @@ function bracketOf(option: string): [number, number] | null | undefined {
   }
   if (!nums.length) return undefined;
   if (nums.some((n) => !Number.isFinite(n))) return null;
+  // a bilingual option writes its one number twice ("少於 100 人 Below 100")
+  if (nums.length === 2 && nums[0] === nums[1] && MORE_THAN.test(option) !== LESS_THAN.test(option)) nums.pop();
   if (nums.length === 2) return nums[0] <= nums[1] ? [nums[0], nums[1]] : null;
   if (nums.length === 1) { const more = MORE_THAN.test(option), less = LESS_THAN.test(option); return more === less ? null : more ? [nums[0], Infinity] : [-Infinity, nums[0]]; }
   return null;
@@ -1578,18 +1580,66 @@ export function yesNoOf(value: string): boolean | null {
 // what a yes or no answers: the "No" to selling alcohol never goes in a box that asks about staff or a website
 const YES_NO_TOPICS: [string, RegExp][] = [
   ["alcohol", /(?<![\p{L}])(alcohol\p{L}*|liquor|beer|wine|spirits|alkohol\p{L}*|alcool\p{L}*|alcoh[óo]lic\p{L}*|alco[óo]lic\p{L}*|alcolic\p{L}*|alkoholi\p{L}*|ausschank|schank\p{L}*|sprit\p{L}*|szeszes\p{L}*|alkol\p{L}*|i[çc]ki\p{L}*|[áa]feng\p{L}*|rượu|minuman keras)(?![\p{L}])|αλκοολ\p{L}*|οινοπνευματ\p{L}*|алкогол\p{L}*|спиртн\p{L}*|كحول|אלכוהול|แอลกอฮอล์|สุรา|酒|주류/iu],
-  ["food", /(?<![\p{L}])(foods?|meals?|cook\p{L}*|speisen|lebensmittel\p{L}*|nourriture|aliment\p{L}*|repas|alimentos?|comidas?|cibo|voedsel|ruoka\p{L}*|livsmedel\p{L}*|[żz]ywno\p{L}*|potravin\p{L}*|[ée]tel\p{L}*|[ée]lelmiszer\p{L}*|m[âa]ncare|g[ıi]da|yiyecek\p{L}*|yemek\p{L}*|hran\p{L}*|matv[æa]l\p{L}*|p[āa]rtik\p{L}*|maistas|makanan|th[ựu]c ph[ẩa]m)(?![\p{L}])|τροφ\p{L}*|φαγητ\p{L}*|пищ\p{L}*|продукт\p{L}* питания|طعام|أغذية|מזון|อาหาร|食品|食物|飲食|饮食|料理|調理|음식|조리/iu],
-  ["staff", /(?<![\p{L}])(employees?|employ(s|ing|ment)|staff|workers?|personnel|payroll|salari[ée]s?|salariale?|effectif|arbeitnehmer\p{L}*|besch[äa]ftigt\p{L}*|mitarbeiter\p{L}*|empleados?|trabajadores?|dipendenti|lavoratori|werknemers?|personeel|empregados?|funcion[áa]rios?|ty[öo]ntekij\p{L}*|ansatte|anst[äa]llda|pracownik\p{L}*|zamestnan\p{L}*|alkalmazott\p{L}*|munkav[áa]llal[óo]\p{L}*|foglalkoztat\p{L}*|angaja[țţ]\p{L}*|salaria[țţ]\p{L}*|[çc]al[ıi][şs]an\p{L}*|i[şs][çc]i\p{L}*|personel|zaposlen\p{L}*|djelatni\p{L}*|delavc\p{L}*|starfsm\p{L}*|t[öo][öo]taja\p{L}*|darbinie\p{L}*|darbuotoj\p{L}*|karyawan|pekerja|pegawai|nh[âa]n vi[êe]n)(?![\p{L}])|εργαζ\p{L}*|υπάλληλ\p{L}*|προσωπικ\p{L}*|сотрудник\p{L}*|работник\p{L}*|موظف|عمال|עובדים|พนักงาน|ลูกจ้าง|従業員|雇用|员工|雇员|職員|직원|종업원/iu],
-  ["music", /(?<![\p{L}])(music\p{L}*|musique|m[úu]sica|musik\p{L}*|muziek|muzyk\p{L}*|hudb\p{L}*|zen[eé]\p{L}*|muzic\p{L}*|m[üu]zik\p{L}*|musiikki\p{L}*|t[óo]nlist\p{L}*|nh[ạa]c|djs?|concerts?|konzert\p{L}*|conciertos?|concerti)(?![\p{L}])|μουσικ\p{L}*|музык\p{L}*|موسيق|מוזיקה|ดนตรี|音楽|音乐|音樂|음악/iu],
+  ["food", /(?<![\p{L}])(foods?|meals?|cook\p{L}*|speise\p{L}*|lebensmittel\p{L}*|nourriture|aliment\p{L}*|repas|alimentos?|comidas?|cibo|voedsel|ruoka\p{L}*|livsmedel\p{L}*|[żz]ywno\p{L}*|potravin\p{L}*|[ée]tel\p{L}*|[ée]lelmiszer\p{L}*|m[âa]ncare|g[ıi]da|yiyecek\p{L}*|yemek\p{L}*|hran\p{L}*|matv[æa]l\p{L}*|p[āa]rtik\p{L}*|maistas|makanan|th[ựu]c ph[ẩa]m)(?![\p{L}])|τροφ\p{L}*|φαγητ\p{L}*|пищ\p{L}*|продукт\p{L}* питания|طعام|أغذية|מזון|อาหาร|食品|食物|飲食|饮食|料理|調理|음식|조리/iu],
+  ["staff", /(?<![\p{L}])(employees?|employ(s|ing|ment)|staff|workers?|workforce|headcount|personnel|payroll|salari[ée]s?|salariale?|effectif|arbeitnehmer\p{L}*|besch[äa]ftigt\p{L}*|mitarbeiter\p{L}*|empleados?|trabajadores?|dipendenti|lavoratori|werknemers?|personeel|empregados?|funcion[áa]rios?|ty[öo]ntekij\p{L}*|ansatte|anst[äa]llda|pracownik\p{L}*|zamestnan\p{L}*|alkalmazott\p{L}*|munkav[áa]llal[óo]\p{L}*|foglalkoztat\p{L}*|angaja[țţ]\p{L}*|salaria[țţ]\p{L}*|[çc]al[ıi][şs]an\p{L}*|i[şs][çc]i\p{L}*|personel|zaposlen\p{L}*|djelatni\p{L}*|delavc\p{L}*|starfsm\p{L}*|t[öo][öo]taja\p{L}*|darbinie\p{L}*|darbuotoj\p{L}*|karyawan|pekerja|pegawai|nh[âa]n vi[êe]n)(?![\p{L}])|εργαζ\p{L}*|υπάλληλ\p{L}*|προσωπικ\p{L}*|сотрудник\p{L}*|работник\p{L}*|موظف|عمال|עובדים|พนักงาน|ลูกจ้าง|従業員|雇用|员工|雇员|職員|직원|종업원/iu],
+  ["music", /(?<![\p{L}])(music\p{L}*|livemusi\p{L}*|livemuziek|musique|m[úu]sica|musik\p{L}*|muziek|muzyk\p{L}*|hudb\p{L}*|zen[eé]\p{L}*|muzic\p{L}*|m[üu]zik\p{L}*|musiikki\p{L}*|t[óo]nlist\p{L}*|nh[ạa]c|djs?|concerts?|konzert\p{L}*|conciertos?|concerti)(?![\p{L}])|μουσικ\p{L}*|музык\p{L}*|موسيق|מוזיקה|ดนตรี|音楽|音乐|音樂|음악/iu],
   ["entertainment", /(?<![\p{L}])(entertainment|divertissements?|spectacles?|unterhaltung\p{L}*|vergn[üu]gung\p{L}*|darbietung\p{L}*|espect[áa]culos?|intrattenimento|spettacol\p{L}*|amusement|dancing|tanz\p{L}*|danse|baile)(?![\p{L}])|娱乐|娛樂|興行|공연/iu],
   ["website", /(?<![\p{L}])(websites?|web ?site|web ?page|homepage|online (shop|store)|webseite|site (internet|web)|sitio web|p[áa]gina web|sito (web|internet)|nettside|hemsida|kotisivu\p{L}*|strona internetowa)(?![\p{L}])|网站|網站|网店|網店|ホームページ|ウェブサイト|웹사이트|홈페이지/iu],
 ];
+// live music is a narrower question than music: a "yes" to live music answers "is there music?" yes, a "no" to music
+// answers "is there live music?" no, and neither goes the other way (a pub that plays only records has no live music)
+const LIVE = /(?<![\p{L}])(live|livemusi\p{L}*|livemuziek|en vivo|ao vivo|dal vivo|en direct|na [żz]ywo|levande)(?![\p{L}])|ライブ|現場|现场|라이브/iu;
+const NARROWER: Record<string, string> = { "live music": "music" };
+/** The yes-or-no topics a text names, music said to be live as live music. */
+function topicsOf(text: string): Set<string> {
+  const k = kindsIn(YES_NO_TOPICS, text);
+  if (k.has("music") && LIVE.test(text)) { k.delete("music"); k.add("live music"); }
+  return k;
+}
+/** Whether a yes (or no) about the label's topics answers a question about the box's. */
+const answersTopic = (label: Set<string>, box: Set<string>, yes: boolean) =>
+  [...label].some((k) => box.has(k) || (yes ? box.has(NARROWER[k]) : [...box].some((b) => NARROWER[b] === k)));
+// an option that is itself the answer: "PATENT C (Betrieb ohne Alkohol)" for an approved "no" to alcohol, "Live
+// muziek" for an approved "yes" to live music. The option names that one topic and no other we know, says no where it
+// says "without" or "no", and is the only option on the topic with the approved answer; where another option names a
+// narrower kind of it, a plain answer picks none ("music: yes" says nothing about "Live muziek" or "Mechanische muziek")
+const NEGATED = /(?<![\p{L}])(no|non|not|without|ohne|kein\p{L}*|sans|pas de|sin|senza|zonder|geen|sem|bez|utan|uden|uten|ilman|n[ée]lk[üu]l|brak)(?![\p{L}])|[\p{L}-](frei|freie[nrs]?|free)(?![\p{L}])|無|无|不|非|なし|없/iu;
+const KIND_OF: Record<string, string[]> = { "live music": ["music", "entertainment"], music: ["entertainment"] };
+function topicChoices(yes: boolean, label: string, c: FieldText): string[] {
+  const want = topicsOf(label);
+  if (want.size !== 1 || !c.options?.length) return [];
+  const [k] = want;
+  const opts = c.options.map((o) => ({ o, t: topicsOf(o), yes: !NEGATED.test(o) }));
+  if (opts.some(({ t }) => (t.has(k) && t.size > 1) || [...t].some((x) => NARROWER[x] === k))) return [];
+  const on = opts.filter(({ t }) => t.size === 1 && t.has(k));
+  // the box asks about this topic or something it is a kind of ("amusement" for live music), or its options do, with
+  // and without it; an option that only names the topic in a list of sectors ("Food, Beverages & Tobacco") is no answer
+  const box = topicsOf(said(c));
+  const asks = box.has(k) || (KIND_OF[k] ?? []).some((b) => box.has(b));
+  if (!asks && (box.size || !(on.some((x) => x.yes) && on.some((x) => !x.yes)))) return [];
+  // a box that takes one option, only where every option is on the topic: "PATENT A (Hotelleriegewerbe)" beside "PATENT
+  // C (Betrieb ohne Alkohol)" may be the one to pick for a hotel, which no yes or no says; a tick box says only its own
+  if (!/^checkbox$/i.test(c.type ?? "") && on.length !== opts.length) return [];
+  const hits = on.filter((x) => x.yes === yes);
+  return hits.length === 1 ? [hits[0].o] : [];
+}
+/** Whether the option picked for an approved yes or no is the box's answer alone: no other approved answer on that
+ *  topic says otherwise, and a box that takes one option gets only one from all the approved answers. */
+function choiceSettled(v: string, p: Payload, c: FieldText): boolean {
+  const picks = (p.fields ?? []).flatMap((g) => {
+    const yn = yesNoOf(g.value), t = topicsOf(g.label.en);
+    return yn !== null && t.size === 1 ? [{ k: [...t][0], yn, o: topicChoices(yn, g.label.en, c) }] : [];
+  });
+  const mine = picks.filter((x) => x.o.some((o) => same(o, v)));
+  if (!mine.length || picks.some((x) => mine.some((m) => m.k === x.k && m.yn !== x.yn))) return false;
+  return /^checkbox$/i.test(c.type ?? "") || new Set(picks.flatMap((x) => x.o)).size === 1;
+}
 function yesNoRenderings(yes: boolean, c: FieldText, site?: string, label = ""): string[] {
   // only into a box that offers a choice: a "nombre" box takes a count, not "oui"
   if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? "") || (c.options?.length ?? 0) > 0)) return [];
   // and only an answer to the question the box asks, where both say what they are about
-  const x = kindsIn(YES_NO_TOPICS, said(c)), y = kindsIn(YES_NO_TOPICS, label);
-  if (x.size && y.size && ![...x].some((k) => y.has(k))) return [];
+  const x = topicsOf(said(c)), y = topicsOf(label);
+  if (x.size && y.size && !answersTopic(y, x, yes)) return [];
   const out = formLangs(c, site).flatMap((l) => YES_NO[l]?.[yes ? 0 : 1] ?? []);
   // Y or N only where the box offers them
   const letter = yes ? "y" : "n";
@@ -1611,7 +1661,12 @@ function wordRenderingsFor(f: { label: { en: string }; value: string }, c: Field
   const code = !want || want === "country" ? countryValueOf(f.value, f.label.en) : null;
   if (code) { const values = countryRenderings(code, f.label.en, c, site, page); return values.length ? { part: "country", values } : null; }
   const yn = !want || want === "yesno" ? yesNoOf(f.value) : null;
-  if (yn !== null) { const values = yesNoRenderings(yn, c, site, f.label.en); return values.length ? { part: "yesno", values } : null; }
+  if (yn !== null) {
+    const words = yesNoRenderings(yn, c, site, f.label.en);
+    const picks = want === "yesno" ? [] : topicChoices(yn, f.label.en, c).filter((o) => !words.some((w) => same(w, o)));
+    if (!words.length && !picks.length) return null;
+    return { part: "yesno", values: [...words, ...picks], parts: [...words.map((): Part => "yesno"), ...picks.map((): Part => "choice")] };
+  }
   // an approved web address answers "yes" where the box asks whether there is a website
   if ((!want || want === "yesno") && webOf(f.value) && kindsIn(YES_NO_TOPICS, said(c)).has("website")) {
     const values = yesNoRenderings(true, c, site, "website");
@@ -1641,6 +1696,7 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
       if (part === "country" && ![...countriesFor(p, c, site, page)].every((k) => countryRenderings(k, "", c, site, page).some((x) => same(x, v)))) return null;
       // nor a yes or no where the box's question could be answered by an approved yes and an approved no alike
       if (part === "yesno" && !yesNoSettled(v, p, c, site)) return null;
+      if (part === "choice" && !choiceSettled(v, p, c)) return null;
       return { label: `${f.label.en} (${PART_NAME[part]})`, field: f.label.en, part };
     }
   }
@@ -1654,13 +1710,13 @@ const countriesFor = (p: Payload, c: FieldText, site?: string, page: FieldText[]
 /** Whether this yes or no answers the box's question alone: of the approved yes-or-no answers that could go in it (those
  *  about the box's topic where some are; else those about none we know), all are the same, and this is one of them. */
 function yesNoSettled(v: string, p: Payload, c: FieldText, site?: string): boolean {
-  const box = kindsIn(YES_NO_TOPICS, said(c));
+  const box = topicsOf(said(c));
   const fits = (p.fields ?? []).flatMap((g) => {
     const yn = yesNoOf(g.value) ?? (webOf(g.value) && box.has("website") ? true : null);
     if (yn === null) return [];
     const label = yesNoOf(g.value) === null ? "website" : g.label.en;
     const values = yesNoRenderings(yn, c, site, label);
-    return values.length ? [{ yn, values, on: [...kindsIn(YES_NO_TOPICS, label)].some((k) => box.has(k)) }] : [];
+    return values.length ? [{ yn, values, on: answersTopic(topicsOf(label), box, yn) }] : [];
   });
   const pick = fits.some((x) => x.on) ? fits.filter((x) => x.on) : fits;
   return new Set(pick.map((x) => x.yn)).size === 1 && pick.some((x) => x.values.some((y) => same(y, v)));
@@ -1686,13 +1742,13 @@ export function derivedOption(approved: string, part: Part, c: FieldText, page: 
  *  a phone number when nothing says whose field it was). */
 const recordedRenderings = (approved: string, part: Part, c: FieldText, page: FieldText[], site?: string) =>
   part === "num" || part.startsWith("id") ? numberRenderingsFor({ label: { en: "" }, value: approved }, c, site, part)
-    : part === "country" || part === "yesno" || part === "web" ? wordRenderingsFor({ label: { en: "" }, value: approved }, c, site, part, page)
+    : part === "country" || part === "yesno" || part === "choice" || part === "web" ? wordRenderingsFor({ label: { en: "" }, value: approved }, c, site, part, page)
     : renderingsFor({ label: { en: "" }, value: approved }, c, page, site);
 
 const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day: "day", month: "month", year: "year", tel: "as the form writes numbers", tel_cc: "country code", tel_area: "area code", tel_local: "number without the area code", tel_prefix: "first three digits", tel_line: "last four digits",
   name_given: "first name", name_given_middle: "first and middle names", name_middle: "middle name", name_initial: "middle initial", name_family: "last name", name_family_suffix: "last name and suffix", name_family2: "second surname", name_suffix: "suffix", name_last_first: "last name first",
   addr_whole: "whole address", addr_street: "street", addr_line1: "street without the suite", addr_unit: "suite or apartment", addr_number: "street number", addr_name: "street name", addr_name_type: "street name", addr_type: "street type", addr_locality: "suburb", addr_city: "city", addr_state: "state", addr_zip: "ZIP code", addr_state_zip: "state and ZIP code", addr_city_state: "city and state", addr_city_state_zip: "city, state and ZIP code", addr_country: "country",
-  num: "as the form writes amounts", id: "without its dashes", id_1: "first group", id_2: "second group", id_3: "third group", id_4: "fourth group", country: "in the form's language", yesno: "in the form's language", web: "domain" };
+  num: "as the form writes amounts", id: "without its dashes", id_1: "first group", id_2: "second group", id_3: "third group", id_4: "fourth group", country: "in the form's language", yesno: "in the form's language", choice: "the option that says it", web: "domain" };
 
 /** The ways an approved value may be written into this field, with the part each one covers (`parts`, where they differ
  *  from `part`: a given-names box may take "Robert" or "Robert J."). */
@@ -1755,6 +1811,7 @@ const COUNT_KINDS: [string, RegExp][] = [
   ["seats", /(?<![\p{L}])(seats?|seating|covers|sitzpl[äa]tze|places assises|plazas|asientos|posti a sedere|coperti|zitplaatsen|lugares|istumapaik\p{L}*|sittplatser|siddepladser|sitteplasser|miejsc\p{L}*)(?![\p{L}])|席数|座席|座位|좌석/iu],
 ];
 const TIME_WORDS = /(?<![\p{L}])(years?|months?|weeks?|days?|hours?|yrs?|jahre?n?|monate?n?|ans?|ann[ée]es?|mois|a[ñn]os?|meses|anni|mesi|jaar|jaren|maanden|anos|vuotta|år|lat)(?![\p{L}])|年|月|日|時間|년|개월|%/iu;
+const IN_PLACE = /(?<![\p{L}])(?:in|au|aux|en|im|à|nel|nella|em|no|na|w|i)\s+(?:the\s+)?(\p{Lu}[\p{L}'’-]+)/u;
 function countRenderings(value: string, label: string, c: FieldText): string[] {
   const v = value.trim();
   if (!/^\d{1,7}$/.test(v)) return [];
@@ -1764,6 +1821,10 @@ function countRenderings(value: string, label: string, c: FieldText): string[] {
   if (currencyIn(s) || unitIn(s) || TIME_WORDS.test(opts.join(" "))) return [];
   const box = kindsIn(COUNT_KINDS, s), mine = kindsIn(COUNT_KINDS, label);
   if (!box.size || (label && ![...box].some((k) => mine.has(k)))) return [];
+  // a count of those in one place ("Nombre de salariés au Québec") is part of the approved count, unless the approved
+  // label names that place too: the 12 may not all work there
+  const place = said(c).match(IN_PLACE)?.[1];
+  if (place && !label.toLowerCase().includes(place.toLowerCase())) return [];
   const n = numOf(v);
   return n ? bracketChoice(n, opts) ?? [] : [];
 }
@@ -1808,7 +1869,7 @@ export function shownOnPage(value: string, pageText: string, typed: string[] = [
  *  phone number's area code and the rest (run.ts counts the value as entered only then). */
 export function partsCover(parts: Iterable<string>, value = ""): boolean {
   const s = new Set(parts);
-  if (["whole", "date", "tel", "name_last_first", "num", "id", "country", "yesno", "web"].some((x) => s.has(x))) return true;
+  if (["whole", "date", "tel", "name_last_first", "num", "id", "country", "yesno", "choice", "web"].some((x) => s.has(x))) return true;
   // an ID number typed in groups: every group of it
   const segs = idOf(value);
   if (segs && [...s].some((x) => /^id_\d$/.test(x))) return segs.every((_, i) => s.has(`id_${i + 1}`));
