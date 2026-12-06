@@ -3402,3 +3402,19 @@ sits inside longer words, and a short Latin word is often another language's com
 - A word that marks a box as a person's is a whole word of two or more characters that no company label uses (姓名,
   氏名, Adı Soyadı's "soyadı"), never a single character or a word another language uses for something else.
 - A test holds it: a box beside "名称" or "Şirket adı" takes the company's country, never the owner's.
+
+## 2026-12-06: the probe failed Odelia for asking the way the app asks
+
+**What happened.** Sunday's production probe failed its "nothing to go on" case: told only "Get me a food permit.",
+Odelia answered "I need 3 answers: the address, what you'll sell, and your opening date", with the three questions as
+fields under her reply, as her instructions say. The probe looked for a "?" in the reply's text alone, so it passed
+only on the nights she also wrote a question out, and failed on the night she followed her instructions.
+
+**Why.** The check was written before ask_owner, when questions lived in the reply's text. When the app moved them to
+fields (reply.asks), the check kept reading the old place.
+
+**Rules.**
+- A check reads a behaviour where the product now puts it: a question counts when it is written in the reply or asked
+  as a field.
+- When a check fails on output the product's own instructions ask for, fix the check to read the right place, never
+  the instructions to fit the check, and never loosen what it asserts (it still needs a question about where).
