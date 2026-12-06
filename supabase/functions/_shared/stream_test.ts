@@ -2,7 +2,11 @@
 // The streamed answer must be the same answer: text, tool calls, citations, stop reason and usage, whichever vendor
 // streamed it, however the bytes were cut up on the way, and falling through to the next model when one breaks off.
 import { anthropicAssembler, anthropicMessage, openaiAssembler, readSSE, sse } from "./stream.ts";
-import { callModel } from "./llm.ts";
+import { callModel, RETRY } from "./llm.ts";
+
+// a busy model is asked again after a wait (RETRY): recorded here, never slept
+const waits: number[] = [];
+RETRY.sleep = async (ms: number) => { waits.push(ms); };
 
 const enc = new TextEncoder();
 const eq = (a: unknown, b: unknown, m: string) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m}\n got  ${JSON.stringify(a)}\n want ${JSON.stringify(b)}`); };
@@ -139,21 +143,26 @@ Deno.test("callModel streams from an OpenAI-compatible vendor (Gemini), asking f
   ok(sent.at(-1)!.stream_options?.include_usage === true && (r2.data as any).usage.input_tokens === 9, "Groq is asked for usage and it's used");
 });
 
-Deno.test("callModel streaming falls through: busy before a word, and broken off mid-answer", async () => {
+Deno.test("callModel streaming: busy before a word is asked again, then falls through; broken off mid-answer is asked again", async () => {
   const texts: string[] = [];
-  let n = 0;
+  const asked: Record<string, number> = {};
+  waits.length = 0;
   const f = (async (u: string) => {
-    n++;
-    // the plan role (2026-10-28): Sonnet first; busy before a word, then 3.8 Flash breaks off, then 2.5 Flash answers
-    if (u.includes("anthropic")) return new Response("busy", { status: 429 });
-    if (u.includes("googleapis") && n === 2) return streamed([...oaiSSE("Half an ans").slice(0, 2), `data: ${JSON.stringify({ error: { code: 503, message: "backend died" } })}\n\n`]);
+    const v = u.includes("anthropic") ? "anthropic" : u.includes("googleapis") ? "gemini" : "other";
+    asked[v] = (asked[v] ?? 0) + 1;
+    // the plan role (2026-10-28): Sonnet first, busy on every ask; then 3.8 Flash breaks off mid-answer once, and
+    // answers whole when asked again
+    if (v === "anthropic") return new Response("busy", { status: 429 });
+    if (v === "gemini" && asked.gemini === 1) return streamed([...oaiSSE("Half an ans").slice(0, 2), `data: ${JSON.stringify({ error: { code: 503, message: "backend died" } })}\n\n`]);
     return streamed(oaiSSE("The whole answer."));
   }) as unknown as typeof fetch;
   const env = { GEMINI_API_KEY: "g", GEMINI_PAID: "1", ANTHROPIC_API_KEY: "a" } as Record<string, string>;
   const r = await callModel((k) => env[k], { payload, role: "plan", research: false, beta: null }, "claude-sonnet-5-5", null, f, (t) => texts.push(t));
-  ok(r.ok && r.model === "gemini:gemini-2.5-flash", `Sonnet busy, 3.8 Flash broke off, 2.5 Flash answered (${r.model})`);
+  ok(r.ok && r.model === "gemini:gemini-3.8-flash", `Sonnet busy on its three asks, 3.8 Flash broke off and answered when asked again (${r.model})`);
+  eq(asked, { anthropic: 3, gemini: 2 }, "three asks of Sonnet, two of 3.8 Flash");
+  eq(waits.length, 3, "a wait before each ask again");
   eq((r.data as any).content[0].text, "The whole answer.", "the answer is the one that finished");
-  ok(texts.includes("Half an") && texts.at(-1) === "The whole answer.", "the broken one's words showed, then the next model's started over");
+  ok(texts.includes("Half an") && texts.at(-1) === "The whole answer.", "the broken one's words showed, then the next ask's started over");
 });
 
 Deno.test("callModel streaming: a server that answers whole (no event stream) is read the same", async () => {

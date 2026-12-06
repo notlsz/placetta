@@ -122,6 +122,11 @@ export type RunState = {
 };
 
 const MAX_ROUNDS = 16;
+/** A round's room to write (output tokens, thinking included): enough for a reply and a drafted document in one call. */
+export const ROUND_TOKENS = 3500;
+/** The room a round cut off at ROUND_TOKENS is asked again with, once (stop_reason max_tokens; Claude's API: "retry the
+ *  request with a higher max_tokens value" when a tool call was cut off). agent-run allows up to this. */
+export const ROOMY_TOKENS = 12000;
 /** A run's token ceiling: about five times the longest run on the eval fixtures (scripts/eval/speed.ts measures them). */
 export const TOKEN_CAP = 500_000;
 /** Tokens a run has used so far (prompt, cache reads and writes, output), from its own counts. */
@@ -609,6 +614,8 @@ async function roundsLoop(o: {
   const recheck = new Set<string>();   // sent back by the checker: checked again after the fixes
   let last: Block[] = [];
   let instantShown = false;
+  // this round's room to write: ROUND_TOKENS, or ROOMY_TOKENS while a round cut off at the limit is asked again
+  let room = ROUND_TOKENS;
 
   work: for (;;) {
     // A run working a job may hand it through fresh seats; any other run has one seat's rounds.
@@ -623,9 +630,20 @@ async function roundsLoop(o: {
       // streamed into the draft: the app shows the words as the model writes them, not when the round ends
       const before = st.text;
       // (the last round's save went out alongside this call, and has landed before anything acts on its answer)
-      const data = await o.send({ messages: context(), max_tokens: 3500, system, tools: defsOf(loader.offered()), cache_breaks: shaped.breaks, cache_key: shaped.prefix }, o.deep, mainRole,
+      const data = await o.send({ messages: context(), max_tokens: room, system, tools: defsOf(loader.offered()), cache_breaks: shaped.breaks, cache_key: shaped.prefix }, o.deep, mainRole,
         o.draft ? t => { if (t) o.draft!(clean((before ? before + "\n\n" + t : t).slice(made.lastToolAt))); } : undefined).finally(landed);
       counted(data as { usage?: unknown });
+      /* Cut off at the length limit: a tool call cut off has an incomplete input (it never runs), words cut off end
+         mid-sentence, and a turn that thought until the limit has none. The same round is asked again, once, with room
+         (ROOMY_TOKENS), and what was cut off is dropped: until 2026-12-05 the cut-off turn was taken as the run's end,
+         so a drafted letter came back as its first line and the letter itself was never written. */
+      if (data.stop_reason === "max_tokens" && room < ROOMY_TOKENS) {
+        room = ROOMY_TOKENS;
+        st.rounds--; st.seatRounds = Math.max(0, (st.seatRounds ?? 1) - 1);
+        if (o.draft) o.draft(clean(before.slice(made.lastToolAt)));   // the cut-off words leave the draft; the longer turn's come in
+        continue;
+      }
+      room = ROUND_TOKENS;
       last = data.content;
       // pages the model fetched or searched on the vendor's side: scored like anything else from outside, so a poisoned
       // page taints the run (and is in the audit trail) even though it reached the model directly

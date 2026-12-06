@@ -22,7 +22,9 @@ import { previewPlan } from "../src/plan/preview";
 import { DEFAULT_POLICY } from "../src/spend.ts";
 import { claim, leaseOn, saveOnto, stamp, type RunsTable } from "../supabase/functions/agent-run/lease";
 import { BODY_MAX, overTaskLimit, REPEAT_MS, repeatKey, repeatStatuses, taskLimit, tooLarge } from "../supabase/functions/agent-run/limits";
-import { callModel, candidates, canConverse, PROVIDER_KEYS, type Call } from "../supabase/functions/_shared/llm";
+import { callModel, candidates, canConverse, PROVIDER_KEYS, RETRY, type Call } from "../supabase/functions/_shared/llm";
+// a busy model is asked again after a wait (RETRY, 2026-12-05): the waits are skipped here, the asks counted
+RETRY.sleep = async () => undefined;
 import { costOf } from "../supabase/functions/_shared/ai_cost";
 import { forgetRecall, keepRecall, recallFrom } from "../src/recall";
 import { addRule, allowOptions, autoOk, planApprovalId, putBusinessRule, setAutonomy } from "../src/autonomy";
@@ -904,7 +906,9 @@ async function routes() {
     const d = fake({ gemini: 503, anthropic: 529, groq: 503, cerebras: 500 });
     const r = await callModel(env(all), chat, "claude-sonnet-5-5", null, d.f);
     // the plan role (2026-10-28): Sonnet first, then Gemini 3.8 Flash and 2.5 Flash, then the backups
-    eq(d.seen.map(s => s.split(":")[0]), ["anthropic", "gemini", "gemini", "groq", "cerebras", "openrouter"], "Sonnet 529, then Gemini 3.8 Flash, 2.5 Flash, Groq, Cerebras, OpenRouter, in that order");
+    // each one down is asked three times (RETRY: two more after a wait) before the next takes the call
+    const thrice = (v: string) => [v, v, v];
+    eq(d.seen.map(s => s.split(":")[0]), [...thrice("anthropic"), ...thrice("gemini"), ...thrice("gemini"), ...thrice("groq"), ...thrice("cerebras"), "openrouter"], "Sonnet 529, then Gemini 3.8 Flash, 2.5 Flash, Groq, Cerebras (each asked three times), then OpenRouter, in that order");
     ok(r.ok && r.model.startsWith("openrouter:"), "and OpenRouter's answer comes back", r.model);
     // files: an image or a PDF never goes to a gpt-oss backup
     const img: Call = { ...chat, role: "extract", payload: { messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/png", data: "AAA" } }, { type: "text", text: "read" }] }], max_tokens: 100 } };
@@ -1404,7 +1408,7 @@ async function streamingBroken() {
       signal: new AbortController().signal, until: Date.now() + 30_000, research: false });
     ok("reply" in out && /Added the renewal reminder/.test((out as { reply: { text: { en: string }[] } }).reply.text[0].en), "the run finishes with the answer from the vendor that finished");
     eq(w.deadlines.map(d => [d.date, d.title.en, d.kind]), [["2027-01-05", "Renew the sign permit", "renewal"]], "the tool call is the whole one, never the half the broken stream sent (no 2027-0 date)");
-    ok(seen.filter(s => s === "gemini").length === 2 && seen.filter(s => s === "anthropic").length === 2, "each round tried Gemini first and fell through to Anthropic", seen);
+    ok(seen.filter(s => s === "gemini").length === 6 && seen.filter(s => s === "anthropic").length === 2, "each round asked Gemini three times (it broke off each time), then Anthropic answered", seen);
     ok(drafts.at(-1) === "Added the renewal reminder." && drafts.every(d => d.length <= "Added the renewal reminder.".length), "the draft grows word by word to the whole answer", drafts);
   } finally { console.error = quiet; }
 

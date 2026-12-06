@@ -4156,7 +4156,8 @@ replicateTests(ok, eq);
 console.log("\n# A run never ends on no words, whatever stopped the turn (LESSONS 2026-10: probe run 6, every silent run)");
 {
   // every way the Messages API ends a turn that isn't a tool call: each used to be able to end a run with nothing said
-  for (const stop of ["end_turn", "max_tokens", "stop_sequence", "refusal", "model_context_window_exceeded"]) {
+  // (max_tokens is asked again with room first: its own tests follow)
+  for (const stop of ["end_turn", "stop_sequence", "refusal", "model_context_window_exceeded"]) {
     const r = await agent({ ws: workspace(), prompt: "Is the seller's permit application complete?", script: [() => ({ content: [], stop_reason: stop }), () => say("It is: every line is filled and it waits for your approval.")] });
     const last = (r.bodies[1]?.messages as { role: string; content: unknown }[] | undefined)?.at(-1);
     ok(r.bodies.length === 2 && last?.role === "user" && /You stopped without a reply/.test(String(last.content)), `a turn that ends on ${stop} with no words is sent back once`);
@@ -4164,6 +4165,52 @@ console.log("\n# A run never ends on no words, whatever stopped the turn (LESSON
     // silent again after being sent back: one send-back only, and the reply is still words, never a bare "Done."
     const twice = await agent({ ws: workspace(), prompt: "Is the seller's permit application complete?", script: [() => ({ content: [], stop_reason: stop }), () => ({ content: [], stop_reason: stop }), () => { throw new Error("sent back a second time"); }] });
     ok(twice.bodies.length === 2 && textOf(twice).trim().length > 20 && !/^done\.?$/i.test(textOf(twice).trim()), `silent twice on ${stop}: no third call, and the reply is a sentence, not "Done."`, textOf(twice));
+  }
+}
+
+console.log("\n# A turn cut off at the length limit is asked again with room, once (src/serverRun.ts ROOMY_TOKENS)");
+{
+  const { ROUND_TOKENS, ROOMY_TOKENS } = await import("../src/serverRun");
+  const cut = (...content: Block[]) => () => ({ content, stop_reason: "max_tokens" });
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  // a tool call cut off: its input is incomplete, so it never runs; the round is asked again with room and runs once
+  {
+    const drafts: string[] = [];
+    const r = await agent({ ws: workspace(), prompt: "Save our hours: 10am to 10pm daily.", draft: t => drafts.push(t), script: [
+      cut({ type: "text", text: "Saving your hours." }, { type: "tool_use", id: "toolu_cut", name: "remember", input: { label: "Hours" } }),
+      () => sayUse("Saving your hours.", ["remember", { label: "Hours", value: "10am to 10pm daily", group: "operations" }]),
+      () => say("Saved: 10am to 10pm daily."),
+    ] });
+    ok(r.bodies[0].max_tokens === ROUND_TOKENS && r.bodies[1].max_tokens === ROOMY_TOKENS && r.bodies[2].max_tokens === ROUND_TOKENS, "asked with room once, then the usual room again", r.bodies.map(b => b.max_tokens));
+    ok(same(r.bodies[0].messages, r.bodies[1].messages), "the same conversation, asked again: the cut-off turn is dropped");
+    const saved = callNamed(r, "remember");
+    ok(saved.length === 1 && saved[0].ok && saved[0].input.value === "10am to 10pm daily", "the tool ran once, from the whole call", saved.map(c => c.input));
+    ok(!JSON.stringify(r.state.messages).includes("toolu_cut"), "the cut-off call is nowhere in the conversation");
+    ok((textOf(r).match(/Saving your hours/g) ?? []).length <= 1, "the cut-off words aren't said twice", textOf(r));
+    ok(r.state.rounds === 2, "the longer ask is the same round, not one more", r.state.rounds);
+  }
+  // words cut off mid-sentence: the answer is the whole one, said once
+  {
+    const r = await agent({ ws: workspace(), prompt: "What does the seller's permit need?", script: [
+      cut({ type: "text", text: "The seller's permit needs your EIN and" }),
+      () => say("The seller's permit needs your EIN and a copy of the lease."),
+    ] });
+    ok(/needs your EIN and a copy of the lease/.test(textOf(r)) && (textOf(r).match(/The seller's permit needs/g) ?? []).length === 1, "the whole answer, once", textOf(r));
+    ok(r.bodies.length === 2 && r.bodies[1].max_tokens === ROOMY_TOKENS, "one longer ask", r.bodies.map(b => b.max_tokens));
+  }
+  // a turn that thought until the limit and said nothing: the longer ask comes first, then the usual send-back
+  {
+    const r = await agent({ ws: workspace(), prompt: "Is the seller's permit application complete?", script: [cut(), () => say("It is: every line is filled and it waits for your approval.")] });
+    ok(r.bodies.length === 2 && r.bodies[1].max_tokens === ROOMY_TOKENS && /every line is filled/.test(textOf(r)), "silent at the limit: asked again with room, and it answers", textOf(r));
+    const twice = await agent({ ws: workspace(), prompt: "Is the seller's permit application complete?", script: [cut(), cut(), () => say("It is: every line is filled and it waits for your approval."), () => { throw new Error("a fourth ask"); }] });
+    const back = (twice.bodies[2]?.messages as { role: string; content: unknown }[] | undefined)?.at(-1);
+    ok(twice.bodies.length === 3 && twice.bodies[1].max_tokens === ROOMY_TOKENS && /You stopped without a reply/.test(String(back?.content)), "silent with room too: sent back once, as any silent turn", twice.bodies.map(b => b.max_tokens));
+    ok(/every line is filled/.test(textOf(twice)), "...and the reply is what it then said", textOf(twice));
+  }
+  // cut off again with room: never a third, longer ask; what it said stands
+  {
+    const r = await agent({ ws: workspace(), prompt: "Write the cover letter.", script: [cut({ type: "text", text: "Dear Permit Office," }), cut({ type: "text", text: "Dear Permit Office, we are writing" }), () => { throw new Error("a third ask"); }] });
+    ok(r.bodies.length === 2 && /Dear Permit Office, we are writing/.test(textOf(r)), "two asks at most for one round", r.bodies.map(b => b.max_tokens));
   }
 }
 
