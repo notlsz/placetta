@@ -33,3 +33,18 @@ test("each step of Finances is a state of its own", () => {
   assert.ok(steps, "the fit check has no finances-<step> states");
   for (const s of ["intro", "goals", "link", "home"]) assert.ok(steps[1].includes(`"${s}"`), `no finances-${s} state`);
 });
+
+// Connections listed Square, Slack, Gmail, Google Drive and Dropbox two or three times, once per way in (docs/LESSONS.md,
+// 2026-12-06). The directory (src/Settings.tsx DIRECTORY) names each app once, and each way in belongs to one app.
+test("Connections names each app once, and each way in under one app", () => {
+  const settings = readFileSync(new URL("../src/Settings.tsx", import.meta.url), "utf8");
+  const dir = /const DIRECTORY: [^=]*= \[([\s\S]*?)\n\];/.exec(settings);
+  assert.ok(dir, "src/Settings.tsx has no DIRECTORY");
+  const apps = [...dir[1].matchAll(/\{ id: "([^"]+)", name: "([^"]+)"[^\n]*ways: \[([^\]]*)\]/g)].map(m => ({ id: m[1], name: m[2], ways: [...m[3].matchAll(/(nat|viaHook|viaBot|viaMcp)\("([^"]+)"\)|k: "feed"/g)].map(w => w[0]) }));
+  assert.ok(apps.length >= 30, "read too few apps: " + apps.length);
+  const twice = (xs) => xs.filter((x, i) => xs.indexOf(x) !== i);
+  assert.deepEqual(twice(apps.map(a => a.id)), [], "an app id listed twice");
+  assert.deepEqual(twice(apps.map(a => a.name.toLowerCase())), [], "an app named twice");
+  assert.deepEqual(twice(apps.flatMap(a => a.ways)), [], "a way in under two apps");
+  assert.ok(apps.every(a => a.ways.length > 0), "an app with no way in");
+});

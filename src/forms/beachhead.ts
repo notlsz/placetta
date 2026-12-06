@@ -22,6 +22,12 @@ const GW_REQ = "https://gnrhealth.com/wp-content/uploads/2024/08/Food-Service-Pl
 const MOCO_FOOD = "https://www.montgomerycountymd.gov/HHS-Special/LandRLicenseFoodService.html";
 const ROCK = "https://www.rockvillemd.gov/?p=61177";
 const BEL = "https://bellevuewa.gov/city-government/departments/finance/business-taxes/business-licenses";
+const PAL_LICENSES = "https://www.paloalto.gov/Business/New-Business/Licenses-and-Permits";
+const PAL_REGISTRY = "https://www.paloalto.gov/Business/Business-Registry-and-Tax";
+const PAL_BUILDING = "https://paloalto.gov/Departments/Planning-Development-Services/Development-Services/Apply-for-a-Permit/Apply-for-a-Building-Permit";
+const RBS_FAQ = "https://www.abc.ca.gov/education/rbs/frequently-asked-questions";
+/** A proof read on 2026-12-06 (the founder's six places: Palo Alto's own steps had been "We'll confirm"). */
+const P6 = (quote: string, read: string) => ({ quote, read, checked: "2026-12-06" });
 
 type Proof = { quote: string; read: string; checked: string };
 const f = (o: Omit<OfficialForm, "checked" | "fields"> & { proof: Proof }): OfficialForm => ({ ...o, checked: "page", fields: [] });
@@ -196,6 +202,35 @@ export const BEACHHEAD: OfficialForm[] = [
     url: "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement", info: "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement", fee: null,
     after: [{ form: "smc-plan-check", label: B("County-approved plans", "县政府批准的图纸") }],
     proof: P("Restaurant applications require a set of plans reviewed and approved by the San Mateo County Health Department.", "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement") }),
+  /* ------------------------------------------------ California: who serves alcohol (read 2026-12-06) ------------------------------------------------ */
+  // the founder's list of what employees need (Dec 6): beside the food handler card, every alcohol server and manager
+  f({ id: "ca-abc-rbs", form: "RBS Portal registration, approved training and the RBS exam", title: B("Alcohol server training (RBS certification)", "酒类服务培训（RBS 认证）"),
+    agency: B("California Department of Alcoholic Beverage Control", "加州酒类饮料管理局"), level: "state", where: "CA", segments: [R], needs: { alcohol: true, employees: true }, method: "online", order: 76,
+    how: B("Each person who serves alcohol, and their managers, completes RBS certification within 60 days of starting: registering in ABC's RBS Portal, training with an approved provider, and passing ABC's exam within 30 days of the confirmed training.", "每位提供酒类服务的员工及其经理须在入职 60 天内完成 RBS 认证：在 ABC 的 RBS 门户注册、参加经批准机构的培训，并在培训确认后 30 天内通过 ABC 考试。"),
+    url: "https://www.abc.ca.gov/education/rbs/", info: RBS_FAQ, fee: null, feeNote: B("Set by the training provider.", "由培训机构定价。"),
+    renews: B("Every three years.", "每三年。"), renewsProof: P6("certifications are valid for three years", RBS_FAQ),
+    proof: P6("Alcohol servers and managers have 60 days from their date of employment to complete their RBS certification.", RBS_FAQ),
+    plain: B("Each alcohol server and their manager is certified within 60 days of starting: training and ABC's exam.", "每位酒类服务员及其经理在入职 60 天内完成认证：培训并通过 ABC 考试。") }),
+  /* ------------------------------------------------ Palo Alto (read 2026-12-06) ------------------------------------------------ */
+  f({ id: "pal-registry", form: "Business Registry certificate (Business Registry Portal)", title: B("City of Palo Alto Business Registry certificate", "帕洛阿尔托市企业登记证"),
+    agency: B("City of Palo Alto, Administrative Services (Business Registry)", "帕洛阿尔托市行政服务部（企业登记）"), level: "city", where: "PAL", segments: ALL, method: "online", order: 50,
+    how: B("Every business at a fixed place in the city registers online in the Business Registry Portal, and renews every year; certificates expire on March 31.", "在市内有固定经营场所的企业须通过企业登记门户在线登记，并每年续期；证书于每年 3 月 31 日到期。"),
+    url: PAL_REGISTRY, info: PAL_LICENSES, fee: null, feeNote: B("Set by the city each year; a payment after April 30 adds a $25 late fee.", "费用由市政府每年核定；4 月 30 日后付款加收 25 美元滞纳金。"),
+    renews: B("Every year: certificates expire March 31, and late payment penalties begin May 1.", "每年续期：证书于 3 月 31 日到期，5 月 1 日起加收滞纳金。"),
+    proof: P6("all businesses located in fixed places of business within the City are required to file an annual business registration", PAL_LICENSES),
+    plain: B("Palo Alto's yearly registration for every business at a fixed address.", "帕洛阿尔托市对所有固定地址企业的年度登记。") }),
+  f({ id: "pal-building", form: "Building permit (tenant improvement), Accela Citizen Access", title: B("Building permit for the tenant improvement", "租户装修建筑许可证"),
+    agency: B("City of Palo Alto Development Services, Building", "帕洛阿尔托市开发服务部建筑处"), level: "city", where: "PAL", segments: [R, T, W], needs: { buildout: true }, method: "portal", order: 65,
+    how: B("Apply in the city's Accela Citizen Access portal with the plans and its Tenant Improvement checklist; plan check starts once the permit fees are paid.", "在市政府 Accela Citizen Access 门户提交图纸和租户装修清单；缴纳许可费后开始图纸审查。"),
+    url: "https://aca-prod.accela.com/PALOALTO/Default.aspx", info: PAL_BUILDING, fee: null,
+    proof: P6("All required documents must be uploaded through the ACA Portal.", PAL_BUILDING),
+    plain: B("Palo Alto's permit for the build-out, applied for online.", "帕洛阿尔托市的装修许可，在线申请。") }),
+  f({ id: "pal-occupancy", form: "Certificate of Use and Occupancy application", title: B("Certificate of use and occupancy", "使用与占用证书"),
+    agency: B("City of Palo Alto Development Services", "帕洛阿尔托市开发服务部"), level: "city", where: "PAL", segments: [R, T, W], method: "pdf_mail", order: 80,
+    how: B("The city says a new business moving into a commercial property likely needs a one-time certificate of use and occupancy as well; it is applied for with the city's U&O application before opening.", "市政府表示，进驻商业物业的新企业很可能还需要一次性的使用与占用证书；开业前用市政府的 U&O 申请表申请。"),
+    url: PAL_LICENSES, info: PAL_LICENSES, fee: null,
+    proof: P6("For new businesses occupying a commercial property, a one-time certificate of use and occupancy is likely also required.", PAL_LICENSES),
+    plain: B("Palo Alto's one-time sign-off that a business may use its space.", "帕洛阿尔托市对企业使用其场所的一次性批准。") }),
   /* ------------------------------------------------ Los Angeles County cities ------------------------------------------------ */
   f({ id: "arc-license", form: "Business License Application", title: B("City of Arcadia business license", "阿凯迪亚市营业执照"),
     agency: B("City of Arcadia Development Services, Business License Division", "阿凯迪亚市发展服务局营业执照处"), level: "city", where: "ARC", segments: ALL, method: "online", order: 50,

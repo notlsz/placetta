@@ -13,7 +13,7 @@
 // Tokens live in the vault (mcp_servers.secret_id); the server row keeps the address, the tools and the switches.
 // The rules themselves are in mcp_rules.ts; the protocol and the address guard in ../_shared/mcp.ts.
 import type { User } from "npm:@supabase/supabase-js@2.117.2";
-import { admin, allowedReturn, appOrigins, audit, HttpError, ok, optText, same, signState, SUPABASE_URL, text, uuidParam } from "./shared.ts";
+import { admin, allowedReturn, appOrigins, audit, HttpError, ok, optText, same, signState, stateReady, SUPABASE_URL, text, uuidParam } from "./shared.ts";
 import { REDIRECT_URI } from "./providers.ts";
 import {
   authorizeUrl, chooseClient, chooseScope, defaultNet, discoverAuthServer, discoverResource, McpClient, McpError, type McpSecret, type McpTool, type Net,
@@ -142,7 +142,7 @@ const preregistered = (client?: string, issuer?: string) => {
   const id = Deno.env.get(`MCP_${client.toUpperCase()}_CLIENT_ID`) ?? "";
   return id ? { issuer, client_id: id, client_secret: Deno.env.get(`MCP_${client.toUpperCase()}_CLIENT_SECRET`) || undefined } : undefined;
 };
-const oauthReady = () => (Deno.env.get("OAUTH_STATE_SECRET") ?? "").length >= 16 && appOrigins().length > 0;
+const oauthReady = () => stateReady() && appOrigins().length > 0;
 
 const available: Action = async () => {
   const oauth = oauthReady();
