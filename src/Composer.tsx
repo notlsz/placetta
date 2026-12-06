@@ -12,7 +12,7 @@ import { BorderBeam } from "border-beam";
 import { AgentBot, LiveBot } from "./Bot";
 import { taskVerb } from "./tasks";
 import { useSlash } from "./SlashMenu";
-import { cleanSpeech, dictationWords, learnWords, readVoiceLang, recognizerTag, recordClip, saveVoiceLang, toWav16k, VOICE_LANGS, type VoiceLang } from "./speech";
+import { cleanSpeech, dictationRoute, dictationWords, learnWords, readVoiceLang, recognizerTag, recordClip, saveVoiceLang, toWav16k, VOICE_LANGS, type Ear, type VoiceLang } from "./speech";
 import { PREVIEW, polishSpeech, transcribe, voiceEar } from "./cloud/api";
 import { TalkButton } from "./Talk";
 
@@ -78,11 +78,15 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
   const stt = useSpeechToText(useCallback((s: string) => setHeard(s), []));
   /* Wispr Flow's way (src/speech.ts, supabase/functions/_shared/dictation.ts): the language heard (Auto hears Chinese and
      English mixed, and Cantonese), the business's own words for the ear and the editor, and an edit into what was meant
-     before it lands in the box. In an account the clip goes to the server whenever the language isn't one the browser
-     can hear live; what the browser heard live is edited the same way. */
+     before it lands in the box. In an account the clip goes to the server when the server can hear (Wispr Flow or
+     Whisper switched on) and the language isn't one the browser hears as well live; otherwise the browser hears it,
+     and what it heard is edited the same way. */
   const [vlang, setVlang] = useState<VoiceLang>(readVoiceLang);
   const server = !!cloud && !PREVIEW;
-  const viaServer = server && (vlang === "auto" || vlang === "yue" || !stt.supported);
+  // what the server can hear with: a clip goes there only when it can (src/speech.ts dictationRoute)
+  const [ear, setEar] = useState<Ear | null>(null);
+  useEffect(() => { if (!server) return; let on = true; void voiceEar().then(e => { if (on) setEar(e); }); return () => { on = false; }; }, [server]);
+  const viaServer = dictationRoute({ server, ear, lang: vlang, live: stt.supported }) === "server";
   // what she wrote from the dictation, to learn the words they change before sending it (Wispr: "learns your words")
   const dictated = useRef<string | null>(null);
   const typer = useRef<number[]>([]);
@@ -173,14 +177,15 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
     const s = await mic.start();
     if (s) {
       setVoice("mic");
-      if (!viaServer && stt.start(recognizerTag(vlang, lang === "zh" ? "zh" : "en"))) return;
-      // no speech recognition in this browser: record a voice note and let the server turn it into text
-      const r = cloud ? recordClip(s) : null;
+      // the server hears a recorded clip only when it has an ear (voice_config); else the browser's own, live
+      const heardBy = server ? await voiceEar() : "none";
+      if (dictationRoute({ server, ear: heardBy, lang: vlang, live: stt.supported }) === "browser" && stt.start(recognizerTag(vlang, lang === "zh" ? "zh" : "en"))) return;
+      const r = cloud && server && heardBy !== "none" ? recordClip(s) : null;
       if (r) { clip.current = r; setNoteState("rec"); } else setNote("noSttNote");
       return;
     }
     if (inFrame && mode === "demo") simulate(); else setNote(inFrame ? "frameNote" : "deniedNote");
-  }, [busy, tts, mic, simulate, stt, lang, mode, viaServer, vlang, cloud]);
+  }, [busy, tts, mic, simulate, stt, lang, mode, vlang, cloud, server]);
   useEffect(() => () => clearTyper(), []);
   // a different language while listening: this take is dropped and listening starts again in that language
   const restart = useRef(startVoice);

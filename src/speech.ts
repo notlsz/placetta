@@ -68,8 +68,24 @@ export function readVoiceLang(): VoiceLang {
   return "auto";
 }
 export const saveVoiceLang = (v: VoiceLang) => { try { localStorage.setItem(VL_KEY, v); } catch { /* the choice lasts the visit */ } };
-/** The browser's own recognizer, when one language was chosen: Chrome hears Cantonese as yue-Hant-HK. */
-export const recognizerTag = (v: VoiceLang, ui: "en" | "zh"): string => (v === "en" ? "en-US" : v === "zh" ? "zh-CN" : v === "yue" ? "yue-Hant-HK" : ui === "zh" ? "zh-CN" : "en-US");
+/** Is the browser's recognizer Apple's? Safari, and every browser on an iPhone or iPad (all WebKit there), say so in
+ *  navigator.vendor; Chrome and Edge say Google. */
+export const appleEar = (vendor = typeof navigator !== "undefined" ? navigator.vendor : ""): boolean => /^Apple/.test(vendor ?? "");
+/** The browser's own recognizer, in the language chosen (auto: the page's). Cantonese is yue-Hant-HK to Chrome and
+ *  Edge, and zh-HK (Cantonese, Hong Kong) to Apple's. */
+export const recognizerTag = (v: VoiceLang, ui: "en" | "zh", apple = appleEar()): string =>
+  v === "en" ? "en-US" : v === "zh" ? "zh-CN" : v === "yue" ? (apple ? "zh-HK" : "yue-Hant-HK") : ui === "zh" ? "zh-CN" : "en-US";
+
+/** What the server hears with (the tts function's voice_config): Wispr Flow's API, Whisper on Groq, or nothing. */
+export type Ear = "wispr" | "whisper" | "none";
+/** Where one dictation is heard. The server only when it can hear and the browser can't do as well live (auto, which
+ *  hears Chinese and English mixed; Cantonese; a browser with no recognizer). Otherwise the browser's own ear, in the
+ *  language chosen; "none" when nothing here can hear. An ear not yet known counts as none. */
+export function dictationRoute(o: { server: boolean; ear: Ear | null; lang: VoiceLang; live: boolean }): "server" | "browser" | "none" {
+  const serverHears = o.server && (o.ear === "wispr" || o.ear === "whisper");
+  if (serverHears && (o.lang === "auto" || o.lang === "yue" || !o.live)) return "server";
+  return o.live ? "browser" : "none";
+}
 
 /** Words learned from what the person changed after dictating (Wispr Flow "learns your unique words automatically"). */
 const LW_KEY = "placetta-voice-words";
