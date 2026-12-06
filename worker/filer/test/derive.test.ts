@@ -207,6 +207,71 @@ test("formats forms print: box guides, CCYY, six digits, an example date, born-o
   assert.ok(fieldFor("1990", P, box("年/Y")) && fieldFor("03", P, box("月/M")));
 });
 
+test("a period's words are not a date's part: a fiscal or school year, a year's end, a day care, a vehicle's tag", () => {
+  const FY: Payload = { fields: [{ label: { en: "Fiscal year end", zh: "" }, value: "2026-12-31" }] };
+  const ok = (v: string, c: Control) => !!fieldFor(v, FY, c);
+  for (const l of ["Fiscal year end date", "Fecha de inicio del año fiscal", "Day care license start date", "Tag expiration date", "Year-end date", "School year start date", "Date de début de l'année fiscale", "fiscalYearEndDate"]) {
+    const c = l === "fiscalYearEndDate" ? box("", { name: l }) : box(l);
+    assert.equal(datePart(c), null, l);
+    assert.equal(dateFormat(c), "free", l);
+    assert.ok(ok("31/12/2026", c) && ok("December 31, 2026", c), `the whole date in ${l}`);
+    for (const v of ["2026", "31", "12"]) assert.equal(ok(v, c), false, `${v} alone in ${l}`);
+  }
+  // a box for the month and day alone, in the order it gives
+  for (const c of [box("Month and day of fiscal year end"), box("Fiscal year end (MM/DD)"), box("Fin del ejercicio (mes y día)")]) {
+    assert.ok(ok("12/31", c), c.label);
+    for (const v of ["12/31/2026", "31/12", "2026"]) assert.equal(ok(v, c), false, `${v} in ${c.label}`);
+  }
+  assert.ok(ok("31/12", box("Accounting reference date (DD/MM)")));
+  // it comes round each year, so a birthday or a start date never goes in (Modelo 036's closing date, in the held-out set)
+  assert.equal(!!fieldFor("03/27", P, box("Month and day of fiscal year end")), false);
+  assert.equal(!!fieldFor("27/03", P, box("Fecha de cierre del próximo ejercicio económico", { hint: "(dd/mm)" })), false);
+  assert.ok(ok("12/26", box("Card expiry (MM/YY)")) && !ok("12/31", box("Card expiry (MM/YY)")));
+  // still a date's part where the words say so, and still nothing where they name a period alone
+  assert.equal(datePart(box("Tag")), "day", "German");
+  assert.equal(datePart(box("Birth year")), "year");
+  for (const l of ["Tag number", "Fiscal year end month", "Tax year", "Day care capacity"]) assert.equal(datePart(box(l)), null, l);
+  // Companies House AA01's box guide, as printed
+  assert.ok(ok("31122026", box("Accounting period ending on", { hint: "d d m m y y y y" })) && !ok("2026", box("Accounting period ending on", { hint: "d d m m y y y y" })));
+});
+
+test("Arabic, Hebrew and Persian date boxes: read as dates, and only in the calendar the box writes", () => {
+  const FY: Payload = { fields: [{ label: { en: "Fiscal year end", zh: "" }, value: "2026-12-31" }] };
+  const ok = (v: string, c: Control, site?: string, p: Payload = P) => !!fieldFor(v, p, c, undefined, site);
+  // Arabic: a UAE form, Gregorian
+  for (const l of ["تاريخ الميلاد", "تاريخ التأسيس"]) assert.equal(dateFormat(box(l)), "free", l);
+  assert.ok(ok("27/03/1990", box("تاريخ الميلاد"), "https://www.mohre.gov.ae"));
+  assert.ok(ok("27", box("اليوم")) && ok("3", box("الشهر")) && ok("1990", box("السنة")));
+  assert.ok(ok("27/03/1990", box("تاريخ الميلاد", { hint: "يوم/شهر/سنة" })));
+  assert.equal(ok("03/27/1990", box("تاريخ الميلاد", { hint: "يوم/شهر/سنة" })), false);
+  // the weekday and the date (SFDA's visit request): the whole date, never the day's number alone
+  for (const l of ["اليوم/التاريخ", "Day/Date"]) {
+    assert.equal(datePart(box(l)), null, l);
+    assert.equal(ok("27", box(l), "https://www.mohre.gov.ae"), false, l);
+    assert.ok(ok("27/03/1990", box(l), "https://www.mohre.gov.ae"), l);
+  }
+  // Hebrew
+  assert.equal(dateFormat(box("תאריך לידה")), "free");
+  assert.ok(ok("27/03/1990", box("תאריך לידה")) && ok("1990", box("שנת לידה")) && ok("27", box("יום")) && ok("3", box("חודש")));
+  // a Hijri or Hebrew-calendar box never takes the Gregorian date, nor does a Saudi box that doesn't say which
+  assert.equal(ok("27/03/1990", box("تاريخ الميلاد (هجري)")), false);
+  assert.equal(ok("1990", box("السنة الهجرية")), false);
+  assert.equal(ok("27/03/1990", box("תאריך עברי")), false);
+  assert.equal(ok("27/03/1990", box("تاريخ الميلاد"), "https://www.absher.sa"), false);
+  assert.ok(ok("27/03/1990", box("تاريخ الميلاد (ميلادي)"), "https://www.absher.sa"));
+  assert.ok(ok("1990-03-27", box("تاريخ الميلاد", { type: "date" }), "https://www.absher.sa"), "a date picker is ISO");
+  // Persian on an Iranian form: the Solar Hijri date, within the years checked against the equinox
+  assert.equal(dateFormat(box("تاریخ تولد")), "free");
+  assert.ok(ok("1405/10/10", box("تاریخ ثبت"), "https://www.irsherkat.ssaa.ir", FY));
+  assert.ok(ok("10", box("روز"), "https://www.irsherkat.ssaa.ir", FY) && ok("1405", box("سال"), "https://www.irsherkat.ssaa.ir", FY));
+  assert.equal(ok("31/12/2026", box("تاریخ ثبت"), "https://www.irsherkat.ssaa.ir", FY), false);
+  assert.equal(ok("31", box("روز"), "https://www.irsherkat.ssaa.ir", FY), false);
+  assert.equal(ok("1369/01/07", box("تاریخ تولد"), "https://www.irsherkat.ssaa.ir"), false, "1990 is outside the years checked");
+  assert.ok(ok("2026/12/31", box("تاریخ (میلادی)"), "https://www.irsherkat.ssaa.ir", FY));
+  // the same script on a form whose site says nothing: no calendar is guessed
+  assert.equal(ok("31/12/2026", box("تاریخ ثبت"), undefined, FY), false);
+});
+
 test("phone boxes by their own words: a hint that says include the area code is a whole number", () => {
   const ie = { fields: [{ label: { en: "Office phone", zh: "" }, value: "+353 1 234 5678" }] };
   assert.ok(fieldFor("+35312345678", ie, box("8. Phone No. *", { hint: "(Incl. Local Area Code)" })));

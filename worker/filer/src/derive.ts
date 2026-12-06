@@ -69,15 +69,36 @@ function eraYear(t: Ymd, text: string): number | null {
 
 // The words for a date's parts, in the languages agency forms use. Tokens are whole words of the field's label, name,
 // id and hint, lower-cased, so "Days open per week" or "Preferred inspection day" never reads as a date's day.
-const DAY = new Set(["day", "dd", "jour", "jj", "dia", "día", "tag", "tt", "giorno", "gg", "dag", "dzień", "dzien", "den", "день", "дд", "日", "일", "gün", "nap", "hari", "ngày", "päivä", "pp"]);
-const MONTH = new Set(["month", "mm", "mois", "mes", "mês", "monat", "mese", "maand", "månad", "miesiąc", "miesiac", "měsíc", "месяц", "мм", "月", "월", "ay", "hó", "bulan", "tháng", "kuukausi", "kk"]);
-const YEAR = new Set(["year", "yyyy", "yy", "année", "annee", "ano", "año", "jahr", "jjjj", "anno", "jaar", "år", "rok", "rrrr", "год", "гггг", "年", "년", "yıl", "év", "tahun", "năm", "vuosi", "vvvv", "aaaa", "åååå"]);
+const DAY = new Set(["day", "dd", "jour", "jj", "dia", "día", "tag", "tt", "giorno", "gg", "dag", "dzień", "dzien", "den", "день", "дд", "日", "일", "gün", "nap", "hari", "ngày", "päivä", "pp", "يوم", "اليوم", "יום", "روز"]);
+const MONTH = new Set(["month", "mm", "mois", "mes", "mês", "monat", "mese", "maand", "månad", "miesiąc", "miesiac", "měsíc", "месяц", "мм", "月", "월", "ay", "hó", "bulan", "tháng", "kuukausi", "kk", "شهر", "الشهر", "חודש", "ماه"]);
+const YEAR = new Set(["year", "yyyy", "yy", "année", "annee", "ano", "año", "jahr", "jjjj", "anno", "jaar", "år", "rok", "rrrr", "год", "гггг", "年", "년", "yıl", "év", "tahun", "năm", "vuosi", "vvvv", "aaaa", "åååå", "سنة", "السنة", "سنه", "שנה", "שנת", "سال"]);
 /** Words that only name a date's day when they stand in a date's order ("Число, месяц, год"): "число" alone is "number". */
 const ORDER_DAY = new Set(["число"]);
 /** A field about a date: its words say so. */
-const DATE_WORD = /date|datum|fecha|\bdata\b|dob|birth|born|naissance|nacimiento|nascimento|nascita|geburt|urodzenia|рожд|дата|日期|年月日|生年月日|생년월일|날짜|tarih|tanggal|ngày|päivämäärä|syntym|fr\.o\.m|från|t\.o\.m|desde|since|commenc|started|effective|n[ée]\(?e?\)?\s+le\b|geboren|nacid[oa]|nat[oa] il|born on/i;
+const DATE_WORD = /date|datum|fecha|\bdata\b|dob|birth|born|naissance|nacimiento|nascimento|nascita|geburt|urodzenia|рожд|дата|日期|年月日|生年月日|생년월일|날짜|tarih|tanggal|ngày|päivämäärä|syntym|fr\.o\.m|från|t\.o\.m|desde|since|commenc|started|effective|n[ée]\(?e?\)?\s+le\b|geboren|nacid[oa]|nat[oa] il|born on|تاريخ|تاریخ|ميلاد|تولد|תאריך|לידה/i;
+
+// Words that name a period, not a date's part: "Fiscal year end date" is a whole date, as are "Fecha de inicio del año
+// fiscal", "Day care license start date" and "Tag expiration date". The part word goes; the rest of the label stays.
+const YEAR_BEFORE = new Set(["fiscal", "financial", "tax", "taxable", "accounting", "calendar", "school", "academic", "reporting", "income", "budget", "assessment", "plan", "policy", "license", "licence", "mali", "üzleti", "финансовый", "отчетный", "отчётный", "налоговый", "учебный", "календарный"]);
+const YEAR_AFTER = new Set(["fiscal", "fiscale", "contable", "contábil", "contabil", "escolar", "lectivo", "letivo", "scolaire", "civil", "civile", "gravable", "tributario", "tributário", "finanziario", "podatkowy", "obrotowy", "szkolny", "kalendarzowy", "pajak", "buku", "anggaran", "ajaran", "tài", "học", "المالية", "مالية", "مالی", "مالي", "המס", "מס", "כספים", "הכספים", "לימודים"]);
+const END = new Set(["end", "ending", "ended"]);
+const DAY_AFTER = new Set(["care", "camp", "spa", "center", "centre", "nursery", "school", "program", "programme", "trip", "labor", "labour", "shelter", "habilitation", "use", "treatment", "הולדת", "تولد"]);
+const TAG_AFTER = new Set(["expiration", "expiry", "expires", "expire", "exp", "expiring", "number", "no", "num", "nbr", "renewal", "registration", "plate", "id", "type", "sticker", "issue", "issued", "color", "colour", "decal", "capacity"]);
+const TAG_BEFORE = new Set(["license", "licence", "vehicle", "plate", "dog", "cat", "pet", "rabies", "name", "price", "asset", "registration", "temporary", "temp", "ear", "livestock", "animal", "boat", "trailer"]);
+function periodless(ws: string[]): string[] {
+  return ws.filter((w, i) => {
+    const prev = ws[i - 1], next = ws[i + 1];
+    if (YEAR.has(w) && (YEAR_BEFORE.has(prev) || YEAR_AFTER.has(next) || END.has(next) || (prev === "of" && END.has(ws[i - 2])))) return false;
+    if (MONTH.has(w) && END.has(next)) return false;
+    if (DAY.has(w) && w !== "tag" && DAY_AFTER.has(next)) return false;
+    if (w === "tag" && (TAG_AFTER.has(next) || TAG_BEFORE.has(prev))) return false;
+    return true;
+  });
+}
 
 const words = (s: string) => s.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+/** A field's words with any period's part word taken out ("fiscal year", "year end", "day care", "tag number"). */
+const dateWords = (s: string) => periodless(words(s));
 const said = (c: FieldText) => [c.label, c.name, c.id, c.hint].filter(Boolean).join(" ");
 /** The label without what's in brackets: "Day (1 or 2 digits)" is "Day". */
 const bare = (label: string) => label.replace(/\([^)]*\)/g, " ").replace(/[:：*]/g, " ").trim();
@@ -90,13 +111,16 @@ const kindOf = (w: string): DatePart | null => (DAY.has(w) ? "day" : MONTH.has(w
 export function datePart(c: FieldText): DatePart | null {
   if (c.type === "date") return null;
   // its own words first; the hint only for a box whose own words name no part ("Enter 1 or 2 digits for the day")
-  const own0 = words([c.label, c.name, c.id].filter(Boolean).join(" "));
-  const all = own0.some(kindOf) ? own0 : words(said(c));
+  const own0 = dateWords([c.label, c.name, c.id].filter(Boolean).join(" "));
+  const all = own0.some(kindOf) ? own0 : dateWords(said(c));
   const kinds = new Set(all.map(kindOf).filter((k): k is DatePart => !!k));
   if (kinds.size !== 1) return null;
   const [k] = kinds;
-  const own = words(bare(c.label)).filter((w) => !ERAS.some((e) => e.name === w));
+  const own = dateWords(bare(c.label)).filter((w) => !ERAS.some((e) => e.name === w));
   const initial = { day: "d", month: "m", year: "y" }[k];
+  // "Day/Date", "اليوم/التاريخ" (SFDA's visit form): the weekday and the date, never the day's number alone
+  const ts = c.label.toLowerCase().match(/[\p{L}\p{N}]+|\//gu) ?? [];
+  if (ts.some((w, i) => ts[i + 1] === "/" && ((kindOf(w) && DATE_WORD.test(ts[i + 2] ?? "")) || (DATE_WORD.test(w) && kindOf(ts[i + 2] ?? ""))))) return null;
   const justThePart = own.length > 0 && own.length <= 2 && own.every((w) => kindOf(w) === k || /^\d+$/.test(w) || w === initial);
   const ofADate = DATE_WORD.test(said(c)) && all.some((w) => kindOf(w) === k);
   return justThePart || ofADate ? k : null;
@@ -134,6 +158,13 @@ function letterFormat(text0: string): DateFormat | null {
       return { order: gs.map((g) => g![1]), sep: "", pad: true, year: gs.find((g) => g![1] === "year")![2] ? 4 : 2 };
     }
   }
+  // two groups, for a box that takes a month with its day or its year ("Fiscal year end (MM/DD)", "Expiry (MM/YY)")
+  for (const m of text.matchAll(/(?<![\p{L}/.\-])([\p{L}]{1,4})([/.\-])([\p{L}]{1,4})(?![\p{L}]|[/.\-]\p{L})/gu)) {
+    const gs = [m[1], m[3]].map(groupOf);
+    if (gs.some((g) => !g) || gs[0]![1] === gs[1]![1] || !gs.some((g) => g![1] === "month")) continue;
+    const y = gs.find((g) => g![1] === "year");
+    return { order: gs.map((g) => g![1]), sep: m[2], pad: gs.filter((g) => g![1] !== "year").every((g) => g![2]), year: !y || y[2] ? 4 : 2 };
+  }
   return null;
 }
 
@@ -157,13 +188,20 @@ function exampleFormat(text: string): DateFormat | null {
 }
 
 /** A format given in words, in order: "(dzień – miesiąc – rok)", "(Число, месяц, год)", "日 DD 月 MM 年 YYYY". */
+const JOIN = new Set(["and", "y", "e", "et", "und", "en", "i", "och", "og", "и", "ve", "és", "dan", "và", "ja", "&", "/"]);
 function wordFormat(text: string): DateFormat | null {
   const order: DatePart[] = [];
-  for (const w of words(text)) {
+  const ws = dateWords(text);
+  for (const w of ws) {
     const k = kindOf(w) ?? (ORDER_DAY.has(w) ? "day" : null);
     if (k && !order.includes(k)) order.push(k);
   }
-  return order.length === 3 ? { order, sep: null, pad: false, year: 4 } : null;
+  if (order.length === 3) return { order, sep: null, pad: false, year: 4 };
+  // two parts only where they're joined as one ("Month and day of fiscal year end", "mes y día"), one of them the month
+  if (order.length !== 2 || !order.includes("month")) return null;
+  const ts = periodless(text.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().match(/[\p{L}\p{N}]+|[/&]/gu) ?? []);
+  const at = ts.findIndex((w, i) => kindOf(w) && JOIN.has(ts[i + 1]) && kindOf(ts[i + 2]) && kindOf(ts[i + 2]) !== kindOf(w));
+  return at < 0 ? null : { order: [kindOf(ts[at])!, kindOf(ts[at + 2])!], sep: null, pad: false, year: 4 };
 }
 
 export function dateFormat(c: FieldText): DateFormat | null {
@@ -207,6 +245,48 @@ export function dateRenderings(t: Ymd, f: DateFormat, text = ""): string[] {
   if (f.month && f.order[0] === "month") out.push(`${part("month", true)} ${num("day", f.pad, 4)}, ${num("year", true, f.year)}`);
   if (/[年月日]/.test(text) && f.order.join() === "year,month,day") out.push(`${t.y}年${t.m}月${t.d}日`);
   return [...new Set(out)];
+}
+
+// The calendar a date box writes. An approved date is Gregorian; a box that names another calendar (a Hijri date, a
+// Hebrew date) takes none of its renderings, and neither does a box whose script and site leave the calendar open: a
+// Saudi form's Arabic box that doesn't say ميلادي (Gregorian), or a Persian-script box on a site that isn't Iran's
+// (Urdu writes Gregorian dates in the same letters; Afghanistan's offices have used both Hijri calendars).
+const GREGORIAN = /gregorian|ميلادي|ميلادى|میلادی|לועזי|גרגוריאני/i;
+const SOLAR = /شمسی|شمسي|خورشیدی|خورشيدي|ه\.\s?ش|jalali|shamsi|solar hijri|persian calendar/i;
+const OTHER_CALENDAR = /هجري|هجرى|هجری|هـ|hijri|hijrah|islamic|umm al.?qura|أم القرى|ام القرى|قمري|قمری|עברי(?!ת)|hebrew (?:calendar|date)|lunar/i;
+const PERSIAN_LETTERS = /[\u067E\u0686\u0698\u06AF\u06A9\u06CC]/;
+const ARABIC_LETTERS = /[\u0600-\u06FF]/;
+/** Persian's words for a date's parts, written in letters Arabic shares. */
+const PERSIAN_PARTS = /(?<![\p{L}])(?:روز|ماه|سال)(?![\p{L}])/u;
+/** An approved date that comes round each year: a fiscal year's end or start, an accounting reference date. */
+const YEARLY = /year[- ]?end|fiscal|financial year|accounting (?:reference|year|period)|tax year|reference date|ejercicio|cierre|exercice|cl[ôo]ture|gesch[äa]ftsjahr|wirtschaftsjahr|esercizio|boekjaar|r[äa]kenskaps[åa]r|regnskabs[åa]r|regnskaps[åa]r|tilikau|exerc[íi]cio|rok obrotowy|rok podatkowy|年度|決算|会计年度|會計年度|회계연도|السنة المالية|سال مالی|שנת כספים|anniversary/i;
+type Calendar = "gregorian" | "persian";
+function calendarOf(c: FieldText, site?: string): Calendar | null {
+  const text = said(c);
+  if (GREGORIAN.test(text)) return "gregorian";
+  if (SOLAR.test(text)) return "persian";
+  if (OTHER_CALENDAR.test(text)) return null;
+  if (!ARABIC_LETTERS.test(text)) return "gregorian";
+  const country = siteCountry(site);
+  if (country === "IR") return "persian";
+  if (country === "SA" || country === "AF") return null;
+  return PERSIAN_LETTERS.test(text) || PERSIAN_PARTS.test(text) ? (country ? "gregorian" : null) : "gregorian";
+}
+// Iran's Solar Hijri date, from the runtime's Persian calendar, for the years whose new year (1 Farvardin) was checked
+// against the March equinox at Tehran's noon: 1395 to 1409 (20 March 2016 to 20 March 2031). Outside them, none.
+const SOLAR_YEARS: [number, number] = [1395, 1409];
+function solarHijri(t: Ymd): Ymd | null {
+  let parts: Intl.DateTimeFormatPart[];
+  try { parts = new Intl.DateTimeFormat("en-u-ca-persian-nu-latn", { year: "numeric", month: "numeric", day: "numeric", timeZone: "UTC" }).formatToParts(new Date(Date.UTC(t.y, t.m - 1, t.d))); } catch { return null; }
+  const get = (k: string) => Number(parts.find((p) => p.type === k)?.value);
+  const y = get("year"), m = get("month"), d = get("day");
+  if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d) || y < SOLAR_YEARS[0] || y > SOLAR_YEARS[1]) return null;
+  return { y, m, d };
+}
+/** A Solar Hijri date as an Iranian form writes it: year first, by number, never with a Gregorian month's name. */
+function solarRenderings(t: Ymd, f: DateFormat): string[] {
+  if (f === "free") return [`${t.y}/${pad(t.m)}/${pad(t.d)}`, `${t.y}/${t.m}/${t.d}`];
+  return typeof f === "object" && !f.month && !f.era ? dateRenderings(t, f) : [];
 }
 
 /** The ways one part of this date may be typed or chosen. A month also by its name, in the languages agency lists use. */
@@ -1753,12 +1833,19 @@ const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day:
 /** The ways an approved value may be written into this field, with the part each one covers (`parts`, where they differ
  *  from `part`: a given-names box may take "Robert" or "Robert J."). */
 function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText, page: FieldText[], site?: string): { part: Part; values: string[]; parts?: Part[] } | null {
-  const t = dateOf(f.value);
-  if (t) {
+  const t0 = dateOf(f.value);
+  if (t0) {
+    // a date picker's value is ISO whatever its label says; any other box, in the calendar it writes
+    const cal = c.type === "date" ? "gregorian" : calendarOf(c, site);
+    const t = cal === "persian" ? solarHijri(t0) : cal ? t0 : null;
+    if (!t) return null;
     const dp = c.tag === "select" ? datePart({ ...c, type: "text" }) : datePart(c);
-    if (dp) return { part: dp, values: partRenderings(t, dp, c) };
+    if (dp) return { part: dp, values: cal === "persian" ? partRenderings(t, dp, c).filter((v) => /^\d+$/.test(v)) : partRenderings(t, dp, c) };
     const fmt = c.tag === "select" ? null : dateFormat(c);
-    return fmt ? { part: "date", values: dateRenderings(t, fmt, [c.label, c.hint].join(" ")) } : null;
+    // a month and day without a year is a date that comes round each year, so only a date approved as one goes in
+    // (Modelo 036's "Fecha de cierre del próximo ejercicio económico (dd/mm)" never takes a birthday)
+    if (fmt && typeof fmt === "object" && !fmt.order.includes("year") && f.label.en !== "" && !YEARLY.test(f.label.en)) return null;
+    return fmt ? { part: "date", values: cal === "persian" ? solarRenderings(t, fmt) : dateRenderings(t, fmt, [c.label, c.hint].join(" ")) } : null;
   }
   // a phone number only from a field the customer approved as a phone number
   const n = f.label.en === "" || PHONE_FIELD.test(f.label.en) ? telOf(f.value) : null;
