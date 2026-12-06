@@ -3452,3 +3452,48 @@ refused the whole box for the wrong reason and hid the right one.
   label names that place too.
 - A rule that lets the guard read more options is scored on every held-out set, not only the one that asked for it: a
   box refused for one reason may have had another.
+
+## 2026-12-06: dictation took the half-heard guess for the last words, and lost what came after Chrome stopped
+
+**What happened.** The founder asked for voice "100x more accurate". Done put in the box what the browser showed live,
+and the last phrase was still its first guess, so the last words were the least accurate. Chrome ends a continuous
+session on its own after a pause or a network blip; nothing started it again, so whatever was said after that was lost
+without a sign. Errors (no microphone, a language not offered) were ignored.
+
+**Why.** The hook read the top guess of every result, settled or not, kept no other guesses, and set `onend` and
+`onerror` to nothing.
+
+**Rules.**
+- Done waits for the recognizer to end, so the last phrase settles (1.5 seconds at most); a session the browser ends is
+  started again and keeps what it heard (six times a take at most); three guesses a phrase go to the editor with the
+  words; an error that won't pass says which (src/hooks.ts `useSpeechToText`).
+- `npm run test:crash` drives a stand-in recognizer through the app: a session ended by the browser, the last phrase
+  settling on Done, three guesses asked for.
+
+## 2026-12-06: Auto listened in the page's language, so Chinese spoken on an English page came out as English
+
+**What happened.** Auto, the default, is heard by the browser when the server has no ear, and the browser hears one
+language at a time: Auto took the page's. Someone who speaks Chinese on an English page got English words for it.
+
+**Why.** The page's language stood in for the language spoken, and nothing else was read.
+
+**Rules.**
+- Auto, heard by the browser, listens in the language the person writes to Odelia in, from their last messages, and in
+  Cantonese when they write it (src/speech.ts `autoLang`); the page's language only when they've written too little.
+- `npm run test:speech` section 4; `npm run test:crash` (Mandarin after a message in Chinese, on an English page).
+
+## 2026-12-06: the server's one ear was Whisper, the weakest at Cantonese, and none was switched on
+
+**What happened.** Production had no ear (`voice_config` answered `stt: none`). The one it would have used, Whisper
+large v3, misses 39.8% of the characters of real Cantonese speech (GigaSpeechBench, 2026), the worst of the ears
+measured there, and English and Mandarin went to the browser even when a server ear hears them better.
+
+**Why.** One ear for every language, picked for its price, and nothing measured how well any ear heard each language.
+
+**Rules.**
+- Each language goes to the ear that hears it best of those the server has (`earsFor`, _shared/dictation.ts): Azure's
+  zh-HK first for Cantonese, OpenAI's gpt-transcribe for English, Mandarin and mixed speech, Wispr Flow first where it
+  hears the language, Whisper only for mixed speech or a browser that can't hear. An ear that fails hands the clip on.
+- How well each ear hears is measured on real speech, by language, every week (`.github/workflows/dictation-eval.yml`,
+  scripts/eval/dictation-ears.ts on FLEURS), beside what the editor recovers (scripts/eval/dictation-edit.ts).
+- The day's voice budget counts seconds of audio; past it the browser hears, for nothing, and the app says so.

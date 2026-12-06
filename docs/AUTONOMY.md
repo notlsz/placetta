@@ -77,6 +77,11 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-06, evening: by hand (the founder: voice "100x more accurate ... like Wispr Flow"). Each language is heard by
+  the server's best ear for it (gpt-transcribe, Azure's Cantonese, Wispr Flow's API), measured weekly on real speech;
+  the browser's take is kept whole (restarted when Chrome stops, the last phrase settled on Done, three guesses a phrase
+  for the editor); Auto listens in the language the person writes in. No ear hears every word; the numbers are in the
+  Dictation eval's runs.
 - 2026-12-06 21:00 UTC, autonomy builder: hire dates from QuickBooks (item 1, done for QuickBooks; Gusto, ADP and Xero
   Payroll aren't connected in Placetta, so they're a new item). QuickBooks Online's Employee was read today on Intuit's
   own page: HiredDate, Date, "Hire date of the employee."; ReleasedDate, "Release date of the employee."; the query

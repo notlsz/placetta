@@ -74,21 +74,23 @@ the month's AI. Real numbers: `select public.status_check_costs(30)` (staff) rep
 check and per store-month from `filing_checks`. A model check's own cost is on its run in `agent_runs.cost_usd`
 (`filing_checks.run_id`).
 
-## Talking and voice notes (added 2026-10-23)
+## Talking and voice notes (added 2026-10-23, the ears 2026-12-06)
 
-Talking into the message box uses the browser's own speech recognition first (Chrome, Edge, Safari; English and
-Mandarin): free. Where a browser has none, the clip is recorded as a voice note and transcribed on the server by Whisper
-large v3 turbo on Groq at $0.04 an hour of audio, billed at least 10 seconds a clip (`src/speech.ts`, `supabase/functions/tts`).
+Talking into the message box is heard by the server's most accurate ear for the language when the server has one
+(`supabase/functions/_shared/dictation.ts` earsFor: OpenAI's gpt-transcribe for English, Mandarin and mixed speech at
+$0.0045 a minute, Azure's Speech for Cantonese, Wispr Flow's API when Placetta has access), and by the browser's own
+speech recognition (Chrome, Edge, Safari) for free where it hasn't. The prices below are gpt-transcribe's, the ear the
+server picks first for most speech (`src/speech.ts`).
 
-| Use, all on the paid path | A store a month |
+| Use, all on the server's ear | A store a month |
 |---|---|
-| A minute of audio | $0.00067 |
-| Heavy: 10 voice notes of 30 seconds every day | $0.10 |
-| Absurd: two hours of talking every day | $2.40 |
+| A minute of audio | $0.0045 |
+| Heavy: 10 voice notes of 30 seconds every day | $0.68 |
+| At the daily cap every day (1,000 seconds a workspace) | $2.25 |
 
-Heavy use is a fifth of one percent of the $50 ceiling, under the founder's $1 a store a month line for voice, so voice
-notes stay. Clips share the read-aloud daily budget (a clip counts as 250 characters of `tts_chars`), which caps one
-workspace at about 80 clips a day. `npm run test:speech` checks these numbers.
+Heavy use stays under the founder's $1 a store a month line for voice. Clips share the read-aloud daily budget (20,000
+of `tts_chars` a workspace; a clip counts 20 a second of audio), which caps the server's ear at about 16 minutes a
+workspace a day; past it the browser hears, for nothing. `npm run test:speech` checks these numbers.
 
 ## Live voice: calls, agency calls, interpreting (added 2026-10-23)
 

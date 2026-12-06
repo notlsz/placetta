@@ -191,6 +191,69 @@ async function documents(browser, viewport) {
   return problems;
 }
 
+/** Dictation keeps the whole take (docs/LESSONS.md, 2026-12-06): with a stand-in for the browser's recognizer, driven by
+ *  hand, a session the browser ends on its own is started again and keeps what it heard; Done waits for the last phrase
+ *  to settle and the box gets the settled words, not the half-heard ones; three guesses a phrase are asked for; and
+ *  Auto listens in the language the person writes in (Mandarin after a message in Chinese, on an English page). */
+async function dictation(viewport) {
+  const problems = [];
+  const mic = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
+  const ctx = await mic.newContext({ viewport, locale: "en-US", permissions: ["microphone"] });
+  await ctx.addInitScript(() => {
+    const recs = [];
+    window.__recs = recs;
+    window.webkitSpeechRecognition = class {
+      constructor() { this.lang = ""; this.maxAlternatives = 1; this.onresult = this.onend = this.onerror = null; recs.push(this); }
+      start() { this.started = true; }
+      stop() { setTimeout(() => { this.onStop?.(); this.onend?.(); }, 250); }
+      abort() { this.onend?.(); }
+      emit(list) { this.onresult?.({ results: list.map(r => Object.assign(r.alts.map(t => ({ transcript: t })), { isFinal: r.isFinal })) }); }
+    };
+    window.SpeechRecognition = undefined;
+  });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  await page.goto(BASE);
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.waitForTimeout(1200);
+  const box = page.getByPlaceholder(/Ask Odelia/).first();
+  await box.waitFor({ state: "visible", timeout: 10000 });
+  const last = (f) => page.evaluate(f);
+  // one take in English: a phrase settles, the browser stops on its own, the take goes on, Done waits for the last words
+  await box.click(); await page.keyboard.press("Control+Shift+Space");
+  // waits on what happened, not on a clock: CI runs this beside other suites
+  const opened = await page.waitForFunction(() => window.__recs.length > 0 && !!document.querySelector(".voice"), null, { timeout: 15000 }).then(() => true, () => false);
+  if (!opened) { problems.push("the listening screen didn't open"); await mic.close(); return problems; }
+  const first = await last(() => ({ n: window.__recs.length, lang: window.__recs.at(-1)?.lang, alts: window.__recs.at(-1)?.maxAlternatives }));
+  if (first.alts !== 3) problems.push(`the recognizer is asked for ${first.alts} guesses a phrase, not 3`);
+  if (first.lang !== "en-US") problems.push(`Auto on an English page with nothing written listens in ${first.lang}, not en-US`);
+  await last(() => window.__recs.at(-1).emit([{ isFinal: true, alts: ["file my sellers permit", "file my seller's permit"] }]));
+  await last(() => window.__recs.at(-1).onend());
+  await page.waitForFunction(n => window.__recs.length > n, first.n, { timeout: 5000 }).catch(() => undefined);
+  const again = await last(() => ({ n: window.__recs.length, started: !!window.__recs.at(-1)?.started }));
+  if (again.n !== first.n + 1 || !again.started) problems.push("a session the browser ended on its own wasn't started again");
+  await last(() => { const r = window.__recs.at(-1); r.emit([{ isFinal: false, alts: ["at the flushing stor"] }]); r.onStop = () => r.emit([{ isFinal: true, alts: ["at the flushing store"] }]); });
+  await page.waitForTimeout(200);
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => !document.querySelector(".voice"), null, { timeout: 8000 }).catch(() => undefined);
+  await page.waitForFunction(() => [...document.querySelectorAll("textarea")].some(t => t.value.trim()), null, { timeout: 5000 }).catch(() => undefined);
+  const said = await box.inputValue();
+  if (!/^File my sellers permit at the flushing store$/i.test(said.trim())) problems.push(`the box got "${said}", not the whole take with its last phrase settled`);
+  // Auto after a message in Chinese: Mandarin, though the page is in English
+  await box.fill("帮我查一下卫生许可什么时候到期"); await box.press("Enter");
+  // the microphone waits while she answers: try until a new take starts
+  const before = await last(() => window.__recs.length);
+  for (let i = 0; i < 20 && (await last(() => window.__recs.length)) === before; i++) {
+    await page.waitForTimeout(1000);
+    await box.click().catch(() => {}); await page.keyboard.press("Control+Shift+Space"); await page.waitForTimeout(600);
+  }
+  const zh = (await last(() => window.__recs.length)) === before ? "no new take" : await last(() => window.__recs.at(-1)?.lang);
+  if (zh !== "zh-CN") problems.push(`Auto after a message in Chinese listens in ${zh}, not zh-CN`);
+  await page.keyboard.press("Escape");
+  await mic.close();
+  return problems;
+}
+
 /** The license report (src/LicenseReport.tsx): nothing on it is ruled or boxed, nothing runs off the screen, its one
  *  bar adds up, and on every license the badge and the line with it sit where the design puts them, in English,
  *  Chinese and both (docs/LESSONS.md, 2026-12-03: "no horizontal line", "only bare minimum"). */
@@ -345,6 +408,11 @@ for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], 
   const problems = await documents(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Documents takes any file and renames it, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
+  const problems = await dictation(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Dictation keeps the whole take and listens in the language written, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 await browser.close();
 console.log(failed ? `\ntest:crash FAILED (${failed})` : "\ntest:crash: no error and no blank page");

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getAudioContext } from "voice-glow";
+import { joinHeard, readResults, type Heard } from "./speech";
 
 /**
  * A stand-in voice for when there's no microphone (an embedded preview, a denied prompt):
@@ -21,24 +22,87 @@ export function useSimulatedVoice() {
   return { on, level, start, stop };
 }
 
-/** Browser speech-to-text where it exists (Chrome, Edge, Safari). Returns null when unsupported. */
-type SR = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; abort(): void;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
-export function useSpeechToText(onText: (text: string) => void) {
+/** Browser speech-to-text where it exists (Chrome, Edge, Safari). */
+type SRAlt = { transcript: string };
+type SRRes = ArrayLike<SRAlt> & { isFinal: boolean };
+type SR = { lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; start(): void; stop(): void; abort(): void;
+  onresult: ((e: { results: ArrayLike<SRRes> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error?: string }) => void) | null };
+/** Errors that won't pass by starting again: no microphone, not allowed, the language not offered. */
+const FATAL = new Set(["not-allowed", "service-not-allowed", "audio-capture", "language-not-supported", "bad-grammar", "phrases-not-supported"]);
+
+/**
+ * The browser's own ear, kept whole (Dec 6, the founder: voice "100x more accurate"):
+ *   every phrase it settles is kept, with its other guesses (three alternatives a phrase) for the editor to choose from;
+ *   when the browser stops on its own mid-dictation (Chrome ends a session after a pause or a network blip) it starts
+ *     again in the same language and keeps what it had, up to six times a take;
+ *   Done waits for the last phrase to settle (stop() answers once the recognizer has ended, 1.5 seconds at most),
+ *     instead of taking the half-heard guess shown live, which is where the last words went wrong;
+ *   Cantonese that Chrome won't take as yue-Hant-HK is heard as zh-HK; an error that won't pass ends the take and says
+ *     which (onError).
+ */
+export function useSpeechToText(onText: (text: string) => void, onError?: (code: string) => void) {
   const rec = useRef<SR | null>(null);
+  type Take = { lang: string; before: string; final: string; interim: string; alts: string[]; restarts: number; stopping: boolean; fatal: boolean; done: ((h: Heard) => void) | null };
+  const take = useRef<Take | null>(null);
   const Ctor = typeof window !== "undefined" ? ((window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR }).SpeechRecognition
     ?? (window as unknown as { webkitSpeechRecognition?: new () => SR }).webkitSpeechRecognition) : undefined;
+  const heardOf = (t: Take): Heard => ({ text: joinHeard(t.before, t.final + t.interim), alts: t.alts.slice(0, 8) });
+  // the next session of a take, started from the last one's end
+  const reopen = useRef<(t: Take) => boolean>(() => false);
+  const open = useCallback((t: Take) => {
+    if (!Ctor) return false;
+    const r = new Ctor(); r.lang = t.lang; r.interimResults = true; r.continuous = true; r.maxAlternatives = 3;
+    r.onresult = e => {
+      if (take.current !== t) return;
+      const got = readResults(Array.from(e.results, res => ({ isFinal: res.isFinal, alts: Array.from(res, a => a.transcript) })));
+      t.final = got.final; t.interim = got.interim;
+      for (const a of got.alts) if (!t.alts.includes(a)) t.alts.push(a);
+      onText(heardOf(t).text);
+    };
+    r.onerror = e => {
+      if (take.current !== t) return;
+      const code = e?.error ?? "";
+      if (code === "language-not-supported" && t.lang === "yue-Hant-HK") { t.lang = "zh-HK"; return; }
+      if (FATAL.has(code)) { t.fatal = true; onError?.(code); }
+    };
+    r.onend = () => {
+      if (take.current !== t) return;
+      // what this session heard stays; the next session starts after it
+      t.before = joinHeard(t.before, t.final + t.interim); t.final = ""; t.interim = "";
+      if (t.stopping || t.fatal || t.restarts >= 6) {
+        const h = heardOf(t); take.current = null; rec.current = null; t.done?.(h); return;
+      }
+      t.restarts++;
+      if (!reopen.current(t)) { take.current = null; rec.current = null; }
+    };
+    try { r.start(); rec.current = r; return true; } catch { return false; }
+  }, [Ctor, onText, onError]);
+  useEffect(() => { reopen.current = open; }, [open]);
   const start = useCallback((lang: string) => {
     if (!Ctor) return false;
-    try {
-      const r = new Ctor(); r.lang = lang; r.interimResults = true; r.continuous = true;
-      r.onresult = e => { let s = ""; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; onText(s); };
-      r.onend = null; r.onerror = null; r.start(); rec.current = r; return true;
-    } catch { return false; }
-  }, [Ctor, onText]);
-  const stop = useCallback(() => { try { rec.current?.stop(); } catch { /* already stopped */ } rec.current = null; }, []);
-  useEffect(() => () => { try { rec.current?.abort(); } catch { /* noop */ } }, []);
-  return { supported: !!Ctor, start, stop };
+    try { rec.current?.abort(); } catch { /* none */ }
+    const t: Take = { lang, before: "", final: "", interim: "", alts: [], restarts: 0, stopping: false, fatal: false, done: null };
+    take.current = t;
+    if (open(t)) return true;
+    take.current = null;
+    return false;
+  }, [Ctor, open]);
+  /** Ends the take and answers with all of it once the last phrase has settled. */
+  const stop = useCallback((): Promise<Heard> => {
+    const t = take.current, r = rec.current;
+    if (!t || !r) return Promise.resolve({ text: "", alts: [] });
+    return new Promise<Heard>(resolve => {
+      let settled = false;
+      const finish = (h: Heard) => { if (settled) return; settled = true; resolve(h); };
+      t.stopping = true; t.done = finish;
+      setTimeout(() => { if (settled) return; take.current = null; try { r.abort(); } catch { /* ended */ } rec.current = null; finish(heardOf(t)); }, 1500);
+      try { r.stop(); } catch { take.current = null; rec.current = null; finish(heardOf(t)); }
+    });
+  }, []);
+  /** Drops the take: nothing more is heard or kept. */
+  const cancel = useCallback(() => { take.current = null; try { rec.current?.abort(); } catch { /* ended */ } rec.current = null; }, []);
+  useEffect(() => () => { take.current = null; try { rec.current?.abort(); } catch { /* noop */ } }, []);
+  return { supported: !!Ctor, start, stop, cancel };
 }
 
 /** True below the given width. */

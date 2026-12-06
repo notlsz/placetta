@@ -2,7 +2,7 @@
 // what counts as an edit, and Wispr's own request. The model is a stand-in: these check the plumbing and the guards,
 // not a model's judgment.
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { acceptPolish, dictLang, isWav16k, polishDictation, polishSystem, whisperLanguage, whisperPrompt, wisprBody, wordsOf } from "./dictation.ts";
+import { acceptPolish, altsOf, anyEars, azureDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, openaiFields, openaiLanguages, openaiText, polishDictation, polishSystem, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, wisprBody, wordsOf, type EarName } from "./dictation.ts";
 
 // Wispr Flow's own example (wisprflow.ai): a ramble with filler, a false start, two self-corrections and a repeat
 const RAMBLE = "Hey so um can you actually wait can you tell the team that the the launch is gonna slip I think to like not Friday the following Monday because we're still waiting on uh legal to sign off on the the new terms page and uh yeah just let them know we'll have a real timeline by by end of week sorry end of day Thursday";
@@ -73,4 +73,64 @@ Deno.test("a 16 kHz mono 16-bit WAV is recognized from its header; anything else
   assert(isWav16k(wav(16000, 1, 16)));
   assert(!isWav16k(wav(48000, 1, 16)) && !isWav16k(wav(16000, 2, 16)) && !isWav16k(wav(16000, 1, 8)));
   assert(!isWav16k(new TextEncoder().encode("OggS........................................")));
+});
+
+Deno.test("each language goes to the ear that hears it best, of those the server has (Dec 6)", () => {
+  const only = (...xs: EarName[]) => (e: EarName) => xs.includes(e);
+  assertEquals(earsFor("yue", only("openai", "azure", "whisper")), ["azure", "openai"], "Cantonese: Azure's zh-HK first, never Whisper (39.8 CER on real Cantonese)");
+  assertEquals(earsFor("yue", only("wispr")), [], "Wispr's API doesn't take Cantonese: the browser hears it");
+  assertEquals(earsFor("en", only("whisper")), [], "Whisper alone doesn't beat a browser at one language: the browser hears it live");
+  assertEquals(earsFor("auto", only("whisper")), ["whisper"], "mixed speech: even Whisper beats a browser, which hears one language at a time");
+  assertEquals(earsFor("zh", only("openai", "wispr")), ["wispr", "openai"], "Wispr Flow first where it hears the language");
+  assertEquals(anyEars("yue", only("whisper")), ["whisper"], "a browser that can't hear: any ear the server has");
+  const none = earConfig(() => false);
+  assertEquals(none, { stt: "none", ears: { auto: null, en: null, zh: null, yue: null }, any: null }, "no key: no ear anywhere");
+  const openai = earConfig(only("openai"));
+  assertEquals(openai.ears, { auto: "openai", en: "openai", zh: "openai", yue: "openai" });
+  assertEquals(earConfig(only("openai", "azure")).ears.yue, "azure");
+  assertEquals(earConfig(only("whisper")), { stt: "whisper", ears: { auto: "whisper", en: null, zh: null, yue: null }, any: "whisper" });
+});
+
+Deno.test("OpenAI's gpt-transcribe: the languages hinted, the business's words as keywords, a line of context", () => {
+  const f = openaiFields("auto", ["Moonleaf Tea", "CDTFA"]);
+  const all = (k: string) => f.filter(([n]) => n === k).map(([, v]) => v);
+  assertEquals(all("model"), ["gpt-transcribe"]);
+  assertEquals(all("languages[]"), ["en", "zh"], "mixed speech: both hinted");
+  assert(all("keywords[]").includes("Moonleaf Tea") && all("keywords[]").includes("CDTFA") && all("keywords[]").includes("Odelia"), "the business's words and Odelia's name");
+  assertEquals(all("language"), [], "never the singular language with gpt-transcribe");
+  assertEquals(openaiLanguages("yue"), ["yue"]);
+  assert(/廣東話/.test(all("prompt").join("") + openaiFields("yue", []).filter(([n]) => n === "prompt").map(([, v]) => v).join("")), "Cantonese gets its context in Cantonese");
+  assert(all("keywords[]").length <= 50);
+  assertEquals(openaiText({ text: "  File the seller's permit.  " }), "File the seller's permit.");
+  assertEquals(openaiText(null), "");
+});
+
+Deno.test("Azure fast transcription: the locales expected, the business's words as a phrase list, the text back", () => {
+  assertEquals(azureDefinition("yue", []).locales, ["zh-HK"], "Cantonese is zh-HK");
+  assertEquals(azureDefinition("auto", []).locales, ["zh-CN", "en-US", "zh-HK"], "mixed: it identifies which");
+  assertEquals((azureDefinition("en", ["Moonleaf Tea"]).phraseList as { phrases: string[] }).phrases.slice(0, 2), ["Moonleaf Tea", "Odelia"]);
+  assert(azureSttUrl("eastus").startsWith("https://eastus.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version="));
+  assert(!azureSttUrl("east us/../x").includes(" ") && !azureSttUrl("east us/../x").includes("/../"), "a region is a host name, never a path");
+  assertEquals(azureText({ combinedPhrases: [{ text: "幫我續牌照。" }, { text: "唔該。" }] }), "幫我續牌照。 唔該。");
+  assertEquals(azureText({}), "");
+});
+
+Deno.test("a clip counts its seconds against the day's voice budget: the longer of what the app says and what its size allows", () => {
+  assertEquals(clipSeconds(32000 * 10 + 44, "audio/wav", "3"), 10, "a WAV clip's size says 10 seconds, the app said 3");
+  assertEquals(clipSeconds(3000 * 20, "audio/webm", "25"), 25, "the app's 25 seconds, longer than the size says");
+  assertEquals(clipSeconds(10, "audio/webm", "x"), 1, "at least a second");
+  assertEquals(clipSeconds(4 * 1024 * 1024, "audio/webm", "9999"), 120, "two minutes at most");
+  assertEquals(Math.floor(20000 / STT_CHARS_PER_SECOND), 1000, "the day's 20,000 hold 1,000 seconds of server hearing");
+});
+
+Deno.test("the browser's other guesses reach the editor: short, different from what was heard, at most eight", async () => {
+  assertEquals(altsOf(["file my sellers permit", "file my seller's permit", "file my seller's permit", "  "], "file my sellers permit"), ["file my seller's permit"]);
+  assertEquals(altsOf("nope", "x"), []);
+  assertEquals(altsOf(Array.from({ length: 20 }, (_, i) => `guess ${i}`), "x").length, 8);
+  let seen = "";
+  await polishDictation(async (payload) => { seen = JSON.stringify(payload.messages); return { ok: true, data: { content: [{ type: "text", text: "File my seller's permit." }] } }; }, "file my sellers permit", "en", [], "", ["file my seller's permit"]);
+  assert(seen.includes("other guesses") && seen.includes("file my seller's permit"), "the guesses are in the message, marked as guesses");
+  let plain = "";
+  await polishDictation(async (payload) => { plain = JSON.stringify(payload.messages); return { ok: true, data: { content: [{ type: "text", text: "Open billing." }] } }; }, "open billing", "en", []);
+  assert(!plain.includes("other guesses"), "no guesses, no line about them");
 });
