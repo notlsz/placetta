@@ -38,3 +38,17 @@ Polished, centered, symmetrical, eyes-closed or model-pretty scenes read as AI.
 Jobs figure (2026-11-01): 20,700 = BEA's total planned employment (232,400) minus current employment of acquired
 enterprises (211,700), New Foreign Direct Investment in the United States, 2025 (released June 10, 2026). Acquisitions
 keep existing jobs, so only the remainder counts as new.
+
+## Customers hero (site/media/customers-*.jpg)
+
+Each hero slide pairs a scene (upper band) with a nature texture (lower band), 2000 x 833, soft, muted and grained.
+The Harvard slide (2026-12-06; Higgsfield needed a fresh sign-in, so not generated):
+- customers-yard.jpg: Widener Library steps, Harvard Yard. Unsplash photo dLifkLvc5t8 (unsplash.com/photos/dLifkLvc5t8),
+  Unsplash License; cropped 2000 x 833 by Unsplash's image server (focal point 0.5, 0.52; source SHA-256
+  9e51bdef024f40b2ecb296bd70f43fb78536e5e961a2716e3bb2862ef0457dc2 at full frame), then blurred (Gaussian 5 px and a
+  34 px horizontal motion pass), desaturated, contrast set to the set's range, warmed and grained, so nobody can be
+  recognized.
+- customers-leaves.jpg: autumn canopy from above. Unsplash photo BZc_O6QVi5w (unsplash.com/photos/BZc_O6QVi5w), Unsplash
+  License; same crop and grade without the motion pass.
+- The grade (scripts in the session, numbers here): saturation 0.19 and 0.27, mean luminance 0.38 and 0.34, edge
+  energy 9.4 (the set runs 7.4 to 10.2), grain 10.3 (8.9 to 15.6).
