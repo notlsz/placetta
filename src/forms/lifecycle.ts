@@ -34,6 +34,8 @@ export type Have = {
   textile?: boolean; consumer?: boolean; employees?: boolean; imports?: boolean; manufactures?: boolean; online?: boolean; premises?: boolean;
   newEntity?: boolean; foreignEntity?: boolean;
   foreignOwned?: boolean; corp?: boolean;   // a US company 25% or more owned from outside the US (Form 5472); a corporation, not an LLC
+  alcohol?: boolean;         // the plan already holds its liquor licence (its line says beer, wine, a bar...)
+  franchise?: boolean;       // a franchised location (a franchisee's own store, or a franchisor's)
 };
 export type LifeItem = {
   id: string;
@@ -76,6 +78,10 @@ const USPTO_FEES = "https://www.uspto.gov/learning-and-resources/fees-and-paymen
 const USPTO_ATTY = "https://www.uspto.gov/trademarks/basics/do-i-need-attorney";
 const CDD = "https://www.govinfo.gov/content/pkg/CFR-2025-title31-vol3/pdf/CFR-2025-title31-vol3-sec1010-230.pdf";
 const TITLE17 = "https://www.copyright.gov/title17/92chap1.html";
+// the Franchise Rule as the Government Publishing Office prints it (eCFR answers automated reads with nothing)
+const ECFR_436 = "https://www.govinfo.gov/content/pkg/CFR-2024-title16-vol1/pdf/CFR-2024-title16-vol1-part436.pdf";
+const DFPI_FIL = "https://dfpi.ca.gov/about-the-franchise-investment-law";
+const NY_GBL_683 = "https://www.nysenate.gov/legislation/laws/GBS/683";
 const ADA = "https://www.ada.gov/resources/title-iii-primer/";
 const NEW_HIRE = "https://www.acf.hhs.gov/css/employers/employer-responsibilities/new-hire-reporting";
 const CA_DE34 = "https://edd.ca.gov/en/payroll_taxes/new_hire_reporting";
@@ -216,6 +222,49 @@ export const LIFECYCLE: LifeItem[] = [
     id: "life-alarm", stage: "open", kind: "filing", level: "city", refs: ["la-alarm-permit"], segments: PREMISES,
     title: L("Alarm permit", "报警系统许可"), when: L("if you run a burglar alarm system", "如果您使用防盗报警系统"),
     why: L("The city requires a permit for each alarm system it may be called to.", "市政府要求每套报警系统取得许可。"), agency: L("City of Los Angeles Office of Finance", "洛杉矶市财政办公室"),
+  },
+  /* What a restaurant may also need, said with its condition, wherever the library holds the filing (the founder's list,
+     Dec 6: "all permits needed"): the liquor licence and what comes with it, for a plan whose line didn't say alcohol */
+  {
+    id: "life-alcohol", stage: "open", kind: "filing", level: "state", needs: ["food"], unless: ["alcohol"], segments: ["restaurant"],
+    refs: ["ca-abc", "ny-sla-rw", "tx-tabc", "nj-abc", "va-abc", "ga-alcohol", "ma-alcohol", "ut-alcohol"], refsLike: /^[a-z]{2}-(abc|tabc|sla|alcohol|liquor)(-|$)/,
+    title: L("Liquor license", "酒类执照"), when: L("if you serve beer, wine or spirits", "如果您供应啤酒、葡萄酒或烈酒"),
+    why: L("Alcohol is licensed on its own, apart from the food permits, before the first drink is sold.", "酒类须单独领取执照，与食品许可分开，须在售出第一杯酒之前取得。"),
+    agency: L("The state's alcohol control agency", "州酒类管理机构"),
+  },
+  {
+    id: "life-alcohol-cup", stage: "open", kind: "filing", level: "city", refs: ["la-alcohol-cup"], unless: ["alcohol"], segments: ["restaurant"],
+    title: L("The city's approval to sell alcohol (conditional use permit)", "售酒的市政审批（有条件使用许可）"), when: L("if you serve alcohol", "如果您供应酒类"),
+    why: L("The planning department approves alcohol sales at the address, alongside the state's license.", "规划部门审批该地址的售酒用途，与州酒类执照同步办理。"),
+    agency: L("Los Angeles Department of City Planning", "洛杉矶市规划局"),
+  },
+  {
+    id: "life-rbs", stage: "employ", kind: "filing", level: "state", refs: ["ca-abc-rbs"], needs: ["employees"], unless: ["alcohol"], segments: ["restaurant"],
+    title: L("Alcohol server training (RBS certification)", "酒类服务培训（RBS 认证）"), when: L("if your staff serve alcohol", "如果您的员工提供酒类服务"),
+    why: L("Each server and their manager is certified within 60 days of starting: training and ABC's exam.", "每位服务员及其经理在入职 60 天内完成认证：培训并通过 ABC 考试。"),
+    agency: L("California Department of Alcoholic Beverage Control", "加州酒类饮料管理局"),
+  },
+  /* a franchised location: what the franchise rules give the owner before signing (the franchisor files; the owner checks) */
+  {
+    id: "life-fdd", stage: "start", kind: "advisory", level: "federal", where: "US", needs: ["franchise"],
+    title: L("The franchisor's disclosure document, 14 days before you sign", "签约前 14 天收到特许经营披露文件"),
+    why: L("The franchisor gives you its Franchise Disclosure Document at least 14 calendar days before you sign or pay anything.", "特许方须在您签约或付任何款项至少 14 个日历日前，向您提供其特许经营披露文件（FDD）。"),
+    agency: L("Federal Trade Commission (Franchise Rule, 16 CFR 436)", "美国联邦贸易委员会（特许经营规则，16 CFR 436）"), decides: L("the franchisor, under the FTC's Franchise Rule", "特许方，依联邦贸易委员会的特许经营规则"),
+    url: ECFR_436, source: { url: ECFR_436, quote: "at least 14 calendar-days before the prospective franchisee signs a binding agreement with" },
+  },
+  {
+    id: "life-franchise-ca", stage: "start", kind: "advisory", level: "state", where: "CA", needs: ["franchise"],
+    title: L("The franchisor's California registration", "特许方在加州的注册"),
+    why: L("California generally requires the franchisor to register with the DFPI before it offers or sells franchises there; ask for it before you sign.", "加州一般要求特许方先向金融保护与创新局（DFPI）注册，才能在加州招募或出售加盟；签约前请向特许方索取注册证明。"),
+    agency: L("California Department of Financial Protection and Innovation (DFPI)", "加州金融保护与创新局（DFPI）"), decides: L("the DFPI", "加州金融保护与创新局"),
+    url: DFPI_FIL, source: { url: DFPI_FIL, quote: "generally requires franchisors to register with the Department before offering and selling franchises in California." },
+  },
+  {
+    id: "life-franchise-ny", stage: "start", kind: "advisory", level: "state", where: "NY", needs: ["franchise"],
+    title: L("The franchisor's New York registration", "特许方在纽约州的注册"),
+    why: L("New York makes it unlawful to offer or sell a franchise there unless its offering is registered with the Attorney General; ask for it before you sign.", "纽约州规定，加盟招募文件未在州总检察长处注册的，不得在该州招募或出售加盟；签约前请向特许方索取注册证明。"),
+    agency: L("New York State Attorney General", "纽约州总检察长办公室"), decides: L("the Attorney General's Investor Protection Bureau", "州总检察长办公室投资者保护局"),
+    url: NY_GBL_683, source: { url: NY_GBL_683, quote: "It shall be unlawful and prohibited for any person to offer to sell or sell in this state any franchise" },
   },
   {
     id: "music-license", stage: "open", kind: "advisory", level: "federal", where: "US", needs: ["premises"], segments: ["restaurant", "retail"],
