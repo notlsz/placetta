@@ -179,6 +179,9 @@ export function openaiFields(lang: DictLang, words: string[], model = OPENAI_STT
   return out;
 }
 export const openaiText = (j: unknown): string => String((j as { text?: unknown } | null)?.text ?? "").trim().slice(0, 4000);
+/** The same request without its hints, for a second try when the first is refused (400): a language code or a keyword
+ *  the model won't take must cost the clip nothing, so it goes again with the model, the context and the audio. */
+export const openaiPlainFields = (fields: [string, string][]): [string, string][] => fields.filter(([k]) => k !== "languages[]" && k !== "keywords[]");
 
 /* Azure AI Speech, fast transcription (learn.microsoft.com, fast transcription and LLM speech, read 2026-12-06): the
    same Speech resource that reads replies aloud (AZURE_SPEECH_KEY, AZURE_SPEECH_REGION). Multipart: the audio and a
@@ -191,6 +194,9 @@ export function azureDefinition(lang: DictLang, words: string[]): Record<string,
   const phrases = listenFor(words);
   return { locales: AZURE_LOCALES[lang], ...(phrases.length ? { phraseList: { phrases } } : {}) };
 }
+/** The same with nothing a region might not take (a phrase list): the second try when the first is refused (400).
+ *  Mixed speech has none: one locale would write the other language as nonsense, so the next ear takes the clip. */
+export const azurePlainDefinition = (lang: DictLang): Record<string, unknown> | null => (lang === "auto" ? null : { locales: AZURE_LOCALES[lang] });
 export function azureText(j: unknown): string {
   const c = (j as { combinedPhrases?: { text?: unknown }[] } | null)?.combinedPhrases;
   return (Array.isArray(c) ? c.map((p) => String(p?.text ?? "").trim()).filter(Boolean).join(" ") : "").slice(0, 4000);
