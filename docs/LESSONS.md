@@ -3359,6 +3359,51 @@ storage area: the storage words were written as `lager\w*`, and `\w` matches onl
 **Rules.**
 - In a pattern for words in any language, a word goes on with `\p{L}*`, never `\w*`.
 
+## 2026-12-06: a live-music "no" went into Hungary's box about serving alcohol
+
+**What happened.** A fourth set of value boxes, collected blind, approved a yes to alcohol and food and a no to live
+music. Hungary's "kíván-e szeszesital-kimérést folytatni?" (will you serve alcohol?) let the "NEM" in: the guard knew
+no Hungarian word for alcohol, so the box named no question, and a no was taken because some approved answer was a no.
+
+**Why.** The guard asked of each approved answer, one at a time, whether it could go in. A box whose question it can't
+read could take a yes and a no alike, so both passed.
+
+**Rules.**
+- A yes or no is written into a box only when the approved answers that could answer it agree: those whose question
+  shares the box's topic, or all of them where none does. A box that names no approved question, with a yes and a no
+  both approved, takes neither rewritten; the exact approved word is still the model's call.
+- Topic words are kept in the languages forms are written in (szeszesital, Alkohol, musique, muzyka), and live music
+  and entertainment are topics of their own.
+
+## 2026-12-06: the owner's residence went into a box that didn't say whose
+
+**What happened.** Uruguay's form 351 "País de residencia" ("filled in for every non-resident") let the owner's Spain
+in as "España". The company is the non-resident there.
+
+**Why.** Every word for residence was read as a person's. A company has a residence too, for tax.
+
+**Rules.**
+- A residence says the box is a person's only where its words say where someone lives (Wohnsitz, zamieszkania,
+  residencia habitual) or its neighbours are a person's (a date of birth, a passport, a first name). A bare
+  "country of residence" is either's, and with both approved it takes neither rewritten.
+- Whose block a box is in is read from up to three boxes either side of it: a person's where they name only a
+  person's things, a company's where they name only a company's.
+
+## 2026-12-06: a word for a thing's name marked company boxes as a person's
+
+**What happened.** Reading whose block a box is in from its neighbours, the first list of a person's words had the
+single characters 姓 and 名, Turkish "adı" and a bare French "pas". 名 is in 名称, a company's name, and "Şirket adı" is
+a company's name too, so the owner's citizenship would have gone into the company's "国籍" or "Uyruğu"; "pas" is French
+for "not". Each was caught before it shipped, by reading the list against company labels.
+
+**Why.** A word that names a person's thing in one form is part of a company's in another: a single CJK character
+sits inside longer words, and a short Latin word is often another language's common word.
+
+**Rules.**
+- A word that marks a box as a person's is a whole word of two or more characters that no company label uses (姓名,
+  氏名, Adı Soyadı's "soyadı"), never a single character or a word another language uses for something else.
+- A test holds it: a box beside "名称" or "Şirket adı" takes the company's country, never the owner's.
+
 
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 
