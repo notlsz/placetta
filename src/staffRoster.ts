@@ -33,7 +33,41 @@ import { CLOCKS, personContact } from "./staffClock";
  * kept to letters and the usual name marks.
  * ------------------------------------------------------------------ */
 
-export type RosterPerson = { id: string; name: string; email?: string; jobs?: string[] };
+export type RosterPerson = { id: string; name: string; email?: string; jobs?: string[]; hired?: string };
+
+/* ------------------------------------------------------------------ *
+ * Hire dates from QuickBooks. Square and Toast keep none, so the owner
+ * typed one per person before a clock could run. QuickBooks Online's
+ * Employee has HiredDate, "Hire date of the employee." (read 2026-12-06,
+ * developer.intuit.com, Employee; the server reads it: integrations
+ * books_staff). A date goes onto a person only when the QuickBooks
+ * employee is plainly them: the same email, or else the same full name
+ * held by one employee only. Never a date on a row that has one, never
+ * one that isn't a real day.
+ * ------------------------------------------------------------------ */
+
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** A real calendar day as YYYY-MM-DD, or nothing. */
+export function realDay(v: unknown): string | undefined {
+  const m = String(v ?? "").match(DAY);
+  if (!m) return undefined;
+  const t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return +m[1] >= 1950 && t.getUTCFullYear() === +m[1] && t.getUTCMonth() === +m[2] - 1 && t.getUTCDate() === +m[3] ? m[0] : undefined;
+}
+const key = (s: string) => s.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim();
+
+/** The point of sale's people, each with the hire date QuickBooks keeps for them when it's plainly the same person. */
+export function withHireDates(people: RosterPerson[], books: { name: string; email?: string; hired?: string }[]): RosterPerson[] {
+  const dated = books.map(b => ({ name: key(cleanName(b.name)), email: String(b.email ?? "").trim().toLowerCase(), hired: realDay(b.hired) })).filter(b => b.name || b.email);
+  const byName = (n: string) => { const hits = dated.filter(b => b.name && b.name === n); return hits.length === 1 ? hits[0] : undefined; };
+  return people.map(p => {
+    if (realDay(p.hired)) return p;
+    const email = String(p.email ?? "").trim().toLowerCase();
+    const byEmail = email ? dated.filter(b => b.email === email) : [];
+    const b = byEmail.length === 1 ? byEmail[0] : byEmail.length ? undefined : byName(key(cleanName(p.name)));
+    return b?.hired ? { ...p, hired: b.hired } : p;
+  });
+}
 
 const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
 /** Jobs that never handle food: everyone else (a cook, a barista, a cashier, no title at all) gets a food handler row. */
@@ -92,14 +126,16 @@ export function listsToStart(w: Workspace, people: RosterPerson[]): string[] {
   return out;
 }
 
-export type RosterChange = { app: string; added: string[]; reached: string[] };
+export type RosterChange = { app: string; added: string[]; reached: string[]; dated: string[]; undated: string[] };
 
-/** The workspace with one row per person who needs each staff credential, and the email the point of sale has for
- *  each row without one; with what changed, list by list. `from` names the app ("Square"). */
+/** The workspace with one row per person who needs each staff credential, the email the point of sale has for each row
+ *  without one, and the hire date (from QuickBooks, withHireDates) for each row without one; with what changed, list by
+ *  list. `from` names the app ("Square"). */
 export function withRoster(w: Workspace, people: RosterPerson[], from: string): { ws: Workspace; changes: RosterChange[] } {
   const crew = people.slice(0, 200).map(p => {
     const email = String(p.email ?? "").trim().toLowerCase();
-    return { id: String(p.id ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60), name: cleanName(p.name), jobs: p.jobs, ...(EMAIL.test(email) && email.length <= 120 ? { email } : {}) };
+    const hired = realDay(p.hired);
+    return { id: String(p.id ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60), name: cleanName(p.name), jobs: p.jobs, ...(EMAIL.test(email) && email.length <= 120 ? { email } : {}), ...(hired ? { hired } : {}) };
   }).filter(p => p.id && p.name);
   const changes: RosterChange[] = [];
   const apps = w.apps.map(a => {
@@ -108,37 +144,45 @@ export function withRoster(w: Workspace, people: RosterPerson[], from: string): 
     if (!clock || a.status === "approved" || a.preview || (a.yours && a.yours !== "certificate")) return a;
     const due = crew.filter(p => needsCredential(clock, p.jobs));
     if (!due.length) return a;
-    const added: string[] = [], reached: string[] = [], taken = new Set<string>();
+    const added: string[] = [], reached: string[] = [], dated: string[] = [], taken = new Set<string>();
+    const onClock = (c: CheckItem) => c.clock === clock || (a.official === clock && !c.dep);
     // a row a person already wrote ("C. Ortiz") is that person when only one of the crew could be them
     let checklist = a.checklist.map(c => {
-      if (c.clock !== clock && !(a.official === clock && !c.dep)) return c;
+      if (!onClock(c)) return c;
       const p = personContact(c.label.en, due);
       if (!p || taken.has(p.id)) return c;
       taken.add(p.id);
-      if (c.reach || !p.email) return c;
-      reached.push(c.label.en);
-      return { ...c, reach: { email: p.email, from } };
+      let row = c;
+      if (!c.reach && p.email) { reached.push(c.label.en); row = { ...row, reach: { email: p.email, from } }; }
+      // the hire date QuickBooks keeps, on a row that has none; one the owner typed is never replaced
+      if (!c.hired && p.hired) { dated.push(c.label.en); row = { ...row, hired: p.hired, clock: row.clock ?? clock }; }
+      return row;
     });
     for (const p of due) {
       if (taken.has(p.id)) continue;
       const id = `pos-${p.id}`;
       if (checklist.some(c => c.id === id)) continue;
-      const row: CheckItem = { id, label: same(p.name), state: "missing", clock, ...(p.email ? { reach: { email: p.email, from } } : {}) };
+      const row: CheckItem = { id, label: same(p.name), state: "missing", clock, ...(p.hired ? { hired: p.hired } : {}), ...(p.email ? { reach: { email: p.email, from } } : {}) };
       checklist = [...checklist, row];
       added.push(p.name);
+      if (p.hired) dated.push(p.name);
     }
-    if (!added.length && !reached.length) return a;
-    changes.push({ app: a.id, added, reached });
+    if (!added.length && !reached.length && !dated.length) return a;
+    const undated = checklist.filter(c => onClock(c) && c.state === "missing" && !c.hired).map(c => c.label.en);
+    changes.push({ app: a.id, added, reached, dated, undated });
     return { ...a, checklist };
   });
   return { ws: changes.length ? { ...w, apps } : w, changes };
 }
 
-/** One line for Odelia per list that changed. */
-export function rosterLines(w: Workspace, changes: RosterChange[], from: string): string[] {
+/** One line for Odelia per list that changed. `dates` names where hire dates came from ("QuickBooks"), when any did. */
+export function rosterLines(w: Workspace, changes: RosterChange[], from: string, dates?: string): string[] {
   return changes.map(c => {
     const a = w.apps.find(x => x.id === c.app);
-    const parts = [c.added.length ? `added ${c.added.join(", ")} from ${from}` : "", c.reached.length ? `added ${from}'s email for ${c.reached.join(", ")}` : ""].filter(Boolean);
-    return `${a?.name.en ?? c.app}: ${parts.join("; ")}. Each row still needs the person's hire date (${from} doesn't keep one): ask the owner for the hire dates in one question, never one at a time.`;
+    const parts = [c.added.length ? `added ${c.added.join(", ")} from ${from}` : "", c.reached.length ? `added ${from}'s email for ${c.reached.join(", ")}` : "",
+      c.dated.length ? `took the hire date of ${c.dated.join(", ")} from ${dates ?? "QuickBooks"}, so each card's clock runs` : ""].filter(Boolean);
+    const rest = !c.undated.length ? "Every row has its hire date: nothing to ask."
+      : `${c.undated.join(", ")} still need${c.undated.length === 1 ? "s" : ""} a hire date (${dates ? `${dates} has none for them` : `${from} doesn't keep one; connecting QuickBooks fills them`}): ask the owner for those hire dates in one question, never one at a time.`;
+    return `${a?.name.en ?? c.app}: ${parts.join("; ")}. ${rest}`;
   });
 }

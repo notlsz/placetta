@@ -43,40 +43,57 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. Hire dates from payroll: when a payroll app is connected (Gusto, ADP, QuickBooks Payroll), read each employee's hire or
-   start date, after reading that API's own docs for which field it is that day, onto the staff rows (src/staffRoster.ts),
-   so the owner types no hire dates either. Where the app has no such field, the "Hire date" box stays.
-2. New hires without a chat: the monitor reads the connected point of sale's team once a week (the pos_staff action) and
+1. New hires without a chat: the monitor reads the connected point of sale's team once a week (the pos_staff action) and
    puts each new person on the staff-credential lists (withRoster), so a hire made in Square is on the list before
    anyone asks.
-3. From a connected app to the forms: when Square, Clover, Toast or Shopify connects, store addresses, phone and hours go
+2. From a connected app to the forms: when Square, Clover, Toast or Shopify connects, store addresses, phone and hours go
    into the store records and into every form line that asks for them, without a question (src/connectorFacts.ts).
-4. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
+3. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
    "批准" said aloud as the approval, with the same checks as the button.
-5. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
+4. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
    sentence it saved becomes a proposed registry entry for the watch run to verify (proof-read) and add, so the next
    business in that city gets the step claimed, not "We'll confirm".
-6. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
+5. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
    with their condition. Tables outside are a condition now (`life-outdoor` in src/forms/lifecycle.ts: New York, Chicago,
    Los Angeles, San Francisco, San José and fifteen places abroad); add each remaining city's own form to its refs:
    Palo Alto (parklets), Hong Kong (the Food and Environmental Hygiene Department's outside seating accommodation,
    streamlined in April 2026). Then live entertainment and valet (Los Angeles Police Commission), grease and wastewater
    (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75 or more
    indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
-7. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
+6. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
-8. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
+7. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
    owner's one-tap approval, instead of an Update asking the owner to find it.
-9. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
+8. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
    English, Mandarin, Cantonese and Traditional Chinese, held by a test that fails when a screen has none.
-10. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
+9. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
    CLOCKS), which is only California's food handler card and RBS. Add each place's own staff credential with a count of
    days from hire, read on the agency's page that day and proved fail closed (Texas's TABC seller-server certificate,
    New York City's food protection certificate holder, Illinois's BASSET and food handler training), so a restaurant
    there gets its lists by itself too.
+10. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
+   that API's own docs that day for which field holds the hire or start date, and feed it to withHireDates
+   (src/staffRoster.ts) as QuickBooks is, so a business on that payroll types no hire dates either.
 
 ## Log
 
+- 2026-12-06 21:00 UTC, autonomy builder: hire dates from QuickBooks (item 1, done for QuickBooks; Gusto, ADP and Xero
+  Payroll aren't connected in Placetta, so they're a new item). QuickBooks Online's Employee was read today on Intuit's
+  own page: HiredDate, Date, "Hire date of the employee."; ReleasedDate, "Release date of the employee."; the query
+  endpoint GET /v3/company/<realmID>/query, under the accounting scope the connection already holds. The server reads
+  every active employee not yet released (integrations books_staff, supabase/functions/integrations/books.ts: only a
+  real calendar day is a date, owners only), and get_staff puts each date on the person's staff-credential row
+  (src/staffRoster.ts withHireDates, withRoster): matched by email, else by a full name only one employee has; never a
+  date on a row that has one, never a guess. With QuickBooks and no point of sale, get_staff now reads the team from
+  QuickBooks alone (before: "Square or Toast isn't connected"), and the food handler list starts and fills itself, no
+  RBS list on a guess (QuickBooks has no job titles). Odelia asks only for the dates still missing, by name. Before and
+  after, for a crew of N on Square or Toast with QuickBooks: N hire dates typed by the owner; now 0 for everyone
+  QuickBooks has a date for (in the test crew, 5 asked before, 3 after; in the agent test, 1 to 0). No screen changed.
+  Score 9: Rippling, Gusto and Lindy read the system of record rather than asking, as this does, matching people the
+  same careful way; not 9.5 because a business whose payroll is Gusto, ADP or Xero still types its dates (item 10). Tests: books_test.ts (the
+  documented query, paging, released and inactive people, dates), initiative-test (withHireDates, withRoster dating,
+  the ask lists only what's missing, the morning reminds with QuickBooks' date) and agent-test (get_staff with Toast and
+  QuickBooks, and with QuickBooks alone), each failing without the change.
 - 2026-12-06 17:00 UTC, autonomy builder: staff-credential lists start themselves (item 1, done). When get_staff reads
   the team, each staff-credential list the library gives one of the stores (formsFor at its address: a restaurant, food,
   staff, and alcohol only where the workspace says the store serves it: the store's own switch, a liquor licence filed
