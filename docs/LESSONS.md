@@ -2941,3 +2941,55 @@ two languages the code was written in, not the three the founder named.
   dictionary /hant.js uses) and Cantonese wording (點樣, 喺邊度, 睇, 搵, 轉做, 設定, 帳) read as Simplified Mandarin.
 - A feature asked for in several languages is tested in each, in both Chinese scripts and in Cantonese wording, with the
   near misses that must stay hers (帮我申请执照, 去申请酒牌).
+
+## 2026-12-06: Connections listed the same app two or three times, once for each way in
+
+**What happened.** The founder pasted the whole Connections page ("right now its shit and doesnt work"). Square was
+there three times, Slack three, Gmail, Google Drive and Dropbox twice: the page was built as one list per way in
+(Placetta's sign-in, the app's own MCP server, a channel link, Odelia as a bot), each grown on its own, and an app
+with several ways appeared in each list. Five apps had a calendar icon for a logo.
+
+**Why.** Each new way in was added as a new section beside the others, never merged into the app it belonged to.
+
+**Rules.**
+- One app, one row (src/Settings.tsx `DIRECTORY`). An app with more than one way in goes straight to the way that's
+  open when only one is, and otherwise lists its ways under its row.
+- An app with no logo file here gets its first letter on a quiet tile, never an unrelated icon.
+- `node --test scripts/fit-pages.test.mjs`: each app once, each way in under one app; the fit check opens the ways
+  (`settings-ways`).
+
+## 2026-12-06: every sign-in connection said "Opens soon" because one secret was never set
+
+**What happened.** Notion, Airtable, Linear, Square, Stripe, Zapier and Dropbox connect through their own MCP servers
+with nothing for Placetta to register, yet production showed "Opens soon" for all of them, and for every app that
+signs in. The public OAuth callback answered `connect_error=not_configured`: `OAUTH_STATE_SECRET`, which
+`scripts/launch.mjs` makes, had never been set in production.
+
+**Why.** A whole class of connections hung on one secret that nobody had set, and nothing checked it after launch.
+
+**Rules.**
+- OAuth state is signed with `OAUTH_STATE_SECRET` when it's set, otherwise with a key derived for that purpose alone
+  from the service role key (HKDF, its own label), so the connections never wait on it (`stateReady`, shared.ts).
+- A live check after a deploy asks each switch a feature depends on: here, the callback with a dummy state.
+
+## 2026-12-06: a restaurant's plan left out what it may also need, and a long line lost its alcohol
+
+**What happened.** The founder listed every permit a franchise restaurant needs in New York, Los Angeles, San Francisco,
+San José, Palo Alto and Hong Kong. The plans held the permits to open, but a restaurant whose line didn't say "alcohol"
+never heard of the liquor licence, Los Angeles's alcohol approval or California's server training, and nothing told a
+franchisee about the disclosure document or the franchisor's state registration. A line that did say it ("Restaurant
+with a bar serving beer, wine and cocktails in Los Angeles") was over six words, was read as a plain restaurant, and
+lost the licence. Palo Alto's own three steps were "We'll confirm" while the city's pages state them.
+
+**Why.** Conditional permits joined a plan only when the line named the condition; the reader's fallback for a long
+line kept the kind and dropped everything else; Palo Alto wasn't in the library.
+
+**Rules.**
+- A restaurant's plan lists what turns on a condition under "you may also need", with the condition in words: the
+  liquor licence (the state's own), the city's alcohol approval where there is one, server training (src/forms/
+  lifecycle.ts `life-alcohol`, `life-alcohol-cup`, `life-rbs`); a franchise gets the FTC disclosure rule and the
+  franchisor's state registration (`life-fdd`, `life-franchise-ca`, `life-franchise-ny`). None repeats what the plan
+  already holds.
+- A long line read down to its kind keeps what changes the plan: a franchise, alcohol, seats outside (src/plan/line.ts).
+- A city the founder names gets its own steps from its own pages, proof re-read the same day; a city whose name holds
+  another's (East Palo Alto) is listed too, so the longer name wins (src/forms/world.ts).
