@@ -55,9 +55,11 @@ item in a row on one axis, one focus per screen).
 4. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
    sentence it saved becomes a proposed registry entry for the watch run to verify (proof-read) and add, so the next
    business in that city gets the step claimed, not "We'll confirm".
-5. Restaurants' conditional permits beyond alcohol, each from the agency's own page: outdoor dining (Los Angeles
-   R-permit, San Francisco Shared Spaces), live entertainment and valet (Los Angeles Police Commission), grease and
-   wastewater (Los Angeles Sanitation, San Francisco and San José), as "you may also need these" lines.
+5. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
+   with their condition: outdoor dining (Los Angeles R-permit, San Francisco Shared Spaces; New York's Dining Out is
+   held as nyc-outdoor-dining), live entertainment and valet (Los Angeles Police Commission), grease and wastewater
+   (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75 or more
+   indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
 6. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
 7. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
