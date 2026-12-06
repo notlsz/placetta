@@ -1,10 +1,13 @@
 // Hard guards, enforced in code whatever the model says. Pure functions over the page state, so they're tested
 // without a browser.
 import type { Payload } from "./types.ts";
+import { addressBox, addressParts, derivedFor, partsCover, shownOnPage, STATES, type Derived, type FieldText } from "./derive.ts";
 
 export type Control = {
   selector: string; tag: string; type: string; label: string; name: string; id: string;
   autocomplete: string; value: string; options?: string[]; checked?: boolean;
+  /** the field's own hint, placeholder or title when it isn't the label ("dd.mm.yyyy"); the most characters it takes */
+  hint?: string; max?: number;
 };
 export type PageState = {
   url: string; title: string; headings: string[]; controls: Control[];
@@ -188,12 +191,18 @@ export const secretControl = (c: Pick<Control, "label" | "name" | "id" | "autoco
 
 const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 
-/** The payload field a value came from, or null when it isn't one of the approved values. */
-export function fieldFor(value: string, p: Payload): { label: string } | null {
+/** What an allowed value is: an approved value itself, or a part or rendering of one for this field (derive.ts). */
+export type From = { label: string } | Derived;
+
+/** The payload field a value came from, or null when it isn't one of the approved values. With the field it goes into
+ *  (and the page around it), also an approved date or phone number written the way that field asks: 27.03.1990 where
+ *  the form says dd.mm.yyyy, 27 in a Day box, 415 in an Area code box (derive.ts). */
+export function fieldFor(value: string, p: Payload, c?: FieldText, page?: FieldText[]): From | null {
   const v = value.trim();
   if (!v) return null;
   const f = (p.fields ?? []).find((x) => x.value.trim() === v);
-  return f ? { label: f.label.en } : addressPartFor(v, p);
+  // a box that says which part of an address it takes gets that part only (derive.ts); any other box, as before
+  return f ? { label: f.label.en } : (c && addressBox(c, page) ? null : addressPartFor(v, p)) ?? (c ? derivedFor(v, p, c, page) : null);
 }
 
 /** A select option is allowed when it equals an approved value (ignoring case and spaces). */
@@ -211,23 +220,17 @@ const ENTITY_SAME: string[][] = [
 ];
 const sameEntity = (a: string, b: string) => { const x = norm(a), y = norm(b); return ENTITY_SAME.some((g) => g.includes(x) && g.includes(y)); };
 
-export function optionFor(option: string, p: Payload): { label: string } | null {
+export function optionFor(option: string, p: Payload, c?: FieldText, page?: FieldText[]): From | null {
   const f = (p.fields ?? []).find((x) => x.value.trim() && (norm(x.value) === norm(option) || sameEntity(x.value, option)));
-  return f ? { label: f.label.en } : addressPartFor(option.trim(), p, true);
+  return f ? { label: f.label.en } : (c && addressBox(c, page) ? null : addressPartFor(option.trim(), p, true)) ?? (c ? derivedFor(option, p, { ...c, tag: "select" }, page) : null);
 }
 
 // ---------------------------------------------------------------- split addresses
 // Many agency forms split an address into street, city, state and ZIP, while the customer approved it as one line
 // ("123 Test St, San Francisco, CA 94103"). Each part, exactly as it stands in the approved line, is approved too; the
 // state also as its full name, for a dropdown. Nothing is reworded: a part the line doesn't hold is refused.
-const STATES: Record<string, string> = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming", PR: "Puerto Rico" };
-
-/** "street, city, ST 12345" → its parts; null for anything else. */
-export function addressParts(line: string): { street: string; city: string; state: string; zip: string } | null {
-  const m = line.trim().match(/^(.+?),\s*([^,]+?),\s*([A-Za-z]{2})\.?\s+(\d{5}(?:-\d{4})?)$/);
-  if (!m || !STATES[m[3].toUpperCase()]) return null;
-  return { street: m[1].trim(), city: m[2].trim(), state: m[3].toUpperCase(), zip: m[4] };
-}
+// STATES and addressParts live in derive.ts, with the boxes each part goes in; re-exported here for the tests and callers.
+export { addressParts } from "./derive.ts";
 
 function addressPartFor(v: string, p: Payload, loose = false): { label: string } | null {
   if (!v) return null;
@@ -266,14 +269,20 @@ export function isFinal(text: string): boolean {
   return /\b(submit|file|pay|sign|schedule|book|request (an )?inspection)\b/.test(t);
 }
 
-/** Approved values the review page doesn't show. Empty when it matches the payload. */
-export function reviewMismatch(pageText: string, p: Payload): string[] {
+/** Approved values the review page doesn't show. Empty when it matches the payload. A date or phone number counts as
+ *  shown when the page shows it in a form that can only be that value, or as this run typed it (`typed`, by field). */
+export function reviewMismatch(pageText: string, p: Payload, typed: Record<string, string[]> = {}): string[] {
   const text = norm(pageText);
   return (p.fields ?? [])
     .filter((f) => f.value.trim() && !SECRET.test(f.label.en))
-    .filter((f) => !text.includes(norm(f.value)))
+    .filter((f) => !text.includes(norm(f.value)) && !shownOnPage(f.value, pageText, typed[f.label.en] ?? []))
     .map((f) => f.label.en);
 }
+
+/** The approved fields a run typed only in parts, and not all of them: a date with no year box filled, a number with
+ *  only its area code, a name with no last name. `parts` holds, per field, the parts typed this run. */
+export const partlyTyped = (parts: Record<string, string[]>, p?: Payload) =>
+  Object.entries(parts).filter(([f, ps]) => !partsCover(ps, p?.fields?.find((x) => x.label.en === f)?.value)).map(([f]) => f);
 
 /** A regex that finds the confirmation number in the same place next time: the words around it, the number as a group. */
 export function confirmPattern(pageText: string, confirmation: string): string | null {

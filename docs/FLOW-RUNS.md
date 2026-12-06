@@ -144,6 +144,43 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+### 2026-12-06: addresses on forms Odelia has never seen
+
+Nearly every filing asks for an address, and most forms split it (I-9's Street and Apt. Number, SEC's Street Address 1
+and 2, CA DE 1AG's Street Number, Street Name and Unit, CBP's two-letter state, SS-5's spelled-out one). A separate
+agent collected 38 address boxes from 18 sources before any rule: main filled 23 of 35 and let 9 wrong parts in (a ZIP
+in a county box). `derive.ts` now reads which part each box takes: 35 of 35 there, written with that set open. Then a
+second agent collected 43 boxes from 24 other sources, blind: main 20 of 29 and 74 wrong values in, the first try 25
+and 22, and after general fixes 29 and 5. The 5 are Texas's printed "TX" and Bel Aire's city-only box, words beside the
+boxes the guard can't read. Judgment calls the collectors made, kept in the sets: CA EDD's "Street Name" takes "Main
+St" while Tucson's takes "Main" beside its "St Title"; a county box takes nothing (San Francisco's included); "US" is
+unsure on a UK form; a street with its suite in a line-1 box is unsure where a line 2 exists. A typed address counts as
+entered only when its parts cover it, and the review check finds it on its own lines.
+
+### 2026-12-06: names on forms Odelia has never seen
+
+Most portals and paper forms split a person's name (First, Middle, Last, Suffix; Nom, Prénom; 1er and 2º Apellido,
+Nombre; 姓, 名) where the owner approved one line, and the guard refused every part, so each such box stopped the filing
+for a person (WA's CCFS, Virginia's SCC and FinCEN's BOI mocks all have them). A separate agent collected 37 name boxes
+from official forms in 18 countries before any rule was written: main filled 0 of 28. `derive.ts` now splits a name only
+where the split is certain, from the box's own words: 26 of 28 on the first try, no wrong or uncertain piece in; the two
+misses ("Drugie imię", a second given name, and "Given and middle names" in one box) led to general fixes: 28 of 28,
+0 of 168 in. Odelia's fill rule says the same, and a name typed in parts counts as entered only when the parts cover it.
+
+### 2026-12-06: dates and phone numbers on forms Odelia has never seen (founder: "even ones it never filed before")
+
+A form abroad wants 27.03.1990 or 27031990 where the owner approved 1990-03-27; a US form splits a phone number into
+Area code, Prefix and Suffix; Hong Kong prints +852 before the box. The guard typed only the approved value as it
+stands, so every such field stopped the filing for a person. Built a held-out set first (38 real fields, 14 countries,
+each with its source): 0 could be filled. `worker/filer/src/derive.ts` now lets in the same date or number written as
+the field asks, and nothing else: 37 of 38, no wrong value in. A second set (29 fields, 17 more countries, collected
+afterwards by a separate agent and scored before any change) filled 15 on the first try and let 2 wrong values in: an
+area code into a whole-number field whose hint said "(Vorwahl, Telefonnummer)", and a mobile's first digits into Spain's
+"Prefijo país" box. Both came from reading a box's part from its hint and from "prefijo" meaning area code; a box's part
+now comes from its own label, and "including the area code" means the whole number. After those general fixes: 29 of 29,
+none wrong. Both sets, the guard tests and the new derive tests run in CI's filer step from this push (guards.test.ts
+had not been in CI). docs/100X.md has the table.
+
 ### 2026-12-06: the Raptor pass (founder: "copy and imitate spacex raptor engine ... 100x")
 
 SpaceX's Raptor 3 kept Raptor 1's cycle and lost its parts: lines bundled into one umbilical, valves merged into

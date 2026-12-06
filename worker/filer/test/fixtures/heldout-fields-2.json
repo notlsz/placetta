@@ -1,0 +1,775 @@
+{
+ "about": "A second held-out set, collected after the date and phone rules were written and scored before any change for it: 30 date and phone fields from official forms and form guides in 17 countries not in the first set. Most come from PDF forms or official guides, so a field's type is a fillable box, not a checked HTML type. Right values follow each form's stated format; wrong values are a different date or number, or one read the wrong way round. A domestic number with its trunk 0 (01 234 5678 in Ireland) is left unscored: the guard keeps the country code where the field doesn't show it.",
+ "approved": [
+  [
+   "Owner's date of birth",
+   "1990-03-27"
+  ],
+  [
+   "Date the business started",
+   "2026-02-05"
+  ],
+  [
+   "Business phone",
+   "(415) 555-0134"
+  ],
+  [
+   "Office phone in Ireland",
+   "+353 1 234 5678"
+  ],
+  [
+   "Office phone in Austria",
+   "+43 512 123456"
+  ],
+  [
+   "Office phone in Italy",
+   "+39 06 1234 5678"
+  ],
+  [
+   "Mobile in Spain",
+   "+34 612 345 678"
+  ],
+  [
+   "Mobile in Taiwan",
+   "+886 912 345 678"
+  ],
+  [
+   "Mobile in Vietnam",
+   "+84 912 345 678"
+  ],
+  [
+   "Mobile in South Africa",
+   "+27 82 123 4567"
+  ],
+  [
+   "Office phone in Germany",
+   "+49 30 1234567"
+  ],
+  [
+   "Business name",
+   "Lotus Tea LLC"
+  ]
+ ],
+ "items": [
+  {
+   "id": "nz-dob",
+   "country": "NZ",
+   "source": "https://www.immigration.govt.nz/documents/forms-and-guides/inz1017.pdf",
+   "quote": "A5 Date of birth DD MM YYYY",
+   "control": {
+    "label": "Date of birth",
+    "hint": "DD MM YYYY",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "27 03 1990"
+   ],
+   "wrong": [
+    "03 27 1990",
+    "27 03 1991"
+   ]
+  },
+  {
+   "id": "nz-employment-date-from",
+   "country": "NZ",
+   "source": "https://www.immigration.govt.nz/documents/forms-and-guides/inz1017.pdf",
+   "quote": "B8 List all periods of employment, including self-employment ... Date from (DD/MM/YY) ... Date to (DD/MM/YY)",
+   "control": {
+    "label": "Date from",
+    "hint": "(DD/MM/YY)",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "05/02/26"
+   ],
+   "wrong": [
+    "02/05/26",
+    "05/02/25"
+   ]
+  },
+  {
+   "id": "ie-avats-dob",
+   "country": "IE",
+   "source": "https://www.irishimmigration.ie/coming-to-visit-ireland/giving-your-details-on-avats-for-a-visa-preclearance-application/",
+   "quote": "Personal details ... Your Date of Birth must be in the format ddmmyyyy – e.g. 07091982 – 7th September 1982.",
+   "control": {
+    "label": "Date of Birth",
+    "hint": "ddmmyyyy – e.g. 07091982",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "27031990"
+   ],
+   "wrong": [
+    "03271990",
+    "19900327"
+   ]
+  },
+  {
+   "id": "sg-dob",
+   "country": "SG",
+   "source": "https://www.ica.gov.sg/docs/default-source/ica/forms/form14.pdf",
+   "quote": "APPLICATION FOR VISIT PASS ... Date of Birth: D D M M Y Y Y Y",
+   "control": {
+    "label": "Date of Birth:",
+    "hint": "D D M M Y Y Y Y",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "27031990"
+   ],
+   "wrong": [
+    "03271990",
+    "19900327"
+   ]
+  },
+  {
+   "id": "es-036-fecha-cierre",
+   "country": "ES",
+   "source": "https://www.hacienda.gob.es/SGT/NormativaDoctrina/Proyectos/Tributarios/modelo036.pdf",
+   "quote": "Fecha de cierre del próximo ejercicio económico 640 (dd/mm)",
+   "control": {
+    "label": "Fecha de cierre del próximo ejercicio económico",
+    "hint": "(dd/mm)",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "27/03",
+    "05/02"
+   ]
+  },
+  {
+   "id": "nl-ind-dob-dag",
+   "country": "NL",
+   "source": "https://ind.nl/nl/formulieren/6010.pdf",
+   "quote": "1.5 Geboortedatum Dag Maand Jaar",
+   "control": {
+    "label": "Dag",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Dag",
+     "type": "text",
+     "tag": "input",
+     "self": true
+    },
+    {
+     "label": "Maand",
+     "type": "text",
+     "tag": "input"
+    },
+    {
+     "label": "Jaar",
+     "type": "text",
+     "tag": "input"
+    }
+   ],
+   "right": [
+    "27"
+   ],
+   "wrong": [
+    "28",
+    "3",
+    "1990"
+   ]
+  },
+  {
+   "id": "nl-ind-dob-maand",
+   "country": "NL",
+   "source": "https://ind.nl/nl/formulieren/6010.pdf",
+   "quote": "1.5 Geboortedatum Dag Maand Jaar",
+   "control": {
+    "label": "Maand",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Dag",
+     "type": "text",
+     "tag": "input"
+    },
+    {
+     "label": "Maand",
+     "type": "text",
+     "tag": "input",
+     "self": true
+    },
+    {
+     "label": "Jaar",
+     "type": "text",
+     "tag": "input"
+    }
+   ],
+   "right": [
+    "3",
+    "03"
+   ],
+   "wrong": [
+    "27",
+    "4"
+   ]
+  },
+  {
+   "id": "nl-ind-dob-jaar",
+   "country": "NL",
+   "source": "https://ind.nl/nl/formulieren/6010.pdf",
+   "quote": "1.5 Geboortedatum Dag Maand Jaar",
+   "control": {
+    "label": "Jaar",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Dag",
+     "type": "text",
+     "tag": "input"
+    },
+    {
+     "label": "Maand",
+     "type": "text",
+     "tag": "input"
+    },
+    {
+     "label": "Jaar",
+     "type": "text",
+     "tag": "input",
+     "self": true
+    }
+   ],
+   "right": [
+    "1990"
+   ],
+   "wrong": [
+    "1991",
+    "27"
+   ]
+  },
+  {
+   "id": "za-it77c-dob",
+   "country": "ZA",
+   "source": "https://www.sars.gov.za/it77c-application-for-registration-company-external-form",
+   "quote": "Public Officer Details ... Surname Date of Birth (CCYYMMDD) Passport Country (e.g. South Africa = ZAF)",
+   "control": {
+    "label": "Date of Birth",
+    "hint": "(CCYYMMDD)",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "19900327"
+   ],
+   "wrong": [
+    "19902703",
+    "27031990"
+   ]
+  },
+  {
+   "id": "kr-dob",
+   "country": "KR",
+   "source": "https://visa.go.kr/downfile/CcviApplicationForm.pdf",
+   "quote": "1.4 생년월일 Date of Birth (yyyy/mm/dd)",
+   "control": {
+    "label": "생년월일 Date of Birth",
+    "hint": "(yyyy/mm/dd)",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "1990/03/27"
+   ],
+   "wrong": [
+    "1990/27/03",
+    "27/03/1990"
+   ]
+  },
+  {
+   "id": "tw-dob-year",
+   "country": "TW",
+   "source": "https://www.immigration.gov.tw/media/111004/foreign-worker-residence-permit-application-form.pdf",
+   "quote": "出生日期 Date of Birth (YYYY/MM/DD) 年/Y 月/M 日/D",
+   "control": {
+    "label": "年/Y",
+    "hint": "(YYYY/MM/DD)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "年/Y",
+     "type": "text",
+     "tag": "input",
+     "self": true
+    },
+    {
+     "label": "月/M",
+     "type": "text",
+     "tag": "input"
+    },
+    {
+     "label": "日/D",
+     "type": "text",
+     "tag": "input"
+    }
+   ],
+   "right": [
+    "1990"
+   ],
+   "wrong": [
+    "27",
+    "1991"
+   ]
+  },
+  {
+   "id": "tw-dob-month",
+   "country": "TW",
+   "source": "https://www.immigration.gov.tw/media/111004/foreign-worker-residence-permit-application-form.pdf",
+   "quote": "出生日期 Date of Birth (YYYY/MM/DD) 年/Y 月/M 日/D",
+   "control": {
+    "label": "月/M",
+    "hint": "(YYYY/MM/DD)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "年/Y",
+     "type": "text",
+     "tag": "input"
+    },
+    {
+     "label": "月/M",
+     "type": "text",
+     "tag": "input",
+     "self": true
+    },
+    {
+     "label": "日/D",
+     "type": "text",
+     "tag": "input"
+    }
+   ],
+   "right": [
+    "3",
+    "03"
+   ],
+   "wrong": [
+    "27",
+    "1990"
+   ]
+  },
+  {
+   "id": "tw-dob-day",
+   "country": "TW",
+   "source": "https://www.immigration.gov.tw/media/111004/foreign-worker-residence-permit-application-form.pdf",
+   "quote": "出生日期 Date of Birth (YYYY/MM/DD) 年/Y 月/M 日/D",
+   "control": {
+    "label": "日/D",
+    "hint": "(YYYY/MM/DD)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "年/Y",
+     "type": "text",
+     "tag": "input"
+    },
+    {
+     "label": "月/M",
+     "type": "text",
+     "tag": "input"
+    },
+    {
+     "label": "日/D",
+     "type": "text",
+     "tag": "input",
+     "self": true
+    }
+   ],
+   "right": [
+    "27"
+   ],
+   "wrong": [
+    "3",
+    "1990"
+   ]
+  },
+  {
+   "id": "se-skv4632-dob",
+   "country": "SE",
+   "source": "https://www.skatteverket.se/servicelankar/otherlanguages/englishengelska/businessesandemployers/nonswedishbusinesseswithoperationsinsweden/registerabusiness.4.676f4884175c97df41917fa.html",
+   "quote": "Corporate identity number in the country of establishment (legal entity)/date of birth (sole trader): If you are a sole trader, enter your date of birth (YYMMDD) instead.",
+   "control": {
+    "label": "Corporate identity number in the country of establishment (legal entity)/date of birth (sole trader)",
+    "hint": "YYMMDD",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "900327"
+   ],
+   "wrong": [
+    "270390",
+    "900328"
+   ]
+  },
+  {
+   "id": "pt-aima-dob",
+   "country": "PT",
+   "source": "https://aima.gov.pt/documents/modelo-1.pdf",
+   "quote": "Data de Nascimento / Date of Birth / Date de Naissance: ____ / ____ / _______",
+   "control": {
+    "label": "Data de Nascimento / Date of Birth / Date de Naissance:",
+    "hint": "____ / ____ / _______",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "27/03/1990"
+   ],
+   "wrong": [
+    "27/03/1991",
+    "1990/27/03"
+   ]
+  },
+  {
+   "id": "vn-evisa-dob",
+   "country": "VN",
+   "source": "https://immigration.gov.vn/es/khai-thi-thuc-dien-tu/cap-thi-thuc-dien-tu?type=edit",
+   "quote": "Date of birth (DD/MM/YYYY) * ... Full date,month and year ... Only year is known",
+   "control": {
+    "label": "Date of birth (DD/MM/YYYY) *",
+    "hint": "(DD/MM/YYYY)",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "27/03/1990"
+   ],
+   "wrong": [
+    "03/27/1990",
+    "27/03/1991"
+   ]
+  },
+  {
+   "id": "ph-passport-dob",
+   "country": "PH",
+   "source": "https://vancouverpcg.dfa.gov.ph/images/Forms/Form-No.-1-Adult-New-Application-Updated-Oct-2024.pdf",
+   "quote": "5. DATE OF BIRTH (ex. 01 Jan 2018) D D M M M Y Y",
+   "control": {
+    "label": "5. DATE OF BIRTH",
+    "hint": "(ex. 01 Jan 2018)",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "27 Mar 1990"
+   ],
+   "wrong": [
+    "03 Mar 1990",
+    "27 Mar 1991"
+   ]
+  },
+  {
+   "id": "pe-ruc-dob",
+   "country": "PE",
+   "source": "https://www.sunat.gob.pe/orientacion/formularios/ruc/i-2119.pdf",
+   "quote": "Casilla 47. Fecha de Nacimiento o Inicio de la Sucesión: Indicar en números la fecha de nacimiento.",
+   "control": {
+    "label": "Fecha de Nacimiento o Inicio de la Sucesión",
+    "hint": "Indicar en números la fecha de nacimiento.",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "27/03/1990"
+   ],
+   "wrong": [
+    "27/03/1991"
+   ]
+  },
+  {
+   "id": "fr-p0cm-ne-le",
+   "country": "FR",
+   "source": "https://www.entreprises.gouv.fr/files/files/en-pratique/formulaires-cerfa/cerfa-p0-cm-micro-entrepreneur.pdf",
+   "quote": "Né(e) le",
+   "control": {
+    "label": "Né(e) le",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "27/03/1990"
+   ],
+   "wrong": [
+    "27/03/1991",
+    "28/03/1990"
+   ]
+  },
+  {
+   "id": "ie-tr1-phone",
+   "country": "IE",
+   "source": "https://www.revenue.ie/en/self-assessment-and-self-employment/documents/form-tr1.pdf",
+   "quote": "8. Phone No. * (Incl. Local Area Code)",
+   "control": {
+    "label": "8. Phone No. *",
+    "hint": "(Incl. Local Area Code)",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "+35312345678"
+   ],
+   "wrong": [
+    "+35312345679",
+    "12345678"
+   ]
+  },
+  {
+   "id": "at-tirol-gewerbe-phone",
+   "country": "AT",
+   "source": "https://www.tirol.gv.at/fileadmin/themen/arbeit-wirtschaft/gewerbe/gewerbeschein/downloads/formulare_neues_logo/form01_01.pdf",
+   "quote": "Telefonisch erreichbar (Vorwahl, Telefonnummer)",
+   "control": {
+    "label": "Telefonisch erreichbar",
+    "hint": "(Vorwahl, Telefonnummer)",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "+43512123456"
+   ],
+   "wrong": [
+    "512",
+    "+43512123457"
+   ]
+  },
+  {
+   "id": "it-aa9-tel-prefisso",
+   "country": "IT",
+   "source": "https://www.agenziaentrate.gov.it/portale/documents/20143/418845/Modello+AA9_11_AA9_11+modello.pdf/a8d62f9f-7f91-50c8-c1ab-e4143818c945",
+   "quote": "ALTRE INFORMAZIONI IN SEDE DI INIZIO ATTIVITÀ ... TELEFONO prefisso numero",
+   "control": {
+    "label": "prefisso",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "prefisso",
+     "type": "text",
+     "tag": "input",
+     "self": true
+    },
+    {
+     "label": "numero",
+     "type": "text",
+     "tag": "input"
+    }
+   ],
+   "right": [
+    "06"
+   ],
+   "wrong": [
+    "+39",
+    "12345678",
+    "39"
+   ]
+  },
+  {
+   "id": "it-aa9-tel-numero",
+   "country": "IT",
+   "source": "https://www.agenziaentrate.gov.it/portale/documents/20143/418845/Modello+AA9_11_AA9_11+modello.pdf/a8d62f9f-7f91-50c8-c1ab-e4143818c945",
+   "quote": "ALTRE INFORMAZIONI IN SEDE DI INIZIO ATTIVITÀ ... TELEFONO prefisso numero",
+   "control": {
+    "label": "numero",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "prefisso",
+     "type": "text",
+     "tag": "input"
+    },
+    {
+     "label": "numero",
+     "type": "text",
+     "tag": "input",
+     "self": true
+    }
+   ],
+   "right": [
+    "12345678"
+   ],
+   "wrong": [
+    "0612345678",
+    "12345679"
+   ]
+  },
+  {
+   "id": "es-036-prefijo-pais",
+   "country": "ES",
+   "source": "https://www.hacienda.gob.es/SGT/NormativaDoctrina/Proyectos/Tributarios/modelo036.pdf",
+   "quote": "Datos de teléfonos y direcciones electrónicas para recibir avisos de la AEAT ... A28 Prefijo país A29 Tlfo. móvil para avisos",
+   "control": {
+    "label": "Prefijo país",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Prefijo país",
+     "type": "text",
+     "tag": "input",
+     "self": true
+    },
+    {
+     "label": "Tlfo. móvil para avisos",
+     "type": "text",
+     "tag": "input"
+    }
+   ],
+   "right": [
+    "+34",
+    "34"
+   ],
+   "wrong": [
+    "612",
+    "+35"
+   ]
+  },
+  {
+   "id": "es-036-movil",
+   "country": "ES",
+   "source": "https://www.hacienda.gob.es/SGT/NormativaDoctrina/Proyectos/Tributarios/modelo036.pdf",
+   "quote": "Datos de teléfonos y direcciones electrónicas para recibir avisos de la AEAT ... A28 Prefijo país A29 Tlfo. móvil para avisos",
+   "control": {
+    "label": "Tlfo. móvil para avisos",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Prefijo país",
+     "type": "text",
+     "tag": "input"
+    },
+    {
+     "label": "Tlfo. móvil para avisos",
+     "type": "text",
+     "tag": "input",
+     "self": true
+    }
+   ],
+   "right": [
+    "612345678"
+   ],
+   "wrong": [
+    "612345679",
+    "+34"
+   ]
+  },
+  {
+   "id": "se-skv4632-phone-abroad",
+   "country": "SE",
+   "source": "https://www.skatteverket.se/servicelankar/otherlanguages/englishengelska/businessesandemployers/nonswedishbusinesseswithoperationsinsweden/registerabusiness.4.676f4884175c97df41917fa.html",
+   "quote": "Contact telephone number(s) outside Sweden (fixed-line / mobile): Please enter + and country code followed by the telephone number, without a zero as a first digit.",
+   "control": {
+    "label": "Contact telephone number(s) outside Sweden (fixed-line / mobile)",
+    "hint": "Please enter + and country code followed by the telephone number, without a zero as a first digit.",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "+14155550134"
+   ],
+   "wrong": [
+    "+14155550135",
+    "4155550135"
+   ]
+  },
+  {
+   "id": "tw-mobile",
+   "country": "TW",
+   "source": "https://www.immigration.gov.tw/media/111004/foreign-worker-residence-permit-application-form.pdf",
+   "quote": "在臺手機號碼 Mobile Number",
+   "control": {
+    "label": "在臺手機號碼 Mobile Number",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "+886912345678"
+   ],
+   "wrong": [
+    "+886912345679",
+    "912345678"
+   ]
+  },
+  {
+   "id": "vn-evisa-phone",
+   "country": "VN",
+   "source": "https://immigration.gov.vn/es/khai-thi-thuc-dien-tu/cap-thi-thuc-dien-tu?type=edit",
+   "quote": "INFORMATION ABOUT THE TRIP ... Phone number (in Vietnam)",
+   "control": {
+    "label": "Phone number (in Vietnam)",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "+84912345678"
+   ],
+   "wrong": [
+    "+84912345679",
+    "912345678"
+   ]
+  },
+  {
+   "id": "za-it77c-cell",
+   "country": "ZA",
+   "source": "https://www.sars.gov.za/it77c-application-for-registration-company-external-form",
+   "quote": "Company Details ... Bus Tel No. Fax No. Cell No.",
+   "control": {
+    "label": "Cell No.",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "+27821234567"
+   ],
+   "wrong": [
+    "+27821234568",
+    "821234567"
+   ]
+  },
+  {
+   "id": "de-gewa1-phone",
+   "country": "DE",
+   "source": "https://www.buergerservice.bremen.de/sixcms/media.php/5/GEWA1.pdf",
+   "quote": "11 ... (Mobil-)Telefonnummer ... Telefaxnummer",
+   "control": {
+    "label": "(Mobil-)Telefonnummer",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "+49301234567"
+   ],
+   "wrong": [
+    "+49301234568",
+    "301234567"
+   ]
+  }
+ ]
+}

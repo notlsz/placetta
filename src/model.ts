@@ -41,6 +41,8 @@ export type CheckItem = {
    *  whose proved sentence sets how many days they have (src/staffClock.ts). */
   hired?: string;
   clock?: string;
+  /** How Odelia reaches that employee when no saved contact is them: the email their point of sale keeps (src/staffRoster.ts). */
+  reach?: { email: string; from: string };
 };
 
 export type Application = {

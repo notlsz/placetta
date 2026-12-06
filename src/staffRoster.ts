@@ -1,0 +1,106 @@
+import { same } from "./bi";
+import type { CheckItem, Workspace } from "./model";
+import { CLOCKS, personContact } from "./staffClock";
+
+/* ------------------------------------------------------------------ *
+ * The crew from the point of sale. A food handler card or an RBS
+ * certificate is one row per person (src/staffClock.ts), and before
+ * this the owner typed each person's name onto the list and then their
+ * email so Odelia could remind them. The business's Square or Toast
+ * already keeps both: get_staff reads the team, and this puts one row
+ * per person who needs the credential on each staff-credential list,
+ * with the email the point of sale has for them.
+ *
+ * What it never does:
+ *   - guess a hire date. Square's team member (read 2026-12-06,
+ *     developer.squareup.com/reference/square/objects/TeamMember) has
+ *     only created_at, "The timestamp when the team member was created",
+ *     and Toast's Employee (doc.toasttab.com, Labor API, Employee) only
+ *     createdDate, "Date created". When a record was made isn't when the
+ *     person was hired (a business that moved to Square last year), so
+ *     the row keeps its "Hire date" box and no clock runs until a person
+ *     fills it. Fail closed: a wrong date could make a card late.
+ *   - remove a row, or change one a person wrote, beyond adding the
+ *     email to a row that has none.
+ *   - put someone on the RBS list whose job title doesn't say they serve
+ *     or manage (ABC: "Alcohol servers and managers"); a person with no
+ *     job title is on the food handler list, where leaving someone off
+ *     is the costly mistake, and never on the RBS one.
+ * Names and emails were typed into another company's app: read as data,
+ * kept to letters and the usual name marks.
+ * ------------------------------------------------------------------ */
+
+export type RosterPerson = { id: string; name: string; email?: string; jobs?: string[] };
+
+const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
+/** Jobs that never handle food: everyone else (a cook, a barista, a cashier, no title at all) gets a food handler row. */
+const NOT_FOOD = /\b(owner|accountant|bookkeep\w*|office|admin\w*|human resources|hr|marketing|payroll|security|driver|social media|it support)\b|会计|财务|行政|人事|市场|保安|司机/i;
+/** Jobs that serve alcohol or manage those who do (ABC's "Alcohol servers and managers"). */
+const SERVES = /\b(server|servers|bartender|bar ?back|waiter|waitress|wait ?staff|sommelier|manager|supervisor|shift lead|captain)\b|服务员|调酒师|经理|主管|领班/i;
+
+/** Who needs this clock's credential, by the job titles the point of sale gives. */
+export function needsCredential(clock: string, jobs: string[] | undefined): boolean {
+  const t = (jobs ?? []).map(j => String(j ?? "").trim()).filter(Boolean);
+  if (clock === "ca-abc-rbs") return t.some(j => SERVES.test(j));
+  return !t.length || t.some(j => !NOT_FOOD.test(j));
+}
+
+/** A name as a row label: letters, spaces and the usual name marks, or nothing. */
+export function cleanName(s: string): string {
+  const n = String(s ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
+  return n.length >= 2 && n.length <= 60 && /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u.test(n) ? n : "";
+}
+
+/** The clock a list runs on: the library row it was made from, or the clock its rows carry. */
+const clockOfApp = (a: Workspace["apps"][number]): string | undefined =>
+  CLOCKS.find(c => c.id === a.official)?.id ?? a.checklist.map(c => c.clock).find(id => CLOCKS.some(c => c.id === id));
+
+export type RosterChange = { app: string; added: string[]; reached: string[] };
+
+/** The workspace with one row per person who needs each staff credential, and the email the point of sale has for
+ *  each row without one; with what changed, list by list. `from` names the app ("Square"). */
+export function withRoster(w: Workspace, people: RosterPerson[], from: string): { ws: Workspace; changes: RosterChange[] } {
+  const crew = people.slice(0, 200).map(p => {
+    const email = String(p.email ?? "").trim().toLowerCase();
+    return { id: String(p.id ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60), name: cleanName(p.name), jobs: p.jobs, ...(EMAIL.test(email) && email.length <= 120 ? { email } : {}) };
+  }).filter(p => p.id && p.name);
+  const changes: RosterChange[] = [];
+  const apps = w.apps.map(a => {
+    const clock = clockOfApp(a);
+    if (!clock || a.status === "approved" || a.preview || a.yours) return a;
+    const due = crew.filter(p => needsCredential(clock, p.jobs));
+    if (!due.length) return a;
+    const added: string[] = [], reached: string[] = [], taken = new Set<string>();
+    // a row a person already wrote ("C. Ortiz") is that person when only one of the crew could be them
+    let checklist = a.checklist.map(c => {
+      if (c.clock !== clock && !(a.official === clock && !c.dep)) return c;
+      const p = personContact(c.label.en, due);
+      if (!p || taken.has(p.id)) return c;
+      taken.add(p.id);
+      if (c.reach || !p.email) return c;
+      reached.push(c.label.en);
+      return { ...c, reach: { email: p.email, from } };
+    });
+    for (const p of due) {
+      if (taken.has(p.id)) continue;
+      const id = `pos-${p.id}`;
+      if (checklist.some(c => c.id === id)) continue;
+      const row: CheckItem = { id, label: same(p.name), state: "missing", clock, ...(p.email ? { reach: { email: p.email, from } } : {}) };
+      checklist = [...checklist, row];
+      added.push(p.name);
+    }
+    if (!added.length && !reached.length) return a;
+    changes.push({ app: a.id, added, reached });
+    return { ...a, checklist };
+  });
+  return { ws: changes.length ? { ...w, apps } : w, changes };
+}
+
+/** One line for Odelia per list that changed. */
+export function rosterLines(w: Workspace, changes: RosterChange[], from: string): string[] {
+  return changes.map(c => {
+    const a = w.apps.find(x => x.id === c.app);
+    const parts = [c.added.length ? `added ${c.added.join(", ")} from ${from}` : "", c.reached.length ? `added ${from}'s email for ${c.reached.join(", ")}` : ""].filter(Boolean);
+    return `${a?.name.en ?? c.app}: ${parts.join("; ")}. Each row still needs the person's hire date (${from} doesn't keep one): ask the owner for the hire dates in one question, never one at a time.`;
+  });
+}

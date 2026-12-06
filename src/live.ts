@@ -104,6 +104,7 @@ import { contactFor } from "./recall";
 import { daysFromNow, money, nowIso } from "./time";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
 import { companyFacts, factLines, placeFacts, type PlaceRecord } from "./connectorFacts";
+import { rosterLines, withRoster, type RosterPerson } from "./staffRoster";
 import { replyMoment, scrubStep, traced } from "./replay";
 import { emailsIn, injected, SECRET_WHY, secretNumber } from "./guard";
 import { FILLABLE, blindLabel, fillDocument, filledName, formOf as docForm, gridCopy, norm, numberedCopy, parseSpot, spotId } from "./docFill";
@@ -3643,7 +3644,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       },
       {
         name: "get_staff",
-        description: "The team from the business's Square or Toast for a date range up to 28 days: who works (name, email, jobs, locations), their published schedules, and the hours they actually worked with breaks (paid, unpaid, missed) and overtime, with totals by person and week. Use it for food handler cards and certificates, minors' hours, overtime and meal-break rules. It's people's personal data: use only what the compliance task needs and never paste it anywhere else. Owners only.",
+        description: "The team from the business's Square or Toast for a date range up to 28 days: who works (name, email, jobs, locations), their published schedules, and the hours they actually worked with breaks (paid, unpaid, missed) and overtime, with totals by person and week. Use it for food handler cards and certificates, minors' hours, overtime and meal-break rules. Each staff-credential list (food handler cards, RBS) gets one row per person who needs it, with their email from the point of sale, by itself: never ask the owner for staff names or emails it has; only the hire dates, which neither Square nor Toast keeps. It's people's personal data: use only what the compliance task needs and never paste it anywhere else. Owners only.",
         inputSchema: { type: "object", properties: {
           from: { type: "string", description: "YYYY-MM-DD (default 13 days before to)" }, to: { type: "string", description: "YYYY-MM-DD (default today)" },
           location: { type: "string", description: "Optional: one location, by a word of its name or address" }, source: { type: "string", enum: POS },
@@ -3655,7 +3656,15 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           S("searching", L(`Reading the team's schedules from ${APP_NAMES[source ?? "square"]}`, `从 ${APP_NAMES[source ?? "square"]} 读取团队排班`), source);
           const r = await svc.integration<Record<string, unknown>>("pos_staff", { from: day(i.from, "from"), to: day(i.to, "to"), location: str(i.location, 120) || undefined, source });
           mark();
-          return r;
+          // the crew onto each staff-credential list (food handler cards, RBS): one row per person, with the email the
+          // point of sale keeps, so the owner types no names or emails (src/staffRoster.ts). From outside the app only
+          // the reading is returned: the lists change in the app.
+          const people = (Array.isArray(r.people) ? r.people : []) as RosterPerson[], from = APP_NAMES[source ?? "square"];
+          const { ws: next, changes } = withRoster(get(), people, from);
+          if (!changes.length || x.asked) return r;
+          const n = changes.reduce((k, c) => k + c.added.length, 0);
+          apply(w0 => audit("agent", L(`Listed ${n} staff from ${from}`, `从 ${from} 列出 ${n} 名员工`), L("Staff certificates", "员工证书"), same(changes.flatMap(c => [...c.added, ...c.reached]).join(", ").slice(0, 300)))(withRoster(w0, people, from).ws));
+          return { ...r, staff_lists: rosterLines(next, changes, from) };
         },
       },
       {

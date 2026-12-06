@@ -3145,6 +3145,36 @@ different commits, and only CI runs on every one.
 - A new line in a plan that a gold case doesn't expect is a decision, not a failure to wave through: add it to the
   case with the official words the plan quotes and a note saying why, or take it out of the plan.
 
+## 2026-12-06: an address rule scored 100% on the set it was written beside, and 86% on a blind one
+
+**What happened.** The address rules for the filer's value guard were written with the first held-out set of address
+boxes open, to see which box takes what. On that set they filled 35 of 35 boxes with no wrong value in. A second set,
+collected blind from 24 other sources, filled 25 of 29 on its first try and let 22 wrong values in (a spelled-out state
+where CBP asks for a two-letter code, United States in a box for addresses outside the US, a street into Delaware's
+registered-office line).
+
+**Why.** A set read while writing the rules is a training set, whatever its file is called. Its score says the rules
+match it, not that they work on the next form.
+
+**Rules.**
+- A held-out number is reported only for a set collected and scored before its author's rules saw it. A set read while
+  writing gets its score with that said next to it, and a new blind set is collected for the real number.
+- The first-try score is written down before any fix, and the fixes it leads to are general ones, checked against every
+  other set (the test pins each set's misses and lets-in exactly).
+
+## 2026-12-06: a quote inside Odelia's prompt broke every filer file that loads it, unseen by the one-file tests
+
+**What happened.** A sentence added to the step prompt's address rule in `worker/filer/src/model.ts` quoted a box's
+label ("Address line 2") inside a string that is itself in double quotes. The address and guard tests passed, because
+they don't load the prompt; the full filer suite failed in every file that does, before any of its tests ran.
+
+**Why.** A string edit is a code edit. The tests closest to the change were not the ones that load the file.
+
+**Rules.**
+- After any edit to `worker/filer/src`, run `npm run typecheck` in `worker/filer` and the whole filer suite, not only
+  the tests beside the change; compare the failure list with main's (here the browser tests fail without Chromium).
+- A label quoted inside a prompt string is escaped (\"Unit #\"), as the name rule's quotes already were.
+
 
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 
