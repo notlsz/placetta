@@ -40,10 +40,10 @@ jobs:
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with: { deno-version: v2.x }
       - name: The ears on real speech
-        run: deno run -A scripts/eval/dictation-ears.ts --clips "${{ github.event.inputs.clips || '12' }}" --json dictation-ears.json
+        run: deno run --node-modules-dir=none -A scripts/eval/dictation-ears.ts --clips "${{ github.event.inputs.clips || '12' }}" --json dictation-ears.json
       - name: The editor on a browser's mistakes
         if: always()
-        run: deno run -A scripts/eval/dictation-edit.ts --json dictation-edit.json
+        run: deno run --node-modules-dir=none -A scripts/eval/dictation-edit.ts --json dictation-edit.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with: { name: dictation-eval, path: "dictation-ears.json\ndictation-edit.json", retention-days: 90, if-no-files-found: ignore }

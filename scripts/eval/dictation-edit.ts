@@ -6,7 +6,7 @@
 // both are scored against what was meant (scripts/eval/dictation-score.ts). The browser's text here is written to
 // match how recognizers fail, not recorded: the number says how much the editor recovers, not how a browser hears.
 //
-// Run: ANTHROPIC_API_KEY=... deno run -A scripts/eval/dictation-edit.ts [--json out.json]
+// Run: ANTHROPIC_API_KEY=... deno run --node-modules-dir=none -A scripts/eval/dictation-edit.ts [--json out.json]
 // CI: .github/workflows/dictation-eval.yml. No key: the cases are checked and nothing is called.
 import { polishDictation, type DictLang } from "../../supabase/functions/_shared/dictation.ts";
 import { edits, errorRate, pct, units } from "./dictation-score.ts";

@@ -15,7 +15,7 @@
 //   gemini               Google's newest Flash model, told the language
 // Azure (AZURE_SPEECH_KEY), Groq (GROQ_API_KEY) and Wispr (WISPR_API_KEY) run when their keys are set.
 //
-// Run: OPENAI_API_KEY=... GEMINI_API_KEY=... deno run -A scripts/eval/dictation-ears.ts [--clips 12] [--json out.json]
+// Run: OPENAI_API_KEY=... GEMINI_API_KEY=... deno run --node-modules-dir=none -A scripts/eval/dictation-ears.ts [--clips 12] [--json out.json]
 // CI: .github/workflows/dictation-eval.yml (by hand, and weekly). No key: the clips are fetched and the scoring is
 // checked on the references themselves, and nothing is called.
 import { azureDefinition, azureSttUrl, azureText, openaiFields, openaiText, whisperLanguage, whisperPrompt, type DictLang } from "../../supabase/functions/_shared/dictation.ts";
