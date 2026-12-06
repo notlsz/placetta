@@ -3550,6 +3550,30 @@ CJK scripts only, and nothing asked which calendar a box writes.
   form's Arabic box that doesn't say ميلادي, and a Persian-script box on a site that isn't Iran's. An Iranian box takes the
   Solar Hijri date, by number, for the years whose new year was checked against the equinox (1395 to 1409).
 - A part word joined to a date word by a slash ("Day/Date") asks for both, never the part alone.
+## 2026-12-06: real agency pages read a "No" to alcohol as a non-profit's answer, a travel choice as a country, and a Secretary of State as a state
+
+**What happened.** The live form bench (`worker/filer/src/formbench.ts`) read 26 real agency pages in 22 countries
+with a made-up business's approved values and stopped before every submit. Its log showed what the rules would have put
+in each box: the "No" to selling alcohol in San Francisco's "Is this business a non-profit?", in Belgium's "Legal person"
+(as "nee") and in Tel Aviv's declaration tick box (as "לא"); the country of formation, as "États-Unis", in Canada's "By car,
+train, bus or boat" choice; and "CA" in Texas's "Secretary of State File Number". The guard would also have let an
+approved "No" to alcohol go in a box that asks whether food is prepared. None of the 13 held-out sets had a box like
+these: they came from pages we had already read.
+
+**Why.** A yes or no about a topic answered any box that named no topic we know, and as itself any box at all. "Land" is
+the word for a country in German, Dutch and the Nordic languages, so a machine name's "land" (`travel-land_sea`) and
+English "Land use" asked for one. "State" in an address box's words was a state wherever it stood.
+
+**Rules.**
+- A yes or no approved for one topic is read only into a box that asks about that topic, and the approved word itself
+  never goes in a box that names another.
+- "Land" asks for a country only on a site in a language where it means one, or, where the site's country isn't known,
+  in a box's own words that aren't English ones. A machine name never makes a country box on an English site.
+- An office or a number named after a state ("Secretary of State", "State ID number", a file or registration number) is
+  not part of an address.
+- New real pages find what pages we've already read can't: run the bench, and turn what its log shows into held-out
+  cases before tuning on them.
+
 
 
 

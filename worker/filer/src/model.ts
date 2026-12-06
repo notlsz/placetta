@@ -1,4 +1,4 @@
-// The model picks one tool per step from the compact page state. The worker carries the tool out and the guards apply
+// The model picks one tool per step from the compact page state (fill_page fills a page's boxes in one step). The worker carries the tool out and the guards apply
 // whatever is chosen, whichever model chose it (llm.ts: Anthropic, Gemini, OpenRouter or Muse, failing over in the order
 // FILER_MODELS sets). Tests swap in a scripted model.
 import type { PageState } from "./guards.ts";
@@ -44,6 +44,7 @@ export const optOutPrompt = (q: string) => [
 const str = { type: "string" } as const;
 export const TOOLS = [
   { name: "fill", description: "Type an approved value into a text field. The value must be exactly one of the approved values, or a date or phone number from them written the way this field asks (see the rules).", input_schema: { type: "object", properties: { selector: str, value: str }, required: ["selector", "value"] } },
+  { name: "fill_page", description: "Fill several boxes on this page in one step: each item is a text box with an approved value (as fill) or a dropdown with its option (as select), each checked exactly like a single fill or select. Use it whenever two or more boxes on the page can be filled from the approved values. Never for a sign-in, a card line, a checkbox, a radio button, a file or a button.", input_schema: { type: "object", properties: { items: { type: "array", items: { type: "object", properties: { selector: str, value: str, option: str }, required: ["selector"] } } }, required: ["items"] } },
   { name: "fill_login", description: "On the portal's own sign-in page, type the saved username or password. You never see the values.", input_schema: { type: "object", properties: { selector: str, which: { type: "string", enum: ["username", "password"] } }, required: ["selector", "which"] } },
   { name: "fill_card", description: "Only on the agency's payment page, and only when a note says the fee is authorized: type one part of Placetta's single-use card (its number, expiry, security code, or the cardholder's name and billing address) into the agency's line for it. You never see the values.", input_schema: { type: "object", properties: { selector: str, which: { type: "string", enum: ["number", "exp", "exp_month", "exp_year", "cvc", "name", "postal_code", "address_line1", "city", "state"] } }, required: ["selector", "which"] } },
   { name: "select", description: "Choose an option in a dropdown. The option must equal an approved value, or be a part of an approved date or phone number (its month, its country code) for a dropdown of that part.", input_schema: { type: "object", properties: { selector: str, option: str }, required: ["selector", "option"] } },
@@ -71,7 +72,7 @@ export function stepSystem(i: Pick<StepInput, "filing" | "agency" | "guide">): s
     "",
     `Approved files: ${[...(p.attachments ?? []).map((a) => a.name), ...(p.pdf_path ? ["the filled official form (form.pdf)"] : [])].join(", ") || "none"}`,
     "",
-    "Each turn you get one page of the agency's site. Choose exactly one tool. Fill every field on the page before continuing. Call done only when the agency shows a confirmation.",
+    "Each turn you get one page of the agency's site. Choose exactly one tool. Fill every field on the page before continuing, all the boxes you can in one fill_page step. Call done only when the agency shows a confirmation.",
     // the published guide's steps for this form (playbooks.ts guideLines): the same on every step of the run
     ...(i.guide?.length ? ["", ...i.guide] : []),
   ].join("\n");
@@ -93,7 +94,7 @@ export function stepPage(i: StepInput): string {
     "", `Your last steps: ${i.recent.slice(-10).join("; ") || "none"}`,
     ...(i.note ? ["", `Note: ${i.note}`] : []),
     ...(i.account ? ["", i.account] : []),
-    "", "Choose exactly one tool. Fill every field on the page before continuing. Call done only when the agency shows a confirmation.",
+    "", "Choose exactly one tool. Fill every field on the page before continuing, all the boxes you can in one fill_page step. Call done only when the agency shows a confirmation.",
   ].join("\n");
 }
 
