@@ -43,35 +43,51 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. Staff from the point of sale: when Square or Toast is connected, read the team (get_staff) and give the food handler
-   cards one row per person who handles food, with their hire date and the clock (src/staffClock.ts), so the owner types
-   no hire dates. Square's team member and Toast's employee records: read the API docs for which field is the start
-   date before using one; where neither has it, keep the "Hire date" box.
-2. RBS on the same clock: a restaurant with alcohol gets one RBS row per server and manager with clock "ca-abc-rbs"
-   (60 days, ABC's own sentence), the same way as the food handler cards.
-3. From a connected app to the forms: when Square, Clover, Toast or Shopify connects, store addresses, phone and hours go
+1. RBS list for every restaurant with alcohol: a store with alcohol (`liquor`, or a plan with `life-rbs`) gets the RBS
+   list itself (one row per server and manager, clock "ca-abc-rbs", 60 days, ABC's own sentence), filled from the point
+   of sale the way the food handler cards are (src/staffRoster.ts already fills an RBS list that exists).
+2. Hire dates from payroll: when a payroll app is connected (Gusto, ADP, QuickBooks Payroll), read each employee's hire or
+   start date, after reading that API's own docs for which field it is that day, onto the staff rows (src/staffRoster.ts),
+   so the owner types no hire dates either. Where the app has no such field, the "Hire date" box stays.
+3. New hires without a chat: the monitor reads the connected point of sale's team once a week (the pos_staff action) and
+   puts each new person on the staff-credential lists (withRoster), so a hire made in Square is on the list before
+   anyone asks.
+4. From a connected app to the forms: when Square, Clover, Toast or Shopify connects, store addresses, phone and hours go
    into the store records and into every form line that asks for them, without a question (src/connectorFacts.ts).
-4. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
+5. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
    "批准" said aloud as the approval, with the same checks as the button.
-5. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
+6. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
    sentence it saved becomes a proposed registry entry for the watch run to verify (proof-read) and add, so the next
    business in that city gets the step claimed, not "We'll confirm".
-6. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
+7. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
    with their condition. Tables outside are a condition now (`life-outdoor` in src/forms/lifecycle.ts: New York, Chicago,
    Los Angeles, San Francisco, San José and fifteen places abroad); add each remaining city's own form to its refs:
    Palo Alto (parklets), Hong Kong (the Food and Environmental Hygiene Department's outside seating accommodation,
    streamlined in April 2026). Then live entertainment and valet (Los Angeles Police Commission), grease and wastewater
    (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75 or more
    indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
-7. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
+8. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
-8. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
+9. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
    owner's one-tap approval, instead of an Update asking the owner to find it.
-9. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
+10. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
    English, Mandarin, Cantonese and Traditional Chinese, held by a test that fails when a screen has none.
 
 ## Log
 
+- 2026-12-06 13:00 UTC, autonomy builder: staff from the point of sale (item 1, done). Square's TeamMember and Toast's
+  Employee were read today: neither keeps a hire date (only created_at, "The timestamp when the team member was created",
+  and createdDate, "Date created"), so no date is guessed and the "Hire date" box stays. What changed: get_staff now
+  puts one row per person on each staff-credential list by itself (src/staffRoster.ts): food handler cards for everyone
+  whose job isn't plainly away from food (no title counts as food), RBS only for servers, bartenders and managers; a row
+  the owner wrote ("C. Ortiz") is matched to the one person it can be and gets their email; nothing is removed or
+  overwritten, a name that isn't a name never becomes a row. The morning reminder uses that email when no saved contact
+  is the person. Before and after, for a crew of N: N names and N emails typed by the owner, then N hire dates; now 0
+  names, 0 emails (for staff with an email in the point of sale), N hire dates asked in one question. In the test crew,
+  "add their email" asks went 5 to 2. No screen changed (the rows render as before). Score 9: Lindy and Decagon read
+  the system of record instead of asking, as this does; the hire date is still the owner's until payroll is read (next
+  item 2), so not 9.5. RBS rows fill only a list that exists (item 1 now). Tests: initiative-test (fail without it),
+  agent-test get_staff, deno.
 - 2026-12-06 09:00 UTC, autonomy builder: staff credentials on each person's clock (item 1, done). A food handler card
   row carries the person's hire date and the library row whose proved sentence sets the days (30 from Health and
   Safety Code 113948; 60 for RBS from ABC's FAQ, re-read today; leginfo refused the automated read, the October proof

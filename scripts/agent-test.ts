@@ -1223,8 +1223,9 @@ async function connectedCalendar() {
 async function pointOfSale() {
   console.log("\n# get_sales, get_staff");
   const { svc, integrations } = account();
+  const w0 = workspace(), rbs = app("rbs", "needs", { name: B("RBS certification", "RBS 认证"), official: "ca-abc-rbs", checklist: [] });
   const r = await agent({
-    ws: workspace(), svc, prompt: "What were Boston's sales for August and September, for the permit fee? And who worked over 10 hours without a break last week?",
+    ws: { ...w0, apps: [...w0.apps, rbs] }, svc, prompt: "What were Boston's sales for August and September, for the permit fee? And who worked over 10 hours without a break last week?",
     script: [
       () => ask(["get_sales", { from_month: "Aug 2026" }], ["get_sales", { from_month: "2026-08", to_month: "2026-09", location: "Boston" }]),
       () => ask(["get_staff", { from: "2026-02-30" }], ["get_staff", { from: "2026-10-01", to: "2026-10-07" }]),
@@ -1238,6 +1239,8 @@ async function pointOfSale() {
   ok(!t[0].ok && /real date/.test(t[0].out), "get_staff refuses a date that doesn't exist");
   ok(t[1].ok && (t[1].parsed?.worked as unknown[]).length === 1, "get_staff reads the team's hours");
   eq([integrations.filter(([a]) => a === "pos_sales").length, integrations.filter(([a]) => a === "pos_staff").length], [1, 1], "a bad month or date never reaches the server");
+  const listed = r.w.apps.find(a => a.id === "rbs")?.checklist ?? [];
+  ok(listed.length === 1 && listed[0].label.en === "Wei Zhang" && listed[0].clock === "ca-abc-rbs" && !listed[0].hired && /Wei Zhang/.test(String((t[1].parsed?.staff_lists as string[] | undefined)?.[0])), "reading the team puts Wei Zhang (a server) on the RBS list by itself, with no hire date guessed", [listed, t[1].parsed?.staff_lists]);
 }
 
 async function placesAndCompany() {
