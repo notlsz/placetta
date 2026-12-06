@@ -1,10 +1,13 @@
 // Hard guards, enforced in code whatever the model says. Pure functions over the page state, so they're tested
 // without a browser.
 import type { Payload } from "./types.ts";
+import { derivedFor, partsCover, shownOnPage, type Derived, type FieldText } from "./derive.ts";
 
 export type Control = {
   selector: string; tag: string; type: string; label: string; name: string; id: string;
   autocomplete: string; value: string; options?: string[]; checked?: boolean;
+  /** the field's own hint, placeholder or title when it isn't the label ("dd.mm.yyyy"); the most characters it takes */
+  hint?: string; max?: number;
 };
 export type PageState = {
   url: string; title: string; headings: string[]; controls: Control[];
@@ -188,12 +191,17 @@ export const secretControl = (c: Pick<Control, "label" | "name" | "id" | "autoco
 
 const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 
-/** The payload field a value came from, or null when it isn't one of the approved values. */
-export function fieldFor(value: string, p: Payload): { label: string } | null {
+/** What an allowed value is: an approved value itself, or a part or rendering of one for this field (derive.ts). */
+export type From = { label: string } | Derived;
+
+/** The payload field a value came from, or null when it isn't one of the approved values. With the field it goes into
+ *  (and the page around it), also an approved date or phone number written the way that field asks: 27.03.1990 where
+ *  the form says dd.mm.yyyy, 27 in a Day box, 415 in an Area code box (derive.ts). */
+export function fieldFor(value: string, p: Payload, c?: FieldText, page?: FieldText[]): From | null {
   const v = value.trim();
   if (!v) return null;
   const f = (p.fields ?? []).find((x) => x.value.trim() === v);
-  return f ? { label: f.label.en } : addressPartFor(v, p);
+  return f ? { label: f.label.en } : addressPartFor(v, p) ?? (c ? derivedFor(v, p, c, page) : null);
 }
 
 /** A select option is allowed when it equals an approved value (ignoring case and spaces). */
@@ -211,9 +219,9 @@ const ENTITY_SAME: string[][] = [
 ];
 const sameEntity = (a: string, b: string) => { const x = norm(a), y = norm(b); return ENTITY_SAME.some((g) => g.includes(x) && g.includes(y)); };
 
-export function optionFor(option: string, p: Payload): { label: string } | null {
+export function optionFor(option: string, p: Payload, c?: FieldText, page?: FieldText[]): From | null {
   const f = (p.fields ?? []).find((x) => x.value.trim() && (norm(x.value) === norm(option) || sameEntity(x.value, option)));
-  return f ? { label: f.label.en } : addressPartFor(option.trim(), p, true);
+  return f ? { label: f.label.en } : addressPartFor(option.trim(), p, true) ?? (c ? derivedFor(option, p, { ...c, tag: "select" }, page) : null);
 }
 
 // ---------------------------------------------------------------- split addresses
@@ -266,14 +274,19 @@ export function isFinal(text: string): boolean {
   return /\b(submit|file|pay|sign|schedule|book|request (an )?inspection)\b/.test(t);
 }
 
-/** Approved values the review page doesn't show. Empty when it matches the payload. */
-export function reviewMismatch(pageText: string, p: Payload): string[] {
+/** Approved values the review page doesn't show. Empty when it matches the payload. A date or phone number counts as
+ *  shown when the page shows it in a form that can only be that value, or as this run typed it (`typed`, by field). */
+export function reviewMismatch(pageText: string, p: Payload, typed: Record<string, string[]> = {}): string[] {
   const text = norm(pageText);
   return (p.fields ?? [])
     .filter((f) => f.value.trim() && !SECRET.test(f.label.en))
-    .filter((f) => !text.includes(norm(f.value)))
+    .filter((f) => !text.includes(norm(f.value)) && !shownOnPage(f.value, pageText, typed[f.label.en] ?? []))
     .map((f) => f.label.en);
 }
+
+/** The approved fields a run typed only in parts, and not all of them: a date with no year box filled, a number with
+ *  only its area code. `parts` holds, per field, the parts typed this run. */
+export const partlyTyped = (parts: Record<string, string[]>) => Object.entries(parts).filter(([, ps]) => !partsCover(ps)).map(([f]) => f);
 
 /** A regex that finds the confirmation number in the same place next time: the words around it, the number as a group. */
 export function confirmPattern(pageText: string, confirmation: string): string | null {

@@ -13,7 +13,8 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Browser, Page } from "playwright-core";
-import { APPLICANT_SIGNIN_MSG, confirmPattern, declarationLines, DECLARATION_MSG, einFillOk, passportDetail, fieldFor, inertScriptLink, secretControl, isFinal, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, paymentControl, onPortal, optionFor, reviewMismatch, staffMay, stopBesidesCard, stopLinesFilled, type PageState } from "./guards.ts";
+import { APPLICANT_SIGNIN_MSG, confirmPattern, declarationLines, DECLARATION_MSG, einFillOk, passportDetail, fieldFor, inertScriptLink, secretControl, isFinal, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, paymentControl, onPortal, optionFor, reviewMismatch, staffMay, stopBesidesCard, stopLinesFilled, type From, type PageState } from "./guards.ts";
+import { deriveValue, derivedOption, partsCover, type Derived, type Part } from "./derive.ts";
 import { type Model, TOOLS } from "./model.ts";
 import { actionKey, answerTier, guardRefused, pageTier, summarize, tierOf, type Why } from "./cascade.ts";
 import type { CallCost } from "./llm.ts";
@@ -316,7 +317,17 @@ type Ctx = {
   /** The business's signed-in state on this portal (session.ts): restored at the start, the saved password typed this
    *  run, signed in past the sign-in page, the sign-in refused, or the agency having logged the restored state out. */
   sess?: { restored?: boolean; typed?: boolean; signedIn?: boolean; failed?: boolean; loggedOut?: boolean };
+  /** What this run typed for an approved date or phone number in the form's own way (27.03.1990 for 1990-03-27), by
+   *  field: the review check finds it on the page as typed. In memory only, never in a trace or a log. */
+  typed?: Record<string, string[]>;
 };
+/** A value allowed as a part or rendering of an approved date or phone number (derive.ts), or null. */
+const derivedOf = (from: From): Derived | null => ("part" in from && "field" in from ? from : null);
+/** The approved field a value was typed for, and the part of it, as the trace records them. */
+const fromTrace = (from: From) => { const d = derivedOf(from); return d ? { field: d.field, part: d.part } : { field: from.label }; };
+/** What this run typed for a whole date or phone number in the form's own way, kept for the review check. A part (a
+ *  day's "27", an area code) is never kept: on a review page it could be any number, so it confirms nothing. */
+const keepTyped = (ctx: Ctx, from: From, value: string) => { const d = derivedOf(from); if (d && (d.part === "date" || d.part === "tel")) (ctx.typed ??= {})[d.field] = [...(ctx.typed[d.field] ?? []), value]; };
 /** The URL is on the portal or one of the other hosts its destination names. */
 const onAny = (url: string, hosts: string[]) => hosts.some((h) => onPortal(url, h));
 /** same: the control already had that value (a no-op: not logged, not progress); it names the approved field. */
@@ -730,7 +741,7 @@ export class Worker {
         ctx.f = await this.c.store.step(ctx.f, log("Refused to type an email other than the business's inbox into the new account", "拒绝在新账户中填写企业收件箱以外的邮箱", "refused"));
         return { ok: false, error: "Refused: the account's email and user name are typed with fill_login username." };
       }
-      const from = ctx.account ? profileValue(value, p) : fieldFor(value, p);
+      const from = ctx.account ? profileValue(value, p) : fieldFor(value, p, control, st.controls);
       // already set to this value: nothing typed, nothing logged, and the model is told so (drive)
       if (from && control && control.value === value) return { ok: true, same: from.label };
       if (!from) {
@@ -756,7 +767,8 @@ export class Worker {
         const picked = await pickOption(ctx.page, value);
         if (!picked) return { ok: false, error: `That box suggests choices, and none of them is exactly "${value}". Call need_person with the choices it shows.` };
       }
-      rec({ action: "fill", selector: a.selector, field: from.label });
+      rec({ action: "fill", selector: a.selector, ...fromTrace(from) });
+      keepTyped(ctx, from, value);
       ctx.f = await this.c.store.step(ctx.f, { ...log(`Filled ${from.label}`, `已填写 ${from.label}`, "fill"), value: shown(from.label, value) });
       return { ok: true };
     }
@@ -764,7 +776,7 @@ export class Worker {
       const opt = valueOverride ?? a.option ?? "";
       // a fixed choice from the portal's own list that a taught playbook names (the team reviews it with the steps)
       const fixed = !valueOverride && !!a.option && !!ctx.taught && !a.fact;
-      const from = optionFor(opt, p) ?? (fixed ? { label: "the agency's fixed choice" } : null) ?? (a.optOut && !valueOverride && /^no\.?$/i.test(opt.trim()) ? { label: "an optional-information question" } : null);
+      const from: From | null = optionFor(opt, p, control, st.controls) ?? (fixed ? { label: "the agency's fixed choice" } : null) ?? (a.optOut && !valueOverride && /^no\.?$/i.test(opt.trim()) ? { label: "an optional-information question" } : null);
       if (!from) return { ok: false, error: "Refused: that option isn't one of the approved values." };
       const options = await loc.locator("option").allTextContents();
       const match = options.find((o) => o.trim().toLowerCase() === opt.trim().toLowerCase());
@@ -772,7 +784,8 @@ export class Worker {
       const now = await loc.evaluate((el) => (el as HTMLSelectElement).selectedOptions?.[0]?.textContent ?? "").catch(() => "");
       if (now.trim().toLowerCase() === match.trim().toLowerCase()) return { ok: true, same: from.label };
       await loc.selectOption({ label: match.trim() });
-      rec({ action: "select", selector: a.selector, field: from.label });
+      rec({ action: "select", selector: a.selector, ...fromTrace(from) });
+      keepTyped(ctx, from, match.trim());
       ctx.f = await this.c.store.step(ctx.f, a.optOut ? log(OPT_OUT_LOG.en, OPT_OUT_LOG.zh, "fill", "opt_out") : { ...log(`Filled ${from.label}`, `已填写 ${from.label}`, "fill"), value: shown(from.label, match.trim()) });
       return { ok: true };
     }
@@ -922,10 +935,12 @@ export class Worker {
    *  last tab) names review "entered": a value this run typed itself, through the guard that types only approved
    *  values, counts as confirmed; any other approved value must still be on the page. */
   private unconfirmed(ctx: Ctx, st: PageState): string[] {
-    const missing = reviewMismatch(st.text, ctx.f.payload);
+    const missing = reviewMismatch(st.text, ctx.f.payload, ctx.typed);
     if (ctx.pb?.playbook.review !== "entered") return missing;
-    const typed = new Set(ctx.trace.filter((t) => (t.action === "fill" || t.action === "select") && t.field).map((t) => (t as { field?: string }).field));
-    return missing.filter((label) => !typed.has(label));
+    // a value typed whole, or a date or phone number typed in parts that cover it all (day, month and year)
+    const parts = new Map<string, string[]>();
+    for (const t of ctx.trace) if ((t.action === "fill" || t.action === "select") && t.field) parts.set(t.field, [...(parts.get(t.field) ?? []), t.part ?? "whole"]);
+    return missing.filter((label) => !(parts.has(label) && partsCover(parts.get(label)!)));
   }
 
   private async file(ctx: Ctx, name: string): Promise<string | null> {
@@ -1350,7 +1365,12 @@ export class Worker {
         ctx.f = await this.c.store.step(ctx.f, log("The agency's page changed a little; found the same field again by its words", "机构页面略有变化，已按文字重新找到同一字段", "drift", `${s0.selector} -> ${healed}`.slice(0, 200)));
       }
       const own = (x: { fact?: string; field?: string }) => (p.fields ?? []).find((f) => (x.fact && factKey(f) === x.fact) || (!!x.field && f.label.en === x.field));
-      const value = (s.action === "fill" || s.action === "select") && (s.field || s.fact) ? own(s)?.value : undefined;
+      const approved = (s.action === "fill" || s.action === "select") && (s.field || s.fact) ? own(s)?.value : undefined;
+      // a part of a date or phone number (its day, its area code), written for the field as this run's page shows it
+      const here = st.controls.find((c) => c.selector === s.selector);
+      const value = approved !== undefined && (s.action === "fill" || s.action === "select") && s.part
+        ? (here ? (s.action === "fill" ? deriveValue(approved, s.part as Part, here, st.controls) : derivedOption(approved, s.part as Part, here, st.controls)) ?? undefined : undefined)
+        : approved;
       if ((s.action === "fill" && !s.login && !s.card && value === undefined) || (s.action === "select" && value === undefined && !(s.option && ctx.taught))) return { ok: false, error: "no value" };
       // a taught playbook's checks run in code before a value is typed (the reviewed validators)
       const check = s.action === "fill" && s.fact ? ctx.taught?.body.validators?.[s.fact] : undefined;

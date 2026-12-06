@@ -144,6 +144,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+### 2026-12-06: dates and phone numbers on forms Odelia has never seen (founder: "even ones it never filed before")
+
+A form abroad wants 27.03.1990 or 27031990 where the owner approved 1990-03-27; a US form splits a phone number into
+Area code, Prefix and Suffix; Hong Kong prints +852 before the box. The guard typed only the approved value as it
+stands, so every such field stopped the filing for a person. Built a held-out set first (38 real fields, 14 countries,
+each with its source): 0 could be filled. `worker/filer/src/derive.ts` now lets in the same date or number written as
+the field asks, and nothing else: 37 of 38, no wrong value in. A second set (29 fields, 17 more countries, collected
+afterwards by a separate agent and scored before any change) filled 15 on the first try and let 2 wrong values in: an
+area code into a whole-number field whose hint said "(Vorwahl, Telefonnummer)", and a mobile's first digits into Spain's
+"Prefijo país" box. Both came from reading a box's part from its hint and from "prefijo" meaning area code; a box's part
+now comes from its own label, and "including the area code" means the whole number. After those general fixes: 29 of 29,
+none wrong. Both sets, the guard tests and the new derive tests run in CI's filer step from this push (guards.test.ts
+had not been in CI). docs/100X.md has the table.
+
 ### 2026-12-06: the Raptor pass (founder: "copy and imitate spacex raptor engine ... 100x")
 
 SpaceX's Raptor 3 kept Raptor 1's cycle and lost its parts: lines bundled into one umbilical, valves merged into

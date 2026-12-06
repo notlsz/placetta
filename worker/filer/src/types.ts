@@ -27,8 +27,8 @@ export type Login = { username: string; password: string; host: string };
  *  `card` is a line of Placetta's own single-use card for the agency's fee (card.ts): typed only with fee authority,
  *  its value never recorded. */
 export type Act =
-  | { action: "fill"; selector: string; field?: string; fact?: string; login?: "username" | "password"; person?: string; ask?: boolean; card?: CardPart }
-  | { action: "select"; selector: string; field?: string; fact?: string; option?: string; ask?: boolean; /** No to an optional-information question (run.ts answerNo checked it first) */ optOut?: boolean }
+  | { action: "fill"; selector: string; field?: string; fact?: string; login?: "username" | "password"; person?: string; ask?: boolean; card?: CardPart; /** the part of the approved date or phone number typed here (derive.ts): a replay writes that part again for the field as it is then */ part?: string }
+  | { action: "select"; selector: string; field?: string; fact?: string; option?: string; ask?: boolean; /** No to an optional-information question (run.ts answerNo checked it first) */ optOut?: boolean; part?: string }
   | { action: "check"; selector: string; on: boolean }
   | { action: "click"; selector: string; submit?: boolean }
   | { action: "upload"; selector: string; attachment: string };
