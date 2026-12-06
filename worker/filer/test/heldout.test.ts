@@ -58,6 +58,12 @@
 // country a box asks for, read from its neighbours as a company's or a person's; a nationality written as the
 // citizen's name, "Mexican"; seat and residence words in more languages; a yes or no only where one answer settles the
 // box) 18, 28 and 2 (in KNOWN).
+// heldout-values-5.json: 59 dropdowns, radio groups and tick boxes from 19 countries, collected blind after set 4's
+// fixes, with a province of incorporation, a date and a live-music yes approved too, and scored before any change for
+// it: main filled 10 of its 40 boxes and 10 of 40 right values, no wrong value in; after general fixes (a count's band
+// written in words, "Fewer than 50", or its number twice in two languages, "少於 100 人 Below 100"; "Speiseabgabe" is
+// serving food; an option that says the answer, "PATENT C (Betrieb ohne Alkohol)", "Live muziek", where the box asks
+// about that topic; a count in one place is not the approved count) 15, 15 and none.
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -76,7 +82,7 @@ type Set = { approved: [string, string][]; items: Item[] };
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Set;
 // 1: collected first, with the rules written against it; 2: collected after, scored before any change for it
 // names: person-name boxes, collected before the name rules and scored on main first
-const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json") };
+const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json") };
 const payloadOf = (set: Set): Payload => ({ fields: set.approved.map(([en, value]) => ({ label: { en, zh: en }, value })) });
 
 const control = (r: Raw, n: number): Control => ({ selector: `#c${n}`, tag: "input", type: "text", label: "", name: "", id: "", autocomplete: "", value: "", ...r });
@@ -315,4 +321,17 @@ test("held-out value boxes from 21 more countries, collected after: whose countr
     "us-va-alexandria-estimated-gross-receipts: 1,480,000.00", "th-boi-1-2-website: www.lotustea.example", "tr-kosgeb-web-adresi: www.lotustea.example",
     "ma-987-24-a5-nationalite-proprietaire: Mexicaine", "hr-ppdv-drzava-sjedista: SAD",
   ]);
+});
+
+test("held-out choice boxes from 19 more countries, collected after: bands in words, an option that says the answer", () => {
+  const s = score("values-5");
+  assert.equal(s.fields_filled, 15);
+  assert.deepEqual(s.let_in, []);
+  // what's left is the owner's: no approved value says whether the applicant is a person or a company to the agency, its
+  // sector or kind of business, that the premises are new, or which licence; VIDEX's "Land" doesn't say whose country;
+  // Umbria's "A4" names food and music both, beside bands that name food alone
+  assert.equal(s.missed.length, 25);
+  for (const id of ["de-muenchen-gastg-speiseabgabe", "nl-amersfoort-hev-amusement", "fr-businessfrance-projet-workforce", "hk-cfs-fehb245-staff-number", "ch-fribourg-patentgesuch-patent"]) {
+    assert.ok(!s.missed.some((m) => m.startsWith(`${id}:`)), id);
+  }
 });

@@ -144,6 +144,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+### 2026-12-06, latest: a fifth blind set of choice boxes, and options that say the answer
+
+A separate agent collected 59 dropdowns, radio groups and tick boxes from official forms in 19 countries (Munich's
+Gaststättenerlaubnis, Amersfoort's horeca permit, Fribourg's Patentgesuch, Hong Kong's FEHB 245, Business France, Cape
+Town, Kotka, Södertälje ...), blind, none used in an earlier set, with a province, a date and a live-music yes approved
+too. Scored on main before any change: 10 of 40 boxes and 10 of 40 right values, nothing wrong in. After general fixes:
+15 of 40, 15 of 40, still nothing wrong in, and sets 1 to 4 exactly as before. The fixes: a count's band written in
+words ("Fewer than 50 employees", "und mehr", "ou plus") or with its number twice in two languages ("少於 100 人 Below
+100"); "workforce" is a staff count; "Speiseabgabe" is serving food; an option that says the answer itself ("PATENT C
+(Betrieb ohne Alkohol)" for a no to alcohol, "Live muziek" for a yes to live music) where the box asks about that topic
+or offers it with and without; a yes to live music answers a music box, a no to it no longer does; a count of those in
+one place ("Nombre de salariés au Québec") takes no band of the whole count. Two first tries let wrong values in before
+they shipped (three investment agencies' food sectors, Quebec's band), both in docs/LESSONS.md. The 25 boxes still
+refused ask what no approved value says: whether the applicant is a person or a company, the sector, that the premises
+are new, which licence.
+
 ### 2026-12-06, later: a fourth blind set of value boxes, and whose country a box asks for
 
 A separate agent collected 57 value boxes from official forms in 21 countries (Companies House IN01, Iceland's RSK

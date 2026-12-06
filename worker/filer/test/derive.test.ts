@@ -810,3 +810,61 @@ test("a yes or no goes in only where the box's question is one approved answer's
   assert.equal(okX("Oui", box("Musique live ?", { type: "radio", options: ["Oui", "Non"] }), fr), false);
   assert.equal(okX("Non", box("Spectacles ou divertissements ?", { type: "radio", options: ["Oui", "Non"] }), fr), false);
 });
+
+const Y: Payload = { fields: [["Number of employees", "14"], ["Will the business sell alcohol?", "No"], ["Will food be prepared on site?", "Yes"], ["Will the business play live music?", "Yes"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okY = (v: string, c: Control, site?: string, p: Payload = Y) => !!(c.tag === "select" ? optionFor(v, p, c, undefined, site) : fieldFor(v, p, c, undefined, site));
+
+test("an option that says the answer: the one on the approved topic that says it, only where the box asks about it", () => {
+  const nl = "https://www.amersfoort.nl/aanvraag.pdf", ch = "https://www.fr.ch/patent.pdf", de = "https://stadt.muenchen.de/gastg.pdf", fr = "https://welcome.businessfrance.fr/form";
+  // which amusement is offered: live music ticks "Live muziek", never "Mechanische muziek"; a plain "music: yes" neither
+  const amuse = box("Welke vormen van amusement of ontspanning worden er aan bezoekers geboden?", { type: "checkbox", options: ["Mechanische muziek", "Live muziek", "Films / video", "Gelegenheid tot dansen"] });
+  assert.ok(okY("Live muziek", amuse, nl));
+  assert.equal(okY("Mechanische muziek", amuse, nl), false);
+  const music: Payload = { fields: [{ label: { en: "Will the business play music?", zh: "" }, value: "Yes" }] };
+  assert.equal(okY("Live muziek", amuse, nl, music), false);
+  assert.equal(okY("Mechanische muziek", amuse, nl, music), false);
+  // no alcohol ticks the patent "ohne Alkohol"; never "mit Alkohol", nor a hotel's, which no answer says
+  const patent = box("Patentgesuch für eine neue öffentliche Gaststätte:", { type: "checkbox", options: ["PATENT A (Hotelleriegewerbe)", "PATENT E (Hotelbar)", "PATENT B (Betrieb mit Alkohol)", "PATENT C (Betrieb ohne Alkohol)"] });
+  assert.ok(okY("PATENT C (Betrieb ohne Alkohol)", patent, ch));
+  for (const o of ["PATENT A (Hotelleriegewerbe)", "PATENT E (Hotelbar)", "PATENT B (Betrieb mit Alkohol)"]) assert.equal(okY(o, patent, ch), false, o);
+  // where the box takes one option, the hotel's patent may be the one: none
+  assert.equal(okY("PATENT C (Betrieb ohne Alkohol)", { ...patent, type: "radio" }, ch), false);
+  // with every option on the topic, the one that says the answer ("alkoholfrei" says no)
+  const drinks = box("Getränke", { type: "radio", options: ["Alkoholfreie Getränke", "Getränke mit Alkohol"] });
+  assert.ok(okY("Alkoholfreie Getränke", drinks, de));
+  assert.equal(okY("Getränke mit Alkohol", drinks, de), false);
+  // a sector named for food is no answer to whether food is prepared
+  const sector = box("Main sector of activity", { tag: "select", options: ["Agriculture, food and agri-food", "Hospitality, tourism and restaurants", "Other"] });
+  assert.equal(okY("Agriculture, food and agri-food", sector, fr), false);
+  // "Speiseabgabe" is serving food
+  const speise = box("Speiseabgabe", { type: "radio", options: ["ja", "nein"] });
+  assert.ok(okY("ja", speise, de));
+  assert.equal(okY("nein", speise, de), false);
+  // a yes to live music is a yes to music; a no to live music says nothing about music
+  assert.ok(okY("ja", box("Musik im Betrieb?", { type: "radio", options: ["ja", "nein"] }), de));
+  assert.equal(okX("Non", box("Musique dans l'établissement ?", { type: "radio", options: ["Oui", "Non"] }), fr), false);
+  // a recorded step picks no option by itself: which topic it answered is the approved field's, not the value's
+  assert.equal(derivedOption("No", "choice", { ...patent, tag: "select" }), null);
+  assert.ok(partsCover(["choice"]));
+});
+
+test("a band of a count written in words, or its number twice in two languages", () => {
+  const fr = "https://welcome.businessfrance.fr/form", hk = "https://www.cfs.gov.hk/FEHB245.pdf";
+  const workforce = box("Global workforce *", { type: "radio", options: ["Fewer than 50 employees", "50 to 249 employees", "250 to 999 employees", "1,000 employees and more"] });
+  assert.ok(okY("Fewer than 50 employees", workforce, fr));
+  assert.equal(okY("50 to 249 employees", workforce, fr), false);
+  const staff = box("你的公司有多少名員工? How many staff are there in your company?", { type: "radio", options: ["少於 100 人 Below 100", "100 人或以上 100 or above"] });
+  assert.ok(okY("少於 100 人 Below 100", staff, hk));
+  assert.equal(okY("100 人或以上 100 or above", staff, hk), false);
+  // two different numbers stay a range: "10 bis 49" never reads as "under 49"
+  assert.equal(okY("10 bis 49 Beschäftigte", box("Anzahl der Beschäftigten", { type: "radio", options: ["unter 10 Beschäftigte", "10 bis 49 Beschäftigte", "50 und mehr"] }), "https://www.example.de/a.pdf"), true);
+});
+
+test("a count of those in one place is not the approved count, unless its label names the place", () => {
+  const qc = "https://cdn-contenu.quebec.ca/RE-200.pdf";
+  const options = ["Aucun", "De 1 à 5", "De 6 à 10", "De 11 à 25", "De 26 à 49", "5 000 ou plus"];
+  assert.equal(okY("De 11 à 25", box("Nombre de salariés au Québec", { type: "radio", options }), qc), false);
+  const inQc: Payload = { fields: [{ label: { en: "Number of employees in Québec", zh: "" }, value: "14" }] };
+  assert.ok(okY("De 11 à 25", box("Nombre de salariés au Québec", { type: "radio", options }), qc, inQc));
+  assert.ok(okY("De 11 à 25", box("Nombre de salariés", { type: "radio", options }), qc));
+});

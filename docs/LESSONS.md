@@ -3420,6 +3420,40 @@ fields (reply.asks), the check kept reading the old place.
 - When a check fails on output the product's own instructions ask for, fix the check to read the right place, never
   the instructions to fit the check, and never loosen what it asserts (it still needs a question about where).
 
+## 2026-12-06: a sector named for food read as a yes to preparing food
+
+**What happened.** Teaching the guard that an option can itself be the answer ("PATENT C (Betrieb ohne Alkohol)" for a
+no to alcohol, "Live muziek" for a yes to live music), the first try let "Food, Beverages & Tobacco", "Agriculture, food
+and agri-food" and "Agricultural Products & Food Production" into three investment agencies' sector menus, as the answer
+to "Will food be prepared on site? Yes". The fifth blind set caught it before it shipped.
+
+**Why.** An option that names a topic answers a yes or no only where the box asks about that topic. A list of sectors
+names topics as industries, and the box asked which industry, not whether food is cooked.
+
+**Rules.**
+- An option is the answer to an approved yes or no only where the box asks about its topic or something it is a kind of
+  ("amusement" for live music), or its options offer the topic with and without ("mit Alkohol", "ohne Alkohol"); it
+  names that one topic alone, and is the only option on it that says the approved answer.
+- A box that takes one option gets one only where every option is on the topic: beside "PATENT C (Betrieb ohne
+  Alkohol)", "PATENT A (Hotelleriegewerbe)" may be a hotel's answer, which no yes or no says.
+- Live music is narrower than music: a yes to it answers a music box yes, a no to it answers nothing about music, and a
+  plain "music: yes" picks neither "Live muziek" nor "Mechanische muziek".
+
+## 2026-12-06: a count in one province read as the whole company's
+
+**What happened.** Teaching the band reader "und mehr" and "ou plus" made Quebec's RE-200 "Nombre de salariés au Québec"
+readable, and the company's 12 employees went into "De 11 à 25": the approved count doesn't say how many of them work in
+Quebec. Set 1's pinned list of what may get in caught it before it shipped.
+
+**Why.** The box counts only those in one place. Before, its last option ("5 000 ou plus") couldn't be read, which
+refused the whole box for the wrong reason and hid the right one.
+
+**Rules.**
+- A count box that names a place ("au Québec", "in Germany") takes a band of the approved count only where the approved
+  label names that place too.
+- A rule that lets the guard read more options is scored on every held-out set, not only the one that asked for it: a
+  box refused for one reason may have had another.
+
 
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 
