@@ -325,9 +325,13 @@ type Ctx = {
 const derivedOf = (from: From): Derived | null => ("part" in from && "field" in from ? from : null);
 /** The approved field a value was typed for, and the part of it, as the trace records them. */
 const fromTrace = (from: From) => { const d = derivedOf(from); return d ? { field: d.field, part: d.part } : { field: from.label }; };
-/** What this run typed for a whole date or phone number in the form's own way, kept for the review check. A part (a
- *  day's "27", an area code) is never kept: on a review page it could be any number, so it confirms nothing. */
-const keepTyped = (ctx: Ctx, from: From, value: string) => { const d = derivedOf(from); if (d && (d.part === "date" || d.part === "tel")) (ctx.typed ??= {})[d.field] = [...(ctx.typed[d.field] ?? []), value]; };
+/** What this run typed for a whole value in the form's own way (a date, a phone number, an amount, a country's name),
+ *  kept for the review check. A part (a day's "27", an area code) is never kept: on a review page it could be any
+ *  number, so it confirms nothing. */
+const keepTyped = (ctx: Ctx, from: From, value: string) => { const d = derivedOf(from); if (d && WHOLE_PARTS.has(d.part)) (ctx.typed ??= {})[d.field] = [...(ctx.typed[d.field] ?? []), value]; };
+/** The parts that are a whole value written the form's way: a date, a phone number, an amount, an ID number without its
+ *  dashes, a country's or a yes's name in the form's language, a bare domain. */
+const WHOLE_PARTS = new Set(["date", "tel", "num", "id", "country", "yesno", "web"]);
 /** The URL is on the portal or one of the other hosts its destination names. */
 const onAny = (url: string, hosts: string[]) => hosts.some((h) => onPortal(url, h));
 /** same: the control already had that value (a no-op: not logged, not progress); it names the approved field. */

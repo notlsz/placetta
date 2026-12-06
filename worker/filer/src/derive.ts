@@ -10,7 +10,7 @@ import type { Payload } from "./types.ts";
 
 /** What the guard reads of a field: the page reader's control (page.ts), or a recorded one. */
 export type FieldText = { label: string; name?: string; id?: string; type?: string; tag?: string; hint?: string; max?: number; options?: string[]; selector?: string };
-export type Part = "date" | "day" | "month" | "year" | "tel" | "tel_cc" | "tel_area" | "tel_local" | "tel_prefix" | "tel_line" | NamePart | AddrPart;
+export type Part = "date" | "day" | "month" | "year" | "tel" | "tel_cc" | "tel_area" | "tel_local" | "tel_prefix" | "tel_line" | NamePart | AddrPart | "num" | "id" | "id_1" | "id_2" | "id_3" | "id_4" | "country" | "yesno" | "web";
 export type NamePart = "name_given" | "name_given_middle" | "name_middle" | "name_initial" | "name_family" | "name_family_suffix" | "name_family2" | "name_suffix" | "name_last_first";
 export type Derived = { label: string; field: string; part: Part };
 
@@ -1085,6 +1085,292 @@ function addressRenderings(a: Addr, box: AddrBox, c: FieldText, page: FieldText[
   return out;
 }
 
+// ---------------------------------------------------------------- amounts, measures and ID numbers
+// An approved amount ("$1,250,000", "€25,000.00"), a measure ("1,200 sq ft") or a number with digit groups ("1,200"),
+// written the way the box asks: without its symbol in a box for that same currency, with the digit groups and decimal
+// mark of the form's country (1.250.000 on a German form), in thousands where the box says so ("omitting 000"), without
+// its unit in a box for that unit. Never converted and never rounded: a box for another currency or unit, or one that
+// asks for "the currency of ..." without naming it, takes none of it; cents go only where decimals may, and a scale only
+// where it divides exactly. An ID number with dashes ("12-3456789") goes in without them where the box prints the dash
+// or can't hold it, and one group of it where the box takes that many digits.
+
+type Num = { int: string; frac: string; group: string; dec: string };
+type Amount = { num: Num; cur: string[] | null; unit: string | null };
+
+const escRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const SEPS: [string, string][] = [[",", "."], [".", ","], [" ", ","], [" ", "."], [" ", ","], [" ", ","], ["'", "."], ["’", "."]];
+/** A number as written: "1200", "85,500.50", "1.250.000", "1 250 000,00". A lone separator before exactly three digits is
+ *  a digit group where it is a comma ("1,200"); "25.000" could be either and is not read. */
+function numOf(s: string): Num | null {
+  const t = s.trim();
+  const m = t.match(/^(\d+)(?:([.,])(\d+))?$/);
+  if (m) {
+    if (m[2] && m[3].length === 3) return m[2] === "," ? { int: m[1] + m[3], frac: "", group: ",", dec: "." } : null;
+    return { int: m[1].replace(/^0+(?=\d)/, ""), frac: m[3] ?? "", group: "", dec: m[2] ?? "." };
+  }
+  for (const [g, d] of SEPS) {
+    const x = t.match(new RegExp(`^(\\d{1,3}(?:${escRe(g)}\\d{3})+)(?:${escRe(d)}(\\d+))?$`));
+    if (x) return { int: x[1].split(g).join(""), frac: x[2] ?? "", group: g, dec: d };
+  }
+  return null;
+}
+
+const CODES = "USD EUR GBP JPY CNY RMB KRW BRL MXN CAD AUD NZD INR CHF SGD HKD TWD SEK NOK DKK PLN ZAR TRY AED ILS THB MYR IDR PHP VND CZK HUF ARS CLP COP PEN".split(" ");
+const DOLLAR = "USD CAD AUD NZD SGD HKD MXN TWD ARS CLP COP".split(" ");
+// the currencies a sign may stand for: "$" for any dollar (or peso) written with it, "US$" for one
+const SIGN: Record<string, string[]> = { "$": DOLLAR, "us$": ["USD"], "u.s.$": ["USD"], "c$": ["CAD"], "ca$": ["CAD"], "a$": ["AUD"], "au$": ["AUD"], "nz$": ["NZD"], "s$": ["SGD"], "hk$": ["HKD"], "nt$": ["TWD"], "mx$": ["MXN"], "r$": ["BRL"], "€": ["EUR"], "£": ["GBP"], "¥": ["JPY", "CNY"], "￥": ["JPY", "CNY"], "円": ["JPY"], "元": ["CNY"], "₩": ["KRW"], "원": ["KRW"], "₹": ["INR"], "zł": ["PLN"] };
+for (const c of CODES) SIGN[c.toLowerCase()] ??= [c === "RMB" ? "CNY" : c];
+const SIGN_SRC = "u\\.s\\.\\s?\\$|us\\$|ca?\\$|au?\\$|nz\\$|s\\$|hk\\$|nt\\$|mx\\$|r\\$|[$€£¥￥₩₹]|円|元|원|zł";
+const CODE_SRC = CODES.join("|");
+const signOf = (x: string) => SIGN[x.replace(/\s+/g, "").toLowerCase()] ?? null;
+// the currency of a country, for a box that names none on that country's site
+const CURRENCY_OF: Record<string, string> = { US: "USD", CA: "CAD", GB: "GBP", AU: "AUD", NZ: "NZD", IN: "INR", SG: "SGD", HK: "HKD", TW: "TWD", JP: "JPY", CN: "CNY", KR: "KRW", BR: "BRL", MX: "MXN", AR: "ARS", CL: "CLP", CO: "COP", PE: "PEN", CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN", CZ: "CZK", HU: "HUF", ZA: "ZAR", TR: "TRY", AE: "AED", IL: "ILS", TH: "THB", MY: "MYR", ID: "IDR", PH: "PHP", VN: "VND" };
+for (const k of "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK".split(" ")) CURRENCY_OF[k] = "EUR";
+
+// the currencies a box's words name; "currency" without a name leaves it open
+const CUR_WORDS: [RegExp, string[]][] = [
+  [/u\.?\s?s\.?\s?dollars?|us-dollar|美元|米ドル|미국\s?달러|d[óo]lar(es)? (estadounidenses?|americanos?)|dollars? am[ée]ricains?/i, ["USD"]],
+  [W("dollars?|d[óo]lar(es)?|dollari"), DOLLAR], [/ドル|달러/u, DOLLAR],
+  [W("euros?"), ["EUR"]], [/欧元|歐元|ユーロ|유로/u, ["EUR"]],
+  [W("pounds? sterling|sterling|pounds?"), ["GBP"]], [/英镑|英鎊|ポンド|파운드/u, ["GBP"]],
+  [W("yen"), ["JPY"]], [/円|日元|日圓/u, ["JPY"]],
+  [W("yuan|renminbi"), ["CNY"]], [/人民币|人民幣/u, ["CNY"]],
+  [W("won"), ["KRW"]], [/(?<!\p{L})(천|백만|억)?원(?!\p{L})/u, ["KRW"]],
+  [W("reais"), ["BRL"]], [W("pesos?"), ["MXN", "ARS", "CLP", "COP", "PHP"]], [W("rupees?|rupias?"), ["INR"]],
+  [W("swiss francs?|francs? suisses?|franken"), ["CHF"]],
+];
+const CUR_GENERIC = /\b(currency|devise|moneda|valuta|moeda|w[äa]hrung)\b|币种|幣別|幣種|通貨|통화/iu;
+function currencyIn(text: string): string[] | null {
+  const sets: string[][] = [];
+  for (const m of text.matchAll(new RegExp(`(?<![\\p{L}])(?:${SIGN_SRC})(?![\\p{L}])|[$€£¥￥₩₹]`, "giu"))) { const k = signOf(m[0]); if (k) sets.push(k); }
+  // a currency's code in capitals only ("TRY", "PEN" and "COP" are words too)
+  for (const m of text.matchAll(new RegExp(`(?<![\\p{L}])(?:${CODE_SRC})(?![\\p{L}])`, "gu"))) sets.push(signOf(m[0])!);
+  // 元 after a count ("万元", "千元") is the yuan too, but not in 日元, 美元, 欧元 or 港元, which name their own
+  if (/(?<![日美欧歐港澳加台])元/u.test(text)) sets.push(["CNY"]);
+  for (const [re, cs] of CUR_WORDS) if (re.test(text)) sets.push(cs);
+  if (!sets.length) return null;
+  const both = sets.reduce((a, b) => a.filter((x) => b.includes(x)));
+  return both.length ? both : [...new Set(sets.flat())];
+}
+
+// the area units a value or a box names
+const UNITS: [RegExp, string][] = [
+  [/\bsq\.?\s?f(ee)?t\b\.?|square\s?f(ee|oo)t(age)?|\bsf\b|ft²|\bft2\b|平方フィート|평방피트/iu, "ft2"],
+  [/m²|\bm2\b|㎡|\bsq\.?\s?m\b|square\s?met(er|re)s?|quadratmeter|\bqm\b|m[èe]tres?\s?carr[ée]s?|metros?\s?(cuadrados|quadrados)|metri\s?quadr(at)?i|vierkante\s?meters?|平方米|平米|平方メートル|제곱미터|평방미터/iu, "m2"],
+];
+const unitIn = (text: string) => { const hits = UNITS.filter(([re]) => re.test(text)).map(([, u]) => u); return hits.length === 1 ? hits[0] : hits.length ? "mixed" : null; };
+
+/** An approved amount, measure or grouped number, with its currency (from its sign, or its label's words) and unit.
+ *  Null for anything else, a plain "12" included: it goes in as it is. */
+export function amountOf(value: string, label = ""): Amount | null {
+  const unitSrc = UNITS.map(([re]) => re.source).join("|");
+  const sign = `${SIGN_SRC}|${CODE_SRC}`;
+  const m = value.trim().match(new RegExp(`^(${sign})?\\s*(\\d[\\d.,'’ \\u00a0\\u202f]*)\\s*(${sign})?\\s*((?:${unitSrc})\\.?)?$`, "iu"));
+  if (!m || (m[1] && m[3])) return null;
+  const num = numOf(m[2]);
+  if (!num) return null;
+  const given = m[1] ?? m[3];
+  const cur = given ? signOf(given) : currencyIn(label);
+  const unit = m[4] ? unitIn(m[4]) : unitIn(label);
+  if (unit === "mixed" || (cur && unit)) return null;
+  return cur || unit || num.group ? { num, cur, unit } : null;
+}
+
+// the words of a box that asks for an amount of money, in the languages forms are written in
+const MONEY_BOX = new RegExp(`(?<![\\p{L}])(${[
+  "amount|sum|total|revenues?|sales|receipts|turnover|income|earnings|capital|investment|invested|funding|loan|fees?|costs?|price|value|valuation|rent|salary|wages?|payroll|assets|liabilit(y|ies)|equity|budget|expenses?|payments?|deposit|premium|how much",
+  "betrag|umsatz|umsätze|kapital|stammkapital|grundkapital|einkommen|einnahmen|kosten|preis|wert|miete|gehalt|lohn|investition",
+  "montant|chiffre d'affaires|revenus?|recettes|loyer|salaire|prix|co[uû]ts?|valeur",
+  "importe|monto|cantidad|ingresos|ventas|facturaci[oó]n|alquiler|sueldo|salario|precio|valor|inversi[oó]n",
+  "importo|volume d'affari|fatturato|reddito|ricavi|affitto|stipendio|prezzo|costo|valore|capitale",
+  "bedrag|omzet|inkomen|huur|loon|prijs|waarde|kapitaal",
+  "montante|receitas?|faturamento|aluguel|aluguer|renda|sal[áa]rio|pre[çc]o|custo|integralizado",
+].join("|")})(?![\\p{L}])|金额|金額|资本|資本|投资|投資|收入|营业额|營業額|销售额|銷售額|租金|工资|價格|价格|費用|费用|売上|資本金|賃料|給与|価格|매출|자본|투자|금액|수입|임대료|급여|가격`, "iu");
+const WHOLE = /whole (dollars?|euros?|pounds?|numbers?|units?|amounts?)|nearest (whole )?(dollar|euro|pound|unit)|round(ed)? (off )?to (the )?nearest|\b(omit|no|without|exclude|drop) (the )?cents\b|in unit[àa] di euro|sin (decimales|c[ée]ntimos)|ohne (cent|nachkommastellen)|volle(n)? euro|sans (d[ée]cimales?|centimes)|sem centavos/i;
+const PRINTED_CENTS = /_\s*[.,]\s?00\b|[.,]00\s*$/;
+const SCALES: [RegExp, bigint][] = [
+  [/\bin millions\b|millions of (dollars|euros|pounds)|\ben millones\b|\ben millions\b|\bin millionen\b|\bin milioni\b|百万円|백만\s?원/iu, 1000000n],
+  [/万元|萬元|万円|万圆/u, 10000n],
+  [/\bin thousands\b|thousands of (dollars|euros|pounds)|\(\s*[$€£]?\s*000'?s?\s*\)|'000|\b000s\b|000 omitted|omitting (the )?000|\ben miles\b|\ben milliers\b|\bin tausend\b|\bin migliaia\b|\bem milhares\b|千元|千円|천\s?원|(?:^|[\s|])000\s*$/iu, 1000n],
+];
+const numberLocale = (site?: string) => {
+  const k = siteCountry(site);
+  if (!k) return null;
+  try { return `${new Intl.Locale(`und-${k}`).maximize().language}-${k}`; } catch { return null; }
+};
+const groupBy = (int: string, g: string) => int.replace(/\B(?=(\d{3})+(?!\d))/g, g);
+
+/** The ways an approved amount, measure or grouped number goes into this box; none where the box is for another
+ *  currency or unit, leaves its currency open, or would need it rounded. */
+function amountRenderings(a: Amount, c: FieldText, site?: string): string[] {
+  const s = said(c);
+  if (unitIn(s) !== a.unit) return [];
+  const named = currencyIn(s);
+  // an amount only into a box that asks for money: by its words, the currency it names or the scale it is in
+  if (a.cur && !named && !MONEY_BOX.test(s) && !SCALES.some(([re]) => re.test(s))) return [];
+  const k = siteCountry(site);
+  if (a.cur) {
+    if (named) {
+      const box = named.length > 1 && k && named.includes(CURRENCY_OF[k]) ? [CURRENCY_OF[k]] : named;
+      if (!box.every((x) => a.cur!.includes(x))) return [];
+    } else if (CUR_GENERIC.test(s)) return [];
+    else if (k && !a.cur.includes(CURRENCY_OF[k])) return [];
+  } else if (named || CUR_GENERIC.test(s)) return [];
+  let { int, frac } = a.num;
+  const zero = /^0*$/.test(frac);
+  let whole = WHOLE.test(s) || PRINTED_CENTS.test(c.hint ?? "");
+  const scale = a.cur ? SCALES.find(([re]) => re.test(s))?.[1] : undefined;
+  if (scale) {
+    if (!zero || BigInt(int) % scale !== 0n) return [];
+    int = (BigInt(int) / scale).toString();
+    whole = true;
+  }
+  if (whole && !zero) return [];
+  if (whole) frac = "";
+  const loc = numberLocale(site);
+  let dec = a.num.dec;
+  const ints = new Set([int]);
+  if (loc) {
+    const f = new Intl.NumberFormat(loc, { numberingSystem: "latn", maximumFractionDigits: 0 });
+    dec = f.formatToParts(1.5).find((p) => p.type === "decimal")?.value ?? new Intl.NumberFormat(loc, { numberingSystem: "latn" }).formatToParts(1.5).find((p) => p.type === "decimal")?.value ?? dec;
+    const g = f.format(BigInt(int));
+    ints.add(g).add(g.replace(/[  ]/g, " "));
+  } else if (int.length > 3) ints.add(groupBy(int, a.num.group || (dec === "," ? "." : ",")));
+  const out: string[] = [];
+  for (const i of ints) { if (!frac || zero) out.push(i); if (frac) out.push(`${i}${dec}${frac}`); }
+  return [...new Set(out)];
+}
+
+// an ID number with dashes, from a field the customer approved as a number ("Federal EIN", "License no.")
+const ID_LABEL = /\b(f?ein|tin|itin|ubi|uei|duns|number|no|nr|num|id|identification|registration|licen[cs]e|permit|code)\b|#|番号|号码|號碼|번호|nummer|num[ée]ro|n[úu]mero/i;
+export function idOf(value: string, label = ""): string[] | null {
+  if (label && !ID_LABEL.test(label)) return null;
+  const v = value.trim();
+  if (!/^[A-Za-z0-9]+(?:[-–][A-Za-z0-9]+)+$/.test(v) || (v.match(/\d/g)?.length ?? 0) < 5) return null;
+  return v.split(/[-–]/);
+}
+const NO_DASH = /\b(no|without|omit|exclude|do not (include|use|enter|type)|don'?t (include|use|enter|type))\s+(the\s+|any\s+)?(dash(es)?|hyphens?|spaces?|special characters)\b|\b(numbers?|digits?|numeric) only\b|\bonly (numbers|digits)\b|sin (guiones|guion)|ohne (bindestrich|striche?)|sans (tirets?|traits? d'union)|senza trattin/i;
+const CELLS_DASH = /[_□☐▢]\s*[-–—]\s*[_□☐▢]/u;
+/** An ID number without its dashes where the box prints them or can't hold them; one group of it where the box takes
+ *  that many digits (an EIN's 2, then its 7). */
+function idRenderings(segs: string[], c: FieldText): { values: string[]; parts: Part[] } {
+  const s = said(c);
+  if (!ID_LABEL.test(s)) return { values: [], parts: [] };
+  const all = segs.join("");
+  const said_n = Number(s.match(/(?<!\d)(\d{1,2})[- ]?(digits?|characters?|chars?|cells?)\b/i)?.[1] ?? NaN);
+  const cap = c.max && c.max < 64 ? c.max : said_n;
+  if (NO_DASH.test(s) || CELLS_DASH.test(c.hint ?? "") || cap === all.length) return { values: [all], parts: ["id"] };
+  const hits = segs.map((x, i) => ({ x, i })).filter(({ x }) => x.length === cap);
+  return hits.length === 1 ? { values: [hits[0].x], parts: [`id_${hits[0].i + 1}` as Part] } : { values: [], parts: [] };
+}
+
+// ---------------------------------------------------------------- countries, yes and no, web addresses
+// An approved country ("United States"), yes or no, or web address, written in the form's own words: the country's name
+// and the yes or no in the language of the form's country or script ("Verenigde Staten", "アメリカ合衆国", "oui"), the
+// bare domain where the box asks for a domain. Never an abbreviation ("USA" where a form says "no abbreviations"), never
+// another country's name, and never a word that answers anything but yes or no ("有" is "have").
+
+// languages a country's forms are also written in, beyond its first
+const MORE_LANGS: Record<string, string[]> = { CA: ["fr"], CH: ["fr", "it"], BE: ["fr", "de"], LU: ["fr", "de"], SG: ["zh-Hans", "ms"], HK: ["en"], IN: ["en"], PH: ["en"], ZA: ["af"], IE: ["ga"], FI: ["sv"], MY: ["en"], NG: ["en"], KE: ["en"], PK: ["en"], IL: ["ar"], AE: ["en"], QA: ["en"], ES: ["ca", "eu", "gl"] };
+const SCRIPT_LANGS: [RegExp, string[]][] = [
+  [/[぀-ヿ]/u, ["ja"]], [/\p{Script=Hangul}/u, ["ko"]], [/\p{Script=Han}/u, ["zh-Hans", "zh-Hant", "ja"]], [/\p{Script=Cyrillic}/u, ["ru", "uk", "bg", "sr"]],
+  [/\p{Script=Greek}/u, ["el"]], [/\p{Script=Hebrew}/u, ["he"]], [/\p{Script=Arabic}/u, ["ar", "fa", "ur"]], [/\p{Script=Thai}/u, ["th"]], [/\p{Script=Devanagari}/u, ["hi"]],
+];
+// the words of a box that asks for a country, and the languages they are in ("Land" is German and Dutch)
+const COUNTRY_WORDS: [RegExp, string[]][] = [
+  [W("countr(y|ies)|nationality|citizenship"), ["en"]],
+  [W("pays|nationalit[ée]|citoyennet[ée]"), ["fr"]],
+  [W("land|staat|staatsangeh[öo]rigkeit(en)?|herkunftsland|sitzstaat|nationalit[äa]t"), ["de", "nl"]],
+  [W("nationaliteit|staatsburgerschap|vestigingsland"), ["nl"]],
+  [W("pa[ií]s|nacionalidad|ciudadan[ií]a"), ["es", "pt"]],
+  [W("nacionalidade|cidadania"), ["pt"]],
+  [W("paese|stato estero|nazionalit[àa]|cittadinanza"), ["it"]],
+  [/国籍|國籍|国家|國家|国名|國名|設立国|设立国|所在国|国・地域|国\/地区|國\/地區/u, ["ja", "zh-Hans", "zh-Hant"]],
+  [/국적|국가|나라/u, ["ko"]],
+];
+// a country of a company (where it was formed or registered) or of a person (citizenship, birth); "nationality" is both
+const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\w*|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\w*|company|corporation|entity|constitution|constituci[oó]n|constitui\\w*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\w*|enregistr\\w*|registro|registrazione)(?![\\p{L}])|設立|设立|설립|注册|登記|登记|法人|公司|회사`, "iu");
+const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\w*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon)(?![\\p{L}])|出生|출생|시민권|公民|自然人`, "iu");
+const countryKind = (text: string) => { const e = ENTITY_KIND.test(text), p = PERSON_KIND.test(text); return e === p ? null : e ? "entity" : "person"; };
+
+/** The languages this box may be written in: English, the site's country's, its script's and its country word's. */
+function formLangs(c: FieldText, site?: string): string[] {
+  // the form's own languages first (a replayed step writes the first): its site's, its words', its script's; English last
+  const out = new Set<string>();
+  const k = siteCountry(site);
+  if (k) {
+    try { const l = new Intl.Locale(`und-${k}`).maximize(); out.add(l.language === "zh" ? `zh-${l.script}` : l.language); } catch { /* not a region */ }
+    for (const x of MORE_LANGS[k] ?? []) out.add(x);
+  }
+  for (const [re, ls] of COUNTRY_WORDS) if (re.test(said(c))) for (const l of ls) out.add(l);
+  const s = [c.label, c.hint, ...(c.options ?? [])].filter(Boolean).join(" ");
+  for (const [re, ls] of SCRIPT_LANGS) if (re.test(s)) for (const l of ls) out.add(l);
+  out.delete("en");
+  return [...out, "en"];
+}
+
+// a field the customer approved as a country (not "State of incorporation": Georgia is a state there)
+const COUNTRY_FIELD = /\bcountr(y|ies)\b|\bnationalit(y|ies)\b|\bcitizenship\b/i;
+// the long English names people write in full; abbreviations ("USA", "U.K.") are not names
+const LONG_NAMES: Record<string, string[]> = { US: ["United States of America"], GB: ["United Kingdom of Great Britain and Northern Ireland"], CN: ["People's Republic of China"], KR: ["Republic of Korea", "South Korea"], NL: ["The Netherlands"], IE: ["Republic of Ireland"], HK: ["Hong Kong SAR"], RU: ["Russian Federation"], VN: ["Viet Nam"] };
+/** The approved country's code, from a field approved as a country, or null. */
+const countryValueOf = (value: string, label = "") => (!label || COUNTRY_FIELD.test(label)) && !/[,\d]/.test(value) ? countryCodeOf(value) : null;
+function countryRenderings(code: string, label: string, c: FieldText, site?: string): string[] {
+  const s = said(c);
+  const options = c.options ?? [];
+  const asks = COUNTRY_WORDS.some(([re]) => re.test(s)) || (options.length >= 3 && options.filter((o) => countryCodeOf(o)).length * 2 >= options.length);
+  if (!asks) return [];
+  const box = countryKind(s), mine = countryKind(label);
+  if (box && mine && box !== mine) return [];
+  const out = formLangs(c, site).map((l) => { try { return new Intl.DisplayNames([l], { type: "region", fallback: "none" }).of(code) ?? ""; } catch { return ""; } });
+  return [...new Set([...out, ...(LONG_NAMES[code] ?? [])].filter((n) => n && n !== code))];
+}
+
+// yes and no, as forms in each language write them
+const YES_NO: Record<string, [string[], string[]]> = {
+  en: [["yes"], ["no"]], fr: [["oui"], ["non"]], de: [["ja"], ["nein"]], es: [["sí", "si"], ["no"]], it: [["sì", "si"], ["no"]], pt: [["sim"], ["não", "nao"]],
+  nl: [["ja"], ["nee"]], sv: [["ja"], ["nej"]], da: [["ja"], ["nej"]], nb: [["ja"], ["nei"]], no: [["ja"], ["nei"]], fi: [["kyllä"], ["ei"]], pl: [["tak"], ["nie"]],
+  cs: [["ano"], ["ne"]], hu: [["igen"], ["nem"]], ro: [["da"], ["nu"]], tr: [["evet"], ["hayır"]], el: [["ναι"], ["όχι"]], ru: [["да"], ["нет"]], uk: [["так"], ["ні"]],
+  ja: [["はい"], ["いいえ"]], "zh-Hans": [["是"], ["否"]], "zh-Hant": [["是"], ["否"]], ko: [["예", "네"], ["아니요", "아니오"]], vi: [["có"], ["không"]],
+  id: [["ya"], ["tidak"]], ms: [["ya"], ["tidak"]], th: [["ใช่"], ["ไม่ใช่"]], hi: [["हाँ", "हां"], ["नहीं"]], ar: [["نعم"], ["لا"]], he: [["כן"], ["לא"]],
+  ca: [["sí"], ["no"]], af: [["ja"], ["nee"]],
+};
+/** Yes (true) or no (false), where the approved value is one of those words in any language; else null. */
+export function yesNoOf(value: string): boolean | null {
+  const v = value.trim().toLowerCase();
+  for (const [yes, no] of Object.values(YES_NO)) { if (yes.includes(v)) return true; if (no.includes(v)) return false; }
+  return null;
+}
+function yesNoRenderings(yes: boolean, c: FieldText, site?: string): string[] {
+  // only into a box that offers a choice: a "nombre" box takes a count, not "oui"
+  if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? "") || (c.options?.length ?? 0) > 0)) return [];
+  const out = formLangs(c, site).flatMap((l) => YES_NO[l]?.[yes ? 0 : 1] ?? []);
+  // Y or N only where the box offers them
+  const letter = yes ? "y" : "n";
+  if ((c.options ?? []).some((o) => o.trim().toLowerCase() === letter) || /\bY\s*\/\s*N\b/.test(c.hint ?? "")) out.push(letter.toUpperCase());
+  return [...new Set(out)];
+}
+
+// a web address, as the bare domain where the box asks for a domain
+const DOMAIN_BOX = /(?<![\p{L}])(domain|domain name|dominio|domaine|dom[íi]nio|domein|dom[äa]ne|dominium)(?![\p{L}])|域名|ドメイン|도메인/iu;
+export function webOf(value: string): { host: string; bare: string } | null {
+  const m = value.trim().match(/^(?:https?:\/\/)?((?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+))\/?$/i);
+  if (!m || !/^(https?:\/\/|www\.)/i.test(value.trim())) return null;
+  return { host: m[1], bare: m[2] };
+}
+const webRenderings = (w: { host: string; bare: string }, c: FieldText) => (DOMAIN_BOX.test(said(c)) ? [...new Set([w.host, w.bare])] : []);
+
+/** An approved country, yes or no, or web address written for this box, or null. */
+function wordRenderingsFor(f: { label: { en: string }; value: string }, c: FieldText, site?: string, want?: Part): { part: Part; values: string[]; parts?: Part[] } | null {
+  const code = !want || want === "country" ? countryValueOf(f.value, f.label.en) : null;
+  if (code) { const values = countryRenderings(code, f.label.en, c, site); return values.length ? { part: "country", values } : null; }
+  const yn = !want || want === "yesno" ? yesNoOf(f.value) : null;
+  if (yn !== null) { const values = yesNoRenderings(yn, c, site); return values.length ? { part: "yesno", values } : null; }
+  const w = !want || want === "web" ? webOf(f.value) : null;
+  if (w) { const values = webRenderings(w, c); return values.length ? { part: "web", values } : null; }
+  return null;
+}
+
 // ---------------------------------------------------------------- the guard's question
 
 const same = (a: string, b: string) => a.trim().toLowerCase().replace(/\.$/, "") === b.trim().toLowerCase().replace(/\.$/, "");
@@ -1105,22 +1391,30 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
 /** What a recorded step types now (run.ts replay): the same part of the same approved value, written for the field as
  *  it is on this run's page. Null when the page no longer asks for that part, or asks for it differently. */
 export function deriveValue(approved: string, part: Part, c: FieldText, page: FieldText[] = [c], site?: string): string | null {
-  const r = renderingsFor({ label: { en: "" }, value: approved }, c, page, site);
+  const r = recordedRenderings(approved, part, c, page, site);
   return r?.values.find((_, i) => (r.parts?.[i] ?? r.part) === part) ?? null;
 }
 
 /** For a dropdown, the option to pick: the one option that is a rendering of the recorded part. */
 export function derivedOption(approved: string, part: Part, c: FieldText, page: FieldText[] = [c], site?: string): string | null {
-  const r = renderingsFor({ label: { en: "" }, value: approved }, c, page, site);
+  const r = recordedRenderings(approved, part, c, page, site);
   const values = r?.values.filter((_, i) => (r.parts?.[i] ?? r.part) === part) ?? [];
   if (!values.length) return null;
   const hits = (c.options ?? []).filter((o) => values.some((x) => same(x, o)));
   return hits.length === 1 ? hits[0] : null;
 }
 
+/** The renderings of a recorded part: an amount's or an ID number's from that kind of value alone (an EIN also reads as
+ *  a phone number when nothing says whose field it was). */
+const recordedRenderings = (approved: string, part: Part, c: FieldText, page: FieldText[], site?: string) =>
+  part === "num" || part.startsWith("id") ? numberRenderingsFor({ label: { en: "" }, value: approved }, c, site, part)
+    : part === "country" || part === "yesno" || part === "web" ? wordRenderingsFor({ label: { en: "" }, value: approved }, c, site, part)
+    : renderingsFor({ label: { en: "" }, value: approved }, c, page, site);
+
 const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day: "day", month: "month", year: "year", tel: "as the form writes numbers", tel_cc: "country code", tel_area: "area code", tel_local: "number without the area code", tel_prefix: "first three digits", tel_line: "last four digits",
   name_given: "first name", name_given_middle: "first and middle names", name_middle: "middle name", name_initial: "middle initial", name_family: "last name", name_family_suffix: "last name and suffix", name_family2: "second surname", name_suffix: "suffix", name_last_first: "last name first",
-  addr_whole: "whole address", addr_street: "street", addr_line1: "street without the suite", addr_unit: "suite or apartment", addr_number: "street number", addr_name: "street name", addr_name_type: "street name", addr_type: "street type", addr_locality: "suburb", addr_city: "city", addr_state: "state", addr_zip: "ZIP code", addr_state_zip: "state and ZIP code", addr_city_state: "city and state", addr_city_state_zip: "city, state and ZIP code", addr_country: "country" };
+  addr_whole: "whole address", addr_street: "street", addr_line1: "street without the suite", addr_unit: "suite or apartment", addr_number: "street number", addr_name: "street name", addr_name_type: "street name", addr_type: "street type", addr_locality: "suburb", addr_city: "city", addr_state: "state", addr_zip: "ZIP code", addr_state_zip: "state and ZIP code", addr_city_state: "city and state", addr_city_state_zip: "city, state and ZIP code", addr_country: "country",
+  num: "as the form writes amounts", id: "without its dashes", id_1: "first group", id_2: "second group", id_3: "third group", id_4: "fourth group", country: "in the form's language", yesno: "in the form's language", web: "domain" };
 
 /** The ways an approved value may be written into this field, with the part each one covers (`parts`, where they differ
  *  from `part`: a given-names box may take "Robert" or "Robert J."). */
@@ -1162,6 +1456,15 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
     const r = addressRenderings(ad, box, c, page, site);
     return r.length ? { part: r[0].part, values: r.map((x) => x.value), parts: r.map((x) => x.part) } : null;
   }
+  return numberRenderingsFor(f, c, site) ?? wordRenderingsFor(f, c, site);
+}
+
+/** An approved amount, measure or ID number written for this box, or null. */
+function numberRenderingsFor(f: { label: { en: string }; value: string }, c: FieldText, site?: string, want?: Part): { part: Part; values: string[]; parts?: Part[] } | null {
+  const am = want && want !== "num" ? null : amountOf(f.value, f.label.en);
+  if (am) { const values = amountRenderings(am, c, site); return values.length ? { part: "num", values } : null; }
+  const id = want && !want.startsWith("id") ? null : idOf(f.value, f.label.en);
+  if (id) { const r = idRenderings(id, c); return r.values.length ? { part: r.parts[0], values: r.values, parts: r.parts } : null; }
   return null;
 }
 
@@ -1187,6 +1490,13 @@ export function shownOnPage(value: string, pageText: string, typed: string[] = [
       : ad.tail.split(/[\s,]+/).filter(Boolean).map(esc).join(sep);
     return new RegExp(`(?<![\\p{N}\\p{L}])${street}${sep}${tail}(?![\\p{N}\\p{L}])`, "u").test(text);
   }
+  // an amount or measure: its digits in order, in any digit groups, with its cents (or none, where they are zero)
+  const am = amountOf(value);
+  if (am) {
+    const groups = am.num.int.replace(/\B(?=(\d{3})+(?!\d))/g, " ").split(" ");
+    const frac = /^0*$/.test(am.num.frac) ? "(?:[.,]0+)?" : `[.,]${am.num.frac}0*`;
+    return new RegExp(`(?<![\\d.,])${groups.join("[,.'’\\s]?")}${frac}(?!\\d|[.,]\\d)`, "u").test(text);
+  }
   const n = telOf(value);
   if (!n) return false;
   const cc = n.cc ?? (n.nanp ? "1" : "");
@@ -1198,7 +1508,10 @@ export function shownOnPage(value: string, pageText: string, typed: string[] = [
  *  phone number's area code and the rest (run.ts counts the value as entered only then). */
 export function partsCover(parts: Iterable<string>, value = ""): boolean {
   const s = new Set(parts);
-  if (s.has("whole") || s.has("date") || s.has("tel") || s.has("name_last_first")) return true;
+  if (["whole", "date", "tel", "name_last_first", "num", "id", "country", "yesno", "web"].some((x) => s.has(x))) return true;
+  // an ID number typed in groups: every group of it
+  const segs = idOf(value);
+  if (segs && [...s].some((x) => /^id_\d$/.test(x))) return segs.every((_, i) => s.has(`id_${i + 1}`));
   if (s.has("day") && s.has("month") && s.has("year")) return true;
   // a name: its given names (with the middle, in its own box or theirs) and its family name (with any suffix)
   const nm = nameOf(value);

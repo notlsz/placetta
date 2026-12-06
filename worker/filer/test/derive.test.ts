@@ -588,3 +588,80 @@ test("a country's own box words: Malay, Chilean and South African forms, one box
   hk[0].tag = "select"; hk[0].options = ["HK", "KLN", "NT", "CA"];
   takes7(hk, 0, [], ["CA"], "https://www.ird.gov.hk/irc3111a.pdf");
 });
+
+// ---------------------------------------------------------------- amounts, measures, ID numbers, countries, yes and no
+const V: Payload = { fields: [["Expected annual sales", "$2,400,000"], ["Startup costs", "$12,345.67"], ["Share capital", "€50,000.00"], ["Floor area", "2,350 sq ft"], ["Federal EIN", "98-7654321"], ["Country of incorporation", "United States"], ["Owner's country of citizenship", "Germany"], ["Will food be prepared on site?", "Yes"], ["Website", "https://www.lotustea.example"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okV = (v: string, c: Control, site?: string, pg?: Control[]) => !!(c.tag === "select" ? optionFor(v, V, c, pg, site) : fieldFor(v, V, c, pg, site));
+
+test("an amount goes in as the form writes it, only in a box for its own currency, never rounded or converted", () => {
+  const us = "https://www.example.gov/license.pdf", de = "https://www.example.de/antrag.pdf", uk = "https://www.gov.uk/vat1";
+  // a US box for money: the digits with or without their groups; with the cents where there are any, never added
+  assert.ok(okV("2400000", box("Estimated gross receipts"), us) && okV("2,400,000", box("Estimated gross receipts"), us));
+  assert.ok(okV("12,345.67", box("Startup costs"), us) && okV("12345.67", box("Startup costs"), us));
+  assert.equal(okV("12345", box("Startup costs"), us), false, "cents dropped");
+  // "$ ____ .00" printed: the whole dollars only; a box for whole dollars takes no amount with cents, rounded or not
+  assert.ok(okV("2400000", box("Gross receipts", { hint: "$ ____ .00" }), us));
+  assert.equal(okV("2,400,000.00", box("Gross receipts", { hint: "$ ____ .00" }), us), false);
+  for (const v of ["12345.67", "12346", "12,345"]) assert.equal(okV(v, box("Startup costs", { hint: "Whole dollars only" }), us), false, v);
+  // in thousands, where it divides exactly
+  assert.ok(okV("2400", box("Annual sales (in thousands of dollars)"), us) && okV("2,400", box("Annual sales (in thousands of dollars)"), us));
+  assert.equal(okV("2400000", box("Annual sales (in thousands of dollars)"), us), false);
+  assert.equal(okV("12", box("Startup costs", { hint: "000 omitted" }), us), false, "12,345.67 in thousands would be rounded");
+  // a German form: euros in its own digit groups; never dollars, and never "the seat's currency", which it doesn't name
+  assert.ok(okV("50.000", box("Stammkapital"), de) && okV("50.000,00", box("Stammkapital"), de) && okV("50000", box("Stammkapital"), de));
+  assert.equal(okV("50,000.00", box("Stammkapital"), de), false);
+  assert.equal(okV("50.000", box("Höhe des Stammkapitals in der Währung des Sitzstaates"), de), false);
+  assert.equal(okV("2.400.000", box("Voraussichtlicher Umsatz"), de), false, "dollars on a euro form");
+  assert.equal(okV("2,400,000", box("Turnover in the next 12 months", { hint: "£" }), uk), false, "dollars in a pounds box");
+  // a site whose domain names no country (a city's portal on accela.com): a money box that names no other currency
+  assert.ok(okV("2400000", box("Gross receipts"), "https://aca-prod.accela.com/city/apply"));
+  // only a box that asks for money
+  assert.equal(okV("2400000", box("Number of employees"), us), false);
+  // a measure: without its unit in a box for that unit only
+  assert.ok(okV("2350", box("Total square footage of the facility:"), us) && okV("2,350", box("Total square footage of the facility:"), us));
+  assert.equal(okV("2350", box("Floor area (m²)"), us), false);
+  assert.equal(okV("2350", box("Floor area"), us), false, "a box that names no unit");
+  // a replayed step writes the amount for the box it meets now, and the review page may show it in any digit groups
+  assert.equal(deriveValue("$2,400,000", "num", box("Gross receipts"), [], us), "2400000");
+  assert.ok(shownOnPage("$2,400,000", "Sales: 2.400.000,00 USD") && !shownOnPage("$12,345.67", "Costs: 12,345.00"));
+});
+
+test("an ID number goes in without its dashes where the box prints them or can't hold them, and a group where it takes that many digits", () => {
+  assert.ok(okV("987654321", box("Employer identification number", { hint: "__ __ – __ __ __ __ __ __ __" })));
+  assert.ok(okV("987654321", box("EIN (no dashes)")) && okV("987654321", box("Federal tax ID", { max: 9 })));
+  assert.equal(okV("987654321", box("FEIN", { hint: "The FEIN is a nine-digit number in the format XX-XXXXXXX." })), false);
+  assert.equal(okV("987654321", box("Comments", { max: 9 })), false, "not a box for a number");
+  const split = [box("Employer identification number", { max: 2 }), box("Employer identification number", { max: 7 })];
+  assert.ok(okV("98", split[0], undefined, split) && okV("7654321", split[1], undefined, split));
+  assert.equal(deriveValue("98-7654321", "id_2", split[1], split), "7654321");
+  assert.ok(partsCover(["id_1", "id_2"], "98-7654321") && !partsCover(["id_1"], "98-7654321"));
+});
+
+test("a country, a yes or no and a domain go in in the form's own words, only where the box asks for one", () => {
+  const nl = "https://www.belastingdienst.nl/form.pdf", de = "https://www.example.de/gewa1.pdf", jp = "https://www.boj.or.jp/form.pdf", qc = "https://www.quebec.ca/re200.pdf";
+  // the company's country in a box for a company's, the owner's in a box for a person's; "nationality" may be either
+  assert.ok(okV("Verenigde Staten", box("Land van oprichting rechtspersoon"), nl));
+  assert.equal(okV("Duitsland", box("Land van oprichting rechtspersoon"), nl), false);
+  assert.ok(okV("Duitsland", box("Nationaliteit"), nl) && okV("Verenigde Staten", box("Nationaliteit"), nl));
+  assert.ok(okV("Deutschland", box("Staatsangehörigkeit"), de));
+  assert.equal(okV("Vereinigte Staaten", box("Staatsangehörigkeit"), de), false);
+  assert.ok(okV("アメリカ合衆国", box("国籍又は設立国"), jp));
+  assert.equal(okV("ドイツ", box("国籍又は設立国"), jp), false);
+  // a full name, never an abbreviation; never in a box for a province or state
+  assert.ok(okV("United States of America", box("Country of incorporation")));
+  for (const v of ["USA", "U.S.", "US"]) assert.equal(okV(v, box("Country of incorporation")), false, v);
+  assert.equal(okV("États-Unis", box("Lieu de constitution (province, territoire ou État)"), qc), false);
+  // a dropdown of countries in the form's language
+  const sel = box("Pays", { tag: "select", options: ["Allemagne", "Canada", "États-Unis", "France"] });
+  assert.ok(okV("États-Unis", sel, "https://www.example.fr/form"));
+  assert.equal(deriveValue("United States", "country", box("Land van oprichting"), [], nl), "Verenigde Staten");
+  // yes or no in the form's words, only where the box offers a choice
+  assert.ok(okV("oui", box("EFFECTIF SALARIÉ", { type: "radio", options: ["non", "oui"] }), "https://www.example.fr/m0.pdf"));
+  assert.equal(okV("oui", box("nombre"), "https://www.example.fr/m0.pdf"), false);
+  assert.ok(okV("是", box("是否在现场加工食品", { type: "radio", options: ["是", "否"] })));
+  assert.ok(okV("Y", box("Food prepared on site?", { type: "radio", options: ["Y", "N"] })));
+  assert.equal(okV("Y", box("Food prepared on site?")), false);
+  // a bare domain where the box asks for a domain
+  assert.ok(okV("lotustea.example", box("Dominio o dirección de internet")) && okV("www.lotustea.example", box("Domain name")));
+  assert.equal(okV("lotustea.example", box("Website")), false);
+});

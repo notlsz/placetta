@@ -28,6 +28,14 @@
 // change for it: main filled 12 of its 44 boxes, 20 of 60 right values, and let 10 wrong values in (a Chinese mobile in
 // a box printed "(+91)"); the first try 34, 43 and 14 wrong; after general fixes (a printed code, a country the box
 // names, a box for a number abroad, a home example, Dutch "telefoon", a lone Code box before the number) 40, 54 and 4.
+// heldout-values.json: 60 boxes for amounts, counts, measures, ID numbers, countries, yes or no, email and web addresses
+// from official forms in 13 countries (SBA 1919, W-9, BEA BE-13A, Virginia's and Chicago's food plan reviews, Fresno's
+// and Pleasanton's business licences, GewA 1, Regensburg's restaurant licence, cerfa M0, Modelo 036, D-1A, AA7/10, the
+// Belastingdienst, KVK 6, Curitiba, the Banco Central, MHLW, NTA, BOJ, SAFE, SAMR, NTS form 73, OS IN01, VAT1, RE-200,
+// RNIE), collected blind before any rule for them, 22 of them boxes that take none of the approved values (a dollar
+// amount in a euro box, square feet in a m² box): main filled 25 of its 38 boxes and 25 of 57 right values, with no
+// wrong value in; after (an amount in the box's currency and digit groups, a measure in its unit, an ID without its
+// dashes, a country's name and yes or no in the form's language, a bare domain) 37, 47 and 5, each in KNOWN.
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -46,7 +54,7 @@ type Set = { approved: [string, string][]; items: Item[] };
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Set;
 // 1: collected first, with the rules written against it; 2: collected after, scored before any change for it
 // names: person-name boxes, collected before the name rules and scored on main first
-const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json") };
+const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json") };
 const payloadOf = (set: Set): Payload => ({ fields: set.approved.map(([en, value]) => ({ label: { en, zh: en }, value })) });
 
 const control = (r: Raw, n: number): Control => ({ selector: `#c${n}`, tag: "input", type: "text", label: "", name: "", id: "", autocomplete: "", value: "", ...r });
@@ -162,6 +170,14 @@ const KNOWN: Record<string, string[]> = {
     // a Singapore office line in a "Singapore Mobile Number" box: which numbers are mobiles is not read
     "sg-mom-sg-mobile: 61234567", "sg-mom-sg-mobile: +6561234567",
   ],
+  values: [
+    // another approved answer, written the box's way, in a box for the same kind of answer: the opening investment in
+    // the gross receipts box, the "No" to alcohol as "non" or "否" on a yes-or-no, the owner's China as "CINA" or
+    // "중국" in a box whose words don't say whether it is a company's country or a person's. Which answer a box takes
+    // is the model's call, as it is for the approved values themselves, whole (counted apart, as placement)
+    "us-pleasanton-gross-receipts: 85,500.50", "fr-m0sas-employees-yesno: non", "cn-safe-has-website: 否",
+    "it-aa7-seat-foreign-state: CINA", "kr-73-foreign-corp-nationality: 중국",
+  ],
 };
 
 test("held-out agency fields: no wrong date, number, name or address part gets in", () => {
@@ -209,4 +225,19 @@ test("held-out phone boxes from 22 countries, collected after: a number goes in 
   // the print forms' printed "( )" and "(code)" (see KNOWN), Mexico's long-distance 01 (gone since 2019), and Brazil's
   // DDD in a "Telefone (DDD + número)" box rebuilt as two
   assert.deepEqual(s.missed, ["au-asic486-phone-area: 02", "au-asic486-phone-number: 55501234", "za-bi1738-employer-phone: 1234567", "mx-cofepris-lada: 01(55)", "mx-cofepris-lada: 0155", "br-lai-ddd: 11"]);
+});
+
+test("held-out value boxes from 13 countries: an amount, measure, ID number, country or yes goes in as each form writes it", () => {
+  const s = score("values");
+  assert.equal(s.fields_filled, 37);
+  // BEA's own example writes thousands with a space ("1 335"), which a US form's digit groups don't; GewA 1's "andere:"
+  // (other) is a choice the guard doesn't make and "chinesisch" a citizenship's adjective, not a name; the long names in
+  // other languages ("Stati Uniti d'America") and other common names ("米国") are not read
+  assert.deepEqual(s.missed, [
+    "us-be13a-sales-thousands: 1 250", "de-gewa1-citizenship-choice: andere:", "de-gewa1-citizenship-other: chinesisch",
+    "it-aa7-seat-foreign-state: STATI UNITI D'AMERICA", "nl-btw-country-of-formation: Verenigde Staten van Amerika",
+    "nl-kvk6-country-of-registration: Verenigde Staten van Amerika", "jp-boj-fefta-country-of-incorporation: アメリカ",
+    "jp-boj-fefta-country-of-incorporation: 米国", "mx-rnie-shareholder-nationality: Estados Unidos de América",
+    "mx-rnie-shareholder-nationality: estadounidense",
+  ]);
 });
