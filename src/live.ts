@@ -153,7 +153,7 @@ import { UNTRUSTED_RULE, wrapUntrusted } from "./security/untrusted";
 import { detectInjection } from "./security/detect";
 import { agencyUrlOk, hostOf } from "./security/registry";
 import { sanitizeOutput } from "./security/output";
-import { chainApproval, REQUEST_APPROVAL } from "./oneRound";
+import { chainApproval, REQUEST_APPROVAL, THEN_SAY } from "./oneRound";
 import { mcpReads } from "./mcp";
 
 /* ------------------------------------------------------------------ *
@@ -690,6 +690,17 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // a whole plan lists each form's line count, not its lines: prepare_application returns the lines still empty, so the
         // listing doesn't carry every label of every form into every later step (a search for one or a few forms keeps them)
         const lines = list.length <= 3;
+        // The umbilical (2026-12-06, the "Raptor" pass): a plan's listing carries each form's open lines, the ones the
+        // business's facts and its past filings of that form don't fill (exactly what prepare_application would return
+        // empty), so every form of the plan is prepared, filled and put up for approval in one round instead of a
+        // prepare round and a fill round. Labels in the form prepare_application matches; at most 12 a form.
+        const openLines = (f: OfficialForm) => {
+          try {
+            const pre = prefill(get(), f.id), away = (f.currency ?? "USD") !== "USD" || (info.country ?? "US") !== "US";
+            const open = officialFields(f, [], get().facts, away).filter(x => isBlank(x.value) && !pre.has(x.id)).map(x => x.label.en);
+            return { open_lines: open.slice(0, 12), ...(open.length > 12 ? { open_lines_more: open.length - 12 } : {}) };
+          } catch { return {}; }
+        };
         const planState = (id: string) => {
           const have = get().apps.filter(a => a.official === id);
           const no = (get().declined ?? []).filter(d => d.official === id);
@@ -703,7 +714,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             ...planState(f.id),
             ...(claimed(f) ? { claim: true, ...(f.proof ? { info_quote: f.proof.quote, ...(f.proof.en ? { info_quote_in_english: f.proof.en } : {}), info_read_on: proofCurrent(f.proof, daysFromNow(0)) ?? f.proof.checked } : {}) }
               : { claim: false, not_claimed: `No current quote from the agency's own page says this applies here${known?.conflicts.length ? ", or two official sources disagree on who issues it" : ""}. Don't tell the person it's required: say you're not sure, and that ${f.agency[lang]} (${f.info || f.url}) decides. Read that page; if it says so, cite its words.` }),
-            fee: f.fee, currency: f.currency ?? "USD", fee_note: f.feeNote?.[lang], takes: f.takes?.[lang], renews: f.renews?.[lang], fields: f.fields.length && !lines ? `${f.fields.length} lines: prepare_application returns the ones still empty` : f.fields.length ? f.fields.map(x => `Line ${x.line}: ${x.label[lang]}${x.options ? ` (${x.options.join(" / ")})` : ""}`) : "Not listed yet: prepare_application adds the lines every agency asks; read the official link for the rest",
+            fee: f.fee, currency: f.currency ?? "USD", fee_note: f.feeNote?.[lang], takes: f.takes?.[lang], renews: f.renews?.[lang], fields: f.fields.length && !lines ? `${f.fields.length} lines; open_lines are the ones the records and past filings don't fill` : f.fields.length ? f.fields.map(x => `Line ${x.line}: ${x.label[lang]}${x.options ? ` (${x.options.join(" / ")})` : ""}`) : "Not listed yet: prepare_application adds the lines every agency asks; read the official link for the rest",
+            ...(f.fields.length && !lines ? openLines(f) : {}),
             attachments: f.attach?.map(a => a[lang]), for_foreign_owners: f.foreign?.[lang], ...(f.specialist ? { needs_local_professional: f.specialist[lang] } : {}), placetta_fills_official_pdf: canFill(f), reread_agency_page_first: f.checked === "known" })),
           ...(known?.steps.length ? { local_steps: known.steps.map(a => ({ step: a.name[lang], agency: a.agency[lang], level: a.level, link: a.source.url,
             ...(a.abstain ? { claim: false, who_to_ask: a.source.url } : { claim: true, quote: a.source.quote, read_on: a.source.checked }) })) } : {}),
@@ -718,6 +730,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           not_in_library: !info.country ? "This place isn't in the library yet. Research its national and local requirements on the government's own sites, prepare each one, then skill_save what you learned so the next business there goes faster."
             : !info.local ? `The national${info.country === "US" ? ", state" : ""} steps are here; ${info.city ? info.city.en + "'s" : "the city's"} own local permits aren't. Research the city's official pages for them, then skill_save the local steps you found.`
             : list.length ? "Check the agency pages for anything local not listed (signage, alcohol, outdoor seating)." : "Nothing in the library for this. Research the agency's official page.",
+          ...(!lines && list.some(f => f.fields.length) ? { one_round: "Prepare every form you will file in one round: for each, prepare_application with its official_form_id, the values you have for its open_lines (never a guess), request_approval: true and then_say. A line only an estimate can answer goes through fill_fields with estimate: true, so the owner confirms it; whatever is still empty comes back from the prepare call." } : {}),
           library_size: FORMS.length,
         };
       },
@@ -1036,7 +1049,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         store_id: { type: "string", description: "The store this is for (from add_store or the workspace's stores). Required for a city or county permit when the business has more than one store" },
         renewal: { type: "boolean", description: "This is the renewal of one already approved" },
         owner_changed_mind: { type: "boolean", description: "The owner now says a license they said didn't apply does" },
-        request_approval: REQUEST_APPROVAL,
+        request_approval: REQUEST_APPROVAL, then_say: THEN_SAY,
       }, required: [] },
       execute(i) {
         // A licence from Placetta's library (license_rules): its name, agency, page and currency come from the entry, so the
@@ -1156,7 +1169,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     {
       name: "fill_fields",
       description: "Fill or correct fields on an application. To clear a line filled by mistake, give it an empty value (\"\"); a line that isn't on the agency's form is removed that way. Match a field by its label as find_official_forms or prepare_application gave it (with or without the 'Line N:' prefix), its line number, or its id; a label that matches nothing is added as a new field, and the result names it so you can check. Two lines with the same label take the fills in order, the empty one first. Values come from the person, the workspace facts, memory or their documents, never a guess. Not for applications already filed. Returns the fields still empty.",
-      inputSchema: { type: "object", properties: { application_id: { type: "string" }, fields: { type: "array", items: { type: "object", properties: { label: { type: "string" }, value: { type: "string" }, source: { type: "string", description: "Where the value came from, e.g. 'You told me' or 'From lease.pdf'" }, estimate: { type: "boolean", description: "true when this is your best estimate for a line nobody gave you (square footage, hours, customers a day, a food process): it shows on the card for the person to confirm or change, and nothing files until they do. Say in source what it rests on." } }, required: ["label", "value"] } }, request_approval: REQUEST_APPROVAL }, required: ["application_id", "fields"] },
+      inputSchema: { type: "object", properties: { application_id: { type: "string" }, fields: { type: "array", items: { type: "object", properties: { label: { type: "string" }, value: { type: "string" }, source: { type: "string", description: "Where the value came from, e.g. 'You told me' or 'From lease.pdf'" }, estimate: { type: "boolean", description: "true when this is your best estimate for a line nobody gave you (square footage, hours, customers a day, a food process): it shows on the card for the person to confirm or change, and nothing files until they do. Say in source what it rests on." } }, required: ["label", "value"] } }, request_approval: REQUEST_APPROVAL, then_say: THEN_SAY }, required: ["application_id", "fields"] },
       execute(i) {
         const a = findApp(i.application_id); notFiled(a);
         // an estimate is marked for the person to confirm on the card; any other fill of a line clears the mark
@@ -1280,7 +1293,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     {
       name: "request_filing_approval",
       description: "Put a complete application in front of the person to approve: they see the exact data, attachments and fee, and only their approval in the app sends it to Placetta's filing team. You never file, pay or submit anything yourself. Only works once every field is filled and every checklist document is in; otherwise it returns what's left: fill what you can, then ask the person for the rest in one short list.",
-      inputSchema: { type: "object", properties: { application_id: { type: "string" }, what_happens: { type: "array", items: { type: "string" }, description: "The exact steps that follow approval, in order (used outside a signed-in workspace)" } }, required: ["application_id"] },
+      inputSchema: { type: "object", properties: { application_id: { type: "string" }, then_say: THEN_SAY, what_happens: { type: "array", items: { type: "string" }, description: "The exact steps that follow approval, in order (used outside a signed-in workspace)" } }, required: ["application_id"] },
       async execute(i) {
         let a = findApp(i.application_id); notFiled(a);
         const bl = filingBlockers(a);

@@ -281,6 +281,22 @@
     "group": "decides",
     "verified": false,
     "source": "https://www.nyc.gov/site/dca/about/paid-safe-sick-leave-law.page"
+   },
+   {
+    "id": "life-alcohol",
+    "group": "also",
+    "verified": true,
+    "source": "https://ht.nyc-business.nyc.gov/nycbusiness/description/restaurant-wine-license",
+    "quote": "The State Liquor Authority (SLA) gives this license to restaurants.",
+    "note": "Added 2026-12-06: a restaurant's plan names the liquor license as something it may also need, with its condition (\"if you serve beer, wine or spirits\"), on the founder's \"all permits needed\" (296059b76). The case was written before that line existed."
+   },
+   {
+    "id": "life-outdoor",
+    "group": "also",
+    "verified": true,
+    "source": "https://nyc-business.nyc.gov/nycbusiness/business-services/initiatives/outdoor-dining",
+    "quote": "Eligible food service establishments may apply for outdoor dining in the roadway, sidewalk, or both.",
+    "note": "Added 2026-12-06: a restaurant's plan names New York's Dining Out NYC permit as something it may also need, with its condition (\"if you seat customers outside\"), since 68bc1e897. The case was written before that line existed."
    }
   ],
   "mustNot": [

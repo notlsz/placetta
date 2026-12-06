@@ -12,7 +12,7 @@ import { groupOf, groupsFor, toolLoader } from "./toolIntent";
 import { instantAnswer } from "./plan/instant";
 import { instantLane } from "./instantLane";
 import { typedStart } from "./start";
-import { chainApproval } from "./oneRound";
+import { chainApproval, weldedReply } from "./oneRound";
 import { daysFromNow } from "./time";
 import { addSpan, modelSpan, type Span } from "./trace";
 import { B } from "./bi";
@@ -678,6 +678,7 @@ async function roundsLoop(o: {
       }
       st.messages.push({ role: "assistant", content: data.content });
       // in the order the model asked; several lookups in a row run side by side (READ_ONLY in src/live.ts)
+      const roundCalls: { name: string; input: Record<string, unknown>; content: unknown; error: boolean }[] = [];
       const results: Record<string, unknown>[] = await runAll(uses, async u => {
         const name = String(u.name ?? ""), input = (u.input ?? {}) as Record<string, unknown>;
         const before = o.ws();
@@ -706,6 +707,7 @@ async function roundsLoop(o: {
           out = (note ? { ...r, content: `${said}\n\nNote: ${note}` } : { ...r, content: said }) as unknown as Record<string, unknown>;
           content = said; error = !!r.is_error;
         }
+        roundCalls.push({ name, input, content, error });
         if (error) st.toolErrors = (st.toolErrors ?? 0) + 1;
         try { noteCall(st.self ??= { slips: [], fixes: [] }, { name, input, content, error }, o.ws()); } catch { /* learning never breaks a run */ }
         addSpan(st.trace ??= [], { k: "tool", n: name.slice(0, 80), at, ms: Date.now() - t0, ...(error ? { ok: false } : {}), r: st.rounds });
@@ -739,6 +741,16 @@ async function roundsLoop(o: {
       st.messages.push({ role: "user", content: results });
       link();
       await o.round?.(save());
+      // The weld (src/oneRound.ts): every call in this round put its filing up for the owner's approval and carried the
+      // words to end on, so the run ends on them; the model call that would only have said so is not made.
+      const welded = st.handing ? null : weldedReply(roundCalls);
+      if (welded) {
+        made.lastToolAt = st.text.length;
+        st.text += (st.text ? "\n\n" : "") + welded;
+        st.messages.push({ role: "assistant", content: [{ type: "text", text: welded }] });
+        o.draft?.(safeOut(clean(st.text.slice(made.lastToolAt))));
+        finished = true; break;
+      }
     }
     // out of rounds with tool results the model never saw: say the work isn't finished, never "Done."
     if (!finished) { const more = capped ? overTokens(o.lang) : outOfSteps(o.lang); st.text += (st.text ? "\n\n" : "") + more; made.lastToolAt = Math.min(made.lastToolAt, st.text.length - more.length); break; }

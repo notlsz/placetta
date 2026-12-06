@@ -4304,6 +4304,67 @@ console.log("\n# One round: fill and put up for approval in the same call (src/o
   ok((await run("prepare_application", { request_approval: true })).approval === "Not from this channel." && asked === 1, "a rule that refuses the request refuses it here too");
 }
 
+console.log("\n# The Raptor pass: the reply welded into the last call, and a plan in one round (src/oneRound.ts, find_official_forms)");
+{
+  // 2026-12-06 (founder: "copy and imitate spacex raptor engine"). The last round of a filing run was a model call that
+  // only said what the tools had done; the words now ride on the call (then_say) and end the run when every call in the
+  // round put its filing up. A plan's listing carries each form's open lines, so prepare, fill and the request are one
+  // round for the whole plan.
+  const { weldedReply } = await import("../src/oneRound");
+  const { svc } = account();
+  const SAY = "Your EIN application is up for your approval.";
+  const r = await agent({
+    ws: workspace(), svc, prompt: "Get our EIN application ready.",
+    script: [
+      () => sayUse("Pulling the form.", ["find_official_forms", { search: "SS-4", place: "Flushing, NY" }]),
+      () => ask(["prepare_application", { official_form_id: "irs-ss4" }]),
+      c => {
+        const ss4 = c.out("prepare_application");
+        return ask(["fill_fields", { application_id: ss4.application_id, request_approval: true, then_say: SAY,
+          fields: (ss4.empty_fields as string[]).map(l => ({ label: l, value: ss4Choice(l) ?? real(l) ?? "Lucky Leaf Tea LLC (" + l.slice(0, 12) + ")", source: "You told me" })) }]);
+      },
+      () => say("(the welded run never asks for this round)"),
+    ],
+  });
+  const ss4 = r.w.apps.find(a => a.official === "irs-ss4");
+  ok(!!ss4 && r.w.approvals.some(a => a.kind === "file" && a.app === ss4.id), "the EIN application went up for approval", r.w.approvals.map(a => [a.kind, a.app]));
+  ok(r.bodies.length === 3, "three model rounds where it took four: the reply rode on the fill", r.bodies.length);
+  const replyText = JSON.stringify(r.reply?.text ?? "");
+  ok(replyText.includes(SAY) && !replyText.includes("never asks"), "the run ended on the words the call carried", replyText.slice(0, 200));
+
+  // nothing less than every call up for approval ends a run on its own words
+  const good = { name: "fill_fields", input: { then_say: "Up for approval." }, content: JSON.stringify({ approval: { approval_id: "ap1" } }), error: false };
+  ok(weldedReply([good]) === "Up for approval.", "a filing put up, with words: they end the run");
+  ok(weldedReply([good, { ...good, input: {} }]) === null, "a call without then_say: the model writes the reply");
+  ok(weldedReply([good, { ...good, content: JSON.stringify({ approval: "Not put up yet: fill what is still empty first." }) }]) === null, "a filing with lines still empty: the model writes the reply");
+  ok(weldedReply([{ ...good, content: JSON.stringify({ approval: { approval_requested: false, why: "missing documents" } }) }]) === null, "a request refused by its checks: the model writes the reply");
+  ok(weldedReply([{ ...good, content: JSON.stringify({ approval: { approval_id: "ap1", worth_mentioning: ["Line 9"] } }) }]) === null, "a warning the person should hear: the model writes the reply");
+  ok(weldedReply([{ ...good, error: true }]) === null && weldedReply([{ ...good, name: "remember" }]) === null, "an error, or a tool that isn't a filing's last step: the model writes the reply");
+  ok(weldedReply([{ name: "request_filing_approval", input: { then_say: "It's up." }, content: { approval_id: "ap2" }, error: false }, good]) === "It's up.\n\nUp for approval.", "several filings up: each call's words, in order");
+
+  // the umbilical: a whole plan lists each form's open lines, and preparing a form with them leaves nothing empty
+  const p = await agent({
+    ws: workspace(), svc, prompt: "Get every permit for our Flushing milk tea shop ready.",
+    script: [
+      () => sayUse("Pulling every form.", ["find_official_forms", { business: "milk tea shop", place: "Flushing, NY" }]),
+      c => {
+        const list = c.out("find_official_forms");
+        const forms = (list.forms as { official_form_id: string; open_lines?: string[]; open_lines_more?: number }[]).filter(f => Array.isArray(f.open_lines) && !f.open_lines_more).slice(0, 5);
+        return ask(...forms.map(f => ["prepare_application", { official_form_id: f.official_form_id, request_approval: true, then_say: "Up for approval.",
+          fields: f.open_lines!.map(l => ({ label: l, value: ss4Choice(l) ?? real(l) ?? "Lucky Leaf Tea LLC", source: "You told me" })) }] as [string, Record<string, unknown>]));
+      },
+      () => say("Here is where each one stands."),
+    ],
+  });
+  const listing = p.calls.find(c => c.name === "find_official_forms")?.parsed as { forms: { official_form_id: string; open_lines?: string[] }[]; one_round?: string } | undefined;
+  const withLines = (listing?.forms ?? []).filter(f => Array.isArray(f.open_lines));
+  ok(!!listing && (listing.forms?.length ?? 0) > 3 && withLines.length > 0 && !!listing.one_round, "a plan's listing carries each form's open lines and says to prepare them in one round", [listing?.forms?.length, withLines.length]);
+  const preps = p.calls.filter(c => c.name === "prepare_application" && c.ok);
+  ok(preps.length > 0 && preps.every(c => Array.isArray((c.parsed as Record<string, unknown>)?.empty_fields) && ((c.parsed as Record<string, unknown>).empty_fields as unknown[]).length === 0),
+    "every form prepared from its open lines came back with nothing empty: the listing named exactly what the call would have asked", preps.map(c => [(c.parsed as Record<string, unknown>)?.official_form_id, ((c.parsed as Record<string, unknown>)?.empty_fields as unknown[])?.length]));
+  ok(callNamed(p, "fill_fields").length === 0 && p.bodies.length <= 3, "no fill round: listing, one round for the whole plan, and at most the reply", p.bodies.length);
+}
+
 console.log("\n# A round's save runs alongside the next model call (src/serverRun.ts runRounds)");
 {
   // 2026-12-04, production traces (2026-12-03): each round's save (the workspace, the tool log, the run's state) took 1 to
