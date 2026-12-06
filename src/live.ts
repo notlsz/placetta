@@ -104,7 +104,7 @@ import { contactFor } from "./recall";
 import { daysFromNow, money, nowIso } from "./time";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
 import { companyFacts, factLines, placeFacts, type PlaceRecord } from "./connectorFacts";
-import { listsToStart, rosterLines, withRoster, type RosterPerson } from "./staffRoster";
+import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { replyMoment, scrubStep, traced } from "./replay";
 import { emailsIn, injected, SECRET_WHY, secretNumber } from "./guard";
 import { FILLABLE, blindLabel, fillDocument, filledName, formOf as docForm, gridCopy, norm, numberedCopy, parseSpot, spotId } from "./docFill";
@@ -3644,22 +3644,39 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       },
       {
         name: "get_staff",
-        description: "The team from the business's Square or Toast for a date range up to 28 days: who works (name, email, jobs, locations), their published schedules, and the hours they actually worked with breaks (paid, unpaid, missed) and overtime, with totals by person and week. Use it for food handler cards and certificates, minors' hours, overtime and meal-break rules. Each staff-credential list (food handler cards, RBS) gets one row per person who needs it, with their email from the point of sale, by itself: never ask the owner for staff names or emails it has; only the hire dates, which neither Square nor Toast keeps. It's people's personal data: use only what the compliance task needs and never paste it anywhere else. Owners only.",
+        description: "The team from the business's Square or Toast for a date range up to 28 days: who works (name, email, jobs, locations), their published schedules, and the hours they actually worked with breaks (paid, unpaid, missed) and overtime, with totals by person and week; and, when QuickBooks is connected, each person's hire date from QuickBooks (with QuickBooks alone: who works and their hire dates, no hours). Use it for food handler cards and certificates, minors' hours, overtime and meal-break rules. Each staff-credential list (food handler cards, RBS) gets one row per person who needs it, with their email and their QuickBooks hire date, by itself: never ask the owner for staff names, emails or hire dates it has; only the hire dates still missing, in one question. It's people's personal data: use only what the compliance task needs and never paste it anywhere else. Owners only.",
         inputSchema: { type: "object", properties: {
           from: { type: "string", description: "YYYY-MM-DD (default 13 days before to)" }, to: { type: "string", description: "YYYY-MM-DD (default today)" },
           location: { type: "string", description: "Optional: one location, by a word of its name or address" }, source: { type: "string", enum: POS },
         } },
         async execute(i) {
-          need(POS, "Square or Toast");
+          need([...POS, "quickbooks"], "Square, Toast or QuickBooks");
           const day = (v: unknown, k: string) => { const d = str(v, 10); if (d && !isDate(d)) throw new Error(`${k} must be a real date as YYYY-MM-DD (got "${d}")`); return d || undefined; };
+          const pos = hasAny(POS), books = hasAny(["quickbooks"]);
           const source = POS.includes(str(i.source)) ? str(i.source) : svc.connected().find(k => POS.includes(k));
-          S("searching", L(`Reading the team's schedules from ${APP_NAMES[source ?? "square"]}`, `从 ${APP_NAMES[source ?? "square"]} 读取团队排班`), source);
-          const r = await svc.integration<Record<string, unknown>>("pos_staff", { from: day(i.from, "from"), to: day(i.to, "to"), location: str(i.location, 120) || undefined, source });
+          let r: Record<string, unknown> = { source: "QuickBooks", people: [], note: "Hours and schedules come from Square or Toast; QuickBooks gives who works and their hire dates." };
+          if (pos) {
+            S("searching", L(`Reading the team's schedules from ${APP_NAMES[source ?? "square"]}`, `从 ${APP_NAMES[source ?? "square"]} 读取团队排班`), source);
+            r = await svc.integration<Record<string, unknown>>("pos_staff", { from: day(i.from, "from"), to: day(i.to, "to"), location: str(i.location, 120) || undefined, source });
+          } else { day(i.from, "from"); day(i.to, "to"); }
+          // hire dates: Square and Toast keep none; QuickBooks' Employee keeps HiredDate (src/staffRoster.ts withHireDates)
+          let fromBooks: RosterPerson[] = [], booksNote = "";
+          if (books) {
+            S("searching", L("Reading hire dates from QuickBooks", "从 QuickBooks 读取入职日期"), "quickbooks");
+            try {
+              const b = await svc.integration<{ people?: unknown }>("books_staff", {});
+              fromBooks = (Array.isArray(b.people) ? b.people : []).slice(0, 3000).map(p => p as RosterPerson).filter(p => p && typeof p.name === "string");
+            } catch (e) { booksNote = `QuickBooks didn't answer (${e instanceof Error ? e.message : "an error"}), so no hire dates were read this time.`; }
+          }
           mark();
           // the crew onto each staff-credential list (food handler cards, RBS): one row per person, with the email the
-          // point of sale keeps, so the owner types no names or emails (src/staffRoster.ts). From outside the app only
-          // the reading is returned: the lists change in the app.
-          const people = (Array.isArray(r.people) ? r.people : []) as RosterPerson[], from = APP_NAMES[source ?? "square"];
+          // point of sale keeps and the hire date QuickBooks keeps, so the owner types no names, emails or hire dates
+          // (src/staffRoster.ts). From outside the app only the reading is returned: the lists change in the app.
+          const posPeople = (Array.isArray(r.people) ? r.people : []) as RosterPerson[];
+          const people = pos ? withHireDates(posPeople, fromBooks) : fromBooks.map(p => ({ id: String(p.id ?? ""), name: p.name, email: p.email, hired: p.hired }));
+          const from = pos ? APP_NAMES[source ?? "square"] : "QuickBooks", dates = fromBooks.some(p => p.hired) ? "QuickBooks" : undefined;
+          if (!pos) r = { ...r, people: people.filter(p => cleanName(p.name)).map(p => ({ name: cleanName(p.name), ...(p.email ? { email: p.email } : {}), ...(p.hired ? { hired: p.hired } : {}) })) };
+          if (booksNote) r = { ...r, hire_dates: booksNote };
           // a list the library says the business needs and nobody added (the RBS list of a restaurant with a liquor
           // licence) is started first, the way prepare_application starts any filing, so the crew lands on it too
           const started: string[] = [];
@@ -3670,9 +3687,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           }
           const { ws: next, changes } = withRoster(get(), people, from);
           if (!changes.length || x.asked) return started.length ? { ...r, staff_lists: started.map(t => `${t}: started the list (the library says this business needs it); nobody on the team needs it yet.`) } : r;
-          const n = changes.reduce((k, c) => k + c.added.length, 0);
-          apply(w0 => audit("agent", L(`Listed ${n} staff from ${from}`, `从 ${from} 列出 ${n} 名员工`), L("Staff certificates", "员工证书"), same(changes.flatMap(c => [...c.added, ...c.reached]).join(", ").slice(0, 300)))(withRoster(w0, people, from).ws));
-          return { ...r, staff_lists: [...started.map(t => `${t}: started the list, which the library says this business needs (nobody had added it).`), ...rosterLines(next, changes, from)] };
+          const n = changes.reduce((k, c) => k + c.added.length, 0), d = changes.reduce((k, c) => k + c.dated.length, 0);
+          const what = [n ? L(`Listed ${n} staff from ${from}`, `从 ${from} 列出 ${n} 名员工`) : null, d ? L(`${d} hire date${d === 1 ? "" : "s"} from QuickBooks`, `从 QuickBooks 读取 ${d} 个入职日期`) : null].filter((v): v is NonNullable<typeof v> => !!v);
+          const title = what.length === 2 ? L(`${what[0].en}; ${what[1].en}`, `${what[0].zh}；${what[1].zh}`) : what[0] ?? L(`Staff emails from ${from}`, `从 ${from} 读取员工邮箱`);
+          apply(w0 => audit("agent", title, L("Staff certificates", "员工证书"), same(changes.flatMap(c => [...c.added, ...c.reached, ...c.dated]).filter((v, k, a) => a.indexOf(v) === k).join(", ").slice(0, 300)))(withRoster(w0, people, from).ws));
+          return { ...r, staff_lists: [...started.map(t => `${t}: started the list, which the library says this business needs (nobody had added it).`), ...rosterLines(next, changes, from, dates)] };
         },
       },
       {

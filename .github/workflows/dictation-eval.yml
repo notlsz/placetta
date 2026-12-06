@@ -1,0 +1,49 @@
+# Dictation accuracy (Dec 6, the founder: voice "100x more accurate ... for all 3 languages like Wispr Flow"):
+#   the ears       how well each speech model hears real speech in English, Mandarin and Cantonese (FLEURS),
+#                  with the requests production sends (scripts/eval/dictation-ears.ts)
+#   the editor     what the editor recovers from a browser's typical mistakes (scripts/eval/dictation-edit.ts)
+# By hand (any number of clips), weekly (a model a provider changes shows here), and on a push to main that changes
+# how dictation is heard or edited. Each ear runs only when its key is a repository secret; with none, the clips are
+# fetched, the scoring is checked and nothing is called. Results: the run's summary and its dictation-eval artifact.
+# Every action is pinned to a full commit SHA (the tag it was taken from is in the comment).
+name: Dictation eval
+on:
+  workflow_dispatch:
+    inputs:
+      clips:
+        description: "Clips a language"
+        required: false
+        default: "12"
+  schedule:
+    - cron: "23 7 * * 1"   # Mondays, 07:23 UTC
+  push:
+    branches: [main]
+    paths:
+      - supabase/functions/_shared/dictation.ts
+      - supabase/functions/tts/index.ts
+      - scripts/eval/dictation-*.ts
+      - .github/workflows/dictation-eval.yml
+concurrency:
+  group: dictation-eval
+  cancel-in-progress: true
+permissions: { contents: read }
+jobs:
+  eval:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with: { deno-version: v2.x }
+      - name: The ears on real speech
+        run: deno run --node-modules-dir=none -A scripts/eval/dictation-ears.ts --clips "${{ github.event.inputs.clips || '12' }}" --json dictation-ears.json
+      - name: The editor on a browser's mistakes
+        if: always()
+        run: deno run --node-modules-dir=none -A scripts/eval/dictation-edit.ts --json dictation-edit.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with: { name: dictation-eval, path: "dictation-ears.json\ndictation-edit.json", retention-days: 90, if-no-files-found: ignore }

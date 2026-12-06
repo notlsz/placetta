@@ -1,7 +1,7 @@
 // npm run test:speech: what talking to Odelia leaves in the message box, and what it costs.
 //   1. cleanSpeech takes out um, uh, 嗯 and 呃 and a word said twice, and leaves every other word as said
 //   2. the voice-note path (Whisper on Groq) stays far under the founder's $1 a store a month for voice, at heavy use
-import { appleEar, cleanSpeech, dictationRoute, dictationWords, newTerms, recognizerTag, sttCost, STT_USD_PER_HOUR, wavBytes, type Ear, type VoiceLang } from "../src/speech";
+import { appleEar, autoLang, cleanSpeech, dictationRoute, dictationWords, joinHeard, newTerms, readResults, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
 
 let failed = 0, passed = 0;
 const eq = (got: string, want: string, what: string) => { if (got === want) passed++; else { failed++; console.error(`  FAIL ${what}\n    got  ${JSON.stringify(got)}\n    want ${JSON.stringify(want)}`); } };
@@ -27,10 +27,11 @@ ok(Math.abs(perMinute - STT_USD_PER_HOUR / 60) < 1e-9, `a minute costs $${perMin
 // day of the month, each billed at least 10 seconds
 const heavy = 30 * 10 * sttCost(30);
 ok(heavy < 1, `heavy voice notes, a store a month: $${heavy.toFixed(3)} (under $1)`);
-// absurd use: two hours of talking every single day
-const absurd = 30 * sttCost(7200);
-ok(absurd < 50 * 0.05, `two hours a day, a store a month: $${absurd.toFixed(2)} (under 5% of the $50 ceiling)`);
-console.log(`   a minute $${perMinute.toFixed(5)}, heavy month $${heavy.toFixed(3)}, two hours a day $${absurd.toFixed(2)}`);
+// absurd use: talking all day; the day's voice budget stops the server's ear at STT_DAILY_SECONDS, then the browser hears
+const absurd = 30 * sttCost(STT_DAILY_SECONDS);
+ok(absurd < 50 * 0.05, `at the daily cap every day, a store a month: $${absurd.toFixed(2)} (under 5% of the $50 ceiling)`);
+ok(STT_DAILY_SECONDS >= 15 * 60, `the cap leaves at least 15 minutes of server hearing a day (${STT_DAILY_SECONDS} seconds)`);
+console.log(`   a minute $${perMinute.toFixed(5)}, heavy month $${heavy.toFixed(3)}, at the daily cap $${absurd.toFixed(2)}`);
 
 console.log("3. Wispr Flow's way: the language heard, the business's words, words learned, WAV for Wispr's API");
 eq(recognizerTag("yue", "zh", false), "yue-Hant-HK", "Cantonese live in Chrome and Edge");
@@ -45,15 +46,23 @@ eq(route(true, "none", "yue", true), "browser", "a server with no ear: Cantonese
 eq(route(true, null, "auto", true), "browser", "an ear not yet known counts as none");
 eq(route(true, "none", "en", false), "none", "no recognizer and no ear: nothing can hear, said at once");
 eq(route(true, "whisper", "auto", true), "server", "Whisper on: auto (mixed Chinese and English) goes to the server");
-eq(route(true, "wispr", "yue", true), "server", "Wispr on: Cantonese goes to the server");
-eq(route(true, "whisper", "en", true), "browser", "one language the browser hears live stays live");
+eq(route(true, "azure", "yue", true), "server", "an ear for Cantonese: Cantonese goes to the server");
+eq(route(true, "openai", "en", true), "server", "an ear that hears English better than the browser: English goes to it (Dec 6)");
+eq(route(true, null, "en", true), "browser", "no ear listed for the language: the browser hears it live");
 eq(route(true, "whisper", "zh", false), "server", "no recognizer: the server hears the clip");
-eq(route(false, "whisper", "auto", true), "browser", "the sample and the preview never send a clip");
-for (const s of [true, false]) for (const e of ["wispr", "whisper", "none", null] as (Ear | null)[]) for (const l of ["auto", "en", "zh", "yue"] as VoiceLang[]) for (const live of [true, false]) {
-  const r = route(s, e, l, live);
-  ok(r !== "server" || (s && (e === "wispr" || e === "whisper")), `never the server without an ear (${s} ${e} ${l} ${live})`);
-  ok(r !== "none" || !live, `a live recognizer is always used when there is one (${s} ${e} ${l})`);
+eq(dictationRoute({ server: true, ear: null, any: "whisper", lang: "yue", live: false }), "server", "no recognizer and no ear for the language: any ear the server has");
+eq(dictationRoute({ server: true, ear: null, any: "whisper", lang: "yue", live: true }), "browser", "a browser that hears takes a language the server's ears don't hear better");
+eq(route(false, "openai", "auto", true), "browser", "the sample and the preview never send a clip");
+const EARS: (Ear | null)[] = ["wispr", "openai", "azure", "whisper", "none", null];
+for (const s of [true, false]) for (const e of EARS) for (const a of EARS) for (const l of ["auto", "en", "zh", "yue"] as VoiceLang[]) for (const live of [true, false]) {
+  const r = dictationRoute({ server: s, ear: e, any: a, lang: l, live });
+  const real = (x: Ear | null) => !!x && x !== "none";
+  ok(r !== "server" || (s && (real(e) || real(a))), `never the server without an ear (${s} ${e} ${a} ${l} ${live})`);
+  ok(r !== "none" || !live, `a live recognizer is used when the server has no ear (${s} ${e} ${l})`);
+  ok(r !== "browser" || !(s && real(e)), `an ear for the language is always used over the browser (${e} ${l})`);
 }
+ok(wantsWav("wispr") && wantsWav("azure") && !wantsWav("openai") && !wantsWav("whisper") && !wantsWav(null), "WAV for Wispr Flow and Azure, the recording as it is for the rest");
+
 const words = dictationWords({ business: { en: "Moonleaf Tea", zh: "月叶茶" }, stores: [{ name: { en: "Flushing" }, address: "136-20 38th Ave, Flushing, NY 11354" }],
   apps: [{ name: { en: "H-1B visa petition (Form I-129)" }, agency: { en: "U.S. Citizenship and Immigration Services (USCIS)", zh: "美国公民及移民服务局" } }, { name: { en: "Seller's permit" }, agency: { en: "California Department of Tax and Fee Administration (CDTFA)" } }] });
 for (const w of ["Moonleaf Tea", "月叶茶", "Flushing", "I-129", "USCIS", "CDTFA", "Seller's permit"]) ok(words.includes(w), `the business's words include ${w}`);
@@ -68,6 +77,22 @@ const head = (o: number, n: number) => String.fromCharCode(...wav.slice(o, o + n
 const v = new DataView(wav.buffer);
 ok(head(0, 4) === "RIFF" && head(8, 4) === "WAVE" && v.getUint32(24, true) === 16000 && v.getUint16(22, true) === 1 && v.getUint16(34, true) === 16, "a 16 kHz mono 16-bit WAV header");
 ok(wav.length === 44 + 5 * 2 && v.getInt16(44 + 3 * 2, true) === 0x7fff && v.getInt16(44 + 4 * 2, true) === -0x8000, "samples clipped to 16 bits");
+
+
+console.log("4. the browser's take, kept whole, and Auto in the language they write in");
+const rr = readResults([{ isFinal: true, alts: ["file my sellers permit", "file my seller's permit", "file my cellar permit"] }, { isFinal: true, alts: [" for Moonleaf", " for moon leaf"] }, { isFinal: false, alts: [" T"] }]);
+eq(rr.final, "file my sellers permit for Moonleaf", "settled phrases are kept, in order");
+eq(rr.interim, " T", "what's still being heard is apart");
+eq(rr.alts.join(" | "), "file my seller's permit | file my cellar permit | for moon leaf", "the other guesses for settled phrases go to the editor");
+eq(joinHeard("file my permit", "and the sign"), "file my permit and the sign", "two sessions in English: a space between");
+eq(joinHeard("帮我申请", "营业执照"), "帮我申请营业执照", "two sessions in Chinese: none between");
+eq(joinHeard("", "  start"), "start", "the first session");
+eq(autoLang(["帮我查一下卫生许可", "什么时候到期"], "en"), "zh", "an English page, a person who writes Mandarin: Auto hears Mandarin");
+eq(autoLang(["幫我睇下個牌照幾時到期", "唔該，係咪要續期"], "en"), "yue", "written Cantonese: Auto hears Cantonese");
+eq(autoLang(["what's due this week", "file the health permit"], "zh"), "en", "a Chinese page, a person who writes English: English");
+eq(autoLang([], "zh"), "zh", "nothing written yet: the page's language");
+eq(autoLang(["ok"], "en"), "en", "too little to tell: the page's language");
+eq(autoLang(["Please file the EIN for 陈品村 LLC today"], "en"), "en", "English with a Chinese name: English");
 
 console.log(failed ? `\ntest:speech FAILED: ${failed} of ${passed + failed}` : `\ntest:speech: all ${passed} checks passed`);
 process.exit(failed ? 1 : 0);

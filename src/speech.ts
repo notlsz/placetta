@@ -1,11 +1,12 @@
 /* Talking to Odelia, the way Wispr Flow and ChatGPT dictation do it: what you say appears as you say it, the filler is
    taken out, and it lands in the message box for a look before it's sent.
 
-   Two ways in, cheapest first:
-     the browser's own speech recognition (Chrome, Edge, Safari): free, instant, English and Mandarin
-     where there's none (Firefox, some phones): the clip is recorded and transcribed on the server by Whisper on Groq
-       (supabase/functions/tts, multipart), about $0.04 an hour of audio: a minute costs $0.0007
-   Voice notes are the second path on purpose: a recorded clip, transcribed, edited, sent. */
+   Two ways in, most accurate first:
+     the server's best ear for the language (supabase/functions/tts, _shared/dictation.ts earsFor): OpenAI's
+       gpt-transcribe, Azure's Speech for Cantonese, Wispr Flow's API when Placetta has access; a recorded clip, heard,
+       edited, in the box
+     the browser's own speech recognition (Chrome, Edge, Safari) where the server has no ear for the language: free and
+       live, one language at a time, kept whole (src/hooks.ts useSpeechToText) and edited the same way */
 
 /** English and Mandarin filler, as people say it into a microphone: um, uh, er, hmm; 嗯, 呃, 额. Only sounds, never words
  *  that can carry meaning ("like", "so", "那个", "就是" stay). */
@@ -48,10 +49,13 @@ export function recordClip(stream: MediaStream, maxMs = 120_000): { stop(): Prom
   };
 }
 
-/** What talking costs, for docs/UNIT-ECONOMICS.md and the test that keeps it honest: Groq's Whisper large v3 turbo is
- *  $0.04 an hour of audio, billed at least 10 seconds a request. */
-export const STT_USD_PER_HOUR = 0.04;
-export const STT_MIN_SECONDS = 10;
+/** What hearing on the server costs, for docs/UNIT-ECONOMICS.md and the test that keeps it honest: the ear the server picks
+ *  first for most speech, OpenAI's gpt-transcribe, is $0.0045 a minute ($0.27 an hour; Whisper on Groq is $0.04). The day's
+ *  voice budget (supabase/functions/tts: 20,000 a workspace, 20 a second of audio) caps one workspace at 1,000 seconds
+ *  of server hearing a day; past it the browser hears, for nothing. */
+export const STT_USD_PER_HOUR = 0.27;
+export const STT_MIN_SECONDS = 1;
+export const STT_DAILY_SECONDS = 20000 / 20;
 export const sttCost = (seconds: number) => (Math.max(STT_MIN_SECONDS, seconds) / 3600) * STT_USD_PER_HOUR;
 
 /* ---------- Wispr Flow's way (supabase/functions/_shared/dictation.ts): the language spoken, the business's own words,
@@ -77,15 +81,65 @@ export const appleEar = (vendor = typeof navigator !== "undefined" ? navigator.v
 export const recognizerTag = (v: VoiceLang, ui: "en" | "zh", apple = appleEar()): string =>
   v === "en" ? "en-US" : v === "zh" ? "zh-CN" : v === "yue" ? (apple ? "zh-HK" : "yue-Hant-HK") : ui === "zh" ? "zh-CN" : "en-US";
 
-/** What the server hears with (the tts function's voice_config): Wispr Flow's API, Whisper on Groq, or nothing. */
-export type Ear = "wispr" | "whisper" | "none";
-/** Where one dictation is heard. The server only when it can hear and the browser can't do as well live (auto, which
- *  hears Chinese and English mixed; Cantonese; a browser with no recognizer). Otherwise the browser's own ear, in the
- *  language chosen; "none" when nothing here can hear. An ear not yet known counts as none. */
-export function dictationRoute(o: { server: boolean; ear: Ear | null; lang: VoiceLang; live: boolean }): "server" | "browser" | "none" {
-  const serverHears = o.server && (o.ear === "wispr" || o.ear === "whisper");
-  if (serverHears && (o.lang === "auto" || o.lang === "yue" || !o.live)) return "server";
-  return o.live ? "browser" : "none";
+/* ---------- the browser's own ear, kept whole (src/hooks.ts useSpeechToText) ---------- */
+
+/** What a browser heard in one take: the text, and its other guesses for the phrases it settled. */
+export type Heard = { text: string; alts: string[] };
+
+/** One result of a browser recognition session: settled or still being heard, and its guesses, best first. */
+export type SRResult = { isFinal: boolean; alts: string[] };
+/** A session's results read the way the editor needs them: the settled text, what's still being heard, and the other
+ *  guesses for the settled phrases (the n-best), each different from the one taken. Pure, so it's tested. */
+export function readResults(results: SRResult[]): { final: string; interim: string; alts: string[] } {
+  let final = "", interim = "";
+  const alts: string[] = [];
+  for (const r of results) {
+    const top = r.alts[0] ?? "";
+    if (r.isFinal) {
+      final += top;
+      for (const a of r.alts.slice(1)) { const t = a.trim(); if (t && t !== top.trim() && !alts.includes(t)) alts.push(t); }
+    } else interim += top;
+  }
+  return { final, interim, alts: alts.slice(0, 8) };
+}
+/** Two stretches of what was heard, put together: a space between Latin words, none between Chinese characters. */
+export function joinHeard(a: string, b: string): string {
+  const x = a.trimEnd(), y = b.trimStart();
+  if (!x) return y;
+  if (!y) return x;
+  return /[A-Za-z0-9.,!?]$/.test(x) && /^[A-Za-z0-9]/.test(y) ? `${x} ${y}` : x + y;
+}
+
+/** What the server hears with (the tts function's voice_config, supabase/functions/_shared/dictation.ts earConfig):
+ *  Wispr Flow's API, OpenAI's gpt-transcribe, Azure's Speech, Whisper on Groq, or nothing. */
+export type Ear = "wispr" | "openai" | "azure" | "whisper" | "none";
+/** The server's ear for each language, listed only where it hears that language better than a browser does live, and
+ *  the ear for a browser that can't hear at all. */
+export type Ears = { ears: Partial<Record<VoiceLang, Ear | null>>; any: Ear | null };
+export const NO_EARS: Ears = { ears: {}, any: null };
+const hears = (e?: Ear | null) => !!e && e !== "none";
+/** Where one dictation is heard. The server whenever it has an ear for that language (it hears it better than any
+ *  browser: scripts/eval/dictation-ears.ts); else the browser's own ear, live; else, for a browser that can't hear,
+ *  any ear the server has; "none" when nothing here can hear. An ear not yet known counts as none. */
+export function dictationRoute(o: { server: boolean; ear: Ear | null; any?: Ear | null; lang: VoiceLang; live: boolean }): "server" | "browser" | "none" {
+  if (o.server && hears(o.ear)) return "server";
+  if (o.live) return "browser";
+  return o.server && hears(o.any ?? o.ear) ? "server" : "none";
+}
+/** The ears to send a clip to WAV for: Wispr Flow's API takes only 16 kHz WAV, and Azure takes WAV from every browser
+ *  (Safari records MP4). */
+export const wantsWav = (e: Ear | null | undefined): boolean => e === "wispr" || e === "azure";
+
+/** Auto, heard by the browser (one language at a time): the language the person writes to Odelia in, from their last
+ *  few messages (Cantonese when they write it: 係, 唔, 咗, 嘅...), else the page's. Chrome hearing Chinese as English
+ *  writes nonsense, so the page's language alone was the wrong guess for anyone who writes the other one. */
+const CANTO = /[係唔咗嘅冇啲喺佢嘢乜睇揾搵咁啱嚟]|點解|而家|邊度/g;
+export function autoLang(asked: string[], ui: "en" | "zh"): "en" | "zh" | "yue" {
+  const recent = asked.slice(-6).join(" ");
+  const han = (recent.match(/\p{Script=Han}/gu) ?? []).length, latin = (recent.match(/[A-Za-z]/g) ?? []).length;
+  if (han + latin < 6) return ui;
+  if (han * 2 >= latin) return (recent.match(CANTO) ?? []).length >= 2 ? "yue" : "zh";
+  return "en";
 }
 
 /** Words learned from what the person changed after dictating (Wispr Flow "learns your unique words automatically"). */

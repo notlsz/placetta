@@ -11,7 +11,7 @@ import { resumable } from "../src/finish";
 import { B, same, type Bi } from "../src/bi";
 import type { Application, MemoryBook, Workspace } from "../src/model";
 import { CLOCKS, clockDays, clockLine, personContact, staffDue, REMIND_AHEAD } from "../src/staffClock";
-import { cleanName, listsToStart, needsCredential, servesAlcohol, withRoster, type RosterPerson } from "../src/staffRoster";
+import { cleanName, listsToStart, needsCredential, realDay, rosterLines, servesAlcohol, withHireDates, withRoster, type RosterPerson } from "../src/staffRoster";
 import { FORMS } from "../src/forms/registry";
 import { langOf as langOfText } from "../src/staff";
 
@@ -267,6 +267,31 @@ export function initiativeTests(ok: Ok, eq: Eq) {
       eq(withRoster(w1, team, "Square").changes, [], "reading the team again changes nothing");
       const typed = ws({ apps: [fhList([{ ...card("s1", "C. Ortiz"), reach: { email: "carla.personal@example.com", from: "Toast" } }])] });
       eq(withRoster(typed, team, "Square").ws.apps[0].checklist[0].reach?.email, "carla.personal@example.com", "an email already on a row is never replaced");
+      // hire dates from QuickBooks: the same email, or else one employee with the same full name; never a guess
+      const books = [
+        { name: "Carla M. Ortiz", email: "carla@example.com", hired: "2026-11-20" },
+        { name: "Diego Ruiz", hired: "2026-11-10" },
+        { name: "Ana Torres", hired: "2026-10-01" }, { name: "Ana Torres", hired: "2025-03-01" },
+        { name: "Sam Lee", hired: "2026-02-30" },
+        { name: "Rae Kim" },
+      ];
+      const datedTeam = withHireDates(team, books);
+      eq(datedTeam.map(p => [p.name, p.hired ?? null]).slice(0, 5), [["Carla Ortiz", "2026-11-20"], ["Diego Ruiz", "2026-11-10"], ["Mia Song", null], ["Sam Lee", null], ["Ana Torres", null]],
+        "Carla by her email (QuickBooks has her middle initial), Diego by his full name; two Ana Torres and a date that isn't a day give nothing");
+      eq(withHireDates([{ id: "x", name: "Diego Ruiz", hired: "2026-01-05" }], books)[0].hired, "2026-01-05", "a hire date already known is never replaced");
+      eq([realDay("2026-02-28"), realDay("2026-02-29"), realDay("2026-2-1")], ["2026-02-28", undefined, undefined], "only a real calendar day counts");
+      const wq = withRoster(w0, datedTeam, "Square");
+      const fhq = wq.ws.apps.find(a => a.id === "fh")!.checklist;
+      eq(fhq.map(c => [c.label.en, c.hired ?? null]), [["C. Ortiz", "2026-11-20"], ["Diego Ruiz", "2026-11-10"], ["Sam Lee", null], ["Ana Torres", null], ["Rae Kim", null]], "the owner's \"C. Ortiz\" row and Diego's new row carry their QuickBooks hire dates");
+      const fhChange = wq.changes.find(c => c.app === "fh")!;
+      eq([fhChange.dated, fhChange.undated], [["C. Ortiz", "Diego Ruiz"], ["Sam Lee", "Ana Torres", "Rae Kim"]], "what got a date, and who still needs one");
+      ok(/Sam Lee, Ana Torres, Rae Kim still need a hire date \(QuickBooks has none for them\)/.test(rosterLines(wq.ws, wq.changes, "Square", "QuickBooks")[0]), "Odelia asks only for the three dates QuickBooks doesn't have", rosterLines(wq.ws, wq.changes, "Square", "QuickBooks"));
+      const later = withRoster(w1, datedTeam, "Square");
+      eq(later.changes.find(c => c.app === "fh")?.dated, ["C. Ortiz", "Diego Ruiz"], "connecting QuickBooks after the rows exist dates them on the next read");
+      const ownerTyped = { ...w1, apps: w1.apps.map(a => a.id !== "fh" ? a : { ...a, checklist: a.checklist.map(c => ({ ...c, hired: "2026-11-01" })) }) };
+      eq(withRoster(ownerTyped, datedTeam, "Square").changes.filter(c => c.app === "fh"), [], "a hire date the owner typed is never replaced");
+      const mq = morning(wq.ws, today, { contacts: [] });
+      ok((mq.moves as Chase[]).some(mv => mv.kind === "chase" && mv.to.email === "diego@example.com"), "and with QuickBooks' date Diego's reminder goes out with no hire date typed by anyone", mq.moves);
       ok(needsCredential("ca-food-handler", ["经理"]) && needsCredential("ca-abc-rbs", ["调酒师"]) && !needsCredential("ca-abc-rbs", ["Cook"]), "job titles read in Chinese too; a cook isn't an alcohol server");
       eq(cleanName("  José  María-O'Neil "), "José María-O'Neil", "accents, hyphens and apostrophes are names");
       // the morning: before, each person was a name and an email the owner typed; now only the hire date
