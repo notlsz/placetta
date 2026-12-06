@@ -23,11 +23,11 @@ Rows with no property are mostly screen and wording changes, library data, the d
 
 To add a fix: put its property in the newest file in `scripts/fixes/` (or a new `sNN.ts` imported from `scripts/fix-properties.ts`), check that it fails on the fix's parent, and add its row here.
 
-## Bugs still on main
+## Bugs these properties found on main
 
-One property fails on main today, and it is the first item: a bug fixed on October 23 that came back on December 5. The rest turned up while checking these properties: each fix covered some inputs and not others. The properties here hold for what the fix covered; these are left for a fix of their own:
+Checking these properties turned up 14 bugs still on main: the first is a fix from October 23 that came back on December 5, and the rest are inputs a fix didn't cover. All 14 were fixed on December 6 in 7eb331b79, and `npm run test:live-bugs` (`scripts/live-bugs-test.ts`) holds them. What each did before that fix:
 
-1. **Kitchenware stores get food permits again (`src/plan/find.ts`, `licensesFor`, since 83bd8b4ac):** Find licenses, which every surface now uses, lists a health permit, a food facility plan check and food handler cards for "Kitchenware store" in San Jose, "Chef's kitchen supply" in Dayton and "kitchenware" in Flushing. d479e2413 fixed this on October 23 in the sample's old list; the new resolver goes through `segmentOf`, which still reads kitchenware as a restaurant (item 8). The property "food: a kitchenware or kitchen supply store is retail, while a kitchen still serves food" fails until it's fixed.
+1. **Kitchenware stores get food permits again (`src/plan/find.ts`, `licensesFor`, since 83bd8b4ac):** Find licenses, which every surface now uses, lists a health permit, a food facility plan check and food handler cards for "Kitchenware store" in San Jose, "Chef's kitchen supply" in Dayton and "kitchenware" in Flushing. d479e2413 fixed this on October 23 in the sample's old list; the new resolver goes through `segmentOf`, which still reads kitchenware as a restaurant (item 8). The property "food: a kitchenware or kitchen supply store is retail, while a kitchen still serves food" failed on main from December 5 until that fix, and holds now.
 2. **Filer guard (`worker/filer/src/guards.ts`, `mustStop`):** a passport-number box labelled in Russian (Номер паспорта), Portuguese (Número do passaporte) or German (Reisepassnummer) doesn't stop the filer; the English label does.
 3. **Places (`src/forms/registry.ts`, `placesOf`):** a street name is read as the city: "8622 Dallas Pkwy, Richardson TX 75083" and "2140 Dallas Pkwy, Plano" read as Dallas, "100 E Colorado Blvd, Pasadena, CA" also as Colorado, and "2125 Valencia St, SF" as Valencia, Spain.
 4. **Places (`placesOf`):** a metro's name in another state also gets the metro's state: "Phoenix, OR" adds Arizona, "Miami, OK" Florida, "Denver, NC" Colorado, "Austin, MN" and "Dallas, GA" Texas.
