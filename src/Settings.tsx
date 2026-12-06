@@ -41,7 +41,8 @@ import dingtalkLogo from "./assets/integrations/dingtalk.svg";
 import teamsLogo from "./assets/integrations/teams.svg";
 import wechatLogo from "./assets/integrations/wechat.svg";
 import telegramLogo from "./assets/integrations/telegram.svg";
-import { McpConnectors } from "./McpSettings";
+import { McpCustom, McpSheets, MCP_LOGOS, MCP_MONO, useMcp, type McpServer } from "./McpSettings";
+import { catalogEntry, MCP_CATALOG } from "../supabase/functions/_shared/mcp_catalog";
 import { AgentMemoryGroup } from "./AgentMemory";
 import "./agent-memory.css";
 /** The database side of agent memory, loaded only when Settings needs it in an account. */
@@ -94,7 +95,7 @@ export const Btn = ({ children, onClick, kind = "quiet", disabled, guard }: { ch
 };
 
 /** An app's logo on its own: no tile or disc behind it. */
-const Tile = ({ logo, wide, chat }: { logo?: string; wide?: boolean; chat?: boolean }) => <span className={"sg-logo" + (wide ? " wide" : "") + (logo === squareLogo ? " mono" : "")} aria-hidden="true">{logo ? <img src={logo} alt="" /> : chat ? <I.message /> : <I.deadlines />}</span>;
+const Tile = ({ logo, wide, chat }: { logo?: string; wide?: boolean; chat?: boolean }) => <span className={"sg-logo" + (wide ? " wide" : "") + (logo && MCP_MONO.has(logo) ? " mono" : "")} aria-hidden="true">{logo ? <img src={logo} alt="" /> : chat ? <I.message /> : <I.deadlines />}</span>;
 
 type HookKind = api.HookKind;
 const HOOK_HELP: Record<HookKind, { how: Bi; ph: string }> = {
@@ -160,6 +161,74 @@ const INTEGRATIONS: { group: Bi; items: Item[] }[] = [
     { kind: "dropbox_sign", name: "Dropbox Sign", why: B("Send the papers a filing needs from someone else, like the landlord's authorization letter, for signature, and see who has signed", "把申报需要他人签署的文件（如房东授权信）发出签署，并查看谁已签署") },
   ] },
 ];
+
+/* The directory, the way Claude's and ChatGPT's connector directories list apps: each app once, in a few groups, one
+   short line on what Odelia uses it for. An app with more than one way in (Slack: updates in a channel, Odelia in
+   Slack and Slack's own MCP server; Square: Placetta's sign-in or Square's MCP server) goes straight to the way that's
+   open when only one is, and otherwise lists its ways under its row. (Dec 6: the page listed Square, Slack, Gmail,
+   Google Drive and Dropbox two or three times, once per way in.) */
+type Way = { k: "native" | "hook" | "bot" | "feed"; kind: Item["kind"] } | { k: "mcp"; id: string };
+type App = { id: string; name: string; zh?: string; logo?: string; wide?: boolean; letter?: string; glyph?: "mail" | "cal" | "plug" | "sign"; why: Bi; ways: Way[] };
+const nat = (kind: Item["kind"]): Way => ({ k: "native", kind }), viaHook = (kind: HookKind): Way => ({ k: "hook", kind }), viaBot = (kind: api.BotKind): Way => ({ k: "bot", kind }), viaMcp = (id: string): Way => ({ k: "mcp", id });
+const mcpWhy = (id: string): Bi => { const e = MCP_CATALOG.find(x => x.id === id); return e ? B(e.use.en, e.use.zh) : B("", ""); };
+const SALES_WHY = B("Sales, staff and hours, for sales tax, fees and labor checks", "销售额、员工和工时，用于销售税、规费和劳动法检查");
+const STORE_WHY = B("Store addresses, phones and hours, so forms fill themselves", "门店地址、电话和营业时间，表格自动填写");
+const MAIL_WHY = B("Finds agency emails and sends the messages you approve", "查找机构来信，发送您批准的消息");
+const CAL_WHY = B("Deadlines, renewals and inspections on your calendar", "截止日期、续期和检查自动进日历");
+const FILES_WHY = B("Leases, floor plans and certificates, found and imported", "查找并导入租约、平面图和证书");
+const DIRECTORY: { group: Bi; apps: App[] }[] = [
+  { group: B("Sales, stores and accounting", "销售、门店与财务"), apps: [
+    { id: "square", name: "Square", logo: squareLogo, why: SALES_WHY, ways: [nat("square"), viaMcp("square")] },
+    { id: "toast", name: "Toast", logo: toastLogo, wide: true, why: SALES_WHY, ways: [nat("toast")] },
+    { id: "clover", name: "Clover", letter: "C", why: STORE_WHY, ways: [nat("clover")] },
+    { id: "shopify", name: "Shopify", letter: "S", why: STORE_WHY, ways: [nat("shopify")] },
+    { id: "quickbooks", name: "QuickBooks", logo: qbLogo, why: B("Gross receipts for business tax and renewals", "营业总额，用于营业税和续期"), ways: [nat("quickbooks")] },
+    { id: "xero", name: "Xero", letter: "X", why: B("Legal name, address and tax number for the forms", "公司法定名称、地址和税号，用于填写表格"), ways: [nat("xero")] },
+    { id: "stripe", name: "Stripe", logo: MCP_LOGOS.stripe, why: mcpWhy("stripe"), ways: [viaMcp("stripe")] },
+    { id: "gusto", name: "Gusto", letter: "G", why: mcpWhy("gusto"), ways: [viaMcp("gusto")] },
+    { id: "gbp", name: "Google Business Profile", zh: "Google 商家资料", letter: "G", why: STORE_WHY, ways: [nat("gbp")] },
+  ] },
+  { group: B("Email and calendar", "邮件与日历"), apps: [
+    { id: "gmail", name: "Gmail", logo: gmailLogo, why: MAIL_WHY, ways: [nat("gmail"), viaMcp("gmail")] },
+    { id: "outlook_mail", name: "Outlook Mail", logo: outlookLogo, why: MAIL_WHY, ways: [nat("outlook_mail")] },
+    { id: "mailbox", name: "QQ, 163, Yahoo or company mail", zh: "QQ、163、Yahoo 或企业邮箱", glyph: "mail", why: B("Sends approved filings from your own address and catches the agency's reply", "从您自己的邮箱发送批准的申报，并接收机构回复"), ways: [nat("mailbox")] },
+    { id: "gcal", name: "Google Calendar", logo: gcalLogo, why: CAL_WHY, ways: [nat("gcal")] },
+    { id: "outlook_cal", name: "Outlook Calendar", logo: outlookLogo, why: CAL_WHY, ways: [nat("outlook_cal")] },
+    { id: "feed", name: "Calendar feed", zh: "日历订阅", glyph: "cal", why: B("Any calendar app, by a private link", "任何日历应用，用私密链接订阅"), ways: [{ k: "feed", kind: "feed" }] },
+  ] },
+  { group: B("Team chat", "团队聊天"), apps: [
+    { id: "slack", name: "Slack", logo: slackLogo, why: B("Updates in a channel, and jobs for Odelia in Slack", "动态推送到频道，也可在 Slack 中给 Odelia 派活"), ways: [viaHook("slack"), viaBot("slack_bot"), viaMcp("slack")] },
+    { id: "teams", name: "Microsoft Teams", logo: teamsLogo, why: B("Updates in a channel, and jobs for Odelia in Teams", "动态推送到频道，也可在 Teams 中给 Odelia 派活"), ways: [viaHook("teams"), viaBot("teams_bot")] },
+    { id: "lark", name: "Lark (Feishu)", zh: "飞书", logo: larkLogo, why: B("Updates in a group, and jobs for Odelia in Lark", "动态推送到群，也可在飞书中给 Odelia 派活"), ways: [viaHook("lark"), viaBot("lark_bot")] },
+    { id: "wechat", name: "WeChat", zh: "微信", logo: wechatLogo, why: B("Teammates give Odelia jobs from your WeChat Official Account", "同事在您的微信公众号里给 Odelia 派活"), ways: [viaBot("wechat_bot")] },
+    { id: "wecom", name: "WeCom", zh: "企业微信", logo: wecomLogo, why: CHAT_WHY, ways: [viaHook("wecom")] },
+    { id: "dingtalk", name: "DingTalk", zh: "钉钉", logo: dingtalkLogo, why: CHAT_WHY, ways: [viaHook("dingtalk")] },
+    { id: "telegram", name: "Telegram", logo: telegramLogo, why: B("Teammates give Odelia jobs from your own Telegram bot", "同事通过您自己的 Telegram 机器人给 Odelia 派活"), ways: [viaBot("telegram_bot")] },
+  ] },
+  { group: B("Files and records", "文件与记录"), apps: [
+    { id: "gdrive", name: "Google Drive", zh: "Google 云端硬盘", logo: gdriveLogo, why: FILES_WHY, ways: [nat("gdrive"), viaMcp("gdrive")] },
+    { id: "dropbox", name: "Dropbox", logo: dropboxLogo, why: FILES_WHY, ways: [nat("dropbox"), viaMcp("dropbox")] },
+    { id: "box", name: "Box", logo: MCP_LOGOS.box, why: mcpWhy("box"), ways: [viaMcp("box")] },
+    { id: "notion", name: "Notion", logo: MCP_LOGOS.notion, why: mcpWhy("notion"), ways: [viaMcp("notion")] },
+    { id: "airtable", name: "Airtable", logo: MCP_LOGOS.airtable, why: mcpWhy("airtable"), ways: [viaMcp("airtable")] },
+    { id: "dropbox_sign", name: "Dropbox Sign", glyph: "sign", why: B("Sends papers out for signature, like the landlord's letter", "把文件发出签署，如房东授权信"), ways: [nat("dropbox_sign")] },
+  ] },
+  { group: B("Tasks and contacts", "任务与联系人"), apps: [
+    { id: "linear", name: "Linear", logo: MCP_LOGOS.linear, why: mcpWhy("linear"), ways: [viaMcp("linear")] },
+    { id: "asana", name: "Asana", logo: MCP_LOGOS.asana, why: mcpWhy("asana"), ways: [viaMcp("asana")] },
+    { id: "hubspot", name: "HubSpot", logo: MCP_LOGOS.hubspot, why: mcpWhy("hubspot"), ways: [viaMcp("hubspot")] },
+    { id: "zapier", name: "Zapier", logo: MCP_LOGOS.zapier, why: mcpWhy("zapier"), ways: [viaMcp("zapier")] },
+  ] },
+  { group: B("Build your own", "自建连接"), apps: [
+    { id: "webhook", name: "Webhook (Zapier, Make, n8n)", zh: "Webhook（Zapier、Make、n8n）", glyph: "plug", why: B("The same updates as data, for Zapier, Make, n8n or your own system", "同样的动态以数据形式发给 Zapier、Make、n8n 或您自己的系统"), ways: [viaHook("webhook")] },
+  ] },
+];
+const itemOf = (kind: Item["kind"]) => INTEGRATIONS.flatMap(g => g.items).find(x => x.kind === kind);
+/** The line beside one way in, under an app with more than one. */
+const wayLabel = (app: App, w: Way): Bi => w.k === "mcp" ? mcpWhy(w.id)
+  : w.k === "hook" ? B("Deadlines, renewals and filing updates in a channel", "截止日期、续期和申报进展推送到频道")
+  : w.k === "bot" ? B(`Give Odelia jobs in ${app.name}`, `在${app.zh ?? app.name}中给 Odelia 派活`)
+  : itemOf(w.kind)?.why ?? app.why;
 
 /** A copyable block: the label to copy, then the text. */
 const CodeBlock = ({ text, copy, zh }: { text: string; copy: (t: string) => void; zh: boolean }) =>
@@ -335,6 +404,9 @@ function BankGroup() {
 function Integrations() {
   const { b, lang, cloud, say } = useApp();
   const pin = usePin();
+  const mcp = useMcp(pin);
+  // the app whose ways in are open under its row
+  const [openApp, setOpenApp] = useState<string | null>(null);
   const [feed, setFeed] = useState("");
   const [q, setQ] = useState(() => { const a = pendingApp; pendingApp = ""; return a; });
   const [only, setOnly] = useState(false);
@@ -399,13 +471,96 @@ function Integrations() {
     const ok = await cloud.connectHook(form.kind, form.url.trim(), form.secret.trim());
     setForm(ok ? null : { ...form, busy: false });
   };
-  // the directory, the way Claude's connector directory works: search by name or use, and see only what's connected
+  // the directory (DIRECTORY): search by name or use, and see only what's connected
   const needle = q.trim().toLowerCase();
-  const shown = INTEGRATIONS.map(g => ({ ...g, items: g.items.filter(it => (!only || (it.kind !== "feed" && !!conn(it.kind)))
-    && (!needle || [it.name, it.zh ?? "", it.why.en, it.why.zh, g.group.en, g.group.zh, it.maps?.en ?? "", it.maps?.zh ?? ""].some(s => s.toLowerCase().includes(needle)))) })).filter(g => g.items.length);
-  const linked = (cloud?.integrations ?? []).filter(i => i.status === "connected").length;
+  type St = { on: boolean; bad: boolean; open: boolean; c?: ReturnType<typeof conn>; srv?: McpServer };
+  const stOf = (w: Way): St => {
+    if (w.k === "mcp") { const srv = mcp.byCatalog(w.id); return { on: srv?.status === "connected", bad: srv?.status === "error", open: !srv && (mcp.opens(w.id) || !!catalogEntry(w.id)?.token), srv }; }
+    if (w.k === "feed") return { on: false, bad: false, open: true };
+    const c = conn(w.kind), provider = PROVIDER_OF[w.kind as IntegrationKind];
+    const soon = !!cloud && !!avail && !!provider && !avail[provider];
+    return { on: c?.status === "connected", bad: c?.status === "error", open: !c && !soon, c };
+  };
+  const isOn = (a: App) => a.ways.some(w => { const x = stOf(w); return x.on || x.bad; });
+  const hay = (g: { group: Bi }, a: App) => [a.name, a.zh ?? "", a.why.en, a.why.zh, g.group.en, g.group.zh, ...a.ways.flatMap(w => {
+    if (w.k === "mcp") { const e = catalogEntry(w.id); return e ? [e.use.en, e.use.zh] : []; }
+    const it = itemOf(w.kind); return it ? [it.why.en, it.why.zh, it.maps?.en ?? "", it.maps?.zh ?? ""] : [];
+  })];
+  const dir = DIRECTORY.map(g => ({ ...g, apps: g.apps.filter(a => (!only || isOn(a)) && (!needle || hay(g, a).some(x => x.toLowerCase().includes(needle)))) }));
+  const linked = DIRECTORY.flatMap(g => g.apps).filter(isOn).length + mcp.servers.filter(x => !x.catalog_id).length;
+  const status = (x: St) => x.bad ? <em className="bad">{zh ? "需要重新连接" : "Reconnect needed"}</em> : <em className="ok"><I.check />{zh ? "已连接" : "Connected"}</em>;
+  /** One way in, not connected yet: its button. */
+  const start = (w: Way): ReactNode => {
+    if (w.k === "feed") return cloud ? <Btn guard kind="line" onClick={async () => { try { const u = await cloud.feedUrl(); setFeed(u); await navigator.clipboard?.writeText(u).catch(() => undefined); say(zh ? "订阅链接已复制" : "Link copied"); } catch (e) { say((e as { message: string }).message); } }}>{zh ? "复制链接" : "Copy link"}</Btn> : <Btn kind="line" onClick={demo}>{zh ? "复制链接" : "Copy link"}</Btn>;
+    if (w.k === "mcp") {
+      const e = catalogEntry(w.id)!, can = mcp.opens(w.id);
+      return <>
+        {e.token && <button type="button" className="sbtn quiet" onClick={mcp.guarded(() => mcp.useToken(e))}>{zh ? "用令牌" : "Use a token"}</button>}
+        {can && <button type="button" className={"sbtn line" + (pin.locked && cloud ? " pinned" : "")} disabled={mcp.busy === w.id} onClick={mcp.guarded(() => void mcp.connect(w.id, { catalog_id: w.id }))}>{pin.locked && cloud && <I.lock />}{mcp.busy === w.id ? (zh ? "正在连接…" : "Connecting...") : (zh ? "连接" : "Connect")}</button>}
+      </>;
+    }
+    if (w.k === "bot") return <Btn guard kind="line" onClick={() => (cloud ? void openBot(w.kind as api.BotKind) : demo())}>{zh ? "设置" : "Set up"}</Btn>;
+    // Slack signs in when its app keys are set; otherwise, like the other chats, it takes the channel's link
+    if (w.k === "hook") return <Btn guard kind="line" onClick={() => (cloud ? (w.kind === "slack" && avail?.slack ? void cloud.connect("slack") : openForm(w.kind as HookKind)) : demo())}>{zh ? "连接" : "Connect"}</Btn>;
+    const kind = w.kind as IntegrationKind;
+    const go = kind === "mailbox" ? () => setMb(m => (m ? null : { provider: "qq", address: "", code: "", smtp: "", imap: "" }))
+      : kind === "toast" ? () => void openToast()
+      : kind === "shopify" || kind === "dropbox_sign" ? () => setAsk(a => (a?.kind === kind ? null : { kind: kind as "shopify" | "dropbox_sign", v: "" }))
+      : () => void cloud!.connect(kind);
+    return <Btn guard kind="line" onClick={() => (cloud ? go() : demo())}>{zh ? "连接" : "Connect"}</Btn>;
+  };
+  /** One way in, connected (or in trouble): its status, and for an owner what can be done with it. */
+  const held = (w: Way, x: St): ReactNode => {
+    if (!cloud?.owner) return status(x);
+    if (w.k === "mcp") return !x.srv ? status(x) : <>{status(x)}
+      {x.bad && <button type="button" className="sbtn line" disabled={mcp.busy === w.id} onClick={mcp.guarded(() => void mcp.connect(w.id, { catalog_id: w.id }))}>{zh ? "重新连接" : "Reconnect"}</button>}
+      <button type="button" className="sbtn quiet" onClick={() => mcp.setShown(x.srv!.id)}>{zh ? "工具" : "Tools"}</button>
+      <button type="button" className={"sbtn quiet warm" + (pin.locked ? " pinned" : "")} disabled={mcp.busy === x.srv.id} onClick={mcp.guarded(() => mcp.disconnect(x.srv!))}>{pin.locked && <I.lock />}{zh ? "断开" : "Disconnect"}</button>
+    </>;
+    return <>{status(x)}<Btn kind="warm" guard onClick={() => void cloud.disconnect(w.kind as IntegrationKind)}>{zh ? "断开" : "Disconnect"}</Btn></>;
+  };
+  const soonTag = <em className="lock">{zh ? "即将开放" : "Opens soon"}</em>;
+  const rowsOf = (a: App) => {
+    const ways = a.ways.map(w => ({ w, x: stOf(w) }));
+    const on = ways.filter(y => y.x.on || y.x.bad), open = ways.filter(y => y.x.open);
+    const many = a.ways.length > 1, opened = openApp === a.id;
+    let right: ReactNode;
+    if (cloud && !cloud.owner) right = on.length ? status(on[0].x) : <em className="lock">{zh ? "由所有者连接" : "Owners connect"}</em>;
+    else if (!many || (!on.length && open.length === 1 && !opened)) right = on.length ? held(on[0].w, on[0].x) : open.length ? start(open[0].w) : soonTag;
+    else if (!on.length && !open.length) right = soonTag;
+    else right = <>{on.length > 0 && status(on[0].x)}<button type="button" className="sbtn line" aria-expanded={opened} onClick={() => setOpenApp(o => (o === a.id ? null : a.id))}>{opened ? (zh ? "完成" : "Done") : on.length ? (zh ? "管理" : "Manage") : (zh ? "设置" : "Set up")}</button></>;
+    const calSoon = (a.id === "gcal" || a.id === "outlook_cal") && !on.length && !open.length;
+    const why = calSoon ? B(`${a.why.en}. Until it opens, subscribe with the calendar feed below.`, `${a.why.zh}。开放前，可用下方的日历订阅。`) : a.why;
+    const acct = on.find(y => y.x.c?.account)?.x.c?.account;
+    const mark = a.logo ? <Tile logo={a.logo} wide={a.wide} />
+      : a.letter ? <span className="sg-logo sg-letter" aria-hidden="true">{a.letter}</span>
+      : <span className="sg-logo" aria-hidden="true">{a.glyph === "mail" ? <I.message /> : a.glyph === "cal" ? <I.deadlines /> : a.glyph === "sign" ? <I.pencil /> : <I.plug />}</span>;
+    return [
+      <li key={a.id} className="sg-row">
+        {mark}
+        <span className="sg-tx"><b>{zh && a.zh ? a.zh : a.name}</b><small>{b(why)}</small>{acct && <small className="sg-acct">{acct}</small>}</span>
+        <span className="sg-r">{right}</span>
+      </li>,
+      many && opened && (!cloud || cloud.owner) ? (
+        <li key={a.id + "-ways"} className="sg-ways">
+          <ul>
+            {ways.map(({ w, x }) => <li key={w.k + (w.k === "mcp" ? w.id : w.kind)}><span>{b(wayLabel(a, w))}</span><span className="sg-r">{x.on || x.bad ? held(w, x) : x.open ? start(w) : soonTag}</span></li>)}
+          </ul>
+        </li>
+      ) : null,
+      ...ways.map(({ w, x }) => {
+        if (!x.on || !cloud || w.k === "mcp" || w.k === "feed" || !x.c) return null;
+        const c = x.c;
+        if (w.kind === "wechat_bot" || w.kind === "telegram_bot") return <ChatLink key={a.id + "-link"} kind={w.kind === "wechat_bot" ? "wechat" : "telegram"} account={c.account} />;
+        if (w.k === "hook") return <HookWhen key={a.id + "-when-" + w.kind} kind={w.kind as HookKind} meta={c.meta} />;
+        if (w.kind === "gmail" || w.kind === "outlook_mail" || w.kind === "mailbox") return <InboxDocs key={a.id + "-docs"} kind={w.kind as IntegrationKind} id={c.id} />;
+        return null;
+      }),
+    ];
+  };
+  const custom = <McpCustom mcp={mcp} q={q} connected={only} />;
   return (
-    <Group id="integrations" title={B("Integrations", "集成")} note={B("Only what gets you licensed and keeps you compliant. Placetta reads what a task needs and nothing else; disconnect any time.", "只连接拿证和保持合规所需的服务。快哉只读取任务所需的内容，可随时断开。")}>
+    <Group id="integrations" title={B("Connections", "连接")} note={B("Only what gets you licensed and keeps you compliant. Placetta reads what a task needs and nothing else; disconnect any time.", "只连接拿证和保持合规所需的服务。快哉只读取任务所需的内容，可随时断开。")}>
       <div className="sg-dir" role="search">
         <input className="sk-q" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={zh ? "搜索应用，如 Notion、日历、地址" : "Search apps, like Notion, calendar or address"} aria-label={zh ? "搜索应用" : "Search apps"} />
         <span className="sg-dir-f" role="group" aria-label={zh ? "显示" : "Show"}>
@@ -413,45 +568,20 @@ function Integrations() {
           <button type="button" className={"sbtn " + (only ? "line" : "quiet")} aria-pressed={only} onClick={() => setOnly(true)}>{zh ? `已连接（${linked}）` : `Connected (${linked})`}</button>
         </span>
       </div>
-      {!shown.length && <p className="sg-note">{zh ? "没有匹配的内置应用。下面可以连接任何提供 MCP 服务器的应用。" : "No built-in app matches. Below, connect any app that offers an MCP server."}</p>}
-      {shown.map(g => (
-        <div key={g.group.en} className="sg-sub">
-          <h3>{b(g.group)}</h3>
-          <ul className="sg-list">
-            {g.items.map(it => {
-              const c = it.kind === "feed" ? undefined : conn(it.kind);
-              const provider = PROVIDER_OF[it.kind as IntegrationKind];
-              // Slack signs in when its app keys are set; otherwise, like the other chats, it takes the channel's link
-              const viaLink = it.hook && !(it.kind === "slack" && avail?.slack);
-              const soon = !!cloud && !!avail && !!provider && !avail[provider];
-              let right: ReactNode;
-              if (it.kind === "feed") right = cloud ? <Btn guard onClick={async () => { try { const u = await cloud.feedUrl(); setFeed(u); await navigator.clipboard?.writeText(u).catch(() => undefined); say(zh ? "订阅链接已复制" : "Link copied"); } catch (e) { say((e as { message: string }).message); } }}>{zh ? "复制链接" : "Copy link"}</Btn> : <Btn onClick={demo}>{zh ? "复制链接" : "Copy link"}</Btn>;
-              else if (cloud && !cloud.owner) right = c ? undefined : <em className="lock">{zh ? "由所有者连接" : "Owners connect"}</em>;
-              else if (c) right = <Btn kind="warm" guard onClick={() => void cloud!.disconnect(it.kind as IntegrationKind)}>{zh ? "断开" : "Disconnect"}</Btn>;
-              else if (soon) right = <em className="lock">{zh ? "即将开放" : "Opens soon"}</em>;
-              else if (it.kind === "mailbox") right = <Btn guard kind="line" onClick={() => (cloud ? setMb(m => (m ? null : { provider: "qq", address: "", code: "", smtp: "", imap: "" })) : demo())}>{zh ? "连接" : "Connect"}</Btn>;
-              else if (it.kind === "toast") right = <Btn guard kind="line" onClick={() => (cloud ? void openToast() : demo())}>{zh ? "连接" : "Connect"}</Btn>;
-              else if (it.kind === "shopify" || it.kind === "dropbox_sign") right = <Btn guard kind="line" onClick={() => (cloud ? setAsk(a => (a?.kind === it.kind ? null : { kind: it.kind as "shopify" | "dropbox_sign", v: "" })) : demo())}>{zh ? "连接" : "Connect"}</Btn>;
-              else if (it.bot) right = <Btn guard kind="line" onClick={() => (cloud ? void openBot(it.kind as api.BotKind) : demo())}>{zh ? "设置" : "Set up"}</Btn>;
-              else if (viaLink) right = <Btn guard kind="line" onClick={() => (cloud ? openForm(it.kind as HookKind) : demo())}>{zh ? "连接" : "Connect"}</Btn>;
-              else right = <Btn guard kind="line" onClick={() => (cloud ? void cloud.connect(it.kind as IntegrationKind) : demo())}>{zh ? "连接" : "Connect"}</Btn>;
-              // connected: the status on the right beside Disconnect, and the account it's connected as under the name
-              const status = c ? (c.status === "error" ? <em className="bad">{zh ? "需要重新连接" : "Reconnect needed"}</em> : <em className="ok"><I.check />{zh ? "已连接" : "Connected"}</em>) : null;
-              const why = soon && (it.kind === "gcal" || it.kind === "outlook_cal") ? B(`${it.why.en}. Until it opens, subscribe with the calendar feed below.`, `${it.why.zh}。开放前，可用下方的日历订阅。`) : it.why;
-              return [
-                <li key={it.kind} className="sg-row">
-                  <Tile logo={it.logo} wide={it.wide} chat={it.hook || it.bot} />
-                  <span className="sg-tx"><b>{zh && it.zh ? it.zh : it.name}</b><small>{b(why)}</small>{it.maps && <small className="sg-maps">{b(it.maps)}</small>}{c?.account && <small className="sg-acct">{c.account}</small>}</span>
-                  {(status || right) && <span className="sg-r">{status}{right}</span>}
-                </li>,
-                (it.kind === "wechat_bot" || it.kind === "telegram_bot") && c && c.status === "connected" && cloud ? <ChatLink key={it.kind + "-link"} kind={it.kind === "wechat_bot" ? "wechat" : "telegram"} account={c.account} /> : null,
-                it.hook && c && c.status === "connected" && cloud ? <HookWhen key={it.kind + "-when"} kind={it.kind as HookKind} meta={c.meta} /> : null,
-                (it.kind === "gmail" || it.kind === "outlook_mail" || it.kind === "mailbox") && c && c.status === "connected" && cloud ? <InboxDocs key={it.kind + "-docs"} kind={it.kind as IntegrationKind} id={c.id} /> : null,
-              ];
-            })}
-          </ul>
-        </div>
-      ))}
+      {!dir.some(g => g.apps.length) && !(needle && mcp.servers.some(x => !x.catalog_id)) && <p className="sg-note">{only ? (zh ? "还没有连接任何应用。" : "Nothing is connected yet.") : (zh ? "没有匹配的内置应用。下面可以连接任何提供 MCP 服务器的应用。" : "No built-in app matches. Below, connect any app that offers an MCP server.")}</p>}
+      {dir.map(g => {
+        const last = g.group.en === "Build your own";
+        if (!g.apps.length && !last) return null;
+        return (
+          <div key={g.group.en} className="sg-sub">
+            <h3>{b(g.group)}</h3>
+            <ul className="sg-list">
+              {g.apps.flatMap(rowsOf)}
+              {last && custom}
+            </ul>
+          </div>
+        );
+      })}
       {/* the longer setups open in a side sheet: Toast's code, a team chat's link, a bot's keys and WeChat's last step */}
       {toast && !conn("toast") && (
         <SetSheet title={zh ? "连接 Toast" : "Connect Toast"} sub={b(POS_WHY)} onClose={() => setToast(null)} className="sg-bot">
@@ -601,8 +731,8 @@ function Integrations() {
         </SetSheet>
       )}
       {feed && <p className="sg-note mono">{feed}</p>}
-      {/* any app's own MCP server, and the one-click list (src/McpSettings.tsx) */}
-      <McpConnectors pin={pin} q={q} connected={only} />
+      {/* a connected app's tools, and connecting any app by its address or a token (src/McpSettings.tsx) */}
+      <McpSheets mcp={mcp} />
     </Group>
   );
 }
@@ -1030,12 +1160,12 @@ function Security() {
   const zh = lang === "zh";
   const [setup, setSetup] = useState(false);
   const [factor, setFactor] = useState<string | null>(null);
-  const [pw, setPw] = useState<{ open: boolean; a: string; b: string; show: boolean; busy: boolean }>({ open: false, a: "", b: "", show: false, busy: false });
+  const [pw, setPw] = useState<{ open: boolean; a: string; show: boolean; busy: boolean }>({ open: false, a: "", show: false, busy: false });
+  const closePw = () => setPw({ open: false, a: "", show: false, busy: false });
   const savePw = async () => {
     if (pw.a.length < 8) { say(zh ? "密码至少 8 个字符。" : "Use at least 8 characters."); return; }
-    if (pw.a !== pw.b) { say(zh ? "两次输入的密码不一致。" : "The passwords don't match."); return; }
     setPw(x => ({ ...x, busy: true }));
-    try { await api.changePassword(pw.a); setPw({ open: false, a: "", b: "", show: false, busy: false }); say(zh ? "密码已更新。下次可用新密码登录。" : "Password changed. Use it next time you sign in."); }
+    try { await api.changePassword(pw.a); closePw(); say(zh ? "密码已更新。下次可用新密码登录。" : "Password changed. Use it next time you sign in."); }
     catch (e) {
       const c = (e as api.ApiError).code;
       say(c === "weak" ? (zh ? "这个密码太弱了，换一个更长或更复杂的。" : "That password is too weak. Try a longer one.") : c === "same" ? (zh ? "新密码不能与旧密码相同。" : "Pick a password different from your current one.") : c === "reauth" ? (zh ? "为安全起见，请退出后重新登录，再修改密码。" : "For security, sign out and back in, then change it.") : (e as api.ApiError).message);
@@ -1060,15 +1190,22 @@ function Security() {
         { label: B("Sign out everywhere", "在所有设备上退出"), sub: zh ? "退出所有设备上的登录，包括这台。" : "Ends every session on every device, including this one.",
           right: <Btn onClick={() => { if (window.confirm(zh ? "在所有设备上退出？" : "Sign out on every device?")) cloud.signOut(true); }}>{zh ? "全部退出" : "Sign out all"}</Btn> },
       ]}>
+      {/* one thing on the screen, as Claude's own dialogs are: a title, one field you can show, one button. A second
+          "type it again" field isn't needed when the password can be shown, and an email code always signs them in. */}
       {pw.open && (
-        <SetSheet title={zh ? "修改密码" : "Change password"} sub={zh ? "用邮箱和密码登录，或改用邮箱验证码。" : "Sign in with your email and password, or with an email code."} onClose={() => setPw({ open: false, a: "", b: "", show: false, busy: false })}>
-          <form className="sst-form pwform" onSubmit={e => { e.preventDefault(); void savePw(); }}>
-            <input id="pw-new" type={pw.show ? "text" : "password"} autoComplete="new-password" placeholder={zh ? "新密码（至少 8 个字符）" : "New password (8+ characters)"} value={pw.a} onChange={e => setPw(x => ({ ...x, a: e.target.value }))} aria-label={zh ? "新密码" : "New password"} autoFocus />
-            <input id="pw-again" type={pw.show ? "text" : "password"} autoComplete="new-password" placeholder={zh ? "再次输入新密码" : "Type it again"} value={pw.b} onChange={e => setPw(x => ({ ...x, b: e.target.value }))} aria-label={zh ? "确认新密码" : "Confirm new password"} />
-            <label className="check"><input type="checkbox" checked={pw.show} onChange={e => setPw(x => ({ ...x, show: e.target.checked }))} /><span>{zh ? "显示密码" : "Show passwords"}</span></label>
-            <div className="sst-act"><Btn onClick={() => setPw({ open: false, a: "", b: "", show: false, busy: false })}>{zh ? "取消" : "Cancel"}</Btn><button type="submit" className="sbtn ink" disabled={pw.busy || !pw.a || !pw.b}>{pw.busy ? "…" : zh ? "保存新密码" : "Save new password"}</button></div>
+        <Modal label={zh ? "修改密码" : "Change password"} onClose={closePw}>
+          <form className="pwd" onSubmit={e => { e.preventDefault(); void savePw(); }}>
+            <button type="button" className="pwd-x" onClick={closePw} aria-label={zh ? "关闭" : "Close"}><I.x /></button>
+            <h2>{zh ? "修改密码" : "Change password"}</h2>
+            <p>{zh ? "至少 8 个字符。也可以随时用邮箱验证码登录。" : "At least 8 characters. You can always sign in with an email code instead."}</p>
+            <div className="pwd-field">
+              <input id="pw-new" type={pw.show ? "text" : "password"} autoComplete="new-password" placeholder={zh ? "新密码" : "New password"} value={pw.a} onChange={e => setPw(x => ({ ...x, a: e.target.value }))} aria-label={zh ? "新密码" : "New password"} autoFocus />
+              <button type="button" className="pwd-eye" onClick={() => setPw(x => ({ ...x, show: !x.show }))} aria-pressed={pw.show} aria-label={pw.show ? (zh ? "隐藏密码" : "Hide password") : (zh ? "显示密码" : "Show password")}>{pw.show ? <I.eyeOff /> : <I.eye />}</button>
+            </div>
+            <small className={"pwd-len" + (pw.a.length >= 8 ? " ok" : "")} aria-live="polite">{pw.a.length >= 8 ? <><I.check />{zh ? "长度足够" : "Long enough"}</> : zh ? `还差 ${8 - pw.a.length} 个字符` : `${8 - pw.a.length} more character${8 - pw.a.length === 1 ? "" : "s"}`}</small>
+            <button type="submit" className="sbtn ink pwd-go" disabled={pw.busy || pw.a.length < 8}>{pw.busy ? "…" : zh ? "保存密码" : "Save password"}</button>
           </form>
-        </SetSheet>
+        </Modal>
       )}
       {setup && (
         <SetSheet title={zh ? "开启两步登录" : "Turn on two-step sign-in"} sub={zh ? "两步登录会在每次登录时要求输入手机上的验证码。" : "Two-step sign-in asks for a code from your phone each time you sign in."} onClose={() => setSetup(false)}>

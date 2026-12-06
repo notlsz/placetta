@@ -660,6 +660,23 @@ dd.src-q { border-left: 0; padding: 0; margin: 0; }
 
 .modal { display: flex; flex-direction: column; width: min(560px, 100%); max-height: calc(100% - 32px); border-radius: 26px; background: var(--bg); box-shadow: var(--lift); outline: 0; overflow: hidden; animation: pop .24s cubic-bezier(.2, .8, .2, 1); }
 .modal.wide { width: min(680px, 100%); }
+/* Change password (src/Settings.tsx Security): one field, one button, the way Claude's own dialogs ask one thing */
+.modal:has(.pwd) { width: min(440px, 100%); }
+.pwd { position: relative; display: flex; flex-direction: column; padding: 34px 32px 30px; }
+.pwd h2 { margin: 0 44px 8px 0; font: 400 26px/1.2 var(--serif); letter-spacing: -.01em; color: var(--ink); }
+.pwd > p { margin: 0 0 24px; color: var(--ink2); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.pwd-x { position: absolute; top: 18px; right: 18px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--ink2); }
+.pwd-x:hover { background: var(--mist); color: var(--ink); }
+.pwd-field { position: relative; }
+.pwd-field input { width: 100%; height: 50px; padding: 0 54px 0 16px; border: 0; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px rgba(var(--e), .14); font: 400 16px var(--sans); color: var(--ink); outline: 0; }
+.pwd-field input:focus { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pwd-eye { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--ink3); }
+.pwd-eye:hover { background: var(--mist); color: var(--ink); }
+.pwd-len { display: flex; align-items: center; gap: 6px; min-height: 18px; margin: 10px 2px 24px; color: var(--ink3); font-size: 12.5px; }
+.pwd-len.ok { color: #2F7D4F; }
+.pwd-len svg { width: 13px; height: 13px; }
+.pwd-go { display: flex; align-items: center; justify-content: center; width: 100%; height: 48px; border-radius: 14px; font-size: 15px; }
+@media (max-width: 480px) { .pwd { padding: 28px 22px 24px; } .pwd h2 { font-size: 24px; } }
 @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
 .m-h { position: relative; padding: 26px 30px 6px; background: radial-gradient(420px 160px at 30% -40px, #E8EEF6, rgba(232, 241, 252, 0) 75%) no-repeat; }
 .m-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--blue-ink); }
@@ -694,8 +711,20 @@ dd.src-q { border-left: 0; padding: 0; margin: 0; }
 .vmid { display: flex; flex-direction: column; align-items: center; justify-content: safe center; min-height: 0; overflow-y: auto; text-align: center; padding: clamp(28px, 7vh, 64px) 24px 8px; }
 .vbot { margin-bottom: clamp(10px, 3vh, 24px); }
 .vlabel { margin: 0 0 14px; font-size: 13.5px; color: var(--blue-ink); }
-/* the language heard (src/Composer.tsx): Auto, English, Mandarin, Cantonese */
-.voice .vlang { margin: 0 0 24px; }
+/* the language heard (src/VoiceLang.tsx): one pill, and a short menu with a flag beside each language */
+.vl { position: relative; margin: 0 0 26px; }
+.vl-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 10px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px rgba(var(--e), .12); color: var(--ink); font: 500 13.5px/1 var(--sans); }
+.vl-btn:hover { box-shadow: inset 0 0 0 1px rgba(var(--e), .24); }
+.vl-btn[aria-expanded="true"] { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.vl-btn > svg { width: 14px; height: 14px; color: var(--ink3); }
+.vl-flag { display: block; flex: none; width: 20px; height: 15px; border-radius: 3px; object-fit: cover; outline: 1px solid rgba(0, 0, 0, .08); outline-offset: -1px; }
+.vl-globe { display: grid; place-items: center; outline: 0; color: var(--ink2); }
+.vl-globe svg { width: 17px; height: 17px; }
+.vl-menu { position: absolute; z-index: 3; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); min-width: 208px; margin: 0; padding: 6px; list-style: none; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .08), 0 12px 32px rgba(0, 0, 0, .12); text-align: left; animation: fade .12s ease-out; }
+.vl-menu button { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 12px; border-radius: 10px; color: var(--ink); font: 400 14.5px/1 var(--sans); }
+.vl-menu button:hover, .vl-menu button:focus-visible { background: var(--mist); outline: 0; }
+.vl-menu button > span:not(.vl-flag) { flex: 1; }
+.vl-menu button > svg { color: var(--ink); }
 .vtext { margin: 0; max-width: 20ch; font: 400 clamp(24px, 4.6vh, 36px)/1.2 var(--display); letter-spacing: -.03em; color: var(--ink); text-wrap: balance; min-height: 1.2em; }
 .vtext.hint { font-size: clamp(18px, 3vh, 22px); color: var(--ink3); max-width: 26ch; }
 .vnote { margin: 22px 0 0; max-width: 46ch; font-size: 12.5px; color: var(--ink3); text-wrap: balance; }

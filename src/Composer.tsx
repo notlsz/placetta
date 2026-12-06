@@ -12,7 +12,8 @@ import { BorderBeam } from "border-beam";
 import { AgentBot, LiveBot } from "./Bot";
 import { taskVerb } from "./tasks";
 import { useSlash } from "./SlashMenu";
-import { cleanSpeech, dictationRoute, dictationWords, learnWords, readVoiceLang, recognizerTag, recordClip, saveVoiceLang, toWav16k, VOICE_LANGS, type Ear, type VoiceLang } from "./speech";
+import { cleanSpeech, dictationRoute, dictationWords, learnWords, readVoiceLang, recognizerTag, recordClip, saveVoiceLang, toWav16k, type Ear, type VoiceLang } from "./speech";
+import { VoiceLangPicker } from "./VoiceLang";
 import { PREVIEW, polishSpeech, transcribe, voiceEar } from "./cloud/api";
 import { TalkButton } from "./Talk";
 
@@ -288,11 +289,7 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
             <div className="vbot" style={{ width: botSize, height: botSize }}><AgentBot size={botSize} busy task="listening" label={t("listening")} /></div>
             <p className="vlabel">{t("listening")}</p>
             {/* the language heard: Auto hears Chinese and English mixed in one sentence, and Cantonese */}
-            {cloud && (
-              <div className="seg sm vlang" role="radiogroup" aria-label={lang === "zh" ? "说话语言" : "Language you speak"}>
-                {VOICE_LANGS.map(o => <button key={o.k} type="button" role="radio" aria-checked={vlang === o.k} aria-pressed={vlang === o.k} disabled={noteState === "busy"} onClick={() => pickLang(o.k)}>{lang === "zh" ? o.zh : o.en}</button>)}
-              </div>
-            )}
+            {cloud && <VoiceLangPicker value={vlang} zh={lang === "zh"} disabled={noteState === "busy"} onPick={pickLang} />}
             <p className={"vtext" + (heard ? "" : " hint")} aria-live="polite">{noteState === "busy" ? (server ? (lang === "zh" ? "正在整理成文字…" : "Writing it up…") : t("transcribing") + "…") : heard ? cleanSpeech(heard, lang === "zh" ? "zh" : "en") : noteState === "rec" ? (viaServer ? (lang === "zh" ? "在听。说完点“完成”，我会整理成文字。" : "Listening. Tap Done and I'll write it up.") : t("recording")) : t("tapDone")}</p>
             {note && <p className="vnote">{t(note)}</p>}
           </div>
