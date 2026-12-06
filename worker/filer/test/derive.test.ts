@@ -3,7 +3,7 @@
 // and the review check finds it on the page. The held-out set of real agency fields is test/heldout.test.ts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addressBox, addressOf, countryCodeOf, siteCountry, dateOf, datePart, dateFormat, deriveValue, derivedOption, nameOf, namePart, partsCover, personField, shownOnPage, telOf, telPart, usAddressOf, type FieldText } from "../src/derive.ts";
+import { addressBox, addressOf, countryCodeOf, siteCountry, dateOf, datePart, dateFormat, deriveValue, derivedOption, nameOf, namePart, partsCover, personField, readingsFor, shownOnPage, telOf, telPart, usAddressOf, type FieldText } from "../src/derive.ts";
 import { fieldFor, optionFor, reviewMismatch, type Control } from "../src/guards.ts";
 import type { Payload } from "../src/types.ts";
 
@@ -804,6 +804,43 @@ test("a yes or no only answers its own question", () => {
   assert.ok(okW("Nein", alcohol, de));
   assert.equal(okW("Ja", alcohol, de), false, "the food yes");
   assert.ok(okW("Ja", box("Zubereitung von Speisen", { type: "radio", options: ["Ja", "Nein"] }), de));
+});
+
+// what the live form bench (src/formbench.ts) found on real agencies' pages, read with the approved values of its
+// made-up business: a "No" to selling alcohol is its only yes or no
+const B: Payload = { fields: [["Will the business sell alcohol?", "No"], ["Country of formation", "United States"], ["Business address", "845 Clay St, Unit 2, San Francisco, CA 94108"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okB = (v: string, c: Control, site?: string) => !!(c.tag === "select" ? optionFor(v, B, c, undefined, site) : fieldFor(v, B, c, undefined, site));
+
+test("the live bench's finds: a yes or no about one thing answers no box about another, a country no box whose only country word is a machine name's or English, and a Secretary of State is no state", () => {
+  const sf = "https://etaxstatement.sfgov.org/x", be = "https://kbopub.economie.fgov.be/x", il = "https://www5.tel-aviv.gov.il/x", ca = "https://www.canada.ca/x", tx = "https://comptroller.texas.gov/x", de = "https://www.example.de/antrag";
+  // a "No" to alcohol never answers whether the business is a non-profit, a legal person, or agrees to a declaration:
+  // the rules read nothing there, and the guard lets in no "No" they wrote (the approved word itself is the model's)
+  const nonProfit = box("Is this business a non-profit?", { tag: "select", type: "select", options: ["", "Yes", "No"] });
+  assert.deepEqual(readingsFor(B, nonProfit, [nonProfit], sf), []);
+  assert.equal(okB("nee", box("Legal person", { type: "radio", name: "natuurlijkPersoon", id: "rpId" }), be), false);
+  assert.equal(okB("לא", box("הסכמתי להצהרה.", { type: "checkbox", name: "ctl00$cntBody$chkAgree", id: "chkAgree" }), il), false);
+  // nor, where a box names another topic, the approved word itself: food's "Yes" there, alcohol's "No" not
+  const food = box("Will food be prepared on site?", { tag: "select", type: "select", options: ["", "Yes", "No"] });
+  assert.ok(okW("Yes", food, sf));
+  assert.equal(okW("No", food, sf), false);
+  assert.ok(okW("No", box("Will alcohol be served?", { tag: "select", type: "select", options: ["", "Yes", "No"] }), sf));
+  // and still answers the box that asks about alcohol
+  assert.ok(okB("No", box("Will alcohol be sold?", { tag: "select", type: "select", options: ["", "Yes", "No"] }), sf));
+  assert.equal(okB("Yes", box("Will alcohol be sold?", { tag: "select", type: "select", options: ["", "Yes", "No"] }), sf), false);
+  // "travel-land_sea" is a machine name, and "Land use" English: neither asks for a country
+  const travel = box("By car, train, bus or boat (including cruise ship)", { type: "radio", name: "travel", id: "travel-land_sea" });
+  assert.equal(okB("États-Unis", travel, ca), false);
+  assert.deepEqual(readingsFor(B, travel, [travel], ca), []);
+  const landUse = box("Land use");
+  assert.equal(okB("Vereinigte Staaten", landUse, sf), false);
+  assert.deepEqual(readingsFor(B, landUse, [landUse], sf), []);
+  // where "Land" is the word for a country, it still asks for one
+  assert.ok(okB("Vereinigte Staaten", box("Land"), de));
+  assert.ok(okB("United States", box("Country"), ca));
+  // a Secretary of State's file number, or a state's ID number, is no state
+  assert.equal(okB("CA", box("Texas Secretary of State File Number:", { name: "fileNumber", id: "fileNumber" }), tx), false);
+  assert.equal(okB("CA", box("State ID number"), tx), false);
+  assert.ok(okB("CA", box("State"), tx));
 });
 
 // the fourth blind set's approved values: a US company with a Mexican owner who lives in Spain, a "No" to live music

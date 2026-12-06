@@ -863,7 +863,7 @@ export function addressOf(line: string): Addr | null {
 }
 
 type AddrBox = "none" | "whole" | "street" | "line1" | "line2" | "unit" | "number" | "name" | "type" | "city" | "state" | "zip" | "state_zip" | "city_state" | "city_state_zip" | "country";
-const A_NOT = W("e-?mail|web ?site|website|web|url|ip|internet|phone|telephone|fax|ein|ssn|birth|born|citizenship|nationality|licen[cs]e|vehicle|plate|bank|account|signature|date|(?<!(street|st|country|city|road|building|house)\\.? )name|(?<!(street|st)\\.? )title|staatsangehörigkeit(en)?|nationalität|geburt\\p{L}*|care of|c\\/o|latitude|longitude|area code");
+const A_NOT = W("e-?mail|web ?site|website|web|url|ip|internet|phone|telephone|fax|ein|ssn|birth|born|citizenship|nationality|licen[cs]e|vehicle|plate|bank|account|signature|date|secretary of state|department of state|(file|filing|document|id|identification|registration|charter|entity|control|tax|employer)\\s*(number|num|no\\.?|nr\\.?|#)|(tax|state)\\s*id|(?<!(street|st|country|city|road|building|house)\\.? )name|(?<!(street|st)\\.? )title|staatsangehörigkeit(en)?|nationalität|geburt\\p{L}*|care of|c\\/o|latitude|longitude|area code");
 // "State of formation", "Country of citizenship", "Place of birth": not where the address is ("Address of residence" is)
 const A_OF = /\b(state|country|city|county|place|province|jurisdiction|nation|town)\s+(of|where)\s+(the\s+)?(it\s+was\s+|it\s+is\s+|you\s+were\s+)?(birth|born|incorporat\w*|formation|formed|organi[sz]\w*|citizenship|nationality|residence|domicile|issu\w*|registration|origin|licen[cs]\w*)\b/i;
 // a box only for an address outside the US: "(Mexico only)", "Country (if outside USA)", "For a U.S. address, leave blank"
@@ -1470,7 +1470,7 @@ const SCRIPT_LANGS: [RegExp, string[]][] = [
 const COUNTRY_WORDS: [RegExp, string[]][] = [
   [W("countr(y|ies)|nationality|citizenship"), ["en"]],
   [W("pays|nationalit[ée]|citoyennet[ée]"), ["fr"]],
-  [W("land|staat|staatsangeh[öo]rigkeit(en)?|herkunftsland|sitzstaat|nationalit[äa]t"), ["de", "nl"]],
+  [W("staat|staatsangeh[öo]rigkeit(en)?|herkunftsland|sitzstaat|nationalit[äa]t"), ["de", "nl"]],
   [W("nationaliteit|staatsburgerschap|vestigingsland"), ["nl"]],
   [W("pa[ií]s|nacionalidad|ciudadan[ií]a"), ["es", "pt"]],
   [W("nacionalidade|cidadania"), ["pt"]],
@@ -1582,16 +1582,35 @@ function otherChoice(code: string, options: string[]): string[] {
   return others;
 }
 
+/** The languages of a country's forms: its own and the others its forms are written in. */
+function countryLangs(k: string): string[] {
+  const out: string[] = [];
+  try { const l = new Intl.Locale(`und-${k}`).maximize(); out.push(l.language === "zh" ? `zh-${l.script}` : l.language); } catch { /* not a region */ }
+  return [...out, ...(MORE_LANGS[k] ?? [])];
+}
+// "Land" is a country in German, Dutch and the Nordic languages, and English for ground ("Land use", "Land area"); a
+// machine name's "land" ("travel-land_sea" on an English form) is neither
+const LAND = W("land"), LAND_LANGS = new Set(["de", "nl", "da", "sv", "nb", "no", "nn", "is", "af", "lb", "fy"]);
+const ENGLISH_LAND = /(?<![\p{L}\p{N}])land\s+(use|uses|area|value|size|title|parcel|registry|survey\p{L}*|owner\p{L}*|lot|description|zoning|acre\p{L}*|cover|tax\p{L}*|lease|contract|development|record\p{L}*|line|sea|transport\p{L}*|border\p{L}*|crossing|and\s+building\p{L}*)(?![\p{L}])|(?<![\p{L}])(by|over|on)\s+land(?![\p{L}\p{N}])/iu;
+/** Whether "land" in this box names a country: on a site in a language where it does, or, on a site whose country
+ *  isn't known, in the box's own words where they aren't English ones. */
+function landAsksCountry(c: FieldText, site?: string): boolean {
+  const k = siteCountry(site);
+  if (k) return countryLangs(k).some((l) => LAND_LANGS.has(l)) && LAND.test(said(c));
+  const own = [c.label, c.hint].filter(Boolean).join(" ");
+  return LAND.test(own) && !ENGLISH_LAND.test(own);
+}
+/** Whether this box's words ask for a country. */
+const countryWordIn = (c: FieldText, site?: string) => COUNTRY_WORDS.some(([re]) => re.test(said(c))) || landAsksCountry(c, site);
+
 /** The languages this box may be written in: English, the site's country's, its script's and its country word's. */
 function formLangs(c: FieldText, site?: string): string[] {
   // the form's own languages first (a replayed step writes the first): its site's, its words', its script's; English last
   const out = new Set<string>();
   const k = siteCountry(site);
-  if (k) {
-    try { const l = new Intl.Locale(`und-${k}`).maximize(); out.add(l.language === "zh" ? `zh-${l.script}` : l.language); } catch { /* not a region */ }
-    for (const x of MORE_LANGS[k] ?? []) out.add(x);
-  }
+  if (k) for (const x of countryLangs(k)) out.add(x);
   for (const [re, ls] of COUNTRY_WORDS) if (re.test(said(c))) for (const l of ls) out.add(l);
+  if (landAsksCountry(c, site)) { out.add("de"); out.add("nl"); }
   const s = [c.label, c.hint, ...(c.options ?? [])].filter(Boolean).join(" ");
   for (const [re, ls] of SCRIPT_LANGS) if (re.test(s)) for (const l of ls) out.add(l);
   out.delete("en");
@@ -1618,7 +1637,7 @@ const countryValueOf = (value: string, label = "") => (!label || COUNTRY_FIELD.t
 function countryRenderings(code: string, label: string, c: FieldText, site?: string, page: FieldText[] = [c]): string[] {
   const s = said(c);
   const options = c.options ?? [];
-  const asks = COUNTRY_WORDS.some(([re]) => re.test(s)) || (options.length >= 3 && options.filter((o) => countryCodeOf(o)).length * 2 >= options.length);
+  const asks = countryWordIn(c, site) || (options.length >= 3 && options.filter((o) => countryCodeOf(o)).length * 2 >= options.length);
   if (!asks) return [];
   // whose the approved country is: a company's or a person's by its words, and where someone lives is a person's
   const bt = tieOf(s), mt = tieOf(label);
@@ -1679,6 +1698,14 @@ function topicsOf(text: string): Set<string> {
 /** Whether a yes (or no) about the label's topics answers a question about the box's. */
 const answersTopic = (label: Set<string>, box: Set<string>, yes: boolean) =>
   [...label].some((k) => box.has(k) || (yes ? box.has(NARROWER[k]) : [...box].some((b) => NARROWER[b] === k)));
+/** Whether an approved value may go in this box as it stands: a yes or no about a topic we know never answers a box
+ *  that asks about another ("No" to selling alcohol in "Will food be prepared on site?"); every other value may. */
+export function exactFits(f: { label: { en: string }; value: string }, c?: FieldText): boolean {
+  const yn = c ? yesNoOf(f.value) : null;
+  if (yn === null || !c) return true;
+  const x = topicsOf(said(c)), y = topicsOf(f.label.en);
+  return !(x.size && y.size && !answersTopic(y, x, yn));
+}
 // an option that is itself the answer: "PATENT C (Betrieb ohne Alkohol)" for an approved "no" to alcohol, "Live
 // muziek" for an approved "yes" to live music. The option names that one topic and no other we know, says no where it
 // says "without" or "no", and is the only option on the topic with the approved answer; where another option names a
@@ -1718,8 +1745,10 @@ function yesNoRenderings(yes: boolean, c: FieldText, site?: string, label = ""):
   // only into a box that offers a choice: a "nombre" box takes a count, not "oui"
   if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? "") || (c.options?.length ?? 0) > 0)) return [];
   // and only an answer to the question the box asks, where both say what they are about
+  // a "No" to selling alcohol never answers a box that names no topic we know ("Is this business a non-profit?",
+  // "Legal person", an agreement's tick box): the live form bench found it in all three
   const x = topicsOf(said(c)), y = topicsOf(label);
-  if (x.size && y.size && !answersTopic(y, x, yes)) return [];
+  if (y.size && !answersTopic(y, x, yes)) return [];
   const out = formLangs(c, site).flatMap((l) => YES_NO[l]?.[yes ? 0 : 1] ?? []);
   // Y or N only where the box offers them
   const letter = yes ? "y" : "n";
