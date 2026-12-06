@@ -20,6 +20,9 @@ export type BoxReading = { box: string; field: string; part: Part; value: string
 export type BenchPage = {
   url: string; country: string; agency: string; status: "read" | "stopped" | "error" | "skipped"; stop?: string; error?: string;
   boxes: number; read: number; ambiguous: number; readings: BoxReading[];
+  /** What the page showed, so a page with no box can be told apart (a wall, a frame, a page drawn later): its title,
+   *  first heading, how many frames it holds, and the start of its text. */
+  look?: { title: string; heading: string; frames: number; text: string };
   unknown: { label: string; name: string; id: string; hint: string; type: string; options?: string[] }[];
 };
 
@@ -44,7 +47,8 @@ export function benchPage(form: BenchForm, s: PageState, p: Payload): BenchPage 
       unknown.push({ label: c.label, name: c.name, id: c.id, hint: c.hint ?? "", type: c.type, ...(c.options ? { options: c.options.slice(0, 8) } : {}) });
     }
   }
-  return { url: form.url, country: form.country, agency: form.agency, status: stop ? "stopped" : "read", ...(stop ? { stop: stop.reason } : {}), boxes: boxes.length, read, ambiguous, readings, unknown };
+  const look = { title: s.title.slice(0, 100), heading: (s.headings[0] ?? "").slice(0, 100), frames: s.frames.length, text: s.text.replace(/\s+/g, " ").slice(0, 200) };
+  return { url: form.url, country: form.country, agency: form.agency, status: stop ? "stopped" : "read", ...(stop ? { stop: stop.reason } : {}), boxes: boxes.length, read, ambiguous, readings, unknown, look };
 }
 
 export type BenchTotals = { pages: number; opened: number; stopped: number; errors: number; skipped: number; boxes: number; read: number; ambiguous: number; countries: number };
@@ -56,6 +60,20 @@ export function totalsOf(pages: BenchPage[]): BenchTotals {
     boxes: opened.reduce((n, x) => n + x.boxes, 0), read: opened.reduce((n, x) => n + x.read, 0), ambiguous: opened.reduce((n, x) => n + x.ambiguous, 0),
     countries: new Set(opened.map((x) => x.country)).size,
   };
+}
+
+/** The detail behind the summary, for the run's log: what the rules read in each box, the boxes they couldn't, and
+ *  what a page with no box showed. Labels only: the made-up business's values are in bench/mock.json. */
+export function detailOf(pages: BenchPage[]): string {
+  const out: string[] = [];
+  for (const x of pages) {
+    if (x.status === "error" || x.status === "skipped") continue;
+    out.push(`## ${x.country} ${x.agency}: ${x.boxes} boxes`);
+    if (!x.boxes && x.look) out.push(`  no box. title "${x.look.title}", heading "${x.look.heading}", ${x.look.frames} frames, text "${x.look.text}"`);
+    for (const r of x.readings) out.push(`  read  "${r.box}" <- ${r.field} (${r.part})`);
+    for (const u of x.unknown) out.push(`  queue "${[u.label, u.name, u.id].filter(Boolean).join(" | ").slice(0, 100)}" ${u.type}${u.hint ? ` hint "${u.hint.slice(0, 60)}"` : ""}${u.options ? ` options ${u.options.slice(0, 5).join(" / ").slice(0, 100)}` : ""}`);
+  }
+  return out.join("\n");
 }
 
 /** The run's summary, for the workflow's page: the totals, then a line per page. */
@@ -142,4 +160,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   writeFileSync(`${dir}/bench.json`, JSON.stringify({ when: new Date().toISOString(), totals: totalsOf(pages), pages }, null, 2));
   writeFileSync(`${dir}/bench.md`, markdownOf(pages) + "\n");
   console.log(markdownOf(pages));
+  console.log("\n" + detailOf(pages));
 }

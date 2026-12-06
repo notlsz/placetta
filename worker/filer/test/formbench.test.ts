@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { benchPage, boxesOf, markdownOf, robotsAllows, totalsOf, type BenchForm } from "../src/formbench.ts";
+import { benchPage, boxesOf, detailOf, markdownOf, robotsAllows, totalsOf, type BenchForm } from "../src/formbench.ts";
 import type { Control, PageState } from "../src/guards.ts";
 import type { Payload } from "../src/types.ts";
 
@@ -37,6 +37,14 @@ test("what the rules read on a page from the made-up business, and the boxes lef
   assert.ok(r.readings.some((x) => x.value === "23.07.1988" && x.field === "Owner's date of birth"), JSON.stringify(r.readings));
   assert.equal(r.ambiguous, 1, "any approved date fits a date box by the rules alone, so the model still chooses");
   assert.deepEqual(r.unknown.map((x) => x.label), ["Lieblingsfarbe"]);
+  // the log's detail names each box and the field it was read from, never the made-up value itself
+  const d = detailOf([r]);
+  assert.match(d, /read  "Geburtsdatum \(TT\.MM\.JJJJ\)" <- Owner's date of birth \(date\)/);
+  assert.match(d, /queue "Lieblingsfarbe" text/);
+  assert.ok(!d.includes("23.07.1988"));
+  // a page with no box says what it showed instead
+  const none = benchPage(form, page([], { title: "Just a moment...", text: "Checking your browser" }), mock);
+  assert.match(detailOf([none]), /no box\. title "Just a moment\.\.\.".*text "Checking your browser"/);
   // a CAPTCHA is a stop, and the page is never worked
   const w = benchPage(form, page([c("Name")], { frames: ["https://www.google.com/recaptcha/api2/anchor?k=x"] }), mock);
   assert.equal(w.status, "stopped");
