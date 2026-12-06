@@ -1,3 +1,4 @@
+import { SETTINGS_CATS } from "./settingsSections";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ONLINE_FILING, useOnlineFiling } from "./onlineFiling";
 import { hrefOf, plainClick, readRoute, setRoute } from "./route";
@@ -55,7 +56,8 @@ import { agencySource } from "./suggestions";
 /* Settings, the way Muse and Alven do it: a calm column of groups, one row per thing, the control on the right,
    one primary action per group. Only what a business needs to get and stay compliant. */
 
-type Row = { label: Bi; sub?: ReactNode; right?: ReactNode; pick?: () => void };
+/** place: the spot Odelia points at when she brings someone here (src/appPlaces.ts, data-place) */
+type Row = { label: Bi; sub?: ReactNode; right?: ReactNode; pick?: () => void; place?: string };
 export function Group({ id, title, note, rows, children, hidden }: { id: string; title: Bi; note?: Bi; rows?: Row[]; children?: ReactNode; hidden?: boolean }) {
   const { b } = useApp();
   if (hidden) return null;
@@ -66,7 +68,7 @@ export function Group({ id, title, note, rows, children, hidden }: { id: string;
       {rows && rows.length > 0 && (
         <ul className="sg-list">
           {rows.map((r, i) => (
-            <li key={i} className={"sg-row" + (r.pick ? " pick" : "")} onClick={r.pick}>
+            <li key={i} className={"sg-row" + (r.pick ? " pick" : "")} onClick={r.pick} data-place={r.place}>
               <span className="sg-tx"><b>{b(r.label)}</b>{r.sub && <small>{r.sub}</small>}</span>
               {r.right && <span className="sg-r">{r.right}</span>}
             </li>
@@ -1048,12 +1050,12 @@ function Security() {
       ? B("You're on the Placetta team. The filing queue opens only after you sign in with two-step, because it holds customers' records and saved logins.", "您是快哉团队成员。申报队列包含客户记录和已保存的登录信息，开启两步登录并用验证码登录后才能打开。")
       : B("Two-step sign-in asks for a code from your phone each time you sign in. Owners should turn it on.", "两步登录会在每次登录时要求输入手机上的验证码。建议所有者开启。")}
       rows={[
-        { label: B("Two-step sign-in", "两步登录"),
+        { label: B("Two-step sign-in", "两步登录"), place: "two-step",
           sub: on ? (zh ? "已开启：身份验证器应用" : "On: authenticator app") : (zh ? "未开启" : "Off"),
           right: on
             ? <Btn guard onClick={() => { if (window.confirm(zh ? "确定关闭两步登录？" : "Turn off two-step sign-in?")) void api.twoStepOff(factor!).then(() => { setFactor(null); say(zh ? "已关闭两步登录" : "Two-step sign-in is off"); cloud.reopen(); }).catch(e => say((e as api.ApiError).message)); }}>{zh ? "关闭" : "Turn off"}</Btn>
             : !setup ? <Btn guard kind="ink" onClick={() => setSetup(true)}>{zh ? "开启" : "Turn on"}</Btn> : undefined },
-        { label: B("Password", "密码"), sub: zh ? "用邮箱和密码登录，或改用邮箱验证码。" : "Sign in with your email and password, or with an email code.",
+        { label: B("Password", "密码"), place: "password", sub: zh ? "用邮箱和密码登录，或改用邮箱验证码。" : "Sign in with your email and password, or with an email code.",
           right: !pw.open ? <Btn guard onClick={() => setPw(x => ({ ...x, open: true }))}>{zh ? "修改密码" : "Change password"}</Btn> : undefined },
         { label: B("Sign out everywhere", "在所有设备上退出"), sub: zh ? "退出所有设备上的登录，包括这台。" : "Ends every session on every device, including this one.",
           right: <Btn onClick={() => { if (window.confirm(zh ? "在所有设备上退出？" : "Sign out on every device?")) cloud.signOut(true); }}>{zh ? "全部退出" : "Sign out all"}</Btn> },
@@ -1671,19 +1673,6 @@ function AssistantAccess() {
   );
 }
 
-/* Settings categories, Anthropic style: a few clear groups in the sidebar, one shown at a time. */
-const SETTINGS_CATS: { id: string; label: Bi; items: string[] }[] = [
-  { id: "general", label: B("General", "通用"), items: ["account", "appearance", "language"] },
-  { id: "facts", label: B("Business facts", "企业资料"), items: ["facts", "house", "entities"] },
-  { id: "team", label: B("Team", "团队"), items: ["team", "hq", "partner"] },
-  { id: "odelia", label: B("Odelia", "Odelia"), items: ["agent", "autonomy", "brules", "phone", "approvals", "memory", "agentmemory", "skills"] },
-  { id: "connections", label: B("Connections", "连接"), items: ["integrations", "assistants", "logins"] },
-  { id: "billing", label: B("Billing", "账单"), items: ["billing", "contract", "modules", "filingcap", "spending", "bank"] },
-  { id: "security", label: B("Security", "安全"), items: ["security", "sso", "scim", "pin"] },
-  { id: "privacy", label: B("Privacy and data", "隐私与数据"), items: ["recording", "data"] },
-  { id: "activity", label: B("Activity", "活动记录"), items: ["activity"] },
-  { id: "help", label: B("Help and legal", "帮助与法律"), items: ["help", "legal"] },
-];
 const CLOUD_ONLY = new Set(["recording", "team", "hq", "partner", "security", "sso", "scim", "pin", "phone", "contract", "filingcap", "assistants"]);
 const catOf = (k: string) => SETTINGS_CATS.find(c => c.id === k || c.items.includes(k))?.id;
 const readCat = () => { try { return catOf(localStorage.getItem("placetta-settings-cat") ?? ""); } catch { return undefined; } };

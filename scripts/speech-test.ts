@@ -1,7 +1,7 @@
 // npm run test:speech: what talking to Odelia leaves in the message box, and what it costs.
 //   1. cleanSpeech takes out um, uh, 嗯 and 呃 and a word said twice, and leaves every other word as said
 //   2. the voice-note path (Whisper on Groq) stays far under the founder's $1 a store a month for voice, at heavy use
-import { cleanSpeech, sttCost, STT_USD_PER_HOUR } from "../src/speech";
+import { cleanSpeech, dictationWords, newTerms, recognizerTag, sttCost, STT_USD_PER_HOUR, wavBytes } from "../src/speech";
 
 let failed = 0, passed = 0;
 const eq = (got: string, want: string, what: string) => { if (got === want) passed++; else { failed++; console.error(`  FAIL ${what}\n    got  ${JSON.stringify(got)}\n    want ${JSON.stringify(want)}`); } };
@@ -31,6 +31,25 @@ ok(heavy < 1, `heavy voice notes, a store a month: $${heavy.toFixed(3)} (under $
 const absurd = 30 * sttCost(7200);
 ok(absurd < 50 * 0.05, `two hours a day, a store a month: $${absurd.toFixed(2)} (under 5% of the $50 ceiling)`);
 console.log(`   a minute $${perMinute.toFixed(5)}, heavy month $${heavy.toFixed(3)}, two hours a day $${absurd.toFixed(2)}`);
+
+console.log("3. Wispr Flow's way: the language heard, the business's words, words learned, WAV for Wispr's API");
+eq(recognizerTag("yue", "zh"), "yue-Hant-HK", "Cantonese live in Chrome");
+eq(recognizerTag("auto", "zh"), "zh-CN", "auto live falls back to the page's language");
+eq(recognizerTag("en", "zh"), "en-US", "English chosen on a Chinese page");
+const words = dictationWords({ business: { en: "Moonleaf Tea", zh: "月叶茶" }, stores: [{ name: { en: "Flushing" }, address: "136-20 38th Ave, Flushing, NY 11354" }],
+  apps: [{ name: { en: "H-1B visa petition (Form I-129)" }, agency: { en: "U.S. Citizenship and Immigration Services (USCIS)", zh: "美国公民及移民服务局" } }, { name: { en: "Seller's permit" }, agency: { en: "California Department of Tax and Fee Administration (CDTFA)" } }] });
+for (const w of ["Moonleaf Tea", "月叶茶", "Flushing", "I-129", "USCIS", "CDTFA", "Seller's permit"]) ok(words.includes(w), `the business's words include ${w}`);
+ok(words.length <= 80 && new Set(words.map(w => w.toLowerCase())).size === words.length, "at most 80, no two alike");
+eq(JSON.stringify(newTerms("send this to page", "Send this to Paige")), JSON.stringify(["Paige"]), "a name typed over what was heard is learned");
+eq(JSON.stringify(newTerms("file the i one twenty nine", "File the I-129")), JSON.stringify(["I-129"]), "a form number typed over the words is learned");
+eq(JSON.stringify(newTerms("请联系旧金山的门店", "请联系三藩市的门店")), JSON.stringify(["三藩市"]), "a Chinese name retyped is learned as typed");
+eq(JSON.stringify(newTerms("Open billing", "Open billing")), "[]", "nothing changed, nothing learned");
+eq(JSON.stringify(newTerms("can you file it", "Can you file it? Thanks")), "[]", "capitals at a sentence's start aren't names");
+const wav = new Uint8Array(wavBytes(new Float32Array([0, 0.5, -0.5, 1, -1]), 16000));
+const head = (o: number, n: number) => String.fromCharCode(...wav.slice(o, o + n));
+const v = new DataView(wav.buffer);
+ok(head(0, 4) === "RIFF" && head(8, 4) === "WAVE" && v.getUint32(24, true) === 16000 && v.getUint16(22, true) === 1 && v.getUint16(34, true) === 16, "a 16 kHz mono 16-bit WAV header");
+ok(wav.length === 44 + 5 * 2 && v.getInt16(44 + 3 * 2, true) === 0x7fff && v.getInt16(44 + 4 * 2, true) === -0x8000, "samples clipped to 16 bits");
 
 console.log(failed ? `\ntest:speech FAILED: ${failed} of ${passed + failed}` : `\ntest:speech: all ${passed} checks passed`);
 process.exit(failed ? 1 : 0);

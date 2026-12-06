@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useApp } from "./ctx";
 import { B, type Bi } from "./model";
 import { I, Modal } from "./ui";
@@ -116,7 +116,8 @@ function useBanks(): Banks {
 }
 
 type Stage = "intro" | "goals" | "link" | "home";
-type Saved = { stage: Stage; goals: string[] };
+/** seen: Finances has opened before, so closing a step goes back to it rather than to the start */
+type Saved = { stage: Stage; goals: string[]; seen?: boolean };
 const keyOf = (ws: string) => `placetta-finances:${ws}`;
 const read = (ws: string): Saved => { try { const v = JSON.parse(localStorage.getItem(keyOf(ws)) ?? "null"); if (v && typeof v.stage === "string" && Array.isArray(v.goals)) return v; } catch { /* storage blocked */ } return { stage: "intro", goals: [] }; };
 const write = (ws: string, s: Saved) => { try { localStorage.setItem(keyOf(ws), JSON.stringify(s)); } catch { /* the page works without it */ } };
@@ -132,9 +133,12 @@ export function FinancesPage() {
   const linked = new Set((cloud?.integrations ?? []).filter(i => i.status === "connected").map(i => i.kind));
   const banks = useBanks();
 
+  // closing a step goes back to Finances when it has opened before, else to the start
+  const close = () => save({ ...s, stage: s.seen ? "home" : "intro" });
   if (s.stage === "intro") return <Intro onStart={() => save({ ...s, stage: "goals" })} />;
   if (s.stage === "goals") return (
-    <div className="page fin fin-step">
+    <Step title={zh ? "您想和 Odelia 一起做什么？" : "What do you want to work on with Odelia?"} onClose={close}
+      foot={<button type="button" className="pill ink" onClick={() => save({ ...s, stage: "link" })}>{zh ? "继续" : "Continue"}</button>}>
       <div className="fin-art" aria-hidden="true"><Illustration kind="goals" /></div>
       <h1>{zh ? "您想和 Odelia 一起做什么？" : "What do you want to work on with Odelia?"}</h1>
       <ul className="fin-goals" role="group" aria-label={zh ? "目标" : "Goals"}>
@@ -143,12 +147,14 @@ export function FinancesPage() {
           return <li key={g.id}><button type="button" className={on ? "on" : ""} aria-pressed={on} onClick={() => save({ ...s, goals: on ? s.goals.filter(x => x !== g.id) : [...s.goals, g.id] })}><GoalIcon id={g.id} /><span>{b(g.label)}</span></button></li>;
         })}
       </ul>
-      <div className="fin-next"><button type="button" className="pill ink" onClick={() => save({ ...s, stage: "link" })}>{zh ? "继续" : "Continue"}</button></div>
-    </div>
+    </Step>
   );
   if (s.stage === "link") return (
-    <div className="page fin fin-step">
-      <button type="button" className="fin-back" onClick={() => save({ ...s, stage: "goals" })} aria-label={zh ? "返回" : "Back"}><I.chevL /></button>
+    <Step title={zh ? "连接您的账簿和销售应用" : "Link your books and sales apps"} onBack={() => save({ ...s, stage: "goals" })} onClose={close}
+      foot={<>
+        <button type="button" className="pill ink" onClick={() => save({ ...s, stage: "home", seen: true })}>{linked.size || (!banks.sample && banks.links.length) ? (zh ? "继续" : "Continue") : (zh ? "暂时跳过" : "Skip for now")}</button>
+        <button type="button" className="lnk" onClick={() => setData(true)}>{zh ? "了解 Odelia 如何使用您的财务数据" : "How Odelia uses your financial data"}</button>
+      </>}>
       <div className="fin-art" aria-hidden="true"><Illustration kind="link" /></div>
       <h1>{zh ? "连接您的账簿和销售应用" : "Link your books and sales apps"}</h1>
       <p className="fin-lede">{zh ? "Odelia 通过您已在用的应用读取收入、支出和销售。" : "Odelia reads income, expenses and sales from the apps you already use."}</p>
@@ -170,15 +176,36 @@ export function FinancesPage() {
             : banks.owner && banks.available ? <button type="button" className="pill quiet sm" disabled={banks.busy} onClick={() => void banks.link()}>{zh ? "连接" : "Link"}</button>
             : <em className="fin-muted">{banks.owner ? (zh ? "即将开放" : "Turns on soon") : zh ? "由所有者连接" : "Owners link banks"}</em>}</li>
       </ul>
-      <div className="fin-next">
-        <button type="button" className="pill ink" onClick={() => save({ ...s, stage: "home" })}>{linked.size || (!banks.sample && banks.links.length) ? (zh ? "继续" : "Continue") : (zh ? "暂时跳过" : "Skip for now")}</button>
-        <button type="button" className="lnk" onClick={() => setData(true)}>{zh ? "了解 Odelia 如何使用您的财务数据" : "How Odelia uses your financial data"}</button>
-      </div>
       {data && <DataUse onClose={() => setData(false)} />}
+    </Step>
+  );
+  return <Home banks={banks} goals={s.goals} linked={linked} onGoals={() => save({ ...s, stage: "goals", seen: true })} onData={() => setData(true)} data={data} closeData={() => setData(false)}
+    askIt={(q: string) => { ask(q); go("odelia"); }} />;
+}
+
+/** A step before Finances opens, on a screen of its own, as Claude's finances asks it (Dec 5, the founder: "make the
+ *  design look like the images i sent"): back and close at the top, the question and its choices in the middle, which
+ *  scroll, and its one action held at the bottom, never under the chat bar. Escape closes it. */
+function Step({ title, onBack, onClose, foot, children }: { title: string; onBack?: () => void; onClose: () => void; foot: ReactNode; children: ReactNode }) {
+  const { lang } = useApp();
+  const zh = lang === "zh";
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    box.current?.focus();
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".modal")) onClose(); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [onClose]);
+  return (
+    <div ref={box} className="fin-ob" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
+      <div className="fin-ob-top">
+        {onBack ? <button type="button" className="fin-ob-ic" onClick={onBack} aria-label={zh ? "返回" : "Back"}><I.chevL /></button> : <span />}
+        <button type="button" className="fin-ob-ic" onClick={onClose} aria-label={zh ? "关闭" : "Close"}><I.x /></button>
+      </div>
+      <div className="fin-ob-body"><div className="page fin fin-step">{children}</div></div>
+      <div className="fin-ob-foot">{foot}</div>
     </div>
   );
-  return <Home banks={banks} goals={s.goals} linked={linked} onGoals={() => save({ ...s, stage: "goals" })} onData={() => setData(true)} data={data} closeData={() => setData(false)}
-    askIt={(q: string) => { ask(q); go("odelia"); }} />;
 }
 
 function Intro({ onStart }: { onStart: () => void }) {

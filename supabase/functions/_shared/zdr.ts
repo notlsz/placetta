@@ -9,6 +9,7 @@
 //   anthropic:web-tools                                               Anthropic's server-side web search and fetch
 //   telnyx                                                            the phone assistant (odelia-voice)
 //   azure_speech                                                      reading replies aloud (tts)
+//   wispr                                                             Wispr Flow's API, dictation (tts), when WISPR_API_KEY is set
 // Used by _shared/llm.ts (every agent model call), _shared/odelia.ts (voiceReady), tts, and the portal filer
 // (worker/filer/src/llm.ts, every vendor it fails over to).
 //

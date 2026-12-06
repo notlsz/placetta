@@ -72,7 +72,7 @@ export type RunState = {
   text: string;
   lastToolAt: number;
   sources: Source[];
-  made: { apps: string[]; approvals: string[]; memory: Bi[]; skills?: Bi[]; files: string[]; matches?: Reply["matches"]; table?: Reply["table"]; asks?: Reply["asks"]; job?: string; split?: string[] };
+  made: { apps: string[]; approvals: string[]; memory: Bi[]; skills?: Bi[]; files: string[]; matches?: Reply["matches"]; table?: Reply["table"]; asks?: Reply["asks"]; show?: Reply["show"]; job?: string; split?: string[] };
   /** Store bots: this run split work across stores and is waiting for them (waiting), or has been woken with their
    *  results to write the summary (woke). */
   waiting?: boolean; woke?: boolean;
@@ -182,7 +182,7 @@ export function familyReport(w: Workspace, parents: string[], res: ChildResult[]
 }
 /** Plain SMS only reads and drafts: these tools, and no other. */
 const PLAIN_SMS_MAY = new Set([
-  "find_official_forms", "plan_markets", "network_lessons", "skill_read", "memory_search", "search_past_chats", "show_licenses", "city_records", "check_progress",
+  "find_official_forms", "plan_markets", "network_lessons", "skill_read", "memory_search", "search_past_chats", "show_licenses", "show_in_app", "city_records", "check_progress",
   "address_rules", "inspection_guide", "appeal_options", "visa_options", "license_rules", "search_email", "read_email", "find_files", "get_income", "review_documents", "read_calendar",
   "draft_message", "send_email", "draft_document",
   // pulls up a document, and fills the owner's own form as a new copy in Documents; nothing is sent (src/docFill.ts)
@@ -214,6 +214,8 @@ export function channelRefuses(o: { channel?: Channel; plainSms?: boolean; mcpRe
   if (!isRemote(o.channel)) return null;
   // fields under a reply exist only in the app: from a text, a call or an email she asks in her words
   if (tool === "ask_owner") return `Error: From ${via(o.channel)} there are no fields to answer in. Ask in your reply instead, each question on its own short line.`;
+  // a place in the app is shown only in the app: from a text, a call or an email she says where it is in words
+  if (tool === "show_in_app") return `Error: From ${via(o.channel)} there's no screen to show it on. Say in one line where it is in the Placetta app (for example: Settings, Security, Password).`;
   // connected apps (src/mcp.ts): nothing from plain SMS, and from anywhere else outside the app only what reads
   if (tool.startsWith(MCP_PREFIX) && (o.plainSms || !o.mcpReads?.has(tool)))
     return `Error: From ${o.plainSms ? "a plain text message" : via(o.channel)} Odelia ${o.plainSms ? "doesn't use connected apps" : "only reads from connected apps"}. Tell them to do this in the Placetta app.`;
@@ -401,7 +403,7 @@ async function roundsLoop(o: {
     if (ref) o.apply(w => ({ ...w, jobs: (w.jobs ?? []).map(j => (j.id === ref && j.status === "waiting" && (j.on === "odelia" || (!j.on && j.waiting?.en === STOPPED_HERE.en))
       ? { ...j, status: "running" as const, on: undefined, waiting: undefined, updated: new Date().toISOString() } : j)) }));
   }
-  const made: Made = { apps: new Set(st.made.apps), approvals: [...st.made.approvals], memory: [...st.made.memory], skills: [...(st.made.skills ?? [])], files: [...st.made.files], matches: st.made.matches, table: st.made.table, asks: st.made.asks, lastToolAt: st.lastToolAt,
+  const made: Made = { apps: new Set(st.made.apps), approvals: [...st.made.approvals], memory: [...st.made.memory], skills: [...(st.made.skills ?? [])], files: [...st.made.files], matches: st.made.matches, table: st.made.table, asks: st.made.asks, show: st.made.show, lastToolAt: st.lastToolAt,
     job: st.made.job ?? o.child?.job, split: st.made.split };
   /* Owner controls (src/autonomy.ts): this run's mode (Ask me first, Usual, Plan first) and Undo's record of what it
      changes (src/rewind.ts), both carried across chunks like the rest of the run. */
@@ -420,7 +422,7 @@ async function roundsLoop(o: {
   // in them (zero-width, direction marks, tag characters) are taken out before any model reads them
   for (const m of st.messages) if (m.role === "user" && typeof m.content === "string") { const n = neutralize(m.content, { html: false }); if (n.changed) m.content = n.text; shield.trust(emailsIn(n.text)); }
   if (st.request) { const n = neutralize(st.request, { html: false }); st.request = n.text; }
-  const save = (): RunState => ({ ...st, lastToolAt: made.lastToolAt, made: { apps: [...made.apps], approvals: made.approvals, memory: made.memory, skills: made.skills, files: made.files, matches: made.matches, table: made.table, ...(made.asks?.length ? { asks: made.asks } : {}),
+  const save = (): RunState => ({ ...st, lastToolAt: made.lastToolAt, made: { apps: [...made.apps], approvals: made.approvals, memory: made.memory, skills: made.skills, files: made.files, matches: made.matches, table: made.table, ...(made.asks?.length ? { asks: made.asks } : {}), ...(made.show ? { show: made.show } : {}),
     ...(made.job ? { job: made.job } : {}), ...(made.split?.length ? { split: made.split } : {}) }, undo: rec.recs(), outside,
     security: { used: { ...shield.policy.used } as Record<string, number>, spent: shield.policy.spent, untrusted: [...shield.seen.entries()].filter(([e]) => shield.policy.untrusted.has(e)), taint: shield.policy.taint,
       ...(shield.pages.size ? { pages: [...shield.pages.entries()].slice(-80).map(([k, v]) => [k, { emails: [...v.emails].slice(0, 40), phones: [...v.phones].slice(0, 40) }] as [string, { emails: string[]; phones: string[] }]) } : {}) } });
@@ -866,7 +868,7 @@ async function roundsLoop(o: {
   const recalled = !o.child && o.memory && using(o.memory) && st.request
     ? usedFor(o.memory.memory, st.request, { me: o.memory.me, now: new Date().toISOString(), names: { ...scopeNames(o.ws()), ...(o.memory.names ?? {}) } }) : [];
   return { reply: { text: [same(line ? `${final}\n\n${line}` : final)], apps: [...made.apps].slice(0, 3), approvals: made.approvals, memory: made.memory, skills: made.skills.length ? made.skills : undefined, matches: made.matches,
-    ...(recalled.length ? { recalled } : {}),
+    ...(made.show ? { show: made.show } : {}), ...(recalled.length ? { recalled } : {}),
     files: made.files.length ? made.files.slice(0, 6) : undefined, table: made.table, asks: made.asks?.length ? made.asks : recordAsks.length ? recordAsks : undefined, sources: line ? (links.length ? links : undefined) : cited.length ? cited : undefined, ...(undoId ? { undo: undoId } : {}),
     // the filled forms go back with the answer: a card in the app, an attachment by email, a short link by text or chat
     ...(st.filled?.length ? { forms: st.filled } : {}) } };

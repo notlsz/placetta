@@ -78,6 +78,7 @@ const WORDS: Record<string, Bi> = {
   memory_search: B("Searched memory", "搜索记忆"),
   search_past_chats: B("Searched past chats", "搜索过往对话"),
   show_licenses: B("Listed licenses", "列出许可"),
+  show_in_app: B("Showed where", "指出位置"),
   city_records: B("Read the city's records", "查阅城市记录"),
   check_progress: B("Checked progress", "查看进度"),
   draft_document: B("Drafted a document", "起草文件"),

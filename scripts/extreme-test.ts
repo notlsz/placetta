@@ -826,6 +826,7 @@ async function toolMatrix() {
       c => readThen([["https://marloweinteriors.example/portfolio", "Marlowe Interiors: three whole-home projects finished this autumn."]], askAll(
         ["cancel_routine", { routine_id: c.out("schedule_routine").routine_id, pause: true }], bad("cancel_routine", { routine_id: "nope" }),
         ["show_licenses", { business: "milk tea shop", location: "Houston, TX" }], bad("show_licenses", { business: "x" }),
+        ["show_in_app", { place: "settings.password", open: true }], bad("show_in_app", { place: "the moon" }),
         ["city_records", { address: "1500 Main St, Dallas, TX 75201" }], bad("city_records", {}),
         ["check_progress", {}], bad("check_progress", { store_id: "nowhere" }),
         ["draft_document", { title: "Landlord consent", content: "Dear landlord,\n\nPlease sign the enclosed consent for our permit.\n\nThank you.", application_id: "a1", checklist_item: "c0" }], bad("draft_document", { title: "Short", content: "too short" }),
