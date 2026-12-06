@@ -65,7 +65,7 @@ export async function initiative(ws: string, name: string, state: unknown, today
       const hands = (mode === "auto" || mode === "autopilot") && !!io.mail && !!mv.to.email;
       if (!hands && !o.canStart) continue;
       const token = hands ? newToken(() => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32) : null;
-      const mail = hands ? chaseMail(mv, name, token!, isHan(mv.to.name) ? "zh" : "en") : null;
+      const mail = hands ? chaseMail(mv, name, token!, mv.lang ?? (isHan(mv.to.name) ? "zh" : "en")) : null;
       const row: ChaseRow = { workspace_id: ws, key: mv.key, app_id: mv.app, item_id: mv.item, holder: mv.holder, n: mv.ask, to_name: mv.to.name, to_email: mv.to.email ?? null, via: hands ? "odelia_email" : "draft", token, day: today,
         ...(mail ? { send_after: sendAt, hold_state: "held" as const, mail_subject: mail.subject.slice(0, 300), mail_body: mail.text.slice(0, 4000) } : {}) };
       if (!(await io.claim(row))) continue;
@@ -133,7 +133,7 @@ export function movePrompt(mv: Chase | RenewalPrep): { prompt: string; title: Bi
   const who = `${mv.to.name}${mv.to.role ? ` (${mv.to.role})` : ""}${mv.to.email ? `, ${mv.to.email}` : ""}`;
   return {
     title: mv.ask === 1 ? { en: `Asking ${mv.to.name} for the ${lower(mv.label.en)}`, zh: `向 ${mv.to.name} 索取${mv.label.zh}` } : { en: `Following up with ${mv.to.name}: ${lower(mv.label.en)}`, zh: `跟进 ${mv.to.name}：${mv.label.zh}` },
-    prompt: `The ${lower(mv.appName.en)} (application ${mv.app}) is missing the ${lower(mv.label.en)} (checklist item ${mv.item}), which ${who} holds. ${mv.ask > 1 ? `This is ask ${mv.ask} of ${MAX_ASKS}; the last went on ${mv.since}, with no answer. ` : ""}Draft one short email to them with draft_message: say you are Odelia, an AI assistant working for this business, what you need and why, and ask them to reply with the file attached. No links, no fees, nothing to sign. Track it as a job with set_plan for application ${mv.app}, with a step proved by checklist item ${mv.item}, then stop: the owner approves the email, and the job carries on when the document arrives.`,
+    prompt: `The ${lower(mv.appName.en)} (application ${mv.app}) is missing the ${lower(mv.label.en)} (checklist item ${mv.item}), which ${who} holds. ${mv.due ? `It's this employee's own ${mv.what?.en ?? "credential"}, due ${mv.due} by law (counted from their hire date): remind them of the date. ` : ""}${mv.ask > 1 ? `This is ask ${mv.ask} of ${MAX_ASKS}; the last went on ${mv.since}, with no answer. ` : ""}Draft one short email to them with draft_message: say you are Odelia, an AI assistant working for this business, what you need and why, and ask them to reply with the file attached. No links, no fees, nothing to sign. Track it as a job with set_plan for application ${mv.app}, with a step proved by checklist item ${mv.item}, then stop: the owner approves the email, and the job carries on when the document arrives.`,
   };
 }
 

@@ -3110,3 +3110,18 @@ silent.
 - A brand's file is embedded unchanged. Where white parts sit inside a shape, a knockout filter keeps them out of the
   wall's one-ink filter. Where the file is white type for a dark header (Harvard), the knockout runs on the emblem only.
 - A site that refuses the browser (Harrods: 403 Access Denied) is not worked around; the row says so.
+
+## 2026-12-06: a hire date of February 30 passed as a real day, and started a clock
+
+**What happened.** The first draft of the staff clock (src/staffClock.ts) checked a hire date with
+`Date.parse(d + "T00:00:00Z")`. JavaScript rolls "2026-02-30" over to March 2 instead of refusing it, so a mistyped
+date gave a due date and a "late" line for a card that was never late. The new test ("a date that doesn't exist: no
+clock") caught it before it shipped.
+
+**Why.** `Date.parse` and `new Date(y, m, d)` accept days past the end of a month and move them forward. A YYYY-MM-DD
+pattern plus "not NaN" proves the shape, not the day.
+
+**Rules.**
+- A date someone typed is a real day only when it comes back the same after a round trip: parse it, format it as
+  YYYY-MM-DD, compare. Anything else is no date, and a clock with no date stays off (fail closed).
+- A due date counted from a person's date (hire, issue, receipt) is tested at a month's end and at a day that doesn't exist.
