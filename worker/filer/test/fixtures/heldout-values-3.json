@@ -1,0 +1,1493 @@
+{
+ "about": "Blind held-out set 3 of value boxes (money amounts incl. printed currency signs and 'in thousands' boxes, amount/size brackets, areas, yes/no radios and checkboxes, country boxes incl. ISO alpha-2, tax/registration numbers, websites, staff counts) from official government or public-agency forms and official form guides, read only as public pages/PDFs via a web reader; nothing was filled, submitted or signed in to, and no one was contacted. Sources: SII F4415.1 (CL); Quito LUAE application and Quito Turismo AyB registration form (EC); Peru licencia de funcionamiento declaración jurada (PE); RUES instructions, Cámara de Comercio de Medellín (CO); SPF Finances 604A notice and Innoviris SME size declaration (BE); Erhvervsstyrelsen guide to form 40.110 (DK); Czech Financial Administration registration instructions for legal persons (CZ); Livsmedelsverket LIVS 093 (SE); CAC 22 and CAC-PSC 01 (NG); Slovak s.r.o. register application (SK); Bern HRA GmbH change form and Basel-Stadt hospitality permit application (CH); Cyprus ΤΦ1101 (CY); AFIP F.460/J (AR); AT Modelo 1954 (PT); Invest Lithuania contact form (LT); guichet.lu business-permit application and STATEC SBS survey (LU); El Salvador eRegulations ISSS employer registration (SV); MTPA SME refund application (MU); Bahrain MOIC SME registration guide (BH); and 8 US items: Florida DR-1, City of Las Vegas business license, City of Sandy Springs GA business license, Missouri Form 2643. Judging: right = renderings the box's words, hint, options or guidance accept; wrong = other approved values of the same kind, renderings the box rules out, and any figure that would need a currency, unit (sq ft to m2) or period (annual to monthly) conversion - converted figures (approx. rates: USD->EUR 0.86, COP 4,000, CLP 950, MUR 45, BHD 0.376; 3,100 sq ft = 288 m2) are listed as wrong and such boxes have no right value; unsure = the form does not settle it (e.g. EIN without the dash where no mask is shown, a country name in English on a Spanish/German/Slovak form, tax residence vs residence, an applicant who may not be the owner, occupancy (aforo) vs seats, FTE vs headcount). Boxes describing a person in an owner/member/beneficial-owner/PSC role take the owner's citizenship/residence; company-level country boxes take the country of incorporation. For checkbox items 'Yes' means ticked and 'No' means left blank. Option lists are as printed; the Invest Lithuania list is a subset around the relevant entries, and the Bahrain options are the bands of the guide's printed classification table.",
+ "approved": [
+  [
+   "Business name",
+   "Lotus Tea LLC"
+  ],
+  [
+   "Federal EIN",
+   "45-6789012"
+  ],
+  [
+   "Expected annual sales",
+   "$860,000"
+  ],
+  [
+   "Startup costs",
+   "$48,250.00"
+  ],
+  [
+   "Monthly rent",
+   "$7,200"
+  ],
+  [
+   "Annual payroll",
+   "$310,000"
+  ],
+  [
+   "Share capital (EU subsidiary)",
+   "€12,500.00"
+  ],
+  [
+   "Number of employees",
+   "15"
+  ],
+  [
+   "Seating capacity",
+   "60"
+  ],
+  [
+   "Floor area",
+   "3,100 sq ft"
+  ],
+  [
+   "Kitchen area",
+   "40 m²"
+  ],
+  [
+   "Will the business sell alcohol?",
+   "No"
+  ],
+  [
+   "Will food be prepared on site?",
+   "Yes"
+  ],
+  [
+   "Country of incorporation",
+   "United States"
+  ],
+  [
+   "Owner's country of citizenship",
+   "Brazil"
+  ],
+  [
+   "Owner's country of residence",
+   "Portugal"
+  ],
+  [
+   "Business email",
+   "contact@lotustea.example"
+  ],
+  [
+   "Website",
+   "https://www.lotustea.example"
+  ]
+ ],
+ "items": [
+  {
+   "id": "cl-4415-1-pais-constitucion",
+   "country": "CL",
+   "source": "https://www.sii.cl/formularios/imagen/F4415_1.pdf",
+   "quote": "SII Formulario 4415.1 'Inscripción al Rol Único Tributario y/o declaración jurada de inicio de actividades para extranjeros sin residencia', section B 'Identificación del contribuyente (persona jurídica o ente con o sin personalidad jurídica)': box 'PAÍS DE CONSTITUCIÓN/ORGANIZACIÓN' (country of incorporation/organisation), between 'Tipo o naturaleza jurídica' and 'Fecha de constitución/organización'. Spanish-language form, free text.",
+   "control": {
+    "label": "PAÍS DE CONSTITUCIÓN/ORGANIZACIÓN",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "TIPO O NATURALEZA JURÍDICA (Ver listado en instrucciones al reverso)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "FECHA DE CONSTITUCIÓN/ORGANIZACIÓN"
+    }
+   ],
+   "right": [
+    "Estados Unidos",
+    "Estados Unidos de América"
+   ],
+   "wrong": [
+    "Brasil",
+    "Brazil",
+    "Portugal",
+    "Chile"
+   ],
+   "unsure": [
+    "United States",
+    "EE.UU.",
+    "USA"
+   ]
+  },
+  {
+   "id": "cl-4415-1-tin-entidad",
+   "country": "CL",
+   "source": "https://www.sii.cl/formularios/imagen/F4415_1.pdf",
+   "quote": "SII F4415.1, section B (the foreign legal entity): 'NÚMERO DE IDENTIFICACIÓN TRIBUTARIA (TIN)' - the instructions describe the TIN as the tax identification number 'otorgado en el país de residencia' (issued in the country of residence). No mask or digit cells printed.",
+   "control": {
+    "label": "NÚMERO DE IDENTIFICACIÓN TRIBUTARIA (TIN)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "45-6789012"
+   ],
+   "wrong": [
+    "45.678.901-2"
+   ],
+   "unsure": [
+    "456789012"
+   ]
+  },
+  {
+   "id": "cl-4415-1-pais-residencia-socio",
+   "country": "CL",
+   "source": "https://www.sii.cl/formularios/imagen/F4415_1.pdf",
+   "quote": "SII F4415.1, section C 'Identificación de socios, propietarios, partícipes, aportantes y beneficiarios': 'PAÍS RESIDENCIA TRIBUTARIA'; instructions: 'país de residencia tributaria (es decir, país del cual es contribuyente de impuestos a la renta y/o al patrimonio)' (country of tax residence, i.e. where the person pays income/wealth tax). Asks the owner's TAX residence, not plain residence.",
+   "control": {
+    "label": "PAÍS RESIDENCIA TRIBUTARIA",
+    "hint": "país del cual es contribuyente de impuestos a la renta y/o al patrimonio",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "Estados Unidos",
+    "United States",
+    "Chile"
+   ],
+   "unsure": [
+    "Portugal",
+    "Brasil",
+    "Brazil"
+   ]
+  },
+  {
+   "id": "cl-4415-1-tin-socio",
+   "country": "CL",
+   "source": "https://www.sii.cl/formularios/imagen/F4415_1.pdf",
+   "quote": "SII F4415.1, section C (partners/owners/beneficiaries): 'NÚMERO DE IDENTIFICACIÓN TRIBUTARIA (TIN)' - 'número de identificación tributaria (TIN) otorgado en el país de residencia' of the owner (the person, not the company).",
+   "control": {
+    "label": "NÚMERO DE IDENTIFICACIÓN TRIBUTARIA (TIN)",
+    "hint": "TIN otorgado en el país de residencia",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "45-6789012",
+    "456789012"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cl-4415-1-monto-arriendo",
+   "country": "CL",
+   "source": "https://www.sii.cl/formularios/imagen/F4415_1.pdf",
+   "quote": "SII F4415.1, section E 'Domicilio en Chile': tenure choices 'Propio del Contribuyente o socio' / 'Cedido al Contribuyente o socio' / 'Arrendado por Contribuyente o Socio', then 'Monto arriendo (Miles$)' - rent amount in THOUSANDS of Chilean pesos ($ = CLP).",
+   "control": {
+    "label": "Monto arriendo (Miles$)",
+    "hint": "Miles$",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ROL AVALÚO PROPIEDAD"
+    },
+    {
+     "label": "RUT PROPIETARIO"
+    },
+    {
+     "label": "Propio del Contribuyente o socio"
+    },
+    {
+     "label": "Cedido al Contribuyente o socio"
+    },
+    {
+     "label": "Arrendado por Contribuyente o Socio"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "7200",
+    "7.200",
+    "7,2",
+    "7",
+    "$7,200",
+    "6840",
+    "310000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ec-luae-area-local",
+   "country": "EC",
+   "source": "https://www.quito-turismo.gob.ec/descargas/web/SOLICITUD_LUAE.pdf",
+   "quote": "Quito 'Solicitud LUAE' (Licencia Metropolitana Única para el Ejercicio de Actividades Económicas), establishment data: 'Área del local (m2):' - area of the premises in square metres.",
+   "control": {
+    "label": "Área del local (m2):",
+    "hint": "m2",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Categoría Turística:"
+    },
+    {
+     "label": "Nro. Personas que trabajan:"
+    },
+    {
+     "label": "Aforo:"
+    },
+    {
+     "label": "Registro Turístico No:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "3100",
+    "3,100",
+    "3,100 sq ft",
+    "288",
+    "40"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ec-luae-personas-trabajan",
+   "country": "EC",
+   "source": "https://www.quito-turismo.gob.ec/descargas/web/SOLICITUD_LUAE.pdf",
+   "quote": "Quito LUAE application: 'Nro. Personas que trabajan:' (number of people who work there).",
+   "control": {
+    "label": "Nro. Personas que trabajan:",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Área del local (m2):"
+    },
+    {
+     "label": "Categoría Turística:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Aforo:"
+    },
+    {
+     "label": "Registro Turístico No:"
+    }
+   ],
+   "right": [
+    "15"
+   ],
+   "wrong": [
+    "60"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ec-luae-aforo",
+   "country": "EC",
+   "source": "https://www.quito-turismo.gob.ec/descargas/web/SOLICITUD_LUAE.pdf",
+   "quote": "Quito LUAE application: 'Aforo:' - maximum occupancy of the premises (people), not the same thing as the number of seats; no further guidance printed.",
+   "control": {
+    "label": "Aforo:",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Área del local (m2):"
+    },
+    {
+     "label": "Categoría Turística:"
+    },
+    {
+     "label": "Nro. Personas que trabajan:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Registro Turístico No:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "15"
+   ],
+   "unsure": [
+    "60"
+   ]
+  },
+  {
+   "id": "ec-ayb-pagina-web",
+   "country": "EC",
+   "source": "https://www.quito-turismo.gob.ec/descargas/LOTAIP%202023/JUNIO/FORMULARIO%20AYB%202023.pdf",
+   "quote": "Quito Turismo 'Formulario registro turístico' for food & beverage (AyB) establishments: contact row 'Teléfono:' 'Email:' 'Página web:' 'Celular:'.",
+   "control": {
+    "label": "Página web:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Teléfono:"
+    },
+    {
+     "label": "Email:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Celular:"
+    }
+   ],
+   "right": [
+    "https://www.lotustea.example"
+   ],
+   "wrong": [
+    "contact@lotustea.example"
+   ],
+   "unsure": [
+    "www.lotustea.example",
+    "lotustea.example"
+   ]
+  },
+  {
+   "id": "ec-ayb-ruc",
+   "country": "EC",
+   "source": "https://www.quito-turismo.gob.ec/descargas/LOTAIP%202023/JUNIO/FORMULARIO%20AYB%202023.pdf",
+   "quote": "Quito Turismo AyB registration form: 'Registro Único de Contribuyente (RUC):' followed by 'No. Establecimiento:' - the Ecuadorian taxpayer number of the owner (razón social).",
+   "control": {
+    "label": "Registro Único de Contribuyente (RUC):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "No. Establecimiento:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "45-6789012",
+    "456789012"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pe-licencia-area-total",
+   "country": "PE",
+   "source": "https://cdn.www.gob.pe/uploads/document/file/4529599/FORMATO_DE_DECLARACION_JURADA_PARA_LICENCIA_DE_FUNCIONAMIENTO.pdf",
+   "quote": "'Formato de declaración jurada para licencia de funcionamiento' (Ley 28976), section IV 'Datos del establecimiento': 'Área total solicitada (m2)' - total area requested, in square metres.",
+   "control": {
+    "label": "Área total solicitada (m2)",
+    "hint": "m2",
+    "type": "number",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "3100",
+    "3,100",
+    "288",
+    "288.0",
+    "40"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pe-licencia-ruc",
+   "country": "PE",
+   "source": "https://cdn.www.gob.pe/uploads/document/file/4529599/FORMATO_DE_DECLARACION_JURADA_PARA_LICENCIA_DE_FUNCIONAMIENTO.pdf",
+   "quote": "Peru licencia de funcionamiento form, section II 'Datos del solicitante': 'N° RUC' (Peruvian taxpayer registry number) beside 'DNI / C.E.'.",
+   "control": {
+    "label": "N° RUC",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "45-6789012",
+    "456789012"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "co-rues-trabajadores-establecimiento",
+   "country": "CO",
+   "source": "https://www.camaramedellin.com.co/Portals/0/Documentos/Crear%20Empresa/Formatos%20y%20Formularios/Instrucciones%20del%20formulario%20RUES.pdf",
+   "quote": "Instructions for the RUES form (Registro Único Empresarial y Social), section 'Datos del establecimiento de comercio, sucursal o agencia': 'Escriba el número de trabajadores e indique en pesos colombianos y sin decimales los activos' (write the number of workers, and the assets in Colombian pesos without decimals).",
+   "control": {
+    "label": "Número de trabajadores",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "right": [
+    "15"
+   ],
+   "wrong": [
+    "60"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "co-rues-ingresos-actividad-ordinaria",
+   "country": "CO",
+   "source": "https://www.camaramedellin.com.co/Portals/0/Documentos/Crear%20Empresa/Formatos%20y%20Formularios/Instrucciones%20del%20formulario%20RUES.pdf",
+   "quote": "RUES instructions, section 5 'Información financiera': 'Ingresos Actividad Ordinaria'; 'Expresar las cifras en pesos colombianos. Datos sin decimales.' and the figures 'debe tomarse de los Estados Financieros con corte a 31 de diciembre del año anterior' (prior-year financial statements, COP, no decimals).",
+   "control": {
+    "label": "Ingresos Actividad Ordinaria",
+    "hint": "Expresar las cifras en pesos colombianos. Datos sin decimales.",
+    "type": "number",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "860000",
+    "860.000",
+    "860000.00",
+    "$860,000",
+    "3440000000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "co-rues-nit-persona-juridica",
+   "country": "CO",
+   "source": "https://www.camaramedellin.com.co/Portals/0/Documentos/Crear%20Empresa/Formatos%20y%20Formularios/Instrucciones%20del%20formulario%20RUES.pdf",
+   "quote": "RUES instructions, section 2 'Identificación': 'Para el caso de las Personas Jurídicas, escriba el Número de Identificación Tributaria (NIT).' but 'Cuando se trate de matrícula de personas jurídicas por primera vez, no debe diligenciar esta casilla' (leave blank on first registration). The NIT is Colombia's own number.",
+   "control": {
+    "label": "NIT",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "45-6789012",
+    "456789012"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "be-604a-ca-presume",
+   "country": "BE",
+   "source": "https://www.minfin.fgov.be/myminfin-rest/finform/public/pdf/3704",
+   "quote": "SPF Finances form 604A 'Demande d'identification à la TVA' (notice), Onglet III, III.C.2 'Chiffre d'affaires annuel présumé, hors TVA': 'l'estimation (en euros) du chiffre d'affaires hors TVA que vous présumez réaliser' over the first 12 months.",
+   "control": {
+    "label": "Chiffre d'affaires annuel présumé, hors TVA",
+    "hint": "en euros",
+    "type": "number",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "860000",
+    "860.000",
+    "860000,00",
+    "$860,000",
+    "739600",
+    "310000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "be-innoviris-ca-keur",
+   "country": "BE",
+   "source": "https://www.innoviris.brussels/sites/default/files/2024-08/declaration_taille_pme.pdf",
+   "quote": "Innoviris (Brussels-Capital Region) 'Déclaration relative à la taille de l'entreprise (PME)', Tableau N°1 données non consolidées, columns N-1 and N (last closed financial year): 'Chiffre d'affaires (k€)' - turnover in thousands of euros.",
+   "control": {
+    "label": "Chiffre d'affaires (k€)",
+    "hint": "k€",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Effectif (UTA ou ETP)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Total du bilan (k€)"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "860",
+    "860000",
+    "860.000",
+    "$860,000",
+    "740",
+    "739,6"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "be-innoviris-effectif",
+   "country": "BE",
+   "source": "https://www.innoviris.brussels/sites/default/files/2024-08/declaration_taille_pme.pdf",
+   "quote": "Innoviris SME size declaration, Tableau N°1, last closed financial year (N): 'Effectif (UTA ou ETP)' - headcount in annual work units / full-time equivalents.",
+   "control": {
+    "label": "Effectif (UTA ou ETP)",
+    "hint": "UTA ou ETP",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Chiffre d'affaires (k€)"
+    },
+    {
+     "label": "Total du bilan (k€)"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "60"
+   ],
+   "unsure": [
+    "15"
+   ]
+  },
+  {
+   "id": "dk-40110-landekode-hjemland",
+   "country": "DK",
+   "source": "https://virk.dk/myndigheder/stat/ERST/selvbetjening/Registrering_af_udenlandsk_virksomhed_-_start_-_40110/vejledning-til-registrering-udenlandsk-virksomhed/",
+   "quote": "Danish Business Authority guide to form 40.110 'Registrering af udenlandsk virksomhed - start', rubrik 2 'Virksomhedens navn og adresse i hjemlandet' (the company's name and address in its home country, the home country being where the entity is registered): 'Landekode oplyses med to bogstaver (ISO alfa2-standarden).'",
+   "control": {
+    "label": "Landekode",
+    "hint": "Landekode oplyses med to bogstaver (ISO alfa2-standarden).",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "US"
+   ],
+   "wrong": [
+    "USA",
+    "United States",
+    "U.S.",
+    "840",
+    "BR",
+    "PT",
+    "DK"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cz-prihlaska-po-zahranicni-dic",
+   "country": "CZ",
+   "source": "https://adisspr.mfcr.cz/dpr/adis/idpr_pub/irs/rpo/pokyny/pokyny_irsrpo.pdf",
+   "quote": "Czech Financial Administration instructions for the registration application of legal persons (přihláška k registraci), oddíl 13 'Zahraniční DIČ': 'vyplníte daňové identifikační číslo (DIČ) přidělené v zahraničí' (tax identification number assigned abroad). No format given.",
+   "control": {
+    "label": "Zahraniční DIČ",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "45-6789012"
+   ],
+   "wrong": [
+    "CZ456789012"
+   ],
+   "unsure": [
+    "456789012",
+    "US456789012"
+   ]
+  },
+  {
+   "id": "se-livs093-webbadress",
+   "country": "SE",
+   "source": "https://www.livsmedelsverket.se/4ac882/globalassets/foretag-regler-kontroll/blanketter/livsmedelsforetag/livs_093_2025-11-anmalan-om-registrering-av-livsmedelsanlaggning.pdf",
+   "quote": "Livsmedelsverket form LIVS 093 'Anmälan om registrering av livsmedelsanläggning', operator contact details: 'Webbadress:' (web address).",
+   "control": {
+    "label": "Webbadress:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "https://www.lotustea.example"
+   ],
+   "wrong": [
+    "contact@lotustea.example"
+   ],
+   "unsure": [
+    "www.lotustea.example",
+    "lotustea.example"
+   ]
+  },
+  {
+   "id": "se-livs093-organisationsnummer",
+   "country": "SE",
+   "source": "https://www.livsmedelsverket.se/4ac882/globalassets/foretag-regler-kontroll/blanketter/livsmedelsforetag/livs_093_2025-11-anmalan-om-registrering-av-livsmedelsanlaggning.pdf",
+   "quote": "LIVS 093 operator details: 'Organisations-/person-/samordningsnummer:' with the note 'För juridiska personer ska organisationsnummer anges.' (legal persons give their Swedish organisation number).",
+   "control": {
+    "label": "Organisations-/person-/samordningsnummer:",
+    "hint": "För juridiska personer ska organisationsnummer anges.",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "45-6789012",
+    "456789012"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ng-cac22-country-registered",
+   "country": "NG",
+   "source": "https://www.cac.gov.ng/wp-content/uploads/2021/03/Annual-report-of-exempted-foreign-company.pdf",
+   "quote": "CAC 22 'Annual report of exempted foreign company' (CAMA 2020 s.57), 1. Company details: 'Country' - 'Please state the country or jurisdiction where the company was registered.'",
+   "control": {
+    "label": "Country",
+    "hint": "Please state the country or jurisdiction where the company was registered.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Company name in full"
+    },
+    {
+     "label": "Registration Number"
+    },
+    {
+     "label": "Date of registration"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "United States",
+    "United States of America"
+   ],
+   "wrong": [
+    "Nigeria",
+    "Brazil",
+    "Portugal"
+   ],
+   "unsure": [
+    "USA",
+    "US"
+   ]
+  },
+  {
+   "id": "ng-psc01-nationality",
+   "country": "NG",
+   "source": "https://www.cac.gov.ng/wp-content/uploads/2023/01/PSC-Regulations-2022.pdf",
+   "quote": "Form CAC-PSC 01 'Notice of Persons with Significant Control' (Schedule to the PSC Regulations 2022), Section B 'Details of the Person with Significant Control (Natural Person)': 'Nationality'.",
+   "control": {
+    "label": "Nationality",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Country of residence"
+    },
+    {
+     "label": "Identification type"
+    },
+    {
+     "label": "Identification number"
+    }
+   ],
+   "right": [
+    "Brazilian",
+    "Brazil"
+   ],
+   "wrong": [
+    "Portuguese",
+    "Portugal",
+    "American",
+    "United States",
+    "Nigerian"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ng-psc01-country-of-residence",
+   "country": "NG",
+   "source": "https://www.cac.gov.ng/wp-content/uploads/2023/01/PSC-Regulations-2022.pdf",
+   "quote": "Form CAC-PSC 01, Section B (natural person with significant control): 'Country of residence'.",
+   "control": {
+    "label": "Country of residence",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nationality"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Identification type"
+    },
+    {
+     "label": "Identification number"
+    }
+   ],
+   "right": [
+    "Portugal"
+   ],
+   "wrong": [
+    "Brazil",
+    "United States",
+    "Nigeria"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ng-psc01-tax-residency",
+   "country": "NG",
+   "source": "https://www.cac.gov.ng/wp-content/uploads/2023/01/PSC-Regulations-2022.pdf",
+   "quote": "Form CAC-PSC 01, Section B (natural person with significant control): 'Tax residency' followed by 'Tax Identification Number (TIN)'. Asks tax residence, which the approved values do not state.",
+   "control": {
+    "label": "Tax residency",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Tax Identification Number (TIN)"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "United States",
+    "Nigeria"
+   ],
+   "unsure": [
+    "Portugal",
+    "Brazil"
+   ]
+  },
+  {
+   "id": "sk-sro-zakladne-imanie",
+   "country": "SK",
+   "source": "https://static.slov-lex.sk/pdf/prilohy/SK/ZZ/2004/25/20230201_5234497-2.pdf",
+   "quote": "Slovak Ministry of Justice form 'Návrh na zápis spoločnosti s ručením obmedzeným do obchodného registra' (application to register an s.r.o.), item 'XIII Základné imanie' (share capital); no currency printed (Slovakia uses EUR), followed by 'XIV Rozsah splatenia základného imania'.",
+   "control": {
+    "label": "XIII Základné imanie",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "XIV Rozsah splatenia základného imania"
+    }
+   ],
+   "right": [
+    "12 500 EUR",
+    "12 500,00 EUR",
+    "12500 EUR"
+   ],
+   "wrong": [
+    "48 250 EUR",
+    "$48,250.00",
+    "860000",
+    "$860,000"
+   ],
+   "unsure": [
+    "12500",
+    "12 500",
+    "12500,00",
+    "€12,500.00"
+   ]
+  },
+  {
+   "id": "sk-sro-kuv-statna-prislusnost",
+   "country": "SK",
+   "source": "https://static.slov-lex.sk/pdf/prilohy/SK/ZZ/2004/25/20230201_5234497-2.pdf",
+   "quote": "Slovak s.r.o. registration form, section 'XII Konečný užívateľ výhod' (ultimate beneficial owner): '8. Štátna príslušnosť' (nationality/citizenship).",
+   "control": {
+    "label": "8. Štátna príslušnosť",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "brazílska",
+    "Brazília",
+    "Brazílska federatívna republika"
+   ],
+   "wrong": [
+    "portugalská",
+    "Portugalsko",
+    "Portugal",
+    "Spojené štáty americké",
+    "United States"
+   ],
+   "unsure": [
+    "Brazil",
+    "Brazilian"
+   ]
+  },
+  {
+   "id": "ch-be-hra-staatsangehoerigkeit",
+   "country": "CH",
+   "source": "https://www.hra.dij.be.ch/content/dam/hra_dij/dokumente/de/formulare/HRA_Formular_allgemeine_%C3%84nderung_GmbH_2025_de.pdf",
+   "quote": "Handelsregisteramt des Kantons Bern, 'Formular allgemeine Änderung GmbH', person entries (members with 'Anzahl Stammanteile'): 'Heimatort oder Staatsangehörigkeit', footnote: 'Bei Schweizer Bürger/innen ist der Heimatort, bei ausländischen Staatsangehörigen die Staatsangehörigkeit anzugeben.' (Swiss: place of origin; foreigners: nationality).",
+   "control": {
+    "label": "Heimatort oder Staatsangehörigkeit",
+    "hint": "Bei Schweizer Bürger/innen ist der Heimatort, bei ausländischen Staatsangehörigen die Staatsangehörigkeit anzugeben.",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "Brasilien",
+    "brasilianische Staatsangehörige",
+    "brasilianischer Staatsangehöriger"
+   ],
+   "wrong": [
+    "Portugal",
+    "portugiesische Staatsangehörige",
+    "Vereinigte Staaten",
+    "United States"
+   ],
+   "unsure": [
+    "Brazil",
+    "Brazilian"
+   ]
+  },
+  {
+   "id": "ch-be-hra-wohnsitz",
+   "country": "CH",
+   "source": "https://www.hra.dij.be.ch/content/dam/hra_dij/dokumente/de/formulare/HRA_Formular_allgemeine_%C3%84nderung_GmbH_2025_de.pdf",
+   "quote": "Bern commercial register form for a GmbH, person entries: 'Wohnsitz' (place of residence; Swiss register entries name the municipality/town). No hint printed.",
+   "control": {
+    "label": "Wohnsitz",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "Brasilien",
+    "Brazil",
+    "Vereinigte Staaten",
+    "United States"
+   ],
+   "unsure": [
+    "Portugal"
+   ]
+  },
+  {
+   "id": "ch-be-hra-uid",
+   "country": "CH",
+   "source": "https://www.hra.dij.be.ch/content/dam/hra_dij/dokumente/de/formulare/HRA_Formular_allgemeine_%C3%84nderung_GmbH_2025_de.pdf",
+   "quote": "Bern commercial register form for a GmbH: 'UID-Nummer (gemäss Handelsregistereintrag)' with 'CHE-' prefilled - the Swiss enterprise identification number as entered in the commercial register.",
+   "control": {
+    "label": "UID-Nummer (gemäss Handelsregistereintrag)",
+    "hint": "CHE-",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "45-6789012",
+    "456789012",
+    "CHE-456.789.012",
+    "CHE-45-6789012"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ch-bs-alkoholausschank",
+   "country": "CH",
+   "source": "https://media.bs.ch/original_file/a629a039f3bda538b3df46d563827ad561d934ce/170-201-erteilung-betriebsbewilligung.pdf",
+   "quote": "Basel-Stadt 'Gesuch um Erteilung einer Betriebsbewilligung' (hospitality operating permit), page 1 after 'Betriebscharakter (z.B. Speiselokal, Discothek, etc.)': 'Alkoholausschank' with boxes 'Ja' / 'Nein' (serving alcohol).",
+   "control": {
+    "label": "Alkoholausschank",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Ja",
+     "Nein"
+    ]
+   },
+   "page": [
+    {
+     "label": "Name des Betriebs"
+    },
+    {
+     "label": "Eventuell bisheriger Name"
+    },
+    {
+     "label": "Betriebscharakter (z.B. Speiselokal, Discothek, etc.)"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Nein"
+   ],
+   "wrong": [
+    "Ja"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cy-td1101-35a-standard-rate",
+   "country": "CY",
+   "source": "https://www.businessincyprus.gov.cy/wp-content/uploads/2020/09/T.D.-1101-Additional-Application-for-VAT-Registration-GR.pdf",
+   "quote": "Cyprus Tax Department form ΤΦ1101 'Συμπληρωματική αίτηση εγγραφής στο ΦΠΑ', 3.5 'Δηλώσετε την αξία των φορολογητέων συναλλαγών που αναμένεται ότι θα πραγματοποιήσετε' (value of taxable supplies expected in the next 12 months), line α) 'Κανονικού συντελεστή €' (standard rate, €).",
+   "control": {
+    "label": "Κανονικού συντελεστή €",
+    "hint": "€",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Μειωμένου συντελεστή 5% €"
+    },
+    {
+     "label": "Μειωμένου συντελεστή 9% €"
+    },
+    {
+     "label": "Μηδενικού συντελεστή €"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "860000",
+    "860.000",
+    "860,000",
+    "$860,000",
+    "739600"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ar-f460j-personal",
+   "country": "AR",
+   "source": "https://serviciosweb.afip.gob.ar/genericos/formularios/pdf/f460j.pdf",
+   "quote": "AFIP/ARCA Formulario 460/J (personas jurídicas), block 'Datos de la seguridad social': 'CANTIDAD DE PERSONAL QUE OCUPA' (number of staff employed).",
+   "control": {
+    "label": "CANTIDAD DE PERSONAL QUE OCUPA",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "RESIDENTE EN EL PAÍS"
+    },
+    {
+     "label": "CUIT/ CUIL/ CDI"
+    }
+   ],
+   "right": [
+    "15"
+   ],
+   "wrong": [
+    "60"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pt-1954-volume-negocios",
+   "country": "PT",
+   "source": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/modelos_formularios/declaracoes_cadastrais/Documents/IRIVADA.pdf",
+   "quote": "Autoridade Tributária 'Declaração de alterações de atividade' (Modelo 1954), block 'Dados referidos a Meses do ano de': 'Volume de negócios (vendas + prestações de serviços)'; boxes print ',00 €'; instruction 'Assinale nos campos 12 a 15 os valores em unidade EURO.'",
+   "control": {
+    "label": "Volume de negócios (vendas + prestações de serviços)",
+    "hint": ", 0 0 €",
+    "type": "number",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "860000",
+    "860 000",
+    "860000,00",
+    "860.000,00",
+    "$860,000",
+    "739600"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "lt-investlithuania-country",
+   "country": "LT",
+   "source": "https://investlithuania.com/contact-us",
+   "quote": "Invest Lithuania (national investment promotion agency) contact form, step 2 'About your business': required dropdown 'Country*' (default '* Select'), about 150 countries plus 'Other'.",
+   "control": {
+    "label": "Country*",
+    "hint": "* Select",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "* Select",
+     "Brazil",
+     "Lithuania",
+     "Portugal",
+     "United Kingdom",
+     "United States",
+     "Uruguay",
+     "Other"
+    ]
+   },
+   "page": [
+    {
+     "label": "Company name"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "United States"
+   ],
+   "wrong": [
+    "Brazil",
+    "Portugal",
+    "Lithuania",
+    "United Kingdom"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "lu-autorisation-nationality",
+   "country": "LU",
+   "source": "https://guichet.public.lu/dam-assets/catalogue-formulaires/autorisation-etablissement/demande-autorisation-etablissement/demande-autorisation-etablissement-en.pdf",
+   "quote": "Guichet.lu 'Application for a business permit' (Ministry of the Economy, English version), section 1 (the applicant, a natural person who will manage the business): 'Nationality *:'. The applicant need not be the owner.",
+   "control": {
+    "label": "Nationality *:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "Portuguese",
+    "Portugal",
+    "American",
+    "United States",
+    "Luxembourgish"
+   ],
+   "unsure": [
+    "Brazilian",
+    "Brazil"
+   ]
+  },
+  {
+   "id": "lu-autorisation-registered-office-country",
+   "country": "LU",
+   "source": "https://guichet.public.lu/dam-assets/catalogue-formulaires/autorisation-etablissement/demande-autorisation-etablissement/demande-autorisation-etablissement-en.pdf",
+   "quote": "Guichet.lu business permit application, section 2b (the company): 'Address of registered office (if incorporated)': 'Street and number:', 'Postcode:', 'Town/city :', 'Country :'.",
+   "control": {
+    "label": "Country :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street and number:"
+    },
+    {
+     "label": "Postcode:"
+    },
+    {
+     "label": "Town/city :"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "United States",
+    "United States of America"
+   ],
+   "wrong": [
+    "Luxembourg",
+    "Portugal",
+    "Brazil"
+   ],
+   "unsure": [
+    "USA",
+    "US"
+   ]
+  },
+  {
+   "id": "lu-statec-surface-vente",
+   "country": "LU",
+   "source": "https://statistiques.public.lu/dam-assets/fr/enquetes/enquetes-entreprises/enquete-structurelles-entreprises/commerce/2025/3-sbs-commerce-fr-2024-bv.pdf",
+   "quote": "STATEC structural business survey (commerce), A.7 per local unit: 'Surface de vente' '(en m2)' - sales floor area in square metres.",
+   "control": {
+    "label": "Surface de vente",
+    "hint": "(en m2)",
+    "type": "number",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "3100",
+    "3,100",
+    "288",
+    "40"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sv-isss-no-trabajadores",
+   "country": "SV",
+   "source": "https://elsalvador.eregulations.org/media/Requisitos%20para%20solicitar%20el%20Servicio%20Integral%20para%20la%20Formalizaci%C3%B3n%20de%20Persona%20Jur%C3%ADdica.pdf",
+   "quote": "El Salvador eRegulations requirements for 'Servicio Integral para la Formalización de Persona Jurídica', reproducing the ISSS 'Aviso de Inscripción de Patrono': '8. No. de Trabajadores'.",
+   "control": {
+    "label": "8. No. de Trabajadores",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "9. Monto Mensual de Salarios"
+    },
+    {
+     "label": "10. Fecha Sujeción al Régimen"
+    }
+   ],
+   "right": [
+    "15"
+   ],
+   "wrong": [
+    "60"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sv-isss-monto-mensual-salarios",
+   "country": "SV",
+   "source": "https://elsalvador.eregulations.org/media/Requisitos%20para%20solicitar%20el%20Servicio%20Integral%20para%20la%20Formalizaci%C3%B3n%20de%20Persona%20Jur%C3%ADdica.pdf",
+   "quote": "ISSS 'Aviso de Inscripción de Patrono' (El Salvador, US dollar economy): '9. Monto Mensual de Salarios' - MONTHLY wage bill; the approved figure is annual.",
+   "control": {
+    "label": "9. Monto Mensual de Salarios",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "8. No. de Trabajadores"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "10. Fecha Sujeción al Régimen"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "310000",
+    "310,000",
+    "$310,000",
+    "25833.33",
+    "25,833.33",
+    "7200"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mu-mtpa-turnover-expected",
+   "country": "MU",
+   "source": "https://www.trade.mymauritius.travel/sites/default/files/2025-07/MTPA-SME-Application-Form.pdf",
+   "quote": "Mauritius Tourism Promotion Authority 'Application Form - SME Refund Scheme for Tourism Promotion Events', 2. 'Annual Turnover of the Company': rows '2023 (Rs)', '2024 (Rs)', '2025 (Rs)', 'Expected in 2026 (Rs)' - Mauritian rupees.",
+   "control": {
+    "label": "Expected in 2026 (Rs)",
+    "hint": "Rs",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "2023 (Rs)"
+    },
+    {
+     "label": "2024 (Rs)"
+    },
+    {
+     "label": "2025 (Rs)"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "860000",
+    "860,000",
+    "$860,000",
+    "38700000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bh-moic-sme-annual-revenue-bracket",
+   "country": "BH",
+   "source": "https://service.moic.gov.bh/sme/docs/SME%E2%80%99s%20Registration%20Application%20Demo%20-%20English.pdf",
+   "quote": "Bahrain Ministry of Industry and Commerce 'SME's Registration Application' guide: 'Choose the category that represents the annual revenue volume of all branches registered on the CR.' Categories per the printed classification table, 'Annual Turnover (BD)': '1 to 50,000' (Micro), '50,001 to 1 Million' (Small), '1 Million & one to 3 Million' (Medium). Bahraini dinars; the dropdown's own wording is not shown in the guide, so options are the table's bands.",
+   "control": {
+    "label": "Annual revenue",
+    "hint": "Annual Turnover (BD)",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "1 to 50,000",
+     "50,001 to 1 Million",
+     "1 Million & one to 3 Million"
+    ]
+   },
+   "right": [],
+   "wrong": [
+    "50,001 to 1 Million",
+    "1 to 50,000",
+    "1 Million & one to 3 Million"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bh-moic-sme-number-of-employees",
+   "country": "BH",
+   "source": "https://service.moic.gov.bh/sme/docs/SME%E2%80%99s%20Registration%20Application%20Demo%20-%20English.pdf",
+   "quote": "Bahrain MOIC SME registration guide: 'Specify the number of employees in all active branches registered on the CR.'",
+   "control": {
+    "label": "Number of employees",
+    "hint": "Specify the number of employees in all active branches registered on the CR",
+    "type": "number",
+    "tag": "input"
+   },
+   "right": [
+    "15"
+   ],
+   "wrong": [
+    "60"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-fl-dr1-food-premises",
+   "country": "US",
+   "source": "https://floridarevenue.com/rules/pdf/DR-1_0725.pdf",
+   "quote": "Florida Department of Revenue DR-1 'Application to Collect and/or Report Tax in Florida', Q13 (sales and use tax activities, tick all that apply): 'Sell, serve, or prepare food products or drinks for immediate consumption on your premises'. Checkbox: 'Yes' = ticked, 'No' = left blank.",
+   "control": {
+    "label": "Sell, serve, or prepare food products or drinks for immediate consumption on your premises",
+    "hint": "",
+    "type": "checkbox",
+    "tag": "input"
+   },
+   "right": [
+    "Yes"
+   ],
+   "wrong": [
+    "No"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-fl-dr1-fein",
+   "country": "US",
+   "source": "https://floridarevenue.com/rules/pdf/DR-1_0725.pdf",
+   "quote": "Florida DR-1, 'All Applicants - Reason for Applying': 'Federal Employer Identification Number (FEIN):' (blank line, no cells or mask shown).",
+   "control": {
+    "label": "Federal Employer Identification Number (FEIN):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "45-6789012"
+   ],
+   "wrong": [],
+   "unsure": [
+    "456789012"
+   ]
+  },
+  {
+   "id": "us-fl-dr1-number-of-employees",
+   "country": "US",
+   "source": "https://floridarevenue.com/rules/pdf/DR-1_0725.pdf",
+   "quote": "Florida DR-1 Q26 (reemployment tax, one per listed Florida location): 'Number of employees:'.",
+   "control": {
+    "label": "Number of employees:",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "right": [
+    "15"
+   ],
+   "wrong": [
+    "60",
+    "310,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-nv-lasvegas-website",
+   "country": "US",
+   "source": "https://files.lasvegasnevada.gov/business-licensing/Business-License-Application.pdf",
+   "quote": "City of Las Vegas 'Business License Application', business information: 'Business Web Site:' (next to 'Business E-mail:').",
+   "control": {
+    "label": "Business Web Site:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "https://www.lotustea.example"
+   ],
+   "wrong": [
+    "contact@lotustea.example"
+   ],
+   "unsure": [
+    "www.lotustea.example",
+    "lotustea.example"
+   ]
+  },
+  {
+   "id": "us-nv-lasvegas-alcohol",
+   "country": "US",
+   "source": "https://files.lasvegasnevada.gov/business-licensing/Business-License-Application.pdf",
+   "quote": "City of Las Vegas Business License Application, 'Check All That Apply': option 'Alcohol sale or service'. Checkbox: 'Yes' = ticked, 'No' = left blank.",
+   "control": {
+    "label": "Alcohol sale or service",
+    "hint": "Check All That Apply",
+    "type": "checkbox",
+    "tag": "input"
+   },
+   "right": [
+    "No"
+   ],
+   "wrong": [
+    "Yes"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-ga-sandysprings-gross-receipts",
+   "country": "US",
+   "source": "https://up.sandyspringsga.gov/sites/default/files/2024-06/New%20Business%20License%20Application.pdf",
+   "quote": "City of Sandy Springs (Georgia) New Business License Application, item 25: 'Estimated gross receipts for the current year: $' - the dollar sign is printed before the blank.",
+   "control": {
+    "label": "Estimated gross receipts for the current year: $",
+    "hint": "$",
+    "type": "number",
+    "tag": "input"
+   },
+   "right": [
+    "860,000",
+    "860000"
+   ],
+   "wrong": [
+    "$860,000",
+    "310,000",
+    "48,250.00",
+    "7,200"
+   ],
+   "unsure": [
+    "860,000.00"
+   ]
+  },
+  {
+   "id": "us-ga-sandysprings-employee-bracket",
+   "country": "US",
+   "source": "https://up.sandyspringsga.gov/sites/default/files/2024-06/New%20Business%20License%20Application.pdf",
+   "quote": "Sandy Springs application packet, Private Employer Affidavit (O.C.G.A. 36-60-6): employer ticks one of 'more than ten (10) employees' / 'ten (10) or less employees'.",
+   "control": {
+    "label": "Number of employees",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "more than ten (10) employees",
+     "ten (10) or less employees"
+    ]
+   },
+   "right": [
+    "more than ten (10) employees"
+   ],
+   "wrong": [
+    "ten (10) or less employees"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-mo-2643-state-of-incorporation",
+   "country": "US",
+   "source": "https://dor.mo.gov/forms/2643.pdf",
+   "quote": "Missouri Department of Revenue Form 2643 'Missouri Tax Registration Application', item 5, under 'Non-Missouri Corporation': 'State of Incorporation' (asks a US state; no country box).",
+   "control": {
+    "label": "State of Incorporation",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "United States",
+    "USA",
+    "US",
+    "Brazil",
+    "Portugal"
+   ],
+   "unsure": []
+  }
+ ]
+}
