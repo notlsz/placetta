@@ -61,11 +61,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   county's own page and add its food permit form with its sentence, one county per run.
 
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
-  Known to renew and missing: City of San Gabriel business license, the county food facility health permit, the fire
-  protection system permit. The walk prints the full list (20). Done: California retail furniture dealer's license
+  Known to renew and missing: City of San Gabriel business license, the fire protection system permit. The walk
+  prints the full list. Done: California retail furniture dealer's license
   (2026-12-03, every two years, `renewsProof` on the form); Los Angeles County's public health permit (2026-12-05:
   "Every year by June 30", the county's own sentence on `renewsProof`, read with WebFetch because the host gives curl
-  no connection). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
+  no connection); Orange County's food facility health permit (2026-12-06: yearly, on the county's payment page, "pay
+  your annual health permit fee"; no page gives a day, so the line reads as no date and Odelia asks for the one printed
+  on the permit). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
   County's food facility health permit page (it says only "initial annual health permit"), and San Gabriel's Business
   License Requirements page and its 2023 Guidelines and Fees PDF (a Renewals section, no expiry day).
 - Renewal lines in Chinese that `renewalCycle` (src/renewal.ts) doesn't read: 58 forms on 2026-12-05 ("每年更新。",
@@ -91,12 +93,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - Nine pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
   address, one or two a run, and take it off the list. Texas's stormwater permit page (tx-msgp, last seen 2026-12-01)
   is new to it.
-- Orange County's food facility health permit, for the next widening: the permit page states no term, but the
-  county's payment page does say the fee is yearly ("Orange County Environmental Health provides several ways to pay
-  your annual health permit fee.", ochealthinfo.com/services-programs/environmental-health/pay-fees, found by curl on
-  2026-12-05), and the application says the permit is valid "for the time period indicated". So the rule is yearly
-  with the date printed on the permit: write it so `renewalCycle` reads no date in either language and Odelia asks
-  for the one on the permit.
 - `npm run test:accuracy` meets every target (2026-12-03) and runs in the nightly walk with `test:registry`. It is still not in CI: it reads nothing from the web, so it can join the app job.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
@@ -148,6 +144,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-06, the fixing task, first run of the day (04:48 UTC): no watch or walk issue open, CI on main green
+  (0192a46), all 9 schedules started on time; the sweep held (468 places, 11 kinds, 5,148 plans, baseline met) and
+  every suite of the walk passed, so nothing was fixed. The proof re-read: 2,388 sources, 2,280 found today with curl,
+  none lost; 52 carried on their last-seen day (new today, each last seen yesterday: South Carolina's unemployment
+  page, the EU's Schengen visa pages, Nauru's visa pages; read again: Germany's Blue Card pages, Wyoming's food page);
+  8 still answer "not found" (all named in Open work). The whole re-read takes about 45 minutes, so run it in the background, not
+  under a 10-minute command. Widened: Orange County's food facility health permit now renews "Every year, by the date
+  printed on the permit", with the county's sentence from its payment page (read by curl today); no page gives a day,
+  so no date is made up and Odelia asks for the one on the permit.
 - 2026-12-05, the fixing task, fourth run of the day (17:00 UTC): no watch issue open; the sweep held (468 places, 11
   kinds, 5,148 plans, baseline met); the nightly walk, which GitHub started at 16:36 UTC, failed in the browser on all
   six Macau sign-ups (issue #53): Home's "Fill your first application" named the company registration, a counter
