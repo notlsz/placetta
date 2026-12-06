@@ -2892,6 +2892,24 @@ off center beside centered text.
 - A drawing is centered on what it draws: each one in src/finArt.tsx is moved by its measured offset (`at(dx, dy)`).
 - `node scripts/fit-check.mjs --align` flags `drawing`: one of Finances' drawings more than 1px off its frame's center.
 
+## 2026-12-05: Finances' full-screen steps sat under the home indicator, and only CI saw it
+
+**What happened.** The goals and link steps became a screen of their own (`.fin-ob`, fixed over the whole screen). On a
+phone the desktop rows had no safe-area padding, the top row had none at any width, and the push went out before
+`npm run test:touch` ran here; CI's phone check (`scripts/phone-check.mjs`, `safe`) stopped it, so the server
+functions in the same push waited for the fix.
+
+**Why.** A new layer was checked by the fit check and the align pass, which run Chromium at phone widths, and not by
+the phone check, which reads what an iPhone does. And the phone check's list of layers that pad in a row of their own
+took the reason on trust.
+
+**Rules.**
+- A layer fixed over the whole screen pads its top row by `safe-area-inset-top` and the row with its action by
+  `safe-area-inset-bottom`, at every width (an iPad has a home indicator too).
+- Before a push that changes how the app looks, run `npm run test:touch` along with the fit check.
+- `scripts/phone-check.mjs`: a layer on `LAYER_OK` that pads in a row of its own names the row, and the row is checked
+  for the inset.
+
 
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 

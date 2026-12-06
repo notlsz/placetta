@@ -61,10 +61,12 @@ for (const [f, text] of css) {
     rules.push([f, sel.replace(/\s+/g, " "), m[2], t.slice(0, m.index + m[1].length).split("\n").length]);
   }
 }
-/** Layers fixed over the whole screen that need no inset of their own, each with why. */
+/** Layers fixed over the whole screen that need no inset of their own, each with why. A layer whose bottom row pads
+ *  names that row, and the row's own rules are checked for the inset: the reason is checked, not trusted. */
 const LAYER_OK = [
   [/^\.(scrim|navscrim|cmdk-back|pk-scrim)$/, "a backdrop: it covers the screen and holds nothing"],
-  [/^\.voice$/, "its bottom row (.vbar) pads by the safe area"],
+  [/^\.voice$/, "its bottom row (.vbar) pads by the safe area", ".vbar"],
+  [/^\.fin-ob$/, "Finances' full-screen steps: the bottom row with the action (.fin-ob-foot) pads by the safe area", ".fin-ob-foot"],
 ];
 /** Fixed with its bottom edge at 0: "bottom: 0", or an inset whose bottom value is 0 (1 to 4 values, as in CSS). */
 function pinnedToBottom(body) {
@@ -77,7 +79,11 @@ function pinnedToBottom(body) {
 const bySel = new Map();
 for (const r of rules) for (const s of r[1].split(",").map(x => x.trim())) { if (!bySel.has(s)) bySel.set(s, []); bySel.get(s).push(r); }
 for (const [f, sel, body, line] of rules) {
-  if (/position\s*:\s*fixed/.test(body) && pinnedToBottom(body) && !LAYER_OK.some(([re]) => re.test(sel))) {
+  if (!/position\s*:\s*fixed/.test(body) || !pinnedToBottom(body)) continue;
+  const ok = LAYER_OK.find(([re]) => re.test(sel));
+  if (ok?.[2]) {
+    if (!(bySel.get(ok[2]) ?? []).some(r => /safe-area-inset-bottom/.test(r[2]))) say("safe", `${f}:${line}`, `${sel.slice(0, 70)} is fixed to the bottom and its bottom row ${ok[2]} has no safe-area inset`);
+  } else if (!ok) {
     const same = sel.split(",").map(x => x.trim()).flatMap(s => bySel.get(s) ?? []);
     if (!same.some(r => /safe-area-inset-bottom/.test(r[2]))) say("safe", `${f}:${line}`, `${sel.slice(0, 70)} is fixed to the bottom with no safe-area inset`);
   }

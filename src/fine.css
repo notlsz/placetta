@@ -748,13 +748,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 /* the steps before Finances opens, on a screen of their own as Claude's finances asks them (src/Finances.tsx Step):
    back and close at the top, the choices scroll and fade at the bottom edge, the one action stays in view */
 .fin-ob { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; background: var(--bg); outline: 0; animation: fade .2s ease-out; }
-.fin-ob-top { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0; }
+.fin-ob-top { flex: none; display: flex; align-items: center; justify-content: space-between; padding: calc(16px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px)); }
 .fin-ob-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--ink2); }
 .fin-ob-ic:hover { background: var(--mist); color: var(--ink); }
 .fin-ob-ic svg { width: 18px; height: 18px; }
 .fin-ob-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent); mask-image: linear-gradient(#000 calc(100% - 36px), transparent); }
 .fin-ob .page.fin.fin-step { max-width: 760px; min-height: 0; margin: 0 auto; padding: 0 24px 44px; }
-.fin-ob-foot { flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px 24px 28px; }
+.fin-ob-foot { flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px 24px max(28px, calc(12px + env(safe-area-inset-bottom, 0px))); }
 .fin-next { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px; }
 .fin-promises { list-style: none; margin: 8px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .fin-promises li { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--ink); font-size: 14px; line-height: 1.45; text-wrap: balance; }
@@ -805,9 +805,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 @media (max-width: 640px) {
   .fin-goals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .fin-goals button { min-height: 116px; gap: 12px; padding: 22px 12px 16px; font-size: 14px; }
-  .fin-ob-top { padding: 10px 12px 0; }
+  .fin-ob-top { padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 0; }
   .fin-ob .page.fin.fin-step { padding: 0 16px 40px; }
-  .fin-ob-foot { padding: 8px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .fin-ob-foot { padding: 8px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
   .fin-promises { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .fin-promises li { flex-direction: row; text-align: left; }
   .fin-hero h1 { font-size: 32px; }
