@@ -60,6 +60,28 @@ import { AssignPicker, CommentThread, useItemThread, useTeam } from "./Comments"
 export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: string; tab: Tab; edit: boolean; version?: number; onTab: (t: Tab) => void; onClose: () => void }) {
   const { b, t, lang, ws, openApproval, busy, cloud, ask } = useApp();
   const team = useTeam();
+  /* The drawer scrolls as one (Dec 5, the founder: "don't make scroll for visas at the bottom"). Until then the header
+     (title, agency, the agency's words, assign) stood still and the tab's content scrolled in what was left under it,
+     a strip a few lines tall with its own scrollbar. Now the top row stays, the title moves into it once it scrolls
+     away, the tabs stick under it, and a new tab starts at its top. */
+  const scroller = useRef<HTMLDivElement>(null);
+  const tabMark = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const [mini, setMini] = useState(false);
+  useEffect(() => {
+    const h = titleRef.current, s = scroller.current;
+    if (s) s.scrollTop = 0;   // another permit opens at its top; the observer's first answer sets the top row
+    if (!h || !s || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setMini(!e.isIntersecting), { root: s, threshold: 0 });
+    io.observe(h);
+    return () => io.disconnect();
+  }, [id]);
+  const pick = (k: Tab) => {
+    onTab(k);
+    // reading below the tabs: the next tab opens at its top, under the tabs, not wherever the last one was scrolled to
+    const s = scroller.current, m = tabMark.current;
+    if (s && m && s.scrollTop > m.offsetTop) s.scrollTop = m.offsetTop;
+  };
   const a = ws.apps.find(x => x.id === id);
   if (!a) return null;
   const talk = team.openCount({ kind: "app", id });
@@ -83,12 +105,14 @@ export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: stri
   ];
   return (
     <Sheet label={b(a.name)} onClose={onClose}>
+      <div className={"sh-top sh-pin" + (mini ? " mini" : "")}>
+        <span className="sh-chips"><LevelTag l={a.level} /><StatusChip s={a.status} a={a} /></span>
+        <b className="sh-mini" aria-hidden={!mini}>{b(a.name)}</b>
+        <button type="button" className="icbtn close" onClick={onClose} aria-label={t("close")}><I.x /></button>
+      </div>
+      <div className="sh-scroll" ref={scroller}>
       <header className="sh-h">
-        <div className="sh-top">
-          <LevelTag l={a.level} /><StatusChip s={a.status} a={a} />
-          <button type="button" className="icbtn close" onClick={onClose} aria-label={t("close")}><I.x /></button>
-        </div>
-        <h2>{b(a.name)}</h2>
+        <h2 ref={titleRef}>{b(a.name)}</h2>
         {a.when && <p className="sh-when">{b(a.when)}</p>}
         {a.plain && <p className="sh-plain">{b(a.plain)}</p>}
         <p className="sh-ag">
@@ -110,10 +134,13 @@ export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: stri
           // filled at sign-up (src/plan/prefill.ts) on the registry's own copy of the agency's form
           ? (zh ? "已根据您的注册信息填好机构官方表格。提交前，快哉会对照机构现行要求核对。" : "Filled from your signup on the agency's own form. Placetta checks it against the agency's current rules before filing.")
           : WHO_SAYS[who].note[lang]}</p>}
-        <nav className="seg tabs" role="tablist">
-          {tabs.map(x => <button key={x.k} type="button" role="tab" aria-selected={tab === x.k} onClick={() => onTab(x.k)}>{x.l}{x.n && <span>{x.n}</span>}</button>)}
-        </nav>
       </header>
+      <div ref={tabMark} aria-hidden="true" />
+      <div className="sh-h sh-tabs">
+        <nav className="seg tabs" role="tablist">
+          {tabs.map(x => <button key={x.k} type="button" role="tab" aria-selected={tab === x.k} onClick={() => pick(x.k)}>{x.l}{x.n && <span>{x.n}</span>}</button>)}
+        </nav>
+      </div>
       <div className="sh-body">
         {tab === "progress" && <Progress a={a} />}
         {tab === "check" && <Checklist a={a} />}
@@ -121,6 +148,7 @@ export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: stri
         {tab === "fees" && <Fees a={a} />}
         {tab === "receipt" && <ProofPanel a={a} fallback={<Receipt a={a} />} />}
         {tab === "comments" && <AppComments a={a} />}
+      </div>
       </div>
       {appr ? (
         <footer className="sh-f">

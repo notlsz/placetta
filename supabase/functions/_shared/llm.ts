@@ -79,7 +79,7 @@ export type Call = {
   /** The cached prefix's lifetime: "1h" for calls more than five minutes apart (the monitor's background checks, chases). */
   cacheTtl?: "5m" | "1h";
 };
-export type Result = { ok: boolean; status: number; data?: Record<string, unknown>; text: string; model: string };
+export type Result = { ok: boolean; status: number; data?: Record<string, unknown>; text: string; model: string; retryAfter?: number; shouldRetry?: boolean };
 type Env = (k: string) => string | undefined;
 type Fetch = typeof fetch;
 
@@ -296,6 +296,40 @@ async function anthropic(f: Fetch, key: string, payload: Record<string, unknown>
   return { res, text: res.ok && payload.stream ? "" : await res.text() };
 }
 
+/* ---------------- a busy moment is waited out, as Anthropic's own SDK does ---------------- */
+
+/** How a call that failed for a passing reason is asked again before the next model on the route takes it. This is the
+ *  rule of Anthropic's SDKs (platform.claude.com, Errors, Retries, read 2026-12-05): "up to two times (three attempts
+ *  in all)"; follow x-should-retry when the answer has it; otherwise retry "connection errors, timeouts, and the statuses
+ *  408, 409, 429, and 500 and above"; wait as retry-after says, "otherwise ... exponential backoff from 0.5 to 8
+ *  seconds". Until 2026-12-05 one such answer ended the call, and with no other vendor allowed for the role (Gemini
+ *  needs GEMINI_PAID) the whole run failed on it, however far along. `extra`: asks after the first (MODEL_RETRIES
+ *  overrides, 0 turns it off). Tests swap `sleep`. */
+export const RETRY = { extra: 2, base: 500, max: 8000, sleep: (ms: number) => new Promise<void>((r) => setTimeout(r, ms)) };
+/** "Not now" rather than "not this". A thrown fetch, or a stream cut off mid-answer, comes back as 502. */
+export const TRANSIENT = new Set([408, 409, 429, 500, 502, 503, 504, 529]);
+const transient = (status: number) => TRANSIENT.has(status) || status > 500;
+/** The wait before ask number `n + 1` (n from 0), or null to stop asking this model. x-should-retry, when the answer
+ *  had it, decides whether; retry-after (up to `max`) decides how long, else base, 2x base, ... up to `max`, less up to
+ *  a quarter at random, as the SDK does, so instances that failed together don't ask again together. A spend-cap 429
+ *  has no retry-after and "keeps failing until access resumes": it gets the two short waits, no more. */
+export function retryWait(r: Pick<Result, "status" | "retryAfter" | "shouldRetry">, n: number, extra = RETRY.extra, rand = Math.random): number | null {
+  if (n >= extra || !(r.shouldRetry ?? transient(r.status))) return null;
+  if (r.retryAfter != null && r.retryAfter * 1000 <= RETRY.max) return Math.round(r.retryAfter * 1000);
+  return Math.round(Math.min(RETRY.max, RETRY.base * 2 ** n) * (1 - 0.25 * rand()));
+}
+/** retry-after in seconds, when the answer carried a number of them (an HTTP date gets the usual wait instead). */
+const retryAfterOf = (res: Response): number | undefined => {
+  const h = res.headers?.get("retry-after")?.trim();
+  return h && /^\d+(\.\d+)?$/.test(h) ? Number(h) : undefined;
+};
+/** x-should-retry: the API's own word on asking again, when it gave one. */
+const shouldRetryOf = (res: Response): boolean | undefined => {
+  const h = res.headers?.get("x-should-retry")?.trim().toLowerCase();
+  return h === "true" ? true : h === "false" ? false : undefined;
+};
+const extraTries = (env: Env) => { const v = env("MODEL_RETRIES"); const n = v == null || v === "" ? RETRY.extra : Number(v); return Number.isInteger(n) && n >= 0 ? Math.min(n, 5) : RETRY.extra; };
+
 /**
  * Prompt caching: Odelia's instructions and tools (about 6,500 tokens) are the same on every round, and each round
  * repeats the conversation so far. Marking the end of each as cacheable makes those repeats cost a tenth.
@@ -421,17 +455,37 @@ export async function callModel(env: Env, call: Call, fallbackModel: string, res
   }
   const route = candidates(env, call, fallbackModel);
   const stream = !!onText;
+  const extra = extraTries(env);
   let last: Result = { ok: false, status: 503, text: zdrRequired(env) && !route.length ? ZDR_REFUSED : "No model has a key. Add one in the Edge Function secrets.", model: "" };
   for (const [p, model] of route) {
+    // a model that's busy for a moment is asked again (RETRY) before the next one on the route takes the call
+    for (let n = 0; ; n++) {
+      const r = await askOnce(env, call, p, model, research, f, stream, onText);
+      if (!r) break;                 // no key for this vendor
+      if (r.ok) return r;
+      last = r;
+      const wait = retryWait(r, n, extra);
+      if (wait == null) break;
+      console.error("model", r.model, r.status, `busy: asking again in ${wait}ms (${n + 1} of ${extra})`);
+      await RETRY.sleep(wait);
+    }
+  }
+  return last;
+}
+
+/** One ask of one model: its answer in Anthropic's format, its failure, or null when the vendor has no key here. */
+async function askOnce(env: Env, call: Call, p: string, model: string, research: { search: Block; fetch: Block; pageTools: Block[] } | null, f: Fetch, stream: boolean, onText?: OnText): Promise<Result | null> {
+  let last: Result;
+  {
     try {
       if (p === "anthropic") {
-        const key = env("ANTHROPIC_API_KEY"); if (!key) continue;
+        const key = env("ANTHROPIC_API_KEY"); if (!key) return null;
         const { res, text } = await viaAnthropic(f, key, call, model, research, stream, env);
         if (res.ok && stream) { const data = withUsage(await anthropicMessage(res, onText), call.payload); return { ok: true, status: 200, data, text: JSON.stringify(data), model: `${p}:${model}` }; }
         if (res.ok) return { ok: true, status: 200, data: JSON.parse(text), text, model: `${p}:${model}` };
-        last = { ok: false, status: res.status, text, model: `${p}:${model}` };
+        last = { ok: false, status: res.status, text, model: `${p}:${model}`, retryAfter: retryAfterOf(res), shouldRetry: shouldRetryOf(res) };
       } else {
-        const cfg = OPENAI_STYLE[p], key = env(cfg.key); if (!key) continue;
+        const cfg = OPENAI_STYLE[p], key = env(cfg.key); if (!key) return null;
         let body = toOpenAI({ ...call.payload, tools: research ? research.pageTools : call.payload.tools }, model);
         // OpenRouter routes to many hosts: only those that don't keep or train on prompts may serve our calls.
         if (p === "openrouter") (body as Record<string, unknown>).provider = { data_collection: "deny" };
@@ -450,11 +504,12 @@ export async function callModel(env: Env, call: Call, fallbackModel: string, res
         if (res.ok && stream) { const data = withUsage(fromOpenAI(await openaiCompletion(res, onText), `${p}:${model}`), call.payload); return { ok: true, status: 200, data, text: JSON.stringify(data), model: `${p}:${model}` }; }
         const text = await res.text();
         if (res.ok) { const data = fromOpenAI(JSON.parse(text), `${p}:${model}`); return { ok: true, status: 200, data, text, model: `${p}:${model}` }; }
-        last = { ok: false, status: res.status, text, model: `${p}:${model}` };
+        last = { ok: false, status: res.status, text, model: `${p}:${model}`, retryAfter: retryAfterOf(res), shouldRetry: shouldRetryOf(res) };
       }
       // A bad request from one model (an unsupported block, a tool schema it rejects) can still work on the next.
       console.error("model", last.model, last.status, last.text.slice(0, 200));
     } catch (e) {
+      // the request never got an answer, or a streamed one broke off: momentary, as a gateway's 502 is
       last = { ok: false, status: 502, text: String(e), model: `${p}:${model}` };
       console.error("model", last.model, last.text.slice(0, 200));
     }

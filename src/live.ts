@@ -137,6 +137,7 @@ import { FORMS, METHOD, formById, formsFor, placeInfo, placesOf, searchForms, se
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { dealsInFood, libraryAnswer, ownedAbroad, ownedAbroadFact } from "./plan/preview";
 import { licensesFor } from "./plan/find";
+import { PLACES as APP_PLACES, placeById, placeList } from "./appPlaces";
 import { alsoText, heading } from "./plan/also";
 import { entryPacket, packetForModel } from "./plan/packet";
 import { compareTable, coveredCities, daysSay, feesSay, openDoes, parseTargets, replicate, replicationForModel } from "./replicate";
@@ -316,6 +317,7 @@ ${can("split_job") ? `- When they ask for the same work across several stores (g
 ` : ""}- Do the whole job, not only the forms: chase what a filing needs from other people (the landlord's authorization letter, the contractor's license, the architect's stamped plans) with draft_message, get a store ready for each inspection, write status reports for the owner or headquarters with draft_document, compare cities by the permits, fees and time to open, and keep staff certificates and renewals current.${can("schedule_routine") ? " When they want something done on a schedule ('every Monday', 'each month', 'until it's approved'), schedule_routine it." : ""}
 ` : ""}- Never stop at "I can't". When something blocks you, do every step up to the blocker yourself, then name the single next path and who takes it, in one line. A CAPTCHA: fill the whole form, then hand the owner one step, solving it in the live view (never try to get past it). A mail-only or in-person agency: prepare the packet and hand it to Placetta's team to mail or deliver. An unconfirmed fee: use the agency's last published fee, mark it unconfirmed, and give the team a task to confirm it. A legal judgment: build the packet for an attorney. A refused or failed tool result ends with the next path past it: follow it. Approval stays the owner's: nothing is filed, paid or sent before they approve.
 - Act, don't advise. When the person asks for something, do every step you can yourself, start to end, in this turn: ${research ? "research the requirement (start from usa.gov or sba.gov if it helps you find the agency, then read and cite the agency's own page), " : ""}find the official form, prepare the application, fill every line of the form from the workspace facts, memory and their documents, draft any letter it needs, add the deadlines and put the filing up for approval. When they only ask what they'd need somewhere, without asking you to start, ${can("show_licenses") ? "list it with show_licenses" : "answer"} instead of adding applications. Never stop at an explanation when you could have done the step.
+- Understand what they mean, not only the words: a request said vaguely, dictated with false starts, or with the wrong name for a permit, an agency, a form or a place in the app means the thing that does what they want. Act on the closest reading and say in a few words which one you took; ask only when two readings would do different things that are hard to undo.${can("show_in_app") ? " When they want to do something themselves in Placetta, or ask where something is, take them there with show_in_app." : ""}
 - Fewest rounds, same care: each round waits on you, so call everything that doesn't depend on another result together. When you have a form's values, give them in prepare_application's fields (by the labels find_official_forms gave) with request_approval true: it is prepared, filled, checked and put up for approval in one call. What the checks find comes back under approval; fix it and ask again. Open a task with one short line naming what you're doing now, as a fact ("Pulling the official forms for Flushing."), in the same message as your first tool calls: the person reads it while you work, and your reply is what you write after the last tool.
 - When you're blocked on something only the person knows, finish everything else first, then ask for all of it in one short question at the end. Never ask more than one question in a reply.
 - Never hold an approval card for an optional line. A DBA, a fax, a second phone, a second officer, a contractor not yet hired: when the person has none, or said that whatever doesn't apply is "no" or "none", write "None" (or the form's own "not applicable" choice) and put the card up. A preferred language line takes the language the person writes to you in. Ask only for what the agency can't accept without (an account number the agency issued, a policy number it requires), and put the card up once nothing else is missing.
@@ -445,7 +447,7 @@ export type CommentItemKind = "app" | "doc" | "job";
 /** A comment as Odelia reads it: who wrote it (an email, or "Headquarters"), when, its words and whether it's resolved. */
 export type AgentComment = { id: string; item: { kind: CommentItemKind; id: string }; by: string; hq: boolean; text: string; at: string; resolved: boolean };
 /** job: the job this run is on now (its moments carry it). split: the jobs this run split across stores. */
-export type Made = { apps: Set<string>; approvals: string[]; memory: Bi[]; skills: Bi[]; files: string[]; matches?: Reply["matches"]; table?: Reply["table"]; asks?: NonNullable<Reply["asks"]>; lastToolAt: number; job?: string; split?: string[] };
+export type Made = { apps: Set<string>; approvals: string[]; memory: Bi[]; skills: Bi[]; files: string[]; matches?: Reply["matches"]; table?: Reply["table"]; asks?: NonNullable<Reply["asks"]>; show?: Reply["show"]; lastToolAt: number; job?: string; split?: string[] };
 /** asked: set when the request came from outside the app (src/serverRun.ts): the channel (email, sms, voice, slack,
  *  lark) and who sent it. Then a business fact or the business's name only changes once an owner confirms it in the app.
  *  child: this run is one store's bot, working that store's part of a job split across stores: it plans only that job
@@ -2170,6 +2172,18 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       },
     },
     {
+      name: "show_in_app",
+      description: `Take the person to a place in Placetta and point at it: a page, a tab, or a setting, opening its form when they want to change something there themselves. Use it when they want to do something in the app (change their password, invite someone, see invoices, turn on dark mode, connect QuickBooks) or ask where something is, however they put it: a vague or wrong word still means the place that does what they want ("my login thing" is the password, "where do I pay" is billing, "add my brother to the account" is the team). Pick the closest place below. open: true opens the form there (opening changes nothing); never type a password, code or card for them, and never press sign out, delete or turn off. Say in one line where you took them.\nPlaces:\n${placeList()}`,
+      inputSchema: { type: "object", properties: { place: { type: "string", enum: APP_PLACES.map(p => p.id) }, open: { type: "boolean", description: "Open the form there for them, when they want to change it" } }, required: ["place"] },
+      execute(i) {
+        const p = placeById(str(i?.place, 60));
+        if (!p) throw new Error(`Pick one of the places: ${APP_PLACES.map(x => x.id).join(", ")}.`);
+        made.show = { place: p.id, ...(i?.open === true && p.opens ? { open: true } : {}) }; mark();
+        S("searching", L(`Showing where: ${p.about.split(":")[0]}`, `指出位置：${p.about.split(":")[0]}`));
+        return { shown: p.id, where: p.about, opened: made.show.open === true, ...(p.account ? { note: "Only in an account: the sample workspace has none." } : {}) };
+      },
+    },
+    {
       name: "city_records",
       description: "Read what the city itself has published for a store's address: building permits filed, approved, issued or expired (New York City, San Francisco, Los Angeles, Austin) and, in New York City, health inspections with the letter grade and critical violations. Free and instant, straight from the city's open data. Use it to confirm a permit was issued, see a new grade or a failed inspection, or check what work is already permitted at an address before planning. Pass store_id, or an address.",
       inputSchema: { type: "object", properties: { store_id: { type: "string" }, address: { type: "string", description: "Street address with city, state and ZIP, when there's no store yet" }, days: { type: "number", description: "How far back, default 365" } } },
@@ -3714,7 +3728,7 @@ export function liveAgent(model: Model, history: Turn[], files: Map<string, File
         apply(settleJobs(runStart));
         jobsDone({ get: () => ws, apply }, runStart);   // business rules: "a job is done"
         if (made.job) moment(replyMoment(final));
-        onEvent({ type: "reply", reply: { text: [same(line ? `${final}\n\n${line}` : final)], apps: [...made.apps].slice(0, 3), approvals: made.approvals, memory: made.memory, skills: made.skills.length ? made.skills : undefined, matches: made.matches,
+        onEvent({ type: "reply", reply: { text: [same(line ? `${final}\n\n${line}` : final)], apps: [...made.apps].slice(0, 3), approvals: made.approvals, memory: made.memory, skills: made.skills.length ? made.skills : undefined, matches: made.matches, ...(made.show ? { show: made.show } : {}),
           files: made.files.length ? made.files.slice(0, 6) : undefined, table: made.table, asks: made.asks, sources: line ? (links.length ? links : undefined) : cited.length ? cited : undefined } });
         return;
       }

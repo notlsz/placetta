@@ -1209,16 +1209,40 @@ export async function ttsAudio(ws: string, text: string, lang: string): Promise<
   return res.arrayBuffer();
 }
 
-/** A recorded clip to text, for browsers with no speech recognition of their own (supabase/functions/tts, multipart:
- *  Whisper on Groq). null when it can't be done here; the caller says so. */
-export async function transcribe(ws: string, clip: Blob, lang: "en" | "zh"): Promise<string | null> {
+/** Dictation, Wispr Flow's way (supabase/functions/tts and _shared/dictation.ts): a recorded clip to the text the person
+ *  meant to write, heard by Wispr Flow's API or Whisper and edited by a small model; lang auto detects (mixed Chinese and
+ *  English, Cantonese); words: the business's own names and terms; before: what's already in the box. null when it
+ *  can't be done here; the caller says so. */
+export type Dictated = { text: string; raw: string; by?: string };
+export async function transcribe(ws: string, clip: Blob, o: { lang: "auto" | "en" | "zh" | "yue"; words?: string[]; before?: string }): Promise<Dictated | null> {
   const s = await getSession(); if (!s) return null;
   const form = new FormData();
-  form.set("workspace_id", ws); form.set("lang", lang); form.set("audio", clip, "clip." + (/mp4/.test(clip.type) ? "mp4" : /ogg/.test(clip.type) ? "ogg" : "webm"));
+  form.set("workspace_id", ws); form.set("lang", o.lang); form.set("words", (o.words ?? []).join("\n")); form.set("before", (o.before ?? "").slice(-1000));
+  form.set("audio", clip, "clip." + (/wav/.test(clip.type) ? "wav" : /mp4/.test(clip.type) ? "mp4" : /ogg/.test(clip.type) ? "ogg" : "webm"));
   const res = await net(`${URL_}/functions/v1/tts`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${s.access_token}` }, body: form }).catch(() => null);
   if (!res?.ok) return null;
+  const j = await res.json().catch(() => null) as { text?: string; raw?: string; by?: string } | null;
+  return typeof j?.text === "string" ? { text: j.text, raw: typeof j.raw === "string" ? j.raw : j.text, by: j.by } : null;
+}
+/** What the browser's own recognizer heard, edited the same way. null when the edit can't be had: keep what was heard. */
+export async function polishSpeech(ws: string, text: string, o: { lang: "auto" | "en" | "zh" | "yue"; words?: string[]; before?: string }, signal?: AbortSignal): Promise<string | null> {
+  const s = await getSession(); if (!s) return null;
+  const res = await net(`${URL_}/functions/v1/tts`, { method: "POST", signal, headers: { "content-type": "application/json", apikey: KEY, Authorization: `Bearer ${s.access_token}` },
+    body: JSON.stringify({ action: "polish", workspace_id: ws, text, lang: o.lang, words: o.words ?? [], before: (o.before ?? "").slice(-1000) }) }).catch(() => null);
+  if (!res?.ok) return null;
   const j = await res.json().catch(() => null) as { text?: string } | null;
-  return typeof j?.text === "string" ? j.text : null;
+  return typeof j?.text === "string" && j.text.trim() ? j.text : null;
+}
+/** Which ear the server has: Wispr Flow (send WAV), Whisper, or none. Asked once a visit. */
+let earP: Promise<"wispr" | "whisper" | "none"> | null = null;
+export function voiceEar(): Promise<"wispr" | "whisper" | "none"> {
+  earP ??= (async () => {
+    const s = await getSession(); if (!s) return "none" as const;
+    const res = await net(`${URL_}/functions/v1/tts`, { method: "POST", headers: { "content-type": "application/json", apikey: KEY, Authorization: `Bearer ${s.access_token}` }, body: JSON.stringify({ action: "voice_config" }) }).catch(() => null);
+    const j = res?.ok ? await res.json().catch(() => null) as { stt?: string } | null : null;
+    return j?.stt === "wispr" ? "wispr" : j?.stt === "whisper" ? "whisper" : "none";
+  })();
+  return earP;
 }
 
 /* ------------------------------ integrations ------------------------------ */

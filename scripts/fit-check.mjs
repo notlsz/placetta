@@ -23,8 +23,10 @@
      offscreen a visible element whose right edge is past innerWidth+1 or left edge below -1, unless an ancestor
                with overflow-x auto, scroll, hidden or clip holds it (that ancestor is checked by "scroller")
      scroller  a box that scrolls or clips sideways because its content is too wide, unless it's meant to scroll
-               sideways (a chip row, a tab strip, a table wrapper: see SIDEWAYS_OK)
+               sideways (a chip row, a tab strip, a table wrapper: see SIDEWAYS_OK) or what runs past it is an
+               illustration marked to bleed off the edge (data-bleed, the cards around Finances' start)
      text      text that runs out of its own box without an ellipsis
+     strip     a drawer or dialog whose content scrolls in a box under half its height while the rest stands still
    Findings go to <out>/findings.json, with a screenshot of each page that has any, the offenders outlined.
    Exits 1 when anything is found.
 
@@ -37,6 +39,7 @@
                row with justify-content center) or a line of text-align:center text, off its box's center by >2px
      row       one-line items side by side (buttons, links, text, numbers, badges) whose centers differ by more than
                2px on the line they share (a wrapped row is split into its lines; baseline-aligned rows are skipped)
+     drawing   one of Finances' drawings (svg.fi, svg.fi-art) whose drawing sits more than 1px off its frame's center
      icon      an icon (an svg up to 28px, or the small box holding only it) in a row whose single line of text it
                sits beside, off that line's center by more than 1.5px (to the first line when the row aligns to
                the top)
@@ -131,7 +134,7 @@ function check(SIDEWAYS_OK) {
     // past the left edge of the box that holds it: no scrolling reaches that (scrollWidth doesn't count it either)
     if (h && !underMarked(el) && !marked.has(h)) {
       const hr = h.getBoundingClientRect();
-      if (r.left + h.scrollLeft < hr.left - 1 && r.right > hr.left + 1 && !(h.matches(SIDEWAYS_OK) && h.scrollLeft > 0)) {
+      if (r.left + h.scrollLeft < hr.left - 1 && r.right > hr.left + 1 && !(h.matches(SIDEWAYS_OK) && h.scrollLeft > 0) && !el.closest("[data-bleed]")) {
         mark(el, { kind: "offscreen", sel: sel(el), text: label(el), detail: `left ${Math.round(r.left)} is past the left edge ${Math.round(hr.left)} of ${sel(h).split(" > ").pop()}` });
         continue;
       }
@@ -145,7 +148,8 @@ function check(SIDEWAYS_OK) {
       // ignore boxes whose only overflow is invisible (e.g. a transparent input stretched over a swatch to widen its hit area)
       const kids = [...el.querySelectorAll("*")].filter(k => {
         const kr = k.getBoundingClientRect(), ks = css(k);
-        return kr.width >= 1 && kr.height >= 1 && ks.position !== "fixed" && visible(k, ks) && (kr.right > el.getBoundingClientRect().right + 1);
+        return kr.width >= 1 && kr.height >= 1 && ks.position !== "fixed" && visible(k, ks) && (kr.right > el.getBoundingClientRect().right + 1)
+          && !k.closest("[data-bleed]");
       });
       if (kids.length) {
         const k = kids[0];
@@ -190,6 +194,19 @@ function check(SIDEWAYS_OK) {
         if (!marked.has(box) && !underMarked(box)) mark(box, { kind: "text", sel: sel(box), text: n.data.trim().slice(0, 70), detail: `text ${Math.round(tr.left)}..${Math.round(tr.right)} in box ${Math.round(br.left)}..${Math.round(br.right)}` });
         break;
       }
+    }
+  }
+  // strip: a drawer or dialog whose content scrolls in a box under half its height while the rest of it stands still
+  // (Dec 5, the founder: a permit drawer's tall header left the tab "a scroll at the bottom", "super hard to navigate")
+  for (const sh of document.querySelectorAll(".sheet, [role=dialog]")) {
+    const shr = sh.getBoundingClientRect();
+    if (shr.height < 300 || !shr.width) continue;
+    for (const el of sh.querySelectorAll("*")) {
+      const cs = getComputedStyle(el);
+      if (!/(auto|scroll)/.test(cs.overflowY) || el.scrollHeight <= el.clientHeight + 40) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < shr.width * 0.6 || r.height < 1) continue;   // a menu or a list inside a card is fine
+      if (r.height < shr.height * 0.5) mark(el, { kind: "strip", sel: sel(el), text: label(el), detail: `scrolls in ${Math.round(r.height)}px of a ${Math.round(shr.height)}px ${sh.matches(".sheet") ? "drawer" : "dialog"}; its content is ${el.scrollHeight}px` });
     }
   }
   return { out, notes };
@@ -248,7 +265,18 @@ function align(INDENT_OK) {
     return k;
   };
   const f1 = n => Math.round(n * 10) / 10;
-  const all = [...document.body.querySelectorAll("*")].filter(el => !(el.closest("svg") && el.tagName.toLowerCase() !== "svg"));
+  /* A tilted box (an illustration card turned a few degrees, Finances' start) is measured in its own frame, not the
+     page's: the straight boxes of what's inside it overlap and sit off center by the tilt alone, so none is checked. */
+  const tilted = el => {
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const m = /^matrix\(\s*([^,]+),\s*([^,]+)/.exec(css(a).transform);
+      if (!m) continue;
+      const deg = Math.abs(Math.atan2(parseFloat(m[2]), parseFloat(m[1])) * 180 / Math.PI) % 90;   // a chevron turned 90 or 180 is still square
+      if (deg > 0.5 && deg < 89.5) return true;
+    }
+    return false;
+  };
+  const all = [...document.body.querySelectorAll("*")].filter(el => !(el.closest("svg") && el.tagName.toLowerCase() !== "svg") && !tilted(el));
 
   /* The lines of text an element lays out itself (not in a block, flex or grid box inside it), each as its ink's left,
      right, top and bottom. Atomic inline boxes (an icon in the line) count as ink. */
@@ -336,6 +364,17 @@ function align(INDENT_OK) {
     }
   }
 
+  /* ---------------- drawings centered on what they draw ----------------
+     Finances' drawings (svg.fi, svg.fi-art; src/finArt.tsx): what each draws sits on its frame's center, not only its
+     box (Dec 5, the founder: "make sure they are centered"), within 1px on screen. */
+  for (const svg of document.querySelectorAll("svg.fi, svg.fi-art")) {
+    if (!shown(svg) || !svg.viewBox?.baseVal?.width) continue;
+    const vb = svg.viewBox.baseVal, bb = svg.getBBox(), r = R(svg);
+    const k = r.width / vb.width;
+    const dx = ((bb.x + bb.width / 2) - (vb.x + vb.width / 2)) * k, dy = ((bb.y + bb.height / 2) - (vb.y + vb.height / 2)) * k;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) mark(svg, "drawing", `what it draws is ${Math.abs(dx) > 1 ? `${f1(Math.abs(dx))}px ${dx > 0 ? "right" : "left"}` : ""}${Math.abs(dx) > 1 && Math.abs(dy) > 1 ? " and " : ""}${Math.abs(dy) > 1 ? `${f1(Math.abs(dy))}px ${dy > 0 ? "below" : "above"}` : ""} of its frame's center`);
+  }
+
   /* ---------------- icons beside text ---------------- */
   for (const svg of document.querySelectorAll("svg")) {
     if (!shown(svg)) continue;
@@ -403,7 +442,7 @@ function align(INDENT_OK) {
   };
   const rowsSeen = new Set();
   for (const box of document.body.querySelectorAll("*")) {
-    if (!shown(box)) continue;
+    if (!shown(box) || tilted(box)) continue;
     const bs = css(box);
     const flexRow = /flex/.test(bs.display) && !bs.flexDirection.startsWith("column");
     const inlineKids = !flexRow && /block/.test(bs.display) && [...box.children].filter(k => /inline/.test(css(k).display) && k.matches("button, a, .pill, .sbtn, .lnk")).length > 1;
@@ -493,7 +532,9 @@ function align(INDENT_OK) {
     const top = Math.min(...kids(cw).map(k => R(k).top));
     let last = null, lb = -1;
     for (const e of content.querySelectorAll("*")) {
-      if (e.closest(".dockbar, [aria-modal=true]") || !shown(e) || !inFlow(e) || e.closest("svg")) continue;
+      // a tilted illustration card (around Finances' start) may run under the chatbar: on a phone the same cards stand
+      // straight in the page's flow, and are checked
+      if (e.closest(".dockbar, [aria-modal=true]") || !shown(e) || !inFlow(e) || e.closest("svg") || tilted(e)) continue;
       const leaf = !e.children.length || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || e.matches("img, canvas, input, textarea, select, button, .tray, .card, .store, .file, .sg, .pb, .job");
       if (!leaf || (!e.textContent.trim() && !e.matches("img, canvas, input, textarea, select")) || e.matches(".page")) continue;
       // what shows of it: a box that scrolls or clips on its own (the review table's, 2026-12-04) hides what is below its
@@ -560,6 +601,13 @@ function align(INDENT_OK) {
 const settle = p => p.waitForTimeout(450);
 const tourOff = async p => { const s = p.locator(".tour-skip"); if (await s.count() && await s.first().isVisible()) { await s.first().click(); await settle(p); } };
 const open = async (p, path) => { await p.goto(URL_ + path); await p.waitForLoadState("networkidle").catch(() => {}); await p.waitForTimeout(700); await tourOff(p); };
+/** Finances at one of its steps (the start, the goals, linking, the page itself): the step is kept in this browser, so
+ *  it's set before the page opens. */
+const finances = async (p, stage) => {
+  await p.goto(URL_);
+  await p.evaluate(st => { try { localStorage.setItem("placetta-finances:sample", JSON.stringify({ stage: st, goals: ["accounts", "where"] })); } catch { /* storage blocked */ } }, stage);
+  await open(p, "finances");
+};
 const onScreen = async l => { const b = await l.boundingBox().catch(() => null); return !!b && b.x + b.width > 0 && b.x < p0w(l); };
 const p0w = l => l.page().viewportSize().width;
 const click = async (p, loc) => {
@@ -633,6 +681,7 @@ const PAGES = [["home", ""], ["permits", "permits"], ["permits-filed", "permits/
 const DARK = new Set(["settings-general", "settings-team", "settings-odelia", "settings-billing-budgets", "plans", "ws-menu", "settings-lark-bot"]);
 const STATES = [
   ...PAGES.map(([n, path]) => ({ name: n, go: p => open(p, path) })),
+  ...["intro", "goals", "link", "home"].map(st => ({ name: "finances-" + st, go: p => finances(p, st) })),
   ...SETTINGS.map(c => ({ name: "settings-" + c, go: p => open(p, "settings/" + c) })),
   { name: "settings-lark-bot", go: async p => {
     await open(p, "settings/connections");

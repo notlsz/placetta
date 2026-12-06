@@ -4156,7 +4156,8 @@ replicateTests(ok, eq);
 console.log("\n# A run never ends on no words, whatever stopped the turn (LESSONS 2026-10: probe run 6, every silent run)");
 {
   // every way the Messages API ends a turn that isn't a tool call: each used to be able to end a run with nothing said
-  for (const stop of ["end_turn", "max_tokens", "stop_sequence", "refusal", "model_context_window_exceeded"]) {
+  // (max_tokens is asked again with room first: its own tests follow)
+  for (const stop of ["end_turn", "stop_sequence", "refusal", "model_context_window_exceeded"]) {
     const r = await agent({ ws: workspace(), prompt: "Is the seller's permit application complete?", script: [() => ({ content: [], stop_reason: stop }), () => say("It is: every line is filled and it waits for your approval.")] });
     const last = (r.bodies[1]?.messages as { role: string; content: unknown }[] | undefined)?.at(-1);
     ok(r.bodies.length === 2 && last?.role === "user" && /You stopped without a reply/.test(String(last.content)), `a turn that ends on ${stop} with no words is sent back once`);
@@ -4164,6 +4165,99 @@ console.log("\n# A run never ends on no words, whatever stopped the turn (LESSON
     // silent again after being sent back: one send-back only, and the reply is still words, never a bare "Done."
     const twice = await agent({ ws: workspace(), prompt: "Is the seller's permit application complete?", script: [() => ({ content: [], stop_reason: stop }), () => ({ content: [], stop_reason: stop }), () => { throw new Error("sent back a second time"); }] });
     ok(twice.bodies.length === 2 && textOf(twice).trim().length > 20 && !/^done\.?$/i.test(textOf(twice).trim()), `silent twice on ${stop}: no third call, and the reply is a sentence, not "Done."`, textOf(twice));
+  }
+}
+
+console.log("\n# Odelia takes the person to a place in the app (src/appPlaces.ts, show_in_app)");
+{
+  const { PLACES, findPlace, navAsk, placeById } = await import("../src/appPlaces");
+  const { SETTINGS_SECTIONS } = await import("../src/settingsSections");
+  // every place opens a page that exists, and every Settings place a section Settings shows
+  const views = new Set(["overview", "permits", "stores", "odelia", "find", "settings", "queue", "hq", "partner", "finances"]);
+  ok(PLACES.every(p => views.has(p.view)), "every place is on a page the app has", PLACES.filter(p => !views.has(p.view)).map(p => p.id));
+  ok(PLACES.filter(p => p.view === "settings" && p.sub).every(p => SETTINGS_SECTIONS.includes(p.sub!)), "every Settings place is a section Settings shows", PLACES.filter(p => p.view === "settings" && p.sub && !SETTINGS_SECTIONS.includes(p.sub)).map(p => p.id));
+  ok(new Set(PLACES.map(p => p.id)).size === PLACES.length, "no two places share an id");
+  // the words people use, said vaguely or in Chinese, land on the place that does it
+  const cases: [string, string][] = [
+    ["I want to change my password", "settings.password"], ["how do I reset my login password", "settings.password"], ["我想改密码", "settings.password"],
+    ["where do I see my invoices", "settings.billing"], ["update the card you charge", "settings.billing"], ["升级方案", "settings.billing"],
+    ["make it dark", "settings.appearance"], ["换成深色模式", "settings.appearance"],
+    ["add my brother to the account", "settings.team"], ["怎么邀请同事", "settings.team"],
+    ["connect quickbooks", "settings.integrations"], ["turn on two-factor", "settings.two-step"], ["export all my data", "settings.data"],
+    ["where are my renewal dates", "deadlines"], ["show me my uploaded lease", "documents"],
+  ];
+  for (const [said, want] of cases) ok(findPlace(said)?.id === want, `"${said}" is ${want}`, findPlace(said)?.id);
+  // instant only for asking to be taken there; the change itself, or a job outside Settings, stays hers
+  ok(navAsk("where do I change my password")?.id === "settings.password" && navAsk("怎么改密码")?.id === "settings.password", "where do I change my password: taken there at once");
+  ok(navAsk("open billing")?.id === "settings.billing" && navAsk("take me to my stores")?.id === "stores", "open billing, take me to my stores: at once");
+  ok(navAsk("change my business address to 12 Main St") === null, "a change with a value in it is hers to make");
+  ok(navAsk("how do I get a liquor license in Austin") === null, "a license question is hers, not a page");
+  ok(navAsk("") === null && navAsk("hi") === null, "nothing to go to: nothing");
+  ok(navAsk("怎么换成深色模式")?.id === "settings.appearance" && navAsk("where can I see Odelia's playbooks")?.id === "playbooks", "怎么换成深色模式, where can I see her playbooks: at once");
+  // the founder: "work across chinese, cantonese, english": Traditional characters and Cantonese wording find the same place
+  for (const [ask, id] of [["點樣改密碼", "settings.password"], ["喺邊度改密碼", "settings.password"], ["密碼喺邊度改", "settings.password"], ["重設密碼喺邊", "settings.password"],
+    ["點樣開深色模式", "settings.appearance"], ["點樣轉做深色模式", "settings.appearance"], ["幫我打開帳單", "settings.billing"], ["設定喺邊", "settings"], ["去設定", "settings"],
+    ["唔該，點樣加同事", "settings.team"], ["邊度睇牌照", "licenses"], ["打開財務", "finances"], ["怎麼改密碼", "settings.password"], ["在哪裡改密碼", "settings.password"],
+    ["密码在哪改", "settings.password"], ["设置在哪？", "settings"]] as const)
+    ok(navAsk(ask)?.id === id, `${ask}: ${id}, at once`);
+  for (const ask of ["我想要你帮我申请执照，在哪里申请", "幫我續期衛生許可證", "你幫我交稅", "點樣申請酒牌", "去申請酒牌", "我想開一家奶茶店", "我想開新店", "怎麼加盟", "我想知道我的執照幾時到期"])
+    ok(navAsk(ask) === null, `${ask}: a job or a question, hers, not a page`);
+  // the tool: the reply carries where, opening the form only where there is one to open
+  {
+    const r = await agent({ ws: workspace(), prompt: "I want to change my password", script: [() => ask(["show_in_app", { place: "settings.password", open: true }]), () => say("Here's where you change it.")] });
+    ok(JSON.stringify(r.reply?.show) === JSON.stringify({ place: "settings.password", open: true }), "the reply takes them to the password, with its form open", r.reply?.show);
+    const b = await agent({ ws: workspace(), prompt: "where are my invoices", script: [() => ask(["show_in_app", { place: "settings.billing", open: true }]), () => say("Billing.")] });
+    ok(JSON.stringify(b.reply?.show) === JSON.stringify({ place: "settings.billing" }), "open is dropped where there's no form to open", b.reply?.show);
+    const x = await agent({ ws: workspace(), prompt: "go somewhere", script: [() => ask(["show_in_app", { place: "settings.nowhere" }]), () => say("Sorry.")] });
+    ok(!callNamed(x, "show_in_app")[0].ok && !x.reply?.show, "a place that isn't one is refused, with the list");
+    ok(!!placeById("settings.password")?.opens && !placeById("settings.account")?.opens, "sign out is never a form she opens");
+    ok(/no screen to show it on/.test(channelRefuses({ channel: "sms" }, "show_in_app", {}) ?? "") && channelRefuses({ channel: "app" }, "show_in_app", {}) === null, "by text there's no screen: she says where in words");
+  }
+}
+
+console.log("\n# A turn cut off at the length limit is asked again with room, once (src/serverRun.ts ROOMY_TOKENS)");
+{
+  const { ROUND_TOKENS, ROOMY_TOKENS } = await import("../src/serverRun");
+  const cut = (...content: Block[]) => () => ({ content, stop_reason: "max_tokens" });
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  // a tool call cut off: its input is incomplete, so it never runs; the round is asked again with room and runs once
+  {
+    const drafts: string[] = [];
+    const r = await agent({ ws: workspace(), prompt: "Save our hours: 10am to 10pm daily.", draft: t => drafts.push(t), script: [
+      cut({ type: "text", text: "Saving your hours." }, { type: "tool_use", id: "toolu_cut", name: "remember", input: { label: "Hours" } }),
+      () => sayUse("Saving your hours.", ["remember", { label: "Hours", value: "10am to 10pm daily", group: "operations" }]),
+      () => say("Saved: 10am to 10pm daily."),
+    ] });
+    ok(r.bodies[0].max_tokens === ROUND_TOKENS && r.bodies[1].max_tokens === ROOMY_TOKENS && r.bodies[2].max_tokens === ROUND_TOKENS, "asked with room once, then the usual room again", r.bodies.map(b => b.max_tokens));
+    ok(same(r.bodies[0].messages, r.bodies[1].messages), "the same conversation, asked again: the cut-off turn is dropped");
+    const saved = callNamed(r, "remember");
+    ok(saved.length === 1 && saved[0].ok && saved[0].input.value === "10am to 10pm daily", "the tool ran once, from the whole call", saved.map(c => c.input));
+    ok(!JSON.stringify(r.state.messages).includes("toolu_cut"), "the cut-off call is nowhere in the conversation");
+    ok((textOf(r).match(/Saving your hours/g) ?? []).length <= 1, "the cut-off words aren't said twice", textOf(r));
+    ok(r.state.rounds === 2, "the longer ask is the same round, not one more", r.state.rounds);
+  }
+  // words cut off mid-sentence: the answer is the whole one, said once
+  {
+    const r = await agent({ ws: workspace(), prompt: "What does the seller's permit need?", script: [
+      cut({ type: "text", text: "The seller's permit needs your EIN and" }),
+      () => say("The seller's permit needs your EIN and a copy of the lease."),
+    ] });
+    ok(/needs your EIN and a copy of the lease/.test(textOf(r)) && (textOf(r).match(/The seller's permit needs/g) ?? []).length === 1, "the whole answer, once", textOf(r));
+    ok(r.bodies.length === 2 && r.bodies[1].max_tokens === ROOMY_TOKENS, "one longer ask", r.bodies.map(b => b.max_tokens));
+  }
+  // a turn that thought until the limit and said nothing: the longer ask comes first, then the usual send-back
+  {
+    const r = await agent({ ws: workspace(), prompt: "Is the seller's permit application complete?", script: [cut(), () => say("It is: every line is filled and it waits for your approval.")] });
+    ok(r.bodies.length === 2 && r.bodies[1].max_tokens === ROOMY_TOKENS && /every line is filled/.test(textOf(r)), "silent at the limit: asked again with room, and it answers", textOf(r));
+    const twice = await agent({ ws: workspace(), prompt: "Is the seller's permit application complete?", script: [cut(), cut(), () => say("It is: every line is filled and it waits for your approval."), () => { throw new Error("a fourth ask"); }] });
+    const back = (twice.bodies[2]?.messages as { role: string; content: unknown }[] | undefined)?.at(-1);
+    ok(twice.bodies.length === 3 && twice.bodies[1].max_tokens === ROOMY_TOKENS && /You stopped without a reply/.test(String(back?.content)), "silent with room too: sent back once, as any silent turn", twice.bodies.map(b => b.max_tokens));
+    ok(/every line is filled/.test(textOf(twice)), "...and the reply is what it then said", textOf(twice));
+  }
+  // cut off again with room: never a third, longer ask; what it said stands
+  {
+    const r = await agent({ ws: workspace(), prompt: "Write the cover letter.", script: [cut({ type: "text", text: "Dear Permit Office," }), cut({ type: "text", text: "Dear Permit Office, we are writing" }), () => { throw new Error("a third ask"); }] });
+    ok(r.bodies.length === 2 && /Dear Permit Office, we are writing/.test(textOf(r)), "two asks at most for one round", r.bodies.map(b => b.max_tokens));
   }
 }
 

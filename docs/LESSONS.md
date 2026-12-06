@@ -2812,3 +2812,132 @@ answers again" at 13:00 as "it is fixed" from one good request.
   off a list of pages to find.
 - Before calling a page moved, ask its own address more than twice. A search that still lists the address is a sign
   the page is where it was.
+
+## 2026-12-05: Finances was never measured, so its first redraw clipped a bank's number and hid a button
+
+**What happened.** Redrawing Finances' pictures (src/finArt.tsx), the screenshots showed the intro's bank card cutting
+"Larkhollow Trust 4821" to "…48", every app's icon sitting high in its tile, and, on a phone, the goals' Continue
+button and the link step's last line 4px under the chatbar when scrolled to the end. None had been caught: the fit
+check (scripts/fit-check.mjs) opens the pages in its own hand-kept list, and Finances, added in November, was never on
+it.
+
+**Why.** Three rules written for something else won over the new ones, and nothing measured the page to show it:
+- an old `.fin-c3 { width: 262px; }` further down src/fine.css beat the card's new width;
+- `.fin-apps li > span` (the row's name and line) also matched the icon's tile, a span too, and made it a column;
+- `.fin-step` set its own bottom room (150px) after `.page`'s (196px on a phone), so the chatbar covered its end.
+
+**Rules.**
+- Every address in the app's own table (src/route.ts `SLUG`) is opened by the fit check; `node --test
+  scripts/fit-pages.test.mjs` fails in CI for one that isn't (staff-only and settings, opened tab by tab, are named).
+- A page's step that lives in the browser (Finances' intro, goals, link, page) is a state of its own in the check,
+  set before the page opens.
+- A rule on `li > span` (or any bare element under a list) is written `:not()` the icon it sits beside, or on a class.
+- A page leaves its bottom room to `.page`: a page's own padding sets the top and sides only.
+- Illustrations tilted on purpose are measured in their own frame: the alignment check skips what's inside a box
+  turned by a few degrees, and the fit check lets a layer marked `data-bleed` run past the edge. On a phone the same
+  cards stand straight in the flow and are checked like any card.
+
+## 2026-12-05: one busy answer from the model ended a whole run, and so did a turn cut off at its length limit
+
+**What happened.** Set beside the rules Anthropic's own SDKs follow, Odelia's loop had two ways to end a run on
+nothing she did. One: a 529 (overloaded), a 500, a 429 or a dropped connection went straight to the next vendor on
+the route (supabase/functions/_shared/llm.ts `callModel`), and for the plan role there often is none (Gemini isn't
+allowed without GEMINI_PAID), so the run failed: "The agent hit a problem and stopped". In the last 60 days 2 of 46
+production runs ended that way, one 17 steps in (2026-12-03); the logs that would say why have expired. Two: a round
+cut off at its 3,500-token limit (stop_reason `max_tokens`) was taken as the run's end (src/serverRun.ts), so a tool
+call cut off never ran and a drafted letter came back as its first line. agent-run also clamped every call to 4,000
+tokens, so a longer ask wasn't possible.
+
+**Why.** Every failure was treated alike (fall through), and every stop that isn't `tool_use` was treated as the end.
+Both were built feature by feature against other agents; their handling of a failing API was never compared.
+
+**Rules.**
+- A model is asked again as Anthropic's SDKs do (platform.claude.com, Errors, Retries): up to two more times, as
+  x-should-retry says when the answer has it, else on 408, 409, 429, 500 and up, a dropped connection or a stream cut
+  off; after retry-after (up to 8 s) or 0.5 s then 1 s, less up to a quarter at random. Only then the next model.
+  `MODEL_RETRIES=0` turns it off.
+- A round cut off at the length limit is asked again once with 12,000 tokens (`ROOMY_TOKENS`), and the cut-off turn
+  is dropped: its tool calls never run and its words are never said twice.
+- Compare how a reference agent handles a failing API (errors, limits, retries), not only what it can do.
+
+## 2026-12-05: a permit drawer's header stood still, so its tab scrolled in a strip at the bottom
+
+**What happened.** The founder opened a US H-1B visa in Chinese and had to scroll the form inside a band a few lines
+tall at the bottom of the drawer ("super hard to navigate"). The drawer's header (status, title, agency, the agency's
+own words, the note, Assign, the tabs) didn't scroll; only `.sh-body` did, in whatever height the header left. A taller
+header (a quote, a note, Chinese wrapping) left less. Measured at 1280 by 560: 268px of a 560px drawer. The same look
+found a second fault: the drawn screenshots' `.sh-body` rule (FilingLive's Shot) reached the drawer's `.sh-body` too,
+so the tab's content sat 12px left of the title.
+
+**Why.** The header was laid out as fixed and the body as the only scroller, which works only while the header is short.
+And a class written for one thing (a drawing of a page) was named like another's part, unscoped.
+
+**Rules.**
+- A drawer scrolls as one: the top row (status, close) stays, the title moves into it once it scrolls away, the tabs
+  stick under it, the footer stays. A new tab opens at its top (src/Drawer.tsx AppDrawer, `.sh-scroll`).
+- A class a drawing uses is scoped to the drawing (`.shot .sh-body`), never a bare name another component has.
+- `node scripts/fit-check.mjs` flags `strip`: a drawer or dialog whose content scrolls in under half its height.
+
+## 2026-12-05: Finances' drawings were centered by their boxes, not by what they draw
+
+**What happened.** After the redraw the founder asked to "make sure they are centered". Each icon's box was centered,
+but measured from what each draws (its bounding box against its viewBox), "Know where our money goes" sat 2.25 units
+low on its 32 grid, the goals' picture 5.65 low and 2.5 right, and three bank marks up to 1.7 off: enough to read as
+off center beside centered text.
+
+**Why.** Drawings were placed on a grid by hand and checked by their boxes; nothing measured the ink.
+
+**Rules.**
+- A drawing is centered on what it draws: each one in src/finArt.tsx is moved by its measured offset (`at(dx, dy)`).
+- `node scripts/fit-check.mjs --align` flags `drawing`: one of Finances' drawings more than 1px off its frame's center.
+
+## 2026-12-05: Finances' full-screen steps sat under the home indicator, and only CI saw it
+
+**What happened.** The goals and link steps became a screen of their own (`.fin-ob`, fixed over the whole screen). On a
+phone the desktop rows had no safe-area padding, the top row had none at any width, and the push went out before
+`npm run test:touch` ran here; CI's phone check (`scripts/phone-check.mjs`, `safe`) stopped it, so the server
+functions in the same push waited for the fix.
+
+**Why.** A new layer was checked by the fit check and the align pass, which run Chromium at phone widths, and not by
+the phone check, which reads what an iPhone does. And the phone check's list of layers that pad in a row of their own
+took the reason on trust.
+
+**Rules.**
+- A layer fixed over the whole screen pads its top row by `safe-area-inset-top` and the row with its action by
+  `safe-area-inset-bottom`, at every width (an iPad has a home indicator too).
+- Before a push that changes how the app looks, run `npm run test:touch` along with the fit check.
+- `scripts/phone-check.mjs`: a layer on `LAYER_OK` that pads in a row of its own names the row, and the row is checked
+  for the inset.
+
+## 2026-12-05: dictation's default sent every clip to a server that couldn't hear
+
+**What happened.** Dictation became Wispr Flow's: in an account, Auto (the default) and Cantonese were recorded as a
+clip for the server to hear. The live check after the deploy asked the server what it hears with (the tts function's
+`voice_config`): `none`, because no Groq or Wispr key is switched on in production. So every Auto or Cantonese
+dictation in an account would have ended in "couldn't hear that". Found before anyone used it; fixed the same night.
+
+**Why.** The server path was tested with a stand-in model and the browser path in the preview, which has no server;
+nothing asked the live server whether it could hear before the clip was sent there by default. The reasoning stopped at
+the clip's format ("voice_config says none, so no WAV is sent") and never reached the route.
+
+**Rules.**
+- A path that needs a server key is taken only when the server says the key is on: dictation goes to the server only
+  when `voice_config` names an ear (src/speech.ts `dictationRoute`); otherwise the browser hears it, in the language
+  chosen (Cantonese is `zh-HK` to Apple's recognizer, `yue-Hant-HK` to Chrome's), and the server still edits it.
+- The live check after a deploy asks each switch a new feature depends on, not only whether the code shipped.
+
+## 2026-12-05: "show me where" was tested in English and Simplified Chinese only
+
+**What happened.** The founder asked for Odelia to "work across chinese, cantonese, english". The instant path that
+takes a plain "where do I change my password" to the place was tested in English and Simplified Mandarin. Asked in
+Traditional characters or in Cantonese wording (點樣改密碼, 喺邊度改密碼, 幫我打開帳單, 打開財務), it found nothing, and
+"密码在哪改" (the place named first) didn't either; those went to the model, slower, and in the sample to nothing.
+
+**Why.** The places' words and patterns are written once, in Simplified Mandarin, and the tests were written in the
+two languages the code was written in, not the three the founder named.
+
+**Rules.**
+- A request is matched after `plainZh` (src/appPlaces.ts): Traditional forms (OpenCC's cn → tw and cn → hk, the
+  dictionary /hant.js uses) and Cantonese wording (點樣, 喺邊度, 睇, 搵, 轉做, 設定, 帳) read as Simplified Mandarin.
+- A feature asked for in several languages is tested in each, in both Chinese scripts and in Cantonese wording, with the
+  near misses that must stay hers (帮我申请执照, 去申请酒牌).

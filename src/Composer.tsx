@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isFirstRun } from "./firstRun.ts";
 import { createPortal } from "react-dom";
-import { speakTag } from "./langs";
 import { VoiceBeam, useMicrophone } from "voice-glow";
 import { useApp } from "./ctx";
 import { unlockAudio, useNarrow, useSimulatedVoice, useSpeechToText, type Speaker } from "./hooks";
@@ -13,8 +12,8 @@ import { BorderBeam } from "border-beam";
 import { AgentBot, LiveBot } from "./Bot";
 import { taskVerb } from "./tasks";
 import { useSlash } from "./SlashMenu";
-import { cleanSpeech, recordClip } from "./speech";
-import { transcribe } from "./cloud/api";
+import { cleanSpeech, dictationRoute, dictationWords, learnWords, readVoiceLang, recognizerTag, recordClip, saveVoiceLang, toWav16k, VOICE_LANGS, type Ear, type VoiceLang } from "./speech";
+import { PREVIEW, polishSpeech, transcribe, voiceEar } from "./cloud/api";
 import { TalkButton } from "./Talk";
 
 const BEAM = ["#7399C6", "#9DB8DA", "#5F88BA", "#B9CFE8", "#8FAED3", "#C9D8EC", "#A7BFE0"];
@@ -65,7 +64,7 @@ const STARTERS = [B("Map my permits", "梳理我的许可"), B("What's due this 
 const isUploadChip = (s: Bi) => s.en === STARTERS[2].en;
 
 export function Composer({ variant, tts, asked, showLive = true, starters = false }: { variant: "dock" | "panel"; tts: Speaker; asked: string[]; showLive?: boolean; starters?: boolean }) {
-  const { t, b, lang, busy, live, ask, upload, stop, mode, ws, cloud } = useApp();
+  const { t, b, lang, busy, live, ask, upload, stop, mode, ws, cloud, sideJobs = 0, go } = useApp();
   const [draft, setDraft] = useState("");
 
   const mic = useMicrophone();
@@ -77,6 +76,19 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
   const clip = useRef<ReturnType<typeof recordClip>>(null);
   const [noteState, setNoteState] = useState<"" | "rec" | "busy">("");
   const stt = useSpeechToText(useCallback((s: string) => setHeard(s), []));
+  /* Wispr Flow's way (src/speech.ts, supabase/functions/_shared/dictation.ts): the language heard (Auto hears Chinese and
+     English mixed, and Cantonese), the business's own words for the ear and the editor, and an edit into what was meant
+     before it lands in the box. In an account the clip goes to the server when the server can hear (Wispr Flow or
+     Whisper switched on) and the language isn't one the browser hears as well live; otherwise the browser hears it,
+     and what it heard is edited the same way. */
+  const [vlang, setVlang] = useState<VoiceLang>(readVoiceLang);
+  const server = !!cloud && !PREVIEW;
+  // what the server can hear with: a clip goes there only when it can (src/speech.ts dictationRoute)
+  const [ear, setEar] = useState<Ear | null>(null);
+  useEffect(() => { if (!server) return; let on = true; void voiceEar().then(e => { if (on) setEar(e); }); return () => { on = false; }; }, [server]);
+  const viaServer = dictationRoute({ server, ear, lang: vlang, live: stt.supported }) === "server";
+  // what she wrote from the dictation, to learn the words they change before sending it (Wispr: "learns your words")
+  const dictated = useRef<string | null>(null);
   const typer = useRef<number[]>([]);
   const clearTyper = () => { typer.current.forEach(clearTimeout); typer.current = []; };
   const listening = (voice === "mic" && (mic.state === "live" || noteState === "busy")) || voice === "sim";
@@ -115,20 +127,38 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
   const endVoice = useCallback(async (how: "cancel" | "edit" | "send", text?: string) => {
     clearTyper(); stt.stop(); sim.stop();
     const c = clip.current; clip.current = null;
-    const said = cleanSpeech(text ?? heard, lang === "zh" ? "zh" : "en"); setHeard("");
+    const raw = text ?? heard, said = cleanSpeech(raw, lang === "zh" ? "zh" : "en"); setHeard("");
+    const opts = { lang: vlang, words: dictationWords(ws), before: draft };
     if (c) {
       if (how === "cancel") { c.cancel(); mic.stop(); setNoteState(""); setVoice("off"); return; }
       setNoteState("busy");
       const blob = await c.stop(); mic.stop();
-      const got = blob && cloud ? await transcribe(cloud.wsId, blob, lang === "zh" ? "zh" : "en") : null;
+      // Wispr Flow's API takes 16 kHz WAV; Whisper takes the recording as it is
+      const clipFor = blob && (await voiceEar()) === "wispr" ? (await toWav16k(blob)) ?? blob : blob;
+      const got = clipFor && cloud ? await transcribe(cloud.wsId, clipFor, opts) : null;
       setNoteState(""); setVoice("off");
       if (got == null) { setNote("sttFailed"); return; }
-      place(cleanSpeech(got, lang === "zh" ? "zh" : "en"), how);
+      const out = got.text.trim() ? got.text : cleanSpeech(got.raw, lang === "zh" ? "zh" : "en");
+      dictated.current = out;
+      place(out, how);
       return;
     }
-    mic.stop(); setVoice("off");
-    if (how !== "cancel") place(said, how);
-  }, [mic, stt, sim, heard, lang, cloud, place]);
+    mic.stop();
+    if (how === "cancel" || !said) { setVoice("off"); return; }
+    // what the browser heard live, edited into what was meant (a few seconds at most; else as heard, um and uh out)
+    if (server && !text) {
+      setNoteState("busy");
+      const stopIt = new AbortController(), timer = window.setTimeout(() => stopIt.abort(), 4000);
+      const edited = await polishSpeech(cloud!.wsId, raw, opts, stopIt.signal).catch(() => null);
+      window.clearTimeout(timer); setNoteState("");
+      setVoice("off");
+      dictated.current = edited ?? said;
+      place(edited ?? said, how);
+      return;
+    }
+    setVoice("off");
+    place(said, how);
+  }, [mic, stt, sim, heard, lang, cloud, place, vlang, ws, draft, server]);
 
   // No microphone here: a speech-shaped level drives the glow while the next suggestion is "heard", then it sends like a real turn.
   const simulate = useCallback(() => {
@@ -147,15 +177,39 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
     const s = await mic.start();
     if (s) {
       setVoice("mic");
-      if (stt.start(speakTag(lang))) return;
-      // no speech recognition in this browser: record a voice note and let the server turn it into text
-      const r = cloud ? recordClip(s) : null;
+      // the server hears a recorded clip only when it has an ear (voice_config); else the browser's own, live
+      const heardBy = server ? await voiceEar() : "none";
+      if (dictationRoute({ server, ear: heardBy, lang: vlang, live: stt.supported }) === "browser" && stt.start(recognizerTag(vlang, lang === "zh" ? "zh" : "en"))) return;
+      const r = cloud && server && heardBy !== "none" ? recordClip(s) : null;
       if (r) { clip.current = r; setNoteState("rec"); } else setNote("noSttNote");
       return;
     }
     if (inFrame && mode === "demo") simulate(); else setNote(inFrame ? "frameNote" : "deniedNote");
-  }, [busy, tts, mic, simulate, stt, lang, mode]);
+  }, [busy, tts, mic, simulate, stt, lang, mode, vlang, cloud, server]);
   useEffect(() => () => clearTyper(), []);
+  // a different language while listening: this take is dropped and listening starts again in that language
+  const restart = useRef(startVoice);
+  const finish = useRef(endVoice);
+  useEffect(() => { restart.current = startVoice; finish.current = endVoice; });
+  const pickLang = (k: VoiceLang) => {
+    if (k === vlang) return;
+    saveVoiceLang(k); setVlang(k);
+    if (voice === "mic") void endVoice("cancel").then(() => window.setTimeout(() => void restart.current(), 50));
+  };
+  /* Hands on the keyboard, as Wispr Flow's hotkey: Ctrl (⌘ on a Mac) + Shift + Space starts talking from anywhere in the
+     app; while listening, Enter puts it in the box, Ctrl/⌘ + Enter sends it, Escape drops it. The first composer on the
+     screen answers, so two never listen at once. */
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (document.querySelector("textarea[id^=ask-]") !== ta.current) return;
+      if (e.code === "Space" && e.shiftKey && (e.ctrlKey || e.metaKey) && !e.altKey) { e.preventDefault(); if (document.querySelector(".voice")) void finish.current("edit"); else void restart.current(); return; }
+      if (!document.querySelector(".voice") || e.isComposing) return;
+      if (e.key === "Enter") { e.preventDefault(); void finish.current(e.ctrlKey || e.metaKey ? "send" : "edit"); }
+      else if (e.key === "Escape") { e.preventDefault(); void finish.current("cancel"); }
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
 
   useEffect(() => { const el = ta.current; if (!el) return; el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 128) + "px"; }, [draft]);
   const attach = useRef<HTMLInputElement>(null);
@@ -176,7 +230,12 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
   }, [pickFile, setPlan]);
   const [over, setOver] = useState(false);
   // while she's busy, what you send waits its turn (Work, Up next)
-  const send = () => { const q = draft.trim(); if (q) { setDraft(""); slash.send(q); } };
+  const send = () => {
+    const q = draft.trim(); if (!q) return;
+    // the names and terms they typed over what was heard are kept for next time (src/speech.ts learnWords)
+    if (dictated.current) { learnWords(dictated.current, q); dictated.current = null; }
+    setDraft(""); slash.send(q);
+  };
   const level = useCallback(() => Math.max(sim.level(), tts.level()), [sim, tts]);
   const dock = variant === "dock";
   // voice mode fits any height: the bot shrinks on short screens (an embedded preview can be under 500px tall)
@@ -185,7 +244,13 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
   return (
     <div className={"composer-wrap c-" + variant}>
       {dock && showLive && busy && live && (
-        <p className="dock-live" aria-live="polite"><b>{b(taskVerb(live.state))}…</b><span>{b(live.label)}</span>{live.tool && <em>{live.tool}</em>}</p>
+        <p className="dock-live" aria-live="polite"><b>{b(taskVerb(live.state))}…</b><span>{b(live.label)}</span>{live.tool && <em>{live.tool}</em>}
+          {/* the jobs she's running beside this one, as Grok's agents show theirs: one tap to Work */}
+          {sideJobs > 0 && <button type="button" className="dock-more" onClick={() => go("odelia", "work")}>{lang === "zh" ? `另有 ${sideJobs} 项进行中` : `+${sideJobs} more running`}</button>}</p>
+      )}
+      {dock && showLive && !busy && sideJobs > 0 && (
+        <p className="dock-live" aria-live="polite"><b>{lang === "zh" ? "后台进行中" : "Working"}…</b>
+          <button type="button" className="dock-more" onClick={() => go("odelia", "work")}>{lang === "zh" ? `${sideJobs} 项任务` : `${sideJobs} job${sideJobs === 1 ? "" : "s"} running`}</button></p>
       )}
       {!dock && open.length > 0 && !busy && !asked.length && (
         <div className="sugg">{open.map(s => <button key={s.en} type="button" onClick={() => ask(b(s))}>{b(s)}</button>)}</div>
@@ -222,7 +287,13 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
           <div className="vmid">
             <div className="vbot" style={{ width: botSize, height: botSize }}><AgentBot size={botSize} busy task="listening" label={t("listening")} /></div>
             <p className="vlabel">{t("listening")}</p>
-            <p className={"vtext" + (heard ? "" : " hint")} aria-live="polite">{noteState === "busy" ? t("transcribing") + "…" : heard ? cleanSpeech(heard, lang === "zh" ? "zh" : "en") : noteState === "rec" ? t("recording") : t("tapDone")}</p>
+            {/* the language heard: Auto hears Chinese and English mixed in one sentence, and Cantonese */}
+            {cloud && (
+              <div className="seg sm vlang" role="radiogroup" aria-label={lang === "zh" ? "说话语言" : "Language you speak"}>
+                {VOICE_LANGS.map(o => <button key={o.k} type="button" role="radio" aria-checked={vlang === o.k} aria-pressed={vlang === o.k} disabled={noteState === "busy"} onClick={() => pickLang(o.k)}>{lang === "zh" ? o.zh : o.en}</button>)}
+              </div>
+            )}
+            <p className={"vtext" + (heard ? "" : " hint")} aria-live="polite">{noteState === "busy" ? (server ? (lang === "zh" ? "正在整理成文字…" : "Writing it up…") : t("transcribing") + "…") : heard ? cleanSpeech(heard, lang === "zh" ? "zh" : "en") : noteState === "rec" ? (viaServer ? (lang === "zh" ? "在听。说完点“完成”，我会整理成文字。" : "Listening. Tap Done and I'll write it up.") : t("recording")) : t("tapDone")}</p>
             {note && <p className="vnote">{t(note)}</p>}
           </div>
           <div className="vfoot">
