@@ -37,6 +37,10 @@ export type CheckItem = {
   note?: Bi;
   extracted?: [Bi, string, string?][];   // what the agent read out of the upload, with the words it read it from
   dep?: string;                          // comes from another application, not an upload
+  /** One employee's own credential (a food handler card): the day they were hired (YYYY-MM-DD) and the library row
+   *  whose proved sentence sets how many days they have (src/staffClock.ts). */
+  hired?: string;
+  clock?: string;
 };
 
 export type Application = {
@@ -531,10 +535,10 @@ export const SAMPLE: Workspace = /* @__PURE__ */ (() => ({
       checklist: [
         { id: "s1", label: B("A. Lin", "A. Lin"), state: "done", doc: "d-fh1" },
         { id: "s2", label: B("B. Kim", "B. Kim"), state: "done", doc: "d-fh2" },
-        { id: "s3", label: B("C. Ortiz", "C. Ortiz"), state: "missing" },
-        { id: "s4", label: B("D. Nguyen", "D. Nguyen"), state: "missing" },
-        { id: "s5", label: B("E. Chen", "E. Chen"), state: "missing" },
-        { id: "s6", label: B("F. Patel", "F. Patel"), state: "missing" },
+        { id: "s3", label: B("C. Ortiz", "C. Ortiz"), state: "missing", hired: inDays(-33), clock: "ca-food-handler" },
+        { id: "s4", label: B("D. Nguyen", "D. Nguyen"), state: "missing", hired: inDays(-24), clock: "ca-food-handler" },
+        { id: "s5", label: B("E. Chen", "E. Chen"), state: "missing", hired: inDays(-12), clock: "ca-food-handler" },
+        { id: "s6", label: B("F. Patel", "F. Patel"), state: "missing", clock: "ca-food-handler" },
       ],
     },
     {

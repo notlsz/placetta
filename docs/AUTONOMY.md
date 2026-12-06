@@ -43,32 +43,50 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. Staff credentials, on each person's clock: the food handler card already has a checklist with one row and an upload
-   per employee (the licence drawer's Checklist tab). Add each person's due date counted from their hire date
-   (California: 30 days for the food handler card; 60 days for RBS where they serve alcohol), a link the employee opens
-   to upload their own, and Odelia's reminder to the employee before it's late, so the owner only hears about one
-   that's overdue.
-2. From a connected app to the forms: when Square, Clover, Toast or Shopify connects, store addresses, phone and hours go
+1. Staff from the point of sale: when Square or Toast is connected, read the team (get_staff) and give the food handler
+   cards one row per person who handles food, with their hire date and the clock (src/staffClock.ts), so the owner types
+   no hire dates. Square's team member and Toast's employee records: read the API docs for which field is the start
+   date before using one; where neither has it, keep the "Hire date" box.
+2. RBS on the same clock: a restaurant with alcohol gets one RBS row per server and manager with clock "ca-abc-rbs"
+   (60 days, ABC's own sentence), the same way as the food handler cards.
+3. From a connected app to the forms: when Square, Clover, Toast or Shopify connects, store addresses, phone and hours go
    into the store records and into every form line that asks for them, without a question (src/connectorFacts.ts).
-3. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
+4. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
    "批准" said aloud as the approval, with the same checks as the button.
-4. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
+5. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
    sentence it saved becomes a proposed registry entry for the watch run to verify (proof-read) and add, so the next
    business in that city gets the step claimed, not "We'll confirm".
-5. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
-   with their condition: outdoor dining (Los Angeles R-permit, San Francisco Shared Spaces; New York's Dining Out is
-   held as nyc-outdoor-dining), live entertainment and valet (Los Angeles Police Commission), grease and wastewater
+6. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
+   with their condition. Tables outside are a condition now (`life-outdoor` in src/forms/lifecycle.ts: New York, Chicago,
+   Los Angeles, San Francisco, San José and fifteen places abroad); add each remaining city's own form to its refs:
+   Palo Alto (parklets), Hong Kong (the Food and Environmental Hygiene Department's outside seating accommodation,
+   streamlined in April 2026). Then live entertainment and valet (Los Angeles Police Commission), grease and wastewater
    (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75 or more
    indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
-6. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
+7. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
-7. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
+8. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
    owner's one-tap approval, instead of an Update asking the owner to find it.
-8. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
+9. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
    English, Mandarin, Cantonese and Traditional Chinese, held by a test that fails when a screen has none.
 
 ## Log
 
+- 2026-12-06 09:00 UTC, autonomy builder: staff credentials on each person's clock (item 1, done). A food handler card
+  row carries the person's hire date and the library row whose proved sentence sets the days (30 from Health and
+  Safety Code 113948; 60 for RBS from ABC's FAQ, re-read today; leginfo refused the automated read, the October proof
+  stands); no date or no proved count leaves the row as it was. Until 10 days before it's due nobody hears anything;
+  then Odelia reminds the employee herself, in Spanish where their staff contact says so (reply with a photo of the
+  card, through the existing chase and its undo window); the owner hears only a late card or a person she can't
+  reach. The drawer says when each is due and asks for a hire date where one is missing. Owner asks for four missing
+  cards: 4 before, 0 after (test:agent). The upload link became a reply with the card attached, which needs no
+  account. Score 9: hire dates are still typed by the owner where no app gives them (item 1 now).
+- 2026-12-06, later: by hand ("make 9.5 all around"). The talk-language menu is the app's one dropdown, each language
+  beside its flag and in its own words; changing a password is a sheet on a phone, and every dialog keeps the field
+  being typed in (it took one letter before); Gmail connects today by an app password and each calendar by its private
+  link, so three rows no longer say "Opens soon"; "copied" is said only when it was; abroad, "you may also need" holds
+  the place's own filings (Hong Kong's liquor licence, Paris's terrace). Then Los Angeles's sidewalk dining R-permit,
+  San Francisco's free sidewalk registration and San José's Al Fresco seating permit, each read on the city's page.
 - 2026-12-06: the file and the scheduled task made. Same day, by hand: Connections lists each app once and seven
   apps connect in one click (the OAuth state key no longer waits on a secret); "show me where" reads Cantonese and
   Traditional Chinese; Palo Alto's own steps, California's alcohol server training and the franchise rules are in the

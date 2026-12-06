@@ -272,6 +272,86 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   console.log(`deploy-import: ${seen.size} files reached from the server functions, every relative import named unless reported`);
 }
 
+/* 14. "Copied" said without the copy (LESSONS 2026-12-06 "the app said a link was copied when the phone refused the
+      copy"): a clipboard write whose failure is swallowed (.catch(() => undefined), or a try holding the write alone),
+      followed in the same block by words that say it was copied. An iPhone refuses a write that starts after a network
+      wait, so those words were false there. Say it in the write's success, or use copyText (src/clipboard.ts), which
+      answers whether it copied. */
+{
+  const L = "2026-12-06: the app said a link was copied when the phone refused the copy";
+  const SAID = /\bcopied\b|已复制/i;
+  const list = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(d => d.isDirectory() ? list(`${dir}/${d.name}`) : /\.(ts|tsx)$/.test(d.name) ? [`${dir}/${d.name}`] : []);
+  let writes = 0;
+  for (const file of list("src")) {
+    const text = readFileSync(file, "utf8");
+    if (!text.includes("clipboard")) continue;
+    const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const says = (n: ts.Node): boolean => {
+      if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) && SAID.test(n.text)) return true;
+      return !!ts.forEachChild(n, m => says(m) || undefined);
+    };
+    const visit = (n: ts.Node) => {
+      if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && /^(writeText|write)$/.test(n.expression.name.text) && /clipboard/.test(n.expression.expression.getText(sf))) {
+        writes++;
+        // the statement that holds the write, and whether its failure is swallowed there
+        let st: ts.Node = n;
+        while (st.parent && !ts.isBlock(st.parent) && !ts.isSourceFile(st.parent)) st = st.parent;
+        let swallowed = /\.catch\(\s*\(\)\s*=>\s*(undefined|null|void 0|\{\s*\})\s*\)/.test(st.getText(sf)), after: ts.Node = st;
+        // try { the write alone } catch { }: what follows the try is said whether it copied or not
+        const blk = st.parent, tr = blk?.parent;
+        if (blk && ts.isBlock(blk) && tr && ts.isTryStatement(tr) && tr.tryBlock === blk && blk.statements.length === 1 && tr.catchClause && !/\bthrow\b/.test(tr.catchClause.getText(sf))) { swallowed = true; after = tr; }
+        const home = after.parent;
+        if (swallowed && home && (ts.isBlock(home) || ts.isSourceFile(home))) {
+          const sibs = [...home.statements], i = sibs.indexOf(after as ts.Statement);
+          const next = sibs.slice(i + 1, i + 7).find(says);
+          if (next) add("copied-unchecked", L, "error", `${file}:${sf.getLineAndCharacterOfPosition(next.getStart(sf)).line + 1}`, "says it was copied after a clipboard write whose failure was swallowed: an iPhone refuses a write after a network wait, and the words are false there", "use copyText from src/clipboard.ts and say it only when it answers true");
+        }
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  console.log(`copied-unchecked: ${writes} clipboard writes, none followed by a "copied" it didn't wait for unless reported`);
+}
+
+/* 15. An effect that moves focus and runs again with a callback (LESSONS 2026-12-06 "a dialog took focus back on every
+      key typed into it"): useEffect(() => { box.focus() ... }, [onClose]) runs again whenever a parent passes a new
+      function, which is every render, and takes focus from the field being typed in. A window's focus is set up once,
+      when it opens (useLayer, src/useLayer.ts). */
+{
+  const L = "2026-12-06: a dialog took focus back on every key typed into it";
+  const list = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(d => d.isDirectory() ? list(`${dir}/${d.name}`) : /\.tsx?$/.test(d.name) ? [`${dir}/${d.name}`] : []);
+  const fnLike = (n: ts.Node) => ts.isArrowFunction(n) || ts.isFunctionExpression(n) || ts.isFunctionDeclaration(n) || ts.isMethodDeclaration(n);
+  let effects = 0;
+  for (const file of list("src")) {
+    const text = readFileSync(file, "utf8");
+    if (!text.includes(".focus(")) continue;
+    const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const visit = (n: ts.Node) => {
+      if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && /^use(Layout)?Effect$/.test(n.expression.text) && n.arguments.length === 2 && fnLike(n.arguments[0]) && ts.isArrayLiteralExpression(n.arguments[1])) {
+        const fn = n.arguments[0], deps = n.arguments[1].elements.map(e => e.getText(sf));
+        effects++;
+        // a focus() run by the effect itself, not by a handler it sets up
+        let moves = false;
+        const look = (m: ts.Node) => {
+          if (moves) return;
+          if (ts.isCallExpression(m) && ts.isPropertyAccessExpression(m.expression) && m.expression.name.text === "focus") {
+            let up: ts.Node = m.parent; while (up && !fnLike(up)) up = up.parent;
+            if (up === fn) { moves = true; return; }
+          }
+          ts.forEachChild(m, look);
+        };
+        look(fn);
+        const cb = deps.filter(d => /^on[A-Z]\w*$/.test(d));
+        if (moves && cb.length) add("focus-rerun", L, "error", `${file}:${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1}`, `an effect that moves focus runs again when ${cb.join(", ")} changes: a parent passing a new function each render takes focus from the field being typed in`, "set it up once: useLayer (src/useLayer.ts), or keep the callback in a ref");
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  console.log(`focus-rerun: ${effects} effects with dependencies read, none moving focus again on a callback unless reported`);
+}
+
 /* report */
 const errors = found.filter(f => f.level === "error"), warns = found.filter(f => f.level === "warn");
 const byDet = (xs: Finding[]) => Object.entries(xs.reduce((m, f) => ((m[f.detector] = (m[f.detector] ?? 0) + 1), m), {} as Record<string, number>)).map(([k, v]) => `${k} ${v}`).join(", ");

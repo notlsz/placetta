@@ -7,6 +7,7 @@ import { LANES } from "./runway";
 import { saveFile } from "./files";
 import { daysFromNow } from "./time";
 import { I, Select } from "./ui";
+import { useLayer } from "./useLayer";
 import "./report.css";
 
 /* The license report (src/report.ts), opened from Licenses: one location's licenses and permits as a document to keep
@@ -57,14 +58,9 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
   const r = useMemo(() => buildReport(ws, today, { store: store || undefined }), [ws, today, store]);
   const box = useRef<HTMLDivElement>(null);
   const zh = appLang === "zh";
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    document.body.classList.add("lr-open");
-    box.current?.focus();
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", k);
-    return () => { document.body.classList.remove("lr-open"); window.removeEventListener("keydown", k); prev?.focus?.(); };
-  }, [onClose]);
+  // focus and Escape set up once (src/ui.tsx useLayer): a parent's re-render no longer takes focus back to the report
+  useLayer(box, e => { if (e.key === "Escape") onClose(); });
+  useEffect(() => { document.body.classList.add("lr-open"); return () => document.body.classList.remove("lr-open"); }, []);
   const told = (res: "saved" | "declined" | "unavailable") => { if (res === "unavailable") say(zh ? "这里无法下载文件。" : "Downloads aren't available here."); };
   const print = () => {
     const was = document.title;

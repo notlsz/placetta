@@ -22,9 +22,10 @@ export function homeStateOf(facts: Fact[]): string {
   }
   return "";
 }
-/** Whether the business already is a company (an LLC, a corporation), from its legal name or entity facts. */
+/** Whether the business already is a company (an LLC, a corporation), from its legal name or entity facts. A name that
+ *  ends "Corp." or "Ltd." is one too (until 2026-12-06 the period hid it, though isCorporation read "Corp." already). */
 export function isCompany(facts: Fact[]): boolean {
-  return facts.some(f => (/legal (business |entity )?name|registered name/i.test(f.label.en) && /\b(llc|l\.l\.c\.|inc\.?|corp(oration)?|ltd|co\.)\s*$/i.test(f.value.en.trim()))
+  return facts.some(f => (/legal (business |entity )?name|registered name/i.test(f.label.en) && /\b(llc|l\.l\.c\.?|inc\.?|incorporated|corp\.?|corporation|ltd\.?|co\.)\s*$/i.test(f.value.en.trim()))
     || (ABOUT_ENTITY.test(f.label.en) && /(limited liability|llc|corporation|inc\b|公司)/i.test(f.value.en + (f.value.zh ?? ""))));
 }
 /** Whether the company is a corporation (its legal name ends "Inc." or "Corp.", or an entity fact says corporation),

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useApp } from "./ctx";
 import { B, type Bi } from "./model";
 import { I, Modal } from "./ui";
+import { useLayer } from "./useLayer";
 import { money } from "./time";
 import * as api from "./cloud/api";
 import type { BankLink, BankTxn, IntegrationKind } from "./cloud/api";
@@ -190,12 +191,8 @@ function Step({ title, onBack, onClose, foot, children }: { title: string; onBac
   const { lang } = useApp();
   const zh = lang === "zh";
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    box.current?.focus();
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".modal")) onClose(); };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [onClose]);
+  // focus and Escape set up once (src/ui.tsx useLayer), so a choice that re-renders Finances leaves focus where it is
+  useLayer(box, e => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".modal")) onClose(); });
   return (
     <div ref={box} className="fin-ob" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
       <div className="fin-ob-top">

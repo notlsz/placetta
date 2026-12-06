@@ -4,7 +4,7 @@
 
 export type L10n = { en: string; zh: string };
 
-export const MAILBOX_PROVIDERS = ["qq", "163", "126", "sina", "aliyun", "yahoo", "exmail", "qiye163", "qiye_aliyun", "custom"] as const;
+export const MAILBOX_PROVIDERS = ["gmail", "qq", "163", "126", "sina", "aliyun", "yahoo", "exmail", "qiye163", "qiye_aliyun", "custom"] as const;
 export type MailboxProvider = (typeof MAILBOX_PROVIDERS)[number];
 export const isMailboxProvider = (v: unknown): v is MailboxProvider => typeof v === "string" && (MAILBOX_PROVIDERS as readonly string[]).includes(v);
 
@@ -27,6 +27,19 @@ export type Preset = {
 // Tencent Exmail open.work.weixin.qq.com/help2/pc/19886, Yahoo help.yahoo.com/kb/SLN4075; QQ, NetEase and Sina as their
 // client-setup pages and every major mail client list them.
 export const PRESETS: Record<Exclude<MailboxProvider, "custom">, Preset> = {
+  // Gmail by an app password, until Google approves Placetta's own sign-in (Dec 6). Google's page for clients without
+  // OAuth (knowledge.workspace.google.com, read 2026-12-06): IMAP imap.gmail.com 993 SSL, SMTP smtp.gmail.com 465 with
+  // SSL, and "application-specific passwords" for accounts with 2-step verification.
+  gmail: {
+    name: { en: "Gmail (app password)", zh: "Gmail（应用专用密码）" },
+    smtp: { host: "smtp.gmail.com", port: 465 }, imap: { host: "imap.gmail.com", port: 993 },
+    domains: ["gmail.com", "googlemail.com"],
+    help: "https://knowledge.workspace.google.com/admin/sync/set-up-gmail-with-a-third-party-email-client",
+    hint: {
+      en: "Gmail takes an app password, not your Google password: turn on 2-Step Verification, then Google Account, Security, App passwords, and make one for Placetta. A Google Workspace admin may need to allow app passwords.",
+      zh: "Gmail 需要应用专用密码，不是 Google 账号密码：先开启两步验证，然后在 Google 账号 → 安全性 → 应用专用密码 中为快哉生成一个。Google Workspace 账号可能需要管理员允许应用专用密码。",
+    },
+  },
   qq: {
     name: { en: "QQ Mail", zh: "QQ 邮箱" },
     smtp: { host: "smtp.qq.com", port: 465 }, imap: { host: "imap.qq.com", port: 993 },

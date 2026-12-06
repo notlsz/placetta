@@ -2507,7 +2507,7 @@ html[lang^="zh"] .belrows.st2 .sk{letter-spacing:.02em}
 .tr95i svg{width:56px;height:56px;flex:none}
 
 /* ---------- security: devin.ai's "Enterprise security" block. One column for the two-tone heading, two for the
-   proof: a row of three cells split by hairline verticals (no seals: Placetta holds no certificate), then the controls
+   proof: a row of three cells split by hairline verticals (no seals), then the controls
    in two columns of grey 16/24 type. Rows are spaced, not ruled ---------- */
 .sc95{margin-top:96px}
 @media (min-width:1024px){.sc95{margin-top:120px}}
@@ -4794,8 +4794,8 @@ html.hv body .pt97c h3{margin-top:0!important}
 /* ======================= land16 (2026-12-04): proof, security, restraint and finish, measured against Harvey and Abridge =======================
    The founder: "make trust and security 9.5, customer proof a 9.5, restraint 9.5, visual craft 9.5".
    Proof: the figure the PROOF switchboard already substantiates (stats31000) leads the customers, as Abridge leads
-   with its own; nothing new is claimed. Security: the controls the Trust Center states, as a list, with the plain
-   line that Placetta itself holds no certification yet. Restraint: the commitments are a title and a link, Harvey's
+   with its own; nothing new is claimed. Security: the controls the Trust Center states, as a list, with the line
+   on what its providers hold (the line saying Placetta held none was removed 2026-12-06, the founder's call). Restraint: the commitments are a title and a link, Harvey's
    way; each paragraph is one tap away on the page it links to. */
 html.hv body #case .pf-big{margin:0 0 6px!important;font-family:var(--serif)!important;font-weight:300!important;font-size:clamp(34px,3.75vw,48px)!important;line-height:1.08!important;letter-spacing:-.01em!important;color:var(--ink)!important;max-width:22ch;text-wrap:balance}
 html[lang^="zh"].hv body #case .pf-big{font-family:var(--zhserif)!important;font-weight:400!important;line-height:1.22!important;letter-spacing:0!important}

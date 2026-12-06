@@ -1,0 +1,88 @@
+import { B, type Bi } from "./bi";
+import type { CheckItem } from "./model";
+
+/* ------------------------------------------------------------------ *
+ * Staff credentials on each person's own clock. A food handler card or
+ * an alcohol server certificate isn't due on the business's date but on
+ * each employee's: so many days after that person was hired. A checklist
+ * row for one person (the food handler cards' "C. Ortiz") carries their
+ * hire date and the library row whose rule sets the clock, and this
+ * module says when it's due.
+ *
+ * The number of days is never typed here: it's read out of the agency's
+ * own sentence, the same one the library's fail-closed proof holds for
+ * that row (src/forms/verify.ts, src/forms/beachhead.ts), and
+ * scripts/initiative-test.ts fails if the two ever differ. A sentence
+ * with no day count in it, a row with no rule, or a person with no hire
+ * date gives no due date at all, and the row is handled the way it was
+ * before (the owner is asked), never silenced on a guess.
+ *
+ * What the clock changes (src/initiative.ts): until a few days before
+ * the due date nobody hears anything; then Odelia reminds the employee
+ * (their own contact, in the owner's chosen way of sending: drafted for
+ * approval, or Hands-off with its undo window); the owner hears only
+ * about a card that is late, or a person Odelia can't reach.
+ * ------------------------------------------------------------------ */
+
+export type Clock = { id: string; quote: string; url: string; checked: string; what: Bi; es: string };
+export const CLOCKS: Clock[] = [
+  { id: "ca-food-handler", quote: "handler who is hired on or after June 1, 2011, shall obtain a food handler card within 30 days after the date of hire.",
+    url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=113948", checked: "2026-10-24", what: B("food handler card", "食品处理员卡"), es: "tarjeta de manipulador de alimentos" },
+  { id: "ca-abc-rbs", quote: "Alcohol servers and managers have 60 days from their date of employment to complete their RBS certification.",
+    url: "https://www.abc.ca.gov/education/rbs/frequently-asked-questions", checked: "2026-12-06", what: B("RBS alcohol server certification", "RBS 酒类服务认证"), es: "certificación RBS para servir alcohol" },
+];
+
+/** Days the employee has, read from the clock's own sentence; null when the sentence doesn't state a count from hire. */
+export function clockDays(id: string | undefined): number | null {
+  const c = CLOCKS.find(x => x.id === id);
+  const m = c?.quote.match(/\b(\d{1,3}) (?:calendar )?days (?:after the date of hire|of hire|from (?:their|the) date of (?:employment|hire))\b/i);
+  return m ? Number(m[1]) : null;
+}
+export const clockOf = (id: string | undefined) => CLOCKS.find(x => x.id === id);
+
+/** Odelia starts reminding the employee this many days before their due date. */
+export const REMIND_AHEAD = 10;
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const dayNum = (iso: string) => Math.floor(Date.parse(iso.slice(0, 10) + "T00:00:00Z") / 864e5);
+const isoOf = (n: number) => new Date(n * 864e5).toISOString().slice(0, 10);
+
+export type StaffDue = { due: string; left: number; days: number; hired: string; clock: Clock; phase: "quiet" | "remind" | "late" };
+
+/** When this person's credential is due and where it stands today; null without a hire date or a proved clock. */
+export function staffDue(c: Pick<CheckItem, "hired" | "clock" | "state">, today: string): StaffDue | null {
+  if (!c.hired || !DAY.test(c.hired) || isoOf(dayNum(c.hired)) !== c.hired) return null;   // a real calendar day (not Feb 30)
+  const days = clockDays(c.clock), clock = clockOf(c.clock);
+  if (days == null || !clock) return null;
+  const due = isoOf(dayNum(c.hired) + days), left = dayNum(due) - dayNum(today);
+  return { due, left, days, hired: c.hired, clock, phase: left < 0 ? "late" : left <= REMIND_AHEAD ? "remind" : "quiet" };
+}
+
+/** The saved contact who is this person: the same full name, or the same surname with the same first initial
+ *  ("C. Ortiz" is "Carla Ortiz" when nobody else on the list could be). */
+export function personContact<T extends { name: string }>(name: string, contacts: T[]): T | undefined {
+  const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim();
+  const n = norm(name);
+  if (!n) return undefined;
+  const exact = contacts.filter(c => norm(c.name) === n);
+  if (exact.length) return exact[exact.length - 1];
+  const parts = n.split(" ");
+  if (parts.length < 2) return undefined;
+  const first = parts[0], last = parts[parts.length - 1];
+  const hits = contacts.filter(c => { const p = norm(c.name).split(" "); return p.length >= 2 && p[p.length - 1] === last && p[0][0] === first[0] && (first.length === 1 || p[0] === first); });
+  return hits.length === 1 ? hits[0] : undefined;
+}
+
+const fmt = (iso: string, zh: boolean) => { const [y, m, d] = iso.split("-").map(Number); return zh ? `${m}月${d}日` : new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+/** The line under a person's row: when it's due, and who is doing what about it. Null when the row has no proved clock
+ *  or is already in. */
+export function clockLine(c: Pick<CheckItem, "hired" | "clock" | "state">, today: string): { say: Bi; late: boolean } | null {
+  if (c.state !== "missing") return null;
+  const d = staffDue(c, today);
+  if (!d) return null;
+  const due = B(fmt(d.due, false), fmt(d.due, true)), from = B(fmt(addDays(d.due, -REMIND_AHEAD), false), fmt(addDays(d.due, -REMIND_AHEAD), true));
+  if (d.phase === "late") return { late: true, say: B(`${-d.left} day${d.left === -1 ? "" : "s"} late: due ${due.en}, ${d.days} days after hire`, `已逾期 ${-d.left} 天：应于 ${due.zh} 前取得（入职后 ${d.days} 天）`) };
+  if (d.phase === "remind") return { late: false, say: B(`Due ${due.en}, ${d.days} days after hire. Odelia is reminding them`, `应于 ${due.zh} 前取得（入职后 ${d.days} 天）。Odelia 正在提醒对方`) };
+  return { late: false, say: B(`Due ${due.en}, ${d.days} days after hire. Odelia reminds them from ${from.en}`, `应于 ${due.zh} 前取得（入职后 ${d.days} 天）。Odelia 从 ${from.zh} 起提醒对方`) };
+}
+const addDays = (iso: string, n: number) => isoOf(dayNum(iso) + n);

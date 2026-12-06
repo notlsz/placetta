@@ -2,6 +2,8 @@ import { fmtDay } from "./time";
 import { B, type Bi } from "./bi";
 import type { Application, MemoryBook, Workspace } from "./model";
 import { agencyEmail } from "./security/registry";
+import { personContact, staffDue } from "./staffClock";
+import { staffLanguages, type StaffLang } from "./staff";
 
 /* ------------------------------------------------------------------ *
  * Odelia goes first. Each morning the monitor asks this module what the
@@ -31,10 +33,14 @@ export type Contact = { name: string; role?: string; email?: string; phone?: str
 /** What was asked so far, per chase key (application:item): how many asks, the last one's day, and of whom. */
 export type ChaseLog = Record<string, { n: number; last: string; to?: string; replied?: boolean }>;
 
-export type Chase = { kind: "chase"; key: string; app: string; appName: Bi; item: string; label: Bi; holder: Holder; to: Contact; ask: number; since?: string; critical: boolean; title: Bi };
+export type Chase = { kind: "chase"; key: string; app: string; appName: Bi; item: string; label: Bi; holder: Holder; to: Contact; ask: number; since?: string; critical: boolean; title: Bi;
+  /** One employee's own credential: the day it's due and what it is (src/staffClock.ts); the ask goes to them. */
+  due?: string; what?: Bi; whatEs?: string;
+  /** The language the employee reads, as set on their staff contact (src/staff.ts). */
+  lang?: StaffLang };
 export type RenewalPrep = { kind: "renewal"; key: string; deadline: string; app?: string; name: Bi; date: string; days: number; title: Bi };
 export type Move = Chase | RenewalPrep;
-export type NeedWhy = "signature" | "payment" | "approval" | "document" | "contact" | "no_answer" | "code";
+export type NeedWhy = "signature" | "payment" | "approval" | "document" | "contact" | "no_answer" | "code" | "late";
 export type Need = { key: string; why: NeedWhy; title: Bi; app?: string };
 export type Morning = { moves: Move[]; needs: Need[] };
 
@@ -135,10 +141,36 @@ export function morning(w: Workspace, today: string, o: { contacts: Contact[]; c
   const covered = new Set(w.approvals.map(a => a.app).filter(Boolean));
   const apps = w.apps.filter(a => open(a) && !(a.official && declined.has(a.official))).sort((x, y) => Number(!!y.critical) - Number(!!x.critical));
   const ask = new Set<string>();
+  const langs = staffLanguages(w);
+  const staffMove = (a: Application, item: string, name: string, d: NonNullable<ReturnType<typeof staffDue>>, key: string) => {
+    if (d.phase === "quiet") return;
+    const who = plain(name, 60) || name, what = d.clock.what, by = B(fmtDay(d.due, "en", true), fmtDay(d.due, "zh", true));
+    if (d.phase === "late") needs.push({ key: `late:${key}:${d.due}`, why: "late", app: a.id,
+      title: B(`${who}'s ${what.en} was due ${by.en}, ${d.days} days after they were hired: it's ${-d.left} day${d.left === -1 ? "" : "s"} late`, `${who} 的${what.zh}应于 ${by.zh} 前取得（入职后 ${d.days} 天），已逾期 ${-d.left} 天`) });
+    const to = personContact(name, o.contacts);
+    if (!to?.email || agencyAddress(to.email, w)) {
+      if (d.phase === "remind") needs.push({ key: `reach:${key}`, why: "contact", app: a.id,
+        title: B(`Add ${who}'s email so Odelia can remind them: their ${what.en} is due ${by.en}`, `添加 ${who} 的邮箱，Odelia 好提醒对方：${what.zh}应于 ${by.zh} 前取得`) });
+      return;
+    }
+    const log = chased[key];
+    if (log?.replied) return;
+    if (log && (log.n >= MAX_ASKS || businessDays(log.last, today) < FOLLOW_UP_DAYS)) return;   // the owner hears only when it's late
+    const n = (log?.n ?? 0) + 1;
+    const lang = langs.find(p => p.name.toLowerCase() === name.toLowerCase() || p.name.toLowerCase() === to.name.toLowerCase())?.lang;
+    moves.push({ kind: "chase", key, app: a.id, appName: a.name, item, label: B(`${name}'s ${what.en}`, `${name} 的${what.zh}`), holder: "staff", to, ask: n, ...(log ? { since: log.last } : {}), critical: !!a.critical, due: d.due, what, whatEs: d.clock.es, ...(lang ? { lang } : {}),
+      title: n === 1 ? B(`Reminded ${to.name} that their ${what.en} is due ${by.en}`, `已提醒 ${to.name}：${what.zh}应于 ${by.zh} 前取得`) : B(`Reminded ${to.name} again: ${what.en} due ${by.en} (ask ${n} of ${MAX_ASKS})`, `再次提醒 ${to.name}：${what.zh}应于 ${by.zh} 前取得（第 ${n}/${MAX_ASKS} 次）`) });
+  };
   for (const a of apps) {
     for (const c of a.checklist) {
       if (c.state !== "missing" || c.dep) continue;
-      const key = `${a.id}:${c.id}`, holder = holderOf(c.label);
+      const key = `${a.id}:${c.id}`;
+      // one employee's own credential, on their own clock (src/staffClock.ts): they're reminded before it's due, and the
+      // owner hears only about one that's late or a person Odelia can't reach. Without a hire date or a proved clock the
+      // row is handled as below.
+      const clock = staffDue(c, today);
+      if (clock) { staffMove(a, c.id, c.label.en, clock, key); continue; }
+      const holder = holderOf(c.label);
       if (holder === "odelia") continue;
       const label = c.label;
       if (holder === "owner") {
@@ -225,8 +257,10 @@ export function newToken(rand: () => number = Math.random): string {
 /** The email Odelia sends from her own address when Hands-off is on. It says up front that she's an AI assistant
  *  working for the business, asks for one thing, and never carries a link, a fee, a signature request or anything
  *  the agency needs from the owner. */
-export function chaseMail(c: Chase, business: string, token: string, lang: "en" | "zh" = "en"): { subject: string; text: string } {
+export function chaseMail(c: Chase, business: string, token: string, lang: "en" | "zh" | "es" = "en"): { subject: string; text: string } {
   const biz = plain(business, 80) || "the business", who = plain(c.to.name, 60) || "there";
+  if (c.due && c.what) return staffMail(c, biz, who, token, lang);
+  if (lang === "es") lang = "en";   // only an employee's own reminder is written in Spanish yet
   const item = plain(lang === "zh" ? c.label.zh : c.label.en, 100), app = plain(lang === "zh" ? c.appName.zh : c.appName.en, 100);
   if (lang === "zh") {
     return {
@@ -244,6 +278,42 @@ export function chaseMail(c: Chase, business: string, token: string, lang: "en" 
       `I'm Odelia, the AI assistant ${biz} uses for its permits (I'm not a person). ${biz} is applying for the ${lowerFirst(app)}, and it needs the ${lowerFirst(item)}.`,
       c.ask > 1 ? `I'm following up on my note of ${c.since}.` : "",
       "Could you reply to this email with the file attached (a PDF or a photo is fine)? If it isn't yours to send, just reply and say so and I'll stop asking.",
+      `Thank you,\nOdelia (an AI assistant) for ${biz}`].filter(Boolean).join("\n\n"),
+  };
+}
+
+/** The reminder to one employee about their own credential: what it is, the day it's due, and that a reply with a photo
+ *  of the card is all it takes. Same rules as every chase: says it's an AI, no link, no fee, nothing to sign. */
+function staffMail(c: Chase, biz: string, who: string, token: string, lang: "en" | "zh" | "es"): { subject: string; text: string } {
+  if (lang === "es") {
+    const [y, m, d] = c.due!.split("-").map(Number);
+    const qué = plain(c.whatEs || c.what!.en, 80), cuándo = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("es-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    return {
+      subject: `${c.ask > 1 ? "Seguimiento: " : ""}tu ${qué} vence el ${cuándo} ${chaseRef(token)}`,
+      text: [`Hola ${who}:`,
+        `Soy Odelia, la asistente de IA que ${biz} usa para sus permisos (no soy una persona). Tu ${qué} vence el ${cuándo}.`,
+        c.ask > 1 ? `Te escribo de nuevo sobre mi mensaje del ${c.since}.` : "",
+        "Cuando la tengas, ¿puedes responder a este correo con una foto o un PDF? La guardaré en el archivo de la tienda. Si ya se la diste a la tienda, solo responde y dímelo.",
+        `Gracias,\nOdelia (asistente de IA) para ${biz}`].filter(Boolean).join("\n\n"),
+    };
+  }
+  const what = plain(lang === "zh" ? c.what!.zh : c.what!.en, 80), by = fmtDay(c.due!, lang, true);
+  if (lang === "zh") {
+    return {
+      subject: `${c.ask > 1 ? "跟进：" : ""}您的${what}应于 ${by} 前取得 ${chaseRef(token)}`,
+      text: [`${who}，您好：`,
+        `我是 Odelia，${biz}使用的 AI 助理（不是真人），负责办理许可证。按规定，您的${what}应于 ${by} 前取得。`,
+        c.ask > 1 ? `这是对 ${c.since} 那封邮件的跟进。` : "",
+        "取得后，请直接回复本邮件并附上证书的照片或 PDF，我会替店里存档。如果您已经交给店里了，也请回复告诉我。",
+        `谢谢！\nOdelia（AI 助理），代表${biz}`].filter(Boolean).join("\n\n"),
+    };
+  }
+  return {
+    subject: `${c.ask > 1 ? "Following up: " : ""}your ${what} is due ${by} ${chaseRef(token)}`,
+    text: [`Hello ${who},`,
+      `I'm Odelia, the AI assistant ${biz} uses for its permits (I'm not a person). Your ${what} is due by ${by}.`,
+      c.ask > 1 ? `I'm following up on my note of ${c.since}.` : "",
+      "Once you have it, could you reply to this email with a photo or PDF of it? I'll keep it on file for the store. If you already gave it to the store, just reply and say so.",
       `Thank you,\nOdelia (an AI assistant) for ${biz}`].filter(Boolean).join("\n\n"),
   };
 }

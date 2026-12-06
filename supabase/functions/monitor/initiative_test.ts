@@ -115,6 +115,11 @@ Deno.test("the prompts: drafting an ask never files, a renewal is prepared and n
   const c = movePrompt(ch);
   assertMatch(c.prompt, /ask 2 of 3; the last went on 2026-10-28/);
   assertMatch(c.prompt, /No links, no fees, nothing to sign/);
+  assert(!/by law \(counted from their hire date\)/.test(c.prompt));
+  // one employee's own card (src/staffClock.ts): the draft reminds them of their date
+  const own = movePrompt({ ...ch, key: "fh:s3", item: "s3", label: { en: "C. Ortiz's food handler card", zh: "C. Ortiz 的食品处理员卡" }, holder: "staff", to: { name: "Carla Ortiz", email: "carla@example.com" }, ask: 1, since: undefined, due: "2026-12-10", what: { en: "food handler card", zh: "食品处理员卡" } });
+  assertMatch(own.prompt, /own food handler card, due 2026-12-10 by law \(counted from their hire date\)/);
+  assertMatch(own.prompt, /No links, no fees, nothing to sign/);
   const rn = movePrompt({ kind: "renewal", key: "prep:dl-r:2027-01-16", deadline: "dl-r", name: { en: "Business license", zh: "营业执照" }, date: "2027-01-16", days: 75, title: { en: "", zh: "" } });
   assertMatch(rn.prompt, /without filing or paying anything/);
   assertMatch(rn.prompt, /Don't put it up for filing yet/);
