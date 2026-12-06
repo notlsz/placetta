@@ -3,7 +3,7 @@
 // and the review check finds it on the page. The held-out set of real agency fields is test/heldout.test.ts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dateOf, datePart, dateFormat, deriveValue, derivedOption, partsCover, shownOnPage, telOf, telPart, type FieldText } from "../src/derive.ts";
+import { dateOf, datePart, dateFormat, deriveValue, derivedOption, nameOf, namePart, partsCover, personField, shownOnPage, telOf, telPart, type FieldText } from "../src/derive.ts";
 import { fieldFor, optionFor, reviewMismatch, type Control } from "../src/guards.ts";
 import type { Payload } from "../src/types.ts";
 
@@ -164,4 +164,90 @@ test("phone boxes by their own words: a hint that says include the area code is 
   assert.ok(fieldFor("06", it, itPage[0], itPage) && fieldFor("12345678", it, itPage[1], itPage));
   // a US number written without +1, where the field asks for + and the country code
   assert.ok(fieldFor("+14155550134", P, box("Contact telephone number outside Sweden")));
+});
+
+// ---------------------------------------------------------------- names
+
+const N: Payload = { fields: [
+  { label: { en: "Owner's full name", zh: "" }, value: "Jimmy Liu" },
+  { label: { en: "Registered agent", zh: "" }, value: "Robert J. Miller" },
+  { label: { en: "Organizer", zh: "" }, value: "David Brown Jr." },
+  { label: { en: "Contact person", zh: "" }, value: "Ana María Torres Ruiz" },
+  { label: { en: "Manager", zh: "" }, value: "Wang Fang" },
+  { label: { en: "Business name", zh: "" }, value: "Lotus Tea" },
+  { label: { en: "Registered agent's city", zh: "" }, value: "San Francisco" },
+  { label: { en: "Signer, name and title", zh: "" }, value: "Jimmy Liu, Owner" },
+  { label: { en: "Director", zh: "" }, value: "刘 吉米" },
+] };
+
+test("names: read one way only, and never a business, a place, a title or a name whose order isn't certain", () => {
+  assert.deepEqual(nameOf("Jimmy Liu"), { given: "Jimmy", family: "Liu", suffix: undefined });
+  assert.deepEqual(nameOf("Robert J. Miller"), { given: "Robert", middle: "J.", family: "Miller", suffix: undefined });
+  assert.deepEqual(nameOf("Liu, Jimmy"), { given: "Jimmy", family: "Liu", suffix: undefined });
+  assert.deepEqual(nameOf("David Brown Jr."), { given: "David", family: "Brown", suffix: "Jr." });
+  assert.deepEqual(nameOf("刘 吉米"), { family: "刘", given: "吉米" });
+  for (const v of ["Ana María Torres Ruiz", "Mary Ann Smith", "Wang Fang", "Kim Park", "Lotus Tea LLC", "Northwest Registered Agent", "Jimmy Liu, Owner", "Dr. Liu", "front desk", "J. Robert Miller", "Jimmy Liu 2", "刘吉米"])
+    assert.equal(nameOf(v), null, v);
+  assert.ok(personField("Owner's full name") && personField("Registered agent") && personField("Contact person") && personField("Print name"));
+  for (const l of ["Business name", "Registered agent's city", "Legal name", "Name", "Owner's title", "Contact phone", "Agent's address"]) assert.equal(personField(l), false, l);
+});
+
+test("a name's boxes: each takes its part of an approved name, and nothing else", () => {
+  const us = [box("First Name"), box("Middle Name"), box("Last Name"), box("Suffix")];
+  assert.ok(fieldFor("Jimmy", N, us[0], us) && fieldFor("Liu", N, us[2], us) && fieldFor("Robert", N, us[0], us) && fieldFor("J.", N, us[1], us) && fieldFor("Miller", N, us[2], us));
+  assert.ok(fieldFor("Jr.", N, us[3], us) && fieldFor("Brown", N, us[2], us), "the suffix in its box, the family name without it");
+  assert.equal(fieldFor("Brown Jr.", N, us[2], us), null, "there is a Suffix box");
+  for (const [v, i] of [["Liu", 0], ["Jimmy", 2], ["Robert J.", 0], ["J.", 2], ["Ana", 0], ["Torres Ruiz", 2], ["Wang", 2], ["Fang", 0], ["Lotus", 0], ["Tea", 2], ["San", 0], ["Francisco", 2], ["Owner", 0]] as const)
+    assert.equal(fieldFor(v, N, us[i], us), null, `${v} in ${us[i].label}`);
+  // no middle box: the given names may carry the initial; a box that asks for both must have it
+  const gb = [box("Full forename(s)"), box("Surname")];
+  assert.ok(fieldFor("Robert J.", N, gb[0], gb) && fieldFor("Robert", N, gb[0], gb) && fieldFor("Brown Jr.", N, gb[1], gb));
+  const both = [box("Surname (as shown in passport)"), box("Given and middle names (as shown in passport)")];
+  assert.ok(fieldFor("Robert J.", N, both[1], both));
+  assert.equal(fieldFor("Robert", N, both[1], both), null);
+  // a middle initial; a second given name is a middle name
+  assert.ok(fieldFor("J", N, box("MI"), [box("First"), box("MI"), box("Last")]));
+  const pl = [box("8. Nazwisko"), box("10. Pierwsze imię"), box("12. Drugie imię"), box("14. Imię ojca")];
+  assert.ok(fieldFor("J.", N, pl[2], pl) && fieldFor("Jimmy", N, pl[1], pl) && fieldFor("Liu", N, pl[0], pl));
+  assert.equal(fieldFor("Jimmy", N, pl[3], pl), null, "the father's name box");
+  // words that mean the family or the given name only beside the other box
+  const fr = [box("1. Nom(s)"), box("3. Prénom(s)")], es = [box("1er Apellido"), box("2º Apellido"), box("Nombre")], de = [box("Name"), box("Vornamen")];
+  assert.ok(fieldFor("Liu", N, fr[0], fr) && fieldFor("Jimmy", N, fr[1], fr) && fieldFor("Liu", N, es[0], es) && fieldFor("Jimmy", N, es[2], es) && fieldFor("Liu", N, de[0], de));
+  assert.equal(fieldFor("Liu", N, es[1], es), null, "one family name: the second surname stays empty");
+  assert.equal(namePart(box("Nome:"), [box("Nome:"), box("Nome da Mãe:")]), null, "Nome alone is the whole name");
+  assert.equal(namePart(box("Name"), [box("Name"), box("Email")]), null);
+  // CJK boxes; a name in CJK script is family name first
+  const cn = [box("姓/Family Name:"), box("名/Given Name:")];
+  assert.ok(fieldFor("Liu", N, cn[0], cn) && fieldFor("Jimmy", N, cn[1], cn) && fieldFor("刘", N, cn[0], cn) && fieldFor("吉米", N, cn[1], cn));
+  assert.equal(namePart(box("代表者又は管理人氏名")), null, "氏名 is the whole name");
+  // one box for the whole name, however it's worded: no part goes in alone
+  for (const l of ["Imię i nazwisko", "Apellidos y nombre", "Nom et prénom", "Vor- und Nachname", "First and last name", "姓名", "Фамилия Имя Отчество", "Nome completo"])
+    assert.equal(fieldFor("Liu", N, box(l)) ?? fieldFor("Jimmy", N, box(l)), null, l);
+  assert.equal(namePart(box("Mi negocio")), null, "MI is a middle initial only alone");
+  // "Suffix" on a phone line is no name's
+  const tel = [box("Area code"), box("Prefix"), box("Suffix")];
+  assert.equal(namePart(tel[2], tel), null);
+});
+
+test("a name written last name first where the form asks, and in capitals", () => {
+  assert.ok(fieldFor("Liu, Jimmy", N, box("*Name (last, first, middle):")));
+  assert.ok(fieldFor("Miller, Robert J.", N, box("Name (Last, First, Middle Initial)")));
+  assert.equal(fieldFor("Liu Jimmy", N, box("*Name (last, first, middle):")), null);
+  const caps = [box("Surname", { hint: "Please complete in typescript or in bold black capitals." }), box("Full forename(s)")];
+  assert.ok(fieldFor("LIU", N, caps[0], caps) && fieldFor("JIMMY", N, caps[1], caps), "the same name in capitals");
+});
+
+test("a name typed in parts counts as entered only when the parts cover it; a replay types the same part", () => {
+  assert.ok(partsCover(["name_given", "name_family"], "Jimmy Liu"));
+  assert.equal(partsCover(["name_given"], "Jimmy Liu"), false);
+  assert.equal(partsCover(["name_given", "name_family"], "Robert J. Miller"), false, "the middle initial isn't typed");
+  assert.ok(partsCover(["name_given", "name_initial", "name_family"], "Robert J. Miller") && partsCover(["name_given_middle", "name_family"], "Robert J. Miller"));
+  assert.ok(partsCover(["name_given", "name_family_suffix"], "David Brown Jr.") && !partsCover(["name_given", "name_family"], "David Brown Jr."));
+  assert.ok(partsCover(["name_last_first"], "Jimmy Liu"));
+  const us = [box("First Name"), box("Middle Name"), box("Last Name")];
+  assert.equal(deriveValue("Jimmy Liu", "name_given", us[0], us), "Jimmy");
+  assert.equal(deriveValue("Jimmy Liu", "name_family", us[2], us), "Liu");
+  assert.equal(deriveValue("Jimmy Liu", "name_family", us[0], us), null, "the page moved the boxes");
+  assert.ok(shownOnPage("Jimmy Liu", "Owner: LIU, JIMMY") && !shownOnPage("Jimmy Liu", "Owner: Liu, Jimmie"));
+  assert.deepEqual(reviewMismatch("Owner LIU, JIMMY", { fields: [N.fields![0]] }), []);
 });

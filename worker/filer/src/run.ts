@@ -940,7 +940,8 @@ export class Worker {
     // a value typed whole, or a date or phone number typed in parts that cover it all (day, month and year)
     const parts = new Map<string, string[]>();
     for (const t of ctx.trace) if ((t.action === "fill" || t.action === "select") && t.field) parts.set(t.field, [...(parts.get(t.field) ?? []), t.part ?? "whole"]);
-    return missing.filter((label) => !(parts.has(label) && partsCover(parts.get(label)!)));
+    const valueOf = (label: string) => ctx.f.payload.fields?.find((f) => f.label.en === label)?.value ?? "";
+    return missing.filter((label) => !(parts.has(label) && partsCover(parts.get(label)!, valueOf(label))));
   }
 
   private async file(ctx: Ctx, name: string): Promise<string | null> {

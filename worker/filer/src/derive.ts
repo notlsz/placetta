@@ -10,7 +10,8 @@ import type { Payload } from "./types.ts";
 
 /** What the guard reads of a field: the page reader's control (page.ts), or a recorded one. */
 export type FieldText = { label: string; name?: string; id?: string; type?: string; tag?: string; hint?: string; max?: number; options?: string[]; selector?: string };
-export type Part = "date" | "day" | "month" | "year" | "tel" | "tel_cc" | "tel_area" | "tel_local" | "tel_prefix" | "tel_line";
+export type Part = "date" | "day" | "month" | "year" | "tel" | "tel_cc" | "tel_area" | "tel_local" | "tel_prefix" | "tel_line" | NamePart;
+export type NamePart = "name_given" | "name_given_middle" | "name_middle" | "name_initial" | "name_family" | "name_family_suffix" | "name_family2" | "name_suffix" | "name_last_first";
 export type Derived = { label: string; field: string; part: Part };
 
 // ---------------------------------------------------------------- dates
@@ -332,6 +333,162 @@ export function telRenderings(t: Tel, part: TelPart, c: FieldText, page: FieldTe
   return [...new Set(out)];
 }
 
+
+// ---------------------------------------------------------------- names
+
+// A person's approved name ("Jimmy Liu", "Robert J. Miller") split into the boxes a form asks for: first or given names,
+// middle name or initial, last, family or surname, suffix; or written "Miller, Robert J." where one box asks for the last
+// name first. Only where the split is certain: two words, or two with a middle initial between them, or a name written
+// "Liu, Jimmy". A name with more words ("Ana María Torres Ruiz") could split several ways, and a two-word name whose first
+// word is a common family name in a family-first culture ("Wang Fang") could be either order: both are the owner's to say.
+
+/** Whole words in any script: \b only knows ASCII letters, so "imię" or "姓" would never match it. */
+const W = (src: string) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${src})(?![\\p{L}\\p{N}])`, "iu");
+
+/** An approved field that holds one person's name: its label names a person's role, never a business, place or title. */
+const PERSON_FIELD = W("owners?|applicants?|agents?|contacts?|directors?|officers?|managers?|members?|partners?|president|secretary|treasurer|principals?|proprietors?|organi[sz]ers?|incorporators?|signers?|signatory|registrants?|representatives?|individuals?|person|employees?|preparers?|responsible|beneficial|(full|your|print(ed)?|type or print|first and last|signer'?s?) name");
+const NOT_PERSON_FIELD = W("business|company|entity|llc|corporation|corp|firm|organi[sz]ation|trade|dba|doing business|establishment|facility|agency|supplier|vendor|store|shop|restaurant|brand|employer|bank|school|product|project|street|city|cities|town|county|state|country|province|region|address|place|location|domain|alternate|previous|former|fictitious|assumed|account|file|document|e-?mail|user|login|website|title|position|role|occupation|nationality|citizenship|language|signature|relationship|type|status|industry|activity|description|purpose|phone|number|id|date|(?<!full )legal name");
+export const personField = (label: string) => PERSON_FIELD.test(label) && !NOT_PERSON_FIELD.test(label);
+
+// Common family names of cultures that write the family name first (Chinese, Korean, Vietnamese, Japanese, Hungarian):
+// a two-word name that starts with one may be in either order.
+const FAMILY_FIRST = new Set(("wang li zhang liu chen yang huang zhao wu zhou xu sun ma zhu hu guo he gao lin luo zheng liang xie song tang han feng deng cao peng zeng xiao tian dong yuan pan cai jiang yu du ye cheng wei su lu ding ren shen yao cui zhong tan fan jin shi liao jia xia fu fang bai zou meng xiong qin qiu yin xue yan duan lei hou long tao gu mao hao gong shao wan qian dai mo kong xiang kang ou ouyang situ " +
+  "chan wong cheung lau leung ng ho lam tsang yeung lai kwok chow tse mak fung yip lo kwan choi chu so siu lui law chiu tsui tung yau poon au tam ko hui chung tong szeto chang tsai hsu hsieh kuo hung tseng chou yeh chuang chiang kao shih " +
+  "kim lee park choi jung jeong cho yoon yun jang lim im oh seo shin kwon hwang ahn an yoo hong jeon jun go moon mun son bae baek paek heo huh nam noh roh ha kwak sung " +
+  "nguyen tran le pham hoang huynh phan vu vo dang bui do ngo duong ly truong dinh mai trinh " +
+  "sato suzuki takahashi tanaka watanabe ito yamamoto nakamura kobayashi kato yoshida yamada sasaki yamaguchi matsumoto inoue kimura hayashi shimizu yamazaki mori abe ikeda hashimoto yamashita ishikawa nakajima maeda fujita ogawa goto okada hasegawa murakami kondo ishii saito sakamoto endo aoki fujii nishimura fukuda ota miura fujiwara okamoto matsuda nakagawa " +
+  "nagy kovacs toth szabo horvath varga kiss molnar nemeth farkas balogh papp takacs juhasz lakatos meszaros olah racz fekete").split(" "));
+const fold = (w: string) => w.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** What a person's name is made of, read the one way it can be read; null for a business, a longer name, or one whose
+ *  order isn't certain. */
+export type Name = { given: string; middle?: string; family: string; suffix?: string };
+// a word of a name starts with a capital ("Jimmy", "O'Brien", "Marie-Claire"); "front desk" is no one's name
+const NAME_WORD = /^\p{Lu}[\p{L}'’\-]*\.?$/u;
+const ROLE_WORD = W("owner|president|ceo|cfo|coo|cto|member|manager|director|partner|secretary|treasurer|officer|agent|principal|title|mr|mrs|ms|miss|mx|dr|prof|sir|madam|dame|lord|esq|md|phd");
+const INITIAL = /^\p{L}\.?$/u;
+const SUFFIX = /^(jr|sr|ii|iii|iv)\.?$/i;
+const BUSINESS_WORD = W("llc|l\\.l\\.c|inc|incorporated|corp|corporation|company|co|ltd|limited|lp|llp|pllc|pc|p\\.c|gmbh|ag|sa|s\\.a|bv|nv|pty|plc|srl|sl|sas|kk|services?|systems?|group|holdings?|trust|bank|association|foundation|partners|enterprises?|solutions|agency|agents|registered|international|associates|and|&");
+const CJK = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+$/u;
+export function nameOf(value: string): Name | null {
+  const s = value.trim().replace(/\s+/g, " ");
+  if (!s || /[\d@/]/.test(s) || BUSINESS_WORD.test(s) || ROLE_WORD.test(s)) return null;
+  // CJK script is written family name first: "刘 吉米", "田中 健二"
+  const cjk = s.split(" ");
+  if (cjk.length === 2 && cjk.every((w) => CJK.test(w))) return { family: cjk[0], given: cjk[1] };
+  let suffix: string | undefined;
+  let rest = s;
+  // "Robert Miller Jr." or "Miller, Robert, Jr.": a suffix after a name of at least two words
+  const sm = rest.match(/^(.*?),?\s+((?:jr|sr|ii|iii|iv)\.?)$/i);
+  if (sm && /[\s,]/.test(sm[1].trim())) { suffix = sm[2]; rest = sm[1].trim(); }
+  // "Liu, Jimmy" or "Miller, Robert J.": the family name is said
+  const comma = rest.split(",").map((x) => x.trim());
+  if (comma.length === 2) {
+    const fam = comma[0].split(" "), giv = comma[1].split(" ");
+    // one family word before the comma: "Jimmy Liu, Owner" is a name and a title, not "Owner Jimmy Liu"
+    if (fam.length !== 1 || !NAME_WORD.test(fam[0]) || INITIAL.test(fam[0]) || !giv.every((w) => NAME_WORD.test(w)) || INITIAL.test(giv[0])) return null;
+    if (giv.length === 1) return { given: giv[0], family: comma[0], suffix };
+    if (giv.length === 2 && INITIAL.test(giv[1])) return { given: giv[0], middle: giv[1], family: comma[0], suffix };
+    return null;
+  }
+  if (comma.length > 2) return null;
+  const t = rest.split(" ");
+  if (!t.every((w) => NAME_WORD.test(w)) || t.some((w) => SUFFIX.test(w)) || INITIAL.test(t[0]) || INITIAL.test(t[t.length - 1])) return null;
+  if (FAMILY_FIRST.has(fold(t[0]).replace(/\.$/, ""))) return null;
+  if (t.length === 2) return { given: t[0], family: t[1], suffix };
+  if (t.length === 3 && INITIAL.test(t[1])) return { given: t[0], middle: t[1], family: t[2], suffix };
+  return null;
+}
+
+/** Boxes for someone else's name, or for a name other than today's legal one: nothing of the approved name goes there. */
+const NAME_NOT = W("father|mother|fathers|mothers|padre|madre|pai|mãe|mae|ojca|matki|vater|mutter|père|mère|pere|mere|parents?|spouse|husband|wife|cónyuge|conyuge|conjoint|ehename|maiden|birth name|geburtsname|rodowe|former|previous|prior|other|also known|aka|alias|nickname|preferred|antérieurs?|anterieurs?|anterior|anteriores|nascimento|nacimiento|patronymic|отчество|furigana|フリガナ|ふりがな|カナ|kana|responsável|responsavel|guardian|child|children|emergency|reference|witness|beneficiary|business|company|entity|trade|street|user|account|bank|file|domain|city|town|country|place|signature");
+const LAST_FIRST = /(last|family|sur)\s*(name)?\s*[,/]\s*(first|given)|apellidos?\s*,\s*nombres?|\bnom\s*,\s*pr[ée]nom|nachname\s*,\s*vorname/i;
+const GIVEN = W("first name|first names|firstname|fname|first nm|given name|given names|givenname|forename|forenames|fore name|christian name|christian names|prénom|prénoms|prenom|prenoms|vorname|vornamen|voornaam|voornamen|nombre de pila|nome próprio|nomes próprios|nome proprio|pierwsze imię|pierwsze imie|imię|imie|имя|förnamn|fornavn|etunimi|名");
+const MIDDLE = W("middle|middle names?|mname|middlename|中间名|中間名");
+// a second given name is a middle name, though it says "given name" ("Drugie imię", "Segundo nombre")
+const SECOND_GIVEN = W("segundo nombre|second given name|second first name|second forename|drugie imię|drugie imie|deuxième prénom|deuxieme prenom|zweiter vorname|secondo nome");
+// one box for both: "Given and middle names", "First & middle name"
+const GIVEN_MIDDLE = W("(first|given|fore|christian)( names?)? ?(and|&|or|/)? ?middle( names?)?");
+const INITIAL_BOX = W("middle initial|middle init|middleinitial|mid init");
+// one box for the whole name, however its words run: no part of the name goes in alone ("Imię i nazwisko" is not the surname)
+const WHOLE_NAME = W("full name|first and last names?|first name and last name|name and surname|surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|imię i nazwisko|imie i nazwisko|nome e cognome|cognome e nome|nombre y apellidos?|apellidos y nombres?|apellidos nombres?|nom et prénoms?|nom et prenoms?|prénoms? et nom|prenoms? et nom|nom prénoms?|vor und nachname|vorname und nachname|vorname und name|name und vorname|nachname und vorname|nome completo|nombre completo|nom complet|vollständiger name|姓名|氏名|성명|фио|фамилия имя|имя фамилия|naam en voornamen|voornamen en achternaam");
+const SUFFIX_BOX = W("suffix|sfx|namesuffix|generation");
+const FAMILY2 = W("2º apellido|2o apellido|2 apellido|segundo apellido|apellido materno|second surname|second family name|maternal surname|apelido materno");
+const FAMILY = W("last name|last names|lastname|lname|last nm|surname|surnames|sur name|family name|family names|familyname|nom de famille|nachname|familienname|apellidos?|cognome|sobrenome|apelidos?|nazwisko|фамилия|efternamn|etternavn|sukunimi|achternaam|姓|성|氏");
+
+/** The box's own words, without numbering ("3. Prénom(s)" is "prénom") or what's in brackets. */
+const nameWords = (c: FieldText) => {
+  const w = words([bare(c.label), c.name, c.id].filter(Boolean).join(" "));
+  while (w.length > 1 && /^(\d+|[a-z])$/.test(w[0])) w.shift();
+  return w.join(" ");
+};
+
+type Box = NamePart | "ambiguous" | null;
+function boxOf(c: FieldText): Box {
+  const own = nameWords(c);
+  if (!own || NAME_NOT.test(own)) return null;
+  if (LAST_FIRST.test(c.label)) return "name_last_first";
+  if (WHOLE_NAME.test(own)) return null;
+  if (SECOND_GIVEN.test(own)) return "name_middle";
+  const given = GIVEN.test(own) || own === "first";
+  if (GIVEN_MIDDLE.test(own) || (given && MIDDLE.test(own))) return "name_given_middle";
+  if (INITIAL_BOX.test(own) || /^(mi|m i)$/.test(own)) return "name_initial";
+  if (MIDDLE.test(own)) return "name_middle";
+  if (SUFFIX_BOX.test(own)) return "name_suffix";
+  if (FAMILY2.test(own)) return "name_family2";
+  if (FAMILY.test(own) || own === "last") return "name_family";
+  if (given) return "name_given";
+  // "Nombre", "Nome", "Name", "Nom", "名", "이름", "명": a part only beside the box for the other part
+  if (/^(nombres?|nomes?|name|nom|noms|이름|명)$/.test(own)) return "ambiguous";
+  return null;
+}
+
+/** Which part of a name this box asks for, read from its own words (and, for a word such as "Nom" or "Name", from the
+ *  boxes beside it: "Nom" next to "Prénom" is the family name, "Nombre" next to "Apellido" the given one). */
+export function namePart(c: FieldText, page: FieldText[] = [c]): NamePart | null {
+  if (c.tag === "select" || c.type === "date") return null;
+  const b = boxOf(c);
+  // "Suffix" is a name's (Jr.) only on a name line; on a phone line it is the last four digits
+  if (b === "name_suffix") return page.some((x) => x !== c && ["name_given", "name_family", "name_given_middle"].includes(boxOf(x) ?? "")) ? b : null;
+  if (b !== "ambiguous") return b;
+  const own = nameWords(c);
+  const others = page.filter((x) => x !== c).map((x) => ({ own: nameWords(x), box: boxOf(x) }));
+  if (/^(nombres?|nomes?|이름|명)$/.test(own)) return others.some((o) => o.box === "name_family") ? "name_given" : null;
+  if (own === "name") return others.some((o) => /vornamen?/.test(o.own)) ? "name_family" : null;
+  return others.some((o) => /pr[ée]noms?/.test(o.own)) ? "name_family" : null;
+}
+
+/** The ways this name's part may be typed into a box that asks for it, each with the part it covers. */
+function nameRenderings(n: Name, part: NamePart, c: FieldText, page: FieldText[]): { value: string; part: NamePart }[] {
+  const beside = (p: NamePart) => page.some((x) => x !== c && namePart(x, page) === p);
+  const noDot = (s: string) => s.replace(/\.$/, "");
+  const out: { value: string; part: NamePart }[] = [];
+  const add = (value: string, p: NamePart = part) => out.push({ value, part: p });
+  switch (part) {
+    case "name_given":
+      add(n.given);
+      // no box for the middle initial on this form: the given names may carry it ("Robert J.")
+      if (n.middle && !beside("name_middle") && !beside("name_initial") && !beside("name_given_middle")) { add(`${n.given} ${n.middle}`, "name_given_middle"); add(`${n.given} ${noDot(n.middle)}`, "name_given_middle"); }
+      break;
+    case "name_given_middle":
+      if (n.middle) { add(`${n.given} ${n.middle}`); add(`${n.given} ${noDot(n.middle)}`); } else add(n.given, "name_given");
+      break;
+    case "name_middle": if (n.middle) { add(n.middle); add(noDot(n.middle)); } break;
+    case "name_initial": if (n.middle) { add(noDot(n.middle)[0]); add(`${noDot(n.middle)[0]}.`); } break;
+    case "name_family":
+      if (n.suffix && !beside("name_suffix")) add(`${n.family} ${n.suffix}`, "name_family_suffix");
+      else add(n.family);
+      break;
+    case "name_suffix": if (n.suffix) { add(n.suffix); add(noDot(n.suffix)); } break;
+    case "name_last_first":
+      if (n.suffix) break;
+      if (n.middle) { add(`${n.family}, ${n.given} ${n.middle}`); add(`${n.family}, ${n.given} ${noDot(n.middle)}`); } else add(`${n.family}, ${n.given}`);
+      break;
+  }
+  // in capitals where a form asks for them ("LIU"): the guard compares without case, so that is the same name
+  return out;
+}
+
 // ---------------------------------------------------------------- the guard's question
 
 const same = (a: string, b: string) => a.trim().toLowerCase().replace(/\.$/, "") === b.trim().toLowerCase().replace(/\.$/, "");
@@ -343,7 +500,8 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
   if (!v || !c) return null;
   for (const f of p.fields ?? []) {
     const r = renderingsFor(f, c, page);
-    if (r && r.values.some((x) => same(x, v))) return { label: `${f.label.en} (${PART_NAME[r.part]})`, field: f.label.en, part: r.part };
+    const i = r ? r.values.findIndex((x) => same(x, v)) : -1;
+    if (r && i >= 0) { const part = r.parts?.[i] ?? r.part; return { label: `${f.label.en} (${PART_NAME[part]})`, field: f.label.en, part }; }
   }
   return null;
 }
@@ -352,20 +510,24 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
  *  it is on this run's page. Null when the page no longer asks for that part, or asks for it differently. */
 export function deriveValue(approved: string, part: Part, c: FieldText, page: FieldText[] = [c]): string | null {
   const r = renderingsFor({ label: { en: "" }, value: approved }, c, page);
-  return r && r.part === part ? r.values[0] ?? null : null;
+  return r?.values.find((_, i) => (r.parts?.[i] ?? r.part) === part) ?? null;
 }
 
 /** For a dropdown, the option to pick: the one option that is a rendering of the recorded part. */
 export function derivedOption(approved: string, part: Part, c: FieldText, page: FieldText[] = [c]): string | null {
   const r = renderingsFor({ label: { en: "" }, value: approved }, c, page);
-  if (!r || r.part !== part) return null;
-  const hits = (c.options ?? []).filter((o) => r.values.some((x) => same(x, o)));
+  const values = r?.values.filter((_, i) => (r.parts?.[i] ?? r.part) === part) ?? [];
+  if (!values.length) return null;
+  const hits = (c.options ?? []).filter((o) => values.some((x) => same(x, o)));
   return hits.length === 1 ? hits[0] : null;
 }
 
-const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day: "day", month: "month", year: "year", tel: "as the form writes numbers", tel_cc: "country code", tel_area: "area code", tel_local: "number without the area code", tel_prefix: "first three digits", tel_line: "last four digits" };
+const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day: "day", month: "month", year: "year", tel: "as the form writes numbers", tel_cc: "country code", tel_area: "area code", tel_local: "number without the area code", tel_prefix: "first three digits", tel_line: "last four digits",
+  name_given: "first name", name_given_middle: "first and middle names", name_middle: "middle name", name_initial: "middle initial", name_family: "last name", name_family_suffix: "last name and suffix", name_family2: "second surname", name_suffix: "suffix", name_last_first: "last name first" };
 
-function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText, page: FieldText[]): { part: Part; values: string[] } | null {
+/** The ways an approved value may be written into this field, with the part each one covers (`parts`, where they differ
+ *  from `part`: a given-names box may take "Robert" or "Robert J."). */
+function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText, page: FieldText[]): { part: Part; values: string[]; parts?: Part[] } | null {
   const t = dateOf(f.value);
   if (t) {
     const dp = c.tag === "select" ? datePart({ ...c, type: "text" }) : datePart(c);
@@ -387,6 +549,14 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
     }
     return { part: tp, values };
   }
+  // a name only from a field the customer approved as one person's name
+  const nm = f.label.en === "" || personField(f.label.en) ? nameOf(f.value) : null;
+  if (nm) {
+    const np = namePart(c, page);
+    if (!np) return null;
+    const r = nameRenderings(nm, np, c, page);
+    return { part: np, values: r.map((x) => x.value), parts: r.map((x) => x.part) };
+  }
   return null;
 }
 
@@ -400,6 +570,8 @@ export function shownOnPage(value: string, pageText: string, typed: string[] = [
   if (typed.some(whole)) return true;
   const t = dateOf(value);
   if (t) return dateRenderings(t, "free").some(whole);
+  const nm = nameOf(value);
+  if (nm) return [`${nm.family}, ${[nm.given, nm.middle, nm.suffix].filter(Boolean).join(" ")}`, `${nm.family} ${[nm.given, nm.middle].filter(Boolean).join(" ")}`].some(whole);
   const n = telOf(value);
   if (!n) return false;
   const cc = n.cc ?? (n.nanp ? "1" : "");
@@ -409,9 +581,16 @@ export function shownOnPage(value: string, pageText: string, typed: string[] = [
 
 /** The parts a run typed for one approved value cover all of it: the value whole, a date's day, month and year, or a
  *  phone number's area code and the rest (run.ts counts the value as entered only then). */
-export function partsCover(parts: Iterable<string>): boolean {
+export function partsCover(parts: Iterable<string>, value = ""): boolean {
   const s = new Set(parts);
-  if (s.has("whole") || s.has("date") || s.has("tel")) return true;
+  if (s.has("whole") || s.has("date") || s.has("tel") || s.has("name_last_first")) return true;
   if (s.has("day") && s.has("month") && s.has("year")) return true;
+  // a name: its given names (with the middle, in its own box or theirs) and its family name (with any suffix)
+  const nm = nameOf(value);
+  if (nm && [...s].some((x) => x.startsWith("name_"))) {
+    const given = s.has("name_given_middle") || (s.has("name_given") && (!nm.middle || s.has("name_middle") || s.has("name_initial")));
+    const family = s.has("name_family_suffix") || (s.has("name_family") && (!nm.suffix || s.has("name_suffix")));
+    return given && family;
+  }
   return s.has("tel_area") && (s.has("tel_local") || (s.has("tel_prefix") && s.has("tel_line")));
 }

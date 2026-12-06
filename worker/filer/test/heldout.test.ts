@@ -1,7 +1,10 @@
 // The held-out sets: date and phone fields from real government forms in 31 countries that Odelia was never tuned on
 // (test/fixtures/heldout-fields.json and heldout-fields-2.json, each field with its source). Set 2 was collected after
 // the rules were first written and scored before any change for it: 15 of its 29 fields filled and 2 wrong values got
-// in on that first try (docs/FLOW-RUNS.md); the changes it led to are general ones, kept honest by set 1 and the tests. It scores the value guard the way a filing uses it: may
+// in on that first try (docs/FLOW-RUNS.md); the changes it led to are general ones, kept honest by set 1 and the tests.
+// The names set (heldout-names.json): 37 person-name boxes from official forms in 18 countries, collected before any name
+// rule was written: 0 of 28 boxes filled on main, 26 on the first try with no wrong value in, then 28 after two general
+// fixes (a "second given name" box is a middle name; one box may ask for given and middle names). It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
 // wrong date or number on a government form, so that count must stay at zero.
 //   node --experimental-strip-types test/heldout.test.ts        (prints the score; --json for the numbers alone)
@@ -17,7 +20,8 @@ type Item = { id: string; country?: string; synthetic?: boolean; control: Raw; p
 type Set = { approved: [string, string][]; items: Item[] };
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Set;
 // 1: collected first, with the rules written against it; 2: collected after, scored before any change for it
-const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json") };
+// names: person-name boxes, collected before the name rules and scored on main first
+const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json") };
 const payloadOf = (set: Set): Payload => ({ fields: set.approved.map(([en, value]) => ({ label: { en, zh: en }, value })) });
 
 const control = (r: Raw, n: number): Control => ({ selector: `#c${n}`, tag: "input", type: "text", label: "", name: "", id: "", autocomplete: "", value: "", ...r });
@@ -56,7 +60,7 @@ if (process.argv.includes("--print") || process.argv.includes("--json")) for (co
   else console.log(`set ${name}: ${s.countries} countries, ${s.fields} fields: ${s.fields_filled} can be filled (${Math.round((100 * s.fields_filled) / s.fields)}%); right values allowed ${s.right_allowed}/${s.right}; wrong values allowed ${s.wrong_allowed}/${s.wrong}\nmissed: ${s.missed.join("; ") || "none"}\nlet in: ${s.let_in.join("; ") || "none"}`);
 }
 
-test("held-out agency fields: no wrong date or number gets in", () => {
+test("held-out agency fields: no wrong date, number or name gets in", () => {
   for (const name of Object.keys(SETS)) assert.deepEqual(score(name).let_in, [], `set ${name}: a wrong value was allowed`);
 });
 
@@ -64,4 +68,8 @@ test("held-out agency fields: the dates and phone numbers fill as each form asks
   // the one field left is India's GST mobile line: its label doesn't say +91, so a number without it is refused
   assert.deepEqual(score("1").missed, ["in-mobile: 9876543210"]);
   assert.deepEqual(score("2").missed, []);
+});
+
+test("held-out name boxes: each takes its part of an approved name, as that form asks", () => {
+  assert.deepEqual(score("names").missed, []);
 });

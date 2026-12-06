@@ -285,8 +285,9 @@ export function reviewMismatch(pageText: string, p: Payload, typed: Record<strin
 }
 
 /** The approved fields a run typed only in parts, and not all of them: a date with no year box filled, a number with
- *  only its area code. `parts` holds, per field, the parts typed this run. */
-export const partlyTyped = (parts: Record<string, string[]>) => Object.entries(parts).filter(([, ps]) => !partsCover(ps)).map(([f]) => f);
+ *  only its area code, a name with no last name. `parts` holds, per field, the parts typed this run. */
+export const partlyTyped = (parts: Record<string, string[]>, p?: Payload) =>
+  Object.entries(parts).filter(([f, ps]) => !partsCover(ps, p?.fields?.find((x) => x.label.en === f)?.value)).map(([f]) => f);
 
 /** A regex that finds the confirmation number in the same place next time: the words around it, the number as a group. */
 export function confirmPattern(pageText: string, confirmation: string): string | null {
