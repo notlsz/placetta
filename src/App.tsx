@@ -89,6 +89,7 @@ import { ownerApprove } from "./cloud/owners";
 /* Team review: comments, @mentions, Assigned to and the Mine filter (src/Comments.tsx, src/collab.ts) */
 import { CollabCtx, useCollab } from "./Comments";
 import { TrustSync } from "./TrustShare";
+import { copyText } from "./clipboard";
 
 const KEY = "placetta-api-key", KEY_MODEL = "placetta-api-model";
 const readKey = () => { try { return { key: localStorage.getItem(KEY) ?? "", model: localStorage.getItem(KEY_MODEL) ?? "" }; } catch { return { key: "", model: "" }; } };
@@ -1127,10 +1128,12 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         const url = location.origin + trustPath(r.token);
         handOver({ store: c.store, url, prefix: r.prefix });
         setWs(x => audit("you", B("Approved a status link", "批准了状态链接"), a.title)(dropApproval(id)(x)));
-        try { await navigator.clipboard.writeText(url); } catch { /* it's on screen in the sheet */ }
+        // said only when the copy happened: after the wait for the link, an iPhone refuses it (src/clipboard.ts)
+        const copied = await copyText(url);
         go("stores");
         window.setTimeout(() => window.dispatchEvent(new CustomEvent("placetta:store-tool", { detail: { tool: "share", store: c.store } })), 50);
-        say(lang === "zh" ? "链接已生成并复制，二维码在“共享状态链接”中。" : "The link is made and copied. Its QR code is open in Share a status link.");
+        say(copied ? (lang === "zh" ? "链接已生成并复制，二维码在“共享状态链接”中。" : "The link is made and copied. Its QR code is open in Share a status link.")
+          : lang === "zh" ? "链接已生成，链接和二维码在“共享状态链接”中。" : "The link is made. It and its QR code are open in Share a status link.");
       } catch (e) { say((e as Error).message); }
       return;
     }
@@ -1218,12 +1221,13 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           setWs(x => audit("you", B("Approved and sent", "批准并发送"), a.title, same(email))(dropApproval(id)(x)));
           say(lang === "zh" ? `已从 ${mail.account ?? "您的邮箱"} 发出。对方回复时，Odelia 会第一时间告诉您。` : `Sent from ${mail.account ?? "your mailbox"}. Odelia tells you as soon as they reply.`);
         } else {
-          await navigator.clipboard?.writeText(body).catch(() => undefined);
+          const copied = await copyText(body);
           const tel = to.replace(/[^\d+]/g, "");
           if (email) window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
           else if (tel.length >= 10) window.location.href = `sms:${tel}?&body=${encodeURIComponent(body)}`;
           setWs(x => audit("you", B("Approved the message", "批准消息"), a.title, same(to))(dropApproval(id)(x)));
-          say(lang === "zh" ? "消息已复制。连接邮箱后，批准即可直接发送。" : "Message copied. Connect your email in Settings and approving sends it.");
+          say(copied ? (lang === "zh" ? "消息已复制。连接邮箱后，批准即可直接发送。" : "Message copied. Connect your email in Settings and approving sends it.")
+            : lang === "zh" ? "已批准。连接邮箱后，批准即可直接发送。" : "Approved. Connect your email in Settings and approving sends it.");
         }
       } catch (e) { say((e as api.ApiError).message); }
       return;

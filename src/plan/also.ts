@@ -46,7 +46,7 @@ export const childrensProducts = (what: string) => KIDS.test(what);
 /** A franchised location, in English or Chinese (加盟店). */
 const FRANCHISE = /\bfranchis(e|ed|ee|ees|or|ing)\b|加盟/i;
 /** What the business does for the lifecycle's triggers: the plan's needs, the words, and the intake's answers. */
-export function haveOf(what: string, segment: Segment, needs: { food?: boolean; alcohol?: boolean; employees?: boolean; imports?: boolean; newEntity?: boolean; foreignEntity?: boolean; foreignOwned?: boolean; corp?: boolean; upholstered?: boolean; clothingStorage?: boolean; children?: boolean; buildout?: boolean },
+export function haveOf(what: string, segment: Segment, needs: { food?: boolean; alcohol?: boolean; terrace?: boolean; employees?: boolean; imports?: boolean; newEntity?: boolean; foreignEntity?: boolean; foreignOwned?: boolean; corp?: boolean; upholstered?: boolean; clothingStorage?: boolean; children?: boolean; buildout?: boolean },
   o: { manufactures?: boolean; online?: boolean; mobile?: boolean } = {}): Have {
   const furniture = isFurniture(what), cosmetics = !furniture && sellsCosmetics(what), food = !!needs.food && !cosmetics;
   const manufactures = o.manufactures ?? makesProducts(what), online = o.online ?? sellsOnline(what);
@@ -59,7 +59,7 @@ export function haveOf(what: string, segment: Segment, needs: { food?: boolean; 
     employees: !!needs.employees, premises: segment !== "seller" && !o.mobile, newEntity: !!needs.newEntity, foreignEntity: !!needs.foreignEntity,
     // a US company owned 25% or more from abroad (never also a company formed abroad: that one is foreignEntity)
     foreignOwned: !!needs.foreignOwned && !needs.foreignEntity, corp: !!needs.corp,
-    alcohol: !!needs.alcohol, franchise: FRANCHISE.test(what),
+    alcohol: !!needs.alcohol, terrace: !!needs.terrace, franchise: FRANCHISE.test(what),
   };
 }
 
@@ -74,6 +74,15 @@ const ZH_STATE: Record<string, string> = { CA: "加州", NY: "纽约州", TX: "�
 
 /** The registry filing an item is, at this place: the first of its refs filed here. */
 const filedAt = (f: OfficialForm, places: string[]) => places.includes(f.where) && f.where !== "US" && !(f.except ?? []).some(x => places.includes(x)) && (!f.currency || f.currency === "USD");
+/** Abroad: the first of an item's refs filed at the place in that place's own currency, so a US form never answers for
+ *  a country (California's "CA" is also Canada's code): Hong Kong's liquor licence, a Paris terrasse. */
+function foreignRefAt(i: LifeItem, places: string[]): OfficialForm | undefined {
+  for (const id of i.refs ?? []) {
+    const f = FORMS.find(x => x.id === id);
+    if (f && f.currency && f.currency !== "USD" && places.includes(f.where) && !(f.except ?? []).some(x => places.includes(x))) return f;
+  }
+  return undefined;
+}
 function refAt(i: LifeItem, places: string[]): OfficialForm | undefined {
   for (const id of i.refs ?? []) {
     const f = FORMS.find(x => x.id === id);
@@ -91,9 +100,11 @@ export function alsoFor(o: { places: string[]; segment: Segment; have: Have; tod
   const rows: AlsoRow[] = [];
   for (const i of LIFECYCLE) {
     if (!applies(i, have, segment)) continue;
-    // abroad, only what an item names for that country (California's "CA" is also Canada's code)
-    if (abroad && (i.refs?.length || i.level !== "federal" || !at(i.where, places) || i.where === "US")) continue;
-    const f = abroad ? undefined : refAt(i, places);
+    // abroad, only what an item names for that country (California's "CA" is also Canada's code), or a filing of the
+    // country's own it refers to
+    if (abroad && !i.refs?.length && (i.level !== "federal" || !at(i.where, places) || i.where === "US")) continue;
+    const f = abroad ? foreignRefAt(i, places) : refAt(i, places);
+    if (abroad && i.refs?.length && !f) continue;
     if (i.refs?.length && !f && !i.where) continue;
     if (!f && !at(i.where, places)) continue;
     if ((i.except ?? []).some(x => places.includes(x))) continue;
@@ -119,8 +130,8 @@ export function alsoFor(o: { places: string[]; segment: Segment; have: Have; tod
     // producer organization sets, or a filing whose agency explains its fee in words
     const unknownFee = i.kind === "filing" && fee == null && verified && !i.feeless && !f?.feeNote && f?.method !== "insurer";
     rows.push({
-      id: i.id, group, stage: i.stage, kind: i.kind, level: f?.level ?? i.level, title: i.title, why: i.why, agency, verified,
-      line: line(i.title, detail, (f && i.whenAt?.[f.where]) || i.when, unknownFee),
+      id: i.id, group, stage: i.stage, kind: i.kind, level: f?.level ?? i.level, title: (f && i.titleAt?.[f.where]) || i.title, why: i.why, agency, verified,
+      line: line((f && i.titleAt?.[f.where]) || i.title, detail, (f && i.whenAt?.[f.where]) || i.when, unknownFee),
       sources: [{ agency, url, ...(verified ? { quote: proof!.quote, read: seen } : {}) }],
       fee, ...(i.form ? { form: i.form } : f ? { form: f.form } : {}), ...(f ? { registry: f.id } : {}), ...(i.decides ? { decides: i.decides } : {}), ...(i.verify ? { verify: i.verify } : {}),
       ...(i.specialist ? { specialist: i.specialist } : {}), ...(verified && (i.renews ?? f?.renews) ? { renews: i.renews ?? f!.renews } : {}),

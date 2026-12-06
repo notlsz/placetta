@@ -27,6 +27,7 @@
                 is the screen with the toolbar hidden, so it reaches under the toolbar that shows. The build adds a
                 dvh twin to each (vite.config.ts, dvhTwin); one left means that broke
      keys       the box Odelia is asked in sends on return, so its key says "send" (enterkeyhint)
+     typing     a dialog keeps the field it opened on while you type: the language search, a key at a time
    In the stylesheets (src/*.css):
      safe       a rule that fixes something to the bottom of the screen with no safe-area inset in it or in another
                 rule for the same selector (backdrops and layers whose own bottom row pads are listed in LAYER_OK)
@@ -191,6 +192,19 @@ const comp = await page.evaluate(() => {
 });
 if (comp && comp.px < 16) say("zoom", "composer", `the box she is asked in is ${comp.px}px`);
 if (comp && comp.hint !== "send") say("keys", "composer", `return sends, and the key says "${comp.hint ?? "return"}"`);
+
+// a dialog keeps the field it opened on while you type (LESSONS 2026-12-06 "a dialog took focus back on every key typed
+// into it"): the language search in Settings, a key at a time as a phone's keyboard sends them
+await open("settings/general");
+const typed = await (async () => {
+  const link = page.locator("#set-language .sg-link").first();
+  if (!(await link.count())) return { skip: "no Language link in Settings, General" };
+  await link.tap(); await page.waitForTimeout(500);
+  await page.keyboard.type("japan", { delay: 30 }); await page.waitForTimeout(200);
+  return page.evaluate(() => { const i = document.querySelector(".modal input[type=search]"); return { value: i ? i.value : null, focused: !!i && document.activeElement === i }; });
+})();
+if (typed.skip) say("typing", "settings/general", typed.skip);
+else if (typed.value !== "japan" || !typed.focused) say("typing", "language dialog", `typed "japan", the field holds ${JSON.stringify(typed.value)}${typed.focused ? "" : " and doesn't have focus"}`);
 
 await browser.close();
 const kinds = [...new Set(found.map(f => f.kind))];

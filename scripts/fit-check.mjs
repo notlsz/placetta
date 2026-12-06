@@ -600,7 +600,13 @@ function align(INDENT_OK) {
 /* -------------------------------- getting around -------------------------------- */
 const settle = p => p.waitForTimeout(450);
 const tourOff = async p => { const s = p.locator(".tour-skip"); if (await s.count() && await s.first().isVisible()) { await s.first().click(); await settle(p); } };
-const open = async (p, path) => { await p.goto(URL_ + path); await p.waitForLoadState("networkidle").catch(() => {}); await p.waitForTimeout(700); await tourOff(p); };
+const open = async (p, path) => {
+  await p.goto(URL_ + path); await p.waitForLoadState("networkidle").catch(() => {});
+  // signed in, the workspace opens after the page has loaded (src/cloud/Root.tsx): a state measured before that was
+  // "nothing to open" (Dec 6: settings-ways and settings-lark-bot skipped on every width)
+  await p.getByText(/^(Opening your workspace|正在打开工作区)/).first().waitFor({ state: "hidden", timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(700); await tourOff(p);
+};
 /** Finances at one of its steps (the start, the goals, linking, the page itself): the step is kept in this browser, so
  *  it's set before the page opens. */
 const finances = async (p, stage) => {
@@ -701,6 +707,15 @@ const STATES = [
     if (!(await b.count())) return false;
     await b.first().click(); await settle(p);
     return (await p.locator(".sg-bot select").count()) > 0;
+  } },
+  /* dictation's sheet with its language menu open (src/VoiceLang.tsx): the flags, each language in its own words */
+  { name: "voice-lang", go: async p => {
+    await open(p, "");
+    const box = p.locator("textarea[id^=ask-]").first(); if (!(await box.count())) return false;
+    await box.click(); await p.keyboard.press("Control+Shift+Space"); await p.waitForTimeout(900);
+    const btn = p.locator(".vl-sel"); if (!(await btn.count())) return false;
+    await btn.first().click(); await settle(p);
+    return (await p.locator(".vl-wrap .menu").count()) > 0;
   } },
   { name: "ws-menu", go: async p => { await open(p, ""); const w = p.locator("button.wsname:not(:disabled)"); if (!(await w.count())) return false; return viaMenu(p, "button.wsname"); } },
   { name: "settings-billing-budgets", go: async p => {
@@ -806,7 +821,8 @@ mkdirSync(OUT, { recursive: true });
   const ok = await fetch(fonts).then(r => (r.ok ? r.text() : "")).then(t => t.includes("@font-face") && t.includes("Newsreader")).catch(() => false);
   if (!ok) { console.error(`The site's fonts aren't served at ${fonts}: link site/fonts beside the build (see the top of this file), or every title is measured and drawn in a fallback face.`); process.exit(1); }
 }
-const browser = await chromium.launch(flag("scrollbars") ? { ignoreDefaultArgs: ["--hide-scrollbars"] } : {});
+// a stand-in microphone, allowed, so dictation's sheet opens (the voice-lang state) as it does for a person
+const browser = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"], ...(flag("scrollbars") ? { ignoreDefaultArgs: ["--hide-scrollbars"] } : {}) });
 // A plain static server (python3 -m http.server) has no fallback to index.html for /app/stores and the like: give
 // every page address under /app/ the app's index.html, as the real host does.
 const spa = ctx => ctx.route(u => u.href.startsWith(URL_), async route => {
@@ -925,9 +941,12 @@ async function gate(W) {
   await ctx.close();
 }
 
+/** States that opened nothing, by how many widths: one skipped at every width was never measured (Dec 6: signed in,
+ *  the Connections ways were "skipped" everywhere, because the workspace hadn't opened yet). */
+const skipped = new Map();
 for (const W of WIDTHS) {
   if (SIGNIN) await gate(W);
-  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...touchAt(W), ...(storage ? { storageState: storage } : {}) });
+  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", permissions: ["microphone"], ...touchAt(W), ...(storage ? { storageState: storage } : {}) });
   await spa(ctx);
   const p = await ctx.newPage();
   p.setDefaultTimeout(6000);
@@ -935,7 +954,7 @@ for (const W of WIDTHS) {
   for (const st of STATES) {
     if (ONLY && !st.name.includes(ONLY)) continue;
     const ok = await st.go(p).catch(e => { console.error(`  [${W}] ${st.name}: ${e.message.split("\n")[0]}`); return false; });
-    if (ok === false) { console.log(`  [${W}] ${st.name}: nothing to open, skipped`); continue; }
+    if (ok === false) { console.log(`  [${W}] ${st.name}: nothing to open, skipped`); skipped.set(st.name, (skipped.get(st.name) ?? 0) + 1); continue; }
     const variants = [{ name: st.name }];
     if (st.tabs) {
       const tabs = p.locator("[role=dialog] [role=tab], .sheet [role=tab]").filter({ visible: true });
@@ -962,6 +981,8 @@ if (ALIGN) {
   console.log("  " + "check".padEnd(10) + WIDTHS.map(w => String(w).padStart(6)).join("") + "   total");
   for (const [k, v] of Object.entries(byKind)) console.log("  " + k.padEnd(10) + WIDTHS.map(w => String(v[w] ?? 0).padStart(6)).join("") + String(Object.values(v).reduce((a, b) => a + b, 0)).padStart(8));
 }
+const never = [...skipped].filter(([, n]) => n === WIDTHS.length).map(([k]) => k);
+if (never.length) console.log(`\nNever measured, skipped at every width: ${never.join(", ")}. Each needs the other build (the sample, or --signin on the preview) or its state fixed.`);
 console.log(`\n${total} offender${total === 1 ? "" : "s"} across ${Object.keys(summary).length} page states. Findings: ${join(OUT, "findings.json")}`);
 if (unreached.length) console.log(`\nSigned-out steps not reached (the walk is out of date with the screens):\n  ${unreached.join("\n  ")}`);
 process.exit(total || unreached.length ? 1 : 0);

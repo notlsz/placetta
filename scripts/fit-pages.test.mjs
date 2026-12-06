@@ -48,3 +48,15 @@ test("Connections names each app once, and each way in under one app", () => {
   assert.deepEqual(twice(apps.flatMap(a => a.ways)), [], "a way in under two apps");
   assert.ok(apps.every(a => a.ways.length > 0), "an app with no way in");
 });
+
+test("Gmail and the calendars work today while their sign-in waits on Google and Microsoft", () => {
+  // LESSONS 2026-12-06 "Gmail and the calendars said Opens soon while a way that works today was there"
+  const settings = readFileSync(new URL("../src/Settings.tsx", import.meta.url), "utf8");
+  const presets = readFileSync(new URL("../src/mailboxPresets.ts", import.meta.url), "utf8");
+  // Gmail by an app password: Google's own hosts on SSL ports, picked by a gmail.com address
+  assert.match(presets, /MAILBOX_PROVIDERS = \[[^\]]*"gmail"/);
+  assert.match(presets, /gmail: \{[\s\S]*?smtp: \{ host: "smtp\.gmail\.com", port: 465 \}, imap: \{ host: "imap\.gmail\.com", port: 993 \}[\s\S]*?domains: \["gmail\.com"/);
+  // the rows: while nothing else is open, Gmail offers its app password and each calendar its private link
+  assert.match(settings, /a\.id === "gmail" && closed && !box\) right = <Btn[^\n]*setMb\(\{ provider: "gmail"/);
+  assert.match(settings, /\(a\.id === "gcal" \|\| a\.id === "outlook_cal"\) && closed\) right = <Btn[^\n]*copyFeed\(/);
+});
