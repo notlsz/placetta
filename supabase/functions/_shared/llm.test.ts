@@ -1,6 +1,9 @@
 // Run: deno test supabase/functions/_shared/llm.test.ts
-import { callModel, canConverse, candidates, DEFAULT_ROUTES, fromOpenAI, ROLES, routeFor, toOpenAI, vendorOk, type Role } from "./llm.ts";
+import { callModel, canConverse, candidates, DEFAULT_ROUTES, fromOpenAI, RETRY, retryWait, ROLES, routeFor, toOpenAI, TRANSIENT, vendorOk, type Role } from "./llm.ts";
 let ok = 0, bad = 0; const check = (n: string, c: boolean) => { c ? ok++ : bad++; console.log((c ? "PASS " : "FAIL ") + n); };
+// the waits between asks are recorded, never slept
+const waits: number[] = [];
+RETRY.sleep = async (ms: number) => { waits.push(ms); };
 const calls: string[] = [];
 // the vendor each URL belongs to (Gemini's OpenAI-compatible endpoint is on googleapis.com)
 const vendorOfUrl = (url: string) => url.includes("anthropic") ? "anthropic" : url.includes("googleapis") ? "gemini" : url.includes("deepseek") ? "deepseek" : url.includes("openrouter") ? "openrouter" : url.includes("groq") ? "groq" : url.includes("cerebras") ? "cerebras" : url.includes("openai") ? "openai" : "";
@@ -89,13 +92,13 @@ r = await callModel(k => env[k], { payload, role: "extract", research: false, be
 check("deepseek used", r.ok && r.model === "deepseek:deepseek-chat" && (r.data as any).content[0].text === "cheap answer" && (r.data as any).usage.input_tokens === 7);
 calls.length = 0;
 r = await callModel(k => env[k], { payload, role: "extract", research: false, beta: null }, "claude-haiku", null, mk({ deepseek: () => new Response("busy", { status: 429 }), anthropic: () => anth() }));
-check("falls to anthropic on 429", r.ok && r.model === "anthropic:claude-haiku-5-5" && calls.length === 2);
+check("a 429 vendor is asked twice more, then Anthropic answers", r.ok && r.model === "anthropic:claude-haiku-5-5" && calls.length === 4);
 calls.length = 0; env = { ANTHROPIC_API_KEY: "a", DEEPSEEK_API_KEY: "d", ALLOW_DEEPSEEK: "1", AGENT_ROUTE: "deepseek:deepseek-chat" };
 r = await callModel(k => env[k], { payload, role: "plan", research: true, beta: "b" }, "claude-sonnet", { search: {}, fetch: {}, pageTools: [] }, mk({ anthropic: () => anth(), deepseek: () => oai({ content: "x" }) }));
 check("research prefers anthropic", r.model === "anthropic:claude-sonnet" && calls[0].includes("anthropic"));
 calls.length = 0; env = { ANTHROPIC_API_KEY: "a", GEMINI_API_KEY: "g", GEMINI_PAID: "1" };
 r = await callModel(k => env[k], { payload, role: "plan", research: true, beta: "b" }, "claude-sonnet", { search: {}, fetch: {}, pageTools: [] }, mk({ anthropic: () => new Response("down", { status: 529 }), gemini: () => oai({ content: "pro answer" }) }));
-check("Anthropic down: a research plan falls to Gemini 3.8 Flash", r.ok && r.model === "gemini:gemini-3.8-flash" && calls.length === 2);
+check("Anthropic down (529 on all three asks): a research plan falls to Gemini 3.8 Flash", r.ok && r.model === "gemini:gemini-3.8-flash" && calls.length === 4);
 calls.length = 0;
 r = await callModel(k => env[k], { payload, role: "plan", research: false, beta: null }, "claude-sonnet", null, mk({ gemini: () => oai({ content: "flash answer" }), anthropic: () => anth() }));
 check("plan runs on Sonnet first", r.ok && r.model === "anthropic:claude-sonnet" && calls.length === 1);
@@ -103,7 +106,73 @@ r = await callModel(k => env[k], { payload, role: "review", research: false, bet
 check("the checker runs on Opus", r.ok && r.model === "anthropic:claude-opus-5-5");
 calls.length = 0; env = { GEMINI_API_KEY: "g", GEMINI_PAID: "1", GROQ_API_KEY: "q" };
 r = await callModel(k => env[k], { payload, role: "plan", research: false, beta: null }, "claude-sonnet", null, mk({ gemini: () => new Response("down", { status: 503 }), groq: () => oai({ content: "oss answer" }) }));
-check("Gemini down, no Anthropic key: the Groq backup answers", r.ok && r.model === "groq:openai/gpt-oss-120b" && calls.length === 3);
+check("Gemini down (both models, three asks each), no Anthropic key: the Groq backup answers", r.ok && r.model === "groq:openai/gpt-oss-120b" && calls.length === 7);
+
+// 5b. a busy moment is waited out (RETRY, 2026-12-05), by the rule of Anthropic's SDKs: the same model is asked again
+// before the next takes the call. Before, one 529 with no other vendor allowed for the role ended the whole run.
+{
+  const seq = (...rs: (() => Response)[]) => { let i = 0; return () => rs[Math.min(i++, rs.length - 1)](); };
+  const plan = { payload, role: "plan" as Role, research: false, beta: null };
+  const solo: Record<string, string> = { ANTHROPIC_API_KEY: "a" };
+  calls.length = 0; waits.length = 0;
+  r = await callModel(k => solo[k], plan, "claude-sonnet", null, mk({ anthropic: seq(() => new Response("overloaded", { status: 529 }), () => anth()) }));
+  check("one 529 with no other vendor: asked again after about half a second, and it answers", r.ok && r.model === "anthropic:claude-sonnet" && calls.length === 2 && waits.length === 1 && waits[0] >= 375 && waits[0] <= 500);
+  calls.length = 0; waits.length = 0;
+  r = await callModel(k => solo[k], plan, "claude-sonnet", null, mk({ anthropic: () => new Response("overloaded", { status: 529 }) }));
+  check("529 on every ask: three asks, the second wait longer, then the failure", !r.ok && r.status === 529 && calls.length === 3 && waits.length === 2 && waits[1] > waits[0]);
+  for (const st of [408, 409, 500, 501, 502, 503, 504]) {
+    calls.length = 0; waits.length = 0;
+    r = await callModel(k => solo[k], plan, "claude-sonnet", null, mk({ anthropic: seq(() => new Response("oops", { status: st }), () => anth()) }));
+    check(`${st} once: asked again, and it answers`, r.ok && calls.length === 2);
+  }
+  calls.length = 0; waits.length = 0;
+  r = await callModel(k => solo[k], plan, "claude-sonnet", null, mk({ anthropic: () => new Response("bad", { status: 400 }) }));
+  check("a 400 is never asked again", !r.ok && r.status === 400 && calls.length === 1 && waits.length === 0);
+  calls.length = 0; waits.length = 0;
+  r = await callModel(k => solo[k], plan, "claude-sonnet", null, mk({ anthropic: seq(() => new Response("slow down", { status: 429, headers: { "retry-after": "3" } }), () => anth()) }));
+  check("429 with retry-after 3: waits the 3 seconds asked", r.ok && waits.join() === "3000");
+  calls.length = 0; waits.length = 0;
+  r = await callModel(k => solo[k], plan, "claude-sonnet", null, mk({ anthropic: seq(() => new Response("slow down", { status: 429, headers: { "retry-after": "60" } }), () => anth()) }));
+  check("429 asking for a minute: not a minute's wait in the call; asked again after the usual short one", r.ok && calls.length === 2 && waits.length === 1 && waits[0] <= 500);
+  calls.length = 0; waits.length = 0;
+  r = await callModel(k => solo[k], plan, "claude-sonnet", null, mk({ anthropic: seq(() => new Response("slow down", { status: 429, headers: { "retry-after": "Wed, 21 Oct 2026 07:28:00 GMT" } }), () => anth()) }));
+  check("429 with a date for retry-after: the usual wait", r.ok && waits.length === 1 && waits[0] >= 375 && waits[0] <= 500);
+  // x-should-retry, the API's own word, wins over the status either way
+  calls.length = 0; waits.length = 0;
+  r = await callModel(k => solo[k], plan, "claude-sonnet", null, mk({ anthropic: () => new Response("overloaded", { status: 529, headers: { "x-should-retry": "false" } }) }));
+  check("x-should-retry false on a 529: not asked again", !r.ok && calls.length === 1 && waits.length === 0);
+  calls.length = 0; waits.length = 0;
+  r = await callModel(k => solo[k], plan, "claude-sonnet", null, mk({ anthropic: seq(() => new Response("try again", { status: 400, headers: { "x-should-retry": "true" } }), () => anth()) }));
+  check("x-should-retry true on a 400: asked again", r.ok && calls.length === 2);
+  calls.length = 0; waits.length = 0;
+  let dropped = 0;
+  const flaky = (async (url: string) => { calls.push(url); if (dropped++ === 0) throw new TypeError("connection reset"); return anth(); }) as any;
+  r = await callModel(k => solo[k], plan, "claude-sonnet", null, flaky);
+  check("a dropped connection: asked again", r.ok && calls.length === 2 && waits.length === 1);
+  calls.length = 0; waits.length = 0;
+  r = await callModel(k => ({ ...solo, MODEL_RETRIES: "0" } as Record<string, string>)[k], plan, "claude-sonnet", null, mk({ anthropic: () => new Response("overloaded", { status: 529 }) }));
+  check("MODEL_RETRIES=0: one ask", !r.ok && calls.length === 1 && waits.length === 0);
+  // streamed: a stream that fails before its first word is asked again, and the words come from the answer that worked
+  calls.length = 0; waits.length = 0;
+  const sse = (text: string) => new Response([
+    `event: message_start\ndata: ${JSON.stringify({ type: "message_start", message: { id: "m", type: "message", role: "assistant", content: [], stop_reason: null, usage: { input_tokens: 5, output_tokens: 0 } } })}\n\n`,
+    `event: content_block_start\ndata: ${JSON.stringify({ type: "content_block_start", index: 0, content_block: { type: "text", text: "" } })}\n\n`,
+    `event: content_block_delta\ndata: ${JSON.stringify({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text } })}\n\n`,
+    `event: content_block_stop\ndata: ${JSON.stringify({ type: "content_block_stop", index: 0 })}\n\n`,
+    `event: message_delta\ndata: ${JSON.stringify({ type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 3 } })}\n\n`,
+    `event: message_stop\ndata: ${JSON.stringify({ type: "message_stop" })}\n\n`].join(""), { status: 200, headers: { "content-type": "text/event-stream" } });
+  const shown: string[] = [];
+  r = await callModel(k => solo[k], plan, "claude-sonnet", null, mk({ anthropic: seq(() => new Response("overloaded", { status: 529 }), () => sse("from the second ask")) }), (t: string) => { shown.push(t); });
+  check("streamed: 529 first, then the stream: its words shown, one wait", r.ok && calls.length === 2 && waits.length === 1 && shown.at(-1) === "from the second ask" && (r.data as any).content[0].text === "from the second ask");
+  // the wait itself, at its edges
+  check("retryWait: a 400, or out of asks: none", retryWait({ status: 400 }, 0) === null && retryWait({ status: 529 }, 2) === null);
+  check("retryWait: 0.5 s, then 1 s, less up to a quarter at random, never past 8 s", retryWait({ status: 529 }, 0, 2, () => 0) === 500 && retryWait({ status: 529 }, 1, 2, () => 0) === 1000
+    && retryWait({ status: 529 }, 1, 2, () => 1) === 750 && retryWait({ status: 529 }, 6, 9, () => 0) === 8000);
+  check("retryWait: retry-after 0 asks again at once", retryWait({ status: 429, retryAfter: 0 }, 0) === 0);
+  check("only passing statuses are asked again: 408, 409, 429 and 500 up, never 400, 401, 403 or 404", [...TRANSIENT].every((s) => s === 408 || s === 409 || s === 429 || s >= 500)
+    && [400, 401, 403, 404].every((s) => retryWait({ status: s }, 0) === null) && [408, 409, 429, 500, 501, 529].every((s) => retryWait({ status: s }, 0) !== null));
+  if (bad) throw new Error(`${bad} failed`);
+}
 
 // 6. free models skipped unless allowed, and never with files
 env = { OPENROUTER_API_KEY: "o", ALLOW_OPENROUTER: "1", ANTHROPIC_API_KEY: "a", AGENT_ROUTE_EXTRACT: "openrouter:deepseek/deepseek-chat:free" };

@@ -46,6 +46,8 @@ import { foldUpdates } from "./notice";
 import { B, same, type Application, type Approval, type Bi, type Doc, type LicenseHit, type UpdateItem, type Workspace } from "./model";
 import { FindLicenses, Overview, PageHead, Permits, Tabs, UpdatesPage } from "./pages";
 import { connectAsk, openIntegrations, Settings } from "./Settings";
+import { showPlace } from "./showPlace";
+import { navAsk, placeName, plainZh } from "./appPlaces";
 import { Stores } from "./Stores";
 import { WorkPage } from "./Work";
 import { ReplayDrawer } from "./Watch";
@@ -658,6 +660,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         upd(() => ({ reply: r, active: -1, ms: performance.now() - t0, draft: undefined }));
         said = r.text.map(x => x[lang]).join(" ");
         if (r.matches) setMatch(r.matches);
+        // she took them somewhere in the app: there it opens, pointed at (src/showPlace.ts)
+        if (r.show) void showPlace(r.show, go);
         // memory that acts: a run on the server reads it there (agent-run); one here reads it now (src/recall.ts)
         if ("text" in req && !onServer) void recallAfter(req.text, aid, history.current.filter(x => x.role === "assistant").at(-1)?.content);
         // timed for What Odelia did this month (src/monthly.ts); a server run is timed in agent_runs
@@ -778,6 +782,13 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     // "Connect my Gmail": the connection page with that app found, where connecting is a deliberate tap, not a model's call
     const app = connectAsk(q);
     if (app) { openIntegrations(go, app); say(lang === "zh" ? `已为您找到 ${app}。点“连接”即可。` : `Here's ${app}. Tap Connect.`); return; }
+    // "Where do I change my password", "open billing": taken there at once and pointed at (src/appPlaces.ts navAsk)
+    const place = navAsk(q);
+    if (place && (!place.account || cloud)) {
+      void showPlace({ place: place.id, open: place.opens && /\b(change|reset|update|turn on|add|invite)\b|改|修改|更改|重置|开启|邀请|添加/i.test(plainZh(q)) }, go);
+      // answered in the language asked (a Chinese ask on an English page too)
+      say(lang === "zh" || /[㐀-鿿]/.test(q) ? "已为您打开，并标出了位置。" : `Here: ${placeName(place)}.`); return;
+    }
     if (cloud && plan === "none") { setPlans("start"); return; }
     // "I want an H-1B", "renew my seller's permit": what a pick on Home does, done here with no model call
     // (src/start.ts, typedStart). Anything with a question or a condition in it is Odelia's.
@@ -802,7 +813,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   askRef.current = ask;   // an @mention of Odelia in a comment (Team review)
 
   /* A job started while another runs: it works on the server on its own and shows in the chat and in Work as it goes. */
-  const [, setSideJobs] = useState(0);
+  const [sideJobs, setSideJobs] = useState(0);
   const alongside = async (q: string) => {
     if (!cloud) return;
     let id: string | null = null;
@@ -843,6 +854,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       void refresh(true);
       if (r.status === "waiting") watchFamily(id);
       upd(() => ({ reply: (r.status === "done" || r.status === "waiting") && r.reply ? r.reply : { text: [same(r.error ?? (lang === "zh" ? "已停止。" : "Stopped."))] }, active: -1, ms: performance.now() - t0, draft: undefined }));
+      if (r.status === "done" && r.reply?.show) void showPlace(r.reply.show, go);
     } catch { upd(() => ({ reply: { text: [B("I lost track of that job. It's still in Work.", "我暂时跟丢了这项工作，它仍在“工作”页中。")] }, active: -1 })); }
     finally { setSideJobs(n => n - 1); watch.close(); }
   };
@@ -1501,7 +1513,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     },
     dropKey: () => { setModel(null); setApiName(""); try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_MODEL); } catch { /* storage blocked */ } },
     go, sub,
-    ask, queued, unqueue,
+    ask, queued, unqueue, sideJobs,
     run: (req, shown) => { void run(req, shown); },
     openApp: (id, tab, edit) => { const a = wsRef.current.apps.find(x => x.id === id); setDrawer({ id, tab: tab ?? (a && a.status === "ready" ? "form" : a?.preview ? "fees" : "check"), edit: !!edit }); },
     openForm: (id, v) => setDrawer({ id, tab: "form", edit: false, v }),
@@ -1587,7 +1599,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     openLegal: id => setLegal(id),
     cloud: cloudCtx,
     updates, readUpdates,
-  }), [lang, t, b, view_, busy, step, uploading, model, apiName, deep, voiceOn, go, sub, ask, queued, unqueue, run, approve, approveAll, upload, sending, renameDoc, save, say, cloud, cloudCtx, updates, readUpdates, held, me]);
+  }), [lang, t, b, view_, busy, step, uploading, model, apiName, deep, voiceOn, go, sub, ask, queued, unqueue, sideJobs, run, approve, approveAll, upload, sending, renameDoc, save, say, cloud, cloudCtx, updates, readUpdates, held, me]);
 
   /* page */
   const unread = updates.filter(u => !u.read).length;

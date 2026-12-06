@@ -101,8 +101,30 @@ Odelia's column is after the 9 pass (2026-10-23, the last section); her baseline
 ### Anthropic: Claude Code and the Agent SDK
 - **Strongest:** the agent loop, tools, MCP, subagents and permissions as a kit a team can build on (Anthropic's documentation; the SDK page couldn't be fetched in this pass).
 - **Biggest weakness for this job:** a kit, not the product: whoever builds on it must build the registry, the forms, the filing routes and the approvals.
-- **Odelia copies:** the plan, act, check loop and subagents (store bots) already mirror it.
+- **Odelia copies:** the plan, act, check loop and subagents (store bots) already mirror it. Since 2026-12-05 also its
+  handling of a failing API: a busy or erring model is asked again by the SDKs' rule ("up to two times (three attempts
+  in all)", x-should-retry, retry-after, "exponential backoff from 0.5 to 8 seconds";
+  [Errors](https://platform.claude.com/docs/en/api/errors)), and a turn cut off at its length limit is asked again with
+  room rather than taken as the end (docs/LESSONS.md).
 - **Odelia beats it:** the domain data and the filing routes are the product; the loop is the commodity.
+
+### Wispr Flow
+- **Strongest:** speech to "ready-to-send" text in any app: filler, false starts and self-corrections taken out, the
+  tone fitted to the app, a personal dictionary, 100+ languages and its own speech models (Canto-2, 2026-11-23,
+  [wisprflow.ai/canto-2](https://wisprflow.ai/canto-2)).
+- **Biggest weakness for this job:** it types what you say; it doesn't do what you asked.
+- **Odelia copies (2026-12-05):** the edit (filler and false starts out, the correction kept, a spoken list as a list),
+  the business's own names and terms as the dictionary, words learned from the person's edits, Auto for Chinese and
+  English mixed and for Cantonese, Ctrl or ⌘ + Shift + Space to talk from anywhere in the app. Wispr's own API is wired
+  in and off until Placetta has access ("Flow API is only available by exclusive access",
+  [api-docs.wisprflow.ai](https://api-docs.wisprflow.ai/quickstart.md)); Flow itself already types into Odelia's box.
+
+### Agents that drive a screen (Claude in Chrome, Perplexity, OpenAI's agent)
+- **Strongest:** they open the page and press the buttons for you.
+- **Odelia copies (2026-12-05):** inside Placetta, "I want to change my password" opens Settings, Security, at the
+  Password row with its form open; any page, tab or setting by what's meant, said vaguely or in Chinese
+  (src/appPlaces.ts). A plain "where is" or "open" goes at once with no model call. A web page can't reach the
+  person's own computer, so their system settings stay theirs; her own browser does the agencies' sites.
 
 ### Anthropic: Claude for Legal
 - **Strongest:** connectors to legal tools (Docusign, Thomson Reuters CoCounsel, Microsoft 365) and plugins for 12 practice areas, launched May 2026 ([LegalOn, a competing vendor](https://www.legalontech.com/post/claude-for-legal)).

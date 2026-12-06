@@ -131,6 +131,8 @@ export type Ctx = {
   ask(text: string, voice?: boolean): void;
   /** What you gave Odelia while she was busy: she takes them in order. */
   queued: { id: string; text: string }[];
+  /** Jobs she started beside the one in the chat, running on the server at the same time (up to ODELIA_PARALLEL). */
+  sideJobs?: number;
   unqueue(id: string): void;
   run(req: Request, shown: string | null): void;
   openApp(id: string, tab?: Tab, edit?: boolean): void;
