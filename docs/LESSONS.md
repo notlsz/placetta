@@ -3162,6 +3162,98 @@ match it, not that they work on the next form.
 - The first-try score is written down before any fix, and the fixes it leads to are general ones, checked against every
   other set (the test pins each set's misses and lets-in exactly).
 
+## 2026-12-06: a Chinese mobile could go into India's "(+91)" box, because any number with its code went anywhere
+
+**What happened.** On a blind set of 45 phone boxes from official forms in 22 countries, main let 10 wrong numbers in:
+a Chinese and a Philippine mobile in India's GST REG-09 box printed "(+91)", an Indian number in the same form's box for
+the applicant's "Country of Origin", a Japanese number with +81 in a box whose example reads "03-XXXX-XXXX", other
+countries' numbers in a "Singapore Mobile Number" box.
+
+**Why.** A number written with its country code was taken as fit for any phone box. The box's own words said whose
+number it takes, and nothing read them.
+
+**Rules.**
+- A code printed alone in a box's words takes only numbers with that code; a box that names a country takes only that
+  country's numbers; a box for a number abroad takes none of its own country's.
+- An example written as dialled at home takes the number that way only.
+
+## 2026-12-06: a number at home was written without the 0 the country dials
+
+**What happened.** The first try at writing a number as dialled on its own country's forms wrote "+886 912 345 678" as
+912345678 on Taiwan's immigration form, and Vietnam's and Ireland's the same way. Held-out set 2's collector had marked
+each of those wrong: at home the number is 0912 345 678, and without the 0 it is cut short.
+
+**Why.** The country code was dropped and nothing put back the 0 that it replaces.
+
+**Rules.**
+- On a form of a country that dials a 0 at home, the number goes in with it, and the area code too ("021"); where a
+  country has none (Spain) or keeps it after the code (Italy), or its mobiles take none (India, China), it is not added.
+
+## 2026-12-06: "avec indicatif pays" on the next box dropped the country code from this one
+
+**What happened.** INPI's cerfa EE2 prints two phone boxes, each "avec indicatif pays" (with country code). The second
+was read as a country-code box, so the first refused a UK number with its +44 and would have taken it without.
+
+**Why.** Any box whose words named a country code counted as the box for it, also one that asks for the code with the
+number.
+
+**Rules.**
+- A box that asks for the number with its code is a phone box, not a country-code box, and the number goes in it with
+  its code; Dutch "Telefoonnummer" is a phone box.
+
+## 2026-12-06: a Finnish form's street box took an Irish street, because the boxes didn't say whose address
+
+**What happened.** On the second blind set of non-US address boxes, the first try let 24 wrong values in. Finland's
+YTJ Y4 form ("New street address (street or road)", "Postal code", "Town or City") took the Irish, New Zealand and
+Italian streets and postcodes; Chile's SII F4415 took Italy's "Via Santa Sofia"; Hong Kong's "Area Code" list took
+"CA". None of those boxes names a country, so the rule that a block takes only its own country's addresses had nothing
+to go on, and a box the reader couldn't place fell to the old rule that lets any US part in.
+
+**Why.** The country was on the page, in its address (ytj.fi, sii.cl, ird.gov.hk), not in the boxes' words.
+
+**Rules.**
+- A block with no country box and no word for an address abroad is for the country of the site's own domain; a domain
+  people use for its letters (.io, .ai, .co) counts only under a government's name.
+- On another country's site, a box the address reader can't place takes no US part.
+
+## 2026-12-06: "Address (including postcode)" was read as a postcode box
+
+**What happened.** Ireland's TR2 asks for "Address (Incl. Eircode) in this State where the company's books ... can be
+produced". The box was read as a postcode box (the word Eircode) and as a state box (the word State), so the whole
+Irish address could not go in. The same reading made a US "Address (including ZIP code)" box a ZIP box.
+
+**Why.** The box's part was read from the first part-word in its label, and "including" says the opposite: the box
+takes the whole address, postcode and all.
+
+**Rules.**
+- A box that asks for an address including its postcode takes the whole address.
+- Words that only say where or explain ("in this State", "for the UK this will be your postcode", an imperative
+  "State your address") are not the box's part.
+
+## 2026-12-06: a 〒 box had no letters, so it fell to the rule that lets any part in
+
+**What happened.** A Japanese form's postcode box is labelled "〒" and nothing else. The address reader looked for
+letters, found none, treated the box as unlabelled and handed it to the older rule, which lets any piece of an approved
+US address in: "78701" went into a Japanese postcode box.
+
+**Why.** A symbol is a label. The fallback for a box the reader can't place was the broadest rule, not the narrowest.
+
+**Rules.**
+- A box's own words include its symbols (〒); a label of symbols alone is still a label.
+- When the reader can't place a box, it takes less, never more (see the site rule above).
+
+## 2026-12-06: a rule for writing a region the other way dropped California from a US form's box
+
+**What happened.** While fixing the first non-US set, a rule let a "home" region be written the other way only on its
+own country's forms. It fixed nothing in that set and made the US set 2 miss California, Texas and Illinois in
+Companies House's County/Region box. It was reverted.
+
+**Why.** A rule tuned on one set was scored on that set alone before the next run of the others.
+
+**Rules.**
+- Every rule change is scored on every held-out set before it is kept; the held-out test pins each set's misses and
+  lets-in exactly, so a change like this fails it.
+
 ## 2026-12-06: a quote inside Odelia's prompt broke every filer file that loads it, unseen by the one-file tests
 
 **What happened.** A sentence added to the step prompt's address rule in `worker/filer/src/model.ts` quoted a box's
@@ -3174,6 +3266,24 @@ they don't load the prompt; the full filer suite failed in every file that does,
 - After any edit to `worker/filer/src`, run `npm run typecheck` in `worker/filer` and the whole filer suite, not only
   the tests beside the change; compare the failure list with main's (here the browser tests fail without Chromium).
 - A label quoted inside a prompt string is escaped (\"Unit #\"), as the name rule's quotes already were.
+
+## 2026-12-06: a food handler list Odelia made herself was never filled from the point of sale, nor followed
+
+**What happened.** The staff clock (src/staffClock.ts) and the crew from the point of sale (src/staffRoster.ts) were
+built and tested on the demo's food handler list, a list with no `yours` mark. But a food handler list that
+prepare_application makes is marked `yours: "certificate"` (src/forms/registry.ts `selfStep`: staff earn it, nobody
+files it), and both `withRoster` and the morning's `open` skipped every `yours` app. So on a real workspace the crew never
+landed on that list and nobody was reminded: the feature worked only on the sample. Found while building the autonomy
+builder's RBS item, when a test started the list the way Odelia does and it came back empty.
+
+**Why.** The tests built their fixture by hand instead of by the path a real list takes. A filter written for "not a
+filing" (`yours`) was read as "not a list of people", and they aren't the same thing.
+
+**Rules.**
+- A feature that acts on a record is tested on a record made by the code that makes it in production (here: the tool
+  that starts the list), not only on a hand-built one.
+- `yours` means "not filed by Placetta", never "nothing to follow": a staff certificate list keeps its people and their
+  clocks (src/initiative.ts `staffList`); only its rows with no clock are left alone.
 
 
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place

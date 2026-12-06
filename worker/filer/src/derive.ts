@@ -232,7 +232,7 @@ export function partRenderings(t: Ymd, part: DatePart, c: FieldText): string[] {
 // ---------------------------------------------------------------- phone numbers
 
 export type Tel = { cc?: string; national: string; groups: string[]; written: string; nanp: boolean };
-const PHONE_FIELD = /phone|\btel\b|tel[eé]fono|telef[oóô]nic|t[ée]l[ée]phone|telefon|telephone|mobile|\bcell|celular|m[óo]vil|handy|\bfax\b|\bgsm\b|contact (tele)?(phone )?(number|no\b)|телефон|電話|电话|手机|手機|携帯|전화|휴대폰|ponsel|điện thoại|puhelin/i;
+const PHONE_FIELD = /phone|\btel\b|tel[eé]fono|telef[oóô]nic|t[ée]l[ée]phone|telefoon|telefon|telephone|mobile|\bcell|celular|m[óo]vil|handy|\bfax\b|\bgsm\b|contact (tele)?(phone )?(number|no\b)|телефон|電話|电话|手机|手機|携帯|전화|휴대폰|ponsel|điện thoại|puhelin/i;
 /** An approved value that is one phone number: digits and the usual marks only, 7 to 15 digits, its country code only
  *  where it's written with a + and set apart ("+55 11 ...", "+1 (415) ..."). A field labelled as a phone is the only
  *  source: an ID or a ZIP is never read as a number to split. */
@@ -264,7 +264,7 @@ function areaOf(t: Tel): { area: string; local: string; localWritten: string } |
 }
 
 const CC = /country ?(dial(l?ing)? )?code|dial(l?ing)? code|c[oó]digo (de|do) pa[ií]s|prefijo (del? )?pa[ií]s|prefijo internacional|indicativo (del? )?pa[ií]s|prefixo (do )?pa[ií]s|prefisso (del )?paese|code (du )?pays|indicatif (pays|international|t[ée]l[ée]phonique)|l[äa]ndervorwahl|landesvorwahl|prefisso internazionale|landcode|landnummer|landskod|maan tunnus|国家代码|国际区号|国番号|код страны|국가번호|kod kraju|ülke kodu/i;
-const AREA = /area ?code|\bddd\b|\blada\b|c[oó]digo de [aá]rea|prefijo|vorwahl|prefisso|indicatif r[ée]gional|netnummer|riktnummer|suuntanumero|区号|區號|市外局番|код города|지역번호|kierunkowy|alan kodu/i;
+const AREA = /area ?code|\bstd( code)?\b|\bddd\b|\blada\b|c[oó]digo de [aá]rea|prefijo|vorwahl|prefisso|indicatif r[ée]gional|netnummer|riktnummer|suuntanumero|区号|區號|市外局番|код города|지역번호|kierunkowy|alan kodu/i;
 const PREFIX = /\bprefix\b|\bexchange\b|first (three|3)|middle (three|3)/i;
 const LINE = /\bsuffix\b|line number|last (four|4)/i;
 /** The rest of a number, in the box after its area code: "numero", "Número", "Nummer", "No." */
@@ -286,10 +286,14 @@ export function telPart(c: FieldText, page: FieldText[] = [c]): TelPart | null {
   if (CC.test(s)) return "tel_cc";
   if (areaBox(c)) return "tel_area";
   const prev = at > 0 ? page[at - 1] : null, prev2 = at > 1 ? page[at - 2] : null;
+  // "Code: ..... Phone number: ....." on one line: a box that says only Code, right before a phone box
+  const next = at >= 0 && at + 1 < page.length ? page[at + 1] : null;
+  if (/^code$/i.test(bare(c.label)) && !!next && phoneish(next) && !CC.test(ownSaid(next))) return "tel_area";
   const onPhoneLine = phoneish(c) || (!!prev && areaBox(prev)) || (!!prev2 && areaBox(prev2) && !!prev && PREFIX.test(said(prev)));
   if (PREFIX.test(s) && onPhoneLine) return "tel_prefix";
   if (LINE.test(s) && onPhoneLine) return "tel_line";
-  if (REST.test(bare(c.label)) && !!prev && areaBox(prev)) return "tel_local";
+  const areaBefore = !!prev && (areaBox(prev) || (/^code$/i.test(bare(prev.label)) && phoneish(c)));
+  if (REST.test(bare(c.label)) && areaBefore) return "tel_local";
   // three boxes on one phone line sized 3, 3 and 4 (a US form that labels them all "Phone")
   if (phoneish(c) && at >= 0 && c.max) {
     let a = at; while (a > 0 && phoneish(page[a - 1]) && page[a - 1].max) a--;
@@ -297,7 +301,7 @@ export function telPart(c: FieldText, page: FieldText[] = [c]): TelPart | null {
     if (run.length === 3 && run.map((x) => x.max).join() === "3,3,4" && run.every(phoneish)) return (["tel_area", "tel_prefix", "tel_line"] as const)[at - a] ?? null;
   }
   if (!phoneish(c)) return null;
-  return page.some((x) => x !== c && areaBox(x)) ? "tel_local" : "tel";
+  return page.some((x) => x !== c && areaBox(x)) || areaBefore ? "tel_local" : "tel";
 }
 
 /** A mask in the field's hint ("999-999-9999", "(___) ___-____", "XXX XXX XXXX"), with as many places as the number has
@@ -309,27 +313,85 @@ function masked(national: string, hint = ""): string | null {
   return m[0].replace(/[9X#0_]/g, () => national[i++]);
 }
 
-/** The ways this number may be typed into a field that takes this part. */
-export function telRenderings(t: Tel, part: TelPart, c: FieldText, page: FieldText[] = [c]): string[] {
+/** The countries that dial each country code, for the codes a form's own site can be read as (siteCountry). */
+const NANP = "US CA AG AI AS BB BM BS DM DO GD GU JM KN KY LC MP MS PR SX TC TT VC VG VI";
+const CALLING: Record<string, string> = {
+  1: NANP, 7: "RU KZ", 20: "EG", 27: "ZA", 30: "GR", 31: "NL", 32: "BE", 33: "FR", 34: "ES", 36: "HU", 39: "IT VA", 40: "RO",
+  41: "CH", 43: "AT", 44: "GB GG JE IM", 45: "DK", 46: "SE", 47: "NO", 48: "PL", 49: "DE", 51: "PE", 52: "MX", 53: "CU",
+  54: "AR", 55: "BR", 56: "CL", 57: "CO", 58: "VE", 60: "MY", 61: "AU", 62: "ID", 63: "PH", 64: "NZ", 65: "SG", 66: "TH",
+  81: "JP", 82: "KR", 84: "VN", 86: "CN", 90: "TR", 91: "IN", 92: "PK", 94: "LK", 212: "MA", 213: "DZ", 216: "TN",
+  221: "SN", 233: "GH", 234: "NG", 251: "ET", 254: "KE", 255: "TZ", 256: "UG", 260: "ZM", 263: "ZW", 351: "PT", 352: "LU",
+  353: "IE", 354: "IS", 356: "MT", 357: "CY", 358: "FI", 359: "BG", 370: "LT", 371: "LV", 372: "EE", 380: "UA", 381: "RS",
+  385: "HR", 386: "SI", 420: "CZ", 421: "SK", 852: "HK", 853: "MO", 880: "BD", 886: "TW", 961: "LB", 962: "JO", 965: "KW",
+  966: "SA", 971: "AE", 972: "IL", 974: "QA", 977: "NP",
+};
+/** Where a call within the country starts with a 0 that the country code drops ("+44 20 ..." is 020 ... at home, and a
+ *  number without it is cut short there). Italy keeps its 0 after the code, and Spain, Portugal, Greece, Norway and
+ *  Denmark have none, so they are not here. India's and China's mobiles are dialled at home without it. */
+const TRUNK_0 = new Set("GB IE DE AT CH FR BE NL SE FI AU NZ JP KR CN TW IN ZA TR IL MY TH ID PH VN".split(" "));
+const MOBILE_NO_0: Record<string, RegExp> = { IN: /^[6-9]\d{9}$/, CN: /^1\d{10}$/ };
+/** "Phone (with country code)", "in international format": the box asks for the code, wherever the form is. */
+const WITH_CC = new RegExp(`(incl\\w*|with|inkl\\w*|mit|con|com|avec)\\.?\\s+(the\\s+|your\\s+|l'|el\\s+|o\\s+|der\\s+|le\\s+|il\\s+)?(${CC.source}|country|international|l[äa]nder|pa[ií]s|pays|indicatif)|international (format|number)|country code\\s*(\\+|and|&)\\s*area|\\+\\s?country|\\+\\s?\\(?cc\\)?`, "i");
+/** A box for a number abroad: "Telephone (country of origin)", "Overseas phone", "Téléphone à l'étranger". */
+const AWAY = /\b(foreign|abroad|overseas|outside|non-?resident|country of (origin|residence)|home country)\b|(in|of|within) (the |its |their |your )?(home |own |origin )?country\b|[ée]tranger|extranjero|exterior|ausland|estero|buitenland/i;
+/** The one country a box's own words name ("Singapore Mobile Number", "Phone number (in Vietnam)"), or null. */
+function countryNamedIn(text: string): string | null {
+  const words = text.split(/[\s(),/:;–-]+/).filter(Boolean), found = new Set<string>();
+  for (let i = 0; i < words.length; i++) for (let n = 1; n <= 4 && i + n <= words.length; n++) {
+    const w = words.slice(i, i + n).join(" ");
+    // a name as a name: capitalised, and never "us" or "in" as plain words
+    if (!/^\p{Lu}/u.test(w) || /^(us|in)$/i.test(w) && w !== "US") continue;
+    const k = countryCodeOf(w);
+    if (k) found.add(k);
+  }
+  return found.size === 1 ? [...found][0] : null;
+}
+/** A country code printed alone in a box's words, as the code its number takes: "(+91)", "Mobile +55". */
+const printedCode = (text: string) => text.match(/\(\s*\+\s?(\d{1,3})\s*\)|(?:^|\s)\+\s?(\d{1,3})\s*$/)?.slice(1).find(Boolean) ?? null;
+/** A number written as dialled at home in a box's example or mask: "03-XXXX-XXXX", "e.g. 020 1234 5678". */
+const HOME_EXAMPLE = /(^|[^\d+])0\d{1,4}\s*[-－‐.)\s]/;
+
+/** The ways this number may be typed into a field that takes this part. On a form of the number's own country (its
+ *  site's domain, read by siteCountry) the number goes in as it is dialled there, unless the box asks for the code. */
+export function telRenderings(t: Tel, part: TelPart, c: FieldText, page: FieldText[] = [c], site?: string): string[] {
   const s = said(c);
   const area = areaOf(t);
+  // whose number this box takes: the country its words name, else its site's, and none where it is for a number abroad
+  const cc0 = t.cc ?? (t.nanp ? "1" : undefined);
+  const of = cc0 ? (CALLING[cc0] ?? "").split(" ").filter(Boolean) : [];
+  const away = AWAY.test(s), named = countryNamedIn(s), siteK = siteCountry(site), printed = printedCode(s);
+  const homeK = away ? null : named ?? siteK;
+  if (of.length) {
+    if (printed && printed !== cc0) return [];
+    if (named && !away && !of.includes(named)) return [];
+    if (away && (named ?? siteK) && of.includes((named ?? siteK)!)) return [];
+  }
+  const ccBox = (x: FieldText) => CC.test(said(x)) && !WITH_CC.test(said(x));
+  // a phone line's parts on a form of one country, with no country-code box: that country's numbers only
+  if (part !== "tel" && part !== "tel_cc" && of.length && homeK && !of.includes(homeK) && !page.some((x) => x !== c && ccBox(x))) return [];
+  const atHome = !!homeK && of.includes(homeK) && TRUNK_0.has(homeK);
   if (part === "tel_cc") return t.cc ? [`+${t.cc}`, t.cc] : [];
-  if (part === "tel_area") return area ? [area.area] : [];
+  if (part === "tel_area") return area ? [atHome && !area.area.startsWith("0") ? `0${area.area}` : area.area] : [];
   if (part === "tel_prefix") return t.nanp ? [t.national.slice(3, 6)] : [];
   if (part === "tel_line") return t.nanp ? [t.national.slice(6)] : [];
   if (part === "tel_local") return area ? [...new Set([area.local, area.localWritten])] : [];
   // the whole number: without its country code only where the field or the page holds it (a "+852" printed before the
-  // box, a country-code dropdown) or the number never had one; with it, written as one string
-  const ccHere = !!t.cc && (new RegExp(`(^|[^\\d])\\+\\s?${t.cc}(?!\\d)`).test(s) || page.some((x) => x !== c && CC.test(said(x))));
+  // box, a country-code dropdown) or the number never had one; with it, written as one string. On a form of its own
+  // country it goes in as dialled there, unless the box asks for the code.
+  const ccHere = !!t.cc && (new RegExp(`(^|[^\\d])\\+\\s?${t.cc}(?!\\d)`).test(s) || page.some((x) => x !== c && ccBox(x)));
+  const withCc = WITH_CC.test(s);
+  const home = !!t.cc && !ccHere && !withCc && !!homeK && of.includes(homeK);
   const out: string[] = [];
-  if (!t.cc || ccHere) {
+  if (home && TRUNK_0.has(homeK!) && !t.national.startsWith("0") && !MOBILE_NO_0[homeK!]?.test(t.national)) out.push(`0${t.national}`, `0${t.written}`);
+  else if (!t.cc || ccHere || home) {
     out.push(t.national, t.written);
     if (t.nanp) { const n = t.national; out.push(`${n.slice(0, 3)}-${n.slice(3, 6)}-${n.slice(6)}`, `(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}`, `${n.slice(0, 3)}.${n.slice(3, 6)}.${n.slice(6)}`, `${n.slice(0, 3)} ${n.slice(3, 6)} ${n.slice(6)}`); }
     const mk = masked(t.national, c.hint);
     if (mk) out.push(mk);
   }
-  const cc = t.cc ?? (t.nanp ? "1" : undefined);
-  if (cc && !ccHere) out.push(`+${cc}${t.national}`, `+${cc} ${t.national}`);
+  // a box whose example is written as dialled at home takes the number that way only
+  if (home && HOME_EXAMPLE.test(c.hint ?? "") && !/\+/.test(s)) return [...new Set(out)];
+  if (cc0 && !ccHere) out.push(`+${cc0}${t.national}`, `+${cc0} ${t.national}`, ...(withCc ? [`${cc0}${t.national}`] : []));
   return [...new Set(out)];
 }
 
@@ -504,7 +566,7 @@ export function addressParts(line: string): { street: string; city: string; stat
   return { street: m[1].trim(), city: m[2].trim(), state: m[3].toUpperCase(), zip: m[4] };
 }
 
-export type AddrPart = "addr_whole" | "addr_street" | "addr_line1" | "addr_unit" | "addr_number" | "addr_name" | "addr_name_type" | "addr_type" | "addr_city" | "addr_state" | "addr_zip" | "addr_state_zip" | "addr_city_state" | "addr_city_state_zip" | "addr_country";
+export type AddrPart = "addr_whole" | "addr_locality" | "addr_street" | "addr_line1" | "addr_unit" | "addr_number" | "addr_name" | "addr_name_type" | "addr_type" | "addr_city" | "addr_state" | "addr_zip" | "addr_state_zip" | "addr_city_state" | "addr_city_state_zip" | "addr_country";
 export type UsAddress = { street: string; line1: string; unit?: string; unitKind?: string; unitId?: string; number?: string; name?: string; type?: string; city: string; state: string; zip: string };
 
 // the country as a word; "US" only where the box asks for a code, or picks from a list
@@ -535,8 +597,173 @@ export function usAddressOf(line: string): UsAddress | null {
   return out;
 }
 
+// ---- addresses outside the US
+// An approved address that ends with its country ("10 Downing Street, London SW1A 2AA, United Kingdom") is read the same
+// way, with that country's postcode and, where its addresses carry one, its province or state: the street (and any flat,
+// level or suite), the city, the region and the postcode, each as it is written there.
+
+/** One address on one line, in the US or elsewhere: `state` is the region as the address writes it ("ON", "Karnataka")
+ *  and `zip` its postcode; `tail` is the city, region and postcode as written ("Toronto, ON M5R 2A5"). */
+export type Addr = UsAddress & { country: string; countryText: string; regionName: string; tail: string; unitFirst?: boolean; locality?: string };
+
+const CA_REGIONS: Record<string, string> = { AB: "Alberta", BC: "British Columbia", MB: "Manitoba", NB: "New Brunswick", NL: "Newfoundland and Labrador", NS: "Nova Scotia", NT: "Northwest Territories", NU: "Nunavut", ON: "Ontario", PE: "Prince Edward Island", QC: "Quebec", SK: "Saskatchewan", YT: "Yukon" };
+const AU_REGIONS: Record<string, string> = { NSW: "New South Wales", VIC: "Victoria", QLD: "Queensland", SA: "South Australia", WA: "Western Australia", TAS: "Tasmania", NT: "Northern Territory", ACT: "Australian Capital Territory" };
+const IN_REGIONS = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
+const JP_REGIONS = ["Hokkaido", "Aomori", "Iwate", "Miyagi", "Akita", "Yamagata", "Fukushima", "Ibaraki", "Tochigi", "Gunma", "Saitama", "Chiba", "Tokyo", "Kanagawa", "Niigata", "Toyama", "Ishikawa", "Fukui", "Yamanashi", "Nagano", "Gifu", "Shizuoka", "Aichi", "Mie", "Shiga", "Kyoto", "Osaka", "Hyogo", "Nara", "Wakayama", "Tottori", "Shimane", "Okayama", "Hiroshima", "Yamaguchi", "Tokushima", "Kagawa", "Ehime", "Kochi", "Fukuoka", "Saga", "Nagasaki", "Kumamoto", "Oita", "Miyazaki", "Kagoshima", "Okinawa"];
+const REGIONS: Record<string, Record<string, string>> = { US: STATES, CA: CA_REGIONS, AU: AU_REGIONS, IN: Object.fromEntries(IN_REGIONS.map((n) => [n, n])), JP: Object.fromEntries(JP_REGIONS.map((n) => [n, n])) };
+/** [code, name] for a region of this country written either way, or null. */
+const regionOf = (country: string, w: string): [string, string] | null => {
+  const t = REGIONS[country];
+  if (!t) return null;
+  const x = w.trim().replace(/\.$/, "").toLowerCase().replace(country === "JP" ? /[- ](to|fu|ken)$/ : /$^/, "");
+  for (const [k, n] of Object.entries(t)) if (k.toLowerCase() === x || n.toLowerCase() === x || (country === "CA" && k === "QC" && x === "québec")) return [k, n];
+  return null;
+};
+
+// each country's postcode as its post office writes it; elsewhere, a short code with a digit in it
+const POST: Record<string, string> = {
+  US: "\\d{5}(?:-\\d{4})?", CA: "[A-Z]\\d[A-Z] ?\\d[A-Z]\\d", GB: "[A-Z]{1,2}\\d[A-Z\\d]? ?\\d[A-Z]{2}", IE: "[A-Z]\\d[\\dW] ?[A-Z\\d]{4}",
+  NL: "\\d{4} ?[A-Z]{2}", PL: "\\d{2}-\\d{3}", PT: "\\d{4}-\\d{3}", BR: "\\d{5}-?\\d{3}", JP: "\\d{3}-?\\d{4}", SE: "\\d{3} ?\\d{2}", CZ: "\\d{3} ?\\d{2}", SK: "\\d{3} ?\\d{2}", GR: "\\d{3} ?\\d{2}", IL: "\\d{7}",
+  IN: "\\d{3} ?\\d{3}", SG: "\\d{6}", CN: "\\d{6}", RU: "\\d{6}",
+  ...Object.fromEntries(["AU", "NZ", "ZA", "AT", "CH", "BE", "DK", "NO", "HU", "LU", "PH", "CY", "SI", "BG"].map((k) => [k, "\\d{4}"])),
+  ...Object.fromEntries(["DE", "FR", "ES", "IT", "MX", "FI", "TR", "MY", "ID", "TH", "KR", "UA", "EE", "HR", "LT"].map((k) => [k, "\\d{5}"])),
+};
+const ANY_POST = "(?=[A-Z\\d -]*\\d)[A-Z\\d]{2,6}(?:[ -][A-Z\\d]{2,4})?";
+
+// countries by name, in the languages forms are written in, and as people write them
+const NAME_LANGS = ["en", "fr", "de", "es", "pt", "it", "nl", "ja", "zh"];
+const ALIASES: Record<string, string> = { uk: "GB", "u.k.": "GB", "great britain": "GB", britain: "GB", england: "GB", scotland: "GB", wales: "GB", "northern ireland": "GB", usa: "US", "u.s.a.": "US", "u.s.": "US", us: "US", "united states of america": "US", america: "US", holland: "NL", "the netherlands": "NL", deutschland: "DE", "republic of ireland": "IE", "hong kong sar": "HK", "people's republic of china": "CN", "republic of korea": "KR", "south korea": "KR", "uae": "AE" };
+let byName: Map<string, string> | null = null;
+const foldName = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+export function countryCodeOf(name: string): string | null {
+  if (!byName) {
+    byName = new Map(Object.entries(ALIASES));
+    for (const lang of NAME_LANGS) {
+      const dn = new Intl.DisplayNames([lang], { type: "region", fallback: "none" });
+      for (let i = 0; i < 26; i++) for (let j = 0; j < 26; j++) {
+        const code = String.fromCharCode(65 + i, 65 + j);
+        // only a country's own code: not a group (EU), a placeholder (ZZ) or an old alias (UK for GB, FX for France)
+        if (/^(AA|EU|EZ|UN|QO|ZZ|X.|Q[M-Z])$/.test(code) || Intl.getCanonicalLocales(`und-${code}`)[0] !== `und-${code}`) continue;
+        const n = dn.of(code);
+        if (n && n !== code) for (const k of [n.toLowerCase(), foldName(n)]) if (!byName.has(k)) byName.set(k, code);
+      }
+    }
+  }
+  const x = name.trim().replace(/\.$/, "").toLowerCase();
+  return byName.get(x) ?? byName.get(foldName(x)) ?? null;
+}
+/** The country's name in a language ("Royaume-Uni"), or its code where the language has none. */
+export const countryName = (code: string, lang = "en") => new Intl.DisplayNames([lang], { type: "region" }).of(code) ?? code;
+const ALPHA3: Record<string, string> = { US: "USA", GB: "GBR", CA: "CAN", AU: "AUS", IN: "IND", DE: "DEU", FR: "FRA", ES: "ESP", IT: "ITA", NL: "NLD", IE: "IRL", NZ: "NZL", SG: "SGP", HK: "HKG", JP: "JPN", CN: "CHN", MX: "MEX", BR: "BRA", ZA: "ZAF", CH: "CHE", AT: "AUT", BE: "BEL", SE: "SWE", NO: "NOR", DK: "DNK", FI: "FIN", PL: "POL", PT: "PRT", KR: "KOR", AE: "ARE", IL: "ISR" };
+
+// a flat, level or suite on its own ("Level 5", "Flat 12B", "Suite 300")
+const UNIT_SEG = /^((flat|level|floor|suite|ste\.?|unit|apt\.?|apartment|room|rm\.?|office|shop|oficina|of\.|depto\.?|dpto\.?|departamento|piso|local|#)\s*(#?\s*(?:(?=[\p{L}\p{N}-]*\p{N})[\p{L}\p{N}-]+|\p{L})))$/iu;
+const UNIT_KIND: Record<string, string> = { ste: "suite", office: "suite", oficina: "suite", of: "suite", apartment: "apt", depto: "apt", dpto: "apt", departamento: "apt", rm: "room", bldg: "building", level: "floor", piso: "floor", local: "unit" };
+const NO_SEG = /^(?:no\.?|n[º°o]\.?|nr\.?|#)\s*(\d+[A-Za-z]?(?:[-/]\d+[A-Za-z]?)?)$/iu;
+// a region that names itself ("Región Metropolitana", "Province of Bulacan", "Co. Galway", "Western Cape Province")
+const REGION_SELF = /^(regi[oó]n|regione|provincia|province|prov\.|state of|estado de|estado|prefecture|co\.|county|comunidad|departamento de|oblast|canton)(?![\p{L}])|(?<![\p{L}])(region|province|prefecture|oblast)$/iu;
+const unitKindOf2 = (w: string) => { const x = w.toLowerCase().replace(/\.$/, ""); return UNIT_KIND[x] ?? x; };
+
+/** An address on one line: a US one as usAddressOf reads it, or one that ends with its country. Null when it can't be
+ *  read one way only. */
+export function addressOf(line: string): Addr | null {
+  const us = usAddressOf(line);
+  if (us) return { ...us, country: "US", countryText: line.trim().match(/,\s*(USA|U\.S\.A\.?|US|U\.S\.?|United States( of America)?)\.?$/i)?.[1] ?? "", regionName: STATES[us.state], tail: `${us.city}, ${us.state} ${us.zip}` };
+  const segs = line.split(",").map((s) => s.trim()).filter(Boolean);
+  const country = segs.length >= 3 ? countryCodeOf(segs[segs.length - 1]) : null;
+  if (!country || country === "US") return null;
+  const countryText = segs.pop()!;
+  // the street: one segment, with any flat, level or suite on its own before or after it, and any house number on its own
+  // before it ("No. 12, Jalan SS 2/24")
+  let i = 0;
+  while (i < segs.length && UNIT_SEG.test(segs[i])) i++;
+  if (i < segs.length - 2 && NO_SEG.test(segs[i])) i++;
+  if (i >= segs.length - 1) return null;
+  i++;
+  while (i < segs.length - 1 && UNIT_SEG.test(segs[i])) i++;
+  const streetSegs = segs.slice(0, i), tailSegs = segs.slice(i), rest = tailSegs.slice();
+  // the postcode: the last segment that is one, or starts or ends with one ("47300 Petaling Jaya, Selangor"), with the
+  // place written beside it
+  const P = POST[country] ?? ANY_POST;
+  let post = "", pi = -1, attached = "", m: RegExpMatchArray | null;
+  for (let k = rest.length - 1; k >= 0 && pi < 0; k--) {
+    const sg = rest[k];
+    if ((m = sg.match(new RegExp(`^(${P})$`, "i")))) { post = m[1]; pi = k; }
+    else if ((m = sg.match(new RegExp(`^(.+?)\\s+(${P})$`, "i")))) { post = m[2]; attached = m[1]; pi = k; }
+    else if ((m = sg.match(new RegExp(`^(${P})\\s+(.+)$`, "i")))) { post = m[1]; attached = m[2]; pi = k; }
+  }
+  // "Sydney NSW", "Milano MI", "São Paulo - SP": a place and its region's code
+  const split = (x: string): [string, string] | null => {
+    const t = x.match(/^(.+?)\s+[-–]?\s*(\S+)$/);
+    return t && (regionOf(country, t[2]) || (!REGIONS[country] && /^[A-Z]{2}$/.test(t[2]))) ? [t[1], t[2]] : null;
+  };
+  // what's left: the city, the region where there is one, and any suburb before the city ("Rosebank, Johannesburg")
+  let city = "", region = "", locality = "";
+  if (pi < 0) {
+    if (rest.length === 1) {
+      const t = split(rest[0]);
+      if (t && regionOf(country, t[1])) { city = t[0]; region = t[1]; }
+      else if (regionOf(country, rest[0])) return null;
+      else city = rest[0];
+    } else if (rest.length === 2) {
+      if (REGIONS[country] && !regionOf(country, rest[1])) return null;
+      city = rest[0]; region = rest[1];
+    } else if (rest.length === 3 && (REGION_SELF.test(rest[2]) || regionOf(country, rest[2]))) {
+      // with no postcode, the order is clear only where the last part names itself a region
+      locality = rest[0]; city = rest[1]; region = rest[2];
+    } else return null;
+  } else {
+    let before = rest.slice(0, pi);
+    const after = rest.slice(pi + 1);
+    if (after.length > 1) return null;
+    if (after.length) { if (REGIONS[country] && !regionOf(country, after[0])) return null; region = after[0]; }
+    const self = before.filter((x) => REGION_SELF.test(x));
+    if (self.length > 1 || (self.length && region)) return null;
+    if (self.length) { region = self[0]; before = before.filter((x) => x !== self[0]); }
+    if (attached) {
+      const t = split(attached);
+      if (regionOf(country, attached)) { if (region) return null; region = attached; }
+      else if (t && !region) { city = t[0]; region = t[1]; }
+      else city = attached;
+    }
+    if (!city) {
+      let c = before.pop();
+      if (c && !region && regionOf(country, c) && before.length) { region = c; c = before.pop(); }
+      else if (c && !region) { const t = split(c); if (t) { c = t[0]; region = t[1]; } }
+      if (!c) return null;
+      city = c;
+    }
+    if (before.length > 1) return null;
+    locality = before[0] ?? "";
+  }
+  const rk = region ? regionOf(country, region) : null;
+  const units = streetSegs.filter((s) => UNIT_SEG.test(s)), main = streetSegs.filter((s) => !UNIT_SEG.test(s));
+  const no = main.length === 2 ? main[0].match(NO_SEG) : null;
+  if ((main.length !== 1 && !no) || units.length > 1) return null;
+  const out: Addr = { street: streetSegs.join(", "), line1: main.join(", "), city, ...(locality ? { locality } : {}), state: rk ? rk[0] : region, zip: post, country, countryText, regionName: rk ? rk[1] : region, tail: tailSegs.join(", ") };
+  if (units.length) { const u = units[0].match(UNIT_SEG)!; out.unit = u[1]; out.unitKind = unitKindOf2(u[2]); out.unitId = u[3].replace(/^#\s*/, ""); out.unitFirst = streetSegs.indexOf(units[0]) < streetSegs.indexOf(main[0]); }
+  else {
+    const u = main[0].match(UNIT);
+    if (u && /\p{N}/u.test(u[1])) { out.line1 = u[1].replace(/,$/, "").trim(); out.unit = u[2]; out.unitKind = unitKindOf2(u[3]); out.unitId = u[4].replace(/^#\s*/, ""); }
+  }
+  // the house number before the street ("10 Downing Street"), on its own before it ("No. 12, Jalan SS 2/24") or after it
+  // ("Friedrichstraße 123")
+  if (no) { out.number = no[1]; out.name = main[1]; return out; }
+  const nf = out.line1.match(/^(\d+[A-Za-z]?(?:[-/]\d+[A-Za-z]?)?)\s+(\D.*)$/u), nl = out.line1.match(/^(\D.*?)\s+(\d+[A-Za-z]?(?:[-/]\d+[A-Za-z]?)?)$/u);
+  const nm = nf ? { number: nf[1], name: nf[2] } : nl ? { number: nl[2], name: nl[1] } : null;
+  if (nm) {
+    out.number = nm.number;
+    const w = nm.name.split(/\s+/);
+    if (!DIRECTION.test(w[0]) && !DIRECTION.test(w[w.length - 1])) {
+      if (nf && w.length >= 2 && new RegExp(`^${STREET_TYPE.source}\\.?$`, "iu").test(w[w.length - 1])) { out.name = w.slice(0, -1).join(" "); out.type = w[w.length - 1]; }
+      else out.name = nm.name;
+    }
+  }
+  return out;
+}
+
 type AddrBox = "none" | "whole" | "street" | "line1" | "line2" | "unit" | "number" | "name" | "type" | "city" | "state" | "zip" | "state_zip" | "city_state" | "city_state_zip" | "country";
-const A_NOT = W("e-?mail|web ?site|website|web|url|ip|internet|phone|telephone|fax|ein|ssn|birth|born|citizenship|nationality|licen[cs]e|vehicle|plate|bank|account|signature|date|(?<!(street|st|country|city|road|building)\\.? )name|(?<!(street|st)\\.? )title");
+const A_NOT = W("e-?mail|web ?site|website|web|url|ip|internet|phone|telephone|fax|ein|ssn|birth|born|citizenship|nationality|licen[cs]e|vehicle|plate|bank|account|signature|date|(?<!(street|st|country|city|road|building|house)\\.? )name|(?<!(street|st)\\.? )title|staatsangehörigkeit(en)?|nationalität|geburt\\p{L}*|care of|c\\/o|latitude|longitude|area code");
 // "State of formation", "Country of citizenship", "Place of birth": not where the address is ("Address of residence" is)
 const A_OF = /\b(state|country|city|county|place|province|jurisdiction|nation|town)\s+(of|where)\s+(the\s+)?(it\s+was\s+|it\s+is\s+|you\s+were\s+)?(birth|born|incorporat\w*|formation|formed|organi[sz]\w*|citizenship|nationality|residence|domicile|issu\w*|registration|origin|licen[cs]\w*)\b/i;
 // a box only for an address outside the US: "(Mexico only)", "Country (if outside USA)", "For a U.S. address, leave blank"
@@ -544,31 +771,55 @@ const A_NON_US = /\boutside (of )?(the )?(usa|u\.?\s?s\.?(a\.?)?|united states)(
 // "State/Foreign Country", "ZIP/Foreign postal code": the foreign alternative is not this address's box
 const FOREIGN_ALT = /\b(foreign|non-?u\.?s\.?)\s+[\p{L}\s]*(\s*\/\s*[\p{L}\s]*)*/giu;
 const A_COUNTY = W("county|counties|parish|borough|township|municipality|village|condado|comté");
+// a district, taluka or post office: a place a one-line address doesn't name; on its own, the box takes nothing
+const A_DISTRICT = W("district|taluka|tehsil|mandal|post ?office(?! ?box)|colonia|bairro|barrio|municipio|alcald[ií]a|delegaci[oó]n|neighbou?rhood");
 const A_DIRECTION = W("direction|dir|pre-?directional|post-?directional|street prefix|prefix");
 const A_ZIP = W("zip|zip ?code|zipcode|zip\\+4");
-const A_POSTAL = W("postal|postal code|postcode|post code|código postal|codigo postal|code postal|postleitzahl|cep");
+const A_POSTAL = new RegExp(`${W("postal(?! ?(address|addr))|postal code|postcode|post code|poskod|street code|código postal|codigo postal|code postal|c\\. ?postal|postleitzahl|plz|cep|eircode|pin ?code|pincode|pin(?= ?[\\/／] ?zip)").source}|〒|郵便番号`, "iu");
 const A_FOREIGN = W("foreign|non-?u\\.?s\\.?|abroad|overseas");
-const A_PROVINCE = W("province|provincia|prefecture|territory|canton|oblast");
-const A_STATE = W("state|estado");
-const A_COUNTRY = W("country|país|pais|pays");
-const A_CITY = W("city|town|ciudad|ville|stadt|locality|cidade|città|citta");
-const A_NUMBER_NAME = /number,?\s*(and\s+)?(street|name)|(street|house) (number|no\.?) and (street |name)|\bno\.?,?\s*(and\s+)?street/i;
-const A_NUMBER = /\b(street|house|civic|building|bldg|st\.?)\s*(name\s*\/\s*)?(number|num|no\.?|nbr|#)/i;
-const A_NUMBER_ALONE = /^(number|num|nbr|no\.?|n[º°o]\.?|#)$/i;
+const A_PROVINCE = W("province|provincia|prov|prefecture|territory|territoire|canton|oblast");
+const A_STATE = W("state|estado|état|etat|bundesland|uf|negeri");
+const A_COUNTRY = new RegExp(`${W("country|país|pais|pays|staat").source}|所在国|国名|國家|国家`, "iu");
+const A_CITY = W("city|town|post ?town|suburb|ciudad|ville|stadt|ort|locality|localidad|población|poblacion|commune|comuna|cidade|città|citta|bandar");
+// a suburb or municipality inside a city ("Suburb or RD", "Comuna"): it takes the address's suburb, where it names one
+const SUBURB = W("suburb|comuna|commune|locality|localidad");
+const TOWN = W("city|town|post ?town|ciudad|ville|stadt|cidade|città|citta|bandar|place");
+const A_NUMBER_NAME = /number,?\s*(and\s+)?(street|name)|(street|house) (number|no\.?) and (street |name)|\bno\.?,?\s*(and\s+)?street|\b(street|road) name and (house )?(number|no\b)/i;
+const A_NUMBER = new RegExp(`\\b(street|house|civic|building|bldg|st\\.?)\\s*(name\\s*\\/\\s*)?(number|num|no\\.?|nbr|#)|${W("hausnummer|hausnr\\.?|n[úu]mero exterior|num\\.? ext\\.?|no\\.? ext\\.?").source}`, "iu");
+const A_NUMBER_ALONE = /^(number|num|nbr|no\.?|n[º°o]\.?|#|numéro|numero|número|nummer|nr\.?)$/iu;
 const A_TYPE = /\b(street|st\.?|road)\s*(title|type|suffix|designat\w*)/i;
 const A_NAME = /\b(street|st\.?|road)\s*name|name of (the )?street/i;
 const A_LINE2 = /\b(address|addr|street)\s*(line\s*)?(2|two)\b|\baddr(ess)?2\b|\bline\s*(2|two)\b|second line|address continued/i;
 const A_LINE1 = /\b(address|addr|street)\s*(line\s*)?(1|one)\b|\baddr(ess)?1\b|\bline\s*(1|one)\b|first line/i;
-const A_UNIT = /\b(suite|ste|apt|apartment|unit|room|rm|floor)\b|\bapt\.|#/i;
-const A_STREET = W("street|address|addr|domicilio|dirección|direccion|adresse|endereço|indirizzo|anschrift");
-const UNIT_WORDS: [RegExp, string][] = [[/\b(suite|ste)\b/i, "suite"], [/\b(apt|apartment)\b/i, "apt"], [/\b(room|rm)\b/i, "room"], [/\bfloor\b/i, "floor"], [/\b(bldg|building)\b/i, "building"]];
-// a suite, an apartment, a unit and "#" are one kind of box to a clerk; a floor, a room and a building are not
-const UNIT_LIKE = new Set(["suite", "apt", "unit", "#"]);
+const A_UNIT = new RegExp(`\\b(suite|ste|apt|apartment|unit|room|rm|floor)\\b|\\bapt\\.|#|${W("flat|level|block|appartement|app\\.|bureau|étage|etage|piso|puerta|depto|departamento|interior|wohnung").source}`, "iu");
+// a seat that is a place, not an address: the Dutch zetel, the German Sitz, a "registered seat"
+const A_SEAT = new RegExp(`${W("zetel|sitz").source}|\\b(statutory|registered|corporate)\\s+seat\\b`, "iu");
+// "in home country", "of the country of incorporation": the address is the box's, the country only says where
+const A_IN_COUNTRY = /\b(in|of|within)\s+(the\s+|its\s+|their\s+|your\s+)?(home\s+|own\s+|origin\s+)?country\b/i;
+// a street's own words, not "address"
+const STREET_WORD = W("street|road|straße|strasse|rue|voie|calle|rua|logradouro|avenue|lane");
+const A_STREET = W("street|road|address|addr|domicilio|dirección|direccion|adresse|endereço|indirizzo|anschrift|straße|strasse|rue|voie|calle|rua|logradouro|alamat");
+// "Address (incl. Eircode)", "Address including postcode": the whole address in one box
+const INCL_POST = /\b(incl\.?|including|with)\s+(the\s+|your\s+)?(eircode|postcode|post code|postal code|zip|zip code|pin code)\b/i;
+const UNIT_WORDS: [RegExp, string][] = [[W("suite|ste|bureau|office|oficina|of\\.|local"), "suite"], [W("apt|apartment|appartement|app|depto|departamento|wohnung|puerta"), "apt"], [W("flat"), "flat"], [W("unit|interior"), "unit"],
+  [W("room|rm"), "room"], [W("floor|level|étage|etage|piso"), "floor"], [W("bldg|building|block"), "building"]];
+// a suite, an apartment, a flat, a unit and "#" are one kind of box to a clerk; a floor, a room and a building are not
+const UNIT_LIKE = new Set(["suite", "apt", "unit", "#", "flat"]);
+// the words of a unit box in English; a box in another language ("Appartement ou bureau") takes the number alone
+const UNIT_EN = W("suite|ste|office|apt|apartment|flat|unit|room|rm|floor|level|bldg|building|block");
+// the number of the unit, asked for by name: "Apt. Number", "Suite/Apt #", "Flat No."
+const UNIT_NO = /\b(suite|ste|apt|apartment|unit|room|rm|flat|floor)\.?\s*(number|num|no\.?|nbr|nr\.?|#)|#/i;
 
 const ownLabel = (c: FieldText) => {
   const b = bare(c.label ?? "");
-  const t = /\p{L}/u.test(b) ? b : /\p{L}/u.test(c.label ?? "") ? (c.label ?? "").replace(/[()[\]:：*]/g, " ") : [c.name, c.id].filter(Boolean).join(" ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_\-.]/g, " ");
-  return t.replace(/\s+/g, " ").trim();
+  const t = /[\p{L}〒]/u.test(b) ? b : /[\p{L}〒]/u.test(c.label ?? "") ? (c.label ?? "").replace(/[()[\]:：*]/g, " ") : [c.name, c.id].filter(Boolean).join(" ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_\-.]/g, " ");
+  return t
+    // "Place, for the UK this will be your town and county": an example for one country, not the box's part
+    .replace(/,?\s*for (the |a |an )?[^,]{1,30}?,?\s*this (will be|is|would be) (your|the) [^,]*$/iu, "")
+    // "State business address in Ireland": an instruction, not a state; "in this State": where, not which part
+    .replace(/^state\s+(?=(the|your|its|their|a|an|full|complete|business|registered|principal|trading|company|home|postal|mailing|residential|physical|office|address)\b)/i, "")
+    .replace(/\b(in|within)\s+(this|the)\s+state\b/gi, " ")
+    .replace(/\s+/g, " ").trim();
 };
 
 /** Which part of an address this box takes, from its own words (and, for "Number" or "County/Region", the boxes beside
@@ -581,10 +832,15 @@ export function addressBox(c: FieldText, page?: FieldText[]): AddrBox | null {
   const all0 = [c.label, c.hint].filter(Boolean).join(" ");
   if (A_NON_US.test(all0)) return "none";
   const t = t0.replace(FOREIGN_ALT, " ").replace(/\s+/g, " ").trim(), all = all0.replace(FOREIGN_ALT, " ");
-  if (!/\p{L}/u.test(t.replace(/\b(if|a|an|the|or|and|see|instructions?)\b/gi, ""))) return "none";
+  if (!/[\p{L}〒]/u.test(t.replace(/\b(if|a|an|the|or|and|see|instructions?)\b/gi, ""))) return "none";
   if (A_OF.test(t) || A_NOT.test(t)) return "none";
+  if (/^place$/i.test(t)) return "city";
+  if (/poblaci[oó]n\s*(\/|o|or)\s*villa/iu.test(t)) return "none";
+  if (A_STREET.test(t) && INCL_POST.test(all0)) return "whole";
   const others = () => (page ?? []).filter((x) => x !== c && !(c.selector && x.selector === c.selector)).map((x) => addressBox(x));
-  if (A_COUNTY.test(t)) {
+  // a street line that also lists an estate or a village names the street first ("Street／Estate／Lot／Village etc.")
+  const streetFirst = (re: RegExp) => { const i = t.search(STREET_WORD), j = t.search(re); return i >= 0 && (j < 0 || i < j); };
+  if (A_COUNTY.test(t) && !(A_CITY.test(t) && /village|municipal|township|borough/i.test(t)) && !streetFirst(A_COUNTY)) {
     // "County/Region" on a form with a country box and no state box (Companies House's): a US address's region is its
     // state; on any other form a county box takes nothing
     if (!/\bregion\b/i.test(t) || !page) return "none";
@@ -592,9 +848,12 @@ export function addressBox(c: FieldText, page?: FieldText[]): AddrBox | null {
     return k.includes("country") && !k.some((x) => x === "state" || x === "state_zip" || x === "city_state" || x === "city_state_zip") ? "state" : "none";
   }
   if (A_DIRECTION.test(t)) return "none";
-  const city = A_CITY.test(t), state = A_STATE.test(t), zip = A_ZIP.test(t) || A_POSTAL.test(t);
+  const city = A_CITY.test(t), state = A_STATE.test(t) || A_PROVINCE.test(t), zip = A_ZIP.test(t) || A_POSTAL.test(t);
+  // "District", "Taluka/Block", "Post Office": a place a one-line address doesn't name ("District／City／Province／State／
+  // Postal Code etc." lists it beside the parts it does name)
+  if (A_DISTRICT.test(t) && !city && !state && !zip) return "none";
   // one box for all of it: "Street Address, City, State and Zip code", "Business Address (Street, City, State, Zip Code)"
-  if ((A_STREET.test(t) || A_NUMBER_NAME.test(t)) && A_CITY.test(all) && (A_STATE.test(all) || A_ZIP.test(all))) return "whole";
+  if ((A_STREET.test(t) || A_NUMBER_NAME.test(t)) && A_CITY.test(all) && (A_STATE.test(all) || A_ZIP.test(all) || A_POSTAL.test(all))) return "whole";
   if (city && state && zip) return "city_state_zip";
   if (state && zip) return "state_zip";
   if (city && state) return "city_state";
@@ -602,14 +861,16 @@ export function addressBox(c: FieldText, page?: FieldText[]): AddrBox | null {
   if (A_ZIP.test(t)) return "zip";
   if (A_FOREIGN.test(t)) return "none";
   if (A_POSTAL.test(t)) return "zip";
-  if (A_PROVINCE.test(t) && !state) return "none";
+  // a province or territory takes a region (renderings decide whose: a US address has states)
   if (state) return "state";
-  if (A_COUNTRY.test(t)) return "country";
-  if (city) return "city";
+  // "Address of registered office in home country": an address box, not the country's
+  if (A_COUNTRY.test(t) && !(A_STREET.test(t) && A_IN_COUNTRY.test(t))) return "country";
+  if (city || A_SEAT.test(t)) return "city";
   if (A_NUMBER_NAME.test(t)) return "street";
-  if (A_NUMBER.test(t)) return "number";
-  // "NUMBER" beside "STREET NAME"
-  if (A_NUMBER_ALONE.test(t)) return page && others().includes("name") ? "number" : null;
+  // "Building No./Flat No.": the flat's number, where the box names one
+  if (A_NUMBER.test(t)) return UNIT_WORDS.some(([re, k]) => UNIT_LIKE.has(k) && re.test(t)) ? "unit" : "number";
+  // "NUMBER" beside "STREET NAME", "Numéro" beside "Rue"
+  if (A_NUMBER_ALONE.test(t)) return page && others().some((k) => k === "name" || k === "street") ? "number" : null;
   if (A_TYPE.test(t)) return "type";
   if (A_NAME.test(t)) return "name";
   if (A_LINE2.test(t)) return "line2";
@@ -629,74 +890,195 @@ function stateForm(c: FieldText): "code" | "name" | null {
 }
 
 const STATE_SIDE: AddrBox[] = ["state", "state_zip", "city_state", "city_state_zip"];
+// outside the US, the street goes in its own box only where the town has one too ("Address" beside "Postcode" alone
+// takes more than the street)
+const TOWN_SIDE: AddrBox[] = ["city", "city_state", "city_state_zip"];
+
+// Words one country's forms use for its postcode or its places: a block of address boxes that uses them is for an
+// address in that country. A postcode word counts where it is named first ("ZIP/Foreign postal code", "Zip / Postal
+// Code"); a box that names a general one first ("Postal code/ZIP code", "C. Postal (ZIP)") or two countries' ("PIN/
+// ZIPCODE") takes any country's, and so does its block when it has a country box.
+const NATIONAL_POST: [RegExp, string[]][] = [
+  [W("zip|zip ?code|zipcode|zip\\+4"), ["US"]], [W("eircode"), ["IE"]], [W("pin ?code|pincode|pin(?= ?[\\/／] ?zip)"), ["IN"]], [W("cep"), ["BR"]],
+  [/〒|郵便番号/u, ["JP"]], [W("postleitzahl|plz"), ["DE", "AT", "CH", "LI"]], [W("poskod"), ["MY"]], [W("street code"), ["ZA"]],
+];
+const GENERAL_POST = W("postal|postal code|postcode|post code|código postal|codigo postal|code postal|c\\. ?postal");
+const NATIONAL_PLACE: [RegExp, string[]][] = [
+  [W("suburb"), ["AU", "NZ", "ZA"]], [W("union territory|taluka|tehsil"), ["IN"]], [W("commune"), ["FR", "BE", "CH", "LU"]],
+  [/都道府県|市区町村|\bprefecture\b/iu, ["JP"]], [W("bundesland"), ["DE", "AT"]], [W("colonia|alcald[ií]a"), ["MX"]], [W("bairro"), ["BR"]],
+  [W("comuna"), ["CL"]], [W("negeri|bandar|alamat"), ["MY"]],
+];
+
+// The country a site's address is for, from its own domain: a country's domain (revenue.ie, ird.govt.nz, sii.cl,
+// gov.uk), or a US government one (.gov, .mil). A domain people use for its letters (.io, .ai, .co) counts only under
+// a government's own name (gov.co).
+const VANITY = new Set(["ai", "cc", "co", "fm", "gg", "io", "la", "ly", "me", "ms", "nu", "sh", "so", "tk", "to", "tv", "vc", "ws", "eu"]);
+const GOV = new Set(["gov", "gob", "govt", "go", "gouv", "gv", "gub", "gc", "admin", "government"]);
+export function siteCountry(site?: string): string | null {
+  if (!site) return null;
+  let host = site.trim().toLowerCase();
+  try { host = new URL(/^[a-z]+:/.test(host) ? host : `https://${host}`).hostname; } catch { return null; }
+  const labels = host.replace(/\.$/, "").split(".");
+  const tld = labels[labels.length - 1];
+  if (tld === "gov" || tld === "mil") return "US";
+  if (tld.length !== 2) return null;
+  if (VANITY.has(tld) && !labels.slice(0, -1).some((l) => GOV.has(l))) return null;
+  const code = tld === "uk" ? "GB" : tld.toUpperCase();
+  return countryName(code) !== code ? code : null;
+}
+
+/** The countries whose addresses this block of boxes takes, from its own words, or else from the site's domain; null
+ *  for any. */
+function blockScope(page: FieldText[], site?: string): Set<string> | null {
+  let general = false, country = false, abroad = false;
+  const found: Set<string>[] = [];
+  for (const x of page) {
+    const k = addressBox(x, page);
+    if (!k) continue;
+    const t = ownLabel(x).replace(FOREIGN_ALT, " ");
+    const all = [x.label, x.hint].filter(Boolean).join(" ");
+    if (A_NON_US.test(all) || A_FOREIGN.test(all) || A_IN_COUNTRY.test(t)) abroad = true;
+    // "address in Ireland", "in the United Kingdom": that country's
+    for (const m of t.matchAll(/\b(?:in|within)\s+(?:the\s+)?(\p{Lu}[\p{L}'’.-]*(?:\s+(?:of\s+|and\s+)?\p{Lu}[\p{L}'’.-]*){0,3})/gu)) {
+      const code = countryCodeOf(m[1].replace(/[.*]+$/, ""));
+      if (code) found.push(new Set([code]));
+    }
+    if (k === "none") {
+      // a box for a place the address doesn't name still says whose country it is ("Colonia:"), unless it is a box for
+      // another country's ("COLONIA (Mexico only)", "Foreign province")
+      if (!A_NON_US.test(all) && !A_FOREIGN.test(all) && !A_NOT.test(t) && !A_OF.test(t)) for (const [re, cs] of NATIONAL_PLACE) if (re.test(t)) found.push(new Set(cs));
+      continue;
+    }
+    if (k === "country") country = true;
+    // the postcode system it names first, and how many it names
+    const hits = NATIONAL_POST.map(([re, cs]) => ({ i: t.search(re), cs })).filter((h) => h.i >= 0).sort((a, b) => a.i - b.i);
+    const g = t.search(GENERAL_POST);
+    if (hits.length > 1 || (g >= 0 && (!hits.length || g < hits[0].i))) general = true;
+    else if (hits.length) found.push(new Set(hits[0].cs));
+    for (const [re, cs] of NATIONAL_PLACE) if (re.test(t)) found.push(new Set(cs));
+    // "State/Territory" is Australia's, "Province or territory" Canada's, where the box names no other kind
+    if (/\bstate\s*(\/|or)\s*territory\b/i.test(t) && !A_PROVINCE.test(t.replace(/territory/i, ""))) found.push(new Set(["AU"]));
+    if (/\bprovince\s*(\/|or)\s*territory\b/i.test(t) && !A_STATE.test(t)) found.push(new Set(["CA"]));
+  }
+  if (country && general) return null;
+  const words = found.length ? found.reduce((a, b) => new Set([...a].filter((x) => b.has(x)))) : null;
+  const scope = !words ? null : words.size ? words : new Set(found.flatMap((x) => [...x]));
+  // a block with no country box and no word for an address abroad is for the site's own country
+  const home = country || abroad ? null : siteCountry(site);
+  if (!home) return scope;
+  return !scope || scope.has(home) ? new Set([home]) : scope;
+}
+
+// the language a country box is written in, for the country's name ("Pays": Royaume-Uni)
+const COUNTRY_LANGS: [RegExp, string[]][] = [[W("country|nation|region"), ["en"]], [W("pays"), ["fr"]], [W("país|pais"), ["es", "pt"]], [W("staat"), ["de"]], [/所在国|国名/u, ["ja"]], [/國家|国家/u, ["zh"]]];
 
 /** The ways this address's part may be typed into a box that asks for it, each with the part it covers. */
-function addressRenderings(a: UsAddress, box: AddrBox, c: FieldText, page: FieldText[]): { value: string; part: AddrPart }[] {
+function addressRenderings(a: Addr, box: AddrBox, c: FieldText, page: FieldText[], site?: string): { value: string; part: AddrPart }[] {
   const kinds = page.filter((x) => x !== c && !(c.selector && x.selector === c.selector)).map((x) => addressBox(x, page));
   const beside = (...k: AddrBox[]) => kinds.some((x) => !!x && k.includes(x));
   const out: { value: string; part: AddrPart }[] = [];
-  const add = (value: string, part: AddrPart) => { if (!out.some((o) => o.value === value)) out.push({ value, part }); };
+  const add = (value: string, part: AddrPart) => { if (value && !out.some((o) => o.value === value)) out.push({ value, part }); };
   const all = [c.label, c.hint].filter(Boolean).join(" ");
+  const us = a.country === "US";
   // "The Registered Office ... in the State of Delaware is located at": only an address in that state
   const printed = Object.entries(STATES).filter(([, n]) => new RegExp(`\\b(state|commonwealth) of ${n}\\b`, "i").test(all)).map(([k]) => k);
-  if (printed.length && !printed.includes(a.state) && box !== "country") return out;
-  const name = STATES[a.state];
-  const zips = a.zip.length > 5 ? [a.zip, a.zip.slice(0, 5)] : [a.zip];
-  const streets = a.unit ? [a.street, `${a.line1}, ${a.unit}`, `${a.line1} ${a.unit}`] : [a.street];
-  // the street's own boxes: only on a page that also asks for the state, so that a lone "Address" box gets the whole
-  // approved line, never just its street, and a form that prints its own state ("in the City of ___, Delaware") or
-  // has no box for one gets no street from another state's address
+  if (printed.length && !(us && printed.includes(a.state)) && box !== "country") return out;
+  // a block of boxes for another country's address
+  const scope = blockScope(page.includes(c) ? page : [c, ...page], site);
+  if (scope && !scope.has(a.country)) return out;
+  // the address without its country, only in a block for that country's addresses that doesn't ask for the country
+  const home = !!scope && scope.size === 1 && !A_COUNTRY.test(all) && !kinds.includes("country");
+  const t = ownLabel(c);
+  // one box that asks for an address ("Address", "Principal place of business address"): outside the US, the whole
+  // address without its country where the block is that country's (an exactly approved line goes anywhere)
+  if (!us && (box === "street" || box === "line1") && !kinds.some(Boolean) && !STREET_WORD.test(t) && !A_LINE1.test(t) && !A_NUMBER_NAME.test(t)) {
+    if (home) for (const tl of [a.tail]) add(`${a.street}, ${tl}`, "addr_whole");
+    return out;
+  }
+  const name = a.regionName;
+  const zips = us && a.zip.length > 5 ? [a.zip, a.zip.slice(0, 5)] : [a.zip];
+  const streets = !a.unit ? [a.street] : a.unitFirst ? [a.street, `${a.unit} ${a.line1}`] : [a.street, `${a.line1}, ${a.unit}`, `${a.line1} ${a.unit}`];
+  // the street's own boxes: only on a page that also asks for the state (outside the US, the city, region or
+  // postcode), so that a lone "Address" box gets the whole approved line, never just its street, and a form that
+  // prints its own state ("in the City of ___, Delaware") or has no box for one gets no street from another state's
   const streetSide = ["street", "line1", "line2", "unit", "number", "name", "type"].includes(box);
-  if (streetSide && !beside(...STATE_SIDE)) return out;
+  // a US address in a block for any country's (a country box and a town box, no state box): its street too
+  if (streetSide && !beside(...(us ? STATE_SIDE : TOWN_SIDE)) && !(us && beside("country") && beside(...TOWN_SIDE))) return out;
   const streetName = () => {
     if (!a.name) return;
     if (a.type && beside("type")) add(a.name, "addr_name");
     else add(a.type ? `${a.name} ${a.type}` : a.name, "addr_name_type");
   };
+  // the region as the box asks: its code or name; a US address only where the box asks for a state
+  const regionOk = !!a.state && (!us || A_STATE.test(t) || /\bregion\b/i.test(t));
+  const regions = () => {
+    const form = c.tag === "select" ? null : stateForm(c);
+    return [...(form !== "name" ? [a.state] : []), ...(form !== "code" && name !== a.state ? [name] : [])];
+  };
+  // the city, region and postcode together: as the address writes them, or with the region written the other way
+  const tails = () => {
+    if (us) return zips.flatMap((z) => [a.state, name].flatMap((st) => [`${a.city}, ${st} ${z}`, `${a.city} ${st} ${z}`, `${a.city}, ${st}, ${z}`]));
+    const other = a.state && name && a.state !== name ? [a.tail.replace(new RegExp(`(?<![\\p{L}])(${[a.state, name].map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![\\p{L}])`, "u"), (m) => (m === a.state ? name : a.state))] : [];
+    return [a.tail, ...other];
+  };
   switch (box) {
     case "whole":
-      for (const st of streets) for (const z of zips) { add(`${st}, ${a.city}, ${a.state} ${z}`, "addr_whole"); add(`${st}, ${a.city}, ${name} ${z}`, "addr_whole"); }
+      if (us) { for (const st of streets) for (const z of zips) for (const r of [a.state, name]) add(`${st}, ${a.city}, ${r} ${z}`, "addr_whole"); }
+      else for (const st of streets) for (const tl of tails()) { if (home) add(`${st}, ${tl}`, "addr_whole"); add(`${st}, ${tl}, ${a.countryText}`, "addr_whole"); }
       break;
     case "street": case "line1":
-      // "Street" beside "Building name/number": the street without its number
-      if (beside("number")) { streetName(); break; }
+      // "Street" beside "Building name/number": the street without its number, and only where the flat or level has a
+      // box of its own (else which box takes "Level 3" is the form's to say)
+      if (beside("number")) { if (!a.unit || beside("line2", "unit")) streetName(); break; }
       if (a.unit && beside("line2", "unit")) add(a.line1, "addr_line1");
       else for (const st of streets) add(st, "addr_street");
       break;
     case "line2": if (a.unit) add(a.unit, "addr_unit"); break;
     case "unit": {
       if (!a.unit) break;
-      add(a.unit, "addr_unit");
-      // its number alone ("4B") where the box names that kind ("Apt. Number"), one like it ("Suite No." for an
-      // apartment), or no kind at all ("Unit #")
-      const named = UNIT_WORDS.filter(([re]) => re.test(ownLabel(c))).map(([, k]) => k);
+      // a box that names its kind takes a unit of that kind, or one like it (a flat in "Suite/Apt #"; not a level in
+      // "Floor No."): the unit as written where the box is in English, its number alone where the box asks for the
+      // number ("Apt. Number", "Unit #") or is in another language ("Appartement ou bureau")
+      const named = UNIT_WORDS.filter(([re]) => re.test(t)).map(([, k]) => k);
       const kind = a.unitKind!;
-      if (!named.length || named.includes(kind) || (UNIT_LIKE.has(kind) && named.every((k) => UNIT_LIKE.has(k)))) add(a.unitId!, "addr_unit");
+      if (named.length && !named.includes(kind) && !(UNIT_LIKE.has(kind) && named.some((k) => UNIT_LIKE.has(k)))) break;
+      const english = !named.length || UNIT_EN.test(t);
+      if (english) add(a.unit, "addr_unit");
+      if (!named.length || UNIT_NO.test(t) || !english) add(a.unitId!, "addr_unit");
       break;
     }
     case "number": if (a.number && a.name) add(a.number, "addr_number"); break;
     case "name": streetName(); break;
     case "type": if (a.type) { add(a.type, "addr_type"); add(a.type.replace(/\.$/, ""), "addr_type"); } break;
-    case "city": add(a.city, "addr_city"); break;
+    case "city":
+      // "Suburb or RD", "Comuna": the suburb where the address names one; "Suburb/City": either; "Town or city": the city
+      if (a.locality && SUBURB.test(t)) add(a.locality, "addr_locality");
+      if (!a.locality || !SUBURB.test(t) || TOWN.test(t)) add(a.city, "addr_city");
+      break;
     case "state": {
-      const form = c.tag === "select" ? null : stateForm(c);
-      if (form !== "name") add(a.state, "addr_state");
-      if (form !== "code") add(name, "addr_state");
-      if (c.tag === "select") for (const v of [`${a.state} - ${name}`, `${a.state}-${name}`, `${a.state} – ${name}`, `${name} (${a.state})`, `${name} - ${a.state}`]) add(v, "addr_state");
+      if (!regionOk) break;
+      for (const r of regions()) add(r, "addr_state");
+      if (c.tag === "select" && name !== a.state) for (const v of [`${a.state} - ${name}`, `${a.state}-${name}`, `${a.state} – ${name}`, `${name} (${a.state})`, `${name} - ${a.state}`]) add(v, "addr_state");
       break;
     }
     case "zip": for (const z of zips) add(z, "addr_zip"); break;
-    case "state_zip": for (const z of zips) { add(`${a.state} ${z}`, "addr_state_zip"); add(`${name} ${z}`, "addr_state_zip"); } break;
-    case "city_state": for (const st of [a.state, name]) { add(`${a.city}, ${st}`, "addr_city_state"); add(`${a.city} ${st}`, "addr_city_state"); } break;
-    case "city_state_zip":
-      for (const z of zips) for (const st of [a.state, name]) { add(`${a.city}, ${st} ${z}`, "addr_city_state_zip"); add(`${a.city} ${st} ${z}`, "addr_city_state_zip"); add(`${a.city}, ${st}, ${z}`, "addr_city_state_zip"); }
-      break;
+    case "state_zip": if (regionOk && a.zip) for (const z of zips) for (const st of [a.state, name]) add(`${st} ${z}`, "addr_state_zip"); break;
+    case "city_state": if (regionOk) for (const st of [a.state, name]) { add(`${a.city}, ${st}`, "addr_city_state"); add(`${a.city} ${st}`, "addr_city_state"); } break;
+    case "city_state_zip": if (us ? regionOk : true) for (const tl of tails()) add(tl, "addr_city_state_zip"); break;
     case "country": {
       // Puerto Rico has its own line on most country lists; the owner picks
-      if (a.state === "PR") break;
-      const code = /\b(iso|code|abbreviation)\b/i.test(all);
-      if (code) add(/\b(3|three)[- ]?(letter|character|char)|alpha-?3\b/i.test(all) ? "USA" : "US", "addr_country");
-      else for (const v of [...US_NAMES, ...(c.tag === "select" ? ["US", "U.S."] : [])]) add(v, "addr_country");
+      if (us && a.state === "PR") break;
+      // "Country ISO code", "Cód. País", "Código del país", "Code pays"
+      const code = /(^|[^\p{L}])(iso|code|c[oó]d|c[oó]digo|abbreviation|kürzel|länderkennzeichen)(?![\p{L}])/iu.test(all);
+      const three = /\b(3|three)[- ]?(letter|character|char)|alpha-?3\b/i.test(all);
+      if (code) { add(three ? ALPHA3[a.country] ?? "" : a.country, "addr_country"); break; }
+      const langs = COUNTRY_LANGS.filter(([re]) => re.test(t)).flatMap(([, l]) => l);
+      const select = c.tag === "select";
+      for (const l of select ? NAME_LANGS : langs.length ? langs : ["en"]) {
+        if (l === "en") for (const v of us ? US_NAMES : [countryName(a.country, "en"), ...(countryCodeOf(a.countryText) === a.country ? [a.countryText] : [])]) add(v, "addr_country");
+        else add(countryName(a.country, l), "addr_country");
+      }
+      if (select) { add(a.country, "addr_country"); if (us) add("U.S.", "addr_country"); }
       break;
     }
   }
@@ -709,11 +1091,11 @@ const same = (a: string, b: string) => a.trim().toLowerCase().replace(/\.$/, "")
 
 /** The approved value this one is a rendering of, for this field, or null. A field must ask for the part or the format;
  *  then the value must be exactly one of the ways that approved date or number is written there. */
-export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldText[] = [c]): Derived | null {
+export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldText[] = [c], site?: string): Derived | null {
   const v = value.trim();
   if (!v || !c) return null;
   for (const f of p.fields ?? []) {
-    const r = renderingsFor(f, c, page);
+    const r = renderingsFor(f, c, page, site);
     const i = r ? r.values.findIndex((x) => same(x, v)) : -1;
     if (r && i >= 0) { const part = r.parts?.[i] ?? r.part; return { label: `${f.label.en} (${PART_NAME[part]})`, field: f.label.en, part }; }
   }
@@ -722,14 +1104,14 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
 
 /** What a recorded step types now (run.ts replay): the same part of the same approved value, written for the field as
  *  it is on this run's page. Null when the page no longer asks for that part, or asks for it differently. */
-export function deriveValue(approved: string, part: Part, c: FieldText, page: FieldText[] = [c]): string | null {
-  const r = renderingsFor({ label: { en: "" }, value: approved }, c, page);
+export function deriveValue(approved: string, part: Part, c: FieldText, page: FieldText[] = [c], site?: string): string | null {
+  const r = renderingsFor({ label: { en: "" }, value: approved }, c, page, site);
   return r?.values.find((_, i) => (r.parts?.[i] ?? r.part) === part) ?? null;
 }
 
 /** For a dropdown, the option to pick: the one option that is a rendering of the recorded part. */
-export function derivedOption(approved: string, part: Part, c: FieldText, page: FieldText[] = [c]): string | null {
-  const r = renderingsFor({ label: { en: "" }, value: approved }, c, page);
+export function derivedOption(approved: string, part: Part, c: FieldText, page: FieldText[] = [c], site?: string): string | null {
+  const r = renderingsFor({ label: { en: "" }, value: approved }, c, page, site);
   const values = r?.values.filter((_, i) => (r.parts?.[i] ?? r.part) === part) ?? [];
   if (!values.length) return null;
   const hits = (c.options ?? []).filter((o) => values.some((x) => same(x, o)));
@@ -738,11 +1120,11 @@ export function derivedOption(approved: string, part: Part, c: FieldText, page: 
 
 const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day: "day", month: "month", year: "year", tel: "as the form writes numbers", tel_cc: "country code", tel_area: "area code", tel_local: "number without the area code", tel_prefix: "first three digits", tel_line: "last four digits",
   name_given: "first name", name_given_middle: "first and middle names", name_middle: "middle name", name_initial: "middle initial", name_family: "last name", name_family_suffix: "last name and suffix", name_family2: "second surname", name_suffix: "suffix", name_last_first: "last name first",
-  addr_whole: "whole address", addr_street: "street", addr_line1: "street without the suite", addr_unit: "suite or apartment", addr_number: "street number", addr_name: "street name", addr_name_type: "street name", addr_type: "street type", addr_city: "city", addr_state: "state", addr_zip: "ZIP code", addr_state_zip: "state and ZIP code", addr_city_state: "city and state", addr_city_state_zip: "city, state and ZIP code", addr_country: "country" };
+  addr_whole: "whole address", addr_street: "street", addr_line1: "street without the suite", addr_unit: "suite or apartment", addr_number: "street number", addr_name: "street name", addr_name_type: "street name", addr_type: "street type", addr_locality: "suburb", addr_city: "city", addr_state: "state", addr_zip: "ZIP code", addr_state_zip: "state and ZIP code", addr_city_state: "city and state", addr_city_state_zip: "city, state and ZIP code", addr_country: "country" };
 
 /** The ways an approved value may be written into this field, with the part each one covers (`parts`, where they differ
  *  from `part`: a given-names box may take "Robert" or "Robert J."). */
-function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText, page: FieldText[]): { part: Part; values: string[]; parts?: Part[] } | null {
+function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText, page: FieldText[], site?: string): { part: Part; values: string[]; parts?: Part[] } | null {
   const t = dateOf(f.value);
   if (t) {
     const dp = c.tag === "select" ? datePart({ ...c, type: "text" }) : datePart(c);
@@ -755,7 +1137,7 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
   if (n) {
     const tp = telPart(c, page);
     if (!tp) return null;
-    const values = telRenderings(n, tp, c, page);
+    const values = telRenderings(n, tp, c, page, site);
     // a country-code dropdown: only an option that names this code alone, and only when one option does ("+1" may be
     // both Canada's and the United States', and then it's the owner's to pick)
     if (c.tag === "select" && tp === "tel_cc") {
@@ -773,11 +1155,11 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
     return { part: np, values: r.map((x) => x.value), parts: r.map((x) => x.part) };
   }
   // a part of an address only from a field the customer approved as an address
-  const ad = f.label.en === "" || /address/i.test(f.label.en) ? usAddressOf(f.value) : null;
+  const ad = f.label.en === "" || /address|office|premises|domicile|residence/i.test(f.label.en) ? addressOf(f.value) : null;
   if (ad) {
     const box = addressBox(c, page);
     if (!box || box === "none") return null;
-    const r = addressRenderings(ad, box, c, page);
+    const r = addressRenderings(ad, box, c, page, site);
     return r.length ? { part: r[0].part, values: r.map((x) => x.value), parts: r.map((x) => x.part) } : null;
   }
   return null;
@@ -795,12 +1177,15 @@ export function shownOnPage(value: string, pageText: string, typed: string[] = [
   if (t) return dateRenderings(t, "free").some(whole);
   const nm = nameOf(value);
   if (nm) return [`${nm.family}, ${[nm.given, nm.middle, nm.suffix].filter(Boolean).join(" ")}`, `${nm.family} ${[nm.given, nm.middle].filter(Boolean).join(" ")}`].some(whole);
-  const ad = usAddressOf(value);
+  const ad = addressOf(value);
   if (ad) {
-    // its street (or the street and then the suite), city, state and ZIP in that order, as a review page lays them out
+    // its street (or the street and then the suite), city, state and ZIP in that order, as a review page lays them out;
+    // outside the US, the street and then the city, region and postcode as the address writes them
     const sep = "[\\s,]+";
-    const street = ad.unit ? `(?:${esc(ad.street)}|${esc(ad.line1)}${sep}${esc(ad.unit)})` : esc(ad.street);
-    return new RegExp(`(?<![\\p{N}a-z])${street}${sep}${esc(ad.city)}${sep}(?:${esc(ad.state)}|${esc(STATES[ad.state])})${sep}${esc(ad.zip)}(?![\\p{N}a-z])`, "u").test(text);
+    const street = ad.unit ? `(?:${esc(ad.street)}|${esc(ad.line1)}${sep}${esc(ad.unit)}|${esc(ad.unit)}${sep}${esc(ad.line1)})` : esc(ad.street);
+    const tail = ad.country === "US" ? `${esc(ad.city)}${sep}(?:${esc(ad.state)}|${esc(STATES[ad.state])})${sep}${esc(ad.zip)}`
+      : ad.tail.split(/[\s,]+/).filter(Boolean).map(esc).join(sep);
+    return new RegExp(`(?<![\\p{N}\\p{L}])${street}${sep}${tail}(?![\\p{N}\\p{L}])`, "u").test(text);
   }
   const n = telOf(value);
   if (!n) return false;
@@ -823,14 +1208,15 @@ export function partsCover(parts: Iterable<string>, value = ""): boolean {
     return given && family;
   }
   // an address: its street (whole, or line 1 and the suite, or number and name), its city, state and ZIP
-  const ad = usAddressOf(value);
+  const ad = addressOf(value);
   if (ad && [...s].some((x) => x.startsWith("addr_"))) {
     if (s.has("addr_whole")) return true;
     const name = s.has("addr_name_type") || (s.has("addr_name") && s.has("addr_type"));
     const street = s.has("addr_street") || ((s.has("addr_line1") || (s.has("addr_number") && name)) && (!ad.unit || s.has("addr_unit")));
     const city = s.has("addr_city") || s.has("addr_city_state") || s.has("addr_city_state_zip");
-    const state = s.has("addr_state") || s.has("addr_state_zip") || s.has("addr_city_state") || s.has("addr_city_state_zip");
-    const zip = s.has("addr_zip") || s.has("addr_state_zip") || s.has("addr_city_state_zip");
+    // the region and postcode, where the address has them (a London address has no region)
+    const state = !ad.state || s.has("addr_state") || s.has("addr_state_zip") || s.has("addr_city_state") || s.has("addr_city_state_zip");
+    const zip = !ad.zip || s.has("addr_zip") || s.has("addr_state_zip") || s.has("addr_city_state_zip");
     return street && city && state && zip;
   }
   return s.has("tel_area") && (s.has("tel_local") || (s.has("tel_prefix") && s.has("tel_line")));

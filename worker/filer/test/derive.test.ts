@@ -3,7 +3,7 @@
 // and the review check finds it on the page. The held-out set of real agency fields is test/heldout.test.ts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addressBox, dateOf, datePart, dateFormat, deriveValue, derivedOption, nameOf, namePart, partsCover, personField, shownOnPage, telOf, telPart, usAddressOf, type FieldText } from "../src/derive.ts";
+import { addressBox, addressOf, countryCodeOf, siteCountry, dateOf, datePart, dateFormat, deriveValue, derivedOption, nameOf, namePart, partsCover, personField, shownOnPage, telOf, telPart, usAddressOf, type FieldText } from "../src/derive.ts";
 import { fieldFor, optionFor, reviewMismatch, type Control } from "../src/guards.ts";
 import type { Payload } from "../src/types.ts";
 
@@ -95,6 +95,65 @@ test("phone numbers: in parts on a phone line, without the country code only whe
   // an EIN or a date is never read as a phone number to split
   assert.equal(telOf("1990-03-27"), null);
   assert.equal(fieldFor("123", P, box("Area code")), null);
+});
+
+test("on a form of the number's own country, the number goes in as it is dialled there, with its home 0 where there is one", () => {
+  const H: Payload = { fields: [["Mobile in India", "+91 98765 43210"], ["Mobile in Taiwan", "+886 912 345 678"], ["Office phone in Ireland", "+353 1 234 5678"], ["Mobile in Spain", "+34 612 345 678"], ["Business phone", "+1 (415) 555-0134"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  const ok = (v: string, label: string, site?: string, hint?: string) => !!fieldFor(v, H, box(label, hint ? { hint } : {}), undefined, site);
+  // India's GST portal: a mobile is ten digits at home
+  assert.ok(ok("9876543210", "Mobile Number", "https://reg.gst.gov.in/registration/"));
+  assert.ok(ok("+919876543210", "Mobile Number", "https://reg.gst.gov.in/registration/"));
+  // Taiwan and Ireland dial a 0 at home that the code drops; without it the number is cut short
+  assert.ok(ok("0912345678", "Mobile Number", "https://www.immigration.gov.tw/form"));
+  assert.equal(ok("912345678", "Mobile Number", "https://www.immigration.gov.tw/form"), false);
+  assert.ok(ok("01 234 5678", "Phone No.", "https://www.revenue.ie/tr1.pdf", "(Incl. Local Area Code)"));
+  assert.equal(ok("12345678", "Phone No.", "https://www.revenue.ie/tr1.pdf", "(Incl. Local Area Code)"), false);
+  // Spain has no home 0
+  assert.ok(ok("612345678", "Teléfono móvil", "https://sede.agenciatributaria.gob.es/form"));
+  assert.equal(ok("0612345678", "Teléfono móvil", "https://sede.agenciatributaria.gob.es/form"), false);
+  // another country's form, no site, or a box that asks for the code: the number with its code only
+  assert.equal(ok("9876543210", "Mobile Number", "https://www.immigration.gov.tw/form"), false);
+  assert.equal(ok("9876543210", "Mobile Number"), false);
+  assert.equal(ok("9876543210", "Mobile Number (with country code)", "https://reg.gst.gov.in/registration/"), false);
+  assert.equal(ok("0912345678", "Phone in international format", "https://www.immigration.gov.tw/form"), false);
+  // a US number on a US form
+  assert.ok(ok("(415) 555-0134", "Phone", "https://www.irs.gov/ss4"));
+});
+
+test("a phone box's own words say whose number it takes: a printed code, a country, a number abroad, an example", () => {
+  const H: Payload = { fields: [["Mobile in India", "+91 98765 43210"], ["Mobile in China", "+86 138 0013 8000"], ["Office phone in Japan", "+81 3 1234 5678"], ["Office phone in South Africa", "+27 21 123 4567"], ["Mobile in the Philippines", "+63 917 123 4567"], ["Office phone in the Netherlands", "+31 20 123 4567"], ["Office phone in the UK", "+44 20 7946 0958"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  const ok = (v: string, c: Control, site?: string, pg?: Control[]) => !!fieldFor(v, H, c, pg, site);
+  const gst = "https://cbic-gst.gov.in/forms.pdf", jp = "https://www.soumu.go.jp/form.pdf", za = "https://www.labour.gov.za/ui8.pdf";
+  // "(+91)" printed: an Indian number, without its code; a Chinese mobile is not one
+  assert.ok(ok("9876543210", box("Mobile Number of the Authorised Signatory", { hint: "(+91)" }), gst));
+  assert.equal(ok("+8613800138000", box("Mobile Number of the Authorised Signatory", { hint: "(+91)" }), gst), false);
+  // a box for the number in the country of origin takes no Indian number, and the others with their codes
+  const origin = box("Telephone Number", { hint: "Address of Non-Resident Taxable Person in the Country of Origin" });
+  assert.equal(ok("9876543210", origin, gst), false);
+  assert.equal(ok("+919876543210", origin, gst), false);
+  assert.ok(ok("+442079460958", origin, gst));
+  assert.equal(ok("02079460958", origin, gst), false);
+  // a box that names its country takes that country's numbers only
+  assert.ok(ok("0312345678", box("Phone number (in Japan)"), "https://www.example.com/visa"));
+  assert.equal(ok("+8613800138000", box("Phone number (in Japan)"), jp), false);
+  // an example written as dialled at home: the number that way only
+  const ex = box("電話番号", { hint: "03－○○○○-○○○○ （携帯 090－○○○○-○○○○）" });
+  assert.ok(ok("0312345678", ex, jp));
+  assert.equal(ok("+81312345678", ex, jp), false);
+  // "Code: .... Phone number: ....": the area code as dialled at home, then the rest; another country's parts don't fit
+  const line = [box("Code:"), box("Phone number:"), box("Fax number:")];
+  assert.ok(ok("021", line[0], za, line) && ok("1234567", line[1], za, line));
+  assert.equal(ok("20", line[0], za, line), false, "the UK's area code on a South African line");
+  // "country code + area code + number": the number with its code, with or without the +, never as dialled at home
+  const pmrf = box("Mobile Number (Required)", { hint: "(COUNTRY CODE + AREA CODE + TELEPHONE NUMBER)" });
+  assert.ok(ok("+639171234567", pmrf, "https://www.philhealth.gov.ph/pmrf.pdf") && ok("639171234567", pmrf, "https://www.philhealth.gov.ph/pmrf.pdf"));
+  assert.equal(ok("09171234567", pmrf, "https://www.philhealth.gov.ph/pmrf.pdf"), false);
+  // "avec indicatif pays" on the next box asks for a code; it is not a country-code box
+  const ee2 = [box("Téléphone(s)", { hint: "avec indicatif pays" }), box("Téléphone(s) - second, avec indicatif pays")];
+  assert.ok(ok("+442079460958", ee2[0], "https://formalite.inpi.fr/ee2.pdf", ee2));
+  assert.equal(ok("02079460958", ee2[0], "https://formalite.inpi.fr/ee2.pdf", ee2), false);
+  // Dutch "Telefoonnummer" is a phone box
+  assert.ok(ok("0201234567", box("Telefoonnummer"), "https://download.belastingdienst.nl/form.pdf"));
 });
 
 test("a country-code list: the one option with that code", () => {
@@ -272,13 +331,15 @@ test("a US address is read one way: its suite and its street's number, name and 
   assert.equal(usAddressOf("10 Downing Street, London SW1A 2AA, United Kingdom"), null);
 });
 
-test("an address box's own words say which part it takes; a county, a foreign or a non-US box takes none", () => {
+test("an address box's own words say which part it takes; a county or a box for a foreign address takes none", () => {
   const k = (label: string, x: Partial<Control> = {}, pg?: Control[]) => addressBox(box(label, x), pg);
   assert.equal(k("City, state, and ZIP code (if foreign, see instructions)"), "city_state_zip");
   assert.equal(k("State/Foreign Country"), "state");
   assert.equal(k("ZIP/Foreign postal code"), "zip");
-  for (const l of ["Foreign country name", "Foreign province/state/county", "Foreign postal code", "County and state where principal business is located", "Florida County:", "Country/Region (if outside USA)", "COLONIA (Mexico only)", "State of formation", "Country of citizenship", "Email address", "Direction", "Province (if applicable)"])
+  for (const l of ["Foreign country name", "Foreign province/state/county", "Foreign postal code", "County and state where principal business is located", "Florida County:", "Country/Region (if outside USA)", "COLONIA (Mexico only)", "State of formation", "Country of citizenship", "Email address", "Direction"])
     assert.equal(k(l), "none", l);
+  // a province takes a region; whose is the renderings' call (a US state never goes in one: see the next tests)
+  assert.equal(k("Province (if applicable)"), "state");
   assert.equal(k("Country ISO Code:", { hint: "For a U.S. mailing address, leave blank." }), "none");
   assert.equal(k("Address of residence"), "street");
   assert.equal(k("Street Address, City, State and Zip code of Principal Place of Business"), "whole");
@@ -361,4 +422,169 @@ test("an address typed in parts counts as entered only when the parts cover it; 
   assert.ok(shownOnPage(v, "500 Main St Suite 200 San Francisco California 94103"));
   assert.equal(shownOnPage(v, "500 Main St, Suite 200\nSan Francisco, CA 94104"), false);
   assert.deepEqual(reviewMismatch("Address: 500 Main St\nSuite 200\nSan Francisco, CA 94103", { fields: [A.fields![0]] }), []);
+});
+
+// an approval with addresses from several countries, written as their owners write them
+const W6: Payload = { fields: [
+  ["Registered office", "10 Downing Street, London SW1A 2AA, United Kingdom"], ["Head office", "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada"],
+  ["Business address", "Level 5, 100 George Street, Sydney NSW 2000, Australia"], ["Mailing address", "1200 Oak Ave Apt 4B, Austin, TX 78701"],
+  ["Office address", "1-1 Marunouchi, Chiyoda-ku, Tokyo 100-0005, Japan"], ["Branch address", "1 Main Street, Dublin 2, D02 X285, Ireland"], ["Business name", "Lotus Tea Ltd"],
+].map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+const ok6 = (v: string, c: Control, pg: Control[]) => !!(c.tag === "select" ? optionFor(v, W6, c, pg) : fieldFor(v, W6, c, pg));
+const takes = (pg: Control[], i: number, yes: string[], no: string[]) => {
+  for (const v of yes) assert.ok(ok6(v, pg[i], pg), `${pg[i].label}: ${v}`);
+  for (const v of no) assert.equal(ok6(v, pg[i], pg), false, `${pg[i].label}: not ${v}`);
+};
+
+test("an address from any country is read one way: its street, unit, town, region and postcode as written, and its country named", () => {
+  const gb = addressOf("10 Downing Street, London SW1A 2AA, United Kingdom")!;
+  assert.deepEqual([gb.country, gb.number, gb.name, gb.type, gb.city, gb.state, gb.zip], ["GB", "10", "Downing", "Street", "London", "", "SW1A 2AA"]);
+  const ca = addressOf("1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada")!;
+  assert.deepEqual([ca.country, ca.line1, ca.unit, ca.city, ca.state, ca.regionName, ca.zip], ["CA", "1200 Bay Street", "Suite 300", "Toronto", "ON", "Ontario", "M5R 2A5"]);
+  const au = addressOf("Level 5, 100 George Street, Sydney NSW 2000, Australia")!;
+  assert.deepEqual([au.unit, au.unitFirst, au.line1, au.state, au.zip], ["Level 5", true, "100 George Street", "NSW", "2000"]);
+  const de = addressOf("Friedrichstraße 123, 10117 Berlin, Germany")!;
+  assert.deepEqual([de.country, de.number, de.name, de.city, de.zip, de.tail], ["DE", "123", "Friedrichstraße", "Berlin", "10117", "10117 Berlin"]);
+  assert.equal(addressOf("500 Main St, Suite 200, San Francisco, CA 94103")!.country, "US", "a US line needs no country");
+  // its country in any language the countries' own names are written in, and the usual short names
+  for (const [n, c] of [["Royaume-Uni", "GB"], ["Deutschland", "DE"], ["UK", "GB"], ["日本", "JP"], ["Estados Unidos", "US"]]) assert.equal(countryCodeOf(n), c, n);
+  // nothing where the line doesn't name a country it knows, or isn't an address
+  for (const l of ["10 Downing Street, London", "123 Fake Street, Springfield, Atlantis", "London, United Kingdom", "Lotus Tea Ltd"]) assert.equal(addressOf(l), null, l);
+});
+
+test("a block of boxes for one country's address takes only that country's: a 〒, an Eircode, a colonia, a suburb", () => {
+  takes(page("□国内 □国外", "〒", "本店又は主たる事務所の所在地"), 1, ["100-0005"], ["78701", "TX 78701", "SW1A 2AA"]);
+  takes(page("Address line 1", "Address line 2", "Town", "County", "Eircode"), 4, ["D02 X285"], ["78701", "SW1A 2AA"]);
+  takes(page("Calle:", "Número exterior:", "Número interior:", "Colonia:", "Código postal:", "Municipio o Alcaldía:", "Estado:"), 2, [], ["4B", "300", "Apt 4B", "Suite 300"]);
+  const au = page("Office, unit, level, or PO Box number", "Street number and Street name", "Suburb/City", "State/Territory", "Postcode");
+  takes(au, 0, ["Level 5"], ["Apt 4B", "Suite 300", "100 George Street"]);
+  takes(au, 1, ["100 George Street"], ["1200 Oak Ave", "10 Downing Street", "Level 5, 100 George Street"]);
+  takes(au, 2, ["Sydney"], ["Austin", "Toronto"]);
+  takes(au, 3, ["NSW", "New South Wales"], ["TX", "ON", "Sydney"]);
+  takes(au, 4, ["2000"], ["78701", "NSW 2000"]);
+  // a country box opens the block to any country's address (Companies House's service address)
+  const uk = page("Building name/number", "Street", "Post town", "County/Region", "Postcode", "Country");
+  takes(uk, 0, ["10", "1200"], ["Downing Street", "Suite 300"]);
+  // a street whose suite has no box here takes nothing: which box gets "Suite 300" is the form's to say
+  takes(uk, 1, ["Downing Street"], ["10 Downing Street", "London", "Bay Street"]);
+  takes(uk, 2, ["London", "Toronto"], ["SW1A 2AA", "London SW1A 2AA"]);
+  takes(uk, 3, ["ON"], ["London", "England", "Canada"]);
+  takes(uk, 4, ["SW1A 2AA", "M5R 2A5"], ["SW1A2AA", "ON M5R 2A5"]);
+  takes(uk, 5, ["United Kingdom", "Canada"], ["UK", "England"]);
+  // a province takes a province, never a US state
+  takes(page("Province (if applicable)", "City", "Postal code"), 0, ["ON", "Ontario", "NSW"], ["TX", "Texas", "CA"]);
+});
+
+test("each part of an address from any country goes in as the form writes it, and a box that only says where takes nothing", () => {
+  // Quebec's RE-200: the suite's number alone in "Appartement ou bureau", the country in French
+  const qc = page("Appartement ou bureau", "Numéro", "Rue", "Ville, village ou municipalité", "Province", "Pays", "Code postal");
+  takes(qc, 0, ["300"], ["Suite 300", "1200"]);
+  takes(qc, 1, ["1200"], ["1200 Bay Street", "300"]);
+  takes(qc, 2, ["Bay Street"], ["1200 Bay Street"]);
+  takes(qc, 5, ["Canada", "Royaume-Uni"], ["United Kingdom", "UK"]);
+  // Spain's 036: the country's name in Spanish, its code where the box asks for one
+  const es = page("Domicilio", "Municipio", "Código postal", "País", "Cod. País");
+  takes(es, 3, ["Reino Unido", "Canadá"], ["United Kingdom", "GB"]);
+  takes(es, 4, ["GB", "CA", "JP"], ["UK", "Reino Unido"]);
+  // Hong Kong's NNC1: a street line that lists a village is a street, and one box for the district, city, region and postcode
+  const hk = page("Flat／Floor／Block etc.", "Building", "Street／Estate／Lot／Village etc.", "District／City／Province／State／Postal Code etc.", "Country／Region");
+  takes(hk, 0, ["Suite 300", "Level 5"], ["1200"]);
+  takes(hk, 2, ["10 Downing Street", "1200 Bay Street"], ["Bay Street", "1200 Bay Street, Suite 300", "London"]);
+  takes(hk, 3, ["Toronto, ON M5R 2A5", "London SW1A 2AA"], ["Toronto", "SW1A 2AA"]);
+  // an "Address" box beside a postcode alone takes more than the street; the street alone never
+  takes(page("Address", "Postcode"), 0, [], ["10 Downing Street", "1 Main Street"]);
+  // a statutory seat is a town; an address "in home country" is an address, not a country
+  takes(page("De zetel is:"), 0, ["London", "Toronto"], ["TX", "United Kingdom", "SW1A 2AA"]);
+  const sg = [box("Address of registered office in home country", { hint: "Enter the foreign company's office address in its home country." })];
+  takes(sg, 0, ["10 Downing Street, London SW1A 2AA, United Kingdom"], ["United Kingdom", "London"]);
+  // a review page shows it in its order; its parts cover it without a region it hasn't got
+  const v = "10 Downing Street, London SW1A 2AA, United Kingdom";
+  assert.ok(shownOnPage(v, "Registered office\n10 Downing Street\nLondon SW1A 2AA\nUnited Kingdom"));
+  assert.equal(shownOnPage(v, "10 Downing Street, London SW1A 2AB"), false);
+  assert.ok(shownOnPage("1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada", "Suite 300 1200 Bay Street Toronto ON M5R 2A5"));
+  assert.ok(partsCover(["addr_number", "addr_name_type", "addr_city", "addr_zip"], v));
+  assert.equal(partsCover(["addr_street", "addr_city"], v), false, "the postcode isn't typed");
+});
+
+// a second approval, from the countries of the second blind set, written as their owners write them
+const W7: Payload = { fields: [
+  ["Registered office", "14 Eyre Square, Galway, H91 X2E4, Ireland"], ["Head office", "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand"],
+  ["Business address", "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa"], ["Branch address", "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia"],
+  ["Office address", "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile"], ["Mailing address", "Via Santa Sofia 12, 20122 Milano MI, Italy"],
+  ["Postal address", "1455 Market St Suite 600, San Francisco, CA 94103"], ["Business name", "Kestrel Harbour Trading Ltd"],
+].map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+const ok7 = (v: string, c: Control, pg: Control[], site?: string) => !!(c.tag === "select" ? optionFor(v, W7, c, pg, site) : fieldFor(v, W7, c, pg, site));
+const takes7 = (pg: Control[], i: number, yes: string[], no: string[], site?: string) => {
+  for (const v of yes) assert.ok(ok7(v, pg[i], pg, site), `${pg[i].label}: ${v}`);
+  for (const v of no) assert.equal(ok7(v, pg[i], pg, site), false, `${pg[i].label}: not ${v}`);
+};
+
+test("an address's postcode may stand anywhere after its street, with a suburb before the city and a region after it", () => {
+  const pick = (l: string) => { const a = addressOf(l)!; return [a.number, a.name, a.unit, a.locality, a.city, a.state, a.zip]; };
+  assert.deepEqual(pick("No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia"), ["12", "Jalan SS 2/24", undefined, undefined, "Petaling Jaya", "Selangor", "47300"]);
+  assert.deepEqual(pick("Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile"), ["3000", "Av. Apoquindo", "Oficina 1201", "Las Condes", "Santiago", "Región Metropolitana", ""]);
+  assert.deepEqual(pick("Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa"), ["32", "Jellicoe", "Unit 5", "Rosebank", "Johannesburg", "", "2196"]);
+  assert.deepEqual(pick("Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand"), ["45", "Queen", "Level 3", "Auckland Central", "Auckland", "", "1010"]);
+  assert.deepEqual(pick("Via Santa Sofia 12, 20122 Milano MI, Italy"), ["12", "Via Santa Sofia", undefined, undefined, "Milano", "MI", "20122"]);
+  // Tokyo is a prefecture, so Chiyoda-ku is the city; São Paulo's state is written after a dash
+  assert.deepEqual(pick("1-1 Marunouchi, Chiyoda-ku, Tokyo 100-0005, Japan").slice(3), [undefined, "Chiyoda-ku", "Tokyo", "100-0005"]);
+  assert.deepEqual(pick("Av. Paulista 1000, Bela Vista, São Paulo - SP, 01310-100, Brazil").slice(3), ["Bela Vista", "São Paulo", "SP", "01310-100"]);
+  // with no postcode, three places read one way only where the last names itself a region
+  assert.equal(addressOf("1 Calle Mayor, Centro, Lugo, Galicia, Spain"), null);
+});
+
+test("a block with no country box and no word for an address abroad is for the site's own country", () => {
+  for (const [s, c] of [["https://www.revenue.ie/en/form.pdf", "IE"], ["ird.govt.nz", "NZ"], ["https://www.sii.cl/f.pdf", "CL"], ["https://assets.publishing.service.gov.uk/x.pdf", "GB"], ["https://www.sba.gov/", "US"], ["https://www.dian.gov.co/", "CO"]] as const) assert.equal(siteCountry(s), c, s);
+  for (const s of ["https://example.com/", "https://acme.io/", "https://placetta.ai/", "https://europa.eu/", undefined]) assert.equal(siteCountry(s), null, String(s));
+  // Finland's trade register: none of these addresses is Finnish, so its street address block takes nothing
+  const fi = page("New street address (street or road)", "Building no", "Entrance no", "Apartment no", "Postal code", "Town or City");
+  takes7(fi, 0, [], ["Eyre Square", "Queen Street", "Via Santa Sofia"], "https://www.ytj.fi/y4.pdf");
+  takes7(fi, 4, [], ["H91 X2E4", "1010", "2196", "20122", "94103"], "https://www.ytj.fi/y4.pdf");
+  // the same boxes on a site of no country take any country's
+  takes7(fi, 4, ["1010"], [], "https://example.com/");
+  // New Zealand's: its suburb, its town, never South Africa's
+  const nz = page("Street address", "Suburb or RD", "Town or city", "Postcode");
+  takes7(nz, 0, ["Level 3, 45 Queen Street"], ["Unit 5, 32 Jellicoe Avenue"], "https://www.ird.govt.nz/ir596.pdf");
+  takes7(nz, 1, ["Auckland Central"], ["Auckland", "Rosebank"], "https://www.ird.govt.nz/ir596.pdf");
+  takes7(nz, 2, ["Auckland"], ["Auckland Central", "Johannesburg"], "https://www.ird.govt.nz/ir596.pdf");
+  // a box with no address words on another country's site never takes a US address's part
+  assert.equal(ok7("San Francisco", box("Field 7"), [box("Field 7")], "https://www.revenue.ie/x.pdf"), false);
+  assert.ok(ok7("San Francisco", box("Field 7"), [box("Field 7")]), "as before on a site of no country");
+  // a block that names a country box takes any country's, whatever the site
+  const any = page("House name/number and street name", "Place, for the UK this will be your town and county", "Country", "Postal reference, for the UK this will be your postcode");
+  takes7(any, 0, ["No. 12, Jalan SS 2/24", "1455 Market St Suite 600", "Level 3, 45 Queen Street"], ["Jalan SS 2/24", "Petaling Jaya"], "https://assets.publishing.service.gov.uk/VAT65A.pdf");
+  takes7(any, 1, ["Petaling Jaya", "Santiago", "San Francisco", "Auckland"], ["Las Condes", "Auckland Central", "Selangor"], "https://assets.publishing.service.gov.uk/VAT65A.pdf");
+  takes7(any, 2, ["Malaysia", "Chile", "United States"], [], "https://assets.publishing.service.gov.uk/VAT65A.pdf");
+  takes7(any, 3, ["47300", "H91 X2E4", "94103"], ["Selangor"], "https://assets.publishing.service.gov.uk/VAT65A.pdf");
+});
+
+test("a country's own box words: Malay, Chilean and South African forms, one box for the whole address, and boxes that take nothing", () => {
+  const my = page("ALAMAT", "POSKOD", "NEGERI", "BANDAR");
+  takes7(my, 0, ["No. 12, Jalan SS 2/24"], ["1455 Market St Suite 600"]);
+  takes7(my, 1, ["47300"], ["94103", "2196"]);
+  takes7(my, 2, ["Selangor"], ["CA", "MI"]);
+  takes7(my, 3, ["Petaling Jaya"], ["San Francisco"]);
+  const cl = page("CALLE", "NÚMERO", "OF./DEPTO/LOCAL", "BLOCK", "POBLACIÓN / VILLA", "COMUNA", "CIUDAD");
+  takes7(cl, 0, ["Av. Apoquindo"], ["Via Santa Sofia", "Av. Apoquindo 3000"], "https://www.sii.cl/F4415.pdf");
+  takes7(cl, 1, ["3000"], ["12"], "https://www.sii.cl/F4415.pdf");
+  takes7(cl, 2, ["1201"], ["Oficina"], "https://www.sii.cl/F4415.pdf");
+  takes7(cl, 4, [], ["Santiago", "Las Condes"], "https://www.sii.cl/F4415.pdf");
+  takes7(cl, 5, ["Las Condes"], ["Santiago"], "https://www.sii.cl/F4415.pdf");
+  takes7(cl, 6, ["Santiago"], ["Las Condes"], "https://www.sii.cl/F4415.pdf");
+  const za = page("Complex", "Street name and number:", "Unit Number", "Building name and floor number:", "Suburb/District:", "City/Town:", "Street code:");
+  takes7(za, 1, ["32 Jellicoe Avenue"], ["Jellicoe Avenue", "Unit 5, 32 Jellicoe Avenue"]);
+  takes7(za, 2, ["5"], []);
+  takes7(za, 3, [], ["Level 3", "Unit 5"]);
+  takes7(za, 4, ["Rosebank"], ["Johannesburg", "Auckland Central"]);
+  takes7(za, 6, ["2196"], ["1010"]);
+  // one box for the whole address: without its country only where the box's words make it that country's
+  takes7([box("State business address in Ireland*")], 0, ["14 Eyre Square, Galway, H91 X2E4"], ["Level 3, 45 Queen Street, Auckland Central, Auckland 1010", "14 Eyre Square"], "https://www.revenue.ie/tr2.pdf");
+  takes7([box("Address (Incl. Eircode) in this State where the company's books and records can be produced")], 0, ["14 Eyre Square, Galway, H91 X2E4"], ["H91 X2E4", "Galway"], "https://www.revenue.ie/tr2.pdf");
+  assert.equal(addressBox(box("Address (including postcode)")), "whole");
+  assert.equal(addressBox(box("Place")), "city");
+  assert.equal(addressBox(box("Postal reference, for the UK this will be your postcode")), "zip");
+  // a phone's area code is not a place
+  const hk = [box("地域 Area Code"), box("門牌號數及街道名稱 No. & Name of St."), box("地區 District")];
+  hk[0].tag = "select"; hk[0].options = ["HK", "KLN", "NT", "CA"];
+  takes7(hk, 0, [], ["CA"], "https://www.ird.gov.hk/irc3111a.pdf");
 });

@@ -43,38 +43,54 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. RBS list for every restaurant with alcohol: a store with alcohol (`liquor`, or a plan with `life-rbs`) gets the RBS
-   list itself (one row per server and manager, clock "ca-abc-rbs", 60 days, ABC's own sentence), filled from the point
-   of sale the way the food handler cards are (src/staffRoster.ts already fills an RBS list that exists).
-2. Hire dates from payroll: when a payroll app is connected (Gusto, ADP, QuickBooks Payroll), read each employee's hire or
+1. Hire dates from payroll: when a payroll app is connected (Gusto, ADP, QuickBooks Payroll), read each employee's hire or
    start date, after reading that API's own docs for which field it is that day, onto the staff rows (src/staffRoster.ts),
    so the owner types no hire dates either. Where the app has no such field, the "Hire date" box stays.
-3. New hires without a chat: the monitor reads the connected point of sale's team once a week (the pos_staff action) and
+2. New hires without a chat: the monitor reads the connected point of sale's team once a week (the pos_staff action) and
    puts each new person on the staff-credential lists (withRoster), so a hire made in Square is on the list before
    anyone asks.
-4. From a connected app to the forms: when Square, Clover, Toast or Shopify connects, store addresses, phone and hours go
+3. From a connected app to the forms: when Square, Clover, Toast or Shopify connects, store addresses, phone and hours go
    into the store records and into every form line that asks for them, without a question (src/connectorFacts.ts).
-5. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
+4. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
    "批准" said aloud as the approval, with the same checks as the button.
-6. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
+5. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
    sentence it saved becomes a proposed registry entry for the watch run to verify (proof-read) and add, so the next
    business in that city gets the step claimed, not "We'll confirm".
-7. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
+6. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
    with their condition. Tables outside are a condition now (`life-outdoor` in src/forms/lifecycle.ts: New York, Chicago,
    Los Angeles, San Francisco, San José and fifteen places abroad); add each remaining city's own form to its refs:
    Palo Alto (parklets), Hong Kong (the Food and Environmental Hygiene Department's outside seating accommodation,
    streamlined in April 2026). Then live entertainment and valet (Los Angeles Police Commission), grease and wastewater
    (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75 or more
    indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
-8. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
+7. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
-9. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
+8. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
    owner's one-tap approval, instead of an Update asking the owner to find it.
-10. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
+9. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
    English, Mandarin, Cantonese and Traditional Chinese, held by a test that fails when a screen has none.
+10. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
+   CLOCKS), which is only California's food handler card and RBS. Add each place's own staff credential with a count of
+   days from hire, read on the agency's page that day and proved fail closed (Texas's TABC seller-server certificate,
+   New York City's food protection certificate holder, Illinois's BASSET and food handler training), so a restaurant
+   there gets its lists by itself too.
 
 ## Log
 
+- 2026-12-06 17:00 UTC, autonomy builder: staff-credential lists start themselves (item 1, done). When get_staff reads
+  the team, each staff-credential list the library gives one of the stores (formsFor at its address: a restaurant, food,
+  staff, and alcohol only where the workspace says the store serves it: the store's own switch, a liquor licence filed
+  under it, or the business's licence for that place) and nobody has added is started through prepare_application, then
+  filled with the crew as before (src/staffRoster.ts listsToStart, servesAlcohol). Never a list the owner declined, never
+  one nobody on the team needs (no server or manager: no RBS list), never outside a place the library has a clock for.
+  Found on the way: a food handler list Odelia makes is marked as the staff's own certificate (yours), and withRoster
+  and the morning skipped every such list, so on a real workspace it was never filled or followed; both now keep it
+  (src/initiative.ts staffList), lesson in docs/LESSONS.md. Before and after, for a San Jose restaurant with a liquor
+  licence: the owner added the RBS list and the food handler list by hand (2 steps), and a list Odelia made got 0
+  people; now 0 steps, and both lists carry everyone whose job needs it. Score 9: Rippling and Gusto assign required
+  training by role at hire, as this does by job title; hire dates are still typed (item 1) and the list starts when
+  the team is read, not on a hire (item 2), so not 9.5. Tests: agent-test (get_staff on a bistro with no lists), and
+  initiative-test (listsToStart, servesAlcohol, a yours list filled and chased), each failing without the change.
 - 2026-12-06 13:00 UTC, autonomy builder: staff from the point of sale (item 1, done). Square's TeamMember and Toast's
   Employee were read today: neither keeps a hire date (only created_at, "The timestamp when the team member was created",
   and createdDate, "Date created"), so no date is guessed and the "Hire date" box stays. What changed: get_staff now

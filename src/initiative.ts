@@ -132,7 +132,10 @@ export const weekday = (day: string) => { const wd = new Date(dayNum(day) * 864e
 /* ------------------------------------------------------------------ the morning */
 
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^[A-Z][a-z]+ [A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
-const open = (a: Application) => !["approved", "review", "filing"].includes(a.status) && !a.preview && !a.abstain && !a.yours;
+// a staff certificate the business doesn't file (src/forms/registry.ts selfStep: food handler cards) is still a list of
+// people on their own clocks: its clocked rows are followed like any other list's, and nothing else on it is asked
+const staffList = (a: Application) => a.yours === "certificate" && a.checklist.some(c => !!c.clock);
+const open = (a: Application) => !["approved", "review", "filing"].includes(a.status) && !a.preview && !a.abstain && (!a.yours || staffList(a));
 
 /** The morning's work for one workspace: what Odelia starts on her own, and what only a person can do. */
 export function morning(w: Workspace, today: string, o: { contacts: Contact[]; chased?: ChaseLog; filings?: { app_id: string; status: string; agent_state?: string | null }[]; maxChases?: number; maxPreps?: number }): Morning {
@@ -164,7 +167,7 @@ export function morning(w: Workspace, today: string, o: { contacts: Contact[]; c
   };
   for (const a of apps) {
     for (const c of a.checklist) {
-      if (c.state !== "missing" || c.dep) continue;
+      if (c.state !== "missing" || c.dep || (a.yours && !c.clock)) continue;
       const key = `${a.id}:${c.id}`;
       // one employee's own credential, on their own clock (src/staffClock.ts): they're reminded before it's due, and the
       // owner hears only about one that's late or a person Odelia can't reach. Without a hire date or a proved clock the

@@ -104,7 +104,7 @@ import { contactFor } from "./recall";
 import { daysFromNow, money, nowIso } from "./time";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
 import { companyFacts, factLines, placeFacts, type PlaceRecord } from "./connectorFacts";
-import { rosterLines, withRoster, type RosterPerson } from "./staffRoster";
+import { listsToStart, rosterLines, withRoster, type RosterPerson } from "./staffRoster";
 import { replyMoment, scrubStep, traced } from "./replay";
 import { emailsIn, injected, SECRET_WHY, secretNumber } from "./guard";
 import { FILLABLE, blindLabel, fillDocument, filledName, formOf as docForm, gridCopy, norm, numberedCopy, parseSpot, spotId } from "./docFill";
@@ -3660,11 +3660,19 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // point of sale keeps, so the owner types no names or emails (src/staffRoster.ts). From outside the app only
           // the reading is returned: the lists change in the app.
           const people = (Array.isArray(r.people) ? r.people : []) as RosterPerson[], from = APP_NAMES[source ?? "square"];
+          // a list the library says the business needs and nobody added (the RBS list of a restaurant with a liquor
+          // licence) is started first, the way prepare_application starts any filing, so the crew lands on it too
+          const started: string[] = [];
+          if (!x.asked) for (const id of listsToStart(get(), people)) {
+            const prep = all.find(t => t.name === "prepare_application");
+            if (!prep) break;
+            try { const p = await prep.execute({ official_form_id: id }) as Record<string, unknown>; if (p.application_id && !p.already_in_workspace && !p.not_added) started.push(formById(id)?.title.en ?? id); } catch { /* the list stays for the owner to add */ }
+          }
           const { ws: next, changes } = withRoster(get(), people, from);
-          if (!changes.length || x.asked) return r;
+          if (!changes.length || x.asked) return started.length ? { ...r, staff_lists: started.map(t => `${t}: started the list (the library says this business needs it); nobody on the team needs it yet.`) } : r;
           const n = changes.reduce((k, c) => k + c.added.length, 0);
           apply(w0 => audit("agent", L(`Listed ${n} staff from ${from}`, `从 ${from} 列出 ${n} 名员工`), L("Staff certificates", "员工证书"), same(changes.flatMap(c => [...c.added, ...c.reached]).join(", ").slice(0, 300)))(withRoster(w0, people, from).ws));
-          return { ...r, staff_lists: rosterLines(next, changes, from) };
+          return { ...r, staff_lists: [...started.map(t => `${t}: started the list, which the library says this business needs (nobody had added it).`), ...rosterLines(next, changes, from)] };
         },
       },
       {

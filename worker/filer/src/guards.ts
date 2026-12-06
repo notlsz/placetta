@@ -1,7 +1,7 @@
 // Hard guards, enforced in code whatever the model says. Pure functions over the page state, so they're tested
 // without a browser.
 import type { Payload } from "./types.ts";
-import { addressBox, addressParts, derivedFor, partsCover, shownOnPage, STATES, type Derived, type FieldText } from "./derive.ts";
+import { addressBox, addressParts, derivedFor, partsCover, shownOnPage, siteCountry, STATES, type Derived, type FieldText } from "./derive.ts";
 
 export type Control = {
   selector: string; tag: string; type: string; label: string; name: string; id: string;
@@ -197,13 +197,17 @@ export type From = { label: string } | Derived;
 /** The payload field a value came from, or null when it isn't one of the approved values. With the field it goes into
  *  (and the page around it), also an approved date or phone number written the way that field asks: 27.03.1990 where
  *  the form says dd.mm.yyyy, 27 in a Day box, 415 in an Area code box (derive.ts). */
-export function fieldFor(value: string, p: Payload, c?: FieldText, page?: FieldText[]): From | null {
+export function fieldFor(value: string, p: Payload, c?: FieldText, page?: FieldText[], site?: string): From | null {
   const v = value.trim();
   if (!v) return null;
   const f = (p.fields ?? []).find((x) => x.value.trim() === v);
-  // a box that says which part of an address it takes gets that part only (derive.ts); any other box, as before
-  return f ? { label: f.label.en } : (c && addressBox(c, page) ? null : addressPartFor(v, p)) ?? (c ? derivedFor(v, p, c, page) : null);
+  // a box that says which part of an address it takes gets that part only (derive.ts); any other box, as before, but
+  // never a US address's part on another country's site
+  return f ? { label: f.label.en } : (c && addressBox(c, page)) || foreignSite(site) ? (c ? derivedFor(v, p, c, page, site) : null) : addressPartFor(v, p) ?? (c ? derivedFor(v, p, c, page, site) : null);
 }
+
+/** A site in another country than the US, by its own domain (derive.ts). */
+const foreignSite = (site?: string) => { const k = siteCountry(site); return !!k && k !== "US"; };
 
 /** A select option is allowed when it equals an approved value (ignoring case and spaces). */
 // The same business type, as agencies' lists spell it. Only whole names that mean exactly the same thing: an approved
@@ -220,9 +224,10 @@ const ENTITY_SAME: string[][] = [
 ];
 const sameEntity = (a: string, b: string) => { const x = norm(a), y = norm(b); return ENTITY_SAME.some((g) => g.includes(x) && g.includes(y)); };
 
-export function optionFor(option: string, p: Payload, c?: FieldText, page?: FieldText[]): From | null {
+export function optionFor(option: string, p: Payload, c?: FieldText, page?: FieldText[], site?: string): From | null {
   const f = (p.fields ?? []).find((x) => x.value.trim() && (norm(x.value) === norm(option) || sameEntity(x.value, option)));
-  return f ? { label: f.label.en } : (c && addressBox(c, page) ? null : addressPartFor(option.trim(), p, true)) ?? (c ? derivedFor(option, p, { ...c, tag: "select" }, page) : null);
+  const derived = () => (c ? derivedFor(option, p, { ...c, tag: "select" }, page, site) : null);
+  return f ? { label: f.label.en } : (c && addressBox(c, page)) || foreignSite(site) ? derived() : addressPartFor(option.trim(), p, true) ?? derived();
 }
 
 // ---------------------------------------------------------------- split addresses

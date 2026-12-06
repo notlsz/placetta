@@ -11,7 +11,7 @@ import { resumable } from "../src/finish";
 import { B, same, type Bi } from "../src/bi";
 import type { Application, MemoryBook, Workspace } from "../src/model";
 import { CLOCKS, clockDays, clockLine, personContact, staffDue, REMIND_AHEAD } from "../src/staffClock";
-import { cleanName, needsCredential, withRoster, type RosterPerson } from "../src/staffRoster";
+import { cleanName, listsToStart, needsCredential, servesAlcohol, withRoster, type RosterPerson } from "../src/staffRoster";
 import { FORMS } from "../src/forms/registry";
 import { langOf as langOfText } from "../src/staff";
 
@@ -276,6 +276,29 @@ export function initiativeTests(ok: Ok, eq: Eq) {
       const reachAsks = (m: typeof m1) => m.needs.filter(n => n.why === "contact" && n.app === "fh").length;
       eq([reachAsks(m0), reachAsks(m1)], [5, 2], "five cards due soon: five \"add their email\" asks without the point of sale, two with it (Sam Lee and Rae Kim, who have no usable email in Square)");
       ok((m1.moves as Chase[]).some(mv => mv.kind === "chase" && mv.to.email === "diego@example.com" && mv.due === "2026-12-10"), "Odelia reminds Diego at the email Square keeps for him", m1.moves);
+
+      // a list nobody added: the library's own staff-credential forms for the store, alcohol only where the workspace says so
+      const store = (o: Partial<NonNullable<Workspace["stores"]>[number]> = {}) => ({ id: "st1", name: same("Lucky Leaf San Jose"), address: "100 N First St, San Jose, CA 95113", stage: "open" as const, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, ...o });
+      const bistro = (o: Partial<Workspace> = {}) => ws({ business: B("Lucky Leaf Bistro LLC", "幸运叶小馆"), goal: same("Run a restaurant in San Jose"), ...o });
+      eq(listsToStart(bistro({ stores: [store()] }), team), ["ca-food-handler"], "a San Jose restaurant with no liquor licence: the food handler list starts by itself, never an RBS list");
+      eq(listsToStart(bistro({ stores: [store({ liquor: true })] }), team), ["ca-food-handler", "ca-abc-rbs"], "with alcohol on the store: the RBS list starts too (before, only a list the owner had added was filled)");
+      const abc = app("abc", { name: B("Alcoholic beverage license", "酒类执照"), official: "ca-abc", level: "state" });
+      ok(servesAlcohol(bistro({ stores: [store()], apps: [abc] }), store()), "the business's California liquor licence says the San Jose store serves alcohol");
+      ok(!servesAlcohol(bistro({ stores: [store({ address: "136-20 Roosevelt Ave, Flushing, NY 11354" }), store({ id: "st2" })], apps: [abc] }), store({ address: "136-20 Roosevelt Ave, Flushing, NY 11354" })), "...and not that a New York store does");
+      eq(listsToStart(bistro({ stores: [store({ liquor: true })], apps: [fhList(), rbsList] }), team), [], "lists already there aren't started again");
+      eq(listsToStart(bistro({ stores: [store({ liquor: true })], apps: [fhList()], declined: [{ official: "ca-abc-rbs", name: same("RBS"), at: "2026-11-01" }] }), team), [], "a list the owner said doesn't apply never comes back");
+      eq(listsToStart(bistro({ stores: [store({ liquor: true })], apps: [fhList()] }), team.filter(p => !needsCredential("ca-abc-rbs", p.jobs))), [], "nobody who serves or manages: no RBS list");
+      eq(listsToStart(ws({ business: B("Lucky Leaf Furniture", "家具"), goal: same("Sell sofas"), stores: [store({ liquor: true })] }), team), [], "a furniture store gets no food or alcohol lists");
+      eq(listsToStart(bistro({ stores: [store({ liquor: true, address: "136-20 Roosevelt Ave, Flushing, NY 11354" })] }), team), [], "outside California the library has no clock for either, so nothing starts");
+      // a food handler list Odelia started is the staff's own certificate (yours), and before this it was never filled or followed
+      const mine = ws({ apps: [app("fh2", { official: "ca-food-handler", yours: "certificate", status: "todo", checklist: [] })] });
+      const mineFilled = withRoster(mine, team, "Square").ws;
+      eq(mineFilled.apps[0].checklist.length, 5, "a food handler list prepared as the staff's own certificate takes the crew too");
+      const mineDated = { ...mineFilled, apps: mineFilled.apps.map(a => ({ ...a, checklist: [...a.checklist.map(c => ({ ...c, hired: "2026-11-10" })), item("x1", "Proof of training", "培训证明")] })) };
+      const mm = morning(mineDated, today, { contacts: [] });
+      ok((mm.moves as Chase[]).some(mv => mv.kind === "chase" && mv.app === "fh2" && mv.to.email === "diego@example.com"), "...and Odelia reminds the people on it, as on any list", mm.moves);
+      ok(!mm.needs.some(n => /Proof of training/.test(n.title.en)), "a row on that list with no clock asks nobody anything", mm.needs);
+      eq(withRoster(ws({ apps: [app("ins", { official: "ca-food-handler", yours: "insurance", checklist: [] })] }), team, "Square").changes, [], "an insurance step is never a staff list");
       const saved = morning(dated, today, { contacts: contactsOf([book([person("Diego Ruiz", "cook", "diego.home@example.com")])]) });
       ok((saved.moves as Chase[]).some(mv => mv.kind === "chase" && mv.to.email === "diego.home@example.com"), "a contact the owner saved still comes first", saved.moves);
     }

@@ -144,6 +144,33 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+### 2026-12-06: phone numbers on any country's forms
+
+India's GST mobile box, the one date or phone box of 67 that Odelia still couldn't fill, asks for the ten digits; the
+approved number carried +91, and nothing told the guard the form was India's. The form's site does now, so the first
+try wrote a number as it is dialled at home on its own country's forms. Set 2 caught that try writing Taiwanese,
+Vietnamese and Irish numbers without the 0 those countries dial at home, which its collector had marked wrong, so a home
+number now carries that 0 (not in Spain or Italy, and not on India's or China's mobiles). A separate agent then
+collected 45 phone boxes from official forms in 22 countries, blind: main 12 of 44 boxes, 20 of 60 right values and 10
+wrong values in (a Chinese mobile in India's "(+91)" box, an Indian number in its "Country of Origin" box); the first
+try 34, 43 and 14; after general fixes 40, 54 and 4, each named with its reason. The fixes read whose number a box
+takes from its own words (a printed code, a country it names, a number abroad, an example written at home), read
+"avec indicatif pays" as asking for the code, and read Dutch "Telefoonnummer". Every other set is unchanged.
+
+### 2026-12-06: addresses from any country, on forms Odelia has never seen
+
+A UK, Canadian, Australian, Indian, Japanese or Malaysian approved address went nowhere but whole: the address rules
+read a US line only, and the old any-part rule let a US ZIP into an Eircode or a 〒 box. A separate agent collected 50
+boxes from 27 official sources in 16 countries, blind: main 12 of 32 boxes and 32 of 120 right values, the first try 27
+and 106, after general fixes 29 and 117, with 34 wrong or unsure values in, each named with its reason (a section
+heading says whose address). A second agent then collected 53 boxes from 15 sources in 12 more countries, blind: main
+14 of 33 and 40 of 117, the first try 20 and 69 with 30 in (an Irish street in Finland's YTJ form, a Chilean
+municipality read as a city), and after general fixes 33 of 33, 111 of 117 and 2 in. The fixes: the site's own country
+where the boxes don't say, a postcode anywhere after the street, a suburb before the city, Malay (alamat, poskod,
+negeri, bandar) and Chilean (comuna, oficina) box words, "Address (including postcode)" as the whole address. The US,
+name, date and phone sets are unchanged. Judgment calls the collectors made, kept in the sets: a written-out province
+on a form with a country box is unsure; a street whose unit has no box of its own is unsure beside a number box.
+
 ### 2026-12-06: addresses on forms Odelia has never seen
 
 Nearly every filing asks for an address, and most forms split it (I-9's Street and Apt. Number, SEC's Street Address 1

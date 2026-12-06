@@ -1241,6 +1241,17 @@ async function pointOfSale() {
   eq([integrations.filter(([a]) => a === "pos_sales").length, integrations.filter(([a]) => a === "pos_staff").length], [1, 1], "a bad month or date never reaches the server");
   const listed = r.w.apps.find(a => a.id === "rbs")?.checklist ?? [];
   ok(listed.length === 1 && listed[0].label.en === "Wei Zhang" && listed[0].clock === "ca-abc-rbs" && !listed[0].hired && /Wei Zhang/.test(String((t[1].parsed?.staff_lists as string[] | undefined)?.[0])), "reading the team puts Wei Zhang (a server) on the RBS list by itself, with no hire date guessed", [listed, t[1].parsed?.staff_lists]);
+  // a San Jose bistro with a liquor licence and no RBS list: reading the team starts the list itself, then fills it
+  const sj = { id: "st-sj", name: same("Lucky Leaf Bistro"), address: "100 N First St, San Jose, CA 95113", stage: "open" as const, liquor: true, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 } };
+  const r2 = await agent({
+    ws: workspace({ business: B("Lucky Leaf Bistro LLC", "幸运叶小馆"), goal: B("Run a restaurant in San Jose", "在圣何塞经营餐厅"), stores: [sj] }), svc, prompt: "Who's on the team this week?",
+    script: [() => ask(["get_staff", { from: "2026-10-01", to: "2026-10-07" }]), () => say("Wei Zhang is on the team; I started the RBS and food handler lists.")],
+  });
+  const t2 = callNamed(r2, "get_staff")[0], lists2 = r2.w.apps.filter(a => a.official === "ca-abc-rbs" || a.official === "ca-food-handler");
+  eq(lists2.map(a => [a.official, a.checklist.map(c => c.label.en)]).sort(), [["ca-abc-rbs", ["Wei Zhang"]], ["ca-food-handler", ["Wei Zhang"]]], "a restaurant with alcohol and no lists: both lists start by themselves, with Wei Zhang on each (the owner added neither)");
+  ok((t2.parsed?.staff_lists as string[]).some(l => /RBS[^:]*: started the list/.test(l)), "and Odelia is told the list was started", t2.parsed?.staff_lists);
+  const r3 = await agent({ ws: r2.w, svc, prompt: "And now?", script: [() => ask(["get_staff", {}]), () => say("Same team.")] });
+  eq(r3.w.apps.filter(a => a.official === "ca-abc-rbs").length, 1, "reading the team again starts nothing twice");
 }
 
 async function placesAndCompany() {
