@@ -314,4 +314,42 @@ export const ANSWERS: Answer[] = [
          zh: "可以。德州法律不限制谁可以设立或持有企业实体，不需要是美国公民或居民；组织人只须具备订立合同的能力。LLC 向州务卿提交 205 表即可设立。" },
     forms: ["tx-205", "irs-ss4"], plan: [{ place: "houston", seg: "restaurant" }, { place: "dallas", seg: "retail" }, { place: "fort-worth", seg: "restaurant" }],
   },
+  // growth run of 2026-11-30: facts from the library forms and the official pages opened that day (fda.gov FSVP
+  // at-a-glance and key requirements, ttb.gov importer pages, NYC311 KA-03604, chicago.gov BACP sidewalk cafe pages,
+  // lavote.gov FBN general info, fees and filing pages)
+  {
+    slug: "fsvp-for-food-importers",
+    q: { en: "Do I need an FSVP to import food into the US?", zh: "向美国进口食品需要 FSVP（外国供应商验证计划）吗？" },
+    a: { en: "Yes, unless an exemption applies. The FSVP importer is the US owner or consignee of the food at entry, and it keeps a written program verifying each foreign supplier; nothing is filed to start it, and FDA inspects the records. Its DUNS number goes on every entry filed with CBP. Very small importers, and importers of food from certain small suppliers, follow modified requirements.",
+         zh: "需要，除非适用豁免。FSVP 进口商是食品入境时的美国所有人或收货人，须保存书面计划，验证每一家外国供应商；无需提交申请即可开始，FDA 会检查记录。向 CBP 报关时每次都须填写其 DUNS 编号。极小型进口商以及从特定小型供应商进口食品的进口商适用简化要求。" },
+    forms: ["fda-fsvp", "fda-prior-notice", "cbp-5106"], plan: [{ place: "los-angeles", seg: "warehouse" }, { place: "new-york-city", seg: "seller" }],
+  },
+  {
+    slug: "federal-permit-to-import-alcohol",
+    q: { en: "Do I need a federal permit to import wine, beer or spirits?", zh: "进口葡萄酒、啤酒或烈酒需要联邦许可吗？" },
+    a: { en: "Yes. A business that imports wine, malt beverages or distilled spirits applies to TTB for a Federal Basic Importer's Permit on TTB F 5100.24, through Permits Online, and must keep a staffed business office in the US; without one, you can work through a licensed US importer instead. Each product also needs a label approval (COLA), and CBP collects the federal excise taxes and duties at entry.",
+         zh: "需要。进口葡萄酒、麦芽饮料或烈酒的企业须通过 Permits Online 以 TTB F 5100.24 表向 TTB 申请联邦进口基本许可，并须在美国设有配备人员的办公场所；没有的话，可改为委托已获许可的美国进口商。每个产品还须取得标签批准（COLA），联邦消费税和关税由 CBP 在入境时征收。" },
+    forms: ["ttb-importer"], plan: [{ place: "new-york-city", seg: "seller" }, { place: "los-angeles", seg: "warehouse" }],
+  },
+  {
+    slug: "nyc-outdoor-dining-permit",
+    q: { en: "How do I get an outdoor dining permit in New York City?", zh: "在纽约市如何申请户外用餐许可？" },
+    a: { en: "Apply online to Dining Out NYC, the city's permanent outdoor dining program run by DOT, for seating on the sidewalk, in the roadway or both. The license fee is $1,050 for the four-year term for one of them, or $2,100 for both, plus a yearly revocable consent fee set by your location and the size of the setup. Roadway applications, and some sidewalk ones, go to a public hearing, and you sign a revocable consent agreement before you build.",
+         zh: "在网上申请 Dining Out NYC，即由纽约市交通局（DOT）管理的永久户外用餐计划，可在人行道、车行道或两者上设置座位。许可费为四年期 1,050 美元（单选一种）或 2,100 美元（两者都申请），另加每年的可撤销许可费，金额取决于餐厅位置和户外设施面积。车行道申请及部分人行道申请须举行公开听证，搭建前须签署可撤销许可协议。" },
+    forms: ["nyc-outdoor-dining", "nyc-fse"], plan: [{ place: "new-york-city", seg: "restaurant" }],
+  },
+  {
+    slug: "chicago-sidewalk-cafe-permit",
+    q: { en: "How do I get a sidewalk cafe permit in Chicago?", zh: "在芝加哥如何申请人行道咖啡座许可？" },
+    a: { en: "Apply to the Department of Business Affairs and Consumer Protection through the city's permitting web portal. You need a valid Retail Food Establishment or tavern license (and a liquor license to serve alcohol there), a certificate of insurance, a site plan with measurements and a photo of the sidewalk. The cafe stays on the sidewalk with 6 feet left clear for pedestrians, and the permit runs from March 1 through the end of February, renewed every year.",
+         zh: "通过市政府许可门户网站向芝加哥商业事务与消费者保护局申请。须持有有效的零售食品场所执照或酒馆执照（如在咖啡座供酒还须有酒类执照），并提交保险证明、标明尺寸的场地平面图和所占人行道的照片。咖啡座只能设在人行道上，须为行人留出 6 英尺通道；许可期为每年 3 月 1 日至次年 2 月底，每年续期。" },
+    forms: ["chi-sidewalk-cafe"], plan: [{ place: "chicago", seg: "restaurant" }],
+  },
+  {
+    slug: "los-angeles-county-dba",
+    q: { en: "Do I need a DBA (fictitious business name) in Los Angeles County?", zh: "在洛杉矶县经营需要登记 DBA（虚拟商业名称）吗？" },
+    a: { en: "Yes if you trade under a name other than your legal name: file a Fictitious Business Name Statement with the Registrar-Recorder/County Clerk, online, in person or by mail. The first filing is $26 for one name and one registrant, plus $5 for each extra name or registrant, and online filing adds a $10.75 service fee. Publication in a Los Angeles County adjudicated newspaper must start within 30 days of filing and run once a week for four weeks.",
+         zh: "如果以法定名称以外的名称经营，就需要：向县登记官/书记官提交虚拟商业名称声明，可在线、现场或邮寄办理。首次申请一个名称、一位登记人收费 26 美元，每增加一个名称或登记人加收 5 美元，在线申请另收 10.75 美元服务费。申请后 30 天内须开始在洛杉矶县的法定公告报纸上刊登，每周一次，连续四周。" },
+    forms: ["lac-fbn", "la-btrc"], plan: [{ place: "los-angeles", seg: "restaurant" }, { place: "los-angeles", seg: "retail" }],
+  },
 ];

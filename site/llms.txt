@@ -140,6 +140,11 @@ Every page has a Markdown copy at the same address ending in .md: [https://www.p
 - [Does a single-member LLC with no employees need an EIN?](https://www.placetta.com/guides/answers/does-a-single-member-llc-need-an-ein.html)
 - [Do restaurant workers in California need a food handler card?](https://www.placetta.com/guides/answers/california-food-handler-card.html)
 - [Can a foreigner form an LLC in Texas?](https://www.placetta.com/guides/answers/can-a-foreigner-form-a-texas-llc.html)
+- [Do I need an FSVP to import food into the US?](https://www.placetta.com/guides/answers/fsvp-for-food-importers.html)
+- [Do I need a federal permit to import wine, beer or spirits?](https://www.placetta.com/guides/answers/federal-permit-to-import-alcohol.html)
+- [How do I get an outdoor dining permit in New York City?](https://www.placetta.com/guides/answers/nyc-outdoor-dining-permit.html)
+- [How do I get a sidewalk cafe permit in Chicago?](https://www.placetta.com/guides/answers/chicago-sidewalk-cafe-permit.html)
+- [Do I need a DBA (fictitious business name) in Los Angeles County?](https://www.placetta.com/guides/answers/los-angeles-county-dba.html)
 
 ## Cities
 - [New York City, United States](https://www.placetta.com/guides/new-york-city/)
