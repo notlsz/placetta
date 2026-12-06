@@ -45,6 +45,7 @@ export type LifeItem = {
   title: Bi;                 // the name an owner knows it by
   detail?: Bi;               // what goes in brackets after it: the form and the fee ("California LLC-1, $70")
   when?: Bi;                 // the condition, in words ("if you sell upholstered furniture")
+  titleAt?: Record<string, Bi>;  // the title where the place's own filing is something else (a registration, not a permit)
   whenAt?: Record<string, Bi>;   // the condition where it differs by state, keyed by the state of the filing it is
   why: Bi;                   // one plain line: what it is and why it matters
   agency: Bi;
@@ -248,10 +249,12 @@ export const LIFECYCLE: LifeItem[] = [
   {
     id: "life-outdoor", stage: "open", kind: "filing", level: "city", unless: ["terrace"], segments: ["restaurant"],
     // every city's own permit for tables outside that the library holds (the first one filed at the place)
-    refs: ["nyc-outdoor-dining", "chi-sidewalk-cafe", "fr-par-terrasse", "fr-terrasse", "be-bru-terrasse", "de-ber-terrasse", "nl-terras", "es-mad-terraza", "it-mil-dehors",
+    refs: ["nyc-outdoor-dining", "chi-sidewalk-cafe", "la-sidewalk-dining", "sf-sidewalk-seating", "sj-sidewalk-seating", "fr-par-terrasse", "fr-terrasse", "be-bru-terrasse", "de-ber-terrasse", "nl-terras", "es-mad-terraza", "it-mil-dehors",
       "at-vie-gastgarten", "ch-zrh-boulevard", "dk-cph-udeservering", "dk-aar-udeservering", "se-sto-uteservering", "gb-pavement", "ie-outdoor", "mx-cdmx-enseres"],
     title: L("Outdoor dining permit", "户外用餐许可"), when: L("if you seat customers outside", "如果您在户外设座"),
-    why: L("Tables on the sidewalk or the street need the city's own permit, apart from the restaurant's.", "在人行道或街道上摆放桌椅，需另取市政府的许可，与餐厅本身的许可分开。"),
+    // San Francisco's sidewalk tables need only a registration since August 2025 (sf-sidewalk-seating)
+    titleAt: { SF: L("Sidewalk seating registration", "人行道座位登记") },
+    why: L("Tables on the sidewalk or the street need the city's own approval, apart from the restaurant's permits.", "在人行道或街道上摆放桌椅，需另取市政府的批准，与餐厅本身的许可分开。"),
     agency: L("The city", "市政府"),
   },
   /* a franchised location: what the franchise rules give the owner before signing (the franchisor files; the owner checks) */

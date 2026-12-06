@@ -23,6 +23,9 @@ cbp-5106 cbp-301 cbp-ace fda-ffr ca-cdph-pfr ca-edd-de1 co-tax co-ui tx-twc chi-
 cup-license cup-building dly-license dly-building fre-business-tax tor-license gln-brc mil-license smc-health-permit ca-abc""".split())
 # pages that refuse curl, read word for word through WebFetch (asked whether the exact sentence is on the page), by day
 WEBFETCH_SEEN = {
+    # San José's outdoor dining guide (src/forms/finish.ts, sj-sidewalk-seating): the city's site gives curl a 403; the
+    # sentence was read in two halves through WebFetch, whose quotes stop at 125 characters
+    "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/planning-guides/conversion-of-parking-to-outdoor-uses-dining": "2026-12-06",
     # France's trade mark office (src/licenses/major.ts, fr-trademark): the session's shell can't reach inpi.fr
     "https://www.inpi.fr/realiser-demarches/propriete-intellectuelle/deposant-et-cout-dune-marque": "2026-12-04",
     # Los Angeles County's yearly health permit renewal (registry.ts, lac-health-permit renewsProof): the host gives curl no connection

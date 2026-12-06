@@ -57,11 +57,12 @@ item in a row on one axis, one focus per screen).
    sentence it saved becomes a proposed registry entry for the watch run to verify (proof-read) and add, so the next
    business in that city gets the step claimed, not "We'll confirm".
 6. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
-   with their condition. Tables outside are a condition now (`life-outdoor` in src/forms/lifecycle.ts: New York's Dining
-   Out, Chicago and fifteen places abroad); add each city's own form to its refs: Los Angeles (Al Fresco, the R-permit),
-   San Francisco (Shared Spaces), San José. Then live entertainment and valet (Los Angeles Police Commission), grease
-   and wastewater (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at
-   75 or more indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
+   with their condition. Tables outside are a condition now (`life-outdoor` in src/forms/lifecycle.ts: New York, Chicago,
+   Los Angeles, San Francisco, San José and fifteen places abroad); add each remaining city's own form to its refs:
+   Palo Alto (parklets), Hong Kong (the Food and Environmental Hygiene Department's outside seating accommodation,
+   streamlined in April 2026). Then live entertainment and valet (Los Angeles Police Commission), grease and wastewater
+   (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75 or more
+   indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
 7. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
 8. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
@@ -84,7 +85,8 @@ item in a row on one axis, one focus per screen).
   beside its flag and in its own words; changing a password is a sheet on a phone, and every dialog keeps the field
   being typed in (it took one letter before); Gmail connects today by an app password and each calendar by its private
   link, so three rows no longer say "Opens soon"; "copied" is said only when it was; abroad, "you may also need" holds
-  the place's own filings (Hong Kong's liquor licence, Paris's terrace).
+  the place's own filings (Hong Kong's liquor licence, Paris's terrace). Then Los Angeles's sidewalk dining R-permit,
+  San Francisco's free sidewalk registration and San José's Al Fresco seating permit, each read on the city's page.
 - 2026-12-06: the file and the scheduled task made. Same day, by hand: Connections lists each app once and seven
   apps connect in one click (the OAuth state key no longer waits on a secret); "show me where" reads Cantonese and
   Traditional Chinese; Palo Alto's own steps, California's alcohol server training and the franchise rules are in the

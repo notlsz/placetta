@@ -130,8 +130,8 @@ export function alsoFor(o: { places: string[]; segment: Segment; have: Have; tod
     // producer organization sets, or a filing whose agency explains its fee in words
     const unknownFee = i.kind === "filing" && fee == null && verified && !i.feeless && !f?.feeNote && f?.method !== "insurer";
     rows.push({
-      id: i.id, group, stage: i.stage, kind: i.kind, level: f?.level ?? i.level, title: i.title, why: i.why, agency, verified,
-      line: line(i.title, detail, (f && i.whenAt?.[f.where]) || i.when, unknownFee),
+      id: i.id, group, stage: i.stage, kind: i.kind, level: f?.level ?? i.level, title: (f && i.titleAt?.[f.where]) || i.title, why: i.why, agency, verified,
+      line: line((f && i.titleAt?.[f.where]) || i.title, detail, (f && i.whenAt?.[f.where]) || i.when, unknownFee),
       sources: [{ agency, url, ...(verified ? { quote: proof!.quote, read: seen } : {}) }],
       fee, ...(i.form ? { form: i.form } : f ? { form: f.form } : {}), ...(f ? { registry: f.id } : {}), ...(i.decides ? { decides: i.decides } : {}), ...(i.verify ? { verify: i.verify } : {}),
       ...(i.specialist ? { specialist: i.specialist } : {}), ...(verified && (i.renews ?? f?.renews) ? { renews: i.renews ?? f!.renews } : {}),
