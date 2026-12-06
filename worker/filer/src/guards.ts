@@ -32,11 +32,14 @@ const CAPTCHA_FRAME = /recaptcha|hcaptcha|challenges\.cloudflare\.com|turnstile|
 const CAPTCHA_MARK = /g-recaptcha|h-captcha|cf-turnstile|captcha/i;
 const ID_HOST = /(^|\.)(id\.me|login\.gov)$/i;
 const CARD = /\b(card|cvv|cvc|csc|security code|expir|routing|account number|acct|iban|bank account)\b|^cc-/i;
-// a passport number in the languages the visa portals use (src/visaPlaybooks.ts: Benin's and Chad's pages are French)
-const SECRET = /\b(ssn|social security|itin|taxpayer identification|passport|passeport|pasaporte|passaporto|reisepass|паспорт\S*)\b|护照号|護照號|旅券番号/i;
+// a passport number in the languages the visa portals use (src/visaPlaybooks.ts: Benin's and Chad's pages are French).
+// \b is ASCII-only, so Cyrillic stands outside it; German compounds ("Kinderreisepass", "Reisepassnummer", "Passnummer")
+// have no boundary, so they stand outside it too (2026-12-06: "Номер паспорта", "Número do passaporte" and
+// "Reisepassnummer" slipped past).
+const SECRET = /\b(ssn|social security|itin|taxpayer identification|passport|passeport|pasaporte|passaporto|passaporte|pa(ss|ß)[- ]?nr)\b|reisepa(ss|ß)|pa(ss|ß)-?nummer|паспорт|护照号|護照號|旅券番号/i;
 /** A date or number that belongs to a passport or another document, not to a card: "Passport expiry date" and
  *  "Date d'expiration de votre passeport" are never the fee (2026-12-04, the visa portals). */
-const DOCUMENT = /passport|passeport|pasaporte|passaporto|reisepass|паспорт|护照|travel document|document de voyage|visa\b|permit|licen[cs]e|id card|identity/i;
+const DOCUMENT = /passport|passeport|pasaporte|passaporto|passaporte|reisepa(ss|ß)|pa(ss|ß)-?nummer|паспорт|护照|travel document|document de voyage|visa\b|permit|licen[cs]e|id card|identity/i;
 const CODE = /one-time|verification code|security code sent|sms code|text message code|enter the code/i;
 
 const describeControl = (c: Control) => `${c.label} ${c.name} ${c.id}`.trim();
@@ -80,7 +83,7 @@ export function approvedEin(p?: Payload | null): string | null {
  *  ITIN or passport is still the person's. */
 /** A passport's other lines (its dates, issuing country, type, the scan) aren't its number: only the number is the
  *  applicant's own line. An SSN, ITIN or taxpayer number line always is. */
-const PASSPORT_NOT_NUMBER = /\b(date|dates|expir\w*|issu\w*|d[ée]livr\w*|valid\w*|country|pays|pa[ií]s|type|place|lieu|lugar|authority|autorit[ée]|photo|scan|cop(y|ie)|upload|nationalit\w*)\b|有效期|签发|簽發|日期/i;
+const PASSPORT_NOT_NUMBER = /\b(date|dates|expir\w*|issu\w*|d[ée]livr\w*|valid\w*|country|pays|pa[ií]s|type|place|lieu|lugar|authority|autorit[ée]|photo|scan|cop(y|ie)|upload|nationalit\w*|validade|emiss\w*|emitid\w*|expedi\w*|venc\w*|tipo|local|c[óo]pia|foto|nacionalidade|autoridade)\b|datum|g[üu]ltig|ausstell|ausgestellt|ablauf|beh[öo]rde|staatsangeh|kopie|дата|срок|выда|действ|истеч|страна|мест|фото|скан|копи|гражданств|орган|有效期|签发|簽發|日期/i;
 const ALWAYS_SECRET = /\b(ssn|social security|itin|taxpayer identification)\b/i;
 export const numberLine = (c: Control) => {
   const d = describeControl(c);

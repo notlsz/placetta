@@ -10,7 +10,7 @@
 export type LegalDoc = { id: "terms" | "privacy" | "authorization" | "ai"; title: { en: string; zh: string }; updated: string; body: { en: string; zh: string } };
 
 /** The date of this version. Every document also says it takes effect on this date. */
-export const UPDATED = "2026-10-29";
+export const UPDATED = "2026-12-06";
 
 const TERMS_EN = `Effective date: ${UPDATED}. If you accepted an earlier version, this version applies to you from the day you accept it in the app, or from 30 days after we notify you of it by email or in the app if you keep using the service after then, whichever comes first. Until then, the previous version applies.
 
@@ -289,7 +289,7 @@ An owner or admin can make a token in Settings that lets an AI assistant you use
 
 ## Security
 
-Placetta protects your information with the measures in our Privacy Policy, under "Security", and on our Trust page, https://placetta.com/trust, which also says what isn't finished yet. Placetta doesn't hold SOC 2 or any other security certification today. If a security incident exposes your workspace's information, we will tell the owners by email without undue delay, and within 72 hours of confirming that their information was involved, unless the law sets a shorter time.
+Placetta protects your information with the measures in our Privacy Policy, under "Security", and on our Trust page, https://placetta.com/trust, which also says what isn't finished yet. If a security incident exposes your workspace's information, we will tell the owners by email without undue delay, and within 72 hours of confirming that their information was involved, unless the law sets a shorter time.
 
 ## Ending your use
 
@@ -696,7 +696,7 @@ Odelia 是快哉的 AI 助理，专门为您的企业处理合规工作：执照
 
 ## 安全
 
-快哉通过隐私政策“安全”一节以及我们的信任与安全页面 https://placetta.com/trust 所述的措施保护您的信息；该页面也列明了尚未完成的事项。快哉目前未持有 SOC 2 或任何其他安全认证。如发生安全事件导致您工作区的信息泄露，我们会在确认相关信息受影响后，及时并在 72 小时内通过邮件告知所有者，法律规定更短期限的，从其规定。
+快哉通过隐私政策“安全”一节以及我们的信任与安全页面 https://placetta.com/trust 所述的措施保护您的信息；该页面也列明了尚未完成的事项。如发生安全事件导致您工作区的信息泄露，我们会在确认相关信息受影响后，及时并在 72 小时内通过邮件告知所有者，法律规定更短期限的，从其规定。
 
 ## 停止使用
 
@@ -1051,7 +1051,7 @@ Applications already submitted to an agency are held by that agency under its ow
 
 ## Security
 
-Placetta doesn't hold SOC 2 or any other security certification today. What we do:
+What we do to protect your information:
 
 - Information is encrypted in transit, and encrypted at rest by our hosting and database providers.
 - Agency portal logins are encrypted in a vault. They are opened only to do what an owner approved, and each opening is logged. The AI model never sees the password.
@@ -1352,7 +1352,7 @@ const PRIVACY_ZH = `生效日期：${UPDATED}。
 
 ## 安全
 
-快哉目前未持有 SOC 2 或任何其他安全认证。我们采取的措施包括：
+我们为保护您的信息采取的措施包括：
 
 - 信息在传输过程中加密，并由我们的托管和数据库服务提供方进行静态加密。
 - 机构网站登录信息加密存放在保险库中，只在执行所有者已批准的事项时打开，每次打开都有记录。AI 模型看不到密码。

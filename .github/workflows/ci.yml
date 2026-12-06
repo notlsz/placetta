@@ -95,6 +95,8 @@ jobs:
       # every registry entry: a jurisdiction, a currency that fits it, a proof or a stated reason it has none (it went
       # 114 failures stale while it ran only by hand)
       - run: npm run test:registry
+      # the bugs property tests found still live on 2026-12-06: places in addresses, kitchenware, twin lines, unknown fees
+      - run: npm run test:live-bugs
       - run: npm run test:documents
       - run: npm run test:lessons
       # every place the library can read, times ten kinds of business, through the one Find licenses resolver: the
