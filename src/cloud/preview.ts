@@ -596,6 +596,31 @@ async function functions(name: string, req: Request, c: { sub: string; aal: stri
       }
       if (body.action === "disconnect") { db.tables.integrations = t("integrations").filter(i => !(i.workspace_id === ws && i.kind === body.kind)); save(); return json({ ok: true }); }
       if (body.action === "feed_url") return json({ ok: true, url: `https://calendar.placetta.com/preview/${ws.slice(0, 8)}.ics` });
+      // banks through Plaid (integrations/plaid.ts): Plaid's own test bank, read only, owners only
+      if (String(body.action).startsWith("bank_")) {
+        const no = needOwner(); if (no) return no;
+        const links = () => t("bank_links").filter(l => l.workspace_id === ws);
+        if (body.action === "bank_link_token") return json({ ok: true, link_token: "link-sandbox-00000000-0000-0000-0000-000000000000" });
+        if (body.action === "bank_exchange") {
+          const row = { id: crypto.randomUUID(), workspace_id: ws, institution: "First Platypus Bank", status: "linked", linked_at: now(), accounts: [
+            { id: "acc-chk", name: "Business Checking", mask: "0000", type: "depository", subtype: "checking", current: 24210.55, available: 23980.1, currency: "USD" },
+            { id: "acc-sav", name: "Business Savings", mask: "1111", type: "depository", subtype: "savings", current: 61500, available: 61500, currency: "USD" },
+            { id: "acc-cc", name: "Business Credit Card", mask: "3333", type: "credit", subtype: "credit card", current: 1842.37, available: 8157.63, currency: "USD" }] };
+          db.tables.bank_links = [...links().filter(l => l.institution !== row.institution), row, ...t("bank_links").filter(l => l.workspace_id !== ws)]; save();
+          return json({ ok: true, link: row });
+        }
+        if (body.action === "bank_accounts") return json({ ok: true, available: true, links: links() });
+        if (body.action === "bank_transactions") {
+          const d = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+          return json({ ok: true, days: 30, waiting: false, transactions: links().length ? [
+            { id: "t1", account: "acc-chk", date: d(1), name: "Square payout", amount: -2310.4, currency: "USD", pending: true, category: "INCOME" },
+            { id: "t2", account: "acc-chk", date: d(2), name: "Sysco", amount: 812.4, currency: "USD", pending: false, category: "GENERAL_MERCHANDISE" },
+            { id: "t3", account: "acc-cc", date: d(4), name: "PG&E", amount: 486.12, currency: "USD", pending: false, category: "RENT_AND_UTILITIES" },
+            { id: "t4", account: "acc-chk", date: d(6), name: "Gusto payroll", amount: 9120, currency: "USD", pending: false, category: "TRANSFER_OUT" },
+            { id: "t5", account: "acc-chk", date: d(9), name: "City of San Jose", amount: 375, currency: "USD", pending: false, category: "GOVERNMENT_AND_NON_PROFIT" }] : [] });
+        }
+        if (body.action === "bank_unlink") { db.tables.bank_links = t("bank_links").filter(l => !(l.workspace_id === ws && l.id === body.link_id)); save(); return json({ ok: true }); }
+      }
       return json({ ok: true });
     }
     case "file": {

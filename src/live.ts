@@ -207,7 +207,7 @@ export const API_MODELS = [{ id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5"
 /** Tools that only look things up. When the model asks for several in one round, they run at the same time; anything
  *  that changes the workspace runs on its own, in the order the model asked, so a lookup after a change sees it. */
 export const READ_ONLY = new Set(["find_documents", "read_records", "store_checks", "where_we_stand", "read_calendar", "find_official_forms", "network_lessons", "skill_read", "memory_search", "search_past_chats", "check_progress", "address_rules",
-  "inspection_guide", "appeal_options", "visa_options", "license_rules", "city_records", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile", "find_customers"]);
+  "inspection_guide", "appeal_options", "visa_options", "license_rules", "city_records", "search_email", "read_email", "find_files", "get_income", "get_bank", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile", "find_customers"]);
 /** Every tool the model asked for in one round, results in its order: a run of lookups together, everything else one by one. */
 export const runAll = <R>(uses: Block[], one: (u: Block) => Promise<R>): Promise<R[]> => runAllWith(READ_ONLY, uses, one);
 /** The Messages API tool loop with Odelia's lookups side by side (src/agentCore.ts). */
@@ -3561,6 +3561,26 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const r = await svc.integration<{ year: number; total_income: number; currency: string | null }>("books_income", { year });
           mark();
           return r;
+        },
+      },
+      {
+        name: "get_bank",
+        description: "The business's bank accounts linked through Plaid (Finances), read only: each bank, each account's name, last four digits and balances (credit cards and loans are money owed, not cash), and the last 1 to 90 days of transactions, newest first. A positive amount is money out, a negative one money in, as Plaid sends it. Use it for cash on hand, where money went, recurring charges, and whether an agency's fee has cleared. Owners only. It can't move money and nothing here can.",
+        inputSchema: { type: "object", properties: { days: { type: "number", description: "1 to 90, default 30" } } },
+        async execute(i) {
+          const days = i.days === undefined ? 30 : Math.round(Number(i.days));
+          if (!(days >= 1 && days <= 90)) throw new Error("days must be from 1 to 90");
+          S("searching", L("Reading the linked bank accounts", "读取已连接的银行账户"));
+          const a = await svc.integration<{ available: boolean; links: { institution: string | null; status: string; accounts: { name: string; mask: string | null; type: string; current: number | null; available: number | null; currency: string | null }[] }[] }>("bank_accounts", {});
+          if (!a.links.length) throw new Error("No bank is linked. The owner links one in Finances, through Plaid, read only.");
+          const t = await svc.integration<{ waiting: boolean; transactions: { date: string; name: string; amount: number; currency: string | null; pending: boolean; category: string | null }[] }>("bank_transactions", { days })
+            .catch((e: unknown) => ({ waiting: false, transactions: [], error: e instanceof Error ? e.message : String(e) }));
+          mark();
+          return {
+            banks: a.links.map(l => ({ bank: l.institution, needs_sign_in_again: l.status === "relink", accounts: l.accounts })),
+            days, transactions: t.transactions.slice(0, 150), ...(t.waiting ? { note: "The bank is still sending its transactions; ask again in a few minutes." } : {}),
+            ...("error" in t ? { transactions_error: t.error } : {}),
+          };
         },
       },
       {

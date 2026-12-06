@@ -545,6 +545,13 @@ CAPTCHA, the fee) open in the same browser, here and in the licence's drawer. No
 sign-in she can't do goes to the person on the live page. Tested in a real browser:
 QA walk "take-control" (watch, Take control, type, Hand back, and Escape closing only the top window).
 
+**Banks through Plaid (2026-12-05).** The founder: "add plaid". Copied from Claude's personal finances, which links banks
+through Plaid's own window: the owner picks the bank and signs in there, Placetta never sees the bank password or a
+whole account number, and gets back read-only access (balances and the last 90 days of transactions). Finances shows
+"Cash in the bank" (cash, card balances owed, each account by its last four, the last 30 days in and out), Reconnect
+when a bank needs its sign-in again, and Unlink; Odelia reads it with get_bank. Off until Placetta's PLAID_CLIENT_ID
+and PLAID_SECRET are set (PLAID_ENV=production after Plaid approves; Sandbox by default).
+
 **Company finances (beta).** Copied from Claude's: the Beta landing (one promise, Get started, the kinds of answers as
 cards around it, marked as illustrations), "What do you want to work on?" as a grid of twelve goals, the linking screen's
 three promises (only reads and can't move money, the provider's own sign-in, unlink and it stops) with "How your data is

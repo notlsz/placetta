@@ -2814,6 +2814,30 @@ answers again" at 13:00 as "it is fixed" from one good request.
 - Before calling a page moved, ask its own address more than twice. A search that still lists the address is a sign
   the page is where it was.
 
+## 2026-12-05: Finances was never measured, so its first redraw clipped a bank's number and hid a button
+
+**What happened.** Redrawing Finances' pictures (src/finArt.tsx), the screenshots showed the intro's bank card cutting
+"Larkhollow Trust 4821" to "…48", every app's icon sitting high in its tile, and, on a phone, the goals' Continue
+button and the link step's last line 4px under the chatbar when scrolled to the end. None had been caught: the fit
+check (scripts/fit-check.mjs) opens the pages in its own hand-kept list, and Finances, added in November, was never on
+it.
+
+**Why.** Three rules written for something else won over the new ones, and nothing measured the page to show it:
+- an old `.fin-c3 { width: 262px; }` further down src/fine.css beat the card's new width;
+- `.fin-apps li > span` (the row's name and line) also matched the icon's tile, a span too, and made it a column;
+- `.fin-step` set its own bottom room (150px) after `.page`'s (196px on a phone), so the chatbar covered its end.
+
+**Rules.**
+- Every address in the app's own table (src/route.ts `SLUG`) is opened by the fit check; `node --test
+  scripts/fit-pages.test.mjs` fails in CI for one that isn't (staff-only and settings, opened tab by tab, are named).
+- A page's step that lives in the browser (Finances' intro, goals, link, page) is a state of its own in the check,
+  set before the page opens.
+- A rule on `li > span` (or any bare element under a list) is written `:not()` the icon it sits beside, or on a class.
+- A page leaves its bottom room to `.page`: a page's own padding sets the top and sides only.
+- Illustrations tilted on purpose are measured in their own frame: the alignment check skips what's inside a box
+  turned by a few degrees, and the fit check lets a layer marked `data-bleed` run past the edge. On a phone the same
+  cards stand straight in the flow and are checked like any card.
+
 
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 

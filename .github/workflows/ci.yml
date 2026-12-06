@@ -32,6 +32,8 @@ jobs:
       # takes the page with it. .oxlintrc.json makes react/rules-of-hooks an error; nothing ran it before (LESSONS.md, 2026-12-05)
       - name: Hooks in the same order on every render
         run: npm run test:lint
+      - name: Finances reads a bank right (where money went, what repeats)
+        run: npm run test:finances
       # what the deploy builds and the repo doesn't hold: the guide pages, the stores check and the beam bundle. Built
       # here so every check below reads what production serves, on the pinned day, so it never fails by the calendar
       - name: Generated site files
@@ -247,6 +249,8 @@ jobs:
         run: node --test scripts/soc2-evidence.test.mjs scripts/log-export.test.mjs scripts/access-review.test.mjs scripts/mint-role-key.test.mjs
       - name: Every schedule is one the lateness check can read
         run: node --test scripts/schedule-age.test.mjs
+      - name: Every page is opened by the fit check
+        run: node --test scripts/fit-pages.test.mjs
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with: { go-version: stable, cache: false }
       # Built from the Go module proxy at an exact version, so the download is checked against sum.golang.org.

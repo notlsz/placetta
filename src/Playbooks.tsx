@@ -28,7 +28,7 @@ function Card({ s }: { s: Skill }) {
   const files = (s.files ?? []).map(id => ws.docs.find(d => d.id === id || d.name === id)).filter((d): d is NonNullable<typeof d> => !!d);
   const steps = s.body.split(/\n/).map(l => l.trim()).filter(l => /^\d+[.)]/.test(l)).length;
   const site = s.taught?.url ? host(s.taught.url) : "";
-  const origin = s.taught ? B(`Learned from a tutorial${site ? `: ${site}` : ""}`, `从教程学会${site ? `：${site}` : ""}`) : s.kind === "rule" ? B("Rule from a mistake", "从错误中学到的规则") : s.kind === "license" ? B(`Licence researched${s.place ? `: ${s.place}` : ""}`, `已研究的执照${s.place ? `：${s.place}` : ""}`) : s.interviewed ? B("From your answers", "根据您的回答") : s.source === "placetta" ? B("From Placetta", "快哉内置") : s.source === "you" ? B("Written by you", "您编写的") : B("Learned while working", "工作中学会的");
+  const origin = s.taught ? B(`Learned from a tutorial${site ? `: ${site}` : ""}`, `从教程学会${site ? `：${site}` : ""}`) : s.kind === "rule" ? B("Rule from a mistake", "从错误中学到的规则") : s.kind === "license" ? B(`License researched${s.place ? `: ${s.place}` : ""}`, `已研究的执照${s.place ? `：${s.place}` : ""}`) : s.interviewed ? B("From your answers", "根据您的回答") : s.source === "placetta" ? B("From Placetta", "快哉内置") : s.source === "you" ? B("Written by you", "您编写的") : B("Learned while working", "工作中学会的");
   return (
     <li className={"pb" + (s.on ? "" : " off")}>
       <div className="pb-h">
