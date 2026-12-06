@@ -3654,3 +3654,25 @@ the day it was run, so a date that moves with the clock always passed where it w
   Nothing generated may depend on the day the build runs.
 - test:seo checks the site twice: as of today and as of a day far ahead (`SEO_TODAY=2099-01-01`); any output that
   moves with the date fails the second.
+
+## 2026-12-06: the guard let an approved value go as it stood into any box: an email in "Website", a whole address in "Postcode", a citizenship in "Country of residence"
+
+**What happened.** The 13 held-out sets count, for each box, the approved values the guard would let the model type.
+513 times across them it let in an approved value that belongs in another box: the business's email in a website box
+and its web address in an email box, the business's name or its whole address in "Postcode", "Post town" or "Address
+line 1", the owner's citizenship in "Country of residence" or "Country of headquarters", and the country of
+incorporation in "Country of citizenship". The rules never read any of these; the model could still have typed them,
+and the guard would have passed each one, because it was an approved value.
+
+**Why.** The guard checked a rendering (a postcode cut from the address, "Vereinigte Staaten" for the United States)
+against the box it was going in, but let an approved value go in as it stood without asking what kind of box it was.
+"Headquarters" was not a company's word, so a person's country went into a company's box.
+
+**Rules.**
+- An approved value as it stands fits only a box of its kind: an email box takes an email address, a web address box a
+  web address, a box for one part of an address no whole address and no name, a street or whole-address box no name.
+- An approved country goes in a box only where it is that box's by whose it is (a person's or a company's) and by
+  which tie (citizenship, residence, seat, formation). Where the box doesn't say whose or which, it may take any.
+- A headquarters, a head office or a principal place of business is a company's.
+- Measure the guard by what it lets in, not only by what the rules read: count the held-out boxes where an approved
+  value from another box would pass.

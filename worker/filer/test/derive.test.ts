@@ -843,6 +843,49 @@ test("the live bench's finds: a yes or no about one thing answers no box about a
   assert.ok(okB("CA", box("State"), tx));
 });
 
+// a UK company with a Japanese owner who lives in Spain: each approved value has one kind of box it may go in as it is
+const L: Payload = { fields: [["Business name", "Lotus Tea Ltd"], ["Business email", "hello@lotustea.co.uk"], ["Website", "www.lotustea.co.uk"], ["Business address", "14 Market Street, Bristol BS1 1JQ, United Kingdom"], ["Country of incorporation", "United Kingdom"], ["Owner's country of citizenship", "Japan"], ["Owner's country of residence", "Spain"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okL = (v: string, c: Control, site = "https://www.gov.uk/form", page?: Control[]) => !!(c.tag === "select" ? optionFor(v, L, c, page, site) : fieldFor(v, L, c, page, site));
+
+test("an approved value goes in a box of its own kind: no web address in an email box, no whole address or name in a postcode, no citizenship in a country of residence", () => {
+  const es = "https://sede.example.es/x", addr = "14 Market Street, Bristol BS1 1JQ, United Kingdom";
+  // an email box takes the email, a web address box the web address, and neither the other or the business's name
+  assert.ok(okL("hello@lotustea.co.uk", box("Email address")));
+  assert.equal(okL("www.lotustea.co.uk", box("Email address")), false);
+  assert.ok(okL("www.lotustea.co.uk", box("Website")));
+  assert.equal(okL("hello@lotustea.co.uk", box("Website")), false);
+  assert.equal(okL("Lotus Tea Ltd", box("Website address")), false);
+  assert.equal(okL("www.lotustea.co.uk", box("Correo electrónico"), es), false);
+  assert.equal(okL("hello@lotustea.co.uk", box("Sitio web"), es), false);
+  // a box for one part of an address takes that part, never the whole address or the business's name
+  const uk = ["Address line 1", "Address line 2", "Town or city", "Postcode"].map((l) => box(l));
+  assert.ok(okL("BS1 1JQ", uk[3], undefined, uk));
+  assert.equal(okL(addr, uk[3], undefined, uk), false);
+  assert.equal(okL("Lotus Tea Ltd", uk[3], undefined, uk), false);
+  assert.ok(okL("Bristol", uk[2], undefined, uk));
+  assert.equal(okL(addr, uk[2], undefined, uk), false);
+  assert.ok(okL("14 Market Street", uk[0], undefined, uk));
+  assert.equal(okL("Lotus Tea Ltd", uk[0], undefined, uk), false);
+  assert.ok(okL(addr, box("Business address")));
+  // a box that names a phone as well as an email takes either, and a building's name is the first line of an address
+  const R: Payload = { fields: [["Business phone", "+44 117 496 0000"], ["Building name", "Rose House"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  assert.ok(fieldFor("+44 117 496 0000", R, box("Email or phone number")));
+  assert.ok(fieldFor("Rose House", R, uk[0], uk, "https://www.gov.uk/form"));
+  // a country goes where it is that box's by whose it is and by which tie: a headquarters is the company's, a
+  // residence is not a citizenship, a passport is a citizenship, and a citizenship is a person's
+  assert.ok(okL("United Kingdom", box("Country of headquarters")));
+  assert.equal(okL("Japan", box("Country of headquarters")), false);
+  assert.equal(okL("Spain", box("Country of headquarters")), false);
+  assert.ok(okL("Spain", box("Country of residence")));
+  assert.equal(okL("Japan", box("Country of residence")), false);
+  assert.ok(okL("Japan", box("Passport country")));
+  assert.equal(okL("Spain", box("Passport country")), false);
+  assert.ok(okL("Japan", box("Country of citizenship")));
+  assert.equal(okL("United Kingdom", box("Country of citizenship")), false);
+  assert.ok(okL("United Kingdom", box("Country of incorporation")));
+  assert.equal(okL("Japan", box("Country of incorporation")), false);
+});
+
 // the fourth blind set's approved values: a US company with a Mexican owner who lives in Spain, a "No" to live music
 const X: Payload = { fields: [["Expected annual sales", "$1,480,000"], ["Monthly rent", "$3,850"], ["Number of employees", "22"], ["Seating capacity", "85"], ["Will the business sell alcohol?", "Yes"], ["Will food be prepared on site?", "Yes"], ["Will the business play live music?", "No"], ["Country of incorporation", "United States"], ["Owner's country of citizenship", "Mexico"], ["Owner's country of residence", "Spain"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
 const okX = (v: string, c: Control, site?: string, page?: Control[]) => !!(c.tag === "select" ? optionFor(v, X, c, page, site) : fieldFor(v, X, c, page, site));

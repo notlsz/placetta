@@ -1503,7 +1503,7 @@ const COUNTRY_WORDS: [RegExp, string[]][] = [
   [/ประเทศ|สัญชาติ/u, ["th"]],
 ];
 // a country of a company (where it was formed or registered) or of a person (citizenship, birth); "nationality" is both
-const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\w*|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\w*|company|corporation|entity|constitution|constituci[oó]n|constitui\\w*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\w*|enregistr\\w*|registro|registrazione|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*)(?![\\p{L}])|έδρ\\p{L}*|設立|设立|설립|注册|登記|登记|法人|법인|公司|회사`, "iu");
+const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\w*|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\w*|company|corporation|entity|headquarters|head office|principal (place of business|office)|hauptsitz|constitution|constituci[oó]n|constitui\\w*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\w*|enregistr\\w*|registro|registrazione|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*)(?![\\p{L}])|έδρ\\p{L}*|設立|设立|설립|注册|登記|登记|法人|법인|公司|회사|本社|本店|总部|總部|본사`, "iu");
 const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\w*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon|statsborgerskab|statsborgerskap|medborgarskap|kansalaisuus|obywatelstwo|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|vatanda[şs]l[ıi]k|kewarganegaraan|passports?|passeport|pasaporte|passaporto|passaporte|reisepass|paspoort|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|f[æa]ðing\\p{L}*|vegabr[ée]f\\p{L}*|urodzeni\\p{L}*|narozen[íi]\\p{L}*|narodenia|sz[üu]let[ée]s\\p{L}*|na[șşs]ter\\p{L}*|do[ğg]um|ro[đd]enj\\p{L}*|geboorte\\p{L}*|nascimento|f[öo]delse\\p{L}*|f[øo]dsel\\p{L}*|syntym[äa]\\p{L}*|paszport\\p{L}*|[úu]tlev[ée]l\\p{L}*|pa[șş]aport\\p{L}*|putovnic\\p{L}*)(?![\\p{L}])|γέννησ\\p{L}*|διαβατήρ\\p{L}*|рождени\\p{L}*|паспорт\\p{L}*|出生|출생|시민권|公民|自然人|护照|護照|旅券|여권|гражданство|громадянство|אזרחות`, "iu");
 const countryKind = (text: string) => { const e = ENTITY_KIND.test(text), p = PERSON_KIND.test(text); return e === p ? null : e ? "entity" : "person"; };
 // a box's neighbours say whose block it is in: a first name, a sex or a date of birth beside it are a person's
@@ -1634,11 +1634,21 @@ const NAMES_IN: Record<string, Record<string, string[]>> = {
 };
 /** The approved country's code, from a field approved as a country, or null. */
 const countryValueOf = (value: string, label = "") => (!label || COUNTRY_FIELD.test(label)) && !/[,\d]/.test(value) ? countryCodeOf(value) : null;
+/** Whether a box asks for a country: by its words, or by its choices where at least half of three or more are countries. */
+const asksCountry = (c: FieldText, site?: string) => { const o = c.options ?? []; return countryWordIn(c, site) || (o.length >= 3 && o.filter((x) => countryCodeOf(x)).length * 2 >= o.length); };
+/** Whether a country approved under this label plainly belongs to another box than this one: a person's in a
+ *  company's ("Owner's country of citizenship" in "Country of headquarters"), a company's in a person's, or by a tie
+ *  that never answers the box's (a citizenship in "Country of residence"). Not where the box doesn't say whose or which. */
+function countryMisfits(label: string, c: FieldText, site?: string, page: FieldText[] = [c]): boolean {
+  if (!asksCountry(c, site)) return false;
+  const s = said(c), bt = tieOf(s), mt = tieOf(label);
+  const box = countryKind(s) ?? pageKind(c, page), mine = countryKind(label) ?? (mt === "reside" ? "person" : null);
+  return (!!box && !!mine && box !== mine) || tiesClash(bt, mt) || (bt === "formed" && mine === "person" && box !== "person");
+}
 function countryRenderings(code: string, label: string, c: FieldText, site?: string, page: FieldText[] = [c]): string[] {
   const s = said(c);
   const options = c.options ?? [];
-  const asks = countryWordIn(c, site) || (options.length >= 3 && options.filter((o) => countryCodeOf(o)).length * 2 >= options.length);
-  if (!asks) return [];
+  if (!asksCountry(c, site)) return [];
   // whose the approved country is: a company's or a person's by its words, and where someone lives is a person's
   const bt = tieOf(s), mt = tieOf(label);
   const box = countryKind(s) ?? pageKind(c, page), mine = countryKind(label) ?? (mt === "reside" ? "person" : null);
@@ -1698,14 +1708,45 @@ function topicsOf(text: string): Set<string> {
 /** Whether a yes (or no) about the label's topics answers a question about the box's. */
 const answersTopic = (label: Set<string>, box: Set<string>, yes: boolean) =>
   [...label].some((k) => box.has(k) || (yes ? box.has(NARROWER[k]) : [...box].some((b) => NARROWER[b] === k)));
-/** Whether an approved value may go in this box as it stands: a yes or no about a topic we know never answers a box
- *  that asks about another ("No" to selling alcohol in "Will food be prepared on site?"); every other value may. */
-export function exactFits(f: { label: { en: string }; value: string }, c?: FieldText): boolean {
-  const yn = c ? yesNoOf(f.value) : null;
-  if (yn === null || !c) return true;
-  const x = topicsOf(said(c)), y = topicsOf(f.label.en);
-  return !(x.size && y.size && !answersTopic(y, x, yn));
+// a box for an email address, and one for a web address ("Website", "URL", "Página web"): each takes only its own kind
+const EMAIL_BOX = /(?<![\p{L}\p{N}])(e-?mail\p{L}*|courriel|correo electr[óo]nico|adresse [ée]lectronique|posta elettronica|endere[çc]o (de )?e-?mail|e-?post(adresse)?|s[äa]hk[öo]posti\p{L}*|elektronikus lev[ée]l\p{L}*|elektronick[áa] po[šs]ta|poczta elektroniczna|электронн\p{L}* почт\p{L}*)(?![\p{L}\p{N}])|メール|电子邮件|电子邮箱|電子郵件|電郵|이메일|البريد الإلكتروني|דוא"ל|אימייל/iu;
+const WEB_BOX = /(?<![\p{L}\p{N}])(web ?sites?|web ?pages?|urls?|home ?pages?|web address|internet address|sitio web|p[áa]gina web|site (web|internet)|webseite|internetseite|internetadresse|sito (web|internet)|hjemmeside|hemsida|kotisivu\p{L}*|strona internetowa|webov[áa] str[áa]nka|weboldal|veb-?sajt|веб-?сайт|сайт)(?![\p{L}\p{N}])|ウェブサイト|ホームページ|网站|網站|网址|網址|웹사이트|홈페이지|الموقع الإلكتروني|אתר (ה)?אינטרנט/iu;
+const EMAIL_VALUE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const WEB_VALUE = /^(https?:\/\/)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i;
+/** Whether an approved value may go in this box as it stands. A yes or no about a topic we know never answers a box
+ *  that asks about another ("No" to selling alcohol in "Will food be prepared on site?"). A box for an email address
+ *  takes only one, and a box for a web address only one (never the business's name or its email). An approved country
+ *  goes in a box that takes a country only where it is that box's country by whose it is and by which tie: the owner's
+ *  citizenship never goes in "Country of headquarters". Every other value may. */
+export function exactFits(f: { label: { en: string }; value: string }, c?: FieldText, page?: FieldText[], site?: string): boolean {
+  if (!c) return true;
+  const v = f.value.trim(), yn = yesNoOf(v);
+  if (yn !== null) {
+    const x = topicsOf(said(c)), y = topicsOf(f.label.en);
+    return !(x.size && y.size && !answersTopic(y, x, yn));
+  }
+  if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {
+    const own = [c.label, c.hint].filter(Boolean).join(" ") || said(c);
+    // "Email or phone" takes either: a box that also names a phone says nothing about which
+    const email = EMAIL_BOX.test(own) && !PHONE_FIELD.test(own), web = WEB_BOX.test(own) && !PHONE_FIELD.test(own);
+    if (email && !web && !EMAIL_VALUE.test(v)) return false;
+    if (web && !email && (EMAIL_VALUE.test(v) || !WEB_VALUE.test(v))) return false;
+  }
+  const code = countryValueOf(v, f.label.en);
+  if (code && countryMisfits(f.label.en, c, site, page ?? [c])) return false;
+  // a box for one part of an address (a postcode, a town, a building's number) takes neither a whole address nor a
+  // name: "Lotus Tea Ltd" never goes in "Postcode", nor "10 Downing Street, London SW1A 2AA" in "Post town"
+  const part = addressBox(c, page);
+  if (part && ONE_PART.has(part) && addressOf(v)) return false;
+  if (part && (ONE_PART.has(part) || ADDRESS_BOX.has(part)) && NAME_LABEL.test(f.label.en) && !A_STREET.test(f.label.en) && !PLACE_NAME.test(f.label.en)) return false;
+  return true;
 }
+// a box for the street or the whole address takes no name either ("Name and address" is no address box: addressBox)
+const ADDRESS_BOX = new Set<AddrBox>(["street", "line1", "whole"]);
+const ONE_PART = new Set<AddrBox>(["zip", "state", "city", "unit", "number", "name", "type", "country", "line2", "state_zip", "city_state", "city_state_zip"]);
+const NAME_LABEL = /(?<![\p{L}])(names?|nom|nombre|nome|naam|firma|raz[óo]n social|raison sociale)(?![\p{L}])/iu;
+// a name that is part of an address: a building's, a house's, a premises', a town's ("Building name" is the first line)
+const PLACE_NAME = /(?<![\p{L}])(building|house|premises|property|estate|town|city|village|locality|district)(?![\p{L}])/iu;
 // an option that is itself the answer: "PATENT C (Betrieb ohne Alkohol)" for an approved "no" to alcohol, "Live
 // muziek" for an approved "yes" to live music. The option names that one topic and no other we know, says no where it
 // says "without" or "no", and is the only option on the topic with the approved answer; where another option names a
