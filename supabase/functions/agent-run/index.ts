@@ -192,7 +192,8 @@ async function model(ws: string, body: Record<string, unknown>, deep: boolean, l
   if (who.events && who.events.length < 500) who.events.push(g.event);
   // Odelia has about 31 tools in a signed-in workspace; a cap of 24 silently dropped email, calendar, drive and QuickBooks.
   const pageTools = (Array.isArray(body.tools) ? (body.tools as Block[]) : []).filter((t) => t && typeof t.name === "string" && !("type" in t)).slice(0, MAX_TOOLS);
-  let maxTokens = Math.min(Math.max(Number(body.max_tokens) || 2000, 256), 4000);
+  // up to 12,000 for a round cut off at its usual 3,500 and asked again with room (src/serverRun.ts ROOMY_TOKENS)
+  let maxTokens = Math.min(Math.max(Number(body.max_tokens) || 2000, 256), 12000);
   if (deep && role === "plan") role = "deep";
   // answering a deficiency notice or writing an appeal: Opus (the appeal role), never on a cheaper model
   if (role === "plan" && appealTurn(body.messages)) role = "appeal";

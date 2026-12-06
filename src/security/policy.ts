@@ -42,7 +42,7 @@ export type Scope = "read" | "plan" | "write" | "draft" | "send" | "file" | "pay
 /** Every tool's declared scope. A tool missing here is refused (fail closed); connected apps' tools take app_read or
  *  app_write from what their server declares. */
 export const TOOL_SCOPES: Record<string, Scope> = {
-  find_official_forms: "read", plan_markets: "read", network_lessons: "read", skill_read: "read", memory_search: "read", search_past_chats: "read", show_licenses: "read", memory_recall: "read",
+  find_official_forms: "read", plan_markets: "read", network_lessons: "read", skill_read: "read", memory_search: "read", search_past_chats: "read", show_licenses: "read", show_in_app: "read", memory_recall: "read",
   city_records: "read", check_progress: "read", address_rules: "read", inspection_guide: "read", appeal_options: "read", visa_options: "read", license_rules: "read", search_email: "read", read_email: "read",
   // src/live.ts study_tutorial: a tutorial the person sent (a recording, screenshots, a PDF guide, a video), read; changes nothing
   study_tutorial: "read",
