@@ -138,8 +138,8 @@ test("held-out agency fields: no wrong date, number, name or address part gets i
 });
 
 test("held-out agency fields: the dates and phone numbers fill as each form asks", () => {
-  // the one field left is India's GST mobile line: its label doesn't say +91, so a number without it is refused
-  assert.deepEqual(score("1").missed, ["in-mobile: 9876543210"]);
+  // India's GST mobile line asks for the number as dialled in India: its site (gst.gov.in) says whose form it is
+  assert.deepEqual(score("1").missed, []);
   assert.deepEqual(score("2").missed, []);
 });
 

@@ -309,8 +309,29 @@ function masked(national: string, hint = ""): string | null {
   return m[0].replace(/[9X#0_]/g, () => national[i++]);
 }
 
-/** The ways this number may be typed into a field that takes this part. */
-export function telRenderings(t: Tel, part: TelPart, c: FieldText, page: FieldText[] = [c]): string[] {
+/** The countries that dial each country code, for the codes a form's own site can be read as (siteCountry). */
+const NANP = "US CA AG AI AS BB BM BS DM DO GD GU JM KN KY LC MP MS PR SX TC TT VC VG VI";
+const CALLING: Record<string, string> = {
+  1: NANP, 7: "RU KZ", 20: "EG", 27: "ZA", 30: "GR", 31: "NL", 32: "BE", 33: "FR", 34: "ES", 36: "HU", 39: "IT VA", 40: "RO",
+  41: "CH", 43: "AT", 44: "GB GG JE IM", 45: "DK", 46: "SE", 47: "NO", 48: "PL", 49: "DE", 51: "PE", 52: "MX", 53: "CU",
+  54: "AR", 55: "BR", 56: "CL", 57: "CO", 58: "VE", 60: "MY", 61: "AU", 62: "ID", 63: "PH", 64: "NZ", 65: "SG", 66: "TH",
+  81: "JP", 82: "KR", 84: "VN", 86: "CN", 90: "TR", 91: "IN", 92: "PK", 94: "LK", 212: "MA", 213: "DZ", 216: "TN",
+  221: "SN", 233: "GH", 234: "NG", 251: "ET", 254: "KE", 255: "TZ", 256: "UG", 260: "ZM", 263: "ZW", 351: "PT", 352: "LU",
+  353: "IE", 354: "IS", 356: "MT", 357: "CY", 358: "FI", 359: "BG", 370: "LT", 371: "LV", 372: "EE", 380: "UA", 381: "RS",
+  385: "HR", 386: "SI", 420: "CZ", 421: "SK", 852: "HK", 853: "MO", 880: "BD", 886: "TW", 961: "LB", 962: "JO", 965: "KW",
+  966: "SA", 971: "AE", 972: "IL", 974: "QA", 977: "NP",
+};
+/** Where a call within the country starts with a 0 that the country code drops ("+44 20 ..." is 020 ... at home, and a
+ *  number without it is cut short there). Italy keeps its 0 after the code, and Spain, Portugal, Greece, Norway and
+ *  Denmark have none, so they are not here. India's and China's mobiles are dialled at home without it. */
+const TRUNK_0 = new Set("GB IE DE AT CH FR BE NL SE FI AU NZ JP KR CN TW IN ZA TR IL MY TH ID PH VN".split(" "));
+const MOBILE_NO_0: Record<string, RegExp> = { IN: /^[6-9]\d{9}$/, CN: /^1\d{10}$/ };
+/** "Phone (with country code)", "in international format": the box asks for the code, wherever the form is. */
+const WITH_CC = /(incl\w*|with|inkl\w*|mit|con|com|avec)\.?\s+(the\s+|your\s+)?(country|international|l[äa]nder|pa[ií]s|pays)|international (format|number)|\+\s?country|\+\s?\(?cc\)?/i;
+
+/** The ways this number may be typed into a field that takes this part. On a form of the number's own country (its
+ *  site's domain, read by siteCountry) the number goes in as it is dialled there, unless the box asks for the code. */
+export function telRenderings(t: Tel, part: TelPart, c: FieldText, page: FieldText[] = [c], site?: string): string[] {
   const s = said(c);
   const area = areaOf(t);
   if (part === "tel_cc") return t.cc ? [`+${t.cc}`, t.cc] : [];
@@ -321,8 +342,11 @@ export function telRenderings(t: Tel, part: TelPart, c: FieldText, page: FieldTe
   // the whole number: without its country code only where the field or the page holds it (a "+852" printed before the
   // box, a country-code dropdown) or the number never had one; with it, written as one string
   const ccHere = !!t.cc && (new RegExp(`(^|[^\\d])\\+\\s?${t.cc}(?!\\d)`).test(s) || page.some((x) => x !== c && CC.test(said(x))));
+  const home = !!t.cc && !ccHere && !WITH_CC.test(said(c)) && (CALLING[t.cc] ?? "").split(" ").includes(siteCountry(site) ?? "-");
   const out: string[] = [];
-  if (!t.cc || ccHere) {
+  const at = home ? siteCountry(site)! : "";
+  if (home && TRUNK_0.has(at) && !t.national.startsWith("0") && !MOBILE_NO_0[at]?.test(t.national)) out.push(`0${t.national}`, `0${t.written}`);
+  else if (!t.cc || ccHere || home) {
     out.push(t.national, t.written);
     if (t.nanp) { const n = t.national; out.push(`${n.slice(0, 3)}-${n.slice(3, 6)}-${n.slice(6)}`, `(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}`, `${n.slice(0, 3)}.${n.slice(3, 6)}.${n.slice(6)}`, `${n.slice(0, 3)} ${n.slice(3, 6)} ${n.slice(6)}`); }
     const mk = masked(t.national, c.hint);
@@ -1075,7 +1099,7 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
   if (n) {
     const tp = telPart(c, page);
     if (!tp) return null;
-    const values = telRenderings(n, tp, c, page);
+    const values = telRenderings(n, tp, c, page, site);
     // a country-code dropdown: only an option that names this code alone, and only when one option does ("+1" may be
     // both Canada's and the United States', and then it's the owner's to pick)
     if (c.tag === "select" && tp === "tel_cc") {

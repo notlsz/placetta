@@ -97,6 +97,29 @@ test("phone numbers: in parts on a phone line, without the country code only whe
   assert.equal(fieldFor("123", P, box("Area code")), null);
 });
 
+test("on a form of the number's own country, the number goes in as it is dialled there, with its home 0 where there is one", () => {
+  const H: Payload = { fields: [["Mobile in India", "+91 98765 43210"], ["Mobile in Taiwan", "+886 912 345 678"], ["Office phone in Ireland", "+353 1 234 5678"], ["Mobile in Spain", "+34 612 345 678"], ["Business phone", "+1 (415) 555-0134"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  const ok = (v: string, label: string, site?: string, hint?: string) => !!fieldFor(v, H, box(label, hint ? { hint } : {}), undefined, site);
+  // India's GST portal: a mobile is ten digits at home
+  assert.ok(ok("9876543210", "Mobile Number", "https://reg.gst.gov.in/registration/"));
+  assert.ok(ok("+919876543210", "Mobile Number", "https://reg.gst.gov.in/registration/"));
+  // Taiwan and Ireland dial a 0 at home that the code drops; without it the number is cut short
+  assert.ok(ok("0912345678", "Mobile Number", "https://www.immigration.gov.tw/form"));
+  assert.equal(ok("912345678", "Mobile Number", "https://www.immigration.gov.tw/form"), false);
+  assert.ok(ok("01 234 5678", "Phone No.", "https://www.revenue.ie/tr1.pdf", "(Incl. Local Area Code)"));
+  assert.equal(ok("12345678", "Phone No.", "https://www.revenue.ie/tr1.pdf", "(Incl. Local Area Code)"), false);
+  // Spain has no home 0
+  assert.ok(ok("612345678", "Teléfono móvil", "https://sede.agenciatributaria.gob.es/form"));
+  assert.equal(ok("0612345678", "Teléfono móvil", "https://sede.agenciatributaria.gob.es/form"), false);
+  // another country's form, no site, or a box that asks for the code: the number with its code only
+  assert.equal(ok("9876543210", "Mobile Number", "https://www.immigration.gov.tw/form"), false);
+  assert.equal(ok("9876543210", "Mobile Number"), false);
+  assert.equal(ok("9876543210", "Mobile Number (with country code)", "https://reg.gst.gov.in/registration/"), false);
+  assert.equal(ok("0912345678", "Phone in international format", "https://www.immigration.gov.tw/form"), false);
+  // a US number on a US form
+  assert.ok(ok("(415) 555-0134", "Phone", "https://www.irs.gov/ss4"));
+});
+
 test("a country-code list: the one option with that code", () => {
   const c = box("Country code", { tag: "select", type: "select", options: ["Brazil (+55)", "Mexico (+52)", "United States (+1)", "Canada (+1)"] });
   assert.ok(optionFor("Brazil (+55)", P, c));
