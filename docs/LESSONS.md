@@ -2943,6 +2943,36 @@ two languages the code was written in, not the three the founder named.
 - A feature asked for in several languages is tested in each, in both Chinese scripts and in Cantonese wording, with the
   near misses that must stay hers (帮我申请执照, 去申请酒牌).
 
+## 2026-12-06: Connections listed the same app two or three times, once for each way in
+
+**What happened.** The founder pasted the whole Connections page ("right now its shit and doesnt work"). Square was
+there three times, Slack three, Gmail, Google Drive and Dropbox twice: the page was built as one list per way in
+(Placetta's sign-in, the app's own MCP server, a channel link, Odelia as a bot), each grown on its own, and an app
+with several ways appeared in each list. Five apps had a calendar icon for a logo.
+
+**Why.** Each new way in was added as a new section beside the others, never merged into the app it belonged to.
+
+**Rules.**
+- One app, one row (src/Settings.tsx `DIRECTORY`). An app with more than one way in goes straight to the way that's
+  open when only one is, and otherwise lists its ways under its row.
+- An app with no logo file here gets its first letter on a quiet tile, never an unrelated icon.
+- `node --test scripts/fit-pages.test.mjs`: each app once, each way in under one app; the fit check opens the ways
+  (`settings-ways`).
+
+## 2026-12-06: every sign-in connection said "Opens soon" because one secret was never set
+
+**What happened.** Notion, Airtable, Linear, Square, Stripe, Zapier and Dropbox connect through their own MCP servers
+with nothing for Placetta to register, yet production showed "Opens soon" for all of them, and for every app that
+signs in. The public OAuth callback answered `connect_error=not_configured`: `OAUTH_STATE_SECRET`, which
+`scripts/launch.mjs` makes, had never been set in production.
+
+**Why.** A whole class of connections hung on one secret that nobody had set, and nothing checked it after launch.
+
+**Rules.**
+- OAuth state is signed with `OAUTH_STATE_SECRET` when it's set, otherwise with a key derived for that purpose alone
+  from the service role key (HKDF, its own label), so the connections never wait on it (`stateReady`, shared.ts).
+- A live check after a deploy asks each switch a feature depends on: here, the callback with a dummy state.
+
 
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 

@@ -683,9 +683,21 @@ const STATES = [
   ...PAGES.map(([n, path]) => ({ name: n, go: p => open(p, path) })),
   ...["intro", "goals", "link", "home"].map(st => ({ name: "finances-" + st, go: p => finances(p, st) })),
   ...SETTINGS.map(c => ({ name: "settings-" + c, go: p => open(p, "settings/" + c) })),
+  // Connections lists each app once; an app with more than one way in lists its ways under its row (src/Settings.tsx
+  // DIRECTORY): Slack's, open; then Odelia in Lark's setup, from Lark's ways
+  { name: "settings-ways", go: async p => {
+    await open(p, "settings/connections");
+    const more = p.locator(".sg-row", { hasText: /^Slack/ }).getByRole("button", { name: "Set up" });
+    if (!(await more.count())) return false;
+    await more.first().click(); await settle(p);
+    return (await p.locator(".sg-ways li").count()) > 1;
+  } },
   { name: "settings-lark-bot", go: async p => {
     await open(p, "settings/connections");
-    const b = p.locator(".sg-row", { hasText: /Odelia in Lark/ }).getByRole("button", { name: "Set up" });
+    const more = p.locator(".sg-row", { hasText: /^Lark/ }).getByRole("button", { name: "Set up" });
+    if (!(await more.count())) return false;
+    await more.first().click(); await settle(p);
+    const b = p.locator(".sg-ways li", { hasText: /Give Odelia jobs/ }).getByRole("button", { name: "Set up" });
     if (!(await b.count())) return false;
     await b.first().click(); await settle(p);
     return (await p.locator(".sg-bot select").count()) > 0;

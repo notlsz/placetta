@@ -24,6 +24,7 @@ import {
   same,
   serve,
   signState,
+  stateReady,
   SUPABASE_URL,
   text,
   timingSafeEqual,
@@ -1723,7 +1724,7 @@ const posStaff: Action = async (c) => {
 /** Which sign-in connections this server can offer now (each needs its provider's app keys). */
 const available: Action = async () => {
   const has = (...v: string[]) => v.every((n) => !!Deno.env.get(n));
-  const oauth = has("OAUTH_STATE_SECRET") && appOrigins().length > 0;
+  const oauth = stateReady() && appOrigins().length > 0;
   return ok({
     google: oauth && has("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"),
     microsoft: oauth && has("MS_CLIENT_ID", "MS_CLIENT_SECRET"),
