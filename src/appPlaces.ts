@@ -83,11 +83,32 @@ export const placeName = (p: Place) => p.about.split(/[:,]/)[0].trim();
 /** The places as the tool's description lists them: "id: what's there", one a line. */
 export const placeList = () => PLACES.map(p => `${p.id}: ${p.about}`).join("\n");
 
+/* Chinese as it's typed in Hong Kong and Taiwan, and as Cantonese is said, read as the Simplified Mandarin the words
+   above are written in: 點樣改密碼 is 怎么改密码, 喺邊度睇牌照 is 在哪看牌照, 帳單 is 账单. Only for finding the place; what
+   was said is kept as said. T2S holds the Traditional forms (OpenCC cn → tw and cn → hk, the dictionary /hant.js uses)
+   of every character these words and patterns use, plus 帳 and the characters Cantonese wording needs. */
+const T2S_PAIRS = "並并備备傳传兩两刪删則则動动務务員员啓启啟启單单團团執执報报實实審审對对導导幫帮復复憶忆應应戶户換换據据數数書书會会條条業业構构標标機机歷历沒没淺浅準准為为發发碼码稅税簡简粵粤級级總总繳缴續续聯联號号裏里裡里規规觀观訂订計计記记設设許许話话語语請请證证讀读變变財财費费資资賬账載载連连進进鋪铺錄录門门閉闭開开間间閱阅閲阅關关隊队隱隐雙双電电頁页預预題题額额顏颜飛飞駕驾駛驶驗验體体麼么點点"
+  + "帳账帐账檔档訊讯處处邊边樣样該该轉转個个這这嗎吗麼么";
+const T2S = new Map<string, string>();
+for (let i = 0; i + 1 < T2S_PAIRS.length; i += 2) T2S.set(T2S_PAIRS[i], T2S_PAIRS[i + 1]);
+const SAID: [RegExp, string][] = [
+  [/唔该|麻烦你|请问/g, ""], [/点样|点么样/g, "怎么"], [/喺边度|喺边处|喺边|边度|边处/g, "在哪"], [/喺/g, "在"], [/睇/g, "看"],
+  [/搵/g, "找"], [/(?:转|变)(?:做|成)/g, "换成"], [/入去/g, "去"], [/(?:点|撳|按)开/g, "打开"], [/嘅/g, "的"], [/咩/g, "什么"],
+  [/设定/g, "设置"], [/档案/g, "文件"], [/简讯/g, "短信"], [/暗色|黑色模式/g, "深色"], [/重设/g, "重置"],
+];
+/** A request in any Chinese script or in Cantonese, as the Simplified Mandarin the places are matched in. */
+export function plainZh(text: string): string {
+  if (!/[㐀-鿿]/.test(text)) return text;
+  let t = [...text].map(c => T2S.get(c) ?? c).join("");
+  for (const [re, to] of SAID) t = t.replace(re, to);
+  return t;
+}
+
 /** The place a request most plainly names, for an instant answer and the tests: the most specific place whose words
  *  are in it (a spot before a section, a section before a page). null when nothing does, or when the request asks for
  *  more than a place ("change my password to hunter2" is still a place: the password is never typed for them). */
 export function findPlace(text: string): Place | null {
-  const t = String(text ?? "").slice(0, 300);
+  const t = plainZh(String(text ?? "").slice(0, 300));
   if (!t.trim()) return null;
   const hits = PLACES.filter(p => p.words.test(t));
   if (!hits.length) return null;
@@ -101,12 +122,15 @@ export function findPlace(text: string): Place | null {
  *  answered at once with no model call (App.ask), the way "Connect my Gmail" opens Connections. Anything that asks her
  *  to do the change ("change my address to 12 Main St"), or names something outside Settings without "open" or "go
  *  to" ("how do I get a liquor license"), stays hers. */
-const NAV = /^\s*(?:hey odelia[,\s]+)?(?:please\s+)?(?:(?:can you\s+)?(?:open|go to|take me to|bring me to|show me|where(?:'s| is| are| do i| can i| would i)|how (?:do|can) i (?:change|reset|update|turn (?:on|off)|switch|find|see|get to|add|invite|remove|download|export|connect|disconnect|cancel|manage)|i (?:want|need|'d like) to (?:change|reset|update|see|find|manage|turn (?:on|off)|switch|invite|add|cancel|export|download))\b|(?:我想|我要|想|要|怎么|如何|在哪|哪里|打开|去|帮我打开).{0,12}(?:改|修改|更改|重置|设置|打开|查看|看|找|邀请|添加|导出|下载|连接|取消|关闭|开启|换|切换|在哪|哪里))/i;
+const NAV = /^\s*(?:hey odelia[,\s]+)?(?:please\s+)?(?:(?:can you\s+)?(?:open|go to|take me to|bring me to|show me|where(?:'s| is| are| do i| can i| would i)|how (?:do|can) i (?:change|reset|update|turn (?:on|off)|switch|find|see|get to|add|invite|remove|download|export|connect|disconnect|cancel|manage)|i (?:want|need|'d like) to (?:change|reset|update|see|find|manage|turn (?:on|off)|switch|invite|add|cancel|export|download))\b|.{0,10}?(?:我想|我要|想|要|怎么|如何|在哪|哪里|打开|去|帮我打开).{0,12}(?:改|修改|更改|重置|设置|打开|开|查看|看|找|邀请|添加|加|导出|下载|连接|取消|关闭|开启|换|切换|在哪|哪里)|.{0,10}?(?:打开|进入|去)[^，,。.?？!！]{1,12}[?？。!！]?$|.{0,30}?(?:在哪|哪里)里?[?？]?$)/i;
+/** Chinese that asks her to do a job, not to be shown where ("帮我申请执照", "你帮我续期", "去申请酒牌"): hers, even
+ *  with 在哪 or 去 in it. */
+const ZH_JOB = /(?:帮|替|给)我.{0,6}(?:申请|办|提交|续|填|报|交)|你(?:帮|替)我|去(?:申请|办|提交|续|填|报|交)/;
 export function navAsk(text: string): Place | null {
-  const t = String(text ?? "").trim();
+  const t = plainZh(String(text ?? "").trim());
   // a number or a quoted value is something to set, which is hers to do ("Odelia's" is a name, not a quote)
   if (!t || t.length > 90 || /\d|["“”]\w|(^|\s)'\w/.test(t.replace(/\b2fa\b/gi, ""))) return null;
-  if (!NAV.test(t)) return null;
+  if (!NAV.test(t) || ZH_JOB.test(t)) return null;
   const p = findPlace(t);
   if (!p) return null;
   // outside Settings only when they ask where it is or to be taken there ("how do I get a liquor license" is a job for her)

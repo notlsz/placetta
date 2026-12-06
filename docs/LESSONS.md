@@ -2925,3 +2925,19 @@ the clip's format ("voice_config says none, so no WAV is sent") and never reache
   when `voice_config` names an ear (src/speech.ts `dictationRoute`); otherwise the browser hears it, in the language
   chosen (Cantonese is `zh-HK` to Apple's recognizer, `yue-Hant-HK` to Chrome's), and the server still edits it.
 - The live check after a deploy asks each switch a new feature depends on, not only whether the code shipped.
+
+## 2026-12-05: "show me where" was tested in English and Simplified Chinese only
+
+**What happened.** The founder asked for Odelia to "work across chinese, cantonese, english". The instant path that
+takes a plain "where do I change my password" to the place was tested in English and Simplified Mandarin. Asked in
+Traditional characters or in Cantonese wording (點樣改密碼, 喺邊度改密碼, 幫我打開帳單, 打開財務), it found nothing, and
+"密码在哪改" (the place named first) didn't either; those went to the model, slower, and in the sample to nothing.
+
+**Why.** The places' words and patterns are written once, in Simplified Mandarin, and the tests were written in the
+two languages the code was written in, not the three the founder named.
+
+**Rules.**
+- A request is matched after `plainZh` (src/appPlaces.ts): Traditional forms (OpenCC's cn → tw and cn → hk, the
+  dictionary /hant.js uses) and Cantonese wording (點樣, 喺邊度, 睇, 搵, 轉做, 設定, 帳) read as Simplified Mandarin.
+- A feature asked for in several languages is tested in each, in both Chinese scripts and in Cantonese wording, with the
+  near misses that must stay hers (帮我申请执照, 去申请酒牌).

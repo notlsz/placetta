@@ -4194,6 +4194,14 @@ console.log("\n# Odelia takes the person to a place in the app (src/appPlaces.ts
   ok(navAsk("how do I get a liquor license in Austin") === null, "a license question is hers, not a page");
   ok(navAsk("") === null && navAsk("hi") === null, "nothing to go to: nothing");
   ok(navAsk("怎么换成深色模式")?.id === "settings.appearance" && navAsk("where can I see Odelia's playbooks")?.id === "playbooks", "怎么换成深色模式, where can I see her playbooks: at once");
+  // the founder: "work across chinese, cantonese, english": Traditional characters and Cantonese wording find the same place
+  for (const [ask, id] of [["點樣改密碼", "settings.password"], ["喺邊度改密碼", "settings.password"], ["密碼喺邊度改", "settings.password"], ["重設密碼喺邊", "settings.password"],
+    ["點樣開深色模式", "settings.appearance"], ["點樣轉做深色模式", "settings.appearance"], ["幫我打開帳單", "settings.billing"], ["設定喺邊", "settings"], ["去設定", "settings"],
+    ["唔該，點樣加同事", "settings.team"], ["邊度睇牌照", "licenses"], ["打開財務", "finances"], ["怎麼改密碼", "settings.password"], ["在哪裡改密碼", "settings.password"],
+    ["密码在哪改", "settings.password"], ["设置在哪？", "settings"]] as const)
+    ok(navAsk(ask)?.id === id, `${ask}: ${id}, at once`);
+  for (const ask of ["我想要你帮我申请执照，在哪里申请", "幫我續期衛生許可證", "你幫我交稅", "點樣申請酒牌", "去申請酒牌", "我想開一家奶茶店", "我想開新店", "怎麼加盟", "我想知道我的執照幾時到期"])
+    ok(navAsk(ask) === null, `${ask}: a job or a question, hers, not a page`);
   // the tool: the reply carries where, opening the form only where there is one to open
   {
     const r = await agent({ ws: workspace(), prompt: "I want to change my password", script: [() => ask(["show_in_app", { place: "settings.password", open: true }]), () => say("Here's where you change it.")] });
