@@ -1406,6 +1406,13 @@ const COUNTRY_WORDS: [RegExp, string[]][] = [
   [W("[țţ]ar[aă]|cet[ăa][țţ]enie"), ["ro"]],
   [W("[üu]lke|uyru[ğg]u?|vatanda[şs]l[ıi][ğg][ıi]?"), ["tr"]],
   [W("negara|kewarganegaraan|warganegara"), ["id", "ms"]],
+  [W("r[íi]kisfang\\p{L}*|b[úu]setuland\\p{L}*"), ["is"]],
+  [W("riik|kodakondsus\\p{L}*"), ["et"]],
+  [W("valsts|pilson[īi]b\\p{L}*"), ["lv"]],
+  [W("valstyb\\p{L}*|[šs]alis|pilietyb\\p{L}*"), ["lt"]],
+  // Croatian, Slovenian, Serbian and Bosnian share these: the site's country says which
+  [W("dr[žz]av\\p{L}*"), []],
+  [/държава/u, ["bg"]],
   [W("qu[ốo]c gia|qu[ốo]c t[ịi]ch"), ["vi"]],
   [/χώρα|υπηκοότητα|ιθαγένεια|κράτος/u, ["el"]],
   [/страна|гражданство|країна|громадянство/u, ["ru", "uk"]],
@@ -1414,13 +1421,31 @@ const COUNTRY_WORDS: [RegExp, string[]][] = [
   [/ประเทศ|สัญชาติ/u, ["th"]],
 ];
 // a country of a company (where it was formed or registered) or of a person (citizenship, birth); "nationality" is both
-const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\w*|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\w*|company|corporation|entity|constitution|constituci[oó]n|constitui\\w*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\w*|enregistr\\w*|registro|registrazione)(?![\\p{L}])|設立|设立|설립|注册|登記|登记|法人|公司|회사`, "iu");
-const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\w*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon|statsborgerskab|statsborgerskap|medborgarskap|kansalaisuus|obywatelstwo|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|vatanda[şs]l[ıi]k|kewarganegaraan|passports?|passeport|pasaporte|passaporto|passaporte|reisepass|paspoort)(?![\\p{L}])|出生|출생|시민권|公民|自然人|护照|護照|旅券|여권|гражданство|громадянство|אזרחות`, "iu");
+const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\w*|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\w*|company|corporation|entity|constitution|constituci[oó]n|constitui\\w*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\w*|enregistr\\w*|registro|registrazione|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*)(?![\\p{L}])|έδρ\\p{L}*|設立|设立|설립|注册|登記|登记|法人|법인|公司|회사`, "iu");
+const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\w*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon|statsborgerskab|statsborgerskap|medborgarskap|kansalaisuus|obywatelstwo|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|vatanda[şs]l[ıi]k|kewarganegaraan|passports?|passeport|pasaporte|passaporto|passaporte|reisepass|paspoort|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|f[æa]ðing\\p{L}*|vegabr[ée]f\\p{L}*|urodzeni\\p{L}*|narozen[íi]\\p{L}*|narodenia|sz[üu]let[ée]s\\p{L}*|na[șşs]ter\\p{L}*|do[ğg]um|ro[đd]enj\\p{L}*|geboorte\\p{L}*|nascimento|f[öo]delse\\p{L}*|f[øo]dsel\\p{L}*|syntym[äa]\\p{L}*|paszport\\p{L}*|[úu]tlev[ée]l\\p{L}*|pa[șş]aport\\p{L}*|putovnic\\p{L}*)(?![\\p{L}])|γέννησ\\p{L}*|διαβατήρ\\p{L}*|рождени\\p{L}*|паспорт\\p{L}*|出生|출생|시민권|公民|自然人|护照|護照|旅券|여권|гражданство|громадянство|אזרחות`, "iu");
 const countryKind = (text: string) => { const e = ENTITY_KIND.test(text), p = PERSON_KIND.test(text); return e === p ? null : e ? "entity" : "person"; };
+// a box's neighbours say whose block it is in: a first name, a sex or a date of birth beside it are a person's
+const PERSON_NEAR = new RegExp(`${PERSON_KIND.source}|(?<![\\p{L}])(first names?|given names?|forenames?|surnames?|last names?|family names?|middle names?|sex|gender|age|pr[ée]noms?|nom de famille|vorname\\p{L}*|nachname\\p{L}*|geschlecht|apellidos?|sexo|nome proprio|cognome|sesso|voorna(am|men)|achternaam|geslacht|sobrenome|etunimi|sukunimi|f[öo]rnamn|efternamn|fornavn|etternavn|efternavn|imi[ęe]|nazwisko|p[łl]e[ćc]|jm[ée]no|p[řr][íi]jmen[íi]|pohlav[íi]|ut[óo]n[ée]v|vezet[ée]kn[ée]v|prenume\\p{L}*|soyad[ıi]|ime|prezime)(?![\\p{L}])|姓名|氏名|성명|이름|性别|性別|фамилия|имя`, "iu");
+/** Whose block a box is in, from up to three boxes either side of it: a person's where they name only a person's
+ *  things, a company's where they name only a company's, else not said. */
+function pageKind(c: FieldText, page: FieldText[]): "person" | "entity" | null {
+  const at = indexIn(c, page);
+  if (at < 0) return null;
+  const near = [...page.slice(Math.max(0, at - 3), at), ...page.slice(at + 1, at + 4)].map(said).join(" \n ");
+  const e = ENTITY_KIND.test(near), p = PERSON_NEAR.test(near);
+  return e === p ? null : e ? "entity" : "person";
+}
+// what a citizen of each country is called in English, as a "Nationality" box asks for it ("Mexican"): the Foreign,
+// Commonwealth and Development Office's list (Geographical Names Index, July 2026), the list Companies House takes
+const CITIZEN_NAMES: Record<string, string[]> = Object.fromEntries("AD Andorran;AE Citizen of the United Arab Emirates;AF Afghan;AG Citizen of Antigua and Barbuda;AL Albanian;AM Armenian;AO Angolan;AR Argentine;AT Austrian;AU Australian;AZ Azerbaijani;BA Citizen of Bosnia and Herzegovina;BB Barbadian;BD Bangladeshi;BE Belgian;BF Burkinan;BG Bulgarian;BH Bahraini;BI Burundian;BJ Beninese;BN Bruneian;BO Bolivian;BR Brazilian;BS Bahamian;BT Bhutanese;BW Botswanan;BY Belarusian;BZ Belizean;CA Canadian;CD Congolese (DRC);CF Central African;CG Congolese (Republic of the Congo);CH Swiss;CI Ivorian;CL Chilean;CM Cameroonian;CN Chinese;CO Colombian;CR Costa Rican;CU Cuban;CV Cape Verdean;CY Cypriot;CZ Czech;DE German;DJ Djiboutian;DK Danish;DM Dominican;DO Citizen of the Dominican Republic;DZ Algerian;EC Ecuadorean;EE Estonian;EG Egyptian;ER Eritrean;ES Spanish;ET Ethiopian;FI Finnish;FJ Fijian;FM Micronesian;FR French;GA Gabonese;GB Briton/British;GD Grenadian;GE Georgian;GH Ghanaian;GM Gambian;GN Guinean;GQ Equatorial Guinean;GR Greek;GT Guatemalan;GW Citizen of Guinea-Bissau;GY Guyanese;HN Honduran;HR Croatian;HT Haitian;HU Hungarian;ID Indonesian;IE Irish;IL Israeli;IN Indian;IQ Iraqi;IR Iranian;IS Icelandic;IT Italian;JM Jamaican;JO Jordanian;JP Japanese;KE Kenyan;KG Kyrgyz;KH Cambodian;KI Citizen of Kiribati;KM Comoran;KN Citizen of St Christopher (St Kitts) and Nevis;KP North Korean;KR South Korean;KW Kuwaiti;KZ Kazakh;LA Lao;LB Lebanese;LC St Lucian;LI Liechtenstein citizen;LK Sri Lankan;LR Liberian;LS Citizen of Lesotho;LT Lithuanian;LU Luxembourger;LV Latvian;LY Libyan;MA Moroccan;MC Monegasque;MD Moldovan;ME Montenegrin;MG Citizen of Madagascar;MH Marshallese;MK Macedonian;ML Malian;MM Citizen of Myanmar;MN Mongolian;MR Mauritanian;MT Maltese;MU Mauritian;MV Maldivian;MW Malawian;MX Mexican;MY Malaysian;MZ Mozambican;NA Namibian;NE Nigerien;NG Nigerian;NI Nicaraguan;NL Dutch;NO Norwegian;NP Nepalese;NR Citizen of Naoero;NZ New Zealander;OM Omani;PA Panamanian;PE Peruvian;PG Papua New Guinean;PH Filipino;PK Pakistani;PL Polish;PS Palestinian;PT Portuguese;PW Palauan;PY Paraguayan;QA Qatari;RO Romanian;RS Serbian;RU Russian;RW Rwandan;SA Saudi Arabian;SB Solomon Islander;SC Citizen of Seychelles;SD Sudanese;SE Swedish;SG Singaporean;SI Slovenian;SK Slovak;SL Sierra Leonean;SM San Marinese;SN Senegalese;SO Somali;SR Surinamese;SS South Sudanese;ST Sao Tomean;SV Salvadorean;SY Syrian;SZ Swazi;TD Chadian;TG Togolese;TH Thai;TJ Tajik;TL East Timorese;TM Turkmen;TN Tunisian;TO Tongan;TR Turk/Turkish;TT Trinidad and Tobago citizen;TV Tuvaluan;TZ Tanzanian;UA Ukrainian;UG Ugandan;US American;UY Uruguayan;UZ Uzbek;VA Vatican citizen;VC Vincentian;VE Venezuelan;VN Vietnamese;VU Citizen of Vanuatu;WS Samoan;XK Kosovan;YE Yemeni;ZA South African;ZM Zambian;ZW Zimbabwean".split(";").map((x) => [x.slice(0, 2), x.slice(3).split("/")]));
+// a box that asks for a nationality in English, not for a country ("Country of nationality" takes "Mexico")
+const NATIONALITY_BOX = /\b(nationality|citizenship)\b/i, COUNTRY_NOUN = /\b(countr(y|ies)|state|nation)\b/i;
 // a person's country by citizenship (a passport's) or by where they live: "Passport country" takes the one, not the other
-const CITIZEN_TIE = new RegExp(`(?<![\\p{L}])(citizen\\w*|nationalit\\w*|passports?|citoyennet[ée]|passeport|staatsangeh[öo]rigkeit(en)?|reisepass|nacionalidad|ciudadan[ií]a|pasaporte|cittadinanza|nazionalit[àa]|passaporto|nationaliteit|staatsburgerschap|paspoort|nacionalidade|cidadania|passaporte|kansalaisuus|statsborgerskab|statsborgerskap|medborgarskap|nationalitet|obywatelstwo|narodowo[śs][ćc]|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|uyru[ğg]u?|vatanda[şs]l[ıi]k|kewarganegaraan|qu[ốo]c t[ịi]ch)(?![\\p{L}])|国籍|國籍|护照|護照|旅券|국적|여권|시민권|гражданство|громадянство|υπηκοότητα|ιθαγένεια|الجنسية|אזרחות|สัญชาติ`, "iu");
-const RESIDE_TIE = new RegExp(`(?<![\\p{L}])(residen\\w*|resides?|lives?|living|wohnsitz|wohnort|ans[äa]ssig|r[ée]sidence|r[ée]sident|residencia|residente|residenza|woonplaats|woonland|resid[êe]ncia|asuinmaa|bosted|bostad|zamieszkani\\w*|bydlisk\\w*|trval\\w* pobyt)(?![\\p{L}])|居住|거주`, "iu");
-const SEAT_TIE = new RegExp(`(?<![\\p{L}])(domicil\\w*|kotipaikka|hemvist|sitz|si[èe]ge|sede)(?![\\p{L}])`, "iu");
+const CITIZEN_TIE = new RegExp(`(?<![\\p{L}])(citizen\\w*|nationalit\\w*|passports?|citoyennet[ée]|passeport|staatsangeh[öo]rigkeit(en)?|reisepass|nacionalidad|ciudadan[ií]a|pasaporte|cittadinanza|nazionalit[àa]|passaporto|nationaliteit|staatsburgerschap|paspoort|nacionalidade|cidadania|passaporte|kansalaisuus|statsborgerskab|statsborgerskap|medborgarskap|nationalitet|obywatelstwo|narodowo[śs][ćc]|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|uyru[ğg]u?|vatanda[şs]l[ıi]k|kewarganegaraan|qu[ốo]c t[ịi]ch|r[íi]kisfang\\p{L}*|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*)(?![\\p{L}])|国籍|國籍|护照|護照|旅券|국적|여권|시민권|гражданство|громадянство|υπηκοότητα|ιθαγένεια|الجنسية|אזרחות|สัญชาติ`, "iu");
+const RESIDE_TIE = new RegExp(`(?<![\\p{L}])(residen\\p{L}*|resides?|lives?|living|wohnsitz\\p{L}*|wohnort\\p{L}*|wohnhaft|ans[äa]ssig|r[ée]sidence|r[ée]sident|residencia|residente|residenza|woonplaats|woonland|resid[êe]ncia|reziden\\p{L}*|rezyden\\p{L}*|asuinmaa|bosted|bostad|bop[æa]l|zamieszkani\\p{L}*|bydli[šs]t\\p{L}*|bydlisk\\p{L}*|trval\\p{L}* pobyt|lak[óo]hely\\p{L}*|prebivali[šs]\\p{L}*|ikamet\\p{L}*|tempat tinggal|b[úu]set\\p{L}*)(?![\\p{L}])|κατοικ\\p{L}*|проживан\\p{L}*|местожительств\\p{L}*|居住|거주`, "iu");
+// where only a person lives: a company is resident (for tax) somewhere, but it does not live or dwell there
+const PERSON_RESIDE = new RegExp(`(?<![\\p{L}])(lives?|living|usual(ly)? resid\\p{L}*|habitual\\p{L}* resid\\p{L}*|residencia habitual|r[ée]sidence habituelle|wohnsitz\\p{L}*|wohnort\\p{L}*|wohnhaft|woonplaats|woonland|asuinmaa|bosted|bostad|bop[æa]l|zamieszkani\\p{L}*|bydli[šs]t\\p{L}*|bydlisk\\p{L}*|trval\\p{L}* pobyt|lak[óo]hely\\p{L}*|prebivali[šs]\\p{L}*|ikamet\\p{L}*|tempat tinggal|b[úu]set\\p{L}*)(?![\\p{L}])|κατοικ\\p{L}*|проживан\\p{L}*|местожительств\\p{L}*|居住|거주`, "iu");
+const SEAT_TIE = new RegExp(`(?<![\\p{L}])(domicil\\p{L}*|kotipaikka|hemvist|sitz|si[èe]ge|sede|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*)(?![\\p{L}])|έδρ\\p{L}*`, "iu");
 // where a company was made: incorporated, constituted, registered
 const FORMED_TIE = new RegExp(`(?<![\\p{L}])(incorporat\\w*|formation|formed|organi[sz]ed|registration|registered|establish\\w*|constitution|constituci[oó]n|constitui\\w*|costituzione|costituit\\w*|oprichting|opgericht|gr[üu]ndung|gegr[üu]ndet|immatricul\\w*|enregistr\\w*|registrazione|registro)(?![\\p{L}])|設立|设立|설립|注册|登記|登记`, "iu");
 /** "citizen", "reside" (where a person lives), "seat" (a domicile, a person's or a company's) or "formed" (where a
@@ -1508,18 +1533,22 @@ const NAMES_IN: Record<string, Record<string, string[]>> = {
 };
 /** The approved country's code, from a field approved as a country, or null. */
 const countryValueOf = (value: string, label = "") => (!label || COUNTRY_FIELD.test(label)) && !/[,\d]/.test(value) ? countryCodeOf(value) : null;
-function countryRenderings(code: string, label: string, c: FieldText, site?: string): string[] {
+function countryRenderings(code: string, label: string, c: FieldText, site?: string, page: FieldText[] = [c]): string[] {
   const s = said(c);
   const options = c.options ?? [];
   const asks = COUNTRY_WORDS.some(([re]) => re.test(s)) || (options.length >= 3 && options.filter((o) => countryCodeOf(o)).length * 2 >= options.length);
   if (!asks) return [];
-  const box = countryKind(s), mine = countryKind(label);
+  // whose the approved country is: a company's or a person's by its words, and where someone lives is a person's
+  const bt = tieOf(s), mt = tieOf(label);
+  const box = countryKind(s) ?? pageKind(c, page), mine = countryKind(label) ?? (mt === "reside" ? "person" : null);
   if (box && mine && box !== mine) return [];
   // a citizenship never goes in a box for where one lives or is seated, nor the other way; a company's country goes in
   // one for where someone lives ("País residencia tributaria") only where the box says it is a company's
-  const bt = tieOf(s), mt = tieOf(label);
   if (tiesClash(bt, mt)) return [];
   if (bt === "reside" && mine === "entity" && box !== "entity") return [];
+  // and a person's where it names a person, or where only a person lives ("lives", "Wohnsitz"): a company is resident
+  // somewhere too ("País de residencia" of a non-resident company), so a bare "residence" does not say whose
+  if (bt === "reside" && mine !== "entity" && box !== "person" && !PERSON_RESIDE.test(s)) return [];
   // and where a company was incorporated is never a person's country, where the box names no person
   if (bt === "formed" && mine === "person" && box !== "person") return [];
   const asCode = countryCodeAsked(s);
@@ -1527,7 +1556,8 @@ function countryRenderings(code: string, label: string, c: FieldText, site?: str
   if (options.length) { const rest = otherChoice(code, options); if (rest.length) return rest; }
   const out = formLangs(c, site).map((l) => { try { return new Intl.DisplayNames([l], { type: "region", fallback: "none" }).of(code) ?? ""; } catch { return ""; } });
   const more = formLangs(c, site).flatMap((l) => NAMES_IN[code]?.[l] ?? []);
-  return [...new Set([...out, ...more, ...(LONG_NAMES[code] ?? [])].filter((n) => n && n !== code))];
+  const citizen = NATIONALITY_BOX.test(s) && !COUNTRY_NOUN.test(s) ? CITIZEN_NAMES[code] ?? [] : [];
+  return [...new Set([...out, ...more, ...(LONG_NAMES[code] ?? []), ...citizen].filter((n) => n && n !== code))];
 }
 
 // yes and no, as forms in each language write them
@@ -1547,9 +1577,11 @@ export function yesNoOf(value: string): boolean | null {
 }
 // what a yes or no answers: the "No" to selling alcohol never goes in a box that asks about staff or a website
 const YES_NO_TOPICS: [string, RegExp][] = [
-  ["alcohol", /(?<![\p{L}])(alcohol\p{L}*|liquor|beer|wine|spirits|alkohol\p{L}*|alcool\p{L}*|alcoh[óo]lic\p{L}*|alcolic\p{L}*|alkoholi\p{L}*|ausschank|schank\p{L}*|sprit\p{L}*)(?![\p{L}])|酒|주류/iu],
-  ["food", /(?<![\p{L}])(foods?|meals?|cook\p{L}*|speisen|lebensmittel\p{L}*|nourriture|aliment\p{L}*|repas|alimentos?|comidas?|cibo|voedsel|ruoka\p{L}*|livsmedel\p{L}*|[żz]ywno\p{L}*|potravin\p{L}*)(?![\p{L}])|食品|食物|飲食|饮食|料理|調理|음식|조리/iu],
-  ["staff", /(?<![\p{L}])(employees?|employ(s|ing|ment)|staff|workers?|personnel|payroll|salari[ée]s?|salariale?|effectif|arbeitnehmer\p{L}*|besch[äa]ftigt\p{L}*|mitarbeiter\p{L}*|empleados?|trabajadores?|dipendenti|lavoratori|werknemers?|personeel|empregados?|funcion[áa]rios?|ty[öo]ntekij\p{L}*|ansatte|anst[äa]llda|pracownik\p{L}*|zamestnan\p{L}*)(?![\p{L}])|従業員|雇用|员工|雇员|職員|직원|종업원/iu],
+  ["alcohol", /(?<![\p{L}])(alcohol\p{L}*|liquor|beer|wine|spirits|alkohol\p{L}*|alcool\p{L}*|alcoh[óo]lic\p{L}*|alco[óo]lic\p{L}*|alcolic\p{L}*|alkoholi\p{L}*|ausschank|schank\p{L}*|sprit\p{L}*|szeszes\p{L}*|alkol\p{L}*|i[çc]ki\p{L}*|[áa]feng\p{L}*|rượu|minuman keras)(?![\p{L}])|αλκοολ\p{L}*|οινοπνευματ\p{L}*|алкогол\p{L}*|спиртн\p{L}*|كحول|אלכוהול|แอลกอฮอล์|สุรา|酒|주류/iu],
+  ["food", /(?<![\p{L}])(foods?|meals?|cook\p{L}*|speisen|lebensmittel\p{L}*|nourriture|aliment\p{L}*|repas|alimentos?|comidas?|cibo|voedsel|ruoka\p{L}*|livsmedel\p{L}*|[żz]ywno\p{L}*|potravin\p{L}*|[ée]tel\p{L}*|[ée]lelmiszer\p{L}*|m[âa]ncare|g[ıi]da|yiyecek\p{L}*|yemek\p{L}*|hran\p{L}*|matv[æa]l\p{L}*|p[āa]rtik\p{L}*|maistas|makanan|th[ựu]c ph[ẩa]m)(?![\p{L}])|τροφ\p{L}*|φαγητ\p{L}*|пищ\p{L}*|продукт\p{L}* питания|طعام|أغذية|מזון|อาหาร|食品|食物|飲食|饮食|料理|調理|음식|조리/iu],
+  ["staff", /(?<![\p{L}])(employees?|employ(s|ing|ment)|staff|workers?|personnel|payroll|salari[ée]s?|salariale?|effectif|arbeitnehmer\p{L}*|besch[äa]ftigt\p{L}*|mitarbeiter\p{L}*|empleados?|trabajadores?|dipendenti|lavoratori|werknemers?|personeel|empregados?|funcion[áa]rios?|ty[öo]ntekij\p{L}*|ansatte|anst[äa]llda|pracownik\p{L}*|zamestnan\p{L}*|alkalmazott\p{L}*|munkav[áa]llal[óo]\p{L}*|foglalkoztat\p{L}*|angaja[țţ]\p{L}*|salaria[țţ]\p{L}*|[çc]al[ıi][şs]an\p{L}*|i[şs][çc]i\p{L}*|personel|zaposlen\p{L}*|djelatni\p{L}*|delavc\p{L}*|starfsm\p{L}*|t[öo][öo]taja\p{L}*|darbinie\p{L}*|darbuotoj\p{L}*|karyawan|pekerja|pegawai|nh[âa]n vi[êe]n)(?![\p{L}])|εργαζ\p{L}*|υπάλληλ\p{L}*|προσωπικ\p{L}*|сотрудник\p{L}*|работник\p{L}*|موظف|عمال|עובדים|พนักงาน|ลูกจ้าง|従業員|雇用|员工|雇员|職員|직원|종업원/iu],
+  ["music", /(?<![\p{L}])(music\p{L}*|musique|m[úu]sica|musik\p{L}*|muziek|muzyk\p{L}*|hudb\p{L}*|zen[eé]\p{L}*|muzic\p{L}*|m[üu]zik\p{L}*|musiikki\p{L}*|t[óo]nlist\p{L}*|nh[ạa]c|djs?|concerts?|konzert\p{L}*|conciertos?|concerti)(?![\p{L}])|μουσικ\p{L}*|музык\p{L}*|موسيق|מוזיקה|ดนตรี|音楽|音乐|音樂|음악/iu],
+  ["entertainment", /(?<![\p{L}])(entertainment|divertissements?|spectacles?|unterhaltung\p{L}*|vergn[üu]gung\p{L}*|darbietung\p{L}*|espect[áa]culos?|intrattenimento|spettacol\p{L}*|amusement|dancing|tanz\p{L}*|danse|baile)(?![\p{L}])|娱乐|娛樂|興行|공연/iu],
   ["website", /(?<![\p{L}])(websites?|web ?site|web ?page|homepage|online (shop|store)|webseite|site (internet|web)|sitio web|p[áa]gina web|sito (web|internet)|nettside|hemsida|kotisivu\p{L}*|strona internetowa)(?![\p{L}])|网站|網站|网店|網店|ホームページ|ウェブサイト|웹사이트|홈페이지/iu],
 ];
 function yesNoRenderings(yes: boolean, c: FieldText, site?: string, label = ""): string[] {
@@ -1575,9 +1607,9 @@ export function webOf(value: string): { host: string; bare: string } | null {
 const webRenderings = (w: { host: string; bare: string }, c: FieldText) => (DOMAIN_BOX.test(said(c)) ? [...new Set([w.host, w.bare])] : []);
 
 /** An approved country, yes or no, or web address written for this box, or null. */
-function wordRenderingsFor(f: { label: { en: string }; value: string }, c: FieldText, site?: string, want?: Part): { part: Part; values: string[]; parts?: Part[] } | null {
+function wordRenderingsFor(f: { label: { en: string }; value: string }, c: FieldText, site?: string, want?: Part, page: FieldText[] = [c]): { part: Part; values: string[]; parts?: Part[] } | null {
   const code = !want || want === "country" ? countryValueOf(f.value, f.label.en) : null;
-  if (code) { const values = countryRenderings(code, f.label.en, c, site); return values.length ? { part: "country", values } : null; }
+  if (code) { const values = countryRenderings(code, f.label.en, c, site, page); return values.length ? { part: "country", values } : null; }
   const yn = !want || want === "yesno" ? yesNoOf(f.value) : null;
   if (yn !== null) { const values = yesNoRenderings(yn, c, site, f.label.en); return values.length ? { part: "yesno", values } : null; }
   // an approved web address answers "yes" where the box asks whether there is a website
@@ -1606,7 +1638,9 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
       const part = r.parts?.[i] ?? r.part;
       // a box that does not single out one of the approved countries ("Kraj", "Landekode" where a company's, a
       // citizenship's and a residence's are approved) takes none of them rewritten: which it means is not said
-      if (part === "country" && ![...countriesFor(p, c, site)].every((k) => countryRenderings(k, "", c, site).some((x) => same(x, v)))) return null;
+      if (part === "country" && ![...countriesFor(p, c, site, page)].every((k) => countryRenderings(k, "", c, site, page).some((x) => same(x, v)))) return null;
+      // nor a yes or no where the box's question could be answered by an approved yes and an approved no alike
+      if (part === "yesno" && !yesNoSettled(v, p, c, site)) return null;
       return { label: `${f.label.en} (${PART_NAME[part]})`, field: f.label.en, part };
     }
   }
@@ -1614,8 +1648,23 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
 }
 
 /** The different approved countries this box could take, by what it says about whose country and which tie. */
-const countriesFor = (p: Payload, c: FieldText, site?: string) =>
-  new Set((p.fields ?? []).flatMap((g) => { const k = countryValueOf(g.value, g.label.en); return k && countryRenderings(k, g.label.en, c, site).length ? [k] : []; }));
+const countriesFor = (p: Payload, c: FieldText, site?: string, page: FieldText[] = [c]) =>
+  new Set((p.fields ?? []).flatMap((g) => { const k = countryValueOf(g.value, g.label.en); return k && countryRenderings(k, g.label.en, c, site, page).length ? [k] : []; }));
+
+/** Whether this yes or no answers the box's question alone: of the approved yes-or-no answers that could go in it (those
+ *  about the box's topic where some are; else those about none we know), all are the same, and this is one of them. */
+function yesNoSettled(v: string, p: Payload, c: FieldText, site?: string): boolean {
+  const box = kindsIn(YES_NO_TOPICS, said(c));
+  const fits = (p.fields ?? []).flatMap((g) => {
+    const yn = yesNoOf(g.value) ?? (webOf(g.value) && box.has("website") ? true : null);
+    if (yn === null) return [];
+    const label = yesNoOf(g.value) === null ? "website" : g.label.en;
+    const values = yesNoRenderings(yn, c, site, label);
+    return values.length ? [{ yn, values, on: [...kindsIn(YES_NO_TOPICS, label)].some((k) => box.has(k)) }] : [];
+  });
+  const pick = fits.some((x) => x.on) ? fits.filter((x) => x.on) : fits;
+  return new Set(pick.map((x) => x.yn)).size === 1 && pick.some((x) => x.values.some((y) => same(y, v)));
+}
 
 /** What a recorded step types now (run.ts replay): the same part of the same approved value, written for the field as
  *  it is on this run's page. Null when the page no longer asks for that part, or asks for it differently. */
@@ -1637,7 +1686,7 @@ export function derivedOption(approved: string, part: Part, c: FieldText, page: 
  *  a phone number when nothing says whose field it was). */
 const recordedRenderings = (approved: string, part: Part, c: FieldText, page: FieldText[], site?: string) =>
   part === "num" || part.startsWith("id") ? numberRenderingsFor({ label: { en: "" }, value: approved }, c, site, part)
-    : part === "country" || part === "yesno" || part === "web" ? wordRenderingsFor({ label: { en: "" }, value: approved }, c, site, part)
+    : part === "country" || part === "yesno" || part === "web" ? wordRenderingsFor({ label: { en: "" }, value: approved }, c, site, part, page)
     : renderingsFor({ label: { en: "" }, value: approved }, c, page, site);
 
 const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day: "day", month: "month", year: "year", tel: "as the form writes numbers", tel_cc: "country code", tel_area: "area code", tel_local: "number without the area code", tel_prefix: "first three digits", tel_line: "last four digits",
@@ -1685,7 +1734,7 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
     const r = addressRenderings(ad, box, c, page, site);
     return r.length ? { part: r[0].part, values: r.map((x) => x.value), parts: r.map((x) => x.part) } : null;
   }
-  return numberRenderingsFor(f, c, site) ?? wordRenderingsFor(f, c, site);
+  return numberRenderingsFor(f, c, site) ?? wordRenderingsFor(f, c, site, undefined, page);
 }
 
 /** An approved amount, measure or ID number written for this box, or null. */

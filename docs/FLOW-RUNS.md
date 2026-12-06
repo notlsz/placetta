@@ -144,6 +144,24 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+### 2026-12-06, later: a fourth blind set of value boxes, and whose country a box asks for
+
+A separate agent collected 57 value boxes from official forms in 21 countries (Companies House IN01, Iceland's RSK
+17.27, Korea's NTS forms, Croatia's P-PDV, Uruguay's 351, Hungary's 210/2009, Morocco, Ghana's GIPC, Jamaica's Form 1A,
+Greece's Δ211, Romania's 015 ...), blind, with a payroll, a share capital, seating, an outdoor area and a "No" to live
+music approved too. Scored on main before any change: 16 of 24 boxes, 25 of 47 right values, 4 wrong in (the
+live-music "NEM" in Hungary's alcohol box, the owner's "España" in Uruguay's bare "País de residencia", and two in
+Minneapolis's patio box). After general fixes: 18 of 24, 28 of 47, and 2 in, both the patio box, whose page in the set
+is the same as the indoor box's (the form tells them apart by a choice the collector left out). The fixes: whose
+country a box asks for is read from its neighbours when its own words don't say (a date of birth or first name makes
+it a person's, a company's own boxes the company's); a nationality also takes the citizen's name ("Mexican", from the
+FCDO's list of 196); seat and residence words in more languages, and a residence a company has too no longer says
+"person"; a yes or no goes in only where the approved answers that could answer the box agree. The earlier sets moved
+too, with nothing wrong in: set 1 35 of 38 and 48 of 57 (NTS 73's "국적" is now read as the company's), set 2 20 of 21,
+set 3 26 of 27; 3 more unsure values are long official names ("미합중국", "United States of America"), named in the
+test. Not taken, because another set's collector rated the same form unsure: "USA" and "SAD", "www." before a domain,
+".00" after a whole amount.
+
 ### 2026-12-06: amounts, counts, measures, ID numbers, countries and yes or no on forms Odelia has never seen
 
 An owner approves "$2,400,000", "2,350 sq ft", "98-7654321", "United States" and "No"; a form wants "2400000" in a

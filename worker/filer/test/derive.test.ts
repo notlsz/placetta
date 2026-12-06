@@ -740,3 +740,73 @@ test("a yes or no only answers its own question", () => {
   assert.equal(okW("Ja", alcohol, de), false, "the food yes");
   assert.ok(okW("Ja", box("Zubereitung von Speisen", { type: "radio", options: ["Ja", "Nein"] }), de));
 });
+
+// the fourth blind set's approved values: a US company with a Mexican owner who lives in Spain, a "No" to live music
+const X: Payload = { fields: [["Expected annual sales", "$1,480,000"], ["Monthly rent", "$3,850"], ["Number of employees", "22"], ["Seating capacity", "85"], ["Will the business sell alcohol?", "Yes"], ["Will food be prepared on site?", "Yes"], ["Will the business play live music?", "No"], ["Country of incorporation", "United States"], ["Owner's country of citizenship", "Mexico"], ["Owner's country of residence", "Spain"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okX = (v: string, c: Control, site?: string, page?: Control[]) => !!(c.tag === "select" ? optionFor(v, X, c, page, site) : fieldFor(v, X, c, page, site));
+const block = (labels: string[], at: number, x: Partial<Control> = {}) => { const page = labels.map((l) => box(l)); page[at] = box(labels[at], x); return { c: page[at], page }; };
+
+test("whose country a box asks for, from its neighbours where its own words don't say", () => {
+  const is = "https://www.skatturinn.is/rsk_1727.pdf", kr = "https://www.law.go.kr/form73", gb = "https://www.gov.uk/in01.pdf", hr = "https://porezna-uprava.gov.hr/P-PDV.pdf";
+  // "Ríkisfang" (nationality) among a beneficial owner's date of birth and passport number is the owner's
+  const owner = block(["Nafn", "Kennitala (TIN og fæðingardagur ef kennitölu er ekki til að dreifa)*", "Lögheimili (gata, borg, fylki, ríki)", "Ríkisfang", "Vegabréfsnúmer (ef raunverulegur eigandi er ekki með íslenska kennitölu)"], 3);
+  assert.ok(okX("Mexíkó", owner.c, is, owner.page));
+  assert.equal(okX("Bandaríkin", owner.c, is, owner.page), false);
+  // 국적 beside 외국・외투법인 (a foreign corporation) is the company's, and alone it is either's
+  const corp = block(["외국・외투법인", "국적", "투자 비율"], 1);
+  assert.ok(okX("미국", corp.c, kr, corp.page));
+  assert.equal(okX("멕시코", corp.c, kr, corp.page), false);
+  assert.equal(okX("미국", box("국적"), kr), false);
+  // a director's "Nationality" takes what Companies House lists for a citizen ("Mexican"); a bare one takes neither
+  const director = block(["Title*", "Full forename(s)", "Surname", "Nationality", "Month/year of birth"], 3);
+  assert.ok(okX("Mexican", director.c, gb, director.page));
+  assert.equal(okX("American", director.c, gb, director.page), false);
+  assert.equal(okX("Mexican", box("Nationality"), gb), false);
+  assert.equal(okX("American", box("Nationality"), gb), false);
+  assert.equal(okX("Mexican", box("Country of nationality", { hint: "" }), gb, block(["Full forename(s)", "Surname", "Country of nationality"], 2).page), false);
+  // a thing's name ("名称", "Şirket adı") is no person's: the owner's citizenship stays out of the box beside it
+  const cn = "https://www.samr.gov.cn/form.pdf", tr = "https://www.ticaret.gov.tr/form.pdf";
+  const named = block(["名称", "国籍"], 1);
+  assert.equal(okX("墨西哥", named.c, cn, named.page), false);
+  const firm = block(["Şirket adı", "Uyruğu"], 1);
+  assert.equal(okX("Meksika", firm.c, tr, firm.page), false);
+  // and a person's name beside it is: "姓名" and "Adı Soyadı"
+  const holder = block(["姓名", "国籍"], 1);
+  assert.ok(okX("墨西哥", holder.c, cn, holder.page));
+  const partner = block(["Adı Soyadı", "Uyruğu"], 1);
+  assert.ok(okX("Meksika", partner.c, tr, partner.page));
+  // a company's seat ("DRŽAVA SJEDIŠTA") is the company's country, never where the owner lives
+  assert.ok(okX("Sjedinjene Američke Države", box("DRŽAVA SJEDIŠTA"), hr));
+  assert.equal(okX("Španjolska", box("DRŽAVA SJEDIŠTA"), hr), false);
+});
+
+test("a residence that a company has too does not say whose; where only a person lives, or beside a person, it does", () => {
+  const uy = "https://www.gub.uy/form351.pdf", de = "https://www.example.de/antrag.pdf", pl = "https://www.podatki.gov.pl/nip2.pdf", es = "https://sede.agenciatributaria.gob.es/form.pdf";
+  // a non-resident company's "País de residencia" or the owner's: not said, so neither rewritten
+  const bare = box("País de residencia", { hint: "Se completa en todos los casos de no residentes." });
+  assert.equal(okX("España", bare, uy), false);
+  assert.equal(okX("Estados Unidos", bare, uy), false);
+  // where one lives is a person's
+  assert.ok(okX("Spanien", box("Staat des Wohnsitzes"), de));
+  assert.ok(okX("Hiszpania", box("Kraj zamieszkania"), pl));
+  // and so is a residence beside a date of birth
+  const person = block(["Nombre y apellidos", "Fecha de nacimiento", "País de residencia"], 2);
+  assert.ok(okX("España", person.c, es, person.page));
+  assert.equal(okX("Estados Unidos", person.c, es, person.page), false);
+});
+
+test("a yes or no goes in only where the box's question is one approved answer's alone", () => {
+  const hu = "https://www.example.hu/bejelentes.pdf", fr = "https://www.example.fr/declaration.pdf";
+  // "szeszesital-kimérés" is serving alcohol: the alcohol yes, never the live-music no
+  const alcohol = box("kíván-e szeszesital-kimérést folytatni?", { type: "radio", options: ["IGEN", "NEM"] });
+  assert.ok(okX("IGEN", alcohol, hu));
+  assert.equal(okX("NEM", alcohol, hu), false);
+  // a question none of the approved answers is about takes neither a rewritten yes nor no: which one answers it is not said
+  const terrace = box("Exploitation d'une terrasse ?", { type: "radio", options: ["Oui", "Non"] });
+  assert.equal(okX("Oui", terrace, fr), false);
+  assert.equal(okX("Non", terrace, fr), false);
+  // live music is its own question, and entertainment another
+  assert.ok(okX("Non", box("Musique live ?", { type: "radio", options: ["Oui", "Non"] }), fr));
+  assert.equal(okX("Oui", box("Musique live ?", { type: "radio", options: ["Oui", "Non"] }), fr), false);
+  assert.equal(okX("Non", box("Spectacles ou divertissements ?", { type: "radio", options: ["Oui", "Non"] }), fr), false);
+});
