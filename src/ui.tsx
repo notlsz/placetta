@@ -3,6 +3,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode,
 import { ST, statRun, statTone as tone } from "./statusList";
 import type React from "react";
 import { createPortal } from "react-dom";
+import { useLayer } from "./useLayer";
 import type { Application, Doc, Level, Status } from "./model";
 import { useApp } from "./ctx";
 import { bytes, fmtAgo, fmtDay, money } from "./time";
@@ -232,15 +233,9 @@ export function AppArtifact({ a }: { a: Application }) {
 /** Centered dialog: the only surface with a shadow. Esc and the backdrop close it. */
 export function Modal({ label, onClose, children, wide }: { label: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    box.current?.focus();
-    // Escape closes this window and nothing under it: the key is marked handled, so the drawer below (Sheet) leaves it
-    // (Dec 5: closing Odelia's browser with Escape closed the licence drawer under it too)
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); onClose(); } };
-    window.addEventListener("keydown", k);
-    return () => { window.removeEventListener("keydown", k); prev?.focus?.(); };
-  }, [onClose]);
+  // Escape closes this window and nothing under it: the key is marked handled, so the drawer below (Sheet) leaves it
+  // (Dec 5: closing Odelia's browser with Escape closed the licence drawer under it too)
+  useLayer(box, e => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); onClose(); } });
   const el = (
     <div className="scrim" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={box} className={"modal" + (wide ? " wide" : "")} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>
@@ -254,13 +249,7 @@ export function Modal({ label, onClose, children, wide }: { label: string; onClo
 /** Right-hand sheet for an application. */
 export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    box.current?.focus();
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".modal, .voice")) onClose(); };
-    window.addEventListener("keydown", k);
-    return () => { window.removeEventListener("keydown", k); prev?.focus?.(); };
-  }, [onClose]);
+  useLayer(box, e => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".modal, .voice")) onClose(); });
   return (
     <div className="scrim right" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={box} className="sheet" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>

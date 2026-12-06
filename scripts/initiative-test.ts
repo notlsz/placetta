@@ -10,6 +10,9 @@ import { reconcile, type Job } from "../src/jobs";
 import { resumable } from "../src/finish";
 import { B, same, type Bi } from "../src/bi";
 import type { Application, MemoryBook, Workspace } from "../src/model";
+import { CLOCKS, clockDays, clockLine, personContact, staffDue, REMIND_AHEAD } from "../src/staffClock";
+import { FORMS } from "../src/forms/registry";
+import { langOf as langOfText } from "../src/staff";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
 type Eq = (a: unknown, b: unknown, m: string) => void;
@@ -169,5 +172,73 @@ export function initiativeTests(ok: Ok, eq: Eq) {
     eq(reconcile(jw).jobs![0].on, "team", "nothing the workspace shows moves it back to Odelia");
     eq(resumable(jw, Date.parse("2026-11-09T00:00:00Z")), [], "and the clock doesn't pick it back up: the answer does");
     ok(/answers by Thu, Nov 5/.test(job.waiting!.en), "the job says when the answer comes", job.waiting);
+
+    console.log("\n# Staff credentials on each person's own clock (src/staffClock.ts)");
+    {
+      // the days are the agency's own sentence: the same one the library's fail-closed proof holds for that row
+      for (const c of CLOCKS) {
+        const f = FORMS.find(x => x.id === c.id);
+        eq(f?.proof?.quote, c.quote, `${c.id}: the clock's sentence is the library's proved sentence`);
+        ok(clockDays(c.id) != null, `${c.id}: the sentence states a count of days from hire`, c.quote);
+      }
+      eq(clockDays("ca-food-handler"), 30, "California food handler card: 30 days after the date of hire");
+      eq(clockDays("ca-abc-rbs"), 60, "California RBS: 60 days from the date of employment");
+      eq(clockDays("nyc-fpc"), null, "a row with no clock gives no count");
+      const row = (hired?: string, clock = "ca-food-handler") => ({ hired, clock, state: "missing" as const });
+      eq(staffDue(row("2026-11-01"), "2026-11-05")?.due, "2026-12-01", "due 30 days after the hire date");
+      eq(staffDue(row("2026-11-01"), "2026-11-05")?.phase, "quiet", "weeks ahead: nobody hears anything");
+      eq(staffDue(row("2026-11-01"), `2026-11-${String(31 - REMIND_AHEAD).padStart(2, "0")}`)?.phase, "remind", `${REMIND_AHEAD} days before: Odelia reminds them`);
+      eq(staffDue(row("2026-11-01"), "2026-12-01")?.phase, "remind", "the due day itself isn't late");
+      eq(staffDue(row("2026-11-01"), "2026-12-02")?.phase, "late", "the day after is");
+      eq(staffDue(row(undefined), "2026-12-02"), null, "no hire date: no clock");
+      eq(staffDue(row("2026-02-30"), "2026-12-02"), null, "a date that doesn't exist: no clock");
+      eq(staffDue(row("2026-11-01", "made-up"), "2026-12-02"), null, "an unproved rule: no clock");
+      // who the person is
+      const people = [{ name: "Carla Ortiz", email: "carla@example.com" }, { name: "Dan Nguyen", email: "dan@example.com" }, { name: "Diane Nguyen", email: "diane@example.com" }];
+      eq(personContact("C. Ortiz", people)?.email, "carla@example.com", "an initial and a surname find the one person");
+      eq(personContact("D. Nguyen", people), undefined, "two people it could be: nobody (never the wrong one)");
+      eq(personContact("Dan Nguyen", people)?.email, "dan@example.com", "the full name finds them");
+      eq(personContact("Ortiz", people), undefined, "a surname alone isn't enough");
+
+      // the morning: before, every missing card was an upload the owner was asked for
+      const today = "2026-12-07";
+      const card = (id: string, name: string, hired?: string, clock: string | undefined = "ca-food-handler") => ({ id, label: B(name, name), state: "missing" as const, ...(hired ? { hired } : {}), ...(clock ? { clock } : {}) });
+      const crew = (items: ReturnType<typeof card>[]) => ws({ apps: [app("fh", { name: B("Food handler cards (4 staff)", "食品从业人员卡（4 名员工）"), checklist: items })] });
+      const carla = person("Carla Ortiz", "barista", "carla@example.com"), eva = person("Eva Chen", "cashier", "eva@example.com");
+      const contacts = contactsOf([book([carla, eva])]);
+      const before = morning(crew([card("s1", "C. Ortiz", undefined, undefined)]), today, { contacts });
+      eq(before.needs.length, 1, "without a clock the row is asked of the owner, as before (fail closed)");
+      const quiet = morning(crew([card("s1", "C. Ortiz", "2026-11-25")]), today, { contacts });
+      eq([quiet.needs.length, quiet.moves.length], [0, 0], "hired 12 days ago: nobody hears anything yet");
+      const soon = morning(crew([card("s1", "C. Ortiz", "2026-11-10")]), today, { contacts });
+      eq(soon.needs.length, 0, "due in 3 days: the owner hears nothing");
+      const mv = soon.moves[0] as Chase;
+      ok(mv?.kind === "chase" && mv.to.email === "carla@example.com" && mv.due === "2026-12-10" && mv.holder === "staff", "Odelia reminds Carla herself, with her due date", mv);
+      const mail = chaseMail(mv, "Lucky Leaf Tea LLC", "ABCDEFGH");
+      ok(/due Dec 10/.test(mail.subject) && /AI assistant/.test(mail.text) && !/https?:|www\./.test(mail.text), "her email says the date, that it's an AI, and carries no link", mail);
+      ok(/前取得/.test(chaseMail(mv, "幸运叶", "ABCDEFGH", "zh").text), "and in Chinese");
+      // an employee whose staff contact reads Spanish gets it in Spanish (src/staff.ts)
+      const esWs = { ...crew([card("s1", "C. Ortiz", "2026-11-10")]), stores: [{ id: "st1", certs: [{ id: "c1", person: "Carla Ortiz", kind: B("Food handler", "食品处理员"), expires: "", lang: "es" as const }] }] } as unknown as Workspace;
+      const esMv = morning(esWs, today, { contacts }).moves[0] as Chase;
+      eq(esMv?.lang, "es", "the reminder carries the language set on her staff contact");
+      const esMail = chaseMail(esMv, "Lucky Leaf Tea LLC", "ABCDEFGH", esMv.lang);
+      ok(/vence el 10 de diciembre de 2026/.test(esMail.subject) && /asistente de IA/.test(esMail.text) && langOfText(esMail.text) === "es" && !/https?:/.test(esMail.text), "her email is in Spanish, with the date, and says it's an AI", esMail);
+      eq(mv.lang, undefined, "no language set: as before (English, or Chinese for a Chinese name)");
+      const asked = morning(crew([card("s1", "C. Ortiz", "2026-11-10")]), today, { contacts, chased: { "fh:s1": { n: 1, last: "2026-12-04" } } });
+      eq([asked.needs.length, asked.moves.length], [0, 0], "asked yesterday: she waits three business days, and the owner still hears nothing");
+      const tired = morning(crew([card("s1", "C. Ortiz", "2026-11-10")]), today, { contacts, chased: { "fh:s1": { n: MAX_ASKS, last: "2026-11-20" } } });
+      eq(tired.needs.length, 0, "no answer before the due date isn't the owner's problem yet");
+      const late = morning(crew([card("s1", "C. Ortiz", "2026-11-01")]), today, { contacts, chased: { "fh:s1": { n: MAX_ASKS, last: "2026-11-27" } } });
+      ok(late.needs.length === 1 && late.needs[0].why === "late" && /6 days late/.test(late.needs[0].title.en), "late: now the owner hears it, once, with how late", late.needs);
+      const unknown = morning(crew([card("s1", "F. Patel", "2026-11-10")]), today, { contacts });
+      ok(unknown.needs.length === 1 && unknown.needs[0].why === "contact" && /F\. Patel's email/.test(unknown.needs[0].title.en), "someone Odelia can't reach: the owner is asked for their email, only once the reminder is due", unknown.needs);
+      const four = morning(crew([card("s1", "C. Ortiz", "2026-11-10"), card("s2", "D. Nguyen", "2026-11-30"), card("s3", "E. Chen", "2026-11-12"), card("s4", "F. Patel", "2026-11-28")]), today, { contacts });
+      const four0 = morning(crew([card("s1", "C. Ortiz", undefined, undefined), card("s2", "D. Nguyen", undefined, undefined), card("s3", "E. Chen", undefined, undefined), card("s4", "F. Patel", undefined, undefined)]), today, { contacts });
+      eq([four0.needs.length, four.needs.length, four.moves.length], [4, 0, 2], "four missing cards: four asks of the owner before, none now; Odelia reminds the two who are due soon");
+      // the row in the drawer
+      eq(clockLine(card("s1", "C. Ortiz", "2026-11-25"), today)?.say.en, "Due Dec 25, 30 days after hire. Odelia reminds them from Dec 15", "the row says when, and that Odelia has it");
+      ok(clockLine(card("s1", "C. Ortiz", "2026-11-01"), today)?.late, "a late row says so");
+      eq(clockLine({ ...card("s1", "C. Ortiz", "2026-11-01"), state: "done" as const }, today), null, "a card that's in says nothing");
+    }
   })();
 }

@@ -10,6 +10,7 @@ import * as api from "./cloud/api";
 import * as pa from "./cloud/partnersApi";
 import { addCode, clearTouch, firstValid, readStatusTouch, readTouches } from "./referral";
 import { trustSignupClaim } from "./cloud/trustApi";
+import { copyText } from "./clipboard";
 import "./ode.css";
 
 /* Partners, copied from Vanta's auditor channel: the people a business already trusts when it opens a store.
@@ -198,7 +199,8 @@ function Dashboard({ lang, me, sample }: { lang: Lang; me: pa.PartnerMe; sample:
   const code = me.code ?? "";
   const siteLink = `${BASE}/?ref=${code}`, appLink = `${BASE}/app/?ref=${code}`;
   const snippet = `<div data-placetta-plan></div>\n<script src="${BASE}/embed.js" data-ref="${code}" async></script>`;
-  const doCopy = (t: string, k: string) => { copy(t); setCopied(k); setTimeout(() => setCopied(""), 1800); };
+  // "Copied" only when it was (src/clipboard.ts); otherwise the text is on screen to select
+  const doCopy = (t: string, k: string) => { void copyText(t).then(ok => { if (ok) { setCopied(k); setTimeout(() => setCopied(""), 1800); } }); };
   const hidden = Math.max(0, (dash?.referred ?? 0) - (refs?.length ?? 0));
   const terms = termsOf(dash?.partner ?? me);
   return (<>

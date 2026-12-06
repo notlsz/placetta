@@ -5,6 +5,7 @@ import { hrefOf, plainClick, readRoute, setRoute } from "./route";
 import { useApp } from "./ctx";
 export { connectAsk } from "./connectAsk";
 import { B, type Bi } from "./model";
+import { copyText } from "./clipboard";
 import { fmtAgo, fmtDay } from "./time";
 import { Footer, I, Modal, Select } from "./ui";
 import { ACCENTS, applyAccent, readAccent, useTheme, type Theme } from "./hooks";
@@ -491,7 +492,7 @@ function Integrations() {
   const status = (x: St) => x.bad ? <em className="bad">{zh ? "需要重新连接" : "Reconnect needed"}</em> : <em className="ok"><I.check />{zh ? "已连接" : "Connected"}</em>;
   /** One way in, not connected yet: its button. */
   const start = (w: Way): ReactNode => {
-    if (w.k === "feed") return cloud ? <Btn guard kind="line" onClick={async () => { try { const u = await cloud.feedUrl(); setFeed(u); await navigator.clipboard?.writeText(u).catch(() => undefined); say(zh ? "订阅链接已复制" : "Link copied"); } catch (e) { say((e as { message: string }).message); } }}>{zh ? "复制链接" : "Copy link"}</Btn> : <Btn kind="line" onClick={demo}>{zh ? "复制链接" : "Copy link"}</Btn>;
+    if (w.k === "feed") return <Btn guard kind="line" onClick={() => void copyFeed()}>{zh ? "复制链接" : "Copy link"}</Btn>;
     if (w.k === "mcp") {
       const e = catalogEntry(w.id)!, can = mcp.opens(w.id);
       return <>
@@ -520,17 +521,40 @@ function Integrations() {
     return <>{status(x)}<Btn kind="warm" guard onClick={() => void cloud.disconnect(w.kind as IntegrationKind)}>{zh ? "断开" : "Disconnect"}</Btn></>;
   };
   const soonTag = <em className="lock">{zh ? "即将开放" : "Opens soon"}</em>;
+  // the calendars' private link: copied when the browser allows it, and always shown under the list
+  const copyFeed = async (how?: Bi) => {
+    if (!cloud) { demo(); return; }
+    const url = cloud.feedUrl();
+    const copied = await copyText(url);
+    try {
+      setFeed(await url);
+      const lead = copied ? B("Link copied.", "链接已复制。") : B("Copy the link below.", "请复制下方的链接。");
+      say(zh ? lead.zh + (how?.zh ?? "") : [lead.en, how?.en].filter(Boolean).join(" "));
+      if (!copied) setTimeout(() => document.getElementById("cal-feed")?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60);
+    } catch (e) { say((e as { message: string }).message); }
+  };
   const rowsOf = (a: App) => {
     const ways = a.ways.map(w => ({ w, x: stOf(w) }));
     const on = ways.filter(y => y.x.on || y.x.bad), open = ways.filter(y => y.x.open);
     const many = a.ways.length > 1, opened = openApp === a.id;
     let right: ReactNode;
+    // until Google's or Microsoft's sign-in opens: Gmail by an app password (the mailbox connection), and the calendars
+    // by their private link, so the row people look for works today
+    const box = conn("mailbox"), gmailBox = !!box && /@(gmail|googlemail)\.com$/i.test(box.account ?? "");
+    const closed = !on.length && !open.length && (!cloud || cloud.owner);
+    if (a.id === "gmail" && gmailBox) on.push({ w: nat("mailbox"), x: { on: box!.status === "connected", bad: box!.status === "error", open: false, c: box } });
     if (cloud && !cloud.owner) right = on.length ? status(on[0].x) : <em className="lock">{zh ? "由所有者连接" : "Owners connect"}</em>;
+    else if (a.id === "gmail" && gmailBox) right = status(on[on.length - 1].x);
+    else if (a.id === "gmail" && closed && !box) right = <Btn guard kind="line" onClick={() => (cloud ? setMb({ provider: "gmail", address: "", code: "", smtp: "", imap: "" }) : demo())}>{zh ? "用应用专用密码" : "Use an app password"}</Btn>;
+    else if ((a.id === "gcal" || a.id === "outlook_cal") && closed) right = <Btn guard kind="line" onClick={() => void copyFeed(a.id === "gcal"
+      ? B("In Google Calendar: Other calendars, +, From URL.", "在 Google 日历中：其他日历 → + → 通过网址添加。")
+      : B("In Outlook Calendar: Add calendar, Subscribe from web.", "在 Outlook 日历中：添加日历 → 从网络订阅。"))}>{zh ? "订阅" : "Subscribe"}</Btn>;
     else if (!many || (!on.length && open.length === 1 && !opened)) right = on.length ? held(on[0].w, on[0].x) : open.length ? start(open[0].w) : soonTag;
     else if (!on.length && !open.length) right = soonTag;
     else right = <>{on.length > 0 && status(on[0].x)}<button type="button" className="sbtn line" aria-expanded={opened} onClick={() => setOpenApp(o => (o === a.id ? null : a.id))}>{opened ? (zh ? "完成" : "Done") : on.length ? (zh ? "管理" : "Manage") : (zh ? "设置" : "Set up")}</button></>;
     const calSoon = (a.id === "gcal" || a.id === "outlook_cal") && !on.length && !open.length;
-    const why = calSoon ? B(`${a.why.en}. Until it opens, subscribe with the calendar feed below.`, `${a.why.zh}。开放前，可用下方的日历订阅。`) : a.why;
+    const why = calSoon ? B(`${a.why.en}, by a private link for now`, `${a.why.zh}（目前通过私密链接订阅）`)
+      : a.id === "gmail" && !on.length && !open.length && !box ? B(`${a.why.en}, with an app password for now`, `${a.why.zh}（目前使用应用专用密码）`) : a.why;
     const acct = on.find(y => y.x.c?.account)?.x.c?.account;
     const mark = a.logo ? <Tile logo={a.logo} wide={a.wide} />
       : a.letter ? <span className="sg-logo sg-letter" aria-hidden="true">{a.letter}</span>
@@ -599,7 +623,7 @@ function Integrations() {
       )}
       {mb && !conn("mailbox") && (
         <SetSheet title={zh ? "连接邮箱" : "Connect a mailbox"} sub={zh ? "从您自己的邮箱发送您批准的申报和消息，并接收机构回复" : "Filings and messages you approve go out from your own address, and the agency's reply comes back to Odelia"} onClose={() => setMb(null)}>
-          <p>{zh ? "QQ、163、126、新浪、阿里和 Yahoo 邮箱，以及腾讯企业邮箱、网易企业邮箱、阿里企业邮箱或贵公司自己的邮件服务器。Google Workspace 和 Microsoft 365 企业邮箱请用上面的 Gmail 或 Outlook 连接。" : "QQ, 163, 126, Sina, Aliyun and Yahoo mail, and company mail on Tencent Exmail, NetEase Qiye, Aliyun Qiye or your company's own server. For Google Workspace or Microsoft 365, connect Gmail or Outlook above."}</p>
+          <p>{zh ? "Gmail（用应用专用密码）、QQ、163、126、新浪、阿里和 Yahoo 邮箱，以及腾讯企业邮箱、网易企业邮箱、阿里企业邮箱或贵公司自己的邮件服务器。" : "Gmail (with an app password), QQ, 163, 126, Sina, Aliyun and Yahoo mail, and company mail on Tencent Exmail, NetEase Qiye, Aliyun Qiye or your company's own server."}</p>
           <form className="sst-form" onSubmit={e => { e.preventDefault(); void submitMb(); }}>
             <p className="sst-label">{zh ? "邮箱地址" : "Email address"}</p>
             <input type="email" required autoFocus value={mb.address} onChange={e => { const address = e.target.value; const known = providerFor(address); setMb({ ...mb, address, provider: known ?? mb.provider }); }} placeholder="name@qq.com" aria-label={zh ? "邮箱地址" : "Email address"} spellCheck={false} autoComplete="email" />
@@ -730,7 +754,7 @@ function Integrations() {
           </form>
         </SetSheet>
       )}
-      {feed && <p className="sg-note mono">{feed}</p>}
+      {feed && <p className="sg-note mono" id="cal-feed">{feed}</p>}
       {/* a connected app's tools, and connecting any app by its address or a token (src/McpSettings.tsx) */}
       <McpSheets mcp={mcp} />
     </Group>
@@ -1199,7 +1223,7 @@ function Security() {
             <h2>{zh ? "修改密码" : "Change password"}</h2>
             <p>{zh ? "至少 8 个字符。也可以随时用邮箱验证码登录。" : "At least 8 characters. You can always sign in with an email code instead."}</p>
             <div className="pwd-field">
-              <input id="pw-new" type={pw.show ? "text" : "password"} autoComplete="new-password" placeholder={zh ? "新密码" : "New password"} value={pw.a} onChange={e => setPw(x => ({ ...x, a: e.target.value }))} aria-label={zh ? "新密码" : "New password"} autoFocus />
+              <input id="pw-new" type={pw.show ? "text" : "password"} autoComplete="new-password" enterKeyHint="done" placeholder={zh ? "新密码" : "New password"} value={pw.a} onChange={e => setPw(x => ({ ...x, a: e.target.value }))} aria-label={zh ? "新密码" : "New password"} autoFocus />
               <button type="button" className="pwd-eye" onClick={() => setPw(x => ({ ...x, show: !x.show }))} aria-pressed={pw.show} aria-label={pw.show ? (zh ? "隐藏密码" : "Hide password") : (zh ? "显示密码" : "Show password")}>{pw.show ? <I.eyeOff /> : <I.eye />}</button>
             </div>
             <small className={"pwd-len" + (pw.a.length >= 8 ? " ok" : "")} aria-live="polite">{pw.a.length >= 8 ? <><I.check />{zh ? "长度足够" : "Long enough"}</> : zh ? `还差 ${8 - pw.a.length} 个字符` : `${8 - pw.a.length} more character${8 - pw.a.length === 1 ? "" : "s"}`}</small>
