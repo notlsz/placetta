@@ -1,4 +1,5 @@
 import { ApprovedMoment } from "./Approved";
+import { sampleScope } from "./sampleScope";
 import { FILLABLE } from "./docFill";
 import { HomeNow } from "./HomeNow";
 import { odeliaNow, type Now } from "./now";
@@ -1582,7 +1583,7 @@ export function FindLicenses({ result, live }: { result: { what: string; where: 
   const whereSrc = useMemo(() => placeSource(lang), [lang]);
   const go = (w = what, p = where) => { const W = w.trim() || b({ en: "Milk tea shop", zh: "奶茶店" }), P = p.trim() || b({ en: "San Jose, CA", zh: "加州圣何塞" }); setWhat(W); setWhere(P); remember("find-what", W); remember("find-where", P); run({ match: { what: W, where: P } }, lang === "zh" ? `查找许可：${W}，${P}` : `Find licenses: ${W} in ${P}`); };
   const examples: [string, string][] = lang === "zh" ? [["奶茶店", "加州圣何塞"], ["奶茶店", "加州弗里蒙特"], ["美发店", "加州奥克兰"]] : [["Milk tea shop", "San Jose, CA"], ["Milk tea shop", "Fremont, CA"], ["Hair salon", "Oakland, CA"]];
-  const isFremont = !!result && /fremont|弗里蒙特/i.test(result.where);
+  const isFremont = !!result && result.hits.length > 0 && sampleScope(result.where) === "fremont";
   return (
     <div className="page find">
       <a className="back" href={hrefOf("permits")} onClick={e => { if (!plainClick(e)) return; e.preventDefault(); nav("permits"); }}><I.chevR />{t("nav_apps")}</a>
@@ -1615,7 +1616,7 @@ export function FindLicenses({ result, live }: { result: { what: string; where: 
       {result && !live && (
         <section className="results">
           <div className="sec-h">
-            <h2>{t("fd_found", { n: result.hits.length })}<span className="for">{result.what}, {result.where}</span></h2>
+            <h2>{result.hits.length ? t("fd_found", { n: result.hits.length }) : t("fd_none")}<span className="for">{result.what}, {result.where}</span></h2>
             {isFremont && <Pill disabled={busy} onClick={() => ask(lang === "zh" ? "在弗里蒙特开第二家店" : "Add a second shop in Fremont")}>{t("fd_addAll")}</Pill>}
           </div>
           {LEVELS.map(l => {
@@ -1643,7 +1644,7 @@ export function FindLicenses({ result, live }: { result: { what: string; where: 
               </div>
             );
           })}
-          <p className="note">{t("estimates")}</p>
+          {result.hits.length > 0 && <p className="note">{t("estimates")}</p>}
         </section>
       )}
     </div>
