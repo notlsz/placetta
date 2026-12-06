@@ -144,6 +144,28 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+### 2026-12-06: amounts, counts, measures, ID numbers, countries and yes or no on forms Odelia has never seen
+
+An owner approves "$2,400,000", "2,350 sq ft", "98-7654321", "United States" and "No"; a form wants "2400000" in a
+box that prints the $, "2 400 000" on a French form, "1 250" in thousands, "Verenigde Staten", "ZAF"-style codes,
+"Nein" or a bracket ("more than ten (10) employees"). The guard took only the value as approved, so each such box
+stopped the filing. A separate agent collected 60 value boxes from official forms in 13 countries, blind, 22 of them
+boxes that take none of the approved values: main 25 of 38 boxes and 25 of 57 right values, no wrong value in; the
+first rules 37, 47 and 5 let in. Two more agents then collected 48 boxes from 14 countries and 52 from 20, blind, with
+a monthly rent, payroll, a storage room and kitchen, a citizenship and a residence approved too, each scored before
+any change for it: set 2 main 14 of 21 and 14 of 25, the first try 17, 21 and 7 wrong in (a US dollar figure in
+Singapore's S$ boxes); set 3 main 19 of 27 and 19 of 38, with set 2's fixes 23, 26 and 7 wrong (a "$" rent in a
+Chilean peso box, a year's payroll in a month's wages box, the owner's residence in Denmark's "Landekode"). After
+general fixes: set 1 34 of 38 and 47 of 57, set 2 20 of 21 and 24 of 25, set 3 26 of 27 and 31 of 38, with no wrong
+value in any set and 4 unsure ones, each named in the test with its reason. The fixes: a bare "$" is the US dollar;
+an amount goes only where the box is for the same kind of money, period and part of the premises; a bracket only when
+the amount is strictly inside it; a yes or no only for its own question; a box must single out one of the approved
+countries (set 1 gave up three boxes for it, AA7's, NTS 73's and RNIE's, which don't say whether they want the
+company's country or the owner's, and two of which let the owner's in); long country names and country words in 15
+more languages; amount words in 10 more; "12 500 EUR" where a box prints no currency. Every other held-out set is
+unchanged. Judgment calls the collectors made, kept in the sets: a full name ("United States of America") is unsure on
+an Irish form; an amount without its currency is unsure on a Slovak form that prints none.
+
 ### 2026-12-06: phone numbers on any country's forms
 
 India's GST mobile box, the one date or phone box of 67 that Odelia still couldn't fill, asks for the ten digits; the

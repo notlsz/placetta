@@ -3283,3 +3283,77 @@ filing" (`yours`) was read as "not a list of people", and they aren't the same t
   that starts the list), not only on a hand-built one.
 - `yours` means "not filed by Placetta", never "nothing to follow": a staff certificate list keeps its people and their
   clocks (src/initiative.ts `staffList`); only its rows with no clock are left alone.
+
+## 2026-12-06: the guard let every approved country into a box that didn't say which it wanted
+
+**What happened.** With the company's country (United States) and the owner's citizenship and residence all approved,
+a box that only said "Country" let every one of them in, written in the form's language: the owner's China as "CINA"
+in Italy's AA7 "STATO ESTERO" box (the company's seat), India and Canada in Poland's NIP-2 "Kraj", Brazil and Portugal
+as "BR" and "PT" in Denmark's 40.110 "Landekode" for the company's home country. The first held-out set listed two of
+them as "the model's call" and moved on.
+
+**Why.** The guard asked "is this a rendering of an approved country the box could take?" one approved value at a time.
+A box that names neither whose country it is nor how it is tied (citizenship, residence, seat, incorporation) could
+take any of them, so each one passed on its own.
+
+**Rules.**
+- A box takes a country written its own way only when its words single out one of the approved countries: whose it is
+  (a company's or a person's), or how it is tied (a citizenship, where one lives, a seat, where a company was
+  incorporated). Where they don't, it takes none of them rewritten; the exact approved value is still the model's call.
+- A choice that every candidate answers the same way ("Elsewhere" than Finland) is still taken.
+- A let-in written off as placement is a finding: look for the rule that would have refused it.
+
+## 2026-12-06: an amount went into a box for another currency, kind of money or period
+
+**What happened.** On the second blind set, a US dollar figure was let into Singapore's "S$" boxes, because the site's
+country turned the approved "$" into Singapore dollars; on the third, a monthly rent in dollars went into a Chilean
+"$" box (the peso), a year's payroll into a box for a month's wages, rent and startup costs into income brackets, and a
+storage room's area into a box for the licensed premises.
+
+**Why.** The guard read a box as "a box for money in this currency" and the approved value as "an amount", nothing
+more. A bare "$" was read as whichever dollar the site used, and nothing compared what the amount was of.
+
+**Rules.**
+- A bare "$" in an approved value is the US dollar. A box that names a currency takes only an amount that names the
+  same one; a box that names none takes one only in the site's own currency.
+- Where both say, an amount goes only in a box for the same kind of money (sales, capital, rent, costs, wages), the same
+  period (a year, a month, a week) and the same part of the premises (storage, seating, kitchen, outdoor, office).
+- A choice of brackets takes the one the amount is strictly inside, never one it sits on the edge of.
+
+## 2026-12-06: a yes went into a box for another question, and a test said it should
+
+**What happened.** The approved "Yes" to "Will food be prepared on site?" was let into a German box about serving
+alcohol as "Ja". The test for yes-or-no boxes asserted the same mistake: the food "oui" into France's "EFFECTIF
+SALARIÉ" (staff) box.
+
+**Why.** A yes or no was matched by the word alone. The test was written to show the form's language, and its box was
+picked for its words, not for what it asked.
+
+**Rules.**
+- A yes or no answers only its own question: where the box and the approved question both name a topic (alcohol,
+  food, staff, a website), they must share it. An approved web address answers "has a website?".
+- A test's example is checked for being right, not only for showing the rule; a test that asserts a wrong answer is
+  fixed to assert the right one, never loosened.
+
+## 2026-12-06: a word several languages share made Swedish names into Dutch boxes
+
+**What happened.** Adding Danish and Swedish country words ("land") made a Dutch form's "Land van oprichting" box read
+as Danish and Swedish too, so "USA", the Swedish and Danish name, was let into it. The held-out test caught it.
+
+**Why.** The words that say a box asks for a country also say which languages the box is in. "Land" is Dutch, German,
+Danish and Swedish.
+
+**Rules.**
+- A word that names the form's language is one only that language uses ("landekode", "medborgarskap", "stát"); a
+  shared word stays with the languages it was already in, and the site's own language covers the rest.
+
+## 2026-12-06: \w stopped at "ä", so "Lagerfläche" named no storage room
+
+**What happened.** A test of the new kind-of-area rule found a German "Lagerfläche (m²)" box refused the approved
+storage area: the storage words were written as `lager\w*`, and `\w` matches only ASCII letters, so the word stopped at
+"ä" and the box named no part of the premises.
+
+**Why.** In a JavaScript pattern, `\w` is `[A-Za-z0-9_]` even with the `u` flag.
+
+**Rules.**
+- In a pattern for words in any language, a word goes on with `\p{L}*`, never `\w*`.

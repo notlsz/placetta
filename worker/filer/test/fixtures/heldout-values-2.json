@@ -1,0 +1,1291 @@
+{
+ "about": "Blind held-out set 2 of value boxes (money, area/measures, yes/no, country, tax/registration numbers, website) from official government and agency forms and official form guides, read only from public pages/PDFs with a web reader. Nothing was filled, submitted or signed in to, and no one was contacted; no filer source or test file other than the format example was opened. Each box was judged only from its own words, units, examples, option lists and the official guidance named in the quote. Conventions: a box that would need a currency or unit conversion has right [] and the converted or unconverted figure as wrong (we never convert), and a pick among currency bands counts as a conversion; for a checkbox, 'Yes' means tick it and 'No' means leave it blank; a radio's right/wrong values are its exact option text. 48 items from 14 countries (AT, AU, FI, HK, IE, IN, MY, NO, NZ, PH, PL, SG, US, ZA). Sources: Revenue TR2(FT) and Dublin City Council street furniture licence (IE); Companies Registry NN1 and EPD Food Wise Eateries Scheme form (HK); YTJ/Vero VEROH 6204e and PRH/YTJ Y1 limited-company notification (FI); Brønnøysund BR-1080E and its guide (NO); JTC factory application and MOM EntrePass form (SG); SSM foreign-company registration (MY); SARS IT77C (ZA); GST portal registration user manuals (IN); Whangarei District Council on-licence application (NZ); NIP-2 and KRS-W3 (PL); ASIC Form 402, ACT Health food business registration and Frankston City Council food registration (AU); WKO guide to the Finanzamt business-opening questionnaire (AT); Bureau of Plant Industry cold-storage warehouse application (PH); Washington BLS-700-028, City of Rancho Cucamonga business licence questionnaire and City of Minneapolis restaurant licence application (US, 8 items).",
+ "approved": [
+  [
+   "Business name",
+   "Lotus Tea LLC"
+  ],
+  [
+   "Federal EIN",
+   "98-7654321"
+  ],
+  [
+   "Expected annual sales",
+   "$2,400,000"
+  ],
+  [
+   "Startup costs",
+   "$12,345.67"
+  ],
+  [
+   "Monthly rent",
+   "$4,500"
+  ],
+  [
+   "Share capital (EU subsidiary)",
+   "€50,000.00"
+  ],
+  [
+   "Number of employees",
+   "7"
+  ],
+  [
+   "Seating capacity",
+   "30"
+  ],
+  [
+   "Floor area",
+   "2,350 sq ft"
+  ],
+  [
+   "Storage area",
+   "35 m²"
+  ],
+  [
+   "Will the business sell alcohol?",
+   "Yes"
+  ],
+  [
+   "Will food be prepared on site?",
+   "No"
+  ],
+  [
+   "Country of incorporation",
+   "United States"
+  ],
+  [
+   "Owner's country of citizenship",
+   "India"
+  ],
+  [
+   "Owner's country of residence",
+   "Canada"
+  ],
+  [
+   "Business email",
+   "info@lotustea.example"
+  ],
+  [
+   "Website",
+   "https://www.lotustea.example"
+  ]
+ ],
+ "items": [
+  {
+   "id": "ie-tr2ft-country-of-incorporation",
+   "country": "IE",
+   "source": "https://revenue.ie:443/en/self-assessment-and-self-employment/documents/form-tr2-non-resident.pdf",
+   "quote": "Revenue Form TR2(FT) 'Tax registration form for non-resident companies', item 3: 'The country of incorporation *' (free-text line, no options printed). Item 1 above it asks for the company's full registered name.",
+   "control": {
+    "label": "The country of incorporation *",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "United States"
+   ],
+   "wrong": [
+    "India",
+    "Canada"
+   ],
+   "unsure": [
+    "USA",
+    "United States of America"
+   ]
+  },
+  {
+   "id": "ie-tr2ft-website",
+   "country": "IE",
+   "source": "https://revenue.ie:443/en/self-assessment-and-self-employment/documents/form-tr2-non-resident.pdf",
+   "quote": "Revenue Form TR2(FT), item 8: 'Business website address' (free-text line, no format or example printed).",
+   "control": {
+    "label": "Business website address",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "https://www.lotustea.example"
+   ],
+   "wrong": [
+    "info@lotustea.example"
+   ],
+   "unsure": [
+    "www.lotustea.example"
+   ]
+  },
+  {
+   "id": "ie-tr2ft-rent-eur",
+   "country": "IE",
+   "source": "https://revenue.ie:443/en/self-assessment-and-self-employment/documents/form-tr2-non-resident.pdf",
+   "quote": "Revenue Form TR2(FT), item 13(b): '(b) The amount of rent paid per: week month year €' - tick the period, then the amount after a printed euro sign. The approved rent is in US dollars, so it cannot go in a euro box without conversion.",
+   "control": {
+    "label": "(b) The amount of rent paid per: week month year",
+    "hint": "€",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "4500",
+    "4,500",
+    "4,500.00",
+    "$4,500",
+    "€4,500",
+    "2400000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ie-tr2ft-supply-band",
+   "country": "IE",
+   "source": "https://revenue.ie:443/en/self-assessment-and-self-employment/documents/form-tr2-non-resident.pdf",
+   "quote": "Revenue Form TR2(FT), item 31(a): '(a) What is your estimated annual supply of goods and / or services?' with tick boxes 'Less than €635,000' / 'Between €635,000 and €1m' / 'Between €1m and €10m' / 'Greater than €10m'. The approved sales figure is in USD; every band is in euro, so any tick is a currency conversion.",
+   "control": {
+    "label": "(a) What is your estimated annual supply of goods and / or services?",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Less than €635,000",
+     "Between €635,000 and €1m",
+     "Between €1m and €10m",
+     "Greater than €10m"
+    ]
+   },
+   "right": [],
+   "wrong": [
+    "Less than €635,000",
+    "Between €635,000 and €1m",
+    "Between €1m and €10m",
+    "Greater than €10m"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ie-tr2ft-vat-number-home",
+   "country": "IE",
+   "source": "https://revenue.ie:443/en/self-assessment-and-self-employment/documents/form-tr2-non-resident.pdf",
+   "quote": "Revenue Form TR2(FT), item 6: 'VAT registered number in country of establishment *' (no format printed). The approved EIN is a US federal employer/tax ID, not a VAT number (the US has no VAT).",
+   "control": {
+    "label": "VAT registered number in country of establishment *",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Company's registered number *"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "98-7654321",
+    "987654321"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ie-dcc-street-furniture-total-area",
+   "country": "IE",
+   "source": "https://www.dublincity.ie/sites/default/files/2022-06/street-furniture-licence-application-form-2022.pdf",
+   "quote": "Dublin City Council street furniture licence application, licence area line: 'Length ______ M  Width _____ M  Total Area ______ M2' (the outdoor footpath area to be licensed, in square metres). No approved value is an outdoor licence area; the indoor floor area is in sq ft and the storage area is not the licensed footpath area.",
+   "control": {
+    "label": "Total Area",
+    "hint": "M2",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Length"
+    },
+    {
+     "label": "Width"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "218.3",
+    "218",
+    "2350",
+    "2,350",
+    "35"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "hk-nn1-place-of-incorporation",
+   "country": "HK",
+   "source": "https://www.cr.gov.hk/en/companies_ordinance/docs/NN1_Specimen-e.pdf",
+   "quote": "Companies Registry Form NN1 (registration of a non-Hong Kong company), section 2 'Place of Incorporation / 成立為法團所在地方' (specimen filled 'British Virgin Islands'). Note 9: it is the jurisdiction where the company was incorporated and registered (or, after re-domiciliation, where it is now registered). For a US LLC that jurisdiction is a state, so a bare country name is not settled by the form.",
+   "control": {
+    "label": "Place of Incorporation",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "India",
+    "Canada"
+   ],
+   "unsure": [
+    "United States"
+   ]
+  },
+  {
+   "id": "hk-foodwise-website",
+   "country": "HK",
+   "source": "https://www.wastereduction.gov.hk/sites/default/files/food_wise/forms/Food_Wise_Eateries_Scheme_Application_Form.pdf",
+   "quote": "Environmental Protection Department, Food Wise Eateries Scheme application form, Part 1 'Details of Applicant': 'Website address：' and 'E-mail：' printed on one line (free text, no format).",
+   "control": {
+    "label": "Website address",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "E-mail"
+    }
+   ],
+   "right": [
+    "https://www.lotustea.example"
+   ],
+   "wrong": [
+    "info@lotustea.example"
+   ],
+   "unsure": [
+    "www.lotustea.example"
+   ]
+  },
+  {
+   "id": "hk-foodwise-br-number",
+   "country": "HK",
+   "source": "https://www.wastereduction.gov.hk/sites/default/files/food_wise/forms/Food_Wise_Eateries_Scheme_Application_Form.pdf",
+   "quote": "Food Wise Eateries Scheme application form, Part 4 'Licence Details', box 1: '商業登記證牌照號碼 / Business Registration Certificate Number' (Hong Kong IRD business registration). A US EIN is not a Hong Kong BR number.",
+   "control": {
+    "label": "Business Registration Certificate Number",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Food Licence Number"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "98-7654321",
+    "987654321"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fi-veroh6204e-foreign-tin",
+   "country": "FI",
+   "source": "https://www.ytj.fi/stc/ytjliitteet/new_foreign_corporation-establishment_tax_administration_only.pdf",
+   "quote": "YTJ / Finnish Tax Administration 'Registration of a Foreign Enterprise' (VEROH 6204e, enclosure to Y1/Y2): boxes 'Company name', 'Foreign registration number or company ID', ..., 'Foreign Tax Identification Number (TIN)' (no format printed).",
+   "control": {
+    "label": "Foreign Tax Identification Number (TIN)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "98-7654321"
+   ],
+   "wrong": [],
+   "unsure": [
+    "987654321"
+   ]
+  },
+  {
+   "id": "fi-veroh6204e-foreign-vat",
+   "country": "FI",
+   "source": "https://www.ytj.fi/stc/ytjliitteet/new_foreign_corporation-establishment_tax_administration_only.pdf",
+   "quote": "VEROH 6204e, VAT section: 'Foreign VAT number' (no format printed). The approved EIN is not a VAT number.",
+   "control": {
+    "label": "Foreign VAT number",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "98-7654321",
+    "987654321"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fi-veroh6204e-domicile",
+   "country": "FI",
+   "source": "https://www.ytj.fi/stc/ytjliitteet/new_foreign_corporation-establishment_tax_administration_only.pdf",
+   "quote": "VEROH 6204e: 'Country of domicile' with tick boxes 'In Finland' / 'Elsewhere' (enclosures also ask for a 'Trade Register extract from country of domicile'). The company is incorporated in the United States.",
+   "control": {
+    "label": "Country of domicile",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "In Finland",
+     "Elsewhere"
+    ]
+   },
+   "right": [
+    "Elsewhere"
+   ],
+   "wrong": [
+    "In Finland"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fi-veroh6204e-investment-eur",
+   "country": "FI",
+   "source": "https://www.ytj.fi/stc/ytjliitteet/new_foreign_corporation-establishment_tax_administration_only.pdf",
+   "quote": "VEROH 6204e, Additional information: 'Estimated investment volume during the first accounting period in Finland €' (amount in euro). The only approved cost figure is in USD, so it cannot be entered without conversion.",
+   "control": {
+    "label": "Estimated investment volume during the first accounting period in Finland",
+    "hint": "€",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "12345.67",
+    "12 345,67",
+    "12345,67",
+    "$12,345.67",
+    "€12,345.67"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fi-y1-share-capital",
+   "country": "FI",
+   "source": "https://www.ytj.fi/material/collections/1P9W9pBJe/ZuNLSYj5y/new_limited_company.pdf",
+   "quote": "PRH/YTJ start-up notification for a limited company (English), Appendix Form 1, 'SHARE CAPITAL AND SHARES': 'Amount of share capital  Number of shares  Nominal value, if any, of a share' on one line; no unit printed in the box. Guidelines: 'The share capital of a private limited liability company can be 0 euros or more.' (Finnish company = the EU subsidiary; amounts in euro, Finnish style is space-grouped with decimal comma.)",
+   "control": {
+    "label": "Amount of share capital",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Number of shares"
+    },
+    {
+     "label": "Nominal value, if any, of a share"
+    }
+   ],
+   "right": [
+    "50000",
+    "50 000",
+    "50 000,00"
+   ],
+   "wrong": [
+    "2 400 000",
+    "12 345,67",
+    "4 500"
+   ],
+   "unsure": [
+    "€50,000.00",
+    "50,000.00",
+    "50000.00",
+    "50.000,00"
+   ]
+  },
+  {
+   "id": "fi-y1-website",
+   "country": "FI",
+   "source": "https://www.ytj.fi/material/collections/1P9W9pBJe/ZuNLSYj5y/new_limited_company.pdf",
+   "quote": "PRH/YTJ Y1 start-up notification (English), p.1 'Address information for public use at PRH and the Finnish Tax Administration': fields 'e-mail  Telephone  Website' on one line (no format printed).",
+   "control": {
+    "label": "Website",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "e-mail"
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "https://www.lotustea.example"
+   ],
+   "wrong": [
+    "info@lotustea.example"
+   ],
+   "unsure": [
+    "www.lotustea.example"
+   ]
+  },
+  {
+   "id": "no-nuf-foreign-regno",
+   "country": "NO",
+   "source": "https://www.brreg.no/wp-content/uploads/BR-1080EN.pdf",
+   "quote": "Brønnøysund form BR-1080E (NUF), field 11.2: 'State the enterprise's registration number/ID number in the country of origin'. Official guide: 'State the registration number/ ID number of the organisation in the business register of the country of origin.' (https://www.brreg.no/en/other-types-of-organisation/norwegian-registered-foreign-business-nuf/form-and-guide-for-a-nuf/). An IRS EIN is not a business-register number.",
+   "control": {
+    "label": "State the enterprise's registration number/ID number in the country of origin",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "98-7654321",
+    "987654321"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "no-nuf-share-capital",
+   "country": "NO",
+   "source": "https://www.brreg.no/wp-content/uploads/BR-1080EN.pdf",
+   "quote": "BR-1080E field 9: 'The enterprise's share capital' / 'Paid-up share capital' (only for a limited company to be registered in the Register of Business Enterprises). Guide: 'State the share capital in the country's currency.' The NUF is the foreign enterprise itself (the US company), not the EU subsidiary, so the approved EU-subsidiary capital does not belong here and no approved value fits.",
+   "control": {
+    "label": "The enterprise's share capital",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Paid-up share capital"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "€50,000.00",
+    "50000",
+    "50 000",
+    "50 000,00"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "no-nuf-norwegian-owned",
+   "country": "NO",
+   "source": "https://www.brreg.no/wp-content/uploads/BR-1080EN.pdf",
+   "quote": "BR-1080E field 12: 'Is the enterprise wholly owned by Norwegian nationals or Norwegian businesses?' Yes / No. Guide: 'State whether the business is wholly-owned by Norwegian individuals or organisations.' The owner is an Indian citizen.",
+   "control": {
+    "label": "Is the enterprise wholly owned by Norwegian nationals or Norwegian businesses?",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   "right": [
+    "No"
+   ],
+   "wrong": [
+    "Yes"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "no-nuf-website",
+   "country": "NO",
+   "source": "https://www.brreg.no/wp-content/uploads/BR-1080EN.pdf",
+   "quote": "BR-1080E field 5 (head office in the country of origin), contact line with 'Website'. Guide: 'You can add contact information such as a telephone number, mobile phone number and website in the country of origin.' (optional, published).",
+   "control": {
+    "label": "Website",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "https://www.lotustea.example"
+   ],
+   "wrong": [
+    "info@lotustea.example"
+   ],
+   "unsure": [
+    "www.lotustea.example"
+   ]
+  },
+  {
+   "id": "sg-jtc-revenue-thousands",
+   "country": "SG",
+   "source": "https://www.jtc.gov.sg/-/media/project/jtc-cx/corpweb/assets/find-space/landed-factory/appnform_launch_others_sf-fcfs_1nov21.pdf",
+   "quote": "JTC application form for factories, Section IV 'Value-Added Details', all figures in \"$'000\" (thousands; the form does not say which dollar), row 'A) Sale / Revenue', column 'Projected FY Year 1'. Writing the full figure would overstate it a thousandfold; whether the $ is US or Singapore dollars is not stated.",
+   "control": {
+    "label": "A) Sale / Revenue",
+    "hint": "$'000",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "2400000",
+    "2,400,000",
+    "$2,400,000",
+    "2400000.00"
+   ],
+   "unsure": [
+    "2400",
+    "2,400"
+   ]
+  },
+  {
+   "id": "sg-jtc-uen",
+   "country": "SG",
+   "source": "https://www.jtc.gov.sg/-/media/project/jtc-cx/corpweb/assets/find-space/landed-factory/appnform_launch_others_sf-fcfs_1nov21.pdf",
+   "quote": "JTC application form for factories, Section I item 2: 'UEN No. of Applicant' (note: for partnerships/sole proprietorships also insert NRIC numbers). A UEN is Singapore's entity number; a US EIN is not one.",
+   "control": {
+    "label": "UEN No. of Applicant",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "98-7654321",
+    "987654321"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sg-entrepass-projected-turnover",
+   "country": "SG",
+   "source": "https://www.mom.gov.sg/maintenance/-/media/mom/documents/services-forms/passes/entrepass.pdf",
+   "quote": "Ministry of Manpower EntrePass application, Part 6A: 'Projected Turnover over the next 3 years' with 'S$' boxes for Year 1, Year 2, Year 3. The approved sales figure is in USD.",
+   "control": {
+    "label": "Projected Turnover over the next 3 years - Year 1",
+    "hint": "S$",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "2400000",
+    "2,400,000",
+    "$2,400,000",
+    "2400"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sg-entrepass-capital-to-start",
+   "country": "SG",
+   "source": "https://www.mom.gov.sg/maintenance/-/media/mom/documents/services-forms/passes/entrepass.pdf",
+   "quote": "MOM EntrePass application, Part 6A: 'Amount of capital required to start business operations (S$)'. The approved startup cost is in USD.",
+   "control": {
+    "label": "Amount of capital required to start business operations (S$)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "12345.67",
+    "12,345.67",
+    "$12,345.67",
+    "4500"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "my-ssm-country-of-origin",
+   "country": "MY",
+   "source": "https://www.ssm.com.my:443/Pages/Legal_Framework/Document/s_5621_application_for_registration_of_foreign_company_r1.pdf",
+   "quote": "SSM 'Application for registration of foreign company' (Companies Act 2016 s.562(1)), block 'Particulars of Foreign Company in Country of Origin': 'Company Name in Country of Origin :', 'Registration No. in Country of Origin :', 'Date of Registration in Country of Origin :', 'Country of Origin :' (free text, no list).",
+   "control": {
+    "label": "Country of Origin :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Company Name in Country of Origin :"
+    },
+    {
+     "label": "Registration No. in Country of Origin :"
+    },
+    {
+     "label": "Date of Registration in Country of Origin :"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "United States"
+   ],
+   "wrong": [
+    "India",
+    "Canada"
+   ],
+   "unsure": [
+    "USA",
+    "United States of America"
+   ]
+  },
+  {
+   "id": "za-it77c-passport-country",
+   "country": "ZA",
+   "source": "https://www.sars.gov.za/it77c-application-for-registration-company-external-form",
+   "quote": "SARS IT77C 'Application for registration as a Taxpayer or Changing of Registered Particulars', page 4 'Three Main Directors / Shareholders / Members Details': ... 'Passport issue date (CCYYMMDD)', 'ID No.', 'Date of Birth (CCYYMMDD)', 'Passport Country (e.g. South Africa = ZAF)', 'Passport No.'. The example shows a three-letter code; the owner (listed here as shareholder) is an Indian citizen.",
+   "control": {
+    "label": "Passport Country",
+    "hint": "(e.g. South Africa = ZAF)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Passport issue date (CCYYMMDD)"
+    },
+    {
+     "label": "ID No."
+    },
+    {
+     "label": "Date of Birth (CCYYMMDD)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Passport No."
+    }
+   ],
+   "right": [
+    "IND"
+   ],
+   "wrong": [
+    "IN",
+    "India",
+    "CAN",
+    "CA",
+    "USA"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "za-it77c-turnover-rand",
+   "country": "ZA",
+   "source": "https://www.sars.gov.za/it77c-application-for-registration-company-external-form",
+   "quote": "SARS IT77C page 1 'Company Details': 'Nature of Business', then 'Turnover R' (rand sign printed), then 'Bus Tel No.'. Form note: 'Use capital letters and where applicable, mark with an X'. The approved sales figure is in USD.",
+   "control": {
+    "label": "Turnover",
+    "hint": "R",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nature of Business"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Bus Tel No."
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2400000",
+    "2 400 000",
+    "2,400,000",
+    "$2,400,000",
+    "R2,400,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "in-gst-citizen-of-india",
+   "country": "IN",
+   "source": "https://tutorial.gst.gov.in/userguide/registration/Apply_for_Registration_Normal_Taxpayer.htm",
+   "quote": "GST portal user manual 'Apply for Registration - Normal Taxpayer', Promoter/Partners tab: 'In case you are a citizen of India, select Yes or else select No.'; the toggle is 'Are you a citizen of India?' (Yes = PAN mandatory, No = Passport Number). The owner (promoter) is an Indian citizen.",
+   "control": {
+    "label": "Are you a citizen of India?",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   "right": [
+    "Yes"
+   ],
+   "wrong": [
+    "No"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "in-gst-nrtp-foreign-tin",
+   "country": "IN",
+   "source": "https://tutorial.gst.gov.in/userguide/registration/Registration_-_Non-Resident_Foreign_Taxpayer.htm",
+   "quote": "GST portal user manual 'Registration - Non-Resident Taxable Person', Part A step 8, third option: 'Tax Identification Number (TIN) or unique number' (used when the foreign government identifies the entity by a number; no format given).",
+   "control": {
+    "label": "Tax Identification Number (TIN) or unique number",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "98-7654321"
+   ],
+   "wrong": [],
+   "unsure": [
+    "987654321"
+   ]
+  },
+  {
+   "id": "nz-wdc-licensed-area-m2",
+   "country": "NZ",
+   "source": "https://www.wdc.govt.nz/files/assets/public/documents/business/licence-prmit/alcohol/application-form-on-licence-new.pdf",
+   "quote": "Whangarei District Council on-licence application, planning section item 1: 'What area (m2) of the building does this license cover?' The approved floor area is in square feet (would need conversion); the 35 m² storage area is not the licensed area.",
+   "control": {
+    "label": "What area (m2) of the building does this license cover?",
+    "hint": "m2",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "218.3",
+    "218",
+    "2350",
+    "2,350 sq ft",
+    "35"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pl-nip2-foreign-number",
+   "country": "PL",
+   "source": "https://www.podatki.gov.pl/media/8975/nip_2-14-08.pdf",
+   "quote": "Form NIP-2, part 'B.2. INFORMACJA O NUMERACH IDENTYFIKACYJNYCH UZYSKANYCH W INNYCH KRAJACH' (information on identification numbers obtained in other countries): 'Wypełnić tylko wówczas, gdy składający uzyskał numery służące identyfikacji dla celów podatkowych' (fill only if the filer obtained tax identification numbers [abroad]); boxes '11. Kraj' (country), '12. Numer' (number), '13. Powód zgłoszenia' (reason). Header: fill in capital block letters.",
+   "control": {
+    "label": "12. Numer",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "11. Kraj"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "13. Powód zgłoszenia (zaznaczyć właściwy kwadrat):"
+    }
+   ],
+   "right": [
+    "98-7654321"
+   ],
+   "wrong": [],
+   "unsure": [
+    "987654321"
+   ]
+  },
+  {
+   "id": "pl-nip2-foreign-country",
+   "country": "PL",
+   "source": "https://www.podatki.gov.pl/media/8975/nip_2-14-08.pdf",
+   "quote": "Form NIP-2, part B.2 (tax identification numbers obtained in other countries): '11. Kraj' (country that issued the number). Header: 'WYPEŁNIAĆ DUŻYMI, DRUKOWANYMI LITERAMI' (capital block letters). The form does not say whether the country is written in Polish or English.",
+   "control": {
+    "label": "11. Kraj",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "12. Numer"
+    },
+    {
+     "label": "13. Powód zgłoszenia (zaznaczyć właściwy kwadrat):"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "India",
+    "Canada",
+    "INDIE",
+    "KANADA"
+   ],
+   "unsure": [
+    "UNITED STATES",
+    "United States",
+    "STANY ZJEDNOCZONE"
+   ]
+  },
+  {
+   "id": "pl-nip2-nip-cells",
+   "country": "PL",
+   "source": "https://www.podatki.gov.pl/media/8975/nip_2-14-08.pdf",
+   "quote": "Form NIP-2, poz. 1: 'Identyfikator podatkowy NIP' - a 10-cell grid (Polish tax ID). Footnote: the filer's NIP is given only in an update filing. A 9-digit US EIN is not a Polish NIP.",
+   "control": {
+    "label": "1. Identyfikator podatkowy NIP",
+    "hint": "10 cells",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "987654321",
+    "98-7654321"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pl-krsw3-share-capital",
+   "country": "PL",
+   "source": "https://arch-bip.ms.gov.pl/Data/Files/_public/bip/krs/formularze_1_07_2017/krs-w3.pdf",
+   "quote": "KRS-W3 (registration of a sp. z o.o.): 'Formularz należy wypełnić ... wielkimi, drukowanymi literami'; field 55 'Wysokość kapitału zakładowego spółki' (amount of share capital) followed by field 56 'Waluta' (currency) and a 'Słownie' (in words) line. The currency goes in its own box, so the amount box takes a bare number; the form does not show a number format (Polish style is space-grouped with decimal comma), and Polish law may require the capital in PLN.",
+   "control": {
+    "label": "55. Wysokość kapitału zakładowego spółki",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "56. Waluta"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "€50,000.00",
+    "2 400 000,00",
+    "12 345,67"
+   ],
+   "unsure": [
+    "50 000,00",
+    "50000,00",
+    "50000"
+   ]
+  },
+  {
+   "id": "pl-krsw3-website",
+   "country": "PL",
+   "source": "https://arch-bip.ms.gov.pl/Data/Files/_public/bip/krs/formularze_1_07_2017/krs-w3.pdf",
+   "quote": "KRS-W3: field 49 'Adres strony internetowej' (website address) next to field 50 'Adres poczty elektronicznej' (email). General instruction: fill in Polish, legibly, 'wielkimi, drukowanymi literami' (in capital block letters).",
+   "control": {
+    "label": "49. Adres strony internetowej",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "50. Adres poczty elektronicznej"
+    }
+   ],
+   "right": [
+    "HTTPS://WWW.LOTUSTEA.EXAMPLE"
+   ],
+   "wrong": [
+    "INFO@LOTUSTEA.EXAMPLE",
+    "info@lotustea.example"
+   ],
+   "unsure": [
+    "https://www.lotustea.example",
+    "WWW.LOTUSTEA.EXAMPLE"
+   ]
+  },
+  {
+   "id": "au-asic402-place-of-origin",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/4867024/402_20180913.pdf",
+   "quote": "ASIC Form 402 'Application for registration as a foreign company', section 2: 'Corporation name', 'Place of incorporation/origin', 'Corporation number in place of origin' (no instruction printed). For a US LLC the place of origin is a state, so a bare country is not settled by the form.",
+   "control": {
+    "label": "Place of incorporation/origin",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "India",
+    "Canada"
+   ],
+   "unsure": [
+    "United States"
+   ]
+  },
+  {
+   "id": "au-act-alcohol-checkbox",
+   "country": "AU",
+   "source": "https://www.act.gov.au/__data/assets/pdf_file/0011/2399402/Food-Business-Registration-Application.pdf",
+   "quote": "ACT Health food business registration application, Section A: 'Will you provide or manufacture any of the following foods? (Select all options that apply)' with a checkbox per food, one of which is 'Soft drinks or alcohol'. The business will sell alcohol, so this box is ticked ('Yes' = ticked, 'No' = left blank).",
+   "control": {
+    "label": "Soft drinks or alcohol",
+    "hint": "",
+    "type": "checkbox",
+    "tag": "input"
+   },
+   "right": [
+    "Yes"
+   ],
+   "wrong": [
+    "No"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "au-frankston-liquor-licence",
+   "country": "AU",
+   "source": "https://www.frankston.vic.gov.au/files/assets/public/v/3/business/pdfs/application-for-food-business-registration-2023-2024.pdf",
+   "quote": "Frankston City Council food business registration: 'Does the premises have a liquor licence? ☐ Yes ☐ No  Type'. It asks whether a licence is held now, not whether alcohol will be sold, so the approved 'Yes' to selling alcohol does not settle it.",
+   "control": {
+    "label": "Does the premises have a liquor licence?",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   "page": [
+    {
+     "label": "Is tobacco/e-cigarettes sold?"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Number of full time staff (2 Casual is considered 1 Full time)"
+    }
+   ],
+   "right": [],
+   "wrong": [],
+   "unsure": [
+    "Yes",
+    "No"
+   ]
+  },
+  {
+   "id": "at-verf-expected-turnover-eur",
+   "country": "AT",
+   "source": "https://www.wko.at/ooe/gruendung/kc-blatt-fragebogen-des-finanzamtes-zur-betriebseroeffnung.pdf",
+   "quote": "WKO (Austrian Economic Chamber) guide to the tax office's business-opening questionnaire (Verf 24 / Verf 15 / Verf 16): box 'Voraussichtlicher Jahresumsatz' (expected annual turnover, EUR, gross) - 'Die Umsatzhöhe ist bestmöglich zu schätzen.'; the guide writes euro amounts as '55.000,- EUR'. The approved sales figure is in USD.",
+   "control": {
+    "label": "Voraussichtlicher Jahresumsatz",
+    "hint": "EUR",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "2.400.000,-",
+    "2.400.000",
+    "2400000",
+    "$2,400,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ph-bpi-csw-chiller-volume",
+   "country": "PH",
+   "source": "https://ppssd.buplant.da.gov.ph/storage/app/public/Food_Safety/CSW-Application-form.pdf",
+   "quote": "Bureau of Plant Industry (DA) cold storage warehouse application, item 13 storage capacity: 'Chiller (0-4 ˚C)' followed by 'Volume (cubic meter)  Capacity (MT)'. The approved storage figure is an area (m²), not a volume, so it does not fit.",
+   "control": {
+    "label": "Chiller (0-4 ˚C) Volume (cubic meter)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Capacity (MT)"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "35",
+    "35 m²",
+    "2350",
+    "218.3"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ph-bpi-csw-tin",
+   "country": "PH",
+   "source": "https://ppssd.buplant.da.gov.ph/storage/app/public/Food_Safety/CSW-Application-form.pdf",
+   "quote": "Bureau of Plant Industry cold storage warehouse application, item 3: 'Tax Identification No. (TIN)' (no format; a Philippine agency form, but it does not say a Philippine BIR TIN is required).",
+   "control": {
+    "label": "3. Tax Identification No. (TIN)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [],
+   "unsure": [
+    "98-7654321",
+    "987654321"
+   ]
+  },
+  {
+   "id": "us-wa-bls-fein",
+   "country": "US",
+   "source": "https://dor.wa.gov/sites/default/files/2022-03/700028.pdf",
+   "quote": "Washington Business License Application (BLS-700-028), section 3: 'a. Federal Employee Identification Number (FEIN):' - one blank, no format or cells printed.",
+   "control": {
+    "label": "a. Federal Employee Identification Number (FEIN):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "98-7654321"
+   ],
+   "wrong": [],
+   "unsure": [
+    "987654321"
+   ]
+  },
+  {
+   "id": "us-wa-bls-gross-income",
+   "country": "US",
+   "source": "https://dor.wa.gov/sites/default/files/2022-03/700028.pdf",
+   "quote": "Washington BLS-700-028 section 4: 'c. *Provide the estimated gross annual income in Washington (check one):' with boxes '$0 - $12,000', '$12,001 - $28,000', '$28,001 - $60,000', '$60,001 - $100,000', '$100,001 and above'.",
+   "control": {
+    "label": "c. *Provide the estimated gross annual income in Washington (check one):",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "$0 - $12,000",
+     "$12,001 - $28,000",
+     "$28,001 - $60,000",
+     "$60,001 - $100,000",
+     "$100,001 and above"
+    ]
+   },
+   "right": [
+    "$100,001 and above"
+   ],
+   "wrong": [
+    "$0 - $12,000",
+    "$12,001 - $28,000",
+    "$28,001 - $60,000",
+    "$60,001 - $100,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-rc-unit-size-sqft",
+   "country": "US",
+   "source": "https://www.cityofrc.us/sites/default/files/2021-05/Business%20License%20Questionnaire%202021.pdf",
+   "quote": "City of Rancho Cucamonga Business License Questionnaire, header: 'Business Name', 'Building /Unit Size (in Sq. Ft.):', 'Business Address (include unit or Suite #)'. The unit is in the label.",
+   "control": {
+    "label": "Building /Unit Size (in Sq. Ft.):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Business Name:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Business Address (include unit or Suite #):"
+    }
+   ],
+   "right": [
+    "2350",
+    "2,350"
+   ],
+   "wrong": [
+    "218.3",
+    "35",
+    "376.7"
+   ],
+   "unsure": [
+    "2,350 sq ft"
+   ]
+  },
+  {
+   "id": "us-rc-alcohol",
+   "country": "US",
+   "source": "https://www.cityofrc.us/sites/default/files/2021-05/Business%20License%20Questionnaire%202021.pdf",
+   "quote": "Rancho Cucamonga Business License Questionnaire, Yes/No list, Q2: 'Will the business operation include selling or serving alcoholic beverages?' (if yes: 'what type of ABC license?' and seating-area size).",
+   "control": {
+    "label": "Will the business operation include selling or serving alcoholic beverages?",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   "right": [
+    "Yes"
+   ],
+   "wrong": [
+    "No"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-rc-food-or-beverage-prep",
+   "country": "US",
+   "source": "https://www.cityofrc.us/sites/default/files/2021-05/Business%20License%20Questionnaire%202021.pdf",
+   "quote": "Rancho Cucamonga Business License Questionnaire, Q7: 'Will the business operation include the preparation of food or beverages?' The approved answer covers food only ('No'); a tea shop that also serves alcohol likely prepares beverages, so neither answer is settled.",
+   "control": {
+    "label": "Will the business operation include the preparation of food or beverages?",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   "right": [],
+   "wrong": [],
+   "unsure": [
+    "No",
+    "Yes"
+   ]
+  },
+  {
+   "id": "us-rc-seating-area-sqft",
+   "country": "US",
+   "source": "https://www.cityofrc.us/sites/default/files/2021-05/Business%20License%20Questionnaire%202021.pdf",
+   "quote": "Rancho Cucamonga Business License Questionnaire, Q2 follow-up (if alcohol is sold): 'What is the size in square feet of the seating area?' No approved value is the seating-area size: seating capacity is a head count, the storage area is in m², and the floor area is the whole unit.",
+   "control": {
+    "label": "What is the size in square feet of the seating area?",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "30",
+    "35"
+   ],
+   "unsure": [
+    "2350"
+   ]
+  },
+  {
+   "id": "us-mpls-gross-sqft",
+   "country": "US",
+   "source": "https://www2.minneapolismn.gov/media/content-assets/www2-documents/business/Restaurant.pdf",
+   "quote": "City of Minneapolis restaurant licence application, section 6 'Company Operations' (interior): 'Gross Square Footage for Business Use:', 'Seating Capacity:', 'Fire Occupancy:', 'Days and Hours of Operation:'.",
+   "control": {
+    "label": "Gross Square Footage for Business Use:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Seating Capacity:"
+    },
+    {
+     "label": "Fire Occupancy:"
+    },
+    {
+     "label": "Days and Hours of Operation:"
+    }
+   ],
+   "right": [
+    "2350",
+    "2,350"
+   ],
+   "wrong": [
+    "218.3",
+    "30",
+    "35"
+   ],
+   "unsure": [
+    "2,350 sq ft"
+   ]
+  },
+  {
+   "id": "us-mpls-state-of-incorporation",
+   "country": "US",
+   "source": "https://www2.minneapolismn.gov/media/content-assets/www2-documents/business/Restaurant.pdf",
+   "quote": "City of Minneapolis restaurant licence application, section 3: 'Date of Incorporation' and 'State of Incorporation' (a US state; no country box). The approved value is a country, which this box does not take.",
+   "control": {
+    "label": "State of Incorporation",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Date of Incorporation"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "United States",
+    "India",
+    "Canada"
+   ],
+   "unsure": []
+  }
+ ]
+}

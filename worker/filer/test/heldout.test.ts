@@ -35,7 +35,20 @@
 // RNIE), collected blind before any rule for them, 22 of them boxes that take none of the approved values (a dollar
 // amount in a euro box, square feet in a m² box): main filled 25 of its 38 boxes and 25 of 57 right values, with no
 // wrong value in; after (an amount in the box's currency and digit groups, a measure in its unit, an ID without its
-// dashes, a country's name and yes or no in the form's language, a bare domain) 37, 47 and 5, each in KNOWN.
+// dashes, a country's name and yes or no in the form's language, a bare domain) 37, 47 and 5, each in KNOWN; after the
+// fixes sets values-2 and values-3 led to, 34, 47 and 0: the three boxes given up (AA7's "STATO ESTERO", NTS 73's "국적",
+// RNIE's "Nacionalidad del accionista") are boxes that don't say whether they want the company's country or the owner's,
+// where both are approved, and two of them let the owner's in too (CINA, 중국).
+// heldout-values-2.json: 48 boxes from 14 countries, collected blind after those rules, with a monthly rent, a storage
+// room's area, a citizenship and a residence approved too, and scored before any change for it: main filled 14 of its
+// 21 boxes, 14 of 25 right values, no wrong value in; the first try 17, 21 and 12 wrong or unsure in (7 of them wrong,
+// such as a US dollar figure in a Singapore-dollar box); after general fixes 20, 24 and 1 (in KNOWN).
+// heldout-values-3.json: 52 boxes from 20 countries, collected blind after set 2's fixes and scored before any change for
+// it: main 19 of 27 boxes and 19 of 38 right values, no wrong value in; with set 2's fixes 23, 26 and 7 wrong (a "$"
+// rent in a Chilean peso box, a year's payroll in a month's wages box, the owner's residence in a bare "Landekode" box);
+// after general fixes (a bare "$" is the US dollar, the period an amount is for, the question a yes or no answers, a box
+// must single out one of the approved countries, long country names and country words in more languages, "12 500 EUR"
+// where the box prints no currency, a count's bracket) 26, 31 and 3 unsure (in KNOWN).
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -54,7 +67,7 @@ type Set = { approved: [string, string][]; items: Item[] };
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Set;
 // 1: collected first, with the rules written against it; 2: collected after, scored before any change for it
 // names: person-name boxes, collected before the name rules and scored on main first
-const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json") };
+const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json") };
 const payloadOf = (set: Set): Payload => ({ fields: set.approved.map(([en, value]) => ({ label: { en, zh: en }, value })) });
 
 const control = (r: Raw, n: number): Control => ({ selector: `#c${n}`, tag: "input", type: "text", label: "", name: "", id: "", autocomplete: "", value: "", ...r });
@@ -170,13 +183,14 @@ const KNOWN: Record<string, string[]> = {
     // a Singapore office line in a "Singapore Mobile Number" box: which numbers are mobiles is not read
     "sg-mom-sg-mobile: 61234567", "sg-mom-sg-mobile: +6561234567",
   ],
-  values: [
-    // another approved answer, written the box's way, in a box for the same kind of answer: the opening investment in
-    // the gross receipts box, the "No" to alcohol as "non" or "否" on a yes-or-no, the owner's China as "CINA" or
-    // "중국" in a box whose words don't say whether it is a company's country or a person's. Which answer a box takes
-    // is the model's call, as it is for the approved values themselves, whole (counted apart, as placement)
-    "us-pleasanton-gross-receipts: 85,500.50", "fr-m0sas-employees-yesno: non", "cn-safe-has-website: 否",
-    "it-aa7-seat-foreign-state: CINA", "kr-73-foreign-corp-nationality: 중국",
+  "values-2": [
+    // the long name in a "Country of incorporation" box: its collector counts it unsure, the other sets right
+    "ie-tr2ft-country-of-incorporation: United States of America",
+  ],
+  "values-3": [
+    // the share capital without its currency in a Slovak box that prints none: its collector counts it unsure; the site
+    // is Slovakia's and the approved amount is in euros, so the guard allows it, as it does a bare figure in a US box
+    "sk-sro-zakladne-imanie: 12500", "sk-sro-zakladne-imanie: 12 500", "sk-sro-zakladne-imanie: 12500,00",
   ],
 };
 
@@ -229,15 +243,35 @@ test("held-out phone boxes from 22 countries, collected after: a number goes in 
 
 test("held-out value boxes from 13 countries: an amount, measure, ID number, country or yes goes in as each form writes it", () => {
   const s = score("values");
-  assert.equal(s.fields_filled, 37);
+  assert.equal(s.fields_filled, 34);
   // BEA's own example writes thousands with a space ("1 335"), which a US form's digit groups don't; GewA 1's "andere:"
-  // (other) is a choice the guard doesn't make and "chinesisch" a citizenship's adjective, not a name; the long names in
-  // other languages ("Stati Uniti d'America") and other common names ("米国") are not read
+  // (other) is a choice the guard doesn't make and "chinesisch" a citizenship's adjective, not a name; AA7's "COMUNE
+  // OVVERO STATO ESTERO", NTS 73's "국적" and RNIE's "Nacionalidad del accionista" don't say whether they want the
+  // company's country or the owner's, which are both approved, so they take neither rewritten
   assert.deepEqual(s.missed, [
     "us-be13a-sales-thousands: 1 250", "de-gewa1-citizenship-choice: andere:", "de-gewa1-citizenship-other: chinesisch",
-    "it-aa7-seat-foreign-state: STATI UNITI D'AMERICA", "nl-btw-country-of-formation: Verenigde Staten van Amerika",
-    "nl-kvk6-country-of-registration: Verenigde Staten van Amerika", "jp-boj-fefta-country-of-incorporation: アメリカ",
-    "jp-boj-fefta-country-of-incorporation: 米国", "mx-rnie-shareholder-nationality: Estados Unidos de América",
-    "mx-rnie-shareholder-nationality: estadounidense",
+    "it-aa7-seat-foreign-state: STATI UNITI", "it-aa7-seat-foreign-state: STATI UNITI D'AMERICA", "it-aa7-seat-foreign-state: Stati Uniti",
+    "kr-73-foreign-corp-nationality: 미국", "mx-rnie-shareholder-nationality: Estados Unidos",
+    "mx-rnie-shareholder-nationality: Estados Unidos de América", "mx-rnie-shareholder-nationality: estadounidense",
+  ]);
+});
+
+test("held-out value boxes from 14 more countries, collected after: rent, a storage room, a citizenship and a residence go only where asked", () => {
+  const s = score("values-2");
+  assert.equal(s.fields_filled, 20);
+  // Poland's KRS W3 asks for capitals, which a web address's own letters may not be written in
+  assert.deepEqual(s.missed, ["pl-krsw3-website: HTTPS://WWW.LOTUSTEA.EXAMPLE"]);
+});
+
+test("held-out value boxes from 20 more countries, collected after: payroll, a kitchen, a count's bracket and long country names", () => {
+  const s = score("values-3");
+  assert.equal(s.fields_filled, 26);
+  // a nationality's adjective ("Brazilian", "brazílska", "brasilianischer Staatsangehöriger") is not a name; Denmark's
+  // 40.110 "Landekode" and Luxembourg's "Country :" don't say whose country, where the company's, the owner's
+  // citizenship and residence are all approved (the exact approved value still goes in, by the model's call)
+  assert.deepEqual(s.missed, [
+    "dk-40110-landekode-hjemland: US", "ng-psc01-nationality: Brazilian", "sk-sro-kuv-statna-prislusnost: brazílska",
+    "sk-sro-kuv-statna-prislusnost: Brazílska federatívna republika", "ch-be-hra-staatsangehoerigkeit: brasilianische Staatsangehörige",
+    "ch-be-hra-staatsangehoerigkeit: brasilianischer Staatsangehöriger", "lu-autorisation-registered-office-country: United States of America",
   ]);
 });

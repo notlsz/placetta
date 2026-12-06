@@ -639,10 +639,14 @@ test("an ID number goes in without its dashes where the box prints them or can't
 
 test("a country, a yes or no and a domain go in in the form's own words, only where the box asks for one", () => {
   const nl = "https://www.belastingdienst.nl/form.pdf", de = "https://www.example.de/gewa1.pdf", jp = "https://www.boj.or.jp/form.pdf", qc = "https://www.quebec.ca/re200.pdf";
-  // the company's country in a box for a company's, the owner's in a box for a person's; "nationality" may be either
+  // the company's country in a box for a company's, the owner's in a box for a person's; "nationality" may be either,
+  // so with both approved a box that doesn't say whose takes neither rewritten (the held-out sets found the owner's
+  // China let into a company's "STATO ESTERO" box that way), and one that says whose takes its own
   assert.ok(okV("Verenigde Staten", box("Land van oprichting rechtspersoon"), nl));
   assert.equal(okV("Duitsland", box("Land van oprichting rechtspersoon"), nl), false);
-  assert.ok(okV("Duitsland", box("Nationaliteit"), nl) && okV("Verenigde Staten", box("Nationaliteit"), nl));
+  assert.equal(okV("Duitsland", box("Nationaliteit"), nl), false);
+  assert.equal(okV("Verenigde Staten", box("Nationaliteit"), nl), false);
+  assert.ok(okV("Verenigde Staten", box("Nationaliteit rechtspersoon"), nl) && okV("Duitsland", box("Nationaliteit natuurlijk persoon"), nl));
   assert.ok(okV("Deutschland", box("Staatsangehörigkeit"), de));
   assert.equal(okV("Vereinigte Staaten", box("Staatsangehörigkeit"), de), false);
   assert.ok(okV("アメリカ合衆国", box("国籍又は設立国"), jp));
@@ -651,17 +655,88 @@ test("a country, a yes or no and a domain go in in the form's own words, only wh
   assert.ok(okV("United States of America", box("Country of incorporation")));
   for (const v of ["USA", "U.S.", "US"]) assert.equal(okV(v, box("Country of incorporation")), false, v);
   assert.equal(okV("États-Unis", box("Lieu de constitution (province, territoire ou État)"), qc), false);
-  // a dropdown of countries in the form's language
-  const sel = box("Pays", { tag: "select", options: ["Allemagne", "Canada", "États-Unis", "France"] });
+  // a dropdown of countries in the form's language, where it says whose country it asks for
+  const sel = box("Pays de constitution", { tag: "select", options: ["Allemagne", "Canada", "États-Unis", "France"] });
   assert.ok(okV("États-Unis", sel, "https://www.example.fr/form"));
+  assert.equal(okV("Allemagne", sel, "https://www.example.fr/form"), false);
+  const bare = box("Pays", { tag: "select", options: ["Allemagne", "Canada", "États-Unis", "France"] });
+  assert.equal(okV("États-Unis", bare, "https://www.example.fr/form") || okV("Allemagne", bare, "https://www.example.fr/form"), false);
   assert.equal(deriveValue("United States", "country", box("Land van oprichting"), [], nl), "Verenigde Staten");
   // yes or no in the form's words, only where the box offers a choice
-  assert.ok(okV("oui", box("EFFECTIF SALARIÉ", { type: "radio", options: ["non", "oui"] }), "https://www.example.fr/m0.pdf"));
+  assert.ok(okV("oui", box("Préparation de repas sur place", { type: "radio", options: ["non", "oui"] }), "https://www.example.fr/m0.pdf"));
   assert.equal(okV("oui", box("nombre"), "https://www.example.fr/m0.pdf"), false);
+  // and only as the answer to the box's own question: the food "Yes" answers no question about staff
+  assert.equal(okV("oui", box("EFFECTIF SALARIÉ", { type: "radio", options: ["non", "oui"] }), "https://www.example.fr/m0.pdf"), false);
+  // an approved website answers "has a website?"
+  assert.ok(okV("是", box("是否有网站或网店", { type: "radio", options: ["是", "否"] }), "https://www.safe.gov.cn/form"));
   assert.ok(okV("是", box("是否在现场加工食品", { type: "radio", options: ["是", "否"] })));
   assert.ok(okV("Y", box("Food prepared on site?", { type: "radio", options: ["Y", "N"] })));
   assert.equal(okV("Y", box("Food prepared on site?")), false);
   // a bare domain where the box asks for a domain
   assert.ok(okV("lotustea.example", box("Dominio o dirección de internet")) && okV("www.lotustea.example", box("Domain name")));
   assert.equal(okV("lotustea.example", box("Website")), false);
+});
+
+const W: Payload = { fields: [["Expected annual sales", "$860,000"], ["Monthly rent", "$7,200"], ["Annual payroll", "$310,000"], ["Share capital (EU subsidiary)", "€12,500.00"], ["Number of employees", "15"], ["Seating capacity", "60"], ["Floor area", "3,100 sq ft"], ["Storage area", "35 m²"], ["Will the business sell alcohol?", "No"], ["Will food be prepared on site?", "Yes"], ["Country of incorporation", "United States"], ["Owner's country of citizenship", "Brazil"], ["Owner's country of residence", "Portugal"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okW = (v: string, c: Control, site?: string) => !!(c.tag === "select" ? optionFor(v, W, c, undefined, site) : fieldFor(v, W, c, undefined, site));
+
+test("an amount goes only in a box for the same currency, kind of money, period and part of the premises, or the one bracket it is inside", () => {
+  const us = "https://www.example.gov/license.pdf", sg = "https://www.iras.gov.sg/form", cl = "https://www.sii.cl/form.pdf", sk = "https://www.slov-lex.sk/form.pdf", de = "https://www.example.de/antrag.pdf";
+  // a bare "$" is the US dollar: never in a Singapore-dollar box, nor a Chilean form's "$", which is the peso
+  assert.equal(okW("860,000", box("Annual turnover (S$)"), sg), false);
+  assert.equal(okW("7200", box("Monto arriendo mensual $"), cl), false);
+  // rent never in a box for sales; a year's payroll never in one for a month's wages
+  assert.ok(okW("7,200", box("Monthly rent"), us));
+  assert.equal(okW("7,200", box("Monthly sales"), us), false);
+  assert.ok(okW("310,000", box("Annual payroll"), us));
+  assert.equal(okW("310,000", box("Monthly wages"), us), false);
+  // a storage room's area never in a box for the seating area
+  assert.ok(okW("35", box("Lagerfläche (m²)"), de));
+  assert.equal(okW("35", box("Fläche Gastraum (m²)"), de), false);
+  // a choice of brackets: the one the amount is strictly inside, never one it sits on the edge of
+  const sales = box("Annual sales", { type: "radio", options: ["Under $500,000", "$500,000 - $1,000,000", "Over $1,000,000"] });
+  assert.ok(okW("$500,000 - $1,000,000", sales, us));
+  assert.equal(okW("Under $500,000", sales, us), false);
+  assert.equal(okW("$860,000 and over", box("Annual sales", { type: "radio", options: ["Under $860,000", "$860,000 and over"] }), us), false);
+  // a count goes in its bracket of the same thing ("more than ten (10) employees"), never a bracket of years
+  const staff = box("Number of employees", { type: "radio", options: ["more than ten (10) employees", "ten (10) or less employees"] });
+  assert.ok(okW("more than ten (10) employees", staff, us));
+  assert.equal(okW("ten (10) or less employees", staff, us), false);
+  assert.ok(okW("1-50", box("Number of employees", { type: "radio", options: ["1-50", "51-100"] }), us));
+  assert.equal(okW("51-100", box("Number of employees", { type: "radio", options: ["1-50", "51-100"] }), us), false, "the seats' bracket");
+  assert.equal(okW("1-20 years", box("How long have you had employees?", { type: "radio", options: ["Less than 1 year", "1-20 years", "More than 20 years"] }), us), false);
+  // where the box prints no currency, the amount may carry its code after it, as forms in Europe write it
+  assert.ok(okW("12 500 EUR", box("XIII Základné imanie"), sk) && okW("12 500,00 EUR", box("XIII Základné imanie"), sk));
+  assert.equal(okW("12 500 USD", box("XIII Základné imanie"), sk), false);
+  assert.equal(okW("12 500 EUR", box("Základné imanie (EUR)"), sk), false, "the box names the currency already");
+});
+
+test("a country goes only in a box that singles it out among the approved ones, by whose it is and how it is tied", () => {
+  const pl = "https://www.podatki.gov.pl/nip2.pdf", dk = "https://virk.dk/40110", cl = "https://www.sii.cl/form.pdf", fi = "https://www.vero.fi/6204e", it = "https://www.agenziaentrate.gov.it/aa7.pdf";
+  // a bare "Kraj" or "Landekode" doesn't say whether it wants the company's country, the owner's citizenship or residence
+  for (const v of ["Stany Zjednoczone", "Brazylia", "Portugalia"]) assert.equal(okW(v, box("11. Kraj"), pl), false, v);
+  for (const v of ["US", "BR", "PT"]) assert.equal(okW(v, box("Landekode", { hint: "Landekode oplyses med to bogstaver (ISO alfa2-standarden)." }), dk), false, v);
+  // where it says, its own: a company is constituted, a person lives somewhere or holds a citizenship
+  assert.ok(okW("Estados Unidos", box("PAÍS DE CONSTITUCIÓN/ORGANIZACIÓN"), cl) && okW("Estados Unidos de América", box("PAÍS DE CONSTITUCIÓN/ORGANIZACIÓN"), cl));
+  assert.equal(okW("Brasil", box("PAÍS DE CONSTITUCIÓN/ORGANIZACIÓN"), cl), false);
+  assert.ok(okW("Stati Uniti d'America", box("Paese di costituzione"), it));
+  assert.ok(okW("Portugalia", box("Kraj zamieszkania"), pl));
+  assert.equal(okW("Brazylia", box("Kraj zamieszkania"), pl), false);
+  assert.ok(okW("Brazylia", box("Obywatelstwo"), pl));
+  assert.equal(okW("Portugalia", box("Obywatelstwo"), pl), false);
+  // a choice that every approved country answers the same way ("Elsewhere" than Finland) whichever the box means
+  assert.ok(okW("Elsewhere", box("Country of domicile", { type: "radio", options: ["In Finland", "Elsewhere"] }), fi));
+  assert.equal(okW("In Finland", box("Country of domicile", { type: "radio", options: ["In Finland", "Elsewhere"] }), fi), false);
+  // a code where the box asks for one, in its own language ("to bogstaver") or by its own example
+  assert.ok(okW("US", box("Stiftelsesland", { hint: "Landekode for det land, hvor selskabet er registered, med to bogstaver" }), dk));
+  assert.ok(okV("USA", box("Country of incorporation", { hint: "e.g. South Africa = ZAF" })));
+  assert.equal(okV("DEU", box("Country of incorporation", { hint: "e.g. South Africa = ZAF" })), false);
+});
+
+test("a yes or no only answers its own question", () => {
+  const de = "https://www.example.de/gaststaette.pdf";
+  const alcohol = box("Alkoholausschank", { type: "radio", options: ["Ja", "Nein"] });
+  assert.ok(okW("Nein", alcohol, de));
+  assert.equal(okW("Ja", alcohol, de), false, "the food yes");
+  assert.ok(okW("Ja", box("Zubereitung von Speisen", { type: "radio", options: ["Ja", "Nein"] }), de));
 });

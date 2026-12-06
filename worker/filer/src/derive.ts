@@ -654,7 +654,27 @@ export function countryCodeOf(name: string): string | null {
 }
 /** The country's name in a language ("Royaume-Uni"), or its code where the language has none. */
 export const countryName = (code: string, lang = "en") => new Intl.DisplayNames([lang], { type: "region" }).of(code) ?? code;
-const ALPHA3: Record<string, string> = { US: "USA", GB: "GBR", CA: "CAN", AU: "AUS", IN: "IND", DE: "DEU", FR: "FRA", ES: "ESP", IT: "ITA", NL: "NLD", IE: "IRL", NZ: "NZL", SG: "SGP", HK: "HKG", JP: "JPN", CN: "CHN", MX: "MEX", BR: "BRA", ZA: "ZAF", CH: "CHE", AT: "AUT", BE: "BEL", SE: "SWE", NO: "NOR", DK: "DNK", FI: "FIN", PL: "POL", PT: "PRT", KR: "KOR", AE: "ARE", IL: "ISR" };
+// every country's ISO 3166 three-letter code, for a box that asks for that code
+const ALPHA3: Record<string, string> = {};
+const A3_SRC =
+  "AF AFG AX ALA AL ALB DZ DZA AS ASM AD AND AO AGO AI AIA AQ ATA AG ATG AR ARG AM ARM AW ABW AU AUS AT AUT AZ AZE " +
+  "BS BHS BH BHR BD BGD BB BRB BY BLR BE BEL BZ BLZ BJ BEN BM BMU BT BTN BO BOL BQ BES BA BIH BW BWA BV BVT BR BRA " +
+  "IO IOT BN BRN BG BGR BF BFA BI BDI CV CPV KH KHM CM CMR CA CAN KY CYM CF CAF TD TCD CL CHL CN CHN CX CXR CC CCK " +
+  "CO COL KM COM CG COG CD COD CK COK CR CRI CI CIV HR HRV CU CUB CW CUW CY CYP CZ CZE DK DNK DJ DJI DM DMA DO DOM " +
+  "EC ECU EG EGY SV SLV GQ GNQ ER ERI EE EST SZ SWZ ET ETH FK FLK FO FRO FJ FJI FI FIN FR FRA GF GUF PF PYF TF ATF " +
+  "GA GAB GM GMB GE GEO DE DEU GH GHA GI GIB GR GRC GL GRL GD GRD GP GLP GU GUM GT GTM GG GGY GN GIN GW GNB GY GUY " +
+  "HT HTI HM HMD VA VAT HN HND HK HKG HU HUN IS ISL IN IND ID IDN IR IRN IQ IRQ IE IRL IM IMN IL ISR IT ITA JM JAM " +
+  "JP JPN JE JEY JO JOR KZ KAZ KE KEN KI KIR KP PRK KR KOR KW KWT KG KGZ LA LAO LV LVA LB LBN LS LSO LR LBR LY LBY " +
+  "LI LIE LT LTU LU LUX MO MAC MG MDG MW MWI MY MYS MV MDV ML MLI MT MLT MH MHL MQ MTQ MR MRT MU MUS YT MYT MX MEX " +
+  "FM FSM MD MDA MC MCO MN MNG ME MNE MS MSR MA MAR MZ MOZ MM MMR NA NAM NR NRU NP NPL NL NLD NC NCL NZ NZL NI NIC " +
+  "NE NER NG NGA NU NIU NF NFK MK MKD MP MNP NO NOR OM OMN PK PAK PW PLW PS PSE PA PAN PG PNG PY PRY PE PER PH PHL " +
+  "PN PCN PL POL PT PRT PR PRI QA QAT RE REU RO ROU RU RUS RW RWA BL BLM SH SHN KN KNA LC LCA MF MAF PM SPM VC VCT " +
+  "WS WSM SM SMR ST STP SA SAU SN SEN RS SRB SC SYC SL SLE SG SGP SX SXM SK SVK SI SVN SB SLB SO SOM ZA ZAF GS SGS " +
+  "SS SSD ES ESP LK LKA SD SDN SR SUR SJ SJM SE SWE CH CHE SY SYR TW TWN TJ TJK TZ TZA TH THA TL TLS TG TGO TK TKL " +
+  "TO TON TT TTO TN TUN TR TUR TM TKM TC TCA TV TUV UG UGA UA UKR AE ARE GB GBR US USA UM UMI UY URY UZ UZB VU VUT " +
+  "VE VEN VN VNM VG VGB VI VIR WF WLF EH ESH YE YEM ZM ZMB ZW ZWE";
+const A3_LIST = A3_SRC.split(" ");
+for (let i = 0; i < A3_LIST.length; i += 2) ALPHA3[A3_LIST[i]] = A3_LIST[i + 1];
 
 // a flat, level or suite on its own ("Level 5", "Flat 12B", "Suite 300")
 const UNIT_SEG = /^((flat|level|floor|suite|ste\.?|unit|apt\.?|apartment|room|rm\.?|office|shop|oficina|of\.|depto\.?|dpto\.?|departamento|piso|local|#)\s*(#?\s*(?:(?=[\p{L}\p{N}-]*\p{N})[\p{L}\p{N}-]+|\p{L})))$/iu;
@@ -1170,7 +1190,9 @@ export function amountOf(value: string, label = ""): Amount | null {
   const num = numOf(m[2]);
   if (!num) return null;
   const given = m[1] ?? m[3];
-  const cur = given ? signOf(given) : currencyIn(label);
+  // a bare "$" in an approved figure is the US dollar, as it is anywhere without a country (C$, A$, S$, MX$ name the
+  // others): never a Chilean or Singapore form's own "$", which would make $7,200 of rent 7,200 pesos
+  const cur = given ? (given.trim() === "$" ? ["USD"] : signOf(given)) : currencyIn(label);
   const unit = m[4] ? unitIn(m[4]) : unitIn(label);
   if (unit === "mixed" || (cur && unit)) return null;
   return cur || unit || num.group ? { num, cur, unit } : null;
@@ -1185,13 +1207,21 @@ const MONEY_BOX = new RegExp(`(?<![\\p{L}])(${[
   "importo|volume d'affari|fatturato|reddito|ricavi|affitto|stipendio|prezzo|costo|valore|capitale",
   "bedrag|omzet|inkomen|huur|loon|prijs|waarde|kapitaal",
   "montante|receitas?|faturamento|aluguel|aluguer|renda|sal[áa]rio|pre[çc]o|custo|integralizado",
-].join("|")})(?![\\p{L}])|金额|金額|资本|資本|投资|投資|收入|营业额|營業額|销售额|銷售額|租金|工资|價格|价格|費用|费用|売上|資本金|賃料|給与|価格|매출|자본|투자|금액|수입|임대료|급여|가격`, "iu");
+  "imanie|kapit[áa]l|jm[ěe]n[íi]|tr[žz]by|obrat|v[ýy]nosy|pr[íi]jmy|n[áa]jom\\w*|n[áa]jemn[ée]|mzd[ay]|suma|[čc]iastka|[čc][áa]stka|hodnota|cena|n[áa]klady",
+  "kapita[łl]\\w*|przych[óo]d\\w*|obr[óo]t|czynsz|wynagrodzeni\\w*|kwota|warto[śs][ćc]|koszty?",
+  "aktiekapital|aksjekapital|selskabskapital|oms[äa]ttning|omsetning|oms[æa]tning|int[äa]kter|hyra|husleje|husleie|l[öo]n|l[øo]nn?|belopp|bel[øo]b|bel[øo]p|v[äa]rde|v[æa]rdi|verdi|pris|kostnad|omkostninger",
+  "osakep[äa][äa]oma|liikevaihto|vuokra|palkka|m[äa][äa]r[äa]|summa|arvo|hinta|kustannukset",
+  "t[öo]rzst[őo]ke|jegyzett t[őo]ke|[áa]rbev[ée]tel|b[ée]rleti d[íi]j|[öo]sszeg|[ée]rt[ée]k|k[öo]lts[ée]g\\w*",
+  "capital social|cifra de afaceri|chirie|salariu|sum[ăa]|valoare|pre[țţ]|cheltuieli",
+  "sermaye|ciro|kira|maa[şs]|tutar|de[ğg]er|fiyat|maliyet",
+  "modal|omzet|pendapatan|sewa|gaji|jumlah|nilai|harga|biaya|perolehan",
+].join("|")})(?![\\p{L}])|金额|金額|κεφάλαιο|κύκλος εργασιών|ενοίκιο|μισθ\\p{L}*|ποσό|αξία|τιμή|资本|資本|投资|投資|收入|营业额|營業額|销售额|銷售額|租金|工资|價格|价格|費用|费用|売上|資本金|賃料|給与|価格|매출|자본|투자|금액|수입|임대료|급여|가격`, "iu");
 const WHOLE = /whole (dollars?|euros?|pounds?|numbers?|units?|amounts?)|nearest (whole )?(dollar|euro|pound|unit)|round(ed)? (off )?to (the )?nearest|\b(omit|no|without|exclude|drop) (the )?cents\b|in unit[àa] di euro|sin (decimales|c[ée]ntimos)|ohne (cent|nachkommastellen)|volle(n)? euro|sans (d[ée]cimales?|centimes)|sem centavos/i;
 const PRINTED_CENTS = /_\s*[.,]\s?00\b|[.,]00\s*$/;
 const SCALES: [RegExp, bigint][] = [
   [/\bin millions\b|millions of (dollars|euros|pounds)|\ben millones\b|\ben millions\b|\bin millionen\b|\bin milioni\b|百万円|백만\s?원/iu, 1000000n],
   [/万元|萬元|万円|万圆/u, 10000n],
-  [/\bin thousands\b|thousands of (dollars|euros|pounds)|\(\s*[$€£]?\s*000'?s?\s*\)|'000|\b000s\b|000 omitted|omitting (the )?000|\ben miles\b|\ben milliers\b|\bin tausend\b|\bin migliaia\b|\bem milhares\b|千元|千円|천\s?원|(?:^|[\s|])000\s*$/iu, 1000n],
+  [/\bin thousands\b|thousands of (dollars|euros|pounds)|\(\s*[$€£]?\s*000'?s?\s*\)|'000|\b000s\b|000 omitted|omitting (the )?000|\ben miles\b|\bmiles\s?\$|\bmiles de (pesos|d[óo]lares|euros)\b|\ben milliers\b|\bin tausend\b|\bin migliaia\b|\bem milhares\b|千元|千円|천\s?원|(?:^|[\s|])000\s*$/iu, 1000n],
 ];
 const numberLocale = (site?: string) => {
   const k = siteCountry(site);
@@ -1202,20 +1232,30 @@ const groupBy = (int: string, g: string) => int.replace(/\B(?=(\d{3})+(?!\d))/g,
 
 /** The ways an approved amount, measure or grouped number goes into this box; none where the box is for another
  *  currency or unit, leaves its currency open, or would need it rounded. */
-function amountRenderings(a: Amount, c: FieldText, site?: string): string[] {
-  const s = said(c);
+function amountRenderings(a: Amount, c: FieldText, site?: string, label = ""): string[] {
+  // a choice's options say its currency and unit too ("$0 - $12,000")
+  const opts = (c.options ?? []).filter((o) => !PLACEHOLDER.test(o));
+  const s = [said(c), ...opts].join(" ");
   if (unitIn(s) !== a.unit) return [];
+  if (!sameKindOfAmount(a, said(c), label)) return [];
   const named = currencyIn(s);
   // an amount only into a box that asks for money: by its words, the currency it names or the scale it is in
   if (a.cur && !named && !MONEY_BOX.test(s) && !SCALES.some(([re]) => re.test(s))) return [];
   const k = siteCountry(site);
   if (a.cur) {
     if (named) {
+      // a box that names one currency takes an amount that names it too: a bare "$" never goes into an "S$" or "USD"
+      // box, nor "¥" into a "円" one, since which dollar or yen the customer meant is not said
+      if (!a.cur.every((x) => named.includes(x))) return [];
       const box = named.length > 1 && k && named.includes(CURRENCY_OF[k]) ? [CURRENCY_OF[k]] : named;
       if (!box.every((x) => a.cur!.includes(x))) return [];
     } else if (CUR_GENERIC.test(s)) return [];
     else if (k && !a.cur.includes(CURRENCY_OF[k])) return [];
   } else if (named || CUR_GENERIC.test(s)) return [];
+  if (opts.length >= 2) {
+    const pick = bracketChoice(a.num, opts);
+    if (pick) return SCALES.some(([re]) => re.test(s)) ? [] : pick;
+  }
   let { int, frac } = a.num;
   const zero = /^0*$/.test(frac);
   let whole = WHOLE.test(s) || PRINTED_CENTS.test(c.hint ?? "");
@@ -1238,7 +1278,75 @@ function amountRenderings(a: Amount, c: FieldText, site?: string): string[] {
   } else if (int.length > 3) ints.add(groupBy(int, a.num.group || (dec === "," ? "." : ",")));
   const out: string[] = [];
   for (const i of ints) { if (!frac || zero) out.push(i); if (frac) out.push(`${i}${dec}${frac}`); }
+  // where the box prints no currency, the amount may say its own after it ("12 500 EUR"), as forms in Europe write it
+  if (a.cur?.length === 1 && !named && !scale) out.push(...out.map((x) => `${x} ${a.cur![0]}`));
   return [...new Set(out)];
+}
+
+// what an amount is of: rent never goes in a box for sales, nor a storage room's area in one for the whole premises
+const MONEY_KINDS: [string, RegExp][] = [
+  ["sales", new RegExp(`(?<![\\p{L}])(sales|revenues?|receipts|turnover|income|suppl(y|ies)|ums[äa]tze?|erl[öo]se|einnahmen|chiffre d'affaires|recettes|ventas|ingresos|facturaci[oó]n|fatturato|ricavi|volume d'affari|omzet|faturamento|receitas?|liikevaihto|omsetning|oms[äa]ttning|obr[óo]t|przych[óo]d\\p{L}*|tr[žz]by|obrat|v[ýy]nosy|[áa]rbev[ée]tel|cifra de afaceri|ciro|oms[æa]tning|int[äa]kter|pendapatan)(?![\\p{L}])|κύκλος εργασιών|売上|营业额|營業額|销售额|銷售額|营业收入|매출`, "iu")],
+  ["capital", new RegExp(`(?<![\\p{L}])(capital|share capital|stammkapital|grundkapital|kapital|capitale|kapitaal|osakep[äa][äa]oma|aksjekapital|aktiekapital|selskabskapital|kapita[łl]\\p{L}*|kapit[áa]l|imanie|jm[ěe]n[íi]|t[öo]rzst[őo]ke|jegyzett t[őo]ke|capital social|sermaye|modal)(?![\\p{L}])|κεφάλαιο|资本|資本|자본`, "iu")],
+  ["rent", new RegExp(`(?<![\\p{L}])(rent|rental|lease|miete|pacht|loyer|alquiler|arriendos?|arrendamiento|affitto|canone|huur|aluguel|aluguer|vuokra|husleie|husleje|hyra|czynsz|n[áa]jom\\p{L}*|n[áa]jemn[ée]|b[ée]rleti d[íi]j|chirie|kira|sewa)(?![\\p{L}])|ενοίκιο|租金|賃料|家賃|임대료|월세`, "iu")],
+  ["cost", new RegExp(`(?<![\\p{L}])(costs?|start-?up|expenses?|expenditures?|investments?|invested|funding|kosten|investition(en)?|co[uû]ts?|investissements?|costos?|gastos?|inversi[oó]n|investimento|investering|custos?|kustannukset|investointi|koszty?|inwestycj\\p{L}*|n[áa]klad\\p{L}*|k[öo]lts[ée]g\\p{L}*|cheltuieli|maliyet|biaya|kostnad\\p{L}*|omkostninger)(?![\\p{L}])|费用|費用|投资|投資|비용|투자`, "iu")],
+  ["wages", new RegExp(`(?<![\\p{L}])(salar(y|ies)|wages?|payroll|gehalt|lohn|l[öo]hne|salaires?|salarios?|sueldos?|stipendi[oa]?|loon|sal[áa]rios?|palkka|l[øo]nn|l[öo]n|wynagrodzeni\\p{L}*|mzd\\p{L}*|bér|salariu|maa[şs]|gaji)(?![\\p{L}])|μισθ\\p{L}*|工资|給与|급여`, "iu")],
+];
+const AREA_KINDS: [string, RegExp][] = [
+  ["storage", /(?<![\p{L}])(storage|store ?room|stockroom|warehouse|lager\p{L}*|stockage|entrep[ôo]t|almac[ée]n|magazzino|opslag|armaz[ée]m|varasto|magazyn)(?![\p{L}])|仓库|倉庫|창고/iu],
+  ["seating", /(?<![\p{L}])(seating|dining|sitzpl[äa]tze|gastraum|salle|comedor|sala da pranzo)(?![\p{L}])|客席|座席|객석/iu],
+  ["outdoor", /(?<![\p{L}])(outdoor|outside|terrace|patio|street|footpath|sidewalk|pavement|au[ßs]en\p{L}*|terrasse|terraza|dehors|esterno)(?![\p{L}])|屋外|야외/iu],
+  ["kitchen", /(?<![\p{L}])(kitchen|k[üu]che|cuisine|cocina|cucina|keuken|cozinha)(?![\p{L}])|厨房|厨房|주방/iu],
+  ["office", /(?<![\p{L}])(office|b[üu]ro|bureau|oficina|ufficio|kantoor|escrit[óo]rio)(?![\p{L}])|办公|事務所|사무실/iu],
+  ["parking", /(?<![\p{L}])(parking|stellpl[äa]tze|aparcamiento|parcheggio|estacionamento)(?![\p{L}])|停车|駐車|주차/iu],
+];
+// the period an amount is for: a year's payroll never goes in a box for a month's wages
+const PERIODS: [string, RegExp][] = [
+  ["year", /(?<![\p{L}])(annual(ly)?|yearly|per (year|annum)|a year|p\.\s?a\.|j[äa]hrlich\p{L}*|jahres\p{L}*|annuel(le)?s?|par an|anuale?s?|al año|por año|annuale|all'anno|jaarlijks\p{L}*|per jaar|jaar\p{L}*|[åa]rlig\p{L}*|per år|vuosi\p{L}*|roczn\p{L}*|ro[čc]n\p{L}*)(?![\p{L}])|年間|年額|年商|全年|연간/iu],
+  ["month", /(?<![\p{L}])(monthly|per month|a month|monatlich\p{L}*|monats\p{L}*|mensuel(le)?s?|par mois|mensuale?s?|al mes|por mes|mensile|al mese|maandelijks\p{L}*|per maand|m[åa]nadsvis|m[åa]nedlig\p{L}*|kuukausi\p{L}*|miesi[ęe]czn\p{L}*|mesa[čc]n\p{L}*|m[ěe]s[íi][čc]n\p{L}*)(?![\p{L}])|月額|毎月|月間|每月|월간/iu],
+  ["week", /(?<![\p{L}])(weekly|per week|a week|w[öo]chentlich\p{L}*|hebdomadaire|semanale?s?|settimanale|wekelijks\p{L}*|per week|veckovis|ugentlig\p{L}*|tygodniow\p{L}*)(?![\p{L}])|週間|每周|주간/iu],
+];
+const kindsIn = (kinds: [string, RegExp][], text: string) => new Set(kinds.filter(([, re]) => re.test(text)).map(([k]) => k));
+/** Whether the box asks for the kind of amount the approved one is: money of the same kind where both say (sales,
+ *  capital, rent, costs, wages), and the area of the same part of the premises (or of the whole). */
+function sameKindOfAmount(a: Amount, box: string, label: string): boolean {
+  if (!label) return true;
+  if (a.unit) { const x = kindsIn(AREA_KINDS, box), y = kindsIn(AREA_KINDS, label); return !(x.size || y.size) || [...x].some((k) => y.has(k)); }
+  if (a.cur) {
+    const overlap = (kinds: [string, RegExp][]) => { const x = kindsIn(kinds, box), y = kindsIn(kinds, label); return !x.size || !y.size || [...x].some((k) => y.has(k)); };
+    return overlap(MONEY_KINDS) && overlap(PERIODS);
+  }
+  return true;
+}
+
+// a choice of brackets ("$0 - $12,000", "Between €1m and €10m", "$100,001 and above", "1000万円以上"): the one the
+// amount is inside, never one it sits on the edge of (whether "up to $12,000" includes $12,000 is not said)
+const MULT: Record<string, number> = { k: 1e3, thousand: 1e3, thousands: 1e3, tausend: 1e3, m: 1e6, mn: 1e6, mio: 1e6, million: 1e6, millions: 1e6, millionen: 1e6, millones: 1e6, milioni: 1e6, bn: 1e9, billion: 1e9, billions: 1e9, mrd: 1e9, milliarden: 1e9, 万: 1e4, 萬: 1e4, 億: 1e8, 亿: 1e8, 千: 1e3, 만: 1e4, 억: 1e8, 천: 1e3 };
+const BRACKET_NUM = /(\d(?:[\d.,'’ \u00a0\u202f]*\d)?)\s?(thousands?|tausend|millions?|millionen|millones|milioni|billions?|milliarden|mio|mrd|mn|bn|k|m|万|萬|億|亿|千|만|억|천)?\.?(?![\p{L}\p{N}²])/giu;
+const MORE_THAN = /\b(and (above|over|up|more)|or (more|above|over)|over|more than|above|greater than|exceeding|at least|from|ab|über|mehr als|plus de|au-del[àa] de|m[áa]s de|superior a|a partir de|oltre|pi[ùu] di|superiore a|meer dan|vanaf|mais de|acima de)\b|\+\s*$|以上|超|이상|초과/iu;
+const LESS_THAN = /\b(less than|under|below|up to|not more than|not exceeding|or less|and (under|below)|bis|unter|weniger als|moins de|jusqu'[àa]|menos de|hasta|inferior a|meno di|fino a|minder dan|tot|at[ée]|abaixo de)\b|以下|未満|미만|이하/iu;
+/** The bounds an option sets, undefined where it names no number, null where it can't be read as a bracket. */
+function bracketOf(option: string): [number, number] | null | undefined {
+  const nums: number[] = [];
+  for (const m of option.matchAll(BRACKET_NUM)) {
+    const n = numOf(m[1].replace(/[\u00a0\u202f]/g, " ").trim());
+    if (!n) return null;
+    nums.push(Number(`${n.int}${n.frac ? `.${n.frac}` : ""}`) * (m[2] ? MULT[m[2].toLowerCase()] ?? NaN : 1));
+  }
+  if (!nums.length) return undefined;
+  if (nums.some((n) => !Number.isFinite(n))) return null;
+  if (nums.length === 2) return nums[0] <= nums[1] ? [nums[0], nums[1]] : null;
+  if (nums.length === 1) { const more = MORE_THAN.test(option), less = LESS_THAN.test(option); return more === less ? null : more ? [nums[0], Infinity] : [-Infinity, nums[0]]; }
+  return null;
+}
+/** The one bracket an amount is inside; null where the options are not brackets, [] where none or several fit. */
+function bracketChoice(num: Num, options: string[]): string[] | null {
+  const bs = options.map((o) => ({ o, b: bracketOf(o) })).filter((x) => x.b !== undefined);
+  if (bs.length < 2) return null;
+  if (bs.some((x) => x.b === null)) return [];
+  const v = Number(`${num.int}${num.frac ? `.${num.frac}` : ""}`);
+  if (bs.some(({ b }) => b![0] === v || b![1] === v)) return [];
+  const hits = bs.filter(({ b }) => b![0] < v && v < b![1]);
+  return hits.length === 1 ? [hits[0].o] : [];
 }
 
 // an ID number with dashes, from a field the customer approved as a number ("Federal EIN", "License no.")
@@ -1287,11 +1395,85 @@ const COUNTRY_WORDS: [RegExp, string[]][] = [
   [W("paese|stato estero|nazionalit[àa]|cittadinanza"), ["it"]],
   [/国籍|國籍|国家|國家|国名|國名|設立国|设立国|所在国|国・地域|国\/地区|國\/地區/u, ["ja", "zh-Hans", "zh-Hant"]],
   [/국적|국가|나라/u, ["ko"]],
+  [W("landekode|hjemland|statsborgerskab|nationalitet"), ["da", "nb"]],
+  [W("landskod|landkod|hemland|medborgarskap|nationalitet"), ["sv"]],
+  [W("statsborgerskap"), ["nb"]],
+  [W("maa|kotimaa|valtio|kansalaisuus|maakoodi"), ["fi"]],
+  [W("kraj|pa[ńn]stwo|obywatelstwo|narodowo[śs][ćc]"), ["pl"]],
+  [W("stát|země|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]"), ["cs"]],
+  [W("štát|krajina|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo"), ["sk"]],
+  [W("orsz[áa]g|[áa]llampolg[áa]rs[áa]g"), ["hu"]],
+  [W("[țţ]ar[aă]|cet[ăa][țţ]enie"), ["ro"]],
+  [W("[üu]lke|uyru[ğg]u?|vatanda[şs]l[ıi][ğg][ıi]?"), ["tr"]],
+  [W("negara|kewarganegaraan|warganegara"), ["id", "ms"]],
+  [W("qu[ốo]c gia|qu[ốo]c t[ịi]ch"), ["vi"]],
+  [/χώρα|υπηκοότητα|ιθαγένεια|κράτος/u, ["el"]],
+  [/страна|гражданство|країна|громадянство/u, ["ru", "uk"]],
+  [/الدولة|بلد|الجنسية/u, ["ar"]],
+  [/מדינה|אזרחות/u, ["he"]],
+  [/ประเทศ|สัญชาติ/u, ["th"]],
 ];
 // a country of a company (where it was formed or registered) or of a person (citizenship, birth); "nationality" is both
 const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\w*|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\w*|company|corporation|entity|constitution|constituci[oó]n|constitui\\w*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\w*|enregistr\\w*|registro|registrazione)(?![\\p{L}])|設立|设立|설립|注册|登記|登记|法人|公司|회사`, "iu");
-const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\w*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon)(?![\\p{L}])|出生|출생|시민권|公民|自然人`, "iu");
+const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\w*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon|statsborgerskab|statsborgerskap|medborgarskap|kansalaisuus|obywatelstwo|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|vatanda[şs]l[ıi]k|kewarganegaraan|passports?|passeport|pasaporte|passaporto|passaporte|reisepass|paspoort)(?![\\p{L}])|出生|출생|시민권|公民|自然人|护照|護照|旅券|여권|гражданство|громадянство|אזרחות`, "iu");
 const countryKind = (text: string) => { const e = ENTITY_KIND.test(text), p = PERSON_KIND.test(text); return e === p ? null : e ? "entity" : "person"; };
+// a person's country by citizenship (a passport's) or by where they live: "Passport country" takes the one, not the other
+const CITIZEN_TIE = new RegExp(`(?<![\\p{L}])(citizen\\w*|nationalit\\w*|passports?|citoyennet[ée]|passeport|staatsangeh[öo]rigkeit(en)?|reisepass|nacionalidad|ciudadan[ií]a|pasaporte|cittadinanza|nazionalit[àa]|passaporto|nationaliteit|staatsburgerschap|paspoort|nacionalidade|cidadania|passaporte|kansalaisuus|statsborgerskab|statsborgerskap|medborgarskap|nationalitet|obywatelstwo|narodowo[śs][ćc]|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|uyru[ğg]u?|vatanda[şs]l[ıi]k|kewarganegaraan|qu[ốo]c t[ịi]ch)(?![\\p{L}])|国籍|國籍|护照|護照|旅券|국적|여권|시민권|гражданство|громадянство|υπηκοότητα|ιθαγένεια|الجنسية|אזרחות|สัญชาติ`, "iu");
+const RESIDE_TIE = new RegExp(`(?<![\\p{L}])(residen\\w*|resides?|lives?|living|wohnsitz|wohnort|ans[äa]ssig|r[ée]sidence|r[ée]sident|residencia|residente|residenza|woonplaats|woonland|resid[êe]ncia|asuinmaa|bosted|bostad|zamieszkani\\w*|bydlisk\\w*|trval\\w* pobyt)(?![\\p{L}])|居住|거주`, "iu");
+const SEAT_TIE = new RegExp(`(?<![\\p{L}])(domicil\\w*|kotipaikka|hemvist|sitz|si[èe]ge|sede)(?![\\p{L}])`, "iu");
+// where a company was made: incorporated, constituted, registered
+const FORMED_TIE = new RegExp(`(?<![\\p{L}])(incorporat\\w*|formation|formed|organi[sz]ed|registration|registered|establish\\w*|constitution|constituci[oó]n|constitui\\w*|costituzione|costituit\\w*|oprichting|opgericht|gr[üu]ndung|gegr[üu]ndet|immatricul\\w*|enregistr\\w*|registrazione|registro)(?![\\p{L}])|設立|设立|설립|注册|登記|登记`, "iu");
+/** "citizen", "reside" (where a person lives), "seat" (a domicile, a person's or a company's) or "formed" (where a
+ *  company was incorporated), from a box's words. */
+const tieOf = (text: string) => { const t = ([["citizen", CITIZEN_TIE], ["reside", RESIDE_TIE], ["seat", SEAT_TIE], ["formed", FORMED_TIE]] as const).filter(([, re]) => re.test(text)); return t.length === 1 ? t[0][0] : null; };
+// ties that never answer each other: a citizenship is not where one lives or is seated, and where one lives is not
+// where a company was incorporated; a nationality may be a company's, so "citizen" and "formed" do not clash
+const TIE_CLASH = ["citizen reside", "citizen seat", "formed reside"];
+const tiesClash = (a: string | null, b: string | null) => !!a && !!b && a !== b && TIE_CLASH.some((x) => x === `${a} ${b}` || x === `${b} ${a}`);
+
+/** The code a box asks for a country as: three letters ("alpha-3", "e.g. South Africa = ZAF"), two ("ISO code",
+ *  "e.g. DE"), or null where it asks for a name. "Country code" alone is not one: a phone's dialling code goes by it too. */
+const LETTERS = "letters?|characters?|chars?|bogstaver|bokst[äa]ver|buchstaben|lettres|letras|lettere|kirjain\\w*|litery|p[íi]smen\\w*|bet[űu]\\w*|litere";
+function countryCodeAsked(text: string): 2 | 3 | null {
+  if (/\bal[pf]ha[- ]?3\b/i.test(text) || new RegExp(`(?<![\\p{L}\\p{N}])(3|three|tre|tr[eê]s|drei|trois|drie|kolme|trzy|t[řr]i|h[áa]rom|trei)[- ]?(${LETTERS})(?![\\p{L}])`, "iu").test(text)) return 3;
+  if (/\bal[pf]ha[- ]?2\b/i.test(text) || new RegExp(`(?<![\\p{L}\\p{N}])(2|two|to|tv[åa]|zwei|deux|dos|due|twee|duas|kaksi|dwie|dva|k[ée]t|doi)[- ]?(${LETTERS})(?![\\p{L}])`, "iu").test(text)) return 2;
+  // the box's own example: a code after "e.g." (with the country it stands for, if it names one)
+  for (const m of text.matchAll(/(?:\be\.\s?g\.|\beg\b|\bz\.\s?b\.|\bex\.|\bp\.\s?ej\.|\bbijv\.|\b(?:for )?example\b|\bbeispiel\b|\bexemple\b|\bejemplo\b|\besempio\b)\s*[:,]?\s*(?:(\p{L}[\p{L} .'’-]*?)\s*[=:–—-]\s*)?\(?([A-Z]{2,3})\)?(?![\p{L}])/gu)) {
+    const k = m[1] ? countryCodeOf(m[1]) : null;
+    if (m[2].length === 3 && Object.values(ALPHA3).includes(m[2]) && (!k || ALPHA3[k] === m[2])) return 3;
+    if (m[2].length === 2 && ALPHA3[m[2]] && (!k || k === m[2])) return 2;
+  }
+  return /\biso\b/i.test(text) && /\bcode\b/i.test(text) ? 2 : null;
+}
+
+// a choice for any country not listed: "Other", "Elsewhere", "andere:", "Autre pays", "其他"
+const OTHER_CHOICE = new RegExp(`(?<![\\p{L}])(others?|elsewhere|abroad|another|foreign|andere[rs]?|anders|sonstige[s]?|ausland|autres?|ailleurs|[ée]tranger|otr[oa]s?|extranjero|exterior|altr[oiea]|estero|outr[oa]s?|overige?|buitenland|muu|muualla|ulkomail\\w*|annet|annen|andre|utland\\w*|inn[ya]|inne|zagranic\\w*|övrig[at]?|annat|utomlands)(?![\\p{L}])|其他|其它|海外|国外|國外|境外|その他|外国|기타|해외|외국`, "iu");
+const PLACEHOLDER = /^\s*(-+|select\b.*|please (select|choose)\b.*|choose\b.*|--.*|bitte w[äa]hlen.*|s[ée]lection(ne|nez)\b.*|seleccion[ae]\b.*|seleziona\b.*|selecione\b.*|selecteer\b.*|)\s*$/i;
+/** The countries an option names: "In Finland" names Finland. */
+function countriesIn(option: string): Set<string> {
+  const out = new Set<string>();
+  const t = option.replace(/[:：*…]+\s*$/u, "").trim();
+  const whole = countryCodeOf(t);
+  if (whole) out.add(whole);
+  const toks = t.split(/[\s,;:()\/]+/u).filter(Boolean);
+  for (let n = Math.min(4, toks.length); n >= 1; n--) for (let i = 0; i + n <= toks.length; i++) {
+    const span = toks.slice(i, i + n).join(" ");
+    // a country's name starts with a capital ("us" in a sentence is not the US)
+    if (!/^(\p{Lu}|[^\p{Script=Latin}])/u.test(span)) continue;
+    const k = countryCodeOf(span);
+    if (k) out.add(k);
+  }
+  return out;
+}
+/** Where a choice lists countries and one choice for the rest, the rest's: only when every other choice names a
+ *  country and none names the approved one. */
+function otherChoice(code: string, options: string[]): string[] {
+  const real = options.filter((o) => !PLACEHOLDER.test(o));
+  const others = real.filter((o) => OTHER_CHOICE.test(o) && !countriesIn(o).size);
+  const named = real.filter((o) => !others.includes(o)).map(countriesIn);
+  if (others.length !== 1 || !named.length || named.some((n) => !n.size || n.has(code))) return [];
+  return others;
+}
 
 /** The languages this box may be written in: English, the site's country's, its script's and its country word's. */
 function formLangs(c: FieldText, site?: string): string[] {
@@ -1313,6 +1495,17 @@ function formLangs(c: FieldText, site?: string): string[] {
 const COUNTRY_FIELD = /\bcountr(y|ies)\b|\bnationalit(y|ies)\b|\bcitizenship\b/i;
 // the long English names people write in full; abbreviations ("USA", "U.K.") are not names
 const LONG_NAMES: Record<string, string[]> = { US: ["United States of America"], GB: ["United Kingdom of Great Britain and Northern Ireland"], CN: ["People's Republic of China"], KR: ["Republic of Korea", "South Korea"], NL: ["The Netherlands"], IE: ["Republic of Ireland"], HK: ["Hong Kong SAR"], RU: ["Russian Federation"], VN: ["Viet Nam"] };
+// the long names and the other names forms in each language write ("Estados Unidos de América", "米国")
+const NAMES_IN: Record<string, Record<string, string[]>> = {
+  US: {
+    es: ["Estados Unidos de América"], pt: ["Estados Unidos da América"], fr: ["États-Unis d'Amérique", "États-Unis d’Amérique"],
+    de: ["Vereinigte Staaten von Amerika"], it: ["Stati Uniti d'America", "Stati Uniti d’America"], nl: ["Verenigde Staten van Amerika"],
+    sv: ["Amerikas förenta stater"], da: ["Amerikas Forenede Stater"], nb: ["Amerikas forente stater"], fi: ["Amerikan yhdysvallat"],
+    pl: ["Stany Zjednoczone Ameryki"], cs: ["Spojené státy americké"], sk: ["Spojené štáty americké"], hu: ["Amerikai Egyesült Államok"],
+    ro: ["Statele Unite ale Americii"], el: ["Ηνωμένες Πολιτείες της Αμερικής"], tr: ["Amerika Birleşik Devletleri"],
+    ja: ["アメリカ合衆国", "アメリカ", "米国"], "zh-Hans": ["美利坚合众国"], "zh-Hant": ["美利堅合眾國"], ko: ["미합중국"],
+  },
+};
 /** The approved country's code, from a field approved as a country, or null. */
 const countryValueOf = (value: string, label = "") => (!label || COUNTRY_FIELD.test(label)) && !/[,\d]/.test(value) ? countryCodeOf(value) : null;
 function countryRenderings(code: string, label: string, c: FieldText, site?: string): string[] {
@@ -1322,8 +1515,19 @@ function countryRenderings(code: string, label: string, c: FieldText, site?: str
   if (!asks) return [];
   const box = countryKind(s), mine = countryKind(label);
   if (box && mine && box !== mine) return [];
+  // a citizenship never goes in a box for where one lives or is seated, nor the other way; a company's country goes in
+  // one for where someone lives ("País residencia tributaria") only where the box says it is a company's
+  const bt = tieOf(s), mt = tieOf(label);
+  if (tiesClash(bt, mt)) return [];
+  if (bt === "reside" && mine === "entity" && box !== "entity") return [];
+  // and where a company was incorporated is never a person's country, where the box names no person
+  if (bt === "formed" && mine === "person" && box !== "person") return [];
+  const asCode = countryCodeAsked(s);
+  if (asCode) return asCode === 3 ? (ALPHA3[code] ? [ALPHA3[code]] : []) : [code];
+  if (options.length) { const rest = otherChoice(code, options); if (rest.length) return rest; }
   const out = formLangs(c, site).map((l) => { try { return new Intl.DisplayNames([l], { type: "region", fallback: "none" }).of(code) ?? ""; } catch { return ""; } });
-  return [...new Set([...out, ...(LONG_NAMES[code] ?? [])].filter((n) => n && n !== code))];
+  const more = formLangs(c, site).flatMap((l) => NAMES_IN[code]?.[l] ?? []);
+  return [...new Set([...out, ...more, ...(LONG_NAMES[code] ?? [])].filter((n) => n && n !== code))];
 }
 
 // yes and no, as forms in each language write them
@@ -1341,9 +1545,19 @@ export function yesNoOf(value: string): boolean | null {
   for (const [yes, no] of Object.values(YES_NO)) { if (yes.includes(v)) return true; if (no.includes(v)) return false; }
   return null;
 }
-function yesNoRenderings(yes: boolean, c: FieldText, site?: string): string[] {
+// what a yes or no answers: the "No" to selling alcohol never goes in a box that asks about staff or a website
+const YES_NO_TOPICS: [string, RegExp][] = [
+  ["alcohol", /(?<![\p{L}])(alcohol\p{L}*|liquor|beer|wine|spirits|alkohol\p{L}*|alcool\p{L}*|alcoh[óo]lic\p{L}*|alcolic\p{L}*|alkoholi\p{L}*|ausschank|schank\p{L}*|sprit\p{L}*)(?![\p{L}])|酒|주류/iu],
+  ["food", /(?<![\p{L}])(foods?|meals?|cook\p{L}*|speisen|lebensmittel\p{L}*|nourriture|aliment\p{L}*|repas|alimentos?|comidas?|cibo|voedsel|ruoka\p{L}*|livsmedel\p{L}*|[żz]ywno\p{L}*|potravin\p{L}*)(?![\p{L}])|食品|食物|飲食|饮食|料理|調理|음식|조리/iu],
+  ["staff", /(?<![\p{L}])(employees?|employ(s|ing|ment)|staff|workers?|personnel|payroll|salari[ée]s?|salariale?|effectif|arbeitnehmer\p{L}*|besch[äa]ftigt\p{L}*|mitarbeiter\p{L}*|empleados?|trabajadores?|dipendenti|lavoratori|werknemers?|personeel|empregados?|funcion[áa]rios?|ty[öo]ntekij\p{L}*|ansatte|anst[äa]llda|pracownik\p{L}*|zamestnan\p{L}*)(?![\p{L}])|従業員|雇用|员工|雇员|職員|직원|종업원/iu],
+  ["website", /(?<![\p{L}])(websites?|web ?site|web ?page|homepage|online (shop|store)|webseite|site (internet|web)|sitio web|p[áa]gina web|sito (web|internet)|nettside|hemsida|kotisivu\p{L}*|strona internetowa)(?![\p{L}])|网站|網站|网店|網店|ホームページ|ウェブサイト|웹사이트|홈페이지/iu],
+];
+function yesNoRenderings(yes: boolean, c: FieldText, site?: string, label = ""): string[] {
   // only into a box that offers a choice: a "nombre" box takes a count, not "oui"
   if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? "") || (c.options?.length ?? 0) > 0)) return [];
+  // and only an answer to the question the box asks, where both say what they are about
+  const x = kindsIn(YES_NO_TOPICS, said(c)), y = kindsIn(YES_NO_TOPICS, label);
+  if (x.size && y.size && ![...x].some((k) => y.has(k))) return [];
   const out = formLangs(c, site).flatMap((l) => YES_NO[l]?.[yes ? 0 : 1] ?? []);
   // Y or N only where the box offers them
   const letter = yes ? "y" : "n";
@@ -1365,7 +1579,12 @@ function wordRenderingsFor(f: { label: { en: string }; value: string }, c: Field
   const code = !want || want === "country" ? countryValueOf(f.value, f.label.en) : null;
   if (code) { const values = countryRenderings(code, f.label.en, c, site); return values.length ? { part: "country", values } : null; }
   const yn = !want || want === "yesno" ? yesNoOf(f.value) : null;
-  if (yn !== null) { const values = yesNoRenderings(yn, c, site); return values.length ? { part: "yesno", values } : null; }
+  if (yn !== null) { const values = yesNoRenderings(yn, c, site, f.label.en); return values.length ? { part: "yesno", values } : null; }
+  // an approved web address answers "yes" where the box asks whether there is a website
+  if ((!want || want === "yesno") && webOf(f.value) && kindsIn(YES_NO_TOPICS, said(c)).has("website")) {
+    const values = yesNoRenderings(true, c, site, "website");
+    if (values.length) return { part: "yesno", values };
+  }
   const w = !want || want === "web" ? webOf(f.value) : null;
   if (w) { const values = webRenderings(w, c); return values.length ? { part: "web", values } : null; }
   return null;
@@ -1383,10 +1602,20 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
   for (const f of p.fields ?? []) {
     const r = renderingsFor(f, c, page, site);
     const i = r ? r.values.findIndex((x) => same(x, v)) : -1;
-    if (r && i >= 0) { const part = r.parts?.[i] ?? r.part; return { label: `${f.label.en} (${PART_NAME[part]})`, field: f.label.en, part }; }
+    if (r && i >= 0) {
+      const part = r.parts?.[i] ?? r.part;
+      // a box that does not single out one of the approved countries ("Kraj", "Landekode" where a company's, a
+      // citizenship's and a residence's are approved) takes none of them rewritten: which it means is not said
+      if (part === "country" && ![...countriesFor(p, c, site)].every((k) => countryRenderings(k, "", c, site).some((x) => same(x, v)))) return null;
+      return { label: `${f.label.en} (${PART_NAME[part]})`, field: f.label.en, part };
+    }
   }
   return null;
 }
+
+/** The different approved countries this box could take, by what it says about whose country and which tie. */
+const countriesFor = (p: Payload, c: FieldText, site?: string) =>
+  new Set((p.fields ?? []).flatMap((g) => { const k = countryValueOf(g.value, g.label.en); return k && countryRenderings(k, g.label.en, c, site).length ? [k] : []; }));
 
 /** What a recorded step types now (run.ts replay): the same part of the same approved value, written for the field as
  *  it is on this run's page. Null when the page no longer asks for that part, or asks for it differently. */
@@ -1462,10 +1691,32 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
 /** An approved amount, measure or ID number written for this box, or null. */
 function numberRenderingsFor(f: { label: { en: string }; value: string }, c: FieldText, site?: string, want?: Part): { part: Part; values: string[]; parts?: Part[] } | null {
   const am = want && want !== "num" ? null : amountOf(f.value, f.label.en);
-  if (am) { const values = amountRenderings(am, c, site); return values.length ? { part: "num", values } : null; }
+  if (am) { const values = amountRenderings(am, c, site, f.label.en); return values.length ? { part: "num", values } : null; }
   const id = want && !want.startsWith("id") ? null : idOf(f.value, f.label.en);
   if (id) { const r = idRenderings(id, c); return r.values.length ? { part: r.parts[0], values: r.values, parts: r.parts } : null; }
+  const count = !want || want === "num" ? countRenderings(f.value, f.label.en, c) : [];
+  if (count.length) return { part: "num", values: count };
   return null;
+}
+
+// a count (staff, seats) into a choice of brackets of the same thing ("more than ten (10) employees"); never one of
+// money, a measure or a length of time ("1-5 years"), and never where the box and the approved value count different things
+const COUNT_KINDS: [string, RegExp][] = [
+  ["staff", YES_NO_TOPICS.find(([k]) => k === "staff")![1]],
+  ["seats", /(?<![\p{L}])(seats?|seating|covers|sitzpl[äa]tze|places assises|plazas|asientos|posti a sedere|coperti|zitplaatsen|lugares|istumapaik\p{L}*|sittplatser|siddepladser|sitteplasser|miejsc\p{L}*)(?![\p{L}])|席数|座席|座位|좌석/iu],
+];
+const TIME_WORDS = /(?<![\p{L}])(years?|months?|weeks?|days?|hours?|yrs?|jahre?n?|monate?n?|ans?|ann[ée]es?|mois|a[ñn]os?|meses|anni|mesi|jaar|jaren|maanden|anos|vuotta|år|lat)(?![\p{L}])|年|月|日|時間|년|개월|%/iu;
+function countRenderings(value: string, label: string, c: FieldText): string[] {
+  const v = value.trim();
+  if (!/^\d{1,7}$/.test(v)) return [];
+  const opts = (c.options ?? []).filter((o) => !PLACEHOLDER.test(o));
+  if (opts.length < 2) return [];
+  const s = [said(c), ...opts].join(" ");
+  if (currencyIn(s) || unitIn(s) || TIME_WORDS.test(opts.join(" "))) return [];
+  const box = kindsIn(COUNT_KINDS, s), mine = kindsIn(COUNT_KINDS, label);
+  if (!box.size || (label && ![...box].some((k) => mine.has(k)))) return [];
+  const n = numOf(v);
+  return n ? bracketChoice(n, opts) ?? [] : [];
 }
 
 /** Whether the review page shows this approved date or number, in a way that can't be another one: the value itself,
