@@ -50,6 +50,11 @@ They are bundled into the server (`npm run build:agent` → `agent-run`, the mon
 10. A bank's access token from Plaid lives in the vault (`bank_links.secret_id`), never in a column or the browser;
    `bank_links` has no client policies, and Finances reads it through the integrations function, owners only. Only an
    account's name, last four digits, balances and transactions are kept or shown (`integrations/plaid_test.ts`).
+11. Dictation goes through Placetta's server (supabase/functions/tts): Wispr Flow's key (`WISPR_API_KEY`) and Groq's
+    stay in Supabase secrets, never in the browser, even though Wispr offers short-lived client tokens. The clip and the
+    business's words are sent only to the ear that's switched on, and only when `AI_ZDR_PROVIDERS` allows it (`wispr`,
+    `groq`) while zero retention is required. When Odelia shows someone a place in the app (show_in_app), she opens it
+    and points; a password, a code or a card is never typed for them, and sign out, delete and turn off are never pressed.
 
 ## Employees' documents (visa cases)
 

@@ -2861,6 +2861,37 @@ Both were built feature by feature against other agents; their handling of a fai
   is dropped: its tool calls never run and its words are never said twice.
 - Compare how a reference agent handles a failing API (errors, limits, retries), not only what it can do.
 
+## 2026-12-05: a permit drawer's header stood still, so its tab scrolled in a strip at the bottom
+
+**What happened.** The founder opened a US H-1B visa in Chinese and had to scroll the form inside a band a few lines
+tall at the bottom of the drawer ("super hard to navigate"). The drawer's header (status, title, agency, the agency's
+own words, the note, Assign, the tabs) didn't scroll; only `.sh-body` did, in whatever height the header left. A taller
+header (a quote, a note, Chinese wrapping) left less. Measured at 1280 by 560: 268px of a 560px drawer. The same look
+found a second fault: the drawn screenshots' `.sh-body` rule (FilingLive's Shot) reached the drawer's `.sh-body` too,
+so the tab's content sat 12px left of the title.
+
+**Why.** The header was laid out as fixed and the body as the only scroller, which works only while the header is short.
+And a class written for one thing (a drawing of a page) was named like another's part, unscoped.
+
+**Rules.**
+- A drawer scrolls as one: the top row (status, close) stays, the title moves into it once it scrolls away, the tabs
+  stick under it, the footer stays. A new tab opens at its top (src/Drawer.tsx AppDrawer, `.sh-scroll`).
+- A class a drawing uses is scoped to the drawing (`.shot .sh-body`), never a bare name another component has.
+- `node scripts/fit-check.mjs` flags `strip`: a drawer or dialog whose content scrolls in under half its height.
+
+## 2026-12-05: Finances' drawings were centered by their boxes, not by what they draw
+
+**What happened.** After the redraw the founder asked to "make sure they are centered". Each icon's box was centered,
+but measured from what each draws (its bounding box against its viewBox), "Know where our money goes" sat 2.25 units
+low on its 32 grid, the goals' picture 5.65 low and 2.5 right, and three bank marks up to 1.7 off: enough to read as
+off center beside centered text.
+
+**Why.** Drawings were placed on a grid by hand and checked by their boxes; nothing measured the ink.
+
+**Rules.**
+- A drawing is centered on what it draws: each one in src/finArt.tsx is moved by its measured offset (`at(dx, dy)`).
+- `node scripts/fit-check.mjs --align` flags `drawing`: one of Finances' drawings more than 1px off its frame's center.
+
 
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 

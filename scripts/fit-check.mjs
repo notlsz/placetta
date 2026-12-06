@@ -26,6 +26,7 @@
                sideways (a chip row, a tab strip, a table wrapper: see SIDEWAYS_OK) or what runs past it is an
                illustration marked to bleed off the edge (data-bleed, the cards around Finances' start)
      text      text that runs out of its own box without an ellipsis
+     strip     a drawer or dialog whose content scrolls in a box under half its height while the rest stands still
    Findings go to <out>/findings.json, with a screenshot of each page that has any, the offenders outlined.
    Exits 1 when anything is found.
 
@@ -38,6 +39,7 @@
                row with justify-content center) or a line of text-align:center text, off its box's center by >2px
      row       one-line items side by side (buttons, links, text, numbers, badges) whose centers differ by more than
                2px on the line they share (a wrapped row is split into its lines; baseline-aligned rows are skipped)
+     drawing   one of Finances' drawings (svg.fi, svg.fi-art) whose drawing sits more than 1px off its frame's center
      icon      an icon (an svg up to 28px, or the small box holding only it) in a row whose single line of text it
                sits beside, off that line's center by more than 1.5px (to the first line when the row aligns to
                the top)
@@ -194,6 +196,19 @@ function check(SIDEWAYS_OK) {
       }
     }
   }
+  // strip: a drawer or dialog whose content scrolls in a box under half its height while the rest of it stands still
+  // (Dec 5, the founder: a permit drawer's tall header left the tab "a scroll at the bottom", "super hard to navigate")
+  for (const sh of document.querySelectorAll(".sheet, [role=dialog]")) {
+    const shr = sh.getBoundingClientRect();
+    if (shr.height < 300 || !shr.width) continue;
+    for (const el of sh.querySelectorAll("*")) {
+      const cs = getComputedStyle(el);
+      if (!/(auto|scroll)/.test(cs.overflowY) || el.scrollHeight <= el.clientHeight + 40) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < shr.width * 0.6 || r.height < 1) continue;   // a menu or a list inside a card is fine
+      if (r.height < shr.height * 0.5) mark(el, { kind: "strip", sel: sel(el), text: label(el), detail: `scrolls in ${Math.round(r.height)}px of a ${Math.round(shr.height)}px ${sh.matches(".sheet") ? "drawer" : "dialog"}; its content is ${el.scrollHeight}px` });
+    }
+  }
   return { out, notes };
 }
 
@@ -347,6 +362,17 @@ function align(INDENT_OK) {
         if (ln.right - ln.left < box.right - box.left - 1 && Math.abs(off) > 2) { mark(el, "center", `a line of its text is ${f1(off)}px off center`); break; }
       }
     }
+  }
+
+  /* ---------------- drawings centered on what they draw ----------------
+     Finances' drawings (svg.fi, svg.fi-art; src/finArt.tsx): what each draws sits on its frame's center, not only its
+     box (Dec 5, the founder: "make sure they are centered"), within 1px on screen. */
+  for (const svg of document.querySelectorAll("svg.fi, svg.fi-art")) {
+    if (!shown(svg) || !svg.viewBox?.baseVal?.width) continue;
+    const vb = svg.viewBox.baseVal, bb = svg.getBBox(), r = R(svg);
+    const k = r.width / vb.width;
+    const dx = ((bb.x + bb.width / 2) - (vb.x + vb.width / 2)) * k, dy = ((bb.y + bb.height / 2) - (vb.y + vb.height / 2)) * k;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) mark(svg, "drawing", `what it draws is ${Math.abs(dx) > 1 ? `${f1(Math.abs(dx))}px ${dx > 0 ? "right" : "left"}` : ""}${Math.abs(dx) > 1 && Math.abs(dy) > 1 ? " and " : ""}${Math.abs(dy) > 1 ? `${f1(Math.abs(dy))}px ${dy > 0 ? "below" : "above"}` : ""} of its frame's center`);
   }
 
   /* ---------------- icons beside text ---------------- */

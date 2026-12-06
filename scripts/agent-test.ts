@@ -4168,6 +4168,45 @@ console.log("\n# A run never ends on no words, whatever stopped the turn (LESSON
   }
 }
 
+console.log("\n# Odelia takes the person to a place in the app (src/appPlaces.ts, show_in_app)");
+{
+  const { PLACES, findPlace, navAsk, placeById } = await import("../src/appPlaces");
+  const { SETTINGS_SECTIONS } = await import("../src/settingsSections");
+  // every place opens a page that exists, and every Settings place a section Settings shows
+  const views = new Set(["overview", "permits", "stores", "odelia", "find", "settings", "queue", "hq", "partner", "finances"]);
+  ok(PLACES.every(p => views.has(p.view)), "every place is on a page the app has", PLACES.filter(p => !views.has(p.view)).map(p => p.id));
+  ok(PLACES.filter(p => p.view === "settings" && p.sub).every(p => SETTINGS_SECTIONS.includes(p.sub!)), "every Settings place is a section Settings shows", PLACES.filter(p => p.view === "settings" && p.sub && !SETTINGS_SECTIONS.includes(p.sub)).map(p => p.id));
+  ok(new Set(PLACES.map(p => p.id)).size === PLACES.length, "no two places share an id");
+  // the words people use, said vaguely or in Chinese, land on the place that does it
+  const cases: [string, string][] = [
+    ["I want to change my password", "settings.password"], ["how do I reset my login password", "settings.password"], ["我想改密码", "settings.password"],
+    ["where do I see my invoices", "settings.billing"], ["update the card you charge", "settings.billing"], ["升级方案", "settings.billing"],
+    ["make it dark", "settings.appearance"], ["换成深色模式", "settings.appearance"],
+    ["add my brother to the account", "settings.team"], ["怎么邀请同事", "settings.team"],
+    ["connect quickbooks", "settings.integrations"], ["turn on two-factor", "settings.two-step"], ["export all my data", "settings.data"],
+    ["where are my renewal dates", "deadlines"], ["show me my uploaded lease", "documents"],
+  ];
+  for (const [said, want] of cases) ok(findPlace(said)?.id === want, `"${said}" is ${want}`, findPlace(said)?.id);
+  // instant only for asking to be taken there; the change itself, or a job outside Settings, stays hers
+  ok(navAsk("where do I change my password")?.id === "settings.password" && navAsk("怎么改密码")?.id === "settings.password", "where do I change my password: taken there at once");
+  ok(navAsk("open billing")?.id === "settings.billing" && navAsk("take me to my stores")?.id === "stores", "open billing, take me to my stores: at once");
+  ok(navAsk("change my business address to 12 Main St") === null, "a change with a value in it is hers to make");
+  ok(navAsk("how do I get a liquor license in Austin") === null, "a license question is hers, not a page");
+  ok(navAsk("") === null && navAsk("hi") === null, "nothing to go to: nothing");
+  ok(navAsk("怎么换成深色模式")?.id === "settings.appearance" && navAsk("where can I see Odelia's playbooks")?.id === "playbooks", "怎么换成深色模式, where can I see her playbooks: at once");
+  // the tool: the reply carries where, opening the form only where there is one to open
+  {
+    const r = await agent({ ws: workspace(), prompt: "I want to change my password", script: [() => ask(["show_in_app", { place: "settings.password", open: true }]), () => say("Here's where you change it.")] });
+    ok(JSON.stringify(r.reply?.show) === JSON.stringify({ place: "settings.password", open: true }), "the reply takes them to the password, with its form open", r.reply?.show);
+    const b = await agent({ ws: workspace(), prompt: "where are my invoices", script: [() => ask(["show_in_app", { place: "settings.billing", open: true }]), () => say("Billing.")] });
+    ok(JSON.stringify(b.reply?.show) === JSON.stringify({ place: "settings.billing" }), "open is dropped where there's no form to open", b.reply?.show);
+    const x = await agent({ ws: workspace(), prompt: "go somewhere", script: [() => ask(["show_in_app", { place: "settings.nowhere" }]), () => say("Sorry.")] });
+    ok(!callNamed(x, "show_in_app")[0].ok && !x.reply?.show, "a place that isn't one is refused, with the list");
+    ok(!!placeById("settings.password")?.opens && !placeById("settings.account")?.opens, "sign out is never a form she opens");
+    ok(/no screen to show it on/.test(channelRefuses({ channel: "sms" }, "show_in_app", {}) ?? "") && channelRefuses({ channel: "app" }, "show_in_app", {}) === null, "by text there's no screen: she says where in words");
+  }
+}
+
 console.log("\n# A turn cut off at the length limit is asked again with room, once (src/serverRun.ts ROOMY_TOKENS)");
 {
   const { ROUND_TOKENS, ROOMY_TOKENS } = await import("../src/serverRun");
