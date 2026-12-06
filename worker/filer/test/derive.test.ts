@@ -420,6 +420,15 @@ test("an address box's own words say which part it takes; a county or a box for 
   assert.equal(addressBox(uk[3], uk), "state", "a region beside a country box, with no state box");
   const az = page("Mailing Address – number and street", "City", "State", "ZIP Code", "County/Region", "Country");
   assert.equal(addressBox(az[4], az), "none", "a county beside a state box");
+  // a building's name or its number in one box, however a UK form words it: its number, and the street beside it drops the number
+  const lotus = { fields: [{ label: { en: "Business address", zh: "营业地址" }, value: "14 Market Street, Bristol BS1 1JQ, United Kingdom" }] };
+  for (const [first, street] of [["Building name or number", "Street"], ["Property name or number", "Address line 1"], ["House name or number", "Street name"], ["House number or name", "Street"], ["House number/name", "Street"], ["Building name/number", "Street"]]) {
+    const pg = page(first, street, "Town or city", "Postcode");
+    assert.equal(addressBox(pg[0], pg), "number", first);
+    assert.deepEqual(readingsFor(lotus, pg[0], pg).map((r) => r.value), ["14"], first);
+    assert.deepEqual(readingsFor(lotus, pg[1], pg).map((r) => r.value), ["Market Street"], `${street} beside ${first}`);
+  }
+  assert.equal(k("House name/number and street name"), "street", "a box that also asks the street takes the whole street line");
 });
 
 test("each address box takes its part of an approved address, as written, and nothing else", () => {

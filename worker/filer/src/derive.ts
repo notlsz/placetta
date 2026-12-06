@@ -885,7 +885,9 @@ const A_CITY = W("city|town|post ?town|suburb|ciudad|ville|stadt|ort|locality|lo
 const SUBURB = W("suburb|comuna|commune|locality|localidad");
 const TOWN = W("city|town|post ?town|ciudad|ville|stadt|cidade|città|citta|bandar|place");
 const A_NUMBER_NAME = /number,?\s*(and\s+)?(street|name)|(street|house) (number|no\.?) and (street |name)|\bno\.?,?\s*(and\s+)?street|\b(street|road) name and (house )?(number|no\b)/i;
-const A_NUMBER = new RegExp(`\\b(street|house|civic|building|bldg|st\\.?)\\s*(name\\s*\\/\\s*)?(number|num|no\\.?|nbr|#)|${W("hausnummer|hausnr\\.?|n[úu]mero exterior|num\\.? ext\\.?|no\\.? ext\\.?").source}`, "iu");
+const A_NUMBER = new RegExp(`\\b(street|house|civic|building|bldg|property|premises|st\\.?)\\s*(name\\s*\\/\\s*)?(number|num|no\\.?|nbr|#)|${W("hausnummer|hausnr\\.?|n[úu]mero exterior|num\\.? ext\\.?|no\\.? ext\\.?").source}`, "iu");
+// a building's name or its number, in one box (UK forms): "Building name or number", "House number/name"
+const NAME_OR_NUMBER = /\b(building|house|property|premises|flat)\s+(?:name\s*(?:\/|or|and\/or)\s*(?:number|no\.?)|(?:number|no\.?)\s*(?:\/|or|and\/or)\s*name)\b/gi;
 const A_NUMBER_ALONE = /^(number|num|nbr|no\.?|n[º°o]\.?|#|numéro|numero|número|nummer|nr\.?)$/iu;
 const A_TYPE = /\b(street|st\.?|road)\s*(title|type|suffix|designat\w*)/i;
 const A_NAME = /\b(street|st\.?|road)\s*name|name of (the )?street/i;
@@ -931,7 +933,8 @@ export function addressBox(c: FieldText, page?: FieldText[]): AddrBox | null {
   if (!t0) return null;
   const all0 = [c.label, c.hint].filter(Boolean).join(" ");
   if (A_NON_US.test(all0)) return "none";
-  const t = t0.replace(FOREIGN_ALT, " ").replace(/\s+/g, " ").trim(), all = all0.replace(FOREIGN_ALT, " ");
+  // "Building name or number", "House number or name", "Property name/number": the building's number (or its name)
+  const t = t0.replace(FOREIGN_ALT, " ").replace(NAME_OR_NUMBER, "$1 number").replace(/\s+/g, " ").trim(), all = all0.replace(FOREIGN_ALT, " ");
   if (!/[\p{L}〒]/u.test(t.replace(/\b(if|a|an|the|or|and|see|instructions?)\b/gi, ""))) return "none";
   if (A_OF.test(t) || A_NOT.test(t)) return "none";
   if (/^place$/i.test(t)) return "city";

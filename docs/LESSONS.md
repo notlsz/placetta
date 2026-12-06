@@ -3704,3 +3704,20 @@ group. A test with the English word passes; nothing tried the added words alone.
 - `npm run test:edges` (`dead-boundary`) reads every regular expression literal in `src`, `worker/filer/src` and
   `supabase/functions` and fails on any alternative that starts or ends with a letter outside ASCII next to a `\b`.
   Patterns built with `new RegExp` from strings aren't read by it: bound those with `W` or its like.
+
+## 2026-12-07: "Building name or number" read as no address box, so the street box took the number too
+
+**What happened.** UK forms ask for a building's name or its number in one box, and word it many ways: "Building
+name/number" (Companies House), "Building name or number", "Property name or number", "House name or number",
+"House number or name". Only the first read as the number box. The others read as no address part at all ("or"
+broke the match) or as "none" ("Property" wasn't a building word), so the box beside them, "Street" or "Address line
+1", no longer saw a number box and took "14 Market Street" whole, with the 14 in neither box or in both.
+
+**Why.** The number box's pattern was written from the one Companies House label the held-out sets had, and every
+held-out UK page used that same label, so the score never saw the other wordings.
+
+**Rules.**
+- A box that asks for a building's name or its number, joined by "/", "or" or "and/or" in either order, is the
+  building's number box; one that also asks the street ("House name/number and street name") still takes the
+  whole street line.
+- A label written from one form's wording gets tested with the other wordings of the same question before it ships.
