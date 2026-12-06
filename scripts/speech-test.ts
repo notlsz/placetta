@@ -1,7 +1,7 @@
 // npm run test:speech: what talking to Odelia leaves in the message box, and what it costs.
 //   1. cleanSpeech takes out um, uh, 嗯 and 呃 and a word said twice, and leaves every other word as said
 //   2. the voice-note path (Whisper on Groq) stays far under the founder's $1 a store a month for voice, at heavy use
-import { cleanSpeech, dictationWords, newTerms, recognizerTag, sttCost, STT_USD_PER_HOUR, wavBytes } from "../src/speech";
+import { appleEar, cleanSpeech, dictationRoute, dictationWords, newTerms, recognizerTag, sttCost, STT_USD_PER_HOUR, wavBytes, type Ear, type VoiceLang } from "../src/speech";
 
 let failed = 0, passed = 0;
 const eq = (got: string, want: string, what: string) => { if (got === want) passed++; else { failed++; console.error(`  FAIL ${what}\n    got  ${JSON.stringify(got)}\n    want ${JSON.stringify(want)}`); } };
@@ -33,9 +33,27 @@ ok(absurd < 50 * 0.05, `two hours a day, a store a month: $${absurd.toFixed(2)} 
 console.log(`   a minute $${perMinute.toFixed(5)}, heavy month $${heavy.toFixed(3)}, two hours a day $${absurd.toFixed(2)}`);
 
 console.log("3. Wispr Flow's way: the language heard, the business's words, words learned, WAV for Wispr's API");
-eq(recognizerTag("yue", "zh"), "yue-Hant-HK", "Cantonese live in Chrome");
-eq(recognizerTag("auto", "zh"), "zh-CN", "auto live falls back to the page's language");
-eq(recognizerTag("en", "zh"), "en-US", "English chosen on a Chinese page");
+eq(recognizerTag("yue", "zh", false), "yue-Hant-HK", "Cantonese live in Chrome and Edge");
+eq(recognizerTag("yue", "en", true), "zh-HK", "Cantonese live in Safari and on an iPhone (Apple's name for it)");
+eq(recognizerTag("auto", "zh", false), "zh-CN", "auto live falls back to the page's language");
+eq(recognizerTag("en", "zh", true), "en-US", "English chosen on a Chinese page");
+ok(appleEar("Apple Computer, Inc.") && !appleEar("Google Inc.") && !appleEar(""), "Apple's recognizer is told by navigator.vendor");
+// where a dictation is heard: never sent to a server with no ear (production had none on Dec 5: every clip failed)
+const route = (server: boolean, ear: Ear | null, lang: VoiceLang, live: boolean) => dictationRoute({ server, ear, lang, live });
+eq(route(true, "none", "auto", true), "browser", "a server with no ear: auto is heard live by the browser");
+eq(route(true, "none", "yue", true), "browser", "a server with no ear: Cantonese is heard live by the browser");
+eq(route(true, null, "auto", true), "browser", "an ear not yet known counts as none");
+eq(route(true, "none", "en", false), "none", "no recognizer and no ear: nothing can hear, said at once");
+eq(route(true, "whisper", "auto", true), "server", "Whisper on: auto (mixed Chinese and English) goes to the server");
+eq(route(true, "wispr", "yue", true), "server", "Wispr on: Cantonese goes to the server");
+eq(route(true, "whisper", "en", true), "browser", "one language the browser hears live stays live");
+eq(route(true, "whisper", "zh", false), "server", "no recognizer: the server hears the clip");
+eq(route(false, "whisper", "auto", true), "browser", "the sample and the preview never send a clip");
+for (const s of [true, false]) for (const e of ["wispr", "whisper", "none", null] as (Ear | null)[]) for (const l of ["auto", "en", "zh", "yue"] as VoiceLang[]) for (const live of [true, false]) {
+  const r = route(s, e, l, live);
+  ok(r !== "server" || (s && (e === "wispr" || e === "whisper")), `never the server without an ear (${s} ${e} ${l} ${live})`);
+  ok(r !== "none" || !live, `a live recognizer is always used when there is one (${s} ${e} ${l})`);
+}
 const words = dictationWords({ business: { en: "Moonleaf Tea", zh: "月叶茶" }, stores: [{ name: { en: "Flushing" }, address: "136-20 38th Ave, Flushing, NY 11354" }],
   apps: [{ name: { en: "H-1B visa petition (Form I-129)" }, agency: { en: "U.S. Citizenship and Immigration Services (USCIS)", zh: "美国公民及移民服务局" } }, { name: { en: "Seller's permit" }, agency: { en: "California Department of Tax and Fee Administration (CDTFA)" } }] });
 for (const w of ["Moonleaf Tea", "月叶茶", "Flushing", "I-129", "USCIS", "CDTFA", "Seller's permit"]) ok(words.includes(w), `the business's words include ${w}`);

@@ -2910,6 +2910,23 @@ took the reason on trust.
 - `scripts/phone-check.mjs`: a layer on `LAYER_OK` that pads in a row of its own names the row, and the row is checked
   for the inset.
 
+## 2026-12-05: dictation's default sent every clip to a server that couldn't hear
+
+**What happened.** Dictation became Wispr Flow's: in an account, Auto (the default) and Cantonese were recorded as a
+clip for the server to hear. The live check after the deploy asked the server what it hears with (the tts function's
+`voice_config`): `none`, because no Groq or Wispr key is switched on in production. So every Auto or Cantonese
+dictation in an account would have ended in "couldn't hear that". Found before anyone used it; fixed the same night.
+
+**Why.** The server path was tested with a stand-in model and the browser path in the preview, which has no server;
+nothing asked the live server whether it could hear before the clip was sent there by default. The reasoning stopped at
+the clip's format ("voice_config says none, so no WAV is sent") and never reached the route.
+
+**Rules.**
+- A path that needs a server key is taken only when the server says the key is on: dictation goes to the server only
+  when `voice_config` names an ear (src/speech.ts `dictationRoute`); otherwise the browser hears it, in the language
+  chosen (Cantonese is `zh-HK` to Apple's recognizer, `yue-Hant-HK` to Chrome's), and the server still edits it.
+- The live check after a deploy asks each switch a new feature depends on, not only whether the code shipped.
+
 
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 
