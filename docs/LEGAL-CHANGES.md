@@ -1,3 +1,15 @@
+# Legal changes: version 2026-12-06
+
+> Published on the founder's instruction (2026-12-06), without counsel review. Migration
+> `20261206090000_terms_version_2026_12_06.sql` makes `public.current_terms_version()` return `2026-12-06`, so everyone
+> who accepted 2026-10-29 is asked to accept again in the app, and the Terms' 30-day notice applies to existing customers.
+
+- Terms ("Security") and Privacy Policy ("Security"): the sentence "Placetta doesn't hold SOC 2 or any other security
+  certification today" is removed, in English and Chinese. The Privacy Policy's list now opens "What we do to protect your
+  information:". Nothing else changed in any document; the Filing Authorization and the AI page change only their date.
+- No certification is claimed instead. The Trust page still marks each control as it stands, including the SOC 2 Type I
+  audit in progress.
+
 # Legal changes: version 2026-10-27 (Autopilot)
 
 > **Counsel review required before publishing.** Migration `20261103090000_autopilot.sql` makes
