@@ -93,7 +93,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - Nine pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
   address, one or two a run, and take it off the list. Texas's stormwater permit page (tx-msgp, last seen 2026-12-01)
   is new to it.
-- `npm run test:accuracy` meets every target (2026-12-03) and runs in the nightly walk with `test:registry`. It is still not in CI: it reads nothing from the web, so it can join the app job.
+- `npm run test:accuracy` meets every target and runs in CI since 2026-12-06, after going red on main unseen a second time.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
 - Every country works; about 140 are not verified (docs/WORLD.md). Widening the walk now also means: take a country
@@ -143,6 +143,31 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and confirm the Form 205 and Form 503 screens still match the worker's steps.
 
 ## Log
+
+### 2026-12-06: the Raptor pass (founder: "copy and imitate spacex raptor engine ... 100x")
+
+SpaceX's Raptor 3 kept Raptor 1's cycle and lost its parts: lines bundled into one umbilical, valves merged into
+plates, sensors gone once the engine was dialed in, flanges welded. The same pass on a filing run, measured with the
+scripted model in `npm run test:agent` (a round is one model call, about 5.5 s in production, 2026-12-04):
+
+- **The weld** (`src/oneRound.ts` `weldedReply`, `src/serverRun.ts`): a run's last round was a model call that only
+  said what the tools had done. `prepare_application`, `fill_fields` and `request_filing_approval` take `then_say`; when
+  every call in a round puts its filing up for the owner's approval, with nothing in the result the person should
+  hear (a corrected line, a warning), the run ends on those words. Anything less and they are dropped and the model
+  writes the reply, as before. One filing: 4 rounds to 3.
+- **The umbilical** (`find_official_forms`): a plan's listing carries each form's `open_lines`, exactly what
+  `prepare_application` would return empty after the business's facts and its past filings of that form (at most 12 a
+  form), and `one_round`: prepare every form in one round with request_approval and then_say. A plan went from
+  listing, prepare, fill and the reply (4 rounds) to listing and one round (2 when every form goes up, 3 when one needs
+  more). Estimates still go through `fill_fields` with estimate: true, so the owner confirms them.
+- Kept, every one: the owner approves every card; nothing is filed, paid or sent without it; no ID number is typed; no
+  fee is paid; `FILER_AGENCIES` is unchanged. Those are the interlocks, not the tangle.
+- Not 100x: a filing run is about a third shorter in model rounds. The rest of its time is the first call's prompt and
+  the agencies' own clocks.
+- Found on the way: `npm run test:accuracy` failed on main (not in CI): the NYC tea shop case predates the liquor
+  license line a restaurant's plan now names with its condition (296059b76), and, after the rebase, the outdoor
+  dining line (68bc1e897). The case expects both now, each with the official words the plan quotes; every target
+  met, and the suite runs in CI from this push.
 
 - 2026-12-06, the fixing task, first run of the day (04:48 UTC): no watch or walk issue open, CI on main green
   (0192a46), all 9 schedules started on time; the sweep held (468 places, 11 kinds, 5,148 plans, baseline met) and
@@ -334,8 +359,8 @@ Open:
   filing up for approval in its own call, through `request_filing_approval`'s checks and the owner's controls (it wraps
   the gated tools; on the server the channel's rules are passed in). A plan of four filings went from five model
   rounds to four in `npm run test:agent` ("One round"). Where `find_official_forms` lists a form's lines (three forms
-  or fewer), prepare, fill and the request are one call. Still open: a whole plan lists line counts, not lines, so
-  prepare and fill stay two rounds there.
+  or fewer), prepare, fill and the request are one call. A whole plan, which listed line counts, gets the same since
+  2026-12-06 (the Raptor pass, in the log).
 
 - 2026-12-03, later (founder: "go on"): the ten foreign pages that had been reworded were read again and re-quoted
   (France's EORI page moved off the customs home page; Italy, Spain, the Netherlands, Saudi Arabia, Gothenburg,

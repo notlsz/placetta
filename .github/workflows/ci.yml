@@ -95,6 +95,9 @@ jobs:
       - run: npm run test:live-bugs
       - run: npm run test:documents
       - run: npm run test:lessons
+      # the plans against the gold cases (scripts/eval): reads nothing from the web; went red on main unseen twice while
+      # it ran only in the nightly walk (2026-12-03, 2026-12-06)
+      - run: npm run test:accuracy
       # every place the library can read, times ten kinds of business, through the one Find licenses resolver: the
       # country it names, no foreign rows, no step twice, honest counts, one currency, local said truly, the sector's
       # own licence; and every city against every country's name (scripts/jurisdiction-sweep.ts)

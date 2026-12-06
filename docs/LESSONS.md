@@ -3125,3 +3125,21 @@ pattern plus "not NaN" proves the shape, not the day.
 - A date someone typed is a real day only when it comes back the same after a round trip: parse it, format it as
   YYYY-MM-DD, compare. Anything else is no date, and a clock with no date stays off (fail closed).
 - A due date counted from a person's date (hire, issue, receipt) is tested at a month's end and at a day that doesn't exist.
+
+## 2026-12-06: a gold case older than the plan line it scores failed the accuracy suite, unseen outside CI
+
+**What happened.** A restaurant's plan began naming the liquor license as something it may also need, with its
+condition, on the founder's instruction (296059b76). The NYC tea shop's gold case had been written before that line
+existed, so `npm run test:accuracy` counted it as invented and failed. The suite runs only in the nightly walk, so main
+stayed red until the Raptor pass ran it by hand the same day. It had happened once before (2026-12-03), and it
+happened again within hours: 68bc1e897 made New York's outdoor dining permit a conditional line, and rebasing the
+Raptor pass onto it found the case red a second time.
+
+**Why.** A check that isn't in CI is a check someone has to remember. The plan's lines and the gold cases change in
+different commits, and only CI runs on every one.
+
+**Rules.**
+- `npm run test:accuracy` runs in CI (`.github/workflows/ci.yml`, beside `test:lessons`); it reads nothing from the
+  web, so it costs a minute and no network.
+- A new line in a plan that a gold case doesn't expect is a decision, not a failure to wave through: add it to the
+  case with the official words the plan quotes and a note saying why, or take it out of the plan.
