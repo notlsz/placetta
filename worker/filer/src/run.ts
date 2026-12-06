@@ -336,6 +336,8 @@ const WHOLE_PARTS = new Set(["date", "tel", "num", "id", "country", "yesno", "ch
 const onAny = (url: string, hosts: string[]) => hosts.some((h) => onPortal(url, h));
 /** same: the control already had that value (a no-op: not logged, not progress); it names the approved field. */
 type Exec = { ok: true; same?: string } | { ok: false; error: string } | { end: Result };
+/** The most boxes one fill_page step carries out: a page with more takes a second step. */
+const PAGE_ITEMS = 40;
 
 export class Worker {
   private c: Config;
@@ -1495,6 +1497,27 @@ export class Worker {
       let r: Exec;
       switch (call.name) {
         case "fill": r = await this.exec(ctx, { action: "fill", selector: x.selector }, String(x.value ?? "")); break;
+        case "fill_page": {
+          // a page's boxes in one model step: each item is carried out as its own fill or select, through every guard
+          // (exec), in order; the first that fails, or a page that changed under them, ends the batch, and each item
+          // goes in the steps the model reads next
+          const items = Array.isArray(call.input?.items) ? (call.input.items as Record<string, unknown>[]).slice(0, PAGE_ITEMS) : [];
+          r = items.length ? { ok: true } : { ok: false, error: "fill_page needs at least one item." };
+          const same: string[] = [];
+          for (const it of items) {
+            const sel = String(it?.selector ?? "");
+            if (urlKey(ctx.page.url()) !== urlKey(st.url)) { recent.push(`fill_page stopped: the page changed before ${sel}`); break; }
+            const one: Exec = "option" in (it ?? {}) && it.option !== undefined
+              ? await this.exec(ctx, { action: "select", selector: sel, option: String(it.option) })
+              : await this.exec(ctx, { action: "fill", selector: sel }, String(it?.value ?? ""));
+            if ("end" in one) { r = one; break; }
+            recent.push(`${"option" in (it ?? {}) && it.option !== undefined ? "select" : "fill"} ${sel}${one.ok ? (one.same ? " (already set)" : "") : ` (failed: ${one.error})`}`);
+            if (one.ok && one.same) same.push(one.same);
+            if (!one.ok) { r = one; break; }
+          }
+          if (!("end" in r) && r.ok && same.length) r = { ok: true, same: same.join("; ") };
+          break;
+        }
         case "fill_login": r = await this.exec(ctx, { action: "fill", selector: x.selector, login: x.which === "password" ? "password" : "username" }); break;
         case "fill_card": r = CARD_PARTS.includes(x.which as CardPart) ? await this.exec(ctx, { action: "fill", selector: x.selector, card: x.which as CardPart }) : { ok: false, error: "Unknown card line." }; break;
         case "select": r = await this.exec(ctx, { action: "select", selector: x.selector, option: String(x.option) }); break;
@@ -1538,7 +1561,7 @@ export class Worker {
       if (r.ok) doneHere.add(actionKey(call));
       // a value the approved-values guard refused: the next try on this page is the strong model's (the guard still applies)
       else if (tiered && guardRefused(r.error)) strongHere = { key: here, why: "guard" };
-      recent.push(`${call.name} ${x.selector ?? ""}${r.ok ? (r.same ? " (already set)" : "") : ` (failed: ${r.error})`}`);
+      if (call.name !== "fill_page") recent.push(`${call.name} ${x.selector ?? ""}${r.ok ? (r.same ? " (already set)" : "") : ` (failed: ${r.error})`}`);
     }
     return { kind: "handoff", reason: "limit", trace: ctx.trace, message: { en: "Placetta couldn't finish on the agency's site.", zh: "快哉未能在机构网站上完成。" } };
   }
