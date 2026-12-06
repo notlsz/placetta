@@ -340,7 +340,10 @@ group("the landing wears the Harvey layer: near-black ink, the proof in equal ce
   check("land14 is in the stylesheet; the commitments section and its titles are never hidden", css.includes("land14 (2026-12-04)") && !/#commitments(?: \.cm-g| \.cm-c h3| \.cm-c a)?\{[^}]*display:none/.test(l14) && !/#commitments \.cm-c:nth-child\([123]\)\{[^}]*display:none/.test(l14));
   for (const f of ["site/index.html", "site/zh.html"]) {
     const h = read(f), sec = h.slice(h.indexOf('id="security"'), h.indexOf("</section>", h.indexOf('id="security"')));
-    check(`${f}: the security section lists six controls, says plainly that Placetta holds no certification yet, and links the Trust Center`, (sec.match(/data-i18n="sec\.[1-6]"/g) || []).length === 6 && sec.includes('data-i18n="sec.n"') && sec.includes('href="/trust"'));
+    // The line saying Placetta holds no certification was removed on the founder's instruction (2026-12-06). What stays
+    // true: the certificates named are its providers', and nothing says Placetta itself holds one.
+    const secText = sec.replace(/<[^>]+>/g, " ");
+    check(`${f}: the security section lists six controls, names only its providers' certificates, claims none for Placetta, and links the Trust Center`, (sec.match(/data-i18n="sec\.[1-6]"/g) || []).length === 6 && sec.includes('data-i18n="sec.n"') && /(providers|服务商)/.test(secText) && !/(Placetta|快哉|We|我们)\s*(is|are|hold|holds|has|have|已|持有|取得)[^.。]{0,30}(SOC 2|ISO 27001|certified|认证)/.test(secText) && sec.includes('href="/trust"'));
     check(`${f}: the customers open with the figure the PROOF switchboard substantiates, behind its flag`, /<p class="pf-big" data-flag="stats31000" data-i18n="price\.proof">/.test(h));
   }
   check("the figure is hidden when its flag is off", /querySelectorAll\("#case \.pf-big\[data-flag\]"\)\.forEach\(e => \{ e\.hidden = !PROOF\[e\.dataset\.flag\]/.test(read("site/landing.js")));
@@ -404,6 +407,20 @@ group("people's photos can't be saved or opened", () => {
   check("customers: no person's photo is an <img>", !asImg(customers).length, asImg(customers).join(" | "));
   check("landing stops the menu and the drag on photos", /addEventListener\("contextmenu"/.test(landing) && /addEventListener\("dragstart"/.test(landing) && /-webkit-touch-callout:none/.test(read("site/landing.css")));
   check("customers stops the menu and the drag on photos", /\["contextmenu", "dragstart"\]/.test(customers) && /\.who \.av,\.bt \.ph,\.band \.pic\{pointer-events:none[^}]*-webkit-touch-callout:none/.test(customers));
+});
+
+// Where a wall logo came from (LESSONS, 2026-12-04 and 2026-12-06): every logo on the Customers brand wall has a row in
+// docs/BRAND-LOGOS.md, recorded from the brand's own site (or Commons, checked, and why), or listed as on the wall before
+// the record began. A logo added without its source fails here.
+group("every brand-wall logo has a recorded source", () => {
+  const html = read("site/customers.html"), ledger = read("docs/BRAND-LOGOS.md");
+  const br = JSON.parse(html.match(/var BR = (\[[\s\S]*?\]\]);/)[1]).filter(b => b[1]).map(b => b[1]);
+  const missing = br.filter(f => !ledger.includes("`" + f + "`"));
+  check(`all ${br.length} wall logos are in docs/BRAND-LOGOS.md`, br.length > 0 && !missing.length, missing.join(", "));
+  const recorded = ledger.slice(ledger.indexOf("## Recorded"), ledger.indexOf("## On the wall before"));
+  const rows = [...recorded.matchAll(/^\| `([^`]+)` \|[^|]+\|([^|]+)\| `([0-9a-f]{64})(?: \/ ([0-9a-f]{64}))?` \|/gm)];
+  check("each recorded row names a source and its SHA-256", rows.length >= 23 && rows.every(m => m[2].trim().length > 10), rows.length);
+  check("each recorded file is on disk", rows.every(m => existsSync("site" + m[1])), rows.filter(m => !existsSync("site" + m[1])).map(m => m[1]).join(", "));
 });
 
 for (const r of results) console.log("  " + r);

@@ -76,7 +76,9 @@ export function nationalityIn(text: string): { code?: string; rest: string } {
   for (const [re, code] of DEMONYMS) if (re.test(text)) return { code, rest: text.replace(re, " ") };
   // any country in Chinese: "我是尼日利亚公民", "持肯尼亚护照", "巴西籍员工"
   const zh = /(?:我(?:们)?是|身为|作为|持有?)?([\u4e00-\u9fff]{2,10}?)(?:公民|国籍|籍|护照(?:持有人)?)/.exec(text);
-  if (zh) { const code = countryOf(zh[1]); if (code) return { code, rest: text.replace(zh[0], " ") }; }
+  // "刚果民主共和国籍" is the DR Congo's 国 and its 籍: read the name with its 国 first, or the shortest match stops at
+  // "刚果民主共和" (the Republic of the Congo) and "中非共和" (nothing) (2026-12-06)
+  if (zh) for (const name of zh[0].endsWith("国籍") ? [`${zh[1]}国`, zh[1]] : [zh[1]]) { const code = countryOf(name); if (code) return { code, rest: text.replace(zh[0], " ") }; }
   const m = /\b(?:from|citizens? of|nationals? of|passport from)\s+([A-Za-z][A-Za-z .'-]{2,30}?)(?=\s+(?:to|who|and|for|in|at|working|work)\b|[,.?!]|$)/i.exec(text) ?? /来自([一-鿿]{2,6}?)(?:的|，|,|$)/.exec(text);
   if (m) { const code = countryOf(m[1]); if (code) return { code, rest: text.replace(m[0], " ") }; }
   return { rest: text };

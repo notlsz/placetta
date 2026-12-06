@@ -3087,3 +3087,26 @@ from a field that had asked for it (autoFocus) the moment the dialog opened.
   from a ref.
 - The phone check types into the language dialog a key at a time, as a phone's keyboard sends them (`typing`), and the
   edge finder's `focus-rerun` finds an effect that moves focus and runs again on a callback.
+
+## 2026-12-06: seventeen wall logos came from Wikimedia, two days after the lesson that said not to
+
+**What happened.** Adding Harrods, Bergdorf Goodman, ASML, SAP, Mercado Libre, Dole, Itaú, Ambev, Vodafone and eight
+banks to the Customers brand wall, every file came from the brand's Wikipedia infobox on Commons, checked by hash but
+never set beside the brand's own site. The 2026-12-04 lesson already said a wall logo comes from the brand's own
+current site. Checked against each site the same night: Mercado Libre's header has moved to a side-by-side lockup
+(Commons had the stacked one), Vodafone shows its speech mark alone (Commons had the 2017 lockup), Dole frames its
+mark in a leaf, and for most of the rest the brand's own file was there to take. They were live for under three hours
+before the brands' own files replaced them.
+
+**Why.** The rule lived only in LESSONS.md, which CLAUDE.md sends you to before chat, bot or canvas work; the Customers
+page is none of those, so it wasn't read. And nothing recorded or checked where a wall logo came from, so the miss was
+silent.
+
+**Rules.**
+- Every logo on the brand wall has a row in docs/BRAND-LOGOS.md: the brand's own URL it came from, the source's SHA-256,
+  and how it was used. Commons only where the brand's site refuses the browser or has no usable file (a 48 px raster, a
+  box lockup whose text would vanish at wall size), and the row says what it was checked against.
+  `npm run test:seo` fails a wall logo without a row.
+- A brand's file is embedded unchanged. Where white parts sit inside a shape, a knockout filter keeps them out of the
+  wall's one-ink filter. Where the file is white type for a dark header (Harvard), the knockout runs on the emblem only.
+- A site that refuses the browser (Harrods: 403 Access Denied) is not worked around; the row says so.
