@@ -1,5 +1,8 @@
 import { same } from "./bi";
+import { playbookById } from "./filingPlaybooks";
+import { formById, formsFor, placesOf, segmentOf } from "./forms/registry";
 import type { CheckItem, Workspace } from "./model";
+import { dealsInFood } from "./plan/preview";
 import { CLOCKS, personContact } from "./staffClock";
 
 /* ------------------------------------------------------------------ *
@@ -55,6 +58,40 @@ export function cleanName(s: string): string {
 const clockOfApp = (a: Workspace["apps"][number]): string | undefined =>
   CLOCKS.find(c => c.id === a.official)?.id ?? a.checklist.map(c => c.clock).find(id => CLOCKS.some(c => c.id === id));
 
+/** A liquor licence the workspace holds or is getting: the library form the liquor playbook files, or a row named so. */
+function liquorApp(a: Workspace["apps"][number]): boolean {
+  const pb = playbookById("liquor"), off = a.official ? formById(a.official) : undefined;
+  return !!pb && (off ? pb.match(off) : pb.match({ title: a.name } as never));
+}
+
+/** Whether this store serves alcohol, as the workspace already says: the store holds (or is getting) a liquor licence
+ *  (its own switch, or a liquor licence filed under it), or the business's one liquor licence is for this place. */
+export function servesAlcohol(w: Workspace, s: NonNullable<Workspace["stores"]>[number]): boolean {
+  if (s.liquor) return true;
+  const stores = w.stores ?? [], inAny = (id: string) => stores.some(x => (x.apps ?? []).includes(id)), here = placesOf(s.address);
+  return w.apps.some(a => liquorApp(a) && ((s.apps ?? []).includes(a.id)
+    || (!inAny(a.id) && (a.official ? here.includes(formById(a.official)?.where ?? "") : stores.length === 1))));
+}
+
+/** The staff-credential lists (a library form with its own clock, src/staffClock.ts) the business needs and doesn't have
+ *  yet: what the library gives one of its stores (formsFor: the place, a restaurant, food, staff, and alcohol only where
+ *  the workspace says the store serves it), with at least one of the crew whose job needs it, and not one the owner said
+ *  doesn't apply. Before this a list was filled only where the owner had added it (an RBS list never appeared by itself
+ *  for a restaurant with a liquor licence). Its rows then come from withRoster, as for any list. */
+export function listsToStart(w: Workspace, people: RosterPerson[]): string[] {
+  const what = [w.business.en, w.goal?.en ?? "", ...w.facts.filter(x => /what you sell|business type|cuisine/i.test(x.label.en)).map(x => x.value.en)].join(" ");
+  const segment = segmentOf(what), food = dealsInFood(what, segment);
+  const has = new Set(w.apps.filter(a => !a.preview).map(clockOfApp).filter(Boolean)), declined = new Set((w.declined ?? []).map(d => d.official).filter(Boolean));
+  const out: string[] = [];
+  for (const s of w.stores ?? []) {
+    for (const f of formsFor({ segment, where: s.address, needs: { food, employees: true, alcohol: servesAlcohol(w, s) } })) {
+      if (!CLOCKS.some(c => c.id === f.id) || has.has(f.id) || declined.has(f.id) || out.includes(f.id)) continue;
+      if (people.some(p => cleanName(p.name) && needsCredential(f.id, p.jobs))) out.push(f.id);
+    }
+  }
+  return out;
+}
+
 export type RosterChange = { app: string; added: string[]; reached: string[] };
 
 /** The workspace with one row per person who needs each staff credential, and the email the point of sale has for
@@ -67,7 +104,8 @@ export function withRoster(w: Workspace, people: RosterPerson[], from: string): 
   const changes: RosterChange[] = [];
   const apps = w.apps.map(a => {
     const clock = clockOfApp(a);
-    if (!clock || a.status === "approved" || a.preview || a.yours) return a;
+    // a food handler list Odelia started is the staff's own certificate (yours: "certificate"), and still their list
+    if (!clock || a.status === "approved" || a.preview || (a.yours && a.yours !== "certificate")) return a;
     const due = crew.filter(p => needsCredential(clock, p.jobs));
     if (!due.length) return a;
     const added: string[] = [], reached: string[] = [], taken = new Set<string>();

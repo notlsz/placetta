@@ -3266,3 +3266,20 @@ they don't load the prompt; the full filer suite failed in every file that does,
   the tests beside the change; compare the failure list with main's (here the browser tests fail without Chromium).
 - A label quoted inside a prompt string is escaped (\"Unit #\"), as the name rule's quotes already were.
 
+## 2026-12-06: a food handler list Odelia made herself was never filled from the point of sale, nor followed
+
+**What happened.** The staff clock (src/staffClock.ts) and the crew from the point of sale (src/staffRoster.ts) were
+built and tested on the demo's food handler list, a list with no `yours` mark. But a food handler list that
+prepare_application makes is marked `yours: "certificate"` (src/forms/registry.ts `selfStep`: staff earn it, nobody
+files it), and both `withRoster` and the morning's `open` skipped every `yours` app. So on a real workspace the crew never
+landed on that list and nobody was reminded: the feature worked only on the sample. Found while building the autonomy
+builder's RBS item, when a test started the list the way Odelia does and it came back empty.
+
+**Why.** The tests built their fixture by hand instead of by the path a real list takes. A filter written for "not a
+filing" (`yours`) was read as "not a list of people", and they aren't the same thing.
+
+**Rules.**
+- A feature that acts on a record is tested on a record made by the code that makes it in production (here: the tool
+  that starts the list), not only on a hand-built one.
+- `yours` means "not filed by Placetta", never "nothing to follow": a staff certificate list keeps its people and their
+  clocks (src/initiative.ts `staffList`); only its rows with no clock are left alone.
