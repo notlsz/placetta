@@ -993,6 +993,21 @@ test("an option that says the answer: the one on the approved topic that says it
   assert.ok(partsCover(["choice"]));
 });
 
+test("a band's word for more or less that ends on a letter outside ASCII: über, até, jusqu'à", () => {
+  // \b never stands beside "ü" or "é", so until 2026-12-06 these bands read as no band and the one that fits was refused
+  const de = "https://www.example.de/antrag.pdf", br = "https://www.gov.br/formulario", fr = "https://www.example.fr/formulaire";
+  const of = (label: string, options: string[]) => box(label, { type: "radio", options });
+  const anzahl = of("Anzahl der Beschäftigten", ["bis 10 Beschäftigte", "11 bis 50 Beschäftigte", "über 50 Beschäftigte"]);
+  assert.ok(okW("11 bis 50 Beschäftigte", anzahl, de));
+  assert.equal(okW("über 50 Beschäftigte", anzahl, de), false);
+  const numero = of("Número de funcionários", ["até 10 funcionários", "11 a 50 funcionários", "mais de 50 funcionários"]);
+  assert.ok(okW("11 a 50 funcionários", numero, br));
+  assert.equal(okW("até 10 funcionários", numero, br), false);
+  const effectif = of("Nombre de salariés", ["jusqu'à 10 salariés", "11 à 50 salariés", "plus de 50 salariés"]);
+  assert.ok(okW("11 à 50 salariés", effectif, fr));
+  assert.equal(okW("jusqu'à 10 salariés", effectif, fr), false);
+});
+
 test("a band of a count written in words, or its number twice in two languages", () => {
   const fr = "https://welcome.businessfrance.fr/form", hk = "https://www.cfs.gov.hk/FEHB245.pdf";
   const workforce = box("Global workforce *", { type: "radio", options: ["Fewer than 50 employees", "50 to 249 employees", "250 to 999 employees", "1,000 employees and more"] });

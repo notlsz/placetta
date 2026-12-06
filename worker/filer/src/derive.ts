@@ -1402,8 +1402,10 @@ function sameKindOfAmount(a: Amount, box: string, label: string): boolean {
 // amount is inside, never one it sits on the edge of (whether "up to $12,000" includes $12,000 is not said)
 const MULT: Record<string, number> = { k: 1e3, thousand: 1e3, thousands: 1e3, tausend: 1e3, m: 1e6, mn: 1e6, mio: 1e6, million: 1e6, millions: 1e6, millionen: 1e6, millones: 1e6, milioni: 1e6, bn: 1e9, billion: 1e9, billions: 1e9, mrd: 1e9, milliarden: 1e9, 万: 1e4, 萬: 1e4, 億: 1e8, 亿: 1e8, 千: 1e3, 만: 1e4, 억: 1e8, 천: 1e3 };
 const BRACKET_NUM = /(\d(?:[\d.,'’ \u00a0\u202f]*\d)?)\s?(thousands?|tausend|millions?|millionen|millones|milioni|billions?|milliarden|mio|mrd|mn|bn|k|m|万|萬|億|亿|千|만|억|천)?\.?(?![\p{L}\p{N}²])/giu;
-const MORE_THAN = /\b(and (above|over|up|more)|or (more|above|over)|und (mehr|dar[üu]ber)|oder mehr|et plus|ou plus|[yo] m[áa]s|e oltre|en meer|of meer|e mais|ou mais|over|more than|above|greater than|exceeding|at least|from|ab|über|mehr als|plus de|au-del[àa] de|m[áa]s de|superior a|a partir de|oltre|pi[ùu] di|superiore a|meer dan|vanaf|mais de|acima de)\b|\+\s*$|以上|超|이상|초과/iu;
-const LESS_THAN = /\b(less than|fewer than|under|below|up to|not more than|not exceeding|or less|and (under|below)|bis|unter|weniger als|moins de|jusqu'[àa]|menos de|hasta|inferior a|meno di|fino a|minder dan|tot|at[ée]|abaixo de)\b|以下|未満|未滿|未满|少於|少于|不足|미만|이하/iu;
+// a word for "more" or "less" ends where a letter of any script does, not where \b does: "über 50" and "até 10" end
+// on a letter outside ASCII, which \b never stands beside (2026-12-06, the bug hunt)
+const MORE_THAN = new RegExp(`${W("and (above|over|up|more)|or (more|above|over)|und (mehr|dar[üu]ber)|oder mehr|et plus|ou plus|[yo] m[áa]s|e oltre|en meer|of meer|e mais|ou mais|over|more than|above|greater than|exceeding|at least|from|ab|über|mehr als|plus de|au-del[àa] de|m[áa]s de|superior a|a partir de|oltre|pi[ùu] di|superiore a|meer dan|vanaf|mais de|acima de").source}|\\+\\s*$|以上|超|이상|초과`, "iu");
+const LESS_THAN = new RegExp(`${W("less than|fewer than|under|below|up to|not more than|not exceeding|or less|and (under|below)|bis|unter|weniger als|moins de|jusqu'[àa]|menos de|hasta|inferior a|meno di|fino a|minder dan|tot|at[ée]|abaixo de").source}|以下|未満|未滿|未满|少於|少于|不足|미만|이하`, "iu");
 /** The bounds an option sets, undefined where it names no number, null where it can't be read as a bracket. */
 function bracketOf(option: string): [number, number] | null | undefined {
   const nums: number[] = [];

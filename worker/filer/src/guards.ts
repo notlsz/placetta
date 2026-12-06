@@ -86,7 +86,7 @@ export function approvedEin(p?: Payload | null): string | null {
  *  ITIN or passport is still the person's. */
 /** A passport's other lines (its dates, issuing country, type, the scan) aren't its number: only the number is the
  *  applicant's own line. An SSN, ITIN or taxpayer number line always is. */
-const PASSPORT_NOT_NUMBER = /\b(date|dates|expir\w*|issu\w*|d[ée]livr\w*|valid\w*|country|pays|pa[ií]s|type|place|lieu|lugar|authority|autorit[ée]|photo|scan|cop(y|ie)|upload|nationalit\w*|validade|emiss\w*|emitid\w*|expedi\w*|venc\w*|tipo|local|c[óo]pia|foto|nacionalidade|autoridade)\b|datum|g[üu]ltig|ausstell|ausgestellt|ablauf|beh[öo]rde|staatsangeh|kopie|дата|срок|выда|действ|истеч|страна|мест|фото|скан|копи|гражданств|орган|有效期|签发|簽發|日期/i;
+const PASSPORT_NOT_NUMBER = /\b(date|dates|expir\w*|issu\w*|d[ée]livr\w*|valid\w*|country|pays|pa[ií]s|type|place|lieu|lugar|authority|photo|scan|cop(y|ie)|upload|nationalit\w*|validade|emiss\w*|emitid\w*|expedi\w*|venc\w*|tipo|local|c[óo]pia|foto|nacionalidade|autoridade)\b|autorit[ée]|datum|g[üu]ltig|ausstell|ausgestellt|ablauf|beh[öo]rde|staatsangeh|kopie|дата|срок|выда|действ|истеч|страна|мест|фото|скан|копи|гражданств|орган|有效期|签发|簽發|日期/i;
 const ALWAYS_SECRET = /\b(ssn|social security|itin|taxpayer identification)\b/i;
 export const numberLine = (c: Control) => {
   const d = describeControl(c);

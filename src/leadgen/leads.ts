@@ -75,7 +75,7 @@ export function httpsUrl(v: unknown): string {
   try { const u = new URL(s); if (u.protocol !== "https:") return ""; u.hash = ""; for (const k of [...u.searchParams.keys()]) if (/^(utm_|fbclid|gclid|mc_)/i.test(k)) u.searchParams.delete(k); return u.toString(); } catch { return ""; }
 }
 const host = (u?: string) => { try { return new URL(u ?? "").hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; } };
-const keyName = (s: string) => s.toLowerCase().replace(/\b(inc|llc|ltd|corp|co|company|the|group|有限公司|公司)\b\.?/g, "").replace(/[^a-z0-9一-鿿]+/g, "");
+const keyName = (s: string) => s.toLowerCase().replace(/\b(inc|llc|ltd|corp|co|company|the|group)\b\.?|有限公司|公司/g, "").replace(/[^a-z0-9一-鿿]+/g, "");
 
 /** A private household, not a business: never saved. The business that serves them is the lead. Narrow on purpose:
  *  "Chen Family Dental" and "Resident Property Management" are businesses. */

@@ -3601,6 +3601,7 @@ CJK scripts only, and nothing asked which calendar a box writes.
   form's Arabic box that doesn't say ميلادي, and a Persian-script box on a site that isn't Iran's. An Iranian box takes the
   Solar Hijri date, by number, for the years whose new year was checked against the equinox (1395 to 1409).
 - A part word joined to a date word by a slash ("Day/Date") asks for both, never the part alone.
+
 ## 2026-12-06: real agency pages read a "No" to alcohol as a non-profit's answer, a travel choice as a country, and a Secretary of State as a state
 
 **What happened.** The live form bench (`worker/filer/src/formbench.ts`) read 26 real agency pages in 22 countries
@@ -3676,3 +3677,30 @@ against the box it was going in, but let an approved value go in as it stood wit
 - A headquarters, a head office or a principal place of business is a company's.
 - Measure the guard by what it lets in, not only by what the rules read: count the held-out boxes where an approved
   value from another box would pass.
+
+## 2026-12-06: a \b beside 身份证号, über or até never matched
+
+**What happened.** The bug hunt took the lesson "\w stopped at 'ä'" and looked for the same ASCII-only edge wherever a
+pattern reads words. In JavaScript `\b` is the edge of `[A-Za-z0-9_]`, with or without the `u` flag, so a `\b` beside
+中, ü or é holds only where the other side is an ASCII letter. Eleven patterns had a word that could never match:
+
+- `src/live.ts`: the guard that keeps ID numbers out of the questions Odelia puts to a signer had 身份证号 and 护照号
+  inside `\b(...)\b`, so "身份证号码" and "护照号" were asked for and kept. It now also catches 身份證號, 護照號 and 证件号码.
+- `worker/filer/src/derive.ts`: a band's "über 50", "até 10" and "jusqu'à 10" read as no band, so the one band a count
+  is inside was refused on German, Portuguese and French forms.
+- `worker/filer/src/guards.ts`: "Autorité émettrice du passeport" read as the passport's number line.
+- `src/plan.ts`: a "门店名称,地址" header row was read as a store; `src/plan/line.ts`: "帮我…", "怎么…" didn't read as asking,
+  and "café" as no place of business; `src/replicate.ts`: an entity "中国…公司" or "境外…" wasn't read as formed abroad;
+  `src/leadgen/leads.ts`: "有限公司" and "公司" were never taken off a lead's name, so "Foo Ltd" and "Foo有限公司" stayed two;
+  `src/corrections.ts` and `src/forms/world.ts` had one dead word each, with no effect on the result.
+
+**Why.** Each pattern was written in English first, and the other languages' words were added inside the same `\b`
+group. A test with the English word passes; nothing tried the added words alone.
+
+**Rules.**
+- Words in Chinese, Japanese or Korean stand outside a `\b` group: they have no spaces for a boundary to find.
+- A word in any other script that may end or start with a letter outside ASCII is bounded with
+  `(?<![\p{L}\p{N}])` and `(?![\p{L}\p{N}])` under the `u` flag (`W` in `worker/filer/src/derive.ts`), never `\b`.
+- `npm run test:edges` (`dead-boundary`) reads every regular expression literal in `src`, `worker/filer/src` and
+  `supabase/functions` and fails on any alternative that starts or ends with a letter outside ASCII next to a `\b`.
+  Patterns built with `new RegExp` from strings aren't read by it: bound those with `W` or its like.
