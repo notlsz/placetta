@@ -2994,6 +2994,100 @@ line kept the kind and dropped everything else; Palo Alto wasn't in the library.
 - A city the founder names gets its own steps from its own pages, proof re-read the same day; a city whose name holds
   another's (East Palo Alto) is listed too, so the longer name wins (src/forms/world.ts).
 
+## 2026-12-06: Gmail and the calendars said "Opens soon" while a way that works today was there
+
+**What happened.** The founder asked for every connection to work. Gmail, Google Calendar and Outlook Calendar wait on
+Google's and Microsoft's approval of Placetta's own sign-in, so their rows said "Opens soon". Yet Gmail takes an app
+password over IMAP and SMTP (Google's own page for mail clients without its sign-in), and Placetta already serves each
+workspace's calendar as a private link both calendars subscribe to. The link sat at the bottom of the page, under no
+calendar's name.
+
+**Why.** A row offered only its own way in; the ways that already worked lived under other names (the mailbox, the
+calendar link).
+
+**Rules.**
+- An app whose own sign-in is closed offers, on its own row, the way that works today, with the trade-off in words:
+  Gmail "with an app password for now" (a mailbox preset with Google's hosts, src/mailboxPresets.ts), each calendar
+  "by a private link for now" (Subscribe copies it and says where to paste it in that calendar).
+- `node --test scripts/fit-pages.test.mjs` holds both.
+
+## 2026-12-06: the app said a link was copied when the phone refused the copy
+
+**What happened.** The calendar link, a status link and an approved message said "copied" whether or not anything was
+copied. Safari refuses a clipboard write that starts after a network wait, so on an iPhone each said "Link copied" over
+an empty clipboard: the calendar's link and the status link are fetched first.
+
+**Why.** The write's failure was swallowed (`.catch(() => undefined)`, or a try around the write alone) and the words
+came after it either way.
+
+**Rules.**
+- Say "copied" only when the write answered. `copyText` (src/clipboard.ts) starts the write inside the click, with the
+  text to follow (a ClipboardItem holding a promise), and answers whether it copied; when it didn't, say where the text
+  is on screen.
+- The edge finder's `copied-unchecked` finds a swallowed write followed by words that say it copied, in all of src/.
+
+## 2026-12-06: abroad, "you may also need" left out every line, even the place's own filing
+
+**What happened.** A Hong Kong restaurant that serves alcohol and a Paris restaurant with tables outside heard nothing
+under "you may also need", though the library holds the Liquor Licensing Board's licence (`hk-llb-liquor`) and Paris's
+terrace permit (`fr-par-terrasse`).
+
+**Why.** `alsoFor` (src/plan/also.ts) skipped every item with filings abroad: its filings were read only as the
+place's US forms, and California's "CA" is also Canada's code, so the whole class was turned off instead.
+
+**Rules.**
+- Abroad, a conditional line shows when one of its filings is the place's own, in the place's own currency
+  (`foreignRefAt`); a US form never answers for another country, and a US plan never takes another country's form.
+- Tables outside are a condition like alcohol (`life-outdoor`): New York's Dining Out, Chicago's sidewalk café permit and
+  the European, British, Irish and Mexico City permits the library holds; a plan whose line says patio or terrace
+  already holds it and doesn't list it twice.
+
+## 2026-12-06: the talk-language picker was a dropdown of its own, and no check opened it
+
+**What happened.** "Simpler, with a flag beside each language" became a pill and a menu of their own: a round pill, rows
+on two lines, a shadow and a check unlike every other dropdown in Placetta. The alignment check holds every dropdown to
+the shared field and menu, but it never saw this one: no state opened the listening screen, which needs a microphone.
+
+**Why.** A new control was drawn alone instead of from the shared one (src/Picker.tsx and `Menu` in src/ui.tsx: one
+picker everywhere, the founder, Dec 3), and the fit check had no way into the screen it sits on.
+
+**Rules.**
+- A dropdown is the shared field and menu (`Menu` as a listbox, or `Picker`): a flag or icon goes in the item's icon,
+  a second name on the same line, quieter.
+- The fit check opens the listening screen with a stand-in microphone (`voice-lang`); every new layer gets its state.
+
+## 2026-12-06: the fit check measured the signed-in workspace before it had opened
+
+**What happened.** Signed in, `settings-ways` and `settings-lark-bot` said "nothing to open, skipped" at every width, so
+the Connections ways were never measured signed in. The page was still "Opening your workspace…" when the state looked
+for its rows.
+
+**Why.** `open()` waited for the network to go quiet and 700ms more; the preview's stand-in backend opens the workspace
+after that, and a skip printed one line among dozens.
+
+**Rules.**
+- `open()` waits for "Opening your workspace" to go before a state looks for anything.
+- The fit check ends by naming every state it skipped at every width: that state was never measured.
+
+## 2026-12-06: a dialog took focus back on every key typed into it
+
+**What happened.** The new password dialog took one letter: after the first key, focus jumped to the dialog itself and
+the rest went nowhere. The language search in Settings took none, and every side sheet whose form value its parent held
+(the mailbox, a webhook, a bot's keys) lost the field after one key. Pasting worked, which is why it went unseen: the
+tests and the screenshots never typed into a dialog.
+
+**Why.** `Modal` and `Sheet` (src/ui.tsx), the licence report and Finances' steps set up focus in an effect with
+`onClose` among its dependencies. A parent that passes a new function on each render, which is every key typed into a
+value it holds, ran that effect again: it gave focus back to the opener and then to the dialog, and it also took focus
+from a field that had asked for it (autoFocus) the moment the dialog opened.
+
+**Rules.**
+- A window's focus and keys are set up once, when it opens (`useLayer`, src/useLayer.ts): a field inside that asked
+  for focus keeps it, the window takes it otherwise, and the opener gets it back on close. The latest `onClose` is read
+  from a ref.
+- The phone check types into the language dialog a key at a time, as a phone's keyboard sends them (`typing`), and the
+  edge finder's `focus-rerun` finds an effect that moves focus and runs again on a callback.
+
 ## 2026-12-06: seventeen wall logos came from Wikimedia, two days after the lesson that said not to
 
 **What happened.** Adding Harrods, Bergdorf Goodman, ASML, SAP, Mercado Libre, Dole, Itaú, Ambev, Vodafone and eight

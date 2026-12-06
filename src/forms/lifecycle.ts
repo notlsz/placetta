@@ -35,6 +35,7 @@ export type Have = {
   newEntity?: boolean; foreignEntity?: boolean;
   foreignOwned?: boolean; corp?: boolean;   // a US company 25% or more owned from outside the US (Form 5472); a corporation, not an LLC
   alcohol?: boolean;         // the plan already holds its liquor licence (its line says beer, wine, a bar...)
+  terrace?: boolean;         // the plan already holds its outdoor seating permit (its line says patio, terrace...)
   franchise?: boolean;       // a franchised location (a franchisee's own store, or a franchisor's)
 };
 export type LifeItem = {
@@ -227,7 +228,7 @@ export const LIFECYCLE: LifeItem[] = [
      Dec 6: "all permits needed"): the liquor licence and what comes with it, for a plan whose line didn't say alcohol */
   {
     id: "life-alcohol", stage: "open", kind: "filing", level: "state", needs: ["food"], unless: ["alcohol"], segments: ["restaurant"],
-    refs: ["ca-abc", "ny-sla-rw", "tx-tabc", "nj-abc", "va-abc", "ga-alcohol", "ma-alcohol", "ut-alcohol"], refsLike: /^[a-z]{2}-(abc|tabc|sla|alcohol|liquor)(-|$)/,
+    refs: ["ca-abc", "ny-sla-rw", "tx-tabc", "nj-abc", "va-abc", "ga-alcohol", "ma-alcohol", "ut-alcohol", "hk-llb-liquor"], refsLike: /^[a-z]{2}-(abc|tabc|sla|alcohol|liquor)(-|$)/,
     title: L("Liquor license", "酒类执照"), when: L("if you serve beer, wine or spirits", "如果您供应啤酒、葡萄酒或烈酒"),
     why: L("Alcohol is licensed on its own, apart from the food permits, before the first drink is sold.", "酒类须单独领取执照，与食品许可分开，须在售出第一杯酒之前取得。"),
     agency: L("The state's alcohol control agency", "州酒类管理机构"),
@@ -243,6 +244,15 @@ export const LIFECYCLE: LifeItem[] = [
     title: L("Alcohol server training (RBS certification)", "酒类服务培训（RBS 认证）"), when: L("if your staff serve alcohol", "如果您的员工提供酒类服务"),
     why: L("Each server and their manager is certified within 60 days of starting: training and ABC's exam.", "每位服务员及其经理在入职 60 天内完成认证：培训并通过 ABC 考试。"),
     agency: L("California Department of Alcoholic Beverage Control", "加州酒类饮料管理局"),
+  },
+  {
+    id: "life-outdoor", stage: "open", kind: "filing", level: "city", unless: ["terrace"], segments: ["restaurant"],
+    // every city's own permit for tables outside that the library holds (the first one filed at the place)
+    refs: ["nyc-outdoor-dining", "chi-sidewalk-cafe", "fr-par-terrasse", "fr-terrasse", "be-bru-terrasse", "de-ber-terrasse", "nl-terras", "es-mad-terraza", "it-mil-dehors",
+      "at-vie-gastgarten", "ch-zrh-boulevard", "dk-cph-udeservering", "dk-aar-udeservering", "se-sto-uteservering", "gb-pavement", "ie-outdoor", "mx-cdmx-enseres"],
+    title: L("Outdoor dining permit", "户外用餐许可"), when: L("if you seat customers outside", "如果您在户外设座"),
+    why: L("Tables on the sidewalk or the street need the city's own permit, apart from the restaurant's.", "在人行道或街道上摆放桌椅，需另取市政府的许可，与餐厅本身的许可分开。"),
+    agency: L("The city", "市政府"),
   },
   /* a franchised location: what the franchise rules give the owner before signing (the franchisor files; the owner checks) */
   {

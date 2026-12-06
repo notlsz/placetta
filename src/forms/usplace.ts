@@ -171,13 +171,38 @@ const ZH_CITY: Record<string, string> = {
   罗克维尔: "Rockville, MD", 洛克维尔: "Rockville, MD", 费尔法克斯: "Fairfax, VA", 安嫩代尔: "Annandale, VA",
 };
 const ZH_STATE: Record<string, string> = { 加州: "CA", 加利福尼亚: "CA", 德州: "TX", 德克萨斯: "TX", 纽约州: "NY", 新泽西: "NJ", 华盛顿州: "WA", 内华达: "NV", 马萨诸塞: "MA", 麻省: "MA", 佐治亚: "GA", 乔治亚: "GA", 伊利诺伊: "IL", 宾夕法尼亚: "PA", 宾州: "PA", 佛罗里达: "FL", 佛州: "FL", 马里兰: "MD", 弗吉尼亚: "VA", 夏威夷: "HI", 犹他: "UT", 亚利桑那: "AZ" };
+/** Every state's name, and DC's, as its postal code. */
+export const US_STATE_NAMES: Record<string, string> = {
+  alabama: "AL", alaska: "AK", arizona: "AZ", arkansas: "AR", california: "CA", colorado: "CO", connecticut: "CT", delaware: "DE",
+  "district of columbia": "DC", florida: "FL", georgia: "GA", hawaii: "HI", idaho: "ID", illinois: "IL", indiana: "IN", iowa: "IA",
+  kansas: "KS", kentucky: "KY", louisiana: "LA", maine: "ME", maryland: "MD", massachusetts: "MA", michigan: "MI", minnesota: "MN",
+  mississippi: "MS", missouri: "MO", montana: "MT", nebraska: "NE", nevada: "NV", "new hampshire": "NH", "new jersey": "NJ",
+  "new mexico": "NM", "new york": "NY", "north carolina": "NC", "north dakota": "ND", ohio: "OH", oklahoma: "OK", oregon: "OR",
+  pennsylvania: "PA", "rhode island": "RI", "south carolina": "SC", "south dakota": "SD", tennessee: "TN", texas: "TX", utah: "UT",
+  vermont: "VT", virginia: "VA", washington: "WA", "west virginia": "WV", wisconsin: "WI", wyoming: "WY",
+};
+export const US_STATE_CODES = new Set(Object.values(US_STATE_NAMES));
+/** A state's name as the last part of an address, before any ZIP: "…, Springfield, Nebraska", "Jamaica, New York 11432". */
+export const STATE_NAME_END = new RegExp(`,\\s*(${Object.keys(US_STATE_NAMES).sort((a, b) => b.length - a.length).join("|")})\\.?\\s*(\\d{5}(-\\d{4})?)?\\s*$`, "i");
 const STATE_RX = /,\s*([A-Za-z]{2})\.?(\s+\d{5}(-\d{4})?)?\s*$/;
+/** A last part that writes its state and ZIP without a comma: "richardson TX 75083". Capitals and a ZIP only, so "Is that
+ *  OK" isn't Oklahoma; and only the state is taken, since free text ("opening a bakery in Houston TX 77002") ends the same way. */
+const STATE_NO_COMMA = /^(.*[A-Za-z].*?)\s+([A-Z]{2})\.?\s+\d{5}(-\d{4})?\s*$/;
+/** A part that is only a state's code or a ZIP code ("TX 75083", "94110"): not a city. */
+const stateOrZip = (s: string) => { const m = /^([A-Za-z]{2})\.?(\s+\d{5}(-\d{4})?)?$/.exec(s); return m ? US_STATE_CODES.has(m[1].toUpperCase()) : /^\d{5}(-\d{4})?$/.test(s); };
 const STREET = /^\s*(\d[\dA-Za-z-]*\s|one |po box|p\.o\.)|\b(st|street|ave|avenue|blvd|boulevard|rd|road|dr|drive|pkwy|parkway|hwy|highway|ln|lane|way|ct|court|pl|place|tpke|turnpike|pike|sq|square|center|centre|plaza|suite|ste|unit|#)\b\.?\s*\d*\s*$/i;
+
+const STREET_END = /\b(st|street|ave|avenue|blvd|boulevard|rd|road|dr|drive|pkwy|parkway|hwy|highway|ln|lane|way|ct|court|pl|place|tpke|turnpike|pike|sq|square|plaza)\b\.?(\s+[NSEW]{1,2}\b\.?)?\s*$/i;
 
 /** The address without its street line: "2140 Dallas Pkwy, Plano, TX 75093" → "Plano, TX 75093". A one-part place stays. */
 export function usLocality(where: string): string {
   const parts = where.split(",").map(s => s.trim()).filter(Boolean);
   while (parts.length > 2 && STREET.test(parts[0])) parts.shift();
+  // two parts too, unless what's left is only the state or the ZIP ("2140 Dallas Pkwy, Plano" is Plano; until 2026-12-06
+  // it read as Dallas, and "2125 Valencia St, SF" as Spain)
+  // A street there ends in its suffix ("Dallas Pkwy", "Belt Line Rd"), so a sentence that starts with a number ("10 years
+  // in Seattle, opening a cafe") keeps its place
+  if (parts.length === 2 && STREET_END.test(parts[0]) && !STREET.test(parts[1]) && !stateOrZip(parts[1])) parts.shift();
   return parts.join(", ");
 }
 
@@ -198,12 +223,16 @@ export function usPlace(where: string): UsPlace {
   const locality = usLocality(t);
   const parts = locality.split(",").map(s => s.trim()).filter(Boolean);
   let state: string | undefined, city: string | undefined;
-  const m = STATE_RX.exec(locality);
-  if (m) { state = m[1].toUpperCase(); city = parts.length >= 2 ? parts[parts.length - 2] : undefined; }
-  else {
+  // a state's postal code: after a comma ("Plano, TX"), or after the city without one ("Richardson TX 75083"). Only a real
+  // state's code counts: "SF" isn't one
+  const m = STATE_RX.exec(locality), bare = m ? null : STATE_NO_COMMA.exec(parts[parts.length - 1] ?? "");
+  if (m && US_STATE_CODES.has(m[1].toUpperCase())) { state = m[1].toUpperCase(); city = parts.length >= 2 ? parts[parts.length - 2] : undefined; }
+  else if (bare && US_STATE_CODES.has(bare[2])) state = bare[2];
+  else if (!m) {
     for (const [zh, code] of Object.entries(ZH_STATE)) if (t.includes(zh)) state = code;
-    const named = /,\s*(california|texas|new jersey|washington|nevada|massachusetts|georgia|maryland|virginia|new york|illinois|pennsylvania|florida|hawaii|utah|arizona)\s*(\d{5})?\s*$/i.exec(locality);
-    if (named) { state = { california: "CA", texas: "TX", "new jersey": "NJ", washington: "WA", nevada: "NV", massachusetts: "MA", georgia: "GA", maryland: "MD", virginia: "VA", "new york": "NY", illinois: "IL", pennsylvania: "PA", florida: "FL", hawaii: "HI", utah: "UT", arizona: "AZ" }[named[1].toLowerCase()]; city = parts.length >= 2 ? parts[parts.length - 2] : undefined; }
+    // any state written out ("Springfield, Nebraska", "Baton Rouge, Louisiana"); until 2026-12-06 only 16 states were read
+    const named = STATE_NAME_END.exec(locality);
+    if (named) { state = US_STATE_NAMES[named[1].toLowerCase()]; city = parts.length >= 2 ? parts[parts.length - 2] : undefined; }
   }
   const zip = /\b(\d{5})(-\d{4})?\s*$/.exec(locality)?.[1];
   if (city) city = city.replace(/\d{5}(-\d{4})?/g, "").trim();
