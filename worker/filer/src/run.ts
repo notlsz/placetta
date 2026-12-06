@@ -741,7 +741,7 @@ export class Worker {
         ctx.f = await this.c.store.step(ctx.f, log("Refused to type an email other than the business's inbox into the new account", "拒绝在新账户中填写企业收件箱以外的邮箱", "refused"));
         return { ok: false, error: "Refused: the account's email and user name are typed with fill_login username." };
       }
-      const from = ctx.account ? profileValue(value, p) : fieldFor(value, p, control, st.controls);
+      const from = ctx.account ? profileValue(value, p) : fieldFor(value, p, control, st.controls, st.url);
       // already set to this value: nothing typed, nothing logged, and the model is told so (drive)
       if (from && control && control.value === value) return { ok: true, same: from.label };
       if (!from) {
@@ -776,7 +776,7 @@ export class Worker {
       const opt = valueOverride ?? a.option ?? "";
       // a fixed choice from the portal's own list that a taught playbook names (the team reviews it with the steps)
       const fixed = !valueOverride && !!a.option && !!ctx.taught && !a.fact;
-      const from: From | null = optionFor(opt, p, control, st.controls) ?? (fixed ? { label: "the agency's fixed choice" } : null) ?? (a.optOut && !valueOverride && /^no\.?$/i.test(opt.trim()) ? { label: "an optional-information question" } : null);
+      const from: From | null = optionFor(opt, p, control, st.controls, st.url) ?? (fixed ? { label: "the agency's fixed choice" } : null) ?? (a.optOut && !valueOverride && /^no\.?$/i.test(opt.trim()) ? { label: "an optional-information question" } : null);
       if (!from) return { ok: false, error: "Refused: that option isn't one of the approved values." };
       const options = await loc.locator("option").allTextContents();
       const match = options.find((o) => o.trim().toLowerCase() === opt.trim().toLowerCase());
@@ -1370,7 +1370,7 @@ export class Worker {
       // a part of a date or phone number (its day, its area code), written for the field as this run's page shows it
       const here = st.controls.find((c) => c.selector === s.selector);
       const value = approved !== undefined && (s.action === "fill" || s.action === "select") && s.part
-        ? (here ? (s.action === "fill" ? deriveValue(approved, s.part as Part, here, st.controls) : derivedOption(approved, s.part as Part, here, st.controls)) ?? undefined : undefined)
+        ? (here ? (s.action === "fill" ? deriveValue(approved, s.part as Part, here, st.controls, st.url) : derivedOption(approved, s.part as Part, here, st.controls, st.url)) ?? undefined : undefined)
         : approved;
       if ((s.action === "fill" && !s.login && !s.card && value === undefined) || (s.action === "select" && value === undefined && !(s.option && ctx.taught))) return { ok: false, error: "no value" };
       // a taught playbook's checks run in code before a value is typed (the reviewed validators)

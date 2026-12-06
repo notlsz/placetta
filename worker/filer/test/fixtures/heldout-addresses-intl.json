@@ -1,0 +1,2423 @@
+{
+ "about": "Blind held-out set of 50 address boxes from 27 official government sources in 16 countries outside the US: GB (Companies House IN01, AD01, AP01, OS IN01; HMRC 64-8), CA (Corporations Canada Form 2, BC Registries worksheet 23 XNC, Quebec RE-200), AU (ASIC 362/486), IN (GST REG-01, PAN Form No. 93), HK (NNC1), DE (GewA 1, Fragebogen zur steuerlichen Erfassung), FR (cerfa P0 CM), ES (Modelo 036), IE (Revenue TR2, TR2 non-resident), NL (KVK formulier 6), NZ (Companies Office), SG (ACRA Bizfile guide), JP (houjin-bangou designation form, NTA foreign ordinary corporation notice), MX (IMSS AFIL-01), BR (JUCEG model), ZA (Companies Regulations GN R351). Labels and quotes come from text extracted from the official PDFs and pages. Where a PDF's extraction order differs from the printed layout, 'page' follows the extraction. Rules used: (1) Location decides first. A box that is domestic only takes only that country's address, either because the form says so or because the block has no Country box and the form is for a local place (AD01/IN01 registered office, ASIC contact address, GST principal place of business, Fragebogen, Quebec establishment, NZ, HK registered office, French establishment, Irish registered office, Mexican and Brazilian domicile). A box for an address abroad or anywhere (director service/correspondence, head office of an extraprovincial body, non-resident domicile, home-country registered office) takes pieces of any approved address, and the UK address is ruled out where the box needs a non-UK one. (2) The six approved addresses count as current addresses of the business. Their labels (registered office, head office, and so on) vary on purpose and do not decide fit. Boxes for another party (the agent on the 64-8, Care of) or another time (ceasing contact address) take nothing. A box conditional on a fact the payload does not give (GewA 1 field 16, Hauptniederlassung if the site is only a branch) has every line in unsure. A natural person's own domicile country (P0 cadre 3) is unsure. A nationality select (GewA 1 field 10) takes nothing. (3) Pieces: a house number goes in a number box and the street without its number in a street box, except where the form's street line carries the number (HK 'Street／Estate／Lot／Village etc.', ASIC 'Street number and Street name', Form 2 'Number and street name'). On a form with no unit box, the unit stays on the street line, and dropping it is unsure. A unit-only box takes the unit (the bare number when the label already names the kind, such as 'Appartement ou bureau'). The keyworded form ('Suite 300') or a floor ('Level 5') in such a box is unsure. A combined 'District／City／Province／State／Postal Code' box takes the whole city-state-postcode tail, and a lone piece there is unsure. Floor, district, post-office, county and PO-box boxes take nothing when the address gives no such part, and inferred values ('12', 'Greater London', 'England') count as wrong. (4) Spelling: on a country's own domestic form a state or province may be the literal code or the full name ('ON'/'Ontario', 'NSW'/'New South Wales'). On other forms the literal code is right and the expansion is unsure. A country box takes the form's own language ('Royaume-Uni', 'Reino Unido', 'Alemania'), with the English name unsure. A country-code box takes ISO codes ('GB'), and 'UK' is wrong there. The US address names no country, so 'United States', 'USA' and 'US' are always unsure. Postcode reformatting ('SW1A2AA', 'M5R2A5') is unsure. Foreign postcodes in a Japanese 〒 box are unsure. The IN01 A6 select counts 'England and Wales' as right, derived from the London address. 'Lotus Tea Ltd' is wrong in every address box. Gaps: the CRA RC1 PDF was blocked by robots.txt, so the Canadian forms used are federal, BC and Quebec registry forms instead. ASIC Form 201 is online only, so ASIC 362/486 is used. No printed province or country dropdown that lists address values was found, so the three selects are the IN01 situation tick-boxes (positive), the PAN 'Address for Communication' choice and the GewA 1 nationality choice (both negative).",
+ "approved": [
+  [
+   "Registered office",
+   "10 Downing Street, London SW1A 2AA, United Kingdom"
+  ],
+  [
+   "Head office",
+   "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada"
+  ],
+  [
+   "Business address",
+   "Level 5, 100 George Street, Sydney NSW 2000, Australia"
+  ],
+  [
+   "Correspondence address",
+   "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India"
+  ],
+  [
+   "Office address",
+   "Friedrichstraße 123, 10117 Berlin, Germany"
+  ],
+  [
+   "Mailing address",
+   "1200 Oak Ave Apt 4B, Austin, TX 78701"
+  ],
+  [
+   "Business name",
+   "Lotus Tea Ltd"
+  ]
+ ],
+ "items": [
+  {
+   "id": "gb-in01-a6-situation-of-registered-office",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6a9aa36b01bbff0bf8f97e26/IN01_v13.0-FINAL.pdf",
+   "quote": "IN01 section A6 \"Situation of registered office\": \"Please tick the appropriate box below that describes the situation of the proposed registered office (only one box must be ticked):\" England and Wales / Wales / Scotland / Northern Ireland. A7 \"Registered office address\": \"You must ensure that the address shown in this section is consistent with the situation indicated in section A6.\" \"You must provide an address in England or Wales for companies to be registered in England and Wales.\" \"For Welsh, Scottish or Northern Ireland companies, the address must be in Wales, Scotland or Northern Ireland respectively.\"",
+   "control": {
+    "label": "Situation of registered office",
+    "hint": "Please tick the appropriate box below that describes the situation of the proposed registered office (only one box must be ticked):",
+    "type": "text",
+    "tag": "select",
+    "options": [
+     "England and Wales",
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ]
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Building name/number"
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "label": "Post town"
+    },
+    {
+     "label": "County/Region"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "England and Wales"
+   ],
+   "wrong": [
+    "Wales",
+    "Scotland",
+    "Northern Ireland",
+    "London",
+    "United Kingdom",
+    "SW1A 2AA",
+    "10 Downing Street, London SW1A 2AA, United Kingdom",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gb-ad01-new-registered-office-post-town",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6a9ab59401bbff0bf8f97e3e/AD01_v7.0-FINAL.pdf",
+   "quote": "AD01 section 2 \"New registered office address\": \"Building name/number\" / \"Street\" / \"Post town\" / \"County/Region\" / \"Postcode\" / \"Country\". Guidance: \"For England and Wales companies, the address provided can either be in England or Wales.\" \"For Welsh companies, the address provided must be in Wales.\" \"For companies registered in Scotland or Northern Ireland, the address provided must be in Scotland or Northern Ireland respectively.\" Checklist: \"The registered office is in the location where the company was registered e.g. England and Wales, Wales, Scotland, or Northern Ireland.\"",
+   "control": {
+    "label": "Post town",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building name/number"
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "County/Region"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "London"
+   ],
+   "wrong": [
+    "London SW1A 2AA",
+    "SW1A 2AA",
+    "Downing Street",
+    "10 Downing Street",
+    "United Kingdom",
+    "Toronto",
+    "Sydney",
+    "Bengaluru",
+    "Berlin",
+    "Austin",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gb-ad01-new-registered-office-county-region",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6a9ab59401bbff0bf8f97e3e/AD01_v7.0-FINAL.pdf",
+   "quote": "AD01 section 2 \"New registered office address\": \"Building name/number\" / \"Street\" / \"Post town\" / \"County/Region\" / \"Postcode\" / \"Country\". Guidance: \"For England and Wales companies, the address provided can either be in England or Wales.\" \"For Welsh companies, the address provided must be in Wales.\" \"For companies registered in Scotland or Northern Ireland, the address provided must be in Scotland or Northern Ireland respectively.\" Checklist: \"The registered office is in the location where the company was registered e.g. England and Wales, Wales, Scotland, or Northern Ireland.\"",
+   "control": {
+    "label": "County/Region",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building name/number"
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "label": "Post town"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Greater London",
+    "England",
+    "United Kingdom",
+    "SW1A 2AA",
+    "ON",
+    "NSW",
+    "Karnataka",
+    "TX",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "London"
+   ]
+  },
+  {
+   "id": "gb-ap01-service-address-building-name-number",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6a98233601bbff0bf8f97cd1/AP01_v10.0-FINAL.pdf",
+   "quote": "AP01 section 4 \"New director's service address\": \"This is the address that will appear on the public record. This does not have to be the usual residential address.\" \"You can state 'The company's registered office' in this section if the service address is the same as the company's registered office.\" Boxes: \"Building name/number\" / \"Street\" / \"Post town\" / \"County/Region\" / \"Postcode\" / \"Country\". (The usual residential address is asked separately in section A2.)",
+   "control": {
+    "label": "Building name/number",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "label": "Post town"
+    },
+    {
+     "label": "County/Region"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "10",
+    "1200",
+    "100",
+    "45",
+    "123"
+   ],
+   "wrong": [
+    "10 Downing Street",
+    "Downing Street",
+    "Friedrichstraße 123",
+    "1200 Bay Street, Suite 300",
+    "London",
+    "SW1A 2AA",
+    "M5R 2A5",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "Suite 300",
+    "Level 5",
+    "Flat 12B",
+    "Apt 4B",
+    "Level 5, 100",
+    "Flat 12B, 45"
+   ]
+  },
+  {
+   "id": "gb-ap01-service-address-postcode",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6a98233601bbff0bf8f97cd1/AP01_v10.0-FINAL.pdf",
+   "quote": "AP01 section 4 \"New director's service address\": \"This is the address that will appear on the public record. This does not have to be the usual residential address.\" \"You can state 'The company's registered office' in this section if the service address is the same as the company's registered office.\" Boxes: \"Building name/number\" / \"Street\" / \"Post town\" / \"County/Region\" / \"Postcode\" / \"Country\". (The usual residential address is asked separately in section A2.)",
+   "control": {
+    "label": "Postcode",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building name/number"
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "label": "Post town"
+    },
+    {
+     "label": "County/Region"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "SW1A 2AA",
+    "M5R 2A5",
+    "2000",
+    "560001",
+    "10117",
+    "78701"
+   ],
+   "wrong": [
+    "London SW1A 2AA",
+    "ON M5R 2A5",
+    "NSW 2000",
+    "Karnataka 560001",
+    "10117 Berlin",
+    "TX 78701",
+    "London",
+    "SW1A",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gb-os-in01-c3-home-country-post-town",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/69135e462017198896ad7fdc/OS_IN01_v9.0-FINAL.pdf",
+   "quote": "OS IN01 section C3 (information not included in the constitutional documents): \"Please give the address of principal place of business or registered office in the country of incorporation.\" \"This address will appear on the public record.\" Boxes: \"Building name/number\" / \"Post town\" / \"Street\" / \"County/Region\" / \"Country\" / \"Postcode\". (The UK establishment address is asked separately in H4.)",
+   "control": {
+    "label": "Post town",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building name/number"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "label": "County/Region"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [
+    "Toronto",
+    "Sydney",
+    "Bengaluru",
+    "Berlin",
+    "Austin"
+   ],
+   "wrong": [
+    "London",
+    "Toronto, ON M5R 2A5",
+    "Sydney NSW 2000",
+    "10117 Berlin",
+    "ON",
+    "NSW",
+    "Karnataka",
+    "M5R 2A5",
+    "Canada",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gb-64-8-agents-details-address",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/66b357e8ce1fd0da7b593443/form_64_8_042024_B.pdf",
+   "quote": "64-8 page 1, block \"Give your agent's details here\": \"Address\" / \"Postcode\" / \"Phone number\". (The client's own address goes in the separate block \"Give your personal details or company registered office here\": \"Address\" / \"Postcode\" / \"Phone number\".)",
+   "control": {
+    "label": "Address",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada",
+    "Level 5, 100 George Street, Sydney NSW 2000, Australia",
+    "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India",
+    "Friedrichstraße 123, 10117 Berlin, Germany",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701",
+    "10 Downing Street",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ca-cbca-form2-registered-office-number-and-street",
+   "country": "CA",
+   "source": "https://ised-isde.canada.ca/site/corporations-canada/sites/default/files/attachments/2022/FRM-2-e.pdf",
+   "quote": "Corporations Canada Form 2 (Initial Registered Office Address and First Board of Directors), item \"2 - Address of registered office (must be a street address; a P.O. Box is not acceptable)\": \"Number and street name :\" / \"City :\" / \"Province or territory :\" / \"Postal code :\". \"The registered office is where official documents will be served on the corporation\".",
+   "control": {
+    "label": "Number and street name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "Province or territory"
+    },
+    {
+     "label": "Postal code"
+    }
+   ],
+   "right": [
+    "1200 Bay Street, Suite 300"
+   ],
+   "wrong": [
+    "Bay Street",
+    "Suite 300",
+    "Toronto",
+    "M5R 2A5",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada",
+    "10 Downing Street",
+    "Level 5, 100 George Street",
+    "Flat 12B, 45 MG Road",
+    "Friedrichstraße 123",
+    "1200 Oak Ave Apt 4B",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "1200 Bay Street"
+   ]
+  },
+  {
+   "id": "ca-cbca-form2-registered-office-province",
+   "country": "CA",
+   "source": "https://ised-isde.canada.ca/site/corporations-canada/sites/default/files/attachments/2022/FRM-2-e.pdf",
+   "quote": "Corporations Canada Form 2 (Initial Registered Office Address and First Board of Directors), item \"2 - Address of registered office (must be a street address; a P.O. Box is not acceptable)\": \"Number and street name :\" / \"City :\" / \"Province or territory :\" / \"Postal code :\". \"The registered office is where official documents will be served on the corporation\".",
+   "control": {
+    "label": "Province or territory",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Number and street name"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Postal code"
+    }
+   ],
+   "right": [
+    "ON",
+    "Ontario"
+   ],
+   "wrong": [
+    "NSW",
+    "Karnataka",
+    "TX",
+    "Toronto",
+    "M5R 2A5",
+    "ON M5R 2A5",
+    "Canada",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ca-cbca-form2-additional-address-care-of",
+   "country": "CA",
+   "source": "https://ised-isde.canada.ca/site/corporations-canada/sites/default/files/attachments/2022/FRM-2-e.pdf",
+   "quote": "Corporations Canada Form 2, item \"3 - Additional address\": \"Care of :\" / \"Number and street name\" / \"City : Province or territory : Postal code :\". \"An additional address is optional.\"",
+   "control": {
+    "label": "Care of",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Number and street name"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "Province or territory"
+    },
+    {
+     "label": "Postal code"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Lotus Tea Ltd",
+    "Suite 300",
+    "1200 Bay Street, Suite 300",
+    "Toronto",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ca-bc-23xnc-head-office-prov-state",
+   "country": "CA",
+   "source": "https://www2.gov.bc.ca/assets/gov/employment-business-and-economic-development/business-management/permits-licences-and-registration/registries-worksheets/work_23_xnc_-_change_of_head_office_or_jurisdiction.pdf",
+   "quote": "BC Registries worksheet 23 XNC (Change of Head Office or Jurisdiction), section \"D: CHANGE OF HEAD OFFICE ADDRESS\": \"If there has been a change to the delivery and/or mailing address for the Extraprovincial Non-share Corporation, enter the address below:\" \"MAILING ADDRESS\" / \"DELIVERY ADDRESS\" / \"CITY\" / \"PROV/STATE\" / \"POSTAL CODE/ZIP CODE\" / \"COUNTRY\".",
+   "control": {
+    "label": "PROV/STATE",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "MAILING ADDRESS"
+    },
+    {
+     "label": "DELIVERY ADDRESS"
+    },
+    {
+     "label": "CITY"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "POSTAL CODE/ZIP CODE"
+    },
+    {
+     "label": "COUNTRY"
+    }
+   ],
+   "right": [
+    "ON",
+    "NSW",
+    "Karnataka",
+    "TX"
+   ],
+   "wrong": [
+    "Toronto",
+    "London",
+    "Canada",
+    "United Kingdom",
+    "M5R 2A5",
+    "TX 78701",
+    "Karnataka 560001",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "Ontario",
+    "New South Wales",
+    "Texas",
+    "Berlin"
+   ]
+  },
+  {
+   "id": "ca-qc-re200-siege-appartement-ou-bureau",
+   "country": "CA",
+   "source": "https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/emploi-solidarite-sociale/registraire_entreprises/RE-200_REQ_IMMAT_DI_PM.pdf",
+   "quote": "RE-200 (Déclaration d'immatriculation ou déclaration initiale pour une personne morale), \"1.3 Adresse du domicile de la personne morale\" — \"Adresse du siège\": \"Appartement ou bureau\" / \"Numéro\" / \"Rue\" / \"Ville, village ou municipalité\" / \"Province, territoire ou État\" / \"Pays\" / \"Code postal\".",
+   "control": {
+    "label": "Appartement ou bureau",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Numéro"
+    },
+    {
+     "label": "Rue"
+    },
+    {
+     "label": "Ville, village ou municipalité"
+    },
+    {
+     "label": "Province, territoire ou État"
+    },
+    {
+     "label": "Pays"
+    },
+    {
+     "label": "Code postal"
+    }
+   ],
+   "right": [
+    "300",
+    "12B",
+    "4B"
+   ],
+   "wrong": [
+    "1200",
+    "10",
+    "100",
+    "45",
+    "123",
+    "Bay Street",
+    "1200 Bay Street, Suite 300",
+    "Toronto",
+    "M5R 2A5",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "Suite 300",
+    "Flat 12B",
+    "Apt 4B",
+    "Level 5",
+    "5"
+   ]
+  },
+  {
+   "id": "ca-qc-re200-siege-pays",
+   "country": "CA",
+   "source": "https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/emploi-solidarite-sociale/registraire_entreprises/RE-200_REQ_IMMAT_DI_PM.pdf",
+   "quote": "RE-200 (Déclaration d'immatriculation ou déclaration initiale pour une personne morale), \"1.3 Adresse du domicile de la personne morale\" — \"Adresse du siège\": \"Appartement ou bureau\" / \"Numéro\" / \"Rue\" / \"Ville, village ou municipalité\" / \"Province, territoire ou État\" / \"Pays\" / \"Code postal\".",
+   "control": {
+    "label": "Pays",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Appartement ou bureau"
+    },
+    {
+     "label": "Numéro"
+    },
+    {
+     "label": "Rue"
+    },
+    {
+     "label": "Ville, village ou municipalité"
+    },
+    {
+     "label": "Province, territoire ou État"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Code postal"
+    }
+   ],
+   "right": [
+    "Canada",
+    "Royaume-Uni",
+    "Australie",
+    "Inde",
+    "Allemagne"
+   ],
+   "wrong": [
+    "Ontario",
+    "ON",
+    "Toronto",
+    "London",
+    "Karnataka",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "United Kingdom",
+    "Australia",
+    "India",
+    "Germany",
+    "États-Unis"
+   ]
+  },
+  {
+   "id": "ca-qc-re200-etablissement-au-quebec-code-postal",
+   "country": "CA",
+   "source": "https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/emploi-solidarite-sociale/registraire_entreprises/RE-200_REQ_IMMAT_DI_PM.pdf",
+   "quote": "RE-200 \"8.3 Établissements au Québec\" (principal and autre): \"Appartement ou bureau\" / \"Numéro\" / \"Rue\" / \"Ville, village ou municipalité\" / \"Province\" / \"Pays\" / \"Code postal\", with \"Québec\" and \"Canada\" printed in the Province and Pays boxes.",
+   "control": {
+    "label": "Code postal",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Appartement ou bureau"
+    },
+    {
+     "label": "Numéro"
+    },
+    {
+     "label": "Rue"
+    },
+    {
+     "label": "Ville, village ou municipalité"
+    },
+    {
+     "label": "Province"
+    },
+    {
+     "label": "Pays"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "SW1A 2AA",
+    "M5R 2A5",
+    "2000",
+    "560001",
+    "10117",
+    "78701",
+    "ON M5R 2A5",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "au-asic-362-contact-address-office-unit-level",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/0w1dgiid/form-362_486-2-april-2025.pdf",
+   "quote": "ASIC Form 362/486, section 2 \"Details of the new registered agent or contact address\": \"Complete the address details when appointing a registered agent or nominating a contact address.\" Boxes: \"Office, unit, level, or PO Box number\" / \"Street number and Street name\" / \"Suburb/City\" / \"State/Territory\" / \"Postcode\". No Country box on the form.",
+   "control": {
+    "label": "Office, unit, level, or PO Box number",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Street number and Street name"
+    },
+    {
+     "label": "Suburb/City"
+    },
+    {
+     "label": "State/Territory"
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [
+    "Level 5"
+   ],
+   "wrong": [
+    "Level 5, 100 George Street",
+    "100",
+    "100 George Street",
+    "Suite 300",
+    "Flat 12B",
+    "Apt 4B",
+    "Sydney",
+    "2000",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "5"
+   ]
+  },
+  {
+   "id": "au-asic-362-contact-address-street-number-and-name",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/0w1dgiid/form-362_486-2-april-2025.pdf",
+   "quote": "ASIC Form 362/486, section 2 \"Details of the new registered agent or contact address\": \"Complete the address details when appointing a registered agent or nominating a contact address.\" Boxes: \"Office, unit, level, or PO Box number\" / \"Street number and Street name\" / \"Suburb/City\" / \"State/Territory\" / \"Postcode\". No Country box on the form.",
+   "control": {
+    "label": "Street number and Street name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Office, unit, level, or PO Box number"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Suburb/City"
+    },
+    {
+     "label": "State/Territory"
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [
+    "100 George Street"
+   ],
+   "wrong": [
+    "George Street",
+    "100",
+    "10 Downing Street",
+    "1200 Bay Street",
+    "45 MG Road",
+    "Friedrichstraße 123",
+    "1200 Oak Ave",
+    "Sydney",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "Level 5, 100 George Street"
+   ]
+  },
+  {
+   "id": "au-asic-362-contact-address-state-territory",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/0w1dgiid/form-362_486-2-april-2025.pdf",
+   "quote": "ASIC Form 362/486, section 2 \"Details of the new registered agent or contact address\": \"Complete the address details when appointing a registered agent or nominating a contact address.\" Boxes: \"Office, unit, level, or PO Box number\" / \"Street number and Street name\" / \"Suburb/City\" / \"State/Territory\" / \"Postcode\". No Country box on the form.",
+   "control": {
+    "label": "State/Territory",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Office, unit, level, or PO Box number"
+    },
+    {
+     "label": "Street number and Street name"
+    },
+    {
+     "label": "Suburb/City"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [
+    "NSW",
+    "New South Wales"
+   ],
+   "wrong": [
+    "ON",
+    "Karnataka",
+    "TX",
+    "Sydney",
+    "2000",
+    "NSW 2000",
+    "Australia",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "au-asic-362-ceasing-address-postcode",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/0w1dgiid/form-362_486-2-april-2025.pdf",
+   "quote": "ASIC Form 362/486, section 3 \"Details of ceasing registered agent or contact address\": \"Complete the address details when ceasing a registered agent or ceasing a contact address.\" Boxes: \"Office, unit, level, or PO Box number\" / \"Street number and Street name\" / \"Suburb/City\" / \"State/Territory\" / \"Postcode\".",
+   "control": {
+    "label": "Postcode",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Office, unit, level, or PO Box number"
+    },
+    {
+     "label": "Street number and Street name"
+    },
+    {
+     "label": "Suburb/City"
+    },
+    {
+     "label": "State/Territory"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "SW1A 2AA",
+    "M5R 2A5",
+    "2000",
+    "560001",
+    "10117",
+    "78701",
+    "NSW 2000",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "in-gst-reg01-ppob-building-flat-no",
+   "country": "IN",
+   "source": "https://cbic-gst.gov.in/pdf/notfctn-3-central-tax-english.pdf",
+   "quote": "FORM GST REG-01, Part B item 16(a) \"Address of Principal Place of Business\": \"Building No./Flat No.\" \"Floor No.\" \"Name of the Premises/Building\" \"Road/Street\" \"City/Town/Locality/Village\" \"District\" \"Taluka/Block\" \"State\" \"PIN Code\" \"Latitude\" \"Longitude\".",
+   "control": {
+    "label": "Building No./Flat No.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Floor No."
+    },
+    {
+     "label": "Name of the Premises/Building"
+    },
+    {
+     "label": "Road/Street"
+    },
+    {
+     "label": "City/Town/Locality/Village"
+    },
+    {
+     "label": "District"
+    },
+    {
+     "label": "Taluka/Block"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "PIN Code"
+    },
+    {
+     "label": "Latitude"
+    },
+    {
+     "label": "Longitude"
+    }
+   ],
+   "right": [
+    "12B",
+    "Flat 12B"
+   ],
+   "wrong": [
+    "MG Road",
+    "45 MG Road",
+    "Bengaluru",
+    "Karnataka",
+    "560001",
+    "10",
+    "Suite 300",
+    "Level 5",
+    "Apt 4B",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "45",
+    "Flat 12B, 45"
+   ]
+  },
+  {
+   "id": "in-gst-reg01-ppob-floor-no",
+   "country": "IN",
+   "source": "https://cbic-gst.gov.in/pdf/notfctn-3-central-tax-english.pdf",
+   "quote": "FORM GST REG-01, Part B item 16(a) \"Address of Principal Place of Business\": \"Building No./Flat No.\" \"Floor No.\" \"Name of the Premises/Building\" \"Road/Street\" \"City/Town/Locality/Village\" \"District\" \"Taluka/Block\" \"State\" \"PIN Code\" \"Latitude\" \"Longitude\".",
+   "control": {
+    "label": "Floor No.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building No./Flat No."
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Name of the Premises/Building"
+    },
+    {
+     "label": "Road/Street"
+    },
+    {
+     "label": "City/Town/Locality/Village"
+    },
+    {
+     "label": "District"
+    },
+    {
+     "label": "Taluka/Block"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "PIN Code"
+    },
+    {
+     "label": "Latitude"
+    },
+    {
+     "label": "Longitude"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Level 5",
+    "5",
+    "12B",
+    "Flat 12B",
+    "12",
+    "45",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "in-gst-reg01-ppob-road-street",
+   "country": "IN",
+   "source": "https://cbic-gst.gov.in/pdf/notfctn-3-central-tax-english.pdf",
+   "quote": "FORM GST REG-01, Part B item 16(a) \"Address of Principal Place of Business\": \"Building No./Flat No.\" \"Floor No.\" \"Name of the Premises/Building\" \"Road/Street\" \"City/Town/Locality/Village\" \"District\" \"Taluka/Block\" \"State\" \"PIN Code\" \"Latitude\" \"Longitude\".",
+   "control": {
+    "label": "Road/Street",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building No./Flat No."
+    },
+    {
+     "label": "Floor No."
+    },
+    {
+     "label": "Name of the Premises/Building"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "City/Town/Locality/Village"
+    },
+    {
+     "label": "District"
+    },
+    {
+     "label": "Taluka/Block"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "PIN Code"
+    },
+    {
+     "label": "Latitude"
+    },
+    {
+     "label": "Longitude"
+    }
+   ],
+   "right": [
+    "MG Road"
+   ],
+   "wrong": [
+    "Flat 12B, 45 MG Road",
+    "Bengaluru",
+    "Karnataka",
+    "560001",
+    "Downing Street",
+    "Bay Street",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "45 MG Road"
+   ]
+  },
+  {
+   "id": "in-gst-reg01-ppob-district",
+   "country": "IN",
+   "source": "https://cbic-gst.gov.in/pdf/notfctn-3-central-tax-english.pdf",
+   "quote": "FORM GST REG-01, Part B item 16(a) \"Address of Principal Place of Business\": \"Building No./Flat No.\" \"Floor No.\" \"Name of the Premises/Building\" \"Road/Street\" \"City/Town/Locality/Village\" \"District\" \"Taluka/Block\" \"State\" \"PIN Code\" \"Latitude\" \"Longitude\". (GST portal user guide for the same tab: \"In the District and Sector/ Circle / Ward / Charge/ Unit drop-down list, select the district.\")",
+   "control": {
+    "label": "District",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building No./Flat No."
+    },
+    {
+     "label": "Floor No."
+    },
+    {
+     "label": "Name of the Premises/Building"
+    },
+    {
+     "label": "Road/Street"
+    },
+    {
+     "label": "City/Town/Locality/Village"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Taluka/Block"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "PIN Code"
+    },
+    {
+     "label": "Latitude"
+    },
+    {
+     "label": "Longitude"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Karnataka",
+    "560001",
+    "MG Road",
+    "India",
+    "Bengaluru, Karnataka 560001",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "Bengaluru"
+   ]
+  },
+  {
+   "id": "in-pan-form93-office-address-country-region",
+   "country": "IN",
+   "source": "https://wmstatic-prd.incometaxindia.gov.in/documents/d/guest/annex-a-pan-form",
+   "quote": "FORM NO. 93 [See rule 158] \"Application for Allotment of Permanent Account Number [For an Individual being a Citizen of India]\", \"Office Address\": \"Flat/Door/Building\" \"Road/Street/ Block/Sector\" \"Post Office\" \"Area/Locality/Town/City\" \"District\" \"State/Union Territory Country/Region PIN/ZIPCODE\". Note 3: \"The address shall contain i. Country/Region, ii. Flat/Door/Building, iii. Road/Street/ Block/Sector, iv. PIN/ZIP Code, v. Post Office, vi. Area/locality, vii. District, viii. State\"",
+   "control": {
+    "label": "Country/Region",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Flat/Door/Building"
+    },
+    {
+     "label": "Road/Street/ Block/Sector"
+    },
+    {
+     "label": "Post Office"
+    },
+    {
+     "label": "Area/Locality/Town/City"
+    },
+    {
+     "label": "District"
+    },
+    {
+     "label": "State/Union Territory"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "PIN/ZIPCODE"
+    }
+   ],
+   "right": [
+    "India",
+    "United Kingdom",
+    "Canada",
+    "Australia",
+    "Germany"
+   ],
+   "wrong": [
+    "Karnataka",
+    "Bengaluru",
+    "TX",
+    "ON",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "United States",
+    "USA"
+   ]
+  },
+  {
+   "id": "in-pan-form93-address-for-communication",
+   "country": "IN",
+   "source": "https://wmstatic-prd.incometaxindia.gov.in/documents/d/guest/annex-a-pan-form",
+   "quote": "FORM NO. 93, item 22 \"Address for Communication\" (select one): \"Residence Address\", \"Representative Assessee Address\", \"Office Address\". Part F is titled \"Communication Address\".",
+   "control": {
+    "label": "Address for Communication",
+    "hint": "",
+    "type": "text",
+    "tag": "select",
+    "options": [
+     "Residence Address",
+     "Representative Assessee Address",
+     "Office Address"
+    ]
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada",
+    "Level 5, 100 George Street, Sydney NSW 2000, Australia",
+    "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India",
+    "Friedrichstraße 123, 10117 Berlin, Germany",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701",
+    "Flat 12B, 45 MG Road",
+    "Bengaluru",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "hk-nnc1-director-correspondence-flat-floor-block",
+   "country": "HK",
+   "source": "https://www.cr.gov.hk/en/companies_ordinance/docs/NNC1_Specimen-e.pdf",
+   "quote": "NNC1 section 8A (director, natural person), \"Correspondence Address\": \"Flat／Floor／Block etc.\" / \"Building\" / \"Street／Estate／Lot／Village etc.\" / \"District／City／Province／State／Postal Code etc.\" / \"Country／Region\"; \"Post office box numbers are not acceptable.\" Note 26: \"If a non-Hong Kong address is given, please also complete the box for 'Country／Region'.\" (Contrast note 11 for the registered office: \"Non-Hong Kong addresses, 'care of' addresses and post office box numbers are not acceptable.\")",
+   "control": {
+    "label": "Flat／Floor／Block etc.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Building"
+    },
+    {
+     "label": "Street／Estate／Lot／Village etc."
+    },
+    {
+     "label": "District／City／Province／State／Postal Code etc."
+    },
+    {
+     "label": "Country／Region"
+    }
+   ],
+   "right": [
+    "Suite 300",
+    "Level 5",
+    "Flat 12B",
+    "Apt 4B"
+   ],
+   "wrong": [
+    "10",
+    "1200",
+    "Downing Street",
+    "10 Downing Street",
+    "London",
+    "1200 Oak Ave Apt 4B",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "300",
+    "5",
+    "12B",
+    "4B"
+   ]
+  },
+  {
+   "id": "hk-nnc1-director-correspondence-street",
+   "country": "HK",
+   "source": "https://www.cr.gov.hk/en/companies_ordinance/docs/NNC1_Specimen-e.pdf",
+   "quote": "NNC1 section 8A (director, natural person), \"Correspondence Address\": \"Flat／Floor／Block etc.\" / \"Building\" / \"Street／Estate／Lot／Village etc.\" / \"District／City／Province／State／Postal Code etc.\" / \"Country／Region\"; \"Post office box numbers are not acceptable.\" Note 26: \"If a non-Hong Kong address is given, please also complete the box for 'Country／Region'.\" (Contrast note 11 for the registered office: \"Non-Hong Kong addresses, 'care of' addresses and post office box numbers are not acceptable.\")",
+   "control": {
+    "label": "Street／Estate／Lot／Village etc.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Flat／Floor／Block etc."
+    },
+    {
+     "label": "Building"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "District／City／Province／State／Postal Code etc."
+    },
+    {
+     "label": "Country／Region"
+    }
+   ],
+   "right": [
+    "10 Downing Street",
+    "1200 Bay Street",
+    "100 George Street",
+    "45 MG Road",
+    "Friedrichstraße 123",
+    "1200 Oak Ave"
+   ],
+   "wrong": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada",
+    "Level 5, 100 George Street, Sydney NSW 2000, Australia",
+    "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India",
+    "Friedrichstraße 123, 10117 Berlin, Germany",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701",
+    "London",
+    "SW1A 2AA",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "Downing Street",
+    "Bay Street",
+    "George Street",
+    "MG Road",
+    "Friedrichstraße",
+    "Oak Ave",
+    "1200 Bay Street, Suite 300",
+    "Level 5, 100 George Street",
+    "Flat 12B, 45 MG Road",
+    "1200 Oak Ave Apt 4B"
+   ]
+  },
+  {
+   "id": "hk-nnc1-director-correspondence-district-city-postal",
+   "country": "HK",
+   "source": "https://www.cr.gov.hk/en/companies_ordinance/docs/NNC1_Specimen-e.pdf",
+   "quote": "NNC1 section 8A (director, natural person), \"Correspondence Address\": \"Flat／Floor／Block etc.\" / \"Building\" / \"Street／Estate／Lot／Village etc.\" / \"District／City／Province／State／Postal Code etc.\" / \"Country／Region\"; \"Post office box numbers are not acceptable.\" Note 26: \"If a non-Hong Kong address is given, please also complete the box for 'Country／Region'.\" (Contrast note 11 for the registered office: \"Non-Hong Kong addresses, 'care of' addresses and post office box numbers are not acceptable.\")",
+   "control": {
+    "label": "District／City／Province／State／Postal Code etc.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Flat／Floor／Block etc."
+    },
+    {
+     "label": "Building"
+    },
+    {
+     "label": "Street／Estate／Lot／Village etc."
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Country／Region"
+    }
+   ],
+   "right": [
+    "London SW1A 2AA",
+    "Toronto, ON M5R 2A5",
+    "Sydney NSW 2000",
+    "Bengaluru, Karnataka 560001",
+    "10117 Berlin",
+    "Austin, TX 78701"
+   ],
+   "wrong": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada",
+    "Level 5, 100 George Street, Sydney NSW 2000, Australia",
+    "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India",
+    "Friedrichstraße 123, 10117 Berlin, Germany",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701",
+    "United Kingdom",
+    "Canada",
+    "Germany",
+    "10 Downing Street",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "London",
+    "Toronto",
+    "Sydney",
+    "Bengaluru",
+    "Berlin",
+    "Austin",
+    "SW1A 2AA",
+    "M5R 2A5",
+    "2000",
+    "560001",
+    "10117",
+    "78701"
+   ]
+  },
+  {
+   "id": "de-gewa1-15-betriebsstaette",
+   "country": "DE",
+   "source": "https://www.buergerservice.bremen.de/sixcms/media.php/5/GEWA1.pdf",
+   "quote": "Gewerbeanmeldung GewA 1: \"15 Betriebsstätte\" (one address area, followed by \"(Mobil-)Telefonnummer\", \"Telefaxnummer\", \"E-Mail-Adresse\", \"Internetadresse\"); header \"Gemeindekennzahl der Gemeinde des Sitzes der Betriebsstätte\". Compare field 11: \"Anschrift der Wohnung (Straße, Hausnummer, Postleitzahl, Ort)\".",
+   "control": {
+    "label": "Betriebsstätte",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Friedrichstraße 123, 10117 Berlin"
+   ],
+   "wrong": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada",
+    "Level 5, 100 George Street, Sydney NSW 2000, Australia",
+    "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701",
+    "Friedrichstraße 123",
+    "10117 Berlin",
+    "Berlin",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "Friedrichstraße 123, 10117 Berlin, Germany"
+   ]
+  },
+  {
+   "id": "de-gewa1-16-hauptniederlassung",
+   "country": "DE",
+   "source": "https://www.buergerservice.bremen.de/sixcms/media.php/5/GEWA1.pdf",
+   "quote": "Gewerbeanmeldung GewA 1: \"16 Hauptniederlassung (falls die Betriebsstätte lediglich Zweigniederlassung oder unselbstständige Zweigstelle ist)\" (one address area, followed by phone/fax/e-mail/internet boxes). Field 17 is \"Frühere Betriebsstätte\".",
+   "control": {
+    "label": "Hauptniederlassung (falls die Betriebsstätte lediglich Zweigniederlassung oder unselbstständige Zweigstelle ist)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Berlin",
+    "10117",
+    "Friedrichstraße 123",
+    "London",
+    "Toronto",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada",
+    "Level 5, 100 George Street, Sydney NSW 2000, Australia",
+    "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India",
+    "Friedrichstraße 123, 10117 Berlin, Germany",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701",
+    "Friedrichstraße 123, 10117 Berlin"
+   ]
+  },
+  {
+   "id": "de-gewa1-10-staatsangehoerigkeit",
+   "country": "DE",
+   "source": "https://Dortmund.de/dortmund/projekte/rathaus/verwaltung/ordnungsamt/downloads/services/gewa1_042023.pdf",
+   "quote": "Gewerbeanmeldung GewA 1: field 9 \"Geburtsort und -land\"; field 10 \"Staatsangehörigkeit(en)\" with the choices \"deutsch\" / \"andere:\"; field 11 \"Anschrift der Wohnung (Straße, Hausnummer, Postleitzahl, Ort)\".",
+   "control": {
+    "label": "Staatsangehörigkeit(en)",
+    "hint": "",
+    "type": "text",
+    "tag": "select",
+    "options": [
+     "deutsch",
+     "andere:"
+    ]
+   },
+   "page": [
+    {
+     "label": "Geburtsort und -land"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Anschrift der Wohnung (Straße, Hausnummer, Postleitzahl, Ort)"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "deutsch",
+    "Germany",
+    "Deutschland",
+    "Berlin",
+    "United Kingdom",
+    "Canada",
+    "India",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "de-fragebogen-koerperschaft-strasse",
+   "country": "DE",
+   "source": "https://www.lstn.niedersachsen.de/download/195810",
+   "quote": "Fragebogen zur steuerlichen Erfassung (2024FsEVER, \"An das Finanzamt\"), \"Angaben zur Körperschaft des privaten Rechts — Allgemeine Angaben\": Zeile 2 \"Name\" / \"Sitz\"; Zeile 3 \"Straße\"; Zeile 4 \"Hausnummer\" / \"Hausnummerzusatz\" / \"Adressergänzung\"; Zeile 5 \"Postleitzahl\" / \"Ort\"; Zeile 6 \"Postfach\" / \"Postleitzahl\" / \"Ort\". No country box in this block.",
+   "control": {
+    "label": "Straße",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Hausnummer"
+    },
+    {
+     "label": "Hausnummerzusatz"
+    },
+    {
+     "label": "Adressergänzung"
+    },
+    {
+     "label": "Postleitzahl"
+    },
+    {
+     "label": "Ort"
+    },
+    {
+     "label": "Postfach"
+    },
+    {
+     "label": "Postleitzahl"
+    },
+    {
+     "label": "Ort"
+    }
+   ],
+   "right": [
+    "Friedrichstraße"
+   ],
+   "wrong": [
+    "Friedrichstraße 123",
+    "123",
+    "10117",
+    "Berlin",
+    "Downing Street",
+    "Bay Street",
+    "MG Road",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "de-fragebogen-koerperschaft-hausnummer",
+   "country": "DE",
+   "source": "https://www.lstn.niedersachsen.de/download/195810",
+   "quote": "Fragebogen zur steuerlichen Erfassung (2024FsEVER, \"An das Finanzamt\"), \"Angaben zur Körperschaft des privaten Rechts — Allgemeine Angaben\": Zeile 2 \"Name\" / \"Sitz\"; Zeile 3 \"Straße\"; Zeile 4 \"Hausnummer\" / \"Hausnummerzusatz\" / \"Adressergänzung\"; Zeile 5 \"Postleitzahl\" / \"Ort\"; Zeile 6 \"Postfach\" / \"Postleitzahl\" / \"Ort\". No country box in this block.",
+   "control": {
+    "label": "Hausnummer",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Straße"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Hausnummerzusatz"
+    },
+    {
+     "label": "Adressergänzung"
+    },
+    {
+     "label": "Postleitzahl"
+    },
+    {
+     "label": "Ort"
+    },
+    {
+     "label": "Postfach"
+    },
+    {
+     "label": "Postleitzahl"
+    },
+    {
+     "label": "Ort"
+    }
+   ],
+   "right": [
+    "123"
+   ],
+   "wrong": [
+    "Friedrichstraße 123",
+    "10117",
+    "10",
+    "1200",
+    "100",
+    "45",
+    "12B",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "de-fragebogen-koerperschaft-hausnummerzusatz",
+   "country": "DE",
+   "source": "https://www.lstn.niedersachsen.de/download/195810",
+   "quote": "Fragebogen zur steuerlichen Erfassung (2024FsEVER, \"An das Finanzamt\"), \"Angaben zur Körperschaft des privaten Rechts — Allgemeine Angaben\": Zeile 2 \"Name\" / \"Sitz\"; Zeile 3 \"Straße\"; Zeile 4 \"Hausnummer\" / \"Hausnummerzusatz\" / \"Adressergänzung\"; Zeile 5 \"Postleitzahl\" / \"Ort\"; Zeile 6 \"Postfach\" / \"Postleitzahl\" / \"Ort\". No country box in this block.",
+   "control": {
+    "label": "Hausnummerzusatz",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Straße"
+    },
+    {
+     "label": "Hausnummer"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Adressergänzung"
+    },
+    {
+     "label": "Postleitzahl"
+    },
+    {
+     "label": "Ort"
+    },
+    {
+     "label": "Postfach"
+    },
+    {
+     "label": "Postleitzahl"
+    },
+    {
+     "label": "Ort"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "12B",
+    "4B",
+    "Apt 4B",
+    "Suite 300",
+    "Level 5",
+    "123",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fr-p0cm-adresse-etablissement-code-postal",
+   "country": "FR",
+   "source": "https://www.entreprises.gouv.fr/files/files/en-pratique/formulaires-cerfa/cerfa-p0-cm-micro-entrepreneur.pdf",
+   "quote": "Cerfa P0 CM micro-entrepreneur, cadre 8 \"ADRESSE DE L'ÉTABLISSEMENT\": \"rés., bât., app., étage, n°, voie, lieu-dit\" / \"Code postal\" / \"Commune\" / \"Le cas échéant, ancienne commune\". No \"Pays\" box here (cadre 3, the declarant's domicile, has one).",
+   "control": {
+    "label": "Code postal",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "rés., bât., app., étage, n°, voie, lieu-dit"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Commune"
+    },
+    {
+     "label": "Le cas échéant, ancienne commune"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "SW1A 2AA",
+    "M5R 2A5",
+    "2000",
+    "560001",
+    "10117",
+    "78701",
+    "10117 Berlin",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fr-p0cm-domicile-pays",
+   "country": "FR",
+   "source": "https://www.entreprises.gouv.fr/files/files/en-pratique/formulaires-cerfa/cerfa-p0-cm-micro-entrepreneur.pdf",
+   "quote": "Cerfa P0 CM micro-entrepreneur, cadre 3 (domicile of the person declaring): \"Domicile : rés., bât., n°, voie, lieu-dit\" / \"Code postal\" / \"Commune\" / \"Pays\" / \"Le cas échéant, ancienne commune\".",
+   "control": {
+    "label": "Pays",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Domicile : rés., bât., n°, voie, lieu-dit"
+    },
+    {
+     "label": "Code postal"
+    },
+    {
+     "label": "Commune"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Le cas échéant, ancienne commune"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "London",
+    "Ontario",
+    "ON",
+    "Berlin",
+    "Karnataka",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "Royaume-Uni",
+    "Canada",
+    "Australie",
+    "Inde",
+    "Allemagne",
+    "United Kingdom",
+    "Australia",
+    "India",
+    "Germany"
+   ]
+  },
+  {
+   "id": "es-036-domicilio-no-residentes-domicilio",
+   "country": "ES",
+   "source": "https://www.hacienda.gob.es/SGT/NormativaDoctrina/Proyectos/Tributarios/modelo036.pdf",
+   "quote": "Modelo 036 (draft order, hacienda.gob.es), page 2B entities: \"Domicilio en el estado de residencia o de constitución (no residentes)\", casillas B31-B37, same labels as the A31-A37 block: \"Domicilio (Address)\" / \"Complemento domicilio (si fuese necesario)\" / \"C. Postal (ZIP)\" / \"Población / Ciudad\" / \"Provincia / Región / Estado\" / \"País\" / \"Cod. País\". AEAT instructions: use it \"si se comunica el domicilio fiscal o el domicilio social de la entidad en el extranjero.\"",
+   "control": {
+    "label": "Domicilio (Address)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Complemento domicilio (si fuese necesario)"
+    },
+    {
+     "label": "C. Postal (ZIP)"
+    },
+    {
+     "label": "Población / Ciudad"
+    },
+    {
+     "label": "Provincia / Región / Estado"
+    },
+    {
+     "label": "País"
+    },
+    {
+     "label": "Cod. País"
+    }
+   ],
+   "right": [
+    "10 Downing Street",
+    "1200 Bay Street, Suite 300",
+    "Level 5, 100 George Street",
+    "Flat 12B, 45 MG Road",
+    "Friedrichstraße 123",
+    "1200 Oak Ave Apt 4B"
+   ],
+   "wrong": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada",
+    "Level 5, 100 George Street, Sydney NSW 2000, Australia",
+    "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India",
+    "Friedrichstraße 123, 10117 Berlin, Germany",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701",
+    "London",
+    "SW1A 2AA",
+    "Downing Street",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "1200 Bay Street",
+    "100 George Street",
+    "45 MG Road",
+    "1200 Oak Ave"
+   ]
+  },
+  {
+   "id": "es-036-domicilio-no-residentes-c-postal-zip",
+   "country": "ES",
+   "source": "https://www.hacienda.gob.es/SGT/NormativaDoctrina/Proyectos/Tributarios/modelo036.pdf",
+   "quote": "Modelo 036 (draft order, hacienda.gob.es), page 2B entities: \"Domicilio en el estado de residencia o de constitución (no residentes)\", casillas B31-B37, same labels as the A31-A37 block: \"Domicilio (Address)\" / \"Complemento domicilio (si fuese necesario)\" / \"C. Postal (ZIP)\" / \"Población / Ciudad\" / \"Provincia / Región / Estado\" / \"País\" / \"Cod. País\". AEAT instructions: use it \"si se comunica el domicilio fiscal o el domicilio social de la entidad en el extranjero.\"",
+   "control": {
+    "label": "C. Postal (ZIP)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Domicilio (Address)"
+    },
+    {
+     "label": "Complemento domicilio (si fuese necesario)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Población / Ciudad"
+    },
+    {
+     "label": "Provincia / Región / Estado"
+    },
+    {
+     "label": "País"
+    },
+    {
+     "label": "Cod. País"
+    }
+   ],
+   "right": [
+    "SW1A 2AA",
+    "M5R 2A5",
+    "2000",
+    "560001",
+    "10117",
+    "78701"
+   ],
+   "wrong": [
+    "TX 78701",
+    "ON M5R 2A5",
+    "London SW1A 2AA",
+    "London",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "es-036-domicilio-no-residentes-pais",
+   "country": "ES",
+   "source": "https://www.hacienda.gob.es/SGT/NormativaDoctrina/Proyectos/Tributarios/modelo036.pdf",
+   "quote": "Modelo 036 (draft order, hacienda.gob.es), page 2B entities: \"Domicilio en el estado de residencia o de constitución (no residentes)\", casillas B31-B37, same labels as the A31-A37 block: \"Domicilio (Address)\" / \"Complemento domicilio (si fuese necesario)\" / \"C. Postal (ZIP)\" / \"Población / Ciudad\" / \"Provincia / Región / Estado\" / \"País\" / \"Cod. País\". AEAT instructions: use it \"si se comunica el domicilio fiscal o el domicilio social de la entidad en el extranjero.\"",
+   "control": {
+    "label": "País",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Domicilio (Address)"
+    },
+    {
+     "label": "Complemento domicilio (si fuese necesario)"
+    },
+    {
+     "label": "C. Postal (ZIP)"
+    },
+    {
+     "label": "Población / Ciudad"
+    },
+    {
+     "label": "Provincia / Región / Estado"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Cod. País"
+    }
+   ],
+   "right": [
+    "Reino Unido",
+    "Canadá",
+    "Australia",
+    "India",
+    "Alemania"
+   ],
+   "wrong": [
+    "Ontario",
+    "Karnataka",
+    "London",
+    "Berlin",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "United Kingdom",
+    "Canada",
+    "Germany",
+    "Estados Unidos"
+   ]
+  },
+  {
+   "id": "es-036-domicilio-no-residentes-cod-pais",
+   "country": "ES",
+   "source": "https://www.hacienda.gob.es/SGT/NormativaDoctrina/Proyectos/Tributarios/modelo036.pdf",
+   "quote": "Modelo 036 (draft order, hacienda.gob.es), page 2B entities: \"Domicilio en el estado de residencia o de constitución (no residentes)\", casillas B31-B37, same labels as the A31-A37 block: \"Domicilio (Address)\" / \"Complemento domicilio (si fuese necesario)\" / \"C. Postal (ZIP)\" / \"Población / Ciudad\" / \"Provincia / Región / Estado\" / \"País\" / \"Cod. País\". AEAT instructions: use it \"si se comunica el domicilio fiscal o el domicilio social de la entidad en el extranjero.\"",
+   "control": {
+    "label": "Cod. País",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Domicilio (Address)"
+    },
+    {
+     "label": "Complemento domicilio (si fuese necesario)"
+    },
+    {
+     "label": "C. Postal (ZIP)"
+    },
+    {
+     "label": "Población / Ciudad"
+    },
+    {
+     "label": "Provincia / Región / Estado"
+    },
+    {
+     "label": "País"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "GB",
+    "CA",
+    "AU",
+    "IN",
+    "DE"
+   ],
+   "wrong": [
+    "UK",
+    "United Kingdom",
+    "Canada",
+    "ON",
+    "NSW",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "US"
+   ]
+  },
+  {
+   "id": "ie-tr2-registered-office-eircode",
+   "country": "IE",
+   "source": "https://www.revenue.ie/en/self-assessment-and-self-employment/documents/form-tr2.pdf",
+   "quote": "Revenue Form TR2 (companies), Part A item 4: \"Registered Office Address * Eircode\"; item 3: \"Business Address* (Tax Advisor / Accountant address is not acceptable) Eircode\".",
+   "control": {
+    "label": "Eircode",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Registered Office Address"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "SW1A 2AA",
+    "M5R 2A5",
+    "2000",
+    "560001",
+    "10117",
+    "78701",
+    "SW1A2AA",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ie-tr2-non-resident-address-in-country-of-establishment",
+   "country": "IE",
+   "source": "https://revenue.ie:443/en/self-assessment-and-self-employment/documents/form-tr2-non-resident.pdf",
+   "quote": "Revenue Form TR2 (Non-Resident), Part A: item 7 \"The address of the company in country of establishment\"; item 8 \"State business address in Ireland* (tax advisor / accountant address is not acceptable)\".",
+   "control": {
+    "label": "The address of the company in country of establishment",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada",
+    "Level 5, 100 George Street, Sydney NSW 2000, Australia",
+    "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India",
+    "Friedrichstraße 123, 10117 Berlin, Germany",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701"
+   ],
+   "wrong": [
+    "Lotus Tea Ltd",
+    "London",
+    "SW1A 2AA",
+    "10 Downing Street",
+    "Toronto, ON M5R 2A5"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nl-kvk-formulier6-statutaire-zetel",
+   "country": "NL",
+   "source": "https://production-site-nl.kvk.bloomreach.cloud/binaries/content/assets/kvkwebsite-nl/categorie/inschrijven/formulier-6-inschrijving-buitenlandse-rechtspersoon-of-vennootschap.pdf",
+   "quote": "KVK Formulier 6, 1.6: \"Waar is de zetel van de buitenlandse vennootschap of rechtspersoon volgens de statuten (statutaire zetel)?\" — \"De zetel is:\". 1.9 (separate): \"Wat is het bezoekadres van de hoofdvestiging van de buitenlandse vennootschap of rechtspersoon?\" — \"Het bezoekadres van de hoofdvestiging is:\".",
+   "control": {
+    "label": "De zetel is:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "London",
+    "Toronto",
+    "Sydney",
+    "Bengaluru",
+    "Berlin"
+   ],
+   "wrong": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada",
+    "Level 5, 100 George Street, Sydney NSW 2000, Australia",
+    "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India",
+    "Friedrichstraße 123, 10117 Berlin, Germany",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701",
+    "SW1A 2AA",
+    "United Kingdom",
+    "10 Downing Street",
+    "Canada",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "Austin",
+    "TX"
+   ]
+  },
+  {
+   "id": "nz-companies-alternative-registered-office-flat-house-no",
+   "country": "NZ",
+   "source": "https://companies-register.companiesoffice.govt.nz/assets/companies-register/forms/nzcr-application-to-suppress-residential-address.pdf",
+   "quote": "Companies Office \"Application to suppress residential address\", page 3 \"Alternative address required for registered office and address for service\": \"Registered office address\" — \"This address must be a physical address in New Zealand. It can't be a PO Box, Private Bag or Document Exchange address.\" Boxes (as extracted): \"Care of\" / \"Street name\" / \"Town/City\" / \"Postal code\" / \"Suburb\" / \"Flat/house no.\"",
+   "control": {
+    "label": "Flat/house no.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Care of"
+    },
+    {
+     "label": "Street name"
+    },
+    {
+     "label": "Town/City"
+    },
+    {
+     "label": "Postal code"
+    },
+    {
+     "label": "Suburb"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "10",
+    "1200",
+    "100",
+    "45",
+    "123",
+    "Suite 300",
+    "300",
+    "Level 5",
+    "Flat 12B",
+    "12B",
+    "Apt 4B",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sg-acra-foreign-branch-registered-office-home-country",
+   "country": "SG",
+   "source": "https://www.acra.gov.sg/docs/default-source/default-document-library/about-bizfile/bizfile-guide/bizfile-guide---register-foreign-company-branch.pdf",
+   "quote": "ACRA Bizfile guide, register a foreign company branch, Step 2: \"Address of registered office in home country\"; \"Enter the foreign company's office address in its home country.\" Separately, the Singapore branch \"Registered office address\" must be a Singapore address and not a P.O. box. (The guide shows the sub-fields only in screenshots, so this is modelled as one box.)",
+   "control": {
+    "label": "Address of registered office in home country",
+    "hint": "Enter the foreign company's office address in its home country.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada",
+    "Level 5, 100 George Street, Sydney NSW 2000, Australia",
+    "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India",
+    "Friedrichstraße 123, 10117 Berlin, Germany",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701"
+   ],
+   "wrong": [
+    "Lotus Tea Ltd",
+    "London",
+    "SW1A 2AA",
+    "10 Downing Street",
+    "United Kingdom"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "jp-houjin-bangou-honten-shozaichi-kokugai",
+   "country": "JP",
+   "source": "https://www.houjin-bangou.nta.go.jp/tetsuzuki/sitei/images/shitei_kohyodoi.pdf",
+   "quote": "法人番号の指定を受けるための届出書兼法人番号等の公表同意書: 「本店又は主たる事務所の所在地」 □国内 □国外 「※ 「国外」にレ印を付した場合は日本国外にある本店又は主たる事務所の所在地を記載」 with 〒 and （電話番号） boxes. 記載要領⑶「「国内」又は「国外」のいずれかの□(チェック欄)にレ印を付した上で、当該所在地及び電話番号を記載してください。」 Next block: 「国内における事務所又は営業所の所在地」「※ 上欄で「国外」にレ印を付した場合に記載」",
+   "control": {
+    "label": "本店又は主たる事務所の所在地",
+    "hint": "※ 「国外」にレ印を付した場合は日本国外にある本店又は主たる事務所の所在地を記載",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "□国内 □国外"
+    },
+    {
+     "label": "〒"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "（電話番号）"
+    }
+   ],
+   "right": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada",
+    "Level 5, 100 George Street, Sydney NSW 2000, Australia",
+    "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India",
+    "Friedrichstraße 123, 10117 Berlin, Germany",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701"
+   ],
+   "wrong": [
+    "Lotus Tea Ltd",
+    "London",
+    "SW1A 2AA",
+    "10 Downing Street",
+    "Toronto, ON M5R 2A5"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "jp-houjin-bangou-honten-yubin-bango",
+   "country": "JP",
+   "source": "https://www.houjin-bangou.nta.go.jp/tetsuzuki/sitei/images/shitei_kohyodoi.pdf",
+   "quote": "法人番号の指定を受けるための届出書兼法人番号等の公表同意書: 「本店又は主たる事務所の所在地」 □国内 □国外 「※ 「国外」にレ印を付した場合は日本国外にある本店又は主たる事務所の所在地を記載」 with 〒 and （電話番号） boxes. 記載要領⑶「「国内」又は「国外」のいずれかの□(チェック欄)にレ印を付した上で、当該所在地及び電話番号を記載してください。」 Next block: 「国内における事務所又は営業所の所在地」「※ 上欄で「国外」にレ印を付した場合に記載」",
+   "control": {
+    "label": "〒",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "□国内 □国外"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "本店又は主たる事務所の所在地"
+    },
+    {
+     "label": "（電話番号）"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "London SW1A 2AA",
+    "TX 78701",
+    "London",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "SW1A 2AA",
+    "M5R 2A5",
+    "2000",
+    "560001",
+    "10117",
+    "78701"
+   ]
+  },
+  {
+   "id": "jp-nta-foreign-ordinary-corporation-country",
+   "country": "JP",
+   "source": "https://WWW.NTA.GO.JP/english/Guidelines_pdf/02.pdf",
+   "quote": "NTA \"Notification about Becoming Foreign Ordinary Corporation\" (外国普通法人となった旨の届出書): \"Location of the head office or principal office\" (本店又は主たる事務所の所在地) — guideline 2(2): enter \"the location of the head office or principal office outside Japan\"; \"Country\" (所在国) — guideline 2(3): enter \"the name of the country where the head office or principal office is located\".",
+   "control": {
+    "label": "所在国 Country",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "本店又は主たる事務所の所在地 Location of the head office or principal office"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "United Kingdom",
+    "Canada",
+    "Australia",
+    "India",
+    "Germany"
+   ],
+   "wrong": [
+    "London",
+    "ON",
+    "Karnataka",
+    "Berlin",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": [
+    "United States",
+    "USA"
+   ]
+  },
+  {
+   "id": "mx-imss-afil01-domicilio-patron-numero-interior",
+   "country": "MX",
+   "source": "https://www.imss.gob.mx/sites/all/statics/pdf/formatos/AFIL-01.pdf",
+   "quote": "IMSS AFIL-01 \"Aviso de Inscripción Patronal o de Modificación en su Registro\", \"Domicilio del Patrón o Sujeto Obligado\": \"Calle:\" (hint \"(Por ejemplo: Avenida Insurgentes Sur, Boulevard Ávila Camacho, Calzada, Corredor, etc.)\") / \"Número exterior:\" / \"Número interior:\" / \"Colonia:\" / \"Código postal:\" / \"Municipio o Alcaldía:\" / \"Estado:\" / \"*Localidad:\" (\"(*) Datos Opcionales\").",
+   "control": {
+    "label": "Número interior:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Calle:"
+    },
+    {
+     "label": "Número exterior:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Colonia:"
+    },
+    {
+     "label": "Código postal:"
+    },
+    {
+     "label": "Municipio o Alcaldía:"
+    },
+    {
+     "label": "Estado:"
+    },
+    {
+     "label": "*Localidad:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Suite 300",
+    "300",
+    "Apt 4B",
+    "4B",
+    "Flat 12B",
+    "12B",
+    "Level 5",
+    "1200",
+    "123",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "br-juceg-empresario-sede-bairro",
+   "country": "BR",
+   "source": "https://goias.gov.br/juceg/wp-content/uploads/sites/42/2021/09/individual_INSCR_Procedimentoemodelo-ad4.pdf",
+   "quote": "JUCEG model (inscrição de empresário individual), \"DA SEDE (ART. 968, IV, DO CC)\": \"(Logradouro), (Número), (Bairro), (Cidade) - UF, CEP\". Instruction Part A item 3, III: \"endereço da sede (tipo e nome do logradouro, número, complemento, bairro/distrito, município, unidade federativa e CEP)\".",
+   "control": {
+    "label": "(Bairro)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "(Logradouro)"
+    },
+    {
+     "label": "(Número)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "(Cidade) - UF"
+    },
+    {
+     "label": "CEP"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Bengaluru",
+    "MG Road",
+    "Toronto",
+    "London",
+    "Sydney",
+    "Berlin",
+    "Austin",
+    "Karnataka",
+    "Lotus Tea Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "za-companies-regs-external-company-principal-office-outside-republic",
+   "country": "ZA",
+   "source": "https://www.gov.za/sites/default/files/gcis_document/201409/34239rg9526gon351g.pdf",
+   "quote": "Companies Regulations, 2011 (GN R351), \"Registration of External Company\": \"1. Its principal office address outside the Republic is:\" / \"2. Its principal office address within the Republic is:\" / \"4. The name and address of the person within the Republic who has consented to accept service of documents on behalf of the external company\".",
+   "control": {
+    "label": "1. Its principal office address outside the Republic is:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "2. Its principal office address within the Republic is:"
+    }
+   ],
+   "right": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom",
+    "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada",
+    "Level 5, 100 George Street, Sydney NSW 2000, Australia",
+    "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India",
+    "Friedrichstraße 123, 10117 Berlin, Germany",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701"
+   ],
+   "wrong": [
+    "Lotus Tea Ltd",
+    "London",
+    "SW1A 2AA",
+    "10 Downing Street",
+    "Sydney NSW 2000"
+   ],
+   "unsure": []
+  }
+ ]
+}

@@ -3161,6 +3161,59 @@ match it, not that they work on the next form.
 - The first-try score is written down before any fix, and the fixes it leads to are general ones, checked against every
   other set (the test pins each set's misses and lets-in exactly).
 
+## 2026-12-06: a Finnish form's street box took an Irish street, because the boxes didn't say whose address
+
+**What happened.** On the second blind set of non-US address boxes, the first try let 24 wrong values in. Finland's
+YTJ Y4 form ("New street address (street or road)", "Postal code", "Town or City") took the Irish, New Zealand and
+Italian streets and postcodes; Chile's SII F4415 took Italy's "Via Santa Sofia"; Hong Kong's "Area Code" list took
+"CA". None of those boxes names a country, so the rule that a block takes only its own country's addresses had nothing
+to go on, and a box the reader couldn't place fell to the old rule that lets any US part in.
+
+**Why.** The country was on the page, in its address (ytj.fi, sii.cl, ird.gov.hk), not in the boxes' words.
+
+**Rules.**
+- A block with no country box and no word for an address abroad is for the country of the site's own domain; a domain
+  people use for its letters (.io, .ai, .co) counts only under a government's name.
+- On another country's site, a box the address reader can't place takes no US part.
+
+## 2026-12-06: "Address (including postcode)" was read as a postcode box
+
+**What happened.** Ireland's TR2 asks for "Address (Incl. Eircode) in this State where the company's books ... can be
+produced". The box was read as a postcode box (the word Eircode) and as a state box (the word State), so the whole
+Irish address could not go in. The same reading made a US "Address (including ZIP code)" box a ZIP box.
+
+**Why.** The box's part was read from the first part-word in its label, and "including" says the opposite: the box
+takes the whole address, postcode and all.
+
+**Rules.**
+- A box that asks for an address including its postcode takes the whole address.
+- Words that only say where or explain ("in this State", "for the UK this will be your postcode", an imperative
+  "State your address") are not the box's part.
+
+## 2026-12-06: a 〒 box had no letters, so it fell to the rule that lets any part in
+
+**What happened.** A Japanese form's postcode box is labelled "〒" and nothing else. The address reader looked for
+letters, found none, treated the box as unlabelled and handed it to the older rule, which lets any piece of an approved
+US address in: "78701" went into a Japanese postcode box.
+
+**Why.** A symbol is a label. The fallback for a box the reader can't place was the broadest rule, not the narrowest.
+
+**Rules.**
+- A box's own words include its symbols (〒); a label of symbols alone is still a label.
+- When the reader can't place a box, it takes less, never more (see the site rule above).
+
+## 2026-12-06: a rule for writing a region the other way dropped California from a US form's box
+
+**What happened.** While fixing the first non-US set, a rule let a "home" region be written the other way only on its
+own country's forms. It fixed nothing in that set and made the US set 2 miss California, Texas and Illinois in
+Companies House's County/Region box. It was reverted.
+
+**Why.** A rule tuned on one set was scored on that set alone before the next run of the others.
+
+**Rules.**
+- Every rule change is scored on every held-out set before it is kept; the held-out test pins each set's misses and
+  lets-in exactly, so a change like this fails it.
+
 ## 2026-12-06: a quote inside Odelia's prompt broke every filer file that loads it, unseen by the one-file tests
 
 **What happened.** A sentence added to the step prompt's address rule in `worker/filer/src/model.ts` quoted a box's

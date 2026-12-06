@@ -144,6 +144,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+### 2026-12-06: addresses from any country, on forms Odelia has never seen
+
+A UK, Canadian, Australian, Indian, Japanese or Malaysian approved address went nowhere but whole: the address rules
+read a US line only, and the old any-part rule let a US ZIP into an Eircode or a 〒 box. A separate agent collected 50
+boxes from 27 official sources in 16 countries, blind: main 12 of 32 boxes and 32 of 120 right values, the first try 27
+and 106, after general fixes 29 and 117, with 34 wrong or unsure values in, each named with its reason (a section
+heading says whose address). A second agent then collected 53 boxes from 15 sources in 12 more countries, blind: main
+14 of 33 and 40 of 117, the first try 20 and 69 with 30 in (an Irish street in Finland's YTJ form, a Chilean
+municipality read as a city), and after general fixes 33 of 33, 111 of 117 and 2 in. The fixes: the site's own country
+where the boxes don't say, a postcode anywhere after the street, a suburb before the city, Malay (alamat, poskod,
+negeri, bandar) and Chilean (comuna, oficina) box words, "Address (including postcode)" as the whole address. The US,
+name, date and phone sets are unchanged. Judgment calls the collectors made, kept in the sets: a written-out province
+on a form with a country box is unsure; a street whose unit has no box of its own is unsure beside a number box.
+
 ### 2026-12-06: addresses on forms Odelia has never seen
 
 Nearly every filing asks for an address, and most forms split it (I-9's Street and Apt. Number, SEC's Street Address 1
