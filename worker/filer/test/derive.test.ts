@@ -120,6 +120,42 @@ test("on a form of the number's own country, the number goes in as it is dialled
   assert.ok(ok("(415) 555-0134", "Phone", "https://www.irs.gov/ss4"));
 });
 
+test("a phone box's own words say whose number it takes: a printed code, a country, a number abroad, an example", () => {
+  const H: Payload = { fields: [["Mobile in India", "+91 98765 43210"], ["Mobile in China", "+86 138 0013 8000"], ["Office phone in Japan", "+81 3 1234 5678"], ["Office phone in South Africa", "+27 21 123 4567"], ["Mobile in the Philippines", "+63 917 123 4567"], ["Office phone in the Netherlands", "+31 20 123 4567"], ["Office phone in the UK", "+44 20 7946 0958"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  const ok = (v: string, c: Control, site?: string, pg?: Control[]) => !!fieldFor(v, H, c, pg, site);
+  const gst = "https://cbic-gst.gov.in/forms.pdf", jp = "https://www.soumu.go.jp/form.pdf", za = "https://www.labour.gov.za/ui8.pdf";
+  // "(+91)" printed: an Indian number, without its code; a Chinese mobile is not one
+  assert.ok(ok("9876543210", box("Mobile Number of the Authorised Signatory", { hint: "(+91)" }), gst));
+  assert.equal(ok("+8613800138000", box("Mobile Number of the Authorised Signatory", { hint: "(+91)" }), gst), false);
+  // a box for the number in the country of origin takes no Indian number, and the others with their codes
+  const origin = box("Telephone Number", { hint: "Address of Non-Resident Taxable Person in the Country of Origin" });
+  assert.equal(ok("9876543210", origin, gst), false);
+  assert.equal(ok("+919876543210", origin, gst), false);
+  assert.ok(ok("+442079460958", origin, gst));
+  assert.equal(ok("02079460958", origin, gst), false);
+  // a box that names its country takes that country's numbers only
+  assert.ok(ok("0312345678", box("Phone number (in Japan)"), "https://www.example.com/visa"));
+  assert.equal(ok("+8613800138000", box("Phone number (in Japan)"), jp), false);
+  // an example written as dialled at home: the number that way only
+  const ex = box("電話番号", { hint: "03－○○○○-○○○○ （携帯 090－○○○○-○○○○）" });
+  assert.ok(ok("0312345678", ex, jp));
+  assert.equal(ok("+81312345678", ex, jp), false);
+  // "Code: .... Phone number: ....": the area code as dialled at home, then the rest; another country's parts don't fit
+  const line = [box("Code:"), box("Phone number:"), box("Fax number:")];
+  assert.ok(ok("021", line[0], za, line) && ok("1234567", line[1], za, line));
+  assert.equal(ok("20", line[0], za, line), false, "the UK's area code on a South African line");
+  // "country code + area code + number": the number with its code, with or without the +, never as dialled at home
+  const pmrf = box("Mobile Number (Required)", { hint: "(COUNTRY CODE + AREA CODE + TELEPHONE NUMBER)" });
+  assert.ok(ok("+639171234567", pmrf, "https://www.philhealth.gov.ph/pmrf.pdf") && ok("639171234567", pmrf, "https://www.philhealth.gov.ph/pmrf.pdf"));
+  assert.equal(ok("09171234567", pmrf, "https://www.philhealth.gov.ph/pmrf.pdf"), false);
+  // "avec indicatif pays" on the next box asks for a code; it is not a country-code box
+  const ee2 = [box("Téléphone(s)", { hint: "avec indicatif pays" }), box("Téléphone(s) - second, avec indicatif pays")];
+  assert.ok(ok("+442079460958", ee2[0], "https://formalite.inpi.fr/ee2.pdf", ee2));
+  assert.equal(ok("02079460958", ee2[0], "https://formalite.inpi.fr/ee2.pdf", ee2), false);
+  // Dutch "Telefoonnummer" is a phone box
+  assert.ok(ok("0201234567", box("Telefoonnummer"), "https://download.belastingdienst.nl/form.pdf"));
+});
+
 test("a country-code list: the one option with that code", () => {
   const c = box("Country code", { tag: "select", type: "select", options: ["Brazil (+55)", "Mexico (+52)", "United States (+1)", "Canada (+1)"] });
   assert.ok(optionFor("Brazil (+55)", P, c));

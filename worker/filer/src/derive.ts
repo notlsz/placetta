@@ -232,7 +232,7 @@ export function partRenderings(t: Ymd, part: DatePart, c: FieldText): string[] {
 // ---------------------------------------------------------------- phone numbers
 
 export type Tel = { cc?: string; national: string; groups: string[]; written: string; nanp: boolean };
-const PHONE_FIELD = /phone|\btel\b|tel[eé]fono|telef[oóô]nic|t[ée]l[ée]phone|telefon|telephone|mobile|\bcell|celular|m[óo]vil|handy|\bfax\b|\bgsm\b|contact (tele)?(phone )?(number|no\b)|телефон|電話|电话|手机|手機|携帯|전화|휴대폰|ponsel|điện thoại|puhelin/i;
+const PHONE_FIELD = /phone|\btel\b|tel[eé]fono|telef[oóô]nic|t[ée]l[ée]phone|telefoon|telefon|telephone|mobile|\bcell|celular|m[óo]vil|handy|\bfax\b|\bgsm\b|contact (tele)?(phone )?(number|no\b)|телефон|電話|电话|手机|手機|携帯|전화|휴대폰|ponsel|điện thoại|puhelin/i;
 /** An approved value that is one phone number: digits and the usual marks only, 7 to 15 digits, its country code only
  *  where it's written with a + and set apart ("+55 11 ...", "+1 (415) ..."). A field labelled as a phone is the only
  *  source: an ID or a ZIP is never read as a number to split. */
@@ -264,7 +264,7 @@ function areaOf(t: Tel): { area: string; local: string; localWritten: string } |
 }
 
 const CC = /country ?(dial(l?ing)? )?code|dial(l?ing)? code|c[oó]digo (de|do) pa[ií]s|prefijo (del? )?pa[ií]s|prefijo internacional|indicativo (del? )?pa[ií]s|prefixo (do )?pa[ií]s|prefisso (del )?paese|code (du )?pays|indicatif (pays|international|t[ée]l[ée]phonique)|l[äa]ndervorwahl|landesvorwahl|prefisso internazionale|landcode|landnummer|landskod|maan tunnus|国家代码|国际区号|国番号|код страны|국가번호|kod kraju|ülke kodu/i;
-const AREA = /area ?code|\bddd\b|\blada\b|c[oó]digo de [aá]rea|prefijo|vorwahl|prefisso|indicatif r[ée]gional|netnummer|riktnummer|suuntanumero|区号|區號|市外局番|код города|지역번호|kierunkowy|alan kodu/i;
+const AREA = /area ?code|\bstd( code)?\b|\bddd\b|\blada\b|c[oó]digo de [aá]rea|prefijo|vorwahl|prefisso|indicatif r[ée]gional|netnummer|riktnummer|suuntanumero|区号|區號|市外局番|код города|지역번호|kierunkowy|alan kodu/i;
 const PREFIX = /\bprefix\b|\bexchange\b|first (three|3)|middle (three|3)/i;
 const LINE = /\bsuffix\b|line number|last (four|4)/i;
 /** The rest of a number, in the box after its area code: "numero", "Número", "Nummer", "No." */
@@ -286,10 +286,14 @@ export function telPart(c: FieldText, page: FieldText[] = [c]): TelPart | null {
   if (CC.test(s)) return "tel_cc";
   if (areaBox(c)) return "tel_area";
   const prev = at > 0 ? page[at - 1] : null, prev2 = at > 1 ? page[at - 2] : null;
+  // "Code: ..... Phone number: ....." on one line: a box that says only Code, right before a phone box
+  const next = at >= 0 && at + 1 < page.length ? page[at + 1] : null;
+  if (/^code$/i.test(bare(c.label)) && !!next && phoneish(next) && !CC.test(ownSaid(next))) return "tel_area";
   const onPhoneLine = phoneish(c) || (!!prev && areaBox(prev)) || (!!prev2 && areaBox(prev2) && !!prev && PREFIX.test(said(prev)));
   if (PREFIX.test(s) && onPhoneLine) return "tel_prefix";
   if (LINE.test(s) && onPhoneLine) return "tel_line";
-  if (REST.test(bare(c.label)) && !!prev && areaBox(prev)) return "tel_local";
+  const areaBefore = !!prev && (areaBox(prev) || (/^code$/i.test(bare(prev.label)) && phoneish(c)));
+  if (REST.test(bare(c.label)) && areaBefore) return "tel_local";
   // three boxes on one phone line sized 3, 3 and 4 (a US form that labels them all "Phone")
   if (phoneish(c) && at >= 0 && c.max) {
     let a = at; while (a > 0 && phoneish(page[a - 1]) && page[a - 1].max) a--;
@@ -297,7 +301,7 @@ export function telPart(c: FieldText, page: FieldText[] = [c]): TelPart | null {
     if (run.length === 3 && run.map((x) => x.max).join() === "3,3,4" && run.every(phoneish)) return (["tel_area", "tel_prefix", "tel_line"] as const)[at - a] ?? null;
   }
   if (!phoneish(c)) return null;
-  return page.some((x) => x !== c && areaBox(x)) ? "tel_local" : "tel";
+  return page.some((x) => x !== c && areaBox(x)) || areaBefore ? "tel_local" : "tel";
 }
 
 /** A mask in the field's hint ("999-999-9999", "(___) ___-____", "XXX XXX XXXX"), with as many places as the number has
@@ -327,33 +331,67 @@ const CALLING: Record<string, string> = {
 const TRUNK_0 = new Set("GB IE DE AT CH FR BE NL SE FI AU NZ JP KR CN TW IN ZA TR IL MY TH ID PH VN".split(" "));
 const MOBILE_NO_0: Record<string, RegExp> = { IN: /^[6-9]\d{9}$/, CN: /^1\d{10}$/ };
 /** "Phone (with country code)", "in international format": the box asks for the code, wherever the form is. */
-const WITH_CC = /(incl\w*|with|inkl\w*|mit|con|com|avec)\.?\s+(the\s+|your\s+)?(country|international|l[äa]nder|pa[ií]s|pays)|international (format|number)|\+\s?country|\+\s?\(?cc\)?/i;
+const WITH_CC = new RegExp(`(incl\\w*|with|inkl\\w*|mit|con|com|avec)\\.?\\s+(the\\s+|your\\s+|l'|el\\s+|o\\s+|der\\s+|le\\s+|il\\s+)?(${CC.source}|country|international|l[äa]nder|pa[ií]s|pays|indicatif)|international (format|number)|country code\\s*(\\+|and|&)\\s*area|\\+\\s?country|\\+\\s?\\(?cc\\)?`, "i");
+/** A box for a number abroad: "Telephone (country of origin)", "Overseas phone", "Téléphone à l'étranger". */
+const AWAY = /\b(foreign|abroad|overseas|outside|non-?resident|country of (origin|residence)|home country)\b|(in|of|within) (the |its |their |your )?(home |own |origin )?country\b|[ée]tranger|extranjero|exterior|ausland|estero|buitenland/i;
+/** The one country a box's own words name ("Singapore Mobile Number", "Phone number (in Vietnam)"), or null. */
+function countryNamedIn(text: string): string | null {
+  const words = text.split(/[\s(),/:;–-]+/).filter(Boolean), found = new Set<string>();
+  for (let i = 0; i < words.length; i++) for (let n = 1; n <= 4 && i + n <= words.length; n++) {
+    const w = words.slice(i, i + n).join(" ");
+    // a name as a name: capitalised, and never "us" or "in" as plain words
+    if (!/^\p{Lu}/u.test(w) || /^(us|in)$/i.test(w) && w !== "US") continue;
+    const k = countryCodeOf(w);
+    if (k) found.add(k);
+  }
+  return found.size === 1 ? [...found][0] : null;
+}
+/** A country code printed alone in a box's words, as the code its number takes: "(+91)", "Mobile +55". */
+const printedCode = (text: string) => text.match(/\(\s*\+\s?(\d{1,3})\s*\)|(?:^|\s)\+\s?(\d{1,3})\s*$/)?.slice(1).find(Boolean) ?? null;
+/** A number written as dialled at home in a box's example or mask: "03-XXXX-XXXX", "e.g. 020 1234 5678". */
+const HOME_EXAMPLE = /(^|[^\d+])0\d{1,4}\s*[-－‐.)\s]/;
 
 /** The ways this number may be typed into a field that takes this part. On a form of the number's own country (its
  *  site's domain, read by siteCountry) the number goes in as it is dialled there, unless the box asks for the code. */
 export function telRenderings(t: Tel, part: TelPart, c: FieldText, page: FieldText[] = [c], site?: string): string[] {
   const s = said(c);
   const area = areaOf(t);
+  // whose number this box takes: the country its words name, else its site's, and none where it is for a number abroad
+  const cc0 = t.cc ?? (t.nanp ? "1" : undefined);
+  const of = cc0 ? (CALLING[cc0] ?? "").split(" ").filter(Boolean) : [];
+  const away = AWAY.test(s), named = countryNamedIn(s), siteK = siteCountry(site), printed = printedCode(s);
+  const homeK = away ? null : named ?? siteK;
+  if (of.length) {
+    if (printed && printed !== cc0) return [];
+    if (named && !away && !of.includes(named)) return [];
+    if (away && (named ?? siteK) && of.includes((named ?? siteK)!)) return [];
+  }
+  const ccBox = (x: FieldText) => CC.test(said(x)) && !WITH_CC.test(said(x));
+  // a phone line's parts on a form of one country, with no country-code box: that country's numbers only
+  if (part !== "tel" && part !== "tel_cc" && of.length && homeK && !of.includes(homeK) && !page.some((x) => x !== c && ccBox(x))) return [];
+  const atHome = !!homeK && of.includes(homeK) && TRUNK_0.has(homeK);
   if (part === "tel_cc") return t.cc ? [`+${t.cc}`, t.cc] : [];
-  if (part === "tel_area") return area ? [area.area] : [];
+  if (part === "tel_area") return area ? [atHome && !area.area.startsWith("0") ? `0${area.area}` : area.area] : [];
   if (part === "tel_prefix") return t.nanp ? [t.national.slice(3, 6)] : [];
   if (part === "tel_line") return t.nanp ? [t.national.slice(6)] : [];
   if (part === "tel_local") return area ? [...new Set([area.local, area.localWritten])] : [];
   // the whole number: without its country code only where the field or the page holds it (a "+852" printed before the
-  // box, a country-code dropdown) or the number never had one; with it, written as one string
-  const ccHere = !!t.cc && (new RegExp(`(^|[^\\d])\\+\\s?${t.cc}(?!\\d)`).test(s) || page.some((x) => x !== c && CC.test(said(x))));
-  const home = !!t.cc && !ccHere && !WITH_CC.test(said(c)) && (CALLING[t.cc] ?? "").split(" ").includes(siteCountry(site) ?? "-");
+  // box, a country-code dropdown) or the number never had one; with it, written as one string. On a form of its own
+  // country it goes in as dialled there, unless the box asks for the code.
+  const ccHere = !!t.cc && (new RegExp(`(^|[^\\d])\\+\\s?${t.cc}(?!\\d)`).test(s) || page.some((x) => x !== c && ccBox(x)));
+  const withCc = WITH_CC.test(s);
+  const home = !!t.cc && !ccHere && !withCc && !!homeK && of.includes(homeK);
   const out: string[] = [];
-  const at = home ? siteCountry(site)! : "";
-  if (home && TRUNK_0.has(at) && !t.national.startsWith("0") && !MOBILE_NO_0[at]?.test(t.national)) out.push(`0${t.national}`, `0${t.written}`);
+  if (home && TRUNK_0.has(homeK!) && !t.national.startsWith("0") && !MOBILE_NO_0[homeK!]?.test(t.national)) out.push(`0${t.national}`, `0${t.written}`);
   else if (!t.cc || ccHere || home) {
     out.push(t.national, t.written);
     if (t.nanp) { const n = t.national; out.push(`${n.slice(0, 3)}-${n.slice(3, 6)}-${n.slice(6)}`, `(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}`, `${n.slice(0, 3)}.${n.slice(3, 6)}.${n.slice(6)}`, `${n.slice(0, 3)} ${n.slice(3, 6)} ${n.slice(6)}`); }
     const mk = masked(t.national, c.hint);
     if (mk) out.push(mk);
   }
-  const cc = t.cc ?? (t.nanp ? "1" : undefined);
-  if (cc && !ccHere) out.push(`+${cc}${t.national}`, `+${cc} ${t.national}`);
+  // a box whose example is written as dialled at home takes the number that way only
+  if (home && HOME_EXAMPLE.test(c.hint ?? "") && !/\+/.test(s)) return [...new Set(out)];
+  if (cc0 && !ccHere) out.push(`+${cc0}${t.national}`, `+${cc0} ${t.national}`, ...(withCc ? [`${cc0}${t.national}`] : []));
   return [...new Set(out)];
 }
 

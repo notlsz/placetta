@@ -21,6 +21,13 @@
 // general fixes (the site's own country, a postcode anywhere after the street, a suburb before the city, Malay and
 // Chilean box words) 33, 111 and 2 (each in KNOWN: an advisor's Eircode box by its section heading, and "Unit 5" in a
 // "Unit Number" box), the six still refused being region names the approved line doesn't hold ("RM").
+// heldout-phones.json: 45 phone boxes from official forms in 22 countries (HMRC, ASIC, Inland Revenue NZ, CRO, IRCC,
+// IRS, GST REG-01 and REG-09, the Shanghai company form, MIC, NTS, IRAS, MOM, HK IRD, two Gewerbeanmeldungen, cerfa EE2,
+// EX-15, INPS, the Belastingdienst, UIF and Home Affairs, LHDN, PhilHealth, COFEPRIS, Brazil's access-to-information form),
+// collected blind after a phone was first written as dialled at home on its own country's forms, and scored before any
+// change for it: main filled 12 of its 44 boxes, 20 of 60 right values, and let 10 wrong values in (a Chinese mobile in
+// a box printed "(+91)"); the first try 34, 43 and 14 wrong; after general fixes (a printed code, a country the box
+// names, a box for a number abroad, a home example, Dutch "telefoon", a lone Code box before the number) 40, 54 and 4.
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -39,7 +46,7 @@ type Set = { approved: [string, string][]; items: Item[] };
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Set;
 // 1: collected first, with the rules written against it; 2: collected after, scored before any change for it
 // names: person-name boxes, collected before the name rules and scored on main first
-const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json") };
+const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json") };
 const payloadOf = (set: Set): Payload => ({ fields: set.approved.map(([en, value]) => ({ label: { en, zh: en }, value })) });
 
 const control = (r: Raw, n: number): Control => ({ selector: `#c${n}`, tag: "input", type: "text", label: "", name: "", id: "", autocomplete: "", value: "", ...r });
@@ -131,10 +138,35 @@ const KNOWN: Record<string, string[]> = {
     // unit box, so the guard allows both
     "za-da185-5-unit: Unit 5",
   ],
+  phones: [
+    // the number with its country code, in a box for that country's numbers that shows no format: the collector rates
+    // it unsure; it is the same number, written the way every country's line reads
+    "gb-vat484-phone: +442079460958", "gb-vat2-partner-phone: +442079460958", "nz-cr04-phone: +6491234567",
+    "ie-rbn1-presenter-phone: +35312345678", "ie-sep-contact-phone: +35312345678", "us-ss4-applicant-phone: +14155550134",
+    "in-reg01-mobile: +919876543210", "cn-sh-company-phone: +8613800138000", "cn-sh-liaison-mobile: +8613800138000",
+    "jp-isa-org-phone: +81312345678", "kr-nts73-business-phone: +8221234567", "sg-iras-giro-contact: +6561234567",
+    "sg-mom-sponsor-phone: +6561234567", "hk-ir1249-daytime: +85223456789", "de-muenster-betrieb-phone: +49301234567",
+    "de-muenster-hauptniederlassung-phone: +49301234567", "de-heilbronn-betrieb-telefon: +49301234567",
+    "es-ex15-notif-mobile: +34612345678", "it-inps-sc82-telefono: +390612345678", "nl-bd-kvk-owner-phone: +31201234567",
+    "my-lhdn-borangb-phone: +60312345678", "my-kpdn-csa-tel: +60312345678", "ph-sec-contact-mobile: +639171234567",
+    // the code's digits without its +, in a box that asks for the code: unsure here, right on IRCC's and PhilHealth's
+    "nz-ir742-mobile: 919876543210", "fr-ee2-foreign-company-phone: 442079460958", "fr-ee2-correspondence-phone: 33123456789",
+    // a box whose section heading, not its own words, says the number is abroad (an overseas employer, a recruitment
+    // agency abroad, an offshore applicant, a foreign company): which number goes there is the model's call
+    "ie-sep-agency-phone: 012345678", "ie-sep-agency-phone: +35312345678", "sg-mom-overseas-employer-phone: 61234567",
+    "hk-ir1458-contact-phone: 23456789", "nz-ir742-mobile: +6491234567", "fr-ee2-foreign-company-phone: +33123456789",
+    // print forms whose area code sits in a printed "( )" or "(code)" with no box of its own: the collector rebuilt them
+    // as two boxes with one label, so the guard can't tell the area code's box from the number's
+    "au-asic486-phone-area: 0255501234", "au-asic486-phone-number: 0255501234", "au-asic486-phone-number: +61255501234",
+    "za-bi1738-employer-phone: 0211234567", "za-bi1738-employer-phone: +27211234567",
+    // a Singapore office line in a "Singapore Mobile Number" box: which numbers are mobiles is not read
+    "sg-mom-sg-mobile: 61234567", "sg-mom-sg-mobile: +6561234567",
+  ],
 };
 
 test("held-out agency fields: no wrong date, number, name or address part gets in", () => {
-  for (const name of Object.keys(SETS)) assert.deepEqual(score(name).let_in, KNOWN[name] ?? [], `set ${name}: a wrong value was allowed`);
+  // the same values, in any order (KNOWN groups them by reason)
+  for (const name of Object.keys(SETS)) assert.deepEqual([...score(name).let_in].sort(), [...(KNOWN[name] ?? [])].sort(), `set ${name}: a wrong value was allowed`);
 });
 
 test("held-out agency fields: the dates and phone numbers fill as each form asks", () => {
@@ -169,4 +201,12 @@ test("held-out address boxes from 12 more countries, collected after: a Malaysia
     "au-402-origin-state: Región Metropolitana de Santiago", "au-402-origin-state: RM", "au-402-origin-state: Città metropolitana di Milano",
     "gb-osch02-b2-county: Región Metropolitana de Santiago", "gb-osch02-b2-county: RM", "gb-osch02-b2-county: Città metropolitana di Milano",
   ]);
+});
+
+test("held-out phone boxes from 22 countries, collected after: a number goes in as each country's form asks", () => {
+  const s = score("phones");
+  assert.equal(s.fields_filled, 40);
+  // the print forms' printed "( )" and "(code)" (see KNOWN), Mexico's long-distance 01 (gone since 2019), and Brazil's
+  // DDD in a "Telefone (DDD + número)" box rebuilt as two
+  assert.deepEqual(s.missed, ["au-asic486-phone-area: 02", "au-asic486-phone-number: 55501234", "za-bi1738-employer-phone: 1234567", "mx-cofepris-lada: 01(55)", "mx-cofepris-lada: 0155", "br-lai-ddd: 11"]);
 });

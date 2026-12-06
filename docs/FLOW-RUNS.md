@@ -144,6 +144,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+### 2026-12-06: phone numbers on any country's forms
+
+India's GST mobile box, the one date or phone box of 67 that Odelia still couldn't fill, asks for the ten digits; the
+approved number carried +91, and nothing told the guard the form was India's. The form's site does now, so the first
+try wrote a number as it is dialled at home on its own country's forms. Set 2 caught that try writing Taiwanese,
+Vietnamese and Irish numbers without the 0 those countries dial at home, which its collector had marked wrong, so a home
+number now carries that 0 (not in Spain or Italy, and not on India's or China's mobiles). A separate agent then
+collected 45 phone boxes from official forms in 22 countries, blind: main 12 of 44 boxes, 20 of 60 right values and 10
+wrong values in (a Chinese mobile in India's "(+91)" box, an Indian number in its "Country of Origin" box); the first
+try 34, 43 and 14; after general fixes 40, 54 and 4, each named with its reason. The fixes read whose number a box
+takes from its own words (a printed code, a country it names, a number abroad, an example written at home), read
+"avec indicatif pays" as asking for the code, and read Dutch "Telefoonnummer". Every other set is unchanged.
+
 ### 2026-12-06: addresses from any country, on forms Odelia has never seen
 
 A UK, Canadian, Australian, Indian, Japanese or Malaysian approved address went nowhere but whole: the address rules
