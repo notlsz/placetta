@@ -169,6 +169,8 @@ function account(o: { filings?: ReturnType<Services["filings"]>; mail?: string }
       if (action === "files_search") return { files: [{ id: "drv1", name: "lease.txt", size: 120, modified: "2026-09-01" }] } as T;
       if (action === "files_import") { if (body.file_id !== "drv1") throw new Error("That file wasn't found in the drive."); const path = "ws/drive/lease.txt"; stored.set(path, new Blob(["LEASE. Tenant: Lucky Leaf Tea LLC. Premises: 136-20 Roosevelt Ave, Flushing, NY 11354. Term ends 2031-08-31."])); return { document: { id: "imp1", name: "lease.txt", path, size: 120, mime: "text/plain" } } as T; }
       if (action === "books_income") return { year: body.year, total_income: 512000, currency: "USD" } as T;
+      if (action === "bank_accounts") return { available: true, links: [{ institution: "First Platypus Bank", status: "linked", accounts: [{ name: "Business Checking", mask: "0000", type: "depository", current: 24210.55, available: 23980.1, currency: "USD" }] }] } as T;
+      if (action === "bank_transactions") return { waiting: false, transactions: [{ date: "2026-12-03", name: "City of San Jose", amount: 375, currency: "USD", pending: false, category: null }] } as T;
       if (action === "pos_sales") return { source: "Square", months: [body.from_month ?? "2026-09"], rows: [{ month: "2026-09", location: "Flushing", orders: 2140, net_sales: 61234.5, tax: 5434.57 }], complete: true, how: "Square completed orders." } as T;
       if (action === "places_read") return { places: [{ source: "Google Business Profile", name: "Lucky Leaf Flushing", address: { line1: "136-20 38th Ave", city: "Flushing", region: "NY", postal: "11354" }, phone: "+17185550100", hours: ["Mon 10:00-22:00"] }], read: ["google_business"] } as T;
       // the second read finds Xero down: the tool must say so clearly, not crash the run
@@ -857,6 +859,7 @@ async function toolMatrix() {
         ["find_documents", { query: "permit" }], bad("find_documents", { query: "zzqx-nothing-by-this-name" }),
         ["import_file", { source: "gdrive", file_id: "drv1" }], bad("import_file", { source: "gdrive", file_id: "ghost" }),
         ["get_income", { year: 2025 }], bad("get_income", { year: 1999 }),
+        ["get_bank", { days: 30 }], bad("get_bank", { days: 0 }),
         ["get_sales", { from_month: "2026-09" }], bad("get_sales", { from_month: "September" }),
         ["get_staff", { from: "2026-10-01", to: "2026-10-14" }], bad("get_staff", { from: "2026-02-30" }),
         ["connected_locations", {}], bad("connected_locations", { source: "myspace" }),

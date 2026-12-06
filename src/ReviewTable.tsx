@@ -135,6 +135,20 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
   const [density, setDensity] = useState<Density>(readDensity);
   const phone = useNarrow(641);
   const [showFilters, setShowFilters] = useState(false);
+  // the table's frame fades at its right edge while there are more columns to scroll to, as a sheet does, instead of
+  // cutting a heading off mid-word with no sign that more is there
+  const frame = useRef<HTMLDivElement>(null);
+  const [moreRight, setMoreRight] = useState(false);
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const look = () => setMoreRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+    look();
+    el.addEventListener("scroll", look, { passive: true });
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(look) : null;
+    ro?.observe(el);
+    return () => { el.removeEventListener("scroll", look); ro?.disconnect(); };
+  });
   const f = useMemo(() => filterGrid(grid, { store, status, region, stage, mine: mine ? mineId ?? null : null }), [grid, store, status, region, stage, mine, mineId]);
   const rows = useMemo(() => sortRows(f.rows, sort, lang), [f.rows, sort, lang]);
   const shown: ReviewGrid = useMemo(() => ({ columns: f.columns, rows }), [f.columns, rows]);
@@ -400,7 +414,7 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
           {narrowed && <button type="button" className="sbtn quiet" onClick={reset}>{zh ? "清除筛选" : "Clear the filters"}</button>}
         </div>
       ) : phone ? cards : (
-        <div className="rv-scroll" data-hscroll tabIndex={-1}>
+        <div ref={frame} className={"rv-scroll" + (moreRight ? " more-r" : "")} data-hscroll tabIndex={-1}>
           <table className="rv-t" aria-label={zh ? "审阅表：门店为行，许可为列" : "Review table: stores as rows, permits as columns"} aria-describedby="rv-keys">
             <thead>
               <tr className="rv-groups">

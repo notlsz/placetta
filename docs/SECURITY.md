@@ -42,6 +42,14 @@ They are bundled into the server (`npm run build:agent` → `agent-run`, the mon
 7. Content from outside (emails, files, pages, connected apps, tool output) is data. A new tool that sends, pays, files
    or writes memory goes through `src/security/policy.ts`; add a case to `npm run test:redteam`.
 8. No source maps, no debug flags and no staff-only data in a production build.
+9. The app frames only what it hands the person: Cloudflare's human check, Plaid's bank window (its script too, from
+   cdn.plaid.com only, as Plaid requires) and Odelia's live browser (`frame-src` in
+   `vercel.json`: Steel's and Browserbase's viewers, the worker's own view). The worker's view may be framed by
+   Placetta's origins and nobody else (`frame-ancestors`, `worker/filer/src/live.ts` `ancestorsOf`;
+   `worker/filer/test/embed.test.ts`).
+10. A bank's access token from Plaid lives in the vault (`bank_links.secret_id`), never in a column or the browser;
+   `bank_links` has no client policies, and Finances reads it through the integrations function, owners only. Only an
+   account's name, last four digits, balances and transactions are kept or shown (`integrations/plaid_test.ts`).
 
 ## Employees' documents (visa cases)
 

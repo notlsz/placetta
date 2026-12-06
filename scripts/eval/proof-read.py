@@ -160,10 +160,27 @@ def walled(text):
     return len(t) < 1500 or (len(t) < 6000 and bool(WALL.search(t))) or not_found(text)
 
 
+def read_again(fetch, quote, tries=4, wait=5):
+    """More reads of a page that answered with its site's own not-found page, for a sentence found there before.
+    `fetch(ua)` returns (text, status). Thailand's Revenue Department answered its VAT page's address with the real
+    page on about three requests in eight and its "404" page on the rest (measured 2026-12-05, seconds apart, whatever
+    the agent), so one retry called a page gone that was there, and the next run found it again. Returns the first
+    (text, status) that holds the sentence, or None when none of `tries` did."""
+    for k in range(tries):
+        if wait:
+            time.sleep(wait)
+        text, status = fetch("curl/8.5.0" if k % 2 == 0 else UA)
+        if text is not None and norm(quote) in norm(text):
+            return text, status
+    return None
+
+
 def norm(s):
     s = s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"').replace(" ", " ")
     s = re.sub(r"\s+", " ", s)
     s = re.sub(r"\s+([.,;:)])", r"\1", s)
+    # French pages set a space inside their quotation marks one month and none the next (Montreal, 2026-12-05)
+    s = re.sub(r"«\s+", "«", s); s = re.sub(r"\s+»", "»", s)
     return s.strip().lower()
 
 
@@ -178,7 +195,7 @@ def main():
         before = {(e["read"], e["quote"]): e for e in json.load(open(out_path))}
     except (OSError, ValueError):
         before = {}
-    cache, log, bad, retried = {}, [], [], set()
+    cache, log, bad, retried, patient = {}, [], [], set(), set()
     for p in proofs:
         url = p["read"]
         if url not in cache:
@@ -195,10 +212,22 @@ def main():
             again = text_of(url, "curl/8.5.0" if text is not None and walled(text) else UA)
             if again[0] is not None and norm(p["quote"]) in norm(again[0]):
                 cache[url] = again; text, status = again
+        # still the site's own not-found page, for a sentence that was there last time: some sites answer one address
+        # both ways from one second to the next (read_again), so it is asked a few more times before it is carried
+        if was.get("found") and text is not None and not_found(text) and norm(p["quote"]) not in norm(text) and url not in patient:
+            patient.add(url)
+            got = read_again(lambda ua: text_of(url, ua), p["quote"])
+            if got:
+                cache[url] = got; text, status = got
         entry = {"id": p["id"], "read": url, "quote": p["quote"], "checked": today}
         if text is not None and norm(p["quote"]) in norm(text):
             n = norm(text); k = n.index(norm(p["quote"]))
             entry.update(method="curl", found=True, sha256=hashlib.sha256(n.encode()).hexdigest()[:16], context=n[max(0, k - 80):k + len(norm(p["quote"])) + 80])
+        elif was.get("found") and was.get("checked", "") > max(BROWSER_SEEN.get(url, ""), WEBFETCH_SEEN.get(url, "")) and (url in BROWSER_SEEN or url in WEBFETCH_SEEN or p["id"] in WEBFETCH or p["id"].split(":")[0] in WEBFETCH) and was.get("method") == "curl" and (text is None or walled(text)):
+            # a page listed as read by WebFetch or in a browser that curl has since read itself: the later day curl saw
+            # the sentence stands (until 2026-12-05 a day curl couldn't read it set the row back to the listed day,
+            # weeks older, and the claim aged from there)
+            entry.update(checked=was["checked"], method="curl", found=True, note=f"{'HTTP ' + status if text is None else NOT_FOUND_NOTE if not_found(text) else 'a bot wall or an empty page'} on {today}; last seen {was['checked']}")
         elif url in BROWSER_SEEN:
             on = BROWSER_SEEN[url]
             entry.update(checked=on, method="browser", found=True, note=f"curl got {status if text is None else 'the page without the sentence'}; read in a browser on {on}")

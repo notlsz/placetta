@@ -370,10 +370,12 @@ async function roundsLoop(o: {
   const st = o.state;
   st.started ??= new Date().toISOString();
   // the trace: every model call this run makes (the main loop's, the checker's, document reads) as a span
-  const since = () => Date.now() - Date.parse(st.started!);
+  // a span's start is taken from the same reading of the clock as its length: read twice, a millisecond could pass
+  // between the two and the span would end after the next one began (docs/LESSONS.md, 2026-12-05, "one span, one reading")
+  const since = (t: number) => t - Date.parse(st.started!);
   const send0 = o.send;
   o = { ...o, send: async (body, deep, role, onText) => {
-    const t0 = Date.now(), at = since();
+    const t0 = Date.now(), at = since(t0);
     try {
       const data = await send0(body, deep, role, onText);
       addSpan(st.trace ??= [], { ...modelSpan(role ?? "plan", at, Date.now() - t0, data as { usage?: unknown; model?: unknown; usd?: unknown }), r: st.rounds });
@@ -526,7 +528,7 @@ async function roundsLoop(o: {
     const home = ((w0.stores ?? []).find(x => x.stage === "opening") ?? w0.stores?.[0])?.address;
     const hit = instantLane(st.request, { home, files: o.files?.size ?? 0, ws: w0, today: daysFromNow(0) });
     if (hit) {
-      const t0 = Date.now(), at = since();
+      const t0 = Date.now(), at = since(t0);
       if (hit.sources.length) step({ state: "composing", label: B("Answered from the agency's own page", "根据机构官方页面作答") });
       else if (hit.kind === "status") step({ state: "composing", label: B("Read from your permits and stores", "读取自您的许可和门店") });
       st.text = o.lang === "zh" ? hit.text.zh : hit.text.en;
@@ -546,7 +548,7 @@ async function roundsLoop(o: {
   if (st.rounds === 0 && o.instant !== false && !cmd && !o.child && !st.waiting && mainRole !== "watch" && st.request && !(o.files?.size) && !channelRefuses(from, "prepare_application", {})) {
     const today = daysFromNow(0), started = typedStart(st.request, o.ws(), today);
     if (started) {
-      const t0 = Date.now(), at = since(), before = o.ws();
+      const t0 = Date.now(), at = since(t0), before = o.ws();
       apply(w => typedStart(st.request!, w, today)?.ws ?? w);
       const made = o.ws().apps.find(x => !before.apps.some(y => y.id === x.id));
       if (made) {
@@ -662,7 +664,7 @@ async function roundsLoop(o: {
         const refused = channelRefuses(from, name, input) ?? childRefuses(o.child, name);
         st.toolCalls = (st.toolCalls ?? 0) + 1;   // for the team's Agent health page
         let out: Record<string, unknown>, content: string, error: boolean;
-        const t0 = Date.now(), at = since();
+        const t0 = Date.now(), at = since(t0);
         if (refused) {
           // a refusal never ends at "no": it names the one next step past it and who takes it (src/nextPath.ts)
           const said = withNextPath(name, refused);

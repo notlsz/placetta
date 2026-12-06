@@ -33,7 +33,9 @@ export function LocalHold({ hold, compact }: { hold: Hold; compact?: boolean }) 
     editWs(audit("you", B("Undid the send before anything left", "在发出前撤销了发送"), hold.title));
     say(lang === "zh" ? "已撤销，没有发出任何内容。准备好后可以再次批准。" : "Undone. Nothing was sent. Approve it again when you're ready.");
   };
-  return <HoldBar until={hold.until} onUndo={undo} onSendNow={() => sendHeld(hold.key)} compact={compact} />;
+  // as an account's Send now does: the "Sending in 10 minutes" note gives way at once
+  const now = () => { sendHeld(hold.key); say(lang === "zh" ? "好的，现在发送。" : "Sending it now."); };
+  return <HoldBar until={hold.until} onUndo={undo} onSendNow={now} compact={compact} />;
 }
 
 /** The hold on one approval, if it has one: what NeedRow shows instead of its Approve button. */

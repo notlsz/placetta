@@ -6,7 +6,7 @@ import { signSpotOf } from "./forms/fill";
 import { signRule } from "./forms/esign";
 import { adoptedPng } from "./adoptedSignature";
 import { routeOf } from "./approvalRoute";
-import { whoFiles } from "./firstRun.ts";
+import { whoFiles, WHO_SAYS } from "./firstRun.ts";
 
 /** The form goes as Placetta's own copy of the PDF, which carries the signature: by email, fax or certified mail. */
 const paperRoute = (app?: Application) => { const r = routeOf(app); return r === "email" || r === "fax" || r === "mail"; };
@@ -28,6 +28,7 @@ import { preflight } from "./smart";
 import { riskBlocks, riskFlags } from "./risk";
 import { RiskCard, useRisk } from "./RiskCard";
 import { ProofPanel } from "./Proof";
+import { OdeliaBrowser, embedUrl } from "./OdeliaBrowser";
 import { FileCard, I, LevelTag, Modal, Pill, Sheet, StatusChip, feeText, feeTotal } from "./ui";
 import { INK, RouteLine } from "./pages";
 import { audit, filingBlockers } from "./core";
@@ -108,10 +109,7 @@ export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: stri
         {a.preview && <p className="sh-pv"><I.spark />{a.status === "ready"
           // filled at sign-up (src/plan/prefill.ts) on the registry's own copy of the agency's form
           ? (zh ? "已根据您的注册信息填好机构官方表格。提交前，快哉会对照机构现行要求核对。" : "Filled from your signup on the agency's own form. Placetta checks it against the agency's current rules before filing.")
-          : who === "odelia" || who === "online" ? (zh ? "来自快哉的登记库。开始计划后，Odelia 会向机构核实、填好表格并提交。" : "From Placetta's registry. When you start the plan, Odelia verifies it with the agency, fills it and files it.")
-          : who === "confirm" ? (zh ? "快哉的登记库尚未收录这一项的要求。开始计划后，Odelia 会查阅机构的官方页面，把原文和链接给您，再准备申请。" : "Not in Placetta's registry yet. When you start the plan, Odelia reads the agency's own page, shows you its words and the link, then prepares the application.")
-          : who === "you" ? (zh ? "来自快哉的登记库。这一步须由您本人办理；Odelia 会向机构核实并准备好她能准备的材料。" : "From Placetta's registry. This step is yours to do; Odelia verifies it with the agency and prepares what she can.")
-          : (zh ? "来自快哉的登记库。开始计划后，Odelia 会向机构核实并填好表格，由您提交。" : "From Placetta's registry. When you start the plan, Odelia verifies it with the agency and fills it; you send it.")}</p>}
+          : WHO_SAYS[who].note[lang]}</p>}
         <nav className="seg tabs" role="tablist">
           {tabs.map(x => <button key={x.k} type="button" role="tab" aria-selected={tab === x.k} onClick={() => onTab(x.k)}>{x.l}{x.n && <span>{x.n}</span>}</button>)}
         </nav>
@@ -133,11 +131,8 @@ export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: stri
         <footer className="sh-f sh-f-pv">
           {/* who files it, said the way the first screen says it (src/firstRun.ts whoFiles). Until 2026-12-03 every row
               said "Odelia fills and files it", a company registration handed in at a counter in Macau included. */}
-          <span>{who === "odelia" || who === "online" ? (zh ? "填写和提交由 Odelia 完成，每一步都经您批准。" : "Odelia fills and files it. Every step waits for your approval.")
-            : who === "confirm" ? (zh ? "Odelia 先查阅机构的官方页面核实要求，再准备申请。" : "Odelia reads the agency's own page first, then prepares the application.")
-            : who === "you" ? (zh ? "这一步由您本人办理。Odelia 准备她能准备的，并告诉您交到哪里。" : "This step is yours. Odelia prepares what she can and tells you where it goes.")
-            : (zh ? "Odelia 填好，由您提交。未经您批准，不会发出任何内容。" : "Odelia fills it and you send it. Nothing goes out without your approval.")}</span>
-          <Pill kind="ink" disabled={busy} onClick={fillAndFile}>{who === "odelia" || who === "online" ? (zh ? "填写并提交" : "Fill and file") : who === "confirm" ? (zh ? "让 Odelia 核实" : "Have Odelia confirm it") : (zh ? "让 Odelia 准备" : "Have Odelia prepare it")}</Pill>
+          <span>{WHO_SAYS[who].foot[lang]}</span>
+          <Pill kind="ink" disabled={busy} onClick={fillAndFile}>{WHO_SAYS[who].act[lang]}</Pill>
         </footer>
       ) : null}
     </Sheet>
@@ -656,9 +651,11 @@ const CHANNEL: Record<string, { en: string; zh: string }> = {
  *  sends itself (its packet, an owner-only form, a hand-signed form) ends with "I've sent it" and the agency's
  *  confirmation number; Odelia tracks it from there. */
 function FinishStep({ f }: { f: NonNullable<ReturnType<typeof useApp>["cloud"]>["filings"][number] }) {
-  const { lang, cloud, busy } = useApp();
+  const { lang, cloud, busy, b } = useApp();
   const zh = lang === "zh";
   const [conf, setConf] = useState("");
+  // the live step opens in Odelia's browser here (src/OdeliaBrowser.tsx), not in another tab
+  const [pane, setPane] = useState(false);
   const ask = [...(f.agent_log ?? [])].reverse().find(e => ["need_person", "needs_you", "wet_signature"].includes(e.kind));
   const upload = ask?.kind === "wet_signature" && ask.ref === "upload";
   // "Mail me the page" (file function, action kit): the form that needs ink, printed and mailed to the owner, with a
@@ -687,7 +684,9 @@ function FinishStep({ f }: { f: NonNullable<ReturnType<typeof useApp>["cloud"]>[
       <p>{ask ? (zh ? ask.zh : ask.en) : zh ? "快哉需要您完成一步。" : "Placetta needs you for one step."}</p>
       {live && !control && <p className="note">{zh ? "其余内容 Odelia 都已填好。页面一往下走，她就会自动继续。" : "Odelia filled everything else. She carries on by herself the moment the page moves on."}</p>}
       <div className="m-btns">
-        {f.handoff_url && <a className={live && !control ? "pill ink sm" : "pill quiet sm"} href={f.handoff_url} target="_blank" rel="noopener noreferrer">{control ? (zh ? "打开浏览器" : "Open browser") : live ? (zh ? "打开这一步" : "Open the step") : yours ? (zh ? "打开机构网站" : "Open the agency's site") : zh ? "打开" : "Open"}<I.ext /></a>}
+        {f.handoff_url && (live || control)
+          ? <button type="button" className={live && !control ? "pill ink sm" : "pill quiet sm"} onClick={() => setPane(true)}>{control ? (zh ? "打开浏览器" : "Open browser") : zh ? "打开这一步" : "Open the step"}</button>
+          : f.handoff_url && <a className="pill quiet sm" href={f.handoff_url} target="_blank" rel="noopener noreferrer">{yours ? (zh ? "打开机构网站" : "Open the agency's site") : zh ? "打开" : "Open"}<I.ext /></a>}
         {!cloud?.owner
           // Carrying on, uploading the signed copy and sending again are an owner's; the file function refuses members.
           ? <span className="note">{zh ? "需要工作区所有者完成这一步。" : "An owner of this workspace finishes this step."}</span>
@@ -712,9 +711,13 @@ function FinishStep({ f }: { f: NonNullable<ReturnType<typeof useApp>["cloud"]>[
           ? <button type="button" className="pill ink sm" disabled={busy} onClick={() => void cloud?.resumeFiling(f.id)}>{zh ? "交还" : "Hand back"}</button>
           : <button type="button" className={live ? "pill quiet sm" : "pill ink sm"} disabled={busy} onClick={() => void cloud?.resumeFiling(f.id)}>{zh ? "我已完成，继续" : "I've done it, carry on"}</button>}
       </div>
+      {pane && f.handoff_url && <OdeliaBrowser host={hostOfUrl(f.portal_url)} title={b(f.title)} mode={control ? "mine" : "step"} page={{ kind: "live", url: embedUrl(f.handoff_url) }}
+        ask={ask ? (zh ? ask.zh : ask.en) : undefined} owner={!!cloud?.owner} busy={busy}
+        onHandBack={() => void cloud?.resumeFiling(f.id)} onClose={() => setPane(false)} />}
     </div>
   );
 }
+const hostOfUrl = (u?: string | null) => { try { return u ? new URL(u).hostname.replace(/^www\./, "") : ""; } catch { return ""; } };
 
 /** "Mail me the page": the owner types where to mail it once; Placetta prints it and mails it (held for the undo
  *  window, cancel until it's printed). After that the card says it's on its way. */

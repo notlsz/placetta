@@ -975,10 +975,13 @@ export const LOCAL_US: OfficialForm[] = [
   {
     id: "chi-license", form: "Retail Food Establishment License", title: B("Chicago retail food establishment license", "芝加哥零售食品经营场所执照"),
     agency: B("City of Chicago, Business Affairs and Consumer Protection, with the Department of Public Health", "芝加哥市商业事务与消费者保护局（会同公共卫生局）"), level: "city", where: "CHI", segments: [R, T], needs: { food: true }, method: "online", order: 76,
-    how: B("Chicago's business license for any fixed place that serves, stores or sells perishable food, at a properly zoned, non-residential address. Apply online or at the Small Business Center, City Hall, 121 N. LaSalle St., Room 800, with the lease, Illinois Business Tax number, FEIN, ownership details and photo ID; the place must pass a public health inspection before the license is issued.", "芝加哥对在固定场所供应、储存或销售易腐食品的营业执照，地址须为分区合规的非住宅场所。可在线或到市政厅（121 N. LaSalle St. 800 室）小企业中心申请，提交租约、伊利诺伊州营业税号、联邦税号、所有权信息和带照片证件；场所须通过公共卫生检查后才会签发执照。"),
-    url: "https://www.chicago.gov/city/en/depts/bacp/supp_info/retailfoodestablishment0.html", info: "https://www.chicago.gov/city/en/depts/bacp/supp_info/retailfoodestablishment0.html",
+    how: B("Chicago's license any time food is prepared, served, stored, sold or distributed from a building or other fixed establishment. The city's order: zoning approval, the full application, payment, a City debt check, then the Department of Public Health's inspection. Apply online or at the Small Business Center with the lease or proof of ownership and, when food is prepared, a City of Chicago Food Service Manager Certificate.", "凡在建筑物或其他固定场所制作、供应、储存、销售或分发食品，均须持有芝加哥的这项执照。市政府的顺序：分区批准、完整申请、缴费、市政欠款核查，然后由公共卫生局检查。可在线或到小企业中心申请，提交租约或产权证明；如制作食品，还须提交芝加哥食品服务经理证书。"),
+    url: "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/restaurantscafesgrocerystoresandmarkets.html", info: "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/restaurantscafesgrocerystoresandmarkets.html",
     fee: null, feeNote: B("$660 for the smallest size tier, rising with square footage; each license runs two years.", "最小面积档为 660 美元，面积越大费用越高；每张执照有效期两年。"),
-    renews: B("Every 2 years.", "每 2 年。"), checked: "page", fields: [],
+    renews: B("Every 2 years.", "每 2 年。"),
+    // the city moved its licensing pages on 2026-12-05 (the old address answers 404); every line here was re-read on the new page
+    renewsProof: { quote: "A Retail Food Establishment is issued for a period of two years and must be renewed prior to expiration.", read: "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/restaurantscafesgrocerystoresandmarkets.html", checked: "2026-12-05" },
+    checked: "page", fields: [],
     after: [
       { form: "il-tax", label: B("Illinois Business Tax number", "伊利诺伊州营业税号") },
       { form: "chi-sanitation", label: B("Someone on staff holds Chicago's sanitation certificate", "已有员工持芝加哥食品卫生证书") },

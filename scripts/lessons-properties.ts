@@ -29,6 +29,7 @@ import { ideas } from "../src/ideas.ts";
 import { SAMPLE, type Workspace } from "../src/model";
 import { verified } from "../supabase/functions/stripe-webhook/logic.ts";
 import { stampName } from "../src/Approved.tsx";
+import { masked } from "../src/fieldMask";
 import { textApprovable } from "../src/textApprove";
 import { addDays } from "../src/runway";
 import { daysLeft } from "../src/appeals/index";
@@ -39,6 +40,7 @@ const readPlaybook = (p: string) => readPlaybookFile(p, "utf8");
 import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
+import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { dollarsInWords, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
@@ -307,6 +309,22 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     return (!!is && is[0] === want && (!want || is[1]) && notFoundPage(t) === want && sweepOk) || `${t.slice(0, 40)}: proof-read says ${JSON.stringify(is)}, the sweep's rule ${notFoundPage(t)}, its finding ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
+// 2026-12-05: Thailand's Revenue Department answered its VAT page's address with the page on some requests and its own
+// "404" page on others, seconds apart. One retry called it gone on one run in three, and the page went on and off the
+// moved list with each run. A sentence found before whose page now calls itself not found is asked a few more times
+// (scripts/eval/proof-read.py read_again): found on any of them it is read; found on none, it is carried as before.
+{
+  const PAGE = "Value Added Tax. Any person who regularly supplies goods and has an annual turnover exceeding 1.8 million baht is subject to VAT.", GONE = "404 ข้อผิดพลาด | กรมสรรพากร";
+  const cases: [string, string[], boolean, number][] = [
+    ["the page on the third request", [GONE, GONE, PAGE, GONE], true, 3], ["the page at once", [PAGE], true, 1], ["the page on the last request", [GONE, GONE, GONE, PAGE], true, 4],
+    ["never the page", [GONE, GONE, GONE, GONE, PAGE], false, 4], ["no answer, then the page", ["", PAGE], true, 2], ["the page without the sentence", ["Value Added Tax. Rates."], false, 4],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nout=[]\nfor seq in json.load(sys.stdin):\n    n=[0]\n    def fetch(ua, seq=seq, n=n):\n        t=seq[min(n[0],len(seq)-1)]; n[0]+=1\n        return (t or None, '200' if t else '000')\n    got=m.read_again(fetch, 'has an annual turnover exceeding 1.8 million baht is subject to VAT', wait=0)\n    out.append([got is not None, n[0]])\nprint(json.dumps(out))"], { input: JSON.stringify(cases.map(c => c[1])), encoding: "utf8" });
+  const got: [boolean, number][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a page that answers its address with a not-found page on some requests is asked again, at most four times, and read when any holds the sentence", cases.map((c, i) => [c[0], c[2], c[3], got[i]] as const), ([name, found, asks, is]) =>
+    (!!is && is[0] === found && is[1] === asks) || `${name}: ${JSON.stringify(is)}, wanted ${found} after ${asks} requests${py.status ? " (" + py.stderr.slice(0, 300) + ")" : ""}`);
+}
+
 // 2026-12-01: "Düsseldorf", "Kraków", "München" and "Århus" matched no city (the place is read with its accents off, the
 // names weren't), so each was planned as a US address; and 都柏林 (Dublin) read as Berlin, 威尼斯 (Venice) as Nice, because
 // the shorter name sits inside the longer one. PROVED on every name of every city in the library.
@@ -442,6 +460,13 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       const p = f.renewsProof!, c = renewalCycle(f.renews?.en), zh = renewalCycle(f.renews?.zh);
       return (!!f.renews?.en && !!f.renews.zh && agencyUrlOk(p.read) && /^https:\/\//.test(p.read) && p.quote.trim().split(/\s+/).length < 25 && /^\d{4}-\d{2}-\d{2}$/.test(p.checked)
         && !!proofCurrent(p, today) && JSON.stringify(c) === JSON.stringify(zh)) || `${f.id}: its renewal sentence isn't current at ${p.read}, or the two languages give different cycles`; });
+    // Dec 5: the filing card hid "Yes" as "••••" under "Do you have employees working in California?": the secret
+    // labels' pattern had "e?in" for EIN, which also reads the word "in". A value is hidden only when its label names a
+    // secret, and then it shows its last four.
+    forEvery("filing card: an answer is hidden only when its question names a secret, and then shows its last four", [
+      ...["Do you have employees working in California?", "Is the business located in a city?", "Employees in the US", "Opening in (month)", "Sign in name", "Business type", "Started in (MM/YYYY)", "Operates in more than one county?", "Food handler cards in hand"].map(l => [l, "Yes", "Yes"] as const),
+      ...["SSN", "Social Security Number", "EIN", "FEIN", "ITIN", "Tax ID", "Bank account number", "Routing number", "Card number", "License number"].map(l => [l, "12-3456789", "•••6789"] as const),
+    ], ([label, value, want]) => masked(label, value) === want || `${label}: ${masked(label, value)}`);
     // Dec 5: Los Angeles County's health permit went from "Every year." to "Every year by June 30." with the county's
     // sentence, and its Chinese line ("每年 6 月 30 日前。") read as no date at all: only the English form of a yearly
     // date was known. A yearly date reads the same in both languages, for every day of the year.
@@ -471,6 +496,25 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const r = readStart(l), bad = r ? own(r.city, r.state, code, r.what) : "not read";
         const food = r ? firstWorkspace({ what: r.what, city: r.city, state: r.state, lang: r.lang, months: 3 }).state.apps.some(a => /food|restaurant|食|餐/i.test(a.name.en + a.name.zh)) : false;
         return (r?.city === city && r.state === state && !!r.whereZh && !bad && food) || `${l}: ${JSON.stringify(r)} ${bad}${food ? "" : " (no food licence)"}`; });
+      // Dec 5: the white-glove change gave whoFiles a new answer ("team": a Placetta specialist files it) and Home's
+      // picker, which lived in the component and listed the answers it knew, had no place for it: Macau's food licence
+      // became a specialist's, and "Fill your first application" fell back to the plan's first row, the company
+      // registration handed in at a counter. Only the browser walk saw it, a day later. The choice is one function
+      // now, and wherever a plan holds a step someone other than the owner files, the first one offered is such a step.
+      forEvery("first application: Home never offers the owner's own step first while the plan holds one Odelia or a specialist takes",
+        [...PLACES.flatMap(([city, state]) => ["Milk tea shop", "Restaurant", "Bakery", "Bar", "Clothing shop"].map(w => [w, city, state] as const)),
+          ...([["Wuhan", "China"], ["San Jose", "CA"], ["Flushing", "NY"], ["Houston", "TX"], ["Chicago", "IL"], ["Pittsburgh", "PA"], ["Miami", "FL"], ["Seattle", "WA"], ["Las Vegas", "NV"], ["Honolulu", "HI"], ["London", "United Kingdom"], ["Paris", "France"], ["Singapore", "Singapore"], ["Tokyo", "Japan"], ["Toronto", "Canada"], ["Reykjavik", "Iceland"]] as const).flatMap(([city, state]) => ["Milk tea shop", "Restaurant", "Nail salon"].map(w => [w, city, state] as const))],
+        ([what, city, state]) => {
+          const apps = firstWorkspace({ what, city, state, lang: "en", notFormed: true, months: 3 }).state.apps;
+          const first = firstToFill(apps), who = first ? whoFiles(first) : "none", others = apps.filter(a => !["you", "confirm"].includes(whoFiles(a)));
+          const rank = { odelia: 0, online: 1, prepares: 1, team: 2 } as Record<string, number>;
+          return (apps.length > 0 && (others.length === 0 ? first === apps[0] : who in rank && others.every(a => rank[whoFiles(a)] >= rank[who]))) || `${what} in ${city}, ${state}: first is ${first?.name.en} (${who}), while ${others.map(a => `${a.name.en} (${whoFiles(a)})`).join(", ")}`; });
+      // The same day, the same cause, one screen on: the licence's drawer said of a specialist's row "Odelia fills it
+      // and you send it" (its wording was a chain with an else). Each answer has its own words, in both languages.
+      forEvery("drawer: who files a licence is said in its own words for every answer, and only the owner's rows are called the owner's to send",
+        (Object.keys(WHO_SAYS) as (keyof typeof WHO_SAYS)[]).flatMap(w => (["en", "zh"] as const).map(l => [w, l] as const)), ([w, l]) => {
+          const t = `${WHO_SAYS[w].note[l]} ${WHO_SAYS[w].foot[l]}`, sends = /you send it|由您提交/.test(t), yours = /yours|由您本人/.test(t), specialist = /specialist|专员/.test(t);
+          return (sends === (w === "prepares") && yours === (w === "you") && specialist === (w === "team") && !!WHO_SAYS[w].act[l]) || `${w} ${l}: ${t}`; });
       forEvery("sign-up abroad: a cuisine or a US town is not one of the four (Hong Kong style cafe, 上海菜馆, Shanghai, WV, St. Louis, MO)",
         [["Hong Kong style cafe in Flushing, NY", "Flushing, NY"], ["Shanghai dumpling restaurant in Houston TX", "Houston, TX"], ["Shanghai noodle shop in Dayton, OH", "Dayton, OH"], ["上海菜馆，纽约法拉盛", "Flushing, NY"], ["港式茶餐厅，洛杉矶", "Los Angeles, CA"],
           ["Hong Kong style cafe", null], ["上海菜馆", null], ["a Shanghai dumpling shop", null], ["Milk tea shop in Macon, MO", "Macon, MO"], ["Bakery in St. Louis, MO", "St. Louis, MO"], ["Restaurant in Shanghai, WV", "Shanghai, WV"]] as [string, string | null][], ([l, want]) => {
@@ -538,6 +582,24 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           const tail = q.slice(q.indexOf(" "));
           return check === "*" || sql.includes(`'${q}'`) || sql.includes(`"${q}"`) || sql.includes(`"${check}"`) || (tail.length >= 12 && sql.includes(`'${tail}'`)) || `${file}: no check named "${check}"`;
         });
+      }
+      // Dec 5: Chicago moved its licensing pages. The re-read carried the old sentence on its last-seen day, as it should,
+      // but the row's own link then opened a not-found page for anyone who clicked it, and "find where each moved" was a
+      // line in a log. A page the committed re-read (scripts/eval/proof-log.json) found gone is either found at its new
+      // address before the commit, or named here with its open work in docs/FLOW-RUNS.md. The list only shrinks.
+      {
+        const KNOWN_MOVED = ["it-mil-vicinato", "it-mil-somministrazione", "it-mil-notifica", "it-mil-insegna", "dal-food-permit", "irv-license", "tr-ist-gida", "tx-msgp", "ms-msdh-manufactured"];
+        const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
+        const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
+        forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
+          KNOWN_MOVED.includes(e.id) || `${e.id}: ${e.read} answers not found (${e.note}); find its new address and re-read the sentence there`);
+        // the same day two reworded sentences (the Commission's deforestation dates, Montreal's occupancy permit) were
+        // "not found" and their rows went quiet until a run rewrote them. A sentence the re-read doesn't find is
+        // re-read at its page and rewritten, or its row stops claiming, before the log is committed.
+        forEvery("re-read: the committed log holds no sentence that wasn't found", (log as { id: string; found?: boolean }[]).filter(e => e.found === false), e => `${e.id}: not found at its page; re-read the page and update the sentence, or stop the row claiming`);
+        // (a gone page answers 404 one run and 403 the next, so "still gone" is: still carried on its last-seen day)
+        forEvery("moved pages: the named list only holds pages not read again since", KNOWN_MOVED, id =>
+          log.some(e => e.id === id && /last seen/.test(e.note ?? "")) || `${id}: read again in scripts/eval/proof-log.json; take it off KNOWN_MOVED`);
       }
       // Dec 5, the jurisdiction sweep's first run: a city's name matched before the country named after it, so "San José,
       // Costa Rica" was planned as California, "Valencia, Venezuela" as Spain, and a Canadian province's name or code was

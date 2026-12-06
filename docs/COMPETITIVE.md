@@ -528,6 +528,30 @@ on. A recorded browser goes only to someone who agreed to be recorded; once subm
 Tests: `worker/filer/test/control.test.ts` (a real browser on the sample portal: handed over once with the live view, no
 notice, carried on and submitted after Hand back; an ask is answered once).
 
+**Odelia's browser, inside Placetta (2026-12-05, second pass).** The founder: "make control browser work as intended like
+anthropic ... right now its shit." He was right on three counts. The browser opened in another tab, as a picture
+refreshing under a box where you typed and pressed Send; the sample showed a card and no browser at all; and with Steel
+(production's provider, which records every session) Take control was refused after a wait for anyone in California who
+hadn't agreed to be recorded, which is almost every customer. Copied now from Claude's browser pane and ChatGPT agent's
+Take over: Odelia's browser opens over the page you're on (src/OdeliaBrowser.tsx), with the address, what she is doing
+("Odelia is working", "finishing her step", "You have control") and one button that changes hands; the page is live and
+framed in blue while it's yours; Hand back and she carries on from that page. An account's page is the provider's own
+viewer (Steel, Browserbase) or the worker's view, framed in the app; keys pressed on the worker's picture go straight to
+the agency's page in order (worker/filer/test/embed.test.ts). Where a recorded browser needs the person's OK, the pane
+asks for it with the exact words before Take control, once. The sample draws the agency's page from the application,
+fills it field by field with her cursor on the field she's on, and lets you type in it. Her one-step asks (a code, a
+CAPTCHA, the fee) open in the same browser, here and in the licence's drawer. Not copied yet: Claude's sealed sign-in sheet
+(a password typed into a box the agent never sees); Odelia signs in with the agency login saved in the workspace, and a
+sign-in she can't do goes to the person on the live page. Tested in a real browser:
+QA walk "take-control" (watch, Take control, type, Hand back, and Escape closing only the top window).
+
+**Banks through Plaid (2026-12-05).** The founder: "add plaid". Copied from Claude's personal finances, which links banks
+through Plaid's own window: the owner picks the bank and signs in there, Placetta never sees the bank password or a
+whole account number, and gets back read-only access (balances and the last 90 days of transactions). Finances shows
+"Cash in the bank" (cash, card balances owed, each account by its last four, the last 30 days in and out), Reconnect
+when a bank needs its sign-in again, and Unlink; Odelia reads it with get_bank. Off until Placetta's PLAID_CLIENT_ID
+and PLAID_SECRET are set (PLAID_ENV=production after Plaid approves; Sandbox by default).
+
 **Company finances (beta).** Copied from Claude's: the Beta landing (one promise, Get started, the kinds of answers as
 cards around it, marked as illustrations), "What do you want to work on?" as a grid of twelve goals, the linking screen's
 three promises (only reads and can't move money, the provider's own sign-in, unlink and it stops) with "How your data is
