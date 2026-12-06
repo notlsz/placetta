@@ -47,7 +47,7 @@ import { B, same, type Application, type Approval, type Bi, type Doc, type Licen
 import { FindLicenses, Overview, PageHead, Permits, Tabs, UpdatesPage } from "./pages";
 import { connectAsk, openIntegrations, Settings } from "./Settings";
 import { showPlace } from "./showPlace";
-import { navAsk, placeName } from "./appPlaces";
+import { navAsk, placeName, plainZh } from "./appPlaces";
 import { Stores } from "./Stores";
 import { WorkPage } from "./Work";
 import { ReplayDrawer } from "./Watch";
@@ -785,8 +785,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     // "Where do I change my password", "open billing": taken there at once and pointed at (src/appPlaces.ts navAsk)
     const place = navAsk(q);
     if (place && (!place.account || cloud)) {
-      void showPlace({ place: place.id, open: place.opens && /\b(change|reset|update|turn on|add|invite)\b|改|修改|更改|重置|开启|邀请|添加/i.test(q) }, go);
-      say(lang === "zh" ? "已为您打开，并标出了位置。" : `Here: ${placeName(place)}.`); return;
+      void showPlace({ place: place.id, open: place.opens && /\b(change|reset|update|turn on|add|invite)\b|改|修改|更改|重置|开启|邀请|添加/i.test(plainZh(q)) }, go);
+      // answered in the language asked (a Chinese ask on an English page too)
+      say(lang === "zh" || /[㐀-鿿]/.test(q) ? "已为您打开，并标出了位置。" : `Here: ${placeName(place)}.`); return;
     }
     if (cloud && plan === "none") { setPlans("start"); return; }
     // "I want an H-1B", "renew my seller's permit": what a pick on Home does, done here with no model call
