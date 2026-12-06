@@ -3,7 +3,7 @@
 // and the review check finds it on the page. The held-out set of real agency fields is test/heldout.test.ts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dateOf, datePart, dateFormat, deriveValue, derivedOption, nameOf, namePart, partsCover, personField, shownOnPage, telOf, telPart, type FieldText } from "../src/derive.ts";
+import { addressBox, dateOf, datePart, dateFormat, deriveValue, derivedOption, nameOf, namePart, partsCover, personField, shownOnPage, telOf, telPart, usAddressOf, type FieldText } from "../src/derive.ts";
 import { fieldFor, optionFor, reviewMismatch, type Control } from "../src/guards.ts";
 import type { Payload } from "../src/types.ts";
 
@@ -250,4 +250,115 @@ test("a name typed in parts counts as entered only when the parts cover it; a re
   assert.equal(deriveValue("Jimmy Liu", "name_family", us[0], us), null, "the page moved the boxes");
   assert.ok(shownOnPage("Jimmy Liu", "Owner: LIU, JIMMY") && !shownOnPage("Jimmy Liu", "Owner: Liu, Jimmie"));
   assert.deepEqual(reviewMismatch("Owner LIU, JIMMY", { fields: [N.fields![0]] }), []);
+});
+
+// ---------------------------------------------------------------- addresses
+
+const A: Payload = { fields: [
+  { label: { en: "Business address", zh: "" }, value: "500 Main St, Suite 200, San Francisco, CA 94103" },
+  { label: { en: "Mailing address", zh: "" }, value: "1200 Oak Ave Apt 4B, Austin, TX 78701" },
+  { label: { en: "Owner's home address", zh: "" }, value: "77 Pine Rd, Springfield, IL 62704" },
+  { label: { en: "Business name", zh: "" }, value: "Lotus Tea LLC" },
+] };
+const page = (...labels: string[]) => labels.map((l) => box(l));
+
+test("a US address is read one way: its suite and its street's number, name and type only where certain", () => {
+  assert.deepEqual(usAddressOf("500 Main St, Suite 200, San Francisco, CA 94103"), { street: "500 Main St, Suite 200", line1: "500 Main St", unit: "Suite 200", unitKind: "suite", unitId: "200", number: "500", name: "Main", type: "St", city: "San Francisco", state: "CA", zip: "94103" });
+  const b = usAddressOf("1200 Oak Ave Apt 4B, Austin, TX 78701, USA")!;
+  assert.deepEqual([b.line1, b.unit, b.unitId, b.zip], ["1200 Oak Ave", "Apt 4B", "4B", "78701"]);
+  assert.equal(usAddressOf("100 Floor Rd, Austin, TX 78701")!.unit, undefined, "a street called Floor Rd has no floor");
+  const n = usAddressOf("500 N Main St, Austin, TX 78701")!;
+  assert.deepEqual([n.number, n.name], ["500", undefined], "a direction: the number, never a guessed street name");
+  assert.equal(usAddressOf("10 Downing Street, London SW1A 2AA, United Kingdom"), null);
+});
+
+test("an address box's own words say which part it takes; a county, a foreign or a non-US box takes none", () => {
+  const k = (label: string, x: Partial<Control> = {}, pg?: Control[]) => addressBox(box(label, x), pg);
+  assert.equal(k("City, state, and ZIP code (if foreign, see instructions)"), "city_state_zip");
+  assert.equal(k("State/Foreign Country"), "state");
+  assert.equal(k("ZIP/Foreign postal code"), "zip");
+  for (const l of ["Foreign country name", "Foreign province/state/county", "Foreign postal code", "County and state where principal business is located", "Florida County:", "Country/Region (if outside USA)", "COLONIA (Mexico only)", "State of formation", "Country of citizenship", "Email address", "Direction", "Province (if applicable)"])
+    assert.equal(k(l), "none", l);
+  assert.equal(k("Country ISO Code:", { hint: "For a U.S. mailing address, leave blank." }), "none");
+  assert.equal(k("Address of residence"), "street");
+  assert.equal(k("Street Address, City, State and Zip code of Principal Place of Business"), "whole");
+  assert.equal(k("Business Address (Street, City, State, Zip Code)"), "whole");
+  assert.equal(k("Apt. Number (if any)"), "unit");
+  assert.equal(k("(Street)"), "street");
+  assert.equal(k("Address 2:"), "line2");
+  assert.equal(k("St Title"), "type");
+  const sd = page("NUMBER", "STREET NAME", "SUITE NO.", "CITY", "STATE", "ZIP CODE");
+  assert.equal(addressBox(sd[0], sd), "number");
+  assert.equal(addressBox(box("NUMBER")), null, "a number box alone could be any number");
+  const uk = page("Building name/number", "Street", "Post town", "County/Region", "Postcode", "Country");
+  assert.equal(addressBox(uk[3], uk), "state", "a region beside a country box, with no state box");
+  const az = page("Mailing Address – number and street", "City", "State", "ZIP Code", "County/Region", "Country");
+  assert.equal(addressBox(az[4], az), "none", "a county beside a state box");
+});
+
+test("each address box takes its part of an approved address, as written, and nothing else", () => {
+  const i9 = page("Address (Street Number and Name)", "Apt. Number (if any)", "City or Town", "State", "ZIP Code");
+  for (const v of ["500 Main St", "1200 Oak Ave", "77 Pine Rd"]) assert.ok(fieldFor(v, A, i9[0], i9), v);
+  for (const v of ["500 Main St, Suite 200", "Main St", "200 Main St"]) assert.equal(fieldFor(v, A, i9[0], i9), null, `${v}: the suite has its own box`);
+  for (const v of ["Apt 4B", "4B", "Suite 200"]) assert.ok(fieldFor(v, A, i9[1], i9), v);
+  for (const v of ["Apt 4", "B4", "4"]) assert.equal(fieldFor(v, A, i9[1], i9), null, v);
+  const w9 = page("Address (number, street, and apt. or suite no.). See instructions.", "City, state, and ZIP code");
+  for (const v of ["500 Main St, Suite 200", "500 Main St Suite 200"]) assert.ok(fieldFor(v, A, w9[0], w9), v);
+  assert.equal(fieldFor("500 Main St", A, w9[0], w9), null, "no suite box here: the street keeps its suite");
+  for (const v of ["San Francisco, CA 94103", "San Francisco CA 94103", "Springfield, Illinois 62704"]) assert.ok(fieldFor(v, A, w9[1], w9), v);
+  for (const v of ["Austin, CA 78701", "San Francisco, CA 941030"]) assert.equal(fieldFor(v, A, w9[1], w9), null, v);
+  // number, name and type boxes
+  const tuc = page("Street #", "Direction", "Street Name", "St Title", "Suite/Apt #", "City", "State", "ZIP Code + 4");
+  assert.ok(fieldFor("500", A, tuc[0], tuc) && fieldFor("Main", A, tuc[2], tuc) && fieldFor("St", A, tuc[3], tuc) && fieldFor("200", A, tuc[4], tuc));
+  assert.equal(fieldFor("Main St", A, tuc[2], tuc), null, "the type has its own box");
+  assert.equal(fieldFor("5000", A, tuc[0], tuc), null);
+  // the state as the box asks for it
+  const cbp = [box("State/Province:", { hint: "For a U.S. mailing address, insert a valid 2-position alphabetic U.S. state postal code." }), ...page("Street Address 1:", "City:")];
+  assert.ok(fieldFor("CA", A, cbp[0], cbp));
+  assert.equal(fieldFor("California", A, cbp[0], cbp), null);
+  const ss5 = [box("State/Foreign Country", { hint: "MAILING ADDRESS (Do Not Abbreviate)" })];
+  assert.ok(fieldFor("California", A, ss5[0], ss5));
+  assert.equal(fieldFor("CA", A, ss5[0], ss5), null);
+  // a state list
+  const sel = [box("State:", { tag: "select", options: ["Colorado", "California", "Outside US/Canada"] }), ...page("Address 1:", "City:")];
+  assert.ok(optionFor("California", A, sel[0], sel));
+  assert.equal(optionFor("Colorado", A, sel[0], sel), null);
+  assert.equal(derivedOption("500 Main St, Suite 200, San Francisco, CA 94103", "addr_state", sel[0], sel), "California");
+  // the country of a US address, as a word; a code only where the box asks for one
+  const country = [box("Country"), ...page("City", "State", "ZIP code")];
+  assert.ok(fieldFor("United States", A, country[0], country) && fieldFor("USA", A, country[0], country));
+  assert.equal(fieldFor("US", A, country[0], country), null);
+  assert.ok(fieldFor("US", A, box("Country ISO code"), [box("Country ISO code"), box("State")]));
+  // a county box takes nothing, not even the city of San Francisco
+  const fl = page("Street address:", "Florida County:", "City / State / ZIP:");
+  assert.equal(fieldFor("San Francisco", A, fl[1], fl), null);
+  // a lone address box, or one on a form with its own state, gets no street
+  assert.equal(fieldFor("500 Main St, Suite 200", A, box("Address"), [box("Address")]), null);
+  const de = [box("(street)", { hint: "The Registered Office of the limited liability company in the State of Delaware is located at" }), ...page("in the City of", "Zip Code")];
+  assert.equal(fieldFor("77 Pine Rd", A, de[0], de), null);
+  // one box for all of it: the whole address, however its suite is set off
+  const sf = [box("Street Address, City, State and Zip code of Principal Place of Business")];
+  assert.ok(fieldFor("500 Main St Suite 200, San Francisco, CA 94103", A, sf[0], sf));
+  assert.equal(fieldFor("San Francisco, CA 94103", A, sf[0], sf), null);
+  // only from an address the customer approved as one
+  assert.equal(fieldFor("Lotus Tea", A, i9[0], i9), null);
+});
+
+test("an address typed in parts counts as entered only when the parts cover it; a replay types the same part", () => {
+  const v = "500 Main St, Suite 200, San Francisco, CA 94103";
+  assert.ok(partsCover(["addr_line1", "addr_unit", "addr_city", "addr_state", "addr_zip"], v));
+  assert.equal(partsCover(["addr_line1", "addr_city", "addr_state", "addr_zip"], v), false, "the suite isn't typed");
+  assert.ok(partsCover(["addr_street", "addr_city_state_zip"], v) && partsCover(["addr_whole"], v));
+  assert.ok(partsCover(["addr_number", "addr_name", "addr_type", "addr_unit", "addr_city", "addr_state", "addr_zip"], v));
+  assert.equal(partsCover(["addr_number", "addr_name", "addr_unit", "addr_city", "addr_state", "addr_zip"], v), false, "Main without St");
+  assert.ok(partsCover(["addr_street", "addr_city", "addr_state_zip"], "77 Pine Rd, Springfield, IL 62704"));
+  const fd = page("Street Address 1", "Street Address 2", "City", "State/Province/Country", "ZIP/Postal Code");
+  assert.equal(deriveValue(v, "addr_line1", fd[0], fd), "500 Main St");
+  assert.equal(deriveValue(v, "addr_unit", fd[1], fd), "Suite 200");
+  assert.equal(deriveValue(v, "addr_line1", fd[2], fd), null, "the page moved the boxes");
+  // the review page shows the address on its own lines
+  assert.ok(shownOnPage(v, "Principal office\n500 Main St, Suite 200\nSan Francisco, CA 94103"));
+  assert.ok(shownOnPage(v, "500 Main St Suite 200 San Francisco California 94103"));
+  assert.equal(shownOnPage(v, "500 Main St, Suite 200\nSan Francisco, CA 94104"), false);
+  assert.deepEqual(reviewMismatch("Address: 500 Main St\nSuite 200\nSan Francisco, CA 94103", { fields: [A.fields![0]] }), []);
 });

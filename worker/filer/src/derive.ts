@@ -10,7 +10,7 @@ import type { Payload } from "./types.ts";
 
 /** What the guard reads of a field: the page reader's control (page.ts), or a recorded one. */
 export type FieldText = { label: string; name?: string; id?: string; type?: string; tag?: string; hint?: string; max?: number; options?: string[]; selector?: string };
-export type Part = "date" | "day" | "month" | "year" | "tel" | "tel_cc" | "tel_area" | "tel_local" | "tel_prefix" | "tel_line" | NamePart;
+export type Part = "date" | "day" | "month" | "year" | "tel" | "tel_cc" | "tel_area" | "tel_local" | "tel_prefix" | "tel_line" | NamePart | AddrPart;
 export type NamePart = "name_given" | "name_given_middle" | "name_middle" | "name_initial" | "name_family" | "name_family_suffix" | "name_family2" | "name_suffix" | "name_last_first";
 export type Derived = { label: string; field: string; part: Part };
 
@@ -489,6 +489,220 @@ function nameRenderings(n: Name, part: NamePart, c: FieldText, page: FieldText[]
   return out;
 }
 
+// ---------------------------------------------------------------- addresses
+// Agency forms split a US address into boxes: the street (or line 1 and line 2, or its number, name and type), the
+// suite or apartment, the city, state, ZIP and country, or join some of them ("City, state, and ZIP code"). Each box
+// takes its part of the approved one-line address, as it stands there; a box for a county, a direction, a province or a
+// foreign address takes nothing from it. A box whose words name no part is left to the old rule (guards.ts).
+
+export const STATES: Record<string, string> = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming", PR: "Puerto Rico" };
+
+/** "street, city, ST 12345" → its parts; null for anything else. */
+export function addressParts(line: string): { street: string; city: string; state: string; zip: string } | null {
+  const m = line.trim().match(/^(.+?),\s*([^,]+?),\s*([A-Za-z]{2})\.?\s+(\d{5}(?:-\d{4})?)$/);
+  if (!m || !STATES[m[3].toUpperCase()]) return null;
+  return { street: m[1].trim(), city: m[2].trim(), state: m[3].toUpperCase(), zip: m[4] };
+}
+
+export type AddrPart = "addr_whole" | "addr_street" | "addr_line1" | "addr_unit" | "addr_number" | "addr_name" | "addr_name_type" | "addr_type" | "addr_city" | "addr_state" | "addr_zip" | "addr_state_zip" | "addr_city_state" | "addr_city_state_zip" | "addr_country";
+export type UsAddress = { street: string; line1: string; unit?: string; unitKind?: string; unitId?: string; number?: string; name?: string; type?: string; city: string; state: string; zip: string };
+
+// the country as a word; "US" only where the box asks for a code, or picks from a list
+const US_NAMES = ["United States", "USA", "United States of America", "U.S.A."];
+const UNIT = /^(.*?\S)(?:\s*,\s*|\s+)((suite|ste\.?|apt\.?|apartment|unit|room|rm\.?|floor|bldg\.?|building|#)\s*(#?\s*(?:(?=[\p{L}\p{N}-]*\p{N})[\p{L}\p{N}-]+|\p{L})))$/iu;
+const STREET_TYPE = W("street|st|avenue|ave|av|road|rd|boulevard|blvd|drive|dr|lane|ln|court|ct|place|pl|way|terrace|ter|circle|cir|parkway|pkwy|highway|hwy|square|sq|trail|trl|plaza|plz|alley|aly|loop|path|pike|row|walk|crossing|xing|point|pt|ridge|expressway|expy|freeway|fwy|turnpike|tpke|causeway|cswy");
+const DIRECTION = /^(n|s|e|w|ne|nw|se|sw|north|south|east|west|northeast|northwest|southeast|southwest)\.?$/i;
+const unitKindOf = (w: string) => { const x = w.toLowerCase().replace(/\.$/, ""); return x === "ste" ? "suite" : x === "apartment" ? "apt" : x === "rm" ? "room" : x === "bldg" ? "building" : x; };
+
+/** A US address on one line ("500 Main St, Suite 200, San Francisco, CA 94103", optionally ending ", USA"), with its
+ *  street split where that is certain: the suite or apartment at its end, and the house number, street name and type. */
+export function usAddressOf(line: string): UsAddress | null {
+  const a = addressParts(line.trim().replace(/,\s*(USA|U\.S\.A\.?|US|U\.S\.?|United States( of America)?)\.?$/i, ""));
+  if (!a) return null;
+  const out: UsAddress = { ...a, line1: a.street };
+  const u = a.street.match(UNIT);
+  if (u && /\p{N}/u.test(u[1])) { out.line1 = u[1].replace(/,$/, "").trim(); out.unit = u[2]; out.unitKind = unitKindOf(u[3]); out.unitId = u[4].replace(/^#\s*/, ""); }
+  const m = out.line1.match(/^(\d+[A-Za-z]?(?:[-/]\d+[A-Za-z]?)?)\s+(.+)$/);
+  if (m) {
+    out.number = m[1];
+    const w = m[2].split(/\s+/);
+    // "500 N Main St" or "500 Main St NW": the number, but no street name, since the form's boxes for the direction vary
+    if (!DIRECTION.test(w[0]) && !DIRECTION.test(w[w.length - 1])) {
+      if (w.length >= 2 && STREET_TYPE.test(w[w.length - 1]) && new RegExp(`^${STREET_TYPE.source}\\.?$`, "iu").test(w[w.length - 1])) { out.name = w.slice(0, -1).join(" "); out.type = w[w.length - 1]; }
+      else out.name = m[2];
+    }
+  }
+  return out;
+}
+
+type AddrBox = "none" | "whole" | "street" | "line1" | "line2" | "unit" | "number" | "name" | "type" | "city" | "state" | "zip" | "state_zip" | "city_state" | "city_state_zip" | "country";
+const A_NOT = W("e-?mail|web ?site|website|web|url|ip|internet|phone|telephone|fax|ein|ssn|birth|born|citizenship|nationality|licen[cs]e|vehicle|plate|bank|account|signature|date|(?<!(street|st|country|city|road|building)\\.? )name|(?<!(street|st)\\.? )title");
+// "State of formation", "Country of citizenship", "Place of birth": not where the address is ("Address of residence" is)
+const A_OF = /\b(state|country|city|county|place|province|jurisdiction|nation|town)\s+(of|where)\s+(the\s+)?(it\s+was\s+|it\s+is\s+|you\s+were\s+)?(birth|born|incorporat\w*|formation|formed|organi[sz]\w*|citizenship|nationality|residence|domicile|issu\w*|registration|origin|licen[cs]\w*)\b/i;
+// a box only for an address outside the US: "(Mexico only)", "Country (if outside USA)", "For a U.S. address, leave blank"
+const A_NON_US = /\boutside (of )?(the )?(usa|u\.?\s?s\.?(a\.?)?|united states)(?![\p{L}])|\bfor (a |an )?(u\.?\s?s\.?|united states|domestic)(?![\p{L}])[\p{L}\s]{0,20},?\s*leave (it |this )?blank|\bleave (it |this )?blank (for|if) (a |an )?(u\.?\s?s\.?|united states|domestic)(?![\p{L}])|\b(mexico|canada|international|foreign|non-?u\.?s\.?)\b[\p{L}\s]{0,30}\bonly\b|\bonly (for|if) (a |an )?(foreign|international|non-?u\.?s)/iu;
+// "State/Foreign Country", "ZIP/Foreign postal code": the foreign alternative is not this address's box
+const FOREIGN_ALT = /\b(foreign|non-?u\.?s\.?)\s+[\p{L}\s]*(\s*\/\s*[\p{L}\s]*)*/giu;
+const A_COUNTY = W("county|counties|parish|borough|township|municipality|village|condado|comté");
+const A_DIRECTION = W("direction|dir|pre-?directional|post-?directional|street prefix|prefix");
+const A_ZIP = W("zip|zip ?code|zipcode|zip\\+4");
+const A_POSTAL = W("postal|postal code|postcode|post code|código postal|codigo postal|code postal|postleitzahl|cep");
+const A_FOREIGN = W("foreign|non-?u\\.?s\\.?|abroad|overseas");
+const A_PROVINCE = W("province|provincia|prefecture|territory|canton|oblast");
+const A_STATE = W("state|estado");
+const A_COUNTRY = W("country|país|pais|pays");
+const A_CITY = W("city|town|ciudad|ville|stadt|locality|cidade|città|citta");
+const A_NUMBER_NAME = /number,?\s*(and\s+)?(street|name)|(street|house) (number|no\.?) and (street |name)|\bno\.?,?\s*(and\s+)?street/i;
+const A_NUMBER = /\b(street|house|civic|building|bldg|st\.?)\s*(name\s*\/\s*)?(number|num|no\.?|nbr|#)/i;
+const A_NUMBER_ALONE = /^(number|num|nbr|no\.?|n[º°o]\.?|#)$/i;
+const A_TYPE = /\b(street|st\.?|road)\s*(title|type|suffix|designat\w*)/i;
+const A_NAME = /\b(street|st\.?|road)\s*name|name of (the )?street/i;
+const A_LINE2 = /\b(address|addr|street)\s*(line\s*)?(2|two)\b|\baddr(ess)?2\b|\bline\s*(2|two)\b|second line|address continued/i;
+const A_LINE1 = /\b(address|addr|street)\s*(line\s*)?(1|one)\b|\baddr(ess)?1\b|\bline\s*(1|one)\b|first line/i;
+const A_UNIT = /\b(suite|ste|apt|apartment|unit|room|rm|floor)\b|\bapt\.|#/i;
+const A_STREET = W("street|address|addr|domicilio|dirección|direccion|adresse|endereço|indirizzo|anschrift");
+const UNIT_WORDS: [RegExp, string][] = [[/\b(suite|ste)\b/i, "suite"], [/\b(apt|apartment)\b/i, "apt"], [/\b(room|rm)\b/i, "room"], [/\bfloor\b/i, "floor"], [/\b(bldg|building)\b/i, "building"]];
+// a suite, an apartment, a unit and "#" are one kind of box to a clerk; a floor, a room and a building are not
+const UNIT_LIKE = new Set(["suite", "apt", "unit", "#"]);
+
+const ownLabel = (c: FieldText) => {
+  const b = bare(c.label ?? "");
+  const t = /\p{L}/u.test(b) ? b : /\p{L}/u.test(c.label ?? "") ? (c.label ?? "").replace(/[()[\]:：*]/g, " ") : [c.name, c.id].filter(Boolean).join(" ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_\-.]/g, " ");
+  return t.replace(/\s+/g, " ").trim();
+};
+
+/** Which part of an address this box takes, from its own words (and, for "Number" or "County/Region", the boxes beside
+ *  it): null when they name no part of an address (the old rule then applies), "none" when the box is about an address
+ *  but takes nothing from a US one (a county, a direction, a province, a foreign address, a state of formation),
+ *  "whole" for one box that asks for the street, city, state and ZIP together. */
+export function addressBox(c: FieldText, page?: FieldText[]): AddrBox | null {
+  const t0 = ownLabel(c);
+  if (!t0) return null;
+  const all0 = [c.label, c.hint].filter(Boolean).join(" ");
+  if (A_NON_US.test(all0)) return "none";
+  const t = t0.replace(FOREIGN_ALT, " ").replace(/\s+/g, " ").trim(), all = all0.replace(FOREIGN_ALT, " ");
+  if (!/\p{L}/u.test(t.replace(/\b(if|a|an|the|or|and|see|instructions?)\b/gi, ""))) return "none";
+  if (A_OF.test(t) || A_NOT.test(t)) return "none";
+  const others = () => (page ?? []).filter((x) => x !== c && !(c.selector && x.selector === c.selector)).map((x) => addressBox(x));
+  if (A_COUNTY.test(t)) {
+    // "County/Region" on a form with a country box and no state box (Companies House's): a US address's region is its
+    // state; on any other form a county box takes nothing
+    if (!/\bregion\b/i.test(t) || !page) return "none";
+    const k = others();
+    return k.includes("country") && !k.some((x) => x === "state" || x === "state_zip" || x === "city_state" || x === "city_state_zip") ? "state" : "none";
+  }
+  if (A_DIRECTION.test(t)) return "none";
+  const city = A_CITY.test(t), state = A_STATE.test(t), zip = A_ZIP.test(t) || A_POSTAL.test(t);
+  // one box for all of it: "Street Address, City, State and Zip code", "Business Address (Street, City, State, Zip Code)"
+  if ((A_STREET.test(t) || A_NUMBER_NAME.test(t)) && A_CITY.test(all) && (A_STATE.test(all) || A_ZIP.test(all))) return "whole";
+  if (city && state && zip) return "city_state_zip";
+  if (state && zip) return "state_zip";
+  if (city && state) return "city_state";
+  if (city && zip) return "none";
+  if (A_ZIP.test(t)) return "zip";
+  if (A_FOREIGN.test(t)) return "none";
+  if (A_POSTAL.test(t)) return "zip";
+  if (A_PROVINCE.test(t) && !state) return "none";
+  if (state) return "state";
+  if (A_COUNTRY.test(t)) return "country";
+  if (city) return "city";
+  if (A_NUMBER_NAME.test(t)) return "street";
+  if (A_NUMBER.test(t)) return "number";
+  // "NUMBER" beside "STREET NAME"
+  if (A_NUMBER_ALONE.test(t)) return page && others().includes("name") ? "number" : null;
+  if (A_TYPE.test(t)) return "type";
+  if (A_NAME.test(t)) return "name";
+  if (A_LINE2.test(t)) return "line2";
+  if (A_LINE1.test(t)) return "line1";
+  if (A_STREET.test(t)) return "street";
+  if (A_UNIT.test(t)) return "unit";
+  return null;
+}
+
+/** How the box asks for the state: as its two-letter code ("2-position alphabetic U.S. state postal code"), spelled
+ *  out ("Do Not Abbreviate"), or either. */
+function stateForm(c: FieldText): "code" | "name" | null {
+  const all = [c.label, c.hint].filter(Boolean).join(" ");
+  if (/\b(do not|don'?t|never)\s+abbreviate|\bno abbreviations?\b|\bspell(ed)? (it )?out\b|\bfull (state )?name\b/i.test(all)) return "name";
+  if (/\b(2|two)[- ]?(letter|position|character|char)s?\b|\babbreviat(ion|ed)\b|\bstate (postal )?code\b|\bpostal abbreviation\b/i.test(all)) return "code";
+  return null;
+}
+
+const STATE_SIDE: AddrBox[] = ["state", "state_zip", "city_state", "city_state_zip"];
+
+/** The ways this address's part may be typed into a box that asks for it, each with the part it covers. */
+function addressRenderings(a: UsAddress, box: AddrBox, c: FieldText, page: FieldText[]): { value: string; part: AddrPart }[] {
+  const kinds = page.filter((x) => x !== c && !(c.selector && x.selector === c.selector)).map((x) => addressBox(x, page));
+  const beside = (...k: AddrBox[]) => kinds.some((x) => !!x && k.includes(x));
+  const out: { value: string; part: AddrPart }[] = [];
+  const add = (value: string, part: AddrPart) => { if (!out.some((o) => o.value === value)) out.push({ value, part }); };
+  const all = [c.label, c.hint].filter(Boolean).join(" ");
+  // "The Registered Office ... in the State of Delaware is located at": only an address in that state
+  const printed = Object.entries(STATES).filter(([, n]) => new RegExp(`\\b(state|commonwealth) of ${n}\\b`, "i").test(all)).map(([k]) => k);
+  if (printed.length && !printed.includes(a.state) && box !== "country") return out;
+  const name = STATES[a.state];
+  const zips = a.zip.length > 5 ? [a.zip, a.zip.slice(0, 5)] : [a.zip];
+  const streets = a.unit ? [a.street, `${a.line1}, ${a.unit}`, `${a.line1} ${a.unit}`] : [a.street];
+  // the street's own boxes: only on a page that also asks for the state, so that a lone "Address" box gets the whole
+  // approved line, never just its street, and a form that prints its own state ("in the City of ___, Delaware") or
+  // has no box for one gets no street from another state's address
+  const streetSide = ["street", "line1", "line2", "unit", "number", "name", "type"].includes(box);
+  if (streetSide && !beside(...STATE_SIDE)) return out;
+  const streetName = () => {
+    if (!a.name) return;
+    if (a.type && beside("type")) add(a.name, "addr_name");
+    else add(a.type ? `${a.name} ${a.type}` : a.name, "addr_name_type");
+  };
+  switch (box) {
+    case "whole":
+      for (const st of streets) for (const z of zips) { add(`${st}, ${a.city}, ${a.state} ${z}`, "addr_whole"); add(`${st}, ${a.city}, ${name} ${z}`, "addr_whole"); }
+      break;
+    case "street": case "line1":
+      // "Street" beside "Building name/number": the street without its number
+      if (beside("number")) { streetName(); break; }
+      if (a.unit && beside("line2", "unit")) add(a.line1, "addr_line1");
+      else for (const st of streets) add(st, "addr_street");
+      break;
+    case "line2": if (a.unit) add(a.unit, "addr_unit"); break;
+    case "unit": {
+      if (!a.unit) break;
+      add(a.unit, "addr_unit");
+      // its number alone ("4B") where the box names that kind ("Apt. Number"), one like it ("Suite No." for an
+      // apartment), or no kind at all ("Unit #")
+      const named = UNIT_WORDS.filter(([re]) => re.test(ownLabel(c))).map(([, k]) => k);
+      const kind = a.unitKind!;
+      if (!named.length || named.includes(kind) || (UNIT_LIKE.has(kind) && named.every((k) => UNIT_LIKE.has(k)))) add(a.unitId!, "addr_unit");
+      break;
+    }
+    case "number": if (a.number && a.name) add(a.number, "addr_number"); break;
+    case "name": streetName(); break;
+    case "type": if (a.type) { add(a.type, "addr_type"); add(a.type.replace(/\.$/, ""), "addr_type"); } break;
+    case "city": add(a.city, "addr_city"); break;
+    case "state": {
+      const form = c.tag === "select" ? null : stateForm(c);
+      if (form !== "name") add(a.state, "addr_state");
+      if (form !== "code") add(name, "addr_state");
+      if (c.tag === "select") for (const v of [`${a.state} - ${name}`, `${a.state}-${name}`, `${a.state} – ${name}`, `${name} (${a.state})`, `${name} - ${a.state}`]) add(v, "addr_state");
+      break;
+    }
+    case "zip": for (const z of zips) add(z, "addr_zip"); break;
+    case "state_zip": for (const z of zips) { add(`${a.state} ${z}`, "addr_state_zip"); add(`${name} ${z}`, "addr_state_zip"); } break;
+    case "city_state": for (const st of [a.state, name]) { add(`${a.city}, ${st}`, "addr_city_state"); add(`${a.city} ${st}`, "addr_city_state"); } break;
+    case "city_state_zip":
+      for (const z of zips) for (const st of [a.state, name]) { add(`${a.city}, ${st} ${z}`, "addr_city_state_zip"); add(`${a.city} ${st} ${z}`, "addr_city_state_zip"); add(`${a.city}, ${st}, ${z}`, "addr_city_state_zip"); }
+      break;
+    case "country": {
+      // Puerto Rico has its own line on most country lists; the owner picks
+      if (a.state === "PR") break;
+      const code = /\b(iso|code|abbreviation)\b/i.test(all);
+      if (code) add(/\b(3|three)[- ]?(letter|character|char)|alpha-?3\b/i.test(all) ? "USA" : "US", "addr_country");
+      else for (const v of [...US_NAMES, ...(c.tag === "select" ? ["US", "U.S."] : [])]) add(v, "addr_country");
+      break;
+    }
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- the guard's question
 
 const same = (a: string, b: string) => a.trim().toLowerCase().replace(/\.$/, "") === b.trim().toLowerCase().replace(/\.$/, "");
@@ -523,7 +737,8 @@ export function derivedOption(approved: string, part: Part, c: FieldText, page: 
 }
 
 const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day: "day", month: "month", year: "year", tel: "as the form writes numbers", tel_cc: "country code", tel_area: "area code", tel_local: "number without the area code", tel_prefix: "first three digits", tel_line: "last four digits",
-  name_given: "first name", name_given_middle: "first and middle names", name_middle: "middle name", name_initial: "middle initial", name_family: "last name", name_family_suffix: "last name and suffix", name_family2: "second surname", name_suffix: "suffix", name_last_first: "last name first" };
+  name_given: "first name", name_given_middle: "first and middle names", name_middle: "middle name", name_initial: "middle initial", name_family: "last name", name_family_suffix: "last name and suffix", name_family2: "second surname", name_suffix: "suffix", name_last_first: "last name first",
+  addr_whole: "whole address", addr_street: "street", addr_line1: "street without the suite", addr_unit: "suite or apartment", addr_number: "street number", addr_name: "street name", addr_name_type: "street name", addr_type: "street type", addr_city: "city", addr_state: "state", addr_zip: "ZIP code", addr_state_zip: "state and ZIP code", addr_city_state: "city and state", addr_city_state_zip: "city, state and ZIP code", addr_country: "country" };
 
 /** The ways an approved value may be written into this field, with the part each one covers (`parts`, where they differ
  *  from `part`: a given-names box may take "Robert" or "Robert J."). */
@@ -557,6 +772,14 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
     const r = nameRenderings(nm, np, c, page);
     return { part: np, values: r.map((x) => x.value), parts: r.map((x) => x.part) };
   }
+  // a part of an address only from a field the customer approved as an address
+  const ad = f.label.en === "" || /address/i.test(f.label.en) ? usAddressOf(f.value) : null;
+  if (ad) {
+    const box = addressBox(c, page);
+    if (!box || box === "none") return null;
+    const r = addressRenderings(ad, box, c, page);
+    return r.length ? { part: r[0].part, values: r.map((x) => x.value), parts: r.map((x) => x.part) } : null;
+  }
   return null;
 }
 
@@ -572,6 +795,13 @@ export function shownOnPage(value: string, pageText: string, typed: string[] = [
   if (t) return dateRenderings(t, "free").some(whole);
   const nm = nameOf(value);
   if (nm) return [`${nm.family}, ${[nm.given, nm.middle, nm.suffix].filter(Boolean).join(" ")}`, `${nm.family} ${[nm.given, nm.middle].filter(Boolean).join(" ")}`].some(whole);
+  const ad = usAddressOf(value);
+  if (ad) {
+    // its street (or the street and then the suite), city, state and ZIP in that order, as a review page lays them out
+    const sep = "[\\s,]+";
+    const street = ad.unit ? `(?:${esc(ad.street)}|${esc(ad.line1)}${sep}${esc(ad.unit)})` : esc(ad.street);
+    return new RegExp(`(?<![\\p{N}a-z])${street}${sep}${esc(ad.city)}${sep}(?:${esc(ad.state)}|${esc(STATES[ad.state])})${sep}${esc(ad.zip)}(?![\\p{N}a-z])`, "u").test(text);
+  }
   const n = telOf(value);
   if (!n) return false;
   const cc = n.cc ?? (n.nanp ? "1" : "");
@@ -591,6 +821,17 @@ export function partsCover(parts: Iterable<string>, value = ""): boolean {
     const given = s.has("name_given_middle") || (s.has("name_given") && (!nm.middle || s.has("name_middle") || s.has("name_initial")));
     const family = s.has("name_family_suffix") || (s.has("name_family") && (!nm.suffix || s.has("name_suffix")));
     return given && family;
+  }
+  // an address: its street (whole, or line 1 and the suite, or number and name), its city, state and ZIP
+  const ad = usAddressOf(value);
+  if (ad && [...s].some((x) => x.startsWith("addr_"))) {
+    if (s.has("addr_whole")) return true;
+    const name = s.has("addr_name_type") || (s.has("addr_name") && s.has("addr_type"));
+    const street = s.has("addr_street") || ((s.has("addr_line1") || (s.has("addr_number") && name)) && (!ad.unit || s.has("addr_unit")));
+    const city = s.has("addr_city") || s.has("addr_city_state") || s.has("addr_city_state_zip");
+    const state = s.has("addr_state") || s.has("addr_state_zip") || s.has("addr_city_state") || s.has("addr_city_state_zip");
+    const zip = s.has("addr_zip") || s.has("addr_state_zip") || s.has("addr_city_state_zip");
+    return street && city && state && zip;
   }
   return s.has("tel_area") && (s.has("tel_local") || (s.has("tel_prefix") && s.has("tel_line")));
 }

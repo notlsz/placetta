@@ -144,6 +144,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+### 2026-12-06: addresses on forms Odelia has never seen
+
+Nearly every filing asks for an address, and most forms split it (I-9's Street and Apt. Number, SEC's Street Address 1
+and 2, CA DE 1AG's Street Number, Street Name and Unit, CBP's two-letter state, SS-5's spelled-out one). A separate
+agent collected 38 address boxes from 18 sources before any rule: main filled 23 of 35 and let 9 wrong parts in (a ZIP
+in a county box). `derive.ts` now reads which part each box takes: 35 of 35 there, written with that set open. Then a
+second agent collected 43 boxes from 24 other sources, blind: main 20 of 29 and 74 wrong values in, the first try 25
+and 22, and after general fixes 29 and 5. The 5 are Texas's printed "TX" and Bel Aire's city-only box, words beside the
+boxes the guard can't read. Judgment calls the collectors made, kept in the sets: CA EDD's "Street Name" takes "Main
+St" while Tucson's takes "Main" beside its "St Title"; a county box takes nothing (San Francisco's included); "US" is
+unsure on a UK form; a street with its suite in a line-1 box is unsure where a line 2 exists. A typed address counts as
+entered only when its parts cover it, and the review check finds it on its own lines.
+
 ### 2026-12-06: names on forms Odelia has never seen
 
 Most portals and paper forms split a person's name (First, Middle, Last, Suffix; Nom, Prénom; 1er and 2º Apellido,
