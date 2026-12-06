@@ -31,8 +31,9 @@ import { ProofPanel } from "./Proof";
 import { OdeliaBrowser, embedUrl } from "./OdeliaBrowser";
 import { FileCard, I, LevelTag, Modal, Pill, Sheet, StatusChip, feeText, feeTotal } from "./ui";
 import { INK, RouteLine } from "./pages";
-import { audit, filingBlockers } from "./core";
+import { audit, filingBlockers, setCheck } from "./core";
 import { findItAsk } from "./StillNeeded";
+import { clockDays, clockLine } from "./staffClock";
 import { B } from "./bi";
 import { BY_HAND } from "./guard";
 import { Working } from "./Bot";
@@ -285,9 +286,11 @@ function Checklist({ a }: { a: Application }) {
 }
 
 function CheckRow({ a, c }: { a: Application; c: CheckItem }) {
-  const { b, t, ws, uploading, upload, busy, ask, lang } = useApp();
+  const { b, t, ws, uploading, upload, busy, ask, lang, editWs } = useApp();
   const input = useRef<HTMLInputElement>(null);
   const doc = c.doc ? ws.docs.find(d => d.id === c.doc) : undefined;
+  // one employee's own credential: its due date from their hire date (src/staffClock.ts), or the one date it needs
+  const clock = clockLine(c, daysFromNow(0)), needsHire = c.state === "missing" && !c.hired && clockDays(c.clock) != null;
   const dep = c.dep ? ws.apps.find(x => x.id === c.dep) : undefined;
   const reading = !!uploading && uploading.app === a.id && (uploading.item === c.id || uploading.item === "*") && c.state === "missing" && !c.dep;
   return (
@@ -299,6 +302,7 @@ function CheckRow({ a, c }: { a: Application; c: CheckItem }) {
         <b>{b(c.label)}</b>
         {reading ? <Working on size="sm"><span className="reading-pill">{t("reading")}…</span></Working>
           : dep ? <small>{t("comesFrom", { x: b(dep.name) })}</small>
+            : clock ? <small className={clock.late ? "ck-late" : undefined}>{b(clock.say)}</small>
             : c.note ? <small>{b(c.note)}</small>
               : c.state === "auto" ? <small>{t("prepares")}</small> : null}
         {doc && <FileCard d={doc} compact />}
@@ -307,6 +311,10 @@ function CheckRow({ a, c }: { a: Application; c: CheckItem }) {
             <span className="ex-h"><I.spark />{t("placettaRead")}</span>
             <dl>{c.extracted.map(([k, v, q], i) => <div key={i}><dt>{b(k)}</dt><dd>{v}{q && <q className="cite">{q}</q>}</dd></div>)}</dl>
           </div>
+        )}
+        {needsHire && !reading && (
+          <label className="ck-hire"><span>{lang === "zh" ? "入职日期" : "Hire date"}</span>
+            <input type="date" max={daysFromNow(0)} disabled={busy} onChange={e => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) editWs(setCheck(a.id, c.id, { hired: v })); }} /></label>
         )}
         {c.state === "missing" && !c.dep && !reading && (
           <div className="ck-act">
