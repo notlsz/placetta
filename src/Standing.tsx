@@ -38,7 +38,8 @@ export function Standing({ onOpen }: { onOpen: (id: string) => void }) {
             <li key={p.key} className={"sd-r lv-" + p.level + (p.level === "city" && p.st ? " in-st" : "")}>
               <button type="button" className="sd-b" onClick={() => go(p)}>
                 <span className="sd-n">{b(p.name)}</span>
-                <span className="sd-bar" aria-hidden="true">{STATES.filter(k => p.n[k]).map(k => <i key={k} className={"s-" + k} style={{ flexGrow: p.n[k] }} />)}</span>
+                {/* a bar only when it has parts to show: all in one state it is just a line, and the words already say it */}
+                {STATES.filter(k => p.n[k]).length > 1 && <span className="sd-bar" aria-hidden="true">{STATES.filter(k => p.n[k]).map(k => <i key={k} className={"s-" + k} style={{ flexGrow: p.n[k] }} />)}</span>}
                 <span className="sd-c">{placeLine(p, lang)}</span>
               </button>
               {next?.state === "needs" && (
@@ -54,7 +55,7 @@ export function Standing({ onOpen }: { onOpen: (id: string) => void }) {
           );
         })}
       </ul>
-      <p className="sd-key">{STATES.filter(k => shown.has(k)).map(k => <span key={k}><i className={"s-" + k} aria-hidden="true" />{b(STATE_WORD[k])}</span>)}</p>
+      {shown.size > 1 && <p className="sd-key">{STATES.filter(k => shown.has(k)).map(k => <span key={k}><i className={"s-" + k} aria-hidden="true" />{b(STATE_WORD[k])}</span>)}</p>}
     </section>
   );
 }

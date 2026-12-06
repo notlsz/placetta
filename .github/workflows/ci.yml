@@ -28,6 +28,12 @@ jobs:
       - run: npm ci
       - name: Types
         run: npx tsc -b
+      # React counts hooks by their order, so a hook below an early return throws the first time that return flips and
+      # takes the page with it. .oxlintrc.json makes react/rules-of-hooks an error; nothing ran it before (LESSONS.md, 2026-12-05)
+      - name: Hooks in the same order on every render
+        run: npm run test:lint
+      - name: Finances reads a bank right (where money went, what repeats)
+        run: npm run test:finances
       # what the deploy builds and the repo doesn't hold: the guide pages, the stores check and the beam bundle. Built
       # here so every check below reads what production serves, on the pinned day, so it never fails by the calendar
       - name: Generated site files
@@ -125,7 +131,7 @@ jobs:
         run: |
           npm ci --prefix worker/filer
           npm run typecheck --prefix worker/filer
-          cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && node --experimental-strip-types --test test/store.test.ts test/docker.test.ts test/reroute.test.ts test/replay.test.ts test/control.test.ts
+          cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && node --experimental-strip-types --test test/store.test.ts test/docker.test.ts test/reroute.test.ts test/replay.test.ts test/control.test.ts test/embed.test.ts test/live.test.ts
       # the built app (sample mode) in Chromium at 1440 and 390: Odelia is sent several messages and watched for 20
       # seconds through working, done and idle; any uncaught error or a blank page fails (scripts/crash-smoke.mjs,
       # docs/LESSONS.md). It uses the filer's Playwright and the Chromium the step above installed.
@@ -237,6 +243,8 @@ jobs:
         run: node scripts/check-dependabot.mjs
       - name: Evidence collector, log export, access review and key minting tests
         run: node --test scripts/soc2-evidence.test.mjs scripts/log-export.test.mjs scripts/access-review.test.mjs scripts/mint-role-key.test.mjs
+      - name: Every schedule is one the lateness check can read
+        run: node --test scripts/schedule-age.test.mjs
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with: { go-version: stable, cache: false }
       # Built from the Go module proxy at an exact version, so the download is checked against sum.golang.org.

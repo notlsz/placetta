@@ -1229,6 +1229,16 @@ export async function listIntegrations(ws: string): Promise<Integration[]> {
   return (data ?? []) as Integration[];
 }
 export const integration = <T>(ws: string, action: string, body: Record<string, unknown> = {}) => fn<T>("integrations", { workspace_id: ws, action, ...body });
+
+/* ---------- banks through Plaid, read only (supabase/functions/integrations/plaid.ts), owners only ---------- */
+export type BankAccount = { id: string; name: string; mask: string | null; type: string; subtype: string | null; current: number | null; available: number | null; currency: string | null };
+export type BankLink = { id: string; institution: string | null; accounts: BankAccount[]; status: "linked" | "relink"; linked_at: string };
+export type BankTxn = { id: string; account: string; link?: string; date: string; name: string; amount: number; currency: string | null; pending: boolean; category: string | null };
+export const bankLinkToken = (ws: string, lang: string, linkId?: string) => integration<{ link_token: string }>(ws, "bank_link_token", { lang, ...(linkId ? { link_id: linkId } : {}) });
+export const bankExchange = (ws: string, publicToken: string) => integration<{ link: BankLink }>(ws, "bank_exchange", { public_token: publicToken });
+export const bankAccounts = (ws: string) => integration<{ available: boolean; links: BankLink[] }>(ws, "bank_accounts");
+export const bankTransactions = (ws: string, days = 30) => integration<{ days: number; waiting: boolean; transactions: BankTxn[] }>(ws, "bank_transactions", { days });
+export const bankUnlink = (ws: string, linkId: string) => integration(ws, "bank_unlink", { link_id: linkId });
 /** The company's business account through a bank partner (supabase/functions/bank, src/banking.ts). */
 export type BankState = { provider: "stripe" | "airwallex" | "packet"; status: string; label: { en: string; zh: string }; last4: string | null; missing: { en: string; zh: string }[];
   packet: { have: { en: string; zh: string }[]; bring: { en: string; zh: string }[] }; partnerDue: string[] };

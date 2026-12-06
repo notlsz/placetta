@@ -67,7 +67,9 @@ test("the live view: one page per token, clicks scaled to the page, a short list
   const path = new URL(v.url).pathname;
   const html = await views.handle("GET", path, "");
   assert.equal(html.status, 200);
-  assert.match(String(html.headers?.["Content-Security-Policy"]), /frame-ancestors 'none'/);
+  // only Placetta's own origins may frame it (Odelia's browser, src/OdeliaBrowser.tsx), never everyone
+  assert.match(String(html.headers?.["Content-Security-Policy"]), /frame-ancestors https:\/\/placetta\.com https:\/\/www\.placetta\.com;/);
+  assert.doesNotMatch(String(html.headers?.["Content-Security-Policy"]), /frame-ancestors[^;]*\*/);
   assert.match(String(html.body), /boiefiling\.fincen\.gov/);
   assert.equal((await views.handle("GET", path + "/frame.jpg", "")).type, "image/jpeg");
   await views.handle("POST", path + "/act", JSON.stringify({ kind: "click", x: 50, y: 25, w: 100, h: 100 }));

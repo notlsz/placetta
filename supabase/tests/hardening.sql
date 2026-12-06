@@ -154,6 +154,12 @@ begin
     has_table_privilege('anon', 'public.chat_events', 'select') or has_table_privilege('authenticated', 'public.chat_events', 'insert')
     or has_table_privilege('anon', 'public.page_stats', 'update') or has_table_privilege('authenticated', 'public.page_stats', 'select')
     or has_table_privilege('anon', 'public.routine_runs', 'select') or has_table_privilege('authenticated', 'public.routine_runs', 'delete')));
+  -- banks linked through Plaid (20261205200000): the browser never reads or writes them; the vault holds the token
+  res := res || jsonb_build_object('bank links are server only, with row security on', not (
+    has_table_privilege('anon', 'public.bank_links', 'select') or has_table_privilege('authenticated', 'public.bank_links', 'select')
+    or has_table_privilege('authenticated', 'public.bank_links', 'insert') or has_table_privilege('authenticated', 'public.bank_links', 'update'))
+    and (select relrowsecurity from pg_class where oid = 'public.bank_links'::regclass)
+    and not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'bank_links' and column_name ~ 'token'));
   res := res || jsonb_build_object('page_hit still works for visitors', has_function_privilege('anon', 'public.page_hit(text, boolean, boolean)', 'execute'));
   create table public.zz_hardening_new (id bigint generated always as identity primary key);
   create function public.zz_hardening_fn() returns int language sql as $$ select 1 $$;

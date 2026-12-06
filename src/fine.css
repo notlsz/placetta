@@ -116,7 +116,7 @@ html:not([lang^="zh"]) :is(.sd-head h1, .m-h h2, .sh-h h2) { font-family: var(--
 /* One left edge. Find licenses and Headquarters join the one column, so the title never jumps sideways between
    pages; Headquarters' table scrolls inside its own frame, as By store already does. */
 @media (min-width: 860px) {
-  .page.find, .page.hq { max-width: 900px; margin-left: auto; margin-right: auto; padding-left: 40px; padding-right: 40px; }
+  .page.find, .page.hq, .page.fin { max-width: 900px; margin-left: auto; margin-right: auto; padding-left: 40px; padding-right: 40px; }
 }
 
 /* Between a phone and a desktop (641 to 859) Licenses stacked its title over its button but still centred them, and
@@ -592,7 +592,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .lv-state .sd-bar, .lv-state .sd-next { margin-left: 16px; }
 .in-st .sd-n { padding-left: 32px; }
 /* every bar the row's full width, so bars line up whatever their words say */
-.sd-bar { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 3px; height: 6px; min-width: 0; }
+.sd-bar { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 2px; height: 4px; min-width: 0; }
 .lv-city .sd-bar { margin-left: 16px; }
 .in-st .sd-bar { margin-left: 32px; }
 .sd-bar i { min-width: 6px; border-radius: 3px; }
@@ -606,7 +606,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .sd-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; font-size: 13px; line-height: 18px; color: var(--ink3); }
 .sd-key span { display: inline-flex; align-items: center; gap: 6px; }
 .sd-key i { width: 10px; height: 10px; border-radius: 3px; }
-.sd .s-needs { background: var(--warm-dot); }
+.sd .s-needs { background: var(--warm-dot); opacity: .55; }
 .sd .s-agency { background: var(--blue); }
 .sd .s-opening { background: var(--sky); box-shadow: inset 0 0 0 1.5px var(--blue); }
 .sd .s-ready { background: var(--blue-ink); }
@@ -616,6 +616,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 /* Work's overview (Dec 5, after the Claude app's task list): the filters, then one row per task with where it stands
    on the right, on the same line as its title; a row opens to the task's own card */
 .page.odelia .work .wv-views { margin: 4px 0 18px; }
+.page.odelia .work .wv-views + .sec { margin-top: 6px; }
 .page.odelia .work .wv-list { padding: 0; gap: 0; border-radius: 0; background: none; box-shadow: none; }
 .wv-row + .wv-row, .wv-list > .row + .row { box-shadow: inset 0 1px 0 var(--line); }
 .page.odelia .work .wv-list > li.row { padding-inline: 0; border-radius: 0; }
@@ -700,7 +701,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .fin-on { display: inline-flex; align-items: center; gap: 5px; color: #2F7D4F; font: 500 13px var(--sans); font-style: normal; white-space: nowrap; }
 .fin-on svg { width: 13px; height: 13px; }
 .fin-muted { color: var(--ink3); font-size: 12.5px; font-style: normal; white-space: nowrap; }
-.fin-data { padding: 4px 4px 8px; }
+.fin-data { padding: 26px 28px 18px; overflow-y: auto; }
 .fin-data h2 { margin: 0 0 12px; font: 400 24px/1.2 var(--serif); }
 .fin-data p { margin: 0 0 12px; color: var(--ink2); font-size: 14.5px; line-height: 1.6; }
 
@@ -744,3 +745,149 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
   .fin-step h1 { font-size: 26px; }
 }
 :root[data-theme="dark"] .fin-c .pos, :root[data-theme="dark"] .fin-on { color: #7FC496; }
+.fin-top { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+.fin-top li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.fin-top li span { min-width: 0; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fin-top li b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* Check the steps before Odelia sees them (src/StepReview.tsx) */
+.modal:has(.srv) { width: min(860px, 100%); }
+.srv { display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 26px 28px 22px; overflow-y: auto; }
+.srv h2 { margin: 0; font: 400 24px/1.2 var(--serif); letter-spacing: -.01em; }
+.srv > p { margin: 0; color: var(--ink2); font-size: 14.5px; line-height: 1.55; }
+.srv-grid { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-height: 56vh; overflow-y: auto; }
+.srv-grid li { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.srv-pic { display: block; padding: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(var(--e), .1); background: var(--mist); }
+.srv-pic img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.srv-pic:hover { box-shadow: 0 0 0 2px var(--blue); }
+.srv-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--ink3); }
+.srv-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.srv-act .pill { gap: 6px; }
+.srv-sp { flex: 1 1 auto; }
+.srv-canvas { position: relative; align-self: center; max-width: 100%; touch-action: none; cursor: crosshair; user-select: none; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(var(--e), .1); }
+.srv-canvas img { display: block; max-width: 100%; max-height: 60vh; pointer-events: none; }
+.srv-box { position: absolute; background: #1F2328; }
+.srv-box.drawing { background: rgba(31, 35, 40, .55); box-shadow: 0 0 0 1.5px var(--blue); }
+@media (max-width: 640px) { .srv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .srv, .fin-data { padding: 22px 18px 18px; } }
+
+/* The live filing card fits the space it is drawn in, not the window: in the chat's side panel or on a phone the
+   control card stacks (the page is in the step just above it) and each answer shows its label above its value, so no
+   word breaks mid-letter (Dec 5) */
+.fl { container: fl / inline-size; }
+/* the page as she left it, at the card's size: a screenshot fills it, the sample's drawn page is scaled to it */
+.fl-ctl-shot { aspect-ratio: 256 / 168; }
+.fl-ctl-shot .shot.draw.sm { transform: scale(.4375); }
+@container fl (max-width: 560px) {
+  .fl-ctl { grid-template-columns: minmax(0, 1fr); }
+  .fl-ctl-shot { display: none; }
+  .fl-ctl-act { justify-content: flex-start; }
+  .fl-rows li { grid-template-columns: minmax(0, 1fr) 14px; row-gap: 1px; padding-block: 5px; }
+  .fl-rows li span { grid-column: 1 / -1; font-size: 11.5px; color: var(--ink3); }
+}
+
+/* Odelia's browser (src/OdeliaBrowser.tsx): the agency's page in a window with an address bar, what she's doing and
+   one button that changes hands; framed in blue while the page is yours. After Claude's browser pane. */
+.modal:has(.obr) { width: min(1080px, 100%); height: min(860px, calc(100% - 32px)); }
+.obr { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; padding: 18px 22px 16px; }
+.obr-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.obr-t { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.obr-t b { font: 400 22px/1.2 var(--serif); letter-spacing: -.01em; white-space: nowrap; }
+.obr-t small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ink3); }
+.obr-win { display: flex; flex-direction: column; flex: 1; min-height: 0; border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: 0 0 0 1px var(--line); transition: box-shadow .2s; }
+.obr.m-mine .obr-win, .obr.m-step .obr-win { box-shadow: 0 0 0 2px var(--blue); }
+.obr-bar { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 8px 8px 10px; background: var(--mist2); }
+.obr-addr { display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--card); font-size: 13px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obr-addr svg { flex: none; width: 12px; height: 12px; color: var(--ink3); }
+.obr-st { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; font-size: 13px; color: var(--ink2); white-space: nowrap; }
+.obr-st i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); animation: pulse 1.6s infinite; }
+.obr.m-mine .obr-st, .obr.m-step .obr-st { color: var(--blue-ink); font-weight: 500; }
+.obr.m-mine .obr-st i, .obr.m-consent .obr-st i { animation: none; }
+.obr.m-done .obr-st i { background: #3F9A62; animation: none; }
+.obr-bar .pill { flex: none; }
+.obr-ask { margin: 0; padding: 10px 14px; background: var(--sky-wash); font-size: 14px; line-height: 1.5; color: var(--ink); }
+.obr-view { position: relative; flex: 1; min-height: 0; overflow: auto; background: var(--card); }
+.obr-live { display: block; width: 100%; height: 100%; min-height: 420px; border: 0; background: #fff; }
+.obr-pic .shot { height: auto; }
+.obr-pic .sh-bar { display: none; }
+.obr-pic .shot.img img { height: auto; object-fit: contain; }
+.obr-blank { display: grid; place-items: center; align-content: center; gap: 12px; height: 100%; min-height: 320px; font-size: 14px; color: var(--ink3); }
+.obr-blank i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--blue); animation: spin 1s linear infinite; }
+.obr-note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink3); }
+/* the sample's agency page: the agency's own look, white in either theme, nothing of Placetta's */
+.obr-site { min-height: 100%; background: #fff; color: #1B1B1B; }
+.obr-site-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 24px; background: #1F3A5F; color: #fff; }
+.obr-site-h b { font: 600 15px/1.3 var(--sans); }
+.obr-site-h span { font-size: 12px; opacity: .75; }
+.obr-site-b { display: flex; flex-direction: column; gap: 14px; max-width: 760px; padding: 22px 24px 28px; }
+.obr-site-b h3 { margin: 0 0 4px; font: 600 20px/1.3 var(--sans); color: #1B1B1B; }
+.obr-f { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 16px; }
+.obr-f > span:first-child { font-size: 12.5px; line-height: 1.4; color: #4A4A48; }
+.obr-in { position: relative; display: block; }
+.obr-in input { width: 100%; height: 36px; padding: 0 10px; border-radius: 4px; border: 1px solid #B9B9B4; background: #fff; color: #1B1B1B; font: 14px var(--sans); }
+.obr-in input[readonly] { background: #F6F6F3; }
+.obr-in input:focus { outline: 2px solid #2D5F96; outline-offset: 1px; }
+.obr-f.now .obr-in input { border-color: #2D5F96; box-shadow: 0 0 0 3px rgba(45, 95, 150, .22); }
+.obr-cur { position: absolute; right: 8px; top: -9px; padding: 0 7px; border-radius: 6px; background: #2D5F96; color: #fff; font: 600 10.5px/16px var(--sans); font-style: normal; pointer-events: none; }
+.obr-site-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.obr-site-act small { flex: 1 1 100%; text-align: right; font-size: 12.5px; color: #4A4A48; }
+.obr-sbtn { height: 34px; padding: 0 16px; border-radius: 4px; border: 1px solid #B9B9B4; background: #fff; color: #1B1B1B; font: 500 13.5px var(--sans); }
+.obr-sbtn.go { border-color: #1F3A5F; background: #1F3A5F; color: #fff; }
+.obr-sbtn:disabled { opacity: .55; }
+.obr-site-done { align-items: center; max-width: none; padding-block: 56px; text-align: center; }
+.obr-site-done p { margin: 0; font-size: 14px; color: #4A4A48; }
+.obr-ok { color: #2F7D4F; }
+.obr-ok svg { width: 30px; height: 30px; }
+.obr-consent { display: flex; flex-direction: column; gap: 10px; max-width: 520px; margin: 48px auto; padding: 22px 24px; border-radius: 16px; background: var(--bg); box-shadow: 0 0 0 1px var(--line); }
+.obr-consent b { font: 400 20px/1.25 var(--serif); }
+.obr-consent p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
+.obr-consent-act { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+@media (max-width: 640px) {
+  .modal:has(.obr) { height: calc(100% - 16px); }
+  .obr { padding: 14px 12px 12px; gap: 10px; }
+  .obr-t small { display: none; }
+  .obr-bar { flex-wrap: wrap; gap: 6px 10px; }
+  .obr-addr { flex: 1 1 0; }
+  .obr-st { order: 3; flex: 1 1 100%; margin-left: 4px; }
+  .obr-site-h, .obr-site-b { padding-inline: 16px; }
+  .obr-f { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .obr-consent { margin: 16px; }
+}
+.obr-tab { color: var(--blue-ink); text-decoration: underline; text-decoration-color: rgba(var(--e), .25); text-underline-offset: 3px; white-space: nowrap; }
+
+/* Cash in the bank (Finances, banks through Plaid): each bank's accounts with the last four, and the last 30 days */
+.fin-bank-l { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.fin-bank .fin-bank-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ink); font-size: 13px; }
+.fin-bank-h b { font-weight: 600; }
+.fin-bank .lnk.quiet { color: var(--ink3); }
+.fin-mask { margin-left: 8px; font-style: normal; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.fin-bank .fin-relink { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 10px; background: var(--sky-wash); color: var(--ink); }
+.fin-txns { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+.fin-txns li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fin-txns li span { display: flex; flex-direction: column; min-width: 0; color: var(--ink2); }
+.fin-txns li span em { font-style: normal; font-size: 12px; color: var(--ink3); }
+.fin-txns li b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fin-txns li b.pos { color: #2F7D4F; }
+:root[data-theme="dark"] .fin-txns li b.pos { color: #7FC496; }
+.fin-bank > .lnk, .fin-bank > .pill, .fin-bank-a > .lnk, .fin-bank-a > .pill { align-self: flex-start; margin-top: 4px; }
+/* the bank leads, full width: balances on the left, the last 30 days on the right; one column on a phone */
+.fin-bank:not(.fin-bank-empty) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; margin-bottom: 14px; }
+.fin-bank-empty { margin-bottom: 14px; }
+.fin-bank-a, .fin-bank-b { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fin-bank-a > small, .fin-bank-b > small:first-child { color: var(--ink3); font-size: 12.5px; }
+.fin-flow { display: flex; gap: 28px; }
+.fin-card .fin-flow span { display: flex; align-items: baseline; gap: 6px; color: var(--ink3); font-size: 13px; }
+.fin-flow b { font: 400 24px/1.15 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
+.fin-went { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 13px; }
+.fin-went li { display: grid; grid-template-columns: minmax(0, 11.5em) minmax(0, 1fr) 5.5em; align-items: center; gap: 12px; }
+.fin-went li b { text-align: right; }
+.fin-went li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); }
+.fin-went li > i { display: block; height: 6px; border-radius: 3px; background: rgba(var(--e), .07); overflow: hidden; }
+.fin-went li > i > i { display: block; height: 100%; border-radius: 3px; background: var(--blue); }
+.fin-went li b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 980px) { .fin-bank:not(.fin-bank-empty) { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
+/* the map's numbers start a new section after Where you stand, not the line under its last row */
+.sd + .wm, .sd ~ .wm { margin-top: 36px; }
+/* more columns to the right: the frame's edge fades instead of cutting a heading off mid-word */
+.rv-scroll.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), rgba(0, 0, 0, .15)); mask-image: linear-gradient(to right, #000 calc(100% - 56px), rgba(0, 0, 0, .15)); }
+/* on a phone Change goals wraps onto its own line: its words start at the chips' left edge, not inside a padded box */
+@media (max-width: 640px) { .fin-chips .fin-edit { padding-left: 0; } }

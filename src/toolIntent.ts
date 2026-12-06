@@ -37,9 +37,9 @@ export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegE
     words: /\b(every (day|week|month|morning|monday|year)|daily|weekly|monthly|routines?|recurring|remind\w*|schedul\w*|settings?|autonomy|playbooks?|skills?|lessons?|other businesses|last time|past (chats?|conversations?)|we (talked|discussed)|tutorials?|videos?|youtube|youtu\.be|screen recordings?|walkthroughs?|learn (this|how|it)|teach (you|odelia))\b|每天|每周|每月|定期|提醒|设置|流程|经验|上次|之前|聊过|教程|视频|录屏|学会/i,
   },
   spending: {
-    tools: ["request_purchase", "set_budgets", "get_income", "get_sales", "get_staff"],
-    about: "buy something, spending budgets, income, sales and staff from the connected books and POS",
-    words: /\b(buy|purchase|pay(ment)?|spend\w*|budgets?|income|sales|revenue|profit|staff|employees?|payroll|quickbooks|square|toast|pos)\b|购买|付款|支付|预算|收入|销售|营业额|员工|工资/i,
+    tools: ["request_purchase", "set_budgets", "get_income", "get_bank", "get_sales", "get_staff"],
+    about: "buy something, spending budgets, income, cash and transactions in the linked bank, sales and staff from the connected books and POS",
+    words: /\b(buy|purchase|pay(ment)?|spend\w*|budgets?|income|sales|revenue|profit|staff|employees?|payroll|quickbooks|square|toast|pos|bank|cash|balances?|transactions?|accounts?|charges?|money)\b|购买|付款|支付|预算|收入|销售|营业额|员工|工资|银行|现金|余额|交易|账户/i,
   },
   // finding customers for the business (src/leadgen): the plan, the saved leads and what each turned into
   customers: {

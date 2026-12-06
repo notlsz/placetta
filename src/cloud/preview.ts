@@ -13,6 +13,7 @@ import { UPDATED } from "../legal.ts";
 import { moreRest, moreRpc, type PreviewKit } from "./previewMore";
 import { trustRpc } from "./previewTrust";
 import { chargedOnApproval, licenseQuoteLine, licenseTierOf, SIMPLE, tierUsd } from "../pricing";
+import { masked } from "../fieldMask";
 
 export const PREVIEW_CODE = "123456";
 /* The paywall (src/cloud/Paywall.tsx), here on request: /app/?paywall opens a workspace as one with no paid plan, for
@@ -595,6 +596,31 @@ async function functions(name: string, req: Request, c: { sub: string; aal: stri
       }
       if (body.action === "disconnect") { db.tables.integrations = t("integrations").filter(i => !(i.workspace_id === ws && i.kind === body.kind)); save(); return json({ ok: true }); }
       if (body.action === "feed_url") return json({ ok: true, url: `https://calendar.placetta.com/preview/${ws.slice(0, 8)}.ics` });
+      // banks through Plaid (integrations/plaid.ts): Plaid's own test bank, read only, owners only
+      if (String(body.action).startsWith("bank_")) {
+        const no = needOwner(); if (no) return no;
+        const links = () => t("bank_links").filter(l => l.workspace_id === ws);
+        if (body.action === "bank_link_token") return json({ ok: true, link_token: "link-sandbox-00000000-0000-0000-0000-000000000000" });
+        if (body.action === "bank_exchange") {
+          const row = { id: crypto.randomUUID(), workspace_id: ws, institution: "First Platypus Bank", status: "linked", linked_at: now(), accounts: [
+            { id: "acc-chk", name: "Business Checking", mask: "0000", type: "depository", subtype: "checking", current: 24210.55, available: 23980.1, currency: "USD" },
+            { id: "acc-sav", name: "Business Savings", mask: "1111", type: "depository", subtype: "savings", current: 61500, available: 61500, currency: "USD" },
+            { id: "acc-cc", name: "Business Credit Card", mask: "3333", type: "credit", subtype: "credit card", current: 1842.37, available: 8157.63, currency: "USD" }] };
+          db.tables.bank_links = [...links().filter(l => l.institution !== row.institution), row, ...t("bank_links").filter(l => l.workspace_id !== ws)]; save();
+          return json({ ok: true, link: row });
+        }
+        if (body.action === "bank_accounts") return json({ ok: true, available: true, links: links() });
+        if (body.action === "bank_transactions") {
+          const d = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+          return json({ ok: true, days: 30, waiting: false, transactions: links().length ? [
+            { id: "t1", account: "acc-chk", date: d(1), name: "Square payout", amount: -2310.4, currency: "USD", pending: true, category: "INCOME" },
+            { id: "t2", account: "acc-chk", date: d(2), name: "Sysco", amount: 812.4, currency: "USD", pending: false, category: "GENERAL_MERCHANDISE" },
+            { id: "t3", account: "acc-cc", date: d(4), name: "PG&E", amount: 486.12, currency: "USD", pending: false, category: "RENT_AND_UTILITIES" },
+            { id: "t4", account: "acc-chk", date: d(6), name: "Gusto payroll", amount: 9120, currency: "USD", pending: false, category: "TRANSFER_OUT" },
+            { id: "t5", account: "acc-chk", date: d(9), name: "City of San Jose", amount: 375, currency: "USD", pending: false, category: "GOVERNMENT_AND_NON_PROFIT" }] : [] });
+        }
+        if (body.action === "bank_unlink") { db.tables.bank_links = t("bank_links").filter(l => !(l.workspace_id === ws && l.id === body.link_id)); save(); return json({ ok: true }); }
+      }
       return json({ ok: true });
     }
     case "file": {
@@ -637,7 +663,7 @@ async function functions(name: string, req: Request, c: { sub: string; aal: stri
           { at: at(0), en: "Checked against the agency's requirements", zh: "已按机构要求核对", kind: "check" },
           { at: at(t++), en: `Opening ${host} (preview example)`, zh: `打开 ${host}（预览示例）`, kind: "visit" },
           { at: at(t++), en: "On “Application”", zh: "在“申请”页面", kind: "page" },
-          ...fields.map(x => ({ at: at(t++), en: `Filled ${x.label.en}`, zh: `已填写 ${x.label.zh}`, kind: "fill", value: /\b(ssn|itin|e?in|fein|tax id|account)\b/i.test(x.label.en) ? "•••" + x.value.replace(/\D/g, "").slice(-4) : x.value })),
+          ...fields.map(x => ({ at: at(t++), en: `Filled ${x.label.en}`, zh: `已填写 ${x.label.zh}`, kind: "fill", value: masked(x.label.en, x.value) })),
           { at: at(t++), en: "Checked the review page against what you approved. Submitting.", zh: "已核对页面与您批准的内容一致，正在提交。", kind: "submit" },
           { at: at(t + 2), en: `Submitted on ${host}. Confirmation EXAMPLE-0001 (preview)`, zh: `已在 ${host} 提交，确认号 EXAMPLE-0001（预览）`, kind: "submitted" },
         ], agent_log: [] });
