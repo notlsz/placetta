@@ -41,7 +41,7 @@ import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
-import { dollarsInWords, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
+import { dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -307,6 +307,32 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     const f = sweepFinding(proof, { status: 200, text: `<html><title>${t.split(" | ")[0]}</title><body><p>${t}</p></body></html>` }, "2026-12-03");
     const sweepOk = want ? f?.kind === "unreachable" && f.severity === "medium" : t.includes(proof.quote) ? f === null : f?.kind === "drift";
     return (!!is && is[0] === want && (!want || is[1]) && notFoundPage(t) === want && sweepOk) || `${t.slice(0, 40)}: proof-read says ${JSON.stringify(is)}, the sweep's rule ${notFoundPage(t)}, its finding ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
+// 2026-12-06: Japan's law translation site began answering every link straight to a page with a short notice ("To access
+// the intended page, please start from the Home page."), and the sweep read three visa rules as changed: the nightly went
+// red. A notice that sends the reader to the home page, or says the session ran out, is a page not read, in both readers,
+// and the sweep asks a person to re-point the link at once; a real page that mentions a session, or a short page that
+// says the rule ended, is still read.
+{
+  const MENU = "Home Laws Search Dictionary Help Contact ".repeat(3);
+  const cases: [string, boolean][] = [
+    ["ご案内/Information 指定されたページにアクセスするには、トップページから開始してください。 To access the intended page, please start from the Home page.", true],
+    [`${MENU} Your session has expired. Please return to the home page to continue.`, true],
+    [`${MENU} Direct links to this page are not permitted.`, true],
+    [`Renew a license | State Board ${"A licensee renews online every two years and pays the renewal fee before the license lapses. ".repeat(45)} If your session has expired, sign in again.`, false],
+    ["The program has ended.", false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([m.walled(t) for t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => c[0])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a notice to start from the home page is a page not read in both readers, and the sweep sends a person to re-point the link", cases.map((c, i) => [c[0], c[1], got[i]] as const), ([t, want, is]) => {
+    const proof = { id: "visa:x", url: "https://law.example.go.jp/view/1", quote: "Activities for sightseeing, recreation, sports, visiting relatives during a short stay.", checked: "2026-12-01" };
+    const f = sweepFinding(proof, { status: 200, text: `<html><body><p>${t}</p></body></html>` }, "2026-12-06");
+    const sweepOk = want ? f?.kind === "unreachable" && f.severity === "medium" && /home page/.test(f.repro) : f?.kind === "drift";
+    // the long real page is read by both (it is long enough for proof-read), and "The program has ended." is short enough
+    // that proof-read calls it unread by length (its own older rule); only the sweep's verdict is asked of it
+    const pyOk = t === "The program has ended." ? true : is === want;
+    return (gatePage(`<p>${t}</p>`) === want && pyOk && sweepOk) || `${t.slice(0, 50)}: gate ${gatePage(t)}, proof-read walled ${is}, sweep ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
 // 2026-12-05: Thailand's Revenue Department answered its VAT page's address with the page on some requests and its own

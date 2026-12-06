@@ -2,7 +2,7 @@
 // what counts as an edit, and Wispr's own request. The model is a stand-in: these check the plumbing and the guards,
 // not a model's judgment.
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { acceptPolish, altsOf, anyEars, azureDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, openaiFields, openaiLanguages, openaiText, polishDictation, polishSystem, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, wisprBody, wordsOf, type EarName } from "./dictation.ts";
+import { acceptPolish, altsOf, anyEars, azureDefinition, azurePlainDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, openaiFields, openaiLanguages, openaiPlainFields, openaiText, polishDictation, polishSystem, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, wisprBody, wordsOf, type EarName } from "./dictation.ts";
 
 // Wispr Flow's own example (wisprflow.ai): a ramble with filler, a false start, two self-corrections and a repeat
 const RAMBLE = "Hey so um can you actually wait can you tell the team that the the launch is gonna slip I think to like not Friday the following Monday because we're still waiting on uh legal to sign off on the the new terms page and uh yeah just let them know we'll have a real timeline by by end of week sorry end of day Thursday";
@@ -101,6 +101,8 @@ Deno.test("OpenAI's gpt-transcribe: the languages hinted, the business's words a
   assertEquals(openaiLanguages("yue"), ["yue"]);
   assert(/廣東話/.test(all("prompt").join("") + openaiFields("yue", []).filter(([n]) => n === "prompt").map(([, v]) => v).join("")), "Cantonese gets its context in Cantonese");
   assert(all("keywords[]").length <= 50);
+  const plain = openaiPlainFields(openaiFields("yue", ["Moonleaf Tea"]));
+  assertEquals(plain.map(([k]) => k), ["model", "prompt"], "a refused request goes again with the model and the context alone");
   assertEquals(openaiText({ text: "  File the seller's permit.  " }), "File the seller's permit.");
   assertEquals(openaiText(null), "");
 });
@@ -113,6 +115,8 @@ Deno.test("Azure fast transcription: the locales expected, the business's words 
   assert(!azureSttUrl("east us/../x").includes(" ") && !azureSttUrl("east us/../x").includes("/../"), "a region is a host name, never a path");
   assertEquals(azureText({ combinedPhrases: [{ text: "幫我續牌照。" }, { text: "唔該。" }] }), "幫我續牌照。 唔該。");
   assertEquals(azureText({}), "");
+  assertEquals(azurePlainDefinition("yue"), { locales: ["zh-HK"] }, "a refused request goes again without the phrase list");
+  assertEquals(azurePlainDefinition("auto"), null, "mixed speech isn't forced into one locale: the next ear takes it");
 });
 
 Deno.test("a clip counts its seconds against the day's voice budget: the longer of what the app says and what its size allows", () => {

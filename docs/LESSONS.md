@@ -3499,6 +3499,37 @@ measured there, and English and Mandarin went to the browser even when a server 
   scripts/eval/dictation-ears.ts on FLEURS), beside what the editor recovers (scripts/eval/dictation-edit.ts).
 - The day's voice budget counts seconds of audio; past it the browser hears, for nothing, and the app says so.
 
+## 2026-12-06: a site that refuses links straight to its pages read as three visa rules changing
+
+**What happened.** Japan's law translation site began answering every link straight to one of its pages with a short
+notice: "To access the intended page, please start from the Home page." The nightly re-read found the Immigration Act's
+words gone from it and called three Japanese visa rules changed (high), so the Quality run went red. The rules hadn't
+changed; nothing had been read.
+
+**Why.** The sweep knew a bot wall, an empty page and a site's own "not found" page, but a short page with no script
+that doesn't hold the sentence was always a changed rule. A notice that sends the reader somewhere else is neither.
+
+**Rules.**
+- A short page that tells the reader to start from the home page, or that the session or link ran out, is a page not
+  read, in both readers (`gatePage` in `src/qa/sweep.ts`, `GATE` in `scripts/eval/proof-read.py`).
+- Anyone who follows the link Placetta shows meets the same notice, so the sweep asks a person to re-point the proof and
+  the link at once (medium), whatever the sentence's age, and doesn't wait for it to lapse.
+
+## 2026-12-06: the nightly fixers ran a month without a model key
+
+**What happened.** The edge finder's fix job was red on 36 of its 37 nights to 2026-12-06, every one at the first line
+of Claude's GitHub action: "Either ANTHROPIC_API_KEY ... is required". The repository has no model key among its Actions
+secrets, so nothing the finder found was ever fixed by it, and a red run every night read as nothing in particular. The
+probe's fix job has the same step.
+
+**Why.** The jobs passed the secret straight to the action and never asked whether it was there. The live evaluation
+does ask ("skips without a key") and has been green.
+
+**Rules.**
+- A job that needs a secret asks first and says in one line, as a warning on the run, what didn't happen without it; it
+  doesn't fail every night on configuration.
+- A missing key is the founder's to add, never ours: report it, don't work round it.
+
 
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 

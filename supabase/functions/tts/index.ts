@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { accessRpc, WORKS } from "../_shared/access.ts";
 import { zdrAllows } from "../_shared/zdr.ts";
 import { callModel } from "../_shared/llm.ts";
-import { altsOf, anyEars, azureDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, OPENAI_STT_URL, openaiFields, openaiText, polishDictation, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, WISPR_URL, wisprBody, wordsOf, type DictLang, type EarName } from "../_shared/dictation.ts";
+import { altsOf, anyEars, azureDefinition, azurePlainDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, OPENAI_STT_URL, openaiFields, openaiPlainFields, openaiText, polishDictation, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, WISPR_URL, wisprBody, wordsOf, type DictLang, type EarName } from "../_shared/dictation.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -111,20 +111,32 @@ async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, 
       return text ? { text, language: j.detected_language ?? null } : null;
     }
     if (ear === "openai") {
-      const up = new FormData();
-      for (const [k, v] of openaiFields(lang, words)) up.append(k, v);
-      up.set("file", file());
-      const res = await fetch(OPENAI_STT_URL, { method: "POST", headers: { Authorization: `Bearer ${env("OPENAI_API_KEY")}` }, body: up, signal: AbortSignal.timeout(45000) });
+      const send = async (fields: [string, string][]) => {
+        const up = new FormData();
+        for (const [k, v] of fields) up.append(k, v);
+        up.set("file", file());
+        return await fetch(OPENAI_STT_URL, { method: "POST", headers: { Authorization: `Bearer ${env("OPENAI_API_KEY")}` }, body: up, signal: AbortSignal.timeout(45000) });
+      };
+      const fields = openaiFields(lang, words);
+      let res = await send(fields);
+      // a hint it won't take (a language code, a keyword): once more without the hints
+      if (res.status === 400) { console.error("openai stt 400, again without hints", (await res.text()).slice(0, 200)); res = await send(openaiPlainFields(fields)); }
       if (!res.ok) { console.error("openai stt", res.status, (await res.text()).slice(0, 200)); return null; }
       const j = await res.json().catch(() => null) as { languages?: { code?: string }[] } | null;
       const text = openaiText(j);
       return text ? { text, language: j?.languages?.[0]?.code ?? null } : null;
     }
     if (ear === "azure") {
-      const up = new FormData();
-      up.set("audio", file());
-      up.set("definition", JSON.stringify(azureDefinition(lang, words)));
-      const res = await fetch(azureSttUrl(env("AZURE_SPEECH_REGION")!), { method: "POST", headers: { "Ocp-Apim-Subscription-Key": env("AZURE_SPEECH_KEY")! }, body: up, signal: AbortSignal.timeout(45000) });
+      const send = async (definition: Record<string, unknown>) => {
+        const up = new FormData();
+        up.set("audio", file());
+        up.set("definition", JSON.stringify(definition));
+        return await fetch(azureSttUrl(env("AZURE_SPEECH_REGION")!), { method: "POST", headers: { "Ocp-Apim-Subscription-Key": env("AZURE_SPEECH_KEY")! }, body: up, signal: AbortSignal.timeout(45000) });
+      };
+      let res = await send(azureDefinition(lang, words));
+      // a phrase list or a set of locales the region won't take: once more with the language alone
+      const plain = azurePlainDefinition(lang);
+      if (res.status === 400 && plain) { console.error("azure stt 400, again with the language alone", (await res.text()).slice(0, 200)); res = await send(plain); }
       if (!res.ok) { console.error("azure stt", res.status, (await res.text()).slice(0, 200)); return null; }
       const text = azureText(await res.json().catch(() => null));
       return text ? { text } : null;
