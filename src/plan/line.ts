@@ -265,9 +265,17 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
   // it must read as a business: a kind the chips know, or a word for a place of business, and not a question
   if (!sell && !BUSINESS.test(simp(what))) return null;
   if (ASKING.test(what) || what.split(" ").length > 6 || what.length > 60) {
-    // "Can you help with my restaurant in Houston": the kind, in the chips' words
+    // "Can you help with my restaurant in Houston": the kind, in the chips' words, keeping what the long line said that
+    // changes the plan (Dec 6: "Restaurant with a bar serving beer, wine and cocktails in Los Angeles" was read as a
+    // plain restaurant and lost its liquor licence): a franchise, alcohol, seats outside
     if (!sell) return null;
-    what = SELLS.find(x => x.en === sell)?.[lang] ?? sell;
+    const kind = SELLS.find(x => x.en === sell)?.[lang] ?? sell;
+    const franchise = /\bfranchis(e|ed|ee|or|ing)\b|加盟/i.test(what);
+    const alcohol = /\b(beer|wine|liquor|alcohol|spirits|cocktails?|sake|soju|bar)\b|啤酒|葡萄酒|酒吧|酒水|卖酒/i.test(what) && !/\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i.test(what);
+    const outside = /\bterrace\b|outdoor (seating|tables)|sidewalk (cafe|café|seating|tables)|patio|露台|外摆/i.test(what);
+    what = lang === "en"
+      ? `${franchise && !/franchis/i.test(kind) ? `Franchise ${kind.charAt(0).toLowerCase()}${kind.slice(1)}` : kind}${alcohol ? " serving alcohol" : ""}${outside ? " with outdoor seating" : ""}`
+      : `${franchise && !kind.includes("加盟") ? "加盟" : ""}${kind}${alcohol ? "（供应酒水）" : ""}${outside ? "（设外摆）" : ""}`;
   }
   return lang === "en" ? what.charAt(0).toUpperCase() + what.slice(1) : what;
 }

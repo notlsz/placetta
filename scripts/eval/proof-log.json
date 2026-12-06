@@ -23780,5 +23780,85 @@
   "found": true,
   "sha256": "4df7e383d56ea765",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "ca-abc-rbs",
+  "read": "https://www.abc.ca.gov/education/rbs/frequently-asked-questions",
+  "quote": "Alcohol servers and managers have 60 days from their date of employment to complete their RBS certification.",
+  "checked": "2026-12-06",
+  "method": "curl",
+  "found": true,
+  "sha256": "74f7203e26400b44",
+  "context": "nfirmed training. can i schedule someone to work who is not rbs certified? yes. alcohol servers and managers have 60 days from their date of employment to complete their rbs certification. if i hire someone who is already rbs certified, do they need to get certified a"
+ },
+ {
+  "id": "pal-registry",
+  "read": "https://www.paloalto.gov/Business/New-Business/Licenses-and-Permits",
+  "quote": "all businesses located in fixed places of business within the City are required to file an annual business registration",
+  "checked": "2026-12-06",
+  "method": "curl",
+  "found": true,
+  "sha256": "fd9addfe31659ce1",
+  "context": "its do i need a license or permit in palo alto? maybe. beginning in march 2015, all businesses located in fixed places of business within the city are required to file an annual business registration and receive a certificate. for new businesses occupying a commercial property, "
+ },
+ {
+  "id": "pal-building",
+  "read": "https://paloalto.gov/Departments/Planning-Development-Services/Development-Services/Apply-for-a-Permit/Apply-for-a-Building-Permit",
+  "quote": "All required documents must be uploaded through the ACA Portal.",
+  "checked": "2026-12-06",
+  "method": "curl",
+  "found": true,
+  "sha256": "36a93b14691eeda1",
+  "context": "mail pdsdata@paloalto.gov. step 3. provide project details and upload documents all required documents must be uploaded through the aca portal. before a formal review, all applications are assessed for completeness and accu"
+ },
+ {
+  "id": "pal-occupancy",
+  "read": "https://www.paloalto.gov/Business/New-Business/Licenses-and-Permits",
+  "quote": "For new businesses occupying a commercial property, a one-time certificate of use and occupancy is likely also required.",
+  "checked": "2026-12-06",
+  "method": "curl",
+  "found": true,
+  "sha256": "fd9addfe31659ce1",
+  "context": "are required to file an annual business registration and receive a certificate. for new businesses occupying a commercial property, a one-time certificate of use and occupancy is likely also required. modifications to buildings may require permits from one or more departments. ou"
+ },
+ {
+  "id": "renews:ca-abc-rbs",
+  "read": "https://www.abc.ca.gov/education/rbs/frequently-asked-questions",
+  "quote": "certifications are valid for three years",
+  "checked": "2026-12-06",
+  "method": "curl",
+  "found": true,
+  "sha256": "74f7203e26400b44",
+  "context": "s with your server id in the rbs portal. does my rbs certification expire? yes, certifications are valid for three years. your certification must be renewed prior to its expiration to remain valid. yo"
+ },
+ {
+  "id": "life:life-fdd",
+  "read": "https://www.govinfo.gov/content/pkg/CFR-2024-title16-vol1/pdf/CFR-2024-title16-vol1-part436.pdf",
+  "quote": "at least 14 calendar-days before the prospective franchisee signs a binding agreement with",
+  "checked": "2026-12-06",
+  "method": "curl",
+  "found": true,
+  "sha256": "0c182aaa0a74d3ad",
+  "context": "r's current disclosure document, as described in subparts c and d of this part, at least 14 calendar-days before the prospective franchisee signs a binding agreement with, or makes any payment to, the franchisor or an affiliate in connection with the"
+ },
+ {
+  "id": "life:life-franchise-ca",
+  "read": "https://dfpi.ca.gov/about-the-franchise-investment-law",
+  "quote": "generally requires franchisors to register with the Department before offering and selling franchises in California.",
+  "checked": "2026-12-06",
+  "method": "curl",
+  "found": true,
+  "sha256": "b892aac1bb364c54",
+  "context": "he first franchise disclosure laws in the country. the franchise investment law generally requires franchisors to register with the department before offering and selling franchises in california. the franchise investment law also requires that registration disclosure documen"
+ },
+ {
+  "id": "life:life-franchise-ny",
+  "read": "https://www.nysenate.gov/legislation/laws/GBS/683",
+  "quote": "It shall be unlawful and prohibited for any person to offer to sell or sell in this state any franchise",
+  "checked": "2026-12-06",
+  "method": "curl",
+  "found": true,
+  "sha256": "85f76c85ac60be0a",
+  "context": "eneral business (gbs) chapter 20, article 33 § 683. disclosure requirements. 1. it shall be unlawful and prohibited for any person to offer to sell or sell in this state any franchise unless and until there shall have been registered with the department of law, p"
  }
 ]

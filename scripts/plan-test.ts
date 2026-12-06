@@ -180,3 +180,27 @@ import { officialSource } from "./eval/official";
   const no = previewPlan("Furniture store", "San Francisco, CA", "2027-04-01", { today: T, upholstered: false });
   eq([no.apps.some(a => a.official === "ca-bhgs-retail"), no.also.some(a => a.id === "life-law-label")], [false, false], "answering no to upholstery drops the BHGS license and the law label");
 }
+
+// The founder's six places (Dec 6): every permit a franchise restaurant needs, the ones that turn on a condition said as
+// such; Palo Alto's own steps from its own pages; a long line keeps what changes the plan
+{
+  const T6 = "2026-12-06";
+  const { readStart } = await import("../src/plan/line");
+  const pa = previewPlan("Franchise restaurant", "Palo Alto, CA", "2027-04-01", { today: T6 });
+  const held = (p: ReturnType<typeof previewPlan>, id: string) => p.apps.some(a => a.official === id && !a.abstain);
+  eq(["pal-registry", "pal-building", "pal-occupancy"].map(id => held(pa, id)), [true, true, true], "Palo Alto: the business registry, the building permit and the certificate of use and occupancy, each claimed from the city's page");
+  const epa = previewPlan("Restaurant", "East Palo Alto, CA", "2027-04-01", { today: T6 });
+  eq(epa.apps.some(a => (a.official ?? "").startsWith("pal-")), false, "East Palo Alto never takes Palo Alto's steps");
+  const also = (p: ReturnType<typeof previewPlan>) => p.also.map(a => a.id);
+  const la = previewPlan("Franchise restaurant", "Los Angeles, CA", "2027-04-01", { today: T6 });
+  eq(["life-alcohol", "life-alcohol-cup", "life-rbs", "life-fdd", "life-franchise-ca"].map(id => also(la).includes(id)), [true, true, true, true, true], "LA franchise restaurant: the liquor licence, the city's alcohol approval, server training, the FDD and the franchisor's California registration, each with its condition");
+  const ny = previewPlan("Franchise restaurant", "New York, NY", "2027-04-01", { today: T6 });
+  eq(["life-alcohol", "life-fdd", "life-franchise-ny"].map(id => also(ny).includes(id)), [true, true, true], "NYC franchise restaurant: the SLA licence if it serves alcohol, the FDD and New York's franchise registration");
+  eq(ny.also.find(a => a.id === "life-alcohol")?.agency.en, "New York State Liquor Authority", "the liquor licence is the state's own");
+  const sfBar = previewPlan("Restaurant serving beer and wine", "San Francisco, CA", "2027-04-01", { today: T6 });
+  eq([held(sfBar, "ca-abc"), held(sfBar, "ca-abc-rbs"), also(sfBar).includes("life-alcohol"), also(sfBar).includes("life-rbs")], [true, true, false, false], "a restaurant that serves alcohol gets the licence and server training in its plan, not again under 'may also need'");
+  const plain = previewPlan("Restaurant", "Los Angeles, CA", "2027-04-01", { today: T6 });
+  eq(also(plain).some(id => id === "life-fdd" || id.startsWith("life-franchise")), false, "a restaurant that isn't a franchise gets no franchise steps");
+  eq(readStart("Restaurant with a bar serving beer, wine and cocktails in Los Angeles, CA")?.what, "Restaurant serving alcohol", "a long line keeps the alcohol it named");
+  eq(readStart("We are opening our second franchised hot pot restaurant location with a patio in Irvine, CA")?.what?.startsWith("Franchise"), true, "a long line keeps the franchise it named");
+}

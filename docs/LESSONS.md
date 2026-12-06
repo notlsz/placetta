@@ -2973,6 +2973,28 @@ signs in. The public OAuth callback answered `connect_error=not_configured`: `OA
   from the service role key (HKDF, its own label), so the connections never wait on it (`stateReady`, shared.ts).
 - A live check after a deploy asks each switch a feature depends on: here, the callback with a dummy state.
 
+## 2026-12-06: a restaurant's plan left out what it may also need, and a long line lost its alcohol
+
+**What happened.** The founder listed every permit a franchise restaurant needs in New York, Los Angeles, San Francisco,
+San José, Palo Alto and Hong Kong. The plans held the permits to open, but a restaurant whose line didn't say "alcohol"
+never heard of the liquor licence, Los Angeles's alcohol approval or California's server training, and nothing told a
+franchisee about the disclosure document or the franchisor's state registration. A line that did say it ("Restaurant
+with a bar serving beer, wine and cocktails in Los Angeles") was over six words, was read as a plain restaurant, and
+lost the licence. Palo Alto's own three steps were "We'll confirm" while the city's pages state them.
+
+**Why.** Conditional permits joined a plan only when the line named the condition; the reader's fallback for a long
+line kept the kind and dropped everything else; Palo Alto wasn't in the library.
+
+**Rules.**
+- A restaurant's plan lists what turns on a condition under "you may also need", with the condition in words: the
+  liquor licence (the state's own), the city's alcohol approval where there is one, server training (src/forms/
+  lifecycle.ts `life-alcohol`, `life-alcohol-cup`, `life-rbs`); a franchise gets the FTC disclosure rule and the
+  franchisor's state registration (`life-fdd`, `life-franchise-ca`, `life-franchise-ny`). None repeats what the plan
+  already holds.
+- A long line read down to its kind keeps what changes the plan: a franchise, alcohol, seats outside (src/plan/line.ts).
+- A city the founder names gets its own steps from its own pages, proof re-read the same day; a city whose name holds
+  another's (East Palo Alto) is listed too, so the longer name wins (src/forms/world.ts).
+
 
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 
