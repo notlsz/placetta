@@ -289,15 +289,28 @@ export type OAuthState = { ws: string; uid: string; kind: string; ret: string; e
 
 export const STATE_TTL_MS = 10 * 60 * 1000;
 
-function stateSecret(): string {
+/** The key OAuth state is signed with: OAUTH_STATE_SECRET when it's set (scripts/launch.mjs makes one), otherwise a
+ *  key derived for this one purpose from the project's service role key (HKDF-SHA256 with its own label), so sign-in
+ *  connections work on a project where the secret was never set (production, until Dec 6 2026). Neither leaves the
+ *  server, and the service role key can't be worked back from the derived one. */
+let derivedState: Promise<string> | null = null;
+async function stateSecret(): Promise<string> {
   const s = Deno.env.get("OAUTH_STATE_SECRET") ?? "";
-  if (s.length < 16) throw new HttpError("not_configured", "OAuth is not configured. Set OAUTH_STATE_SECRET (at least 16 characters).");
-  return s;
+  if (s.length >= 16) return s;
+  if (SERVICE_ROLE_KEY.length < 32) throw new HttpError("not_configured", "OAuth is not configured. Set OAUTH_STATE_SECRET (at least 16 characters).");
+  derivedState ??= (async () => {
+    const base = await crypto.subtle.importKey("raw", utf8(SERVICE_ROLE_KEY), "HKDF", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: utf8("placetta oauth state"), info: utf8("v1") }, base, 256);
+    return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  })();
+  return derivedState;
 }
+/** Whether OAuth state can be signed here: a secret that's set, or the service role key to derive one from. */
+export const stateReady = (): boolean => (Deno.env.get("OAUTH_STATE_SECRET") ?? "").length >= 16 || SERVICE_ROLE_KEY.length >= 32;
 
 export async function signState(st: Omit<OAuthState, "exp" | "n">): Promise<string> {
   const payload = JSON.stringify({ ...st, exp: Date.now() + STATE_TTL_MS, n: b64urlEncode(crypto.getRandomValues(new Uint8Array(16))) });
-  return `${b64urlEncode(utf8(payload))}.${b64urlEncode(await hmacSha256(stateSecret(), payload))}`;
+  return `${b64urlEncode(utf8(payload))}.${b64urlEncode(await hmacSha256(await stateSecret(), payload))}`;
 }
 
 /** The decoded state, or a short reason it was refused. */
@@ -307,7 +320,7 @@ export async function verifyState(raw: string | null): Promise<OAuthState | "inv
   if (dot < 1) return "invalid_state";
   let secret: string;
   try {
-    secret = stateSecret();
+    secret = await stateSecret();
   } catch {
     return "not_configured";
   }

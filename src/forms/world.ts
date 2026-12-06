@@ -266,6 +266,10 @@ export const CITIES: City[] = [
   c("CUP", "US", "Cupertino", "库比蒂诺", ["cupertino", "库比蒂诺", "库珀蒂诺", "苹果城"], true, "CA"),
   c("MIL", "US", "Milpitas", "米尔皮塔斯", ["milpitas", "米尔皮塔斯", "苗必达"], true, "CA"),
   c("DLY", "US", "Daly City", "戴利城", ["daly city", "戴利城"], true, "CA"),
+  // Palo Alto (read 2026-12-06, beachhead.ts); East Palo Alto is its own city in San Mateo County, named here so its
+  // longer name wins and it never takes Palo Alto's steps
+  c("PAL", "US", "Palo Alto", "帕洛阿尔托", ["palo alto", "帕洛阿尔托", "帕罗奥图"], true, "CA"),
+  c("EPA", "US", "East Palo Alto", "东帕洛阿尔托", ["east palo alto", "东帕洛阿尔托", "东帕罗奥图"], false, "CA"),
   c("ARC", "US", "Arcadia", "阿凯迪亚", ["arcadia, ca", "arcadia, california", "阿凯迪亚", "阿卡迪亚"], true, "CA"),
   c("ALH", "US", "Alhambra", "阿罕布拉", ["alhambra, ca", "alhambra, california", "阿罕布拉"], true, "CA"),
   c("TOR", "US", "Torrance", "托伦斯", ["torrance", "托伦斯"], false, "CA"),

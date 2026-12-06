@@ -1,0 +1,75 @@
+# Odelia, more hands-free every day
+
+The founder, 2026-12-06: "build out a system that automates and builds in the future, without me needing to prompt you
+what to enhance and build out further for odelia. your only goal is to make odelia even more autonomous, hands-free
+day by day, hour by hour."
+
+A scheduled task (the autonomy builder, every 4 hours) runs this file. Each run ships one change that takes one more
+step off the owner, or lets Odelia finish one more job without asking, inside the limits below, and logs it here. The
+watch-and-fix task (docs/FLOW-RUNS.md) keeps what exists correct and widens coverage; this one builds what's next.
+
+## What counts
+
+A run counts when, after it, an owner does less: a question Odelia no longer asks because she can read the answer
+(a connected app, a document, a past filing), a step she now takes herself, a wait she now watches for, a reminder she
+now acts on, a language or a place she now handles, a screen with one thing fewer on it. Measure it before and after
+(the touchpoints in docs/OWNER-TOUCHPOINTS.md, an eval in scripts/eval, a test that counts asks) and write the number in
+the log line.
+
+## What never changes
+
+Filing, paying, signing and sending still wait for the owner's approval, or for the standing authorization they set
+(Autopilot, its limits). Odelia never enters a password, a card or an ID number, never passes a CAPTCHA, never creates
+an account. A run never writes to production data, never contacts anyone, never adds or prints a secret, never changes
+pricing, legal pages or the landing page's copy or design, and never states a fact about an agency without the agency's
+own sentence (src/forms/proof.ts, src/plan/ask.ts: fail closed). Design rules hold everywhere (CLAUDE.md, the
+founder's: no bullets or dot separators, no leading zeros, no circular icon backgrounds, no two-color gradients, every
+item in a row on one axis, one focus per screen).
+
+## How a run goes
+
+1. Read CLAUDE.md, docs/LESSONS.md, this file and docs/OWNER-TOUCHPOINTS.md. Write the done list.
+2. Take the first open item below. If it turns out to be wrong or done, say why in the log and take the next. When the
+   list runs short, add items found by reading the code for places Odelia asks, waits or hands back (src/live.ts asks,
+   approvals in src/autonomy.ts, Updates that reach the owner in supabase/functions/monitor), compared with how the
+   companies in CLAUDE.md do it.
+3. Build it, with tests that would fail without it. Check: npx tsc -b, test:lint, test:agent, test:bot, test:extreme,
+   test:lessons, test:edges, test:crash, test:touch, and the suites the change touches; screenshots at 375, 768 and
+   1280; node scripts/fit-check.mjs and --align for any screen touched; deno test for server code (after
+   npm run build:agent).
+4. Score it honestly against the companies named in CLAUDE.md. Below 9.5, adjust and check again.
+5. Ship only when green: merge origin/main, push, watch CI on the commit, fix or revert if it fails.
+6. Add one dated line at the top of the Log: what changed, the before and after number, the score.
+
+## Open items (first is next)
+
+1. Staff credentials, on each person's clock: the food handler card already has a checklist with one row and an upload
+   per employee (the licence drawer's Checklist tab). Add each person's due date counted from their hire date
+   (California: 30 days for the food handler card; 60 days for RBS where they serve alcohol), a link the employee opens
+   to upload their own, and Odelia's reminder to the employee before it's late, so the owner only hears about one
+   that's overdue.
+2. From a connected app to the forms: when Square, Clover, Toast or Shopify connects, store addresses, phone and hours go
+   into the store records and into every form line that asks for them, without a question (src/connectorFacts.ts).
+3. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
+   "批准" said aloud as the approval, with the same checks as the button.
+4. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
+   sentence it saved becomes a proposed registry entry for the watch run to verify (proof-read) and add, so the next
+   business in that city gets the step claimed, not "We'll confirm".
+5. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
+   with their condition: outdoor dining (Los Angeles R-permit, San Francisco Shared Spaces; New York's Dining Out is
+   held as nyc-outdoor-dining), live entertainment and valet (Los Angeles Police Commission), grease and wastewater
+   (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75 or more
+   indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
+6. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
+   filed within the owner's limits, and the owner hears only that it was approved.
+7. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
+   owner's one-tap approval, instead of an Update asking the owner to find it.
+8. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
+   English, Mandarin, Cantonese and Traditional Chinese, held by a test that fails when a screen has none.
+
+## Log
+
+- 2026-12-06: the file and the scheduled task made. Same day, by hand: Connections lists each app once and seven
+  apps connect in one click (the OAuth state key no longer waits on a secret); "show me where" reads Cantonese and
+  Traditional Chinese; Palo Alto's own steps, California's alcohol server training and the franchise rules are in the
+  plans; a restaurant's plan says what it may also need (liquor licence, the city's approval, server training).
