@@ -416,7 +416,10 @@ export const LOCAL_US: OfficialForm[] = [
     agency: B("Orange County Health Care Agency, Environmental Health", "橙县卫生保健局环境卫生处"), level: "county", where: "IRV", segments: [R], needs: { food: true }, method: "pdf_mail", order: 76,
     how: B("Every food facility that stores, prepares, packages, serves or vends food needs a valid health permit; book inspections 5 working days ahead.", "储存、加工、包装、供应或售卖食品的设施都须持有有效卫生许可证；检查须提前 5 个工作日预约。"),
     url: "https://ochealthinfo.com/sites/healthcare/files/2023-04/Food%20Health%20Permit%20Application%20W.pdf", info: "https://ochealthinfo.com/about-hca/public-health-services/environmental-health-division/food/food-facility-health-permit",
-    fee: null, checked: "page",
+    fee: null, renews: B("Every year, by the date printed on the permit.", "每年续期，日期以许可证所印为准。"),
+    // the permit page states no term ("initial annual health permit"); the county's payment page says the fee is yearly,
+    // and no page gives a day, so no date is read from this line and Odelia asks for the one on the permit
+    renewsProof: { quote: "Orange County Environmental Health provides several ways to pay your annual health permit fee.", read: "https://ochealthinfo.com/services-programs/environmental-health/pay-fees", checked: "2026-12-06" }, checked: "page",
     // the lines of form F272-9.251 (2/23), in printed order
     fields: ([
       ["application_type", "Type", "Type of application", "申请类型", ["New Facility (requires plan submittal)", "Change of Ownership", "Update Information Only"]],
