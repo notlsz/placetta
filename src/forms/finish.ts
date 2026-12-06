@@ -722,6 +722,13 @@ const NYC_TOBACCO = "https://nyc-business.nyc.gov/nycbusiness/description/cigare
 const NYC_DINING = "https://nyc-business.nyc.gov/nycbusiness/business-services/initiatives/outdoor-dining";
 const CHI_CAFE = "https://www.chicago.gov/city/en/depts/bacp/supp_info/sidewalkcafe.html";
 const LA_ALARM = "https://finance.lacity.gov/alarm-permits-and-alarm-ordinance-faqs";
+// tables outside in the California cities the founder named (Dec 6, "every permit a franchise restaurant needs"), each
+// read on the city's own page that day
+const LA_SIDEWALK = "https://permitmanual.engineering.lacity.gov/revocable-r-permits/technical-procedures/02-al-fresco-sidewalk-dining";
+const SF_SHARED = "https://www.sf.gov/apply-shared-spaces-permit-sidewalk-or-parking-lane";
+const SF_SIDEWALK_FORM = "https://www.sf.gov/form-get-permission-to-use-the-sidewalk-for-your-business/";
+const SJ_OUTDOOR = "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/planning-guides/conversion-of-parking-to-outdoor-uses-dining";
+const SJ_SEATING_FORM = "https://www.sanjoseca.gov/home/showpublisheddocument/58206/638961384697270000";
 const US_CITY_PERMITS: OfficialForm[] = [
   N({ id: "nyc-tobacco-dealer", where: "NYC", level: "city", segs: ["retail", "restaurant"], needs: { reference: true }, method: "online", order: 72, cur: "USD",
     form: "Tobacco Retail Dealer License (DCWP)", title: ["Tobacco retail dealer license", "烟草零售商执照"],
@@ -742,6 +749,24 @@ const US_CITY_PERMITS: OfficialForm[] = [
     how: ["A restaurant that puts tables on the public way applies through the city's permitting web portal.", "在公共道路上摆放桌椅的餐厅须通过市政府许可门户网站申请。"],
     url: CHI_CAFE,
     proof: [CHI_CAFE, "Applications for sidewalk cafes must be made through the permitting web portal ."] }),
+  N({ id: "la-sidewalk-dining", where: "LA", level: "city", segs: ["restaurant"], needs: { terrace: true }, method: "online", order: 73, cur: "USD",
+    form: "Sidewalk dining revocable permit (R-Permit), Bureau of Engineering", title: ["Sidewalk dining permit (R-Permit)", "人行道用餐许可（R 许可）"],
+    agency: ["City of Los Angeles Bureau of Engineering", "洛杉矶市工程局"],
+    how: ["Tables on the sidewalk next to the restaurant take the Bureau of Engineering's revocable permit, applied for online with its fee.", "在餐厅旁的人行道上摆放桌椅，须在网上向工程局申请可撤销许可并缴费。"],
+    url: LA_SIDEWALK,
+    proof: [LA_SIDEWALK, "A sidewalk dining permit is a Revocable \"R\" Permit to grant a conditional encroachment for restaurants to occupy the adjacent right-of-way for dining purposes."] }),
+  N({ id: "sf-sidewalk-seating", where: "SF", level: "city", segs: ["restaurant"], needs: { terrace: true }, method: "online", order: 73, cur: "USD", fee: 0,
+    form: "Get permission to use the sidewalk for your business (Shared Spaces registration)", title: ["Sidewalk seating registration (Shared Spaces)", "人行道座位登记（Shared Spaces）"],
+    agency: ["San Francisco Public Works", "旧金山市公共工程局"],
+    how: ["Tables and chairs on the sidewalk in front of the store need no permit or fee, only the city's registration; a parklet in the parking lane takes a Shared Spaces permit.", "店门前人行道上的桌椅无需许可或费用，只需向市政府登记；在停车道上设小型座位区（parklet）则须申请 Shared Spaces 许可。"],
+    url: SF_SIDEWALK_FORM,
+    proof: [SF_SHARED, "small businesses no longer need a permit or have to pay a fee to set up tables, chairs, or merchandise displays on the sidewalk"] }),
+  N({ id: "sj-sidewalk-seating", where: "SJ", level: "city", segs: ["restaurant"], needs: { terrace: true }, method: "pdf_mail", order: 73, cur: "USD",
+    form: "Application for Parklet and Sidewalk Seating Permit (Public Works, Al Fresco)", title: ["Sidewalk or parklet seating permit (Al Fresco)", "人行道或停车道座位许可（Al Fresco）"],
+    agency: ["City of San José Public Works, Development Services", "圣何塞市公共工程局开发服务处"],
+    how: ["Seating on the sidewalk or in a street parklet goes through Public Works' Al Fresco process, with its application and plan checklist; seating in a private parking lot takes a Planning permit instead.", "在人行道或街边停车位设座，须走公共工程局的 Al Fresco 流程，提交申请表和平面图清单；在私人停车场设座则须申请规划许可。"],
+    url: SJ_SEATING_FORM,
+    proof: [SJ_OUTDOOR, "convert an adjacent public sidewalk or street parklet to an outdoor use/dining space, you must use the Public Works Department's Al Fresco process"] }),
   N({ id: "la-alarm-permit", where: "LA", level: "city", segs: ["restaurant", "retail", "warehouse"], needs: { reference: true }, method: "online", order: 85, cur: "USD",
     form: "Police Alarm Permit Application (Office of Finance, for the LAPD)", title: ["Alarm permit", "报警系统许可"],
     agency: ["City of Los Angeles Office of Finance, for the LAPD Alarm Section", "洛杉矶市财政办公室（代洛杉矶警察局报警科）"],

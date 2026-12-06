@@ -23860,5 +23860,34 @@
   "found": true,
   "sha256": "85f76c85ac60be0a",
   "context": "eneral business (gbs) chapter 20, article 33 § 683. disclosure requirements. 1. it shall be unlawful and prohibited for any person to offer to sell or sell in this state any franchise unless and until there shall have been registered with the department of law, p"
+ },
+ {
+  "id": "la-sidewalk-dining",
+  "read": "https://permitmanual.engineering.lacity.gov/revocable-r-permits/technical-procedures/02-al-fresco-sidewalk-dining",
+  "quote": "A sidewalk dining permit is a Revocable \"R\" Permit to grant a conditional encroachment for restaurants to occupy the adjacent right-of-way for dining purposes.",
+  "checked": "2026-12-06",
+  "method": "curl",
+  "found": true,
+  "sha256": "d30627957e9177ec",
+  "context": "ment is required. comment entered captcha is not correct. captcha submit cancel a sidewalk dining permit is a revocable \"r\" permit to grant a conditional encroachment for restaurants to occupy the adjacent right-of-way for dining purposes. sidewalk dining is currently administered through the sidewalk dining policy fr"
+ },
+ {
+  "id": "sf-sidewalk-seating",
+  "read": "https://www.sf.gov/apply-shared-spaces-permit-sidewalk-or-parking-lane",
+  "quote": "small businesses no longer need a permit or have to pay a fee to set up tables, chairs, or merchandise displays on the sidewalk",
+  "checked": "2026-12-06",
+  "method": "curl",
+  "found": true,
+  "sha256": "ed089a2659c06d07",
+  "context": "ering with the city. register here no permit or fee required as of august 2025, small businesses no longer need a permit or have to pay a fee to set up tables, chairs, or merchandise displays on the sidewalk. learn more about the policy change. see example site plans to see how your sid"
+ },
+ {
+  "id": "sj-sidewalk-seating",
+  "read": "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/planning-guides/conversion-of-parking-to-outdoor-uses-dining",
+  "quote": "convert an adjacent public sidewalk or street parklet to an outdoor use/dining space, you must use the Public Works Department's Al Fresco process",
+  "checked": "2026-12-06",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-06"
  }
 ]

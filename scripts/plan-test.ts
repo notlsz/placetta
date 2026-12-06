@@ -216,7 +216,16 @@ import { officialSource } from "./eval/official";
   const paris = previewPlan("Restaurant", "Paris, France", "2027-04-01", { today: T6 });
   eq(!!paris.also.find(a => a.id === "life-outdoor"), true, "Paris: the terrasse permit, if it seats people outside");
   const la = previewPlan("Restaurant", "Los Angeles, CA", "2027-04-01", { today: T6 });
-  eq(la.also.some(a => a.id === "life-outdoor" || (a.id === "life-alcohol" && !a.agency.en.includes("California"))), false, "a US plan never takes another country's filing");
+  const usd = (id?: string) => { const f = LIBRARY.find(x => x.id === id); return !f?.currency || f.currency === "USD"; };
+  eq(la.also.filter(a => a.registry).every(a => usd(a.registry)), true, "a US plan never takes another country's filing");
+  // each California city the founder named: its own outdoor seating filing, read on its page (Dec 6)
+  const laOut = la.also.find(a => a.id === "life-outdoor");
+  eq([laOut?.agency.en, laOut?.verified, laOut?.registry], ["City of Los Angeles Bureau of Engineering", true, "la-sidewalk-dining"], "Los Angeles: the sidewalk dining R-permit, claimed from the city's page");
+  const sf = previewPlan("Restaurant", "San Francisco, CA", "2027-04-01", { today: T6 });
+  const sfOut = sf.also.find(a => a.id === "life-outdoor");
+  eq([sfOut?.title.en, sfOut?.fee, sfOut?.verified], ["Sidewalk seating registration", 0, true], "San Francisco: sidewalk tables are a free registration since August 2025, not a permit");
+  const sj = previewPlan("Restaurant", "San Jose, CA", "2027-04-01", { today: T6 });
+  eq(sj.also.find(a => a.id === "life-outdoor")?.registry, "sj-sidewalk-seating", "San José: Public Works' Al Fresco seating permit");
   const patio = previewPlan("Restaurant with a patio", "New York, NY", "2027-04-01", { today: T6 });
   eq(patio.also.some(a => a.id === "life-outdoor"), false, "a plan that already holds the patio permit doesn't list it again");
 }
