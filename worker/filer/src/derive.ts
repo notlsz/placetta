@@ -1802,6 +1802,23 @@ function yesNoSettled(v: string, p: Payload, c: FieldText, site?: string): boole
   return new Set(pick.map((x) => x.yn)).size === 1 && pick.some((x) => x.values.some((y) => same(y, v)));
 }
 
+/** What this box takes from the approved values by these rules alone, with no model: each approved value with a
+ *  rendering for the box that the guard's derivation admits (for a dropdown, the option that is one). The live form
+ *  bench (formbench.ts) reads real agencies' boxes with it; more than one means the choice is still the model's. */
+export function readingsFor(p: Payload, c: FieldText, page: FieldText[] = [c], site?: string): { field: string; part: Part; value: string }[] {
+  const out: { field: string; part: Part; value: string }[] = [];
+  for (const f of p.fields ?? []) {
+    const r = renderingsFor(f, c, page, site);
+    if (!r?.values.length) continue;
+    const vs = c.tag === "select" ? (c.options ?? []).filter((o) => r.values.some((x) => same(x, o))) : r.values;
+    for (const v of vs) {
+      const d = derivedFor(v, p, c, page, site);
+      if (d?.field === f.label.en) { out.push({ field: f.label.en, part: d.part, value: v }); break; }
+    }
+  }
+  return out;
+}
+
 /** What a recorded step types now (run.ts replay): the same part of the same approved value, written for the field as
  *  it is on this run's page. Null when the page no longer asks for that part, or asks for it differently. */
 export function deriveValue(approved: string, part: Part, c: FieldText, page: FieldText[] = [c], site?: string): string | null {
