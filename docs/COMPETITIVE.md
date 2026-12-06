@@ -101,7 +101,11 @@ Odelia's column is after the 9 pass (2026-10-23, the last section); her baseline
 ### Anthropic: Claude Code and the Agent SDK
 - **Strongest:** the agent loop, tools, MCP, subagents and permissions as a kit a team can build on (Anthropic's documentation; the SDK page couldn't be fetched in this pass).
 - **Biggest weakness for this job:** a kit, not the product: whoever builds on it must build the registry, the forms, the filing routes and the approvals.
-- **Odelia copies:** the plan, act, check loop and subagents (store bots) already mirror it.
+- **Odelia copies:** the plan, act, check loop and subagents (store bots) already mirror it. Since 2026-12-05 also its
+  handling of a failing API: a busy or erring model is asked again by the SDKs' rule ("up to two times (three attempts
+  in all)", x-should-retry, retry-after, "exponential backoff from 0.5 to 8 seconds";
+  [Errors](https://platform.claude.com/docs/en/api/errors)), and a turn cut off at its length limit is asked again with
+  room rather than taken as the end (docs/LESSONS.md).
 - **Odelia beats it:** the domain data and the filing routes are the product; the loop is the commodity.
 
 ### Anthropic: Claude for Legal

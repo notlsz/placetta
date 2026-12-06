@@ -2838,6 +2838,29 @@ it.
   turned by a few degrees, and the fit check lets a layer marked `data-bleed` run past the edge. On a phone the same
   cards stand straight in the flow and are checked like any card.
 
+## 2026-12-05: one busy answer from the model ended a whole run, and so did a turn cut off at its length limit
+
+**What happened.** Set beside the rules Anthropic's own SDKs follow, Odelia's loop had two ways to end a run on
+nothing she did. One: a 529 (overloaded), a 500, a 429 or a dropped connection went straight to the next vendor on
+the route (supabase/functions/_shared/llm.ts `callModel`), and for the plan role there often is none (Gemini isn't
+allowed without GEMINI_PAID), so the run failed: "The agent hit a problem and stopped". In the last 60 days 2 of 46
+production runs ended that way, one 17 steps in (2026-12-03); the logs that would say why have expired. Two: a round
+cut off at its 3,500-token limit (stop_reason `max_tokens`) was taken as the run's end (src/serverRun.ts), so a tool
+call cut off never ran and a drafted letter came back as its first line. agent-run also clamped every call to 4,000
+tokens, so a longer ask wasn't possible.
+
+**Why.** Every failure was treated alike (fall through), and every stop that isn't `tool_use` was treated as the end.
+Both were built feature by feature against other agents; their handling of a failing API was never compared.
+
+**Rules.**
+- A model is asked again as Anthropic's SDKs do (platform.claude.com, Errors, Retries): up to two more times, as
+  x-should-retry says when the answer has it, else on 408, 409, 429, 500 and up, a dropped connection or a stream cut
+  off; after retry-after (up to 8 s) or 0.5 s then 1 s, less up to a quarter at random. Only then the next model.
+  `MODEL_RETRIES=0` turns it off.
+- A round cut off at the length limit is asked again once with 12,000 tokens (`ROOMY_TOKENS`), and the cut-off turn
+  is dropped: its tool calls never run and its words are never said twice.
+- Compare how a reference agent handles a failing API (errors, limits, retries), not only what it can do.
+
 
 ## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
 
