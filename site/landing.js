@@ -3060,8 +3060,13 @@ function goSec(sec, smooth){ const el = document.getElementById(sec); if (!el) r
 document.addEventListener("click", e => { const a = e.target.closest("a[data-sec]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   if (!goSec(a.dataset.sec, true)) return; e.preventDefault(); const path = SEC_PATH[a.dataset.sec]; if (location.pathname !== path) history.pushState({sec: a.dataset.sec}, "", path + location.search); });
 addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.replace(/\/+$/, "") || "/"]; if (sec) goSec(sec, true); });
-// an old link with a # still lands in the right place, and the # is dropped from the address bar
-(function(){ const h = location.hash.slice(1), sec = SEC_PATH[h] ? h : PATH_SEC[location.pathname.replace(/\/+$/, "") || "/"] || null;
+// an old link with a # still lands in the right place, and the # is dropped from the address bar. A # that names a part
+// of this page and isn't one of the home page's sections (/more.html#trust, #experts, #numbers) stays: the page scrolls
+// to it once loaded, its fold opened first. Dropping it sent every such link to the top of /more.html (docs/LESSONS.md,
+// 2026-12-07: every "Read the case study" on /customers opened the top of /more.html).
+(function(){ let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch(e){}
+  if (h && !SEC_PATH[h] && document.getElementById(h)) { addEventListener("load", () => setTimeout(() => goSec(h, false), 60), {once: true}); return; }
+  const sec = SEC_PATH[h] ? h : PATH_SEC[location.pathname.replace(/\/+$/, "") || "/"] || null;
   if (location.hash) history.replaceState(null, "", (sec ? SEC_PATH[sec] : location.pathname) + location.search);
   if (sec && sec !== "top") addEventListener("load", () => setTimeout(() => goSec(sec, false), 60), {once: true}); })();
 
