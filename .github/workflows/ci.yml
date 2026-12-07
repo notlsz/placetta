@@ -153,6 +153,11 @@ jobs:
       # "Read the case study" cards opened the top of /more.html)
       - name: Links land where they point
         run: npm run test:site-links
+      # the Customers page moves as claude.com/customers does: each beat of a panel's arrival at set times, one panel
+      # per push of the wheel, the "Count on Placetta" band arriving when it comes into view, and nothing moving with
+      # reduced motion (scripts/count-on-test.mjs; docs/LESSONS.md, 2026-12-07: the hero copied Anthropic's last frame)
+      - name: The Customers page moves as Anthropic's
+        run: npm run test:count-on
       # Teach Odelia's "Show her once": a screen share, and a browser's own WebM, become a picture of each step in one
       # PDF a page each (src/keyframes.ts); a cursor moving is never a step (scripts/keyframes-test.mjs, the same Chromium)
       - name: Steps from a screen recording in a real browser
