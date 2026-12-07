@@ -129,6 +129,9 @@ try {
   await page.waitForFunction(() => { const t = document.querySelector(".vtext:not(.hint)"); return !!t && /\p{Script=Han}/u.test(t.textContent ?? ""); }, null, { timeout: 60000 })
     .then(() => console.log(`first phrase on screen ${((Date.now() - t1) / 1000).toFixed(1)} s after the take began`))
     .catch(() => problems.push("no phrase showed while listening"));
+  // Done once the whole clip has played (a person presses it after they stop talking), not at the first phrase
+  const clipSeconds = (statSync(speech).size - 44) / 2 / 16000;
+  await page.waitForTimeout(Math.max(0, t1 + clipSeconds * 1000 + 500 - Date.now()));
   const done = Date.now();
   await page.locator(".vbtn.primary").click();
   await page.waitForFunction(() => { const t = document.querySelector("textarea"); return !!t && t.value.trim().length > 0; }, null, { timeout: 30000 }).catch(() => problems.push("nothing landed in the box"));

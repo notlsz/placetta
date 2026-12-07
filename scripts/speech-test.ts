@@ -208,6 +208,7 @@ console.log("7. the device ear (Dec 7): Kaldi's filterbank, the models' scores r
   eq(spell([0, 1], ["6K4=", "uOWPrw=="], "fun_asr_nano").text, "许可", "Fun-ASR: bytes in base64, read as UTF-8 together, a character split across tokens included");
   eq(joinPhrases(["我们明天去。", "办营业执照。"]), "我们明天去。办营业执照。", "phrases in Chinese join without a space");
   eq(joinPhrases(["File my seller's permit.", "For Moonleaf Tea."]), "File my seller's permit. For Moonleaf Tea.", "and with one in English");
+  eq(joinPhrases(["走向混乱。", "。", " "]), "走向混乱。", "a phrase that heard only a stop adds nothing (CI's take ended 混乱。。)");
   eq(earModelFor("wuu"), "funasr-nano", "Shanghainese is Fun-ASR's (the one free model that hears Wu)");
   ok((["auto", "en", "zh", "yue"] as VoiceLang[]).every((v) => earModelFor(v) === "sensevoice"), "every other language SenseVoice's");
   eq([senseLang("zh"), senseLang("yue"), senseLang("en"), senseLang("auto"), senseLang("wuu")].join(","), "zh,yue,en,auto,auto", "SenseVoice is told the language chosen, or finds it");

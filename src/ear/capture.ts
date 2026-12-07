@@ -108,7 +108,8 @@ export async function capturePhrases(stream: MediaStream, onPhrase: (pcm: Float3
   };
 }
 
-/** The phrases' texts as one: no space between Chinese, one between anything else. */
+/** The phrases' texts as one: no space between Chinese, one between anything else. A phrase that heard only a
+ *  stop (a breath, the room) adds nothing. */
 export function joinPhrases(texts: string[]): string {
-  return texts.map((t) => t.trim()).filter(Boolean).reduce((a, t) => a + (!a ? "" : /[\p{Script=Han}，。！？、：；]$/u.test(a) && /^\p{Script=Han}/u.test(t) ? "" : " ") + t, "");
+  return texts.map((t) => t.trim()).filter((t) => /[\p{L}\p{N}]/u.test(t)).reduce((a, t) => a + (!a ? "" : /[\p{Script=Han}，。！？、：；]$/u.test(a) && /^\p{Script=Han}/u.test(t) ? "" : " ") + t, "");
 }
