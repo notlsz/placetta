@@ -165,6 +165,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-07: a seventh blind set, scored as read, and who signs
+
+A seventh blind set (64 boxes from American Samoa to Libya, a Mexican company and its Indian director in Dubai) scored
+30 of 38 boxes and 30 of 39 right values as read, with 71 approved values let into boxes they don't belong in, 26 of
+them plainly wrong. Now 31, 31 and 35, with 7 plainly wrong: no company's name where a person signs, in a position or
+in a local representative's block; no Mexican RFC in Åland's "FO-nummer" nor passport in Norway's "f.nr./d.nr./org.nr";
+no Latin name in an Arabic one; no company's address where a person lives or where the applicant is named in parts; no
+founding day in "à compter du" or an event's day; no sales in an Arabic capital box. It also found the address parser
+reading "Al" of "Al Barsha 2" as a postcode; a postcode now has its digit in itself. The other 19 sets keep their
+boxes, right values and wrong values, and let in three fewer. docs/LESSONS.md has the rules; docs/100X.md the numbers.
+
 ### 2026-12-07: the sixth set's positions, amounts and countries in the form's language, and whose box it is
 
 Of the sixth set's 16 right values missed, 9 now go in: "Gérant", "Directeur général", "المدير العام" and "Gerente

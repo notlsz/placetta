@@ -313,10 +313,15 @@ const YEARLY = /year[- ]?end|fiscal|financial year|accounting (?:reference|year|
 const DATE_KINDS: [string, RegExp][] = [
   ["birth", /(?<![\p{L}])(birth\p{L}*|born|loron moris|dob|d\.o\.b\.?|naissance|n[ée]\(?e?\)?\s+le|nacimiento|nacid[oa]|nascimento|nascita|nat[oa] il|geburt\p{L}*|geboren|geboorte\p{L}*|urodzeni\p{L}*|narozen\p{L}*|narodeni\p{L}*|sz[üu]let[ée]s\p{L}*|na[șşs]ter\p{L}*|do[ğg]um|lahir|f[öo]delse\p{L}*|f[øo]dsel\p{L}*|syntym\p{L}*|ro[đd]enj\p{L}*|naixement)(?![\p{L}])|рожд\p{L}*|народж\p{L}*|γέννησ\p{L}*|出生|生年月日|生日|생년월일|출생|ميلاد|تولد|לידה/iu],
   ["founded", /(?<![\p{L}])(incorporat\p{L}*|incorporaci[óo]n|incorpora[çc][ãa]o|incorporazione|creaci[óo]n|cria[çc][ãa]o|fundaci[óo]n|funda[çc][ãa]o|fondazione|fondation|establish\p{L}*|formation|formed|found(ed|ing|ation)|constitu\p{L}*|cr[ée]ation|gr[üu]ndung\p{L}*|gegr[üu]ndet|costituzione|oprichting\p{L}*|opgericht|za[łl]o[żz]eni\p{L}*|zalo[žz]en\p{L}*|alap[íi]t[áa]s\p{L}*|[îi]nfiin[țţ]\p{L}*|kurulu[şs]\p{L}*|perustami\p{L}*|stiftelse\p{L}*|bildande|pendirian)(?![\p{L}])|设立|設立|成立|創立|설립|تأسيس|הקמה|учрежд\p{L}*|σύστασ\p{L}*/iu],
-  ["start", /(?<![\p{L}])(mise en (exploitation|service|activit[ée])|puesta en (marcha|funcionamiento)|entrada em (funcionamento|atividade)|commenc\p{L}*|start\p{L}*|begin\p{L}*|began|beginning|opening|open(ed|s)?|operation(s|al)?|launch\p{L}*|inicio|comienzo|apertura|d[ée]but|beginn|aufnahme|er[öo]ffnung|inizio|avvio|in[íi]cio|abertura|aanvang|rozpocz[ęe]ci\p{L}*|zah[áa]jen\p{L}*|kezd\p{L}*|[îi]nceper\p{L}*|ba[şs]lang[ıi][çc]|aloitta\p{L}*|p[åa]begyn\p{L}*|mulai)(?![\p{L}])|开始|開始|开业|開業|営業開始|시작|개업|بدء|افتتاح|התחלה|начал\p{L}*|έναρξ\p{L}*/iu],
+  ["start", /(?<![\p{L}])(mise en (exploitation|service|activit[ée])|puesta en (marcha|funcionamiento)|entrada em (funcionamento|atividade)|commenc\p{L}*|[àa] compter d[ue]|[àa] partir d[ue]|a partir del?|start\p{L}*|begin\p{L}*|began|beginning|opening|open(ed|s)?|operation(s|al)?|launch\p{L}*|inicio|comienzo|apertura|d[ée]but|beginn|aufnahme|er[öo]ffnung|inizio|avvio|in[íi]cio|abertura|aanvang|rozpocz[ęe]ci\p{L}*|zah[áa]jen\p{L}*|kezd\p{L}*|[îi]nceper\p{L}*|ba[şs]lang[ıi][çc]|aloitta\p{L}*|p[åa]begyn\p{L}*|b[öo]rja\p{L}*|p[åa]b[öo]rja\p{L}*|begynn\p{L}*|oppstart\p{L}*|uppstart\p{L}*|igangs[æa]tt\p{L}*|mulai)(?![\p{L}])|开始|開始|开业|開業|営業開始|시작|개업|بدء|افتتاح|התחלה|начал\p{L}*|έναρξ\p{L}*/iu],
   // a date still to come ("Later – probably in", "Date prévisionnelle", "Proposed date"): never the day the company was
   // formed or someone was born, which have passed (CIPO Dominica's Form 21 took the incorporation month in it)
-  ["planned", /(?<![\p{L}])(planned|proposed|intended|expected(?!\s+format)|anticipated|probabl\p{L}*|estimated|pr[ée]visionnel\p{L}*|pr[ée]vu\p{L}*|previst[oa]s?|voraussichtlich\p{L}*|geplant\p{L}*|beoogd\p{L}*|verwacht\p{L}*)(?![\p{L}])/iu],
+  ["planned", /(?<![\p{L}])(planned|proposed|intended|expected(?!\s+format)|anticipated|probabl\p{L}*|estimated|pr[ée]visionnel\p{L}*|pr[ée]vu\p{L}*|previst[oa]s?|voraussichtlich\p{L}*|geplant\p{L}*|beoogd\p{L}*|verwacht\p{L}*|uppskattningsvis|ber[äa]knad\p{L}*|planerad\p{L}*|forventet|planlagt|planlagd)(?![\p{L}])/iu],
+  // the period a return or a permit covers ("Period From" on Kiribati's VAT return, "НАЛОГОВЫЙ ПЕРИОД"): no founding
+  // day or birthday
+  ["period", /(?<![\p{L}])(periods? (from|to|covered)|(tax|taxable|reporting|return|assessment) periods?|period covered|p[ée]riode d'imposition|periodo (impositivo|fiscal|de declaraci[óo]n)|besteuerungszeitraum|meldezeitraum|tijdvak|verokausi)(?![\p{L}])|налогов\p{L}* период\p{L}*|отчетн\p{L}* период\p{L}*|الفترة الضريبية/iu],
+  // the day of one event a permit is for ("pour la soirée du" on Réunion's late-opening request): no approved date
+  ["event", /(?<![\p{L}])(pour la soir[ée]e du|la soir[ée]e du|(evening|night) of|date of (the )?event|event date|date de la manifestation|fecha del evento|datum der veranstaltung)(?![\p{L}])/iu],
   ["registration", /(?<![\p{L}])(regist\p{L}*|immatricul\p{L}*|inscri\p{L}*|eintragung|iscrizione|inschrijving|registo|rejestracj\p{L}*|z[áa]pis\p{L}*|bejegyz[ée]s\p{L}*|[îi]nregistr\p{L}*|tescil\p{L}*|rekister\p{L}*|registrering\p{L}*|pendaftaran)(?![\p{L}])|登记|登記|註冊|注册|登録|등록|تسجيل|רישום|регистрац\p{L}*|εγγραφ\p{L}*/iu],
   ["issue", /(?<![\p{L}])(issu\p{L}*|d[ée]livr\p{L}*|expedici[oó]n|emisi[oó]n|ausstellung\p{L}*|rilascio|emiss[ãa]o|afgifte|wydani\p{L}*|vyd[áa]n[íi]|kiad[áa]s\p{L}*|eliber[ăa]r\p{L}*|veril\p{L}*)(?![\p{L}])|签发|簽發|発行|발급|إصدار|הנפקה|выдач\p{L}*|έκδοσ\p{L}*/iu],
   ["expiry", /(?<![\p{L}])(expir\p{L}*|valid (until|to|thru|through)|ablauf\p{L}*|vencimiento|caducidad|scadenza|validade|g[üu]ltig bis|fin de validit[ée]|vervaldatum|wa[żz]no[śs][ćc]\p{L}*|platnost\p{L}*|lej[áa]rat\p{L}*)(?![\p{L}])|到期|有效期|満了|만료|انتهاء|תוקף|срок действия/iu],
@@ -486,7 +491,37 @@ function signingDate(c: FieldText, page: FieldText[]): boolean {
   return at >= 0 && [...page.slice(Math.max(0, at - 2), at), ...page.slice(at + 1, at + 3)].some((x) => SIGN_BOX.test(said(x)) && !DATE_WORD.test(said(x)));
 }
 // someone who acts for the business but is not it nor one of its own: an agent for service, an accountant, an auditor
-const THIRD_PARTY = /(?<![\p{L}])((registered|resident|statutory|process|local) agents?|agents? for service|accountants?|auditors?|bookkeepers?|attorneys?|lawyers?|solicitors?|notar(y|ies)|notaires?|notarios?|comptables?|commissaires? aux comptes|expert-comptable|contadores?|auditores?|revisor\p{L}*|wirtschaftspr[üu]fer\p{L}*|steuerberater\p{L}*|accountant\p{L}*)(?![\p{L}])/iu;
+const THIRD_PARTY = /(?<![\p{L}])((registered|resident|statutory|process|local) agents?|agents? for service|accountants?|auditors?|bookkeepers?|attorneys?|lawyers?|solicitors?|notar(y|ies)|notaires?|notarios?|comptables?|commissaires? aux comptes|expert-comptable|contadores?|auditores?|revisor\p{L}*|wirtschaftspr[üu]fer\p{L}*|steuerberater\p{L}*|accountant\p{L}*|local representatives?|repr[ée]sentants? loca(l|ux)|representantes? loca(l|les))(?![\p{L}])|الممثل المحلي|الوكيل المحلي|المحاسب|مراجع الحسابات/iu;
+// the words that head a block of boxes: "Local representative's details", "بيانات الممثل المحلي", "Angaben zum Vertreter"
+const DETAILS_HEAD = /(?<![\p{L}])(details|particulars|information|données|renseignements|coordonn[ée]es|datos|dados|angaben|gegevens)(?![\p{L}])|بيانات|معلومات|сведения|данные|відомості/iu;
+/** Whether a box is in a block headed by words for a third party, within five boxes before it with no other heading
+ *  between ("بيانات الممثل المحلي" over "اسم الشركة", "العنوان", "الهاتف الأرضي" on Syria's form for a foreign maker):
+ *  the company's own name, address and phone are not that party's. */
+function thirdPartyBlock(c: FieldText, page: FieldText[]): boolean {
+  const at = indexIn(c, page);
+  for (let i = at - 1; i >= Math.max(0, at - 5); i--) {
+    const s = said(page[i]);
+    if (DETAILS_HEAD.test(s)) return THIRD_PARTY.test(s);
+  }
+  return false;
+}
+// a box that names the language or script it is written in ("اسم المنشأة باللغة العربية", "Name in Chinese", "Nom en
+// arabe", "英文名称"): a value in another script never goes in it
+const SCRIPT_BOX: [string, RegExp][] = [
+  ["Arabic", /(?<![\p{L}])(in arabic|arabic name|en arabe|en [áa]rabe|auf arabisch)(?![\p{L}])|(باللغة )?العربية|بالعربي/iu],
+  ["Han", /(?<![\p{L}])(in chinese|chinese name|en chinois|en chino)(?![\p{L}])|中文|汉字|漢字/iu],
+  ["Cyrillic", /(?<![\p{L}])(in (russian|cyrillic)|en russe|en ruso)(?![\p{L}])|на русском|кириллиц\p{L}*/iu],
+  ["Greek", /(?<![\p{L}])(in greek|en grec)(?![\p{L}])|στα ελληνικά|ελληνικοί χαρακτήρες/iu],
+  ["Hebrew", /(?<![\p{L}])(in hebrew|en h[ée]breu)(?![\p{L}])|בעברית/iu],
+  ["Latin", /(?<![\p{L}])(in english|english name|in latin (letters|characters|script)|en anglais|en ingl[ée]s|auf englisch|en caract[èe]res latins)(?![\p{L}])|(باللغة )?الإنجليزية|(باللغة )?الانجليزية|بالإنجليزي|英文|英語|영문|на английском|латиниц\p{L}*/iu],
+];
+const SCRIPT_RE: Record<string, RegExp> = { Arabic: /\p{Script=Arabic}/u, Han: /\p{Script=Han}/u, Cyrillic: /\p{Script=Cyrillic}/u, Greek: /\p{Script=Greek}/u, Hebrew: /\p{Script=Hebrew}/u, Latin: /\p{Script=Latin}/u };
+/** Whether a typed-in box names the script it asks for and the value has letters of none it names. */
+function scriptMisfits(v: string, c: FieldText): boolean {
+  if (c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? "") || !/\p{L}/u.test(v)) return false;
+  const named = SCRIPT_BOX.filter(([, r]) => r.test(ownWords(c))).map(([k]) => k);
+  return named.length > 0 && !named.some((k) => SCRIPT_RE[k].test(v));
+}
 /** A box for a third party's name: by its own words, or a bare "Name" right under words that name one. */
 function thirdPartyBox(c: FieldText, page: FieldText[]): boolean {
   const own = bare(c.label) || said(c);
@@ -924,8 +959,8 @@ const BUSINESS_PERSON = /(?<![\p{L}])(owners?|proprietors?|directors?|managers?|
 // a whole name that says nothing of its parts or their order, which a company's name may also answer
 const COMPLETE_ONLY = W("full name|nome completo|nombre completo|nom complet|vollständiger name");
 // a signature block's boxes after the signer's name: their signature, and the position they sign in
-const SIGN_BOX = /(?<![\p{L}])(signature|signed|signatur\p{L}*|assinatura|handtekening|unterschrift|podpis)(?![\p{L}])/iu;
-const POSITION_BOX = /(?<![\p{L}])(position|job title|title|capacity|designation|role|qualit[ée]|fonction|cargo|carica|funktion|functie|stanowisko|fun[çc][ãa]o|должность|посада)(?![\p{L}])|الصفة|المنصب|المسمى الوظيفي/iu;
+const SIGN_BOX = /(?<![\p{L}])(signature|signed|signatur\p{L}*|assinatura|handtekening|unterschrift|podpis|подпись|підпис)(?![\p{L}])|توقيع/iu;
+const POSITION_BOX = /(?<![\p{L}])(position|job title|title|capacity|designation|role|qualit[ée]|fonctions?|cargo|carica|funktion|functie|stanowisko|fun[çc][ãa]o|должность|посада)(?![\p{L}])|الصفة|المنصب|المسمى الوظيفي/iu;
 /** Whether a name box that names no part and no business is a signer's, by the boxes after it: a position and a
  *  signature ("Applicant's name", "Position", "Signature", "Date" on Ethiopia's registration form). A person signs. */
 function signerBox(c: FieldText, page: FieldText[]): boolean {
@@ -1031,16 +1066,28 @@ function sameRole(box: string, owner: string): boolean {
  *  name just under a heading for directors. A box that offers a company's name too ("NOM (ou raison sociale)") is not. */
 function personNameBox(c: FieldText, page: FieldText[]): boolean {
   const own = ownWords(c);
+  // the signatory's name, even where it says it is asked of legal persons ("Pour les personnes morales mentionner le nom
+  // et prénom, la qualité du signataire" on Mayotte's grant form)
+  if (SIGNER_WORDS.test(own) && wholeNameBox(c) && !NAMES_BUSINESS.test(own)) return true;
   if (ENTITY_KIND.test(own) || NAMES_BUSINESS.test(own)) return false;
   if (namePart(c, page) || LAST_FIRST.test(own) || FAMILY.test(own) || roleNameBox(c)) return true;
   // a contact person is a person ("2. Contact Person:", "Ansprechpartner")
   if (CONTACT_PERSON.test(own) && !NAME_NOT.test(own)) return true;
+  const at = indexIn(c, page);
+  // a bare "Name" right under a signature is the signer's ("توقيع مالك المنشأة:" then "الاسم:" on Saudi Arabia's SFDA form)
+  if (at > 0 && BARE_NAME.test(bare(c.label)) && SIGN_BOX.test(said(page[at - 1])) && !NAME_LABEL.test(said(page[at - 1]))) return true;
   if (!wholeNameBox(c)) return false;
   // a whole name made of a person's parts ("Nom et prénom(s)", "Т.А.Ә.", "Print name"), not only a "Full name"
   if (declarantBox(c) || !COMPLETE_ONLY.test(own)) return true;
-  const at = indexIn(c, page);
-  return at > 0 && PERSON_ROLE.test(said(page[at - 1]));
+  if (at > 0 && PERSON_ROLE.test(said(page[at - 1]))) return true;
+  // or whoever signs: a "Full Name" with a position and a signature after it (Kiribati's VAT return), or just after a
+  // declaration with a signature after it (Nauru's business tax return). A company signs nothing
+  return signerBox(c, page) || (at > 0 && DECLARE.test(said(page[at - 1])) && page.slice(at + 1, at + 3).some((x) => SIGN_BOX.test(said(x))));
 }
+// a box that is only the word for a name, in any language ("Name:", "Nom", "الاسم:", "Имя")
+const BARE_NAME = /^\s*(\d+[.)]?\s*)?(names?|nom|nombre|nome|naam|navn|namn|nimi|imi[ęe]|име|имя|ім'я|الاسم|اسم|الإسم|إسم)\s*[:：]?\s*$/iu;
+// a declaration's words: "DECLARATION: I declare that the particulars on this form are true and correct."
+const DECLARE = /(?<![\p{L}])(declarations?|(i|we) (hereby |do hereby )?(declare|certify|affirm)|d[ée]claration|je (d[ée]clare|certifie)|declaraci[óo]n|declaro|erkl[äa]rung|verklaring)(?![\p{L}])|إقرار|أقر|تعهد/iu;
 const PART_BOXES: Record<NameOf, NamePart[]> = { given: ["name_given", "name_given_middle"], middle: ["name_middle", "name_initial"], family: ["name_family"] };
 
 // ---------------------------------------------------------------- addresses
@@ -1117,10 +1164,13 @@ const POST: Record<string, string> = {
   US: "\\d{5}(?:-\\d{4})?", CA: "[A-Z]\\d[A-Z] ?\\d[A-Z]\\d", GB: "[A-Z]{1,2}\\d[A-Z\\d]? ?\\d[A-Z]{2}", IE: "[A-Z]\\d[\\dW] ?[A-Z\\d]{4}",
   NL: "\\d{4} ?[A-Z]{2}", PL: "\\d{2}-\\d{3}", PT: "\\d{4}-\\d{3}", BR: "\\d{5}-?\\d{3}", JP: "\\d{3}-?\\d{4}", SE: "\\d{3} ?\\d{2}", CZ: "\\d{3} ?\\d{2}", SK: "\\d{3} ?\\d{2}", GR: "\\d{3} ?\\d{2}", IL: "\\d{7}",
   IN: "\\d{3} ?\\d{3}", SG: "\\d{6}", CN: "\\d{6}", RU: "\\d{6}",
+  // countries with no postcodes: a number in an address there is a house's, a street's or a district's ("Al Barsha 2")
+  ...Object.fromEntries(["AE", "QA", "HK", "MO", "AG", "BS", "BZ", "DM", "GD", "KN", "LC", "VC", "FJ", "KI", "NR", "SB", "TO", "TV", "VU", "TK", "NU", "CK", "YE", "SY", "ZW", "UG", "RW", "BW", "ML", "TG", "BJ", "BF", "GH", "GM", "SL", "SR", "GY", "AW", "CW", "BO"].map((k) => [k, "(?!)"])),
   ...Object.fromEntries(["AU", "NZ", "ZA", "AT", "CH", "BE", "DK", "NO", "HU", "LU", "PH", "CY", "SI", "BG"].map((k) => [k, "\\d{4}"])),
   ...Object.fromEntries(["DE", "FR", "ES", "IT", "MX", "FI", "TR", "MY", "ID", "TH", "KR", "UA", "EE", "HR", "LT"].map((k) => [k, "\\d{5}"])),
 };
-const ANY_POST = "(?=[A-Z\\d -]*\\d)[A-Z\\d]{2,6}(?:[ -][A-Z\\d]{2,4})?";
+// with the digit in the code itself: "Al Barsha 2" is a district, not the postcode "Al" (bug hunt, Dec 7)
+const ANY_POST = "(?=[A-Z\\d]{0,5}\\d|[A-Z\\d]{2,6}[ -][A-Z\\d]{0,3}\\d)[A-Z\\d]{2,6}(?:[ -][A-Z\\d]{2,4})?";
 
 // countries by name, in the languages forms are written in, and as people write them
 const NAME_LANGS = ["en", "fr", "de", "es", "pt", "it", "nl", "ja", "zh"];
@@ -1180,6 +1230,16 @@ const unitKindOf2 = (w: string) => { const x = w.toLowerCase().replace(/\.$/, ""
 
 /** An address on one line: a US one as usAddressOf reads it, or one that ends with its country. Null when it can't be
  *  read one way only. */
+/** An address the parts reader can't split still reads as an address, with its country, where its last part names one
+ *  and two or more come before it ("Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates", in a country with
+ *  no postcodes): so it still goes in no box for a name, a phone or one part of an address. */
+function addressLike(v: string): { country: string } | null {
+  const a = addressOf(v);
+  if (a) return a;
+  const segs = v.split(",").map((s) => s.trim()).filter(Boolean);
+  const k = segs.length >= 3 ? countryCodeOf(segs[segs.length - 1]) : null;
+  return k ? { country: k } : null;
+}
 export function addressOf(line: string): Addr | null {
   const us = usAddressOf(line);
   if (us) return { ...us, country: "US", countryText: line.trim().match(/,\s*(USA|U\.S\.A\.?|US|U\.S\.?|United States( of America)?)\.?$/i)?.[1] ?? "", regionName: STATES[us.state], tail: `${us.city}, ${us.state} ${us.zip}` };
@@ -1289,15 +1349,15 @@ const A_NON_US = /\boutside (of )?(the )?(usa|u\.?\s?s\.?(a\.?)?|united states)(
 const FOREIGN_ALT = /\b(foreign|non-?u\.?s\.?)\s+[\p{L}\s]*(\s*\/\s*[\p{L}\s]*)*/giu;
 const A_COUNTY = W("county|counties|parish|borough|township|municipality|village|condado|comté");
 // a district, taluka or post office: a place a one-line address doesn't name; on its own, the box takes nothing
-const A_DISTRICT = W("district|taluka|tehsil|mandal|post ?office(?! ?box)|colonia|bairro|barrio|municipio|alcald[ií]a|delegaci[oó]n|neighbou?rhood");
+const A_DISTRICT = W("district|taluka|tehsil|mandal|post ?office(?! ?box)|colonia|bairro|barrio|municipio|alcald[ií]a|delegaci[oó]n|neighbou?rhood|район|микрорайон|мкр-?н?\\.?|район\\p{L}*|село|поселок|посёлок|аул|кишлак|селище");
 const A_DIRECTION = W("direction|dir|pre-?directional|post-?directional|street prefix|prefix");
 const A_ZIP = W("zip|zip ?code|zipcode|zip\\+4");
-const A_POSTAL = new RegExp(`${W("postal(?! ?(address|addr))|postal code|postcode|post code|poskod|street code|código postal|codigo postal|code postal|c\\. ?postal|postleitzahl|plz|cep|eircode|cod po[sşș]tal|codice postale|kod pocztowy|postnummer|postinumero|ir[áa]ny[íi]t[óo]sz[áa]m|pin ?code|pincode|pin(?= ?[\\/／] ?zip)").source}|〒|郵便番号`, "iu");
+const A_POSTAL = new RegExp(`${W("postal(?! ?(address|addr))|postal code|postcode|post code|poskod|street code|código postal|codigo postal|code postal|c\\. ?postal|postleitzahl|plz|cep|eircode|cod po[sşș]tal|codice postale|kod pocztowy|postnummer|postinumero|ir[áa]ny[íi]t[óo]sz[áa]m|pin ?code|pincode|pin(?= ?[\\/／] ?zip)|почтов\\p{L}* индекс|поштов\\p{L}* індекс|индекс|індекс").source}|〒|郵便番号`, "iu");
 const A_FOREIGN = W("foreign|non-?u\\.?s\\.?|abroad|overseas");
-const A_PROVINCE = W("province|provincia|prov|prefecture|territory|territoire|canton|oblast");
+const A_PROVINCE = W("province|provincia|prov|prefecture|territory|territoire|canton|oblast|область|регион|край|облыс\\p{L}*");
 const A_STATE = W("state|estado|état|etat|bundesland|uf|negeri");
 const A_COUNTRY = new RegExp(`${W("country|país|pais|pays|staat|paese|kraj|orsz[áa]g|zem[ěe]|valtio|[ţț]ar[ăa]\\p{L}*|χώρα|страна|държава|країна").source}|所在国|国名|國家|国家`, "iu");
-const A_CITY = W("city|town|post ?town|suburb|ciudad|ville|stadt|ort|locality|localidad|población|poblacion|commune|comuna|cidade|città|citta|bandar|localit\\p{L}*|miejscowo\\p{L}*|ora[șş]\\p{L}*");
+const A_CITY = W("city|town|post ?town|suburb|ciudad|ville|stadt|ort|locality|localidad|población|poblacion|commune|comuna|cidade|città|citta|bandar|localit\\p{L}*|miejscowo\\p{L}*|ora[șş]\\p{L}*|город|населенн\\p{L}* пункт|населённ\\p{L}* пункт|місто|населен\\p{L}* пункт");
 // a suburb or municipality inside a city ("Suburb or RD", "Comuna"): it takes the address's suburb, where it names one
 const SUBURB = W("suburb|comuna|commune|locality|localidad");
 const TOWN = W("city|town|post ?town|ciudad|ville|stadt|cidade|città|citta|bandar|place");
@@ -1316,8 +1376,8 @@ const A_SEAT = new RegExp(`${W("zetel|sitz").source}|\\b(statutory|registered|co
 // "in home country", "of the country of incorporation": the address is the box's, the country only says where
 const A_IN_COUNTRY = /\b(in|of|within)\s+(the\s+|its\s+|their\s+|your\s+)?(home\s+|own\s+|origin\s+)?country\b/i;
 // a street's own words, not "address"
-const STREET_WORD = W("street|road|straße|strasse|rue|voie|calle|rua|logradouro|avenue|lane|strada|ulica|utca|straat");
-const A_STREET = W("street|road|address|addr|domicilio|dirección|direccion|adresse|endereço|indirizzo|anschrift|straße|strasse|rue|voie|calle|rua|logradouro|alamat|strada|ulica|utca|straat");
+const STREET_WORD = W("street|road|straße|strasse|rue|voie|calle|rua|logradouro|avenue|lane|strada|ulica|utca|straat|улица|проспект|вулиця");
+const A_STREET = W("street|road|address|addr|domicilio|dirección|direccion|adresse|endereço|indirizzo|anschrift|straße|strasse|rue|voie|calle|rua|logradouro|alamat|strada|ulica|utca|straat|улица|ул\\.|проспект|адрес|вулиця|адреса");
 // "Address (incl. Eircode)", "Address including postcode": the whole address in one box
 const INCL_POST = /\b(incl\.?|including|with)\s+(the\s+|your\s+)?(eircode|postcode|post code|postal code|zip|zip code|pin code)\b/i;
 const UNIT_WORDS: [RegExp, string][] = [[W("suite|ste|bureau|office|oficina|of\\.|local"), "suite"], [W("apt|apartment|appartement|app|depto|departamento|wohnung|puerta"), "apt"], [W("flat"), "flat"], [W("unit|interior"), "unit"],
@@ -1807,7 +1867,7 @@ const MONEY_BOX = new RegExp(`(?<![\\p{L}])(${[
   "capital social|cifra de afaceri|chirie|salariu|sum[ăa]|valoare|pre[țţ]|cheltuieli",
   "sermaye|ciro|kira|maa[şs]|tutar|de[ğg]er|fiyat|maliyet",
   "modal|omzet|pendapatan|sewa|gaji|jumlah|nilai|harga|biaya|perolehan",
-].join("|")})(?![\\p{L}])|金额|金額|κεφάλαιο|κύκλος εργασιών|ενοίκιο|μισθ\\p{L}*|ποσό|αξία|τιμή|资本|資本|投资|投資|收入|营业额|營業額|销售额|銷售額|租金|工资|價格|价格|費用|费用|売上|資本金|賃料|給与|価格|매출|자본|투자|금액|수입|임대료|급여|가격`, "iu");
+].join("|")})(?![\\p{L}])|金额|金額|κεφάλαιο|κύκλος εργασιών|ενοίκιο|μισθ\\p{L}*|ποσό|αξία|τιμή|资本|資本|投资|投資|收入|营业额|營業額|销售额|銷售額|租金|工资|價格|价格|費用|费用|売上|資本金|賃料|給与|価格|매출|자본|투자|금액|수입|임대료|급여|가격|رأس مال|رأس المال|رأسمال|المبيعات|مبيعات|الإيرادات|إيرادات|الإيجار|إيجار|الرواتب|رواتب|الأجور|المبلغ|مبلغ|التكاليف|تكاليف|الاستثمار|قيمة`, "iu");
 const WHOLE = /whole (dollars?|euros?|pounds?|numbers?|units?|amounts?)|nearest (whole )?(dollar|euro|pound|unit)|round(ed)? (off )?to (the )?nearest|\b(omit|no|without|exclude|drop) (the )?cents\b|in unit[àa] di euro|sin (decimales|c[ée]ntimos)|ohne (cent|nachkommastellen)|volle(n)? euro|sans (d[ée]cimales?|centimes)|sem centavos/i;
 const PRINTED_CENTS = /_\s*[.,]\s?00\b|[.,]00\s*$/;
 const SCALES: [RegExp, bigint][] = [
@@ -1917,11 +1977,11 @@ function inLocale(cur: string, int: string, frac: string, loc: string, foreign: 
 
 // what an amount is of: rent never goes in a box for sales, nor a storage room's area in one for the whole premises
 const MONEY_KINDS: [string, RegExp][] = [
-  ["sales", new RegExp(`(?<![\\p{L}])(sales|revenues?|receipts|turnover|income|suppl(y|ies)|ums[äa]tze?|erl[öo]se|einnahmen|chiffre d'affaires|recettes|ventas|ingresos|facturaci[oó]n|fatturato|ricavi|volume d'affari|omzet|faturamento|receitas?|liikevaihto|omsetning|oms[äa]ttning|obr[óo]t|przych[óo]d\\p{L}*|tr[žz]by|obrat|v[ýy]nosy|[áa]rbev[ée]tel|cifra de afaceri|ciro|oms[æa]tning|int[äa]kter|pendapatan)(?![\\p{L}])|κύκλος εργασιών|売上|营业额|營業額|销售额|銷售額|营业收入|매출`, "iu")],
-  ["capital", new RegExp(`(?<![\\p{L}])(capital|share capital|stammkapital|grundkapital|kapital|capitale|kapitaal|osakep[äa][äa]oma|aksjekapital|aktiekapital|selskabskapital|kapita[łl]\\p{L}*|kapit[áa]l|imanie|jm[ěe]n[íi]|t[öo]rzst[őo]ke|jegyzett t[őo]ke|capital social|sermaye|modal)(?![\\p{L}])|κεφάλαιο|资本|資本|자본`, "iu")],
-  ["rent", new RegExp(`(?<![\\p{L}])(rent|rental|lease|miete|pacht|loyer|alquiler|arriendos?|arrendamiento|affitto|canone|huur|aluguel|aluguer|vuokra|husleie|husleje|hyra|czynsz|n[áa]jom\\p{L}*|n[áa]jemn[ée]|b[ée]rleti d[íi]j|chirie|kira|sewa)(?![\\p{L}])|ενοίκιο|租金|賃料|家賃|임대료|월세`, "iu")],
-  ["cost", new RegExp(`(?<![\\p{L}])(costs?|start-?up|expenses?|expenditures?|investments?|invested|funding|kosten|investition(en)?|co[uû]ts?|investissements?|costos?|gastos?|inversi[oó]n|investimento|investering|custos?|kustannukset|investointi|koszty?|inwestycj\\p{L}*|n[áa]klad\\p{L}*|k[öo]lts[ée]g\\p{L}*|cheltuieli|maliyet|biaya|kostnad\\p{L}*|omkostninger)(?![\\p{L}])|费用|費用|投资|投資|비용|투자`, "iu")],
-  ["wages", new RegExp(`(?<![\\p{L}])(salar(y|ies)|wages?|payroll|gehalt|lohn|l[öo]hne|salaires?|salarios?|sueldos?|stipendi[oa]?|loon|sal[áa]rios?|palkka|l[øo]nn|l[öo]n|wynagrodzeni\\p{L}*|mzd\\p{L}*|bér|salariu|maa[şs]|gaji)(?![\\p{L}])|μισθ\\p{L}*|工资|給与|급여`, "iu")],
+  ["sales", new RegExp(`(?<![\\p{L}])(sales|revenues?|receipts|turnover|income|suppl(y|ies)|ums[äa]tze?|erl[öo]se|einnahmen|chiffre d'affaires|recettes|ventas|ingresos|facturaci[oó]n|fatturato|ricavi|volume d'affari|omzet|faturamento|receitas?|liikevaihto|omsetning|oms[äa]ttning|obr[óo]t|przych[óo]d\\p{L}*|tr[žz]by|obrat|v[ýy]nosy|[áa]rbev[ée]tel|cifra de afaceri|ciro|oms[æa]tning|int[äa]kter|pendapatan)(?![\\p{L}])|κύκλος εργασιών|売上|营业额|營業額|销售额|銷售額|营业收入|매출|المبيعات|مبيعات|الإيرادات|إيرادات|رقم الأعمال|رقم المعاملات`, "iu")],
+  ["capital", new RegExp(`(?<![\\p{L}])(capital|share capital|stammkapital|grundkapital|kapital|capitale|kapitaal|osakep[äa][äa]oma|aksjekapital|aktiekapital|selskabskapital|kapita[łl]\\p{L}*|kapit[áa]l|imanie|jm[ěe]n[íi]|t[öo]rzst[őo]ke|jegyzett t[őo]ke|capital social|sermaye|modal)(?![\\p{L}])|κεφάλαιο|资本|資本|자본|رأس مال|رأس المال|رأسمال`, "iu")],
+  ["rent", new RegExp(`(?<![\\p{L}])(rent|rental|lease|miete|pacht|loyer|alquiler|arriendos?|arrendamiento|affitto|canone|huur|aluguel|aluguer|vuokra|husleie|husleje|hyra|czynsz|n[áa]jom\\p{L}*|n[áa]jemn[ée]|b[ée]rleti d[íi]j|chirie|kira|sewa)(?![\\p{L}])|ενοίκιο|租金|賃料|家賃|임대료|월세|الإيجار|إيجار`, "iu")],
+  ["cost", new RegExp(`(?<![\\p{L}])(costs?|start-?up|expenses?|expenditures?|investments?|invested|funding|kosten|investition(en)?|co[uû]ts?|investissements?|costos?|gastos?|inversi[oó]n|investimento|investering|custos?|kustannukset|investointi|koszty?|inwestycj\\p{L}*|n[áa]klad\\p{L}*|k[öo]lts[ée]g\\p{L}*|cheltuieli|maliyet|biaya|kostnad\\p{L}*|omkostninger)(?![\\p{L}])|费用|費用|投资|投資|비용|투자|التكاليف|تكاليف|الاستثمار|استثمار`, "iu")],
+  ["wages", new RegExp(`(?<![\\p{L}])(salar(y|ies)|wages?|payroll|gehalt|lohn|l[öo]hne|salaires?|salarios?|sueldos?|stipendi[oa]?|loon|sal[áa]rios?|palkka|l[øo]nn|l[öo]n|wynagrodzeni\\p{L}*|mzd\\p{L}*|bér|salariu|maa[şs]|gaji)(?![\\p{L}])|μισθ\\p{L}*|工资|給与|급여|الرواتب|رواتب|الأجور|أجور`, "iu")],
 ];
 const AREA_KINDS: [string, RegExp][] = [
   ["storage", /(?<![\p{L}])(storage|store ?room|stockroom|warehouse|lager\p{L}*|stockage|entrep[ôo]t|almac[ée]n|magazzino|opslag|armaz[ée]m|varasto|magazyn)(?![\p{L}])|仓库|倉庫|창고/iu],
@@ -2034,10 +2094,13 @@ const QUALIFIER = /(?<![\p{L}])(?!(?:ID|NO|NR|PIN|TAX)(?![\p{L}]))\p{Lu}{2,4}(?!
  *  registration number"), takes it. */
 function foreignScheme(label: string, v: string, c: FieldText, p?: Payload, site?: string): boolean {
   if (!ID_LABEL.test(label) || !idKinds(label).has("company") || schemeIdOf(v)) return false;
-  const own = ownWords(c);
-  if (!schemesIn(own).some((k) => !ANY_COUNTRY_SCHEME.has(k)) || HOME_REG.test(own) || !abroad(p, site)) return false;
-  return own.split(ID_ALT).filter((x) => x && /\p{L}/u.test(x)).every((x) => schemesIn(x).some((k) => !ANY_COUNTRY_SCHEME.has(k)) || !ID_LABEL.test(x) || QUALIFIER.test(x.replace(new RegExp(`(?<![\\p{L}])(${SCHEMES})(?![\\p{L}])`, "gu"), " ")));
+  const own = ownWords(c), local = (x: string) => schemesIn(x).some((k) => !ANY_COUNTRY_SCHEME.has(k)) || NATIONAL_NO.test(x);
+  if (!local(own) || HOME_REG.test(own) || !abroad(p, site)) return false;
+  return own.split(ID_ALT).filter((x) => x && /\p{L}/u.test(x)).every((x) => local(x) || !ID_LABEL.test(x) || QUALIFIER.test(x.replace(new RegExp(`(?<![\\p{L}])(${SCHEMES})(?![\\p{L}])`, "gu"), " ")));
 }
+// one country's own register numbers by their words, not their initials: Norway's "org.nr", "f.nr." and "d.nr.",
+// Sweden's and Åland's "organisationsnummer" and "FO-nummer", Finland's "Y-tunnus", Denmark's "CVR" and "CPR"
+const NATIONAL_NO = /(?<![\p{L}])(org\.?\s?nr\.?|organisa(sj|t)ons?nummer|f[oø]retaksnummer|f\.\s?nr\.?|f[øo]dselsnummer|d\.\s?nr\.?|fo-nummer|f[öo]retags- och organisationsnummer|y-tunnus|cvr(-nummer|-nr\.?)?|cpr(-nummer|-nr\.?)?|personnummer|henkil[öo]tunnus|kennitala)(?![\p{L}])/iu;
 /** Whether a box names ID schemes and not this value's ("ABN" for an approved ACN). */
 function schemeClash(v: string, c: FieldText): boolean {
   const id = schemeIdOf(v);
@@ -2064,6 +2127,10 @@ const ID_KINDS: [string, RegExp][] = [
   ["tax", /(?<![\p{L}])(TIN|TFN|EIN|FEIN|ITIN|NIF|CIF|NIPC|NIPT|RFC|CUIT|RUT|RUC|RIF|NIT|RNC|RTN|UTR|PAN|TAN|GSTIN|TRN|NIP|DIČ|DIC|NPWP|OIB|PIB|CUI|VKN|TPIN|NUIT|NINEA|IFU|NIU|ИНН|ПИБ|РНОКПП|ІПН)(?![\p{L}])/u],
   ["company", /(?<![\p{L}])(company|companies|corporate|corporation|incorporation|incorporated|registry|handelsregister\p{L}*|firmenbuch\p{L}*|kvk|rcs|siren|siret|mercantil|registre du commerce|registro (delle )?imprese|trade regist(er|ry)|commercial regist(er|ry)|rccm|r\.c\.c\.m\.?)(?![\p{L}])|السجل التجاري|سجل تجاري|القيد التجاري|登记|登記|法人番号|公司|注册|註冊|会社|회사|법인/iu],
   ["company", /(?<![\p{L}])(ACN|ARBN|CRN|BRN|UEN|NZBN|CIN|KRS|REGON|IČO|ICO|EIK|ЕИК|UIC|ОГРН|ЄДРПОУ|ЕДРПОУ)(?![\p{L}])/u],
+  ["company", /(?<![\p{L}])(org\.?\s?nr\.?|organisa(sj|t)ons?nummer|f[oø]retaksnummer|fo-nummer|y-tunnus|cvr(-nummer|-nr\.?)?)(?![\p{L}])/iu],
+  // one country's own number for a person (Norway's "f.nr." and "d.nr.", Denmark's CPR, Iceland's kennitala): a box that
+  // asks for it takes no passport number, though a box for any personal ID takes it
+  ["national", /(?<![\p{L}])(f\.\s?nr\.?|f[øo]dselsnummer|d\.\s?nr\.?|cpr(-nummer|-nr\.?)?|kennitala)(?![\p{L}])/iu],
   ["person", /(?<![\p{L}])(JMBG|ЈМБГ|EGN|ЕГН|CNP|IDNP|AMKA|BSN|NINO)(?![\p{L}])/u],
   ["person", /(?<![\p{L}])(passport|pasaporte|passeport|reisepass|passaporto|paspoort|passaporte|pa[șşs]aport\p{L}*|paszport\p{L}*|paso[šs]\p{L}*|putovnic\p{L}*|паспорт\p{L}*|пасош\p{L}*|national id(entity)?|identity card|id card|social security|ssn|personal (id|identity|identification)|c[ée]dula|dni|nric|personnummer|henkil[öo]tunnus|pesel|aadhaar)(?![\p{L}])|护照|護照|旅券|여권|身份证|身分證|주민등록/iu],
 ];
@@ -2087,6 +2154,7 @@ function idKinds(s: string): Set<string> {
 function idKindMisfits(label: string, c: FieldText): boolean {
   if (!ID_LABEL.test(label)) return false;
   const x = idKinds(ownWords(c)), y = idKinds(label);
+  if (y.has("national")) y.add("person");
   return x.size > 0 && y.size > 0 && ![...x].some((k) => y.has(k));
 }
 // a box that asks for the number a company has where it was formed, not where it is registering now
@@ -2258,9 +2326,9 @@ function countryTakes(code: string, label: string, v: string, c: FieldText, site
 }
 // a person's country by citizenship (a passport's) or by where they live: "Passport country" takes the one, not the other
 const CITIZEN_TIE = new RegExp(`(?<![\\p{L}])(citizen\\p{L}*|nationalit\\p{L}*|passports?|citoyennet[ée]|passeport|staatsangeh[öo]rigkeit(en)?|reisepass|nacionalidad|ciudadan[ií]a|pasaporte|cittadinanza|nazionalit[àa]|passaporto|nationaliteit|staatsburgerschap|paspoort|nacionalidade|cidadania|passaporte|kansalaisuus|statsborgerskab|statsborgerskap|medborgarskap|nationalitet|obywatelstwo|narodowo[śs][ćc]|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|uyru[ğg]u?|vatanda[şs]l[ıi]k|kewarganegaraan|qu[ốo]c t[ịi]ch|r[íi]kisfang\\p{L}*|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|shtet[ëe]si\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|nacionalitat\\p{L}*|ciutadania|passaport)(?![\\p{L}])|国籍|國籍|护照|護照|旅券|국적|여권|시민권|пасош\\p{L}*|pasoš\\p{L}*|гражданство|громадянство|υπηκοότητα|ιθαγένεια|الجنسية|אזרחות|สัญชาติ`, "iu");
-const RESIDE_TIE = new RegExp(`(?<![\\p{L}])(residen\\p{L}*|resides?|lives?|living|wohnsitz\\p{L}*|wohnort\\p{L}*|wohnhaft|ans[äa]ssig|r[ée]sidence|r[ée]sident|residencia|residente|residenza|woonplaats|woonland|resid[êe]ncia|reziden\\p{L}*|rezyden\\p{L}*|asuinmaa|bosted(sland)?|bostad(sland)?|bop[æa]l(s?land)?|zamieszkani\\p{L}*|bydli[šs]t\\p{L}*|bydlisk\\p{L}*|trval\\p{L}* pobyt|lak[óo]hely\\p{L}*|prebivali[šs]\\p{L}*|ikamet\\p{L}*|vendbanim\\p{L}*|tempat tinggal|b[úu]set\\p{L}*)(?![\\p{L}])|κατοικ\\p{L}*|проживан\\p{L}*|местожительств\\p{L}*|居住|거주`, "iu");
+const RESIDE_TIE = new RegExp(`(?<![\\p{L}])(residen\\p{L}*|resides?|lives?|living|wohnsitz\\p{L}*|wohnort\\p{L}*|wohnhaft|ans[äa]ssig|r[ée]sidence|r[ée]sident|r[ée]sidant|demeurant|residencia|residente|residenza|woonplaats|woonland|resid[êe]ncia|reziden\\p{L}*|rezyden\\p{L}*|asuinmaa|bosted(sland)?|bostad(sland)?|bop[æa]l(s?land)?|zamieszkani\\p{L}*|bydli[šs]t\\p{L}*|bydlisk\\p{L}*|trval\\p{L}* pobyt|lak[óo]hely\\p{L}*|prebivali[šs]\\p{L}*|ikamet\\p{L}*|vendbanim\\p{L}*|tempat tinggal|b[úu]set\\p{L}*)(?![\\p{L}])|κατοικ\\p{L}*|проживан\\p{L}*|местожительств\\p{L}*|居住|거주`, "iu");
 // where only a person lives: a company is resident (for tax) somewhere, but it does not live or dwell there
-const PERSON_RESIDE = new RegExp(`(?<![\\p{L}])(lives?|living|usual(ly)? resid\\p{L}*|habitual\\p{L}* resid\\p{L}*|residencia habitual|r[ée]sidence habituelle|wohnsitz\\p{L}*|wohnort\\p{L}*|wohnhaft|woonplaats|woonland|asuinmaa|bosted(sland)?|bostad(sland)?|bop[æa]l(s?land)?|zamieszkani\\p{L}*|bydli[šs]t\\p{L}*|bydlisk\\p{L}*|trval\\p{L}* pobyt|lak[óo]hely\\p{L}*|prebivali[šs]\\p{L}*|ikamet\\p{L}*|tempat tinggal|b[úu]set\\p{L}*)(?![\\p{L}])|κατοικ\\p{L}*|проживан\\p{L}*|местожительств\\p{L}*|居住|거주`, "iu");
+const PERSON_RESIDE = new RegExp(`(?<![\\p{L}])(lives?|living|r[ée]sidant|demeurant|usual(ly)? resid\\p{L}*|habitual\\p{L}* resid\\p{L}*|residencia habitual|r[ée]sidence habituelle|wohnsitz\\p{L}*|wohnort\\p{L}*|wohnhaft|woonplaats|woonland|asuinmaa|bosted(sland)?|bostad(sland)?|bop[æa]l(s?land)?|zamieszkani\\p{L}*|bydli[šs]t\\p{L}*|bydlisk\\p{L}*|trval\\p{L}* pobyt|lak[óo]hely\\p{L}*|prebivali[šs]\\p{L}*|ikamet\\p{L}*|tempat tinggal|b[úu]set\\p{L}*)(?![\\p{L}])|κατοικ\\p{L}*|проживан\\p{L}*|местожительств\\p{L}*|居住|거주`, "iu");
 const SEAT_TIE = new RegExp(`(?<![\\p{L}])(domicil\\p{L}*|kotipaikka|hemvist|sitz|si[èe]ge|sede|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*|selia|selin[ëe]?|selis[ëe]?|vendodhj\\p{L}*)(?![\\p{L}])|έδρ\\p{L}*`, "iu");
 // where a company was made: incorporated, constituted, registered
 const FORMED_TIE = new RegExp(`(?<![\\p{L}])(incorporat\\p{L}*|incorporaci[óo]n|incorpora[çc][ãa]o|incorporazione|formation|formed|organi[sz]ed|registration|registered|establish\\p{L}*|constitution|constituci[oó]n|constitui\\p{L}*|costituzione|costituit\\p{L}*|oprichting|opgericht|gr[üu]ndung|gegr[üu]ndet|immatricul\\p{L}*|enregistr\\p{L}*|registrazione|registro|regjistrim\\p{L}*|regjistruar|themelim\\p{L}*|themeluar)(?![\\p{L}])|設立|设立|설립|注册|登記|登记`, "iu");
@@ -2423,13 +2491,21 @@ const asksCountry = (c: FieldText, site?: string) => { const o = c.options ?? []
 // a place someone or something is tied to: "Place of registration", "Lieu d'immatriculation"
 const PLACE_WORD = /(?<![\p{L}])(place|lieu|lugar|luogo|ort|plaats|sted|local)(?![\p{L}])/iu;
 function countryMisfits(label: string, c: FieldText, site?: string, page: FieldText[] = [c]): boolean {
-  if (!asksCountry(c, site) && !JURISDICTION.test(said(c)) && !(PLACE_WORD.test(ownWords(c)) && tieOf(ownWords(c)))) return false;
+  if (!asksCountry(c, site) && !JURISDICTION.test(said(c)) && !((PLACE_WORD.test(ownWords(c)) || PERSON_RESIDE.test(ownWords(c))) && tieOf(ownWords(c)))) return false;
   const s = said(c), bt = tieOf(s), mt = tieOf(label);
   if (NUMBER_ASKED.test(ownWords(c))) return true;
   if (bornBox(c, page) !== BORN_TIE.test(label) && (BORN_TIE.test(label) ? !!bt : true)) return true;
   if (mt === "citizen" && addressCountry(c, page)) return true;
-  const box = countryKind(s) ?? pageKind(c, page) ?? addressHeadKind(c, page), mine = countryKind(label) ?? (mt === "reside" ? "person" : null);
+  // where only a person lives ("RESIDANT A" on Wallis and Futuna's import permit) is a person's: no company's country
+  const box = countryKind(s) ?? (bt === "reside" && PERSON_RESIDE.test(s) ? "person" : null) ?? pageKind(c, page) ?? addressHeadKind(c, page), mine = countryKind(label) ?? (mt === "reside" ? "person" : null);
   return (!!box && !!mine && box !== mine) || tiesClash(bt, mt) || (bt === "formed" && mine === "person" && box !== "person");
+}
+/** Whether a box names a role a person or a company may fill ("Applicant", "Owner") that a box up to three before it
+ *  names too, and that box asks a person's name. */
+function sameRoleNamedAbove(c: FieldText, page: FieldText[]): boolean {
+  const at = indexIn(c, page), role = (bare(c.label) || said(c)).match(BUSINESS_PERSON)?.[0].toLowerCase().replace(/s$/, "");
+  if (at < 0 || !role) return false;
+  return page.slice(Math.max(0, at - 3), at).some((x) => (bare(x.label) || said(x)).match(BUSINESS_PERSON)?.[0].toLowerCase().replace(/s$/, "") === role && personNameBox(x, page));
 }
 /** Whose address block a box is in, by the nearest box before it (up to six back) that heads one: a person's where it
  *  says where someone lives ("Residential Address:" over "Address Line 1:" ... "Country:"). */
@@ -2448,7 +2524,13 @@ function addressMisfits(label: string, c: FieldText, page: FieldText[]): boolean
   // whose the box is: by its own words, else by the name box that heads its block ("Nom / Dénomination sociale" over
   // "Prénom(s)" and "Rue": a company's, where a company applies), else by the boxes either side of it, where they name
   // a company's things or a person's own (a birth, a nationality, a director), not a contact's first and last name
-  const own = countryKind(said(c)) ?? (PERSON_ADDR.test(said(c)) ? "person" : null);
+  const words = bare(c.label) || said(c);
+  const own = countryKind(said(c)) ?? (PERSON_ADDR.test(said(c)) ? "person" : null)
+    // a business's own address by its words ("BUSINESS ADDRESS"), unless they name a person of it too
+    ?? (BUSINESS_OWN.test(words) && !PERSON_ROLE.test(words) && !BUSINESS_PERSON.test(words) ? "entity" : null)
+    // and a person's, where a box just before it asks the same person's name in parts ("APPLICANT(S) NAME (Last,
+    // First, Middle)" over "APPLICANT(S) ADDRESS" on American Samoa's business license)
+    ?? (sameRoleNamedAbove(c, page) ? "person" : null);
   if (own) return own !== mine;
   if (headKind(c, page)) return mine === "person";
   // or by the box that heads its address block: "Residential Address:" over "Address Line 1:" ... "Country:" is a
@@ -2462,7 +2544,7 @@ function addressMisfits(label: string, c: FieldText, page: FieldText[]): boolean
 }
 // a box for the premises a business runs from, where it is set up or operates: "Address of premises", "Location
 // address of business", "Lieu d'exploitation", "Ubicación del establecimiento", "Betriebsstätte", "موقع النشاط"
-const PREMISES = /(?<![\p{L}])(premises|location|located|situated|situation|lieu d['’](exploitation|activit[ée]|implantation)|adresse d['’](exploitation|implantation|activit[ée])|locaux|local (commercial|professionnel)|ubicaci[óo]n|emplazamiento|(domicilio|direcci[óo]n) del (local|establecimiento|negocio)|localiza[çc][ãa]o|local de (funcionamento|atividade|actividad)|endere[çc]o do estabelecimento|betriebsst[äa]tte|gesch[äa]ftsr[äa]ume|standort|vestigingsadres|ubicazione|sede operativa)(?![\p{L}])|موقع|مقر النشاط|مكان (النشاط|المنشأة)/iu;
+const PREMISES = /(?<![\p{L}])(premises|location|located|situated|situation|lieu d['’](exploitation|activit[ée]|implantation)|adresse d['’](exploitation|implantation|activit[ée])|locaux|local (commercial|professionnel)|ubicaci[óo]n|emplazamiento|(domicilio|direcci[óo]n) del (local|establecimiento|negocio)|localiza[çc][ãa]o|local de (funcionamento|atividade|actividad)|endere[çc]o do estabelecimento|betriebsst[äa]tte|gesch[äa]ftsr[äa]ume|standort|vestigingsadres|ubicazione|sede operativa|bes[öø]ksadress\p{L}*|[ée]tablissement|establecimiento|estabelecimento)(?![\p{L}])|фактическ\p{L}* (адрес|местонахождени\p{L}*)|موقع|مقر النشاط|مكان (النشاط|المنشأة)/iu;
 // ... but not where it asks for an office the business has elsewhere: its seat, its head office, a parent's, one
 // abroad, or where to write to it ("Hauptniederlassung (falls die Betriebsstätte lediglich Zweigniederlassung ...)" asks
 // for the head office a branch belongs to, which may be abroad)
@@ -2477,14 +2559,14 @@ const sameState = (a: string, b: string) => a === b || (TERRITORIES[a] ?? []).in
 /** Whether an approved address is in another country than the form's, for a box that asks for the premises the
  *  business runs from there: a licence for premises is for premises where the licence is given. */
 function premisesAbroad(v: string, c: FieldText, site?: string): boolean {
-  const here = siteCountry(site), there = addressOf(v)?.country;
+  const here = siteCountry(site), there = addressLike(v)?.country;
   if (!here || !there || sameState(here, there)) return false;
   const own = ownWords(c);
   return PREMISES.test(own) && !SEAT_OR_POST.test(own);
 }
 // an address only a person has: where they live, their own or private one ("Persoonlijk adres", "Residential address");
 // never "home" alone, since "Address in home country" is a company's too
-const PERSON_ADDR = /(?<![\p{L}])(residential|residence address|home address|private address|personal address|persoonlijk\p{L}*|woonadres|priv[ée]adres|wohnadresse|wohnanschrift|privat(anschrift|adresse)|adresse (personnelle|priv[ée]e)|domicile personnel|domicilio (particular|personal)|direcci[óo]n (particular|personal)|endere[çc]o (residencial|pessoal|particular)|indirizzo (di residenza|privato|personale))(?![\p{L}])/iu;
+const PERSON_ADDR = /(?<![\p{L}])(residential|residence address|home address|private address|personal address|persoonlijk\p{L}*|woonadres|priv[ée]adres|wohnadresse|wohnanschrift|privat(anschrift|adresse)|adresse (personnelle|priv[ée]e)|domicile personnel|domicilio (particular|personal)|direcci[óo]n (particular|personal)|endere[çc]o (residencial|pessoal|particular)|indirizzo (di residenza|privato|personale)|r[ée]sidant (à|a)|demeurant (à|a))(?![\p{L}])/iu;
 /** A company's block, where the nearest name box before the box (up to six boxes back) asks for a company's name ("Nom
  *  / Dénomination sociale", "Company name"). Never a person's by this alone: a contact's "First name" often stands
  *  between a company's name and its address. */
@@ -2598,6 +2680,9 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     if (q && !sameFact(q, factQuestion({ ...c, label: f.label.en, hint: "" }))) return false;
     // and a declaration that someone holds a public office takes only a yes or no about that
     if (x.has("pep") && !y.has("pep")) return false;
+    // and an English question about no topic we know, typed in, takes the approved word only where it shares a word
+    // with the question it answers: "HAVE YOU EVER BEEN CONVICTED OF A FELONY?" took the "No" to selling alcohol
+    if (!x.size && !(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? "") || (c.options?.length ?? 0) > 0) && !answersPlain(f.label.en, c, x)) return false;
     return !(x.size && y.size && !answersTopic(y, x, yn));
   }
   if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {
@@ -2614,6 +2699,9 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     if (link && !EMAIL_BOX.test(own) && !WEB_BOX.test(own) && !DOMAIN_BOX.test(own) && (PHONE_FIELD.test(own) || NAME_LABEL.test(own))) return false;
   }
   if (kindMisfits(f, c, site)) return false;
+  // nor in a box among a third party's ("Local representative's details"), nor in one that asks for another script
+  if (!THIRD_PARTY.test(f.label.en) && thirdPartyBlock(c, page ?? [c])) return false;
+  if (scriptMisfits(v, c)) return false;
   if (PHONE_FIELD.test(f.label.en) && telOf(v) && (lineClash(f.label.en, c) || phoneMisfits(f.label.en, c, page ?? [c], p))) return false;
   // and a business's email never in a box for the signer's or another person's ("Email address of person signing:")
   if (EMAIL_VALUE.test(v) && BUSINESS_OWN.test(f.label.en) && !(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {
@@ -2681,12 +2769,12 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
   // name: "Lotus Tea Ltd" never goes in "Postcode", nor "10 Downing Street, London SW1A 2AA" in "Post town"
   // whose address it is: the director's home never in "Siège social" or "Registered address", nor the company's office
   // in "Persoonlijk adres"
-  if (ADDR_FIELD.test(f.label.en) && addressOf(v) && addressMisfits(f.label.en, c, page ?? [c])) return false;
+  if (ADDR_FIELD.test(f.label.en) && addressLike(v) && addressMisfits(f.label.en, c, page ?? [c])) return false;
   // nor an address in another country in a box for the premises the business will run from, on that country's form:
   // Norfolk Island's liquor licence and Tuvalu's registration ask where on the island, not the Berlin office
   if (ADDR_FIELD.test(f.label.en) && premisesAbroad(v, c, site)) return false;
   const part = addressBox(c, page);
-  if (part && ONE_PART.has(part) && addressOf(v)) return false;
+  if (part && ONE_PART.has(part) && addressLike(v)) return false;
   if (part && (ONE_PART.has(part) || ADDRESS_BOX.has(part)) && NAME_LABEL.test(f.label.en) && !A_STREET.test(f.label.en) && !PLACE_NAME.test(f.label.en)) return false;
   return true;
 }
@@ -2710,7 +2798,7 @@ const NAME_WORDS = new RegExp(`(?<![\\p{L}])(${[
   "contact person", "responsible person", "person (in charge|responsible)", "personne (de contact|responsable)", "persona (de contacto|responsable)",
   "pessoa (de contato|de contacto|respons[áa]vel)", "ansprechpartner\\p{L}*", "contactpersoon", "kontaktperson", "kontaktn[íi] osoba", "osoba kontaktowa",
   "контактное лицо", "контакт лице", "лице за контакт",
-].join("|")})(?![\\p{L}])|名称|名稱|姓名|氏名|商号|名前|名义|名義|이름|성명|상호|명칭|اسم|الاسم|שם|ชื่อ`, "iu");
+].join("|")})(?![\\p{L}])|名称|名稱|姓名|氏名|商号|名前|名义|名義|이름|성명|상호|명칭|اسم|الاسم|إسم|الإسم|שם|ชื่อ`, "iu");
 const PHONE_WORDS = new RegExp(`${PHONE_FIELD.source}|(?<![\\p{L}])(ph|tlf|tlf\\.? ?nr|puhelin\\p{L}*|simu|namba ya simu)(?![\\p{L}])`, "iu");
 const ADDRESS_WORDS = /(?<![\p{L}])(address\p{L}*|addr|adresse?n?|adres\p{L}*|direcci[óo]n|domicilio|indirizzo|endere[çc]o|morada|anschrift|street|rue|calle|via|stra[ßs]e|location|located|lieu|place|lugar|luogo|local|ort|miejsce|m[íi]sto|mjesto|sjedi[šs]te|sedi[šs]te|sede|si[èe]ge|seat|residence|r[ée]sidence|residencia|residenza|resid[êe]ncia|wohnsitz|wohnort|bosted|bop[æa]l|osoite|c[íi]m|adresa|adresi|alamat|[đd]ịa ch[ỉi]|po box|p\.? ?o\.? ?box|postal|postcode|zip|city|town|province|state|region|district|kommune|municipality|адрес\p{L}*|адреса|седиште|место|місце|住所|地址|所在地|주소|عنوان|כתובת|διεύθυνση|ที่อยู่)(?![\p{L}])/iu;
 const COUNT_WORDS = /(?<![\p{L}])(how many|number of|no\.? of|count|total|nombre d['’e]|anzahl|aantal|antal|liczba|po[čc]et|say[ıi]s[ıi]|jumlah|cantidad|quantidade|quantit[àa]|количество|число|брой|kiasi|idadi)(?![\p{L}])|人数|数量|人數|數量|명수|عدد|מספר/iu;
@@ -2804,7 +2892,7 @@ function valueKinds(f: { label: { en: string }; value: string }): Set<Kind> {
   else if (/^\d{1,7}$/.test(v) && (COUNT_WORDS.test(l) || kindsIn(COUNT_KINDS, l).size)) k.add("count");
   else if (POSITION_BOX.test(l)) k.add("position");
   else if (countryValueOf(v, l)) k.add("country");
-  else if ((ADDR_FIELD.test(l) && addressOf(v)) || BUILDING_LABEL.test(l)) k.add("address");
+  else if ((ADDR_FIELD.test(l) && addressLike(v)) || BUILDING_LABEL.test(l)) k.add("address");
   else if (NAME_LABEL.test(l) && !/\d/.test(v)) k.add("name");
   else if (ID_LABEL.test(l) && /\d/.test(v)) k.add("id");
   return k;

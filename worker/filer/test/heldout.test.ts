@@ -116,6 +116,11 @@
 // kind is read in Arabic, Spanish, French and Portuguese, a signer's, an agent's and a signing date's boxes take none
 // of the company's, and a place of registration and a "Country:" under a person's address are read, 35, 42 and 35
 // (and world-5's 59 became 56, 382 across the other sets 372).
+// heldout-world-7.json: 64 boxes from official forms of 15 more countries and territories (American Samoa to Libya),
+// collected blind on 2026-12-07 for a Mexican company and its Indian director living in Dubai; scored before any change
+// for it: 30 of its 38 boxes, 30 of 39 right values, and 71 of its 163 values listed for another box let in (it lists
+// no value rewritten wrongly); after Nordic register numbers, a signer's "Full Name", a third party's block, a box
+// that asks for a script, "résidant à", an event's or a period's date and Arabic money words are read, 31, 31 and 35.
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -134,7 +139,7 @@ type Set = { approved: [string, string][]; items: Item[] };
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Set;
 // 1: collected first, with the rules written against it; 2: collected after, scored before any change for it
 // names: person-name boxes, collected before the name rules and scored on main first
-const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json"), world: load("heldout-world.json"), "world-2": load("heldout-world-2.json"), "world-3": load("heldout-world-3.json"), "world-4": load("heldout-world-4.json"), "world-5": load("heldout-world-5.json"), "world-6": load("heldout-world-6.json") };
+const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json"), world: load("heldout-world.json"), "world-2": load("heldout-world-2.json"), "world-3": load("heldout-world-3.json"), "world-4": load("heldout-world-4.json"), "world-5": load("heldout-world-5.json"), "world-6": load("heldout-world-6.json"), "world-7": load("heldout-world-7.json") };
 const payloadOf = (set: Set): Payload => ({ fields: set.approved.map(([en, value]) => ({ label: { en, zh: en }, value })) });
 
 const control = (r: Raw, n: number): Control => ({ selector: `#c${n}`, tag: "input", type: "text", label: "", name: "", id: "", autocomplete: "", value: "", ...r });
@@ -619,6 +624,35 @@ test("held-out boxes from 15 more countries, collected blind: a flat abroad is p
   // what's left: a nationality in the form's language ("Sud-coréenne"), dates in an order the box doesn't print, an
   // address without its postcode and country, a city and country alone, and a first year of operation
   assert.equal(s.missed.length, 7);
+});
+
+test("held-out boxes from 15 more countries and territories, collected blind: a country's own register numbers, a signer's name, a third party's block, a script, and a date or an amount by what it is of", () => {
+  const s = score("world-7");
+  assert.equal(s.fields_filled, 31);
+  assert.equal(s.right_allowed, 31);
+  // Åland's "FO-nummer" and Svalbard's "f.nr./d.nr./org.nr" take no Mexican RFC or Indian passport number
+  for (const v of ["ax-alr-foder-fo-nummer: TRC150612AB3", "ax-alr-foder-fo-nummer: Z7731490", "sj-nfd-kjoper-bygg-svalbard-fnr-dnr-orgnr: TRC150612AB3", "sj-nfd-kjoper-bygg-svalbard-fnr-dnr-orgnr: Z7731490",
+    // whoever signs is a person: no company's name in a declaration's "Full Name", "الاسم:" under a signature, or a
+    // signatory's name and capacity
+    "ki-irb-ret020-declaration-full-name: Tierra Roja Cerámica S.A. de C.V.", "nr-nro-bpt-forma-declaration-full-name: Tierra Roja Cerámica S.A. de C.V.",
+    "sa-sfda-technical-staff-endorsement-owner-name: Tierra Roja Cerámica S.A. de C.V.", "yt-daaf-demande-unique-subvention-signataire: Tierra Roja Cerámica S.A. de C.V.",
+    // a position is no company's name, and where a person lives takes no company's address or country
+    "wf-sivap-import-vegetaux-fonctions: Tierra Roja Cerámica S.A. de C.V.", "wf-sivap-import-vegetaux-residant-a: Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico",
+    "wf-sivap-import-vegetaux-residant-a: Mexico",
+    // a local representative's block takes none of the company's, an Arabic name box no Latin name, and an applicant
+    // whose name is asked in parts lives at none of the company's addresses
+    "sy-moh-foreign-mfr-reg-local-rep-company-name: Tierra Roja Cerámica S.A. de C.V.", "sy-moh-foreign-mfr-reg-local-rep-landline: +52 33 3614 2290",
+    "sa-sfda-technical-staff-endorsement-name-arabic: Tierra Roja Cerámica S.A. de C.V.", "sa-sfda-technical-staff-endorsement-name-arabic: Tierra Roja",
+    "as-doc-abc6z-applicant-address: Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico",
+    // an event's date and a start take no founding day or birthday, a capital no sales, and a company's name no
+    // director's given names
+    "re-prefecture-ouverture-tardive-a-compter-du: 2015-06-12", "re-prefecture-ouverture-tardive-a-compter-du: 1979-02-27", "re-prefecture-ouverture-tardive-soiree-du: 2027-09-01",
+    "ly-cbl-founder-disclosure-capital: US$1,200,000", "ly-cbl-founder-disclosure-proposed-company-name: Arjun Vikram"]) assert.ok(!s.placed_in.includes(v), v);
+  assert.equal(s.placed_in.length, 35);
+  // what's left: dates in an order the box doesn't print, a nationality in Norwegian, a signer's name and position
+  // joined in French, a birthday in a month-first order, an address in a country with no postcodes split into parts,
+  // and a city and country in French
+  assert.equal(s.missed.length, 8);
 });
 
 test("held-out boxes from 20 more countries, collected blind: which date a box asks for, in its country's order", () => {

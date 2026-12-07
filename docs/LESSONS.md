@@ -4909,3 +4909,37 @@ person.
   formed in another country, unless the box also takes a plain registration number.
 - Premises, a business's location and its place of operation are in the form's country or one of its territories. An
   address abroad goes there only when the box says it is a seat, a head office, a postal address or abroad.
+
+## 2026-12-07: a seventh blind set put a company's name where a person signs, and read "Al" as a postcode
+
+**What happened.** The seventh blind set (64 boxes from 15 more countries and territories, a Mexican company and its
+Indian director living in Dubai) was scored before any change for it: 30 of 38 boxes, 30 of 39 right values, and 71
+approved values let into boxes they don't belong in, 26 of them plainly wrong. Kiribati's and Nauru's declaration "Full
+Name", the "الاسم:" under Saudi Arabia's owner's signature and Mayotte's signatory took the company's name. Åland's
+"FO-nummer" took the Mexican RFC and Svalbard's "f.nr./d.nr./org.nr" the Indian passport. Syria's local
+representative's block took the company's name and phone, Saudi Arabia's "اسم المنشأة باللغة العربية" a Latin name,
+Wallis and Futuna's "EXERÇANT LES FONCTIONS DE" the company's name and "RESIDANT A" the company's address and country.
+American Samoa's applicant, whose name is asked in parts, got the company's address. Réunion's "à compter du" and "pour la
+soirée du" took the founding day and the birthday, and Libya's "رأس مال الشركة" the sales and "إسم الشركة المقترح" the
+director's given names. The Dubai address read "Al" of "Al Barsha 2" as its postcode.
+
+**Why.** A signer was read only by a role or a position beside the box, never by a declaration or a signature. A
+country's own register was known by its initials (ACN, CRN) and not by its words. A third party was read only in a box's
+own words, not in the heading of its block. No rule read a box's script or "résidant". "Fonction" was read, "fonctions"
+not. A start was read as "start", not "à compter du", and an event's day not at all. Money and the alef-hamza "إسم" were
+read in no Arabic. A postcode's digit could be anywhere in the words after it, and an address the parser couldn't split
+read as no address, so it went anywhere.
+
+**Rules.**
+- A "Full Name" with a position and a signature after it, or just after a declaration with a signature after it, a bare
+  "Name" just under a signature, and a signatory's name said of legal persons are a person's. A company signs nothing.
+- A box that names one country's own register by its words (org.nr, FO-nummer, Y-tunnus, CVR, f.nr., fødselsnummer,
+  CPR, kennitala) takes no other country's company number, and a box for a national personal number no passport.
+- A box in a block headed by a third party's details (a local representative's, an accountant's) takes none of the
+  company's or its director's.
+- A box that names the script it asks for takes no value in another script.
+- "Résidant à" and "demeurant à" are where a person lives: no company's address or country.
+- An event's day takes no approved date. "À compter du" is a start.
+- Money words are read in Arabic as in the other languages.
+- A postcode has its digit in itself. A country with no postcodes has none in its addresses. An address whose parts
+  can't be read is still an address, with its country.
