@@ -135,6 +135,10 @@ try {
   const done = Date.now();
   await page.locator(".vbtn.primary").click();
   await page.waitForFunction(() => { const t = document.querySelector("textarea"); return !!t && t.value.trim().length > 0; }, null, { timeout: 30000 }).catch(() => problems.push("nothing landed in the box"));
+  // the take ended in quiet, so its last phrase was heard during the pause: Done lands at once (on the live site it
+  // waited 3.5 s while the quiet after the last word was heard as a phrase of its own: LESSONS 2026-12-07)
+  const after = (Date.now() - done) / 1000;
+  if (after > 1.5) problems.push(`the words landed ${after.toFixed(1)} s after Done; a take that ends in quiet should land at once`);
   const got = await page.locator("textarea").first().inputValue();
   // the microphone read on the audio thread, under production's CSP (a worklet inlined as a data: URL was refused
   // there, and every take fell back to the page's thread: LESSONS 2026-12-07)
@@ -150,7 +154,10 @@ try {
     writeFileSync(join(cache, `phrase-${i}.wav`), b);
   });
   console.log(`${phrases.length} phrases given to the ear: ${phrases.map((p) => (p.length / 16000).toFixed(1) + " s").join(", ")}`);
-  console.log(`in the box ${((Date.now() - done) / 1000).toFixed(1)} s after Done: ${got}`);
+  // only speech is heard: never the clip's quiet (a second before, three after), nor the room before the first word
+  const heard = phrases.reduce((n, p) => n + p.length / 16000, 0);
+  if (heard > clipSeconds - 4) problems.push(`the ear was given ${heard.toFixed(1)} s of a ${clipSeconds.toFixed(1)} s clip with 4 s of quiet in it`);
+  console.log(`in the box ${after.toFixed(1)} s after Done: ${got}`);
   console.log(`said: ${said}`);
   // characters in common, as a rough check (the scorer proper is scripts/eval)
   const units = (s) => [...s.replace(/[^\p{Script=Han}\w]/gu, "")];
