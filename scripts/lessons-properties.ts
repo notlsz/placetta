@@ -29,6 +29,7 @@ import { asksFromText } from "../src/askParse";
 import { masked as recordMasked } from "../src/records";
 import { SECRET_LABEL } from "../src/placettaFill";
 import { blocked as memoryBlocked } from "../src/odeliaMemory/privacy";
+import { hantDoc } from "../src/hantText";
 import { allCountries, countryNamed } from "../src/geo/allCountries";
 import { licenseResearchCase } from "../src/licenses/research";
 import { standing } from "../src/feed";
@@ -380,6 +381,37 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   const node = spawnSync("node", ["-e", `globalThis.window=globalThis;require("./site/vendor/opencc-cn2t.js");const c=(globalThis.OpenCC||module.exports).Converter({from:"cn",to:${JSON.stringify(mode)}});console.log(JSON.stringify(${JSON.stringify(pairs.map(p => p[0]))}.map(c)))`], { encoding: "utf8" });
   const got: string[] = node.status === 0 ? JSON.parse(node.stdout) : [];
   forEvery("script: Traditional says what Simplified says, in the other characters", pairs.map((p, i) => [p[0], p[1], got[i]] as const), ([hans, want, is]) => is === want || `${hans} became ${is}, not ${want} (mode ${mode}${node.status ? ": " + node.stderr.slice(0, 120) : ""})`);
+}
+
+// 2026-12-07 (bug hunt): 繁 left every SVG's words in Simplified (the world map's country names, a chart's labels), and a
+// slider's current value, a widget's kind and an option's label too: site/hant.js skipped <svg> whole and read six
+// attributes. Runs site/hant.js on a small page with the real dictionary (scripts/hant-dom.mjs).
+{
+  const run = spawnSync("node", ["scripts/hant-dom.mjs"], { encoding: "utf8" });
+  const got: Record<string, string> = run.status === 0 ? JSON.parse(run.stdout) : {};
+  const want: [string, string][] = [["p", "這裡"], ["svgTitle", "美國"], ["svgText", "開業執照"], ["tspan", "衛生許可"], ["svgLabel", "門店地圖"], ["valuetext", "提交營業執照"],
+    ["roledescription", "可拖動的卡片"], ["optionLabel", "營業執照"], ["placeholder", "這裡寫"], ["typed", "我们的门店"], ["svgStyle", ".a::after{content:'这里'}"], ["code", "这里"]];
+  forEvery("script: 繁 reaches every word on screen (an SVG's, a slider's value, an option's label) and never what people type or code", want, ([k, w]) =>
+    got[k] === w || `${k} reads ${JSON.stringify(got[k])}, not ${w}${run.status ? " (" + run.stderr.slice(0, 160) + ")" : ""}`);
+}
+
+// 2026-12-07 (bug hunt): the storefront sign and the value report open in a window (or a file) /hant.js never runs in,
+// so a 繁 reader printed them in Simplified. hantDoc writes them in Traditional, the business's names as typed.
+{
+  const ctx: Record<string, unknown> = {};
+  new Function("globalThis", "window", "exports", "module", "define", readFileSync("site/vendor/opencc-cn2t.js", "utf8"))(ctx, ctx, undefined, undefined, undefined);
+  const tw = (ctx.OpenCC as { Converter: (o: { from: string; to: string }) => (s: string) => string }).Converter({ from: "cn", to: "tw" });
+  const cases: [string, string[], string[], string[]][] = [
+    [`<!doctype html><html lang="zh-CN"><head><title>南记粉面</title></head><body><h1>执照与许可</h1><p>扫码查看南记粉面的执照状态，由快哉 Placetta 核实。</p></body></html>`, ["南记粉面"],
+      ['<html lang="zh-Hant">', "執照與許可", "掃碼查看南记粉面的執照狀態", "<title>南记粉面</title>"], ["执照", "zh-CN"]],
+    [`<!doctype html><html lang="zh"><body><h1>灣仔麵館</h1><p>快哉交付记录，截至 2026-12-07。</p></body></html>`, ["灣仔麵館"], ['<html lang="zh-Hant">', "灣仔麵館", "快哉交付記錄"], ["记录"]],
+    [`<!doctype html><html lang="en"><body><p>Our licenses</p></body></html>`, ["Moonleaf Tea"], ['<html lang="en">', "Our licenses"], ["zh-Hant"]],
+  ];
+  forEvery("script: a page printed or kept for a 繁 reader is in Traditional, lang zh-Hant, the business's names as typed", cases, ([html, keep, has, not]) => {
+    const out = hantDoc(html, tw, keep);
+    const miss = has.filter(h => !out.includes(h)), extra = not.filter(n => out.includes(n));
+    return (!miss.length && !extra.length) || `missing ${JSON.stringify(miss)}, still ${JSON.stringify(extra)}: ${out.slice(0, 200)}`;
+  });
 }
 
 // 2026-12-02: a law page in Windows-1252 that declares no character set (planalto.gov.br) was read as UTF-8, every

@@ -21,8 +21,13 @@
   } catch (e) { /* old browser */ }
   var isZh = function () { return /^zh/i.test(root.lang || ""); };
   var conv = null, loading = null, observer = null, busy = false, viaHant = false;
-  var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1, svg: 1 };
-  var ATTRS = ["placeholder", "title", "aria-label", "alt", "aria-description", "data-tip"];
+  // what's never converted: code, and what people type. An SVG's words are read like any other (a map's country names
+  // in <title>, a chart's <text>); its own <style> and <script> are named in lower case, so names are compared upper case
+  var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1 };
+  var skipped = function (n) { return SKIP[String(n.nodeName).toUpperCase()] === 1; };
+  // every attribute a person sees or a screen reader says: a slider's current value (aria-valuetext), a widget's kind
+  // (aria-roledescription), an option's or a group's label
+  var ATTRS = ["placeholder", "title", "aria-label", "alt", "aria-description", "aria-valuetext", "aria-roledescription", "aria-placeholder", "label", "data-tip"];
   var HAN = /[一-鿿]/;
 
   function load() {
@@ -41,7 +46,7 @@
   function skip(el) {
     for (var n = el; n && n !== document.body; n = n.parentNode) {
       if (n.nodeType !== 1) continue;
-      if (SKIP[n.nodeName] || n.isContentEditable || (n.hasAttribute && n.hasAttribute("data-no-hant"))) return true;
+      if (skipped(n) || n.isContentEditable || (n.hasAttribute && n.hasAttribute("data-no-hant"))) return true;
     }
     return false;
   }
@@ -64,7 +69,7 @@
     if (!node) return;
     if (node.nodeType === 3) { text(node); return; }
     if (node.nodeType !== 1 && node.nodeType !== 9 && node.nodeType !== 11) return;
-    if (node.nodeType === 1) { attrs(node); if (SKIP[node.nodeName]) return; }
+    if (node.nodeType === 1) { attrs(node); if (skipped(node)) return; }
     var w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null);
     var n;
     while ((n = w.nextNode())) { if (n.nodeType === 3) text(n); else attrs(n); }

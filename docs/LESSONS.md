@@ -5113,3 +5113,23 @@ paper (`pdf_mail`, "the state's e-filing doesn't offer this kind") and is mailed
   row's own kind; if the state has a page per kind, the row gets its own destination.
 - `test:lessons` fails any formation row whose start page's file name names another kind (llc_file.html for a
   corporation), and checks that the pattern still reads Sunbiz's three page names.
+
+## 2026-12-07: 繁 left the world map, a slider's value and the storefront sign in Simplified (bug hunt)
+
+**What happened.** The bug hunt took the Cantonese dictation fix (f3555892d: SenseVoice's Simplified landed as it was
+for a reader of Traditional) and asked where else Chinese reaches a 繁 reader without passing the converter. Three
+places did. site/hant.js skipped every `<svg>` whole, so the world map's country names (its `<title>`s) and any chart's
+`<text>` stayed 美国 and 开业执照. It read six attributes, so a slider's current value (`aria-valuetext`, the replay's
+moment), a widget's kind (`aria-roledescription`) and an option's `label` were said in Simplified. And the storefront
+sign (TrustShare's print) and the value report (print and download) open in a window or a file where /hant.js never
+runs, so a Hong Kong shop printed its window sign in Simplified.
+
+**Why.** The converter was written as a list of where to go (text nodes outside a skip list, six attributes) rather than
+of what to leave alone (what people type, code), and `svg` sat in the skip list beside the code tags. A page the app
+writes with `document.write` or as a file is outside the page the converter watches.
+
+**Rules.**
+- A converter that changes what's on screen skips only what must not change (what people type, code), and reads every
+  attribute a person sees or a screen reader says.
+- A page the app writes for someone to print or keep goes through the same script choice as the screen
+  (`forHantReader` in src/hantText.ts), with the business's own names as they typed them.

@@ -5,6 +5,7 @@ import * as api from "./cloud/api";
 import { approvalLine, headline, valueReport, valueReportHtml, type AgencyNotice, type ValueLine, type ValueReport } from "./value.ts";
 import { formKeys, valueInputOf } from "./valueInput";
 import { daysFromNow } from "./time";
+import { forHantReader } from "./hantText";
 import { weekDone, weekLines } from "./weekDone";
 import { I, Pill, Select } from "./ui";
 import { SetSheet } from "./SetUI";
@@ -45,7 +46,9 @@ function Lines({ v }: { v: ValueLine }) {
 }
 
 function save(r: ValueReport, lang: "en" | "zh", print: boolean) {
-  const html = valueReportHtml(r, lang);
+  // a 繁 reader's report in Traditional, the business's and stores' names as they typed them: /hant.js doesn't run in
+  // the window it prints from or the file it's kept as
+  const html = lang === "zh" ? forHantReader(valueReportHtml(r, lang), [r.business.zh, r.business.en, ...r.stores.flatMap(s => [s.name.zh, s.name.en])].filter(Boolean)) : valueReportHtml(r, lang);
   if (print) {
     const w = window.open("", "_blank");
     if (!w) return false;
