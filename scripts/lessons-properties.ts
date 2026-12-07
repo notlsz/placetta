@@ -19,6 +19,7 @@ import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
 import ROUTES from "../src/forms/filingRoutes.json";
 import { DEST } from "../supabase/functions/file/destinations";
+import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
@@ -847,6 +848,45 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([f, k]) => named(f).join() === k || `read ${named(f).join(",") || "nothing"} in ${f}`);
   forEvery("start page: no formation row opens a page named for another kind of company", rows,
     r => { const k = named(r.file); return !k.length || k.includes(r.kind) || `${r.id}: opens ${r.file}, the ${k.join(",")} form`; });
+}
+
+// Maryland, 2026-12-07: the LP and LLP rows took the LLC's Business Express route, though Business Express's own list of
+// the types it registers online has neither ("For business filing types not currently accepted online, please visit
+// the Maryland Department of Assessments and Taxation website"), and the corporation row's source was the LLC's
+// articles. A formation row that borrows another row's portal carries a page that names its own kind; the rows still
+// without one may only fall; and a row the library files on paper is never routed to a portal.
+{
+  const KIND_WORD: Record<string, (q: string) => boolean> = {
+    np: q => /non.?profit|nonstock/i.test(q), lp: q => /limited partnership|\bLP\b/i.test(q), llp: q => /limited liability partnership|\bLLP\b/i.test(q),
+    corp: q => /corporation|incorporat/i.test(q.replace(/non.?profit corporation|nonstock corporation/gi, "")),
+    pc: q => /professional/i.test(q), pllc: q => /professional/i.test(q), bc: q => /benefit/i.test(q) };
+  const kindOf = (id: string) => /^[a-z]+-(np|lp|llp|corp|pc|pllc|bc)-form$/.exec(id)?.[1] ?? "";
+  forEvery("sibling proof: the kind words read each kind, and an LLP's page never proves an LP", [
+    ["Start a Domestic (WA) LP or LLLP Online", "lp", true], ["Start a Domestic (WA) Limited Liability Partnership (LLP) Online", "llp", true],
+    ["Start a Domestic (WA) Limited Liability Partnership (LLP) Online", "lp", false], ["LP-1: Certificate of Limited Partnership", "llp", false],
+    ["Maryland Stock Corporation", "corp", true], ["Nonprofit Corporation (Domestic)", "corp", false], ["Nonprofit Corporation (Domestic)", "np", true],
+    ["Online Filing - Articles of Incorporation - Professional", "pc", true], ["Maryland Limited Liability Company", "llp", false]] as const,
+    ([q, k, want]) => KIND_WORD[k](q) === want || `${k} in "${q}": ${!want}`);
+  const proofs = Object.entries(FORMATION_SIBLINGS).flatMap(([id, s]) => typeof s === "string" ? [] : [{ id, ...s }]);
+  forEvery("sibling proof: each proof page names the row's own kind, is https, is dated, and its parent is routed", proofs, p => {
+    const k = kindOf(p.id);
+    if (!k || !KIND_WORD[k](p.quote)) return `${p.id}: "${p.quote}" doesn't name a ${k || "known"} kind`;
+    if (!/^https:\/\//.test(p.source) || !/^\d{4}-\d{2}-\d{2}$/.test(p.checked)) return `${p.id}: ${p.source} ${p.checked}`;
+    return !!DEST[p.from] || `${p.id}: its parent ${p.from} has no destination`;
+  });
+  // its signature, payment and address still rest on the parent's pages, so it is dated by the older of the two reads
+  forEvery("sibling proof: the row takes its proof page as its source, dated no later than its parent's own read", proofs, p => {
+    if (p.id in FORMATION_DEST) return true;
+    const d = DEST[p.id], want = [p.checked, DEST[p.from]?.checked ?? ""].sort()[0];
+    return (d?.source === p.source && d.checked === want && [d.source, ...(d.also ?? [])].includes(DEST[p.from]?.source ?? "")) || `${p.id}: source ${d?.source}, checked ${d?.checked} (want ${want}), also ${d?.also}`;
+  });
+  const SAYS_ONLINE = /\bYES\b|\bYes\b|online|Online|electronic/;
+  const unproven = Object.entries(FORMATION_SIBLINGS).filter(([id, s]) => typeof s === "string" && DEST[id]?.portal
+    && !SAYS_ONLINE.test(FORMS.find(f => f.id === id)?.proof?.quote ?? "")).map(([id]) => id);
+  forEvery("sibling proof: the formation rows on a borrowed portal with no page naming their kind may only fall (18 on 2026-12-07)", [unproven], u => u.length <= 18 || `${u.length}: ${u.join(" ")}`);
+  const paperForms = FORMS.filter(f => f.entity?.action === "form" && f.method === "pdf_mail");
+  forEvery("paper: a formation row the library files on paper is never routed to a portal", paperForms,
+    f => (!DEST[f.id]?.portal && (ROUTES as Record<string, string>)[f.id] !== "portal") || `${f.id}: portal ${DEST[f.id]?.portal}, route ${(ROUTES as Record<string, string>)[f.id]}`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

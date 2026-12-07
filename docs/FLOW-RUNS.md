@@ -69,15 +69,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   county's own page and add its food permit form with its sentence, one county per run.
 
 - Company formations routed to their state's portal by borrowing the LLC's route (FORMATION_SIBLINGS,
-  `supabase/functions/file/dest/formation.ts`): 39 of the 52 on a portal have no line in their row's quote saying that
-  kind is filed online; of those, Virginia's LLP and PLLC and Michigan's and Wyoming's nonprofits and Wyoming's LP have
-  since been read online (a comment on the sibling says where), and Wyoming's and Florida's LLPs were paper
-  (2026-12-07). Check the start page as well: Florida's corporation and LP borrowed the LLC's own form page. Rhode Island's fee schedule said two kinds aren't (docs/LESSONS.md, 2026-12-07), so read
-  each state's page for each kind and move any kind it doesn't take online to the mail. Read the state's per-kind
-  forms page, not its overview: Virginia's overview gives its LLP only a form "to file with the State Corporation
-  Commission", but its LLP forms page says "File Online or Download Form UPA132-DOC" (read 2026-12-07; its professional
-  LLC is online too; Michigan's nonprofit is online, Filing_Fees.pdf page 5). List: `FORMATION_SIBLINGS` entries whose
-  row's quote doesn't say online.
+  `supabase/functions/file/dest/formation.ts`): 18 of the 50 on a portal still have no page naming their kind
+  (2026-12-07): South Carolina's nonprofit, LP and LLP; North Dakota's LP, LLP and professional corporation; Arizona's
+  nonprofit and corporation; Michigan's nonprofit (Filing_Fees.pdf page 5 says Yes; give the row that page as its
+  proof); Massachusetts's and Minnesota's corporations; New Jersey's LP and LLP; Pennsylvania's corporation, nonprofit,
+  LP and LLP; Utah's corporation. For each, read the state's own list of the types its portal files (Maryland's was its
+  portal's FAQ, Colorado's its fee page, Georgia's its "register a corporation" page), then give the row that page as a
+  proof (`on(parent, page, quote)`), or move it to the mail if the list leaves it out, as Maryland's LP and LLP were.
+  A form's own general "file online" line doesn't count: Maryland's LLP certificate has one, and the portal's list
+  doesn't take it. `test:lessons` fails if the count rises above 18; lower the number there as rows are proved. South
+  Carolina's business filings site put a reCAPTCHA on its name search, so read its kinds elsewhere.
 
 - Wyoming's online registration turns away names that start with "A": "Due to the complexity of name availability
   requirements any entity beginning with the letter "A" will be required to file via paper for manual review in the
@@ -219,6 +220,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-07: Maryland's LP and LLP are filed on paper; 32 of 50 borrowed formations now cite their own kind's page
+
+Maryland Business Express answers "What types of businesses can I register online?" with sole proprietorships, general
+partnerships, LLCs, stock, nonstock, religious and close corporations and the foreign LLC and corporation, and sends
+every other type to SDAT (read 2026-12-07). Its LP and LLP had borrowed the LLC's portal. SDAT's forms page gives the
+LLP certificate no online link and has no certificate of limited partnership at all. The LLP now says paper and goes
+in Placetta's return envelope to the Charter Division after the owner signs, with a check to SDAT. The LP waits for
+the team to get its certificate (portal routes 374 to 372, mail 101 to 103). A borrowed row can now carry the page that
+names its own kind, which becomes its source: 20 do (Virginia, Wyoming, Washington, California, Colorado, Georgia,
+Hawaii, Maryland, North Dakota and New Jersey), 12 more quote "online" in their own row, and 18 have neither (Open
+work). New `test:lessons` properties check each proof names the row's kind, that no row the forms library files on
+paper is routed to a portal, and that the unproven count only falls.
 
 ### 2026-12-07: Florida's corporation and limited partnership open their own forms; its LLP is filed on paper
 

@@ -5113,3 +5113,32 @@ paper (`pdf_mail`, "the state's e-filing doesn't offer this kind") and is mailed
   row's own kind; if the state has a page per kind, the row gets its own destination.
 - `test:lessons` fails any formation row whose start page's file name names another kind (llc_file.html for a
   corporation), and checks that the pattern still reads Sunbiz's three page names.
+
+## 2026-12-07: Maryland's LP and LLP were sent to its online portal, which doesn't take them
+
+**What happened.** Maryland's limited partnership and LLP rows borrowed the LLC's route (FORMATION_SIBLINGS), so the
+filer would have opened Maryland Business Express to file them. Business Express answers "What types of businesses can
+I register online?" with a list that has no limited partnership and no LLP, and sends every other type to SDAT's
+website. SDAT's forms page gives the LLP's Certificate of Limited Liability Partnership no link to file online, and has
+no certificate of limited partnership at all. The LLP certificate itself still says "To file online: Follow the
+instructions for filing on the Maryland Business Express portal", a general line the portal's own list contradicts.
+
+**Why.** A sibling row took its LLC's whole destination, source page and all, on the assumption that a state's portal
+files every kind it forms. Nothing asked for a page that names the row's own kind, so 39 of the 52 borrowed rows on a
+portal had none.
+
+**Fix.** Both rows are paper. The LLP links its certificate and is mailed in Placetta's return envelope to SDAT's
+Charter Division, 700 East Pratt Street, Suite 2700, Baltimore, MD 21202, signed by the person forming it, with a check
+to the State Department of Assessments and Taxation. The LP waits (notReady) until the team has the certificate from
+the Charter Division. A borrowed row can now carry its own proof (`{ from, source, quote, checked }`): the page that
+names its kind, which becomes its source, with the parent's page kept in `also`. The row is dated by the older of the two reads,
+because its signature and payment still rest on the parent's page. 20 rows have one, 12 quote "online"
+in their own row, and 18 still have neither.
+
+**Rules.**
+- A kind is filed online where the portal's own list of types says so. A form's general "file online" line can be
+  older than the portal, and loses to the portal's list.
+- A borrowed formation row cites the page that names its own kind, never only its parent's.
+- `test:lessons` checks each proof page names the row's kind (an LLP's page never proves an LP), is https and dated,
+  and is the row's own source. It fails if a row the forms library files on paper is routed to a portal, and if the
+  count of borrowed rows with no proof rises above 18.
