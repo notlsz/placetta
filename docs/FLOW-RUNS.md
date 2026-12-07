@@ -69,9 +69,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   county's own page and add its food permit form with its sentence, one county per run.
 
 - Company formations routed to their state's portal by borrowing the LLC's route (FORMATION_SIBLINGS,
-  `supabase/functions/file/dest/formation.ts`): 42 of the 55 on a portal have no line in their row's quote saying that
+  `supabase/functions/file/dest/formation.ts`): 39 of the 52 on a portal have no line in their row's quote saying that
   kind is filed online; of those, Virginia's LLP and PLLC and Michigan's and Wyoming's nonprofits and Wyoming's LP have
-  since been read online (a comment on the sibling says where), and Wyoming's LLP was paper (2026-12-07). Rhode Island's fee schedule said two kinds aren't (docs/LESSONS.md, 2026-12-07), so read
+  since been read online (a comment on the sibling says where), and Wyoming's and Florida's LLPs were paper
+  (2026-12-07). Check the start page as well: Florida's corporation and LP borrowed the LLC's own form page. Rhode Island's fee schedule said two kinds aren't (docs/LESSONS.md, 2026-12-07), so read
   each state's page for each kind and move any kind it doesn't take online to the mail. Read the state's per-kind
   forms page, not its overview: Virginia's overview gives its LLP only a form "to file with the State Corporation
   Commission", but its LLP forms page says "File Online or Download Form UPA132-DOC" (read 2026-12-07; its professional
@@ -218,6 +219,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-07: Florida's corporation and limited partnership open their own forms; its LLP is filed on paper
+
+Florida's three sibling formations had borrowed the LLC's destination, start page and all: efile.sunbiz.org/llc_file.html,
+the "File or Correct Florida LLC" form. Each kind's e-filing page (read in a browser) links its own form: profit_file.html
+for a corporation's articles, lp_file.html for a limited partnership's certificate; both now have their own
+destinations. The e-filing page lists no LLP, and the forms page offers its Statement of Qualification (INHS67) only as
+a PDF, signed by a partner and mailed with a $25 check to the "Florida Department of State" (Reinstatement Section, P.O.
+Box 6327, Tallahassee, FL 32314); it now says paper and goes in Placetta's return envelope (portal routes 375 to 374,
+mail 100 to 101). A new `test:lessons` property reads each formation row's start page for the kind its file name names:
+3 broken on main, 0 now. The LLP form also asks for the partnership's Florida registration number, or its $50
+registration statement attached; nothing in the library files that registration yet.
 
 ### 2026-12-07: Wyoming's LLP and its foreign companies are filed on paper
 

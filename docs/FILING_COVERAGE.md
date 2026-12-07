@@ -13,8 +13,8 @@ A form can have more than one channel. Team only means Placetta has no route it 
 | Team only | 231 | 394 |
 | Email | 5 | 40 |
 | Fax | 4 | 28 |
-| Certified mail | 13 | 100 |
-| Agency portal | 16 | 375 |
+| Certified mail | 13 | 101 |
+| Agency portal | 16 | 374 |
 | Owner packet | 0 | 26 |
 | Any route Placetta sends on | 650 | 461 |
 
@@ -24,14 +24,14 @@ With every channel switched on, a saved login for each portal and a connected ma
 
 | Route | Before (2026-10-17) | Before sign once (2026-10-28) | Now |
 |---|---:|---:|---:|
-| On the agency's portal | 16 | 158 | 375 |
+| On the agency's portal | 16 | 158 | 374 |
 | By email | 1 | 1 | 4 |
 | By fax | 0 | 0 | 0 |
 | By certified mail | 0 | 0 | 1 |
 | Owner packet: the owner sends it | 0 | 31 | 26 |
 | Signed by hand, then Placetta faxes it | 3 | 6 | 10 |
 | Signed by hand, then Placetta emails it | 0 | 0 | 24 |
-| Signed by hand, mailed back in Placetta's return envelope | 0 | 0 | 43 |
+| Signed by hand, mailed back in Placetta's return envelope | 0 | 0 | 44 |
 | Signed by hand and sent by the owner | 6 | 25 | 1 |
 | The Placetta team | 233 | 336 | 397 |
 
@@ -39,7 +39,7 @@ Of the 397 forms with the team, 18 are insurance the owner buys from an insurer 
 
 ## Portal logins
 
-Of the 375 forms filed on an agency portal, who makes the account when the business has none saved (`supabase/functions/file/accounts.ts`). Odelia makes a business account under the business's agent authority, with its inbox at Placetta, and saves the login (`worker/filer/src/account.ts`).
+Of the 374 forms filed on an agency portal, who makes the account when the business has none saved (`supabase/functions/file/accounts.ts`). Odelia makes a business account under the business's agent authority, with its inbox at Placetta, and saves the login (`worker/filer/src/account.ts`).
 
 | Account | Forms |
 |---|---:|
@@ -47,7 +47,7 @@ Of the 375 forms filed on an agency portal, who makes the account when the busin
 | Odelia makes it: the agency's page says you make your own | 28 |
 | Odelia makes it: the platform's public sign-up (the team confirms on the first run) | 27 |
 | The owner's own identity (ID.me, Login.gov): stays with the owner | 2 |
-| Not read yet: the Placetta team is asked | 305 |
+| Not read yet: the Placetta team is asked | 304 |
 
 ## Forms Placetta can route
 
@@ -403,7 +403,7 @@ Of the 375 forms filed on an agency portal, who makes the account when the busin
 | New York State | Registration of an out-of-state corporation in New York (Application for Authority) (`ny-corp-qualify`) | mail: New York Department of State, Division of Corporations, Albany | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://dos.ny.gov/application-authority-foreign-business-corporation) (2026-10-27) |
 | Texas | Corporation formation in Texas (Certificate of Formation) (`tx-corp-form`) | mail: Secretary of State, Corporations Section, Austin | The Placetta team | drawn | sent with it | [page](https://www.sos.texas.gov/business/form-201-instructions) (2026-12-03) |
 | Texas | Registration of an out-of-state corporation in Texas (Application for Registration) (`tx-corp-qualify`) | mail: Secretary of State, Corporations Section, Austin | The Placetta team | drawn | sent with it | [page](https://www.sos.texas.gov/business/form-301-instructions) (2026-12-03) |
-| Florida | Corporation formation in Florida (Articles of Incorporation) (`fl-corp-form`) | portal: efile.sunbiz.org | On the agency's portal | typed | on the portal | [page](https://dos.fl.gov/sunbiz/start-business/efile/fl-llc/) (2026-10-18) |
+| Florida | Corporation formation in Florida (Articles of Incorporation) (`fl-corp-form`) | portal: efile.sunbiz.org | On the agency's portal | typed | on the portal | [page](https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/) (2026-12-07) |
 | Washington | Corporation formation in Washington (Articles of Incorporation) (`wa-corp-form`) | portal: ccfs.sos.wa.gov | On the agency's portal | typed | on the portal | [page](https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/start-domestic-wa-profit-corporation-online) (2026-10-27) |
 | Washington | Registration of an out-of-state corporation in Washington (Foreign Registration Statement) (`wa-corp-qualify`) | portal: ccfs.sos.wa.gov | On the agency's portal | typed | on the portal | [page](https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/register-foreign-non-wa-profit-corporation-online) (2026-10-27) |
 | New Jersey | Corporation formation in New Jersey (Certificate of Incorporation) (`nj-corp-form`) | portal: www.njportal.com | On the agency's portal | typed | on the portal | [page](https://www.njportal.com/DOR/BusinessFormation/) (2026-10-27) |
@@ -483,8 +483,8 @@ Of the 375 forms filed on an agency portal, who makes the account when the busin
 | New York State | Limited liability partnership formation in New York (Registration of a limited liability partnership) (`ny-llp-form`) | mail: New York Department of State, Division of Corporations, Albany | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://dos.ny.gov/certificate-incorporation-domestic-business-corporation) (2026-10-27) |
 | New York State | Professional LLC formation in New York (Articles of Organization (professional LLC)) (`ny-pllc-form`) | mail: New York Department of State, Division of Corporations, Albany | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://dos.ny.gov/certificate-incorporation-domestic-business-corporation) (2026-10-27) |
 | New York State | Professional corporation formation in New York (Articles of Incorporation (professional corporation)) (`ny-pc-form`) | mail: New York Department of State, Division of Corporations, Albany | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://dos.ny.gov/certificate-incorporation-domestic-business-corporation) (2026-10-27) |
-| Florida | Limited partnership formation in Florida (Certificate of Limited Partnership) (`fl-lp-form`) | portal: efile.sunbiz.org | On the agency's portal | typed | on the portal | [page](https://dos.fl.gov/sunbiz/start-business/efile/fl-llc/) (2026-10-18) |
-| Florida | Limited liability partnership formation in Florida (Registration of a limited liability partnership) (`fl-llp-form`) | portal: efile.sunbiz.org | On the agency's portal | typed | on the portal | [page](https://dos.fl.gov/sunbiz/start-business/efile/fl-llc/) (2026-10-18) |
+| Florida | Limited partnership formation in Florida (Certificate of Limited Partnership) (`fl-lp-form`) | portal: efile.sunbiz.org | On the agency's portal | typed | on the portal | [page](https://dos.fl.gov/sunbiz/start-business/efile/fl-limited-partnership/) (2026-12-07) |
+| Florida | Limited liability partnership formation in Florida (Registration of a limited liability partnership) (`fl-llp-form`) | mail: Reinstatement Section, Division of Corporations, Tallahassee | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://form.sunbiz.org/pdf/inhs67.pdf) (2026-12-07) |
 | New Jersey | Nonprofit corporation formation in New Jersey (Articles of Incorporation (nonprofit)) (`nj-np-form`) | portal: www.njportal.com | On the agency's portal | typed | on the portal | [page](https://www.njportal.com/DOR/BusinessFormation/) (2026-10-27) |
 | New Jersey | Limited partnership formation in New Jersey (Certificate of Limited Partnership) (`nj-lp-form`) | portal: www.njportal.com | On the agency's portal | typed | on the portal | [page](https://www.njportal.com/DOR/BusinessFormation/) (2026-10-27) |
 | New Jersey | Limited liability partnership formation in New Jersey (Registration of a limited liability partnership) (`nj-llp-form`) | portal: www.njportal.com | On the agency's portal | typed | on the portal | [page](https://www.njportal.com/DOR/BusinessFormation/) (2026-10-27) |

@@ -5085,7 +5085,31 @@ are paper too; both already went to a specialist, not a portal.
   new one goes in its pattern list before the row it was found on is fixed.
 - A sibling route borrows its state's portal on an assumption. Before a kind row is filed on its LLC's portal, a line
   on the state's own page has to say that kind is filed there. Wyoming showed why the same day: its online
-  registration lists four domestic kinds, and its LLP, which had borrowed the LLC's portal, is a PDF to mail. 42
-  sibling rows on a portal still lack that line (docs/FLOW-RUNS.md, open work).
+  registration lists four domestic kinds, and its LLP, which had borrowed the LLC's portal, is a PDF to mail. So is
+  Florida's. 39 sibling rows on a portal still lack that line (docs/FLOW-RUNS.md, open work).
 - `test:lessons` fails any row whose own proof says it isn't filed online while the row, its sentence or its filer route
   says online.
+
+## 2026-12-07: Florida's corporation and limited partnership would have opened the LLC's form
+
+**What happened.** The filer's Florida corporation, limited partnership and LLP rows took the LLC row's destination
+whole (FORMATION_SIBLINGS), start page included: https://efile.sunbiz.org/llc_file.html. A corporation's articles would
+have been typed into the "File or Correct Florida LLC" form. Sunbiz has a start page for each kind, linked from each
+kind's own e-filing page: "File or Correct Florida Profit Articles of Incorporation" (profit_file.html) and "File or
+Correct a Certificate of Limited Partnership" (lp_file.html). The LLP has none: the e-filing page lists the LLC, the
+profit and non-profit corporation, the limited partnership and the fictitious name, and the forms page offers the LLP's
+Statement of Qualification only as a PDF (all read 2026-12-07).
+
+**Why.** A sibling copies its state's LLC destination as it is, and a destination's start page is a page, not a site.
+The audit before this one asked whether a kind is filed on the portal at all, never which page it starts from.
+
+**Fix.** The corporation and the limited partnership have their own destinations, each opening its own page; the LLP is
+paper (`pdf_mail`, "the state's e-filing doesn't offer this kind") and is mailed with a wet signature and a check to the
+"Florida Department of State" at the Reinstatement Section, Division of Corporations, P.O. Box 6327, Tallahassee, FL
+32314, as its form says.
+
+**Rules.**
+- A borrowed destination brings its start page. When a sibling row borrows one, check that the page it opens is for the
+  row's own kind; if the state has a page per kind, the row gets its own destination.
+- `test:lessons` fails any formation row whose start page's file name names another kind (llc_file.html for a
+  corporation), and checks that the pattern still reads Sunbiz's three page names.

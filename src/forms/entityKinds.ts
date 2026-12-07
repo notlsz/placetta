@@ -142,13 +142,16 @@ const ALL: Segment[] = ["restaurant", "retail", "seller", "warehouse"];
  *  Form 412 (professional LLC) and Form 500 (LLP); the forms library offers Form 500 as a PDF with no online link, and
  *  has no Form 412 at all (read 2026-12-07). Wyoming's online registration offers only an LLC, a profit or nonprofit
  *  corporation and a limited partnership, and says "The Wizard is not available for all business entity types"; its
- *  LLP statement is a PDF that says "You're Ready to Mail in Your Documents!" (both read 2026-12-07). These rows say
+ *  LLP statement is a PDF that says "You're Ready to Mail in Your Documents!" (both read 2026-12-07). Florida's e-filing
+ *  page lists no LLP, and its forms page offers the LLP's Statement of Qualification only as a PDF (read 2026-12-07). These rows say
  *  paper, and the filer mails them (supabase/functions/file/dest/formation.ts). url is the form itself where the state
  *  offers one; why is the state's own reason, where it isn't the fee schedule. */
 const FEE_SCHEDULE_SAYS = B("the state's fee schedule says it isn't filed online", "州收费表注明不能在线提交");
 const PAPER: Record<string, { url?: string; why?: Bi }> = {
   "RI-pllc": {},
   "RI-llp": { url: "https://docs.sos.ri.gov/documents/BusinessServices/500-registration-of-partnership.pdf" },
+  "FL-llp": { url: "https://form.sunbiz.org/pdf/inhs67.pdf",
+    why: B("the state's e-filing doesn't offer this kind", "州的电子提交不提供此类实体") },
   "WY-llp": { url: "https://sos.wyo.gov/Forms/Business/RLLP/RLLP-StatementRegistration.pdf",
     why: B("the state's online registration doesn't offer this kind", "州的在线登记不提供此类实体") },
 };

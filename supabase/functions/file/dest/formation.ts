@@ -92,6 +92,27 @@ export const FORMATION_DEST: Record<string, Dest> = {
     signature: "wet", payment: "with_filing", payTo: "Wyoming Secretary of State", onBehalf: "unstated", checked: "2026-12-07",
     source: "https://sos.wyo.gov/Forms/Business/RLLP/RLLP-StatementRegistration.pdf", also: ["https://wyobiz.wyo.gov/Business/RegistrationType.aspx"],
   },
+  // FL: each kind starts on its own page of efile.sunbiz.org, not the LLC's (llc_file.html): "File or Correct Florida
+  // Profit Articles of Incorporation" (https://efile.sunbiz.org/profit_file.html) and "File or Correct a Certificate of
+  // Limited Partnership" (https://efile.sunbiz.org/lp_file.html); "Typing your name in the signature block is
+  // sufficient". Read 2026-12-07.
+  ...Object.fromEntries([["fl-corp-form", "profit_file.html", "fl-profit-corporation"], ["fl-lp-form", "lp_file.html", "fl-limited-partnership"]].map(([id, page, kind]) => [id, {
+    portal: "efile.sunbiz.org", portalUrl: `https://efile.sunbiz.org/${page}`, signature: "typed", payment: "portal", onBehalf: "unstated",
+    checked: "2026-12-07", source: `https://dos.fl.gov/sunbiz/start-business/efile/${kind}/`,
+  } satisfies Dest])),
+  // FL LLP: the e-filing page lists only the LLC, the profit and non-profit corporation, the limited partnership and the
+  // fictitious name (https://dos.fl.gov/sunbiz/start-business/efile/), and the forms page offers the LLP's Statement of
+  // Qualification only as a PDF, where the limited partnership's has "File FL Certificate of Limited Partnership Online"
+  // beside it; "Make all checks payable to the Florida Department of State" (https://dos.fl.gov/sunbiz/forms/partnerships/).
+  // The form (INHS67, 9/15): "Mailing Address: Reinstatement Section Division of Corporations P.O. Box 6327 Tallahassee,
+  // FL 32314", "Signature of a partner or authorized person", "Filing Fee: $25.00", and the partnership's Florida
+  // registration number ("GP") or an attached "completed Partnership Registration Statement and $50 filing fee". Read
+  // 2026-12-07.
+  "fl-llp-form": {
+    mail: { name: "Reinstatement Section, Division of Corporations", line1: "P.O. Box 6327", city: "Tallahassee", state: "FL", zip: "32314" },
+    signature: "wet", payment: "with_filing", payTo: "Florida Department of State", onBehalf: "unstated", checked: "2026-12-07",
+    source: "https://form.sunbiz.org/pdf/inhs67.pdf", also: ["https://dos.fl.gov/sunbiz/forms/partnerships/", "https://dos.fl.gov/sunbiz/start-business/efile/"],
+  },
   // SC: "Online Filings Business Entities File and Search Online" (https://sos.sc.gov/online-filings/business-entities)
   ...formation(["sc-llc-form", "sc-corp-form"], { portal: "businessfilings.sc.gov", portalUrl: "https://businessfilings.sc.gov/businessfiling", signature: "typed", source: "https://sos.sc.gov/online-filings/business-entities" }),
   // TN: "File New Businesses Online Create Account in TNCaB" (https://sos.tn.gov/businesses)
@@ -144,9 +165,6 @@ export const FORMATION_SIBLINGS: Record<string, string> = {
   "co-llp-form": "co-sos",
   "de-bc-form": "de-corp-form",
   "de-lp-form": "de-corp-form",
-  "fl-corp-form": "fl-sunbiz",
-  "fl-lp-form": "fl-sunbiz",
-  "fl-llp-form": "fl-sunbiz",
   "ga-corp-form": "ga-sos",
   "ga-np-form": "ga-sos",
   "ga-pc-form": "ga-sos",

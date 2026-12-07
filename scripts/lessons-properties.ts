@@ -18,6 +18,7 @@ import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
 import ROUTES from "../src/forms/filingRoutes.json";
+import { DEST } from "../supabase/functions/file/destinations";
 import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
@@ -829,6 +830,23 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("proof: the pattern still finds the quotes that say a form isn't filed online", [paper.length], n => n >= 2 || `only ${n} rows matched: the pattern no longer reads Rhode Island's fee schedule`);
   forEvery("proof: a row whose own quote says it isn't filed online says paper, and the filer doesn't send it to a portal", paper,
     f => (!["online", "portal"].includes(f.method) && route[f.id] !== "portal" && !/^Filed online/.test(f.how.en)) || `${f.id}: ${f.method}, route ${route[f.id]}, "${f.how.en}", but its proof says "${f.proof?.quote}"`);
+}
+
+// Florida, 2026-12-07: the corporation, limited partnership and LLP rows took the LLC row's destination, and with it the
+// LLC's start page (efile.sunbiz.org/llc_file.html), so a corporation would have been typed into the LLC form. Sunbiz
+// has a page for each kind (profit_file.html, lp_file.html). A formation row's start page may not be named for another kind.
+{
+  const KIND: Record<string, RegExp> = { llc: /(?:^|[^a-z])llc(?![a-z])/i, corp: /(?:^|[^a-z])(?:corp|profit)|incorporat/i,
+    lp: /(?:^|[^a-z])lp(?![a-z])|limited.?partnership/i, llp: /(?:^|[^a-z])llp(?![a-z])/i, np: /non.?profit/i };
+  const rows = Object.entries(DEST).flatMap(([id, d]) => {
+    const m = /^[a-z]+-(llc|corp|lp|llp|np|pc|pllc|bc)-form$/.exec(id);
+    return m && d.portalUrl ? [{ id, kind: m[1], file: new URL(d.portalUrl).pathname.split("/").pop() ?? "" }] : [];
+  });
+  const named = (file: string) => Object.entries(KIND).filter(([, re]) => re.test(file)).map(([k]) => k);
+  forEvery("start page: the pattern still reads a kind in a start page's file name", [["llc_file.html", "llc"], ["profit_file.html", "corp"], ["lp_file.html", "lp"], ["nonprofit_file.html", "np"], ["help.html", ""]],
+    ([f, k]) => named(f).join() === k || `read ${named(f).join(",") || "nothing"} in ${f}`);
+  forEvery("start page: no formation row opens a page named for another kind of company", rows,
+    r => { const k = named(r.file); return !k.length || k.includes(r.kind) || `${r.id}: opens ${r.file}, the ${k.join(",")} form`; });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
