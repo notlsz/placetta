@@ -4065,6 +4065,28 @@ browser.
   still checks it: the birthday box now takes the birthday alone, and a plain "Datum" box still leaves the model to
   choose among the approved dates, so the bench still counts a box the rules alone can't settle.
 
+## 2026-12-07: a company's number was refused in "Company number / VAT number" and every box that offers either
+
+**What happened.** The rule from earlier the same day that puts an ID only in a box for its own register read a box's
+kinds as one set and dropped "company" whenever it saw "tax", so that a tax registration number would not read as a
+company's. That also emptied every box that offers a choice: "Company registration number or tax ID", "Corporate ID /
+Tax ID", "Company or Tax Registration Number", "Handelsregisternummer oder Steuernummer" and "公司注册号或税号" refused
+the approved company number, which went in before. "Company number / VAT number" refused an ACN too, because the box
+named another scheme ("VAT") though it names a company's number beside it. 公司, 注册 and "registro mercantil" weren't
+company words at all. The hourly bug hunt found it; the held-out sets had no box that offers two registers.
+
+**Why.** The rule was written for one-register labels ("Corporation tax number", "Tax registration number") and tested
+with those, never with a box whose words offer two numbers.
+
+**Rules.**
+- A box's words are read one alternative at a time ("/", "|", "or", "oder", "ou", "o", "eller", "lub", "или", "ili",
+  "sau", "vagy", "veya", "atau", 或, または, 또는 and more; never "of", since "Tax number of the company" is one tax
+  number): within one, a tax word makes it a tax number; across them, the box takes any kind it offers (`idKinds` in
+  `worker/filer/src/derive.ts`).
+- A box that names another scheme still takes an ID where one of its alternatives names no scheme and asks for a number
+  of the ID's kind ("Company number / VAT number" takes an ACN; "ABN / VAT number" doesn't).
+- A rule that narrows where a value may go gets tested with boxes that offer a choice before it ships.
+
 
 
 
