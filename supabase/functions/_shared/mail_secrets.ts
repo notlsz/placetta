@@ -124,7 +124,7 @@ const CODE_BELOW = new RegExp(String.raw`(${CODE_WORD})([^\n]{0,40}\n{1,3}[ \t]*
 // the words, then what the code is for, then the code after a colon: "Enter this code to confirm your email address:
 // 482913". Only the sign-in sense of "code" ("enter this code", "use the code"), never a bare "code": an agency's
 // "NAICS code: 722513", "building code: 1003.2" and "ZIP code: 95112" are not secrets.
-const CODE_FAR = new RegExp(String.raw`((?:${CODE_WORD}|\b(?:enter|use|type|input|provide|submit)\s+(?:this|the|the\s+following|your)\s+code\b)[^\n.!?:：]{0,70}[:：][ \t]*${WRAP})(${CODE})(?![A-Za-z0-9])`, "gi");
+const CODE_FAR = new RegExp(String.raw`((?:${CODE_WORD}|\b(?:enter|use|type|input|provide|submit)\s+(?:this|the|the\s+following|your)\s+code\b(?=[^\n.!?:：]{0,70}\b(?:sign|log|verif|confirm|authenticat|access|identity|account|e-?mail|password|secur)))[^\n.!?:：]{0,70}[:：][ \t]*${WRAP})(${CODE})(?![A-Za-z0-9])`, "gi");
 // the code inside the instruction: "Use 482913 to finish signing in", "Enter 482913 when asked to verify"
 const CODE_VERB = new RegExp(String.raw`(\b(?:use|enter|type|input|submit|provide)\s+(?:the\s+code\s+|code\s+|this\s+code\s+)?${WRAP})(${CODE})(?=${UNWRAP}[.,]?\s+(?:to|on|in|into|when|at|as|for)\b[^\n]{0,60}(?:sign|log|verif|confirm|authenticat|access|complet|finish|continu|secur|identity))`, "gi");
 // "482913 is your verification code", "482913 是您的验证码", "482913 es tu código"
@@ -151,6 +151,9 @@ const URL_RE = /\bh(?:tt|xx)ps?(?::|\[:\])\/\/[^\s<>"'`)\]}]+/gi;
 const refang = (u: string) => u.replace(/^h(?:tt|xx)p(s?)(?::|\[:\])\/\//i, "http$1://");
 // a path that names the act itself: any link that goes past the word (a token in the path, a query) is the secret
 const ACT_PATH = /(^|[\/._-])(magic|magic-?link|one-?time(-?login)?|passwordless|reset|recover|recovery|forgot|verify|verification|verify-?email|confirm|confirmation|activate|activation|invite|accept|unlock)([\/._-]|$)/i;
+// of those, the words that only ever name the act itself; "verify", "confirm", "invite" and "accept" alone also name
+// an agency's lookup, receipt and notice pages
+const ACT_STRONG = /(^|[\/._-])(magic|magic-?link|one-?time(-?login)?|passwordless|reset|recover|recovery|forgot|activate|activation|unlock|(verify|verification|confirm|confirmation)-?(e-?mail|account|sign-?up|sign-?in|log-?in|device|identity|registration))([\/._-]|$)/i;
 // what the words beside a link say it is: said right before it on its line, or in a bracket right after
 const LINK_LEAD = /\b((re)?set|recover|change|create|choose)\s+(your\s+|a\s+new\s+|the\s+)?password|\bforgot\s+(your\s+)?password|\b(finish|complete|continue)\s+(signing|logging)\s+in|\b(sign|log)\s+in\s+(with|using|by)\s+(this|the)\s+link|\bmagic\s+link|\b(verify|confirm|validate|activate)\s+(your\s+)?(account|e-?mail(\s+address)?|identity|sign[- ]?in|log[- ]?in|device)|\bone[- ]time\s+(link|log[- ]?in)|(重置|重設|找回)(密码|密碼)|(登录|登入)(链接|連結)|(验证|驗證|确认|確認|激活|啟用)(您的|你的)?(邮箱|郵箱|账户|帳戶|账号|帳號)/i;
 // what a sign-in, reset or verification link's path says it is
@@ -184,10 +187,21 @@ export function authLink(url: string): "reset" | "signin" | null {
   const weak = params.some(([k, v]) => (WEAK_KEYS.test(k) && v.length >= 6 && (authPath || /\d/.test(v))) || tokenish(v));
   const opaque = (s: string, n: number) => s.length >= n && /^[A-Za-z0-9_.~=-]+$/.test(s) && /\d/.test(s) && /[A-Za-z]/.test(s);
   const parts = path.split("/").filter(Boolean);
-  const segment = parts.some((s) => opaque(s, authPath ? 12 : 24));
+  // a token reads as one: letters and digits mixed again and again ("Zx81kQ9pL2mN"), or a long hex; a record's own name
+  // of words and a year ("hearing-notice-2026", "permit-SR-20391") isn't one, though a sign-in word stands before it
+  const tokenSeg = (s: string) => opaque(s, 8) && (s.match(/[A-Za-z]+|\d+/g) ?? []).length >= 5 || /^[0-9a-f]{16,}$/i.test(s);
+  const segment = parts.some((s) => opaque(s, 24) || (authPath && opaque(s, 12) && tokenSeg(s)));
   // past the word that names the act: "/verify-email/9f8e7d6c5b4a", "/one-time-login/77/1700000000/hash", "/magic?t=..."
   const at = parts.findIndex((s) => ACT_PATH.test("/" + s + "/"));
-  const pastAct = at >= 0 && (parts.slice(at + 1).some((s) => s.length >= 6) || params.some(([, v]) => v.length >= 4));
+  // "verify", "confirm", "invite" and "accept" also name an agency's own pages: a licence lookup ("/verify?licenseNumber=
+  // 12345", "/license-verification/details/ABC1234"), a filing's receipt ("/permits/confirmation/2026-001234", "?id=
+  // 98765"), a hearing notice ("/invite/hearing-notice-2026"). After those words only a token is the secret: a value
+  // under a key that carries one ("?c=998877", "?code=XYZ987"), or a segment of mixed letters and digits like a hash.
+  // The words that only ever name the act ("magic", "reset", "activate", "verify-email") keep any value past them.
+  const strongAct = at >= 0 && ACT_STRONG.test("/" + parts[at] + "/");
+  const pastAct = at >= 0 && (strongAct
+    ? (parts.slice(at + 1).some((s) => s.length >= 6) || params.some(([, v]) => v.length >= 4))
+    : (parts.slice(at + 1).some(tokenSeg) || params.some(([k, v]) => STRONG_KEYS.test(k) || tokenish(v) || (WEAK_KEYS.test(k) && !/^(id|uid|u|e|email)$/i.test(k) && v.length >= 4))));
   const fragment = u.hash.length > 1 && (tokenish(u.hash.slice(1)) || /(access_token|id_token|token)=/i.test(u.hash));
   const authHost = AUTH_HOSTS.test(u.hostname);
   if (strong || fragment) return reset ? "reset" : "signin";
@@ -205,13 +219,11 @@ export function authLink(url: string): "reset" | "signin" | null {
 function asciiDigit(c: string): string {
   const cp = c.codePointAt(0)!;
   if (cp < 128) return c;
-  for (let v = 0; v <= 9; v++) {
-    const zero = cp - v;
-    if (!/\p{Nd}/u.test(String.fromCodePoint(zero - 1)) || v === 9) {
-      return /\p{Nd}/u.test(String.fromCodePoint(zero)) ? String(v) : c;
-    }
-  }
-  return c;
+  // the mathematical digits stand five rows in a row (bold, double-struck, sans-serif, sans-serif bold, monospace), so
+  // the place in the whole run, not the distance to the first non-digit before it, gives the value: "𝟱𝟬" is 50, not 99
+  let start = cp;
+  while (start > 0 && /\p{Nd}/u.test(String.fromCodePoint(start - 1))) start--;
+  return /\p{Nd}/u.test(c) ? String((cp - start) % 10) : c;
 }
 /** The text as its secrets are looked for: characters nobody sees taken out (a zero-width space between two digits
  *  kept "482913" from matching), fullwidth letters and any script's digits as plain ones. A published bug-bounty
@@ -219,13 +231,19 @@ function asciiDigit(c: string): string {
 export function plainForSecrets(text: string): string {
   return String(text ?? "")
     .replace(/&(?:#8203|#x200b|#8204|#x200c|#8205|#x200d|#8288|#x2060|#65279|#xfeff|#173|#xad|zwnj|zwj|shy);/gi, "")
-    .replace(/[​-‍⁠﻿­᠎͏؜⁡-⁤]/g, "")
+    .replace(/([\p{Nd}A-Za-zＡ-Ｚａ-ｚ])[​-‍⁠﻿­᠎͏؜⁡-⁤]+(?=[\p{Nd}A-Za-zＡ-Ｚａ-ｚ])/gu, "$1")
+    .replace(/[​‌‍⁠﻿­᠎͏؜⁡-⁤]+(?=\p{Nd})|(?<=\p{Nd})[​‌‍⁠﻿­᠎͏؜⁡-⁤]+/gu, "")
+    .replace(/[​⁠﻿­᠎͏⁡-⁤]/g, "")
     .replace(/[Ａ-Ｚａ-ｚ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
     .replace(/\p{Nd}/gu, asciiDigit);
 }
 
 /** Codes and sign-in links out of one piece of text; what was hidden is added to `hidden`. */
 export function maskMailSecrets(text: string, hidden: MailSecretKind[] = []): string {
+  // secrets are looked for in the plain form, but a letter with none comes back as it was written: a Persian word's
+  // joiner, an emoji's, an Arabic letter's own digits are the sender's words, not a disguise
+  const before = hidden.length;
+  const original = String(text ?? "");
   let t = plainForSecrets(text);
   t = t.replace(RECOVERY_LIST, (_m, kind: string) => { hidden.push("recovery codes"); return `${kind} codes: ${CODE_MARK}`; });
   t = t.replace(URL_RE, (u, at: number) => {
@@ -270,7 +288,7 @@ export function maskMailSecrets(text: string, hidden: MailSecretKind[] = []): st
     hidden.push("code");
     return `${CODE_MARK}${rest}`;
   });
-  return t;
+  return hidden.length === before ? original : t;
 }
 
 /** An email on its way to a model: a sign-in email is withheld whole, anything else loses its codes and sign-in links.

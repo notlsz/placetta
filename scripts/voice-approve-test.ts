@@ -33,6 +33,15 @@ export function voiceApproveTests(ok: Ok, eq: Eq) {
   ok(/File the Seller's permit/.test(p1.readback.en) && /California Department of Tax and Fee Administration|CDTFA/.test(p1.readback.en) && /\$25/.test(p1.readback.en) && /Fill CDTFA's registration/.test(p1.readback.en), "and reads back what she'll file, its agency, its fee and her first step", p1.readback.en);
   ok(/提交/.test(p1.readback.zh) && /\$25/.test(p1.readback.zh) && !/[A-Za-z]{12,}/.test(p1.readback.zh.replace(/California Department of Tax and Fee Administration|CDTFA/g, "")), "in Chinese too", p1.readback.zh);
   ok(!/[•·—]/.test(p1.readback.en + p1.readback.zh), "with no bullets, dots or em dashes");
+  // a fee read aloud is said in its own currency, never as dollars
+  for (const [cur, sign] of [["HKD", "HK\\$"], ["CNY", "CN¥|¥"], ["GBP", "£"], ["EUR", "€"], ["JPY", "¥"]] as const) {
+    const abroad = seller({ currency: cur, fees: [{ label: same("Fee"), amount: 1200 }] });
+    const rb = readbackOf(ws([abroad]), card(abroad));
+    ok(new RegExp(`(${sign})1,200`).test(rb.en) && !/(^|[^A-Z])\$1,200/.test(rb.en) && new RegExp(`(${sign})1,200`).test(rb.zh), `a ${cur} fee is read back in ${cur}, not dollars`, rb);
+  }
+  const payHk: Approval = { id: "payhk", kind: "pay", app: "seller", title: B("Pay the licence fee", "支付牌照费"), does: [], action: B("Pay", "付款"), fee: 5000 };
+  const rbp = readbackOf(ws([seller({ currency: "HKD" })], null, [payHk]), payHk);
+  ok(/HK\$5,000/.test(rbp.en), "a payment's fee in its application's currency too", rbp.en);
   const free = readbackOf(ws([seller()]), card(seller()));
   ok(!/fee is/i.test(free.en), "no fee line when the agency charges nothing", free.en);
 

@@ -9,7 +9,8 @@
    Pure: the server (agent-run learnFromRun) sends what this returns through lesson_add; scripts/registry-proposals.ts
    reads them back with parseProposal. */
 import type { Skill, Workspace } from "../model";
-import { placeKey, scrubLesson, type NewLesson } from "../learning";
+import { placeKey, scrubLesson, slug, type NewLesson } from "../learning";
+import { stateCode } from "../counties";
 import { agencyUrlOk } from "../security/registry";
 import { detectInjection } from "../security/detect";
 import { daysFromNow } from "../time";
@@ -17,19 +18,27 @@ import { daysFromNow } from "../time";
 export const PROPOSAL_EN = "Registry proposal: ";
 export const PROPOSAL_ZH = "登记建议：";
 const MAX = 420;
-const US_STATE = /^(A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|PR|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])$/;
+const US = /^(us|usa|u\.s\.a?\.?|united states( of america)?|america|美国)$/i;
 
 /** The network key for a researched place, the way the next business's own keys are made (src/learning.ts lessonKeys):
  *  "Irvine, CA" is place:irvine-ca (a US workspace keeps its state), "Almaty, Kazakhstan" is place:almaty (a workspace
- *  abroad keeps no region). Null when there's no city to key it by. */
-export function proposalKey(place: string): string | null {
+ *  abroad keeps no region). The state is read however it's written: "Irvine, California", "Irvine, CA 92618" and
+ *  "Irvine, CA, USA" are Irvine's too. A place that names a country other than the US keeps no state, whatever its
+ *  region's letters look like ("Perth, WA, Australia", "Cagliari, CA, Italia"), and neither does the business's own
+ *  city abroad. Null when there's no city to key it by. */
+export function proposalKey(place: string, w?: Pick<Workspace, "meta">): string | null {
   const parts = String(place ?? "").split(/[,，]/).map(s => s.trim()).filter(Boolean);
   const city = parts[0];
   if (!city || city.length < 2 || city.length > 60) return null;
-  const st = parts[1]?.toUpperCase();
-  const key = st && US_STATE.test(st) ? placeKey(city, st) : placeKey(city);
+  const rest = parts.slice(1).map(p => p.replace(/\s+\d{5}(-\d{4})?$/, "").trim());
+  const last = rest[rest.length - 1];
+  const abroad = (!!last && !US.test(last) && !regionCode(last))
+    || (!!w?.meta?.city && w.meta.region === "" && slug(w.meta.city) === slug(city));
+  const st = abroad ? "" : rest.map(regionCode).find(Boolean) ?? "";
+  const key = st ? placeKey(city, st) : placeKey(city);
   return key.length > 7 ? key : null;
 }
+const regionCode = (p: string) => /^PR$/i.test(p) || /^puerto rico$/i.test(p) ? "PR" : stateCode(p);
 
 const quoteOk = (q: string) => q.length >= 12 && q.length <= 400 && !/["“”]/.test(q) && detectInjection(q).verdict === "clean";
 
@@ -50,7 +59,7 @@ function textFor(name: string, agency: string, quote: string, zh: boolean): stri
  *  workspace: no names, addresses, numbers). At most three per skill. */
 export function proposalsFrom(skill: Pick<Skill, "kind" | "place" | "sources" | "name" | "body">, today: string, w?: Workspace): NewLesson[] {
   if (skill.kind !== "license" || !skill.place || !skill.sources?.length) return [];
-  const key = proposalKey(skill.place);
+  const key = proposalKey(skill.place, w);
   if (!key) return [];
   const name = String(skill.name?.en ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
   const agency = (/\n\nAgency: ([^\n]{2,160})/.exec(skill.body ?? "")?.[1] ?? "").trim();

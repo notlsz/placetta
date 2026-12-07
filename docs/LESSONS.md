@@ -5142,3 +5142,194 @@ in their own row, and 18 still have neither.
 - `test:lessons` checks each proof page names the row's kind (an LLP's page never proves an LP), is https and dated,
   and is the row's own source. It fails if a row the forms library files on paper is routed to a portal, and if the
   count of borrowed rows with no proof rises above 18.
+## 2026-12-07: 繁 left the world map, a slider's value and the storefront sign in Simplified (bug hunt)
+
+**What happened.** The bug hunt took the Cantonese dictation fix (f3555892d: SenseVoice's Simplified landed as it was
+for a reader of Traditional) and asked where else Chinese reaches a 繁 reader without passing the converter. Three
+places did. site/hant.js skipped every `<svg>` whole, so the world map's country names (its `<title>`s) and any chart's
+`<text>` stayed 美国 and 开业执照. It read six attributes, so a slider's current value (`aria-valuetext`, the replay's
+moment), a widget's kind (`aria-roledescription`) and an option's `label` were said in Simplified. And the storefront
+sign (TrustShare's print) and the value report (print and download) open in a window or a file where /hant.js never
+runs, so a Hong Kong shop printed its window sign in Simplified.
+
+**Why.** The converter was written as a list of where to go (text nodes outside a skip list, six attributes) rather than
+of what to leave alone (what people type, code), and `svg` sat in the skip list beside the code tags. A page the app
+writes with `document.write` or as a file is outside the page the converter watches.
+
+**Rules.**
+- A converter that changes what's on screen skips only what must not change (what people type, code), and reads every
+  attribute a person sees or a screen reader says.
+- A page the app writes for someone to print or keep goes through the same script choice as the screen
+  (`forHantReader` in src/hantText.ts), with the business's own names as they typed them.
+
+## 2026-12-07: the kind rule refused a phone in "Nomor telepon" and a company's number in "מספר חברה"
+
+**What happened.** 5e693de94 made a box that names the kinds of value it asks for take only a value of one of them. Its
+phone list lacked the words for a phone in Indonesian, Arabic, Persian, Hebrew and compounds ("telepon", "HP",
+"هاتف", "جوال", "تلفن", "טלפון", "Mobilnummer", "мобильного", "WhatsApp", "Numer kontaktowy"), so the box's word for
+"number" read it as an ID box and the business's phone was refused in 13 boxes that took it the day before. Its email
+list lacked "e-mel" and "PEC", so "Alamat e-mel" and "Indirizzo PEC" read as address boxes. Hebrew's "מספר" is both
+"number of" and "X number", so "מספר חברה" read as a count box and refused the company's number. Found by the hourly
+bug hunt before a client met it.
+
+**Why.** A rule that refuses on what a box's words name is only as wide as its word lists: a language the list lacks
+doesn't leave the box unread, it leaves it read as whatever other word it holds (here, "number").
+
+**Rules.**
+- A kind's word list covers every language the other kinds' lists cover; a box whose only recognised word is "number"
+  was checked against the phone, email and count words of 20 languages before and after the change.
+- A word that means both "number of" and "X number" marks a count only beside what it counts.
+
+## 2026-12-07: the mail filter hid an agency's confirmation page and rewrote letters with no secret in them
+
+**What happened.** 6e02a1046 taught the mail filter codes and sign-in links "however they are written". Three things
+came with it. Every value past "verify", "confirm", "invite" or "accept" read as a sign-in secret, so a permit's
+confirmation page (`/permits/confirmation/2026-001234`), a licence lookup (`/verify?licenseNumber=12345`), a
+certificate check and a hearing notice reached Odelia as "[sign-in link hidden]". Every letter came back in its plain
+form even when nothing was hidden: a Persian word lost its joiner (می‌خواهیم to میخواهیم), an emoji family came apart,
+an Arabic letter's own digits turned Latin, and "𝟱𝟬% off" read as "99% off" (the mathematical digits stand five rows
+of ten in a row, and the digit's value was taken from the nearest non-digit before it). And "Enter this code on line 4
+of the form: 722513" hid the classification code. The same commit's Chinese tool-voice rule judged an agency's own
+"下一步：请发送至 permits@sz.gov.cn" as a send outside, in the ROT13 view, where Chinese stays as it is and the address
+doesn't; and it caught that next step only in Simplified characters.
+
+**Why.** A word that names a sign-in act also names ordinary pages, and a rule written from the attack's examples
+took the word alone as the proof. A form made to look for secrets was handed back as the letter. A check on where a
+match points ran on a copy of the text in which the address had been scrambled.
+
+**Rules.**
+- After "verify", "confirm", "invite" or "accept", only a token is the secret: a value under a key that carries one,
+  or a segment of letters and digits mixed again and again, or a long hex. The words that only ever name the act
+  ("magic", "reset", "activate", "verify-email") keep any value past them.
+- A letter with no secret comes back exactly as it was written; the plain form is only where secrets are looked for.
+  An invisible character goes only where it splits a code or a Latin word, never a Persian or Hindi joiner or an emoji's.
+- A digit's value is its place in its whole run of digits, modulo ten.
+- "Enter this code ...:" is a sign-in code only when the sentence says what it signs in to.
+- Where a rule checks an address in a view with a disguise undone, the address is judged as written too.
+- A list of Chinese words has its Traditional forms beside the Simplified ones (2026-12-03's 火鍋店, again).
+## 2026-12-07: a staff count was refused in boxes for a team's or a crew's members, and in boxes that state a rate per area
+
+**What happened.** Found by the bug hunt, not in production. 8fcd44358 (a count goes only in a box for a count of the
+same thing) made "members" mark a company's officers, so the approved number of employees was refused in "Number of
+team members", "Crew members", "Team members (total)" and "Number of cast and crew members". It also refused any count
+in a box that names square feet or metres, so the occupant load was refused in "Occupant load (calculated at 15 sq ft
+per person)" and "Maximum occupancy (1 person per 15 sq. ft.)", and the seating capacity in "Number of seats (1 per 15
+sq ft of dining area)" and "Plazas sentadas (1 por cada 1,5 m²)". Each took its count the day before.
+
+**Why.** A word was given one meaning wherever it stood ("members" is a board's, "sq ft" is the box's measure), where
+the words beside it change what it is: a team's members are its staff, and a unit inside a stated rate is a guide to how
+the count is worked out, not what the box measures.
+
+**Rules.**
+- A word that marks what a count is of is read with the word it qualifies: "team", "crew", "staff" or "cast" members
+  are staff (`TEAM_MEMBERS` in `worker/filer/src/derive.ts`), a board's or a household's are not.
+- A unit in brackets beside "per" and a figure is a rate (`PER_RATE`), and is left out before a box is read as an area's;
+  "Seats per 1,000 sq ft" and "(maximum, per m2 of dining area)" still are no count's.
+- A rule that refuses on a word is tested on boxes where that word stands beside another that changes it.
+## 2026-12-07: a fee in pounds, euros or Hong Kong dollars was held to a dollar cap as if it were dollars
+
+**What happened.** The bug hunt took the currency-marks fix (an amount written with its digits and no currency) and
+looked for the same mistake wherever an agency's fee meets a number in dollars. Autopilot held a £450, €480, CHF 400 or
+KWD 150 fee to a $500 per-filing cap as if it were $450, so it would have filed and paid more than the owner allowed. A
+business rule "when a fee over $500 is requested, a second owner approves it too" let the same fees through with one
+owner, and its message said "$450". The voice approval pushed today read every fee aloud in dollars: a HK$1,200 filing
+was read back as "$1,200".
+
+**Why.** An application carries its fees' currency (`currency`, USD when absent), but the cap, the rule's amount and
+the readback each took the fee's number alone, and each had its own `$` formatter.
+
+**Rules.**
+- A fee is compared with an amount only in the same currency. Autopilot's caps and a business rule's amount are US
+  dollars: a fee in another currency is never held to them as dollars. Autopilot keeps it for the owner, saying why,
+  and makes no dollar card for it. A rule's "fee over" counts it as over.
+- A fee is shown, written and read aloud in its own currency (`money(n, currency)` in `src/time.ts`), never with a
+  bare `$` unless it is in dollars.
+- Not done here: the database's `autopilot_file` and `needs_two_owners` compare the fee with the caps the same way. The
+  app's check now stops a fee in another currency before it reaches them; the server's own check still needs the
+  currency (a migration, for a session that can change the database).
+## 2026-12-07: a box for a whole name that names its two parts took the surname alone, or the parts in the wrong order
+
+**What happened.** The bug hunt took the declarant fix ("JE SOUSSIGNE (NOM ET PRENOM)" took the given names first) and
+looked for the same mistake wherever one box asks for a whole name by naming its parts. Odelia's list of such boxes
+knew a few languages' wordings and not the rest: "Prezime i ime", "Příjmení a jméno", "Priezvisko a meno", "Priimek in
+ime", "Soyadı ve adı", "Familienname und Vorname", "Nom de famille et prénom", "Sobrenome e nome", "Achternaam en
+voornaam", "Efternamn och förnamn", "Etternavn og fornavn", "Sukunimi ja etunimet", "Perekonnanimi ja eesnimi",
+"Apellido y nombre", "Vezetéknév és utónév", "ПІБ" and their comma forms ("Nazwisko, imię", "Familienname, Vorname",
+"Pavardė, vardas", "Uzvārds, vārds") read as a box for the surname, so the surname alone went in a box for the whole
+name; "Nome e sobrenome", "Vorname und Familienname", "Förnamn och efternamn", "Adı ve soyadı" and "Имя и фамилия" did
+too. Romanian "Nume și prenume", Hungarian "Vezeték- és utónév" and Ukrainian "Прізвище, ім'я" took the given names
+first though they ask for the surname first. "Фамилия, имя, отчество" read as a patronymic box and took nothing, and
+Vietnamese "Họ tên người đại diện" took the company's name.
+
+**Why.** Each wording was added as a phrase when a form showed it, so the list held the phrases seen, not the rule: a
+family-name word, a given-name word and the word that joins them, in either order.
+
+**Rules.**
+- One box for a whole name is read from its parts' words in every language the parts are known in: the family name
+  first asks for the surname first, with a comma between them "Surname, Given names", and the given name first asks for
+  it first. A box that names both parts never takes one of them alone.
+- A patronymic spelled out in a whole-name box ("Фамилия, имя, отчество") is the ФИО's order, not a patronymic box.
+- A one-word part in a language where it also names other things (Vietnamese "Tên", Romanian "Nume") is not added as
+  a part on its own: "Tên doanh nghiệp" and "Numele firmei" are a company's name.
+## 2026-12-07: "Téléphone du siège social" took the seat's address, "Nombre de la empresa" a staff count, "注册地址" anything
+
+**What happened.** The kind rule (a box takes only an approved value of the kind its own words ask for) read three box
+shapes wrong. A seat or residence word beside a phone, a count, an ID or an amount ("Téléphone du siège social",
+"Teléfono de la sede social", "Telefono sede legale", "Numéro RCCM du siège social", "Nombre d'employés au siège
+social") was read as asking for the seat's address too, so the company's whole address got into a phone or ID box.
+"Number of" was read as a count wherever it stood, so a staff count got into "Registration number of the company",
+"Telephone number of applicant", "Licence number of the premises", and French "nombre de" made Spanish "Nombre de la
+empresa" (the company's name) a count box. And address words in scripts written without spaces or with a joined
+article ("注册地址", "العنوان", "הכתובת") sat inside a boundary of letters that never matches, as did "Registered office"
+with no address word at all: such a box named no kind, so every approved value got in, a phone and a staff count
+included. Korean "전자우편주소" (email address) needed its own email word once 주소 was read. Found by the hourly bug hunt
+while checking 3fed33660's "siège social" boxes, before a client met it.
+
+**Why.** A word that says whose a thing is reads like a word that asks for that thing; a word shared by two languages
+means what the other language's words around it say; and a boundary of letters is dead in a script with no spaces.
+
+**Rules.**
+- Beside another kind, a place word says whose (a seat's phone); it asks for an address only where the box joins the two
+  ("Domicilio y teléfono", "Adresse / Téléphone").
+- "X number of the Y" is Y's number. A word two languages share ("nombre de") counts only beside what it counts.
+- Words in Chinese, Japanese, Korean, and Arabic or Hebrew with their joined articles are matched without a letter
+  boundary, or with one that allows the article.
+## 2026-12-07: "Do I need a sales tax registration in Canada?" was sent to California's tax agency
+
+**What happened.** The bug hunt asked the grounded answer (src/answer.ts, the chat's "is this required here" lane)
+about places abroad that the library holds no form for. Canada's sales tax was sent to the California Department of
+Tax and Fee Administration, Germany's to Delaware's Division of Revenue, Israel's seller's permit to Illinois's
+Department of Revenue, Ontario's and Montréal's liquor licence to "California's alcohol beverage control agency", and
+India, Pakistan, Moldova and Paris to SBA's list of US states. Where it did answer, a fee in another currency was said
+as dollars: Companies House's £100 as "$100", Empresa na Hora's 360 euros as "$360", AGCO's 1,055 Canadian dollars as
+"$1,055". The plan's "also" rows had the same "$" for a filing abroad.
+
+**Why.** Two mistakes the library had already fixed elsewhere (usFormAbroad, 2026-12-01; the 13:40 hunt's fees in
+their own currency). "Who to ask" took the place's two-letter code as a US state's whatever country it was in, so
+Canada's CA, Germany's DE and Israel's IL found a state; its fallback, SBA's directory, assumed every place is in the
+US. And the answer's own money() wrote "$" before every fee, though each form carries its currency.
+
+**Rules.**
+- A two-letter code means a US state only once the place is known to be in the US (placeInfo's country). Abroad, the
+  answer names the place's own authority (its tax, alcohol or licensing authority, or the city whose form the library
+  holds) with no link it hasn't read, never a US agency or SBA.
+- A fee is written with the currency of the form it came from (src/time.ts money), in every sentence that states it.
+## 2026-12-07: research saved for "Irvine, California" never reached the next Irvine business, and Almaty's steps were handed back for Astana (bug hunt)
+
+**What happened.** 3be5e7d9e sends each sentence Odelia reads on an agency's page to the network as a registry proposal,
+keyed the way the next business in that city keys its own lessons. The key kept a US state only when the place's second
+part was a bare two-letter code, and took any two letters as a US state. So "Irvine, California", "Irvine, CA 92618",
+"Irvine, Orange County, CA" and "尔湾，加州" were keyed place:irvine, which no Irvine business reads (theirs is
+place:irvine-ca), while "Perth, WA, Australia" and "Cagliari, CA, Italia" were keyed as Washington and California. The
+same loose reading of a place sat in `savedLicenses`, the saved research `license_rules` hands back with "follow its
+steps instead of researching again": any part of the saved place found in the question was enough, so Almaty's research
+came back for "Astana, Kazakhstan", Portland, Oregon's for "Portland, Maine" and Vancouver, Canada's for "Vancouver,
+WA"; and a Chinese place was looked for between spaces, so 厦门's research never came back for "在厦门开奶茶店".
+
+**The mistake.** A place was matched by how one part of it happened to be written, not by what it names: which city,
+in which state or country.
+
+**The rule.** Read a place's state however it's written (`stateCode`, `statesNamedIn` in src/counties.ts): a name, a
+code with or without its ZIP, in Chinese. A place that ends in a country other than the US has no US state. Research for
+a city answers only a question that names that city, and not one that names another state. Chinese is matched without
+spaces.

@@ -122,3 +122,12 @@ Deno.test("a code in a body that says so in another language is hidden, and a gr
   assert(!withheld("Votre licence", "Bonjour,\nVotre numéro de licence est 4821937."), "a licence number in French stays");
   assertEquals(filterMailSecrets("Votre licence", "Votre numéro de licence est 4821937.").text, "Votre numéro de licence est 4821937.");
 });
+
+Deno.test("an agency's lookup, receipt and notice pages stay links, and a letter with no secret comes back as written", () => {
+  for (const l of ["https://search.dca.ca.gov/verify?licenseNumber=12345", "https://portal.sf.gov/permits/confirmation/2026-001234", "https://abc.ca.gov/licensing/invite/hearing-notice-2026"]) {
+    assertEquals(authLink(l), null, l);
+  }
+  assertEquals(authLink("https://example.gov/invite/accept?c=998877"), "signin");
+  assertEquals(authLink("https://example.gov/verify-email/9f8e7d6c5b4a"), "signin");
+  for (const b of ["می‌خواهیم مجوز شما را تمدید کنیم", "Family 👨‍👩‍👧 day", "𝟱𝟬% off the renewal fee", "رقم الترخيص ٤٥٦٧٨٩"]) assertEquals(maskMailSecrets(b), b);
+});

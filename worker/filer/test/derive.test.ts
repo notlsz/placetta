@@ -2193,3 +2193,102 @@ test("a company's seat, whose email and ID a box asks for, a filing's date, an a
   const vi = pg("Name:", ["Tax Identification Number:", { hint: "9-digit EIN or 9-digit SSN" }], "Type of Business:");
   assert.equal(ok("A09264117", vi[1], vi, "https://bir.vi.gov/form.pdf"), false);
 });
+
+test("a box that says phone, email or a company's number in words the kind rule lacked still takes it (bug hunt, 2026-12-07)", () => {
+  // the number word beside a phone word the kind lists lacked read the box as an ID box and refused the phone
+  for (const l of ["Nomor telepon", "Nomor HP", "No. Telp", "Mobilnummer", "Номер мобильного", "رقم الهاتف", "رقم الجوال", "شماره تلفن", "מספר טלפון", "WhatsApp number", "Numer kontaktowy"]) {
+    assert.ok(okK("+81 3 5201 7788", box(l)), l);
+    if (l !== "Mobilnummer") assert.equal(okK("A26104839", box(l)), false, `${l}: a passport's number`);
+  }
+  // an email in "Alamat e-mel" and "Indirizzo PEC", where "alamat" and "indirizzo" are the email's address
+  for (const l of ["Alamat e-mel", "Indirizzo PEC", "Alamat email"]) {
+    assert.ok(okK("info@koyosenzai.example", box(l)), l);
+    assert.equal(okK("2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan", box(l)), false, `${l}: an address`);
+  }
+  // Hebrew's "מספר" is "number of" only beside what it counts: a company's number in "מספר חברה", a count in "מספר עובדים"
+  assert.ok(okK("0104-01-098877", box("מספר חברה")));
+  assert.ok(okK("31-4159265", box("מספר עוסק")));
+  assert.ok(okK("18", box("מספר עובדים")));
+  assert.equal(okK("0104-01-098877", box("מספר עובדים")), false);
+  assert.equal(okK("18", box("מספר טלפון")), false);
+});
+
+test("a team's or a crew's members are staff, and a rate per area in brackets makes no box an area's (bug hunt, 2026-12-07)", () => {
+  // 8fcd44358 read every "members" as a company's officers, so a staff count was refused in boxes that count a team or
+  // a crew; a board's and a household's members still take no staff count
+  const E: Payload = { fields: [{ label: { en: "Number of employees", zh: "" }, value: "18" }] };
+  const okE = (l: string) => !!fieldFor("18", E, box(l), [box(l)], "https://www.example.gov/form");
+  for (const l of ["Number of team members", "Number of crew members", "Crew members", "Team members (total)", "Number of cast and crew members", "Número de miembros del equipo"]) assert.ok(okE(l), l);
+  for (const l of ["Number of board members", "Number of household members", "How many directors will there be at incorporation?"]) assert.equal(okE(l), false, l);
+  // and it read a box's square feet as the box's own measure, where the box only states the rate it is worked out at
+  const O: Payload = { fields: [["Occupant load", "49"], ["Seating capacity", "30"]].map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+  const okO = (v: string, l: string) => !!fieldFor(v, O, box(l), [box(l)], "https://www.example.gov/form");
+  assert.ok(okO("49", "Occupant load (calculated at 15 sq ft per person)"));
+  assert.ok(okO("49", "Maximum occupancy (1 person per 15 sq. ft.)"));
+  assert.ok(okO("30", "Number of seats (1 per 15 sq ft of dining area)"));
+  assert.ok(okO("30", "Plazas sentadas (1 por cada 1,5 m²)"));
+  for (const l of ["What is the size in square feet of the seating area?", "Seating area (sq ft)", "Seats per 1,000 sq ft", "Seats (maximum, per m2 of dining area)"]) assert.equal(okO("30", l), false, l);
+  assert.equal(okO("49", "Floor area (sq ft)"), false);
+});
+
+test("one box for a whole name that asks for its two parts by name, in the order it asks, and never half of it (bug hunt, 2026-12-07)", () => {
+  const P: Payload = { fields: ([["Business name", "Acme Ltd"], ["Director's given names", "Arjun Vikram"], ["Director's family name", "Iyer"]] as [string, string][])
+    .map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+  const ok = (v: string, l: string) => { const c = box(l); return !!fieldFor(v, P, c, [c], "https://example.gov/form.pdf"); };
+  const takes = (l: string, want: string) => {
+    for (const v of ["Iyer", "Arjun Vikram", "Iyer, Arjun Vikram", "Iyer Arjun Vikram", "Arjun Vikram Iyer"]) assert.equal(ok(v, l), v === want, `${l}: ${v}`);
+  };
+  // the family name first, joined by the language's "and": the surname first, and the surname alone nowhere
+  for (const l of ["Numele și prenumele", "Nume și prenume", "Vezetéknév és utónév", "Vezeték- és utónév", "Прізвище та ім'я", "ПІБ",
+    "Прізвище, ім'я, по батькові", "Фамилия, имя, отчество", "Prezime i ime", "Příjmení a jméno", "Priezvisko a meno", "Priimek in ime",
+    "Soyadı ve adı", "Familienname und Vorname", "Nom de famille et prénom", "Sobrenome e nome", "Achternaam en voornaam",
+    "Efternamn och förnamn", "Etternavn og fornavn", "Sukunimi ja etunimet", "Perekonnanimi ja eesnimi", "Apellido y nombre",
+    "Họ và tên", "Họ tên"]) takes(l, "Iyer Arjun Vikram");
+  // with a comma between them: "Surname, Given names", as "Nom, prénom" asks
+  for (const l of ["Прізвище, ім'я", "Soyadı, Adı", "Familienname, Vorname", "Name, Vorname", "Pavardė, vardas", "Uzvārds, vārds",
+    "Прозвішча, імя", "Nume, prenume", "Cognome, nome", "Nazwisko, imię"]) takes(l, "Iyer, Arjun Vikram");
+  // the given name first: given names first, and the surname alone nowhere
+  for (const l of ["Nome e sobrenome", "Nombre y apellido", "Vorname und Familienname", "Voornaam en achternaam", "Förnamn och efternamn",
+    "Etunimi ja sukunimi", "Vardas ir pavardė", "Vārds, uzvārds", "Adı ve soyadı", "Имя и фамилия", "Όνομα και επώνυμο", "Tên và họ"]) takes(l, "Arjun Vikram Iyer");
+  // a representative's whole name is no company's name
+  takes("Họ tên người đại diện", "Iyer Arjun Vikram");
+  assert.equal(ok("Acme Ltd", "Họ và tên người đại diện theo pháp luật"), false);
+  // the parts alone stay parts, and a company's name box takes no person's
+  for (const [l, v] of [["Nazwisko", "Iyer"], ["Imię", "Arjun Vikram"], ["Etunimet", "Arjun Vikram"], ["Vardas", "Arjun Vikram"], ["Pavardė", "Iyer"], ["Prénom", "Arjun Vikram"], ["Soyadı", "Iyer"]] as [string, string][]) takes(l, v);
+  for (const l of ["Tên doanh nghiệp", "Tên công ty"]) assert.ok(ok("Acme Ltd", l), l);
+});
+
+test("a seat beside a phone, a count or an ID says whose it is; 'X number of the Y' and 'Nombre de la empresa' count nothing; glued address words are read (bug hunt, 2026-12-07)", () => {
+  const PH: Payload = { fields: ([["Business name", "Sabor do Cerrado Alimentos Ltda."], ["Country of incorporation", "Brazil"], ["Company number", "48.217.603/0001-36"],
+    ["Registered office address", "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brazil"], ["Business phone", "+55 62 3224 7781"],
+    ["Business email", "contato@sabordocerrado.example"], ["Number of employees", "27"]] as [string, string][]).map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+  const seat = "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brazil", phone = "+55 62 3224 7781", co = "Sabor do Cerrado Alimentos Ltda.";
+  const ok = (v: string, l: string) => { const c = box(l); return !!fieldFor(v, PH, c, [c], "https://cnss.cd/form.pdf"); };
+  // a seat's phone, ID or staff count takes that, never the seat's address
+  for (const l of ["Téléphone du siège social", "Teléfono de la sede social", "Telefono sede legale", "Telefone da sede", "Teléfono del domicilio social"]) {
+    assert.ok(ok(phone, l), l);
+    assert.equal(ok(seat, l), false, `${l}: the address`);
+  }
+  assert.ok(ok("48.217.603/0001-36", "Numéro RCCM du siège social"));
+  assert.equal(ok(seat, "Numéro RCCM du siège social"), false);
+  for (const l of ["Nombre d'employés au siège social", "Número de empleados en el domicilio social"]) {
+    assert.ok(ok("27", l), l);
+    assert.equal(ok(seat, l), false, `${l}: the address`);
+  }
+  // a box that joins an address to a phone takes either
+  for (const l of ["Domicilio y teléfono", "Adresse / Téléphone"]) assert.ok(ok(seat, l) && ok(phone, l), l);
+  // "X number of the Y" is Y's number: no staff count in it
+  for (const l of ["Registration number of the company", "Telephone number of applicant", "Licence number of the premises", "Number of the company", "Phone number of the registered office"]) assert.equal(ok("27", l), false, l);
+  assert.ok(ok("48.217.603/0001-36", "Registration number of the company"));
+  assert.ok(ok(phone, "Telephone number of applicant"));
+  // Spanish "Nombre de la empresa" asks for a name, French "Nombre de sièges" still counts
+  for (const l of ["Nombre de la empresa", "Nombre de la sociedad", "Nombre de establecimiento", "Nombre de fantasía"]) { assert.equal(ok("27", l), false, l); assert.ok(ok(co, l), l); }
+  assert.ok(ok("27", "Nombre d'employés"));
+  // an address box written without spaces, or with a joined article, and a company's office alone, take only the address
+  for (const l of ["注册地址", "العنوان", "Registered office", "Head office", "المقر الرئيسي"]) {
+    assert.ok(ok(seat, l), l);
+    for (const v of [phone, co, "27", "contato@sabordocerrado.example"]) assert.equal(ok(v, l), false, `${l}: ${v}`);
+  }
+  // a glued email word asks for an email, never the address ("전자우편주소", "电子邮件地址")
+  for (const l of ["전자우편주소", "电子邮件地址"]) { assert.ok(ok("contato@sabordocerrado.example", l), l); assert.equal(ok(seat, l), false, l); }
+});
