@@ -371,7 +371,7 @@ infoPage({
 <p>${en("foot.disc")}</p>
 <p>${en("foot.disc2")}</p>
 <h2>Company</h2>
-<p>Placetta Inc., 9 W 57th St, Fl 48, New York, NY 10019, United States. Email <a href="mailto:support@placetta.com">support@placetta.com</a>.</p>
+<p>Placetta Inc., 1881 Page Mill Rd, Palo Alto, CA 94304, United States. New York office: 9 W 57th St, Fl 48, New York, NY 10019. Email <a href="mailto:support@placetta.com">support@placetta.com</a>.</p>
 <p><a href="/trust">Trust and security</a>, <a href="/ai.html">how Placetta's AI works</a>, <a href="/help/">Help Center</a>, <a href="/privacy.html">Privacy Policy</a> and <a href="/terms.html">Terms of Service</a>.</p>`,
   zh: `${COMPANY.zh}
 <h2>合作伙伴与媒体</h2>
@@ -390,7 +390,7 @@ infoPage({
 <p>${T.zh["foot.disc"]}</p>
 <p>${T.zh["foot.disc2"]}</p>
 <h2>公司信息</h2>
-<p>Placetta Inc.，地址：9 W 57th St, Fl 48, New York, NY 10019, United States。邮箱 <a href="mailto:support@placetta.com">support@placetta.com</a>。</p>
+<p>Placetta Inc.，地址：1881 Page Mill Rd, Palo Alto, CA 94304, United States；纽约办公室：9 W 57th St, Fl 48, New York, NY 10019。邮箱 <a href="mailto:support@placetta.com">support@placetta.com</a>。</p>
 <p><a href="/trust">信任与安全</a>、<a href="/ai.html">快哉的 AI 如何工作</a>、<a href="/help/">帮助中心</a>、<a href="/privacy.html">隐私政策</a>和<a href="/terms.html">服务条款</a>。</p>`,
 });
 const fmt = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
