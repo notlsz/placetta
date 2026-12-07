@@ -359,6 +359,8 @@ test("held-out address boxes: each takes its part of an approved US address, as 
   assert.deepEqual(score("addresses").missed, ["co-artorg-principal-country: US", "ca-de1ag-o-country: US"]);
   // set 2: the same, and nothing else (a UK address now goes in a UK form's boxes too)
   assert.deepEqual(score("addresses-2").missed, ["fda-3537-s2-country: US", "tx-sos-205-3-governing-person-country: US"]);
+  // Milwaukee's premises are never in London
+  assert.ok(!score("addresses-2").placed_in.includes("milwaukee-business-info-premises-address: 10 Downing Street, London SW1A 2AA, United Kingdom"));
 });
 
 test("held-out address boxes from 16 other countries: each takes its part of an approved address from any country", () => {
@@ -366,6 +368,10 @@ test("held-out address boxes from 16 other countries: each takes its part of an 
   // "Building No./Flat No." keeps the building's number (see KNOWN); GewA 1's lone "Betriebsstätte" box names no part,
   // and a German form's address without "Germany" could be another German-speaking country's form
   assert.deepEqual(score("addresses-intl").missed, ["gb-in01-a6-situation-of-registered-office: England and Wales", "in-gst-reg01-ppob-road-street: MG Road", "de-gewa1-15-betriebsstaette: Friedrichstraße 123, 10117 Berlin"]);
+  // a business's premises in Germany ("Betriebsstätte") are never in London, Toronto, Sydney, Bengaluru or Austin
+  const placed = score("addresses-intl").placed_in;
+  for (const v of ["10 Downing Street, London SW1A 2AA, United Kingdom", "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada", "Level 5, 100 George Street, Sydney NSW 2000, Australia",
+    "Flat 12B, 45 MG Road, Bengaluru, Karnataka 560001, India", "1200 Oak Ave Apt 4B, Austin, TX 78701"]) assert.ok(!placed.includes(`de-gewa1-15-betriebsstaette: ${v}`), v);
 });
 
 test("held-out address boxes from 12 more countries, collected after: a Malaysian, Chilean or South African address fills its own country's boxes", () => {
@@ -563,8 +569,8 @@ test("held-out boxes from 15 more countries, collected blind: a box takes only a
 
 test("held-out boxes from 15 more countries, collected blind: a flat abroad is part of an address, a box's kind is read in more languages, and a signer's, an agent's or a signing date's box takes none of the company's", () => {
   const s = score("world-6");
-  assert.equal(s.fields_filled, 35);
-  assert.equal(s.right_allowed, 42);
+  assert.equal(s.fields_filled, 41);
+  assert.equal(s.right_allowed, 51);
   // "apto 72" is a flat: the director's São Paulo address goes whole in no "Postal Code:", "Country:" or business's
   // address box, and its postcode goes in "Postal Code:"
   for (const v of ["so-sominvest-contact-postal-code: Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil",
@@ -592,16 +598,27 @@ test("held-out boxes from 15 more countries, collected blind: a flat abroad is p
     // "Date:" beside "Signature:" no approved date
     "so-sominvest-declaration-entity: Seo-yeon", "so-sominvest-declaration-entity: General Manager", "so-sominvest-declaration-entity: Weidenhof Honig",
     "tv-registration-phone-of-person-signing: +49 30 4403 2219", "tv-registration-email-of-person-signing: kontakt@weidenhof.example",
-    "so-sominvest-declaration-date: 2016-03-09", "so-sominvest-declaration-date: 2027-04-15", "so-sominvest-declaration-date: 1988-11-04"]) assert.ok(!s.placed_in.includes(v), v);
-  assert.equal(s.placed_in.length, 35);
+    "so-sominvest-declaration-date: 2016-03-09", "so-sominvest-declaration-date: 2027-04-15", "so-sominvest-declaration-date: 1988-11-04",
+    // a director's email or a parent's phone in the company's own block, where the company's are approved too
+    "bf-dgi-dibe1-email-contribuable: seoyeon.park@weidenhof.example", "la-ipd-ro-parent-telephone: +55 11 98234 5170",
+    // a German company number in Norfolk Island's "ABN/ACN/NI Company No."; the company's Berlin seat as premises in
+    // Norfolk Island or Tuvalu, or in Mauritania's box for an address abroad that sits under the director
+    "nf-liquor-licence-abn-acn-ni-company-no: HRB 241876 B", "nf-liquor-licence-address-of-premises: Schönhauser Allee 112, 10439 Berlin, Germany",
+    "tv-registration-location-address: Schönhauser Allee 112, 10439 Berlin, Germany", "mr-guichet-unique-iii-adresse-a-letranger: Schönhauser Allee 112, 10439 Berlin, Germany"]) assert.ok(!s.placed_in.includes(v), v);
+  assert.equal(s.placed_in.length, 29);
   // the postcode alone in "Postal Code:", and the company's nationality in Arabic or as a demonym where a company's
   // boxes surround it
   for (const v of ["so-sominvest-contact-postal-code: 01304-001", "lb-mof-m1-al-jinsiya: ألمانيا", "lb-mof-m1-al-jinsiya: ألمانية", "qa-moci-investment-licence-investor-nationality: German",
-    "qa-moci-investment-licence-investor-nationality: ألمانيا"]) assert.ok(!s.missed.includes(v), v);
-  // what's left: positions and nationalities in the form's language ("Gérant", "Directeur Général", "Sud-coréenne",
-  // "المدير العام", "Gerente General"), an amount written the French way, dates in an order the box doesn't print, a
-  // country's name in French inside an address, a city and country alone, and a first year of operation
-  assert.equal(s.missed.length, 16);
+    "qa-moci-investment-licence-investor-nationality: ألمانيا",
+    // an address abroad with its country in French, an amount written the French way, and a position in the form's
+    // own language
+    "bf-dgi-dibe1-adresse-du-siege: Schönhauser Allee 112, 10439 Berlin, Allemagne",
+    "mr-guichet-unique-iii-adresse-a-letranger: Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brésil",
+    "cg-ohada-m0-capital-social: 25 000 €", "cg-ohada-m0-capital-social: 25 000 euros", "cg-ohada-m0-fonction-dirigeant: Gérant",
+    "mr-guichet-unique-iii-titre-qualite: Directeur général", "lb-mof-m1-al-sifa-signatory: المدير العام", "ve-valencia-lae-cargo-representante: Gerente General"]) assert.ok(!s.missed.includes(v), v);
+  // what's left: a nationality in the form's language ("Sud-coréenne"), dates in an order the box doesn't print, an
+  // address without its postcode and country, a city and country alone, and a first year of operation
+  assert.equal(s.missed.length, 7);
 });
 
 test("held-out boxes from 20 more countries, collected blind: which date a box asks for, in its country's order", () => {

@@ -1968,3 +1968,55 @@ test("a flat abroad is part of an address, a box's kind is read in more language
   for (const v of ["Weidenhof Imkerei GmbH", "Weidenhof Honig", "Park"]) assert.equal(ok(v, agent[1], agent), false, v);
   assert.ok(ok("Weidenhof Imkerei GmbH", box("Name:"), [box("Name:")]));
 });
+
+test("a company's own block takes none of a person's email or phone, a box for a national number no foreign one, premises abroad no address, and an address, amount or position goes in the form's own language (blind world set 6, 2026-12-07)", () => {
+  const P6: Payload = { fields: [...(WH.fields ?? []), { label: { en: "Director's email", zh: "" }, value: "seoyeon.park@weidenhof.example" }] };
+  const ok = (v: string, c: Control, page: Control[] = [c], site?: string) => !!(c.tag === "select" ? optionFor(v, P6, c, page, site) : fieldFor(v, P6, c, page, site));
+  const seat = "Schönhauser Allee 112, 10439 Berlin, Germany", home = "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil";
+  // Burkina Faso's DIBE: the "Email :" under the taxpayer's head office is the company's, not its director's
+  const bf = [box("01 IDENTIFICATION DU CONTRIBUABLE"), box("Nom ou raison sociale :"), box("Adresse du siège :"), box("Secteur :"), box("Email :", { type: "email" })];
+  assert.equal(ok("seoyeon.park@weidenhof.example", bf[4], bf, "https://dgi.bf/form.pdf"), false);
+  assert.ok(ok("kontakt@weidenhof.example", bf[4], bf, "https://dgi.bf/form.pdf"));
+  // Laos's rep office form: the "Telephone" under the parent company is the company's
+  const la = [box("Name of parent Company"), box("Place of registration"), box("Telephone", { type: "tel" }), box("E-mail")];
+  assert.equal(ok("+55 11 98234 5170", la[2], la, "https://investlaos.gov.la/form.pdf"), false);
+  assert.ok(ok("+49 30 4403 2219", la[2], la, "https://investlaos.gov.la/form.pdf"));
+  // a "dirigeant" is a person: Mauritania's "Adresse à l'étranger" after "Si le dirigeant est un étranger" is the
+  // director's, in French
+  const mr = [box("Email :"), box("Si le dirigeant est un étranger :"), box("N° Titre de séjour :"), box("Adresse à L’étranger :")];
+  assert.equal(ok(seat, mr[3], mr, "https://www.finances.gov.mr/form.pdf"), false);
+  assert.ok(ok(home.replace("Brazil", "Brésil"), mr[3], mr, "https://www.finances.gov.mr/form.pdf"));
+  // Norfolk Island's (an Australian territory's) "ABN/ACN/NI Company No." asks for an Australian or island number,
+  // which a German company has none of; the same company's number goes in a Moldovan box that also takes a plain
+  // registration number
+  assert.equal(ok("HRB 241876 B", box("ABN/ACN/NI Company No."), undefined, "https://nirc.gov.au/form.pdf"), false);
+  assert.ok(ok("HRB 241876 B", box("Company number"), undefined, "https://nirc.gov.au/form.pdf"));
+  assert.ok(ok("HRB 241876 B", box("IDNO/număr de înregistrare"), undefined, "https://www.asp.gov.md/form.pdf"));
+  // premises are where the business runs, in the form's country (Norfolk Island is Australia's): a seat in Berlin is
+  // not the "Address of premises" in Norfolk Island or the "Location address" in Tuvalu, but it is the registered
+  // office, and a German trade office's "Hauptniederlassung" can be abroad
+  assert.equal(ok(seat, box("Address of premises"), undefined, "https://nirc.gov.au/form.pdf"), false);
+  assert.equal(ok(seat, box("Location address of business/entity"), undefined, "https://finance.gov.tv/form.pdf"), false);
+  assert.ok(ok(seat, box("Registered office address"), undefined, "https://nirc.gov.au/form.pdf"));
+  assert.ok(ok(seat, box("Betriebsstätte"), undefined, "https://www.buergerservice.bremen.de/form.pdf"));
+  assert.ok(ok(home, box("Hauptniederlassung (falls die Betriebsstätte lediglich Zweigniederlassung ist)"), undefined, "https://www.buergerservice.bremen.de/form.pdf"));
+  assert.equal(ok(home, box("Betriebsstätte"), undefined, "https://www.buergerservice.bremen.de/form.pdf"), false);
+  // a whole address in a French box names its country in French, and only there
+  const bfSeat = [box("Nom ou raison sociale :"), box("Adresse du siège :")];
+  assert.ok(ok("Schönhauser Allee 112, 10439 Berlin, Allemagne", bfSeat[1], bfSeat, "https://dgi.bf/form.pdf"));
+  assert.equal(ok("Schönhauser Allee 112, 10439 Berlin, Allemagne", box("Registered office address"), undefined, "https://finance.gov.tv/form.pdf"), false);
+  // an amount in a French box is written the French way, with its currency's sign or name, but not where a box for
+  // the currency sits beside it
+  const cg = [box("DENOMINATION:"), box("FORME JURIDIQUE:"), box("CAPITAL SOCIAL:")];
+  for (const v of ["25 000 €", "25 000 euros", "25 000 EUR"]) assert.ok(ok(v, cg[2], cg, "https://sgg.cg/form.pdf"), v);
+  const cur = [box("Capital social"), box("Devise")];
+  assert.equal(ok("25 000 €", cur[0], cur, "https://sgg.cg/form.pdf"), false);
+  assert.equal(ok("25 000 euros", box("Share capital"), undefined, "https://finance.gov.tv/form.pdf"), false);
+  // a position goes in the form's own language, as the table has it, in its masculine or feminine
+  for (const [v, l, site] of [["Gérant", "FONCTION:", "https://sgg.cg/form.pdf"], ["Gérante", "FONCTION:", "https://sgg.cg/form.pdf"], ["Directeur général", "Titre ou qualité :", "https://www.finances.gov.mr/form.pdf"],
+    ["المدير العام", "الصفة", "https://eservices.finance.gov.lb/form.pdf"], ["Gerente General", "CARGO:", "https://www.alcaldiadevalencia.gob.ve/form.pdf"]]) assert.ok(ok(v, box(l), undefined, site), v);
+  // never a position the director doesn't hold, and never in a box that asks for something else
+  for (const v of ["Président", "Secrétaire", "Associé"]) assert.equal(ok(v, box("FONCTION:"), undefined, "https://sgg.cg/form.pdf"), false, v);
+  assert.equal(ok("Gérant", box("DENOMINATION:"), undefined, "https://sgg.cg/form.pdf"), false);
+  assert.equal(ok("Gérant", box("Position"), undefined, "https://finance.gov.tv/form.pdf"), false);
+});

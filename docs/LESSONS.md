@@ -4878,3 +4878,34 @@ deploy. Nothing compared the deploy with the one before it.
 - A signal sent to another company's system is counted before it is sent; a count that doesn't move with the size of
   the change is wrong.
 
+## 2026-12-07: a position, an amount and a country stayed in English, and a company's own boxes took a person's phone and email
+
+**What happened.** With the fixes for the sixth blind set in, 16 right values were still refused and 10 plainly wrong
+values still went in. The Republic of the Congo's "FONCTION" refused "Gérant", Mauritania's "Titre ou qualité"
+"Directeur général", Lebanon's "الصفة" "المدير العام" and Venezuela's "CARGO" "Gerente General": the approved
+position, "General Manager", went in only as written. The Congo's "CAPITAL SOCIAL" refused "25 000 €" and "25 000
+euros", and Burkina Faso's and Mauritania's address boxes refused the addresses ending "Allemagne" and "Brésil".
+Burkina Faso's "Email :" under the taxpayer's head office took the director's email, Laos's "Telephone" under the parent
+company the director's phone, and Norfolk Island's "ABN/ACN/NI Company No." the German company's number. The company's
+Berlin seat went in as Norfolk Island's "Address of premises", Tuvalu's "Location address of business/entity" and the
+"Adresse à l'étranger" Mauritania asks of a director from abroad. In the other 18 sets, Milwaukee's premises took a
+London address and Bremen's "Betriebsstätte" five addresses abroad.
+
+**Why.** A position was known only in the language it was approved in. An amount in another language was written with
+its digits and no currency, and a country inside an address only as approved. A box's owner was read from its own words,
+so a bare "Email :" or "Telephone" under a company's heading read as anyone's. A box for a national number (ABN, ACN)
+took any company's number. Premises were checked for whose they are, never for where. "Dirigeant" wasn't read as a
+person.
+
+**Rules.**
+- An approved position goes in a box in another language only as a table of officers' titles has it, in its masculine
+  or its feminine, and only in that box's language. A position the table doesn't know stays as approved.
+- An amount in a box in another language is written as that language writes amounts, with its currency's sign or
+  name, unless a box for the currency sits beside it. The digits stay the approved ones.
+- A whole address in a box alone for it may name its country in the box's language.
+- A box in a company's block (the company's name, seat or register just before it, and no person's words) takes none
+  of a person's phone or email where the company's are approved.
+- A box that asks only for one country's numbers (ABN, ACN, an island's company number) takes no number of a company
+  formed in another country, unless the box also takes a plain registration number.
+- Premises, a business's location and its place of operation are in the form's country or one of its territories. An
+  address abroad goes there only when the box says it is a seat, a head office, a postal address or abroad.

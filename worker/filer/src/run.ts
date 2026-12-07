@@ -332,7 +332,7 @@ const fromTrace = (from: From) => { const d = derivedOf(from); return d ? { fiel
 const keepTyped = (ctx: Ctx, from: From, value: string) => { const d = derivedOf(from); if (d && WHOLE_PARTS.has(d.part)) (ctx.typed ??= {})[d.field] = [...(ctx.typed[d.field] ?? []), value]; };
 /** The parts that are a whole value written the form's way: a date, a phone number, an amount, an ID number without its
  *  dashes, a country's or a yes's name in the form's language, a bare domain. */
-const WHOLE_PARTS = new Set(["date", "tel", "num", "id", "country", "yesno", "choice", "web"]);
+const WHOLE_PARTS = new Set(["date", "tel", "num", "id", "country", "yesno", "choice", "web", "position"]);
 /** The URL is on the portal or one of the other hosts its destination names. */
 const onAny = (url: string, hosts: string[]) => hosts.some((h) => onPortal(url, h));
 /** same: the control already had that value (a no-op: not logged, not progress); it names the approved field. */

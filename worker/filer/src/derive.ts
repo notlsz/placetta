@@ -10,7 +10,7 @@ import type { Payload } from "./types.ts";
 
 /** What the guard reads of a field: the page reader's control (page.ts), or a recorded one. */
 export type FieldText = { label: string; name?: string; id?: string; type?: string; tag?: string; hint?: string; max?: number; options?: string[]; selector?: string };
-export type Part = "date" | "day" | "month" | "year" | "tel" | "tel_cc" | "tel_area" | "tel_local" | "tel_prefix" | "tel_line" | NamePart | AddrPart | "num" | "id" | "id_1" | "id_2" | "id_3" | "id_4" | "country" | "yesno" | "choice" | "web";
+export type Part = "date" | "day" | "month" | "year" | "tel" | "tel_cc" | "tel_area" | "tel_local" | "tel_prefix" | "tel_line" | NamePart | AddrPart | "num" | "id" | "id_1" | "id_2" | "id_3" | "id_4" | "country" | "yesno" | "choice" | "web" | "position";
 export type NamePart = "name_given" | "name_given_middle" | "name_middle" | "name_initial" | "name_family" | "name_family_suffix" | "name_family2" | "name_suffix" | "name_last_first" | "name_whole";
 export type Derived = { label: string; field: string; part: Part };
 
@@ -460,8 +460,22 @@ function phoneOwnerMisfits(label: string, c: FieldText, page: FieldText[], p?: P
   // a person's phone in a box that follows the company's own ("Téléphone n°" after "Forme juridique"), where the
   // company's own phone is approved too; the boxes after it may start the next part ("Name of FDI undertaking")
   if (mine !== "person" || box) return false;
-  const at = indexIn(c, page), before = at < 0 ? "" : page.slice(Math.max(0, at - 3), at).map(said).join(" \n ");
-  return entityNear(before) && !PERSON_NEAR.test(before) && (p?.fields ?? []).some((x) => x.label.en !== label && PHONE_FIELD.test(x.label.en) && BUSINESS_OWN.test(x.label.en) && !!telOf(x.value));
+  return companyBlock(c, page) && (p?.fields ?? []).some((x) => x.label.en !== label && PHONE_FIELD.test(x.label.en) && BUSINESS_OWN.test(x.label.en) && !!telOf(x.value));
+}
+/** Whether a box stands among the company's own boxes: the three before it name the company's things and none of a
+ *  person's, or the nearest one before it that says whose names the company's ("Telephone" right after "Name of parent
+ *  Company" and "Place of registration", though "(age)" is the applicant's a box further up, on Laos's form for a
+ *  representative office). */
+function companyBlock(c: FieldText, page: FieldText[]): boolean {
+  const at = indexIn(c, page);
+  if (at < 0) return false;
+  const before = page.slice(Math.max(0, at - 3), at).map(said).join(" \n ");
+  if (entityNear(before) && !PERSON_NEAR.test(before)) return true;
+  for (let i = at - 1; i >= Math.max(0, at - 3); i--) {
+    const s = said(page[i]), e = entityNear(s), person = PERSON_NEAR.test(s) || PERSON_ROLE.test(s) || SIGNER_WORDS.test(s) || CONTACT_PERSON.test(s);
+    if (e !== person) return e;
+  }
+  return false;
 }
 /** A bare date box with a signature beside it: the day the form is signed. */
 function signingDate(c: FieldText, page: FieldText[]): boolean {
@@ -1490,15 +1504,22 @@ function addressRenderings(a: Addr, box: AddrBox, c: FieldText, page: FieldText[
   // "The Registered Office ... in the State of Delaware is located at": only an address in that state
   const printed = Object.entries(STATES).filter(([, n]) => new RegExp(`\\b(state|commonwealth) of ${n}\\b`, "i").test(all)).map(([k]) => k);
   if (printed.length && !(us && printed.includes(a.state)) && box !== "country") return out;
+  // the country's name in the language the box is written in, where that is not how the address writes it: "Allemagne"
+  // on Burkina Faso's "Adresse du siège :", "Brésil" on Mauritania's "Adresse à L'étranger :". In one box that asks
+  // for a whole address, the whole address as approved with its country so written, wherever the block's addresses
+  // are, since the address as approved goes there too
+  const local = us ? [] : boxLangs(c, site).map((l) => countryName(a.country, l)).filter((n, i, all) => n && n !== a.country && !same(n, a.countryText) && all.indexOf(n) === i);
+  const t = ownLabel(c);
+  const lone = !us && (box === "street" || box === "line1") && !kinds.some((k) => !!k && k !== "none") && !STREET_WORD.test(t) && !A_LINE1.test(t) && !A_NUMBER_NAME.test(t);
+  if (lone) for (const n of local) add(`${a.street}, ${a.tail}, ${n}`, "addr_whole");
   // a block of boxes for another country's address
   const scope = blockScope(page.includes(c) ? page : [c, ...page], site);
   if (scope && !scope.has(a.country)) return out;
   // the address without its country, only in a block for that country's addresses that doesn't ask for the country
   const home = !!scope && scope.size === 1 && !A_COUNTRY.test(all) && !kinds.includes("country");
-  const t = ownLabel(c);
   // one box that asks for an address ("Address", "Principal place of business address"): outside the US, the whole
   // address without its country where the block is that country's (an exactly approved line goes anywhere)
-  if (!us && (box === "street" || box === "line1") && !kinds.some(Boolean) && !STREET_WORD.test(t) && !A_LINE1.test(t) && !A_NUMBER_NAME.test(t)) {
+  if (lone) {
     if (home) for (const tl of [a.tail]) add(`${a.street}, ${tl}`, "addr_whole");
     return out;
   }
@@ -1531,7 +1552,7 @@ function addressRenderings(a: Addr, box: AddrBox, c: FieldText, page: FieldText[
   switch (box) {
     case "whole":
       if (us) { for (const st of streets) for (const z of zips) for (const r of [a.state, name]) add(`${st}, ${a.city}, ${r} ${z}`, "addr_whole"); }
-      else for (const st of streets) for (const tl of tails()) { if (home) add(`${st}, ${tl}`, "addr_whole"); add(`${st}, ${tl}, ${a.countryText}`, "addr_whole"); }
+      else for (const st of streets) for (const tl of tails()) { if (home) add(`${st}, ${tl}`, "addr_whole"); for (const n of [a.countryText, ...local]) add(`${st}, ${tl}, ${n}`, "addr_whole"); }
       break;
     case "street": case "line1":
       // "Street" beside "Building name/number": the street without its number, and only where the flat or level has a
@@ -1803,7 +1824,7 @@ const groupBy = (int: string, g: string) => int.replace(/\B(?=(\d{3})+(?!\d))/g,
 
 /** The ways an approved amount, measure or grouped number goes into this box; none where the box is for another
  *  currency or unit, leaves its currency open, or would need it rounded. */
-function amountRenderings(a: Amount, c: FieldText, site?: string, label = ""): string[] {
+function amountRenderings(a: Amount, c: FieldText, site?: string, label = "", page: FieldText[] = [c]): string[] {
   // a choice's options say its currency and unit too ("$0 - $12,000")
   const opts = (c.options ?? []).filter((o) => !PLACEHOLDER.test(o));
   const s = [said(c), ...opts].join(" ");
@@ -1856,14 +1877,42 @@ function amountRenderings(a: Amount, c: FieldText, site?: string, label = ""): s
   } else if (int.length > 3) ints.add(groupBy(int, a.num.group || (dec === "," ? "." : ",")));
   const out: string[] = [];
   for (const i of ints) { if (!frac || zero) out.push(i); if (frac) out.push(`${i}${dec}${frac}`); }
+  // and as the form's own language writes an amount of that currency, its sign or its name where the language puts
+  // them ("25 000 €", "25 000 euros" on a French form), where the box names no currency and no box beside it asks
+  // for one (a "Currency" column takes the sign: the amount's own box then takes the number alone)
+  const curBeside = page.some((x) => x !== c && !(c.selector && x.selector === c.selector) && CUR_GENERIC.test(ownWords(x)));
+  const written = a.cur?.length === 1 && !named && !scale && loc && !curBeside ? inLocale(a.cur[0], int, whole || zero ? "" : frac, loc, !!foreign) : [];
   if (foreign) {
     // its code before or after it, or a sign that names that currency alone ("A$", "AU$"), never a bare "$"
     const signs = Object.keys(SIGN).filter((x) => /^[a-z.]+\$$|^[€£₹₩]$/.test(x) && SIGN[x].length === 1 && SIGN[x][0] === foreign).map((x) => x.toUpperCase());
-    return [...new Set(out.flatMap((x) => [`${foreign} ${x}`, `${x} ${foreign}`, ...signs.map((g) => `${g}${x}`)]))];
+    return [...new Set([...out.flatMap((x) => [`${foreign} ${x}`, `${x} ${foreign}`, ...signs.map((g) => `${g}${x}`)]), ...written])];
   }
   // where the box prints no currency, the amount may say its own after it ("12 500 EUR"), as forms in Europe write it
-  if (a.cur?.length === 1 && !named && !scale) out.push(...out.map((x) => `${x} ${a.cur![0]}`));
+  if (a.cur?.length === 1 && !named && !scale) out.push(...out.map((x) => `${x} ${a.cur![0]}`), ...written);
   return [...new Set(out)];
+}
+/** An amount of one currency as a locale writes it, with the currency's sign and with its name ("25 000 €" and
+ *  "25 000 euros" in French): the digits are the approved ones, only the marks around them are the locale's. A sign
+ *  that names more than one currency ("$" for a dollar abroad) is never written for a currency not the form's own. */
+function inLocale(cur: string, int: string, frac: string, loc: string, foreign: boolean): string[] {
+  const out: string[] = [];
+  for (const display of ["symbol", "name"] as const) {
+    let f: Intl.NumberFormat;
+    try { f = new Intl.NumberFormat(loc, { style: "currency", currency: cur, currencyDisplay: display, numberingSystem: "latn", minimumFractionDigits: frac.length, maximumFractionDigits: frac.length }); } catch { continue; }
+    // the amount itself picks the currency's name in the plural where the language has one ("25 000 euros")
+    const parts = f.formatToParts(int.length <= 15 ? Number(frac ? `${int}.${frac}` : int) : 2);
+    const sign = parts.find((x) => x.type === "currency")?.value ?? "";
+    if (!sign || (display === "symbol" && foreign && /^\p{Sc}$/u.test(sign) && sign !== "€" && sign !== "£")) continue;
+    const g = new Intl.NumberFormat(loc, { numberingSystem: "latn", useGrouping: true, maximumFractionDigits: 0 }).format(BigInt(int));
+    const dec = parts.find((x) => x.type === "decimal")?.value ?? ".";
+    // the locale's own order of number and sign, with the digits put back as approved
+    const body = frac ? `${g}${dec}${frac}` : g;
+    const at = parts.findIndex((x) => x.type === "currency"), first = parts.findIndex((x) => x.type === "integer");
+    const gap = parts.some((x) => x.type === "literal" && /\s/u.test(x.value));
+    const text = at < first ? `${sign}${gap ? " " : ""}${body}` : `${body}${gap ? " " : ""}${sign}`;
+    out.push(text.replace(/[\u00a0\u202f]/gu, " "));
+  }
+  return out;
 }
 
 // what an amount is of: rent never goes in a box for sales, nor a storage room's area in one for the whole premises
@@ -1973,6 +2022,22 @@ export function schemeIdOf(value: string): { scheme: string; spaced: string; dig
 }
 const schemesIn = (s: string) => [...s.matchAll(new RegExp(`(?<![\\p{L}])(${SCHEMES})(?![\\p{L}])`, "gu"))].map((m) => m[1]);
 const ownWords = (c: FieldText) => [c.label, c.hint].filter(Boolean).join(" ") || said(c);
+// schemes any country may name its own number by ("TIN", "VAT", "CRN"): a box that names one of these says nothing of
+// which country's register it asks for
+const ANY_COUNTRY_SCHEME = new Set(["TIN", "VAT", "GST", "HST", "QST", "DUNS", "TRN", "BIN", "CRN", "BRN"]);
+// a place's or a register's initials before a number ("NI Company No", "BVI Company No"); "ID" and "No" name none
+const QUALIFIER = /(?<![\p{L}])(?!(?:ID|NO|NR|PIN|TAX)(?![\p{L}]))\p{Lu}{2,4}(?![\p{L}])/u;
+/** Whether a box asks for one country's own numbers by their schemes' names ("ABN or ACN or NI Company No" on Norfolk
+ *  Island's liquor licence), on that country's form, for a company formed in another: its number there is no ABN or
+ *  ACN, and the box's other numbers are a register's of the same place. A box that also offers a number by no scheme
+ *  and no place ("IDNO/număr de înregistrare", for a founder formed abroad), or names the home register ("or foreign
+ *  registration number"), takes it. */
+function foreignScheme(label: string, v: string, c: FieldText, p?: Payload, site?: string): boolean {
+  if (!ID_LABEL.test(label) || !idKinds(label).has("company") || schemeIdOf(v)) return false;
+  const own = ownWords(c);
+  if (!schemesIn(own).some((k) => !ANY_COUNTRY_SCHEME.has(k)) || HOME_REG.test(own) || !abroad(p, site)) return false;
+  return own.split(ID_ALT).filter((x) => x && /\p{L}/u.test(x)).every((x) => schemesIn(x).some((k) => !ANY_COUNTRY_SCHEME.has(k)) || !ID_LABEL.test(x) || QUALIFIER.test(x.replace(new RegExp(`(?<![\\p{L}])(${SCHEMES})(?![\\p{L}])`, "gu"), " ")));
+}
 /** Whether a box names ID schemes and not this value's ("ABN" for an approved ACN). */
 function schemeClash(v: string, c: FieldText): boolean {
   const id = schemeIdOf(v);
@@ -2099,7 +2164,7 @@ const COUNTRY_WORDS: [RegExp, string[]][] = [
 ];
 // a country of a company (where it was formed or registered) or of a person (citizenship, birth); "nationality" is both
 const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\p{L}*|incorporaci[óo]n|incorpora[çc][ãa]o|incorporazione|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\p{L}*|company|corporation|entity|headquarters|head office|principal (place of business|office)|hauptsitz|constitution|constituci[oó]n|constitui\\p{L}*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\p{L}*|enregistr\\p{L}*|registro|registrazione|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*|legal (person|entit(y|ies))|juristische[nr]? person(en)?|personnes? morales?|personas? jur[ií]dicas?|pessoas? jur[ií]dicas?|person[ae] giuridic[ah]e?|osob[ay] prawn\\p{L}*|pr[áa]vnick[áa] osob\\p{L}*|jogi szem[ée]ly\\p{L}*|t[üu]zel ki[şs]i\\p{L}*|juridisk(e)? person(er)?|persoan\\p{L}* juridic\\p{L}*|d[ée]nominations? sociales?|raison sociale|raz[óo]n social|denominaci[óo]n social|ragione sociale|denomina[çc][ãa]o social|firmenname|business name|stock exchange|legal form|forme juridique|forma jur[ií]dica|rechtsform|registre du commerce|registro mercantil|registro de comercio|trade regist\\p{L}*|commercial regist\\p{L}*|handelsregister\\p{L}*|заңды тұлға\\p{L}*|selia|selin[ëe]?|selis[ëe]?|shoq[ëe]ri\\p{L}*|person\\p{L}* juridik\\p{L}*|regjistrim\\p{L}*|regjistruar|themelim\\p{L}*|themeluar|listuar n[ëe] burs[ëe])(?![\\p{L}])|έδρ\\p{L}*|юридическ\\p{L}* лиц\\p{L}*|юридичн\\p{L}* особ\\p{L}*|設立|设立|설립|注册|登記|登记|法人|법인|公司|회사|本社|本店|总部|總部|본사|الشركة|شركة|الشخص الاعتباري|شخص اعتباري|الشخص المعنوي|السجل التجاري|سجل تجاري|الكيان القانوني|الكيان النظامي|تاريخ التأسيس|تاريخ التأسس`, "iu");
-const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\p{L}*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon|statsborgerskab|statsborgerskap|medborgarskap|kansalaisuus|obywatelstwo|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|vatanda[şs]l[ıi]k|kewarganegaraan|passports?|passeport|pasaporte|passaporto|passaporte|reisepass|paspoort|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|f[æa]ðing\\p{L}*|vegabr[ée]f\\p{L}*|urodzeni\\p{L}*|narozen[íi]\\p{L}*|narodenia|sz[üu]let[ée]s\\p{L}*|na[șşs]ter\\p{L}*|do[ğg]um|ro[đd]enj\\p{L}*|geboorte\\p{L}*|nascimento|f[öo]delse\\p{L}*|f[øo]dsel\\p{L}*|syntym[äa]\\p{L}*|paszport\\p{L}*|[úu]tlev[ée]l\\p{L}*|pa[șş]aport\\p{L}*|putovnic\\p{L}*|ciutadania|naixement|passaport|individuals?|directors?|persoan\\p{L}* fizic\\p{L}*|fyzick[áa] osob\\p{L}*|osob[ay] fizyczn\\p{L}*|his/her|his or her|her/his|he/she|she/he|person\\p{L}* fizik\\p{L}*|shtet[ëe]si\\p{L}*|lindj\\p{L}*|lindur)(?![\\p{L}])|γέννησ\\p{L}*|διαβατήρ\\p{L}*|рождени\\p{L}*|паспорт\\p{L}*|пасош\\p{L}*|pasoš\\p{L}*|出生|출생|시민권|公民|自然人|护照|護照|旅券|여권|гражданство|громадянство|אזרחות`, "iu");
+const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\p{L}*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon|statsborgerskab|statsborgerskap|medborgarskap|kansalaisuus|obywatelstwo|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|vatanda[şs]l[ıi]k|kewarganegaraan|passports?|passeport|pasaporte|passaporto|passaporte|reisepass|paspoort|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|f[æa]ðing\\p{L}*|vegabr[ée]f\\p{L}*|urodzeni\\p{L}*|narozen[íi]\\p{L}*|narodenia|sz[üu]let[ée]s\\p{L}*|na[șşs]ter\\p{L}*|do[ğg]um|ro[đd]enj\\p{L}*|geboorte\\p{L}*|nascimento|f[öo]delse\\p{L}*|f[øo]dsel\\p{L}*|syntym[äa]\\p{L}*|paszport\\p{L}*|[úu]tlev[ée]l\\p{L}*|pa[șş]aport\\p{L}*|putovnic\\p{L}*|ciutadania|naixement|passaport|individuals?|directors?|dirigeant\\p{L}*|titres? de s[ée]jour|cartes? de s[ée]jour|permis de s[ée]jour|residence permits?|aufenthalts(titel|erlaubnis)\\p{L}*|permisos? de residencia|persoan\\p{L}* fizic\\p{L}*|fyzick[áa] osob\\p{L}*|osob[ay] fizyczn\\p{L}*|his/her|his or her|her/his|he/she|she/he|person\\p{L}* fizik\\p{L}*|shtet[ëe]si\\p{L}*|lindj\\p{L}*|lindur)(?![\\p{L}])|γέννησ\\p{L}*|διαβατήρ\\p{L}*|рождени\\p{L}*|паспорт\\p{L}*|пасош\\p{L}*|pasoš\\p{L}*|出生|출생|시민권|公民|自然人|护照|護照|旅券|여권|гражданство|громадянство|אזרחות`, "iu");
 // a person a box may ask the name of by their role or their papers: a director, a legal representative, a passport's
 const PERSON_ROLE = new RegExp(`${PERSON_KIND.source}|(?<![\\p{L}])(dirigeant\\p{L}*|g[ée]rant\\p{L}*|representatives?|representantes?|repr[ée]sentant\\p{L}*|representant|vertreter\\p{L}*|officers?)(?![\\p{L}])`, "iu");
 // a company's own name or the name it trades under, as approved ("Business name", "Trading name")
@@ -2310,6 +2375,15 @@ function landAsksCountry(c: FieldText, site?: string): boolean {
 /** Whether this box's words ask for a country. */
 const countryWordIn = (c: FieldText, site?: string) => COUNTRY_WORDS.some(([re]) => re.test(said(c))) || landAsksCountry(c, site);
 
+// languages whose country names Intl writes in another script than Latin
+const NON_LATIN = new Set(["ar", "fa", "ur", "ps", "he", "yi", "ru", "uk", "bg", "sr", "mk", "be", "kk", "ky", "tg", "mn", "el", "ja", "zh-Hans", "zh-Hant", "ko", "th", "lo", "km", "my", "hi", "bn", "ne", "si", "ta", "te", "ka", "hy", "am", "ti", "dv"]);
+/** The languages other than English that this box is written in: the form's, of the box's own script (a French
+ *  label on Mauritania's form is French, not Arabic). */
+function boxLangs(c: FieldText, site?: string): string[] {
+  const s = [c.label, c.hint].filter(Boolean).join(" ").replace(/[\s\p{P}\p{S}\p{N}]/gu, "");
+  const latin = /\p{Script=Latin}/u.test(s), other = /[^\p{Script=Latin}]/u.test(s);
+  return formLangs(c, site).filter((l) => l !== "en" && (latin && other ? true : latin ? !NON_LATIN.has(l) : NON_LATIN.has(l)));
+}
 /** The languages this box may be written in: English, the site's country's, its script's and its country word's. */
 function formLangs(c: FieldText, site?: string): string[] {
   // the form's own languages first (a replayed step writes the first): its site's, its words', its script's; English last
@@ -2385,6 +2459,28 @@ function addressMisfits(label: string, c: FieldText, page: FieldText[]): boolean
   const near = [...page.slice(Math.max(0, at - 3), at), ...page.slice(at + 1, at + 4)].map(said).join(" \n ");
   const e = entityNear(near), p = PERSON_KIND.test(near);
   return e !== p && (e ? "entity" : "person") !== mine;
+}
+// a box for the premises a business runs from, where it is set up or operates: "Address of premises", "Location
+// address of business", "Lieu d'exploitation", "Ubicación del establecimiento", "Betriebsstätte", "موقع النشاط"
+const PREMISES = /(?<![\p{L}])(premises|location|located|situated|situation|lieu d['’](exploitation|activit[ée]|implantation)|adresse d['’](exploitation|implantation|activit[ée])|locaux|local (commercial|professionnel)|ubicaci[óo]n|emplazamiento|(domicilio|direcci[óo]n) del (local|establecimiento|negocio)|localiza[çc][ãa]o|local de (funcionamento|atividade|actividad)|endere[çc]o do estabelecimento|betriebsst[äa]tte|gesch[äa]ftsr[äa]ume|standort|vestigingsadres|ubicazione|sede operativa)(?![\p{L}])|موقع|مقر النشاط|مكان (النشاط|المنشأة)/iu;
+// ... but not where it asks for an office the business has elsewhere: its seat, its head office, a parent's, one
+// abroad, or where to write to it ("Hauptniederlassung (falls die Betriebsstätte lediglich Zweigniederlassung ...)" asks
+// for the head office a branch belongs to, which may be abroad)
+const SEAT_OR_POST = /(?<![\p{L}])(registered|head|principal|main|parent|mailing|postal|correspondence|home|foreign|overseas|abroad|outside|origin|headquarters?|si[èe]ge|sede social|domicilio social|sitz|hauptsitz|hauptniederlassung|maison m[èe]re|matriz|[ée]tranger|extranjero|estrangeiro|ausland)(?![\p{L}])|المقر الرئيسي|الخارج/iu;
+// the territories a state's own forms serve, whose addresses are that state's: Norfolk Island's council is on gov.au
+const TERRITORIES: Record<string, string[]> = {
+  AU: ["NF", "CX", "CC", "HM"], US: ["PR", "GU", "VI", "AS", "MP", "UM"], NZ: ["CK", "NU", "TK"], DK: ["GL", "FO"], NO: ["SJ", "BV"], FI: ["AX"], CN: ["HK", "MO"],
+  FR: ["GP", "MQ", "RE", "GF", "YT", "PM", "BL", "MF", "NC", "PF", "WF", "TF"], NL: ["BQ", "AW", "CW", "SX"],
+  GB: ["GG", "JE", "IM", "GI", "AI", "BM", "VG", "KY", "FK", "MS", "PN", "SH", "TC", "IO", "GS"],
+};
+const sameState = (a: string, b: string) => a === b || (TERRITORIES[a] ?? []).includes(b) || (TERRITORIES[b] ?? []).includes(a);
+/** Whether an approved address is in another country than the form's, for a box that asks for the premises the
+ *  business runs from there: a licence for premises is for premises where the licence is given. */
+function premisesAbroad(v: string, c: FieldText, site?: string): boolean {
+  const here = siteCountry(site), there = addressOf(v)?.country;
+  if (!here || !there || sameState(here, there)) return false;
+  const own = ownWords(c);
+  return PREMISES.test(own) && !SEAT_OR_POST.test(own);
 }
 // an address only a person has: where they live, their own or private one ("Persoonlijk adres", "Residential address");
 // never "home" alone, since "Address in home country" is a company's too
@@ -2524,6 +2620,12 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     const own = bare(c.label) || said(c);
     if (!BUSINESS_OWN.test(own) && (SIGNER_WORDS.test(own) || countryKind(own) === "person")) return false;
   }
+  // nor a person's email in a box among the company's own where the company's email is approved too: "Email :" under
+  // "Adresse du siège" on Burkina Faso's taxpayer block takes the company's, not its director's
+  if (EMAIL_VALUE.test(v) && countryKind(f.label.en) === "person" && !(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {
+    const own = bare(c.label) || said(c);
+    if (!countryKind(own) && !BUSINESS_OWN.test(own) && !SIGNER_WORDS.test(own) && companyBlock(c, page ?? [c]) && (p?.fields ?? []).some((x) => x.label.en !== f.label.en && BUSINESS_OWN.test(x.label.en) && EMAIL_VALUE.test(x.value.trim()))) return false;
+  }
   // a bare "Date" beside a signature is the day it is signed: no approved date goes in it (Somalia's declaration)
   if (dateOf(v) && signingDate(c, page ?? [c]) && !SIGN_BOX.test(f.label.en)) return false;
   // a third party's name box (a registered agent's, an accountant's, an auditor's) takes none of the names approved for
@@ -2533,7 +2635,7 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     // a phone number never goes in a box for a registration or tax number ("Registration number" on PNG's Form A-2)
     if (PHONE_FIELD.test(f.label.en) && telOf(v) && idBox(c)) return false;
     if (numberMisfits(f.label.en, v, c)) return false;
-    if (schemeClash(v, c) || idKindMisfits(f.label.en, c) || regAbroad(f.label.en, c, p, site)) return false;
+    if (schemeClash(v, c) || idKindMisfits(f.label.en, c) || regAbroad(f.label.en, c, p, site) || foreignScheme(f.label.en, v, c, p, site)) return false;
     if (dateIntoIdBox(f.label.en, v, c)) return false;
   }
   if (dateOf(v) && dateMisfits(f.label.en, c, p, site)) return false;
@@ -2580,6 +2682,9 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
   // whose address it is: the director's home never in "Siège social" or "Registered address", nor the company's office
   // in "Persoonlijk adres"
   if (ADDR_FIELD.test(f.label.en) && addressOf(v) && addressMisfits(f.label.en, c, page ?? [c])) return false;
+  // nor an address in another country in a box for the premises the business will run from, on that country's form:
+  // Norfolk Island's liquor licence and Tuvalu's registration ask where on the island, not the Berlin office
+  if (ADDR_FIELD.test(f.label.en) && premisesAbroad(v, c, site)) return false;
   const part = addressBox(c, page);
   if (part && ONE_PART.has(part) && addressOf(v)) return false;
   if (part && (ONE_PART.has(part) || ADDRESS_BOX.has(part)) && NAME_LABEL.test(f.label.en) && !A_STREET.test(f.label.en) && !PLACE_NAME.test(f.label.en)) return false;
@@ -2910,7 +3015,41 @@ function wordRenderingsFor(f: { label: { en: string }; value: string }, c: Field
   }
   const w = !want || want === "web" ? webOf(f.value) : null;
   if (w) { const values = webRenderings(w, c); return values.length ? { part: "web", values } : null; }
+  // an approved position in the form's own language, in a box that asks for one ("Gérant" in "FONCTION", "المدير
+  // العام" in "الصفة", "Gerente General" in "CARGO")
+  if ((!want && POSITION_BOX.test(f.label.en)) || want === "position") {
+    const values = positionRenderings(f.value, c, site);
+    if (values.length) return { part: "position", values };
+  }
   return null;
+}
+// what a company's officers are called in the languages forms are written in, each as forms print it and in its
+// feminine where the language has one (the person's own is not known, so either is offered): an approved position in
+// English goes in a box in another language only as one of these
+const POSITIONS: [string[], Record<string, string[]>][] = [
+  [["general manager"], { fr: ["Directeur général", "Directrice générale", "Gérant", "Gérante"], es: ["Gerente General", "Director General", "Directora General"], pt: ["Gerente Geral", "Diretor Geral", "Diretora Geral"], it: ["Direttore generale", "Direttrice generale"], de: ["Geschäftsführer", "Geschäftsführerin"], nl: ["Algemeen directeur", "Algemeen directrice"], ar: ["المدير العام", "المديرة العامة"] }],
+  [["managing director"], { fr: ["Directeur général", "Directrice générale", "Gérant", "Gérante"], es: ["Director General", "Directora General", "Director Gerente", "Directora Gerente"], pt: ["Diretor Geral", "Diretora Geral", "Diretor-Gerente", "Diretora-Gerente"], it: ["Amministratore delegato", "Amministratrice delegata"], de: ["Geschäftsführer", "Geschäftsführerin"], nl: ["Directeur", "Directrice"], ar: ["المدير العام", "المديرة العامة", "العضو المنتدب"] }],
+  [["chief executive officer", "ceo"], { fr: ["Président-directeur général", "Présidente-directrice générale", "PDG", "Directeur général", "Directrice générale"], es: ["Director Ejecutivo", "Directora Ejecutiva", "Director General", "Directora General"], pt: ["Diretor Executivo", "Diretora Executiva", "Diretor-Presidente", "Diretora-Presidente"], it: ["Amministratore delegato", "Amministratrice delegata"], de: ["Geschäftsführer", "Geschäftsführerin", "Vorstandsvorsitzender", "Vorstandsvorsitzende"], nl: ["Algemeen directeur", "Algemeen directrice"], ar: ["الرئيس التنفيذي", "الرئيسة التنفيذية"] }],
+  [["director"], { fr: ["Directeur", "Directrice", "Administrateur", "Administratrice"], es: ["Director", "Directora", "Administrador", "Administradora"], pt: ["Diretor", "Diretora", "Administrador", "Administradora"], it: ["Direttore", "Direttrice", "Amministratore", "Amministratrice"], de: ["Direktor", "Direktorin"], nl: ["Directeur", "Directrice", "Bestuurder"], ar: ["مدير", "مديرة"] }],
+  [["president"], { fr: ["Président", "Présidente"], es: ["Presidente", "Presidenta"], pt: ["Presidente"], it: ["Presidente"], de: ["Präsident", "Präsidentin"], nl: ["Voorzitter"], ar: ["الرئيس", "الرئيسة"] }],
+  [["chairman", "chairwoman", "chair", "chairperson"], { fr: ["Président du conseil d'administration", "Présidente du conseil d'administration"], es: ["Presidente del Consejo", "Presidenta del Consejo"], pt: ["Presidente do Conselho"], it: ["Presidente del consiglio di amministrazione"], de: ["Vorsitzender des Aufsichtsrats", "Vorsitzende des Aufsichtsrats"], nl: ["Voorzitter van de raad van bestuur"], ar: ["رئيس مجلس الإدارة", "رئيسة مجلس الإدارة"] }],
+  [["secretary", "company secretary"], { fr: ["Secrétaire"], es: ["Secretario", "Secretaria"], pt: ["Secretário", "Secretária"], it: ["Segretario", "Segretaria"], de: ["Schriftführer", "Schriftführerin"], nl: ["Secretaris"], ar: ["أمين السر", "أمينة السر"] }],
+  [["treasurer"], { fr: ["Trésorier", "Trésorière"], es: ["Tesorero", "Tesorera"], pt: ["Tesoureiro", "Tesoureira"], it: ["Tesoriere", "Tesoriera"], de: ["Schatzmeister", "Schatzmeisterin"], nl: ["Penningmeester"], ar: ["أمين الصندوق", "أمينة الصندوق"] }],
+  [["owner", "sole proprietor", "proprietor"], { fr: ["Propriétaire", "Exploitant", "Exploitante"], es: ["Propietario", "Propietaria", "Titular"], pt: ["Proprietário", "Proprietária", "Titular"], it: ["Titolare", "Proprietario", "Proprietaria"], de: ["Inhaber", "Inhaberin"], nl: ["Eigenaar", "Eigenares"], ar: ["المالك", "المالكة"] }],
+  [["partner"], { fr: ["Associé", "Associée"], es: ["Socio", "Socia"], pt: ["Sócio", "Sócia"], it: ["Socio", "Socia"], de: ["Gesellschafter", "Gesellschafterin", "Partner", "Partnerin"], nl: ["Vennoot"], ar: ["شريك", "شريكة"] }],
+  [["managing partner"], { fr: ["Associé gérant", "Associée gérante"], es: ["Socio administrador", "Socia administradora"], pt: ["Sócio-gerente", "Sócia-gerente", "Sócio administrador", "Sócia administradora"], it: ["Socio amministratore", "Socia amministratrice"], de: ["Geschäftsführender Gesellschafter", "Geschäftsführende Gesellschafterin"], nl: ["Beherend vennoot"], ar: ["الشريك المدير", "الشريكة المديرة", "الشريك المفوض"] }],
+  [["shareholder"], { fr: ["Actionnaire", "Associé", "Associée"], es: ["Accionista", "Socio", "Socia"], pt: ["Acionista", "Sócio", "Sócia"], it: ["Azionista", "Socio", "Socia"], de: ["Gesellschafter", "Gesellschafterin", "Aktionär", "Aktionärin"], nl: ["Aandeelhouder"], ar: ["مساهم", "مساهمة"] }],
+  [["legal representative"], { fr: ["Représentant légal", "Représentante légale"], es: ["Representante legal"], pt: ["Representante legal"], it: ["Rappresentante legale"], de: ["Gesetzlicher Vertreter", "Gesetzliche Vertreterin"], nl: ["Wettelijk vertegenwoordiger", "Wettelijk vertegenwoordigster"], ar: ["الممثل القانوني", "الممثلة القانونية"] }],
+];
+/** An approved position in the language this box is written in, where the box asks for a position: never in English
+ *  again, which the approved value already is, and never a position the table doesn't know. */
+function positionRenderings(v: string, c: FieldText, site?: string): string[] {
+  if (!POSITION_BOX.test(ownWords(c))) return [];
+  const key = v.trim().toLowerCase().replace(/[.\s]+$/u, "").replace(/\s+/gu, " ");
+  const row = POSITIONS.find(([en]) => en.includes(key))?.[1];
+  if (!row) return [];
+  const out = boxLangs(c, site).flatMap((l) => row[l.split("-")[0]] ?? []);
+  return [...new Set(out)];
 }
 
 // ---------------------------------------------------------------- the guard's question
@@ -3012,14 +3151,14 @@ export function derivedOption(approved: string, part: Part, c: FieldText, page: 
 /** The renderings of a recorded part: an amount's or an ID number's from that kind of value alone (an EIN also reads as
  *  a phone number when nothing says whose field it was). */
 const recordedRenderings = (approved: string, part: Part, c: FieldText, page: FieldText[], site?: string) =>
-  part === "num" || part.startsWith("id") ? numberRenderingsFor({ label: { en: "" }, value: approved }, c, site, part)
-    : part === "country" || part === "yesno" || part === "choice" || part === "web" ? wordRenderingsFor({ label: { en: "" }, value: approved }, c, site, part, page)
+  part === "num" || part.startsWith("id") ? numberRenderingsFor({ label: { en: "" }, value: approved }, c, site, part, page)
+    : part === "country" || part === "yesno" || part === "choice" || part === "web" || part === "position" ? wordRenderingsFor({ label: { en: "" }, value: approved }, c, site, part, page)
     : renderingsFor({ label: { en: "" }, value: approved }, c, page, site);
 
 const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day: "day", month: "month", year: "year", tel: "as the form writes numbers", tel_cc: "country code", tel_area: "area code", tel_local: "number without the area code", tel_prefix: "first three digits", tel_line: "last four digits",
   name_given: "first name", name_given_middle: "first and middle names", name_middle: "middle name", name_initial: "middle initial", name_family: "last name", name_family_suffix: "last name and suffix", name_family2: "second surname", name_suffix: "suffix", name_last_first: "last name first", name_whole: "full name",
   addr_whole: "whole address", addr_street: "street", addr_line1: "street without the suite", addr_unit: "suite or apartment", addr_number: "street number", addr_name: "street name", addr_name_type: "street name", addr_type: "street type", addr_locality: "suburb", addr_city: "city", addr_state: "state", addr_zip: "ZIP code", addr_state_zip: "state and ZIP code", addr_city_state: "city and state", addr_city_state_zip: "city, state and ZIP code", addr_city_zip: "city and postcode", addr_country: "country",
-  num: "as the form writes amounts", id: "without its dashes", id_1: "first group", id_2: "second group", id_3: "third group", id_4: "fourth group", country: "in the form's language", yesno: "in the form's language", choice: "the option that says it", web: "domain" };
+  num: "as the form writes amounts", id: "without its dashes", id_1: "first group", id_2: "second group", id_3: "third group", id_4: "fourth group", country: "in the form's language", yesno: "in the form's language", choice: "the option that says it", web: "domain", position: "in the form's language" };
 
 /** The ways an approved value may be written into this field, with the part each one covers (`parts`, where they differ
  *  from `part`: a given-names box may take "Robert" or "Robert J."). */
@@ -3083,17 +3222,17 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
   if (ad) {
     const box = addressBox(c, page);
     if (!box || box === "none") return null;
-    if (addressMisfits(f.label.en, c, page)) return null;
+    if (addressMisfits(f.label.en, c, page) || premisesAbroad(f.value, c, site)) return null;
     const r = addressRenderings(ad, box, c, page, site);
     return r.length ? { part: r[0].part, values: r.map((x) => x.value), parts: r.map((x) => x.part) } : null;
   }
-  return numberRenderingsFor(f, c, site) ?? wordRenderingsFor(f, c, site, undefined, page, v);
+  return numberRenderingsFor(f, c, site, undefined, page) ?? wordRenderingsFor(f, c, site, undefined, page, v);
 }
 
 /** An approved amount, measure or ID number written for this box, or null. */
-function numberRenderingsFor(f: { label: { en: string }; value: string }, c: FieldText, site?: string, want?: Part): { part: Part; values: string[]; parts?: Part[] } | null {
+function numberRenderingsFor(f: { label: { en: string }; value: string }, c: FieldText, site?: string, want?: Part, page: FieldText[] = [c]): { part: Part; values: string[]; parts?: Part[] } | null {
   const am = want && want !== "num" ? null : amountOf(f.value, f.label.en);
-  if (am) { const values = amountRenderings(am, c, site, f.label.en); return values.length ? { part: "num", values } : null; }
+  if (am) { const values = amountRenderings(am, c, site, f.label.en, page); return values.length ? { part: "num", values } : null; }
   const id = want && !want.startsWith("id") ? null : idOf(f.value, f.label.en);
   if (id) { const r = idKindMisfits(f.label.en, c) ? { values: [], parts: [] } : idRenderings(id, c); return r.values.length ? { part: r.parts[0], values: r.values, parts: r.parts } : null; }
   const sch = want && want !== "id" ? null : schemeIdOf(f.value);
@@ -3181,7 +3320,7 @@ export function shownOnPage(value: string, pageText: string, typed: string[] = [
  *  phone number's area code and the rest (run.ts counts the value as entered only then). */
 export function partsCover(parts: Iterable<string>, value = ""): boolean {
   const s = new Set(parts);
-  if (["whole", "date", "tel", "name_last_first", "name_whole", "num", "id", "country", "yesno", "choice", "web"].some((x) => s.has(x))) return true;
+  if (["whole", "date", "tel", "name_last_first", "name_whole", "num", "id", "country", "yesno", "choice", "web", "position"].some((x) => s.has(x))) return true;
   // an ID number typed in groups: every group of it
   const segs = idOf(value);
   if (segs && [...s].some((x) => /^id_\d$/.test(x))) return segs.every((_, i) => s.has(`id_${i + 1}`));
