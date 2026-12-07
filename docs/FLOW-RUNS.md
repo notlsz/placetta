@@ -165,7 +165,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
-### 2026-12-06, latest: a fifth blind set of choice boxes, and options that say the answer
+### 2026-12-07: a blind set from 22 more countries, and a name approved in parts
+
+A separate agent read 65 boxes from official forms of 22 countries no earlier set used (Andorra, Albania, Armenia,
+Barbados, Bangladesh, Bulgaria, the Bahamas, Botswana, Egypt, Fiji, Jordan, Liechtenstein, Latvia, Monaco, Moldova,
+Namibia, Nepal, Oman, Serbia, Tunisia, Ukraine, Uganda), read only, for a New Zealand company and its Brazilian director
+living in Singapore, with the director's given names and family name approved apart. Scored on main before any change:
+32 of 46 boxes, 34 of 59 right values, 3 wrong values in. Two of the three were one bug: a part of a name was split
+again as if it were a whole name ("Ana" alone in Monaco's "Prénoms", "Costa" in Fiji's "Last Name"; docs/LESSONS.md).
+After the fix (a part is never split, goes only in its own box, and one person's parts go joined into a box for the
+whole name, in the order its words, brackets or hint give): 36 of 46, 38 of 59, 1 wrong in, and the 13 earlier sets
+exactly as before. The set is test/fixtures/heldout-world.json. Open from it: the wrong one (a Singapore postcode in
+Latvia's box for the company's, which only the section's heading tells apart), country words in more languages
+(Catalan "Nacionalitat", Romanian "ţara" with a cedilla, Albanian, "Brazilian" in "Nationality (for individuals)"),
+place words (Romanian "localitatea", German "Sitz"), a street box beside a building box, and dates in print boxes that
+print no order.
+
+### 2026-12-06: a fifth blind set of choice boxes, and options that say the answer
 
 A separate agent collected 59 dropdowns, radio groups and tick boxes from official forms in 19 countries (Munich's
 Gaststättenerlaubnis, Amersfoort's horeca permit, Fribourg's Patentgesuch, Hong Kong's FEHB 245, Business France, Cape

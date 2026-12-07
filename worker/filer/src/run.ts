@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Browser, Page } from "playwright-core";
 import { APPLICANT_SIGNIN_MSG, confirmPattern, declarationLines, DECLARATION_MSG, einFillOk, passportDetail, fieldFor, inertScriptLink, secretControl, isFinal, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, paymentControl, onPortal, optionFor, reviewMismatch, staffMay, stopBesidesCard, stopLinesFilled, type From, type PageState } from "./guards.ts";
-import { deriveValue, derivedOption, partsCover, type Derived, type Part } from "./derive.ts";
+import { composedFields, composedValue, deriveValue, derivedOption, partsCover, type Derived, type Part } from "./derive.ts";
 import { type Model, TOOLS } from "./model.ts";
 import { actionKey, answerTier, guardRefused, pageTier, summarize, tierOf, type Why } from "./cascade.ts";
 import type { CallCost } from "./llm.ts";
@@ -945,7 +945,8 @@ export class Worker {
     if (ctx.pb?.playbook.review !== "entered") return missing;
     // a value typed whole, or a date or phone number typed in parts that cover it all (day, month and year)
     const parts = new Map<string, string[]>();
-    for (const t of ctx.trace) if ((t.action === "fill" || t.action === "select") && t.field) parts.set(t.field, [...(parts.get(t.field) ?? []), t.part ?? "whole"]);
+    // a name approved in parts and typed whole covers each part
+    for (const t of ctx.trace) if ((t.action === "fill" || t.action === "select") && t.field) for (const f of composedFields(ctx.f.payload, t.field)) parts.set(f, [...(parts.get(f) ?? []), f === t.field ? (t.part ?? "whole") : "whole"]);
     const valueOf = (label: string) => ctx.f.payload.fields?.find((f) => f.label.en === label)?.value ?? "";
     return missing.filter((label) => !(parts.has(label) && partsCover(parts.get(label)!, valueOf(label))));
   }
@@ -1377,6 +1378,8 @@ export class Worker {
       const here = st.controls.find((c) => c.selector === s.selector);
       const value = approved !== undefined && (s.action === "fill" || s.action === "select") && s.part
         ? (here ? (s.action === "fill" ? deriveValue(approved, s.part as Part, here, st.controls, st.url) : derivedOption(approved, s.part as Part, here, st.controls, st.url)) ?? undefined : undefined)
+        // a name approved in parts and typed whole ("Ana Luísa Ferreira Costa" in "Full name"), joined again for this page
+        : approved === undefined && s.action === "fill" && s.part === "name_whole" && s.field && here ? composedValue(p, s.field, "name_whole", here) ?? undefined
         : approved;
       if ((s.action === "fill" && !s.login && !s.card && value === undefined) || (s.action === "select" && value === undefined && !(s.option && ctx.taught))) return { ok: false, error: "no value" };
       // a taught playbook's checks run in code before a value is typed (the reviewed validators)

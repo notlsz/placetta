@@ -64,6 +64,13 @@
 // written in words, "Fewer than 50", or its number twice in two languages, "少於 100 人 Below 100"; "Speiseabgabe" is
 // serving food; an option that says the answer, "PATENT C (Betrieb ohne Alkohol)", "Live muziek", where the box asks
 // about that topic; a count in one place is not the approved count) 15, 15 and none.
+// heldout-world.json: 65 boxes from official forms of 22 countries not in the sets before (Andorra to Uganda), collected
+// blind on 2026-12-07 after set values-5's fixes, for a New Zealand company and its Brazilian director living in
+// Singapore, the director's given names and family name approved apart; scored before any change for it: main filled 32
+// of its 46 boxes and 34 of 59 right values, and let 3 wrong values in (the first of two given names alone in Monaco's
+// "Prénoms", the last word of a two-word family name in Fiji's "Last Name", a Singapore postcode in Latvia's box for the
+// company's); after a name approved in parts is never split again and goes joined into a box for the whole name (in the
+// order its words, its brackets or its hint give) 36, 38 and 1 (in KNOWN).
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -82,7 +89,7 @@ type Set = { approved: [string, string][]; items: Item[] };
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Set;
 // 1: collected first, with the rules written against it; 2: collected after, scored before any change for it
 // names: person-name boxes, collected before the name rules and scored on main first
-const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json") };
+const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json"), world: load("heldout-world.json") };
 const payloadOf = (set: Set): Payload => ({ fields: set.approved.map(([en, value]) => ({ label: { en, zh: en }, value })) });
 
 const control = (r: Raw, n: number): Control => ({ selector: `#c${n}`, tag: "input", type: "text", label: "", name: "", id: "", autocomplete: "", value: "", ...r });
@@ -212,6 +219,11 @@ const KNOWN: Record<string, string[]> = {
     // is Slovakia's and the approved amount is in euros, so the guard allows it, as it does a bare figure in a US box
     "sk-sro-zakladne-imanie: 12500", "sk-sro-zakladne-imanie: 12 500", "sk-sro-zakladne-imanie: 12500,00",
   ],
+  world: [
+    // the director's Singapore postcode in Latvia's "Postal code" box under "1.3. Registered address": the box's own words
+    // and its neighbours ("Country", "Telephone number") don't say whose; the section's heading does, and is not read yet
+    "lv-vid-vat-third-country-postal-code: 088443",
+  ],
   "values-4": [
     // Minneapolis's patio box has the same label ("Total square footage for business use:") and the same neighbours as
     // its indoor box, where the floor area is right: the form tells them apart by a "Private patio" choice above, which
@@ -333,4 +345,19 @@ test("held-out choice boxes from 19 more countries, collected after: bands in wo
   for (const id of ["de-muenchen-gastg-speiseabgabe", "nl-amersfoort-hev-amusement", "fr-businessfrance-projet-workforce", "hk-cfs-fehb245-staff-number", "ch-fribourg-patentgesuch-patent"]) {
     assert.ok(!s.missed.some((m) => m.startsWith(`${id}:`)), id);
   }
+});
+
+test("held-out boxes from 22 more countries, collected blind: a name approved in parts, a company abroad and its director", () => {
+  const s = score("world");
+  assert.equal(s.fields_filled, 36);
+  assert.equal(s.right_allowed, 38);
+  // given names never split ("Ana" alone in "Prénoms"), nor a family name ("Costa" in "Last Name")
+  for (const v of ["mc-monentreprise-notice-prenoms: Ana", "fj-frcs-individual-tin-last-name: Costa"]) assert.ok(!s.let_in.includes(v), v);
+  // the parts joined for a box for the whole name, in the order it asks
+  for (const id of ["bb-caipo-form28-director-full-name", "ug-ursb-form24-director-names", "ad-govern-t2fg030-empresa-estrangera-titular", "bs-scb-fcsp-company-name-of-applicant"]) {
+    assert.ok(!s.missed.some((m) => m.startsWith(`${id}:`)), id);
+  }
+  // what's left: dates in print forms' boxes that print no order, country and place words in more languages (Catalan
+  // "Nacionalitat", Romanian "ţara", German "Sitz"), two radio answers, and a street box beside a building box
+  assert.equal(s.missed.length, 21);
 });

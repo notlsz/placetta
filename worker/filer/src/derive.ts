@@ -11,7 +11,7 @@ import type { Payload } from "./types.ts";
 /** What the guard reads of a field: the page reader's control (page.ts), or a recorded one. */
 export type FieldText = { label: string; name?: string; id?: string; type?: string; tag?: string; hint?: string; max?: number; options?: string[]; selector?: string };
 export type Part = "date" | "day" | "month" | "year" | "tel" | "tel_cc" | "tel_area" | "tel_local" | "tel_prefix" | "tel_line" | NamePart | AddrPart | "num" | "id" | "id_1" | "id_2" | "id_3" | "id_4" | "country" | "yesno" | "choice" | "web";
-export type NamePart = "name_given" | "name_given_middle" | "name_middle" | "name_initial" | "name_family" | "name_family_suffix" | "name_family2" | "name_suffix" | "name_last_first";
+export type NamePart = "name_given" | "name_given_middle" | "name_middle" | "name_initial" | "name_family" | "name_family_suffix" | "name_family2" | "name_suffix" | "name_last_first" | "name_whole";
 export type Derived = { label: string; field: string; part: Part };
 
 // ---------------------------------------------------------------- dates
@@ -599,7 +599,7 @@ const SECOND_GIVEN = W("segundo nombre|second given name|second first name|secon
 const GIVEN_MIDDLE = W("(first|given|fore|christian)( names?)? ?(and|&|or|/)? ?middle( names?)?");
 const INITIAL_BOX = W("middle initial|middle init|middleinitial|mid init");
 // one box for the whole name, however its words run: no part of the name goes in alone ("Imię i nazwisko" is not the surname)
-const WHOLE_NAME = W("full name|first and last names?|first name and last name|name and surname|surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|imię i nazwisko|imie i nazwisko|nome e cognome|cognome e nome|nombre y apellidos?|apellidos y nombres?|apellidos nombres?|nom et prénoms?|nom et prenoms?|prénoms? et nom|prenoms? et nom|nom prénoms?|vor und nachname|vorname und nachname|vorname und name|name und vorname|nachname und vorname|nome completo|nombre completo|nom complet|vollständiger name|姓名|氏名|성명|фио|фамилия имя|имя фамилия|naam en voornamen|voornamen en achternaam");
+const WHOLE_NAME = W("full name|first and last names?|first name and last name|name and surname|surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|imię i nazwisko|imie i nazwisko|nome e cognome|cognome e nome|nombre y apellidos?|apellidos y nombres?|apellidos nombres?|nom et prénoms?|nom et prenoms?|prénoms? et nom|prenoms? et nom|nom prénoms?|vor und nachname|vorname und nachname|vorname und name|name und vorname|nachname und vorname|nome completo|nombre completo|nom complet|vollständiger name|姓名|氏名|성명|фио|фамилия имя|имя фамилия|naam en voornamen|voornamen en achternaam|nom i (els )?cognoms|nom i cognom|noms? et prénoms?|noms? et prenoms?|nazwisko i imię|nazwisko i imie|nome e apelidos?|first names? and surnames?");
 const SUFFIX_BOX = W("suffix|sfx|namesuffix|generation");
 const FAMILY2 = W("2º apellido|2o apellido|2 apellido|segundo apellido|apellido materno|second surname|second family name|maternal surname|apelido materno");
 const FAMILY = W("last name|last names|lastname|lname|last nm|surname|surnames|sur name|family name|family names|familyname|nom de famille|nachname|familienname|apellidos?|cognome|sobrenome|apelidos?|nazwisko|фамилия|efternamn|etternavn|sukunimi|achternaam|姓|성|氏");
@@ -615,7 +615,8 @@ type Box = NamePart | "ambiguous" | null;
 function boxOf(c: FieldText): Box {
   const own = nameWords(c);
   if (!own || NAME_NOT.test(own)) return null;
-  if (LAST_FIRST.test(c.label)) return "name_last_first";
+  // "Name of Applicant" with the hint "Full legal name (Surname, First, Middle)" asks for the last name first too
+  if (LAST_FIRST.test(c.label) || (c.hint && LAST_FIRST.test(c.hint) && !NAME_NOT.test(c.hint))) return "name_last_first";
   if (WHOLE_NAME.test(own)) return null;
   if (SECOND_GIVEN.test(own)) return "name_middle";
   const given = GIVEN.test(own) || own === "first";
@@ -676,6 +677,100 @@ function nameRenderings(n: Name, part: NamePart, c: FieldText, page: FieldText[]
   // in capitals where a form asks for them ("LIU"): the guard compares without case, so that is the same name
   return out;
 }
+
+// ---- a name approved in parts
+// A form that asks for given names and a family name apart ("Director's given names: Ana Luísa", "Director's family name:
+// Ferreira Costa") approves each part whole: neither is split again, and neither alone goes in a box for another part or
+// for the whole name. A box for the whole name ("Full name", "Names (first name and surname)", "Nom i cognoms", or "Name of
+// Applicant" with the hint "Surname, First, Middle") takes the parts joined in the order its words give: given names
+// first unless they say the family name comes first, and "Ferreira Costa, Ana Luísa" where they ask for it with a comma.
+// Only one person's parts are joined: the labels must say the same thing once the part's words are taken out ("Director's
+// given names" and "Director's family name"; "First name" and "Last name"), and that person must have one given and one
+// family name approved. A name in Chinese, Japanese or Korean script is not joined: how its parts run is the owner's.
+
+export type NameOf = "given" | "middle" | "family";
+/** The part of a name an approved field's label names, or null where it names the whole name or none. */
+export function labelNamePart(label: string): NameOf | null {
+  const t = label.trim();
+  if (!t || WHOLE_NAME.test(t) || LAST_FIRST.test(t) || FAMILY2.test(t) || NAME_NOT.test(t)) return null;
+  if (SECOND_GIVEN.test(t) || INITIAL_BOX.test(t)) return "middle";
+  if (GIVEN_MIDDLE.test(t)) return "given";
+  const given = GIVEN.test(t), family = FAMILY.test(t), middle = MIDDLE.test(t);
+  if (Number(given) + Number(family) + Number(middle) !== 1) return null;
+  return given ? "given" : family ? "family" : "middle";
+}
+const PART_WORDS = new RegExp([GIVEN, FAMILY, MIDDLE, SECOND_GIVEN, INITIAL_BOX, GIVEN_MIDDLE].map((r) => r.source).join("|"), "giu");
+/** Whose name a part's label is about: its words without the part's ("Director's given names" → "directors"). */
+const ownerOf = (label: string) => words(label.replace(PART_WORDS, " ")).filter((w) => !/^(s|names?)$/.test(w)).join(" ");
+const PART_VALUE = /^[\p{L}][\p{L}\p{M}'’.\- ]*$/u;
+const CJK_ANY = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+
+export type Composed = { label: string; fields: string[]; given: string; middle?: string; family: string };
+/** Each person whose name is approved in parts, with the parts joined: one given and one family name (and at most one
+ *  middle name) whose labels name the same person. */
+export function composedNames(p: Payload): Composed[] {
+  const by = new Map<string, { given: { label: string; value: string }[]; middle: { label: string; value: string }[]; family: { label: string; value: string }[] }>();
+  for (const f of p.fields ?? []) {
+    const part = labelNamePart(f.label.en), v = f.value.trim().replace(/\s+/g, " ");
+    if (!part || !v) continue;
+    const k = ownerOf(f.label.en), e = by.get(k) ?? { given: [], middle: [], family: [] };
+    e[part].push({ label: f.label.en, value: v });
+    by.set(k, e);
+  }
+  const out: Composed[] = [];
+  for (const e of by.values()) {
+    if (e.given.length !== 1 || e.family.length !== 1 || e.middle.length > 1) continue;
+    const parts = [e.given[0], ...e.middle, e.family[0]];
+    if (!parts.every((x) => PART_VALUE.test(x.value) && !CJK_ANY.test(x.value) && !BUSINESS_WORD.test(x.value))) continue;
+    out.push({ label: parts.map((x) => x.label).join(" + "), fields: parts.map((x) => x.label), given: e.given[0].value, middle: e.middle[0]?.value, family: e.family[0].value });
+  }
+  return out;
+}
+
+/** The order a box for a person's whole name asks for, from its words, the words in its brackets and its hint; null for any
+ *  other box, and for a box for someone else's name or a name other than today's. */
+const FAMILY_FIRST_WHOLE = W("surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|cognome e nome|apellidos y nombres?|apellidos nombres?|noms? et prénoms?|noms? et prenoms?|nom prénoms?|nom prenoms?|name und vorname|nachname und vorname|nazwisko i imię|nazwisko i imie|фио|фамилия имя|naam en voornamen|姓名|氏名|성명");
+export function wholeNameBox(c: FieldText): "given_first" | "family_first" | "last_first" | null {
+  if (c.tag === "select" || c.type === "date" || /^(radio|checkbox)$/i.test(c.type ?? "")) return null;
+  const label = c.label.replace(/[:：*]/g, " "), hint = c.hint ?? "";
+  if (NAME_NOT.test(label) || NAME_NOT.test(hint)) return null;
+  if (LAST_FIRST.test(label) || LAST_FIRST.test(hint)) return "last_first";
+  const own = [label, c.name, c.id].filter(Boolean).join(" ");
+  if (FAMILY_FIRST_WHOLE.test(own)) return "family_first";
+  if (WHOLE_NAME.test(own)) return "given_first";
+  // the label names no part ("Titular o representant legal", "Name of Applicant") and its hint asks for the whole name
+  if (!namePart(c) && (FAMILY_FIRST_WHOLE.test(hint) || WHOLE_NAME.test(hint))) return FAMILY_FIRST_WHOLE.test(hint) ? "family_first" : "given_first";
+  return null;
+}
+
+/** The ways a name approved in parts is written whole in this box. */
+function composedRenderings(n: Composed, c: FieldText): string[] {
+  const order = wholeNameBox(c);
+  if (!order) return [];
+  const given = [n.given, n.middle].filter(Boolean).join(" ");
+  return [order === "last_first" ? `${n.family}, ${given}` : order === "family_first" ? `${n.family} ${given}` : `${given} ${n.family}`];
+}
+
+/** What a recorded step that typed a name approved in parts types now (run.ts replay), or null. */
+export function composedValue(p: Payload, field: string, part: Part, c: FieldText): string | null {
+  if (part !== "name_whole") return null;
+  const n = composedNames(p).find((x) => x.label === field);
+  return n ? composedRenderings(n, c)[0] ?? null : null;
+}
+
+/** The approved fields a value was typed for: the parts of a name typed whole, else the field itself. */
+export const composedFields = (p: Payload, field: string) => composedNames(p).find((x) => x.label === field)?.fields ?? [field];
+
+/** Whether a value approved as one part of a name may go in this box: a box for that part, or a box that says nothing of
+ *  names. Never a box for another part, nor one for the whole name where the rest of the name is approved too. */
+function partFits(label: string, c: FieldText, page: FieldText[], p?: Payload): boolean {
+  const part = labelNamePart(label);
+  if (!part) return true;
+  const np = namePart(c, page);
+  if (np) return PART_BOXES[part].includes(np);
+  return !(wholeNameBox(c) && p && composedNames(p).some((x) => x.fields.includes(label)));
+}
+const PART_BOXES: Record<NameOf, NamePart[]> = { given: ["name_given", "name_given_middle"], middle: ["name_middle", "name_initial"], family: ["name_family"] };
 
 // ---------------------------------------------------------------- addresses
 // Agency forms split a US address into boxes: the street (or line 1 and line 2, or its number, name and type), the
@@ -1779,7 +1874,7 @@ const WEB_VALUE = /^(https?:\/\/)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i;
  *  takes only one, and a box for a web address only one (never the business's name or its email). An approved country
  *  goes in a box that takes a country only where it is that box's country by whose it is and by which tie: the owner's
  *  citizenship never goes in "Country of headquarters". Every other value may. */
-export function exactFits(f: { label: { en: string }; value: string }, c?: FieldText, page?: FieldText[], site?: string): boolean {
+export function exactFits(f: { label: { en: string }; value: string }, c?: FieldText, page?: FieldText[], site?: string, p?: Payload): boolean {
   if (!c) return true;
   const v = f.value.trim(), yn = yesNoOf(v);
   if (yn !== null) {
@@ -1794,6 +1889,8 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     if (web && !email && (EMAIL_VALUE.test(v) || !WEB_VALUE.test(v))) return false;
   }
   if (PHONE_FIELD.test(f.label.en) && telOf(v) && lineClash(f.label.en, c)) return false;
+  // given names alone never go in a box for the family name or the whole name ("Ana Luísa" in "Full name")
+  if (!partFits(f.label.en, c, page ?? [c], p)) return false;
   const code = countryValueOf(v, f.label.en);
   if (code && countryMisfits(f.label.en, c, site, page ?? [c])) return false;
   // a box for one part of an address (a postcode, a town, a building's number) takes neither a whole address nor a
@@ -1912,6 +2009,8 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
       return { label: `${f.label.en} (${PART_NAME[part]})`, field: f.label.en, part };
     }
   }
+  // a name approved in parts, joined for a box that asks for the whole name
+  for (const n of composedNames(p)) if (composedRenderings(n, c).some((x) => same(x, v))) return { label: `${n.label} (${PART_NAME.name_whole})`, field: n.label, part: "name_whole" };
   return null;
 }
 
@@ -1948,6 +2047,10 @@ export function readingsFor(p: Payload, c: FieldText, page: FieldText[] = [c], s
       if (d?.field === f.label.en) { out.push({ field: f.label.en, part: d.part, value: v }); break; }
     }
   }
+  for (const n of composedNames(p)) {
+    const v = composedRenderings(n, c)[0];
+    if (v && derivedFor(v, p, c, page, site)?.field === n.label) out.push({ field: n.label, part: "name_whole", value: v });
+  }
   return out;
 }
 
@@ -1975,7 +2078,7 @@ const recordedRenderings = (approved: string, part: Part, c: FieldText, page: Fi
     : renderingsFor({ label: { en: "" }, value: approved }, c, page, site);
 
 const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day: "day", month: "month", year: "year", tel: "as the form writes numbers", tel_cc: "country code", tel_area: "area code", tel_local: "number without the area code", tel_prefix: "first three digits", tel_line: "last four digits",
-  name_given: "first name", name_given_middle: "first and middle names", name_middle: "middle name", name_initial: "middle initial", name_family: "last name", name_family_suffix: "last name and suffix", name_family2: "second surname", name_suffix: "suffix", name_last_first: "last name first",
+  name_given: "first name", name_given_middle: "first and middle names", name_middle: "middle name", name_initial: "middle initial", name_family: "last name", name_family_suffix: "last name and suffix", name_family2: "second surname", name_suffix: "suffix", name_last_first: "last name first", name_whole: "full name",
   addr_whole: "whole address", addr_street: "street", addr_line1: "street without the suite", addr_unit: "suite or apartment", addr_number: "street number", addr_name: "street name", addr_name_type: "street name", addr_type: "street type", addr_locality: "suburb", addr_city: "city", addr_state: "state", addr_zip: "ZIP code", addr_state_zip: "state and ZIP code", addr_city_state: "city and state", addr_city_state_zip: "city, state and ZIP code", addr_country: "country",
   num: "as the form writes amounts", id: "without its dashes", id_1: "first group", id_2: "second group", id_3: "third group", id_4: "fourth group", country: "in the form's language", yesno: "in the form's language", choice: "the option that says it", web: "domain" };
 
@@ -2012,7 +2115,8 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
     return { part: tp, values };
   }
   // a name only from a field the customer approved as one person's name
-  const nm = f.label.en === "" || personField(f.label.en) ? nameOf(f.value) : null;
+  // ("Director's given names: Ana Luísa" is two given names, never given "Ana" and family "Luísa")
+  const nm = f.label.en === "" || (personField(f.label.en) && !labelNamePart(f.label.en)) ? nameOf(f.value) : null;
   if (nm) {
     const np = namePart(c, page);
     if (!np) return null;
@@ -2106,7 +2210,7 @@ export function shownOnPage(value: string, pageText: string, typed: string[] = [
  *  phone number's area code and the rest (run.ts counts the value as entered only then). */
 export function partsCover(parts: Iterable<string>, value = ""): boolean {
   const s = new Set(parts);
-  if (["whole", "date", "tel", "name_last_first", "num", "id", "country", "yesno", "choice", "web"].some((x) => s.has(x))) return true;
+  if (["whole", "date", "tel", "name_last_first", "name_whole", "num", "id", "country", "yesno", "choice", "web"].some((x) => s.has(x))) return true;
   // an ID number typed in groups: every group of it
   const segs = idOf(value);
   if (segs && [...s].some((x) => /^id_\d$/.test(x))) return segs.every((_, i) => s.has(`id_${i + 1}`));

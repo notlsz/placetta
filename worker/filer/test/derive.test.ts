@@ -3,7 +3,7 @@
 // and the review check finds it on the page. The held-out set of real agency fields is test/heldout.test.ts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addressBox, addressOf, countryCodeOf, siteCountry, dateOf, datePart, dateFormat, deriveValue, derivedOption, nameOf, namePart, partsCover, personField, readingsFor, shownOnPage, telOf, telPart, usAddressOf, type FieldText } from "../src/derive.ts";
+import { addressBox, addressOf, composedFields, composedValue, countryCodeOf, siteCountry, dateOf, datePart, dateFormat, deriveValue, derivedOption, nameOf, namePart, partsCover, personField, readingsFor, shownOnPage, telOf, telPart, usAddressOf, type FieldText } from "../src/derive.ts";
 import { fieldFor, optionFor, reviewMismatch, type Control } from "../src/guards.ts";
 import type { Payload } from "../src/types.ts";
 
@@ -983,6 +983,59 @@ test("the bug hunt's finds after the live bench: beer and wine are alcohol in ev
   // and what the clause doesn't touch stays: an email box, a file number
   assert.equal(addressBox(box("Email address on file with the Secretary of State")), "none");
   assert.equal(addressBox(box("Secretary of State File Number")), "none");
+});
+
+test("a name approved in parts: each part goes whole into its own box, and the parts go joined into a box for the whole name", () => {
+  const N: Payload = { fields: [
+    { label: { en: "Business name", zh: "" }, value: "Kestrel Lane Tea House Limited" },
+    { label: { en: "Director's given names", zh: "" }, value: "Ana Luísa" },
+    { label: { en: "Director's family name", zh: "" }, value: "Ferreira Costa" },
+    { label: { en: "Owner first name", zh: "" }, value: "Mary Ann" },
+  ] };
+  const ok = (v: string, c: Control, page?: Control[]) => !!fieldFor(v, N, c, page);
+  // each part is approved whole: "Ana Luísa" is two given names, never given "Ana" and family "Luísa"
+  const first = box("Prénoms – First names :"), last = box("Last Name:");
+  assert.ok(ok("Ana Luísa", first) && ok("Ferreira Costa", last));
+  for (const v of ["Ana", "Luísa"]) assert.ok(!ok(v, first), v);
+  for (const v of ["Costa", "Ferreira"]) assert.ok(!ok(v, last), v);
+  assert.ok(!ok("Ann", box("Last name")), "an owner's first names are not a first and a last name");
+  // and alone it goes in no box for another part, nor in one for the whole name
+  assert.ok(!ok("Ana Luísa", last) && !ok("Ferreira Costa", first));
+  assert.ok(!ok("Ana Luísa", box("Full name:")) && !ok("Ferreira Costa", box("Full name:")));
+  // the whole name, in the order the box's words, its brackets or its hint give
+  const whole: [Control, string][] = [
+    [box("Full name:"), "Ana Luísa Ferreira Costa"],
+    [box("Names (first name and surname)"), "Ana Luísa Ferreira Costa"],
+    [box("Titular o representant legal:", { hint: "Indiqueu el nom i els cognoms del titular o representant legal de l'empresa." }), "Ana Luísa Ferreira Costa"],
+    [box("Name of Applicant", { hint: "Full legal name of Applicant -(Surname, First, Middle)" }), "Ferreira Costa, Ana Luísa"],
+    [box("Nom et prénoms"), "Ferreira Costa Ana Luísa"],
+  ];
+  for (const [c, v] of whole) {
+    assert.deepEqual(fieldFor(v, N, c), { label: "Director's given names + Director's family name (full name)", field: "Director's given names + Director's family name", part: "name_whole" }, c.label);
+    assert.deepEqual(readingsFor(N, c).map((r) => r.value), [v], c.label);
+  }
+  assert.ok(!ok("Ferreira Costa Ana Luísa", box("Full name:")) && !ok("Ana Luísa Ferreira Costa", box("Nom et prénoms")), "the other order");
+  assert.ok(!ok("Ana Luísa Ferreira Costa", box("Father's full name")) && !ok("Ana Luísa Ferreira Costa", box("Full Name / Trade Name")), "someone else's, or a business's");
+  assert.ok(!ok("Ana Luísa Ferreira Costa", box("Business name")) && !ok("Ana Luísa Ferreira Costa", box("Nationality")));
+  // a replay types the whole name again, joined for the box as this run's page shows it; typed whole, it covers both parts
+  assert.equal(composedValue(N, "Director's given names + Director's family name", "name_whole", box("Surname, first name")), "Ferreira Costa, Ana Luísa");
+  assert.equal(composedValue(N, "Owner first name", "name_whole", box("Full name")), null);
+  assert.deepEqual(composedFields(N, "Director's given names + Director's family name"), ["Director's given names", "Director's family name"]);
+  assert.ok(partsCover(["name_whole"]));
+  // "First name" and "Last name" with nobody named are one person's too
+  const F: Payload = { fields: [{ label: { en: "First name", zh: "" }, value: "Jimmy" }, { label: { en: "Last name", zh: "" }, value: "Liu" }] };
+  assert.ok(fieldFor("Jimmy Liu", F, box("Full name")));
+  // two people, each joined apart; two given names for one person, or a name in Chinese script, are not joined
+  const two: Payload = { fields: [...N.fields!, { label: { en: "Secretary's given names", zh: "" }, value: "Rui" }, { label: { en: "Secretary's family name", zh: "" }, value: "Tavares" }] };
+  assert.ok(fieldFor("Rui Tavares", two, box("Full name")) && fieldFor("Ana Luísa Ferreira Costa", two, box("Full name")));
+  assert.ok(!fieldFor("Rui Ferreira Costa", two, box("Full name")) && !fieldFor("Ana Luísa Tavares", two, box("Full name")));
+  const dup: Payload = { fields: [...F.fields!, { label: { en: "Given name", zh: "" }, value: "Jim" }] };
+  assert.ok(!fieldFor("Jimmy Liu", dup, box("Full name")) && !fieldFor("Jim Liu", dup, box("Full name")));
+  const cjk: Payload = { fields: [{ label: { en: "Given name", zh: "" }, value: "吉米" }, { label: { en: "Family name", zh: "" }, value: "刘" }] };
+  assert.ok(!fieldFor("吉米 刘", cjk, box("Full name")) && !fieldFor("刘 吉米", cjk, box("姓名")));
+  // a whole approved name goes last name first where only the hint asks for it that way
+  const W2: Payload = { fields: [{ label: { en: "Applicant's full name", zh: "" }, value: "Jimmy Liu" }] };
+  assert.ok(fieldFor("Liu, Jimmy", W2, box("Name of Applicant", { hint: "Full legal name of Applicant -(Surname, First, Middle)" })));
 });
 
 // the fourth blind set's approved values: a US company with a Mexican owner who lives in Spain, a "No" to live music
