@@ -1276,6 +1276,32 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
 /* ---------------------------------- memory ---------------------------------- */
 
 const ago = (iso: string, zh: boolean) => fmtAgo(iso, zh ? "zh" : "en");
+/** Human checks on agency sites (captcha_standing, the founder Dec 7: "a choice/button that allows odelia to conduct all
+ *  captcha on behalf of the user for one month"). One switch: for 30 days a person on Placetta's team does every agency
+ *  site's "prove you're human" check and Odelia carries on. A person each time, never software; it ends by itself. */
+function useHumanChecksRow(): Row | null {
+  const { cloud, lang, say } = useApp();
+  const zh = lang === "zh";
+  const ws = cloud?.wsId;
+  const [st, setSt] = useState<api.CaptchaStanding | "none" | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { let live = true; if (ws) void api.captchaStanding(ws).then(v => { if (live) setSt(v); }, () => { if (live) setSt("none"); }); return () => { live = false; }; }, [ws]);
+  if (!cloud || !ws || st === "none") return null;
+  const flip = (on: boolean) => {
+    setBusy(true);
+    void api.setCaptchaStanding(ws, on).then(v => { setSt(v); say(on ? (zh ? "好的。接下来 30 天，快哉团队为您完成所有真人验证。" : "Done. For 30 days, Placetta's team does every human check for you.") : zh ? "已停止。之后出现真人验证时会先问您。" : "Stopped. You'll be asked when a human check comes up."); },
+      e => say((e as api.ApiError).message || (zh ? "未能保存" : "Couldn't save that"))).finally(() => setBusy(false));
+  };
+  return {
+    label: B("Human checks on agency sites", "机构网站的真人验证"),
+    sub: st ? (zh ? `快哉团队的工作人员为您完成，至 ${fmtDay(st.until, lang)}。之后恢复为先问您。` : `A person on Placetta's team does them for you until ${fmtDay(st.until, lang)}. Then you're asked again.`)
+      : zh ? "开启后 30 天内，任何机构网站要求“证明您是真人”时，由快哉团队的工作人员完成，Odelia 随后继续办理。" : "Turn on, and for 30 days a person on Placetta's team does every \"prove you're human\" check, then Odelia carries on.",
+    right: cloud.owner
+      ? <Toggle on={!!st} set={flip} label={zh ? "30 天内由快哉团队完成所有真人验证" : "Placetta's team does every human check for 30 days"} disabled={busy || st === undefined} />
+      : <em className="lock">{st ? (zh ? "已开启" : "On") : zh ? "仅所有者可开启" : "Owners only"}</em>,
+  };
+}
+
 function Toggle({ on, set, label, disabled }: { on: boolean; set: (v: boolean) => void; label: string; disabled?: boolean }) {
   return <label className="switch" onClick={e => e.stopPropagation()}><input type="checkbox" checked={on} disabled={disabled} onChange={e => set(e.target.checked)} aria-label={label} /><i /></label>;
 }
@@ -1864,6 +1890,7 @@ export function Settings() {
   // what is being typed in the hex box; null shows the color in force
   const [hexDraft, setHexDraft] = useState<string | null>(null);
   const own = !!accent && !ACCENTS.some(c => c.toLowerCase() === accent.toLowerCase());
+  const humanChecks = useHumanChecksRow();
   useEffect(() => { if (accent) applyAccent(accent); }, [theme, accent]);
   const [pinSt, setPinSt] = useState<api.PinStatus | null>(null);
   const [del, setDel] = useState(false);
@@ -1993,7 +2020,7 @@ export function Settings() {
           {show("brules") && <BusinessRulesGroup />}
           {show("phone") && <PhoneGroup />}
           <Group id="approvals" hidden={!show("approvals")} title={B("Approvals", "批准")} note={B("Placetta prepares on its own. It never buys, pays or sends without your approval, and never files without it unless you signed Autopilot (above), which you can turn off in one tap.", "快哉会自行准备材料，但未经您批准绝不购买、付款或发送；除非您签署了“自动驾驶”授权（见上方，可一键关闭），否则也绝不提交。")}
-            rows={[B("Every filing with a government agency, unless your Autopilot authorization covers it", "向政府机构提交的每一项申请（您的自动驾驶授权涵盖的除外）"), B("Every payment", "每一笔付款"), B("Every message sent for you, unless an Always allow rule you set covers it", "代您发送的每一条消息（您设置的“始终允许”规则除外）")].map(l => ({ label: l, right: <em className="lock">{t("alwaysOn")}</em> }))} />
+            rows={[...[B("Every filing with a government agency, unless your Autopilot authorization covers it", "向政府机构提交的每一项申请（您的自动驾驶授权涵盖的除外）"), B("Every payment", "每一笔付款"), B("Every message sent for you, unless an Always allow rule you set covers it", "代您发送的每一条消息（您设置的“始终允许”规则除外）")].map(l => ({ label: l, right: <em className="lock">{t("alwaysOn")}</em> }) as Row), ...(humanChecks ? [humanChecks] : [])]} />
           {show("spending") && <SpendingGroup />}
           {show("bank") && <BankGroup />}
           {show("memory") && <MemoryGroup />}

@@ -64,6 +64,7 @@
     "test:documents": "esbuild scripts/documents-test.ts --bundle --platform=node --format=esm --outfile=.documents-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --external:pdfjs-dist --log-level=error && node .documents-test.mjs; s=$?; rm -f .documents-test.mjs; exit $s",
     "test:incumbents": "esbuild scripts/incumbents-test.ts --bundle --platform=node --format=esm --outfile=.incumbents-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .incumbents-test.mjs; s=$?; rm -f .incumbents-test.mjs; exit $s",
     "test:ear": "node scripts/ear-e2e.mjs",
+    "test:overhead": "esbuild scripts/overhead-test.ts --bundle --platform=node --format=esm --outfile=.overhead-test.mjs --log-level=error && node .overhead-test.mjs; s=$?; rm -f .overhead-test.mjs; exit $s",
     "test:bounty": "esbuild scripts/bounty-variants-test.ts --bundle --platform=node --format=esm --outfile=.bounty-variants-test.mjs '--external:*.pdf?inline' --log-level=error && node .bounty-variants-test.mjs; s=$?; rm -f .bounty-variants-test.mjs; exit $s",
     "test:presence": "esbuild scripts/presence-test.ts --bundle --platform=node --format=esm --outfile=.presence-test.mjs --log-level=error && node .presence-test.mjs; s=$?; rm -f .presence-test.mjs; exit $s",
     "test:speech": "esbuild scripts/speech-test.ts --bundle --platform=node --format=esm --outfile=.speech-test.mjs --log-level=error && node .speech-test.mjs; s=$?; rm -f .speech-test.mjs; exit $s",

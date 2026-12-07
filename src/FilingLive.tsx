@@ -11,6 +11,8 @@ import { ReviewBadges } from "./Specialist";
 import { outlineOf, progressOf } from "./filingProgress";
 import { ONLINE_FILING, useOnlineFiling } from "./onlineFiling";
 import { masked } from "./fieldMask";
+import { okSpot, placeSpot, type Fit, type Spot } from "./shotSpot";
+import { inkOn } from "./presence";
 export { masked };
 import { OdeliaBrowser, embedUrl, type PaneMode, type PanePage } from "./OdeliaBrowser";
 import { RECORDING_KINDS } from "./recordingConsent";
@@ -26,7 +28,8 @@ import * as api from "./cloud/api";
 
 type Kind = "check" | "open" | "page" | "fill" | "upload" | "click" | "refused" | "review" | "pay" | "submit" | "submitted" | "sent"
   | "needs" | "team" | "stopped" | "retry" | "info";
-type Ev = { kind: Kind; at?: string; text: Bi; label?: Bi; value?: string; frame?: number; row?: number; ref?: string };
+/** spot: where on its page's picture the step was done (worker/filer/src/spot.ts), when the worker logged it. */
+type Ev = { kind: Kind; at?: string; text: Bi; label?: Bi; value?: string; frame?: number; row?: number; ref?: string; spot?: Spot };
 type Frame = { kind: "page" | "review" | "done"; title: Bi; rows: { label: Bi; value: string }[]; img?: string; note?: Bi };
 type State = "queued" | "running" | "needs_you" | "done" | "team" | "stopped" | "failed" | "held";
 export type Run = {
@@ -80,10 +83,10 @@ function fromFiling(f: Filing, app: Application): Run {
         const fr = frames[page];
         const v = e.kind === "upload" ? label : e.value ?? "";
         if (fr) fr.rows.push({ label: { en: label, zh: e.zh.replace(/^已(填写|上传) ?/, "") || label }, value: masked(label, v) });
-        events.push({ kind: e.kind, at, text, label: fr ? fr.rows[fr.rows.length - 1].label : { en: label, zh: label }, value: v ? masked(label, v) : undefined, frame: page >= 0 ? page : undefined, row: fr ? fr.rows.length - 1 : undefined });
+        events.push({ kind: e.kind, at, text, label: fr ? fr.rows[fr.rows.length - 1].label : { en: label, zh: label }, value: v ? masked(label, v) : undefined, frame: page >= 0 ? page : undefined, row: fr ? fr.rows.length - 1 : undefined, spot: okSpot(e.spot) ?? undefined });
         break;
       }
-      case "click": events.push({ kind: "click", at, text, frame: page >= 0 ? page : undefined }); break;
+      case "click": events.push({ kind: "click", at, text, frame: page >= 0 ? page : undefined, spot: okSpot(e.spot) ?? undefined }); break;
       case "refused": events.push({ kind: "refused", at, text }); break;
       case "review_page": case "submit": {
         if (e.ref && isImg(e.ref)) { frames.push({ kind: "review", title: B("Review page", "核对页面"), rows: [], img: e.ref }); page = frames.length - 1; }
@@ -287,12 +290,15 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
   const lastPage = evs.map(e => e.kind === "page" || e.kind === "review").lastIndexOf(true);
   const fills = evs.slice(lastPage + 1).filter(e => e.kind === "fill");
   const paneFrame = state === "done" ? run.frames.find(x => x.kind === "done") ?? nowFrame : nowFrame;
+  // where she last worked on the page shown (a real filing's logged spot): her frame goes there on its picture
+  const nowAt = [...evs].reverse().find(e => e.spot && e.frame !== undefined && run.frames[e.frame] === nowFrame);
+  const paneAt = paneFrame === nowFrame && state !== "done" ? nowAt : undefined;
   const panePage: PanePage | null = run.sample
     ? { kind: "sample", page: paneFrame ?? null, filled: playing ? fills.length : Infinity, focus: playing && evs.at(-1)?.kind === "fill" ? evs.at(-1)?.row ?? null : null, agency: run.app.agency, confirmation: run.confirmation,
       // the button she's pressing as the step shows, so her cursor presses it on the page (src/presence.ts)
       pressing: playing ? (evs.at(-1)?.kind === "click" ? "next" : evs.at(-1)?.kind === "submit" ? "submit" : null) : null }
     : (paneMode === "mine" || paneMode === "step") && f?.handoff_url ? { kind: "live", url: embedUrl(f.handoff_url) }
-    : paneFrame ? { kind: "picture", node: <Shot frame={paneFrame} host={run.host} /> } : null;
+    : paneFrame ? { kind: "picture", node: <Shot frame={paneFrame} host={run.host} spot={paneAt?.spot} press={paneAt?.kind === "click"} /> } : null;
 
   return (
     <section className={"fl st-" + state + (embedded ? " embedded" : "")} aria-label={zh ? `${b(run.app.name)}的提交过程` : `Filing the ${b(run.app.name).toLowerCase()}`}>
@@ -318,7 +324,7 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
             : (zh ? `共 ${prog.of} 个页面` : `${prog.of} pages to go through`)}</b></p>
           <span className="fl-bar" role="progressbar" aria-valuemin={0} aria-valuemax={prog.of} aria-valuenow={prog.done} aria-label={zh ? "进度" : "Progress"}><i style={{ width: `${Math.round((100 * prog.done) / prog.of)}%` }} /></span>
           <ol className="fl-steps">{prog.steps.map((s, i) => <li key={i} className={"s-" + s.state}>{s.state === "done" ? <I.check /> : <em>{i + 1}</em>}<span>{s.page}</span></li>)}</ol>
-          {nowFrame && state !== "done" && <button type="button" className="fl-live" onClick={() => setPane(true)} aria-label={zh ? "打开 Odelia 的浏览器" : "Open Odelia's browser"}><Shot frame={nowFrame} host={run.host} /></button>}
+          {nowFrame && state !== "done" && <button type="button" className="fl-live" onClick={() => setPane(true)} aria-label={zh ? "打开 Odelia 的浏览器" : "Open Odelia's browser"}><Shot frame={nowFrame} host={run.host} spot={state === "running" ? nowAt?.spot : undefined} press={nowAt?.kind === "click"} /></button>}
         </div>
       )}
 
@@ -439,7 +445,7 @@ function ReceiptView({ run, onClose, onSave }: { run: Run; onClose: () => void; 
   );
 }
 
-function Shot({ frame, host, hi, small }: { frame: Frame; host: string; hi?: number; small?: boolean }) {
+function Shot({ frame, host, hi, small, spot, press }: { frame: Frame; host: string; hi?: number; small?: boolean; spot?: Spot; press?: boolean }) {
   const { b, cloud } = useApp();
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
@@ -447,7 +453,32 @@ function Shot({ frame, host, hi, small }: { frame: Frame; host: string; hi?: num
     if (frame.img && cloud) void cloud.fileUrl(frame.img).then(u => { if (live) setUrl(u); });
     return () => { live = false; };
   }, [frame.img, cloud]);
-  if (frame.img) return <span className={"shot img" + (small ? " sm" : "")}>{url ? <img src={url} alt={b(frame.title)} /> : <i />}</span>;
+  // Her frame on the page's own picture, where the worker says she filled or pressed (src/shotSpot.ts): the picture
+  // slides so the spot is in view, and nothing is drawn until the picture has a size to be placed on.
+  const box = useRef<HTMLSpanElement>(null), pic = useRef<HTMLImageElement>(null);
+  const [fit, setFit] = useState<Fit | null>(null);
+  const measure = useCallback(() => {
+    const el = box.current, im = pic.current;
+    if (!el || !im || !im.naturalWidth) return;
+    const r = el.getBoundingClientRect();
+    setFit({ iw: im.naturalWidth, ih: im.naturalHeight, cw: r.width, ch: r.height, contain: getComputedStyle(im).objectFit === "contain" });
+  }, []);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || small || !spot || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure, small, spot, url]);
+  const at = !small && spot && url ? placeSpot(spot, fit) : null;
+  // her name in whichever of white or ink reads on her color (a business may choose a pale one), as on a live page
+  const tagInk = useMemo(() => { try { return at ? inkOn(getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#4D73A3") : "#FFFFFF"; } catch { return "#FFFFFF"; } }, [at]);
+  if (frame.img) return (
+    <span ref={box} className={"shot img" + (small ? " sm" : "")}>
+      {url ? <img ref={pic} src={url} alt={b(frame.title)} onLoad={measure} style={at ? { objectPosition: `50% ${at.posY}%` } : undefined} /> : <i />}
+      {at && <span className={"shot-at" + (press ? " press" : "")} style={{ left: at.left, top: at.top, width: at.width, height: at.height }} aria-hidden="true"><em style={{ color: tagInk }}>Odelia</em></span>}
+    </span>
+  );
   return (
     <span className={"shot draw k-" + frame.kind + (small ? " sm" : "")} aria-hidden={small}>
       <span className="sh-bar"><i /><i /><i /><em>{host}</em>{frame.note && !small && <small className="sh-tag">{b(frame.note)}</small>}</span>
@@ -499,7 +530,7 @@ function Replay({ run, start, onClose }: { run: Run; start: number; onClose: () 
           <span>{b(run.app.agency)}{run.sample ? (zh ? "，示例" : ", sample") : ""}</span>
           <button type="button" className="icbtn" onClick={onClose} aria-label={zh ? "关闭" : "Close"}><I.x /></button>
         </header>
-        <div className="rp-stage">{frame ? <Shot frame={frame} host={run.host} hi={e.frame === fi ? e.row : undefined} /> : <span className="shot blank"><b>{b(e.text)}</b></span>}</div>
+        <div className="rp-stage">{frame ? <Shot frame={frame} host={run.host} hi={e.frame === fi ? e.row : undefined} spot={e.frame === fi ? e.spot : undefined} press={e.kind === "click"} /> : <span className="shot blank"><b>{b(e.text)}</b></span>}</div>
         <div className="rp-cap" aria-live="polite">
           <span className="rp-n">{i + 1} / {evs.length}</span>
           <span className="rp-tx"><b>{e.label && (e.kind === "fill" || e.kind === "upload") ? b(e.label) : b(e.text)}</b>{e.value && <em>{e.value}</em>}{(e.kind === "fill" || e.kind === "upload") && <small><I.check />{zh ? "与您批准的一致" : "Matches what you approved"}</small>}</span>

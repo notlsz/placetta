@@ -319,6 +319,15 @@ export class SupabaseStore implements Store, StatusStore {
   async saveLicense(j: StatusJob, name: string, bytes: Uint8Array) {
     return await this.saveDoc({ id: j.filing_id, workspace_id: j.workspace_id } as Filing, name, bytes, "application/pdf");
   }
+  /** The filing's last check on this portal that read its status (filer_status_prev, with the run's token). A database
+   *  without the function yet has none, and the check finds its way with the model as before. */
+  async statusPrev(j: StatusJob) {
+    const run = this.runDb;
+    if (!run) return null;
+    const { data, error } = await run.rpc("filer_status_prev", { p_job: j.job_id });
+    if (error) { if (error.code === "PGRST202") return null; throw new Error(`status prev failed: ${error.message}`); }
+    return (data as StatusResult | null) ?? null;
+  }
   async reportStatus(j: StatusJob, r: StatusResult | null, error: string | null) {
     await this.call("filer_status_report", { p_job: j.job_id, p_result: r, p_error: error }, "status report");
   }

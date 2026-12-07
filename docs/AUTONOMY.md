@@ -82,6 +82,16 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-07 14:00 UTC: by hand (the founder: "Make everything 9.5 ... cut costs 100x ... log all filing cost and
+  minutes ... maximum security ... a choice/button that allows odelia to conduct all captcha on behalf of the user for
+  one month"). Shipped: an overhead ledger row for every filing with the team's minutes measured by the console and an
+  Overhead tab to read it; portal status checks that ask no model while the page says the same thing (4 calls to 0,
+  measured); one switch that has a person on Placetta's team do every agency site's human check for 30 days (never
+  software: Odelia still passes no CAPTCHA); her frame on real filings' page pictures where she filled or pressed; a
+  security audit with three holes closed, a nightly posture check on the live database, and the detector and mail
+  filter hardened against the attack shapes of a published agent bug bounty (docs/SECURITY-AUDIT.md, "Audit,
+  2026-12-07"). Owner touches removed: the human-check question, once a month for every agency in place of once per
+  agency.
 - 2026-12-07 09:30 UTC: by hand (the founder: "when something is being controlled or navigated by odelia make sure it
   also has a nametag next to the border ... you can see the different buttons it pressed to get there"). Odelia has a
   presence on the screen (src/presence.ts): her own cursor, carrying her name, presses the real buttons on the way to a

@@ -21,6 +21,7 @@ import type { CallCost } from "./llm.ts";
 import { assertOnly, capture, expiresAt, restore, SIGN_IN_FAILED } from "./session.ts";
 import { CAPTCHA_ASK_REF, CAPTCHA_PARKED_MSG, CAPTCHA_ROUTE_MSG, captchaQuestion, CHANNEL_DAYS, isChoice, midRunAction } from "../../../supabase/functions/file/captcha.ts";
 import { captchaAnswered, headingOf, locate, pageState, staffGuard, tick } from "./page.ts";
+import { spotOf, type Spot } from "./spot.ts";
 import { finalOn, type FormSteps, guideLines, navOn, pageOutline, payOn, type Playbook } from "./playbooks.ts";
 import { backoffMinutes, heal, type KeyLock, portalDown, receiptCheck, receiptLine } from "./heal.ts";
 import type { HumanCheck, Store, Taught } from "./store.ts";
@@ -775,7 +776,7 @@ export class Worker {
       }
       rec({ action: "fill", selector: a.selector, ...fromTrace(from) });
       keepTyped(ctx, from, value);
-      ctx.f = await this.c.store.step(ctx.f, { ...log(`Filled ${from.label}`, `已填写 ${from.label}`, "fill"), value: shown(from.label, value) });
+      ctx.f = await this.c.store.step(ctx.f, { ...log(`Filled ${from.label}`, `已填写 ${from.label}`, "fill"), value: shown(from.label, value), ...(await this.spot(ctx, loc)) });
       return { ok: true };
     }
     if (a.action === "select") {
@@ -792,7 +793,7 @@ export class Worker {
       await loc.selectOption({ label: match.trim() });
       rec({ action: "select", selector: a.selector, ...fromTrace(from) });
       keepTyped(ctx, from, match.trim());
-      ctx.f = await this.c.store.step(ctx.f, a.optOut ? log(OPT_OUT_LOG.en, OPT_OUT_LOG.zh, "fill", "opt_out") : { ...log(`Filled ${from.label}`, `已填写 ${from.label}`, "fill"), value: shown(from.label, match.trim()) });
+      ctx.f = await this.c.store.step(ctx.f, a.optOut ? log(OPT_OUT_LOG.en, OPT_OUT_LOG.zh, "fill", "opt_out") : { ...log(`Filled ${from.label}`, `已填写 ${from.label}`, "fill"), value: shown(from.label, match.trim()), ...(await this.spot(ctx, loc)) });
       return { ok: true };
     }
     if (a.action === "check") {
@@ -845,6 +846,8 @@ export class Worker {
     // The nav exception is decided from the browser's own page (pageState), never from what the model says the page is.
     // Never after a submit was pressed (a second send is the fee or its confirmation: the person's), and only if the
     // page read again just before the click is still the same page with the same answer: fail closed.
+    // where it is on the page, read before the press (the page may be another one after it)
+    const pressed = await this.spot(ctx, loc);
     let nav = !!text && !ctx.f.submit_clicked_at && navOn(ctx.pb?.playbook, st, text);
     if (nav) {
       const again = await pageState(page).catch(() => null);
@@ -863,7 +866,7 @@ export class Worker {
       await page.waitForLoadState("domcontentloaded").catch(() => undefined);
       rec({ action: "click", selector: a.selector });
       if (!onAny(page.url(), ctx.hosts)) return { end: { kind: "handoff", reason: "left_portal", trace: ctx.trace, message: { en: "The run left the agency's site.", zh: "运行离开了机构网站。" } } };
-      ctx.f = await this.c.store.step(ctx.f, log(`Pressed ${text || a.selector.replace(/^\w+:/, "")}`, `点击 ${text || a.selector.replace(/^\w+:/, "")}`, "click"));
+      ctx.f = await this.c.store.step(ctx.f, { ...log(`Pressed ${text || a.selector.replace(/^\w+:/, "")}`, `点击 ${text || a.selector.replace(/^\w+:/, "")}`, "click"), ...pressed });
       return { ok: true };
     }
     // the card is in: this press may pay the agency (once a run; the card itself pays once)
@@ -899,8 +902,19 @@ export class Worker {
       else if (now && (SIGN_IN_FAILED.test(now.text.slice(0, 3000)) || now.controls.some((c) => c.type === "password" && !c.value))) ctx.sess.failed = true;
     }
     if (!onAny(page.url(), ctx.hosts)) return { end: { kind: "handoff", reason: "left_portal", trace: ctx.trace, message: { en: "The run left the agency's site.", zh: "运行离开了机构网站。" } } };
-    ctx.f = await this.c.store.step(ctx.f, log(`Pressed ${text || a.selector.replace(/^\w+:/, "")}`, `点击 ${text || a.selector.replace(/^\w+:/, "")}`, "click"));
+    ctx.f = await this.c.store.step(ctx.f, { ...log(`Pressed ${text || a.selector.replace(/^\w+:/, "")}`, `点击 ${text || a.selector.replace(/^\w+:/, "")}`, "click"), ...pressed });
     return { ok: true };
+  }
+
+  /** Where an element sits on the whole page, for the live view's picture (spot.ts). Never holds a step up: a second
+   *  at most, and no spot when the box can't be read. */
+  private async spot(ctx: Ctx, loc: import("playwright-core").Locator): Promise<{ spot: Spot } | Record<string, never>> {
+    try {
+      const box = await loc.boundingBox({ timeout: 1000 });
+      const doc = await ctx.page.evaluate(() => ({ sx: window.scrollX, sy: window.scrollY, w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }));
+      const at = spotOf(box, doc);
+      return at ? { spot: at } : {};
+    } catch { return {}; }
   }
 
   /** Each new page of the agency's site, once: a screenshot for the customer's live view and replay. */
