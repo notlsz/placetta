@@ -4113,3 +4113,20 @@ box's words say it as plainly: a seat is a company's, a passport or a surname a 
   none is (the company trades under its own).
 - A part of a person's name goes in no box for that person's whole name by role or papers ("Name of Director").
 - Surnames and given names in 20 more languages are name parts ("Prezime", "Příjmení", "Soyadı", "Mbiemri", "Prenume").
+
+## 2026-12-07: the company's phone went in a natural person's "Phone:", and the director's mobile in "Telephone No:"
+
+**What happened.** With whose name and address read, the phones were left: the company's Auckland line went in
+Armenia's "Phone:" among a natural person's own boxes, Egypt's "Applicant's phone" beside the applicant's father's
+birth, and Nepal's "Fax/website"; the director's mobile went in Malta's "Telephone No:" right beside its "Mobile:". A
+phone's line was read (a mobile, an office's, a fax) only where the approved label named one, and never whose it is.
+
+**Why.** "Business phone" names no line, so every phone box took it; and nothing compared the phone's owner with the
+box's.
+
+**Rules.**
+- A company's phone goes in no box that names a person or stands among a person's own boxes (a passport, a birth,
+  "Natural person's ..."); a person's goes in no box for the company's line ("Business telephone", "Company phone",
+  "Office phone").
+- A plain "Telephone" beside a box for the mobile is the other line: an approved mobile goes in the mobile's box.
+- A fax box takes only a number approved as a fax; one that names a phone too ("Tel./Fax") takes a phone.

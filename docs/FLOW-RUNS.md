@@ -227,7 +227,9 @@ takes no director's home, and "Persoonlijk adres" or "Residential address" no co
 no box for a person's name (one by a role, "Name of Director"; by papers, "Name as in passport"; with a surname, "Nombre
 y Apellido", "Презиме"; or a "Full name" just under the directors' heading), its trading name in no box for its
 registered name, and its registered name in no box for a trading name where one is approved. Wrongly placed values: 47
-to 33 on the first world set and 31 to 16 on the second, every right value kept.
+to 33 on the first world set and 31 to 16 on the second, every right value kept. Then phones: a company's phone goes in
+no box among a person's own, a person's in no box for the company's line, a mobile in no plain "Telephone" beside a
+"Mobile", and no phone in a fax box: 29 and 15.
 
 ### 2026-12-06: a fifth blind set of choice boxes, and options that say the answer
 

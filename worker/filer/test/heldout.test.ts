@@ -413,16 +413,17 @@ test("held-out boxes from 20 more countries: an amount in its own currency and k
   // for the number at home
   for (const v of ["gi-chgib-foc01-nominal-share-capital: AUD 50,000", "gi-chgib-foc01-nominal-share-capital: A$50,000", "pg-ipa-forma2-home-registration-number: 631204557",
     "bn-mofe-roc-branch-company-number-original-jurisdiction: 631 204 557"]) assert.ok(!s.missed.includes(v), v);
-  // 31 when this was written, 16 since whose name and address a box asks for is read (the last test below)
-  assert.equal(s.placed_in.length, 16);
+  // 31 when this was written, 16 since whose name and address a box asks for is read, 15 since whose phone (the tests
+  // below)
+  assert.equal(s.placed_in.length, 15);
   // and the first held-out world set: New Zealand dollars never in a euro, dinar or thousands-of-euros box, a turnover
   // never in a share capital box, a phone or a company number never in Albania's tax number
   const w = score("world");
   for (const v of ["ug-ursb-annual-return-nominal-share-capital: NZ$1,150,000", "mc-monentreprise-permit-turnover-year1-keur: NZ$1,150,000", "lv-vid-vat-third-country-registration-code: +64 9 300 1234",
     "lv-vid-vat-third-country-core-capital-eur: NZ$100,000", "jo-jsc-vasp-intended-capital-jod: NZ$100,000", "al-qkb-manual-parent-nipt: +64 9 300 1234", "al-qkb-manual-parent-nipt: 8421337"]) assert.ok(!w.placed_in.includes(v), v);
   // 59 when this was written, 47 since a box's currency is read from its printed mark too (the test below), 33 since
-  // whose name and address a box asks for is read (the last test below)
-  assert.equal(w.placed_in.length, 33);
+  // whose name and address a box asks for is read, 29 since whose phone (the last tests below)
+  assert.equal(w.placed_in.length, 29);
 });
 
 test("held-out boxes: a currency read from the mark a form prints, a tax or passport number in more scripts, no date in an ID box", () => {
@@ -455,6 +456,17 @@ test("held-out boxes: whose name and address a box asks for, the company's or a 
     "rs-apr-turizam-podnosilac-prezime: Ana Luísa", "bs-scb-fcsp-company-name-of-applicant: Kestrel Lane Tea House Limited", "tn-jibaya-dec-empl-raison-sociale: Kestrel Lane",
     "na-namfisa-fms37-trading-names: Kestrel Lane Tea House Limited"]) assert.ok(!w.placed_in.includes(v), v);
   // and no right value lost
+  assert.equal(s.right_allowed, 58);
+  assert.equal(w.right_allowed, 50);
+});
+
+test("held-out boxes: whose phone a box asks for, and no phone in a fax box", () => {
+  // the company's phone never in a natural person's or an applicant's own box (Armenia, Egypt), the director's mobile
+  // never in Malta's "Telephone No:" beside its "Mobile:", and no phone in Nepal's "Fax/website"
+  const s = score("world-2"), w = score("world");
+  assert.ok(!s.placed_in.includes("mt-cfr-vatreq-business-telephone-no: +1 604 555 0142"));
+  for (const v of ["am-src-nonresident-tin-residence-phone: +64 9 300 1234", "eg-gafi-citizenship-applicant-phone: +64 9 300 1234", "np-doind-forma-foreign-fax-website: +64 9 300 1234",
+    "np-doind-forma-foreign-fax-website: +65 8123 4567"]) assert.ok(!w.placed_in.includes(v), v);
   assert.equal(s.right_allowed, 58);
   assert.equal(w.right_allowed, 50);
 });

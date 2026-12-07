@@ -396,9 +396,31 @@ function lineOf(s: string): Line | null {
   const k = LINES.filter(([, r]) => [...s.matchAll(r)].some((m) => namesLine(s, m.index!, m[0].length))).map(([k]) => k);
   return k.length === 1 ? k[0] : null;
 }
+// a phone a company has, by its approved label ("Business phone") or a box's words ("Business telephone", "Company phone")
+const BUSINESS_OWN = /(?<![\p{L}])(business|company|corporate|firm|enterprise|entreprise|empresa|soci[ée]t[ée]|firma|bedrijf|unternehmen)(?![\p{L}])/iu;
+/** Whether an approved phone is someone else's than the box asks for: the company's in a box that names a person or
+ *  stands among a person's own boxes (a passport, a birth, "Natural person's ..."), a person's in one for the company's
+ *  line or an office's, and a mobile in a plain "Telephone" beside a box for the mobile. */
+function phoneMisfits(label: string, c: FieldText, page: FieldText[]): boolean {
+  const mine = countryKind(label) ?? (BUSINESS_OWN.test(label) ? "entity" : null);
+  const own = bare(c.label) || said(c);
+  const box = countryKind(own) ?? (BUSINESS_OWN.test(own) || lineOf(own) === "office" ? "entity" : null);
+  if (mine && box) return mine !== box;
+  if (mine === "entity" && !box) {
+    const at = indexIn(c, page);
+    const near = at < 0 ? "" : [...page.slice(Math.max(0, at - 3), at), ...page.slice(at + 1, at + 4)].map(said).join(" \n ");
+    if (PERSON_KIND.test(near) && !ENTITY_KIND.test(near)) return true;
+  }
+  return lineOf(label) === "mobile" && !lineOf(own) && page.some((x) => x !== c && PHONE_FIELD.test(said(x)) && lineOf(bare(x.label)) === "mobile");
+}
+// a box that names a phone beside a fax ("Phone/Fax", "Tel. / Fax") takes a phone too
+const FAX_WORD = new RegExp(FAX_LINE.source, "iu");
+const PHONE_WORD = /(?<![\p{L}])(phones?|tel|t[ée]l[ée]phones?|tel[eé]fonos?|telefon\p{L}*|telefoon|mobile|cell)(?![\p{L}])/iu;
 /** Whether a number approved under this label is for another kind of line than the box asks for. */
 export function lineClash(label: string, c: FieldText): boolean {
   const a = lineOf(label), b = lineOf(bare(c.label));
+  // a box for a fax takes a number approved as a fax, never a phone that says no line ("Business phone")
+  if (a !== "fax" && FAX_WORD.test(bare(c.label)) && !PHONE_WORD.test(bare(c.label))) return true;
   if (!a || !b || a === b) return false;
   // a home box may take a mobile; a fixed line is an office's or a home's
   if (a === "mobile" && b === "home") return false;
@@ -2166,7 +2188,7 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     if (email && !web && !EMAIL_VALUE.test(v)) return false;
     if (web && !email && (EMAIL_VALUE.test(v) || !WEB_VALUE.test(v))) return false;
   }
-  if (PHONE_FIELD.test(f.label.en) && telOf(v) && lineClash(f.label.en, c)) return false;
+  if (PHONE_FIELD.test(f.label.en) && telOf(v) && (lineClash(f.label.en, c) || phoneMisfits(f.label.en, c, page ?? [c]))) return false;
   if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {
     // a phone number never goes in a box for a registration or tax number ("Registration number" on PNG's Form A-2)
     if (PHONE_FIELD.test(f.label.en) && telOf(v) && idBox(c)) return false;

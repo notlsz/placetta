@@ -1394,3 +1394,29 @@ test("whose name and address a box asks for: the company's or a person's", () =>
   assert.ok(ok("Ríos Vidal", sur, [sur, ime]));
   assert.equal(ok("Tomás Andrés", sur, [sur, ime]), false);
 });
+
+test("whose phone a box asks for, and no phone in a fax box", () => {
+  const N: Payload = { fields: [
+    { label: { en: "Business phone", zh: "" }, value: "+61 2 9251 7700" },
+    { label: { en: "Director's mobile", zh: "" }, value: "+1 604 555 0142" },
+  ] };
+  const biz = "+61 2 9251 7700", mob = "+1 604 555 0142";
+  const ok = (v: string, c: Control, page: Control[] = [c]) => !!fieldFor(v, N, c, page, "https://www.example.gov/form");
+  // the company's line takes the business phone and never the director's mobile
+  for (const l of ["Business telephone", "Company phone", "Office phone:"]) { assert.ok(ok(biz, box(l)), l); assert.equal(ok(mob, box(l)), false, l); }
+  // a box among a person's own (a birth, a passport, "Natural person's ...") takes no company's phone
+  const tel = box("Phone:"), person = [box("Natural person's name, surname, patronymic:"), box("Natural person's place of residence,"), tel, box("Date of submission of application:")];
+  assert.equal(ok(biz, tel, person), false);
+  assert.ok(ok(mob, tel, person));
+  const app = box("Applicant's phone (Cellular + Land line):");
+  assert.equal(ok(biz, app, [box("Applicant's Address Abroad:"), app, box("Date and Place of Birth of the Applicant's Father:")]), false);
+  // a plain "Telephone" beside a box for the mobile is the other line; alone it takes either
+  const t = box("Telephone No:"), m = box("Mobile:");
+  assert.equal(ok(mob, t, [t, m]), false);
+  assert.ok(ok(mob, m, [t, m]));
+  assert.ok(ok(biz, t, [t, m]));
+  for (const v of [biz, mob]) assert.ok(ok(v, box("Telephone")), v);
+  // a fax box takes no phone; one that names a phone too takes it
+  for (const l of ["Fax", "Fax/website", "Fax No:"]) for (const v of [biz, mob]) assert.equal(ok(v, box(l)), false, `${l}: ${v}`);
+  assert.ok(ok(biz, box("Tel./Fax")));
+});
