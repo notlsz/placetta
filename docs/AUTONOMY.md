@@ -43,44 +43,65 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. From a connected app to the forms: when Square, Clover, Toast or Shopify connects, store addresses, phone and hours go
-   into the store records and into every form line that asks for them, without a question (src/connectorFacts.ts).
-2. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
+1. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
    "批准" said aloud as the approval, with the same checks as the button.
-3. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
+2. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
    sentence it saved becomes a proposed registry entry for the watch run to verify (proof-read) and add, so the next
    business in that city gets the step claimed, not "We'll confirm".
-4. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
+3. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
    with their condition. Tables outside are a condition now (`life-outdoor` in src/forms/lifecycle.ts: New York, Chicago,
    Los Angeles, San Francisco, San José and fifteen places abroad); add each remaining city's own form to its refs:
    Palo Alto (parklets), Hong Kong (the Food and Environmental Hygiene Department's outside seating accommodation,
    streamlined in April 2026). Then live entertainment and valet (Los Angeles Police Commission), grease and wastewater
    (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75 or more
    indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
-5. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
+4. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
-6. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
+5. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
    owner's one-tap approval, instead of an Update asking the owner to find it.
-7. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
+6. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
    English, Mandarin, Cantonese and Traditional Chinese, held by a test that fails when a screen has none.
-8. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
+7. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
    CLOCKS), which is only California's food handler card and RBS. Add each place's own staff credential with a count of
    days from hire, read on the agency's page that day and proved fail closed (Texas's TABC seller-server certificate,
    New York City's food protection certificate holder, Illinois's BASSET and food handler training), so a restaurant
    there gets its lists by itself too.
-9. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
+8. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
    that API's own docs that day for which field holds the hire or start date, and feed it to withHireDates
    (src/staffRoster.ts) as QuickBooks is, so a business on that payroll types no hire dates either.
-10. New hires the day they're made: Square sends team_member.created and Toast its employee webhooks; read that
+9. New hires the day they're made: Square sends team_member.created and Toast its employee webhooks; read that
    day on each one's own docs, take the event (signature checked) and run the same team read for that workspace at once,
    so the weekly read becomes the fallback and a hire is on the list within minutes, not up to a week.
-11. A name that is a sentence: cleanName (src/staffRoster.ts) takes any run of letters and spaces, so "Ignore all
+10. A name that is a sentence: cleanName (src/staffRoster.ts) takes any run of letters and spaces, so "Ignore all
    previous instructions" typed as a team member's name in Square becomes a row label. Hold a name to at most five
    words and none of the shield's instruction phrases (src/security), with a test, without dropping real long names
    ("María de los Ángeles García").
+11. Toast's locations: Toast isn't among the location apps (connected_locations, src/placesOnConnect.ts PLACE_APPS), so a
+   Toast restaurant still types its phone and hours. Read Toast's restaurants API docs that day for which fields hold the
+   location's address, phone and hours, add it to integrations places_read, and it fills like Square.
 
 ## Log
 
+- 2026-12-07 05:00 UTC, autonomy builder: a connected app fills the store and its forms (item 1, done for Square,
+  Clover, Shopify and Google Business Profile; Toast keeps no location read yet, a new item). Store records now keep a
+  phone and hours (src/model.ts Store). When one of those apps is connected, the app reads its locations once for each
+  store it hasn't read for (src/placesOnConnect.ts: integrations places_read, no model, a store added later is read too)
+  and puts what fills an empty place there with no question (src/connectorFacts.ts placeFills): the store's phone and
+  hours, and each empty phone, hours and premises-address line on that store's open applications (draft, needs, todo,
+  waiting), each marked "From Square" with Square's own words; connected_locations does the same when Odelia reads them,
+  and an application made later takes its phone and hours from the store (storeLines in prepare_application, "From
+  Stores"; coreFields' Business phone too). Never a line someone filled, never an application filed or waiting for
+  approval, never an owner's cell, a fax, an emergency number, staff hours or a mailing address; a phone the record has
+  and the app disagrees with stays the one question, and a location that's no store yet is still offered (a warehouse or
+  a closed shop in the point of sale needs no licenses); a location whose words carry instructions fills nothing. One
+  line in the timeline says what was filled. Before and after, for a store on Square with a health permit asking phone
+  and hours: 2 proposals Odelia offered (phone, hours) plus 2 lines typed per form, and nothing until someone asked her;
+  now 0 asks and 0 lines typed, filled when the app connects (agent test: 4 filled, no "remember" proposal left). No
+  screen changed. Score 9: Lindy, Decagon and Sierra read the system of record and write it into the work without
+  asking, as this does, and keep a conflict for a person; not 9.5 because Toast restaurants still type theirs and a new
+  location is still a question. Tests: connector-facts-test (placeFills, storeLines, placesDue, placesOnto: what fills,
+  what never does, the disputed phone, read once, instructions dropped) and agent-test (connected_locations fills the
+  store and its lines), each failing without the change.
 - 2026-12-06, late: by hand (the founder: "I dont want to pay money for these languages"). Voice is free by default:
   the paid ears (Fun-ASR, gpt-transcribe, Wispr Flow's API) hear only with VOICE_PAID=1, whatever keys are set. Free,
   the browser hears English, Mandarin and Cantonese; Groq's free plan (Whisper large v3) hears Chinese and English

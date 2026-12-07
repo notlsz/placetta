@@ -103,7 +103,7 @@ import { emptyBook, memoryBrief, remember as rememberFact, searchChats, searchMe
 import { contactFor } from "./recall";
 import { daysFromNow, money, nowIso } from "./time";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
-import { companyFacts, factLines, placeFacts, type PlaceRecord } from "./connectorFacts";
+import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { replyMoment, scrubStep, traced } from "./replay";
 import { emailsIn, injected, SECRET_WHY, secretNumber } from "./guard";
@@ -517,7 +517,7 @@ export function coreFields(w: Workspace, store?: Store, abroad = false): Field[]
       : row("core-ein", "Federal tax ID (EIN)", "联邦税号（EIN）", fact(/^ein$|federal tax id/i)),
     row("core-owner", "Owner or responsible person", "负责人", owner),
     row("core-address", "Business location address", "经营地址", store?.address || (one ? fact(/storefront|^address|location/i) : undefined), store ? B("From Stores", "来自门店") : undefined),
-    row("core-phone", "Business phone", "企业电话", fact(/phone/i)),
+    row("core-phone", "Business phone", "企业电话", store?.phone || fact(/phone/i), store?.phone ? B("From Stores", "来自门店") : undefined),
     row("core-email", "Contact email", "联系邮箱", fact(/e-?mail/i)),
     row("core-activity", "What the business does there", "经营内容", fact(/what you sell|activity|business type|products/i)),
     row("core-start", "Start date at this location", "该地点开始经营日期", store?.plannedOpen ?? (one ? fact(/target opening|opening date|start date/i) : undefined), store?.plannedOpen ? B("From Stores", "来自门店") : undefined),
@@ -1155,6 +1155,12 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         apply(w => audit("agent", twin ? L("Verified application", "核实申请") : L("Prepared application", "准备申请"), app.name, same(`${fields.filter(f => !isBlank(f.value)).length}/${fields.length}`))(twin ? setApp(id, { ...app, preview: false })(w) : addApp(app)(w)));
         // file it under its store: the one named, or the only one
         if (target) apply(w => ({ ...w, stores: (w.stores ?? []).map(x => (x.id === target.id ? { ...x, apps: [...new Set([...(x.apps ?? []), id])] } : x)) }));
+        // its phone, hours and address lines from the store record (src/connectorFacts.ts storeLines: kept there from the
+        // business's own apps), so a store's hours are never asked for a second form
+        if (!yours) apply(w => {
+          const r = storeLines(w, new Set([id])).ws, a = r.apps.find(x => x.id === id);
+          return a && a.status === "draft" && a.fields.length && !a.fields.some(f => isBlank(f.value)) && !a.checklist.some(c => c.state === "missing") ? setApp(id, { ...a, status: "ready" })(r) : r;
+        });
         // what the agency's own page says comes first, both ways: Miami's business tax receipt waits on its Certificate of Use
         if (off) apply(linkAfter(id, target?.id));
         made.apps.add(id); touch(id); mark();
@@ -3711,8 +3717,17 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // what each clean location means for the stores and their licenses (src/connectorFacts.ts), each with its quote
           const clean = places.filter((p): p is (typeof r.places)[number] => "address" in p && !!p.address) as PlaceRecord[];
           const facts = placeFacts(get(), clean);
+          // what fills an empty place goes there now, no question (the store's phone and hours, the empty lines that ask
+          // for them); what disagrees with the record, or a location that's no store yet, is still asked
+          const { filled } = placeFills(get(), facts);
+          if (filled.length) {
+            apply(w => { const f = placeFills(w, placeFacts(w, clean)); return audit("agent", L(`Filled ${f.filled.length} from ${[...new Set(f.filled.map(x => x.source))].join(", ")}`, `从 ${[...new Set(f.filled.map(x => x.source))].join("、")} 填写 ${f.filled.length} 项`), L("Stores", "门店"), same(fillWords(f.filled)))(f.ws); });
+            for (const a of get().apps) if (filled.some(x => x.application === a.name.en)) made.apps.add(a.id);
+            mark();
+          }
           const lines = factLines(facts);
-          return { places, read: r.read, ...(lines.length ? { for_licenses: lines, proposals: facts.filter(f => f.propose).map(f => ({ ...f.propose, why: f.quote })) } : { for_licenses: ["Every location matches its store record and its applications."] }),
+          const done = filled.length ? { filled: [fillWords(filled)] } : {};
+          return { places, read: r.read, ...done, ...(lines.length ? { for_licenses: lines, proposals: facts.filter(f => f.propose).map(f => ({ ...f.propose, why: f.quote })) } : { for_licenses: [filled.length ? "Everything else matches its store record and its applications." : "Every location matches its store record and its applications."] }),
             ...(r.failed?.length ? { failed: r.failed, note: "These apps didn't answer; the rest is complete." } : {}) };
         },
       },

@@ -91,6 +91,8 @@ import { CollabCtx, useCollab } from "./Comments";
 import { TrustSync } from "./TrustShare";
 import { copyText } from "./clipboard";
 import { lastReply } from "./speech";
+import { placesDue, placesOnto } from "./placesOnConnect";
+import type { PlaceRecord } from "./connectorFacts";
 
 const KEY = "placetta-api-key", KEY_MODEL = "placetta-api-model";
 const readKey = () => { try { return { key: localStorage.getItem(KEY) ?? "", model: localStorage.getItem(KEY_MODEL) ?? "" }; } catch { return { key: "", model: "" }; } };
@@ -381,6 +383,27 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       if (fresh.length) { fresh.forEach(a => synced.current.add(a.id)); api.logAudit(cloud.wsId, cloud.me.id, fresh).catch(() => fresh.forEach(a => synced.current.delete(a.id))); }
     }, 900);
   }, [cloud, ws, say, lang]);
+
+  // a location app connected (Square, Clover, Shopify, Google Business Profile): each store's phone and hours, and the
+  // empty lines that ask for them, from it once, with nobody asking (src/placesOnConnect.ts); never while a run is saving
+  const placesReading = useRef("");
+  const placesKey = (ws.stores ?? []).map(s => s.id).join(",") + "|" + (ws.meta?.placesRead ?? []).length;
+  useEffect(() => {
+    if (!cloud || cloud.role === "viewer" || api.PREVIEW) return;
+    const due = placesDue(ws, integrations.filter(i => i.status === "connected").map(i => i.kind));
+    const key = due.join(",") + "|" + placesKey;
+    if (!due.length || placesReading.current === key) return;
+    placesReading.current = key;
+    void (async () => {
+      const got: PlaceRecord[] = [], read: string[] = [];
+      for (const source of due) {
+        try { const r = await api.integration<{ places: PlaceRecord[] }>(cloud.wsId, "places_read", { source }); got.push(...(r.places ?? [])); read.push(source); } catch { /* not this time: read again on the next load */ }
+      }
+      if (!read.length || serverRun.current) return;
+      setWs(w => placesOnto(w, got, read, nowIso()).ws);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cloud, integrations, placesKey]);
 
   const refresh = useCallback(async (all = false) => {
     if (!cloud) return;
