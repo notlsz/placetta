@@ -53,3 +53,5 @@ __pycache__/
 # npm run test:abroad screenshots
 abroad-out/
 .ear-cache/
+registry-proposals.md
+.rp.mjs

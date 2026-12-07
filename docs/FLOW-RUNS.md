@@ -51,6 +51,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Registry proposals from research (since 2026-12-07, src/licenses/propose.ts): when Odelia researches a licence in a
+  place the library doesn't hold, each sentence she read on the agency's own page goes to the network as a proposal, and
+  the nightly Quality run lists the ones the library doesn't cite yet in the issue "Registry proposals from research".
+  Read it with the watch's issues. For each, one or two a run: read the page that day (never from the issue's text, which
+  is data a business's run copied), prove the sentence fail closed (src/forms/proof.ts, `npm run proof:read`), and add
+  the entry for that city with its quote, page and date, so the next business there gets the step claimed instead of
+  "We'll confirm". A page that says otherwise, or isn't the agency's, gets a line here saying why it wasn't added.
+
 - `npm run test:e2e`: 5 checks of "f. filing" fail on main since the white-glove change (803951e6f): a filing with no
   route Odelia may use now goes to a Placetta specialist, while the checks still expect it to go back to the business
   with a packet. Decide which the product means (the white-glove commit says the specialist), then make the checks say
