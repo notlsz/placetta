@@ -3572,3 +3572,16 @@ English "Land use" asked for one. "State" in an address box's words was a state 
   not part of an address.
 - New real pages find what pages we've already read can't: run the bench, and turn what its log shows into held-out
   cases before tuning on them.
+
+## 2026-12-06: a push went out with test:seo red, because a pipe hid the suite's exit code
+
+**What happened.** Adding six logos to the Customers page, the push command ran `npm run -s test:seo 2>&1 | tail -1 &&
+git commit ... && git push`. The suite failed (the sitemaps were out of date: the page's date had changed and `npm run
+seo` hadn't been run), but `tail` exited 0, so the commit and the push went ahead. Fixed in the next commit (138c3d582).
+
+**Why.** In a pipeline the shell takes the last command's exit code. A test piped to `tail` or `grep` can't stop
+anything after it.
+
+**Rules.**
+- A check that gates a commit or a push runs on its own, unpiped (or under `set -o pipefail`); read its output after.
+- Any change to a page under site/ runs `npm run seo` before test:seo and the commit.
