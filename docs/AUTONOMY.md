@@ -238,3 +238,7 @@ item in a row on one axis, one focus per screen).
   apps connect in one click (the OAuth state key no longer waits on a secret); "show me where" reads Cantonese and
   Traditional Chinese; Palo Alto's own steps, California's alcohol server training and the franchise rules are in the
   plans; a restaurant's plan says what it may also need (liquor licence, the city's approval, server training).
+- 2026-12-07: search visibility. California's state filings no longer read "Canada, national" (632 pages; six more
+  states the same way); form titles name their place; a guide per business per state in 18 states; IndexNow sends
+  only what changed since the last live deploy. The baseline and what waits on the founder: docs/growth/VISIBILITY.md.
+

@@ -4826,3 +4826,55 @@ for a trading name, a position and a company, and French "Dénomination" for the
 - A place of registration asks where the company was registered, not where anyone lives or is a citizen, and a
   "Country:" under a person's address heading is that person's.
 - An amount written the way the form writes amounts is still money, so it goes in no box that counts.
+
+## 2026-12-07: California's filings read "Canada, national" on 632 guide pages
+
+**What happened.** In production, for as long as the guides have had a "where" label. Every California state filing
+(the Secretary of State's, the tax department's, the food code's) carried the label "Canada, national" on every
+California city guide and form page: 632 English pages and their Chinese twins. Colorado's read Colombia, Illinois's
+Israel, Massachusetts's Morocco, Delaware's Germany, Arkansas's Argentina and Idaho's Indonesia. A search engine or an
+assistant reading the page was told, in the page's own words, that a Los Angeles restaurant files with Canada. Found
+on Dec 7 while reading the built pages for search visibility, not by any test.
+
+**Why.** A filing's `where` is a two-letter code, and US state codes and ISO country codes share one space: CA, CO,
+IL, MA, DE, AR and ID are both. `where()` looked the code up among countries first. Every check on the guides read
+structure (a table, a passage, links); none read whether a label was true.
+
+**Rules.**
+- A two-letter place code is read with its level: a US filing's code is a state before it is a country
+  (`where()` in `scripts/build-guides.mts`).
+- A table of codes that come from two standards is checked for collisions when it is made, and the collisions get a
+  test by name.
+- A check on generated pages reads at least one thing a person would call wrong, not only what a parser would.
+
+## 2026-12-07: a hundred form pages shared a title with another state's
+
+**What happened.** In production. 102 indexed form pages in 35 groups had the same title as another page: "Seller's
+permit: how to file it" for several states, "Food handler cards for staff" for several more. A search engine picks one
+of a group and drops the rest, and an assistant can't tell which state a title is about. Separately, Auckland and
+Oakland are both 奥克兰 in Chinese, so their Chinese guides shared titles too.
+
+**Why.** A title was made from the form's name alone; the place was in the page, not in its title. The test for
+duplicate titles covered the city guides, where the city is always in the title, and not the form pages.
+
+**Rules.**
+- A title shared by two indexed pages gets the place added to both (`formTitles` in `scripts/build-guides.mts`), and
+  two places that share a name in a language are told apart by state or country in that language.
+- A uniqueness check covers every kind of page that is indexed, not the kind it was written for.
+
+## 2026-12-07: every deploy told the search engines that every page had changed
+
+**What happened.** In production since IndexNow was turned on. After each deploy the workflow sent every URL dated in
+the last three days. A change to the guides re-dates about 7,000 pages, so those 7,000 went out again on every deploy
+that day and for two days after: with several deploys a day, some 20,000 pings for 7,000 pages. An engine that is told
+everything changed, every time, learns to ignore the signal.
+
+**Why.** "Changed" was read from the page's date, which says when a page last changed, not whether it changed in this
+deploy. Nothing compared the deploy with the one before it.
+
+**Rules.**
+- A change signal is a difference between two deploys: the workflow finds the last production deploy that went live
+  and `scripts/indexnow.mjs --base` sends only the sitemap entries that differ from it.
+- A signal sent to another company's system is counted before it is sent; a count that doesn't move with the size of
+  the change is wrong.
+

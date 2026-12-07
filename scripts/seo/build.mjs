@@ -553,7 +553,8 @@ ${data.hubs.permits.map(x => `- [${x.name}](${x.url})`).join("\n")}
 
 ## Guides by US state
 ${data.hubs.states.map(x => `- [${x.name}](${x.url})`).join("\n")}
-
+${(() => { const sb = data.hubs.state_business ?? [], eg = [["California", "restaurant"], ["Texas", "restaurant"], ["New York State", "retail store"], ["Florida", "coffee shop"]].map(([st, b]) => sb.find(x => x.state === st && x.business === b)).filter(Boolean);
+  return eg.length ? `\nEach state also has a guide per kind of business: the federal and state filings every city there shares, in order, then what each city adds. ${eg.map(x => `[${x.business[0].toUpperCase() + x.business.slice(1)} in ${x.state}](${x.url})`).join(", ")}. All ${sb.length} are in [data.json](${ORIGIN}/guides/data.json) under hubs.state_business.\n` : ""; })()}
 ## Answers
 ${data.answers.map(a => `- [${a.question}](${a.url})`).join("\n")}
 
