@@ -13,3 +13,5 @@ export { noticeKey, reminderNo, standingNotice, toldBefore, REMIND_AFTER, REMIND
 export { appealFor, deadlineFor, daysLeft, NOT_A_LAW_FIRM, TIERS } from "../appeals";
 // Odelia goes first (src/initiative.ts): the morning's moves, the chase email and the Update, for monitor/initiative.ts
 export { chaseMail, contactsOf, MAX_ASKS, morning, morningUpdate, newToken, weekday, REF_RE } from "../initiative";
+// New hires with nobody asking (src/staffRoster.ts): which workspaces' staff lists the weekly team read may fill
+export { teamLists } from "../staffRoster";
