@@ -3106,11 +3106,15 @@ function numberMisfits(label: string, v: string, c: FieldText): boolean {
   if (!y.size) return false;
   // a count never goes in a box for an area or a length, whatever it is of ("What is the size in square feet of the
   // seating area?" takes no count of seats)
-  if (unitIn(own) && !unitIn(label)) return true;
+  // A rate the box gives as a guide is no area: "Occupant load (calculated at 15 sq ft per person)" and "Number of seats
+  // (1 per 15 sq ft of dining area)" ask for a count, so a part in brackets that says "per" is left out first
+  if (unitIn(own.replace(PER_RATE, " ")) && !unitIn(label)) return true;
   const x = kindsIn(COUNT_KINDS, box);
   if (x.size) return ![...x].some((k) => y.has(k));
   return !!(boxCurrency(c, own) || unitIn(own) || kindsIn(MONEY_KINDS, box).size);
 }
+// a part in brackets that gives a rate per area, with its figure ("(1 person per 15 sq. ft.)", "(1 por cada 1,5 m²)", "(je 10 m²)")
+const PER_RATE = /[(（](?=[^()（）]*(?<![\p{L}\d])\d)[^()（）]*(?<![\p{L}])(per|por( cada)?|par|pour|pro|je|ogni|para cada)(?![\p{L}])[^()（）]*[)）]|[(（](?=[^()（）]*(?<![\p{L}\d])\d)[^()（）]*(每|あたり|당)[^()（）]*[)）]/giu;
 // a part of a count, by sex or by where people are from: "Local (Male):", "Foreign (Female):", "Number of women"
 const COUNT_PART = /(?<![\p{L}])(male|female|men|women|local|foreign|nationals?|non-nationals?|expatriates?|expats?|citizens|non-citizens|m[äa]nnlich\p{L}*|weiblich\p{L}*|hommes|femmes|masculin\p{L}*|f[ée]minin\p{L}*|hombres|mujeres|uomini|donne|homens|mulheres|nacionales|extranjeros|locaux|[ée]trangers|einheimisch\p{L}*|ausl[äa]ndisch\p{L}*|ausl[äa]nder\p{L}*)(?![\p{L}])|男性|女性|外国人|외국인|남성|여성/iu;
 // an approved field that is an address: "Registered office address", "Director's residential address"
@@ -3499,8 +3503,11 @@ function numberRenderingsFor(f: { label: { en: string }; value: string }, c: Fie
 // a count (staff, seats) into a choice of brackets of the same thing ("more than ten (10) employees"); never one of
 // money, a measure or a length of time ("1-5 years"), and never where the box and the approved value count different things
 // ("Number of persons to be employed" counts staff too, though "employed" alone asks no yes-or-no about hiring)
+const TEAM_MEMBERS = "(team|crew|staff|cast)( and (team|crew|staff|cast))? members?|crew|teammitglieder\\p{L}*|miembros del (equipo|personal)|membres de l'[ée]quipe|membres du personnel|membros da equipe|membri del team|teamleden|bemanning"
 const COUNT_KINDS: [string, RegExp][] = [
-  ["staff", new RegExp(`${YES_NO_TOPICS.find(([k]) => k === "staff")![1].source}|(?<![\\p{L}])(employed|employ[ée]e?s|engaged|hired|besch[äa]ftigte)(?![\\p{L}])`, "iu")],
+  // a team's or a crew's members are its staff ("Number of team members", "Crew members", "Número de miembros del
+  // equipo"), as against a board's or a company's members
+  ["staff", new RegExp(`${YES_NO_TOPICS.find(([k]) => k === "staff")![1].source}|(?<![\\p{L}])(employed|employ[ée]e?s|engaged|hired|besch[äa]ftigte|${TEAM_MEMBERS})(?![\\p{L}])`, "iu")],
   ["seats", /(?<![\p{L}])(seats?|seating|covers|sitzpl[äa]tze|places assises|plazas|asientos|posti a sedere|coperti|zitplaatsen|lugares|istumapaik\p{L}*|sittplatser|siddepladser|sitteplasser|miejsc\p{L}*)(?![\p{L}])|席数|座席|座位|좌석/iu],
   ["rooms", /(?<![\p{L}])((guest|hotel|bed)?rooms?|bedrooms?|zimmer|g[äa]stezimmer|chambres|habitaciones|camere|kamers|quartos|huoneet|pokoje|pokoi|v[æe]relser)(?![\p{L}])|客室|客房|房间|房間|객실/iu],
   ["beds", /(?<![\p{L}])(beds?|betten|lits|camas|letti|bedden|leitos|vuodepaik\p{L}*|[łl][óo][żz]ek|[łl][óo][żz]ka)(?![\p{L}])|床位|病床|병상/iu],
@@ -3508,7 +3515,7 @@ const COUNT_KINDS: [string, RegExp][] = [
   ["occupancy", /(?<![\p{L}])(occupan(cy|ts?)|occupant load|max(imum)? (number of )?(persons|people|guests|patrons)|aforo|capienza|lota[çc][ãa]o|personenzahl|capacit[ée] d'accueil)(?![\p{L}])|収容人数|定員|수용 ?인원/iu],
   // the people who run or own a company, as against its staff: St Helena's "How many directors will there be at
   // incorporation?" takes no count of employees
-  ["officers", /(?<![\p{L}])(directors?|shareholders?|stockholders?|partners?|members?|officers?|trustees?|founders?|administrateurs?|associ[ée]s|actionnaires|socios|accionistas|gesellschafter\p{L}*|gesch[äa]ftsf[üu]hrer\p{L}*|vennoten|bestuurders)(?![\p{L}])|取締役|役員|株主|董事|股东|股東|이사|주주/iu],
+  ["officers", /(?<![\p{L}])(directors?|shareholders?|stockholders?|partners?|(?<!(team|crew|staff|cast|workforce)\s+)members?|officers?|trustees?|founders?|administrateurs?|associ[ée]s|actionnaires|socios|accionistas|gesellschafter\p{L}*|gesch[äa]ftsf[üu]hrer\p{L}*|vennoten|bestuurders)(?![\p{L}])|取締役|役員|株主|董事|股东|股東|이사|주주/iu],
   // a phone's lines: Pakistan's "Telephone number with number of lines." takes no count of employees
   ["lines", /(?<![\p{L}])(lines|l[íi]neas|lignes|leitungen|linee|linhas|lijnen)(?![\p{L}])|回線|线路|線路|회선/iu],
 ];

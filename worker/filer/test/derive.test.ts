@@ -2212,3 +2212,21 @@ test("a box that says phone, email or a company's number in words the kind rule 
   assert.equal(okK("0104-01-098877", box("מספר עובדים")), false);
   assert.equal(okK("18", box("מספר טלפון")), false);
 });
+
+test("a team's or a crew's members are staff, and a rate per area in brackets makes no box an area's (bug hunt, 2026-12-07)", () => {
+  // 8fcd44358 read every "members" as a company's officers, so a staff count was refused in boxes that count a team or
+  // a crew; a board's and a household's members still take no staff count
+  const E: Payload = { fields: [{ label: { en: "Number of employees", zh: "" }, value: "18" }] };
+  const okE = (l: string) => !!fieldFor("18", E, box(l), [box(l)], "https://www.example.gov/form");
+  for (const l of ["Number of team members", "Number of crew members", "Crew members", "Team members (total)", "Number of cast and crew members", "Número de miembros del equipo"]) assert.ok(okE(l), l);
+  for (const l of ["Number of board members", "Number of household members", "How many directors will there be at incorporation?"]) assert.equal(okE(l), false, l);
+  // and it read a box's square feet as the box's own measure, where the box only states the rate it is worked out at
+  const O: Payload = { fields: [["Occupant load", "49"], ["Seating capacity", "30"]].map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+  const okO = (v: string, l: string) => !!fieldFor(v, O, box(l), [box(l)], "https://www.example.gov/form");
+  assert.ok(okO("49", "Occupant load (calculated at 15 sq ft per person)"));
+  assert.ok(okO("49", "Maximum occupancy (1 person per 15 sq. ft.)"));
+  assert.ok(okO("30", "Number of seats (1 per 15 sq ft of dining area)"));
+  assert.ok(okO("30", "Plazas sentadas (1 por cada 1,5 m²)"));
+  for (const l of ["What is the size in square feet of the seating area?", "Seating area (sq ft)", "Seats per 1,000 sq ft", "Seats (maximum, per m2 of dining area)"]) assert.equal(okO("30", l), false, l);
+  assert.equal(okO("49", "Floor area (sq ft)"), false);
+});

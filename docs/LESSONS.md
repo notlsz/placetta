@@ -5179,3 +5179,22 @@ match points ran on a copy of the text in which the address had been scrambled.
 - "Enter this code ...:" is a sign-in code only when the sentence says what it signs in to.
 - Where a rule checks an address in a view with a disguise undone, the address is judged as written too.
 - A list of Chinese words has its Traditional forms beside the Simplified ones (2026-12-03's 火鍋店, again).
+## 2026-12-07: a staff count was refused in boxes for a team's or a crew's members, and in boxes that state a rate per area
+
+**What happened.** Found by the bug hunt, not in production. 8fcd44358 (a count goes only in a box for a count of the
+same thing) made "members" mark a company's officers, so the approved number of employees was refused in "Number of
+team members", "Crew members", "Team members (total)" and "Number of cast and crew members". It also refused any count
+in a box that names square feet or metres, so the occupant load was refused in "Occupant load (calculated at 15 sq ft
+per person)" and "Maximum occupancy (1 person per 15 sq. ft.)", and the seating capacity in "Number of seats (1 per 15
+sq ft of dining area)" and "Plazas sentadas (1 por cada 1,5 m²)". Each took its count the day before.
+
+**Why.** A word was given one meaning wherever it stood ("members" is a board's, "sq ft" is the box's measure), where
+the words beside it change what it is: a team's members are its staff, and a unit inside a stated rate is a guide to how
+the count is worked out, not what the box measures.
+
+**Rules.**
+- A word that marks what a count is of is read with the word it qualifies: "team", "crew", "staff" or "cast" members
+  are staff (`TEAM_MEMBERS` in `worker/filer/src/derive.ts`), a board's or a household's are not.
+- A unit in brackets beside "per" and a figure is a rate (`PER_RATE`), and is left out before a box is read as an area's;
+  "Seats per 1,000 sq ft" and "(maximum, per m2 of dining area)" still are no count's.
+- A rule that refuses on a word is tested on boxes where that word stands beside another that changes it.
