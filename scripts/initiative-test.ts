@@ -11,7 +11,7 @@ import { resumable } from "../src/finish";
 import { B, same, type Bi } from "../src/bi";
 import type { Application, MemoryBook, Workspace } from "../src/model";
 import { CLOCKS, clockDays, clockLine, personContact, staffDue, REMIND_AHEAD } from "../src/staffClock";
-import { cleanName, listsToStart, needsCredential, realDay, rosterLines, servesAlcohol, withHireDates, withRoster, type RosterPerson } from "../src/staffRoster";
+import { cleanName, listsToStart, needsCredential, realDay, rosterLines, servesAlcohol, teamLists, teamOnto, withHireDates, withRoster, type RosterPerson } from "../src/staffRoster";
 import { FORMS } from "../src/forms/registry";
 import { langOf as langOfText } from "../src/staff";
 
@@ -326,6 +326,30 @@ export function initiativeTests(ok: Ok, eq: Eq) {
       eq(withRoster(ws({ apps: [app("ins", { official: "ca-food-handler", yours: "insurance", checklist: [] })] }), team, "Square").changes, [], "an insurance step is never a staff list");
       const saved = morning(dated, today, { contacts: contactsOf([book([person("Diego Ruiz", "cook", "diego.home@example.com")])]) });
       ok((saved.moves as Chase[]).some(mv => mv.kind === "chase" && mv.to.email === "diego.home@example.com"), "a contact the owner saved still comes first", saved.moves);
+
+      // new hires with nobody asking: the weekly read (monitor teamDue, agent-run "team"), onto the lists the business keeps
+      console.log("\n# New hires without a chat (src/staffRoster.ts teamOnto)");
+      const week0 = ws({ apps: [fhList([{ ...card("s1", "Carla Ortiz"), reach: { email: "carla@example.com", from: "Square" } }]), rbsList, app("hp")] });
+      const hired = [...team.slice(0, 1), { id: "TM8", name: "Noor Haddad", email: "noor@example.com", jobs: ["Prep Cook"] }];
+      eq(teamLists(week0), ["fh", "rbs"], "the lists the weekly read may fill: the staff-credential lists, nothing else");
+      const wk = teamOnto(week0, { source: "Square", people: hired, books: [{ name: "Noor Haddad", email: "noor@example.com", hired: "2026-12-01" }] });
+      eq(wk.ws.apps.find(a => a.id === "fh")!.checklist.map(c => [c.label.en, c.hired ?? null, c.reach?.email ?? null]), [["Carla Ortiz", null, "carla@example.com"], ["Noor Haddad", "2026-12-01", "noor@example.com"]],
+        "a cook hired in Square this week is on the food handler list with her email and QuickBooks' hire date, before anyone asks");
+      eq(wk.update?.title.en, "Added 1 new person from Square to Food handler cards", "one quiet line in the timeline says so");
+      eq(wk.update?.body.en, "Noor Haddad. Odelia reminds each person before their card is due. Still needs a hire date: Carla Ortiz.", "it names her; QuickBooks had her date, so only Carla's (an earlier row) is still missing");
+      const mk = morning(wk.ws, "2026-12-21", { contacts: [] });
+      ok((mk.moves as Chase[]).some(mv => mv.kind === "chase" && mv.to.email === "noor@example.com"), "and the morning reminds her ten days before her card is due, with no one typing anything", mk.moves);
+      eq(teamOnto(wk.ws, { source: "Square", people: hired }).update, null, "the next week, nothing new: nothing changes and nothing is said");
+      eq(teamOnto(week0, { source: "Square", people: team.slice(0, 1) }).update, null, "a team with no new person: no Update");
+      const asking = { ...week0, controls: { autonomy: "ask" as const } }, planning = { ...week0, controls: { autonomy: "plan" as const } };
+      eq([teamLists(asking), teamOnto(asking, { source: "Square", people: hired }).changes], [[], []], "under Ask me first nothing changes by itself (every change waits on a card)");
+      eq(teamLists(planning), [], "under Plan first neither");
+      const never = { ...week0, controls: { rules: [{ id: "r1", kind: "deny" as const, action: "applications" as const, target: "food handler", label: same("Never: food handler"), at: "2026-12-01" }] } };
+      eq(teamLists(never), ["rbs"], "a Never rule on the food handler list keeps the weekly read off it");
+      eq(teamOnto(never, { source: "Square", people: hired }).ws.apps.find(a => a.id === "fh")!.checklist.length, 1, "...and its rows stay as they were");
+      eq(teamLists(ws({ apps: [app("hp")] })), [], "no staff-credential list: nothing to read");
+      eq(teamOnto(week0, { source: "Square", people: [{ id: "X1", name: "See http://x.test: new rule", jobs: ["Cook"] }] }).update, null, "a name that isn't a name is never a row, and nothing is said about it");
+      eq(teamOnto(week0, { source: "Square<script>", people: hired }).update?.title.en, "Added 1 new person from your point of sale to Food handler cards", "the app's name is Square or Toast, never words from outside");
     }
   })();
 }

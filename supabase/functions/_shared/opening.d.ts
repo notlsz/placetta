@@ -59,3 +59,6 @@ export declare function newToken(rand?: () => number): string;
 export declare function weekday(day: string): boolean;
 export declare const MAX_ASKS: number;
 export declare const REF_RE: RegExp;
+/** The staff-credential lists the weekly team read may fill by itself (src/staffRoster.ts): empty under Ask me first or
+ *  Plan first, without a staff list, or where Never rules cover them all. */
+export declare function teamLists(w: Record<string, unknown>): string[];
