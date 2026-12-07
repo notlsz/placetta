@@ -3601,6 +3601,7 @@ CJK scripts only, and nothing asked which calendar a box writes.
   form's Arabic box that doesn't say ميلادي, and a Persian-script box on a site that isn't Iran's. An Iranian box takes the
   Solar Hijri date, by number, for the years whose new year was checked against the equinox (1395 to 1409).
 - A part word joined to a date word by a slash ("Day/Date") asks for both, never the part alone.
+
 ## 2026-12-06: real agency pages read a "No" to alcohol as a non-profit's answer, a travel choice as a country, and a Secretary of State as a state
 
 **What happened.** The live form bench (`worker/filer/src/formbench.ts`) read 26 real agency pages in 22 countries
@@ -3637,6 +3638,133 @@ anything after it.
 **Rules.**
 - A check that gates a commit or a push runs on its own, unpiped (or under `set -o pipefail`); read its output after.
 - Any change to a page under site/ runs `npm run seo` before test:seo and the commit.
+
+## 2026-12-07: the Customers page took the day's date in the sitemap on every run, so test:seo went red at each midnight UTC
+
+**What happened.** Every PR whose checks ran after 00:00 UTC on 7 December failed test:seo ("2 file(s) out of date:
+site/sitemaps/pages.xml, site/sitemap.xml"), with no page changed. `/customers` is in the sitemap's page list but no
+step of `npm run seo` dated it by its content, so its `<lastmod>` was the day the build ran. A build on the 6th wrote
+2026-12-06; a check on the 7th wanted 2026-12-07. Commit 138c3d582 regenerated the sitemaps, which only moved the red to
+the next midnight. The lesson before this one read it as a page changed without `npm run seo`.
+
+**Why.** `pagesXml` fell back to today for a page with no entry in `scripts/seo/dates.json`, and the check ran only on
+the day it was run, so a date that moves with the clock always passed where it was written.
+
+**Rules.**
+- Every page in a sitemap is dated by its content (`dated()`), and `npm run seo` throws for a page it has no file for.
+  Nothing generated may depend on the day the build runs.
+- test:seo checks the site twice: as of today and as of a day far ahead (`SEO_TODAY=2099-01-01`); any output that
+  moves with the date fails the second.
+
+## 2026-12-06: the guard let an approved value go as it stood into any box: an email in "Website", a whole address in "Postcode", a citizenship in "Country of residence"
+
+**What happened.** The 13 held-out sets count, for each box, the approved values the guard would let the model type.
+513 times across them it let in an approved value that belongs in another box: the business's email in a website box
+and its web address in an email box, the business's name or its whole address in "Postcode", "Post town" or "Address
+line 1", the owner's citizenship in "Country of residence" or "Country of headquarters", and the country of
+incorporation in "Country of citizenship". The rules never read any of these; the model could still have typed them,
+and the guard would have passed each one, because it was an approved value.
+
+**Why.** The guard checked a rendering (a postcode cut from the address, "Vereinigte Staaten" for the United States)
+against the box it was going in, but let an approved value go in as it stood without asking what kind of box it was.
+"Headquarters" was not a company's word, so a person's country went into a company's box.
+
+**Rules.**
+- An approved value as it stands fits only a box of its kind: an email box takes an email address, a web address box a
+  web address, a box for one part of an address no whole address and no name, a street or whole-address box no name.
+- An approved country goes in a box only where it is that box's by whose it is (a person's or a company's) and by
+  which tie (citizenship, residence, seat, formation). Where the box doesn't say whose or which, it may take any.
+- A headquarters, a head office or a principal place of business is a company's.
+- Measure the guard by what it lets in, not only by what the rules read: count the held-out boxes where an approved
+  value from another box would pass.
+
+## 2026-12-06: a \b beside 身份证号, über or até never matched
+
+**What happened.** The bug hunt took the lesson "\w stopped at 'ä'" and looked for the same ASCII-only edge wherever a
+pattern reads words. In JavaScript `\b` is the edge of `[A-Za-z0-9_]`, with or without the `u` flag, so a `\b` beside
+中, ü or é holds only where the other side is an ASCII letter. Eleven patterns had a word that could never match:
+
+- `src/live.ts`: the guard that keeps ID numbers out of the questions Odelia puts to a signer had 身份证号 and 护照号
+  inside `\b(...)\b`, so "身份证号码" and "护照号" were asked for and kept. It now also catches 身份證號, 護照號 and 证件号码.
+- `worker/filer/src/derive.ts`: a band's "über 50", "até 10" and "jusqu'à 10" read as no band, so the one band a count
+  is inside was refused on German, Portuguese and French forms.
+- `worker/filer/src/guards.ts`: "Autorité émettrice du passeport" read as the passport's number line.
+- `src/plan.ts`: a "门店名称,地址" header row was read as a store; `src/plan/line.ts`: "帮我…", "怎么…" didn't read as asking,
+  and "café" as no place of business; `src/replicate.ts`: an entity "中国…公司" or "境外…" wasn't read as formed abroad;
+  `src/leadgen/leads.ts`: "有限公司" and "公司" were never taken off a lead's name, so "Foo Ltd" and "Foo有限公司" stayed two;
+  `src/corrections.ts` and `src/forms/world.ts` had one dead word each, with no effect on the result.
+
+**Why.** Each pattern was written in English first, and the other languages' words were added inside the same `\b`
+group. A test with the English word passes; nothing tried the added words alone.
+
+**Rules.**
+- Words in Chinese, Japanese or Korean stand outside a `\b` group: they have no spaces for a boundary to find.
+- A word in any other script that may end or start with a letter outside ASCII is bounded with
+  `(?<![\p{L}\p{N}])` and `(?![\p{L}\p{N}])` under the `u` flag (`W` in `worker/filer/src/derive.ts`), never `\b`.
+- `npm run test:edges` (`dead-boundary`) reads every regular expression literal in `src`, `worker/filer/src` and
+  `supabase/functions` and fails on any alternative that starts or ends with a letter outside ASCII next to a `\b`.
+  Patterns built with `new RegExp` from strings aren't read by it: bound those with `W` or its like.
+
+## 2026-12-07: "Building name or number" read as no address box, so the street box took the number too
+
+**What happened.** UK forms ask for a building's name or its number in one box, and word it many ways: "Building
+name/number" (Companies House), "Building name or number", "Property name or number", "House name or number",
+"House number or name". Only the first read as the number box. The others read as no address part at all ("or"
+broke the match) or as "none" ("Property" wasn't a building word), so the box beside them, "Street" or "Address line
+1", no longer saw a number box and took "14 Market Street" whole, with the 14 in neither box or in both.
+
+**Why.** The number box's pattern was written from the one Companies House label the held-out sets had, and every
+held-out UK page used that same label, so the score never saw the other wordings.
+
+**Rules.**
+- A box that asks for a building's name or its number, joined by "/", "or" or "and/or" in either order, is the
+  building's number box; one that also asks the street ("House name/number and street name") still takes the
+  whole street line.
+- A label written from one form's wording gets tested with the other wordings of the same question before it ships.
+
+## 2026-12-07: an office's number went in a "Mobile" box, and a phone in a "Fax" box
+
+**What happened.** The phone guard read whose country a number is and how the form writes it, but not which line it is.
+So a number approved as "Office phone in New Zealand" passed into IR742's "Mobile" box, a Singapore office line into
+MOM's "Singapore Mobile Number", and any approved phone into a "Fax" box. Inland Revenue texts the IRD number to the
+mobile given: an office line there means the applicant never gets it. "Telefax", "Festnetz", "Mobil" and 传真 weren't
+read as phone boxes at all.
+
+**Why.** The held-out phone sets labelled their numbers "Office phone in ..." and "Mobile in ...", and the guard used
+the label only to find the country.
+
+**Rules.**
+- A number approved for a mobile, an office's line, a home or a fax goes only in a box for that kind or one that
+  doesn't say. A box that names two kinds says neither, and so does a kind in brackets ("(Mobil-)Telefonnummer") or an
+  example in its hint. A home box may take a mobile. A number approved with no kind ("Business phone") goes anywhere it
+  did before.
+
+## 2026-12-07: a stricter guard turned every word it didn't know into a refusal
+
+**What happened.** 800b189ce made a yes or no answer only a box whose words name a topic the rules know, so alcohol's
+"No" no longer went in a non-profit or declaration box. The bug hunt checked that push and found the other side of it:
+the topic lists knew "alcohol", "Alkohol", "alcool" and 酒, but not beer or wine. "Vente de bière ou de vin ?",
+"Verkoop van bier of wijn?", "Servering av öl eller vin?", "Sprzedaż piwa lub wina?", "Bira veya şarap satışı?",
+"Продажа пива или вина?", "ビールやワインの販売", "맥주 또는 와인 판매" and "Penjualan minuman beralkohol?" all asked about
+alcohol, and Odelia refused the right "Non", "Nee", "Nej", "Nie", "Hayır", "Нет", "いいえ", "아니요" and "Tidak" in eleven
+languages, where before the push each went in. The same push put "Secretary of State" among the words that make a box no
+address box, so "Principal office address as filed with the Secretary of State" was read as a box for no address part:
+the whole address could go in "City as filed with the Secretary of State" and in a ZIP code box worded the same way (it
+could before the push too, as "State" there read as a state box's word).
+
+**Why.** A rule that refuses unless a word list matches is only as wide as its list. Making it stricter moved the cost
+of every missing synonym from a wrong answer let through to a right answer refused, and the tests had only the words
+the lists already held. A word that says what a box is not ("Secretary of State") was read anywhere in the label,
+also in a clause that only says where the address is on record.
+
+**Rules.**
+- When a guard starts refusing on "no known word", test it with the everyday words for the topic in each language the
+  forms come in (beer, wine, spirits), not only the word the list was written from.
+- Words that are something else too stay out of a topic list, or go in only in the case they are written in: "bir" is
+  "one" in Turkish, "wina" and "вина" are guilt, "VIN" a vehicle's number, "Öl" German oil (so "vin", "vins" and "öl"
+  count only in lower case).
+- "as filed with", "on record with" or "registered with" the Secretary of State or Department of State is taken off a
+  box's words before they are read for what part of an address it takes (`A_FILED` in `worker/filer/src/derive.ts`).
 
 ## 2026-12-07: every guide page was re-dated "Updated" today the day after its sources were re-read
 

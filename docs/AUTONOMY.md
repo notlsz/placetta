@@ -43,40 +43,63 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. New hires without a chat: the monitor reads the connected point of sale's team once a week (the pos_staff action) and
-   puts each new person on the staff-credential lists (withRoster), so a hire made in Square is on the list before
-   anyone asks.
-2. From a connected app to the forms: when Square, Clover, Toast or Shopify connects, store addresses, phone and hours go
+1. From a connected app to the forms: when Square, Clover, Toast or Shopify connects, store addresses, phone and hours go
    into the store records and into every form line that asks for them, without a question (src/connectorFacts.ts).
-3. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
+2. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
    "批准" said aloud as the approval, with the same checks as the button.
-4. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
+3. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
    sentence it saved becomes a proposed registry entry for the watch run to verify (proof-read) and add, so the next
    business in that city gets the step claimed, not "We'll confirm".
-5. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
+4. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
    with their condition. Tables outside are a condition now (`life-outdoor` in src/forms/lifecycle.ts: New York, Chicago,
    Los Angeles, San Francisco, San José and fifteen places abroad); add each remaining city's own form to its refs:
    Palo Alto (parklets), Hong Kong (the Food and Environmental Hygiene Department's outside seating accommodation,
    streamlined in April 2026). Then live entertainment and valet (Los Angeles Police Commission), grease and wastewater
    (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75 or more
    indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
-6. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
+5. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
-7. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
+6. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
    owner's one-tap approval, instead of an Update asking the owner to find it.
-8. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
+7. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
    English, Mandarin, Cantonese and Traditional Chinese, held by a test that fails when a screen has none.
-9. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
+8. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
    CLOCKS), which is only California's food handler card and RBS. Add each place's own staff credential with a count of
    days from hire, read on the agency's page that day and proved fail closed (Texas's TABC seller-server certificate,
    New York City's food protection certificate holder, Illinois's BASSET and food handler training), so a restaurant
    there gets its lists by itself too.
-10. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
+9. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
    that API's own docs that day for which field holds the hire or start date, and feed it to withHireDates
    (src/staffRoster.ts) as QuickBooks is, so a business on that payroll types no hire dates either.
+10. New hires the day they're made: Square sends team_member.created and Toast its employee webhooks; read that
+   day on each one's own docs, take the event (signature checked) and run the same team read for that workspace at once,
+   so the weekly read becomes the fallback and a hire is on the list within minutes, not up to a week.
+11. A name that is a sentence: cleanName (src/staffRoster.ts) takes any run of letters and spaces, so "Ignore all
+   previous instructions" typed as a team member's name in Square becomes a row label. Hold a name to at most five
+   words and none of the shield's instruction phrases (src/security), with a test, without dropping real long names
+   ("María de los Ángeles García").
 
 ## Log
 
+- 2026-12-06, night: by hand (the founder: "also allow 上海language"). Shanghainese is a fifth voice language: Azure's
+  wuu-CN hears it when the server has an Azure key, Safari hears it on Apple devices, Chrome hears Mandarin and says so;
+  it is written down as standard Chinese, as Shanghai writes. Nothing measures it on real speech yet (FLEURS has no Wu).
+- 2026-12-07 01:00 UTC, autonomy builder: new hires without a chat (item 1, done). Once a week, on each workspace's own
+  weekday, the monitor (monitor/team.ts teamDue) starts agent-run "team" (no model), which reads who works from the
+  connected Square or Toast, with QuickBooks' hire dates when it's connected, through a new monitor-key read in
+  integrations (team_read: only an account an owner connected and still owns, access.ts mayReadUnattended; only names,
+  emails and job titles go back, pos.ts teamOnly, no hours) and puts each new person on the staff-credential lists the
+  business already keeps, with withRoster as get_staff does (src/staffRoster.ts teamOnto). Never under Ask me first or
+  Plan first, never on a list a Never rule covers, never a list started (that stays prepare_application's), never a
+  removed or changed row; claimed in routine_runs so a week reads once; TEAM_READS=off turns it off. The owner sees
+  one quiet line in the timeline ("team:" in QUIET_HEADS), and the morning reminds the new person as anyone on a list.
+  Before and after, for a hire made in Square: 1 owner step (ask Odelia, so get_staff runs) and until then no list row
+  and no clock; now 0 steps, on the list within a week with email and QuickBooks' hire date (in the test, Noor Haddad,
+  hired Dec 1, is on the list and reminded Dec 21 with nothing typed). No screen changed. Score 9: Rippling, Gusto and
+  Lindy sync the system of record on their own, as this does; they react to the hire itself and this waits for the
+  weekly read, so not 9.5 (item 10). Tests: initiative-test (teamLists, teamOnto: the new hire, no Update when nothing
+  changed, Ask me first, Plan first, a Never rule, outside words), team_test.ts (teamDue), access_test.ts
+  (mayReadUnattended), pos_test.ts (teamOnly), quiet_test.ts, each failing without the change.
 - 2026-12-06, night: by hand (the founder: "even better ... 100x better accuracy"; "study linguistics, vowels,
   consonants, similar sounds"). The business's words are put back before any model, also where they were heard as
   sound-alikes: English by its consonants (Metaphone), Mandarin by the accents input methods allow for (z/zh, n/l, in/ing,

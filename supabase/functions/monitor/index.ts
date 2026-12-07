@@ -37,6 +37,7 @@ import { workspaceToday } from "../../../src/localDay.ts";
 import { weekDone, weekDoneUpdate, type WeekAudit } from "../../../src/weekDone.ts";
 import { wsDailyLimit } from "../_shared/ai_gate.ts";
 import { weeklyGovernance } from "./governance.ts";
+import { teamDue } from "./team.ts";
 import { dueNotices, noticeFor, type RenewalRow } from "./renewal_notice.ts";
 import { billingHealth, issuingOn } from "../_shared/stripe_catalog.ts";
 import { configStore } from "../_shared/stripe_db.ts";
@@ -1115,6 +1116,31 @@ Deno.serve(async (req) => {
     if (res?.ok) settled++; else console.error("settle", ws, res?.status ?? "unreachable");
   }
 
+  // New hires with nobody asking (team.ts): once a week per workspace, who works in its Square or Toast onto the staff
+  // lists it keeps (agent-run "team", no model). The claim is a routine_runs row (team, the day); six days back is
+  // checked first, so a missed weekday never reads twice in a week. TEAM_READS=off turns it off.
+  let teamReads = 0;
+  if (Deno.env.get("TEAM_READS") !== "off") {
+    const { data: posRows } = await admin.from("integrations").select("workspace_id").in("kind", ["square", "toast"]).eq("status", "connected");
+    const pos = new Set(((posRows ?? []) as { workspace_id: string }[]).map((r) => r.workspace_id));
+    if (pos.size) {
+      const { data: read } = await admin.from("routine_runs").select("workspace_id").eq("routine_id", "team").gte("day", new Date(now - 6 * 864e5).toISOString().slice(0, 10)).in("workspace_id", [...pos]);
+      const rows = [...states].map(([id, state]) => ({ id, name: names.get(id) ?? "", state }));
+      for (const ws of teamDue(rows, pos, started.getUTCDay(), weekdayOf, new Set(((read ?? []) as { workspace_id: string }[]).map((r) => r.workspace_id))).slice(0, 40)) {
+        const { data: plan } = await admin.rpc("plan_of", { ws });
+        if (plan === "none") continue;
+        const { data: claim } = await admin.from("routine_runs").upsert({ workspace_id: ws, routine_id: "team", day: today }, { onConflict: "workspace_id,routine_id,day", ignoreDuplicates: true }).select("routine_id");
+        if (!claim?.length) continue;
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/agent-run`, {
+          method: "POST", headers: { "Content-Type": "application/json", "x-monitor-key": req.headers.get("x-monitor-key") ?? "" },
+          body: JSON.stringify({ action: "team", workspace_id: ws }),
+        }).catch(() => null);
+        if (res?.ok) teamReads++;
+        else { console.error("team", ws, res?.status ?? "unreachable"); await admin.from("routine_runs").delete().eq("workspace_id", ws).eq("routine_id", "team").eq("day", today); }
+      }
+    }
+  }
+
   // Odelia's own jobs, in the background: routines that run today, renewals 60 days out or closer and lapsed ones (she
   // prepares the renewal and puts it up for approval), filings past the agency's usual time (she checks and drafts a
   // status inquiry), filings the agency sent back or asked about (she drafts the answer), and jobs she stopped partway
@@ -1280,7 +1306,7 @@ Deno.serve(async (req) => {
   }
 
   await admin.from("app_settings").update({ monitor_last_run: started.toISOString() }).eq("id", true);
-  return json(200, { ok: true, mention_notices: mentions, self_filing: sweep ? { requeued: sweep.requeued, refreshed: sweep.refreshed, worker_wake: sweep.wake ?? null, fell_back: sweep.fell_back ?? 0 } : null, workspaces: byWs.size, created: created.length, emailed, team_alerts: team, white_glove: whiteGloveSent, hq_reports: hqSent, renewal_notices: renewalNotices, email: !!(MAIL_ON && FROM), weekly_checks: watches, phone_notices: phoned, team_chats: chats, odelia_jobs: jobs, settled, resumed, chases_sent: initiativeSent, agency_asks: answered, status_checks: status, carry: carried, ai_alerts: aiAlerts, ai_throttled: throttled, business_rules: ruled, billing_ok: billingOk, law_watch: law });
+  return json(200, { ok: true, mention_notices: mentions, self_filing: sweep ? { requeued: sweep.requeued, refreshed: sweep.refreshed, worker_wake: sweep.wake ?? null, fell_back: sweep.fell_back ?? 0 } : null, workspaces: byWs.size, created: created.length, emailed, team_alerts: team, white_glove: whiteGloveSent, hq_reports: hqSent, renewal_notices: renewalNotices, email: !!(MAIL_ON && FROM), weekly_checks: watches, phone_notices: phoned, team_chats: chats, odelia_jobs: jobs, settled, team_reads: teamReads, resumed, chases_sent: initiativeSent, agency_asks: answered, status_checks: status, carry: carried, ai_alerts: aiAlerts, ai_throttled: throttled, business_rules: ruled, billing_ok: billingOk, law_watch: law });
 });
 
 

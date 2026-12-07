@@ -1218,7 +1218,7 @@ export type Dictated = { text: string; raw: string; by?: string; edited?: boolea
 /** seconds: how long the clip is (the day's voice budget counts seconds); live: whether this browser can hear on its
  *  own ("0" lets the server use any ear it has). A clip the day's budget can't take comes back as "limit": the app
  *  hears with the browser from then on. */
-export async function transcribe(ws: string, clip: Blob, o: { lang: "auto" | "en" | "zh" | "yue"; words?: string[]; before?: string; seconds?: number; live?: boolean; context?: string }): Promise<Dictated | "limit" | null> {
+export async function transcribe(ws: string, clip: Blob, o: { lang: "auto" | "en" | "zh" | "yue" | "wuu"; words?: string[]; before?: string; seconds?: number; live?: boolean; context?: string }): Promise<Dictated | "limit" | null> {
   const s = await getSession(); if (!s) return null;
   const form = new FormData();
   form.set("workspace_id", ws); form.set("lang", o.lang); form.set("words", (o.words ?? []).join("\n")); form.set("before", (o.before ?? "").slice(-1000));
@@ -1234,7 +1234,7 @@ export async function transcribe(ws: string, clip: Blob, o: { lang: "auto" | "en
 }
 /** What the browser's own recognizer heard, edited the same way: the text, and whether the editor edited it (false: the
  *  business's words were put back but no model answered). null when the server can't be reached: keep what was heard. */
-export async function polishSpeech(ws: string, text: string, o: { lang: "auto" | "en" | "zh" | "yue"; words?: string[]; before?: string; alts?: string[]; context?: string }, signal?: AbortSignal): Promise<{ text: string; edited: boolean } | null> {
+export async function polishSpeech(ws: string, text: string, o: { lang: "auto" | "en" | "zh" | "yue" | "wuu"; words?: string[]; before?: string; alts?: string[]; context?: string }, signal?: AbortSignal): Promise<{ text: string; edited: boolean } | null> {
   const s = await getSession(); if (!s) return null;
   const res = await net(`${URL_}/functions/v1/tts`, { method: "POST", signal, headers: { "content-type": "application/json", apikey: KEY, Authorization: `Bearer ${s.access_token}` },
     body: JSON.stringify({ action: "polish", workspace_id: ws, text, lang: o.lang, words: o.words ?? [], before: (o.before ?? "").slice(-1000), alts: (o.alts ?? []).slice(0, 8), context: (o.context ?? "").slice(-400) }) }).catch(() => null);
@@ -1253,7 +1253,7 @@ export function voiceEar(): Promise<Ears> {
     if (!j) { earP = null; return NO_EARS; }
     const one = (v: unknown): Ear | null => (typeof v === "string" && EAR_NAMES.has(v) ? v as Ear : null);
     // a server from before the ears were per language answered {stt} alone: that ear heard auto and Cantonese
-    const ears = j.ears ? { auto: one(j.ears.auto), en: one(j.ears.en), zh: one(j.ears.zh), yue: one(j.ears.yue) } : { auto: one(j.stt), yue: one(j.stt) };
+    const ears = j.ears ? { auto: one(j.ears.auto), en: one(j.ears.en), zh: one(j.ears.zh), yue: one(j.ears.yue), wuu: one(j.ears.wuu) } : { auto: one(j.stt), yue: one(j.stt) };
     return { ears, any: one(j.any) ?? one(j.stt) };
   })();
   return earP;

@@ -12,7 +12,7 @@ import { BorderBeam } from "border-beam";
 import { AgentBot, LiveBot } from "./Bot";
 import { taskVerb } from "./tasks";
 import { useSlash } from "./SlashMenu";
-import { autoLang, cleanSpeech, dictationRoute, dictationWords, learnWords, NO_EARS, snapWords, typedTerms, readVoiceLang, recognizerTag, recordClip, saveVoiceLang, toWav16k, wantsWav, type Ears, type VoiceLang } from "./speech";
+import { autoLang, cleanSpeech, dictationRoute, dictationWords, hearsHere, learnWords, NO_EARS, snapWords, typedTerms, readVoiceLang, recognizerTag, recordClip, saveVoiceLang, toWav16k, wantsWav, type Ears, type VoiceLang } from "./speech";
 import { VoiceLangPicker } from "./VoiceLang";
 import { PREVIEW, polishSpeech, transcribe, voiceEar } from "./cloud/api";
 import { TalkButton } from "./Talk";
@@ -72,11 +72,11 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
   const sim = useSimulatedVoice();
   const [voice, setVoice] = useState<"off" | "mic" | "sim">("off");
   const [heard, setHeard] = useState("");
-  const [note, setNote] = useState<"" | "simNote" | "deniedNote" | "noSttNote" | "frameNote" | "sttFailed" | "sttLimit" | "sttMic">("");
+  const [note, setNote] = useState<"" | "simNote" | "deniedNote" | "noSttNote" | "frameNote" | "sttFailed" | "sttLimit" | "sttMic" | "sttWuu">("");
   // a voice note for the server to transcribe, where the browser has no speech recognition: recording, then turning to text
   const clip = useRef<ReturnType<typeof recordClip>>(null);
   const [noteState, setNoteState] = useState<"" | "rec" | "busy">("");
-  const stt = useSpeechToText(useCallback((s: string) => setHeard(s), []), useCallback((code: string) => setNote(code === "language-not-supported" ? "sttMic" : code === "not-allowed" || code === "service-not-allowed" ? "deniedNote" : "noSttNote"), []));
+  const stt = useSpeechToText(useCallback((s: string) => setHeard(s), []), useCallback((code: string) => setNote(code === "wuu-mandarin" ? "sttWuu" : code === "language-not-supported" ? "sttMic" : code === "not-allowed" || code === "service-not-allowed" ? "deniedNote" : "noSttNote"), []));
   // when this take started, for the clip's length (the server's voice budget counts seconds)
   const began = useRef(0);
   /* Wispr Flow's way (src/speech.ts, supabase/functions/_shared/dictation.ts): the language heard (Auto hears Chinese and
@@ -201,7 +201,11 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
       const e = server ? await voiceEar() : NO_EARS;
       const route = dictationRoute({ server, ear: earOf(e, vlang), any: capped ? null : e.any, lang: vlang, live: stt.supported });
       const ui = lang === "zh" ? "zh" : "en";
-      if (route === "browser" && stt.start(recognizerTag(vlang === "auto" ? autoLang(asked, ui) : vlang, ui), dictationWords(ws, typedTerms(asked)))) return;
+      if (route === "browser" && stt.start(recognizerTag(vlang === "auto" ? autoLang(asked, ui) : vlang, ui), dictationWords(ws, typedTerms(asked)))) {
+        // Shanghainese where the browser has no ear for it and the server none yet: Mandarin, said so on the screen
+        if (!hearsHere(vlang)) setNote("sttWuu");
+        return;
+      }
       const r = route === "server" && cloud ? recordClip(s) : null;
       if (r) { clip.current = r; setNoteState("rec"); } else setNote("noSttNote");
       return;

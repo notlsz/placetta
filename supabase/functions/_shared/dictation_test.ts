@@ -2,7 +2,7 @@
 // what counts as an edit, and Wispr's own request. The model is a stand-in: these check the plumbing and the guards,
 // not a model's judgment.
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { acceptPolish, altsOf, anyEars, contextFor, snapWords, azureDefinition, azurePlainDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, openaiFields, openaiLanguages, openaiPlainFields, openaiText, polishDictation, polishSystem, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, wisprBody, wordsOf, type EarName } from "./dictation.ts";
+import { acceptPolish, altsOf, anyEars, contextFor, contextLine, snapWords, azureDefinition, azurePlainDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, openaiFields, openaiLanguages, openaiPlainFields, openaiText, polishDictation, polishSystem, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, wisprBody, wordsOf, type EarName } from "./dictation.ts";
 
 // Wispr Flow's own example (wisprflow.ai): a ramble with filler, a false start, two self-corrections and a repeat
 const RAMBLE = "Hey so um can you actually wait can you tell the team that the the launch is gonna slip I think to like not Friday the following Monday because we're still waiting on uh legal to sign off on the the new terms page and uh yeah just let them know we'll have a real timeline by by end of week sorry end of day Thursday";
@@ -84,11 +84,11 @@ Deno.test("each language goes to the ear that hears it best, of those the server
   assertEquals(earsFor("zh", only("openai", "wispr")), ["wispr", "openai"], "Wispr Flow first where it hears the language");
   assertEquals(anyEars("yue", only("whisper")), ["whisper"], "a browser that can't hear: any ear the server has");
   const none = earConfig(() => false);
-  assertEquals(none, { stt: "none", ears: { auto: null, en: null, zh: null, yue: null }, any: null }, "no key: no ear anywhere");
+  assertEquals(none, { stt: "none", ears: { auto: null, en: null, zh: null, yue: null, wuu: null }, any: null }, "no key: no ear anywhere");
   const openai = earConfig(only("openai"));
-  assertEquals(openai.ears, { auto: "openai", en: "openai", zh: "openai", yue: "openai" });
+  assertEquals(openai.ears, { auto: "openai", en: "openai", zh: "openai", yue: "openai", wuu: null }, "gpt-transcribe takes no Wu");
   assertEquals(earConfig(only("openai", "azure")).ears.yue, "azure");
-  assertEquals(earConfig(only("whisper")), { stt: "whisper", ears: { auto: "whisper", en: null, zh: null, yue: null }, any: "whisper" });
+  assertEquals(earConfig(only("whisper")), { stt: "whisper", ears: { auto: "whisper", en: null, zh: null, yue: null, wuu: null }, any: "whisper" });
 });
 
 Deno.test("OpenAI's gpt-transcribe: the languages hinted, the business's words as keywords, a line of context", () => {
@@ -193,4 +193,22 @@ Deno.test("what Odelia just asked goes to the ear and the editor as context; num
   await polishDictation(async (payload) => { seen = JSON.stringify(payload.messages); return { ok: true, data: { content: [{ type: "text", text: "旺角。" }] } }; }, "望角", "yue", ["旺角"], "", [], { asked: "你嘅新舖喺邊區？", alike: [{ from: "望角", to: "旺角" }] });
   assert(seen.includes("Odelia's last message") && seen.includes("你嘅新舖喺邊區？"), "the question is there, marked as context");
   assert(seen.includes("望角 → 旺角") && seen.includes("sound-alikes"), "a short sound-alike goes to the editor to judge");
+});
+
+Deno.test("Shanghainese (Dec 6, the founder: \"also allow 上海language\"): Azure's wuu-CN hears it, written as standard Chinese", () => {
+  assertEquals(dictLang("wuu"), "wuu");
+  const all = () => true;
+  assertEquals(earsFor("wuu", all), ["azure"], "Azure's wuu-CN is the one ear that takes Wu");
+  assertEquals(earsFor("wuu", (e: EarName) => e !== "azure"), [], "no Azure: no server ear, the browser hears it");
+  assertEquals(earConfig(all).ears.wuu, "azure");
+  assertEquals(earConfig((e: EarName) => e === "openai").ears.wuu, null, "gpt-transcribe never hears Wu as Mandarin");
+  assertEquals(azureDefinition("wuu", ["Moonleaf Tea", "陈品村"]), { locales: ["wuu-CN"] }, "wuu-CN takes no phrase list, so none is sent");
+  assertEquals(azureDefinition("yue", ["Moonleaf Tea"]).locales, ["zh-HK"], "the others are as they were");
+  const rules = polishSystem("wuu", []);
+  assert(rules.includes("Shanghainese") && rules.includes("standard written Chinese") && rules.includes("阿拉 我们"), "the editor writes Shanghainese the way Shanghai writes it");
+  assert(!polishSystem("yue", []).includes("Shanghainese") && !polishSystem("zh", []).includes("Shanghainese"), "and only for Shanghainese");
+  assert(contextLine("wuu").includes("上海话"));
+  assert(contextFor("wuu", "哪家门店？").includes("Odelia 刚才说：哪家门店？"));
+  assertEquals((wisprBody("", "wuu", [], "") as { language: string[] }).language, ["zh"]);
+  assertEquals(openaiLanguages("wuu"), ["zh"]);
 });

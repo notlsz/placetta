@@ -86,7 +86,7 @@ export function approvedEin(p?: Payload | null): string | null {
  *  ITIN or passport is still the person's. */
 /** A passport's other lines (its dates, issuing country, type, the scan) aren't its number: only the number is the
  *  applicant's own line. An SSN, ITIN or taxpayer number line always is. */
-const PASSPORT_NOT_NUMBER = /\b(date|dates|expir\w*|issu\w*|d[ée]livr\w*|valid\w*|country|pays|pa[ií]s|type|place|lieu|lugar|authority|autorit[ée]|photo|scan|cop(y|ie)|upload|nationalit\w*|validade|emiss\w*|emitid\w*|expedi\w*|venc\w*|tipo|local|c[óo]pia|foto|nacionalidade|autoridade)\b|datum|g[üu]ltig|ausstell|ausgestellt|ablauf|beh[öo]rde|staatsangeh|kopie|дата|срок|выда|действ|истеч|страна|мест|фото|скан|копи|гражданств|орган|有效期|签发|簽發|日期/i;
+const PASSPORT_NOT_NUMBER = /\b(date|dates|expir\w*|issu\w*|d[ée]livr\w*|valid\w*|country|pays|pa[ií]s|type|place|lieu|lugar|authority|photo|scan|cop(y|ie)|upload|nationalit\w*|validade|emiss\w*|emitid\w*|expedi\w*|venc\w*|tipo|local|c[óo]pia|foto|nacionalidade|autoridade)\b|autorit[ée]|datum|g[üu]ltig|ausstell|ausgestellt|ablauf|beh[öo]rde|staatsangeh|kopie|дата|срок|выда|действ|истеч|страна|мест|фото|скан|копи|гражданств|орган|有效期|签发|簽發|日期/i;
 const ALWAYS_SECRET = /\b(ssn|social security|itin|taxpayer identification)\b/i;
 export const numberLine = (c: Control) => {
   const d = describeControl(c);
@@ -200,7 +200,7 @@ export type From = { label: string } | Derived;
 export function fieldFor(value: string, p: Payload, c?: FieldText, page?: FieldText[], site?: string): From | null {
   const v = value.trim();
   if (!v) return null;
-  const f = (p.fields ?? []).find((x) => x.value.trim() === v && exactFits(x, c));
+  const f = (p.fields ?? []).find((x) => x.value.trim() === v && exactFits(x, c, page, site));
   // a box that says which part of an address it takes gets that part only (derive.ts); any other box, as before, but
   // never a US address's part on another country's site
   return f ? { label: f.label.en } : (c && addressBox(c, page)) || foreignSite(site) ? (c ? derivedFor(v, p, c, page, site) : null) : addressPartFor(v, p) ?? (c ? derivedFor(v, p, c, page, site) : null);
@@ -225,7 +225,7 @@ const ENTITY_SAME: string[][] = [
 const sameEntity = (a: string, b: string) => { const x = norm(a), y = norm(b); return ENTITY_SAME.some((g) => g.includes(x) && g.includes(y)); };
 
 export function optionFor(option: string, p: Payload, c?: FieldText, page?: FieldText[], site?: string): From | null {
-  const f = (p.fields ?? []).find((x) => x.value.trim() && (norm(x.value) === norm(option) || sameEntity(x.value, option)) && exactFits(x, c));
+  const f = (p.fields ?? []).find((x) => x.value.trim() && (norm(x.value) === norm(option) || sameEntity(x.value, option)) && exactFits(x, c, page, site));
   const derived = () => (c ? derivedFor(option, p, { ...c, tag: "select" }, page, site) : null);
   return f ? { label: f.label.en } : (c && addressBox(c, page)) || foreignSite(site) ? derived() : addressPartFor(option.trim(), p, true) ?? derived();
 }

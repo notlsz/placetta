@@ -11,6 +11,8 @@
 //
 // POST {action: "start", workspace_id, prompt, history?, lang?, deep?}         a member (Supabase session)
 // POST {action: "continue", run_id, token?, ticket?} | {action: "watchdog"} | {action: "watch", workspace_id}   the server itself (monitor key)
+// POST {action: "team", workspace_id}     the monitor key: no model; the week's team from Square or Toast (integrations
+//                                         team_read) onto the staff-credential lists the business keeps (teamOnto)
 // POST {action: "settle", workspace_id}   the monitor key: no model; the filings' record onto the workspace, each job
 //                                          against its proof, renewals and done reports (src/finish.ts)
 // POST {action: "selftest"}   the monitor key: short real-model runs on in-memory scratch workspaces (selftest.ts);
@@ -74,6 +76,7 @@ import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
 import { instantLane } from "./agent.js";
+import { teamLists, teamOnto } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
 import { storageName } from "../../../src/storageKey.ts";
@@ -324,9 +327,47 @@ async function settle(ws: string): Promise<{ changed: boolean; finished: number;
   return { changed: true, finished: ((w.jobs ?? []) as J[]).filter((j) => j.status === "done" && !doneBefore.has(j.id)).length, renewals: Math.max(0, ((w.deadlines ?? []) as unknown[]).length - deadlinesBefore) };
 }
 
+/** team: the week's read of who works (integrations "team_read", with the monitor key: only an account an owner connected)
+ *  onto the staff-credential lists the business keeps (src/staffRoster.ts teamOnto), saved the way settle saves, with
+ *  one quiet Update ("team:", the timeline only). Nothing is read when no list may change by itself. */
+async function teamWeek(ws: string): Promise<{ changed: boolean; added: number; dated: number; skipped?: string }> {
+  const read = async () => {
+    const { data: fresh, error: e } = await admin.from("workspaces").select("name, state, updated_at").eq("id", ws).maybeSingle();
+    if (e) throw err("save_failed", "Couldn't read the workspace: " + e.code);
+    return fresh?.updated_at ? { w: normalizeState(String(fresh.name ?? ""), fresh.state ?? {}), version: String(fresh.updated_at) } : null;
+  };
+  const first = await read();
+  if (!first || !teamLists(first.w).length) return { changed: false, added: 0, dated: 0, skipped: "no list Odelia may fill by herself" };
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/integrations`, {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${env("SUPABASE_ANON_KEY")}`, apikey: env("SUPABASE_ANON_KEY"), "x-monitor-key": await monitorKey() },
+    body: JSON.stringify({ action: "team_read", workspace_id: ws }),
+  });
+  const team = await res.json().catch(() => ({})) as { source?: string | null; people?: unknown; books?: unknown; error?: { message?: string } };
+  if (!res.ok) throw new Error(team?.error?.message ?? `team_read ${res.status}`);
+  if (!team.source || !Array.isArray(team.people)) return { changed: false, added: 0, dated: 0, skipped: "no point of sale an owner connected" };
+  const got = { source: team.source, people: team.people as { id: string; name: string }[], ...(Array.isArray(team.books) ? { books: team.books as { name: string }[] } : {}) };
+  if (!teamOnto(first.w, got).changes.length) return { changed: false, added: 0, dated: 0 };
+  let said: ReturnType<typeof teamOnto> | null = null;
+  await saveOnto<Workspace>({
+    tries: SAVE_TRIES, read,
+    async write(next, version) {
+      const { data: saved, error: e } = await admin.from("workspaces").update({ state: stripState(next), updated_at: new Date().toISOString() }).eq("id", ws).eq("updated_at", version).select("id");
+      if (e) throw err("save_failed", "save failed: " + e.code);
+      return !!saved?.length;
+    },
+  }, (w) => { said = teamOnto(w, got); return said.changes.length ? said.ws : w; });
+  const r = said as ReturnType<typeof teamOnto> | null;
+  if (!r?.update) return { changed: false, added: 0, dated: 0 };
+  const day = new Date().toISOString().slice(0, 10);
+  await admin.from("updates").upsert({ workspace_id: ws, kind: "agent", title: r.update.title, body: r.update.body, dedupe: `team:${day}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
+  await admin.from("audit_log").upsert({ workspace_id: ws, client_id: `team-${day}`, actor: "agent", actor_id: null, action: r.update.title, object: { en: "Staff certificates", zh: "员工证书" }, detail: r.update.body }, { onConflict: "workspace_id,client_id", ignoreDuplicates: true });
+  return { changed: true, added: r.changes.reduce((n, c) => n + c.added.length, 0), dated: r.changes.reduce((n, c) => n + c.dated.length, 0) };
+}
+
 async function servicesFor(ws: string, run: Run, token: string | null): Promise<Services> {
   const { data: filings } = await admin.from("filings").select(FILING_COLS).eq("workspace_id", ws).order("approved_at", { ascending: false });
-  // Connected apps act as the person, so they need the person's session: runs the monitor starts don't touch them.
+  // Connected apps act as the person, so they need the person's session: runs the monitor starts don't touch them. (The
+  // one background read, "team" above, goes through integrations team_read: who works, from an account an owner connected.)
   const { data: ints } = token ? await admin.from("integrations").select("kind, status").eq("workspace_id", ws) : { data: [] as { kind: string; status: string }[] };
   // A request that came by text, call, email or chat has no session, but may read from the apps connected through their
   // own MCP servers, as the member who asked: the integrations function checks it with the monitor key, offers only the
@@ -1344,8 +1385,13 @@ export async function handle(req: Request): Promise<Response> {
     catch (e) { console.error("text approve", String((e as Error)?.message ?? e).slice(0, 160)); return fail(500, "upstream_error", "Couldn't approve it."); }
   }
 
-  if (action === "continue" || action === "watchdog" || action === "watch" || action === "selftest" || action === "learn" || action === "settle") {
+  if (action === "continue" || action === "watchdog" || action === "watch" || action === "selftest" || action === "learn" || action === "settle" || action === "team") {
     if (!(await monitorKeyOk(req))) return fail(401, "unauthorized", "unauthorized");
+    if (action === "team") {
+      const ws = String(body.workspace_id ?? "");
+      if (!UUID.test(ws)) return fail(400, "bad_request", "workspace_id is required.");
+      try { return json(200, { ok: true, ...(await teamWeek(ws)) }); } catch (e) { console.error("team", ws, String(e).slice(0, 160)); return fail(500, "upstream_error", "Couldn't read the team."); }
+    }
     if (action === "learn") return json(200, await learnFromAgencies());
     if (action === "settle") {
       const ws = String(body.workspace_id ?? "");

@@ -220,9 +220,9 @@ export type StartLine = {
 
 const CJK = /[㐀-鿿]/;
 /** Words that name a place of business, for kinds the chips don't cover ("nail salon", "pet grooming", "药店"). */
-const BUSINESS = /\b(shop|store|salon|spa|studio|restaurant|bar|pub|lounge|caf[eé]|bistro|diner|deli|eatery|kitchen|bakery|market|mart|grocery|pharmacy|clinic|gym|fitness|daycare|laundromat|laundry|car ?wash|barber(shop)?|grooming|boutique|outlet|truck|stand|kiosk|cart|warehouse|franchise|tea house|teahouse|massage|nails?|beauty|tattoo|hotel|motel|dispensary|liquor|winery|brewery|distillery|factory|showroom|gallery|school|academy|tutoring|office|agency|business|company|brand|location|branch)s?\b|[店馆铺厅坊院所室吧摊行厂园屋]$/i;
+const BUSINESS = /\b(shop|store|salon|spa|studio|restaurant|bar|pub|lounge|cafe|bistro|diner|deli|eatery|kitchen|bakery|market|mart|grocery|pharmacy|clinic|gym|fitness|daycare|laundromat|laundry|car ?wash|barber(shop)?|grooming|boutique|outlet|truck|stand|kiosk|cart|warehouse|franchise|tea house|teahouse|massage|nails?|beauty|tattoo|hotel|motel|dispensary|liquor|winery|brewery|distillery|factory|showroom|gallery|school|academy|tutoring|office|agency|business|company|brand|location|branch)s?\b|\bcafés?(?![a-z0-9_])|[店馆铺厅坊院所室吧摊行厂园屋]$/i;
 /** Words that start a question or a request rather than name a business. */
-const ASKING = /^(can|could|would|will|how|what|when|where|why|who|is|are|do|does|did|should|please|help|need|tell|i need|we need|帮|请|能|可以|怎么|如何|什么|需要)\b/i;
+const ASKING = /^(can|could|would|will|how|what|when|where|why|who|is|are|do|does|did|should|please|help|need|tell|i need|we need)\b|^(帮|请|能(?!量|源|力)|可以|怎么|如何|什么|需要)/i;
 /** Greetings and lead-ins before the business: "Hi! We're opening a …", "我想在…开…". */
 const LEAD = /^(hi|hello|hey|yo|good (morning|afternoon|evening)|你好|您好|嗨|哈喽)[\s,!.，！。~]*/i;
 const OPENING = /^((i'?m|i am|we'?re|we are|i'?ll be|we'?ll be|i want to|we want to|i'?d like to|we'?d like to|planning to|going to|about to|looking to|trying to)\s+)*(open(ing)?|start(ing)?|launch(ing)?|run(ning)?|own(ing)?|have|got)\s+(up\s+)?/i;
