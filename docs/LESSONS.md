@@ -3637,3 +3637,29 @@ anything after it.
 **Rules.**
 - A check that gates a commit or a push runs on its own, unpiped (or under `set -o pipefail`); read its output after.
 - Any change to a page under site/ runs `npm run seo` before test:seo and the commit.
+
+## 2026-12-07: every guide page was re-dated "Updated" today the day after its sources were re-read
+
+**What happened.** The fixing task added one renewal rule (Macau's food licence) and ran `npm run guides`: 9,074 of the
+9,706 pages came back with a new hash and "Updated December 7, 2026", and every sitemap entry with that day. The
+same build on a clean main did the same. Nothing those pages say had changed. It had happened on December 6 too (8,992
+pages in the flow run's commit).
+
+**Why.** A page keeps its day while its hash is the same, and the hash leaves out the page's own day by masking
+today's date wherever it appears (scripts/build-guides.mts, `write`). The header also says "Sources checked
+December 6, 2026". Built on the day of the re-read, that is the same text as the page's own day, so it was masked too;
+built the next day it was plain text, the hash differed, and the page took today's date. Any date in a page that can
+equal the build day was read as the page's own.
+
+**The fix.** A day a page states about its sources is written as a mark today's date can't match (`seenDay`,
+scripts/guides-day.mts), left out of the hash and put back as its own day. A page is "Updated" when what it says
+changes; a re-check alone moves only "Sources checked". Stored hashes still match, so 268 pages were re-dated once
+(the 8 Macau pages, and those whose sources were last checked on another day than the page was built).
+
+**Rules.**
+- A value masked out of a hash is marked where it is written, never found again by its text: text can't say which
+  date it is.
+- After `npm run guides`, read how many pages changed. One form changed and thousands of pages re-dated is a bug in
+  the dating, not a result to commit.
+- Still open: a date inside a guide's own words (a fee's start, a law's day) that equals the build day is masked the
+  same way for that one day. The page's own day should be a mark too.

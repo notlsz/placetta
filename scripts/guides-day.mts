@@ -1,0 +1,20 @@
+// The days a guide page carries, and how a page keeps its "Updated" day while nothing it says has changed
+// (scripts/build-guides.mts writes every page through datedPage; scripts/lessons-properties.ts holds it to its rule).
+import { createHash } from "node:crypto";
+
+type L = "en" | "zh";
+export const fmtDay = (iso: string, l: L) => (l === "zh" ? iso.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1 年 $2 月 $3 日") : new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }));
+// A day the page states about its sources ("Sources checked ...", "The official page, read ..."), not the page's own.
+// Until 2026-12-07 it was written as plain text, so on the day the sources were re-read it was the same text as the
+// page's own day and was masked with it: the next day every page's hash differed with nothing changed, and all 9,000
+// were re-dated "Updated" today (and a page that kept its day could show its sources as checked on that older day). It is
+// written as a mark the page's own day can't match, left out of the hash (a re-check alone doesn't make a page
+// "Updated"), and put back as its own day.
+export const seenDay = (iso: string, l: L) => `\u0001${l}|${iso.replace(/-/g, "|")}\u0001`;
+const SEEN_DAY = /\u0001(en|zh)\|(\d{4})\|(\d\d)\|(\d\d)\u0001/g;
+export const datedPage = (html: string, today: string, prev: { h: string; d: string } | undefined) => {
+  const masked = html.split(today).join("\u0000ISO").split(fmtDay(today, "en")).join("\u0000EN").split(fmtDay(today, "zh")).join("\u0000ZH");
+  const h = createHash("sha256").update(masked.replace(SEEN_DAY, (_, l) => (l === "zh" ? "\u0000ZH" : "\u0000EN"))).digest("hex").slice(0, 16), d = prev && prev.h === h ? prev.d : today;
+  const out = masked.split("\u0000ISO").join(d).split("\u0000EN").join(fmtDay(d, "en")).split("\u0000ZH").join(fmtDay(d, "zh")).replace(SEEN_DAY, (_, l, y, m, dd) => fmtDay(`${y}-${m}-${dd}`, l as L));
+  return { h, d, out };
+};
