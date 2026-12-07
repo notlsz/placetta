@@ -165,7 +165,193 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
-### 2026-12-06, latest: a fifth blind set of choice boxes, and options that say the answer
+### 2026-12-07: a sixth blind set from 15 more countries, a flat abroad, a signer's boxes, box words in Arabic and Spanish
+
+A separate agent read 65 boxes from official forms of 15 countries and territories no earlier set used (Burkina Faso,
+Bonaire, the Republic of the Congo, the Falklands, Guam, Laos, Lebanon, the Northern Mariana Islands, Mauritania,
+Norfolk Island, Niue, Qatar, Somalia, Tuvalu, Venezuela), read only and blind, for a German company and its South
+Korean director living in São Paulo. Nothing was filed, submitted or signed; about 40 other places were dropped where
+a site refused the reader, kept its form behind a sign-in or a script, or had no form to read. Scored before any
+change: 33 of 46 boxes, 36 of 58 right values, and 109 of 284 approved values let into boxes they don't belong in (81
+with the two role-name fixes before it). After a flat abroad ("apto", "appt", "кв.") is read as
+part of an address, a box's kind is read in Arabic, Spanish, French and Portuguese, a signer's, an agent's and a
+signing date's boxes take none of the company's, the trading name goes in no applicant's or parent's box, and an
+amount goes in no box that counts: 35, 42 and 35. Across the other 18 sets: 602 boxes, 1,100 right values and 31 wrong
+values in, each unchanged, and the values let into boxes they don't belong in from 382 to 372. The set is
+test/fixtures/heldout-world-6.json; docs/LESSONS.md has the rules. Still open: 16 right values missed (a position or a
+nationality in the form's language, an amount written the French way, dates in an order the box doesn't print) and,
+of the 35, 10 that are plainly wrong (the business's address in boxes for local premises, the parent company's phone
+from the director's, the company's number in Norfolk Island's "ABN/ACN").
+
+### 2026-12-07: half a name in no box for a whole one, no company's name for a contact person, a count of one thing
+
+Of the 402 approved values still let into boxes they are wrong for, 20 were plain mistakes: a director's given names or
+family name alone in a box that asks for a whole name ("Owner(s) Name(s):", "Navn:", "Applicant's name"), the company's
+names in Micronesia's "2. Contact Person:", the director's phone in Palau's "Bus. Tel:", and a count of employees or
+seats in a box for directors, phone lines or an area in square feet. Now a box that asks for a name and names no part
+takes no part alone where the rest of the name is approved, a contact person's box takes no company's name, "Bus." is
+the business's, and a count goes only in a box for the same thing. Across all 18 sets: 402 to 382, with 602 boxes and
+1,100 right values kept and no wrong value let in. docs/LESSONS.md has the rules.
+
+### 2026-12-07: a director's name joined for a box that names the person by role
+
+The fifth blind set's "Director Name", "2. Contact Person:", "Applicant's Name" (over "Business Name") and a bare "Name"
+under "Details of applicant" each refused the director's name, approved as given names and a family name: the filer
+joined the parts only for a box that says "full name" or the like. Now a box that names a person by a role only a
+person fills takes the joined name; a role a company may fill too (an applicant) does only beside a box for the
+business's own name, not a trading name's (Palau's "Applicant(s) Name", unsure for the director, stays shut); and a
+box for a shareholder or a secretary takes no director's name. Across all 18 sets: 596 to 602 of 701 boxes and 1,092
+to 1,100 of 1,283 right values; wrong and unsure values let in (122) and values let into boxes they are wrong for (402)
+unchanged. docs/LESSONS.md has the rules.
+
+### 2026-12-07: a fifth blind set from 15 more countries, and a box that takes only the kind of value it asks for
+
+A separate agent read 65 boxes from official forms of 15 countries and territories no earlier set used (Antigua and
+Barbuda, Algeria, Micronesia, the Faroe Islands, Montenegro, North Macedonia, Mali, Myanmar, Malawi, Nicaragua, Palau,
+the Solomon Islands, Saint Helena, São Tomé and Príncipe, the Turks and Caicos Islands), read only and blind, for a
+Japanese company and its Egyptian director living in Norway. Nothing was filed, submitted or signed; six countries were
+dropped where a site refused the reader or kept its form behind a sign-in. Scored before any change: 41 of 55 boxes, 43
+of 62 right values, no wrong value in, but 188 of the 288 values listed for another box let in. After a box takes only an
+approved value of a kind its own words ask for (in any language, with a number word read as the phone's, the count's or
+the date's beside it) and a person's name never goes in a box for a business's: 41, 43, 0 and 67. Across all 18 sets:
+596 of 701 boxes, 1,092 of 1,283 right values and 31 wrong values in, each unchanged, and the values let into a box they
+are wrong for from 550 to 402. The set is test/fixtures/heldout-world-5.json; docs/LESSONS.md has the two mistakes on
+the way. Still open: most of the 67 are a value of the right kind but someone else's (the director's phone, country or
+dates in the business's boxes), and 19 right values missed (dates in a form's own order, a whole name in one box, a size
+band).
+
+### 2026-12-07: what a citizen of a country is called, in the language the form is written in
+
+Every earlier blind set left the same thing open: a box that asks what a citizen of a country is called took only the
+country's own name, unless the box said "nationality" or "citizenship" in English, where the list the UK government
+publishes gave the English word. The words that introduce such a box are now read in more than 30 languages and in
+seven scripts besides Latin, and a value is taken as a citizen's name when it starts as the country's own name does in
+one of the page's languages and is matched further along it than along any other country's name in any of them. Across
+all 17 held-out sets: 553 of 646 boxes filled to 555, 1,042 of 1,221 right values to 1,049, wrong values let in
+unchanged at 31. The 14 further let-ins are each the right country in a spelling the collector would not vouch for (a
+gendered adjective where nothing says the person's gender, mixed case where a form asks for capitals). The gains:
+"chinesisch" in Germany's GewA 1, "brazílska" in Slovakia's "Štátna príslušnosť", "Mexicaine" in Morocco's
+"Nationalité", "IRLANDAISE" in Cameroon's and "Irlandesa" in Paraguay's "Nacionalidad" in three spellings.
+
+Two of my own mistakes on the way, both in docs/LESSONS.md: a gate on the form not being English, which `formLangs`
+makes impossible to test (it appends English to every form), and judging the word one language at a time, which let
+Spanish "estadounidense" into a box whose approved country was Estonia.
+
+Still open, each with its cause: Haiti's "Nationalité de l'entreprise" is a company's nationality, and a citizenship
+box is read as a person's, so the company's country is refused there while the director's is let in; Timor-Leste's
+"Nasionalidade:" is spelled with an s, which none of the lists that tie a box to a citizenship holds (adding it to two
+of them changed nothing, so the next run should find them all before adding the word); and the Dominican Republic's
+"Nacionalidad y/o país de incorporación" offers the country of incorporation beside the nationality, so it takes the
+country's name only, by design.
+
+### 2026-12-07: a fourth blind set from 15 more countries, planned dates, topicless yes or no, a page's date format
+
+A separate agent read 69 boxes from official forms of 15 countries and territories no earlier set used (Dominica, Saint
+Vincent, St Kitts and Nevis, Montserrat, the British Virgin Islands, Sint Maarten, Puerto Rico, Haiti, Guernsey,
+Greenland, French Polynesia, the Cook Islands, Timor-Leste, Ethiopia, Iraq), read only and blind, for a Mexican company
+and its Vietnamese director living in Germany. Nothing was filed, submitted or signed. Scored on the open stack before
+any change: 46 of 60 boxes, 60 of 91 right values, 13 wrong or unsure values in (6 wrong), 57 approved values in boxes
+they are wrong for. After general fixes (a planned date never takes a passed one; Spanish, Portuguese and Italian
+founding words; a yes or no about no topic we know answers only its own question; no email or website in a phone or name
+box; a part of a name in brackets, in any case; a page's own date format; spaced separators; dates in words in French,
+Spanish, Portuguese, Italian, German and Dutch; the offices' own languages for 22 countries; a signer's whole name;
+docs/LESSONS.md): 48, 69, 9 (1 wrong) and 49, the second world set's right values 59 to 62, every other set as before.
+The set is test/fixtures/heldout-world-4.json. Still open: demonyms in French and Portuguese ("mexicaine",
+"Vietnamita"), a name and a role in one box ("Nom – prénom et qualité"), a place and a date in one box, Tetum's name
+and address words, a two-digit year where the box prints a four-digit one, and a yes the approved facts imply
+("BUSINESS IS INCORPORATED: Y").
+
+### 2026-12-07: a third blind set from 17 more countries, whole names in any script, and whose phone
+
+A separate agent read 66 boxes from official forms of 17 countries no earlier set used (Tanzania, Zambia, Rwanda, Côte
+d'Ivoire, Pakistan, the Dominican Republic, Kazakhstan, Indonesia, Mongolia, Cameroon, Belize, Vanuatu, the Maldives,
+Saint Lucia, Republika Srpska, Paraguay, Bolivia), read only and blind, for a South African company and its Irish
+director living in Portugal. Nine assigned countries had no readable official form and were replaced. Scored on main
+before any change: 36 of 57 boxes, 45 of 76 right values, 15 wrong or unsure values in, 60 approved values in boxes they
+are wrong for. After general fixes (whole-name words in Kazakh, Mongolian and a declaration's blank; a label's part ends
+at a slash; "Official Tel:" is the business's; a phone box after the company's own boxes is the company's; a phone
+without its spaces is checked for whose it is; a business's whole name is no person's; docs/LESSONS.md): 40, 50, 11 and
+41, with the 13 earlier sets and both world sets exactly as before. The set is test/fixtures/heldout-world-3.json. Still
+open: demonyms in French and Spanish ("IRLANDAISE", "Irlandesa"), a year alone for "Year of establishment", dates where
+no order is printed (01/09/2027 reads two ways), a box per digit ("D D M M Y Y Y Y"), a first name with an initial,
+Indonesian and Bosnian words for foreign capital, and three boxes beside both a director's and a company's boxes.
+
+### 2026-12-07: a blind set from 22 more countries, and a name approved in parts
+
+A separate agent read 65 boxes from official forms of 22 countries no earlier set used (Andorra, Albania, Armenia,
+Barbados, Bangladesh, Bulgaria, the Bahamas, Botswana, Egypt, Fiji, Jordan, Liechtenstein, Latvia, Monaco, Moldova,
+Namibia, Nepal, Oman, Serbia, Tunisia, Ukraine, Uganda), read only, for a New Zealand company and its Brazilian director
+living in Singapore, with the director's given names and family name approved apart. Scored on main before any change:
+32 of 46 boxes, 34 of 59 right values, 3 wrong values in. Two of the three were one bug: a part of a name was split
+again as if it were a whole name ("Ana" alone in Monaco's "Prénoms", "Costa" in Fiji's "Last Name"; docs/LESSONS.md).
+After the fix (a part is never split, goes only in its own box, and one person's parts go joined into a box for the
+whole name, in the order its words, brackets or hint give): 36 of 46, 38 of 59, 1 wrong in, and the 13 earlier sets
+exactly as before. The set is test/fixtures/heldout-world.json. Open from it: the wrong one (a Singapore postcode in
+Latvia's box for the company's, which only the section's heading tells apart), country words in more languages
+(Catalan "Nacionalitat", Romanian "ţara" with a cedilla, Albanian, "Brazilian" in "Nationality (for individuals)"),
+place words (Romanian "localitatea", German "Sitz"), a street box beside a building box, and dates in print boxes that
+print no order.
+
+The country words, the same day: plurals ("Nationalities"), Catalan ("Nacionalitat"), a legal person's words
+("persona jurídica", "personne morale", "osoba prawna", "юридическое лицо"), the `i` flag on the Cyrillic, Greek and
+Bulgarian words, and `\p{L}*` for `\w*` where a stem ends in a letter outside ASCII ("Nationalités", "Nájomné"). World
+set 38 of 46 boxes and 43 of 59 right values, 1 wrong in; of 12 probes in those words main took nothing in 10 and now
+takes the right country in all 12. The 13 earlier sets as before, but for one value set 4's collector counts unsure (a
+country's name in a nationality box), now recorded in `KNOWN`. A new detector (`ascii-tail` in `npm run test:edges`)
+finds the `\w*` ending: 6 on main, 0 now. Still open from the set: the Latvian postcode (whose address a box asks for),
+Monaco's "Code postal et ville", Moldova's "localitatea", Liechtenstein's "Sitz", Bulgaria's country-and-town box,
+Albanian country names, and dates.
+
+And the addresses: a person's address (the director's home) goes in no box its words, its block's name box or its
+neighbours say is the company's, nor the company's in a person's; a box for the town and postcode together ("Code postal
+et ville") takes them in its order and lets the street in beside it; Romanian, Italian, Polish, Hungarian and Nordic
+address words; "Adresse électronique" is an e-mail box. World set 40 of 46 boxes, 45 of 59 right, 0 wrong in (from 1);
+the 13 earlier sets exactly as before. Still open: Liechtenstein's "Sitz" with no country box beside it, Bulgaria's box
+for the country and town together, an Albanian country name, dates, and two radio answers.
+
+And the dates, on a second blind set from 20 more countries: a box that names which date it asks for (a birth, a
+founding, an opening, a registration) takes only that date, a company from abroad's home dates never go in a local
+registry's, an exact ISO date never goes where the box prints DD/MM/YYYY, and a box that prints no order gets the
+order its country writes. Wrong values in 17 to 1 (the one left: whether Malta's "Full Name of Applicant" is the
+company or its director); first world set 41 of 46 boxes, 50 of 59 right; the 13 earlier sets exactly as before.
+Still open on the new set: amounts in another currency and counts of another thing (seats) in a box, a phone number in
+"Registration number", whose address and whose name a box asks for, and options a form's facts decide (a branch of a
+foreign company, "Non-Bermudian").
+
+And the numbers: an approved amount goes only in a box for its own currency (by sign, any ISO 4217 code or its English
+name), kind and scale, and where the box names none on another country's form, only with its currency written out; a
+count only where the box counts the same thing; a phone never in a registration or tax number; an ID only in a box for
+its register and scheme, with or without its scheme's name, and never in the local registry's number abroad. Approved
+values let into a box they are wrong for: 42 to 31 on the second world set, 67 to 59 on the first; right values 51 to
+58 of 105; the 13 earlier sets exactly as before. Still open: whose name and whose address, BLOCK capitals, a date in
+an ID box, "Pin code" and "District/City", and options a form's facts decide.
+
+And the marks: a box's currency is read from the mark a form prints where the amount goes (Uganda's "Shs", Nepal's
+"Rs.", Botswana's ": P", Moldova's hint "lei."), from about 20 more signs (₦ ₱ ฿ ₴ ₽ ...) and from currencies' names in
+their own scripts (гривень, دينار); several countries' "Rs." or "Shs" is read as the site's own. Tax, company and
+passport words in Arabic, Cyrillic and Central European languages name the kind of ID; a date never goes in an ID box
+unless it asks for a date, and a financial year-end takes no founding or opening date. Approved values let into a box
+they are wrong for on the first world set: 59 to 47, with its 50 of 59 right values and the 13 other sets unchanged.
+
+And whose: a company's seat ("Siège social", "Head Office / المقر", "Endereço completo da sede", "Registered Address")
+takes no director's home, and "Persoonlijk adres" or "Residential address" no company's office. A company's name goes in
+no box for a person's name (one by a role, "Name of Director"; by papers, "Name as in passport"; with a surname, "Nombre
+y Apellido", "Презиме"; or a "Full name" just under the directors' heading), its trading name in no box for its
+registered name, and its registered name in no box for a trading name where one is approved. Wrongly placed values: 47
+to 33 on the first world set and 31 to 16 on the second, every right value kept. Then phones: a company's phone goes in
+no box among a person's own, a person's in no box for the company's line, a mobile in no plain "Telephone" beside a
+"Mobile", and no phone in a fax box: 29 and 15. Then which country: a country of birth (by the box's words, or a bare
+"Country" after the place of birth) takes no citizenship or residence, an address's "Country" no citizenship, a
+jurisdiction is checked like a country, and no country goes in a street, postcode or town, nor alone beside a number;
+with the mobile's own box and no email in "Fax/website", the first world set goes from 29 to 15. Then a yes or no
+about one named country ("Do you reside in Fiji ?", "Are you a citizen of India?") is answered by the approved country
+for that fact alone, and a prominent public office only by an approved answer to it: Fiji's box gets the right "No",
+right values 50 to 51 and wrongly placed 15 to 13 on the first world set. Then Albanian country, tie and kind words, no
+whole count in a box for a part of it ("Local (Male):"), no country alone where an office or an address is asked, "his/
+her" and an occupation as a person's block, and a declaration's "I," as a person's whole name: 13 to 6 on the first
+world set and 15 to 11 on the second, with Malta's declaration filled (right values 58 to 59).
+
+### 2026-12-06: a fifth blind set of choice boxes, and options that say the answer
 
 A separate agent collected 59 dropdowns, radio groups and tick boxes from official forms in 19 countries (Munich's
 Gaststättenerlaubnis, Amersfoort's horeca permit, Fribourg's Patentgesuch, Hong Kong's FEHB 245, Business France, Cape

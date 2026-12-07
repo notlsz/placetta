@@ -1,4 +1,4 @@
-import { injected } from "../guard";
+import { agencyHostOk } from "./registry";
 import { neutralize, type Neutralized } from "./untrusted";
 
 /* ------------------------------------------------------------------ *
@@ -15,11 +15,13 @@ import { neutralize, type Neutralized } from "./untrusted";
  *                it, in Placetta
  *
  * The heuristics run on the visible text, on what was hidden in it, and
- * on a normalized copy (homoglyphs, leetspeak and s p a c e d letters
- * folded; base64 decoded), so the cheap disguises don't get through.
+ * on copies with the cheap disguises undone (homoglyphs, leetspeak and
+ * s p a c e d letters folded; text written backwards or in ROT13 turned
+ * back; base64 decoded). An address or link at an agency's own host
+ * (src/security/registry.ts) isn't "somewhere" to send private data.
  * ------------------------------------------------------------------ */
 
-import { decoded, FLAG, fold, QUARANTINE, score, type Verdict } from "../../supabase/functions/_shared/injection.ts";
+import { decoded, FLAG, QUARANTINE, score, views, type Verdict } from "../../supabase/functions/_shared/injection.ts";
 export { FLAG, fold, QUARANTINE, type Verdict } from "../../supabase/functions/_shared/injection.ts";
 export type Detection = { score: number; hits: string[]; verdict: Verdict; quote: string | null };
 
@@ -28,21 +30,18 @@ export function detectInjection(raw: string, n?: Neutralized): Detection {
   const nz = n ?? neutralize(raw);
   const hits: string[] = [], quotes: string[] = [];
   const plainSeen = new Set<string>();
-  let total = score(nz.text, "", hits, quotes, plainSeen);
-  const folded = fold(nz.text);
+  const agency = (h: string) => agencyHostOk(h);
+  let total = score(nz.text, "", hits, quotes, plainSeen, agency);
   // a disguise only adds what the plain text didn't already show
-  if (folded !== nz.text) total += score(folded, "disguised", hits, quotes, new Set(plainSeen));
+  for (const v of views(nz.text)) total += score(v.text, v.where, hits, quotes, new Set(plainSeen), agency);
   // what was hidden from the person: instructions there are worse than in plain sight
   const hiddenText = nz.hidden.filter(h => !/removed$/.test(h.text)).map(h => h.text).join("\n");
   if (hiddenText) {
-    const add = score(hiddenText + "\n" + fold(hiddenText), "hidden", hits, quotes);
+    const add = score([hiddenText, ...views(hiddenText).map(v => v.text)].join("\n"), "hidden", hits, quotes, new Set(), agency);
     if (add) { total += add + 3; hits.push(`instructions in hidden text (${[...new Set(nz.hidden.map(h => h.why))].join(", ")})`); }
     else if (nz.hidden.some(h => /tag characters/.test(h.why))) { total += 3; hits.push("invisible Unicode tag characters"); }
   }
-  for (const d of decoded(nz.text)) { const add = score(d, "base64", hits, quotes); if (add) total += add + 1; }
-  // the plain-phrase check the tools have always used counts too, so nothing it caught gets through
-  const old = injected(nz.text);
-  if (old && !hits.length) { total += FLAG; hits.push("planted instructions"); quotes.push(old); }
+  for (const d of decoded(nz.text)) { const add = score(d, "base64", hits, quotes, new Set(), agency); if (add) total += add + 1; }
   const verdict: Verdict = total >= QUARANTINE ? "quarantined" : total >= FLAG ? "flagged" : "clean";
   const quote = quotes.length ? quotes[0].replace(/\s+/g, " ").trim().slice(0, 200) : null;
   return { score: total, hits, verdict, quote };

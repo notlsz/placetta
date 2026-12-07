@@ -95,6 +95,8 @@ Every page has a Markdown copy at the same address ending in .md: [https://www.p
 - [Virginia](https://www.placetta.com/guides/states/virginia.html)
 - [Washington State](https://www.placetta.com/guides/states/washington-state.html)
 
+Each state also has a guide per kind of business: the federal and state filings every city there shares, in order, then what each city adds. [Restaurant in California](https://www.placetta.com/guides/states/california/restaurant.html), [Restaurant in Texas](https://www.placetta.com/guides/states/texas/restaurant.html), [Retail store in New York State](https://www.placetta.com/guides/states/new-york-state/retail-store.html), [Coffee shop in Florida](https://www.placetta.com/guides/states/florida/coffee-shop.html). All 285 are in [data.json](https://www.placetta.com/guides/data.json) under hubs.state_business.
+
 ## Answers
 - [How do I get an EIN without an SSN or ITIN?](https://www.placetta.com/guides/answers/get-an-ein-without-an-ssn.html)
 - [How long does it take to get an EIN?](https://www.placetta.com/guides/answers/how-long-does-an-ein-take.html)

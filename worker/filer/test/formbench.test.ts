@@ -35,7 +35,16 @@ test("what the rules read on a page from the made-up business, and the boxes lef
   assert.equal(r.boxes, 2);
   assert.equal(r.read, 1);
   assert.ok(r.readings.some((x) => x.value === "23.07.1988" && x.field === "Owner's date of birth"), JSON.stringify(r.readings));
-  assert.equal(r.ambiguous, 1, "any approved date fits a date box by the rules alone, so the model still chooses");
+  // a birth date's box takes the birthday alone: a fiscal year's end is no one's birthday
+  assert.deepEqual(r.readings.map((x) => x.field), ["Owner's date of birth"]);
+  assert.equal(r.ambiguous, 0, "the rules alone choose the birthday");
+  // a box that says only "Date" takes any approved date, so the model still chooses
+  const any = benchPage(form, page([c("Datum (TT.MM.JJJJ)")]), mock);
+  assert.equal(any.read, 1);
+  assert.equal(any.ambiguous, 1, "any approved date fits a plain date box by the rules alone, so the model still chooses");
+  // and a founding date's box never takes the fiscal year's end
+  const founded = benchPage(form, page([c("Gründungsdatum (TT.MM.JJJJ)")]), mock);
+  assert.ok(!founded.readings.some((x) => x.field === "Fiscal year end"), JSON.stringify(founded.readings));
   assert.deepEqual(r.unknown.map((x) => x.label), ["Lieblingsfarbe"]);
   // the log's detail names each box and the field it was read from, never the made-up value itself
   const d = detailOf([r]);
@@ -52,7 +61,7 @@ test("what the rules read on a page from the made-up business, and the boxes lef
 });
 
 test("the totals and the summary count pages that didn't open apart from those that did", () => {
-  const a = benchPage(form, page([c("Geburtsdatum (TT.MM.JJJJ)"), c("Lieblingsfarbe")]), mock);
+  const a = benchPage(form, page([c("Datum (TT.MM.JJJJ)"), c("Lieblingsfarbe")]), mock);
   const e = { ...a, url: "https://x.example.gov/", country: "US", status: "error" as const, error: "net::ERR_TIMED_OUT", boxes: 0, read: 0, ambiguous: 0, readings: [], unknown: [] };
   const t = totalsOf([a, e]);
   assert.deepEqual(t, { pages: 2, opened: 1, stopped: 0, errors: 1, skipped: 0, boxes: 2, read: 1, ambiguous: 1, countries: 1 });

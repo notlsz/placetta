@@ -1,7 +1,13 @@
 // npm run test:speech: what talking to Odelia leaves in the message box, and what it costs.
 //   1. cleanSpeech takes out um, uh, 嗯 and 呃 and a word said twice, and leaves every other word as said
 //   2. the voice-note path (Whisper on Groq) stays far under the founder's $1 a store a month for voice, at heavy use
-import { appleEar, autoLang, cleanSpeech, dictationRoute, dictationWords, hearsHere, joinHeard, lastReply, newTerms, pickHeard, readResults, snapWords, typedTerms, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, VOICE_LANGS, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
+import { EARS as SERVER_EAR_NAMES } from "../supabase/functions/_shared/dictation";
+import { fbank, lfr, cmvn } from "../src/ear/fbank";
+import { greedy, metaOf, readTokens, spell } from "../src/ear/ctc";
+import { EAR_MODELS, earMegabytes, earModelFor, senseLang } from "../src/ear/models";
+import { joinPhrases } from "../src/ear/join";
+import { Phraser } from "../src/ear/phrases";
+import { applyFixes, appleEar, autoLang, cleanSpeech, corrections, dictationRoute, dictationWords, fixHints, fixWords, hantFor, hearsHere, inScript, learnFixes, readFixes, SERVER_EARS, joinHeard, lastReply, newTerms, pickHeard, readResults, snapWords, typedTerms, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, VOICE_LANGS, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
 
 let failed = 0, passed = 0;
 const eq = (got: string, want: string, what: string) => { if (got === want) passed++; else { failed++; console.error(`  FAIL ${what}\n    got  ${JSON.stringify(got)}\n    want ${JSON.stringify(want)}`); } };
@@ -52,6 +58,9 @@ const wuu = VOICE_LANGS.find(v => v.k === "wuu");
 ok(wuu?.en === "Shanghainese" && wuu?.zh === "上海话" && wuu?.native === "上海闲话", "the menu names it in English, in Chinese, and as Shanghai says it");
 eq(dictationRoute({ server: true, ear: "azure", lang: "wuu", live: true }), "server", "Shanghainese goes to Azure's wuu-CN when the server has it");
 eq(dictationRoute({ server: true, ear: null, lang: "wuu", live: true }), "browser", "and to the browser when it hasn't");
+ok(SERVER_EAR_NAMES.every(e => (SERVER_EARS as readonly string[]).includes(e)), "the app knows every ear the server can name (an unknown one would be read as none)");
+ok(wantsWav("alibaba") && wantsWav("azure") && wantsWav("wispr") && !wantsWav("openai"), "Fun-ASR gets 16 kHz WAV, as it asks");
+eq(dictationRoute({ server: true, ear: "alibaba", lang: "en", live: true }), "server", "English goes to Fun-ASR when the server has it");
 ok(appleEar("Apple Computer, Inc.") && !appleEar("Google Inc.") && !appleEar(""), "Apple's recognizer is told by navigator.vendor");
 // where a dictation is heard: never sent to a server with no ear (production had none on Dec 5: every clip failed)
 const route = (server: boolean, ear: Ear | null, lang: VoiceLang, live: boolean) => dictationRoute({ server, ear, lang, live });
@@ -76,6 +85,19 @@ for (const s of [true, false]) for (const e of EARS) for (const a of EARS) for (
   ok(r !== "browser" || !(s && real(e)), `an ear for the language is always used over the browser (${e} ${l})`);
 }
 ok(wantsWav("wispr") && wantsWav("azure") && !wantsWav("openai") && !wantsWav("whisper") && !wantsWav(null), "WAV for Wispr Flow and Azure, the recording as it is for the rest");
+// the device ear (Dec 7: SenseVoice and Fun-ASR on this device, free): after a paid server ear, before a free one
+eq(dictationRoute({ server: true, ear: "alibaba", lang: "yue", live: true, device: true }), "server", "a paid ear the founder turned on still hears first");
+eq(dictationRoute({ server: true, ear: "azure", lang: "wuu", live: true, device: true }), "device", "the device ear before Azure's free hours");
+eq(dictationRoute({ server: true, ear: "whisper", lang: "auto", live: true, device: true }), "device", "and before Groq's Whisper");
+eq(dictationRoute({ server: false, ear: null, lang: "zh", live: true, device: true }), "device", "in the sample too: nothing leaves the device");
+eq(dictationRoute({ server: true, ear: null, lang: "en", live: true, device: true }), "browser", "English stays with a browser that hears it live");
+eq(dictationRoute({ server: true, ear: null, lang: "en", live: false, device: true }), "device", "and goes to the device where the browser can't hear (Firefox)");
+eq(dictationRoute({ server: true, ear: "azure", lang: "wuu", live: true, device: false }), "server", "no model on the device: as before");
+for (const s of [true, false]) for (const e of EARS) for (const l of ["auto", "en", "zh", "yue", "wuu"] as VoiceLang[]) for (const live of [true, false]) {
+  const r = dictationRoute({ server: s, ear: e, lang: l, live, device: true });
+  ok(r !== "none", `with the device ear something always hears (${s} ${e} ${l} ${live})`);
+  ok(r !== "browser" || (l === "en" && live), `the browser only for English it hears live (${s} ${e} ${l} ${live})`);
+}
 
 const words = dictationWords({ business: { en: "Moonleaf Tea", zh: "月叶茶" }, stores: [{ name: { en: "Flushing" }, address: "136-20 38th Ave, Flushing, NY 11354" }],
   apps: [{ name: { en: "H-1B visa petition (Form I-129)" }, agency: { en: "U.S. Citizenship and Immigration Services (USCIS)", zh: "美国公民及移民服务局" } }, { name: { en: "Seller's permit" }, agency: { en: "California Department of Tax and Fee Administration (CDTFA)" } }] });
@@ -127,6 +149,140 @@ eq(lastReply([{ kind: "user" }, { kind: "turn", reply: { text: [{ en: "What's th
 eq(lastReply([{ kind: "turn", reply: { text: [{ en: "Which store?", zh: "哪家门店？" }] } }], true), "哪家门店？", "in the page's language");
 eq(lastReply([], false), "", "nothing said yet");
 eq(snapWords("file for moon leaf tea", ["Moonleaf Tea"]).text, "file for Moonleaf Tea", "the browser's take gets the business's words back before anything else");
+
+console.log("6. every correction makes the next dictation right (Dec 6: the founder's \"general intelligence\")");
+const pairs = (a: { from: string; to: string }[]) => a.map(p => `${p.from}→${p.to}`).join(" | ");
+eq(pairs(corrections("file my cellar permit for moon lead tea", "File my seller's permit for Moonleaf Tea.")), "cellar→seller's | moon lead→Moonleaf", "each span heard wrong, with what stands for it");
+eq(pairs(corrections("帮我查一下陈频村的执照", "帮我查一下陈品村的执照")), "陈频村→陈品村", "one character of a Chinese name is learned as the name");
+eq(pairs(corrections("藍記粉麵嘅牌幾時到期", "南記粉麵嘅牌幾時到期")), "藍記→南記", "Cantonese the same way, at the start of a sentence with what follows");
+eq(pairs(corrections("can you file it for me", "Never mind, I'll call the county myself tomorrow")), "", "a message mostly rewritten teaches nothing");
+eq(pairs(corrections("send it to paige", "Send it to Paige.")), "", "case and punctuation are the editor's");
+eq(pairs(corrections("file the permit", "file the permit today")), "", "an addition isn't a mishearing");
+eq(pairs(corrections("um file the permit", "file the permit")), "", "nor is a deletion");
+eq(pairs(corrections("file a permit", "file the permit")), "", "a little word for another is grammar");
+eq(pairs(corrections("我的执照", "我得执照")), "", "a little character for another (的 for 得) is grammar");
+eq(pairs(corrections("周五去交材料", "周一去交材料")), "", "a date changed is a change of mind, never learned");
+eq(pairs(corrections("the fee is fifteen dollars", "the fee is fifty dollars")), "", "so is a number");
+// bug hunt, Dec 7: a day or a time changed is a change of plan, never learned, however often it repeats
+eq(pairs(corrections("我们明天去交材料", "我们后天去交材料")), "", "明天 to 后天 is a change of plan");
+eq(pairs(corrections("听日交表", "後日交表")), "", "Cantonese 听日 to 後日 the same");
+eq(pairs(corrections("file it on monday please", "file it on sunday please")), "", "Monday to Sunday is a change of plan");
+eq(pairs(corrections("周日去交材料", "周末去交材料")), "", "周日 to 周末 the same");
+eq(pairs(corrections("call me tonight about it", "call me tomorrow about it")), "", "tonight to tomorrow the same");
+eq(pairs(corrections("帮我查一下陈月村的执照", "帮我查一下陈悦村的执照")), "陈月村→陈悦村", "a name with 月 in it is still learned");
+eq(applyFixes("我们明天去", [{ from: "明天去", to: "后天去", n: 9, at: 0 }]).text, "我们明天去", "a stored day change is never made, however often seen");
+eq(fixHints([{ from: "monday", to: "sunday", n: 4, at: 0 }]).length, 0, "nor given to the editor as a hint");
+eq(pairs(corrections("file the health permit today", "file the sign permit today")), "", "a different word, not one that sounds like it, is a change of mind");
+eq(pairs(corrections("send it to page now", "send it to Paige now")), "page→Paige", "a word that sounds like the one meant is a mishearing");
+const F = (from: string, to: string, n: number) => ({ from, to, n, at: 0 });
+eq(applyFixes("file for moon lead tea", [F("moon lead", "Moonleaf", 2)]).text, "file for Moonleaf tea", "seen twice: made again");
+eq(applyFixes("file for moon lead tea", [F("moon lead", "Moonleaf", 1)]).text, "file for moon lead tea", "seen once: only a hint");
+eq(applyFixes("Moon Lead and moon leader", [F("moon lead", "Moonleaf", 2)]).text, "Moonleaf and moon leader", "whole words, whatever their case; never inside another");
+eq(applyFixes("turn to the next page", [F("page", "Paige", 5)]).text, "turn to the next page", "one English word for another stays a hint, however often: the editor judges it");
+eq(applyFixes("帮我查一下陈频村的发票", [F("陈频村", "陈品村", 3)]).text, "帮我查一下陈品村的发票", "Chinese where the same characters are");
+eq(applyFixes("ask oh delia", [F("oh delia", "Odelia", 2), F("delia", "Delia", 2)]).text, "ask Odelia", "the longest first");
+eq(fixWords([F("cellar", "seller's", 1), F("moon lead", "Moonleaf", 2)]).join(", "), "seller's, Moonleaf", "what each was corrected to is a word to expect");
+eq(fixHints([F("a", "b", 1)]).length, 1);
+// learned on this device, counted: the same correction twice is made on its own the third time
+const store = new Map<string, string>();
+(globalThis as unknown as { localStorage: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
+learnFixes("file for chen pin soon", "file for Chenpincun", 1);
+eq(applyFixes("file for chen pin soon", readFixes()).text, "file for chen pin soon", "once: not yet");
+learnFixes("send chen pin soon the form", "send Chenpincun the form", 2);
+eq(readFixes()[0].n, 2, "the same correction twice counts twice");
+eq(applyFixes("is chen pin soon open", readFixes()).text, "is Chenpincun open", "twice: made on its own the next time");
+delete (globalThis as unknown as { localStorage?: unknown }).localStorage;
+
+console.log("7. the device ear (Dec 7): Kaldi's filterbank, the models' scores read as text, a take joined phrase by phrase");
+{
+  // a 440 Hz and a 1,500 Hz tone, 50 ms: kaldi-native-fbank gives these (bins 0, 5, 10, 20, 40, 79 of each frame)
+  const KNF = [[10.631, 11.398, 11.768, 14.428, 14.614, 12.078], [13.307, 13.043, 13.283, 13.766, 14.476, 11.38], [13.326, 12.949, 12.962, 13.468, 14.585, 11.821]];
+  const x = Float32Array.from({ length: 800 }, (_, n) => 0.3 * Math.sin((2 * Math.PI * 440 * n) / 16000) + 0.1 * Math.sin((2 * Math.PI * 1500 * n) / 16000));
+  const f = fbank(x);
+  eq(f.frames, 3, "50 ms is three 25 ms frames every 10 ms, none past the end");
+  const worst = Math.max(...KNF.flatMap((row, i) => row.map((v, j) => Math.abs(f.feats[i * 80 + [0, 5, 10, 20, 40, 79][j]] - v))));
+  ok(worst < 0.01, `the filterbank matches kaldi-native-fbank to ${worst.toFixed(4)} (SenseVoice and Fun-ASR were trained on it)`);
+  const l = lfr(new Float32Array(20 * 80).map((_, i) => i), 20, 7, 6);
+  ok(l.frames === 3 && l.feats.length === 3 * 560 && l.feats[560] === 6 * 80, "seven frames side by side, every sixth (sherpa-onnx's low frame rate)");
+  const c = cmvn(Float32Array.of(1, 2, 3, 4), Float32Array.of(-1, -2), Float32Array.of(2, 0.5));
+  ok(c[0] === 0 && c[1] === 0 && c[2] === 4 && c[3] === 1, "the model's own normalization, number by number");
+  const meta = metaOf({ lang_zh: "3", lang_auto: "0", with_itn: "14", without_itn: "15", lfr_window_size: "7", lfr_window_shift: "6", neg_mean: "1,2", inv_stddev: "3,4" });
+  ok(meta.kind === "sense_voice" && meta.blank === 0 && meta.langIds?.zh === 3 && meta.negMean?.length === 2, "SenseVoice's metadata: its blank, languages and normalization");
+  ok(metaOf({ blank_id: "60514", lfr_window_size: "7", lfr_window_shift: "6" }).kind === "fun_asr_nano", "Fun-ASR's: its blank is its last token");
+  // the best token a frame, repeats merged, blanks dropped
+  const lg = (rows: number[]) => { const v = 5, o = new Float32Array(rows.length * v); rows.forEach((r, t) => { o[t * v + r] = 1; }); return o; };
+  eq(greedy(lg([0, 2, 2, 0, 2, 3, 3, 1]), 8, 5, 0).join(","), "2,2,3,1", "CTC: a repeat counts once unless a blank comes between");
+  const toks = readTokens("<unk> 0\n<|zh|> 1\n<|NEUTRAL|> 2\n<|Speech|> 3\n<|withitn|> 4\n▁file 5\n▁my 6\n▁permit 7\n许 8\n可 9");
+  eq(spell([1, 2, 3, 4, 5, 6, 7], toks, "sense_voice").text, "file my permit", "SentencePiece: ▁ starts a word");
+  eq(spell([1, 2, 3, 4, 8, 9], toks, "sense_voice").lang, "zh", "the language it heard is its first token");
+  eq(spell([0, 1], ["6K4=", "uOWPrw=="], "fun_asr_nano").text, "许可", "Fun-ASR: bytes in base64, read as UTF-8 together, a character split across tokens included");
+  eq(joinPhrases(["我们明天去。", "办营业执照。"]), "我们明天去。办营业执照。", "phrases in Chinese join without a space");
+  eq(joinPhrases(["File my seller's permit.", "For Moonleaf Tea."]), "File my seller's permit. For Moonleaf Tea.", "and with one in English");
+  eq(joinPhrases(["走向混乱。", "。", " "]), "走向混乱。", "a phrase that heard only a stop adds nothing (CI's take ended 混乱。。)");
+  eq(earModelFor("wuu"), "funasr-nano", "Shanghainese is Fun-ASR's (the one free model that hears Wu)");
+  ok((["auto", "en", "zh", "yue"] as VoiceLang[]).every((v) => earModelFor(v) === "sensevoice"), "every other language SenseVoice's");
+  eq([senseLang("zh"), senseLang("yue"), senseLang("en"), senseLang("auto"), senseLang("wuu")].join(","), "zh,yue,en,auto,auto", "SenseVoice is told the language chosen, or finds it");
+  ok(earMegabytes("sensevoice") === 240 && earMegabytes("funasr-nano") === 264, "the offer says the download's real size");
+  for (const m of Object.values(EAR_MODELS)) for (const f of [m.model, m.tokens]) ok(/^https:\/\/huggingface\.co\/csukuangfj\/[\w.-]+\/resolve\/[0-9a-f]{40}\//.test(f.url) && /^[0-9a-f]{64}$/.test(f.sha256) && f.bytes > 0, `pinned to a commit and checked: ${f.url.split("/").slice(-1)[0]}`);
+}
+
+console.log("8. the device ear hears only speech (Dec 7: on the live site Done waited 3.5 s for the quiet after the last word)");
+{
+  const RATE = 48000;
+  let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648) * 2 - 1;
+  const zeros = (s: number) => new Float32Array(Math.round(s * RATE));
+  // the room: a hiss around -60 dB; a click is 20 ms as loud as speech
+  const hiss = (s: number, clicksAt: number[] = []) => {
+    const x = Float32Array.from({ length: Math.round(s * RATE) }, () => 0.0017 * rnd());
+    for (const c of clicksAt) for (let k = Math.round(c * RATE); k < Math.round((c + 0.02) * RATE) && k < x.length; k++) x[k] = 0.1 * Math.sin(k);
+    return x;
+  };
+  // speech-shaped: syllables of 200 ms with a 60 ms dip between them
+  const speech = (s: number) => Float32Array.from({ length: Math.round(s * RATE) }, (_, n) => ((n / RATE) % 0.26 < 0.2 ? 0.1 : 0.003) * Math.sin((2 * Math.PI * 200 * n) / RATE));
+  const run = (pieces: Float32Array[]) => {
+    const out: number[] = [], p = new Phraser(RATE, (pcm) => out.push(pcm.length / RATE));
+    const all = new Float32Array(pieces.reduce((n, x) => n + x.length, 0)); let at = 0; for (const x of pieces) { all.set(x, at); at += x.length; }
+    for (let i = 0; i < all.length; i += 4096) p.push(all.slice(i, i + 4096));   // as the worklet hands it over
+    return { phrases: out, rest: p.end().length / RATE };
+  };
+  const near = (a: number, b: number, d = 0.1) => Math.abs(a - b) <= d;
+  // the live check's take: quiet, the room, a phrase, a pause, a phrase, then the room with a click or two until Done
+  const a = run([zeros(1), hiss(2), speech(1.5), hiss(0.8), speech(1.2), hiss(3, [0.5, 1.2, 2])]);
+  ok(a.phrases.length === 2, `two phrases, one a pause (got ${a.phrases.length})`);
+  ok(near(a.phrases[0], 0.4 + 1.5 + 0.26), `the first starts 0.4 s before its first word, not with the 3 s of quiet before it (${a.phrases[0]?.toFixed(2)} s)`);
+  ok(near(a.phrases[1], 0.4 + 1.2 + 0.26), `the second the same (${a.phrases[1]?.toFixed(2)} s)`);
+  ok(a.rest === 0, `the quiet after the last word, clicks and all, isn't heard: Done lands at once (${a.rest.toFixed(2)} s left)`);
+  // Done pressed as the last word ends: that phrase is heard, with 0.4 s either side
+  const b = run([zeros(0.5), speech(2)]);
+  ok(b.phrases.length === 0 && near(b.rest, 0.4 + 2), `Done right after speaking: the phrase, trimmed (${b.rest.toFixed(2)} s)`);
+  // no one spoke: nothing
+  const c = run([hiss(3, [0.3, 1.1, 2.4])]);
+  ok(c.phrases.length === 0 && c.rest === 0, "the room and its clicks alone are never heard");
+  // thirty seconds without a pause: cut at 25 at most, nothing lost
+  const d = run([zeros(0.2), speech(30)]);
+  const total = d.phrases.reduce((n, s) => n + s, 0) + d.rest;
+  ok(d.phrases.length === 1 && d.phrases[0] <= 25 && d.phrases[0] > 20 && near(total, 30.2, 0.3), `a long phrase is cut under 25 s, and every word is kept (${d.phrases.map((s) => s.toFixed(1)).join(" + ")} + ${d.rest.toFixed(1)} s)`);
+}
+
+console.log("9. Chinese lands in the script its speaker reads (Dec 7: the device ear wrote Cantonese in Simplified)");
+{
+  eq(String(hantFor("yue", false)), "hk", "Cantonese in Hong Kong's Traditional, as Chrome's yue-Hant-HK writes it");
+  eq(String(hantFor("yue", true)), "hk", "also for someone reading in 繁");
+  eq(String(hantFor("zh", true)), "tw", "Mandarin in the forms the 繁 app shows");
+  eq(String(hantFor("zh", false)), "null", "and as heard for someone reading in 简");
+  eq(String(hantFor("en", false)), "null", "English as heard");
+  // the site's own dictionary (the 繁 button's): Hong Kong's forms for Cantonese
+  const { runInNewContext } = await import("node:vm"), { readFileSync } = await import("node:fs");
+  const g: { OpenCC?: { Converter: (o: { from: string; to: string }) => (s: string) => string } } = {};
+  runInNewContext(readFileSync("site/vendor/opencc-cn2t.js", "utf8"), { globalThis: g, self: g });
+  const hk = g.OpenCC!.Converter({ from: "cn", to: "hk" }), tw = g.OpenCC!.Converter({ from: "cn", to: "tw" });
+  eq(inScript("伤员送往医院后，打斗停止", hk, []), "傷員送往醫院後，打鬥停止", "SenseVoice's Simplified Cantonese, in Traditional");
+  eq(inScript("我们明天去南记粉面拿牌照", hk, ["南記粉麵"]), "我們明天去南記粉麵拿牌照", "a business's name kept as they typed it (the dictionary writes 麵 as 麪)");
+  eq(inScript("帮我查一下这里的面包店", tw, []), "幫我查一下這裡的麵包店", "Mandarin in the 繁 app's forms");
+  eq(inScript("把表格交到湾里面馆", hk, ["灣裡麵館"]), "把表格交到灣裡麵館", "a name typed with Taiwan's 裡 stays so where Hong Kong's would be 裏");
+  eq(inScript("明天面试", hk, ["麵"]), "明天面試", "a single character is no name: 面试 stays an interview");
+  eq(inScript("File my seller's permit", hk, ["Moonleaf Tea"]), "File my seller's permit", "English is untouched");
+}
 
 console.log(failed ? `\ntest:speech FAILED: ${failed} of ${passed + failed}` : `\ntest:speech: all ${passed} checks passed`);
 process.exit(failed ? 1 : 0);

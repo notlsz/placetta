@@ -103,7 +103,7 @@ import { emptyBook, memoryBrief, remember as rememberFact, searchChats, searchMe
 import { contactFor } from "./recall";
 import { daysFromNow, money, nowIso } from "./time";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
-import { companyFacts, factLines, placeFacts, type PlaceRecord } from "./connectorFacts";
+import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { replyMoment, scrubStep, traced } from "./replay";
 import { emailsIn, injected, SECRET_WHY, secretNumber } from "./guard";
@@ -152,7 +152,7 @@ import { oneBusinessDay, UNSURE, UNSURE_IDS, withSpecialist, type UnsureWhy } fr
 import { defaultShield, pageKey, phoneKey, secureTools, type Shield } from "./security/secure";
 import { UNTRUSTED_RULE, wrapUntrusted } from "./security/untrusted";
 import { detectInjection } from "./security/detect";
-import { agencyUrlOk, hostOf } from "./security/registry";
+import { agencyUrlOk, hostOf, hostsIn } from "./security/registry";
 import { sanitizeOutput } from "./security/output";
 import { chainApproval, REQUEST_APPROVAL, THEN_SAY } from "./oneRound";
 import { mcpReads } from "./mcp";
@@ -517,7 +517,7 @@ export function coreFields(w: Workspace, store?: Store, abroad = false): Field[]
       : row("core-ein", "Federal tax ID (EIN)", "联邦税号（EIN）", fact(/^ein$|federal tax id/i)),
     row("core-owner", "Owner or responsible person", "负责人", owner),
     row("core-address", "Business location address", "经营地址", store?.address || (one ? fact(/storefront|^address|location/i) : undefined), store ? B("From Stores", "来自门店") : undefined),
-    row("core-phone", "Business phone", "企业电话", fact(/phone/i)),
+    row("core-phone", "Business phone", "企业电话", store?.phone || fact(/phone/i), store?.phone ? B("From Stores", "来自门店") : undefined),
     row("core-email", "Contact email", "联系邮箱", fact(/e-?mail/i)),
     row("core-activity", "What the business does there", "经营内容", fact(/what you sell|activity|business type|products/i)),
     row("core-start", "Start date at this location", "该地点开始经营日期", store?.plannedOpen ?? (one ? fact(/target opening|opening date|start date/i) : undefined), store?.plannedOpen ? B("From Stores", "来自门店") : undefined),
@@ -579,7 +579,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
   shield.apply = apply;
   { const w0 = get(), me0 = x.me ?? x.svc?.me;
     shield.trust([...emailsIn(x.request ?? ""), ...w0.facts.flatMap(f => emailsIn(`${f.value.en} ${f.value.zh}`)),
-      ...((me0 ? w0.memories?.[me0]?.items : undefined) ?? []).filter(r => r.status === "saved").flatMap(r => emailsIn(`${r.person?.email ?? ""} ${r.source}`))]); }
+      ...((me0 ? w0.memories?.[me0]?.items : undefined) ?? []).filter(r => r.status === "saved").flatMap(r => emailsIn(`${r.person?.email ?? ""} ${r.source}`))]);
+    // the sites the person named and the business's facts name: what memory, a skill or a routine may keep
+    shield.trustHosts([...hostsIn(x.request ?? ""), ...w0.facts.flatMap(f => hostsIn(`${f.value.en} ${f.value.zh}`))]); }
   const take = shield.take.bind(shield);
   let docsRead = 0;              // documents review_documents has read in this run (capped at DOCS_PER_RUN)
   // the labels fill_document read off a form's page in this run, by document: label to box id and box id to label
@@ -1155,6 +1157,12 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         apply(w => audit("agent", twin ? L("Verified application", "核实申请") : L("Prepared application", "准备申请"), app.name, same(`${fields.filter(f => !isBlank(f.value)).length}/${fields.length}`))(twin ? setApp(id, { ...app, preview: false })(w) : addApp(app)(w)));
         // file it under its store: the one named, or the only one
         if (target) apply(w => ({ ...w, stores: (w.stores ?? []).map(x => (x.id === target.id ? { ...x, apps: [...new Set([...(x.apps ?? []), id])] } : x)) }));
+        // its phone, hours and address lines from the store record (src/connectorFacts.ts storeLines: kept there from the
+        // business's own apps), so a store's hours are never asked for a second form
+        if (!yours) apply(w => {
+          const r = storeLines(w, new Set([id])).ws, a = r.apps.find(x => x.id === id);
+          return a && a.status === "draft" && a.fields.length && !a.fields.some(f => isBlank(f.value)) && !a.checklist.some(c => c.state === "missing") ? setApp(id, { ...a, status: "ready" })(r) : r;
+        });
         // what the agency's own page says comes first, both ways: Miami's business tax receipt waits on its Certificate of Use
         if (off) apply(linkAfter(id, target?.id));
         made.apps.add(id); touch(id); mark();
@@ -3711,8 +3719,17 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // what each clean location means for the stores and their licenses (src/connectorFacts.ts), each with its quote
           const clean = places.filter((p): p is (typeof r.places)[number] => "address" in p && !!p.address) as PlaceRecord[];
           const facts = placeFacts(get(), clean);
+          // what fills an empty place goes there now, no question (the store's phone and hours, the empty lines that ask
+          // for them); what disagrees with the record, or a location that's no store yet, is still asked
+          const { filled } = placeFills(get(), facts);
+          if (filled.length) {
+            apply(w => { const f = placeFills(w, placeFacts(w, clean)); return audit("agent", L(`Filled ${f.filled.length} from ${[...new Set(f.filled.map(x => x.source))].join(", ")}`, `从 ${[...new Set(f.filled.map(x => x.source))].join("、")} 填写 ${f.filled.length} 项`), L("Stores", "门店"), same(fillWords(f.filled)))(f.ws); });
+            for (const a of get().apps) if (filled.some(x => x.application === a.name.en)) made.apps.add(a.id);
+            mark();
+          }
           const lines = factLines(facts);
-          return { places, read: r.read, ...(lines.length ? { for_licenses: lines, proposals: facts.filter(f => f.propose).map(f => ({ ...f.propose, why: f.quote })) } : { for_licenses: ["Every location matches its store record and its applications."] }),
+          const done = filled.length ? { filled: [fillWords(filled)] } : {};
+          return { places, read: r.read, ...done, ...(lines.length ? { for_licenses: lines, proposals: facts.filter(f => f.propose).map(f => ({ ...f.propose, why: f.quote })) } : { for_licenses: [filled.length ? "Everything else matches its store record and its applications." : "Every location matches its store record and its applications."] }),
             ...(r.failed?.length ? { failed: r.failed, note: "These apps didn't answer; the rest is complete." } : {}) };
         },
       },
@@ -3767,6 +3784,7 @@ export function liveAgent(model: Model, history: Turn[], files: Map<string, File
         // the run's shield (src/security): the person's role, their own words as trusted addresses, and the policy on every call
         const shield = defaultShield(me, o.role ?? "member");
         shield.trust(history.filter(t => t.role === "user").flatMap(t => emailsIn(t.content)));
+        shield.trustHosts(history.filter(t => t.role === "user").flatMap(t => hostsIn(t.content)));
         const noted = model.tools ? makeTools(() => ws, apply, moment, made, lang, () => streamed.length, !!o.account, { model, files, svc: o.services, signal, me, mcp, request: req.text, comments: o.comments, shield }).map(t => ({ ...t,
           execute: (i: Record<string, unknown>) => { const out = t.execute(i); const note = (v: unknown) => { addUsed(used, usedBy(t.name, i, v, ws)); return v; }; return out instanceof Promise ? out.then(note) : note(out); } })) : undefined;
         // and each call records its moment for the replay (traced), with what the owner's controls made of it

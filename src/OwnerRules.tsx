@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useApp } from "./ctx";
 
-import { ACTIONS, AUTONOMY, DIAL, HOUSE_MAX, HOUSE_TEMPLATE, addRule, dropBusinessRule, dropRule, houseCheck, putBusinessRule, setAutonomy, setHouse, toggleBusinessRule, type ActionKind, type Autonomy } from "./autonomy";
+import { ACTIONS, AUTONOMY, DIAL, HOUSE_MAX, HOUSE_TEMPLATE, addRule, endWords, dropBusinessRule, dropRule, houseCheck, putBusinessRule, setAutonomy, setHouse, toggleBusinessRule, type ActionKind, type Autonomy } from "./autonomy";
 import { grantState } from "./autopilot";
 import { AutopilotSign, AutopilotStatus } from "./AutopilotSettings";
 import { AgentStatus } from "./SignOnce";
@@ -76,7 +76,8 @@ export function AutonomyGroup() {
                 <span className="rl-tx">
                   <b>{b(r.label)}</b>
                   <small>{[r.used ? (zh ? `用过 ${r.used} 次${r.last ? `，最近 ${fmtAgo(r.last, lang)}` : ""}` : `Used ${r.used} time${r.used === 1 ? "" : "s"}${r.last ? `, last ${fmtAgo(r.last, lang)}` : ""}`) : (zh ? "还没用过" : "Not used yet"),
-                    r.by ? (zh ? `由 ${r.by} 添加` : `added by ${r.by}`) : ""].filter(Boolean).join(zh ? "，" : ", ")}</small>
+                    r.by ? (zh ? `由 ${r.by} 添加` : `added by ${r.by}`) : "",
+                    r.until ? (r.until > new Date().toISOString() ? (zh ? `${endWords(r.until).zh}结束` : `ends ${endWords(r.until).en}`) : (zh ? `已于${endWords(r.until).zh}结束，不再生效` : `ended ${endWords(r.until).en}, no longer in force`)) : ""].filter(Boolean).join(zh ? "，" : ", ")}</small>
                 </span>
                 {owner && <span className="rl-r"><button type="button" className="sbtn quiet warm" aria-label={zh ? `删除：${r.label.zh}` : `Remove: ${r.label.en}`} onClick={() => { editWs(dropRule(r.id)); say(zh ? "已删除。" : "Removed."); }}>{zh ? "删除" : "Remove"}</button></span>}
               </li>

@@ -1,6 +1,7 @@
 # Brand-wall logos: where each came from
 
-Every logo on the Customers page's brand wall (`BR` in site/customers.html) has a row here. `npm run test:seo` fails a wall logo
+Every logo on the Customers page's brand wall (`BR` in site/customers.html) has a row here, and so does every logo it
+added to the Partners wall (`PT`) and the government lists (`GW`, `GH`). `npm run test:seo` fails a wall logo
 without one. The rule (docs/LESSONS.md, 2026-12-04 and 2026-12-06): a wall logo comes from the brand's own current site, its
 header file or the mark inside the page, fetched in the browser and checked by SHA-256 against the page's own copy at copy time.
 Wikimedia Commons only when the brand's site has none we can reach or none usable, and then checked against what the brand
@@ -36,12 +37,13 @@ sit inside a shape, an SVG filter knocks them out so the wall's one-ink filter k
 | `/logos/brands/nan-ya-plastics.svg` | Nan Ya Plastics | https://www.npc.com.tw/j2npc/images/templatemo_logo.png (npc.com.tw header) | `2349a6eb7f8d5e272f53ea9ff16d0d8a311ef52075d4c9177e9cf787820f4fc1` | brand site, fetched with curl on 2026-12-06; knockout of its white ground |
 | `/logos/brands/ccfa.svg` | CCFA | http://www.ccfa.org.cn/portal/images/logo1.png | `834921bb0570fb64ad386665bbab2c23bfba9bffad2df07d17c492fce19759c4` | brand site, fetched with curl on 2026-12-06; as is |
 | `/logos/brands/cgcc.svg` | CGCC | https://www.cgccusa.org/hubfs/website_assets/img/CGCC-logo.png | `1f6c43676051588a176d36ed2c1f13bbda0104e2be1222feb31dde8fafd4c27e` | brand site, fetched with curl on 2026-12-06; as is |
-| `/logos/brands/menusifu.svg` | MenuSifu | https://cdn.prod.website-files.com/69366fbc0f086e839c80b396/6978ecb4c5bacd70e104f003_Menusifu_New%20Logo_Final_White_Horizonal.png (menusifu.com) | `bf0cac29e62d7dc65bf69683a4e9752a2b1f8a7de3f9ffcb31f362f9d42a54b6` | brand site, fetched with curl on 2026-12-06; white artwork as the ink |
+| `/logos/brands/menusifu.png` | MenuSifu | https://cdn.prod.website-files.com/69366fbc0f086e839c80b396/6978ecb4c5bacd70e104f003_Menusifu_New%20Logo_Final_White_Horizonal.png (menusifu.com) | `bf0cac29e62d7dc65bf69683a4e9752a2b1f8a7de3f9ffcb31f362f9d42a54b6` | brand site, fetched with curl on 2026-12-06; one ink derived (the white name is ink; the yellow tile is ink with its white symbol cut out), so it stays sharp at wall size |
+| `/logos/brands/ucra.png` | UCRA | https://u-cra.com/wp-content/uploads/2020/05/logo-e1590970345177.png (the site's only logo, 150 px) | `ae8f49d0de84d0a5ac3bb794acb811aea825a8c4ebf96457f0e45a338c05b7f9` | brand site, fetched with curl on 2026-12-06; one ink derived (its gold and white artwork is the ink, the red and blue fields drop out), since the seal turns solid under either filter |
 | `/logos/brands/chowbus.svg` | Chowbus | https://cdn.prod.website-files.com/6779a2f99727a85f07c60031/6820433f65a36dfb5f461788_ChowbusLogo.png (chowbus.com header) | `144073ab6eb84f61fc6254d5282dc01872832a531c8e4e2a72efffbf8c8d5381` | brand site, fetched with curl on 2026-12-06; as is |
 | `/logos/brands/hungrypanda.svg` | HungryPanda | https://www.hungrypanda.co/assets/images/logo-400.png | `cb293b7653e8710c4e9e8b80d619dc15c5899a56680932ec5f5d68ad9c71ece3` | brand site, fetched with curl on 2026-12-06; knockout |
 | `/logos/brands/fantuan.svg` | Fantuan | https://cdn-static-web.fantuan.ca/_next/static/public/1a36339668623b45/images/brand/fantuan-logo-primary-header-252.webp | `d5ed18f0da79ce907f705dc937b40cd72fdfcfc6a540ac1e238f9a1742c574c1` | brand site, fetched with curl on 2026-12-06; knockout |
 | `/logos/brands/richful.svg` | RICHFUL | http://www.rfdy.com/images/richful_logo.svg | `dc05d0074d0bb1bf2ed76b5cedf99f4cbb258916e388439bd6077041416e93f8` | brand site, fetched with curl on 2026-12-06; as is |
-| `/logos/brands/jintu.svg` | Jintu International (金兔国际) | https://www.jintuguoji.com/img/hklogo.png (the site's mark; it sets its name in text beside it) | `7d01d9cc8fa11cea1ebe1eb89109748d3807e2906d919179800ef9c0b6f7bd8d` | brand site, fetched with curl on 2026-12-06; knockout |
+| `/logos/brands/jintu.svg` | Jintu International (金兔国际) | https://www.jintuguoji.com/img/hklogo.png (the mark) and the name 金兔国际 set as the header sets it beside the mark (48 px mark, 8 px gap, 24 px bold), outlined in Noto Sans CJK SC Bold | `7d01d9cc8fa11cea1ebe1eb89109748d3807e2906d919179800ef9c0b6f7bd8d` | brand site, fetched with curl on 2026-12-06; knockout |
 | `/logos/brands/qiwuyou.svg` | Qiwuyou (企无忧) | https://www.qwyjt.com/_astro/qiyouwuyou-logo-trimmed.BDzCn5Rf_1avudY.webp | `7ab369221f06076172df278f91411381731bf3d55f68dc51cc0ffee6e1bb82ac` | brand site, fetched with curl on 2026-12-06; as is |
 | `/logos/brands/cheng-cohen.svg` | Cheng Cohen | https://www.chengcohen.com/logo-blue.svg | `a9925a0433211765f2aacd9ca035aefae063a98c2cc40382e4a94dead4c4021c` | brand site, fetched with curl on 2026-12-06; as is |
 | `/logos/brands/lathrop-gpm.svg` | Lathrop GPM | https://www.lathropgpm.com/ header, inline svg#logo-dark | `b469032169183aedac1fcbc2e85442be2b04138917889c0efb9979fee7eb8e77` | brand site, fetched with curl on 2026-12-06; as is |
@@ -50,15 +52,84 @@ sit inside a shape, an SVG filter knocks them out so the wall's one-ink filter k
 | `/logos/brands/jeffer-mangels.svg` | Jeffer Mangels & Mitchell | https://www.jeffer.com/images/redesign-jmbm-com.png | `d49f1c2f104d3ad7dbdcf668836c02ce030b68b242966a10dd268bcd2208d0a3` | brand site, fetched with curl on 2026-12-06; knockout |
 | `/logos/brands/marcum-asia.svg` | Marcum Asia | https://www.marcumasia.com/images/logo.png | `e045e1ce6191fdc2661bd24b5395d2c5877c619f7f17f7a8fea21dd2278f81b7` | brand site, fetched with curl on 2026-12-06; as is |
 | `/logos/brands/carsa.svg` | CARSA | https://carsa2012.org/wp-content/uploads/2021/06/logo7s-scaled-e1622753747429.jpg | `51cafa7d73d7c79c8755d7018c9194f0e7bf506a36b18f0a6633bdfa1c642855` | brand site, fetched with curl on 2026-12-06; knockout |
-| `/logos/brands/accf.svg` | ACCF | http://www.usaccf.com/images/upfile/202413118311982859.jpg (the site's header banner; the view is cropped to the name and seal) | `13c14025a88987294fc8834ac2d75e7359a74add60fb1ec5a971676e31d0fa5b` | brand site, fetched with curl on 2026-12-06; knockout |
+| `/logos/brands/accf.svg` | ACCF | http://www.usaccf.com/images/upfile/202413118311982859.jpg (the site's header banner; the view is cropped to the name, which leaves out the polygon ground and the seal) | `13c14025a88987294fc8834ac2d75e7359a74add60fb1ec5a971676e31d0fa5b` | brand site, fetched with curl on 2026-12-06; knockout |
 | `/logos/brands/36kr-chuhai.svg` | 36Kr Chuhai (36氪出海) | https://static.letschuhai.com/static/images/logo.png | `cdb320b7b95d4ed624cda52752205d31851f7bbb7d9fb464f80985d8a097f456` | brand site, fetched with curl on 2026-12-06; as is |
 | `/logos/brands/equalocean.svg` | EqualOcean | https://www.equalocean.com/dist/src/assets/imgs/footer-logo.svg | `14e27b6eea251ea860b3d6cd02fca914019b62963dbdf883c84c292973e4d14f` | brand site, fetched with curl on 2026-12-06; white artwork as the ink |
+| `/logos/brands/qianhai.png` | Qianhai (前海, for 出海e站通) | http://qh.sz.gov.cn/hreaderimg/qh_logo.png | `1888b5f67c611a2d63a5b43fd5b55ca709fa7d79b691c088d2ce578c011b4ded` | brand site, fetched with curl on 2026-12-06; one ink derived (the solid white type and mark; the white halo made for a dark header drops out) |
+| `/logos/brands/shenzhen-gov.png` | Shenzhen Government Online (for Shenzhen's district outbound hubs) | http://www.sz.gov.cn/index/gh_logo20250123.png (cropped to the Shenzhen mark) | `310be06216f39bd795f69a04ccce673c87b911b954c813a57721028aa1ed5898` | brand site, fetched with curl on 2026-12-06; the national emblem beside it is left out; one ink derived (ribbon and lettering; the white halo drops out) |
+| `/logos/brands/nanshan.svg` | Nanshan District, Shenzhen | http://www.szns.gov.cn/2021newindex/n_logo.png | `77576e8bfbc9b9cf9fed82341e86ff35a511f9d91ae88cd2774f560e5c93b272` | brand site, fetched with curl on 2026-12-06; as is |
+| `/logos/brands/shanghai-gov.png` | Shanghai Municipal Government | https://www.shanghai.gov.cn/assets2026/img/logowhite.png (cropped to the name) | `8fa2d3129024ed4185ca5996d1a4f120cb02c8907dc060cbfa8bf103f30070e5` | brand site, fetched with curl on 2026-12-06; the national emblem beside it is left out; one ink derived (the white type; its glow drops out) |
+| `/logos/brands/jingan.svg` | Jing'an District, Shanghai | https://www.jingan.gov.cn/newwz/images/logo.png (the view cropped to the name) | `15170bfe756db52ec07d177df12b6fa89b3eb808fd1cb5008144e00f191f7d77` | brand site, fetched with curl on 2026-12-06; the national emblem beside it is left out; white artwork as the ink |
+| `/logos/brands/ccpit.svg` | CCPIT | https://www.ccpit.org/_web/images/logo-2020.png | `e0fc386334c57c596cb651cd41acf9c6d67580c413dc2cae3903b7e30eeba620` | brand site, fetched with curl on 2026-12-06; as is |
+| `/logos/brands/selectusa.svg` | SelectUSA | https://www.trade.gov/themes/custom/ita_selectusa/logo.png (SelectUSA's own wordmark, not the Commerce seal) | `6db546a6407043eec7d1e04b8c9d397f6c731aca12ea9b38f5e10ffecb7377d5` | brand site, fetched with curl on 2026-12-06; as is |
+| `/logos/brands/go-biz.svg` | California GO-Biz | https://business.ca.gov/wp-content/uploads/2024/09/GO-Biz-logo-new.png | `d1881634669fdabbf0ee00e932c0fe93ae9809243317d2fe6f33a5f522d1c464` | brand site, fetched with curl on 2026-12-06; as is |
+| `/logos/brands/ofo.png` | ofo | The founder's file (2026-12-06); ofo.com answers 503 and ofo.so now redirects elsewhere | `cb2e35ee238543134c45b100b0df879243ae87eecdaa5af7e3f44b3b0853d69b` | supplied by the founder; one ink derived (the yellow is the ink, the white ground drops out) |
+| `/logos/brands/parke.svg` | Parke | https://parkeofficial.com/ header, the inline logo svg | `e3fe268694fb4d69f72537f3c1644a117ef11f877fdb730bbf2ca0feb9d7613c` | brand site, fetched with curl on 2026-12-06; as is |
+| `/logos/brands/arcteryx.svg` | Arc'teryx | https://arcteryx.com/us/en, the inline bird and wordmark svg (viewBox 0 0 153 92) | `a222daa56b0616a9a80ede465b5161abaf4b24e189e5ff6fc0529a1335e30833` | brand site, fetched with curl on 2026-12-06; its page colour variable (`--colour-black`) written in as #000, since outside the page it draws nothing; nothing else changed |
+| `/logos/brands/patagonia.svg` | Patagonia | https://cl.patagonia.com/cdn/shop/files/Logo_-_Patagonia.png (Patagonia Chile; patagonia.com served a bot check) | `d42e5cca01124aa6ed15822ee5a55f2bef9c013a95d6236b82a56c3e9637217f` | brand site, fetched with curl on 2026-12-06; as is |
+| `/logos/brands/levis.svg` | Levi's | https://levi.com.hk/cdn/shop/files/levis-logo-new-colour.svg (Levi's Hong Kong; levi.com answered 403) | `9a5584fd539de0f28c9ae1f839e3ce1a3d275348fdb847f8c2084c35024c851f` | brand site, fetched with curl on 2026-12-06; knockout |
+| `/logos/brands/ralph-lauren.svg` | Ralph Lauren | https://corporate.ralphlauren.com/ header, Ralph-Lauren-Corporate-Logo-2024-2x.png (ralphlauren.com served a bot check) | `edf4db61f1c38e8a580f6df99c9ca5607959bc089d5afdd1eedd1654b02606d4` | brand site, fetched with curl on 2026-12-06; as is; the view is cropped to RALPH LAUREN, leaving out CORPORATION |
+| `/logos/brands/abercrombie.svg` | Abercrombie & Fitch | https://corporate.abercrombie.com/wp-content/uploads/2022/11/ANF-vertical.svg (the brand's mark on the company's site; abercrombie.com served a bot check) | `00801811d9fedd31d3ef59bcc587e4065c5ba1f4e154121d7f7c88abd9c73d12` | brand site, fetched with curl on 2026-12-06; white artwork as the ink |
+| `/logos/brands/yili.svg` | Yili | https://www.yili.com/static/images/logo_w.a1ce67ca.png (its header's logo, white) | `556ea488323cb9ffe9511d29893435ffcbad0107ab091925f435b1482047631d` | brand site, fetched with curl on 2026-12-06; white artwork as the ink |
+| `/logos/brands/mengniu.svg` | Mengniu | https://img.mengniu.com.cn/Uploads/Mnnew/Picture/2023/11/23/s655e8d841c76d.png (mengniu.com.cn header) | `b908c83e415329d92f86465989c0a65abc2a273f1e2cde2925d4675ffff3768c` | brand site, fetched with curl on 2026-12-06; knockout |
+| `/logos/brands/three-squirrels.svg` | Three Squirrels | http://imgs.ssyl.3songshu.com/about/logo.png (3songshu.com) | `5c14bfbb4b1c8d4c2a8db19e640a14cccc96de707aab8e4bcde0ca80511a074a` | brand site, fetched with curl on 2026-12-06; knockout |
+| `/logos/brands/weilong.svg` | Weilong | https://www.weilongshipin.com/Uploads/image/20221208/4beb9e9fd592a73770f2b7f44de19d39.png (header) | `f2d9a96986ca21cc7e56c6250c283b09da87913ba2471f146556ad8ddfd5a87b` | brand site, fetched with curl on 2026-12-06; knockout |
+| `/logos/brands/zhouheiya.svg` | Zhou Hei Ya | https://www.zhouheiya.cn/theme/default/images/logo.svg (header) | `edc1181376cdb41795c33d36f1c300aa1d9dee1202cbe4929ca49f28e555158a` | brand site, fetched with curl on 2026-12-06; knockout |
+| `/logos/brands/white-rabbit.svg` | White Rabbit (大白兔) | https://www.brightfood.com/UploadFiles/image/201271214414769D790400lD790400D.jpg (Bright Food, the group that owns Guan Sheng Yuan and White Rabbit; Guan Sheng Yuan's sites didn't answer) | `849f43e5896ebb4083f9477b217d168aebec11c3e6c0871310f00b827d6c965f` | brand site, fetched with curl on 2026-12-06; knockout of its white ground |
 | `/logos/brands/harvard.svg` | Harvard University | https://www.harvard.edu/ header mark (a.logo__wrap background, data URI); knockout on the shield only | `35d77c0b30f7c7a7575279e7a265c665d48bbd561123b47b9b295fba571d3ebf` | brand site |
 | `/logos/brands/yale.svg` | Yale University | https://www.yale.edu/sites/all/themes/yale_blue/images/icons.svg (the 0 0 169 76 tile) | `1bfa0899ca92324e0bd6575543e509fd50298360f46c828590776ed8df8a2f96` | brand site |
 | `/logos/ink/stanford.svg` | Stanford University | stanford.edu sets its name as live text in its own "stanford" font (no file); this file's letterforms match it | `06ed022c711777a81872d2badf0b2b6a9ccb876c0bd23a7f94caed51c5d3ce80` | checked against the site |
 | `/logos/brands/mit.svg` | MIT | https://www.mit.edu/ header mark (svg.mit-logo) | `631fee2e68273dfaf825559e1cc76ba0152a4a26941f27a56d3adf33d0da7f50` | brand site |
 | `/logos/brands/princeton.svg` | Princeton University | https://www.princeton.edu/themes/custom/hobbes/logo.svg (inner pages; the home page uses a white variant) | `4bc7c6d777446c1c179a866cc0c0bb3db9baa37b5b255af4d402b4c6836a7115` | brand site |
 | `/logos/brands/penn.svg` | University of Pennsylvania | https://www.upenn.edu/ header mark (a.header__logo svg) | `38d6454167366410736fb1549874638c4be59fdb6f7166ac621b1ae9f99baec6` | brand site |
+
+## Recorded (2026-12-07)
+
+Wordmarks that the brand's site sets as text in its own webfont were rendered in the browser from that header, at a
+large size, and the screenshot is the source; the hash is of that capture.
+
+| File | Brand | Source | SHA-256 of the source | How |
+| --- | --- | --- | --- | --- |
+| `/logos/brands/openai-word.png` | OpenAI | https://openai.com/ (header wordmark, inline SVG) | `6f351a02d1a0808b07ba16ba40bce0c7f65a1818b8a4330261aa21cb9aa30747` | brand site, one ink |
+| `/logos/brands/cognition.png` | Cognition | https://cognition.ai/ (header logo, inline SVG) | `4701469048f75898287fe2ff46cb339db3efbb9892fd554fa77a584c7abc0901` | brand site, one ink |
+| `/logos/brands/harvey.png` | Harvey | https://www.harvey.ai/ (header wordmark, text in its Harvey serif font) | `a61a3995fb4592478c9ed6dc7fa3ec855623bd6c4a57490f5442d1c772cf7619` | brand site, rendered from the header |
+| `/logos/brands/thinking-machines.png` | Thinking Machines Lab | https://thinkingmachines.ai/images/home.png | `910a8560f363d7051adf8d1a8c9c32212f973ac98b99161d5e4a7eb10f6b5fb6` | brand site, one ink |
+| `/logos/brands/discovery-loop.png` | Discovery Loop | https://www.discoveryloop.com/ (header: DISCOVERY in Jost and assets/infinity.svg) | `3e8873234ccd384c8a495278005445579b5666b9ff5ac923ff02a07e2f04747d` | brand site, rendered from the header |
+| `/logos/brands/mirendil.png` | Mirendil | https://mirendil.com/assets/logo-hero.png?v=3 | `eb525d7615012fbd22c42050fdcf47e28373cda1b1b5c2084275715062397173` | brand site, one ink |
+| `/logos/brands/mercor.png` | Mercor | https://www.mercor.com/mercor-logo-white.png (opened in the browser) | `774d4c4ee2a7e4fee1531d9ab3b17fc47344c87a961c78c58e320f3f5039bc13` | brand site, captured in the browser, one ink |
+| `/logos/brands/baseten.png` | Baseten | https://www.baseten.co/ (header logo, inline SVG) | `189eb990911298b36adc7e22bba7eadd05277d573b5526a121907f1a5f8aced9` | brand site, one ink |
+| `/logos/brands/fal.png` | fal | https://fal.ai/ (header logo, inline SVG) | `82ba6180199b4821518008b5ef8fa92332ed9f4aabf68872c1c1057f11240d86` | brand site, one ink |
+| `/logos/brands/physical-intelligence.png` | Physical Intelligence | https://www.pi.website/ (header wordmark, text in its serif font) | `1f6197fcc1cdbf9c9d14e40d36d1c63ed4e23ee35dc58f8fc180aa0c71e56201` | brand site, rendered from the header |
+| `/logos/brands/zipline.png` | Zipline | https://www.flyzipline.com/ (header logo, inline SVG) | `0a471988d0570e173ea8ddb7e87e33d68a7a922b0aa1a58b3900c4f9e55a2e82` | brand site, one ink |
+| `/logos/brands/fireworks.png` | Fireworks AI | https://fireworks.ai/ (header wordmark, inline SVG) | `eded7c967cb8072f1334b28d7403fb335b142b608ffeb2fa8ce5de3d11ae1882` | brand site, one ink |
+| `/logos/brands/together.png` | Together AI | https://www.together.ai/ (header logo, inline SVG) | `74bf87c243e8f8520372bd9db8bf282e3dac290dd43eb54c842c5300cf1b587e` | brand site, one ink |
+| `/logos/brands/inferact.png` | Inferact | https://inferact.ai/ (header: inline mark and "Inferact" in its own font) | `bdcecdba5054a9374964d996346c9c5186be2e0186140a9c104e1ef888f63061` | brand site, rendered from the header |
+| `/logos/brands/matx.png` | MatX | https://matx.com/images/logo-site.svg | `87f52dcf4d74bcb55014fc7f9b8b0431a9033bc44de72b3b45d8288f36f42f13` | brand site, one ink |
+| `/logos/brands/unconventional-ai.png` | Unconventional AI | https://unconv.ai/wp-content/uploads/2026/11/Primary-Logo-Retina-1.png | `96d7dca034eeeea7200d0774e6831a5427022f12491510b112505d5860dd79ee` | brand site, one ink |
+| `/logos/brands/ricursive.png` | Ricursive Intelligence | https://www.ricursive.com/ (header logo, inline SVG symbol #svg-941309072_14714) | `bef968f22a6ecb7d7a620b4ae0e25f8cbb7d36344334591dfaff9eb9d380fd55` | brand site, one ink |
+| `/logos/brands/cerebras.png` | Cerebras | https://www.cerebras.ai/ (header logo, inline SVG) | `01ef16582b19c3c3bb162b7bad6169fa4077fc79378ddbda76c8c09bc5e7ecc4` | brand site, one ink |
+| `/logos/brands/nexthop.png` | Nexthop AI | https://nexthop.ai/wp-content/uploads/2025/02/logo-color.svg | `c87076ee265ad0287f5b8ce3d7ba5d98b99ef2e9500a0c32abc709759780f118` | brand site, one ink |
+| `/logos/brands/ayar-labs.png` | Ayar Labs | https://ayarlabs.com/wp-content/uploads/2025/03/AyarLabs-logo-solid.svg | `450bff766a30aafc6f788aa691350cc3470844ae3c2760e9fe245ea45324e0d6` | brand site, one ink |
+| `/logos/brands/upscale-ai.png` | Upscale AI | https://cdn.prod.website-files.com/69f204126eaf7be374423cb7/69ff028e4e9ae1721c7becd0_upscale%20ai%20black.webp (upscale.com header) | `c86dedd5aab37806f0c285a8da457e0d1d9519e5b68d6ccf7d2936b796487b8c` | brand site, one ink |
+| `/logos/brands/lambda.png` | Lambda | https://lambda.com/hubfs/raw_assets/Lambda%20Marketing%20Website/158/js_client_assets/assets/logo-white-amFAN7ru.svg | `99e4620fbd842d977cac8ce82a58506da7aa4527764c4502e85634d9a6161c2c` | brand site; white, drawn dark by the wall |
+| `/logos/brands/periodic-labs.png` | Periodic Labs | https://framerusercontent.com/images/QGUbwjv4ucPzN9Ug5qIsD2La2dg.svg (periodic.com header) | `241f6d1ca45f4ea5884a44929291b1d67e5ebde84394897616dc273b7b0190d0` | brand site, one ink |
+
+## Advised-by row (landing.js `BK`, 2026-12-07)
+
+Marks for the "Advised by operators from" row, each from the company's own site. Safe Superintelligence has no logo
+(ssi.inc is plain text), so it is listed by name only.
+
+| File | Company | Source | SHA-256 of the source | How |
+| --- | --- | --- | --- | --- |
+| `/logos/backers/cognition.png` | Cognition | https://cognition.ai/ (header mark, inline SVG) | `423f1227a73c9acb5d2be3725077de1d97dd69e584d4c9a707160c1763a84fa1` | brand site, one ink |
+| `/logos/backers/sierra.png` | Sierra | https://sierra.ai/ (header logo, inline SVG; the mark alone) | `fe68547af6b1e1d1f52cdc8e4bc7777b6b8cabdf3433b00929946a319a2ba857` | brand site, one ink |
+| `/logos/backers/etched.png` | Etched | https://www.etched.com/ (header mark, inline SVG) | `8ce362e89a24e53be5239a54be3e5ce172c3d957874784c241525e5fd210b500` | brand site, one ink |
+| `/logos/backers/baseten.png` | Baseten | https://www.baseten.co/ (header logo, inline SVG; the mark alone) | `189eb990911298b36adc7e22bba7eadd05277d573b5526a121907f1a5f8aced9` | brand site, one ink |
+| `/logos/backers/appliedintuition.png` | Applied Intuition | https://www.appliedintuition.com/ (header mark, inline SVG) | `70bdca6cd50d79c485d4114a7e16640b0181470a033ce239e3cf8e5d430e6228` | brand site, one ink |
+| `/logos/backers/nscale.png` | Nscale | https://www.nscale.com/ (header logo, inline SVG) | `5c4ed86bc5393e5571821ac2c4bc86508be7cb8a7b7b9fb5f139848f6df1fcf8` | brand site, one ink |
+| `/logos/backers/isomorphic.png` | Isomorphic Labs | https://cdn.prod.website-files.com/683d9417ea8f9b604314bfb1/684c2486848114293ac1ebac_Vector.svg (isomorphiclabs.com header) | `8926f67e3aaff39aa121c5d2a9983369455c1ca09451771b0c303b265bc25cf1` | brand site, one ink |
+| `/logos/backers/prometheus.png` | Prometheus | https://www.prometheus.co/ (wordmark, inline SVG, copied from the page in the browser with its colour set to black) | `96562d1fce1150355ecc7994fb294b497bb9d3c2df387a4b4ca4271f7d7c7235` | brand site, one ink |
+| `/logos/backers/figure.png` | Figure | https://www.figure.ai/ (header mark, inline SVG) | `e307909155e918261f152913b2d9736c2fc5104e3d122c0cee52c0092d5a32e2` | brand site, one ink |
 
 ## On the wall before 2026-12-06, source not recorded
 
@@ -302,4 +373,6 @@ Re-source these from the brand's own site when touched, and move each to the tab
 - `/logos/zhengxin.png`
 - `/logos/zhu-guangyu.png`
 
-Not on the wall: UCRA (u-cra.com). Its only logo is a 150 px round seal that turns into a solid disc in one ink.
+Government logos: the national emblem (国徽) and US federal seals are never on the wall; where a header sets the emblem beside a name, the view or the derived file keeps the name only. Not on the wall: Guangdong's outbound service system (a policy, no logo of its own) and Hangzhou Shangcheng's alliance (hzsc.gov.cn didn't answer on 2026-12-06).
+
+Not on the wall yet: Lao Gan Ma (laoganma.com.cn answered 403 to every request on 2026-12-06) and Wuqiong (its site answers with a verification page, which isn't worked around). Stanley, Hydro Flask and Juewei (绝味) were already on the wall.

@@ -4,6 +4,11 @@ Everything in `dist/` is public: anyone can press F12 and read it. Read this bef
 
 Mistakes that reached production, and the guards and rules that came from them, are in [LESSONS.md](LESSONS.md).
 
+Odelia's safety model, layer by layer against Meta's Muse, is in [ODELIA-SAFETY.md](ODELIA-SAFETY.md); how it's tested
+(the red teams, the held-out research attacks, dogfooding) in [SECURITY-PROGRAM.md](SECURITY-PROGRAM.md); the private
+bug bounty in [BUG-BOUNTY.md](BUG-BOUNTY.md). A change to `src/security/`, `supabase/functions/_shared/injection.ts`,
+`mail_secrets.ts` or `mcp.ts` runs `npm run test:redteam` and `npm run test:redteam-agent`.
+
 ## The boundary
 
 Server-only modules hold Odelia's instructions, her tool definitions, the filing playbooks and the server's run loop:

@@ -237,6 +237,7 @@ export const S = {
   recording: B("Recording a voice note. Tap Done and it turns into text you can check.", "正在录语音。点“完成”即转成文字，您可以先看一眼。"),
   transcribing: B("Turning your voice note into text", "正在把语音转成文字"),
   sttFailed: B("That voice note couldn't be turned into text. Try again, or type it.", "这段语音没能转成文字。请再试一次，或改为打字。"),
+  sttFailedBrowser: B("That voice note couldn't be turned into text. Say it again: your browser is listening from now on.", "这段语音没能转成文字。请再说一次，接下来由浏览器识别。"),
   sttLimit: B("Today's voice limit is reached. From here on your browser hears you; it's less exact with names.", "今天的语音额度已用完。接下来由浏览器识别，名称可能不够准确。"),
   sttMic: B("The browser can't hear this language here. Pick another one, or type.", "此处浏览器无法识别这种语言。请换一种语言，或改为打字。"),
   sttWuu: B("This browser can't hear Shanghainese yet, so it's listening for Mandarin.", "此浏览器暂时无法识别上海话，现按普通话识别。"),

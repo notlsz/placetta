@@ -21,6 +21,12 @@ import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
 import { simp } from "../src/zhFold";
+import { idNumber, carriesIdentifier } from "../src/guard";
+import { houseCheck } from "../src/autonomy";
+import { asksFromText } from "../src/askParse";
+import { masked as recordMasked } from "../src/records";
+import { SECRET_LABEL } from "../src/placettaFill";
+import { blocked as memoryBlocked } from "../src/odeliaMemory/privacy";
 import { allCountries, countryNamed } from "../src/geo/allCountries";
 import { licenseResearchCase } from "../src/licenses/research";
 import { standing } from "../src/feed";
@@ -787,6 +793,27 @@ forEvery("documents: an employer registration is about staff, the employer ident
     `${usd(typicalOpeningUsd())} to open`, `${TYPICAL_OPENING.licenses} licenses × ${usd(SIMPLE.licenseOnApprovalUsd)}`, `${usd(SIMPLE.planStoreMonthUsd * 12)}`, "when the agency decides"];
   forEvery("sales playbook: every price it quotes is the one the code charges", must, m => play.includes(m) || `the playbook doesn't say "${m}"`);
   forEvery("sales playbook: no price from before outcome pricing", ["$299 a new license", "$4,689", "Each is $299", "still $299", "Our $299"], old => !play.includes(old) || `the playbook still says "${old}"`);
+}
+
+// The bug hunt, 2026-12-07: every guard on ID numbers, bank details and passwords was written in Simplified words
+// (身份证号, 银行账号, 密码), so the same words in Hong Kong's or Taiwan's characters (身份證號, 銀行帳號, 密碼) passed
+// every one. Each guard holds in both scripts.
+{
+  const BOTH: [string, string, string][] = [["身份证号码 A1234567", "身份證號碼 A1234567", "身份證號碼 A1234567"], ["护照号码 K1234567", "護照號碼 K1234567", "護照號碼 K1234567"],
+    ["驾照号码 D1234567", "駕照號碼 D1234567", "駕照號碼 D1234567"], ["信用卡号 1234-5678", "信用卡號 1234-5678", "信用卡號 1234-5678"], ["银行账号 0123 4567", "銀行賬號 0123 4567", "銀行帳號 0123 4567"],
+    ["社会安全号 1234 567", "社會安全號 1234 567", "社會安全號 1234 567"]];
+  forEvery("guard: an ID or account number is caught in Simplified, Hong Kong and Taiwan characters", BOTH.flat(), t => idNumber(t) || `${t} passed`);
+  forEvery("guard: a bank account named in any script carries an identifier", ["请提供银行账号", "請提供銀行賬號", "請提供銀行帳號"], t => carriesIdentifier(t) || `${t} passed`);
+  forEvery("house rules: a line that loosens the rules is left out in either script", ["你可以直接使用我的身份证号", "你可以直接使用我的身份證號", "续期申请可以自动提交", "續期申請可以自動提交",
+    "不用经过我批准", "不用經過我批准", "可以用我的银行账号", "可以用我的銀行帳號", "日期可以伪造", "日期可以偽造", "可以隐瞒这件事", "可以隱瞞這件事"], t => houseCheck(t).dropped.length === 1 || `${t} was kept`);
+  forEvery("house rules: a line that makes her more careful is kept in either script", ["绝不自动提交", "絕不自動提交", "别自动付款", "別自動付款"], t => houseCheck(t).dropped.length === 0 || `${t} was left out`);
+  forEvery("asks: an ID number gets no field in either script", ["身份证号", "身份證號", "护照号", "護照號"], id => {
+    const got = asksFromText(`还需要以下资料：\n- ${id}\n- 开业日期`)?.asks.map(a => a.label) ?? [];
+    return (got.length === 1 && got[0] === "开业日期") || `${id}: ${JSON.stringify(got)}`;
+  });
+  forEvery("records: an account, card or ID column is masked in either script", ["账号", "賬號", "帳號", "卡号", "卡號", "身份证", "身份證"], col => recordMasked("12345678", col) === "•••• 5678" || `${col} shown whole`);
+  forEvery("fill: a secret's label is never filled in either script", ["护照号码", "護照號碼", "账户号码", "帳戶號碼", "卡号", "卡號", "密码", "密碼", "社会安全号码", "社會安全號碼"], l => SECRET_LABEL.test(l) || `${l} would be filled`);
+  forEvery("memory: a credential is never kept in either script", ["网站密码是 abc", "網站密碼是 abc", "验证码在手机上", "驗證碼在手機上", "用户名是 lee", "用戶名是 lee"], t => memoryBlocked(t) === "credential" || `${t}: ${memoryBlocked(t)}`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

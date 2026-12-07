@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useApp } from "./ctx";
 import type { Bi } from "./model";
 import { I, Modal } from "./ui";
+import { arrive, caretAt, frame, glide, named, press, rest } from "./presence";
 
 /*
  * Odelia's browser, inside Placetta. Copied from Claude's browser pane and ChatGPT agent's Take over: the agency's page
@@ -14,6 +15,9 @@ import { I, Modal } from "./ui";
  *                the last picture of the page. The sample draws the agency's page from the application and lets you
  *                type in it; nothing reaches an agency.
  *   one button   Take control while she works; Hand back while it's yours; I've done it for her step. Members watch.
+ *   whose it is  (Dec 7, src/presence.ts) the window is ringed in her color with her name hung from its corner while
+ *                she drives, in ink with "You" while it's the person's; on the sample's page her cursor goes to each
+ *                field she fills, rings it, and presses Next and Submit, so you can see every button she pressed.
  *   consent      a recorded browser goes only to someone who agreed to be recorded (worker/filer/src/privacy.ts), so
  *                where that's needed the exact words are asked here first, not refused after a wait.
  */
@@ -24,7 +28,7 @@ export type PaneMode = "watch" | "asked" | "consent" | "mine" | "step" | "done";
 export type SamplePage = { kind: "page" | "review" | "done"; title: Bi; rows: { label: Bi; value: string }[] };
 
 export type PanePage =
-  | { kind: "sample"; page: SamplePage | null; filled: number; focus: number | null; agency: Bi; confirmation?: string }
+  | { kind: "sample"; page: SamplePage | null; filled: number; focus: number | null; agency: Bi; confirmation?: string; pressing?: "next" | "submit" | null }
   | { kind: "picture"; node: ReactNode }
   | { kind: "live"; url: string };
 
@@ -52,6 +56,17 @@ export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner
   const { lang } = useApp();
   const zh = lang === "zh";
   const L = (en: string, cn: string) => (zh ? cn : en);
+  // the window, ringed by whoever has it: her color and her name while she drives, ink and "You" while it's theirs
+  const win = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = win.current;
+    const hers = mode === "watch" || mode === "asked", theirs = mode === "mine" || mode === "step";
+    if (!el || (!hers && !theirs)) return;
+    return frame(el, hers ? { glow: mode === "watch", gap: 3 } : { who: "you", tag: zh ? "您" : "You", gap: 3 });
+  }, [mode, zh]);
+  // her cursor leaves the page the moment it isn't hers, and when the pane closes
+  useEffect(() => { if (mode !== "watch") rest(0); }, [mode]);
+  useEffect(() => () => { rest(0); named(true); }, []);
   const status: Record<PaneMode, string> = {
     watch: L("Odelia is working", "Odelia 正在操作"),
     asked: L("Odelia is finishing her step", "Odelia 正在完成当前这一步"),
@@ -77,7 +92,7 @@ export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner
           <span className="obr-t"><b>{L("Odelia's browser", "Odelia 的浏览器")}</b><small>{title}{sample ? L(", sample", "，示例") : ""}</small></span>
           <button type="button" className="icbtn" onClick={onClose} aria-label={L("Close", "关闭")}><I.x /></button>
         </header>
-        <div className="obr-win">
+        <div className="obr-win" ref={win}>
           <div className="obr-bar">
             <span className="obr-addr"><I.lock />{host || L("the agency's site", "机构网站")}</span>
             <span className="obr-st" aria-live="polite"><i aria-hidden="true" />{status[mode]}</span>
@@ -131,20 +146,40 @@ function SampleSite({ p, host, editable }: { p: Extract<PanePage, { kind: "sampl
         </div>
       ) : (
         // a new page starts with what she put on it
-        <SampleForm key={pg.kind + pg.title.en} pg={pg} filled={p.filled} focus={p.focus} editable={editable} />
+        <SampleForm key={pg.kind + pg.title.en} pg={pg} filled={p.filled} focus={p.focus} pressing={p.pressing ?? null} editable={editable} />
       )}
     </div>
   );
 }
 
-function SampleForm({ pg, filled, focus, editable }: { pg: SamplePage; filled: number; focus: number | null; editable: boolean }) {
+function SampleForm({ pg, filled, focus, pressing, editable }: { pg: SamplePage; filled: number; focus: number | null; pressing: "next" | "submit" | null; editable: boolean }) {
   const { b, lang } = useApp();
   const zh = lang === "zh";
   const [vals, setVals] = useState<Record<number, string>>({});
   const [hint, setHint] = useState(false);
   // the page follows her: the field she's on stays in view, as a person watching over her shoulder would see it
   const at = useRef<HTMLLabelElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
   useEffect(() => { at.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }, [focus]);
+  // her cursor on the field she's filling, the box ringed in her color (her name is on the window's frame, so the
+  // cursor carries none); she comes in from the address bar
+  useEffect(() => {
+    if (editable || focus == null) return;
+    const box = at.current?.querySelector("input");
+    if (!box) return;
+    let off = () => {}, gone = false;
+    named(false);
+    arrive(document.querySelector(".obr-addr"));
+    void glide(box, caretAt).then(() => { if (!gone) off = frame(box, { tag: null, gap: 3 }); });
+    return () => { gone = true; off(); };
+  }, [focus, editable]);
+  // and she presses Next, or Submit, herself: the page moves on by itself (it's the sample), the press is shown
+  useEffect(() => {
+    if (editable || !pressing || !next.current) return;
+    named(false);
+    arrive(document.querySelector(".obr-addr"));
+    void press(next.current, () => undefined);
+  }, [pressing, editable]);
   return (
     <form className="obr-site-b" onSubmit={e => e.preventDefault()}>
       <h3>{b(pg.title)}</h3>
@@ -157,7 +192,6 @@ function SampleForm({ pg, filled, focus, editable }: { pg: SamplePage; filled: n
             <span>{b(r.label)}</span>
             <span className="obr-in">
               <input value={shown} readOnly={!editable} tabIndex={editable ? 0 : -1} onChange={e => setVals(v => ({ ...v, [i]: e.target.value }))} />
-              {now && <em className="obr-cur" aria-hidden="true">Odelia</em>}
             </span>
           </label>
         );
@@ -165,7 +199,7 @@ function SampleForm({ pg, filled, focus, editable }: { pg: SamplePage; filled: n
       <span className="obr-site-act">
         {hint && <small role="status">{zh ? "这是示例：交还后 Odelia 会从这里继续。" : "This is the sample: hand it back and Odelia carries on from here."}</small>}
         <button type="button" className="obr-sbtn" disabled={!editable} onClick={() => setHint(true)}>{zh ? "上一步" : "Back"}</button>
-        <button type="button" className="obr-sbtn go" disabled={!editable} onClick={() => setHint(true)}>{pg.kind === "review" ? (zh ? "提交" : "Submit") : zh ? "下一步" : "Next"}</button>
+        <button type="button" className="obr-sbtn go" ref={next} disabled={!editable} onClick={() => setHint(true)}>{pg.kind === "review" ? (zh ? "提交" : "Submit") : zh ? "下一步" : "Next"}</button>
       </span>
     </form>
   );

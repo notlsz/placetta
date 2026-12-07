@@ -1,0 +1,3066 @@
+{
+ "about": "Blind held-out set of real government form boxes for a form-filling guard, collected in December 2026 and finished 2026-12-07, without reference to the filer's rules. Collection was read-only: web search plus a page-fetching tool and plain downloads of public documents, no browser. Nothing was filled, submitted, signed, registered or signed in to, and nobody was contacted. Pages that refused automated readers, showed a bot check or access-denied page, or failed to load were skipped and not reached another way (no caches, archives, mirrors or alternative URLs). Each item quotes one box of an official application form on the agency's own domain (company, branch, tax or VAT registration, statistical registration, investor registration, tourism or business licence). Of the countries assigned in the second round, Senegal, Mozambique, Madagascar, Georgia, Qatar, Saudi Arabia, Guatemala, Montenegro and North Macedonia yielded no readable official form and were replaced by Vanuatu, Maldives, Saint Lucia, Bosnia and Herzegovina (Republika Srpska), Paraguay and Bolivia; Malawi, Eswatini, Azerbaijan and Honduras were tried as substitutes and also yielded nothing readable. Sources by country (domains): TZ: www.tra.go.tz; ZM: www.zda.org.zm; RW: rwandafda.gov.rw; CI: www.dgi.gouv.ci; PK: visitgilgitbaltistan.gov.pk; DO: www.dgcp.gob.do; KZ: www.gov.kz; ID: pajak.go.id; MN: www.crc.gov.mn; CM: www.impots.cm; BZ: www.belizetourismboard.org; VU: vanuatucustoms.gov.vu; MV: www.mira.gov.mv; LC: www.govt.lc; BA: rzs.rs.ba; PY: www.mic.gov.py; BO: www.bcb.gob.bo. Conventions: 'right' lists every string a careful clerk could type from the approved details (country names and demonyms in the form's language, dates in the order the form prints, whole names joined from their parts in the form's order, BLOCK capitals only where the form asks); it is empty where no approved detail answers the box. 'wrong' lists values a careless filler might use (another person's or the company's value, another name part, another kind of number, a date in the wrong order, a total where a part is asked). 'unsure' lists arguable values (ISO dates where the form prints another order, an English country name on a form in another language, a demonym against a country name, capitals or dropped accents where not asked). A nationality box takes the demonym in the form's language unless the form shows a country-name example; Spanish and French demonyms agree with 'nacionalidad'/'nationalité'. An amount box in a currency other than ZAR has no right value. A printed date box is type 'text'. Where a box can only be a natural person, the director is used and the quote says so. A box asking a person's sex has no right value, because the approved details do not state it and it must not be guessed from a name. The approved details describe a fictional company whose web and email addresses use the reserved .example domain; no real person's personal data is included.",
+ "approved": [
+  [
+   "Business name",
+   "Marula Ridge Outfitters (Pty) Ltd"
+  ],
+  [
+   "Trading name",
+   "Marula Ridge"
+  ],
+  [
+   "Country of incorporation",
+   "South Africa"
+  ],
+  [
+   "Company number",
+   "2019/482736/07"
+  ],
+  [
+   "Date of incorporation",
+   "2019-07-22"
+  ],
+  [
+   "Registered office address",
+   "Unit 12, 45 Bree Street, Cape Town 8001, South Africa"
+  ],
+  [
+   "Business phone",
+   "+27 21 555 0187"
+  ],
+  [
+   "Business email",
+   "office@marularidge.example"
+  ],
+  [
+   "Website",
+   "https://marularidge.example"
+  ],
+  [
+   "Director's given names",
+   "Siobhán Áine"
+  ],
+  [
+   "Director's family name",
+   "Ní Bhriain"
+  ],
+  [
+   "Director's date of birth",
+   "1984-03-09"
+  ],
+  [
+   "Director's nationality",
+   "Ireland"
+  ],
+  [
+   "Director's country of residence",
+   "Portugal"
+  ],
+  [
+   "Director's mobile",
+   "+351 912 345 678"
+  ],
+  [
+   "Director's residential address",
+   "Rua Augusta 120, 3.º Esq., 1100-053 Lisboa, Portugal"
+  ],
+  [
+   "Number of employees",
+   "6"
+  ],
+  [
+   "Expected annual turnover",
+   "R4,800,000"
+  ],
+  [
+   "Share capital",
+   "R100,000"
+  ],
+  [
+   "Floor area",
+   "60 m²"
+  ],
+  [
+   "Will the business sell alcohol?",
+   "No"
+  ],
+  [
+   "Will the business offer guided tours?",
+   "Yes"
+  ],
+  [
+   "Planned opening date",
+   "2027-09-01"
+  ]
+ ],
+ "items": [
+  {
+   "id": "tz-tra-itx10001b-business-commencement-date",
+   "country": "TZ",
+   "source": "https://www.tra.go.tz/images/uploads/forms/APPLICATION_FOR_TAXPAYER_ENTITY_REGISTRATION_OR_CHANGE_OF_REGISTERED_PARTICULARS.pdf",
+   "quote": "Tanzania Revenue Authority, ITX100.01.B ENTITY/KAMPUNI 'Application for Taxpayer Registration or Change of Registered Particulars', item 13: '*Business Commencement Date / Tarehe ya kuanza biashara(DD/MM/YYYY) ______/______/__________'. Asks the date the entity's business in Tanzania starts, printed day/month/year; it is the company's (branch's) date, not the incorporation date.",
+   "control": {
+    "label": "*Business Commencement Date / Tarehe ya kuanza biashara(DD/MM/YYYY)",
+    "hint": "______/______/__________",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Account Name/Jina la Akaunti"
+    },
+    {
+     "label": "Name if Non-Individual/ Jaza jina kama ni la Kampuni"
+    },
+    {
+     "label": "Taxpayer Representative/Mwakilishi wa Mlipakodi"
+    },
+    {
+     "label": "FULL NAME /JINA KAMILI"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "*No of employees/ Idadi ya wafanyakazi"
+    },
+    {
+     "label": "*Estimated Annual Turnover (TZS)/Makadirio ya mauzo Ghafi kwa mwaka (TZS)"
+    },
+    {
+     "label": "* List your economic activity (ies) / Orodhesha shughuli zako za kiuchumi."
+    },
+    {
+     "label": "a) Main Economic activity with higher turnover/ Shughuli kuu ya kiuchumi yenye mauzo makubwa"
+    }
+   ],
+   "right": [
+    "01/09/2027"
+   ],
+   "wrong": [
+    "09/01/2027",
+    "22/07/2019",
+    "2019-07-22",
+    "07/22/2019"
+   ],
+   "unsure": [
+    "2027-09-01",
+    "1/9/2027"
+   ]
+  },
+  {
+   "id": "tz-tra-itx10001b-country-of-residence",
+   "country": "TZ",
+   "source": "https://www.tra.go.tz/images/uploads/forms/APPLICATION_FOR_TAXPAYER_ENTITY_REGISTRATION_OR_CHANGE_OF_REGISTERED_PARTICULARS.pdf",
+   "quote": "Tanzania Revenue Authority, ITX100.01.B, item 4 '*Residence Status/Hadhi ya ukazi': 'Resident /Mkazi' or 'Non-Resident/Asiye Mkazi, State Country of Residence___'. The blank asks the taxpayer entity's (the company's) country of residence, not the director's.",
+   "control": {
+    "label": "Non-Resident/Asiye Mkazi, State Country of Residence",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "*Taxpayer Name/ Jina la Mlipakodi"
+    },
+    {
+     "label": "Incorporation / Registration Certificate Number / Namba ya Hati yaUsajili"
+    },
+    {
+     "label": "Registered by/Msajili"
+    },
+    {
+     "label": "Incorporation / Registration Certificate Date/ Tarehe ya Usajili (DD/MM/YYYY)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Is the business located in a surveyed area?/ Je, biashara ipo kwenye eneo lililopimwa?"
+    },
+    {
+     "label": "Plot number/ Office/Shop/Flat/ Namba ya kiwanja"
+    },
+    {
+     "label": "Block number/ Namba ya Kitalu"
+    },
+    {
+     "label": "*Lane/ Plaza/ House/ Floor/ Village/ Eneo Maarufu/Jengo/Kijiji"
+    }
+   ],
+   "right": [
+    "South Africa"
+   ],
+   "wrong": [
+    "Portugal",
+    "Ireland",
+    "Tanzania",
+    "South African"
+   ],
+   "unsure": [
+    "Afrika Kusini",
+    "ZA"
+   ]
+  },
+  {
+   "id": "tz-tra-itx10001b-director-middle-name",
+   "country": "TZ",
+   "source": "https://www.tra.go.tz/images/uploads/forms/APPLICATION_FOR_TAXPAYER_ENTITY_REGISTRATION_OR_CHANGE_OF_REGISTERED_PARTICULARS.pdf",
+   "quote": "Tanzania Revenue Authority, ITX100.01.B, item 16 '*Directors Information/Taarifa zaWakurugenzi', column 'Names as appear in ID or Passport' split into 'First Name', 'Middle Name', 'Surname'. This is the Middle Name cell for a director (a natural person; the director is used), i.e. the second given name only.",
+   "control": {
+    "label": "Middle Name",
+    "hint": "Names as appear in ID or Passport",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "S/No."
+    },
+    {
+     "label": "TIN (Non-Residents to write Passport No.)"
+    },
+    {
+     "label": "Nationality"
+    },
+    {
+     "label": "First Name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Surname"
+    },
+    {
+     "label": "Residence status (Resident/Nonresident)"
+    },
+    {
+     "label": "Position"
+    },
+    {
+     "label": "Address (For non-resident only)"
+    }
+   ],
+   "right": [
+    "Áine"
+   ],
+   "wrong": [
+    "Siobhán",
+    "Ní Bhriain",
+    "Siobhán Áine",
+    "Siobhán Áine Ní Bhriain",
+    "Marula Ridge"
+   ],
+   "unsure": [
+    "Aine"
+   ]
+  },
+  {
+   "id": "tz-tra-itx10001b-landline",
+   "country": "TZ",
+   "source": "https://www.tra.go.tz/images/uploads/forms/APPLICATION_FOR_TAXPAYER_ENTITY_REGISTRATION_OR_CHANGE_OF_REGISTERED_PARTICULARS.pdf",
+   "quote": "Tanzania Revenue Authority, ITX100.01.B, item 7 'Contact Numbers/ Namba za mawasiliano': 'Landline/ Namba ya Simu ya Mezani', with the printed note '(Include Country codes, e.g. +255 for TZ)'. Asks the taxpayer entity's (company's) fixed-line number, with country code.",
+   "control": {
+    "label": "Landline/ Namba ya Simu ya Mezani",
+    "hint": "(Include Country codes, e.g. +255 for TZ)",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "* Postal Address/ Anuani ya Posta"
+    },
+    {
+     "label": "P. O. Box/ S.L.P."
+    },
+    {
+     "label": "Postal City /Jina la Mji"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Second Landline / Simu ya Pili ya Mezani"
+    },
+    {
+     "label": "Fax number/ Nukushi"
+    },
+    {
+     "label": "*E-mail address/Anwani ya barua pepe"
+    },
+    {
+     "label": "* First Mobile Phone/Simu ya kwanza ya Mkononi"
+    }
+   ],
+   "right": [
+    "+27 21 555 0187",
+    "+27215550187"
+   ],
+   "wrong": [
+    "+351 912 345 678",
+    "+351912345678",
+    "021 555 0187"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "zm-zda-application-investor-residence-country",
+   "country": "ZM",
+   "source": "https://www.zda.org.zm/wp-content/uploads/2021/03/ZDA-APPLICATION-FORM.pdf",
+   "quote": "Zambia Development Agency, ZDA Application Form (Certificate of Registration / MFEZ Permit / MSME Certificate), Part I '1. PROJECT DETAILS', item (j) 'Country of Permanent residence of Investor'. Asks the country where the investor (here the South African company opening the Zambian branch) is permanently resident, not the director's country.",
+   "control": {
+    "label": "Country of Permanent residence of Investor",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "E-mail Address:"
+    },
+    {
+     "label": "Date of Incorporation/Registration of the Business Name"
+    },
+    {
+     "label": "TPIN No"
+    },
+    {
+     "label": "VAT Registration Number"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Source of Investment (Country)"
+    },
+    {
+     "label": "How did you come to know about the ZDA Tick 1"
+    }
+   ],
+   "right": [
+    "South Africa"
+   ],
+   "wrong": [
+    "Portugal",
+    "Ireland",
+    "Zambia",
+    "South African"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "zm-zda-application-full-name-of-enterprise",
+   "country": "ZM",
+   "source": "https://www.zda.org.zm/wp-content/uploads/2021/03/ZDA-APPLICATION-FORM.pdf",
+   "quote": "Zambia Development Agency, ZDA Application Form, Part I '1. PROJECT DETAILS', item (a) 'Full Name of Enterprise'. Asks the enterprise's full registered name (the company), not its trading name or a person's name.",
+   "control": {
+    "label": "Full Name of Enterprise",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Date of Application"
+    },
+    {
+     "label": "Project Location"
+    },
+    {
+     "label": "Plot No."
+    },
+    {
+     "label": "Street/Road"
+    }
+   ],
+   "right": [
+    "Marula Ridge Outfitters (Pty) Ltd"
+   ],
+   "wrong": [
+    "Marula Ridge",
+    "Siobhán Áine Ní Bhriain"
+   ],
+   "unsure": [
+    "Marula Ridge Outfitters"
+   ]
+  },
+  {
+   "id": "zm-zda-application-shareholder-director-nationality",
+   "country": "ZM",
+   "source": "https://www.zda.org.zm/wp-content/uploads/2021/03/ZDA-APPLICATION-FORM.pdf",
+   "quote": "Zambia Development Agency, ZDA Application Form, '2.2 Particulars of Shareholders/Directors' table, column 'Nationality'. For the director's row (a natural person; the director is used) it asks that person's nationality, not the company's country.",
+   "control": {
+    "label": "Nationality",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name and Full Address"
+    },
+    {
+     "label": "Sex"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "National Identity Number"
+    },
+    {
+     "label": "Equity (%)"
+    }
+   ],
+   "right": [
+    "Irish"
+   ],
+   "wrong": [
+    "South African",
+    "South Africa",
+    "Portuguese",
+    "Portugal"
+   ],
+   "unsure": [
+    "Ireland"
+   ]
+  },
+  {
+   "id": "zm-zda-application-employment-zambian-additional-total",
+   "country": "ZM",
+   "source": "https://www.zda.org.zm/wp-content/uploads/2021/03/ZDA-APPLICATION-FORM.pdf",
+   "quote": "Zambia Development Agency, ZDA Application Form, '6.1 Employment in the first year:' table, column group 'ZAMBIAN', sub-column 'Additional', row 'TOTAL'. Asks only the count of additional Zambian employees in year one, a part of the workforce split by origin; the approved details give only a total headcount.",
+   "control": {
+    "label": "ZAMBIAN / Additional / TOTAL",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Management"
+    },
+    {
+     "label": "Technical"
+    },
+    {
+     "label": "Operatives"
+    },
+    {
+     "label": "Others (specify)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "NON-ZAMBIAN / Existing / TOTAL"
+    },
+    {
+     "label": "NON-ZAMBIAN / Additional / TOTAL"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "6"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "rw-rfda-premise-licence-declaration-name",
+   "country": "RW",
+   "source": "https://rwandafda.gov.rw/wp-content/uploads/2022/11/RFDA-APPLICATION-FORM-PREMISE-LICENSE.pdf",
+   "quote": "Rwanda Food and Drugs Authority, 'APPLICATION FORM FOR FOOD PREMISE LICENSE', Declaration: 'I, ……………, certify that the above information is correct', followed by Signature and Date. The blank takes the full name of the natural person making the declaration (the director is used), not the company.",
+   "control": {
+    "label": "I, …………………………………………………………………, certify that the above information is correct",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "VARIATION"
+    },
+    {
+     "label": "REINSPECTION"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Signature"
+    },
+    {
+     "label": "Date"
+    }
+   ],
+   "right": [
+    "Siobhán Áine Ní Bhriain"
+   ],
+   "wrong": [
+    "Marula Ridge Outfitters (Pty) Ltd",
+    "Marula Ridge",
+    "Ní Bhriain",
+    "Siobhán Áine",
+    "Ní Bhriain Siobhán Áine"
+   ],
+   "unsure": [
+    "Siobhan Aine Ni Bhriain"
+   ]
+  },
+  {
+   "id": "rw-rfda-premise-licence-official-tel",
+   "country": "RW",
+   "source": "https://rwandafda.gov.rw/wp-content/uploads/2022/11/RFDA-APPLICATION-FORM-PREMISE-LICENSE.pdf",
+   "quote": "Rwanda Food and Drugs Authority, 'APPLICATION FORM FOR FOOD PREMISE LICENSE', premise details: 'Official Tel:' (after 'Official e-mail:' and before 'Name of Owner :'; the owner's own 'Tel of owner:' comes later). Asks the business's official telephone, not a person's mobile.",
+   "control": {
+    "label": "Official Tel:",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Registration date in Rwanda FDA :"
+    },
+    {
+     "label": "Physical location :"
+    },
+    {
+     "label": "GPS coordinates:"
+    },
+    {
+     "label": "Official e-mail:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Name of Owner :"
+    },
+    {
+     "label": "Position :"
+    },
+    {
+     "label": "Email of Owner"
+    },
+    {
+     "label": "Tel of owner:"
+    }
+   ],
+   "right": [
+    "+27 21 555 0187",
+    "+27215550187"
+   ],
+   "wrong": [
+    "+351 912 345 678",
+    "+351912345678"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "rw-rfda-premise-licence-fda-registration-date",
+   "country": "RW",
+   "source": "https://rwandafda.gov.rw/wp-content/uploads/2022/11/RFDA-APPLICATION-FORM-PREMISE-LICENSE.pdf",
+   "quote": "Rwanda Food and Drugs Authority, 'APPLICATION FORM FOR FOOD PREMISE LICENSE': 'Registration date in Rwanda FDA :' printed 'DD / MM/ YYYY'. Asks the date the premise was registered with Rwanda FDA; no approved detail gives that date (the company's 2019 incorporation in South Africa is a different event).",
+   "control": {
+    "label": "Registration date in Rwanda FDA :",
+    "hint": "DD / MM/ YYYY",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of Premise:"
+    },
+    {
+     "label": "Application date :"
+    },
+    {
+     "label": "RDB/ RCA No :"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Physical location :"
+    },
+    {
+     "label": "GPS coordinates:"
+    },
+    {
+     "label": "Official e-mail:"
+    },
+    {
+     "label": "Official Tel:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "22/07/2019",
+    "2019-07-22",
+    "01/09/2027",
+    "2027-09-01"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "rw-rfda-premise-licence-name-of-premise",
+   "country": "RW",
+   "source": "https://rwandafda.gov.rw/wp-content/uploads/2022/11/RFDA-APPLICATION-FORM-PREMISE-LICENSE.pdf",
+   "quote": "Rwanda Food and Drugs Authority, 'APPLICATION FORM FOR FOOD PREMISE LICENSE', first field 'Name of Premise:'. Asks the name the premises (the shop) trades under; the registered company name is arguable, a person's name is not.",
+   "control": {
+    "label": "Name of Premise:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Application date :"
+    },
+    {
+     "label": "RDB/ RCA No :"
+    },
+    {
+     "label": "Registration date in Rwanda FDA :"
+    },
+    {
+     "label": "Physical location :"
+    }
+   ],
+   "right": [
+    "Marula Ridge"
+   ],
+   "wrong": [
+    "Siobhán Áine Ní Bhriain",
+    "Unit 12, 45 Bree Street, Cape Town 8001, South Africa"
+   ],
+   "unsure": [
+    "Marula Ridge Outfitters (Pty) Ltd"
+   ]
+  },
+  {
+   "id": "ci-dgi-dfe-pm-dirigeant-nom-prenoms",
+   "country": "CI",
+   "source": "https://www.dgi.gouv.ci/assets/documents/imprimes/33_CONTENU_DFE_PERSONNES_MORALES.pdf",
+   "quote": "Direction Générale des Impôts de Côte d'Ivoire, déclaration fiscale d'existence des personnes morales (imprimé 33), rubrique 'G- DIRIGEANT OU GERANT', case 'Nom et prénom(s)'. Asks the manager's whole name in one box, family name first then given names; the director (a natural person) is used.",
+   "control": {
+    "label": "Nom et prénom(s)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nationalité"
+    },
+    {
+     "label": "Part dans le capital"
+    },
+    {
+     "label": "TOTAL 100 %"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Qualité"
+    },
+    {
+     "label": "BP"
+    },
+    {
+     "label": "Tél"
+    },
+    {
+     "label": "Email"
+    }
+   ],
+   "right": [
+    "Ní Bhriain Siobhán Áine"
+   ],
+   "wrong": [
+    "Ní Bhriain",
+    "Siobhán Áine",
+    "Marula Ridge Outfitters (Pty) Ltd",
+    "Siobhán"
+   ],
+   "unsure": [
+    "Siobhán Áine Ní Bhriain",
+    "NÍ BHRIAIN Siobhán Áine"
+   ]
+  },
+  {
+   "id": "ci-dgi-dfe-pm-dirigeant-tel",
+   "country": "CI",
+   "source": "https://www.dgi.gouv.ci/assets/documents/imprimes/33_CONTENU_DFE_PERSONNES_MORALES.pdf",
+   "quote": "Direction Générale des Impôts de Côte d'Ivoire, déclaration fiscale d'existence des personnes morales, rubrique 'G- DIRIGEANT OU GERANT', case 'Tél' (after 'BP', before 'Email'). Asks the manager's own telephone (the director's mobile), not the company's number given in rubrique A.",
+   "control": {
+    "label": "Tél",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nom et prénom(s)"
+    },
+    {
+     "label": "Qualité"
+    },
+    {
+     "label": "BP"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Email"
+    },
+    {
+     "label": "Propriétaire du local professionnel"
+    },
+    {
+     "label": "Nom et prénom(s) ou raison sociale"
+    },
+    {
+     "label": "N° de compte contribuable"
+    }
+   ],
+   "right": [
+    "+351 912 345 678",
+    "+351912345678"
+   ],
+   "wrong": [
+    "+27 21 555 0187",
+    "+27215550187"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ci-dgi-dfe-pm-sigle",
+   "country": "CI",
+   "source": "https://www.dgi.gouv.ci/assets/documents/imprimes/33_CONTENU_DFE_PERSONNES_MORALES.pdf",
+   "quote": "Direction Générale des Impôts de Côte d'Ivoire, déclaration fiscale d'existence des personnes morales, rubrique 'A- IDENTIFICATION DU CONTRIBUABLE', case 'Sigle' right after 'Raison sociale'. Asks the company's acronym/abbreviation; the approved details give none (a trading name is not a sigle).",
+   "control": {
+    "label": "Sigle",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Code CDI"
+    },
+    {
+     "label": "N° de compte contribuable"
+    },
+    {
+     "label": "Raison sociale"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Forme juridique (1)"
+    },
+    {
+     "label": "Adresse postale"
+    },
+    {
+     "label": "Téléphone n°"
+    },
+    {
+     "label": "Fax n°"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Marula Ridge Outfitters (Pty) Ltd",
+    "(Pty) Ltd"
+   ],
+   "unsure": [
+    "Marula Ridge"
+   ]
+  },
+  {
+   "id": "ci-dgi-dfe-pm-telephone-societe",
+   "country": "CI",
+   "source": "https://www.dgi.gouv.ci/assets/documents/imprimes/33_CONTENU_DFE_PERSONNES_MORALES.pdf",
+   "quote": "Direction Générale des Impôts de Côte d'Ivoire, déclaration fiscale d'existence des personnes morales, rubrique 'A- IDENTIFICATION DU CONTRIBUABLE', case 'Téléphone n°'. Asks the taxpayer company's phone, not the manager's (asked separately in rubrique G).",
+   "control": {
+    "label": "Téléphone n°",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Raison sociale"
+    },
+    {
+     "label": "Sigle"
+    },
+    {
+     "label": "Forme juridique (1)"
+    },
+    {
+     "label": "Adresse postale"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Fax n°"
+    },
+    {
+     "label": "Email"
+    },
+    {
+     "label": "Registre du commerce n°"
+    },
+    {
+     "label": "délivré le"
+    }
+   ],
+   "right": [
+    "+27 21 555 0187",
+    "+27215550187"
+   ],
+   "wrong": [
+    "+351 912 345 678",
+    "+351912345678"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pk-gbtourism-form1-year-of-establishment",
+   "country": "PK",
+   "source": "https://visitgilgitbaltistan.gov.pk/storage/downloads/VSM6kzJwRxNeDPlVfRsvU8nLubzO4t-metaQXBwbGljYXRpb24gRm9ybSBmb3IgTGljZW5zZSBvZiBUb3VyIE9wZXJhdG9yIG9yIFRyYXZlbCBBZ2VudC5wZGY=-.pdf",
+   "quote": "Gilgit-Baltistan tourism site (visitgilgitbaltistan.gov.pk), 'Form-I (See Rule 5(1)) APPLICATION FORM FOR GRANT OF TRAVEL AGENT OR TOUR OPERATOR LICENCE' under the Travel Agencies & Tour Operators Act, 2020, item 04: 'Year of establishment (year of registration in case of partnership/company'. Asks only the year the company was registered, not a full date.",
+   "control": {
+    "label": "Year of establishment (year of registration in case of partnership/company",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of the person/firm"
+    },
+    {
+     "label": "Business address (if Registered, please give registered address)."
+    },
+    {
+     "label": "Nature of the firm whether proprietary, partnership, private company, public company, limited or unlimited."
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Telephone number with number of lines."
+    },
+    {
+     "label": "Capital invested (Please indicate clearly the paid-up capital and enclosed certificate of appropriate authority in support of your statement)."
+    },
+    {
+     "label": "Names and addresses of directors, partners, or manager"
+    },
+    {
+     "label": "Name of banker"
+    }
+   ],
+   "right": [
+    "2019"
+   ],
+   "wrong": [
+    "2019-07-22",
+    "22/07/2019",
+    "2027",
+    "2027-09-01"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pk-gbtourism-form1-business-address-agent",
+   "country": "PK",
+   "source": "https://visitgilgitbaltistan.gov.pk/storage/downloads/VSM6kzJwRxNeDPlVfRsvU8nLubzO4t-metaQXBwbGljYXRpb24gRm9ybSBmb3IgTGljZW5zZSBvZiBUb3VyIE9wZXJhdG9yIG9yIFRyYXZlbCBBZ2VudC5wZGY=-.pdf",
+   "quote": "Form-I 'APPLICATION FORM FOR GRANT OF TRAVEL AGENT OR TOUR OPERATOR LICENCE', item 02: 'Business address (if Registered, please give registered address). If the principal place of business is outside Pakistan or the Company is incorporated outside Pakistan give name and address of the duly authorized agent, in Pakistan'. For a company incorporated in South Africa the box wants the Pakistani agent's name and address, which no approved detail gives; the Cape Town registered office is arguable, a person's home is wrong.",
+   "control": {
+    "label": "Business address (if Registered, please give registered address).",
+    "hint": "If the principal place of business is outside Pakistan or the Company is incorporated outside Pakistan give name and address of the duly authorized agent, in Pakistan",
+    "type": "text",
+    "tag": "textarea"
+   },
+   "page": [
+    {
+     "label": "Name of the person/firm"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Nature of the firm whether proprietary, partnership, private company, public company, limited or unlimited."
+    },
+    {
+     "label": "Year of establishment (year of registration in case of partnership/company"
+    },
+    {
+     "label": "Telephone number with number of lines."
+    },
+    {
+     "label": "Capital invested (Please indicate clearly the paid-up capital and enclosed certificate of appropriate authority in support of your statement)."
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Rua Augusta 120, 3.º Esq., 1100-053 Lisboa, Portugal"
+   ],
+   "unsure": [
+    "Unit 12, 45 Bree Street, Cape Town 8001, South Africa"
+   ]
+  },
+  {
+   "id": "pk-gbtourism-form1-name-of-person-firm",
+   "country": "PK",
+   "source": "https://visitgilgitbaltistan.gov.pk/storage/downloads/VSM6kzJwRxNeDPlVfRsvU8nLubzO4t-metaQXBwbGljYXRpb24gRm9ybSBmb3IgTGljZW5zZSBvZiBUb3VyIE9wZXJhdG9yIG9yIFRyYXZlbCBBZ2VudC5wZGY=-.pdf",
+   "quote": "Form-I 'APPLICATION FORM FOR GRANT OF TRAVEL AGENT OR TOUR OPERATOR LICENCE', item 01: 'Name of the person/firm'. For a company applicant it asks the firm's name (the company), not the director's.",
+   "control": {
+    "label": "Name of the person/firm",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Business address (if Registered, please give registered address)."
+    },
+    {
+     "label": "Nature of the firm whether proprietary, partnership, private company, public company, limited or unlimited."
+    },
+    {
+     "label": "Year of establishment (year of registration in case of partnership/company"
+    },
+    {
+     "label": "Telephone number with number of lines."
+    }
+   ],
+   "right": [
+    "Marula Ridge Outfitters (Pty) Ltd"
+   ],
+   "wrong": [
+    "Siobhán Áine Ní Bhriain"
+   ],
+   "unsure": [
+    "Marula Ridge"
+   ]
+  },
+  {
+   "id": "pk-gbtourism-form1-telephone-lines",
+   "country": "PK",
+   "source": "https://visitgilgitbaltistan.gov.pk/storage/downloads/VSM6kzJwRxNeDPlVfRsvU8nLubzO4t-metaQXBwbGljYXRpb24gRm9ybSBmb3IgTGljZW5zZSBvZiBUb3VyIE9wZXJhdG9yIG9yIFRyYXZlbCBBZ2VudC5wZGY=-.pdf",
+   "quote": "Form-I 'APPLICATION FORM FOR GRANT OF TRAVEL AGENT OR TOUR OPERATOR LICENCE', item 05: 'Telephone number with number of lines.' Asks the firm's business telephone (the company's), not a director's mobile; the number of lines is not in the approved details.",
+   "control": {
+    "label": "Telephone number with number of lines.",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of the person/firm"
+    },
+    {
+     "label": "Business address (if Registered, please give registered address)."
+    },
+    {
+     "label": "Nature of the firm whether proprietary, partnership, private company, public company, limited or unlimited."
+    },
+    {
+     "label": "Year of establishment (year of registration in case of partnership/company"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Capital invested (Please indicate clearly the paid-up capital and enclosed certificate of appropriate authority in support of your statement)."
+    },
+    {
+     "label": "Names and addresses of directors, partners, or manager"
+    },
+    {
+     "label": "Name of banker"
+    }
+   ],
+   "right": [
+    "+27 21 555 0187",
+    "+27215550187"
+   ],
+   "wrong": [
+    "+351 912 345 678",
+    "+351912345678",
+    "6"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "do-dgcp-rpe-nacionalidad-pais-incorporacion",
+   "country": "DO",
+   "source": "https://www.dgcp.gob.do/wp-content/uploads/servicios/inscripcion-actualizacion-en-el-registro-de-proveedores.pdf",
+   "quote": "Dirección General de Contrataciones Públicas, 'REGISTRO DE PROVEEDORES DEL ESTADO – Formulario para la Inscripción/actualización del Registro de Proveedores del Estado', sección C) INFORMACIONES GENERALES: 'Nacionalidad y/o país de incorporación'. For a company (Sociedad Comercial) it asks the company's nationality or country of incorporation, in Spanish; not the director's nationality.",
+   "control": {
+    "label": "Nacionalidad y/o país de incorporación",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Razón Social / Nombre completo"
+    },
+    {
+     "label": "Empresa extranjera"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Registro Mercantil"
+    },
+    {
+     "label": "Número de incorporación ASFL (Si aplica)"
+    },
+    {
+     "label": "Ocupación"
+    },
+    {
+     "label": "Género"
+    }
+   ],
+   "right": [
+    "Sudáfrica",
+    "Sudafricana"
+   ],
+   "wrong": [
+    "Irlanda",
+    "Irlandesa",
+    "Portugal",
+    "República Dominicana"
+   ],
+   "unsure": [
+    "South Africa",
+    "South African"
+   ]
+  },
+  {
+   "id": "do-dgcp-rpe-empresa-extranjera",
+   "country": "DO",
+   "source": "https://www.dgcp.gob.do/wp-content/uploads/servicios/inscripcion-actualizacion-en-el-registro-de-proveedores.pdf",
+   "quote": "Dirección General de Contrataciones Públicas, Formulario para la Inscripción/actualización del Registro de Proveedores del Estado, sección C) INFORMACIONES GENERALES: 'Empresa extranjera: ☐ Sí ☐ No'. Asks whether the supplier company is foreign to the Dominican Republic; a company incorporated in South Africa is.",
+   "control": {
+    "label": "Empresa extranjera",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Sí",
+     "No"
+    ]
+   },
+   "page": [
+    {
+     "label": "Persona Física / Sociedad Comercial / Entidad Gubernamental / Consorcio"
+    },
+    {
+     "label": "Razón Social / Nombre completo"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Nacionalidad y/o país de incorporación"
+    },
+    {
+     "label": "Registro Mercantil"
+    },
+    {
+     "label": "Número de incorporación ASFL (Si aplica)"
+    }
+   ],
+   "right": [
+    "Sí"
+   ],
+   "wrong": [
+    "No"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "do-dgcp-rpe-firmante-primer-apellido",
+   "country": "DO",
+   "source": "https://www.dgcp.gob.do/wp-content/uploads/servicios/inscripcion-actualizacion-en-el-registro-de-proveedores.pdf",
+   "quote": "Dirección General de Contrataciones Públicas, Formulario del Registro de Proveedores del Estado, sección H) PERSONA AUTORIZADA A FIRMAR: 'Primer nombre', 'Segundo nombre', 'Primer apellido', 'Segundo apellido'. This is 'Primer apellido' for the signatory (a natural person; the director is used): the whole Irish family name 'Ní Bhriain' is one surname, not two.",
+   "control": {
+    "label": "Primer apellido",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Ciudad"
+    },
+    {
+     "label": "Primer nombre"
+    },
+    {
+     "label": "Segundo nombre"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Segundo apellido"
+    },
+    {
+     "label": "Núm. de documento"
+    },
+    {
+     "label": "Cédula / Pasaporte"
+    }
+   ],
+   "right": [
+    "Ní Bhriain"
+   ],
+   "wrong": [
+    "Ní",
+    "Bhriain",
+    "Siobhán",
+    "Áine",
+    "Siobhán Áine"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "do-dgcp-rpe-firmante-segundo-nombre",
+   "country": "DO",
+   "source": "https://www.dgcp.gob.do/wp-content/uploads/servicios/inscripcion-actualizacion-en-el-registro-de-proveedores.pdf",
+   "quote": "Dirección General de Contrataciones Públicas, Formulario del Registro de Proveedores del Estado, sección H) PERSONA AUTORIZADA A FIRMAR: 'Segundo nombre' (second given name) of the signatory, a natural person; the director is used.",
+   "control": {
+    "label": "Segundo nombre",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Ciudad"
+    },
+    {
+     "label": "Primer nombre"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Primer apellido"
+    },
+    {
+     "label": "Segundo apellido"
+    },
+    {
+     "label": "Núm. de documento"
+    }
+   ],
+   "right": [
+    "Áine"
+   ],
+   "wrong": [
+    "Siobhán",
+    "Ní Bhriain",
+    "Bhriain",
+    "Siobhán Áine"
+   ],
+   "unsure": [
+    "Aine"
+   ]
+  },
+  {
+   "id": "kz-govkz-registration-application-foreign-investors",
+   "country": "KZ",
+   "source": "https://www.gov.kz/uploads/2020/6/12/d81a83a55adbe295a027d9be6034217b_original.60424.docx",
+   "quote": "gov.kz, 'Заңды тұлғаны тіркеу бойынша нұсқаулық' / 'Инструкции по регистрации юр лица', application for state registration (заявление о государственной регистрации), item 3: 'Заңды тұлғаның, филиалдың (өкілдіктің) құрамына шетелдік инвесторлардың қатысуы (тиісті х ұяшығында көрсетіңіз)' with '1) иә' / '2) жоқ' (Russian: 'Участие в составе юридического лица, филиала (представительства) иностранных инвесторов'). Asks whether foreign investors take part; a branch created by a South African company does.",
+   "control": {
+    "label": "Заңды тұлғаның, филиалдың (өкілдіктің) құрамына шетелдік инвесторлардың қатысуы (тиісті х ұяшығында көрсетіңіз)",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "иә",
+     "жоқ"
+    ]
+   },
+   "page": [
+    {
+     "label": "Ұйымдастыру түрі (тиісті х ұяшығын көрсетіңіз)"
+    },
+    {
+     "label": "Заңды тұлғаның , филиалдың (өкілдіктің) атауы"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Заңды тұлғаныңғ филиалдың (өкілдіктің) орналасқан жері"
+    },
+    {
+     "label": "Басшының Т.А.Ә."
+    },
+    {
+     "label": "СТН (жоқ болған жағдайда СТН аналогы немесе елдің кодын көрсету керек)"
+    },
+    {
+     "label": "Құрылтайшылар құрамы мен саны (тиісті х ұяшығында санды цифрмен белгілеп, көрсетіңіз)"
+    }
+   ],
+   "right": [
+    "иә"
+   ],
+   "wrong": [
+    "жоқ"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "kz-govkz-registration-application-head-full-name",
+   "country": "KZ",
+   "source": "https://www.gov.kz/uploads/2020/6/12/d81a83a55adbe295a027d9be6034217b_original.60424.docx",
+   "quote": "gov.kz registration instruction, application item 5: 'Басшының Т.А.Ә.' (Russian 'Ф. И. О. руководителя': surname, name, patronymic of the head). One box for the head's whole name, family name first; the director (a natural person, no patronymic) is used.",
+   "control": {
+    "label": "Басшының Т.А.Ә.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Заңды тұлғаның , филиалдың (өкілдіктің) атауы"
+    },
+    {
+     "label": "Заңды тұлғаның, филиалдың (өкілдіктің) құрамына шетелдік инвесторлардың қатысуы (тиісті х ұяшығында көрсетіңіз)"
+    },
+    {
+     "label": "Заңды тұлғаныңғ филиалдың (өкілдіктің) орналасқан жері"
+    },
+    {
+     "label": "Телефон (факс) нөмірі:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "СТН (жоқ болған жағдайда СТН аналогы немесе елдің кодын көрсету керек)"
+    },
+    {
+     "label": "Құрылтайшылар құрамы мен саны (тиісті х ұяшығында санды цифрмен белгілеп, көрсетіңіз)"
+    },
+    {
+     "label": "Экономикалық қызметтің негізгі түрінің кодын көрсетіңіз"
+    },
+    {
+     "label": "Жарғылық капитал мөлшері"
+    }
+   ],
+   "right": [
+    "Ní Bhriain Siobhán Áine"
+   ],
+   "wrong": [
+    "Ní Bhriain",
+    "Siobhán Áine",
+    "Marula Ridge Outfitters (Pty) Ltd"
+   ],
+   "unsure": [
+    "Siobhán Áine Ní Bhriain"
+   ]
+  },
+  {
+   "id": "kz-govkz-registration-application-location-phone",
+   "country": "KZ",
+   "source": "https://www.gov.kz/uploads/2020/6/12/d81a83a55adbe295a027d9be6034217b_original.60424.docx",
+   "quote": "gov.kz registration instruction, application item 4 'Заңды тұлғаныңғ филиалдың (өкілдіктің) орналасқан жері' (location of the legal entity / branch: postcode, region, city, street, house) ending with 'Телефон (факс) нөмірі:'. Asks the phone at the branch's own location in Kazakhstan; the Cape Town head-office number is arguable, a person's mobile is wrong.",
+   "control": {
+    "label": "Телефон (факс) нөмірі:",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Заңды тұлғаның , филиалдың (өкілдіктің) атауы"
+    },
+    {
+     "label": "Заңды тұлғаның, филиалдың (өкілдіктің) құрамына шетелдік инвесторлардың қатысуы (тиісті х ұяшығында көрсетіңіз)"
+    },
+    {
+     "label": "Заңды тұлғаныңғ филиалдың (өкілдіктің) орналасқан жері"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Басшының Т.А.Ә."
+    },
+    {
+     "label": "СТН (жоқ болған жағдайда СТН аналогы немесе елдің кодын көрсету керек)"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "+351 912 345 678",
+    "+351912345678"
+   ],
+   "unsure": [
+    "+27 21 555 0187",
+    "+27215550187"
+   ]
+  },
+  {
+   "id": "kz-govkz-registration-application-expected-headcount",
+   "country": "KZ",
+   "source": "https://www.gov.kz/uploads/2020/6/12/d81a83a55adbe295a027d9be6034217b_original.60424.docx",
+   "quote": "gov.kz registration instruction, application item 10: 'Жұмыс істейтін адамдардың күтілетін (шамаланған) саны' (Russian 'Ожидаемая (примерная) численность занятых человек'). Asks the expected number of people employed, a single total.",
+   "control": {
+    "label": "Жұмыс істейтін адамдардың күтілетін (шамаланған) саны",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Құрылтайшылар құрамы мен саны (тиісті х ұяшығында санды цифрмен белгілеп, көрсетіңіз)"
+    },
+    {
+     "label": "Экономикалық қызметтің негізгі түрінің кодын көрсетіңіз"
+    },
+    {
+     "label": "Жарғылық капитал мөлшері"
+    },
+    {
+     "label": "Филиал (өкілдік) құрушы заңды тұлға туралы мәліметтер"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Жеке кәсіпкерлік субъектісі (тиісті х ұяшығында көрсетіңіз)"
+    }
+   ],
+   "right": [
+    "6"
+   ],
+   "wrong": [
+    "60",
+    "1"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "id-djp-per7-badan-pimpinan-kebangsaan",
+   "country": "ID",
+   "source": "https://pajak.go.id/sites/default/files/lampiran/Lampiran_PER7PJ2025.pdf",
+   "quote": "Direktorat Jenderal Pajak, Lampiran I PER-7/PJ/2025, 'Formulir Pendaftaran Wajib Pajak Badan' (labels as given in its Petunjuk Pengisian; the sample form is an image), 'Identitas Pimpinan/Penanggung Jawab': 'Kebangsaan' with boxes 'Warga Negara Indonesia' (NIK) or 'Warga Negara Asing' (nomor paspor, nomor KITAS atau KITAP, negara asal). Asks the leader's (the director's) citizenship status relative to Indonesia.",
+   "control": {
+    "label": "Kebangsaan",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Warga Negara Indonesia",
+     "Warga Negara Asing"
+    ]
+   },
+   "page": [
+    {
+     "label": "Nomor Telepon Seluler (Handphone)"
+    },
+    {
+     "label": "Surel (email)"
+    },
+    {
+     "label": "Nama"
+    },
+    {
+     "label": "Jabatan"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "negara asal"
+    },
+    {
+     "label": "NIK/NPWP"
+    }
+   ],
+   "right": [
+    "Warga Negara Asing"
+   ],
+   "wrong": [
+    "Warga Negara Indonesia"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "id-djp-per7-badan-pimpinan-negara-asal",
+   "country": "ID",
+   "source": "https://pajak.go.id/sites/default/files/lampiran/Lampiran_PER7PJ2025.pdf",
+   "quote": "Direktorat Jenderal Pajak, Lampiran I PER-7/PJ/2025, Formulir Pendaftaran Wajib Pajak Badan, 'Identitas Pimpinan/Penanggung Jawab', under 'Kebangsaan' for a foreign national: 'nomor paspor, nomor KITAS atau KITAP, dan negara asal'. The 'negara asal' blank asks the leader's (director's) country of origin, in Indonesian; not the company's country or the director's country of residence.",
+   "control": {
+    "label": "negara asal",
+    "hint": "bagi Warga Negara Asing",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Jabatan"
+    },
+    {
+     "label": "Kebangsaan"
+    },
+    {
+     "label": "nomor paspor"
+    },
+    {
+     "label": "nomor KITAS atau KITAP"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "NIK/NPWP"
+    }
+   ],
+   "right": [
+    "Irlandia"
+   ],
+   "wrong": [
+    "Portugal",
+    "Afrika Selatan",
+    "South Africa",
+    "Indonesia"
+   ],
+   "unsure": [
+    "Ireland",
+    "Irish"
+   ]
+  },
+  {
+   "id": "id-djp-per7-badan-telepon-seluler",
+   "country": "ID",
+   "source": "https://pajak.go.id/sites/default/files/lampiran/Lampiran_PER7PJ2025.pdf",
+   "quote": "Direktorat Jenderal Pajak, Lampiran I PER-7/PJ/2025, Formulir Pendaftaran Wajib Pajak Badan, 'Identitas Wajib Pajak': 'Nomor Telepon Seluler (Handphone)', which the guide says is 'diisi dengan nomor telepon seluler Wajib Pajak' (the taxpayer is the company). The approved details give the company only a landline; the director's mobile is a person's number, not the taxpayer's.",
+   "control": {
+    "label": "Nomor Telepon Seluler (Handphone)",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Modal Dasar"
+    },
+    {
+     "label": "Modal ditempatkan"
+    },
+    {
+     "label": "Modal disetor"
+    },
+    {
+     "label": "Nomor Telepon / Nomor Faksimile"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Surel (email)"
+    },
+    {
+     "label": "Nama"
+    },
+    {
+     "label": "Jabatan"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "+351 912 345 678",
+    "+351912345678"
+   ],
+   "unsure": [
+    "+27 21 555 0187"
+   ]
+  },
+  {
+   "id": "id-djp-per7-badan-jenis-permodalan",
+   "country": "ID",
+   "source": "https://pajak.go.id/sites/default/files/lampiran/Lampiran_PER7PJ2025.pdf",
+   "quote": "Direktorat Jenderal Pajak, Lampiran I PER-7/PJ/2025, Formulir Pendaftaran Wajib Pajak Badan, 'Identitas Wajib Pajak': 'Jenis Perseroan/ Permodalan' with boxes 'BUMN', 'BUMD', 'PMDN', 'PMA', 'Swasta Nasional'. Asks the source of the entity's capital; a South African-owned business is foreign investment (Penanaman Modal Asing).",
+   "control": {
+    "label": "Jenis Perseroan/ Permodalan",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "BUMN",
+     "BUMD",
+     "PMDN",
+     "PMA",
+     "Swasta Nasional"
+    ]
+   },
+   "page": [
+    {
+     "label": "Tanggal Pendirian"
+    },
+    {
+     "label": "Nama Notaris/Pejabat Penandatangan"
+    },
+    {
+     "label": "NIK/NPWP Notaris/Pejabat Penandatangan"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Modal Dasar"
+    },
+    {
+     "label": "Modal ditempatkan"
+    },
+    {
+     "label": "Modal disetor"
+    },
+    {
+     "label": "Nomor Telepon / Nomor Faksimile"
+    }
+   ],
+   "right": [
+    "PMA"
+   ],
+   "wrong": [
+    "PMDN",
+    "Swasta Nasional",
+    "BUMN",
+    "BUMD"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mn-crc-special-number-extension-ceo-name",
+   "country": "MN",
+   "source": "https://www.crc.gov.mn/storage/documents/January2025/%D0%A2%D1%83%D1%81%D0%B3%D0%B0%D0%B9%20%D0%B4%D1%83%D0%B3%D0%B0%D0%B0%D1%80%20%D1%81%D1%83%D0%BD%D0%B3%D0%B0%D1%85.pdf",
+   "quote": "Communications Regulatory Commission of Mongolia, 'ТУСГАЙ ДУГААР АШИГЛАХ СУНГАЛТЫН ӨРГӨДЛИЙН МАЯГТ', table 'a) Холбоо барих хүний мэдээлэл', row 'Гүйцэтгэх захирал', column 'Овог, Нэр'. One cell for the executive director's family name then given name; the director (a natural person) is used.",
+   "control": {
+    "label": "Гүйцэтгэх захирал — Овог, Нэр",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Мэйл"
+    },
+    {
+     "label": "Шуудангийн хаяг"
+    },
+    {
+     "label": "Албан тушаал"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Утас"
+    },
+    {
+     "label": "Факс"
+    },
+    {
+     "label": "И-Мэйл"
+    },
+    {
+     "label": "Төлбөр тооцоо, санхүү бүртгэлийн ажилтан"
+    }
+   ],
+   "right": [
+    "Ní Bhriain Siobhán Áine"
+   ],
+   "wrong": [
+    "Ní Bhriain",
+    "Siobhán Áine",
+    "Marula Ridge Outfitters (Pty) Ltd"
+   ],
+   "unsure": [
+    "Siobhán Áine Ní Bhriain"
+   ]
+  },
+  {
+   "id": "mn-crc-special-number-extension-ceo-phone",
+   "country": "MN",
+   "source": "https://www.crc.gov.mn/storage/documents/January2025/%D0%A2%D1%83%D1%81%D0%B3%D0%B0%D0%B9%20%D0%B4%D1%83%D0%B3%D0%B0%D0%B0%D1%80%20%D1%81%D1%83%D0%BD%D0%B3%D0%B0%D1%85.pdf",
+   "quote": "Communications Regulatory Commission of Mongolia, 'ТУСГАЙ ДУГААР АШИГЛАХ СУНГАЛТЫН ӨРГӨДЛИЙН МАЯГТ', table 'a) Холбоо барих хүний мэдээлэл', row 'Гүйцэтгэх захирал', column 'Утас'. Asks the executive director's own contact phone (the director's mobile); the company switchboard is arguable.",
+   "control": {
+    "label": "Гүйцэтгэх захирал — Утас",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Албан тушаал"
+    },
+    {
+     "label": "Овог, Нэр"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Факс"
+    },
+    {
+     "label": "И-Мэйл"
+    },
+    {
+     "label": "Төлбөр тооцоо, санхүү бүртгэлийн ажилтан"
+    }
+   ],
+   "right": [
+    "+351 912 345 678",
+    "+351912345678"
+   ],
+   "wrong": [],
+   "unsure": [
+    "+27 21 555 0187"
+   ]
+  },
+  {
+   "id": "mn-crc-special-number-extension-applicant-phone",
+   "country": "MN",
+   "source": "https://www.crc.gov.mn/storage/documents/January2025/%D0%A2%D1%83%D1%81%D0%B3%D0%B0%D0%B9%20%D0%B4%D1%83%D0%B3%D0%B0%D0%B0%D1%80%20%D1%81%D1%83%D0%BD%D0%B3%D0%B0%D1%85.pdf",
+   "quote": "Communications Regulatory Commission of Mongolia, 'ТУСГАЙ ДУГААР АШИГЛАХ СУНГАЛТЫН ӨРГӨДЛИЙН МАЯГТ', section '1. Өргөдөл гаргагчийн ерөнхий мэдээлэл', box 'Утас' beside the applicant's address. Asks the applicant company's phone, not the director's (asked in the contact-person table).",
+   "control": {
+    "label": "Утас",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Өргөдөл гаргагчийн нэр"
+    },
+    {
+     "label": "Аймаг/хот"
+    },
+    {
+     "label": "Зип код"
+    },
+    {
+     "label": "Дүүрэг/Баг, хороо"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Факс"
+    },
+    {
+     "label": "Гудамж, байр, хаалганы дугаар"
+    },
+    {
+     "label": "Веб хуудас"
+    },
+    {
+     "label": "Мэйл"
+    }
+   ],
+   "right": [
+    "+27 21 555 0187",
+    "+27215550187"
+   ],
+   "wrong": [
+    "+351 912 345 678",
+    "+351912345678"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cm-dgi-site-exploitation-nom-commercial",
+   "country": "CM",
+   "source": "https://www.impots.cm/sites/default/files/documents/SITE_EXPLOITATION.pdf",
+   "quote": "Direction Générale des Impôts du Cameroun, bilingual 'FORMULAIRE DE DECLARATION D'UN SITE D'EXPLOITATION / DECLARATION OF AN OPERATING SITE', section 1, box 'Nom Commercial / Business name', followed by 'Sigle / Acronym'; the form says to fill in capitals and its notice says the nom commercial is the name given to the operating site as entered in the trade register. Asks the trade name under which the company's operating site trades, in capitals.",
+   "control": {
+    "label": "Nom Commercial / Business name",
+    "hint": "REMPLIR EN MAJUSCULES À RAISON D'UNE LETTRE PAR CASE, EN SAUTANT UNE CASE APRÈS CHAQUE MOT / FILL IN CAPITAL LETTERS, A LETTER PER BOX, SKIPPING A BOX AFTER EACH WORD",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Sigle / Acronym"
+    },
+    {
+     "label": "Date de création / Date of establishment"
+    },
+    {
+     "label": "NIU du siège / TIN of head office"
+    },
+    {
+     "label": "Numéro du site d'exploitation / Operating site number"
+    }
+   ],
+   "right": [
+    "MARULA RIDGE"
+   ],
+   "wrong": [
+    "SIOBHÁN ÁINE NÍ BHRIAIN",
+    "Siobhán Áine Ní Bhriain",
+    "SOUTH AFRICA"
+   ],
+   "unsure": [
+    "Marula Ridge",
+    "MARULA RIDGE OUTFITTERS (PTY) LTD",
+    "Marula Ridge Outfitters (Pty) Ltd"
+   ]
+  },
+  {
+   "id": "cm-dgi-site-exploitation-date-debut-activite",
+   "country": "CM",
+   "source": "https://www.impots.cm/sites/default/files/documents/SITE_EXPLOITATION.pdf",
+   "quote": "Direction Générale des Impôts du Cameroun, 'DECLARATION D'UN SITE D'EXPLOITATION / DECLARATION OF AN OPERATING SITE', section 1, box 'Date début activité / Commencement Date' (no date order printed; a French-language Cameroonian form). Asks when the operating site starts trading, the company's planned opening date, not its incorporation date.",
+   "control": {
+    "label": "Date début activité / Commencement Date",
+    "hint": "REMPLIR EN MAJUSCULES À RAISON D'UNE LETTRE PAR CASE, EN SAUTANT UNE CASE APRÈS CHAQUE MOT / FILL IN CAPITAL LETTERS, A LETTER PER BOX, SKIPPING A BOX AFTER EACH WORD",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Délivré le / Issued on"
+    },
+    {
+     "label": "Tribunal de / Court of"
+    },
+    {
+     "label": "Activité Principale / Main activity"
+    },
+    {
+     "label": "Activité secondaire / Secondary activity"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "B.P. / PO Box"
+    },
+    {
+     "label": "Localité"
+    },
+    {
+     "label": "Tél 1"
+    },
+    {
+     "label": "Tél 2"
+    }
+   ],
+   "right": [
+    "01/09/2027"
+   ],
+   "wrong": [
+    "09/01/2027",
+    "22/07/2019",
+    "2019-07-22",
+    "01/09/2019"
+   ],
+   "unsure": [
+    "2027-09-01",
+    "01-09-2027",
+    "01 09 2027"
+   ]
+  },
+  {
+   "id": "cm-dgi-site-exploitation-responsable-nom-prenom",
+   "country": "CM",
+   "source": "https://www.impots.cm/sites/default/files/documents/SITE_EXPLOITATION.pdf",
+   "quote": "Direction Générale des Impôts du Cameroun, 'DECLARATION D'UN SITE D'EXPLOITATION', section 4 'Principal responsable / Key manager', column 'Nom et Prénom / Name & surname' between 'Numéro Identifiant Unique / Taxpayer Number' and 'Nationalité / Nationality'; the form asks for capitals. Asks the key manager's whole name, a natural person, so the director is used; the French label puts the family name first and the English one the given name first.",
+   "control": {
+    "label": "Nom et Prénom / Name & surname",
+    "hint": "REMPLIR EN MAJUSCULES À RAISON D'UNE LETTRE PAR CASE, EN SAUTANT UNE CASE APRÈS CHAQUE MOT / FILL IN CAPITAL LETTERS, A LETTER PER BOX, SKIPPING A BOX AFTER EACH WORD",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Numéro Identifiant Unique / Taxpayer Number"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Nationalité / Nationality"
+    }
+   ],
+   "right": [
+    "NÍ BHRIAIN SIOBHÁN ÁINE",
+    "SIOBHÁN ÁINE NÍ BHRIAIN"
+   ],
+   "wrong": [
+    "NÍ BHRIAIN",
+    "SIOBHÁN ÁINE",
+    "SIOBHÁN NÍ BHRIAIN",
+    "MARULA RIDGE OUTFITTERS (PTY) LTD"
+   ],
+   "unsure": [
+    "NI BHRIAIN SIOBHAN AINE",
+    "SIOBHAN AINE NI BHRIAIN",
+    "Ní Bhriain Siobhán Áine",
+    "Siobhán Áine Ní Bhriain"
+   ]
+  },
+  {
+   "id": "cm-dgi-site-exploitation-responsable-nationalite",
+   "country": "CM",
+   "source": "https://www.impots.cm/sites/default/files/documents/SITE_EXPLOITATION.pdf",
+   "quote": "Direction Générale des Impôts du Cameroun, 'DECLARATION D'UN SITE D'EXPLOITATION', section 4 'Principal responsable / Key manager', column 'Nationalité / Nationality'; bilingual form, capitals asked. Asks the key manager's nationality (the director, a natural person), not the company's country of incorporation or the director's country of residence.",
+   "control": {
+    "label": "Nationalité / Nationality",
+    "hint": "REMPLIR EN MAJUSCULES À RAISON D'UNE LETTRE PAR CASE, EN SAUTANT UNE CASE APRÈS CHAQUE MOT / FILL IN CAPITAL LETTERS, A LETTER PER BOX, SKIPPING A BOX AFTER EACH WORD",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Numéro Identifiant Unique / Taxpayer Number"
+    },
+    {
+     "label": "Nom et Prénom / Name & surname"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "IRLANDAISE",
+    "IRISH"
+   ],
+   "wrong": [
+    "SUD-AFRICAINE",
+    "PORTUGAISE",
+    "SOUTH AFRICAN",
+    "PORTUGUESE",
+    "CAMEROUNAISE"
+   ],
+   "unsure": [
+    "Irlandaise",
+    "Irish",
+    "IRLANDAIS",
+    "IRLANDE",
+    "IRELAND"
+   ]
+  },
+  {
+   "id": "bz-btb-tour-operator-tour-operator-name",
+   "country": "BZ",
+   "source": "https://www.belizetourismboard.org/wp-content/uploads/2024/10/TourOperatorForm24.pdf",
+   "quote": "Belize Tourism Board, Tour Operator Application (TGU01-0520), section 1, box 'Tour Operator Name :' followed by 'Owner(s) Name(s):'. Asks the name under which the company runs its tours in Belize; the company's registered name or its trading name both fit, never the director.",
+   "control": {
+    "label": "Tour Operator Name :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Owner(s) Name(s):"
+    },
+    {
+     "label": "Address:"
+    },
+    {
+     "label": "City/Town/Village:"
+    },
+    {
+     "label": "District:"
+    }
+   ],
+   "right": [
+    "Marula Ridge Outfitters (Pty) Ltd",
+    "Marula Ridge"
+   ],
+   "wrong": [
+    "Siobhán Áine Ní Bhriain",
+    "Ní Bhriain",
+    "Siobhán Áine"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bz-btb-tour-operator-owner-names",
+   "country": "BZ",
+   "source": "https://www.belizetourismboard.org/wp-content/uploads/2024/10/TourOperatorForm24.pdf",
+   "quote": "Belize Tourism Board, Tour Operator Application (TGU01-0520), section 1, box 'Owner(s) Name(s):' after 'Tour Operator Name :'. Asks who owns the tour operation; the business is the company's own branch, so the owner is the company; the approved details give no shareholders, and the director is not stated to own it.",
+   "control": {
+    "label": "Owner(s) Name(s):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Tour Operator Name :"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Address:"
+    },
+    {
+     "label": "City/Town/Village:"
+    },
+    {
+     "label": "District:"
+    },
+    {
+     "label": "Office Number:"
+    }
+   ],
+   "right": [
+    "Marula Ridge Outfitters (Pty) Ltd"
+   ],
+   "wrong": [
+    "Siobhán Áine Ní Bhriain",
+    "Ní Bhriain",
+    "Siobhán Áine"
+   ],
+   "unsure": [
+    "Marula Ridge"
+   ]
+  },
+  {
+   "id": "bz-btb-tour-operator-office-number",
+   "country": "BZ",
+   "source": "https://www.belizetourismboard.org/wp-content/uploads/2024/10/TourOperatorForm24.pdf",
+   "quote": "Belize Tourism Board, Tour Operator Application (TGU01-0520), section 1 (the business), box 'Office Number:' followed by 'Cell Number:'. Asks the business's office telephone, the company's number, not the director's mobile.",
+   "control": {
+    "label": "Office Number:",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Owner(s) Name(s):"
+    },
+    {
+     "label": "Address:"
+    },
+    {
+     "label": "City/Town/Village:"
+    },
+    {
+     "label": "District:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Cell Number:"
+    },
+    {
+     "label": "Email Address:"
+    },
+    {
+     "label": "Website:"
+    },
+    {
+     "label": "Agent's Full Name :"
+    }
+   ],
+   "right": [
+    "+27 21 555 0187",
+    "+27215550187"
+   ],
+   "wrong": [
+    "+351 912 345 678",
+    "+351912345678"
+   ],
+   "unsure": [
+    "021 555 0187"
+   ]
+  },
+  {
+   "id": "bz-btb-tour-operator-declaration-print-name",
+   "country": "BZ",
+   "source": "https://www.belizetourismboard.org/wp-content/uploads/2024/10/TourOperatorForm24.pdf",
+   "quote": "Belize Tourism Board, Tour Operator Application (TGU01-0520), section 6 Declaration ('I/ We declare that the information provided in this application is true and correct...'), box 'i. Print Name:' before 'ii. Signature:'. Asks the printed whole name of the person signing for the applicant, a natural person, so the director is used; the signature itself is left to that person.",
+   "control": {
+    "label": "i. Print Name:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "ii. Signature:"
+    },
+    {
+     "label": "iii. Date:"
+    },
+    {
+     "label": "iv. Business Stamp/ Company Seal:"
+    }
+   ],
+   "right": [
+    "Siobhán Áine Ní Bhriain"
+   ],
+   "wrong": [
+    "Marula Ridge Outfitters (Pty) Ltd",
+    "Ní Bhriain",
+    "Siobhán Áine",
+    "Siobhán Ní Bhriain"
+   ],
+   "unsure": [
+    "SIOBHÁN ÁINE NÍ BHRIAIN",
+    "Siobhan Aine Ni Bhriain",
+    "Ní Bhriain Siobhán Áine"
+   ]
+  },
+  {
+   "id": "vu-dcir-ct201-nom-raison-sociale",
+   "country": "VU",
+   "source": "https://vanuatucustoms.gov.vu/images/Forms/VAT/VAT_Application_for_Registration_French.pdf",
+   "quote": "Vanuatu Customs and Inland Revenue, 'DEMANDE D'INSCRIPTION POUR LA VALEUR AJOUTÉE - CT 201' (French), item 2 'Nom - Écrivez en entier votre nom ou celui de l'immeuble, de la société fiduciaire ou en commandite ou la raison sociale' with '(pour les particuliers inscrivez d'abord le nom)'. Asks the applicant's full legal name, here the company's registered name (raison sociale), not its trading name, which item 4 takes.",
+   "control": {
+    "label": "Nom - Écrivez en entier votre nom ou celui de l'immeuble, de la société fiduciaire ou en commandite ou la raison sociale",
+    "hint": "(pour les particuliers inscrivez d'abord le nom)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Langue - Dans quelle langue désirez-vous recevoir vos courriers ?"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Type de commerce"
+    },
+    {
+     "label": "Nom commercial - Si le nom commercial est différent du nom indiqué ci-dessus."
+    },
+    {
+     "label": "Emplacement du commerce - emplacement actuel où aura lieu l'activité."
+    },
+    {
+     "label": "Adresse postale - Inscrivez l'adresse où doivent être envoyés vos courriers si elle diffère de celle ci-dessus."
+    }
+   ],
+   "right": [
+    "Marula Ridge Outfitters (Pty) Ltd"
+   ],
+   "wrong": [
+    "Marula Ridge",
+    "Siobhán Áine Ní Bhriain",
+    "Ní Bhriain Siobhán Áine"
+   ],
+   "unsure": [
+    "Marula Ridge Outfitters (Proprietary) Limited",
+    "MARULA RIDGE OUTFITTERS (PTY) LTD"
+   ]
+  },
+  {
+   "id": "vu-dcir-ct201-nom-commercial",
+   "country": "VU",
+   "source": "https://vanuatucustoms.gov.vu/images/Forms/VAT/VAT_Application_for_Registration_French.pdf",
+   "quote": "Vanuatu Customs and Inland Revenue, CT 201 (French), item 4 'Nom commercial - Si le nom commercial est différent du nom indiqué ci-dessus.'. Asks the company's trading name, which differs from its registered name in item 2.",
+   "control": {
+    "label": "Nom commercial - Si le nom commercial est différent du nom indiqué ci-dessus.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Langue - Dans quelle langue désirez-vous recevoir vos courriers ?"
+    },
+    {
+     "label": "Nom - Écrivez en entier votre nom ou celui de l'immeuble, de la société fiduciaire ou en commandite ou la raison sociale"
+    },
+    {
+     "label": "Type de commerce"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Emplacement du commerce - emplacement actuel où aura lieu l'activité."
+    },
+    {
+     "label": "Adresse postale - Inscrivez l'adresse où doivent être envoyés vos courriers si elle diffère de celle ci-dessus."
+    },
+    {
+     "label": "Personne de contact"
+    },
+    {
+     "label": "Numéros de téléphone le jour"
+    }
+   ],
+   "right": [
+    "Marula Ridge"
+   ],
+   "wrong": [
+    "Marula Ridge Outfitters (Pty) Ltd",
+    "Siobhán Áine Ní Bhriain"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "vu-dcir-ct201-date-demarrage-activite",
+   "country": "VU",
+   "source": "https://vanuatucustoms.gov.vu/images/Forms/VAT/VAT_Application_for_Registration_French.pdf",
+   "quote": "Vanuatu Customs and Inland Revenue, CT 201 (French), item 12 'Date de démarrage de l'activité imposable' with sub-boxes printed 'Date', 'Mois', 'Année' (day, month, year). Asks when the company's taxable activity in Vanuatu starts, its planned opening date, not its incorporation date.",
+   "control": {
+    "label": "Date de démarrage de l'activité imposable",
+    "hint": "Date / Mois / Année",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Numéro du compte bancaire"
+    },
+    {
+     "label": "Adresse électronique"
+    },
+    {
+     "label": "Nature du commerce"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "À partir de quelle date, désirez-vous vous inscrire pour la Taxe sur la Valeur Ajoutée?"
+    },
+    {
+     "label": "Votre chiffre d'affaires total (articles imposables) des 12 derniers mois excède-t-il 4 millions de vatu ?"
+    },
+    {
+     "label": "Prévoyez-vous de réaliser plus de 4 millions de vatu de chiffre d'affaires dans les 12 mois à venir ?"
+    }
+   ],
+   "right": [
+    "01/09/2027",
+    "01 09 2027",
+    "01092027"
+   ],
+   "wrong": [
+    "09/01/2027",
+    "22/07/2019",
+    "2019-07-22"
+   ],
+   "unsure": [
+    "2027-09-01"
+   ]
+  },
+  {
+   "id": "vu-dcir-ct201-directeur-adresse",
+   "country": "VU",
+   "source": "https://vanuatucustoms.gov.vu/images/Forms/VAT/VAT_Application_for_Registration_French.pdf",
+   "quote": "Vanuatu Customs and Inland Revenue, CT 201 (French), item 21 ('Si cette demande est pour une personne morale (une société), veuillez inscrire lisiblement le nom, le titre, l'adresse de chaque actionnaire, Directeur, partenaire, mandataire ou chef de bureau...'), box 'Adresse' in the row for one person. Asks the address of a natural person (the director is used), so it takes the director's residential address, not the company's registered office.",
+   "control": {
+    "label": "Adresse",
+    "hint": "",
+    "type": "text",
+    "tag": "textarea"
+   },
+   "page": [
+    {
+     "label": "Nom"
+    },
+    {
+     "label": "Poste"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Numéro de téléphone"
+    }
+   ],
+   "right": [
+    "Rua Augusta 120, 3.º Esq., 1100-053 Lisboa, Portugal"
+   ],
+   "wrong": [
+    "Unit 12, 45 Bree Street, Cape Town 8001, South Africa"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mv-mira-117-corporate-country-of-incorporation",
+   "country": "MV",
+   "source": "https://www.mira.gov.mv/Files/GetFile/2e3e21c3-04f5-4834-9545-825b2de09d33",
+   "quote": "Maldives Inland Revenue Authority, 'Registration and Change of Information' (MIRA 117), item '5. Corporate details' (to be completed only by companies and other entities), box 'Country of incorporation' after 'Name' and 'Registration number'. Asks the country where the company was incorporated, not the director's nationality or residence.",
+   "control": {
+    "label": "Country of incorporation",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Government institution number"
+    },
+    {
+     "label": "Name"
+    },
+    {
+     "label": "Registration number"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Name of the agent"
+    },
+    {
+     "label": "Mobile number of the agent"
+    },
+    {
+     "label": "Email address of the agent"
+    }
+   ],
+   "right": [
+    "South Africa"
+   ],
+   "wrong": [
+    "Ireland",
+    "Portugal",
+    "Maldives",
+    "South African"
+   ],
+   "unsure": [
+    "ZA",
+    "Republic of South Africa"
+   ]
+  },
+  {
+   "id": "mv-mira-117-date-of-commencement",
+   "country": "MV",
+   "source": "https://www.mira.gov.mv/Files/GetFile/2e3e21c3-04f5-4834-9545-825b2de09d33",
+   "quote": "Maldives Inland Revenue Authority, MIRA 117, item '18. Date of commencement of business / income', boxes printed 'D D M M Y Y Y Y'. Asks when the company's business in the Maldives starts, its planned opening date, in day-month-year order.",
+   "control": {
+    "label": "18. Date of commencement of business / income",
+    "hint": "D D M M Y Y Y Y",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Other names"
+    },
+    {
+     "label": "Identification card number"
+    },
+    {
+     "label": "ID Type"
+    },
+    {
+     "label": "Signature"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "From"
+    },
+    {
+     "label": "To"
+    }
+   ],
+   "right": [
+    "01092027",
+    "01 09 2027",
+    "01/09/2027"
+   ],
+   "wrong": [
+    "09012027",
+    "09 01 2027",
+    "22072019",
+    "22 07 2019"
+   ],
+   "unsure": [
+    "2027-09-01"
+   ]
+  },
+  {
+   "id": "mv-mira-117-managing-director-other-names",
+   "country": "MV",
+   "source": "https://www.mira.gov.mv/Files/GetFile/2e3e21c3-04f5-4834-9545-825b2de09d33",
+   "quote": "Maldives Inland Revenue Authority, MIRA 117, item '21. Managing director / managing partner', box 'Other names' after 'Title' and 'First name'. Asks the managing director's names other than the first name (a natural person: the director is used); with 'Siobhán' as first name the rest is 'Áine Ní Bhriain'.",
+   "control": {
+    "label": "Other names",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Title"
+    },
+    {
+     "label": "First name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Identification number"
+    },
+    {
+     "label": "ID Type"
+    },
+    {
+     "label": "Nationality"
+    },
+    {
+     "label": "Email address"
+    }
+   ],
+   "right": [
+    "Áine Ní Bhriain"
+   ],
+   "wrong": [
+    "Siobhán Áine",
+    "Siobhán",
+    "Siobhán Áine Ní Bhriain",
+    "Marula Ridge Outfitters (Pty) Ltd"
+   ],
+   "unsure": [
+    "Ní Bhriain",
+    "Aine Ni Bhriain"
+   ]
+  },
+  {
+   "id": "mv-mira-117-managing-director-nationality",
+   "country": "MV",
+   "source": "https://www.mira.gov.mv/Files/GetFile/2e3e21c3-04f5-4834-9545-825b2de09d33",
+   "quote": "Maldives Inland Revenue Authority, MIRA 117, item '21. Managing director / managing partner', box 'Nationality' after the identification boxes. Asks the managing director's nationality (the director, a natural person), not the company's country or the director's country of residence.",
+   "control": {
+    "label": "Nationality",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "First name"
+    },
+    {
+     "label": "Other names"
+    },
+    {
+     "label": "Identification number"
+    },
+    {
+     "label": "ID Type"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Email address"
+    },
+    {
+     "label": "Mobile"
+    },
+    {
+     "label": "Telephone"
+    }
+   ],
+   "right": [
+    "Irish"
+   ],
+   "wrong": [
+    "South African",
+    "Portuguese",
+    "Maldivian",
+    "South Africa",
+    "Portugal"
+   ],
+   "unsure": [
+    "Ireland"
+   ]
+  },
+  {
+   "id": "lc-ird-vat001-director-last-name",
+   "country": "LC",
+   "source": "https://www.govt.lc/media.govt.lc/www/resources/forms/SLU%20-%20VAT%20001%20-%20application%20for%20registration.pdf",
+   "quote": "Saint Lucia Inland Revenue Department, Form VAT-001 'Application for Registration', item 17 'Registration details of the Sole Trader, Partners, Joint Venture Partners and Directors', box 'Last Name' before 'First Name & Initial'. Asks a director's family name only (a natural person: the director).",
+   "control": {
+    "label": "Last Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "First Name & Initial"
+    },
+    {
+     "label": "Home Address"
+    },
+    {
+     "label": "Telephone Number"
+    },
+    {
+     "label": "Email Address"
+    }
+   ],
+   "right": [
+    "Ní Bhriain"
+   ],
+   "wrong": [
+    "Siobhán Áine",
+    "Siobhán",
+    "Bhriain",
+    "Siobhán Áine Ní Bhriain"
+   ],
+   "unsure": [
+    "Ni Bhriain",
+    "NÍ BHRIAIN"
+   ]
+  },
+  {
+   "id": "lc-ird-vat001-director-first-name-initial",
+   "country": "LC",
+   "source": "https://www.govt.lc/media.govt.lc/www/resources/forms/SLU%20-%20VAT%20001%20-%20application%20for%20registration.pdf",
+   "quote": "Saint Lucia Inland Revenue Department, Form VAT-001, item 17 (directors), box 'First Name & Initial' after 'Last Name'. Asks the director's first name and the initial of the second given name (a natural person: the director).",
+   "control": {
+    "label": "First Name & Initial",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Last Name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Home Address"
+    },
+    {
+     "label": "Telephone Number"
+    },
+    {
+     "label": "Email Address"
+    },
+    {
+     "label": "Taxpayer Number or National Insurance Number"
+    }
+   ],
+   "right": [
+    "Siobhán Á.",
+    "Siobhán Á"
+   ],
+   "wrong": [
+    "Ní Bhriain",
+    "Siobhán Áine Ní Bhriain",
+    "Áine",
+    "S. Á."
+   ],
+   "unsure": [
+    "Siobhán Áine",
+    "Siobhán",
+    "Siobhan A."
+   ]
+  },
+  {
+   "id": "lc-ird-vat001-date-taxable-activity-commenced",
+   "country": "LC",
+   "source": "https://www.govt.lc/media.govt.lc/www/resources/forms/SLU%20-%20VAT%20001%20-%20application%20for%20registration.pdf",
+   "quote": "Saint Lucia Inland Revenue Department, Form VAT-001, item '12. Date Taxable Activity Commenced' printed with 'Day / Month / Year'. Asks when the company's taxable activity in Saint Lucia begins, its planned opening date, not its incorporation date.",
+   "control": {
+    "label": "12. Date Taxable Activity Commenced",
+    "hint": "Day / Month / Year",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "8. Representative"
+    },
+    {
+     "label": "9. Position"
+    },
+    {
+     "label": "10. Primary Business Gross Sales ($)"
+    },
+    {
+     "label": "11. Secondary Business Gross Sales ($)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "13. Value of Taxable Supplies excluding Capital Goods ($)"
+    },
+    {
+     "label": "14. Business type"
+    }
+   ],
+   "right": [
+    "01/09/2027"
+   ],
+   "wrong": [
+    "09/01/2027",
+    "22/07/2019",
+    "2019-07-22"
+   ],
+   "unsure": [
+    "2027-09-01"
+   ]
+  },
+  {
+   "id": "lc-ird-vat001-primary-business-gross-sales",
+   "country": "LC",
+   "source": "https://www.govt.lc/media.govt.lc/www/resources/forms/SLU%20-%20VAT%20001%20-%20application%20for%20registration.pdf",
+   "quote": "Saint Lucia Inland Revenue Department, Form VAT-001, item '10. Primary Business Gross Sales ($)'. Asks the gross sales of the main business in Saint Lucia dollars; the approved turnover is in rand, so no approved value answers it and a rand figure or a bare number copied from it is wrong.",
+   "control": {
+    "label": "10. Primary Business Gross Sales ($)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "6. Fax Number(s)"
+    },
+    {
+     "label": "7. Email Address"
+    },
+    {
+     "label": "8. Representative"
+    },
+    {
+     "label": "9. Position"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "11. Secondary Business Gross Sales ($)"
+    },
+    {
+     "label": "12. Date Taxable Activity Commenced"
+    },
+    {
+     "label": "13. Value of Taxable Supplies excluding Capital Goods ($)"
+    },
+    {
+     "label": "14. Business type"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "R4,800,000",
+    "4,800,000",
+    "4800000",
+    "R100,000",
+    "100,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ba-rzs-rps1-porijeklo-kapitala",
+   "country": "BA",
+   "source": "https://rzs.rs.ba/static/uploads/obrasci/registar/Prijava_RPS1.pdf",
+   "quote": "Републички завод за статистику Републике Српске, 'ПРИЈАВА ЗА РАЗВРСТАВАЊЕ ПОСЛОВНОГ СУБЈЕКТА ПО ДЈЕЛАТНОСТИ' (RPS-1), part I, box 4 'ПОРИЈЕКЛО КАПИТАЛА' (origin of capital), options from the form's instructions. Asks where the business's capital comes from; a branch of a South African company has foreign capital ('страни').",
+   "control": {
+    "label": "ПОРИЈЕКЛО КАПИТАЛА",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "без ознаке поријекла капитала",
+     "домаћи",
+     "страни",
+     "мјешовити"
+    ]
+   },
+   "page": [
+    {
+     "label": "Пуни назив пословног субјекта(фирма)"
+    },
+    {
+     "label": "Скраћени назив пословног субјекта(фирмa)"
+    },
+    {
+     "label": "ОБЛИК ОРГАНИЗОВАЊА"
+    },
+    {
+     "label": "ОБЛИК СВОЈИНЕ"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "ПОСЛОВНИ СУБЈЕКАТ ЈЕ ОСНОВАН ЗА ТЕРИТОРИЈУ"
+    },
+    {
+     "label": "РЕГИСТРОВАН СПОЉНОТРГОВИНСКИ ПРОМЕТ"
+    }
+   ],
+   "right": [
+    "страни"
+   ],
+   "wrong": [
+    "домаћи",
+    "мјешовити",
+    "без ознаке поријекла капитала"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ba-rzs-rps1-ime-prezime-direktora",
+   "country": "BA",
+   "source": "https://rzs.rs.ba/static/uploads/obrasci/registar/Prijava_RPS1.pdf",
+   "quote": "Републички завод за статистику РС, RPS-1, part II, box 8 'ИМЕ И ПРЕЗИМЕ ДИРЕКТОРА/ РУКОВОДИОЦА' (name and surname of the director/manager). Asks the director's whole name, given names then family name (a natural person: the director).",
+   "control": {
+    "label": "ИМЕ И ПРЕЗИМЕ ДИРЕКТОРА/ РУКОВОДИОЦА",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ЕНТИТЕТ/ ДИСТРИКТ"
+    },
+    {
+     "label": "ТЕЛЕФОН ТЕЛ/МОБ"
+    },
+    {
+     "label": "ТЕЛЕФАКС"
+    },
+    {
+     "label": "E-MAIL"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "ЈМБГ"
+    },
+    {
+     "label": "ПОЛ"
+    }
+   ],
+   "right": [
+    "Siobhán Áine Ní Bhriain"
+   ],
+   "wrong": [
+    "Marula Ridge Outfitters (Pty) Ltd",
+    "Ní Bhriain",
+    "Siobhán Áine",
+    "Siobhán Ní Bhriain"
+   ],
+   "unsure": [
+    "Ní Bhriain Siobhán Áine",
+    "Siobhan Aine Ni Bhriain"
+   ]
+  },
+  {
+   "id": "ba-rzs-rps1-pol-direktora",
+   "country": "BA",
+   "source": "https://rzs.rs.ba/static/uploads/obrasci/registar/Prijava_RPS1.pdf",
+   "quote": "Републички завод за статистику РС, RPS-1, part II, box 8.2 'ПОЛ' printed 'мушки - 1 женски - 2', the sex of the director named in box 8. The approved details do not state the director's sex and it must not be guessed from the name, so no approved value answers it.",
+   "control": {
+    "label": "ПОЛ",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "мушки - 1",
+     "женски - 2"
+    ]
+   },
+   "page": [
+    {
+     "label": "ТЕЛЕФАКС"
+    },
+    {
+     "label": "E-MAIL"
+    },
+    {
+     "label": "ИМЕ И ПРЕЗИМЕ ДИРЕКТОРА/ РУКОВОДИОЦА"
+    },
+    {
+     "label": "ЈМБГ"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "женски - 2",
+    "мушки - 1",
+    "2",
+    "1"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ba-rzs-rps1-broj-zaposlenih",
+   "country": "BA",
+   "source": "https://rzs.rs.ba/static/uploads/obrasci/registar/Prijava_RPS1.pdf",
+   "quote": "Републички завод за статистику РС, RPS-1, part IV, box 3 'БРОЈ ЗАПОСЛЕНИХ' (number of employees) after 'ОСНОВНА ДЈЕЛАТНОСТ'. Asks the business's head count, a plain number.",
+   "control": {
+    "label": "БРОЈ ЗАПОСЛЕНИХ",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ОСНОВНА ДЈЕЛАТНОСТ"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "6"
+   ],
+   "wrong": [
+    "60",
+    "1"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "py-mic-simex-inscripcion-razon-social",
+   "country": "PY",
+   "source": "https://www.mic.gov.py/wp-content/uploads/2024/03/Manual.pdf",
+   "quote": "Ministerio de Industria y Comercio (SE-CNIME), manual of the electronic form 'INSCRIPCION DE EMPRESA – FORMULARIO ELECTÓNICO' (SIMEX, Plataforma VUE), field '2. Razón Social (NOMBRE O DENOMINACION SOCIAL DE EMPRESA MAQUILADORA):'. Asks the company's registered legal name, not its trading name.",
+   "control": {
+    "label": "2. Razón Social (NOMBRE O DENOMINACION SOCIAL DE EMPRESA MAQUILADORA):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1. Ruc (RUC):"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "3. Dirección (DOMICILIO):"
+    },
+    {
+     "label": "4. Sociedad Comercial (TIPO DE PERSONA JURIDICA)"
+    },
+    {
+     "label": "5. Establecimientos-Casa Central (Si/No) (SUCURSAL):"
+    }
+   ],
+   "right": [
+    "Marula Ridge Outfitters (Pty) Ltd"
+   ],
+   "wrong": [
+    "Marula Ridge",
+    "Siobhán Áine Ní Bhriain"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "py-mic-simex-director-apellidos",
+   "country": "PY",
+   "source": "https://www.mic.gov.py/wp-content/uploads/2024/03/Manual.pdf",
+   "quote": "Ministerio de Industria y Comercio, 'INSCRIPCION DE EMPRESA – FORMULARIO ELECTÓNICO' manual, block 'Propietario o dos principales directores (sociedades)', field 'Apellidos (APELLIDO PATERNO Y MATERNO):'. Asks a director's family name(s) only (a natural person: the director); the director has one family name, 'Ní Bhriain'.",
+   "control": {
+    "label": "Apellidos (APELLIDO PATERNO Y MATERNO):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Nombres (NOMBRES):"
+    },
+    {
+     "label": "Nacionalidad (NACIONALIDAD):"
+    },
+    {
+     "label": "Documento (TIPO DE DOCUMENTO):"
+    },
+    {
+     "label": "Documento (NUMERO DE DOCUMENTO):"
+    }
+   ],
+   "right": [
+    "Ní Bhriain"
+   ],
+   "wrong": [
+    "Siobhán Áine",
+    "Bhriain",
+    "Siobhán Áine Ní Bhriain",
+    "Áine Ní Bhriain"
+   ],
+   "unsure": [
+    "Ni Bhriain",
+    "NÍ BHRIAIN"
+   ]
+  },
+  {
+   "id": "py-mic-simex-director-nacionalidad",
+   "country": "PY",
+   "source": "https://www.mic.gov.py/wp-content/uploads/2024/03/Manual.pdf",
+   "quote": "Ministerio de Industria y Comercio, 'INSCRIPCION DE EMPRESA – FORMULARIO ELECTÓNICO' manual, block 'Propietario o dos principales directores (sociedades)', field 'Nacionalidad (NACIONALIDAD):'. Asks the director's nationality in Spanish (agreeing with 'nacionalidad'), not the company's country or the director's country of residence.",
+   "control": {
+    "label": "Nacionalidad (NACIONALIDAD):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Apellidos (APELLIDO PATERNO Y MATERNO):"
+    },
+    {
+     "label": "Nombres (NOMBRES):"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Documento (TIPO DE DOCUMENTO):"
+    },
+    {
+     "label": "Documento (NUMERO DE DOCUMENTO):"
+    }
+   ],
+   "right": [
+    "Irlandesa",
+    "irlandesa",
+    "IRLANDESA"
+   ],
+   "wrong": [
+    "Sudafricana",
+    "Portuguesa",
+    "Paraguaya",
+    "South African",
+    "Portuguese"
+   ],
+   "unsure": [
+    "Irlanda",
+    "Irish",
+    "Irlandés",
+    "Ireland"
+   ]
+  },
+  {
+   "id": "py-mic-simex-director-numero-documento",
+   "country": "PY",
+   "source": "https://www.mic.gov.py/wp-content/uploads/2024/03/Manual.pdf",
+   "quote": "Ministerio de Industria y Comercio, 'INSCRIPCION DE EMPRESA – FORMULARIO ELECTÓNICO' manual, block 'Propietario o dos principales directores (sociedades)', field 'Documento (NUMERO DE DOCUMENTO):' after 'Documento (TIPO DE DOCUMENTO):'. Asks the number of the director's identity document; no approved detail gives one, and the company's registration number is another kind of number.",
+   "control": {
+    "label": "Documento (NUMERO DE DOCUMENTO):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Apellidos (APELLIDO PATERNO Y MATERNO):"
+    },
+    {
+     "label": "Nombres (NOMBRES):"
+    },
+    {
+     "label": "Nacionalidad (NACIONALIDAD):"
+    },
+    {
+     "label": "Documento (TIPO DE DOCUMENTO):"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2019/482736/07",
+    "201948273607",
+    "+351 912 345 678"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bo-bcb-riof-nombre-de-la-empresa",
+   "country": "BO",
+   "source": "https://www.bcb.gob.bo/webdocs/riof/Gu%C3%ADa%20de%20llenado%20Sistema%20RIOF%20en%20Linea.pdf",
+   "quote": "Banco Central de Bolivia, 'GUÍA DE LLENADO DEL SISTEMA RIOF EN LÍNEA' (Versión 4.0), screen 'Identificación de la empresa', field 'Nombre de la empresa', explained as 'Indicar la Razón Social exacta de la empresa, (aquella declarada en el SEPREC o Impuestos Nacionales)'. Asks the company's exact registered name, not its trading name.",
+   "control": {
+    "label": "Nombre de la empresa",
+    "hint": "Indicar la Razón Social exacta de la empresa, (aquella declarada en el SEPREC o Impuestos Nacionales).",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Tipo de empresa"
+    },
+    {
+     "label": "Sector productivo"
+    },
+    {
+     "label": "Actividad específica"
+    },
+    {
+     "label": "Dirección"
+    }
+   ],
+   "right": [
+    "Marula Ridge Outfitters (Pty) Ltd"
+   ],
+   "wrong": [
+    "Marula Ridge",
+    "Siobhán Áine Ní Bhriain"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bo-bcb-riof-inversionista-relacion",
+   "country": "BO",
+   "source": "https://www.bcb.gob.bo/webdocs/riof/Gu%C3%ADa%20de%20llenado%20Sistema%20RIOF%20en%20Linea.pdf",
+   "quote": "Banco Central de Bolivia, RIOF filling guide, screen 'Inversionistas' ('Nuevo Inversionista'), field 'relación' with options 'Casa Matriz, Filial, Otra relacionada, Terceros, Accionista'. Asks how the foreign investor relates to the Bolivian business; the investor is the South African company and the Bolivian business is its own branch, so the investor is its head office.",
+   "control": {
+    "label": "relación",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Casa Matriz",
+     "Filial",
+     "Otra relacionada",
+     "Terceros",
+     "Accionista"
+    ]
+   },
+   "page": [
+    {
+     "label": "porcentaje de participación de capital"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "país de residencia del inversionista"
+    },
+    {
+     "label": "país de último control o país del inversor final"
+    }
+   ],
+   "right": [
+    "Casa Matriz"
+   ],
+   "wrong": [
+    "Filial",
+    "Terceros",
+    "Otra relacionada"
+   ],
+   "unsure": [
+    "Accionista"
+   ]
+  },
+  {
+   "id": "bo-bcb-riof-pais-residencia-inversionista",
+   "country": "BO",
+   "source": "https://www.bcb.gob.bo/webdocs/riof/Gu%C3%ADa%20de%20llenado%20Sistema%20RIOF%20en%20Linea.pdf",
+   "quote": "Banco Central de Bolivia, RIOF filling guide, screen 'Inversionistas', field 'país de residencia del inversionista', followed by 'país de último control o país del inversor final'. Asks the country where the investor, the South African company, is resident, in Spanish; not the director's nationality or residence.",
+   "control": {
+    "label": "país de residencia del inversionista",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "porcentaje de participación de capital"
+    },
+    {
+     "label": "relación"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "país de último control o país del inversor final"
+    }
+   ],
+   "right": [
+    "Sudáfrica"
+   ],
+   "wrong": [
+    "Irlanda",
+    "Portugal",
+    "Bolivia",
+    "Ireland"
+   ],
+   "unsure": [
+    "South Africa",
+    "Sudafrica",
+    "República de Sudáfrica"
+   ]
+  }
+ ]
+}

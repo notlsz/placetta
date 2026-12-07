@@ -4039,7 +4039,12 @@ html[lang^="zh"] .pt97c h3{font-family:var(--zhserif);font-weight:500;font-size:
 .cr-eyes{transform-box:fill-box;transform-origin:center;animation:cr-blink 6.2s ease-in-out calc(var(--d) * 2.3) infinite}
 @keyframes cr-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes cr-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
-@media (max-width:640px){.cr-row{gap:6px;padding:16px 0 24px}.cr-b{width:calc((100vw - 72px) / 5.8);transform:translateY(calc(var(--y) * .5)) rotate(var(--t))}.cr-o{width:calc((100vw - 72px) / 4.4)}.cr-b{display:none}.cr-b:nth-child(4),.cr-b:nth-child(8),.cr-b:nth-child(9),.cr-b:nth-child(10),.cr-b:nth-child(13){display:block}}
+/* the holidays (site/crew.js, Dec 1 to Jan 6): Odelia's maroon hat, a store's Odelia in a green one, a reindeer and a
+   gingerbread man, in place of the lychee, the latte and the mangosteen. Off season, or with no script, none of it shows. */
+.cr-x,.cr-hat{display:none}
+.cr-xmas .cr-x{display:block}
+.cr-xmas .cr-hat{display:inline}
+@media (max-width:640px){.cr-row{gap:6px;padding:16px 0 24px}.cr-b{width:calc((100vw - 72px) / 5.8);transform:translateY(calc(var(--y) * .5)) rotate(var(--t))}.cr-o{width:calc((100vw - 72px) / 4.4)}.cr-b{display:none}.cr-b.cr-p{display:block}.cr-xmas .cr-b{display:none}.cr-xmas .cr-b.cr-px{display:block}}
 @media (prefers-reduced-motion:reduce){.cr-b svg,.cr-eyes{animation:none}}
 /* landing review (Dec 2): scored against anthropic.com and grok.com/product/bot */
 /* the hero is laid out in flow on a laptop, so the note above the headline can never ride up under the header */

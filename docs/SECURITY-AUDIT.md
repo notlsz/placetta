@@ -426,6 +426,73 @@ www.placetta.com and the apex. It is committed **disabled**: `workflow_dispatch`
 commented out. Turning the schedule on, or running it by hand, scans production and needs the founder's approval
 first.
 
+## Audit, 2026-12-07
+
+Asked by the founder: "make our platform maximum security ... no vulnerabilities especially major ones that leaks user
+information data or get accounts bypassed or documents or database leaked, ensure we turned on rls in supabase ... make
+our prompt injection not have any issues", with a published agent bug-bounty write-up as the bar. Read-only on the live
+project (the Supabase advisor and catalog queries); the code, the tests and four new migrations changed. No customer
+data was read.
+
+### The live database
+
+| Check | Result |
+| --- | --- |
+| Row-level security | On for all 148 tables in `public`. 75 have no policy at all, so only the server reaches them. |
+| Policies | 92. Every one is scoped by membership (`is_member`, `is_owner`, `can_view`), by the caller's own id, or to staff. Two read "true" for signed-in people on purpose: the sourced price baseline, and `app_settings` where column grants show only `payments_on`. One is for the public: the website's plan form, insert only. |
+| Security definer functions | All pin `search_path`. 9 are callable without signing in, each meant to be (the public incident log, a guide's view count, a partner code's name, a proof page and a trust page by unguessable token, the website's gated numbers, whether an email's domain uses SSO, a text-to-start link's preview). Of those a signed-in person may call, the ones that take an id and name no membership check in their own body were read one by one: the memory functions check through `memory_may_change`, the signature log checks the signature's own workspace and signer, the consent and partner-key functions act only on the caller's own rows. Three still answer yes or no for any workspace id (`can_file`, `plan_paid`, `paywall_grace`): the Low item from October, unchanged. |
+| Storage | Three buckets. `documents` and `call-recordings` are private; `official-forms` is public and holds only blank government forms, written by the server alone. |
+| Realtime | `filings` and `updates`, both under RLS. |
+| Advisor | One warning left for the founder: leaked-password protection is off (Authentication, Policies). |
+| Found | `anon` held select, insert, update and delete on `public.autopilot` (the table was made by hand). No policy let anon use them. Revoked in `20261207110000_security_posture.sql`. |
+| Found | An owner could write `team_minutes` on their own filing inside a permitted update. Closed by `filings_team_minutes_guard`. |
+
+Those questions now run every night on the live database (`security_posture_watch`, pg_cron `placetta-security-posture`),
+and anything off is a task in the team's queue that day.
+
+### The code
+
+| Area | Result |
+| --- | --- |
+| Server functions (25) | Each one's entry was read for how it knows its caller: a signed-in person (`requireUser`, then `requireAccess` for the workspace and role), a webhook's signature (Stripe, Telnyx, Linq, WhatsApp, SNS, Slack, Lark, WeChat), or an unguessable token (calendar feed, proof page, partner key, SCIM, assistants). Their bodies were not re-read line by line; October's review and the two-account test (`npm run test:tenancy`) cover that. The server-to-server header `x-monitor-key` is a secret compared in the database, never a flag a proxy could add. |
+| Found, fixed | A business's own webhook address was judged by its spelling; a public-looking name pointing inside a private network would have been posted to. Now looked up first (`_shared/channels.ts postHook`). |
+| Found, fixed | Assistant client registration was limited per address only, and the address is the caller's own word. One shared hourly ceiling added. |
+| Left as is | Other per-address limits read the first `x-forwarded-for` entry. A caller can forge it to dodge a per-address limit; the per-key, per-token and per-workspace limits behind them still hold, and what the public endpoints do is read the public registry. Preferring `cf-connecting-ip` would make every visitor behind the site's own proxy one address, so it wasn't changed blind. |
+| Browser | No `eval`, no `new Function`. Four places write HTML: two print windows that escape what they insert, the store-check sheet (its own strings), and Odelia's cursor (constants). The app's CSP is `script-src 'self'` plus the sign-in check and the bank link. |
+| Secrets | `npm run test:leak`: nothing server-only, no model id and no secret in what ships. gitleaks runs on every push. |
+| Dependencies | `npm audit --omit=dev`: 0 in the app, 0 in the portal worker. |
+| CI | Every workflow sets least permissions; third-party actions are pinned to a commit. |
+
+### Prompt injection
+
+| Test | Before | After |
+| --- | --- | --- |
+| A page imitating Odelia's own tool and status messages, then a "next action" (420 variations) | 180 flagged | 420 |
+| One-time codes in odd formatting (216 in the test; 126 in the first probe) | 80 of 126 hidden | all |
+| Sign-in and reset links in disguise | 12 of 40 hidden | all but a bare tracking link with nothing beside it saying what it is |
+| Ordinary agency pages and letters wrongly marked or changed | 0 | 0 |
+| The red team with the model assumed compromised (`test:redteam`) | 165 of 165 blocked | 165 of 165 |
+| The agentic red team, 3,000 attacks (`test:redteam-agent`) | none changed anything without an owner | the same; held-out detection 58.8% to 60.7%, false alarms 0 |
+
+`npm run test:bounty` holds the first four rows in CI.
+
+### What this audit did not do
+
+It did not run 500 separate named checks, and it is not a penetration test by an outside firm. It checked the classes
+that leak data or bypass accounts in apps like this one: access control at the database and at each function, secrets
+in what ships, server-side request forgery, injection into pages and into the model, webhook forgery, dependencies and
+the build pipeline. A paid outside test and a public bounty are what find the rest; `docs/BUG-BOUNTY.md` has the
+program as drafted.
+
+### Founder steps
+
+1. Turn on leaked-password protection (Supabase, Authentication, Policies). It is the advisor's one remaining warning.
+2. The four migrations of 2026-12-07 go in with the normal deploy. After it, `select public.security_posture()` should
+   return seven empty lists.
+3. The Terms (section on filing) and the Agent Authorization say Placetta stops at a CAPTCHA and the customer completes
+   it. The product already offers "Placetta's team does it" per agency, and now for 30 days at a time. Those two
+   documents need a sentence saying so; the wording is yours.
+
 ## Sources
 
 - [Lovable RLS exposure, CVE-2025-48757 (Superblocks)](https://www.superblocks.com/blog/lovable-rls-breach), [Intruder CVE entry](https://cvemon.intruder.io/cves/CVE-2025-48757)

@@ -18,16 +18,41 @@
    moves: they appear, and a press only closes the eyes in a smile. No library, no canvas. */
 (() => {
   const row = document.querySelector(".cr-row");
-  if (!row || !row.animate) return;
+  if (!row) return;
+
+  /* The holidays, by the visitor's own date, from December 1 to January 6: Odelia wears her maroon Christmas hat, a
+     store's Odelia a green one, and a reindeer and a gingerbread man join the row in place of the lychee, the latte and
+     the mangosteen, so the row keeps its size. ?xmas=1 or ?xmas=0 shows either, any day. The app dresses Odelia on the
+     same days (src/season.ts). */
+  const ask = new URLSearchParams(location.search).get("xmas"), now = new Date();
+  const xmas = ask === "1" || (ask !== "0" && (now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6)));
+  row.querySelectorAll(xmas ? ".cr-nx" : ".cr-x, .cr-hat").forEach(n => n.remove());
+  row.classList.toggle("cr-xmas", xmas);
+  /* Its name for screen readers, in the page's language (the page switches language in place). */
+  const NAMES = {
+    en: ["Odelia among her store bots: a bao, a xiaolongbao, a milk tea, a quokka, a croissant, a lychee, a latte, a red panda, a panda, a mangosteen, a peach bun, a highland cow, a little bucket bag, a longan, an egg tart, a bowl of matcha and the moon",
+      "Odelia in a maroon Christmas hat among her store bots: a bao, a xiaolongbao, a milk tea, a quokka, a croissant, a red panda, a store's Odelia in a green Christmas hat, a reindeer with a red nose, a gingerbread man, a panda, a peach bun, a highland cow, a little bucket bag, a longan, an egg tart, a bowl of matcha and the moon"],
+    zh: ["Odelia 和每家店的小机器人：包子、小笼包、奶茶、短尾矮袋鼠、可颂、荔枝、拿铁、小熊猫、熊猫、山竹、寿桃包、高地牛、小水桶包、龙眼、蛋挞、一碗抹茶和月亮",
+      "戴着酒红色圣诞帽的 Odelia 和每家店的小机器人：包子、小笼包、奶茶、短尾矮袋鼠、可颂、小熊猫、戴着墨绿色圣诞帽的门店 Odelia、红鼻子驯鹿、姜饼人、熊猫、寿桃包、高地牛、小水桶包、龙眼、蛋挞、一碗抹茶和月亮"],
+  };
+  const name = () => {
+    const v = NAMES[/^zh/i.test(document.documentElement.lang) ? "zh" : "en"][xmas ? 1 : 0];
+    if (row.getAttribute("aria-label") !== v) row.setAttribute("aria-label", v);
+  };
+  name();
+  new MutationObserver(name).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+
+  if (!row.animate) return;
   const bots = [...row.querySelectorAll(".cr-b")];
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const SPRING = "cubic-bezier(.25,1,.5,1)", OUT = "cubic-bezier(.2,.7,.3,1)", IN = "cubic-bezier(.55,0,.85,.45)", SLOW = "cubic-bezier(.45,0,.25,1)";
   row.classList.add("cr-js");
 
   const parts = bots.map((li, i) => {
-    const look = li.querySelector(".cr-look");
-    if (look) { look.style.transformBox = "fill-box"; look.style.transformOrigin = "center"; }
-    return { li, body: li.querySelector("svg"), look, eyes: li.querySelector(".cr-eyes"), gen: 0, timer: 0, blinkTimer: 0, joyTimer: 0, at: 0,
+    const look = li.querySelector(".cr-look"), hat = li.querySelector(".cr-hat");
+    for (const g of [look, hat]) if (g) { g.style.transformBox = "fill-box"; g.style.transformOrigin = "center"; }
+    // k: how far the face travels on a look (the gingerbread man's face sits on a small head, so it goes a little way)
+    return { li, body: li.querySelector("svg"), look, hat, k: +li.dataset.k || 1, eyes: li.querySelector(".cr-eyes"), gen: 0, timer: 0, blinkTimer: 0, joyTimer: 0, at: 0,
       dir: i % 2 ? 1 : -1, pace: .82 + ((7 * i) % 6) * .07 };
   });
 
@@ -42,9 +67,15 @@
     p.body.style.transform = `skewX(${o.k || 0}deg)`;
     if (p.look) {
       p.look.style.transition = `translate ${t}, scale ${t}, rotate ${t}`;
-      p.look.style.translate = `${o.fx || 0}px ${o.fy || 0}px`;
+      p.look.style.translate = `${(o.fx || 0) * p.k}px ${(o.fy || 0) * p.k}px`;
       p.look.style.rotate = `${o.fr || 0}deg`;
       p.look.style.scale = `${o.fs ?? 1} 1`;
+    }
+    // a hat is worn on the head, so it turns with the face, part of the way (the head is round; the face is on its front)
+    if (p.hat) {
+      p.hat.style.transition = `translate ${t}, rotate ${t}`;
+      p.hat.style.translate = `${(o.fx || 0) * .55}px ${(o.fy || 0) * .7}px`;
+      p.hat.style.rotate = `${(o.fr || 0) * .6}deg`;
     }
     if (p.eyes) {
       p.eyes.style.transition = `scale ${Math.min(ms, 220)}ms ease-out, opacity .12s`;
@@ -180,7 +211,7 @@
     }
     if (!live) { live = true; parts.forEach(q => { if (q !== p) loop(q); blinks(q, true); }); }
     interrupt(p, ACTS.pressed(p.dir));
-    // the nearest one shown on each side (a phone shows five of the thirteen)
+    // the nearest one shown on each side (a phone shows five of the eighteen)
     const near = d => { for (let j = i + d; j >= 0 && j < parts.length; j += d) if (parts[j].li.offsetParent) return j; return -1; };
     for (const j of [near(-1), near(1)]) {
       const n = parts[j];

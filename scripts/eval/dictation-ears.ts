@@ -13,12 +13,15 @@
 //   gpt-transcribe auto  the same, with Auto's hints (English and Chinese), as most people leave it
 //   whisper-1            OpenAI's Whisper, the family the server heard with before (Whisper large v3 turbo on Groq)
 //   gemini               Google's newest Flash model, told the language
-// Azure (AZURE_SPEECH_KEY), Groq (GROQ_API_KEY) and Wispr (WISPR_API_KEY) run when their keys are set.
+// Azure (AZURE_SPEECH_KEY), Groq (GROQ_API_KEY), Wispr (WISPR_API_KEY) and Alibaba's Fun-ASR (DASHSCOPE_API_KEY and
+// DASHSCOPE_WORKSPACE) run when their keys are set. Production hears free unless VOICE_PAID=1 (the founder, Dec 6: "I
+// dont want to pay money for these languages"), so the free ways are measured as production sends them: Azure's free
+// tier (F0) through the API for short audio, and Whisper large v3 on Groq's free plan.
 //
 // Run: OPENAI_API_KEY=... GEMINI_API_KEY=... deno run --node-modules-dir=none -A scripts/eval/dictation-ears.ts [--clips 12] [--json out.json]
 // CI: .github/workflows/dictation-eval.yml (by hand, and weekly). No key: the clips are fetched and the scoring is
 // checked on the references themselves, and nothing is called.
-import { azureDefinition, azureSttUrl, azureText, openaiFields, openaiText, whisperLanguage, whisperPrompt, type DictLang } from "../../supabase/functions/_shared/dictation.ts";
+import { alibabaBody, alibabaSttUrl, alibabaText, AZURE_SHORT_TYPE, azureDefinition, azureShortText, azureShortUrl, azureSttUrl, azureText, joinPieces, openaiFields, openaiText, wavPieces, whisperLanguage, whisperPrompt, type DictLang } from "../../supabase/functions/_shared/dictation.ts";
 import { errorRate, pct } from "./dictation-score.ts";
 
 const args = Deno.args;
@@ -97,9 +100,15 @@ async function pickGemini(): Promise<string> {
   geminiModel = flash[0]?.id ?? "gemini-2.5-flash";
   return geminiModel;
 }
-const SAY: Record<DictLang, string> = { en: "English", zh: "Mandarin Chinese, in simplified characters", yue: "Cantonese, in traditional characters", auto: "whatever language is spoken" };
+const SAY: Record<DictLang, string> = { en: "English", zh: "Mandarin Chinese, in simplified characters", yue: "Cantonese, in traditional characters", wuu: "Shanghainese, written as standard Chinese", auto: "whatever language is spoken" };
 
 const EARS: Ear[] = [
+  { name: "fun-asr-flash (Alibaba)", on: !!env("DASHSCOPE_API_KEY") && !!env("DASHSCOPE_WORKSPACE"), hear: async (c, lang) => {
+    let bin = ""; for (let i = 0; i < c.wav.length; i += 0x8000) bin += String.fromCharCode(...c.wav.subarray(i, i + 0x8000));
+    const res = await fetch(alibabaSttUrl(env("DASHSCOPE_WORKSPACE"), env("DASHSCOPE_REGION") || undefined), { method: "POST",
+      headers: { Authorization: `Bearer ${env("DASHSCOPE_API_KEY")}`, "Content-Type": "application/json", "X-DashScope-SSE": "disable" }, body: JSON.stringify(alibabaBody(btoa(bin), lang, [])) });
+    return alibabaText(await ok(res, "alibaba"));
+  } },
   openai("gpt-transcribe", (lang) => openaiFields(lang, [])),
   openai("gpt-transcribe auto", () => openaiFields("auto", [])),
   openai("whisper-1", (lang) => { const l = whisperLanguage(lang); return [["model", "whisper-1"], ["prompt", whisperPrompt(lang, [])], ...(l ? [["language", l] as [string, string]] : [])]; }),
@@ -110,16 +119,27 @@ const EARS: Ear[] = [
     const j = await ok(await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env("GEMINI_API_KEY")}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), "gemini") as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
     return (j.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
   } },
-  { name: "azure", on: !!env("AZURE_SPEECH_KEY") && !!env("AZURE_SPEECH_REGION"), hear: async (c, lang) => {
+  { name: "azure, free tier (short audio)", on: !!env("AZURE_SPEECH_KEY") && !!env("AZURE_SPEECH_REGION"), hear: async (c, lang) => {
+    const texts: string[] = [];
+    for (const piece of wavPieces(c.wav)) {
+      const send = () => fetch(azureShortUrl(env("AZURE_SPEECH_REGION"), lang), { method: "POST", headers: { "Ocp-Apim-Subscription-Key": env("AZURE_SPEECH_KEY"), "Content-Type": AZURE_SHORT_TYPE, Accept: "application/json" }, body: piece });
+      let res = await send();
+      // the free tier hears one clip at a time
+      if (res.status === 429) { await res.body?.cancel(); await new Promise((r) => setTimeout(r, 1500)); res = await send(); }
+      texts.push(azureShortText(await ok(res, "azure short audio")).text);
+    }
+    return joinPieces(texts);
+  } },
+  { name: "azure, fast transcription (paid)", on: !!env("AZURE_SPEECH_KEY") && !!env("AZURE_SPEECH_REGION"), hear: async (c, lang) => {
     const f = new FormData(); f.set("audio", wavFile(c)); f.set("definition", JSON.stringify(azureDefinition(lang, [])));
     return azureText(await ok(await fetch(azureSttUrl(env("AZURE_SPEECH_REGION")), { method: "POST", headers: { "Ocp-Apim-Subscription-Key": env("AZURE_SPEECH_KEY") }, body: f }), "azure"));
   } },
-  { name: "whisper large v3 turbo (Groq)", on: !!env("GROQ_API_KEY"), hear: async (c, lang) => {
-    const f = new FormData(); f.set("model", "whisper-large-v3-turbo"); f.set("response_format", "json"); f.set("temperature", "0");
+  ...(["whisper-large-v3", "whisper-large-v3-turbo"] as const).map((model): Ear => ({ name: `${model} (Groq${model === "whisper-large-v3" ? ", free" : ", paid"})`, on: !!env("GROQ_API_KEY"), hear: async (c, lang) => {
+    const f = new FormData(); f.set("model", model); f.set("response_format", "json"); f.set("temperature", "0");
     const l = whisperLanguage(lang); if (l) f.set("language", l);
     f.set("prompt", whisperPrompt(lang, [])); f.set("file", wavFile(c));
     return openaiText(await ok(await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${env("GROQ_API_KEY")}` }, body: f }), "groq"));
-  } },
+  } })),
 ];
 
 const rows: { ear: string; lang: string; rate: number | null; clips: number; failed: number; note?: string }[] = [];

@@ -33,7 +33,7 @@
 // a form self-files only when its id is in FILER_AGENCIES and the channel is in FILER_CHANNELS.
 import { PDFDocument, StandardFonts } from "npm:pdf-lib@1.17.1";
 import {
-  admin, aalOf, describe, HttpError, isStaff, ok, readBody, requireAccess, requireUser, serve, uuidParam,
+  admin, aalOf, audit, describe, HttpError, isStaff, ok, readBody, requireAccess, requireUser, serve, uuidParam,
   SUPABASE_URL, b64urlDecode, utf8,
 } from "./shared.ts";
 import { DEST, destFor, staleDestinations, TEAM_ONLY, type Dest } from "./destinations.ts";
@@ -46,7 +46,7 @@ import { asAgent, whiteGlove, whiteGloveDue, whiteGloveLine,
   type Beat, rerouteLead, wakeable, wakeConfig, wakeMs, wakePlan, waitsOnWorker, WORKER_ASLEEP, checkCents, lobCheckBody,
   canEmailSignedFor, kitAddress, paperFile, signKit, wetAsk, wetPath, type WetPath, captchaPlan, pastRejectionProblems, type PastRejection, riskRows,
 } from "./logic.ts";
-import { CAPTCHA_ASK_REF, isChoice, type CaptchaChoice } from "./captcha.ts";
+import { CAPTCHA_ASK_REF, isChoice, type CaptchaChoice, STANDING_DAYS, STANDING_SAID, TEAM_MONTH, withStanding } from "./captcha.ts";
 import { agencyLetter, faxEvent, kitLetter, kitSendAt, lobAddress, lobEvent, lobSigned, type MailEvent } from "./paper.ts";
 import { pingWorker } from "./wake.ts";
 import { feeAuthority, type Authority } from "../_shared/issuing.ts";
@@ -245,14 +245,17 @@ async function facts(f: Filing, d: Dest | undefined) {
   // without one when it isn't much slower. A database without the function yet says no.
   let captchaHost = false, captchaChoice: CaptchaChoice | null = null;
   if (d?.portal) {
-    const [h, c] = await Promise.all([
+    const [h, c, st] = await Promise.all([
       admin.rpc("portal_captcha_host", { p_host: d.portal }),
       admin.from("captcha_preferences").select("choice").eq("workspace_id", f.workspace_id).eq("host", d.portal.toLowerCase()).maybeSingle(),
+      admin.from("captcha_standing").select("choice, until, ended_at").eq("workspace_id", f.workspace_id).maybeSingle(),
     ]);
     if (h.error && h.error.code !== "PGRST202") console.error("captcha host:", h.error.code ?? "");
     captchaHost = !h.error && h.data === true;
     // the owner's saved answer for this agency's site (asked once: captcha.ts)
-    captchaChoice = !c.error && isChoice(c.data?.choice) ? c.data!.choice as CaptchaChoice : null;
+    // and where they gave this site none, the 30-day standing answer while it is in force (a database without the table
+    // yet has none)
+    captchaChoice = withStanding(!c.error && isChoice(c.data?.choice) ? c.data!.choice as CaptchaChoice : null, st.error ? null : st.data);
   }
   return {
     hasLogin, mailConnected: (mail.data ?? []).length > 0, makesAccount: canMakeAccount(d, authority), captchaHost, captchaChoice,
@@ -791,14 +794,26 @@ const CHOICE_SAID: Record<CaptchaChoice, Bi> = {
     Before the filing started (moment 1): it starts again with the answer. Mid-run (moment 2): the worker, waiting on the
     page, reads the answer from the log. Another way never sends a second copy: the worker only leaves when nothing was
     submitted (submit_clicked_at), and the file function's sweep takes it from there. */
-async function captchaChoose(f: Filing, choice: CaptchaChoice, req: Request, by: string, userId: string) {
+async function captchaChoose(f: Filing, choice: CaptchaChoice, req: Request, by: string, userId: string, month = false) {
   const d = destFor(f.payload.official, f.payload);
   const host = d?.portal?.toLowerCase();
   if (!host) throw new HttpError("bad_request", "This filing doesn't go to an agency's site.", "这份申请不通过机构网站提交。");
-  const { error } = await admin.from("captcha_preferences").upsert({ workspace_id: f.workspace_id, host, choice, set_by: userId, set_at: new Date().toISOString() }, { onConflict: "workspace_id,host" });
-  if (error) throw new Error(`captcha preference failed: ${error.code ?? ""}`);
+  if (month) {
+    // "do them all for me for 30 days": the workspace's standing answer, never longer (the table refuses more than a
+    // month), and this site keeps no answer of its own, so the arrangement ends everywhere at once
+    const at = new Date(), until = new Date(at.getTime() + STANDING_DAYS * 86_400_000);
+    const { error } = await admin.from("captcha_standing").upsert({ workspace_id: f.workspace_id, choice: "team", set_by: userId, set_at: at.toISOString(), until: until.toISOString(), ended_at: null }, { onConflict: "workspace_id" });
+    if (error) throw new Error(`captcha standing failed: ${error.code ?? ""}`);
+    await admin.from("captcha_preferences").delete().eq("workspace_id", f.workspace_id).eq("host", host).eq("choice", "ask");
+    await audit({ workspace_id: f.workspace_id, actor: "you", actor_id: userId,
+      action: { en: "Asked Placetta's team to do every human check for 30 days", zh: "请快哉团队在 30 天内代为完成所有真人验证" },
+      object: { en: `Until ${until.toISOString().slice(0, 10)}`, zh: `至 ${until.toISOString().slice(0, 10)}` } });
+  } else {
+    const { error } = await admin.from("captcha_preferences").upsert({ workspace_id: f.workspace_id, host, choice, set_by: userId, set_at: new Date().toISOString() }, { onConflict: "workspace_id,host" });
+    if (error) throw new Error(`captcha preference failed: ${error.code ?? ""}`);
+  }
   const asked = [...f.agent_log].reverse().find((e) => e.ref === CAPTCHA_ASK_REF && (e.kind === "needs_you" || e.kind === "need_person"));
-  const said = CHOICE_SAID[choice];
+  const said = month ? STANDING_SAID : CHOICE_SAID[choice];
   // mid-run: the worker is waiting on the page for this entry ("ask" this time is the owner's own tap)
   if (asked?.kind === "need_person") return view(await step(f, log(said.en, said.zh, "captcha_choice", choice)));
   // before it started: start again, now with the saved answer
@@ -1435,7 +1450,8 @@ serve(async (req) => {
     if (action === "send_now") return sendNow(f);
     if (action === "take_control") return takeControl(f, by);
     if (action === "captcha_choice") {
-      if (!isChoice(body.choice)) throw new HttpError("bad_request", "choice must be ask, me, team or route.");
+      if (body.choice === TEAM_MONTH) return captchaChoose(f, "team", req, by, user.id, true);
+      if (!isChoice(body.choice)) throw new HttpError("bad_request", "choice must be ask, me, team, route or team_month.");
       return captchaChoose(f, body.choice, req, by, user.id);
     }
     return stop(f, by);

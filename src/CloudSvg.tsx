@@ -9,7 +9,8 @@ import { useSwap, type Wear } from "./tasks";
    Odelia's original flat navy (the library's own, no highlight); the cheeks are soft. A soft contact shadow
    sits under it and shrinks as it hops.
 
-   Every step reads on the cloud itself: its outfit (tasks.ts), and for thinking, closed eyes. The eyes rest toward the
+   Every step reads on the cloud itself: its outfit (tasks.ts), and for thinking, closed eyes. In the holidays she wears a
+   Christmas hat whenever she isn't dressed for a step (season.ts). The eyes rest toward the
    work (`look`), sweep side to side while searching (`scan`), and glance about while idle. Under 40px the cheeks are
    fuller, so they still show; under 30px the face is simplified: no glints, thicker frames, and the eyes sit smaller inside glasses so they never smudge.
 
@@ -42,6 +43,7 @@ const HAT = {
   beret: "translate(4 -35) rotate(9) scale(1.12)",
   cap: "translate(-1 -33.5) rotate(5) scale(1.12)",
   bow: "translate(23 -28.5) rotate(-16) scale(1.05)",
+  santa: "translate(0 -33) rotate(7) scale(1.1)",
 };
 const BERET = "M-25 3.5C-27 -6 -14 -14.5 2 -14.5C18 -14.5 29 -7 28 1C27.5 4.5 24 6.5 19 6C9 5 -12 6.5 -21 6.5C-24 6.5 -25 5.5 -25 3.5Z";
 const BEANIE = "M-21 5C-22 -10 -11 -17 0 -17C11 -17 22 -10 21 5Z";
@@ -52,9 +54,19 @@ const BILL = "M10 2.4C20 0.2 34 1 40.5 5.6C35 9.6 17 9.4 7.5 6.8Z";
 const BAND = "M-40.5 -3C-43.5 -33 -24 -49 -3 -48.5C18 -48 42 -36 38.5 -3";
 const BOW = "M-2.6 -2.4C-6 -6 -10.5 -8.2 -12.6 -6C-14.4 -3.4 -14.4 3.4 -12.6 6C-10.5 8.2 -6 6 -2.6 2.4ZM2.6 -2.4C6 -6 10.5 -8.2 12.6 -6C14.4 -3.4 14.4 3.4 12.6 6C10.5 8.2 6 6 2.6 2.4Z";
 const TAILS = "M-1.8 2.6L-6.4 11.4Q-4.6 12.4 -3 10.8L0 5.6L3 10.8Q4.6 12.4 6.4 11.4L1.8 2.6Z";
+/* The Christmas hat (the holidays, season.ts): a soft cone pulled down over the crown, its tip flopped over to the right
+   with a pom-pom hanging beside the fur cuff. The landing page's crew row draws the same hat, flat (site/index.html). */
+const SANTA = "M-19.5 6C-21 -9 -13 -27 3 -30C17 -32.5 30 -26 36.5 -14C39.6 -8 41.2 -1 41.4 6.5C37.8 .6 33 -4.6 26 -6.4C22.6 -7.2 21 -3 20.5 6Z";
+const SANTA_FOLD = "M41.4 6.5C37.8 .6 33 -4.6 26 -6.4C27.2 -10.6 33.6 -10.2 37.4 -5C39.6 -2 40.9 1.8 41.4 6.5Z";
+const SANTA_CUFF = "M-22.5 1.8Q0 5.2 22.5 1.8Q26.6 1.8 26.6 7.2Q26.6 12.6 22.5 12.8Q0 16.4 -22.5 12.8Q-26.6 12.6 -26.6 7.2Q-26.6 1.8 -22.5 1.8Z";
+/** The hat's cloth, lit from the upper left: maroon for Odelia, green for a store's Odelia. */
+const SANTA_INK = { santa: ["#97344A", "#6B1A2B", "#46101C"], "santa-green": ["#347253", "#1F4A33", "#11301F"] } as const;
+const isSanta = (w?: Wear): w is "santa" | "santa-green" => w === "santa" || w === "santa-green";
 
 export type CloudProps = {
   size: number; busy?: boolean; wear?: Wear; open?: boolean; still?: boolean; shut?: boolean;
+  /** a Christmas hat worn with the step's outfit (glasses or a bow tie), in the holidays */
+  hat?: "santa" | "santa-green";
   /** works at a prop: stays put with a small quick bob instead of hopping */
   focus?: boolean;
   /** the one-beat done pose: a happy bounce, eyes closed in a smile */
@@ -69,15 +81,18 @@ export type CloudProps = {
   label?: string;
 };
 
-export function CloudSvg({ size, busy, wear, still, shut, focus, done, look, scan, wait, label }: CloudProps) {
+export function CloudSvg({ size, busy, wear, hat, still, shut, focus, done, look, scan, wait, label }: CloudProps) {
   const id = "cs" + useId().replace(/[^a-zA-Z0-9]/g, "");
   // each cloud blinks on its own beat, somewhere between 4 and 7 seconds
   const [blink] = useState(() => 4 + Math.random() * 3);
-  const u = (n: number) => `url(#${id}${n})`;
+  // every id here is this cloud's id and one more character, so no two clouds' ids can ever meet ("cs1" + "11" would be
+  // "cs11" + "1")
+  const u = (n: number | string) => `url(#${id}${n})`;
   // lines stay at least about 0.9px wide however small the cloud (1.1px for the simplified small face)
   const tiny = size < 30, small = size < 40, px = 100 / size, line = (w: number) => Math.max(w, (tiny ? 1.1 : 0.9) * px);
   const mode = done ? "done" : busy && still ? "calm" : busy && focus ? "focus" : busy ? "hop" : wait === "you" ? "ask" : wait === "agency" ? "away" : "idle";
   const outfit = useSwap(wear);
+  const festive = !!hat || isSanta(wear) || isSanta(outfit.prev);
   // the big open smile while hopping, as the canvas does; the small one while idle, thinking or at a prop
   const mouth = busy && !still && !focus && !done ? SMILE.busy : SMILE.idle;
   const glasses = wear === "glasses-round" || wear === "glasses-square";
@@ -99,6 +114,11 @@ export function CloudSvg({ size, busy, wear, still, shut, focus, done, look, sca
         <linearGradient id={id + 5} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3D5F98" /><stop offset="0.45" stopColor={NAVY} /><stop offset="1" stopColor="#0A1734" /></linearGradient>
         <radialGradient id={id + 6}><stop offset="0" stopColor="#0C1E42" stopOpacity="0.28" /><stop offset="1" stopColor="#0C1E42" stopOpacity="0" /></radialGradient>
         <radialGradient id={id + 8}><stop offset="0" className="cs-ground-in" /><stop offset="1" className="cs-ground-out" /></radialGradient>
+        {/* the Christmas hats' cloth and fur, only while one is worn */}
+        {festive && (["santa", "santa-green"] as const).map(k => (
+          <radialGradient key={k} id={id + (k === "santa" ? "m" : "g")} cx="0.3" cy="0.16" r="0.9"><stop offset="0" stopColor={SANTA_INK[k][0]} /><stop offset="0.5" stopColor={SANTA_INK[k][1]} /><stop offset="1" stopColor={SANTA_INK[k][2]} /></radialGradient>
+        ))}
+        {festive && <linearGradient id={id + "f"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFFDF8" /><stop offset="0.55" stopColor="#F4EDE1" /><stop offset="1" stopColor="#DCCDB4" /></linearGradient>}
       </defs>
       {!tiny && <ellipse className="cs-ground" cx="50" cy="93.5" rx="30" ry="3.6" fill={u(8)} />}
       <g className="cs-hop">
@@ -116,6 +136,7 @@ export function CloudSvg({ size, busy, wear, still, shut, focus, done, look, sca
               {wear === "beanie" && <ellipse cx="0.5" cy="12" rx="25" ry="5.5" fill={u(6)} transform={HAT.beanie} />}
               {wear === "cap" && <ellipse cx="2" cy="8" rx="25" ry="5.5" fill={u(6)} transform={HAT.cap} />}
               {wear === "bow" && <ellipse cx="0" cy="5" rx="12" ry="5" fill={u(6)} transform={HAT.bow} />}
+              {(isSanta(wear) || hat) && <ellipse cx="1" cy="12" rx="26" ry="5.6" fill={u(6)} transform={HAT.santa} />}
               {wear === "headphones" && <><ellipse cx="-37" cy="1" rx="4.5" ry="10.5" fill={u(6)} /><ellipse cx="35" cy="1" rx="4.5" ry="10.5" fill={u(6)} /></>}
               {wear === "bowtie" && <ellipse cx="0.8" cy="30.5" rx="12.5" ry="4.6" fill={u(6)} />}
             </g>
@@ -138,6 +159,7 @@ export function CloudSvg({ size, busy, wear, still, shut, focus, done, look, sca
             {/* changing step, the old outfit fades out while the new one pops in from the crown */}
             {outfit.out && outfit.prev && <g key={"o" + outfit.n} className="cs-wear out"><Outfit wear={outfit.prev} u={u} line={line} tiny={tiny} /></g>}
             <g key={"i" + outfit.n} className={"cs-wear" + (outfit.n ? " in" : "")}><Outfit wear={wear} u={u} line={line} tiny={tiny} /></g>
+            {hat && <g className="cs-wear"><Outfit wear={hat} u={u} line={line} tiny={tiny} /></g>}
           </g>
         </g>
       </g>
@@ -146,7 +168,7 @@ export function CloudSvg({ size, busy, wear, still, shut, focus, done, look, sca
 }
 
 /** What the cloud wears, in the face's units (eyes 25 apart), the same shapes the canvas draws. */
-function Outfit({ wear, u, line, tiny }: { wear?: Wear; u: (n: number) => string; line: (w: number) => number; tiny: boolean }) {
+function Outfit({ wear, u, line, tiny }: { wear?: Wear; u: (n: number | string) => string; line: (w: number) => number; tiny: boolean }) {
   if (!wear) return null;
   const ink = u(5);
   if (wear === "glasses-round" || wear === "glasses-square") {
@@ -186,6 +208,18 @@ function Outfit({ wear, u, line, tiny }: { wear?: Wear; u: (n: number) => string
       <path d="M-2.6 -18.2Q0 -21.2 2.6 -18.2Z" fill={ink} />
     </g>
   );
+  if (isSanta(wear)) {
+    const edge = "rgba(120,96,60,0.34)";
+    return (
+      <g transform={HAT.santa}>
+        <path d={SANTA} fill={u(wear === "santa" ? "m" : "g")} />
+        <path d={SANTA_FOLD} fill="rgba(12,2,8,0.3)" />
+        <path d={SANTA_CUFF} fill={u("f")} stroke={edge} strokeWidth={line(0.8)} />
+        {!tiny && <path d="M-24.6 9.4Q0 14.4 24.6 9.4" fill="none" stroke="rgba(160,136,100,0.26)" strokeWidth={line(1.6)} strokeLinecap="round" />}
+        <circle cx="41.6" cy="10.2" r={tiny ? 7.2 : 6.6} fill={u("f")} stroke={edge} strokeWidth={line(0.8)} />
+      </g>
+    );
+  }
   if (wear === "bow") return (
     <g transform={HAT.bow}>
       <path d={TAILS} fill={ink} />
