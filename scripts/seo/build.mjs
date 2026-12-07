@@ -16,6 +16,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData } from "./extract.mjs";
+import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 
 const CHECK = process.argv.includes("--check");
 const TODAY = process.env.SEO_TODAY ?? new Date().toISOString().slice(0, 10);
@@ -222,6 +223,38 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   page = block(page, "head", head({ path: "/more.html", title, desc, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`));
   put(MORE, page);
+}
+
+/* ------------------------------------------------------------ customer stories (/customers/<slug>/, Dec 7)
+   A reading page per case study, from the case's own data (scripts/seo/stories.mjs). The Customers page's cards link
+   here; before, every card went to the top of /more.html. */
+const STORY_PATHS = [];
+{
+  const I = storyInputs({ customersHtml: read("site/customers.html"), landingJs, more: JSON.parse(read("site/data/more.json")), T });
+  for (const s of shownStories(I)) {
+    const p = storyPage(s, I);
+    let html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(p.title)}</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<script src="/hant.js" defer></script>
+<style>${I.css}${p.css}</style>
+</head>
+${p.bodyHtml}
+</html>
+`;
+    const d = dated(p.path, html);
+    const art = { "@context": "https://schema.org", "@type": "Article", "@id": ORIGIN + p.path + "#article", headline: p.headline, description: p.desc, url: ORIGIN + p.path, mainEntityOfPage: ORIGIN + p.path, inLanguage: "en",
+      isPartOf: { "@id": ORIGIN + "/customers#page" }, about: { "@type": "Organization", name: p.name[0] }, author: PUB, publisher: { ...PUB, logo: { "@type": "ImageObject", url: ORIGIN + "/icon-512.png" } },
+      datePublished: d.p, dateModified: d.d, image: OG_IMAGE, articleSection: "Customer stories" };
+    html = block(html, "head", head({ path: p.path, title: p.title, desc: p.desc, type: "article", ld: [art, crumbsLd([["Placetta", "/"], ["Customer stories", "/customers"], [p.name[0], p.path]])] }), "</title>");
+    put("site" + p.path + "index.html", html);
+    STORY_PATHS.push(p.path);
+  }
 }
 
 /* ------------------------------------------------------------ the Help Center */
@@ -495,7 +528,7 @@ infoPage({
 });
 
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/customers", "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html"];
+const PAGES = ["/", "/zh", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {

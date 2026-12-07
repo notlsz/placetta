@@ -27,7 +27,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=b8cace0f67">
+<link rel="stylesheet" href="/landing.css?v=14b3c2bf63">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -91,8 +91,10 @@ body .edge + .vdemo{margin-top:56px!important}
 @keyframes showType{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @media (max-width:760px){.show{margin-top:64px}.show-ask{height:auto;min-height:52px;margin:0 4% -26px;padding:8px 8px 8px 18px;border-radius:26px;font-size:14.5px;line-height:1.35}.show-q{white-space:normal}.show-go{width:34px;height:34px}.show-ph{aspect-ratio:1/1;border-radius:20px}.show-done{font-size:15px;justify-content:flex-start;align-items:flex-start}.show-ok{margin-top:2px}}
 #backed,#payBand{display:none!important}
-/* shorter (Jobs, Rams): the plan card on the home page, the attorney and expediter comparison on /more.html */
-#cmp{display:none!important}
+/* shorter (Jobs, Rams): the plan card on the home page, the attorney and expediter comparison on /more.html. Hidden in the
+   home page's pricing only: hidden everywhere, it took /more.html's whole "Your numbers" section with it, and every link
+   to /more.html#cmp or #numbers opened on nothing (docs/LESSONS.md, 2026-12-07) */
+#pricing #cmp{display:none!important}
 #pricing .prcard{display:block}
 #pricing .prrow{grid-template-columns:minmax(0,600px);margin-top:32px}
 .cmp-link{display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:15px;color:var(--gs-ink);text-decoration:none}
@@ -907,5 +909,5 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=896e706bf8"></script>
+<script defer src="/landing.js?v=9166655494"></script>
 <script defer src="/crew.js?v=1c18bc7a24"></script>

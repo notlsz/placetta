@@ -50,6 +50,7 @@
     "test:asks": "esbuild scripts/ask-parse-test.ts --bundle --platform=node --format=esm --outfile=.ask-parse-test.mjs --log-level=error && node .ask-parse-test.mjs; s=$?; rm -f .ask-parse-test.mjs; exit $s",
     "test:bot": "esbuild scripts/bot-crash-test.ts --bundle --platform=node --format=esm --outfile=.bot-crash-test.mjs --external:bot-avatars --log-level=error && node .bot-crash-test.mjs; s=$?; rm -f .bot-crash-test.mjs; exit $s",
     "test:crash": "node scripts/crash-smoke.mjs",
+    "test:site-links": "node scripts/site-links-test.mjs",
     "test:keyframes": "node scripts/keyframes-test.mjs",
     "test:lint": "oxlint src",
     "test:finances": "vite build --ssr scripts/finances-test.ts --outDir .finances-test --emptyOutDir --logLevel error && node .finances-test/finances-test.js; s=$?; rm -rf .finances-test; exit $s",

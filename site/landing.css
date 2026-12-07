@@ -3683,6 +3683,7 @@ body main .faqcta .btn,body main .ctab .btn,body main .prbtn,body .hdr .btn{min-
 .mhd .sub{margin-top:16px;max-width:640px}
 @media (max-width:1023px){.mhd{padding-top:112px}}
 .pgm>section{margin-top:var(--sec)!important;scroll-margin-top:96px}
+.pgm #cmp{scroll-margin-top:96px}   /* a link to /more.html#cmp lands with the comparison clear of the header, as a section does */
 .pgm details.prmore>summary{pointer-events:none;cursor:default;list-style:none}
 .pgm details.prmore>summary::-webkit-details-marker{display:none}
 .pgm details.prmore>summary>svg{display:none!important}
