@@ -1550,4 +1550,9 @@ test("Albanian country words, a count's part, an office's address, a declarant's
   const nat = box("Nationality of Origin", { hint: "e.g. Brunei Darussalam" }), bn = [nat, box("Business Occupation")];
   assert.equal(ok("New Zealand", nat, bn), false);
   assert.ok(ok("Brazil", nat, bn));
+  // ...but a box that names where the company was incorporated is the company's, beside an occupation or not
+  // ("Nacionalidad y/o país de incorporación", Dominican Republic; a blind set found it, 2026-12-07)
+  const inc = box("Nacionalidad y/o país de incorporación"), dop = [box("Razón Social / Nombre completo"), box("Empresa extranjera"), inc, box("Registro Mercantil"), box("Ocupación"), box("Género")];
+  assert.ok(ok("Nueva Zelanda", inc, dop, "https://www.dgcp.gob.do/form"));
+  for (const v of ["Singapur", "Brasil", "Brasileña"]) assert.equal(ok(v, inc, dop, "https://www.dgcp.gob.do/form"), false, v);
 });

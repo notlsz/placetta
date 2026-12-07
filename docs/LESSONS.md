@@ -4399,6 +4399,10 @@ her" and an occupation were no sign of a person's block, and a declaration's bla
   that part.
 - A box that asks where an office or an address is takes the address, never a country alone, unless it names a country.
 - "his/her" and an occupation are a person's: a box beside them is in a person's block.
+- A box's own words outrank its neighbours': "Nacionalidad y/o país de incorporación" beside "Ocupación" is the
+  company's, so each language's word for incorporating (incorporación, incorporação, incorporazione) names a company.
+  The occupation rule above made that Dominican box undecided until the words were added; a blind set from new
+  countries found it before this merged.
 - A declaration's blank for who declares ("I,", "I, the undersigned", "Je soussigné(e)") takes a person's whole name.
 - Where a nationality box's example is a country's name, it takes the country's name, not what its citizens are
   called.
