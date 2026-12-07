@@ -2,12 +2,15 @@
    case study" on /customers went to /more.html#studies, which opened at the top of /more.html on the first case, whichever
    card was clicked (docs/LESSONS.md, 2026-12-07).
 
-   The layout is Anthropic's and OpenAI's customer stories: breadcrumb, eyebrow, a one-line headline, the dek and a call
-   to action on the left; the company's logo and facts on the right; the key numbers; the story; related stories; a
-   closing call to action. The story is the plan Placetta made, step by step, with its sources.
+   The layout is Anthropic's (claude.com/customers/pelanor) and OpenAI's (openai.com/index/stadler), read off the live
+   pages on Dec 7: a breadcrumb; a centered eyebrow, headline and one button; a wide cover with the company's logo on its
+   own colour; one quiet row of facts and key numbers between hairlines; then a narrow reading column (Anthropic's is
+   557px, OpenAI's 589px): the lead, the line that shapes the plan set large across the column, and every step of the
+   plan as text, stage by stage, with its sources; related stories as logo tiles; the closing call to action. No boxes
+   around text, no side panel: the cover and the tiles carry the colour, the type carries the rest.
 
    Nothing on these pages is written for them except the headline, the company's line and its markets (STORIES below)
-   and the labels (UI). The dek, the numbers, every step and every source come from site/data/more.json's cases, the
+   and the labels (UI). The lead, the numbers, every step and every source come from site/data/more.json's cases, the
    same data /more.html shows; the kinds of step and their marks are the landing page's copy (T). A case whose PROOF flag
    is off (site/landing.js: the company hasn't given its written OK to be named) gets no page: /more.html shows it
    unnamed, and a page at the company's own address would name it. No quote and no result is claimed here: none is on
@@ -15,7 +18,7 @@
 
    Called by scripts/seo/build.mjs, which adds the head, the dates and the sitemap entries and checks the files with
    --check (npm run test:seo). The page's language switch, the footer and the styles are /customers' own, read from
-   site/customers.html, so the two never drift. */
+   site/customers.html, so the two never drift. npm run test:site-links opens every story in a real browser. */
 import vm from "node:vm";
 import { cutDecl } from "./extract.mjs";
 
@@ -26,25 +29,31 @@ const run = code => vm.runInNewContext("(" + code + ")", {}, { timeout: 2000 });
 /** A Chinese headline breaks only between its phrases (marked | in STORIES), never inside a word such as 日本. */
 const phrases = v => v.split("|").map(x => `<span class="nb">${esc(x)}</span>`).join("<wbr>");
 
-/** Each story: its address, the case it tells (index into more.json's cases), the logo /customers shows (ink: drawn
- *  in ink, as there; lh: its height here; ch: its height on a related card, the same as on /customers), the company's
- *  name where the case names its product instead (co) and the three lines written for this page. The order is
- *  /customers' order. */
+/** Each story: its address, the case it tells (index into more.json's cases), its logo, the company's name where the
+ *  case names its product instead (co), the three lines written for this page, and its cover: the colour the logo sits
+ *  on (bg, light or the logo's own dark), the hairlines drawn over it (line), and the logo's height on the cover at
+ *  desktop and phone sizes (lh, lhm) and on a related story's tile (th). Each logo keeps its own colours: Wakimasu's
+ *  cream crest and red seal are drawn for a dark ground. The order is /customers' order. */
 export const STORIES = [
-  { id: "s-wakimasu", slug: "wakimasu", k: 0, logo: "/logos/cases/wakimasu.svg", ink: true, lh: 104, ch: 48,
+  { id: "s-wakimasu", slug: "wakimasu", k: 0, logo: "/logos/cases/wakimasu.svg",
+    cover: { bg: "#17130F", line: "rgba(239,234,223,.09)", lh: 236, lhm: 150, th: 104 },
     h1: ["Wakimasu maps its path from Japan to a New York dining room", "Wakimasu 理清|从日本到纽约餐桌的|每一步"],
     ind: ["Japanese wagyu restaurant", "日本和牛餐厅"], mk: ["New York", "纽约"] },
-  { id: "s-blank", slug: "blank-robotics", k: 4, logo: "/logos/ink/blank-robotics.svg", ink: true, lh: 24, ch: 18,
+  { id: "s-blank", slug: "blank-robotics", k: 4, logo: "/logos/ink/blank-robotics.svg",
+    cover: { bg: "#E8EDF3", line: "rgba(255,255,255,.85)", lh: 46, lhm: 25, th: 19 },
     h1: ["Blank Robotics plans its launch in the US and the EU", "Blank Robotics|规划进入美国和欧盟的|每一步"],
     ind: ["Home robots", "家用机器人"], mk: ["United States and the EU", "美国和欧盟"],
     fig: { src: "/media/customers/blank/lineup.webp", w: 1600, h: 782, alt: ["Four Blank robots side by side, each in its own height, face and finish", "四台并排站立的 Blank 机器人，身高、面孔和外观各不相同"] } },
-  { id: "s-tor", slug: "tor-labs", k: 1, co: ["Tor Labs", "Tor Labs"], logo: "/logos/ink/tor-labs.svg", ink: true, lh: 36, ch: 26,
+  { id: "s-tor", slug: "tor-labs", k: 1, co: ["Tor Labs", "Tor Labs"], logo: "/logos/ink/tor-labs.svg",
+    cover: { bg: "#E8ECFF", line: "rgba(255,255,255,.85)", lh: 80, lhm: 44, th: 31 },
     h1: ["Tor charts its launch in the UK, the EU and Japan", "Tor 理清进入|英国、欧盟和日本的|每一步"],
     ind: ["Creator marketing platform", "创作者营销平台"], mk: ["UK, EU and Japan", "英国、欧盟和日本"] },
-  { id: "s-yeesy", slug: "yeesy-capital", k: 2, logo: "/logos/cases/yeesy.svg", lh: 64, ch: 44,
+  { id: "s-yeesy", slug: "yeesy-capital", k: 2, logo: "/logos/cases/yeesy.svg",
+    cover: { bg: "#EDECE7", line: "rgba(255,255,255,.85)", lh: 168, lhm: 104, th: 70 },
     h1: ["Yeesy Capital plans 27 US warehouses across six states", "易赛资本规划|在美国六个州|开设 27 座仓库"],
     ind: ["Fulfillment warehouses", "仓储履约"], mk: ["United States, six states", "美国六个州"] },
-  { id: "s-qiaomu", slug: "qiaomu-foods", k: 3, logo: "/logos/cases/qiaomu.svg", lh: 36, ch: 26,
+  { id: "s-qiaomu", slug: "qiaomu-foods", k: 3, logo: "/logos/cases/qiaomu.svg",
+    cover: { bg: "#FBEEE5", line: "rgba(255,255,255,.9)", lh: 80, lhm: 44, th: 31 },
     h1: ["Qiaomu Foods maps its first US factory, from site to first shipment", "乔木食品理清|美国首家工厂|从选址到首批发货的|每一步"],
     ind: ["Bubble tea ingredient maker", "奶茶原料生产商"], mk: ["Ontario, California", "加州安大略市"] },
 ];
@@ -56,14 +65,10 @@ const UI = {
   co: ["Company", "公司"], ind: ["Industry", "行业"], mk: ["Markets", "市场"], plan: ["The plan", "计划"], src: ["Sources", "来源"],
   planV: [(n, m) => `${n} requirements in ${m} stages`, (n, m) => `${m} 个阶段，${n} 项要求`],
   srcV: [n => `${n}, linked under each stage`, n => `${n} 个，附在每个阶段之后`],
-  all: ["All customer stories", "全部客户故事"],
-  glance: ["At a glance", "要点"],
   first: ["What shapes the plan", "决定计划的关键"],
   steps: ["The plan, step by step", "逐步计划"],
-  toc: ["In this plan", "本计划包括"],
   range: [(a, b) => (a === b ? `Step ${a}` : `Steps ${a} to ${b}`), (a, b) => (a === b ? `第 ${a} 步` : `第 ${a} 至 ${b} 步`)],
-  count: [n => (n === 1 ? "1 step" : `${n} steps`), n => `${n} 步`],
-  more: ["More customer stories", "更多客户故事"], seeAll: ["See all", "查看全部"],
+  more: ["More customer stories", "更多客户故事"],
   endH: ["See what your next market needs.", "看看您的下一个市场需要什么。"],
   endP: ["Every approval, filing and rule for your address, in order, with what each one takes. Free, ready in minutes.", "您的地址需要的每一项审批、备案和合规要求，按顺序排列，并说明每一项的要求和耗时。免费，几分钟即可生成。"],
   about: [n => `About ${n}`, n => `关于${n}`],
@@ -99,6 +104,9 @@ export function shownStories({ PROOF, ANON }) {
 
 const STEP_KIND = { a: "bel.ya", f: "bel.yf", r: "bel.yr" }, STEP_SAYS = { a: "bel.sa", f: "bel.sf", r: "bel.sr" };
 
+/** The hairlines drawn over a cover, as Anthropic draws its customers' covers: a few long arcs, never a pattern. */
+const LINES = `<svg class="st-lines" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"><circle cx="1010" cy="-150" r="430"/><circle cx="150" cy="700" r="410"/><path d="M-60 330C210 210 470 470 760 330S1110 170 1270 250"/></g></svg>`;
+
 /** One story's page body (everything inside <body>) and the facts its head needs. */
 export function storyPage(s, I) {
   const { T, S, NAV, header, footer, cases } = I;
@@ -111,44 +119,41 @@ export function storyPage(s, I) {
   // one text in both languages, keyed: the English is written into the page, the Chinese waits in the page's data
   const K = (key, e, z) => { en[key] = e; zh[key] = z; return `data-k="${key}"`; };
   const both = (key, v) => K(key, esc(v[0]), esc(v[1]));
+  const cv = s.cover;
 
-  /* ---------------- hero: the story on the left, the company on the right */
-  const logo = `<img class="${s.ink ? "ink" : ""}" src="${s.logo}" alt="${esc(name[0])}" style="--lh:${s.lh}px" decoding="async">`;
-  const fact = (key, label, value) => `<div><dt ${both("f." + key, label)}>${esc(label[0])}</dt><dd ${both("v." + key, value)}>${esc(value[0])}</dd></div>`;
-  aria.about = [UI.about[0](name[0]), UI.about[1](name[1])];
-  const hero = `<section class="st-hero"><div class="ctr st-hg">
-  <div class="st-hl">
-    <nav class="st-bc" aria-label="Breadcrumb"><a href="/customers" ${both("bc", UI.bc)}>${UI.bc[0]}</a><span aria-hidden="true">/</span><span aria-current="page" ${both("bcn", name)}>${esc(name[0])}</span></nav>
+  /* ---------------- hero: breadcrumb, then the eyebrow, the headline and one button, centered */
+  const hero = `<section class="st-hero"><div class="ctr">
+  <nav class="st-bc" aria-label="Breadcrumb"><a href="/customers" ${both("bc", UI.bc)}>${UI.bc[0]}</a><span aria-hidden="true">/</span><span aria-current="page" ${both("bcn", name)}>${esc(name[0])}</span></nav>
+  <div class="st-hc">
     <p class="st-eye" ${both("eye", [S.en.case, S.zh.case])}>${esc(S.en.case)}</p>
     <h1 ${K("h1", esc(s.h1[0]), phrases(s.h1[1]))}>${esc(s.h1[0])}</h1>
-    <p class="st-dek" ${both("dek", [dekEn, dekZh])}>${esc(dekEn)}</p>
-    <div class="st-cta"><a class="btn" href="/#top" ${both("cta", [S.en.cta, S.zh.cta])}>${esc(S.en.cta)}</a><a class="tl" href="/customers#stories"><span ${both("all", UI.all)}>${UI.all[0]}</span><i aria-hidden="true">→</i></a></div>
+    <a class="btn st-go" href="/#top" ${both("cta", [S.en.cta, S.zh.cta])}>${esc(S.en.cta)}</a>
   </div>
-  <aside class="st-fact" aria-label="${esc(aria.about[0])}" data-ka="about">
-    <div class="st-logo">${logo}</div>
-    <dl class="st-dl">${fact("co", UI.co, name)}${fact("ind", UI.ind, s.ind)}${fact("mk", UI.mk, s.mk)}${fact("plan", UI.plan, [UI.planV[0](total, stages.length), UI.planV[1](total, stages.length)])}${fact("src", UI.src, [UI.srcV[0](nSrc), UI.srcV[1](nSrc)])}</dl>
-  </aside>
 </div></section>`;
 
-  /* ---------------- the numbers */
-  const glance = `<section class="st-glance" aria-labelledby="glH"><div class="ctr">
-  <h2 class="st-k" id="glH" ${both("gl", UI.glance)}>${UI.glance[0]}</h2>
-  <div class="st-stats">${stats.map((x, k) => `<div><strong ${both("sv" + k, [x[0], x[1]])}>${esc(x[0])}</strong><span ${both("sc" + k, [x[2], x[3]])}>${esc(x[2])}</span></div>`).join("")}</div>
+  /* ---------------- the cover: the company's logo, large, on its own colour */
+  const cover = `<div class="ctr st-cover"><div class="st-cv" style="--cbg:${cv.bg};--cline:${cv.line}">${LINES}<img src="${s.logo}" alt="${esc(name[0])}" data-ka="logo" style="--lh:${cv.lh}px;--lhm:${cv.lhm}px" decoding="async" fetchpriority="high"></div></div>`;
+  aria.logo = name;
+
+  /* ---------------- one row: who the company is, then the plan's three numbers */
+  const fact = (key, label, value) => `<div><dt ${both("f." + key, label)}>${esc(label[0])}</dt><dd ${both("v." + key, value)}>${esc(value[0])}</dd></div>`;
+  aria.about = [UI.about[0](name[0]), UI.about[1](name[1])];
+  const facts = `<section class="ctr st-facts"><div class="st-fact" role="group" aria-label="${esc(aria.about[0])}" data-ka="about">
+  <dl class="st-dl">${fact("co", UI.co, name)}${fact("ind", UI.ind, s.ind)}${fact("mk", UI.mk, s.mk)}${fact("plan", UI.plan, [UI.planV[0](total, stages.length), UI.planV[1](total, stages.length)])}${fact("src", UI.src, [UI.srcV[0](nSrc), UI.srcV[1](nSrc)])}</dl>
+  ${stats.map((x, k) => `<div class="st-stat"><strong ${both("sv" + k, [x[0], x[1]])}>${esc(x[0])}</strong><span ${both("sc" + k, [x[2], x[3]])}>${esc(x[2])}</span></div>`).join("")}
 </div></section>`;
 
-  /* ---------------- the story: what shapes the plan, then every step, stage by stage, with its sources */
-  const legend = `<ul class="st-legend">${["a", "f", "r"].map(y => `<li><span class="st-tag y-${y}" ${K("ly" + y, esc(tr(STEP_KIND[y], 0)), esc(tr(STEP_KIND[y], 1)))}>${esc(tr(STEP_KIND[y], 0))}</span><span ${K("ls" + y, esc(tr(STEP_SAYS[y], 0)), esc(tr(STEP_SAYS[y], 1)))}>${esc(tr(STEP_SAYS[y], 0))}</span></li>`).join("")}</ul>`;
+  /* ---------------- the story: the lead, what shapes the plan, then every step, stage by stage, with its sources */
+  const legend = `<p class="st-legend">${["a", "f", "r"].map(y => `<span><b class="st-kd y-${y}" ${K("ly" + y, esc(tr(STEP_KIND[y], 0)), esc(tr(STEP_KIND[y], 1)))}>${esc(tr(STEP_KIND[y], 0))}</b><span ${K("ls" + y, esc(tr(STEP_SAYS[y], 0)), esc(tr(STEP_SAYS[y], 1)))}>${esc(tr(STEP_SAYS[y], 0))}</span></span>`).join("")}</p>`;
   let n = 0;
-  const ranges = [];
   const stageHtml = stages.map((m, si) => {
     const a = n + 1;
     const steps = m.r.map(r => {
       n++;
-      const tags = `<span class="st-tag y-${r.y}" ${K(`y${n}`, esc(tr(STEP_KIND[r.y], 0)), esc(tr(STEP_KIND[r.y], 1)))}>${esc(tr(STEP_KIND[r.y], 0))}</span>` +
-        (r.c ? `<span class="st-tag crit" ${K(`c${n}`, esc(tr(r.c, 0)), esc(tr(r.c, 1)))}>${esc(tr(r.c, 0))}</span>` : "");
-      return `<li class="st-step" id="step-${n}"><span class="st-n" aria-hidden="true">${n}</span><div class="st-sb"><h4 ${both(`t${n}`, r.t)}>${esc(r.t[0])}</h4><p class="st-tags">${tags}</p><p class="st-d" ${both(`d${n}`, r.d)}>${esc(r.d[0])}</p></div></li>`;
+      const kinds = `<b class="st-kd y-${r.y}" ${K(`y${n}`, esc(tr(STEP_KIND[r.y], 0)), esc(tr(STEP_KIND[r.y], 1)))}>${esc(tr(STEP_KIND[r.y], 0))}</b>` +
+        (r.c ? `<b class="st-kd crit" ${K(`c${n}`, esc(tr(r.c, 0)), esc(tr(r.c, 1)))}>${esc(tr(r.c, 0))}</b>` : "");
+      return `<li class="st-step" id="step-${n}"><span class="st-n" aria-hidden="true">${n}</span><div class="st-sb"><h4 ${both(`t${n}`, r.t)}>${esc(r.t[0])}</h4><p class="st-kind">${kinds}</p><p class="st-d" ${both(`d${n}`, r.d)}>${esc(r.d[0])}</p></div></li>`;
     }).join("");
-    ranges.push([a, n]);
     const srcs = i => esc(tr(m.src.length > 1 ? "bel.srcs" : "bel.src", i)) + m.src.map(x => `<a href="${esc(x[0])}" target="_blank" rel="noopener">${esc(x[1 + i])} ↗</a>`).join(i ? "、" : ", ");
     return `<section class="st-stage" id="stage-${si + 1}" aria-labelledby="sh${si + 1}">
       <div class="st-shd"><h3 id="sh${si + 1}" ${both(`s${si}`, m.n)}>${esc(m.n[0])}</h3><span class="st-rg" ${K(`r${si}`, UI.range[0](a, n), UI.range[1](a, n))}>${UI.range[0](a, n)}</span></div>
@@ -157,31 +162,30 @@ export function storyPage(s, I) {
     </section>`;
   }).join("\n");
   if (n !== total) throw new Error(`stories: ${s.slug} counted ${n} steps, not ${total}`);
-  const fig = s.fig ? `<figure class="st-fig"><img src="${s.fig.src}" width="${s.fig.w}" height="${s.fig.h}" alt="${esc(s.fig.alt[0])}" data-ka="fig" loading="lazy" decoding="async"></figure>` : "";
+  const fig = s.fig ? `<figure class="st-fig"><img src="${s.fig.src}" width="${s.fig.w}" height="${s.fig.h}" alt="${esc(s.fig.alt[0])}" data-ka="fig" decoding="async"></figure>` : "";
   if (s.fig) aria.fig = s.fig.alt;
-  const toc = `<aside class="st-toc" aria-labelledby="tocH"><p class="st-k" id="tocH" ${both("toc", UI.toc)}>${UI.toc[0]}</p><nav>${stages.map((m, si) => `<a href="#stage-${si + 1}"><span ${both(`ts${si}`, m.n)}>${esc(m.n[0])}</span><span class="st-tn" ${K(`tn${si}`, UI.count[0](ranges[si][1] - ranges[si][0] + 1), UI.count[1](ranges[si][1] - ranges[si][0] + 1))}>${UI.count[0](ranges[si][1] - ranges[si][0] + 1)}</span></a>`).join("")}</nav><a class="btn st-tb" href="/#top" ${both("cta2", [S.en.cta, S.zh.cta])}>${esc(S.en.cta)}</a></aside>`;
-  const body = `<div class="ctr st-body">
-  <article class="st-art">
-    ${firstEn ? `<section class="st-first" aria-labelledby="fH"><h2 class="st-k" id="fH" ${both("fh", UI.first)}>${UI.first[0]}</h2><p class="st-big" ${both("fb", [firstEn, firstZh])}>${esc(firstEn)}</p></section>` : ""}
-    ${fig}
-    <section class="st-plan" aria-labelledby="pH"><h2 class="st-h2" id="pH" ${both("ph", UI.steps)}>${UI.steps[0]}</h2>${legend}
+  const art = `<article class="st-art">
+  <div class="st-col"><p class="st-lead" ${both("dek", [dekEn, dekZh])}>${esc(dekEn)}</p></div>
+  ${fig}
+  ${firstEn ? `<figure class="st-pull"><figcaption ${both("fh", UI.first)}>${UI.first[0]}</figcaption><blockquote ${both("fb", [firstEn, firstZh])}>${esc(firstEn)}</blockquote></figure>` : ""}
+  <div class="st-col st-plan">
+    <h2 class="st-h2" ${both("ph", UI.steps)}>${UI.steps[0]}</h2>
+    ${legend}
     ${stageHtml}
-    </section>
-  </article>
-  ${toc}
-</div>`;
+  </div>
+</article>`;
 
-  /* ---------------- related stories and the closing call to action */
+  /* ---------------- related stories as logo tiles, and the closing call to action */
   const others = shownStories(I).filter(o => o !== s);
   const rel = others.map(o => {
     const oc = cases[o.k], on = o.co || pair(oc.n), ot = pair(oc.t);
-    return `<a class="st-card" href="${storyPath(o)}"><span class="st-cl"><img class="${o.ink ? "ink" : ""}" src="${o.logo}" alt="${esc(on[0])}" style="--ch:${o.ch}px" decoding="async"></span><small ${both(`ri.${o.slug}`, o.ind)}>${esc(o.ind[0])}</small><h3 ${both(`rt.${o.slug}`, ot)}>${esc(ot[0])}</h3><span class="st-cm"><span ${both(`rr.${o.slug}`, [S.en.readc, S.zh.readc])}>${esc(S.en.readc)}</span><i aria-hidden="true">→</i></span></a>`;
+    return `<a class="st-card" href="${storyPath(o)}"><span class="st-tile" style="--cbg:${o.cover.bg};--cline:${o.cover.line}">${LINES}<img src="${o.logo}" alt="${esc(on[0])}" style="--th:${o.cover.th}px" decoding="async"></span><h3 ${both(`rt.${o.slug}`, ot)}>${esc(ot[0])}</h3><small ${both(`ri.${o.slug}`, o.ind)}>${esc(o.ind[0])}</small></a>`;
   }).join("");
-  const more = others.length ? `<section class="sec st-more" aria-labelledby="mH"><div class="ctr">
-  <div class="st-mh"><h2 class="h2" id="mH" ${both("mh", UI.more)}>${UI.more[0]}</h2><a class="tl" href="/customers#stories"><span ${both("sa", UI.seeAll)}>${UI.seeAll[0]}</span><i aria-hidden="true">→</i></a></div>
+  const more = others.length ? `<section class="st-more" aria-labelledby="mH"><div class="ctr">
+  <h2 class="st-mh" id="mH" ${both("mh", UI.more)}>${UI.more[0]}</h2>
   <div class="st-rel st-rel${others.length}">${rel}</div>
 </div></section>` : "";
-  const end = `<section class="sec st-endw"><div class="ctr"><div class="end">
+  const end = `<section class="st-endw"><div class="ctr"><div class="end">
   <h2 class="h2" ${both("eh", UI.endH)}>${UI.endH[0]}</h2>
   <p ${both("ep", UI.endP)}>${UI.endP[0]}</p>
   <div class="hcta"><a class="btn w" href="/#top" ${both("cta3", [S.en.cta, S.zh.cta])}>${esc(S.en.cta)}</a><a class="tl" href="/sample-plan"><span ${both("es", [S.en["end.s"], S.zh["end.s"]])}>${esc(S.en["end.s"])}</span><i aria-hidden="true">→</i></a></div>
@@ -199,8 +203,9 @@ export function storyPage(s, I) {
 ${header}
 <main class="sty">
 ${hero}
-${glance}
-${body}
+${cover}
+${facts}
+${art}
 ${more}
 ${end}
 </main>
@@ -238,99 +243,96 @@ const SCRIPT = `(function(){
   if (l0 === "zh") set("zh");
 })();`;
 
-/** The story pages' own styles, after /customers' (whose header, footer, buttons, headings and closing block they use). */
+/** The story pages' own styles, after /customers' (whose header, footer, buttons and closing block they use). Sizes are
+ *  read off Anthropic's and OpenAI's story pages (Dec 7): a 60px serif headline, a 520px cover, a ~590px reading column
+ *  at 17 to 21px, hairlines only between the facts. */
 const STORY_CSS = `
-/* ---------- customer story (Dec 7): Anthropic's and OpenAI's story layout */
+/* ---------- customer story (Dec 7): Anthropic's and OpenAI's story pages */
 body.st{background:#fff}
-.st-hero{padding-top:clamp(32px,5vw,72px)}
-.st-hg{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
-@media (min-width:1024px){.st-hg{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:72px;align-items:start}}
-.st-bc{display:flex;align-items:center;gap:8px;margin:0 0 32px;font-size:14px;line-height:20px;color:var(--muted)}
+.sty{--hair:#E6E8EC}
+.st-hero{padding-top:clamp(16px,2.4vw,28px)}
+.st-bc{display:flex;align-items:center;gap:8px;font-size:13px;line-height:20px;color:var(--muted)}
 .st-bc a{color:var(--ink2);text-decoration:none}.st-bc a:hover{color:var(--ink)}
-.st-eye{margin:0 0 16px;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.st h1{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,62px);line-height:1.06;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
-html[lang^="zh"] .st h1{font-family:var(--zhserif);font-weight:500;font-size:clamp(30px,4.2vw,50px);line-height:1.25;letter-spacing:0}
+.st-hc{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(48px,6.4vw,84px) 0 clamp(40px,5vw,64px)}
+.st-eye{margin:0 0 24px;padding:8px 12px;border-radius:8px;background:var(--bg);font-size:12px;line-height:12px;font-weight:500;color:var(--ink2)}
+.st h1{max-width:940px;font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,64px);line-height:1.06;letter-spacing:-.022em;color:var(--ink);text-wrap:balance}
+html[lang^="zh"] .st h1{font-family:var(--zhserif);font-weight:500;font-size:clamp(30px,4.2vw,52px);line-height:1.28;letter-spacing:0}
 .nb{white-space:nowrap}
 @media (max-width:359px){.nb{white-space:normal}}
-.st-dek{margin:24px 0 0;max-width:620px;font-size:19px;line-height:1.55;color:var(--ink2);text-wrap:pretty}
-.st-cta{display:flex;align-items:center;flex-wrap:wrap;gap:16px 28px;margin-top:36px}
-.st-fact{border-radius:24px;background:var(--bg);padding:28px}
-@media (min-width:1024px){.st-fact{padding:36px}}
-.st-logo{display:flex;align-items:center;justify-content:center;height:184px;margin:0 0 28px;padding:0 24px;border-radius:16px;background:#fff}
-.st-logo img{display:block;height:var(--lh,40px);width:auto;max-width:100%}
-.st-dl{margin:0;display:flex;flex-direction:column;gap:14px}
-.st-dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:baseline}
-.st-dl dt{font-size:14px;line-height:22px;color:var(--muted)}
-.st-dl dd{margin:0;font-size:15px;line-height:22px;color:var(--ink)}
-html[lang^="zh"] .st-dl div{grid-template-columns:64px minmax(0,1fr)}
-.st-k{margin:0 0 20px;font-family:var(--sans);font-size:14px;line-height:20px;font-weight:400;color:var(--ink2)}
-.st-glance{margin-top:clamp(56px,7vw,96px)}
-.st-stats{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
-@media (min-width:768px){.st-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}}
-.st-stats div{display:flex;flex-direction:column;gap:10px;padding:28px;border-radius:20px;background:var(--bg)}
-.st-stats strong{font-family:var(--serif);font-weight:300;font-size:clamp(40px,4.4vw,56px);line-height:1;letter-spacing:-.02em;color:var(--ink)}
-html[lang^="zh"] .st-stats strong{font-family:var(--zhserif);font-weight:500;letter-spacing:0;font-size:clamp(34px,3.6vw,46px)}
-.st-stats span{font-size:15px;line-height:1.45;color:var(--ink2);text-wrap:pretty}
-.st-body{display:grid;grid-template-columns:minmax(0,1fr);gap:56px;margin-top:clamp(64px,8vw,112px)}
-@media (min-width:1024px){.st-body{grid-template-columns:minmax(0,760px) 280px;justify-content:space-between;gap:72px}}
-.st-first .st-big{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(26px,2.8vw,34px);line-height:1.3;letter-spacing:-.01em;color:var(--ink);text-wrap:pretty}
-html[lang^="zh"] .st-first .st-big{font-family:var(--zhserif);font-weight:500;font-size:clamp(22px,2.4vw,28px);line-height:1.55;letter-spacing:0}
-.st-fig{margin:56px 0 0}
+.st-go{margin-top:32px}
+.st-cv,.st-tile{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--cbg);color:var(--cline)}
+.st-cv{height:clamp(240px,40vw,520px);border-radius:24px}
+.st-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.st-cv img{position:relative;display:block;height:var(--lh);width:auto;max-width:82%}
+.st-facts{margin-top:clamp(28px,3vw,40px)}
+.st-fact{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.st-dl{margin:0;display:flex;flex-direction:column;gap:6px}
+.st-dl div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:baseline}
+.st-dl dt{font-size:13px;line-height:20px;color:var(--muted)}
+.st-dl dd{margin:0;font-size:13px;line-height:20px;color:var(--ink)}
+html[lang^="zh"] .st-dl div{grid-template-columns:56px minmax(0,1fr)}
+.st-stat{display:flex;flex-direction:column;gap:8px}
+.st-stat strong{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.1;letter-spacing:-.015em;color:var(--ink)}
+html[lang^="zh"] .st-stat strong{font-family:var(--zhserif);font-weight:500;letter-spacing:0;font-size:26px}
+.st-stat span{font-size:14px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
+@media (min-width:768px) and (max-width:1023px){.st-fact{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px}.st-dl{grid-column:1/-1}}
+@media (min-width:1024px){.st-fact{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:0}.st-fact>*{padding:6px 28px;border-left:1px solid var(--hair)}}
+.st-art{margin-top:clamp(72px,8vw,112px)}
+.st-col{max-width:640px;margin:0 auto;padding-inline:max(24px,env(safe-area-inset-left,0px)) max(24px,env(safe-area-inset-right,0px))}
+.st-lead{margin:0;font-size:21px;line-height:1.6;color:var(--ink);text-wrap:pretty}
+html[lang^="zh"] .st-lead{font-size:19px;line-height:1.85}
+.st-fig{max-width:1048px;margin:clamp(48px,6vw,72px) auto 0;padding-inline:24px}
 .st-fig img{display:block;width:100%;height:auto;border-radius:20px;background:var(--bg)}
-.st-plan{margin-top:72px}
-.st-h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.2vw,40px);line-height:1.15;letter-spacing:-.015em;color:var(--ink)}
-html[lang^="zh"] .st-h2{font-family:var(--zhserif);font-weight:500;letter-spacing:0;line-height:1.35}
-.st-legend{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px 28px}
-.st-legend li{display:flex;align-items:center;gap:10px;font-size:14px;line-height:24px;color:var(--ink2)}
-.st-tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12.5px;line-height:1;font-weight:500;white-space:nowrap}
-.st-tag.y-a{background:rgba(63,154,98,.1);color:#2F7A4C}
-.st-tag.y-f{background:rgba(208,87,74,.1);color:#B5473B}
-.st-tag.y-r{background:rgba(59,111,217,.1);color:#2F5CB8}
-.st-tag.crit{background:var(--ink);color:#fff}
-.st-stage{margin-top:56px;scroll-margin-top:24px}
+.st-pull{max-width:880px;margin:clamp(56px,7vw,96px) auto 0;padding-inline:24px;text-align:center}
+.st-pull figcaption{font-size:13px;line-height:20px;color:var(--muted)}
+.st-pull blockquote{margin:14px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(26px,3vw,36px);line-height:1.28;letter-spacing:-.012em;color:var(--ink);text-wrap:balance}
+html[lang^="zh"] .st-pull blockquote{font-family:var(--zhserif);font-weight:500;font-size:clamp(22px,2.6vw,30px);line-height:1.6;letter-spacing:0}
+.st-plan{margin-top:clamp(64px,8vw,104px)}
+.st-h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(30px,3vw,36px);line-height:1.2;letter-spacing:-.015em;color:var(--ink)}
+html[lang^="zh"] .st-h2{font-family:var(--zhserif);font-weight:500;letter-spacing:0;line-height:1.4}
+.st-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 24px;margin:20px 0 0;font-size:14px;line-height:22px;color:var(--ink2)}
+.st-legend>span{display:flex;flex-direction:column}
+@media (max-width:599px){.st-legend{grid-template-columns:minmax(0,1fr);gap:4px}.st-legend>span{flex-direction:row;align-items:baseline;gap:6px}}
+.st-kd{font-size:13px;line-height:22px;font-weight:600}
+.st-kd.y-a{color:#2F7A4C}.st-kd.y-f{color:#B5473B}.st-kd.y-r{color:#2F5CB8}.st-kd.crit{color:var(--ink)}
+.st-stage{margin-top:52px;scroll-margin-top:24px}
 .st-shd{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.st-shd h3{margin:0;font-family:var(--serif);font-weight:400;font-size:26px;line-height:32px;letter-spacing:-.01em;color:var(--ink)}
+.st-shd h3{margin:0;font-family:var(--serif);font-weight:400;font-size:26px;line-height:34px;letter-spacing:-.01em;color:var(--ink)}
 html[lang^="zh"] .st-shd h3{font-family:var(--zhserif);font-weight:500;font-size:22px;letter-spacing:0}
-.st-rg{font-size:14px;line-height:32px;color:var(--muted);white-space:nowrap}
-.st-steps{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
-.st-step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;padding:24px 24px 24px 20px;border-radius:20px;background:var(--bg);scroll-margin-top:24px}
-.st-n{font-size:17px;line-height:26px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;text-align:center}
-.st-sb h4{margin:0;font-size:17px;line-height:26px;font-weight:600;color:var(--ink)}
-.st-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
-.st-d{margin:12px 0 0;font-size:16px;line-height:1.6;color:var(--ink2);text-wrap:pretty}
-.st-src{margin:16px 0 0;font-size:14px;line-height:1.6;color:var(--muted)}
+.st-rg{font-size:13px;line-height:34px;color:var(--muted);white-space:nowrap}
+.st-steps{list-style:none;margin:4px 0 0;padding:0}
+.st-step{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;margin-top:26px;scroll-margin-top:24px}
+.st-n{font-family:var(--serif);font-size:19px;line-height:28px;color:var(--muted);font-variant-numeric:tabular-nums}
+.st-sb h4{margin:0;font-size:18px;line-height:28px;font-weight:600;color:var(--ink)}
+.st-kind{display:flex;flex-wrap:wrap;gap:2px 14px;margin:2px 0 0}
+.st-d{margin:6px 0 0;font-size:17px;line-height:1.65;color:var(--ink2);text-wrap:pretty}
+html[lang^="zh"] .st-d{font-size:16px;line-height:1.85}
+.st-src{margin:24px 0 0 40px;font-size:13px;line-height:1.7;color:var(--muted)}
 .st-src a{color:var(--ink2);text-decoration:none;white-space:nowrap}.st-src a:hover{color:var(--ink);text-decoration:underline}
-.st-toc{display:none}
-@media (min-width:1024px){
-  .st-toc{display:flex;flex-direction:column;align-self:start;position:sticky;top:32px;padding:28px;border-radius:20px;background:var(--bg)}
-  .st-toc .st-k{margin-bottom:12px}
-  .st-toc nav{display:flex;flex-direction:column}
-  .st-toc nav a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-size:15px;line-height:22px;color:var(--ink);text-decoration:none}
-  .st-toc nav a:hover{color:var(--ink2)}
-  .st-tn{font-size:14px;line-height:22px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .st-tb{margin-top:20px;align-self:stretch}
-}
-.st-more .st-mh{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
-.st-rel{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:40px}
+.st-more{margin-top:clamp(96px,11vw,152px)}
+.st-mh{margin:0;text-align:center;font-family:var(--serif);font-weight:400;font-size:clamp(34px,4vw,48px);line-height:1.1;letter-spacing:-.02em;color:var(--ink)}
+html[lang^="zh"] .st-mh{font-family:var(--zhserif);font-weight:500;letter-spacing:0;line-height:1.3}
+.st-rel{display:grid;grid-template-columns:minmax(0,1fr);gap:40px 24px;margin-top:clamp(40px,5vw,64px)}
 @media (min-width:768px){.st-rel{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1280px){.st-rel4{grid-template-columns:repeat(4,minmax(0,1fr))}.st-rel3{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.st-card{display:flex;flex-direction:column;gap:12px;min-height:300px;padding:28px;border-radius:20px;background:var(--bg);color:var(--ink);text-decoration:none;transition:background .2s}
-.st-card:hover{background:var(--card)}
-.st-cl{display:flex;align-items:center;height:56px;margin-bottom:12px}
-.st-cl img{display:block;height:var(--ch,26px);width:auto;max-width:100%}
-.st-card small{font-size:13px;line-height:18px;color:var(--muted)}
-.st-card h3{margin:0;font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.3;letter-spacing:-.005em;text-wrap:pretty}
-html[lang^="zh"] .st-card h3{font-family:var(--zhserif);font-weight:500;font-size:19px;line-height:1.55;letter-spacing:0}
-.st-cm{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:16px;font-size:15px;line-height:22px}
-.st-cm i{font-style:normal;transition:transform .2s}.st-card:hover .st-cm i{transform:translateX(3px)}
-.st-endw{margin-bottom:clamp(56px,7vw,96px)}
+@media (min-width:1200px){.st-rel4{grid-template-columns:repeat(4,minmax(0,1fr))}.st-rel3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.st-card{display:flex;flex-direction:column;color:var(--ink);text-decoration:none}
+.st-tile{aspect-ratio:16/10;border-radius:14px}
+.st-tile img{position:relative;display:block;height:var(--th);width:auto;max-width:78%;transition:transform .3s ease}
+.st-card:hover .st-tile img{transform:scale(1.03)}
+.st-card h3{margin:18px 0 0;font-family:var(--sans);font-weight:500;font-size:17px;line-height:1.45;color:var(--ink);text-wrap:pretty}
+html[lang^="zh"] .st-card h3{font-size:16px;line-height:1.7}
+.st-card small{margin-top:6px;font-size:13px;line-height:18px;color:var(--muted)}
+.st-card:hover h3{color:var(--ink2)}
+.st-endw{margin:clamp(96px,11vw,152px) 0 clamp(56px,7vw,96px)}
 @media (max-width:767px){
-  .st-fact{padding:20px}
-  .st-logo{height:152px;margin-bottom:20px}
-  .st-dl div{grid-template-columns:92px minmax(0,1fr);gap:12px}
-  .st-stats{gap:12px}
-  .st-stats div{padding:22px 24px}
-  .st-step{grid-template-columns:28px minmax(0,1fr);padding:20px 20px 20px 14px}
-  .st-dek{font-size:18px}
+  .st-hc{padding:40px 0 36px}
+  .st-eye{margin-bottom:20px}
+  .st-go{margin-top:28px}
+  .st-cv{border-radius:20px}
+  .st-cv img{height:var(--lhm)}
+  .st-lead{font-size:19px}
+  .st-step{grid-template-columns:26px minmax(0,1fr);gap:6px}
+  .st-src{margin-left:32px}
 }
+@media (prefers-reduced-motion:reduce){.st-tile img{transition:none}}
 `;
