@@ -27,6 +27,9 @@ on:
       - supabase/functions/_shared/soundalike.ts
       - supabase/functions/tts/index.ts
       - scripts/eval/dictation-*.ts
+      - src/ear/**
+      - src/EarOffer.tsx
+      - scripts/ear-e2e.mjs
       - .github/workflows/dictation-eval.yml
 concurrency:
   group: dictation-eval
@@ -59,3 +62,21 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with: { name: dictation-eval, path: "dictation-ears.json\ndictation-edit.json", retention-days: 90, if-no-files-found: ignore }
+  device:
+    # the device ear (Dec 7, src/ear) in a real browser under production's CSP (npm run test:ear): SenseVoice
+    # downloaded from Hugging Face at its pinned commit and checked, real Mandarin (FLEURS) from a fake microphone heard
+    # a phrase at a time, the words in the box. Fails the run when it doesn't.
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm ci --prefix worker/filer
+      - name: Chromium
+        run: cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Python to read the FLEURS clip
+        run: python3 -m pip install --break-system-packages numpy soundfile
+      - name: The device ear in a real browser
+        run: npm run test:ear

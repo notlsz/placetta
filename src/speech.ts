@@ -186,10 +186,16 @@ void everyEar;
 export type Ears = { ears: Partial<Record<VoiceLang, Ear | null>>; any: Ear | null };
 export const NO_EARS: Ears = { ears: {}, any: null };
 const hears = (e?: Ear | null) => !!e && e !== "none";
-/** Where one dictation is heard. The server whenever it has an ear for that language (it hears it better than any
- *  browser: scripts/eval/dictation-ears.ts); else the browser's own ear, live; else, for a browser that can't hear,
- *  any ear the server has; "none" when nothing here can hear. An ear not yet known counts as none. */
-export function dictationRoute(o: { server: boolean; ear: Ear | null; any?: Ear | null; lang: VoiceLang; live: boolean }): "server" | "browser" | "none" {
+/** The server's ears that bill (on only with the founder's VOICE_PAID=1): each hears its languages better than the
+ *  device ear, so it goes first; the free ones (Azure's free tier, Groq's Whisper) come after the device ear. */
+export const PAID_EARS: readonly Ear[] = ["alibaba", "wispr", "openai"];
+/** Where one dictation is heard, best first: a paid server ear for that language; the device ear (src/ear: SenseVoice
+ *  or Fun-ASR on this device, once downloaded; English only where the browser can't hear, since Chrome and Safari hear
+ *  English as well, live); a free server ear for the language; the browser's own ear, live; for a browser that can't
+ *  hear, any ear the server has; "none" when nothing here can hear. An ear not yet known counts as none. */
+export function dictationRoute(o: { server: boolean; ear: Ear | null; any?: Ear | null; lang: VoiceLang; live: boolean; device?: boolean }): "server" | "device" | "browser" | "none" {
+  if (o.server && hears(o.ear) && PAID_EARS.includes(o.ear!)) return "server";
+  if (o.device && (o.lang !== "en" || !o.live)) return "device";
   if (o.server && hears(o.ear)) return "server";
   if (o.live) return "browser";
   return o.server && hears(o.any ?? o.ear) ? "server" : "none";

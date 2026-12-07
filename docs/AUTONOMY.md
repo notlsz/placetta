@@ -82,6 +82,12 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-07, night: by hand (the founder: "especially for the speaking in english, cantonese, and chinese make
+  accuracy and speed 100x better ... as great as Wispr Flow", and icons for the store outcomes). Open speech models
+  measured on real speech (FLEURS, WenetSpeech-Wu); SenseVoice now hears Mandarin (3.4%), Cantonese (9.2%) and mixed
+  speech on the person's own device, and Fun-ASR-Nano hears Shanghainese (31.9%), free, after a one-time download they
+  choose; English stays with the browser. Phrases are heard while the next is spoken, and every dictation lands in the
+  box at once, the editor's version replacing it a moment later. The store's three outcomes have their own drawings.
 - 2026-12-07 05:00 UTC, autonomy builder: a connected app fills the store and its forms (item 1, done for Square,
   Clover, Shopify and Google Business Profile; Toast keeps no location read yet, a new item). Store records now keep a
   phone and hours (src/model.ts Store). When one of those apps is connected, the app reads its locations once for each
