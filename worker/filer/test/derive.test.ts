@@ -1077,6 +1077,35 @@ test("whose country a box asks for, from its neighbours where its own words don'
   assert.equal(okX("Španjolska", box("DRŽAVA SJEDIŠTA"), hr), false);
 });
 
+test("whose country a box asks for, in more of the words forms use: plurals, Catalan, legal persons, capitalised Cyrillic and Greek, and words that end in an accent", () => {
+  // each box's own selector: labels in Cyrillic or Greek would all share one from box()
+  const at = (labels: string[], i: number) => { const page = labels.map((l, k) => box(l, { selector: `#k${k}` })); return { c: page[i], page }; };
+  const cases: [string[], number, string, string, string[]][] = [
+    // a plural "Nationalities" or "Nationalités" beside a person's first names and birth date is the person's
+    [["First names", "Date of birth", "Nationalities"], 2, "https://www.example.com/x", "Mexican", ["American", "Spanish"]],
+    [["Prénoms", "Date de naissance", "Nationalités"], 2, "https://www.service-public.fr/x", "Mexique", ["États-Unis", "Espagne"]],
+    [["Prénoms", "Date de naissance", "Nationalité"], 2, "https://www.service-public.fr/x", "Mexique", ["États-Unis", "Espagne"]],
+    // Catalan: "Nacionalitat" beside "Data de naixement"
+    [["Data de naixement", "Lloc de naixement", "Nacionalitat"], 2, "https://www.govern.ad/x", "Mèxic", ["Estats Units", "Espanya"]],
+    // a nationality "for individuals" is a person's
+    [["Nationality (for individuals)"], 0, "https://www.example.com/x", "Mexican", ["American"]],
+    // a block for legal persons is a company's, in Romanian, Spanish, French, Polish and Russian
+    [["legislaţia (pentru persoane juridice străine)", "ţara"], 1, "https://www.asp.gov.md/x", "Statele Unite ale Americii", ["Mexic"]],
+    [["Persona jurídica", "Razón social", "País"], 2, "https://www.agenciatributaria.es/x", "Estados Unidos", ["México"]],
+    [["Personne morale", "Dénomination", "Pays"], 2, "https://www.service-public.fr/x", "États-Unis", ["Mexique"]],
+    [["Osoba prawna", "Nazwa", "Kraj"], 2, "https://www.gov.pl/x", "Stany Zjednoczone", ["Meksyk"]],
+    [["Юридическое лицо", "Наименование", "Страна"], 2, "https://www.nalog.ru/x", "Соединенные Штаты", ["Мексика"]],
+    // a capitalised Greek country box, and a Portuguese word for where a company was formed that ends in "ção"
+    [["Χώρα έδρας"], 0, "https://www.aade.gr/x", "Ηνωμένες Πολιτείες", ["Μεξικό"]],
+    [["País de constituição"], 0, "https://www.gov.pt/x", "Estados Unidos", ["México"]],
+  ];
+  for (const [labels, i, site, yes, nos] of cases) {
+    const { c, page } = at(labels, i);
+    assert.ok(okX(yes, c, site, page), `${labels.join(" | ")} takes ${yes}`);
+    for (const no of nos) assert.equal(okX(no, c, site, page), false, `${labels.join(" | ")} takes no ${no}`);
+  }
+});
+
 test("a residence that a company has too does not say whose; where only a person lives, or beside a person, it does", () => {
   const uy = "https://www.gub.uy/form351.pdf", de = "https://www.example.de/antrag.pdf", pl = "https://www.podatki.gov.pl/nip2.pdf", es = "https://sede.agenciatributaria.gob.es/form.pdf";
   // a non-resident company's "País de residencia" or the owner's: not said, so neither rewritten
