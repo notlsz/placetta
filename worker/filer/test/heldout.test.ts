@@ -121,6 +121,13 @@
 // for it: 30 of its 38 boxes, 30 of 39 right values, and 71 of its 163 values listed for another box let in (it lists
 // no value rewritten wrongly); after Nordic register numbers, a signer's "Full Name", a third party's block, a box
 // that asks for a script, "résidant à", an event's or a period's date and Arabic money words are read, 31, 31 and 35.
+// heldout-world-8.json: 70 boxes from official forms of 15 more countries and territories (Angola to the US Virgin
+// Islands), collected blind on 2026-12-07 for a Brazilian company and its Nigerian director living in Lisbon; scored
+// before any change for it: 41 of its 54 boxes, 49 of 75 right values, and 33 whole approved values listed as wrong
+// let in (it lets in no value listed wrong or unsure for its own part); after a company's seat, a box's own country
+// words without accents, a manager's role in Russian, a patronymic left blank, a person's block beside a company's, a
+// date of filing, an attached document's yes or no, a PO box and an amount in the form's own language are read, 45,
+// 56 and 11 (and the 20 sets before it 1,184 right of 1,380 became 1,185, and 426 wrong whole values 421).
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -139,7 +146,7 @@ type Set = { approved: [string, string][]; items: Item[] };
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Set;
 // 1: collected first, with the rules written against it; 2: collected after, scored before any change for it
 // names: person-name boxes, collected before the name rules and scored on main first
-const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json"), world: load("heldout-world.json"), "world-2": load("heldout-world-2.json"), "world-3": load("heldout-world-3.json"), "world-4": load("heldout-world-4.json"), "world-5": load("heldout-world-5.json"), "world-6": load("heldout-world-6.json"), "world-7": load("heldout-world-7.json") };
+const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json"), world: load("heldout-world.json"), "world-2": load("heldout-world-2.json"), "world-3": load("heldout-world-3.json"), "world-4": load("heldout-world-4.json"), "world-5": load("heldout-world-5.json"), "world-6": load("heldout-world-6.json"), "world-7": load("heldout-world-7.json"), "world-8": load("heldout-world-8.json") };
 const payloadOf = (set: Set): Payload => ({ fields: set.approved.map(([en, value]) => ({ label: { en, zh: en }, value })) });
 
 const control = (r: Raw, n: number): Control => ({ selector: `#c${n}`, tag: "input", type: "text", label: "", name: "", id: "", autocomplete: "", value: "", ...r });
@@ -318,11 +325,12 @@ const KNOWN: Record<string, string[]> = {
   "world-4": [
     // its collector counts these unsure: a planned opening in St Kitts and Nevis's commencement date, the director's
     // incorporation date in the Virgin Islands' order where the page's month-first box is out of reach, an amount with
-    // its currency's code, an opening in words, a planned opening in the Cook Islands' "Organisation Start Date", and an
+    // its currency's code (French Polynesia's and Haiti's capital), an opening in words, a planned opening in the Cook Islands' "Organisation Start Date", and an
     // unpadded day where the form names the parts in words
     "kn-mof-bol-f1-commencement-date: 15-03-2027", "vg-trade-dept-trade-licence-application-date-of-incorporation: 17/04/2019",
     "vg-trade-dept-trade-licence-application-date-of-incorporation: 17 April 2019", "pf-dicp-demande-agrement-capital: MXN 50 000",
-    "pf-dicp-demande-agrement-capital: 50 000 MXN", "pf-dicp-demande-agrement-date-mise-en-exploitation: 15 mars 2027",
+    "pf-dicp-demande-agrement-capital: 50 000 MXN", "ht-dgi-formd-capital-actions: 50 000 MXN",
+    "pf-dicp-demande-agrement-date-mise-en-exploitation: 15 mars 2027",
     "ck-rmd-rm2-organisation-start-date: 15/03/2027", "tl-serve-f1-3-tt-rekerente-loron-moris: 4/11/1987",
     // one box asks for a place and a date together ("Place and date of establishment (founding)"): the date alone is
     // the model's to leave out
@@ -562,7 +570,7 @@ test("held-out boxes from 15 more countries, collected blind: a box takes only a
     // nor the trading name in a box for the applicant's own name, nor a company's country in a director's residential
     // country (world-6's rules)
     "pw-brt-tax001a-applicant-name: Koyo", "tc-business-licence-form1-applicants-name: Koyo", "mm-dica-f5-director-residential-country: Japan"]) assert.ok(!s.placed_in.includes(v), v);
-  assert.equal(s.placed_in.length, 56);
+  assert.equal(s.placed_in.length, 54);
   // a director's name approved in parts goes joined into a box for a person by role: "Director Name", "2. Contact
   // Person:", "Applicant's Name" over "Business Name", and a bare "Name" under "Details of applicant"
   for (const v of ["sb-ird-taa1a-schedule-director-name: Nour Amira El-Masry", "fm-roc-corporation-annual-report-contact-person: Nour Amira El-Masry",
@@ -631,7 +639,7 @@ test("held-out boxes from 15 more countries and territories, collected blind: a 
   assert.equal(s.fields_filled, 32);
   assert.equal(s.right_allowed, 33);
   // a French declarant writes their surname first where the line asks for "NOM ET PRENOM", and a signatory's name and
-  // capacity go in one box with the capacity in French (world-8's rules)
+  // capacity go in one box with the capacity in French (rules from world-7's misses)
   for (const v of ["wf-sivap-import-vegetaux-je-soussigne: IYER Arjun Vikram", "yt-daaf-demande-unique-subvention-signataire: IYER Arjun Vikram, directeur général"]) assert.ok(!s.missed.includes(v), v);
   // Åland's "FO-nummer" and Svalbard's "f.nr./d.nr./org.nr" take no Mexican RFC or Indian passport number
   for (const v of ["ax-alr-foder-fo-nummer: TRC150612AB3", "ax-alr-foder-fo-nummer: Z7731490", "sj-nfd-kjoper-bygg-svalbard-fnr-dnr-orgnr: TRC150612AB3", "sj-nfd-kjoper-bygg-svalbard-fnr-dnr-orgnr: Z7731490",
@@ -651,7 +659,7 @@ test("held-out boxes from 15 more countries and territories, collected blind: a 
     // director's given names
     "re-prefecture-ouverture-tardive-a-compter-du: 2015-06-12", "re-prefecture-ouverture-tardive-a-compter-du: 1979-02-27", "re-prefecture-ouverture-tardive-soiree-du: 2027-09-01",
     "ly-cbl-founder-disclosure-capital: US$1,200,000", "ly-cbl-founder-disclosure-proposed-company-name: Arjun Vikram",
-    // Norwegian's "Nasjonalitet" is a citizenship: no country someone only lives in (world-8's rules)
+    // Norwegian's "Nasjonalitet" is a citizenship: no country someone only lives in (rules from world-7's misses)
     "sj-nfd-kjoper-bygg-svalbard-nasjonalitet: United Arab Emirates"]) assert.ok(!s.placed_in.includes(v), v);
   assert.equal(s.placed_in.length, 34);
   // what's left: dates in another order than a date picker's, a nationality in Norwegian where the box could be the
@@ -659,10 +667,42 @@ test("held-out boxes from 15 more countries and territories, collected blind: a 
   assert.equal(s.missed.length, 6);
 });
 
+test("held-out boxes from 15 more countries and territories, collected blind: a company's seat, whose email and ID, a filing's date, an attached document, and money in the form's language", () => {
+  const s = score("world-8");
+  assert.equal(s.fields_filled, 45);
+  assert.equal(s.right_allowed, 56);
+  // a "siège social" or "место нахождения" is the company's address, whole on one line with the country in the form's
+  // language; a street box under a city box takes the street and its district; a capital is written the form's way;
+  // and "Руководитель (фамилия, собственное имя, отчество)" takes a director with no patronymic
+  for (const v of ["cd-cnss-modae-siege-social: Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brésil",
+    "gf-dgtm-dechets-siege-social: Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brésil",
+    "by-mart-torgreestr-mesto-nakhozhdeniya: Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Бразилия",
+    "ao-iapi-pedido-registo-endereco: Rua 7 de Setembro 1240, Setor Central", "cf-arcep-sva-capital: 350 000 BRL", "cf-arcep-sva-capital: BRL 350 000",
+    "by-mart-torgreestr-rukovoditel: Okonkwo-Bello Ngozi Adaeze"]) assert.ok(!s.missed.includes(v), v);
+  // a filing's own date takes no founding day, opening or birthday; a person's ID or email no company's; a company's
+  // director's box no company name; a trading name no director's names; a country box under an address abroad no other
+  // country; a yes or no about an attached document no answer of the company's; and a TIN no passport number
+  for (const v of ["ss-nca-form009-date-of-submission: 2027-03-15", "ss-nca-form009-date-of-submission: 2018-10-23", "ss-nca-form009-date-of-submission: 1984-07-03",
+    "ga-cnss-affiliation-numero-piece-identite: 48.217.603/0001-36", "ga-cnss-affiliation-email-personnel: contato@sabordocerrado.example",
+    "gn-arpt-form16-fonde-pouvoir-email: contato@sabordocerrado.example", "by-mart-torgreestr-kontakty: ngozi.okonkwo@sabordocerrado.example",
+    "by-mart-torgreestr-rukovoditel: Sabor do Cerrado Alimentos Ltda.", "pm-dtam-sii-appellation-commerciale: Ngozi Adaeze", "pm-dtam-sii-appellation-commerciale: Okonkwo-Bello",
+    "pm-dtam-sii-appellation-commerciale: Sabor do Cerrado Alimentos Ltda.", "ao-iapi-pedido-registo-pais: Portugal", "ao-iapi-pedido-registo-pais: Nigeria",
+    "ao-iapi-pedido-registo-exame-anterior: Yes", "ao-iapi-pedido-registo-exame-anterior: No", "ao-iapi-pedido-registo-data-primeiro-pedido: 2018-10-23",
+    "ao-iapi-pedido-registo-data-primeiro-pedido: 2027-03-15", "mq-deal-aot-personne-physique-naissance: 1984-07-03",
+    "ss-nca-form009-address: Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal",
+    "gp-daaf-alan-adresse-numerique: Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brazil", "vi-bir-lic1-tin: A09264117",
+    "aw-impuesto-div-persoonsnummer: A09264117"]) assert.ok(!s.placed_in.includes(v), v);
+  assert.equal(s.placed_in.length, 11);
+  // what's left: dates in another order than a date picker's, a nationality and a position in French ("Nigérian(e)",
+  // "Associé(e) gérant(e)"), a whole address with its country in Portuguese, a surname-first name in French, a "DBA"
+  // name, a Russian "или его аналог" tax number and one contacts box for phone, site and email together
+  assert.equal(s.missed.length, 19);
+});
+
 test("held-out boxes from 20 more countries, collected blind: which date a box asks for, in its country's order", () => {
   const s = score("world-2");
   assert.equal(s.fields_filled, 50);
-  assert.equal(s.right_allowed, 66);
+  assert.equal(s.right_allowed, 67);
   // a planned opening never in "Date of Incorporation", a birthday never in "Date of establishment" or a commencement
   // date, and a company from abroad's incorporation or opening never in the local registry's date
   for (const v of ["sc-src-bizreg-co-date-of-incorporation: 15/06/2027", "sc-src-bizreg-co-date-of-incorporation: 02/08/1979", "ai-ird-f3-date-of-establishment: 02-08-1979",
@@ -671,7 +711,9 @@ test("held-out boxes from 20 more countries, collected blind: which date a box a
   for (const v of ["sc-src-bizreg-co-date-of-incorporation: 17/05/2021", "ai-ird-f3-officer-birth-date: 02-08-1979", "gy-gra-g0016-date-business-started: 20270615"]) assert.ok(!s.missed.includes(v), v);
   // a director's name approved in parts goes joined into a box for the director's name or a name as in a passport
   for (const v of ["kh-gdt-toi01-name-of-director: Tomás Andrés Ríos Vidal", "bt-doi-investor-permit-name-as-in-passport: Tomás Andrés Ríos Vidal"]) assert.ok(!s.missed.includes(v), v);
-  assert.equal(s.missed.length, 39);
+  // a "Siège social" is the company's registered address, whole on one line (set 8's rules)
+  assert.ok(!s.missed.includes("nc-dsf-existence-siege-social: Suite 4, 210 George Street, Sydney NSW 2000, Australie"));
+  assert.equal(s.missed.length, 38);
 });
 
 test("held-out boxes from 20 more countries: an amount in its own currency and kind, a count of the same thing, an ID of the same register", () => {
@@ -731,7 +773,7 @@ test("held-out boxes: whose name and address a box asks for, the company's or a 
     "rs-apr-turizam-podnosilac-prezime: Ana Luísa", "bs-scb-fcsp-company-name-of-applicant: Kestrel Lane Tea House Limited", "tn-jibaya-dec-empl-raison-sociale: Kestrel Lane",
     "na-namfisa-fms37-trading-names: Kestrel Lane Tea House Limited"]) assert.ok(!w.placed_in.includes(v), v);
   // and no right value lost
-  assert.equal(s.right_allowed, 66);
+  assert.equal(s.right_allowed, 67);
   assert.equal(w.right_allowed, 51);
 });
 
@@ -742,7 +784,7 @@ test("held-out boxes: whose phone a box asks for, and no phone in a fax box", ()
   assert.ok(!s.placed_in.includes("mt-cfr-vatreq-business-telephone-no: +1 604 555 0142"));
   for (const v of ["am-src-nonresident-tin-residence-phone: +64 9 300 1234", "eg-gafi-citizenship-applicant-phone: +64 9 300 1234", "np-doind-forma-foreign-fax-website: +64 9 300 1234",
     "np-doind-forma-foreign-fax-website: +65 8123 4567"]) assert.ok(!w.placed_in.includes(v), v);
-  assert.equal(s.right_allowed, 66);
+  assert.equal(s.right_allowed, 67);
   assert.equal(w.right_allowed, 51);
 });
 
@@ -757,7 +799,7 @@ test("held-out boxes: which country a box asks for, a mobile's own box, and no e
     "mc-mcipo-das-demandeur-rue: New Zealand", "lv-vid-vat-third-country-postal-code: New Zealand", "md-asp-sucursala-fondator-localitatea: Singapore",
     "li-llv-vwbp-antragsteller-sitz: Singapore", "rs-apr-turizam-podnosilac-pasos-drzava: Brazil", "rs-apr-turizam-podnosilac-pasos-drzava: Singapore",
     "na-namfisa-fms37-director-mobile: +64 9 300 1234", "np-doind-forma-foreign-fax-website: office@kestrellane.example"]) assert.ok(!w.placed_in.includes(v), v);
-  assert.equal(s.right_allowed, 66);
+  assert.equal(s.right_allowed, 67);
   assert.equal(w.right_allowed, 51);
 });
 
@@ -771,7 +813,7 @@ test("held-out boxes: a yes or no the approved countries decide, and no yes for 
   assert.ok(!v.placed_in.includes("in-gst-citizen-of-india: No"));
   // and no right value lost
   assert.equal(w.right_allowed, 51);
-  assert.equal(score("world-2").right_allowed, 66);
+  assert.equal(score("world-2").right_allowed, 67);
   assert.equal(v.fields_filled, 20);
 });
 
@@ -792,5 +834,5 @@ test("held-out boxes: Albanian country words, a count's part, an office's addres
   assert.ok(!s.missed.includes("mt-cfr-vatreq-declaration-name: Tomás Andrés Ríos Vidal"));
   // and no right value lost
   assert.equal(w.right_allowed, 51);
-  assert.equal(s.right_allowed, 66);
+  assert.equal(s.right_allowed, 67);
 });

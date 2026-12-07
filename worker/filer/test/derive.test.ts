@@ -2126,3 +2126,70 @@ test("a French declarant's surname first, a signer's name and position in one bo
   assert.equal(ok("United Arab Emirates", nat, undefined, no), false);
   assert.ok(ok("India", nat, undefined, no));
 });
+
+test("a company's seat, whose email and ID a box asks for, a filing's date, an attached document, and an amount in the form's language (blind world set 8, 2026-12-07)", () => {
+  const P8: Payload = { fields: ([["Business name", "Sabor do Cerrado Alimentos Ltda."], ["Trading name", "Sabor do Cerrado"], ["Country of incorporation", "Brazil"], ["Company number", "48.217.603/0001-36"],
+    ["Date of incorporation", "2018-10-23"], ["Registered office address", "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brazil"], ["Business phone", "+55 62 3224 7781"],
+    ["Business email", "contato@sabordocerrado.example"], ["Website", "https://sabordocerrado.example"], ["Director's given names", "Ngozi Adaeze"], ["Director's family name", "Okonkwo-Bello"],
+    ["Director's date of birth", "1984-07-03"], ["Director's nationality", "Nigeria"], ["Director's country of residence", "Portugal"],
+    ["Director's residential address", "Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal"], ["Director's phone", "+351 912 448 106"], ["Director's email", "ngozi.okonkwo@sabordocerrado.example"],
+    ["Director's passport number", "A09264117"], ["Director's position", "Managing Partner"], ["Number of employees", "27"], ["Share capital", "BRL 350,000"], ["Expected annual sales", "EUR 2,400,000"],
+    ["Planned start of activity", "2027-03-15"], ["Will the business sell alcohol?", "Yes"], ["Will food be prepared on site?", "No"]] as [string, string][]).map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+  const ok = (v: string, c: Control, page: Control[] = [c], site?: string) => !!fieldFor(v, P8, c, page, site);
+  const pg = (...l: (string | [string, Partial<Control>])[]) => l.map((x) => typeof x === "string" ? box(x) : box(x[0], x[1]));
+  const seat = "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brazil", co = "Sabor do Cerrado Alimentos Ltda.";
+  // a "SIEGE SOCIAL" or "Место нахождения юридического лица" is the company's address, whole, with its country in the
+  // form's language
+  const cd = pg("N°RCCM", "REF. ACTE DE CREATION (POUR LES AUTRES)", "SIEGE SOCIAL", "NOMBRE DE SIEGES D'EXPLOITATION", "ADRESSE(S) DU (DES) SIEGE(S) D'EXPLOITATION", ["ADRESSE E-MAIL", { type: "email" }]);
+  assert.ok(ok("Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brésil", cd[2], cd, "https://cnss.cd/form.pdf"));
+  const by = pg("Полное наименование юридического лица либо фамилия, собственное имя, отчество (если таковое имеется) индивидуального предпринимателя",
+    "Место нахождения юридического лица либо место жительства индивидуального предпринимателя",
+    ["Фамилия, собственное имя, отчество (если таковое имеется) руководителя юридического лица (иного лица, уполномоченного в соответствии с учредительным документом действовать от имени юридического лица)", { hint: "фамилия, собственное имя, отчество (если таковое имеется)" }]);
+  assert.ok(ok("Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Бразилия", by[1], by, "https://osipovichi.gov.by/form.pdf"));
+  // a manager's name asked surname first with a patronymic "if there is one" takes a director who has none, and no
+  // company's name, while the company's own box still takes it
+  assert.ok(ok("Okonkwo-Bello Ngozi Adaeze", by[2], by, "https://osipovichi.gov.by/form.pdf"));
+  assert.equal(ok(co, by[2], by, "https://osipovichi.gov.by/form.pdf"), false);
+  assert.ok(ok(co, by[0], by, "https://osipovichi.gov.by/form.pdf"));
+  // a street box beside a PO box and a town takes the street; a country box under an applicant's address no other
+  // country than the company's
+  const ao = pg("1- O REQUERENTE", "NOME OU DENOMINAÇÃO SOCIAL", "ENDEREÇO", "CAIXA POSTAL", "LOCALIDADE", "PAÌS", "TELEFONE", "FAX");
+  assert.ok(ok("Rua 7 de Setembro 1240, Setor Central", ao[2], ao, "https://gue.gov.ao/form.pdf"));
+  for (const v of ["Portugal", "Nigeria"]) assert.equal(ok(v, ao[5], ao, "https://gue.gov.ao/form.pdf"), false, v);
+  // a yes or no about a document attached ("EM ANEXO") takes none of the company's answers, and the date of an
+  // earlier filing ("DATA DO 1º PEDIDO") no founding day or opening
+  const ao2 = pg("3- EXAME DE ANTERIORIDADE/ BUSCA", ["PROVA DE UM EXAME ANTERIOR EM ANEXO", { type: "radio", options: ["SIM", "NÃO"] }], "4- REIVINDICAÇÃO DE PRIORIDADE",
+    ["DATA DO 1º PEDIDO", { type: "date", hint: "…/…/…" }], "PAÍS DO 1º PEDIDO", "SOB O Nº");
+  for (const v of ["Yes", "No"]) assert.equal(ok(v, ao2[1], ao2, "https://gue.gov.ao/form.pdf"), false, v);
+  for (const v of ["2018-10-23", "2027-03-15"]) assert.equal(ok(v, ao2[3], ao2, "https://gue.gov.ao/form.pdf"), false, v);
+  // a capital in French, grouped the form's way, with its currency's code before or after; never the sales
+  const cf = pg("I. RENSEIGNEMENTS ADMINISTRATIFS", "Raison sociale", "Capital", "RCCM (1)", "Siège Social", "Boite Postale", "Téléphone");
+  for (const v of ["350 000 BRL", "BRL 350 000"]) assert.ok(ok(v, cf[2], cf, "https://www.arcep.cf/form.pdf"), v);
+  assert.equal(ok("EUR 2,400,000", cf[2], cf, "https://www.arcep.cf/form.pdf"), false);
+  // a filing's own date ("Date of submission") takes no approved date, and an institution's address no person's home
+  const ss = pg("Name of Representative", "Title", "Department", ["Date of submission", { type: "date" }], "When issued, license Owner will be", "Address of the Owner");
+  for (const v of ["2018-10-23", "2027-03-15", "1984-07-03"]) assert.equal(ok(v, ss[3], ss, "https://nca.gov.ss/form.pdf"), false, v);
+  const ss2 = pg("4. Applicant Detail (All fields are mandatory)", "Institution Name", "Address", "Applicant is a(n): (Tick as applicable)", "Telephone");
+  assert.equal(ok("Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal", ss2[2], ss2, "https://nca.gov.ss/form.pdf"), false);
+  assert.ok(ok(seat, ss2[2], ss2, "https://nca.gov.ss/form.pdf"));
+  // a person's identity document and "E-mail personnel" take none of the company's, and an e-mail under a holder of
+  // powers ("Fondé du Pouvoir") is that person's
+  const ga = pg("Pays d'origine", "Nationalité", "Pièce d'identité", "N° de la pièce d'identité", "Adresse personnelle", "Téléphone personnel", ["E-mail personnel", { type: "email" }]);
+  assert.equal(ok("48.217.603/0001-36", ga[3], ga, "https://cnss.ga/form.pdf"), false);
+  assert.ok(ok("A09264117", ga[3], ga, "https://cnss.ga/form.pdf"));
+  const gn = pg("Description des activités", "Fondé du Pouvoir", "Nom et Prénom(s)", "Téléphone (+224)", ["E-mail", { type: "email" }], "2. ENGAGEMENT DU DEMANDEUR");
+  for (const [c, page, site] of [[ga[6], ga, "https://cnss.ga/form.pdf"], [gn[4], gn, "https://www.arpt.gov.gn/form.pdf"]] as [Control, Control[], string][]) {
+    assert.equal(ok("contato@sabordocerrado.example", c, page, site), false, c.label);
+    assert.ok(ok("ngozi.okonkwo@sabordocerrado.example", c, page, site), c.label);
+  }
+  // an "APPELLATION COMMERCIALE" is a trading name: no director's names and no legal name
+  const pm = pg("RAISON SOCIALE :", ["APPELLATION COMMERCIALE : (le cas échéant)", { hint: "le cas échéant" }], "N° SIRET/SIREN :", "Code APE :", "Date création de la structure :", "NOM Prénom du représentant légal :");
+  for (const v of ["Ngozi Adaeze", "Okonkwo-Bello", co]) assert.equal(ok(v, pm[1], pm, "https://www.saint-pierre-et-miquelon.developpement-durable.gouv.fr/form.pdf"), false, v);
+  assert.ok(ok("Sabor do Cerrado", pm[1], pm, "https://www.saint-pierre-et-miquelon.developpement-durable.gouv.fr/form.pdf"));
+  // the part of a form for an applicant who is a natural person is for no company's director
+  const mq = pg("Vous êtes un personne physique :", "Nom :", "Prénoms :", "Date et lieu de naissance:", "Commune :", "Pays :", "Adresse personnelle");
+  assert.equal(ok("1984-07-03", mq[3], mq, "https://www.martinique.developpement-durable.gouv.fr/form.pdf"), false);
+  // a TIN that asks for an EIN or an SSN takes no passport number
+  const vi = pg("Name:", ["Tax Identification Number:", { hint: "9-digit EIN or 9-digit SSN" }], "Type of Business:");
+  assert.equal(ok("A09264117", vi[1], vi, "https://bir.vi.gov/form.pdf"), false);
+});

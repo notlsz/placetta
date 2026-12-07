@@ -4988,3 +4988,39 @@ browser from a shell is not allowed here at all.
 **Rules.**
 - Before running a filer test file outside CI, look for `openBrowser`, `chromium`, `playwright` and `launch(` in it,
   and run only the files with none. The others are CI's, as CLAUDE.md says of every browser suite.
+
+## 2026-12-07: an eighth blind set put a company's email in a person's box and missed every "siège social"
+
+**What happened.** The eighth blind set (70 boxes from 15 more countries and territories, a Brazilian company and its
+Nigerian director living in Lisbon) was scored before any change for it: 41 of 54 boxes, 49 of 75 right values, and 33
+whole approved values let into boxes they don't belong in. Gabon's "E-mail personnel" and Guinea's e-mail under "Fondé
+du Pouvoir" took the company's email, Gabon's "N° de la pièce d'identité" the company's number, and the US Virgin Islands'
+"Tax Identification Number" (an EIN or SSN) and Aruba's "Persoonsnummer" the passport. South Sudan's "Date of
+submission" took the founding day, the opening and the birthday, and Angola's "DATA DO 1º PEDIDO" the first two.
+Angola's "PROVA DE UM EXAME ANTERIOR EM ANEXO" took "Yes" and "No", answers to questions about alcohol and food.
+Saint Pierre and Miquelon's "APPELLATION COMMERCIALE" took the legal name and the director's names, and Belarus's
+manager's box took the company's name but not the director's. The Congo's and French Guiana's "SIEGE SOCIAL" and
+Belarus's "Место нахождения юридического лица" took no address, and the Central African Republic's "Capital" no
+capital in French.
+
+**Why.** A seat was read as an address only where it said "address". A box's country words were matched with their
+accents, so "PAÌS" (Angola's own spelling) was no country box. A person's block was read by its own box's words, not
+the boxes before it. "Pièce d'identité" and "personnel" were not a person's words. A filing's date was not one of the
+date kinds. A yes or no was matched to any approved answer, though the box asked about a document attached. "Caixa
+postal" beside a street box made the street box one of many parts. An amount was grouped only in the site's main
+locale. "Руководитель" was no role, and a patronymic "if there is one" made a whole name a part.
+
+**Rules.**
+- "Siège social", "sede social", "sede legale" and "место нахождения" are the company's address.
+- A box's words are read with and without their accents.
+- A box with no owner of its own belongs to the person or the company the boxes just before it name.
+- A filing's own date ("Date of submission", "data do pedido") takes no approved date.
+- A yes or no about a document attached ("em anexo", "ci-joint", "beigefügt") takes no approved answer.
+- A PO box alone is no part of a street address.
+- An amount is written in each language the form's boxes are in, not only the site's.
+- A patronymic asked "if there is one" can be left out of a whole name.
+- A new rule is narrowed until no held-out set does worse: a first version of three of these (any yes or no with no
+  country, every PO box, a heading as a country box) refused right values or let a wrong one in on other sets, and the
+  exact counts in `test/heldout.test.ts` caught each.
+- One value counted unsure now gets in: Haiti's capital box takes "50 000 MXN" as French Polynesia's already did. It is
+  listed with that one; the count of values listed wrong that get in stays 31.

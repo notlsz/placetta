@@ -165,6 +165,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-07: an eighth blind set, scored as read: a company's seat, and whose email and ID
+
+An eighth blind set (70 boxes from Angola to the US Virgin Islands, a Brazilian company and its Nigerian director in
+Lisbon) scored 41 of 54 boxes and 49 of 75 right values as read, with 33 approved values let into boxes they don't
+belong in, 22 of them plainly wrong. Now 45, 56 and 11, with 1 plainly wrong: a "siège social" or "место нахождения"
+takes the company's address whole, in the form's language; no company's email or number in a person's "E-mail
+personnel", ID document or a holder of powers' e-mail; no approved date in a filing's own date; no yes or no in a box
+about a document attached; no passport in a TIN; a capital in French. The other 20 sets keep their boxes and gain one
+right value; five fewer approved values go where they don't belong, and one value counted unsure (Haiti's capital in
+"50 000 MXN") now gets in. docs/LESSONS.md has the rules; docs/100X.md the numbers.
+
 ### 2026-12-07: the seventh set's misses, who signs and in what order
 
 On the seventh blind set, 32 of 38 boxes and 33 of 39 right values now go in (from 31 and 31), with 6 plainly wrong
