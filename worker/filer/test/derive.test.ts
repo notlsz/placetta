@@ -1630,3 +1630,40 @@ test("a website box that names an email in a shorter word takes the email (bug h
   const WEB: Payload = { fields: [{ label: { en: "Website", zh: "" }, value: "https://moonleaf.com" }] };
   for (const l of ["网站/邮箱", "Website/Mail", "Sitio web o correo"]) assert.ok(!!fieldFor("https://moonleaf.com", WEB, box(l), undefined, site), `the website still goes in ${l}`);
 });
+
+test("a country box written as a compound or an inflected word is a country box (bug hunt 2026-12-07)", () => {
+  // "Registrierungsland", "Rekisteröintimaa", "Kuruluş ülkesi", "Название страны", 登録国: the country words were matched
+  // as whole words only, so these boxes read as no country box and took any approved value, a director's nationality
+  // or country of residence included
+  const W: Payload = { fields: [
+    { label: { en: "Business name", zh: "" }, value: "Kestrel Lane Tea House Limited" },
+    { label: { en: "Country of incorporation", zh: "" }, value: "New Zealand" },
+    { label: { en: "Director's nationality", zh: "" }, value: "Brazil" },
+    { label: { en: "Director's country of residence", zh: "" }, value: "Singapore" },
+  ] };
+  const ok = (v: string, c: Control, page: Control[], site: string) => !!fieldFor(v, W, c, page, site);
+  const formed: [string, string][] = [
+    ["Registrierungsland", "https://www.handelsregister.de/f"], ["Gründungsstaat", "https://www.handelsregister.de/f"], ["Domizilstaat", "https://www.zefix.ch/f"],
+    ["Registreringsland", "https://www.bolagsverket.se/f"], ["Registreringsland", "https://www.brreg.no/f"], ["Stiftelseland", "https://www.brreg.no/f"], ["Hjemstedsland", "https://virk.dk/f"],
+    ["Rekisteröintimaa", "https://www.prh.fi/f"], ["Perustamismaa", "https://www.prh.fi/f"],
+    ["Kayıt ülkesi", "https://www.ticaret.gov.tr/f"], ["Kuruluş ülkesi", "https://www.ticaret.gov.tr/f"], ["Tescil ülkesi", "https://www.ticaret.gov.tr/f"],
+    ["מדינת התאגדות", "https://www.gov.il/f"], ["מדינת רישום", "https://www.gov.il/f"],
+    ["登録国", "https://www.houjin.go.jp/f"], ["設立登記國", "https://gcis.nat.gov.tw/f"], ["註冊國", "https://gcis.nat.gov.tw/f"], ["注册地国", "https://www.gov.cn/f"],
+    ["Bejegyzés országa", "https://www.e-cegjegyzek.hu/f"], ["Kraju rejestracji", "https://ekrs.ms.gov.pl/f"], ["Nazwa kraju", "https://ekrs.ms.gov.pl/f"],
+    ["Страны регистрации", "https://www.nalog.gov.ru/f"], ["Название страны", "https://www.nalog.gov.ru/f"], ["Країни реєстрації", "https://usr.minjust.gov.ua/f"],
+    ["دولة التأسيس", "https://www.moec.gov.ae/f"], ["Codul țării", "https://www.onrc.ro/f"], ["Țării de înregistrare", "https://www.onrc.ro/f"],
+  ];
+  for (const [l, site] of formed) {
+    const c = box(l), page = [box("Company name"), c, box("Registered office")];
+    assert.ok(ok("New Zealand", c, page, site), l);
+    assert.equal(ok("Brazil", c, page, site), false, l);
+    assert.equal(ok("Singapore", c, page, site), false, l);
+  }
+  // a person's country of residence in one word takes where the director lives, never where the company was formed
+  for (const [l, site] of [["Wohnsitzland", "https://www.handelsregister.de/f"], ["Bopælsland", "https://virk.dk/f"], ["Bostedsland", "https://www.brreg.no/f"], ["居住国", "https://www.houjin.go.jp/f"]] as const) {
+    const c = box(l), page = [box("Given names"), box("Family name"), c];
+    assert.ok(ok("Singapore", c, page, site), l);
+    assert.equal(ok("New Zealand", c, page, site), false, l);
+    assert.equal(ok("Brazil", c, page, site), false, l);
+  }
+});

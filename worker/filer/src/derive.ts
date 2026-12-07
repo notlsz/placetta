@@ -1920,23 +1920,29 @@ const COUNTRY_WORDS: [RegExp, string[]][] = [
   [W("countr(y|ies)|nationalit(y|ies)|citizenships?"), ["en"]],
   [W("pays|nationalit[ée]s?|citoyennet[ée]s?"), ["fr"]],
   [W("staat|staatsangeh[öo]rigkeit(en)?|herkunftsland|sitzstaat|nationalit[äa]t"), ["de", "nl"]],
-  [W("nationaliteit|staatsburgerschap|vestigingsland"), ["nl"]],
+  // German compounds that end in the country ("Registrierungsland", "Gründungsstaat", "Wohnsitzland")
+  [W("(registrierungs|eintragungs|gr[üu]ndungs|inkorporations|sitz|domizil|wohnsitz|wohn|geburts|herkunfts|heimat|aufenthalts)(land|staat)"), ["de"]],
+  [W("nationaliteit|staatsburgerschap|vestigingsland|(registratie|oprichtings|geboorte|woon|herkomst)land"), ["nl"]],
   [W("pa[ií]s|nacionalidad|ciudadan[ií]a"), ["es", "pt"]],
   [W("nacionalidade|cidadania"), ["pt"]],
   [W("nacionalitats?|ciutadania"), ["ca"]],
   [W("paese|stato estero|nazionalit[àa]|cittadinanza"), ["it"]],
   [/国籍|國籍|国家|國家|国名|國名|設立国|设立国|所在国|国・地域|国\/地区|國\/地區/u, ["ja", "zh-Hans", "zh-Hant"]],
+  // a country named by what happened there: 登録国, 註冊國, 设立登记国, 居住国, 出生国
+  [/(注册|註冊|登録|登记|登記|设立|設立|成立|居住|所在|出生|本店所在|注册地|註冊地|成立地|居住地|出生地|设立登记|設立登記)(国|國)/u, ["ja", "zh-Hans", "zh-Hant"]],
   [/국적|국가|나라/u, ["ko"]],
   [W("landekode|hjemland|statsborgerskab|nationalitet"), ["da", "nb"]],
   [W("landskod|landkod|hemland|medborgarskap|nationalitet"), ["sv"]],
   [W("statsborgerskap"), ["nb"]],
-  [W("maa|kotimaa|valtio|kansalaisuus|maakoodi"), ["fi"]],
-  [W("kraj|pa[ńn]stwo|obywatelstwo|narodowo[śs][ćc]"), ["pl"]],
+  // Scandinavian compounds that end in the country ("Registreringsland", "Bopælsland", "Stiftelseland")
+  [W("(registrerings|stiftelses?|etablerings|hjemsteds|hemvists?|bop[æe]ls|bosteds|bos[äa]ttnings|f[øo]dsels|f[öo]delse|f[øo]de|hjem)land"), ["da", "nb", "sv"]],
+  [W("maa|kotimaa|valtio|kansalaisuus|maakoodi|(rekister[öo]inti|perustamis|asuin|kotipaikka|syntym[äa]|sijainti)maa"), ["fi"]],
+  [W("kraj[ue]?|pa[ńn]stw[ao]|obywatelstwo|narodowo[śs][ćc]"), ["pl"]],
   [W("stát|země|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]"), ["cs"]],
   [W("štát|krajina|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo"), ["sk"]],
-  [W("orsz[áa]g|[áa]llampolg[áa]rs[áa]g"), ["hu"]],
-  [W("[țţ]ar[aă]|cet[ăa][țţ]enie"), ["ro"]],
-  [W("[üu]lke|uyru[ğg]u?|vatanda[şs]l[ıi][ğg][ıi]?"), ["tr"]],
+  [W("orsz[áa]g(a|ok)?|[áa]llampolg[áa]rs[áa]g"), ["hu"]],
+  [W("[țţ]ar[aă]|[țţ][ăa]rii|cet[ăa][țţ]enie"), ["ro"]],
+  [W("[üu]lke(si|nin|de)?|uyru[ğg]u?|vatanda[şs]l[ıi][ğg][ıi]?"), ["tr"]],
   [W("negara|kewarganegaraan|warganegara"), ["id", "ms"]],
   [W("r[íi]kisfang\\p{L}*|b[úu]setuland\\p{L}*"), ["is"]],
   [W("riik|kodakondsus\\p{L}*"), ["et"]],
@@ -1949,9 +1955,9 @@ const COUNTRY_WORDS: [RegExp, string[]][] = [
   [/(?<![\p{L}])држав\p{L}*/iu, ["sr", "mk"]],
   [W("qu[ốo]c gia|qu[ốo]c t[ịi]ch"), ["vi"]],
   [/χώρα|υπηκοότητα|ιθαγένεια|κράτος/iu, ["el"]],
-  [/страна|гражданство|країна|громадянство/iu, ["ru", "uk"]],
-  [/الدولة|بلد|الجنسية/u, ["ar"]],
-  [/מדינה|אזרחות/u, ["he"]],
+  [/стран[аыуе]|гражданство|країн[аиі]|громадянство/iu, ["ru", "uk"]],
+  [/الدولة|دولة\s+(التأسيس|التسجيل|الإقامة|الميلاد|المنشأ)|بلد|الجنسية/u, ["ar"]],
+  [/מדינה|מדינת\s+(ה?התאגדות|ה?רישום|ה?מגורים|ה?לידה|ה?מוצא|ה?אזרחות|ה?תושבות)|אזרחות/u, ["he"]],
   [/ประเทศ|สัญชาติ/u, ["th"]],
 ];
 // a country of a company (where it was formed or registered) or of a person (citizenship, birth); "nationality" is both
@@ -1986,9 +1992,9 @@ const CITIZEN_NAMES: Record<string, string[]> = Object.fromEntries("AD Andorran;
 const NATIONALITY_BOX = /\b(nationalit(y|ies)|citizenships?)\b/i, COUNTRY_NOUN = /\b(countr(y|ies)|state|nation)\b/i;
 // a person's country by citizenship (a passport's) or by where they live: "Passport country" takes the one, not the other
 const CITIZEN_TIE = new RegExp(`(?<![\\p{L}])(citizen\\p{L}*|nationalit\\p{L}*|passports?|citoyennet[ée]|passeport|staatsangeh[öo]rigkeit(en)?|reisepass|nacionalidad|ciudadan[ií]a|pasaporte|cittadinanza|nazionalit[àa]|passaporto|nationaliteit|staatsburgerschap|paspoort|nacionalidade|cidadania|passaporte|kansalaisuus|statsborgerskab|statsborgerskap|medborgarskap|nationalitet|obywatelstwo|narodowo[śs][ćc]|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|uyru[ğg]u?|vatanda[şs]l[ıi]k|kewarganegaraan|qu[ốo]c t[ịi]ch|r[íi]kisfang\\p{L}*|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|shtet[ëe]si\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|nacionalitat\\p{L}*|ciutadania|passaport)(?![\\p{L}])|国籍|國籍|护照|護照|旅券|국적|여권|시민권|пасош\\p{L}*|pasoš\\p{L}*|гражданство|громадянство|υπηκοότητα|ιθαγένεια|الجنسية|אזרחות|สัญชาติ`, "iu");
-const RESIDE_TIE = new RegExp(`(?<![\\p{L}])(residen\\p{L}*|resides?|lives?|living|wohnsitz\\p{L}*|wohnort\\p{L}*|wohnhaft|ans[äa]ssig|r[ée]sidence|r[ée]sident|residencia|residente|residenza|woonplaats|woonland|resid[êe]ncia|reziden\\p{L}*|rezyden\\p{L}*|asuinmaa|bosted|bostad|bop[æa]l|zamieszkani\\p{L}*|bydli[šs]t\\p{L}*|bydlisk\\p{L}*|trval\\p{L}* pobyt|lak[óo]hely\\p{L}*|prebivali[šs]\\p{L}*|ikamet\\p{L}*|vendbanim\\p{L}*|tempat tinggal|b[úu]set\\p{L}*)(?![\\p{L}])|κατοικ\\p{L}*|проживан\\p{L}*|местожительств\\p{L}*|居住|거주`, "iu");
+const RESIDE_TIE = new RegExp(`(?<![\\p{L}])(residen\\p{L}*|resides?|lives?|living|wohnsitz\\p{L}*|wohnort\\p{L}*|wohnhaft|ans[äa]ssig|r[ée]sidence|r[ée]sident|residencia|residente|residenza|woonplaats|woonland|resid[êe]ncia|reziden\\p{L}*|rezyden\\p{L}*|asuinmaa|bosted(sland)?|bostad(sland)?|bop[æa]l(s?land)?|zamieszkani\\p{L}*|bydli[šs]t\\p{L}*|bydlisk\\p{L}*|trval\\p{L}* pobyt|lak[óo]hely\\p{L}*|prebivali[šs]\\p{L}*|ikamet\\p{L}*|vendbanim\\p{L}*|tempat tinggal|b[úu]set\\p{L}*)(?![\\p{L}])|κατοικ\\p{L}*|проживан\\p{L}*|местожительств\\p{L}*|居住|거주`, "iu");
 // where only a person lives: a company is resident (for tax) somewhere, but it does not live or dwell there
-const PERSON_RESIDE = new RegExp(`(?<![\\p{L}])(lives?|living|usual(ly)? resid\\p{L}*|habitual\\p{L}* resid\\p{L}*|residencia habitual|r[ée]sidence habituelle|wohnsitz\\p{L}*|wohnort\\p{L}*|wohnhaft|woonplaats|woonland|asuinmaa|bosted|bostad|bop[æa]l|zamieszkani\\p{L}*|bydli[šs]t\\p{L}*|bydlisk\\p{L}*|trval\\p{L}* pobyt|lak[óo]hely\\p{L}*|prebivali[šs]\\p{L}*|ikamet\\p{L}*|tempat tinggal|b[úu]set\\p{L}*)(?![\\p{L}])|κατοικ\\p{L}*|проживан\\p{L}*|местожительств\\p{L}*|居住|거주`, "iu");
+const PERSON_RESIDE = new RegExp(`(?<![\\p{L}])(lives?|living|usual(ly)? resid\\p{L}*|habitual\\p{L}* resid\\p{L}*|residencia habitual|r[ée]sidence habituelle|wohnsitz\\p{L}*|wohnort\\p{L}*|wohnhaft|woonplaats|woonland|asuinmaa|bosted(sland)?|bostad(sland)?|bop[æa]l(s?land)?|zamieszkani\\p{L}*|bydli[šs]t\\p{L}*|bydlisk\\p{L}*|trval\\p{L}* pobyt|lak[óo]hely\\p{L}*|prebivali[šs]\\p{L}*|ikamet\\p{L}*|tempat tinggal|b[úu]set\\p{L}*)(?![\\p{L}])|κατοικ\\p{L}*|проживан\\p{L}*|местожительств\\p{L}*|居住|거주`, "iu");
 const SEAT_TIE = new RegExp(`(?<![\\p{L}])(domicil\\p{L}*|kotipaikka|hemvist|sitz|si[èe]ge|sede|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*|selia|selin[ëe]?|selis[ëe]?|vendodhj\\p{L}*)(?![\\p{L}])|έδρ\\p{L}*`, "iu");
 // where a company was made: incorporated, constituted, registered
 const FORMED_TIE = new RegExp(`(?<![\\p{L}])(incorporat\\p{L}*|incorporaci[óo]n|incorpora[çc][ãa]o|incorporazione|formation|formed|organi[sz]ed|registration|registered|establish\\p{L}*|constitution|constituci[oó]n|constitui\\p{L}*|costituzione|costituit\\p{L}*|oprichting|opgericht|gr[üu]ndung|gegr[üu]ndet|immatricul\\p{L}*|enregistr\\p{L}*|registrazione|registro|regjistrim\\p{L}*|regjistruar|themelim\\p{L}*|themeluar)(?![\\p{L}])|設立|设立|설립|注册|登記|登记`, "iu");

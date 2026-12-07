@@ -4531,3 +4531,24 @@ live.ts's signer-question guard had both forms; the guards beside it didn't.
 - Every Chinese word in a guard is written in both scripts (`[证證]`, `[号號]`, `[账賬帳]`), or the text is folded first.
 - A guard's test checks each word in Simplified, Hong Kong and Taiwan characters (`npm run test:lessons`, "in either
   script").
+
+## 2026-12-07: "Registrierungsland" and "Название страны" took a director's country (bug hunt)
+
+**What happened.** The bug hunt took the Dominican "país de incorporación" fix (a language's word missing from the
+company-country lists) and asked where else a country box goes unread. A box whose country word is part of a compound
+or carries a case ending ("Registrierungsland", "Registreringsland", "Rekisteröintimaa", "Kuruluş ülkesi", "Bejegyzés
+országa", "Kraju rejestracji", "Название страны", "Країни реєстрації", "Codul țării", "מדינת התאגדות", "دولة التأسيس",
+登録国, 註冊國, 設立登記國) read as no country box at all, so it took any approved value: the director's nationality or
+country of residence went into the company's country of formation. "Bopælsland" and "Bostedsland" (a person's country
+of residence) took the company's country.
+
+**Why.** COUNTRY_WORDS (`worker/filer/src/derive.ts`) matched each language's word for country as a whole word. German,
+Dutch, Scandinavian and Finnish write the country as the end of a compound; Turkish, Hungarian, Polish, Russian,
+Ukrainian and Romanian decline it; Hebrew and Arabic put it in the construct form; Chinese and Japanese join 国 or 國 to
+what happened there.
+
+**Rules.**
+- A word list for a kind of box holds the word as forms write it: the compounds that end in it, the case endings a
+  label puts on it, and the construct form, not only the dictionary form.
+- A box that is unread falls back to taking any approved value, so a word missing from a box's list is a wrong value,
+  never only a missed one: test each list with a value that must be refused.
