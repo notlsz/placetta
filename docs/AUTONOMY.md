@@ -81,6 +81,11 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-06, late: by hand (the founder: "I dont want to pay money for these languages"). Voice is free by default:
+  the paid ears (Fun-ASR, gpt-transcribe, Wispr Flow's API) hear only with VOICE_PAID=1, whatever keys are set. Free,
+  the browser hears English, Mandarin and Cantonese; Groq's free plan (Whisper large v3) hears Chinese and English
+  mixed, and Azure Speech's free tier (F0, through the API for short audio) hears Shanghainese, each once its free key
+  is set. A server ear that doesn't answer hands the rest of the visit to the browser instead of losing the next take.
 - 2026-12-06, night: by hand (the founder: "make each language 9.5 ... the simplest yet highest accuracy ... a general
   intelligence that improves each language"). One ear first for every language, Alibaba's Fun-ASR-Flash, the best
   measured on Cantonese, Wu and Chinese-accented English (docs/VOICE.md), off until DASHSCOPE_API_KEY and

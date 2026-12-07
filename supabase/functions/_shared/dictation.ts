@@ -160,8 +160,9 @@ export const EARS: EarName[] = ["alibaba", "wispr", "openai", "azure", "whisper"
 // Wu, against Azure's 11.77 and 33.70 and GPT-4o Transcribe's 19.29 and 74.59; WER 13.27 on Chinese-accented English,
 // against GPT-4o Transcribe's 66.12; the Qwen-Audio-3.1-ASR report: Fun-ASR-Flash 1.93 CER on AISHELL-2 against
 // GPT-4o's 4.47, 1.35 and 2.51 WER on LibriSpeech against 1.58 and 3.87), and it hears Mandarin, Cantonese, Wu and
-// English mixed in one sentence. The rest follow, so a failure costs the clip nothing.
-const EAR_FOR: Record<DictLang, EarName[]> = {
+// English mixed in one sentence. The rest follow, so a failure costs the clip nothing. This is the table only when
+// paying for hearing is on (VOICE_PAID=1); the free one below is the default.
+const PAID_EAR_FOR: Record<DictLang, EarName[]> = {
   en: ["alibaba", "wispr", "openai", "azure"],
   zh: ["alibaba", "wispr", "openai", "azure"],
   // Wispr's API doesn't take Cantonese; Azure's zh-HK hears it next best of these
@@ -171,16 +172,43 @@ const EAR_FOR: Record<DictLang, EarName[]> = {
   wuu: ["alibaba", "azure"],
   auto: ["alibaba", "wispr", "openai", "azure", "whisper"],
 };
-/** The ears that hear this language better than a browser, best first, of those the server has. */
-export const earsFor = (lang: DictLang, has: (e: EarName) => boolean): EarName[] => EAR_FOR[lang].filter(has);
-/** For a browser that can't hear at all: the ears above, then any other the server has. */
-export const anyEars = (lang: DictLang, has: (e: EarName) => boolean): EarName[] =>
-  [...EAR_FOR[lang], ...EARS.filter((e) => !EAR_FOR[lang].includes(e))].filter(has);
+
+/* Free unless the founder turns paying on (Dec 6, the founder: "I dont want to pay money for these languages").
+   Without VOICE_PAID=1 no ear that only comes paid hears anything, whatever keys are set: Alibaba's Fun-ASR, OpenAI's
+   gpt-transcribe and Wispr Flow's API. A key set for something else (OpenAI's for calls, Groq's for models) must never
+   start billing voice. What hears then costs nothing:
+     the browser  Chrome's, Edge's and Safari's own recognizers: English, Mandarin, Cantonese, and Shanghainese on
+                  Apple's (wuu-CN); told the business's words where it can be
+     whisper      Groq's free plan (no card; about 2,000 clips and 8 hours of audio a day for Whisper, its rate limits
+                  page as read 2026-12-06): Whisper large v3, for Chinese and English mixed in one sentence, which a
+                  browser hears one language at a time, and for a browser that can't hear at all (Firefox)
+     azure        Azure Speech's free tier (F0, never billed: 5 hours a month, one clip at a time; past them it stops
+                  answering until the next month), through the API for short audio, since fast transcription isn't
+                  offered on F0: Shanghainese, which no browser but Apple's hears, and a browser that can't hear
+   A free ear's hours are spent only where the browser can't do as well: Cantonese stays with the browser (Chrome's
+   yue-Hant-HK, Apple's zh-HK) so Azure's five hours last for Shanghainese. An ear that stops answering rests, and the
+   browser hears. Free holds while those two accounts stay on their free plans: the code can't see an account's plan. */
+const FREE_EAR_FOR: Record<DictLang, EarName[]> = { en: [], zh: [], yue: [], wuu: ["azure"], auto: ["whisper"] };
+/** For a browser that can't hear at all, free: Whisper where it hears the language best of the two, Azure for
+ *  Cantonese and Shanghainese (Whisper writes Wu as Mandarin that wasn't said; it is the last resort there). */
+const FREE_ANY: Record<DictLang, EarName[]> = { en: ["whisper", "azure"], zh: ["whisper", "azure"], yue: ["azure", "whisper"], wuu: ["azure", "whisper"], auto: ["whisper", "azure"] };
+/** Ears with no free plan to run on. */
+export const PAID_EARS: readonly EarName[] = ["alibaba", "wispr", "openai"];
+/** VOICE_PAID=1: the founder has chosen to pay for hearing. Unset, voice costs nothing. */
+export const voicePaid = (env: (k: string) => string | undefined): boolean => env("VOICE_PAID") === "1";
+/** May this ear hear: the server has it (its key, the data rules), and it has a free plan or paying is on. */
+export const usableEar = (e: EarName, has: (e: EarName) => boolean, paid: boolean): boolean => (paid || !PAID_EARS.includes(e)) && has(e);
+/** The ears that hear this language better than a browser, best first, of those the server may use. */
+export const earsFor = (lang: DictLang, has: (e: EarName) => boolean, paid = false): EarName[] =>
+  (paid ? PAID_EAR_FOR : FREE_EAR_FOR)[lang].filter((e) => usableEar(e, has, paid));
+/** For a browser that can't hear at all: the ears above, then any other the server may use. */
+export const anyEars = (lang: DictLang, has: (e: EarName) => boolean, paid = false): EarName[] =>
+  (paid ? [...PAID_EAR_FOR[lang], ...EARS.filter((e) => !PAID_EAR_FOR[lang].includes(e))] : FREE_ANY[lang]).filter((e) => usableEar(e, has, paid));
 /** What voice_config tells the app: the best ear for each language (or none: the browser hears it), and the best ear
  *  for a browser that can't hear. */
-export function earConfig(has: (e: EarName) => boolean): { stt: EarName | "none"; ears: Record<DictLang, EarName | null>; any: EarName | null } {
-  const ears = Object.fromEntries((["auto", "en", "zh", "yue", "wuu"] as DictLang[]).map((l) => [l, earsFor(l, has)[0] ?? null])) as Record<DictLang, EarName | null>;
-  return { stt: ears.auto ?? ears.en ?? ears.zh ?? ears.yue ?? ears.wuu ?? "none", ears, any: anyEars("auto", has)[0] ?? null };
+export function earConfig(has: (e: EarName) => boolean, paid = false): { stt: EarName | "none"; ears: Record<DictLang, EarName | null>; any: EarName | null } {
+  const ears = Object.fromEntries((["auto", "en", "zh", "yue", "wuu"] as DictLang[]).map((l) => [l, earsFor(l, has, paid)[0] ?? null])) as Record<DictLang, EarName | null>;
+  return { stt: ears.auto ?? ears.en ?? ears.zh ?? ears.yue ?? ears.wuu ?? "none", ears, any: anyEars("auto", has, paid)[0] ?? null };
 }
 
 /** A line of context for an ear that takes one, in the language spoken: what kind of talk this is, and what Odelia just
@@ -238,6 +266,73 @@ export function azureText(j: unknown): string {
   const c = (j as { combinedPhrases?: { text?: unknown }[] } | null)?.combinedPhrases;
   return (Array.isArray(c) ? c.map((p) => String(p?.text ?? "").trim()).filter(Boolean).join(" ") : "").slice(0, 4000);
 }
+
+/* Azure's free tier (F0) hears only in real time: fast transcription is "Not applicable" to F0 (learn.microsoft.com,
+   Speech service quotas and limits, read 2026-12-06), so a free key hears through the REST API for short audio (same
+   site, "Speech to text REST API for short audio"): one POST of 16 kHz WAV, 60 seconds at most, one locale, no phrase
+   list (the business's words are put back after, snapWords). format=detailed answers its best guesses (NBest): the
+   first is the text, the others go to the editor as a browser's do. profanity=raw: what was said, never asterisks.
+   wuu-CN and zh-HK are real-time locales (language support, read 2026-12-06). Mixed speech is heard as zh-CN, the last
+   resort for a browser that can't hear when Groq isn't set up. */
+export const AZURE_SHORT_TYPE = "audio/wav; codecs=audio/pcm; samplerate=16000";
+/** Each piece sent, in seconds: under the API's 60, with room for the cut to find a pause (wavPieces). */
+export const AZURE_PIECE_SECONDS = 55;
+export const azureShortUrl = (region: string, lang: DictLang): string =>
+  `https://${encodeURIComponent(region)}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=${AZURE_LOCALES[lang][0]}&format=detailed&profanity=raw`;
+/** The text heard and the other guesses; nothing for silence, noise or a refusal (RecognitionStatus not Success). */
+export function azureShortText(j: unknown): { text: string; alts: string[] } {
+  const r = j as { RecognitionStatus?: unknown; DisplayText?: unknown; NBest?: { Display?: unknown }[] } | null;
+  if (r?.RecognitionStatus !== "Success") return { text: "", alts: [] };
+  const best = (Array.isArray(r.NBest) ? r.NBest : []).map((n) => String(n?.Display ?? "").trim()).filter(Boolean);
+  const text = (best[0] ?? String(r.DisplayText ?? "").trim()).slice(0, 4000);
+  return { text, alts: [...new Set(best.slice(1))].filter((a) => a !== text).slice(0, 4) };
+}
+
+/** Where a WAV's samples start and how many bytes of them there are (its data chunk), or null. */
+function wavData(bytes: Uint8Array): { at: number; size: number } | null {
+  for (let o = 12; o + 8 <= bytes.length;) {
+    const size = (bytes[o + 4] | (bytes[o + 5] << 8) | (bytes[o + 6] << 16) | (bytes[o + 7] << 24)) >>> 0;
+    if (String.fromCharCode(...bytes.subarray(o, o + 4)) === "data") return { at: o + 8, size: Math.min(size || bytes.length, bytes.length - o - 8) & ~1 };
+    o += 8 + size + (size & 1);
+  }
+  return null;
+}
+/** 16 kHz mono 16-bit samples as a WAV of their own. */
+function wavOf(pcm: Uint8Array): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(44 + pcm.length), v = new DataView(out.buffer);
+  const w = (o: number, s: string) => { for (let i = 0; i < s.length; i++) out[o + i] = s.charCodeAt(i); };
+  w(0, "RIFF"); v.setUint32(4, 36 + pcm.length, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, pcm.length, true);
+  out.set(pcm, 44);
+  return out;
+}
+/** A 16 kHz WAV in pieces of at most `max` seconds, for an ear that takes a minute at most: each cut at the quietest
+ *  tenth of a second of the piece's last ten, so the cut falls in a pause rather than a word. Every piece is a WAV of
+ *  its own; a clip that fits is sent as it is. */
+export function wavPieces(bytes: Uint8Array<ArrayBuffer>, max = AZURE_PIECE_SECONDS): Uint8Array<ArrayBuffer>[] {
+  const d = wavData(bytes), rate = 16000;
+  const total = d ? d.size / 2 : 0, most = Math.max(2, Math.floor(max)) * rate;
+  if (!d || total <= most) return [bytes];
+  const at = (i: number) => { const x = bytes[d.at + 2 * i] | (bytes[d.at + 2 * i + 1] << 8); return x & 0x8000 ? 0x10000 - x : x; };
+  const frame = rate / 10, out: Uint8Array<ArrayBuffer>[] = [];
+  let start = 0;
+  while (total - start > most) {
+    const end = start + most;
+    let cut = end, quiet = Infinity;
+    for (let f = Math.max(start + rate, end - 10 * rate); f + frame <= end; f += frame / 2) {
+      let loud = 0;
+      for (let i = f; i < f + frame; i += 4) loud += at(i);
+      if (loud < quiet) { quiet = loud; cut = f + frame / 2; }
+    }
+    out.push(wavOf(bytes.subarray(d.at + 2 * start, d.at + 2 * cut)));
+    start = cut;
+  }
+  out.push(wavOf(bytes.subarray(d.at + 2 * start, d.at + 2 * total)));
+  return out;
+}
+/** The pieces' texts as one: no space between two Chinese pieces, one between any others. */
+export const joinPieces = (texts: string[]): string =>
+  texts.map((t) => t.trim()).filter(Boolean).reduce((a, t) => a + (!a ? "" : /[\p{Script=Han}，。！？、]$/u.test(a) && /^\p{Script=Han}/u.test(t) ? "" : " ") + t, "").slice(0, 4000);
 
 /* Alibaba Cloud Model Studio, Fun-ASR-Flash (help.aliyun.com, Model Studio, "Non-real-time speech recognition
    (Fun-ASR-Flash) HTTP API", read 2026-12-06). One synchronous POST to the workspace's endpoint (Singapore for

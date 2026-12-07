@@ -3991,3 +3991,24 @@ reads as the local money.
   that only says "Registration code".
 - Every country's currency is known (ISO 3166 and the territories forms come from), so an amount in the site's own
   currency is no longer refused on a form from a country outside the 35 the guard knew.
+
+## 2026-12-06: a key set for another feature would have started billing voice, and the first ear proposed was a paid one
+
+**What happened.** Each dictation ear switched on when its key was in the Edge Function secrets. Three of those keys
+serve other features: OpenAI's (phone calls and live voice), Groq's (Odelia's model fallback) and Azure Speech's
+(reading replies aloud). Setting OpenAI's key for calls would have sent every voice note to gpt-transcribe at $0.0045 a
+minute without anyone choosing it. And the ear recommended first for every language was Alibaba's Fun-ASR, a paid
+service. The founder's answer: "I dont want to pay money for these languages." No speech key had been set
+(voice_config: none), so nothing was billed.
+
+**Why.** The ears were ranked by accuracy alone, and "its key is set" stood for "the founder chose to pay for this".
+Nobody asked what he wanted to spend before a paid service was proposed as the default.
+
+**Rules.**
+- A paid service runs only behind its own switch, never because a key is present: `VOICE_PAID=1` for voice, as
+  `GEMINI_PAID`, `MISTRAL_PAID` and `NVIDIA_PAID` are for models (`_shared/dictation.ts` `usableEar`, `PAID_EARS`).
+- Propose the free way first and say plainly what it can't do; a paid way is a choice offered with its price, never
+  the default.
+- A free tier's hours are spent only where nothing else free does as well (Azure's five hours a month go to
+  Shanghainese, which the browser can't hear). When a free tier refuses, the free fallback takes over and says so,
+  and the take that failed is the only one lost.
