@@ -280,3 +280,17 @@ html[lang^="zh"] .fmeta .finfo em + em { margin-left: 0; }
    which grows to fit, instead of spilling out of a 34px pill */
 /* 17px is a pill's round end at one line and a soft rectangle at two */
 .job-act .sbtn { height: auto; min-height: 34px; padding-top: 7px; padding-bottom: 7px; border-radius: 17px; line-height: 20px; text-align: left; }
+
+/* Headquarters on a phone: the line that folds a card's approved licenses (src/ReviewTable.tsx), as quiet as a card's
+   footer and a full tap tall */
+.rv-fold { list-style: none; }
+.rv-fold-b { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: none;
+  font: inherit; font-size: 13.5px; line-height: 20px; color: var(--ink2); text-align: left; cursor: pointer; }
+.rv-fold-b:hover { background: rgba(var(--e), .04); }
+.rv-fold-b > span { flex: 1; min-width: 0; }
+.rv-fold-b > svg { flex: none; color: var(--ink3); }
+/* its status chips scroll sideways on a phone: the last one fades out at the edge instead of being cut by the
+   filter button beside it */
+@media (max-width: 639px) {
+  .rv-chips { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); padding-right: 16px; }
+}
