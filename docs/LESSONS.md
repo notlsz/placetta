@@ -4181,3 +4181,23 @@ page's thread. The production run's captured audio, heard off the page, carried 
 - A speech change is checked with real speech through the whole path in a real browser (`npm run test:ear`), not only
   the model on files. A fake microphone still stutters when the machine runs out of CPU, so that check asks for most
   of the sentence, not every word.
+
+## 2026-12-07: Done waited 3.5 s on the live site while the device ear heard the quiet after the last word
+
+**What happened.** On placetta.com the device ear heard a Mandarin sentence word for word, but the words reached the box
+3.5 s after Done. The take was cut into three phrases of 11.7, 5.6 and 7.4 s for 9 s of speech: the last was nothing but
+the quiet after the sentence, and Done waited while the model heard it; the first began with 5 s of the room before the
+first word, heard with it.
+
+**Why.** `src/ear/capture.ts` counted a single 20 ms frame above the room's floor as speech, so the hiss of an ordinary
+room passed, and handed over whatever was left at Done if any frame did. Each phrase also began wherever the last one
+ended, quiet included. The browser check pressed Done and only looked at the words, never at what the ear was given or
+how long the words took.
+
+**Rules.**
+- A sound counts once it lasts 60 ms; a phrase starts 0.4 s before its first sound; what's left at Done is heard only if
+  someone spoke in it, and ends 0.4 s after the last sound. A stretch with no sound is never given to a model.
+- The cutting is its own module (`src/ear/phrases.ts`), tested on made-up sound (`npm run test:speech` section 8): quiet,
+  hiss and clicks, a pause, Done right after the last word, half a minute without a pause.
+- The browser check asserts the time from Done to the words (a take that ends in quiet lands within 1.5 s) and how much
+  audio the ear was given (never the clip's 4 s of quiet), not only the words.

@@ -6,6 +6,7 @@ import { fbank, lfr, cmvn } from "../src/ear/fbank";
 import { greedy, metaOf, readTokens, spell } from "../src/ear/ctc";
 import { EAR_MODELS, earMegabytes, earModelFor, senseLang } from "../src/ear/models";
 import { joinPhrases } from "../src/ear/join";
+import { Phraser } from "../src/ear/phrases";
 import { applyFixes, appleEar, autoLang, cleanSpeech, corrections, dictationRoute, dictationWords, fixHints, fixWords, hearsHere, learnFixes, readFixes, SERVER_EARS, joinHeard, lastReply, newTerms, pickHeard, readResults, snapWords, typedTerms, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, VOICE_LANGS, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
 
 let failed = 0, passed = 0;
@@ -214,6 +215,44 @@ console.log("7. the device ear (Dec 7): Kaldi's filterbank, the models' scores r
   eq([senseLang("zh"), senseLang("yue"), senseLang("en"), senseLang("auto"), senseLang("wuu")].join(","), "zh,yue,en,auto,auto", "SenseVoice is told the language chosen, or finds it");
   ok(earMegabytes("sensevoice") === 240 && earMegabytes("funasr-nano") === 264, "the offer says the download's real size");
   for (const m of Object.values(EAR_MODELS)) for (const f of [m.model, m.tokens]) ok(/^https:\/\/huggingface\.co\/csukuangfj\/[\w.-]+\/resolve\/[0-9a-f]{40}\//.test(f.url) && /^[0-9a-f]{64}$/.test(f.sha256) && f.bytes > 0, `pinned to a commit and checked: ${f.url.split("/").slice(-1)[0]}`);
+}
+
+console.log("8. the device ear hears only speech (Dec 7: on the live site Done waited 3.5 s for the quiet after the last word)");
+{
+  const RATE = 48000;
+  let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648) * 2 - 1;
+  const zeros = (s: number) => new Float32Array(Math.round(s * RATE));
+  // the room: a hiss around -60 dB; a click is 20 ms as loud as speech
+  const hiss = (s: number, clicksAt: number[] = []) => {
+    const x = Float32Array.from({ length: Math.round(s * RATE) }, () => 0.0017 * rnd());
+    for (const c of clicksAt) for (let k = Math.round(c * RATE); k < Math.round((c + 0.02) * RATE) && k < x.length; k++) x[k] = 0.1 * Math.sin(k);
+    return x;
+  };
+  // speech-shaped: syllables of 200 ms with a 60 ms dip between them
+  const speech = (s: number) => Float32Array.from({ length: Math.round(s * RATE) }, (_, n) => ((n / RATE) % 0.26 < 0.2 ? 0.1 : 0.003) * Math.sin((2 * Math.PI * 200 * n) / RATE));
+  const run = (pieces: Float32Array[]) => {
+    const out: number[] = [], p = new Phraser(RATE, (pcm) => out.push(pcm.length / RATE));
+    const all = new Float32Array(pieces.reduce((n, x) => n + x.length, 0)); let at = 0; for (const x of pieces) { all.set(x, at); at += x.length; }
+    for (let i = 0; i < all.length; i += 4096) p.push(all.slice(i, i + 4096));   // as the worklet hands it over
+    return { phrases: out, rest: p.end().length / RATE };
+  };
+  const near = (a: number, b: number, d = 0.1) => Math.abs(a - b) <= d;
+  // the live check's take: quiet, the room, a phrase, a pause, a phrase, then the room with a click or two until Done
+  const a = run([zeros(1), hiss(2), speech(1.5), hiss(0.8), speech(1.2), hiss(3, [0.5, 1.2, 2])]);
+  ok(a.phrases.length === 2, `two phrases, one a pause (got ${a.phrases.length})`);
+  ok(near(a.phrases[0], 0.4 + 1.5 + 0.26), `the first starts 0.4 s before its first word, not with the 3 s of quiet before it (${a.phrases[0]?.toFixed(2)} s)`);
+  ok(near(a.phrases[1], 0.4 + 1.2 + 0.26), `the second the same (${a.phrases[1]?.toFixed(2)} s)`);
+  ok(a.rest === 0, `the quiet after the last word, clicks and all, isn't heard: Done lands at once (${a.rest.toFixed(2)} s left)`);
+  // Done pressed as the last word ends: that phrase is heard, with 0.4 s either side
+  const b = run([zeros(0.5), speech(2)]);
+  ok(b.phrases.length === 0 && near(b.rest, 0.4 + 2), `Done right after speaking: the phrase, trimmed (${b.rest.toFixed(2)} s)`);
+  // no one spoke: nothing
+  const c = run([hiss(3, [0.3, 1.1, 2.4])]);
+  ok(c.phrases.length === 0 && c.rest === 0, "the room and its clicks alone are never heard");
+  // thirty seconds without a pause: cut at 25 at most, nothing lost
+  const d = run([zeros(0.2), speech(30)]);
+  const total = d.phrases.reduce((n, s) => n + s, 0) + d.rest;
+  ok(d.phrases.length === 1 && d.phrases[0] <= 25 && d.phrases[0] > 20 && near(total, 30.2, 0.3), `a long phrase is cut under 25 s, and every word is kept (${d.phrases.map((s) => s.toFixed(1)).join(" + ")} + ${d.rest.toFixed(1)} s)`);
 }
 
 console.log(failed ? `\ntest:speech FAILED: ${failed} of ${passed + failed}` : `\ntest:speech: all ${passed} checks passed`);

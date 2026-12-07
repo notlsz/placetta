@@ -82,6 +82,9 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-07 06:30 UTC: by hand. Live on placetta.com the device ear heard Mandarin word for word, but Done waited 3.5 s
+  while it heard the quiet after the last word; it now hears only speech (a phrase starts 0.4 s before its first sound,
+  nothing is heard at Done unless someone spoke), so the words land 0.5 s after Done and the model hears half as much.
 - 2026-12-07, night: by hand (the founder: "especially for the speaking in english, cantonese, and chinese make
   accuracy and speed 100x better ... as great as Wispr Flow", and icons for the store outcomes). Open speech models
   measured on real speech (FLEURS, WenetSpeech-Wu); SenseVoice now hears Mandarin (3.4%), Cantonese (9.2%) and mixed

@@ -43,18 +43,23 @@ once the person downloads it: an offer on the listening screen, one line with it
 stays with Chrome and Safari, which hear it live with the business's words; the device hears English only where the
 browser can't (Firefox). A paid server ear the founder turns on still hears first (`dictationRoute`).
 
-- Speed. The take is cut at each pause (`src/ear/capture.ts`, an AudioWorklet on the audio thread), and each phrase is
-  heard while the next is spoken, so Done waits only for the last phrase. Every dictation, on every ear, lands in the
-  box as soon as it is heard; the editor's version replaces it about a second later, only if the box still ends with it.
+- Speed. The take is cut at each pause (`src/ear/capture.ts`, an AudioWorklet on the audio thread; where the cuts go is
+  `src/ear/phrases.ts`), and each phrase is heard while the next is spoken, so Done waits only for the last phrase. Only
+  speech is heard: a phrase starts 0.4 s before its first sound (60 ms or more above the room), and what's left at Done
+  is heard only if someone spoke in it. On the live check's sentence that halved what the model hears (24.7 s of a 22 s
+  take, its quiet included, became 11.6 s) and the words land 0.5 s after Done instead of 3.5 s, on this two-core
+  machine. Every dictation, on every ear, lands in the box as soon as it is heard; the editor's version replaces it
+  about a second later, only if the box still ends with it.
 - Privacy. The audio never leaves the device; the text goes to the editor as before. The model comes from Hugging Face
   at a pinned commit, checked against its size and SHA-256 (Hugging Face sees the device's address, nothing else), and
   stays in the browser's cache. The app's CSP allows WebAssembly (`'wasm-unsafe-eval'`) and `huggingface.co` for this.
 - Licences. SenseVoice's asks that its name and maker stay with it: the listening screen says "Heard on this device by
   Alibaba's open SenseVoice". Its licence also calls the model "for reference and learning purposes" in its
   disclaimer; Fun-ASR-Nano is Apache 2.0. onnxruntime-web is MIT.
-- Checked by `npm run test:speech` section 7 (the filterbank against kaldi-native-fbank, CTC, the tokens of both models,
-  the pinned files) and `npm run test:ear` (a real browser under production's CSP: the download, real Mandarin from a
-  fake microphone heard a phrase at a time, the words in the box). A fake microphone stutters when the machine is
+- Checked by `npm run test:speech` sections 7 and 8 (the filterbank against kaldi-native-fbank, CTC, the tokens of both
+  models, the pinned files; where phrases are cut, on made-up sound) and `npm run test:ear` (a real browser under
+  production's CSP: the download, real Mandarin from a fake microphone heard a phrase at a time, the words in the box
+  within 1.5 s of Done, the clip's quiet never given to the model). A fake microphone stutters when the machine is
   short of CPU, so that check asks for most of the sentence, not all of it.
 
 ## Free: what hears each language (the default)
