@@ -5286,3 +5286,22 @@ US. And the answer's own money() wrote "$" before every fee, though each form ca
   answer names the place's own authority (its tax, alcohol or licensing authority, or the city whose form the library
   holds) with no link it hasn't read, never a US agency or SBA.
 - A fee is written with the currency of the form it came from (src/time.ts money), in every sentence that states it.
+## 2026-12-07: research saved for "Irvine, California" never reached the next Irvine business, and Almaty's steps were handed back for Astana (bug hunt)
+
+**What happened.** 3be5e7d9e sends each sentence Odelia reads on an agency's page to the network as a registry proposal,
+keyed the way the next business in that city keys its own lessons. The key kept a US state only when the place's second
+part was a bare two-letter code, and took any two letters as a US state. So "Irvine, California", "Irvine, CA 92618",
+"Irvine, Orange County, CA" and "尔湾，加州" were keyed place:irvine, which no Irvine business reads (theirs is
+place:irvine-ca), while "Perth, WA, Australia" and "Cagliari, CA, Italia" were keyed as Washington and California. The
+same loose reading of a place sat in `savedLicenses`, the saved research `license_rules` hands back with "follow its
+steps instead of researching again": any part of the saved place found in the question was enough, so Almaty's research
+came back for "Astana, Kazakhstan", Portland, Oregon's for "Portland, Maine" and Vancouver, Canada's for "Vancouver,
+WA"; and a Chinese place was looked for between spaces, so 厦门's research never came back for "在厦门开奶茶店".
+
+**The mistake.** A place was matched by how one part of it happened to be written, not by what it names: which city,
+in which state or country.
+
+**The rule.** Read a place's state however it's written (`stateCode`, `statesNamedIn` in src/counties.ts): a name, a
+code with or without its ZIP, in Chinese. A place that ends in a country other than the US has no US state. Research for
+a city answers only a question that names that city, and not one that names another state. Chinese is matched without
+spaces.
