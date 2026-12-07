@@ -4871,3 +4871,6 @@ html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
 .fask button:hover{opacity:.85}
 .fask button:focus-visible{outline:2px solid var(--ink,#0F1B33);outline-offset:2px}
 .fask svg{display:block;width:16px;height:16px}
+/* the slogan in Chinese is a line of verse (江山如画, Su Shi's, Dec 7): set in the Chinese serif, as the English is in
+   Newsreader, not in the bold sans every other footer line uses */
+html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Songti SC","STSong",serif;font-weight:400;font-size:24px;line-height:1.3;letter-spacing:.06em}
