@@ -2230,3 +2230,30 @@ test("a team's or a crew's members are staff, and a rate per area in brackets ma
   for (const l of ["What is the size in square feet of the seating area?", "Seating area (sq ft)", "Seats per 1,000 sq ft", "Seats (maximum, per m2 of dining area)"]) assert.equal(okO("30", l), false, l);
   assert.equal(okO("49", "Floor area (sq ft)"), false);
 });
+
+test("one box for a whole name that asks for its two parts by name, in the order it asks, and never half of it (bug hunt, 2026-12-07)", () => {
+  const P: Payload = { fields: ([["Business name", "Acme Ltd"], ["Director's given names", "Arjun Vikram"], ["Director's family name", "Iyer"]] as [string, string][])
+    .map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+  const ok = (v: string, l: string) => { const c = box(l); return !!fieldFor(v, P, c, [c], "https://example.gov/form.pdf"); };
+  const takes = (l: string, want: string) => {
+    for (const v of ["Iyer", "Arjun Vikram", "Iyer, Arjun Vikram", "Iyer Arjun Vikram", "Arjun Vikram Iyer"]) assert.equal(ok(v, l), v === want, `${l}: ${v}`);
+  };
+  // the family name first, joined by the language's "and": the surname first, and the surname alone nowhere
+  for (const l of ["Numele și prenumele", "Nume și prenume", "Vezetéknév és utónév", "Vezeték- és utónév", "Прізвище та ім'я", "ПІБ",
+    "Прізвище, ім'я, по батькові", "Фамилия, имя, отчество", "Prezime i ime", "Příjmení a jméno", "Priezvisko a meno", "Priimek in ime",
+    "Soyadı ve adı", "Familienname und Vorname", "Nom de famille et prénom", "Sobrenome e nome", "Achternaam en voornaam",
+    "Efternamn och förnamn", "Etternavn og fornavn", "Sukunimi ja etunimet", "Perekonnanimi ja eesnimi", "Apellido y nombre",
+    "Họ và tên", "Họ tên"]) takes(l, "Iyer Arjun Vikram");
+  // with a comma between them: "Surname, Given names", as "Nom, prénom" asks
+  for (const l of ["Прізвище, ім'я", "Soyadı, Adı", "Familienname, Vorname", "Name, Vorname", "Pavardė, vardas", "Uzvārds, vārds",
+    "Прозвішча, імя", "Nume, prenume", "Cognome, nome", "Nazwisko, imię"]) takes(l, "Iyer, Arjun Vikram");
+  // the given name first: given names first, and the surname alone nowhere
+  for (const l of ["Nome e sobrenome", "Nombre y apellido", "Vorname und Familienname", "Voornaam en achternaam", "Förnamn och efternamn",
+    "Etunimi ja sukunimi", "Vardas ir pavardė", "Vārds, uzvārds", "Adı ve soyadı", "Имя и фамилия", "Όνομα και επώνυμο", "Tên và họ"]) takes(l, "Arjun Vikram Iyer");
+  // a representative's whole name is no company's name
+  takes("Họ tên người đại diện", "Iyer Arjun Vikram");
+  assert.equal(ok("Acme Ltd", "Họ và tên người đại diện theo pháp luật"), false);
+  // the parts alone stay parts, and a company's name box takes no person's
+  for (const [l, v] of [["Nazwisko", "Iyer"], ["Imię", "Arjun Vikram"], ["Etunimet", "Arjun Vikram"], ["Vardas", "Arjun Vikram"], ["Pavardė", "Iyer"], ["Prénom", "Arjun Vikram"], ["Soyadı", "Iyer"]] as [string, string][]) takes(l, v);
+  for (const l of ["Tên doanh nghiệp", "Tên công ty"]) assert.ok(ok("Acme Ltd", l), l);
+});

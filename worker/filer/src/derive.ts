@@ -827,8 +827,23 @@ export function nameOf(value: string): Name | null {
 
 /** Boxes for someone else's name, or for a name other than today's legal one: nothing of the approved name goes there. */
 const NAME_NOT = W("father|mother|fathers|mothers|padre|madre|pai|mãe|mae|ojca|matki|vater|mutter|père|mère|pere|mere|parents?|spouse|husband|wife|cónyuge|conyuge|conjoint|ehename|maiden|birth name|geburtsname|rodowe|former|previous|prior|other|also known|aka|alias|nickname|preferred|antérieurs?|anterieurs?|anterior|anteriores|nascimento|nacimiento|patronymic|отчество|furigana|フリガナ|ふりがな|カナ|kana|responsável|responsavel|guardian|child|children|emergency|reference|witness|beneficiary|business|company|entity|trade|street|user|account|bank|file|domain|city|town|country|place|signature");
-const LAST_FIRST = /(last|family|sur)\s*(name)?\s*[,/]\s*(first|given)|apellidos?\s*,\s*nombres?|\bnom\s*,\s*pr[ée]nom|nachname\s*,\s*vorname/i;
-const GIVEN = W("first name|first names|firstname|fname|first nm|given name|given names|givenname|forename|forenames|fore name|christian name|christian names|prénom|prénoms|prenom|prenoms|vorname|vornamen|voornaam|voornamen|nombre de pila|nome próprio|nomes próprios|nome proprio|pierwsze imię|pierwsze imie|imię|imie|имя|förnamn|fornavn|etunimi|prenume|keresztn[ée]v|ut[óo]n[ée]v|k[řr]estn[íi] jm[ée]no|krstno ime|eesnimi|名");
+// One box for a whole name, in the many languages that ask for its two parts by name: the family-name words, the given-
+// name words and the words that join them ("Prezime i ime", "Příjmení a jméno", "Efternamn och förnamn", "Soyadı ve
+// adı"). The family name first asks for the surname first; with a comma between them ("Nazwisko, imię", "Familienname,
+// Vorname", "Pavardė, vardas") it asks for "Surname, Given names", as "Nom, prénom" does; the given name first asks for
+// it first ("Nome e sobrenome", "Vārds, uzvārds"). A patronymic spelled out ("Фамилия, имя, отчество", "Прізвище, ім'я,
+// по батькові") is the ФИО's order, surname first.
+const FAMILY_WORDS = "familienname|nachname|nom de famille|sobrenome|apelidos?|apellidos?|achternaam|efternamn|efternavn|etternavn|sukunimi|pavard[ėe]|uzv[āa]rds|perekonnanimi|prezime|презиме|p[řr][íi]jmen[íi]|priezvisko|priimek|soyad[ıi]?|vezet[ée]kn[ée]v|numele|nume de familie|nume|прізвище|прозвішча|фамилия|cognome|nazwisko|mbiemri|επώνυμο|surname|last name|family name";
+const GIVEN_WORDS = "vornamen?|pr[ée]noms?|nomes?|nombres?|voornamen|voornaam|förnamn|fornavn|etunim(i|et)|vard(as|ai)|v[āa]rd[si]|eesnim(i|ed)|ime|име|jm[ée]no|meno|ad[ıi]|ut[óo]n[ée]v|prenumele|prenume|ім.я|імя|имя|imiona|imię|imie|emri|όνομα|first names?|given names?|forenames?";
+const NAME_JOIN = "und|et|e|en|och|og|ja|i|a|in|ve|[ée]s|[șş]i|та|і|и|y|ir|un|και|dhe|and|&";
+const PATRONYMIC_SPELLED = "фамилия,?\\s*имя,?\\s*(и\\s*)?отчество|прізвище,?\\s*ім.я,?\\s*(та\\s*)?по\\s*батькові";
+const FAMILY_THEN_GIVEN = `(${FAMILY_WORDS})\\s+(${NAME_JOIN})\\s+(${GIVEN_WORDS})|vezet[ée]k-?\\s*[ée]s\\s+ut[óo]n[ée]v|soyad[ıi]?\\s+ad[ıi]|họ,?\\s*(và\\s+)?tên|${PATRONYMIC_SPELLED}|піб|п\\.\\s?і\\.\\s?б\\.?`;
+const GIVEN_THEN_FAMILY = `(${GIVEN_WORDS})\\s*,?\\s*((${NAME_JOIN})\\s+)?(${FAMILY_WORDS})|tên\\s+(và\\s+)?họ`;
+const LAST_FIRST = new RegExp(`(last|family|sur)\\s*(name)?\\s*[,/]\\s*(first|given)|apellidos?\\s*,\\s*nombres?|\\bnom\\s*,\\s*pr[ée]nom|nachname\\s*,\\s*vorname|(?<![\\p{L}])(${FAMILY_WORDS}|name)\\s*,\\s*(${GIVEN_WORDS})(?![\\p{L}])(?!\\s*,?\\s*(и\\s+|та\\s+)?(отчество|по\\s*батькові))`, "iu");
+// the patronymic spelled out in a box for the whole name is not a box for the patronymic alone (NAME_NOT)
+const PATRONYMIC_WHOLE = new RegExp(PATRONYMIC_SPELLED, "giu");
+const unPatronymic = (s: string) => s.replace(PATRONYMIC_WHOLE, " фио ");
+const GIVEN = W("first name|first names|firstname|fname|first nm|given name|given names|givenname|forename|forenames|fore name|christian name|christian names|prénom|prénoms|prenom|prenoms|vorname|vornamen|voornaam|voornamen|nombre de pila|nome próprio|nomes próprios|nome proprio|pierwsze imię|pierwsze imie|imię|imie|имя|förnamn|fornavn|etunimi|prenume|keresztn[ée]v|ut[óo]n[ée]v|k[řr]estn[íi] jm[ée]no|krstno ime|eesnimi|eesnimed|etunimet|vardas|vardai|imiona|名");
 const MIDDLE = W("middle|middle names?|mname|middlename|中间名|中間名");
 // a second given name is a middle name, though it says "given name" ("Drugie imię", "Segundo nombre")
 const SECOND_GIVEN = W("segundo nombre|second given name|second first name|second forename|drugie imię|drugie imie|deuxième prénom|deuxieme prenom|zweiter vorname|secondo nome");
@@ -836,7 +851,7 @@ const SECOND_GIVEN = W("segundo nombre|second given name|second first name|secon
 const GIVEN_MIDDLE = W("(first|given|fore|christian)( names?)? ?(and|&|or|/)? ?middle( names?)?");
 const INITIAL_BOX = W("middle initial|middle init|middleinitial|mid init");
 // one box for the whole name, however its words run: no part of the name goes in alone ("Imię i nazwisko" is not the surname)
-const WHOLE_NAME = W("full name|print(ed)? name|name \\(?print(ed)?\\)?|name in (block )?(capitals|letters|print)|nom en (lettres )?majuscules|name (and|&) surname|first and last names?|first name and last name|name and surname|surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|imię i nazwisko|imie i nazwisko|nome e cognome|cognome e nome|nombre y apellidos?|apellidos y nombres?|apellidos nombres?|nom et prénoms?|nom et prenoms?|prénoms? et nom|prenoms? et nom|nom prénoms?|vor und nachname|vorname und nachname|vorname und name|name und vorname|nachname und vorname|nome completo|nombre completo|nom complet|vollständiger name|姓名|氏名|성명|фио|фамилия имя|имя фамилия|naam en voornamen|voornamen en achternaam|nom i (els )?cognoms|nom i cognom|noms? et prénoms?|noms? et prenoms?|nazwisko i imię|nazwisko i imie|nome e apelidos?|first names? and surnames?|ime i prezime|име и презиме|ime in priimek|jm[ée]no a p[řr][íi]jmen[íi]|meno a priezvisko|nume [șş]i prenume|numele [șş]i prenumele|ad[ıi]? ?soyad[ıi]?|vezet[ée]k- ?[ée]s ut[óo]n[ée]v|emri dhe mbiemri|ονοματεπώνυμο|прізвище,? ім.я|ім.я та прізвище");
+const WHOLE_NAME = W(`full name|print(ed)? name|name \\(?print(ed)?\\)?|name in (block )?(capitals|letters|print)|nom en (lettres )?majuscules|name (and|&) surname|first and last names?|first name and last name|name and surname|surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|imię i nazwisko|imie i nazwisko|nome e cognome|cognome e nome|nombre y apellidos?|apellidos y nombres?|apellidos nombres?|nom et prénoms?|nom et prenoms?|prénoms? et nom|prenoms? et nom|nom prénoms?|vor und nachname|vorname und nachname|vorname und name|name und vorname|nachname und vorname|nome completo|nombre completo|nom complet|vollständiger name|姓名|氏名|성명|фио|фамилия имя|имя фамилия|naam en voornamen|voornamen en achternaam|nom i (els )?cognoms|nom i cognom|noms? et prénoms?|noms? et prenoms?|nazwisko i imię|nazwisko i imie|nome e apelidos?|first names? and surnames?|ime i prezime|име и презиме|ime in priimek|jm[ée]no a p[řr][íi]jmen[íi]|meno a priezvisko|nume [șş]i prenume|numele [șş]i prenumele|ad[ıi]? ?soyad[ıi]?|vezet[ée]k- ?[ée]s ut[óo]n[ée]v|emri dhe mbiemri|ονοματεπώνυμο|прізвище,? ім.я|ім.я та прізвище|nume(le)? complet|${FAMILY_THEN_GIVEN}|${GIVEN_THEN_FAMILY}`);
 const SUFFIX_BOX = W("suffix|sfx|namesuffix|generation");
 const FAMILY2 = W("2º apellido|2o apellido|2 apellido|segundo apellido|apellido materno|second surname|second family name|maternal surname|apelido materno");
 const FAMILY = W("last name|last names|lastname|lname|last nm|surname|surnames|sur name|family name|family names|familyname|nom de famille|nachname|familienname|apellidos?|cognome|sobrenome|apelidos?|nazwisko|фамилия|efternamn|etternavn|sukunimi|achternaam|prezime|презиме|priimek|p[řr][íi]jmen[íi]|priezvisko|vezet[ée]kn[ée]v|nume de familie|soyad[ıi]?|прізвище|pavard[ėe]|uzv[āa]rds|perekonnanimi|mbiemri|επώνυμο|cognoms?|abizena|apelyido|姓|성|氏");
@@ -850,7 +865,7 @@ const nameWords = (c: FieldText) => {
 
 type Box = NamePart | "ambiguous" | null;
 function boxOf(c: FieldText): Box {
-  const own = nameWords(c);
+  const own = unPatronymic(nameWords(c));
   if (!own || NAME_NOT.test(own)) return null;
   // "Name of Applicant" with the hint "Full legal name (Surname, First, Middle)" asks for the last name first too
   if (LAST_FIRST.test(c.label) || (c.hint && LAST_FIRST.test(c.hint) && !NAME_NOT.test(c.hint))) return "name_last_first";
@@ -969,7 +984,7 @@ export function composedNames(p: Payload): Composed[] {
 
 /** The order a box for a person's whole name asks for, from its words, the words in its brackets and its hint; null for any
  *  other box, and for a box for someone else's name or a name other than today's. */
-const FAMILY_FIRST_WHOLE = W("surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|cognome e nome|apellidos y nombres?|apellidos nombres?|noms? et prénoms?|noms? et prenoms?|nom prénoms?|nom prenoms?|name und vorname|nachname und vorname|nazwisko i imię|nazwisko i imie|фио|ф\\.\\s?и\\.\\s?о\\.?|т\\.\\s?а\\.\\s?ә\\.?|фамилия,?\\s+(собственное\\s+)?имя|прозвішча,?\\s+(уласнае\\s+)?імя|овог,?\\s+нэр|naam en voornamen|姓名|氏名|성명");
+const FAMILY_FIRST_WHOLE = W(`surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|cognome e nome|apellidos y nombres?|apellidos nombres?|noms? et prénoms?|noms? et prenoms?|nom prénoms?|nom prenoms?|name und vorname|nachname und vorname|nazwisko i imię|nazwisko i imie|фио|ф\\.\\s?и\\.\\s?о\\.?|т\\.\\s?а\\.\\s?ә\\.?|фамилия,?\\s+(собственное\\s+)?имя|прозвішча,?\\s+(уласнае\\s+)?імя|овог,?\\s+нэр|naam en voornamen|${FAMILY_THEN_GIVEN}|姓名|氏名|성명`);
 // a declaration's blank for the person who makes it: "I, ____ I.D. Card No ____", "I, the undersigned", "Je soussigné(e)",
 // "Yo,", "Ich,", "Io sottoscritto/a", "Eu,"; only a person declares, by their whole name
 const DECLARANT = /^\s*(i|je|yo|ich|io|eu|ik|jeg|jag)\s*,\s*$|^\s*(i|je|yo|ich|io|eu|ik|jeg|jag)\s*,\s*[._…⋯\s]{3,},|^\s*i\s*,?\s*the\s+undersigned\b|^\s*je\s*,?\s*soussign\p{L}*|^\s*io\s*,?\s*sottoscritt\p{L}*|^\s*yo\s*,?\s*(el|la)?\s*(\/\s*la\s*)?suscrit\p{L}*|^\s*ich\s*,?\s*(der|die)?\s*(\/\s*die\s*)?unterzeichne\p{L}*/iu;
@@ -978,7 +993,7 @@ const declarantBox = (c: FieldText) => DECLARANT.test(c.label.replace(/[:：*]/g
 const PATRONYMIC = /(?<![\p{L}])(отчеств[оа]|по[- ]батькові|імя па бацьку|patronymic( name)?)(\s*\([^)]*\))?/giu;
 export function wholeNameBox(c: FieldText): "given_first" | "family_first" | "last_first" | null {
   if (c.tag === "select" || c.type === "date" || /^(radio|checkbox)$/i.test(c.type ?? "")) return null;
-  const label = c.label.replace(/[:：*]/g, " "), hint = c.hint ?? "";
+  const label = unPatronymic(c.label.replace(/[:：*]/g, " ")), hint = unPatronymic(c.hint ?? "");
   // a patronymic asked after the surname and given names, where there is one ("Фамилия, собственное имя, отчество (если
   // таковое имеется)"), is part of the whole name: a name without one is the whole of it (blind world set 8, Belarus)
   const whole = (t: string) => FAMILY_FIRST_WHOLE.test(t) ? t.replace(PATRONYMIC, " ") : t;

@@ -5219,3 +5219,27 @@ the readback each took the fee's number alone, and each had its own `$` formatte
 - Not done here: the database's `autopilot_file` and `needs_two_owners` compare the fee with the caps the same way. The
   app's check now stops a fee in another currency before it reaches them; the server's own check still needs the
   currency (a migration, for a session that can change the database).
+## 2026-12-07: a box for a whole name that names its two parts took the surname alone, or the parts in the wrong order
+
+**What happened.** The bug hunt took the declarant fix ("JE SOUSSIGNE (NOM ET PRENOM)" took the given names first) and
+looked for the same mistake wherever one box asks for a whole name by naming its parts. Odelia's list of such boxes
+knew a few languages' wordings and not the rest: "Prezime i ime", "Příjmení a jméno", "Priezvisko a meno", "Priimek in
+ime", "Soyadı ve adı", "Familienname und Vorname", "Nom de famille et prénom", "Sobrenome e nome", "Achternaam en
+voornaam", "Efternamn och förnamn", "Etternavn og fornavn", "Sukunimi ja etunimet", "Perekonnanimi ja eesnimi",
+"Apellido y nombre", "Vezetéknév és utónév", "ПІБ" and their comma forms ("Nazwisko, imię", "Familienname, Vorname",
+"Pavardė, vardas", "Uzvārds, vārds") read as a box for the surname, so the surname alone went in a box for the whole
+name; "Nome e sobrenome", "Vorname und Familienname", "Förnamn och efternamn", "Adı ve soyadı" and "Имя и фамилия" did
+too. Romanian "Nume și prenume", Hungarian "Vezeték- és utónév" and Ukrainian "Прізвище, ім'я" took the given names
+first though they ask for the surname first. "Фамилия, имя, отчество" read as a patronymic box and took nothing, and
+Vietnamese "Họ tên người đại diện" took the company's name.
+
+**Why.** Each wording was added as a phrase when a form showed it, so the list held the phrases seen, not the rule: a
+family-name word, a given-name word and the word that joins them, in either order.
+
+**Rules.**
+- One box for a whole name is read from its parts' words in every language the parts are known in: the family name
+  first asks for the surname first, with a comma between them "Surname, Given names", and the given name first asks for
+  it first. A box that names both parts never takes one of them alone.
+- A patronymic spelled out in a whole-name box ("Фамилия, имя, отчество") is the ФИО's order, not a patronymic box.
+- A one-word part in a language where it also names other things (Vietnamese "Tên", Romanian "Nume") is not added as
+  a part on its own: "Tên doanh nghiệp" and "Numele firmei" are a company's name.
