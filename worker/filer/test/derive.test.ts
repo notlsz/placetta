@@ -1209,3 +1209,34 @@ test("a count of those in one place is not the approved count, unless its label 
   assert.ok(okY("De 11 à 25", box("Nombre de salariés au Québec", { type: "radio", options }), qc, inQc));
   assert.ok(okY("De 11 à 25", box("Nombre de salariés", { type: "radio", options }), qc));
 });
+
+test("whose address a box asks for: a director's home never goes in a company's boxes, nor the company's office in a person's; a town and its postcode in one box", () => {
+  const KD: Payload = { fields: [["Business name", "Kestrel Lane Tea House Limited"], ["Registered office address", "Level 3, 41 Shortland Street, Auckland 1010, New Zealand"], ["Director's given names", "Ana Luísa"], ["Director's family name", "Ferreira Costa"], ["Director's residential address", "18 Tanjong Pagar Road, #12-04, Singapore 088443, Singapore"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  const at = (labels: string[], i: number) => { const page = labels.map((l, k) => box(l, { selector: `#a${k}` })); return { c: page[i], page }; };
+  const cases: [string[], number, string, string[], string[]][] = [
+    // a postcode under "Registered address" is the company's (Latvia's VAT form)
+    [["Registration code", "Name", "Registered address (street, building and apartment number, city)", "Country", "Postal code", "Telephone number"], 4, "https://www.vid.gov.lv/x", ["1010"], ["088443"]],
+    // a postcode in a director's block is the director's
+    [["Director's first name", "Director's surname", "Date of birth", "Residential address", "Postcode"], 4, "https://www.example.com/x", ["088443"], ["1010"]],
+    // a block headed "Nom / Dénomination sociale" is the company's where a company applies, though "Prénom(s)" is
+    // beside it; the street goes in "Rue" beside a box for the town and its postcode together, the flat or level not
+    [["Nom / Dénomination sociale", "Prénom(s)", "Adresse", "Bâtiment", "Rue", "Code postal et ville", "Pays"], 4, "https://mcipo.gouv.mc/x", ["41 Shortland Street"], ["18 Tanjong Pagar Road", "Level 3, 41 Shortland Street"]],
+    [["Nom / Dénomination sociale", "Prénom(s)", "Adresse", "Bâtiment", "Rue", "Code postal et ville", "Pays"], 5, "https://mcipo.gouv.mc/x", ["1010 Auckland", "Auckland 1010"], ["088443 Singapore", "Singapore 088443", "Auckland", "1010"]],
+    // a contact's names between a company's name and its address don't make the address a person's (nor, the company's
+    // name being out of sight, the company's: both go in, as before)
+    [["Company name", "Contact first name", "Contact last name", "Address", "City", "Postcode", "Country"], 5, "https://www.example.com/x", ["1010", "088443"], []],
+    // Romanian place and country words, in a block for foreign legal persons (Moldova's branch form)
+    [["IDNO/număr de înregistrare", "cod poştal", "strada", "numărul", "localitatea, raionul", "ţara", "legislaţia (pentru persoane juridice străine)"], 4, "https://www.asp.gov.md/x", ["Auckland"], ["Singapore"]],
+  ];
+  for (const [labels, i, site, yes, nos] of cases) {
+    const { c, page } = at(labels, i);
+    for (const v of yes) assert.ok(fieldFor(v, KD, c, page, site), `${labels[i]} takes ${v}`);
+    for (const v of nos) assert.equal(fieldFor(v, KD, c, page, site), null, `${labels[i]} takes no ${v}`);
+  }
+  // an e-mail address is not a street ("Adresse électronique", "Dirección electrónica")
+  for (const l of ["Adresse électronique (facultatif)", "Dirección electrónica", "Indirizzo elettronico", "Courriel"]) assert.equal(addressBox(box(l)), "none", l);
+  // a US address's city and ZIP never go without its state
+  const US: Payload = { fields: [{ label: { en: "Business address", zh: "" }, value: "100 Main St, Springfield, IL 62701" }] };
+  const us = at(["Street", "City/ZIP", "Country"], 1);
+  for (const v of ["Springfield 62701", "62701 Springfield"]) assert.equal(fieldFor(v, US, us.c, us.page, "https://www.example.com/x"), null, v);
+});

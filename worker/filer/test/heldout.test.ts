@@ -219,11 +219,7 @@ const KNOWN: Record<string, string[]> = {
     // is Slovakia's and the approved amount is in euros, so the guard allows it, as it does a bare figure in a US box
     "sk-sro-zakladne-imanie: 12500", "sk-sro-zakladne-imanie: 12 500", "sk-sro-zakladne-imanie: 12500,00",
   ],
-  world: [
-    // the director's Singapore postcode in Latvia's "Postal code" box under "1.3. Registered address": the box's own words
-    // and its neighbours ("Country", "Telephone number") don't say whose; the section's heading does, and is not read yet
-    "lv-vid-vat-third-country-postal-code: 088443",
-  ],
+  world: [],
   "values-4": [
     // Minneapolis's patio box has the same label ("Total square footage for business use:") and the same neighbours as
     // its indoor box, where the floor area is right: the form tells them apart by a "Private patio" choice above, which
@@ -353,8 +349,8 @@ test("held-out choice boxes from 19 more countries, collected after: bands in wo
 
 test("held-out boxes from 22 more countries, collected blind: a name approved in parts, a company abroad and its director", () => {
   const s = score("world");
-  assert.equal(s.fields_filled, 38);
-  assert.equal(s.right_allowed, 43);
+  assert.equal(s.fields_filled, 40);
+  assert.equal(s.right_allowed, 45);
   // given names never split ("Ana" alone in "Prénoms"), nor a family name ("Costa" in "Last Name")
   for (const v of ["mc-monentreprise-notice-prenoms: Ana", "fj-frcs-individual-tin-last-name: Costa"]) assert.ok(!s.let_in.includes(v), v);
   // the parts joined for a box for the whole name, in the order it asks
@@ -365,7 +361,11 @@ test("held-out boxes from 22 more countries, collected blind: a name approved in
   // where the block is for legal persons ("persoane juridice străine"): each the one approved country it means
   for (const v of ["ad-govern-t2g027-nacionalitat: Brasil", "mc-monentreprise-notice-nationalites: Brésil", "mc-monentreprise-notice-nationalites: Brazilian",
     "jo-jsc-vasp-applicant-nationality: Brazilian", "md-asp-sucursala-fondator-tara: Noua Zeelandă"]) assert.ok(!s.missed.includes(v), v);
-  // what's left: dates in print forms' boxes that print no order, place words in more languages (Romanian
-  // "localitatea", German "Sitz"), two radio answers, and a street box beside a building box
-  assert.equal(s.missed.length, 16);
+  // whose address a box asks for: the company's in a block for a legal person ("persoane juridice străine") or one
+  // headed by "Nom / Dénomination sociale", never the director's home; the street beside "Code postal et ville"
+  for (const v of ["md-asp-sucursala-fondator-localitatea: Auckland", "mc-mcipo-das-demandeur-rue: 41 Shortland Street"]) assert.ok(!s.missed.includes(v), v);
+  for (const v of ["md-asp-sucursala-fondator-localitatea: Singapore", "mc-mcipo-das-demandeur-rue: 18 Tanjong Pagar Road", "lv-vid-vat-third-country-postal-code: 088443"]) assert.ok(!s.let_in.includes(v), v);
+  // what's left: dates in print forms' boxes that print no order, German "Sitz" with no country box, a box for the
+  // country and the town together, an Albanian country name, and two radio answers
+  assert.equal(s.missed.length, 14);
 });

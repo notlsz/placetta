@@ -787,7 +787,7 @@ export function addressParts(line: string): { street: string; city: string; stat
   return { street: m[1].trim(), city: m[2].trim(), state: m[3].toUpperCase(), zip: m[4] };
 }
 
-export type AddrPart = "addr_whole" | "addr_locality" | "addr_street" | "addr_line1" | "addr_unit" | "addr_number" | "addr_name" | "addr_name_type" | "addr_type" | "addr_city" | "addr_state" | "addr_zip" | "addr_state_zip" | "addr_city_state" | "addr_city_state_zip" | "addr_country";
+export type AddrPart = "addr_whole" | "addr_locality" | "addr_street" | "addr_line1" | "addr_unit" | "addr_number" | "addr_name" | "addr_name_type" | "addr_type" | "addr_city" | "addr_state" | "addr_zip" | "addr_state_zip" | "addr_city_state" | "addr_city_state_zip" | "addr_city_zip" | "addr_country";
 export type UsAddress = { street: string; line1: string; unit?: string; unitKind?: string; unitId?: string; number?: string; name?: string; type?: string; city: string; state: string; zip: string };
 
 // the country as a word; "US" only where the box asks for a code, or picks from a list
@@ -1003,8 +1003,8 @@ export function addressOf(line: string): Addr | null {
   return out;
 }
 
-type AddrBox = "none" | "whole" | "street" | "line1" | "line2" | "unit" | "number" | "name" | "type" | "city" | "state" | "zip" | "state_zip" | "city_state" | "city_state_zip" | "country";
-const A_NOT = W("e-?mail|web ?site|website|web|url|ip|internet|phone|telephone|fax|ein|ssn|birth|born|citizenship|nationality|licen[cs]e|vehicle|plate|bank|account|signature|date|secretary of state|department of state|(file|filing|document|id|identification|registration|charter|entity|control|tax|employer)\\s*(number|num|no\\.?|nr\\.?|#)|(tax|state)\\s*id|(?<!(street|st|country|city|road|building|house)\\.? )name|(?<!(street|st)\\.? )title|staatsangehörigkeit(en)?|nationalität|geburt\\p{L}*|care of|c\\/o|latitude|longitude|area code");
+type AddrBox = "none" | "whole" | "street" | "line1" | "line2" | "unit" | "number" | "name" | "type" | "city" | "state" | "zip" | "state_zip" | "city_state" | "city_state_zip" | "city_zip" | "country";
+const A_NOT = W("e-?mail|web ?site|website|web|url|ip|internet|phone|telephone|fax|ein|ssn|birth|born|citizenship|nationality|licen[cs]e|vehicle|plate|bank|account|signature|date|secretary of state|department of state|(file|filing|document|id|identification|registration|charter|entity|control|tax|employer)\\s*(number|num|no\\.?|nr\\.?|#)|(tax|state)\\s*id|(?<!(street|st|country|city|road|building|house)\\.? )name|(?<!(street|st)\\.? )title|staatsangehörigkeit(en)?|nationalität|geburt\\p{L}*|care of|c\\/o|latitude|longitude|area code|[ée]lectr[oó]ni\\p{L}*|elettroni\\p{L}*|elektroni\\p{L}*|courriel");
 // "as filed with the Secretary of State", "on record with the Department of State", "on file with the agency": a clause
 // after an address that says where it is registered
 const A_FILED = /(?<![\p{L}])(as\s+|that\s+is\s+|currently\s+)?(filed|registered|recorded|listed|on\s+file|on\s+record|of\s+record)\s+(with|at|in|by)\s+(the\s+)?(\w+\s+){0,2}(secretary\s+of\s+state|department\s+of\s+state)('s)?(\s+(office|records?))?(?![\p{L}])/giu;
@@ -1019,12 +1019,12 @@ const A_COUNTY = W("county|counties|parish|borough|township|municipality|village
 const A_DISTRICT = W("district|taluka|tehsil|mandal|post ?office(?! ?box)|colonia|bairro|barrio|municipio|alcald[ií]a|delegaci[oó]n|neighbou?rhood");
 const A_DIRECTION = W("direction|dir|pre-?directional|post-?directional|street prefix|prefix");
 const A_ZIP = W("zip|zip ?code|zipcode|zip\\+4");
-const A_POSTAL = new RegExp(`${W("postal(?! ?(address|addr))|postal code|postcode|post code|poskod|street code|código postal|codigo postal|code postal|c\\. ?postal|postleitzahl|plz|cep|eircode|pin ?code|pincode|pin(?= ?[\\/／] ?zip)").source}|〒|郵便番号`, "iu");
+const A_POSTAL = new RegExp(`${W("postal(?! ?(address|addr))|postal code|postcode|post code|poskod|street code|código postal|codigo postal|code postal|c\\. ?postal|postleitzahl|plz|cep|eircode|cod po[sşș]tal|codice postale|kod pocztowy|postnummer|postinumero|ir[áa]ny[íi]t[óo]sz[áa]m|pin ?code|pincode|pin(?= ?[\\/／] ?zip)").source}|〒|郵便番号`, "iu");
 const A_FOREIGN = W("foreign|non-?u\\.?s\\.?|abroad|overseas");
 const A_PROVINCE = W("province|provincia|prov|prefecture|territory|territoire|canton|oblast");
 const A_STATE = W("state|estado|état|etat|bundesland|uf|negeri");
-const A_COUNTRY = new RegExp(`${W("country|país|pais|pays|staat").source}|所在国|国名|國家|国家`, "iu");
-const A_CITY = W("city|town|post ?town|suburb|ciudad|ville|stadt|ort|locality|localidad|población|poblacion|commune|comuna|cidade|città|citta|bandar");
+const A_COUNTRY = new RegExp(`${W("country|país|pais|pays|staat|paese|kraj|orsz[áa]g|zem[ěe]|valtio|[ţț]ar[ăa]\\p{L}*|χώρα|страна|държава|країна").source}|所在国|国名|國家|国家`, "iu");
+const A_CITY = W("city|town|post ?town|suburb|ciudad|ville|stadt|ort|locality|localidad|población|poblacion|commune|comuna|cidade|città|citta|bandar|localit\\p{L}*|miejscowo\\p{L}*|ora[șş]\\p{L}*");
 // a suburb or municipality inside a city ("Suburb or RD", "Comuna"): it takes the address's suburb, where it names one
 const SUBURB = W("suburb|comuna|commune|locality|localidad");
 const TOWN = W("city|town|post ?town|ciudad|ville|stadt|cidade|città|citta|bandar|place");
@@ -1032,23 +1032,23 @@ const A_NUMBER_NAME = /number,?\s*(and\s+)?(street|name)|(street|house) (number|
 const A_NUMBER = new RegExp(`\\b(street|house|civic|building|bldg|property|premises|st\\.?)\\s*(name\\s*\\/\\s*)?(number|num|no\\.?|nbr|#)|${W("hausnummer|hausnr\\.?|n[úu]mero exterior|num\\.? ext\\.?|no\\.? ext\\.?").source}`, "iu");
 // a building's name or its number, in one box (UK forms): "Building name or number", "House number/name"
 const NAME_OR_NUMBER = /\b(building|house|property|premises|flat)\s+(?:name\s*(?:\/|or|and\/or)\s*(?:number|no\.?)|(?:number|no\.?)\s*(?:\/|or|and\/or)\s*name)\b/gi;
-const A_NUMBER_ALONE = /^(number|num|nbr|no\.?|n[º°o]\.?|#|numéro|numero|número|nummer|nr\.?)$/iu;
+const A_NUMBER_ALONE = /^(number|num|nbr|no\.?|n[º°o]\.?|#|numéro|numero|número|nummer|nr\.?|num[ăa]r(ul)?|numer)$/iu;
 const A_TYPE = /\b(street|st\.?|road)\s*(title|type|suffix|designat\w*)/i;
 const A_NAME = /\b(street|st\.?|road)\s*name|name of (the )?street/i;
 const A_LINE2 = /\b(address|addr|street)\s*(line\s*)?(2|two)\b|\baddr(ess)?2\b|\bline\s*(2|two)\b|second line|address continued/i;
 const A_LINE1 = /\b(address|addr|street)\s*(line\s*)?(1|one)\b|\baddr(ess)?1\b|\bline\s*(1|one)\b|first line/i;
-const A_UNIT = new RegExp(`\\b(suite|ste|apt|apartment|unit|room|rm|floor)\\b|\\bapt\\.|#|${W("flat|level|block|appartement|app\\.|bureau|étage|etage|piso|puerta|depto|departamento|interior|wohnung").source}`, "iu");
+const A_UNIT = new RegExp(`\\b(suite|ste|apt|apartment|unit|room|rm|floor)\\b|\\bapt\\.|#|${W("flat|level|block|appartement|app\\.|bureau|étage|etage|piso|puerta|depto|departamento|interior|wohnung|b[âa]timent|edificio|geb[äa]ude").source}`, "iu");
 // a seat that is a place, not an address: the Dutch zetel, the German Sitz, a "registered seat"
 const A_SEAT = new RegExp(`${W("zetel|sitz").source}|\\b(statutory|registered|corporate)\\s+seat\\b`, "iu");
 // "in home country", "of the country of incorporation": the address is the box's, the country only says where
 const A_IN_COUNTRY = /\b(in|of|within)\s+(the\s+|its\s+|their\s+|your\s+)?(home\s+|own\s+|origin\s+)?country\b/i;
 // a street's own words, not "address"
-const STREET_WORD = W("street|road|straße|strasse|rue|voie|calle|rua|logradouro|avenue|lane");
-const A_STREET = W("street|road|address|addr|domicilio|dirección|direccion|adresse|endereço|indirizzo|anschrift|straße|strasse|rue|voie|calle|rua|logradouro|alamat");
+const STREET_WORD = W("street|road|straße|strasse|rue|voie|calle|rua|logradouro|avenue|lane|strada|ulica|utca|straat");
+const A_STREET = W("street|road|address|addr|domicilio|dirección|direccion|adresse|endereço|indirizzo|anschrift|straße|strasse|rue|voie|calle|rua|logradouro|alamat|strada|ulica|utca|straat");
 // "Address (incl. Eircode)", "Address including postcode": the whole address in one box
 const INCL_POST = /\b(incl\.?|including|with)\s+(the\s+|your\s+)?(eircode|postcode|post code|postal code|zip|zip code|pin code)\b/i;
 const UNIT_WORDS: [RegExp, string][] = [[W("suite|ste|bureau|office|oficina|of\\.|local"), "suite"], [W("apt|apartment|appartement|app|depto|departamento|wohnung|puerta"), "apt"], [W("flat"), "flat"], [W("unit|interior"), "unit"],
-  [W("room|rm"), "room"], [W("floor|level|étage|etage|piso"), "floor"], [W("bldg|building|block"), "building"]];
+  [W("room|rm"), "room"], [W("floor|level|étage|etage|piso"), "floor"], [W("bldg|building|block|b[âa]timent|edificio|geb[äa]ude"), "building"]];
 // a suite, an apartment, a flat, a unit and "#" are one kind of box to a clerk; a floor, a room and a building are not
 const UNIT_LIKE = new Set(["suite", "apt", "unit", "#", "flat"]);
 // the words of a unit box in English; a box in another language ("Appartement ou bureau") takes the number alone
@@ -1104,7 +1104,8 @@ export function addressBox(c: FieldText, page?: FieldText[]): AddrBox | null {
   if (city && state && zip) return "city_state_zip";
   if (state && zip) return "state_zip";
   if (city && state) return "city_state";
-  if (city && zip) return "none";
+  // "Code postal et ville", "PLZ/Ort": the town and its postcode together
+  if (city && zip) return "city_zip";
   if (A_ZIP.test(t)) return "zip";
   if (A_FOREIGN.test(t)) return "none";
   if (A_POSTAL.test(t)) return "zip";
@@ -1139,7 +1140,7 @@ function stateForm(c: FieldText): "code" | "name" | null {
 const STATE_SIDE: AddrBox[] = ["state", "state_zip", "city_state", "city_state_zip"];
 // outside the US, the street goes in its own box only where the town has one too ("Address" beside "Postcode" alone
 // takes more than the street)
-const TOWN_SIDE: AddrBox[] = ["city", "city_state", "city_state_zip"];
+const TOWN_SIDE: AddrBox[] = ["city", "city_state", "city_state_zip", "city_zip"];
 
 // Words one country's forms use for its postcode or its places: a block of address boxes that uses them is for an
 // address in that country. A postcode word counts where it is named first ("ZIP/Foreign postal code", "Zip / Postal
@@ -1149,7 +1150,7 @@ const NATIONAL_POST: [RegExp, string[]][] = [
   [W("zip|zip ?code|zipcode|zip\\+4"), ["US"]], [W("eircode"), ["IE"]], [W("pin ?code|pincode|pin(?= ?[\\/／] ?zip)"), ["IN"]], [W("cep"), ["BR"]],
   [/〒|郵便番号/u, ["JP"]], [W("postleitzahl|plz"), ["DE", "AT", "CH", "LI"]], [W("poskod"), ["MY"]], [W("street code"), ["ZA"]],
 ];
-const GENERAL_POST = W("postal|postal code|postcode|post code|código postal|codigo postal|code postal|c\\. ?postal");
+const GENERAL_POST = W("postal|postal code|postcode|post code|código postal|codigo postal|code postal|c\\. ?postal|cod po[sşș]tal|codice postale|kod pocztowy|postnummer|postinumero|ir[áa]ny[íi]t[óo]sz[áa]m");
 const NATIONAL_PLACE: [RegExp, string[]][] = [
   [W("suburb"), ["AU", "NZ", "ZA"]], [W("union territory|taluka|tehsil"), ["IN"]], [W("commune"), ["FR", "BE", "CH", "LU"]],
   [/都道府県|市区町村|\bprefecture\b/iu, ["JP"]], [W("bundesland"), ["DE", "AT"]], [W("colonia|alcald[ií]a"), ["MX"]], [W("bairro"), ["BR"]],
@@ -1312,6 +1313,15 @@ function addressRenderings(a: Addr, box: AddrBox, c: FieldText, page: FieldText[
     case "state_zip": if (regionOk && a.zip) for (const z of zips) for (const st of [a.state, name]) add(`${st} ${z}`, "addr_state_zip"); break;
     case "city_state": if (regionOk) for (const st of [a.state, name]) { add(`${a.city}, ${st}`, "addr_city_state"); add(`${a.city} ${st}`, "addr_city_state"); } break;
     case "city_state_zip": if (us ? regionOk : true) for (const tl of tails()) add(tl, "addr_city_state_zip"); break;
+    case "city_zip": {
+      // outside the US: the town and postcode as the address writes them (where it names no region), and in the
+      // box's own order ("Code postal et ville": 1010 Auckland); a US address's city and ZIP never come without its state
+      if (us || !a.city || !a.zip) break;
+      if (!a.state) add(a.tail, "addr_city_zip");
+      const zi = t.search(A_POSTAL) >= 0 ? t.search(A_POSTAL) : t.search(A_ZIP), ci = t.search(A_CITY);
+      add(zi >= 0 && ci >= 0 && zi < ci ? `${a.zip} ${a.city}` : `${a.city} ${a.zip}`, "addr_city_zip");
+      break;
+    }
     case "country": {
       // Puerto Rico has its own line on most country lists; the owner picks
       if (us && a.state === "PR") break;
@@ -1653,7 +1663,7 @@ const COUNTRY_WORDS: [RegExp, string[]][] = [
   [/ประเทศ|สัญชาติ/u, ["th"]],
 ];
 // a country of a company (where it was formed or registered) or of a person (citizenship, birth); "nationality" is both
-const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\p{L}*|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\p{L}*|company|corporation|entity|headquarters|head office|principal (place of business|office)|hauptsitz|constitution|constituci[oó]n|constitui\\p{L}*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\p{L}*|enregistr\\p{L}*|registro|registrazione|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*|legal (person|entit(y|ies))|juristische[nr]? person(en)?|personnes? morales?|personas? jur[ií]dicas?|pessoas? jur[ií]dicas?|person[ae] giuridic[ah]e?|osob[ay] prawn\\p{L}*|pr[áa]vnick[áa] osob\\p{L}*|jogi szem[ée]ly\\p{L}*|t[üu]zel ki[şs]i\\p{L}*|juridisk(e)? person(er)?|persoan\\p{L}* juridic\\p{L}*)(?![\\p{L}])|έδρ\\p{L}*|юридическ\\p{L}* лиц\\p{L}*|юридичн\\p{L}* особ\\p{L}*|設立|设立|설립|注册|登記|登记|法人|법인|公司|회사|本社|本店|总部|總部|본사`, "iu");
+const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\p{L}*|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\p{L}*|company|corporation|entity|headquarters|head office|principal (place of business|office)|hauptsitz|constitution|constituci[oó]n|constitui\\p{L}*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\p{L}*|enregistr\\p{L}*|registro|registrazione|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*|legal (person|entit(y|ies))|juristische[nr]? person(en)?|personnes? morales?|personas? jur[ií]dicas?|pessoas? jur[ií]dicas?|person[ae] giuridic[ah]e?|osob[ay] prawn\\p{L}*|pr[áa]vnick[áa] osob\\p{L}*|jogi szem[ée]ly\\p{L}*|t[üu]zel ki[şs]i\\p{L}*|juridisk(e)? person(er)?|persoan\\p{L}* juridic\\p{L}*|d[ée]nominations? sociales?|raison sociale|raz[óo]n social|denominaci[óo]n social|ragione sociale|denomina[çc][ãa]o social|firmenname|business name)(?![\\p{L}])|έδρ\\p{L}*|юридическ\\p{L}* лиц\\p{L}*|юридичн\\p{L}* особ\\p{L}*|設立|设立|설립|注册|登記|登记|法人|법인|公司|회사|本社|本店|总部|總部|본사`, "iu");
 const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\p{L}*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon|statsborgerskab|statsborgerskap|medborgarskap|kansalaisuus|obywatelstwo|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|vatanda[şs]l[ıi]k|kewarganegaraan|passports?|passeport|pasaporte|passaporto|passaporte|reisepass|paspoort|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|f[æa]ðing\\p{L}*|vegabr[ée]f\\p{L}*|urodzeni\\p{L}*|narozen[íi]\\p{L}*|narodenia|sz[üu]let[ée]s\\p{L}*|na[șşs]ter\\p{L}*|do[ğg]um|ro[đd]enj\\p{L}*|geboorte\\p{L}*|nascimento|f[öo]delse\\p{L}*|f[øo]dsel\\p{L}*|syntym[äa]\\p{L}*|paszport\\p{L}*|[úu]tlev[ée]l\\p{L}*|pa[șş]aport\\p{L}*|putovnic\\p{L}*|ciutadania|naixement|passaport|individuals?|directors?|persoan\\p{L}* fizic\\p{L}*|fyzick[áa] osob\\p{L}*|osob[ay] fizyczn\\p{L}*)(?![\\p{L}])|γέννησ\\p{L}*|διαβατήρ\\p{L}*|рождени\\p{L}*|паспорт\\p{L}*|出生|출생|시민권|公民|自然人|护照|護照|旅券|여권|гражданство|громадянство|אזרחות`, "iu");
 const countryKind = (text: string) => { const e = ENTITY_KIND.test(text), p = PERSON_KIND.test(text); return e === p ? null : e ? "entity" : "person"; };
 // a box's neighbours say whose block it is in: a first name, a sex or a date of birth beside it are a person's
@@ -1795,6 +1805,36 @@ function countryMisfits(label: string, c: FieldText, site?: string, page: FieldT
   const box = countryKind(s) ?? pageKind(c, page), mine = countryKind(label) ?? (mt === "reside" ? "person" : null);
   return (!!box && !!mine && box !== mine) || tiesClash(bt, mt) || (bt === "formed" && mine === "person" && box !== "person");
 }
+/** Whether an address approved under this label plainly belongs to another block than this box's: a person's (a
+ *  director's, where they live) in a company's ("Registered address", a legal person's boxes), or a company's (its
+ *  registered office) in a person's. Not where the label or the box doesn't say whose. */
+function addressMisfits(label: string, c: FieldText, page: FieldText[]): boolean {
+  if (!label) return false;
+  const mine = countryKind(label) ?? (tieOf(label) === "reside" ? "person" : null);
+  if (!mine) return false;
+  // whose the box is: by its own words, else by the name box that heads its block ("Nom / Dénomination sociale" over
+  // "Prénom(s)" and "Rue": a company's, where a company applies), else by the boxes either side of it, where they name
+  // a company's things or a person's own (a birth, a nationality, a director), not a contact's first and last name
+  const own = countryKind(said(c));
+  if (own) return own !== mine;
+  if (headKind(c, page)) return mine === "person";
+  const at = indexIn(c, page);
+  if (at < 0) return false;
+  const near = [...page.slice(Math.max(0, at - 3), at), ...page.slice(at + 1, at + 4)].map(said).join(" \n ");
+  const e = ENTITY_KIND.test(near), p = PERSON_KIND.test(near);
+  return e !== p && (e ? "entity" : "person") !== mine;
+}
+/** A company's block, where the nearest name box before the box (up to six boxes back) asks for a company's name ("Nom
+ *  / Dénomination sociale", "Company name"). Never a person's by this alone: a contact's "First name" often stands
+ *  between a company's name and its address. */
+function headKind(c: FieldText, page: FieldText[]): "entity" | null {
+  const at = indexIn(c, page);
+  for (let i = at - 1; i >= Math.max(0, at - 6); i--) {
+    const s = said(page[i]);
+    if (NAME_LABEL.test(s)) return ENTITY_KIND.test(s) && !PERSON_KIND.test(s) ? "entity" : null;
+  }
+  return null;
+}
 function countryRenderings(code: string, label: string, c: FieldText, site?: string, page: FieldText[] = [c]): string[] {
   const s = said(c);
   const options = c.options ?? [];
@@ -1903,7 +1943,7 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
 }
 // a box for the street or the whole address takes no name either ("Name and address" is no address box: addressBox)
 const ADDRESS_BOX = new Set<AddrBox>(["street", "line1", "whole"]);
-const ONE_PART = new Set<AddrBox>(["zip", "state", "city", "unit", "number", "name", "type", "country", "line2", "state_zip", "city_state", "city_state_zip"]);
+const ONE_PART = new Set<AddrBox>(["zip", "state", "city", "unit", "number", "name", "type", "country", "line2", "state_zip", "city_state", "city_state_zip", "city_zip"]);
 const NAME_LABEL = /(?<![\p{L}])(names?|nom|nombre|nome|naam|firma|raz[óo]n social|raison sociale)(?![\p{L}])/iu;
 // a name that is part of an address: a building's, a house's, a premises', a town's ("Building name" is the first line)
 const PLACE_NAME = /(?<![\p{L}])(building|house|premises|property|estate|town|city|village|locality|district)(?![\p{L}])/iu;
@@ -2080,7 +2120,7 @@ const recordedRenderings = (approved: string, part: Part, c: FieldText, page: Fi
 
 const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day: "day", month: "month", year: "year", tel: "as the form writes numbers", tel_cc: "country code", tel_area: "area code", tel_local: "number without the area code", tel_prefix: "first three digits", tel_line: "last four digits",
   name_given: "first name", name_given_middle: "first and middle names", name_middle: "middle name", name_initial: "middle initial", name_family: "last name", name_family_suffix: "last name and suffix", name_family2: "second surname", name_suffix: "suffix", name_last_first: "last name first", name_whole: "full name",
-  addr_whole: "whole address", addr_street: "street", addr_line1: "street without the suite", addr_unit: "suite or apartment", addr_number: "street number", addr_name: "street name", addr_name_type: "street name", addr_type: "street type", addr_locality: "suburb", addr_city: "city", addr_state: "state", addr_zip: "ZIP code", addr_state_zip: "state and ZIP code", addr_city_state: "city and state", addr_city_state_zip: "city, state and ZIP code", addr_country: "country",
+  addr_whole: "whole address", addr_street: "street", addr_line1: "street without the suite", addr_unit: "suite or apartment", addr_number: "street number", addr_name: "street name", addr_name_type: "street name", addr_type: "street type", addr_locality: "suburb", addr_city: "city", addr_state: "state", addr_zip: "ZIP code", addr_state_zip: "state and ZIP code", addr_city_state: "city and state", addr_city_state_zip: "city, state and ZIP code", addr_city_zip: "city and postcode", addr_country: "country",
   num: "as the form writes amounts", id: "without its dashes", id_1: "first group", id_2: "second group", id_3: "third group", id_4: "fourth group", country: "in the form's language", yesno: "in the form's language", choice: "the option that says it", web: "domain" };
 
 /** The ways an approved value may be written into this field, with the part each one covers (`parts`, where they differ
@@ -2129,6 +2169,7 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
   if (ad) {
     const box = addressBox(c, page);
     if (!box || box === "none") return null;
+    if (addressMisfits(f.label.en, c, page)) return null;
     const r = addressRenderings(ad, box, c, page, site);
     return r.length ? { part: r[0].part, values: r.map((x) => x.value), parts: r.map((x) => x.part) } : null;
   }
@@ -2229,10 +2270,10 @@ export function partsCover(parts: Iterable<string>, value = ""): boolean {
     if (s.has("addr_whole")) return true;
     const name = s.has("addr_name_type") || (s.has("addr_name") && s.has("addr_type"));
     const street = s.has("addr_street") || ((s.has("addr_line1") || (s.has("addr_number") && name)) && (!ad.unit || s.has("addr_unit")));
-    const city = s.has("addr_city") || s.has("addr_city_state") || s.has("addr_city_state_zip");
+    const city = s.has("addr_city") || s.has("addr_city_state") || s.has("addr_city_state_zip") || s.has("addr_city_zip");
     // the region and postcode, where the address has them (a London address has no region)
     const state = !ad.state || s.has("addr_state") || s.has("addr_state_zip") || s.has("addr_city_state") || s.has("addr_city_state_zip");
-    const zip = !ad.zip || s.has("addr_zip") || s.has("addr_state_zip") || s.has("addr_city_state_zip");
+    const zip = !ad.zip || s.has("addr_zip") || s.has("addr_state_zip") || s.has("addr_city_state_zip") || s.has("addr_city_zip");
     return street && city && state && zip;
   }
   return s.has("tel_area") && (s.has("tel_local") || (s.has("tel_prefix") && s.has("tel_line")));

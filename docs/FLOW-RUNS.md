@@ -191,6 +191,13 @@ finds the `\w*` ending: 6 on main, 0 now. Still open from the set: the Latvian p
 Monaco's "Code postal et ville", Moldova's "localitatea", Liechtenstein's "Sitz", Bulgaria's country-and-town box,
 Albanian country names, and dates.
 
+And the addresses: a person's address (the director's home) goes in no box its words, its block's name box or its
+neighbours say is the company's, nor the company's in a person's; a box for the town and postcode together ("Code postal
+et ville") takes them in its order and lets the street in beside it; Romanian, Italian, Polish, Hungarian and Nordic
+address words; "Adresse électronique" is an e-mail box. World set 40 of 46 boxes, 45 of 59 right, 0 wrong in (from 1);
+the 13 earlier sets exactly as before. Still open: Liechtenstein's "Sitz" with no country box beside it, Bulgaria's box
+for the country and town together, an Albanian country name, dates, and two radio answers.
+
 ### 2026-12-06: a fifth blind set of choice boxes, and options that say the answer
 
 A separate agent collected 59 dropdowns, radio groups and tick boxes from official forms in 19 countries (Munich's

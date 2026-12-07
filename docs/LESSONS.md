@@ -3899,3 +3899,30 @@ Slovak rent) out of money boxes. The legal-person words ("persona jurídica", "p
   legal person's words say a box is a company's in every language that has them.
 - A set's collector who counts a country's name in a nationality box as unsure is recorded as such (`KNOWN` in
   `test/heldout.test.ts`), since the other collectors count it right.
+
+## 2026-12-07: a director's home postcode went in a company's "Postal code", and a street beside "Code postal et ville" took nothing
+
+**What happened.** On the blind set from 22 countries, Latvia's VAT form let in the director's Singapore postcode
+("088443") in its "Postal code" box under "1.3. Registered address", the company's: the guard took any approved
+address's postcode there. Monaco's "Rue", beside "Code postal et ville", took no street at all, and Moldova's
+"localitatea, raionul" no town. Fixing Monaco's street at first let the director's street in too, since the box's
+neighbours ("Prénom(s)") read as a person's, though the block is headed "Nom / Dénomination sociale".
+
+**Why.** Address parts had no whose-test like the one country boxes have: a person's address and a company's were the
+same to a box. "Code postal et ville" was read as a box that takes nothing (a town and its postcode together had no
+reading), so its block had no town box and a street box beside it took nothing. "Adresse électronique" was read as a
+street box. And the address words were English and a few others: "localitatea", "cod poştal", "strada", "numărul" and
+"ţara" were not read as address boxes, so Moldova's block had no country box and was read as for Moldovan addresses only.
+
+**Rules.**
+- An address approved as a person's (a director's, where someone lives) goes in no box that its own words, the name box
+  that heads its block, or the boxes beside it say is a company's, and a company's in none that say a person's
+  (`addressMisfits`, `headKind` in `worker/filer/src/derive.ts`). Beside it, a person's own things say a person's (a
+  birth, a nationality, a director); a contact's first and last name don't, since they often stand between a company's
+  name and its address. Where none says whose, both go in, as before.
+- A block headed by a name box that takes a company's name ("Nom / Dénomination sociale", "Raison sociale", "Business
+  name") is the company's where a company applies, though a box for a person's first name is beside it.
+- A box for the town and its postcode together ("Code postal et ville", "PLZ/Ort") takes them in the order it names,
+  outside the US (never a US city and ZIP without the state), and counts as the town's box for the street beside it.
+- An address's words come in each language the rules know, as country words do: street, postcode, town, number and
+  country boxes; an e-mail address ("Adresse électronique", "Courriel") is no address box.
