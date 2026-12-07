@@ -3828,3 +3828,21 @@ checks and new generated files, and a quiet rebase (no conflicts) looks like not
 - Push with `scripts/push.sh "<check>" ...`: it fetches, rebases, runs each check unpiped on the rebased tree, refuses
   when a check fails or leaves generated files uncommitted, and pushes only then.
 - When a site page changes, the checks are `npm run -s seo` (commit what it writes) and `npm run -s test:seo`.
+## 2026-12-07: a home's number was refused in a landline box, and an office's in "Funeral home telephone"
+
+**What happened.** The line-kind rule from earlier the same day read every landline word ("Festnetz", "Téléphone
+fixe", "Teléfono fijo", 固定電話) as an office's line, so a number approved as the home phone was refused there. It
+also read a line kind in any word of the box, so an office's number was refused in "Funeral home telephone", "Nursing
+home phone", "Private investigator agency telephone", "Mobile food vendor phone" and "Teléfono de la casa matriz",
+where "home", "private", "mobile" and "casa" name the business, not the line. The hourly bug hunt found both; the
+held-out sets had no landline box beside a home number and no business named for a home.
+
+**Why.** The rule was written from the boxes that broke (IR742's "Mobile", MOM's "Singapore Mobile Number") and tested
+with the same label shapes, never with the other things the same words mean in a box's label.
+
+**Rules.**
+- A fixed line is a home's or an office's: a landline box takes either, never a mobile or a fax.
+- A word for a line names the line only where it stands first (after a number, a possessive, "your", "main" or a
+  country's name) or right after the word for the phone or its number, and is followed by nothing, by such a word or
+  by another kind. Anywhere else it says what the business is, and the box says no kind.
+- A rule that reads words in a label gets tested with labels where the same word means something else before it ships.

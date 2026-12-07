@@ -312,24 +312,52 @@ export function partRenderings(t: Ymd, part: DatePart, c: FieldText): string[] {
 // ---------------------------------------------------------------- phone numbers
 
 export type Tel = { cc?: string; national: string; groups: string[]; written: string; nanp: boolean };
-const PHONE_FIELD = /phone|\btel\b|tel[eé]fono|telef[oóô]nic|t[ée]l[ée]phone|telefoon|telefon|telephone|mobile|\bmobil\b|festnetz|\bcell|celular|m[óo]vil|handy|\bfax\b|telefax|\bgsm\b|contact (tele)?(phone )?(number|no\b)|телефон|電話|电话|手机|手機|携帯|전화|휴대폰|传真|傳真|ファクス|ファックス|팩스|ponsel|điện thoại|puhelin/i;
-// which line a number is: a mobile, an office's (fixed) line, a home's or a fax. A number approved as one kind goes only
-// in a box that asks for that kind or doesn't say: IR742's "Mobile" never takes an office's number, nor a "Fax" a phone.
-// A box that names two kinds ("fixed-line / mobile") says neither, nor does a kind in brackets ("(Mobil-)Telefonnummer",
-// a phone or a mobile) or an example in its hint ("（携帯 090－…）"); a home box may take a mobile.
-const MOBILE_LINE = /(?<![\p{L}])(mobil(es?)?|mobil(e|t)?telefon\p{L}*|mobilnummer|cell(ular)?|cell ?phones?|handy\p{L}*|m[óo]vil(es)?|celular(es)?|cellulare|portable|gsm|mobiel\p{L}*|matkapuhelin\p{L}*|kom[óo]rk\p{L}*|мобильн\p{L}*|ponsel|di động)(?![\p{L}])|手机|手機|携帯|휴대/iu;
-const OFFICE_LINE = /(?<![\p{L}])(office|offices|landline|land line|fixed[- ]?line|work|fixe|festnetz\p{L}*|b[üu]ro\p{L}*|bureau|oficina|fijo|ufficio|fisso|kantoor|vaste lijn|lankapuhelin)(?![\p{L}])|办公|辦公|座机|座機|固定電話|固定电话|사무실|유선/iu;
-const HOME_LINE = /(?<![\p{L}])(home|residence|residential|privat|private|domicile|domicilio|casa|thuis|koti)(?![\p{L}])|住宅|自宅|家庭|자택|집/iu;
-const FAX_LINE = /(?<![\p{L}])(fax|telefax|faks|facsimile)(?![\p{L}])|传真|傳真|ファクス|ファックス|팩스/iu;
-type Line = "mobile" | "office" | "home" | "fax";
+const PHONE_FIELD = /phone|\btel\b|tel[eé]fono|telef[oóô]nic|t[ée]l[ée]phone|telefoon|telefon|telephone|mobile|\bmobil\b|festnetz|landline|\bland line\b|\bcell|celular|m[óo]vil|handy|\bfax\b|telefax|\bgsm\b|contact (tele)?(phone )?(number|no\b)|телефон|電話|电话|手机|手機|携帯|전화|휴대폰|传真|傳真|ファクス|ファックス|팩스|ponsel|điện thoại|puhelin/i;
+// which line a number is: a mobile, an office's, a home's, a fixed line (an office's or a home's) or a fax. A number
+// approved as one kind goes only in a box that asks for that kind or doesn't say: IR742's "Mobile" never takes an
+// office's number, nor a "Fax" a phone; a "Festnetz" or "Téléphone fixe" takes a home's number or an office's. A box
+// that names two kinds ("fixed-line / mobile") says neither, nor does a kind in brackets ("(Mobil-)Telefonnummer", a
+// phone or a mobile) or an example in its hint ("（携帯 090－…）"); a home box may take a mobile.
+const MOBILE_LINE = /(?<![\p{L}])(mobil(es?)?|mobil(e|t)?telefon\p{L}*|mobilnummer|cell(ular)?|cell ?phones?|handy\p{L}*|m[óo]vil(es)?|celular(es)?|cellulare|portable|gsm|mobiel\p{L}*|matkapuhelin\p{L}*|kom[óo]rk\p{L}*|мобильн\p{L}*|ponsel|di động)(?![\p{L}])|手机|手機|携帯|휴대/giu;
+const OFFICE_LINE = /(?<![\p{L}])(office|offices|work|b[üu]ro\p{L}*|bureau|oficina|ufficio|kantoor)(?![\p{L}])|办公|辦公|사무실/giu;
+const FIXED_LINE = /(?<![\p{L}])(landline|land line|fixed[- ]?line|fixe|festnetz\p{L}*|fijo|fisso|vaste lijn|lankapuhelin)(?![\p{L}])|座机|座機|固定電話|固定电话|유선/giu;
+const HOME_LINE = /(?<![\p{L}])(home|residence|residential|privat|private|domicile|domicilio|casa|thuis|koti)(?![\p{L}])|住宅|自宅|家庭|자택|집/giu;
+const FAX_LINE = /(?<![\p{L}])(fax|telefax|faks|facsimile)(?![\p{L}])|传真|傳真|ファクス|ファックス|팩스/giu;
+const LINES = [["mobile", MOBILE_LINE], ["office", OFFICE_LINE], ["fixed", FIXED_LINE], ["home", HOME_LINE], ["fax", FAX_LINE]] as const;
+type Line = (typeof LINES)[number][0];
+// A word for a line names the line only where it stands first (after a number, a possessive, a word like "your" or
+// "main", or a country's name: "Singapore Mobile Number", "Director's mobile") or right after the word for the phone or
+// its number ("Teléfono de casa"), and is followed by nothing, by such a word or by another kind ("Home/Mobile"). In
+// "Funeral home telephone", "Mobile food vendor phone" or "Teléfono de la casa matriz" it says what the business is.
+const LINE_ANCHOR = /^(phones?|telephones?|tel|t[ée]l[ée]phones?|tel[eé]fonos?|telefones?|telefon\p{L}*|telefoon\p{L}*|puhelin\p{L}*|numbers?|nos?|nr|n[º°o]|num[ée]ros?|n[úu]meros?|nummer|numero|lines?|contacts?|телефон\p{L}*)$/iu;
+const LINE_LINK = /^(de|du|des|da|do|di|del|della|of|the|la|le|el|for|in|at|en|im|f[üu]r)$/iu;
+const LINE_LEAD = /^(your|my|a|primary|secondary|alternate|alternative|other|additional|main|daytime|day|evening|night|personal|direct|preferred|business|company|registered|head|branch|principal|local|international|overseas|current|new|his|her|their|its|votre|su|ihre?)$/iu;
+const isLineWord = (w: string) => LINES.some(([, r]) => new RegExp(`^(?:${r.source})$`, "iu").test(w));
+function namesLine(s: string, at: number, len: number): boolean {
+  const word = s.slice(at, at + len);
+  if (!/\p{Script=Latin}|\p{Script=Cyrillic}/u.test(word)) return true;
+  const before = s.slice(0, at), after = s.slice(at + len);
+  const next = after.match(/^[^\p{L}\p{N}]*([\p{L}\p{N}'’]+)/u)?.[1];
+  if (next && !LINE_ANCHOR.test(next) && !LINE_LINK.test(next) && !isLineWord(next)) return false;
+  const prev = [...before.matchAll(/[\p{L}\p{N}'’]+/gu)].map((m) => m[0]);
+  if (!prev.length) return true;
+  const p = prev[prev.length - 1];
+  if (LINE_ANCHOR.test(p) || LINE_LINK.test(p) || LINE_LEAD.test(p) || isLineWord(p) || /['’]s$|s['’]$|^\d/u.test(p)) return true;
+  for (let n = 1; n <= Math.min(3, prev.length); n++) if (countryCodeOf(prev.slice(-n).join(" "))) return true;
+  return false;
+}
 function lineOf(s: string): Line | null {
-  const k = ([["mobile", MOBILE_LINE], ["office", OFFICE_LINE], ["home", HOME_LINE], ["fax", FAX_LINE]] as const).filter(([, r]) => r.test(s)).map(([k]) => k);
+  const k = LINES.filter(([, r]) => [...s.matchAll(r)].some((m) => namesLine(s, m.index!, m[0].length))).map(([k]) => k);
   return k.length === 1 ? k[0] : null;
 }
 /** Whether a number approved under this label is for another kind of line than the box asks for. */
 export function lineClash(label: string, c: FieldText): boolean {
   const a = lineOf(label), b = lineOf(bare(c.label));
-  return !!a && !!b && a !== b && !(a === "mobile" && b === "home");
+  if (!a || !b || a === b) return false;
+  // a home box may take a mobile; a fixed line is an office's or a home's
+  if (a === "mobile" && b === "home") return false;
+  if ((a === "fixed" && (b === "office" || b === "home")) || (b === "fixed" && (a === "office" || a === "home"))) return false;
+  return true;
 }
 /** An approved value that is one phone number: digits and the usual marks only, 7 to 15 digits, its country code only
  *  where it's written with a + and set apart ("+55 11 ...", "+1 (415) ..."). A field labelled as a phone is the only

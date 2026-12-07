@@ -180,6 +180,31 @@ test("a number approved for one kind of line goes only in a box for that kind or
   for (const l of ["Mobile", "Office phone", "Home phone"]) assert.ok(ok("+14155550134", l), `${l} takes a business phone`);
 });
 
+test("a landline box takes a home's number or an office's, and the kind of business a box names is not its line", () => {
+  const L: Payload = { fields: [["Home phone", "+64 9 555 0101"], ["Office phone", "+64 9 123 4567"], ["Director's mobile", "+34 612 345 678"], ["Fax", "+64 9 123 4568"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  const ok = (v: string, label: string) => !!fieldFor(v, L, box(label), undefined, "https://www.example.com/form");
+  // a fixed line is a home's or an office's: "Festnetz", "Téléphone fixe", "Teléfono fijo", 固定電話 take either, never a mobile
+  for (const l of ["Festnetz", "Festnetznummer", "Téléphone fixe", "Teléfono fijo", "Telefono fisso", "Landline", "固定電話", "Telefon (Festnetz)"]) {
+    if (!l.includes("(")) assert.equal(ok("+34612345678", l), false, `${l} takes no mobile`);
+    assert.ok(ok("+6495550101", l), `${l} takes the home's number`);
+    assert.ok(ok("+6491234567", l), `${l} takes the office's number`);
+  }
+  // a business's kind is not the line: a funeral home's, a nursing home's or a mobile food vendor's phone takes the
+  // office's number, and "Teléfono de la casa matriz" is the head office's
+  for (const l of ["Funeral home telephone", "Nursing home phone", "Private investigator agency telephone", "Mobile food vendor phone", "Teléfono de la casa matriz", "Home health agency phone number", "Domicilio fiscal teléfono"]) {
+    assert.ok(ok("+6491234567", l), l);
+  }
+  // the line's own words still say it, wherever they stand
+  for (const [l, yes, no] of [["Home phone", "+6495550101", "+6491234567"], ["Teléfono de casa", "+6495550101", "+6491234567"], ["Téléphone domicile", "+6495550101", "+6491234567"],
+    ["Evening home phone", "+6495550101", "+6491234567"], ["Applicant's home telephone", "+6495550101", "+6491234567"], ["Singapore Mobile Number", "", "+6491234567"],
+    ["UK mobile", "", "+6491234567"], ["Spain mobile", "+34612345678", "+6491234567"], ["Mobile phone", "+34612345678", "+6495550101"], ["Número de teléfono móvil", "+34612345678", "+6491234567"],
+    ["Work phone", "+6491234567", "+6495550101"], ["Doctor's office phone", "+6491234567", "+6495550101"], ["Fax number", "+6491234568", "+6491234567"]] as const) {
+    // (a box for a number in Singapore or the UK takes no other country's mobile either)
+    if (yes) assert.ok(ok(yes, l), `${l} takes ${yes}`);
+    assert.equal(ok(no, l), false, `${l} takes no ${no}`);
+  }
+});
+
 test("a country-code list: the one option with that code", () => {
   const c = box("Country code", { tag: "select", type: "select", options: ["Brazil (+55)", "Mexico (+52)", "United States (+1)", "Canada (+1)"] });
   assert.ok(optionFor("Brazil (+55)", P, c));
