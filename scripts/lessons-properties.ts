@@ -17,6 +17,7 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
+import ROUTES from "../src/forms/filingRoutes.json";
 import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
@@ -814,6 +815,19 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("records: an account, card or ID column is masked in either script", ["账号", "賬號", "帳號", "卡号", "卡號", "身份证", "身份證"], col => recordMasked("12345678", col) === "•••• 5678" || `${col} shown whole`);
   forEvery("fill: a secret's label is never filled in either script", ["护照号码", "護照號碼", "账户号码", "帳戶號碼", "卡号", "卡號", "密码", "密碼", "社会安全号码", "社會安全號碼"], l => SECRET_LABEL.test(l) || `${l} would be filled`);
   forEvery("memory: a credential is never kept in either script", ["网站密码是 abc", "網站密碼是 abc", "验证码在手机上", "驗證碼在手機上", "用户名是 lee", "用戶名是 lee"], t => memoryBlocked(t) === "credential" || `${t}: ${memoryBlocked(t)}`);
+}
+
+// Rhode Island's fee schedule, 2026-12-07: its "Online Filing" column says NO for the professional LLC (Form 412) and
+// the LLP (Form 500), and both rows quoted that very line while telling the owner "Filed online at sos.ri.gov" and
+// routing the filing to the state's portal. A row's own proof can't say it isn't filed online while the row says it is.
+{
+  const NOT_ONLINE = [/\bNO \$[\d,]/, /\b(?:can ?not|can't|may not|must not) be (?:filed|submitted) (?:online|electronically)/i, /\bnot (?:available|accepted) online\b/i,
+    /\b(?:by mail|on paper|in person) only\b/i, /\bpaper (?:form|filing)s? only\b/i, /\bonly (?:by mail|on paper|in person)\b/i, /\bno online filing\b/i];
+  const said = (f: (typeof FORMS)[number]) => [f.proof?.quote, f.proof?.en].some(q => !!q && NOT_ONLINE.some(r => r.test(q)));
+  const paper = FORMS.filter(said), route = ROUTES as Record<string, string>;
+  forEvery("proof: the pattern still finds the quotes that say a form isn't filed online", [paper.length], n => n >= 2 || `only ${n} rows matched: the pattern no longer reads Rhode Island's fee schedule`);
+  forEvery("proof: a row whose own quote says it isn't filed online says paper, and the filer doesn't send it to a portal", paper,
+    f => (!["online", "portal"].includes(f.method) && route[f.id] !== "portal" && !/^Filed online/.test(f.how.en)) || `${f.id}: ${f.method}, route ${route[f.id]}, "${f.how.en}", but its proof says "${f.proof?.quote}"`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

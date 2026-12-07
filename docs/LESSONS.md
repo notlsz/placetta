@@ -5057,3 +5057,29 @@ CI, though `node scripts/seo/build.mjs` is plain Node and runs anywhere.
 **Rules.**
 - When a suite can't run here, run the parts of it that can. `node scripts/seo/build.mjs` and its `--check` need no
   packages; run them after any change to the proof log, the guides or `site/`, then commit what they write.
+
+## 2026-12-07: Rhode Island's professional LLC and LLP were sent to a portal that doesn't take them
+
+**What happened.** Odelia told an owner forming a professional LLC or an LLP in Rhode Island "Filed online at
+sos.ri.gov, or on the paper form by mail", and the filer routed both to business.sos.ri.gov. The state's own fee
+schedule, the page both rows quoted, has an "Online Filing" column, and it says NO for Form 412 (professional LLC) and
+Form 500 (LLP). The forms library offers Form 500 as a PDF to mail, with no online link, and has no Form 412 at all.
+The proof sat on the rows, in their own quotes ("... LIMITED LIABILITY COMPANY NO $150.00"), and nothing read it.
+
+**Why.** Every kind row in a state took one sentence and one method from the state's data (`s.method ?? "online"` in
+`src/forms/entityKinds.ts`), and the formation destinations assumed "a state's portal files every kind of company the
+state forms there", so a kind row inherited its LLC's portal (FORMATION_SIBLINGS). The quote was checked for its fee,
+not for what else it said.
+
+**Fix.** Both rows are paper (`pdf_mail`) and say why; the LLP links Form 500. The filer mails both to the Division of
+Business Services, 148 W. River Street, Providence, RI 02904-2615, with a wet signature and a check to "RI Department of
+State", as Form 500 says; the professional LLC's route waits (notReady) until the team has Form 412.
+
+**Rules.**
+- A quote proves more than the number it was copied for. When a fee table has a column for how a form is filed, read
+  it for every row, and make the row say what it says.
+- A sibling route borrows its state's portal on an assumption. Before a kind row is filed on its LLC's portal, a line
+  on the state's own page has to say that kind is filed there. 43 sibling rows on a portal still lack that line
+  (docs/FLOW-RUNS.md, open work).
+- `test:lessons` fails any row whose own proof says it isn't filed online while the row, its sentence or its filer route
+  says online.

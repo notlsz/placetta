@@ -138,6 +138,15 @@ const KIND: Record<MoreKind, { need: keyof Needs; doc: T; what: T; plain: T; cor
 };
 const ALL: Segment[] = ["restaurant", "retail", "seller", "warehouse"];
 
+/** Kinds a state takes only on paper. Rhode Island's fee schedule has an "Online Filing" column, and it says NO for
+ *  Form 412 (professional LLC) and Form 500 (LLP); the forms library offers Form 500 as a PDF with no online link, and
+ *  has no Form 412 at all (read 2026-12-07). These rows say paper, and the filer mails them
+ *  (supabase/functions/file/dest/formation.ts). url is the form itself where the state offers one. */
+const PAPER: Record<string, { url?: string }> = {
+  "RI-pllc": {},
+  "RI-llp": { url: "https://docs.sos.ri.gov/documents/BusinessServices/500-registration-of-partnership.pdf" },
+};
+
 /** The library's entries for every kind row, with the state's office and portal from its company data. */
 export function buildKinds(): OfficialForm[] {
   return KIND_ROWS.map(([st, kind, fee, q, note]) => {
@@ -147,10 +156,13 @@ export function buildKinds(): OfficialForm[] {
     const title: Bi = B(`${k.what[0]} formation in ${s.name[0]} (${k.doc[0]})`, `在${s.name[1]}设立${k.what[1]}（${k.doc[1]}）`);
     const needs: Needs = { newEntity: true, [k.need]: true, ...(k.corp ? { corp: true } : {}) };
     const portal = s.portal ? new URL(s.portal).host.replace(/^www\./, "") : null;
+    const paper = PAPER[`${st}-${kind}`];
     return {
       id: `${(s.where ?? st).toLowerCase()}-${kind}-form`, form: k.doc[0], title, agency: B(s.agency[0], s.agency[1]), level: "state", where: s.where ?? st, segments: ALL, needs,
-      method: s.method ?? "online", how: portal ? B(`Filed online at ${portal}, or on the paper form by mail.`, `在 ${portal} 在线提交，或以纸质表格邮寄。`) : B("Filed with the state's business filing office.", "向州商业登记机构提交。"),
-      url: s.portal ?? s.site, info: q[0], fee, currency: "USD", ...(note ? { feeNote: B(note[0], note[1]) } : {}),
+      method: paper ? "pdf_mail" : s.method ?? "online",
+      how: paper ? B("Filed on the paper form by mail or in person: the state's fee schedule says it isn't filed online.", "以纸质表格邮寄或现场提交：州收费表注明不能在线提交。")
+        : portal ? B(`Filed online at ${portal}, or on the paper form by mail.`, `在 ${portal} 在线提交，或以纸质表格邮寄。`) : B("Filed with the state's business filing office.", "向州商业登记机构提交。"),
+      url: paper?.url ?? s.portal ?? s.site, info: q[0], fee, currency: "USD", ...(note ? { feeNote: B(note[0], note[1]) } : {}),
       ...(kind === "pllc" ? { unless: ["corp"] as (keyof Needs)[] } : {}),   // a professional corporation isn't an LLC
       fields: [], checked: "page", order: 12, plain: B(k.plain[0], k.plain[1]),
       proof: { read: q[0], quote: q[1], checked: READ_KINDS },

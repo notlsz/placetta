@@ -1,7 +1,9 @@
 // Where each company formation is filed, for the formation rows the regional files don't name (src/forms/entities.ts,
 // src/forms/entityKinds.ts). Each state's online business filing system, as the Secretary of State's (or the equivalent
-// office's) own page names or links it, read on 2026-12-04; the quote is the page's sentence. A state's portal files
-// every kind of company the state forms there (its fee page lists each kind), and a person may submit for the company:
+// office's) own page names or links it, read on 2026-12-04; the quote is the page's sentence. A state's portal was taken
+// to file every kind of company the state forms there (its fee page lists each kind), which isn't always so: Rhode
+// Island's fee schedule says NO in its "Online Filing" column for two kinds (docs/LESSONS.md, 2026-12-07), so a sibling
+// row still needs a line that says its own kind is filed online. A person may submit for the company:
 // the organizer or incorporator is "one or more persons", not necessarily an owner (onBehalf stays "unstated" until
 // each state's page says so in words).
 //
@@ -63,7 +65,22 @@ export const FORMATION_DEST: Record<string, Dest> = {
   // OK: "Start your application online through our secure filing portal for faster processing." (https://oklahoma.gov/sos/businesses.html)
   ...formation(["ok-llc-form", "ok-corp-form", "ok-np-form", "ok-lp-form"], { portal: "business.sos.ok.gov", portalUrl: "https://business.sos.ok.gov/", signature: "typed", source: "https://oklahoma.gov/sos/businesses.html" }),
   // RI: "File Online Use our electronic filing system to quickly file your corporate documents." (https://www.sos.ri.gov/divisions/business-services)
-  ...formation(["ri-llc-form", "ri-corp-form", "ri-pllc-form"], { portal: "business.sos.ri.gov", portalUrl: "https://business.sos.ri.gov/corp/loginsystem/login_form.asp", signature: "typed", source: "https://www.sos.ri.gov/divisions/business-services" }),
+  ...formation(["ri-llc-form", "ri-corp-form"], { portal: "business.sos.ri.gov", portalUrl: "https://business.sos.ri.gov/corp/loginsystem/login_form.asp", signature: "typed", source: "https://www.sos.ri.gov/divisions/business-services" }),
+  // RI's paper-only kinds: the fee schedule's "Online Filing" column says "412 ARTICLES OF ORGANIZATION – PROFESSIONAL
+  // LIMITED LIABILITY COMPANY NO $150.00" and "500 STATEMENT OF QUALIFICATION OF LIMITED LIABILITY PARTNERSHIP NO
+  // $150.00" (business-forms-fee-schedule.pdf). Form 500 (rev. 03/2026): "A person authorized to execute this application
+  // MUST sign and date the form", the fee "payable either by mail via check made payable to RI Department of State or in
+  // person", "MAIL TO: Division of Business Services 148 W. River Street, Providence, Rhode Island 02904-2615". Read
+  // 2026-12-07. The forms library has no Form 412, so the PLLC's route waits on the form itself (notReady).
+  ...Object.fromEntries(([
+    ["ri-llp-form", "https://docs.sos.ri.gov/documents/BusinessServices/500-registration-of-partnership.pdf", ["https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf"], undefined],
+    ["ri-pllc-form", "https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf", ["https://docs.sos.ri.gov/documents/BusinessServices/500-registration-of-partnership.pdf"],
+      "The state's forms library has no Form 412 to download (read 2026-12-07), so the form is got from the Division of Business Services before it's prepared."],
+  ] as const).map(([id, source, also, notReady]) => [id, {
+    mail: { name: "Division of Business Services", line1: "148 W. River Street", city: "Providence", state: "RI", zip: "02904-2615" },
+    signature: "wet", payment: "with_filing", payTo: "RI Department of State", onBehalf: "unstated", checked: "2026-12-07", source, also: [...also],
+    ...(notReady ? { notReady } : {}),
+  } satisfies Dest])),
   // SC: "Online Filings Business Entities File and Search Online" (https://sos.sc.gov/online-filings/business-entities)
   ...formation(["sc-llc-form", "sc-corp-form"], { portal: "businessfilings.sc.gov", portalUrl: "https://businessfilings.sc.gov/businessfiling", signature: "typed", source: "https://sos.sc.gov/online-filings/business-entities" }),
   // TN: "File New Businesses Online Create Account in TNCaB" (https://sos.tn.gov/businesses)
@@ -100,7 +117,6 @@ export const FORMATION_SIBLINGS: Record<string, string> = {
   "wy-llp-form": "wy-llc-form",
   "ri-np-form": "ri-llc-form",
   "ri-lp-form": "ri-llc-form",
-  "ri-llp-form": "ri-llc-form",
   "ri-pc-form": "ri-llc-form",
   "ri-bc-form": "ri-llc-form",
   "wa-lp-form": "wa-sos",

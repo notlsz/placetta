@@ -68,6 +68,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   towns are mapped (src/forms/usplace.ts) and the plan names "<County> health department" for them; read each
   county's own page and add its food permit form with its sentence, one county per run.
 
+- Company formations routed to their state's portal by borrowing the LLC's route (FORMATION_SIBLINGS,
+  `supabase/functions/file/dest/formation.ts`): 43 of the 56 on a portal have no line on the state's own page saying
+  that kind is filed online. Rhode Island's fee schedule said two kinds aren't (docs/LESSONS.md, 2026-12-07), so read
+  each state's page for each kind and move any kind it doesn't take online to the mail. Read the state's per-kind
+  forms page, not its overview: Virginia's overview gives its LLP only a form "to file with the State Corporation
+  Commission", but its LLP forms page says "File Online or Download Form UPA132-DOC" (read 2026-12-07; its professional
+  LLC is online too). List: `FORMATION_SIBLINGS` entries whose row's quote doesn't say online.
+
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
   Known to renew and missing: City of San Gabriel business license, the fire protection system permit. The walk
   prints the full list. Done: California retail furniture dealer's license
@@ -200,6 +208,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-07: Rhode Island's professional LLC and LLP are paper only, and were sent to its portal
+
+Rhode Island's fee schedule (read in a browser, as this shell can't reach docs.sos.ri.gov) has an "Online Filing"
+column, and it says NO for Form 412, the professional LLC's articles, and Form 500, the LLP's statement. Both rows told
+the owner "Filed online at sos.ri.gov", and the filer sent both to business.sos.ri.gov. The forms library has Form 500
+as a PDF with no online link (rev. 03/2026: signed by an authorized person, paid by check to "RI Department of State",
+mailed to the Division of Business Services, 148 W. River Street, Providence, RI 02904-2615) and no Form 412. Both
+rows now say paper; the LLP links Form 500 and is mailed in Placetta's return envelope after the owner signs; the
+professional LLC waits for the team to get Form 412. Before, 2 rows quoted their own "NO" while saying online; after,
+0, held by a new `test:lessons` property over every row's quote. On the way: 43 other formations borrow their LLC's
+portal with no line saying their kind is filed there (Open work).
 
 ### 2026-12-07: Milan's four moved pages and Istanbul's food registration guide found; Milan's sign notice is filed online
 
