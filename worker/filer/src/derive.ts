@@ -2047,8 +2047,65 @@ function pageKind(c: FieldText, page: FieldText[]): "person" | "entity" | null {
 // what a citizen of each country is called in English, as a "Nationality" box asks for it ("Mexican"): the Foreign,
 // Commonwealth and Development Office's list (Geographical Names Index, July 2026), the list Companies House takes
 const CITIZEN_NAMES: Record<string, string[]> = Object.fromEntries("AD Andorran;AE Citizen of the United Arab Emirates;AF Afghan;AG Citizen of Antigua and Barbuda;AL Albanian;AM Armenian;AO Angolan;AR Argentine;AT Austrian;AU Australian;AZ Azerbaijani;BA Citizen of Bosnia and Herzegovina;BB Barbadian;BD Bangladeshi;BE Belgian;BF Burkinan;BG Bulgarian;BH Bahraini;BI Burundian;BJ Beninese;BN Bruneian;BO Bolivian;BR Brazilian;BS Bahamian;BT Bhutanese;BW Botswanan;BY Belarusian;BZ Belizean;CA Canadian;CD Congolese (DRC);CF Central African;CG Congolese (Republic of the Congo);CH Swiss;CI Ivorian;CL Chilean;CM Cameroonian;CN Chinese;CO Colombian;CR Costa Rican;CU Cuban;CV Cape Verdean;CY Cypriot;CZ Czech;DE German;DJ Djiboutian;DK Danish;DM Dominican;DO Citizen of the Dominican Republic;DZ Algerian;EC Ecuadorean;EE Estonian;EG Egyptian;ER Eritrean;ES Spanish;ET Ethiopian;FI Finnish;FJ Fijian;FM Micronesian;FR French;GA Gabonese;GB Briton/British;GD Grenadian;GE Georgian;GH Ghanaian;GM Gambian;GN Guinean;GQ Equatorial Guinean;GR Greek;GT Guatemalan;GW Citizen of Guinea-Bissau;GY Guyanese;HN Honduran;HR Croatian;HT Haitian;HU Hungarian;ID Indonesian;IE Irish;IL Israeli;IN Indian;IQ Iraqi;IR Iranian;IS Icelandic;IT Italian;JM Jamaican;JO Jordanian;JP Japanese;KE Kenyan;KG Kyrgyz;KH Cambodian;KI Citizen of Kiribati;KM Comoran;KN Citizen of St Christopher (St Kitts) and Nevis;KP North Korean;KR South Korean;KW Kuwaiti;KZ Kazakh;LA Lao;LB Lebanese;LC St Lucian;LI Liechtenstein citizen;LK Sri Lankan;LR Liberian;LS Citizen of Lesotho;LT Lithuanian;LU Luxembourger;LV Latvian;LY Libyan;MA Moroccan;MC Monegasque;MD Moldovan;ME Montenegrin;MG Citizen of Madagascar;MH Marshallese;MK Macedonian;ML Malian;MM Citizen of Myanmar;MN Mongolian;MR Mauritanian;MT Maltese;MU Mauritian;MV Maldivian;MW Malawian;MX Mexican;MY Malaysian;MZ Mozambican;NA Namibian;NE Nigerien;NG Nigerian;NI Nicaraguan;NL Dutch;NO Norwegian;NP Nepalese;NR Citizen of Naoero;NZ New Zealander;OM Omani;PA Panamanian;PE Peruvian;PG Papua New Guinean;PH Filipino;PK Pakistani;PL Polish;PS Palestinian;PT Portuguese;PW Palauan;PY Paraguayan;QA Qatari;RO Romanian;RS Serbian;RU Russian;RW Rwandan;SA Saudi Arabian;SB Solomon Islander;SC Citizen of Seychelles;SD Sudanese;SE Swedish;SG Singaporean;SI Slovenian;SK Slovak;SL Sierra Leonean;SM San Marinese;SN Senegalese;SO Somali;SR Surinamese;SS South Sudanese;ST Sao Tomean;SV Salvadorean;SY Syrian;SZ Swazi;TD Chadian;TG Togolese;TH Thai;TJ Tajik;TL East Timorese;TM Turkmen;TN Tunisian;TO Tongan;TR Turk/Turkish;TT Trinidad and Tobago citizen;TV Tuvaluan;TZ Tanzanian;UA Ukrainian;UG Ugandan;US American;UY Uruguayan;UZ Uzbek;VA Vatican citizen;VC Vincentian;VE Venezuelan;VN Vietnamese;VU Citizen of Vanuatu;WS Samoan;XK Kosovan;YE Yemeni;ZA South African;ZM Zambian;ZW Zimbabwean".split(";").map((x) => [x.slice(0, 2), x.slice(3).split("/")]));
-// a box that asks for a nationality in English, not for a country ("Country of nationality" takes "Mexico")
-const NATIONALITY_BOX = /\b(nationalit(y|ies)|citizenships?)\b/i, COUNTRY_NOUN = /\b(countr(y|ies)|state|nation)\b/i;
+// a box that asks what a citizen of a country is called ("Nationality", "Nationalité", "Staatsangehörigkeit"), in the
+// languages a form may ask it in; a passport's is not among them, since a passport box takes the country itself
+const NAT_ASK = new RegExp(`${W("nationalit(y|ies)|citizenships?|nationalit[ée]s?|citoyennet[ée]s?|staatsangeh[öo]rigkeit(en)?|nationalit[äa]t(en)?|nationaliteit(en)?|staatsburgerschap|nacionalidad(es)?|ciudadan[ií]a|nacionalidade(s)?|cidadania|nacionalitats?|ciutadania|nazionalit[àa]|cittadinanza|statsborgerskab|statsborgerskap|medborgarskap|nationalitet|kansalaisuus|obywatelstw\\p{L}*|narodowo[śs][ćc]\\p{L}*|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstv\\p{L}*|[áa]llampolg[áa]rs[áa]g\\p{L}*|cet[ăa][țţ]eni\\p{L}*|uyru[ğg]u?|vatanda[şs]l[ıi][ğg]?[ıi]?|kewarganegaraan|warganegara|r[íi]kisfang\\p{L}*|kodakondsus\\p{L}*|shtet[ëe]si\\p{L}*|pilson[īi]b\\p{L}*|pilietyb\\p{L}*|dr[žz]avljanstv\\p{L}*|qu[ốo]c t[ịi]ch").source}|国籍|國籍|국적|гражданство|громадянство|υπηκοότητα|ιθαγένεια|الجنسية|אזרחות|สัญชาติ`, "iu");
+// and a box that asks which country, which takes the country's own name and never what a citizen of it is called
+const COUNTRY_ASK = new RegExp(`${W("countr(y|ies)|nation|state|jurisdiction|pays|[ée]tats?|l[äa]nder|land|herkunftsland|sitzstaat|vestigingsland|staat|pa[íi]s(es)?|estado|na[çc][ãa]o|paese|stato|landekode|hjemland|landskod|landkod|hemland|b[úu]setuland\\p{L}*|maa|kotimaa|valtio|maakoodi|kraj|pa[ńn]stwo|st[áa]t|zem[ěe]|krajina|orsz[áa]g|[țţ]ar[aă]|[üu]lke|negara|riik|valsts|valstyb\\p{L}*|[šs]alis|shtet|dr[žz]av[aeiu]|qu[ốo]c gia|n[ưu][ớo]c").source}|国家|國家|国名|國名|設立国|设立国|所在国|国・地域|国\\/地区|國\\/地區|국가|나라|страна|країна|χώρα|κράτος|الدولة|بلد|מדינה|ประเทศ`, "iu");
+/** A box that asks what a citizen of the country is called, not which country it is ("Country of nationality" takes
+ *  "Mexico"), and whose own example is not a country's name. */
+const natBox = (c: FieldText) => { const s = said(c); return NAT_ASK.test(s) && !COUNTRY_ASK.test(s) && !(c.hint && countriesIn(c.hint).size); };
+// every country's name in a language, folded, worked out once: a citizen's name is read against all of them
+const FOLDED_NAMES = new Map<string, [string, string][]>();
+function foldedNames(l: string): [string, string][] {
+  let m = FOLDED_NAMES.get(l);
+  if (!m) {
+    let d: Intl.DisplayNames | null = null;
+    try { d = new Intl.DisplayNames([l], { type: "region", fallback: "none" }); } catch { d = null; }
+    m = d ? Object.keys(ALPHA3).flatMap((k) => { let n = ""; try { n = d!.of(k) ?? ""; } catch { n = ""; } return n ? [[k, foldName(n)] as [string, string]] : []; }) : [];
+    FOLDED_NAMES.set(l, m);
+  }
+  return m;
+}
+const sharedStart = (a: string, b: string) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; };
+/** Whether a value is what a citizen of this country is called, in a language the form is written in: it starts as the
+ *  country's own name does, and of every country's name in that language this one's is matched the most completely.
+ *  So "mexicaine" is Mexique's, "nigérian" Nigeria's and not Niger's, and "indonésienne" Indonésie's and not Inde's. */
+function citizenFits(v: string, code: string, c: FieldText, site?: string): boolean {
+  const w = foldName(v);
+  if (!/^\p{L}[\p{L}'’-]*( \p{L}[\p{L}'’-]*)?$/u.test(w)) return false;
+  // CITIZEN_NAMES covers English exactly, and formLangs offers English for every form: reading English here as well
+  // would let a word of one language be read against English's country names, where nothing beats it
+  const sets = formLangs(c, site).filter((l) => !l.startsWith("en")).map(foldedNames);
+  // a name the value takes up whole wins ("niger" by "nigérien", where "nigeria" differs at its last letter), and
+  // between two whole or two part names the one matched further for its length, so each of a close pair takes only its
+  // own citizens' name ("nigérian" is Nigeria's) and a long name beats a short one it starts like ("Estados Unidos"
+  // beats "Estonia" for "estadounidense")
+  const rank = (q: number, n: string): [number, number] => [q === n.length ? 1 : 0, (q * q) / n.length];
+  const over = (a: [number, number], b: [number, number]) => a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]);
+  let best: [number, number] | null = null;
+  for (const names of sets) {
+    const ours = names.find(([k]) => k === code)?.[1];
+    // the country's own name is no citizen's name here: it is a rendering of the country already
+    if (!ours || w === ours || w.length > ours.length + 8) continue;
+    const p = sharedStart(w, ours);
+    if (p < 3 || p * 3 < ours.length) continue;
+    const r = rank(p, ours);
+    if (!best || over(r, best)) best = r;
+  }
+  if (!best) return false;
+  // and no other country, in any language the form may be written in, is named as closely: a page can be read in
+  // several, and a word matched there as well as here says nothing about which country the box was given
+  for (const names of sets) for (const [k, n] of names) if (k !== code && !over(best, rank(sharedStart(w, n), n))) return false;
+  return true;
+}
+/** Whether this box takes this approved country written this way: one of the country's renderings for the box, or what
+ *  a citizen of it is called where the box asks for a nationality and the box is not a dropdown. */
+function countryTakes(code: string, label: string, v: string, c: FieldText, site?: string, page: FieldText[] = [c]): boolean {
+  const values = countryRenderings(code, label, c, site, page);
+  if (values.some((x) => same(x, v))) return true;
+  return !!values.length && !(c.options ?? []).length && natBox(c) && citizenFits(v, code, c, site);
+}
 // a person's country by citizenship (a passport's) or by where they live: "Passport country" takes the one, not the other
 const CITIZEN_TIE = new RegExp(`(?<![\\p{L}])(citizen\\p{L}*|nationalit\\p{L}*|passports?|citoyennet[ée]|passeport|staatsangeh[öo]rigkeit(en)?|reisepass|nacionalidad|ciudadan[ií]a|pasaporte|cittadinanza|nazionalit[àa]|passaporto|nationaliteit|staatsburgerschap|paspoort|nacionalidade|cidadania|passaporte|kansalaisuus|statsborgerskab|statsborgerskap|medborgarskap|nationalitet|obywatelstwo|narodowo[śs][ćc]|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|uyru[ğg]u?|vatanda[şs]l[ıi]k|kewarganegaraan|qu[ốo]c t[ịi]ch|r[íi]kisfang\\p{L}*|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|shtet[ëe]si\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|nacionalitat\\p{L}*|ciutadania|passaport)(?![\\p{L}])|国籍|國籍|护照|護照|旅券|국적|여권|시민권|пасош\\p{L}*|pasoš\\p{L}*|гражданство|громадянство|υπηκοότητα|ιθαγένεια|الجنسية|אזרחות|สัญชาติ`, "iu");
 const RESIDE_TIE = new RegExp(`(?<![\\p{L}])(residen\\p{L}*|resides?|lives?|living|wohnsitz\\p{L}*|wohnort\\p{L}*|wohnhaft|ans[äa]ssig|r[ée]sidence|r[ée]sident|residencia|residente|residenza|woonplaats|woonland|resid[êe]ncia|reziden\\p{L}*|rezyden\\p{L}*|asuinmaa|bosted(sland)?|bostad(sland)?|bop[æa]l(s?land)?|zamieszkani\\p{L}*|bydli[šs]t\\p{L}*|bydlisk\\p{L}*|trval\\p{L}* pobyt|lak[óo]hely\\p{L}*|prebivali[šs]\\p{L}*|ikamet\\p{L}*|vendbanim\\p{L}*|tempat tinggal|b[úu]set\\p{L}*)(?![\\p{L}])|κατοικ\\p{L}*|проживан\\p{L}*|местожительств\\p{L}*|居住|거주`, "iu");
@@ -2273,7 +2330,7 @@ function countryRenderings(code: string, label: string, c: FieldText, site?: str
   const out = formLangs(c, site).map((l) => { try { return new Intl.DisplayNames([l], { type: "region", fallback: "none" }).of(code) ?? ""; } catch { return ""; } });
   const more = formLangs(c, site).flatMap((l) => NAMES_IN[code]?.[l] ?? []);
   // what a citizen is called, unless the box's example is a country's name ("e.g. Brunei Darussalam")
-  const citizen = NATIONALITY_BOX.test(s) && !COUNTRY_NOUN.test(s) && !(c.hint && countriesIn(c.hint).size) ? CITIZEN_NAMES[code] ?? [] : [];
+  const citizen = natBox(c) ? CITIZEN_NAMES[code] ?? [] : [];
   return [...new Set([...out, ...more, ...(LONG_NAMES[code] ?? []), ...citizen].filter((n) => n && n !== code))];
 }
 
@@ -2576,13 +2633,18 @@ export function webOf(value: string): { host: string; bare: string } | null {
 const webRenderings = (w: { host: string; bare: string }, c: FieldText) => (DOMAIN_BOX.test(said(c)) ? [...new Set([w.host, w.bare])] : []);
 
 /** An approved country, yes or no, or web address written for this box, or null. */
-function wordRenderingsFor(f: { label: { en: string }; value: string }, c: FieldText, site?: string, want?: Part, page: FieldText[] = [c]): { part: Part; values: string[]; parts?: Part[] } | null {
+function wordRenderingsFor(f: { label: { en: string }; value: string }, c: FieldText, site?: string, want?: Part, page: FieldText[] = [c], v?: string): { part: Part; values: string[]; parts?: Part[] } | null {
   const code = !want || want === "country" || want === "yesno" ? countryValueOf(f.value, f.label.en) : null;
   // an approved country answers a box that asks whether it is a given one ("Do you reside in Fiji?": where the director
   // lives is Singapore, so no)
   const fact = code ? factFrom(code, f.label.en, c) : null;
   if (fact !== null) { const values = yesNoRenderings(fact, c, site); return values.length ? { part: "yesno", values } : null; }
-  if (code && want !== "yesno") { const values = countryRenderings(code, f.label.en, c, site, page); return values.length ? { part: "country", values } : null; }
+  if (code && want !== "yesno") {
+    const values = countryRenderings(code, f.label.en, c, site, page);
+    // and what a citizen of it is called, in the form's own language, where the box asks for a nationality
+    const nat = v && values.length && !values.some((x) => same(x, v)) && countryTakes(code, f.label.en, v, c, site, page) ? [v] : [];
+    return values.length ? { part: "country", values: [...values, ...nat] } : null;
+  }
   const yn = !want || want === "yesno" ? yesNoOf(f.value) : null;
   if (yn !== null) {
     const words = yesNoRenderings(yn, c, site, f.label.en);
@@ -2610,7 +2672,7 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
   const v = value.trim();
   if (!v || !c) return null;
   for (const f of p.fields ?? []) {
-    const r = renderingsFor(f, c, page, site);
+    const r = renderingsFor(f, c, page, site, v);
     const i = r ? r.values.findIndex((x) => same(x, v)) : -1;
     if (r && i >= 0) {
       const part = r.parts?.[i] ?? r.part;
@@ -2620,7 +2682,7 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
       if (part.startsWith("tel") && phoneOwnerMisfits(f.label.en, c, page, p)) continue;
       // a box that does not single out one of the approved countries ("Kraj", "Landekode" where a company's, a
       // citizenship's and a residence's are approved) takes none of them rewritten: which it means is not said
-      if (part === "country" && ![...countriesFor(p, c, site, page)].every((k) => countryRenderings(k, "", c, site, page).some((x) => same(x, v)))) return null;
+      if (part === "country" && ![...countriesFor(p, c, site, page)].every((k) => countryTakes(k, "", v, c, site, page))) return null;
       // nor a yes or no where the box's question could be answered by an approved yes and an approved no alike
       if (part === "yesno" && !yesNoSettled(v, p, c, site)) return null;
       if (part === "choice" && !choiceSettled(v, p, c)) return null;
@@ -2707,7 +2769,7 @@ const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day:
 
 /** The ways an approved value may be written into this field, with the part each one covers (`parts`, where they differ
  *  from `part`: a given-names box may take "Robert" or "Robert J."). */
-function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText, page: FieldText[], site?: string): { part: Part; values: string[]; parts?: Part[] } | null {
+function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText, page: FieldText[], site?: string, v?: string): { part: Part; values: string[]; parts?: Part[] } | null {
   const t0 = dateOf(f.value);
   if (t0) {
     if (dateMisfits(f.label.en, c)) return null;
@@ -2771,7 +2833,7 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
     const r = addressRenderings(ad, box, c, page, site);
     return r.length ? { part: r[0].part, values: r.map((x) => x.value), parts: r.map((x) => x.part) } : null;
   }
-  return numberRenderingsFor(f, c, site) ?? wordRenderingsFor(f, c, site, undefined, page);
+  return numberRenderingsFor(f, c, site) ?? wordRenderingsFor(f, c, site, undefined, page, v);
 }
 
 /** An approved amount, measure or ID number written for this box, or null. */

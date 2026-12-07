@@ -1113,6 +1113,62 @@ test("whose country a box asks for, in more of the words forms use: plurals, Cat
   }
 });
 
+test("a nationality box takes what a citizen of the approved country is called, in the language the form is written in", () => {
+  const at = (labels: string[], i: number, x: Partial<Control> = {}) => { const page = labels.map((l, k) => box(l, { selector: `#k${k}` })); page[i] = { ...page[i], ...x }; return { c: page[i], page }; };
+  // a person's nationality box, in each form's own words: the citizen's name goes in beside the country's own name,
+  // and no other approved country's (the US is where the company was formed, Spain where the owner lives)
+  const cases: [string[], number, string, string[], string[]][] = [
+    [["Prénom", "Nom", "Nationalité", "Date de naissance"], 2, "https://www.service-public.fr/x", ["Mexicaine", "Mexicain", "mexicaine", "Mexique"], ["Espagnole", "Américaine", "Espagne"]],
+    [["Nombre", "Apellidos", "Nacionalidad", "Fecha de nacimiento"], 2, "https://sede.agenciatributaria.gob.es/x", ["Mexicana", "mexicana", "México"], ["Española", "Estadounidense"]],
+    [["Nome", "Nacionalidade", "Data de nascimento"], 1, "https://www.gov.pt/x", ["Mexicana", "mexicana", "México"], ["Espanhola", "Portuguesa"]],
+    [["Nome", "Cognome", "Cittadinanza", "Data di nascita"], 2, "https://www.agenziaentrate.gov.it/x", ["Messicana", "messicana", "Messico"], ["Spagnola", "Italiana"]],
+    [["Vorname", "Name", "Staatsangehörigkeit", "Geburtsdatum"], 2, "https://www.example.de/antrag.pdf", ["mexikanisch", "mexikanische", "Mexiko"], ["spanisch", "deutsch", "Spanien"]],
+    [["Voornaam", "Achternaam", "Nationaliteit", "Geboortedatum"], 2, "https://www.kvk.nl/x", ["Mexicaanse", "Mexico"], ["Spaanse", "Nederlandse"]],
+    [["Nom", "Cognoms", "Nacionalitat", "Data de naixement"], 2, "https://www.govern.ad/x", ["mexicà", "mexicana", "Mèxic"], ["espanyol", "espanyola"]],
+    [["Nafn", "Ríkisfang", "Fæðingardagur"], 1, "https://www.skatturinn.is/rsk_1727.pdf", ["mexíkóskur", "Mexíkó"], ["spænskur", "Spánn"]],
+    [["Meno", "Priezvisko", "Štátna príslušnosť", "Dátum narodenia"], 2, "https://www.justice.gov.sk/x", ["mexická", "Mexiko"], ["španielska", "slovenská"]],
+    [["Adı", "Soyadı", "Uyruğu", "Doğum tarihi"], 2, "https://www.ticaret.gov.tr/form.pdf", ["Meksikalı", "Meksika"], ["İspanyol", "Türk"]],
+    // and the English name, as before, from the list the UK government publishes
+    [["First name", "Surname", "Nationality", "Date of birth"], 2, "https://www.example.com/x", ["Mexican"], ["Spanish", "American"]],
+  ];
+  for (const [labels, i, site, yeses, nos] of cases) {
+    const { c, page } = at(labels, i);
+    for (const yes of yeses) assert.ok(okX(yes, c, site, page), `${labels[i]} takes ${yes}`);
+    for (const no of nos) assert.equal(okX(no, c, site, page), false, `${labels[i]} takes no ${no}`);
+  }
+  // a box that asks which country takes the country, never what a citizen of it is called
+  for (const [label, site] of [["Pays de nationalité", "https://www.service-public.fr/x"], ["País de incorporación", "https://sede.agenciatributaria.gob.es/x"], ["Country of nationality", "https://www.example.com/x"]]) {
+    const { c, page } = at(["Prénom", "Nom", label], 2);
+    for (const v of ["Mexicaine", "Mexicana", "Mexican"]) assert.equal(okX(v, c, site, page), false, `${label} takes no ${v}`);
+  }
+  // nor does a dropdown of countries, whose own options say what it writes
+  const list = at(["Prénom", "Nom", "Nationalité"], 2, { tag: "select", options: ["Mexique", "Espagne", "États-Unis", "France"] });
+  assert.equal(okX("Mexicaine", list.c, "https://www.service-public.fr/x", list.page), false);
+  assert.ok(okX("Mexique", list.c, "https://www.service-public.fr/x", list.page));
+});
+
+test("a citizen's name belongs to one of two countries whose names start alike: Nigeria's and Niger's, Indonesia's and India's, Estonia's and the United States'", () => {
+  const one = (country: string): Payload => ({ fields: [{ label: { en: "Owner's country of citizenship", zh: "Owner's country of citizenship" }, value: country }] });
+  const at = (labels: string[], i: number) => { const page = labels.map((l, k) => box(l, { selector: `#k${k}` })); return { c: page[i], page }; };
+  const fr = at(["Prénom", "Nom", "Nationalité", "Date de naissance"], 2), es = at(["Nombre", "Apellidos", "Nacionalidad", "Fecha de nacimiento"], 2);
+  const cases: [typeof fr, string, string, string[], string[]][] = [
+    [fr, "https://www.service-public.fr/x", "Nigeria", ["Nigérian", "Nigériane"], ["Nigérien", "Nigérienne"]],
+    [fr, "https://www.service-public.fr/x", "Niger", ["Nigérien", "Nigérienne"], ["Nigérian", "Nigériane"]],
+    [fr, "https://www.service-public.fr/x", "Indonesia", ["Indonésien", "Indonésienne"], ["Indien", "Indienne"]],
+    [fr, "https://www.service-public.fr/x", "India", ["Indien", "Indienne"], ["Indonésien"]],
+    // "estadounidense" is matched further along "Estados Unidos" than along "Estonia", in any language the page may be
+    // read in: Spanish names them so, Basque gives the US a name of its own ("Ameriketako Estatu Batuak")
+    [es, "https://sede.agenciatributaria.gob.es/x", "United States", ["estadounidense", "Estadounidense"], ["estonia", "española"]],
+    [es, "https://sede.agenciatributaria.gob.es/x", "Estonia", ["estonia", "estonio"], ["estadounidense"]],
+  ];
+  for (const [{ c, page }, site, country, yeses, nos] of cases) {
+    const p = one(country);
+    const ok = (v: string) => !!fieldFor(v, p, c, page, site);
+    for (const yes of yeses) assert.ok(ok(yes), `${country} takes ${yes}`);
+    for (const no of nos) assert.equal(ok(no), false, `${country} takes no ${no}`);
+  }
+});
+
 test("a residence that a company has too does not say whose; where only a person lives, or beside a person, it does", () => {
   const uy = "https://www.gub.uy/form351.pdf", de = "https://www.example.de/antrag.pdf", pl = "https://www.podatki.gov.pl/nip2.pdf", es = "https://sede.agenciatributaria.gob.es/form.pdf";
   // a non-resident company's "País de residencia" or the owner's: not said, so neither rewritten

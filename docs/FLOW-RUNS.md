@@ -165,6 +165,30 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-07: what a citizen of a country is called, in the language the form is written in
+
+Every earlier blind set left the same thing open: a box that asks what a citizen of a country is called took only the
+country's own name, unless the box said "nationality" or "citizenship" in English, where the list the UK government
+publishes gave the English word. The words that introduce such a box are now read in more than 30 languages and in
+seven scripts besides Latin, and a value is taken as a citizen's name when it starts as the country's own name does in
+one of the page's languages and is matched further along it than along any other country's name in any of them. Across
+all 17 held-out sets: 553 of 646 boxes filled to 555, 1,042 of 1,221 right values to 1,049, wrong values let in
+unchanged at 31. The 14 further let-ins are each the right country in a spelling the collector would not vouch for (a
+gendered adjective where nothing says the person's gender, mixed case where a form asks for capitals). The gains:
+"chinesisch" in Germany's GewA 1, "brazílska" in Slovakia's "Štátna príslušnosť", "Mexicaine" in Morocco's
+"Nationalité", "IRLANDAISE" in Cameroon's and "Irlandesa" in Paraguay's "Nacionalidad" in three spellings.
+
+Two of my own mistakes on the way, both in docs/LESSONS.md: a gate on the form not being English, which `formLangs`
+makes impossible to test (it appends English to every form), and judging the word one language at a time, which let
+Spanish "estadounidense" into a box whose approved country was Estonia.
+
+Still open, each with its cause: Haiti's "Nationalité de l'entreprise" is a company's nationality, and a citizenship
+box is read as a person's, so the company's country is refused there while the director's is let in; Timor-Leste's
+"Nasionalidade:" is spelled with an s, which none of the lists that tie a box to a citizenship holds (adding it to two
+of them changed nothing, so the next run should find them all before adding the word); and the Dominican Republic's
+"Nacionalidad y/o país de incorporación" offers the country of incorporation beside the nationality, so it takes the
+country's name only, by design.
+
 ### 2026-12-07: a fourth blind set from 15 more countries, planned dates, topicless yes or no, a page's date format
 
 A separate agent read 69 boxes from official forms of 15 countries and territories no earlier set used (Dominica, Saint

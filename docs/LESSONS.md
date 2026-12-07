@@ -4582,3 +4582,29 @@ One first try was wrong and the suites caught it: a phone box refused every link
 - A box that names no date format takes the one every other date box on the page prints.
 - A country's offices may write in a language other than its first one (Haiti's, Senegal's and Mali's in French).
 - A name box followed by a position and a signature is a person's: the signer's whole name.
+
+## 2026-12-07: a nationality box took only the country's name, and the first fix read a Spanish word against English names
+
+**What happened.** Across the held-out sets, every box that asks what a citizen of a country is called took only the
+country's own name, plus the English citizen's name where the box said "nationality" or "citizenship" in English. So
+Germany's GewA 1 "andere:" refused "chinesisch", Slovakia's "Štátna príslušnosť" refused "brazílska", Morocco's
+"Nationalité" refused "Mexicaine", Cameroon's "Nationalité / Nationality" refused "IRLANDAISE" and Paraguay's
+"Nacionalidad" refused "Irlandesa", though each is what that form asks for.
+
+Two mistakes of my own on the way. The first read the citizen's name only where the form was not English, written as a
+test on `formLangs`, which appends English to every form: the test can never be false, so what it gated was the whole
+rule in another guise. Measured, it cost 2 boxes and 6 right values against the version with no gate, and it broke 13
+assertions. The second judged the word one language at a time: Spanish "estadounidense" went into a box whose approved
+country was Estonia, because it starts as "Estonia" does and no English or Basque name beats it there, while Spanish
+"Estados Unidos" would have.
+
+**Why.** A citizen's name was a list for one language, English, and the words that introduce such a box were English
+too. A page may be read in several languages, and a word matched in one of them says nothing about the others.
+
+**Rules.**
+- A box that asks what a citizen of a country is called takes the citizen's name in a language the page may be read in,
+  as well as the country's name; a box that also asks which country ("Nacionalidad y/o país de incorporación") takes the
+  country's name only, and so does a dropdown, whose options say what it writes.
+- `formLangs` appends English to every form, so nothing may be gated on whether its result holds English.
+- A value matched against a list built from one of a form's languages must be unbeaten in every one of them.
+- Where a language already has an exact list (the UK's citizen names for English), a heuristic does not also run for it.

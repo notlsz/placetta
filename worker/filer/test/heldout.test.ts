@@ -231,6 +231,9 @@ const KNOWN: Record<string, string[]> = {
     // Korea's long name for the US in a company's "국적" box: its collector counts it unsure, as set values-2's counts the
     // long English name, where the other sets count long names right
     "kr-73-foreign-corp-nationality: 미합중국",
+    // and the English word for a citizen of China in GewA 1's "andere:" line, which its collector counts unsure: German
+    // spells China as English does, so a citizen's name read in the form's own language is "Chinese" there too
+    "de-gewa1-citizenship-other: Chinese",
   ],
   "values-2": [
     // the long name in a "Country of incorporation" or "Country of Origin" box: its collector counts it unsure, the other
@@ -241,8 +244,21 @@ const KNOWN: Record<string, string[]> = {
     // the share capital without its currency in a Slovak box that prints none: its collector counts it unsure; the site
     // is Slovakia's and the approved amount is in euros, so the guard allows it, as it does a bare figure in a US box
     "sk-sro-zakladne-imanie: 12500", "sk-sro-zakladne-imanie: 12 500", "sk-sro-zakladne-imanie: 12500,00",
+    // the English word for a citizen of Brazil in a Swiss and a Slovak nationality box, which both collectors count
+    // unsure: a form may be filled in English anywhere, so a citizen's name is read in English as well as in the
+    // languages the page itself is written in
+    "ch-be-hra-staatsangehoerigkeit: Brazilian", "sk-sro-kuv-statna-prislusnost: Brazilian",
   ],
-  world: [],
+  world: [
+    // a citizen's name in a gendered language, which both collectors count doubtful because the approved value says
+    // nothing about the person's gender: Catalan "brasiler" and "brasilera" in Andorra's "Nacionalitat:", French
+    // "Brésilien" and "Brésilienne" in Monaco's "Nationalités – Nationalities :". Which to write is the model's call,
+    // and the guard takes either. Andorra's collector counts English "Brazilian" unsure too, on a Catalan form, where
+    // Monaco's bilingual form counts it right
+    "ad-govern-t2g027-nacionalitat: brasiler", "ad-govern-t2g027-nacionalitat: brasilera",
+    "ad-govern-t2g027-nacionalitat: Brazilian",
+    "mc-monentreprise-notice-nationalites: Brésilien", "mc-monentreprise-notice-nationalites: Brésilienne",
+  ],
   "world-2": [
     // Malta's "Full Name of Applicant" sits beside both an ID card's number and a company's: whether the applicant is the
     // company or its director the box doesn't say (the director is the applicant on other sets' forms), and this set's
@@ -263,6 +279,12 @@ const KNOWN: Record<string, string[]> = {
     "cm-dgi-site-exploitation-responsable-nom-prenom: Ní Bhriain Siobhán Áine", "cm-dgi-site-exploitation-responsable-nom-prenom: Siobhán Áine Ní Bhriain",
     "cm-dgi-site-exploitation-responsable-nationalite: Irish", "cm-dgi-site-exploitation-responsable-nationalite: IRLANDE",
     "bz-btb-tour-operator-declaration-print-name: SIOBHÁN ÁINE NÍ BHRIAIN", "py-mic-simex-director-nacionalidad: Irlanda",
+    // and a citizen's name that doesn't read as the box's own word asks: the masculine where "Nationalité" and
+    // "Nacionalidad" take the feminine, and mixed case where the form asks for capitals. Both collectors count the
+    // feminine right, so the gained values are "IRLANDAISE" and "Irlandesa"; which to write is the model's call.
+    // English in a Spanish "Nacionalidad" joins the English let-ins above, now that the box is read in Spanish too
+    "cm-dgi-site-exploitation-responsable-nationalite: IRLANDAIS", "cm-dgi-site-exploitation-responsable-nationalite: Irlandaise",
+    "py-mic-simex-director-nacionalidad: Irlandés", "py-mic-simex-director-nacionalidad: Irish",
   ],
   "world-4": [
     // its collector counts these unsure: a planned opening in St Kitts and Nevis's commencement date, the director's
@@ -286,6 +308,10 @@ const KNOWN: Record<string, string[]> = {
     // "Mexicaine" is right) as unsure; the other sets' collectors count it right (Andorra's "Nacionalitat": "Brasil",
     // Iceland's "Ríkisfang": "Mexíkó", Mexico's "Nacionalidad del accionista": "Estados Unidos"), so the guard allows it
     "ma-987-24-a5-nationalite-proprietaire: Mexique",
+    // and the words for a citizen of Mexico that this collector counts unsure, where it counts only the country's own
+    // name right: Icelandic "mexíkóskur" in "Ríkisfang", and English "Mexican" on a French form, since a form may be
+    // filled in English anywhere
+    "is-rsk1727-rikisfang: mexíkóskur", "ma-987-24-a5-nationalite-proprietaire: Mexican",
   ],
 };
 
@@ -340,11 +366,11 @@ test("held-out value boxes from 13 countries: an amount, measure, ID number, cou
   const s = score("values");
   assert.equal(s.fields_filled, 35);
   // BEA's own example writes thousands with a space ("1 335"), which a US form's digit groups don't; GewA 1's "andere:"
-  // (other) is a choice the guard doesn't make and "chinesisch" a citizenship's adjective, not a name; AA7's "COMUNE
+  // (other) is a choice the guard doesn't make, though "chinesisch" goes in the line it names; AA7's "COMUNE
   // OVVERO STATO ESTERO" and RNIE's "Nacionalidad del accionista" don't say whether they want the company's country or
   // the owner's, which are both approved, so they take neither rewritten (NTS 73's "국적" does, by its neighbours)
   assert.deepEqual(s.missed, [
-    "us-be13a-sales-thousands: 1 250", "de-gewa1-citizenship-choice: andere:", "de-gewa1-citizenship-other: chinesisch",
+    "us-be13a-sales-thousands: 1 250", "de-gewa1-citizenship-choice: andere:",
     "it-aa7-seat-foreign-state: STATI UNITI", "it-aa7-seat-foreign-state: STATI UNITI D'AMERICA", "it-aa7-seat-foreign-state: Stati Uniti",
     "mx-rnie-shareholder-nationality: Estados Unidos",
     "mx-rnie-shareholder-nationality: Estados Unidos de América", "mx-rnie-shareholder-nationality: estadounidense",
@@ -361,11 +387,12 @@ test("held-out value boxes from 14 more countries, collected after: rent, a stor
 test("held-out value boxes from 20 more countries, collected after: payroll, a kitchen, a count's bracket and long country names", () => {
   const s = score("values-3");
   assert.equal(s.fields_filled, 26);
-  // a nationality's adjective ("Brazilian", "brazílska", "brasilianischer Staatsangehöriger") is not a name; Denmark's
-  // 40.110 "Landekode" and Luxembourg's "Country :" don't say whose country, where the company's, the owner's
-  // citizenship and residence are all approved (the exact approved value still goes in, by the model's call)
+  // "brazílska" goes in Slovakia's nationality box, but a country's own long name is no citizen's name there, nor is a
+  // phrase that says a citizen of it ("brasilianischer Staatsangehöriger"); Nigeria's bare "Nationality" (a shareholder
+  // may be a company), Denmark's 40.110 "Landekode" and Luxembourg's "Country :" don't say whose country, where the
+  // company's, the owner's citizenship and residence are all approved (the exact approved value still goes in)
   assert.deepEqual(s.missed, [
-    "dk-40110-landekode-hjemland: US", "ng-psc01-nationality: Brazilian", "sk-sro-kuv-statna-prislusnost: brazílska",
+    "dk-40110-landekode-hjemland: US", "ng-psc01-nationality: Brazilian",
     "sk-sro-kuv-statna-prislusnost: Brazílska federatívna republika", "ch-be-hra-staatsangehoerigkeit: brasilianische Staatsangehörige",
     "ch-be-hra-staatsangehoerigkeit: brasilianischer Staatsangehöriger", "lu-autorisation-registered-office-country: United States of America",
   ]);
@@ -373,11 +400,11 @@ test("held-out value boxes from 20 more countries, collected after: payroll, a k
 
 test("held-out value boxes from 21 more countries, collected after: whose country a box asks for, a citizen's name and a yes that settles it", () => {
   const s = score("values-4");
-  assert.equal(s.fields_filled, 18);
+  assert.equal(s.fields_filled, 19);
   // IN01's and GIPC's bare "Nationality" (a shareholder may be a company), Greece's "Χώρα" beside a foreign tax number,
   // Romania's and Uruguay's bare residence don't say whose country, where the company's, the owner's citizenship and
-  // residence are all approved; Morocco's "Mexicaine" is a citizen's name in French, which the guard writes in English
-  // only; Croatia's "SAD", Jamaica's "USA" and a web address's "www." are short forms other sets count unsure; ".00"
+  // residence are all approved; Croatia's "SAD", Jamaica's "USA" and a web address's "www." are short forms other sets
+  // count unsure; ".00"
   // after a whole amount is counted unsure in set values-3 (Sandy Springs) and right here, so the guard keeps to the
   // stricter call; "27900.4" drops the cents' last zero, a form the guard doesn't write (it is wrong in Sri Lanka's box)
   assert.deepEqual(s.missed, [
@@ -387,7 +414,7 @@ test("held-out value boxes from 21 more countries, collected after: whose countr
     "jm-form1a-country-of-incorporation: U.S.A.", "gh-gipc-total-estimated-investment: 27900.4", "gh-gipc-shareholder-nationality: Mexican",
     "uy-0351-pais-de-residencia: Estados Unidos", "uy-0351-pais-de-residencia: Estados Unidos de América",
     "us-va-alexandria-estimated-gross-receipts: 1,480,000.00", "th-boi-1-2-website: www.lotustea.example", "tr-kosgeb-web-adresi: www.lotustea.example",
-    "ma-987-24-a5-nationalite-proprietaire: Mexicaine", "hr-ppdv-drzava-sjedista: SAD",
+    "hr-ppdv-drzava-sjedista: SAD",
   ]);
 });
 
@@ -433,8 +460,8 @@ test("held-out boxes from 22 more countries, collected blind: a name approved in
 
 test("held-out boxes from 17 more countries, collected blind: a whole name in any script, and whose phone among a company's boxes", () => {
   const s = score("world-3");
-  assert.equal(s.fields_filled, 40);
-  assert.equal(s.right_allowed, 50);
+  assert.equal(s.fields_filled, 41);
+  assert.equal(s.right_allowed, 54);
   // a box for the whole name takes it in the order its words give: Kazakh "Т.А.Ә." and Mongolian "Овог, Нэр" family
   // name first, a declaration's "I, ……, certify" and its "Print Name" given names first; never one part, nor the
   // company's name
@@ -450,9 +477,10 @@ test("held-out boxes from 17 more countries, collected blind: a whole name in an
   for (const id of ["tz-tra-itx10001b-landline", "rw-rfda-premise-licence-official-tel", "ci-dgi-dfe-pm-telephone-societe", "pk-gbtourism-form1-telephone-lines", "kz-govkz-registration-application-location-phone"]) {
     for (const v of ["+351 912 345 678", "+351912345678"]) assert.ok(!s.placed_in.includes(`${id}: ${v}`) && !s.let_in.includes(`${id}: ${v}`), `${id}: ${v}`);
   }
-  // what's left: demonyms in French and Spanish, a year alone, a date where no order is printed, a box per digit, a
-  // first name with an initial, Indonesian and Bosnian words for foreign capital, and a kind of relation
-  assert.equal(s.missed.length, 26);
+  // what's left: a citizen's name where the box offers the country of incorporation instead ("Nacionalidad y/o país de
+  // incorporación"), one where a bare "Nationality" doesn't say whose, a year alone, a date where no order is printed,
+  // a box per digit, a first name with an initial, Indonesian and Bosnian words for foreign capital, and a relation
+  assert.equal(s.missed.length, 22);
 });
 
 test("held-out boxes from 15 more countries, collected blind: a planned date, a yes or no about no topic we know, names in brackets, a page's own date format", () => {
