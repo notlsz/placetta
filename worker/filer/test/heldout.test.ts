@@ -190,13 +190,12 @@ const KNOWN: Record<string, string[]> = {
     // a box whose section heading, not its own words, says the number is abroad (an overseas employer, a recruitment
     // agency abroad, an offshore applicant, a foreign company): which number goes there is the model's call
     "ie-sep-agency-phone: 012345678", "ie-sep-agency-phone: +35312345678", "sg-mom-overseas-employer-phone: 61234567",
-    "hk-ir1458-contact-phone: 23456789", "nz-ir742-mobile: +6491234567", "fr-ee2-foreign-company-phone: +33123456789",
+    "hk-ir1458-contact-phone: 23456789", "fr-ee2-foreign-company-phone: +33123456789",
     // print forms whose area code sits in a printed "( )" or "(code)" with no box of its own: the collector rebuilt them
     // as two boxes with one label, so the guard can't tell the area code's box from the number's
     "au-asic486-phone-area: 0255501234", "au-asic486-phone-number: 0255501234", "au-asic486-phone-number: +61255501234",
     "za-bi1738-employer-phone: 0211234567", "za-bi1738-employer-phone: +27211234567",
-    // a Singapore office line in a "Singapore Mobile Number" box: which numbers are mobiles is not read
-    "sg-mom-sg-mobile: 61234567", "sg-mom-sg-mobile: +6561234567",
+    // (an office's number no longer goes in a "Mobile" box: IR742's and MOM's mobile boxes take none of them)
   ],
   values: [
     // Korea's long name for the US in a company's "국적" box: its collector counts it unsure, as set values-2's counts the

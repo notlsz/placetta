@@ -9,8 +9,8 @@
 // Pure apart from the model call it's handed. Used by the tts function (transcribe, and the polish action for a
 // browser's own speech recognition). Off when no model answers: the caller keeps the raw words, cleaned of um and uh.
 
-export type DictLang = "auto" | "en" | "zh" | "yue";
-export const dictLang = (v: unknown): DictLang => (v === "en" || v === "zh" || v === "yue" ? v : "auto");
+export type DictLang = "auto" | "en" | "zh" | "yue" | "wuu";
+export const dictLang = (v: unknown): DictLang => (v === "en" || v === "zh" || v === "yue" || v === "wuu" ? v : "auto");
 
 /** The business's words, as the client sends them: trimmed, deduplicated, at most 80 of them and 1,200 characters. */
 export function wordsOf(v: unknown): string[] {
@@ -29,7 +29,7 @@ export function wordsOf(v: unknown): string[] {
 /** Whisper's prompt (at most 224 tokens: the business's words come first, then the field's own terms), in the
  *  language spoken, which is how Whisper is told the spelling and the script to write in. */
 export function whisperPrompt(lang: DictLang, words: string[]): string {
-  const field = lang === "zh" ? "许可证，执照，营业执照，卫生许可，申报，批准。"
+  const field = lang === "zh" || lang === "wuu" ? "许可证，执照，营业执照，卫生许可，申报，批准。"
     : lang === "yue" ? "以下係廣東話：牌照，衛生牌，申請，批准，搞掂。"
     : "Permits, licenses, health permit, seller's permit, EIN, LLC, filing, approve.";
   const own = words.slice(0, 40).join(", ");
@@ -49,7 +49,11 @@ export function polishSystem(lang: DictLang, words: string[]): string {
     "- Remove filler (um, uh, er, like and you know used as filler, I mean as a hesitation, 嗯, 呃, 额, 那个 and 就是 used as filler, 咁 and 即係 used as filler) and false starts.",
     "- When they correct themselves, keep only the correction: \"at 5, actually 6\" is \"at 6\"; \"not Friday, the following Monday\" is \"Monday\"; \"end of week, sorry, end of day Thursday\" is \"end of day Thursday\"; \"周五，不对，周一\" is \"周一\"; \"唔係，係星期一\" is \"星期一\".",
     "- A word said twice in a row once. Add punctuation, capitals and paragraph breaks. Something they list becomes a numbered list.",
+    "- Numbers as a person types them: dates, times, money, phone numbers, addresses and form numbers in digits (\"March 15\", \"$1,060\", \"136-20 38th Ave\", \"DE 1\", \"I-129\"), unless they're part of a name.",
     "- Chinese, Cantonese and English stay as they were spoken, mixed in one sentence when they mixed them. Cantonese stays Cantonese (係, 唔, 咗, 嘅, 冇), never rewritten as Mandarin." + (lang === "zh" ? " Chinese in simplified characters." : lang === "yue" ? " Cantonese in traditional characters." : ""),
+    // Shanghainese has no written form people use for business: Shanghai writes standard Chinese, so that is how it's
+    // written down, the way a Shanghai person would type it (not a translation: the same words, written)
+    lang === "wuu" ? "- They spoke Shanghainese (上海话). Write it as Shanghai people write a message: standard written Chinese in simplified characters, each Shanghainese word as the word people write for it (阿拉 我们, 侬 你, 伊 他 or 她, 今朝 今天, 明朝 明天, 辰光 时候, 勿 不, 覅 不要, 伐 吗, 交关 很, 拨 给). That is writing it down, not translating: keep every meaning, and names, places and the business's words exactly as said." : "",
     words.length ? `- These are the business's own names and terms. Write one exactly as it is here only where what was said sounds like it; never put one in where it wasn't said: ${words.join("; ")}` : "",
     "Reply with the text only: no quotes, no notes, nothing before or after it.",
   ].filter(Boolean).join("\n");
@@ -84,15 +88,18 @@ export function altsOf(v: unknown, heard: string): string[] {
 /** Clean one dictation. null when the model can't or answers with something that isn't an edit. alts: the browser's
  *  other guesses for parts of what was said (its n-best), for the editor to take where one fits the business's words or
  *  the sentence better, the way a second ear does. */
-export async function polishDictation(model: Model, heard: string, lang: DictLang, words: string[], before = "", alts: string[] = []): Promise<{ text: string; tokensIn: number; tokensOut: number } | null> {
+export async function polishDictation(model: Model, heard: string, lang: DictLang, words: string[], before = "", alts: string[] = [], more: { asked?: string; alike?: { from: string; to: string }[] } = {}): Promise<{ text: string; tokensIn: number; tokensOut: number } | null> {
   const said = String(heard ?? "").trim().slice(0, 4000);
   if (!said) return null;
+  // what they're answering (Odelia's last message) and what's already in the box: context only, never repeated
+  const asked = (more.asked ?? "").trim() ? `Odelia's last message, which this is likely a reply to (context only, don't repeat it): ${more.asked!.trim().slice(-400)}\n\n` : "";
   const context = before.trim() ? `Text already in the box before this (context only, don't repeat it): ${before.trim().slice(-400)}\n\n` : "";
   const guesses = alts.length ? `\n\nThe recognizer's other guesses for parts of it (take one only where it fits what was said better, never add one): ${alts.join(" | ")}` : "";
+  const alike = (more.alike ?? []).length ? `\n\nThese may be the business's words heard as sound-alikes (change one only where the sentence means the business's word): ${more.alike!.map((a) => `${a.from} → ${a.to}`).join("; ")}` : "";
   const out = await model({
     max_tokens: Math.min(2000, 200 + Math.ceil(said.length / 2)),
     system: polishSystem(lang, words),
-    messages: [{ role: "user", content: `${context}What they said:\n${said}${guesses}` }],
+    messages: [{ role: "user", content: `${asked}${context}What they said:\n${said}${guesses}${alike}` }],
   }).catch(() => null);
   if (!out?.ok || !out.data) return null;
   const content = (out.data.content as { type: string; text?: string }[] | undefined) ?? [];
@@ -111,7 +118,7 @@ export const WISPR_URL = "https://platform-api.wisprflow.ai/api/v1/dash/api";
 export function wisprBody(audioBase64: string, lang: DictLang, words: string[], before: string): Record<string, unknown> {
   return {
     audio: audioBase64,
-    ...(lang === "en" ? { language: ["en"] } : lang === "zh" ? { language: ["zh"] } : { language: ["en", "zh"] }),
+    ...(lang === "en" ? { language: ["en"] } : lang === "zh" || lang === "wuu" ? { language: ["zh"] } : { language: ["en", "zh"] }),
     context: { app: { type: "ai" }, dictionary_context: words.slice(0, 80), textbox_contents: { before_text: before.slice(-1000), selected_text: "", after_text: "" } },
   };
 }
@@ -139,6 +146,9 @@ const EAR_FOR: Record<DictLang, EarName[]> = {
   zh: ["wispr", "openai", "azure"],
   // Wispr's API doesn't take Cantonese; Azure's zh-HK hears it best of these
   yue: ["azure", "openai"],
+  // Shanghainese: Azure's wuu-CN (Chinese, Wu) is the one of these that hears it (its fast transcription lists wuu-CN);
+  // gpt-transcribe, Whisper and Wispr's API take no Wu, and would write it as Mandarin that wasn't said
+  wuu: ["azure"],
   auto: ["wispr", "openai", "azure", "whisper"],
 };
 /** The ears that hear this language better than a browser, best first, of those the server has. */
@@ -149,14 +159,20 @@ export const anyEars = (lang: DictLang, has: (e: EarName) => boolean): EarName[]
 /** What voice_config tells the app: the best ear for each language (or none: the browser hears it), and the best ear
  *  for a browser that can't hear. */
 export function earConfig(has: (e: EarName) => boolean): { stt: EarName | "none"; ears: Record<DictLang, EarName | null>; any: EarName | null } {
-  const ears = Object.fromEntries((["auto", "en", "zh", "yue"] as DictLang[]).map((l) => [l, earsFor(l, has)[0] ?? null])) as Record<DictLang, EarName | null>;
-  return { stt: ears.auto ?? ears.en ?? ears.zh ?? ears.yue ?? "none", ears, any: anyEars("auto", has)[0] ?? null };
+  const ears = Object.fromEntries((["auto", "en", "zh", "yue", "wuu"] as DictLang[]).map((l) => [l, earsFor(l, has)[0] ?? null])) as Record<DictLang, EarName | null>;
+  return { stt: ears.auto ?? ears.en ?? ears.zh ?? ears.yue ?? ears.wuu ?? "none", ears, any: anyEars("auto", has)[0] ?? null };
 }
 
-/** A line of context for an ear that takes one, in the language spoken: what kind of talk this is. */
+/** A line of context for an ear that takes one, in the language spoken: what kind of talk this is, and what Odelia just
+ *  asked when there's a question to answer. */
+export function contextFor(lang: DictLang, asked = ""): string {
+  const q = asked.replace(/\s+/g, " ").trim().slice(-300);
+  return contextLine(lang) + (q ? (lang === "zh" || lang === "yue" || lang === "wuu" ? ` Odelia 刚才说：${q}` : ` Odelia just said: ${q}`) : "");
+}
 export function contextLine(lang: DictLang): string {
   return lang === "zh" ? "一位店主在对 Odelia 口述消息。Odelia 是帮企业办理营业执照和各类许可证的助手。"
     : lang === "yue" ? "以下係一位老闆用廣東話對 Odelia 講嘅說話。Odelia 係幫公司申請牌照同許可證嘅助手。"
+    : lang === "wuu" ? "一位店主在用上海话对 Odelia 口述消息，按标准中文写下来。Odelia 是帮企业办理营业执照和各类许可证的助手。"
     : lang === "en" ? "A business owner dictating a message to Odelia, an assistant that files business licenses and permits."
     : "A business owner dictating a message to Odelia, an assistant that files business licenses and permits. English, Mandarin and Cantonese may be mixed in one sentence. 店主可能中英夾雜。";
 }
@@ -170,11 +186,11 @@ export const listenFor = (words: string[]): string[] => wordsOf([...words, "Odel
 export const OPENAI_STT_URL = "https://api.openai.com/v1/audio/transcriptions";
 export const OPENAI_STT_MODEL = "gpt-transcribe";
 /** The languages hinted: one when one was chosen, English and Chinese for mixed speech. Cantonese is hinted as yue. */
-export const openaiLanguages = (lang: DictLang): string[] => (lang === "en" ? ["en"] : lang === "zh" ? ["zh"] : lang === "yue" ? ["yue"] : ["en", "zh"]);
-export function openaiFields(lang: DictLang, words: string[], model = OPENAI_STT_MODEL, languages = openaiLanguages(lang)): [string, string][] {
+export const openaiLanguages = (lang: DictLang): string[] => (lang === "en" ? ["en"] : lang === "zh" || lang === "wuu" ? ["zh"] : lang === "yue" ? ["yue"] : ["en", "zh"]);
+export function openaiFields(lang: DictLang, words: string[], model = OPENAI_STT_MODEL, languages = openaiLanguages(lang), asked = ""): [string, string][] {
   const out: [string, string][] = [["model", model]];
   for (const l of languages) out.push(["languages[]", l]);
-  out.push(["prompt", contextLine(lang)]);
+  out.push(["prompt", contextFor(lang, asked)]);
   for (const k of listenFor(words)) out.push(["keywords[]", k]);
   return out;
 }
@@ -186,12 +202,13 @@ export const openaiPlainFields = (fields: [string, string][]): [string, string][
 /* Azure AI Speech, fast transcription (learn.microsoft.com, fast transcription and LLM speech, read 2026-12-06): the
    same Speech resource that reads replies aloud (AZURE_SPEECH_KEY, AZURE_SPEECH_REGION). Multipart: the audio and a
    JSON definition with the locales expected (several: it identifies which) and a phrase list of the business's words.
-   It answers {combinedPhrases: [{text}], phrases}. Cantonese is zh-HK. */
+   It answers {combinedPhrases: [{text}], phrases}. Cantonese is zh-HK; Shanghainese is wuu-CN, which takes no phrase
+   list (Azure lists plain-text customization only for it), so none is sent. */
 export const AZURE_STT_VERSION = "2025-10-15";
 export const azureSttUrl = (region: string) => `https://${encodeURIComponent(region)}.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=${AZURE_STT_VERSION}`;
-const AZURE_LOCALES: Record<DictLang, string[]> = { en: ["en-US"], zh: ["zh-CN"], yue: ["zh-HK"], auto: ["zh-CN", "en-US", "zh-HK"] };
+const AZURE_LOCALES: Record<DictLang, string[]> = { en: ["en-US"], zh: ["zh-CN"], yue: ["zh-HK"], wuu: ["wuu-CN"], auto: ["zh-CN", "en-US", "zh-HK"] };
 export function azureDefinition(lang: DictLang, words: string[]): Record<string, unknown> {
-  const phrases = listenFor(words);
+  const phrases = lang === "wuu" ? [] : listenFor(words);
   return { locales: AZURE_LOCALES[lang], ...(phrases.length ? { phraseList: { phrases } } : {}) };
 }
 /** The same with nothing a region might not take (a phrase list): the second try when the first is refused (400).
@@ -213,3 +230,7 @@ export function clipSeconds(bytes: number, type: string, said: unknown): number 
   const s = Number(said);
   return Math.min(120, Math.max(1, Math.ceil(Math.max(Number.isFinite(s) ? s : 0, est))));
 }
+
+// The business's own words put back where they were heard apart or as sound-alikes, before any model: wordsnap.ts,
+// shared with the app (which may not load this file: the editor's instructions are here).
+export { ALWAYS_WORDS, snapWords } from "./wordsnap.ts";

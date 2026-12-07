@@ -4,7 +4,9 @@ import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { accessRpc, WORKS } from "../_shared/access.ts";
 import { zdrAllows } from "../_shared/zdr.ts";
 import { callModel } from "../_shared/llm.ts";
-import { altsOf, anyEars, azureDefinition, azurePlainDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, OPENAI_STT_URL, openaiFields, openaiPlainFields, openaiText, polishDictation, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, WISPR_URL, wisprBody, wordsOf, type DictLang, type EarName } from "../_shared/dictation.ts";
+// types only: nothing loads at boot, but the deploy uploads the file the sound-alike import below loads when needed
+import type { Heard as AlikeLang } from "../_shared/soundalike.ts";
+import { altsOf, anyEars, azureDefinition, azurePlainDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, OPENAI_STT_URL, openaiFields, openaiPlainFields, openaiText, polishDictation, snapWords, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, WISPR_URL, wisprBody, wordsOf, type DictLang, type EarName } from "../_shared/dictation.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -50,7 +52,7 @@ const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
      whisper  Whisper large v3 turbo on Groq (GROQ_API_KEY), $0.04 an hour: mixed speech, and browsers that can't hear
    An ear that fails or doesn't answer hands the clip to the next. Then a small, fast model edits it into what they
    meant to write (every ear but Wispr's, whose text is already edited). lang: auto (mixed Chinese and English), en, zh,
-   or yue (Cantonese). words: the business's own names and terms. Members only, two minutes and 4 MB a clip at most, and
+   yue (Cantonese) or wuu (Shanghainese, heard by Azure's wuu-CN and written as standard Chinese). words: the business's own names and terms. Members only, two minutes and 4 MB a clip at most, and
    the daily voice budget shared with reading aloud (agent_usage.tts_chars): a clip counts 20 a second (about 16 minutes
    a workspace a day), so one runaway browser can't run up a bill; past it the app hears with the browser. */
 const STT_MODEL = Deno.env.get("STT_MODEL") ?? "whisper-large-v3-turbo";
@@ -83,26 +85,40 @@ async function budgetLeft(ws: string, need: number): Promise<boolean> {
   return (usage?.tts_chars ?? 0) + need <= DAILY_CHARS;
 }
 
-/** The small model that edits a dictation: Claude's fast model (the extract role), short and cheap. */
-async function edit(ws: string, heard: string, lang: DictLang, words: string[], before: string, alts: string[] = []): Promise<string | null> {
+/** The Chinese sound-alike tables (pinyin, jyutping and the script tables: some 80 MB of a worker's memory and a quarter
+ *  second to load) load only for a dictation with Chinese in it from a business with Chinese words, once a worker; a
+ *  reply read aloud or English never pays for them, and if they can't load the dictation goes on without them. */
+type AlikeTables = typeof import("../_shared/soundalike.ts");
+let alikeTables: Promise<AlikeTables | null> | null = null;
+const soundAlikes = () => (alikeTables ??= import("../_shared/soundalike.ts").catch((e) => { console.warn("tts: Chinese sound-alikes unavailable", String(e)); return null; }));
+const HAN = /\p{Script=Han}/u;
+
+/** A dictation made into what was meant: first the business's own words put back where they were heard apart or as
+ *  sound-alikes (no model: always, whatever happens next), then Claude's fast model edits it (the extract role, short
+ *  and cheap) with what Odelia asked, the box's text, the browser's other guesses and the short sound-alikes. The
+ *  edit when the model gives one, else the words with the business's put back. */
+async function edit(ws: string, heard: string, lang: DictLang, words: string[], before: string, alts: string[] = [], asked = ""): Promise<{ text: string; edited: boolean }> {
+  const spelled = snapWords(heard, words).text;
+  const tables = HAN.test(spelled) && words.some((w) => HAN.test(w)) ? await soundAlikes() : null;
+  const alike = tables ? tables.snapSoundAlikes(spelled, words, lang satisfies AlikeLang) : { text: spelled, fixed: [], hints: [] };
   const model = env("AGENT_MODEL_FAST") ?? "claude-haiku-5-5";
   const out = await polishDictation(async (payload) => {
     const r = await callModel(env, { payload: { model, ...payload }, role: "extract", research: false, beta: null }, model, null, fetch);
     return { ok: r.ok, data: r.data };
-  }, heard, lang, words, before, alts);
-  if (!out) return null;
+  }, alike.text, lang, words, before, alts, { asked, alike: alike.hints }).catch(() => null);
+  if (!out) return { text: alike.text, edited: false };
   await admin.rpc("track_usage", { ws, p_calls: 1, p_in: out.tokensIn, p_out: out.tokensOut, p_tts: POLISH_CHARS });
-  return out.text;
+  return { text: out.text, edited: true };
 }
 
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { ...CORS, "Content-Type": "application/json" } });
 
 /** One ear's try at a clip: the words heard, or null (it failed or heard nothing) for the next ear to try. */
-async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, name: string, lang: DictLang, words: string[], before: string): Promise<{ text: string; language?: string | null } | null> {
+async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, name: string, lang: DictLang, words: string[], before: string, asked = ""): Promise<{ text: string; language?: string | null } | null> {
   const file = () => new File([bytes], name, { type });
   try {
     if (ear === "wispr") {
-      if (lang === "yue" || !isWav16k(bytes)) return null;
+      if (lang === "yue" || lang === "wuu" || !isWav16k(bytes)) return null;
       let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       const res = await fetch(WISPR_URL, { method: "POST", headers: { Authorization: `Bearer ${env("WISPR_API_KEY")}`, "Content-Type": "application/json" }, body: JSON.stringify(wisprBody(btoa(bin), lang, words, before)), signal: AbortSignal.timeout(30000) });
       if (!res.ok) { console.error("wispr stt", res.status, (await res.text()).slice(0, 200)); return null; }
@@ -117,7 +133,7 @@ async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, 
         up.set("file", file());
         return await fetch(OPENAI_STT_URL, { method: "POST", headers: { Authorization: `Bearer ${env("OPENAI_API_KEY")}` }, body: up, signal: AbortSignal.timeout(45000) });
       };
-      const fields = openaiFields(lang, words);
+      const fields = openaiFields(lang, words, undefined, undefined, asked);
       let res = await send(fields);
       // a hint it won't take (a language code, a keyword): once more without the hints
       if (res.status === 400) { console.error("openai stt 400, again without hints", (await res.text()).slice(0, 200)); res = await send(openaiPlainFields(fields)); }
@@ -170,6 +186,7 @@ async function transcribe(req: Request): Promise<Response> {
   const lang = dictLang(form.get("lang"));
   const words = wordsOf(form.get("words"));
   const before = String(form.get("before") ?? "").slice(-1000);
+  const asked = String(form.get("context") ?? "").replace(/[\u0000-\u0008\u000B-\u001F]/g, " ").slice(-400);
   const audio = form.get("audio");
   if (!(audio instanceof File) || !audio.size) return fail(400, "bad_request", "No audio.");
   if (audio.size > STT_MAX_BYTES) return fail(413, "too_large", "That clip is too long. Keep it under two minutes.");
@@ -185,12 +202,12 @@ async function transcribe(req: Request): Promise<Response> {
   // the best ear for this language first; a browser that can't hear at all (live=0) takes any ear the server has
   const chain = form.get("live") === "0" ? anyEars(lang, has) : earsFor(lang, has);
   for (const ear of chain.length ? chain : anyEars(lang, has)) {
-    const got = await hear(ear, bytes, type, audio.name || "clip.webm", lang, words, before);
+    const got = await hear(ear, bytes, type, audio.name || "clip.webm", lang, words, before, asked);
     if (!got) continue;
     await admin.rpc("track_usage", { ws, p_calls: 0, p_in: 0, p_out: 0, p_tts: cost });
     if (ear === "wispr") return ok({ text: got.text, raw: got.text, by: ear, language: got.language ?? null });
-    const text = await edit(ws, got.text, lang, words, before).catch(() => null);
-    return ok({ text: text ?? got.text, raw: got.text, by: ear, edited: !!text, language: got.language ?? null });
+    const e = await edit(ws, got.text, lang, words, before, [], asked).catch(() => ({ text: got.text, edited: false }));
+    return ok({ text: e.text, raw: got.text, by: ear, edited: e.edited, language: got.language ?? null });
   }
   return fail(502, "upstream_error", "The voice service didn't answer. Try again.");
 }
@@ -203,8 +220,9 @@ async function polish(req: Request, body: Record<string, unknown>): Promise<Resp
   const no = await member(req, ws);
   if (no) return no;
   if (!(await budgetLeft(ws, POLISH_CHARS))) return fail(429, "rate_limited", "Today's voice limit is reached.");
-  const text = await edit(ws, heard, dictLang(body.lang), wordsOf(body.words), String(body.before ?? ""), altsOf(body.alts, heard)).catch(() => null);
-  return new Response(JSON.stringify({ text: text ?? heard, edited: !!text }), { status: 200, headers: { ...CORS, "Content-Type": "application/json" } });
+  const asked = String(body.context ?? "").replace(/[\u0000-\u0008\u000B-\u001F]/g, " ").slice(-400);
+  const e = await edit(ws, heard, dictLang(body.lang), wordsOf(body.words), String(body.before ?? ""), altsOf(body.alts, heard), asked).catch(() => ({ text: heard, edited: false }));
+  return new Response(JSON.stringify({ text: e.text, edited: e.edited }), { status: 200, headers: { ...CORS, "Content-Type": "application/json" } });
 }
 
 Deno.serve(async (req) => {

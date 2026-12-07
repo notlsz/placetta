@@ -111,9 +111,11 @@
     "fflate": "^0.8.3",
     "opencc-js": "^1.0.5",
     "pdf-lib": "^1.17.1",
+    "pinyin-pro": "3.29.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "thinking-orbs": "^0.3.2",
+    "to-jyutping": "3.1.1",
     "topojson-client": "^3.1.0",
     "voice-glow": "^0.2.1",
     "world-atlas": "^2.0.2"

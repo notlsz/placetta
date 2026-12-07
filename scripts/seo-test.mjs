@@ -109,6 +109,10 @@ group("IndexNow key and a real 404", () => {
 group("every page is in sync with npm run seo", () => {
   try { execFileSync("node", ["scripts/seo/build.mjs", "--check"], { stdio: "pipe" }); check("seo --check", true); }
   catch (e) { check("seo --check", false, String(e.stdout) + String(e.stderr)); }
+  // and stays so tomorrow: a page dated by the day the build runs, not by its content, went stale at midnight UTC and
+  // turned every next day's push red (/customers, 2026-12-07; docs/LESSONS.md)
+  try { execFileSync("node", ["scripts/seo/build.mjs", "--check"], { stdio: "pipe", env: { ...process.env, SEO_TODAY: "2099-01-01" } }); check("seo --check on a later day", true); }
+  catch (e) { check("seo --check on a later day", false, String(e.stdout) + String(e.stderr)); }
 });
 
 /* ------------------------------------------------------------ every page */

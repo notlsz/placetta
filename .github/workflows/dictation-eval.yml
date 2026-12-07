@@ -2,6 +2,8 @@
 #   the ears       how well each speech model hears real speech in English, Mandarin and Cantonese (FLEURS),
 #                  with the requests production sends (scripts/eval/dictation-ears.ts)
 #   the editor     what the editor recovers from a browser's typical mistakes (scripts/eval/dictation-edit.ts)
+#   right text     that putting the business's words back changes no sentence that was right (every FLEURS dev and
+#                  test sentence, scripts/eval/dictation-safe.ts): the one part that fails the run
 # By hand (any number of clips), weekly (a model a provider changes shows here), and on a push to main that changes
 # how dictation is heard or edited. Each ear runs only when its key is a repository secret; with none, the clips are
 # fetched, the scoring is checked and nothing is called. Results: the run's summary and its dictation-eval artifact.
@@ -20,6 +22,9 @@ on:
     branches: [main]
     paths:
       - supabase/functions/_shared/dictation.ts
+      - supabase/functions/_shared/wordsnap.ts
+      - supabase/functions/_shared/phonetic.ts
+      - supabase/functions/_shared/soundalike.ts
       - supabase/functions/tts/index.ts
       - scripts/eval/dictation-*.ts
       - .github/workflows/dictation-eval.yml
@@ -44,6 +49,9 @@ jobs:
       - name: The editor on a browser's mistakes
         if: always()
         run: deno run --node-modules-dir=none -A scripts/eval/dictation-edit.ts --json dictation-edit.json
+      - name: Right text left alone
+        if: always()
+        run: deno run --node-modules-dir=none -A scripts/eval/dictation-safe.ts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with: { name: dictation-eval, path: "dictation-ears.json\ndictation-edit.json", retention-days: 90, if-no-files-found: ignore }

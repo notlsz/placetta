@@ -25,10 +25,16 @@ export function useSimulatedVoice() {
 /** Browser speech-to-text where it exists (Chrome, Edge, Safari). */
 type SRAlt = { transcript: string };
 type SRRes = ArrayLike<SRAlt> & { isFinal: boolean };
-type SR = { lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; start(): void; stop(): void; abort(): void;
+type SR = { lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; phrases?: unknown; start(): void; stop(): void; abort(): void;
   onresult: ((e: { results: ArrayLike<SRRes> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error?: string }) => void) | null };
 /** Errors that won't pass by starting again: no microphone, not allowed, the language not offered. */
-const FATAL = new Set(["not-allowed", "service-not-allowed", "audio-capture", "language-not-supported", "bad-grammar", "phrases-not-supported"]);
+const FATAL = new Set(["not-allowed", "service-not-allowed", "audio-capture", "language-not-supported", "bad-grammar"]);
+/** Chrome 140 and later can be told the words to expect (the Web Speech API's contextual biasing: SpeechRecognitionPhrase,
+ *  a boost from 0 to 10). Where its recognizer can't take them it says phrases-not-supported as it starts; the take then
+ *  goes on without them, and so does every take after it this visit. */
+type Phrase = new (phrase: string, boost?: number) => unknown;
+let phrasesOff = false;
+const PHRASE_BOOST = 3;
 
 /**
  * The browser's own ear, kept whole (Dec 6, the founder: voice "100x more accurate"):
@@ -37,12 +43,15 @@ const FATAL = new Set(["not-allowed", "service-not-allowed", "audio-capture", "l
  *     again in the same language and keeps what it had, up to six times a take;
  *   Done waits for the last phrase to settle (stop() answers once the recognizer has ended, 1.5 seconds at most),
  *     instead of taking the half-heard guess shown live, which is where the last words went wrong;
- *   Cantonese that Chrome won't take as yue-Hant-HK is heard as zh-HK; an error that won't pass ends the take and says
- *     which (onError).
+ *   Cantonese that Chrome won't take as yue-Hant-HK is heard as zh-HK, Shanghainese that Apple's won't take as wuu-CN
+ *     as Mandarin (onError says "wuu-mandarin", and the take goes on); an error that won't pass ends the take and says
+ *     which (onError);
+ *   the business's words go with the take: Chrome 140+ is told to expect them (phrases), and of a settled phrase's
+ *     guesses the one holding the most of them is taken (src/speech.ts pickHeard).
  */
 export function useSpeechToText(onText: (text: string) => void, onError?: (code: string) => void) {
   const rec = useRef<SR | null>(null);
-  type Take = { lang: string; before: string; final: string; interim: string; alts: string[]; restarts: number; stopping: boolean; fatal: boolean; done: ((h: Heard) => void) | null };
+  type Take = { lang: string; words: string[]; before: string; final: string; interim: string; alts: string[]; restarts: number; free: boolean; stopping: boolean; fatal: boolean; done: ((h: Heard) => void) | null };
   const take = useRef<Take | null>(null);
   const Ctor = typeof window !== "undefined" ? ((window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR }).SpeechRecognition
     ?? (window as unknown as { webkitSpeechRecognition?: new () => SR }).webkitSpeechRecognition) : undefined;
@@ -52,9 +61,14 @@ export function useSpeechToText(onText: (text: string) => void, onError?: (code:
   const open = useCallback((t: Take) => {
     if (!Ctor) return false;
     const r = new Ctor(); r.lang = t.lang; r.interimResults = true; r.continuous = true; r.maxAlternatives = 3;
+    // the business's words, for the recognizer to expect where it can (Chrome 140+)
+    const P = (window as unknown as { SpeechRecognitionPhrase?: Phrase }).SpeechRecognitionPhrase;
+    if (!phrasesOff && t.words.length && typeof P === "function") {
+      try { r.phrases = t.words.filter(w => w.length <= 50).slice(0, 50).map(w => new P(w, PHRASE_BOOST)); } catch { /* an older shape: none */ }
+    }
     r.onresult = e => {
       if (take.current !== t) return;
-      const got = readResults(Array.from(e.results, res => ({ isFinal: res.isFinal, alts: Array.from(res, a => a.transcript) })));
+      const got = readResults(Array.from(e.results, res => ({ isFinal: res.isFinal, alts: Array.from(res, a => a.transcript) })), t.words);
       t.final = got.final; t.interim = got.interim;
       for (const a of got.alts) if (!t.alts.includes(a)) t.alts.push(a);
       onText(heardOf(t).text);
@@ -63,6 +77,10 @@ export function useSpeechToText(onText: (text: string) => void, onError?: (code:
       if (take.current !== t) return;
       const code = e?.error ?? "";
       if (code === "language-not-supported" && t.lang === "yue-Hant-HK") { t.lang = "zh-HK"; return; }
+      // Shanghainese where Apple's recognizer turns it down after all: Mandarin, and the app says so (not an error)
+      if (code === "language-not-supported" && t.lang === "wuu-CN") { t.lang = "zh-CN"; onError?.("wuu-mandarin"); return; }
+      // the words to expect weren't taken: again without them, not counted as a restart
+      if (code === "phrases-not-supported") { phrasesOff = true; t.free = true; return; }
       if (FATAL.has(code)) { t.fatal = true; onError?.(code); }
     };
     r.onend = () => {
@@ -72,16 +90,17 @@ export function useSpeechToText(onText: (text: string) => void, onError?: (code:
       if (t.stopping || t.fatal || t.restarts >= 6) {
         const h = heardOf(t); take.current = null; rec.current = null; t.done?.(h); return;
       }
-      t.restarts++;
+      if (t.free) t.free = false; else t.restarts++;
       if (!reopen.current(t)) { take.current = null; rec.current = null; }
     };
     try { r.start(); rec.current = r; return true; } catch { return false; }
   }, [Ctor, onText, onError]);
   useEffect(() => { reopen.current = open; }, [open]);
-  const start = useCallback((lang: string) => {
+  /** Starts a take in a language, expecting the business's words where the browser can be told them. */
+  const start = useCallback((lang: string, words: string[] = []) => {
     if (!Ctor) return false;
     try { rec.current?.abort(); } catch { /* none */ }
-    const t: Take = { lang, before: "", final: "", interim: "", alts: [], restarts: 0, stopping: false, fatal: false, done: null };
+    const t: Take = { lang, words, before: "", final: "", interim: "", alts: [], restarts: 0, free: false, stopping: false, fatal: false, done: null };
     take.current = t;
     if (open(t)) return true;
     take.current = null;

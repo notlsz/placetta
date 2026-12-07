@@ -312,7 +312,25 @@ export function partRenderings(t: Ymd, part: DatePart, c: FieldText): string[] {
 // ---------------------------------------------------------------- phone numbers
 
 export type Tel = { cc?: string; national: string; groups: string[]; written: string; nanp: boolean };
-const PHONE_FIELD = /phone|\btel\b|tel[eé]fono|telef[oóô]nic|t[ée]l[ée]phone|telefoon|telefon|telephone|mobile|\bcell|celular|m[óo]vil|handy|\bfax\b|\bgsm\b|contact (tele)?(phone )?(number|no\b)|телефон|電話|电话|手机|手機|携帯|전화|휴대폰|ponsel|điện thoại|puhelin/i;
+const PHONE_FIELD = /phone|\btel\b|tel[eé]fono|telef[oóô]nic|t[ée]l[ée]phone|telefoon|telefon|telephone|mobile|\bmobil\b|festnetz|\bcell|celular|m[óo]vil|handy|\bfax\b|telefax|\bgsm\b|contact (tele)?(phone )?(number|no\b)|телефон|電話|电话|手机|手機|携帯|전화|휴대폰|传真|傳真|ファクス|ファックス|팩스|ponsel|điện thoại|puhelin/i;
+// which line a number is: a mobile, an office's (fixed) line, a home's or a fax. A number approved as one kind goes only
+// in a box that asks for that kind or doesn't say: IR742's "Mobile" never takes an office's number, nor a "Fax" a phone.
+// A box that names two kinds ("fixed-line / mobile") says neither, nor does a kind in brackets ("(Mobil-)Telefonnummer",
+// a phone or a mobile) or an example in its hint ("（携帯 090－…）"); a home box may take a mobile.
+const MOBILE_LINE = /(?<![\p{L}])(mobil(es?)?|mobil(e|t)?telefon\p{L}*|mobilnummer|cell(ular)?|cell ?phones?|handy\p{L}*|m[óo]vil(es)?|celular(es)?|cellulare|portable|gsm|mobiel\p{L}*|matkapuhelin\p{L}*|kom[óo]rk\p{L}*|мобильн\p{L}*|ponsel|di động)(?![\p{L}])|手机|手機|携帯|휴대/iu;
+const OFFICE_LINE = /(?<![\p{L}])(office|offices|landline|land line|fixed[- ]?line|work|fixe|festnetz\p{L}*|b[üu]ro\p{L}*|bureau|oficina|fijo|ufficio|fisso|kantoor|vaste lijn|lankapuhelin)(?![\p{L}])|办公|辦公|座机|座機|固定電話|固定电话|사무실|유선/iu;
+const HOME_LINE = /(?<![\p{L}])(home|residence|residential|privat|private|domicile|domicilio|casa|thuis|koti)(?![\p{L}])|住宅|自宅|家庭|자택|집/iu;
+const FAX_LINE = /(?<![\p{L}])(fax|telefax|faks|facsimile)(?![\p{L}])|传真|傳真|ファクス|ファックス|팩스/iu;
+type Line = "mobile" | "office" | "home" | "fax";
+function lineOf(s: string): Line | null {
+  const k = ([["mobile", MOBILE_LINE], ["office", OFFICE_LINE], ["home", HOME_LINE], ["fax", FAX_LINE]] as const).filter(([, r]) => r.test(s)).map(([k]) => k);
+  return k.length === 1 ? k[0] : null;
+}
+/** Whether a number approved under this label is for another kind of line than the box asks for. */
+export function lineClash(label: string, c: FieldText): boolean {
+  const a = lineOf(label), b = lineOf(bare(c.label));
+  return !!a && !!b && a !== b && !(a === "mobile" && b === "home");
+}
 /** An approved value that is one phone number: digits and the usual marks only, 7 to 15 digits, its country code only
  *  where it's written with a + and set apart ("+55 11 ...", "+1 (415) ..."). A field labelled as a phone is the only
  *  source: an ID or a ZIP is never read as a number to split. */
@@ -864,6 +882,9 @@ export function addressOf(line: string): Addr | null {
 
 type AddrBox = "none" | "whole" | "street" | "line1" | "line2" | "unit" | "number" | "name" | "type" | "city" | "state" | "zip" | "state_zip" | "city_state" | "city_state_zip" | "country";
 const A_NOT = W("e-?mail|web ?site|website|web|url|ip|internet|phone|telephone|fax|ein|ssn|birth|born|citizenship|nationality|licen[cs]e|vehicle|plate|bank|account|signature|date|secretary of state|department of state|(file|filing|document|id|identification|registration|charter|entity|control|tax|employer)\\s*(number|num|no\\.?|nr\\.?|#)|(tax|state)\\s*id|(?<!(street|st|country|city|road|building|house)\\.? )name|(?<!(street|st)\\.? )title|staatsangehörigkeit(en)?|nationalität|geburt\\p{L}*|care of|c\\/o|latitude|longitude|area code");
+// "as filed with the Secretary of State", "on record with the Department of State", "on file with the agency": a clause
+// after an address that says where it is registered
+const A_FILED = /(?<![\p{L}])(as\s+|that\s+is\s+|currently\s+)?(filed|registered|recorded|listed|on\s+file|on\s+record|of\s+record)\s+(with|at|in|by)\s+(the\s+)?(\w+\s+){0,2}(secretary\s+of\s+state|department\s+of\s+state)('s)?(\s+(office|records?))?(?![\p{L}])/giu;
 // "State of formation", "Country of citizenship", "Place of birth": not where the address is ("Address of residence" is)
 const A_OF = /\b(state|country|city|county|place|province|jurisdiction|nation|town)\s+(of|where)\s+(the\s+)?(it\s+was\s+|it\s+is\s+|you\s+were\s+)?(birth|born|incorporat\w*|formation|formed|organi[sz]\w*|citizenship|nationality|residence|domicile|issu\w*|registration|origin|licen[cs]\w*)\b/i;
 // a box only for an address outside the US: "(Mexico only)", "Country (if outside USA)", "For a U.S. address, leave blank"
@@ -885,7 +906,9 @@ const A_CITY = W("city|town|post ?town|suburb|ciudad|ville|stadt|ort|locality|lo
 const SUBURB = W("suburb|comuna|commune|locality|localidad");
 const TOWN = W("city|town|post ?town|ciudad|ville|stadt|cidade|città|citta|bandar|place");
 const A_NUMBER_NAME = /number,?\s*(and\s+)?(street|name)|(street|house) (number|no\.?) and (street |name)|\bno\.?,?\s*(and\s+)?street|\b(street|road) name and (house )?(number|no\b)/i;
-const A_NUMBER = new RegExp(`\\b(street|house|civic|building|bldg|st\\.?)\\s*(name\\s*\\/\\s*)?(number|num|no\\.?|nbr|#)|${W("hausnummer|hausnr\\.?|n[úu]mero exterior|num\\.? ext\\.?|no\\.? ext\\.?").source}`, "iu");
+const A_NUMBER = new RegExp(`\\b(street|house|civic|building|bldg|property|premises|st\\.?)\\s*(name\\s*\\/\\s*)?(number|num|no\\.?|nbr|#)|${W("hausnummer|hausnr\\.?|n[úu]mero exterior|num\\.? ext\\.?|no\\.? ext\\.?").source}`, "iu");
+// a building's name or its number, in one box (UK forms): "Building name or number", "House number/name"
+const NAME_OR_NUMBER = /\b(building|house|property|premises|flat)\s+(?:name\s*(?:\/|or|and\/or)\s*(?:number|no\.?)|(?:number|no\.?)\s*(?:\/|or|and\/or)\s*name)\b/gi;
 const A_NUMBER_ALONE = /^(number|num|nbr|no\.?|n[º°o]\.?|#|numéro|numero|número|nummer|nr\.?)$/iu;
 const A_TYPE = /\b(street|st\.?|road)\s*(title|type|suffix|designat\w*)/i;
 const A_NAME = /\b(street|st\.?|road)\s*name|name of (the )?street/i;
@@ -931,7 +954,8 @@ export function addressBox(c: FieldText, page?: FieldText[]): AddrBox | null {
   if (!t0) return null;
   const all0 = [c.label, c.hint].filter(Boolean).join(" ");
   if (A_NON_US.test(all0)) return "none";
-  const t = t0.replace(FOREIGN_ALT, " ").replace(/\s+/g, " ").trim(), all = all0.replace(FOREIGN_ALT, " ");
+  // "Building name or number", "House number or name", "Property name/number": the building's number (or its name)
+  const t = t0.replace(FOREIGN_ALT, " ").replace(A_FILED, " ").replace(NAME_OR_NUMBER, "$1 number").replace(/\s+/g, " ").trim(), all = all0.replace(FOREIGN_ALT, " ").replace(A_FILED, " ");
   if (!/[\p{L}〒]/u.test(t.replace(/\b(if|a|an|the|or|and|see|instructions?)\b/gi, ""))) return "none";
   if (A_OF.test(t) || A_NOT.test(t)) return "none";
   if (/^place$/i.test(t)) return "city";
@@ -1402,8 +1426,10 @@ function sameKindOfAmount(a: Amount, box: string, label: string): boolean {
 // amount is inside, never one it sits on the edge of (whether "up to $12,000" includes $12,000 is not said)
 const MULT: Record<string, number> = { k: 1e3, thousand: 1e3, thousands: 1e3, tausend: 1e3, m: 1e6, mn: 1e6, mio: 1e6, million: 1e6, millions: 1e6, millionen: 1e6, millones: 1e6, milioni: 1e6, bn: 1e9, billion: 1e9, billions: 1e9, mrd: 1e9, milliarden: 1e9, 万: 1e4, 萬: 1e4, 億: 1e8, 亿: 1e8, 千: 1e3, 만: 1e4, 억: 1e8, 천: 1e3 };
 const BRACKET_NUM = /(\d(?:[\d.,'’ \u00a0\u202f]*\d)?)\s?(thousands?|tausend|millions?|millionen|millones|milioni|billions?|milliarden|mio|mrd|mn|bn|k|m|万|萬|億|亿|千|만|억|천)?\.?(?![\p{L}\p{N}²])/giu;
-const MORE_THAN = /\b(and (above|over|up|more)|or (more|above|over)|und (mehr|dar[üu]ber)|oder mehr|et plus|ou plus|[yo] m[áa]s|e oltre|en meer|of meer|e mais|ou mais|over|more than|above|greater than|exceeding|at least|from|ab|über|mehr als|plus de|au-del[àa] de|m[áa]s de|superior a|a partir de|oltre|pi[ùu] di|superiore a|meer dan|vanaf|mais de|acima de)\b|\+\s*$|以上|超|이상|초과/iu;
-const LESS_THAN = /\b(less than|fewer than|under|below|up to|not more than|not exceeding|or less|and (under|below)|bis|unter|weniger als|moins de|jusqu'[àa]|menos de|hasta|inferior a|meno di|fino a|minder dan|tot|at[ée]|abaixo de)\b|以下|未満|未滿|未满|少於|少于|不足|미만|이하/iu;
+// a word for "more" or "less" ends where a letter of any script does, not where \b does: "über 50" and "até 10" end
+// on a letter outside ASCII, which \b never stands beside (2026-12-06, the bug hunt)
+const MORE_THAN = new RegExp(`${W("and (above|over|up|more)|or (more|above|over)|und (mehr|dar[üu]ber)|oder mehr|et plus|ou plus|[yo] m[áa]s|e oltre|en meer|of meer|e mais|ou mais|over|more than|above|greater than|exceeding|at least|from|ab|über|mehr als|plus de|au-del[àa] de|m[áa]s de|superior a|a partir de|oltre|pi[ùu] di|superiore a|meer dan|vanaf|mais de|acima de").source}|\\+\\s*$|以上|超|이상|초과`, "iu");
+const LESS_THAN = new RegExp(`${W("less than|fewer than|under|below|up to|not more than|not exceeding|or less|and (under|below)|bis|unter|weniger als|moins de|jusqu'[àa]|menos de|hasta|inferior a|meno di|fino a|minder dan|tot|at[ée]|abaixo de").source}|以下|未満|未滿|未满|少於|少于|不足|미만|이하`, "iu");
 /** The bounds an option sets, undefined where it names no number, null where it can't be read as a bracket. */
 function bracketOf(option: string): [number, number] | null | undefined {
   const nums: number[] = [];
@@ -1503,7 +1529,7 @@ const COUNTRY_WORDS: [RegExp, string[]][] = [
   [/ประเทศ|สัญชาติ/u, ["th"]],
 ];
 // a country of a company (where it was formed or registered) or of a person (citizenship, birth); "nationality" is both
-const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\w*|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\w*|company|corporation|entity|constitution|constituci[oó]n|constitui\\w*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\w*|enregistr\\w*|registro|registrazione|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*)(?![\\p{L}])|έδρ\\p{L}*|設立|设立|설립|注册|登記|登记|法人|법인|公司|회사`, "iu");
+const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\w*|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\w*|company|corporation|entity|headquarters|head office|principal (place of business|office)|hauptsitz|constitution|constituci[oó]n|constitui\\w*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\w*|enregistr\\w*|registro|registrazione|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*)(?![\\p{L}])|έδρ\\p{L}*|設立|设立|설립|注册|登記|登记|法人|법인|公司|회사|本社|本店|总部|總部|본사`, "iu");
 const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\w*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon|statsborgerskab|statsborgerskap|medborgarskap|kansalaisuus|obywatelstwo|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|vatanda[şs]l[ıi]k|kewarganegaraan|passports?|passeport|pasaporte|passaporto|passaporte|reisepass|paspoort|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|f[æa]ðing\\p{L}*|vegabr[ée]f\\p{L}*|urodzeni\\p{L}*|narozen[íi]\\p{L}*|narodenia|sz[üu]let[ée]s\\p{L}*|na[șşs]ter\\p{L}*|do[ğg]um|ro[đd]enj\\p{L}*|geboorte\\p{L}*|nascimento|f[öo]delse\\p{L}*|f[øo]dsel\\p{L}*|syntym[äa]\\p{L}*|paszport\\p{L}*|[úu]tlev[ée]l\\p{L}*|pa[șş]aport\\p{L}*|putovnic\\p{L}*)(?![\\p{L}])|γέννησ\\p{L}*|διαβατήρ\\p{L}*|рождени\\p{L}*|паспорт\\p{L}*|出生|출생|시민권|公民|自然人|护照|護照|旅券|여권|гражданство|громадянство|אזרחות`, "iu");
 const countryKind = (text: string) => { const e = ENTITY_KIND.test(text), p = PERSON_KIND.test(text); return e === p ? null : e ? "entity" : "person"; };
 // a box's neighbours say whose block it is in: a first name, a sex or a date of birth beside it are a person's
@@ -1634,11 +1660,21 @@ const NAMES_IN: Record<string, Record<string, string[]>> = {
 };
 /** The approved country's code, from a field approved as a country, or null. */
 const countryValueOf = (value: string, label = "") => (!label || COUNTRY_FIELD.test(label)) && !/[,\d]/.test(value) ? countryCodeOf(value) : null;
+/** Whether a box asks for a country: by its words, or by its choices where at least half of three or more are countries. */
+const asksCountry = (c: FieldText, site?: string) => { const o = c.options ?? []; return countryWordIn(c, site) || (o.length >= 3 && o.filter((x) => countryCodeOf(x)).length * 2 >= o.length); };
+/** Whether a country approved under this label plainly belongs to another box than this one: a person's in a
+ *  company's ("Owner's country of citizenship" in "Country of headquarters"), a company's in a person's, or by a tie
+ *  that never answers the box's (a citizenship in "Country of residence"). Not where the box doesn't say whose or which. */
+function countryMisfits(label: string, c: FieldText, site?: string, page: FieldText[] = [c]): boolean {
+  if (!asksCountry(c, site)) return false;
+  const s = said(c), bt = tieOf(s), mt = tieOf(label);
+  const box = countryKind(s) ?? pageKind(c, page), mine = countryKind(label) ?? (mt === "reside" ? "person" : null);
+  return (!!box && !!mine && box !== mine) || tiesClash(bt, mt) || (bt === "formed" && mine === "person" && box !== "person");
+}
 function countryRenderings(code: string, label: string, c: FieldText, site?: string, page: FieldText[] = [c]): string[] {
   const s = said(c);
   const options = c.options ?? [];
-  const asks = countryWordIn(c, site) || (options.length >= 3 && options.filter((o) => countryCodeOf(o)).length * 2 >= options.length);
-  if (!asks) return [];
+  if (!asksCountry(c, site)) return [];
   // whose the approved country is: a company's or a person's by its words, and where someone lives is a person's
   const bt = tieOf(s), mt = tieOf(label);
   const box = countryKind(s) ?? pageKind(c, page), mine = countryKind(label) ?? (mt === "reside" ? "person" : null);
@@ -1679,6 +1715,13 @@ export function yesNoOf(value: string): boolean | null {
 // what a yes or no answers: the "No" to selling alcohol never goes in a box that asks about staff or a website
 const YES_NO_TOPICS: [string, RegExp][] = [
   ["alcohol", /(?<![\p{L}])(alcohol\p{L}*|liquor|beer|wine|spirits|alkohol\p{L}*|alcool\p{L}*|alcoh[óo]lic\p{L}*|alco[óo]lic\p{L}*|alcolic\p{L}*|alkoholi\p{L}*|ausschank|schank\p{L}*|sprit\p{L}*|szeszes\p{L}*|alkol\p{L}*|i[çc]ki\p{L}*|[áa]feng\p{L}*|rượu|minuman keras)(?![\p{L}])|αλκοολ\p{L}*|οινοπνευματ\p{L}*|алкогол\p{L}*|спиртн\p{L}*|كحول|אלכוהול|แอลกอฮอล์|สุรา|酒|주류/iu],
+  // beer, wine and spirits by name: a box that asks only about them asks about alcohol ("Vente de bière ou de vin ?",
+  // "Verkoop van bier of wijn?", "ビールやワインの販売"); words that are something else too stay out ("bir" is "one" in
+  // Turkish, "wina" guilt in Polish, "вина" in Russian, "bor" "lives" in Norwegian, "VIN" a vehicle's number)
+  ["alcohol", /(?<![\p{L}])(beers?|booze|bier\p{L}*|wein\p{L}*|wijn\p{L}*|spirituosen|spiritueux|sterke drank|bi[èe]res?|vinos?|vini|vinhos?|cervez\p{L}*|cervej\p{L}*|birr[ae]|øl|piw[oa]|piwem|piv[oa]|pivem|víno|vína|bira|[şs]arap\p{L}*|sör\p{L}*|bia|beralkohol|μπύρ\p{L}*|κρασ\p{L}*|пив[оа]|вино)(?![\p{L}])|ビール|ワイン|맥주|와인|بيرة|نبيذ|خمور|(?<![\p{L}])(בירה|יין)(?![\p{L}])|เบียร์|ไวน์/iu],
+  // and in lower case only: "vin" and "vins" (French, Swedish, Danish) and "öl" (Swedish), where "VIN" and "VINs" are a
+  // vehicle's number and German writes oil "Öl"
+  ["alcohol", /(?<![\p{L}])(vins?|öl)(?![\p{L}])/u],
   ["food", /(?<![\p{L}])(foods?|meals?|cook\p{L}*|speise\p{L}*|lebensmittel\p{L}*|nourriture|aliment\p{L}*|repas|alimentos?|comidas?|cibo|voedsel|ruoka\p{L}*|livsmedel\p{L}*|[żz]ywno\p{L}*|potravin\p{L}*|[ée]tel\p{L}*|[ée]lelmiszer\p{L}*|m[âa]ncare|g[ıi]da|yiyecek\p{L}*|yemek\p{L}*|hran\p{L}*|matv[æa]l\p{L}*|p[āa]rtik\p{L}*|maistas|makanan|th[ựu]c ph[ẩa]m)(?![\p{L}])|τροφ\p{L}*|φαγητ\p{L}*|пищ\p{L}*|продукт\p{L}* питания|طعام|أغذية|מזון|อาหาร|食品|食物|飲食|饮食|料理|調理|음식|조리/iu],
   ["staff", /(?<![\p{L}])(employees?|employ(s|ing|ment)|staff|workers?|workforce|headcount|personnel|payroll|salari[ée]s?|salariale?|effectif|arbeitnehmer\p{L}*|besch[äa]ftigt\p{L}*|mitarbeiter\p{L}*|empleados?|trabajadores?|dipendenti|lavoratori|werknemers?|personeel|empregados?|funcion[áa]rios?|ty[öo]ntekij\p{L}*|ansatte|anst[äa]llda|pracownik\p{L}*|zamestnan\p{L}*|alkalmazott\p{L}*|munkav[áa]llal[óo]\p{L}*|foglalkoztat\p{L}*|angaja[țţ]\p{L}*|salaria[țţ]\p{L}*|[çc]al[ıi][şs]an\p{L}*|i[şs][çc]i\p{L}*|personel|zaposlen\p{L}*|djelatni\p{L}*|delavc\p{L}*|starfsm\p{L}*|t[öo][öo]taja\p{L}*|darbinie\p{L}*|darbuotoj\p{L}*|karyawan|pekerja|pegawai|nh[âa]n vi[êe]n)(?![\p{L}])|εργαζ\p{L}*|υπάλληλ\p{L}*|προσωπικ\p{L}*|сотрудник\p{L}*|работник\p{L}*|موظف|عمال|עובדים|พนักงาน|ลูกจ้าง|従業員|雇用|员工|雇员|職員|직원|종업원/iu],
   ["music", /(?<![\p{L}])(music\p{L}*|livemusi\p{L}*|livemuziek|musique|m[úu]sica|musik\p{L}*|muziek|muzyk\p{L}*|hudb\p{L}*|zen[eé]\p{L}*|muzic\p{L}*|m[üu]zik\p{L}*|musiikki\p{L}*|t[óo]nlist\p{L}*|nh[ạa]c|djs?|concerts?|konzert\p{L}*|conciertos?|concerti)(?![\p{L}])|μουσικ\p{L}*|музык\p{L}*|موسيق|מוזיקה|ดนตรี|音楽|音乐|音樂|음악/iu],
@@ -1698,14 +1741,46 @@ function topicsOf(text: string): Set<string> {
 /** Whether a yes (or no) about the label's topics answers a question about the box's. */
 const answersTopic = (label: Set<string>, box: Set<string>, yes: boolean) =>
   [...label].some((k) => box.has(k) || (yes ? box.has(NARROWER[k]) : [...box].some((b) => NARROWER[b] === k)));
-/** Whether an approved value may go in this box as it stands: a yes or no about a topic we know never answers a box
- *  that asks about another ("No" to selling alcohol in "Will food be prepared on site?"); every other value may. */
-export function exactFits(f: { label: { en: string }; value: string }, c?: FieldText): boolean {
-  const yn = c ? yesNoOf(f.value) : null;
-  if (yn === null || !c) return true;
-  const x = topicsOf(said(c)), y = topicsOf(f.label.en);
-  return !(x.size && y.size && !answersTopic(y, x, yn));
+// a box for an email address, and one for a web address ("Website", "URL", "Página web"): each takes only its own kind
+const EMAIL_BOX = /(?<![\p{L}\p{N}])(e-?mail\p{L}*|courriel|correo electr[óo]nico|adresse [ée]lectronique|posta elettronica|endere[çc]o (de )?e-?mail|e-?post(adresse)?|s[äa]hk[öo]posti\p{L}*|elektronikus lev[ée]l\p{L}*|elektronick[áa] po[šs]ta|poczta elektroniczna|электронн\p{L}* почт\p{L}*)(?![\p{L}\p{N}])|メール|电子邮件|电子邮箱|電子郵件|電郵|이메일|البريد الإلكتروني|דוא"ל|אימייל/iu;
+const WEB_BOX = /(?<![\p{L}\p{N}])(web ?sites?|web ?pages?|urls?|home ?pages?|web address|internet address|sitio web|p[áa]gina web|site (web|internet)|webseite|internetseite|internetadresse|sito (web|internet)|hjemmeside|hemsida|kotisivu\p{L}*|strona internetowa|webov[áa] str[áa]nka|weboldal|veb-?sajt|веб-?сайт|сайт)(?![\p{L}\p{N}])|ウェブサイト|ホームページ|网站|網站|网址|網址|웹사이트|홈페이지|الموقع الإلكتروني|אתר (ה)?אינטרנט/iu;
+const EMAIL_VALUE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const WEB_VALUE = /^(https?:\/\/)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i;
+/** Whether an approved value may go in this box as it stands. A yes or no about a topic we know never answers a box
+ *  that asks about another ("No" to selling alcohol in "Will food be prepared on site?"). A box for an email address
+ *  takes only one, and a box for a web address only one (never the business's name or its email). An approved country
+ *  goes in a box that takes a country only where it is that box's country by whose it is and by which tie: the owner's
+ *  citizenship never goes in "Country of headquarters". Every other value may. */
+export function exactFits(f: { label: { en: string }; value: string }, c?: FieldText, page?: FieldText[], site?: string): boolean {
+  if (!c) return true;
+  const v = f.value.trim(), yn = yesNoOf(v);
+  if (yn !== null) {
+    const x = topicsOf(said(c)), y = topicsOf(f.label.en);
+    return !(x.size && y.size && !answersTopic(y, x, yn));
+  }
+  if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {
+    const own = [c.label, c.hint].filter(Boolean).join(" ") || said(c);
+    // "Email or phone" takes either: a box that also names a phone says nothing about which
+    const email = EMAIL_BOX.test(own) && !PHONE_FIELD.test(own), web = WEB_BOX.test(own) && !PHONE_FIELD.test(own);
+    if (email && !web && !EMAIL_VALUE.test(v)) return false;
+    if (web && !email && (EMAIL_VALUE.test(v) || !WEB_VALUE.test(v))) return false;
+  }
+  if (PHONE_FIELD.test(f.label.en) && telOf(v) && lineClash(f.label.en, c)) return false;
+  const code = countryValueOf(v, f.label.en);
+  if (code && countryMisfits(f.label.en, c, site, page ?? [c])) return false;
+  // a box for one part of an address (a postcode, a town, a building's number) takes neither a whole address nor a
+  // name: "Lotus Tea Ltd" never goes in "Postcode", nor "10 Downing Street, London SW1A 2AA" in "Post town"
+  const part = addressBox(c, page);
+  if (part && ONE_PART.has(part) && addressOf(v)) return false;
+  if (part && (ONE_PART.has(part) || ADDRESS_BOX.has(part)) && NAME_LABEL.test(f.label.en) && !A_STREET.test(f.label.en) && !PLACE_NAME.test(f.label.en)) return false;
+  return true;
 }
+// a box for the street or the whole address takes no name either ("Name and address" is no address box: addressBox)
+const ADDRESS_BOX = new Set<AddrBox>(["street", "line1", "whole"]);
+const ONE_PART = new Set<AddrBox>(["zip", "state", "city", "unit", "number", "name", "type", "country", "line2", "state_zip", "city_state", "city_state_zip"]);
+const NAME_LABEL = /(?<![\p{L}])(names?|nom|nombre|nome|naam|firma|raz[óo]n social|raison sociale)(?![\p{L}])/iu;
+// a name that is part of an address: a building's, a house's, a premises', a town's ("Building name" is the first line)
+const PLACE_NAME = /(?<![\p{L}])(building|house|premises|property|estate|town|city|village|locality|district)(?![\p{L}])/iu;
 // an option that is itself the answer: "PATENT C (Betrieb ohne Alkohol)" for an approved "no" to alcohol, "Live
 // muziek" for an approved "yes" to live music. The option names that one topic and no other we know, says no where it
 // says "without" or "no", and is the only option on the topic with the approved answer; where another option names a
@@ -1896,6 +1971,7 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
   // a phone number only from a field the customer approved as a phone number
   const n = f.label.en === "" || PHONE_FIELD.test(f.label.en) ? telOf(f.value) : null;
   if (n) {
+    if (lineClash(f.label.en, c)) return null;
     const tp = telPart(c, page);
     if (!tp) return null;
     const values = telRenderings(n, tp, c, page, site);

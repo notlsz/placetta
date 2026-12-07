@@ -1473,7 +1473,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (!qs.length) throw new Error("questions is required: at least one");
         const KINDS = ["text", "yesno", "choice", "date", "number", "file"] as const;
         // an ID number is never asked for here: the signer writes it by hand on the signed copy
-        const idNo = /\b(ssn|social security|itin|passport( number| no)?|tax id number|身份证号|护照号)\b/i;
+        // (Chinese has no word boundary for \b to find, so its words stand outside it; until 2026-12-06 身份证号 and 护照号 sat
+        // inside it and were never caught)
+        const idNo = /\b(ssn|social security|itin|passport( number| no)?|tax id number)\b|身份证号|身份證號|护照号|護照號|证件号码|證件號碼/i;
         const apps = get().apps;
         const out = qs.map((q, n) => {
           const label = str(q.label, 140); if (!label) throw new Error(`question ${n + 1} has no label`);

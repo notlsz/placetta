@@ -1,4 +1,5 @@
-import { same } from "./bi";
+import { denyRule } from "./autonomy";
+import { same, type Bi } from "./bi";
 import { playbookById } from "./filingPlaybooks";
 import { formById, formsFor, placesOf, segmentOf } from "./forms/registry";
 import type { CheckItem, Workspace } from "./model";
@@ -185,4 +186,65 @@ export function rosterLines(w: Workspace, changes: RosterChange[], from: string,
       : `${c.undated.join(", ")} still need${c.undated.length === 1 ? "s" : ""} a hire date (${dates ? `${dates} has none for them` : `${from} doesn't keep one; connecting QuickBooks fills them`}): ask the owner for those hire dates in one question, never one at a time.`;
     return `${a?.name.en ?? c.app}: ${parts.join("; ")}. ${rest}`;
   });
+}
+
+/* ------------------------------------------------------------------ *
+ * New hires with nobody asking. Before this the lists filled only when
+ * someone asked Odelia and she called get_staff, so a cook hired in
+ * Square on Tuesday was on no list (and their card's clock ran unseen)
+ * until the owner next asked. Now, once a week (the workspace's own
+ * weekday, supabase/functions/monitor teamDue), the server reads the
+ * team from the connected Square or Toast, with QuickBooks' hire dates
+ * when it's connected (integrations "team_read", monitor key, only an
+ * account an owner connected), and puts it on the lists the business
+ * already keeps (agent-run "team", no model). The same withRoster as
+ * get_staff: never a removed row, never a changed one beyond an empty
+ * email or hire date, never a guessed date.
+ *
+ * Only where the owner lets Odelia change the workspace herself: not
+ * under Ask me first (every change waits on a card) or Plan first, and
+ * not on a list a Never rule covers. It never starts a list (that's
+ * prepare_application's, in a run); the owner hears it in the timeline
+ * only (Update "team:", quiet), and the morning reminds the new people
+ * as it does everyone on a list.
+ * ------------------------------------------------------------------ */
+
+/** What the server read: the point of sale's team, and QuickBooks' people with their hire dates when it's connected. */
+export type TeamRead = { source: string; people: RosterPerson[]; books?: { name: string; email?: string; hired?: string }[] };
+
+/** The staff-credential lists the weekly read may fill by itself: the lists withRoster fills, in a mode where Odelia
+ *  changes the workspace without a card, minus any a Never rule on applications covers. Empty: nothing to read. */
+export function teamLists(w: Workspace): string[] {
+  const mode = w.controls?.autonomy ?? "usual";
+  if (mode === "ask" || mode === "plan") return [];
+  return w.apps.filter(a => clockOfApp(a) && a.status !== "approved" && !a.preview && (!a.yours || a.yours === "certificate"))
+    .filter(a => !denyRule(w, "update_application", { application_id: a.id }))
+    .map(a => a.id);
+}
+
+/** The week's read onto the workspace's lists, with its one quiet Update (or none when nothing changed). */
+export function teamOnto(w: Workspace, read: TeamRead): { ws: Workspace; changes: RosterChange[]; update: { title: Bi; body: Bi } | null } {
+  const lists = new Set(teamLists(w));
+  if (!lists.size) return { ws: w, changes: [], update: null };
+  const from = ["Square", "Toast"].find(n => n === read.source) ?? "your point of sale";
+  const people = withHireDates(Array.isArray(read.people) ? read.people : [], Array.isArray(read.books) ? read.books : []);
+  // only the lists it may fill: the rest are put back as they were
+  const r = withRoster(w, people, from);
+  const changes = r.changes.filter(c => lists.has(c.app));
+  if (!changes.length) return { ws: w, changes: [], update: null };
+  const keep = new Map(r.ws.apps.filter(a => lists.has(a.id)).map(a => [a.id, a]));
+  const ws: Workspace = { ...w, apps: w.apps.map(a => keep.get(a.id) ?? a) };
+  const added = [...new Set(changes.flatMap(c => c.added))], dated = [...new Set(changes.flatMap(c => c.dated))], undated = [...new Set(changes.flatMap(c => c.undated))];
+  const names = (xs: string[]) => xs.slice(0, 6).join(", ") + (xs.length > 6 ? ` and ${xs.length - 6} more` : "");
+  const namesZh = (xs: string[]) => xs.slice(0, 6).join("、") + (xs.length > 6 ? ` 等 ${xs.length} 人` : "");
+  const listNames = changes.map(c => ws.apps.find(a => a.id === c.app)?.name).filter((n): n is Bi => !!n);
+  const title: Bi = added.length
+    ? { en: `Added ${added.length} new ${added.length === 1 ? "person" : "people"} from ${from} to ${listNames.map(n => n.en).join(" and ")}`, zh: `已从 ${from} 将 ${added.length} 名新员工加入${listNames.map(n => n.zh).join("和")}` }
+    : dated.length ? { en: `${dated.length} hire date${dated.length === 1 ? "" : "s"} from QuickBooks on ${listNames.map(n => n.en).join(" and ")}`, zh: `已从 QuickBooks 为${listNames.map(n => n.zh).join("和")}填入 ${dated.length} 个入职日期` }
+    : { en: `Staff emails from ${from} on ${listNames.map(n => n.en).join(" and ")}`, zh: `已从 ${from} 为${listNames.map(n => n.zh).join("和")}填入员工邮箱` };
+  const body: Bi = {
+    en: [added.length ? `${names(added)}.` : "", "Odelia reminds each person before their card is due.", undated.length ? `Still needs a hire date: ${names(undated)}.` : ""].filter(Boolean).join(" "),
+    zh: [added.length ? `${namesZh(added)}。` : "", "Odelia 会在每人的证书到期前提醒本人。", undated.length ? `仍需入职日期：${namesZh(undated)}。` : ""].filter(Boolean).join(""),
+  };
+  return { ws, changes, update: { title, body } };
 }

@@ -156,6 +156,30 @@ test("a phone box's own words say whose number it takes: a printed code, a count
   assert.ok(ok("0201234567", box("Telefoonnummer"), "https://download.belastingdienst.nl/form.pdf"));
 });
 
+test("a number approved for one kind of line goes only in a box for that kind or one that doesn't say", () => {
+  const L: Payload = { fields: [["Office phone in New Zealand", "+64 9 123 4567"], ["Mobile in Spain", "+34 612 345 678"], ["Fax", "+64 9 123 4568"], ["Business phone", "+1 (415) 555-0134"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  const ok = (v: string, label: string, hint = "") => !!fieldFor(v, L, box(label, hint ? { hint } : {}), undefined, "https://www.example.com/form");
+  // IR742's "Mobile" and MOB's "Singapore Mobile Number": no office line, in any language; a mobile still goes in
+  for (const l of ["Mobile", "Mobile number", "Mobil", "Mobiltelefon", "Teléfono móvil", "Cellulare", "手机号码", "携帯電話番号", "휴대폰 번호"]) {
+    assert.equal(ok("+6491234567", l), false, l);
+    assert.equal(ok("+64 9 123 4567", l), false, `${l}, as approved`);
+    assert.ok(ok("+34612345678", l), `${l} takes the mobile`);
+  }
+  // an office's box takes no mobile and no fax; a fax box takes only the fax
+  for (const l of ["Office phone", "Work telephone", "Festnetz", "Teléfono fijo", "办公电话"]) { assert.equal(ok("+34612345678", l), false, l); assert.ok(ok("+6491234567", l), `${l} takes the office line`); }
+  for (const l of ["Fax", "Telefax", "Fax number", "传真"]) { assert.equal(ok("+6491234567", l), false, l); assert.equal(ok("+34612345678", l), false, l); assert.ok(ok("+6491234568", l), `${l} takes the fax`); }
+  assert.equal(ok("+6491234568", "Office phone"), false, "a fax in an office's phone box");
+  // a home box may take a mobile, never an office's line
+  assert.ok(ok("+34612345678", "Home phone"));
+  assert.equal(ok("+6491234567", "Home phone"), false);
+  // a box that names two kinds, or none, takes either; so does a box whose hint only shows a mobile as an example;
+  // a number approved with no kind ("Business phone") goes in any of them
+  for (const [l, h] of [["Contact telephone number(s) (fixed-line / mobile)", ""], ["Telephone", ""], ["Daytime contact telephone number", ""], ["(Mobil-)Telefonnummer", ""], ["Phone number", "e.g. 09 123 4567 (mobile 021 234 5678)"]]) {
+    assert.ok(ok("+6491234567", l, h) && ok("+34612345678", l, h), l);
+  }
+  for (const l of ["Mobile", "Office phone", "Home phone"]) assert.ok(ok("+14155550134", l), `${l} takes a business phone`);
+});
+
 test("a country-code list: the one option with that code", () => {
   const c = box("Country code", { tag: "select", type: "select", options: ["Brazil (+55)", "Mexico (+52)", "United States (+1)", "Canada (+1)"] });
   assert.ok(optionFor("Brazil (+55)", P, c));
@@ -420,6 +444,15 @@ test("an address box's own words say which part it takes; a county or a box for 
   assert.equal(addressBox(uk[3], uk), "state", "a region beside a country box, with no state box");
   const az = page("Mailing Address – number and street", "City", "State", "ZIP Code", "County/Region", "Country");
   assert.equal(addressBox(az[4], az), "none", "a county beside a state box");
+  // a building's name or its number in one box, however a UK form words it: its number, and the street beside it drops the number
+  const lotus = { fields: [{ label: { en: "Business address", zh: "营业地址" }, value: "14 Market Street, Bristol BS1 1JQ, United Kingdom" }] };
+  for (const [first, street] of [["Building name or number", "Street"], ["Property name or number", "Address line 1"], ["House name or number", "Street name"], ["House number or name", "Street"], ["House number/name", "Street"], ["Building name/number", "Street"]]) {
+    const pg = page(first, street, "Town or city", "Postcode");
+    assert.equal(addressBox(pg[0], pg), "number", first);
+    assert.deepEqual(readingsFor(lotus, pg[0], pg).map((r) => r.value), ["14"], first);
+    assert.deepEqual(readingsFor(lotus, pg[1], pg).map((r) => r.value), ["Market Street"], `${street} beside ${first}`);
+  }
+  assert.equal(k("House name/number and street name"), "street", "a box that also asks the street takes the whole street line");
 });
 
 test("each address box takes its part of an approved address, as written, and nothing else", () => {
@@ -843,6 +876,90 @@ test("the live bench's finds: a yes or no about one thing answers no box about a
   assert.ok(okB("CA", box("State"), tx));
 });
 
+// a UK company with a Japanese owner who lives in Spain: each approved value has one kind of box it may go in as it is
+const L: Payload = { fields: [["Business name", "Lotus Tea Ltd"], ["Business email", "hello@lotustea.co.uk"], ["Website", "www.lotustea.co.uk"], ["Business address", "14 Market Street, Bristol BS1 1JQ, United Kingdom"], ["Country of incorporation", "United Kingdom"], ["Owner's country of citizenship", "Japan"], ["Owner's country of residence", "Spain"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okL = (v: string, c: Control, site = "https://www.gov.uk/form", page?: Control[]) => !!(c.tag === "select" ? optionFor(v, L, c, page, site) : fieldFor(v, L, c, page, site));
+
+test("an approved value goes in a box of its own kind: no web address in an email box, no whole address or name in a postcode, no citizenship in a country of residence", () => {
+  const es = "https://sede.example.es/x", addr = "14 Market Street, Bristol BS1 1JQ, United Kingdom";
+  // an email box takes the email, a web address box the web address, and neither the other or the business's name
+  assert.ok(okL("hello@lotustea.co.uk", box("Email address")));
+  assert.equal(okL("www.lotustea.co.uk", box("Email address")), false);
+  assert.ok(okL("www.lotustea.co.uk", box("Website")));
+  assert.equal(okL("hello@lotustea.co.uk", box("Website")), false);
+  assert.equal(okL("Lotus Tea Ltd", box("Website address")), false);
+  assert.equal(okL("www.lotustea.co.uk", box("Correo electrónico"), es), false);
+  assert.equal(okL("hello@lotustea.co.uk", box("Sitio web"), es), false);
+  // a box for one part of an address takes that part, never the whole address or the business's name
+  const uk = ["Address line 1", "Address line 2", "Town or city", "Postcode"].map((l) => box(l));
+  assert.ok(okL("BS1 1JQ", uk[3], undefined, uk));
+  assert.equal(okL(addr, uk[3], undefined, uk), false);
+  assert.equal(okL("Lotus Tea Ltd", uk[3], undefined, uk), false);
+  assert.ok(okL("Bristol", uk[2], undefined, uk));
+  assert.equal(okL(addr, uk[2], undefined, uk), false);
+  assert.ok(okL("14 Market Street", uk[0], undefined, uk));
+  assert.equal(okL("Lotus Tea Ltd", uk[0], undefined, uk), false);
+  assert.ok(okL(addr, box("Business address")));
+  // a box that names a phone as well as an email takes either, and a building's name is the first line of an address
+  const R: Payload = { fields: [["Business phone", "+44 117 496 0000"], ["Building name", "Rose House"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  assert.ok(fieldFor("+44 117 496 0000", R, box("Email or phone number")));
+  assert.ok(fieldFor("Rose House", R, uk[0], uk, "https://www.gov.uk/form"));
+  // a country goes where it is that box's by whose it is and by which tie: a headquarters is the company's, a
+  // residence is not a citizenship, a passport is a citizenship, and a citizenship is a person's
+  assert.ok(okL("United Kingdom", box("Country of headquarters")));
+  assert.equal(okL("Japan", box("Country of headquarters")), false);
+  assert.equal(okL("Spain", box("Country of headquarters")), false);
+  assert.ok(okL("Spain", box("Country of residence")));
+  assert.equal(okL("Japan", box("Country of residence")), false);
+  assert.ok(okL("Japan", box("Passport country")));
+  assert.equal(okL("Spain", box("Passport country")), false);
+  assert.ok(okL("Japan", box("Country of citizenship")));
+  assert.equal(okL("United Kingdom", box("Country of citizenship")), false);
+  assert.ok(okL("United Kingdom", box("Country of incorporation")));
+  assert.equal(okL("Japan", box("Country of incorporation")), false);
+});
+
+test("the bug hunt's finds after the live bench: beer and wine are alcohol in every language, and an address box filed with a Secretary of State is still an address box", () => {
+  // 800b189ce refused a yes or no in any box whose words name no topic it knows, so every word for beer or wine it
+  // didn't know turned the right "Nein" into a refusal
+  const asks: [string, string, string[], string][] = [
+    ["Vente de bière ou de vin ?", "Non", ["Oui", "Non"], "https://www.example.fr/x"],
+    ["Venda de cerveja ou vinho?", "Não", ["Sim", "Não"], "https://www.example.pt/x"],
+    ["Verkoop van bier of wijn?", "Nee", ["Ja", "Nee"], "https://www.example.nl/x"],
+    ["Verkoop van sterke drank?", "Nee", ["Ja", "Nee"], "https://www.example.nl/x"],
+    ["Servering av öl eller vin?", "Nej", ["Ja", "Nej"], "https://www.example.se/x"],
+    ["Sprzedaż piwa lub wina?", "Nie", ["Tak", "Nie"], "https://www.example.pl/x"],
+    ["Prodej piva nebo vína?", "Ne", ["Ano", "Ne"], "https://www.example.cz/x"],
+    ["Bira veya şarap satışı?", "Hayır", ["Evet", "Hayır"], "https://www.example.com.tr/x"],
+    ["Продажа пива или вина?", "Нет", ["Да", "Нет"], "https://www.example.ru/x"],
+    ["ビールやワインの販売", "いいえ", ["はい", "いいえ"], "https://www.example.jp/x"],
+    ["맥주 또는 와인 판매", "아니요", ["예", "아니요"], "https://www.example.kr/x"],
+    ["Penjualan minuman beralkohol?", "Tidak", ["Ya", "Tidak"], "https://oss.go.id/x"],
+  ];
+  for (const [label, no, options, site] of asks) {
+    assert.ok(okB(no, box(label, { type: "radio", options }), site), label);
+    assert.equal(okB(options[0], box(label, { type: "radio", options }), site), false, `${label}: the yes`);
+  }
+  // and a word that is something else too names no alcohol: "VIN" and "VINs", Turkish "bir" (one), German "Öl", Polish
+  // "wina" (guilt)
+  for (const [label, no, site] of [["Bir şube mi?", "Hayır", "https://www.example.com.tr/x"], ["Lagerung von Öl?", "Nein", "https://www.example.de/x"], ["Czy był karany z winy umyślnej?", "Nie", "https://www.example.pl/x"], ["Ist die VIN auf dem Fahrzeugbrief?", "Nein", "https://www.example.de/x"], ["Sont les VINS de la flotte déclarés ?", "Non", "https://www.example.fr/x"]]) {
+    assert.equal(okB(no, box(label, { type: "radio", options: ["Ja", "Nein", "Evet", "Hayır", "Tak", "Nie", "Oui", "Non"] }), site), false, label);
+  }
+  // "as filed with the Secretary of State" says which address, so the box is still one for an address's part: the whole
+  // address never goes in its city or ZIP box, and the city and ZIP do
+  const sos = "https://www.sos.ca.gov/x", whole = "845 Clay St, Unit 2, San Francisco, CA 94108";
+  assert.equal(addressBox(box("Principal office address as filed with the Secretary of State")), "street");
+  assert.equal(addressBox(box("Street address on record with the Department of State")), "street");
+  assert.ok(okB(whole, box("Principal office address as filed with the Secretary of State"), sos));
+  assert.equal(okB(whole, box("City as filed with the Secretary of State"), sos), false);
+  assert.ok(okB("San Francisco", box("City as filed with the Secretary of State"), sos));
+  assert.equal(okB(whole, box("ZIP code on record with the Secretary of State"), sos), false);
+  assert.ok(okB("94108", box("ZIP code on record with the Secretary of State"), sos));
+  // and what the clause doesn't touch stays: an email box, a file number
+  assert.equal(addressBox(box("Email address on file with the Secretary of State")), "none");
+  assert.equal(addressBox(box("Secretary of State File Number")), "none");
+});
+
 // the fourth blind set's approved values: a US company with a Mexican owner who lives in Spain, a "No" to live music
 const X: Payload = { fields: [["Expected annual sales", "$1,480,000"], ["Monthly rent", "$3,850"], ["Number of employees", "22"], ["Seating capacity", "85"], ["Will the business sell alcohol?", "Yes"], ["Will food be prepared on site?", "Yes"], ["Will the business play live music?", "No"], ["Country of incorporation", "United States"], ["Owner's country of citizenship", "Mexico"], ["Owner's country of residence", "Spain"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
 const okX = (v: string, c: Control, site?: string, page?: Control[]) => !!(c.tag === "select" ? optionFor(v, X, c, page, site) : fieldFor(v, X, c, page, site));
@@ -948,6 +1065,21 @@ test("an option that says the answer: the one on the approved topic that says it
   // a recorded step picks no option by itself: which topic it answered is the approved field's, not the value's
   assert.equal(derivedOption("No", "choice", { ...patent, tag: "select" }), null);
   assert.ok(partsCover(["choice"]));
+});
+
+test("a band's word for more or less that ends on a letter outside ASCII: über, até, jusqu'à", () => {
+  // \b never stands beside "ü" or "é", so until 2026-12-06 these bands read as no band and the one that fits was refused
+  const de = "https://www.example.de/antrag.pdf", br = "https://www.gov.br/formulario", fr = "https://www.example.fr/formulaire";
+  const of = (label: string, options: string[]) => box(label, { type: "radio", options });
+  const anzahl = of("Anzahl der Beschäftigten", ["bis 10 Beschäftigte", "11 bis 50 Beschäftigte", "über 50 Beschäftigte"]);
+  assert.ok(okW("11 bis 50 Beschäftigte", anzahl, de));
+  assert.equal(okW("über 50 Beschäftigte", anzahl, de), false);
+  const numero = of("Número de funcionários", ["até 10 funcionários", "11 a 50 funcionários", "mais de 50 funcionários"]);
+  assert.ok(okW("11 a 50 funcionários", numero, br));
+  assert.equal(okW("até 10 funcionários", numero, br), false);
+  const effectif = of("Nombre de salariés", ["jusqu'à 10 salariés", "11 à 50 salariés", "plus de 50 salariés"]);
+  assert.ok(okW("11 à 50 salariés", effectif, fr));
+  assert.equal(okW("jusqu'à 10 salariés", effectif, fr), false);
 });
 
 test("a band of a count written in words, or its number twice in two languages", () => {

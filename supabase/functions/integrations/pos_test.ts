@@ -2,7 +2,7 @@
 // Square and Toast reads with a stand-in for their APIs: what is asked, and how the answers add up.
 import { deepStrictEqual as assertEquals, ok as assert, rejects } from "node:assert";
 import {
-  addSquareOrder, addToastOrder, type Call, daysBetween, isoWeek, lastFullMonth, localDate, monthsBetween, PosError, type SavedToken, squareSales, squareStaff,
+  addSquareOrder, addToastOrder, type Call, daysBetween, isoWeek, lastFullMonth, localDate, monthsBetween, PosError, type SavedToken, squareSales, squareStaff, teamOnly,
   type ToastCtx, toastGet, toastMatches, type ToastOrder, toastSales, toastStaff, toastTokens,
 } from "./pos.ts";
 
@@ -251,4 +251,10 @@ Deno.test("Toast staff: employees with jobs, shifts by local day, time entries b
   assertEquals(new URL(te.url).searchParams.get("startDate"), "2026-09-30T00:00:00.000+0000");
   assertEquals(new URL(te.url).searchParams.get("endDate"), "2026-10-16T00:00:00.000+0000");
   assertEquals(new URL(te.url).searchParams.get("includeMissedBreaks"), "true");
+});
+
+Deno.test("the weekly team read keeps only who works: names, emails and job titles, no hours or places", () => {
+  const out = teamOnly({ people: [{ id: "TM1", name: "Carla Ortiz", email: "carla@example.com", jobs: ["Barista"], locations: ["Downtown"] }, { id: "TM2", name: "Diego Ruiz" }] });
+  assertEquals(out, [{ id: "TM1", name: "Carla Ortiz", email: "carla@example.com", jobs: ["Barista"] }, { id: "TM2", name: "Diego Ruiz" }]);
+  assertEquals(teamOnly({ people: Array.from({ length: 700 }, (_, i) => ({ id: `T${i}`, name: "A B" })) }).length, 500);
 });
