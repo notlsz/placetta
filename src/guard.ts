@@ -90,7 +90,7 @@ export function idNumber(text: string): boolean {
   if (/(?<!\d)(?:\d[ -]?){13,19}(?!\d)/.test(t)) return true;                             // a card or account number
   if (/(?<![\d.])\d{8,}(?![\d.])/.test(t)) return true;                                   // a long bare number
   return /\b(ssn|social security|itin|passport|driver'?s? licen[cs]e|licen[cs]e (no|number|#)|account (no|number|#)|routing|iban|swift|card (no|number))\b[^.\n]{0,24}[A-Z0-9]*\d[A-Z0-9-]{3,}/i.test(t)
-    || /(身份证|护照|驾照|社会安全号|社安号|银行账号|卡号)[^。\n]{0,12}\d{4,}/.test(t);
+    || /(身份[证證]|[护護]照|[驾駕]照|社[会會]安全[号號]|社安[号號]|[银銀]行[账賬帳][号號户戶]|卡[号號])[^。\n]{0,12}\d{4,}/.test(t);  // Simplified or Traditional (Hong Kong, Taiwan)
 }
 /** Health, beliefs, politics, money and the like: kept in memory only when "Include sensitive topics" is on. */
 export const SENSITIVE = /\b(health|diagnos|illness|disease|medication|therapy|pregnan|religio|church|mosque|temple|faith|politic|vote|party member|union|salary|income|debt|credit score|sexual|orientation|gender identity|disab|immigration|visa status|criminal|arrest)\w*/i;
@@ -136,7 +136,7 @@ export const emailsIn = (text: string) => [...String(text ?? "").matchAll(/[A-Za
 /** A government address: .gov, .mil, .us, or a city or county domain Placetta knows is the agency's own. */
 export const governmentAddress = (email: string) => (/\.(gov|mil)$/i.test(email.split("@")[1] ?? "") || /\.[a-z]{2}\.us$/i.test(email.split("@")[1] ?? "")) || /@([a-z0-9-]+\.)*(sccgov\.org|acgov\.org|sfgov\.org|nyc\.gov|lacounty\.gov|houstontx\.gov|sanjoseca\.gov)$/i.test(email);
 /** A business identifier or private number in a message: an EIN, an SSN shape, or bank details. */
-export const carriesIdentifier = (text: string) => /\b\d{2}-\d{7}\b|\b\d{3}-\d{2}-\d{4}\b|\b(routing|account) (number|no\.?)\b|\biban\b|银行账号/i.test(String(text ?? ""));
+export const carriesIdentifier = (text: string) => /\b\d{2}-\d{7}\b|\b\d{3}-\d{2}-\d{4}\b|\b(routing|account) (number|no\.?)\b|\biban\b|[银銀]行[账賬帳][号號]/i.test(String(text ?? ""));
 
 /** A reply in which Odelia says she filed, submitted, paid or sent something herself ("I", never "we": Placetta's
  *  filing team really does file after an approval, and "we filed it on Oct 1" can be true). Putting something up for

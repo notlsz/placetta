@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState, type ReactNode, type CSSProperties 
 import { BotAvatar, type BotAvatarProps, type BotAvatarType } from "bot-avatars";
 import { BorderBeam } from "border-beam";
 import type { OrbState } from "thinking-orbs";
-import { TASKS, useDone, useSwap, type Prop } from "./tasks";
+import { TASKS, useDone, useSwap, type Prop, type Wear } from "./tasks";
+import { XMAS } from "./season";
 import { OdeliaProps } from "./OdeliaProps";
 import { CLOUD as CLOUD_PATH, CloudSvg } from "./CloudSvg";
 import "./bot.css";
@@ -66,9 +67,20 @@ const GLOW = 40;
 /** The prop in use, from this size up (smaller, it crowds the face; the outfit alone carries the step). */
 const PROPS = 64;
 
-/** The plush stills, one per step (idle is the bare cloud, done the happy pose), each the whole canvas square. */
+/** The plush stills, one per step (idle is the bare cloud, done the happy pose), each the bot's own square. The
+ *  holidays' stills ("-xmas": every pose but listening, in her maroon Christmas hat) are the whole canvas, half as big
+ *  again on every side, so the hat's tip has room above her (.cloud-still img.wide). */
 const STILLS = import.meta.glob<string>("./assets/odelia/*.webp", { eager: true, query: "?url", import: "default" });
-const stillOf = (name: string) => STILLS[`./assets/odelia/${name}.webp`] ?? STILLS["./assets/odelia/idle.webp"];
+const stillOf = (name: string) => STILLS[`./assets/odelia/${name}.webp`] ?? STILLS[`./assets/odelia/${name.replace(/-xmas$/, "")}.webp`] ?? STILLS["./assets/odelia/idle.webp"];
+/** The still for a pose: in the holidays, the one in her Christmas hat. */
+const stillName = (pose: string) => XMAS && STILLS[`./assets/odelia/${pose}-xmas.webp`] ? pose + "-xmas" : pose;
+/** In the holidays (season.ts) her Christmas hat is her hat whatever she is doing: it stands in for a step's own hat,
+ *  she wears it with a step's glasses or bow tie, and only listening, in headphones, goes without. */
+const STEP_HATS = new Set<Wear>(["beanie", "beret", "cap", "bow"]);
+function dressed(step: Wear | undefined): { wear?: Wear; hat?: "santa" } {
+  if (!XMAS || step === "headphones") return { wear: step };
+  return !step || STEP_HATS.has(step) ? { wear: "santa" } : { wear: step, hat: "santa" };
+}
 
 /** The animator the patched library hangs on its canvas (scripts/patch-bot-avatars.mjs: link, aim). */
 type Anim = { __pcAim?: [number, number, number]; __pcTilt?: boolean; __pcGround?: HTMLElement | null; __pcFollow?: HTMLElement | null; __pcPx?: number };
@@ -162,15 +174,17 @@ function Plush({ stand, onAnim, ...props }: BotAvatarProps & { size: number; "da
   );
 }
 
-/** The plush still for the step (the whole canvas square), floating, with the prop in use riding along; changing step,
- *  the old still fades out under the new one. */
+/** The plush still for the step (the bot's own square; in the holidays the whole canvas, so the hat fits), floating,
+ *  with the prop in use riding along; changing step, the old still fades out under the new one. */
 function Still({ size, name, prop, label }: { size: number; name: string; prop?: Prop; label?: string }) {
-  const src = useSwap(stillOf(name));
+  const nm = useSwap(name);
+  // the holidays' stills are the whole canvas (wide), the others the bot's own square
+  const img = (key: string, n: string, cls: string) => <img key={key} className={(cls + (n.endsWith("-xmas") ? " wide" : "")).trim() || undefined} src={stillOf(n)} alt="" draggable={false} />;
   return (
     <span className="cloud-still" style={{ width: size, height: size }} role="img" aria-label={label}>
       <span className="cs-floater">
-        {src.out && src.prev && <img key={"o" + src.n} className="out" src={src.prev} alt="" draggable={false} />}
-        <img key={"i" + src.n} className={src.n ? "in" : undefined} src={src.cur} alt="" draggable={false} />
+        {nm.out && nm.prev && img("o" + nm.n, nm.prev, "out")}
+        {img("i" + nm.n, nm.cur, nm.n ? "in" : "")}
         {size >= PROPS && <OdeliaProps prop={prop} />}
       </span>
     </span>
@@ -191,6 +205,7 @@ function Aura() {
  */
 export function AgentBot({ size, busy, label = "Odelia", interactive = true, task, gaze, wait }: { size: number; busy?: boolean; label?: string; interactive?: boolean; task?: OrbState; gaze?: [number, number]; wait?: "you" | "agency" }) {
   const k = busy && task ? TASKS[task] : undefined;
+  const { wear, hat } = dressed(k?.wear);
   const done = useDone(busy);
   const look = k?.look ?? (busy ? gaze : undefined);
   const calm = !!(busy && k?.still), focus = !!(busy && k?.focus);
@@ -200,12 +215,12 @@ export function AgentBot({ size, busy, label = "Odelia", interactive = true, tas
   const aim: [number, number, number] = look ? [look[0] * 0.075, -look[1] * 0.06, look[0] * 0.02] : [0, 0, 0];
   const tie = (a: Anim) => { anim.current = a; a.__pcAim = aim; a.__pcTilt = !busy; a.__pcGround = ground.current; a.__pcFollow = follow.current; a.__pcPx = size / 100; };
   useEffect(() => { if (anim.current) tie(anim.current); });   // eslint-disable-line react-hooks/exhaustive-deps
-  const pc = [k?.wear ?? "cloud", busy && k?.open && !done ? "open" : "", k?.shut ? "shut" : "", done ? "done" : ""].join(" ").replace(/ +/g, " ").trim();
+  const pc = [wear ?? "cloud", hat ?? "", busy && k?.open && !done ? "open" : "", k?.shut ? "shut" : "", done ? "done" : ""].join(" ").replace(/ +/g, " ").trim();
   const s = { "--s": `${size}px` } as CSSProperties;
   let bot: ReactNode;
-  const vector = (lbl?: string) => <CloudSvg size={size} busy={busy} wear={k?.wear} open={k?.open} still={k?.still} focus={k?.focus} shut={k?.shut} done={done} look={look} scan={task === "searching"} wait={busy ? undefined : wait} label={lbl} />;
+  const vector = (lbl?: string) => <CloudSvg size={size} busy={busy} wear={wear} hat={hat} open={k?.open} still={k?.still} focus={k?.focus} shut={k?.shut} done={done} look={look} scan={task === "searching"} wait={busy ? undefined : wait} label={lbl} />;
   if (size < SMALL) bot = vector(label);
-  else if (touch) bot = <Still size={size} name={done ? "done" : busy && task ? task : "idle"} prop={prop} label={label} />;
+  else if (touch) bot = <Still size={size} name={stillName(done ? "done" : busy && task ? task : "idle")} prop={prop} label={label} />;
   else {
     // thinking stays put and breathes slowly; a step with a prop stays put and works at it; the rest hop
     bot = <>
@@ -242,9 +257,12 @@ export function StoreBot({ id, size = 26, label, busy }: { id: string; size?: nu
   // Nov 2: a store's bot is Odelia's own cloud, not a drop, a ball or a pill: three characters in one card read as
   // three products (UI review). The store's name beside it says which store; the seed keeps each one's idle sway its own.
   let h = 0; for (const c of "store:" + id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  // in the holidays, a store's Odelia wears a green Christmas hat (Odelia's own is maroon); a dressed canvas shows its
+  // vector cloud until the pile has baked
   const bot = (
     <Plush type="cloud" face="mouth" color={CLOUD} size={size} state={busy && !touch ? "working" : "default"} seed={(h % 100) / 100}
-      interactive={false} turn={0.4} jumpEvery={0} paused={touch} aria-label={label} />
+      interactive={false} turn={0.4} jumpEvery={0} paused={touch} aria-label={label}
+      {...(XMAS ? { "data-pc": "santa-green", stand: <CloudSvg size={size} wear="santa-green" /> } : {})} />
   );
   return touch ? <span className={"taskbot" + (busy ? " hop" : "")}>{bot}</span> : bot;
 }
@@ -267,7 +285,7 @@ export function GateBot({ busy }: { busy?: boolean }) {
 /** Odelia pleased, eyes closed in a smile, as she is when a step is done: the screen right after the email link
  *  (src/cloud/Paywall.tsx Verified). The still, on every device, so the face reads the moment the screen opens. */
 export function DoneBot({ size }: { size: number }) {
-  return <Still size={size} name="done" label="Odelia" />;
+  return <Still size={size} name={stillName("done")} label="Odelia" />;
 }
 
 /**

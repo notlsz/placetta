@@ -165,6 +165,78 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-07: a fifth blind set from 15 more countries, and a box that takes only the kind of value it asks for
+
+A separate agent read 65 boxes from official forms of 15 countries and territories no earlier set used (Antigua and
+Barbuda, Algeria, Micronesia, the Faroe Islands, Montenegro, North Macedonia, Mali, Myanmar, Malawi, Nicaragua, Palau,
+the Solomon Islands, Saint Helena, São Tomé and Príncipe, the Turks and Caicos Islands), read only and blind, for a
+Japanese company and its Egyptian director living in Norway. Nothing was filed, submitted or signed; six countries were
+dropped where a site refused the reader or kept its form behind a sign-in. Scored before any change: 41 of 55 boxes, 43
+of 62 right values, no wrong value in, but 188 of the 288 values listed for another box let in. After a box takes only an
+approved value of a kind its own words ask for (in any language, with a number word read as the phone's, the count's or
+the date's beside it) and a person's name never goes in a box for a business's: 41, 43, 0 and 67. Across all 18 sets:
+596 of 701 boxes, 1,092 of 1,283 right values and 31 wrong values in, each unchanged, and the values let into a box they
+are wrong for from 550 to 402. The set is test/fixtures/heldout-world-5.json; docs/LESSONS.md has the two mistakes on
+the way. Still open: most of the 67 are a value of the right kind but someone else's (the director's phone, country or
+dates in the business's boxes), and 19 right values missed (dates in a form's own order, a whole name in one box, a size
+band).
+
+### 2026-12-07: what a citizen of a country is called, in the language the form is written in
+
+Every earlier blind set left the same thing open: a box that asks what a citizen of a country is called took only the
+country's own name, unless the box said "nationality" or "citizenship" in English, where the list the UK government
+publishes gave the English word. The words that introduce such a box are now read in more than 30 languages and in
+seven scripts besides Latin, and a value is taken as a citizen's name when it starts as the country's own name does in
+one of the page's languages and is matched further along it than along any other country's name in any of them. Across
+all 17 held-out sets: 553 of 646 boxes filled to 555, 1,042 of 1,221 right values to 1,049, wrong values let in
+unchanged at 31. The 14 further let-ins are each the right country in a spelling the collector would not vouch for (a
+gendered adjective where nothing says the person's gender, mixed case where a form asks for capitals). The gains:
+"chinesisch" in Germany's GewA 1, "brazílska" in Slovakia's "Štátna príslušnosť", "Mexicaine" in Morocco's
+"Nationalité", "IRLANDAISE" in Cameroon's and "Irlandesa" in Paraguay's "Nacionalidad" in three spellings.
+
+Two of my own mistakes on the way, both in docs/LESSONS.md: a gate on the form not being English, which `formLangs`
+makes impossible to test (it appends English to every form), and judging the word one language at a time, which let
+Spanish "estadounidense" into a box whose approved country was Estonia.
+
+Still open, each with its cause: Haiti's "Nationalité de l'entreprise" is a company's nationality, and a citizenship
+box is read as a person's, so the company's country is refused there while the director's is let in; Timor-Leste's
+"Nasionalidade:" is spelled with an s, which none of the lists that tie a box to a citizenship holds (adding it to two
+of them changed nothing, so the next run should find them all before adding the word); and the Dominican Republic's
+"Nacionalidad y/o país de incorporación" offers the country of incorporation beside the nationality, so it takes the
+country's name only, by design.
+
+### 2026-12-07: a fourth blind set from 15 more countries, planned dates, topicless yes or no, a page's date format
+
+A separate agent read 69 boxes from official forms of 15 countries and territories no earlier set used (Dominica, Saint
+Vincent, St Kitts and Nevis, Montserrat, the British Virgin Islands, Sint Maarten, Puerto Rico, Haiti, Guernsey,
+Greenland, French Polynesia, the Cook Islands, Timor-Leste, Ethiopia, Iraq), read only and blind, for a Mexican company
+and its Vietnamese director living in Germany. Nothing was filed, submitted or signed. Scored on the open stack before
+any change: 46 of 60 boxes, 60 of 91 right values, 13 wrong or unsure values in (6 wrong), 57 approved values in boxes
+they are wrong for. After general fixes (a planned date never takes a passed one; Spanish, Portuguese and Italian
+founding words; a yes or no about no topic we know answers only its own question; no email or website in a phone or name
+box; a part of a name in brackets, in any case; a page's own date format; spaced separators; dates in words in French,
+Spanish, Portuguese, Italian, German and Dutch; the offices' own languages for 22 countries; a signer's whole name;
+docs/LESSONS.md): 48, 69, 9 (1 wrong) and 49, the second world set's right values 59 to 62, every other set as before.
+The set is test/fixtures/heldout-world-4.json. Still open: demonyms in French and Portuguese ("mexicaine",
+"Vietnamita"), a name and a role in one box ("Nom – prénom et qualité"), a place and a date in one box, Tetum's name
+and address words, a two-digit year where the box prints a four-digit one, and a yes the approved facts imply
+("BUSINESS IS INCORPORATED: Y").
+
+### 2026-12-07: a third blind set from 17 more countries, whole names in any script, and whose phone
+
+A separate agent read 66 boxes from official forms of 17 countries no earlier set used (Tanzania, Zambia, Rwanda, Côte
+d'Ivoire, Pakistan, the Dominican Republic, Kazakhstan, Indonesia, Mongolia, Cameroon, Belize, Vanuatu, the Maldives,
+Saint Lucia, Republika Srpska, Paraguay, Bolivia), read only and blind, for a South African company and its Irish
+director living in Portugal. Nine assigned countries had no readable official form and were replaced. Scored on main
+before any change: 36 of 57 boxes, 45 of 76 right values, 15 wrong or unsure values in, 60 approved values in boxes they
+are wrong for. After general fixes (whole-name words in Kazakh, Mongolian and a declaration's blank; a label's part ends
+at a slash; "Official Tel:" is the business's; a phone box after the company's own boxes is the company's; a phone
+without its spaces is checked for whose it is; a business's whole name is no person's; docs/LESSONS.md): 40, 50, 11 and
+41, with the 13 earlier sets and both world sets exactly as before. The set is test/fixtures/heldout-world-3.json. Still
+open: demonyms in French and Spanish ("IRLANDAISE", "Irlandesa"), a year alone for "Year of establishment", dates where
+no order is printed (01/09/2027 reads two ways), a box per digit ("D D M M Y Y Y Y"), a first name with an initial,
+Indonesian and Bosnian words for foreign capital, and three boxes beside both a director's and a company's boxes.
+
 ### 2026-12-07: a blind set from 22 more countries, and a name approved in parts
 
 A separate agent read 65 boxes from official forms of 22 countries no earlier set used (Andorra, Albania, Armenia,
@@ -232,7 +304,13 @@ no box among a person's own, a person's in no box for the company's line, a mobi
 "Mobile", and no phone in a fax box: 29 and 15. Then which country: a country of birth (by the box's words, or a bare
 "Country" after the place of birth) takes no citizenship or residence, an address's "Country" no citizenship, a
 jurisdiction is checked like a country, and no country goes in a street, postcode or town, nor alone beside a number;
-with the mobile's own box and no email in "Fax/website", the first world set goes from 29 to 15.
+with the mobile's own box and no email in "Fax/website", the first world set goes from 29 to 15. Then a yes or no
+about one named country ("Do you reside in Fiji ?", "Are you a citizen of India?") is answered by the approved country
+for that fact alone, and a prominent public office only by an approved answer to it: Fiji's box gets the right "No",
+right values 50 to 51 and wrongly placed 15 to 13 on the first world set. Then Albanian country, tie and kind words, no
+whole count in a box for a part of it ("Local (Male):"), no country alone where an office or an address is asked, "his/
+her" and an occupation as a person's block, and a declaration's "I," as a person's whole name: 13 to 6 on the first
+world set and 15 to 11 on the second, with Malta's declaration filled (right values 58 to 59).
 
 ### 2026-12-06: a fifth blind set of choice boxes, and options that say the answer
 

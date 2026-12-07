@@ -445,6 +445,23 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   console.log(`control-char: ${files} source files read`);
 }
 
+{
+  // an element id made of a component's useId() and a suffix: with suffixes of different lengths, one copy's id and
+  // "11" is another copy's id and "1" (ids "cs1" and "cs11"), and a cloud drew another cloud's gradient as a black square
+  // (caught in a screenshot 2026-12-07 before it shipped). Every suffix is one character.
+  const L = "2026-12-07: one cloud drew another cloud's gradient, because two copies' SVG ids met";
+  const files = execFileSync("git", ["ls-files", "-z", "src"], { encoding: "utf8", maxBuffer: 64 << 20 }).split("\0").filter(f => f.endsWith(".tsx"));
+  let read = 0;
+  for (const file of files) {
+    const text = readFileSync(file, "utf8");
+    if (!text.includes("useId(")) continue;
+    read++;
+    for (const m of text.matchAll(/\bid\s*\+\s*(?:\d{2,}|"[^"]{2,}"|'[^']{2,}'|\(\s*\d+\s*[+*])|\bu\(\s*(?:\d{2,}|"[^"]{2,}")\s*\)/g))
+      add("svg-id-suffix", L, "error", `${file}:${text.slice(0, m.index).split("\n").length}`, `an id built from useId() with a suffix longer than one character: ${m[0]}`, "use one character after the id (0 to 9, then letters), so no two copies' ids can meet");
+  }
+  console.log(`svg-id-suffix: ${read} components with useId() read`);
+}
+
 /* report */
 const errors = found.filter(f => f.level === "error"), warns = found.filter(f => f.level === "warn");
 const byDet = (xs: Finding[]) => Object.entries(xs.reduce((m, f) => ((m[f.detector] = (m[f.detector] ?? 0) + 1), m), {} as Record<string, number>)).map(([k, v]) => `${k} ${v}`).join(", ");

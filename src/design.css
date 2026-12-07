@@ -1,0 +1,230 @@
+/* The design system (Dec 7). Loaded after fine.css and before severity.css (src/main.tsx).
+
+   The founder: "make ui 9.5 like anthropic and openai ours look shit right now". Three passes came before this one
+   (polish95, held to Linear and Stripe; fine.css parts one to three, Claude's paper and serif). Each changed paint and
+   kept what made the screens loud: blue on every link, icon and badge; the plush character five or six times a screen;
+   chips in the menu; eight groups stacked on Home. What Claude's and ChatGPT's own apps do, and what this file holds
+   every screen to:
+
+     1  one color, spent on the assistant. The customer's accent is Odelia's: her glow, her progress, the dot while she
+        works, the focus ring (src/hooks.ts applyAccent). Every link, icon, badge and button is ink.
+     2  her character where she speaks and works (the chat, the greeting, her Work); in the chrome, her line icon.
+     3  one filled button a screen, in ink. The composer's send is filled only when there is something to send.
+     4  a link is a word in ink: underlined inside a sentence, plain where it stands alone.
+     5  the menu is words with an icon each: no keyboard chips, no pills.
+     6  Home is a greeting, the one step and the ways to start; what merely stands (progress, news, what she is on) sits
+        low and small, in one quiet voice.
+
+   Severity (src/severity.css, the founder's rule of Dec 4) loads after this and keeps its colors: color is spent where
+   something can go wrong, and on Odelia. Nothing else. */
+
+/* ------------------------------------------------------------------ 1. one color */
+/* the old accent names now mean ink and neutral tints, in both themes; --blue stays the customer's accent (light) */
+:root, :root[data-theme="dark"] {
+  --blue-ink: var(--ink);
+  --blue-deep: var(--ink);
+  --sky: rgba(var(--e), .07);
+  --sky-wash: rgba(var(--e), .045);
+  --hover-sky: rgba(var(--e), .09);
+}
+:root { --accent: #4D73A3; --accent-soft: #E3E9F1; }
+:root[data-theme="dark"] { --accent: #A3C0E3; --accent-soft: #1C2636; }
+
+/* the focus ring is hers: the one place the accent meets every control */
+:focus-visible { outline-color: var(--accent); }
+
+/* ------------------------------------------------------------------ 4. links are words */
+.lnk, .linkbtn, .linkish, .work .lnk, .job .lnk { color: var(--ink); }
+.lnk:hover:not(:disabled), .linkbtn:hover, .linkish:hover { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(var(--e), .35); text-underline-offset: 3px; }
+.lnk.quiet { color: var(--ink2); }
+/* inside a sentence a link is underlined at rest, the way a link reads in a paragraph */
+:is(p, small, .hm-goal, .win-tx, .hm-after span) > :is(a, .lnk, .linkbtn) {
+  text-decoration: underline; text-decoration-color: rgba(var(--e), .25); text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+:is(p, small, .hm-goal, .win-tx, .hm-after span) > :is(a, .lnk, .linkbtn):hover { text-decoration-color: currentColor; }
+/* the menu's rows are places, never underlined */
+.nav :is(a, button), .nav :is(a, button):hover, .tabbar a { text-decoration: none; }
+
+/* ------------------------------------------------------------------ 5. the menu: words and icons */
+.side .nav :is(a, button) { color: var(--ink); }
+.side .nav :is(a, button) > svg, .side .nav-odelia { color: var(--ink2); }
+.side .nav :is(a, button)[aria-current="page"] > svg, .side .nav :is(a, button)[aria-current="page"] .nav-odelia { color: var(--ink); }
+.nav kbd { opacity: 0; transition: opacity .15s; }
+.nav button:hover kbd, .nav button:focus-visible kbd { opacity: 1; }
+.nav-beta { padding: 0; border-radius: 0; background: none; font-size: 12px; font-weight: 400; color: var(--ink3); }
+/* her line icon, and her dot while she works: a fixed slot like every other icon's (a row's spans otherwise grow, and
+   the collapsed menu hides every span but this one) */
+.nav-odelia { position: relative; display: inline-grid; place-items: center; flex: none; }
+.nav :is(button, a) > span.nav-odelia { flex: none; display: inline-grid; width: 16px; min-width: 16px; }
+.slim .nav :is(button, a) > span.nav-odelia { display: inline-grid; }
+.side .nav-odelia > svg { width: 16px; height: 16px; }
+.tabbar a > span.nav-odelia { flex: none; display: grid; width: 24px; height: 24px; max-width: none; overflow: visible; }
+.nav-odelia > svg { display: block; }
+.nav-live { position: absolute; top: -1px; right: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--side); animation: dsn-breathe 1.8s ease-in-out infinite; }
+.tabbar .nav-live { box-shadow: 0 0 0 2px var(--bg); }
+.bellb .mark { background: var(--accent); }
+@keyframes dsn-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .nav-live, .sr-she-dot { animation: none; } }
+/* the phone's tab bar: the place you are on is ink, the rest grey, every icon a line */
+.tabbar a { color: var(--ink3); }
+.tabbar a[aria-current="page"] { color: var(--ink); }
+.tabbar .nav-odelia > svg { width: 24px; height: 24px; }
+
+/* ------------------------------------------------------------------ 3. the composer, as Claude's and ChatGPT's */
+.composer { align-items: center; }
+.composer textarea::placeholder { color: var(--ink3); }
+/* a + for files on the left, where her face was */
+.composer .attachb { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink2); cursor: pointer; transition: background .15s, color .15s; }
+.composer .attachb:hover:not(:disabled) { background: rgba(var(--e), .06); color: var(--ink); }
+.composer .attachb:disabled { opacity: .4; cursor: default; }
+.composer .attachb svg { width: 19px; height: 19px; }
+.composer .ic.mic { color: var(--ink2); }
+.composer .ic.mic:hover:not(:disabled) { color: var(--ink); background: rgba(var(--e), .06); }
+/* send: filled in ink when there is something to send, a quiet disc when there isn't */
+.composer .sendb { width: 36px; height: 36px; margin: 0 4px 0 2px; background: var(--ink); color: var(--on-ink); transition: background .15s, opacity .15s; }
+.composer .sendb:hover:not(:disabled) { background: var(--ink-hover); }
+.composer .sendb:disabled { background: rgba(var(--e), .1); color: var(--card); opacity: 1; cursor: default; }
+:root[data-theme="dark"] .composer .sendb:disabled { color: var(--ink3); }
+.composer .sendb svg { width: 18px; height: 18px; }
+.composer .sendb.stop { background: var(--ink); color: var(--on-ink); }
+.composer .sendb.stop svg { width: 14px; height: 14px; }
+
+/* ------------------------------------------------------------------ 6. Home */
+/* her face beside the greeting, at the size of Claude's mark beside Claude's */
+.page.home.simple-home .hm-hi.part-hi { flex-direction: row; align-items: center; justify-content: center; gap: 14px; }
+.page.home.simple-home .part-hi .hm-hi-bot { width: 36px; height: 36px; }
+@media (max-width: 640px) { .page.home.simple-home .hm-hi.part-hi { gap: 10px; } }
+
+/* the one step: a white card, its title in the sans, one filled button and a word beside it */
+html:not([lang^="zh"]) .page.home.simple-home > .dtn h2 { font-family: var(--sans); font-size: 21px; line-height: 28px; font-weight: 600; letter-spacing: -.012em; font-variation-settings: normal; }
+html[lang^="zh"] .page.home.simple-home > .dtn h2 { font-size: 20px; line-height: 28px; font-weight: 600; }
+.page.home.simple-home > .dtn { padding: 26px 30px 24px; box-shadow: 0 0 0 1px rgba(var(--e), .08), 0 1px 2px rgba(var(--e), .03), 0 16px 40px -28px rgba(var(--e), .22); }
+.page.home.simple-home > .dtn .dtn-why { margin-top: 6px; font-size: 15px; line-height: 22px; }
+.page.home.simple-home > .dtn .dtn-act { margin-top: 22px; gap: 10px; }
+.page.home .dtn .dtn-act .pill.dtn-go, .pill.dtn-go { height: 40px; padding: 0 20px; font-size: 14.5px; }
+.page.home .dtn .dtn-act .lnk { height: 40px; padding: 0 14px; border-radius: 999px; color: var(--ink2); text-decoration: none; }
+.page.home .dtn .dtn-act .lnk:hover { background: rgba(var(--e), .05); color: var(--ink); text-decoration: none; }
+@media (max-width: 640px) {
+  html:not([lang^="zh"]) .page.home.simple-home > .dtn h2 { font-size: 19px; line-height: 26px; }
+  .page.home.simple-home > .dtn { padding: 22px 20px 20px; }
+}
+
+/* the standing lines: progress, the approval that landed, what she is on; small, grey, centred, one voice */
+/* the marks lead the sentence they count, on its line */
+.page.home.simple-home .hm-goal { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
+.page.home.simple-home .hm-goal .hm-segs, .page.home.simple-home .hm-goal .hm-goal-bar { order: -1; flex: none; width: 96px; max-width: none; margin: 0; }
+.page.home.simple-home .hm-segs { gap: 3px; }
+.page.home.simple-home .hm-segs i { height: 3px; background: rgba(var(--e), .1); }
+.hm-segs i.done, .page.home.simple-home .hm-segs i.done { background: var(--accent); }
+.hm-segs i.agency, .page.home.simple-home .hm-segs i.agency { background: var(--accent); opacity: .4; }
+.page.home.simple-home .hm-goal { color: var(--ink3); text-align: center; }
+.page.home.simple-home > .win { justify-content: center; text-align: center; }
+.page.home.simple-home > .win h2 { color: var(--ink3); }
+.page.home.simple-home > .win .win-see { color: var(--ink2); font-size: 13.5px; }
+/* what she is on: her dot, then the words */
+.page.home.simple-home > .hm-hi.part-now { justify-content: center; text-align: center; }
+/* the dot before the word gives its box a baseline of its own, so the row centres its parts (all one line tall) instead
+   of meeting on baselines: on baselines, "Working" sat 2px under the words beside it */
+.part-now .hm-now-b { align-items: center; }
+.part-now .hm-now-b > b { display: inline-flex; align-items: center; gap: 7px; color: var(--ink2); font-weight: 500; }
+.part-now .hm-now-b > b::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: dsn-breathe 1.8s ease-in-out infinite; }
+.part-now.s-you .hm-now-b > b::before { background: var(--sev-haz-mark, #E8741C); animation: none; }
+.part-now.s-agency .hm-now-b > b::before, .part-now.s-idle .hm-now-b > b::before { background: rgba(var(--e), .3); animation: none; }
+.part-now .hm-now-line { color: var(--ink3); }
+.part-now .hm-now-b > i { font-style: normal; color: var(--ink3); }
+
+/* ------------------------------------------------------------------ Stores */
+/* Store tools is a way in, not the page's action: the same outline as Find licenses */
+.page.stores-page > .ph .st-tools, .st-tools {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 999px;
+  background: var(--card); box-shadow: inset 0 0 0 1px rgba(var(--e), .1); color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none;
+}
+.st-tools:hover { background: var(--mist); text-decoration: none; }
+.st-tools svg { width: 16px; height: 16px; color: var(--ink2); }
+/* what she is on at a store: her dot, not her face */
+.sr-she { display: flex; align-items: flex-start; gap: 7px; color: var(--ink3); }
+/* on its first line's center when the words wrap */
+.sr-she-dot { flex: none; width: 6px; height: 6px; margin-top: calc(.5lh - 3px); border-radius: 50%; background: var(--accent); animation: dsn-breathe 1.8s ease-in-out infinite; }
+/* ------------------------------------------------------------------ Odelia's Work */
+/* what she did and what she may do: a quiet line of words, not a row of blue links with arrows, and not a second row
+   of pills over the filter's */
+.wk-trust { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.wk-trust .lnk { display: inline-flex; align-items: center; min-height: 32px; padding: 0; color: var(--ink2); font-size: 13.5px; text-decoration: none; }
+.wk-trust .lnk:hover { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(var(--e), .35); text-underline-offset: 3px; }
+.wk-trust .lnk > svg { display: none; }
+.work-now { color: var(--ink2); }
+.work-now svg { color: var(--accent); }
+
+/* "Opening another store?" is a quiet row with a plus, like New chat: a plain icon, no ring behind it (the founder) */
+.st-next { color: var(--ink2); }
+.st-next:hover:not(:disabled) { color: var(--ink); }
+.st-next .st-next-bot { display: grid; place-items: center; width: 22px; height: 22px; color: var(--ink2); }
+.st-next .st-next-bot svg { width: 17px; height: 17px; }
+
+/* ------------------------------------------------------------------ Settings */
+/* "Your own" color: a plain disc with a plus, not a rainbow (the founder: no two-color gradients) */
+.sw-own { display: grid; place-items: center; background: var(--card); box-shadow: inset 0 0 0 1px rgba(var(--e), .16); }
+.sw-own::before { content: ""; width: 12px; height: 12px; background:
+  linear-gradient(var(--ink2), var(--ink2)) center / 12px 1.5px no-repeat, linear-gradient(var(--ink2), var(--ink2)) center / 1.5px 12px no-repeat; }
+.sw-own:hover { background: var(--mist); }
+
+/* ------------------------------------------------------------------ her progress, in her color */
+/* a job's steps: thin marks in her accent, not black bars */
+.job-bar i, .job-bar.segs i.done { background: var(--accent); }
+.job-bar.segs { gap: 3px; height: 3px; }
+.panel.full .turn .job-bar.segs { height: 3px; }
+.job-bar.segs i { border-radius: 2px; background: rgba(var(--e), .1); }
+.job.done .job-bar i { background: rgba(var(--e), .3); }
+
+/* ------------------------------------------------------------------ Licenses */
+/* the status dot: green when approved, her color while it moves, orange when it needs you, grey when it waits */
+.page.permits .apps-t .tr.row .c-st :is(.st-review, .st-filing, .st-ready)::before { background: var(--accent); }
+.page.permits .apps-t .tr.row .c-st .st-draft::before { background: var(--accent); opacity: .5; }
+.page.permits .apps-t .tr.row .c-st .st::before { width: 7px; height: 7px; }
+/* "Sets opening date" is a note under the status, not a second label */
+.page.permits .c-st .c-crit-st { font-weight: 400; color: var(--ink3); }
+
+/* By store and Headquarters: a store's progress in her color, thin, with the part that needs attention in severity */
+.rv-prog { height: 4px; border-radius: 2px; }
+.rv-prog .p-done { background: var(--accent); }
+.rv-prog .p-moving { background: var(--accent); opacity: .45; }
+/* the single bar, for more licenses than marks: her color too */
+.hm-goal-bar i { background: var(--accent); }
+.hm-goal-bar i.b2 { background: var(--accent); opacity: .4; }
+
+/* A file's facts read as words, "Prepared, 41 KB, 3 days ago", with no dots or hairlines between them (the founder: no
+   separators). The comma rides at the end of each fact, so a fact that wraps to the next line starts it cleanly. */
+.fmeta .finfo em + em::before,
+.page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em + em::before { content: none; display: none; }
+.fmeta .finfo em:not(:last-child)::after,
+.page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em:not(:last-child)::after { content: ","; }
+html[lang^="zh"] .fmeta .finfo em:not(:last-child)::after,
+html[lang^="zh"] .page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em:not(:last-child)::after { content: "，"; }
+.fmeta .finfo em + em { margin-left: .32em; }
+.page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em { margin-right: 0; }
+html[lang^="zh"] .fmeta .finfo em + em { margin-left: 0; }
+
+@media (max-width: 639px) {
+  /* a tab's filters stay on one line and scroll sideways, as ChatGPT's and Claude's chips do, instead of wrapping into
+     three rows of pills (Documents: All, From you, Prepared by Placetta, From agencies) */
+  .tab-bar > .seg { flex-wrap: nowrap; max-width: calc(100% + 20px); margin: 0 -20px 0 0; padding: 1px 20px 1px 1px; overflow-x: auto; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  .tab-bar > .seg::-webkit-scrollbar { display: none; }
+  .tab-bar > .seg > * { flex: none; }
+  /* Work's views (All, In progress, Needs you, Scheduled, Completed) the same way: chips on one line, not a box of two */
+  .seg.wv-views { display: flex; flex-wrap: nowrap; gap: 6px; max-width: calc(100% + 20px); margin-right: -20px; padding: 1px 20px 1px 1px; border-radius: 0;
+    background: none; box-shadow: none; overflow-x: auto; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  .seg.wv-views::-webkit-scrollbar { display: none; }
+  .seg.wv-views > button { flex: none; box-shadow: var(--hair); background: var(--card); }
+  .seg.wv-views > button[aria-pressed="true"] { background: rgba(var(--e), .07); box-shadow: none; }
+  /* Work's four links ("Everything she's done", "What she may do without asking", ...) on one line that scrolls, not
+     three uneven lines */
+  .wk-trust { flex-wrap: nowrap; margin-right: -20px; padding-right: 20px; overflow-x: auto; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  .wk-trust::-webkit-scrollbar { display: none; }
+  /* a row that scrolls clips the 44px tap layer drawn round each link (fine.css), so each link is 44px tall itself */
+  .wk-trust .lnk { flex: none; min-height: 44px; white-space: nowrap; }
+  /* a file's name is what it is: on a phone it takes two lines before it gives way to an ellipsis */
+  .file .fmeta > b { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}

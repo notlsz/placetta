@@ -720,12 +720,12 @@ function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need
       {/* her greeting, and beside it what she is doing right now (src/HomeNow.tsx) */}
       <HomeNow hi={hi} now={now} part="hi" />
       <h1>{head}{split && <em>{b(split)}</em>}</h1>
-      <p className="hm-goal">{sub}</p>
-      {/* one mark per license (Paul Smith): approved ones in seal blue, the ones with the agency breathing, the rest
-          waiting; "2 of 11" becomes something you can see. Many licenses fall back to the single bar */}
-      {n > 0 && n <= 24 ? (
+      {/* one mark per license (Paul Smith): approved ones in her color, the ones with the agency breathing, the rest
+          waiting; "2 of 11" becomes something you can see. Many licenses fall back to the single bar. The marks lead
+          the sentence they count (Dec 7), one line where there were two */}
+      <p className="hm-goal">{n > 0 && n <= 24 ? (
         <span className="hm-segs" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < approved ? "done" : i < approved + agency ? "agency" : ""} />)}</span>
-      ) : <span className="hm-goal-bar" aria-hidden="true"><i style={{ width: `${n ? (approved / n) * 100 : 0}%` }} /><i className="b2" style={{ width: `${n ? (agency / n) * 100 : 0}%` }} /></span>}
+      ) : <span className="hm-goal-bar" aria-hidden="true"><i style={{ width: `${n ? (approved / n) * 100 : 0}%` }} /><i className="b2" style={{ width: `${n ? (agency / n) * 100 : 0}%` }} /></span>}<span className="hm-goal-t">{sub}</span></p>
     </header>
   );
 }

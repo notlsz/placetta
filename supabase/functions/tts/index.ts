@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { accessRpc, WORKS } from "../_shared/access.ts";
 import { zdrAllows } from "../_shared/zdr.ts";
 import { callModel } from "../_shared/llm.ts";
-import { writeWu } from "../_shared/dialect.ts";
+import { outsideWords, writeWu } from "../_shared/dialect.ts";
 // types only: nothing loads at boot, but the deploy uploads the file the sound-alike import below loads when needed
 import type { Heard as AlikeLang } from "../_shared/soundalike.ts";
 import { alibabaBody, alibabaSttUrl, alibabaText, ALIBABA_STT_MODEL, altsOf, fixesOf, anyEars, AZURE_SHORT_TYPE, azureDefinition, azurePlainDefinition, azureShortText, azureShortUrl, azureSttUrl, azureText, clipSeconds, dictLang, EARS, earConfig, earsFor, isWav16k, joinPieces, OPENAI_STT_URL, openaiFields, openaiPlainFields, openaiText, polishDictation, snapWords, STT_CHARS_PER_SECOND, usableEar, voicePaid, wavPieces, whisperLanguage, whisperPrompt, WISPR_URL, wisprBody, wordsOf, type DictLang, type EarName } from "../_shared/dictation.ts";
@@ -121,11 +121,11 @@ const HAN = /\p{Script=Han}/u;
  *  edit when the model gives one, else the words with the business's put back. */
 async function edit(ws: string, heard: string, lang: DictLang, words: string[], before: string, alts: string[] = [], asked = "", fixes: { from: string; to: string }[] = []): Promise<{ text: string; edited: boolean }> {
   // each language as its people write it (_shared/dialect.ts): Shanghainese's own words in standard Chinese
-  const spelled = lang === "wuu" ? writeWu(snapWords(heard, words).text) : snapWords(heard, words).text;
+  const spelled = lang === "wuu" ? writeWu(snapWords(heard, words).text, words) : snapWords(heard, words).text;
   const tables = HAN.test(spelled) && (lang === "yue" || words.some((w) => HAN.test(w))) ? await soundAlikes() : null;
   const alike = tables ? tables.snapSoundAlikes(spelled, words, lang satisfies AlikeLang) : { text: spelled, fixed: [], hints: [] };
   // Cantonese in traditional characters, as Hong Kong writes it, where an ear wrote simplified
-  if (tables && lang === "yue") alike.text = tables.traditional(alike.text);
+  if (tables && lang === "yue") alike.text = outsideWords(alike.text, words, tables.traditional);
   const model = env("AGENT_MODEL_FAST") ?? "claude-haiku-5-5";
   const out = await polishDictation(async (payload) => {
     const r = await callModel(env, { payload: { model, ...payload }, role: "extract", research: false, beta: null }, model, null, fetch);

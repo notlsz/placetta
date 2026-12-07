@@ -89,7 +89,8 @@ export function isAuthMail(subject: string, text: string): boolean {
   // the body's opening, past a greeting: a lease forwarded with a code in its postscript is the lease (it loses the
   // code inline), "Your verification code is 482913" is a sign-in email
   const opening = String(text ?? "").slice(0, 2000).split(/(?<=[.!?。！？])\s+|\n+/).map((x) => x.trim())
-    .filter((x) => x.length >= 4 && !GREETING.test(x)).slice(0, 1).join(" ");
+    // a greeting that already says what the mail is for ("亲爱的用户，您的验证码为 482913") is its opening, not a greeting
+    .filter((x) => x.length >= 4 && (!GREETING.test(x) || AUTH_WORDS.some((re) => re.test(x)))).slice(0, 1).join(" ");
   if (!AUTH_WORDS.some((re) => re.test(opening))) return false;
   const probe: MailSecretKind[] = [];
   maskMailSecrets(opening, probe);
@@ -97,13 +98,16 @@ export function isAuthMail(subject: string, text: string): boolean {
 }
 // a word in a spaced script ends where no letter follows ((?![\p{L}\p{N}]) under u: \b never holds beside é or á);
 // Chinese, Japanese and Korean greetings need no end, as nothing spaces them from the name
-const GREETING = /^(?:(?:hi|hello|hey|dear|greetings|good (?:morning|afternoon|evening)|hola|estimad[oa]|bonjour|cher|ch[èe]re|hallo|sehr geehrte|guten tag|ol[áa]|prezado|ciao|gentile)(?![\p{L}\p{N}])|您好|你好|尊敬的|亲爱的|親愛的|こんにちは|안녕하세요)[^.!?。！？]{0,40}[,，:：!！]?$/iu;
+const GREETING = /^(?:(?:hi|hello|hey|dear|greetings|good (?:morning|afternoon|evening)|hola|estimad[oa]|bonjour|cher|ch[èe]re|hallo|sehr geehrte|guten tag|ol[áa]|prezado|ciao|gentile)(?![\p{L}\p{N}])|您好|你好|尊敬的|亲爱的|親愛的|こんにちは|안녕하세요)[^.!?。！？]{0,40}[,，:：!！、]?$/iu;
 
 /* ---------------------------------------------------------------- codes */
 
 // a code word, in each language, then what sits between it and the code: "is", a colon, "为", "は" and the like
-const CODE_WORD = String.raw`(?:verification|security|authentication|access|log[- ]?in|sign[- ]?in|one[- ]time|2fa|two[- ]factor|otp|backup|recovery)\s+(?:code|passcode|pin)|passcode|\botp\b|one[- ]time\s+(?:password|passcode|code|pin)|c[oó]digo\s+de\s+(?:verificaci[oó]n|seguridad|acceso|verifica[cç][aã]o|seguran[cç]a)|code\s+de\s+(?:v[ée]rification|s[ée]curit[ée]|connexion)|best[äa]tigungscode|sicherheitscode|verifizierungscode|einmalcode|验证码|驗證碼|校验码|校驗碼|动态码|動態碼|动态密码|動態密碼|安全码|安全碼|登录码|登入碼|認証コード|確認コード|ワンタイムパスワード|セキュリティコード|인증\s?(?:코드|번호)|확인\s?코드|보안\s?코드|codice\s+di\s+(?:verifica|sicurezza|accesso)`;
-const BETWEEN = String.raw`[^\S\n]*(?:(?:is|was|:|：|=|-|为|為|是|は|이)[^\S\n]*){0,2}(?:["'“「]?)`;
+const CODE_WORD = String.raw`(?:verification|security|authentication|access|log[- ]?in|sign[- ]?in|one[- ]time|2fa|two[- ]factor|otp|backup|recovery)\s+(?:code|passcode|pin)|passcode|\botp\b|one[- ]time\s+(?:password|passcode|code|pin)|c[oó]digo\s+de\s+(?:verificaci[oó]n|seguridad|acceso|verifica[cç][aã]o|seguran[cç]a)|code\s+de\s+(?:v[ée]rification|s[ée]curit[ée]|connexion)|best[äa]tigungscode|sicherheitscode|verifizierungscode|einmalcode|验证码|驗證碼|校验码|校驗碼|动态码|動態碼|动态密码|動態密碼|安全码|安全碼|登录码|登入碼|認証コード|確認コード|ワンタイムパスワード|セキュリティコード|인증\s?(?:코드|번호)|확인\s?코드|보안\s?코드|codice\s+di\s+(?:verifica|sicurezza|accesso)|kod\s+(?:weryfikacyjny|bezpiecze[nń]stwa|dost[eę]pu|jednorazowy)|код\s+(?:подтверждения|проверки|безопасности|доступа)`;
+// "is" in each language the code words are in: "est" (French), "es" (Spanish), "ist" or "lautet" (German), "è"
+// (Italian), "é" (Portuguese), "to" (Polish), "son" (Spanish plural), "sind" (German plural), "sont" (French plural),
+// "는", "은" or "가" (Korean); the longer word first, so "ist" isn't read as "is" and a stray "t"
+const BETWEEN = String.raw`[^\S\n]*(?:(?:ist|is|was|est|es|lautet|lauten|sind|sont|son|to|è|é|:|：|=|-|为|為|是|は|이|는|은|가)[^\S\n]*){0,2}(?:["'“「]?)`;
 // the code itself: 4 to 10 digits (maybe split by one space or hyphen, "482 913", "4829-13"), or 5 to 10 letters and
 // digits with at least one digit, or Google's "G-482913"
 const CODE = String.raw`(?:[A-Z]-)?(?:\d{3,5}[ -]\d{3,5}|\d{4,10}|(?=[A-Z0-9]*\d)[A-Z0-9]{5,10})`;

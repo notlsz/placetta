@@ -5,8 +5,9 @@ import { B, type Bi } from "./bi";
 /* What Odelia's cloud puts on for each kind of step, and the word for it. The step's own orb is the tool it works with.
    Kept apart from Bot.tsx so that file only exports components (fast refresh). */
 /** What the cloud can wear. The canvas cloud draws these in its face (scripts/patch-bot-avatars.mjs), the small
- *  vector cloud in CloudSvg.tsx, both in the landing page navy. */
-export type Wear = "glasses-round" | "glasses-square" | "beanie" | "beret" | "headphones" | "bowtie" | "cap" | "bow";
+ *  vector cloud in CloudSvg.tsx, both in the landing page navy. The Christmas hats are the holidays' (season.ts), not a
+ *  step's: maroon for Odelia, green for a store's Odelia. */
+export type Wear = "glasses-round" | "glasses-square" | "beanie" | "beret" | "headphones" | "bowtie" | "cap" | "bow" | "santa" | "santa-green";
 /** Every step reads on the cloud itself, with no badge beside it: each working step has its own outfit, and thinking
  *  (the one bare step) closes its eyes, so idle (bare, eyes open) is never mistaken for work.
  *  `open`: listens with its mouth a little open; every other step smiles with it closed. `still`: no hopping.

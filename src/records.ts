@@ -163,7 +163,7 @@ function unroll(e: CalEvent, rule: string | undefined, except: string[], from: s
 const DATE_HEAD = /date|paid|due|period|day\b|when|posted|issued|start|end|time|日期|时间|付款日/i;
 const MONEY_HEAD = /amount|total|paid|payment|gross|net\b|pay\b|wage|salary|cost|fee|debit|credit|balance|tax|tip|price|subtotal|betrag|montant|importe|importo|valor|金额|工资|费用|合计|实发|应发|金額|금액/i;
 const NOT_MONEY = /\bno\.?$|#|number|\bid\b|phone|zip|postal|code|account|routing|ssn|qty|quantity|hours|rate\b|count|单号|编号|电话/i;
-const SECRET_HEAD = /account|acct|routing|iban|swift|card|ssn|social|tax ?id|\btin\b|itin|账号|卡号|身份证/i;
+const SECRET_HEAD = /account|acct|routing|iban|swift|card|ssn|social|tax ?id|\btin\b|itin|[账賬帳][号號]|卡[号號]|身份[证證]/i;
 const PHONE_HEAD = /phone|\btel\b|mobile|cell|fax|电话|手机/i;
 
 /** A day a person or an app writes: 2026-03-05, 3/5/2026, 03/05/26, Mar 5, 2026, 5 March 2026, 2026/03/05. */

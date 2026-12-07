@@ -52,6 +52,8 @@ jobs:
       - run: npm run test:extreme
       # the plush bot's animation math through its extremes: no negative scale or radius ever reaches the canvas
       - run: npm run test:bot
+      # Odelia's cursor and frames (src/presence.ts): every number that becomes a position, a size or a time, at its edges
+      - run: npm run test:presence
       # Home as people see it: one next step, the first run, and the live first line (src/now.ts)
       - run: npm run test:home
       - run: npm run test:map

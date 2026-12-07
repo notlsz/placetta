@@ -9,8 +9,11 @@
 //      idle, with hops, flips, pokes, hard turns and uneven frame times, and its scales stay positive every frame
 //   3. every outfit is drawn through a full turn of the head, and through every pose from (2), with nothing thrown
 //   4. the last guard (src/canvasSafe.ts) turns a negative or NaN radius into 0
+//   5. the holidays (src/season.ts), when Odelia wears her Christmas hat, are the same days the landing page uses
+import { readFileSync } from "node:fs";
 import { __pcScale, __pcFore, __pcRadius, __pcHopSquash } from "./bot-avatars-math.mjs";
 import { clampEllipse, safeRadius } from "../src/canvasSafe";
+import { festive } from "../src/season";
 
 let failed = 0, passed = 0;
 const ok = (cond: unknown, what: string) => { if (cond) passed++; else { failed++; console.error("  FAIL " + what); } };
@@ -67,7 +70,12 @@ console.log(`   hop squash ranged ${lo.toFixed(3)} … ${hi.toFixed(3)}`);
 
 console.log("2. the patched animator through working, done and idle");
 const lib = await import("bot-avatars");
-const OUTFITS = ["glasses-round", "glasses-square", "beret", "beanie", "cap", "bow", "headphones", "bowtie", "glasses-round shut", "glasses-square done", "beret done", "headphones shut"];
+const OUTFITS = ["glasses-round", "glasses-square", "beret", "beanie", "cap", "bow", "headphones", "bowtie", "santa", "santa-green", "glasses-round shut", "glasses-square done", "beret done", "headphones shut", "santa shut", "santa done", "santa-green done"];
+// every outfit the patched canvas can draw (each has("…") in scripts/patch-bot-avatars.mjs) is drawn here too, so a
+// new one can't ship untested
+const DRAWN = new Set([...readFileSync("scripts/patch-bot-avatars.mjs", "utf8").matchAll(/\bhas\("([a-z-]+)"\)/g)].map(m => m[1]));
+ok(DRAWN.size >= 10, `found the outfits the canvas draws (${[...DRAWN].join(", ")})`);
+for (const w of DRAWN) ok(OUTFITS.some(o => o.split(" ").includes(w)), `the canvas outfit "${w}" is in this test's list`);
 const draw = (pose: unknown, pc: string) => lib.drawBotAvatarFrame(ctx as unknown as CanvasRenderingContext2D, 64, pose as never,
   { path: new StrictPath2D() as unknown as Path2D, face: "mouth", faceX: 50, faceY: 52, faceScale: 1, color: "#A4C8E1", ink: "#132A55", shading: "crisp", pc, dpr: 1 } as never);
 let minSx = Infinity, minSy = Infinity, frames = 0, drawErrors = 0, firstError = "";
@@ -114,6 +122,13 @@ new Fake().ellipse(0, 0, 4, 5, 0, 0, 1);
 ok(seen[1][2] === 4 && seen[1][3] === 5, "a positive radius passes through");
 clampEllipse(undefined); clampEllipse({} as never);
 ok(true, "a missing prototype or one without ellipse is left alone");
+
+console.log("5. the holidays: December 1 to January 6, the same days in the app and on the landing page");
+for (const [d, want] of [[new Date(2026, 10, 30, 23, 59), false], [new Date(2026, 11, 1, 0, 0), true], [new Date(2026, 11, 25), true], [new Date(2026, 11, 31, 23, 59), true],
+  [new Date(2027, 0, 1), true], [new Date(2027, 0, 6, 23, 59), true], [new Date(2027, 0, 7, 0, 0), false], [new Date(2027, 6, 4), false]] as [Date, boolean][])
+  ok(festive(d) === want, `${d.toDateString()} is ${want ? "" : "not "}the holidays`);
+const crew = readFileSync("site/crew.js", "utf8");
+ok(/getMonth\(\) === 11/.test(crew) && /getMonth\(\) === 0 && now\.getDate\(\) <= 6/.test(crew), "the landing page's crew row keeps the same days (site/crew.js)");
 
 console.log(failed ? `\ntest:bot FAILED: ${failed} of ${passed + failed}` : `\ntest:bot: all ${passed} checks passed`);
 process.exit(failed ? 1 : 0);

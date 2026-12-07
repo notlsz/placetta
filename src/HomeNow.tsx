@@ -56,7 +56,7 @@ export function HomeNow({ hi, now, part }: { hi: string; now: Now; part?: "hi" |
   return (
     <div className={"hm-hi hm-now s-" + (cur?.state ?? "idle") + (part ? " part-" + part : "")} ref={box} onMouseEnter={part === "hi" ? undefined : enter} onMouseLeave={part === "hi" ? undefined : leave}>
       {part !== "now" && <span className="hm-hi-bot" aria-hidden="true">
-        <AgentBot size={part === "hi" ? 48 : 32} busy={cur?.state === "working"} task={cur?.state === "working" ? cur.task : undefined}
+        <AgentBot size={part === "hi" ? 36 : 32} busy={cur?.state === "working"} task={cur?.state === "working" ? cur.task : undefined}
           wait={cur?.state === "you" ? "you" : cur?.state === "agency" ? "agency" : undefined} gaze={[0, 2.4]} interactive={false} />
       </span>}
       <span className="hm-hi-tx">

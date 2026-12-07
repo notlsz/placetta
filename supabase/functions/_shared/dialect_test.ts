@@ -17,3 +17,13 @@ Deno.test("nothing else: names, and words Mandarin has in another sense, stay", 
   assertEquals(writeWu("帮我申请营业执照"), "帮我申请营业执照", "standard Chinese is left as it is");
   assertEquals(writeWu(""), "");
 });
+
+Deno.test("the business's own words stay verbatim (bug hunt, Dec 7)", () => {
+  assertEquals(writeWu("阿拉上海小吃明朝开门", ["阿拉上海小吃"]), "阿拉上海小吃明天开门", "a shop called 阿拉上海小吃");
+  assertEquals(writeWu("侬好咖啡要续卫生许可证", ["侬好咖啡"]), "侬好咖啡要续卫生许可证", "a shop called 侬好咖啡");
+  assertEquals(writeWu("侬好咖啡啥辰光开", ["侬好咖啡"]), "侬好咖啡什么时候开", "the rest is still written as Shanghai writes it");
+  assertEquals(writeWu("阿拉卖阿拉比卡咖啡豆"), "我们卖阿拉比卡咖啡豆", "Arabica is a name");
+  assertEquals(writeWu("山上有人盗伐"), "山上有人盗伐", "the 伐 of 盗伐");
+  assertEquals(writeWu("禁止滥伐"), "禁止滥伐");
+  assertEquals(writeWu("阿拉明朝来", ["", "阿"]), "我们明天来", "an empty or one-character word protects nothing");
+});

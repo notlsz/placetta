@@ -7,7 +7,7 @@
 
    What it does: builds the app in sample mode (the demo workspace at /app, no backend) into a temporary folder, serves
    it with python3 -m http.server, and for each screen (1440 wide, 390 wide with a mouse so the live canvas draws, and
-   390 on a touch phone) it opens /app, sends Odelia several messages, and watches for about 20 seconds while she works,
+   390 on a touch phone, and 1440 and the touch phone again with the bots in their Christmas hats) it opens /app, sends Odelia several messages, and watches for about 20 seconds while she works,
    finishes and goes idle. Every 1.5 seconds it also pokes each bot (a hop with a full turn of the head), which drives
    the animation through its extremes. It fails on any uncaught error in the page, on a console error from a canvas
    (IndexSizeError and the like), on the app's own "Something on this page broke" message, or on a blank #root.
@@ -59,10 +59,13 @@ const MESSAGES = [
   "File the sign permit",
   "What is due this month?",
 ];
+// Each screen out of season and, the bots dressed for the holidays (src/season.ts), in it, whatever today's date is
 const SCREENS = [
   { name: "desktop 1440", viewport: { width: 1440, height: 900 } },
   { name: "mobile 390 (mouse, live canvas)", viewport: { width: 390, height: 844 } },
   { name: "mobile 390 (touch)", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  { name: "desktop 1440, the holidays", viewport: { width: 1440, height: 900 }, xmas: true },
+  { name: "mobile 390 (touch), the holidays", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, xmas: true },
 ];
 
 async function check(browser, screen) {
@@ -82,7 +85,7 @@ async function check(browser, screen) {
   // poke every bot on the page: a hop with a full turn of the head, the motion that once made a negative radius
   const poke = () => page.evaluate(() => { let n = 0; for (const c of document.querySelectorAll("canvas")) { const a = c.__pcAnim; if (a && a.poke) { a.poke(); n++; } } return n; }).catch(() => 0);
 
-  await page.goto(BASE);
+  await page.goto(BASE + (screen.xmas ? "?xmas=1" : "?xmas=0"));
   await page.waitForSelector("#root > *", { timeout: 15000 });
   await page.waitForTimeout(1500);
   await blank("on load");
@@ -355,6 +358,87 @@ async function shanghainese(viewport) {
   return problems;
 }
 
+/** Odelia's presence (src/presence.ts, the founder Dec 7: "make sure it also has a nametag next to the border ... you
+ *  can see the different buttons it pressed to get there"). Asked where dark mode is, her cursor presses the menu's
+ *  Settings (a phone's menu first), and Appearance ends up ringed with her name on the ring's corner; every press leaves
+ *  a footprint; nothing of hers takes a click; it all fades. In her browser the window is ringed with her name while
+ *  she fills the agency's form, and with "You" once the person takes control. */
+async function presence(browser, viewport) {
+  const problems = [];
+  const ctx = await browser.newContext({ viewport, locale: "en-US", ...(viewport.width < 500 ? { isMobile: true, hasTouch: true } : {}) });
+  // what happened during her walk, seen as it happens (the cursor and footprints come and go)
+  await ctx.addInitScript(() => {
+    window.__od = { cursor: false, prints: 0, tags: [] };
+    new MutationObserver(() => {
+      if (document.querySelector(".od-cur.od-on")) window.__od.cursor = true;
+      window.__od.prints = Math.max(window.__od.prints, document.querySelectorAll(".od-print").length);
+      for (const t of document.querySelectorAll(".od-tag")) if (!window.__od.tags.includes(t.textContent)) window.__od.tags.push(t.textContent);
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+  });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  await page.goto(BASE);
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.waitForTimeout(1000);
+  const box = page.locator(".composer textarea").first();
+  await box.click(); await box.fill("how do I turn on dark mode"); await page.keyboard.press("Enter");
+  const framed = await page.waitForFunction(() => {
+    const tag = [...document.querySelectorAll(".od-frame:not(.od-out) .od-tag")].find(t => t.textContent === "Odelia");
+    const sec = document.querySelector("#set-appearance");
+    if (!tag || !sec) return false;
+    const f = tag.parentElement.getBoundingClientRect(), s = sec.getBoundingClientRect();
+    return f.left <= s.left && f.top <= s.top && f.right >= s.right && f.bottom >= s.bottom;
+  }, null, { timeout: 9000 }).then(() => true, () => false);
+  if (!framed) problems.push("Appearance wasn't ringed with her name after she was asked where dark mode is");
+  if (!/\/settings/.test(new URL(page.url()).pathname)) problems.push(`she didn't press her way to Settings (at ${new URL(page.url()).pathname})`);
+  const seen = await page.evaluate(() => window.__od);
+  if (!seen.cursor) problems.push("her cursor never showed");
+  if (seen.prints < 1) problems.push("no button she pressed kept a footprint");
+  // nothing of hers takes a click: what's under the middle of her frame is the page's own
+  const through = await page.evaluate(() => {
+    const layer = document.querySelector(".od-layer"), sec = document.querySelector("#set-appearance");
+    if (!layer || !sec) return "no layer";
+    const r = sec.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(20, r.height / 2));
+    return getComputedStyle(layer).pointerEvents === "none" && !!hit && !layer.contains(hit) ? "" : "her layer is in the way of a click";
+  });
+  if (through) problems.push(through);
+  // and it all fades: frame and cursor gone a few seconds on
+  await page.waitForTimeout(7000);
+  const left = await page.evaluate(() => ({ frames: document.querySelectorAll(".od-frame:not(.od-out)").length, cursor: !!document.querySelector(".od-cur.od-on") }));
+  if (left.frames || left.cursor) problems.push(`still on the screen after she's done: ${left.frames} frame(s)${left.cursor ? " and her cursor" : ""}`);
+  // her browser: filed from the sample, opened while she fills; ringed with her name, then the person's
+  await page.goto(BASE);
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.waitForTimeout(1000);
+  await box.click(); await box.fill("File the employer registration with the EDD"); await page.keyboard.press("Enter");
+  const approve = page.locator(".here button", { hasText: /^Approve/ }).first();
+  if (await approve.waitFor({ timeout: 8000 }).then(() => true, () => false)) {
+    await approve.click();
+    await page.locator("button", { hasText: /^Approve & file$/ }).first().click({ timeout: 8000 }).catch(() => problems.push("no Approve & file"));
+    await page.locator("button", { hasText: /^Send now$/ }).first().click({ timeout: 8000 }).catch(() => problems.push("no Send now"));
+    const live = page.locator("button.fl-live").first();
+    if (await live.waitFor({ timeout: 12000 }).then(() => true, () => false)) {
+      await live.click();
+      const hers = await page.waitForFunction(() => {
+        const win = document.querySelector(".obr-win");
+        const tag = [...document.querySelectorAll(".od-frame:not(.od-out) .od-tag")].find(t => t.textContent === "Odelia");
+        if (!win || !tag) return false;
+        const f = tag.parentElement.getBoundingClientRect(), w = win.getBoundingClientRect();
+        return f.left <= w.left && f.right >= w.right && !!document.querySelector(".od-cur.od-on");
+      }, null, { timeout: 8000 }).then(() => true, () => false);
+      if (!hers) problems.push("her browser wasn't ringed with her name, with her cursor on the page, while she filled");
+      const take = page.locator(".obr button", { hasText: /^Take control$/ }).first();
+      if (await take.count()) {
+        await take.click();
+        const yours = await page.waitForFunction(() => [...document.querySelectorAll(".od-frame.od-you:not(.od-out) .od-tag")].some(t => t.textContent === "You") && !document.querySelector(".od-cur.od-on"), null, { timeout: 6000 }).then(() => true, () => false);
+        if (!yours) problems.push("taking control didn't ring the window with \"You\" and send her cursor away");
+      }
+    } else problems.push("the live filing never offered her browser");
+  } else problems.push("couldn't reach her browser in the sample (no filing to approve)");
+  await ctx.close();
+  return problems;
+}
+
 /** The license report (src/LicenseReport.tsx): nothing on it is ruled or boxed, nothing runs off the screen, its one
  *  bar adds up, and on every license the badge and the line with it sit where the design puts them, in English,
  *  Chinese and both (docs/LESSONS.md, 2026-12-03: "no horizontal line", "only bare minimum"). */
@@ -519,6 +603,11 @@ for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], 
   const problems = await shanghainese(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Shanghainese is heard where a browser can, and said plainly where it can't, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 860 }], ["mobile 390", { width: 390, height: 844 }]]) {
+  const problems = await presence(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Odelia's cursor presses her way there, her name on what she works on, and lets go, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 await browser.close();
 console.log(failed ? `\ntest:crash FAILED (${failed})` : "\ntest:crash: no error and no blank page");

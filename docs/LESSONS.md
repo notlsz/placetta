@@ -4347,3 +4347,358 @@ brand's own site. "Not found" was reported after a search that left out the firs
   and pages like catering or feedback; then its app-store listing. Only after that, news and partner sites.
 - Say where each address was read, and how it was checked, so "not found" names the places searched.
 
+## 2026-12-07: the device ear wrote Cantonese in Simplified characters
+
+**What happened.** Measuring the device ear on accented speech, its Cantonese came back as 伤员送往医院后: SenseVoice
+writes Cantonese in Simplified characters, and the app put that in the box as it was. Chrome's live ear for Cantonese
+(yue-Hant-HK) writes 傷員送往醫院後, and the Cantonese speakers Placetta serves, in Hong Kong, Flushing or San Francisco,
+read Traditional. Downloading the better ear made their words look foreign. Someone reading the app in 繁 got Mandarin in
+Simplified on every route too.
+
+**Why.** The scorer folds Traditional and Simplified into one character (scripts/eval/dictation-score.ts, rightly, for
+accuracy), so a script error is invisible in every accuracy number, and the browser check only took Mandarin.
+
+**Rules.**
+- Dictated Chinese lands in the script its speaker reads (`hantFor` in `src/speech.ts`): Cantonese in Hong Kong's
+  Traditional, any Chinese in Traditional for someone reading in 繁, through the same dictionary as the 繁 button
+  (`src/hantText.ts`), on every route (the device, the browser, the server and the editor). The business's own names
+  and the person's corrections keep the form they typed (`inScript`: 麵, not the dictionary's 麪 or 面).
+- A number that folds a difference away can't be the only check of it: `npm run test:ear` takes Cantonese too and fails
+  on any Simplified character in the box.
+## 2026-12-07: a French or German code reached Odelia, because the mask knew "is" only in English and Chinese
+
+**What happened.** The mail filter that keeps one-time codes from Odelia (`supabase/functions/_shared/mail_secrets.ts`)
+says it reads nine languages. Its inline mask found a code only after "is", ":", 为, は or 이, so "Votre code de
+vérification est 482913", "Ihr Bestätigungscode lautet 482913", "Il tuo codice di verifica è 482913", "Seu código de
+verificação é 482913", "Tu código de verificación es 4829" and "인증번호는 482913" kept their codes: a French letter
+forwarded with the portal's code in its postscript would have handed the code to the model, and a sign-in mail in
+those languages was withheld only when its subject said so. A greeting line that carried the code itself ("Hi Sam,
+your verification code is 482913", "亲爱的用户，您的验证码为 482913") was skipped as a greeting. Found while main was red on
+the same file's `\b` beside "sécurité" and 你好 (fixed on main in a1ad09f).
+
+**Why.** The tests had one sentence per language and it was always the subject's, which a pattern of its own already
+caught; the body's inline path, where the language's own "is" sits between the code word and the code, was tested in
+English and Chinese alone.
+
+**Rules.**
+- A module that says it reads a list of languages has a test per language on each path it reads them by (here the
+  subject, the body's opening and a code inside another letter), not one sentence per language on the easiest path.
+- Words between a code word and its code include each language's own "is": est, es, ist, lautet, è, é, 는, 은, and
+  the plurals and other forms (sind, sont, son, Polish "to", Korean 가); Polish and Russian code words are read too
+  (the hourly bug hunt found these, Dec 7).
+- A line that names what the mail is for is never skipped as a greeting.
+
+## 2026-12-07: "Do you reside in Fiji ?" took "Yes" from an approved answer about selling alcohol
+
+**What happened.** With which country a box asks for read, Fiji's "Do you reside in Fiji ?" (Yes / No) still took
+"Yes", and not the right "No": the director lives in Singapore. Barbados's "Holder of a prominent public office:" took
+an approved "Yes" too, though no approved detail says whether the director holds one, and India's "Are you a citizen of
+India?" let in "No" beside the right "Yes".
+
+**Why.** A yes or no went in a box by its topic, and where the box names no topic we know, any approved yes or no fit
+it. Nothing read a question about one named country (are you a citizen of it, do you live in it, were you born in it,
+was the company formed in it) as a fact the approved countries decide, and the "?" stuck to "India?" hid the country.
+Holding a public office was no topic at all.
+
+**Rules.**
+- A yes-or-no box that asks about one named country is answered by the approved country for that same fact alone: yes
+  where it is that country, no where it is another, and no approved yes or no about something else goes there.
+- A person may hold two citizenships, so another approved citizenship answers no citizenship question; and a bare
+  "resident" may be a company's, so a question that doesn't say whose residence it asks is left to the owner.
+- Whether someone is politically exposed or holds a prominent public office is answered only by an approved answer to
+  that question.
+- A country is read from a question's words with its "?" taken off.
+
+## 2026-12-07: Albania's parent company took the director's countries, and Malta's "I," the company's name
+
+**What happened.** With yes-or-no questions read, the first world set still let seven approved values into boxes they
+don't belong in, and the second four. Albania's "Shteti i vendodhjes" (the country where the parent company is) took
+the director's nationality and the country they live in; Bangladesh's "Local (Male):" under "Employees (Male/Female)"
+took the whole headcount and the seats; Jordan's "whose registered office is at" and Botswana's "Foreign Address:" took
+a country alone; Egypt's "Applicant's Address Abroad:", beside "ended his/her residence", took the company's office.
+Malta's declaration "I, ____ I.D. Card No ____" took the company's name and each part of the director's name, and
+Brunei's director's "Nationality of Origin" (beside "Business Occupation") took the company's country, then "Chilean"
+though its example is a country's name.
+
+**Why.** Albanian had no country, tie or kind words, so "Shteti" was no country box and the parent block nothing's. A
+count was checked against the box's kind (staff, seats) only where the box names one, never against a part of it. A
+country alone was refused only in a box for one part of an address, and "registered office is at" names no part. "his/
+her" and an occupation were no sign of a person's block, and a declaration's blank was no name box at all.
+
+**Rules.**
+- A language's words for a country, a citizenship, a residence, a seat, a registration and a birth come together: a
+  form in it is read like one in English.
+- A count of the whole goes in no box for a part of it (by sex, or by where people are from) unless it was approved as
+  that part.
+- A box that asks where an office or an address is takes the address, never a country alone, unless it names a country.
+- "his/her" and an occupation are a person's: a box beside them is in a person's block.
+- A box's own words outrank its neighbours': "Nacionalidad y/o país de incorporación" beside "Ocupación" is the
+  company's, so each language's word for incorporating (incorporación, incorporação, incorporazione) names a company.
+  The occupation rule above made that Dominican box undecided until the words were added; a blind set from new
+  countries found it before this merged.
+- A declaration's blank for who declares ("I,", "I, the undersigned", "Je soussigné(e)") takes a person's whole name.
+- Where a nationality box's example is a country's name, it takes the country's name, not what its citizens are
+  called.
+
+## 2026-12-07: Kazakhstan's "Т.А.Ә." took one part of the director's name, and a Tanzanian landline the mobile
+
+**What happened.** A third blind set, 66 boxes from 17 more countries, for a South African company and its Irish
+director ("Siobhán Áine", "Ní Bhriain"). Kazakhstan's "Басшының Т.А.Ә.", Mongolia's "Овог, Нэр", Rwanda's "I, ……,
+certify" and Belize's "Print Name:" each took one part of the director's name or the company's name, and not the whole
+name. The director's mobile went in Tanzania's "Landline/ Namba ya Simu ya Mezani", Rwanda's "Official Tel:", and a
+phone box after the company's own (Côte d'Ivoire's after "Forme juridique", Pakistan's after "Nature of the firm",
+Kazakhstan's after "Заңды тұлғаның"). Zambia's "Full Name of Enterprise" took the director's name, joined. Main filled
+36 of its 57 boxes and let 15 wrong or unsure values in.
+
+**Why.** The whole-name words were English and Russian ("Full name", "ФИО"): Kazakh and Mongolian initials and words,
+"Print Name" and a dotted blank were no whole-name box. A line word followed by another word was read as describing
+that word, and the Swahili half after the slash ("Namba") hid "Landline". "Official" was not a business's word, and
+whose phone a box asks for looked at a box's own words and a person's block, not at a company's block before it. A
+phone written without its spaces was checked for its line only as approved. A box for the whole name took any
+person's name, whatever its words said the name was of.
+
+While fixing it, three first tries were wrong and the suites caught each: dates in the country's order where the box
+prints none (a test forbids 02/08/1979, which reads two ways), every phone rule on the rewritten phone (a number
+approved with no line goes in any box), and a company's block read from the boxes after a box as well as before
+(Bhutan's "Contact no." for the investor comes just before "Name of FDI undertaking").
+
+**Rules.**
+- A whole name's box is read by each script's words for it: Т.А.Ә., Ф.И.О., "Овог, Нэр", "Print Name", "name in block
+  capitals", and a declaration's dotted blank ("I, ……, certify").
+- A label's part ends at a slash: "Landline/ Namba ya Simu ya Mezani" asks for a landline.
+- "Official" is a business's own word, as "business" and "company" are.
+- Whose phone a box asks for is read from the boxes before it: the boxes after it may start the next part.
+- A phone written another way is still that phone: whose it is is checked as for the phone as approved.
+- A business's whole name ("Full Name of Enterprise") is no person's, unless the box names a person the business has.
+- A new blind set is scored on main before any change, and every fix is checked against every earlier set.
+
+## 2026-12-07: three design passes repainted the app, and the founder still said it looked bad
+
+**What happened.** "Make each page look exceptionally nice like Anthropic and OpenAI" (Dec 3) became three passes in
+`src/fine.css` and one in `src/polish95.css`: Claude's ivory and ink, a serif for titles, hairlines for slabs. Each
+scored itself (part three: 7.5). On Dec 7 the founder: "make ui 9.5 like anthropic and openai ours look shit right now".
+The screens still carried what made them loud: one accent token (`--blue-ink`) on every link, icon, badge, spinner and
+checkbox, about 250 uses; the plush character in the composer, the menu, the tab bar and list rows, five or six times a
+screen; keyboard and Beta chips in the menu; black or blue progress bars. Paint changed; the things on the page didn't.
+
+**Why.** Each pass started from the stylesheet, not from what a screen shows. Overrides on overrides (`polish95`,
+`polish9`, `clean`, `home-simple`, `fine`) kept every element and changed its look, so the count of colored things
+never fell. A token shared by links and by the brand meant "the accent" was everywhere, so it meant nothing.
+
+**Rules.**
+- Before a visual pass, list each screen's elements and each one's color, and take things away first. Claude and
+  ChatGPT spend their one color on the assistant alone.
+- One token, one meaning: the customer's accent is Odelia's (`--accent`, her glow, progress, working dot, focus ring);
+  the old accent names now mean ink (`src/design.css`, `src/hooks.ts applyAccent`).
+- Her character appears where she speaks and works (the chat, the greeting, Work), never as chrome.
+- A global link rule is scoped to prose (`p > a`): `li > a` matched every menu row, and only the screenshot caught it.
+- Judge a pass by before-and-after screenshots at 375, 768 and 1280, light and dark, English and Chinese, not by the CSS.
+## 2026-12-07: a registration's own expiry date was refused in "Registration expires"
+
+**What happened.** The change that keeps a date out of an ID box that asks for no date (e6823047b) read "Registration
+expires", "Registration expiry", "Registration valid until", "Registration renewal due" and "Registration issued" as
+ID boxes, because "registration" names a register and none of those words is in the list of words for a date. The
+approved registration expiry or registration date was refused. The hourly bug hunt found it.
+
+**Why.** "Asks for a date" was read from one list of words for "date"; a box that asks when something expires, is
+valid to, is due or was issued asks for a date without saying "date".
+
+**Rules.**
+- A box whose words ask when (`WHEN_ASK` in `worker/filer/src/derive.ts`) asks for a date, and an approved date may go
+  in it.
+
+## 2026-12-07: a phone was refused in "电话/传真" and "Celular/Fax", and an email in "网站/邮箱" and "Sitio web o correo"
+
+**What happened.** 36034b4f6 kept a phone out of a fax box unless the box also names a phone, and read a phone only in
+English, French, Spanish, German and Dutch words. "电话/传真", "電話・FAX", "전화/팩스", "Celular/Fax", "Handy/Fax",
+"Móvil/Fax", "Landline/Fax", "Festnetz/Fax", "Contact number/Fax", "Ph/Fax" and "Điện thoại/Fax" refused the
+business's phone. The rule that keeps an email out of a website box had the same gap: it read an email only by its long
+words, so "网站/邮箱", "网址或邮箱", "Sitio web o correo", "Website/Mail", "Сайт/почта" and "Website/Emel" refused the
+business's email. The hourly bug hunt found both.
+
+**Why.** Each rule kept its own short list of words for the other kind of value instead of the list the filer already
+reads that kind by (`PHONE_FIELD`), and a short word for an email ("mail", "correo", 邮箱) is only an email beside a
+website's words.
+
+**Rules.**
+- A box that names a fax beside a phone is read with every word a phone box is read by: the fax's words taken out, what
+  is left is tested with `PHONE_FIELD` (`phoneBesideFax`).
+- Beside a website's words, a short word for an email (`MAIL_BESIDE_WEB`) makes the box take an email too; alone, "Mail
+  address" stays a postal box.
+- A rule that narrows where a value may go is tested with boxes that offer a choice, in the languages the filer reads,
+  before it ships.
+## 2026-12-07: dictation rewrote the business's own name, and could learn a change of day as a correction
+
+**What happened.** The bug hunt found two things in the dictation pushed on 2026-12-06. Shanghainese's writer turned
+阿拉 into 我们 and 侬 into 你 everywhere, so a shop called 阿拉上海小吃 came out as 我们上海小吃 and 侬好咖啡 as 你好咖啡;
+Arabica (阿拉比卡) became 我们比卡 and 盗伐 ended in 吗. Cantonese's script change did the same to a business's name
+written in simplified characters. And the learning loop counted 明天 changed to 后天, or Monday to Sunday, as a mishearing:
+seen twice, it would have moved the next dictation's day on its own.
+
+**Why.** Each rewrite ran over the whole sentence, with no idea which words were the business's own. The guard against
+learning a change of mind looked for digits and number words only, and a day or a time can be said with neither.
+
+**Rules.**
+- Every way dictation rewrites a language runs outside the business's own words (`outsideWords` in
+  `supabase/functions/_shared/dialect.ts`): its names, products and people stay as it writes them.
+- A correction that changes a day or a time (`changesWhen` in `src/speech.ts`) is never learned, never made on its own
+  and never given to the editor as a hint, however often it repeats.
+
+## 2026-12-07: every guard on ID numbers, bank details and passwords missed Traditional characters
+
+**What happened.** The bug hunt found that the Chinese half of seven guards was written in Simplified words only:
+`idNumber` and `carriesIdentifier` (src/guard.ts), the house rules' `ZH_SECRET`, `ZH_SKIP`, `ZH_DECEIVE` and
+`ZH_RESTRICT` (src/autonomy.ts), the asks parser's `ID_NO` (src/askParse.ts), the records mask's `SECRET_HEAD`
+(src/records.ts), the fill's `SECRET_LABEL` (src/placettaFill.ts) and memory's `CREDENTIAL` (src/odeliaMemory/privacy.ts).
+So 護照號碼 K1234567 was no ID number, a house rule saying 你可以直接使用我的身份證號 or 續期申請可以自動提交 reached
+Odelia, a list item 身份證號 became a field asking the owner for it, a 帳號 column was shown whole, a page's 護照號碼 or
+密碼 box could be filled, and 網站密碼是 … could be kept in memory. Hong Kong, Macau, Taiwan and Flushing write these
+words in Traditional characters, and the app offers 繁.
+
+**Why.** The same mistake as the 火鍋店 of 2026-12-03: a list of Simplified words, read as if it covered Chinese.
+live.ts's signer-question guard had both forms; the guards beside it didn't.
+
+**Rules.**
+- Every Chinese word in a guard is written in both scripts (`[证證]`, `[号號]`, `[账賬帳]`), or the text is folded first.
+- A guard's test checks each word in Simplified, Hong Kong and Taiwan characters (`npm run test:lessons`, "in either
+  script").
+
+## 2026-12-07: "Registrierungsland" and "Название страны" took a director's country (bug hunt)
+
+**What happened.** The bug hunt took the Dominican "país de incorporación" fix (a language's word missing from the
+company-country lists) and asked where else a country box goes unread. A box whose country word is part of a compound
+or carries a case ending ("Registrierungsland", "Registreringsland", "Rekisteröintimaa", "Kuruluş ülkesi", "Bejegyzés
+országa", "Kraju rejestracji", "Название страны", "Країни реєстрації", "Codul țării", "מדינת התאגדות", "دولة التأسيس",
+登録国, 註冊國, 設立登記國) read as no country box at all, so it took any approved value: the director's nationality or
+country of residence went into the company's country of formation. "Bopælsland" and "Bostedsland" (a person's country
+of residence) took the company's country.
+
+**Why.** COUNTRY_WORDS (`worker/filer/src/derive.ts`) matched each language's word for country as a whole word. German,
+Dutch, Scandinavian and Finnish write the country as the end of a compound; Turkish, Hungarian, Polish, Russian,
+Ukrainian and Romanian decline it; Hebrew and Arabic put it in the construct form; Chinese and Japanese join 国 or 國 to
+what happened there.
+
+**Rules.**
+- A word list for a kind of box holds the word as forms write it: the compounds that end in it, the case endings a
+  label puts on it, and the construct form, not only the dictionary form.
+- A box that is unread falls back to taking any approved value, so a word missing from a box's list is a wrong value,
+  never only a missed one: test each list with a value that must be refused.
+## 2026-12-07: Dominica's "Later – probably in" took the incorporation month, and St Kitts's "BUSINESS IS INCORPORATED" a "No" to guided tours
+
+**What happened.** A fourth blind set, 69 boxes from 15 more countries, for a Mexican company and its Vietnamese
+director living in Germany ("Thị Minh Anh", "Nguyễn"). Six wrong values went in: the month the company was formed in
+Dominica's "Later – probably in (MM/YY)", the same day in French Polynesia's "Date prévisionnelle de mise en
+exploitation", the planned opening and the director's birthday in Puerto Rico's "Fecha de incorporación o creación", a
+"No" to guided tours in St Kitts and Nevis's "BUSINESS IS INCORPORATED: Y N", and a date alone in Iraq's "Place and date
+of establishment". The business email went in St Vincent's "Telephone:", the website in "Business Name" and Iraq's
+"Commercial Name:". "Name: (Last)" in block letters, "Start date" beside "Date of birth (DD/MM/YY)", "DD / MM / YYYY"
+with spaces, Haiti's "17 avril 2019", Tetum's "Loron Moris" and Ethiopia's signer's "Applicant's name" stayed empty.
+Main filled 46 of its 60 boxes and let 13 wrong or unsure values in.
+
+**Why.** A date's kinds had no word for a date still to come, and the founding and start words were English, German
+and French ("incorporación", "creación", "mise en exploitation" were none). A yes or no about no topic we know went in
+any box with choices, whatever the box asked. Only email and website boxes checked what kind of value they took. The
+part of a name in brackets was cut off with the brackets, a part approved alone had no other writing (so not its
+capitals), a box that names no format ignored the formats the page's other date boxes print, a separator with spaces
+round it was no separator, dates in words were English only, and Haiti's forms were read as Haitian Creole alone.
+
+One first try was wrong and the suites caught it: a phone box refused every link, though "Fax/website" asks for one.
+
+**Rules.**
+- A date still to come ("planned", "probably", "prévisionnelle") never takes a date that has passed.
+- A yes or no about no topic we know answers no question about a topic we know, and an English question only where
+  they share a word; a box in another language is the model's to read.
+- An email or web address goes in no phone or name box unless the box also names it.
+- A name's part may be in brackets ("Name: (Last)"); a part approved alone goes in its own box in any case.
+- A box that names no date format takes the one every other date box on the page prints.
+- A country's offices may write in a language other than its first one (Haiti's, Senegal's and Mali's in French).
+- A name box followed by a position and a signature is a person's: the signer's whole name.
+
+## 2026-12-07: a nationality box took only the country's name, and the first fix read a Spanish word against English names
+
+**What happened.** Across the held-out sets, every box that asks what a citizen of a country is called took only the
+country's own name, plus the English citizen's name where the box said "nationality" or "citizenship" in English. So
+Germany's GewA 1 "andere:" refused "chinesisch", Slovakia's "Štátna príslušnosť" refused "brazílska", Morocco's
+"Nationalité" refused "Mexicaine", Cameroon's "Nationalité / Nationality" refused "IRLANDAISE" and Paraguay's
+"Nacionalidad" refused "Irlandesa", though each is what that form asks for.
+
+Two mistakes of my own on the way. The first read the citizen's name only where the form was not English, written as a
+test on `formLangs`, which appends English to every form: the test can never be false, so what it gated was the whole
+rule in another guise. Measured, it cost 2 boxes and 6 right values against the version with no gate, and it broke 13
+assertions. The second judged the word one language at a time: Spanish "estadounidense" went into a box whose approved
+country was Estonia, because it starts as "Estonia" does and no English or Basque name beats it there, while Spanish
+"Estados Unidos" would have.
+
+**Why.** A citizen's name was a list for one language, English, and the words that introduce such a box were English
+too. A page may be read in several languages, and a word matched in one of them says nothing about the others.
+
+**Rules.**
+- A box that asks what a citizen of a country is called takes the citizen's name in a language the page may be read in,
+  as well as the country's name; a box that also asks which country ("Nacionalidad y/o país de incorporación") takes the
+  country's name only, and so does a dropdown, whose options say what it writes.
+- `formLangs` appends English to every form, so nothing may be gated on whether its result holds English.
+- A value matched against a list built from one of a form's languages must be unbeaten in every one of them.
+- Where a language already has an exact list (the UK's citizen names for English), a heuristic does not also run for it.
+
+## 2026-12-07: a fifth blind set let 188 of its 288 wrongly placed values into boxes of another kind
+
+**What happened.** A blind set of 65 boxes from 15 countries no earlier set used (Antigua and Barbuda to the Turks and
+Caicos Islands) let in no wrong value as such, but 188 of the 288 approved values listed for another box: a company's
+number in "Registration date (day, month, year):" and "Enterprise phone no:", a phone, a company name and an amount in
+North Macedonia's "Датум на почеток на вршење на дејност", a birthday, a country and a name in Myanmar's "N.R.C. /
+Passport", the company's address in "If NO, country of residence?", a director's name in "Raison sociale", "Name of
+entity" and "Proposed corporate name". Across all 18 sets, 550 such values were let in.
+
+Two mistakes of my own on the way. The first version read a box's kind from its words alone and lost 3 right values:
+"Web Adresi" read as an address box only, "Office Number:" (type="tel") as an ID box, and Serbian "БРОЈ ЗАПОСЛЕНИХ" as no
+count, since the count words held Latin "broj" and not Cyrillic "број". The second made "broj" a count word, which cost
+Croatia's "POREZNI BROJ U DRŽAVI SJEDIŠTA" its tax number: "broj", "número de" and "numero di" say "number of" and "X
+number" alike.
+
+**Why.** The guard refused a value only where one of its many specific rules named the clash. A box whose words name
+what it asks for (a date, a phone, a passport, a country) said nothing to the guard unless one of those rules happened
+to read it, so on a form it had never seen, any approved value could go in.
+
+**Rules.**
+- A box that names the kinds of value it asks for, in any language, takes only an approved value of one of those
+  kinds; a box that names none is left to the other rules, and a dropdown or a choice to its options.
+- A number word belongs to the word beside it: in "phone no", "Número de empleados" or "Registration date" it asks for no
+  ID. A yes or no that leads into a box ("If NO, …") is no word of the box's own.
+- A word that means both "number of" and "X number" ("broj", "número de") marks no count by itself; what it counts does.
+- Once a box names a kind, what its input is built for counts too (type="tel" a phone, a word for the web a link), and
+  only then, since sites use type="tel" for a keypad on an ID box.
+- A person's name never goes in a box for a business's own name where the business's name is approved too; a box that
+  offers both ("NOM (ou raison sociale)") takes either.
+- A new rule that refuses is measured against every held-out set before it ships, and must keep every right value.
+
+## 2026-12-07: one cloud drew another cloud's gradient, because two copies' SVG ids met
+
+**What happened.** Odelia's Christmas hat (src/CloudSvg.tsx) got its gradients as `id + 9`, `id + 10` and `id + 11`, next
+to the cloud's own `id + 0` to `id + 8`. Each cloud's id comes from React's `useId()`, so one cloud can be `csr1` and
+another `csr11`: `csr1` with `11` is `csr11` with `1`. In a gallery of every size on light and dark, the 38px green-hat
+cloud filled itself with another cloud's clip path and showed as a black square. Caught in that screenshot, before it
+shipped.
+
+**Why.** Ids built by joining a prefix and a suffix are only unique while every suffix has the same length. The nine
+one-digit suffixes had held that by luck; the tenth broke it.
+
+**Rules.**
+- An element id made from `useId()` takes a one-character suffix: 0 to 9, then letters (`"m"`, `"g"`, `"f"` for the
+  hat). The edge finder now fails a longer one (`svg-id-suffix`).
+- A drawn character is looked at in every size it ships in, on light and dark, side by side with its neighbours, before
+  it is called done: a broken reference draws something, so no error is ever thrown.
+
+## 2026-12-07: a row made to scroll sideways cut its links' tap areas to 32px
+
+**What happened.** On phones, Work's four links ("Everything she's done" and the rest) were put on one line that
+scrolls sideways instead of three uneven lines. `test:touch` (scripts/hit-check.mjs) failed before the push: each link
+was 32px tall, and the 44px tap layer that src/fine.css hangs round a text link on touch screens was cut off by the
+row's `overflow-x: auto`, so a tap just above or below a link landed on the page.
+
+**Why.** A box that scrolls clips everything that hangs outside it, in both directions, not only sideways: the tap
+layers, focus rings and shadows of what it holds.
+
+**Rules.**
+- What sits in a row that scrolls is a full tap target by itself (44px tall), not by a layer that hangs outside it.
+- `npm run test:touch` runs on every push (push.sh); after any change to a row's overflow, run
+  `node scripts/hit-check.mjs` on that page.

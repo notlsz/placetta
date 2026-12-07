@@ -13,7 +13,7 @@ import type { Workspace } from "./model";
 
 const LEAD = /(need|needed|missing|still|from you|please (send|give|provide|confirm)|to finish|before (i|it) can|需要|还需|仍需|缺少|请提供|请确认|请您提供)[^\n]{0,80}[:：]\s*$/i;
 const ITEM = /^\s*(?:[-*•·]|\d{1,2}[.)、])\s+(.+?)\s*$/;
-const ID_NO = /\b(ssn|social security|itin|passport (number|no)|tax id number)\b|身份证号|护照号/i;
+const ID_NO = /\b(ssn|social security|itin|passport (number|no)|tax id number)\b|身份[证證][号號]|[护護]照[号號]|[证證]件[号號]碼|[证證]件[号號]码/i;
 
 export function asksFromText(text: string): { asks: Ask[]; text: string } | null {
   const lines = text.split("\n");

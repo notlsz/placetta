@@ -37,6 +37,37 @@ WenetSpeech-Wu, 60 clips of real Shanghainese conversation (yuekai/WenetSpeech-W
 the same numbers as sherpa-onnx's native build (Mandarin 3.8%, Cantonese 9.1% there). Speed: 0.16 seconds of work a
 second of speech on this two-core Xeon, one thread; a recent laptop is faster.
 
+### Accents and mixed speech (Dec 7)
+
+The same way (sherpa-onnx's native build, which gives the browser's numbers), on speech nearer the people who use
+Placetta, against five more open models that could run on a device; lower is better:
+
+| Model (int8) | Mandarin, 8 regional accents (KeSpeech) | Mandarin and English in one sentence (ASCEND) | English read by Mandarin speakers (speechocean762) | Mandarin, FLEURS | Cantonese, FLEURS | Shanghainese | Download | Work a second of speech (native, one thread) |
+|---|---|---|---|---|---|---|---|---|
+| SenseVoice-Small (the device ear) | 19.6% | 17.1% | 11.9% | 3.8% | 9.1% | 51.5% | 240 MB | 0.05 s |
+| FireRedASR2, its CTC head (Xiaohongshu) | 14.7% | 20.4% | 32.6% | 9.0% | 11.3% | 18.0% | 776 MB | 0.44 s |
+| Dolphin small (DataoceanAI, Apache 2.0) | 22.0% | 36.7% | 72.1% | 9.4% | 21.2% | 48.0% | 250 MB | 0.08 s |
+| Dolphin base | 27.9% | 33.8% | 83.6% | 12.2% | 19.6% | 41.3% | 104 MB | 0.04 s |
+| TeleSpeech (China Telecom) | 25.2% | 45.6% | 138% | 18.0% | 59.0% | 74.7% | 341 MB | 0.06 s |
+| Omnilingual ASR 300M (Meta) | not run | not run | not run | 17.4% | 29.8% | not run | 365 MB | 0.37 s |
+| Whisper large-v3 (the free Groq ear's model; sherpa-onnx's int8 export, greedy) | not run | not run | 17.4% | not run | not run | not run | server | 3 s (two threads) |
+
+KeSpeech test, 80 clips spread over its nine groups; ASCEND test, 80 clips marked mixed, Hong Kong speakers in
+conversation; speechocean762 test, 80 sentences read by adults whose first language is Mandarin. SenseVoice by region:
+standard Mandarin 4.8%, Northeastern 4.4%, Jiao-Liao 14%, Lan-Yin 15%, Ji-Lu 19%, Southwestern 23%, Jiang-Huai 28%,
+Zhongyuan 29%, Beijing 36%. On FLEURS Cantonese sentences without a number it misses 4.9% of characters: most of its
+9.1% is 四十 written where the reference has 40. English read by Mandarin speakers is heard better on the device than
+by Whisper large-v3 (11.9% against 17.4%; part of Whisper's is "I am" for "I'm", and Groq runs the full model, so its
+number may be lower). English still goes to Chrome and Safari live, which can't be measured here, and to the device
+where a browser can't hear.
+
+FireRedASR2 hears the strongest accents and Shanghainese far better (Zhongyuan 7%, Ji-Lu 6%, Shanghainese 18% against
+Fun-ASR-Nano's 32%), but it is three times the download and nine times the work: in a browser's one WebAssembly thread
+(SenseVoice runs 3.4 times slower there than natively) a five-second phrase would take about seven seconds, so the take
+would fall behind the speaker. The device ear
+stays SenseVoice, with Fun-ASR-Nano for Shanghainese; FireRedASR2 on a server of our own is the way to those accents,
+at a server's cost (the founder's call: voice is free today).
+
 So the app runs SenseVoice for Mandarin, Cantonese and Auto (Chinese and English mixed) and Fun-ASR-Nano for
 Shanghainese (the only free model that hears Wu, about as well as Azure's wuu-CN does on GigaSpeechBench's Wu set),
 once the person downloads it: an offer on the listening screen, one line with its size (`src/EarOffer.tsx`). English
@@ -50,6 +81,11 @@ browser can't (Firefox). A paid server ear the founder turns on still hears firs
   take, its quiet included, became 11.6 s) and the words land 0.5 s after Done instead of 3.5 s, on this two-core
   machine. Every dictation, on every ear, lands in the box as soon as it is heard; the editor's version replaces it
   about a second later, only if the box still ends with it.
+- Script. SenseVoice writes Cantonese in Simplified characters; the box gets Hong Kong's Traditional (傷員送往醫院後),
+  as Chrome's yue-Hant-HK writes it, and any Chinese in Traditional for someone reading the app in 繁, on every route
+  (`hantFor`, `inScript` in `src/speech.ts`, the 繁 button's own dictionary through `src/hantText.ts`). The business's
+  names keep the characters they typed. The scorer below folds the two scripts together, so its numbers can't show this;
+  `npm run test:ear` takes Cantonese and fails on a Simplified character in the box.
 - Privacy. The audio never leaves the device; the text goes to the editor as before. The model comes from Hugging Face
   at a pinned commit, checked against its size and SHA-256 (Hugging Face sees the device's address, nothing else), and
   stays in the browser's cache. The app's CSP allows WebAssembly (`'wasm-unsafe-eval'`) and `huggingface.co` for this.

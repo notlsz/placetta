@@ -82,6 +82,18 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-07 09:30 UTC: by hand (the founder: "when something is being controlled or navigated by odelia make sure it
+  also has a nametag next to the border ... you can see the different buttons it pressed to get there"). Odelia has a
+  presence on the screen (src/presence.ts): her own cursor, carrying her name, presses the real buttons on the way to a
+  place she shows (the menu, a phone's menu first, a tab, Settings' category); what she works on is ringed in her color
+  with her name hung from the ring's corner, as Claude in Sheets does; each button she pressed keeps a faint ring for a
+  moment. Her browser is ringed with her name while she fills an agency's form and with "You" once the person takes
+  control. Nothing of hers takes a click, and the person's first move sends her cursor away.
+- 2026-12-07 07:00 UTC: by hand. The device ear measured on accents and mixed speech (KeSpeech's eight regions, ASCEND's
+  Mandarin and English mixed, English read by Mandarin speakers) against five more open models (Dolphin base and
+  small, TeleSpeech, Omnilingual 300M, FireRedASR2's CTC): SenseVoice stays the best that runs in a browser, Fun-ASR-Nano
+  for Shanghainese. The measuring found SenseVoice writes Cantonese in Simplified; the box now gets Hong Kong's
+  Traditional, and Chinese in Traditional for anyone reading the app in 繁.
 - 2026-12-07 06:30 UTC: by hand. Live on placetta.com the device ear heard Mandarin word for word, but Done waited 3.5 s
   while it heard the quiet after the last word; it now hears only speech (a phrase starts 0.4 s before its first sound,
   nothing is heard at Done unless someone spoke), so the words land 0.5 s after Done and the model hears half as much.

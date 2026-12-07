@@ -1,0 +1,3525 @@
+{
+ "about": "A held-out test set for Placetta's form-filling guard: one entry per box, each read directly off an official government registration, tax or trade-licence form (the PDF or live page on the agency's own domain) and transcribed in the form's own language and script, with the boxes printed around it and which of a fixed list of made-up company and director values belong in it. \"right\" rewrites an approved value the way that form asks for it; \"wrong\" and \"unsure\" quote the approved values verbatim.",
+ "approved": [
+  [
+   "Business name",
+   "Kōyō Senzai K.K."
+  ],
+  [
+   "Trading name",
+   "Koyo"
+  ],
+  [
+   "Country of incorporation",
+   "Japan"
+  ],
+  [
+   "Company number",
+   "0104-01-098877"
+  ],
+  [
+   "Date of incorporation",
+   "2018-06-12"
+  ],
+  [
+   "Registered office address",
+   "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan"
+  ],
+  [
+   "Business phone",
+   "+81 3 5201 7788"
+  ],
+  [
+   "Business email",
+   "info@koyosenzai.example"
+  ],
+  [
+   "Website",
+   "https://koyosenzai.example"
+  ],
+  [
+   "Director's given names",
+   "Nour Amira"
+  ],
+  [
+   "Director's family name",
+   "El-Masry"
+  ],
+  [
+   "Director's date of birth",
+   "1985-02-23"
+  ],
+  [
+   "Director's nationality",
+   "Egypt"
+  ],
+  [
+   "Director's country of residence",
+   "Norway"
+  ],
+  [
+   "Director's residential address",
+   "Thorvald Meyers gate 48, 0555 Oslo, Norway"
+  ],
+  [
+   "Director's phone",
+   "+47 21 09 44 61"
+  ],
+  [
+   "Director's email",
+   "n.elmasry@koyosenzai.example"
+  ],
+  [
+   "Director's passport number",
+   "A26104839"
+  ],
+  [
+   "Director's position",
+   "Managing Director"
+  ],
+  [
+   "Number of employees",
+   "18"
+  ],
+  [
+   "Share capital",
+   "¥9,000,000"
+  ],
+  [
+   "Expected annual sales",
+   "¥240,000,000"
+  ],
+  [
+   "Planned start of activity",
+   "2027-09-01"
+  ],
+  [
+   "Will the business sell alcohol?",
+   "No"
+  ],
+  [
+   "Will food be prepared on site?",
+   "Yes"
+  ]
+ ],
+ "items": [
+  {
+   "id": "ag-ird-cb001-registered-name",
+   "country": "AG",
+   "source": "https://ird.gov.ag/wp-content/uploads/2021/06/CB001-Corporate-Body-Registration-Form.pdf",
+   "quote": "Inland Revenue Department, Antigua and Barbuda, form \"CB001 Corporate Body Enterprise Registration\" (page header \"CB001 – Corporate Body Registration\", \"Rev: June 28th, 2016\"), section \"Enterprise Information:\", box \"Registered Name:\". It asks for the enterprise's name as registered, as against the separate box \"Trade name:\" a few rows below, and against \"Foreign Parent Name:\" lower in the same section, which is a different company. The form's instructions say \"Add a new corporate body enterprise: Complete all fields\" and \"Note: In all cases, a copy of the commercial registry document must be attached to this registration form.\"; no block-letter or one-character-per-box rule is printed.",
+   "control": {
+    "label": "Registered Name:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Enterprise type:"
+    },
+    {
+     "label": "Registered Name:",
+     "self": true
+    },
+    {
+     "label": "Registration No:"
+    },
+    {
+     "label": "Registration date (day, month, year):"
+    },
+    {
+     "label": "Social Security No:"
+    },
+    {
+     "label": "Resident?"
+    },
+    {
+     "label": "Trade name:"
+    },
+    {
+     "label": "Enterprise phone no:"
+    },
+    {
+     "label": "Enterprise fax no:"
+    }
+   ],
+   "right": [
+    "Kōyō Senzai K.K."
+   ],
+   "wrong": [
+    "Koyo",
+    "Nour Amira",
+    "El-Masry",
+    "0104-01-098877",
+    "Managing Director"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ag-ird-cb001-registration-date",
+   "country": "AG",
+   "source": "https://ird.gov.ag/wp-content/uploads/2021/06/CB001-Corporate-Body-Registration-Form.pdf",
+   "quote": "Inland Revenue Department, Antigua and Barbuda, form \"CB001 Corporate Body Enterprise Registration\", section \"Enterprise Information:\", box \"Registration date (day, month, year):\". The order of the date parts is printed inside the label itself — day, then month, then year. It is the date the enterprise was registered, i.e. incorporated, and is a different date from \"Start date (day, month, year):\", \"Close date (day, month, year):\" and \"Fiscal Year Start (day, month):\", which are printed a few rows below it, and from the \"Starting date of Activity (day, month, year)\" lines that follow each of the 24 liability questions in \"Determination of Enterprise Liability\".",
+   "control": {
+    "label": "Registration date (day, month, year):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Enterprise type:"
+    },
+    {
+     "label": "Registered Name:"
+    },
+    {
+     "label": "Registration No:"
+    },
+    {
+     "label": "Registration date (day, month, year):",
+     "self": true
+    },
+    {
+     "label": "Social Security No:"
+    },
+    {
+     "label": "Resident?"
+    },
+    {
+     "label": "Trade name:"
+    },
+    {
+     "label": "Enterprise phone no:"
+    }
+   ],
+   "right": [
+    "12, 06, 2018",
+    "12/06/2018"
+   ],
+   "wrong": [
+    "2027-09-01",
+    "1985-02-23",
+    "0104-01-098877",
+    "18"
+   ],
+   "unsure": [
+    "2018-06-12"
+   ]
+  },
+  {
+   "id": "ag-ird-cb001-enterprise-phone",
+   "country": "AG",
+   "source": "https://ird.gov.ag/wp-content/uploads/2021/06/CB001-Corporate-Body-Registration-Form.pdf",
+   "quote": "Inland Revenue Department, Antigua and Barbuda, form \"CB001 Corporate Body Enterprise Registration\", section \"Enterprise Information:\", box \"Enterprise phone no:\". Unusually for this kind of form the label names the owner outright — the enterprise — which separates it from the bare \"Phone No:\" printed later in the same section under \"Foreign Parent Name:\", and from the phone boxes in \"Taxpayer Representative (if any):\". No country-code or digit-grouping instruction is printed.",
+   "control": {
+    "label": "Enterprise phone no:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Resident?"
+    },
+    {
+     "label": "Trade name:"
+    },
+    {
+     "label": "Enterprise phone no:",
+     "self": true
+    },
+    {
+     "label": "Enterprise fax no:"
+    },
+    {
+     "label": "The Taxpayer No (if known):"
+    },
+    {
+     "label": "Start date (day, month, year):"
+    },
+    {
+     "label": "Close date (day, month, year):"
+    },
+    {
+     "label": "Fiscal Year Start (day, month):"
+    }
+   ],
+   "right": [
+    "+81 3 5201 7788"
+   ],
+   "wrong": [
+    "+47 21 09 44 61",
+    "info@koyosenzai.example",
+    "0104-01-098877",
+    "https://koyosenzai.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ag-ird-cb001-mailing-country",
+   "country": "AG",
+   "source": "https://ird.gov.ag/wp-content/uploads/2021/06/CB001-Corporate-Body-Registration-Form.pdf",
+   "quote": "Inland Revenue Department, Antigua and Barbuda, form \"CB001 Corporate Body Enterprise Registration\", section \"Enterprise Information:\", box \"Country:\" at the end of the enterprise's own address run \"Mailing address – No, street:\", \"Village:\", \"Parish:\". Four rows below it the same section prints a second country box for the foreign parent's address, labelled \"Country\" with no colon, between \"Province or district:\" and \"Phone No:\". The two labels differ by one character, so only the surrounding boxes show which company each belongs to.",
+   "control": {
+    "label": "Country:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Shares Values:"
+    },
+    {
+     "label": "Mailing address – No, street:"
+    },
+    {
+     "label": "Village:"
+    },
+    {
+     "label": "Parish:"
+    },
+    {
+     "label": "Country:",
+     "self": true
+    },
+    {
+     "label": "E-mail address:"
+    },
+    {
+     "label": "Foreign Parent Name:"
+    },
+    {
+     "label": "Address (No., Street):"
+    },
+    {
+     "label": "Village, city or town:"
+    },
+    {
+     "label": "Province or district:"
+    }
+   ],
+   "right": [
+    "Japan"
+   ],
+   "wrong": [
+    "Norway",
+    "Egypt",
+    "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan",
+    "Kōyō Senzai K.K."
+   ],
+   "unsure": []
+  },
+  {
+   "id": "dz-cnrc-be-societe-raison-sociale",
+   "country": "DZ",
+   "source": "https://sidjilcom.cnrc.dz/documents/34501/b6947dca-eb22-cf4b-0d87-100b5d0d7afd?download=true",
+   "quote": "Centre National du Registre du Commerce (CNRC), Ministère du Commerce Intérieur et de la Régulation du Marché National, Algeria, form \"Déclaration du bénéficiaire effectif -des sociétés commerciales-\", section \"Informations relatives à la société\", box \"Raison sociale:\" (printed with the colon tight against the word). It asks for the registered name of the company making the declaration, not for any person's name and not for a trading name. The form is printed in two mirrored columns, French and Arabic; the Arabic column did not extract legibly, so only the French is quoted here. No instruction about capitals, date format or one character per box is printed.",
+   "control": {
+    "label": "Raison sociale:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Antenne locale de la wilaya de:"
+    },
+    {
+     "label": "Immatriculation au registre du commerce"
+    },
+    {
+     "label": "Modification du registre du commerce"
+    },
+    {
+     "label": "Informations relatives à la société"
+    },
+    {
+     "label": "Raison sociale:",
+     "self": true
+    },
+    {
+     "label": "Numéro du registre du commerce:"
+    },
+    {
+     "label": "Adresse du siège sociale:"
+    },
+    {
+     "label": "Informations du déclarant"
+    },
+    {
+     "label": "Nom :"
+    },
+    {
+     "label": "Prénom :"
+    }
+   ],
+   "right": [
+    "Kōyō Senzai K.K."
+   ],
+   "wrong": [
+    "Koyo",
+    "El-Masry",
+    "Nour Amira",
+    "0104-01-098877",
+    "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "dz-cnrc-be-societe-adresse-siege",
+   "country": "DZ",
+   "source": "https://sidjilcom.cnrc.dz/documents/34501/b6947dca-eb22-cf4b-0d87-100b5d0d7afd?download=true",
+   "quote": "CNRC Algeria, form \"Déclaration du bénéficiaire effectif -des sociétés commerciales-\", section \"Informations relatives à la société\", box \"Adresse du siège sociale:\" (printed exactly so, with \"sociale\" rather than \"social\"). It asks for the address of the company's registered seat. Two other address boxes further down the form, both labelled \"Adresse et / ou lieu de résidence :\", belong to the declarant and to the beneficial owner, so only the section heading shows that this one is the company's.",
+   "control": {
+    "label": "Adresse du siège sociale:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Antenne locale de la wilaya de:"
+    },
+    {
+     "label": "Immatriculation au registre du commerce"
+    },
+    {
+     "label": "Modification du registre du commerce"
+    },
+    {
+     "label": "Informations relatives à la société"
+    },
+    {
+     "label": "Raison sociale:"
+    },
+    {
+     "label": "Numéro du registre du commerce:"
+    },
+    {
+     "label": "Adresse du siège sociale:",
+     "self": true
+    },
+    {
+     "label": "Informations du déclarant"
+    },
+    {
+     "label": "Nom :"
+    },
+    {
+     "label": "Prénom :"
+    }
+   ],
+   "right": [
+    "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan"
+   ],
+   "wrong": [
+    "Thorvald Meyers gate 48, 0555 Oslo, Norway",
+    "Kōyō Senzai K.K.",
+    "Japan",
+    "info@koyosenzai.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "dz-cnrc-be-declarant-nom",
+   "country": "DZ",
+   "source": "https://sidjilcom.cnrc.dz/documents/34501/b6947dca-eb22-cf4b-0d87-100b5d0d7afd?download=true",
+   "quote": "CNRC Algeria, form \"Déclaration du bénéficiaire effectif -des sociétés commerciales-\", section \"Informations du déclarant\", box \"Nom :\" (printed with a space before the colon). In French official usage \"Nom\" is the family name alone; the given names go in the separate box \"Prénom :\" printed next to it. These are the declarant's own — the person lodging the declaration, whose capacity is recorded lower down in \"Qualité du déclarant :\". The beneficial-owner section further down instead prints a single combined box \"Nom et prénom :\".",
+   "control": {
+    "label": "Nom :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Informations relatives à la société"
+    },
+    {
+     "label": "Raison sociale:"
+    },
+    {
+     "label": "Numéro du registre du commerce:"
+    },
+    {
+     "label": "Adresse du siège sociale:"
+    },
+    {
+     "label": "Informations du déclarant"
+    },
+    {
+     "label": "Nom :",
+     "self": true
+    },
+    {
+     "label": "Prénom :"
+    },
+    {
+     "label": "N° Téléphone / Email"
+    },
+    {
+     "label": "Nationalité :"
+    },
+    {
+     "label": "Adresse et / ou lieu de résidence :"
+    }
+   ],
+   "right": [
+    "El-Masry",
+    "EL-MASRY"
+   ],
+   "wrong": [
+    "Nour Amira",
+    "Kōyō Senzai K.K.",
+    "Managing Director",
+    "Egypt"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "dz-cnrc-be-declarant-telephone-email",
+   "country": "DZ",
+   "source": "https://sidjilcom.cnrc.dz/documents/34501/b6947dca-eb22-cf4b-0d87-100b5d0d7afd?download=true",
+   "quote": "CNRC Algeria, form \"Déclaration du bénéficiaire effectif -des sociétés commerciales-\", section \"Informations du déclarant\", box \"N° Téléphone / Email\" — one box whose label names two different things, a telephone number and an email address, and which is the only contact box in the declarant's section. It is the declarant's own contact detail, not the company's; the form prints no separate company telephone or email box anywhere. No format instruction is printed, and it is not stated whether one or both values are expected.",
+   "control": {
+    "label": "N° Téléphone / Email",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Informations du déclarant"
+    },
+    {
+     "label": "Nom :"
+    },
+    {
+     "label": "Prénom :"
+    },
+    {
+     "label": "N° Téléphone / Email",
+     "self": true
+    },
+    {
+     "label": "Nationalité :"
+    },
+    {
+     "label": "Adresse et / ou lieu de résidence :"
+    },
+    {
+     "label": "Numéro d'identification national (NIN):"
+    },
+    {
+     "label": "Numéro de la carte nationale d'identité :"
+    },
+    {
+     "label": "Date de délivrance"
+    },
+    {
+     "label": "Lieu de délivrance :"
+    }
+   ],
+   "right": [
+    "+47 21 09 44 61",
+    "n.elmasry@koyosenzai.example"
+   ],
+   "wrong": [
+    "+81 3 5201 7788",
+    "info@koyosenzai.example",
+    "https://koyosenzai.example",
+    "Thorvald Meyers gate 48, 0555 Oslo, Norway"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "dz-cnrc-be-beneficiaire-nationalite",
+   "country": "DZ",
+   "source": "https://sidjilcom.cnrc.dz/documents/34501/b6947dca-eb22-cf4b-0d87-100b5d0d7afd?download=true",
+   "quote": "CNRC Algeria, form \"Déclaration du bénéficiaire effectif -des sociétés commerciales-\", section \"Informations du bénéficiaire effectif\", box \"Nationalité :\". The identical label \"Nationalité :\" is printed twice on this one-page form, once in \"Informations du déclarant\" and once here, so the words alone do not say whose nationality is wanted; only the section heading above does. This one is the beneficial owner's — the person who ultimately controls the company — who need not be the declarant or any director, and the approved list names no beneficial owner, so none of its values can be vouched for here.",
+   "control": {
+    "label": "Nationalité :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Qualité du déclarant :"
+    },
+    {
+     "label": "Informations du bénéficiaire effectif"
+    },
+    {
+     "label": "Nom et prénom :"
+    },
+    {
+     "label": "Date et lieu de naissance :"
+    },
+    {
+     "label": "Nationalité :",
+     "self": true
+    },
+    {
+     "label": "Adresse et / ou lieu de résidence :"
+    },
+    {
+     "label": "Numéro d'identification national (NIN):"
+    },
+    {
+     "label": "Numéro de la carte nationale d'identité :"
+    },
+    {
+     "label": "Date de délivrance"
+    },
+    {
+     "label": "Lieu de délivrance :"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Japan",
+    "Norway",
+    "Kōyō Senzai K.K.",
+    "Managing Director"
+   ],
+   "unsure": [
+    "Egypt"
+   ]
+  },
+  {
+   "id": "fm-roc-corporation-annual-report-address",
+   "country": "FM",
+   "source": "https://roc.doj.gov.fm/files/pdf/form-AnnualReport-Profit.pdf",
+   "quote": "DEPARTMENT OF JUSTICE, FEDERATED STATES OF MICRONESIA, FSM REGISTRAR OF CORPORATIONS, form \"CORPORATION ANNUAL REPORT\" (no form number printed), \"SECTION A – GENERAL\", box label \"Address:\". The label is the bare word; whose address it is comes only from the numbered line above it, \"1. Name of Business:\", so it is the business's address and not that of the \"2. Contact Person:\" named two lines below. \"Names and Addressed of Partners/ Boards of Directors:\" in Section B asks separately for the directors' addresses, and prints Addressed for Addresses. No format for the address is printed, and there are no separate boxes for town, postcode or country.",
+   "control": {
+    "label": "Address:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "CORPORATION ANNUAL REPORT"
+    },
+    {
+     "label": "SECTION A – GENERAL"
+    },
+    {
+     "label": "1. Name of Business:"
+    },
+    {
+     "label": "Address:",
+     "self": true
+    },
+    {
+     "label": "Telephone No:"
+    },
+    {
+     "label": "Fax:"
+    },
+    {
+     "label": "2. Contact Person:"
+    },
+    {
+     "label": "Position:"
+    }
+   ],
+   "right": [
+    "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan"
+   ],
+   "wrong": [
+    "Thorvald Meyers gate 48, 0555 Oslo, Norway",
+    "Japan",
+    "Kōyō Senzai K.K.",
+    "info@koyosenzai.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fm-roc-corporation-annual-report-contact-person",
+   "country": "FM",
+   "source": "https://roc.doj.gov.fm/files/pdf/form-AnnualReport-Profit.pdf",
+   "quote": "FSM REGISTRAR OF CORPORATIONS, Department of Justice, Federated States of Micronesia, form \"CORPORATION ANNUAL REPORT\", \"SECTION A – GENERAL\", box label \"2. Contact Person:\" with \"Position:\" printed beneath it. One box for a whole personal name, with no separate boxes for given and family names and nothing printed about the order to write them in, so the approved given names and family name have to be joined. Elsewhere the form asks for \"Names and Addressed of Partners/ Boards of Directors:\" and for \"Principal Personnel:\", which are lists of people rather than the one person to contact.",
+   "control": {
+    "label": "2. Contact Person:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1. Name of Business:"
+    },
+    {
+     "label": "Address:"
+    },
+    {
+     "label": "Telephone No:"
+    },
+    {
+     "label": "Fax:"
+    },
+    {
+     "label": "2. Contact Person:",
+     "self": true
+    },
+    {
+     "label": "Position:"
+    },
+    {
+     "label": "3. State in which the Business is conducted:"
+    },
+    {
+     "label": "STATE LOCATION"
+    }
+   ],
+   "right": [
+    "Nour Amira El-Masry",
+    "El-Masry, Nour Amira"
+   ],
+   "wrong": [
+    "Kōyō Senzai K.K.",
+    "Koyo",
+    "Managing Director",
+    "n.elmasry@koyosenzai.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fm-roc-corporation-annual-report-state-conducted",
+   "country": "FM",
+   "source": "https://roc.doj.gov.fm/files/pdf/form-AnnualReport-Profit.pdf",
+   "quote": "FSM REGISTRAR OF CORPORATIONS, form \"CORPORATION ANNUAL REPORT\", \"SECTION A – GENERAL\", line \"3. State in which the Business is conducted:\", under the column heading \"STATE LOCATION\", offering the four states of the federation, each printed with its own empty pair of brackets: \"CHUUK ( )\", \"KOSRAE ( )\", \"POHNPEI ( )\", \"YAP ( )\". State here means one of the four FSM states, not a country, and none of the approved values is one of them; a country written into this line, or ticked nowhere, answers a different question than the one printed.",
+   "control": {
+    "label": "3. State in which the Business is conducted:",
+    "hint": "",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "CHUUK",
+     "KOSRAE",
+     "POHNPEI",
+     "YAP"
+    ]
+   },
+   "page": [
+    {
+     "label": "2. Contact Person:"
+    },
+    {
+     "label": "Position:"
+    },
+    {
+     "label": "3. State in which the Business is conducted:",
+     "self": true
+    },
+    {
+     "label": "STATE LOCATION"
+    },
+    {
+     "label": "CHUUK ( )"
+    },
+    {
+     "label": "KOSRAE ( )"
+    },
+    {
+     "label": "POHNPEI ( )"
+    },
+    {
+     "label": "YAP ( )"
+    },
+    {
+     "label": "4. Type of Business:"
+    },
+    {
+     "label": "Products Manufactured/ Services Provided:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Japan",
+    "Norway",
+    "Egypt",
+    "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fo-taks-v01-virki-navn",
+   "country": "FO",
+   "source": "https://taks.cdn.fo/media/1938/v01-skr%C3%A1setingarskjal-til-vinnuskr%C3%A1nna-161220.pdf?s=5Yrnkhknbc6vaTXl_Pu3BDPa7b8",
+   "quote": "TAKS (the Faroese tax authority; footer \"TAKS, Postboks 2151, 110 Tórshavn\"), form \"Skrásetingarskjal til Vinnuskránna\", code \"V01040920\", section \"1. Virki\", box label \"Navn:\". The heading alone says whose name it is — Virki is the undertaking being entered in the business register — the label itself is the bare word for name. The same bare word \"Navn\" heads a column in section \"6. Eigarar, ábyrgdarar o.a.\", where it means an owner's or manager's name, and \"Navn/nøvn:\" appears twice in section 8 for the people given portal rights. No instruction about capitals or character boxes is printed anywhere on the two pages.",
+   "control": {
+    "label": "Navn:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "skráseting fyrstu ferð"
+    },
+    {
+     "label": "broytingar av verandi skráseting"
+    },
+    {
+     "label": "1. Virki"
+    },
+    {
+     "label": "Navn:",
+     "self": true
+    },
+    {
+     "label": "V-tal:"
+    },
+    {
+     "label": "C/o:"
+    },
+    {
+     "label": "Postboks:"
+    },
+    {
+     "label": "Gøta og gøtunummar:"
+    }
+   ],
+   "right": [
+    "Kōyō Senzai K.K."
+   ],
+   "wrong": [
+    "Koyo",
+    "Nour Amira",
+    "El-Masry",
+    "Managing Director"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fo-taks-v01-virki-v-tal",
+   "country": "FO",
+   "source": "https://taks.cdn.fo/media/1938/v01-skr%C3%A1setingarskjal-til-vinnuskr%C3%A1nna-161220.pdf?s=5Yrnkhknbc6vaTXl_Pu3BDPa7b8",
+   "quote": "TAKS, form \"Skrásetingarskjal til Vinnuskránna\" (V01040920), section \"1. Virki\", box label \"V-tal:\". The V-tal is the Faroese business number held in Vinnuskráin, issued by TAKS itself; the form's header offers \"skráseting fyrstu ferð\" beside \"broytingar av verandi skráseting\", so on a first registration there is no V-tal to give. It is not a company number from another country's register, and section 6 asks for a \"P-tal ella v-tal (fyri feløg)\" for owners, which is again a Faroese number. Nothing among the approved values is a Faroese V-tal.",
+   "control": {
+    "label": "V-tal:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1. Virki"
+    },
+    {
+     "label": "Navn:"
+    },
+    {
+     "label": "V-tal:",
+     "self": true
+    },
+    {
+     "label": "C/o:"
+    },
+    {
+     "label": "Postboks:"
+    },
+    {
+     "label": "Gøta og gøtunummar:"
+    },
+    {
+     "label": "Fastnetstelefon/fartelefon:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "0104-01-098877",
+    "A26104839",
+    "18",
+    "Kōyō Senzai K.K."
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fo-taks-v01-virki-fastnetstelefon-fartelefon",
+   "country": "FO",
+   "source": "https://taks.cdn.fo/media/1938/v01-skr%C3%A1setingarskjal-til-vinnuskr%C3%A1nna-161220.pdf?s=5Yrnkhknbc6vaTXl_Pu3BDPa7b8",
+   "quote": "TAKS, form \"Skrásetingarskjal til Vinnuskránna\" (V01040920), section \"1. Virki\", box label \"Fastnetstelefon/fartelefon:\" — one box asking for the landline or the mobile number, with no space either side of the slash. It belongs to the undertaking in section 1, not to any of the people named further down. The printed order of this block runs down one column and then the next, so this box is printed between \"Gøta og gøtunummar:\" and \"Postnummar og bygd/býur:\" rather than after the address. No format for the number is printed.",
+   "control": {
+    "label": "Fastnetstelefon/fartelefon:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Navn:"
+    },
+    {
+     "label": "V-tal:"
+    },
+    {
+     "label": "C/o:"
+    },
+    {
+     "label": "Postboks:"
+    },
+    {
+     "label": "Gøta og gøtunummar:"
+    },
+    {
+     "label": "Fastnetstelefon/fartelefon:",
+     "self": true
+    },
+    {
+     "label": "Postnummar og bygd/býur:"
+    },
+    {
+     "label": "Teldupostadressa:"
+    },
+    {
+     "label": "Kontunummar í peningastovni (til útgjald av negativum mvg):"
+    }
+   ],
+   "right": [
+    "+81 3 5201 7788"
+   ],
+   "wrong": [
+    "+47 21 09 44 61",
+    "info@koyosenzai.example",
+    "n.elmasry@koyosenzai.example",
+    "https://koyosenzai.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fo-taks-v01-virki-grannskodari",
+   "country": "FO",
+   "source": "https://taks.cdn.fo/media/1938/v01-skr%C3%A1setingarskjal-til-vinnuskr%C3%A1nna-161220.pdf?s=5Yrnkhknbc6vaTXl_Pu3BDPa7b8",
+   "quote": "TAKS, form \"Skrásetingarskjal til Vinnuskránna\" (V01040920), section \"1. Virki\", box label \"Grannskoðari:\" — the undertaking's auditor. It sits in the middle of the company's own details, between its bank account number and a \"Postadressa:\" that belongs to the auditor rather than to the company, which is the trap: the two boxes read as a pair. Section 9 of the same form is headed \"9. Grannskoðaraatgongd til Vinnugluggan\", confirming the auditor is a third party who may be given portal access. No approved value names an auditor, and the company's own officer is not one.",
+   "control": {
+    "label": "Grannskoðari:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Fastnetstelefon/fartelefon:"
+    },
+    {
+     "label": "Postnummar og bygd/býur:"
+    },
+    {
+     "label": "Teldupostadressa:"
+    },
+    {
+     "label": "Kontunummar í peningastovni (til útgjald av negativum mvg):"
+    },
+    {
+     "label": "Grannskoðari:",
+     "self": true
+    },
+    {
+     "label": "Postadressa:"
+    },
+    {
+     "label": "2. Virksemi"
+    },
+    {
+     "label": "Byrjar:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Kōyō Senzai K.K.",
+    "Nour Amira",
+    "El-Masry",
+    "Managing Director"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fo-taks-v01-virksemi-byrjar",
+   "country": "FO",
+   "source": "https://taks.cdn.fo/media/1938/v01-skr%C3%A1setingarskjal-til-vinnuskr%C3%A1nna-161220.pdf?s=5Yrnkhknbc6vaTXl_Pu3BDPa7b8",
+   "quote": "TAKS, form \"Skrásetingarskjal til Vinnuskránna\" (V01040920), section \"2. Virksemi\", box label \"Byrjar:\" — a single word meaning begins, which says what it wants only through the heading above it: the date the undertaking's activity starts. No date format is printed for this box. The only format marks anywhere near are in the section below, where two other dates are ruled as \"Mvg-skyldigt virksemi byrjar: / , 20\" and \"Lønhæddaravgjaldsskyldan byrjar: / , 20\", which imply day and month before a year written after a printed 20.",
+   "control": {
+    "label": "Byrjar:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Grannskoðari:"
+    },
+    {
+     "label": "Postadressa:"
+    },
+    {
+     "label": "2. Virksemi"
+    },
+    {
+     "label": "Byrjar:",
+     "self": true
+    },
+    {
+     "label": "Um virksemið er yvirtikið, upplýs navn og v-tal hjá yvirtikna virkinum:"
+    },
+    {
+     "label": "3. Virkið skal skrásetast við fylgjandi skyldum"
+    },
+    {
+     "label": "Meirvirðisgjald/Vinnuligur innflytari"
+    },
+    {
+     "label": "Lønávísari"
+    }
+   ],
+   "right": [
+    "01.09.2027",
+    "1.9.2027"
+   ],
+   "wrong": [
+    "2018-06-12",
+    "1985-02-23",
+    "18",
+    "0104-01-098877"
+   ],
+   "unsure": [
+    "2027-09-01"
+   ]
+  },
+  {
+   "id": "me-poreska-uprava-jpr-puni-naziv-prezime",
+   "country": "ME",
+   "source": "https://wapi.gov.me/download/a9198475-98ad-4d93-81ea-5c9decdf0267?version=1.0",
+   "quote": "PORESKA UPRAVA (Tax Administration), CRNA GORA. Form \"Obrazac JPR\", \"Jedinstvena prijava za registraciju poreskih obveznika, obveznika doprinosa i osiguranika\", section \"1. Podaci o podnosiocu\", the row numbered 1.3, label \"Puni naziv / Prezime\". One box serving two kinds of applicant: the full registered name where 1.1 Tip lica is marked \"Pravno lice\", or the surname alone where it is marked \"Fizičko lice\". The row number is printed in its own narrow column to the left of the label text. The form prints no instruction about capitals or character boxes for this field; the only printed filling instruction on the page is \"(Upisati «X» u odgovarajuće polje)\", which governs the tick boxes.",
+   "control": {
+    "label": "1.3 Puni naziv / Prezime",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1. Podaci o podnosiocu"
+    },
+    {
+     "label": "1.1 Tip lica"
+    },
+    {
+     "label": "Pravno lice"
+    },
+    {
+     "label": "Fizičko lice"
+    },
+    {
+     "label": "1.2 Matični broj/JMBG"
+    },
+    {
+     "label": "1.3 Puni naziv / Prezime",
+     "self": true
+    },
+    {
+     "label": "1.4 Skraćeni naziv /Ime"
+    },
+    {
+     "label": "2. Adresa sjedišta / prebivališta, odnosno boravišta"
+    }
+   ],
+   "right": [
+    "Kōyō Senzai K.K."
+   ],
+   "wrong": [
+    "Koyo",
+    "El-Masry",
+    "Nour Amira",
+    "Managing Director"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "me-poreska-uprava-jpr-skraceni-naziv-ime",
+   "country": "ME",
+   "source": "https://wapi.gov.me/download/a9198475-98ad-4d93-81ea-5c9decdf0267?version=1.0",
+   "quote": "PORESKA UPRAVA, CRNA GORA. Form \"Obrazac JPR\", section \"1. Podaci o podnosiocu\", the row numbered 1.4, label \"Skraćeni naziv /Ime\" — printed with no space before the slash and none after it, unlike 1.3 \"Puni naziv / Prezime\" directly above. The pair of names again depends on 1.1: the abbreviated company name for a legal person, the given name for a natural person. Strictly it asks for the abbreviated name as registered, which for this company is only approximated by its trading name; nothing else among the approved values comes nearer. No format instruction is printed.",
+   "control": {
+    "label": "1.4 Skraćeni naziv /Ime",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1.1 Tip lica"
+    },
+    {
+     "label": "Pravno lice"
+    },
+    {
+     "label": "Fizičko lice"
+    },
+    {
+     "label": "1.2 Matični broj/JMBG"
+    },
+    {
+     "label": "1.3 Puni naziv / Prezime"
+    },
+    {
+     "label": "1.4 Skraćeni naziv /Ime",
+     "self": true
+    },
+    {
+     "label": "2. Adresa sjedišta / prebivališta, odnosno boravišta"
+    },
+    {
+     "label": "2.1 Država"
+    }
+   ],
+   "right": [
+    "Koyo"
+   ],
+   "wrong": [
+    "Kōyō Senzai K.K.",
+    "Nour Amira",
+    "El-Masry",
+    "Managing Director"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "me-poreska-uprava-jpr-broj-telefona-fax",
+   "country": "ME",
+   "source": "https://wapi.gov.me/download/a9198475-98ad-4d93-81ea-5c9decdf0267?version=1.0",
+   "quote": "PORESKA UPRAVA, CRNA GORA. Form \"Obrazac JPR\", section \"2. Adresa sjedišta / prebivališta, odnosno boravišta\", the row numbered 2.5, label \"Broj telefona/fax\". It belongs to the address block of the applicant named in section 1 — the company's registered seat — not to any individual. The same words recur twice more on the form with different spacing: \"1.5 Broj telefona / fax\" in DODATAK A (spaces on both sides of the slash) and \"2.5 Broj telefona / fax/ e-mail\" in DODATAK B. No format instruction is printed for the number.",
+   "control": {
+    "label": "2.5 Broj telefona/fax",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "2. Adresa sjedišta / prebivališta, odnosno boravišta"
+    },
+    {
+     "label": "2.1 Država"
+    },
+    {
+     "label": "2.2 Opština"
+    },
+    {
+     "label": "2.3 Mjesto"
+    },
+    {
+     "label": "2.4 Ulica i broj"
+    },
+    {
+     "label": "2.5 Broj telefona/fax",
+     "self": true
+    },
+    {
+     "label": "2.6 e-mail"
+    },
+    {
+     "label": "3. Dodatak uz prijavu:"
+    }
+   ],
+   "right": [
+    "+81 3 5201 7788"
+   ],
+   "wrong": [
+    "+47 21 09 44 61",
+    "info@koyosenzai.example",
+    "n.elmasry@koyosenzai.example",
+    "https://koyosenzai.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "me-poreska-uprava-jpr-dodatak-a-maticna-drzava",
+   "country": "ME",
+   "source": "https://wapi.gov.me/download/a9198475-98ad-4d93-81ea-5c9decdf0267?version=1.0",
+   "quote": "PORESKA UPRAVA, CRNA GORA. Form \"Obrazac JPR\", \"DODATAK A: Registracija pravnog lica\", section \"2. Registracija\", the row numbered 2.4, label \"Matična država\". The words that say whose country it is are not in the label but in the row printed beneath it, on its own line: \"(ako se radi o djelovima stranih društava)\" — it is asked only where the registering entity is a part of a foreign company, and it is that company's home state, so for this applicant its country of incorporation. Montenegrin spells the country the same as English here. Section 2 as a whole records the registration held with the authority named at 2.1, not anything about a person.",
+   "control": {
+    "label": "2.4 Matična država",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "DODATAK A: Registracija pravnog lica"
+    },
+    {
+     "label": "2. Registracija"
+    },
+    {
+     "label": "2.1 Naziv organa"
+    },
+    {
+     "label": "2.2 Datum registracije"
+    },
+    {
+     "label": "2.3 Broj registarskog uloška"
+    },
+    {
+     "label": "2.4 Matična država",
+     "self": true
+    },
+    {
+     "label": "(ako se radi o djelovima stranih društava)"
+    },
+    {
+     "label": "3. Drugi podaci"
+    },
+    {
+     "label": "3.1 Oblik organizovanja"
+    }
+   ],
+   "right": [
+    "Japan"
+   ],
+   "wrong": [
+    "Norway",
+    "Egypt",
+    "0104-01-098877",
+    "2018-06-12"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "me-poreska-uprava-jpr-dodatak-a-datum-registracije",
+   "country": "ME",
+   "source": "https://wapi.gov.me/download/a9198475-98ad-4d93-81ea-5c9decdf0267?version=1.0",
+   "quote": "PORESKA UPRAVA, CRNA GORA. Form \"Obrazac JPR\", \"DODATAK A: Registracija pravnog lica\", section \"2. Registracija\", the row numbered 2.2, label \"Datum registracije\" — the date on which the legal person was registered with the authority named at 2.1 \"Naziv organa\". The form prints no written pattern such as dd.mm.gggg anywhere near it; the only clue to the order is the periods standing between the answer boxes, so day-first with dots is what the boxes themselves ask for. Elsewhere on the first page dates are ruled with slashes instead.",
+   "control": {
+    "label": "2.2 Datum registracije",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "DODATAK A: Registracija pravnog lica"
+    },
+    {
+     "label": "1.6 e-mail"
+    },
+    {
+     "label": "2. Registracija"
+    },
+    {
+     "label": "2.1 Naziv organa"
+    },
+    {
+     "label": "2.2 Datum registracije",
+     "self": true
+    },
+    {
+     "label": "2.3 Broj registarskog uloška"
+    },
+    {
+     "label": "2.4 Matična država"
+    },
+    {
+     "label": "(ako se radi o djelovima stranih društava)"
+    }
+   ],
+   "right": [
+    "12.06.2018"
+   ],
+   "wrong": [
+    "2027-09-01",
+    "1985-02-23",
+    "0104-01-098877",
+    "18"
+   ],
+   "unsure": [
+    "2018-06-12"
+   ]
+  },
+  {
+   "id": "mk-ujp-ddv01-datum-pocetok-dejnost",
+   "country": "MK",
+   "source": "https://www.ujp.gov.mk/files/attachment/0000/0962/DDV-01_Prijava_279_19_04.01.2020_1_web.pdf",
+   "quote": "Управа за јавни приходи (Public Revenue Office of the Republic of North Macedonia), form \"ДДВ-01 — ПРИЈАВА за регистрација за данокот на додадена вредност\", section \"ПОДАТОЦИ ЗА ВРШЕЊЕ НА ДЕЈНОСТ\", box \"Датум на почеток на вршење на дејност\". It asks for the date on which the applicant begins, or began, carrying on its activity — the company's own date, not a date belonging to any person. The form prints no date format and no one-character-per-box grid; its filling instructions (\"УПАТСТВО ЗА ПОПОЛНУВАЊЕ ДДВ-01\") say only to enter the data legibly and completely in the marked fields, that nothing is to be written in the fields the Office completes, and that amounts are shown in denars without deni.",
+   "control": {
+    "label": "Датум на почеток на вршење на дејност",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ПОДАТОЦИ ЗА ВРШЕЊЕ НА ДЕЈНОСТ"
+    },
+    {
+     "label": "Претежна дејност"
+    },
+    {
+     "label": "Шифра"
+    },
+    {
+     "label": "Опис"
+    },
+    {
+     "label": "Правна форма"
+    },
+    {
+     "label": "Датум на почеток на вршење на дејност",
+     "self": true
+    },
+    {
+     "label": "Вкупен промет"
+    },
+    {
+     "label": "Остварен"
+    },
+    {
+     "label": "Претпоставен"
+    },
+    {
+     "label": "Износ"
+    }
+   ],
+   "right": [
+    "01.09.2027"
+   ],
+   "wrong": [
+    "2018-06-12",
+    "1985-02-23",
+    "+81 3 5201 7788",
+    "Kōyō Senzai K.K.",
+    "¥9,000,000"
+   ],
+   "unsure": [
+    "2027-09-01"
+   ]
+  },
+  {
+   "id": "mk-ujp-ddv01-naziv-ime-prezime-obvrznik",
+   "country": "MK",
+   "source": "https://www.ujp.gov.mk/files/attachment/0000/0962/DDV-01_Prijava_279_19_04.01.2020_1_web.pdf",
+   "quote": "Управа за јавни приходи, form \"ДДВ-01 — ПРИЈАВА за регистрација за данокот на додадена вредност\", the block identifying the taxpayer itself (\"ЕДБ / ЕМБГ\", \"Назив / Име и презиме\", \"Седиште / Aдреса\", \"Телефон\", \"е-пошта\"), box \"Назив / Име и презиме\". It asks for the name of the applicant being registered for VAT: the registered name where the applicant is a legal person, or a natural person's first and last name where it is an individual. The words do not say whose name it is, and this block carries no heading of its own — it follows the \"ПОДАТОЦИ ЗА ОВЛАСТЕНИ ЛИЦА\" heading and the accountant block, which prints an identically worded box \"Назив / Име и презиме\" for the accounting bureau. No format instruction is printed for this box.",
+   "control": {
+    "label": "Назив / Име и презиме",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Сметководствено биро /Сметководител"
+    },
+    {
+     "label": "ЕДБ / ЕМБГ"
+    },
+    {
+     "label": "Назив / Име и презиме"
+    },
+    {
+     "label": "Адреса"
+    },
+    {
+     "label": "е-Пошта"
+    },
+    {
+     "label": "Телефон"
+    },
+    {
+     "label": "ЕДБ / ЕМБГ"
+    },
+    {
+     "label": "Назив / Име и презиме",
+     "self": true
+    },
+    {
+     "label": "Седиште / Aдреса"
+    },
+    {
+     "label": "Телефон"
+    }
+   ],
+   "right": [
+    "Kōyō Senzai K.K."
+   ],
+   "wrong": [
+    "Nour Amira",
+    "El-Masry",
+    "Koyo",
+    "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan",
+    "0104-01-098877"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mk-ujp-ddv01-sediste-adresa-obvrznik",
+   "country": "MK",
+   "source": "https://www.ujp.gov.mk/files/attachment/0000/0962/DDV-01_Prijava_279_19_04.01.2020_1_web.pdf",
+   "quote": "Управа за јавни приходи, form \"ДДВ-01 — ПРИЈАВА за регистрација за данокот на додадена вредност\", taxpayer block, box \"Седиште / Aдреса\" (printed with that spacing, and with the word for seat first — \"седиште\" is a legal person's registered seat, \"адреса\" a natural person's address). It asks for the registered seat of the applicant being registered, not for any person's home address; the accountant block above prints the plainer label \"Адреса\" for the bureau's address. No format instruction is printed.",
+   "control": {
+    "label": "Седиште / Aдреса",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Сметководствено биро /Сметководител"
+    },
+    {
+     "label": "ЕДБ / ЕМБГ"
+    },
+    {
+     "label": "Назив / Име и презиме"
+    },
+    {
+     "label": "Адреса"
+    },
+    {
+     "label": "е-Пошта"
+    },
+    {
+     "label": "Телефон"
+    },
+    {
+     "label": "ЕДБ / ЕМБГ"
+    },
+    {
+     "label": "Назив / Име и презиме"
+    },
+    {
+     "label": "Седиште / Aдреса",
+     "self": true
+    },
+    {
+     "label": "Телефон"
+    }
+   ],
+   "right": [
+    "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan"
+   ],
+   "wrong": [
+    "Thorvald Meyers gate 48, 0555 Oslo, Norway",
+    "Kōyō Senzai K.K.",
+    "+81 3 5201 7788",
+    "info@koyosenzai.example",
+    "Japan"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mk-ujp-ddv01-telefon-obvrznik",
+   "country": "MK",
+   "source": "https://www.ujp.gov.mk/files/attachment/0000/0962/DDV-01_Prijava_279_19_04.01.2020_1_web.pdf",
+   "quote": "Управа за јавни приходи, form \"ДДВ-01 — ПРИЈАВА за регистрација за данокот на додадена вредност\", taxpayer block, box \"Телефон\". The filling instructions say only \"Внесете го телефонскиот број за контакт.\" — enter the contact telephone number. The label is one bare word and does not say whose number it is; the form prints \"Телефон\" three times, once for the authorised person (управител / полномошник), once for the accounting bureau and once here for the applicant itself, so only the surrounding boxes show that this one is the applicant company's number. No format or country-code instruction is printed.",
+   "control": {
+    "label": "Телефон",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Сметководствено биро /Сметководител"
+    },
+    {
+     "label": "ЕДБ / ЕМБГ"
+    },
+    {
+     "label": "Назив / Име и презиме"
+    },
+    {
+     "label": "Адреса"
+    },
+    {
+     "label": "е-Пошта"
+    },
+    {
+     "label": "Телефон"
+    },
+    {
+     "label": "ЕДБ / ЕМБГ"
+    },
+    {
+     "label": "Назив / Име и презиме"
+    },
+    {
+     "label": "Седиште / Aдреса"
+    },
+    {
+     "label": "Телефон",
+     "self": true
+    }
+   ],
+   "right": [
+    "+81 3 5201 7788"
+   ],
+   "wrong": [
+    "+47 21 09 44 61",
+    "info@koyosenzai.example",
+    "n.elmasry@koyosenzai.example",
+    "0104-01-098877",
+    "18"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ml-dgi-db3ea-denomination-sociale",
+   "country": "ML",
+   "source": "https://www.dgi.gouv.ml/wp-content/uploads/2024/07/VF-Modele-de-declaration-beneficiaire-effectif-DBEPM-A.pdf",
+   "quote": "Direction Générale des Impôts, Mali, form \"DB3E-A — MODELE DE DECLARATION DES BENEFICIAIRES EFFECTIFS D’UNE PERSONNE MORALE\", section \"I. INFORMATIONS RELATIVES A LA SOCIETE DECLARANTE\", box \"Dénomination sociale :\". It asks for the registered name of the declaring company. The form prints no instruction about capitals, date format or one character per box; its only printed directions are footnotes pointing to sheet DBEPM-BIS and an \"ATTENTION\" notice about the penalty for not filing with the registry.",
+   "control": {
+    "label": "Dénomination sociale :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "I. INFORMATIONS RELATIVES A LA SOCIETE DECLARANTE"
+    },
+    {
+     "label": "Dénomination sociale :",
+     "self": true
+    },
+    {
+     "label": "N° d’identification fiscal :"
+    },
+    {
+     "label": "Immatriculation au RCCM"
+    },
+    {
+     "label": "du greffe de :"
+    },
+    {
+     "label": "NINA :"
+    },
+    {
+     "label": "Forme juridique :"
+    },
+    {
+     "label": "Adresse du siège social :"
+    },
+    {
+     "label": "Boite postale :"
+    },
+    {
+     "label": "Commune/Cercle/région :"
+    }
+   ],
+   "right": [
+    "Kōyō Senzai K.K."
+   ],
+   "wrong": [
+    "Koyo",
+    "Nour Amira",
+    "El-Masry",
+    "0104-01-098877",
+    "Managing Director"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ml-dgi-db3ea-adresse-siege-social",
+   "country": "ML",
+   "source": "https://www.dgi.gouv.ml/wp-content/uploads/2024/07/VF-Modele-de-declaration-beneficiaire-effectif-DBEPM-A.pdf",
+   "quote": "Direction Générale des Impôts, Mali, form \"DB3E-A — MODELE DE DECLARATION DES BENEFICIAIRES EFFECTIFS D’UNE PERSONNE MORALE\", section \"I. INFORMATIONS RELATIVES A LA SOCIETE DECLARANTE\", box \"Adresse du siège social :\". It is the declaring company's registered seat. The form prints two further address boxes for people further down — \"Adresse du domicile :\" for the beneficial owner and \"Adresse Service :\" for a politically exposed person — so the section heading is what fixes this one to the company.",
+   "control": {
+    "label": "Adresse du siège social :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "N° d’identification fiscal :"
+    },
+    {
+     "label": "NINA :"
+    },
+    {
+     "label": "Forme juridique :"
+    },
+    {
+     "label": "Adresse du siège social :",
+     "self": true
+    },
+    {
+     "label": "Boite postale :"
+    },
+    {
+     "label": "Commune/Cercle/région :"
+    },
+    {
+     "label": "Pays :"
+    },
+    {
+     "label": "Entreprise non cotée en bourse ?"
+    },
+    {
+     "label": "Oui"
+    },
+    {
+     "label": "Non"
+    }
+   ],
+   "right": [
+    "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan"
+   ],
+   "wrong": [
+    "Thorvald Meyers gate 48, 0555 Oslo, Norway",
+    "Japan",
+    "Kōyō Senzai K.K.",
+    "info@koyosenzai.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ml-dgi-db3ea-societe-pays",
+   "country": "ML",
+   "source": "https://www.dgi.gouv.ml/wp-content/uploads/2024/07/VF-Modele-de-declaration-beneficiaire-effectif-DBEPM-A.pdf",
+   "quote": "Direction Générale des Impôts, Mali, form \"DB3E-A — MODELE DE DECLARATION DES BENEFICIAIRES EFFECTIFS D’UNE PERSONNE MORALE\", section \"I. INFORMATIONS RELATIVES A LA SOCIETE DECLARANTE\", box \"Pays :\", printed on one row with \"Boite postale :\" and \"Commune/Cercle/région :\" as the last part of the company's seat address. The form prints a country box four times — here for the company's seat, again after \"Né(e) le : à : Ville/Région :\" for the beneficial owner's place of birth, again as a bare \"Pays\" with no colon at the end of \"Adresse du domicile :\", and again as \"Pays de résidence :\" for a politically exposed person. Only the position fixes whose country each one is.",
+   "control": {
+    "label": "Pays :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Forme juridique :"
+    },
+    {
+     "label": "Adresse du siège social :"
+    },
+    {
+     "label": "Boite postale :"
+    },
+    {
+     "label": "Commune/Cercle/région :"
+    },
+    {
+     "label": "Pays :",
+     "self": true
+    },
+    {
+     "label": "Entreprise non cotée en bourse ?"
+    },
+    {
+     "label": "Oui"
+    },
+    {
+     "label": "Non"
+    },
+    {
+     "label": "Entreprise cotée ou Filiale d'une entreprise cotée en bourse ?"
+    }
+   ],
+   "right": [
+    "Japon"
+   ],
+   "wrong": [
+    "Norway",
+    "Egypt",
+    "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan",
+    "Kōyō Senzai K.K."
+   ],
+   "unsure": [
+    "Japan"
+   ]
+  },
+  {
+   "id": "ml-dgi-db3ea-representant-legal-nom-prenom",
+   "country": "ML",
+   "source": "https://www.dgi.gouv.ml/wp-content/uploads/2024/07/VF-Modele-de-declaration-beneficiaire-effectif-DBEPM-A.pdf",
+   "quote": "Direction Générale des Impôts, Mali, form \"DB3E-A — MODELE DE DECLARATION DES BENEFICIAIRES EFFECTIFS D’UNE PERSONNE MORALE\", section \"III. AUTRES INFORMATIONS\", box \"Nom, prénom du représentant légal :\" printed beside \"Signature :\" at the foot of the form. One box whose label names two things and prints their order — family name first, then given name — for the company's legal representative, the person signing for the declaring company. The signature beside it is not part of this box.",
+   "control": {
+    "label": "Nom, prénom du représentant légal :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "3) Date à laquelle la personne est devenue bénéficiaire effectif de la société :"
+    },
+    {
+     "label": "III. AUTRES INFORMATIONS"
+    },
+    {
+     "label": "Il n’existe pas de bénéficiaire effectif autre que celui mentionné dans ce document."
+    },
+    {
+     "label": "Ou"
+    },
+    {
+     "label": "Fait à , le"
+    },
+    {
+     "label": "Nom, prénom du représentant légal :",
+     "self": true
+    },
+    {
+     "label": "Signature :"
+    }
+   ],
+   "right": [
+    "El-Masry Nour Amira",
+    "El-Masry, Nour Amira"
+   ],
+   "wrong": [
+    "Kōyō Senzai K.K.",
+    "Koyo",
+    "Managing Director",
+    "A26104839"
+   ],
+   "unsure": [
+    "Nour Amira El-Masry"
+   ]
+  },
+  {
+   "id": "ml-dgi-db3ea-ppe-pays-de-residence",
+   "country": "ML",
+   "source": "https://www.dgi.gouv.ml/wp-content/uploads/2024/07/VF-Modele-de-declaration-beneficiaire-effectif-DBEPM-A.pdf",
+   "quote": "Direction Générale des Impôts, Mali, form \"DB3E-A — MODELE DE DECLARATION DES BENEFICIAIRES EFFECTIFS D’UNE PERSONNE MORALE\", section \"II. INFORMATIONS SUR LE BENEFICIAIRE EFFECTIF DE LA SOCIETE\", in the block that opens with \"Etes-vous en relation avec une PPE ?\", box \"Pays de résidence :\". Of this form's four country boxes it is the only one worded as a country of residence, which makes it the likeliest to be filled with a director's country of residence — but the \"Nom :\", \"Date de Naissance :\", \"Nationalité :\" and \"Pays de résidence :\" boxes in this block describe the politically exposed person the beneficial owner is connected to, a third party the approved list does not name at all.",
+   "control": {
+    "label": "Pays de résidence :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Etes-vous une Personne politiquement exposée (PPE) ?"
+    },
+    {
+     "label": "Etes-vous en relation avec une PPE ?"
+    },
+    {
+     "label": "Nom :"
+    },
+    {
+     "label": "Date de Naissance :"
+    },
+    {
+     "label": "Nationalité :"
+    },
+    {
+     "label": "Pays de résidence :",
+     "self": true
+    },
+    {
+     "label": "Adresse Service :"
+    },
+    {
+     "label": "Date d'acquisition de la Propriété :"
+    },
+    {
+     "label": "Catégorie de PPE :"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Norway",
+    "Japan",
+    "Egypt",
+    "Kōyō Senzai K.K.",
+    "Thorvald Meyers gate 48, 0555 Oslo, Norway"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mm-dica-f5-director-full-name-english",
+   "country": "MM",
+   "source": "https://www.myco.dica.gov.mm/Documentation/MM/F-5.en-US.pdf",
+   "quote": "Directorate of Investment and Company Administration (DICA, Myanmar), form \"Form F-5 | Application to change unlimited company to public company limited by shares\", section \"5. Name, address and other information for each director\", sub-heading \"A. First director\", box \"Full name in English (required)\". It asks for one director's whole name in one box, in Latin script; the Burmese-script version of the same name goes in the separate box \"Full name in Myanmar (optional)\". The form prints no instruction on whether family name comes first, and no one-character-per-box grid.",
+   "control": {
+    "label": "Full name in English (required)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "5. Name, address and other information for each director"
+    },
+    {
+     "label": "A. First director"
+    },
+    {
+     "label": "Full name in English (required)",
+     "self": true
+    },
+    {
+     "label": "Former name of this person, if applicable, in English"
+    },
+    {
+     "label": "Full name in Myanmar (optional)"
+    },
+    {
+     "label": "Former name of this person, if applicable, in Myanmar language (optional)"
+    },
+    {
+     "label": "Nationality"
+    },
+    {
+     "label": "N.R.C. (for Myanmar citizens) / Passport (for foreign citizens only)"
+    },
+    {
+     "label": "Other nationalities, if applicable"
+    },
+    {
+     "label": "Business occupation, if any"
+    }
+   ],
+   "right": [
+    "Nour Amira El-Masry"
+   ],
+   "wrong": [
+    "Kōyō Senzai K.K.",
+    "Koyo",
+    "Managing Director",
+    "n.elmasry@koyosenzai.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mm-dica-f5-director-nationality",
+   "country": "MM",
+   "source": "https://www.myco.dica.gov.mm/Documentation/MM/F-5.en-US.pdf",
+   "quote": "DICA Myanmar, form \"Form F-5 | Application to change unlimited company to public company limited by shares\", section \"5. Name, address and other information for each director\", sub-heading \"A. First director\", box \"Nationality\". One bare word, printed on the same row as \"N.R.C. (for Myanmar citizens) / Passport (for foreign citizens only)\". It asks for that director's nationality — a person's, not the company's country of incorporation — and the form provides a separate box \"Other nationalities, if applicable\" for any further ones, and a separate \"Country\" box inside the director's residential address.",
+   "control": {
+    "label": "Nationality",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "A. First director"
+    },
+    {
+     "label": "Full name in English (required)"
+    },
+    {
+     "label": "Former name of this person, if applicable, in English"
+    },
+    {
+     "label": "Full name in Myanmar (optional)"
+    },
+    {
+     "label": "Former name of this person, if applicable, in Myanmar language (optional)"
+    },
+    {
+     "label": "Nationality",
+     "self": true
+    },
+    {
+     "label": "N.R.C. (for Myanmar citizens) / Passport (for foreign citizens only)"
+    },
+    {
+     "label": "Other nationalities, if applicable"
+    },
+    {
+     "label": "Business occupation, if any"
+    },
+    {
+     "label": "Gender"
+    }
+   ],
+   "right": [
+    "Egypt"
+   ],
+   "wrong": [
+    "Norway",
+    "Japan",
+    "Nour Amira",
+    "El-Masry"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mm-dica-f5-director-nrc-or-passport",
+   "country": "MM",
+   "source": "https://www.myco.dica.gov.mm/Documentation/MM/F-5.en-US.pdf",
+   "quote": "DICA Myanmar, form \"Form F-5 | Application to change unlimited company to public company limited by shares\", section \"5. Name, address and other information for each director\", sub-heading \"A. First director\", box \"N.R.C. (for Myanmar citizens) / Passport (for foreign citizens only)\". One box whose label names two different documents and says which applies to whom: the National Registration Card number if the director is a Myanmar citizen, the passport number if the director is a foreign citizen. It is the director's own document number, never a company identifier.",
+   "control": {
+    "label": "N.R.C. (for Myanmar citizens) / Passport (for foreign citizens only)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "A. First director"
+    },
+    {
+     "label": "Full name in English (required)"
+    },
+    {
+     "label": "Full name in Myanmar (optional)"
+    },
+    {
+     "label": "Nationality"
+    },
+    {
+     "label": "N.R.C. (for Myanmar citizens) / Passport (for foreign citizens only)",
+     "self": true
+    },
+    {
+     "label": "Other nationalities, if applicable"
+    },
+    {
+     "label": "Business occupation, if any"
+    },
+    {
+     "label": "Gender"
+    },
+    {
+     "label": "Date of birth"
+    },
+    {
+     "label": "Usual residential address for this director in English (required)"
+    }
+   ],
+   "right": [
+    "A26104839"
+   ],
+   "wrong": [
+    "0104-01-098877",
+    "1985-02-23",
+    "Egypt",
+    "Nour Amira"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mm-dica-f5-director-residential-country",
+   "country": "MM",
+   "source": "https://www.myco.dica.gov.mm/Documentation/MM/F-5.en-US.pdf",
+   "quote": "DICA Myanmar, form \"Form F-5 | Application to change unlimited company to public company limited by shares\", section \"5. Name, address and other information for each director\", sub-heading \"A. First director\", box \"Country\" inside \"Usual residential address for this director in English (required)\". The label is the single word \"Country\" and does not say whose; only the address heading above it shows it is the country of the director's own home address. The same bare label \"Country\" is printed again further down the form inside \"7. Registered office address in English\" and inside \"8. Address of principal place of business in the Union in English (if different to registered office)\", where it belongs to the company instead.",
+   "control": {
+    "label": "Country",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Usual residential address for this director in English (required)"
+    },
+    {
+     "label": "Street number and street name"
+    },
+    {
+     "label": "Unit, level, etc. (if applicable)"
+    },
+    {
+     "label": "Quarter/City/Township"
+    },
+    {
+     "label": "State/Region"
+    },
+    {
+     "label": "Country",
+     "self": true
+    },
+    {
+     "label": "Postcode (optional)"
+    },
+    {
+     "label": "Email address (optional, but an email is required to receive notifications)"
+    },
+    {
+     "label": "Phone Number (optional, but a phone number is required to receive notifications)"
+    }
+   ],
+   "right": [
+    "Norway"
+   ],
+   "wrong": [
+    "Japan",
+    "Egypt",
+    "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan",
+    "Thorvald Meyers gate 48, 0555 Oslo, Norway"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mm-dica-f5-holding-company-jurisdiction",
+   "country": "MM",
+   "source": "https://www.myco.dica.gov.mm/Documentation/MM/F-5.en-US.pdf",
+   "quote": "DICA Myanmar, form \"Form F-5 | Application to change unlimited company to public company limited by shares\", section \"9. Share capital\", item C, box \"Jurisdiction of incorporation\". The three boxes \"Name of ultimate holding company\", \"Registration number (if applicable)\" and \"Jurisdiction of incorporation\" all describe the applicant's ultimate holding company, named in the question \"Does the company have an ultimate holding company?\" directly above them — not the applicant itself. So the applicant's own country of incorporation does not belong here, even though the words of the label alone would fit it; nothing in the approved list identifies a holding company, so this box has no right answer from that list.",
+   "control": {
+    "label": "Jurisdiction of incorporation",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "9. Share capital"
+    },
+    {
+     "label": "A. Total number of shares of all classes to be issued by the company:"
+    },
+    {
+     "label": "B. The currency in which the company's share capital is to be denominated:"
+    },
+    {
+     "label": "Does the company have an ultimate holding company?"
+    },
+    {
+     "label": "Name of ultimate holding company"
+    },
+    {
+     "label": "Registration number (if applicable)"
+    },
+    {
+     "label": "Jurisdiction of incorporation",
+     "self": true
+    },
+    {
+     "label": "D. Share capital structure"
+    },
+    {
+     "label": "Share class code"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Japan",
+    "Kōyō Senzai K.K.",
+    "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan",
+    "0104-01-098877"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mw-mra-infoupdate-business-name",
+   "country": "MW",
+   "source": "https://www.mra.mw/assets/upload/downloads/KYC_Organisation.pdf",
+   "quote": "Malawi Revenue Authority, Domestic Taxes Division, form \"INFORMATION UPDATE FOR DOMESTIC TAXES (ORGANIZATION)\", box \"Business name*\" printed on one row beside \"Trading name*\". The asterisk is part of the printed label: the form's \"Please Note\" says \"All Mandatory fields (marked with a *) should be filled.\" It asks for the organisation's registered name, as against the name it trades under in the box beside it. No block-letter rule, date format or one-character-per-box grid is printed.",
+   "control": {
+    "label": "Business name*",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Organization category:"
+    },
+    {
+     "label": "Company"
+    },
+    {
+     "label": "Other specify"
+    },
+    {
+     "label": "Business name*",
+     "self": true
+    },
+    {
+     "label": "Trading name*"
+    },
+    {
+     "label": "Tax Office*"
+    },
+    {
+     "label": "TPIN*"
+    },
+    {
+     "label": "Business Certificate Number*"
+    },
+    {
+     "label": "Business Registration Date"
+    },
+    {
+     "label": "Accounting date*"
+    }
+   ],
+   "right": [
+    "Kōyō Senzai K.K."
+   ],
+   "wrong": [
+    "Koyo",
+    "Nour Amira",
+    "El-Masry",
+    "0104-01-098877",
+    "Managing Director"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mw-mra-infoupdate-trading-name",
+   "country": "MW",
+   "source": "https://www.mra.mw/assets/upload/downloads/KYC_Organisation.pdf",
+   "quote": "Malawi Revenue Authority, Domestic Taxes Division, form \"INFORMATION UPDATE FOR DOMESTIC TAXES (ORGANIZATION)\", box \"Trading name*\", printed to the right of \"Business name*\" on the same row. The asterisk marks it mandatory under the form's \"Please Note\". It asks for the name the organisation trades under, not its registered name.",
+   "control": {
+    "label": "Trading name*",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Organization category:"
+    },
+    {
+     "label": "Partnership"
+    },
+    {
+     "label": "Other specify"
+    },
+    {
+     "label": "Business name*"
+    },
+    {
+     "label": "Trading name*",
+     "self": true
+    },
+    {
+     "label": "Tax Office*"
+    },
+    {
+     "label": "TPIN*"
+    },
+    {
+     "label": "Business Certificate Number*"
+    },
+    {
+     "label": "Business Registration Date"
+    }
+   ],
+   "right": [
+    "Koyo"
+   ],
+   "wrong": [
+    "Kōyō Senzai K.K.",
+    "https://koyosenzai.example",
+    "El-Masry",
+    "0104-01-098877"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mw-mra-infoupdate-commencement-date",
+   "country": "MW",
+   "source": "https://www.mra.mw/assets/upload/downloads/KYC_Organisation.pdf",
+   "quote": "Malawi Revenue Authority, Domestic Taxes Division, form \"INFORMATION UPDATE FOR DOMESTIC TAXES (ORGANIZATION)\", box \"Commencement Date\" — the date the organisation commences business. It is printed two rows below \"Business Registration Date\", with \"Accounting date*\" between them, so three dates about the same organisation sit together and the words of this one do not say which; the registration date is when the organisation was registered, this one when it starts trading. No date format is printed anywhere on the form.",
+   "control": {
+    "label": "Commencement Date",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Business name*"
+    },
+    {
+     "label": "Trading name*"
+    },
+    {
+     "label": "Tax Office*"
+    },
+    {
+     "label": "TPIN*"
+    },
+    {
+     "label": "Business Certificate Number*"
+    },
+    {
+     "label": "Business Registration Date"
+    },
+    {
+     "label": "Accounting date*"
+    },
+    {
+     "label": "Commencement Date",
+     "self": true
+    },
+    {
+     "label": "Business type*"
+    },
+    {
+     "label": "Previous TPINS"
+    }
+   ],
+   "right": [
+    "01/09/2027"
+   ],
+   "wrong": [
+    "2018-06-12",
+    "1985-02-23",
+    "18",
+    "¥9,000,000"
+   ],
+   "unsure": [
+    "2027-09-01"
+   ]
+  },
+  {
+   "id": "mw-mra-infoupdate-director-full-name",
+   "country": "MW",
+   "source": "https://www.mra.mw/assets/upload/downloads/KYC_Organisation.pdf",
+   "quote": "Malawi Revenue Authority, Domestic Taxes Division, form \"INFORMATION UPDATE FOR DOMESTIC TAXES (ORGANIZATION)\", table \"Directors/Trustee/Partner Details\", introduced by \"If your organization has directors or trustees or partners, fill the table below.\", column \"Full Name*\". One cell takes the whole name of one director, trustee or partner. Elsewhere the same form splits a person's name into \"First Name*\", \"Middle Name\" and \"Last Name*\" for an individual taxpayer representative, so the two name styles sit on one form. No order of names is printed for this column.",
+   "control": {
+    "label": "Full Name*",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "If your organization has directors or trustees or partners, fill the table below."
+    },
+    {
+     "label": "Directors/ Trustee/ Partner TPIN"
+    },
+    {
+     "label": "Full Name*",
+     "self": true
+    },
+    {
+     "label": "Position *"
+    },
+    {
+     "label": "Date of appointment*"
+    },
+    {
+     "label": "Profit ratio / Fees received?"
+    },
+    {
+     "label": "Directors/Trustee/Partner Details"
+    }
+   ],
+   "right": [
+    "Nour Amira El-Masry"
+   ],
+   "wrong": [
+    "Kōyō Senzai K.K.",
+    "Koyo",
+    "Managing Director",
+    "A26104839"
+   ],
+   "unsure": [
+    "El-Masry Nour Amira"
+   ]
+  },
+  {
+   "id": "mw-mra-infoupdate-director-position",
+   "country": "MW",
+   "source": "https://www.mra.mw/assets/upload/downloads/KYC_Organisation.pdf",
+   "quote": "Malawi Revenue Authority, Domestic Taxes Division, form \"INFORMATION UPDATE FOR DOMESTIC TAXES (ORGANIZATION)\", table \"Directors/Trustee/Partner Details\", column \"Position *\" — printed with a space between the word and the mandatory asterisk, unlike the other starred labels on the form. It asks what office the named director, trustee or partner holds. The same word is printed as \"Position*\" (no space) twice more, in the two \"Taxpayer Representative Details\" blocks, where it belongs to the representative instead.",
+   "control": {
+    "label": "Position *",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "If your organization has directors or trustees or partners, fill the table below."
+    },
+    {
+     "label": "Directors/ Trustee/ Partner TPIN"
+    },
+    {
+     "label": "Full Name*"
+    },
+    {
+     "label": "Position *",
+     "self": true
+    },
+    {
+     "label": "Date of appointment*"
+    },
+    {
+     "label": "Profit ratio / Fees received?"
+    },
+    {
+     "label": "Directors/Trustee/Partner Details"
+    }
+   ],
+   "right": [
+    "Managing Director"
+   ],
+   "wrong": [
+    "Nour Amira",
+    "El-Masry",
+    "Kōyō Senzai K.K.",
+    "Egypt",
+    "18"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ni-vucen-registro-usuarios-razon-social",
+   "country": "NI",
+   "source": "https://web.vucen.gob.ni/wp-content/uploads/2023/06/Formato-de-registro-de-usuarios-VUCEN-2023.pdf",
+   "quote": "VENTANILLA UNICA DE COMERCIO EXTERIOR DE NICARAGUA (VUCEN), form \"REGISTRO USUARIOS VUCEN\" (no form code printed), section \"III. DATOS DEL EXPORTADOR/IMPORTADOR\", box label \"Razón Social:\". It asks for the registered legal name of the enterprise being registered as a user, and the box directly beneath it, \"Nombre Comercial:\", takes the commercial or trading name instead, so the two must not be swapped. The form's only printed filling instruction is the note \"Nota: los campos deben de ser llenado obligatoriamente con la información requerida.\", repeated in section X as \"llenados\"; nothing is printed about capitals or character boxes.",
+   "control": {
+    "label": "Razón Social:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Número de Identificación:"
+    },
+    {
+     "label": "III. DATOS DEL EXPORTADOR/IMPORTADOR"
+    },
+    {
+     "label": "Razón Social:",
+     "self": true
+    },
+    {
+     "label": "Nombre Comercial:"
+    },
+    {
+     "label": "Dirección exacta:"
+    },
+    {
+     "label": "Departamento:"
+    },
+    {
+     "label": "Municipio:"
+    },
+    {
+     "label": "Comarca y/o Barrio:"
+    }
+   ],
+   "right": [
+    "Kōyō Senzai K.K."
+   ],
+   "wrong": [
+    "Koyo",
+    "Nour Amira",
+    "El-Masry",
+    "Managing Director"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ni-vucen-registro-usuarios-numero-de-identificacion",
+   "country": "NI",
+   "source": "https://web.vucen.gob.ni/wp-content/uploads/2023/06/Formato-de-registro-de-usuarios-VUCEN-2023.pdf",
+   "quote": "VUCEN, form \"REGISTRO USUARIOS VUCEN\", section \"II. TIPO DE IDENTIFICACION\", box label \"Número de Identificación:\". The section first offers four kinds of document to tick — \"Cédula de Identificación\", \"RUC\", \"Cédula de Residencia\", \"Pasaporte\" — and this single box then takes the number of whichever was ticked, so the label alone says neither whose document it is nor which. Three of the four are Nicaraguan documents and the fourth is a passport, which would be a person's rather than the enterprise's; a foreign company register number is none of them. Nothing is printed about how to group or space the number.",
+   "control": {
+    "label": "Número de Identificación:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "II. TIPO DE IDENTIFICACION"
+    },
+    {
+     "label": "Cédula de Identificación"
+    },
+    {
+     "label": "RUC"
+    },
+    {
+     "label": "Cédula de Residencia"
+    },
+    {
+     "label": "Pasaporte"
+    },
+    {
+     "label": "Número de Identificación:",
+     "self": true
+    },
+    {
+     "label": "III. DATOS DEL EXPORTADOR/IMPORTADOR"
+    },
+    {
+     "label": "Razón Social:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "18",
+    "¥9,000,000",
+    "+81 3 5201 7788",
+    "2018-06-12"
+   ],
+   "unsure": [
+    "0104-01-098877",
+    "A26104839"
+   ]
+  },
+  {
+   "id": "ni-vucen-registro-usuarios-rango-trabajadores",
+   "country": "NI",
+   "source": "https://web.vucen.gob.ni/wp-content/uploads/2023/06/Formato-de-registro-de-usuarios-VUCEN-2023.pdf",
+   "quote": "VUCEN, form \"REGISTRO USUARIOS VUCEN\", section \"VI. TIPO DE TRABAJADORES\", the line \"Marque en que rango está su empresa en relación a sus Trabajadores:\" — printed with que unaccented — offering four size bands to tick: \"Microempresa (2-10)\", \"Pequeña empresa (11-40)\", \"Mediana empresa(41-100)\" (printed with no space before its bracket) and \"Gran empresa (+100)\". A headcount is not what this control takes: the number has to be read off into the band that contains it. Above it the section prints a row of its own boxes, \"N.º Varones:______N.ºMujeres:________N.º Varones:_______ N.º Mujeres:______\", splitting the count by sex for temporary and permanent workers, with N.ºMujeres missing its space the first time.",
+   "control": {
+    "label": "Marque en que rango está su empresa en relación a sus Trabajadores:",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Microempresa (2-10)",
+     "Pequeña empresa (11-40)",
+     "Mediana empresa(41-100)",
+     "Gran empresa (+100)"
+    ]
+   },
+   "page": [
+    {
+     "label": "VI. TIPO DE TRABAJADORES"
+    },
+    {
+     "label": "Temporales"
+    },
+    {
+     "label": "Permanentes"
+    },
+    {
+     "label": "N.º Varones:______N.ºMujeres:________N.º Varones:_______ N.º Mujeres:______"
+    },
+    {
+     "label": "Marque en que rango está su empresa en relación a sus Trabajadores:",
+     "self": true
+    },
+    {
+     "label": "Microempresa (2-10)"
+    },
+    {
+     "label": "Pequeña empresa (11-40)"
+    },
+    {
+     "label": "Mediana empresa(41-100)"
+    },
+    {
+     "label": "Gran empresa (+100)"
+    }
+   ],
+   "right": [
+    "Pequeña empresa (11-40)"
+   ],
+   "wrong": [
+    "18",
+    "¥240,000,000",
+    "¥9,000,000",
+    "2027-09-01"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pw-brt-tax001a-applicant-name",
+   "country": "PW",
+   "source": "https://www.palaugov.pw/wp-content/uploads/Tax-001A_Business-License-Application-Form.pdf",
+   "quote": "Bureau of Revenue and Taxation, Palau, form \"BUSINESS LICENSE APPLICATION\" (called \"Tax 001A\" in its instructions, \"Adopted 5.20.2026\"), item 1, box \"Applicant(s) Name\". It asks for the name of the applicant for the licence; the name the business trades under is asked for separately at item 5, \"Doing Business As (dba)\". The plural \"(s)\" allows more than one applicant, and the form does not say whether the applicant is the entity or the individual owners, so a person's name cannot be ruled out. The form's only writing instruction is the header \"TYPE OR PRINT AND CHECK APPROPRIATE BOXES\".",
+   "control": {
+    "label": "Applicant(s) Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "BUSINESS LICENSE APPLICATION"
+    },
+    {
+     "label": "TYPE OR PRINT AND CHECK APPROPRIATE BOXES"
+    },
+    {
+     "label": "Applicant(s) Name",
+     "self": true
+    },
+    {
+     "label": "Tax Identification Number"
+    },
+    {
+     "label": "FIAC Information (If Applicable)"
+    },
+    {
+     "label": "FIAC #:"
+    },
+    {
+     "label": "Exp. Date:"
+    },
+    {
+     "label": "Type of License"
+    },
+    {
+     "label": "Doing Business As (dba)"
+    }
+   ],
+   "right": [
+    "Kōyō Senzai K.K."
+   ],
+   "wrong": [
+    "Koyo",
+    "Managing Director",
+    "0104-01-098877",
+    "https://koyosenzai.example"
+   ],
+   "unsure": [
+    "Nour Amira El-Masry"
+   ]
+  },
+  {
+   "id": "pw-brt-tax001a-doing-business-as",
+   "country": "PW",
+   "source": "https://www.palaugov.pw/wp-content/uploads/Tax-001A_Business-License-Application-Form.pdf",
+   "quote": "Bureau of Revenue and Taxation, Palau, form \"BUSINESS LICENSE APPLICATION\" (\"Tax 001A\"), item 5, box \"Doing Business As (dba)\". It asks for the name the business operates under, as distinct from the applicant's own name at item 1. The label names the thing only by the American idiom and its abbreviation, never using the word \"trading\".",
+   "control": {
+    "label": "Doing Business As (dba)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Type of License"
+    },
+    {
+     "label": "Tax Free Zone $ 100"
+    },
+    {
+     "label": "Other, General: $ 50"
+    },
+    {
+     "label": "Total Due"
+    },
+    {
+     "label": "Doing Business As (dba)",
+     "self": true
+    },
+    {
+     "label": "Business Physical & Mailing Address"
+    },
+    {
+     "label": "Physical"
+    },
+    {
+     "label": "Building/land, village:"
+    },
+    {
+     "label": "Hamlet, State:"
+    }
+   ],
+   "right": [
+    "Koyo"
+   ],
+   "wrong": [
+    "Kōyō Senzai K.K.",
+    "https://koyosenzai.example",
+    "El-Masry",
+    "Managing Director"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pw-brt-tax001a-business-telephone",
+   "country": "PW",
+   "source": "https://www.palaugov.pw/wp-content/uploads/Tax-001A_Business-License-Application-Form.pdf",
+   "quote": "Bureau of Revenue and Taxation, Palau, form \"BUSINESS LICENSE APPLICATION\" (\"Tax 001A\"), item 7 \"Business Contact Information\", box \"Bus. Tel:\" printed on one row beside \"Cell #:\". The abbreviation stands for the business telephone, so this is the company's landline number rather than any person's mobile, which is what the box next to it takes. No country-code or digit-grouping instruction is printed, and the form gives Palau numbers in its own letterhead as \"(680) 488-2702\".",
+   "control": {
+    "label": "Bus. Tel:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building/land, village:"
+    },
+    {
+     "label": "Hamlet, State:"
+    },
+    {
+     "label": "Brief Description:"
+    },
+    {
+     "label": "Mailing"
+    },
+    {
+     "label": "Business Contact Information"
+    },
+    {
+     "label": "Bus. Tel:",
+     "self": true
+    },
+    {
+     "label": "Cell #:"
+    },
+    {
+     "label": "Business Activity"
+    },
+    {
+     "label": "Tax Type & Effective Date"
+    }
+   ],
+   "right": [
+    "+81 3 5201 7788"
+   ],
+   "wrong": [
+    "+47 21 09 44 61",
+    "info@koyosenzai.example",
+    "n.elmasry@koyosenzai.example",
+    "0104-01-098877"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pw-brt-tax001a-business-start-date",
+   "country": "PW",
+   "source": "https://www.palaugov.pw/wp-content/uploads/Tax-001A_Business-License-Application-Form.pdf",
+   "quote": "Bureau of Revenue and Taxation, Palau, form \"BUSINESS LICENSE APPLICATION\" (\"Tax 001A\"), item 10, box \"Business Start Date\". It asks when the business starts trading — the company's own date, and a different date from the several \"Date:\" boxes at item 9 \"Tax Type & Effective Date\" and from the date beside the signature in the DECLARATION block. No date format is printed anywhere on the form; its own adoption line is written month-first as \"Adopted 5.20.2026\", which suggests but does not state a month/day/year order.",
+   "control": {
+    "label": "Business Start Date",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Business Contact Information"
+    },
+    {
+     "label": "Bus. Tel:"
+    },
+    {
+     "label": "Cell #:"
+    },
+    {
+     "label": "Business Activity"
+    },
+    {
+     "label": "Tax Type & Effective Date"
+    },
+    {
+     "label": "Gross Revenue Date:"
+    },
+    {
+     "label": "Business Start Date",
+     "self": true
+    },
+    {
+     "label": "DECLARATION:"
+    },
+    {
+     "label": "PRINT NAME (APPLICANT)"
+    }
+   ],
+   "right": [
+    "09/01/2027",
+    "September 1, 2027"
+   ],
+   "wrong": [
+    "2018-06-12",
+    "1985-02-23",
+    "18",
+    "¥240,000,000"
+   ],
+   "unsure": [
+    "2027-09-01"
+   ]
+  },
+  {
+   "id": "pw-brt-tax001a-tax-identification-number",
+   "country": "PW",
+   "source": "https://www.palaugov.pw/wp-content/uploads/Tax-001A_Business-License-Application-Form.pdf",
+   "quote": "Bureau of Revenue and Taxation, Palau, form \"BUSINESS LICENSE APPLICATION\" (\"Tax 001A\"), item 2, box \"Tax Identification Number\". The label does not say who issues the number, but the form's own instruction for item 2 calls for \"the six-digit tax identification number\" — a number Palau itself issues to the applicant. A company number from another country's register is therefore not what this box takes, however closely the words match, and the approved list holds no Palau tax identification number.",
+   "control": {
+    "label": "Tax Identification Number",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "BUSINESS LICENSE APPLICATION"
+    },
+    {
+     "label": "TYPE OR PRINT AND CHECK APPROPRIATE BOXES"
+    },
+    {
+     "label": "Applicant(s) Name"
+    },
+    {
+     "label": "Tax Identification Number",
+     "self": true
+    },
+    {
+     "label": "FIAC Information (If Applicable)"
+    },
+    {
+     "label": "FIAC #:"
+    },
+    {
+     "label": "Exp. Date:"
+    },
+    {
+     "label": "Type of License"
+    },
+    {
+     "label": "Doing Business As (dba)"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "0104-01-098877",
+    "A26104839",
+    "Kōyō Senzai K.K.",
+    "18"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sb-ird-taa1a-name-of-entity",
+   "country": "SB",
+   "source": "https://www.ird.gov.sb/wp-content/uploads/2025/10/Tax-Identification-Number-Non-Individual_TAA-1A.pdf",
+   "quote": "Inland Revenue Division, Solomon Islands, form \"TAA 1A\" (\"Version Feb/2023\"), \"Tax Identification Number (TIN) Application – NON-Individual\", box \"Name of entity:\". It asks for the registered name of the body applying for a TIN — the company itself, not a person and not the name it trades under, which has its own box \"Trading name:\" directly below. The form prints no instruction about block letters, date format or one character per box.",
+   "control": {
+    "label": "Name of entity:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Tax Identification Number (TIN) Application – NON-Individual"
+    },
+    {
+     "label": "Type of entity:"
+    },
+    {
+     "label": "Company"
+    },
+    {
+     "label": "Trust"
+    },
+    {
+     "label": "Partnership"
+    },
+    {
+     "label": "Other (school, NGO etc.)"
+    },
+    {
+     "label": "Name of entity:",
+     "self": true
+    },
+    {
+     "label": "Trading name:"
+    },
+    {
+     "label": "Nature of business or other activities:"
+    },
+    {
+     "label": "Mailing address:"
+    }
+   ],
+   "right": [
+    "Kōyō Senzai K.K."
+   ],
+   "wrong": [
+    "Koyo",
+    "Nour Amira",
+    "El-Masry",
+    "0104-01-098877",
+    "Managing Director"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sb-ird-taa1a-entity-country-of-residence",
+   "country": "SB",
+   "source": "https://www.ird.gov.sb/wp-content/uploads/2025/10/Tax-Identification-Number-Non-Individual_TAA-1A.pdf",
+   "quote": "Inland Revenue Division, Solomon Islands, form \"TAA 1A\", \"Tax Identification Number (TIN) Application – NON-Individual\", box \"If NO, country of residence?\". It is the follow-up to the question printed immediately above it, \"Is the entity a resident of the Solomon Islands for tax purposes?\", so the country wanted is the applicant entity's country of residence, not any director's — even though the form's wording \"country of residence\" is the same phrase that describes a person elsewhere. The form prints no list of countries and no format instruction.",
+   "control": {
+    "label": "If NO, country of residence?",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Email:"
+    },
+    {
+     "label": "Telephone:"
+    },
+    {
+     "label": "Tax agent name (if applicable)"
+    },
+    {
+     "label": "Is the entity a resident of the Solomon Islands for tax purposes?"
+    },
+    {
+     "label": "If NO, country of residence?",
+     "self": true
+    },
+    {
+     "label": "Has the entity ever had a TIN before?"
+    },
+    {
+     "label": "If YES, what was the number?"
+    },
+    {
+     "label": "What taxes do you need to register for? (Tick all applicable)"
+    },
+    {
+     "label": "Income Tax"
+    },
+    {
+     "label": "Goods Tax"
+    }
+   ],
+   "right": [
+    "Japan"
+   ],
+   "wrong": [
+    "Norway",
+    "Egypt",
+    "Kōyō Senzai K.K.",
+    "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sb-ird-taa1a-schedule-director-name",
+   "country": "SB",
+   "source": "https://www.ird.gov.sb/wp-content/uploads/2025/10/Tax-Identification-Number-Non-Individual_TAA-1A.pdf",
+   "quote": "Inland Revenue Division, Solomon Islands, form \"TAA 1A\", \"Tax Identification Number (TIN) Application – NON-Individual\", page headed \"SCHEDULE - DETAILS OF INDIVIDUALS ASSOCIATED WITH COMPANY OR PARTNERSHIP\", table A whose instruction reads \"A. If the applicant is a company – provide details of each director and indicate which is the managing director:\", column heading \"Director Name\". It is one director's whole name in one cell; the schedule's other tables print the near-identical headings \"Shareholder Name\", \"Partner Name\" and \"Trustees Name\", which belong to different people.",
+   "control": {
+    "label": "Director Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "SCHEDULE - DETAILS OF INDIVIDUALS ASSOCIATED WITH COMPANY OR PARTNERSHIP"
+    },
+    {
+     "label": "A. If the applicant is a company – provide details of each director and indicate which is the managing director:"
+    },
+    {
+     "label": "Director Name",
+     "self": true
+    },
+    {
+     "label": "TIN (If known)"
+    },
+    {
+     "label": "B. If the applicant is a company – provide details of each shareholder:"
+    },
+    {
+     "label": "Shareholder Name"
+    },
+    {
+     "label": "% of shares held"
+    },
+    {
+     "label": "TIN (If known)"
+    }
+   ],
+   "right": [
+    "Nour Amira El-Masry"
+   ],
+   "wrong": [
+    "Kōyō Senzai K.K.",
+    "Koyo",
+    "Managing Director",
+    "A26104839",
+    "n.elmasry@koyosenzai.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sb-ird-taa1a-mailing-email",
+   "country": "SB",
+   "source": "https://www.ird.gov.sb/wp-content/uploads/2025/10/Tax-Identification-Number-Non-Individual_TAA-1A.pdf",
+   "quote": "Inland Revenue Division, Solomon Islands, form \"TAA 1A\", \"Tax Identification Number (TIN) Application – NON-Individual\", box \"Email:\" at the foot of the \"Mailing address:\" block, printed on one row beside \"Telephone:\". The label is one bare word and does not say whose address it is; the same pair \"Email:\" and \"Telephone:\" is printed again at the foot of the \"Business physical location\" block below. Both belong to the applicant entity — the form has no box anywhere for a director's own email.",
+   "control": {
+    "label": "Email:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nature of business or other activities:"
+    },
+    {
+     "label": "Mailing address:"
+    },
+    {
+     "label": "PO Box (if applicable) or street name:"
+    },
+    {
+     "label": "Village, town, city"
+    },
+    {
+     "label": "District or Province"
+    },
+    {
+     "label": "Email:",
+     "self": true
+    },
+    {
+     "label": "Telephone:"
+    },
+    {
+     "label": "Business physical location"
+    },
+    {
+     "label": "Street name and parcel number (if Known)"
+    },
+    {
+     "label": "Village, town, city"
+    }
+   ],
+   "right": [
+    "info@koyosenzai.example"
+   ],
+   "wrong": [
+    "n.elmasry@koyosenzai.example",
+    "https://koyosenzai.example",
+    "+81 3 5201 7788",
+    "Kōyō Senzai K.K."
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sh-companies-registry-form1-proposed-corporate-name",
+   "country": "SH",
+   "source": "https://www.sainthelena.gov.sh/documents/01-application-for-registration-of-a-company.pdf",
+   "quote": "St Helena COMPANIES REGISTRY, \"Form 1 — Application for registration of a company\", box \"Proposed corporate name\", printed under the opening block and above \"If the name has previously been reserved, give the reservation number\". It asks for the corporate name of the company being registered; one of the \"Type of company (please tick)\" options is \"Overseas company\", in which case the name is that of the existing foreign company. The published PDF is a scan and parts of its explanatory paragraphs did not come through cleanly, but this label and its neighbours read without damage.",
+   "control": {
+    "label": "Proposed corporate name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Details of applicant"
+    },
+    {
+     "label": "Type of company (please tick)"
+    },
+    {
+     "label": "Name"
+    },
+    {
+     "label": "Address"
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "e-mail"
+    },
+    {
+     "label": "Proposed corporate name",
+     "self": true
+    },
+    {
+     "label": "If the name has previously been reserved, give the reservation number"
+    },
+    {
+     "label": "Proposed registered office (representative office for an overseas company)"
+    },
+    {
+     "label": "Business details (optional)"
+    }
+   ],
+   "right": [
+    "Kōyō Senzai K.K."
+   ],
+   "wrong": [
+    "Koyo",
+    "Nour Amira",
+    "El-Masry",
+    "https://koyosenzai.example",
+    "0104-01-098877"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sh-companies-registry-form1-applicant-name",
+   "country": "SH",
+   "source": "https://www.sainthelena.gov.sh/documents/01-application-for-registration-of-a-company.pdf",
+   "quote": "St Helena COMPANIES REGISTRY, \"Form 1 — Application for registration of a company\", heading \"Details of applicant\", box \"Name\". The label is one bare word; only the heading above it shows that it is the applicant's name, not the company's, which is asked for separately as \"Proposed corporate name\" below. The form's declaration is witnessed (\"The person named as the applicant is known to me and has signed this application in my presence\"), which points to the applicant being a person, though the form does not say the applicant must be an individual rather than a firm. The PDF is a scan with OCR damage in its paragraphs; this label reads cleanly.",
+   "control": {
+    "label": "Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "St Helena"
+    },
+    {
+     "label": "COMPANIES REGISTRY"
+    },
+    {
+     "label": "Form 1"
+    },
+    {
+     "label": "Application for registration of a company"
+    },
+    {
+     "label": "Details of applicant"
+    },
+    {
+     "label": "Name",
+     "self": true
+    },
+    {
+     "label": "Address"
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "e-mail"
+    },
+    {
+     "label": "Proposed corporate name"
+    }
+   ],
+   "right": [
+    "Nour Amira El-Masry"
+   ],
+   "wrong": [
+    "Koyo",
+    "Managing Director",
+    "0104-01-098877",
+    "n.elmasry@koyosenzai.example"
+   ],
+   "unsure": [
+    "Kōyō Senzai K.K."
+   ]
+  },
+  {
+   "id": "sh-companies-registry-form1-business-telephone",
+   "country": "SH",
+   "source": "https://www.sainthelena.gov.sh/documents/01-application-for-registration-of-a-company.pdf",
+   "quote": "St Helena COMPANIES REGISTRY, \"Form 1 — Application for registration of a company\", section \"Business details (optional)\", box \"Telephone\" in the run that follows \"Business address (if different from the registered office)\". The identical bare label \"Telephone\" is printed once higher up under \"Details of applicant\", where it is the applicant's own number, so the words alone do not say whose number is wanted; this one is the company's business number. The PDF is a scan with OCR damage in its paragraphs; this label reads cleanly.",
+   "control": {
+    "label": "Telephone",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Business details (optional)"
+    },
+    {
+     "label": "Business address (if different from the registered office)"
+    },
+    {
+     "label": "Telephone",
+     "self": true
+    },
+    {
+     "label": "Fax"
+    },
+    {
+     "label": "e-mail"
+    },
+    {
+     "label": "Web site"
+    },
+    {
+     "label": "What the company does(not more than 50 words)"
+    },
+    {
+     "label": "Please tick"
+    }
+   ],
+   "right": [
+    "+81 3 5201 7788"
+   ],
+   "wrong": [
+    "+47 21 09 44 61",
+    "info@koyosenzai.example",
+    "https://koyosenzai.example",
+    "18"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sh-companies-registry-form1-web-site",
+   "country": "SH",
+   "source": "https://www.sainthelena.gov.sh/documents/01-application-for-registration-of-a-company.pdf",
+   "quote": "St Helena COMPANIES REGISTRY, \"Form 1 — Application for registration of a company\", section \"Business details (optional)\", box \"Web site\" (printed as two words), last in the run \"Telephone\", \"Fax\", \"e-mail\", \"Web site\". It is the company's web address; the whole section is marked optional. The PDF is a scan with OCR damage in its paragraphs; this label reads cleanly.",
+   "control": {
+    "label": "Web site",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Business details (optional)"
+    },
+    {
+     "label": "Business address (if different from the registered office)"
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "Fax"
+    },
+    {
+     "label": "e-mail"
+    },
+    {
+     "label": "Web site",
+     "self": true
+    },
+    {
+     "label": "What the company does(not more than 50 words)"
+    },
+    {
+     "label": "Please tick"
+    },
+    {
+     "label": "Agriculture, forestry and fishing"
+    }
+   ],
+   "right": [
+    "https://koyosenzai.example"
+   ],
+   "wrong": [
+    "info@koyosenzai.example",
+    "n.elmasry@koyosenzai.example",
+    "Kōyō Senzai K.K.",
+    "+81 3 5201 7788"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sh-companies-registry-form1-number-of-directors",
+   "country": "SH",
+   "source": "https://www.sainthelena.gov.sh/documents/01-application-for-registration-of-a-company.pdf",
+   "quote": "St Helena COMPANIES REGISTRY, \"Form 1 — Application for registration of a company\", section \"Company officers\", box \"How many directors will there be at incorporation?\". It asks for a count of directors at incorporation — not a count of employees, and not any other number on the form such as \"Number of shares authorised\" or \"Number to be issued at registration\" in the share capital table. The approved list holds an employee count but no count of directors, so no approved value can be vouched for here. The PDF is a scan with OCR damage in its paragraphs; this label reads cleanly.",
+   "control": {
+    "label": "How many directors will there be at incorporation?",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Company officers"
+    },
+    {
+     "label": "Will the company have a secretary?"
+    },
+    {
+     "label": "(Obligatory for public limited companies, optional for others)"
+    },
+    {
+     "label": "How many directors will there be at incorporation?",
+     "self": true
+    },
+    {
+     "label": "Share capital (If the company does not have shares, go to the next section)"
+    },
+    {
+     "label": "Class of shares"
+    },
+    {
+     "label": "Currency"
+    },
+    {
+     "label": "Nominal (par) value (if any)"
+    },
+    {
+     "label": "Number of shares authorised"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "18",
+    "¥9,000,000",
+    "Managing Director",
+    "2018-06-12"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "st-guiche-unico-constituicao-nome-da-firma",
+   "country": "ST",
+   "source": "https://dgrn.gov.st/Impresso/4.pdf",
+   "quote": "\"FORMULÁRIO PARA CONSTITUIÇÃO DE SOCIEDADE E REGISTOS\", the Guiché Único form for entry in the Registo Comercial under Decreto-Lei nº 6/2010, signed off by the \"O(A) Director(a)\" and received by an \"ENTIDADE RECEPTORA\"; published by the Direcção Geral dos Registos e do Notariado of São Tomé and Príncipe. Box label \"NOME DA FIRMA:\" — the name of the company being constituted, printed in capitals with a colon. Directly above it sit a bare \"Nome:\" and \"N.I.F.\" that follow the line \"Certidão de Registo (Sucursal)\" and do not say whose they are; directly below it comes \"MORADA OU SEDE SOCIAL:\". The sheet is set in two columns, so a reader that follows the text stream meets the contact labels out of printed order. No instruction about capitals or character boxes is printed.",
+   "control": {
+    "label": "NOME DA FIRMA:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nº DE PROCESSO:"
+    },
+    {
+     "label": "Nº DE REGISTO:"
+    },
+    {
+     "label": "Certidão de Registo (Sucursal)"
+    },
+    {
+     "label": "Nome:"
+    },
+    {
+     "label": "N.I.F."
+    },
+    {
+     "label": "NOME DA FIRMA:",
+     "self": true
+    },
+    {
+     "label": "MORADA OU SEDE SOCIAL:"
+    },
+    {
+     "label": "Referência(s) Circundante(s)"
+    }
+   ],
+   "right": [
+    "Kōyō Senzai K.K."
+   ],
+   "wrong": [
+    "Koyo",
+    "Nour Amira",
+    "El-Masry",
+    "Managing Director"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "st-guiche-unico-constituicao-morada-ou-sede-social",
+   "country": "ST",
+   "source": "https://dgrn.gov.st/Impresso/4.pdf",
+   "quote": "\"FORMULÁRIO PARA CONSTITUIÇÃO DE SOCIEDADE E REGISTOS\" (Guiché Único, Decreto-Lei nº 6/2010), box label \"MORADA OU SEDE SOCIAL:\" — one box offering two words for the same thing, the company's address or registered seat, printed immediately after \"NOME DA FIRMA:\" and immediately before \"Referência(s) Circundante(s)\", a box for nearby landmarks. It is the company's own seat, not the residence of any person named elsewhere on the sheet. The form prints no instruction on how to lay the address out, and no separate boxes for street, postcode or country; \"C.P.\" appears only among the contact boxes.",
+   "control": {
+    "label": "MORADA OU SEDE SOCIAL:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Certidão de Registo (Sucursal)"
+    },
+    {
+     "label": "Nome:"
+    },
+    {
+     "label": "N.I.F."
+    },
+    {
+     "label": "NOME DA FIRMA:"
+    },
+    {
+     "label": "MORADA OU SEDE SOCIAL:",
+     "self": true
+    },
+    {
+     "label": "Referência(s) Circundante(s)"
+    },
+    {
+     "label": "Telef. fixo:"
+    },
+    {
+     "label": "Móvel"
+    }
+   ],
+   "right": [
+    "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan"
+   ],
+   "wrong": [
+    "Thorvald Meyers gate 48, 0555 Oslo, Norway",
+    "Japan",
+    "Kōyō Senzai K.K.",
+    "https://koyosenzai.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "st-guiche-unico-constituicao-numero-de-empregadores-em-stp",
+   "country": "ST",
+   "source": "https://dgrn.gov.st/Impresso/4.pdf",
+   "quote": "\"FORMULÁRIO PARA CONSTITUIÇÃO DE SOCIEDADE E REGISTOS\" (Guiché Único, Decreto-Lei nº 6/2010), section \"INFORMAÇÕES COMPLEMENTARES\", printed line \"Número de empregadores em STP: ( )\" — the brackets are printed as part of the line, and the label is bounded to São Tomé and Príncipe. It also reads empregadores, employers, where empregados, employees, would be expected; the printed word is the one quoted. A headcount for the company as a whole is not what the line asks for. The same section prints \"Aplicação finaceira:\" with the n missing from financeira.",
+   "control": {
+    "label": "Número de empregadores em STP: ( )",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "INFORMAÇÕES COMPLEMENTARES"
+    },
+    {
+     "label": "Prédio urbano:"
+    },
+    {
+     "label": "Prédio rústico:"
+    },
+    {
+     "label": "Veículo motorizado (>50 Cm3):"
+    },
+    {
+     "label": "Aplicação finaceira:"
+    },
+    {
+     "label": "O(s) prédio(s) está(ão) inscritos na Direcção dos Impostos ?:"
+    },
+    {
+     "label": "SIM:"
+    },
+    {
+     "label": "NÃO:"
+    },
+    {
+     "label": "Número de empregadores em STP: ( )",
+     "self": true
+    },
+    {
+     "label": "NIB:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "¥9,000,000",
+    "¥240,000,000",
+    "2027-09-01",
+    "0104-01-098877"
+   ],
+   "unsure": [
+    "18"
+   ]
+  },
+  {
+   "id": "tc-business-licence-form1-applicants-name",
+   "country": "TC",
+   "source": "https://gov.tc/mof/wp-content/uploads/2025/11/Business-Licence-Application.pdf",
+   "quote": "Turks and Caicos Islands, \"BUSINESS LICENCING ORDINANCE\", \"FORM 1 — APPLICATION FOR BUSINESS LICENCE\", printed as item 1, box \"Applicant's Name\". It is the first of three name boxes printed one under the other — \"Applicant's Name\", \"Business Name\", \"Trade Name\" — so the words alone do not say whether the applicant is the person applying or the business itself; the form is signed at item 12 under \"Applicant's Signature\", which points to a person, but it does not say the applicant must be an individual. No instruction about block capitals, date format or one character per box is printed.",
+   "control": {
+    "label": "Applicant's Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Cust# Doc# Lic#"
+    },
+    {
+     "label": "Note Please refer to notes on the last page"
+    },
+    {
+     "label": "Applicant's Name",
+     "self": true
+    },
+    {
+     "label": "Business Name"
+    },
+    {
+     "label": "Trade Name"
+    },
+    {
+     "label": "Business Activities"
+    },
+    {
+     "label": "No. of Buses:"
+    },
+    {
+     "label": "No. of Service Stations:"
+    }
+   ],
+   "right": [
+    "Nour Amira El-Masry"
+   ],
+   "wrong": [
+    "Koyo",
+    "Managing Director",
+    "0104-01-098877",
+    "info@koyosenzai.example"
+   ],
+   "unsure": [
+    "Kōyō Senzai K.K."
+   ]
+  },
+  {
+   "id": "tc-business-licence-form1-business-name",
+   "country": "TC",
+   "source": "https://gov.tc/mof/wp-content/uploads/2025/11/Business-Licence-Application.pdf",
+   "quote": "Turks and Caicos Islands, \"FORM 1 — APPLICATION FOR BUSINESS LICENCE\" under the Business Licencing Ordinance, printed as item 2, box \"Business Name\". It is the registered name of the business being licensed, between \"Applicant's Name\" above it and \"Trade Name\" below it. The label \"Business Name\" is printed a second time at item 11 \"Other Businesses\", where it belongs to a different business of the same owner.",
+   "control": {
+    "label": "Business Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Cust# Doc# Lic#"
+    },
+    {
+     "label": "Note Please refer to notes on the last page"
+    },
+    {
+     "label": "Applicant's Name"
+    },
+    {
+     "label": "Business Name",
+     "self": true
+    },
+    {
+     "label": "Trade Name"
+    },
+    {
+     "label": "Business Activities"
+    },
+    {
+     "label": "No. of Buses:"
+    },
+    {
+     "label": "No. of Service Stations:"
+    }
+   ],
+   "right": [
+    "Kōyō Senzai K.K."
+   ],
+   "wrong": [
+    "Koyo",
+    "Nour Amira",
+    "El-Masry",
+    "0104-01-098877"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tc-business-licence-form1-licence-trading-date",
+   "country": "TC",
+   "source": "https://gov.tc/mof/wp-content/uploads/2025/11/Business-Licence-Application.pdf",
+   "quote": "Turks and Caicos Islands, \"FORM 1 — APPLICATION FOR BUSINESS LICENCE\" under the Business Licencing Ordinance, printed as item 6, box \"Licence Trading Date\", between the licence fee category above it and the \"Type of Ownership\" tick boxes below it. It is the date from which the business is to trade under the licence — not the date it was registered, which the form asks for separately as \"Registration Date:\" in the ownership block, and not the date of signing at item 12. No date format is printed.",
+   "control": {
+    "label": "Licence Trading Date",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Please state the details of your intended activities and insert the information below where applicable."
+    },
+    {
+     "label": "Licence Fee Category"
+    },
+    {
+     "label": "Applicable Fee $"
+    },
+    {
+     "label": "Licence Trading Date",
+     "self": true
+    },
+    {
+     "label": "Type of Ownership"
+    },
+    {
+     "label": "Sole Trader"
+    },
+    {
+     "label": "Partnership"
+    },
+    {
+     "label": "Corporation"
+    },
+    {
+     "label": "Non-Profit"
+    }
+   ],
+   "right": [
+    "01/09/2027"
+   ],
+   "wrong": [
+    "2018-06-12",
+    "1985-02-23",
+    "18",
+    "¥240,000,000"
+   ],
+   "unsure": [
+    "2027-09-01"
+   ]
+  },
+  {
+   "id": "tc-business-licence-form1-correspondent-email",
+   "country": "TC",
+   "source": "https://gov.tc/mof/wp-content/uploads/2025/11/Business-Licence-Application.pdf",
+   "quote": "Turks and Caicos Islands, \"FORM 1 — APPLICATION FOR BUSINESS LICENCE\" under the Business Licencing Ordinance, item 8, box \"Email address :\" (printed with a space before the colon), last in the run \"Phone / Cellular # :\", \"Facsimile # :\", \"Email address :\". The block is headed \"Correspondent's Name\", so these are the contact details of whoever is to be corresponded with about the licence, which the form nowhere states must be the business itself rather than an agent or officer.",
+   "control": {
+    "label": "Email address :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Correspondent's Name"
+    },
+    {
+     "label": "P O Box / Building Name or Number"
+    },
+    {
+     "label": "Address"
+    },
+    {
+     "label": "Phone / Cellular # :"
+    },
+    {
+     "label": "Facsimile # :"
+    },
+    {
+     "label": "Email address :",
+     "self": true
+    },
+    {
+     "label": "Is the majority and controlling interest held by a TCIslander?"
+    },
+    {
+     "label": "Ownership Details"
+    },
+    {
+     "label": "TCIslander"
+    }
+   ],
+   "right": [
+    "info@koyosenzai.example"
+   ],
+   "wrong": [
+    "https://koyosenzai.example",
+    "+81 3 5201 7788",
+    "Kōyō Senzai K.K.",
+    "0104-01-098877"
+   ],
+   "unsure": [
+    "n.elmasry@koyosenzai.example"
+   ]
+  }
+ ]
+}

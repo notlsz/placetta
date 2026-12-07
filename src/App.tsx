@@ -15,7 +15,6 @@ import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
 import { AgentPanel } from "./AgentPanel";
 import { OdeliaHere } from "./OdeliaHere";
 import { Composer } from "./Composer";
-import { AgentBot } from "./Bot";
 import { HOLD_MINUTES, startHold } from "./hold";
 import { finishWork, stampFilings } from "./finish";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
@@ -1719,7 +1718,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         <ul className="nav">
           {nav.map(n => (
             <li key={n.v}><a {...navLink(n.v)} aria-current={current(n.v) ? "page" : undefined} title={slim ? t(n.k) : undefined}>
-              {n.v === "odelia" ? <span className="nav-bot" aria-hidden="true"><AgentBot size={22} busy={busy} task={busy ? step?.state : undefined} interactive={false} /></span> : <n.Icon />}
+              {n.v === "odelia" ? <span className="nav-odelia" aria-hidden="true"><I.odelia />{busy && <i className="nav-live" />}</span> : <n.Icon />}
               <span>{t(n.k)}</span>{badge[n.v] && !current(n.v) ? <em>{badge[n.v]}</em> : null}
             </a></li>
           ))}
@@ -1796,7 +1795,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
             <nav className="tabbar" aria-label={t("nav_more")}>
               {nav.map(n => (
                 <a key={n.v} {...navLink(n.v)} aria-current={current(n.v) ? "page" : undefined}>
-                  {n.v === "odelia" ? <span className="nav-bot" aria-hidden="true"><AgentBot size={24} busy={busy} task={busy ? step?.state : undefined} interactive={false} /></span> : <n.Icon />}
+                  {n.v === "odelia" ? <span className="nav-odelia" aria-hidden="true"><I.odelia />{busy && <i className="nav-live" />}</span> : <n.Icon />}
                   {/* the count sits level with the label, in the label's grey, as on the desktop list (panel 3) */}
                   <span>{t(n.k)}{badge[n.v] && !current(n.v) ? <em>{badge[n.v]}</em> : null}</span>
                 </a>

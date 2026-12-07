@@ -288,7 +288,9 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
   const fills = evs.slice(lastPage + 1).filter(e => e.kind === "fill");
   const paneFrame = state === "done" ? run.frames.find(x => x.kind === "done") ?? nowFrame : nowFrame;
   const panePage: PanePage | null = run.sample
-    ? { kind: "sample", page: paneFrame ?? null, filled: playing ? fills.length : Infinity, focus: playing && evs.at(-1)?.kind === "fill" ? evs.at(-1)?.row ?? null : null, agency: run.app.agency, confirmation: run.confirmation }
+    ? { kind: "sample", page: paneFrame ?? null, filled: playing ? fills.length : Infinity, focus: playing && evs.at(-1)?.kind === "fill" ? evs.at(-1)?.row ?? null : null, agency: run.app.agency, confirmation: run.confirmation,
+      // the button she's pressing as the step shows, so her cursor presses it on the page (src/presence.ts)
+      pressing: playing ? (evs.at(-1)?.kind === "click" ? "next" : evs.at(-1)?.kind === "submit" ? "submit" : null) : null }
     : (paneMode === "mine" || paneMode === "step") && f?.handoff_url ? { kind: "live", url: embedUrl(f.handoff_url) }
     : paneFrame ? { kind: "picture", node: <Shot frame={paneFrame} host={run.host} /> } : null;
 
