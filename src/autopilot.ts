@@ -7,6 +7,7 @@ import { detectInjection } from "./security/detect";
 import { preflight } from "./smart";
 import { agentCheck, agentOf, agentState, presigned } from "./agentPacket";
 import type { Application, Approval, Workspace } from "./model";
+import { money as fmtMoney } from "./time";
 
 /* ------------------------------------------------------------------ *
  * Autopilot: one setup, then Odelia files on her own, within the law.
@@ -87,6 +88,7 @@ export function feeOf(a: Application): number | null {
 }
 const lc = (s: string) => s.toLowerCase().trim();
 const money = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+const moneyIn = (n: number, currency: string) => (currency === "USD" ? money(n) : fmtMoney(n, currency));
 
 /** What the sign sheet offers, ticked: every store, agency and filing type in the plan that isn't filed yet. */
 export function defaultScope(w: Workspace): AutopilotScope {
@@ -155,6 +157,9 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
   const app = w.apps.find(x => x.id === ap.app);
   const store = app ? storeOf(w, app.id) : "business", agency = app ? agencyOf(app) : "";
   const fee = app ? feeOf(app) : null;
+  // the caps are US dollars (Settings and the database's autopilot_file); a fee in another currency is never compared
+  // with them as if it were dollars, and no dollar card is made for it
+  const cur = (app?.currency ?? "USD").toUpperCase(), foreign = cur !== "USD" && fee !== 0;
   const form = app?.official;
   const sign = signPath(form, o.plain);
   const out = (ok: boolean): AutopilotCheck => ({ ok, needs, team, sign, fee, store, agency, ...(form ? { form } : {}), passed });
@@ -175,7 +180,8 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
     if (!needs.some(n => n.kind === "scope")) passed.push("scope");
     // the fee: known, within the per-filing cap and this month's. With single-use cards on, a fee the agency only states
     // later still fits: the card can't spend past the per-filing cap, and the database reserves the cap toward the month
-    if (fee === null && o.issuing && !!paymentOf(form) && !["none", "in_person"].includes(paymentOf(form)!)) {
+    if (foreign) needs.push({ kind: "cap", why: B(`The agency's fee is in ${cur}, and your Autopilot caps are in US dollars, so it can't be held to them.`, `机构费用以 ${cur} 计，而您的自动驾驶上限以美元计，无法对照上限。`) });
+    else if (fee === null && o.issuing && !!paymentOf(form) && !["none", "in_person"].includes(paymentOf(form)!)) {
       if ((o.month ?? monthUsed(w, o.now)) + g.capFiling > g.capMonth) needs.push({ kind: "cap", why: B(`Its fee isn't known yet, and your ${money(g.capFiling)} per-filing cap would take this month past your ${money(g.capMonth)} monthly cap.`, `费用尚未确定，按单项上限 ${money(g.capFiling)} 计将超过每月上限 ${money(g.capMonth)}。`) });
       else passed.push("fee cap (held by the card)");
     } else if (fee === null) needs.push({ kind: "cap", why: B("The agency's fee isn't known yet, so it can't be held to your cap.", "机构费用尚未确定，无法对照您的上限。") });
@@ -203,7 +209,7 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
   else passed.push("no planted instructions");
 
   // two owners under a business rule: the owners' own taps, never Autopilot's
-  if (ap.second || (w.controls?.business ?? []).some(r => r.on !== false && r.then.action === "second_owner" && (r.when.event === "filing_approval" || (r.when.event === "fee_over" && (fee ?? Infinity) > Number(r.when.amount ?? 0)))))
+  if (ap.second || (w.controls?.business ?? []).some(r => r.on !== false && r.then.action === "second_owner" && (r.when.event === "filing_approval" || (r.when.event === "fee_over" && (foreign || (fee ?? Infinity) > Number(r.when.amount ?? 0))))))
     needs.push({ kind: "law", why: B("Your business rule wants two owners to approve it.", "您的业务规则要求两位所有者批准。") });
 
   // the route: Odelia sends it on the agency's site, by email, fax or mail; Placetta sends it as the business's named
@@ -239,10 +245,10 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
   // the fee: who pays, and when. With single-use cards on, Placetta pays a known fee within both caps from a card made
   // for that one filing (the spend function); a contractor's application carries the contractor's fee
   const pay = paymentOf(form);
-  const cardOk = !!o.issuing && state === "live" && !needs.some(n => n.kind === "cap") && !!pay && pay !== "none" && pay !== "in_person";
+  const cardOk = !!o.issuing && !foreign && state === "live" && !needs.some(n => n.kind === "cap") && !!pay && pay !== "none" && pay !== "in_person";
   if (contractor) { /* the contractor's own application and fee */ }
   else if (cardOk) { if (fee! > 0 || pay === "invoice") passed.push("single-use card"); }
-  else if (fee !== null && fee > 0 && (pay === "portal" || pay === undefined) && route === "portal") needs.push({ kind: "card", why: B(`The agency takes its fee (${money(fee)}) by card on its own site, and Placetta never types a card number: you pay it when Odelia reaches that page.`, `机构在其网站上刷卡收取费用（${money(fee)}），快哉从不输入卡号：Odelia 到达付款页面时由您支付。`) });
+  else if (fee !== null && fee > 0 && (pay === "portal" || pay === undefined) && route === "portal") needs.push({ kind: "card", why: B(`The agency takes its fee (${moneyIn(fee, cur)}) by card on its own site, and Placetta never types a card number: you pay it when Odelia reaches that page.`, `机构在其网站上刷卡收取费用（${moneyIn(fee, cur)}），快哉从不输入卡号：Odelia 到达付款页面时由您支付。`) });
   else if (pay === "portal" && route === "portal" && fee === null) needs.push({ kind: "card", why: B("The agency takes its fee by card on its own site: you pay it when Odelia reaches that page.", "机构在其网站上刷卡收费：Odelia 到达付款页面时由您支付。") });
   if (!contractor && !cardOk && (pay === "with_filing" || pay === "in_person")) needs.push({ kind: "card", why: pay === "in_person" ? B("The agency takes its fee in person.", "机构要求当面缴费。") : B("A check or card form has to go with the filing, and Placetta never sends money.", "申请须随附支票或刷卡授权表，快哉从不代付款项。") });
   if (!contractor && !cardOk && pay === "invoice") needs.push({ kind: "invoice", after: true, why: B("The agency bills after it has the filing: Odelia files it, and you pay the bill when it comes.", "机构收到申请后才开账单：Odelia 提交后，账单到了由您支付。") });

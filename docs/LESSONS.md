@@ -5198,3 +5198,24 @@ the count is worked out, not what the box measures.
 - A unit in brackets beside "per" and a figure is a rate (`PER_RATE`), and is left out before a box is read as an area's;
   "Seats per 1,000 sq ft" and "(maximum, per m2 of dining area)" still are no count's.
 - A rule that refuses on a word is tested on boxes where that word stands beside another that changes it.
+## 2026-12-07: a fee in pounds, euros or Hong Kong dollars was held to a dollar cap as if it were dollars
+
+**What happened.** The bug hunt took the currency-marks fix (an amount written with its digits and no currency) and
+looked for the same mistake wherever an agency's fee meets a number in dollars. Autopilot held a £450, €480, CHF 400 or
+KWD 150 fee to a $500 per-filing cap as if it were $450, so it would have filed and paid more than the owner allowed. A
+business rule "when a fee over $500 is requested, a second owner approves it too" let the same fees through with one
+owner, and its message said "$450". The voice approval pushed today read every fee aloud in dollars: a HK$1,200 filing
+was read back as "$1,200".
+
+**Why.** An application carries its fees' currency (`currency`, USD when absent), but the cap, the rule's amount and
+the readback each took the fee's number alone, and each had its own `$` formatter.
+
+**Rules.**
+- A fee is compared with an amount only in the same currency. Autopilot's caps and a business rule's amount are US
+  dollars: a fee in another currency is never held to them as dollars. Autopilot keeps it for the owner, saying why,
+  and makes no dollar card for it. A rule's "fee over" counts it as over.
+- A fee is shown, written and read aloud in its own currency (`money(n, currency)` in `src/time.ts`), never with a
+  bare `$` unless it is in dollars.
+- Not done here: the database's `autopilot_file` and `needs_two_owners` compare the fee with the caps the same way. The
+  app's check now stops a fee in another currency before it reaches them; the server's own check still needs the
+  currency (a migration, for a session that can change the database).
