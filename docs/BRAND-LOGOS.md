@@ -1,6 +1,7 @@
 # Brand-wall logos: where each came from
 
-Every logo on the Customers page's brand wall (`BR` in site/customers.html) has a row here. `npm run test:seo` fails a wall logo
+Every logo on the Customers page's brand wall (`BR` in site/customers.html) has a row here, and so does every logo it
+added to the Partners wall (`PT`) and the government lists (`GW`, `GH`). `npm run test:seo` fails a wall logo
 without one. The rule (docs/LESSONS.md, 2026-12-04 and 2026-12-06): a wall logo comes from the brand's own current site, its
 header file or the mark inside the page, fetched in the browser and checked by SHA-256 against the page's own copy at copy time.
 Wikimedia Commons only when the brand's site has none we can reach or none usable, and then checked against what the brand
