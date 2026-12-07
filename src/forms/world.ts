@@ -60,7 +60,7 @@ export const COUNTRIES: Country[] = [
   { code: "CL", en: "Chile", zh: "智利", currency: "CLP", names: /\bchile\b|智利/i },
   { code: "CO", en: "Colombia", zh: "哥伦比亚", currency: "COP", names: /\bcolombia\b|哥伦比亚/i },
   { code: "AR", en: "Argentina", zh: "阿根廷", currency: "ARS", names: /\bargentina\b|阿根廷/i },
-  { code: "PE", en: "Peru", zh: "秘鲁", currency: "PEN", names: /\bperu\b|\bperú\b|秘鲁/i },
+  { code: "PE", en: "Peru", zh: "秘鲁", currency: "PEN", names: /\bper[uú](?![a-z0-9_])|秘鲁/i },
   { code: "SG", en: "Singapore", zh: "新加坡", currency: "SGD", names: /\bsingapore\b|新加坡/i },
   { code: "MY", en: "Malaysia", zh: "马来西亚", currency: "MYR", names: /\bmalaysia\b|马来西亚/i },
   { code: "TH", en: "Thailand", zh: "泰国", currency: "THB", names: /\bthailand\b|泰国/i },

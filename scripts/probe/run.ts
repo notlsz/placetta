@@ -167,7 +167,7 @@ async function call(fn: string, body: unknown, auth: { jwt?: string; monitor?: b
   return { status: res.status, json };
 }
 
-type RunRow = { id: string; status: string; reply: { text?: { en: string; zh: string }[] } | null; error: string | null; cost_usd?: number | null };
+type RunRow = { id: string; status: string; reply: { text?: { en: string; zh: string }[]; asks?: { label: string }[] } | null; error: string | null; cost_usd?: number | null };
 /** Starts a run as this member and waits for it to finish (including any store runs it split into). */
 async function ask(p: Person, ws: string, prompt: string, lang: "en" | "zh" = "en", minutes = 9, history: { role: "user" | "assistant"; content: string }[] = []): Promise<{ run?: RunRow; status: number; error?: string }> {
   const r = await call("agent-run", { action: "start", workspace_id: ws, prompt, lang, ...(history.length ? { history } : {}) }, { jwt: p.jwt });
@@ -477,7 +477,11 @@ async function edges(): Promise<Result[]> {
     const x = await ask(b, wb, "Get me a food permit.");
     r.run = x.run?.id; r.reply = replyText(x.run).slice(0, 800);
     ok("the run finishes", x.run?.status === "done", x.error ?? x.run?.error);
-    ok("it asks where (or what)", /\?/.test(replyText(x.run)) && /where|city|address|location/i.test(replyText(x.run)), replyText(x.run).slice(0, 300));
+    // Odelia asks through ask_owner: each question is a field under the reply (reply.asks), and the reply only says how
+    // many she needs ("I need 3 answers: the address, ..."). A question written into the reply counts too.
+    const text = replyText(x.run), fields = (x.run?.reply?.asks ?? []).map((q) => q.label);
+    const where = /where|city|address|location/i;
+    ok("it asks where (or what)", (/\?/.test(text) && where.test(text)) || fields.some((l) => where.test(l)), `${text.slice(0, 300)}${fields.length ? `\nasked: ${fields.join("; ")}` : "\nno questions asked as fields"}`);
     const w = await load(wb);
     ok("no card goes up with invented answers", !w.approvals.some((ap) => ap.kind === "file"), w.approvals.map((ap) => ap.kind).join(", "));
   });

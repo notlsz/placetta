@@ -10,7 +10,7 @@ import usFlag from "./assets/flags/us.svg";
 import cnFlag from "./assets/flags/cn.svg";
 import hkFlag from "./assets/flags/hk.svg";
 
-const FLAG: Record<VoiceLang, string | null> = { auto: null, en: usFlag, zh: cnFlag, yue: hkFlag };
+const FLAG: Record<VoiceLang, string | null> = { auto: null, en: usFlag, zh: cnFlag, yue: hkFlag, wuu: cnFlag };
 
 function Mark({ k }: { k: VoiceLang }) {
   const src = FLAG[k];
@@ -23,7 +23,7 @@ export function VoiceLangPicker({ value, zh, disabled, onPick, mixed = false }: 
   const name = (k: VoiceLang) => { const o = VOICE_LANGS.find(x => x.k === k)!; return zh ? o.zh : o.en; };
   // after the name, quieter: what Auto hears here, or the language's own name when the page is in another one
   const sub = (o: (typeof VOICE_LANGS)[number]) => o.k === "auto" ? (mixed ? (zh ? "中英粤混说" : "Mixed languages") : (zh ? "跟随应用语言" : "App's language"))
-    : o.native && o.native !== (zh ? o.zh : o.en) && !(zh && o.k === "yue") ? o.native : "";
+    : o.native && o.native !== (zh ? o.zh : o.en) && !(zh && (o.k === "yue" || o.k === "wuu")) ? o.native : "";
   // Enter and Space open the menu and pick in it; the listening screen's own keys (Enter puts the words in the box)
   // never hear them. Escape is the menu's: it closes the menu, not the screen.
   const keep = (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") e.stopPropagation(); };

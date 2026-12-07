@@ -22,6 +22,7 @@ export const QUIET_HEADS = new Set([
   "call",            // a call Odelia made or an interpreted conversation, on the record
   "notice",          // a mention already sent to its person by notices.ts
   "stage",           // a stage already sent by stage.ts
+  "team",            // the week's new hires put on the staff lists (team.ts): Odelia reminds them herself
 ]);
 /** Filing stages that are Odelia's own progress. */
 const QUIET_STAGES = new Set(["in_progress", "submitted", "requested", "queued", "running", "sent"]);

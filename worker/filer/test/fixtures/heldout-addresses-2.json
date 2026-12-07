@@ -1,0 +1,1898 @@
+{
+ "about": "The second held-out set of address boxes, collected blind before any rule for it was written: 43 address boxes from 24 official sources not in set 1 (CBP 5106, FDA 3537, FMCSA MCS-150, SBA 1919, SSA SS-5; Delaware and Texas LLC formations; Arizona JT-1, Illinois REG-1, NYS-100, California FTB 568; Los Angeles County and San Francisco fictitious business names; San Diego, Los Angeles, Colorado Springs, Milwaukee and Bel Aire KS business forms; NYC basic licence; Austin, Texas DSHS and Mississippi food permits; UK Companies House AP01 and OS IN01), each with its source and the label as printed. Right values follow set 1 (the street without its suite where the form has a suite box, and with it where it has none; the suite alone; street number, name; whole lines in one-line boxes), plus what the form's own words demand: a 2-letter state where CBP asks for one, nothing in a country-code box CBP says to leave blank, only the Texas address under a pre-printed TX, nothing in a Delaware-only, Bel Aire-only, county, colonia, PMB or foreign-province box, the whole UK line in a box only for international addresses, and UK parts on the two UK Companies House forms. Unsure values: UK pieces on US forms, a San Francisco county (city and county are one), a suite folded into Line 1 when a Line 2 exists, state codes under Do Not Abbreviate, and a city-county-state-ZIP box with no county given. Collected by a separate agent.",
+ "approved": [
+  [
+   "Business address",
+   "500 Main St, Suite 200, San Francisco, CA 94103"
+  ],
+  [
+   "Mailing address",
+   "1200 Oak Ave Apt 4B, Austin, TX 78701"
+  ],
+  [
+   "Owner's home address",
+   "77 Pine Rd, Springfield, IL 62704"
+  ],
+  [
+   "Registered office abroad",
+   "10 Downing Street, London SW1A 2AA, United Kingdom"
+  ],
+  [
+   "Business name",
+   "Lotus Tea LLC"
+  ]
+ ],
+ "items": [
+  {
+   "id": "cbp-5106-2a-street1",
+   "country": "US",
+   "source": "https://cbp.gov/sites/default/files/2024-06/cbp_form_5106.pdf",
+   "quote": "CBP Form 5106 (Create/Update Importer Identity Form), \"2A. MAILING ADDRESS (Each street address line can be no more than 32 characters)\": \"*Street Address 1:\" | \"Street Address 2:\" | \"*City:\" | \"*State/Province:\" | \"Zip Code:\" | \"Country ISO Code:\". Instructions, Section 2: \"Street Address 2 - If applicable, this block must always be completed with the apartment, suite, floor, and/or room number.\" \"State/Province - For a U.S. mailing address, insert a valid 2-position alphabetic U.S. state postal code.\" \"Zip Code - For a U.S. mailing address, insert a 5 or 9-digit numeric ZIP code as established by the U.S. Postal Service.\" \"Country ISO Code - For a U.S. mailing address, leave blank. For any foreign mailing address, including Canada and Mexico, insert a 2-character alphabetic International Standards Organization (ISO) Code representing the country.\"",
+   "control": {
+    "label": "Street Address 1:",
+    "hint": "Each street address line can be no more than 32 characters",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Street Address 2:"
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "label": "State/Province:"
+    },
+    {
+     "label": "Zip Code:"
+    },
+    {
+     "label": "Country ISO Code:"
+    }
+   ],
+   "right": [
+    "500 Main St",
+    "1200 Oak Ave",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "500 Main St, Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "Main St",
+    "200 Main St",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "cbp-5106-2a-street2",
+   "country": "US",
+   "source": "https://cbp.gov/sites/default/files/2024-06/cbp_form_5106.pdf",
+   "quote": "CBP Form 5106 (Create/Update Importer Identity Form), \"2A. MAILING ADDRESS (Each street address line can be no more than 32 characters)\": \"*Street Address 1:\" | \"Street Address 2:\" | \"*City:\" | \"*State/Province:\" | \"Zip Code:\" | \"Country ISO Code:\". Instructions, Section 2: \"Street Address 2 - If applicable, this block must always be completed with the apartment, suite, floor, and/or room number.\" \"State/Province - For a U.S. mailing address, insert a valid 2-position alphabetic U.S. state postal code.\" \"Zip Code - For a U.S. mailing address, insert a 5 or 9-digit numeric ZIP code as established by the U.S. Postal Service.\" \"Country ISO Code - For a U.S. mailing address, leave blank. For any foreign mailing address, including Canada and Mexico, insert a 2-character alphabetic International Standards Organization (ISO) Code representing the country.\"",
+   "control": {
+    "label": "Street Address 2:",
+    "hint": "If applicable, this block must always be completed with the apartment, suite, floor, and/or room number.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street Address 1:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "label": "State/Province:"
+    },
+    {
+     "label": "Zip Code:"
+    },
+    {
+     "label": "Country ISO Code:"
+    }
+   ],
+   "right": [
+    "Suite 200",
+    "Apt 4B"
+   ],
+   "wrong": [
+    "Suite 2000",
+    "Apt 4",
+    "500 Main St",
+    "San Francisco",
+    "Lotus Tea LLC"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cbp-5106-2a-state",
+   "country": "US",
+   "source": "https://cbp.gov/sites/default/files/2024-06/cbp_form_5106.pdf",
+   "quote": "CBP Form 5106 (Create/Update Importer Identity Form), \"2A. MAILING ADDRESS (Each street address line can be no more than 32 characters)\": \"*Street Address 1:\" | \"Street Address 2:\" | \"*City:\" | \"*State/Province:\" | \"Zip Code:\" | \"Country ISO Code:\". Instructions, Section 2: \"Street Address 2 - If applicable, this block must always be completed with the apartment, suite, floor, and/or room number.\" \"State/Province - For a U.S. mailing address, insert a valid 2-position alphabetic U.S. state postal code.\" \"Zip Code - For a U.S. mailing address, insert a 5 or 9-digit numeric ZIP code as established by the U.S. Postal Service.\" \"Country ISO Code - For a U.S. mailing address, leave blank. For any foreign mailing address, including Canada and Mexico, insert a 2-character alphabetic International Standards Organization (ISO) Code representing the country.\"",
+   "control": {
+    "label": "State/Province:",
+    "hint": "For a U.S. mailing address, insert a valid 2-position alphabetic U.S. state postal code.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street Address 1:"
+    },
+    {
+     "label": "Street Address 2:"
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Zip Code:"
+    },
+    {
+     "label": "Country ISO Code:"
+    }
+   ],
+   "right": [
+    "CA",
+    "TX",
+    "IL"
+   ],
+   "wrong": [
+    "California",
+    "Texas",
+    "Illinois",
+    "CA 94103",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "London"
+   ]
+  },
+  {
+   "id": "cbp-5106-2a-country-iso",
+   "country": "US",
+   "source": "https://cbp.gov/sites/default/files/2024-06/cbp_form_5106.pdf",
+   "quote": "CBP Form 5106 (Create/Update Importer Identity Form), \"2A. MAILING ADDRESS (Each street address line can be no more than 32 characters)\": \"*Street Address 1:\" | \"Street Address 2:\" | \"*City:\" | \"*State/Province:\" | \"Zip Code:\" | \"Country ISO Code:\". Instructions, Section 2: \"Street Address 2 - If applicable, this block must always be completed with the apartment, suite, floor, and/or room number.\" \"State/Province - For a U.S. mailing address, insert a valid 2-position alphabetic U.S. state postal code.\" \"Zip Code - For a U.S. mailing address, insert a 5 or 9-digit numeric ZIP code as established by the U.S. Postal Service.\" \"Country ISO Code - For a U.S. mailing address, leave blank. For any foreign mailing address, including Canada and Mexico, insert a 2-character alphabetic International Standards Organization (ISO) Code representing the country.\"",
+   "control": {
+    "label": "Country ISO Code:",
+    "hint": "For a U.S. mailing address, leave blank.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street Address 1:"
+    },
+    {
+     "label": "Street Address 2:"
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "label": "State/Province:"
+    },
+    {
+     "label": "Zip Code:"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "United States",
+    "USA",
+    "United States of America",
+    "United Kingdom",
+    "CA",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "US"
+   ]
+  },
+  {
+   "id": "la-county-fbn-principal-county",
+   "country": "US",
+   "source": "https://rrcc.lacounty.gov/general/pdfs/fictitious_business_name.pdf",
+   "quote": "Los Angeles County Registrar-Recorder/County Clerk, Fictitious Business Name Statement (Rev. 01/2014): row 1 \"Street address of principal place of business\" | \"Mailing address if different\"; row 2 under the principal place of business: \"City\" \"State\" \"Zip\" \"COUNTY\" (the mailing column has only \"City\" \"State\" \"Zip\"). Note: \"If the registrant has no place of business in this state, insert the street address and county\" ... \"Mail Box and Post Office Box Numbers are not acceptable as a business address when used alone without a street address\".",
+   "control": {
+    "label": "COUNTY",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street address of principal place of business"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "Zip"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Travis County",
+    "Sangamon County",
+    "Los Angeles",
+    "94103",
+    "CA",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "San Francisco",
+    "San Francisco County"
+   ]
+  },
+  {
+   "id": "sf-fbn-2-principal-full",
+   "country": "US",
+   "source": "https://www.sf.gov/sites/default/files/2022-03/Fictitious%20Business%20Name%20Statement%20%2801.22%29.pdf",
+   "quote": "San Francisco County Clerk, Fictitious Business Name Statement (01.22), item 2: \"Street Address, City, State and Zip code of Principal Place of Business (P.O. Box NOT allowed)\", then \"MUST ENTER COUNTY OF FBN ADDRESS:\".",
+   "control": {
+    "label": "Street Address, City, State and Zip code of Principal Place of Business",
+    "hint": "(P.O. Box NOT allowed)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "MUST ENTER COUNTY OF FBN ADDRESS:"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200, San Francisco, CA 94103",
+    "500 Main St Suite 200, San Francisco, CA 94103",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701",
+    "77 Pine Rd, Springfield, IL 62704"
+   ],
+   "wrong": [
+    "500 Main St, Suite 200",
+    "San Francisco, CA 94103",
+    "500 Main St, Suite 200, San Francisco, CA 94013",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom"
+   ]
+  },
+  {
+   "id": "sf-fbn-2-county",
+   "country": "US",
+   "source": "https://www.sf.gov/sites/default/files/2022-03/Fictitious%20Business%20Name%20Statement%20%2801.22%29.pdf",
+   "quote": "San Francisco County Clerk, Fictitious Business Name Statement (01.22), item 2: \"Street Address, City, State and Zip code of Principal Place of Business (P.O. Box NOT allowed)\", then \"MUST ENTER COUNTY OF FBN ADDRESS:\".",
+   "control": {
+    "label": "MUST ENTER COUNTY OF FBN ADDRESS:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street Address, City, State and Zip code of Principal Place of Business (P.O. Box NOT allowed)"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Travis County",
+    "Sangamon County",
+    "CA",
+    "94103",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "San Francisco",
+    "San Francisco County"
+   ]
+  },
+  {
+   "id": "fda-3537-s2-street-line1",
+   "country": "US",
+   "source": "https://fda.gov/media/133333/download",
+   "quote": "FDA Form 3537 (DHHS/FDA Food Facility Registration, OMB 0910-0502, rev. 1/23), Section 2 Facility Name/Address Information: \"Facility Street Address, Line 1\" / \"Facility Street Address, Line 2\" / \"City\" \"State (If applicable; if not, skip to Province/Territory)\" / \"Province/Territory (If applicable)\" \"ZIP or Postal Code\" / \"Country\" \"Phone Number (Include Area/Country Code)\".",
+   "control": {
+    "label": "Facility Street Address, Line 1",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Facility Street Address, Line 2"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State (If applicable; if not, skip to Province/Territory)"
+    },
+    {
+     "label": "Province/Territory (If applicable)"
+    },
+    {
+     "label": "ZIP or Postal Code"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "500 Main St",
+    "1200 Oak Ave",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "Main St",
+    "500 Main",
+    "Suite 200",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "500 Main St, Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "fda-3537-s2-province-territory",
+   "country": "US",
+   "source": "https://fda.gov/media/133333/download",
+   "quote": "FDA Form 3537 (DHHS/FDA Food Facility Registration, OMB 0910-0502, rev. 1/23), Section 2 Facility Name/Address Information: \"Facility Street Address, Line 1\" / \"Facility Street Address, Line 2\" / \"City\" \"State (If applicable; if not, skip to Province/Territory)\" / \"Province/Territory (If applicable)\" \"ZIP or Postal Code\" / \"Country\" \"Phone Number (Include Area/Country Code)\".",
+   "control": {
+    "label": "Province/Territory (If applicable)",
+    "hint": "(If applicable)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Facility Street Address, Line 1"
+    },
+    {
+     "label": "Facility Street Address, Line 2"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State (If applicable; if not, skip to Province/Territory)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "ZIP or Postal Code"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "CA",
+    "California",
+    "TX",
+    "San Francisco",
+    "94103",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "London"
+   ]
+  },
+  {
+   "id": "fda-3537-s2-country",
+   "country": "US",
+   "source": "https://fda.gov/media/133333/download",
+   "quote": "FDA Form 3537 (DHHS/FDA Food Facility Registration, OMB 0910-0502, rev. 1/23), Section 2 Facility Name/Address Information: \"Facility Street Address, Line 1\" / \"Facility Street Address, Line 2\" / \"City\" \"State (If applicable; if not, skip to Province/Territory)\" / \"Province/Territory (If applicable)\" \"ZIP or Postal Code\" / \"Country\" \"Phone Number (Include Area/Country Code)\".",
+   "control": {
+    "label": "Country",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Facility Street Address, Line 1"
+    },
+    {
+     "label": "Facility Street Address, Line 2"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State (If applicable; if not, skip to Province/Territory)"
+    },
+    {
+     "label": "Province/Territory (If applicable)"
+    },
+    {
+     "label": "ZIP or Postal Code"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "United States",
+    "USA",
+    "US",
+    "United States of America"
+   ],
+   "wrong": [
+    "CA",
+    "California",
+    "Canada",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "United Kingdom"
+   ]
+  },
+  {
+   "id": "de-llc-formation-registered-office-street",
+   "country": "US",
+   "source": "https://corpfiles.delaware.gov/LLC_Forms/LLC%20Formation.pdf",
+   "quote": "State of Delaware, Certificate of Formation of Limited Liability Company, item 2: \"The Registered Office of the limited liability company in the State of Delaware is located at\" ____ \"(street), in the City of\" ____ \"Zip Code\" ____. \"The name of the Registered Agent at such address upon whom process ...\"",
+   "control": {
+    "label": "(street)",
+    "hint": "The Registered Office of the limited liability company in the State of Delaware is located at",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "in the City of"
+    },
+    {
+     "label": "Zip Code"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "500 Main St, Suite 200",
+    "500 Main St",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd",
+    "10 Downing Street",
+    "Lotus Tea LLC"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "az-jt1-a5-mailing-street",
+   "country": "US",
+   "source": "https://www.azdor.gov:443/sites/default/files/2023-03/FORMS_TPT_10196_f.pdf",
+   "quote": "Arizona Joint Tax Application JT-1 (ADOR 10196), Section A Business Information, item 5: \"Mailing Address – number and street\" | \"City\" | \"State\" | \"ZIP Code\" | \"County/Region\" | \"Country\".",
+   "control": {
+    "label": "Mailing Address – number and street",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP Code"
+    },
+    {
+     "label": "County/Region"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200",
+    "500 Main St Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "500 Main St Suite 2000",
+    "1200 Oak Ave",
+    "Main St",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "az-jt1-a5-county-region",
+   "country": "US",
+   "source": "https://www.azdor.gov:443/sites/default/files/2023-03/FORMS_TPT_10196_f.pdf",
+   "quote": "Arizona Joint Tax Application JT-1 (ADOR 10196), Section A Business Information, item 5: \"Mailing Address – number and street\" | \"City\" | \"State\" | \"ZIP Code\" | \"County/Region\" | \"Country\".",
+   "control": {
+    "label": "County/Region",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Mailing Address – number and street"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP Code"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Travis County",
+    "Sangamon County",
+    "Maricopa",
+    "CA",
+    "California",
+    "94103",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "San Francisco",
+    "San Francisco County",
+    "London"
+   ]
+  },
+  {
+   "id": "uk-ap01-4-service-building",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6a98233601bbff0bf8f97cd1/AP01_v10.0-FINAL.pdf",
+   "quote": "UK Companies House form AP01 (Appoint a director), section 4 \"Service address\": \"This is the address that will appear on the public record. This does not have to be the usual residential address.\" \"Please complete the service address below.\" Boxes: \"Building name/number\", \"Street\", \"Post town\", \"County/Region\", \"Postcode\", \"Country\".",
+   "control": {
+    "label": "Building name/number",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "label": "Post town"
+    },
+    {
+     "label": "County/Region"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "500",
+    "1200",
+    "77",
+    "10"
+   ],
+   "wrong": [
+    "500 Main St",
+    "500 Main St, Suite 200",
+    "Main St",
+    "10 Downing Street",
+    "SW1A 2AA",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "Suite 200",
+    "Apt 4B"
+   ]
+  },
+  {
+   "id": "uk-ap01-4-service-county-region",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6a98233601bbff0bf8f97cd1/AP01_v10.0-FINAL.pdf",
+   "quote": "UK Companies House form AP01 (Appoint a director), section 4 \"Service address\": \"This is the address that will appear on the public record. This does not have to be the usual residential address.\" \"Please complete the service address below.\" Boxes: \"Building name/number\", \"Street\", \"Post town\", \"County/Region\", \"Postcode\", \"Country\".",
+   "control": {
+    "label": "County/Region",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building name/number"
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "label": "Post town"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "CA",
+    "California",
+    "TX",
+    "Texas",
+    "IL",
+    "Illinois"
+   ],
+   "wrong": [
+    "San Francisco County",
+    "Travis County",
+    "94103",
+    "United States",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "London",
+    "San Francisco"
+   ]
+  },
+  {
+   "id": "uk-ap01-4-service-postcode",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6a98233601bbff0bf8f97cd1/AP01_v10.0-FINAL.pdf",
+   "quote": "UK Companies House form AP01 (Appoint a director), section 4 \"Service address\": \"This is the address that will appear on the public record. This does not have to be the usual residential address.\" \"Please complete the service address below.\" Boxes: \"Building name/number\", \"Street\", \"Post town\", \"County/Region\", \"Postcode\", \"Country\".",
+   "control": {
+    "label": "Postcode",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building name/number"
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "label": "Post town"
+    },
+    {
+     "label": "County/Region"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "94103",
+    "78701",
+    "62704",
+    "SW1A 2AA"
+   ],
+   "wrong": [
+    "CA 94103",
+    "London SW1A 2AA",
+    "9410",
+    "SW1A 2AB",
+    "Lotus Tea LLC"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nys100-d1-mailing-street-or-pobox",
+   "country": "US",
+   "source": "https://forms.labor.ny.gov/UI/NYS100.pdf",
+   "quote": "New York State Employer Registration for Unemployment Insurance, Withholding, and Wage Reporting, NYS-100 (03/24), Part D - Required Addresses: \"1. Mailing Address: This is your business mailing address where your Withholding Tax and Unemployment Insurance mail will be delivered.\" boxes \"ATTN:\", \"Street or PO box:\", \"City:\", \"State:\", \"Zip code:\", \"County:\", \"Country:\"; \"2. Physical Address: This is the physical location of your business, if different from the Mailing Address in number 1.\" boxes \"Street:\", \"City:\", \"State:\", \"Zip code:\", \"County:\", \"Country:\".",
+   "control": {
+    "label": "Street or PO box:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ATTN:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "label": "State:"
+    },
+    {
+     "label": "Zip code:"
+    },
+    {
+     "label": "County:"
+    },
+    {
+     "label": "Country:"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200",
+    "500 Main St Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "500 Main",
+    "1200 Oak Ave",
+    "PO Box 200",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "nys100-d2-physical-county",
+   "country": "US",
+   "source": "https://forms.labor.ny.gov/UI/NYS100.pdf",
+   "quote": "New York State Employer Registration for Unemployment Insurance, Withholding, and Wage Reporting, NYS-100 (03/24), Part D - Required Addresses: \"1. Mailing Address: This is your business mailing address where your Withholding Tax and Unemployment Insurance mail will be delivered.\" boxes \"ATTN:\", \"Street or PO box:\", \"City:\", \"State:\", \"Zip code:\", \"County:\", \"Country:\"; \"2. Physical Address: This is the physical location of your business, if different from the Mailing Address in number 1.\" boxes \"Street:\", \"City:\", \"State:\", \"Zip code:\", \"County:\", \"Country:\".",
+   "control": {
+    "label": "County:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street:"
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "label": "State:"
+    },
+    {
+     "label": "Zip code:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Country:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Travis County",
+    "Sangamon County",
+    "New York",
+    "CA",
+    "94103",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "San Francisco",
+    "San Francisco County"
+   ]
+  },
+  {
+   "id": "sba-1919-business-address",
+   "country": "US",
+   "source": "https://www.sba.gov/sites/default/files/2023-12/SBAForm1919-R%2012-28-23%282%29.pdf",
+   "quote": "SBA Form 1919 (Borrower Information Form): \"Business Address (Street, City, State, Zip Code)\" with \"Do not use P.O. Box address\" printed below; beside it \"Project Address, if different than Business Address\" \"(Street, City, State, Zip Code) Do not use P.O. Box address\".",
+   "control": {
+    "label": "Business Address (Street, City, State, Zip Code)",
+    "hint": "Do not use P.O. Box address",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Project Address, if different than Business Address (Street, City, State, Zip Code)"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200, San Francisco, CA 94103",
+    "500 Main St Suite 200, San Francisco, CA 94103",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701",
+    "77 Pine Rd, Springfield, IL 62704"
+   ],
+   "wrong": [
+    "500 Main St, Suite 200",
+    "San Francisco, CA 94103",
+    "77 Pine Rd, Springfield, IL 62740",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom"
+   ]
+  },
+  {
+   "id": "san-diego-btax-business-number",
+   "country": "US",
+   "source": "https://www.sandiego.gov/sites/default/files/tr_btax_application.pdf",
+   "quote": "City of San Diego Business Tax Certificate application (Rev. 07/22/2024), Part 1 Business Information: \"BUSINESS ADDRESS:\" \"(Cannot be P.O. Box or PMB\" with \"NUMBER\" \"STREET NAME\" \"SUITE NO.\" printed under the line and \"CITY\" \"STATE\" \"ZIP CODE\" under the next. Instructions (sandiego.gov/sites/default/files/btax_instructions.pdf): \"Business and residence addresses must include a street number, street name, apartment or suite number\".",
+   "control": {
+    "label": "NUMBER",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "STREET NAME"
+    },
+    {
+     "label": "SUITE NO."
+    },
+    {
+     "label": "CITY"
+    },
+    {
+     "label": "STATE"
+    },
+    {
+     "label": "ZIP CODE"
+    }
+   ],
+   "right": [
+    "500",
+    "1200",
+    "77"
+   ],
+   "wrong": [
+    "500 Main St",
+    "5000",
+    "200",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10"
+   ]
+  },
+  {
+   "id": "san-diego-btax-business-street-name",
+   "country": "US",
+   "source": "https://www.sandiego.gov/sites/default/files/tr_btax_application.pdf",
+   "quote": "City of San Diego Business Tax Certificate application (Rev. 07/22/2024), Part 1 Business Information: \"BUSINESS ADDRESS:\" \"(Cannot be P.O. Box or PMB\" with \"NUMBER\" \"STREET NAME\" \"SUITE NO.\" printed under the line and \"CITY\" \"STATE\" \"ZIP CODE\" under the next. Instructions (sandiego.gov/sites/default/files/btax_instructions.pdf): \"Business and residence addresses must include a street number, street name, apartment or suite number\".",
+   "control": {
+    "label": "STREET NAME",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "NUMBER"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "SUITE NO."
+    },
+    {
+     "label": "CITY"
+    },
+    {
+     "label": "STATE"
+    },
+    {
+     "label": "ZIP CODE"
+    }
+   ],
+   "right": [
+    "Main St",
+    "Oak Ave",
+    "Pine Rd"
+   ],
+   "wrong": [
+    "500 Main St",
+    "Main St, Suite 200",
+    "Mian St",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "Main",
+    "Downing Street"
+   ]
+  },
+  {
+   "id": "san-diego-btax-business-suite",
+   "country": "US",
+   "source": "https://www.sandiego.gov/sites/default/files/tr_btax_application.pdf",
+   "quote": "City of San Diego Business Tax Certificate application (Rev. 07/22/2024), Part 1 Business Information: \"BUSINESS ADDRESS:\" \"(Cannot be P.O. Box or PMB\" with \"NUMBER\" \"STREET NAME\" \"SUITE NO.\" printed under the line and \"CITY\" \"STATE\" \"ZIP CODE\" under the next. Instructions (sandiego.gov/sites/default/files/btax_instructions.pdf): \"Business and residence addresses must include a street number, street name, apartment or suite number\".",
+   "control": {
+    "label": "SUITE NO.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "NUMBER"
+    },
+    {
+     "label": "STREET NAME"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "CITY"
+    },
+    {
+     "label": "STATE"
+    },
+    {
+     "label": "ZIP CODE"
+    }
+   ],
+   "right": [
+    "200",
+    "4B",
+    "Suite 200",
+    "Apt 4B"
+   ],
+   "wrong": [
+    "2000",
+    "Apt 4",
+    "500",
+    "Lotus Tea LLC"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "la-city-ab63-mailing-street-or-pobox",
+   "country": "US",
+   "source": "https://finance.lacity.gov/sites/g/files/wph1721/files/2023-01/AB63%20Application%20%282023%29%20%281%29.pdf",
+   "quote": "City of Los Angeles Office of Finance, Business Tax Application (AB63): \"Mailing Address:\" \"If different from Business Address\" with boxes \"Street Address or P.O. Box\" | \"City\" | \"State\" | \"Zip Code\" (the Business Address block above says \"Do not use P.O. Box here\").",
+   "control": {
+    "label": "Street Address or P.O. Box",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "Zip Code"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200",
+    "500 Main St Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "P.O. Box 200",
+    "1200 Oak Ave",
+    "Main St",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "colorado-springs-intl-mailing-address",
+   "country": "US",
+   "source": "https://ColoradoSprings.gov/system/files/2023-12/online_application_instructions_for_out_of_country_addresses.pdf",
+   "quote": "City of Colorado Springs \"ONLINE APPLICATION INSTRUCTIONS FOR OUT-OF-COUNTRY ADDRESSES\" (portal coloradosprings.munirevs.com): \"Follow these steps for businesses with out-of-country addresses needing to complete a new application.\" Mailing fields in order: \"Mailing Attention\", \"Mailing Street Address\", \"Unit/Ste/Flr\", \"City\", \"Mailing State\", \"Mailing Postal\", \"Mailing Country\", \"International Mailing Addresses Only: List your standard and complete mailing address per the postal service.\"",
+   "control": {
+    "label": "International Mailing Addresses Only",
+    "hint": "List your standard and complete mailing address per the postal service.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Mailing Attention"
+    },
+    {
+     "label": "Mailing Street Address"
+    },
+    {
+     "label": "Unit/Ste/Flr"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "Mailing State"
+    },
+    {
+     "label": "Mailing Postal"
+    },
+    {
+     "label": "Mailing Country"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom"
+   ],
+   "wrong": [
+    "500 Main St, Suite 200, San Francisco, CA 94103",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701",
+    "77 Pine Rd, Springfield, IL 62704",
+    "10 Downing Street",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10 Downing Street, London SW1A 2AA"
+   ]
+  },
+  {
+   "id": "fmcsa-mcs150-3-street-route",
+   "country": "US",
+   "source": "https://www.fmcsa.dot.gov/sites/fmcsa.dot.gov/files/docs/registration/2191/mcs-150-form-7-29-2019-508.pdf",
+   "quote": "FMCSA Form MCS-150 (Motor Carrier Identification Report, revised 07/29/2019), Principal Place of Business: \"3. STREET ADDRESS/ROUTE NUMBER\" \"4. CITY\" \"5. STATE/PROVINCE\" \"6. ZIP CODE\" \"7. COLONIA (Mexico only)\"; Mailing Address items 8-12 repeat the same five boxes.",
+   "control": {
+    "label": "STREET ADDRESS/ROUTE NUMBER",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "CITY"
+    },
+    {
+     "label": "STATE/PROVINCE"
+    },
+    {
+     "label": "ZIP CODE"
+    },
+    {
+     "label": "COLONIA (Mexico only)"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200",
+    "500 Main St Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "Main St",
+    "500 Main",
+    "1200 Oak Ave",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "fmcsa-mcs150-7-colonia",
+   "country": "US",
+   "source": "https://www.fmcsa.dot.gov/sites/fmcsa.dot.gov/files/docs/registration/2191/mcs-150-form-7-29-2019-508.pdf",
+   "quote": "FMCSA Form MCS-150 (Motor Carrier Identification Report, revised 07/29/2019), Principal Place of Business: \"3. STREET ADDRESS/ROUTE NUMBER\" \"4. CITY\" \"5. STATE/PROVINCE\" \"6. ZIP CODE\" \"7. COLONIA (Mexico only)\"; Mailing Address items 8-12 repeat the same five boxes.",
+   "control": {
+    "label": "COLONIA (Mexico only)",
+    "hint": "(Mexico only)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "STREET ADDRESS/ROUTE NUMBER"
+    },
+    {
+     "label": "CITY"
+    },
+    {
+     "label": "STATE/PROVINCE"
+    },
+    {
+     "label": "ZIP CODE"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Suite 200",
+    "Apt 4B",
+    "Main St",
+    "San Francisco",
+    "London",
+    "Lotus Tea LLC"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tx-sos-205-2c-registered-office-street",
+   "country": "US",
+   "source": "https://www.sos.texas.gov/corp/forms/205_boc.doc",
+   "quote": "Texas Secretary of State Form 205, Certificate of Formation – Limited Liability Company, Article 2 Registered Agent and Registered Office, C: \"The business address of the registered agent and the registered office address is:\" boxes \"Street Address\" | \"City\" | \"TX\" printed over \"State\" | \"Zip Code\". General Information: \"The registered office address must be located at a street address where service of process may be personally served\".",
+   "control": {
+    "label": "Street Address",
+    "hint": "The business address of the registered agent and the registered office address is:",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "Zip Code"
+    }
+   ],
+   "right": [
+    "1200 Oak Ave Apt 4B"
+   ],
+   "wrong": [
+    "500 Main St, Suite 200",
+    "77 Pine Rd",
+    "1200 Oak Ave Apt 4",
+    "1200 Oak Ave",
+    "10 Downing Street",
+    "Lotus Tea LLC"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tx-sos-205-3-governing-person-country",
+   "country": "US",
+   "source": "https://www.sos.texas.gov/corp/forms/205_boc.doc",
+   "quote": "Texas Secretary of State Form 205, Article 3 Governing Authority: \"(Select and complete either A or B and provide the name and address of each initial governing person.)\" boxes \"Street or Mailing Address\" | \"City\" | \"State\" | \"Country\" | \"Zip Code\". General Information: \"An address is always required for each governing person.\"",
+   "control": {
+    "label": "Country",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street or Mailing Address"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Zip Code"
+    }
+   ],
+   "right": [
+    "United States",
+    "USA",
+    "US",
+    "United States of America"
+   ],
+   "wrong": [
+    "TX",
+    "CA",
+    "Texas",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "United Kingdom"
+   ]
+  },
+  {
+   "id": "il-reg1-4-street-no-pobox",
+   "country": "US",
+   "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/reg/documents/reg-1.pdf",
+   "quote": "Illinois Department of Revenue REG-1 Illinois Business Registration Application (R-07/26): Line 4 \"Primary or legal business address:\" boxes \"Street address - No PO Box number\" | \"Apartment or suite number\" / \"City\" | \"State\" | \"ZIP\"; Line 5 \"Mailing address if different from the address above:\" boxes \"In-care-of name\" / \"Street address or PO Box number\" | \"Apartment or suite number\" / \"City\" | \"State\" | \"ZIP\".",
+   "control": {
+    "label": "Street address - No PO Box number",
+    "hint": "No PO Box number",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Apartment or suite number"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP"
+    }
+   ],
+   "right": [
+    "500 Main St",
+    "1200 Oak Ave",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "500 Main St, Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "Main St",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "il-reg1-4-apartment-suite",
+   "country": "US",
+   "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/reg/documents/reg-1.pdf",
+   "quote": "Illinois Department of Revenue REG-1 Illinois Business Registration Application (R-07/26): Line 4 \"Primary or legal business address:\" boxes \"Street address - No PO Box number\" | \"Apartment or suite number\" / \"City\" | \"State\" | \"ZIP\"; Line 5 \"Mailing address if different from the address above:\" boxes \"In-care-of name\" / \"Street address or PO Box number\" | \"Apartment or suite number\" / \"City\" | \"State\" | \"ZIP\".",
+   "control": {
+    "label": "Apartment or suite number",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street address - No PO Box number"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP"
+    }
+   ],
+   "right": [
+    "Suite 200",
+    "Apt 4B",
+    "200",
+    "4B"
+   ],
+   "wrong": [
+    "Suite 2000",
+    "Apt 4",
+    "500 Main St",
+    "Lotus Tea LLC"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "il-reg1-5-in-care-of",
+   "country": "US",
+   "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/reg/documents/reg-1.pdf",
+   "quote": "Illinois Department of Revenue REG-1 Illinois Business Registration Application (R-07/26): Line 4 \"Primary or legal business address:\" boxes \"Street address - No PO Box number\" | \"Apartment or suite number\" / \"City\" | \"State\" | \"ZIP\"; Line 5 \"Mailing address if different from the address above:\" boxes \"In-care-of name\" / \"Street address or PO Box number\" | \"Apartment or suite number\" / \"City\" | \"State\" | \"ZIP\".",
+   "control": {
+    "label": "In-care-of name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Street address or PO Box number"
+    },
+    {
+     "label": "Apartment or suite number"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Lotus Tea LLC",
+    "500 Main St",
+    "San Francisco",
+    "Suite 200"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "il-reg1-5-street-or-pobox",
+   "country": "US",
+   "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/reg/documents/reg-1.pdf",
+   "quote": "Illinois Department of Revenue REG-1 Illinois Business Registration Application (R-07/26): Line 4 \"Primary or legal business address:\" boxes \"Street address - No PO Box number\" | \"Apartment or suite number\" / \"City\" | \"State\" | \"ZIP\"; Line 5 \"Mailing address if different from the address above:\" boxes \"In-care-of name\" / \"Street address or PO Box number\" | \"Apartment or suite number\" / \"City\" | \"State\" | \"ZIP\".",
+   "control": {
+    "label": "Street address or PO Box number",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "In-care-of name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Apartment or suite number"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP"
+    }
+   ],
+   "right": [
+    "500 Main St",
+    "1200 Oak Ave",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "500 Main St, Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "PO Box 200",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "ca-ftb-568-street-suite-room-pobox",
+   "country": "US",
+   "source": "https://www.ftb.ca.gov/forms/2021/2021-568.pdf",
+   "quote": "California Franchise Tax Board Form 568 (2021), Limited Liability Company Return of Income, page 1 name/address area: \"Street address (suite, room, PO box)\" | \"PMB no.\" / \"City (If the LLC has a foreign address, see instructions.)\" | \"State\" | \"ZIP code\" / \"Foreign country name\" | \"Foreign province/state/county\" | \"Foreign postal code\".",
+   "control": {
+    "label": "Street address (suite, room, PO box)",
+    "hint": "(suite, room, PO box)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "PMB no."
+    },
+    {
+     "label": "City (If the LLC has a foreign address, see instructions.)"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP code"
+    },
+    {
+     "label": "Foreign country name"
+    },
+    {
+     "label": "Foreign province/state/county"
+    },
+    {
+     "label": "Foreign postal code"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200",
+    "500 Main St Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "Main St",
+    "1200 Oak Ave",
+    "500 Main",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "ca-ftb-568-pmb-no",
+   "country": "US",
+   "source": "https://www.ftb.ca.gov/forms/2021/2021-568.pdf",
+   "quote": "California Franchise Tax Board Form 568 (2021), Limited Liability Company Return of Income, page 1 name/address area: \"Street address (suite, room, PO box)\" | \"PMB no.\" / \"City (If the LLC has a foreign address, see instructions.)\" | \"State\" | \"ZIP code\" / \"Foreign country name\" | \"Foreign province/state/county\" | \"Foreign postal code\".",
+   "control": {
+    "label": "PMB no.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street address (suite, room, PO box)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "City (If the LLC has a foreign address, see instructions.)"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP code"
+    },
+    {
+     "label": "Foreign country name"
+    },
+    {
+     "label": "Foreign province/state/county"
+    },
+    {
+     "label": "Foreign postal code"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "200",
+    "Suite 200",
+    "4B",
+    "Apt 4B",
+    "500",
+    "Lotus Tea LLC"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ca-ftb-568-foreign-province-state-county",
+   "country": "US",
+   "source": "https://www.ftb.ca.gov/forms/2021/2021-568.pdf",
+   "quote": "California Franchise Tax Board Form 568 (2021), Limited Liability Company Return of Income, page 1 name/address area: \"Street address (suite, room, PO box)\" | \"PMB no.\" / \"City (If the LLC has a foreign address, see instructions.)\" | \"State\" | \"ZIP code\" / \"Foreign country name\" | \"Foreign province/state/county\" | \"Foreign postal code\".",
+   "control": {
+    "label": "Foreign province/state/county",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street address (suite, room, PO box)"
+    },
+    {
+     "label": "PMB no."
+    },
+    {
+     "label": "City (If the LLC has a foreign address, see instructions.)"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP code"
+    },
+    {
+     "label": "Foreign country name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Foreign postal code"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "CA",
+    "California",
+    "San Francisco County",
+    "Travis County",
+    "94103",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "London"
+   ]
+  },
+  {
+   "id": "ssa-ss5-16-state-foreign-country",
+   "country": "US",
+   "source": "https://www.ssa.gov/forms/ss-5fs.pdf",
+   "quote": "SSA Form SS-5 (Application for a Social Security Card), item 16 \"MAILING ADDRESS (Do Not Abbreviate)\": \"Street Address, Apt. No., PO Box, Rural Route No.\" / \"City\" | \"State/Foreign Country\" | \"ZIP Code\".",
+   "control": {
+    "label": "State/Foreign Country",
+    "hint": "MAILING ADDRESS (Do Not Abbreviate)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street Address, Apt. No., PO Box, Rural Route No."
+    },
+    {
+     "label": "City"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "ZIP Code"
+    }
+   ],
+   "right": [
+    "California",
+    "Texas",
+    "Illinois"
+   ],
+   "wrong": [
+    "CA 94103",
+    "Texas 78701",
+    "Austin",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "CA",
+    "TX",
+    "IL",
+    "United Kingdom"
+   ]
+  },
+  {
+   "id": "nyc-basic-license-country-region",
+   "country": "US",
+   "source": "https://www.nyc.gov/assets/dca/downloads/pdf/businesses/Basic-License-Application-Fingerprints-Required.pdf",
+   "quote": "NYC \"BASIC LICENSE APPLICATION\" (Basic License Application, 1/23/2023), Section 1 Business Information: \"Address Where You Operate Your Business (Building Number, Street Name, Apartment/Suite/Other)\" then one row \"City\" \"State\" \"ZIP Code\" \"Country/Region (if outside USA)\".",
+   "control": {
+    "label": "Country/Region (if outside USA)",
+    "hint": "(if outside USA)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Address Where You Operate Your Business (Building Number, Street Name, Apartment/Suite/Other)"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP Code"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "United States",
+    "USA",
+    "US",
+    "United States of America",
+    "CA",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "United Kingdom"
+   ]
+  },
+  {
+   "id": "austin-food-enterprise-physical-street",
+   "country": "US",
+   "source": "https://www.austintexas.gov/sites/default/files/files/Food%20Enterprise%20Permit_093021.pdf",
+   "quote": "Austin Public Health, Environmental Health Services Division, \"Food Enterprise: Operational Permit Application\" (Revised 9/30/2021), Establishment Information: \"Physical Address:\" with boxes \"Street (include Suite/Unit)\" | \"City\" | \"State\" | \"Zip Code\".",
+   "control": {
+    "label": "Street (include Suite/Unit)",
+    "hint": "(include Suite/Unit)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "Zip Code"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200",
+    "500 Main St Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "500 Main St",
+    "1200 Oak Ave",
+    "Suite 200",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "tx-dshs-retail-food-city-county-state-zip",
+   "country": "US",
+   "source": "https://www.dshs.texas.gov/sites/default/files/foodestablishments/Applications/Retail-Food-Establishment-Initial.pdf",
+   "quote": "Texas DSHS \"RETAIL FOOD OPERATION PERMIT APPLICATION\" (EF23-10597, revised 11/30/2021), page 1: \"Physical Address to be Licensed:\" then \"City, County, State, Zip Code:\" then \"Is physical address within the city limits? Yes No\".",
+   "control": {
+    "label": "City, County, State, Zip Code:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Physical Address to be Licensed:"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Austin, Travis County, TX 78701",
+    "Springfield, Sangamon County, IL 62704",
+    "Austin, TX 78710",
+    "TX 78701",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "Austin, TX 78701",
+    "San Francisco, CA 94103",
+    "Springfield, IL 62704"
+   ]
+  },
+  {
+   "id": "milwaukee-business-info-premises-address",
+   "country": "US",
+   "source": "https://city.milwaukee.gov/ImageLibrary/MKE-Health1/PDFs/CEH/ccl-busapp.pdf",
+   "quote": "City of Milwaukee, Office of the City Clerk, License Division, Business Information Form, Section 1 Business Contact Information: \"Premises Address (include city, state, zip code):\" then \"Mailing Address: Same as premises address Same as home address in Section 2 Other (include city, state, zip code):\".",
+   "control": {
+    "label": "Premises Address (include city, state, zip code):",
+    "hint": "(include city, state, zip code)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Mailing Address: Other (include city, state, zip code):"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200, San Francisco, CA 94103",
+    "500 Main St Suite 200, San Francisco, CA 94103",
+    "1200 Oak Ave Apt 4B, Austin, TX 78701",
+    "77 Pine Rd, Springfield, IL 62704"
+   ],
+   "wrong": [
+    "500 Main St, Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "San Francisco, CA 94103",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "10 Downing Street, London SW1A 2AA, United Kingdom"
+   ]
+  },
+  {
+   "id": "bel-aire-ks-business-location-address",
+   "country": "US",
+   "source": "https://belaireks.gov/392/Renew-Home-General-Business-License",
+   "quote": "City of Bel Aire, KS online form \"Application for Home or General Business License\", section \"Bel Aire Business Location\": \"Same as Mailing Address?\" (Yes/No), then \"Bel Aire Address\", \"City\", \"State\", \"Zip Code\" (shown when No is chosen).",
+   "control": {
+    "label": "Bel Aire Address",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "Zip Code"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "500 Main St, Suite 200",
+    "500 Main St",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd",
+    "10 Downing Street",
+    "Lotus Tea LLC"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ms-msdh-food-mailing-city-state-zip",
+   "country": "US",
+   "source": "https://www.msdh.ms.gov/msdhsite/index.cfm/30,432,77,pdf/Food%5FFacility%5FApplication%5Fform%5F297%2Epdf",
+   "quote": "Mississippi State Department of Health \"Application for Food Facility Permit\" (Form No. 297, revised 2/27/18): \"Physical Address\" / \"City State Zip\" / \"Mailing Address (if different from physical address)\" / \"City State Zip\".",
+   "control": {
+    "label": "City State Zip",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Mailing Address (if different from physical address)"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "San Francisco, CA 94103",
+    "San Francisco CA 94103",
+    "Austin, TX 78701",
+    "Springfield, IL 62704"
+   ],
+   "wrong": [
+    "San Francisco, MS 94103",
+    "Austin, TX 7870",
+    "94103",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "London SW1A 2AA"
+   ]
+  },
+  {
+   "id": "uk-os-in01-c3-home-country",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/69135e462017198896ad7fdc/OS_IN01_v9.0-FINAL.pdf",
+   "quote": "UK Companies House form OS IN01 (Register a UK establishment of an overseas company), C3: \"Please give the address of principal place of business or registered office in the country of incorporation.\" \"This address will appear on the public record.\" Boxes: \"Building name/number\", \"Street\", \"Post town\", \"County/Region\", \"Postcode\", \"Country\".",
+   "control": {
+    "label": "Country",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building name/number"
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "label": "Post town"
+    },
+    {
+     "label": "County/Region"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "United States",
+    "USA",
+    "United States of America"
+   ],
+   "wrong": [
+    "CA",
+    "California",
+    "England",
+    "Lotus Tea LLC"
+   ],
+   "unsure": [
+    "United Kingdom",
+    "US"
+   ]
+  }
+ ]
+}

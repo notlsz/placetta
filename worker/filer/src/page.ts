@@ -54,6 +54,13 @@ async function readState(page: Page): Promise<PageState> {
         value: type === "password" ? (el.value ? "(filled)" : "") : type === "file" ? "" : String(el.value ?? "").slice(0, 200),
         options: el.tagName === "SELECT" ? Array.from((el as unknown as HTMLSelectElement).options).map((o) => clean(o.textContent)).slice(0, 60) : undefined,
         checked: type === "checkbox" || type === "radio" ? el.checked : undefined,
+        // how the field wants its value: its own hint ("dd.mm.yyyy", "10-digit, for example 999-999-9999"), a placeholder
+        // that isn't its label, its title; and how many characters it takes (a 2-digit day, a 3-digit area code)
+        ...((h) => (h && h !== label ? { hint: h.slice(0, 160) } : {}))(clean([
+          (el.getAttribute("aria-describedby") ?? "").split(/\s+/).map((x) => (x ? document.getElementById(x)?.textContent ?? "" : "")).join(" "),
+          el.getAttribute("placeholder") !== label ? el.getAttribute("placeholder") : "", el.getAttribute("title"),
+        ].filter(Boolean).join(" "))),
+        ...(el.maxLength > 0 && el.maxLength < 100 ? { max: el.maxLength } : {}),
       });
     }
     const buttons = (Array.from(document.querySelectorAll("button, input[type=submit], input[type=button], [role=button]")) as HTMLElement[])

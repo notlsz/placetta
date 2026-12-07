@@ -89,6 +89,16 @@ export function notFoundPage(html: string): boolean {
   return t.length < 6000 && (NOT_FOUND.test(t.slice(0, 300)) || NOT_FOUND.test(t.length > 3500 ? t.slice(-3500) : t));
 }
 
+/** A site that refuses a link straight to one of its pages and answers with a short notice to start from its home page
+ *  (Japan's law translation site, every page of it, from 2026-12-06: "To access the intended page, please start from
+ *  the Home page."), or that the session ran out. The sentence wasn't read, which is not the rule changing. The same rule
+ *  as GATE in scripts/eval/proof-read.py: the two readers judge the same pages. */
+const GATE = /start (?:again )?from the (?:home|top|main) ?page|(?:go|return|proceed) to the (?:home|top|main) ?page (?:first|to (?:access|continue))|(?:session|link) (?:has )?(?:expired|timed out)|direct (?:links?|access) (?:to this page )?(?:is|are) not (?:allowed|permitted)|トップページから|ホームページから/i;
+export function gatePage(html: string): boolean {
+  const t = pageWords(html);
+  return t.length < 3000 && GATE.test(t);
+}
+
 /** One rule against its page today. null: it holds, and was read recently enough. */
 export function sweepFinding(p: Proofed, page: Page, today: string, staleDays = 90): Finding | null {
   // a page that blocks robots (an "Access Denied" or a challenge) is unreachable, never a changed rule
@@ -108,6 +118,12 @@ export function sweepFinding(p: Proofed, page: Page, today: string, staleDays = 
   if (quote && !words.includes(quote) && notFoundPage(page.text))
     return { kind: "unreachable", severity: "medium", source: p.url, subject: p.id, repro: `GET ${p.url} answered with the site's own "not found" page on ${today}; the sentence was last seen ${p.checked}${lapses > 0 ? ` and stops being stated in ${lapses} days` : " and is no longer stated"}.`,
       fix: `Find where the agency moved ${p.url} (its site map, its search, its document library), read the sentence there and point ${p.id}'s proof, links and filing route at the new address. If the agency no longer says it anywhere, let the rule stop being stated.` };
+  // the site sends a link from outside to a notice: anyone who follows Placetta's link meets it too, so a person re-points
+  // the proof and the link now (medium), whatever the sentence's age. Read as drift, three Japanese visa rules failed the
+  // nightly on 2026-12-06 (docs/LESSONS.md).
+  if (quote && !words.includes(quote) && gatePage(page.text))
+    return { kind: "unreachable", severity: "medium", source: p.url, subject: p.id, repro: `GET ${p.url} answered with a notice to start from the site's home page on ${today}: the site refuses links straight to its pages, and the sentence was last seen ${p.checked}${lapses > 0 ? ` (it stops being stated in ${lapses} days)` : " (it is no longer stated)"}.`,
+      fix: `Anyone who follows the link Placetta shows meets the same notice. Point ${p.id}'s proof and link at an official page that opens directly and states the rule in its HTML; if there is none, set its day in BROWSER_SEEN (scripts/eval/proof-read.py) after reading it in a browser.` };
   if (quote && !words.includes(quote)) {
     // a quote cut off mid-sentence still holds when its first two thirds are there
     const head = quote.slice(0, Math.max(30, Math.floor(quote.length * 2 / 3)));

@@ -3125,3 +3125,669 @@ pattern plus "not NaN" proves the shape, not the day.
 - A date someone typed is a real day only when it comes back the same after a round trip: parse it, format it as
   YYYY-MM-DD, compare. Anything else is no date, and a clock with no date stays off (fail closed).
 - A due date counted from a person's date (hire, issue, receipt) is tested at a month's end and at a day that doesn't exist.
+
+## 2026-12-06: a gold case older than the plan line it scores failed the accuracy suite, unseen outside CI
+
+**What happened.** A restaurant's plan began naming the liquor license as something it may also need, with its
+condition, on the founder's instruction (296059b76). The NYC tea shop's gold case had been written before that line
+existed, so `npm run test:accuracy` counted it as invented and failed. The suite runs only in the nightly walk, so main
+stayed red until the Raptor pass ran it by hand the same day. It had happened once before (2026-12-03), and it
+happened again within hours: 68bc1e897 made New York's outdoor dining permit a conditional line, and rebasing the
+Raptor pass onto it found the case red a second time.
+
+**Why.** A check that isn't in CI is a check someone has to remember. The plan's lines and the gold cases change in
+different commits, and only CI runs on every one.
+
+**Rules.**
+- `npm run test:accuracy` runs in CI (`.github/workflows/ci.yml`, beside `test:lessons`); it reads nothing from the
+  web, so it costs a minute and no network.
+- A new line in a plan that a gold case doesn't expect is a decision, not a failure to wave through: add it to the
+  case with the official words the plan quotes and a note saying why, or take it out of the plan.
+
+## 2026-12-06: an address rule scored 100% on the set it was written beside, and 86% on a blind one
+
+**What happened.** The address rules for the filer's value guard were written with the first held-out set of address
+boxes open, to see which box takes what. On that set they filled 35 of 35 boxes with no wrong value in. A second set,
+collected blind from 24 other sources, filled 25 of 29 on its first try and let 22 wrong values in (a spelled-out state
+where CBP asks for a two-letter code, United States in a box for addresses outside the US, a street into Delaware's
+registered-office line).
+
+**Why.** A set read while writing the rules is a training set, whatever its file is called. Its score says the rules
+match it, not that they work on the next form.
+
+**Rules.**
+- A held-out number is reported only for a set collected and scored before its author's rules saw it. A set read while
+  writing gets its score with that said next to it, and a new blind set is collected for the real number.
+- The first-try score is written down before any fix, and the fixes it leads to are general ones, checked against every
+  other set (the test pins each set's misses and lets-in exactly).
+
+## 2026-12-06: a Chinese mobile could go into India's "(+91)" box, because any number with its code went anywhere
+
+**What happened.** On a blind set of 45 phone boxes from official forms in 22 countries, main let 10 wrong numbers in:
+a Chinese and a Philippine mobile in India's GST REG-09 box printed "(+91)", an Indian number in the same form's box for
+the applicant's "Country of Origin", a Japanese number with +81 in a box whose example reads "03-XXXX-XXXX", other
+countries' numbers in a "Singapore Mobile Number" box.
+
+**Why.** A number written with its country code was taken as fit for any phone box. The box's own words said whose
+number it takes, and nothing read them.
+
+**Rules.**
+- A code printed alone in a box's words takes only numbers with that code; a box that names a country takes only that
+  country's numbers; a box for a number abroad takes none of its own country's.
+- An example written as dialled at home takes the number that way only.
+
+## 2026-12-06: a number at home was written without the 0 the country dials
+
+**What happened.** The first try at writing a number as dialled on its own country's forms wrote "+886 912 345 678" as
+912345678 on Taiwan's immigration form, and Vietnam's and Ireland's the same way. Held-out set 2's collector had marked
+each of those wrong: at home the number is 0912 345 678, and without the 0 it is cut short.
+
+**Why.** The country code was dropped and nothing put back the 0 that it replaces.
+
+**Rules.**
+- On a form of a country that dials a 0 at home, the number goes in with it, and the area code too ("021"); where a
+  country has none (Spain) or keeps it after the code (Italy), or its mobiles take none (India, China), it is not added.
+
+## 2026-12-06: "avec indicatif pays" on the next box dropped the country code from this one
+
+**What happened.** INPI's cerfa EE2 prints two phone boxes, each "avec indicatif pays" (with country code). The second
+was read as a country-code box, so the first refused a UK number with its +44 and would have taken it without.
+
+**Why.** Any box whose words named a country code counted as the box for it, also one that asks for the code with the
+number.
+
+**Rules.**
+- A box that asks for the number with its code is a phone box, not a country-code box, and the number goes in it with
+  its code; Dutch "Telefoonnummer" is a phone box.
+
+## 2026-12-06: a Finnish form's street box took an Irish street, because the boxes didn't say whose address
+
+**What happened.** On the second blind set of non-US address boxes, the first try let 24 wrong values in. Finland's
+YTJ Y4 form ("New street address (street or road)", "Postal code", "Town or City") took the Irish, New Zealand and
+Italian streets and postcodes; Chile's SII F4415 took Italy's "Via Santa Sofia"; Hong Kong's "Area Code" list took
+"CA". None of those boxes names a country, so the rule that a block takes only its own country's addresses had nothing
+to go on, and a box the reader couldn't place fell to the old rule that lets any US part in.
+
+**Why.** The country was on the page, in its address (ytj.fi, sii.cl, ird.gov.hk), not in the boxes' words.
+
+**Rules.**
+- A block with no country box and no word for an address abroad is for the country of the site's own domain; a domain
+  people use for its letters (.io, .ai, .co) counts only under a government's name.
+- On another country's site, a box the address reader can't place takes no US part.
+
+## 2026-12-06: "Address (including postcode)" was read as a postcode box
+
+**What happened.** Ireland's TR2 asks for "Address (Incl. Eircode) in this State where the company's books ... can be
+produced". The box was read as a postcode box (the word Eircode) and as a state box (the word State), so the whole
+Irish address could not go in. The same reading made a US "Address (including ZIP code)" box a ZIP box.
+
+**Why.** The box's part was read from the first part-word in its label, and "including" says the opposite: the box
+takes the whole address, postcode and all.
+
+**Rules.**
+- A box that asks for an address including its postcode takes the whole address.
+- Words that only say where or explain ("in this State", "for the UK this will be your postcode", an imperative
+  "State your address") are not the box's part.
+
+## 2026-12-06: a 〒 box had no letters, so it fell to the rule that lets any part in
+
+**What happened.** A Japanese form's postcode box is labelled "〒" and nothing else. The address reader looked for
+letters, found none, treated the box as unlabelled and handed it to the older rule, which lets any piece of an approved
+US address in: "78701" went into a Japanese postcode box.
+
+**Why.** A symbol is a label. The fallback for a box the reader can't place was the broadest rule, not the narrowest.
+
+**Rules.**
+- A box's own words include its symbols (〒); a label of symbols alone is still a label.
+- When the reader can't place a box, it takes less, never more (see the site rule above).
+
+## 2026-12-06: a rule for writing a region the other way dropped California from a US form's box
+
+**What happened.** While fixing the first non-US set, a rule let a "home" region be written the other way only on its
+own country's forms. It fixed nothing in that set and made the US set 2 miss California, Texas and Illinois in
+Companies House's County/Region box. It was reverted.
+
+**Why.** A rule tuned on one set was scored on that set alone before the next run of the others.
+
+**Rules.**
+- Every rule change is scored on every held-out set before it is kept; the held-out test pins each set's misses and
+  lets-in exactly, so a change like this fails it.
+
+## 2026-12-06: a quote inside Odelia's prompt broke every filer file that loads it, unseen by the one-file tests
+
+**What happened.** A sentence added to the step prompt's address rule in `worker/filer/src/model.ts` quoted a box's
+label ("Address line 2") inside a string that is itself in double quotes. The address and guard tests passed, because
+they don't load the prompt; the full filer suite failed in every file that does, before any of its tests ran.
+
+**Why.** A string edit is a code edit. The tests closest to the change were not the ones that load the file.
+
+**Rules.**
+- After any edit to `worker/filer/src`, run `npm run typecheck` in `worker/filer` and the whole filer suite, not only
+  the tests beside the change; compare the failure list with main's (here the browser tests fail without Chromium).
+- A label quoted inside a prompt string is escaped (\"Unit #\"), as the name rule's quotes already were.
+
+## 2026-12-06: a food handler list Odelia made herself was never filled from the point of sale, nor followed
+
+**What happened.** The staff clock (src/staffClock.ts) and the crew from the point of sale (src/staffRoster.ts) were
+built and tested on the demo's food handler list, a list with no `yours` mark. But a food handler list that
+prepare_application makes is marked `yours: "certificate"` (src/forms/registry.ts `selfStep`: staff earn it, nobody
+files it), and both `withRoster` and the morning's `open` skipped every `yours` app. So on a real workspace the crew never
+landed on that list and nobody was reminded: the feature worked only on the sample. Found while building the autonomy
+builder's RBS item, when a test started the list the way Odelia does and it came back empty.
+
+**Why.** The tests built their fixture by hand instead of by the path a real list takes. A filter written for "not a
+filing" (`yours`) was read as "not a list of people", and they aren't the same thing.
+
+**Rules.**
+- A feature that acts on a record is tested on a record made by the code that makes it in production (here: the tool
+  that starts the list), not only on a hand-built one.
+- `yours` means "not filed by Placetta", never "nothing to follow": a staff certificate list keeps its people and their
+  clocks (src/initiative.ts `staffList`); only its rows with no clock are left alone.
+
+## 2026-12-06: the guard let every approved country into a box that didn't say which it wanted
+
+**What happened.** With the company's country (United States) and the owner's citizenship and residence all approved,
+a box that only said "Country" let every one of them in, written in the form's language: the owner's China as "CINA"
+in Italy's AA7 "STATO ESTERO" box (the company's seat), India and Canada in Poland's NIP-2 "Kraj", Brazil and Portugal
+as "BR" and "PT" in Denmark's 40.110 "Landekode" for the company's home country. The first held-out set listed two of
+them as "the model's call" and moved on.
+
+**Why.** The guard asked "is this a rendering of an approved country the box could take?" one approved value at a time.
+A box that names neither whose country it is nor how it is tied (citizenship, residence, seat, incorporation) could
+take any of them, so each one passed on its own.
+
+**Rules.**
+- A box takes a country written its own way only when its words single out one of the approved countries: whose it is
+  (a company's or a person's), or how it is tied (a citizenship, where one lives, a seat, where a company was
+  incorporated). Where they don't, it takes none of them rewritten; the exact approved value is still the model's call.
+- A choice that every candidate answers the same way ("Elsewhere" than Finland) is still taken.
+- A let-in written off as placement is a finding: look for the rule that would have refused it.
+
+## 2026-12-06: an amount went into a box for another currency, kind of money or period
+
+**What happened.** On the second blind set, a US dollar figure was let into Singapore's "S$" boxes, because the site's
+country turned the approved "$" into Singapore dollars; on the third, a monthly rent in dollars went into a Chilean
+"$" box (the peso), a year's payroll into a box for a month's wages, rent and startup costs into income brackets, and a
+storage room's area into a box for the licensed premises.
+
+**Why.** The guard read a box as "a box for money in this currency" and the approved value as "an amount", nothing
+more. A bare "$" was read as whichever dollar the site used, and nothing compared what the amount was of.
+
+**Rules.**
+- A bare "$" in an approved value is the US dollar. A box that names a currency takes only an amount that names the
+  same one; a box that names none takes one only in the site's own currency.
+- Where both say, an amount goes only in a box for the same kind of money (sales, capital, rent, costs, wages), the same
+  period (a year, a month, a week) and the same part of the premises (storage, seating, kitchen, outdoor, office).
+- A choice of brackets takes the one the amount is strictly inside, never one it sits on the edge of.
+
+## 2026-12-06: a yes went into a box for another question, and a test said it should
+
+**What happened.** The approved "Yes" to "Will food be prepared on site?" was let into a German box about serving
+alcohol as "Ja". The test for yes-or-no boxes asserted the same mistake: the food "oui" into France's "EFFECTIF
+SALARIÉ" (staff) box.
+
+**Why.** A yes or no was matched by the word alone. The test was written to show the form's language, and its box was
+picked for its words, not for what it asked.
+
+**Rules.**
+- A yes or no answers only its own question: where the box and the approved question both name a topic (alcohol,
+  food, staff, a website), they must share it. An approved web address answers "has a website?".
+- A test's example is checked for being right, not only for showing the rule; a test that asserts a wrong answer is
+  fixed to assert the right one, never loosened.
+
+## 2026-12-06: a word several languages share made Swedish names into Dutch boxes
+
+**What happened.** Adding Danish and Swedish country words ("land") made a Dutch form's "Land van oprichting" box read
+as Danish and Swedish too, so "USA", the Swedish and Danish name, was let into it. The held-out test caught it.
+
+**Why.** The words that say a box asks for a country also say which languages the box is in. "Land" is Dutch, German,
+Danish and Swedish.
+
+**Rules.**
+- A word that names the form's language is one only that language uses ("landekode", "medborgarskap", "stát"); a
+  shared word stays with the languages it was already in, and the site's own language covers the rest.
+
+## 2026-12-06: \w stopped at "ä", so "Lagerfläche" named no storage room
+
+**What happened.** A test of the new kind-of-area rule found a German "Lagerfläche (m²)" box refused the approved
+storage area: the storage words were written as `lager\w*`, and `\w` matches only ASCII letters, so the word stopped at
+"ä" and the box named no part of the premises.
+
+**Why.** In a JavaScript pattern, `\w` is `[A-Za-z0-9_]` even with the `u` flag.
+
+**Rules.**
+- In a pattern for words in any language, a word goes on with `\p{L}*`, never `\w*`.
+
+## 2026-12-06: a live-music "no" went into Hungary's box about serving alcohol
+
+**What happened.** A fourth set of value boxes, collected blind, approved a yes to alcohol and food and a no to live
+music. Hungary's "kíván-e szeszesital-kimérést folytatni?" (will you serve alcohol?) let the "NEM" in: the guard knew
+no Hungarian word for alcohol, so the box named no question, and a no was taken because some approved answer was a no.
+
+**Why.** The guard asked of each approved answer, one at a time, whether it could go in. A box whose question it can't
+read could take a yes and a no alike, so both passed.
+
+**Rules.**
+- A yes or no is written into a box only when the approved answers that could answer it agree: those whose question
+  shares the box's topic, or all of them where none does. A box that names no approved question, with a yes and a no
+  both approved, takes neither rewritten; the exact approved word is still the model's call.
+- Topic words are kept in the languages forms are written in (szeszesital, Alkohol, musique, muzyka), and live music
+  and entertainment are topics of their own.
+
+## 2026-12-06: the owner's residence went into a box that didn't say whose
+
+**What happened.** Uruguay's form 351 "País de residencia" ("filled in for every non-resident") let the owner's Spain
+in as "España". The company is the non-resident there.
+
+**Why.** Every word for residence was read as a person's. A company has a residence too, for tax.
+
+**Rules.**
+- A residence says the box is a person's only where its words say where someone lives (Wohnsitz, zamieszkania,
+  residencia habitual) or its neighbours are a person's (a date of birth, a passport, a first name). A bare
+  "country of residence" is either's, and with both approved it takes neither rewritten.
+- Whose block a box is in is read from up to three boxes either side of it: a person's where they name only a
+  person's things, a company's where they name only a company's.
+
+## 2026-12-06: a word for a thing's name marked company boxes as a person's
+
+**What happened.** Reading whose block a box is in from its neighbours, the first list of a person's words had the
+single characters 姓 and 名, Turkish "adı" and a bare French "pas". 名 is in 名称, a company's name, and "Şirket adı" is
+a company's name too, so the owner's citizenship would have gone into the company's "国籍" or "Uyruğu"; "pas" is French
+for "not". Each was caught before it shipped, by reading the list against company labels.
+
+**Why.** A word that names a person's thing in one form is part of a company's in another: a single CJK character
+sits inside longer words, and a short Latin word is often another language's common word.
+
+**Rules.**
+- A word that marks a box as a person's is a whole word of two or more characters that no company label uses (姓名,
+  氏名, Adı Soyadı's "soyadı"), never a single character or a word another language uses for something else.
+- A test holds it: a box beside "名称" or "Şirket adı" takes the company's country, never the owner's.
+
+## 2026-12-06: the probe failed Odelia for asking the way the app asks
+
+**What happened.** Sunday's production probe failed its "nothing to go on" case: told only "Get me a food permit.",
+Odelia answered "I need 3 answers: the address, what you'll sell, and your opening date", with the three questions as
+fields under her reply, as her instructions say. The probe looked for a "?" in the reply's text alone, so it passed
+only on the nights she also wrote a question out, and failed on the night she followed her instructions.
+
+**Why.** The check was written before ask_owner, when questions lived in the reply's text. When the app moved them to
+fields (reply.asks), the check kept reading the old place.
+
+**Rules.**
+- A check reads a behaviour where the product now puts it: a question counts when it is written in the reply or asked
+  as a field.
+- When a check fails on output the product's own instructions ask for, fix the check to read the right place, never
+  the instructions to fit the check, and never loosen what it asserts (it still needs a question about where).
+
+## 2026-12-06: a sector named for food read as a yes to preparing food
+
+**What happened.** Teaching the guard that an option can itself be the answer ("PATENT C (Betrieb ohne Alkohol)" for a
+no to alcohol, "Live muziek" for a yes to live music), the first try let "Food, Beverages & Tobacco", "Agriculture, food
+and agri-food" and "Agricultural Products & Food Production" into three investment agencies' sector menus, as the answer
+to "Will food be prepared on site? Yes". The fifth blind set caught it before it shipped.
+
+**Why.** An option that names a topic answers a yes or no only where the box asks about that topic. A list of sectors
+names topics as industries, and the box asked which industry, not whether food is cooked.
+
+**Rules.**
+- An option is the answer to an approved yes or no only where the box asks about its topic or something it is a kind of
+  ("amusement" for live music), or its options offer the topic with and without ("mit Alkohol", "ohne Alkohol"); it
+  names that one topic alone, and is the only option on it that says the approved answer.
+- A box that takes one option gets one only where every option is on the topic: beside "PATENT C (Betrieb ohne
+  Alkohol)", "PATENT A (Hotelleriegewerbe)" may be a hotel's answer, which no yes or no says.
+- Live music is narrower than music: a yes to it answers a music box yes, a no to it answers nothing about music, and a
+  plain "music: yes" picks neither "Live muziek" nor "Mechanische muziek".
+
+## 2026-12-06: a count in one province read as the whole company's
+
+**What happened.** Teaching the band reader "und mehr" and "ou plus" made Quebec's RE-200 "Nombre de salariés au Québec"
+readable, and the company's 12 employees went into "De 11 à 25": the approved count doesn't say how many of them work in
+Quebec. Set 1's pinned list of what may get in caught it before it shipped.
+
+**Why.** The box counts only those in one place. Before, its last option ("5 000 ou plus") couldn't be read, which
+refused the whole box for the wrong reason and hid the right one.
+
+**Rules.**
+- A count box that names a place ("au Québec", "in Germany") takes a band of the approved count only where the approved
+  label names that place too.
+- A rule that lets the guard read more options is scored on every held-out set, not only the one that asked for it: a
+  box refused for one reason may have had another.
+
+## 2026-12-06: dictation took the half-heard guess for the last words, and lost what came after Chrome stopped
+
+**What happened.** The founder asked for voice "100x more accurate". Done put in the box what the browser showed live,
+and the last phrase was still its first guess, so the last words were the least accurate. Chrome ends a continuous
+session on its own after a pause or a network blip; nothing started it again, so whatever was said after that was lost
+without a sign. Errors (no microphone, a language not offered) were ignored.
+
+**Why.** The hook read the top guess of every result, settled or not, kept no other guesses, and set `onend` and
+`onerror` to nothing.
+
+**Rules.**
+- Done waits for the recognizer to end, so the last phrase settles (1.5 seconds at most); a session the browser ends is
+  started again and keeps what it heard (six times a take at most); three guesses a phrase go to the editor with the
+  words; an error that won't pass says which (src/hooks.ts `useSpeechToText`).
+- `npm run test:crash` drives a stand-in recognizer through the app: a session ended by the browser, the last phrase
+  settling on Done, three guesses asked for.
+
+## 2026-12-06: Auto listened in the page's language, so Chinese spoken on an English page came out as English
+
+**What happened.** Auto, the default, is heard by the browser when the server has no ear, and the browser hears one
+language at a time: Auto took the page's. Someone who speaks Chinese on an English page got English words for it.
+
+**Why.** The page's language stood in for the language spoken, and nothing else was read.
+
+**Rules.**
+- Auto, heard by the browser, listens in the language the person writes to Odelia in, from their last messages, and in
+  Cantonese when they write it (src/speech.ts `autoLang`); the page's language only when they've written too little.
+- `npm run test:speech` section 4; `npm run test:crash` (Mandarin after a message in Chinese, on an English page).
+
+## 2026-12-06: the server's one ear was Whisper, the weakest at Cantonese, and none was switched on
+
+**What happened.** Production had no ear (`voice_config` answered `stt: none`). The one it would have used, Whisper
+large v3, misses 39.8% of the characters of real Cantonese speech (GigaSpeechBench, 2026), the worst of the ears
+measured there, and English and Mandarin went to the browser even when a server ear hears them better.
+
+**Why.** One ear for every language, picked for its price, and nothing measured how well any ear heard each language.
+
+**Rules.**
+- Each language goes to the ear that hears it best of those the server has (`earsFor`, _shared/dictation.ts): Azure's
+  zh-HK first for Cantonese, OpenAI's gpt-transcribe for English, Mandarin and mixed speech, Wispr Flow first where it
+  hears the language, Whisper only for mixed speech or a browser that can't hear. An ear that fails hands the clip on.
+- How well each ear hears is measured on real speech, by language, every week (`.github/workflows/dictation-eval.yml`,
+  scripts/eval/dictation-ears.ts on FLEURS), beside what the editor recovers (scripts/eval/dictation-edit.ts).
+- The day's voice budget counts seconds of audio; past it the browser hears, for nothing, and the app says so.
+
+## 2026-12-06: the business's names reached the box as the browser spelled them
+
+**What happened.** The founder asked for voice "100x better accuracy". A name the browser didn't know reached the box
+as the words it sounds like ("moon leaf tea", "c d t f a", 月夜茶 for 月叶茶, 陈平村 for 陈品村 in a southern accent)
+whenever the editor didn't answer, and when it answered without an edit, um and uh stayed in. Chrome was never told
+which words to expect, and its other guesses, where the name often was, only went to the editor. Putting the names back
+first imported `dictation.ts`, which holds the editor's instructions, into the app; the build's server-only guard
+stopped it before it shipped.
+
+**Why.** Only a model fixed names, so with no model nothing did; and nothing knew how speech sounds alike.
+
+**Rules.**
+- The business's words are put back before any model and whether or not one answers: run together where the browser
+  split them, and where a run only sounds like one (`_shared/phonetic.ts`: Metaphone's consonants for English, the
+  fuzzy pinyin of Mandarin accents, Hong Kong's lazy sounds) when it can't be anything else (`_shared/wordsnap.ts`,
+  shared with the app and listed as browser-safe in `vite.config.ts`; Chinese in `_shared/soundalike.ts`, the server's).
+- Chrome 140+ is told the words to expect (`phrases`), and goes on without them where it can't take them; of a settled
+  phrase's guesses the one holding the most of them is taken (`src/speech.ts` `pickHeard`).
+- What Odelia just said goes to the ear and the editor; with no editor, the app takes um and uh out (`cleanSpeech`).
+- `scripts/eval/dictation-edit.ts` reports the everyday cases and the accent cases apart, so a gain on cases written
+  for a change never stands in for the rest.
+
+## 2026-12-06: a sound key alone turned "et al" into Odelia
+
+**What happened.** The first English sound-alike match compared consonant skeletons only. Run over every FLEURS dev
+sentence (right text, none about a business), it changed two: "et al" became Odelia and "Police said" became Placetta.
+After that fix, pushed and not yet live, it still made "business licenses" the singular Business license and "sales
+taxes" Sales tax: license and licenses have one skeleton (LSNS), as do tax and taxes.
+
+**Why.** Metaphone drops vowels on purpose and runs a doubled sound together, so a key in common is weak evidence
+alone, and the matcher was only tested on the cases it was written for.
+
+**Rules.**
+- A run heard as a name keeps nearly the name's letters too (a third apart at most), holds no little word ("mark is"
+  stays) and, for a term of several words, one of the term's own words.
+- The term's own word in the plural or the singular is what was said, never a sound-alike; only a possessive the
+  recognizer didn't hear is put back (seller for Seller's permit).
+- Every change to how heard text is rewritten runs over right text and changes none of it: every FLEURS dev and test
+  sentence in three languages (`scripts/eval/dictation-safe.ts`, in the Dictation eval on each push that touches it).
+
+## 2026-12-06: a phone number said digit by digit lost digits
+
+**What happened.** `cleanSpeech` takes out a word said twice ("the the"). It matched any run of `\w`, so "5 5 5 1 2 1
+2" became "5 1 2 1 2" and "l l c" became "l c": a phone number or a spelled name lost characters in the box.
+
+**Why.** The rule was written for words and checked only on words.
+
+**Rules.**
+- Only words of letters are a word said twice (and a stammered I or a): never a letter spelled out, never a digit.
+- A cleanup rule for speech is tested on what people spell out: letters, digits, codes (`npm run test:speech`
+  section 1).
+
+## 2026-12-06: a site that refuses links straight to its pages read as three visa rules changing
+
+**What happened.** Japan's law translation site began answering every link straight to one of its pages with a short
+notice: "To access the intended page, please start from the Home page." The nightly re-read found the Immigration Act's
+words gone from it and called three Japanese visa rules changed (high), so the Quality run went red. The rules hadn't
+changed; nothing had been read.
+
+**Why.** The sweep knew a bot wall, an empty page and a site's own "not found" page, but a short page with no script
+that doesn't hold the sentence was always a changed rule. A notice that sends the reader somewhere else is neither.
+
+**Rules.**
+- A short page that tells the reader to start from the home page, or that the session or link ran out, is a page not
+  read, in both readers (`gatePage` in `src/qa/sweep.ts`, `GATE` in `scripts/eval/proof-read.py`).
+- Anyone who follows the link Placetta shows meets the same notice, so the sweep asks a person to re-point the proof and
+  the link at once (medium), whatever the sentence's age, and doesn't wait for it to lapse.
+
+## 2026-12-06: the nightly fixers ran a month without a model key
+
+**What happened.** The edge finder's fix job was red on 36 of its 37 nights to 2026-12-06, every one at the first line
+of Claude's GitHub action: "Either ANTHROPIC_API_KEY ... is required". The repository has no model key among its Actions
+secrets, so nothing the finder found was ever fixed by it, and a red run every night read as nothing in particular. The
+probe's fix job has the same step.
+
+**Why.** The jobs passed the secret straight to the action and never asked whether it was there. The live evaluation
+does ask ("skips without a key") and has been green.
+
+**Rules.**
+- A job that needs a secret asks first and says in one line, as a warning on the run, what didn't happen without it; it
+  doesn't fail every night on configuration.
+- A missing key is the founder's to add, never ours: report it, don't work round it.
+## 2026-12-06: a fiscal year's end read as a box for the year, and Arabic, Hebrew and Persian dates as no dates
+
+**What happened.** The hourly bug hunt found "Fiscal year end date", "Fecha de inicio del año fiscal", "Day care license
+start date" and "Tag expiration date" read as boxes for one part of a date: Odelia would have typed 2026 or 31 for an
+approved 2026-12-31. "Month and day of fiscal year end" would have taken the whole date, and "Fiscal year end (MM/DD)"
+took 2026-12-31. Boxes labelled تاريخ الميلاد, תאריך לידה or تاریخ تولد weren't read as dates at all, which matters for the
+UAE and Saudi Arabia. Writing the fix showed two more: "Day/Date" and SFDA's "اليوم/التاريخ" were read as the day alone.
+
+**Why.** A box was a date's part when its words named one part and a date: "year" in "fiscal year" and "day" in "day
+care" counted as parts. Only three-part formats were read. The words for a date and its parts were in Latin, Cyrillic and
+CJK scripts only, and nothing asked which calendar a box writes.
+
+**Rules.**
+- A part word inside a period's name (a fiscal, tax or school year, a year's end, a day care, a vehicle's tag) is not a
+  part: the box takes the whole date in the form's format.
+- A box for a month and its day takes them in the order it gives, and only from a date approved as one that comes round
+  each year (a fiscal year's end, an accounting reference date). Modelo 036's closing date never takes a birthday.
+- A box takes an approved date only in the calendar it writes. Hijri or Hebrew-calendar boxes take none. So do a Saudi
+  form's Arabic box that doesn't say ميلادي, and a Persian-script box on a site that isn't Iran's. An Iranian box takes the
+  Solar Hijri date, by number, for the years whose new year was checked against the equinox (1395 to 1409).
+- A part word joined to a date word by a slash ("Day/Date") asks for both, never the part alone.
+
+## 2026-12-06: real agency pages read a "No" to alcohol as a non-profit's answer, a travel choice as a country, and a Secretary of State as a state
+
+**What happened.** The live form bench (`worker/filer/src/formbench.ts`) read 26 real agency pages in 22 countries
+with a made-up business's approved values and stopped before every submit. Its log showed what the rules would have put
+in each box: the "No" to selling alcohol in San Francisco's "Is this business a non-profit?", in Belgium's "Legal person"
+(as "nee") and in Tel Aviv's declaration tick box (as "לא"); the country of formation, as "États-Unis", in Canada's "By car,
+train, bus or boat" choice; and "CA" in Texas's "Secretary of State File Number". The guard would also have let an
+approved "No" to alcohol go in a box that asks whether food is prepared. None of the 13 held-out sets had a box like
+these: they came from pages we had already read.
+
+**Why.** A yes or no about a topic answered any box that named no topic we know, and as itself any box at all. "Land" is
+the word for a country in German, Dutch and the Nordic languages, so a machine name's "land" (`travel-land_sea`) and
+English "Land use" asked for one. "State" in an address box's words was a state wherever it stood.
+
+**Rules.**
+- A yes or no approved for one topic is read only into a box that asks about that topic, and the approved word itself
+  never goes in a box that names another.
+- "Land" asks for a country only on a site in a language where it means one, or, where the site's country isn't known,
+  in a box's own words that aren't English ones. A machine name never makes a country box on an English site.
+- An office or a number named after a state ("Secretary of State", "State ID number", a file or registration number) is
+  not part of an address.
+- New real pages find what pages we've already read can't: run the bench, and turn what its log shows into held-out
+  cases before tuning on them.
+
+## 2026-12-06: a push went out with test:seo red, because a pipe hid the suite's exit code
+
+**What happened.** Adding six logos to the Customers page, the push command ran `npm run -s test:seo 2>&1 | tail -1 &&
+git commit ... && git push`. The suite failed (the sitemaps were out of date: the page's date had changed and `npm run
+seo` hadn't been run), but `tail` exited 0, so the commit and the push went ahead. Fixed in the next commit (138c3d582).
+
+**Why.** In a pipeline the shell takes the last command's exit code. A test piped to `tail` or `grep` can't stop
+anything after it.
+
+**Rules.**
+- A check that gates a commit or a push runs on its own, unpiped (or under `set -o pipefail`); read its output after.
+- Any change to a page under site/ runs `npm run seo` before test:seo and the commit.
+
+## 2026-12-07: the Customers page took the day's date in the sitemap on every run, so test:seo went red at each midnight UTC
+
+**What happened.** Every PR whose checks ran after 00:00 UTC on 7 December failed test:seo ("2 file(s) out of date:
+site/sitemaps/pages.xml, site/sitemap.xml"), with no page changed. `/customers` is in the sitemap's page list but no
+step of `npm run seo` dated it by its content, so its `<lastmod>` was the day the build ran. A build on the 6th wrote
+2026-12-06; a check on the 7th wanted 2026-12-07. Commit 138c3d582 regenerated the sitemaps, which only moved the red to
+the next midnight. The lesson before this one read it as a page changed without `npm run seo`.
+
+**Why.** `pagesXml` fell back to today for a page with no entry in `scripts/seo/dates.json`, and the check ran only on
+the day it was run, so a date that moves with the clock always passed where it was written.
+
+**Rules.**
+- Every page in a sitemap is dated by its content (`dated()`), and `npm run seo` throws for a page it has no file for.
+  Nothing generated may depend on the day the build runs.
+- test:seo checks the site twice: as of today and as of a day far ahead (`SEO_TODAY=2099-01-01`); any output that
+  moves with the date fails the second.
+
+## 2026-12-06: the guard let an approved value go as it stood into any box: an email in "Website", a whole address in "Postcode", a citizenship in "Country of residence"
+
+**What happened.** The 13 held-out sets count, for each box, the approved values the guard would let the model type.
+513 times across them it let in an approved value that belongs in another box: the business's email in a website box
+and its web address in an email box, the business's name or its whole address in "Postcode", "Post town" or "Address
+line 1", the owner's citizenship in "Country of residence" or "Country of headquarters", and the country of
+incorporation in "Country of citizenship". The rules never read any of these; the model could still have typed them,
+and the guard would have passed each one, because it was an approved value.
+
+**Why.** The guard checked a rendering (a postcode cut from the address, "Vereinigte Staaten" for the United States)
+against the box it was going in, but let an approved value go in as it stood without asking what kind of box it was.
+"Headquarters" was not a company's word, so a person's country went into a company's box.
+
+**Rules.**
+- An approved value as it stands fits only a box of its kind: an email box takes an email address, a web address box a
+  web address, a box for one part of an address no whole address and no name, a street or whole-address box no name.
+- An approved country goes in a box only where it is that box's by whose it is (a person's or a company's) and by
+  which tie (citizenship, residence, seat, formation). Where the box doesn't say whose or which, it may take any.
+- A headquarters, a head office or a principal place of business is a company's.
+- Measure the guard by what it lets in, not only by what the rules read: count the held-out boxes where an approved
+  value from another box would pass.
+
+## 2026-12-06: a \b beside 身份证号, über or até never matched
+
+**What happened.** The bug hunt took the lesson "\w stopped at 'ä'" and looked for the same ASCII-only edge wherever a
+pattern reads words. In JavaScript `\b` is the edge of `[A-Za-z0-9_]`, with or without the `u` flag, so a `\b` beside
+中, ü or é holds only where the other side is an ASCII letter. Eleven patterns had a word that could never match:
+
+- `src/live.ts`: the guard that keeps ID numbers out of the questions Odelia puts to a signer had 身份证号 and 护照号
+  inside `\b(...)\b`, so "身份证号码" and "护照号" were asked for and kept. It now also catches 身份證號, 護照號 and 证件号码.
+- `worker/filer/src/derive.ts`: a band's "über 50", "até 10" and "jusqu'à 10" read as no band, so the one band a count
+  is inside was refused on German, Portuguese and French forms.
+- `worker/filer/src/guards.ts`: "Autorité émettrice du passeport" read as the passport's number line.
+- `src/plan.ts`: a "门店名称,地址" header row was read as a store; `src/plan/line.ts`: "帮我…", "怎么…" didn't read as asking,
+  and "café" as no place of business; `src/replicate.ts`: an entity "中国…公司" or "境外…" wasn't read as formed abroad;
+  `src/leadgen/leads.ts`: "有限公司" and "公司" were never taken off a lead's name, so "Foo Ltd" and "Foo有限公司" stayed two;
+  `src/corrections.ts` and `src/forms/world.ts` had one dead word each, with no effect on the result.
+
+**Why.** Each pattern was written in English first, and the other languages' words were added inside the same `\b`
+group. A test with the English word passes; nothing tried the added words alone.
+
+**Rules.**
+- Words in Chinese, Japanese or Korean stand outside a `\b` group: they have no spaces for a boundary to find.
+- A word in any other script that may end or start with a letter outside ASCII is bounded with
+  `(?<![\p{L}\p{N}])` and `(?![\p{L}\p{N}])` under the `u` flag (`W` in `worker/filer/src/derive.ts`), never `\b`.
+- `npm run test:edges` (`dead-boundary`) reads every regular expression literal in `src`, `worker/filer/src` and
+  `supabase/functions` and fails on any alternative that starts or ends with a letter outside ASCII next to a `\b`.
+  Patterns built with `new RegExp` from strings aren't read by it: bound those with `W` or its like.
+
+## 2026-12-07: "Building name or number" read as no address box, so the street box took the number too
+
+**What happened.** UK forms ask for a building's name or its number in one box, and word it many ways: "Building
+name/number" (Companies House), "Building name or number", "Property name or number", "House name or number",
+"House number or name". Only the first read as the number box. The others read as no address part at all ("or"
+broke the match) or as "none" ("Property" wasn't a building word), so the box beside them, "Street" or "Address line
+1", no longer saw a number box and took "14 Market Street" whole, with the 14 in neither box or in both.
+
+**Why.** The number box's pattern was written from the one Companies House label the held-out sets had, and every
+held-out UK page used that same label, so the score never saw the other wordings.
+
+**Rules.**
+- A box that asks for a building's name or its number, joined by "/", "or" or "and/or" in either order, is the
+  building's number box; one that also asks the street ("House name/number and street name") still takes the
+  whole street line.
+- A label written from one form's wording gets tested with the other wordings of the same question before it ships.
+
+## 2026-12-07: an office's number went in a "Mobile" box, and a phone in a "Fax" box
+
+**What happened.** The phone guard read whose country a number is and how the form writes it, but not which line it is.
+So a number approved as "Office phone in New Zealand" passed into IR742's "Mobile" box, a Singapore office line into
+MOM's "Singapore Mobile Number", and any approved phone into a "Fax" box. Inland Revenue texts the IRD number to the
+mobile given: an office line there means the applicant never gets it. "Telefax", "Festnetz", "Mobil" and 传真 weren't
+read as phone boxes at all.
+
+**Why.** The held-out phone sets labelled their numbers "Office phone in ..." and "Mobile in ...", and the guard used
+the label only to find the country.
+
+**Rules.**
+- A number approved for a mobile, an office's line, a home or a fax goes only in a box for that kind or one that
+  doesn't say. A box that names two kinds says neither, and so does a kind in brackets ("(Mobil-)Telefonnummer") or an
+  example in its hint. A home box may take a mobile. A number approved with no kind ("Business phone") goes anywhere it
+  did before.
+
+## 2026-12-07: a stricter guard turned every word it didn't know into a refusal
+
+**What happened.** 800b189ce made a yes or no answer only a box whose words name a topic the rules know, so alcohol's
+"No" no longer went in a non-profit or declaration box. The bug hunt checked that push and found the other side of it:
+the topic lists knew "alcohol", "Alkohol", "alcool" and 酒, but not beer or wine. "Vente de bière ou de vin ?",
+"Verkoop van bier of wijn?", "Servering av öl eller vin?", "Sprzedaż piwa lub wina?", "Bira veya şarap satışı?",
+"Продажа пива или вина?", "ビールやワインの販売", "맥주 또는 와인 판매" and "Penjualan minuman beralkohol?" all asked about
+alcohol, and Odelia refused the right "Non", "Nee", "Nej", "Nie", "Hayır", "Нет", "いいえ", "아니요" and "Tidak" in eleven
+languages, where before the push each went in. The same push put "Secretary of State" among the words that make a box no
+address box, so "Principal office address as filed with the Secretary of State" was read as a box for no address part:
+the whole address could go in "City as filed with the Secretary of State" and in a ZIP code box worded the same way (it
+could before the push too, as "State" there read as a state box's word).
+
+**Why.** A rule that refuses unless a word list matches is only as wide as its list. Making it stricter moved the cost
+of every missing synonym from a wrong answer let through to a right answer refused, and the tests had only the words
+the lists already held. A word that says what a box is not ("Secretary of State") was read anywhere in the label,
+also in a clause that only says where the address is on record.
+
+**Rules.**
+- When a guard starts refusing on "no known word", test it with the everyday words for the topic in each language the
+  forms come in (beer, wine, spirits), not only the word the list was written from.
+- Words that are something else too stay out of a topic list, or go in only in the case they are written in: "bir" is
+  "one" in Turkish, "wina" and "вина" are guilt, "VIN" a vehicle's number, "Öl" German oil (so "vin", "vins" and "öl"
+  count only in lower case).
+- "as filed with", "on record with" or "registered with" the Secretary of State or Department of State is taken off a
+  box's words before they are read for what part of an address it takes (`A_FILED` in `worker/filer/src/derive.ts`).
+
+## 2026-12-07: every guide page was re-dated "Updated" today the day after its sources were re-read
+
+**What happened.** The fixing task added one renewal rule (Macau's food licence) and ran `npm run guides`: 9,074 of the
+9,706 pages came back with a new hash and "Updated December 7, 2026", and every sitemap entry with that day. The
+same build on a clean main did the same. Nothing those pages say had changed. It had happened on December 6 too (8,992
+pages in the flow run's commit).
+
+**Why.** A page keeps its day while its hash is the same, and the hash leaves out the page's own day by masking
+today's date wherever it appears (scripts/build-guides.mts, `write`). The header also says "Sources checked
+December 6, 2026". Built on the day of the re-read, that is the same text as the page's own day, so it was masked too;
+built the next day it was plain text, the hash differed, and the page took today's date. Any date in a page that can
+equal the build day was read as the page's own.
+
+**The fix.** A day a page states about its sources is written as a mark today's date can't match (`seenDay`,
+scripts/guides-day.mts), left out of the hash and put back as its own day. A page is "Updated" when what it says
+changes; a re-check alone moves only "Sources checked". Stored hashes still match, so 268 pages were re-dated once
+(the 8 Macau pages, and those whose sources were last checked on another day than the page was built).
+
+**Rules.**
+- A value masked out of a hash is marked where it is written, never found again by its text: text can't say which
+  date it is.
+- After `npm run guides`, read how many pages changed. One form changed and thousands of pages re-dated is a bug in
+  the dating, not a result to commit.
+- Still open: a date inside a guide's own words (a fee's start, a law's day) that equals the build day is masked the
+  same way for that one day. The page's own day should be a mark too.
