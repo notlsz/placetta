@@ -4332,3 +4332,18 @@ lesson was fixed on the surface where it was seen, not on every surface that doe
 - A step says what ran. A count in a sentence is the length of the list it describes.
 - A fix to how places or businesses are read ships with a case in `npm run test:prevention`, which runs in CI, and a
   known failure goes in scripts/prevention/known-gaps.json with its reason, never silently.
+## 2026-12-07: two leads were reported as having no email when their own sites list one
+
+**What happened.** Asked which of the four best pre-opening leads could be emailed, I said only two: The Venti had "no
+email for its US partner or its head office" and MiYa Chinese had "only a phone number". Checked again when the founder
+asked: The Venti's own overseas partnership page lists overseas@theventi.co.kr and +82-70-4858-5323, and MiYa's own site
+lists manager@miyachinese.com and catering@miyachinese.com.
+
+**Why.** I searched news and partner sites (JINP, Liberty Walk) and a restaurant directory, but never opened either
+brand's own site. "Not found" was reported after a search that left out the first place to look.
+
+**Rules.**
+- Before saying a lead has no email, read the brand's own site: its contact, franchise or overseas page, the footer,
+  and pages like catering or feedback; then its app-store listing. Only after that, news and partner sites.
+- Say where each address was read, and how it was checked, so "not found" names the places searched.
+
