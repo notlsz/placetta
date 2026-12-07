@@ -26,7 +26,10 @@ const url = (re) => { const m = models.match(re); if (!m) throw new Error("model
 const MODEL = url(/sensevoice: \{\s*model: \{ url: `([^`]+)`/), TOKENS = url(/sensevoice: \{[\s\S]*?tokens: \{ url: `([^`]+)`/);
 const cache = join(ROOT, ".ear-cache"); mkdirSync(cache, { recursive: true });
 const local = (u) => join(cache, u.split("/").slice(-3).join("_"));
-for (const u of [MODEL, TOKENS]) if (!existsSync(local(u))) {
+// on CI the browser downloads the model from Hugging Face itself, as a user's does; elsewhere (a sandbox whose browser
+// can't reach it, or --offline) Hugging Face is answered from files on disk
+const offline = !process.env.CI || args.includes("--offline");
+if (offline) for (const u of [MODEL, TOKENS]) if (!existsSync(local(u))) {
   console.log("downloading", u.split("/").pop(), "...");
   const r = spawnSync("curl", ["-sfL", "-o", local(u), u], { stdio: "inherit" });
   if (r.status !== 0) { console.error("test:ear: couldn't download the model"); process.exit(1); }
@@ -85,8 +88,9 @@ const problems = [], shots = opt("shots", "");
 const browser = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-audio-capture=${speech}`, "--autoplay-policy=no-user-gesture-required"] });
 try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, permissions: ["microphone"] });
-  // Hugging Face, answered from the files on disk, with the CORS headers it sends
-  await ctx.route("https://huggingface.co/**", (route) => {
+  // Hugging Face, answered from the files on disk, with the CORS headers it sends (a 240 MB body is too big for some
+  // Playwright versions to hand over, so CI downloads for real)
+  if (offline) await ctx.route("https://huggingface.co/**", (route) => {
     const u = route.request().url();
     const f = u === MODEL ? local(MODEL) : u === TOKENS ? local(TOKENS) : null;
     if (!f) return route.fulfill({ status: 404, body: "" });
@@ -112,8 +116,8 @@ try {
   }
   await page.locator(".vear-get").click();
   const t0 = Date.now();
-  await page.waitForFunction(() => !document.querySelector(".vear-get") && !document.querySelector(".vear-bar"), null, { timeout: 180000 });
-  console.log(`downloaded and checked in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  await page.waitForFunction(() => !document.querySelector(".vear-get") && !document.querySelector(".vear-bar"), null, { timeout: 300000 });
+  console.log(`${offline ? "loaded from disk" : "downloaded from Hugging Face"} and checked in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   // this take was the browser's: drop it, and start one the device hears
   await page.locator(".vclose").click();
   await page.waitForTimeout(500);
