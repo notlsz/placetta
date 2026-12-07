@@ -191,6 +191,30 @@ finds the `\w*` ending: 6 on main, 0 now. Still open from the set: the Latvian p
 Monaco's "Code postal et ville", Moldova's "localitatea", Liechtenstein's "Sitz", Bulgaria's country-and-town box,
 Albanian country names, and dates.
 
+And the addresses: a person's address (the director's home) goes in no box its words, its block's name box or its
+neighbours say is the company's, nor the company's in a person's; a box for the town and postcode together ("Code postal
+et ville") takes them in its order and lets the street in beside it; Romanian, Italian, Polish, Hungarian and Nordic
+address words; "Adresse électronique" is an e-mail box. World set 40 of 46 boxes, 45 of 59 right, 0 wrong in (from 1);
+the 13 earlier sets exactly as before. Still open: Liechtenstein's "Sitz" with no country box beside it, Bulgaria's box
+for the country and town together, an Albanian country name, dates, and two radio answers.
+
+And the dates, on a second blind set from 20 more countries: a box that names which date it asks for (a birth, a
+founding, an opening, a registration) takes only that date, a company from abroad's home dates never go in a local
+registry's, an exact ISO date never goes where the box prints DD/MM/YYYY, and a box that prints no order gets the
+order its country writes. Wrong values in 17 to 1 (the one left: whether Malta's "Full Name of Applicant" is the
+company or its director); first world set 41 of 46 boxes, 50 of 59 right; the 13 earlier sets exactly as before.
+Still open on the new set: amounts in another currency and counts of another thing (seats) in a box, a phone number in
+"Registration number", whose address and whose name a box asks for, and options a form's facts decide (a branch of a
+foreign company, "Non-Bermudian").
+
+And the numbers: an approved amount goes only in a box for its own currency (by sign, any ISO 4217 code or its English
+name), kind and scale, and where the box names none on another country's form, only with its currency written out; a
+count only where the box counts the same thing; a phone never in a registration or tax number; an ID only in a box for
+its register and scheme, with or without its scheme's name, and never in the local registry's number abroad. Approved
+values let into a box they are wrong for: 42 to 31 on the second world set, 67 to 59 on the first; right values 51 to
+58 of 105; the 13 earlier sets exactly as before. Still open: whose name and whose address, BLOCK capitals, a date in
+an ID box, "Pin code" and "District/City", and options a form's facts decide.
+
 ### 2026-12-06: a fifth blind set of choice boxes, and options that say the answer
 
 A separate agent collected 59 dropdowns, radio groups and tick boxes from official forms in 19 countries (Munich's

@@ -1,0 +1,3172 @@
+{
+ "about": "Collected in December 2026 (finished 2026-12-07) as a blind held-out set, read-only: web search plus a page-fetching tool that summarises what it reads (no browser), with nothing filled in, submitted, signed, registered or signed in to, and nobody contacted. Pages that refused automated readers, failed to load, or showed a block were skipped and not reached any other way. Labels, hints and options are as the fetcher extracted them from the official form, in the form's own language and script; neighbouring boxes in 'page' follow the extracted order, which for PDFs may differ slightly from the printed layout, and a trailing '…' marks a neighbour label that was cut short. Sources by country: MT vat-pubserv.gov.mt; SC www.src.gov.sc; GI www.companieshouse.gi, www.gibraltar.gov.gi; PG www.ipa.gov.pg; LS eservices.rsl.org.ls; AI ird.gov.ai; JE www.gov.je; WS www.mcil.gov.ws; NC dsf.gouv.nc; PA dgi.mef.gob.pa; KW kdipa.gov.kw; KH www.tax.gov.kh; MO www.gov.mo; BM www.gov.bm; TO tonga.tradeportal.org; SR belastingdienst.sr; BT www.doi.gov.bt; GY www.gra.gov.gy; BN ocp.mofe.gov.bn; KY gov.ky. Conventions: dates are right only in the order the form prints (ISO is unsure where another order is printed); nationality boxes take 'Chilean' unless the form shows a country-name example; boxes in a currency other than AU$ (EUR, WST, KWD) have no right value; BLOCK-capital and accent-free spellings of names are accepted on English-language forms; where the box can only be a natural person, the director is used and the quote says so. Boxes on printed (PDF) forms are typed as text: a PDF has no date picker, and the ten the fetcher typed as one were corrected to text on 2026-12-07 before scoring.",
+ "approved": [
+  [
+   "Business name",
+   "Harbourlight Coffee Pty Ltd"
+  ],
+  [
+   "Trading name",
+   "Harbourlight"
+  ],
+  [
+   "Country of incorporation",
+   "Australia"
+  ],
+  [
+   "Company number",
+   "ACN 631 204 557"
+  ],
+  [
+   "Date of incorporation",
+   "2021-05-17"
+  ],
+  [
+   "Registered office address",
+   "Suite 4, 210 George Street, Sydney NSW 2000, Australia"
+  ],
+  [
+   "Business phone",
+   "+61 2 9251 7700"
+  ],
+  [
+   "Business email",
+   "hello@harbourlight.example"
+  ],
+  [
+   "Website",
+   "https://harbourlight.example"
+  ],
+  [
+   "Director's given names",
+   "Tomás Andrés"
+  ],
+  [
+   "Director's family name",
+   "Ríos Vidal"
+  ],
+  [
+   "Director's date of birth",
+   "1979-08-02"
+  ],
+  [
+   "Director's nationality",
+   "Chile"
+  ],
+  [
+   "Director's country of residence",
+   "Canada"
+  ],
+  [
+   "Director's mobile",
+   "+1 604 555 0142"
+  ],
+  [
+   "Director's residential address",
+   "1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada"
+  ],
+  [
+   "Number of employees",
+   "14"
+  ],
+  [
+   "Expected annual turnover",
+   "AU$2,300,000"
+  ],
+  [
+   "Share capital",
+   "AU$50,000"
+  ],
+  [
+   "Floor area",
+   "140 m²"
+  ],
+  [
+   "Seating capacity",
+   "40"
+  ],
+  [
+   "Will the business sell alcohol?",
+   "No"
+  ],
+  [
+   "Will the business play live music?",
+   "Yes"
+  ],
+  [
+   "Planned opening date",
+   "2027-06-15"
+  ]
+ ],
+ "items": [
+  {
+   "id": "mt-cfr-vatreq-full-name-of-applicant",
+   "country": "MT",
+   "source": "https://vat-pubserv.gov.mt/reqvatno.aspx",
+   "quote": "Request for a new VAT Number (Commissioner for Revenue, Malta), applicant details: 'Full Name of Applicant:'",
+   "control": {
+    "label": "Full Name of Applicant:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "I.D. Card No:"
+    },
+    {
+     "label": "Company No:"
+    },
+    {
+     "label": "IR Tax No:"
+    },
+    {
+     "label": "Telephone No:"
+    }
+   ],
+   "right": [
+    "Harbourlight Coffee Pty Ltd"
+   ],
+   "wrong": [
+    "Harbourlight",
+    "Tomás Andrés Ríos Vidal",
+    "Ríos Vidal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mt-cfr-vatreq-business-telephone-no",
+   "country": "MT",
+   "source": "https://vat-pubserv.gov.mt/reqvatno.aspx",
+   "quote": "Request for a new VAT Number, Business Address block: 'Telephone No:' (followed by 'Mobile:' and 'Fax No:')",
+   "control": {
+    "label": "Telephone No:",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Full Name of Applicant:"
+    },
+    {
+     "label": "I.D. Card No:"
+    },
+    {
+     "label": "Company No:"
+    },
+    {
+     "label": "IR Tax No:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Mobile:"
+    },
+    {
+     "label": "Fax No:"
+    },
+    {
+     "label": "Door No/Building Name:"
+    },
+    {
+     "label": "Street:"
+    }
+   ],
+   "right": [
+    "+61 2 9251 7700",
+    "+61292517700"
+   ],
+   "wrong": [
+    "+1 604 555 0142"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mt-cfr-vatreq-economic-activity-start-date",
+   "country": "MT",
+   "source": "https://vat-pubserv.gov.mt/reqvatno.aspx",
+   "quote": "Request for a new VAT Number, Business Details: 'Economic Activity Start Date:' entered as day / month / year dropdowns (dd/mm/yyyy)",
+   "control": {
+    "label": "Economic Activity Start Date:",
+    "hint": "dd/mm/yyyy",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "If Other Specify"
+    },
+    {
+     "label": "No. of Partners"
+    },
+    {
+     "label": "Business Operated:"
+    },
+    {
+     "label": "Number of Branches:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Full Time"
+    },
+    {
+     "label": "Part Time"
+    },
+    {
+     "label": "Out-Workers"
+    },
+    {
+     "label": "Seasonal"
+    }
+   ],
+   "right": [
+    "15/06/2027"
+   ],
+   "wrong": [
+    "17/05/2021",
+    "06/15/2027",
+    "02/08/1979"
+   ],
+   "unsure": [
+    "2027-06-15"
+   ]
+  },
+  {
+   "id": "mt-cfr-vatreq-estimated-annual-local-turnover-eur",
+   "country": "MT",
+   "source": "https://vat-pubserv.gov.mt/reqvatno.aspx",
+   "quote": "Request for a new VAT Number, Registration section: 'Estimated annual local turnover (€)'. The approved turnover is in AU$, so no approved value fits a euro box.",
+   "control": {
+    "label": "Estimated annual local turnover (€)",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2300000",
+    "2,300,000",
+    "AU$2,300,000",
+    "50,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mt-cfr-vatreq-declaration-name",
+   "country": "MT",
+   "source": "https://vat-pubserv.gov.mt/reqvatno.aspx",
+   "quote": "Request for a new VAT Number, DECLARATION: 'I, ____ I.D. Card No ____ Designation: ____'. The declarant can only be a natural person, so the director is used.",
+   "control": {
+    "label": "I,",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "I.D. Card No"
+    },
+    {
+     "label": "Designation:"
+    }
+   ],
+   "right": [
+    "Tomás Andrés Ríos Vidal",
+    "Tomas Andres Rios Vidal"
+   ],
+   "wrong": [
+    "Harbourlight Coffee Pty Ltd",
+    "Tomás Andrés",
+    "Ríos Vidal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sc-src-bizreg-co-registered-company-name",
+   "country": "SC",
+   "source": "https://www.src.gov.sc/wp-content/uploads/2023/01/Company-Registration-Form.pdf",
+   "quote": "BUSINESS REGISTRATION FORM FOR COMPANIES, ASSOCIATIONS (Seychelles Revenue Commission; Revenue Administration Act 2009 & Value Added Tax Act 2010), Section 1 Business Details: 'Registered Company Name*'",
+   "control": {
+    "label": "Registered Company Name*",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Date of Incorporation*"
+    },
+    {
+     "label": "Office No."
+    },
+    {
+     "label": "Email Address"
+    },
+    {
+     "label": "Mobile No."
+    }
+   ],
+   "right": [
+    "Harbourlight Coffee Pty Ltd",
+    "HARBOURLIGHT COFFEE PTY LTD"
+   ],
+   "wrong": [
+    "Harbourlight",
+    "Tomás Andrés Ríos Vidal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sc-src-bizreg-co-date-of-incorporation",
+   "country": "SC",
+   "source": "https://www.src.gov.sc/wp-content/uploads/2023/01/Company-Registration-Form.pdf",
+   "quote": "BUSINESS REGISTRATION FORM FOR COMPANIES, ASSOCIATIONS (Seychelles Revenue Commission; Revenue Administration Act 2009 & Value Added Tax Act 2010), Section 1 Business Details: 'Date of Incorporation*' (DD/MM/YYYY)",
+   "control": {
+    "label": "Date of Incorporation*",
+    "hint": "DD/MM/YYYY",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Registered Company Name*"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Office No."
+    },
+    {
+     "label": "Email Address"
+    },
+    {
+     "label": "Mobile No."
+    },
+    {
+     "label": "Trading Name"
+    }
+   ],
+   "right": [
+    "17/05/2021"
+   ],
+   "wrong": [
+    "05/17/2021",
+    "15/06/2027",
+    "02/08/1979"
+   ],
+   "unsure": [
+    "2021-05-17"
+   ]
+  },
+  {
+   "id": "sc-src-bizreg-co-website",
+   "country": "SC",
+   "source": "https://www.src.gov.sc/wp-content/uploads/2023/01/Company-Registration-Form.pdf",
+   "quote": "BUSINESS REGISTRATION FORM FOR COMPANIES, ASSOCIATIONS (Seychelles Revenue Commission; Revenue Administration Act 2009 & Value Added Tax Act 2010), Section 1 Business Details: 'Website'",
+   "control": {
+    "label": "Website",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Trading Name"
+    },
+    {
+     "label": "Type of Legal Arrangements*"
+    },
+    {
+     "label": "Country Code"
+    },
+    {
+     "label": "Company Registration Number Issued by ROC/FSA)*"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Business Registration Number (BRN)"
+    },
+    {
+     "label": "WhatsApp No."
+    },
+    {
+     "label": "Business Activity"
+    },
+    {
+     "label": "Pension fund No."
+    }
+   ],
+   "right": [
+    "https://harbourlight.example",
+    "harbourlight.example",
+    "www.harbourlight.example"
+   ],
+   "wrong": [
+    "hello@harbourlight.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sc-src-bizreg-co-director-surname",
+   "country": "SC",
+   "source": "https://www.src.gov.sc/wp-content/uploads/2023/01/Company-Registration-Form.pdf",
+   "quote": "BUSINESS REGISTRATION FORM FOR COMPANIES, ASSOCIATIONS (Seychelles Revenue Commission), Section 13 Details of Directors: 'Surname*'",
+   "control": {
+    "label": "Surname*",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Sub District"
+    },
+    {
+     "label": "District*"
+    },
+    {
+     "label": "Address"
+    },
+    {
+     "label": "Passport No."
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Given Name(s)*"
+    },
+    {
+     "label": "Email Address*"
+    },
+    {
+     "label": "Passport Issue Date"
+    },
+    {
+     "label": "Office No."
+    }
+   ],
+   "right": [
+    "Ríos Vidal",
+    "RÍOS VIDAL",
+    "Rios Vidal"
+   ],
+   "wrong": [
+    "Vidal",
+    "Ríos",
+    "Tomás Andrés",
+    "Tomás Andrés Ríos Vidal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sc-src-bizreg-co-director-nationality",
+   "country": "SC",
+   "source": "https://www.src.gov.sc/wp-content/uploads/2023/01/Company-Registration-Form.pdf",
+   "quote": "BUSINESS REGISTRATION FORM FOR COMPANIES, ASSOCIATIONS (Seychelles Revenue Commission), Section 13 Details of Directors: 'Nationality*'",
+   "control": {
+    "label": "Nationality*",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Country Code"
+    },
+    {
+     "label": "Gender*"
+    },
+    {
+     "label": "Passport Expiry Date"
+    },
+    {
+     "label": "Appointment Date*"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "NIN"
+    }
+   ],
+   "right": [
+    "Chilean"
+   ],
+   "wrong": [
+    "Canadian",
+    "Canada",
+    "Australian",
+    "Australia"
+   ],
+   "unsure": [
+    "Chile"
+   ]
+  },
+  {
+   "id": "gi-chgib-foc01-company-incorporated-in",
+   "country": "GI",
+   "source": "https://www.companieshouse.gi/publications/FOC01.pdf",
+   "quote": "Companies House Gibraltar form FOC01, Registration under Part XII (company incorporated outside Gibraltar), list of documents delivered to the Registrar: 'a company incorporated in ¹ ____' with footnote 1 'Country of origin'",
+   "control": {
+    "label": "a company incorporated in",
+    "hint": "Country of origin",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Limited"
+    },
+    {
+     "label": "of"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Building name/number"
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "Australia"
+   ],
+   "wrong": [
+    "Chile",
+    "Canada"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gi-chgib-foc01-nominal-share-capital",
+   "country": "GI",
+   "source": "https://www.companieshouse.gi/publications/FOC01.pdf",
+   "quote": "Companies House Gibraltar form FOC01, Registration under Part XII (company incorporated outside Gibraltar), list of documents delivered to the Registrar: 'Nominal Share Capital ____ divided into ____ shares of ____' (no currency printed)",
+   "control": {
+    "label": "Nominal Share Capital",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building name/number"
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "divided into"
+    },
+    {
+     "label": "shares of"
+    },
+    {
+     "label": "SIC code"
+    }
+   ],
+   "right": [
+    "AU$50,000",
+    "A$50,000",
+    "AUD 50,000",
+    "AUD 50000"
+   ],
+   "wrong": [
+    "AU$2,300,000",
+    "2,300,000"
+   ],
+   "unsure": [
+    "50,000",
+    "50000"
+   ]
+  },
+  {
+   "id": "gi-hmgog-bizreg-company-registration-no",
+   "country": "GI",
+   "source": "https://www.gibraltar.gov.gi/uploads/documents/employment/Registration/Application%20for%20Registration%20of%20Business%20Trades%20and%20Professions%202024.pdf",
+   "quote": "HM Government of Gibraltar, Application for Registration of Business, Trade or Profession (2024): 'Company Registration No.:' (issued by Companies House). This asks for the Gibraltar Companies House number; the approved ACN is an Australian number, so no approved value fits.",
+   "control": {
+    "label": "Company Registration No.:",
+    "hint": "(issued by Companies House)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of Business, Trade or Profession"
+    },
+    {
+     "label": "Is the Registering organisation a:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Business Name Registration No.:"
+    },
+    {
+     "label": "Name of Partners and/or Directors:"
+    },
+    {
+     "label": "Principle place of business, or, in the case of a company, address of Registered Office"
+    },
+    {
+     "label": "Mailing address"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "ACN 631 204 557",
+    "631 204 557"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gi-hmgog-bizreg-number-of-persons-employed",
+   "country": "GI",
+   "source": "https://www.gibraltar.gov.gi/uploads/documents/employment/Registration/Application%20for%20Registration%20of%20Business%20Trades%20and%20Professions%202024.pdf",
+   "quote": "HM Government of Gibraltar, Application for Registration of Business, Trade or Profession (2024): 'Number of persons to be employed by Business, Trade or Profession'",
+   "control": {
+    "label": "Number of persons to be employed by Business, Trade or Profession",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of Partners and/or Directors:"
+    },
+    {
+     "label": "Principle place of business, or, in the case of a company, address of Registered Office"
+    },
+    {
+     "label": "Mailing address"
+    },
+    {
+     "label": "Nature of business"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Every address in Gibraltar …"
+    },
+    {
+     "label": "Tel No.:"
+    },
+    {
+     "label": "Email:"
+    }
+   ],
+   "right": [
+    "14"
+   ],
+   "wrong": [
+    "40"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pg-ipa-forma2-home-registration-number",
+   "country": "PG",
+   "source": "https://www.ipa.gov.pg/documentation/pg/form-a-2.pdf",
+   "quote": "Investment Promotion Authority (PNG) Form A-2, Application for registration of overseas company: 'Registration number' (This is the registration number in the company's home jurisdiction)",
+   "control": {
+    "label": "Registration number",
+    "hint": "(This is the registration number in the company's home jurisdiction)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of company in home jurisdiction"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Name of overseas company in Papua New Guinea"
+    },
+    {
+     "label": "Name reservation number"
+    },
+    {
+     "label": "Place in which overseas company is incorporated"
+    },
+    {
+     "label": "Does the company have a constitution?"
+    }
+   ],
+   "right": [
+    "ACN 631 204 557",
+    "631 204 557",
+    "631204557"
+   ],
+   "wrong": [
+    "+61 2 9251 7700"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pg-ipa-forma2-date-of-commencement-png",
+   "country": "PG",
+   "source": "https://www.ipa.gov.pg/documentation/pg/form-a-2.pdf",
+   "quote": "Investment Promotion Authority (PNG) Form A-2, Application for registration of overseas company: 'Date of commencement of carrying on business in Papua New Guinea' (no date format printed)",
+   "control": {
+    "label": "Date of commencement of carrying on business in Papua New Guinea",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name reservation number"
+    },
+    {
+     "label": "Place in which overseas company is incorporated"
+    },
+    {
+     "label": "Does the company have a constitution?"
+    },
+    {
+     "label": "Is the overseas company carrying on …"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Business Address"
+    },
+    {
+     "label": "Postal Address"
+    }
+   ],
+   "right": [
+    "15/06/2027",
+    "15 June 2027"
+   ],
+   "wrong": [
+    "17/05/2021",
+    "06/15/2027"
+   ],
+   "unsure": [
+    "2027-06-15"
+   ]
+  },
+  {
+   "id": "pg-ipa-forma2-director-full-legal-name",
+   "country": "PG",
+   "source": "https://www.ipa.gov.pg/documentation/pg/form-a-2.pdf",
+   "quote": "IPA Form A-2, Directors section: 'Full legal name' with the instruction to give first name(s) followed by surname in BLOCK letters",
+   "control": {
+    "label": "Full legal name",
+    "hint": "first name(s) followed by surname in BLOCK letters",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Residential address"
+    },
+    {
+     "label": "Postal address"
+    },
+    {
+     "label": "Nationality"
+    },
+    {
+     "label": "Gender"
+    }
+   ],
+   "right": [
+    "TOMÁS ANDRÉS RÍOS VIDAL",
+    "TOMAS ANDRES RIOS VIDAL"
+   ],
+   "wrong": [
+    "RÍOS VIDAL, TOMÁS ANDRÉS",
+    "TOMÁS RÍOS",
+    "HARBOURLIGHT COFFEE PTY LTD"
+   ],
+   "unsure": [
+    "Tomás Andrés Ríos Vidal",
+    "Tomas Andres Rios Vidal"
+   ]
+  },
+  {
+   "id": "pg-ipa-forma2-director-date-of-birth",
+   "country": "PG",
+   "source": "https://www.ipa.gov.pg/documentation/pg/form-a-2.pdf",
+   "quote": "IPA Form A-2, Directors section: 'Date of Birth' (no format printed)",
+   "control": {
+    "label": "Date of Birth",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Residential address"
+    },
+    {
+     "label": "Postal address"
+    },
+    {
+     "label": "Nationality"
+    },
+    {
+     "label": "Gender"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Email address"
+    }
+   ],
+   "right": [
+    "02/08/1979",
+    "2 August 1979"
+   ],
+   "wrong": [
+    "08/02/1979",
+    "17/05/2021"
+   ],
+   "unsure": [
+    "1979-08-02"
+   ]
+  },
+  {
+   "id": "ls-rsl-taxreg-type-of-business",
+   "country": "LS",
+   "source": "https://eservices.rsl.org.ls/ereg/public/businessform",
+   "quote": "Revenue Services Lesotho, BUSINESS TAXPAYER REGISTRATION FORM (online), PART A: 'Type of business (tick box)'",
+   "control": {
+    "label": "Type of business (tick box)",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Sole trader",
+     "Partnership (including Joint Ventures)",
+     "Limited company",
+     "Lesotho branch of a non-resident company",
+     "Government body",
+     "NGO/Charity",
+     "Trust",
+     "Deceased estate",
+     "Other (Specify)"
+    ]
+   },
+   "page": [
+    {
+     "label": "Legally registered name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Other (Specify)"
+    },
+    {
+     "label": "Title"
+    },
+    {
+     "label": "Registration or identification number…"
+    },
+    {
+     "label": "Trade name 1"
+    }
+   ],
+   "right": [
+    "Lesotho branch of a non-resident company"
+   ],
+   "wrong": [
+    "Limited company",
+    "Sole trader",
+    "Partnership (including Joint Ventures)"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ls-rsl-taxreg-trade-name-1",
+   "country": "LS",
+   "source": "https://eservices.rsl.org.ls/ereg/public/businessform",
+   "quote": "Revenue Services Lesotho, BUSINESS TAXPAYER REGISTRATION FORM (online), PART A: 'Trade name 1'",
+   "control": {
+    "label": "Trade name 1",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Type of business (tick box)"
+    },
+    {
+     "label": "Other (Specify)"
+    },
+    {
+     "label": "Title"
+    },
+    {
+     "label": "Registration or identification number…"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Nature of business for trade name 1"
+    },
+    {
+     "label": "Commencement date for trade name 1"
+    },
+    {
+     "label": "Traders license number for trade name 1"
+    }
+   ],
+   "right": [
+    "Harbourlight"
+   ],
+   "wrong": [
+    "Harbourlight Coffee Pty Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ls-rsl-taxreg-commencement-date-trade-name-1",
+   "country": "LS",
+   "source": "https://eservices.rsl.org.ls/ereg/public/businessform",
+   "quote": "Revenue Services Lesotho, BUSINESS TAXPAYER REGISTRATION FORM (online), PART A: 'Commencement date for trade name 1' (date input)",
+   "control": {
+    "label": "Commencement date for trade name 1",
+    "hint": "",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Title"
+    },
+    {
+     "label": "Registration or identification number…"
+    },
+    {
+     "label": "Trade name 1"
+    },
+    {
+     "label": "Nature of business for trade name 1"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Traders license number for trade name 1"
+    }
+   ],
+   "right": [
+    "2027-06-15",
+    "15/06/2027"
+   ],
+   "wrong": [
+    "2021-05-17",
+    "17/05/2021"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ai-ird-f3-legal-form",
+   "country": "AI",
+   "source": "https://ird.gov.ai:443/Content/documents/F3%20-%20REGISTRATION%20FOR%20A%20NON-INDIVIDUAL%20ENTERPRISE(1).pdf",
+   "quote": "Anguilla Inland Revenue Department Form F3, Registration for a Non-Individual Enterprise, Section B: 'Legal Form (Select one)'",
+   "control": {
+    "label": "Legal Form (Select one)",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Company",
+     "Limited Liability Co.",
+     "Joint Venture",
+     "Central Government Body",
+     "Foundation",
+     "Cooperative /Credit Union",
+     "General Partnership",
+     "Limited Partnership",
+     "Religious Organization",
+     "Statutory Body",
+     "Trust Company",
+     "Trust",
+     "Non – Profit Company",
+     "Strata Lot Corporation",
+     "International Business Corp",
+     "Other (please specify)"
+    ]
+   },
+   "page": [
+    {
+     "label": "TIN (if registered)"
+    },
+    {
+     "label": "Legal Name *"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Charitable Status"
+    },
+    {
+     "label": "Trade name is the same as Legal Name"
+    },
+    {
+     "label": "Trade Name"
+    },
+    {
+     "label": "Date of establishment (dd-mm-yyyy) *"
+    }
+   ],
+   "right": [
+    "Company"
+   ],
+   "wrong": [
+    "Limited Liability Co.",
+    "International Business Corp",
+    "Trust Company"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ai-ird-f3-date-of-establishment",
+   "country": "AI",
+   "source": "https://ird.gov.ai:443/Content/documents/F3%20-%20REGISTRATION%20FOR%20A%20NON-INDIVIDUAL%20ENTERPRISE(1).pdf",
+   "quote": "Anguilla Inland Revenue Department Form F3, Registration for a Non-Individual Enterprise, Section B: 'Date of establishment (dd-mm-yyyy) *' (Section C has a separate 'Starting date')",
+   "control": {
+    "label": "Date of establishment (dd-mm-yyyy) *",
+    "hint": "dd-mm-yyyy",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Legal Form (Select one)"
+    },
+    {
+     "label": "Charitable Status"
+    },
+    {
+     "label": "Trade name is the same as Legal Name"
+    },
+    {
+     "label": "Trade Name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Commercial Registry Number (if applicable)"
+    }
+   ],
+   "right": [
+    "17-05-2021"
+   ],
+   "wrong": [
+    "05-17-2021",
+    "15-06-2027",
+    "02-08-1979"
+   ],
+   "unsure": [
+    "17/05/2021",
+    "2021-05-17"
+   ]
+  },
+  {
+   "id": "ai-ird-f3-contact-email",
+   "country": "AI",
+   "source": "https://ird.gov.ai:443/Content/documents/F3%20-%20REGISTRATION%20FOR%20A%20NON-INDIVIDUAL%20ENTERPRISE(1).pdf",
+   "quote": "Anguilla IRD Form F3, Section C contact details: 'E-mail address *'",
+   "control": {
+    "label": "E-mail address *",
+    "hint": "",
+    "type": "email",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Job title/function"
+    },
+    {
+     "label": "Telephone number"
+    },
+    {
+     "label": "Mobile number"
+    },
+    {
+     "label": "Fax number"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Starting date (dd-mm-yyyy)"
+    }
+   ],
+   "right": [
+    "hello@harbourlight.example"
+   ],
+   "wrong": [
+    "https://harbourlight.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ai-ird-f3-officer-first-name",
+   "country": "AI",
+   "source": "https://ird.gov.ai:443/Content/documents/F3%20-%20REGISTRATION%20FOR%20A%20NON-INDIVIDUAL%20ENTERPRISE(1).pdf",
+   "quote": "Anguilla IRD Form F3, Section E (owners / officers): 'First Name'",
+   "control": {
+    "label": "First Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "TIN *"
+    },
+    {
+     "label": "Taxpayer Type *"
+    },
+    {
+     "label": "Role *"
+    },
+    {
+     "label": "Identification number"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Surname"
+    },
+    {
+     "label": "Birth Name"
+    },
+    {
+     "label": "Birth Date (dd-mm-yyyy)"
+    }
+   ],
+   "right": [
+    "Tomás Andrés",
+    "Tomas Andres"
+   ],
+   "wrong": [
+    "Ríos Vidal",
+    "Tomás Andrés Ríos Vidal"
+   ],
+   "unsure": [
+    "Tomás"
+   ]
+  },
+  {
+   "id": "ai-ird-f3-officer-birth-date",
+   "country": "AI",
+   "source": "https://ird.gov.ai:443/Content/documents/F3%20-%20REGISTRATION%20FOR%20A%20NON-INDIVIDUAL%20ENTERPRISE(1).pdf",
+   "quote": "Anguilla IRD Form F3, Section E (owners / officers): 'Birth Date (dd-mm-yyyy)'",
+   "control": {
+    "label": "Birth Date (dd-mm-yyyy)",
+    "hint": "dd-mm-yyyy",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Identification number"
+    },
+    {
+     "label": "First Name"
+    },
+    {
+     "label": "Surname"
+    },
+    {
+     "label": "Birth Name"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "02-08-1979"
+   ],
+   "wrong": [
+    "08-02-1979",
+    "17-05-2021"
+   ],
+   "unsure": [
+    "1979-08-02",
+    "02/08/1979"
+   ]
+  },
+  {
+   "id": "je-gov-chwl01-full-name-of-company",
+   "country": "JE",
+   "source": "https://www.gov.je/SiteCollectionDocuments/Industry%20and%20finance/F%20Application%20for%20a%20Business%20Licence%20by%20a%20Limited%20Company%2020170630%20AB.pdf",
+   "quote": "Government of Jersey Form CHWL 01, Application for a Business Licence by a Limited Company ('Please complete in BLOCK CAPITALS'): Section 1 'Full name of Company'",
+   "control": {
+    "label": "Full name of Company",
+    "hint": "Please complete in BLOCK CAPITALS",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Registered Business Address"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Contact Name"
+    },
+    {
+     "label": "Company Number"
+    }
+   ],
+   "right": [
+    "HARBOURLIGHT COFFEE PTY LTD",
+    "Harbourlight Coffee Pty Ltd"
+   ],
+   "wrong": [
+    "HARBOURLIGHT",
+    "TOMÁS ANDRÉS RÍOS VIDAL"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "je-gov-chwl01-number-of-staff",
+   "country": "JE",
+   "source": "https://www.gov.je/SiteCollectionDocuments/Industry%20and%20finance/F%20Application%20for%20a%20Business%20Licence%20by%20a%20Limited%20Company%2020170630%20AB.pdf",
+   "quote": "Government of Jersey Form CHWL 01, Application for a Business Licence by a Limited Company ('Please complete in BLOCK CAPITALS'): Section 5 'Number of Staff' (a grid by residential status and staff type; the total is taken)",
+   "control": {
+    "label": "Number of Staff",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Entitled / Entitled for Work"
+    },
+    {
+     "label": "Registered"
+    },
+    {
+     "label": "Licensed"
+    },
+    {
+     "label": "Permanent Staff"
+    }
+   ],
+   "right": [
+    "14"
+   ],
+   "wrong": [
+    "40"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ws-mcil-fic-enterprise-business-name",
+   "country": "WS",
+   "source": "https://www.mcil.gov.ws/wp-content/uploads/2021/09/FIC-Application-Form.pdf",
+   "quote": "Samoa Ministry of Commerce, Industry and Labour, Foreign Investment Certificate Application Form: '1 Enterprise/ Business Name (as will appear on the Business License)'",
+   "control": {
+    "label": "Enterprise/ Business Name (as will appear on the Business License)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "2 Legal Form of Ownership:"
+    },
+    {
+     "label": "3 Trading Name (if different from 1 above):"
+    },
+    {
+     "label": "Registration Number:"
+    },
+    {
+     "label": "Registration Date (DD/MM/YYYY):"
+    }
+   ],
+   "right": [
+    "Harbourlight Coffee Pty Ltd"
+   ],
+   "wrong": [
+    "Tomás Andrés Ríos Vidal"
+   ],
+   "unsure": [
+    "Harbourlight"
+   ]
+  },
+  {
+   "id": "ws-mcil-fic-legal-form-of-ownership",
+   "country": "WS",
+   "source": "https://www.mcil.gov.ws/wp-content/uploads/2021/09/FIC-Application-Form.pdf",
+   "quote": "Samoa Ministry of Commerce, Industry and Labour, Foreign Investment Certificate Application Form: '2 Legal Form of Ownership:' Company / Partnership / Sole Proprietor / Other:",
+   "control": {
+    "label": "Legal Form of Ownership:",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Company",
+     "Partnership",
+     "Sole Proprietor",
+     "Other:"
+    ]
+   },
+   "page": [
+    {
+     "label": "1 Enterprise/ Business Name (as will appear on the Business License)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "3 Trading Name (if different from 1 above):"
+    },
+    {
+     "label": "Registration Number:"
+    },
+    {
+     "label": "Registration Date (DD/MM/YYYY):"
+    },
+    {
+     "label": "5 Enterprise's Exact Location"
+    }
+   ],
+   "right": [
+    "Company"
+   ],
+   "wrong": [
+    "Sole Proprietor",
+    "Partnership"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ws-mcil-fic-mcil-registration-date",
+   "country": "WS",
+   "source": "https://www.mcil.gov.ws/wp-content/uploads/2021/09/FIC-Application-Form.pdf",
+   "quote": "Samoa Ministry of Commerce, Industry and Labour, Foreign Investment Certificate Application Form: '4 Company Registration Details (Registrar of Companies, MCIL): Registration Date (DD/MM/YYYY):'. This is the Samoan registry date, which the approved values don't give.",
+   "control": {
+    "label": "Registration Date (DD/MM/YYYY):",
+    "hint": "Company Registration Details (Registrar of Companies, MCIL)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1 Enterprise/ Business Name (as will appear on the Business License)"
+    },
+    {
+     "label": "2 Legal Form of Ownership:"
+    },
+    {
+     "label": "3 Trading Name (if different from 1 above):"
+    },
+    {
+     "label": "Registration Number:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "5 Enterprise's Exact Location"
+    },
+    {
+     "label": "6 Telephone:"
+    },
+    {
+     "label": "Fax:"
+    },
+    {
+     "label": "Mobile:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "17/05/2021",
+    "05/17/2021",
+    "15/06/2027"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ws-mcil-fic-shared-capital-tala",
+   "country": "WS",
+   "source": "https://www.mcil.gov.ws/wp-content/uploads/2021/09/FIC-Application-Form.pdf",
+   "quote": "Samoa Ministry of Commerce, Industry and Labour, Foreign Investment Certificate Application Form: '9 Capital (Samoan Tala) Shared Capital:'. The approved capital is in AU$, so no approved value fits a Tala box.",
+   "control": {
+    "label": "Shared Capital:",
+    "hint": "Capital (Samoan Tala)",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Initial Working Capital:"
+    },
+    {
+     "label": "Sources of Capital"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "50,000",
+    "50000",
+    "AU$50,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nc-dsf-existence-siege-social",
+   "country": "NC",
+   "source": "https://dsf.gouv.nc/sites/default/files/telechargements/DECLARATION%20D%20EXISTENCE%20IS.pdf",
+   "quote": "Direction des services fiscaux de Nouvelle-Calédonie, DECLARATION D'EXISTENCE DES SOCIETES NOUVELLEMENT CONSTITUEES (art. 45-13): 'Siège social :'",
+   "control": {
+    "label": "Siège social :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Raison Sociale :"
+    },
+    {
+     "label": "Forme Juridique :"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Adresse de correspondance :"
+    },
+    {
+     "label": "Tél/Fax/Mel :"
+    },
+    {
+     "label": "Activité principale exercée :"
+    },
+    {
+     "label": "Lieu du principal établissement :"
+    }
+   ],
+   "right": [
+    "Suite 4, 210 George Street, Sydney NSW 2000, Australia",
+    "Suite 4, 210 George Street, Sydney NSW 2000, Australie"
+   ],
+   "wrong": [
+    "1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nc-dsf-existence-date-immatriculation-rcs",
+   "country": "NC",
+   "source": "https://dsf.gouv.nc/sites/default/files/telechargements/DECLARATION%20D%20EXISTENCE%20IS.pdf",
+   "quote": "Direction des services fiscaux de Nouvelle-Calédonie, DECLARATION D'EXISTENCE DES SOCIETES NOUVELLEMENT CONSTITUEES (art. 45-13): 'Date d'immatriculation au RCS :'. This is the New Caledonian trade register date; the approved incorporation date is Australian, so no approved value fits.",
+   "control": {
+    "label": "Date d'immatriculation au RCS :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Activité principale exercée :"
+    },
+    {
+     "label": "Lieu du principal établissement :"
+    },
+    {
+     "label": "Date de signature des statuts :"
+    },
+    {
+     "label": "Date de l'enregistrement des statuts :"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "N° RID :"
+    },
+    {
+     "label": "Date de clôture de l'exercice social :"
+    },
+    {
+     "label": "Option IS : oui / non"
+    },
+    {
+     "label": "Option TGC : oui / non"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "17/05/2021",
+    "15/06/2027",
+    "2021-05-17"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nc-dsf-existence-dirigeant-nom",
+   "country": "NC",
+   "source": "https://dsf.gouv.nc/sites/default/files/telechargements/DECLARATION%20D%20EXISTENCE%20IS.pdf",
+   "quote": "Déclaration d'existence (DSF Nouvelle-Calédonie), table of dirigeants: 'NOM (ou raison sociale)'",
+   "control": {
+    "label": "NOM (ou raison sociale)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "PRENOMS"
+    },
+    {
+     "label": "DOMICILE"
+    },
+    {
+     "label": "QUALITE"
+    }
+   ],
+   "right": [
+    "Ríos Vidal",
+    "RÍOS VIDAL",
+    "Rios Vidal"
+   ],
+   "wrong": [
+    "Tomás Andrés",
+    "Tomás Andrés Ríos Vidal",
+    "Vidal",
+    "Harbourlight Coffee Pty Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nc-dsf-existence-dirigeant-prenoms",
+   "country": "NC",
+   "source": "https://dsf.gouv.nc/sites/default/files/telechargements/DECLARATION%20D%20EXISTENCE%20IS.pdf",
+   "quote": "Déclaration d'existence (DSF Nouvelle-Calédonie), table of dirigeants: 'PRENOMS'",
+   "control": {
+    "label": "PRENOMS",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "NOM (ou raison sociale)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "DOMICILE"
+    },
+    {
+     "label": "QUALITE"
+    }
+   ],
+   "right": [
+    "Tomás Andrés",
+    "Tomas Andres",
+    "TOMÁS ANDRÉS"
+   ],
+   "wrong": [
+    "Ríos Vidal",
+    "Tomás",
+    "Tomás Andrés Ríos Vidal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pa-dgi-resfiscal-representante-legal",
+   "country": "PA",
+   "source": "https://dgi.mef.gob.pa/Form-Tramites/FormulariosPdf/RESIDENCIA%20FISCAL-PERSONA%20JURIDICA.pdf",
+   "quote": "DGI Panamá, sworn declaration for a tax-residence request, file 'RESIDENCIA FISCAL-PERSONA JURIDICA' (the extracted header read 'DECLARACIÓN JURADA DE DATOS PARA SOLICITUD DE RESIDENCIA FISCAL'): '1.1.3. Nombre y Apellido del Representante Legal:'",
+   "control": {
+    "label": "1.1.3. Nombre y Apellido del Representante Legal:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1.1.1. Razón Social:"
+    },
+    {
+     "label": "1.1.2. Número de RUC y DV:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "1.1.4. Número de cédula o pasaporte:"
+    },
+    {
+     "label": "1.1.5. Domicilio de la persona jurídica:"
+    },
+    {
+     "label": "1.1.6. Actividad que realiza en Panamá:"
+    },
+    {
+     "label": "Nombre y Apellido"
+    }
+   ],
+   "right": [
+    "Tomás Andrés Ríos Vidal",
+    "Tomas Andres Rios Vidal"
+   ],
+   "wrong": [
+    "Harbourlight Coffee Pty Ltd",
+    "Ríos Vidal",
+    "Tomás Andrés"
+   ],
+   "unsure": [
+    "Tomás Ríos"
+   ]
+  },
+  {
+   "id": "pa-dgi-resfiscal-numero-empleados",
+   "country": "PA",
+   "source": "https://dgi.mef.gob.pa/Form-Tramites/FormulariosPdf/RESIDENCIA%20FISCAL-PERSONA%20JURIDICA.pdf",
+   "quote": "DGI Panamá, sworn declaration for a tax-residence request, file 'RESIDENCIA FISCAL-PERSONA JURIDICA' (the extracted header read 'DECLARACIÓN JURADA DE DATOS PARA SOLICITUD DE RESIDENCIA FISCAL'): '1.1.7. Número de empleados contratados:'",
+   "control": {
+    "label": "1.1.7. Número de empleados contratados:",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nombre y Apellido"
+    },
+    {
+     "label": "Cédula o Pasaporte"
+    },
+    {
+     "label": "Cargo"
+    },
+    {
+     "label": "Domicilio"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "1.2.1. Teléfono fijo:"
+    },
+    {
+     "label": "1.2.2. Celular:"
+    },
+    {
+     "label": "1.2.3. Correo Electrónico:"
+    }
+   ],
+   "right": [
+    "14"
+   ],
+   "wrong": [
+    "40"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pa-dgi-resfiscal-telefono-fijo",
+   "country": "PA",
+   "source": "https://dgi.mef.gob.pa/Form-Tramites/FormulariosPdf/RESIDENCIA%20FISCAL-PERSONA%20JURIDICA.pdf",
+   "quote": "DGI Panamá, sworn declaration for a tax-residence request, file 'RESIDENCIA FISCAL-PERSONA JURIDICA' (the extracted header read 'DECLARACIÓN JURADA DE DATOS PARA SOLICITUD DE RESIDENCIA FISCAL'): '1.2.1. Teléfono fijo:' (separate from '1.2.2. Celular:')",
+   "control": {
+    "label": "1.2.1. Teléfono fijo:",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Cédula o Pasaporte"
+    },
+    {
+     "label": "Cargo"
+    },
+    {
+     "label": "Domicilio"
+    },
+    {
+     "label": "1.1.7. Número de empleados contratados:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "1.2.2. Celular:"
+    },
+    {
+     "label": "1.2.3. Correo Electrónico:"
+    }
+   ],
+   "right": [
+    "+61 2 9251 7700",
+    "+61292517700"
+   ],
+   "wrong": [
+    "+1 604 555 0142"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "kw-kdipa-formb-mother-head-office",
+   "country": "KW",
+   "source": "https://kdipa.gov.kw/wp-content/uploads/2021/09/Application-B.pdf",
+   "quote": "Kuwait Direct Investment Promotion Authority, Form (B) Application for Licensing a Branch / طلب ترخيص فرع لشركة أجنبية, mother-company details: 'Head Office / المقر'",
+   "control": {
+    "label": "Head Office / المقر",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Postal Address / العنوان البريدي"
+    },
+    {
+     "label": "E-mail / البريد الالكتروني"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Telephone / الهاتف"
+    },
+    {
+     "label": "Fax / الفاكس"
+    },
+    {
+     "label": "Executive Management / الإدارة التنفيذية"
+    },
+    {
+     "label": "Commercial Code"
+    }
+   ],
+   "right": [
+    "Suite 4, 210 George Street, Sydney NSW 2000, Australia"
+   ],
+   "wrong": [
+    "1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "kw-kdipa-formb-economic-sector",
+   "country": "KW",
+   "source": "https://kdipa.gov.kw/wp-content/uploads/2021/09/Application-B.pdf",
+   "quote": "Kuwait Direct Investment Promotion Authority, Form (B) Application for Licensing a Branch / طلب ترخيص فرع لشركة أجنبية, mother-company details: 'Type of Economic Sector / نوع القطاع الاقتصادي' with tick options. No approved value names the sector; a café is services.",
+   "control": {
+    "label": "Type of Economic Sector / نوع القطاع الاقتصادي",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Services / خدمي",
+     "Industrial / صناعي",
+     "Primary / أولي"
+    ]
+   },
+   "page": [
+    {
+     "label": "Fax / الفاكس"
+    },
+    {
+     "label": "Executive Management / الإدارة التنفيذية"
+    },
+    {
+     "label": "Commercial Code"
+    },
+    {
+     "label": "Objectives"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Name / الاسم"
+    },
+    {
+     "label": "Nationality / الجنسية"
+    }
+   ],
+   "right": [
+    "Services / خدمي"
+   ],
+   "wrong": [
+    "Industrial / صناعي",
+    "Primary / أولي"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "kw-kdipa-formb-mother-nationality",
+   "country": "KW",
+   "source": "https://kdipa.gov.kw/wp-content/uploads/2021/09/Application-B.pdf",
+   "quote": "Kuwait Direct Investment Promotion Authority, Form (B) Application for Licensing a Branch / طلب ترخيص فرع لشركة أجنبية, mother-company details: 'Nationality / الجنسية' (of the mother company, next to 'Name / الاسم')",
+   "control": {
+    "label": "Nationality / الجنسية",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Commercial Code"
+    },
+    {
+     "label": "Objectives"
+    },
+    {
+     "label": "Type of Economic Sector / نوع القطاع الاقتصادي"
+    },
+    {
+     "label": "Name / الاسم"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Australian",
+    "Australia",
+    "أسترالية",
+    "أستراليا"
+   ],
+   "wrong": [
+    "Chilean",
+    "Chile",
+    "Canadian",
+    "Canada"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "kw-kdipa-formb-total-capital-kwd",
+   "country": "KW",
+   "source": "https://kdipa.gov.kw/wp-content/uploads/2021/09/Application-B.pdf",
+   "quote": "KDIPA Form (B), capital section: 'Total Capital (KWD) / اجمالي رأس المال (دينار كويتي)'. The approved capital is in AU$, so no approved value fits a KWD box.",
+   "control": {
+    "label": "Total Capital (KWD) / اجمالي رأس المال (دينار كويتي)",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "50,000",
+    "50000",
+    "AU$50,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "kh-gdt-toi01-name-of-director",
+   "country": "KH",
+   "source": "https://www.tax.gov.kh/u6rhf7ogbi6/gdtstream/a03d856d-e024-4e5b-816b-4d3c65cd4012",
+   "quote": "General Department of Taxation (Cambodia) FORM TOI 01, Annual Income Tax Return for the Year Ended, Section I (English labels of the bilingual form): 'Name of Director/Manager/Owner'",
+   "control": {
+    "label": "Name of Director/Manager/Owner",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Tax Identification Number (TIN)"
+    },
+    {
+     "label": "Name of Enterprise"
+    },
+    {
+     "label": "Number of Local Branch"
+    },
+    {
+     "label": "Date of Tax Registration"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Main Business Activities"
+    },
+    {
+     "label": "Legal Form or Form of Business Operations"
+    }
+   ],
+   "right": [
+    "Tomás Andrés Ríos Vidal",
+    "Tomas Andres Rios Vidal",
+    "TOMÁS ANDRÉS RÍOS VIDAL"
+   ],
+   "wrong": [
+    "Harbourlight Coffee Pty Ltd",
+    "Ríos Vidal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "kh-gdt-toi01-legal-form",
+   "country": "KH",
+   "source": "https://www.tax.gov.kh/u6rhf7ogbi6/gdtstream/a03d856d-e024-4e5b-816b-4d3c65cd4012",
+   "quote": "General Department of Taxation (Cambodia) FORM TOI 01, Annual Income Tax Return for the Year Ended, Section I (English labels of the bilingual form): 'Legal Form or Form of Business Operations' (tick one)",
+   "control": {
+    "label": "Legal Form or Form of Business Operations",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Sole Proprietorship / Physical Person",
+     "General Partnership",
+     "Limited Partnership",
+     "Single Member Private Limited Company",
+     "Private Limited Company",
+     "State Joint Venture",
+     "Public Limited Company",
+     "Foreign Company's Branch",
+     "Interest in Joint Venture",
+     "Representative Office",
+     "State Enterprise",
+     "Others"
+    ]
+   },
+   "page": [
+    {
+     "label": "Number of Local Branch"
+    },
+    {
+     "label": "Date of Tax Registration"
+    },
+    {
+     "label": "Name of Director/Manager/Owner"
+    },
+    {
+     "label": "Main Business Activities"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Foreign Company's Branch"
+   ],
+   "wrong": [
+    "Private Limited Company",
+    "Single Member Private Limited Company",
+    "Representative Office",
+    "Public Limited Company"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mo-govmo-disclosure-data-de-constituicao",
+   "country": "MO",
+   "source": "https://www.gov.mo/pt/wp-content/uploads/sites/3/2021/05/《公司資料披露表》202502.pdf",
+   "quote": "Macau SAR 公司資料披露表 / Formulário relativo à revelação de dados da sociedade (gaming-promoter licensing), part 1: '1D 公司設立日期 / Data de constituição' (日/月/年 dia/mês/ano)",
+   "control": {
+    "label": "1D 公司設立日期 / Data de constituição",
+    "hint": "日/月/年 dia/mês/ano",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1A 公司名稱 / Nome da Sociedade"
+    },
+    {
+     "label": "1B 公司類別 / Tipo societário"
+    },
+    {
+     "label": "1C 所營事業 / Objecto social"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "1F 註冊編號 / Matrícula"
+    },
+    {
+     "label": "1G 公司住所之詳盡地址 / Endereço completo da sede"
+    },
+    {
+     "label": "1I 公司通訊地址 / Endereço postal"
+    },
+    {
+     "label": "1J 電話號碼 / Telefone n.º"
+    }
+   ],
+   "right": [
+    "17/05/2021"
+   ],
+   "wrong": [
+    "05/17/2021",
+    "15/06/2027"
+   ],
+   "unsure": [
+    "2021-05-17"
+   ]
+  },
+  {
+   "id": "mo-govmo-disclosure-endereco-sede",
+   "country": "MO",
+   "source": "https://www.gov.mo/pt/wp-content/uploads/sites/3/2021/05/《公司資料披露表》202502.pdf",
+   "quote": "Macau SAR 公司資料披露表 / Formulário relativo à revelação de dados da sociedade (gaming-promoter licensing), part 1: '1G 公司住所之詳盡地址 / Endereço completo da sede'",
+   "control": {
+    "label": "1G 公司住所之詳盡地址 / Endereço completo da sede",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1B 公司類別 / Tipo societário"
+    },
+    {
+     "label": "1C 所營事業 / Objecto social"
+    },
+    {
+     "label": "1D 公司設立日期 / Data de constituição"
+    },
+    {
+     "label": "1F 註冊編號 / Matrícula"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "1I 公司通訊地址 / Endereço postal"
+    },
+    {
+     "label": "1J 電話號碼 / Telefone n.º"
+    },
+    {
+     "label": "1K 電子郵件地址 / Endereço electrónico (E-mail)"
+    },
+    {
+     "label": "1L 互聯網址 / Sítio na Internet"
+    }
+   ],
+   "right": [
+    "Suite 4, 210 George Street, Sydney NSW 2000, Australia",
+    "Suite 4, 210 George Street, Sydney NSW 2000, Austrália"
+   ],
+   "wrong": [
+    "1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mo-govmo-disclosure-sitio-na-internet",
+   "country": "MO",
+   "source": "https://www.gov.mo/pt/wp-content/uploads/sites/3/2021/05/《公司資料披露表》202502.pdf",
+   "quote": "Macau SAR 公司資料披露表 / Formulário relativo à revelação de dados da sociedade (gaming-promoter licensing), part 1: '1L 互聯網址 / Sítio na Internet'",
+   "control": {
+    "label": "1L 互聯網址 / Sítio na Internet",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1G 公司住所之詳盡地址 / Endereço completo da sede"
+    },
+    {
+     "label": "1I 公司通訊地址 / Endereço postal"
+    },
+    {
+     "label": "1J 電話號碼 / Telefone n.º"
+    },
+    {
+     "label": "1K 電子郵件地址 / Endereço electrónico (E-mail)"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "https://harbourlight.example",
+    "harbourlight.example"
+   ],
+   "wrong": [
+    "hello@harbourlight.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bm-roc-licence-registered-address",
+   "country": "BM",
+   "source": "https://www.gov.bm/sites/default/files/114B_129A_Revised-Licence-Application-Form-Feb2021.pdf",
+   "quote": "Bermuda Registrar of Companies, APPLICATION FOR A LICENCE FOR A COMPANY TO CARRY ON BUSINESS IN BERMUDA (Companies Act 1981, ss.114B/129A): item 2 'Registered Address (and Physical Address, if applicable)'",
+   "control": {
+    "label": "Registered Address (and Physical Address, if applicable)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of Applicant … and Registration Number."
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Title, Year and Number of Incorporating Act"
+    }
+   ],
+   "right": [
+    "Suite 4, 210 George Street, Sydney NSW 2000, Australia"
+   ],
+   "wrong": [
+    "1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bm-roc-licence-director-name-and-address",
+   "country": "BM",
+   "source": "https://www.gov.bm/sites/default/files/114B_129A_Revised-Licence-Application-Form-Feb2021.pdf",
+   "quote": "Bermuda Registrar of Companies, APPLICATION FOR A LICENCE FOR A COMPANY TO CARRY ON BUSINESS IN BERMUDA (Companies Act 1981, ss.114B/129A): item 6 Directors: 'Name and Address'",
+   "control": {
+    "label": "Name and Address",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Status (whether Bermudian or Non-Bermudian)"
+    }
+   ],
+   "right": [
+    "Tomás Andrés Ríos Vidal, 1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada",
+    "Tomas Andres Rios Vidal, 1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada"
+   ],
+   "wrong": [
+    "Tomás Andrés Ríos Vidal",
+    "Tomás Andrés Ríos Vidal, Suite 4, 210 George Street, Sydney NSW 2000, Australia"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bm-roc-licence-director-status",
+   "country": "BM",
+   "source": "https://www.gov.bm/sites/default/files/114B_129A_Revised-Licence-Application-Form-Feb2021.pdf",
+   "quote": "Bermuda Registrar of Companies, APPLICATION FOR A LICENCE FOR A COMPANY TO CARRY ON BUSINESS IN BERMUDA (Companies Act 1981, ss.114B/129A): item 6 Directors: 'Status (whether Bermudian or Non-Bermudian)'",
+   "control": {
+    "label": "Status (whether Bermudian or Non-Bermudian)",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Bermudian",
+     "Non-Bermudian"
+    ]
+   },
+   "page": [
+    {
+     "label": "Name and Address"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Non-Bermudian"
+   ],
+   "wrong": [
+    "Bermudian"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "to-ripo-form1-business-name",
+   "country": "TO",
+   "source": "https://tonga.tradeportal.org/media/Form-1_Application-for-a-Business-Licence.pdf",
+   "quote": "Kingdom of Tonga, Registry & Intellectual Property Office, Form 1 Application for business licence (published on the government trade portal): '1. Business Name'",
+   "control": {
+    "label": "1. Business Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Full legal name"
+    },
+    {
+     "label": "Business address"
+    },
+    {
+     "label": "Postal address"
+    },
+    {
+     "label": "Email address"
+    }
+   ],
+   "right": [
+    "Harbourlight"
+   ],
+   "wrong": [
+    "Tomás Andrés Ríos Vidal"
+   ],
+   "unsure": [
+    "Harbourlight Coffee Pty Ltd"
+   ]
+  },
+  {
+   "id": "to-ripo-form1-ownership-structure",
+   "country": "TO",
+   "source": "https://tonga.tradeportal.org/media/Form-1_Application-for-a-Business-Licence.pdf",
+   "quote": "Kingdom of Tonga, Registry & Intellectual Property Office, Form 1 Application for business licence (published on the government trade portal): '4. Business name ownership structure'",
+   "control": {
+    "label": "4. Business name ownership structure",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Natural person (individual)",
+     "Partnership",
+     "Incorporated company",
+     "Any other incorporated entity",
+     "Other"
+    ]
+   },
+   "page": [
+    {
+     "label": "Nationality"
+    },
+    {
+     "label": "Gender"
+    },
+    {
+     "label": "Date of Birth"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "5. Ownership Composition"
+    },
+    {
+     "label": "Principal place of business"
+    },
+    {
+     "label": "Additional places of business"
+    },
+    {
+     "label": "Postal address (if different)"
+    }
+   ],
+   "right": [
+    "Incorporated company"
+   ],
+   "wrong": [
+    "Natural person (individual)",
+    "Any other incorporated entity"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "to-ripo-form1-business-activity",
+   "country": "TO",
+   "source": "https://tonga.tradeportal.org/media/Form-1_Application-for-a-Business-Licence.pdf",
+   "quote": "Kingdom of Tonga, Registry & Intellectual Property Office, Form 1 Application for business licence (published on the government trade portal): '7. Business Activity, tick all that apply'. The café plays live music (Yes) and sells no alcohol (No).",
+   "control": {
+    "label": "7. Business Activity",
+    "hint": "tick all that apply",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Service",
+     "Entertainment/catering",
+     "Therapeutic Goods Sale",
+     "Retail",
+     "Professional Service",
+     "Financial Institution",
+     "Flammable Goods Sale",
+     "Distribution",
+     "Manufacturing/Processing",
+     "Telecommunication",
+     "Transportation (non-taxi)",
+     "Tourism",
+     "Agriculture",
+     "Information Technology",
+     "Taxis Service",
+     "Construction",
+     "Fisheries",
+     "Liquor Sales",
+     "Recycling Service",
+     "Export/Import",
+     "Other"
+    ]
+   },
+   "page": [
+    {
+     "label": "Principal place of business"
+    },
+    {
+     "label": "Postal address (if different)"
+    },
+    {
+     "label": "Email address"
+    },
+    {
+     "label": "Island Group:"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Entertainment/catering"
+   ],
+   "wrong": [
+    "Liquor Sales",
+    "Manufacturing/Processing"
+   ],
+   "unsure": [
+    "Service",
+    "Retail"
+   ]
+  },
+  {
+   "id": "sr-douane-asycuda-aanvraag-voor-een",
+   "country": "SR",
+   "source": "https://belastingdienst.sr/wp-content/uploads/2023/09/Registratieformulier-Douane-202316313.pdf",
+   "quote": "Douane Suriname, ASYCUDA World Gebruikersregistratieformulier ('GELIEVE HET FORMULIER IN BLOKLETTERS IN TE VULLEN'): 'AANVRAAG VOOR EEN:'",
+   "control": {
+    "label": "AANVRAAG VOOR EEN:",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Particulier",
+     "Bedrijf",
+     "Eenmanszaak",
+     "Staat",
+     "Andere"
+    ]
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Naam"
+    },
+    {
+     "label": "TIN#"
+    },
+    {
+     "label": "Fysiek Bedrijfsadres"
+    },
+    {
+     "label": "Postadres"
+    }
+   ],
+   "right": [
+    "Bedrijf"
+   ],
+   "wrong": [
+    "Eenmanszaak",
+    "Particulier"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sr-douane-asycuda-bedrijf-naam",
+   "country": "SR",
+   "source": "https://belastingdienst.sr/wp-content/uploads/2023/09/Registratieformulier-Douane-202316313.pdf",
+   "quote": "Douane Suriname, ASYCUDA World Gebruikersregistratieformulier ('GELIEVE HET FORMULIER IN BLOKLETTERS IN TE VULLEN'): (A) BEDRIJF: 'Naam'",
+   "control": {
+    "label": "Naam",
+    "hint": "GELIEVE HET FORMULIER IN BLOKLETTERS IN TE VULLEN",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "AANVRAAG VOOR EEN:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "TIN#"
+    },
+    {
+     "label": "Fysiek Bedrijfsadres"
+    },
+    {
+     "label": "Postadres"
+    },
+    {
+     "label": "Telefoon#"
+    }
+   ],
+   "right": [
+    "HARBOURLIGHT COFFEE PTY LTD",
+    "Harbourlight Coffee Pty Ltd"
+   ],
+   "wrong": [
+    "HARBOURLIGHT",
+    "TOMÁS ANDRÉS RÍOS VIDAL"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sr-douane-asycuda-persoon-persoonlijk-adres",
+   "country": "SR",
+   "source": "https://belastingdienst.sr/wp-content/uploads/2023/09/Registratieformulier-Douane-202316313.pdf",
+   "quote": "Douane Suriname, ASYCUDA World Gebruikersregistratieformulier ('GELIEVE HET FORMULIER IN BLOKLETTERS IN TE VULLEN'): (B) PERSONEN: 'Persoonlijk adres' (the director is the person)",
+   "control": {
+    "label": "Persoonlijk adres",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Naam"
+    },
+    {
+     "label": "Functie"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "ID#/Paspoort#"
+    },
+    {
+     "label": "Telefoon#"
+    },
+    {
+     "label": "E-mailadres"
+    }
+   ],
+   "right": [
+    "1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada",
+    "1580 WEST 7TH AVENUE, APT 903, VANCOUVER BC V6J 1S7, CANADA"
+   ],
+   "wrong": [
+    "Suite 4, 210 George Street, Sydney NSW 2000, Australia"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bt-doi-investor-permit-name-as-in-passport",
+   "country": "BT",
+   "source": "https://www.doi.gov.bt/wp-content/uploads/2020/05/Application-Form-for-Investor-Permit.pdf",
+   "quote": "Bhutan Department of Industry, APPLICATION FORM FOR INVESTOR PERMIT. The investor here can only be a natural person (sex, marital status, passport), so the director is used: 'Name as in passport/voter identity card:'",
+   "control": {
+    "label": "Name as in passport/voter identity card:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Date of birth (dd/mm/yyyy)"
+    },
+    {
+     "label": "Nationality"
+    },
+    {
+     "label": "Sex:"
+    },
+    {
+     "label": "Marital status:"
+    }
+   ],
+   "right": [
+    "Tomás Andrés Ríos Vidal",
+    "TOMÁS ANDRÉS RÍOS VIDAL"
+   ],
+   "wrong": [
+    "Harbourlight Coffee Pty Ltd",
+    "Tomás Ríos",
+    "Ríos Vidal"
+   ],
+   "unsure": [
+    "Tomas Andres Rios Vidal"
+   ]
+  },
+  {
+   "id": "bt-doi-investor-permit-date-of-birth",
+   "country": "BT",
+   "source": "https://www.doi.gov.bt/wp-content/uploads/2020/05/Application-Form-for-Investor-Permit.pdf",
+   "quote": "Bhutan Department of Industry, APPLICATION FORM FOR INVESTOR PERMIT. The investor here can only be a natural person (sex, marital status, passport), so the director is used: 'Date of birth (dd/mm/yyyy)'",
+   "control": {
+    "label": "Date of birth (dd/mm/yyyy)",
+    "hint": "dd/mm/yyyy",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name as in passport/voter identity card:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Nationality"
+    },
+    {
+     "label": "Sex:"
+    },
+    {
+     "label": "Marital status:"
+    },
+    {
+     "label": "Occupation:"
+    }
+   ],
+   "right": [
+    "02/08/1979"
+   ],
+   "wrong": [
+    "08/02/1979",
+    "17/05/2021"
+   ],
+   "unsure": [
+    "1979-08-02"
+   ]
+  },
+  {
+   "id": "bt-doi-investor-permit-district-city",
+   "country": "BT",
+   "source": "https://www.doi.gov.bt/wp-content/uploads/2020/05/Application-Form-for-Investor-Permit.pdf",
+   "quote": "Bhutan APPLICATION FORM FOR INVESTOR PERMIT, investor's permanent address and contact (the director's home): 'District/City'",
+   "control": {
+    "label": "District/City",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Visa/ Entry Permit no.:"
+    },
+    {
+     "label": "Date of issue (dd/mm/yy)"
+    },
+    {
+     "label": "Valid till (dd/mm/yy)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "Pin code no."
+    },
+    {
+     "label": "Contact no."
+    },
+    {
+     "label": "Name of FDI undertaking"
+    }
+   ],
+   "right": [
+    "Vancouver"
+   ],
+   "wrong": [
+    "Sydney"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bt-doi-investor-permit-pin-code",
+   "country": "BT",
+   "source": "https://www.doi.gov.bt/wp-content/uploads/2020/05/Application-Form-for-Investor-Permit.pdf",
+   "quote": "Bhutan APPLICATION FORM FOR INVESTOR PERMIT, investor's permanent address and contact (the director's home): 'Pin code no.'",
+   "control": {
+    "label": "Pin code no.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Date of issue (dd/mm/yy)"
+    },
+    {
+     "label": "Valid till (dd/mm/yy)"
+    },
+    {
+     "label": "District/City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Contact no."
+    },
+    {
+     "label": "Name of FDI undertaking"
+    },
+    {
+     "label": "FDI Registration No."
+    }
+   ],
+   "right": [
+    "V6J 1S7",
+    "V6J1S7"
+   ],
+   "wrong": [
+    "2000",
+    "NSW 2000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bt-doi-investor-permit-contact-no",
+   "country": "BT",
+   "source": "https://www.doi.gov.bt/wp-content/uploads/2020/05/Application-Form-for-Investor-Permit.pdf",
+   "quote": "Bhutan APPLICATION FORM FOR INVESTOR PERMIT, investor's permanent address and contact (the director's home): 'Contact no.'",
+   "control": {
+    "label": "Contact no.",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Valid till (dd/mm/yy)"
+    },
+    {
+     "label": "District/City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "Pin code no."
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Name of FDI undertaking"
+    },
+    {
+     "label": "FDI Registration No."
+    }
+   ],
+   "right": [
+    "+1 604 555 0142",
+    "+16045550142"
+   ],
+   "wrong": [],
+   "unsure": [
+    "+61 2 9251 7700"
+   ]
+  },
+  {
+   "id": "gy-gra-g0016-business-trading-names",
+   "country": "GY",
+   "source": "https://www.gra.gov.gy/wp-content/uploads/2020/10/G0016-Taxpayer-Registration-Form-Organisation-v1.pdf",
+   "quote": "Guyana Revenue Authority G0016 Taxpayer Registration Form-Organisation, Section A General Information: 'Business/Trading Name(s):' (If multiple, separate using \";\")",
+   "control": {
+    "label": "Business/Trading Name(s):",
+    "hint": "If multiple, separate using \";\"",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Are you a subsidiary?"
+    },
+    {
+     "label": "Are you an affiliate?"
+    },
+    {
+     "label": "Are you a branch?"
+    },
+    {
+     "label": "If parent is foreign, country headquartered"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "*Registration #:"
+    },
+    {
+     "label": "Name:"
+    },
+    {
+     "label": "Office Phone:"
+    },
+    {
+     "label": "Ext:"
+    }
+   ],
+   "right": [
+    "Harbourlight"
+   ],
+   "wrong": [
+    "Harbourlight Coffee Pty Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gy-gra-g0016-residency",
+   "country": "GY",
+   "source": "https://www.gra.gov.gy/wp-content/uploads/2020/10/G0016-Taxpayer-Registration-Form-Organisation-v1.pdf",
+   "quote": "Guyana Revenue Authority G0016, Section B Organisation Details: 'Residency:' Resident / Non-Resident (Specify Country Headquartered in):",
+   "control": {
+    "label": "Residency:",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Resident",
+     "Non-Resident (Specify Country Headquartered in):"
+    ]
+   },
+   "page": [
+    {
+     "label": "Business Category:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Traded Type:"
+    },
+    {
+     "label": "Owned by:"
+    },
+    {
+     "label": "Name:"
+    },
+    {
+     "label": "Are you a franchisee?"
+    }
+   ],
+   "right": [
+    "Non-Resident (Specify Country Headquartered in):"
+   ],
+   "wrong": [
+    "Resident"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gy-gra-g0016-estimated-employees",
+   "country": "GY",
+   "source": "https://www.gra.gov.gy/wp-content/uploads/2020/10/G0016-Taxpayer-Registration-Form-Organisation-v1.pdf",
+   "quote": "Guyana Revenue Authority G0016, Section B Organisation Details: 'Estimated # of employees'",
+   "control": {
+    "label": "Estimated # of employees",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Owner's TIN:"
+    },
+    {
+     "label": "Business Name:"
+    },
+    {
+     "label": "Date Accounting Year Ends"
+    },
+    {
+     "label": "Date first employee commenced"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Have you been granted or applied for a tax holiday?"
+    },
+    {
+     "label": "Who is your Tax Agent/Auditing firm/Accountant:"
+    },
+    {
+     "label": "Are you exempted from Taxes?"
+    },
+    {
+     "label": "Owner's Name:"
+    }
+   ],
+   "right": [
+    "14"
+   ],
+   "wrong": [
+    "40"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gy-gra-g0016-date-business-started",
+   "country": "GY",
+   "source": "https://www.gra.gov.gy/wp-content/uploads/2020/10/G0016-Taxpayer-Registration-Form-Organisation-v1.pdf",
+   "quote": "Guyana Revenue Authority G0016, Section B Organisation Details: 'Date business acquired/started/to start?' entered as YYYYMMDD in boxes",
+   "control": {
+    "label": "Date business acquired/started/to start?",
+    "hint": "YYYYMMDD",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Have you been granted or applied for a tax holiday?"
+    },
+    {
+     "label": "Who is your Tax Agent/Auditing firm/Accountant:"
+    },
+    {
+     "label": "Are you exempted from Taxes?"
+    },
+    {
+     "label": "Owner's Name:"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "20270615"
+   ],
+   "wrong": [
+    "15062027",
+    "06152027",
+    "19790802"
+   ],
+   "unsure": [
+    "2027-06-15",
+    "20210517"
+   ]
+  },
+  {
+   "id": "bn-mofe-roc-branch-company-number-original-jurisdiction",
+   "country": "BN",
+   "source": "https://ocp.mofe.gov.bn/downloads/eServices%20User%20Guides%20-%20Companies%20PDF/01%20OCP_CM_ES_Registering%20a%20Branch%20of%20a%20Foreign%20Company_UG%20v1.0.pdf",
+   "quote": "Brunei Ministry of Finance and Economy One Common Portal (Registry of Companies), user guide 'Registering a Branch of a Foreign Company', online form specimen, General Details screen: 'Company Number Original Jurisdiction'",
+   "control": {
+    "label": "Company Number Original Jurisdiction",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Proposed Name of Company"
+    },
+    {
+     "label": "Company Name Original Jurisdiction"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Country of Incorporation"
+    },
+    {
+     "label": "Commencement Date"
+    },
+    {
+     "label": "Business Sector"
+    },
+    {
+     "label": "Authorized Share Capital"
+    }
+   ],
+   "right": [
+    "ACN 631 204 557",
+    "631 204 557",
+    "631204557"
+   ],
+   "wrong": [],
+   "unsure": []
+  },
+  {
+   "id": "bn-mofe-roc-branch-country-of-incorporation",
+   "country": "BN",
+   "source": "https://ocp.mofe.gov.bn/downloads/eServices%20User%20Guides%20-%20Companies%20PDF/01%20OCP_CM_ES_Registering%20a%20Branch%20of%20a%20Foreign%20Company_UG%20v1.0.pdf",
+   "quote": "Brunei Ministry of Finance and Economy One Common Portal (Registry of Companies), user guide 'Registering a Branch of a Foreign Company', online form specimen, General Details screen: 'Country of Incorporation'",
+   "control": {
+    "label": "Country of Incorporation",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Proposed Name of Company"
+    },
+    {
+     "label": "Company Name Original Jurisdiction"
+    },
+    {
+     "label": "Company Number Original Jurisdiction"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Commencement Date"
+    },
+    {
+     "label": "Business Sector"
+    },
+    {
+     "label": "Authorized Share Capital"
+    }
+   ],
+   "right": [
+    "Australia"
+   ],
+   "wrong": [
+    "Chile",
+    "Canada",
+    "Australian"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bn-mofe-roc-branch-registered-address",
+   "country": "BN",
+   "source": "https://ocp.mofe.gov.bn/downloads/eServices%20User%20Guides%20-%20Companies%20PDF/01%20OCP_CM_ES_Registering%20a%20Branch%20of%20a%20Foreign%20Company_UG%20v1.0.pdf",
+   "quote": "Brunei OCP user guide 'Registering a Branch of a Foreign Company', Addresses screen: 'Address' (example '54, SPG 64, Jalan Indera Jaya, STKRJ'; Postal Code fills Mukim, Village and District). This is the branch's Brunei address, which the approved values don't give.",
+   "control": {
+    "label": "Address",
+    "hint": "e.g. 54, SPG 64, Jalan Indera Jaya, STKRJ",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Postal Code"
+    },
+    {
+     "label": "Mukim"
+    },
+    {
+     "label": "Village"
+    },
+    {
+     "label": "District"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Suite 4, 210 George Street, Sydney NSW 2000, Australia",
+    "1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bn-mofe-roc-branch-director-nationality-of-origin",
+   "country": "BN",
+   "source": "https://ocp.mofe.gov.bn/downloads/eServices%20User%20Guides%20-%20Companies%20PDF/01%20OCP_CM_ES_Registering%20a%20Branch%20of%20a%20Foreign%20Company_UG%20v1.0.pdf",
+   "quote": "Brunei OCP user guide 'Registering a Branch of a Foreign Company', Directors screen: 'Nationality of Origin' (example value 'Brunei Darussalam', i.e. a country name)",
+   "control": {
+    "label": "Nationality of Origin",
+    "hint": "e.g. Brunei Darussalam",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Business Occupation"
+    }
+   ],
+   "right": [
+    "Chile"
+   ],
+   "wrong": [
+    "Canada",
+    "Australia"
+   ],
+   "unsure": [
+    "Chilean"
+   ]
+  },
+  {
+   "id": "ky-dlp-bizreg-registered-company-name",
+   "country": "KY",
+   "source": "https://gov.ky/documents/102030/0/Business+Registration+Form+rebranded+DEC+FINAL+Fillable.pdf/5410015a-7f79-47e5-d5dc-fdd783625535?version=1.0&t=1762434569622&download=true",
+   "quote": "Cayman Islands Department of Labour & Pensions, Business Registration Form: 'Registered Company Name:'",
+   "control": {
+    "label": "Registered Company Name:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Trade & Business License. No.:"
+    },
+    {
+     "label": "Date of Expiry:"
+    },
+    {
+     "label": "Pension Provider:"
+    },
+    {
+     "label": "Name of Registered Owner:"
+    }
+   ],
+   "right": [
+    "Harbourlight Coffee Pty Ltd"
+   ],
+   "wrong": [
+    "Harbourlight",
+    "Tomás Andrés Ríos Vidal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ky-dlp-bizreg-total-number-of-employees",
+   "country": "KY",
+   "source": "https://gov.ky/documents/102030/0/Business+Registration+Form+rebranded+DEC+FINAL+Fillable.pdf/5410015a-7f79-47e5-d5dc-fdd783625535?version=1.0&t=1762434569622&download=true",
+   "quote": "Cayman Islands Department of Labour & Pensions, Business Registration Form: 'Total Number of Employees:'",
+   "control": {
+    "label": "Total Number of Employees:",
+    "hint": "",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Additional Location of Operation(s)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Total Number of Full Time Employees:"
+    },
+    {
+     "label": "Total Number of Part Time Employees:"
+    },
+    {
+     "label": "Caymanians:"
+    },
+    {
+     "label": "Work Permits:"
+    }
+   ],
+   "right": [
+    "14"
+   ],
+   "wrong": [
+    "40"
+   ],
+   "unsure": []
+  }
+ ]
+}

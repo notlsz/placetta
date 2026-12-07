@@ -1209,3 +1209,114 @@ test("a count of those in one place is not the approved count, unless its label 
   assert.ok(okY("De 11 à 25", box("Nombre de salariés au Québec", { type: "radio", options }), qc, inQc));
   assert.ok(okY("De 11 à 25", box("Nombre de salariés", { type: "radio", options }), qc));
 });
+
+test("whose address a box asks for: a director's home never goes in a company's boxes, nor the company's office in a person's; a town and its postcode in one box", () => {
+  const KD: Payload = { fields: [["Business name", "Kestrel Lane Tea House Limited"], ["Registered office address", "Level 3, 41 Shortland Street, Auckland 1010, New Zealand"], ["Director's given names", "Ana Luísa"], ["Director's family name", "Ferreira Costa"], ["Director's residential address", "18 Tanjong Pagar Road, #12-04, Singapore 088443, Singapore"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  const at = (labels: string[], i: number) => { const page = labels.map((l, k) => box(l, { selector: `#a${k}` })); return { c: page[i], page }; };
+  const cases: [string[], number, string, string[], string[]][] = [
+    // a postcode under "Registered address" is the company's (Latvia's VAT form)
+    [["Registration code", "Name", "Registered address (street, building and apartment number, city)", "Country", "Postal code", "Telephone number"], 4, "https://www.vid.gov.lv/x", ["1010"], ["088443"]],
+    // a postcode in a director's block is the director's
+    [["Director's first name", "Director's surname", "Date of birth", "Residential address", "Postcode"], 4, "https://www.example.com/x", ["088443"], ["1010"]],
+    // a block headed "Nom / Dénomination sociale" is the company's where a company applies, though "Prénom(s)" is
+    // beside it; the street goes in "Rue" beside a box for the town and its postcode together, the flat or level not
+    [["Nom / Dénomination sociale", "Prénom(s)", "Adresse", "Bâtiment", "Rue", "Code postal et ville", "Pays"], 4, "https://mcipo.gouv.mc/x", ["41 Shortland Street"], ["18 Tanjong Pagar Road", "Level 3, 41 Shortland Street"]],
+    [["Nom / Dénomination sociale", "Prénom(s)", "Adresse", "Bâtiment", "Rue", "Code postal et ville", "Pays"], 5, "https://mcipo.gouv.mc/x", ["1010 Auckland", "Auckland 1010"], ["088443 Singapore", "Singapore 088443", "Auckland", "1010"]],
+    // a contact's names between a company's name and its address don't make the address a person's (nor, the company's
+    // name being out of sight, the company's: both go in, as before)
+    [["Company name", "Contact first name", "Contact last name", "Address", "City", "Postcode", "Country"], 5, "https://www.example.com/x", ["1010", "088443"], []],
+    // Romanian place and country words, in a block for foreign legal persons (Moldova's branch form)
+    [["IDNO/număr de înregistrare", "cod poştal", "strada", "numărul", "localitatea, raionul", "ţara", "legislaţia (pentru persoane juridice străine)"], 4, "https://www.asp.gov.md/x", ["Auckland"], ["Singapore"]],
+  ];
+  for (const [labels, i, site, yes, nos] of cases) {
+    const { c, page } = at(labels, i);
+    for (const v of yes) assert.ok(fieldFor(v, KD, c, page, site), `${labels[i]} takes ${v}`);
+    for (const v of nos) assert.equal(fieldFor(v, KD, c, page, site), null, `${labels[i]} takes no ${v}`);
+  }
+  // an e-mail address is not a street ("Adresse électronique", "Dirección electrónica")
+  for (const l of ["Adresse électronique (facultatif)", "Dirección electrónica", "Indirizzo elettronico", "Courriel"]) assert.equal(addressBox(box(l)), "none", l);
+  // a US address's city and ZIP never go without its state
+  const US: Payload = { fields: [{ label: { en: "Business address", zh: "" }, value: "100 Main St, Springfield, IL 62701" }] };
+  const us = at(["Street", "City/ZIP", "Country"], 1);
+  for (const v of ["Springfield 62701", "62701 Springfield"]) assert.equal(fieldFor(v, US, us.c, us.page, "https://www.example.com/x"), null, v);
+});
+
+test("which date a box asks for: a birthday, a founding, an opening, a registration; and its country's day-and-month order", () => {
+  const D: Payload = { fields: [
+    { label: { en: "Country of incorporation", zh: "" }, value: "Australia" },
+    { label: { en: "Date of incorporation", zh: "" }, value: "2021-05-17" },
+    { label: { en: "Director's date of birth", zh: "" }, value: "1979-08-02" },
+    { label: { en: "Planned opening date", zh: "" }, value: "2027-06-15" },
+  ] };
+  const ok = (v: string, c: Control, site?: string) => !!fieldFor(v, D, c, [c], site);
+  const SC = "https://www.src.gov.sc/form.pdf", AU = "https://asic.gov.au/form", NC = "https://dsf.gouv.nc/form.pdf", US = "https://www.sba.gov/form";
+  // each box takes its own date, in the order it prints, never another's
+  const inc = box("Date of Incorporation*", { hint: "DD/MM/YYYY" });
+  assert.ok(ok("17/05/2021", inc, SC));
+  for (const v of ["15/06/2027", "02/08/1979", "2021-05-17", "05/17/2021"]) assert.equal(ok(v, inc, SC), false, v);
+  assert.ok(ok("02/08/1979", box("Date of birth (dd/mm/yyyy)"), SC) && !ok("17/05/2021", box("Date of birth (dd/mm/yyyy)"), SC));
+  assert.ok(ok("15 June 2027", box("Date of commencement of carrying on business"), SC));
+  for (const v of ["17 May 2021", "2 August 1979"]) assert.equal(ok(v, box("Date of commencement of carrying on business"), SC), false, v);
+  assert.ok(ok("17-05-2021", box("Date of establishment (dd-mm-yyyy)"), SC) && !ok("02-08-1979", box("Date of establishment (dd-mm-yyyy)"), SC));
+  assert.ok(ok("17/05/2021", box("1D 公司設立日期 / Data de constituição", { hint: "日/月/年 dia/mês/ano" }), "https://www.gov.mo/x.pdf"));
+  // a registration date at home takes the founding or the opening; abroad, the local registry's date takes neither
+  for (const v of ["17/05/2021", "15/06/2027"]) {
+    assert.ok(ok(v, box("Date of registration (DD/MM/YYYY)"), AU), v);
+    assert.equal(ok(v, box("Date immatriculation RCS (JJ/MM/AAAA)"), NC), false, v);
+  }
+  // a box that names no date takes any of them, and a whole date never goes in a box for one part of it
+  for (const v of ["17/05/2021", "02/08/1979", "15/06/2027"]) assert.ok(ok(v, box("Date (DD/MM/YYYY)"), SC), v);
+  assert.equal(ok("2021-05-17", box("Day"), SC), false);
+  // where the box prints no order, the numbers only in the order its country writes them, and only where they read one way
+  const free = box("Target Commercial Operation Date:");
+  assert.ok(ok("15/06/2027", free, SC) && !ok("06/15/2027", free, SC));
+  assert.ok(ok("06/15/2027", free, US) && !ok("15/06/2027", free, US));
+  assert.ok(ok("06/15/2027", free) && ok("15/06/2027", free), "a site that says no country: both");
+  assert.equal(ok("02/08/1979", box("Date of birth"), SC), false, "2 August or 8 February");
+});
+
+test("what a number is of: an amount in its own currency and kind, a count of the same thing, an ID of the same register", () => {
+  const N: Payload = { fields: [
+    { label: { en: "Country of incorporation", zh: "" }, value: "Australia" },
+    { label: { en: "Company number", zh: "" }, value: "ACN 631 204 557" },
+    { label: { en: "Business phone", zh: "" }, value: "+61 2 9251 7700" },
+    { label: { en: "Number of employees", zh: "" }, value: "14" },
+    { label: { en: "Seating capacity", zh: "" }, value: "40" },
+    { label: { en: "Expected annual turnover", zh: "" }, value: "AU$2,300,000" },
+    { label: { en: "Share capital", zh: "" }, value: "AU$50,000" },
+  ] };
+  const ok = (v: string, c: Control, site?: string) => !!fieldFor(v, N, c, [c], site);
+  const GI = "https://www.companieshouse.gi/FOC01.pdf", AU = "https://asic.gov.au/form", WS = "https://www.mcil.gov.ws/form.pdf";
+  // an amount never in a box for another currency, named by its sign, its code or its English name
+  for (const [l, hint, site] of [["Estimated annual local turnover (€)", "", "https://vat.gov.mt/x"], ["Shared Capital:", "Capital (Samoan Tala)", WS], ["Total Capital (KWD)", "", "https://kdipa.gov.kw/x"], ["Capital (Gibraltar Pounds)", "", GI]]) {
+    for (const v of ["AU$50,000", "AU$2,300,000", "50,000", "AUD 50,000"]) assert.equal(ok(v, box(l, { hint }), site), false, `${l} takes no ${v}`);
+  }
+  // nor a turnover in a box for share capital; where the box names no currency on another country's form, the amount
+  // goes in only with its own currency written out, and not at all where the box takes digits alone
+  const cap = box("Nominal Share Capital");
+  for (const v of ["AU$50,000", "AUD 50,000", "AUD 50000", "A$50,000", "50,000 AUD"]) assert.ok(ok(v, cap, GI), v);
+  for (const v of ["AU$2,300,000", "50,000", "50000", "$50,000"]) assert.equal(ok(v, cap, GI), false, v);
+  assert.equal(ok("AUD 50,000", box("Nominal Share Capital", { type: "number" }), GI), false);
+  assert.ok(ok("50,000", cap, AU), "at home the bare figure is the home currency");
+  // a figure in full never in a box that counts in thousands
+  assert.equal(ok("AU$2,300,000", box("Annual turnover (in thousands)"), AU), false);
+  // a count of seats never in a box for staff, nor a count of staff in one for seats, money or area
+  const staff = box("Number of persons to be employed by Business, Trade or Profession");
+  assert.ok(ok("14", staff, GI) && !ok("40", staff, GI));
+  assert.ok(ok("40", box("Seating capacity"), AU) && !ok("14", box("Seating capacity"), AU));
+  for (const l of ["Total Capital (KWD)", "Floor area (m²)", "Annual rent"]) assert.equal(ok("14", box(l), AU), false, l);
+  assert.ok(ok("14", box("Number"), AU), "a box that says nothing of what it counts takes either");
+  // a phone never in a box for a registration or tax number, though it may go in one for a contact number
+  for (const l of ["Registration number", "Company number", "NIPT/Numri Fiskal", "Tax file number"]) assert.equal(ok("+61 2 9251 7700", box(l), AU), false, l);
+  assert.ok(ok("+61 2 9251 7700", box("Contact number"), AU));
+  // an ID number as written, without its scheme's name, or its digits, where the box asks for an ID of that register
+  const home = box("Registration number", { hint: "(This is the registration number in the company's home jurisdiction)" });
+  for (const v of ["ACN 631 204 557", "631 204 557", "631204557"]) assert.ok(ok(v, home, "https://www.ipa.gov.pg/x.pdf"), v);
+  assert.ok(ok("631204557", box("ACN (9 digits, no spaces)"), AU) && !ok("631 204 557", box("ACN (9 digits, no spaces)"), AU));
+  // never in a box for another scheme or another kind of number, nor in the local registry's number on a form abroad
+  for (const l of ["ABN", "Tax file number", "VAT registration number", "Passport number"]) for (const v of ["ACN 631 204 557", "631204557"]) assert.equal(ok(v, box(l), AU), false, `${l} takes no ${v}`);
+  const local = box("Company Registration No.:", { hint: "(issued by Companies House)" });
+  for (const v of ["ACN 631 204 557", "631 204 557"]) assert.equal(ok(v, local, GI), false, v);
+  assert.ok(ok("ACN 631 204 557", local, AU), "at home the local registry's number is the approved one");
+  assert.ok(ok("ACN 631 204 557", box("1.1. Registration code"), "https://www.vid.gov.lv/x"), "a box that says no more than its code");
+});

@@ -3901,6 +3901,98 @@ Slovak rent) out of money boxes. The legal-person words ("persona jurídica", "p
 - A set's collector who counts a country's name in a nationality box as unsure is recorded as such (`KNOWN` in
   `test/heldout.test.ts`), since the other collectors count it right.
 
+## 2026-12-07: a director's home postcode went in a company's "Postal code", and a street beside "Code postal et ville" took nothing
+
+**What happened.** On the blind set from 22 countries, Latvia's VAT form let in the director's Singapore postcode
+("088443") in its "Postal code" box under "1.3. Registered address", the company's: the guard took any approved
+address's postcode there. Monaco's "Rue", beside "Code postal et ville", took no street at all, and Moldova's
+"localitatea, raionul" no town. Fixing Monaco's street at first let the director's street in too, since the box's
+neighbours ("Prénom(s)") read as a person's, though the block is headed "Nom / Dénomination sociale".
+
+**Why.** Address parts had no whose-test like the one country boxes have: a person's address and a company's were the
+same to a box. "Code postal et ville" was read as a box that takes nothing (a town and its postcode together had no
+reading), so its block had no town box and a street box beside it took nothing. "Adresse électronique" was read as a
+street box. And the address words were English and a few others: "localitatea", "cod poştal", "strada", "numărul" and
+"ţara" were not read as address boxes, so Moldova's block had no country box and was read as for Moldovan addresses only.
+
+**Rules.**
+- An address approved as a person's (a director's, where someone lives) goes in no box that its own words, the name box
+  that heads its block, or the boxes beside it say is a company's, and a company's in none that say a person's
+  (`addressMisfits`, `headKind` in `worker/filer/src/derive.ts`). Beside it, a person's own things say a person's (a
+  birth, a nationality, a director); a contact's first and last name don't, since they often stand between a company's
+  name and its address. Where none says whose, both go in, as before.
+- A block headed by a name box that takes a company's name ("Nom / Dénomination sociale", "Raison sociale", "Business
+  name") is the company's where a company applies, though a box for a person's first name is beside it.
+- A box for the town and its postcode together ("Code postal et ville", "PLZ/Ort") takes them in the order it names,
+  outside the US (never a US city and ZIP without the state), and counts as the town's box for the street beside it.
+- An address's words come in each language the rules know, as country words do: street, postcode, town, number and
+  country boxes; an e-mail address ("Adresse électronique", "Courriel") is no address box.
+
+## 2026-12-07: a planned opening went in "Date of Incorporation", and a birthday in "Date of establishment"
+
+**What happened.** On a second blind set from 20 more countries (an Australian company opening abroad, its Chilean
+director living in Canada), 15 of the 17 wrong values the guard let in were dates: the planned opening and the
+director's birthday in the Seychelles' "Date of Incorporation", the incorporation and the opening in New Caledonia's
+"Date immatriculation RCS" (the branch's local registration, still to come), the birthday in Anguilla's "Date of
+establishment", 19790802 in Guyana's "Date business acquired/started/to start?", and 06/15/2027 on a Papua New Guinean
+form that prints no order. The exact approved "2021-05-17" also went in boxes that print DD/MM/YYYY. Hidden before:
+the collector typed ten print forms' date boxes as date pickers, which take only ISO, so the guard's day-first
+renderings were never tried (the first world set had four such boxes).
+
+**Why.** A date had no whose-test, as countries and addresses do: any approved date went in any box about a date, in the
+box's format. The exact approved value was let in without the box's format being asked. And a box that printed no order
+took both orders wherever only one reading was possible, whatever the form's country writes.
+
+**Rules.**
+- A box that names which date it asks for (a birth, a founding, a start or opening, a registration, an issue, an expiry,
+  an end, a signature) takes only an approved date that names the same (`dateMisfits` in `worker/filer/src/derive.ts`).
+  A registration box also takes a start or a founding, as a business registered where it starts files them, except for
+  a company formed in another country than the form's, whose local registration is still to come. A box that names no
+  date takes any, as before.
+- An approved date goes in as written only where the box takes it that way: never ISO where the box prints DD/MM/YYYY,
+  nor a whole date in "Day", nor a Gregorian date in a Solar Hijri box.
+- Where a box prints no order, the numbers go in the order the form's country writes them (month first only in the US
+  and its territories, the Philippines, Micronesia, the Marshall Islands and Palau; either in Canada or where the site
+  names no country), and still only where they read one way.
+- A collected box on a print form (a PDF) is text: a PDF has no date picker, so a collector's "date" type there is
+  corrected before scoring, and said in the set's "about".
+
+## 2026-12-07: Australian dollars went in a euro box, a seat count in "Number of staff", and a phone in "Registration number"
+
+**What happened.** On the second blind world set (an Australian company opening abroad), the guard let a whole approved
+value into 42 boxes it was listed as wrong for, and most were numbers: the turnover AU$2,300,000 in Malta's "Estimated
+annual local turnover (€)" and in Gibraltar's "Nominal Share Capital", AU$50,000 in Samoa's "Shared Capital" (Samoan
+Tala) and Kuwait's "Total Capital (KWD)", the seating capacity 40 in five boxes for the number of staff, the business's
+phone in Papua New Guinea's "Registration number", and the Australian ACN in Gibraltar's "Company Registration No.
+(issued by Companies House)". The first world set had the same kinds: NZ$ in boxes for euros, dinars and thousands of
+euros, a phone and a company number in Albania's tax number. And the right share capital never went in Gibraltar's box
+with its currency written out ("AUD 50,000"), nor the ACN's digits alone where a box asked for the home number.
+
+**Why.** An approved value going in exactly as written was never asked what it was of: the currency, kind and scale
+checks applied only to a rewritten amount, and none of them knew a currency by a code outside 35 or by its name
+("Samoan Tala"). A plain count had no kind at all outside a choice of brackets. Nothing told a phone from an ID number.
+And an amount in another currency than the site's had no way in where the box names none, since a bare figure there
+reads as the local money.
+
+**Rules.**
+- An approved amount, as written or rewritten, goes only in a box for the same currency, kind and scale: a box that
+  names another currency (by its sign, any ISO 4217 code in capitals, or its English name) takes none, a box for share
+  capital takes no turnover, a box in thousands takes no figure in full, and a box that counts something takes no money
+  (`numberMisfits` in `worker/filer/src/derive.ts`). Currency codes that are also words in capitals ("ALL", "TOP") are
+  left out.
+- Where the box names no currency on another country's form, the amount goes in only with its currency written out
+  ("AUD 50,000", "50,000 AUD", "A$50,000"), and not at all in a box for digits alone.
+- A count goes only in a box that counts the same thing or says nothing of what it counts (staff, seats, rooms, beds,
+  vehicles, occupancy), and never in a box for money or area.
+- A phone number never goes in a box for a registration, tax or personal ID number. An ID number goes only in a box for
+  the same register (tax, company, person) and scheme (an ACN is no ABN); written after its scheme's name, it goes in as
+  written, without the name, or as its digits.
+- On a form in another country than the one the company was formed in, a registration-number box that says who issues
+  it, or that it is the local one, takes no home number; one that says home, original or foreign does, and so does one
+  that only says "Registration code".
+- Every country's currency is known (ISO 3166 and the territories forms come from), so an amount in the site's own
+  currency is no longer refused on a form from a country outside the 35 the guard knew.
+
 
 
 
