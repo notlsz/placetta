@@ -165,6 +165,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-07: the sixth set's positions, amounts and countries in the form's language, and whose box it is
+
+Of the sixth set's 16 right values missed, 9 now go in: "Gérant", "Directeur général", "المدير العام" and "Gerente
+General" for the approved "General Manager", "25 000 €" and "25 000 euros" in the Congo's "CAPITAL SOCIAL", and the
+two addresses whose country is in French. Of its 10 plainly wrong values in, 6 are now refused: the director's email
+and phone in a company's block, the German company's number in Norfolk Island's "ABN/ACN/NI Company No.", and the
+Berlin seat as Norfolk Island's or Tuvalu's premises or as the director's address abroad in Mauritania. The other 18
+sets keep 602 boxes, 1,100 right values and 31 wrong ones, and refuse six more addresses abroad as local premises.
+docs/LESSONS.md has the rules; docs/100X.md the numbers. Still open: 7 right values (a nationality in French, three
+dates in an order the box doesn't print, a home address without its postcode, a city and country alone, a first year)
+and 4 plainly wrong values the box's words don't settle.
+
 ### 2026-12-07: a sixth blind set from 15 more countries, a flat abroad, a signer's boxes, box words in Arabic and Spanish
 
 A separate agent read 65 boxes from official forms of 15 countries and territories no earlier set used (Burkina Faso,
