@@ -419,5 +419,19 @@ test("held-out boxes from 20 more countries: an amount in its own currency and k
   const w = score("world");
   for (const v of ["ug-ursb-annual-return-nominal-share-capital: NZ$1,150,000", "mc-monentreprise-permit-turnover-year1-keur: NZ$1,150,000", "lv-vid-vat-third-country-registration-code: +64 9 300 1234",
     "lv-vid-vat-third-country-core-capital-eur: NZ$100,000", "jo-jsc-vasp-intended-capital-jod: NZ$100,000", "al-qkb-manual-parent-nipt: +64 9 300 1234", "al-qkb-manual-parent-nipt: 8421337"]) assert.ok(!w.placed_in.includes(v), v);
-  assert.equal(w.placed_in.length, 59);
+  // 59 when this was written, 47 since a box's currency is read from its printed mark too (the test below)
+  assert.equal(w.placed_in.length, 47);
+});
+
+test("held-out boxes: a currency read from the mark a form prints, a tax or passport number in more scripts, no date in an ID box", () => {
+  // Ugandan shillings by "Shs", pula by ": P", Nepalese rupees by "Rs.", Moldovan lei by a hint of "lei.", hryvnias by
+  // "гривень": no New Zealand dollars in any. A company number never in Tunisia's tax number (المعرف الجبائي) or Serbia's
+  // passport number (Број пасоша), a phone never in Moldova's IDNO, a founding date never in Albania's NIPT or in
+  // Namibia's "Financial year-end"
+  const w = score("world");
+  for (const v of ["ug-ursb-annual-return-nominal-share-capital: NZ$100,000", "bw-burs-vat0181-total-value-goods-pula: NZ$1,150,000", "bw-burs-vat0181-total-value-goods-pula: NZ$100,000",
+    "np-doind-forma-gross-sales-revenue: NZ$1,150,000", "md-asp-cerere-pj-capital-social: NZ$100,000", "ua-tax-1pdv-total-supplies-uah: NZ$1,150,000",
+    "tn-jibaya-dec-empl-matricule-fiscal: 8421337", "rs-apr-turizam-podnosilac-pasos-drzava: 8421337", "md-asp-sucursala-fondator-idno: +64 9 300 1234",
+    "al-qkb-manual-parent-nipt: 2023-09-04", "na-namfisa-fms37-financial-year-end: 2023-09-04", "na-namfisa-fms37-financial-year-end: 2027-03-01"]) assert.ok(!w.placed_in.includes(v), v);
+  assert.equal(w.right_allowed, 50);
 });

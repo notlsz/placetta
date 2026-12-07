@@ -263,8 +263,11 @@ test("a period's words are not a date's part: a fiscal or school year, a year's 
     const c = l === "fiscalYearEndDate" ? box("", { name: l }) : box(l);
     assert.equal(datePart(c), null, l);
     assert.equal(dateFormat(c), "free", l);
-    assert.ok(ok("31/12/2026", c) && ok("December 31, 2026", c), `the whole date in ${l}`);
-    for (const v of ["2026", "31", "12"]) assert.equal(ok(v, c), false, `${v} alone in ${l}`);
+    // an approved date that names no day of its own, since a year's end goes in no box for a start or an expiry
+    const any = (v: string) => !!fieldFor(v, { fields: [{ label: { en: "Date", zh: "" }, value: "2026-12-31" }] }, c);
+    assert.ok(any("31/12/2026") && any("December 31, 2026"), `the whole date in ${l}`);
+    for (const v of ["2026", "31", "12"]) assert.equal(any(v), false, `${v} alone in ${l}`);
+    assert.equal(ok("31/12/2026", c), /end/i.test(l), `the fiscal year's end ${/end/i.test(l) ? "in" : "never in"} ${l}`);
   }
   // a box for the month and day alone, in the order it gives
   for (const c of [box("Month and day of fiscal year end"), box("Fiscal year end (MM/DD)"), box("Fin del ejercicio (mes y día)")]) {
@@ -275,7 +278,11 @@ test("a period's words are not a date's part: a fiscal or school year, a year's 
   // it comes round each year, so a birthday or a start date never goes in (Modelo 036's closing date, in the held-out set)
   assert.equal(!!fieldFor("03/27", P, box("Month and day of fiscal year end")), false);
   assert.equal(!!fieldFor("27/03", P, box("Fecha de cierre del próximo ejercicio económico", { hint: "(dd/mm)" })), false);
-  assert.ok(ok("12/26", box("Card expiry (MM/YY)")) && !ok("12/31", box("Card expiry (MM/YY)")));
+  // MM/YY is a month and a year, never a month and a day (with a date that names no day of its own: a year's end is no
+  // card's expiry)
+  const DAY: Payload = { fields: [{ label: { en: "Date", zh: "" }, value: "2026-12-31" }] };
+  assert.ok(!!fieldFor("12/26", DAY, box("Card expiry (MM/YY)")) && !fieldFor("12/31", DAY, box("Card expiry (MM/YY)")));
+  assert.equal(ok("12/26", box("Card expiry (MM/YY)")), false);
   // still a date's part where the words say so, and still nothing where they name a period alone
   assert.equal(datePart(box("Tag")), "day", "German");
   assert.equal(datePart(box("Birth year")), "year");

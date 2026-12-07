@@ -4014,6 +4014,57 @@ Nobody asked what he wanted to spend before a paid service was proposed as the d
   Shanghainese, which the browser can't hear). When a free tier refuses, the free fallback takes over and says so,
   and the take that failed is the only one lost.
 
+## 2026-12-07: NZ$ went in a box printed "Shs", "Rs." or "lei", and a founding date in "Financial year-end"
+
+**What happened.** After the amounts lesson above, the first blind world set (a New Zealand company abroad) still let 59
+whole approved values into boxes they are wrong for, 12 of them for these reasons. NZ$100,000 went in Uganda's "Nominal
+Share Capital Shs", NZ$1,150,000 in Botswana's "Total Value of Goods: P", Nepal's "Gross Sales Revenue - Rs.", Moldova's
+"Capitalul social:" (hint "lei.") and Ukraine's total supplies (hint "гривень"). The company number went in Tunisia's
+tax number (المعرف الجبائي) and in Serbia's passport number (Број пасоша), the phone in Moldova's "IDNO/număr de
+înregistrare", and the incorporation date in Albania's "NIPT/Numri Fiskal" and in Namibia's "Financial year-end of the
+company".
+
+**Why.** A currency was known only by ISO code, the few signs before it ($ € £ ¥ ₩ ₹ zł) and a dozen names, so a box
+that printed the local mark where the amount is written ("Shs", "Rs.", ": P", "lei.") or the currency's name in its own
+script named none, and a figure in any currency went in. The kinds of ID were words in a few Latin-script languages, so
+Arabic, Cyrillic and most Central European tax, company and passport words named no kind, and a scheme like IDNO made no
+ID box. Nothing kept a date out of an ID box. And a financial year-end was no kind of date, so it took any date.
+
+**Rules.**
+- A box's currency is read from every sign that stands for one alone (₦ ₱ ₫ ฿ ₪ ₸ ₼ ₾ ₺ ₲ ₡ ₵ ৳ ₮ ₭ ៛ ֏ ₴ ₽ ₨ "kr"
+  "Kč"), from the currency's own name in the scripts that write it (shilling, pula, naira, dinar, riyal, hryvnia/гривня,
+  рубль, دينار, ريال, درهم and some 50 more), and from the mark a form prints where the amount goes: the last word of a
+  box for money or a hint of that word alone ("Shs", "KShs", "Rs.", "lei", "Dhs", "Ft", "TL"), and a lone letter only
+  after a colon there ("Total Value of Goods: P"). A currency's name that is an ordinary word elsewhere ("real", "mark",
+  "kina", "taka", "lek") is left to its code or sign; a lone letter in brackets is as often a column or a scale.
+- A mark that several countries write (Rs., Shs, lei, kr) is read as all of them, and the site's own country picks one:
+  an Ugandan form's "Shs" takes Ugandan shillings, a Nepalese form's "Rs." Nepalese rupees.
+- The kinds of ID (tax, company, person) and the words for a number and a register are read in Arabic, Cyrillic,
+  Romanian, Polish, Czech, Hungarian, Turkish, Indonesian and the Nordic languages too, with the schemes of more
+  countries (IDNO, NIP, REGON, OIB, PIB, JMBG, EIK, ИНН, ЄДРПОУ...).
+- An approved date never goes in a box for an ID number unless the box asks for a date too ("Registration number and
+  date").
+- A financial year-end is a date of its own kind: it takes neither a founding, an opening nor a birth date, and a year's
+  end goes in no box for a start or an expiry.
+
+## 2026-12-07: a change that read dates better failed the form bench's test, which I hadn't run
+
+**What happened.** The currency-marks change made a financial year's end a date of its own kind. That was right: on
+main, the live form bench's made-up business had its fiscal year end (31.12.2026) let into "Geburtsdatum" beside the
+owner's birthday, and it was the only date "Gründungsdatum" took. The bench's own test still said a birthday box takes
+any approved date, so the model has to choose, and it failed in CI. Locally I had run only the derive, guards and
+held-out tests, though `test/formbench.test.ts` runs without a browser too.
+
+**Why.** I ran a list of test files picked by hand, not every file of the filer's `npm test` that runs without a
+browser.
+
+**Rules.**
+- Before pushing a filer change, run every file in the filer's `npm test`. The ones that need Chromium fail at its
+  launch where it isn't installed; compare their counts before and after the change, and every other file must pass.
+- A test that asserts a wrong reading is corrected to the right one, and what it meant to check moves to a box that
+  still checks it: the birthday box now takes the birthday alone, and a plain "Datum" box still leaves the model to
+  choose among the approved dates, so the bench still counts a box the rules alone can't settle.
+
 
 
 
