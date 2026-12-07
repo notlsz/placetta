@@ -11,7 +11,7 @@ import { storageName } from "../storageKey";
 import { humanToken, isCaptchaError } from "./human";
 import { planLink, withoutLink } from "./link";
 import type { Pushed } from "./runFeed";
-import { NO_EARS, type Ear, type Ears } from "../speech";
+import { NO_EARS, SERVER_EARS, type Ear, type Ears } from "../speech";
 
 /* ------------------------------------------------------------------ *
  * Placetta's backend (Supabase): accounts, saved workspaces, private
@@ -1218,12 +1218,13 @@ export type Dictated = { text: string; raw: string; by?: string; edited?: boolea
 /** seconds: how long the clip is (the day's voice budget counts seconds); live: whether this browser can hear on its
  *  own ("0" lets the server use any ear it has). A clip the day's budget can't take comes back as "limit": the app
  *  hears with the browser from then on. */
-export async function transcribe(ws: string, clip: Blob, o: { lang: "auto" | "en" | "zh" | "yue" | "wuu"; words?: string[]; before?: string; seconds?: number; live?: boolean; context?: string }): Promise<Dictated | "limit" | null> {
+export async function transcribe(ws: string, clip: Blob, o: { lang: "auto" | "en" | "zh" | "yue" | "wuu"; words?: string[]; before?: string; seconds?: number; live?: boolean; context?: string; fixes?: { from: string; to: string }[] }): Promise<Dictated | "limit" | null> {
   const s = await getSession(); if (!s) return null;
   const form = new FormData();
   form.set("workspace_id", ws); form.set("lang", o.lang); form.set("words", (o.words ?? []).join("\n")); form.set("before", (o.before ?? "").slice(-1000));
   if (o.seconds) form.set("seconds", String(Math.round(o.seconds)));
   if (o.context) form.set("context", o.context.slice(-400));
+  if (o.fixes?.length) form.set("fixes", JSON.stringify(o.fixes.slice(0, 20)));
   form.set("live", o.live === false ? "0" : "1");
   form.set("audio", clip, "clip." + (/wav/.test(clip.type) ? "wav" : /mp4/.test(clip.type) ? "mp4" : /ogg/.test(clip.type) ? "ogg" : "webm"));
   const res = await net(`${URL_}/functions/v1/tts`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${s.access_token}` }, body: form }).catch(() => null);
@@ -1234,17 +1235,17 @@ export async function transcribe(ws: string, clip: Blob, o: { lang: "auto" | "en
 }
 /** What the browser's own recognizer heard, edited the same way: the text, and whether the editor edited it (false: the
  *  business's words were put back but no model answered). null when the server can't be reached: keep what was heard. */
-export async function polishSpeech(ws: string, text: string, o: { lang: "auto" | "en" | "zh" | "yue" | "wuu"; words?: string[]; before?: string; alts?: string[]; context?: string }, signal?: AbortSignal): Promise<{ text: string; edited: boolean } | null> {
+export async function polishSpeech(ws: string, text: string, o: { lang: "auto" | "en" | "zh" | "yue" | "wuu"; words?: string[]; before?: string; alts?: string[]; context?: string; fixes?: { from: string; to: string }[] }, signal?: AbortSignal): Promise<{ text: string; edited: boolean } | null> {
   const s = await getSession(); if (!s) return null;
   const res = await net(`${URL_}/functions/v1/tts`, { method: "POST", signal, headers: { "content-type": "application/json", apikey: KEY, Authorization: `Bearer ${s.access_token}` },
-    body: JSON.stringify({ action: "polish", workspace_id: ws, text, lang: o.lang, words: o.words ?? [], before: (o.before ?? "").slice(-1000), alts: (o.alts ?? []).slice(0, 8), context: (o.context ?? "").slice(-400) }) }).catch(() => null);
+    body: JSON.stringify({ action: "polish", workspace_id: ws, text, lang: o.lang, words: o.words ?? [], before: (o.before ?? "").slice(-1000), alts: (o.alts ?? []).slice(0, 8), context: (o.context ?? "").slice(-400), fixes: (o.fixes ?? []).slice(0, 20) }) }).catch(() => null);
   if (!res?.ok) return null;
   const j = await res.json().catch(() => null) as { text?: string; edited?: boolean } | null;
   return typeof j?.text === "string" && j.text.trim() ? { text: j.text, edited: j.edited !== false } : null;
 }
 /** Which ear the server hears each language with (src/speech.ts Ears): asked once a visit. */
 let earP: Promise<Ears> | null = null;
-const EAR_NAMES = new Set(["wispr", "openai", "azure", "whisper"]);
+const EAR_NAMES = new Set<string>(SERVER_EARS);
 export function voiceEar(): Promise<Ears> {
   earP ??= (async () => {
     const s = await getSession(); if (!s) return NO_EARS;

@@ -12,7 +12,7 @@ import { BorderBeam } from "border-beam";
 import { AgentBot, LiveBot } from "./Bot";
 import { taskVerb } from "./tasks";
 import { useSlash } from "./SlashMenu";
-import { autoLang, cleanSpeech, dictationRoute, dictationWords, hearsHere, learnWords, NO_EARS, snapWords, typedTerms, readVoiceLang, recognizerTag, recordClip, saveVoiceLang, toWav16k, wantsWav, type Ears, type VoiceLang } from "./speech";
+import { applyFixes, autoLang, cleanSpeech, dictationRoute, dictationWords, fixHints, fixWords, hearsHere, learnWords, NO_EARS, readFixes, snapWords, typedTerms, readVoiceLang, recognizerTag, recordClip, saveVoiceLang, toWav16k, wantsWav, type Ears, type VoiceLang } from "./speech";
 import { VoiceLangPicker } from "./VoiceLang";
 import { PREVIEW, polishSpeech, transcribe, voiceEar } from "./cloud/api";
 import { TalkButton } from "./Talk";
@@ -138,9 +138,11 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
     // the business's own words (and the names they've typed) put back where the browser heard them apart, before any
     // model sees it and whether or not one answers, also where they were heard as sound-alikes
     // (supabase/functions/_shared/wordsnap.ts snapWords)
-    const words = dictationWords(ws, typedTerms(asked));
-    const raw = text ?? snapWords(fin?.text || heard, words).text, said = cleanSpeech(raw, lang === "zh" ? "zh" : "en"); setHeard("");
-    const opts = { lang: vlang, words, before: draft, context: lastReply };
+    // and what this person corrected after dictating before, made again where it's heard again (learnFixes)
+    const fixes = readFixes(), fix = (s: string) => applyFixes(s, fixes).text;
+    const words = [...dictationWords(ws, typedTerms(asked)), ...fixWords(fixes)];
+    const raw = text ?? fix(snapWords(fin?.text || heard, words).text), said = cleanSpeech(raw, lang === "zh" ? "zh" : "en"); setHeard("");
+    const opts = { lang: vlang, words, before: draft, context: lastReply, fixes: fixHints(fixes) };
     if (c) {
       if (how === "cancel") { c.cancel(); mic.stop(); setNoteState(""); setVoice("off"); return; }
       setNoteState("busy");
@@ -153,8 +155,9 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
       if (got === "limit") { setCapped(true); setNote("sttLimit"); return; }
       if (got == null) { setNote("sttFailed"); return; }
       // no editor answered: the words as heard, the business's put back, um and uh out
-      const out = got.text.trim() ? (got.edited === false ? cleanSpeech(got.text, lang === "zh" ? "zh" : "en") : got.text) : cleanSpeech(got.raw, lang === "zh" ? "zh" : "en");
-      dictated.current = out;
+      const out = fix(got.text.trim() ? (got.edited === false ? cleanSpeech(got.text, lang === "zh" ? "zh" : "en") : got.text) : cleanSpeech(got.raw, lang === "zh" ? "zh" : "en"));
+      // kept when it lands in the box, so what's changed before it's sent is learned (send: learnWords)
+      dictated.current = how === "edit" ? out : null;
       place(out, how);
       return;
     }
@@ -169,12 +172,15 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
       window.clearTimeout(timer); setNoteState("");
       setVoice("off");
       // the editor's text; else the server's (the business's words put back, Chinese sound-alikes too) without um and uh
-      const out = r ? (r.edited ? r.text : cleanSpeech(r.text, lang === "zh" ? "zh" : "en")) : said;
-      dictated.current = out;
+      const out = r ? fix(r.edited ? r.text : cleanSpeech(r.text, lang === "zh" ? "zh" : "en")) : said;
+      // kept when it lands in the box, so what's changed before it's sent is learned (send: learnWords)
+      dictated.current = how === "edit" ? out : null;
       place(out, how);
       return;
     }
     setVoice("off");
+    // kept when it lands in the box, so what's changed before it's sent is learned (send: learnWords)
+    dictated.current = !text && how === "edit" ? said : null;
     place(said, how);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mic, stt, sim, heard, lang, cloud, place, vlang, ws, draft, server, capped, asked, lastReply]);
@@ -201,7 +207,7 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
       const e = server ? await voiceEar() : NO_EARS;
       const route = dictationRoute({ server, ear: earOf(e, vlang), any: capped ? null : e.any, lang: vlang, live: stt.supported });
       const ui = lang === "zh" ? "zh" : "en";
-      if (route === "browser" && stt.start(recognizerTag(vlang === "auto" ? autoLang(asked, ui) : vlang, ui), dictationWords(ws, typedTerms(asked)))) {
+      if (route === "browser" && stt.start(recognizerTag(vlang === "auto" ? autoLang(asked, ui) : vlang, ui), [...dictationWords(ws, typedTerms(asked)), ...fixWords(readFixes())])) {
         // Shanghainese where the browser has no ear for it and the server none yet: Mandarin, said so on the screen
         if (!hearsHere(vlang)) setNote("sttWuu");
         return;

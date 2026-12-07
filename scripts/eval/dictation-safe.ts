@@ -9,6 +9,7 @@
 // CI: .github/workflows/dictation-eval.yml (no key needed).
 import { snapWords } from "../../supabase/functions/_shared/wordsnap.ts";
 import { snapSoundAlikes } from "../../supabase/functions/_shared/soundalike.ts";
+import { writeWu } from "../../supabase/functions/_shared/dialect.ts";
 
 const args = Deno.args;
 const opt = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i < 0 ? d : args[i + 1] ?? d; };
@@ -41,6 +42,8 @@ for (const [code, lang, name] of LANGS) {
     const a = snapWords(text, WORDS);
     const b = snapSoundAlikes(a.text, WORDS, lang);
     if (b.text !== text) changed.push(`${[...a.fixed, ...b.fixed].map((f) => `${f.from} -> ${f.to}`).join("; ")}  (${text.slice(0, 80)})`);
+    // Mandarin said with Shanghainese chosen: Shanghai's own words are written as standard Chinese, nothing else
+    if (lang === "zh" && writeWu(text) !== text) changed.push(`Shanghainese writer: ${writeWu(text).slice(0, 80)}  (${text.slice(0, 80)})`);
   }
   if (seen.size < 50) throw new Error(`${name}: only ${seen.size} sentences read from FLEURS`);
   bad += changed.length;

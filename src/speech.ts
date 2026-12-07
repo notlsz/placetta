@@ -76,6 +76,7 @@ export const STT_DAILY_SECONDS = 20000 / 20;
 export const sttCost = (seconds: number) => (Math.max(STT_MIN_SECONDS, seconds) / 3600) * STT_USD_PER_HOUR;
 
 import { snapWords } from "../supabase/functions/_shared/wordsnap.ts";
+import { soundKey } from "../supabase/functions/_shared/phonetic.ts";
 export { snapWords };
 
 /* ---------- Wispr Flow's way (supabase/functions/_shared/dictation.ts): the language spoken, the business's own words,
@@ -169,7 +170,12 @@ export function joinHeard(a: string, b: string): string {
 
 /** What the server hears with (the tts function's voice_config, supabase/functions/_shared/dictation.ts earConfig):
  *  Wispr Flow's API, OpenAI's gpt-transcribe, Azure's Speech, Whisper on Groq, or nothing. */
-export type Ear = "wispr" | "openai" | "azure" | "whisper" | "none";
+export type Ear = "alibaba" | "wispr" | "openai" | "azure" | "whisper" | "none";
+/** Every ear the server can name in voice_config, for the app to take its word for. An ear added to Ear and missing here
+ *  is a type error (an ear the app didn't know would be read as none, and its language heard by the browser). */
+export const SERVER_EARS = ["alibaba", "wispr", "openai", "azure", "whisper"] as const;
+const everyEar: Exclude<Ear, "none"> extends (typeof SERVER_EARS)[number] ? true : never = true;
+void everyEar;
 /** The server's ear for each language, listed only where it hears that language better than a browser does live, and
  *  the ear for a browser that can't hear at all. */
 export type Ears = { ears: Partial<Record<VoiceLang, Ear | null>>; any: Ear | null };
@@ -183,9 +189,9 @@ export function dictationRoute(o: { server: boolean; ear: Ear | null; any?: Ear 
   if (o.live) return "browser";
   return o.server && hears(o.any ?? o.ear) ? "server" : "none";
 }
-/** The ears to send a clip to WAV for: Wispr Flow's API takes only 16 kHz WAV, and Azure takes WAV from every browser
- *  (Safari records MP4). */
-export const wantsWav = (e: Ear | null | undefined): boolean => e === "wispr" || e === "azure";
+/** The ears to send a clip to WAV for: Wispr Flow's API and Alibaba's Fun-ASR take 16 kHz WAV, and Azure takes WAV
+ *  from every browser (Safari records MP4). */
+export const wantsWav = (e: Ear | null | undefined): boolean => e === "alibaba" || e === "wispr" || e === "azure";
 
 /** Auto, heard by the browser (one language at a time): the language the person writes to Odelia in, from their last
  *  few messages (Cantonese when they write it: 係, 唔, 咗, 嘅...), else the page's. Chrome hearing Chinese as English
@@ -227,10 +233,122 @@ export function newTerms(heard: string, sent: string): string[] {
 }
 export function learnWords(heard: string, sent: string) {
   const add = newTerms(heard, sent);
-  if (!add.length) return;
-  const all = [...add, ...learnedWords().filter(w => !add.includes(w))].slice(0, 100);
-  try { localStorage.setItem(LW_KEY, JSON.stringify(all)); } catch { /* learned for the visit */ }
+  if (add.length) {
+    const all = [...add, ...learnedWords().filter(w => !add.includes(w))].slice(0, 100);
+    try { localStorage.setItem(LW_KEY, JSON.stringify(all)); } catch { /* learned for the visit */ }
+  }
+  learnFixes(heard, sent);
 }
+
+/* ---------- every correction makes the next dictation right (Dec 6, the founder: "build a general intelligence that
+   improves each language's accuracy"). What someone changes in the box after dictating is what the ear got wrong for
+   them: the same language-free loop for all four, kept on this device. A change seen twice is made on its own the next
+   time the same thing is heard, before any model; seen once, it goes to the editor as a hint and its words to the ear.
+   Only corrections are kept: a message mostly rewritten teaches nothing, an addition or a deletion isn't a mishearing,
+   a change of case, spacing or punctuation is the editor's, and a little word alone (a, the, 的) is grammar. ---------- */
+export type Fix = { from: string; to: string; n: number; at: number };
+const FX_KEY = "placetta-voice-fixes";
+export function readFixes(): Fix[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(FX_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is Fix => !!x && typeof x.from === "string" && typeof x.to === "string" && typeof x.n === "number").slice(0, 200) : [];
+  } catch { return []; }
+}
+/** The units a correction is found in, where each sits: Latin words and numbers, and Chinese characters one by one. */
+function unitsAt(s: string): { u: string; a: number; b: number }[] {
+  return [...s.matchAll(/\p{Script=Han}|[\p{Script=Latin}\p{N}][\p{Script=Latin}\p{N}'’]*/gu)].map(m => ({ u: m[0].toLowerCase().replace(/[’']/g, ""), a: m.index ?? 0, b: (m.index ?? 0) + m[0].length }));
+}
+const HAN1 = /^\p{Script=Han}$/u;
+const NUMBERISH = /[\p{N}零〇一二三四五六七八九十百千万亿两]|^(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|first|second|third|fourth|fifth)$|teen$/u;
+/** Two spellings that sound alike: their consonant skeletons (phonetic.ts soundKey) at most half apart. */
+function soundsNear(a: string, b: string): boolean {
+  const x = soundKey(a), y = soundKey(b);
+  if (!x || !y) return false;
+  let prev = Array.from({ length: y.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= x.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= y.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[y.length] <= Math.max(1, Math.floor(Math.max(x.length, y.length) / 2));
+}
+const LITTLE = new Set(["a", "an", "the", "to", "of", "in", "on", "at", "and", "or", "is", "it", "for", "的", "了", "地", "得", "个", "嘅", "咗"]);
+/** What was corrected between what was heard and what was sent: each span that differs, short, with something heard
+ *  and something standing for it, in a message mostly kept. Chinese spans keep a character of context on each side, so
+ *  one character of a name (频 for 品) is learned as the name (陈频村 to 陈品村). Pure, so it's tested. */
+export function corrections(heard: string, sent: string): { from: string; to: string }[] {
+  const h = unitsAt(heard), t = unitsAt(sent);
+  if (!h.length || !t.length || h.length > 400 || t.length > 400) return [];
+  // the longest common run of units, by dynamic programming over both
+  const L = Array.from({ length: h.length + 1 }, () => new Array<number>(t.length + 1).fill(0));
+  for (let i = h.length - 1; i >= 0; i--) for (let j = t.length - 1; j >= 0; j--) L[i][j] = h[i].u === t[j].u ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  // a message mostly rewritten teaches nothing: at least half of the shorter is kept (a name heard as three words and
+  // typed as one shortens the message, so the shorter is the measure)
+  if (L[0][0] < Math.max(1, 0.5 * Math.min(h.length, t.length))) return [];
+  const out: { from: string; to: string }[] = [];
+  let i = 0, j = 0;
+  while (i < h.length || j < t.length) {
+    if (i < h.length && j < t.length && h[i].u === t[j].u) { i++; j++; continue; }
+    const i0 = i, j0 = j;
+    while ((i < h.length || j < t.length) && !(i < h.length && j < t.length && h[i].u === t[j].u)) {
+      if (i < h.length && (j >= t.length || L[i + 1][j] >= L[i][j + 1])) i++; else j++;
+    }
+    if (i === i0 || j === j0) continue;                                    // an addition or a deletion
+    // a little word for another (a for the, 的 for 得) is grammar, not a mishearing
+    const coreF = h.slice(i0, i).map(x => x.u), coreT = t.slice(j0, j).map(x => x.u);
+    if (coreF.every(x => LITTLE.has(x)) && coreT.every(x => LITTLE.has(x))) continue;
+    // a number or a date changed is a change of mind, never made again on its own (周五 to 周一, fifteen to fifty)
+    if ([...coreF, ...coreT].some(x => NUMBERISH.test(x))) continue;
+    // in English a mishearing sounds like what was meant (cellar, seller's); "health" changed to "sign" is a new word
+    if (!HAN1.test(coreF[0]) && !soundsNear(coreF.join(""), coreT.join(""))) continue;
+    let a0 = i0, a1 = i, b0 = j0, b1 = j;
+    // a Chinese change keeps a character of context each side: the name it sits in
+    const han = HAN1.test(h[a0].u) && HAN1.test(t[b0].u);
+    if (han && a1 - a0 < 3) {
+      if (a0 > 0 && b0 > 0 && HAN1.test(h[a0 - 1].u)) { a0--; b0--; }
+      if (a1 < h.length && b1 < t.length && HAN1.test(h[a1].u)) { a1++; b1++; }
+    }
+    const from = heard.slice(h[a0].a, h[a1 - 1].b), to = sent.slice(t[b0].a, t[b1 - 1].b);
+    const fu = h.slice(a0, a1).map(x => x.u), tu = t.slice(b0, b1).map(x => x.u);
+    if (fu.length > (han ? 8 : 4) || tu.length > (han ? 8 : 4)) continue;  // a rewrite of a part, not a mishearing
+    if (fu.join("") === tu.join("")) continue;                              // case, spacing or punctuation
+    if (han && (fu.length < 2 || tu.length < 2)) continue;
+    if (!out.some(o => o.from === from)) out.push({ from, to });
+  }
+  return out.slice(0, 6);
+}
+/** Keeps what was corrected, counted: the same correction again counts twice. */
+export function learnFixes(heard: string, sent: string, now = Date.now()) {
+  const add = corrections(heard, sent);
+  if (!add.length) return;
+  const all = readFixes();
+  for (const c of add) {
+    const was = all.find(f => f.from.toLowerCase() === c.from.toLowerCase() && f.to === c.to);
+    if (was) { was.n++; was.at = now; } else all.push({ ...c, n: 1, at: now });
+  }
+  all.sort((x, y) => y.at - x.at);
+  try { localStorage.setItem(FX_KEY, JSON.stringify(all.slice(0, 200))); } catch { /* learned for the visit */ }
+}
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The corrections seen twice, made again where the same was heard: Latin as whole words, whatever their case; Chinese
+ *  where the same characters are. One English word heard as another ("page" for Paige) is only a hint: the same word
+ *  can be meant elsewhere ("the next page"), so the editor judges it; words run together or apart ("chen pin soon" for
+ *  Chenpincun) and Chinese names are made again. Pure, so it's tested. */
+export function applyFixes(text: string, fixes: Fix[]): { text: string; applied: { from: string; to: string }[] } {
+  let s = String(text ?? "");
+  const applied: { from: string; to: string }[] = [];
+  const oneWord = (f: Fix) => !/\p{Script=Han}/u.test(f.from) && !/\s/.test(f.from.trim()) && !/\s/.test(f.to.trim());
+  for (const f of [...fixes].filter(x => x.n >= 2 && !oneWord(x)).sort((a, b) => b.from.length - a.from.length)) {
+    const re = /\p{Script=Han}/u.test(f.from) ? new RegExp(escapeRe(f.from), "gu") : new RegExp(`(?<![\\p{L}\\p{N}'’])${escapeRe(f.from)}(?![\\p{L}\\p{N}'’])`, "giu");
+    const next = s.replace(re, f.to);
+    if (next !== s) { applied.push({ from: f.from, to: f.to }); s = next; }
+  }
+  return { text: s, applied };
+}
+/** The corrections for the ear and the editor: what each was corrected to, as words to expect, and the pairs as hints
+ *  (the editor makes one only where the sentence means it). */
+export const fixWords = (fixes: Fix[]): string[] => [...new Set(fixes.map(f => f.to))].slice(0, 30);
+export const fixHints = (fixes: Fix[]): { from: string; to: string }[] => fixes.slice(0, 20).map(f => ({ from: f.from, to: f.to }));
 
 /** Names and codes the person typed to Odelia themselves (Wispr Flow learns from what you write as well as from your
  *  edits): a capitalized name or run of them, a code like I-129, DE 1 or 1099, a Chinese name of two to six characters

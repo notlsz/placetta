@@ -4,9 +4,10 @@ import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { accessRpc, WORKS } from "../_shared/access.ts";
 import { zdrAllows } from "../_shared/zdr.ts";
 import { callModel } from "../_shared/llm.ts";
+import { writeWu } from "../_shared/dialect.ts";
 // types only: nothing loads at boot, but the deploy uploads the file the sound-alike import below loads when needed
 import type { Heard as AlikeLang } from "../_shared/soundalike.ts";
-import { altsOf, anyEars, azureDefinition, azurePlainDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, OPENAI_STT_URL, openaiFields, openaiPlainFields, openaiText, polishDictation, snapWords, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, WISPR_URL, wisprBody, wordsOf, type DictLang, type EarName } from "../_shared/dictation.ts";
+import { alibabaBody, alibabaSttUrl, alibabaText, ALIBABA_STT_MODEL, altsOf, fixesOf, anyEars, azureDefinition, azurePlainDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, OPENAI_STT_URL, openaiFields, openaiPlainFields, openaiText, polishDictation, snapWords, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, WISPR_URL, wisprBody, wordsOf, type DictLang, type EarName } from "../_shared/dictation.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -50,6 +51,8 @@ const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
      azure    Azure AI Speech fast transcription (AZURE_SPEECH_KEY and AZURE_SPEECH_REGION, the same resource that reads
               replies aloud), Cantonese best of these (zh-HK), the business's words as a phrase list
      whisper  Whisper large v3 turbo on Groq (GROQ_API_KEY), $0.04 an hour: mixed speech, and browsers that can't hear
+     alibaba  Alibaba's Fun-ASR-Flash (DASHSCOPE_API_KEY, DASHSCOPE_WORKSPACE), first for every language: the best measured
+              on Cantonese, Shanghainese and Chinese-accented English, the business's words and Odelia's question as context
    An ear that fails or doesn't answer hands the clip to the next. Then a small, fast model edits it into what they
    meant to write (every ear but Wispr's, whose text is already edited). lang: auto (mixed Chinese and English), en, zh,
    yue (Cantonese) or wuu (Shanghainese, heard by Azure's wuu-CN and written as standard Chinese). words: the business's own names and terms. Members only, two minutes and 4 MB a clip at most, and
@@ -63,8 +66,9 @@ const wisprOn = () => !!env("WISPR_API_KEY") && zdrAllows(env, "wispr");
 const openaiOn = () => !!env("OPENAI_API_KEY") && zdrAllows(env, "openai");
 const azureOn = () => !!env("AZURE_SPEECH_KEY") && !!env("AZURE_SPEECH_REGION") && zdrAllows(env, "azure_speech");
 const groqOn = () => !!env("GROQ_API_KEY") && zdrAllows(env, "groq", STT_MODEL);
-const has = (e: EarName) => (e === "wispr" ? wisprOn() : e === "openai" ? openaiOn() : e === "azure" ? azureOn() : groqOn());
-const EARS_ANY = () => wisprOn() || openaiOn() || azureOn() || groqOn();
+const alibabaOn = () => !!env("DASHSCOPE_API_KEY") && !!env("DASHSCOPE_WORKSPACE") && zdrAllows(env, "alibaba");
+const has = (e: EarName) => (e === "alibaba" ? alibabaOn() : e === "wispr" ? wisprOn() : e === "openai" ? openaiOn() : e === "azure" ? azureOn() : groqOn());
+const EARS_ANY = () => alibabaOn() || wisprOn() || openaiOn() || azureOn() || groqOn();
 
 /** The caller, when they're a member of the workspace; else the refusal to send. */
 async function member(req: Request, ws: string): Promise<Response | null> {
@@ -97,15 +101,18 @@ const HAN = /\p{Script=Han}/u;
  *  sound-alikes (no model: always, whatever happens next), then Claude's fast model edits it (the extract role, short
  *  and cheap) with what Odelia asked, the box's text, the browser's other guesses and the short sound-alikes. The
  *  edit when the model gives one, else the words with the business's put back. */
-async function edit(ws: string, heard: string, lang: DictLang, words: string[], before: string, alts: string[] = [], asked = ""): Promise<{ text: string; edited: boolean }> {
-  const spelled = snapWords(heard, words).text;
-  const tables = HAN.test(spelled) && words.some((w) => HAN.test(w)) ? await soundAlikes() : null;
+async function edit(ws: string, heard: string, lang: DictLang, words: string[], before: string, alts: string[] = [], asked = "", fixes: { from: string; to: string }[] = []): Promise<{ text: string; edited: boolean }> {
+  // each language as its people write it (_shared/dialect.ts): Shanghainese's own words in standard Chinese
+  const spelled = lang === "wuu" ? writeWu(snapWords(heard, words).text) : snapWords(heard, words).text;
+  const tables = HAN.test(spelled) && (lang === "yue" || words.some((w) => HAN.test(w))) ? await soundAlikes() : null;
   const alike = tables ? tables.snapSoundAlikes(spelled, words, lang satisfies AlikeLang) : { text: spelled, fixed: [], hints: [] };
+  // Cantonese in traditional characters, as Hong Kong writes it, where an ear wrote simplified
+  if (tables && lang === "yue") alike.text = tables.traditional(alike.text);
   const model = env("AGENT_MODEL_FAST") ?? "claude-haiku-5-5";
   const out = await polishDictation(async (payload) => {
     const r = await callModel(env, { payload: { model, ...payload }, role: "extract", research: false, beta: null }, model, null, fetch);
     return { ok: r.ok, data: r.data };
-  }, alike.text, lang, words, before, alts, { asked, alike: alike.hints }).catch(() => null);
+  }, alike.text, lang, words, before, alts, { asked, alike: [...alike.hints, ...fixes] }).catch(() => null);
   if (!out) return { text: alike.text, edited: false };
   await admin.rpc("track_usage", { ws, p_calls: 1, p_in: out.tokensIn, p_out: out.tokensOut, p_tts: POLISH_CHARS });
   return { text: out.text, edited: true };
@@ -117,6 +124,17 @@ const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, 
 async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, name: string, lang: DictLang, words: string[], before: string, asked = ""): Promise<{ text: string; language?: string | null } | null> {
   const file = () => new File([bytes], name, { type });
   try {
+    if (ear === "alibaba") {
+      // WAV at 16 kHz, as the app sends this ear (src/speech.ts wantsWav); anything else goes to the next ear
+      if (!isWav16k(bytes)) return null;
+      let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      const res = await fetch(alibabaSttUrl(env("DASHSCOPE_WORKSPACE")!, env("DASHSCOPE_REGION") || undefined), { method: "POST",
+        headers: { Authorization: `Bearer ${env("DASHSCOPE_API_KEY")}`, "Content-Type": "application/json", "X-DashScope-SSE": "disable" },
+        body: JSON.stringify(alibabaBody(btoa(bin), lang, words, asked, env("DASHSCOPE_STT_MODEL") || ALIBABA_STT_MODEL)), signal: AbortSignal.timeout(45000) });
+      if (!res.ok) { console.error("alibaba stt", res.status, (await res.text()).slice(0, 200)); return null; }
+      const text = alibabaText(await res.json().catch(() => null));
+      return text ? { text } : null;
+    }
     if (ear === "wispr") {
       if (lang === "yue" || lang === "wuu" || !isWav16k(bytes)) return null;
       let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -176,7 +194,7 @@ async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, 
 
 async function transcribe(req: Request): Promise<Response> {
   if (!EARS_ANY()) {
-    console.error("not configured: set OPENAI_API_KEY (or AZURE_SPEECH_KEY and AZURE_SPEECH_REGION, GROQ_API_KEY or WISPR_API_KEY) in the Edge Function secrets, and list it on AI_ZDR_PROVIDERS if zero retention is required");
+    console.error("not configured: set DASHSCOPE_API_KEY and DASHSCOPE_WORKSPACE (or OPENAI_API_KEY, AZURE_SPEECH_KEY and AZURE_SPEECH_REGION, GROQ_API_KEY or WISPR_API_KEY) in the Edge Function secrets, and list it on AI_ZDR_PROVIDERS if zero retention is required");
     return fail(503, "not_configured", "Voice notes aren't set up on the server yet.");
   }
   if (Number(req.headers.get("content-length") ?? "0") > STT_MAX_BYTES + 65536) return fail(413, "too_large", "That clip is too long. Keep it under two minutes.");
@@ -187,6 +205,8 @@ async function transcribe(req: Request): Promise<Response> {
   const words = wordsOf(form.get("words"));
   const before = String(form.get("before") ?? "").slice(-1000);
   const asked = String(form.get("context") ?? "").replace(/[\u0000-\u0008\u000B-\u001F]/g, " ").slice(-400);
+  // what this person corrected after dictating before (src/speech.ts learnFixes): hints for the editor
+  const fixes = fixesOf(form.get("fixes"));
   const audio = form.get("audio");
   if (!(audio instanceof File) || !audio.size) return fail(400, "bad_request", "No audio.");
   if (audio.size > STT_MAX_BYTES) return fail(413, "too_large", "That clip is too long. Keep it under two minutes.");
@@ -206,7 +226,7 @@ async function transcribe(req: Request): Promise<Response> {
     if (!got) continue;
     await admin.rpc("track_usage", { ws, p_calls: 0, p_in: 0, p_out: 0, p_tts: cost });
     if (ear === "wispr") return ok({ text: got.text, raw: got.text, by: ear, language: got.language ?? null });
-    const e = await edit(ws, got.text, lang, words, before, [], asked).catch(() => ({ text: got.text, edited: false }));
+    const e = await edit(ws, got.text, lang, words, before, [], asked, fixes).catch(() => ({ text: got.text, edited: false }));
     return ok({ text: e.text, raw: got.text, by: ear, edited: e.edited, language: got.language ?? null });
   }
   return fail(502, "upstream_error", "The voice service didn't answer. Try again.");
@@ -221,7 +241,7 @@ async function polish(req: Request, body: Record<string, unknown>): Promise<Resp
   if (no) return no;
   if (!(await budgetLeft(ws, POLISH_CHARS))) return fail(429, "rate_limited", "Today's voice limit is reached.");
   const asked = String(body.context ?? "").replace(/[\u0000-\u0008\u000B-\u001F]/g, " ").slice(-400);
-  const e = await edit(ws, heard, dictLang(body.lang), wordsOf(body.words), String(body.before ?? ""), altsOf(body.alts, heard), asked).catch(() => ({ text: heard, edited: false }));
+  const e = await edit(ws, heard, dictLang(body.lang), wordsOf(body.words), String(body.before ?? ""), altsOf(body.alts, heard), asked, fixesOf(body.fixes)).catch(() => ({ text: heard, edited: false }));
   return new Response(JSON.stringify({ text: e.text, edited: e.edited }), { status: 200, headers: { ...CORS, "Content-Type": "application/json" } });
 }
 

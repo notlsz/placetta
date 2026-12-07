@@ -2,7 +2,7 @@
 // what counts as an edit, and Wispr's own request. The model is a stand-in: these check the plumbing and the guards,
 // not a model's judgment.
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { acceptPolish, altsOf, anyEars, contextFor, contextLine, snapWords, azureDefinition, azurePlainDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, openaiFields, openaiLanguages, openaiPlainFields, openaiText, polishDictation, polishSystem, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, wisprBody, wordsOf, type EarName } from "./dictation.ts";
+import { acceptPolish, alibabaBody, alibabaSttUrl, alibabaText, altsOf, anyEars, contextFor, contextLine, snapWords, azureDefinition, azurePlainDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, openaiFields, openaiLanguages, openaiPlainFields, openaiText, polishDictation, polishSystem, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, wisprBody, wordsOf, type EarName } from "./dictation.ts";
 
 // Wispr Flow's own example (wisprflow.ai): a ramble with filler, a false start, two self-corrections and a repeat
 const RAMBLE = "Hey so um can you actually wait can you tell the team that the the launch is gonna slip I think to like not Friday the following Monday because we're still waiting on uh legal to sign off on the the new terms page and uh yeah just let them know we'll have a real timeline by by end of week sorry end of day Thursday";
@@ -89,6 +89,34 @@ Deno.test("each language goes to the ear that hears it best, of those the server
   assertEquals(openai.ears, { auto: "openai", en: "openai", zh: "openai", yue: "openai", wuu: null }, "gpt-transcribe takes no Wu");
   assertEquals(earConfig(only("openai", "azure")).ears.yue, "azure");
   assertEquals(earConfig(only("whisper")), { stt: "whisper", ears: { auto: "whisper", en: null, zh: null, yue: null, wuu: null }, any: "whisper" });
+});
+
+Deno.test("the simplest highest-accuracy ear first for every language: Alibaba's Fun-ASR, then the rest (Dec 6)", () => {
+  const all = () => true;
+  for (const l of ["en", "zh", "yue", "wuu", "auto"] as const) assertEquals(earsFor(l, all)[0], "alibaba", `${l}: Fun-ASR first`);
+  assertEquals(earsFor("yue", all), ["alibaba", "azure", "openai"], "Cantonese: then Azure's zh-HK, then gpt-transcribe");
+  const only = earConfig((e: EarName) => e === "alibaba");
+  assertEquals(only, { stt: "alibaba", ears: { auto: "alibaba", en: "alibaba", zh: "alibaba", yue: "alibaba", wuu: "alibaba" }, any: "alibaba" }, "one key hears every language");
+  assertEquals(alibabaSttUrl("ws-12ab"), "https://ws-12ab.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation", "the Singapore workspace endpoint");
+  assertEquals(alibabaSttUrl("ws-12ab", "cn-beijing").includes(".cn-beijing.maas.aliyuncs.com/"), true);
+  const b = alibabaBody("QUJD", "yue", ["Moonleaf Tea", "南記粉麵"], "邊間舖？") as { model: string; input: { messages: { role: string; content: Record<string, unknown>[] }[] }; parameters: Record<string, unknown> };
+  assertEquals(b.model, "fun-asr-flash-2026-06-15");
+  const [ctx, odelia, audio] = b.input.messages;
+  assertEquals([ctx.role, odelia.role, audio.role], ["user", "assistant", "user"], "context turns first, the audio last, as the API asks");
+  assertEquals(ctx.content[0].type, "input_text");
+  assert(String(ctx.content[0].text).includes("Moonleaf Tea") && String(ctx.content[0].text).includes("南記粉麵") && String(ctx.content[0].text).includes("Odelia"), "the business's words and Odelia's name as context");
+  assert(String(ctx.content[0].text).length <= 400, "400 characters a turn at most");
+  assertEquals(odelia.content[0], { type: "text", text: "邊間舖？" }, "what Odelia just asked, as her turn");
+  assertEquals(audio.content[0], { type: "input_audio", input_audio: { data: "data:audio/wav;base64,QUJD" } });
+  assertEquals(b.parameters, { format: "wav", sample_rate: "16000" }, "Cantonese isn't hinted: it detects it itself");
+  assertEquals((alibabaBody("", "zh", []) as { parameters: Record<string, unknown> }).parameters.language_hints, ["zh"]);
+  assertEquals((alibabaBody("", "en", []) as { parameters: Record<string, unknown> }).parameters.language_hints, ["en"]);
+  assertEquals((alibabaBody("", "wuu", []) as { parameters: Record<string, unknown> }).parameters.language_hints, undefined, "nor is Shanghainese");
+  assertEquals(((alibabaBody("", "en", []) as { input: { messages: { content: { text?: string }[] }[] } }).input.messages[1].content[0].text), "OK.", "no question: a plain turn");
+  const long = alibabaBody("", "en", Array.from({ length: 80 }, (_, i) => `Business word number ${i}`)) as { input: { messages: { content: { text?: string }[] }[] } };
+  assert((long.input.messages[0].content[0].text ?? "").length <= 400, "many words: still 400 characters");
+  assertEquals(alibabaText({ output: { text: " 帮我续期牌照 " } }), "帮我续期牌照");
+  assertEquals(alibabaText({}), "");
 });
 
 Deno.test("OpenAI's gpt-transcribe: the languages hinted, the business's words as keywords, a line of context", () => {
@@ -198,9 +226,10 @@ Deno.test("what Odelia just asked goes to the ear and the editor as context; num
 Deno.test("Shanghainese (Dec 6, the founder: \"also allow 上海language\"): Azure's wuu-CN hears it, written as standard Chinese", () => {
   assertEquals(dictLang("wuu"), "wuu");
   const all = () => true;
-  assertEquals(earsFor("wuu", all), ["azure"], "Azure's wuu-CN is the one ear that takes Wu");
-  assertEquals(earsFor("wuu", (e: EarName) => e !== "azure"), [], "no Azure: no server ear, the browser hears it");
-  assertEquals(earConfig(all).ears.wuu, "azure");
+  assertEquals(earsFor("wuu", all), ["alibaba", "azure"], "Fun-ASR and Azure's wuu-CN are the ears that take Wu");
+  assertEquals(earsFor("wuu", (e: EarName) => e !== "azure" && e !== "alibaba"), [], "neither: no server ear, the browser hears it");
+  assertEquals(earConfig(all).ears.wuu, "alibaba");
+  assertEquals(earConfig((e: EarName) => e === "azure").ears.wuu, "azure", "Azure alone hears it too");
   assertEquals(earConfig((e: EarName) => e === "openai").ears.wuu, null, "gpt-transcribe never hears Wu as Mandarin");
   assertEquals(azureDefinition("wuu", ["Moonleaf Tea", "陈品村"]), { locales: ["wuu-CN"] }, "wuu-CN takes no phrase list, so none is sent");
   assertEquals(azureDefinition("yue", ["Moonleaf Tea"]).locales, ["zh-HK"], "the others are as they were");

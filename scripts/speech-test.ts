@@ -1,7 +1,8 @@
 // npm run test:speech: what talking to Odelia leaves in the message box, and what it costs.
 //   1. cleanSpeech takes out um, uh, 嗯 and 呃 and a word said twice, and leaves every other word as said
 //   2. the voice-note path (Whisper on Groq) stays far under the founder's $1 a store a month for voice, at heavy use
-import { appleEar, autoLang, cleanSpeech, dictationRoute, dictationWords, hearsHere, joinHeard, lastReply, newTerms, pickHeard, readResults, snapWords, typedTerms, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, VOICE_LANGS, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
+import { EARS as SERVER_EAR_NAMES } from "../supabase/functions/_shared/dictation";
+import { applyFixes, appleEar, autoLang, cleanSpeech, corrections, dictationRoute, dictationWords, fixHints, fixWords, hearsHere, learnFixes, readFixes, SERVER_EARS, joinHeard, lastReply, newTerms, pickHeard, readResults, snapWords, typedTerms, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, VOICE_LANGS, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
 
 let failed = 0, passed = 0;
 const eq = (got: string, want: string, what: string) => { if (got === want) passed++; else { failed++; console.error(`  FAIL ${what}\n    got  ${JSON.stringify(got)}\n    want ${JSON.stringify(want)}`); } };
@@ -52,6 +53,9 @@ const wuu = VOICE_LANGS.find(v => v.k === "wuu");
 ok(wuu?.en === "Shanghainese" && wuu?.zh === "上海话" && wuu?.native === "上海闲话", "the menu names it in English, in Chinese, and as Shanghai says it");
 eq(dictationRoute({ server: true, ear: "azure", lang: "wuu", live: true }), "server", "Shanghainese goes to Azure's wuu-CN when the server has it");
 eq(dictationRoute({ server: true, ear: null, lang: "wuu", live: true }), "browser", "and to the browser when it hasn't");
+ok(SERVER_EAR_NAMES.every(e => (SERVER_EARS as readonly string[]).includes(e)), "the app knows every ear the server can name (an unknown one would be read as none)");
+ok(wantsWav("alibaba") && wantsWav("azure") && wantsWav("wispr") && !wantsWav("openai"), "Fun-ASR gets 16 kHz WAV, as it asks");
+eq(dictationRoute({ server: true, ear: "alibaba", lang: "en", live: true }), "server", "English goes to Fun-ASR when the server has it");
 ok(appleEar("Apple Computer, Inc.") && !appleEar("Google Inc.") && !appleEar(""), "Apple's recognizer is told by navigator.vendor");
 // where a dictation is heard: never sent to a server with no ear (production had none on Dec 5: every clip failed)
 const route = (server: boolean, ear: Ear | null, lang: VoiceLang, live: boolean) => dictationRoute({ server, ear, lang, live });
@@ -127,6 +131,40 @@ eq(lastReply([{ kind: "user" }, { kind: "turn", reply: { text: [{ en: "What's th
 eq(lastReply([{ kind: "turn", reply: { text: [{ en: "Which store?", zh: "哪家门店？" }] } }], true), "哪家门店？", "in the page's language");
 eq(lastReply([], false), "", "nothing said yet");
 eq(snapWords("file for moon leaf tea", ["Moonleaf Tea"]).text, "file for Moonleaf Tea", "the browser's take gets the business's words back before anything else");
+
+console.log("6. every correction makes the next dictation right (Dec 6: the founder's \"general intelligence\")");
+const pairs = (a: { from: string; to: string }[]) => a.map(p => `${p.from}→${p.to}`).join(" | ");
+eq(pairs(corrections("file my cellar permit for moon lead tea", "File my seller's permit for Moonleaf Tea.")), "cellar→seller's | moon lead→Moonleaf", "each span heard wrong, with what stands for it");
+eq(pairs(corrections("帮我查一下陈频村的执照", "帮我查一下陈品村的执照")), "陈频村→陈品村", "one character of a Chinese name is learned as the name");
+eq(pairs(corrections("藍記粉麵嘅牌幾時到期", "南記粉麵嘅牌幾時到期")), "藍記→南記", "Cantonese the same way, at the start of a sentence with what follows");
+eq(pairs(corrections("can you file it for me", "Never mind, I'll call the county myself tomorrow")), "", "a message mostly rewritten teaches nothing");
+eq(pairs(corrections("send it to paige", "Send it to Paige.")), "", "case and punctuation are the editor's");
+eq(pairs(corrections("file the permit", "file the permit today")), "", "an addition isn't a mishearing");
+eq(pairs(corrections("um file the permit", "file the permit")), "", "nor is a deletion");
+eq(pairs(corrections("file a permit", "file the permit")), "", "a little word for another is grammar");
+eq(pairs(corrections("我的执照", "我得执照")), "", "a little character for another (的 for 得) is grammar");
+eq(pairs(corrections("周五去交材料", "周一去交材料")), "", "a date changed is a change of mind, never learned");
+eq(pairs(corrections("the fee is fifteen dollars", "the fee is fifty dollars")), "", "so is a number");
+eq(pairs(corrections("file the health permit today", "file the sign permit today")), "", "a different word, not one that sounds like it, is a change of mind");
+eq(pairs(corrections("send it to page now", "send it to Paige now")), "page→Paige", "a word that sounds like the one meant is a mishearing");
+const F = (from: string, to: string, n: number) => ({ from, to, n, at: 0 });
+eq(applyFixes("file for moon lead tea", [F("moon lead", "Moonleaf", 2)]).text, "file for Moonleaf tea", "seen twice: made again");
+eq(applyFixes("file for moon lead tea", [F("moon lead", "Moonleaf", 1)]).text, "file for moon lead tea", "seen once: only a hint");
+eq(applyFixes("Moon Lead and moon leader", [F("moon lead", "Moonleaf", 2)]).text, "Moonleaf and moon leader", "whole words, whatever their case; never inside another");
+eq(applyFixes("turn to the next page", [F("page", "Paige", 5)]).text, "turn to the next page", "one English word for another stays a hint, however often: the editor judges it");
+eq(applyFixes("帮我查一下陈频村的发票", [F("陈频村", "陈品村", 3)]).text, "帮我查一下陈品村的发票", "Chinese where the same characters are");
+eq(applyFixes("ask oh delia", [F("oh delia", "Odelia", 2), F("delia", "Delia", 2)]).text, "ask Odelia", "the longest first");
+eq(fixWords([F("cellar", "seller's", 1), F("moon lead", "Moonleaf", 2)]).join(", "), "seller's, Moonleaf", "what each was corrected to is a word to expect");
+eq(fixHints([F("a", "b", 1)]).length, 1);
+// learned on this device, counted: the same correction twice is made on its own the third time
+const store = new Map<string, string>();
+(globalThis as unknown as { localStorage: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
+learnFixes("file for chen pin soon", "file for Chenpincun", 1);
+eq(applyFixes("file for chen pin soon", readFixes()).text, "file for chen pin soon", "once: not yet");
+learnFixes("send chen pin soon the form", "send Chenpincun the form", 2);
+eq(readFixes()[0].n, 2, "the same correction twice counts twice");
+eq(applyFixes("is chen pin soon open", readFixes()).text, "is Chenpincun open", "twice: made on its own the next time");
+delete (globalThis as unknown as { localStorage?: unknown }).localStorage;
 
 console.log(failed ? `\ntest:speech FAILED: ${failed} of ${passed + failed}` : `\ntest:speech: all ${passed} checks passed`);
 process.exit(failed ? 1 : 0);
