@@ -10,6 +10,7 @@ import "./fine.css";         // the fine pass: ivory paper, a serif for titles, 
 import "./here.css";         // Odelia answering on the page you asked from (src/OdeliaHere.tsx)
 import "./picker.css";       // every dropdown: Placetta's own picker (src/Picker.tsx)
 import "./design.css";       // the design system: one color (Odelia's), ink links, her face only where she speaks
+import "./presence.css";     // Odelia's cursor, her frame with her name on its corner, what she pressed (src/presence.ts)
 import "./severity.css";     // three light tones, warning yellow, hazard orange, alert red (last: it decides)
 import { Guard } from "./SafeBoundary";
 import { cloudConfigured, preparePreview } from "./cloud/api";
