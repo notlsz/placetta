@@ -72,7 +72,7 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
   const sim = useSimulatedVoice();
   const [voice, setVoice] = useState<"off" | "mic" | "sim">("off");
   const [heard, setHeard] = useState("");
-  const [note, setNote] = useState<"" | "simNote" | "deniedNote" | "noSttNote" | "frameNote" | "sttFailed" | "sttLimit" | "sttMic" | "sttWuu">("");
+  const [note, setNote] = useState<"" | "simNote" | "deniedNote" | "noSttNote" | "frameNote" | "sttFailed" | "sttFailedBrowser" | "sttLimit" | "sttMic" | "sttWuu">("");
   // a voice note for the server to transcribe, where the browser has no speech recognition: recording, then turning to text
   const clip = useRef<ReturnType<typeof recordClip>>(null);
   const [noteState, setNoteState] = useState<"" | "rec" | "busy">("");
@@ -147,13 +147,16 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
       if (how === "cancel") { c.cancel(); mic.stop(); setNoteState(""); setVoice("off"); return; }
       setNoteState("busy");
       const blob = await c.stop(); mic.stop();
-      // Wispr Flow's API and Azure take 16 kHz WAV; the other ears take the recording as it is
+      // Wispr Flow's API, Fun-ASR and Azure take 16 kHz WAV; the other ears take the recording as it is. A browser that
+      // can't hear sends WAV whatever the ear, since the server picks its ear for the language (Azure's for Cantonese)
       const e = await voiceEar(), ear = earOf(e, vlang) ?? e.any;
-      const clipFor = blob && wantsWav(ear) ? (await toWav16k(blob)) ?? blob : blob;
+      const clipFor = blob && (wantsWav(ear) || !stt.supported) ? (await toWav16k(blob)) ?? blob : blob;
       const got = clipFor && cloud ? await transcribe(cloud.wsId, clipFor, { ...opts, seconds: (Date.now() - began.current) / 1000, live: stt.supported }) : null;
       setNoteState(""); setVoice("off");
       if (got === "limit") { setCapped(true); setNote("sttLimit"); return; }
-      if (got == null) { setNote("sttFailed"); return; }
+      // the server's ear didn't answer (a free tier's hours used up, say): where the browser can hear, it hears the rest
+      // of this visit, so the next take isn't lost the same way
+      if (got == null) { if (stt.supported) setCapped(true); setNote(stt.supported ? "sttFailedBrowser" : "sttFailed"); return; }
       // no editor answered: the words as heard, the business's put back, um and uh out
       const out = fix(got.text.trim() ? (got.edited === false ? cleanSpeech(got.text, lang === "zh" ? "zh" : "en") : got.text) : cleanSpeech(got.raw, lang === "zh" ? "zh" : "en"));
       // kept when it lands in the box, so what's changed before it's sent is learned (send: learnWords)

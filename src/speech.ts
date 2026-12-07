@@ -1,12 +1,15 @@
 /* Talking to Odelia, the way Wispr Flow and ChatGPT dictation do it: what you say appears as you say it, the filler is
    taken out, and it lands in the message box for a look before it's sent.
 
-   Two ways in, most accurate first:
-     the server's best ear for the language (supabase/functions/tts, _shared/dictation.ts earsFor): OpenAI's
-       gpt-transcribe, Azure's Speech for Cantonese, Wispr Flow's API when Placetta has access; a recorded clip, heard,
-       edited, in the box
-     the browser's own speech recognition (Chrome, Edge, Safari) where the server has no ear for the language: free and
-       live, one language at a time, kept whole (src/hooks.ts useSpeechToText) and edited the same way */
+   Two ways in, free unless the founder turns paying on (VOICE_PAID=1; Dec 6: "I dont want to pay money for these
+   languages"):
+     the server's ear for the language, where it hears better than the browser (supabase/functions/tts,
+       _shared/dictation.ts earsFor): free, Whisper on Groq's free plan for Chinese and English mixed, Azure Speech's free
+       tier for Shanghainese; paid, Fun-ASR, gpt-transcribe or Wispr Flow's API first. A recorded clip, heard, edited,
+       in the box
+     the browser's own speech recognition (Chrome, Edge, Safari) for the rest: free and live, one language at a time,
+       kept whole (src/hooks.ts useSpeechToText) and edited the same way. When the server's ear doesn't answer, the
+       browser hears the rest of the visit */
 
 /** English and Mandarin filler, as people say it into a microphone: um, uh, er, hmm; 嗯, 呃, 额. Only sounds, never words
  *  that can carry meaning ("like", "so", "那个", "就是" stay). */
@@ -66,10 +69,12 @@ export function recordClip(stream: MediaStream, maxMs = 120_000): { stop(): Prom
   };
 }
 
-/** What hearing on the server costs, for docs/UNIT-ECONOMICS.md and the test that keeps it honest: the ear the server picks
- *  first for most speech, OpenAI's gpt-transcribe, is $0.0045 a minute ($0.27 an hour; Whisper on Groq is $0.04). The day's
- *  voice budget (supabase/functions/tts: 20,000 a workspace, 20 a second of audio) caps one workspace at 1,000 seconds
- *  of server hearing a day; past it the browser hears, for nothing. */
+/** What hearing on the server costs, for docs/UNIT-ECONOMICS.md and the test that keeps it honest. Nothing by default:
+ *  the browser, Groq's free plan and Azure's free tier (supabase/functions/_shared/dictation.ts). With VOICE_PAID=1 the
+ *  dearest ear that may hear first, OpenAI's gpt-transcribe, is $0.0045 a minute ($0.27 an hour; Fun-ASR is $0.126,
+ *  Whisper turbo on Groq $0.04): the numbers below are that ceiling. The day's voice budget (supabase/functions/tts:
+ *  20,000 a workspace, 20 a second of audio) caps one workspace at 1,000 seconds of server hearing a day; past it the
+ *  browser hears, for nothing. */
 export const STT_USD_PER_HOUR = 0.27;
 export const STT_MIN_SECONDS = 1;
 export const STT_DAILY_SECONDS = 20000 / 20;

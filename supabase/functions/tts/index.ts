@@ -7,7 +7,7 @@ import { callModel } from "../_shared/llm.ts";
 import { writeWu } from "../_shared/dialect.ts";
 // types only: nothing loads at boot, but the deploy uploads the file the sound-alike import below loads when needed
 import type { Heard as AlikeLang } from "../_shared/soundalike.ts";
-import { alibabaBody, alibabaSttUrl, alibabaText, ALIBABA_STT_MODEL, altsOf, fixesOf, anyEars, azureDefinition, azurePlainDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, OPENAI_STT_URL, openaiFields, openaiPlainFields, openaiText, polishDictation, snapWords, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, WISPR_URL, wisprBody, wordsOf, type DictLang, type EarName } from "../_shared/dictation.ts";
+import { alibabaBody, alibabaSttUrl, alibabaText, ALIBABA_STT_MODEL, altsOf, fixesOf, anyEars, AZURE_SHORT_TYPE, azureDefinition, azurePlainDefinition, azureShortText, azureShortUrl, azureSttUrl, azureText, clipSeconds, dictLang, EARS, earConfig, earsFor, isWav16k, joinPieces, OPENAI_STT_URL, openaiFields, openaiPlainFields, openaiText, polishDictation, snapWords, STT_CHARS_PER_SECOND, usableEar, voicePaid, wavPieces, whisperLanguage, whisperPrompt, WISPR_URL, wisprBody, wordsOf, type DictLang, type EarName } from "../_shared/dictation.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -45,30 +45,48 @@ const DAILY_CHARS = Number(Deno.env.get("TTS_DAILY_CHARS") ?? "20000");
 const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
 /* Speech to text, Wispr Flow's way (_shared/dictation.ts): a recorded clip, sent as multipart (workspace_id, lang,
-   words, before, seconds, audio), is heard by the server's best ear for that language that it has (earsFor):
-     wispr    Wispr Flow's own API (WISPR_API_KEY; by approval only), 16 kHz WAV, formats as it hears
-     openai   OpenAI's gpt-transcribe (OPENAI_API_KEY), $0.0045 a minute, language hints, the business's words as keywords
-     azure    Azure AI Speech fast transcription (AZURE_SPEECH_KEY and AZURE_SPEECH_REGION, the same resource that reads
-              replies aloud), Cantonese best of these (zh-HK), the business's words as a phrase list
-     whisper  Whisper large v3 turbo on Groq (GROQ_API_KEY), $0.04 an hour: mixed speech, and browsers that can't hear
+   words, before, seconds, audio), is heard by the server's best ear for that language that it may use (earsFor).
+   Free by default (the founder, Dec 6: "I dont want to pay money for these languages"): only the two ears with a free
+   plan hear, and only where the browser can't do as well:
+     whisper  Whisper large v3 on Groq's free plan (GROQ_API_KEY): mixed speech, and browsers that can't hear
+     azure    Azure AI Speech's free tier, F0 (AZURE_SPEECH_KEY and AZURE_SPEECH_REGION, the same resource that reads
+              replies aloud), through the API for short audio: Shanghainese (wuu-CN), and browsers that can't hear
+   With VOICE_PAID=1 (the founder's choice to pay) the paid ears hear too, first where they hear best:
      alibaba  Alibaba's Fun-ASR-Flash (DASHSCOPE_API_KEY, DASHSCOPE_WORKSPACE), first for every language: the best measured
               on Cantonese, Shanghainese and Chinese-accented English, the business's words and Odelia's question as context
+     wispr    Wispr Flow's own API (WISPR_API_KEY; by approval only), 16 kHz WAV, formats as it hears
+     openai   OpenAI's gpt-transcribe (OPENAI_API_KEY), $0.0045 a minute, language hints, the business's words as keywords
+     azure    then by fast transcription (not offered on F0), the business's words as a phrase list
+     whisper  then the turbo model, $0.04 an hour
    An ear that fails or doesn't answer hands the clip to the next. Then a small, fast model edits it into what they
    meant to write (every ear but Wispr's, whose text is already edited). lang: auto (mixed Chinese and English), en, zh,
    yue (Cantonese) or wuu (Shanghainese, heard by Azure's wuu-CN and written as standard Chinese). words: the business's own names and terms. Members only, two minutes and 4 MB a clip at most, and
    the daily voice budget shared with reading aloud (agent_usage.tts_chars): a clip counts 20 a second (about 16 minutes
    a workspace a day), so one runaway browser can't run up a bill; past it the app hears with the browser. */
-const STT_MODEL = Deno.env.get("STT_MODEL") ?? "whisper-large-v3-turbo";
 const POLISH_CHARS = 100;
 const STT_MAX_BYTES = 4 * 1024 * 1024;
 const env = (k: string) => Deno.env.get(k);
+/** Paying for hearing is the founder's switch, never a key's: unset, only the free ears hear (_shared/dictation.ts). */
+const paid = () => voicePaid(env);
+/** Free, Groq's most accurate Whisper (the same free limits as turbo); paid, the turbo model at a third of the price. */
+const sttModel = () => env("STT_MODEL") || (paid() ? "whisper-large-v3-turbo" : "whisper-large-v3");
 const wisprOn = () => !!env("WISPR_API_KEY") && zdrAllows(env, "wispr");
 const openaiOn = () => !!env("OPENAI_API_KEY") && zdrAllows(env, "openai");
 const azureOn = () => !!env("AZURE_SPEECH_KEY") && !!env("AZURE_SPEECH_REGION") && zdrAllows(env, "azure_speech");
-const groqOn = () => !!env("GROQ_API_KEY") && zdrAllows(env, "groq", STT_MODEL);
+const groqOn = () => !!env("GROQ_API_KEY") && zdrAllows(env, "groq", sttModel());
 const alibabaOn = () => !!env("DASHSCOPE_API_KEY") && !!env("DASHSCOPE_WORKSPACE") && zdrAllows(env, "alibaba");
-const has = (e: EarName) => (e === "alibaba" ? alibabaOn() : e === "wispr" ? wisprOn() : e === "openai" ? openaiOn() : e === "azure" ? azureOn() : groqOn());
-const EARS_ANY = () => alibabaOn() || wisprOn() || openaiOn() || azureOn() || groqOn();
+const keyed = (e: EarName) => (e === "alibaba" ? alibabaOn() : e === "wispr" ? wisprOn() : e === "openai" ? openaiOn() : e === "azure" ? azureOn() : groqOn());
+/** An ear that refused (a free tier's hours or rate used up, a key refused) rests, so clips go straight to the next ear
+ *  or the browser instead of waiting on another refusal: for its Retry-After after a 429 (a minute when it gives none,
+ *  ten at most), an hour after a 401 or 403. Per worker: a new one asks again. */
+const resting = new Map<EarName, number>();
+function rest(ear: EarName, status: number, after: string | null) {
+  const ms = status === 429 ? Math.min(600, Math.max(1, Number(after) || 60)) * 1000 : status === 401 || status === 403 ? 3600_000 : 0;
+  if (ms) resting.set(ear, Date.now() + ms);
+}
+const has = (e: EarName) => keyed(e) && (resting.get(e) ?? 0) <= Date.now();
+/** Any ear the server may use at all (resting or not): else voice notes aren't set up on the server. */
+const EARS_ANY = () => EARS.some((e) => usableEar(e, keyed, paid()));
 
 /** The caller, when they're a member of the workspace; else the refusal to send. */
 async function member(req: Request, ws: string): Promise<Response | null> {
@@ -120,9 +138,11 @@ async function edit(ws: string, heard: string, lang: DictLang, words: string[], 
 
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { ...CORS, "Content-Type": "application/json" } });
 
-/** One ear's try at a clip: the words heard, or null (it failed or heard nothing) for the next ear to try. */
-async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, name: string, lang: DictLang, words: string[], before: string, asked = ""): Promise<{ text: string; language?: string | null } | null> {
+/** One ear's try at a clip: the words heard (and an ear's other guesses), or null (it failed or heard nothing) for the
+ *  next ear to try. An ear that refuses rests (rest). */
+async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, name: string, lang: DictLang, words: string[], before: string, asked = ""): Promise<{ text: string; language?: string | null; alts?: string[] } | null> {
   const file = () => new File([bytes], name, { type });
+  const refused = async (res: Response, what: string) => { rest(ear, res.status, res.headers.get("retry-after")); console.error(what, res.status, (await res.text()).slice(0, 200)); return null; };
   try {
     if (ear === "alibaba") {
       // WAV at 16 kHz, as the app sends this ear (src/speech.ts wantsWav); anything else goes to the next ear
@@ -131,7 +151,7 @@ async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, 
       const res = await fetch(alibabaSttUrl(env("DASHSCOPE_WORKSPACE")!, env("DASHSCOPE_REGION") || undefined), { method: "POST",
         headers: { Authorization: `Bearer ${env("DASHSCOPE_API_KEY")}`, "Content-Type": "application/json", "X-DashScope-SSE": "disable" },
         body: JSON.stringify(alibabaBody(btoa(bin), lang, words, asked, env("DASHSCOPE_STT_MODEL") || ALIBABA_STT_MODEL)), signal: AbortSignal.timeout(45000) });
-      if (!res.ok) { console.error("alibaba stt", res.status, (await res.text()).slice(0, 200)); return null; }
+      if (!res.ok) return await refused(res, "alibaba stt");
       const text = alibabaText(await res.json().catch(() => null));
       return text ? { text } : null;
     }
@@ -139,7 +159,7 @@ async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, 
       if (lang === "yue" || lang === "wuu" || !isWav16k(bytes)) return null;
       let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       const res = await fetch(WISPR_URL, { method: "POST", headers: { Authorization: `Bearer ${env("WISPR_API_KEY")}`, "Content-Type": "application/json" }, body: JSON.stringify(wisprBody(btoa(bin), lang, words, before)), signal: AbortSignal.timeout(30000) });
-      if (!res.ok) { console.error("wispr stt", res.status, (await res.text()).slice(0, 200)); return null; }
+      if (!res.ok) return await refused(res, "wispr stt");
       const j = await res.json().catch(() => ({})) as { text?: string; detected_language?: string };
       const text = String(j.text ?? "").trim().slice(0, 4000);
       return text ? { text, language: j.detected_language ?? null } : null;
@@ -155,10 +175,30 @@ async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, 
       let res = await send(fields);
       // a hint it won't take (a language code, a keyword): once more without the hints
       if (res.status === 400) { console.error("openai stt 400, again without hints", (await res.text()).slice(0, 200)); res = await send(openaiPlainFields(fields)); }
-      if (!res.ok) { console.error("openai stt", res.status, (await res.text()).slice(0, 200)); return null; }
+      if (!res.ok) return await refused(res, "openai stt");
       const j = await res.json().catch(() => null) as { languages?: { code?: string }[] } | null;
       const text = openaiText(j);
       return text ? { text, language: j?.languages?.[0]?.code ?? null } : null;
+    }
+    if (ear === "azure" && !paid()) {
+      // the free tier (F0): the API for short audio, 16 kHz WAV as the app sends Azure's clips (src/speech.ts wantsWav),
+      // a minute a piece at most, one piece at a time as F0 hears one clip at a time
+      if (!isWav16k(bytes)) return null;
+      const pieces = wavPieces(bytes), texts: string[] = [];
+      let alts: string[] = [];
+      for (const piece of pieces) {
+        const send = () => fetch(azureShortUrl(env("AZURE_SPEECH_REGION")!, lang), { method: "POST",
+          headers: { "Ocp-Apim-Subscription-Key": env("AZURE_SPEECH_KEY")!, "Content-Type": AZURE_SHORT_TYPE, Accept: "application/json" }, body: piece, signal: AbortSignal.timeout(30000) });
+        let res = await send();
+        // F0 hears one clip at a time: someone else's is being heard, so once more when it's likely done
+        if (res.status === 429) { await res.body?.cancel(); await new Promise((r) => setTimeout(r, 1500)); res = await send(); }
+        if (!res.ok) return await refused(res, "azure stt (short audio)");
+        const got = azureShortText(await res.json().catch(() => null));
+        if (got.text) texts.push(got.text);
+        if (pieces.length === 1) alts = got.alts;
+      }
+      const text = joinPieces(texts);
+      return text ? { text, alts } : null;
     }
     if (ear === "azure") {
       const send = async (definition: Record<string, unknown>) => {
@@ -171,19 +211,19 @@ async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, 
       // a phrase list or a set of locales the region won't take: once more with the language alone
       const plain = azurePlainDefinition(lang);
       if (res.status === 400 && plain) { console.error("azure stt 400, again with the language alone", (await res.text()).slice(0, 200)); res = await send(plain); }
-      if (!res.ok) { console.error("azure stt", res.status, (await res.text()).slice(0, 200)); return null; }
+      if (!res.ok) return await refused(res, "azure stt");
       const text = azureText(await res.json().catch(() => null));
       return text ? { text } : null;
     }
     const up = new FormData();
-    up.set("model", STT_MODEL); up.set("response_format", "json"); up.set("temperature", "0");
+    up.set("model", sttModel()); up.set("response_format", "json"); up.set("temperature", "0");
     const language = whisperLanguage(lang);
     if (language) up.set("language", language);
     // the business's own words first, then the field's: names and permits spelled as the business spells them
     up.set("prompt", whisperPrompt(lang, words));
     up.set("file", file());
     const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${env("GROQ_API_KEY")}` }, body: up, signal: AbortSignal.timeout(45000) });
-    if (!res.ok) { console.error("groq stt", res.status, (await res.text()).slice(0, 200)); return null; }
+    if (!res.ok) return await refused(res, "groq stt");
     const text = String((await res.json().catch(() => ({})) as { text?: string }).text ?? "").trim().slice(0, 4000);
     return text ? { text } : null;
   } catch (e) {
@@ -194,7 +234,7 @@ async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, 
 
 async function transcribe(req: Request): Promise<Response> {
   if (!EARS_ANY()) {
-    console.error("not configured: set DASHSCOPE_API_KEY and DASHSCOPE_WORKSPACE (or OPENAI_API_KEY, AZURE_SPEECH_KEY and AZURE_SPEECH_REGION, GROQ_API_KEY or WISPR_API_KEY) in the Edge Function secrets, and list it on AI_ZDR_PROVIDERS if zero retention is required");
+    console.error("not configured: free, set GROQ_API_KEY (Groq's free plan) or AZURE_SPEECH_KEY and AZURE_SPEECH_REGION (Azure Speech's free tier, F0) in the Edge Function secrets; the paid ears (DASHSCOPE_API_KEY, OPENAI_API_KEY, WISPR_API_KEY) hear only with VOICE_PAID=1. List the provider on AI_ZDR_PROVIDERS if zero retention is required");
     return fail(503, "not_configured", "Voice notes aren't set up on the server yet.");
   }
   if (Number(req.headers.get("content-length") ?? "0") > STT_MAX_BYTES + 65536) return fail(413, "too_large", "That clip is too long. Keep it under two minutes.");
@@ -219,14 +259,14 @@ async function transcribe(req: Request): Promise<Response> {
   if (!(await budgetLeft(ws, cost + POLISH_CHARS))) return fail(429, "rate_limited", "Today's voice limit is reached.");
   const bytes = new Uint8Array(await audio.arrayBuffer());
 
-  // the best ear for this language first; a browser that can't hear at all (live=0) takes any ear the server has
-  const chain = form.get("live") === "0" ? anyEars(lang, has) : earsFor(lang, has);
-  for (const ear of chain.length ? chain : anyEars(lang, has)) {
+  // the best ear for this language first; a browser that can't hear at all (live=0) takes any ear the server may use
+  const chain = form.get("live") === "0" ? anyEars(lang, has, paid()) : earsFor(lang, has, paid());
+  for (const ear of chain.length ? chain : anyEars(lang, has, paid())) {
     const got = await hear(ear, bytes, type, audio.name || "clip.webm", lang, words, before, asked);
     if (!got) continue;
     await admin.rpc("track_usage", { ws, p_calls: 0, p_in: 0, p_out: 0, p_tts: cost });
     if (ear === "wispr") return ok({ text: got.text, raw: got.text, by: ear, language: got.language ?? null });
-    const e = await edit(ws, got.text, lang, words, before, [], asked, fixes).catch(() => ({ text: got.text, edited: false }));
+    const e = await edit(ws, got.text, lang, words, before, got.alts ?? [], asked, fixes).catch(() => ({ text: got.text, edited: false }));
     return ok({ text: e.text, raw: got.text, by: ear, edited: e.edited, language: got.language ?? null });
   }
   return fail(502, "upstream_error", "The voice service didn't answer. Try again.");
@@ -253,7 +293,7 @@ Deno.serve(async (req) => {
   const peek = await req.clone().json().catch(() => null) as Record<string, unknown> | null;
   if (peek?.action === "polish") return polish(req, peek);
   // which ear hears each language (none: the browser does); names only, never a key
-  if (peek?.action === "voice_config") return ok(earConfig(has));
+  if (peek?.action === "voice_config") return ok(earConfig(has, paid()));
   const key = Deno.env.get("AZURE_SPEECH_KEY"), region = Deno.env.get("AZURE_SPEECH_REGION");
   if (!key || !region) return (console.error("not configured: set the speech key and region in the Edge Function secrets"), fail(503, "not_configured", "Voice isn't set up on the server yet."));
   // the reply text goes to Microsoft's speech service: only when it's on the zero-retention list, if one is required

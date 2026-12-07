@@ -2,22 +2,58 @@
 
 The founder, 2026-12-06: "make each language 9.5, look for the best open source repository, SDK and APIs for each,
 the simplest yet highest accuracy, find heuristics for each, build a general intelligence that improves each language's
-accuracy." This is what was chosen, why, what it measures, and what is still missing. Code:
-`supabase/functions/_shared/dictation.ts` (the ears, the editor), `_shared/wordsnap.ts`, `_shared/phonetic.ts`,
-`_shared/soundalike.ts`, `_shared/dialect.ts`, `src/speech.ts`, `src/hooks.ts`, `src/Composer.tsx`.
+accuracy." Then, the same evening: "I dont want to pay money for these languages." So voice is free by default, and
+the paid ears hear only when he turns paying on (`VOICE_PAID=1`). This is what was chosen, why, what it measures, and
+what is still missing. Code: `supabase/functions/_shared/dictation.ts` (the ears, the editor), `_shared/wordsnap.ts`,
+`_shared/phonetic.ts`, `_shared/soundalike.ts`, `_shared/dialect.ts`, `src/speech.ts`, `src/hooks.ts`,
+`src/Composer.tsx`.
 
 ## The pipeline, for every language
 
-1. The ear. The server's best ear for the language when it has a key for one (`earsFor`), else the browser's own
-   recognizer, told the business's words where it can be (Chrome 140+ `phrases`), its best guess for them taken
-   (`pickHeard`).
+1. The ear. The server's ear for the language where it has one that hears better than the browser (`earsFor`), else
+   the browser's own recognizer, told the business's words where it can be (Chrome 140+ `phrases`), its best guess for
+   them taken (`pickHeard`).
 2. The business's words put back before any model, also where they were heard as sound-alikes (`snapWords`,
    `snapSoundAlikes`), each language written as its people write it (`writeWu`, `traditional`).
 3. The person's own corrections, learned on their device and made again (`learnFixes`, `applyFixes`).
 4. The editor (Claude's fast model): filler, self-corrections, punctuation, numbers as typed, with Odelia's last
    message, the box's text, the browser's other guesses and the corrections as context.
 
-## The ear for each language (one key for all: Alibaba's Fun-ASR)
+## Free: what hears each language (the default)
+
+Nothing in the pipeline below the ear costs anything: the business's words, the sound-alikes, the corrections learned
+and the Shanghainese writer run in code. The editor is Claude's fast model on the account Odelia already runs on, about
+$0.0001 a voice note (some 700 tokens in and 100 out at Haiku 5.5's $0.10 and $0.50 a million, `_shared/ai_cost.ts`).
+The ears:
+
+| Language | Free, today | With the two free accounts below |
+|---|---|---|
+| English | the browser, live (Chrome, Edge, Safari), told the business's words (Chrome 140+) | the same; Whisper for a browser that can't hear (Firefox) |
+| Mandarin | the browser, live | the same; Whisper for a browser that can't hear |
+| Cantonese | the browser, live (Chrome's yue-Hant-HK, Apple's zh-HK) | the same; Azure's zh-HK for a browser that can't hear |
+| Shanghainese | Safari and iPhones (Apple's wuu-CN); Chrome hears Mandarin and says so | Azure's wuu-CN in every browser, 5 hours a month |
+| Auto (Chinese and English mixed) | the browser, in the language they write to Odelia in | Whisper large v3, both languages in one sentence |
+
+The two free accounts, each a key the founder adds to the Edge Function secrets:
+
+- **Groq, free plan** (`GROQ_API_KEY`): sign-up takes no card; a card is asked for only to move to the paid Developer
+  tier (console.groq.com, billing FAQs). Whisper large v3, about 2,000 clips and 8 hours of audio a day (its rate limits
+  page as read 2026-12-06). Past a limit it answers 429 and the browser hears. The same key serves Odelia's model
+  fallback (`_shared/llm.ts`).
+- **Azure AI Speech, free tier F0** (`AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`): 5 hours of speech to text and 500,000
+  characters of reading aloud a month, one clip at a time, never billed (azure.microsoft.com, Speech pricing). Fast
+  transcription isn't offered on F0, so the free key hears through the REST API for short audio (60 seconds a request:
+  longer clips go in pieces cut at a pause, `wavPieces`). Azure's sign-up asks for a card to check identity and, after
+  30 days, a move to pay-as-you-go to keep the account (Azure free account FAQ): the F0 resource stays free, but other
+  resources on that subscription could bill. Its five hours are kept for Shanghainese, the one language the browser
+  can't hear (Cantonese stays with the browser).
+
+Free holds while those accounts stay on their free plans: the code can't see a plan. An ear that refuses (a limit, a
+month's hours used up) rests in the worker that heard the refusal, and the app hands the rest of that visit to the
+browser, saying so, so no second take is lost the same way. A key set for something else never turns on an ear that
+only comes paid (`usableEar`, `PAID_EARS`).
+
+## With paying on (`VOICE_PAID=1`): the most accurate ear for each language
 
 Independent measurements, real speech, lower is better (CER for Chinese, WER for English):
 
@@ -79,10 +115,11 @@ secret), the editor (no model key is a repository secret), Shanghainese on real 
 
 ## Before a speech key is set
 
-The Privacy Policy's "Who processes it" (`src/legal.ts`) and the trust page must name each company that hears voice:
-Alibaba Cloud (Singapore) for Fun-ASR, and voice for the ones already listed for something else (Microsoft Azure Speech,
-OpenAI, Groq) and Wispr Flow. A change to the policy is the founder's (it asks everyone to accept the terms again).
-List the provider on `AI_ZDR_PROVIDERS` too when zero retention is required (`alibaba`).
+The Privacy Policy's "Who processes it" (`src/legal.ts`) and the trust page must name each company that hears voice.
+Free: Groq and Microsoft Azure Speech, both listed already for something else (models, reading aloud), not yet for
+voice. Paid: Alibaba Cloud (Singapore) for Fun-ASR, OpenAI, and Wispr Flow. A change to the policy is the founder's (it
+asks everyone to accept the terms again). List the provider on `AI_ZDR_PROVIDERS` too when zero retention is required
+(`groq`, `azure_speech`, `alibaba`).
 
 ## Sources
 
@@ -90,4 +127,8 @@ List the provider on `AI_ZDR_PROVIDERS` too when zero retention is required (`al
 - Qwen3-ASR Technical Report (arXiv 2601.21337); Qwen-Audio-3.1-ASR Technical Report (arXiv 2610.28711), Table 2.
 - WenetSpeech-Wu (arXiv 2601.11027), Table 4.
 - Alibaba Model Studio: Fun-ASR-Flash HTTP API and model page; Qwen-ASR API reference (read 2026-12-06).
+- Azure AI Speech: pricing (F0: 5 audio hours a month of real-time speech to text), Speech service quotas and limits
+  (fast transcription "Not applicable" to F0; one request at a time), Speech to text REST API for short audio,
+  language support (wuu-CN, zh-HK real-time), Azure free account FAQ (read 2026-12-06).
+- Groq: rate limits and billing FAQs (console.groq.com, read 2026-12-06).
 - Open ASR Leaderboard (Hugging Face, arXiv 2510.06961).
