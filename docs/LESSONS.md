@@ -3637,3 +3637,20 @@ anything after it.
 **Rules.**
 - A check that gates a commit or a push runs on its own, unpiped (or under `set -o pipefail`); read its output after.
 - Any change to a page under site/ runs `npm run seo` before test:seo and the commit.
+
+## 2026-12-07: the Customers page took the day's date in the sitemap on every run, so test:seo went red at each midnight UTC
+
+**What happened.** Every PR whose checks ran after 00:00 UTC on 7 December failed test:seo ("2 file(s) out of date:
+site/sitemaps/pages.xml, site/sitemap.xml"), with no page changed. `/customers` is in the sitemap's page list but no
+step of `npm run seo` dated it by its content, so its `<lastmod>` was the day the build ran. A build on the 6th wrote
+2026-12-06; a check on the 7th wanted 2026-12-07. Commit 138c3d582 regenerated the sitemaps, which only moved the red to
+the next midnight. The lesson before this one read it as a page changed without `npm run seo`.
+
+**Why.** `pagesXml` fell back to today for a page with no entry in `scripts/seo/dates.json`, and the check ran only on
+the day it was run, so a date that moves with the clock always passed where it was written.
+
+**Rules.**
+- Every page in a sitemap is dated by its content (`dated()`), and `npm run seo` throws for a page it has no file for.
+  Nothing generated may depend on the day the build runs.
+- test:seo checks the site twice: as of today and as of a day far ahead (`SEO_TODAY=2099-01-01`); any output that
+  moves with the date fails the second.
