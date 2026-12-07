@@ -4352,7 +4352,9 @@ English and Chinese alone.
 **Rules.**
 - A module that says it reads a list of languages has a test per language on each path it reads them by (here the
   subject, the body's opening and a code inside another letter), not one sentence per language on the easiest path.
-- Words between a code word and its code include each language's own "is": est, es, ist, lautet, è, é, 는, 은.
+- Words between a code word and its code include each language's own "is": est, es, ist, lautet, è, é, 는, 은, and
+  the plurals and other forms (sind, sont, son, Polish "to", Korean 가); Polish and Russian code words are read too
+  (the hourly bug hunt found these, Dec 7).
 - A line that names what the mail is for is never skipped as a greeting.
 
 ## 2026-12-07: "Do you reside in Fiji ?" took "Yes" from an approved answer about selling alcohol
@@ -4460,3 +4462,37 @@ never fell. A token shared by links and by the brand meant "the accent" was ever
 - Her character appears where she speaks and works (the chat, the greeting, Work), never as chrome.
 - A global link rule is scoped to prose (`p > a`): `li > a` matched every menu row, and only the screenshot caught it.
 - Judge a pass by before-and-after screenshots at 375, 768 and 1280, light and dark, English and Chinese, not by the CSS.
+## 2026-12-07: a registration's own expiry date was refused in "Registration expires"
+
+**What happened.** The change that keeps a date out of an ID box that asks for no date (e6823047b) read "Registration
+expires", "Registration expiry", "Registration valid until", "Registration renewal due" and "Registration issued" as
+ID boxes, because "registration" names a register and none of those words is in the list of words for a date. The
+approved registration expiry or registration date was refused. The hourly bug hunt found it.
+
+**Why.** "Asks for a date" was read from one list of words for "date"; a box that asks when something expires, is
+valid to, is due or was issued asks for a date without saying "date".
+
+**Rules.**
+- A box whose words ask when (`WHEN_ASK` in `worker/filer/src/derive.ts`) asks for a date, and an approved date may go
+  in it.
+
+## 2026-12-07: a phone was refused in "电话/传真" and "Celular/Fax", and an email in "网站/邮箱" and "Sitio web o correo"
+
+**What happened.** 36034b4f6 kept a phone out of a fax box unless the box also names a phone, and read a phone only in
+English, French, Spanish, German and Dutch words. "电话/传真", "電話・FAX", "전화/팩스", "Celular/Fax", "Handy/Fax",
+"Móvil/Fax", "Landline/Fax", "Festnetz/Fax", "Contact number/Fax", "Ph/Fax" and "Điện thoại/Fax" refused the
+business's phone. The rule that keeps an email out of a website box had the same gap: it read an email only by its long
+words, so "网站/邮箱", "网址或邮箱", "Sitio web o correo", "Website/Mail", "Сайт/почта" and "Website/Emel" refused the
+business's email. The hourly bug hunt found both.
+
+**Why.** Each rule kept its own short list of words for the other kind of value instead of the list the filer already
+reads that kind by (`PHONE_FIELD`), and a short word for an email ("mail", "correo", 邮箱) is only an email beside a
+website's words.
+
+**Rules.**
+- A box that names a fax beside a phone is read with every word a phone box is read by: the fax's words taken out, what
+  is left is tested with `PHONE_FIELD` (`phoneBesideFax`).
+- Beside a website's words, a short word for an email (`MAIL_BESIDE_WEB`) makes the box take an email too; alone, "Mail
+  address" stays a postal box.
+- A rule that narrows where a value may go is tested with boxes that offer a choice, in the languages the filer reads,
+  before it ships.

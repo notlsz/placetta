@@ -431,11 +431,17 @@ function phoneMisfits(label: string, c: FieldText, page: FieldText[], p?: Payloa
 // a box that names a phone beside a fax ("Phone/Fax", "Tel. / Fax") takes a phone too
 const FAX_WORD = new RegExp(FAX_LINE.source, "iu");
 const PHONE_WORD = /(?<![\p{L}])(phones?|tel|t[ée]l[ée]phones?|tel[eé]fonos?|telefon\p{L}*|telefoon|mobile|cell)(?![\p{L}])/iu;
+/** Whether a fax box names a phone too, in any of the words a phone box is read by ("电话/传真", "전화/팩스", "Celular/Fax",
+ *  "Landline/Fax", "Contact number/Fax", "Ph/Fax"): the fax's own words taken out, what is left still names a phone (bug
+ *  hunt, Dec 7: 36034b4f6 read only English, French, Spanish, German and Dutch words for a phone beside a fax). */
+function phoneBesideFax(l: string): boolean {
+  return PHONE_WORD.test(l) || PHONE_FIELD.test(l.replace(FAX_LINE, " ")) || /(?<![\p{L}])ph(?![\p{L}])/iu.test(l);
+}
 /** Whether a number approved under this label is for another kind of line than the box asks for. */
 export function lineClash(label: string, c: FieldText): boolean {
   const a = lineOf(label), b = lineOf(bare(c.label));
   // a box for a fax takes a number approved as a fax, never a phone that says no line ("Business phone")
-  if (a !== "fax" && FAX_WORD.test(bare(c.label)) && !PHONE_WORD.test(bare(c.label))) return true;
+  if (a !== "fax" && FAX_WORD.test(bare(c.label)) && !phoneBesideFax(bare(c.label))) return true;
   if (!a || !b || a === b) return false;
   // a home box may take a mobile; a fixed line is an office's or a home's
   if (a === "mobile" && b === "home") return false;
@@ -2254,6 +2260,10 @@ const answersTopic = (label: Set<string>, box: Set<string>, yes: boolean) =>
   [...label].some((k) => box.has(k) || (yes ? box.has(NARROWER[k]) : [...box].some((b) => NARROWER[b] === k)));
 // a box for an email address, and one for a web address ("Website", "URL", "Página web"): each takes only its own kind
 const EMAIL_BOX = /(?<![\p{L}\p{N}])(e-?mail\p{L}*|courriel|correo electr[óo]nico|adresse [ée]lectronique|posta elettronica|endere[çc]o (de )?e-?mail|e-?post(adresse)?|s[äa]hk[öo]posti\p{L}*|elektronikus lev[ée]l\p{L}*|elektronick[áa] po[šs]ta|poczta elektroniczna|электронн\p{L}* почт\p{L}*)(?![\p{L}\p{N}])|メール|电子邮件|电子邮箱|電子郵件|電郵|이메일|البريد الإلكتروني|דוא"ל|אימייל/iu;
+/** A shorter word for an email that a box beside a website uses ("网站/邮箱", "Sitio web o correo", "Website/Mail",
+ *  "Сайт/почта", "Website/Emel"): read as an email only beside a website's words, so "Mail address" is still a postal box
+ *  (bug hunt, Dec 7). */
+const MAIL_BESIDE_WEB = /(?<![\p{L}\p{N}])(mail|correo|почта|emel|surel|e-?posta|courrier)(?![\p{L}\p{N}])|邮箱|郵箱|信箱|邮件|郵件|电邮|電郵/iu;
 const WEB_BOX = /(?<![\p{L}\p{N}])(web ?sites?|web ?pages?|urls?|home ?pages?|web address|internet address|sitio web|p[áa]gina web|site (web|internet)|webseite|internetseite|internetadresse|sito (web|internet)|hjemmeside|hemsida|kotisivu\p{L}*|strona internetowa|webov[áa] str[áa]nka|weboldal|veb-?sajt|веб-?сайт|сайт)(?![\p{L}\p{N}])|ウェブサイト|ホームページ|网站|網站|网址|網址|웹사이트|홈페이지|الموقع الإلكتروني|אתר (ה)?אינטרנט/iu;
 const EMAIL_VALUE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const WEB_VALUE = /^(https?:\/\/)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i;
@@ -2278,11 +2288,11 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
   if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {
     const own = [c.label, c.hint].filter(Boolean).join(" ") || said(c);
     // "Email or phone" takes either: a box that also names a phone says nothing about which
-    const email = EMAIL_BOX.test(own) && !PHONE_FIELD.test(own), web = WEB_BOX.test(own) && !PHONE_FIELD.test(own);
+    const email = (EMAIL_BOX.test(own) || (WEB_BOX.test(own) && MAIL_BESIDE_WEB.test(own))) && !PHONE_FIELD.test(own), web = WEB_BOX.test(own) && !PHONE_FIELD.test(own);
     if (email && !web && !EMAIL_VALUE.test(v)) return false;
     if (web && !email && (EMAIL_VALUE.test(v) || !WEB_VALUE.test(v))) return false;
     // an email is neither a website nor a phone: "Fax/website" takes none
-    if (EMAIL_VALUE.test(v) && WEB_BOX.test(own) && !EMAIL_BOX.test(own)) return false;
+    if (EMAIL_VALUE.test(v) && WEB_BOX.test(own) && !EMAIL_BOX.test(own) && !MAIL_BESIDE_WEB.test(own)) return false;
   }
   if (PHONE_FIELD.test(f.label.en) && telOf(v) && (lineClash(f.label.en, c) || phoneMisfits(f.label.en, c, page ?? [c], p))) return false;
   if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {

@@ -1606,3 +1606,27 @@ test("a registration's own date goes in a box that asks when it expires, is vali
   assert.ok(!!fieldFor("2025-06-30", REG, box("Registration issued"), undefined, site));
   for (const l of ["Registration number", "Company registration number", "NIPT/Numri Fiskal"]) assert.equal(fieldFor("2025-06-30", REG, box(l), undefined, site), null, `still no date in ${l}`);
 });
+
+test("a fax box that names a phone in any language takes the phone (bug hunt, Dec 7)", () => {
+  // 36034b4f6 kept a phone out of a fax box unless it named a phone, but read a phone only in English, French, Spanish,
+  // German and Dutch: "电话/传真", "전화/팩스", "Celular/Fax" and "Landline/Fax" refused the business's phone
+  const site = "https://www.example.com/form";
+  const PH: Payload = { fields: [{ label: { en: "Business phone", zh: "" }, value: "+1 415 555 0100" }] };
+  for (const l of ["电话/传真", "電話・FAX", "電話/ファックス", "전화/팩스", "Celular/Fax", "Handy/Fax", "Móvil/Fax", "GSM/Fax", "Landline/Fax", "Festnetz/Fax", "Телефон/Faks", "Contact number/Fax", "Ph/Fax", "Điện thoại/Fax", "電話及傳真", "Phone/Fax", "Tel./Fax"]) {
+    assert.ok(!!fieldFor("+1 415 555 0100", PH, box(l), undefined, site), l);
+  }
+  for (const l of ["Fax", "Fax number", "Fax/website", "传真", "傳真號碼", "ファックス番号", "팩스", "Telefax", "Facsimile"]) assert.equal(fieldFor("+1 415 555 0100", PH, box(l), undefined, site), null, `still no phone in ${l}`);
+});
+
+test("a website box that names an email in a shorter word takes the email (bug hunt, Dec 7)", () => {
+  // the rule that keeps an email out of a website box read an email only by its long words: "网站/邮箱", "Sitio web o
+  // correo", "Website/Mail", "Сайт/почта" and "Website/Emel" refused the business's email
+  const site = "https://www.example.com/form";
+  const EM: Payload = { fields: [{ label: { en: "Email", zh: "" }, value: "hello@moonleaf.com" }] };
+  for (const l of ["网站/邮箱", "网址或邮箱", "網站/郵箱", "Sitio web o correo", "Website/Correo", "Website/Mail", "Homepage / Mail", "Сайт/почта", "Website/Emel", "Website or email"]) {
+    assert.ok(!!fieldFor("hello@moonleaf.com", EM, box(l), undefined, site), l);
+  }
+  for (const l of ["Website", "网站", "网址", "Sitio web", "Сайт", "Fax/website", "Homepage"]) assert.equal(fieldFor("hello@moonleaf.com", EM, box(l), undefined, site), null, `still no email in ${l}`);
+  const WEB: Payload = { fields: [{ label: { en: "Website", zh: "" }, value: "https://moonleaf.com" }] };
+  for (const l of ["网站/邮箱", "Website/Mail", "Sitio web o correo"]) assert.ok(!!fieldFor("https://moonleaf.com", WEB, box(l), undefined, site), `the website still goes in ${l}`);
+});

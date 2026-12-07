@@ -108,3 +108,17 @@ Deno.test("a code joined to its code word by \"is\" in French, Spanish, German, 
   assertEquals(maskMailSecrets("Ihr Aktenzeichen ist 482913"), "Ihr Aktenzeichen ist 482913");
   assertEquals(maskMailSecrets("Votre numéro de dossier est 482913"), "Votre numéro de dossier est 482913");
 });
+
+Deno.test("a code in a body that says so in another language is hidden, and a greeting in any script is passed over (bug hunt, Dec 7)", () => {
+  // the code had to follow "is" or a colon: "Votre code de sécurité est 482910", "Ihr Sicherheitscode ist 482913" and
+  // "인증번호는 482913입니다" reached Odelia whole under a subject that says nothing; "sécurité" and "こんにちは" sat
+  // beside a \b, which never holds next to a letter outside ASCII
+  for (const b of ["Votre code de sécurité est 482910.", "Votre code de vérification est 482913", "Ihr Bestätigungscode lautet 482913", "Ihr Sicherheitscode ist 482913", "Tu código de verificación es 482913", "Seu código de verificação é 482913", "Il tuo codice di verifica è 482913", "인증번호는 482913입니다", "Twój kod weryfikacyjny to 482913", "Ваш код подтверждения: 482913"]) {
+    const r = filterMailSecrets("Hello", "Notice about your account.\n" + b);
+    assert(!r.text.includes("482"), b);
+  }
+  assert(withheld("Placetta", "Code de sécurité : 482910"), "a body that opens with a French security code is a sign-in email");
+  assert(withheld("お知らせ", "こんにちは、\n認証コードは482910です。"), "a Japanese greeting is passed over");
+  assert(!withheld("Votre licence", "Bonjour,\nVotre numéro de licence est 4821937."), "a licence number in French stays");
+  assertEquals(filterMailSecrets("Votre licence", "Votre numéro de licence est 4821937.").text, "Votre numéro de licence est 4821937.");
+});
