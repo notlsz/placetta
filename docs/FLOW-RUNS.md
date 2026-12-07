@@ -165,6 +165,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-07: a third blind set from 17 more countries, whole names in any script, and whose phone
+
+A separate agent read 66 boxes from official forms of 17 countries no earlier set used (Tanzania, Zambia, Rwanda, Côte
+d'Ivoire, Pakistan, the Dominican Republic, Kazakhstan, Indonesia, Mongolia, Cameroon, Belize, Vanuatu, the Maldives,
+Saint Lucia, Republika Srpska, Paraguay, Bolivia), read only and blind, for a South African company and its Irish
+director living in Portugal. Nine assigned countries had no readable official form and were replaced. Scored on main
+before any change: 36 of 57 boxes, 45 of 76 right values, 15 wrong or unsure values in, 60 approved values in boxes they
+are wrong for. After general fixes (whole-name words in Kazakh, Mongolian and a declaration's blank; a label's part ends
+at a slash; "Official Tel:" is the business's; a phone box after the company's own boxes is the company's; a phone
+without its spaces is checked for whose it is; a business's whole name is no person's; docs/LESSONS.md): 40, 50, 11 and
+41, with the 13 earlier sets and both world sets exactly as before. The set is test/fixtures/heldout-world-3.json. Still
+open: demonyms in French and Spanish ("IRLANDAISE", "Irlandesa"), a year alone for "Year of establishment", dates where
+no order is printed (01/09/2027 reads two ways), a box per digit ("D D M M Y Y Y Y"), a first name with an initial,
+Indonesian and Bosnian words for foreign capital, and three boxes beside both a director's and a company's boxes.
+
 ### 2026-12-07: a blind set from 22 more countries, and a name approved in parts
 
 A separate agent read 65 boxes from official forms of 22 countries no earlier set used (Andorra, Albania, Armenia,

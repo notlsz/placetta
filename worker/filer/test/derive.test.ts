@@ -1556,3 +1556,40 @@ test("Albanian country words, a count's part, an office's address, a declarant's
   assert.ok(ok("Nueva Zelanda", inc, dop, "https://www.dgcp.gob.do/form"));
   for (const v of ["Singapur", "Brasil", "Brasileña"]) assert.equal(ok(v, inc, dop, "https://www.dgcp.gob.do/form"), false, v);
 });
+test("a whole name in Kazakh, Mongolian or a declaration's blank, and whose phone among a company's own boxes (blind world-3, 2026-12-07)", () => {
+  const M: Payload = { fields: [["Business name", "Marula Ridge Outfitters (Pty) Ltd"], ["Trading name", "Marula Ridge"], ["Country of incorporation", "South Africa"], ["Business phone", "+27 21 555 0187"],
+    ["Director's given names", "Siobhán Áine"], ["Director's family name", "Ní Bhriain"], ["Director's mobile", "+351 912 345 678"]].map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+  const ok = (v: string, c: Control, page: Control[] = [c], site = "https://www.example.gov/form") => !!fieldFor(v, M, c, page, site);
+  const parts = ["Ní Bhriain", "Siobhán Áine", "Marula Ridge Outfitters (Pty) Ltd"];
+  // Kazakhstan's "Т.А.Ә." (тегі, аты, әкесінің аты) and Mongolia's "Овог, Нэр" ask for the whole name, family name
+  // first: never one part of it, nor the company's name
+  for (const [l, site] of [["Басшының Т.А.Ә.", "https://egov.kz/form"], ["Гүйцэтгэх захирал — Овог, Нэр", "https://www.crc.gov.mn/form"]]) {
+    assert.ok(ok("Ní Bhriain Siobhán Áine", box(l), undefined, site), l);
+    for (const v of parts) assert.equal(ok(v, box(l), undefined, site), false, `${l}: ${v}`);
+  }
+  // a declaration's "I, ……, certify" and its "Print Name:" take the declarant's whole name
+  for (const l of ["I, …………………………………, certify that the above information is correct", "i. Print Name:"]) {
+    assert.ok(ok("Siobhán Áine Ní Bhriain", box(l)), l);
+    for (const v of parts) assert.equal(ok(v, box(l)), false, `${l}: ${v}`);
+  }
+  // a business's whole name is no person's: Zambia's "Full Name of Enterprise" takes the company's name, not the
+  // director's joined; a box for the person a business has still takes theirs
+  assert.equal(ok("Siobhán Áine Ní Bhriain", box("Full Name of Enterprise")), false);
+  assert.ok(ok("Marula Ridge Outfitters (Pty) Ltd", box("Full Name of Enterprise")));
+  assert.ok(ok("Siobhán Áine Ní Bhriain", box("Full name of enterprise owner")));
+  // the director's mobile never in a landline's box (a slash starts its Swahili half), an "Official Tel:", or a phone
+  // box that follows the company's own (its legal form, its firm's nature, Kazakh "Заңды тұлғаның"), typed either way
+  const biz = "+27 21 555 0187", mob = ["+351 912 345 678", "+351912345678"];
+  const ci = box("Téléphone n°"), ciPage = [box("Raison sociale"), box("Sigle"), box("Forme juridique (1)"), box("Adresse postale"), ci, box("Fax n°"), box("Email")];
+  const pk = box("Telephone number with number of lines."), pkPage = [box("Name of the person/firm"), box("Business address (if Registered, please give registered address)."),
+    box("Nature of the firm whether proprietary, partnership, private company, public company, limited or unlimited."), pk];
+  const kz = box("Телефон (факс) нөмірі:"), kzPage = [box("Заңды тұлғаның , филиалдың (өкілдіктің) атауы"), box("Заңды тұлғаның құрылтайшылары"), kz];
+  for (const [c, page] of [[box("Landline/ Namba ya Simu ya Mezani"), undefined], [box("Official Tel:"), undefined], [ci, ciPage], [pk, pkPage], [kz, kzPage]] as [Control, Control[] | undefined][]) {
+    for (const v of mob) assert.equal(ok(v, c, page), false, `${c.label}: ${v}`);
+    assert.ok(ok(biz, c, page), c.label);
+  }
+  // ...while a person's "Contact no." after the person's own boxes keeps the person's phone, though the company's boxes
+  // come next (Bhutan's investor permit)
+  const bt = box("Contact no."), btPage = [box("Valid till (dd/mm/yy)"), box("District/City"), box("State"), box("Pin code no."), bt, box("Name of FDI undertaking"), box("FDI Registration No.")];
+  for (const v of mob) assert.ok(ok(v, bt, btPage), v);
+});

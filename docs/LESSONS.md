@@ -4406,3 +4406,35 @@ her" and an occupation were no sign of a person's block, and a declaration's bla
 - A declaration's blank for who declares ("I,", "I, the undersigned", "Je soussigné(e)") takes a person's whole name.
 - Where a nationality box's example is a country's name, it takes the country's name, not what its citizens are
   called.
+
+## 2026-12-07: Kazakhstan's "Т.А.Ә." took one part of the director's name, and a Tanzanian landline the mobile
+
+**What happened.** A third blind set, 66 boxes from 17 more countries, for a South African company and its Irish
+director ("Siobhán Áine", "Ní Bhriain"). Kazakhstan's "Басшының Т.А.Ә.", Mongolia's "Овог, Нэр", Rwanda's "I, ……,
+certify" and Belize's "Print Name:" each took one part of the director's name or the company's name, and not the whole
+name. The director's mobile went in Tanzania's "Landline/ Namba ya Simu ya Mezani", Rwanda's "Official Tel:", and a
+phone box after the company's own (Côte d'Ivoire's after "Forme juridique", Pakistan's after "Nature of the firm",
+Kazakhstan's after "Заңды тұлғаның"). Zambia's "Full Name of Enterprise" took the director's name, joined. Main filled
+36 of its 57 boxes and let 15 wrong or unsure values in.
+
+**Why.** The whole-name words were English and Russian ("Full name", "ФИО"): Kazakh and Mongolian initials and words,
+"Print Name" and a dotted blank were no whole-name box. A line word followed by another word was read as describing
+that word, and the Swahili half after the slash ("Namba") hid "Landline". "Official" was not a business's word, and
+whose phone a box asks for looked at a box's own words and a person's block, not at a company's block before it. A
+phone written without its spaces was checked for its line only as approved. A box for the whole name took any
+person's name, whatever its words said the name was of.
+
+While fixing it, three first tries were wrong and the suites caught each: dates in the country's order where the box
+prints none (a test forbids 02/08/1979, which reads two ways), every phone rule on the rewritten phone (a number
+approved with no line goes in any box), and a company's block read from the boxes after a box as well as before
+(Bhutan's "Contact no." for the investor comes just before "Name of FDI undertaking").
+
+**Rules.**
+- A whole name's box is read by each script's words for it: Т.А.Ә., Ф.И.О., "Овог, Нэр", "Print Name", "name in block
+  capitals", and a declaration's dotted blank ("I, ……, certify").
+- A label's part ends at a slash: "Landline/ Namba ya Simu ya Mezani" asks for a landline.
+- "Official" is a business's own word, as "business" and "company" are.
+- Whose phone a box asks for is read from the boxes before it: the boxes after it may start the next part.
+- A phone written another way is still that phone: whose it is is checked as for the phone as approved.
+- A business's whole name ("Full Name of Enterprise") is no person's, unless the box names a person the business has.
+- A new blind set is scored on main before any change, and every fix is checked against every earlier set.

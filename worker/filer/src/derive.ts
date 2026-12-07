@@ -383,8 +383,10 @@ function namesLine(s: string, at: number, len: number): boolean {
   const word = s.slice(at, at + len);
   if (!/\p{Script=Latin}|\p{Script=Cyrillic}/u.test(word)) return true;
   const before = s.slice(0, at), after = s.slice(at + len);
-  const next = after.match(/^[^\p{L}\p{N}]*([\p{L}\p{N}'’]+)/u)?.[1];
-  if (next && !LINE_ANCHOR.test(next) && !LINE_LINK.test(next) && !isLineWord(next)) return false;
+  const gap = after.match(/^[^\p{L}\p{N}]*([\p{L}\p{N}'’]+)/u);
+  const next = gap?.[1];
+  // a slash ends the label's part: "Landline/ Namba ya Simu ya Mezani" goes on in another language
+  if (next && !/[/|]/.test(gap![0]) && !LINE_ANCHOR.test(next) && !LINE_LINK.test(next) && !isLineWord(next)) return false;
   const prev = [...before.matchAll(/[\p{L}\p{N}'’]+/gu)].map((m) => m[0]);
   if (!prev.length) return true;
   const p = prev[prev.length - 1];
@@ -397,12 +399,11 @@ function lineOf(s: string): Line | null {
   return k.length === 1 ? k[0] : null;
 }
 // a phone a company has, by its approved label ("Business phone") or a box's words ("Business telephone", "Company phone")
-const BUSINESS_OWN = /(?<![\p{L}])(business|company|corporate|firm|enterprise|entreprise|empresa|soci[ée]t[ée]|firma|bedrijf|unternehmen)(?![\p{L}])/iu;
+const BUSINESS_OWN = /(?<![\p{L}])(business|company|corporate|firm|enterprise|entreprise|empresa|soci[ée]t[ée]|firma|bedrijf|unternehmen|official)(?![\p{L}])/iu;
 /** Whether an approved phone is someone else's than the box asks for: the company's in a box that names a person or
  *  stands among a person's own boxes (a passport, a birth, "Natural person's ..."), a person's in one for the company's
- *  line or an office's, a mobile in a plain "Telephone" beside a box for the mobile, and a phone that names no line in
- *  a box for the mobile where a mobile is approved too. */
-function phoneMisfits(label: string, c: FieldText, page: FieldText[], p?: Payload): boolean {
+ *  line or an office's, or among the company's own boxes where the company's phone is approved too. */
+function phoneOwnerMisfits(label: string, c: FieldText, page: FieldText[], p?: Payload): boolean {
   const mine = countryKind(label) ?? (BUSINESS_OWN.test(label) ? "entity" : null);
   const own = bare(c.label) || said(c);
   const box = countryKind(own) ?? (BUSINESS_OWN.test(own) || lineOf(own) === "office" ? "entity" : null);
@@ -412,6 +413,18 @@ function phoneMisfits(label: string, c: FieldText, page: FieldText[], p?: Payloa
     const near = at < 0 ? "" : [...page.slice(Math.max(0, at - 3), at), ...page.slice(at + 1, at + 4)].map(said).join(" \n ");
     if (PERSON_KIND.test(near) && !entityNear(near)) return true;
   }
+  // a person's phone in a box that follows the company's own ("Téléphone n°" after "Forme juridique"), where the
+  // company's own phone is approved too; the boxes after it may start the next part ("Name of FDI undertaking")
+  if (mine !== "person" || box) return false;
+  const at = indexIn(c, page), before = at < 0 ? "" : page.slice(Math.max(0, at - 3), at).map(said).join(" \n ");
+  return entityNear(before) && !PERSON_NEAR.test(before) && (p?.fields ?? []).some((x) => x.label.en !== label && PHONE_FIELD.test(x.label.en) && BUSINESS_OWN.test(x.label.en) && !!telOf(x.value));
+}
+/** Whether an approved phone is someone else's, or another line than the box asks for, as approved: a mobile in a plain
+ *  "Telephone" beside a box for the mobile, and a phone that names no line in a box for the mobile where a mobile is
+ *  approved too. */
+function phoneMisfits(label: string, c: FieldText, page: FieldText[], p?: Payload): boolean {
+  if (phoneOwnerMisfits(label, c, page, p)) return true;
+  const own = bare(c.label) || said(c);
   if (!lineOf(label) && lineOf(own) === "mobile" && (p?.fields ?? []).some((x) => x.label.en !== label && PHONE_FIELD.test(x.label.en) && lineOf(x.label.en) === "mobile" && !!telOf(x.value))) return true;
   return lineOf(label) === "mobile" && !lineOf(own) && page.some((x) => x !== c && PHONE_FIELD.test(said(x)) && lineOf(bare(x.label)) === "mobile");
 }
@@ -669,7 +682,7 @@ const SECOND_GIVEN = W("segundo nombre|second given name|second first name|secon
 const GIVEN_MIDDLE = W("(first|given|fore|christian)( names?)? ?(and|&|or|/)? ?middle( names?)?");
 const INITIAL_BOX = W("middle initial|middle init|middleinitial|mid init");
 // one box for the whole name, however its words run: no part of the name goes in alone ("Imię i nazwisko" is not the surname)
-const WHOLE_NAME = W("full name|first and last names?|first name and last name|name and surname|surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|imię i nazwisko|imie i nazwisko|nome e cognome|cognome e nome|nombre y apellidos?|apellidos y nombres?|apellidos nombres?|nom et prénoms?|nom et prenoms?|prénoms? et nom|prenoms? et nom|nom prénoms?|vor und nachname|vorname und nachname|vorname und name|name und vorname|nachname und vorname|nome completo|nombre completo|nom complet|vollständiger name|姓名|氏名|성명|фио|фамилия имя|имя фамилия|naam en voornamen|voornamen en achternaam|nom i (els )?cognoms|nom i cognom|noms? et prénoms?|noms? et prenoms?|nazwisko i imię|nazwisko i imie|nome e apelidos?|first names? and surnames?|ime i prezime|име и презиме|ime in priimek|jm[ée]no a p[řr][íi]jmen[íi]|meno a priezvisko|nume [șş]i prenume|numele [șş]i prenumele|ad[ıi]? ?soyad[ıi]?|vezet[ée]k- ?[ée]s ut[óo]n[ée]v|emri dhe mbiemri|ονοματεπώνυμο|прізвище,? ім.я|ім.я та прізвище");
+const WHOLE_NAME = W("full name|print(ed)? name|name \\(?print(ed)?\\)?|name in (block )?(capitals|letters|print)|nom en (lettres )?majuscules|name (and|&) surname|first and last names?|first name and last name|name and surname|surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|imię i nazwisko|imie i nazwisko|nome e cognome|cognome e nome|nombre y apellidos?|apellidos y nombres?|apellidos nombres?|nom et prénoms?|nom et prenoms?|prénoms? et nom|prenoms? et nom|nom prénoms?|vor und nachname|vorname und nachname|vorname und name|name und vorname|nachname und vorname|nome completo|nombre completo|nom complet|vollständiger name|姓名|氏名|성명|фио|фамилия имя|имя фамилия|naam en voornamen|voornamen en achternaam|nom i (els )?cognoms|nom i cognom|noms? et prénoms?|noms? et prenoms?|nazwisko i imię|nazwisko i imie|nome e apelidos?|first names? and surnames?|ime i prezime|име и презиме|ime in priimek|jm[ée]no a p[řr][íi]jmen[íi]|meno a priezvisko|nume [șş]i prenume|numele [șş]i prenumele|ad[ıi]? ?soyad[ıi]?|vezet[ée]k- ?[ée]s ut[óo]n[ée]v|emri dhe mbiemri|ονοματεπώνυμο|прізвище,? ім.я|ім.я та прізвище");
 const SUFFIX_BOX = W("suffix|sfx|namesuffix|generation");
 const FAMILY2 = W("2º apellido|2o apellido|2 apellido|segundo apellido|apellido materno|second surname|second family name|maternal surname|apelido materno");
 const FAMILY = W("last name|last names|lastname|lname|last nm|surname|surnames|sur name|family name|family names|familyname|nom de famille|nachname|familienname|apellidos?|cognome|sobrenome|apelidos?|nazwisko|фамилия|efternamn|etternavn|sukunimi|achternaam|prezime|презиме|priimek|p[řr][íi]jmen[íi]|priezvisko|vezet[ée]kn[ée]v|nume de familie|soyad[ıi]?|прізвище|pavard[ėe]|uzv[āa]rds|perekonnanimi|mbiemri|επώνυμο|cognoms?|abizena|apelyido|姓|성|氏");
@@ -799,10 +812,10 @@ export function composedNames(p: Payload): Composed[] {
 
 /** The order a box for a person's whole name asks for, from its words, the words in its brackets and its hint; null for any
  *  other box, and for a box for someone else's name or a name other than today's. */
-const FAMILY_FIRST_WHOLE = W("surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|cognome e nome|apellidos y nombres?|apellidos nombres?|noms? et prénoms?|noms? et prenoms?|nom prénoms?|nom prenoms?|name und vorname|nachname und vorname|nazwisko i imię|nazwisko i imie|фио|фамилия имя|naam en voornamen|姓名|氏名|성명");
+const FAMILY_FIRST_WHOLE = W("surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|cognome e nome|apellidos y nombres?|apellidos nombres?|noms? et prénoms?|noms? et prenoms?|nom prénoms?|nom prenoms?|name und vorname|nachname und vorname|nazwisko i imię|nazwisko i imie|фио|ф\\.\\s?и\\.\\s?о\\.?|т\\.\\s?а\\.\\s?ә\\.?|фамилия имя|овог,?\\s+нэр|naam en voornamen|姓名|氏名|성명");
 // a declaration's blank for the person who makes it: "I, ____ I.D. Card No ____", "I, the undersigned", "Je soussigné(e)",
 // "Yo,", "Ich,", "Io sottoscritto/a", "Eu,"; only a person declares, by their whole name
-const DECLARANT = /^\s*(i|je|yo|ich|io|eu|ik|jeg|jag)\s*,\s*$|^\s*i\s*,?\s*the\s+undersigned\b|^\s*je\s*,?\s*soussign\p{L}*|^\s*io\s*,?\s*sottoscritt\p{L}*|^\s*yo\s*,?\s*(el|la)?\s*(\/\s*la\s*)?suscrit\p{L}*|^\s*ich\s*,?\s*(der|die)?\s*(\/\s*die\s*)?unterzeichne\p{L}*/iu;
+const DECLARANT = /^\s*(i|je|yo|ich|io|eu|ik|jeg|jag)\s*,\s*$|^\s*(i|je|yo|ich|io|eu|ik|jeg|jag)\s*,\s*[._…⋯\s]{3,},|^\s*i\s*,?\s*the\s+undersigned\b|^\s*je\s*,?\s*soussign\p{L}*|^\s*io\s*,?\s*sottoscritt\p{L}*|^\s*yo\s*,?\s*(el|la)?\s*(\/\s*la\s*)?suscrit\p{L}*|^\s*ich\s*,?\s*(der|die)?\s*(\/\s*die\s*)?unterzeichne\p{L}*/iu;
 const declarantBox = (c: FieldText) => DECLARANT.test(c.label.replace(/[:：*]/g, " ").trim());
 export function wholeNameBox(c: FieldText): "given_first" | "family_first" | "last_first" | null {
   if (c.tag === "select" || c.type === "date" || /^(radio|checkbox)$/i.test(c.type ?? "")) return null;
@@ -818,12 +831,23 @@ export function wholeNameBox(c: FieldText): "given_first" | "family_first" | "la
   return null;
 }
 
-/** The ways a name approved in parts is written whole in this box. */
+// a box that names a business, not a person
+const NAMES_BUSINESS = /(?<![\p{L}])(business|company|entity|trade|trading|firm|enterprise|undertaking)(?![\p{L}])/iu;
+// a person a business has ("enterprise owner", "company's director", "propriétaire de l'entreprise")
+const BUSINESS_PERSON = /(?<![\p{L}])(owners?|proprietors?|directors?|managers?|partners?|shareholders?|applicants?|propri[ée]taires?|titulaires?|titular|propietari[oa]s?|inhaber\p{L}*|eigent[üu]mer\p{L}*)(?![\p{L}])/iu;
+// a whole name that says nothing of its parts or their order, which a company's name may also answer
+const COMPLETE_ONLY = W("full name|nome completo|nombre completo|nom complet|vollständiger name");
+/** The ways a name approved in parts is written whole in this box: both orders where its words give both, as a
+ *  label in two languages may ("Nom et Prénom / Name & surname"). */
 function composedRenderings(n: Composed, c: FieldText): string[] {
   const order = wholeNameBox(c);
-  if (!order) return [];
+  const own = [c.label, c.name, c.id].filter(Boolean).join(" ");
+  // a business's whole name ("Full Name of Enterprise") is no person's, unless it names the person's role in it
+  if (!order || (NAMES_BUSINESS.test(own) && !PERSON_ROLE.test(own) && !BUSINESS_PERSON.test(own))) return [];
   const given = [n.given, n.middle].filter(Boolean).join(" ");
-  return [order === "last_first" ? `${n.family}, ${given}` : order === "family_first" ? `${n.family} ${given}` : `${given} ${n.family}`];
+  const out = [order === "last_first" ? `${n.family}, ${given}` : order === "family_first" ? `${n.family} ${given}` : `${given} ${n.family}`];
+  if (order === "family_first" && WHOLE_NAME.test(own.replace(new RegExp(FAMILY_FIRST_WHOLE.source, "giu"), " "))) out.push(`${given} ${n.family}`);
+  return out;
 }
 
 /** What a recorded step that typed a name approved in parts types now (run.ts replay), or null. */
@@ -856,10 +880,11 @@ function roleNameBox(c: FieldText): boolean {
  *  name just under a heading for directors. A box that offers a company's name too ("NOM (ou raison sociale)") is not. */
 function personNameBox(c: FieldText, page: FieldText[]): boolean {
   const own = ownWords(c);
-  if (ENTITY_KIND.test(own) || /(?<![\p{L}])(business|company|entity|trade|trading|firm)(?![\p{L}])/iu.test(own)) return false;
+  if (ENTITY_KIND.test(own) || NAMES_BUSINESS.test(own)) return false;
   if (namePart(c, page) || LAST_FIRST.test(own) || FAMILY.test(own) || roleNameBox(c)) return true;
   if (!wholeNameBox(c)) return false;
-  if (declarantBox(c)) return true;
+  // a whole name made of a person's parts ("Nom et prénom(s)", "Т.А.Ә.", "Print name"), not only a "Full name"
+  if (declarantBox(c) || !COMPLETE_ONLY.test(own)) return true;
   const at = indexIn(c, page);
   return at > 0 && PERSON_ROLE.test(said(page[at - 1]));
 }
@@ -1924,7 +1949,7 @@ const COUNTRY_WORDS: [RegExp, string[]][] = [
   [/ประเทศ|สัญชาติ/u, ["th"]],
 ];
 // a country of a company (where it was formed or registered) or of a person (citizenship, birth); "nationality" is both
-const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\p{L}*|incorporaci[óo]n|incorpora[çc][ãa]o|incorporazione|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\p{L}*|company|corporation|entity|headquarters|head office|principal (place of business|office)|hauptsitz|constitution|constituci[oó]n|constitui\\p{L}*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\p{L}*|enregistr\\p{L}*|registro|registrazione|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*|legal (person|entit(y|ies))|juristische[nr]? person(en)?|personnes? morales?|personas? jur[ií]dicas?|pessoas? jur[ií]dicas?|person[ae] giuridic[ah]e?|osob[ay] prawn\\p{L}*|pr[áa]vnick[áa] osob\\p{L}*|jogi szem[ée]ly\\p{L}*|t[üu]zel ki[şs]i\\p{L}*|juridisk(e)? person(er)?|persoan\\p{L}* juridic\\p{L}*|d[ée]nominations? sociales?|raison sociale|raz[óo]n social|denominaci[óo]n social|ragione sociale|denomina[çc][ãa]o social|firmenname|business name|stock exchange|selia|selin[ëe]?|selis[ëe]?|shoq[ëe]ri\\p{L}*|person\\p{L}* juridik\\p{L}*|regjistrim\\p{L}*|regjistruar|themelim\\p{L}*|themeluar|listuar n[ëe] burs[ëe])(?![\\p{L}])|έδρ\\p{L}*|юридическ\\p{L}* лиц\\p{L}*|юридичн\\p{L}* особ\\p{L}*|設立|设立|설립|注册|登記|登记|法人|법인|公司|회사|本社|本店|总部|總部|본사`, "iu");
+const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\p{L}*|incorporaci[óo]n|incorpora[çc][ãa]o|incorporazione|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\p{L}*|company|corporation|entity|headquarters|head office|principal (place of business|office)|hauptsitz|constitution|constituci[oó]n|constitui\\p{L}*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\p{L}*|enregistr\\p{L}*|registro|registrazione|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*|legal (person|entit(y|ies))|juristische[nr]? person(en)?|personnes? morales?|personas? jur[ií]dicas?|pessoas? jur[ií]dicas?|person[ae] giuridic[ah]e?|osob[ay] prawn\\p{L}*|pr[áa]vnick[áa] osob\\p{L}*|jogi szem[ée]ly\\p{L}*|t[üu]zel ki[şs]i\\p{L}*|juridisk(e)? person(er)?|persoan\\p{L}* juridic\\p{L}*|d[ée]nominations? sociales?|raison sociale|raz[óo]n social|denominaci[óo]n social|ragione sociale|denomina[çc][ãa]o social|firmenname|business name|stock exchange|legal form|forme juridique|forma jur[ií]dica|rechtsform|registre du commerce|registro mercantil|registro de comercio|trade regist\\p{L}*|commercial regist\\p{L}*|handelsregister\\p{L}*|заңды тұлға\\p{L}*|selia|selin[ëe]?|selis[ëe]?|shoq[ëe]ri\\p{L}*|person\\p{L}* juridik\\p{L}*|regjistrim\\p{L}*|regjistruar|themelim\\p{L}*|themeluar|listuar n[ëe] burs[ëe])(?![\\p{L}])|έδρ\\p{L}*|юридическ\\p{L}* лиц\\p{L}*|юридичн\\p{L}* особ\\p{L}*|設立|设立|설립|注册|登記|登记|法人|법인|公司|회사|本社|本店|总部|總部|본사`, "iu");
 const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\p{L}*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon|statsborgerskab|statsborgerskap|medborgarskap|kansalaisuus|obywatelstwo|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|vatanda[şs]l[ıi]k|kewarganegaraan|passports?|passeport|pasaporte|passaporto|passaporte|reisepass|paspoort|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|f[æa]ðing\\p{L}*|vegabr[ée]f\\p{L}*|urodzeni\\p{L}*|narozen[íi]\\p{L}*|narodenia|sz[üu]let[ée]s\\p{L}*|na[șşs]ter\\p{L}*|do[ğg]um|ro[đd]enj\\p{L}*|geboorte\\p{L}*|nascimento|f[öo]delse\\p{L}*|f[øo]dsel\\p{L}*|syntym[äa]\\p{L}*|paszport\\p{L}*|[úu]tlev[ée]l\\p{L}*|pa[șş]aport\\p{L}*|putovnic\\p{L}*|ciutadania|naixement|passaport|individuals?|directors?|persoan\\p{L}* fizic\\p{L}*|fyzick[áa] osob\\p{L}*|osob[ay] fizyczn\\p{L}*|his/her|his or her|her/his|he/she|she/he|person\\p{L}* fizik\\p{L}*|shtet[ëe]si\\p{L}*|lindj\\p{L}*|lindur)(?![\\p{L}])|γέννησ\\p{L}*|διαβατήρ\\p{L}*|рождени\\p{L}*|паспорт\\p{L}*|пасош\\p{L}*|pasoš\\p{L}*|出生|출생|시민권|公民|自然人|护照|護照|旅券|여권|гражданство|громадянство|אזרחות`, "iu");
 // a person a box may ask the name of by their role or their papers: a director, a legal representative, a passport's
 const PERSON_ROLE = new RegExp(`${PERSON_KIND.source}|(?<![\\p{L}])(dirigeant\\p{L}*|g[ée]rant\\p{L}*|representatives?|representantes?|repr[ée]sentant\\p{L}*|representant|vertreter\\p{L}*|officers?)(?![\\p{L}])`, "iu");
@@ -2490,6 +2515,8 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
       const part = r.parts?.[i] ?? r.part;
       if (part === "date" && (dateMisfits(f.label.en, c, p, site) || dateIntoIdBox(f.label.en, f.value, c))) continue;
       if (part.startsWith("id") && regAbroad(f.label.en, c, p, site)) continue;
+      // a phone written another way is still that phone: someone else's is refused here as it is typed as approved
+      if (part.startsWith("tel") && phoneOwnerMisfits(f.label.en, c, page, p)) continue;
       // a box that does not single out one of the approved countries ("Kraj", "Landekode" where a company's, a
       // citizenship's and a residence's are approved) takes none of them rewritten: which it means is not said
       if (part === "country" && ![...countriesFor(p, c, site, page)].every((k) => countryRenderings(k, "", c, site, page).some((x) => same(x, v)))) return null;

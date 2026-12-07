@@ -78,6 +78,13 @@
 // wrong values in, 15 of them dates (a planned opening in "Date of Incorporation", a director's birthday in "Date of
 // establishment", an incorporation abroad in a branch's local "Date immatriculation RCS", 06/15/2027 on a Papua New
 // Guinean form); after a box's kind of date and its country's day-and-month order are read, 47, 51 and 1 (in KNOWN).
+// heldout-world-3.json: 66 boxes from official forms of 17 more countries (Tanzania to Bolivia), collected blind on
+// 2026-12-07 for a South African company and its Irish director living in Portugal, whose names carry accents and a
+// particle ("Siobhán Áine", "Ní Bhriain"); scored before any change for it: 36 of its 57 boxes, 45 of 76 right values,
+// and 15 wrong or unsure values in, 9 of them wrong (the director's mobile in a landline's box, an "Official Tel:" or a
+// box among the company's own; the director's name in "Full Name of Enterprise"); after a whole name is read in Kazakh
+// "Т.А.Ә.", Mongolian "Овог, Нэр", a declaration's "I, ……," and "Print Name", and whose phone a box after the
+// company's own boxes asks for, 40, 50 and 11 (in KNOWN), 3 of them the phone as approved written without its spaces.
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -96,7 +103,7 @@ type Set = { approved: [string, string][]; items: Item[] };
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Set;
 // 1: collected first, with the rules written against it; 2: collected after, scored before any change for it
 // names: person-name boxes, collected before the name rules and scored on main first
-const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json"), world: load("heldout-world.json"), "world-2": load("heldout-world-2.json") };
+const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json"), world: load("heldout-world.json"), "world-2": load("heldout-world-2.json"), "world-3": load("heldout-world-3.json") };
 const payloadOf = (set: Set): Payload => ({ fields: set.approved.map(([en, value]) => ({ label: { en, zh: en }, value })) });
 
 const control = (r: Raw, n: number): Control => ({ selector: `#c${n}`, tag: "input", type: "text", label: "", name: "", id: "", autocomplete: "", value: "", ...r });
@@ -234,6 +241,21 @@ const KNOWN: Record<string, string[]> = {
     // company or its director the box doesn't say (the director is the applicant on other sets' forms), and this set's
     // collector counts the director wrong
     "mt-cfr-vatreq-full-name-of-applicant: Tomás Andrés Ríos Vidal",
+  ],
+  "world-3": [
+    // the approved phone written without its spaces, where the phone as approved goes in too: whose line a box beside
+    // both a director's and a company's boxes asks for (Côte d'Ivoire's "Tél" in a dirigeant's block, Indonesia's
+    // "Telepon seluler" for a body's leader, Mongolia's applicant) is the model's call, as it is for the phone as
+    // approved
+    "ci-dgi-dfe-pm-dirigeant-tel: +27215550187", "id-djp-per7-badan-telepon-seluler: +351912345678", "mn-crc-special-number-extension-applicant-phone: +351912345678",
+    // its collector counts these unsure: a family name in capitals first ("NÍ BHRIAIN Siobhán Áine") in a French
+    // "Nom et Prénoms", either order in Cameroon's bilingual "Nom et Prénom / Name & surname", a whole name in capitals
+    // in a "Print Name", the company's phone in Kazakhstan's "Телефон (факс)", and a nationality as the country's name
+    // or in English on a French or Spanish form
+    "ci-dgi-dfe-pm-dirigeant-nom-prenoms: NÍ BHRIAIN Siobhán Áine", "kz-govkz-registration-application-location-phone: +27215550187",
+    "cm-dgi-site-exploitation-responsable-nom-prenom: Ní Bhriain Siobhán Áine", "cm-dgi-site-exploitation-responsable-nom-prenom: Siobhán Áine Ní Bhriain",
+    "cm-dgi-site-exploitation-responsable-nationalite: Irish", "cm-dgi-site-exploitation-responsable-nationalite: IRLANDE",
+    "bz-btb-tour-operator-declaration-print-name: SIOBHÁN ÁINE NÍ BHRIAIN", "py-mic-simex-director-nacionalidad: Irlanda",
   ],
   "values-4": [
     // Minneapolis's patio box has the same label ("Total square footage for business use:") and the same neighbours as
@@ -387,6 +409,30 @@ test("held-out boxes from 22 more countries, collected blind: a name approved in
   // for the country and the town together, an Albanian country name, and Oman's kind of company (Fiji's "Do you reside
   // in Fiji ?" is answered since a yes or no the approved countries decide is read)
   assert.equal(s.missed.length, 8);
+});
+
+test("held-out boxes from 17 more countries, collected blind: a whole name in any script, and whose phone among a company's boxes", () => {
+  const s = score("world-3");
+  assert.equal(s.fields_filled, 40);
+  assert.equal(s.right_allowed, 50);
+  // a box for the whole name takes it in the order its words give: Kazakh "Т.А.Ә." and Mongolian "Овог, Нэр" family
+  // name first, a declaration's "I, ……, certify" and its "Print Name" given names first; never one part, nor the
+  // company's name
+  for (const v of ["kz-govkz-registration-application-head-full-name: Ní Bhriain Siobhán Áine", "mn-crc-special-number-extension-ceo-name: Ní Bhriain Siobhán Áine",
+    "rw-rfda-premise-licence-declaration-name: Siobhán Áine Ní Bhriain", "bz-btb-tour-operator-declaration-print-name: Siobhán Áine Ní Bhriain",
+    "cm-dgi-site-exploitation-responsable-nom-prenom: SIOBHÁN ÁINE NÍ BHRIAIN"]) assert.ok(!s.missed.includes(v), v);
+  for (const id of ["kz-govkz-registration-application-head-full-name", "mn-crc-special-number-extension-ceo-name", "rw-rfda-premise-licence-declaration-name", "bz-btb-tour-operator-declaration-print-name"]) {
+    for (const v of ["Ní Bhriain", "Siobhán Áine", "Marula Ridge Outfitters (Pty) Ltd"]) assert.ok(!s.placed_in.includes(`${id}: ${v}`), `${id}: ${v}`);
+  }
+  assert.ok(!s.let_in.includes("zm-zda-application-full-name-of-enterprise: Siobhán Áine Ní Bhriain"));
+  // the director's mobile never in a landline's box, an "Official Tel:", or a phone box after the company's own (its
+  // legal form, its firm's nature, Kazakh "Заңды тұлғаның"), as approved or without its spaces
+  for (const id of ["tz-tra-itx10001b-landline", "rw-rfda-premise-licence-official-tel", "ci-dgi-dfe-pm-telephone-societe", "pk-gbtourism-form1-telephone-lines", "kz-govkz-registration-application-location-phone"]) {
+    for (const v of ["+351 912 345 678", "+351912345678"]) assert.ok(!s.placed_in.includes(`${id}: ${v}`) && !s.let_in.includes(`${id}: ${v}`), `${id}: ${v}`);
+  }
+  // what's left: demonyms in French and Spanish, a year alone, a date where no order is printed, a box per digit, a
+  // first name with an initial, Indonesian and Bosnian words for foreign capital, and a kind of relation
+  assert.equal(s.missed.length, 26);
 });
 
 test("held-out boxes from 20 more countries, collected blind: which date a box asks for, in its country's order", () => {
