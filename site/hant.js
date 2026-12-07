@@ -11,9 +11,12 @@
   "use strict";
   if (window.PlacettaHant) return;
   var KEY = "placetta-zh-script";
-  var read = function () { try { return localStorage.getItem(KEY) === "hant"; } catch (e) { return false; } };
+  var read = function () { if (PINNED) return true; try { return localStorage.getItem(KEY) === "hant"; } catch (e) { return false; } };
   var write = function (on) { try { localStorage.setItem(KEY, on ? "hant" : "hans"); } catch (e) { /* storage off */ } };
   var root = document.documentElement;
+  // a page published in Traditional (/zh-hant, /guides/zh-hant/…; scripts/hant.mjs) carries data-zh-script="hant": what
+  // it draws later stays Traditional, and its 简 goes back to the Simplified address in data-hans
+  var PINNED = root.getAttribute("data-zh-script") === "hant", HANS = root.getAttribute("data-hans") || "";
   // a link can choose it: ?script=hant or ?script=hans (the guides' 繁體 / 简体 links), then the address is tidied
   try {
     var q = new URLSearchParams(location.search), sc = q.get("script");
@@ -131,7 +134,7 @@
           if (sep) { b.parentNode.insertBefore(sep, b.nextSibling); b.parentNode.insertBefore(t, sep.nextSibling); }
           else b.parentNode.insertBefore(t, b.nextSibling);
         }
-        b.addEventListener("click", function () { if (viaHant) return; if (read()) { write(false); if (isZh() || observer) location.reload(); } }, true);
+        b.addEventListener("click", function (e) { if (viaHant) return; if (PINNED && HANS) { e.preventDefault(); e.stopPropagation(); write(false); location.href = HANS + location.search + location.hash; return; } if (read()) { write(false); if (isZh() || observer) location.reload(); } }, true);
         t.addEventListener("click", function (e) {
           e.preventDefault(); e.stopPropagation();
           var was = read() && isZh();

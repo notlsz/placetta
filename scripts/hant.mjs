@@ -1,0 +1,85 @@
+/* 繁體中文 pages that search engines can read (2026-12-07). Until now Traditional Chinese existed only in the browser
+   (site/hant.js converts the Simplified page after it loads), so Google, Bing and the assistants never saw a Traditional
+   page and Hong Kong, Taiwan and overseas readers searching in Traditional characters found nothing. This writes a static
+   Traditional copy of every Chinese page, with the same words character for character (OpenCC cn → tw, the same
+   dictionary and the same rule hant.js uses: one wording in both scripts, the founder, 2026-12-01).
+
+   - The Chinese landing page: /zh-hant (site/zh-hant.html), written by scripts/seo/build.mjs with hantPage().
+   - Every Chinese guide: /guides/zh-hant/… (site/guides/zh-hant/), written by `node scripts/hant.mjs` after the guides
+     build, with the sitemap site/sitemaps/guides-zh-hant.xml.
+
+   Each Traditional page names itself canonical, keeps the Simplified, English and Traditional hreflang set its Simplified
+   twin carries, links to Traditional pages, and carries data-zh-script="hant" so hant.js keeps whatever the page draws
+   later in Traditional; its 简体 switch goes back to the Simplified address. */
+import vm from "node:vm";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+let CONV = null;
+/** The cn → tw converter from the site's own copy of OpenCC (site/vendor/opencc-cn2t.js). */
+export function toHant(s) {
+  if (!CONV) {
+    const sandbox = { module: { exports: {} } }; sandbox.exports = sandbox.module.exports; sandbox.globalThis = sandbox; sandbox.self = sandbox;
+    vm.createContext(sandbox);
+    vm.runInContext(readFileSync("site/vendor/opencc-cn2t.js", "utf8"), sandbox);
+    const OpenCC = sandbox.OpenCC ?? sandbox.module.exports;
+    CONV = OpenCC.Converter({ from: "cn", to: "tw" });
+  }
+  return CONV(s);
+}
+
+/** The Traditional address of a Simplified one: /zh → /zh-hant, /guides/zh/… → /guides/zh-hant/…; anything else unchanged. */
+export const hantPath = p => p === "/zh" ? "/zh-hant" : p.replace(/^\/guides\/zh(?=\/|$)/, "/guides/zh-hant");
+
+/** The hreflang lines a page adds for its Traditional twin. Hong Kong, Taiwan and Macau readers get it by region too. */
+export const hantAlternates = url => ["zh-Hant", "zh-HK", "zh-TW", "zh-MO"].map(c => `<link rel="alternate" hreflang="${c}" href="${url}">`).join("\n");
+
+/** A Simplified page turned Traditional. `zhPath` is its Simplified address, `origin` the site's. */
+export function hantPage(html, { zhPath, origin }) {
+  const hPath = hantPath(zhPath);
+  const keep = [];
+  const hold = s => `\u0000${keep.push(s) - 1}\u0000`;
+  // what must survive the conversion as it is: the alternates (they name the Simplified, English and Traditional pages
+  // already), the Markdown twin's link, and the Simplified switch's label
+  let h = html.replace(/<link rel="alternate"[^>]*>/g, hold);
+  h = h.replace(/<a class="lang" href="\?script=hans"[^>]*>[^<]*<\/a><a class="lang" href="\?script=hant"[^>]*>[^<]*<\/a>/,
+    () => hold(`<a class="lang" href="${zhPath}?script=hans" hreflang="zh-CN" lang="zh-Hans" data-no-hant>简体</a><a class="lang" href="${hPath}" hreflang="zh-Hant" lang="zh-Hant" aria-current="true" data-no-hant>繁體</a>`));
+  h = toHant(h);
+  // its own address: canonical, og:url, JSON-LD ids, breadcrumbs and every link to another Chinese guide
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  h = h.replace(new RegExp(`(<link rel="canonical" href="|<meta property="og:url" content="|"@id":"|"url":"|"item":"|href=")(${esc(origin)})?${esc(zhPath)}(?=[#"])`, "g"), `$1$2${hPath}`);
+  // every other address of a Chinese guide (links, JSON-LD, the citation snippet), absolute or from the root
+  h = h.replace(new RegExp(`(${esc(origin)}|href="|href=&quot;)/guides/zh(?=[/"#?&])`, "g"), "$1/guides/zh-hant");
+  h = h.replace(/<html lang="zh-CN"/, `<html lang="zh-Hant" data-zh-script="hant" data-hans="${zhPath}"`)
+    .replace(/<meta property="og:locale" content="zh_CN">/, '<meta property="og:locale" content="zh_TW">')
+    .replace(/"inLanguage":"zh-CN"/g, '"inLanguage":"zh-Hant"');
+  return h.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[+i]);
+}
+
+/* ------------------------------------------------------------ the guides: node scripts/hant.mjs */
+function walk(d) { return readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)])); }
+
+export async function buildGuides() {
+  const { ORIGIN } = await import("./seo/config.mjs");
+  const SRC = "site/guides/zh", DST = "site/guides/zh-hant";
+  if (!existsSync(SRC)) throw new Error("hant: no Chinese guides; run npm run guides first");
+  let n = 0;
+  for (const f of walk(SRC).filter(f => f.endsWith(".html"))) {
+    const zhPath = "/" + f.slice("site".length + 1).replace(/\\/g, "/");
+    const out = join(DST, f.slice(SRC.length));
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, hantPage(readFileSync(f, "utf8"), { zhPath: zhPath.replace(/\/index\.html$/, "/"), origin: ORIGIN }));
+    n++;
+  }
+  // the sitemap: every Simplified guide the sitemaps list, at its Traditional address, with the same date
+  const rows = [];
+  for (const m of readdirSync("site/sitemaps").filter(f => /^guides-(?!zh-hant).+\.xml$/.test(f)).sort())
+    for (const [, loc, mod] of readFileSync(join("site/sitemaps", m), "utf8").matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g))
+      if (loc.startsWith(ORIGIN + "/guides/zh/")) rows.push(`<url><loc>${ORIGIN}${hantPath(loc.slice(ORIGIN.length))}</loc><lastmod>${mod}</lastmod></url>`);
+  writeFileSync("site/sitemaps/guides-zh-hant.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join("\n")}\n</urlset>\n`);
+  console.log(`hant: ${n} Traditional Chinese guide pages, ${rows.length} in sitemaps/guides-zh-hant.xml`);
+}
+
+// run directly (not when bundled into the guides build, which imports the helpers above)
+if (/[\\/]hant\.mjs$/.test(process.argv[1] ?? "") && import.meta.url === pathToFileURL(process.argv[1]).href) await buildGuides();
