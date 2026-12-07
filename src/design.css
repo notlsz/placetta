@@ -110,7 +110,10 @@ html[lang^="zh"] .page.home.simple-home > .dtn h2 { font-size: 20px; line-height
 }
 
 /* the standing lines: progress, the approval that landed, what she is on; small, grey, centred, one voice */
-.page.home.simple-home .hm-segs { width: 220px; max-width: 60%; margin: 0 auto; gap: 3px; }
+/* the marks lead the sentence they count, on its line */
+.page.home.simple-home .hm-goal { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
+.page.home.simple-home .hm-goal .hm-segs, .page.home.simple-home .hm-goal .hm-goal-bar { order: -1; flex: none; width: 96px; max-width: none; margin: 0; }
+.page.home.simple-home .hm-segs { gap: 3px; }
 .page.home.simple-home .hm-segs i { height: 3px; background: rgba(var(--e), .1); }
 .hm-segs i.done, .page.home.simple-home .hm-segs i.done { background: var(--accent); }
 .hm-segs i.agency, .page.home.simple-home .hm-segs i.agency { background: var(--accent); opacity: .4; }
@@ -182,3 +185,6 @@ html[lang^="zh"] .page.home.simple-home > .dtn h2 { font-size: 20px; line-height
 .rv-prog { height: 4px; border-radius: 2px; }
 .rv-prog .p-done { background: var(--accent); }
 .rv-prog .p-moving { background: var(--accent); opacity: .45; }
+/* the single bar, for more licenses than marks: her color too */
+.hm-goal-bar i { background: var(--accent); }
+.hm-goal-bar i.b2 { background: var(--accent); opacity: .4; }
