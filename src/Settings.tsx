@@ -1861,7 +1861,9 @@ export function Settings() {
   const [remember, setRemember] = useState(false);
   const [theme, setTheme] = useTheme();
   const [accent, setAccent] = useState(readAccent);
-  const [hex, setHex] = useState(readAccent);
+  // what is being typed in the hex box; null shows the color in force
+  const [hexDraft, setHexDraft] = useState<string | null>(null);
+  const own = !!accent && !ACCENTS.some(c => c.toLowerCase() === accent.toLowerCase());
   useEffect(() => { if (accent) applyAccent(accent); }, [theme, accent]);
   const [pinSt, setPinSt] = useState<api.PinStatus | null>(null);
   const [del, setDel] = useState(false);
@@ -2011,10 +2013,13 @@ export function Settings() {
               <summary><h3>{lang === "zh" ? "主题色" : "Accent color"}</h3><span className="sw-name">{accentName(accent, lang)}</span><span className="sw-now" style={{ background: accent || ACCENTS[0] }} aria-hidden="true" /><I.chev /></summary>
               <p className="sg-note">{lang === "zh" ? "Odelia 的颜色：她的光效、进度，以及她工作时的圆点。其余一律用墨色。选一个，或输入您自己的颜色。" : "Odelia's color: her glow, her progress and the dot while she works. Everything else stays in ink. Pick one or enter your own."}</p>
               <div className="swatches" role="radiogroup" aria-label={lang === "zh" ? "主题色" : "Accent color"}>
-                {ACCENTS.map((c, i) => <button key={c} type="button" role="radio" aria-checked={(accent || ACCENTS[0]).toLowerCase() === c.toLowerCase()} className="sw" style={{ background: c }} aria-label={accentName(i === 0 ? "" : c, lang) + (i === 0 ? (lang === "zh" ? "（默认）" : " (default)") : "")} title={accentName(i === 0 ? "" : c, lang)} onClick={() => setAccent(applyAccent(i === 0 ? "" : c))} />).map((btn, i) => <span key={ACCENTS[i]} className="sw-item">{btn}<small>{accentName(i === 0 ? "" : ACCENTS[i], lang)}</small></span>)}
-                <span className="sw-item"><label className="sw-own"><input type="color" value={accent || ACCENTS[0]} onChange={e => setAccent(applyAccent(e.target.value))} aria-label={lang === "zh" ? "自选颜色" : "Choose a color"} /></label><small>{lang === "zh" ? "自选" : "Your own"}</small></span>
-                <input className="sw-hex" value={hex} onChange={e => { const v = e.target.value.trim(); setHex(v); if (/^#?[0-9a-f]{6}$/i.test(v)) setAccent(applyAccent(v.startsWith("#") ? v : "#" + v)); }} placeholder="#4D73A3" aria-label="Hex" maxLength={7} spellCheck={false} />
-                {accent && <Btn onClick={() => { setAccent(applyAccent("")); setHex(""); }}>{lang === "zh" ? "恢复默认" : "Reset"}</Btn>}
+                {ACCENTS.map((c, i) => <button key={c} type="button" role="radio" aria-checked={(accent || ACCENTS[0]).toLowerCase() === c.toLowerCase()} className="sw" style={{ background: c }} aria-label={accentName(i === 0 ? "" : c, lang) + (i === 0 ? (lang === "zh" ? "（默认）" : " (default)") : "")} title={accentName(i === 0 ? "" : c, lang)} onClick={() => { setHexDraft(null); setAccent(applyAccent(i === 0 ? "" : c)); }} />).map((btn, i) => <span key={ACCENTS[i]} className="sw-item">{btn}<small>{accentName(i === 0 ? "" : ACCENTS[i], lang)}</small></span>)}
+                <span className="sw-item"><label className={"sw-own" + (own ? " on" : "")} style={own ? { background: accent } : undefined}><input type="color" value={accent || ACCENTS[0]} onChange={e => { setHexDraft(null); setAccent(applyAccent(e.target.value)); }} aria-label={lang === "zh" ? "自选颜色" : "Choose a color"} /></label><small>{lang === "zh" ? "自选" : "Your own"}</small></span>
+              </div>
+              {/* the color in force, always written out: type over it for your own, and the swatches and the picker write here too */}
+              <div className="sw-row">
+                <input className="sw-hex" value={hexDraft ?? (accent || ACCENTS[0]).toUpperCase()} onChange={e => { const v = e.target.value.trim(); setHexDraft(v); if (/^#?[0-9a-f]{6}$/i.test(v)) setAccent(applyAccent(v.startsWith("#") ? v : "#" + v)); }} onBlur={() => setHexDraft(null)} aria-label={lang === "zh" ? "十六进制颜色值" : "Hex color"} maxLength={7} spellCheck={false} autoCapitalize="characters" autoComplete="off" />
+                {accent && <Btn onClick={() => { setHexDraft(null); setAccent(applyAccent("")); }}>{lang === "zh" ? "恢复默认" : "Reset"}</Btn>}
               </div>
               {/* the one line of wit on the page, and a true one (Paul Smith): butterfly pea tea turns violet with lemon */}
               <p className="sg-note sw-quip">{lang === "zh" ? "每种颜色都是一种茶。蝶豆花茶加一点柠檬，会从蓝变紫。" : "Each one is a tea. Butterfly pea turns from blue to violet with a squeeze of lemon."}</p>
