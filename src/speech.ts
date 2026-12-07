@@ -82,6 +82,7 @@ export const sttCost = (seconds: number) => (Math.max(STT_MIN_SECONDS, seconds) 
 
 import { snapWords } from "../supabase/functions/_shared/wordsnap.ts";
 import { soundKey } from "../supabase/functions/_shared/phonetic.ts";
+import { simp } from "./zhFold";
 export { snapWords };
 
 /* ---------- Wispr Flow's way (supabase/functions/_shared/dictation.ts): the language spoken, the business's own words,
@@ -110,6 +111,29 @@ export const appleEar = (vendor = typeof navigator !== "undefined" ? navigator.v
  *  (SFSpeechRecognizer); Chrome's has no Wu, so there it listens for Mandarin and the app says so (hearsHere). */
 export const recognizerTag = (v: VoiceLang, ui: "en" | "zh", apple = appleEar()): string =>
   v === "en" ? "en-US" : v === "zh" ? "zh-CN" : v === "yue" ? (apple ? "zh-HK" : "yue-Hant-HK") : v === "wuu" ? (apple ? "wuu-CN" : "zh-CN") : ui === "zh" ? "zh-CN" : "en-US";
+/** Which Traditional characters dictated Chinese lands in (Dec 7), or null to leave it as heard. Cantonese in Hong
+ *  Kong's (這裏, 麪包), the way Chrome's yue-Hant-HK writes it: the device ear (SenseVoice) writes Cantonese in
+ *  Simplified, and a Cantonese speaker in Hong Kong or Flushing reads Traditional. Any Chinese in the forms the app
+ *  shows someone who reads it in 繁 (src/hant.tsx). spoken: the language chosen, or the one the ear heard. */
+export const hantFor = (spoken: string, hant: boolean): "hk" | "tw" | null => (spoken === "yue" ? "hk" : hant ? "tw" : null);
+/** Text in the script chosen (conv: Simplified to Traditional), with the business's own words and the person's
+ *  corrections kept exactly as they typed them: a converter writes 麵 as Hong Kong's 麪, or leaves 面 as 面 where it
+ *  could be either, and "南記粉麵" is a name. */
+export function inScript(text: string, conv: (s: string) => string, words: string[]): string {
+  let out = conv(text);
+  for (const w of words) {
+    // a name of two characters or more: one alone (麵) would change every 面 in 面试
+    if (!/\p{Script=Han}/u.test(w) || [...w].length < 2) continue;
+    // the word converted as it was typed (裡 to Hong Kong's 裏)
+    const c = conv(w);
+    if (c !== w && out.includes(c)) out = out.split(c).join(w);
+    // the word heard in another form of one of its characters (面 for 麵): found with both folded (src/zhFold.ts,
+    // one character for one, so the places line up)
+    const key = simp(w);
+    for (let at = simp(out).indexOf(key); at >= 0; at = simp(out).indexOf(key, at + w.length)) out = out.slice(0, at) + w + out.slice(at + key.length);
+  }
+  return out;
+}
 /** Can this browser's own recognizer hear the language at all? Every one but Shanghainese, which only Apple's lists. */
 export const hearsHere = (v: VoiceLang, apple = appleEar()): boolean => v !== "wuu" || apple;
 

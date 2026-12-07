@@ -4316,3 +4316,21 @@ brand's own site. "Not found" was reported after a search that left out the firs
   and pages like catering or feedback; then its app-store listing. Only after that, news and partner sites.
 - Say where each address was read, and how it was checked, so "not found" names the places searched.
 
+## 2026-12-07: the device ear wrote Cantonese in Simplified characters
+
+**What happened.** Measuring the device ear on accented speech, its Cantonese came back as 伤员送往医院后: SenseVoice
+writes Cantonese in Simplified characters, and the app put that in the box as it was. Chrome's live ear for Cantonese
+(yue-Hant-HK) writes 傷員送往醫院後, and the Cantonese speakers Placetta serves, in Hong Kong, Flushing or San Francisco,
+read Traditional. Downloading the better ear made their words look foreign. Someone reading the app in 繁 got Mandarin in
+Simplified on every route too.
+
+**Why.** The scorer folds Traditional and Simplified into one character (scripts/eval/dictation-score.ts, rightly, for
+accuracy), so a script error is invisible in every accuracy number, and the browser check only took Mandarin.
+
+**Rules.**
+- Dictated Chinese lands in the script its speaker reads (`hantFor` in `src/speech.ts`): Cantonese in Hong Kong's
+  Traditional, any Chinese in Traditional for someone reading in 繁, through the same dictionary as the 繁 button
+  (`src/hantText.ts`), on every route (the device, the browser, the server and the editor). The business's own names
+  and the person's corrections keep the form they typed (`inScript`: 麵, not the dictionary's 麪 or 面).
+- A number that folds a difference away can't be the only check of it: `npm run test:ear` takes Cantonese too and fails
+  on any Simplified character in the box.

@@ -7,7 +7,7 @@ import { greedy, metaOf, readTokens, spell } from "../src/ear/ctc";
 import { EAR_MODELS, earMegabytes, earModelFor, senseLang } from "../src/ear/models";
 import { joinPhrases } from "../src/ear/join";
 import { Phraser } from "../src/ear/phrases";
-import { applyFixes, appleEar, autoLang, cleanSpeech, corrections, dictationRoute, dictationWords, fixHints, fixWords, hearsHere, learnFixes, readFixes, SERVER_EARS, joinHeard, lastReply, newTerms, pickHeard, readResults, snapWords, typedTerms, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, VOICE_LANGS, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
+import { applyFixes, appleEar, autoLang, cleanSpeech, corrections, dictationRoute, dictationWords, fixHints, fixWords, hantFor, hearsHere, inScript, learnFixes, readFixes, SERVER_EARS, joinHeard, lastReply, newTerms, pickHeard, readResults, snapWords, typedTerms, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, VOICE_LANGS, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
 
 let failed = 0, passed = 0;
 const eq = (got: string, want: string, what: string) => { if (got === want) passed++; else { failed++; console.error(`  FAIL ${what}\n    got  ${JSON.stringify(got)}\n    want ${JSON.stringify(want)}`); } };
@@ -253,6 +253,26 @@ console.log("8. the device ear hears only speech (Dec 7: on the live site Done w
   const d = run([zeros(0.2), speech(30)]);
   const total = d.phrases.reduce((n, s) => n + s, 0) + d.rest;
   ok(d.phrases.length === 1 && d.phrases[0] <= 25 && d.phrases[0] > 20 && near(total, 30.2, 0.3), `a long phrase is cut under 25 s, and every word is kept (${d.phrases.map((s) => s.toFixed(1)).join(" + ")} + ${d.rest.toFixed(1)} s)`);
+}
+
+console.log("9. Chinese lands in the script its speaker reads (Dec 7: the device ear wrote Cantonese in Simplified)");
+{
+  eq(String(hantFor("yue", false)), "hk", "Cantonese in Hong Kong's Traditional, as Chrome's yue-Hant-HK writes it");
+  eq(String(hantFor("yue", true)), "hk", "also for someone reading in 繁");
+  eq(String(hantFor("zh", true)), "tw", "Mandarin in the forms the 繁 app shows");
+  eq(String(hantFor("zh", false)), "null", "and as heard for someone reading in 简");
+  eq(String(hantFor("en", false)), "null", "English as heard");
+  // the site's own dictionary (the 繁 button's): Hong Kong's forms for Cantonese
+  const { runInNewContext } = await import("node:vm"), { readFileSync } = await import("node:fs");
+  const g: { OpenCC?: { Converter: (o: { from: string; to: string }) => (s: string) => string } } = {};
+  runInNewContext(readFileSync("site/vendor/opencc-cn2t.js", "utf8"), { globalThis: g, self: g });
+  const hk = g.OpenCC!.Converter({ from: "cn", to: "hk" }), tw = g.OpenCC!.Converter({ from: "cn", to: "tw" });
+  eq(inScript("伤员送往医院后，打斗停止", hk, []), "傷員送往醫院後，打鬥停止", "SenseVoice's Simplified Cantonese, in Traditional");
+  eq(inScript("我们明天去南记粉面拿牌照", hk, ["南記粉麵"]), "我們明天去南記粉麵拿牌照", "a business's name kept as they typed it (the dictionary writes 麵 as 麪)");
+  eq(inScript("帮我查一下这里的面包店", tw, []), "幫我查一下這裡的麵包店", "Mandarin in the 繁 app's forms");
+  eq(inScript("把表格交到湾里面馆", hk, ["灣裡麵館"]), "把表格交到灣裡麵館", "a name typed with Taiwan's 裡 stays so where Hong Kong's would be 裏");
+  eq(inScript("明天面试", hk, ["麵"]), "明天面試", "a single character is no name: 面试 stays an interview");
+  eq(inScript("File my seller's permit", hk, ["Moonleaf Tea"]), "File my seller's permit", "English is untouched");
 }
 
 console.log(failed ? `\ntest:speech FAILED: ${failed} of ${passed + failed}` : `\ntest:speech: all ${passed} checks passed`);
