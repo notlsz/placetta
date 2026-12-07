@@ -11,7 +11,7 @@ import { storageName } from "../storageKey";
 import { humanToken, isCaptchaError } from "./human";
 import { planLink, withoutLink } from "./link";
 import type { Pushed } from "./runFeed";
-import { NO_EARS, type Ear, type Ears } from "../speech";
+import { NO_EARS, SERVER_EARS, type Ear, type Ears } from "../speech";
 
 /* ------------------------------------------------------------------ *
  * Placetta's backend (Supabase): accounts, saved workspaces, private
@@ -65,7 +65,7 @@ export type Filing = {
 };
 export type FilingChannel = "email" | "fax" | "mail" | "portal" | "team";
 export type AgentState = "queued" | "running" | "needs_you" | "done" | "failed" | "handoff" | "held";
-export type AgentLogEntry = { at?: string; en: string; zh: string; kind: string; ref?: string; value?: string };   // value: what was entered (sensitive numbers masked)
+export type AgentLogEntry = { at?: string; en: string; zh: string; kind: string; ref?: string; value?: string; spot?: number[] };   // value: what was entered (sensitive numbers masked)
 export type FilingPayload = {
   form?: Bi; fields: { label: Bi; value: string; from?: Bi }[]; checklist: { label: Bi; state: string; doc?: string }[];
   attachments: { name: string; path: string }[]; does: Bi[]; source?: { label: string; url: string };
@@ -922,8 +922,25 @@ export const addConfirmation = (ws: string, filingId: string, confirmation: stri
 export const teachFiling = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "teach" });
 /** The owner's answer about an agency site's "prove you're human" check: me (one tap), team, route (another way) or ask
  *  (each time). Saved as the workspace's default for that site (captcha_preferences). */
-export const captchaChoice = (ws: string, filingId: string, choice: "me" | "team" | "route" | "ask") =>
+export const captchaChoice = (ws: string, filingId: string, choice: "me" | "team" | "route" | "ask" | "team_month") =>
   fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "captcha_choice", choice });
+/** The 30-day arrangement (captcha_standing): Placetta's team does every agency site's human check until `until`.
+ *  Null when it isn't on. Any member may read it; an owner turns it on (30 days from now) or off. */
+export type CaptchaStanding = { until: string } | null;
+/** "none": this database doesn't have the arrangement yet (the app can reach a project a step behind its code), so the
+ *  switch and the button aren't offered rather than offered and failing. */
+export async function captchaStanding(ws: string): Promise<CaptchaStanding | "none"> {
+  const { data, error } = await supabase().from("captcha_standing").select("until, ended_at").eq("workspace_id", ws).maybeSingle();
+  if (error) return "none";
+  if (!data || data.ended_at || Date.parse(data.until) <= Date.now()) return null;
+  return { until: data.until as string };
+}
+export async function setCaptchaStanding(ws: string, on: boolean): Promise<CaptchaStanding> {
+  const { data, error } = await supabase().rpc("captcha_standing_set", { ws, p_on: on });
+  if (error) throw fromPg(error);
+  const r = data as { on: boolean; until?: string };
+  return r.on && r.until ? { until: r.until } : null;
+}
 /** The hand-signed copy of a wet-signature form, already in Documents: Placetta faxes it. */
 export const signedCopy = (ws: string, filingId: string, path: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "signed", path });
 /** "Mail me the page": Placetta prints a form that needs ink and mails it to this address (with a return envelope to
@@ -1218,12 +1235,13 @@ export type Dictated = { text: string; raw: string; by?: string; edited?: boolea
 /** seconds: how long the clip is (the day's voice budget counts seconds); live: whether this browser can hear on its
  *  own ("0" lets the server use any ear it has). A clip the day's budget can't take comes back as "limit": the app
  *  hears with the browser from then on. */
-export async function transcribe(ws: string, clip: Blob, o: { lang: "auto" | "en" | "zh" | "yue" | "wuu"; words?: string[]; before?: string; seconds?: number; live?: boolean; context?: string }): Promise<Dictated | "limit" | null> {
+export async function transcribe(ws: string, clip: Blob, o: { lang: "auto" | "en" | "zh" | "yue" | "wuu"; words?: string[]; before?: string; seconds?: number; live?: boolean; context?: string; fixes?: { from: string; to: string }[] }): Promise<Dictated | "limit" | null> {
   const s = await getSession(); if (!s) return null;
   const form = new FormData();
   form.set("workspace_id", ws); form.set("lang", o.lang); form.set("words", (o.words ?? []).join("\n")); form.set("before", (o.before ?? "").slice(-1000));
   if (o.seconds) form.set("seconds", String(Math.round(o.seconds)));
   if (o.context) form.set("context", o.context.slice(-400));
+  if (o.fixes?.length) form.set("fixes", JSON.stringify(o.fixes.slice(0, 20)));
   form.set("live", o.live === false ? "0" : "1");
   form.set("audio", clip, "clip." + (/wav/.test(clip.type) ? "wav" : /mp4/.test(clip.type) ? "mp4" : /ogg/.test(clip.type) ? "ogg" : "webm"));
   const res = await net(`${URL_}/functions/v1/tts`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${s.access_token}` }, body: form }).catch(() => null);
@@ -1234,17 +1252,17 @@ export async function transcribe(ws: string, clip: Blob, o: { lang: "auto" | "en
 }
 /** What the browser's own recognizer heard, edited the same way: the text, and whether the editor edited it (false: the
  *  business's words were put back but no model answered). null when the server can't be reached: keep what was heard. */
-export async function polishSpeech(ws: string, text: string, o: { lang: "auto" | "en" | "zh" | "yue" | "wuu"; words?: string[]; before?: string; alts?: string[]; context?: string }, signal?: AbortSignal): Promise<{ text: string; edited: boolean } | null> {
+export async function polishSpeech(ws: string, text: string, o: { lang: "auto" | "en" | "zh" | "yue" | "wuu"; words?: string[]; before?: string; alts?: string[]; context?: string; fixes?: { from: string; to: string }[] }, signal?: AbortSignal): Promise<{ text: string; edited: boolean } | null> {
   const s = await getSession(); if (!s) return null;
   const res = await net(`${URL_}/functions/v1/tts`, { method: "POST", signal, headers: { "content-type": "application/json", apikey: KEY, Authorization: `Bearer ${s.access_token}` },
-    body: JSON.stringify({ action: "polish", workspace_id: ws, text, lang: o.lang, words: o.words ?? [], before: (o.before ?? "").slice(-1000), alts: (o.alts ?? []).slice(0, 8), context: (o.context ?? "").slice(-400) }) }).catch(() => null);
+    body: JSON.stringify({ action: "polish", workspace_id: ws, text, lang: o.lang, words: o.words ?? [], before: (o.before ?? "").slice(-1000), alts: (o.alts ?? []).slice(0, 8), context: (o.context ?? "").slice(-400), fixes: (o.fixes ?? []).slice(0, 20) }) }).catch(() => null);
   if (!res?.ok) return null;
   const j = await res.json().catch(() => null) as { text?: string; edited?: boolean } | null;
   return typeof j?.text === "string" && j.text.trim() ? { text: j.text, edited: j.edited !== false } : null;
 }
 /** Which ear the server hears each language with (src/speech.ts Ears): asked once a visit. */
 let earP: Promise<Ears> | null = null;
-const EAR_NAMES = new Set(["wispr", "openai", "azure", "whisper"]);
+const EAR_NAMES = new Set<string>(SERVER_EARS);
 export function voiceEar(): Promise<Ears> {
   earP ??= (async () => {
     const s = await getSession(); if (!s) return NO_EARS;

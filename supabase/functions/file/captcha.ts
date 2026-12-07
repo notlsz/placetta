@@ -16,6 +16,23 @@ export const CAPTCHA_ASK_REF = "captcha_choice";
 export const CAPTCHA_CHOICES: CaptchaChoice[] = ["ask", "me", "team", "route"];
 export const isChoice = (v: unknown): v is CaptchaChoice => typeof v === "string" && (CAPTCHA_CHOICES as string[]).includes(v);
 
+/** The fifth answer (2026-12-07): "do every human check for me for 30 days". Not a choice saved for one site: a standing
+ *  answer for the whole workspace (captcha_standing), in force 30 days, under which a person on Placetta's team does the
+ *  check on any agency's site that has no answer of its own. For this filing it then goes on as "team". Still a person
+ *  every time: nothing here, or anywhere, has software answer a CAPTCHA. */
+export const TEAM_MONTH = "team_month";
+export const STANDING_DAYS = 30;
+/** The site's own answer, or the standing one where the owner gave the site none (or "ask each time"). */
+export function withStanding(own: CaptchaChoice | null, standing: { choice?: unknown; until?: unknown; ended_at?: unknown } | null | undefined, now = Date.now()): CaptchaChoice | null {
+  if (own && own !== "ask") return own;
+  const live = !!standing && standing.choice === "team" && !standing.ended_at && typeof standing.until === "string" && Date.parse(standing.until) > now;
+  return live ? "team" : own;
+}
+export const STANDING_SAID: Bi = {
+  en: "For the next 30 days a person on Placetta's team does every \"prove you're human\" check for you, on any agency's site, and Odelia carries on. You can stop this in Settings.",
+  zh: "接下来 30 天内，任何机构网站出现“证明您是真人”验证时，都由快哉团队的工作人员为您完成，Odelia 随后继续办理。您可以在设置中随时停止。",
+};
+
 /** About how many days each way takes to reach the agency: a portal and a fax arrive the same day, an email the same day
  *  or the next, a letter about five (USPS First-Class, 1 to 5 business days). An estimate, said as one. */
 export const CHANNEL_DAYS: Record<"portal" | "email" | "fax" | "mail", number> = { portal: 0, email: 1, fax: 0, mail: 5 };

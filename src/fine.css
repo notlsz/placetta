@@ -855,7 +855,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 }
 
 /* Odelia's browser (src/OdeliaBrowser.tsx): the agency's page in a window with an address bar, what she's doing and
-   one button that changes hands; framed in blue while the page is yours. After Claude's browser pane. */
+   one button that changes hands; ringed by whoever has it, her or you (src/presence.ts). After Claude's browser pane. */
 .modal:has(.obr) { width: min(1080px, 100%); height: min(860px, calc(100% - 32px)); }
 .obr { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; padding: 18px 22px 16px; }
 .obr-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -863,7 +863,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .obr-t b { font: 400 22px/1.2 var(--serif); letter-spacing: -.01em; white-space: nowrap; }
 .obr-t small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ink3); }
 .obr-win { display: flex; flex-direction: column; flex: 1; min-height: 0; border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: 0 0 0 1px var(--line); transition: box-shadow .2s; }
-.obr.m-mine .obr-win, .obr.m-step .obr-win { box-shadow: 0 0 0 2px var(--blue); }
+/* whoever has the page rings the window (src/presence.ts): room below it for the name hung from its corner */
+.obr:is(.m-watch, .m-asked, .m-mine, .m-step) .obr-win { margin-bottom: 20px; }
 .obr-bar { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 8px 8px 10px; background: var(--mist2); }
 .obr-addr { display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--card); font-size: 13px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .obr-addr svg { flex: none; width: 12px; height: 12px; color: var(--ink3); }
@@ -895,8 +896,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .obr-in input { width: 100%; height: 36px; padding: 0 10px; border-radius: 4px; border: 1px solid #B9B9B4; background: #fff; color: #1B1B1B; font: 14px var(--sans); }
 .obr-in input[readonly] { background: #F6F6F3; }
 .obr-in input:focus { outline: 2px solid #2D5F96; outline-offset: 1px; }
-.obr-f.now .obr-in input { border-color: #2D5F96; box-shadow: 0 0 0 3px rgba(45, 95, 150, .22); }
-.obr-cur { position: absolute; right: 8px; top: -9px; padding: 0 7px; border-radius: 6px; background: #2D5F96; color: #fff; font: 600 10.5px/16px var(--sans); font-style: normal; pointer-events: none; }
 .obr-site-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 .obr-site-act small { flex: 1 1 100%; text-align: right; font-size: 12.5px; color: #4A4A48; }
 .obr-sbtn { height: 34px; padding: 0 16px; border-radius: 4px; border: 1px solid #B9B9B4; background: #fff; color: #1B1B1B; font: 500 13.5px var(--sans); }

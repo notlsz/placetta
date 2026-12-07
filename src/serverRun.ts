@@ -27,6 +27,7 @@ import { applyHeld, goPlan, ownerCommand } from "./held";
 import { addUndo, recorder, undoTitle, type UndoRec } from "./rewind";
 import type { Notice } from "./businessRules";
 import { emailsIn } from "./guard";
+import { hostsIn } from "./security/registry";
 import { mcpReads } from "./mcp";
 import { secureTools, Shield, type ToolLog } from "./security/secure";
 import { newRunPolicy, type Actor } from "./security/policy";
@@ -420,7 +421,7 @@ async function roundsLoop(o: {
   }
   // the person's own words (the request and their earlier turns) are where trusted addresses come from; hidden characters
   // in them (zero-width, direction marks, tag characters) are taken out before any model reads them
-  for (const m of st.messages) if (m.role === "user" && typeof m.content === "string") { const n = neutralize(m.content, { html: false }); if (n.changed) m.content = n.text; shield.trust(emailsIn(n.text)); }
+  for (const m of st.messages) if (m.role === "user" && typeof m.content === "string") { const n = neutralize(m.content, { html: false }); if (n.changed) m.content = n.text; shield.trust(emailsIn(n.text)); shield.trustHosts(hostsIn(n.text)); }
   if (st.request) { const n = neutralize(st.request, { html: false }); st.request = n.text; }
   const save = (): RunState => ({ ...st, lastToolAt: made.lastToolAt, made: { apps: [...made.apps], approvals: made.approvals, memory: made.memory, skills: made.skills, files: made.files, matches: made.matches, table: made.table, ...(made.asks?.length ? { asks: made.asks } : {}), ...(made.show ? { show: made.show } : {}),
     ...(made.job ? { job: made.job } : {}), ...(made.split?.length ? { split: made.split } : {}) }, undo: rec.recs(), outside,

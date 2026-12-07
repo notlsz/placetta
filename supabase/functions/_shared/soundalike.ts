@@ -62,6 +62,10 @@ export function apart(a: string, b: string, lang: Heard = "auto"): number {
 
 export type Alike = { from: string; to: string };
 
+/** Cantonese as Hong Kong writes it: traditional characters, where an ear wrote it in simplified ones (text that is
+ *  traditional already, even in part, is left as it is). */
+export const traditional = (text: string): string => (toCn(text) !== text ? text : toHk(text));
+
 /** The business's Chinese words heard as sound-alikes: the text with the long ones put back, what was put back, and
  *  the short ones for the editor to judge. */
 export function snapSoundAlikes(text: string, words: string[], lang: Heard = "auto"): { text: string; fixed: Alike[]; hints: Alike[] } {

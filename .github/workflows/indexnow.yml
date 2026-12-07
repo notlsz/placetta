@@ -7,14 +7,26 @@ on:
   workflow_dispatch:
     inputs:
       all: { description: "Send every URL in the sitemaps", type: boolean, default: false }
-permissions: { contents: read }
+permissions: { contents: read, deployments: read }
 jobs:
   ping:
     if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with: { ref: "${{ github.event.deployment.sha || github.sha }}" }
+        # enough history to compare the sitemaps with the last deploy's
+        with: { ref: "${{ github.event.deployment.sha || github.sha }}", fetch-depth: 300 }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22 }
-      - run: node scripts/indexnow.mjs ${{ inputs.all && '--all' || '' }}
+      # the production deploy before this one: only pages whose sitemap entry changed since then are sent
+      - name: The last production deploy
+        id: prev
+        env: { GH_TOKEN: "${{ github.token }}", THIS: "${{ github.event.deployment.sha || github.sha }}" }
+        run: |
+          # the newest earlier deploy that went live: one that failed never showed its pages to anyone
+          gh api "repos/${{ github.repository }}/deployments?environment=Production&per_page=20" --jq ".[] | select(.sha != \"$THIS\") | \"\(.id) \(.sha)\"" 2>/dev/null | head -8 > prev.txt || true
+          while read -r id sha; do
+            live=$(gh api "repos/${{ github.repository }}/deployments/$id/statuses?per_page=10" --jq '[.[].state] | index("success") != null' 2>/dev/null || true)
+            if [ "$live" = "true" ]; then echo "sha=$sha" >> "$GITHUB_OUTPUT"; break; fi
+          done < prev.txt
+      - run: node scripts/indexnow.mjs ${{ inputs.all && '--all' || '' }} ${{ steps.prev.outputs.sha && format('--base {0}', steps.prev.outputs.sha) || '' }}

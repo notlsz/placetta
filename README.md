@@ -1,5 +1,7 @@
 # Placetta
 
+**[placetta.com](https://www.placetta.com/)**: the product. **[placetta.com/guides](https://www.placetta.com/guides/)**: what a business files to open, city by city, each value read on the agency's own page.
+
 Licenses, permits and daily compliance for restaurant and retail chains. The agent researches what each store needs on the agencies' own sites, fills the applications and asks for approval; the Placetta team files them; the customer pays agency fees directly by link. Every store gets an inspection-readiness score and the three numbers that show the value: opened on time, stayed open, no fines.
 
 Two builds come from this repo:

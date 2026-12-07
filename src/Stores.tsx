@@ -1,4 +1,5 @@
 import { inspectionsFor } from "./inspections/forStore";
+import { OutcomeIcon } from "./OutcomeIcon";
 import { Standing } from "./Standing";
 import { StoreTools, type ToolKey } from "./StoreTools";
 import { SetSheet } from "./SetUI";
@@ -17,7 +18,7 @@ import { I, Pill, StatusChip } from "./ui";
 import { saveFile } from "./files";
 import { parseStoreList, permitsOnOpening, planCsv, planStores, toWorkspace, type FormStat } from "./plan";
 import * as api from "./cloud/api";
-import { AgentBot, StoreBot } from "./Bot";
+import { StoreBot } from "./Bot";
 import { storeOf, type Job } from "./jobs";
 import { PlanCard, WatchLink } from "./Work";
 import { firstSentence } from "./phrase";
@@ -79,13 +80,13 @@ function Value({ s, big }: { s: Store; big?: boolean }) {
   const { b } = useApp();
   const v = valueOf(s);
   const rows = [
-    { k: B("Open on time", "按期开业"), v: v.onTime, ok: v.good[0] },
-    { k: B("Stay open", "持续营业"), v: v.open, ok: v.good[1] },
-    { k: B("No fines", "零罚款"), v: v.fines, ok: v.good[2] },
+    { k: B("Open on time", "按期开业"), v: v.onTime, ok: v.good[0], m: v.marks[0] },
+    { k: B("Stay open", "持续营业"), v: v.open, ok: v.good[1], m: v.marks[1] },
+    { k: B("No fines", "零罚款"), v: v.fines, ok: v.good[2], m: v.marks[2] },
   ];
   return (
     <dl className={"value" + (big ? " big" : "")}>
-      {rows.map((r, i) => <div key={i} className={r.ok ? "ok" : "warn"}><dt>{b(r.k)}</dt><dd>{b(r.v)}</dd></div>)}
+      {rows.map((r, i) => <div key={i} className={r.ok ? "ok" : "warn"}><OutcomeIcon kind={r.m.kind} tone={r.m.tone} size={big ? 36 : 22} /><dt>{b(r.k)}</dt><dd>{b(r.v)}</dd></div>)}
     </dl>
   );
 }
@@ -167,7 +168,7 @@ function StoreRow({ s: raw, onOpen }: { s: Store; onOpen: () => void }) {
         {/* the store's licenses, one mark each, the same signature as Home (Paul Smith): done, with the agency, to do */}
         {!CLASSIC_STORES && s.stage !== "open" && marks.length > 1 && marks.length <= 24 && <span className="hm-segs sr-segs" role="img" aria-label={zh ? `${marks.filter(m => m === "done").length}/${marks.length} 项执照已办好` : `${marks.filter(m => m === "done").length} of ${marks.length} licenses done`}>{marks.map((m, i) => <i key={i} className={m} />)}</span>}
         {!CLASSIC_STORES && needs && <em className="sr-step">{step ? `${step.replace(/^(your approval|您的批准)[:：]\s*/i, zh ? "批准：" : "Approve: ").replace(/[.。]\s*$/, "")}${waiting + expiring > 1 ? (zh ? `，另有 ${waiting + expiring - 1} 项` : `, and ${waiting + expiring - 1} more`) : ""}` : needs}</em>}
-        {!CLASSIC_STORES && doing && <span className="sr-she"><span className="sr-she-bot" aria-hidden="true"><AgentBot size={16} interactive={false} /></span>{(() => { const full = b(doing.title), nm = b(s.name); const t = full.startsWith(nm) ? full.slice(nm.length).replace(/^[:：,，]\s*/, "") : full; return zh ? `我在做：${t}` : `I'm on it: ${t}`; })()}</span>}</span>
+        {!CLASSIC_STORES && doing && <span className="sr-she"><i className="sr-she-dot" aria-hidden="true" />{(() => { const full = b(doing.title), nm = b(s.name); const t = full.startsWith(nm) ? full.slice(nm.length).replace(/^[:：,，]\s*/, "") : full; return zh ? `我在做：${t}` : `I'm on it: ${t}`; })()}</span>}</span>
       {CLASSIC_STORES ? (needs ? <em className="sr-need">{needs}</em> : <span className="sr-ok">{zh ? "没有需要您的" : "Nothing needs you"}</span>) : when ? <span className={"sr-when" + (cert ? sevOf(daysUntil(cert.expires)) : "")}>{when}</span> : null}
       <I.chevR />
     </button>
@@ -609,7 +610,7 @@ export function Stores() {
       {!CLASSIC_STORES && stores.length > 0 ? (<>
         <div className="store-rows">{stores.map(x => <StoreRow key={x.id} s={x} onOpen={() => setOpen(x.id)} />)}</div>
         {/* Odelia's one line under the stores (Paul Smith): the next thing a growing owner does, one tap to start it */}
-        {!CLASSIC_STORES && <button type="button" className="st-next" disabled={busy} onClick={() => ask(lang === "zh" ? "我要再开一家店。" : "I'm opening another store.")}><span className="st-next-bot" aria-hidden="true"><AgentBot size={22} interactive={false} /></span><span className="st-next-tx">{lang === "zh" ? "要再开一家店？告诉我地址。" : "Opening another store? Tell me the address."}</span><I.chevR /></button>}
+        {!CLASSIC_STORES && <button type="button" className="st-next" disabled={busy} onClick={() => ask(lang === "zh" ? "我要再开一家店。" : "I'm opening another store.")}><span className="st-next-bot" aria-hidden="true"><I.plus /></span><span className="st-next-tx">{lang === "zh" ? "要再开一家店？告诉我地址。" : "Opening another store? Tell me the address."}</span><I.chevR /></button>}
         {/* where each country and city stands, then the map it points into (src/Standing.tsx) */}
         <Standing onOpen={setOpen} />
         <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} /></Suspense></Guard>

@@ -17,6 +17,7 @@
 export const SCOPES = ["status", "deadlines", "readiness", "plan", "filings"] as const;
 /** Registrations and token requests per address per minute. */
 export const PER_IP_OAUTH = 30;
+export const REG_PER_HOUR = 300;
 
 export type Grant = { access_token?: string; token_type?: string; expires_in?: number; refresh_token?: string; scope?: string; error?: string };
 export type OAuthDeps = {
@@ -102,7 +103,9 @@ export async function oauthRoute(req: Request, d: OAuthDeps): Promise<Response |
 
   if (which === "register") {
     if (req.method !== "POST") return json(405, { error: "invalid_request" });
-    if (!(await d.limit(`mcp-oauth-reg:${ip}`, PER_IP_OAUTH, 60))) return json(429, { error: "slow_down", error_description: "Too many registrations. Try again in a minute." }, { "Retry-After": "60" });
+    // the address is the caller's own word (the first x-forwarded-for entry), so registrations, which write a row each,
+    // also share one ceiling: 300 an hour across everyone (an assistant registers once, so real use is a handful a day)
+    if (!(await d.limit(`mcp-oauth-reg:${ip}`, PER_IP_OAUTH, 60)) || !(await d.limit("mcp-oauth-reg:all", REG_PER_HOUR, 3600))) return json(429, { error: "slow_down", error_description: "Too many registrations. Try again in a minute." }, { "Retry-After": "60" });
     let body: Record<string, unknown>;
     try { body = JSON.parse(await req.text()); } catch { return json(400, { error: "invalid_client_metadata", error_description: "The body isn't JSON." }); }
     const redirects = Array.isArray(body?.redirect_uris) ? body.redirect_uris.filter((x): x is string => typeof x === "string") : [];

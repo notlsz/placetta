@@ -101,6 +101,9 @@
 .cloud-still { position: relative; display: inline-block; flex: none; }
 .cloud-still .cs-floater { position: absolute; inset: 0; animation: cs-float-still 6.4s ease-in-out infinite; transform-origin: 50% 90%; will-change: transform; }
 .cloud-still img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+/* the holidays' stills (Bot.tsx) are the whole plush canvas, half as big again on every side, so the Christmas hat's tip
+   has room above her: drawn over the same box, the cloud lands exactly where the square stills put it */
+.cloud-still img.wide { inset: -25%; width: 150%; height: 150%; }
 .cloud-still img.in { animation: bot-in .28s cubic-bezier(.3, 1.5, .5, 1) both; }
 .cloud-still img.out { animation: bot-out .24s ease-out both; }
 .odelia-bot.busy .cs-floater { animation: cs-bob 1.1s ease-in-out infinite; }

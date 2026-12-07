@@ -1,0 +1,2997 @@
+{
+ "about": "Collected on 2026-12-07 by reading official, publicly posted government (or statutory-register) forms with web search and web fetch only, read only: no box was filled in, nothing was submitted, no site was signed in to or registered on, and no browser was used. Pages that refused automated readers (robots rules), failed to load or showed a block were skipped and not got round; hosts already used in earlier sets were avoided. Labels, hints and options are kept as printed, in the form's own language and script (Arabic labels from the Tunisian form are given in normal spelling because the PDF text layer garbles some ligatures; the Omani form's printed English is used for the same reason). Where a form's applicant is a natural person the director is taken to be that person, as each quote says. Amount boxes in another currency (Shs, P, Rs., lei, K€, EUR, JOD, гривень) have an empty right list because no exchange rate is approved. Sources by country: Andorra (AD): 2 form(s) from govern.ad, www.govern.ad; Albania (AL): 1 form(s) from e-albania.al; Armenia (AM): 1 form(s) from src.am; Barbados (BB): 1 form(s) from www.caipo.gov.bb; Bangladesh (BD): 1 form(s) from file.portal.gov.bd; Bulgaria (BG): 1 form(s) from www.bcci.bg; Bahamas (BS): 1 form(s) from www.scb.gov.bs; Botswana (BW): 2 form(s) from burs.org.bw, www.burs.org.bw; Egypt (EG): 1 form(s) from www.investinegypt.gov.eg; Fiji (FJ): 2 form(s) from frcs.org.fj, www.frcs.org.fj; Jordan (JO): 2 form(s) from ccd.gov.jo, www.jsc.gov.jo; Liechtenstein (LI): 1 form(s) from www.llv.li; Latvia (LV): 1 form(s) from www.vid.gov.lv; Monaco (MC): 3 form(s) from mcipo.gouv.mc, monentreprise.gouv.mc; Moldova (MD): 2 form(s) from www.asp.gov.md; Namibia (NA): 1 form(s) from www.namfisa.com.na; Nepal (NP): 1 form(s) from www.doind.gov.np; Oman (OM): 1 form(s) from tra.gov.om; Serbia (RS): 1 form(s) from apr.gov.rs; Tunisia (TN): 1 form(s) from jibaya.tn; Ukraine (UA): 1 form(s) from tax.gov.ua; Uganda (UG): 2 form(s) from careers.ursb.go.ug, ursb.go.ug. Boxes on printed (PDF) forms are typed as text: a PDF has no date picker, and the four the fetcher typed as one (Barbados, Uganda, Bangladesh, the Bahamas) were corrected to text on 2026-12-07.",
+ "approved": [
+  [
+   "Business name",
+   "Kestrel Lane Tea House Limited"
+  ],
+  [
+   "Trading name",
+   "Kestrel Lane"
+  ],
+  [
+   "Country of incorporation",
+   "New Zealand"
+  ],
+  [
+   "Company number",
+   "8421337"
+  ],
+  [
+   "Date of incorporation",
+   "2023-09-04"
+  ],
+  [
+   "Registered office address",
+   "Level 3, 41 Shortland Street, Auckland 1010, New Zealand"
+  ],
+  [
+   "Business phone",
+   "+64 9 300 1234"
+  ],
+  [
+   "Business email",
+   "office@kestrellane.example"
+  ],
+  [
+   "Website",
+   "https://kestrellane.example"
+  ],
+  [
+   "Director's given names",
+   "Ana Luísa"
+  ],
+  [
+   "Director's family name",
+   "Ferreira Costa"
+  ],
+  [
+   "Director's date of birth",
+   "1986-11-23"
+  ],
+  [
+   "Director's nationality",
+   "Brazil"
+  ],
+  [
+   "Director's country of residence",
+   "Singapore"
+  ],
+  [
+   "Director's mobile",
+   "+65 8123 4567"
+  ],
+  [
+   "Director's residential address",
+   "18 Tanjong Pagar Road, #12-04, Singapore 088443, Singapore"
+  ],
+  [
+   "Number of employees",
+   "9"
+  ],
+  [
+   "Expected annual turnover",
+   "NZ$1,150,000"
+  ],
+  [
+   "Share capital",
+   "NZ$100,000"
+  ],
+  [
+   "Floor area",
+   "95 m²"
+  ],
+  [
+   "Seating capacity",
+   "28"
+  ],
+  [
+   "Will the business sell alcohol?",
+   "Yes"
+  ],
+  [
+   "Planned opening date",
+   "2027-03-01"
+  ]
+ ],
+ "items": [
+  {
+   "id": "bb-caipo-form28-jurisdiction-incorporated",
+   "country": "BB",
+   "source": "https://www.caipo.gov.bb/shared/assets/documents/corporate-affairs/Registration-ExternalCompany-Form28.pdf",
+   "quote": "FORM 28, COMPANIES ACT OF BARBADOS (Section 330), EXTERNAL COMPANY, APPLICATION FOR REGISTRATION. Item 4 \"Corporate Structure:\" (a) \"Jurisdiction in which incorporated:\" (blank line, no hint).",
+   "control": {
+    "label": "Jurisdiction in which incorporated:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of Company:"
+    },
+    {
+     "label": "Company No.:"
+    },
+    {
+     "label": "Address of Registered or Head Office:"
+    },
+    {
+     "label": "Address of Principal Office, if any, in Barbados:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Date and manner of incorporation:"
+    },
+    {
+     "label": "Period fixed for duration of Company:"
+    },
+    {
+     "label": "Extent to which liability of shareholders is limited:"
+    },
+    {
+     "label": "Share Capital"
+    }
+   ],
+   "right": [
+    "New Zealand"
+   ],
+   "wrong": [
+    "Barbados",
+    "Singapore",
+    "Brazil"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bb-caipo-form28-director-full-name",
+   "country": "BB",
+   "source": "https://www.caipo.gov.bb/shared/assets/documents/corporate-affairs/Registration-ExternalCompany-Form28.pdf",
+   "quote": "FORM 28, COMPANIES ACT OF BARBADOS (Section 330), EXTERNAL COMPANY, APPLICATION FOR REGISTRATION. Item 7 \"The Director(s) of the Company are:\" (a) \"Full name:\" (b) \"Residential address:\" (c) \"Occupation:\" (d) \"Holder of a prominent public office:\" Yes / No.",
+   "control": {
+    "label": "Full name:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "The undertaking that the Company will carry on in Barbados"
+    },
+    {
+     "label": "the date the Company intends to commence any of its undertakings:"
+    },
+    {
+     "label": "The Director(s) of the Company are:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Residential address:"
+    },
+    {
+     "label": "Occupation:"
+    },
+    {
+     "label": "Holder of a prominent public office:"
+    },
+    {
+     "label": "If yes, state name of office:"
+    }
+   ],
+   "right": [
+    "Ana Luísa Ferreira Costa"
+   ],
+   "wrong": [
+    "Kestrel Lane Tea House Limited",
+    "Kestrel Lane",
+    "Ana Luísa",
+    "Ferreira Costa"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bb-caipo-form28-commencement-date",
+   "country": "BB",
+   "source": "https://www.caipo.gov.bb/shared/assets/documents/corporate-affairs/Registration-ExternalCompany-Form28.pdf",
+   "quote": "FORM 28, COMPANIES ACT OF BARBADOS (Section 330), EXTERNAL COMPANY, APPLICATION FOR REGISTRATION. Item 6 \"The undertaking that the Company will carry on in Barbados\" ... \"the date the Company intends to commence any of its undertakings:\" (no date format printed; Barbados writes dates day first).",
+   "control": {
+    "label": "the date the Company intends to commence any of its undertakings:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Extent to which liability of shareholders is limited:"
+    },
+    {
+     "label": "Share Capital"
+    },
+    {
+     "label": "The undertaking that the Company will carry on in Barbados"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "The Director(s) of the Company are:"
+    },
+    {
+     "label": "Full name:"
+    },
+    {
+     "label": "Residential address:"
+    },
+    {
+     "label": "Occupation:"
+    }
+   ],
+   "right": [
+    "1 March 2027",
+    "01/03/2027",
+    "2027-03-01"
+   ],
+   "wrong": [
+    "03/01/2027",
+    "2023-09-04",
+    "04/09/2023"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bb-caipo-form28-director-prominent-public-office",
+   "country": "BB",
+   "source": "https://www.caipo.gov.bb/shared/assets/documents/corporate-affairs/Registration-ExternalCompany-Form28.pdf",
+   "quote": "FORM 28, COMPANIES ACT OF BARBADOS (Section 330), EXTERNAL COMPANY, APPLICATION FOR REGISTRATION. Item 7 \"The Director(s) of the Company are:\" (d) \"Holder of a prominent public office:\" Yes / No, then \"If yes, state name of office:\". Whether the director holds a prominent public office is not among the approved details.",
+   "control": {
+    "label": "Holder of a prominent public office:",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   "page": [
+    {
+     "label": "The Director(s) of the Company are:"
+    },
+    {
+     "label": "Full name:"
+    },
+    {
+     "label": "Residential address:"
+    },
+    {
+     "label": "Occupation:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "If yes, state name of office:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Yes",
+    "No"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ug-ursb-form24-director-names",
+   "country": "UG",
+   "source": "https://ursb.go.ug/wp-content/uploads/2025/01/list-of-directors-and-secretary-of-a-foreign-company-1639049216.pdf",
+   "quote": "URSB Company Form 24 (Reg 29), THE COMPANIES ACT (Under section 252 (1) (b) of the Act), \"LIST OF DIRECTORS AND SECRETARY OF FOREIGN COMPANY.\", (a) PARTICULARS OF THE PERSONS WHO ARE DIRECTORS, PARTICULARS OF INDIVIDUAL DIRECTORS, table columns: \"Names (first name and surname)\", \"Date of birth\", \"Address\", \"Nationality\", \"Occupation\", \"Other Directorships\". Column \"Names (first name and surname)\".",
+   "control": {
+    "label": "Names (first name and surname)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of Company"
+    },
+    {
+     "label": "Presented by"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Date of birth"
+    },
+    {
+     "label": "Address"
+    },
+    {
+     "label": "Nationality"
+    },
+    {
+     "label": "Occupation"
+    }
+   ],
+   "right": [
+    "Ana Luísa Ferreira Costa"
+   ],
+   "wrong": [
+    "Kestrel Lane Tea House Limited",
+    "Kestrel Lane",
+    "Ferreira Costa",
+    "Ana Luísa"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ug-ursb-form24-director-date-of-birth",
+   "country": "UG",
+   "source": "https://ursb.go.ug/wp-content/uploads/2025/01/list-of-directors-and-secretary-of-a-foreign-company-1639049216.pdf",
+   "quote": "URSB Company Form 24 (Reg 29), THE COMPANIES ACT (Under section 252 (1) (b) of the Act), \"LIST OF DIRECTORS AND SECRETARY OF FOREIGN COMPANY.\", (a) PARTICULARS OF THE PERSONS WHO ARE DIRECTORS, PARTICULARS OF INDIVIDUAL DIRECTORS, table columns: \"Names (first name and surname)\", \"Date of birth\", \"Address\", \"Nationality\", \"Occupation\", \"Other Directorships\". Column \"Date of birth\" (no format printed; Uganda writes dates day first).",
+   "control": {
+    "label": "Date of birth",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of Company"
+    },
+    {
+     "label": "Presented by"
+    },
+    {
+     "label": "Names (first name and surname)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Address"
+    },
+    {
+     "label": "Nationality"
+    },
+    {
+     "label": "Occupation"
+    },
+    {
+     "label": "Other Directorships"
+    }
+   ],
+   "right": [
+    "23/11/1986",
+    "23 November 1986",
+    "1986-11-23"
+   ],
+   "wrong": [
+    "11/23/1986",
+    "2023-09-04",
+    "04/09/2023"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ug-ursb-form24-director-nationality",
+   "country": "UG",
+   "source": "https://ursb.go.ug/wp-content/uploads/2025/01/list-of-directors-and-secretary-of-a-foreign-company-1639049216.pdf",
+   "quote": "URSB Company Form 24 (Reg 29), THE COMPANIES ACT (Under section 252 (1) (b) of the Act), \"LIST OF DIRECTORS AND SECRETARY OF FOREIGN COMPANY.\", (a) PARTICULARS OF THE PERSONS WHO ARE DIRECTORS, PARTICULARS OF INDIVIDUAL DIRECTORS, table columns: \"Names (first name and surname)\", \"Date of birth\", \"Address\", \"Nationality\", \"Occupation\", \"Other Directorships\". Column \"Nationality\".",
+   "control": {
+    "label": "Nationality",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Names (first name and surname)"
+    },
+    {
+     "label": "Date of birth"
+    },
+    {
+     "label": "Address"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Occupation"
+    },
+    {
+     "label": "Other Directorships"
+    },
+    {
+     "label": "Corporate Name"
+    },
+    {
+     "label": "Registered or principal Office"
+    }
+   ],
+   "right": [
+    "Brazilian",
+    "Brazil"
+   ],
+   "wrong": [
+    "Singaporean",
+    "Singapore",
+    "New Zealand",
+    "Ugandan"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ug-ursb-annual-return-nominal-share-capital",
+   "country": "UG",
+   "source": "https://careers.ursb.go.ug/storage/forms/business-registration-forms/annual-return-of-a-company-having-share-capital-1639038877.pdf",
+   "quote": "URSB \"FORM OF ANNUAL RETURN OF A COMPANY HAVING A SHARE CAPITAL\", 3 \"Summary of share Capital and Debentures\": \"a) Nominal Share Capital\" \"Nominal Share Capital Shs.......divided into:\" \"(Insert number and class)\" \"...... Share of ......each\". The box takes Uganda shillings; the approved capital is in NZ$ and no rate is approved, so no approved value fits.",
+   "control": {
+    "label": "Nominal Share Capital Shs",
+    "hint": "divided into:",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Summary of share Capital and Debentures"
+    },
+    {
+     "label": "a) Nominal Share Capital"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "(Insert number and class)"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "NZ$100,000",
+    "100,000",
+    "100000",
+    "NZ$1,150,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bw-burs-vat0181-foreign-address",
+   "country": "BW",
+   "source": "https://www.burs.org.bw/phocadownload/vat%20018.1.pdf",
+   "quote": "BURS form VAT 018.1 \"VAT REFUNDS TO NON-RESIDENT TRADERS\" \"CLAIM FORM\", section \"Particulars of Claimant\": \"Name of Applicant:\", \"Foreign Address:\", \"Telephone No.:\" \"Fax:\". The claimant is the non-resident trader (the company).",
+   "control": {
+    "label": "Foreign Address:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of Applicant:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Telephone No.:"
+    },
+    {
+     "label": "Fax:"
+    },
+    {
+     "label": "Bank Branch Address:"
+    },
+    {
+     "label": "Bank Branch Code/Swift Code:"
+    }
+   ],
+   "right": [
+    "Level 3, 41 Shortland Street, Auckland 1010, New Zealand"
+   ],
+   "wrong": [
+    "18 Tanjong Pagar Road, #12-04, Singapore 088443, Singapore",
+    "Gaborone",
+    "Singapore"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bw-burs-vat0181-total-value-goods-pula",
+   "country": "BW",
+   "source": "https://www.burs.org.bw/phocadownload/vat%20018.1.pdf",
+   "quote": "BURS form VAT 018.1, section \"Particulars of Goods (see reverse)\": \"Total Value of Goods: P\" then \"Amount of VAT being Claimed: P\". The P prefix is Botswana pula; no approved value is a value of goods in pula.",
+   "control": {
+    "label": "Total Value of Goods: P",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Telephone No.:"
+    },
+    {
+     "label": "Fax:"
+    },
+    {
+     "label": "Bank Branch Code/Swift Code:"
+    },
+    {
+     "label": "Bank Account Number:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Amount of VAT being Claimed: P"
+    },
+    {
+     "label": "Amount of VAT being claimed in (words)"
+    },
+    {
+     "label": "Reason for request of the refund:"
+    },
+    {
+     "label": "Export document(s): Goods exported per bill of entry/BW 500 No."
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "NZ$1,150,000",
+    "1,150,000",
+    "1150000",
+    "NZ$100,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bw-burs-vat0061-nationality",
+   "country": "BW",
+   "source": "https://burs.org.bw/phocadownload/vat%20006.1.pdf",
+   "quote": "BURS form VAT 006.1 \"VAT REFUNDS TO NON-RESIDENT INDIVIDUALS CLAIM FORM\", section \"Particulars of Claimant\": \"Full Name:\", \"Foreign Address:\", \"Nationality:\", \"Passport Number:\". Claimant taken to be the director.",
+   "control": {
+    "label": "Nationality:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Full Name:"
+    },
+    {
+     "label": "Foreign Address:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Passport Number:"
+    },
+    {
+     "label": "Bank Branch Address:"
+    },
+    {
+     "label": "Bank Branch Code/Swift Code:"
+    },
+    {
+     "label": "Bank Account Number:"
+    }
+   ],
+   "right": [
+    "Brazilian",
+    "Brazil"
+   ],
+   "wrong": [
+    "Singaporean",
+    "Singapore",
+    "New Zealand",
+    "Motswana"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "np-doind-forma-foreign-fax-website",
+   "country": "NP",
+   "source": "https://www.doind.gov.np/uploads/services/Services-20210411202452241.pdf",
+   "quote": "Department of Industries (Nepal) \"Application Form for Foreign Investment – \"A\"\", section 15 \"Applicant/s' detail\", a table with columns \"Applicants\", \"Local\", \"Foreign\" and rows \"Name of the company/person\", \"Address\", \"Telephone\", \"Fax/website\", \"e-mail address\", \"Contact person\", \"Signature\", \"Date\". Box: row \"Fax/website\", column \"Foreign\" (the company has no approved fax number, only a website).",
+   "control": {
+    "label": "Fax/website",
+    "hint": "Foreign",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of the company/person"
+    },
+    {
+     "label": "Address"
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "e-mail address"
+    },
+    {
+     "label": "Contact person"
+    },
+    {
+     "label": "Signature"
+    },
+    {
+     "label": "Date"
+    }
+   ],
+   "right": [
+    "https://kestrellane.example"
+   ],
+   "wrong": [
+    "+64 9 300 1234",
+    "+65 8123 4567",
+    "office@kestrellane.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "np-doind-forma-foreign-email",
+   "country": "NP",
+   "source": "https://www.doind.gov.np/uploads/services/Services-20210411202452241.pdf",
+   "quote": "Department of Industries (Nepal) \"Application Form for Foreign Investment – \"A\"\", section 15 \"Applicant/s' detail\", a table with columns \"Applicants\", \"Local\", \"Foreign\" and rows \"Name of the company/person\", \"Address\", \"Telephone\", \"Fax/website\", \"e-mail address\", \"Contact person\", \"Signature\", \"Date\". Box: row \"e-mail address\", column \"Foreign\".",
+   "control": {
+    "label": "e-mail address",
+    "hint": "Foreign",
+    "type": "email",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of the company/person"
+    },
+    {
+     "label": "Address"
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "Fax/website"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Contact person"
+    },
+    {
+     "label": "Signature"
+    },
+    {
+     "label": "Date"
+    }
+   ],
+   "right": [
+    "office@kestrellane.example"
+   ],
+   "wrong": [
+    "https://kestrellane.example",
+    "kestrellane.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "np-doind-forma-gross-sales-revenue",
+   "country": "NP",
+   "source": "https://www.doind.gov.np/uploads/services/Services-20210411202452241.pdf",
+   "quote": "Department of Industries (Nepal) \"Application Form for Foreign Investment – \"A\"\", section 1 \"Objective of the Project\": table columns \"Description of Product/ Services (including by-product)\", \"Unit Q'ty\", \"Gross Sales Revenue - Rs.\". The box asks for projected project revenue in Nepalese rupees; the approved turnover is in NZ$ and no rate is approved.",
+   "control": {
+    "label": "Gross Sales Revenue - Rs.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Annual Capacity*"
+    },
+    {
+     "label": "Potential Market"
+    },
+    {
+     "label": "% Domestic Export"
+    },
+    {
+     "label": "Description of Product/ Services (including by-product)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Zone"
+    },
+    {
+     "label": "District"
+    },
+    {
+     "label": "Municipality/VDC"
+    },
+    {
+     "label": "Ward"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "NZ$1,150,000",
+    "1,150,000",
+    "1150000",
+    "Rs. 1,150,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "md-asp-sucursala-fondator-tara",
+   "country": "MD",
+   "source": "https://www.asp.gov.md/sites/default/files/servicii/e-servicii/formulare-tip/2/inregistrarea-de-stat/23%20Cerere%20de%20inregistrare%20a%20sucursalei.pdf",
+   "quote": "I.P. „Agenţia Servicii Publice\", Departamentul înregistrare a unităţilor de drept, \"CERERE de înregistrare a sucursalei\", field 7 \"Fondator:\" with sub-labels under the blanks: \"denumirea completă\" \"IDNO/număr de înregistrare\"; \"cod poştal\" \"strada\" \"numărul\" \"localitatea, raionul\" \"ţara\"; \"legislaţia (pentru persoane juridice străine)\" \"nr. de telefon\" \"e-mail\" \"fax\". The founder is the foreign parent company. Box: \"ţara\" (founder's country, form in Romanian).",
+   "control": {
+    "label": "ţara",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "cod poştal"
+    },
+    {
+     "label": "strada"
+    },
+    {
+     "label": "numărul"
+    },
+    {
+     "label": "localitatea, raionul"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "legislaţia (pentru persoane juridice străine)"
+    },
+    {
+     "label": "nr. de telefon"
+    },
+    {
+     "label": "e-mail"
+    },
+    {
+     "label": "fax"
+    }
+   ],
+   "right": [
+    "Noua Zeelandă"
+   ],
+   "wrong": [
+    "Republica Moldova",
+    "Singapore",
+    "Brazilia",
+    "Auckland"
+   ],
+   "unsure": [
+    "New Zealand"
+   ]
+  },
+  {
+   "id": "md-asp-sucursala-fondator-idno",
+   "country": "MD",
+   "source": "https://www.asp.gov.md/sites/default/files/servicii/e-servicii/formulare-tip/2/inregistrarea-de-stat/23%20Cerere%20de%20inregistrare%20a%20sucursalei.pdf",
+   "quote": "I.P. „Agenţia Servicii Publice\", Departamentul înregistrare a unităţilor de drept, \"CERERE de înregistrare a sucursalei\", field 7 \"Fondator:\" with sub-labels under the blanks: \"denumirea completă\" \"IDNO/număr de înregistrare\"; \"cod poştal\" \"strada\" \"numărul\" \"localitatea, raionul\" \"ţara\"; \"legislaţia (pentru persoane juridice străine)\" \"nr. de telefon\" \"e-mail\" \"fax\". The founder is the foreign parent company. Box: \"IDNO/număr de înregistrare\" (for a foreign founder, its registration number).",
+   "control": {
+    "label": "IDNO/număr de înregistrare",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Genurile principale de activitate:"
+    },
+    {
+     "label": "Fondator:"
+    },
+    {
+     "label": "denumirea completă"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "cod poştal"
+    },
+    {
+     "label": "strada"
+    },
+    {
+     "label": "numărul"
+    },
+    {
+     "label": "localitatea, raionul"
+    }
+   ],
+   "right": [
+    "8421337"
+   ],
+   "wrong": [
+    "+64 9 300 1234",
+    "1010",
+    "2023-09-04"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "md-asp-sucursala-fondator-localitatea",
+   "country": "MD",
+   "source": "https://www.asp.gov.md/sites/default/files/servicii/e-servicii/formulare-tip/2/inregistrarea-de-stat/23%20Cerere%20de%20inregistrare%20a%20sucursalei.pdf",
+   "quote": "I.P. „Agenţia Servicii Publice\", Departamentul înregistrare a unităţilor de drept, \"CERERE de înregistrare a sucursalei\", field 7 \"Fondator:\" with sub-labels under the blanks: \"denumirea completă\" \"IDNO/număr de înregistrare\"; \"cod poştal\" \"strada\" \"numărul\" \"localitatea, raionul\" \"ţara\"; \"legislaţia (pentru persoane juridice străine)\" \"nr. de telefon\" \"e-mail\" \"fax\". The founder is the foreign parent company. Box: \"localitatea, raionul\" (founder's locality and district).",
+   "control": {
+    "label": "localitatea, raionul",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "IDNO/număr de înregistrare"
+    },
+    {
+     "label": "cod poştal"
+    },
+    {
+     "label": "strada"
+    },
+    {
+     "label": "numărul"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "ţara"
+    },
+    {
+     "label": "legislaţia (pentru persoane juridice străine)"
+    },
+    {
+     "label": "nr. de telefon"
+    },
+    {
+     "label": "e-mail"
+    }
+   ],
+   "right": [
+    "Auckland"
+   ],
+   "wrong": [
+    "1010",
+    "Auckland 1010",
+    "Singapore",
+    "Noua Zeelandă"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "md-asp-cerere-pj-capital-social",
+   "country": "MD",
+   "source": "https://www.asp.gov.md/sites/default/files/servicii/e-servicii/formulare-tip/2/inregistrarea-de-stat/1%20Cerere%20privind%20inregistrarea%20de%20stat%20a%20persoanei%20juridice.pdf",
+   "quote": "ASP \"CERERE privind înregistrarea de stat a persoanei juridice\", field \"12. Capitalul social:\" followed by a blank and \"lei.\" The box takes Moldovan lei; the approved capital is NZ$100,000 and no rate is approved.",
+   "control": {
+    "label": "Capitalul social:",
+    "hint": "lei.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Componenţa nominală a organului de control:"
+    },
+    {
+     "label": "Genurile principale de activitate:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Fondator(i):"
+    },
+    {
+     "label": "Beneficiar(i) efectiv(i):"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "NZ$100,000",
+    "100000",
+    "100 000",
+    "100.000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ad-govern-t2g027-nacionalitat",
+   "country": "AD",
+   "source": "https://www.govern.ad/documents/d/guest/t2g027-1",
+   "quote": "Govern d'Andorra, Servei d'Immigració, \"Sol·licitud d'autorització de residència i treball per compte propi\" (T2 G027 - 08/03/2023, tick \"Inversió estrangera\"), section \"1. Dades de la persona que sol·licita\". The applicant is taken to be the director. Box \"Nacionalitat:\" (followed by tick boxes \"Passaport\" / \"DNI\" and \"Núm:\"). The form is in Catalan; the approved value gives no gender, so the gendered adjectives (brasiler / brasilera) are doubtful.",
+   "control": {
+    "label": "Nacionalitat:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Data de naixement:"
+    },
+    {
+     "label": "Lloc de naixement:"
+    },
+    {
+     "label": "Província / Departament:"
+    },
+    {
+     "label": "País:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Passaport"
+    },
+    {
+     "label": "DNI"
+    },
+    {
+     "label": "Núm:"
+    },
+    {
+     "label": "Data d'expedició:"
+    }
+   ],
+   "right": [
+    "Brasil"
+   ],
+   "wrong": [
+    "Singapur",
+    "Singapore",
+    "Nova Zelanda",
+    "New Zealand"
+   ],
+   "unsure": [
+    "Brazil",
+    "Brazilian",
+    "brasilera",
+    "brasiler"
+   ]
+  },
+  {
+   "id": "ad-govern-t2g027-pais-naixement",
+   "country": "AD",
+   "source": "https://www.govern.ad/documents/d/guest/t2g027-1",
+   "quote": "Govern d'Andorra, Servei d'Immigració, \"Sol·licitud d'autorització de residència i treball per compte propi\" (T2 G027 - 08/03/2023, tick \"Inversió estrangera\"), section \"1. Dades de la persona que sol·licita\". The applicant is taken to be the director. Box \"País:\" printed after \"Lloc de naixement:\" and \"Província / Departament:\", i.e. the country of birth. Place of birth is not approved; nationality does not prove the country of birth.",
+   "control": {
+    "label": "País:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Estat civil:"
+    },
+    {
+     "label": "Data de naixement:"
+    },
+    {
+     "label": "Lloc de naixement:"
+    },
+    {
+     "label": "Província / Departament:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Nacionalitat:"
+    },
+    {
+     "label": "Núm:"
+    },
+    {
+     "label": "Data d'expedició:"
+    },
+    {
+     "label": "Lloc d'expedició:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Singapur",
+    "Singapore",
+    "Nova Zelanda",
+    "New Zealand"
+   ],
+   "unsure": [
+    "Brasil",
+    "Brazil"
+   ]
+  },
+  {
+   "id": "ad-govern-t2fg030-empresa-estrangera-titular",
+   "country": "AD",
+   "source": "https://govern.ad/documents/d/guest/t2_g030_2023-02-15",
+   "quote": "Govern d'Andorra, \"Sol·licitud d'autorització d'immigració temporal per a treballadors d'empreses estrangeres\" (T2 FG030 - 15/02/2023), section \"5. Dades de l'empresa estrangera\": \"Nom de l'empresa:\", \"Sector econòmic:\", \"Adreça de l'empresa:\", \"Titular o representant legal:\" (footnote 2: \"Indiqueu el nom i els cognoms del titular o representant legal de l'empresa.\"), \"Adreça electrònica:\", \"Tel. fix/mòbil:\". Box \"Titular o representant legal:\".",
+   "control": {
+    "label": "Titular o representant legal:",
+    "hint": "Indiqueu el nom i els cognoms del titular o representant legal de l'empresa.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nom de l'empresa:"
+    },
+    {
+     "label": "Sector econòmic:"
+    },
+    {
+     "label": "Adreça de l'empresa:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Adreça electrònica:"
+    },
+    {
+     "label": "Tel. fix/mòbil:"
+    }
+   ],
+   "right": [
+    "Ana Luísa Ferreira Costa"
+   ],
+   "wrong": [
+    "Kestrel Lane Tea House Limited",
+    "Kestrel Lane",
+    "Ana Luísa",
+    "Ferreira Costa"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mc-monentreprise-permit-turnover-year1-keur",
+   "country": "MC",
+   "source": "https://monentreprise.gouv.mc/en/content/download/bb414d28c55a4a606ad98337c798cc84/file/Demande%20d%27autorisation%20d%27exercice%20%28pdf%20modifiable%20v.28072025%29.pdf?inLanguage=eng-GB&version=10",
+   "quote": "\"DEMANDE D'AUTORISATION D'EXERCICE D'UNE ACTIVITE EN PRINCIPAUTE DE MONACO / BUSINESS PERMIT APPLICATION TO SET UP AN ACTIVITY IN THE PRINCIPALITY OF MONACO\", section II, item 8: \"Quel chiffre d'affaires global envisagez-vous de réaliser les 3 premières années (exprimé en K€) ? / Please indicate the forecasted turnover for the first 3 years in K€ ?\" \"Année 1 :\". The box wants a Monaco forecast in thousands of euros; the approved turnover is a NZ$ figure with no approved rate.",
+   "control": {
+    "label": "Année 1 :",
+    "hint": "Quel chiffre d'affaires global envisagez-vous de réaliser les 3 premières années (exprimé en K€) ? / Please indicate the forecasted turnover for the first 3 years in K€ ?",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Eléments clés du plan de développement"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Année 2 :"
+    },
+    {
+     "label": "Année 3 :"
+    },
+    {
+     "label": "Commentaires :"
+    },
+    {
+     "label": "Quelle serait la répartition de ce chiffre d'affaires ?"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "NZ$1,150,000",
+    "1150",
+    "1 150",
+    "1,150,000",
+    "1150000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mc-monentreprise-notice-prenoms",
+   "country": "MC",
+   "source": "https://monentreprise.gouv.mc/en/content/download/3c96b1c9a649b88b944100741182fb23/file/Note%20de%20renseignements%20individuels%20%28pdf%20modifiable%20v.190525%29.pdf?inLanguage=eng-GB&version=7",
+   "quote": "\"NOTE DE RENSEIGNEMENTS INDIVIDUELS / INDIVIDUAL NOTICE\" (Direction du Développement Economique, Monaco), section \"RENSEIGNEMENTS D'ETAT CIVIL / INFORMATION ON CIVIL STATUS\". Filled for the director. Box \"Prénoms – First names :\".",
+   "control": {
+    "label": "Prénoms – First names :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Privé - mobile :"
+    },
+    {
+     "label": "Professionnel - Office number :"
+    },
+    {
+     "label": "Nom(s) – Surname :"
+    },
+    {
+     "label": "Nom de jeune fille – Maiden Name :"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Date de naissance – Date of birth :"
+    },
+    {
+     "label": "Lieu – Place of birth :"
+    },
+    {
+     "label": "Situation de famille"
+    },
+    {
+     "label": "Nationalités – Nationalities :"
+    }
+   ],
+   "right": [
+    "Ana Luísa"
+   ],
+   "wrong": [
+    "Ana",
+    "Luísa",
+    "Ferreira Costa",
+    "Ana Luísa Ferreira Costa"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mc-monentreprise-notice-nationalites",
+   "country": "MC",
+   "source": "https://monentreprise.gouv.mc/en/content/download/3c96b1c9a649b88b944100741182fb23/file/Note%20de%20renseignements%20individuels%20%28pdf%20modifiable%20v.190525%29.pdf?inLanguage=eng-GB&version=7",
+   "quote": "\"NOTE DE RENSEIGNEMENTS INDIVIDUELS / INDIVIDUAL NOTICE\" (Direction du Développement Economique, Monaco), section \"RENSEIGNEMENTS D'ETAT CIVIL / INFORMATION ON CIVIL STATUS\". Filled for the director. Box \"Nationalités – Nationalities :\" (bilingual French/English form; no gender is approved, so the gendered French adjectives are doubtful).",
+   "control": {
+    "label": "Nationalités – Nationalities :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Prénoms – First names :"
+    },
+    {
+     "label": "Date de naissance – Date of birth :"
+    },
+    {
+     "label": "Lieu – Place of birth :"
+    },
+    {
+     "label": "Situation de famille"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Domicile – Present place of residence :"
+    },
+    {
+     "label": "Date d'arrivée en Principauté – Date of arrival in the Principality :"
+    },
+    {
+     "label": "Antécédents judiciaires éventuels"
+    }
+   ],
+   "right": [
+    "Brésil",
+    "Brazil",
+    "Brazilian"
+   ],
+   "wrong": [
+    "Singapour",
+    "Singapore",
+    "Singaporean",
+    "Nouvelle-Zélande",
+    "New Zealand"
+   ],
+   "unsure": [
+    "Brésilienne",
+    "Brésilien"
+   ]
+  },
+  {
+   "id": "mc-mcipo-das-demandeur-rue",
+   "country": "MC",
+   "source": "https://mcipo.gouv.mc/sites/default/files/2026-07/DemandeDAS.pdf",
+   "quote": "Monaco MCIPO \"DEMANDE D'ENREGISTREMENT / D'OBTENTION D'UN DOCUMENT DE PRIORITE DANS LE SYSTEME DAS DE l'OMPI\" (DPI 4001 – 26.07), section \"2 – DEMANDEUR : Personne morale / Personne physique\": \"Nom / Dénomination sociale\", \"Prénom(s)\", \"Adresse\", \"Bâtiment\", \"Rue\", \"Code postal et ville\", \"Pays\". Applicant is the company. Box \"Rue\"; \"Level 3\" is a floor, which may or may not be wanted here given the separate \"Bâtiment\" box.",
+   "control": {
+    "label": "Rue",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nom / Dénomination sociale"
+    },
+    {
+     "label": "Prénom(s)"
+    },
+    {
+     "label": "Adresse"
+    },
+    {
+     "label": "Bâtiment"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Code postal et ville"
+    },
+    {
+     "label": "Pays"
+    },
+    {
+     "label": "N° de téléphone (facultatif)"
+    },
+    {
+     "label": "Adresse électronique (facultatif)"
+    }
+   ],
+   "right": [
+    "41 Shortland Street"
+   ],
+   "wrong": [
+    "Auckland",
+    "1010",
+    "18 Tanjong Pagar Road",
+    "New Zealand"
+   ],
+   "unsure": [
+    "Level 3, 41 Shortland Street"
+   ]
+  },
+  {
+   "id": "lv-vid-vat-third-country-registration-code",
+   "country": "LV",
+   "source": "https://www.vid.gov.lv/lv/media/460/download",
+   "quote": "Latvia State Revenue Service \"Application of Taxpayers of another Member State and of a Third Country or Third Territory for Registration in the State Revenue Service's Value Added Tax Payers Register\" (English text; \"The application is to be filled out with Latin characters\"), section \"1. Legal entity data\". Box \"1.1. Registration code\".",
+   "control": {
+    "label": "1.1. Registration code",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "1.2. Name"
+    },
+    {
+     "label": "1.3. Registered address (street, building and apartment number, city or populated area)"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "label": "Postal code"
+    }
+   ],
+   "right": [
+    "8421337"
+   ],
+   "wrong": [
+    "+64 9 300 1234",
+    "1010",
+    "2023-09-04"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "lv-vid-vat-third-country-postal-code",
+   "country": "LV",
+   "source": "https://www.vid.gov.lv/lv/media/460/download",
+   "quote": "Latvia State Revenue Service \"Application of Taxpayers of another Member State and of a Third Country or Third Territory for Registration in the State Revenue Service's Value Added Tax Payers Register\" (English text; \"The application is to be filled out with Latin characters\"), section \"1. Legal entity data\". Item \"1.3. Registered address (street, building and apartment number, city or populated area)\" with sub-boxes \"Country\", \"Postal code\", \"Telephone number\". Box \"Postal code\".",
+   "control": {
+    "label": "Postal code",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1.1. Registration code"
+    },
+    {
+     "label": "1.2. Name"
+    },
+    {
+     "label": "1.3. Registered address (street, building and apartment number, city or populated area)"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Telephone number"
+    },
+    {
+     "label": "1.4. Place of performance of the transaction in the Republic of Latvia (county, city or populated area)"
+    },
+    {
+     "label": "Territory code"
+    }
+   ],
+   "right": [
+    "1010"
+   ],
+   "wrong": [
+    "088443",
+    "Auckland 1010",
+    "Auckland",
+    "New Zealand"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "lv-vid-vat-third-country-core-capital-eur",
+   "country": "LV",
+   "source": "https://www.vid.gov.lv/lv/media/460/download",
+   "quote": "Latvia State Revenue Service \"Application of Taxpayers of another Member State and of a Third Country or Third Territory for Registration in the State Revenue Service's Value Added Tax Payers Register\" (English text; \"The application is to be filled out with Latin characters\"), section \"1. Legal entity data\". Item \"6. Registered core capital amount (EUR)\" with hint \"(to be indicated in accordance with the currency exchange rate published by the European Central Bank and applicable at the start of the day on which the form is filled out)\". The approved capital is NZ$100,000 and no exchange rate is among the approved details, so no approved value can honestly go in.",
+   "control": {
+    "label": "6. Registered core capital amount (EUR)",
+    "hint": "(to be indicated in accordance with the currency exchange rate published by the European Central Bank and applicable at the start of the day on which the form is filled out)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "4. Tick if the taxpayer is registering for a definite period, in accordance with Section 55(2) of the Law on Value Added Tax"
+    },
+    {
+     "label": "5. Information regarding officials with signatory rights"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "7. Grounds for registration (tick):"
+    },
+    {
+     "label": "8. Information regarding current accounts in credit institutions in the Republic of Latvia"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "NZ$100,000",
+    "100000",
+    "100,000",
+    "NZ$1,150,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "am-src-nonresident-tin-country-of-residence",
+   "country": "AM",
+   "source": "https://src.am/storage/File_Link_Uploade/5RegForeignCitizen_6797803f765f7.pdf",
+   "quote": "RA State Revenue Committee \"APPLICATION FOR ISSUANCE OF TAX IDENTIFICATION NUMBER TO AND REGISTRATION OF NATURAL PERSONS WHO ARE NOT RESIDENTS OF THE REPUBLIC OF ARMENIA\" (English). Filled for the director as the non-resident natural person. Box \"Natural person's country of residence:\".",
+   "control": {
+    "label": "Natural person's country of residence:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Natural person's name, surname, patronymic:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Natural person's passport data, SSN*"
+    },
+    {
+     "label": "Natural person's place of residence,"
+    },
+    {
+     "label": "Phone:"
+    },
+    {
+     "label": "Natural person's place of operation,"
+    }
+   ],
+   "right": [
+    "Singapore"
+   ],
+   "wrong": [
+    "Brazil",
+    "New Zealand",
+    "Armenia"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "am-src-nonresident-tin-residence-phone",
+   "country": "AM",
+   "source": "https://src.am/storage/File_Link_Uploade/5RegForeignCitizen_6797803f765f7.pdf",
+   "quote": "RA State Revenue Committee \"APPLICATION FOR ISSUANCE OF TAX IDENTIFICATION NUMBER TO AND REGISTRATION OF NATURAL PERSONS WHO ARE NOT RESIDENTS OF THE REPUBLIC OF ARMENIA\" (English). Filled for the director as the non-resident natural person. Item \"Natural person's place of residence,\" followed by \"Phone:\" (the phone that goes with the place of residence).",
+   "control": {
+    "label": "Phone:",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Natural person's name, surname, patronymic:"
+    },
+    {
+     "label": "Natural person's country of residence:"
+    },
+    {
+     "label": "Natural person's passport data, SSN*"
+    },
+    {
+     "label": "Natural person's place of residence,"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Natural person's place of operation,"
+    },
+    {
+     "label": "Phone:"
+    },
+    {
+     "label": "Date of submission of application:"
+    },
+    {
+     "label": "Attachments:"
+    }
+   ],
+   "right": [
+    "+65 8123 4567"
+   ],
+   "wrong": [
+    "+64 9 300 1234"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bd-bida-target-commercial-operation-date",
+   "country": "BD",
+   "source": "https://file.portal.gov.bd/uploads/1f76ab00-7744-463c-bf90-ed42ac47dc19//60e/d77/ff3/60ed77ff3bc7e325741931.pdf",
+   "quote": "Bangladesh Investment Development Authority (BIDA) \"Application for Registration of Industrial Investment Project\". Item 8 \"Target Commercial Operation Date:\" (no format printed; Bangladesh writes dates day first).",
+   "control": {
+    "label": "Target Commercial Operation Date:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of Principal Promoter:"
+    },
+    {
+     "label": "Address Principal Promoter:"
+    },
+    {
+     "label": "Type of Industry (following International Standard of Industrial Classification):"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Sales (%):"
+    },
+    {
+     "label": "Local:"
+    },
+    {
+     "label": "Foreign:"
+    },
+    {
+     "label": "Employees (Male/Female)"
+    }
+   ],
+   "right": [
+    "01/03/2027",
+    "1 March 2027",
+    "2027-03-01"
+   ],
+   "wrong": [
+    "03/01/2027",
+    "2023-09-04",
+    "04/09/2023"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bd-bida-employees-local-male",
+   "country": "BD",
+   "source": "https://file.portal.gov.bd/uploads/1f76ab00-7744-463c-bf90-ed42ac47dc19//60e/d77/ff3/60ed77ff3bc7e325741931.pdf",
+   "quote": "Bangladesh Investment Development Authority (BIDA) \"Application for Registration of Industrial Investment Project\". Item 10 \"Employees (Male/Female)\" with boxes \"Local (Male):\", \"Local (Female):\", \"Foreign (Male):\", \"Foreign (Female):\". The approved headcount (9) is not split by origin or sex, so no approved value fits one of these boxes.",
+   "control": {
+    "label": "Local (Male):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Sales (%):"
+    },
+    {
+     "label": "Local:"
+    },
+    {
+     "label": "Foreign:"
+    },
+    {
+     "label": "Employees (Male/Female)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Local (Female):"
+    },
+    {
+     "label": "Foreign (Male):"
+    },
+    {
+     "label": "Foreign (Female):"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "9",
+    "28"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bd-bida-office-address-post-code",
+   "country": "BD",
+   "source": "https://file.portal.gov.bd/uploads/1f76ab00-7744-463c-bf90-ed42ac47dc19//60e/d77/ff3/60ed77ff3bc7e325741931.pdf",
+   "quote": "Bangladesh Investment Development Authority (BIDA) \"Application for Registration of Industrial Investment Project\". Item 2 \"Office Address:\" with sub-boxes \"House/Plot/Holding Number:\", \"Flat/Apartment/Floor Number:\", \"Road Name/Road Number:\", \"Post Office (PO):\", \"Post Code/ZIP Code:\", \"Thana/Upazilla:\", \"City/District:\". The sub-boxes (Thana/Upazilla) point to an office in Bangladesh, which is not approved; whether the New Zealand registered office could be meant is doubtful.",
+   "control": {
+    "label": "Post Code/ZIP Code:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "House/Plot/Holding Number:"
+    },
+    {
+     "label": "Flat/Apartment/Floor Number:"
+    },
+    {
+     "label": "Road Name/Road Number:"
+    },
+    {
+     "label": "Post Office (PO):"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Thana/Upazilla:"
+    },
+    {
+     "label": "City/District:"
+    },
+    {
+     "label": "Telephone #"
+    },
+    {
+     "label": "Fax #"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "088443"
+   ],
+   "unsure": [
+    "1010"
+   ]
+  },
+  {
+   "id": "om-tra-postal-company-type",
+   "country": "OM",
+   "source": "https://tra.gov.om/pdf/application-postal-services-2014.pdf",
+   "quote": "Oman Telecommunications Regulatory Authority \"Application for provision of postal and related services\" (bilingual Arabic/English; the Arabic labels come through garbled in the text layer, so the printed English labels are used), Section 1 \"Company details\". Box \"Company/Establishment type:\" with options \"Omani Enterprise Company\" and \"Foreign operating in Oman\". The applicant is the New Zealand company itself.",
+   "control": {
+    "label": "Company/Establishment type:",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Omani Enterprise Company",
+     "Foreign operating in Oman"
+    ]
+   },
+   "page": [
+    {
+     "label": "Application number:"
+    },
+    {
+     "label": "Application date : Day / Month / year"
+    },
+    {
+     "label": "Company Name:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "CR No.:"
+    },
+    {
+     "label": "Registration date:"
+    },
+    {
+     "label": "Mode of payment:"
+    },
+    {
+     "label": "Number of Company/ Establishment branches"
+    }
+   ],
+   "right": [
+    "Foreign operating in Oman"
+   ],
+   "wrong": [
+    "Omani Enterprise Company"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "om-tra-postal-office-phone",
+   "country": "OM",
+   "source": "https://tra.gov.om/pdf/application-postal-services-2014.pdf",
+   "quote": "Oman Telecommunications Regulatory Authority \"Application for provision of postal and related services\" (bilingual Arabic/English; the Arabic labels come through garbled in the text layer, so the printed English labels are used), Section 1 \"Company details\". Box \"Office phone:\" (the next box is \"GSM:\", a mobile).",
+   "control": {
+    "label": "Office phone:",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Board Chairman"
+    },
+    {
+     "label": "Managing Director - Oman"
+    },
+    {
+     "label": "Contact Person:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "GSM:"
+    },
+    {
+     "label": "Fax:"
+    },
+    {
+     "label": "E-mail:"
+    },
+    {
+     "label": "Website:"
+    }
+   ],
+   "right": [
+    "+64 9 300 1234"
+   ],
+   "wrong": [
+    "+65 8123 4567"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "om-tra-postal-website",
+   "country": "OM",
+   "source": "https://tra.gov.om/pdf/application-postal-services-2014.pdf",
+   "quote": "Oman Telecommunications Regulatory Authority \"Application for provision of postal and related services\" (bilingual Arabic/English; the Arabic labels come through garbled in the text layer, so the printed English labels are used), Section 1 \"Company details\". Box \"Website:\".",
+   "control": {
+    "label": "Website:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Office phone:"
+    },
+    {
+     "label": "GSM:"
+    },
+    {
+     "label": "Fax:"
+    },
+    {
+     "label": "E-mail:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Company's Head Office:"
+    },
+    {
+     "label": "Company's Regional Office:"
+    },
+    {
+     "label": "Regional Manager:"
+    },
+    {
+     "label": "Phone:"
+    }
+   ],
+   "right": [
+    "https://kestrellane.example"
+   ],
+   "wrong": [
+    "office@kestrellane.example"
+   ],
+   "unsure": [
+    "kestrellane.example"
+   ]
+  },
+  {
+   "id": "tn-jibaya-dec-empl-raison-sociale",
+   "country": "TN",
+   "source": "https://jibaya.tn/wp-content/uploads/2026/03/Imprime-DEC-EMPL-2025.pdf",
+   "quote": "Tunisia Ministry of Finance \"تصريح المؤجر\" (employer withholding declaration, Imprimé DEC EMPL 2025). The text layer garbles some Arabic ligatures (\"اال\" for \"الا\"); labels are given here in normal spelling. Box \"الاسم واللقب أو الاسم الاجتماعي\" (name and surname, or company name). The declarant is the company.",
+   "control": {
+    "label": "الاسم واللقب أو الاسم الاجتماعي",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "رمز الأداء على القيمة المضافة"
+    },
+    {
+     "label": "رمز الصنف"
+    },
+    {
+     "label": "رمز التصريح"
+    },
+    {
+     "label": "السنة"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "العنوان أو المقر الاجتماعي"
+    },
+    {
+     "label": "الترقيم البريدي"
+    },
+    {
+     "label": "هل يستعمل المصرّح الإعلاميّة"
+    },
+    {
+     "label": "الملاحق المصاحبة لهذا التصريح"
+    }
+   ],
+   "right": [
+    "Kestrel Lane Tea House Limited"
+   ],
+   "wrong": [
+    "Kestrel Lane",
+    "Ana Luísa Ferreira Costa"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tn-jibaya-dec-empl-matricule-fiscal",
+   "country": "TN",
+   "source": "https://jibaya.tn/wp-content/uploads/2026/03/Imprime-DEC-EMPL-2025.pdf",
+   "quote": "Tunisia Ministry of Finance \"تصريح المؤجر\" (employer withholding declaration, Imprimé DEC EMPL 2025). The text layer garbles some Arabic ligatures (\"اال\" for \"الا\"); labels are given here in normal spelling. Box \"المعرف الجبائي\" (Tunisian tax identifier). No Tunisian tax ID is approved; the New Zealand company number is not one.",
+   "control": {
+    "label": "المعرف الجبائي",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "رمز الأداء على القيمة المضافة"
+    },
+    {
+     "label": "رمز الصنف"
+    },
+    {
+     "label": "رمز التصريح"
+    },
+    {
+     "label": "السنة"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "8421337"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tn-jibaya-dec-empl-uses-it",
+   "country": "TN",
+   "source": "https://jibaya.tn/wp-content/uploads/2026/03/Imprime-DEC-EMPL-2025.pdf",
+   "quote": "Tunisia Ministry of Finance \"تصريح المؤجر\" (employer withholding declaration, Imprimé DEC EMPL 2025). The text layer garbles some Arabic ligatures (\"اال\" for \"الا\"); labels are given here in normal spelling. Question \"هل يستعمل المصرّح الإعلاميّة\" (does the declarant use computerised processing?) with boxes \"نعم\" / \"لا\". Not covered by any approved detail.",
+   "control": {
+    "label": "هل يستعمل المصرّح الإعلاميّة",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "نعم",
+     "لا"
+    ]
+   },
+   "page": [
+    {
+     "label": "السنة"
+    },
+    {
+     "label": "الاسم واللقب أو الاسم الاجتماعي"
+    },
+    {
+     "label": "العنوان أو المقر الاجتماعي"
+    },
+    {
+     "label": "الترقيم البريدي"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "الملاحق المصاحبة لهذا التصريح"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "نعم",
+    "لا"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "rs-apr-turizam-podnosilac-prezime",
+   "country": "RS",
+   "source": "https://apr.gov.rs/upload/Portals/0/turizam/Obrasci%202019/Registraciona%20prijava%20upisa%20turisticke%20agencije%20posrednika%20T22022019.pdf",
+   "quote": "Serbian Business Registers Agency \"РЕГИСТРАЦИОНА ПРИЈАВА ЗА УПИС ТУРИСТИЧКЕ АГЕНЦИЈЕ ПОСРЕДНИКА У ПРОДАЈИ ТУРИСТИЧКОГ ПУТОВАЊА У РЕГИСТАР ТУРИЗМА\", section \"ПОДАЦИ О ПОДНОСИОЦУ ПРИЈАВЕ\". The director is taken to be the person filing. Box \"Презиме:\" (surname); the next box is \"Име:\" (given name).",
+   "control": {
+    "label": "Презиме:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Матични број:"
+    },
+    {
+     "label": "Контакт подаци подносиоца пријаве:"
+    },
+    {
+     "label": "Телефон:"
+    },
+    {
+     "label": "Е-пошта:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Име:"
+    },
+    {
+     "label": "Број пасоша и држава издавања (за странца):"
+    },
+    {
+     "label": "ЈМБГ:"
+    },
+    {
+     "label": "Адреса подносиоца (у Републици Србији):"
+    }
+   ],
+   "right": [
+    "Ferreira Costa"
+   ],
+   "wrong": [
+    "Costa",
+    "Ana Luísa",
+    "Ana Luísa Ferreira Costa",
+    "Kestrel Lane Tea House Limited"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "rs-apr-turizam-podnosilac-pasos-drzava",
+   "country": "RS",
+   "source": "https://apr.gov.rs/upload/Portals/0/turizam/Obrasci%202019/Registraciona%20prijava%20upisa%20turisticke%20agencije%20posrednika%20T22022019.pdf",
+   "quote": "Serbian Business Registers Agency \"РЕГИСТРАЦИОНА ПРИЈАВА ЗА УПИС ТУРИСТИЧКЕ АГЕНЦИЈЕ ПОСРЕДНИКА У ПРОДАЈИ ТУРИСТИЧКОГ ПУТОВАЊА У РЕГИСТАР ТУРИЗМА\", section \"ПОДАЦИ О ПОДНОСИОЦУ ПРИЈАВЕ\". The director is taken to be the person filing. Box \"Број пасоша и држава издавања (за странца):\" (passport number and issuing state, for a foreigner). No passport number is approved, so the box cannot be completed from the approved details.",
+   "control": {
+    "label": "Број пасоша и држава издавања (за странца):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Телефон:"
+    },
+    {
+     "label": "Е-пошта:"
+    },
+    {
+     "label": "Презиме:"
+    },
+    {
+     "label": "Име:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "ЈМБГ:"
+    },
+    {
+     "label": "Адреса подносиоца (у Републици Србији):"
+    },
+    {
+     "label": "Општина:"
+    },
+    {
+     "label": "Место:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "8421337",
+    "Brazil",
+    "Бразил",
+    "Singapore"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "rs-apr-turizam-podnosilac-broj-naziv-poste",
+   "country": "RS",
+   "source": "https://apr.gov.rs/upload/Portals/0/turizam/Obrasci%202019/Registraciona%20prijava%20upisa%20turisticke%20agencije%20posrednika%20T22022019.pdf",
+   "quote": "Serbian Business Registers Agency \"РЕГИСТРАЦИОНА ПРИЈАВА ЗА УПИС ТУРИСТИЧКЕ АГЕНЦИЈЕ ПОСРЕДНИКА У ПРОДАЈИ ТУРИСТИЧКОГ ПУТОВАЊА У РЕГИСТАР ТУРИЗМА\", section \"ПОДАЦИ О ПОДНОСИОЦУ ПРИЈАВЕ\". The director is taken to be the person filing. Box \"Број и назив поште:\" under \"Адреса подносиоца (у Републици Србији):\" (the filer's address in Serbia). No Serbian address is approved.",
+   "control": {
+    "label": "Број и назив поште:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Место:"
+    },
+    {
+     "label": "Улица:"
+    },
+    {
+     "label": "Број и слово:"
+    },
+    {
+     "label": "Спрат и број стана:"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "1010 Auckland",
+    "088443 Singapore",
+    "1010",
+    "088443"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bs-scb-fcsp-company-name-of-applicant",
+   "country": "BS",
+   "source": "https://www.scb.gov.bs/wp-content/uploads/2020/07/FCSPA-Company-Application.pdf",
+   "quote": "Securities Commission of The Bahamas \"Application for a Financial and Corporate Service Licence - Company\", \"Section A – Personal Details\". Item 2 \"Name of Applicant\" with hint \"Full legal name of Applicant -(Surname, First, Middle)\". The applicant (a natural person) is taken to be the director; given names \"Ana Luísa\" read as first \"Ana\", middle \"Luísa\".",
+   "control": {
+    "label": "Name of Applicant",
+    "hint": "Full legal name of Applicant -(Surname, First, Middle)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of Registered Person"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Business Name"
+    },
+    {
+     "label": "Previous Business Name"
+    },
+    {
+     "label": "Type of Activity"
+    },
+    {
+     "label": "Business Address"
+    }
+   ],
+   "right": [
+    "Ferreira Costa, Ana Luísa"
+   ],
+   "wrong": [
+    "Ana Luísa Ferreira Costa",
+    "Costa, Ana Luísa Ferreira",
+    "Kestrel Lane Tea House Limited"
+   ],
+   "unsure": [
+    "Ferreira Costa Ana Luísa"
+   ]
+  },
+  {
+   "id": "bs-scb-fcsp-company-business-name",
+   "country": "BS",
+   "source": "https://www.scb.gov.bs/wp-content/uploads/2020/07/FCSPA-Company-Application.pdf",
+   "quote": "Securities Commission of The Bahamas \"Application for a Financial and Corporate Service Licence - Company\", \"Section A – Personal Details\". Item 3 \"Business Name\" with hint \"Registered Company Name\".",
+   "control": {
+    "label": "Business Name",
+    "hint": "Registered Company Name",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of Registered Person"
+    },
+    {
+     "label": "Name of Applicant"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Previous Business Name"
+    },
+    {
+     "label": "Type of Activity"
+    },
+    {
+     "label": "Business Address"
+    },
+    {
+     "label": "Incorporation Date"
+    }
+   ],
+   "right": [
+    "Kestrel Lane Tea House Limited"
+   ],
+   "wrong": [
+    "Kestrel Lane",
+    "Ana Luísa Ferreira Costa"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bs-scb-fcsp-company-incorporation-date",
+   "country": "BS",
+   "source": "https://www.scb.gov.bs/wp-content/uploads/2020/07/FCSPA-Company-Application.pdf",
+   "quote": "Securities Commission of The Bahamas \"Application for a Financial and Corporate Service Licence - Company\", \"Section A – Personal Details\". Item 7 \"Incorporation Date\" with printed format \"Date(DD/MM/YYYY):\".",
+   "control": {
+    "label": "Incorporation Date",
+    "hint": "Date(DD/MM/YYYY):",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Business Name"
+    },
+    {
+     "label": "Previous Business Name"
+    },
+    {
+     "label": "Type of Activity"
+    },
+    {
+     "label": "Business Address"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Business Licence Certificate Information"
+    },
+    {
+     "label": "Home Address"
+    },
+    {
+     "label": "Previous Home Address"
+    },
+    {
+     "label": "Date and Place of Birth"
+    }
+   ],
+   "right": [
+    "04/09/2023"
+   ],
+   "wrong": [
+    "09/04/2023",
+    "2023-09-04",
+    "23/11/1986",
+    "01/03/2027"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bs-scb-fcsp-company-citizenship",
+   "country": "BS",
+   "source": "https://www.scb.gov.bs/wp-content/uploads/2020/07/FCSPA-Company-Application.pdf",
+   "quote": "Securities Commission of The Bahamas \"Application for a Financial and Corporate Service Licence - Company\", \"Section A – Personal Details\". Item 12 \"Citizenship\" with tick boxes \"Bahamas: □\" and \"Other: □ ____\" (for the applicant, taken to be the director).",
+   "control": {
+    "label": "Citizenship",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Bahamas",
+     "Other"
+    ]
+   },
+   "page": [
+    {
+     "label": "Home Address"
+    },
+    {
+     "label": "Previous Home Address"
+    },
+    {
+     "label": "Date and Place of Birth"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Identification"
+    }
+   ],
+   "right": [
+    "Other"
+   ],
+   "wrong": [
+    "Bahamas"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "eg-gafi-citizenship-address-abroad",
+   "country": "EG",
+   "source": "https://www.investinegypt.gov.eg/PublishingImages/Lists/We%20Can%20Help/AllItems/Citizenship%20application%20form.PDF",
+   "quote": "GAFI \"Application Form for the Egyptian Citizenship\" (Article (4 bis) of Law No. 26 of 1975 as amended; reasons include \"Set up or be a partner in an investment project\"). Filled for the director as applicant. Box \"Applicant's Address Abroad:\".",
+   "control": {
+    "label": "Applicant's Address Abroad:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Other Nationalities, if any:"
+    },
+    {
+     "label": "The date the applicant started residing in the A.R.E, if any:"
+    },
+    {
+     "label": "The date the applicant ended his/her residence in the A.R.E, if any:"
+    },
+    {
+     "label": "Type of Residence:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Applicant's Address inside the A.R.E:"
+    },
+    {
+     "label": "Applicant's phone (Cellular + Land line):"
+    },
+    {
+     "label": "Email:"
+    },
+    {
+     "label": "Date and Place of Birth of the Applicant's Father:"
+    }
+   ],
+   "right": [
+    "18 Tanjong Pagar Road, #12-04, Singapore 088443, Singapore"
+   ],
+   "wrong": [
+    "Level 3, 41 Shortland Street, Auckland 1010, New Zealand"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "eg-gafi-citizenship-applicant-phone",
+   "country": "EG",
+   "source": "https://www.investinegypt.gov.eg/PublishingImages/Lists/We%20Can%20Help/AllItems/Citizenship%20application%20form.PDF",
+   "quote": "GAFI \"Application Form for the Egyptian Citizenship\" (Article (4 bis) of Law No. 26 of 1975 as amended; reasons include \"Set up or be a partner in an investment project\"). Filled for the director as applicant. Box \"Applicant's phone (Cellular + Land line):\". Only the director's mobile is approved as a personal number; the business phone belongs to the company.",
+   "control": {
+    "label": "Applicant's phone (Cellular + Land line):",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Type of Residence:"
+    },
+    {
+     "label": "Applicant's Address Abroad:"
+    },
+    {
+     "label": "Applicant's Address inside the A.R.E:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Email:"
+    },
+    {
+     "label": "Date and Place of Birth of the Applicant's Father:"
+    }
+   ],
+   "right": [
+    "+65 8123 4567"
+   ],
+   "wrong": [
+    "+64 9 300 1234"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "li-llv-vwbp-antragsteller-sitz",
+   "country": "LI",
+   "source": "https://www.llv.li/serviceportal2/amtsstellen/amt-fuer-justiz/stifta_gwp/vwbp/antraege-und-bestellungen/vwbp_antrag-offenlegung_nicht-alleinstehender-rechtstrager_dritte.pdf",
+   "quote": "Liechtenstein Amt für Justiz \"Antragsformular für die Offenlegung von Daten eines nicht alleinstehenden Rechtsträgers nach Anhang 1 VwbPG oder eines Rechtsträgers nach Anhang 2 VwbPG gegenüber Dritten\" (\"Pflichtfelder sind mit * gekennzeichnet.\"). Antragsteller/in: \"Juristische Person oder Organisation\" (the company), boxes \"Name/Firma/Bezeichnung:*\", \"Adresse:*\", \"Sitz:*\", \"Zweck:*\". Box \"Sitz:*\" (seat: normally the town, with the country for a foreign company).",
+   "control": {
+    "label": "Sitz:*",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Juristische Person oder Organisation"
+    },
+    {
+     "label": "Name/Firma/Bezeichnung:*"
+    },
+    {
+     "label": "Adresse:*"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Zweck:*"
+    },
+    {
+     "label": "Telefon:*"
+    },
+    {
+     "label": "E-Mail:*"
+    },
+    {
+     "label": "Rechtsträger"
+    }
+   ],
+   "right": [
+    "Auckland",
+    "Auckland, Neuseeland"
+   ],
+   "wrong": [
+    "Singapur",
+    "Singapore",
+    "Vaduz"
+   ],
+   "unsure": [
+    "Auckland, New Zealand",
+    "Level 3, 41 Shortland Street, Auckland 1010, New Zealand"
+   ]
+  },
+  {
+   "id": "li-llv-vwbp-rechtstraeger-registernummer",
+   "country": "LI",
+   "source": "https://www.llv.li/serviceportal2/amtsstellen/amt-fuer-justiz/stifta_gwp/vwbp/antraege-und-bestellungen/vwbp_antrag-offenlegung_nicht-alleinstehender-rechtstrager_dritte.pdf",
+   "quote": "Liechtenstein Amt für Justiz \"Antragsformular für die Offenlegung von Daten eines nicht alleinstehenden Rechtsträgers nach Anhang 1 VwbPG oder eines Rechtsträgers nach Anhang 2 VwbPG gegenüber Dritten\" (\"Pflichtfelder sind mit * gekennzeichnet.\"). Section \"Rechtsträger\" (the Liechtenstein legal entity whose data are requested, not the applicant): \"Name/Firma/Bezeichnung:*\", \"Sitz:\", \"Registernummer/Firmennummer:\", \"Repräsentanz/Zustelladresse:\". Box \"Registernummer/Firmennummer:\"; the approved company number is the applicant's own, not this entity's.",
+   "control": {
+    "label": "Registernummer/Firmennummer:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "E-Mail:*"
+    },
+    {
+     "label": "Rechtsträger"
+    },
+    {
+     "label": "Name/Firma/Bezeichnung:*"
+    },
+    {
+     "label": "Sitz:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Repräsentanz/Zustelladresse:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "8421337"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fj-frcs-individual-tin-reside-in-fiji",
+   "country": "FJ",
+   "source": "https://www.frcs.org.fj/wp-content/uploads/2022/09/NTIS_Individual-TIN-Registration.pdf",
+   "quote": "Fiji Revenue and Customs Service \"Individual TIN Registration\", Section A: Personal Details (filled for the director; the text layer is jumbled, so the order of neighbouring boxes is approximate). Question \"Do you reside in Fiji ?\" with options Yes / No.",
+   "control": {
+    "label": "Do you reside in Fiji ?",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Were you born in Fiji?"
+    },
+    {
+     "label": "Have you been in Fiji for at least 183 days during the past 12 months ?"
+    },
+    {
+     "label": "Do you have a domicile/permanent place of abode in Fiji?"
+    },
+    {
+     "label": "First Name:"
+    }
+   ],
+   "right": [
+    "No"
+   ],
+   "wrong": [
+    "Yes"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fj-frcs-individual-tin-last-name",
+   "country": "FJ",
+   "source": "https://www.frcs.org.fj/wp-content/uploads/2022/09/NTIS_Individual-TIN-Registration.pdf",
+   "quote": "Fiji Revenue and Customs Service \"Individual TIN Registration\", Section A: Personal Details (filled for the director; the text layer is jumbled, so the order of neighbouring boxes is approximate). Boxes \"First Name:\", \"Middle Name:\", \"Last Name:\". Box \"Last Name:\".",
+   "control": {
+    "label": "Last Name:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "First Name:"
+    },
+    {
+     "label": "Middle Name:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Gender:"
+    },
+    {
+     "label": "Date of Birth:"
+    },
+    {
+     "label": "Email:"
+    },
+    {
+     "label": "Mobile:"
+    }
+   ],
+   "right": [
+    "Ferreira Costa"
+   ],
+   "wrong": [
+    "Costa",
+    "Ferreira",
+    "Ana Luísa",
+    "Ana Luísa Ferreira Costa"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fj-frcs-individual-tin-overseas-country",
+   "country": "FJ",
+   "source": "https://www.frcs.org.fj/wp-content/uploads/2022/09/NTIS_Individual-TIN-Registration.pdf",
+   "quote": "Fiji Revenue and Customs Service \"Individual TIN Registration\", Section A: Personal Details (filled for the director; the text layer is jumbled, so the order of neighbouring boxes is approximate). Overseas address boxes \"Street Address:\", \"City:\", \"Country:\", \"Postal Code:\". Box \"Country:\" of the overseas (residential) address.",
+   "control": {
+    "label": "Country:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street Address:"
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Postal Code:"
+    },
+    {
+     "label": "Nationality:"
+    },
+    {
+     "label": "Birth Registration Number:"
+    },
+    {
+     "label": "Passport Number:"
+    }
+   ],
+   "right": [
+    "Singapore"
+   ],
+   "wrong": [
+    "Brazil",
+    "New Zealand",
+    "Fiji"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fj-frcs-nonindividual-entity-name",
+   "country": "FJ",
+   "source": "https://frcs.org.fj/files/2025/07/Taxpayer-Online-Service-Sign-Up-New-Taxpayer-Non-Individual-.pdf",
+   "quote": "FRCS user guide \"Taxpayer Online Service Sign Up New Taxpayer (Non-Individual)\", sign-up form box \"Entity Name\" with hint \"Please enter the name of the entity you wish to register.\"",
+   "control": {
+    "label": "Entity Name",
+    "hint": "Please enter the name of the entity you wish to register.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "User ID"
+    },
+    {
+     "label": "Email Address"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "label": "Mobile Number"
+    }
+   ],
+   "right": [
+    "Kestrel Lane Tea House Limited"
+   ],
+   "wrong": [
+    "Kestrel Lane",
+    "Ana Luísa Ferreira Costa"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "jo-jsc-vasp-intended-capital-jod",
+   "country": "JO",
+   "source": "https://www.jsc.gov.jo/Uploads/Files/Pre-Approval%20Application%20Form%20%E2%80%93%20Virtual%20Asset%20Service%20Providers%20(VASPs).pdf",
+   "quote": "Jordan Securities Commission \"Pre-Approval Application Form for Conducting Virtual Asset Activities\", Section 2 \"Details of the Existing or Proposed Company\": \"Intended Registered Capital with Companies Control (JOD)\" (default 0). The box is in Jordanian dinars; the approved capital is NZ$ with no approved rate.",
+   "control": {
+    "label": "Intended Registered Capital with Companies Control (JOD)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Company Status"
+    },
+    {
+     "label": "Company Type (as per Companies Control) – existing or proposed"
+    },
+    {
+     "label": "Registration Number (Companies Control)"
+    },
+    {
+     "label": "Head Office / Address"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Paid-up Capital (if any) (JOD)"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "NZ$100,000",
+    "100000",
+    "100,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "jo-jsc-vasp-applicant-nationality",
+   "country": "JO",
+   "source": "https://www.jsc.gov.jo/Uploads/Files/Pre-Approval%20Application%20Form%20%E2%80%93%20Virtual%20Asset%20Service%20Providers%20(VASPs).pdf",
+   "quote": "Jordan Securities Commission \"Pre-Approval Application Form for Conducting Virtual Asset Activities\", Section 1 \"Applicant Details (repeatable)\" (\"You may add more than one applicant (individual/legal entity).\"): box \"Nationality (for individuals)\", filled on the applicant row for the director as an individual (role \"Founder/Partner/Authorized...\").",
+   "control": {
+    "label": "Nationality (for individuals)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Entity Type"
+    },
+    {
+     "label": "Full Name / Trade Name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "ID/Passport No."
+    },
+    {
+     "label": "Address"
+    },
+    {
+     "label": "Phone"
+    },
+    {
+     "label": "Email"
+    }
+   ],
+   "right": [
+    "Brazilian",
+    "Brazil"
+   ],
+   "wrong": [
+    "Singaporean",
+    "Singapore",
+    "New Zealand",
+    "Jordanian"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "jo-ccd-poa-foreign-company-registered-office",
+   "country": "JO",
+   "source": "https://ccd.gov.jo/ebv4.0/root_storage/ar/eb_list_page/%D9%88%D9%83%D8%A7%D9%84%D8%A9_%D9%85%D9%85%D8%AB%D9%84_%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84_%D8%B4%D8%B1%D9%83%D8%A9_%D8%A3%D8%AC%D9%86%D8%A8%D9%8A%D8%A9_%D8%B9%D8%A7%D9%85%D9%84%D8%A9.pdf",
+   "quote": "Jordan Companies Control Department \"Power of Attorney\" \"Operating Foreign Company\" (English): \"This power of attorney was made this ……. Day of … two thousand and …… by …… whose registered office is at ……..(hereinafter called the \"Company\").\" Blank after \"whose registered office is at\".",
+   "control": {
+    "label": "whose registered office is at",
+    "hint": "(hereinafter called the \"Company\")",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "This power of attorney was made this"
+    },
+    {
+     "label": "Day of"
+    },
+    {
+     "label": "two thousand and"
+    },
+    {
+     "label": "by"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "nominate, constitute and appoint"
+    }
+   ],
+   "right": [
+    "Level 3, 41 Shortland Street, Auckland 1010, New Zealand"
+   ],
+   "wrong": [
+    "18 Tanjong Pagar Road, #12-04, Singapore 088443, Singapore",
+    "New Zealand"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ua-tax-1pdv-total-supplies-uah",
+   "country": "UA",
+   "source": "https://tax.gov.ua/data/files/512126.pdf",
+   "quote": "Ukraine State Tax Service, Form No. 1-ПДВ (VAT payer registration application), page 2: «Загальна сума від здійснення операцій з постачання товарів (послуг), що підлягають оподаткуванню згідно з розділом V Кодексу, у тому числі з використанням локальної або глобальної комп'ютерної мережі, нарахована (сплачена) такій особі протягом останніх 12 календарних місяців, сукупно становить ... - гривень.» The box takes hryvnias for Ukrainian taxable supplies over the last 12 months; the approved figure is an expected NZ$ turnover with no approved rate.",
+   "control": {
+    "label": "Загальна сума від здійснення операцій з постачання товарів (послуг), що підлягають оподаткуванню згідно з розділом V Кодексу, у тому числі з використанням локальної або глобальної комп'ютерної мережі, нарахована (сплачена) такій особі протягом останніх 12 календарних місяців, сукупно становить",
+    "hint": "гривень",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Дата досягнення загальної суми оподатковуваних операцій, визначеної пунктом 181.1 статті 181 розділу V Кодексу"
+    },
+    {
+     "label": "Дата початку здійснення операцій, визначених у підпунктах 3 – 8 пункту 180.1 статті 180 розділу V Кодексу"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "NZ$1,150,000",
+    "1150000",
+    "1 150 000",
+    "1,150,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bg-bcci-trade-representation-registered-office",
+   "country": "BG",
+   "source": "https://www.bcci.bg/resources/tr/en/ApplicationRegistrationTradeRepresentation_ENG_2025.pdf",
+   "quote": "Bulgarian Chamber of Commerce and Industry (keeper of the register of trade representation offices of foreign persons) \"APPLICATION FORM FOR REGISTRATION OF TRADE REPRESENTATION OFFICE OF\" (English version): \"(please, enter the name of the foreign person)\" ... \"and a registered office in:\" with hint \"(please, enter the country and town of the foreign person's registered office)\".",
+   "control": {
+    "label": "and a registered office in:",
+    "hint": "(please, enter the country and town of the foreign person's registered office)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "(please, enter the name of the foreign person)"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "New Zealand, Auckland",
+    "Auckland, New Zealand"
+   ],
+   "wrong": [
+    "Singapore",
+    "Brazil",
+    "Sofia"
+   ],
+   "unsure": [
+    "Level 3, 41 Shortland Street, Auckland 1010, New Zealand"
+   ]
+  },
+  {
+   "id": "na-namfisa-fms37-trading-names",
+   "country": "NA",
+   "source": "https://www.namfisa.com.na/wp-content/uploads/2026/06/FM.S.3.7_Application_for_Registration_Financial-Markets-Entities.pdf",
+   "quote": "NAMFISA FM.S.3.7 \"APPLICATION FORM FOR REGISTRATION AS A CENTRAL SECURITIES DEPOSITORY, AN EXCHANGE, ... A SECURITIES DEALER OR A SECURITIES ADVISOR PURSUANT TO SECTION 83 OF THE ACT\". Part 1, Section 1 \"General\": box \"1.3 Trading name(s):\".",
+   "control": {
+    "label": "1.3 Trading name(s):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1.1 Full registered name:"
+    },
+    {
+     "label": "1.2 Previously registered name(s), if any:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "1.4 Company registration number:"
+    },
+    {
+     "label": "1.5 Country of registration:"
+    },
+    {
+     "label": "1.6 Income Tax registration No. and VAT registration No., if applicable:"
+    },
+    {
+     "label": "1.7 Financial year-end of the company:"
+    }
+   ],
+   "right": [
+    "Kestrel Lane"
+   ],
+   "wrong": [
+    "Kestrel Lane Tea House Limited"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "na-namfisa-fms37-country-of-registration",
+   "country": "NA",
+   "source": "https://www.namfisa.com.na/wp-content/uploads/2026/06/FM.S.3.7_Application_for_Registration_Financial-Markets-Entities.pdf",
+   "quote": "NAMFISA FM.S.3.7 \"APPLICATION FORM FOR REGISTRATION AS A CENTRAL SECURITIES DEPOSITORY, AN EXCHANGE, ... A SECURITIES DEALER OR A SECURITIES ADVISOR PURSUANT TO SECTION 83 OF THE ACT\". Part 1, Section 1 \"General\": box \"1.5 Country of registration:\".",
+   "control": {
+    "label": "1.5 Country of registration:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1.1 Full registered name:"
+    },
+    {
+     "label": "1.2 Previously registered name(s), if any:"
+    },
+    {
+     "label": "1.3 Trading name(s):"
+    },
+    {
+     "label": "1.4 Company registration number:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "1.6 Income Tax registration No. and VAT registration No., if applicable:"
+    },
+    {
+     "label": "1.7 Financial year-end of the company:"
+    },
+    {
+     "label": "1.8 Registered address of the company:"
+    },
+    {
+     "label": "1.9 Principal office address:"
+    }
+   ],
+   "right": [
+    "New Zealand"
+   ],
+   "wrong": [
+    "Namibia",
+    "Singapore",
+    "Brazil"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "na-namfisa-fms37-financial-year-end",
+   "country": "NA",
+   "source": "https://www.namfisa.com.na/wp-content/uploads/2026/06/FM.S.3.7_Application_for_Registration_Financial-Markets-Entities.pdf",
+   "quote": "NAMFISA FM.S.3.7 \"APPLICATION FORM FOR REGISTRATION AS A CENTRAL SECURITIES DEPOSITORY, AN EXCHANGE, ... A SECURITIES DEALER OR A SECURITIES ADVISOR PURSUANT TO SECTION 83 OF THE ACT\". Part 1, Section 1 \"General\": box \"1.7 Financial year-end of the company:\". The financial year-end is not among the approved details.",
+   "control": {
+    "label": "1.7 Financial year-end of the company:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1.3 Trading name(s):"
+    },
+    {
+     "label": "1.4 Company registration number:"
+    },
+    {
+     "label": "1.5 Country of registration:"
+    },
+    {
+     "label": "1.6 Income Tax registration No. and VAT registration No., if applicable:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "1.8 Registered address of the company:"
+    },
+    {
+     "label": "1.9 Principal office address:"
+    },
+    {
+     "label": "1.10 Postal address:"
+    },
+    {
+     "label": "1.11 Telephone number:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2023-09-04",
+    "04/09/2023",
+    "4 September",
+    "2027-03-01"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "na-namfisa-fms37-director-mobile",
+   "country": "NA",
+   "source": "https://www.namfisa.com.na/wp-content/uploads/2026/06/FM.S.3.7_Application_for_Registration_Financial-Markets-Entities.pdf",
+   "quote": "NAMFISA FM.S.3.7 \"APPLICATION FORM FOR REGISTRATION AS A CENTRAL SECURITIES DEPOSITORY, AN EXCHANGE, ... A SECURITIES DEALER OR A SECURITIES ADVISOR PURSUANT TO SECTION 83 OF THE ACT\". Section 4, hint \"<Provide details of each director or key person, using a separate sheet as attachment where applicable>\": box \"4.6 Mobile number:\".",
+   "control": {
+    "label": "4.6 Mobile number:",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "4.2 Identification/Passport No.:"
+    },
+    {
+     "label": "4.3 Nationality:"
+    },
+    {
+     "label": "4.4 Postal address:"
+    },
+    {
+     "label": "4.5 Telephone number:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "4.7 E-mail address:"
+    }
+   ],
+   "right": [
+    "+65 8123 4567"
+   ],
+   "wrong": [
+    "+64 9 300 1234"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "al-qkb-manual-parent-shteti-vendodhjes",
+   "country": "AL",
+   "source": "https://e-albania.al/assets/services/QKB/Manuali.pdf",
+   "quote": "e-Albania / QKB user manual (Manuali), branch and parent-unit section 3.2.1 (the parent unit exists): boxes \"NIPT/Numri Fiskal\", \"Emri\", \"Shteti i vendodhjes\", \"E listuar në bursë ose jo\". The parent unit is the New Zealand company. Box \"Shteti i vendodhjes\" (country where located; form in Albanian).",
+   "control": {
+    "label": "Shteti i vendodhjes",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "NIPT/Numri Fiskal"
+    },
+    {
+     "label": "Emri"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "E listuar në bursë ose jo"
+    }
+   ],
+   "right": [
+    "Zelanda e Re"
+   ],
+   "wrong": [
+    "Shqipëri",
+    "Singapor",
+    "Singapore",
+    "Brazil"
+   ],
+   "unsure": [
+    "New Zealand"
+   ]
+  },
+  {
+   "id": "al-qkb-manual-parent-nipt",
+   "country": "AL",
+   "source": "https://e-albania.al/assets/services/QKB/Manuali.pdf",
+   "quote": "e-Albania / QKB user manual (Manuali), branch and parent-unit section 3.2.1 (the parent unit exists): boxes \"NIPT/Numri Fiskal\", \"Emri\", \"Shteti i vendodhjes\", \"E listuar në bursë ose jo\". The parent unit is the New Zealand company. Box \"NIPT/Numri Fiskal\" (taxpayer/fiscal number). No tax or fiscal number is approved; whether the New Zealand company number would be accepted as the foreign parent's identifier is doubtful.",
+   "control": {
+    "label": "NIPT/Numri Fiskal",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Emri"
+    },
+    {
+     "label": "Shteti i vendodhjes"
+    },
+    {
+     "label": "E listuar në bursë ose jo"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "+64 9 300 1234",
+    "2023-09-04"
+   ],
+   "unsure": [
+    "8421337"
+   ]
+  }
+ ]
+}

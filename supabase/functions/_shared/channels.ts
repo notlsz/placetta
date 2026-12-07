@@ -6,6 +6,8 @@
 // system gets the same updates as structured data, signed the Standard Webhooks way when a secret is given
 // (https://www.standardwebhooks.com/). The route to the thousands of apps no one-click connector covers yet (payroll,
 // e-signature, other point-of-sale systems), copied from how Grok's and Dots's plugin catalogs reach them.
+import { assertPublicHost } from "./mcp.ts";
+
 export const HOOK_KINDS = ["slack", "lark", "wecom", "dingtalk", "teams", "webhook"] as const;
 export type HookKind = (typeof HOOK_KINDS)[number];
 export const isHookKind = (v: unknown): v is HookKind => typeof v === "string" && (HOOK_KINDS as readonly string[]).includes(v);
@@ -90,9 +92,19 @@ async function body(kind: HookKind, text: string, secret?: string, data?: HookDa
 export type HookResult = { ok: true } | { ok: false; gone: boolean; why: string };
 
 /** Post one message. `gone`: the link no longer works (deleted bot, removed channel), so the connection needs redoing. */
-export async function postHook(kind: HookKind, url: string, text: string, secret?: string, data?: HookData, send: typeof fetch = fetch): Promise<HookResult> {
+export async function postHook(kind: HookKind, url: string, text: string, secret?: string, data?: HookData, send: typeof fetch = fetch,
+  resolve?: (host: string) => Promise<string[] | null>): Promise<HookResult> {
   const u = hookUrl(kind, url);
   if (!u) return { ok: false, gone: true, why: "not a webhook link" };
+  // A business's own webhook address was judged by its spelling alone (privateHost), so a public-looking name that
+  // points at 10.0.0.5 or the cloud's metadata address went through (2026-12-07, the same hole the assistant
+  // connections had the day before). Now the name is looked up right before the post and every address it points at
+  // must be public. The team-chat kinds post only to their vendor's own hosts, so they need no lookup.
+  if (kind === "webhook") {
+    const look = resolve ?? (send === fetch ? undefined : async () => null);   // a test's own sender looks nothing up
+    try { await assertPublicHost(u.hostname, look); }
+    catch { return { ok: false, gone: false, why: "that address points inside a private network" }; }
+  }
   if (kind === "dingtalk" && secret) { const ts = Date.now(); u.searchParams.set("timestamp", String(ts)); u.searchParams.set("sign", await dingSign(secret, ts)); }
   const raw = JSON.stringify(await body(kind, text.slice(0, 3800), secret, data));
   const signed = kind === "webhook" && secret ? await signWebhook(raw, secret, `msg_${crypto.randomUUID().replace(/-/g, "")}`, Math.floor(Date.now() / 1000)) : {};

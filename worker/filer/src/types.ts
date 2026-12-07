@@ -2,7 +2,8 @@
 import type { CardPart } from "./card.ts";
 
 export type Bi = { en: string; zh: string };
-export type LogEntry = { at?: string; en: string; zh: string; kind: string; ref?: string; value?: string };   // value: what was entered, sensitive numbers masked
+export type LogEntry = { at?: string; en: string; zh: string; kind: string; ref?: string; value?: string; spot?: [number, number, number, number] };   // spot: where on the page's picture it was done (spot.ts)
+//   // value: what was entered, sensitive numbers masked
 
 export type Payload = {
   official?: string;

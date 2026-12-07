@@ -16,7 +16,7 @@ export type FillEntry = { labels: string[]; value: string };
 export type FillResult = { filled: { label: string; field: string }[]; unused: FillEntry[]; ambiguous: string[]; skippedSecret: number };
 
 /** What may never be filled, by its label or the page's: the person's own numbers and secrets. */
-export const SECRET_LABEL = /passport|social security|\bssn\b|\bitin\b|account (number|no)|routing|card number|\bcvv\b|\bcvc\b|password|\bpin\b|security code|护照|社会安全|账号|账户号码|卡号|密码/i;
+export const SECRET_LABEL = /passport|social security|\bssn\b|\bitin\b|account (number|no)|routing|card number|\bcvv\b|\bcvc\b|password|\bpin\b|security code|[护護]照|社[会會]安全|[账賬帳][号號]|[账賬帳][户戶][号號][码碼]|卡[号號]|密[码碼]/i;
 
 /** The approved fields, both languages' labels, without anything secret or empty. */
 export function fillEntries(fields: { label: { en: string; zh: string }; value: string }[]): FillEntry[] {

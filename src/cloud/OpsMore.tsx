@@ -11,6 +11,7 @@ import "../ode.css";
 import { LawQueue } from "./LawQueue";
 import { keep, SLOW_MS, totals, tree, type Span, type TraceFilter } from "../trace";
 import { outcomesCsv, shown, type Measured, type OutcomeMetrics } from "../outcomes";
+import { overheadCsv, standing, type OverheadReport } from "../overhead";
 
 /* The team's pages beside the filing queue (src/cloud/Ops.tsx): the specialist review queue with its one-business-day
    target, Agent health (how Odelia runs: speed, first-try checks, tool errors, cost by vendor and model, saver mode,
@@ -18,10 +19,10 @@ import { outcomesCsv, shown, type Measured, type OutcomeMetrics } from "../outco
    set the share, record payouts), the measured outcomes (Outcomes: what each filing took, against what the alternative
    costs, with the export for investors) and the incident log. Each opens at /app/queue/<tab>. */
 
-export type OpsTab = "filings" | "reviews" | "health" | "quality" | "outcomes" | "partners" | "incidents";
+export type OpsTab = "filings" | "reviews" | "health" | "quality" | "outcomes" | "overhead" | "partners" | "incidents";
 const TABS: { id: OpsTab; label: Bi }[] = [
   { id: "filings", label: B("Filing queue", "申报队列") }, { id: "reviews", label: B("Review queue", "审核队列") },
-  { id: "health", label: B("Agent health", "Agent 健康") }, { id: "quality", label: B("Quality", "质量") }, { id: "outcomes", label: B("Outcomes", "成效") }, { id: "partners", label: B("Partners", "合作伙伴") }, { id: "incidents", label: B("Incident log", "事件记录") },
+  { id: "health", label: B("Agent health", "Agent 健康") }, { id: "quality", label: B("Quality", "质量") }, { id: "outcomes", label: B("Outcomes", "成效") }, { id: "overhead", label: B("Overhead", "成本") }, { id: "partners", label: B("Partners", "合作伙伴") }, { id: "incidents", label: B("Incident log", "事件记录") },
 ];
 export const useOpsTab = (): OpsTab => { const { sub } = useApp(); return TABS.some(t => t.id === sub) ? (sub as OpsTab) : "filings"; };
 
@@ -75,6 +76,7 @@ export function OpsMore({ tab }: { tab: Exclude<OpsTab, "filings"> }) {
   if (tab === "partners") return <PartnersAdmin />;
   if (tab === "quality") return <QualityQueue />;
   if (tab === "outcomes") return <Outcomes />;
+  if (tab === "overhead") return <Overhead />;
   return <Incidents />;
 }
 
@@ -624,6 +626,102 @@ function Incidents() {
 
 /** "n 23": the sample a number was measured on. */
 const nOf = (n: number | null | undefined, zh: boolean) => (zh ? `样本 ${n ?? 0}` : `n ${n ?? 0}`);
+
+/** What each filing costs Placetta and the minutes behind it (migration 20261207090000_overhead_ledger.sql): the cost of
+    a filing against the founder's three marks, the one number each for accuracy, speed and competence, then by month,
+    by form and the dearest filings, with the export. The ledger keeps its rows after a filing is deleted, without the
+    business. Probe workspaces never count. */
+function Overhead() {
+  const { lang, say } = useApp();
+  const zh = lang === "zh";
+  const [r, setR] = useState<OverheadReport | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { ops.overheadReport().then(setR, e => { const x = e as api.ApiError; if (/PGRST202|42883|not find the function/i.test(`${x.code} ${x.message}`)) setMissing(true); else say(x.message); }); }, [say]);
+  const exportCsv = async () => {
+    setBusy(true);
+    try {
+      const rows = await ops.overheadExport();
+      const url = URL.createObjectURL(new Blob([overheadCsv(rows, r)], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = `placetta-overhead-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) { say((e as api.ApiError).message); } finally { setBusy(false); }
+  };
+  const tile = (label: string, value: string, n: number, warn = false) => (
+    <div className={warn ? "warn" : ""}><dt>{label}</dt><dd>{value}</dd><small>{nOf(n, zh)}</small></div>
+  );
+  const p = (v: number | null | undefined) => (v == null ? "-" : `${v}%`);
+  const month = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString(zh ? "zh-CN" : "en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+  const where = r ? standing(r.cost.mean, r.rules) : null;
+  const marks = r ? (zh
+    ? `保守估算下今天每张许可证成本 $${r.rules.baseline_cost_usd}，六个月目标 $${r.rules.target_six_month_usd}，最终 $${r.rules.target_end_usd}。`
+    : `The marks: $${r.rules.baseline_cost_usd} a license today on the conservative count, $${r.rules.target_six_month_usd} in six months, $${r.rules.target_end_usd} at the end.`) : "";
+  return (
+    <Frame tab="overhead" title={B("Overhead", "成本")}
+      sub={B("What each filing costs Placetta to deliver and the minutes behind it, logged as it happens. Probe workspaces never count.", "每份申请的交付成本和所用分钟，随办理自动记录。测试工作区不计入。")}
+      act={<button type="button" className="sbtn line" disabled={busy || !r} onClick={() => void exportCsv()}>{zh ? "导出 CSV" : "Export CSV"}</button>}>
+      {missing ? <div className="empty"><p>{zh ? "数据库中还没有成本账本。请应用迁移 20261207090000_overhead_ledger.sql（下次部署会自动执行）。" : "The ledger isn't in this database yet. Migration 20261207090000_overhead_ledger.sql adds it; the next deploy runs it."}</p></div>
+      : !r ? <p className="quiet">{zh ? "加载中…" : "Loading…"}</p> : (<>
+        <p className="note">{r.filed === 0
+          ? (zh ? `还没有申请提交到机构，所以暂无测量。第一份提交后一小时内会出现在这里。${marks}` : `No filing has reached an agency yet, so nothing is measured. The first one shows here within the hour. ${marks}`)
+          : (zh ? `已提交 ${r.filed} 份，平均每份 ${shown(r.cost.mean, "$")}${where === "end" ? "，已达最终目标" : where === "six_month" ? "，已达六个月目标" : where === "today" ? "，在今天的估算之内" : "，高于今天的估算"}。${marks}`
+            : `${shown(r.cost.mean, "$")} a filing over ${r.filed} filed${where === "end" ? ", at the end state" : where === "six_month" ? ", inside the six-month target" : where === "today" ? ", inside today's count" : ", over today's count"}. ${marks}`)}</p>
+        <dl className="hq-tot ops-tot">
+          {tile(zh ? "每份申请成本" : "Cost per filing", shown(r.cost.mean, "$"), r.cost.n, where === "over")}
+          {tile(zh ? "每份申请团队分钟" : "Team minutes per filing", shown(r.team_minutes.mean), r.team_minutes.n)}
+          {tile(zh ? "贡献毛利" : "Contribution", p(r.contribution.pct), r.contribution.n, r.contribution.pct != null && r.contribution.pct < r.rules.contribution_target_pct)}
+          {tile(zh ? "一次通过" : "Approved on the first try", p(r.accuracy.first_try_pct), r.accuracy.n)}
+          {tile(zh ? "从开始到提交的天数" : "Days from start to submission", shown(r.speed.median_days_to_submit), r.speed.n)}
+          {tile(zh ? "全程无人经手" : "Filed with no person", p(r.competence.human_free_pct), r.competence.n)}
+          {tile(zh ? "可全程自动的表格" : "Forms filed end to end", shown(r.competence.forms_end_to_end, "", 0), r.competence.n)}
+          {tile(zh ? "每份申请 Odelia 分钟" : "Odelia's minutes per filing", shown(r.odelia_minutes.mean), r.odelia_minutes.n)}
+        </dl>
+
+        <section className="sec">
+          <div className="sec-h"><h2>{zh ? "一份申请的成本去向" : "Where a filing's cost goes"}<em className="pt-n">{nOf(r.cost.n, zh)}</em></h2></div>
+          <div className="tscroll"><table className="ah-t">
+            <thead><tr><th>{zh ? "团队" : "Team"}</th><th>AI</th><th>{zh ? "浏览器" : "Browser"}</th><th>{zh ? "电话和传真" : "Phone and fax"}</th><th>{zh ? "刷卡手续费" : "Card fee"}</th><th>{zh ? "合计" : "Total"}</th></tr></thead>
+            <tbody><tr><td>{shown(r.cost.team, "$")}</td><td>{shown(r.cost.ai, "$")}</td><td>{shown(r.cost.browser, "$")}</td><td>{shown(r.cost.telephony, "$")}</td><td>{shown(r.cost.stripe, "$")}</td><td>{shown(r.cost.mean, "$")}</td></tr></tbody>
+          </table></div>
+          <p className="note">{zh
+            ? `均为每份申请的平均值。团队分钟中 ${r.team_minutes.measured_pct ?? 0}% 由控制台计时器测得，其余为手动补记。Odelia 重放了 ${r.odelia_minutes.replayed_steps} 个已录制步骤，调用模型 ${r.odelia_minutes.ai_calls} 次。政府规费由客户直接支付，不计入。`
+            : `Each is the mean per filing. ${r.team_minutes.measured_pct ?? 0}% of team minutes were measured by the console's timer; the rest were typed in. Odelia replayed ${r.odelia_minutes.replayed_steps} recorded steps and called a model ${r.odelia_minutes.ai_calls} times. Agency fees are the customer's own and aren't counted.`}</p>
+        </section>
+
+        <section className="sec">
+          <div className="sec-h"><h2>{zh ? "按月" : "By month"}</h2></div>
+          {r.by_month.length === 0 ? <div className="empty"><p>{zh ? "还没有已提交的申请。" : "No filings sent yet."}</p></div> : (
+            <div className="tscroll"><table className="ah-t">
+              <thead><tr><th>{zh ? "月份" : "Month"}</th><th>{zh ? "已提交" : "Filed"}</th><th>{zh ? "已批准" : "Approved"}</th><th>{zh ? "每份成本" : "Cost per filing"}</th><th>{zh ? "团队分钟" : "Team minutes"}</th><th>{zh ? "贡献毛利" : "Contribution"}</th><th>{zh ? "无人经手" : "No person"}</th><th>{zh ? "一次通过" : "First try"}</th><th>{zh ? "到提交的天数" : "Days to submission"}</th></tr></thead>
+              <tbody>{r.by_month.map(m => <tr key={m.month}><td>{month(m.month)}</td><td>{m.filed}</td><td>{m.approved}</td><td>{shown(m.cost_mean, "$")}</td><td>{shown(m.team_minutes)}</td><td>{p(m.contribution_pct)}</td><td>{p(m.human_free_pct)}</td><td>{p(m.first_try_pct)}</td><td>{shown(m.median_days_to_submit)}</td></tr>)}</tbody>
+            </table></div>
+          )}
+        </section>
+
+        <section className="sec">
+          <div className="sec-h"><h2>{zh ? "按表格" : "By form"}</h2></div>
+          {r.by_form.length === 0 ? <div className="empty"><p>{zh ? "还没有已提交的申请。" : "No filings sent yet."}</p></div> : (
+            <div className="tscroll"><table className="ah-t">
+              <thead><tr><th>{zh ? "表格" : "Form"}</th><th>{zh ? "机构" : "Agency"}</th><th>{zh ? "已提交" : "Filed"}</th><th>{zh ? "每份成本" : "Cost per filing"}</th><th>{zh ? "团队分钟" : "Team minutes"}</th><th>{zh ? "无人经手" : "No person"}</th><th>{zh ? "一次通过" : "First try"}</th><th>{zh ? "批准天数" : "Days to approval"}</th></tr></thead>
+              <tbody>{r.by_form.map(f => <tr key={f.form}><td>{f.form}</td><td>{f.agency ?? "-"}</td><td>{f.filed}</td><td>{shown(f.cost_mean, "$")}</td><td>{shown(f.team_minutes)}</td><td>{p(f.human_free_pct)}</td><td>{p(f.first_try_pct)}</td><td>{shown(f.median_days_to_approval)}</td></tr>)}</tbody>
+            </table></div>
+          )}
+        </section>
+
+        {r.dearest.length > 0 && (
+          <section className="sec">
+            <div className="sec-h"><h2>{zh ? "成本最高的十份" : "The ten dearest filings"}</h2></div>
+            <div className="tscroll"><table className="ah-t">
+              <thead><tr><th>{zh ? "表格" : "Form"}</th><th>{zh ? "机构" : "Agency"}</th><th>{zh ? "月份" : "Month"}</th><th>{zh ? "状态" : "Status"}</th><th>{zh ? "成本" : "Cost"}</th><th>{zh ? "团队分钟" : "Team minutes"}</th><th>AI</th></tr></thead>
+              <tbody>{r.dearest.map(d => <tr key={d.id}><td>{d.form ?? "-"}</td><td>{d.agency ?? "-"}</td><td>{month(d.month)}</td><td>{d.status}</td><td>{shown(d.cost_usd, "$")}</td><td>{d.team_minutes}</td><td>{shown(d.ai_usd, "$")}</td></tr>)}</tbody>
+            </table></div>
+          </section>
+        )}
+      </>)}
+    </Frame>
+  );
+}
 
 /** What each filing really took (migration 20261105091400_outcomes.sql), every number with its sample, the sourced
     baseline, the flywheel and the export for investors. Probe workspaces never count. */
