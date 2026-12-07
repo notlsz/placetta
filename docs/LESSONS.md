@@ -4639,3 +4639,20 @@ to read it, so on a form it had never seen, any approved value could go in.
 - A person's name never goes in a box for a business's own name where the business's name is approved too; a box that
   offers both ("NOM (ou raison sociale)") takes either.
 - A new rule that refuses is measured against every held-out set before it ships, and must keep every right value.
+
+## 2026-12-07: one cloud drew another cloud's gradient, because two copies' SVG ids met
+
+**What happened.** Odelia's Christmas hat (src/CloudSvg.tsx) got its gradients as `id + 9`, `id + 10` and `id + 11`, next
+to the cloud's own `id + 0` to `id + 8`. Each cloud's id comes from React's `useId()`, so one cloud can be `csr1` and
+another `csr11`: `csr1` with `11` is `csr11` with `1`. In a gallery of every size on light and dark, the 38px green-hat
+cloud filled itself with another cloud's clip path and showed as a black square. Caught in that screenshot, before it
+shipped.
+
+**Why.** Ids built by joining a prefix and a suffix are only unique while every suffix has the same length. The nine
+one-digit suffixes had held that by luck; the tenth broke it.
+
+**Rules.**
+- An element id made from `useId()` takes a one-character suffix: 0 to 9, then letters (`"m"`, `"g"`, `"f"` for the
+  hat). The edge finder now fails a longer one (`svg-id-suffix`).
+- A drawn character is looked at in every size it ships in, on light and dark, side by side with its neighbours, before
+  it is called done: a broken reference draws something, so no error is ever thrown.

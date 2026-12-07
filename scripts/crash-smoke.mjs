@@ -7,7 +7,7 @@
 
    What it does: builds the app in sample mode (the demo workspace at /app, no backend) into a temporary folder, serves
    it with python3 -m http.server, and for each screen (1440 wide, 390 wide with a mouse so the live canvas draws, and
-   390 on a touch phone) it opens /app, sends Odelia several messages, and watches for about 20 seconds while she works,
+   390 on a touch phone, and 1440 and the touch phone again with the bots in their Christmas hats) it opens /app, sends Odelia several messages, and watches for about 20 seconds while she works,
    finishes and goes idle. Every 1.5 seconds it also pokes each bot (a hop with a full turn of the head), which drives
    the animation through its extremes. It fails on any uncaught error in the page, on a console error from a canvas
    (IndexSizeError and the like), on the app's own "Something on this page broke" message, or on a blank #root.
@@ -59,10 +59,13 @@ const MESSAGES = [
   "File the sign permit",
   "What is due this month?",
 ];
+// Each screen out of season and, the bots dressed for the holidays (src/season.ts), in it, whatever today's date is
 const SCREENS = [
   { name: "desktop 1440", viewport: { width: 1440, height: 900 } },
   { name: "mobile 390 (mouse, live canvas)", viewport: { width: 390, height: 844 } },
   { name: "mobile 390 (touch)", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  { name: "desktop 1440, the holidays", viewport: { width: 1440, height: 900 }, xmas: true },
+  { name: "mobile 390 (touch), the holidays", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, xmas: true },
 ];
 
 async function check(browser, screen) {
@@ -82,7 +85,7 @@ async function check(browser, screen) {
   // poke every bot on the page: a hop with a full turn of the head, the motion that once made a negative radius
   const poke = () => page.evaluate(() => { let n = 0; for (const c of document.querySelectorAll("canvas")) { const a = c.__pcAnim; if (a && a.poke) { a.poke(); n++; } } return n; }).catch(() => 0);
 
-  await page.goto(BASE);
+  await page.goto(BASE + (screen.xmas ? "?xmas=1" : "?xmas=0"));
   await page.waitForSelector("#root > *", { timeout: 15000 });
   await page.waitForTimeout(1500);
   await blank("on load");
