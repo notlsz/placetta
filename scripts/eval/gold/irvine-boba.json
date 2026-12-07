@@ -94,7 +94,7 @@
       "verified": true,
       "fee": null,
       "note": "Checklist: have your OC Health permit ready if you serve food.",
-      "source": "https://www.cityofirvine.gov/sites/default/files/irvine/repository/business-license-application-checklist.pdf",
+      "source": "https://www.cityofirvine.gov/sites/default/files/legacy-documents/business-license-application-checklist-12.01.2026.pdf",
       "match": "irvine business license|irv-license|business license",
       "agencyMatch": "irvine"
     },
@@ -176,7 +176,7 @@
     {
       "before": "oc-permit",
       "after": "irv-license",
-      "source": "https://www.cityofirvine.gov/sites/default/files/irvine/repository/business-license-application-checklist.pdf",
+      "source": "https://www.cityofirvine.gov/sites/default/files/legacy-documents/business-license-application-checklist-12.01.2026.pdf",
       "why": "Have your OC Health permit ready for the business license if you serve food.",
       "verified": true
     }

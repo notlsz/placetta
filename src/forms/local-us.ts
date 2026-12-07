@@ -400,7 +400,7 @@ export const LOCAL_US: OfficialForm[] = [
     url: "https://cityofirvine.gov/community-development/business-licensing", info: "https://cityofirvine.gov/community-development/business-licensing",
     fee: null, feeNote: B("$78.37 for under 10 employees, $156.88 for 10 or more (new), including the $4 state fee.", "员工少于 10 人为 78.37 美元，10 人及以上为 156.88 美元（新申请，含 4 美元州费用）。"),
     renews: B("Every 12 months from the first day of the application month.", "自申请当月第一天起每 12 个月续期一次。"), checked: "page", fields: [],
-    // the city's checklist: "Have your OC Health or ABC permit ready if you serve food or beverages" (read 2026-10-18)
+    // the city's checklist: "Have your OC Health or ABC permit ready if you serve food or beverages" (read 2026-12-07)
     after: [{ form: "oc-health-permit", label: B("OC Health permit in hand (food businesses)", "已取得橙县卫生许可证（餐饮企业）") }],
   },
   {

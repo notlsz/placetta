@@ -86,15 +86,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   found at its new address before the day runs out. (Thailand's VAT page, rd.go.th/english/6043.html, answered
   "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list. It has not moved: the
   address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Answering 404 since
-  2026-12-01 and last seen in October: Milan's four pages (fareimpresa.comune.milano.it), Irvine's business licence
-  PDF, Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
+  2026-12-01 and last seen in October: Milan's four pages (fareimpresa.comune.milano.it), Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
 - Chicago (2026-12-05): the city moved its licensing pages to chicago.gov/city/en/sites/chicago-business-licensing.
   The retail food licence's row is re-read there. Still citing the old addresses, both 404: the filing research of
   2026-10-31 (src/forms/lines.json `chi-license`: its sources, and the sentence "All business license applications
   started online must be completed online", which the new pages don't carry) and so the row's link in
   docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
   webapps1.chicago.gov, behind a sign-in) and update the record.
-- Eight pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
+- Seven pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
   address, one or two a run, and take it off the list. Open the site's home page first. Texas's stormwater permit page
   (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
   home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
@@ -112,6 +111,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Form" is CCS-FRM-424 Rev 4 (2017), and it adds a Short Form; the row maps Rev 5 (2018) from the legacy address,
   which still opens. Find where the fees and inspection steps are now (the page's Fees link,
   .../buildinginspection/pages/fees.aspx, first), and map the Short Form.
+- Irvine (2026-12-07): the business licence checklist PDF answers the city's not-found page; the licensing page now
+  links a copy dated 12.01.2026 (cityofirvine.gov/sites/default/files/legacy-documents/), with the same sentence. The
+  proof, the strict set's Irvine case and the two Irvine gold sets cite it. The filing research (src/forms/lines.json)
+  keeps the address it was read at.
 - `npm run test:accuracy` meets every target and runs in CI since 2026-12-06, after going red on main unseen a second time.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
@@ -180,9 +183,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
-### 2026-12-07: two moved pages: Dallas's food permit found, Texas's environment agency down
+### 2026-12-07: three moved pages: Dallas's food permit and Irvine's checklist found, Texas's environment agency down
 
-Two of the nine pages the re-read found "not found" were looked at. Dallas's food establishment permit sentence moved
+Three of the nine pages the re-read found "not found" were looked at. Irvine's business licence checklist is a new PDF
+dated 12.01.2026 on the city's licensing page, with the same sentence; its proof, the strict case and both Irvine gold
+sets cite it, and it is off `KNOWN_MOVED`. Dallas's food establishment permit sentence moved
 to Development Services' health inspections page, with a comma after "schools": the permit's proof, its row's link and
 source, and the strict set's Dallas case quote it there, read in a browser on 2026-12-07 because this session's shell
 can't reach dallascityhall.com, and it is off `KNOWN_MOVED`. The 20 guide pages that list the permit change (its

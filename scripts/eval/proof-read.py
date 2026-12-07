@@ -101,6 +101,10 @@ BROWSER_SEEN = {
     # 2026-12-01 and the sentence now stands on Development Services' health inspections page; this session's shell
     # can't reach dallascityhall.com, so it was read in a browser on 2026-12-07
     "https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx": "2026-12-07",
+    # Irvine's business licence checklist (src/forms/proof.ts, irv-license): the old PDF answers the city's not-found
+    # page since 2026-12-01; its licensing page now links a new copy, dated 12.01.2026, with the same sentence. Read in a
+    # browser on 2026-12-07 (this session's shell can't reach cityofirvine.gov)
+    "https://www.cityofirvine.gov/sites/default/files/legacy-documents/business-license-application-checklist-12.01.2026.pdf": "2026-12-07",
 }
 NOT_FOUND_NOTE = "the site's own not-found page"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36"

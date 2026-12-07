@@ -5041,4 +5041,5 @@ its site down, and a search for a new address would have found nothing, or a cop
 - Dallas's food permit page, on the list since 2026-12-01, did move: its sentence now stands on Development Services'
   health inspections page, with a comma after "schools". The proof, the row's two links and the strict set's Dallas
   case quote that page. Records that cite the old page for what the new one doesn't say keep the old address and are
-  open work (docs/FLOW-RUNS.md), as Chicago's filing research did.
+  open work (docs/FLOW-RUNS.md), as Chicago's filing research did. Irvine's checklist moved too, to a copy dated
+  12.01.2026 that its licensing page links; the search for the sentence found the licensing page, and that page the PDF.

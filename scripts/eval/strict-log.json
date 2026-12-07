@@ -1186,13 +1186,12 @@
  },
  {
   "id": "irvine-franchise-hot-pot:irv-license",
-  "read": "https://www.cityofirvine.gov/sites/default/files/irvine/repository/business-license-application-checklist.pdf",
+  "read": "https://www.cityofirvine.gov/sites/default/files/legacy-documents/business-license-application-checklist-12.01.2026.pdf",
   "quote": "Ensure your OC Health or ABC permits are ready if you’re in food or beverage service.",
-  "checked": "2026-10-22",
-  "method": "curl",
+  "checked": "2026-12-07",
+  "method": "browser",
   "found": true,
-  "sha256": "af81b65f3f9da8b3",
-  "context": " sell physical items, have your permit number from the cdtfa. health & alcohol: ensure your oc health or abc permits are ready if you're in food or beverage service. the \"dba\": if your business name is different from your own, ensure it's regist"
+  "note": "this session's shell can't reach cityofirvine.gov; read in a browser on 2026-12-07"
  },
  {
   "id": "irvine-franchise-hot-pot:irv-building",

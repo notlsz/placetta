@@ -636,7 +636,7 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       // line in a log. A page the committed re-read (scripts/eval/proof-log.json) found gone is either found at its new
       // address before the commit, or named here with its open work in docs/FLOW-RUNS.md. The list only shrinks.
       {
-        const KNOWN_MOVED = ["it-mil-vicinato", "it-mil-somministrazione", "it-mil-notifica", "it-mil-insegna", "irv-license", "tr-ist-gida", "tx-msgp", "ms-msdh-manufactured"];
+        const KNOWN_MOVED = ["it-mil-vicinato", "it-mil-somministrazione", "it-mil-notifica", "it-mil-insegna", "tr-ist-gida", "tx-msgp", "ms-msdh-manufactured"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
