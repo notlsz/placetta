@@ -123,6 +123,8 @@ export function score(name = "1") {
   const wrongs = all.filter(({ v }) => !approved.has(v.trim().toLowerCase()));
   const missed = rights.filter(({ i, v }) => !allows(i, v, payload));
   const let_in = wrongs.filter(({ i, v }) => allows(i, v, payload));
+  // a whole approved value the guard lets into a box it is listed as wrong for: the model's to place, but the fewer the better
+  const placed_in = all.filter(({ i, v }) => approved.has(v.trim().toLowerCase()) && allows(i, v, payload));
   const fields = real.filter((i) => i.right.length);
   const filled = fields.filter((i) => i.right.some((v) => allows(i, v, payload)));
   return {
@@ -130,7 +132,7 @@ export function score(name = "1") {
     fields: fields.length, fields_filled: filled.length,
     right: rights.length, right_allowed: rights.length - missed.length,
     wrong: wrongs.length, wrong_allowed: let_in.length, placement: all.length - wrongs.length,
-    missed: missed.map(({ i, v }) => `${i.id}: ${v}`), let_in: let_in.map(({ i, v }) => `${i.id}: ${v}`),
+    missed: missed.map(({ i, v }) => `${i.id}: ${v}`), let_in: let_in.map(({ i, v }) => `${i.id}: ${v}`), placed_in: placed_in.map(({ i, v }) => `${i.id}: ${v}`),
   };
 }
 
@@ -389,12 +391,33 @@ test("held-out boxes from 22 more countries, collected blind: a name approved in
 test("held-out boxes from 20 more countries, collected blind: which date a box asks for, in its country's order", () => {
   const s = score("world-2");
   assert.equal(s.fields_filled, 47);
-  assert.equal(s.right_allowed, 51);
+  assert.equal(s.right_allowed, 58);
   // a planned opening never in "Date of Incorporation", a birthday never in "Date of establishment" or a commencement
   // date, and a company from abroad's incorporation or opening never in the local registry's date
   for (const v of ["sc-src-bizreg-co-date-of-incorporation: 15/06/2027", "sc-src-bizreg-co-date-of-incorporation: 02/08/1979", "ai-ird-f3-date-of-establishment: 02-08-1979",
     "pg-ipa-forma2-director-date-of-birth: 17/05/2021", "nc-dsf-existence-date-immatriculation-rcs: 17/05/2021", "nc-dsf-existence-date-immatriculation-rcs: 15/06/2027",
     "ws-mcil-fic-mcil-registration-date: 15/06/2027", "gy-gra-g0016-date-business-started: 19790802", "pg-ipa-forma2-date-of-commencement-png: 06/15/2027"]) assert.ok(!s.let_in.includes(v), v);
   for (const v of ["sc-src-bizreg-co-date-of-incorporation: 17/05/2021", "ai-ird-f3-officer-birth-date: 02-08-1979", "gy-gra-g0016-date-business-started: 20270615"]) assert.ok(!s.missed.includes(v), v);
-  assert.equal(s.missed.length, 54);
+  assert.equal(s.missed.length, 47);
+});
+
+test("held-out boxes from 20 more countries: an amount in its own currency and kind, a count of the same thing, an ID of the same register", () => {
+  const s = score("world-2");
+  // Australian dollars never in a euro, tala or dinar box, a turnover never in "Nominal Share Capital", seats never in a
+  // box for staff, a phone never in "Registration number", the Australian ACN never in Gibraltar's own registry number
+  for (const v of ["mt-cfr-vatreq-estimated-annual-local-turnover-eur: AU$2,300,000", "ws-mcil-fic-shared-capital-tala: AU$50,000", "kw-kdipa-formb-total-capital-kwd: AU$50,000",
+    "gi-chgib-foc01-nominal-share-capital: AU$2,300,000", "gi-hmgog-bizreg-number-of-persons-employed: 40", "je-gov-chwl01-number-of-staff: 40", "pa-dgi-resfiscal-numero-empleados: 40",
+    "gy-gra-g0016-estimated-employees: 40", "ky-dlp-bizreg-total-number-of-employees: 40", "pg-ipa-forma2-home-registration-number: +61 2 9251 7700",
+    "gi-hmgog-bizreg-company-registration-no: ACN 631 204 557"]) assert.ok(!s.placed_in.includes(v), v);
+  // the share capital with its currency written out where the box names none, and the ACN's digits where the box asks
+  // for the number at home
+  for (const v of ["gi-chgib-foc01-nominal-share-capital: AUD 50,000", "gi-chgib-foc01-nominal-share-capital: A$50,000", "pg-ipa-forma2-home-registration-number: 631204557",
+    "bn-mofe-roc-branch-company-number-original-jurisdiction: 631 204 557"]) assert.ok(!s.missed.includes(v), v);
+  assert.equal(s.placed_in.length, 31);
+  // and the first held-out world set: New Zealand dollars never in a euro, dinar or thousands-of-euros box, a turnover
+  // never in a share capital box, a phone or a company number never in Albania's tax number
+  const w = score("world");
+  for (const v of ["ug-ursb-annual-return-nominal-share-capital: NZ$1,150,000", "mc-monentreprise-permit-turnover-year1-keur: NZ$1,150,000", "lv-vid-vat-third-country-registration-code: +64 9 300 1234",
+    "lv-vid-vat-third-country-core-capital-eur: NZ$100,000", "jo-jsc-vasp-intended-capital-jod: NZ$100,000", "al-qkb-manual-parent-nipt: +64 9 300 1234", "al-qkb-manual-parent-nipt: 8421337"]) assert.ok(!w.placed_in.includes(v), v);
+  assert.equal(w.placed_in.length, 59);
 });

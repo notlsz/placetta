@@ -207,6 +207,14 @@ Still open on the new set: amounts in another currency and counts of another thi
 "Registration number", whose address and whose name a box asks for, and options a form's facts decide (a branch of a
 foreign company, "Non-Bermudian").
 
+And the numbers: an approved amount goes only in a box for its own currency (by sign, any ISO 4217 code or its English
+name), kind and scale, and where the box names none on another country's form, only with its currency written out; a
+count only where the box counts the same thing; a phone never in a registration or tax number; an ID only in a box for
+its register and scheme, with or without its scheme's name, and never in the local registry's number abroad. Approved
+values let into a box they are wrong for: 42 to 31 on the second world set, 67 to 59 on the first; right values 51 to
+58 of 105; the 13 earlier sets exactly as before. Still open: whose name and whose address, BLOCK capitals, a date in
+an ID box, "Pin code" and "District/City", and options a form's facts decide.
+
 ### 2026-12-06: a fifth blind set of choice boxes, and options that say the answer
 
 A separate agent collected 59 dropdowns, radio groups and tick boxes from official forms in 19 countries (Munich's

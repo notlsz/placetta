@@ -1274,3 +1274,49 @@ test("which date a box asks for: a birthday, a founding, an opening, a registrat
   assert.ok(ok("06/15/2027", free) && ok("15/06/2027", free), "a site that says no country: both");
   assert.equal(ok("02/08/1979", box("Date of birth"), SC), false, "2 August or 8 February");
 });
+
+test("what a number is of: an amount in its own currency and kind, a count of the same thing, an ID of the same register", () => {
+  const N: Payload = { fields: [
+    { label: { en: "Country of incorporation", zh: "" }, value: "Australia" },
+    { label: { en: "Company number", zh: "" }, value: "ACN 631 204 557" },
+    { label: { en: "Business phone", zh: "" }, value: "+61 2 9251 7700" },
+    { label: { en: "Number of employees", zh: "" }, value: "14" },
+    { label: { en: "Seating capacity", zh: "" }, value: "40" },
+    { label: { en: "Expected annual turnover", zh: "" }, value: "AU$2,300,000" },
+    { label: { en: "Share capital", zh: "" }, value: "AU$50,000" },
+  ] };
+  const ok = (v: string, c: Control, site?: string) => !!fieldFor(v, N, c, [c], site);
+  const GI = "https://www.companieshouse.gi/FOC01.pdf", AU = "https://asic.gov.au/form", WS = "https://www.mcil.gov.ws/form.pdf";
+  // an amount never in a box for another currency, named by its sign, its code or its English name
+  for (const [l, hint, site] of [["Estimated annual local turnover (€)", "", "https://vat.gov.mt/x"], ["Shared Capital:", "Capital (Samoan Tala)", WS], ["Total Capital (KWD)", "", "https://kdipa.gov.kw/x"], ["Capital (Gibraltar Pounds)", "", GI]]) {
+    for (const v of ["AU$50,000", "AU$2,300,000", "50,000", "AUD 50,000"]) assert.equal(ok(v, box(l, { hint }), site), false, `${l} takes no ${v}`);
+  }
+  // nor a turnover in a box for share capital; where the box names no currency on another country's form, the amount
+  // goes in only with its own currency written out, and not at all where the box takes digits alone
+  const cap = box("Nominal Share Capital");
+  for (const v of ["AU$50,000", "AUD 50,000", "AUD 50000", "A$50,000", "50,000 AUD"]) assert.ok(ok(v, cap, GI), v);
+  for (const v of ["AU$2,300,000", "50,000", "50000", "$50,000"]) assert.equal(ok(v, cap, GI), false, v);
+  assert.equal(ok("AUD 50,000", box("Nominal Share Capital", { type: "number" }), GI), false);
+  assert.ok(ok("50,000", cap, AU), "at home the bare figure is the home currency");
+  // a figure in full never in a box that counts in thousands
+  assert.equal(ok("AU$2,300,000", box("Annual turnover (in thousands)"), AU), false);
+  // a count of seats never in a box for staff, nor a count of staff in one for seats, money or area
+  const staff = box("Number of persons to be employed by Business, Trade or Profession");
+  assert.ok(ok("14", staff, GI) && !ok("40", staff, GI));
+  assert.ok(ok("40", box("Seating capacity"), AU) && !ok("14", box("Seating capacity"), AU));
+  for (const l of ["Total Capital (KWD)", "Floor area (m²)", "Annual rent"]) assert.equal(ok("14", box(l), AU), false, l);
+  assert.ok(ok("14", box("Number"), AU), "a box that says nothing of what it counts takes either");
+  // a phone never in a box for a registration or tax number, though it may go in one for a contact number
+  for (const l of ["Registration number", "Company number", "NIPT/Numri Fiskal", "Tax file number"]) assert.equal(ok("+61 2 9251 7700", box(l), AU), false, l);
+  assert.ok(ok("+61 2 9251 7700", box("Contact number"), AU));
+  // an ID number as written, without its scheme's name, or its digits, where the box asks for an ID of that register
+  const home = box("Registration number", { hint: "(This is the registration number in the company's home jurisdiction)" });
+  for (const v of ["ACN 631 204 557", "631 204 557", "631204557"]) assert.ok(ok(v, home, "https://www.ipa.gov.pg/x.pdf"), v);
+  assert.ok(ok("631204557", box("ACN (9 digits, no spaces)"), AU) && !ok("631 204 557", box("ACN (9 digits, no spaces)"), AU));
+  // never in a box for another scheme or another kind of number, nor in the local registry's number on a form abroad
+  for (const l of ["ABN", "Tax file number", "VAT registration number", "Passport number"]) for (const v of ["ACN 631 204 557", "631204557"]) assert.equal(ok(v, box(l), AU), false, `${l} takes no ${v}`);
+  const local = box("Company Registration No.:", { hint: "(issued by Companies House)" });
+  for (const v of ["ACN 631 204 557", "631 204 557"]) assert.equal(ok(v, local, GI), false, v);
+  assert.ok(ok("ACN 631 204 557", local, AU), "at home the local registry's number is the approved one");
+  assert.ok(ok("ACN 631 204 557", box("1.1. Registration code"), "https://www.vid.gov.lv/x"), "a box that says no more than its code");
+});

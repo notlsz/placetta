@@ -1416,7 +1416,12 @@ function numOf(s: string): Num | null {
   return null;
 }
 
-const CODES = "USD EUR GBP JPY CNY RMB KRW BRL MXN CAD AUD NZD INR CHF SGD HKD TWD SEK NOK DKK PLN ZAR TRY AED ILS THB MYR IDR PHP VND CZK HUF ARS CLP COP PEN".split(" ");
+// every currency in use by its ISO 4217 code, and "RMB" for the yuan. A few codes are also words written in capitals on
+// forms ("ALL", "TOP", "SOS", "MAD", "BOB", "CUP") and are left out: a box saying "LIST ALL DIRECTORS" names no lek
+const CODES = ("USD EUR GBP JPY CNY RMB KRW BRL MXN CAD AUD NZD INR CHF SGD HKD TWD SEK NOK DKK PLN ZAR TRY AED ILS THB MYR IDR PHP VND CZK HUF ARS CLP COP PEN " +
+  "AFN AMD ANG AOA AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BSD BTN BWP BYN BZD CDF CRC CVE DJF DOP DZD EGP ERN ETB FJD FKP GEL GHS GIP GMD GNF GTQ GYD " +
+  "HNL HTG IQD IRR ISK JMD JOD KES KGS KHR KMF KPW KWD KYD KZT LAK LBP LKR LRD LSL LYD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MZN NAD NGN NIO NPR OMR " +
+  "PAB PGK PKR PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SHP SLE SRD SSP STN SYP SZL TJS TMT TND TTD TZS UAH UGX UYU UZS VES VUV WST XAF XCD XCG XOF XPF YER ZMW ZWG").split(" ");
 const DOLLAR = "USD CAD AUD NZD SGD HKD MXN TWD ARS CLP COP".split(" ");
 // the currencies a sign may stand for: "$" for any dollar (or peso) written with it, "US$" for one
 const SIGN: Record<string, string[]> = { "$": DOLLAR, "us$": ["USD"], "u.s.$": ["USD"], "c$": ["CAD"], "ca$": ["CAD"], "a$": ["AUD"], "au$": ["AUD"], "nz$": ["NZD"], "s$": ["SGD"], "hk$": ["HKD"], "nt$": ["TWD"], "mx$": ["MXN"], "r$": ["BRL"], "€": ["EUR"], "£": ["GBP"], "¥": ["JPY", "CNY"], "￥": ["JPY", "CNY"], "円": ["JPY"], "元": ["CNY"], "₩": ["KRW"], "원": ["KRW"], "₹": ["INR"], "zł": ["PLN"] };
@@ -1424,9 +1429,21 @@ for (const c of CODES) SIGN[c.toLowerCase()] ??= [c === "RMB" ? "CNY" : c];
 const SIGN_SRC = "u\\.s\\.\\s?\\$|us\\$|ca?\\$|au?\\$|nz\\$|s\\$|hk\\$|nt\\$|mx\\$|r\\$|[$€£¥￥₩₹]|円|元|원|zł";
 const CODE_SRC = CODES.join("|");
 const signOf = (x: string) => SIGN[x.replace(/\s+/g, "").toLowerCase()] ?? null;
-// the currency of a country, for a box that names none on that country's site
-const CURRENCY_OF: Record<string, string> = { US: "USD", CA: "CAD", GB: "GBP", AU: "AUD", NZ: "NZD", IN: "INR", SG: "SGD", HK: "HKD", TW: "TWD", JP: "JPY", CN: "CNY", KR: "KRW", BR: "BRL", MX: "MXN", AR: "ARS", CL: "CLP", CO: "COP", PE: "PEN", CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN", CZ: "CZK", HU: "HUF", ZA: "ZAR", TR: "TRY", AE: "AED", IL: "ILS", TH: "THB", MY: "MYR", ID: "IDR", PH: "PHP", VN: "VND" };
-for (const k of "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK".split(" ")) CURRENCY_OF[k] = "EUR";
+// the currency of a country, for a box that names none on that country's site: ISO 3166-1 with its ISO 4217 currency, as
+// src/geo/allCountries.ts lists them, and the territories that forms come from too (Gibraltar, Jersey, Guernsey)
+const CURRENCY_OF: Record<string, string> = Object.fromEntries(`US:USD AD:EUR AE:AED AF:AFN AG:XCD AI:XCD AL:ALL AM:AMD AO:AOA AR:ARS AT:EUR AU:AUD
+AW:AWG AX:EUR AZ:AZN BA:BAM BB:BBD BD:BDT BE:EUR BF:XOF BG:EUR BH:BHD BI:BIF BJ:XOF BL:EUR BM:BMD BN:BND BO:BOB BQ:USD BR:BRL BS:BSD BT:BTN BW:BWP
+BY:BYN BZ:BZD CA:CAD CC:AUD CD:CDF CF:XAF CG:XAF CH:CHF CI:XOF CK:NZD CL:CLP CM:XAF CN:CNY CO:COP CR:CRC CU:CUP CV:CVE CW:XCG CX:AUD CY:EUR CZ:CZK
+DE:EUR DJ:DJF DK:DKK DM:XCD DO:DOP DZ:DZD EC:USD EE:EUR EG:EGP EH:MAD ER:ERN ES:EUR ET:ETB FI:EUR FJ:FJD FK:FKP FM:USD FO:DKK FR:EUR GA:XAF GB:GBP
+GD:XCD GE:GEL GF:EUR GG:GBP GH:GHS GI:GIP GL:DKK GM:GMD GN:GNF GP:EUR GQ:XAF GR:EUR GT:GTQ GU:USD GW:XOF GY:GYD HK:HKD HN:HNL HR:EUR HT:HTG HU:HUF
+ID:IDR IE:EUR IL:ILS IM:GBP IN:INR IO:USD IQ:IQD IR:IRR IS:ISK IT:EUR JE:GBP JM:JMD JO:JOD JP:JPY KE:KES KG:KGS KH:KHR KI:AUD KM:KMF KN:XCD KP:KPW
+KR:KRW KW:KWD KY:KYD KZ:KZT LA:LAK LB:LBP LC:XCD LI:CHF LK:LKR LR:LRD LS:LSL LT:EUR LU:EUR LV:EUR LY:LYD MA:MAD MC:EUR MD:MDL ME:EUR MF:EUR MG:MGA
+MH:USD MK:MKD ML:XOF MM:MMK MN:MNT MO:MOP MP:USD MQ:EUR MR:MRU MS:XCD MT:EUR MU:MUR MV:MVR MW:MWK MX:MXN MY:MYR MZ:MZN NA:NAD NC:XPF NE:XOF NF:AUD
+NG:NGN NI:NIO NL:EUR NO:NOK NP:NPR NR:AUD NU:NZD NZ:NZD OM:OMR PA:PAB PE:PEN PF:XPF PG:PGK PH:PHP PK:PKR PL:PLN PM:EUR PN:NZD PR:USD PS:ILS PT:EUR
+PW:USD PY:PYG QA:QAR RE:EUR RO:RON RS:RSD RU:RUB RW:RWF SA:SAR SB:SBD SC:SCR SD:SDG SE:SEK SG:SGD SH:SHP SI:EUR SJ:NOK SK:EUR SL:SLE SM:EUR SN:XOF
+SO:SOS SR:SRD SS:SSP ST:STN SV:USD SX:XCG SY:SYP SZ:SZL TC:USD TD:XAF TG:XOF TH:THB TJ:TJS TK:NZD TL:USD TM:TMT TN:TND TO:TOP TR:TRY TT:TTD TV:AUD
+TW:TWD TZ:TZS UA:UAH UG:UGX UM:USD UY:UYU UZ:UZS VA:EUR VC:XCD VE:VES VG:USD VI:USD VN:VND VU:VUV WF:XPF WS:WST XK:EUR YE:YER YT:EUR ZA:ZAR ZM:ZMW
+ZW:ZWG`.split(/\s+/).map((x) => x.split(":")));
 
 // the currencies a box's words name; "currency" without a name leaves it open
 const CUR_WORDS: [RegExp, string[]][] = [
@@ -1441,8 +1458,17 @@ const CUR_WORDS: [RegExp, string[]][] = [
   [W("swiss francs?|francs? suisses?|franken"), ["CHF"]],
 ];
 const CUR_GENERIC = /\b(currency|devise|moneda|valuta|moeda|w[äa]hrung)\b|币种|幣別|幣種|通貨|통화/iu;
+// a currency's English name ("Samoan Tala", "Kuwaiti Dinar", "Gibraltar Pound"), which says more than its last word
+// does: "Gibraltar Pound" is the Gibraltar pound alone, never sterling as "pound" alone would read
+const CUR_NAMES: [RegExp, string][] = (() => {
+  try {
+    const d = new Intl.DisplayNames(["en"], { type: "currency" });
+    return CODES.flatMap((k) => { const n = d.of(k); return n && n !== k && /\s/.test(n) ? [[new RegExp(`(?<![\\p{L}\\p{N}])${escRe(n)}s?(?![\\p{L}\\p{N}])`, "giu"), k] as [RegExp, string]] : []; });
+  } catch { return []; }
+})();
 function currencyIn(text: string): string[] | null {
   const sets: string[][] = [];
+  for (const [re, k] of CUR_NAMES) if (text.search(re) >= 0) { sets.push([k]); text = text.replace(re, " "); }
   for (const m of text.matchAll(new RegExp(`(?<![\\p{L}])(?:${SIGN_SRC})(?![\\p{L}])|[$€£¥￥₩₹]`, "giu"))) { const k = signOf(m[0]); if (k) sets.push(k); }
   // a currency's code in capitals only ("TRY", "PEN" and "COP" are words too)
   for (const m of text.matchAll(new RegExp(`(?<![\\p{L}])(?:${CODE_SRC})(?![\\p{L}])`, "gu"))) sets.push(signOf(m[0])!);
@@ -1523,6 +1549,9 @@ function amountRenderings(a: Amount, c: FieldText, site?: string, label = ""): s
   // an amount only into a box that asks for money: by its words, the currency it names or the scale it is in
   if (a.cur && !named && !MONEY_BOX.test(s) && !SCALES.some(([re]) => re.test(s))) return [];
   const k = siteCountry(site);
+  // an amount in another currency than the site's, for a box that names none: only with its currency written out
+  // ("AUD 50,000" for a Gibraltar form's "Nominal Share Capital"), since a bare 50,000 there reads as pounds
+  let foreign = "";
   if (a.cur) {
     if (named) {
       // a box that names one currency takes an amount that names it too: a bare "$" never goes into an "S$" or "USD"
@@ -1531,7 +1560,10 @@ function amountRenderings(a: Amount, c: FieldText, site?: string, label = ""): s
       const box = named.length > 1 && k && named.includes(CURRENCY_OF[k]) ? [CURRENCY_OF[k]] : named;
       if (!box.every((x) => a.cur!.includes(x))) return [];
     } else if (CUR_GENERIC.test(s)) return [];
-    else if (k && !a.cur.includes(CURRENCY_OF[k])) return [];
+    else if (k && !a.cur.includes(CURRENCY_OF[k])) {
+      if (a.cur.length !== 1 || /^number$/i.test(c.type ?? "") || opts.length) return [];
+      foreign = a.cur[0];
+    }
   } else if (named || CUR_GENERIC.test(s)) return [];
   if (opts.length >= 2) {
     const pick = bracketChoice(a.num, opts);
@@ -1541,6 +1573,7 @@ function amountRenderings(a: Amount, c: FieldText, site?: string, label = ""): s
   const zero = /^0*$/.test(frac);
   let whole = WHOLE.test(s) || PRINTED_CENTS.test(c.hint ?? "");
   const scale = a.cur ? SCALES.find(([re]) => re.test(s))?.[1] : undefined;
+  if (scale && foreign) return [];
   if (scale) {
     if (!zero || BigInt(int) % scale !== 0n) return [];
     int = (BigInt(int) / scale).toString();
@@ -1559,6 +1592,11 @@ function amountRenderings(a: Amount, c: FieldText, site?: string, label = ""): s
   } else if (int.length > 3) ints.add(groupBy(int, a.num.group || (dec === "," ? "." : ",")));
   const out: string[] = [];
   for (const i of ints) { if (!frac || zero) out.push(i); if (frac) out.push(`${i}${dec}${frac}`); }
+  if (foreign) {
+    // its code before or after it, or a sign that names that currency alone ("A$", "AU$"), never a bare "$"
+    const signs = Object.keys(SIGN).filter((x) => /^[a-z.]+\$$|^[€£₹₩]$/.test(x) && SIGN[x].length === 1 && SIGN[x][0] === foreign).map((x) => x.toUpperCase());
+    return [...new Set(out.flatMap((x) => [`${foreign} ${x}`, `${x} ${foreign}`, ...signs.map((g) => `${g}${x}`)]))];
+  }
   // where the box prints no currency, the amount may say its own after it ("12 500 EUR"), as forms in Europe write it
   if (a.cur?.length === 1 && !named && !scale) out.push(...out.map((x) => `${x} ${a.cur![0]}`));
   return [...new Set(out)];
@@ -1591,6 +1629,8 @@ const kindsIn = (kinds: [string, RegExp][], text: string) => new Set(kinds.filte
  *  capital, rent, costs, wages), and the area of the same part of the premises (or of the whole). */
 function sameKindOfAmount(a: Amount, box: string, label: string): boolean {
   if (!label) return true;
+  // a number of one thing never goes in a box for another: 1,200 seats is no count of staff
+  if (!a.cur && !a.unit) { const x = kindsIn(COUNT_KINDS, box), y = kindsIn(COUNT_KINDS, label); return !x.size || !y.size || [...x].some((k) => y.has(k)); }
   if (a.unit) { const x = kindsIn(AREA_KINDS, box), y = kindsIn(AREA_KINDS, label); return !(x.size || y.size) || [...x].some((k) => y.has(k)); }
   if (a.cur) {
     const overlap = (kinds: [string, RegExp][]) => { const x = kindsIn(kinds, box), y = kindsIn(kinds, label); return !x.size || !y.size || [...x].some((k) => y.has(k)); };
@@ -1655,6 +1695,70 @@ function idRenderings(segs: string[], c: FieldText): { values: string[]; parts: 
   if (NO_DASH.test(s) || CELLS_DASH.test(c.hint ?? "") || cap === all.length) return { values: [all], parts: ["id"] };
   const hits = segs.map((x, i) => ({ x, i })).filter(({ x }) => x.length === cap);
   return hits.length === 1 ? { values: [hits[0].x], parts: [`id_${hits[0].i + 1}` as Part] } : { values: [], parts: [] };
+}
+
+// an ID number written after its scheme's name ("ACN 631 204 557", "EIN 12 3456789"): it goes in a box for an ID number
+// as written, without the name, or as its digits alone, never in a box that names another scheme ("ABN" is not "ACN")
+const SCHEMES = "ABN|ACN|ARBN|EIN|FEIN|ITIN|SSN|TIN|TFN|VAT|GST|HST|QST|NZBN|UEN|CRN|BRN|NIF|NIE|CIF|NIPC|NIPT|RUT|RUC|RFC|CUIT|CNPJ|CPF|KVK|SIRET|SIREN|UTR|PAN|TAN|CIN|GSTIN|UBI|DUNS|BIN|TRN";
+const SCHEME_ALSO: Record<string, string[]> = { TIN: ["EIN", "FEIN", "SSN", "ITIN"], EIN: ["FEIN"], FEIN: ["EIN"] };
+export function schemeIdOf(value: string): { scheme: string; spaced: string; digits: string } | null {
+  const m = value.trim().match(new RegExp(`^(${SCHEMES})\\s*[:#.]?\\s*(\\d[\\d ]*\\d)$`));
+  if (!m) return null;
+  const digits = m[2].replace(/ /g, "");
+  return digits.length >= 5 ? { scheme: m[1], spaced: m[2].replace(/ +/g, " "), digits } : null;
+}
+const schemesIn = (s: string) => [...s.matchAll(new RegExp(`(?<![\\p{L}])(${SCHEMES})(?![\\p{L}])`, "gu"))].map((m) => m[1]);
+const ownWords = (c: FieldText) => [c.label, c.hint].filter(Boolean).join(" ") || said(c);
+/** Whether a box names ID schemes and not this value's ("ABN" for an approved ACN). */
+function schemeClash(v: string, c: FieldText): boolean {
+  const id = schemeIdOf(v);
+  if (!id) return false;
+  const named = schemesIn(ownWords(c));
+  return named.length > 0 && !named.some((k) => k === id.scheme || (SCHEME_ALSO[k] ?? []).includes(id.scheme));
+}
+function schemeRenderings(id: { scheme: string; spaced: string; digits: string }, label: string, c: FieldText): string[] {
+  const s = said(c);
+  if ((!ID_LABEL.test(s) && !schemesIn(s).length) || schemeClash(`${id.scheme} ${id.digits}`, c) || idKindMisfits(label, c)) return [];
+  const cap = c.max && c.max < 64 ? c.max : NaN;
+  const out = NO_DASH.test(s) || CELLS_DASH.test(c.hint ?? "") ? [id.digits] : [id.spaced, id.digits];
+  return out.filter((x) => !(cap < x.length));
+}
+
+// what an ID number identifies: a tax account, a company's registration, a person. An approved company number never
+// goes in "Tax file number" or "Passport number", nor a passport's number in "Company number"
+const ID_KINDS: [string, RegExp][] = [
+  ["tax", /(?<![\p{L}])(tax|taxpayer|vat|gst|hst|qst|fiscal\p{L}*|steuer\p{L}*|ust-?id\p{L}*|impuestos?|imp[ôo]ts?|tribut[áa]ri\p{L}*|contribuinte|contribuyente|btw|moms|alv|employer identification)(?![\p{L}])|税|稅|納税|세금|사업자/iu],
+  ["tax", /(?<![\p{L}])(TIN|TFN|EIN|FEIN|ITIN|NIF|CIF|NIPC|NIPT|RFC|CUIT|RUT|RUC|UTR|PAN|TAN|GSTIN|TRN)(?![\p{L}])/u],
+  ["company", /(?<![\p{L}])(company|companies|corporate|corporation|incorporation|incorporated|registry|handelsregister\p{L}*|firmenbuch\p{L}*|kvk|rcs|siren|siret)(?![\p{L}])|登记|登記|法人番号/iu],
+  ["company", /(?<![\p{L}])(ACN|ARBN|CRN|BRN|UEN|NZBN|CIN)(?![\p{L}])/u],
+  ["person", /(?<![\p{L}])(passport|pasaporte|passeport|reisepass|passaporto|paspoort|passaporte|national id(entity)?|identity card|id card|social security|ssn|personal (id|identity|identification)|c[ée]dula|dni|nric|personnummer|henkil[öo]tunnus|pesel|aadhaar)(?![\p{L}])|护照|護照|旅券|여권|身份证|身分證|주민등록/iu],
+];
+// "Registration number" alone says which register no more than "Number" does: a company's, a tax office's
+const REG_WORD = /(?<![\p{L}])(registration|registered|register|registr\p{L}*|matr[íi]cula|inscri[çc][ãa]o|inscripci[óo]n|immatricolazione)(?![\p{L}])|登録|등록/iu;
+/** The kinds of ID a label or a box names; a tax registration is a tax number, not a company's registration. */
+function idKinds(s: string): Set<string> {
+  const k = kindsIn(ID_KINDS, s);
+  if (k.has("tax")) k.delete("company");
+  return k;
+}
+/** Whether this box asks for a different kind of ID number than the approved one is. */
+function idKindMisfits(label: string, c: FieldText): boolean {
+  if (!ID_LABEL.test(label)) return false;
+  const x = idKinds(ownWords(c)), y = idKinds(label);
+  return x.size > 0 && y.size > 0 && ![...x].some((k) => y.has(k));
+}
+// a box that asks for the number a company has where it was formed, not where it is registering now
+const HOME_REG = /(?<![\p{L}])(home|original|origin|foreign|overseas|abroad|parent|outside|external|country of (incorporation|registration|origin)|place of (incorporation|registration)|jurisdiction|extranjer\p{L}*|[ée]trang\p{L}*|d'origine|ausl[äa]nd\p{L}*|herkunft\p{L}*|estero|esteri|buitenland\p{L}*|estrangeir\p{L}*|origem|origen|matriz|maison m[èe]re|muttergesellschaft)(?![\p{L}])|本国|母国|海外|外国|境外|본국/iu;
+// a box that says who gives the number, or that it is the local one: then it is the register of the form's own country
+const LOCAL_REG = /(?<![\p{L}])(issued|assigned|allocated|given) by|(?<![\p{L}])(local|domestic)(?![\p{L}])|d[ée]livr[ée]e? par|attribu[ée]e? par|erteilt|vergeben|expedid[oa] por|asignad[oa] por|emitid[oa] por|rilasciat[oa] da|toegekend door/iu;
+/** Whether the box asks for the company's registration number here, on another country's form than the one the
+ *  company was formed in: "Company Registration No. (issued by Companies House)" on a Gibraltar form asks for
+ *  Gibraltar's, not the approved Australian one. A box that only says "Registration code", in a part of a form about
+ *  the company where it was formed, takes it, and so does one that says home, original or foreign. */
+function regAbroad(label: string, c: FieldText, p?: Payload, site?: string): boolean {
+  if (!ID_LABEL.test(label) || !idKinds(label).has("company")) return false;
+  const box = ownWords(c), k = idKinds(box);
+  return ID_LABEL.test(box) && (k.has("company") || (!k.size && REG_WORD.test(box))) && LOCAL_REG.test(box) && !HOME_REG.test(box) && abroad(p, site);
 }
 
 // ---------------------------------------------------------------- countries, yes and no, web addresses
@@ -1974,6 +2078,12 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     if (web && !email && (EMAIL_VALUE.test(v) || !WEB_VALUE.test(v))) return false;
   }
   if (PHONE_FIELD.test(f.label.en) && telOf(v) && lineClash(f.label.en, c)) return false;
+  if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {
+    // a phone number never goes in a box for a registration or tax number ("Registration number" on PNG's Form A-2)
+    if (PHONE_FIELD.test(f.label.en) && telOf(v) && idBox(c)) return false;
+    if (numberMisfits(f.label.en, v, c)) return false;
+    if (schemeClash(v, c) || idKindMisfits(f.label.en, c) || regAbroad(f.label.en, c, p, site)) return false;
+  }
   if (dateOf(v) && dateMisfits(f.label.en, c, p, site)) return false;
   // an approved date goes in as written only where the box takes it that way: never "2021-05-17" where it prints
   // DD/MM/YYYY, nor a whole date in "Day", nor a Gregorian date in a Solar Hijri box
@@ -1993,6 +2103,34 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
   if (part && ONE_PART.has(part) && addressOf(v)) return false;
   if (part && (ONE_PART.has(part) || ADDRESS_BOX.has(part)) && NAME_LABEL.test(f.label.en) && !A_STREET.test(f.label.en) && !PLACE_NAME.test(f.label.en)) return false;
   return true;
+}
+/** Whether a box asks for an ID number of some register (a company's, a tax office's, a person's) and names no phone. */
+function idBox(c: FieldText): boolean {
+  const own = ownWords(c);
+  return !PHONE_FIELD.test(own) && (schemesIn(own).length > 0 || (ID_LABEL.test(own) && (idKinds(own).size > 0 || REG_WORD.test(own))));
+}
+/** Whether an approved amount or count, as written, is for another box: an amount in Australian dollars in a euro, tala
+ *  or dinar box, a turnover in one for share capital, a figure in full in one that counts in thousands, a count of
+ *  seats in one for staff, or a count in one for money or area. */
+function numberMisfits(label: string, v: string, c: FieldText): boolean {
+  const own = ownWords(c), box = said(c);
+  const a = amountOf(v, label);
+  if (a) {
+    const u = unitIn(own);
+    if (u && u !== "mixed" && (a.cur || (a.unit && u !== a.unit))) return true;
+    if (!sameKindOfAmount(a, box, label)) return true;
+    if (!a.cur) return false;
+    const named = currencyIn(own);
+    if (named && !named.some((x) => a.cur!.includes(x))) return true;
+    if (SCALES.some(([re]) => re.test(own))) return true;
+    return !named && !MONEY_BOX.test(box) && !CUR_GENERIC.test(own) && kindsIn(COUNT_KINDS, box).size > 0;
+  }
+  if (!/^\d{1,7}$/.test(v)) return false;
+  const y = kindsIn(COUNT_KINDS, label);
+  if (!y.size) return false;
+  const x = kindsIn(COUNT_KINDS, box);
+  if (x.size) return ![...x].some((k) => y.has(k));
+  return !!(currencyIn(own) || unitIn(own) || kindsIn(MONEY_KINDS, box).size);
 }
 // a box for the street or the whole address takes no name either ("Name and address" is no address box: addressBox)
 const ADDRESS_BOX = new Set<AddrBox>(["street", "line1", "whole"]);
@@ -2095,6 +2233,7 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
     if (r && i >= 0) {
       const part = r.parts?.[i] ?? r.part;
       if (part === "date" && dateMisfits(f.label.en, c, p, site)) continue;
+      if (part.startsWith("id") && regAbroad(f.label.en, c, p, site)) continue;
       // a box that does not single out one of the approved countries ("Kraj", "Landekode" where a company's, a
       // citizenship's and a residence's are approved) takes none of them rewritten: which it means is not said
       if (part === "country" && ![...countriesFor(p, c, site, page)].every((k) => countryRenderings(k, "", c, site, page).some((x) => same(x, v)))) return null;
@@ -2236,7 +2375,9 @@ function numberRenderingsFor(f: { label: { en: string }; value: string }, c: Fie
   const am = want && want !== "num" ? null : amountOf(f.value, f.label.en);
   if (am) { const values = amountRenderings(am, c, site, f.label.en); return values.length ? { part: "num", values } : null; }
   const id = want && !want.startsWith("id") ? null : idOf(f.value, f.label.en);
-  if (id) { const r = idRenderings(id, c); return r.values.length ? { part: r.parts[0], values: r.values, parts: r.parts } : null; }
+  if (id) { const r = idKindMisfits(f.label.en, c) ? { values: [], parts: [] } : idRenderings(id, c); return r.values.length ? { part: r.parts[0], values: r.values, parts: r.parts } : null; }
+  const sch = want && want !== "id" ? null : schemeIdOf(f.value);
+  if (sch) { const values = schemeRenderings(sch, f.label.en, c); return values.length ? { part: "id", values } : null; }
   const count = !want || want === "num" ? countRenderings(f.value, f.label.en, c) : [];
   if (count.length) return { part: "num", values: count };
   return null;
@@ -2244,9 +2385,14 @@ function numberRenderingsFor(f: { label: { en: string }; value: string }, c: Fie
 
 // a count (staff, seats) into a choice of brackets of the same thing ("more than ten (10) employees"); never one of
 // money, a measure or a length of time ("1-5 years"), and never where the box and the approved value count different things
+// ("Number of persons to be employed" counts staff too, though "employed" alone asks no yes-or-no about hiring)
 const COUNT_KINDS: [string, RegExp][] = [
-  ["staff", YES_NO_TOPICS.find(([k]) => k === "staff")![1]],
+  ["staff", new RegExp(`${YES_NO_TOPICS.find(([k]) => k === "staff")![1].source}|(?<![\\p{L}])(employed|employ[ée]e?s|engaged|hired|besch[äa]ftigte)(?![\\p{L}])`, "iu")],
   ["seats", /(?<![\p{L}])(seats?|seating|covers|sitzpl[äa]tze|places assises|plazas|asientos|posti a sedere|coperti|zitplaatsen|lugares|istumapaik\p{L}*|sittplatser|siddepladser|sitteplasser|miejsc\p{L}*)(?![\p{L}])|席数|座席|座位|좌석/iu],
+  ["rooms", /(?<![\p{L}])((guest|hotel|bed)?rooms?|bedrooms?|zimmer|g[äa]stezimmer|chambres|habitaciones|camere|kamers|quartos|huoneet|pokoje|pokoi|v[æe]relser)(?![\p{L}])|客室|客房|房间|房間|객실/iu],
+  ["beds", /(?<![\p{L}])(beds?|betten|lits|camas|letti|bedden|leitos|vuodepaik\p{L}*|[łl][óo][żz]ek|[łl][óo][żz]ka)(?![\p{L}])|床位|病床|병상/iu],
+  ["vehicles", /(?<![\p{L}])(vehicles?|cars|trucks|lorries|taxis|taxicabs|cabs|buses|coaches|fahrzeuge?|v[ée]hicules?|veh[íi]culos?|veicoli|voertuigen|ve[íi]culos?|ajoneuvo\p{L}*|pojazd\p{L}*)(?![\p{L}])|车辆|車両|車輛|차량/iu],
+  ["occupancy", /(?<![\p{L}])(occupan(cy|ts?)|occupant load|max(imum)? (number of )?(persons|people|guests|patrons)|aforo|capienza|lota[çc][ãa]o|personenzahl|capacit[ée] d'accueil)(?![\p{L}])|収容人数|定員|수용 ?인원/iu],
 ];
 const TIME_WORDS = /(?<![\p{L}])(years?|months?|weeks?|days?|hours?|yrs?|jahre?n?|monate?n?|ans?|ann[ée]es?|mois|a[ñn]os?|meses|anni|mesi|jaar|jaren|maanden|anos|vuotta|år|lat)(?![\p{L}])|年|月|日|時間|년|개월|%/iu;
 const IN_PLACE = /(?<![\p{L}])(?:in|au|aux|en|im|à|nel|nella|em|no|na|w|i)\s+(?:the\s+)?(\p{Lu}[\p{L}'’-]+)/u;

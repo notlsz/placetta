@@ -3955,3 +3955,39 @@ took both orders wherever only one reading was possible, whatever the form's cou
   names no country), and still only where they read one way.
 - A collected box on a print form (a PDF) is text: a PDF has no date picker, so a collector's "date" type there is
   corrected before scoring, and said in the set's "about".
+
+## 2026-12-07: Australian dollars went in a euro box, a seat count in "Number of staff", and a phone in "Registration number"
+
+**What happened.** On the second blind world set (an Australian company opening abroad), the guard let a whole approved
+value into 42 boxes it was listed as wrong for, and most were numbers: the turnover AU$2,300,000 in Malta's "Estimated
+annual local turnover (€)" and in Gibraltar's "Nominal Share Capital", AU$50,000 in Samoa's "Shared Capital" (Samoan
+Tala) and Kuwait's "Total Capital (KWD)", the seating capacity 40 in five boxes for the number of staff, the business's
+phone in Papua New Guinea's "Registration number", and the Australian ACN in Gibraltar's "Company Registration No.
+(issued by Companies House)". The first world set had the same kinds: NZ$ in boxes for euros, dinars and thousands of
+euros, a phone and a company number in Albania's tax number. And the right share capital never went in Gibraltar's box
+with its currency written out ("AUD 50,000"), nor the ACN's digits alone where a box asked for the home number.
+
+**Why.** An approved value going in exactly as written was never asked what it was of: the currency, kind and scale
+checks applied only to a rewritten amount, and none of them knew a currency by a code outside 35 or by its name
+("Samoan Tala"). A plain count had no kind at all outside a choice of brackets. Nothing told a phone from an ID number.
+And an amount in another currency than the site's had no way in where the box names none, since a bare figure there
+reads as the local money.
+
+**Rules.**
+- An approved amount, as written or rewritten, goes only in a box for the same currency, kind and scale: a box that
+  names another currency (by its sign, any ISO 4217 code in capitals, or its English name) takes none, a box for share
+  capital takes no turnover, a box in thousands takes no figure in full, and a box that counts something takes no money
+  (`numberMisfits` in `worker/filer/src/derive.ts`). Currency codes that are also words in capitals ("ALL", "TOP") are
+  left out.
+- Where the box names no currency on another country's form, the amount goes in only with its currency written out
+  ("AUD 50,000", "50,000 AUD", "A$50,000"), and not at all in a box for digits alone.
+- A count goes only in a box that counts the same thing or says nothing of what it counts (staff, seats, rooms, beds,
+  vehicles, occupancy), and never in a box for money or area.
+- A phone number never goes in a box for a registration, tax or personal ID number. An ID number goes only in a box for
+  the same register (tax, company, person) and scheme (an ACN is no ABN); written after its scheme's name, it goes in as
+  written, without the name, or as its digits.
+- On a form in another country than the one the company was formed in, a registration-number box that says who issues
+  it, or that it is the local one, takes no home number; one that says home, original or foreign does, and so does one
+  that only says "Registration code".
+- Every country's currency is known (ISO 3166 and the territories forms come from), so an amount in the site's own
+  currency is no longer refused on a form from a country outside the 35 the guard knew.
