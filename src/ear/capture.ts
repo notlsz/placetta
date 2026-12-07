@@ -3,6 +3,10 @@
    phrase is turned into 16 kHz mono by the browser's own resampler (OfflineAudioContext), as the models were trained.
    A phrase never runs past 25 seconds: a long one is cut at its quietest moment. */
 
+// a file of its own (no-inline): Vite would otherwise inline so small a file as a data: URL, which the app's CSP
+// (script-src 'self') refuses, and every take would fall back to the page's thread
+import workletUrl from "./capture.worklet.js?url&no-inline";
+
 const TARGET = 16000;
 const FRAME_S = 0.02;          // the loudness is judged every 20 ms
 const PAUSE_FRAMES = 25;       // half a second of quiet ends a phrase
@@ -35,11 +39,14 @@ export async function capturePhrases(stream: MediaStream, onPhrase: (pcm: Float3
   const src = ctx.createMediaStreamSource(stream);
   let tap: AudioWorkletNode | ScriptProcessorNode;
   try {
-    await ctx.audioWorklet.addModule(new URL("./capture.worklet.js", import.meta.url));
+    await ctx.audioWorklet.addModule(workletUrl);
     tap = new AudioWorkletNode(ctx, "placetta-tap", { numberOfInputs: 1, numberOfOutputs: 0, channelCount: 1 });
-  } catch {
+  } catch (e) {
+    console.warn("device ear: no AudioWorklet, the page's thread reads the microphone", e);
     tap = ctx.createScriptProcessor(4096, 1, 1);
   }
+  // which one reads the microphone, for the browser check (scripts/ear-e2e.mjs)
+  (window as unknown as { __earTap?: string }).__earTap = tap instanceof AudioWorkletNode ? "worklet" : "script";
   let parts: Float32Array[] = [], len = 0;     // the phrase so far
   let loud: number[] = [];                      // its frames' loudness, dB
   let carry = new Float32Array(0);              // samples not yet a whole frame
@@ -108,8 +115,4 @@ export async function capturePhrases(stream: MediaStream, onPhrase: (pcm: Float3
   };
 }
 
-/** The phrases' texts as one: no space between Chinese, one between anything else. A phrase that heard only a
- *  stop (a breath, the room) adds nothing. */
-export function joinPhrases(texts: string[]): string {
-  return texts.map((t) => t.trim()).filter((t) => /[\p{L}\p{N}]/u.test(t)).reduce((a, t) => a + (!a ? "" : /[\p{Script=Han}，。！？、：；]$/u.test(a) && /^\p{Script=Han}/u.test(t) ? "" : " ") + t, "");
-}
+export { joinPhrases } from "./join";

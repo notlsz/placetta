@@ -136,6 +136,10 @@ try {
   await page.locator(".vbtn.primary").click();
   await page.waitForFunction(() => { const t = document.querySelector("textarea"); return !!t && t.value.trim().length > 0; }, null, { timeout: 30000 }).catch(() => problems.push("nothing landed in the box"));
   const got = await page.locator("textarea").first().inputValue();
+  // the microphone read on the audio thread, under production's CSP (a worklet inlined as a data: URL was refused
+  // there, and every take fell back to the page's thread: LESSONS 2026-12-07)
+  const tap = await page.evaluate(() => window.__earTap);
+  if (tap !== "worklet") problems.push(`the microphone was read by ${tap ?? "nothing"}, not the AudioWorklet`);
   // what the ear was given, phrase by phrase, kept as 16 kHz WAVs for a second listen off the page
   const phrases = await page.evaluate(() => (window.__earPhrases ?? []).map((p) => Array.from(p)));
   phrases.forEach((p, i) => {

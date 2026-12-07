@@ -5,7 +5,7 @@ import { EARS as SERVER_EAR_NAMES } from "../supabase/functions/_shared/dictatio
 import { fbank, lfr, cmvn } from "../src/ear/fbank";
 import { greedy, metaOf, readTokens, spell } from "../src/ear/ctc";
 import { EAR_MODELS, earMegabytes, earModelFor, senseLang } from "../src/ear/models";
-import { joinPhrases } from "../src/ear/capture";
+import { joinPhrases } from "../src/ear/join";
 import { applyFixes, appleEar, autoLang, cleanSpeech, corrections, dictationRoute, dictationWords, fixHints, fixWords, hearsHere, learnFixes, readFixes, SERVER_EARS, joinHeard, lastReply, newTerms, pickHeard, readResults, snapWords, typedTerms, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, VOICE_LANGS, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
 
 let failed = 0, passed = 0;
