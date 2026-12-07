@@ -3846,3 +3846,29 @@ with the same label shapes, never with the other things the same words mean in a
   country's name) or right after the word for the phone or its number, and is followed by nothing, by such a word or
   by another kind. Anywhere else it says what the business is, and the box says no kind.
 - A rule that reads words in a label gets tested with labels where the same word means something else before it ships.
+
+## 2026-12-07: a part of a name was split again as if it were a whole name
+
+**What happened.** A blind set of 65 boxes from 22 countries' official forms, collected for a New Zealand company and
+its Brazilian director with the director's names approved apart ("Director's given names: Ana Luísa", "Director's
+family name: Ferreira Costa"), found the guard reading each part as a whole name of two words. "Ana Luísa" became given
+name "Ana" and family name "Luísa", so "Ana" alone was let into Monaco's "Prénoms – First names"; "Ferreira Costa"
+became given "Ferreira" and family "Costa", so "Costa" was let into Fiji's "Last Name". An "Owner first name: Mary Ann"
+let "Ann" into a "Last name" box the same way. The same set showed the other side: no box for the whole name ("Full
+name", "Names (first name and surname)", Andorra's "Titular o representant legal" whose hint asks for "el nom i els
+cognoms", the Bahamas' "Name of Applicant" whose hint asks "Surname, First, Middle") could take the director's name, as
+it was approved only in parts; and either part alone went in any of them.
+
+**Why.** The name splitter (`nameOf`) ran on any approved value whose label names a person's role, and "Director's
+given names" names one. It never asked whether the label already said which part the value is. The name rules were
+written against payloads that approved a name whole, and the held-out name set had no name approved in parts.
+
+**Rules.**
+- A value whose label names one part of a name ("given names", "family name", "middle name", in any language the rules
+  know) is that part whole: it is never split again (`labelNamePart` in `worker/filer/src/derive.ts`).
+- It goes only in a box for that part, or in a box that says nothing of names; never in a box for another part, nor in
+  one for the whole name where the rest of the name is approved too.
+- One person's parts (labels that say the same thing once the part's words are taken out, one given and one family
+  name) go joined into a box for the whole name, in the order its words, its brackets or its hint give, and a replay
+  joins them again for the page it is on (`composedNames`, `wholeNameBox`, `composedValue`).
+- A held-out set approves values the way real payloads do, apart as well as whole.
