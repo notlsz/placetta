@@ -1593,3 +1593,16 @@ test("a whole name in Kazakh, Mongolian or a declaration's blank, and whose phon
   const bt = box("Contact no."), btPage = [box("Valid till (dd/mm/yy)"), box("District/City"), box("State"), box("Pin code no."), bt, box("Name of FDI undertaking"), box("FDI Registration No.")];
   for (const v of mob) assert.ok(ok(v, bt, btPage), v);
 });
+
+test("a registration's own date goes in a box that asks when it expires, is valid to, is due or was issued (bug hunt, Dec 7)", () => {
+  // e6823047b kept a date out of an ID box that asks for no date, but read "Registration expires" as one: the words that
+  // ask when ("expires", "valid until", "due", "issued") ask for a date as much as "date" does
+  const site = "https://www.example.com/form";
+  const EXP: Payload = { fields: [{ label: { en: "Registration expiration date", zh: "" }, value: "2027-06-30" }] };
+  for (const l of ["Registration expires on", "Registration expiry", "Registration valid until", "Registration valid through", "Registration expires", "Registration renewal due"]) {
+    assert.ok(!!fieldFor("2027-06-30", EXP, box(l), undefined, site), l);
+  }
+  const REG: Payload = { fields: [{ label: { en: "Date of registration", zh: "" }, value: "2025-06-30" }] };
+  assert.ok(!!fieldFor("2025-06-30", REG, box("Registration issued"), undefined, site));
+  for (const l of ["Registration number", "Company registration number", "NIPT/Numri Fiskal"]) assert.equal(fieldFor("2025-06-30", REG, box(l), undefined, site), null, `still no date in ${l}`);
+});

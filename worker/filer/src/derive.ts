@@ -2331,10 +2331,14 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
   if (part && (ONE_PART.has(part) || ADDRESS_BOX.has(part)) && NAME_LABEL.test(f.label.en) && !A_STREET.test(f.label.en) && !PLACE_NAME.test(f.label.en)) return false;
   return true;
 }
+/** Words that ask when, with no word for "date": "Registration expires", "Registration valid until", "Registration
+ *  renewal due", "Registration issued" (bug hunt, Dec 7: a registration's own date was refused in those boxes). */
+const WHEN_ASK = /(?<![\p{L}])(expir\p{L}*|expiry|exp|valid (until|till|thru|through|to)|until|till|through|thru|due|issued|renew\p{L}*|lapse\p{L}*|since|as of|when|deadline|ablauf\p{L}*|g[üu]ltig bis|bis zum|valable jusqu|jusqu'au|expire\p{L}*|v[áa]lid[oa] hasta|hasta el|vence\p{L}*|vencimiento|scad\p{L}*|valido fino|v[áa]lido at[ée]|geldig tot|vervaldatum|giltig till|ważn\p{L}* do|действ\p{L}* до|до)(?![\p{L}])|有效期|到期|期限|満了|만료|유효/iu;
 /** Whether an approved date would go in a box for an ID number that asks for no date: a founding date in "NIPT/Numri
  *  Fiskal". "Date and number of registration" takes it. */
 function dateIntoIdBox(label: string, v: string, c: FieldText): boolean {
-  return !!dateOf(v) && DATE_WORD.test(label) && idBox(c) && !DATE_WORD.test(ownWords(c));
+  const own = ownWords(c);
+  return !!dateOf(v) && DATE_WORD.test(label) && idBox(c) && !DATE_WORD.test(own) && !WHEN_ASK.test(own);
 }
 /** Whether a box asks for an ID number of some register (a company's, a tax office's, a person's) and names no phone. */
 function idBox(c: FieldText): boolean {
