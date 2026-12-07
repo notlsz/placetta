@@ -6,7 +6,7 @@
    a page per question and the hub. Each page ends in the same conversion: the plan for your exact address.
    Run: npm run guides (output is committed; Vite copies site/ into dist/). */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { datedPage, fmtDay, seenDay } from "./guides-day.mts";
 import { execFileSync } from "node:child_process";
 import { CITIES, COUNTRIES } from "../src/forms/world.ts";
 import { FORMS, METHOD, formById, formsFor, placesOf, type Needs, type OfficialForm, type Segment } from "../src/forms/registry.ts";
@@ -371,14 +371,12 @@ if (Object.values(DATES).some(x => !x.p)) {
   } catch { /* no history: first-published dates start today */ }
 }
 const PUBLISHED = "@@PUBLISHED_DATE@@";
-const fmtDay = (iso: string, l: L) => (l === "zh" ? iso.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1 年 $2 月 $3 日") : new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }));
 const lastmodOf = (path: string) => NEXT_DATES[path]?.d ?? TODAY;
 const write = (path: string, html: string) => {
-  const masked = html.split(TODAY).join("\u0000ISO").split(fmtDay(TODAY, "en")).join("\u0000EN").split(fmtDay(TODAY, "zh")).join("\u0000ZH");
-  const h = createHash("sha256").update(masked).digest("hex").slice(0, 16), prev = DATES[path], d = prev && prev.h === h ? prev.d : TODAY;
+  const prev = DATES[path], { h, d, out: dated } = datedPage(html, TODAY, prev);
   const pub = [prev?.p, ADDED[path], d].filter((x): x is string => !!x).sort()[0];
   NEXT_DATES[path] = { h, d, p: pub };
-  const out = masked.split("\u0000ISO").join(d).split("\u0000EN").join(fmtDay(d, "en")).split("\u0000ZH").join(fmtDay(d, "zh")).split(PUBLISHED).join(pub);
+  const out = dated.split(PUBLISHED).join(pub);
   const file = "site" + path.replace(/\/$/, "/index.html"); mkdirSync(file.slice(0, file.lastIndexOf("/")), { recursive: true }); writeFileSync(file, out);
 };
 // the guides' social card lives next to this script (scripts/guides-og.png, drawn by scripts/seo/og.mjs): site/guides is
@@ -531,7 +529,7 @@ const stateForms = (code: string) => FORMS.filter(f => f.where === code && f.lev
 /* a state hub when the state has state-level forms of its own to list */
 const STATE_HUBS = [...new Set(placesUsed.map(stateOf).filter(Boolean))].filter(code => stateForms(code).length >= 2).sort();
 const placeCrumbs = (p: Place, l: L): [string, string][] => [[UI.guides[l], base(l) + "/"], ...(STATE_HUBS.includes(stateOf(p)) ? [[US_STATES[stateOf(p)][l], statePath(stateOf(p), l)] as [string, string]] : []), [p.name[l], cityPath(p, l)]];
-const checkedBit = (forms: OfficialForm[], l: L) => { const d = checkedOf(forms); return d ? [`${l === "zh" ? "来源核对于" : "Sources checked"} ${fmtDay(d, l)}`] : []; };
+const checkedBit = (forms: OfficialForm[], l: L) => { const d = checkedOf(forms); return d ? [`${l === "zh" ? "来源核对于" : "Sources checked"} ${seenDay(d, l)}`] : []; };
 
 /* What differs for this kind of business here: each official page's own words, the agency, the link and the day read. */
 const factsHeading = (g: Guide, l: L) => (l === "zh" ? `在${g.place.name.zh}开${g.biz.name.zh}有何不同` : `What's different for ${an(g.biz.name.en)} ${g.biz.name.en} in ${g.place.name.en}`);
@@ -541,12 +539,12 @@ function factsSection(g: Guide, l: L) {
   const intro = same ? (l === "zh" ? `在${g.place.name.zh}，${g.biz.name.zh}的申请与<a href="${guidePath(same, l)}">${esc(same.biz.name.zh)}</a>相同，不同之处在下面，每一项都出自机构官网原文。` : `In ${esc(g.place.name.en)}, ${esc(g.biz.plural.en.toLowerCase())} file the same filings as <a href="${guidePath(same, l)}">${esc(same.biz.plural.en.toLowerCase())}</a>. What differs is below, each in the agency's own words.`)
     : (l === "zh" ? "以下每一项都出自机构官网原文。" : "Each of these is in the agency's own words.");
   return `<section class="kinds" id="differs" data-facts="${g.facts.map(k => k.id).join(",")}"><h2>${esc(factsHeading(g, l))}</h2><p>${intro}</p>
-${g.facts.map(k => `<div class="kfact"><h3>${esc(t(k.title, l))}</h3><p>${esc(t(k.text, l))}</p><blockquote lang="en">“${esc(k.proof.quote)}”</blockquote><p class="src">${esc(t(k.agency, l))}<a href="${esc(k.proof.read)}" rel="noopener">${l === "zh" ? `官方原文，读取于 ${fmtDay(k.seen, l)}` : `The official page, read ${fmtDay(k.seen, l)}`}</a></p></div>`).join("\n")}
+${g.facts.map(k => `<div class="kfact"><h3>${esc(t(k.title, l))}</h3><p>${esc(t(k.text, l))}</p><blockquote lang="en">“${esc(k.proof.quote)}”</blockquote><p class="src">${esc(t(k.agency, l))}<a href="${esc(k.proof.read)}" rel="noopener">${l === "zh" ? `官方原文，读取于 ${seenDay(k.seen, l)}` : `The official page, read ${seenDay(k.seen, l)}`}</a></p></div>`).join("\n")}
 </section>
 `;
 }
 /** "Sources checked": the latest day any of the guide's sources was read, its facts' pages included. */
-const guideChecked = (g: Guide, l: L) => { const d = [checkedOf(g.forms), ...g.facts.map(k => k.seen)].sort().pop(); return d ? [`${l === "zh" ? "来源核对于" : "Sources checked"} ${fmtDay(d, l)}`] : []; };
+const guideChecked = (g: Guide, l: L) => { const d = [checkedOf(g.forms), ...g.facts.map(k => k.seen)].sort().pop(); return d ? [`${l === "zh" ? "来源核对于" : "Sources checked"} ${seenDay(d, l)}`] : []; };
 
 const bizHubsEn: { b: Biz }[] = [];
 for (const l of ["en", "zh"] as L[]) {

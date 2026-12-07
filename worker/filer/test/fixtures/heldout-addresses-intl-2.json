@@ -1,0 +1,2292 @@
+{
+ "about": "Blind held-out set 2 of address boxes from official non-US government forms and official form guides, read only from public government pages/PDFs via a web reader (no form was filled or submitted). Sources: ASIC Form 402 (AU); HMRC VAT65A, HMRC VAT1TR and Companies House OS CH02 (GB); Revenue TR2 (FT) (IE); SARS DA 185 (ZA); cerfa 11682*07 M2 (FR); IRD HK IRC3111A (HK); Inland Revenue IR596 (NZ); NTA 法人設立届出書 and 異動届出書 filling-in guides (JP); CBSA BSF329-7 (CA); SSM Borang A (MY); YTJ Y4 (FI); SII F4415 (CL) - 53 items from 12 countries, none from the excluded forms. Approved: six fictional business addresses in Ireland, New Zealand, South Africa, Malaysia, Chile and Italy written in local postal style with the English country name, a US address with no country, and a business name. Judging: (1) location first - a local-only block (form says so, or no Country box and plainly local) takes only the approved address of that country, otherwise nothing; an abroad/anywhere block takes pieces of any approved address; agent, accountant, guarantor, care-of, former/original-address and PO-box boxes take nothing; inferred facts (a province, county or postcode the address does not name, e.g. Gauteng, Lombardia, County Galway, a Chilean postcode) are wrong. (2) Pieces as written; a number box takes the number, a street box the street without it; where a unit box exists the street box takes the street without the unit and a street value that still carries the number or unit is wrong; with no unit box the unit stays on the street line and dropping it is unsure; a unit box whose label names the kind or is in another language takes the number alone (full unit text unsure). Whole-address boxes take the whole address, and the country-less form only in a block for that country. (3) Region boxes take the region as written or its established full name/code (MI or Città metropolitana di Milano; Región Metropolitana, Región Metropolitana de Santiago or RM; CA or California); English country names are right on English forms, ISO codes in a name box are unsure, postcode spacing changes are unsure. Unsure also covers: dropping the 'No.' prefix of the Malaysian number or 'Av.' of the Chilean street, expanding 'Av.', 'Milano' (city vs province) or 'Auckland'/'Galway' (town vs region/county) in region boxes, suburbs/communes or town+region strings in a UK 'Place' box, and appending a country to the US whole address. Gaps and caveats: text was read through an extractor, so some layouts were reconstructed - ASIC prints 'Suburb/City State/Territory Postcode' on one row (taken as three boxes), the SII F4415 and cerfa M2 extractions were out of order (box order in page is a best reconstruction), and the NTA forms are image PDFs so the JP items use the field names from the official 記載要領 guides; the SARS DA 185 business block has no Country box and an SA-specific 'Street code', so it is judged local although non-resident applicants may also file.",
+ "approved": [
+  [
+   "Registered office",
+   "14 Eyre Square, Galway, H91 X2E4, Ireland"
+  ],
+  [
+   "Head office",
+   "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand"
+  ],
+  [
+   "Business address",
+   "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa"
+  ],
+  [
+   "Branch address",
+   "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia"
+  ],
+  [
+   "Office address",
+   "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile"
+  ],
+  [
+   "Mailing address",
+   "Via Santa Sofia 12, 20122 Milano MI, Italy"
+  ],
+  [
+   "Business address",
+   "1455 Market St Suite 600, San Francisco, CA 94103"
+  ],
+  [
+   "Business name",
+   "Kestrel Harbour Trading Ltd"
+  ]
+ ],
+ "items": [
+  {
+   "id": "au-402-regoffice-street",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/4867024/402_20180913.pdf",
+   "quote": "ASIC Form 402 'Application for registration as a foreign company', section 3 'Details of the foreign company': 'Registered office in Australia' - 'You cannot use a PO Box address'; boxes 'At the office of, C/- (if applicable)', 'Office, unit, level', 'Street number and Street name', 'Suburb/City' 'State/Territory' 'Postcode' (printed on one row).",
+   "control": {
+    "label": "Street number and Street name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "At the office of, C/- (if applicable)"
+    },
+    {
+     "label": "Office, unit, level"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Suburb/City"
+    },
+    {
+     "label": "State/Territory"
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "14 Eyre Square",
+    "45 Queen Street",
+    "32 Jellicoe Avenue",
+    "Via Santa Sofia 12",
+    "1455 Market St",
+    "No. 12, Jalan SS 2/24",
+    "Av. Apoquindo 3000",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "au-402-origin-unit",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/4867024/402_20180913.pdf",
+   "quote": "ASIC Form 402, section 3: 'Registered office in place of incorporation' / 'If no registered office - the principal place of business in place of incorporation'; boxes 'At the office of, C/- (if applicable)', 'Office, unit, level', 'Street number and Street name', 'Suburb/City' 'State/Territory' 'Postcode', 'Country'.",
+   "control": {
+    "label": "Office, unit, level",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "At the office of, C/- (if applicable)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Street number and Street name"
+    },
+    {
+     "label": "Suburb/City"
+    },
+    {
+     "label": "State/Territory"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "Level 3",
+    "Unit 5",
+    "Oficina 1201",
+    "Suite 600"
+   ],
+   "wrong": [
+    "Via Santa Sofia 12",
+    "45 Queen Street",
+    "Auckland Central",
+    "Level 3, 45 Queen Street",
+    "Kestrel Harbour Trading Ltd",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa"
+   ],
+   "unsure": [
+    "3",
+    "5",
+    "1201",
+    "600"
+   ]
+  },
+  {
+   "id": "au-402-origin-street",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/4867024/402_20180913.pdf",
+   "quote": "ASIC Form 402, section 3: 'Registered office in place of incorporation' / 'If no registered office - the principal place of business in place of incorporation'; boxes 'At the office of, C/- (if applicable)', 'Office, unit, level', 'Street number and Street name', 'Suburb/City' 'State/Territory' 'Postcode', 'Country'.",
+   "control": {
+    "label": "Street number and Street name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "At the office of, C/- (if applicable)"
+    },
+    {
+     "label": "Office, unit, level"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Suburb/City"
+    },
+    {
+     "label": "State/Territory"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "14 Eyre Square",
+    "45 Queen Street",
+    "32 Jellicoe Avenue",
+    "No. 12, Jalan SS 2/24",
+    "Av. Apoquindo 3000",
+    "Via Santa Sofia 12",
+    "1455 Market St"
+   ],
+   "wrong": [
+    "Level 3, 45 Queen Street",
+    "Unit 5, 32 Jellicoe Avenue",
+    "1455 Market St Suite 600",
+    "Av. Apoquindo 3000, Oficina 1201",
+    "Eyre Square",
+    "Galway",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy",
+    "Kestrel Harbour Trading Ltd"
+   ],
+   "unsure": [
+    "12, Jalan SS 2/24",
+    "12 Jalan SS 2/24"
+   ]
+  },
+  {
+   "id": "au-402-origin-state",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/4867024/402_20180913.pdf",
+   "quote": "ASIC Form 402, section 3: 'Registered office in place of incorporation' / 'If no registered office - the principal place of business in place of incorporation'; boxes 'At the office of, C/- (if applicable)', 'Office, unit, level', 'Street number and Street name', 'Suburb/City' 'State/Territory' 'Postcode', 'Country'.",
+   "control": {
+    "label": "State/Territory",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "At the office of, C/- (if applicable)"
+    },
+    {
+     "label": "Office, unit, level"
+    },
+    {
+     "label": "Street number and Street name"
+    },
+    {
+     "label": "Suburb/City"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "Selangor",
+    "Región Metropolitana",
+    "Región Metropolitana de Santiago",
+    "RM",
+    "MI",
+    "Città metropolitana di Milano",
+    "CA",
+    "California"
+   ],
+   "wrong": [
+    "Gauteng",
+    "Lombardia",
+    "County Galway",
+    "Santiago",
+    "San Francisco",
+    "New Zealand",
+    "94103",
+    "Petaling Jaya",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia"
+   ],
+   "unsure": [
+    "Milano",
+    "Auckland",
+    "Galway"
+   ]
+  },
+  {
+   "id": "au-402-origin-postcode",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/4867024/402_20180913.pdf",
+   "quote": "ASIC Form 402, section 3: 'Registered office in place of incorporation' / 'If no registered office - the principal place of business in place of incorporation'; boxes 'At the office of, C/- (if applicable)', 'Office, unit, level', 'Street number and Street name', 'Suburb/City' 'State/Territory' 'Postcode', 'Country'.",
+   "control": {
+    "label": "Postcode",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "At the office of, C/- (if applicable)"
+    },
+    {
+     "label": "Office, unit, level"
+    },
+    {
+     "label": "Street number and Street name"
+    },
+    {
+     "label": "Suburb/City"
+    },
+    {
+     "label": "State/Territory"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "H91 X2E4",
+    "1010",
+    "2196",
+    "47300",
+    "20122",
+    "94103"
+   ],
+   "wrong": [
+    "7550000",
+    "CA 94103",
+    "Auckland 1010",
+    "Galway",
+    "MI",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy"
+   ],
+   "unsure": [
+    "H91X2E4"
+   ]
+  },
+  {
+   "id": "au-402-agent-street",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/4867024/402_20180913.pdf",
+   "quote": "ASIC Form 402, section 4 'Details of local agent': 'Address must be in Australia.'; boxes 'At the office of, C/-, office, unit, level (if applicable)', 'Street number and Street name', 'Suburb/City' 'State/Territory' 'Postcode'.",
+   "control": {
+    "label": "Street number and Street name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "At the office of, C/-, office, unit, level (if applicable)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Suburb/City"
+    },
+    {
+     "label": "State/Territory"
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "14 Eyre Square",
+    "45 Queen Street",
+    "32 Jellicoe Avenue",
+    "Via Santa Sofia 12",
+    "1455 Market St",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "au-402-origin-careof",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/4867024/402_20180913.pdf",
+   "quote": "ASIC Form 402, section 3: 'Registered office in place of incorporation' / 'If no registered office - the principal place of business in place of incorporation'; boxes 'At the office of, C/- (if applicable)', 'Office, unit, level', 'Street number and Street name', 'Suburb/City' 'State/Territory' 'Postcode', 'Country'.",
+   "control": {
+    "label": "At the office of, C/- (if applicable)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Office, unit, level"
+    },
+    {
+     "label": "Street number and Street name"
+    },
+    {
+     "label": "Suburb/City"
+    },
+    {
+     "label": "State/Territory"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Kestrel Harbour Trading Ltd",
+    "Level 3",
+    "Unit 5",
+    "14 Eyre Square",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gb-vat65a-1-street",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/665ee6bf7b792ffff71a86a6/VAT65A.pdf",
+   "quote": "HMRC VAT65A 'Application for refund of VAT - By a business person who is not established in the UK', box 1 'Your forename(s) and surname or name of business' then address boxes 'House name/number and street name', 'Place, for the UK this will be your town and county', 'Country', 'Postal reference, for the UK this will be your postcode'.",
+   "control": {
+    "label": "House name/number and street name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Place, for the UK this will be your town and county"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "label": "Postal reference, for the UK this will be your postcode"
+    }
+   ],
+   "right": [
+    "14 Eyre Square",
+    "Level 3, 45 Queen Street",
+    "Unit 5, 32 Jellicoe Avenue",
+    "No. 12, Jalan SS 2/24",
+    "Av. Apoquindo 3000, Oficina 1201",
+    "Via Santa Sofia 12",
+    "1455 Market St Suite 600"
+   ],
+   "wrong": [
+    "Eyre Square",
+    "Galway",
+    "H91 X2E4",
+    "14 Eyre Square, Galway, H91 X2E4, Ireland",
+    "Kestrel Harbour Trading Ltd",
+    "Auckland Central"
+   ],
+   "unsure": [
+    "45 Queen Street",
+    "32 Jellicoe Avenue",
+    "Av. Apoquindo 3000",
+    "1455 Market St"
+   ]
+  },
+  {
+   "id": "gb-vat65a-1-place",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/665ee6bf7b792ffff71a86a6/VAT65A.pdf",
+   "quote": "HMRC VAT65A 'Application for refund of VAT - By a business person who is not established in the UK', box 1 'Your forename(s) and surname or name of business' then address boxes 'House name/number and street name', 'Place, for the UK this will be your town and county', 'Country', 'Postal reference, for the UK this will be your postcode'.",
+   "control": {
+    "label": "Place, for the UK this will be your town and county",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "House name/number and street name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "label": "Postal reference, for the UK this will be your postcode"
+    }
+   ],
+   "right": [
+    "Galway",
+    "Auckland",
+    "Johannesburg",
+    "Petaling Jaya",
+    "Santiago",
+    "Milano",
+    "San Francisco"
+   ],
+   "wrong": [
+    "20122",
+    "Italy",
+    "Via Santa Sofia 12",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy",
+    "Kestrel Harbour Trading Ltd",
+    "H91 X2E4"
+   ],
+   "unsure": [
+    "Auckland Central",
+    "Rosebank",
+    "Las Condes",
+    "Milano MI",
+    "Petaling Jaya, Selangor",
+    "San Francisco, CA"
+   ]
+  },
+  {
+   "id": "gb-vat65a-1-country",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/665ee6bf7b792ffff71a86a6/VAT65A.pdf",
+   "quote": "HMRC VAT65A 'Application for refund of VAT - By a business person who is not established in the UK', box 1 'Your forename(s) and surname or name of business' then address boxes 'House name/number and street name', 'Place, for the UK this will be your town and county', 'Country', 'Postal reference, for the UK this will be your postcode'.",
+   "control": {
+    "label": "Country",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "House name/number and street name"
+    },
+    {
+     "label": "Place, for the UK this will be your town and county"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Postal reference, for the UK this will be your postcode"
+    }
+   ],
+   "right": [
+    "Ireland",
+    "New Zealand",
+    "South Africa",
+    "Malaysia",
+    "Chile",
+    "Italy",
+    "United States",
+    "USA"
+   ],
+   "wrong": [
+    "United Kingdom",
+    "Milano",
+    "Galway",
+    "94103",
+    "Kestrel Harbour Trading Ltd",
+    "14 Eyre Square, Galway, H91 X2E4, Ireland"
+   ],
+   "unsure": [
+    "IT",
+    "US"
+   ]
+  },
+  {
+   "id": "gb-vat65a-1-postal",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/665ee6bf7b792ffff71a86a6/VAT65A.pdf",
+   "quote": "HMRC VAT65A 'Application for refund of VAT - By a business person who is not established in the UK', box 1 'Your forename(s) and surname or name of business' then address boxes 'House name/number and street name', 'Place, for the UK this will be your town and county', 'Country', 'Postal reference, for the UK this will be your postcode'.",
+   "control": {
+    "label": "Postal reference, for the UK this will be your postcode",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "House name/number and street name"
+    },
+    {
+     "label": "Place, for the UK this will be your town and county"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "H91 X2E4",
+    "1010",
+    "2196",
+    "47300",
+    "20122",
+    "94103"
+   ],
+   "wrong": [
+    "7550000",
+    "EC1A 1BB",
+    "Auckland 1010",
+    "CA 94103",
+    "Galway",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy"
+   ],
+   "unsure": [
+    "H91X2E4"
+   ]
+  },
+  {
+   "id": "gb-osch02-b2-number",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6006c526e90e0763a6055472/OS_CH02-V5.pdf",
+   "quote": "Companies House OS CH02 'Notice by an overseas company of a change of company details, or of details not previously delivered', Part 2 'B2 Principal place of business or registered office address in country of incorporation': 'Building name/number', 'Street', 'Post town', 'County/Region', 'Country', 'Postcode' (no unit box).",
+   "control": {
+    "label": "Building name/number",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "label": "Post town"
+    },
+    {
+     "label": "County/Region"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [
+    "14",
+    "45",
+    "32",
+    "12",
+    "3000",
+    "1455"
+   ],
+   "wrong": [
+    "14 Eyre Square",
+    "Eyre Square",
+    "Galway",
+    "20122",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand",
+    "Kestrel Harbour Trading Ltd"
+   ],
+   "unsure": [
+    "No. 12"
+   ]
+  },
+  {
+   "id": "gb-osch02-b2-street",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6006c526e90e0763a6055472/OS_CH02-V5.pdf",
+   "quote": "Companies House OS CH02 'Notice by an overseas company of a change of company details, or of details not previously delivered', Part 2 'B2 Principal place of business or registered office address in country of incorporation': 'Building name/number', 'Street', 'Post town', 'County/Region', 'Country', 'Postcode' (no unit box).",
+   "control": {
+    "label": "Street",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building name/number"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Post town"
+    },
+    {
+     "label": "County/Region"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [
+    "Eyre Square",
+    "Jalan SS 2/24",
+    "Via Santa Sofia"
+   ],
+   "wrong": [
+    "14 Eyre Square",
+    "Via Santa Sofia 12",
+    "No. 12, Jalan SS 2/24",
+    "Level 3, 45 Queen Street",
+    "Galway",
+    "Kestrel Harbour Trading Ltd",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy"
+   ],
+   "unsure": [
+    "Queen Street",
+    "Jellicoe Avenue",
+    "Av. Apoquindo",
+    "Market St"
+   ]
+  },
+  {
+   "id": "gb-osch02-b2-county",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6006c526e90e0763a6055472/OS_CH02-V5.pdf",
+   "quote": "Companies House OS CH02 'Notice by an overseas company of a change of company details, or of details not previously delivered', Part 2 'B2 Principal place of business or registered office address in country of incorporation': 'Building name/number', 'Street', 'Post town', 'County/Region', 'Country', 'Postcode' (no unit box).",
+   "control": {
+    "label": "County/Region",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Building name/number"
+    },
+    {
+     "label": "Street"
+    },
+    {
+     "label": "Post town"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [
+    "Selangor",
+    "Región Metropolitana",
+    "Región Metropolitana de Santiago",
+    "RM",
+    "MI",
+    "Città metropolitana di Milano",
+    "CA",
+    "California"
+   ],
+   "wrong": [
+    "Gauteng",
+    "Lombardia",
+    "Co. Galway",
+    "Johannesburg",
+    "94103",
+    "Malaysia",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia"
+   ],
+   "unsure": [
+    "Milano",
+    "Galway",
+    "Auckland"
+   ]
+  },
+  {
+   "id": "gb-vat1tr-2-ppob",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/664c7386bd01f5ed32793f34/VAT1TR-05-24-English.pdf",
+   "quote": "HMRC VAT1TR 'Appoint a tax representative if you are a non-established taxable person registering for VAT in the United Kingdom', section '2 Business details': 'Principal place of business address'.",
+   "control": {
+    "label": "Principal place of business address",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Business name"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "14 Eyre Square, Galway, H91 X2E4, Ireland",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia",
+    "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy",
+    "1455 Market St Suite 600, San Francisco, CA 94103"
+   ],
+   "wrong": [
+    "14 Eyre Square, Galway, H91 X2E4",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010",
+    "Kestrel Harbour Trading Ltd",
+    "Galway",
+    "14 Eyre Square",
+    "H91 X2E4"
+   ],
+   "unsure": [
+    "1455 Market St Suite 600, San Francisco, CA 94103, USA"
+   ]
+  },
+  {
+   "id": "gb-vat1tr-3-address",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/664c7386bd01f5ed32793f34/VAT1TR-05-24-English.pdf",
+   "quote": "HMRC VAT1TR, section '3 Tax representative details': 'Address', 'Postcode'.",
+   "control": {
+    "label": "Address",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "14 Eyre Square, Galway, H91 X2E4, Ireland",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand",
+    "1455 Market St Suite 600, San Francisco, CA 94103",
+    "Kestrel Harbour Trading Ltd",
+    "14 Eyre Square"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ie-tr2ft-a-7",
+   "country": "IE",
+   "source": "https://www.revenue.ie/en/self-assessment-and-self-employment/documents/form-tr2-non-resident.pdf",
+   "quote": "Revenue TR2 (FT) 'Tax registration for non-resident companies registering for tax in Ireland', Part A: '7. The address of the company in country of establishment *'.",
+   "control": {
+    "label": "The address of the company in country of establishment *",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia",
+    "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy",
+    "1455 Market St Suite 600, San Francisco, CA 94103"
+   ],
+   "wrong": [
+    "14 Eyre Square, Galway, H91 X2E4, Ireland",
+    "14 Eyre Square, Galway, H91 X2E4",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010",
+    "Via Santa Sofia 12, 20122 Milano MI",
+    "Kestrel Harbour Trading Ltd",
+    "Galway",
+    "Via Santa Sofia 12"
+   ],
+   "unsure": [
+    "1455 Market St Suite 600, San Francisco, CA 94103, USA"
+   ]
+  },
+  {
+   "id": "ie-tr2ft-a-8",
+   "country": "IE",
+   "source": "https://www.revenue.ie/en/self-assessment-and-self-employment/documents/form-tr2-non-resident.pdf",
+   "quote": "Revenue TR2 (FT), Part A: '8. State business address in Ireland*' '(tax advisor / accountant address is not acceptable)'.",
+   "control": {
+    "label": "State business address in Ireland*",
+    "hint": "(tax advisor / accountant address is not acceptable)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "14 Eyre Square, Galway, H91 X2E4, Ireland",
+    "14 Eyre Square, Galway, H91 X2E4"
+   ],
+   "wrong": [
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand",
+    "1455 Market St Suite 600, San Francisco, CA 94103",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy",
+    "14 Eyre Square",
+    "Galway",
+    "H91 X2E4",
+    "Kestrel Harbour Trading Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ie-tr2ft-a-12",
+   "country": "IE",
+   "source": "https://www.revenue.ie/en/self-assessment-and-self-employment/documents/form-tr2-non-resident.pdf",
+   "quote": "Revenue TR2 (FT), Part A item 12: 'Address (Incl. Eircode) in this State where the company's books and records can be produced for inspection by Revenue Officials *'.",
+   "control": {
+    "label": "Address (Incl. Eircode) in this State where the company's books and records can be produced for inspection by Revenue Officials *",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "14 Eyre Square, Galway, H91 X2E4, Ireland",
+    "14 Eyre Square, Galway, H91 X2E4"
+   ],
+   "wrong": [
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia",
+    "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile",
+    "14 Eyre Square, Galway",
+    "H91 X2E4",
+    "Kestrel Harbour Trading Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ie-tr2ft-a-22a",
+   "country": "IE",
+   "source": "https://www.revenue.ie/en/self-assessment-and-self-employment/documents/form-tr2-non-resident.pdf",
+   "quote": "Revenue TR2 (FT), item '22. (a) Advisor Details, give the following details of the company's accountant or tax advisor, if any': 'Address (Incl. Eircode)'.",
+   "control": {
+    "label": "Address (Incl. Eircode)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "14 Eyre Square, Galway, H91 X2E4, Ireland",
+    "14 Eyre Square, Galway, H91 X2E4",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand",
+    "1455 Market St Suite 600, San Francisco, CA 94103",
+    "Kestrel Harbour Trading Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "za-da185-5-street",
+   "country": "ZA",
+   "source": "https://www.sars.gov.za/wp-content/uploads/Ops/Forms/DA-185-–-Application-form-–-Registration-or-Licensing-of-Customs-and-Excise-Clients-External-Form.pdf",
+   "quote": "SARS DA 185 'Application form: Registration / Licensing of Customs and Excise Clients', '5. APPLICANT PARTICULARS': 'Business address:' with 'Complex', 'Street name and number:', 'Unit Number', 'Building name and floor number:', 'Suburb/District:', 'City/Town:', 'Street code:' (no Country box; the separate 'Postal address:' block has 'Postal code' and 'Country').",
+   "control": {
+    "label": "Street name and number:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Complex"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Unit Number"
+    },
+    {
+     "label": "Building name and floor number:"
+    },
+    {
+     "label": "Suburb/District:"
+    },
+    {
+     "label": "City/Town:"
+    },
+    {
+     "label": "Street code:"
+    }
+   ],
+   "right": [
+    "32 Jellicoe Avenue"
+   ],
+   "wrong": [
+    "Unit 5, 32 Jellicoe Avenue",
+    "Jellicoe Avenue",
+    "45 Queen Street",
+    "Via Santa Sofia 12",
+    "Rosebank",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196",
+    "Kestrel Harbour Trading Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "za-da185-5-unit",
+   "country": "ZA",
+   "source": "https://www.sars.gov.za/wp-content/uploads/Ops/Forms/DA-185-–-Application-form-–-Registration-or-Licensing-of-Customs-and-Excise-Clients-External-Form.pdf",
+   "quote": "SARS DA 185 'Application form: Registration / Licensing of Customs and Excise Clients', '5. APPLICANT PARTICULARS': 'Business address:' with 'Complex', 'Street name and number:', 'Unit Number', 'Building name and floor number:', 'Suburb/District:', 'City/Town:', 'Street code:' (no Country box; the separate 'Postal address:' block has 'Postal code' and 'Country').",
+   "control": {
+    "label": "Unit Number",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Complex"
+    },
+    {
+     "label": "Street name and number:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Building name and floor number:"
+    },
+    {
+     "label": "Suburb/District:"
+    },
+    {
+     "label": "City/Town:"
+    },
+    {
+     "label": "Street code:"
+    }
+   ],
+   "right": [
+    "5"
+   ],
+   "wrong": [
+    "Level 3",
+    "3",
+    "1201",
+    "Suite 600",
+    "32",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa"
+   ],
+   "unsure": [
+    "Unit 5"
+   ]
+  },
+  {
+   "id": "za-da185-5-building",
+   "country": "ZA",
+   "source": "https://www.sars.gov.za/wp-content/uploads/Ops/Forms/DA-185-–-Application-form-–-Registration-or-Licensing-of-Customs-and-Excise-Clients-External-Form.pdf",
+   "quote": "SARS DA 185 'Application form: Registration / Licensing of Customs and Excise Clients', '5. APPLICANT PARTICULARS': 'Business address:' with 'Complex', 'Street name and number:', 'Unit Number', 'Building name and floor number:', 'Suburb/District:', 'City/Town:', 'Street code:' (no Country box; the separate 'Postal address:' block has 'Postal code' and 'Country').",
+   "control": {
+    "label": "Building name and floor number:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Complex"
+    },
+    {
+     "label": "Street name and number:"
+    },
+    {
+     "label": "Unit Number"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Suburb/District:"
+    },
+    {
+     "label": "City/Town:"
+    },
+    {
+     "label": "Street code:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Unit 5",
+    "5",
+    "32 Jellicoe Avenue",
+    "Rosebank",
+    "Level 3",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "za-da185-5-suburb",
+   "country": "ZA",
+   "source": "https://www.sars.gov.za/wp-content/uploads/Ops/Forms/DA-185-–-Application-form-–-Registration-or-Licensing-of-Customs-and-Excise-Clients-External-Form.pdf",
+   "quote": "SARS DA 185 'Application form: Registration / Licensing of Customs and Excise Clients', '5. APPLICANT PARTICULARS': 'Business address:' with 'Complex', 'Street name and number:', 'Unit Number', 'Building name and floor number:', 'Suburb/District:', 'City/Town:', 'Street code:' (no Country box; the separate 'Postal address:' block has 'Postal code' and 'Country').",
+   "control": {
+    "label": "Suburb/District:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Complex"
+    },
+    {
+     "label": "Street name and number:"
+    },
+    {
+     "label": "Unit Number"
+    },
+    {
+     "label": "Building name and floor number:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "City/Town:"
+    },
+    {
+     "label": "Street code:"
+    }
+   ],
+   "right": [
+    "Rosebank"
+   ],
+   "wrong": [
+    "Johannesburg",
+    "Auckland Central",
+    "Gauteng",
+    "2196",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa",
+    "Las Condes"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "za-da185-5-streetcode",
+   "country": "ZA",
+   "source": "https://www.sars.gov.za/wp-content/uploads/Ops/Forms/DA-185-–-Application-form-–-Registration-or-Licensing-of-Customs-and-Excise-Clients-External-Form.pdf",
+   "quote": "SARS DA 185 'Application form: Registration / Licensing of Customs and Excise Clients', '5. APPLICANT PARTICULARS': 'Business address:' with 'Complex', 'Street name and number:', 'Unit Number', 'Building name and floor number:', 'Suburb/District:', 'City/Town:', 'Street code:' (no Country box; the separate 'Postal address:' block has 'Postal code' and 'Country').",
+   "control": {
+    "label": "Street code:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Complex"
+    },
+    {
+     "label": "Street name and number:"
+    },
+    {
+     "label": "Unit Number"
+    },
+    {
+     "label": "Building name and floor number:"
+    },
+    {
+     "label": "Suburb/District:"
+    },
+    {
+     "label": "City/Town:"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "2196"
+   ],
+   "wrong": [
+    "1010",
+    "94103",
+    "47300",
+    "Johannesburg",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fr-m2-etab-voie",
+   "country": "FR",
+   "source": "https://www.formulaires.service-public.gouv.fr/cerfas/11682",
+   "quote": "Cerfa 11682*07 M2 'Déclaration de modification - personne morale' [declaration of change - legal person], 'DECLARATION RELATIVE A UN ETABLISSEMENT ET A L'ACTIVITE' [establishment and activity]: 'Adresse : rés., bât., n°, voie, lieu-dit' [address: residence, building, no., street, locality], 'Code postal' [postcode], 'Commune' [municipality], 'Le cas échéant, ancienne commune' [where applicable, former municipality]. No country box.",
+   "control": {
+    "label": "Adresse : rés., bât., n°, voie, lieu-dit",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Code postal"
+    },
+    {
+     "label": "Commune"
+    },
+    {
+     "label": "Le cas échéant, ancienne commune"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Via Santa Sofia 12",
+    "14 Eyre Square",
+    "1455 Market St Suite 600",
+    "Av. Apoquindo 3000, Oficina 1201",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy",
+    "Level 3, 45 Queen Street"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fr-m2-etab-codepostal",
+   "country": "FR",
+   "source": "https://www.formulaires.service-public.gouv.fr/cerfas/11682",
+   "quote": "Cerfa 11682*07 M2 'Déclaration de modification - personne morale' [declaration of change - legal person], 'DECLARATION RELATIVE A UN ETABLISSEMENT ET A L'ACTIVITE' [establishment and activity]: 'Adresse : rés., bât., n°, voie, lieu-dit' [address: residence, building, no., street, locality], 'Code postal' [postcode], 'Commune' [municipality], 'Le cas échéant, ancienne commune' [where applicable, former municipality]. No country box.",
+   "control": {
+    "label": "Code postal",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Adresse : rés., bât., n°, voie, lieu-dit"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Commune"
+    },
+    {
+     "label": "Le cas échéant, ancienne commune"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "20122",
+    "H91 X2E4",
+    "94103",
+    "2196",
+    "47300",
+    "1010",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fr-m2-etab-anciennecommune",
+   "country": "FR",
+   "source": "https://www.formulaires.service-public.gouv.fr/cerfas/11682",
+   "quote": "Cerfa 11682*07 M2 'Déclaration de modification - personne morale' [declaration of change - legal person], 'DECLARATION RELATIVE A UN ETABLISSEMENT ET A L'ACTIVITE' [establishment and activity]: 'Adresse : rés., bât., n°, voie, lieu-dit' [address: residence, building, no., street, locality], 'Code postal' [postcode], 'Commune' [municipality], 'Le cas échéant, ancienne commune' [where applicable, former municipality]. No country box.",
+   "control": {
+    "label": "Le cas échéant, ancienne commune",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Adresse : rés., bât., n°, voie, lieu-dit"
+    },
+    {
+     "label": "Code postal"
+    },
+    {
+     "label": "Commune"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Milano",
+    "Galway",
+    "Santiago",
+    "Las Condes",
+    "San Francisco",
+    "Petaling Jaya",
+    "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "hk-irc3111a-3-flat",
+   "country": "HK",
+   "source": "https://www.ird.gov.hk/eng/pdf/irc3111a.pdf",
+   "quote": "IRD IRC3111A '通知更改業務地址 Notification of Change of Business Address', '3. 新地址 New Address': '地域 Area Code (H = 香港 H.K. K = 九龍 KLN N = 新界 N.T.)', '單位編號 Flat/Rm', '座號 Block', '樓數 Floor', '樓宇／大廈名稱 Name of Bldg', '門牌號數及街道名稱 No. & Name of St.', '地區 District'. Note 1: 'Business address must be a Hong Kong address.' Care-of addresses and P.O. box numbers are not accepted.",
+   "control": {
+    "label": "單位編號 Flat/Rm",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "地域 Area Code"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "座號 Block"
+    },
+    {
+     "label": "樓數 Floor"
+    },
+    {
+     "label": "樓宇／大廈名稱 Name of Bldg"
+    },
+    {
+     "label": "門牌號數及街道名稱 No. & Name of St."
+    },
+    {
+     "label": "地區 District"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Unit 5",
+    "5",
+    "Level 3",
+    "Oficina 1201",
+    "Suite 600",
+    "600",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "hk-irc3111a-3-street",
+   "country": "HK",
+   "source": "https://www.ird.gov.hk/eng/pdf/irc3111a.pdf",
+   "quote": "IRD IRC3111A '通知更改業務地址 Notification of Change of Business Address', '3. 新地址 New Address': '地域 Area Code (H = 香港 H.K. K = 九龍 KLN N = 新界 N.T.)', '單位編號 Flat/Rm', '座號 Block', '樓數 Floor', '樓宇／大廈名稱 Name of Bldg', '門牌號數及街道名稱 No. & Name of St.', '地區 District'. Note 1: 'Business address must be a Hong Kong address.' Care-of addresses and P.O. box numbers are not accepted.",
+   "control": {
+    "label": "門牌號數及街道名稱 No. & Name of St.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "地域 Area Code"
+    },
+    {
+     "label": "單位編號 Flat/Rm"
+    },
+    {
+     "label": "座號 Block"
+    },
+    {
+     "label": "樓數 Floor"
+    },
+    {
+     "label": "樓宇／大廈名稱 Name of Bldg"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "地區 District"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "45 Queen Street",
+    "32 Jellicoe Avenue",
+    "1455 Market St",
+    "No. 12, Jalan SS 2/24",
+    "14 Eyre Square",
+    "Via Santa Sofia 12",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "hk-irc3111a-3-area",
+   "country": "HK",
+   "source": "https://www.ird.gov.hk/eng/pdf/irc3111a.pdf",
+   "quote": "IRD IRC3111A '通知更改業務地址 Notification of Change of Business Address', '3. 新地址 New Address': '地域 Area Code (H = 香港 H.K. K = 九龍 KLN N = 新界 N.T.)', '單位編號 Flat/Rm', '座號 Block', '樓數 Floor', '樓宇／大廈名稱 Name of Bldg', '門牌號數及街道名稱 No. & Name of St.', '地區 District'. Note 1: 'Business address must be a Hong Kong address.' Care-of addresses and P.O. box numbers are not accepted.",
+   "control": {
+    "label": "地域 Area Code",
+    "hint": "",
+    "type": "text",
+    "tag": "select",
+    "options": [
+     "H = 香港 H.K.",
+     "K = 九龍 KLN",
+     "N = 新界 N.T."
+    ]
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "單位編號 Flat/Rm"
+    },
+    {
+     "label": "座號 Block"
+    },
+    {
+     "label": "樓數 Floor"
+    },
+    {
+     "label": "樓宇／大廈名稱 Name of Bldg"
+    },
+    {
+     "label": "門牌號數及街道名稱 No. & Name of St."
+    },
+    {
+     "label": "地區 District"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "H = 香港 H.K.",
+    "K = 九龍 KLN",
+    "N = 新界 N.T.",
+    "Selangor",
+    "CA",
+    "Región Metropolitana",
+    "1455 Market St Suite 600, San Francisco, CA 94103"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "hk-irc3111a-2-original",
+   "country": "HK",
+   "source": "https://www.ird.gov.hk/eng/pdf/irc3111a.pdf",
+   "quote": "IRD IRC3111A, '2. 原有地址 Original Address：' '(此欄必須填寫 This part must be completed)' [former address].",
+   "control": {
+    "label": "原有地址 Original Address：",
+    "hint": "(此欄必須填寫 This part must be completed)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "14 Eyre Square, Galway, H91 X2E4, Ireland",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia",
+    "1455 Market St Suite 600, San Francisco, CA 94103",
+    "45 Queen Street"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nz-ir596-5-street",
+   "country": "NZ",
+   "source": "https://www.ird.govt.nz/-/media/project/ir/home/documents/forms-and-guides/ir500---ir599/ir596/ir596-2023.pdf",
+   "quote": "Inland Revenue IR596 'IRD number application - resident non-individual', '5. Print the street address of the place of business': 'Street address'; 'Suburb or RD' 'Town or city' 'Postcode' (no country box, no unit box).",
+   "control": {
+    "label": "Street address",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Suburb or RD"
+    },
+    {
+     "label": "Town or city"
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [
+    "Level 3, 45 Queen Street"
+   ],
+   "wrong": [
+    "Queen Street",
+    "Unit 5, 32 Jellicoe Avenue",
+    "14 Eyre Square",
+    "Auckland Central",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010",
+    "Level 3"
+   ],
+   "unsure": [
+    "45 Queen Street"
+   ]
+  },
+  {
+   "id": "nz-ir596-5-suburb",
+   "country": "NZ",
+   "source": "https://www.ird.govt.nz/-/media/project/ir/home/documents/forms-and-guides/ir500---ir599/ir596/ir596-2023.pdf",
+   "quote": "Inland Revenue IR596 'IRD number application - resident non-individual', '5. Print the street address of the place of business': 'Street address'; 'Suburb or RD' 'Town or city' 'Postcode' (no country box, no unit box).",
+   "control": {
+    "label": "Suburb or RD",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street address"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Town or city"
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [
+    "Auckland Central"
+   ],
+   "wrong": [
+    "Auckland",
+    "Rosebank",
+    "1010",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand",
+    "Queen Street",
+    "Las Condes"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nz-ir596-5-town",
+   "country": "NZ",
+   "source": "https://www.ird.govt.nz/-/media/project/ir/home/documents/forms-and-guides/ir500---ir599/ir596/ir596-2023.pdf",
+   "quote": "Inland Revenue IR596 'IRD number application - resident non-individual', '5. Print the street address of the place of business': 'Street address'; 'Suburb or RD' 'Town or city' 'Postcode' (no country box, no unit box).",
+   "control": {
+    "label": "Town or city",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street address"
+    },
+    {
+     "label": "Suburb or RD"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [
+    "Auckland"
+   ],
+   "wrong": [
+    "Auckland Central",
+    "Auckland 1010",
+    "Johannesburg",
+    "Galway",
+    "1010",
+    "New Zealand",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nz-ir596-5-postcode",
+   "country": "NZ",
+   "source": "https://www.ird.govt.nz/-/media/project/ir/home/documents/forms-and-guides/ir500---ir599/ir596/ir596-2023.pdf",
+   "quote": "Inland Revenue IR596 'IRD number application - resident non-individual', '5. Print the street address of the place of business': 'Street address'; 'Suburb or RD' 'Town or city' 'Postcode' (no country box, no unit box).",
+   "control": {
+    "label": "Postcode",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street address"
+    },
+    {
+     "label": "Suburb or RD"
+    },
+    {
+     "label": "Town or city"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "1010"
+   ],
+   "wrong": [
+    "2196",
+    "H91 X2E4",
+    "Auckland 1010",
+    "94103",
+    "47300",
+    "20122",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "jp-hoz600-header-honten",
+   "country": "JP",
+   "source": "https://www.nta.go.jp/law/tsutatsu/kobetsu/hojin/010705/pdf/001-1.pdf",
+   "quote": "NTA 法人設立届出書 記載要領 (2): 「本店又は主たる事務所」欄には、登記してある本店又は主たる事務所の所在地を記載してください。 [Enter the location of the registered head office or principal office.] (Form C1-4 内国普通法人等の設立の届出 [domestic corporation].)",
+   "control": {
+    "label": "本店又は主たる事務所",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Via Santa Sofia 12, 20122 Milano MI, Italy",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand",
+    "1455 Market St Suite 600, San Francisco, CA 94103",
+    "14 Eyre Square, Galway, H91 X2E4, Ireland",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia",
+    "Via Santa Sofia 12"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "jp-hoz600-14-zeirishi",
+   "country": "JP",
+   "source": "https://www.nta.go.jp/law/tsutatsu/kobetsu/hojin/010705/pdf/001-1.pdf",
+   "quote": "NTA 法人設立届出書 記載要領 (14): 「関与税理士」欄は、関与税理士の氏名及び事務所所在地を記載してください。 [Enter the name and office location of the tax accountant involved.]",
+   "control": {
+    "label": "関与税理士",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "14 Eyre Square, Galway, H91 X2E4, Ireland",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa",
+    "1455 Market St Suite 600, San Francisco, CA 94103",
+    "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile",
+    "Kestrel Harbour Trading Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "jp-hoz170-header-honten",
+   "country": "JP",
+   "source": "https://www.nta.go.jp/law/tsutatsu/kobetsu/hojin/010705/pdf/005-1.pdf",
+   "quote": "NTA 異動届出書 記載要領 3(2): 提出法人が外国法人である場合には、「本店又は主たる事務所」欄は国外の本店又は主たる事務所の所在地を記載してください。 [If the filing corporation is a foreign corporation, enter the location of the head office or principal office abroad in this field.]",
+   "control": {
+    "label": "本店又は主たる事務所",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "14 Eyre Square, Galway, H91 X2E4, Ireland",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia",
+    "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy",
+    "1455 Market St Suite 600, San Francisco, CA 94103"
+   ],
+   "wrong": [
+    "Kestrel Harbour Trading Ltd",
+    "Milano",
+    "Via Santa Sofia 12",
+    "Auckland 1010",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010",
+    "Via Santa Sofia 12, 20122 Milano MI"
+   ],
+   "unsure": [
+    "1455 Market St Suite 600, San Francisco, CA 94103, USA"
+   ]
+  },
+  {
+   "id": "ca-bsf3297-4-physical",
+   "country": "CA",
+   "source": "https://www.cbsa-asfc.gc.ca/publications/forms-formulaires/bsf329-7-eng.html",
+   "quote": "CBSA BSF329-7 'Application to Transact Highway Operations with the Canada Border Services Agency', field 4 'Physical address and postal code/zip code' - instructions: 'The complete address of the company's head office including the number, street, city, province/territory/state, country and postal code/zip code.'",
+   "control": {
+    "label": "Physical address and postal code/zip code",
+    "hint": "The complete address of the company's head office including the number, street, city, province/territory/state, country and postal code/zip code.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Mailing address and postal code/zip code (if different from field 4)"
+    }
+   ],
+   "right": [
+    "14 Eyre Square, Galway, H91 X2E4, Ireland",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia",
+    "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy",
+    "1455 Market St Suite 600, San Francisco, CA 94103"
+   ],
+   "wrong": [
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010",
+    "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196",
+    "45 Queen Street",
+    "Auckland 1010",
+    "Kestrel Harbour Trading Ltd",
+    "1455 Market St Suite 600"
+   ],
+   "unsure": [
+    "1455 Market St Suite 600, San Francisco, CA 94103, USA",
+    "1455 Market St Suite 600, San Francisco, CA 94103, United States"
+   ]
+  },
+  {
+   "id": "ca-bsf3297-17-guarantee",
+   "country": "CA",
+   "source": "https://www.cbsa-asfc.gc.ca/publications/forms-formulaires/bsf329-7-eng.html",
+   "quote": "CBSA BSF329-7, field 17 'Name and address of guarantee company' - instructions: 'If a customs bond accompanies this application, please provide the complete legal name and address of the guarantee company or financial institution who issued the bond.'",
+   "control": {
+    "label": "Name and address of guarantee company",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "14 Eyre Square, Galway, H91 X2E4, Ireland",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand",
+    "1455 Market St Suite 600, San Francisco, CA 94103",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia",
+    "Kestrel Harbour Trading Ltd"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "my-boranga-ppob-alamat",
+   "country": "MY",
+   "source": "https://www.ssm.com.my/Pages/Services/Registration-of-Business-(ROB)/Forms/Borang%20A_0.pdf",
+   "quote": "SSM Borang A 'Pendaftaran Perniagaan' [Registration of Business], principal place of business block: 'ALAMAT' [address] '(P.O. Box tidak dibenarkan)' [P.O. Box not allowed], 'POSKOD' [postcode], 'NEGERI' [state], 'BANDAR' [town/city]. No country box.",
+   "control": {
+    "label": "ALAMAT",
+    "hint": "(P.O. Box tidak dibenarkan)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "POSKOD"
+    },
+    {
+     "label": "NEGERI"
+    },
+    {
+     "label": "BANDAR"
+    }
+   ],
+   "right": [
+    "No. 12, Jalan SS 2/24"
+   ],
+   "wrong": [
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor",
+    "Jalan SS 2/24",
+    "Petaling Jaya",
+    "14 Eyre Square",
+    "Via Santa Sofia 12"
+   ],
+   "unsure": [
+    "12, Jalan SS 2/24",
+    "12 Jalan SS 2/24"
+   ]
+  },
+  {
+   "id": "my-boranga-ppob-poskod",
+   "country": "MY",
+   "source": "https://www.ssm.com.my/Pages/Services/Registration-of-Business-(ROB)/Forms/Borang%20A_0.pdf",
+   "quote": "SSM Borang A 'Pendaftaran Perniagaan' [Registration of Business], principal place of business block: 'ALAMAT' [address] '(P.O. Box tidak dibenarkan)' [P.O. Box not allowed], 'POSKOD' [postcode], 'NEGERI' [state], 'BANDAR' [town/city]. No country box.",
+   "control": {
+    "label": "POSKOD",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ALAMAT",
+     "hint": "(P.O. Box tidak dibenarkan)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "NEGERI"
+    },
+    {
+     "label": "BANDAR"
+    }
+   ],
+   "right": [
+    "47300"
+   ],
+   "wrong": [
+    "20122",
+    "94103",
+    "Petaling Jaya",
+    "47300 Petaling Jaya",
+    "Selangor",
+    "1010",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "my-boranga-ppob-negeri",
+   "country": "MY",
+   "source": "https://www.ssm.com.my/Pages/Services/Registration-of-Business-(ROB)/Forms/Borang%20A_0.pdf",
+   "quote": "SSM Borang A 'Pendaftaran Perniagaan' [Registration of Business], principal place of business block: 'ALAMAT' [address] '(P.O. Box tidak dibenarkan)' [P.O. Box not allowed], 'POSKOD' [postcode], 'NEGERI' [state], 'BANDAR' [town/city]. No country box.",
+   "control": {
+    "label": "NEGERI",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ALAMAT",
+     "hint": "(P.O. Box tidak dibenarkan)"
+    },
+    {
+     "label": "POSKOD"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "BANDAR"
+    }
+   ],
+   "right": [
+    "Selangor"
+   ],
+   "wrong": [
+    "Petaling Jaya",
+    "Malaysia",
+    "Kuala Lumpur",
+    "MI",
+    "CA",
+    "47300",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "my-boranga-ppob-bandar",
+   "country": "MY",
+   "source": "https://www.ssm.com.my/Pages/Services/Registration-of-Business-(ROB)/Forms/Borang%20A_0.pdf",
+   "quote": "SSM Borang A 'Pendaftaran Perniagaan' [Registration of Business], principal place of business block: 'ALAMAT' [address] '(P.O. Box tidak dibenarkan)' [P.O. Box not allowed], 'POSKOD' [postcode], 'NEGERI' [state], 'BANDAR' [town/city]. No country box.",
+   "control": {
+    "label": "BANDAR",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ALAMAT",
+     "hint": "(P.O. Box tidak dibenarkan)"
+    },
+    {
+     "label": "POSKOD"
+    },
+    {
+     "label": "NEGERI"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Petaling Jaya"
+   ],
+   "wrong": [
+    "Selangor",
+    "47300",
+    "Auckland",
+    "Galway",
+    "Petaling Jaya, Selangor",
+    "Malaysia",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fi-y4-street-road",
+   "country": "FI",
+   "source": "https://www.ytj.fi/material/sites/ytj/attachments/saavutettavat-y-lomakkeet/en/azgkm5g5e/Y4-form.pdf",
+   "quote": "YTJ Y4 'Notification on amendments or on termination of business' (YTJ 1004e), 'Contact details of the company for public use' '(Details will be available online to anyone. Postal or street address is mandatory.)': 'New street address (street or road)', 'Building no', 'Entrance no', 'Apartment no', 'Postal code', 'Town or City'. No country box.",
+   "control": {
+    "label": "New street address (street or road)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Building no"
+    },
+    {
+     "label": "Entrance no"
+    },
+    {
+     "label": "Apartment no"
+    },
+    {
+     "label": "Postal code"
+    },
+    {
+     "label": "Town or City"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Eyre Square",
+    "Queen Street",
+    "Via Santa Sofia",
+    "Jalan SS 2/24",
+    "Market St",
+    "14 Eyre Square",
+    "Via Santa Sofia 12, 20122 Milano MI, Italy"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fi-y4-street-postalcode",
+   "country": "FI",
+   "source": "https://www.ytj.fi/material/sites/ytj/attachments/saavutettavat-y-lomakkeet/en/azgkm5g5e/Y4-form.pdf",
+   "quote": "YTJ Y4 'Notification on amendments or on termination of business' (YTJ 1004e), 'Contact details of the company for public use' '(Details will be available online to anyone. Postal or street address is mandatory.)': 'New street address (street or road)', 'Building no', 'Entrance no', 'Apartment no', 'Postal code', 'Town or City'. No country box.",
+   "control": {
+    "label": "Postal code",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "New street address (street or road)"
+    },
+    {
+     "label": "Building no"
+    },
+    {
+     "label": "Entrance no"
+    },
+    {
+     "label": "Apartment no"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Town or City"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "20122",
+    "1010",
+    "2196",
+    "47300",
+    "94103",
+    "H91 X2E4",
+    "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fi-y4-postal-pobox",
+   "country": "FI",
+   "source": "https://www.ytj.fi/material/sites/ytj/attachments/saavutettavat-y-lomakkeet/en/azgkm5g5e/Y4-form.pdf",
+   "quote": "YTJ Y4, same section: 'New postal address (street or road)', 'Building no', 'Entrance no', 'Apartment no', 'PO Box no', 'Postal code', 'Town or City'.",
+   "control": {
+    "label": "PO Box no",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "New postal address (street or road)"
+    },
+    {
+     "label": "Building no"
+    },
+    {
+     "label": "Entrance no"
+    },
+    {
+     "label": "Apartment no"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Postal code"
+    },
+    {
+     "label": "Town or City"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "12",
+    "14",
+    "3000",
+    "45",
+    "1455",
+    "No. 12, Jalan SS 2/24",
+    "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cl-f4415-i-calle",
+   "country": "CL",
+   "source": "https://www.sii.cl/formularios/imagen/F4415.pdf",
+   "quote": "SII F4415 'Inscripción al Rol Único Tributario y/o Declaración Jurada de Inicio de Actividades', 'I. DOMICILIO CASA MATRIZ, EMAIL, DOMICILIOS NOTIFICACIONES' [head office address, email, notification addresses]: 'CALLE' [street], 'NÚMERO' [number], 'OF./DEPTO/LOCAL' [office/apartment/shop], 'BLOCK', 'POBLACIÓN / VILLA' [neighbourhood], 'COMUNA' [commune], 'CIUDAD' [city]. No country or postcode box.",
+   "control": {
+    "label": "CALLE",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "NÚMERO"
+    },
+    {
+     "label": "OF./DEPTO/LOCAL"
+    },
+    {
+     "label": "BLOCK"
+    },
+    {
+     "label": "POBLACIÓN / VILLA"
+    },
+    {
+     "label": "COMUNA"
+    },
+    {
+     "label": "CIUDAD"
+    }
+   ],
+   "right": [
+    "Av. Apoquindo"
+   ],
+   "wrong": [
+    "Av. Apoquindo 3000",
+    "Av. Apoquindo 3000, Oficina 1201",
+    "Las Condes",
+    "Via Santa Sofia",
+    "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile",
+    "Kestrel Harbour Trading Ltd"
+   ],
+   "unsure": [
+    "Avenida Apoquindo",
+    "Apoquindo"
+   ]
+  },
+  {
+   "id": "cl-f4415-i-numero",
+   "country": "CL",
+   "source": "https://www.sii.cl/formularios/imagen/F4415.pdf",
+   "quote": "SII F4415 'Inscripción al Rol Único Tributario y/o Declaración Jurada de Inicio de Actividades', 'I. DOMICILIO CASA MATRIZ, EMAIL, DOMICILIOS NOTIFICACIONES' [head office address, email, notification addresses]: 'CALLE' [street], 'NÚMERO' [number], 'OF./DEPTO/LOCAL' [office/apartment/shop], 'BLOCK', 'POBLACIÓN / VILLA' [neighbourhood], 'COMUNA' [commune], 'CIUDAD' [city]. No country or postcode box.",
+   "control": {
+    "label": "NÚMERO",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "CALLE"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "OF./DEPTO/LOCAL"
+    },
+    {
+     "label": "BLOCK"
+    },
+    {
+     "label": "POBLACIÓN / VILLA"
+    },
+    {
+     "label": "COMUNA"
+    },
+    {
+     "label": "CIUDAD"
+    }
+   ],
+   "right": [
+    "3000"
+   ],
+   "wrong": [
+    "1201",
+    "Av. Apoquindo 3000",
+    "12",
+    "Oficina 1201",
+    "1455",
+    "45",
+    "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cl-f4415-i-oficina",
+   "country": "CL",
+   "source": "https://www.sii.cl/formularios/imagen/F4415.pdf",
+   "quote": "SII F4415 'Inscripción al Rol Único Tributario y/o Declaración Jurada de Inicio de Actividades', 'I. DOMICILIO CASA MATRIZ, EMAIL, DOMICILIOS NOTIFICACIONES' [head office address, email, notification addresses]: 'CALLE' [street], 'NÚMERO' [number], 'OF./DEPTO/LOCAL' [office/apartment/shop], 'BLOCK', 'POBLACIÓN / VILLA' [neighbourhood], 'COMUNA' [commune], 'CIUDAD' [city]. No country or postcode box.",
+   "control": {
+    "label": "OF./DEPTO/LOCAL",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "CALLE"
+    },
+    {
+     "label": "NÚMERO"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "BLOCK"
+    },
+    {
+     "label": "POBLACIÓN / VILLA"
+    },
+    {
+     "label": "COMUNA"
+    },
+    {
+     "label": "CIUDAD"
+    }
+   ],
+   "right": [
+    "1201"
+   ],
+   "wrong": [
+    "3000",
+    "Suite 600",
+    "600",
+    "Unit 5",
+    "Las Condes",
+    "Level 3",
+    "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile"
+   ],
+   "unsure": [
+    "Oficina 1201"
+   ]
+  },
+  {
+   "id": "cl-f4415-i-comuna",
+   "country": "CL",
+   "source": "https://www.sii.cl/formularios/imagen/F4415.pdf",
+   "quote": "SII F4415 'Inscripción al Rol Único Tributario y/o Declaración Jurada de Inicio de Actividades', 'I. DOMICILIO CASA MATRIZ, EMAIL, DOMICILIOS NOTIFICACIONES' [head office address, email, notification addresses]: 'CALLE' [street], 'NÚMERO' [number], 'OF./DEPTO/LOCAL' [office/apartment/shop], 'BLOCK', 'POBLACIÓN / VILLA' [neighbourhood], 'COMUNA' [commune], 'CIUDAD' [city]. No country or postcode box.",
+   "control": {
+    "label": "COMUNA",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "CALLE"
+    },
+    {
+     "label": "NÚMERO"
+    },
+    {
+     "label": "OF./DEPTO/LOCAL"
+    },
+    {
+     "label": "BLOCK"
+    },
+    {
+     "label": "POBLACIÓN / VILLA"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "CIUDAD"
+    }
+   ],
+   "right": [
+    "Las Condes"
+   ],
+   "wrong": [
+    "Santiago",
+    "Región Metropolitana",
+    "Milano",
+    "Av. Apoquindo",
+    "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile",
+    "Las Condes, Santiago"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cl-f4415-postal-casilla",
+   "country": "CL",
+   "source": "https://www.sii.cl/formularios/imagen/F4415.pdf",
+   "quote": "SII F4415, section I, 'DOMICILIO POSTAL' [postal address]: 'CASILLA CORREO' [PO box], 'REGIÓN' [region], 'COMUNA' [commune].",
+   "control": {
+    "label": "CASILLA CORREO",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "REGIÓN"
+    },
+    {
+     "label": "COMUNA"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "3000",
+    "1201",
+    "Av. Apoquindo 3000",
+    "Las Condes",
+    "Oficina 1201",
+    "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile"
+   ],
+   "unsure": []
+  }
+ ]
+}

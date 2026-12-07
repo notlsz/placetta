@@ -1,0 +1,1974 @@
+{
+ "about": "A fourth held-out set, collected before any rule for it was written and scored on main first: 38 address boxes from 18 official US sources (IRS SS-4, W-9, 8832, 8822-B; USCIS I-9; FinCEN BOIR and FinCEN ID; SEC Form D; Colorado and New York Secretaries of State; California EDD; Washington and Florida revenue; Tucson, Alexandria, Fresno and Rome GA business licences), each with its source and the label as printed. Right values are the part of an approved US address each box asks for: the street without its suite where the form has a suite box and with it where it has none, the suite alone, a street number, name or type in their own boxes, the country. Wrong values are not a part of any approved address (Suite 2000, 200 Main St), or a part in a box that asks for another (CA 94103 in a Country, ZIP or County box), or the United States in a box for a foreign country. Unsure values are pieces of a UK address, which has no rule yet and must not be split. Collected by a separate agent; its judgment calls are in docs/FLOW-RUNS.md.",
+ "approved": [
+  [
+   "Business address",
+   "500 Main St, Suite 200, San Francisco, CA 94103"
+  ],
+  [
+   "Mailing address",
+   "1200 Oak Ave Apt 4B, Austin, TX 78701"
+  ],
+  [
+   "Owner's home address",
+   "77 Pine Rd, Springfield, IL 62704"
+  ],
+  [
+   "Registered office abroad",
+   "10 Downing Street, London SW1A 2AA, United Kingdom"
+  ],
+  [
+   "Business name",
+   "Lotus Tea LLC"
+  ]
+ ],
+ "items": [
+  {
+   "id": "irs-ss4-4a-mailing",
+   "country": "US",
+   "source": "https://irs.gov:443/pub/irs-pdf/fss4.pdf",
+   "quote": "Line 4a: \"Mailing address (room, apt., suite no. and street, or P.O. box)\". Line 4b beside it: \"City, state, and ZIP code (if foreign, see instructions)\". Instructions for lines 4a-4b (irs.gov/instructions/iss4): \"Enter the mailing address for the entity's correspondence. If the entity's mailing address is outside the United States or its territories, you must enter the city, province or state, postal code, and the name of the country. Don't abbreviate the country name.\"",
+   "control": {
+    "label": "Mailing address (room, apt., suite no. and street, or P.O. box)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "City, state, and ZIP code (if foreign, see instructions)"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200",
+    "500 Main St Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "500 Main St Suite 2000",
+    "200 Main St",
+    "Main St",
+    "1200 Oak Ave Apt 4",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "irs-ss4-4b-city-state-zip",
+   "country": "US",
+   "source": "https://irs.gov:443/pub/irs-pdf/fss4.pdf",
+   "quote": "Line 4b: \"City, state, and ZIP code (if foreign, see instructions)\". Instructions: \"If the entity's mailing address is outside the United States or its territories, you must enter the city, province or state, postal code, and the name of the country. Don't abbreviate the country name.\"",
+   "control": {
+    "label": "City, state, and ZIP code (if foreign, see instructions)",
+    "hint": "(if foreign, see instructions)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Mailing address (room, apt., suite no. and street, or P.O. box)"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "San Francisco, CA 94103",
+    "Austin, TX 78701",
+    "Springfield, IL 62704",
+    "San Francisco CA 94103"
+   ],
+   "wrong": [
+    "San Francisco, CA 941030",
+    "Austin, CA 78701",
+    "Springfield, IL 6270",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "London SW1A 2AA",
+    "London SW1A 2AA, United Kingdom",
+    "London"
+   ]
+  },
+  {
+   "id": "irs-ss4-6-county-state",
+   "country": "US",
+   "source": "https://irs.gov:443/pub/irs-pdf/fss4.pdf",
+   "quote": "Line 6: \"County and state where principal business is located\". Instructions for line 6: \"Enter the entity's primary physical location.\"",
+   "control": {
+    "label": "County and state where principal business is located",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street address (if different) (Don’t enter a P.O. box.)"
+    },
+    {
+     "label": "City, state, and ZIP code (if foreign, see instructions)"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "San Francisco County, CA",
+    "San Francisco County",
+    "Travis County, TX",
+    "CA 94103",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "irs-w9-5-address",
+   "country": "US",
+   "source": "https://www.cms.gov/files/document/form-w-9-2024.pdf",
+   "quote": "Form W-9 (Rev. March 2024), line 5: \"Address (number, street, and apt. or suite no.). See instructions.\" Line 6 below it: \"City, state, and ZIP code\". Box to the right: \"Requester's name and address (optional)\".",
+   "control": {
+    "label": "Address (number, street, and apt. or suite no.). See instructions.",
+    "hint": "See instructions.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "City, state, and ZIP code"
+    },
+    {
+     "label": "Requester's name and address (optional)"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200",
+    "500 Main St Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "500 Main St, Suite 2000",
+    "1200 Oak Ave",
+    "Main St",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "irs-8832-street",
+   "country": "US",
+   "source": "https://www.irs.gov/pub/irs-pdf/f8832.pdf?",
+   "quote": "Form 8832 header: \"Number, street, and room or suite no. If a P.O. box, see instructions.\" Next line: \"City or town, state, and ZIP code. If a foreign address, enter city, province or state, postal code and country. Follow the country's practice for entering the postal code.\"",
+   "control": {
+    "label": "Number, street, and room or suite no. If a P.O. box, see instructions.",
+    "hint": "If a P.O. box, see instructions.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "City or town, state, and ZIP code. If a foreign address, enter city, province or state, postal code and country. Follow the country's practice for entering the postal code."
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200",
+    "500 Main St Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "500 Main",
+    "1200 Oak Ave Apt 4",
+    "200 Main St",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "irs-8832-city-state-zip",
+   "country": "US",
+   "source": "https://www.irs.gov/pub/irs-pdf/f8832.pdf?",
+   "quote": "Form 8832 header: \"City or town, state, and ZIP code. If a foreign address, enter city, province or state, postal code and country. Follow the country's practice for entering the postal code.\"",
+   "control": {
+    "label": "City or town, state, and ZIP code. If a foreign address, enter city, province or state, postal code and country. Follow the country's practice for entering the postal code.",
+    "hint": "If a foreign address, enter city, province or state, postal code and country.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Number, street, and room or suite no. If a P.O. box, see instructions."
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "San Francisco, CA 94103",
+    "Austin, TX 78701",
+    "Springfield, IL 62704"
+   ],
+   "wrong": [
+    "Springfield, IL 62740",
+    "San Francisco, CA 9410",
+    "Austin, Texas 78710",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "London SW1A 2AA, United Kingdom",
+    "London SW1A 2AA",
+    "London"
+   ]
+  },
+  {
+   "id": "irs-8822b-6-foreign-country",
+   "country": "US",
+   "source": "https://www.irs.gov/pub//irs-pdf/f8822b.pdf",
+   "quote": "Line 6: \"New mailing address (no., street, room or suite no., city or town, state, and ZIP code). If a P.O. box, see instructions. If foreign address, also complete spaces below, see instructions.\" Spaces below: \"Foreign country name\" | \"Foreign province/county\" | \"Foreign postal code\".",
+   "control": {
+    "label": "Foreign country name",
+    "hint": "If foreign address, also complete spaces below, see instructions.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "New mailing address (no., street, room or suite no., city or town, state, and ZIP code). If a P.O. box, see instructions."
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Foreign province/county"
+    },
+    {
+     "label": "Foreign postal code"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "United States",
+    "USA",
+    "CA 94103",
+    "Canada",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "United Kingdom"
+   ]
+  },
+  {
+   "id": "uscis-i9-street",
+   "country": "US",
+   "source": "https://www.stancounty.com/personnel/hr-forms/pdf/table1/Form I-9 Version 05.31.2027.pdf",
+   "quote": "Form I-9 (Edition 01/20/25, expires 05/31/2027; county-hosted copy of the USCIS form), Section 1, one row: \"Address (Street Number and Name)\" | \"Apt. Number (if any)\" | \"City or Town\" | \"State\" | \"ZIP Code\".",
+   "control": {
+    "label": "Address (Street Number and Name)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Apt. Number (if any)"
+    },
+    {
+     "label": "City or Town"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP Code"
+    }
+   ],
+   "right": [
+    "500 Main St",
+    "1200 Oak Ave",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "Main St",
+    "500 Main",
+    "200 Main St",
+    "Oak Ave",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "uscis-i9-apt",
+   "country": "US",
+   "source": "https://www.stancounty.com/personnel/hr-forms/pdf/table1/Form I-9 Version 05.31.2027.pdf",
+   "quote": "Form I-9 (Edition 01/20/25, expires 05/31/2027; county-hosted copy of the USCIS form), Section 1, one row: \"Address (Street Number and Name)\" | \"Apt. Number (if any)\" | \"City or Town\" | \"State\" | \"ZIP Code\".",
+   "control": {
+    "label": "Apt. Number (if any)",
+    "hint": "(if any)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Address (Street Number and Name)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "City or Town"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP Code"
+    }
+   ],
+   "right": [
+    "Apt 4B",
+    "4B",
+    "Suite 200"
+   ],
+   "wrong": [
+    "Apt 4",
+    "Suite 2000",
+    "4",
+    "B4"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "uscis-i9-state",
+   "country": "US",
+   "source": "https://www.stancounty.com/personnel/hr-forms/pdf/table1/Form I-9 Version 05.31.2027.pdf",
+   "quote": "Form I-9 (Edition 01/20/25, expires 05/31/2027; county-hosted copy of the USCIS form), Section 1, one row: \"Address (Street Number and Name)\" | \"Apt. Number (if any)\" | \"City or Town\" | \"State\" | \"ZIP Code\".",
+   "control": {
+    "label": "State",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Address (Street Number and Name)"
+    },
+    {
+     "label": "Apt. Number (if any)"
+    },
+    {
+     "label": "City or Town"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "ZIP Code"
+    }
+   ],
+   "right": [
+    "CA",
+    "TX",
+    "IL",
+    "California",
+    "Illinois"
+   ],
+   "wrong": [
+    "NY",
+    "CA 94103",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fincen-boir-43-address",
+   "country": "US",
+   "source": "https://boiefiling.fincen.gov/c8576e94532490750200.pdf",
+   "quote": "BOIR PDF, Part III beneficial owner residential address, item 43: \"Address (number, street, and apt. or suite no.)\"; instruction: \"Enter the beneficial owner's residential street address information\". Items 44-47: City, Country/Jurisdiction (includes U.S. Territories), State, ZIP/Foreign postal code.",
+   "control": {
+    "label": "Address (number, street, and apt. or suite no.)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "Country/Jurisdiction"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP/Foreign postal code"
+    }
+   ],
+   "right": [
+    "77 Pine Rd",
+    "500 Main St, Suite 200",
+    "500 Main St Suite 200",
+    "1200 Oak Ave Apt 4B"
+   ],
+   "wrong": [
+    "77 Pine",
+    "1200 Oak Ave",
+    "500 Main St Suite 2000",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "fincen-boir-47-zip-postal",
+   "country": "US",
+   "source": "https://boiefiling.fincen.gov/c8576e94532490750200.pdf",
+   "quote": "BOIR PDF item 47: \"ZIP/Foreign postal code\" (beneficial owner residential address; item 46 State is required if item 45 is the United States, Canada, or Mexico).",
+   "control": {
+    "label": "ZIP/Foreign postal code",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Address (number, street, and apt. or suite no.)"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "Country/Jurisdiction"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "94103",
+    "78701",
+    "62704"
+   ],
+   "wrong": [
+    "941030",
+    "9410",
+    "CA 94103",
+    "94103-0000"
+   ],
+   "unsure": [
+    "SW1A 2AA"
+   ]
+  },
+  {
+   "id": "fincen-id-8-city",
+   "country": "US",
+   "source": "https://fincenid.fincen.gov/assets/helpContent/FinCEN-ID-Instructions-20240101.pdf",
+   "quote": "FinCEN ID instructions, Item 8: \"City\" (items 7-11: Address (number, street, and apt. or suite no.), City, Country/Jurisdiction, State, ZIP/Foreign postal code). Instructions say city names are spelled out in full, no abbreviations, and a U.S. city must match the USPS name for that State and ZIP Code (paraphrased).",
+   "control": {
+    "label": "City",
+    "hint": "Spell out the city name; no abbreviations (paraphrased)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Address (number, street, and apt. or suite no.)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Country/Jurisdiction"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP/Foreign postal code"
+    }
+   ],
+   "right": [
+    "San Francisco",
+    "Austin",
+    "Springfield"
+   ],
+   "wrong": [
+    "SF",
+    "San Fran",
+    "Springfeld",
+    "San Francisco County",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "London"
+   ]
+  },
+  {
+   "id": "sec-formd-item2-street1",
+   "country": "US",
+   "source": "https://ag.ny.gov/sites/default/files/formd.pdf",
+   "quote": "SEC Form D (U.S. Securities and Exchange Commission), Item 2 Principal Place of Business and Contact Information: row 1 \"Street Address 1\" | \"Street Address 2\"; row 2 \"City\" | \"State/Province/Country\" | \"ZIP/Postal Code\" | \"Phone No.\"",
+   "control": {
+    "label": "Street Address 1",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Street Address 2"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State/Province/Country"
+    },
+    {
+     "label": "ZIP/Postal Code"
+    }
+   ],
+   "right": [
+    "500 Main St",
+    "1200 Oak Ave",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "Main St",
+    "500 Main",
+    "200 Main St",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "sec-formd-item2-state-prov-country",
+   "country": "US",
+   "source": "https://ag.ny.gov/sites/default/files/formd.pdf",
+   "quote": "SEC Form D (U.S. Securities and Exchange Commission), Item 2 Principal Place of Business and Contact Information: row 1 \"Street Address 1\" | \"Street Address 2\"; row 2 \"City\" | \"State/Province/Country\" | \"ZIP/Postal Code\" | \"Phone No.\"",
+   "control": {
+    "label": "State/Province/Country",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street Address 1"
+    },
+    {
+     "label": "Street Address 2"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "ZIP/Postal Code"
+    }
+   ],
+   "right": [
+    "CA",
+    "TX",
+    "IL",
+    "California",
+    "Illinois"
+   ],
+   "wrong": [
+    "CA 94103",
+    "Canada",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "United Kingdom",
+    "London"
+   ]
+  },
+  {
+   "id": "co-tradename-street-addr1",
+   "country": "US",
+   "source": "https://www.coloradosos.gov/biz/TradeNameIndTransaction.do?firstTime=true",
+   "quote": "Colorado SOS online \"Statement of Trade Name of an Individual\": \"The street address of such person's usual place of business and, if different, such person's mailing address are\" - section \"Street Address\": Address 1: * | Address 2: | City: * | State: * (dropdown) | Zip / Postal Code: * | Province: | Country: (dropdown). (* = required field)",
+   "control": {
+    "label": "Address 1:",
+    "hint": "* required",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Address 2:"
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "label": "State:"
+    },
+    {
+     "label": "Zip / Postal Code:"
+    },
+    {
+     "label": "Province:"
+    },
+    {
+     "label": "Country:"
+    }
+   ],
+   "right": [
+    "500 Main St",
+    "1200 Oak Ave",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "Main St",
+    "500 Main",
+    "200 Main St",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "10 Downing Street"
+   ]
+  },
+  {
+   "id": "co-tradename-street-addr2",
+   "country": "US",
+   "source": "https://www.coloradosos.gov/biz/TradeNameIndTransaction.do?firstTime=true",
+   "quote": "Colorado SOS online \"Statement of Trade Name of an Individual\": \"The street address of such person's usual place of business and, if different, such person's mailing address are\" - section \"Street Address\": Address 1: * | Address 2: | City: * | State: * (dropdown) | Zip / Postal Code: * | Province: | Country: (dropdown). (* = required field)",
+   "control": {
+    "label": "Address 2:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Address 1:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "label": "State:"
+    },
+    {
+     "label": "Zip / Postal Code:"
+    },
+    {
+     "label": "Province:"
+    },
+    {
+     "label": "Country:"
+    }
+   ],
+   "right": [
+    "Suite 200",
+    "Apt 4B"
+   ],
+   "wrong": [
+    "Suite 2000",
+    "Apt 4",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "co-tradename-street-state",
+   "country": "US",
+   "source": "https://www.coloradosos.gov/biz/TradeNameIndTransaction.do?firstTime=true",
+   "quote": "Colorado SOS online \"Statement of Trade Name of an Individual\": \"The street address of such person's usual place of business and, if different, such person's mailing address are\" - section \"Street Address\": Address 1: * | Address 2: | City: * | State: * (dropdown) | Zip / Postal Code: * | Province: | Country: (dropdown). (* = required field)",
+   "control": {
+    "label": "State:",
+    "hint": "* required",
+    "type": "text",
+    "tag": "select",
+    "options": [
+     "",
+     "Outside US/Canada",
+     "Alabama",
+     "Alaska",
+     "American Samoa",
+     "Arizona",
+     "Arkansas",
+     "California",
+     "Colorado",
+     "Commonwealth of the Northern Mariana Islands",
+     "Connecticut",
+     "Delaware",
+     "District Of Columbia",
+     "Federated States of Micronesia",
+     "Florida",
+     "Georgia",
+     "Guam",
+     "Hawaii",
+     "Idaho",
+     "Illinois",
+     "Indiana",
+     "Iowa",
+     "Kansas",
+     "Kentucky",
+     "Louisiana",
+     "Maine",
+     "Marshall Islands",
+     "Maryland",
+     "Massachusetts",
+     "Michigan",
+     "Minnesota",
+     "Mississippi",
+     "Missouri",
+     "Montana",
+     "Nebraska",
+     "Nevada",
+     "New Hampshire",
+     "New Jersey",
+     "New Mexico",
+     "New York",
+     "North Carolina",
+     "North Dakota",
+     "Ohio",
+     "Oklahoma",
+     "Oregon",
+     "Palau",
+     "Pennsylvania",
+     "Puerto Rico",
+     "Rhode Island",
+     "South Carolina",
+     "South Dakota",
+     "Tennessee",
+     "Texas",
+     "US Virgin Islands",
+     "Utah",
+     "Vermont",
+     "Virginia",
+     "Washington",
+     "West Virginia",
+     "Wisconsin",
+     "Wyoming",
+     "Alberta",
+     "British Columbia",
+     "Manitoba",
+     "New Brunswick",
+     "Newfoundland and Labrador",
+     "Northwest Territories",
+     "Nova Scotia",
+     "Nunavut",
+     "Ontario",
+     "Prince Edward Island",
+     "Quebec",
+     "Saskatchewan",
+     "Yukon",
+     "AA",
+     "AE",
+     "AP"
+    ]
+   },
+   "page": [
+    {
+     "label": "Address 1:"
+    },
+    {
+     "label": "Address 2:"
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Zip / Postal Code:"
+    },
+    {
+     "label": "Province:"
+    },
+    {
+     "label": "Country:"
+    }
+   ],
+   "right": [
+    "California",
+    "Texas",
+    "Illinois"
+   ],
+   "wrong": [
+    "Colorado",
+    "Outside US/Canada",
+    "Commonwealth of the Northern Mariana Islands",
+    "Ontario"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "co-tradename-street-zip",
+   "country": "US",
+   "source": "https://www.coloradosos.gov/biz/TradeNameIndTransaction.do?firstTime=true",
+   "quote": "Colorado SOS online \"Statement of Trade Name of an Individual\": \"The street address of such person's usual place of business and, if different, such person's mailing address are\" - section \"Street Address\": Address 1: * | Address 2: | City: * | State: * (dropdown) | Zip / Postal Code: * | Province: | Country: (dropdown). (* = required field)",
+   "control": {
+    "label": "Zip / Postal Code:",
+    "hint": "* required",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Address 1:"
+    },
+    {
+     "label": "Address 2:"
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "label": "State:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Province:"
+    },
+    {
+     "label": "Country:"
+    }
+   ],
+   "right": [
+    "94103",
+    "78701",
+    "62704"
+   ],
+   "wrong": [
+    "941030",
+    "9410",
+    "CA 94103",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "SW1A 2AA"
+   ]
+  },
+  {
+   "id": "co-tradename-street-country",
+   "country": "US",
+   "source": "https://www.coloradosos.gov/biz/TradeNameIndTransaction.do?firstTime=true",
+   "quote": "Colorado SOS online \"Statement of Trade Name of an Individual\": \"The street address of such person's usual place of business and, if different, such person's mailing address are\" - section \"Street Address\": Address 1: * | Address 2: | City: * | State: * (dropdown) | Zip / Postal Code: * | Province: | Country: (dropdown). (* = required field)",
+   "control": {
+    "label": "Country:",
+    "hint": "",
+    "type": "text",
+    "tag": "select",
+    "options": [
+     "",
+     "United States",
+     "Afghanistan",
+     "Albania",
+     "Algeria",
+     "American Samoa",
+     "Andorra",
+     "Angola",
+     "Anguilla",
+     "Antarctica",
+     "Antigua and Barbuda",
+     "Argentina",
+     "Armenia",
+     "Aruba",
+     "Australia",
+     "Austria",
+     "Azerbaijan",
+     "Bahamas",
+     "Bahrain",
+     "Bangladesh",
+     "Barbados",
+     "Belarus",
+     "Belgium",
+     "Belize",
+     "Benin",
+     "Bermuda",
+     "Bhutan",
+     "Bolivia",
+     "Bosnia and Herzegovina",
+     "Botswana",
+     "Bouvet Island",
+     "Brazil",
+     "British Indian Ocean Terr",
+     "Brunei Darussalam",
+     "Bulgaria",
+     "Burkina Faso",
+     "Burundi",
+     "Cambodia",
+     "Cameroon",
+     "Canada",
+     "Cape Verde",
+     "Cayman Islands",
+     "Central African Republic",
+     "Chad",
+     "Channel Islands",
+     "Chile",
+     "China",
+     "Christmas Island",
+     "Cocos (Keeling) Islands",
+     "Colombia",
+     "Comoros",
+     "Congo",
+     "Congo, Democratic Republic of",
+     "Cook Islands",
+     "Costa Rica",
+     "Cote D'Ivoire",
+     "Croatia",
+     "Cuba",
+     "Cyprus",
+     "Czech Republic",
+     "Denmark",
+     "Djibouti",
+     "Dominica",
+     "Dominican Republic",
+     "Ecuador",
+     "Egypt",
+     "El Salvador",
+     "Equatorial Guinea",
+     "Eritrea",
+     "Estonia",
+     "Ethiopia",
+     "Falkland Islands (Malvinas)",
+     "Faroe Islands",
+     "Fiji",
+     "Finland",
+     "France",
+     "French Guiana",
+     "French Polynesia",
+     "French Southern Territories",
+     "Gabon",
+     "Gambia",
+     "Georgia",
+     "Germany",
+     "Ghana",
+     "Gibraltar",
+     "Greece",
+     "Greenland",
+     "Grenada",
+     "Guadeloupe",
+     "Guam",
+     "Guatemala",
+     "Guinea",
+     "Guinea-Bissau",
+     "Guyana",
+     "Haiti",
+     "Heard Island & Mcdonald Islands",
+     "Holy See (Vatican City St)",
+     "Honduras",
+     "Hong Kong",
+     "Hungary",
+     "Iceland",
+     "India",
+     "Indonesia",
+     "Iran, Islamic Republic Of",
+     "Iraq",
+     "Ireland",
+     "Israel",
+     "Italy",
+     "Jamaica",
+     "Japan",
+     "Jordan",
+     "Kazakhstan",
+     "Kenya",
+     "Kiribati",
+     "Korea, Democratic People's Rep",
+     "Korea, Republic Of",
+     "Kosovo",
+     "Kuwait",
+     "Kyrgyzstan",
+     "Lao People's Democratic Rep",
+     "Latvia",
+     "Lebanon",
+     "Lesotho",
+     "Liberia",
+     "Libyan Arab Jamahiriya",
+     "Liechtenstein",
+     "Lithuania",
+     "Luxembourg",
+     "Macao",
+     "Macedonia, Former Yugoslav Rep",
+     "Madagascar",
+     "Malawi",
+     "Malaysia",
+     "Maldives",
+     "Mali",
+     "Malta",
+     "Marshall Islands",
+     "Martinique",
+     "Mauritania",
+     "Mauritius",
+     "Mayotte",
+     "Mexico",
+     "Micronesia, Federated States",
+     "Moldova, Republic Of",
+     "Monaco",
+     "Mongolia",
+     "Montenegro",
+     "Montserrat",
+     "Morocco",
+     "Mozambique",
+     "Myanmar",
+     "Namibia",
+     "Nauru",
+     "Nepal",
+     "Netherlands",
+     "Netherlands Antilles",
+     "New Caledonia",
+     "New Zealand",
+     "Nicaragua",
+     "Niger",
+     "Nigeria",
+     "Niue",
+     "Norfolk Island",
+     "Northern Mariana Islands",
+     "Norway",
+     "Oman",
+     "Pakistan",
+     "Palau",
+     "Palestinian Terr, Occupied",
+     "Panama",
+     "Papua New Guinea",
+     "Paraguay",
+     "Peru",
+     "Philippines",
+     "Pitcairn",
+     "Poland",
+     "Portugal",
+     "Puerto Rico",
+     "Qatar",
+     "Reunion",
+     "Romania",
+     "Russian Federation",
+     "Rwanda",
+     "S. Georgia & S. Sandwich Is",
+     "Saint Helena",
+     "Saint Kitts And Nevis",
+     "Saint Lucia",
+     "Saint Pierre and Miquelon",
+     "Saint Vincent & The Grenadines",
+     "Samoa",
+     "San Marino",
+     "Sao Tome and Principe",
+     "Saudi Arabia",
+     "Senegal",
+     "Serbia",
+     "Serbia and Montenegro",
+     "Seychelles",
+     "Sierra Leone",
+     "Singapore",
+     "Slovakia",
+     "Slovenia",
+     "Solomon Islands",
+     "Somalia",
+     "South Africa",
+     "Spain",
+     "Sri Lanka",
+     "Sudan",
+     "Suriname",
+     "Svalbard and Jan Mayen",
+     "Swaziland",
+     "Sweden",
+     "Switzerland",
+     "Syrian Arab Republic",
+     "Taiwan",
+     "Tajikistan",
+     "Tanzania, United Republic of",
+     "Thailand",
+     "Timor-Leste",
+     "Togo",
+     "Tokelau",
+     "Tonga",
+     "Trinidad and Tobago",
+     "Tunisia",
+     "Turkiye",
+     "Turkmenistan",
+     "Turks and Caicos Islands",
+     "Tuvalu",
+     "Uganda",
+     "Ukraine",
+     "United Arab Emirates",
+     "United Kingdom",
+     "United States Minor Outlying Islands",
+     "Uruguay",
+     "Uzbekistan",
+     "Vanuatu",
+     "Venezuela",
+     "Viet Nam",
+     "Virgin Islands, British",
+     "Virgin Islands, U.S.",
+     "Wallis and Futuna",
+     "Western Sahara",
+     "Yemen",
+     "Zambia",
+     "Zimbabwe"
+    ]
+   },
+   "page": [
+    {
+     "label": "Address 1:"
+    },
+    {
+     "label": "Address 2:"
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "label": "State:"
+    },
+    {
+     "label": "Zip / Postal Code:"
+    },
+    {
+     "label": "Province:"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "United States"
+   ],
+   "wrong": [
+    "United States Minor Outlying Islands",
+    "Uruguay",
+    "Virgin Islands, U.S.",
+    "American Samoa",
+    "Canada"
+   ],
+   "unsure": [
+    "United Kingdom"
+   ]
+  },
+  {
+   "id": "co-artorg-principal-country",
+   "country": "US",
+   "source": "https://www.coloradosos.gov/pubs/business/sampleForms/ARTORG_LCA.pdf",
+   "quote": "Colorado SOS Articles of Organization (limited cooperative association) sample form, item 2 principal office street address: \"Street Address 1\" / \"Street Address 2\" / \"City  State  ZIP code\" / \"Province (if applicable)  Country\".",
+   "control": {
+    "label": "Country",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street Address 1"
+    },
+    {
+     "label": "Street Address 2"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP code"
+    },
+    {
+     "label": "Province (if applicable)"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "United States",
+    "USA",
+    "US",
+    "United States of America"
+   ],
+   "wrong": [
+    "CA 94103",
+    "Canada",
+    "Uruguay",
+    "United States Minor Outlying Islands",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "United Kingdom"
+   ]
+  },
+  {
+   "id": "ny-dos1336-filer-mailing",
+   "country": "US",
+   "source": "https://dos.ny.gov/articles-organization-domestic-limited-liability-company",
+   "quote": "NY DOS-1336-f (Rev. 12/22) Articles of Organization, section \"Filer’s Name and Mailing Address:\" - \"Name:\" / \"Company, if Applicable:\" / \"Mailing Address:\" / \"City, State and Zip Code:\"",
+   "control": {
+    "label": "Mailing Address:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name:"
+    },
+    {
+     "label": "Company, if Applicable:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "City, State and Zip Code:"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200",
+    "500 Main St Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "1200 Oak Ave",
+    "500 Main",
+    "Main St",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ny-dos1336-filer-city-state-zip",
+   "country": "US",
+   "source": "https://dos.ny.gov/articles-organization-domestic-limited-liability-company",
+   "quote": "NY DOS-1336-f (Rev. 12/22) Articles of Organization, section \"Filer’s Name and Mailing Address:\" - \"Name:\" / \"Company, if Applicable:\" / \"Mailing Address:\" / \"City, State and Zip Code:\"",
+   "control": {
+    "label": "City, State and Zip Code:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name:"
+    },
+    {
+     "label": "Company, if Applicable:"
+    },
+    {
+     "label": "Mailing Address:"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "San Francisco, CA 94103",
+    "Austin, TX 78701",
+    "Springfield, IL 62704",
+    "Springfield, Illinois 62704"
+   ],
+   "wrong": [
+    "San Francisco, CA 941030",
+    "Austin, IL 78701",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ca-de1ag-o-street-number",
+   "country": "US",
+   "source": "https://edd.ca.gov/pdf_pub_ctr/de1ag.pdf",
+   "quote": "CA EDD DE 1AG (Agricultural Employer Account Registration and Update Form), Item O: \"MAILING ADDRESS (PO Box or Private Mail Box is acceptable.)\", \"Same as above\" checkbox; boxes: Street Number | Street Name | Unit Number (If applicable) | City | State/Province | ZIP Code | Country | Phone Number.",
+   "control": {
+    "label": "Street Number",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Street Name"
+    },
+    {
+     "label": "Unit Number (If applicable)"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State/Province"
+    },
+    {
+     "label": "ZIP Code"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "500",
+    "1200",
+    "77"
+   ],
+   "wrong": [
+    "500 Main St",
+    "5000",
+    "200",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "10"
+   ]
+  },
+  {
+   "id": "ca-de1ag-o-street-name",
+   "country": "US",
+   "source": "https://edd.ca.gov/pdf_pub_ctr/de1ag.pdf",
+   "quote": "CA EDD DE 1AG (Agricultural Employer Account Registration and Update Form), Item O: \"MAILING ADDRESS (PO Box or Private Mail Box is acceptable.)\", \"Same as above\" checkbox; boxes: Street Number | Street Name | Unit Number (If applicable) | City | State/Province | ZIP Code | Country | Phone Number.",
+   "control": {
+    "label": "Street Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street Number"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Unit Number (If applicable)"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State/Province"
+    },
+    {
+     "label": "ZIP Code"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "Main St",
+    "Oak Ave",
+    "Pine Rd"
+   ],
+   "wrong": [
+    "500 Main St",
+    "Main St Suite 200",
+    "Mian St",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "Downing Street"
+   ]
+  },
+  {
+   "id": "ca-de1ag-o-unit",
+   "country": "US",
+   "source": "https://edd.ca.gov/pdf_pub_ctr/de1ag.pdf",
+   "quote": "CA EDD DE 1AG (Agricultural Employer Account Registration and Update Form), Item O: \"MAILING ADDRESS (PO Box or Private Mail Box is acceptable.)\", \"Same as above\" checkbox; boxes: Street Number | Street Name | Unit Number (If applicable) | City | State/Province | ZIP Code | Country | Phone Number.",
+   "control": {
+    "label": "Unit Number (If applicable)",
+    "hint": "(If applicable)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street Number"
+    },
+    {
+     "label": "Street Name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State/Province"
+    },
+    {
+     "label": "ZIP Code"
+    },
+    {
+     "label": "Country"
+    }
+   ],
+   "right": [
+    "Suite 200",
+    "Apt 4B",
+    "200",
+    "4B"
+   ],
+   "wrong": [
+    "Suite 2000",
+    "Apt 4",
+    "4",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ca-de1ag-o-country",
+   "country": "US",
+   "source": "https://edd.ca.gov/pdf_pub_ctr/de1ag.pdf",
+   "quote": "CA EDD DE 1AG (Agricultural Employer Account Registration and Update Form), Item O: \"MAILING ADDRESS (PO Box or Private Mail Box is acceptable.)\", \"Same as above\" checkbox; boxes: Street Number | Street Name | Unit Number (If applicable) | City | State/Province | ZIP Code | Country | Phone Number.",
+   "control": {
+    "label": "Country",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street Number"
+    },
+    {
+     "label": "Street Name"
+    },
+    {
+     "label": "Unit Number (If applicable)"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State/Province"
+    },
+    {
+     "label": "ZIP Code"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "United States",
+    "USA",
+    "US",
+    "United States of America"
+   ],
+   "wrong": [
+    "CA 94103",
+    "Canada",
+    "Uruguay",
+    "United States Minor Outlying Islands",
+    "Lotus Tea"
+   ],
+   "unsure": [
+    "United Kingdom"
+   ]
+  },
+  {
+   "id": "wa-bl-3g-owner-home-address",
+   "country": "US",
+   "source": "https://DOR.WA.GOV/sites/default/files/2022-03/700028.pdf",
+   "quote": "WA Business License Application, section 3g (owners/spouses): \"Home address:\" followed by \"City:\" \"State:\" \"Zip:\".",
+   "control": {
+    "label": "Home address:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "label": "State:"
+    },
+    {
+     "label": "Zip:"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200",
+    "500 Main St Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "Pine Rd",
+    "77 Pine",
+    "1200 Oak Ave",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tucson-bl-loc-street-name",
+   "country": "US",
+   "source": "https://www.tucsonaz.gov/files/sharedassets/public/bsd/documents/businesslicenseapplication.pdf",
+   "quote": "City of Tucson business license application, Section I Business Location; captions: \"Street # | Direction | Street Name | St Title | Suite/Apt #\" then \"City | State | ZIP Code + 4 | (Area Code) Business Telephone #\". Instructions: \"The address listed is your business location address.\" \"Include suite, unit, or apartment numbers.\" \"P.O. Box numbers are not accepted for business location.\"",
+   "control": {
+    "label": "Street Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street #"
+    },
+    {
+     "label": "Direction"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "St Title"
+    },
+    {
+     "label": "Suite/Apt #"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP Code + 4"
+    }
+   ],
+   "right": [
+    "Main",
+    "Oak",
+    "Pine"
+   ],
+   "wrong": [
+    "500 Main St",
+    "Main St Suite 200",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tucson-bl-loc-st-title",
+   "country": "US",
+   "source": "https://www.tucsonaz.gov/files/sharedassets/public/bsd/documents/businesslicenseapplication.pdf",
+   "quote": "City of Tucson business license application, Section I Business Location; captions: \"Street # | Direction | Street Name | St Title | Suite/Apt #\" then \"City | State | ZIP Code + 4 | (Area Code) Business Telephone #\". Instructions: \"The address listed is your business location address.\" \"Include suite, unit, or apartment numbers.\" \"P.O. Box numbers are not accepted for business location.\"",
+   "control": {
+    "label": "St Title",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street #"
+    },
+    {
+     "label": "Direction"
+    },
+    {
+     "label": "Street Name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Suite/Apt #"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP Code + 4"
+    }
+   ],
+   "right": [
+    "St",
+    "Ave",
+    "Rd"
+   ],
+   "wrong": [
+    "Main St",
+    "Blvd",
+    "Suite",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tucson-bl-loc-suite-apt",
+   "country": "US",
+   "source": "https://www.tucsonaz.gov/files/sharedassets/public/bsd/documents/businesslicenseapplication.pdf",
+   "quote": "City of Tucson business license application, Section I Business Location; captions: \"Street # | Direction | Street Name | St Title | Suite/Apt #\" then \"City | State | ZIP Code + 4 | (Area Code) Business Telephone #\". Instructions: \"The address listed is your business location address.\" \"Include suite, unit, or apartment numbers.\" \"P.O. Box numbers are not accepted for business location.\"",
+   "control": {
+    "label": "Suite/Apt #",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street #"
+    },
+    {
+     "label": "Direction"
+    },
+    {
+     "label": "Street Name"
+    },
+    {
+     "label": "St Title"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "ZIP Code + 4"
+    }
+   ],
+   "right": [
+    "200",
+    "4B",
+    "Suite 200",
+    "Apt 4B"
+   ],
+   "wrong": [
+    "2000",
+    "Apt 4",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tucson-bl-loc-zip4",
+   "country": "US",
+   "source": "https://www.tucsonaz.gov/files/sharedassets/public/bsd/documents/businesslicenseapplication.pdf",
+   "quote": "City of Tucson business license application, Section I Business Location; captions: \"Street # | Direction | Street Name | St Title | Suite/Apt #\" then \"City | State | ZIP Code + 4 | (Area Code) Business Telephone #\". Instructions: \"The address listed is your business location address.\" \"Include suite, unit, or apartment numbers.\" \"P.O. Box numbers are not accepted for business location.\"",
+   "control": {
+    "label": "ZIP Code + 4",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street #"
+    },
+    {
+     "label": "Direction"
+    },
+    {
+     "label": "Street Name"
+    },
+    {
+     "label": "St Title"
+    },
+    {
+     "label": "Suite/Apt #"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "94103",
+    "78701",
+    "62704"
+   ],
+   "wrong": [
+    "94103-0000",
+    "94103-1234",
+    "941030",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "alexandria-bl-owner-street",
+   "country": "US",
+   "source": "https://www.alexandriava.gov/sites/default/files/2025-12/2026%20Business%20License%20Application_1.pdf",
+   "quote": "City of Alexandria 2026 Business License Application, \"Owner's Address:\" with captions \"(Street)\" \"(Suite or Apt #)\" on one line and \"(City)\" \"(State)\" \"(Zip Code)\" on the next.",
+   "control": {
+    "label": "(Street)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "(Suite or Apt #)"
+    },
+    {
+     "label": "(City)"
+    },
+    {
+     "label": "(State)"
+    },
+    {
+     "label": "(Zip Code)"
+    }
+   ],
+   "right": [
+    "77 Pine Rd",
+    "500 Main St",
+    "1200 Oak Ave"
+   ],
+   "wrong": [
+    "Pine Rd",
+    "77 Pine",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "alexandria-bl-owner-suite-apt",
+   "country": "US",
+   "source": "https://www.alexandriava.gov/sites/default/files/2025-12/2026%20Business%20License%20Application_1.pdf",
+   "quote": "City of Alexandria 2026 Business License Application, \"Owner's Address:\" with captions \"(Street)\" \"(Suite or Apt #)\" on one line and \"(City)\" \"(State)\" \"(Zip Code)\" on the next.",
+   "control": {
+    "label": "(Suite or Apt #)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "(Street)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "(City)"
+    },
+    {
+     "label": "(State)"
+    },
+    {
+     "label": "(Zip Code)"
+    }
+   ],
+   "right": [
+    "Suite 200",
+    "Apt 4B",
+    "200",
+    "4B"
+   ],
+   "wrong": [
+    "Suite 2000",
+    "Apt 4",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fresno-btc-5-physical-street",
+   "country": "US",
+   "source": "https://www.fresno.gov/wp-content/uploads/2024/07/Business-Tax-Certificate-Application-07-01-24-2.pdf",
+   "quote": "City of Fresno Business Tax Certificate Application, section 5 Business Location: \"Physical/street address (or range of addresses)\" and \"Unit #\" on one line; \"City\" \"State\" \"Zip Code\" \"Business Phone #\" on the next.",
+   "control": {
+    "label": "Physical/street address (or range of addresses)",
+    "hint": "(or range of addresses)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Unit #"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "Zip Code"
+    }
+   ],
+   "right": [
+    "500 Main St",
+    "1200 Oak Ave",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "Main St",
+    "500-600 Main St",
+    "200 Main St",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "rome-ga-bl-proposed-address",
+   "country": "US",
+   "source": "https://romega.us/FormCenter/City-Clerk-30/Business-License-Application-Inquiry-68",
+   "quote": "City of Rome, GA online form \"Business License Application Inquiry\": textboxes \"Proposed Business Address\", \"City\", \"State\", \"Zip Code\", then \"Is the mailing address different than the business address?\" (No/Yes).",
+   "control": {
+    "label": "Proposed Business Address",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "Zip Code"
+    }
+   ],
+   "right": [
+    "500 Main St, Suite 200",
+    "500 Main St Suite 200",
+    "1200 Oak Ave Apt 4B",
+    "77 Pine Rd"
+   ],
+   "wrong": [
+    "Main St",
+    "1200 Oak Ave",
+    "500 Main",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fl-dr1-3-florida-county",
+   "country": "US",
+   "source": "https://floridarevenue.com/rules/pdf/DR-1_0725.pdf",
+   "quote": "Florida Business Tax Application DR-1, section 3: \"Provide the street address of the business location or Florida rental property - Do not use PO Box or Rural Route Numbers.\" Row: \"Street address:\" | \"Florida County:\"; next row \"City / State / ZIP:\".",
+   "control": {
+    "label": "Florida County:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Street address:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "City / State / ZIP:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "San Francisco County",
+    "San Francisco",
+    "Travis County",
+    "Sangamon County",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fl-dr1-3-mailing-city-state-zip",
+   "country": "US",
+   "source": "https://floridarevenue.com/rules/pdf/DR-1_0725.pdf",
+   "quote": "Florida DR-1 section 3 mailing address: \"Provide the name and mailing address where tax returns and other correspondence for your business are to be mailed.\" Row: \"Mail to:\" | \"Mailing Address (if different than business location address):\"; next row \"City / State / ZIP:\".",
+   "control": {
+    "label": "City / State / ZIP:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Mail to:"
+    },
+    {
+     "label": "Mailing Address (if different than business location address):"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "San Francisco, CA 94103",
+    "Austin, TX 78701",
+    "Springfield, IL 62704",
+    "San Francisco CA 94103"
+   ],
+   "wrong": [
+    "San Francisco, FL 94103",
+    "Austin, TX 7870",
+    "Lotus Tea"
+   ],
+   "unsure": []
+  }
+ ]
+}

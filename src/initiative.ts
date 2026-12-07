@@ -1,6 +1,6 @@
 import { fmtDay } from "./time";
 import { B, type Bi } from "./bi";
-import type { Application, MemoryBook, Workspace } from "./model";
+import type { Application, CheckItem, MemoryBook, Workspace } from "./model";
 import { agencyEmail } from "./security/registry";
 import { personContact, staffDue } from "./staffClock";
 import { staffLanguages, type StaffLang } from "./staff";
@@ -132,7 +132,10 @@ export const weekday = (day: string) => { const wd = new Date(dayNum(day) * 864e
 /* ------------------------------------------------------------------ the morning */
 
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^[A-Z][a-z]+ [A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
-const open = (a: Application) => !["approved", "review", "filing"].includes(a.status) && !a.preview && !a.abstain && !a.yours;
+// a staff certificate the business doesn't file (src/forms/registry.ts selfStep: food handler cards) is still a list of
+// people on their own clocks: its clocked rows are followed like any other list's, and nothing else on it is asked
+const staffList = (a: Application) => a.yours === "certificate" && a.checklist.some(c => !!c.clock);
+const open = (a: Application) => !["approved", "review", "filing"].includes(a.status) && !a.preview && !a.abstain && (!a.yours || staffList(a));
 
 /** The morning's work for one workspace: what Odelia starts on her own, and what only a person can do. */
 export function morning(w: Workspace, today: string, o: { contacts: Contact[]; chased?: ChaseLog; filings?: { app_id: string; status: string; agent_state?: string | null }[]; maxChases?: number; maxPreps?: number }): Morning {
@@ -142,12 +145,13 @@ export function morning(w: Workspace, today: string, o: { contacts: Contact[]; c
   const apps = w.apps.filter(a => open(a) && !(a.official && declined.has(a.official))).sort((x, y) => Number(!!y.critical) - Number(!!x.critical));
   const ask = new Set<string>();
   const langs = staffLanguages(w);
-  const staffMove = (a: Application, item: string, name: string, d: NonNullable<ReturnType<typeof staffDue>>, key: string) => {
+  const staffMove = (a: Application, item: string, name: string, d: NonNullable<ReturnType<typeof staffDue>>, key: string, reach?: CheckItem["reach"]) => {
     if (d.phase === "quiet") return;
     const who = plain(name, 60) || name, what = d.clock.what, by = B(fmtDay(d.due, "en", true), fmtDay(d.due, "zh", true));
     if (d.phase === "late") needs.push({ key: `late:${key}:${d.due}`, why: "late", app: a.id,
       title: B(`${who}'s ${what.en} was due ${by.en}, ${d.days} days after they were hired: it's ${-d.left} day${d.left === -1 ? "" : "s"} late`, `${who} 的${what.zh}应于 ${by.zh} 前取得（入职后 ${d.days} 天），已逾期 ${-d.left} 天`) });
-    const to = personContact(name, o.contacts);
+    // a saved contact first; else the email the business's point of sale keeps for them (src/staffRoster.ts)
+    const to = personContact(name, o.contacts) ?? (reach?.email && EMAIL.test(reach.email) ? { name, role: "staff", email: reach.email } : undefined);
     if (!to?.email || agencyAddress(to.email, w)) {
       if (d.phase === "remind") needs.push({ key: `reach:${key}`, why: "contact", app: a.id,
         title: B(`Add ${who}'s email so Odelia can remind them: their ${what.en} is due ${by.en}`, `添加 ${who} 的邮箱，Odelia 好提醒对方：${what.zh}应于 ${by.zh} 前取得`) });
@@ -163,13 +167,13 @@ export function morning(w: Workspace, today: string, o: { contacts: Contact[]; c
   };
   for (const a of apps) {
     for (const c of a.checklist) {
-      if (c.state !== "missing" || c.dep) continue;
+      if (c.state !== "missing" || c.dep || (a.yours && !c.clock)) continue;
       const key = `${a.id}:${c.id}`;
       // one employee's own credential, on their own clock (src/staffClock.ts): they're reminded before it's due, and the
       // owner hears only about one that's late or a person Odelia can't reach. Without a hire date or a proved clock the
       // row is handled as below.
       const clock = staffDue(c, today);
-      if (clock) { staffMove(a, c.id, c.label.en, clock, key); continue; }
+      if (clock) { staffMove(a, c.id, c.label.en, clock, key, c.reach); continue; }
       const holder = holderOf(c.label);
       if (holder === "odelia") continue;
       const label = c.label;

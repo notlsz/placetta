@@ -1,0 +1,1104 @@
+// An approved date or phone number, written the way an agency's field asks (src/derive.ts), and the guard around it:
+// only the same date or number goes in, only where the field asks for it that way, a replay writes the same part again,
+// and the review check finds it on the page. The held-out set of real agency fields is test/heldout.test.ts.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { addressBox, addressOf, countryCodeOf, siteCountry, dateOf, datePart, dateFormat, deriveValue, derivedOption, nameOf, namePart, partsCover, personField, readingsFor, shownOnPage, telOf, telPart, usAddressOf, type FieldText } from "../src/derive.ts";
+import { fieldFor, optionFor, reviewMismatch, type Control } from "../src/guards.ts";
+import type { Payload } from "../src/types.ts";
+
+const P: Payload = { fields: [
+  { label: { en: "Owner's date of birth", zh: "" }, value: "1990-03-27" },
+  { label: { en: "Date the business started", zh: "" }, value: "2026-02-05" },
+  { label: { en: "Business phone", zh: "" }, value: "(415) 555-0134" },
+  { label: { en: "Owner's mobile", zh: "" }, value: "+55 11 91234-5678" },
+  { label: { en: "Business name", zh: "" }, value: "Lotus Tea LLC" },
+  { label: { en: "EIN", zh: "" }, value: "12-3456789" },
+] };
+const box = (label: string, x: Partial<Control> = {}): Control => ({ selector: `#${label.replace(/\W+/g, "-")}`, tag: "input", type: "text", label, name: "", id: "", autocomplete: "", value: "", ...x });
+
+test("dates: read one way only; a date whose day and month could swap is never guessed", () => {
+  assert.deepEqual(dateOf("1990-03-27"), { y: 1990, m: 3, d: 27 });
+  assert.deepEqual(dateOf("March 27, 1990"), { y: 1990, m: 3, d: 27 });
+  assert.deepEqual(dateOf("27/03/1990"), { y: 1990, m: 3, d: 27 });
+  assert.deepEqual(dateOf("2026年2月5日"), { y: 2026, m: 2, d: 5 });
+  assert.equal(dateOf("05/02/2026"), null, "5 February or May 2nd");
+  assert.equal(dateOf("2026-02-30"), null, "no such day");
+  assert.equal(dateOf("12-3456789"), null);
+});
+
+test("the guard without the field is as before: only approved values exactly", () => {
+  assert.equal(fieldFor("27", P), null);
+  assert.equal(fieldFor("27.03.1990", P), null);
+  assert.deepEqual(fieldFor("1990-03-27", P), { label: "Owner's date of birth" });
+});
+
+test("a date's boxes: each box takes its part of an approved date, and nothing else", () => {
+  const day = box("Day", { id: "dob-day" }), month = box("Month"), year = box("Year");
+  assert.deepEqual(fieldFor("27", P, day), { label: "Owner's date of birth (day)", field: "Owner's date of birth", part: "day" });
+  assert.ok(fieldFor("05", P, day), "a padded day");
+  assert.ok(fieldFor("3", P, month) && fieldFor("1990", P, year));
+  for (const [v, c] of [["28", day], ["13", month], ["90", year], ["1991", year], ["27", month], ["1990", day]] as const) assert.equal(fieldFor(v, P, c), null, `${v} in ${c.label}`);
+  // a month list by name, in the form's language
+  const months = ["- Select -", "January", "February", "March", "April"];
+  assert.ok(optionFor("March", P, box("Month", { tag: "select", type: "select", options: months })));
+  assert.ok(optionFor("mars", P, box("Mois", { tag: "select", type: "select" })), "French");
+  assert.equal(optionFor("April", P, box("Month", { tag: "select", type: "select", options: months })), null);
+  // a two-digit year box
+  assert.ok(fieldFor("90", P, box("Year (YY)", { max: 2 })));
+});
+
+test("words that look like a date's part but aren't", () => {
+  for (const l of ["Days open per week", "Preferred inspection day", "Day phone", "Fiscal year end month", "Tax year", "Years in business"]) assert.equal(datePart(box(l)), null, l);
+  for (const v of ["27", "5", "1990", "2026", "3"]) {
+    assert.equal(fieldFor(v, P, box("Days open per week", { type: "number" })), null, v);
+    assert.equal(fieldFor(v, P, box("Number of employees", { type: "number" })), null, v);
+  }
+});
+
+test("a whole date: the order and separators the field gives, a date picker's ISO, and no guess where the order is unsaid", () => {
+  assert.ok(fieldFor("27.03.1990", P, box("Geburtsdatum", { hint: "TT.MM.JJJJ" })));
+  assert.ok(fieldFor("27031990", P, box("Data de Nascimento", { hint: "formato DDMMAAAA" })));
+  assert.ok(fieldFor("03/27/1990", P, box("Date of birth (mm/dd/yyyy)")));
+  assert.ok(fieldFor("05-02-2026", P, box("Data rozpoczęcia (dzień – miesiąc – rok)")));
+  assert.equal(fieldFor("02/05/2026", P, box("Start date", { hint: "DD/MM/YYYY" })), null, "month first where the form says day first");
+  assert.equal(fieldFor("05/02/2026", P, box("Start date")), null, "the order isn't said and the date reads both ways");
+  assert.ok(fieldFor("27/03/1990", P, box("Date of birth")), "the order isn't said but 27 can't be a month");
+  assert.ok(fieldFor("2026-02-05", P, box("Start", { type: "date" })));
+  assert.equal(fieldFor("02/05/2026", P, box("Start", { type: "date" })), null, "a date picker takes ISO only");
+  assert.equal(dateFormat(box("Business name")), null);
+  // Japan's era years, only for a date in that era
+  assert.ok(fieldFor("8", P, box("令和 年")));
+  assert.equal(fieldFor("2", P, box("令和 年")), null);
+  assert.ok(fieldFor("令和8年2月5日", P, box("開業日", { hint: "令和 年 月 日" })));
+});
+
+test("phone numbers: in parts on a phone line, without the country code only where it's shown", () => {
+  const page = [box("Area code", { max: 3 }), box("Prefix", { max: 3 }), box("Suffix", { max: 4 })];
+  assert.ok(fieldFor("415", P, page[0], page) && fieldFor("555", P, page[1], page) && fieldFor("0134", P, page[2], page));
+  assert.equal(fieldFor("555", P, page[0], page), null);
+  // on a name line, Prefix and Suffix are Mr. and Jr.
+  const names = [box("Prefix"), box("First name"), box("Last name"), box("Suffix")];
+  assert.equal(telPart(names[0], names), null);
+  assert.equal(fieldFor("555", P, names[0], names), null);
+  assert.equal(fieldFor("0134", P, names[3], names), null);
+  // Brazil's DDD and Telefone boxes
+  const br = [box("DDD:"), box("Telefone:")];
+  assert.ok(fieldFor("11", P, br[0], br) && fieldFor("912345678", P, br[1], br));
+  assert.equal(fieldFor("11912345678", P, br[1], br), null, "the area code twice");
+  // a number with a country code goes in whole unless the field shows the code
+  assert.ok(fieldFor("+5511912345678", P, box("Mobile")));
+  assert.equal(fieldFor("11912345678", P, box("Mobile")), null, "a Brazilian mobile without +55 where nothing shows it");
+  assert.ok(fieldFor("11912345678", P, box("Mobile +55")));
+  // a US form's mask
+  assert.ok(fieldFor("415-555-0134", P, box("Phone", { type: "tel", hint: "for example 999-999-9999" })));
+  // an EIN or a date is never read as a phone number to split
+  assert.equal(telOf("1990-03-27"), null);
+  assert.equal(fieldFor("123", P, box("Area code")), null);
+});
+
+test("on a form of the number's own country, the number goes in as it is dialled there, with its home 0 where there is one", () => {
+  const H: Payload = { fields: [["Mobile in India", "+91 98765 43210"], ["Mobile in Taiwan", "+886 912 345 678"], ["Office phone in Ireland", "+353 1 234 5678"], ["Mobile in Spain", "+34 612 345 678"], ["Business phone", "+1 (415) 555-0134"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  const ok = (v: string, label: string, site?: string, hint?: string) => !!fieldFor(v, H, box(label, hint ? { hint } : {}), undefined, site);
+  // India's GST portal: a mobile is ten digits at home
+  assert.ok(ok("9876543210", "Mobile Number", "https://reg.gst.gov.in/registration/"));
+  assert.ok(ok("+919876543210", "Mobile Number", "https://reg.gst.gov.in/registration/"));
+  // Taiwan and Ireland dial a 0 at home that the code drops; without it the number is cut short
+  assert.ok(ok("0912345678", "Mobile Number", "https://www.immigration.gov.tw/form"));
+  assert.equal(ok("912345678", "Mobile Number", "https://www.immigration.gov.tw/form"), false);
+  assert.ok(ok("01 234 5678", "Phone No.", "https://www.revenue.ie/tr1.pdf", "(Incl. Local Area Code)"));
+  assert.equal(ok("12345678", "Phone No.", "https://www.revenue.ie/tr1.pdf", "(Incl. Local Area Code)"), false);
+  // Spain has no home 0
+  assert.ok(ok("612345678", "Teléfono móvil", "https://sede.agenciatributaria.gob.es/form"));
+  assert.equal(ok("0612345678", "Teléfono móvil", "https://sede.agenciatributaria.gob.es/form"), false);
+  // another country's form, no site, or a box that asks for the code: the number with its code only
+  assert.equal(ok("9876543210", "Mobile Number", "https://www.immigration.gov.tw/form"), false);
+  assert.equal(ok("9876543210", "Mobile Number"), false);
+  assert.equal(ok("9876543210", "Mobile Number (with country code)", "https://reg.gst.gov.in/registration/"), false);
+  assert.equal(ok("0912345678", "Phone in international format", "https://www.immigration.gov.tw/form"), false);
+  // a US number on a US form
+  assert.ok(ok("(415) 555-0134", "Phone", "https://www.irs.gov/ss4"));
+});
+
+test("a phone box's own words say whose number it takes: a printed code, a country, a number abroad, an example", () => {
+  const H: Payload = { fields: [["Mobile in India", "+91 98765 43210"], ["Mobile in China", "+86 138 0013 8000"], ["Office phone in Japan", "+81 3 1234 5678"], ["Office phone in South Africa", "+27 21 123 4567"], ["Mobile in the Philippines", "+63 917 123 4567"], ["Office phone in the Netherlands", "+31 20 123 4567"], ["Office phone in the UK", "+44 20 7946 0958"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  const ok = (v: string, c: Control, site?: string, pg?: Control[]) => !!fieldFor(v, H, c, pg, site);
+  const gst = "https://cbic-gst.gov.in/forms.pdf", jp = "https://www.soumu.go.jp/form.pdf", za = "https://www.labour.gov.za/ui8.pdf";
+  // "(+91)" printed: an Indian number, without its code; a Chinese mobile is not one
+  assert.ok(ok("9876543210", box("Mobile Number of the Authorised Signatory", { hint: "(+91)" }), gst));
+  assert.equal(ok("+8613800138000", box("Mobile Number of the Authorised Signatory", { hint: "(+91)" }), gst), false);
+  // a box for the number in the country of origin takes no Indian number, and the others with their codes
+  const origin = box("Telephone Number", { hint: "Address of Non-Resident Taxable Person in the Country of Origin" });
+  assert.equal(ok("9876543210", origin, gst), false);
+  assert.equal(ok("+919876543210", origin, gst), false);
+  assert.ok(ok("+442079460958", origin, gst));
+  assert.equal(ok("02079460958", origin, gst), false);
+  // a box that names its country takes that country's numbers only
+  assert.ok(ok("0312345678", box("Phone number (in Japan)"), "https://www.example.com/visa"));
+  assert.equal(ok("+8613800138000", box("Phone number (in Japan)"), jp), false);
+  // an example written as dialled at home: the number that way only
+  const ex = box("電話番号", { hint: "03－○○○○-○○○○ （携帯 090－○○○○-○○○○）" });
+  assert.ok(ok("0312345678", ex, jp));
+  assert.equal(ok("+81312345678", ex, jp), false);
+  // "Code: .... Phone number: ....": the area code as dialled at home, then the rest; another country's parts don't fit
+  const line = [box("Code:"), box("Phone number:"), box("Fax number:")];
+  assert.ok(ok("021", line[0], za, line) && ok("1234567", line[1], za, line));
+  assert.equal(ok("20", line[0], za, line), false, "the UK's area code on a South African line");
+  // "country code + area code + number": the number with its code, with or without the +, never as dialled at home
+  const pmrf = box("Mobile Number (Required)", { hint: "(COUNTRY CODE + AREA CODE + TELEPHONE NUMBER)" });
+  assert.ok(ok("+639171234567", pmrf, "https://www.philhealth.gov.ph/pmrf.pdf") && ok("639171234567", pmrf, "https://www.philhealth.gov.ph/pmrf.pdf"));
+  assert.equal(ok("09171234567", pmrf, "https://www.philhealth.gov.ph/pmrf.pdf"), false);
+  // "avec indicatif pays" on the next box asks for a code; it is not a country-code box
+  const ee2 = [box("Téléphone(s)", { hint: "avec indicatif pays" }), box("Téléphone(s) - second, avec indicatif pays")];
+  assert.ok(ok("+442079460958", ee2[0], "https://formalite.inpi.fr/ee2.pdf", ee2));
+  assert.equal(ok("02079460958", ee2[0], "https://formalite.inpi.fr/ee2.pdf", ee2), false);
+  // Dutch "Telefoonnummer" is a phone box
+  assert.ok(ok("0201234567", box("Telefoonnummer"), "https://download.belastingdienst.nl/form.pdf"));
+});
+
+test("a number approved for one kind of line goes only in a box for that kind or one that doesn't say", () => {
+  const L: Payload = { fields: [["Office phone in New Zealand", "+64 9 123 4567"], ["Mobile in Spain", "+34 612 345 678"], ["Fax", "+64 9 123 4568"], ["Business phone", "+1 (415) 555-0134"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  const ok = (v: string, label: string, hint = "") => !!fieldFor(v, L, box(label, hint ? { hint } : {}), undefined, "https://www.example.com/form");
+  // IR742's "Mobile" and MOB's "Singapore Mobile Number": no office line, in any language; a mobile still goes in
+  for (const l of ["Mobile", "Mobile number", "Mobil", "Mobiltelefon", "Teléfono móvil", "Cellulare", "手机号码", "携帯電話番号", "휴대폰 번호"]) {
+    assert.equal(ok("+6491234567", l), false, l);
+    assert.equal(ok("+64 9 123 4567", l), false, `${l}, as approved`);
+    assert.ok(ok("+34612345678", l), `${l} takes the mobile`);
+  }
+  // an office's box takes no mobile and no fax; a fax box takes only the fax
+  for (const l of ["Office phone", "Work telephone", "Festnetz", "Teléfono fijo", "办公电话"]) { assert.equal(ok("+34612345678", l), false, l); assert.ok(ok("+6491234567", l), `${l} takes the office line`); }
+  for (const l of ["Fax", "Telefax", "Fax number", "传真"]) { assert.equal(ok("+6491234567", l), false, l); assert.equal(ok("+34612345678", l), false, l); assert.ok(ok("+6491234568", l), `${l} takes the fax`); }
+  assert.equal(ok("+6491234568", "Office phone"), false, "a fax in an office's phone box");
+  // a home box may take a mobile, never an office's line
+  assert.ok(ok("+34612345678", "Home phone"));
+  assert.equal(ok("+6491234567", "Home phone"), false);
+  // a box that names two kinds, or none, takes either; so does a box whose hint only shows a mobile as an example;
+  // a number approved with no kind ("Business phone") goes in any of them
+  for (const [l, h] of [["Contact telephone number(s) (fixed-line / mobile)", ""], ["Telephone", ""], ["Daytime contact telephone number", ""], ["(Mobil-)Telefonnummer", ""], ["Phone number", "e.g. 09 123 4567 (mobile 021 234 5678)"]]) {
+    assert.ok(ok("+6491234567", l, h) && ok("+34612345678", l, h), l);
+  }
+  for (const l of ["Mobile", "Office phone", "Home phone"]) assert.ok(ok("+14155550134", l), `${l} takes a business phone`);
+});
+
+test("a country-code list: the one option with that code", () => {
+  const c = box("Country code", { tag: "select", type: "select", options: ["Brazil (+55)", "Mexico (+52)", "United States (+1)", "Canada (+1)"] });
+  assert.ok(optionFor("Brazil (+55)", P, c));
+  assert.equal(optionFor("Mexico (+52)", P, c), null);
+});
+
+test("a replay writes the same part again for the field as it is now, or nothing", () => {
+  assert.equal(deriveValue("1990-03-27", "day", box("Day")), "27");
+  assert.equal(deriveValue("1990-03-27", "date", box("Geburtsdatum", { hint: "TT.MM.JJJJ" })), "27.03.1990");
+  assert.equal(deriveValue("1990-03-27", "day", box("Month")), null, "the page now asks for another part");
+  assert.equal(derivedOption("1990-03-27", "month", box("Month", { tag: "select", type: "select", options: ["Jan", "Feb", "Mar", "Apr"] })), "Mar");
+  assert.equal(derivedOption("1990-03-27", "month", box("Month", { tag: "select", type: "select", options: ["Jan", "Feb"] })), null);
+});
+
+test("the review page: a date or number shown in a form that can only be it, or as this run typed it", () => {
+  assert.deepEqual(reviewMismatch("Lotus Tea LLC, 12-3456789, born 27/03/1990, started 2026-02-05, phone 415-555-0134, +55 (11) 91234-5678", P), []);
+  assert.deepEqual(reviewMismatch("Lotus Tea LLC 12-3456789 27/03/1990 05/02/2026 415-555-0134 +55 11 91234-5678", P), ["Date the business started"], "05/02/2026 reads both ways");
+  assert.deepEqual(reviewMismatch("Lotus Tea LLC 12-3456789 27/03/1990 05/02/2026 415-555-0134 +55 11 91234-5678", P, { "Date the business started": ["05/02/2026"] }), []);
+  assert.equal(shownOnPage("2026-05-05", "Start 15/5/2026"), false);
+  assert.equal(shownOnPage("(415) 555-0134", "Phone 415-555-01345"), false);
+  assert.equal(shownOnPage("1990-03-27", "生年月日1990年3月27日"), true);
+});
+
+test("a date or number typed in parts counts as entered only when the parts cover it", () => {
+  assert.equal(partsCover(["whole"]), true);
+  assert.equal(partsCover(["day", "month"]), false);
+  assert.equal(partsCover(["day", "month", "year"]), true);
+  assert.equal(partsCover(["tel_area"]), false);
+  assert.equal(partsCover(["tel_area", "tel_prefix", "tel_line"]), true);
+  assert.equal(partsCover(["tel_area", "tel_local"]), true);
+});
+
+test("a field's own words decide; a hint only names the part of a box that names none", () => {
+  const f = (c: FieldText) => datePart(c);
+  assert.equal(f({ label: "Day", hint: "Enter the day, month and year" }), "day");
+  assert.equal(f({ label: "", name: "dob1", hint: "Day" }), "day", "a birth date's box named only by its hint");
+  assert.equal(f({ label: "", id: "x1", hint: "Enter 1 or 2 digits for the day." }), null, "a hint alone doesn't make a box a date's");
+});
+
+test("formats forms print: box guides, CCYY, six digits, an example date, born-on words", () => {
+  assert.ok(fieldFor("27031990", P, box("Date of Birth:", { hint: "D D M M Y Y Y Y" })));
+  assert.ok(fieldFor("19900327", P, box("Date of Birth", { hint: "(CCYYMMDD)" })));
+  assert.ok(fieldFor("900327", P, box("Date of birth (sole trader)", { hint: "YYMMDD" })));
+  assert.equal(fieldFor("270390", P, box("Date of birth (sole trader)", { hint: "YYMMDD" })), null);
+  assert.ok(fieldFor("27 Mar 1990", P, box("Date of birth", { hint: "(ex. 01 Jan 2018)" })));
+  assert.equal(fieldFor("27 March 1991", P, box("Date of birth", { hint: "(ex. 01 Jan 2018)" })), null);
+  assert.ok(fieldFor("27/03/1990", P, box("Date de naissance", { hint: "JJ/MM/AAAA" })), "French JJ is the day");
+  assert.ok(fieldFor("27/03/1990", P, box("Né(e) le")));
+  assert.ok(fieldFor("1990", P, box("年/Y")) && fieldFor("03", P, box("月/M")));
+});
+
+test("a period's words are not a date's part: a fiscal or school year, a year's end, a day care, a vehicle's tag", () => {
+  const FY: Payload = { fields: [{ label: { en: "Fiscal year end", zh: "" }, value: "2026-12-31" }] };
+  const ok = (v: string, c: Control) => !!fieldFor(v, FY, c);
+  for (const l of ["Fiscal year end date", "Fecha de inicio del año fiscal", "Day care license start date", "Tag expiration date", "Year-end date", "School year start date", "Date de début de l'année fiscale", "fiscalYearEndDate"]) {
+    const c = l === "fiscalYearEndDate" ? box("", { name: l }) : box(l);
+    assert.equal(datePart(c), null, l);
+    assert.equal(dateFormat(c), "free", l);
+    assert.ok(ok("31/12/2026", c) && ok("December 31, 2026", c), `the whole date in ${l}`);
+    for (const v of ["2026", "31", "12"]) assert.equal(ok(v, c), false, `${v} alone in ${l}`);
+  }
+  // a box for the month and day alone, in the order it gives
+  for (const c of [box("Month and day of fiscal year end"), box("Fiscal year end (MM/DD)"), box("Fin del ejercicio (mes y día)")]) {
+    assert.ok(ok("12/31", c), c.label);
+    for (const v of ["12/31/2026", "31/12", "2026"]) assert.equal(ok(v, c), false, `${v} in ${c.label}`);
+  }
+  assert.ok(ok("31/12", box("Accounting reference date (DD/MM)")));
+  // it comes round each year, so a birthday or a start date never goes in (Modelo 036's closing date, in the held-out set)
+  assert.equal(!!fieldFor("03/27", P, box("Month and day of fiscal year end")), false);
+  assert.equal(!!fieldFor("27/03", P, box("Fecha de cierre del próximo ejercicio económico", { hint: "(dd/mm)" })), false);
+  assert.ok(ok("12/26", box("Card expiry (MM/YY)")) && !ok("12/31", box("Card expiry (MM/YY)")));
+  // still a date's part where the words say so, and still nothing where they name a period alone
+  assert.equal(datePart(box("Tag")), "day", "German");
+  assert.equal(datePart(box("Birth year")), "year");
+  for (const l of ["Tag number", "Fiscal year end month", "Tax year", "Day care capacity"]) assert.equal(datePart(box(l)), null, l);
+  // Companies House AA01's box guide, as printed
+  assert.ok(ok("31122026", box("Accounting period ending on", { hint: "d d m m y y y y" })) && !ok("2026", box("Accounting period ending on", { hint: "d d m m y y y y" })));
+});
+
+test("Arabic, Hebrew and Persian date boxes: read as dates, and only in the calendar the box writes", () => {
+  const FY: Payload = { fields: [{ label: { en: "Fiscal year end", zh: "" }, value: "2026-12-31" }] };
+  const ok = (v: string, c: Control, site?: string, p: Payload = P) => !!fieldFor(v, p, c, undefined, site);
+  // Arabic: a UAE form, Gregorian
+  for (const l of ["تاريخ الميلاد", "تاريخ التأسيس"]) assert.equal(dateFormat(box(l)), "free", l);
+  assert.ok(ok("27/03/1990", box("تاريخ الميلاد"), "https://www.mohre.gov.ae"));
+  assert.ok(ok("27", box("اليوم")) && ok("3", box("الشهر")) && ok("1990", box("السنة")));
+  assert.ok(ok("27/03/1990", box("تاريخ الميلاد", { hint: "يوم/شهر/سنة" })));
+  assert.equal(ok("03/27/1990", box("تاريخ الميلاد", { hint: "يوم/شهر/سنة" })), false);
+  // the weekday and the date (SFDA's visit request): the whole date, never the day's number alone
+  for (const l of ["اليوم/التاريخ", "Day/Date"]) {
+    assert.equal(datePart(box(l)), null, l);
+    assert.equal(ok("27", box(l), "https://www.mohre.gov.ae"), false, l);
+    assert.ok(ok("27/03/1990", box(l), "https://www.mohre.gov.ae"), l);
+  }
+  // Hebrew
+  assert.equal(dateFormat(box("תאריך לידה")), "free");
+  assert.ok(ok("27/03/1990", box("תאריך לידה")) && ok("1990", box("שנת לידה")) && ok("27", box("יום")) && ok("3", box("חודש")));
+  // a Hijri or Hebrew-calendar box never takes the Gregorian date, nor does a Saudi box that doesn't say which
+  assert.equal(ok("27/03/1990", box("تاريخ الميلاد (هجري)")), false);
+  assert.equal(ok("1990", box("السنة الهجرية")), false);
+  assert.equal(ok("27/03/1990", box("תאריך עברי")), false);
+  assert.equal(ok("27/03/1990", box("تاريخ الميلاد"), "https://www.absher.sa"), false);
+  assert.ok(ok("27/03/1990", box("تاريخ الميلاد (ميلادي)"), "https://www.absher.sa"));
+  assert.ok(ok("1990-03-27", box("تاريخ الميلاد", { type: "date" }), "https://www.absher.sa"), "a date picker is ISO");
+  // Persian on an Iranian form: the Solar Hijri date, within the years checked against the equinox
+  assert.equal(dateFormat(box("تاریخ تولد")), "free");
+  assert.ok(ok("1405/10/10", box("تاریخ ثبت"), "https://www.irsherkat.ssaa.ir", FY));
+  assert.ok(ok("10", box("روز"), "https://www.irsherkat.ssaa.ir", FY) && ok("1405", box("سال"), "https://www.irsherkat.ssaa.ir", FY));
+  assert.equal(ok("31/12/2026", box("تاریخ ثبت"), "https://www.irsherkat.ssaa.ir", FY), false);
+  assert.equal(ok("31", box("روز"), "https://www.irsherkat.ssaa.ir", FY), false);
+  assert.equal(ok("1369/01/07", box("تاریخ تولد"), "https://www.irsherkat.ssaa.ir"), false, "1990 is outside the years checked");
+  assert.ok(ok("2026/12/31", box("تاریخ (میلادی)"), "https://www.irsherkat.ssaa.ir", FY));
+  // the same script on a form whose site says nothing: no calendar is guessed
+  assert.equal(ok("31/12/2026", box("تاریخ ثبت"), undefined, FY), false);
+});
+
+test("phone boxes by their own words: a hint that says include the area code is a whole number", () => {
+  const ie = { fields: [{ label: { en: "Office phone", zh: "" }, value: "+353 1 234 5678" }] };
+  assert.ok(fieldFor("+35312345678", ie, box("8. Phone No. *", { hint: "(Incl. Local Area Code)" })));
+  assert.equal(fieldFor("1", ie, box("8. Phone No. *", { hint: "(Incl. Local Area Code)" })), null);
+  assert.equal(fieldFor("1", ie, box("Telefonisch erreichbar", { hint: "(Vorwahl, Telefonnummer)" })), null);
+  assert.ok(fieldFor("415", P, box("Business phone area code")), "an area-code box named with phone");
+  // Spain's Prefijo país is the country code, not an area code; Italy's numero follows its prefisso
+  const es = { fields: [{ label: { en: "Mobile", zh: "" }, value: "+34 612 345 678" }] };
+  const esPage = [box("Prefijo país"), box("Tlfo. móvil para avisos")];
+  assert.ok(fieldFor("+34", es, esPage[0], esPage) && fieldFor("612345678", es, esPage[1], esPage));
+  assert.equal(fieldFor("612", es, esPage[0], esPage), null);
+  const it = { fields: [{ label: { en: "Office phone", zh: "" }, value: "+39 06 1234 5678" }] };
+  const itPage = [box("prefisso"), box("numero")];
+  assert.ok(fieldFor("06", it, itPage[0], itPage) && fieldFor("12345678", it, itPage[1], itPage));
+  // a US number written without +1, where the field asks for + and the country code
+  assert.ok(fieldFor("+14155550134", P, box("Contact telephone number outside Sweden")));
+});
+
+// ---------------------------------------------------------------- names
+
+const N: Payload = { fields: [
+  { label: { en: "Owner's full name", zh: "" }, value: "Jimmy Liu" },
+  { label: { en: "Registered agent", zh: "" }, value: "Robert J. Miller" },
+  { label: { en: "Organizer", zh: "" }, value: "David Brown Jr." },
+  { label: { en: "Contact person", zh: "" }, value: "Ana María Torres Ruiz" },
+  { label: { en: "Manager", zh: "" }, value: "Wang Fang" },
+  { label: { en: "Business name", zh: "" }, value: "Lotus Tea" },
+  { label: { en: "Registered agent's city", zh: "" }, value: "San Francisco" },
+  { label: { en: "Signer, name and title", zh: "" }, value: "Jimmy Liu, Owner" },
+  { label: { en: "Director", zh: "" }, value: "刘 吉米" },
+] };
+
+test("names: read one way only, and never a business, a place, a title or a name whose order isn't certain", () => {
+  assert.deepEqual(nameOf("Jimmy Liu"), { given: "Jimmy", family: "Liu", suffix: undefined });
+  assert.deepEqual(nameOf("Robert J. Miller"), { given: "Robert", middle: "J.", family: "Miller", suffix: undefined });
+  assert.deepEqual(nameOf("Liu, Jimmy"), { given: "Jimmy", family: "Liu", suffix: undefined });
+  assert.deepEqual(nameOf("David Brown Jr."), { given: "David", family: "Brown", suffix: "Jr." });
+  assert.deepEqual(nameOf("刘 吉米"), { family: "刘", given: "吉米" });
+  for (const v of ["Ana María Torres Ruiz", "Mary Ann Smith", "Wang Fang", "Kim Park", "Lotus Tea LLC", "Northwest Registered Agent", "Jimmy Liu, Owner", "Dr. Liu", "front desk", "J. Robert Miller", "Jimmy Liu 2", "刘吉米"])
+    assert.equal(nameOf(v), null, v);
+  assert.ok(personField("Owner's full name") && personField("Registered agent") && personField("Contact person") && personField("Print name"));
+  for (const l of ["Business name", "Registered agent's city", "Legal name", "Name", "Owner's title", "Contact phone", "Agent's address"]) assert.equal(personField(l), false, l);
+});
+
+test("a name's boxes: each takes its part of an approved name, and nothing else", () => {
+  const us = [box("First Name"), box("Middle Name"), box("Last Name"), box("Suffix")];
+  assert.ok(fieldFor("Jimmy", N, us[0], us) && fieldFor("Liu", N, us[2], us) && fieldFor("Robert", N, us[0], us) && fieldFor("J.", N, us[1], us) && fieldFor("Miller", N, us[2], us));
+  assert.ok(fieldFor("Jr.", N, us[3], us) && fieldFor("Brown", N, us[2], us), "the suffix in its box, the family name without it");
+  assert.equal(fieldFor("Brown Jr.", N, us[2], us), null, "there is a Suffix box");
+  for (const [v, i] of [["Liu", 0], ["Jimmy", 2], ["Robert J.", 0], ["J.", 2], ["Ana", 0], ["Torres Ruiz", 2], ["Wang", 2], ["Fang", 0], ["Lotus", 0], ["Tea", 2], ["San", 0], ["Francisco", 2], ["Owner", 0]] as const)
+    assert.equal(fieldFor(v, N, us[i], us), null, `${v} in ${us[i].label}`);
+  // no middle box: the given names may carry the initial; a box that asks for both must have it
+  const gb = [box("Full forename(s)"), box("Surname")];
+  assert.ok(fieldFor("Robert J.", N, gb[0], gb) && fieldFor("Robert", N, gb[0], gb) && fieldFor("Brown Jr.", N, gb[1], gb));
+  const both = [box("Surname (as shown in passport)"), box("Given and middle names (as shown in passport)")];
+  assert.ok(fieldFor("Robert J.", N, both[1], both));
+  assert.equal(fieldFor("Robert", N, both[1], both), null);
+  // a middle initial; a second given name is a middle name
+  assert.ok(fieldFor("J", N, box("MI"), [box("First"), box("MI"), box("Last")]));
+  const pl = [box("8. Nazwisko"), box("10. Pierwsze imię"), box("12. Drugie imię"), box("14. Imię ojca")];
+  assert.ok(fieldFor("J.", N, pl[2], pl) && fieldFor("Jimmy", N, pl[1], pl) && fieldFor("Liu", N, pl[0], pl));
+  assert.equal(fieldFor("Jimmy", N, pl[3], pl), null, "the father's name box");
+  // words that mean the family or the given name only beside the other box
+  const fr = [box("1. Nom(s)"), box("3. Prénom(s)")], es = [box("1er Apellido"), box("2º Apellido"), box("Nombre")], de = [box("Name"), box("Vornamen")];
+  assert.ok(fieldFor("Liu", N, fr[0], fr) && fieldFor("Jimmy", N, fr[1], fr) && fieldFor("Liu", N, es[0], es) && fieldFor("Jimmy", N, es[2], es) && fieldFor("Liu", N, de[0], de));
+  assert.equal(fieldFor("Liu", N, es[1], es), null, "one family name: the second surname stays empty");
+  assert.equal(namePart(box("Nome:"), [box("Nome:"), box("Nome da Mãe:")]), null, "Nome alone is the whole name");
+  assert.equal(namePart(box("Name"), [box("Name"), box("Email")]), null);
+  // CJK boxes; a name in CJK script is family name first
+  const cn = [box("姓/Family Name:"), box("名/Given Name:")];
+  assert.ok(fieldFor("Liu", N, cn[0], cn) && fieldFor("Jimmy", N, cn[1], cn) && fieldFor("刘", N, cn[0], cn) && fieldFor("吉米", N, cn[1], cn));
+  assert.equal(namePart(box("代表者又は管理人氏名")), null, "氏名 is the whole name");
+  // one box for the whole name, however it's worded: no part goes in alone
+  for (const l of ["Imię i nazwisko", "Apellidos y nombre", "Nom et prénom", "Vor- und Nachname", "First and last name", "姓名", "Фамилия Имя Отчество", "Nome completo"])
+    assert.equal(fieldFor("Liu", N, box(l)) ?? fieldFor("Jimmy", N, box(l)), null, l);
+  assert.equal(namePart(box("Mi negocio")), null, "MI is a middle initial only alone");
+  // "Suffix" on a phone line is no name's
+  const tel = [box("Area code"), box("Prefix"), box("Suffix")];
+  assert.equal(namePart(tel[2], tel), null);
+});
+
+test("a name written last name first where the form asks, and in capitals", () => {
+  assert.ok(fieldFor("Liu, Jimmy", N, box("*Name (last, first, middle):")));
+  assert.ok(fieldFor("Miller, Robert J.", N, box("Name (Last, First, Middle Initial)")));
+  assert.equal(fieldFor("Liu Jimmy", N, box("*Name (last, first, middle):")), null);
+  const caps = [box("Surname", { hint: "Please complete in typescript or in bold black capitals." }), box("Full forename(s)")];
+  assert.ok(fieldFor("LIU", N, caps[0], caps) && fieldFor("JIMMY", N, caps[1], caps), "the same name in capitals");
+});
+
+test("a name typed in parts counts as entered only when the parts cover it; a replay types the same part", () => {
+  assert.ok(partsCover(["name_given", "name_family"], "Jimmy Liu"));
+  assert.equal(partsCover(["name_given"], "Jimmy Liu"), false);
+  assert.equal(partsCover(["name_given", "name_family"], "Robert J. Miller"), false, "the middle initial isn't typed");
+  assert.ok(partsCover(["name_given", "name_initial", "name_family"], "Robert J. Miller") && partsCover(["name_given_middle", "name_family"], "Robert J. Miller"));
+  assert.ok(partsCover(["name_given", "name_family_suffix"], "David Brown Jr.") && !partsCover(["name_given", "name_family"], "David Brown Jr."));
+  assert.ok(partsCover(["name_last_first"], "Jimmy Liu"));
+  const us = [box("First Name"), box("Middle Name"), box("Last Name")];
+  assert.equal(deriveValue("Jimmy Liu", "name_given", us[0], us), "Jimmy");
+  assert.equal(deriveValue("Jimmy Liu", "name_family", us[2], us), "Liu");
+  assert.equal(deriveValue("Jimmy Liu", "name_family", us[0], us), null, "the page moved the boxes");
+  assert.ok(shownOnPage("Jimmy Liu", "Owner: LIU, JIMMY") && !shownOnPage("Jimmy Liu", "Owner: Liu, Jimmie"));
+  assert.deepEqual(reviewMismatch("Owner LIU, JIMMY", { fields: [N.fields![0]] }), []);
+});
+
+// ---------------------------------------------------------------- addresses
+
+const A: Payload = { fields: [
+  { label: { en: "Business address", zh: "" }, value: "500 Main St, Suite 200, San Francisco, CA 94103" },
+  { label: { en: "Mailing address", zh: "" }, value: "1200 Oak Ave Apt 4B, Austin, TX 78701" },
+  { label: { en: "Owner's home address", zh: "" }, value: "77 Pine Rd, Springfield, IL 62704" },
+  { label: { en: "Business name", zh: "" }, value: "Lotus Tea LLC" },
+] };
+const page = (...labels: string[]) => labels.map((l) => box(l));
+
+test("a US address is read one way: its suite and its street's number, name and type only where certain", () => {
+  assert.deepEqual(usAddressOf("500 Main St, Suite 200, San Francisco, CA 94103"), { street: "500 Main St, Suite 200", line1: "500 Main St", unit: "Suite 200", unitKind: "suite", unitId: "200", number: "500", name: "Main", type: "St", city: "San Francisco", state: "CA", zip: "94103" });
+  const b = usAddressOf("1200 Oak Ave Apt 4B, Austin, TX 78701, USA")!;
+  assert.deepEqual([b.line1, b.unit, b.unitId, b.zip], ["1200 Oak Ave", "Apt 4B", "4B", "78701"]);
+  assert.equal(usAddressOf("100 Floor Rd, Austin, TX 78701")!.unit, undefined, "a street called Floor Rd has no floor");
+  const n = usAddressOf("500 N Main St, Austin, TX 78701")!;
+  assert.deepEqual([n.number, n.name], ["500", undefined], "a direction: the number, never a guessed street name");
+  assert.equal(usAddressOf("10 Downing Street, London SW1A 2AA, United Kingdom"), null);
+});
+
+test("an address box's own words say which part it takes; a county or a box for a foreign address takes none", () => {
+  const k = (label: string, x: Partial<Control> = {}, pg?: Control[]) => addressBox(box(label, x), pg);
+  assert.equal(k("City, state, and ZIP code (if foreign, see instructions)"), "city_state_zip");
+  assert.equal(k("State/Foreign Country"), "state");
+  assert.equal(k("ZIP/Foreign postal code"), "zip");
+  for (const l of ["Foreign country name", "Foreign province/state/county", "Foreign postal code", "County and state where principal business is located", "Florida County:", "Country/Region (if outside USA)", "COLONIA (Mexico only)", "State of formation", "Country of citizenship", "Email address", "Direction"])
+    assert.equal(k(l), "none", l);
+  // a province takes a region; whose is the renderings' call (a US state never goes in one: see the next tests)
+  assert.equal(k("Province (if applicable)"), "state");
+  assert.equal(k("Country ISO Code:", { hint: "For a U.S. mailing address, leave blank." }), "none");
+  assert.equal(k("Address of residence"), "street");
+  assert.equal(k("Street Address, City, State and Zip code of Principal Place of Business"), "whole");
+  assert.equal(k("Business Address (Street, City, State, Zip Code)"), "whole");
+  assert.equal(k("Apt. Number (if any)"), "unit");
+  assert.equal(k("(Street)"), "street");
+  assert.equal(k("Address 2:"), "line2");
+  assert.equal(k("St Title"), "type");
+  const sd = page("NUMBER", "STREET NAME", "SUITE NO.", "CITY", "STATE", "ZIP CODE");
+  assert.equal(addressBox(sd[0], sd), "number");
+  assert.equal(addressBox(box("NUMBER")), null, "a number box alone could be any number");
+  const uk = page("Building name/number", "Street", "Post town", "County/Region", "Postcode", "Country");
+  assert.equal(addressBox(uk[3], uk), "state", "a region beside a country box, with no state box");
+  const az = page("Mailing Address – number and street", "City", "State", "ZIP Code", "County/Region", "Country");
+  assert.equal(addressBox(az[4], az), "none", "a county beside a state box");
+  // a building's name or its number in one box, however a UK form words it: its number, and the street beside it drops the number
+  const lotus = { fields: [{ label: { en: "Business address", zh: "营业地址" }, value: "14 Market Street, Bristol BS1 1JQ, United Kingdom" }] };
+  for (const [first, street] of [["Building name or number", "Street"], ["Property name or number", "Address line 1"], ["House name or number", "Street name"], ["House number or name", "Street"], ["House number/name", "Street"], ["Building name/number", "Street"]]) {
+    const pg = page(first, street, "Town or city", "Postcode");
+    assert.equal(addressBox(pg[0], pg), "number", first);
+    assert.deepEqual(readingsFor(lotus, pg[0], pg).map((r) => r.value), ["14"], first);
+    assert.deepEqual(readingsFor(lotus, pg[1], pg).map((r) => r.value), ["Market Street"], `${street} beside ${first}`);
+  }
+  assert.equal(k("House name/number and street name"), "street", "a box that also asks the street takes the whole street line");
+});
+
+test("each address box takes its part of an approved address, as written, and nothing else", () => {
+  const i9 = page("Address (Street Number and Name)", "Apt. Number (if any)", "City or Town", "State", "ZIP Code");
+  for (const v of ["500 Main St", "1200 Oak Ave", "77 Pine Rd"]) assert.ok(fieldFor(v, A, i9[0], i9), v);
+  for (const v of ["500 Main St, Suite 200", "Main St", "200 Main St"]) assert.equal(fieldFor(v, A, i9[0], i9), null, `${v}: the suite has its own box`);
+  for (const v of ["Apt 4B", "4B", "Suite 200"]) assert.ok(fieldFor(v, A, i9[1], i9), v);
+  for (const v of ["Apt 4", "B4", "4"]) assert.equal(fieldFor(v, A, i9[1], i9), null, v);
+  const w9 = page("Address (number, street, and apt. or suite no.). See instructions.", "City, state, and ZIP code");
+  for (const v of ["500 Main St, Suite 200", "500 Main St Suite 200"]) assert.ok(fieldFor(v, A, w9[0], w9), v);
+  assert.equal(fieldFor("500 Main St", A, w9[0], w9), null, "no suite box here: the street keeps its suite");
+  for (const v of ["San Francisco, CA 94103", "San Francisco CA 94103", "Springfield, Illinois 62704"]) assert.ok(fieldFor(v, A, w9[1], w9), v);
+  for (const v of ["Austin, CA 78701", "San Francisco, CA 941030"]) assert.equal(fieldFor(v, A, w9[1], w9), null, v);
+  // number, name and type boxes
+  const tuc = page("Street #", "Direction", "Street Name", "St Title", "Suite/Apt #", "City", "State", "ZIP Code + 4");
+  assert.ok(fieldFor("500", A, tuc[0], tuc) && fieldFor("Main", A, tuc[2], tuc) && fieldFor("St", A, tuc[3], tuc) && fieldFor("200", A, tuc[4], tuc));
+  assert.equal(fieldFor("Main St", A, tuc[2], tuc), null, "the type has its own box");
+  assert.equal(fieldFor("5000", A, tuc[0], tuc), null);
+  // the state as the box asks for it
+  const cbp = [box("State/Province:", { hint: "For a U.S. mailing address, insert a valid 2-position alphabetic U.S. state postal code." }), ...page("Street Address 1:", "City:")];
+  assert.ok(fieldFor("CA", A, cbp[0], cbp));
+  assert.equal(fieldFor("California", A, cbp[0], cbp), null);
+  const ss5 = [box("State/Foreign Country", { hint: "MAILING ADDRESS (Do Not Abbreviate)" })];
+  assert.ok(fieldFor("California", A, ss5[0], ss5));
+  assert.equal(fieldFor("CA", A, ss5[0], ss5), null);
+  // a state list
+  const sel = [box("State:", { tag: "select", options: ["Colorado", "California", "Outside US/Canada"] }), ...page("Address 1:", "City:")];
+  assert.ok(optionFor("California", A, sel[0], sel));
+  assert.equal(optionFor("Colorado", A, sel[0], sel), null);
+  assert.equal(derivedOption("500 Main St, Suite 200, San Francisco, CA 94103", "addr_state", sel[0], sel), "California");
+  // the country of a US address, as a word; a code only where the box asks for one
+  const country = [box("Country"), ...page("City", "State", "ZIP code")];
+  assert.ok(fieldFor("United States", A, country[0], country) && fieldFor("USA", A, country[0], country));
+  assert.equal(fieldFor("US", A, country[0], country), null);
+  assert.ok(fieldFor("US", A, box("Country ISO code"), [box("Country ISO code"), box("State")]));
+  // a county box takes nothing, not even the city of San Francisco
+  const fl = page("Street address:", "Florida County:", "City / State / ZIP:");
+  assert.equal(fieldFor("San Francisco", A, fl[1], fl), null);
+  // a lone address box, or one on a form with its own state, gets no street
+  assert.equal(fieldFor("500 Main St, Suite 200", A, box("Address"), [box("Address")]), null);
+  const de = [box("(street)", { hint: "The Registered Office of the limited liability company in the State of Delaware is located at" }), ...page("in the City of", "Zip Code")];
+  assert.equal(fieldFor("77 Pine Rd", A, de[0], de), null);
+  // one box for all of it: the whole address, however its suite is set off
+  const sf = [box("Street Address, City, State and Zip code of Principal Place of Business")];
+  assert.ok(fieldFor("500 Main St Suite 200, San Francisco, CA 94103", A, sf[0], sf));
+  assert.equal(fieldFor("San Francisco, CA 94103", A, sf[0], sf), null);
+  // only from an address the customer approved as one
+  assert.equal(fieldFor("Lotus Tea", A, i9[0], i9), null);
+});
+
+test("an address typed in parts counts as entered only when the parts cover it; a replay types the same part", () => {
+  const v = "500 Main St, Suite 200, San Francisco, CA 94103";
+  assert.ok(partsCover(["addr_line1", "addr_unit", "addr_city", "addr_state", "addr_zip"], v));
+  assert.equal(partsCover(["addr_line1", "addr_city", "addr_state", "addr_zip"], v), false, "the suite isn't typed");
+  assert.ok(partsCover(["addr_street", "addr_city_state_zip"], v) && partsCover(["addr_whole"], v));
+  assert.ok(partsCover(["addr_number", "addr_name", "addr_type", "addr_unit", "addr_city", "addr_state", "addr_zip"], v));
+  assert.equal(partsCover(["addr_number", "addr_name", "addr_unit", "addr_city", "addr_state", "addr_zip"], v), false, "Main without St");
+  assert.ok(partsCover(["addr_street", "addr_city", "addr_state_zip"], "77 Pine Rd, Springfield, IL 62704"));
+  const fd = page("Street Address 1", "Street Address 2", "City", "State/Province/Country", "ZIP/Postal Code");
+  assert.equal(deriveValue(v, "addr_line1", fd[0], fd), "500 Main St");
+  assert.equal(deriveValue(v, "addr_unit", fd[1], fd), "Suite 200");
+  assert.equal(deriveValue(v, "addr_line1", fd[2], fd), null, "the page moved the boxes");
+  // the review page shows the address on its own lines
+  assert.ok(shownOnPage(v, "Principal office\n500 Main St, Suite 200\nSan Francisco, CA 94103"));
+  assert.ok(shownOnPage(v, "500 Main St Suite 200 San Francisco California 94103"));
+  assert.equal(shownOnPage(v, "500 Main St, Suite 200\nSan Francisco, CA 94104"), false);
+  assert.deepEqual(reviewMismatch("Address: 500 Main St\nSuite 200\nSan Francisco, CA 94103", { fields: [A.fields![0]] }), []);
+});
+
+// an approval with addresses from several countries, written as their owners write them
+const W6: Payload = { fields: [
+  ["Registered office", "10 Downing Street, London SW1A 2AA, United Kingdom"], ["Head office", "1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada"],
+  ["Business address", "Level 5, 100 George Street, Sydney NSW 2000, Australia"], ["Mailing address", "1200 Oak Ave Apt 4B, Austin, TX 78701"],
+  ["Office address", "1-1 Marunouchi, Chiyoda-ku, Tokyo 100-0005, Japan"], ["Branch address", "1 Main Street, Dublin 2, D02 X285, Ireland"], ["Business name", "Lotus Tea Ltd"],
+].map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+const ok6 = (v: string, c: Control, pg: Control[]) => !!(c.tag === "select" ? optionFor(v, W6, c, pg) : fieldFor(v, W6, c, pg));
+const takes = (pg: Control[], i: number, yes: string[], no: string[]) => {
+  for (const v of yes) assert.ok(ok6(v, pg[i], pg), `${pg[i].label}: ${v}`);
+  for (const v of no) assert.equal(ok6(v, pg[i], pg), false, `${pg[i].label}: not ${v}`);
+};
+
+test("an address from any country is read one way: its street, unit, town, region and postcode as written, and its country named", () => {
+  const gb = addressOf("10 Downing Street, London SW1A 2AA, United Kingdom")!;
+  assert.deepEqual([gb.country, gb.number, gb.name, gb.type, gb.city, gb.state, gb.zip], ["GB", "10", "Downing", "Street", "London", "", "SW1A 2AA"]);
+  const ca = addressOf("1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada")!;
+  assert.deepEqual([ca.country, ca.line1, ca.unit, ca.city, ca.state, ca.regionName, ca.zip], ["CA", "1200 Bay Street", "Suite 300", "Toronto", "ON", "Ontario", "M5R 2A5"]);
+  const au = addressOf("Level 5, 100 George Street, Sydney NSW 2000, Australia")!;
+  assert.deepEqual([au.unit, au.unitFirst, au.line1, au.state, au.zip], ["Level 5", true, "100 George Street", "NSW", "2000"]);
+  const de = addressOf("Friedrichstraße 123, 10117 Berlin, Germany")!;
+  assert.deepEqual([de.country, de.number, de.name, de.city, de.zip, de.tail], ["DE", "123", "Friedrichstraße", "Berlin", "10117", "10117 Berlin"]);
+  assert.equal(addressOf("500 Main St, Suite 200, San Francisco, CA 94103")!.country, "US", "a US line needs no country");
+  // its country in any language the countries' own names are written in, and the usual short names
+  for (const [n, c] of [["Royaume-Uni", "GB"], ["Deutschland", "DE"], ["UK", "GB"], ["日本", "JP"], ["Estados Unidos", "US"]]) assert.equal(countryCodeOf(n), c, n);
+  // nothing where the line doesn't name a country it knows, or isn't an address
+  for (const l of ["10 Downing Street, London", "123 Fake Street, Springfield, Atlantis", "London, United Kingdom", "Lotus Tea Ltd"]) assert.equal(addressOf(l), null, l);
+});
+
+test("a block of boxes for one country's address takes only that country's: a 〒, an Eircode, a colonia, a suburb", () => {
+  takes(page("□国内 □国外", "〒", "本店又は主たる事務所の所在地"), 1, ["100-0005"], ["78701", "TX 78701", "SW1A 2AA"]);
+  takes(page("Address line 1", "Address line 2", "Town", "County", "Eircode"), 4, ["D02 X285"], ["78701", "SW1A 2AA"]);
+  takes(page("Calle:", "Número exterior:", "Número interior:", "Colonia:", "Código postal:", "Municipio o Alcaldía:", "Estado:"), 2, [], ["4B", "300", "Apt 4B", "Suite 300"]);
+  const au = page("Office, unit, level, or PO Box number", "Street number and Street name", "Suburb/City", "State/Territory", "Postcode");
+  takes(au, 0, ["Level 5"], ["Apt 4B", "Suite 300", "100 George Street"]);
+  takes(au, 1, ["100 George Street"], ["1200 Oak Ave", "10 Downing Street", "Level 5, 100 George Street"]);
+  takes(au, 2, ["Sydney"], ["Austin", "Toronto"]);
+  takes(au, 3, ["NSW", "New South Wales"], ["TX", "ON", "Sydney"]);
+  takes(au, 4, ["2000"], ["78701", "NSW 2000"]);
+  // a country box opens the block to any country's address (Companies House's service address)
+  const uk = page("Building name/number", "Street", "Post town", "County/Region", "Postcode", "Country");
+  takes(uk, 0, ["10", "1200"], ["Downing Street", "Suite 300"]);
+  // a street whose suite has no box here takes nothing: which box gets "Suite 300" is the form's to say
+  takes(uk, 1, ["Downing Street"], ["10 Downing Street", "London", "Bay Street"]);
+  takes(uk, 2, ["London", "Toronto"], ["SW1A 2AA", "London SW1A 2AA"]);
+  takes(uk, 3, ["ON"], ["London", "England", "Canada"]);
+  takes(uk, 4, ["SW1A 2AA", "M5R 2A5"], ["SW1A2AA", "ON M5R 2A5"]);
+  takes(uk, 5, ["United Kingdom", "Canada"], ["UK", "England"]);
+  // a province takes a province, never a US state
+  takes(page("Province (if applicable)", "City", "Postal code"), 0, ["ON", "Ontario", "NSW"], ["TX", "Texas", "CA"]);
+});
+
+test("each part of an address from any country goes in as the form writes it, and a box that only says where takes nothing", () => {
+  // Quebec's RE-200: the suite's number alone in "Appartement ou bureau", the country in French
+  const qc = page("Appartement ou bureau", "Numéro", "Rue", "Ville, village ou municipalité", "Province", "Pays", "Code postal");
+  takes(qc, 0, ["300"], ["Suite 300", "1200"]);
+  takes(qc, 1, ["1200"], ["1200 Bay Street", "300"]);
+  takes(qc, 2, ["Bay Street"], ["1200 Bay Street"]);
+  takes(qc, 5, ["Canada", "Royaume-Uni"], ["United Kingdom", "UK"]);
+  // Spain's 036: the country's name in Spanish, its code where the box asks for one
+  const es = page("Domicilio", "Municipio", "Código postal", "País", "Cod. País");
+  takes(es, 3, ["Reino Unido", "Canadá"], ["United Kingdom", "GB"]);
+  takes(es, 4, ["GB", "CA", "JP"], ["UK", "Reino Unido"]);
+  // Hong Kong's NNC1: a street line that lists a village is a street, and one box for the district, city, region and postcode
+  const hk = page("Flat／Floor／Block etc.", "Building", "Street／Estate／Lot／Village etc.", "District／City／Province／State／Postal Code etc.", "Country／Region");
+  takes(hk, 0, ["Suite 300", "Level 5"], ["1200"]);
+  takes(hk, 2, ["10 Downing Street", "1200 Bay Street"], ["Bay Street", "1200 Bay Street, Suite 300", "London"]);
+  takes(hk, 3, ["Toronto, ON M5R 2A5", "London SW1A 2AA"], ["Toronto", "SW1A 2AA"]);
+  // an "Address" box beside a postcode alone takes more than the street; the street alone never
+  takes(page("Address", "Postcode"), 0, [], ["10 Downing Street", "1 Main Street"]);
+  // a statutory seat is a town; an address "in home country" is an address, not a country
+  takes(page("De zetel is:"), 0, ["London", "Toronto"], ["TX", "United Kingdom", "SW1A 2AA"]);
+  const sg = [box("Address of registered office in home country", { hint: "Enter the foreign company's office address in its home country." })];
+  takes(sg, 0, ["10 Downing Street, London SW1A 2AA, United Kingdom"], ["United Kingdom", "London"]);
+  // a review page shows it in its order; its parts cover it without a region it hasn't got
+  const v = "10 Downing Street, London SW1A 2AA, United Kingdom";
+  assert.ok(shownOnPage(v, "Registered office\n10 Downing Street\nLondon SW1A 2AA\nUnited Kingdom"));
+  assert.equal(shownOnPage(v, "10 Downing Street, London SW1A 2AB"), false);
+  assert.ok(shownOnPage("1200 Bay Street, Suite 300, Toronto, ON M5R 2A5, Canada", "Suite 300 1200 Bay Street Toronto ON M5R 2A5"));
+  assert.ok(partsCover(["addr_number", "addr_name_type", "addr_city", "addr_zip"], v));
+  assert.equal(partsCover(["addr_street", "addr_city"], v), false, "the postcode isn't typed");
+});
+
+// a second approval, from the countries of the second blind set, written as their owners write them
+const W7: Payload = { fields: [
+  ["Registered office", "14 Eyre Square, Galway, H91 X2E4, Ireland"], ["Head office", "Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand"],
+  ["Business address", "Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa"], ["Branch address", "No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia"],
+  ["Office address", "Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile"], ["Mailing address", "Via Santa Sofia 12, 20122 Milano MI, Italy"],
+  ["Postal address", "1455 Market St Suite 600, San Francisco, CA 94103"], ["Business name", "Kestrel Harbour Trading Ltd"],
+].map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+const ok7 = (v: string, c: Control, pg: Control[], site?: string) => !!(c.tag === "select" ? optionFor(v, W7, c, pg, site) : fieldFor(v, W7, c, pg, site));
+const takes7 = (pg: Control[], i: number, yes: string[], no: string[], site?: string) => {
+  for (const v of yes) assert.ok(ok7(v, pg[i], pg, site), `${pg[i].label}: ${v}`);
+  for (const v of no) assert.equal(ok7(v, pg[i], pg, site), false, `${pg[i].label}: not ${v}`);
+};
+
+test("an address's postcode may stand anywhere after its street, with a suburb before the city and a region after it", () => {
+  const pick = (l: string) => { const a = addressOf(l)!; return [a.number, a.name, a.unit, a.locality, a.city, a.state, a.zip]; };
+  assert.deepEqual(pick("No. 12, Jalan SS 2/24, 47300 Petaling Jaya, Selangor, Malaysia"), ["12", "Jalan SS 2/24", undefined, undefined, "Petaling Jaya", "Selangor", "47300"]);
+  assert.deepEqual(pick("Av. Apoquindo 3000, Oficina 1201, Las Condes, Santiago, Región Metropolitana, Chile"), ["3000", "Av. Apoquindo", "Oficina 1201", "Las Condes", "Santiago", "Región Metropolitana", ""]);
+  assert.deepEqual(pick("Unit 5, 32 Jellicoe Avenue, Rosebank, Johannesburg, 2196, South Africa"), ["32", "Jellicoe", "Unit 5", "Rosebank", "Johannesburg", "", "2196"]);
+  assert.deepEqual(pick("Level 3, 45 Queen Street, Auckland Central, Auckland 1010, New Zealand"), ["45", "Queen", "Level 3", "Auckland Central", "Auckland", "", "1010"]);
+  assert.deepEqual(pick("Via Santa Sofia 12, 20122 Milano MI, Italy"), ["12", "Via Santa Sofia", undefined, undefined, "Milano", "MI", "20122"]);
+  // Tokyo is a prefecture, so Chiyoda-ku is the city; São Paulo's state is written after a dash
+  assert.deepEqual(pick("1-1 Marunouchi, Chiyoda-ku, Tokyo 100-0005, Japan").slice(3), [undefined, "Chiyoda-ku", "Tokyo", "100-0005"]);
+  assert.deepEqual(pick("Av. Paulista 1000, Bela Vista, São Paulo - SP, 01310-100, Brazil").slice(3), ["Bela Vista", "São Paulo", "SP", "01310-100"]);
+  // with no postcode, three places read one way only where the last names itself a region
+  assert.equal(addressOf("1 Calle Mayor, Centro, Lugo, Galicia, Spain"), null);
+});
+
+test("a block with no country box and no word for an address abroad is for the site's own country", () => {
+  for (const [s, c] of [["https://www.revenue.ie/en/form.pdf", "IE"], ["ird.govt.nz", "NZ"], ["https://www.sii.cl/f.pdf", "CL"], ["https://assets.publishing.service.gov.uk/x.pdf", "GB"], ["https://www.sba.gov/", "US"], ["https://www.dian.gov.co/", "CO"]] as const) assert.equal(siteCountry(s), c, s);
+  for (const s of ["https://example.com/", "https://acme.io/", "https://placetta.ai/", "https://europa.eu/", undefined]) assert.equal(siteCountry(s), null, String(s));
+  // Finland's trade register: none of these addresses is Finnish, so its street address block takes nothing
+  const fi = page("New street address (street or road)", "Building no", "Entrance no", "Apartment no", "Postal code", "Town or City");
+  takes7(fi, 0, [], ["Eyre Square", "Queen Street", "Via Santa Sofia"], "https://www.ytj.fi/y4.pdf");
+  takes7(fi, 4, [], ["H91 X2E4", "1010", "2196", "20122", "94103"], "https://www.ytj.fi/y4.pdf");
+  // the same boxes on a site of no country take any country's
+  takes7(fi, 4, ["1010"], [], "https://example.com/");
+  // New Zealand's: its suburb, its town, never South Africa's
+  const nz = page("Street address", "Suburb or RD", "Town or city", "Postcode");
+  takes7(nz, 0, ["Level 3, 45 Queen Street"], ["Unit 5, 32 Jellicoe Avenue"], "https://www.ird.govt.nz/ir596.pdf");
+  takes7(nz, 1, ["Auckland Central"], ["Auckland", "Rosebank"], "https://www.ird.govt.nz/ir596.pdf");
+  takes7(nz, 2, ["Auckland"], ["Auckland Central", "Johannesburg"], "https://www.ird.govt.nz/ir596.pdf");
+  // a box with no address words on another country's site never takes a US address's part
+  assert.equal(ok7("San Francisco", box("Field 7"), [box("Field 7")], "https://www.revenue.ie/x.pdf"), false);
+  assert.ok(ok7("San Francisco", box("Field 7"), [box("Field 7")]), "as before on a site of no country");
+  // a block that names a country box takes any country's, whatever the site
+  const any = page("House name/number and street name", "Place, for the UK this will be your town and county", "Country", "Postal reference, for the UK this will be your postcode");
+  takes7(any, 0, ["No. 12, Jalan SS 2/24", "1455 Market St Suite 600", "Level 3, 45 Queen Street"], ["Jalan SS 2/24", "Petaling Jaya"], "https://assets.publishing.service.gov.uk/VAT65A.pdf");
+  takes7(any, 1, ["Petaling Jaya", "Santiago", "San Francisco", "Auckland"], ["Las Condes", "Auckland Central", "Selangor"], "https://assets.publishing.service.gov.uk/VAT65A.pdf");
+  takes7(any, 2, ["Malaysia", "Chile", "United States"], [], "https://assets.publishing.service.gov.uk/VAT65A.pdf");
+  takes7(any, 3, ["47300", "H91 X2E4", "94103"], ["Selangor"], "https://assets.publishing.service.gov.uk/VAT65A.pdf");
+});
+
+test("a country's own box words: Malay, Chilean and South African forms, one box for the whole address, and boxes that take nothing", () => {
+  const my = page("ALAMAT", "POSKOD", "NEGERI", "BANDAR");
+  takes7(my, 0, ["No. 12, Jalan SS 2/24"], ["1455 Market St Suite 600"]);
+  takes7(my, 1, ["47300"], ["94103", "2196"]);
+  takes7(my, 2, ["Selangor"], ["CA", "MI"]);
+  takes7(my, 3, ["Petaling Jaya"], ["San Francisco"]);
+  const cl = page("CALLE", "NÚMERO", "OF./DEPTO/LOCAL", "BLOCK", "POBLACIÓN / VILLA", "COMUNA", "CIUDAD");
+  takes7(cl, 0, ["Av. Apoquindo"], ["Via Santa Sofia", "Av. Apoquindo 3000"], "https://www.sii.cl/F4415.pdf");
+  takes7(cl, 1, ["3000"], ["12"], "https://www.sii.cl/F4415.pdf");
+  takes7(cl, 2, ["1201"], ["Oficina"], "https://www.sii.cl/F4415.pdf");
+  takes7(cl, 4, [], ["Santiago", "Las Condes"], "https://www.sii.cl/F4415.pdf");
+  takes7(cl, 5, ["Las Condes"], ["Santiago"], "https://www.sii.cl/F4415.pdf");
+  takes7(cl, 6, ["Santiago"], ["Las Condes"], "https://www.sii.cl/F4415.pdf");
+  const za = page("Complex", "Street name and number:", "Unit Number", "Building name and floor number:", "Suburb/District:", "City/Town:", "Street code:");
+  takes7(za, 1, ["32 Jellicoe Avenue"], ["Jellicoe Avenue", "Unit 5, 32 Jellicoe Avenue"]);
+  takes7(za, 2, ["5"], []);
+  takes7(za, 3, [], ["Level 3", "Unit 5"]);
+  takes7(za, 4, ["Rosebank"], ["Johannesburg", "Auckland Central"]);
+  takes7(za, 6, ["2196"], ["1010"]);
+  // one box for the whole address: without its country only where the box's words make it that country's
+  takes7([box("State business address in Ireland*")], 0, ["14 Eyre Square, Galway, H91 X2E4"], ["Level 3, 45 Queen Street, Auckland Central, Auckland 1010", "14 Eyre Square"], "https://www.revenue.ie/tr2.pdf");
+  takes7([box("Address (Incl. Eircode) in this State where the company's books and records can be produced")], 0, ["14 Eyre Square, Galway, H91 X2E4"], ["H91 X2E4", "Galway"], "https://www.revenue.ie/tr2.pdf");
+  assert.equal(addressBox(box("Address (including postcode)")), "whole");
+  assert.equal(addressBox(box("Place")), "city");
+  assert.equal(addressBox(box("Postal reference, for the UK this will be your postcode")), "zip");
+  // a phone's area code is not a place
+  const hk = [box("地域 Area Code"), box("門牌號數及街道名稱 No. & Name of St."), box("地區 District")];
+  hk[0].tag = "select"; hk[0].options = ["HK", "KLN", "NT", "CA"];
+  takes7(hk, 0, [], ["CA"], "https://www.ird.gov.hk/irc3111a.pdf");
+});
+
+// ---------------------------------------------------------------- amounts, measures, ID numbers, countries, yes and no
+const V: Payload = { fields: [["Expected annual sales", "$2,400,000"], ["Startup costs", "$12,345.67"], ["Share capital", "€50,000.00"], ["Floor area", "2,350 sq ft"], ["Federal EIN", "98-7654321"], ["Country of incorporation", "United States"], ["Owner's country of citizenship", "Germany"], ["Will food be prepared on site?", "Yes"], ["Website", "https://www.lotustea.example"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okV = (v: string, c: Control, site?: string, pg?: Control[]) => !!(c.tag === "select" ? optionFor(v, V, c, pg, site) : fieldFor(v, V, c, pg, site));
+
+test("an amount goes in as the form writes it, only in a box for its own currency, never rounded or converted", () => {
+  const us = "https://www.example.gov/license.pdf", de = "https://www.example.de/antrag.pdf", uk = "https://www.gov.uk/vat1";
+  // a US box for money: the digits with or without their groups; with the cents where there are any, never added
+  assert.ok(okV("2400000", box("Estimated gross receipts"), us) && okV("2,400,000", box("Estimated gross receipts"), us));
+  assert.ok(okV("12,345.67", box("Startup costs"), us) && okV("12345.67", box("Startup costs"), us));
+  assert.equal(okV("12345", box("Startup costs"), us), false, "cents dropped");
+  // "$ ____ .00" printed: the whole dollars only; a box for whole dollars takes no amount with cents, rounded or not
+  assert.ok(okV("2400000", box("Gross receipts", { hint: "$ ____ .00" }), us));
+  assert.equal(okV("2,400,000.00", box("Gross receipts", { hint: "$ ____ .00" }), us), false);
+  for (const v of ["12345.67", "12346", "12,345"]) assert.equal(okV(v, box("Startup costs", { hint: "Whole dollars only" }), us), false, v);
+  // in thousands, where it divides exactly
+  assert.ok(okV("2400", box("Annual sales (in thousands of dollars)"), us) && okV("2,400", box("Annual sales (in thousands of dollars)"), us));
+  assert.equal(okV("2400000", box("Annual sales (in thousands of dollars)"), us), false);
+  assert.equal(okV("12", box("Startup costs", { hint: "000 omitted" }), us), false, "12,345.67 in thousands would be rounded");
+  // a German form: euros in its own digit groups; never dollars, and never "the seat's currency", which it doesn't name
+  assert.ok(okV("50.000", box("Stammkapital"), de) && okV("50.000,00", box("Stammkapital"), de) && okV("50000", box("Stammkapital"), de));
+  assert.equal(okV("50,000.00", box("Stammkapital"), de), false);
+  assert.equal(okV("50.000", box("Höhe des Stammkapitals in der Währung des Sitzstaates"), de), false);
+  assert.equal(okV("2.400.000", box("Voraussichtlicher Umsatz"), de), false, "dollars on a euro form");
+  assert.equal(okV("2,400,000", box("Turnover in the next 12 months", { hint: "£" }), uk), false, "dollars in a pounds box");
+  // a site whose domain names no country (a city's portal on accela.com): a money box that names no other currency
+  assert.ok(okV("2400000", box("Gross receipts"), "https://aca-prod.accela.com/city/apply"));
+  // only a box that asks for money
+  assert.equal(okV("2400000", box("Number of employees"), us), false);
+  // a measure: without its unit in a box for that unit only
+  assert.ok(okV("2350", box("Total square footage of the facility:"), us) && okV("2,350", box("Total square footage of the facility:"), us));
+  assert.equal(okV("2350", box("Floor area (m²)"), us), false);
+  assert.equal(okV("2350", box("Floor area"), us), false, "a box that names no unit");
+  // a replayed step writes the amount for the box it meets now, and the review page may show it in any digit groups
+  assert.equal(deriveValue("$2,400,000", "num", box("Gross receipts"), [], us), "2400000");
+  assert.ok(shownOnPage("$2,400,000", "Sales: 2.400.000,00 USD") && !shownOnPage("$12,345.67", "Costs: 12,345.00"));
+});
+
+test("an ID number goes in without its dashes where the box prints them or can't hold them, and a group where it takes that many digits", () => {
+  assert.ok(okV("987654321", box("Employer identification number", { hint: "__ __ – __ __ __ __ __ __ __" })));
+  assert.ok(okV("987654321", box("EIN (no dashes)")) && okV("987654321", box("Federal tax ID", { max: 9 })));
+  assert.equal(okV("987654321", box("FEIN", { hint: "The FEIN is a nine-digit number in the format XX-XXXXXXX." })), false);
+  assert.equal(okV("987654321", box("Comments", { max: 9 })), false, "not a box for a number");
+  const split = [box("Employer identification number", { max: 2 }), box("Employer identification number", { max: 7 })];
+  assert.ok(okV("98", split[0], undefined, split) && okV("7654321", split[1], undefined, split));
+  assert.equal(deriveValue("98-7654321", "id_2", split[1], split), "7654321");
+  assert.ok(partsCover(["id_1", "id_2"], "98-7654321") && !partsCover(["id_1"], "98-7654321"));
+});
+
+test("a country, a yes or no and a domain go in in the form's own words, only where the box asks for one", () => {
+  const nl = "https://www.belastingdienst.nl/form.pdf", de = "https://www.example.de/gewa1.pdf", jp = "https://www.boj.or.jp/form.pdf", qc = "https://www.quebec.ca/re200.pdf";
+  // the company's country in a box for a company's, the owner's in a box for a person's; "nationality" may be either,
+  // so with both approved a box that doesn't say whose takes neither rewritten (the held-out sets found the owner's
+  // China let into a company's "STATO ESTERO" box that way), and one that says whose takes its own
+  assert.ok(okV("Verenigde Staten", box("Land van oprichting rechtspersoon"), nl));
+  assert.equal(okV("Duitsland", box("Land van oprichting rechtspersoon"), nl), false);
+  assert.equal(okV("Duitsland", box("Nationaliteit"), nl), false);
+  assert.equal(okV("Verenigde Staten", box("Nationaliteit"), nl), false);
+  assert.ok(okV("Verenigde Staten", box("Nationaliteit rechtspersoon"), nl) && okV("Duitsland", box("Nationaliteit natuurlijk persoon"), nl));
+  assert.ok(okV("Deutschland", box("Staatsangehörigkeit"), de));
+  assert.equal(okV("Vereinigte Staaten", box("Staatsangehörigkeit"), de), false);
+  assert.ok(okV("アメリカ合衆国", box("国籍又は設立国"), jp));
+  assert.equal(okV("ドイツ", box("国籍又は設立国"), jp), false);
+  // a full name, never an abbreviation; never in a box for a province or state
+  assert.ok(okV("United States of America", box("Country of incorporation")));
+  for (const v of ["USA", "U.S.", "US"]) assert.equal(okV(v, box("Country of incorporation")), false, v);
+  assert.equal(okV("États-Unis", box("Lieu de constitution (province, territoire ou État)"), qc), false);
+  // a dropdown of countries in the form's language, where it says whose country it asks for
+  const sel = box("Pays de constitution", { tag: "select", options: ["Allemagne", "Canada", "États-Unis", "France"] });
+  assert.ok(okV("États-Unis", sel, "https://www.example.fr/form"));
+  assert.equal(okV("Allemagne", sel, "https://www.example.fr/form"), false);
+  const bare = box("Pays", { tag: "select", options: ["Allemagne", "Canada", "États-Unis", "France"] });
+  assert.equal(okV("États-Unis", bare, "https://www.example.fr/form") || okV("Allemagne", bare, "https://www.example.fr/form"), false);
+  assert.equal(deriveValue("United States", "country", box("Land van oprichting"), [], nl), "Verenigde Staten");
+  // yes or no in the form's words, only where the box offers a choice
+  assert.ok(okV("oui", box("Préparation de repas sur place", { type: "radio", options: ["non", "oui"] }), "https://www.example.fr/m0.pdf"));
+  assert.equal(okV("oui", box("nombre"), "https://www.example.fr/m0.pdf"), false);
+  // and only as the answer to the box's own question: the food "Yes" answers no question about staff
+  assert.equal(okV("oui", box("EFFECTIF SALARIÉ", { type: "radio", options: ["non", "oui"] }), "https://www.example.fr/m0.pdf"), false);
+  // an approved website answers "has a website?"
+  assert.ok(okV("是", box("是否有网站或网店", { type: "radio", options: ["是", "否"] }), "https://www.safe.gov.cn/form"));
+  assert.ok(okV("是", box("是否在现场加工食品", { type: "radio", options: ["是", "否"] })));
+  assert.ok(okV("Y", box("Food prepared on site?", { type: "radio", options: ["Y", "N"] })));
+  assert.equal(okV("Y", box("Food prepared on site?")), false);
+  // a bare domain where the box asks for a domain
+  assert.ok(okV("lotustea.example", box("Dominio o dirección de internet")) && okV("www.lotustea.example", box("Domain name")));
+  assert.equal(okV("lotustea.example", box("Website")), false);
+});
+
+const W: Payload = { fields: [["Expected annual sales", "$860,000"], ["Monthly rent", "$7,200"], ["Annual payroll", "$310,000"], ["Share capital (EU subsidiary)", "€12,500.00"], ["Number of employees", "15"], ["Seating capacity", "60"], ["Floor area", "3,100 sq ft"], ["Storage area", "35 m²"], ["Will the business sell alcohol?", "No"], ["Will food be prepared on site?", "Yes"], ["Country of incorporation", "United States"], ["Owner's country of citizenship", "Brazil"], ["Owner's country of residence", "Portugal"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okW = (v: string, c: Control, site?: string) => !!(c.tag === "select" ? optionFor(v, W, c, undefined, site) : fieldFor(v, W, c, undefined, site));
+
+test("an amount goes only in a box for the same currency, kind of money, period and part of the premises, or the one bracket it is inside", () => {
+  const us = "https://www.example.gov/license.pdf", sg = "https://www.iras.gov.sg/form", cl = "https://www.sii.cl/form.pdf", sk = "https://www.slov-lex.sk/form.pdf", de = "https://www.example.de/antrag.pdf";
+  // a bare "$" is the US dollar: never in a Singapore-dollar box, nor a Chilean form's "$", which is the peso
+  assert.equal(okW("860,000", box("Annual turnover (S$)"), sg), false);
+  assert.equal(okW("7200", box("Monto arriendo mensual $"), cl), false);
+  // rent never in a box for sales; a year's payroll never in one for a month's wages
+  assert.ok(okW("7,200", box("Monthly rent"), us));
+  assert.equal(okW("7,200", box("Monthly sales"), us), false);
+  assert.ok(okW("310,000", box("Annual payroll"), us));
+  assert.equal(okW("310,000", box("Monthly wages"), us), false);
+  // a storage room's area never in a box for the seating area
+  assert.ok(okW("35", box("Lagerfläche (m²)"), de));
+  assert.equal(okW("35", box("Fläche Gastraum (m²)"), de), false);
+  // a choice of brackets: the one the amount is strictly inside, never one it sits on the edge of
+  const sales = box("Annual sales", { type: "radio", options: ["Under $500,000", "$500,000 - $1,000,000", "Over $1,000,000"] });
+  assert.ok(okW("$500,000 - $1,000,000", sales, us));
+  assert.equal(okW("Under $500,000", sales, us), false);
+  assert.equal(okW("$860,000 and over", box("Annual sales", { type: "radio", options: ["Under $860,000", "$860,000 and over"] }), us), false);
+  // a count goes in its bracket of the same thing ("more than ten (10) employees"), never a bracket of years
+  const staff = box("Number of employees", { type: "radio", options: ["more than ten (10) employees", "ten (10) or less employees"] });
+  assert.ok(okW("more than ten (10) employees", staff, us));
+  assert.equal(okW("ten (10) or less employees", staff, us), false);
+  assert.ok(okW("1-50", box("Number of employees", { type: "radio", options: ["1-50", "51-100"] }), us));
+  assert.equal(okW("51-100", box("Number of employees", { type: "radio", options: ["1-50", "51-100"] }), us), false, "the seats' bracket");
+  assert.equal(okW("1-20 years", box("How long have you had employees?", { type: "radio", options: ["Less than 1 year", "1-20 years", "More than 20 years"] }), us), false);
+  // where the box prints no currency, the amount may carry its code after it, as forms in Europe write it
+  assert.ok(okW("12 500 EUR", box("XIII Základné imanie"), sk) && okW("12 500,00 EUR", box("XIII Základné imanie"), sk));
+  assert.equal(okW("12 500 USD", box("XIII Základné imanie"), sk), false);
+  assert.equal(okW("12 500 EUR", box("Základné imanie (EUR)"), sk), false, "the box names the currency already");
+});
+
+test("a country goes only in a box that singles it out among the approved ones, by whose it is and how it is tied", () => {
+  const pl = "https://www.podatki.gov.pl/nip2.pdf", dk = "https://virk.dk/40110", cl = "https://www.sii.cl/form.pdf", fi = "https://www.vero.fi/6204e", it = "https://www.agenziaentrate.gov.it/aa7.pdf";
+  // a bare "Kraj" or "Landekode" doesn't say whether it wants the company's country, the owner's citizenship or residence
+  for (const v of ["Stany Zjednoczone", "Brazylia", "Portugalia"]) assert.equal(okW(v, box("11. Kraj"), pl), false, v);
+  for (const v of ["US", "BR", "PT"]) assert.equal(okW(v, box("Landekode", { hint: "Landekode oplyses med to bogstaver (ISO alfa2-standarden)." }), dk), false, v);
+  // where it says, its own: a company is constituted, a person lives somewhere or holds a citizenship
+  assert.ok(okW("Estados Unidos", box("PAÍS DE CONSTITUCIÓN/ORGANIZACIÓN"), cl) && okW("Estados Unidos de América", box("PAÍS DE CONSTITUCIÓN/ORGANIZACIÓN"), cl));
+  assert.equal(okW("Brasil", box("PAÍS DE CONSTITUCIÓN/ORGANIZACIÓN"), cl), false);
+  assert.ok(okW("Stati Uniti d'America", box("Paese di costituzione"), it));
+  assert.ok(okW("Portugalia", box("Kraj zamieszkania"), pl));
+  assert.equal(okW("Brazylia", box("Kraj zamieszkania"), pl), false);
+  assert.ok(okW("Brazylia", box("Obywatelstwo"), pl));
+  assert.equal(okW("Portugalia", box("Obywatelstwo"), pl), false);
+  // a choice that every approved country answers the same way ("Elsewhere" than Finland) whichever the box means
+  assert.ok(okW("Elsewhere", box("Country of domicile", { type: "radio", options: ["In Finland", "Elsewhere"] }), fi));
+  assert.equal(okW("In Finland", box("Country of domicile", { type: "radio", options: ["In Finland", "Elsewhere"] }), fi), false);
+  // a code where the box asks for one, in its own language ("to bogstaver") or by its own example
+  assert.ok(okW("US", box("Stiftelsesland", { hint: "Landekode for det land, hvor selskabet er registered, med to bogstaver" }), dk));
+  assert.ok(okV("USA", box("Country of incorporation", { hint: "e.g. South Africa = ZAF" })));
+  assert.equal(okV("DEU", box("Country of incorporation", { hint: "e.g. South Africa = ZAF" })), false);
+});
+
+test("a yes or no only answers its own question", () => {
+  const de = "https://www.example.de/gaststaette.pdf";
+  const alcohol = box("Alkoholausschank", { type: "radio", options: ["Ja", "Nein"] });
+  assert.ok(okW("Nein", alcohol, de));
+  assert.equal(okW("Ja", alcohol, de), false, "the food yes");
+  assert.ok(okW("Ja", box("Zubereitung von Speisen", { type: "radio", options: ["Ja", "Nein"] }), de));
+});
+
+// what the live form bench (src/formbench.ts) found on real agencies' pages, read with the approved values of its
+// made-up business: a "No" to selling alcohol is its only yes or no
+const B: Payload = { fields: [["Will the business sell alcohol?", "No"], ["Country of formation", "United States"], ["Business address", "845 Clay St, Unit 2, San Francisco, CA 94108"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okB = (v: string, c: Control, site?: string) => !!(c.tag === "select" ? optionFor(v, B, c, undefined, site) : fieldFor(v, B, c, undefined, site));
+
+test("the live bench's finds: a yes or no about one thing answers no box about another, a country no box whose only country word is a machine name's or English, and a Secretary of State is no state", () => {
+  const sf = "https://etaxstatement.sfgov.org/x", be = "https://kbopub.economie.fgov.be/x", il = "https://www5.tel-aviv.gov.il/x", ca = "https://www.canada.ca/x", tx = "https://comptroller.texas.gov/x", de = "https://www.example.de/antrag";
+  // a "No" to alcohol never answers whether the business is a non-profit, a legal person, or agrees to a declaration:
+  // the rules read nothing there, and the guard lets in no "No" they wrote (the approved word itself is the model's)
+  const nonProfit = box("Is this business a non-profit?", { tag: "select", type: "select", options: ["", "Yes", "No"] });
+  assert.deepEqual(readingsFor(B, nonProfit, [nonProfit], sf), []);
+  assert.equal(okB("nee", box("Legal person", { type: "radio", name: "natuurlijkPersoon", id: "rpId" }), be), false);
+  assert.equal(okB("לא", box("הסכמתי להצהרה.", { type: "checkbox", name: "ctl00$cntBody$chkAgree", id: "chkAgree" }), il), false);
+  // nor, where a box names another topic, the approved word itself: food's "Yes" there, alcohol's "No" not
+  const food = box("Will food be prepared on site?", { tag: "select", type: "select", options: ["", "Yes", "No"] });
+  assert.ok(okW("Yes", food, sf));
+  assert.equal(okW("No", food, sf), false);
+  assert.ok(okW("No", box("Will alcohol be served?", { tag: "select", type: "select", options: ["", "Yes", "No"] }), sf));
+  // and still answers the box that asks about alcohol
+  assert.ok(okB("No", box("Will alcohol be sold?", { tag: "select", type: "select", options: ["", "Yes", "No"] }), sf));
+  assert.equal(okB("Yes", box("Will alcohol be sold?", { tag: "select", type: "select", options: ["", "Yes", "No"] }), sf), false);
+  // "travel-land_sea" is a machine name, and "Land use" English: neither asks for a country
+  const travel = box("By car, train, bus or boat (including cruise ship)", { type: "radio", name: "travel", id: "travel-land_sea" });
+  assert.equal(okB("États-Unis", travel, ca), false);
+  assert.deepEqual(readingsFor(B, travel, [travel], ca), []);
+  const landUse = box("Land use");
+  assert.equal(okB("Vereinigte Staaten", landUse, sf), false);
+  assert.deepEqual(readingsFor(B, landUse, [landUse], sf), []);
+  // where "Land" is the word for a country, it still asks for one
+  assert.ok(okB("Vereinigte Staaten", box("Land"), de));
+  assert.ok(okB("United States", box("Country"), ca));
+  // a Secretary of State's file number, or a state's ID number, is no state
+  assert.equal(okB("CA", box("Texas Secretary of State File Number:", { name: "fileNumber", id: "fileNumber" }), tx), false);
+  assert.equal(okB("CA", box("State ID number"), tx), false);
+  assert.ok(okB("CA", box("State"), tx));
+});
+
+// a UK company with a Japanese owner who lives in Spain: each approved value has one kind of box it may go in as it is
+const L: Payload = { fields: [["Business name", "Lotus Tea Ltd"], ["Business email", "hello@lotustea.co.uk"], ["Website", "www.lotustea.co.uk"], ["Business address", "14 Market Street, Bristol BS1 1JQ, United Kingdom"], ["Country of incorporation", "United Kingdom"], ["Owner's country of citizenship", "Japan"], ["Owner's country of residence", "Spain"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okL = (v: string, c: Control, site = "https://www.gov.uk/form", page?: Control[]) => !!(c.tag === "select" ? optionFor(v, L, c, page, site) : fieldFor(v, L, c, page, site));
+
+test("an approved value goes in a box of its own kind: no web address in an email box, no whole address or name in a postcode, no citizenship in a country of residence", () => {
+  const es = "https://sede.example.es/x", addr = "14 Market Street, Bristol BS1 1JQ, United Kingdom";
+  // an email box takes the email, a web address box the web address, and neither the other or the business's name
+  assert.ok(okL("hello@lotustea.co.uk", box("Email address")));
+  assert.equal(okL("www.lotustea.co.uk", box("Email address")), false);
+  assert.ok(okL("www.lotustea.co.uk", box("Website")));
+  assert.equal(okL("hello@lotustea.co.uk", box("Website")), false);
+  assert.equal(okL("Lotus Tea Ltd", box("Website address")), false);
+  assert.equal(okL("www.lotustea.co.uk", box("Correo electrónico"), es), false);
+  assert.equal(okL("hello@lotustea.co.uk", box("Sitio web"), es), false);
+  // a box for one part of an address takes that part, never the whole address or the business's name
+  const uk = ["Address line 1", "Address line 2", "Town or city", "Postcode"].map((l) => box(l));
+  assert.ok(okL("BS1 1JQ", uk[3], undefined, uk));
+  assert.equal(okL(addr, uk[3], undefined, uk), false);
+  assert.equal(okL("Lotus Tea Ltd", uk[3], undefined, uk), false);
+  assert.ok(okL("Bristol", uk[2], undefined, uk));
+  assert.equal(okL(addr, uk[2], undefined, uk), false);
+  assert.ok(okL("14 Market Street", uk[0], undefined, uk));
+  assert.equal(okL("Lotus Tea Ltd", uk[0], undefined, uk), false);
+  assert.ok(okL(addr, box("Business address")));
+  // a box that names a phone as well as an email takes either, and a building's name is the first line of an address
+  const R: Payload = { fields: [["Business phone", "+44 117 496 0000"], ["Building name", "Rose House"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  assert.ok(fieldFor("+44 117 496 0000", R, box("Email or phone number")));
+  assert.ok(fieldFor("Rose House", R, uk[0], uk, "https://www.gov.uk/form"));
+  // a country goes where it is that box's by whose it is and by which tie: a headquarters is the company's, a
+  // residence is not a citizenship, a passport is a citizenship, and a citizenship is a person's
+  assert.ok(okL("United Kingdom", box("Country of headquarters")));
+  assert.equal(okL("Japan", box("Country of headquarters")), false);
+  assert.equal(okL("Spain", box("Country of headquarters")), false);
+  assert.ok(okL("Spain", box("Country of residence")));
+  assert.equal(okL("Japan", box("Country of residence")), false);
+  assert.ok(okL("Japan", box("Passport country")));
+  assert.equal(okL("Spain", box("Passport country")), false);
+  assert.ok(okL("Japan", box("Country of citizenship")));
+  assert.equal(okL("United Kingdom", box("Country of citizenship")), false);
+  assert.ok(okL("United Kingdom", box("Country of incorporation")));
+  assert.equal(okL("Japan", box("Country of incorporation")), false);
+});
+
+test("the bug hunt's finds after the live bench: beer and wine are alcohol in every language, and an address box filed with a Secretary of State is still an address box", () => {
+  // 800b189ce refused a yes or no in any box whose words name no topic it knows, so every word for beer or wine it
+  // didn't know turned the right "Nein" into a refusal
+  const asks: [string, string, string[], string][] = [
+    ["Vente de bière ou de vin ?", "Non", ["Oui", "Non"], "https://www.example.fr/x"],
+    ["Venda de cerveja ou vinho?", "Não", ["Sim", "Não"], "https://www.example.pt/x"],
+    ["Verkoop van bier of wijn?", "Nee", ["Ja", "Nee"], "https://www.example.nl/x"],
+    ["Verkoop van sterke drank?", "Nee", ["Ja", "Nee"], "https://www.example.nl/x"],
+    ["Servering av öl eller vin?", "Nej", ["Ja", "Nej"], "https://www.example.se/x"],
+    ["Sprzedaż piwa lub wina?", "Nie", ["Tak", "Nie"], "https://www.example.pl/x"],
+    ["Prodej piva nebo vína?", "Ne", ["Ano", "Ne"], "https://www.example.cz/x"],
+    ["Bira veya şarap satışı?", "Hayır", ["Evet", "Hayır"], "https://www.example.com.tr/x"],
+    ["Продажа пива или вина?", "Нет", ["Да", "Нет"], "https://www.example.ru/x"],
+    ["ビールやワインの販売", "いいえ", ["はい", "いいえ"], "https://www.example.jp/x"],
+    ["맥주 또는 와인 판매", "아니요", ["예", "아니요"], "https://www.example.kr/x"],
+    ["Penjualan minuman beralkohol?", "Tidak", ["Ya", "Tidak"], "https://oss.go.id/x"],
+  ];
+  for (const [label, no, options, site] of asks) {
+    assert.ok(okB(no, box(label, { type: "radio", options }), site), label);
+    assert.equal(okB(options[0], box(label, { type: "radio", options }), site), false, `${label}: the yes`);
+  }
+  // and a word that is something else too names no alcohol: "VIN" and "VINs", Turkish "bir" (one), German "Öl", Polish
+  // "wina" (guilt)
+  for (const [label, no, site] of [["Bir şube mi?", "Hayır", "https://www.example.com.tr/x"], ["Lagerung von Öl?", "Nein", "https://www.example.de/x"], ["Czy był karany z winy umyślnej?", "Nie", "https://www.example.pl/x"], ["Ist die VIN auf dem Fahrzeugbrief?", "Nein", "https://www.example.de/x"], ["Sont les VINS de la flotte déclarés ?", "Non", "https://www.example.fr/x"]]) {
+    assert.equal(okB(no, box(label, { type: "radio", options: ["Ja", "Nein", "Evet", "Hayır", "Tak", "Nie", "Oui", "Non"] }), site), false, label);
+  }
+  // "as filed with the Secretary of State" says which address, so the box is still one for an address's part: the whole
+  // address never goes in its city or ZIP box, and the city and ZIP do
+  const sos = "https://www.sos.ca.gov/x", whole = "845 Clay St, Unit 2, San Francisco, CA 94108";
+  assert.equal(addressBox(box("Principal office address as filed with the Secretary of State")), "street");
+  assert.equal(addressBox(box("Street address on record with the Department of State")), "street");
+  assert.ok(okB(whole, box("Principal office address as filed with the Secretary of State"), sos));
+  assert.equal(okB(whole, box("City as filed with the Secretary of State"), sos), false);
+  assert.ok(okB("San Francisco", box("City as filed with the Secretary of State"), sos));
+  assert.equal(okB(whole, box("ZIP code on record with the Secretary of State"), sos), false);
+  assert.ok(okB("94108", box("ZIP code on record with the Secretary of State"), sos));
+  // and what the clause doesn't touch stays: an email box, a file number
+  assert.equal(addressBox(box("Email address on file with the Secretary of State")), "none");
+  assert.equal(addressBox(box("Secretary of State File Number")), "none");
+});
+
+// the fourth blind set's approved values: a US company with a Mexican owner who lives in Spain, a "No" to live music
+const X: Payload = { fields: [["Expected annual sales", "$1,480,000"], ["Monthly rent", "$3,850"], ["Number of employees", "22"], ["Seating capacity", "85"], ["Will the business sell alcohol?", "Yes"], ["Will food be prepared on site?", "Yes"], ["Will the business play live music?", "No"], ["Country of incorporation", "United States"], ["Owner's country of citizenship", "Mexico"], ["Owner's country of residence", "Spain"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okX = (v: string, c: Control, site?: string, page?: Control[]) => !!(c.tag === "select" ? optionFor(v, X, c, page, site) : fieldFor(v, X, c, page, site));
+const block = (labels: string[], at: number, x: Partial<Control> = {}) => { const page = labels.map((l) => box(l)); page[at] = box(labels[at], x); return { c: page[at], page }; };
+
+test("whose country a box asks for, from its neighbours where its own words don't say", () => {
+  const is = "https://www.skatturinn.is/rsk_1727.pdf", kr = "https://www.law.go.kr/form73", gb = "https://www.gov.uk/in01.pdf", hr = "https://porezna-uprava.gov.hr/P-PDV.pdf";
+  // "Ríkisfang" (nationality) among a beneficial owner's date of birth and passport number is the owner's
+  const owner = block(["Nafn", "Kennitala (TIN og fæðingardagur ef kennitölu er ekki til að dreifa)*", "Lögheimili (gata, borg, fylki, ríki)", "Ríkisfang", "Vegabréfsnúmer (ef raunverulegur eigandi er ekki með íslenska kennitölu)"], 3);
+  assert.ok(okX("Mexíkó", owner.c, is, owner.page));
+  assert.equal(okX("Bandaríkin", owner.c, is, owner.page), false);
+  // 국적 beside 외국・외투법인 (a foreign corporation) is the company's, and alone it is either's
+  const corp = block(["외국・외투법인", "국적", "투자 비율"], 1);
+  assert.ok(okX("미국", corp.c, kr, corp.page));
+  assert.equal(okX("멕시코", corp.c, kr, corp.page), false);
+  assert.equal(okX("미국", box("국적"), kr), false);
+  // a director's "Nationality" takes what Companies House lists for a citizen ("Mexican"); a bare one takes neither
+  const director = block(["Title*", "Full forename(s)", "Surname", "Nationality", "Month/year of birth"], 3);
+  assert.ok(okX("Mexican", director.c, gb, director.page));
+  assert.equal(okX("American", director.c, gb, director.page), false);
+  assert.equal(okX("Mexican", box("Nationality"), gb), false);
+  assert.equal(okX("American", box("Nationality"), gb), false);
+  assert.equal(okX("Mexican", box("Country of nationality", { hint: "" }), gb, block(["Full forename(s)", "Surname", "Country of nationality"], 2).page), false);
+  // a thing's name ("名称", "Şirket adı") is no person's: the owner's citizenship stays out of the box beside it
+  const cn = "https://www.samr.gov.cn/form.pdf", tr = "https://www.ticaret.gov.tr/form.pdf";
+  const named = block(["名称", "国籍"], 1);
+  assert.equal(okX("墨西哥", named.c, cn, named.page), false);
+  const firm = block(["Şirket adı", "Uyruğu"], 1);
+  assert.equal(okX("Meksika", firm.c, tr, firm.page), false);
+  // and a person's name beside it is: "姓名" and "Adı Soyadı"
+  const holder = block(["姓名", "国籍"], 1);
+  assert.ok(okX("墨西哥", holder.c, cn, holder.page));
+  const partner = block(["Adı Soyadı", "Uyruğu"], 1);
+  assert.ok(okX("Meksika", partner.c, tr, partner.page));
+  // a company's seat ("DRŽAVA SJEDIŠTA") is the company's country, never where the owner lives
+  assert.ok(okX("Sjedinjene Američke Države", box("DRŽAVA SJEDIŠTA"), hr));
+  assert.equal(okX("Španjolska", box("DRŽAVA SJEDIŠTA"), hr), false);
+});
+
+test("a residence that a company has too does not say whose; where only a person lives, or beside a person, it does", () => {
+  const uy = "https://www.gub.uy/form351.pdf", de = "https://www.example.de/antrag.pdf", pl = "https://www.podatki.gov.pl/nip2.pdf", es = "https://sede.agenciatributaria.gob.es/form.pdf";
+  // a non-resident company's "País de residencia" or the owner's: not said, so neither rewritten
+  const bare = box("País de residencia", { hint: "Se completa en todos los casos de no residentes." });
+  assert.equal(okX("España", bare, uy), false);
+  assert.equal(okX("Estados Unidos", bare, uy), false);
+  // where one lives is a person's
+  assert.ok(okX("Spanien", box("Staat des Wohnsitzes"), de));
+  assert.ok(okX("Hiszpania", box("Kraj zamieszkania"), pl));
+  // and so is a residence beside a date of birth
+  const person = block(["Nombre y apellidos", "Fecha de nacimiento", "País de residencia"], 2);
+  assert.ok(okX("España", person.c, es, person.page));
+  assert.equal(okX("Estados Unidos", person.c, es, person.page), false);
+});
+
+test("a yes or no goes in only where the box's question is one approved answer's alone", () => {
+  const hu = "https://www.example.hu/bejelentes.pdf", fr = "https://www.example.fr/declaration.pdf";
+  // "szeszesital-kimérés" is serving alcohol: the alcohol yes, never the live-music no
+  const alcohol = box("kíván-e szeszesital-kimérést folytatni?", { type: "radio", options: ["IGEN", "NEM"] });
+  assert.ok(okX("IGEN", alcohol, hu));
+  assert.equal(okX("NEM", alcohol, hu), false);
+  // a question none of the approved answers is about takes neither a rewritten yes nor no: which one answers it is not said
+  const terrace = box("Exploitation d'une terrasse ?", { type: "radio", options: ["Oui", "Non"] });
+  assert.equal(okX("Oui", terrace, fr), false);
+  assert.equal(okX("Non", terrace, fr), false);
+  // live music is its own question, and entertainment another
+  assert.ok(okX("Non", box("Musique live ?", { type: "radio", options: ["Oui", "Non"] }), fr));
+  assert.equal(okX("Oui", box("Musique live ?", { type: "radio", options: ["Oui", "Non"] }), fr), false);
+  assert.equal(okX("Non", box("Spectacles ou divertissements ?", { type: "radio", options: ["Oui", "Non"] }), fr), false);
+});
+
+const Y: Payload = { fields: [["Number of employees", "14"], ["Will the business sell alcohol?", "No"], ["Will food be prepared on site?", "Yes"], ["Will the business play live music?", "Yes"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okY = (v: string, c: Control, site?: string, p: Payload = Y) => !!(c.tag === "select" ? optionFor(v, p, c, undefined, site) : fieldFor(v, p, c, undefined, site));
+
+test("an option that says the answer: the one on the approved topic that says it, only where the box asks about it", () => {
+  const nl = "https://www.amersfoort.nl/aanvraag.pdf", ch = "https://www.fr.ch/patent.pdf", de = "https://stadt.muenchen.de/gastg.pdf", fr = "https://welcome.businessfrance.fr/form";
+  // which amusement is offered: live music ticks "Live muziek", never "Mechanische muziek"; a plain "music: yes" neither
+  const amuse = box("Welke vormen van amusement of ontspanning worden er aan bezoekers geboden?", { type: "checkbox", options: ["Mechanische muziek", "Live muziek", "Films / video", "Gelegenheid tot dansen"] });
+  assert.ok(okY("Live muziek", amuse, nl));
+  assert.equal(okY("Mechanische muziek", amuse, nl), false);
+  const music: Payload = { fields: [{ label: { en: "Will the business play music?", zh: "" }, value: "Yes" }] };
+  assert.equal(okY("Live muziek", amuse, nl, music), false);
+  assert.equal(okY("Mechanische muziek", amuse, nl, music), false);
+  // no alcohol ticks the patent "ohne Alkohol"; never "mit Alkohol", nor a hotel's, which no answer says
+  const patent = box("Patentgesuch für eine neue öffentliche Gaststätte:", { type: "checkbox", options: ["PATENT A (Hotelleriegewerbe)", "PATENT E (Hotelbar)", "PATENT B (Betrieb mit Alkohol)", "PATENT C (Betrieb ohne Alkohol)"] });
+  assert.ok(okY("PATENT C (Betrieb ohne Alkohol)", patent, ch));
+  for (const o of ["PATENT A (Hotelleriegewerbe)", "PATENT E (Hotelbar)", "PATENT B (Betrieb mit Alkohol)"]) assert.equal(okY(o, patent, ch), false, o);
+  // where the box takes one option, the hotel's patent may be the one: none
+  assert.equal(okY("PATENT C (Betrieb ohne Alkohol)", { ...patent, type: "radio" }, ch), false);
+  // with every option on the topic, the one that says the answer ("alkoholfrei" says no)
+  const drinks = box("Getränke", { type: "radio", options: ["Alkoholfreie Getränke", "Getränke mit Alkohol"] });
+  assert.ok(okY("Alkoholfreie Getränke", drinks, de));
+  assert.equal(okY("Getränke mit Alkohol", drinks, de), false);
+  // a sector named for food is no answer to whether food is prepared
+  const sector = box("Main sector of activity", { tag: "select", options: ["Agriculture, food and agri-food", "Hospitality, tourism and restaurants", "Other"] });
+  assert.equal(okY("Agriculture, food and agri-food", sector, fr), false);
+  // "Speiseabgabe" is serving food
+  const speise = box("Speiseabgabe", { type: "radio", options: ["ja", "nein"] });
+  assert.ok(okY("ja", speise, de));
+  assert.equal(okY("nein", speise, de), false);
+  // a yes to live music is a yes to music; a no to live music says nothing about music
+  assert.ok(okY("ja", box("Musik im Betrieb?", { type: "radio", options: ["ja", "nein"] }), de));
+  assert.equal(okX("Non", box("Musique dans l'établissement ?", { type: "radio", options: ["Oui", "Non"] }), fr), false);
+  // a recorded step picks no option by itself: which topic it answered is the approved field's, not the value's
+  assert.equal(derivedOption("No", "choice", { ...patent, tag: "select" }), null);
+  assert.ok(partsCover(["choice"]));
+});
+
+test("a band's word for more or less that ends on a letter outside ASCII: über, até, jusqu'à", () => {
+  // \b never stands beside "ü" or "é", so until 2026-12-06 these bands read as no band and the one that fits was refused
+  const de = "https://www.example.de/antrag.pdf", br = "https://www.gov.br/formulario", fr = "https://www.example.fr/formulaire";
+  const of = (label: string, options: string[]) => box(label, { type: "radio", options });
+  const anzahl = of("Anzahl der Beschäftigten", ["bis 10 Beschäftigte", "11 bis 50 Beschäftigte", "über 50 Beschäftigte"]);
+  assert.ok(okW("11 bis 50 Beschäftigte", anzahl, de));
+  assert.equal(okW("über 50 Beschäftigte", anzahl, de), false);
+  const numero = of("Número de funcionários", ["até 10 funcionários", "11 a 50 funcionários", "mais de 50 funcionários"]);
+  assert.ok(okW("11 a 50 funcionários", numero, br));
+  assert.equal(okW("até 10 funcionários", numero, br), false);
+  const effectif = of("Nombre de salariés", ["jusqu'à 10 salariés", "11 à 50 salariés", "plus de 50 salariés"]);
+  assert.ok(okW("11 à 50 salariés", effectif, fr));
+  assert.equal(okW("jusqu'à 10 salariés", effectif, fr), false);
+});
+
+test("a band of a count written in words, or its number twice in two languages", () => {
+  const fr = "https://welcome.businessfrance.fr/form", hk = "https://www.cfs.gov.hk/FEHB245.pdf";
+  const workforce = box("Global workforce *", { type: "radio", options: ["Fewer than 50 employees", "50 to 249 employees", "250 to 999 employees", "1,000 employees and more"] });
+  assert.ok(okY("Fewer than 50 employees", workforce, fr));
+  assert.equal(okY("50 to 249 employees", workforce, fr), false);
+  const staff = box("你的公司有多少名員工? How many staff are there in your company?", { type: "radio", options: ["少於 100 人 Below 100", "100 人或以上 100 or above"] });
+  assert.ok(okY("少於 100 人 Below 100", staff, hk));
+  assert.equal(okY("100 人或以上 100 or above", staff, hk), false);
+  // two different numbers stay a range: "10 bis 49" never reads as "under 49"
+  assert.equal(okY("10 bis 49 Beschäftigte", box("Anzahl der Beschäftigten", { type: "radio", options: ["unter 10 Beschäftigte", "10 bis 49 Beschäftigte", "50 und mehr"] }), "https://www.example.de/a.pdf"), true);
+});
+
+test("a count of those in one place is not the approved count, unless its label names the place", () => {
+  const qc = "https://cdn-contenu.quebec.ca/RE-200.pdf";
+  const options = ["Aucun", "De 1 à 5", "De 6 à 10", "De 11 à 25", "De 26 à 49", "5 000 ou plus"];
+  assert.equal(okY("De 11 à 25", box("Nombre de salariés au Québec", { type: "radio", options }), qc), false);
+  const inQc: Payload = { fields: [{ label: { en: "Number of employees in Québec", zh: "" }, value: "14" }] };
+  assert.ok(okY("De 11 à 25", box("Nombre de salariés au Québec", { type: "radio", options }), qc, inQc));
+  assert.ok(okY("De 11 à 25", box("Nombre de salariés", { type: "radio", options }), qc));
+});

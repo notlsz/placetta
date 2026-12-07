@@ -64,6 +64,19 @@ class Scripted implements Model {
   }
 }
 
+/** The same stand-in, filling each page's boxes in one fill_page step (model.ts) instead of one step per box. */
+class Batched extends Scripted {
+  override async next(i: StepInput): Promise<ToolCall> {
+    const s = i.state, p = i.filing.payload;
+    const items = s.controls.flatMap((c) => {
+      const v = p.fields?.find((f) => f.label.en === c.label)?.value;
+      return v && c.value !== v && c.type !== "password" && c.label !== "Username" ? [c.tag === "select" ? { selector: c.selector, option: v } : { selector: c.selector, value: v }] : [];
+    });
+    if (items.length > 1 && !this.first.length) { this.calls++; return { name: "fill_page", input: { items } }; }
+    return super.next(i);
+  }
+}
+
 const worker = (store: Mem, model: Model, url: string, extra = {}) => new Worker({ store, model, open: openBrowser, portalOf: () => "127.0.0.1", startUrl: () => url + "/",
   dryRun: false, twoKey: 10, maxSteps: 80, maxMs: 120000, holdMs: 300, pollMs: 100, ...extra });
 const portals: { close(): Promise<void> }[] = [];
@@ -86,6 +99,34 @@ test("fills and submits, saves the confirmation, then replays from the skill wit
   assert.equal(m2.calls, 0);
   assert.ok(r2 && r2.kind === "submitted" && r2.replayed);
   assert.equal(p.submissions, 2);
+});
+
+test("fill_page fills a page's boxes in one model step: the same filing, fewer model calls, every box still guarded", async () => {
+  const p = await portal(), one = new Mem(), m1 = new Scripted();
+  assert.equal((await worker(one, m1, p.url).run(one.f))?.kind, "submitted");
+  const two = new Mem(), m2 = new Batched();
+  const r = await worker(two, m2, p.url).run(two.f);
+  assert.equal(r?.kind, "submitted");
+  assert.equal(two.f.confirmation_number, "CA-10002");
+  for (const l of ["Legal name", "Business address", "Owner name", "Title"]) assert.ok(two.f.agent_log.some((e) => e.kind === "fill" && e.en === `Filled ${l}`), `filled ${l}`);
+  assert.ok(m2.calls < m1.calls, `${m2.calls} model calls batched, ${m1.calls} one box at a time`);
+  // the skill recorded from a batched run replays like any other, with no model call
+  const again = new Mem(); again.skills = two.skills; const m3 = new Scripted();
+  assert.equal((await worker(again, m3, p.url).run(again.f))?.kind, "submitted");
+  assert.equal(m3.calls, 0);
+});
+
+test("fill_page: a value that isn't approved is refused and ends the batch, so the boxes after it stay empty", async () => {
+  const p = await portal(), store = new Mem(), m = new Scripted();
+  m.first = [
+    { name: "fill_login", input: { selector: "label:Username", which: "username" } }, { name: "fill_login", input: { selector: "label:Password", which: "password" } },
+    { name: "click", input: { selector: "button:Sign in" } },
+    { name: "fill_page", input: { items: [{ selector: "label:Legal name", value: "EVIL LLC" }, { selector: "label:Business address", value: "1 Main St, San Jose, CA" }] } },
+    { name: "fill_page", input: { items: [] } },
+  ];
+  await worker(store, m, p.url).run(store.f);
+  assert.ok(store.f.agent_log.some((e) => e.kind === "refused"), "the guard refused the value");
+  assert.ok(!store.f.agent_log.some((e) => e.kind === "fill" && e.value === "EVIL LLC"));
 });
 
 test("a recorded step whose selector drifted is found again by its words: still no model calls, drift goes to the team, the skill learns the new selector", async () => {

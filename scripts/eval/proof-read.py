@@ -155,12 +155,19 @@ def not_found(text):
     return bool(NOT_FOUND.search(t[:300]) or NOT_FOUND.search(t[-3500:] if len(t) > 3500 else t))
 
 
+# a site that refuses a link straight to one of its pages: a short notice to start from its home page (Japan's law
+# translation site, every page of it, from 2026-12-06), or that the session ran out. The same rule as GATE in
+# src/qa/sweep.ts: the two readers judge the same pages.
+GATE = re.compile(r"start (?:again )?from the (?:home|top|main) ?page|(?:go|return|proceed) to the (?:home|top|main) ?page (?:first|to (?:access|continue))|"
+                  r"(?:session|link) (?:has )?(?:expired|timed out)|direct (?:links?|access) (?:to this page )?(?:is|are) not (?:allowed|permitted)|トップページから|ホームページから", re.I)
+
+
 def walled(text):
     """A page that answered 200 with a bot wall, an empty shell or the site's own "not found" page: a few hundred
     characters, or a wall's own words on a short page. On 2026-12-01 these were read as "the sentence is gone" and 12
     rules stopped claiming over a wall; on 2026-12-03 a not-found page was read the same way (36 sentences)."""
     t = re.sub(r"\s+", " ", text or "").strip()
-    return len(t) < 1500 or (len(t) < 6000 and bool(WALL.search(t))) or not_found(text)
+    return len(t) < 1500 or (len(t) < 6000 and bool(WALL.search(t))) or (len(t) < 3000 and bool(GATE.search(t))) or not_found(text)
 
 
 def read_again(fetch, quote, tries=4, wait=5):

@@ -171,6 +171,10 @@ export type StaffOut = {
   totals: { person: string; days_worked: number; worked_hours: number; longest_shift_hours: number; by_week: Record<string, number> }[];
   notes: string[]; complete: boolean;
 };
+/** Only who works, for the weekly team read: no hours, no schedules, no locations; at most 500 people. */
+export function teamOnly(out: Pick<StaffOut, "people">): Pick<Person, "id" | "name" | "email" | "jobs">[] {
+  return (out.people ?? []).slice(0, 500).map((p) => ({ id: String(p.id), name: String(p.name ?? ""), ...(p.email ? { email: String(p.email) } : {}), ...(p.jobs?.length ? { jobs: p.jobs.map(String).slice(0, 10) } : {}) }));
+}
 const MAX_ROWS = 300;
 /** Each person's hours: days worked, total, the longest shift, and hours by ISO week. */
 export function staffTotals(worked: Worked[]): StaffOut["totals"] {

@@ -9,7 +9,7 @@ const u = (dedupe: string, kind = "filing", app_id: string | null = null) => ({ 
 
 Deno.test("Odelia's own progress stays in the timeline", () => {
   for (const d of ["filing:f1:in_progress:2026-10-22", "filing:f1:submitted:2026-10-22", "mailed:f1", "run:r1", "done:r1", "weekdone:2026-10-26", "week:2026-10-26", "started:2026-10-28",
-    "payment_ok:p1", "refund:p1", "agency-status:f1:abc", "page:abc", "call:c1", "purchase:p1:paid", "record:info:r1", "deadline:a1:14", "renewal:a1:45"]) {
+    "payment_ok:p1", "refund:p1", "team:2026-12-07", "agency-status:f1:abc", "page:abc", "call:c1", "purchase:p1:paid", "record:info:r1", "deadline:a1:14", "renewal:a1:45"]) {
     assert(!ownerWorthy(u(d)), `${d} is quiet`);
   }
 });

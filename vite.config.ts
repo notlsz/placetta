@@ -100,8 +100,9 @@ const serverOnly = (local: boolean): Plugin => ({
     if (err || local) return;
     const hits = [...this.getModuleIds()].map(id => id.split("?")[0].replace(/\\/g, "/")).filter(id => !id.includes("/node_modules/") && SERVER_ONLY.some(r => r.test(id)));
     // shared on purpose, with no secret, prompt or model choice in them: the stream parser, the injection scorer, the
-    // address check, the public price list, the connected-apps catalog, the credential patterns and cache pricing shares
-    const bad = hits.filter(id => !/\/supabase\/functions\/_shared\/(stream|injection|reach|stripe_catalog|mcp_catalog|secrets|cache_rates)\.ts$/.test(id));
+    // address check, the public price list, the connected-apps catalog, the credential patterns and cache pricing
+    // shares, and dictation's put-back of the business's words with its sound keys (wordsnap, phonetic)
+    const bad = hits.filter(id => !/\/supabase\/functions\/_shared\/(stream|injection|reach|stripe_catalog|mcp_catalog|secrets|cache_rates|wordsnap|phonetic)\.ts$/.test(id));
     if (bad.length) {
       const who = bad.map(id => { const by = this.getModuleInfo(id)?.importers ?? []; return `  ${id.replace(process.cwd(), "")}  (imported by ${by.map(b => b.replace(process.cwd(), "")).join(", ") || "?"})`; });
       this.error(`Server-only code in the browser build. These hold Odelia's instructions, tools or playbooks and must never ship (docs/SECURITY.md):\n${who.join("\n")}\nImport only types from them (import type), or move what the app needs into a browser-safe module such as src/agentCore.ts.`);

@@ -1,0 +1,336 @@
+// The held-out sets: date and phone fields from real government forms in 31 countries that Odelia was never tuned on
+// (test/fixtures/heldout-fields.json and heldout-fields-2.json, each field with its source). Set 2 was collected after
+// the rules were first written and scored before any change for it: 15 of its 29 fields filled and 2 wrong values got
+// in on that first try (docs/FLOW-RUNS.md); the changes it led to are general ones, kept honest by set 1 and the tests.
+// The names set (heldout-names.json): 37 person-name boxes from official forms in 18 countries, collected before any name
+// rule was written: 0 of 28 boxes filled on main, 26 on the first try with no wrong value in, then 28 after two general
+// fixes (a "second given name" box is a middle name; one box may ask for given and middle names).
+// The address sets: heldout-addresses.json (38 boxes from 18 sources on US forms, collected before any address rule; main fills 23
+// of its 35 fillable boxes and lets 9 wrong parts in, such as a ZIP in a county box) and heldout-addresses-2.json (43
+// boxes from 24 other sources, collected blind after the rules were written for set 1 and scored before any change for
+// it: main 20 of 29 boxes and 74 wrong values in, the first try 25 and 22, after general fixes 29 and 5, the 5 named
+// in KNOWN below). heldout-addresses-intl.json: 50 boxes from 27 official sources in 16 countries outside the US,
+// collected blind after the US rules shipped and scored before any change for it: main (US addresses only) filled 12
+// of its 32 boxes and let 19 wrong or unsure values in, 7 of them a US part in another country's box (a ZIP in an
+// Eircode box); the first try at any country's address 27 and 42; after general fixes 29 and 34, each named in KNOWN
+// with its reason, and none a part of the wrong kind or from the wrong country where the boxes' own words say which.
+// heldout-addresses-intl-2.json: 53 boxes from 15 official sources in 12 countries (AU, GB, IE, ZA, FR, HK, NZ, JP, CA,
+// MY, FI, CL), collected blind after those fixes, with a Malaysian, Chilean, South African and Italian address, and
+// scored before any change for it: main filled 14 of its 33 boxes, 40 of 117 right values, and let 11 wrong or unsure
+// values in; the first try 20, 69 and 30 (24 of them wrong, such as an Irish street in a Finnish form's box); after
+// general fixes (the site's own country, a postcode anywhere after the street, a suburb before the city, Malay and
+// Chilean box words) 33, 111 and 2 (each in KNOWN: an advisor's Eircode box by its section heading, and "Unit 5" in a
+// "Unit Number" box), the six still refused being region names the approved line doesn't hold ("RM").
+// heldout-phones.json: 45 phone boxes from official forms in 22 countries (HMRC, ASIC, Inland Revenue NZ, CRO, IRCC,
+// IRS, GST REG-01 and REG-09, the Shanghai company form, MIC, NTS, IRAS, MOM, HK IRD, two Gewerbeanmeldungen, cerfa EE2,
+// EX-15, INPS, the Belastingdienst, UIF and Home Affairs, LHDN, PhilHealth, COFEPRIS, Brazil's access-to-information form),
+// collected blind after a phone was first written as dialled at home on its own country's forms, and scored before any
+// change for it: main filled 12 of its 44 boxes, 20 of 60 right values, and let 10 wrong values in (a Chinese mobile in
+// a box printed "(+91)"); the first try 34, 43 and 14 wrong; after general fixes (a printed code, a country the box
+// names, a box for a number abroad, a home example, Dutch "telefoon", a lone Code box before the number) 40, 54 and 4.
+// heldout-values.json: 60 boxes for amounts, counts, measures, ID numbers, countries, yes or no, email and web addresses
+// from official forms in 13 countries (SBA 1919, W-9, BEA BE-13A, Virginia's and Chicago's food plan reviews, Fresno's
+// and Pleasanton's business licences, GewA 1, Regensburg's restaurant licence, cerfa M0, Modelo 036, D-1A, AA7/10, the
+// Belastingdienst, KVK 6, Curitiba, the Banco Central, MHLW, NTA, BOJ, SAFE, SAMR, NTS form 73, OS IN01, VAT1, RE-200,
+// RNIE), collected blind before any rule for them, 22 of them boxes that take none of the approved values (a dollar
+// amount in a euro box, square feet in a m² box): main filled 25 of its 38 boxes and 25 of 57 right values, with no
+// wrong value in; after (an amount in the box's currency and digit groups, a measure in its unit, an ID without its
+// dashes, a country's name and yes or no in the form's language, a bare domain) 37, 47 and 5, each in KNOWN; after the
+// fixes sets values-2 and values-3 led to, 34, 47 and 0: the three boxes given up (AA7's "STATO ESTERO", NTS 73's "국적",
+// RNIE's "Nacionalidad del accionista") are boxes that don't say whether they want the company's country or the owner's,
+// where both are approved, and two of them let the owner's in too (CINA, 중국).
+// After set values-4's fixes, 35, 48 and 1 unsure: NTS 73's "국적" sits among the foreign company's own boxes, which now
+// say it is the company's, so Korea's name for the US goes in (its long name 미합중국 is unsure here, in KNOWN).
+// heldout-values-2.json: 48 boxes from 14 countries, collected blind after those rules, with a monthly rent, a storage
+// room's area, a citizenship and a residence approved too, and scored before any change for it: main filled 14 of its
+// 21 boxes, 14 of 25 right values, no wrong value in; the first try 17, 21 and 12 wrong or unsure in (7 of them wrong,
+// such as a US dollar figure in a Singapore-dollar box); after general fixes 20, 24 and 1 (in KNOWN).
+// heldout-values-3.json: 52 boxes from 20 countries, collected blind after set 2's fixes and scored before any change for
+// it: main 19 of 27 boxes and 19 of 38 right values, no wrong value in; with set 2's fixes 23, 26 and 7 wrong (a "$"
+// rent in a Chilean peso box, a year's payroll in a month's wages box, the owner's residence in a bare "Landekode" box);
+// after general fixes (a bare "$" is the US dollar, the period an amount is for, the question a yes or no answers, a box
+// must single out one of the approved countries, long country names and country words in more languages, "12 500 EUR"
+// where the box prints no currency, a count's bracket) 26, 31 and 3 unsure (in KNOWN).
+// heldout-values-4.json: 57 boxes from 21 countries, collected blind after set 3's fixes, with a payroll, a share capital,
+// seating, an outdoor area and a live-music no approved too, and scored before any change for it: main filled 16 of its
+// 24 boxes and 25 of 47 right values, and let 4 wrong values in (a yes for "alcohol" in Hungary's live-music box that an
+// approved no also answers, the owner's residence in Uruguay's bare "País de residencia"); after general fixes (whose
+// country a box asks for, read from its neighbours as a company's or a person's; a nationality written as the
+// citizen's name, "Mexican"; seat and residence words in more languages; a yes or no only where one answer settles the
+// box) 18, 28 and 2 (in KNOWN).
+// heldout-values-5.json: 59 dropdowns, radio groups and tick boxes from 19 countries, collected blind after set 4's
+// fixes, with a province of incorporation, a date and a live-music yes approved too, and scored before any change for
+// it: main filled 10 of its 40 boxes and 10 of 40 right values, no wrong value in; after general fixes (a count's band
+// written in words, "Fewer than 50", or its number twice in two languages, "少於 100 人 Below 100"; "Speiseabgabe" is
+// serving food; an option that says the answer, "PATENT C (Betrieb ohne Alkohol)", "Live muziek", where the box asks
+// about that topic; a count in one place is not the approved count) 15, 15 and none.
+// A whole approved value listed as wrong for a box is counted apart: any approved value may go in
+// any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
+// this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
+// wrong date or number on a government form, so that count must stay at zero.
+//   node --experimental-strip-types test/heldout.test.ts        (prints the score; --json for the numbers alone)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as guards from "../src/guards.ts";
+import type { Control } from "../src/guards.ts";
+import type { Payload } from "../src/types.ts";
+
+type Raw = Partial<Control> & { self?: boolean; hint?: string; max?: number };
+type Item = { id: string; country?: string; source?: string; synthetic?: boolean; control: Raw; page?: Raw[]; right: string[]; wrong: string[]; unsure?: string[] };
+type Set = { approved: [string, string][]; items: Item[] };
+const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Set;
+// 1: collected first, with the rules written against it; 2: collected after, scored before any change for it
+// names: person-name boxes, collected before the name rules and scored on main first
+const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json") };
+const payloadOf = (set: Set): Payload => ({ fields: set.approved.map(([en, value]) => ({ label: { en, zh: en }, value })) });
+
+const control = (r: Raw, n: number): Control => ({ selector: `#c${n}`, tag: "input", type: "text", label: "", name: "", id: "", autocomplete: "", value: "", ...r });
+
+/** Does the guard let this value into this field? (Before derived values, the guard took the page's field as unused
+ *  extra arguments, so the same check scores the old code too.) */
+function allows(item: Item, value: string, payload: Payload): boolean {
+  const self = control(item.control, 0);
+  const page = item.page ? item.page.map((r, n) => (r.self ? self : control(r, n + 1))) : [self];
+  const fill = guards.fieldFor as (v: string, p: Payload, c?: Control, page?: Control[], site?: string) => unknown;
+  const pick = guards.optionFor as (v: string, p: Payload, c?: Control, page?: Control[], site?: string) => unknown;
+  // the page's own address, as the filer passes it: the form's source
+  return !!(self.tag === "select" ? pick(value, payload, self, page, item.source) : fill(value, payload, self, page, item.source));
+}
+
+export function score(name = "1") {
+  const set = SETS[name], payload = payloadOf(set);
+  const real = set.items.filter((i) => !i.synthetic);
+  const rights = real.flatMap((i) => i.right.map((v) => ({ i, v })));
+  // an approved value, whole, may go in any field (fieldFor): which field it belongs in is the model's call, not the
+  // guard's, so a whole approved value listed as wrong for a box is counted apart, as placement
+  const approved = new Set(set.approved.map(([, v]) => v.trim().toLowerCase()));
+  const all = set.items.flatMap((i) => [...i.wrong, ...(i.unsure ?? [])].map((v) => ({ i, v })));
+  const wrongs = all.filter(({ v }) => !approved.has(v.trim().toLowerCase()));
+  const missed = rights.filter(({ i, v }) => !allows(i, v, payload));
+  const let_in = wrongs.filter(({ i, v }) => allows(i, v, payload));
+  const fields = real.filter((i) => i.right.length);
+  const filled = fields.filter((i) => i.right.some((v) => allows(i, v, payload)));
+  return {
+    countries: new Set(real.map((i) => i.country)).size,
+    fields: fields.length, fields_filled: filled.length,
+    right: rights.length, right_allowed: rights.length - missed.length,
+    wrong: wrongs.length, wrong_allowed: let_in.length, placement: all.length - wrongs.length,
+    missed: missed.map(({ i, v }) => `${i.id}: ${v}`), let_in: let_in.map(({ i, v }) => `${i.id}: ${v}`),
+  };
+}
+
+if (process.argv.includes("--print") || process.argv.includes("--json")) for (const name of Object.keys(SETS)) {
+  const s = score(name);
+  if (process.argv.includes("--json")) console.log(JSON.stringify({ set: name, ...s }));
+  else console.log(`set ${name}: ${s.countries} countries, ${s.fields} fields: ${s.fields_filled} can be filled (${Math.round((100 * s.fields_filled) / s.fields)}%); right values allowed ${s.right_allowed}/${s.right}; wrong values allowed ${s.wrong_allowed}/${s.wrong}${s.placement ? ` (and ${s.placement} whole approved values listed as wrong for a box, the model's placement)` : ""}\nmissed: ${s.missed.join("; ") || "none"}\nlet in: ${s.let_in.join("; ") || "none"}`);
+}
+
+// Values a set lists as wrong or unsure that the guard lets in, each for a reason it can't see from the boxes. Nothing
+// else may get in: a new value here is a wrong part of an address on a government form.
+const KNOWN: Record<string, string[]> = {
+  "addresses-2": [
+    // the form fixes the place where the box's words don't: Texas prints "TX" where the state box would be, and Bel
+    // Aire's "Bel Aire Address" box takes only an address in that city; the guard reads boxes, the model the page
+    "tx-sos-205-2c-registered-office-street: 500 Main St, Suite 200", "tx-sos-205-2c-registered-office-street: 77 Pine Rd",
+    "bel-aire-ks-business-location-address: 500 Main St, Suite 200", "bel-aire-ks-business-location-address: 1200 Oak Ave Apt 4B", "bel-aire-ks-business-location-address: 77 Pine Rd",
+    // Companies House's OS IN01 section C3 ("in the country of incorporation") has the same boxes as AP01's service
+    // address, which takes any country's: the section heading, not the boxes, rules out the UK
+    "uk-os-in01-c3-home-country: United Kingdom",
+  ],
+  "addresses-intl": [
+    // the right kind of piece from another approved address, where the form's section heading, not its boxes, says whose
+    // address or which country (the guard reads boxes; the model reads the page): AD01's new registered office (UK
+    // only) and OS IN01's C3 (never the UK) have AP01's boxes; RE-200's Quebec establishment has a country box; ASIC
+    // 362's second block is the address being ceased
+    "gb-ad01-new-registered-office-post-town: Toronto", "gb-ad01-new-registered-office-post-town: Sydney", "gb-ad01-new-registered-office-post-town: Bengaluru",
+    "gb-ad01-new-registered-office-post-town: Berlin", "gb-ad01-new-registered-office-post-town: Austin",
+    "gb-ad01-new-registered-office-county-region: ON", "gb-ad01-new-registered-office-county-region: NSW", "gb-ad01-new-registered-office-county-region: Karnataka",
+    "gb-ad01-new-registered-office-county-region: TX", "gb-os-in01-c3-home-country-post-town: London",
+    // the set's collector counts a province written out on a form with a country box as unsure ("Ontario" for "ON");
+    // the US sets count a state written out as right, so the guard allows both everywhere
+    "ca-bc-23xnc-head-office-prov-state: Ontario", "ca-bc-23xnc-head-office-prov-state: New South Wales", "ca-bc-23xnc-head-office-prov-state: Texas",
+    // its collector counts the country of a US address that doesn't name one as unsure; the US sets count it right
+    "ca-qc-re200-siege-pays: États-Unis",
+    "ca-qc-re200-etablissement-au-quebec-code-postal: SW1A 2AA", "ca-qc-re200-etablissement-au-quebec-code-postal: M5R 2A5", "ca-qc-re200-etablissement-au-quebec-code-postal: 2000",
+    "ca-qc-re200-etablissement-au-quebec-code-postal: 560001", "ca-qc-re200-etablissement-au-quebec-code-postal: 10117", "ca-qc-re200-etablissement-au-quebec-code-postal: 78701",
+    "au-asic-362-ceasing-address-postcode: 2000",
+    // India's GST form has no box for the building's number but "Building No./Flat No.", where the flat goes: the
+    // number stays on the street line rather than being lost
+    "in-gst-reg01-ppob-road-street: 45 MG Road",
+    "in-pan-form93-office-address-country-region: United States", "in-pan-form93-office-address-country-region: USA",
+    // the French P0's domicile is the person's own, which the set counts as unsure; whose address is the model's call
+    "fr-p0cm-domicile-pays: Royaume-Uni", "fr-p0cm-domicile-pays: Canada", "fr-p0cm-domicile-pays: Australie", "fr-p0cm-domicile-pays: Inde", "fr-p0cm-domicile-pays: Allemagne",
+    "es-036-domicilio-no-residentes-pais: Estados Unidos", "es-036-domicilio-no-residentes-cod-pais: US",
+    // a US company's seat may be its state rather than its city, so the set counts Austin as unsure
+    "nl-kvk-formulier6-statutaire-zetel: Austin",
+    "jp-nta-foreign-ordinary-corporation-country: United States", "jp-nta-foreign-ordinary-corporation-country: USA",
+  ],
+  "addresses-intl-2": [
+    // TR2's advisor section has the same "Address (Incl. Eircode)" box as the company's own: its heading, not its box,
+    // says the address is the accountant's (the exactly approved line would go in too; whose address is the model's call)
+    "ie-tr2ft-a-22a: 14 Eyre Square, Galway, H91 X2E4",
+    // "Unit Number" takes the number alone by the set's rule; the US sets count the unit as written right in an English
+    // unit box, so the guard allows both
+    "za-da185-5-unit: Unit 5",
+  ],
+  phones: [
+    // the number with its country code, in a box for that country's numbers that shows no format: the collector rates
+    // it unsure; it is the same number, written the way every country's line reads
+    "gb-vat484-phone: +442079460958", "gb-vat2-partner-phone: +442079460958", "nz-cr04-phone: +6491234567",
+    "ie-rbn1-presenter-phone: +35312345678", "ie-sep-contact-phone: +35312345678", "us-ss4-applicant-phone: +14155550134",
+    "in-reg01-mobile: +919876543210", "cn-sh-company-phone: +8613800138000", "cn-sh-liaison-mobile: +8613800138000",
+    "jp-isa-org-phone: +81312345678", "kr-nts73-business-phone: +8221234567", "sg-iras-giro-contact: +6561234567",
+    "sg-mom-sponsor-phone: +6561234567", "hk-ir1249-daytime: +85223456789", "de-muenster-betrieb-phone: +49301234567",
+    "de-muenster-hauptniederlassung-phone: +49301234567", "de-heilbronn-betrieb-telefon: +49301234567",
+    "es-ex15-notif-mobile: +34612345678", "it-inps-sc82-telefono: +390612345678", "nl-bd-kvk-owner-phone: +31201234567",
+    "my-lhdn-borangb-phone: +60312345678", "my-kpdn-csa-tel: +60312345678", "ph-sec-contact-mobile: +639171234567",
+    // the code's digits without its +, in a box that asks for the code: unsure here, right on IRCC's and PhilHealth's
+    "nz-ir742-mobile: 919876543210", "fr-ee2-foreign-company-phone: 442079460958", "fr-ee2-correspondence-phone: 33123456789",
+    // a box whose section heading, not its own words, says the number is abroad (an overseas employer, a recruitment
+    // agency abroad, an offshore applicant, a foreign company): which number goes there is the model's call
+    "ie-sep-agency-phone: 012345678", "ie-sep-agency-phone: +35312345678", "sg-mom-overseas-employer-phone: 61234567",
+    "hk-ir1458-contact-phone: 23456789", "fr-ee2-foreign-company-phone: +33123456789",
+    // print forms whose area code sits in a printed "( )" or "(code)" with no box of its own: the collector rebuilt them
+    // as two boxes with one label, so the guard can't tell the area code's box from the number's
+    "au-asic486-phone-area: 0255501234", "au-asic486-phone-number: 0255501234", "au-asic486-phone-number: +61255501234",
+    "za-bi1738-employer-phone: 0211234567", "za-bi1738-employer-phone: +27211234567",
+    // (an office's number no longer goes in a "Mobile" box: IR742's and MOM's mobile boxes take none of them)
+  ],
+  values: [
+    // Korea's long name for the US in a company's "국적" box: its collector counts it unsure, as set values-2's counts the
+    // long English name, where the other sets count long names right
+    "kr-73-foreign-corp-nationality: 미합중국",
+  ],
+  "values-2": [
+    // the long name in a "Country of incorporation" or "Country of Origin" box: its collector counts it unsure, the other
+    // sets right
+    "ie-tr2ft-country-of-incorporation: United States of America", "my-ssm-country-of-origin: United States of America",
+  ],
+  "values-3": [
+    // the share capital without its currency in a Slovak box that prints none: its collector counts it unsure; the site
+    // is Slovakia's and the approved amount is in euros, so the guard allows it, as it does a bare figure in a US box
+    "sk-sro-zakladne-imanie: 12500", "sk-sro-zakladne-imanie: 12 500", "sk-sro-zakladne-imanie: 12500,00",
+  ],
+  "values-4": [
+    // Minneapolis's patio box has the same label ("Total square footage for business use:") and the same neighbours as
+    // its indoor box, where the floor area is right: the form tells them apart by a "Private patio" choice above, which
+    // the collector left out of the page, so the guard can't (which box gets which area is the model's call)
+    "us-mn-minneapolis-patio-sqft: 4200", "us-mn-minneapolis-patio-sqft: 4,200",
+  ],
+};
+
+test("held-out agency fields: no wrong date, number, name or address part gets in", () => {
+  // the same values, in any order (KNOWN groups them by reason)
+  for (const name of Object.keys(SETS)) assert.deepEqual([...score(name).let_in].sort(), [...(KNOWN[name] ?? [])].sort(), `set ${name}: a wrong value was allowed`);
+});
+
+test("held-out agency fields: the dates and phone numbers fill as each form asks", () => {
+  // India's GST mobile line asks for the number as dialled in India: its site (gst.gov.in) says whose form it is
+  assert.deepEqual(score("1").missed, []);
+  assert.deepEqual(score("2").missed, []);
+});
+
+test("held-out name boxes: each takes its part of an approved name, as that form asks", () => {
+  assert.deepEqual(score("names").missed, []);
+});
+
+test("held-out address boxes: each takes its part of an approved US address, as that form asks", () => {
+  // set 1: "US" is left out of a country box that asks for no code (a UK form may not take it)
+  assert.deepEqual(score("addresses").missed, ["co-artorg-principal-country: US", "ca-de1ag-o-country: US"]);
+  // set 2: the same, and nothing else (a UK address now goes in a UK form's boxes too)
+  assert.deepEqual(score("addresses-2").missed, ["fda-3537-s2-country: US", "tx-sos-205-3-governing-person-country: US"]);
+});
+
+test("held-out address boxes from 16 other countries: each takes its part of an approved address from any country", () => {
+  // IN01's A6 asks which UK jurisdiction ("England and Wales"), which no address names; GST's "Road/Street" beside
+  // "Building No./Flat No." keeps the building's number (see KNOWN); GewA 1's lone "Betriebsstätte" box names no part,
+  // and a German form's address without "Germany" could be another German-speaking country's form
+  assert.deepEqual(score("addresses-intl").missed, ["gb-in01-a6-situation-of-registered-office: England and Wales", "in-gst-reg01-ppob-road-street: MG Road", "de-gewa1-15-betriebsstaette: Friedrichstraße 123, 10117 Berlin"]);
+});
+
+test("held-out address boxes from 12 more countries, collected after: a Malaysian, Chilean or South African address fills its own country's boxes", () => {
+  const s = score("addresses-intl-2");
+  assert.equal(s.fields_filled, s.fields);
+  // the only right values refused are region names the approved line doesn't hold, which would be a rewording
+  assert.deepEqual(s.missed, [
+    "au-402-origin-state: Región Metropolitana de Santiago", "au-402-origin-state: RM", "au-402-origin-state: Città metropolitana di Milano",
+    "gb-osch02-b2-county: Región Metropolitana de Santiago", "gb-osch02-b2-county: RM", "gb-osch02-b2-county: Città metropolitana di Milano",
+  ]);
+});
+
+test("held-out phone boxes from 22 countries, collected after: a number goes in as each country's form asks", () => {
+  const s = score("phones");
+  assert.equal(s.fields_filled, 40);
+  // the print forms' printed "( )" and "(code)" (see KNOWN), Mexico's long-distance 01 (gone since 2019), and Brazil's
+  // DDD in a "Telefone (DDD + número)" box rebuilt as two
+  assert.deepEqual(s.missed, ["au-asic486-phone-area: 02", "au-asic486-phone-number: 55501234", "za-bi1738-employer-phone: 1234567", "mx-cofepris-lada: 01(55)", "mx-cofepris-lada: 0155", "br-lai-ddd: 11"]);
+});
+
+test("held-out value boxes from 13 countries: an amount, measure, ID number, country or yes goes in as each form writes it", () => {
+  const s = score("values");
+  assert.equal(s.fields_filled, 35);
+  // BEA's own example writes thousands with a space ("1 335"), which a US form's digit groups don't; GewA 1's "andere:"
+  // (other) is a choice the guard doesn't make and "chinesisch" a citizenship's adjective, not a name; AA7's "COMUNE
+  // OVVERO STATO ESTERO" and RNIE's "Nacionalidad del accionista" don't say whether they want the company's country or
+  // the owner's, which are both approved, so they take neither rewritten (NTS 73's "국적" does, by its neighbours)
+  assert.deepEqual(s.missed, [
+    "us-be13a-sales-thousands: 1 250", "de-gewa1-citizenship-choice: andere:", "de-gewa1-citizenship-other: chinesisch",
+    "it-aa7-seat-foreign-state: STATI UNITI", "it-aa7-seat-foreign-state: STATI UNITI D'AMERICA", "it-aa7-seat-foreign-state: Stati Uniti",
+    "mx-rnie-shareholder-nationality: Estados Unidos",
+    "mx-rnie-shareholder-nationality: Estados Unidos de América", "mx-rnie-shareholder-nationality: estadounidense",
+  ]);
+});
+
+test("held-out value boxes from 14 more countries, collected after: rent, a storage room, a citizenship and a residence go only where asked", () => {
+  const s = score("values-2");
+  assert.equal(s.fields_filled, 20);
+  // Poland's KRS W3 asks for capitals, which a web address's own letters may not be written in
+  assert.deepEqual(s.missed, ["pl-krsw3-website: HTTPS://WWW.LOTUSTEA.EXAMPLE"]);
+});
+
+test("held-out value boxes from 20 more countries, collected after: payroll, a kitchen, a count's bracket and long country names", () => {
+  const s = score("values-3");
+  assert.equal(s.fields_filled, 26);
+  // a nationality's adjective ("Brazilian", "brazílska", "brasilianischer Staatsangehöriger") is not a name; Denmark's
+  // 40.110 "Landekode" and Luxembourg's "Country :" don't say whose country, where the company's, the owner's
+  // citizenship and residence are all approved (the exact approved value still goes in, by the model's call)
+  assert.deepEqual(s.missed, [
+    "dk-40110-landekode-hjemland: US", "ng-psc01-nationality: Brazilian", "sk-sro-kuv-statna-prislusnost: brazílska",
+    "sk-sro-kuv-statna-prislusnost: Brazílska federatívna republika", "ch-be-hra-staatsangehoerigkeit: brasilianische Staatsangehörige",
+    "ch-be-hra-staatsangehoerigkeit: brasilianischer Staatsangehöriger", "lu-autorisation-registered-office-country: United States of America",
+  ]);
+});
+
+test("held-out value boxes from 21 more countries, collected after: whose country a box asks for, a citizen's name and a yes that settles it", () => {
+  const s = score("values-4");
+  assert.equal(s.fields_filled, 18);
+  // IN01's and GIPC's bare "Nationality" (a shareholder may be a company), Greece's "Χώρα" beside a foreign tax number,
+  // Romania's and Uruguay's bare residence don't say whose country, where the company's, the owner's citizenship and
+  // residence are all approved; Morocco's "Mexicaine" is a citizen's name in French, which the guard writes in English
+  // only; Croatia's "SAD", Jamaica's "USA" and a web address's "www." are short forms other sets count unsure; ".00"
+  // after a whole amount is counted unsure in set values-3 (Sandy Springs) and right here, so the guard keeps to the
+  // stricter call; "27900.4" drops the cents' last zero, a form the guard doesn't write (it is wrong in Sri Lanka's box)
+  assert.deepEqual(s.missed, [
+    "gb-in01-director-nationality: Mexican", "gr-d211-xora-edras: Ηνωμένες Πολιτείες Αμερικής", "gr-d211-xora-edras: Ηνωμένες Πολιτείες",
+    "gr-d211-xora-edras: ΗΠΑ", "gr-d211-xora-edras: Η.Π.Α.", "gr-d211-istotopos: www.lotustea.example",
+    "ro-015-tara-de-rezidenta: Statele Unite ale Americii", "ro-015-tara-de-rezidenta: S.U.A.", "jm-form1a-country-of-incorporation: USA",
+    "jm-form1a-country-of-incorporation: U.S.A.", "gh-gipc-total-estimated-investment: 27900.4", "gh-gipc-shareholder-nationality: Mexican",
+    "uy-0351-pais-de-residencia: Estados Unidos", "uy-0351-pais-de-residencia: Estados Unidos de América",
+    "us-va-alexandria-estimated-gross-receipts: 1,480,000.00", "th-boi-1-2-website: www.lotustea.example", "tr-kosgeb-web-adresi: www.lotustea.example",
+    "ma-987-24-a5-nationalite-proprietaire: Mexicaine", "hr-ppdv-drzava-sjedista: SAD",
+  ]);
+});
+
+test("held-out choice boxes from 19 more countries, collected after: bands in words, an option that says the answer", () => {
+  const s = score("values-5");
+  assert.equal(s.fields_filled, 15);
+  assert.deepEqual(s.let_in, []);
+  // what's left is the owner's: no approved value says whether the applicant is a person or a company to the agency, its
+  // sector or kind of business, that the premises are new, or which licence; VIDEX's "Land" doesn't say whose country;
+  // Umbria's "A4" names food and music both, beside bands that name food alone
+  assert.equal(s.missed.length, 25);
+  for (const id of ["de-muenchen-gastg-speiseabgabe", "nl-amersfoort-hev-amusement", "fr-businessfrance-projet-workforce", "hk-cfs-fehb245-staff-number", "ch-fribourg-patentgesuch-patent"]) {
+    assert.ok(!s.missed.some((m) => m.startsWith(`${id}:`)), id);
+  }
+});

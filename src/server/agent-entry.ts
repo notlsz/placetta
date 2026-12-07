@@ -32,3 +32,5 @@ export { GRADER_SAMPLE_RATE } from "../economics";
 // Law watch (src/lawWatch.ts): the weekly check's finding as a candidate for the team's queue, never straight to owners
 export { fromWatch } from "../lawWatch";
 export { instantLane } from "../instantLane";
+// New hires with nobody asking (src/staffRoster.ts): the weekly read of the team onto the staff-credential lists, for "team"
+export { teamLists, teamOnto } from "../staffRoster";

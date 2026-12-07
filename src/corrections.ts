@@ -65,7 +65,7 @@ const cnNum = (s: string) => s.length === 1 ? CN.indexOf(s) + 1 : s.startsWith("
 
 /** A drawing sheet the comment names: "Sheet A-2.1", "A2.1", "M-1", "see P3", "图纸 A2". Discipline letters only. */
 export function sheetOf(text: string): string | undefined {
-  const m = /\b(?:sheets?\s+|see\s+|on\s+|图纸\s*)?((?:A|S|M|P|E|FP|FS|K|FD|C|L|T|G)-?\d{1,2}(?:\.\d{1,2})?[a-z]?)\b/.exec(text);
+  const m = /(?:\b(?:sheets?\s+|see\s+|on\s+)|图纸\s*)?\b((?:A|S|M|P|E|FP|FS|K|FD|C|L|T|G)-?\d{1,2}(?:\.\d{1,2})?[a-z]?)\b/.exec(text);
   if (!m) return undefined;
   const id = m[1].toUpperCase();
   // a fee or a code section is not a sheet ("P1" alone after "Title 24, Part" is rare; keep it simple)
