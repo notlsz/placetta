@@ -49,6 +49,12 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-07: lead contacts for the four best pre-opening leads, each read on the source named. Shin Jidai's broker,
+  Milly Cheung (Lee & Associates NYC): mcheung@lee-associates.com, 315-303-8888, from her firm's sale brochure for
+  365-367 W 46th St. Mega MGC Coffee: cs@mgcglobal.co.kr, the only email on mega-mgccoffee.com (partnership is by web
+  form). The Venti: overseas@theventi.co.kr and +82-70-4858-5323 on its own overseas partnership page; its US franchisee
+  JINP (Liberty Walk Las Vegas) shows phones only. MiYa Chinese: manager@miyachinese.com on its own site. Learned: the
+  brand's own site comes first (docs/LESSONS.md, 2026-12-07).
 - 2026-12-03: revenue build-out (REVENUE.md 5.1). Money licences sourced: money transmitter (49 states plus DC), California priority general liquor ($19,840 application fee, 2026), Florida quota liquor (resale about $195k to $630k), New York SLA (up to 36 weeks). Visas: the employer or worker files and Odelia prepares; only representing someone else is reserved to attorneys (8 CFR 292.1), corrected the same day. Prices to test, not findings.
 - 2026-12-03: trademark (37 CFR 2.11: a business domiciled abroad must have a US-licensed attorney; USD 350 a class online) and company formation (SBA: with a state; Delaware needs a registered agent) added to the licence library. Other states' forms, fees and times are not verified.
 - 2026-11-09: weekly growth run (growth/2026-11-09, PR #33). Four US answers: TTB alcohol dealer registration for

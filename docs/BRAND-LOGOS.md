@@ -101,6 +101,35 @@ large size, and the screenshot is the source; the hash is of that capture.
 | `/logos/brands/fal.png` | fal | https://fal.ai/ (header logo, inline SVG) | `82ba6180199b4821518008b5ef8fa92332ed9f4aabf68872c1c1057f11240d86` | brand site, one ink |
 | `/logos/brands/physical-intelligence.png` | Physical Intelligence | https://www.pi.website/ (header wordmark, text in its serif font) | `1f6197fcc1cdbf9c9d14e40d36d1c63ed4e23ee35dc58f8fc180aa0c71e56201` | brand site, rendered from the header |
 | `/logos/brands/zipline.png` | Zipline | https://www.flyzipline.com/ (header logo, inline SVG) | `0a471988d0570e173ea8ddb7e87e33d68a7a922b0aa1a58b3900c4f9e55a2e82` | brand site, one ink |
+| `/logos/brands/fireworks.png` | Fireworks AI | https://fireworks.ai/ (header wordmark, inline SVG) | `eded7c967cb8072f1334b28d7403fb335b142b608ffeb2fa8ce5de3d11ae1882` | brand site, one ink |
+| `/logos/brands/together.png` | Together AI | https://www.together.ai/ (header logo, inline SVG) | `74bf87c243e8f8520372bd9db8bf282e3dac290dd43eb54c842c5300cf1b587e` | brand site, one ink |
+| `/logos/brands/inferact.png` | Inferact | https://inferact.ai/ (header: inline mark and "Inferact" in its own font) | `bdcecdba5054a9374964d996346c9c5186be2e0186140a9c104e1ef888f63061` | brand site, rendered from the header |
+| `/logos/brands/matx.png` | MatX | https://matx.com/images/logo-site.svg | `87f52dcf4d74bcb55014fc7f9b8b0431a9033bc44de72b3b45d8288f36f42f13` | brand site, one ink |
+| `/logos/brands/unconventional-ai.png` | Unconventional AI | https://unconv.ai/wp-content/uploads/2026/11/Primary-Logo-Retina-1.png | `96d7dca034eeeea7200d0774e6831a5427022f12491510b112505d5860dd79ee` | brand site, one ink |
+| `/logos/brands/ricursive.png` | Ricursive Intelligence | https://www.ricursive.com/ (header logo, inline SVG symbol #svg-941309072_14714) | `bef968f22a6ecb7d7a620b4ae0e25f8cbb7d36344334591dfaff9eb9d380fd55` | brand site, one ink |
+| `/logos/brands/cerebras.png` | Cerebras | https://www.cerebras.ai/ (header logo, inline SVG) | `01ef16582b19c3c3bb162b7bad6169fa4077fc79378ddbda76c8c09bc5e7ecc4` | brand site, one ink |
+| `/logos/brands/nexthop.png` | Nexthop AI | https://nexthop.ai/wp-content/uploads/2025/02/logo-color.svg | `c87076ee265ad0287f5b8ce3d7ba5d98b99ef2e9500a0c32abc709759780f118` | brand site, one ink |
+| `/logos/brands/ayar-labs.png` | Ayar Labs | https://ayarlabs.com/wp-content/uploads/2025/03/AyarLabs-logo-solid.svg | `450bff766a30aafc6f788aa691350cc3470844ae3c2760e9fe245ea45324e0d6` | brand site, one ink |
+| `/logos/brands/upscale-ai.png` | Upscale AI | https://cdn.prod.website-files.com/69f204126eaf7be374423cb7/69ff028e4e9ae1721c7becd0_upscale%20ai%20black.webp (upscale.com header) | `c86dedd5aab37806f0c285a8da457e0d1d9519e5b68d6ccf7d2936b796487b8c` | brand site, one ink |
+| `/logos/brands/lambda.png` | Lambda | https://lambda.com/hubfs/raw_assets/Lambda%20Marketing%20Website/158/js_client_assets/assets/logo-white-amFAN7ru.svg | `99e4620fbd842d977cac8ce82a58506da7aa4527764c4502e85634d9a6161c2c` | brand site; white, drawn dark by the wall |
+| `/logos/brands/periodic-labs.png` | Periodic Labs | https://framerusercontent.com/images/QGUbwjv4ucPzN9Ug5qIsD2La2dg.svg (periodic.com header) | `241f6d1ca45f4ea5884a44929291b1d67e5ebde84394897616dc273b7b0190d0` | brand site, one ink |
+
+## Advised-by row (landing.js `BK`, 2026-12-07)
+
+Marks for the "Advised by operators from" row, each from the company's own site. Safe Superintelligence has no logo
+(ssi.inc is plain text), so it is listed by name only.
+
+| File | Company | Source | SHA-256 of the source | How |
+| --- | --- | --- | --- | --- |
+| `/logos/backers/cognition.png` | Cognition | https://cognition.ai/ (header mark, inline SVG) | `423f1227a73c9acb5d2be3725077de1d97dd69e584d4c9a707160c1763a84fa1` | brand site, one ink |
+| `/logos/backers/sierra.png` | Sierra | https://sierra.ai/ (header logo, inline SVG; the mark alone) | `fe68547af6b1e1d1f52cdc8e4bc7777b6b8cabdf3433b00929946a319a2ba857` | brand site, one ink |
+| `/logos/backers/etched.png` | Etched | https://www.etched.com/ (header mark, inline SVG) | `8ce362e89a24e53be5239a54be3e5ce172c3d957874784c241525e5fd210b500` | brand site, one ink |
+| `/logos/backers/baseten.png` | Baseten | https://www.baseten.co/ (header logo, inline SVG; the mark alone) | `189eb990911298b36adc7e22bba7eadd05277d573b5526a121907f1a5f8aced9` | brand site, one ink |
+| `/logos/backers/appliedintuition.png` | Applied Intuition | https://www.appliedintuition.com/ (header mark, inline SVG) | `70bdca6cd50d79c485d4114a7e16640b0181470a033ce239e3cf8e5d430e6228` | brand site, one ink |
+| `/logos/backers/nscale.png` | Nscale | https://www.nscale.com/ (header logo, inline SVG) | `5c4ed86bc5393e5571821ac2c4bc86508be7cb8a7b7b9fb5f139848f6df1fcf8` | brand site, one ink |
+| `/logos/backers/isomorphic.png` | Isomorphic Labs | https://cdn.prod.website-files.com/683d9417ea8f9b604314bfb1/684c2486848114293ac1ebac_Vector.svg (isomorphiclabs.com header) | `8926f67e3aaff39aa121c5d2a9983369455c1ca09451771b0c303b265bc25cf1` | brand site, one ink |
+| `/logos/backers/prometheus.png` | Prometheus | https://www.prometheus.co/ (wordmark, inline SVG, copied from the page in the browser with its colour set to black) | `96562d1fce1150355ecc7994fb294b497bb9d3c2df387a4b4ca4271f7d7c7235` | brand site, one ink |
+| `/logos/backers/figure.png` | Figure | https://www.figure.ai/ (header mark, inline SVG) | `e307909155e918261f152913b2d9736c2fc5104e3d122c0cee52c0092d5a32e2` | brand site, one ink |
 
 ## On the wall before 2026-12-06, source not recorded
 
