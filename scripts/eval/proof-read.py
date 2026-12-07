@@ -109,6 +109,23 @@ BROWSER_SEEN = {
     # site and the old page answers its not-found page since 2026-12-06; the sentence stands on "Starting a Manufactured
     # Food Business". Read in a browser on 2026-12-07 (this session's shell can't reach msdh.ms.gov)
     "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/food-facilities/manufactured-foods/starting-a-manufactured-food-business": "2026-12-07",
+    # Milan's business portal (src/forms/europe.ts, it-mil-vicinato, it-mil-somministrazione) was rebuilt and its old
+    # pages answer 404 since 2026-12-06; both sentences stand word for word on the new pages. Read in a browser on
+    # 2026-12-07 (this session's shell can't reach fareimpresa.comune.milano.it)
+    "https://fareimpresa.comune.milano.it/home/attivita-di-vendita/esercizi-di-vicinato": "2026-12-07",
+    "https://fareimpresa.comune.milano.it/somministrazione-e-intrattenimento/somministrazione-all-interno-di-pubblici-esercizi-bar-ristorante-": "2026-12-07",
+    # Milan's food business notice (it-mil-notifica): the city's 2017 copy of the form is gone; Lombardy's unified form,
+    # in the regional bulletin of 19 Aug 2025 (Allegato A), carries the same heading. Read in a browser on 2026-12-07
+    # (this session's shell can't reach regione.lombardia.it)
+    "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/11-attivita-produttive-imprese/01-commercio/modulistica-unificata/allegati-modulistica-unificata/SEO34_19-08-2025.pdf": "2026-12-07",
+    # Milan's shop sign SCIA (it-mil-insegna): the paper form is gone, and the city's page says the SCIA is filed online
+    # from the personal area of Milano Entrateonline. Read in a browser on 2026-12-07 (this session's shell can't reach
+    # www.comune.milano.it)
+    "https://www.comune.milano.it/servizi/impresa/pubblicita-permanente": "2026-12-07",
+    # Istanbul's food business registration guide (src/forms/finish.ts, tr-ist-gida): the directorate replaced its
+    # 04.01.2023 copy with one dated 8.12.2025, linked from its "Gıda ve Yem işlemleri" page, with the same sentence. Read
+    # in a browser on 2026-12-07 (this session's shell can't reach istanbul.tarimorman.gov.tr)
+    "https://istanbul.tarimorman.gov.tr/Belgeler/Depo,%20Perakende%20ve%20Toplu%20T%C3%BCketim%20Yerleri%20Kay%C4%B1t%20%C4%B0%C5%9Flemleri%20(8.12.2025).pdf": "2026-12-07",
 }
 NOT_FOUND_NOTE = "the site's own not-found page"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36"

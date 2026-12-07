@@ -85,17 +85,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - Pages that answer "not found" and are carried on their last-seen day: each one moved or was taken down, and is to be
   found at its new address before the day runs out. (Thailand's VAT page, rd.go.th/english/6043.html, answered
   "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list. It has not moved: the
-  address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Answering 404 since
-  2026-12-01 and last seen in October: Milan's four pages (fareimpresa.comune.milano.it), Istanbul's food registration PDF. The re-read prints the list.
+  address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Milan's four pages
+  (fareimpresa.comune.milano.it) and Istanbul's food registration PDF, answering 404 since 2026-12-01, were found again
+  on 2026-12-07 (see the Log). The re-read prints the list.
 - Chicago (2026-12-05): the city moved its licensing pages to chicago.gov/city/en/sites/chicago-business-licensing.
   The retail food licence's row is re-read there. Still citing the old addresses, both 404: the filing research of
   2026-10-31 (src/forms/lines.json `chi-license`: its sources, and the sentence "All business license applications
   started online must be completed online", which the new pages don't carry) and so the row's link in
   docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
   webapps1.chicago.gov, behind a sign-in) and update the record.
-- Six pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
-  address, one or two a run, and take it off the list. Open the site's home page first. Texas's stormwater permit page
-  (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
+- One page answers "not found" and is named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
+  found at its new address, one or two a run, and taken off the list. Open the site's home page first. Texas's
+  stormwater permit page (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
   home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
   Resources in response to a cyber incident." Re-read it at its own address once the site is back; until then it stays
   on the list, and the two other places that link the agency's site (src/forms/filingRoutes.json, sectors.ts) wait too.
@@ -191,6 +192,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-07: Milan's four moved pages and Istanbul's food registration guide found; Milan's sign notice is filed online
+
+All five pages left on `KNOWN_MOVED` but Texas's were found, each read in a browser because this session's shell
+can't reach the sites. Milan rebuilt its business portal: the shop and the bar notices' sentences stand word for word
+on its new pages (/home/attivita-di-vendita/esercizi-di-vicinato and
+/somministrazione-e-intrattenimento/somministrazione-all-interno-di-pubblici-esercizi-bar-ristorante-). The city's
+2017 copy of the food business notice is gone; the same heading is on Lombardy's unified form, in the regional
+bulletin of 19 August 2025 (SEO34, Allegato A), which the row now cites. The shop sign's paper SCIA form is gone too,
+and the city's "Pubblicità permanente" page (updated 15/10/2026) says the SCIA for business signs is filed online, from
+the personal area of Milano Entrateonline: the row said to send the paper form in three signed copies, and now says online, with its
+link on the portal and its "how" and agency rewritten from that page. Istanbul's directorate replaced its 04.01.2023
+registration guide with one dated 8.12.2025, linked from its "Gıda ve Yem işlemleri" page; the sentence and the
+application and declaration it describes are the same. The read log, the checks, the two world cases and the guide
+pages for the five rows follow, and `KNOWN_MOVED` holds only tx-msgp.
 
 ### 2026-12-07: Mississippi's manufactured food permit found on the health department's new site
 
