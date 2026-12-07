@@ -3793,6 +3793,23 @@ changes; a re-check alone moves only "Sources checked". Stored hashes still matc
 - Still open: a date inside a guide's own words (a fee's start, a law's day) that equals the build day is masked the
   same way for that one day. The page's own day should be a mark too.
 
+## 2026-12-06: a rebase brought in a new check, and the push went out without running it
+
+**What happened.** Fixing four channel logos on the Customers page, `npm run seo` and `npm run test:seo` passed, then
+`git fetch && git rebase origin/main && git push`. The rebase brought in another session's fix (e2ab47964): pages
+dated by their content in scripts/seo/dates.json, and a "seo --check on a later day" check. The checks had run on the
+old base, so the dates file wasn't updated and CI failed that check on a11a39f90; the next commit carried the dates
+and main was green again about 15 minutes later. It was the second red push of the day (the first: a pipe hid the exit
+code).
+
+**Why.** Checks prove the tree they ran on. A rebase that brings in commits makes a different tree, possibly with new
+checks and new generated files, and a quiet rebase (no conflicts) looks like nothing changed.
+
+**Rules.**
+- Push with `scripts/push.sh "<check>" ...`: it fetches, rebases, runs each check unpiped on the rebased tree, refuses
+  when a check fails or leaves generated files uncommitted, and pushes only then.
+- When a site page changes, the checks are `npm run -s seo` (commit what it writes) and `npm run -s test:seo`.
+
 
 
 
