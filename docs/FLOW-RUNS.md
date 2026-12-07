@@ -165,6 +165,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-07: a director's name joined for a box that names the person by role
+
+The fifth blind set's "Director Name", "2. Contact Person:", "Applicant's Name" (over "Business Name") and a bare "Name"
+under "Details of applicant" each refused the director's name, approved as given names and a family name: the filer
+joined the parts only for a box that says "full name" or the like. Now a box that names a person by a role only a
+person fills takes the joined name; a role a company may fill too (an applicant) does only beside a box for the
+business's own name, not a trading name's (Palau's "Applicant(s) Name", unsure for the director, stays shut); and a
+box for a shareholder or a secretary takes no director's name. Across all 18 sets: 596 to 602 of 701 boxes and 1,092
+to 1,100 of 1,283 right values; wrong and unsure values let in (122) and values let into boxes they are wrong for (402)
+unchanged. docs/LESSONS.md has the rules.
+
 ### 2026-12-07: a fifth blind set from 15 more countries, and a box that takes only the kind of value it asks for
 
 A separate agent read 65 boxes from official forms of 15 countries and territories no earlier set used (Antigua and

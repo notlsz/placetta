@@ -903,10 +903,12 @@ function signerBox(c: FieldText, page: FieldText[]): boolean {
 /** The ways a name approved in parts is written whole in this box: both orders where its words give both, as a
  *  label in two languages may ("Nom et Prénom / Name & surname"). */
 function composedRenderings(n: Composed, c: FieldText, page?: FieldText[]): string[] {
-  const order = wholeNameBox(c) ?? (page && signerBox(c, page) ? "given_first" : null);
+  const order = wholeNameBox(c) ?? (page && signerBox(c, page) ? "given_first" : null) ?? (personByRole(c, page ?? [c]) ? "given_first" : null);
   const own = [c.label, c.name, c.id].filter(Boolean).join(" ");
   // a business's whole name ("Full Name of Enterprise") is no person's, unless it names the person's role in it
   if (!order || (NAMES_BUSINESS.test(own) && !PERSON_ROLE.test(own) && !BUSINESS_PERSON.test(own))) return [];
+  // nor is another person's: a box for a shareholder's or a secretary's name takes no director's parts
+  if (!sameRole(ownWords(c), ownerOf(n.fields[0]))) return [];
   const given = [n.given, n.middle].filter(Boolean).join(" ");
   const out = [order === "last_first" ? `${n.family}, ${given}` : order === "family_first" ? `${n.family} ${given}` : `${given} ${n.family}`];
   if (order === "family_first" && WHOLE_NAME.test(own.replace(new RegExp(FAMILY_FIRST_WHOLE.source, "giu"), " "))) out.push(`${given} ${n.family}`);
@@ -930,13 +932,61 @@ function partFits(label: string, c: FieldText, page: FieldText[], p?: Payload): 
   if (!part) return true;
   const np = namePart(c, page);
   if (np) return PART_BOXES[part].includes(np);
-  return !((wholeNameBox(c) || roleNameBox(c)) && p && composedNames(p).some((x) => x.fields.includes(label)));
+  return !((wholeNameBox(c) || roleNameBox(c) || personByRole(c, page)) && p && composedNames(p).some((x) => x.fields.includes(label)));
 }
 /** A box for a person's whole name by the role or the papers it names ("Name of Director/Manager/Owner", "Name as in
  *  passport"), where it names no part of the name. */
 function roleNameBox(c: FieldText): boolean {
   const own = ownWords(c);
   return NAME_LABEL.test(own) && PERSON_ROLE.test(own) && !ENTITY_KIND.test(own) && !boxOf(c);
+}
+// a person who deals with the agency for the business ("Contact person", "Personne responsable", "Ansprechpartner")
+const CONTACT_PERSON = /(?<![\p{L}])(contact person|responsible person|person (in charge|responsible)|personne (de contact|responsable)|persona (de contacto|responsable)|ansprechpartner\p{L}*|contactpersoon|kontaktperson|kontaktn[íi] osoba|osoba kontaktowa|контактное лицо|контакт лице|лице за контакт)(?![\p{L}])/iu;
+/** A box for a person's whole name that names no part and no order, by the person it names ("Director Name", "Applicant's
+ *  Name", "2. Contact Person:") or by the heading just above it ("Details of applicant", then "Name"): it takes a name
+ *  approved in parts, joined given names first, as "Full name" does. Not a box for a business's name, a name other than
+ *  today's ("Former name"), or a part of a name. */
+function personByRole(c: FieldText, page: FieldText[]): boolean {
+  if (c.tag === "select" || /^(date|radio|checkbox)$/i.test(c.type ?? "")) return false;
+  const own = ownWords(c), label = bare(c.label);
+  if (NAME_NOT.test(own) || NAMES_BUSINESS.test(own) || ENTITY_KIND.test(own) || TRADE_NAME.test(own) || namePart(c, page)) return false;
+  if (CONTACT_PERSON.test(own)) return true;
+  if (!NAME_LABEL.test(own)) return false;
+  const at = indexIn(c, page);
+  // a role only a person fills ("Director", "Représentant légal") says it; one a company may fill too ("Applicant",
+  // "Owner") says it only where the business's own name has a box of its own nearby, so the role is someone else's
+  const forPerson = (t: string) => PERSON_ROLE.test(t) || (BUSINESS_PERSON.test(t) && businessBoxNear(page, at));
+  if (forPerson(own)) return true;
+  // a bare "Name" just under a heading for a person ("Details of applicant", then "Name")
+  if (at < 1 || !/^\s*(\d+[.)]?\s*)?(names?|nom|nombre|nome|naam)\s*$/iu.test(label)) return false;
+  const head = said(page[at - 1]);
+  return forPerson(head) && !NAMES_BUSINESS.test(head) && !ENTITY_KIND.test(head) && !NAME_NOT.test(head) && !NAME_LABEL.test(head);
+}
+/** Whether a box for the business's own name stands within six boxes of this one on the page ("Business Name",
+ *  "Proposed corporate name"). A name it trades under ("Doing Business As") is no such box: the applicant may be the
+ *  company still (Palau's "Applicant(s) Name" over "Doing Business As (dba)"). */
+function businessBoxNear(page: FieldText[], at: number): boolean {
+  if (at < 0) return false;
+  return page.some((x, i) => { const t = ownWords(x);
+    return i !== at && Math.abs(i - at) <= 6 && (LEGAL_NAME_BOX.test(t) || ORG_NAME_WORDS.test(t)) && !TRADE_NAME.test(t) && !PERSON_ROLE.test(t) && !BUSINESS_PERSON.test(t); });
+}
+// the people a business has, each by one stem, so a box for one takes no other's name ("Shareholder Name" and the
+// director's given and family names); a role any of them may fill (applicant, contact, representative) is not one
+// (a director, a manager and an owner are one person often enough that a box for one takes the other's name: the
+// approved director of a small company runs and owns it, as "Full name of enterprise owner" takes the director's)
+const ROLE_STEMS: [string, RegExp][] = [
+  ["head", /(?<![\p{L}])(directors?|dirigeant\p{L}*|administrat\p{L}*|direktor\p{L}*|bestuurder\p{L}*|geschäftsführer\p{L}*|geschaftsfuhrer\p{L}*|amministrator\p{L}*|managers?|g[ée]rant\p{L}*|gerente\p{L}*|(?<!beneficial\s)owners?|proprietors?|propri[ée]taires?|propietari[oa]s?|inhaber\p{L}*|eigent[üu]mer\p{L}*)(?![\p{L}])/iu],
+  ["secretary", /(?<![\p{L}])(secretar\p{L}*|secr[ée]taire\p{L}*|sekret[äa]r\p{L}*)(?![\p{L}])/iu],
+  ["shareholder", /(?<![\p{L}])(shareholders?|stockholders?|actionnaires?|accionistas?|acionistas?|gesellschafter\p{L}*|aandeelhouder\p{L}*|azionist\p{L}*)(?![\p{L}])/iu],
+  ["partner", /(?<![\p{L}])(partners?|associ[ée]s?|socios?|s[óo]cios?)(?![\p{L}])/iu],
+  ["trustee", /(?<![\p{L}])(trustees?|fiduciaires?)(?![\p{L}])/iu],
+  ["beneficial owner", /(?<![\p{L}])(beneficial owners?|b[ée]n[ée]ficiaires? effecti\p{L}*|beneficiari\p{L}* (final|efectiv)\p{L}*|wirtschaftlich berechtigt\p{L}*)(?![\p{L}])/iu],
+];
+const rolesIn = (t: string) => new Set(ROLE_STEMS.filter(([, r]) => r.test(t)).map(([k]) => k));
+/** Whether a box's words and a person's label name no two different roles: either names none, or they share one. */
+function sameRole(box: string, owner: string): boolean {
+  const a = rolesIn(box), b = rolesIn(owner);
+  return !a.size || !b.size || [...a].some((k) => b.has(k));
 }
 /** Whether a box asks for a person's name, so that no company's name goes in it: a part of a name ("Презиме", "Prénom"),
  *  a name with a surname ("Nombre y Apellido", "Surname, First, Middle"), one by a person's role or papers, or a whole

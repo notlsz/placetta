@@ -100,7 +100,9 @@
 // the company's address in "If NO, country of residence?", the director's name in "Raison sociale", "Name of entity"
 // and "Proposed corporate name"); after a box takes only a value of a kind its own words ask for and a person's name
 // never goes in a box for a business's, 41, 43, 0 and 67, most of the 67 a value of the right kind but someone
-// else's (the director's phone in the business's).
+// else's (the director's phone in the business's); after a box for a person by role ("Director Name", "Contact
+// Person", "Applicant's Name" beside the business's own name box) takes the director's name joined from its parts,
+// 45, 47, 0 and 67 (and world-2's 48 and 62 became 50 and 66: "Name of Director", "Name as in passport").
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -515,8 +517,8 @@ test("held-out boxes from 15 more countries, collected blind: a planned date, a 
 
 test("held-out boxes from 15 more countries, collected blind: a box takes only a value of the kind it asks for, and a director's name never a business's", () => {
   const s = score("world-5");
-  assert.equal(s.fields_filled, 41);
-  assert.equal(s.right_allowed, 43);
+  assert.equal(s.fields_filled, 45);
+  assert.equal(s.right_allowed, 47);
   // a company's number never in a date or a phone box; a count, a phone, a name or an amount never in a date box; a
   // date, a country or a name never in a passport box; an address never in a country of residence; a position never
   // in a contact person's box; a count never in an ID box; a director's name never in the business's own
@@ -527,22 +529,28 @@ test("held-out boxes from 15 more countries, collected blind: a box takes only a
     "ni-vucen-registro-usuarios-numero-de-identificacion: 18", "ml-dgi-db3ea-denomination-sociale: Nour Amira", "sh-companies-registry-form1-proposed-corporate-name: El-Masry",
     "sb-ird-taa1a-name-of-entity: Nour Amira", "tc-business-licence-form1-business-name: El-Masry"]) assert.ok(!s.placed_in.includes(v), v);
   assert.equal(s.placed_in.length, 67);
-  // what's left: dates written in a form's own order, whole names in one box, a country of residence for a company,
-  // and a size band
-  assert.equal(s.missed.length, 19);
+  // a director's name approved in parts goes joined into a box for a person by role: "Director Name", "2. Contact
+  // Person:", "Applicant's Name" over "Business Name", and a bare "Name" under "Details of applicant"
+  for (const v of ["sb-ird-taa1a-schedule-director-name: Nour Amira El-Masry", "fm-roc-corporation-annual-report-contact-person: Nour Amira El-Masry",
+    "tc-business-licence-form1-applicants-name: Nour Amira El-Masry", "sh-companies-registry-form1-applicant-name: Nour Amira El-Masry"]) assert.ok(!s.missed.includes(v), v);
+  // what's left: dates written in a form's own order, a name in an order the box doesn't ask for, a company's name in a
+  // box that also names a surname, a country of residence for a company, and a size band
+  assert.equal(s.missed.length, 15);
 });
 
 test("held-out boxes from 20 more countries, collected blind: which date a box asks for, in its country's order", () => {
   const s = score("world-2");
-  assert.equal(s.fields_filled, 48);
-  assert.equal(s.right_allowed, 62);
+  assert.equal(s.fields_filled, 50);
+  assert.equal(s.right_allowed, 66);
   // a planned opening never in "Date of Incorporation", a birthday never in "Date of establishment" or a commencement
   // date, and a company from abroad's incorporation or opening never in the local registry's date
   for (const v of ["sc-src-bizreg-co-date-of-incorporation: 15/06/2027", "sc-src-bizreg-co-date-of-incorporation: 02/08/1979", "ai-ird-f3-date-of-establishment: 02-08-1979",
     "pg-ipa-forma2-director-date-of-birth: 17/05/2021", "nc-dsf-existence-date-immatriculation-rcs: 17/05/2021", "nc-dsf-existence-date-immatriculation-rcs: 15/06/2027",
     "ws-mcil-fic-mcil-registration-date: 15/06/2027", "gy-gra-g0016-date-business-started: 19790802", "pg-ipa-forma2-date-of-commencement-png: 06/15/2027"]) assert.ok(!s.let_in.includes(v), v);
   for (const v of ["sc-src-bizreg-co-date-of-incorporation: 17/05/2021", "ai-ird-f3-officer-birth-date: 02-08-1979", "gy-gra-g0016-date-business-started: 20270615"]) assert.ok(!s.missed.includes(v), v);
-  assert.equal(s.missed.length, 43);
+  // a director's name approved in parts goes joined into a box for the director's name or a name as in a passport
+  for (const v of ["kh-gdt-toi01-name-of-director: Tomás Andrés Ríos Vidal", "bt-doi-investor-permit-name-as-in-passport: Tomás Andrés Ríos Vidal"]) assert.ok(!s.missed.includes(v), v);
+  assert.equal(s.missed.length, 39);
 });
 
 test("held-out boxes from 20 more countries: an amount in its own currency and kind, a count of the same thing, an ID of the same register", () => {
@@ -602,7 +610,7 @@ test("held-out boxes: whose name and address a box asks for, the company's or a 
     "rs-apr-turizam-podnosilac-prezime: Ana Luísa", "bs-scb-fcsp-company-name-of-applicant: Kestrel Lane Tea House Limited", "tn-jibaya-dec-empl-raison-sociale: Kestrel Lane",
     "na-namfisa-fms37-trading-names: Kestrel Lane Tea House Limited"]) assert.ok(!w.placed_in.includes(v), v);
   // and no right value lost
-  assert.equal(s.right_allowed, 62);
+  assert.equal(s.right_allowed, 66);
   assert.equal(w.right_allowed, 51);
 });
 
@@ -613,7 +621,7 @@ test("held-out boxes: whose phone a box asks for, and no phone in a fax box", ()
   assert.ok(!s.placed_in.includes("mt-cfr-vatreq-business-telephone-no: +1 604 555 0142"));
   for (const v of ["am-src-nonresident-tin-residence-phone: +64 9 300 1234", "eg-gafi-citizenship-applicant-phone: +64 9 300 1234", "np-doind-forma-foreign-fax-website: +64 9 300 1234",
     "np-doind-forma-foreign-fax-website: +65 8123 4567"]) assert.ok(!w.placed_in.includes(v), v);
-  assert.equal(s.right_allowed, 62);
+  assert.equal(s.right_allowed, 66);
   assert.equal(w.right_allowed, 51);
 });
 
@@ -628,7 +636,7 @@ test("held-out boxes: which country a box asks for, a mobile's own box, and no e
     "mc-mcipo-das-demandeur-rue: New Zealand", "lv-vid-vat-third-country-postal-code: New Zealand", "md-asp-sucursala-fondator-localitatea: Singapore",
     "li-llv-vwbp-antragsteller-sitz: Singapore", "rs-apr-turizam-podnosilac-pasos-drzava: Brazil", "rs-apr-turizam-podnosilac-pasos-drzava: Singapore",
     "na-namfisa-fms37-director-mobile: +64 9 300 1234", "np-doind-forma-foreign-fax-website: office@kestrellane.example"]) assert.ok(!w.placed_in.includes(v), v);
-  assert.equal(s.right_allowed, 62);
+  assert.equal(s.right_allowed, 66);
   assert.equal(w.right_allowed, 51);
 });
 
@@ -642,7 +650,7 @@ test("held-out boxes: a yes or no the approved countries decide, and no yes for 
   assert.ok(!v.placed_in.includes("in-gst-citizen-of-india: No"));
   // and no right value lost
   assert.equal(w.right_allowed, 51);
-  assert.equal(score("world-2").right_allowed, 62);
+  assert.equal(score("world-2").right_allowed, 66);
   assert.equal(v.fields_filled, 20);
 });
 
@@ -663,5 +671,5 @@ test("held-out boxes: Albanian country words, a count's part, an office's addres
   assert.ok(!s.missed.includes("mt-cfr-vatreq-declaration-name: Tomás Andrés Ríos Vidal"));
   // and no right value lost
   assert.equal(w.right_allowed, 51);
-  assert.equal(s.right_allowed, 62);
+  assert.equal(s.right_allowed, 66);
 });

@@ -4746,3 +4746,25 @@ by hand, a grant from the dashboard, a default privilege. Nothing asked the live
 - A column that is Placetta's own record (team minutes, costs) can't be written by the customer it is about.
 - A trigger function is never left callable by a client (the existing test caught four of mine before they shipped).
 
+## 2026-12-07: a director's name approved in parts went only into boxes that said "full name"
+
+**What happened.** The fifth blind set's "Director Name" (Solomon Islands), "2. Contact Person:" (Micronesia),
+"Applicant's Name" over "Business Name" (Turks and Caicos) and a bare "Name" under "Details of applicant" (St Helena)
+all ask for the director, whose name was approved as given names and a family name. The filer joined those parts only
+for a box whose words say "full name", "name and surname", "nom et prénoms" and the like, or a signer's box, so each of
+these stopped the filing; world-2's "Name of Director" and "Name as in passport" did the same. A box for a
+shareholder's or a secretary's whole name, on the other hand, took the director's joined name.
+
+**Why.** The rule for a whole name was written from the words a form uses for a name's order, and a box that names the
+person by their role was left out, though forms name the person far more often than the order.
+
+**Rules.**
+- A box that names a person by a role only a person fills (a director, a representative, a contact person, a name as in
+  a passport) takes a name approved in parts, joined given names first, and no single part of it.
+- A role a company may fill too (an applicant, an owner) says so only where the business's own name has a box of its
+  own nearby; a box for the name it trades under is not one, since the applicant may still be the company.
+- A box for one role takes no other role's name: no director's in a shareholder's or a secretary's box. A director, a
+  manager and an owner count as one, as an earlier rule already let a director's name into "Full name of enterprise
+  owner".
+- A set's unsure values count as wrong when it is scored; a new rule that lets a value in is checked against them too
+  (Palau's "Applicant(s) Name", unsure for the director, is why a trading-name box doesn't count).

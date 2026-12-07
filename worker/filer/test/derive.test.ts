@@ -1836,3 +1836,30 @@ test("a box takes only an approved value of the kind its own words ask for, in a
   }
   assert.ok(okK("Kōyō Senzai K.K.", box("Raison sociale")));
 });
+
+test("a box for a person by role takes the name approved in parts, joined, and never another role's or a company's applicant's (blind world-5, 2026-12-07)", () => {
+  const ok = (v: string, c: Control, page: Control[] = [c]) => !!fieldFor(v, K, c, page, "https://www.example.gov/form");
+  const whole = "Nour Amira El-Masry";
+  // a role only a person fills: Solomon Islands' "Director Name", Cambodia's "Name of Director", a contact person in
+  // Micronesia's annual report and in other languages, a name as in a passport
+  for (const l of ["Director Name", "Name of Director", "2. Contact Person:", "Personne de contact", "Ansprechpartner", "Name as in passport", "Nom du représentant légal"]) assert.ok(ok(whole, box(l)), l);
+  // a role a company may fill too takes it only where the business's own name has a box of its own nearby: Turks and
+  // Caicos' "Applicant's Name" over "Business Name", St Helena's bare "Name" under "Details of applicant" with
+  // "Proposed corporate name" below; Palau's "Applicant(s) Name" has only a "Doing Business As" box, so the applicant
+  // may be the company, and a lone "Applicant's name" says nothing either
+  const tc = box("Applicant's Name");
+  assert.ok(ok(whole, tc, [box("Note Please refer to notes on the last page"), tc, box("Business Name"), box("Trade Name")]));
+  const sh = box("Name");
+  assert.ok(ok(whole, sh, [box("Details of applicant"), sh, box("Address"), box("Telephone"), box("e-mail"), box("Proposed corporate name")]));
+  const pw = box("Applicant(s) Name");
+  assert.equal(ok(whole, pw, [box("TYPE OR PRINT AND CHECK APPROPRIATE BOXES"), pw, box("Tax Identification Number"), box("Type of License"), box("Doing Business As (dba)")]), false);
+  assert.equal(ok(whole, tc, [tc, box("Address"), box("Telephone")]), false);
+  assert.equal(ok(whole, sh, [box("Details of company"), sh, box("Proposed corporate name")]), false);
+  // never another role's box, a name other than today's, an emergency contact's, a business's, or a part's
+  for (const l of ["Shareholder Name", "Name of Company Secretary", "Full name of shareholder", "Former name of director", "Emergency contact person", "Name of business", "Director's surname", "Director's first name"]) {
+    assert.equal(ok(whole, box(l), [box(l), box("Business Name")]), false, l);
+  }
+  // the parts still go only in their own boxes
+  for (const l of ["Director Name", "2. Contact Person:", "Ansprechpartner"]) for (const v of ["Nour Amira", "El-Masry"]) assert.equal(ok(v, box(l)), false, `${l}: ${v}`);
+  for (const v of ["Nour Amira", "El-Masry"]) assert.equal(ok(v, tc, [tc, box("Business Name")]), false, v);
+});
