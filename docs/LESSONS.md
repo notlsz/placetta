@@ -5361,3 +5361,23 @@ and fees page, and Alabama's LLC its LLC page.
 - A destination written for several kinds at once gives each kind the page that names it.
 - `test:lessons` reads "N/A $fee" as not online, and fails any FORMATION_DEST formation row whose source page's path
   names another kind (a state's Corporations Division section, like Missouri's /business/corporations, names none).
+## 2026-12-07: "Download your answers" wrote Müller as "Mller", and a report for a business in Łódź said "ódź" (bug hunt)
+
+**What happened.** The answer sheet an application offers ("Download your answers", src/Drawer.tsx) was drawn by the
+tiny PDF writer in src/files.ts, made for the sample workspace's stand-in documents. It keeps plain ASCII only, so it
+dropped every other letter of a customer's answers (Müller came out "Mller", São Paulo "So Paulo", a Chinese name as
+nothing), wrote a £450 fee as "$450", stopped at the foot of its one page without a word (an application with more than
+about 40 lines lost the rest), and printed "Made-up data for demonstration" under a real customer's answers. The page it
+is for says "Enter these on the agency's own form, line by line". The engine the report and the signing record use
+(src/pdfDoc.ts) had the same hole one level down: a character its fonts don't hold was "left out when drawn". Helvetica's
+WinAnsi has no Ł, Ş, İ, ő, ș, č or ž, and Noto Sans SC's latin-ext slice names them in its unicode-range without
+drawing them, so a report for "Łódź Tea" said "ódź Tea", "İstanbul" said "stanbul", and Cyrillic came out blank.
+
+**The mistake.** The 2026-12-03 rule ("never a PDF with holes in it") was kept where the file's whole text needed the
+Chinese font, but not for each character: a file Placetta makes dropped what it couldn't draw instead of saying so.
+
+**The rule.** A document Placetta makes holds every letter, digit and currency sign it was given, or it isn't made in
+that form: `Paper.open` throws PdfFontsUnavailable when no font holds one (a slice counts only if its font has the
+glyph, not because its range names it), and each caller falls back (the report to the print dialog, the signing record
+and the answer sheet to UTF-8 text). The answer sheet is drawn on `Paper` (src/answerSheet.ts): every line, on as many
+pages as it takes, the fee in its own currency, no sample wording. The ASCII writer draws only the sample's stand-ins.

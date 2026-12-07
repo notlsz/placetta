@@ -36,7 +36,7 @@ import type { Services } from "./live";
    build, so the bundler drops src/localAgent.ts and none of it ships (npm run test:leak, docs/SECURITY-AUDIT.md). */
 type LocalAgent = typeof import("./localAgent");
 const loadLocal: (() => Promise<LocalAgent>) | null = __LOCAL_AGENT__ ? () => import("./localAgent") : null;
-import { applicationPdf, auditCsv, auditExportCsv, docBlob, downloads, saveFile } from "./files";
+import { applicationFile, auditCsv, auditExportCsv, docBlob, downloads, saveFile } from "./files";
 import { applyAccent, saveTheme, unlockAudio, useNarrow, useSpeak } from "./hooks";
 import { S, fmt, type Key, type Lang } from "./i18n";
 import { Logo, Mark } from "./Logo";
@@ -1612,9 +1612,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       if (cloud && d.path) { try { void save(d.name, await api.downloadDoc(d.path)); } catch (e) { say((e as api.ApiError).message); } return; }
       const own = kept.current.get(d.name);
       if (own && (d.by === "you" || d.by === "agent")) { void save(d.name, own); return; }
-      const f = docBlob(d, wsRef.current); void save(f.name, f.blob);
+      const f = await docBlob(d, wsRef.current); void save(f.name, f.blob);
     },
-    downloadApp: id => { const a = wsRef.current.apps.find(x => x.id === id); if (a) void save(a.name.en.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-answers.pdf", applicationPdf(a)); },
+    downloadApp: id => { const a = wsRef.current.apps.find(x => x.id === id); if (a) void applicationFile(a).then(f => save(f.name, f.blob), () => say(lang === "zh" ? "未能下载，请重试。" : "It didn't download. Try again.")); },
     // With an account: the whole trail from the server (owners and admins; the export is itself recorded). The sample
     // workspace exports what's on screen.
     exportAudit: async () => {

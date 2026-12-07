@@ -25,13 +25,18 @@ const fromSite: FontFiles = async name => {
   return new Uint8Array(await r.arrayBuffer());
 };
 type Index = { slices: [string, [number, number][]][] };
-const cache = new Map<string, Promise<Uint8Array>>();
+// kept per reader of the files, so one that fails (offline) never answers from another's copy
+const caches = new WeakMap<FontFiles, Map<string, Promise<Uint8Array>>>();
 const once = (files: FontFiles, name: string) => {
-  const k = name;
-  let p = cache.get(k);
-  if (!p) { p = files(name); cache.set(k, p); p.catch(() => cache.delete(k)); }
+  let cache = caches.get(files);
+  if (!cache) { cache = new Map(); caches.set(files, cache); }
+  const c = cache, k = name;
+  let p = c.get(k);
+  if (!p) { p = files(name); c.set(k, p); p.catch(() => c.delete(k)); }
   return p;
 };
+/** A character whose loss changes what a document says: a letter, a digit or a currency sign (not a joiner or a space). */
+const MEANS = /[\p{L}\p{N}\p{Sc}]/u;
 
 type Seg = { t: string; f: PDFFont; w: number };
 type Line = { segs: Seg[]; w: number };
@@ -75,20 +80,30 @@ export class Paper {
       const files = o.files ?? fromSite;
       try {
         const index = JSON.parse(new TextDecoder().decode(await once(files, "index.json"))) as Index;
-        const want = new Map<string, number[]>();
-        for (const cp of need) {
-          const s = index.slices.find(([, rs]) => rs.some(([a, b]) => cp >= a && cp <= b));
-          if (s) want.set(s[0], [...(want.get(s[0]) ?? []), cp]);   // a character no slice holds is left out when drawn
-        }
-        if (want.size) {
-          const fontkit = (await import("@pdf-lib/fontkit")).default;
-          doc.registerFontkit(fontkit);
-          await Promise.all([...want].map(async ([name, cps]) => {
-            const f = await doc.embedFont(await once(files, name), { subset: true });
-            for (const cp of cps) extra.set(cp, f);
-          }));
-        }
+        // a slice's unicode-range names more than it draws: Noto Sans SC's latin-ext slice lists Ł, Ş, İ, ő, ș, č and ž
+        // and holds none of them. So a character goes to the first slice whose range names it AND whose font has it.
+        const fontkit = (await import("@pdf-lib/fontkit")).default;
+        const fonts = new Map<string, Promise<{ f: PDFFont; has: Set<number> }>>();
+        const font = (name: string) => {
+          let p = fonts.get(name);
+          if (!p) {
+            doc.registerFontkit(fontkit);
+            p = once(files, name).then(async b => { const f = await doc.embedFont(b, { subset: true }); return { f, has: new Set(f.getCharacterSet()) }; });
+            fonts.set(name, p);
+          }
+          return p;
+        };
+        await Promise.all([...need].map(async cp => {
+          for (const [name] of index.slices.filter(([, rs]) => rs.some(([a, b]) => cp >= a && cp <= b))) {
+            const x = await font(name);
+            if (x.has.has(cp)) { extra.set(cp, x.f); return; }
+          }
+        }));
       } catch (e) { throw new PdfFontsUnavailable(String((e as Error)?.message ?? e).slice(0, 120)); }
+      // never a PDF with holes in it (2026-12-03): a letter, digit or currency sign no font holds (Łódź, İstanbul,
+      // Cyrillic, Hebrew) would be left out when drawn, so the caller gets its fallback instead
+      const holes = [...need].filter(cp => !extra.has(cp) && MEANS.test(String.fromCodePoint(cp)));
+      if (holes.length) throw new PdfFontsUnavailable(`no font holds ${holes.slice(0, 8).map(cp => String.fromCodePoint(cp)).join("")}`);
     }
     // the display serif is a nicety: without it the title is set in bold Helvetica, and nothing is missing
     let display: { font: PDFFont; has: Set<number> } | undefined;
